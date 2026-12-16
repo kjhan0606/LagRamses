@@ -38,6 +38,12 @@ in gas density contrast, velocity, specific internal energy, and
 force inside and outside the original zoom mask. The earlier
 [timestep test](results/qumond_g434_timestep_1764627) used two
 fine steps at z near 98 and compared global diagnostics only.
+The [completed endpoint comparison](results/g434_timestep_fields_1765341)
+finds relative zoom-mask differences of 1.706e-5, 2.494e-5,
+1.277e-4, and 8.350e-6 for density contrast, gas velocity, specific
+internal energy, and gravity. These are normalized to the fine-run
+fields. The matched local gravity-switch signal still requires the
+Newtonian endpoint in job 1765503.
 
 ## Readiness for a self-consistent galaxy evolution run
 
@@ -106,7 +112,11 @@ level-13 cap corresponds to 4.52 kpc at z = 0. Resolving nominal
 The [pre-birth restart test](results/qumond_cap_restart_1765577)
 demonstrates that the cap can increase from 10 to 11 with preserved
 Hilbert ownership and matching fields when the added level remains
-empty. Testing a populated new level is still required. Once a
+empty. The [active-level fixture](results/qumond_active_cap_1765604_1765612)
+then created level-6 leaves after restart and evolved on the new
+mesh at a code step of 0.01. At 0.05 it stopped on negative raw
+internal energy, so the test also confirms the need to check the
+thermal state when adding a finer level. Once a
 checkpoint has physical Bondi sinks, a cap change also needs
 an explicit transition for their sampling scale.
 

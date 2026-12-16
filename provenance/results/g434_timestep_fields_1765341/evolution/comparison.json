@@ -1,0 +1,9 @@
+{
+  "final_redshift": 94.52151554471097,
+  "relative_gas_mass_difference": 0.0,
+  "relative_gas_energy_difference": 0.0001210435684622091,
+  "gas_momentum_difference_code_units": 1.3774222258521527e-17,
+  "rms_force_difference": 3.1303744459741583e-12,
+  "rms_force_difference_relative_to_final_rms": 4.238618479690683e-06,
+  "rms_force_difference_relative_to_evolution": 4.5102156697586136e-05
+}

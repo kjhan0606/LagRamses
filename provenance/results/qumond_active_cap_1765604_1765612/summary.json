@@ -1,0 +1,42 @@
+{
+  "split_step": 4,
+  "output_step": 8,
+  "initial": {
+    "mass": 1.0000000242480602,
+    "leaves": 1037,
+    "leaves_by_level": {
+      "3": 448,
+      "4": 501,
+      "5": 88
+    },
+    "minimum_density": 0.8751946668567472
+  },
+  "final": {
+    "mass": 1.0000000242480604,
+    "leaves": 2262,
+    "leaves_by_level": {
+      "3": 391,
+      "4": 875,
+      "5": 708,
+      "6": 288
+    },
+    "minimum_density": 0.8751552897231085
+  },
+  "growing_regrids": [
+    [
+      4.0,
+      -50.4151866920764,
+      1037.0,
+      2262.0
+    ]
+  ],
+  "completed_updates": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "max_poisson_residual": 9.968616618606638e-10,
+  "relative_mass_change": 2.220446049250313e-16
+}
