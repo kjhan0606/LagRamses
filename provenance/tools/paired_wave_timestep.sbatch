@@ -40,7 +40,7 @@ for job in "$reference" "$scan"; do
 done
 unset PYTHONPATH PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-/home/kjhan/miniconda3/bin/python -IB provenance/tools/paired_wave_timestep.py "$base/runs" "$reference" "$scan" > summary.json
+/home/kjhan/miniconda3/bin/python -EsB provenance/tools/paired_wave_timestep.py "$base/runs" "$reference" "$scan" > summary.json
 sha256sum --status -c parents.sha256
 sha256sum job.sbatch revision.txt parents.sha256 provenance/tools/*.py summary.json response.csv > artifacts.sha256
 echo QUMOND_TIMESTEP_RESPONSE_MEASURED > COMPLETE
