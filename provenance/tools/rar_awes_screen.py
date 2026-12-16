@@ -74,9 +74,9 @@ def screen(awes, stellar):
         keep = keep_geometry and nmatch == 1 and sep[closest] <= 45.0
         counts["at_least_seven_reported_rings"] += rings >= 7
         counts["at_least_thirteen_reported_rings"] += eligible
-        counts["no_prior_overlap_or_paper_example"] += keep_new
-        counts["unflagged_geometry"] += keep_geometry
-        counts["shortlist"] += keep
+        counts["no_prior_overlap_or_paper_example"] += int(keep_new)
+        counts["unflagged_geometry"] += int(keep_geometry)
+        counts["shortlist"] += int(keep)
         row.update(ra_deg=centre.ra.deg, dec_deg=centre.dec.deg, nearest_previous=older_names[nearest[i]],
                    previous_arcsec=float(previous_sep[i].arcsec), previous_alias_match=int(prior_name),
                    illustration_in_source_paper=int(row["AWES"] in PAPER_EXAMPLES),
