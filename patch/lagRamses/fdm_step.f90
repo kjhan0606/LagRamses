@@ -2572,10 +2572,27 @@ subroutine fdm_init_psi()
   real(dp),allocatable::rho_3d(:),theta_3d(:)
   real(kind=4),allocatable::init_plane(:,:)
   character(LEN=256)::filename
-  logical::ok
+  logical::ok,interpolate_phase
+  character(len=8)::phase_env
+  integer::phase_status,phase_cells
   integer,parameter::tag=2207
 
   if(.not.use_fdm) return
+
+  ! Phase-only control for the periodic all-wave composite experiment.
+  call get_environment_variable('RAR_FDM_INTERPOLATE_SEED_PHASE',phase_env,status=phase_status)
+  interpolate_phase=phase_status==0.and.trim(phase_env)=='1'
+  if(interpolate_phase)then
+     if(ncpu/=1.or.ndim/=3.or.nlevelmax/=levelmin+1.or.nboundary/=0.or. &
+          fdm_use_hjm.or.fdm_dual_soliton_ic.or..not.fdm_composite_kinetic.or..not.ic_refmap_fixed)then
+        write(*,*)'ERROR: FDM seed phase control requires a fixed periodic single-rank composite wave mesh'
+        call clean_stop
+     end if
+#ifndef USE_FFTW
+     write(*,*)'ERROR: FDM seed phase control requires a real periodic FFT phase'
+     call clean_stop
+#endif
+  end if
 
   ! A controlled two-soliton seed bypasses grafic density/velocity fields.
   ! It is intentionally all-wave: a coherent superposition has no unique
@@ -2600,6 +2617,14 @@ subroutine fdm_init_psi()
   scale = boxlen/dble(nx_loc)
   dxL = 0.5d0**levelmin
   dx_loc = dxL*scale
+  if(interpolate_phase)then
+     if(nx_loc/=1.or.jcoarse_max/=jcoarse_min.or.kcoarse_max/=kcoarse_min.or. &
+          any([ng1,ng2,ng3]/=2**levelmin).or.hbar_code<=0.0d0.or. &
+          any([xoff1(levelmin),xoff2(levelmin),xoff3(levelmin)]/=0.0d0))then
+        write(*,*)'ERROR: FDM seed phase control requires a full unshifted cubic GRAFIC lattice'
+        call clean_stop
+     end if
+  end if
   skip_loc=(/0.0d0,0.0d0,0.0d0/)
   if(ndim>0)skip_loc(1)=dble(icoarse_min)
   if(ndim>1)skip_loc(2)=dble(jcoarse_min)
@@ -2678,6 +2703,7 @@ subroutine fdm_init_psi()
   ! Seed all AMR cells. The base FFT needs covered cells before restriction.
   !-------------------------------------------------------------
   mass_loc = 0.0d0
+  phase_cells=0
   do ilevel=levelmin,nlevelmax
      dx = 0.5d0**ilevel
      do ind=1,twotondim
@@ -2706,6 +2732,12 @@ subroutine fdm_init_psi()
                 +int(i3-1,i8b)*int(ng1,i8b)*int(ng2,i8b)
            rho_cell = dm_share*max(rho_3d(idx),0.0d0)
            theta_cell = theta_3d(idx)
+           if(interpolate_phase.and.ilevel>levelmin)then
+              ! FFT theta is an unwrapped periodic scalar with zero winding.
+              ! The half-cell shift places the sample on the lattice of parent centres.
+              theta_cell=phase_at_fine_centre([xx1,xx2,xx3]-0.5d0)
+              phase_cells=phase_cells+1
+           end if
            if(fdm_use_hjm .and. ilevel < fdm_first_wave_level)then
               ! Fluid level: store (rho, S) with S unwrapped
               psi_re(icell) = rho_cell
@@ -2721,6 +2753,13 @@ subroutine fdm_init_psi()
      end do
   end do
 
+  if(interpolate_phase)then
+     if(phase_cells<=0)then
+        write(*,*)'ERROR: FDM seed phase control found no fine cells'
+        call clean_stop
+     end if
+     write(*,'(A,1X,I0)') 'RAR_FDM_INTERPOLATE_SEED_PHASE_V1',phase_cells
+  end if
   deallocate(rho_3d,theta_3d)
 
 #ifndef WITHOUTMPI
@@ -2737,6 +2776,26 @@ subroutine fdm_init_psi()
   end do
 
   if(myid==1) write(*,'(A,ES12.5)') ' FDM: initial |psi|^2 total mass = ', mass_glob
+
+contains
+
+  real(dp) function phase_at_fine_centre(position) result(value)
+    real(dp),intent(in)::position(3)
+    integer::lower(3),shift(3),cell(3),corner
+    integer(i8b)::address
+    real(dp)::fraction(3),weight(3)
+
+    lower=floor(position)
+    fraction=position-dble(lower)
+    value=0.0d0
+    do corner=0,7
+       shift=[ibits(corner,0,1),ibits(corner,1,1),ibits(corner,2,1)]
+       cell=modulo(lower+shift,[ng1,ng2,ng3])
+       address=1_i8b+int(cell(1),i8b)+int(ng1,i8b)*(int(cell(2),i8b)+int(ng2,i8b)*int(cell(3),i8b))
+       weight=merge(fraction,1.0d0-fraction,shift==1)
+       value=value+product(weight)*theta_3d(address)
+    end do
+  end function phase_at_fine_centre
 
 end subroutine fdm_init_psi
 !################################################################
