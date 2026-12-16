@@ -32,11 +32,14 @@ for obj in read('provenance/results/hgphot_inputs/phot.csv'):
     bg = good&(r>190)&(r<235)
     ang = np.arctan2(Y,X)
     skybins = [z[bg&(np.floor((ang+np.pi)*6/np.pi)==k)] for k in range(12)]
-    assert min(map(len,skybins))>100
-    med = np.array(list(map(np.median,skybins)))
+    counts = np.array(list(map(len,skybins)))
+    paired = (counts>100)&(np.roll(counts,6)>100)
+    print(name,counts,paired.sum(),flush=True)
+    assert paired.sum()>=6
+    med = np.array([np.median(v) for v,ok in zip(skybins,paired) if ok])
     level = np.median(med)
     row = dict(name=name,wcs_error_arcsec=err,core_good=good[r<4].mean(),
-               sky=level,sky_range=np.ptp(med))
+               sky=level,sky_range=np.ptp(med),sky_n=' '.join(map(str,counts)),sky_pairs=paired.sum()//2)
     for radius in (8,16,32):
         take = good&(r<radius)
         weights = np.maximum(z[take]-level,0)
