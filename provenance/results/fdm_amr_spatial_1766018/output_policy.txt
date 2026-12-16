@@ -1,0 +1,8 @@
+Fixed patch at base dimensions 32, 64 and 128. The base-64 run is reused from Grammar 1765993.
+The two new arms each write an initial and a final dump. noutput=2, aout=0.009899999778717757,0.0101.
+The initial threshold writes the initial state at a~0.01. Both tout entries and periodic counters suppress other outputs.
+Estimated HDF5 payload is 2 x 8.5 MB and 2 x 540 MB, about 1.10 GB total. Zero backups.
+The caps are 32 MiB per smaller file and 750 MiB per larger file. The launch requires 5 GiB free including IC and masks.
+Free bytes before launch: 187788167217152.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_spatial_1766018/mesh32/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_spatial_1766018/mesh128/effective.nml

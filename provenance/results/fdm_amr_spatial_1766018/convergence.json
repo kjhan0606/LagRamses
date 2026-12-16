@@ -1,0 +1,228 @@
+{
+  "endpoint": 0.0101,
+  "report_level": 7,
+  "common_parent_steps": true,
+  "histories": {
+    "mesh32": {
+      "parent_steps": 13,
+      "parent_dt_max": 0.013890574341768124,
+      "parent_intervals": [
+        0.013890574341768124,
+        0.013885137455847069,
+        0.013879706949890588,
+        0.013874282811429736,
+        0.013868865028029677,
+        0.013863453587289536,
+        0.013858048476842294,
+        0.013852627174345294,
+        0.013847209367595955,
+        0.013841797913470212,
+        0.013836392799562235,
+        0.013830994013500074,
+        0.010117774594284328
+      ],
+      "mass_drift_fraction": [
+        0.0,
+        -7.771561172376096e-16
+      ],
+      "refined_mass_change": [
+        4.1883221190857156e-08,
+        1.5896742373721022e-07
+      ]
+    },
+    "mesh64": {
+      "parent_steps": 13,
+      "parent_dt_max": 0.013890574341768124,
+      "parent_intervals": [
+        0.013890574341768124,
+        0.013885137455847069,
+        0.013879706949890588,
+        0.013874282811429736,
+        0.013868865028029677,
+        0.013863453587289536,
+        0.013858048476842294,
+        0.013852627174345294,
+        0.013847209367595955,
+        0.013841797913470212,
+        0.013836392799562235,
+        0.013830994013500074,
+        0.010117774594284328
+      ],
+      "mass_drift_fraction": [
+        0.0,
+        -7.771561172376096e-16
+      ],
+      "refined_mass_change": [
+        4.267905467871129e-08,
+        1.5361213002685323e-07
+      ]
+    },
+    "mesh128": {
+      "parent_steps": 13,
+      "parent_dt_max": 0.013890574341768124,
+      "parent_intervals": [
+        0.013890574341768124,
+        0.013885137455847069,
+        0.013879706949890588,
+        0.013874282811429736,
+        0.013868865028029677,
+        0.013863453587289536,
+        0.013858048476842294,
+        0.013852627174345294,
+        0.013847209367595955,
+        0.013841797913470212,
+        0.013836392799562235,
+        0.013830994013500074,
+        0.010117774594284328
+      ],
+      "mass_drift_fraction": [
+        0.0,
+        -5.551115123125783e-16
+      ],
+      "refined_mass_change": [
+        4.241067228473408e-08,
+        1.4759579902332218e-07
+      ]
+    }
+  },
+  "comparisons": {
+    "full": {
+      "mesh32_minus_mesh64": {
+        "fine_interior": {
+          "delta_rms_code": 1.2743522450775087e-09,
+          "reference_rms_code": 7.63221307592201e-09,
+          "delta_over_reference": 0.166970213279005
+        },
+        "fine_interface": {
+          "delta_rms_code": 3.2329749468538274e-09,
+          "reference_rms_code": 9.86595013748985e-09,
+          "delta_over_reference": 0.3276901770026966
+        },
+        "coarse_interface": {
+          "delta_rms_code": 1.2350455616100786e-09,
+          "reference_rms_code": 4.590876110133856e-09,
+          "delta_over_reference": 0.26902175793501615
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 3.711630057933872e-10,
+          "reference_rms_code": 5.261513426127904e-09,
+          "delta_over_reference": 0.07054301219687974
+        }
+      },
+      "mesh64_minus_mesh128": {
+        "fine_interior": {
+          "delta_rms_code": 1.2008148799070546e-09,
+          "reference_rms_code": 7.63221307592201e-09,
+          "delta_over_reference": 0.15733508327949688
+        },
+        "fine_interface": {
+          "delta_rms_code": 1.2029901668567622e-09,
+          "reference_rms_code": 9.86595013748985e-09,
+          "delta_over_reference": 0.12193353403292526
+        },
+        "coarse_interface": {
+          "delta_rms_code": 9.94699853314208e-10,
+          "reference_rms_code": 4.590876110133856e-09,
+          "delta_over_reference": 0.2166688513154422
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 9.947781581962794e-11,
+          "reference_rms_code": 5.261513426127904e-09,
+          "delta_over_reference": 0.018906692383532785
+        }
+      }
+    },
+    "modes_le_8": {
+      "mesh32_minus_mesh64": {
+        "fine_interior": {
+          "delta_rms_code": 1.2252855421603443e-09,
+          "reference_rms_code": 7.96157176573804e-09,
+          "delta_over_reference": 0.15389995571392806
+        },
+        "fine_interface": {
+          "delta_rms_code": 1.1057221668053066e-09,
+          "reference_rms_code": 6.6057363151741155e-09,
+          "delta_over_reference": 0.16738817809989465
+        },
+        "coarse_interface": {
+          "delta_rms_code": 5.485298788634691e-10,
+          "reference_rms_code": 4.8001747642142595e-09,
+          "delta_over_reference": 0.11427289751048428
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 3.2821941847439185e-10,
+          "reference_rms_code": 5.272208160294191e-09,
+          "delta_over_reference": 0.06225463951637242
+        }
+      },
+      "mesh64_minus_mesh128": {
+        "fine_interior": {
+          "delta_rms_code": 8.505921348679394e-10,
+          "reference_rms_code": 7.96157176573804e-09,
+          "delta_over_reference": 0.10683721253740269
+        },
+        "fine_interface": {
+          "delta_rms_code": 6.816816322442664e-10,
+          "reference_rms_code": 6.6057363151741155e-09,
+          "delta_over_reference": 0.10319540467856209
+        },
+        "coarse_interface": {
+          "delta_rms_code": 4.957007217376681e-10,
+          "reference_rms_code": 4.8001747642142595e-09,
+          "delta_over_reference": 0.10326722381717478
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 1.1228068068973918e-10,
+          "reference_rms_code": 5.272208160294191e-09,
+          "delta_over_reference": 0.021296708566126473
+        }
+      }
+    },
+    "modes_le_16": {
+      "mesh32_minus_mesh64": {
+        "fine_interior": {
+          "delta_rms_code": 1.2224021415979831e-09,
+          "reference_rms_code": 8.051094505432662e-09,
+          "delta_over_reference": 0.15183055431446482
+        },
+        "fine_interface": {
+          "delta_rms_code": 2.097836932692211e-09,
+          "reference_rms_code": 8.69292990133128e-09,
+          "delta_over_reference": 0.24132679735182697
+        },
+        "coarse_interface": {
+          "delta_rms_code": 8.027313648894868e-10,
+          "reference_rms_code": 4.8375884511351e-09,
+          "delta_over_reference": 0.16593626617847837
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 3.318166104919528e-10,
+          "reference_rms_code": 5.263313582926924e-09,
+          "delta_over_reference": 0.06304329112525153
+        }
+      },
+      "mesh64_minus_mesh128": {
+        "fine_interior": {
+          "delta_rms_code": 1.2016948466098589e-09,
+          "reference_rms_code": 8.051094505432662e-09,
+          "delta_over_reference": 0.14925856922918834
+        },
+        "fine_interface": {
+          "delta_rms_code": 9.644798669978357e-10,
+          "reference_rms_code": 8.69292990133128e-09,
+          "delta_over_reference": 0.11094991883578058
+        },
+        "coarse_interface": {
+          "delta_rms_code": 6.593698494940851e-10,
+          "reference_rms_code": 4.8375884511351e-09,
+          "delta_over_reference": 0.13630135265834145
+        },
+        "coarse_exterior": {
+          "delta_rms_code": 9.962241976948785e-11,
+          "reference_rms_code": 5.263313582926924e-09,
+          "delta_over_reference": 0.01892769986052929
+        }
+      }
+    }
+  }
+}
