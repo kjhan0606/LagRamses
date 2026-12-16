@@ -699,18 +699,23 @@ subroutine backup_amr_hdf5()
         deallocate(cpubox_flat)
      end block
   else
-     ! Hilbert ordering: write bound_key (all ranks have same copy)
-     ! bound_key is real(qdp), write as dp (sufficient for restart)
+     ! Keep the conventional high part for existing tools. The two
+     ! residuals preserve quad-precision Hilbert boundaries on restart.
      block
-        real(dp), allocatable :: bkey_dp(:)
+        real(dp), allocatable :: bkey_dp(:), bkey_middle(:), bkey_low(:)
+        real(qdp) :: remainder
         integer :: nd
         nd = ndomain + 1
-        allocate(bkey_dp(nd))
+        allocate(bkey_dp(nd), bkey_middle(nd), bkey_low(nd))
         do i = 0, ndomain
            bkey_dp(i+1) = real(bound_key(i), dp)
+           remainder = bound_key(i) - real(bkey_dp(i+1), qdp)
+           bkey_middle(i+1) = real(remainder, dp)
+           bkey_low(i+1) = real(remainder - real(bkey_middle(i+1), qdp), dp)
         end do
         call hdf5_write_dataset_serial_dp(grp_id, 'bound_key', bkey_dp, nd, myid)
-        deallocate(bkey_dp)
+        call hdf5_write_dataset_serial_dp(grp_id, 'bound_key_middle', bkey_middle, nd, myid)
+        call hdf5_write_dataset_serial_dp(grp_id, 'bound_key_low', bkey_low, nd, myid)
      end block
   end if
   call hdf5_close_group(grp_id)

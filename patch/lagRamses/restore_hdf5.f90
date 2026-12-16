@@ -23,6 +23,7 @@
 !###########################################################################
 subroutine restore_amr_hdf5()
   use amr_commons
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, only: restart_output_index
   use hydro_commons
   use ksection
@@ -48,6 +49,10 @@ subroutine restore_amr_hdf5()
   character(len=10) :: lvl_str
   character(len=5) :: nchar
   character(len=128) :: ordering_file
+  character(len=8) :: preserve_env
+  logical :: preserve_hilbert
+  integer :: owned_grid_count
+  real(dp), allocatable :: bound_high(:), bound_middle(:), bound_low(:)
 
   ! Grid creation variables
   integer :: igrid_new, igrid_prev_cpu, igrid_father, ind_cell
@@ -187,7 +192,16 @@ subroutine restore_amr_hdf5()
   !=====================================================
   ! Step 2: Check ncpu_file vs ncpu
   !=====================================================
-  if(ncpu_file /= ncpu .or. trim(ordering_file) /= trim(ordering)) then
+  call get_environment_variable('RAR_HDF5_PRESERVE_HILBERT', preserve_env, status=hdf5_attr_status)
+  preserve_hilbert = hdf5_attr_status == 0 .and. trim(preserve_env) == '1'
+  if(preserve_hilbert) then
+     if(ncpu_file /= ncpu .or. trim(ordering_file) /= 'hilbert' .or. &
+          trim(ordering) /= 'hilbert' .or. bimond_twin_matter) then
+        if(myid==1) write(*,*) 'ERROR: saved Hilbert restore requires unchanged rank count and Hilbert ordering'
+        call hdf5_restart_abort
+     end if
+  end if
+  if(preserve_hilbert .or. ncpu_file /= ncpu .or. trim(ordering_file) /= trim(ordering)) then
      if(bimond_twin_matter)then
         if(myid==1)write(*,'(A)') 'ERROR: twin BIMOND restart requires unchanged MPI size and ordering'
         call hdf5_restart_abort
@@ -196,8 +210,10 @@ subroutine restore_amr_hdf5()
      ! (the same-ncpu path replicates ALL grids on every rank, requiring
      !  ngridmax >= total_grids, which is prohibitively expensive)
      varcpu_restart = .true.
-     varcpu_restart_done = .true.   ! flag in amr_commons: force load_balance on first step
-     if(myid==1) then
+     varcpu_restart_done = .not. preserve_hilbert
+     if(preserve_hilbert) then
+        if(myid==1) write(*,*) 'HDF5: streaming restore with saved Hilbert ownership'
+     else if(myid==1) then
         write(*,*) '============================================================'
         write(*,*) '============================================================'
         write(*,*) '=====  VARIABLE NCPU / CROSS-ORDERING RESTART          ====='
@@ -485,7 +501,25 @@ subroutine restore_amr_hdf5()
      ! collective chunk schedule deliberately mirror Stage A below.  No AMR
      ! payload other than xg_1/xg_2/xg_3 is read here.
      !===================================================
-     if(ordering /= 'ksection') then
+     if(preserve_hilbert) then
+        allocate(bound_high(ndomain+1), bound_middle(ndomain+1), bound_low(ndomain+1))
+        call hdf5_open_group('/domain', grp_id)
+        call hdf5_read_dataset_all_dp_checked(grp_id, 'bound_key', bound_high, ndomain+1, hdf5_attr_status)
+        if(hdf5_attr_status /= 0)call hdf5_restart_abort
+        call hdf5_read_dataset_all_dp_checked(grp_id, 'bound_key_middle', bound_middle, ndomain+1, hdf5_attr_status)
+        if(hdf5_attr_status /= 0)call hdf5_restart_abort
+        call hdf5_read_dataset_all_dp_checked(grp_id, 'bound_key_low', bound_low, ndomain+1, hdf5_attr_status)
+        if(hdf5_attr_status /= 0)call hdf5_restart_abort
+        call hdf5_close_group(grp_id)
+        bound_key = real(bound_high,qdp) + (real(bound_middle,qdp) + real(bound_low,qdp))
+        if(.not. all(ieee_is_finite(bound_key)) .or. &
+             any(bound_key(1:ndomain) < bound_key(0:ndomain-1)) .or. &
+             bound_key(ndomain) <= bound_key(0))call hdf5_restart_abort
+        bound_key2 = bound_key
+        deallocate(bound_high, bound_middle, bound_low)
+        allocate(varcpu_domain_load(ndomain))
+        varcpu_domain_load = 0_8
+     else if(ordering /= 'ksection') then
         varcpu_nbin = max(varcpu_min_nbin, ndomain * varcpu_bins_per_domain)
         allocate(varcpu_hist(1:varcpu_nbin))
         varcpu_hist = 0_8
@@ -674,6 +708,7 @@ subroutine restore_amr_hdf5()
         if(myid==1) write(*,'(A,I3,A,I10)') &
              ' HDF5 level ', ilevel, ' total grids: ', ngrid_total
 
+        if(preserve_hilbert) owned_grid_count = ngrid_per_cpu(myid)
         deallocate(ngrid_per_cpu)
 
         if(ngrid_all_int == 0) then
@@ -902,6 +937,13 @@ subroutine restore_amr_hdf5()
            if(allocated(recvbuf)) deallocate(recvbuf)
         end do
 
+        if(preserve_hilbert) then
+           if(numbl(myid,ilevel) /= owned_grid_count) then
+              write(*,*) 'ERROR: saved Hilbert grid count mismatch', myid, ilevel, &
+                   owned_grid_count, numbl(myid,ilevel)
+              call hdf5_restart_abort
+           end if
+        end if
         deallocate(xg_chunk, son_flag_chunk, sendbuf, dest_cpu_arr)
         call hdf5_close_group(lvl_grp_id)
 
