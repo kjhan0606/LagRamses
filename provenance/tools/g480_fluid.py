@@ -10,7 +10,7 @@ from g480_displaced import run as displaced
 REF = Path('provenance/results/g480_ic_1758457')
 
 
-def prepare():
+def prepare(z=49):
     conf = ConfigParser(interpolation=None)
     conf.optionxform = str
     conf.read(REF/'work/music.conf')
@@ -20,8 +20,10 @@ def prepare():
     assert conf['output']['filename']=='../ics'
     assert conf['cosmology']['transfer']=='camb_file'
     s['baryons'] = 'yes'
-    conf['cosmology']['transfer_file'] = '../transfer_z49.dat'
-    t = np.loadtxt('transfer_z49.dat')
+    assert z in (49,99)
+    s['zstart'] = str(z)
+    conf['cosmology']['transfer_file'] = f'../transfer_z{z}.dat'
+    t = np.loadtxt(f'transfer_z{z}.dat')
     assert t.shape[1]==13 and np.isfinite(t).all() and np.all(np.diff(t[:,0])>0)
     assert t[0,0]<2*np.pi/25 and t[-1,0]>np.sqrt(3)*np.pi*2048/25
     assert not np.array_equal(t[:,1],t[:,2]) and not np.array_equal(t[:,10],t[:,11])
@@ -42,16 +44,17 @@ def density(d):
                 nonpositive=int((d<=-1).sum()))
 
 
-def verify(parent,mapping):
+def verify(parent,mapping,z=49):
     forecast = json.loads((REF/'forecast.json').read_text())
     cells = (np.floor(np.loadtxt('points.txt')*256).astype(int)+forecast['shift'])%256
-    report = dict(shift_xyz=forecast['shift'],base=8,redshift=49,points=len(cells),levels=[])
+    assert z in (49,99)
+    report = dict(shift_xyz=forecast['shift'],base=8,redshift=z,points=len(cells),levels=[])
     fb = .0493017/.315
     for l in forecast['levels']:
         i = l['level']
         folder = Path(f'ics/level_{i:03d}')
         def field(name,old=False):
-            a,origin = grid((parent if old else Path('.'))/folder/name,49,i)
+            a,origin = grid((parent if old else Path('.'))/folder/name,49 if old else z,i)
             np.testing.assert_array_equal(origin,l['origin'])
             assert list(a.shape[::-1])==l['size'] and np.isfinite(a).all()
             return a
@@ -66,11 +69,14 @@ def verify(parent,mapping):
         for axis in 'xyz':
             pos = field('ic_posc'+axis)
             b,c = field('ic_velb'+axis),field('ic_velc'+axis)
-            total = field('ic_velc'+axis,True)
             gap = rms(b-c)
-            assert min(gap,rms(pos),rms(total),rms(c),rms(b))>0
-            row['velocity'][axis] = dict(relative_rms=gap,gas_rms=rms(b),cdm_rms=rms(c),
-                weighted_relative_gap=rms((1-fb)*c+fb*b-total)/rms(total))
+            assert min(gap,rms(pos),rms(c),rms(b))>0
+            stats = dict(relative_rms=gap,gas_rms=rms(b),cdm_rms=rms(c))
+            if z==49:
+                total = field('ic_velc'+axis,True)
+                assert rms(total)>0
+                stats['weighted_relative_gap'] = rms((1-fb)*c+fb*b-total)/rms(total)
+            row['velocity'][axis] = stats
         report['levels'].append(row)
     Path('audit.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     displaced(Path('.'),mapping)
@@ -79,7 +85,8 @@ def verify(parent,mapping):
 
 
 if __name__=='__main__':
-    if sys.argv[1]=='prepare':
-        prepare()
+    if sys.argv[1] in ('prepare','prepare99'):
+        prepare(99 if sys.argv[1]=='prepare99' else 49)
     else:
-        verify(*map(Path,sys.argv[2:]))
+        assert sys.argv[1] in ('verify','verify99')
+        verify(*map(Path,sys.argv[2:]),z=99 if sys.argv[1]=='verify99' else 49)

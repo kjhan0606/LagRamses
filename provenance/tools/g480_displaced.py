@@ -1,4 +1,4 @@
-"""Check z49 Group 480 trace positions and CIC support after displacement."""
+"""Check Group 480 trace positions and CIC support after displacement."""
 import json
 from pathlib import Path
 import struct
@@ -11,7 +11,8 @@ from lcdm_g434_trace_density import grid
 def run(root, mapping):
     audit = json.loads((root/'audit.json').read_text())
     level = audit['levels'][-1]['level']
-    assert level in (11,12) and audit['redshift']==49
+    z = audit['redshift']
+    assert level in (11,12) and z in (49,99)
     side = 2**level
     w = side//256
     ref = Path('provenance/results/ngc1744_regions_1758353/products')
@@ -25,10 +26,10 @@ def run(root, mapping):
     box = 256*h[4]*h[11]/100
     np.testing.assert_allclose(box,25,rtol=1.e-6)
     folder = root/f'ics/level_{level:03d}'
-    mask,origin = grid(folder/'ic_refmap',49,level)
+    mask,origin = grid(folder/'ic_refmap',z,level)
     fields = []
     for axis in 'xyz':
-        v,offset = grid(folder/('ic_posc'+axis),49,level)
+        v,offset = grid(folder/('ic_posc'+axis),z,level)
         np.testing.assert_array_equal(origin,offset)
         assert v.shape==mask.shape
         fields.append(v)

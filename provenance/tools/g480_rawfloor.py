@@ -24,8 +24,10 @@ def run(root):
     for row in audit['levels']:
         i = row['level']
         base = root/f'ics/level_{i:03d}'
-        d,o = grid(base/'ic_deltab',49,i)
-        mask,p = grid(base/'ic_refmap',49,i)
+        z = audit['redshift']
+        assert z in (49,99)
+        d,o = grid(base/'ic_deltab',z,i)
+        mask,p = grid(base/'ic_refmap',z,i)
         np.testing.assert_array_equal(o,p)
         for key,field in [('gas',d),('marked',d[mask==1]),
                           ('trace',traced(mask,d,o,cells,width=2**(i-8)))]:
