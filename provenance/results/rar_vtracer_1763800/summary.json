@@ -1,0 +1,199 @@
+{
+  "annulus_centres_kpc": [
+    [
+      3.79,
+      0.75
+    ],
+    [
+      1.36,
+      2.25
+    ]
+  ],
+  "full_width_kpc": 0.5,
+  "uniform_q_floor": 0.681632106360617,
+  "arbitrary_support_q_floor": 0.776950510120055,
+  "tracer_length_pairs_kpc": [
+    [
+      1.0,
+      0.15
+    ],
+    [
+      1.0,
+      0.3
+    ],
+    [
+      1.0,
+      0.6
+    ],
+    [
+      1.0,
+      1.2
+    ],
+    [
+      2.0,
+      0.15
+    ],
+    [
+      2.0,
+      0.3
+    ],
+    [
+      2.0,
+      0.6
+    ],
+    [
+      2.0,
+      1.2
+    ],
+    [
+      4.0,
+      0.15
+    ],
+    [
+      4.0,
+      0.3
+    ],
+    [
+      4.0,
+      0.6
+    ],
+    [
+      4.0,
+      1.2
+    ]
+  ],
+  "worst": {
+    "2_16_uniform": {
+      "setting": 2,
+      "order": 16,
+      "family": "uniform",
+      "outer_weight": 0,
+      "inner_weight": 0,
+      "comparisons": 2400,
+      "signed_min": 0.4134423889253602,
+      "least_fraction": 0.19070534825223748,
+      "fractional_force_shift": 0.031940143987070194
+    },
+    "2_16_same_tracer": {
+      "setting": 2,
+      "order": 16,
+      "family": "same_tracer",
+      "outer_weight": 1,
+      "inner_weight": 1,
+      "comparisons": 2400,
+      "signed_min": 0.301974748024489,
+      "least_fraction": 0.14084181104624724,
+      "fractional_force_shift": 0.02088420762888348
+    },
+    "2_16_independent_tracers": {
+      "setting": 2,
+      "order": 16,
+      "family": "independent_tracers",
+      "outer_weight": 9,
+      "inner_weight": 1,
+      "comparisons": 2400,
+      "signed_min": 0.2984373581027251,
+      "least_fraction": 0.13942198822336252,
+      "fractional_force_shift": 0.02071404547816248
+    },
+    "2_32_uniform": {
+      "setting": 2,
+      "order": 32,
+      "family": "uniform",
+      "outer_weight": 0,
+      "inner_weight": 0,
+      "comparisons": 2400,
+      "signed_min": 0.413442784867617,
+      "least_fraction": 0.19070549545497054,
+      "fractional_force_shift": 0.031940175198196565
+    },
+    "2_32_same_tracer": {
+      "setting": 2,
+      "order": 32,
+      "family": "same_tracer",
+      "outer_weight": 1,
+      "inner_weight": 1,
+      "comparisons": 2400,
+      "signed_min": 0.3019754519231759,
+      "least_fraction": 0.14084209426524946,
+      "fractional_force_shift": 0.020884256904733507
+    },
+    "2_32_independent_tracers": {
+      "setting": 2,
+      "order": 32,
+      "family": "independent_tracers",
+      "outer_weight": 9,
+      "inner_weight": 1,
+      "comparisons": 2400,
+      "signed_min": 0.29843757327466314,
+      "least_fraction": 0.1394220758784208,
+      "fractional_force_shift": 0.020714060687475364
+    },
+    "3_16_uniform": {
+      "setting": 3,
+      "order": 16,
+      "family": "uniform",
+      "outer_weight": 0,
+      "inner_weight": 0,
+      "comparisons": 2400,
+      "signed_min": 0.4134369051048479,
+      "least_fraction": 0.19070329784300263,
+      "fractional_force_shift": 0.03193971505039071
+    },
+    "3_16_same_tracer": {
+      "setting": 3,
+      "order": 16,
+      "family": "same_tracer",
+      "outer_weight": 1,
+      "inner_weight": 1,
+      "comparisons": 2400,
+      "signed_min": 0.30194955565910586,
+      "least_fraction": 0.1408317161917349,
+      "fractional_force_shift": 0.02088245060116743
+    },
+    "3_16_independent_tracers": {
+      "setting": 3,
+      "order": 16,
+      "family": "independent_tracers",
+      "outer_weight": 9,
+      "inner_weight": 1,
+      "comparisons": 2400,
+      "signed_min": 0.2984071050995345,
+      "least_fraction": 0.13940982534672458,
+      "fractional_force_shift": 0.020711927785161642
+    },
+    "3_32_uniform": {
+      "setting": 3,
+      "order": 32,
+      "family": "uniform",
+      "outer_weight": 0,
+      "inner_weight": 0,
+      "comparisons": 2400,
+      "signed_min": 0.4134369074465014,
+      "least_fraction": 0.19070329866277802,
+      "fractional_force_shift": 0.0319397152745873
+    },
+    "3_32_same_tracer": {
+      "setting": 3,
+      "order": 32,
+      "family": "same_tracer",
+      "outer_weight": 1,
+      "inner_weight": 1,
+      "comparisons": 2400,
+      "signed_min": 0.3019495481230394,
+      "least_fraction": 0.14083171323436913,
+      "fractional_force_shift": 0.02088245009671819
+    },
+    "3_32_independent_tracers": {
+      "setting": 3,
+      "order": 32,
+      "family": "independent_tracers",
+      "outer_weight": 9,
+      "inner_weight": 1,
+      "comparisons": 2400,
+      "signed_min": 0.29840709845626856,
+      "least_fraction": 0.13940982273777716,
+      "fractional_force_shift": 0.02071192734045314
+    }
+  }
+}
