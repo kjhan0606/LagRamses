@@ -1,0 +1,58 @@
+{
+  "target_frequency_hz": 1417303000.0,
+  "channel_width_km_s": 2.5820702442034715,
+  "input_channels": [
+    130,
+    349
+  ],
+  "baseline_channels": 51,
+  "usable_fraction": 1.0,
+  "flagged_baseline_channels": 3,
+  "blank_sky_median_channel_rms_mJy_per_dirty_beam": 2.0277312800684,
+  "beam": {
+    "184": {
+      "core_fwhm_arcsec": [
+        18.201240806513987,
+        14.7621884688883
+      ],
+      "core_fit_pixels": 9,
+      "peak_abs_sidelobe_48_to_192_arcsec": 0.06360333426038435
+    },
+    "234": {
+      "core_fwhm_arcsec": [
+        18.193346891402605,
+        14.75637898839292
+      ],
+      "core_fit_pixels": 9,
+      "peak_abs_sidelobe_48_to_192_arcsec": 0.06336890150679332
+    },
+    "284": {
+      "core_fwhm_arcsec": [
+        18.34543239316349,
+        14.840995621718466
+      ],
+      "core_fit_pixels": 9,
+      "peak_abs_sidelobe_48_to_192_arcsec": 0.05781184136867523
+    }
+  },
+  "integrals": {
+    "55": {
+      "line_halfwidth_mhz": 0.55,
+      "line_channels": 87,
+      "missing_line_channels": 3,
+      "central_peak_jy_beam_km_s": 0.5735327476414825,
+      "blank_median_jy_beam_km_s": 0.019685649082522995,
+      "blank_mad_jy_beam_km_s": 0.09024300122322204,
+      "central_pixels_above_five_blank_mad": 12
+    },
+    "75": {
+      "line_halfwidth_mhz": 0.75,
+      "line_channels": 117,
+      "missing_line_channels": 6,
+      "central_peak_jy_beam_km_s": 0.6025568837515529,
+      "blank_median_jy_beam_km_s": 0.01968542565156029,
+      "blank_mad_jy_beam_km_s": 0.11360326508213368,
+      "central_pixels_above_five_blank_mad": 4
+    }
+  }
+}
