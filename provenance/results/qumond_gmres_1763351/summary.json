@@ -1,0 +1,22 @@
+[
+  {
+    "ranks": 1,
+    "leaves": 290816,
+    "frozen_relative_error": 0.0,
+    "solved_relative_error": 6.680061212745263e-14,
+    "old_apply_seconds": 0.006995193281909451,
+    "new_apply_seconds": 0.007141253154259175,
+    "old_two_solve_seconds": 1.5751594621688128,
+    "new_two_solve_seconds": 1.5392471514642239
+  },
+  {
+    "ranks": 4,
+    "leaves": 290816,
+    "frozen_relative_error": 0.0,
+    "solved_relative_error": 7.890007224164517e-14,
+    "old_apply_seconds": 0.0037470057141035795,
+    "new_apply_seconds": 0.0038640122511424124,
+    "old_two_solve_seconds": 0.8623730530962348,
+    "new_two_solve_seconds": 0.8484793454408646
+  }
+]

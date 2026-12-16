@@ -1,0 +1,2 @@
+gas64 1 {'leaves': 290816, 'faces': 874752, 'shared': 0, 'shared_refinement': 0, 'shared_periodic': 0}
+gas64 4 {'leaves': 290816, 'faces': 874752, 'shared': 17152, 'shared_refinement': 1024, 'shared_periodic': 4096}
