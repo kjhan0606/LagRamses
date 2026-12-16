@@ -13,15 +13,22 @@ from g480_thermal import config, history, initial_leaves, initial_particles, lev
 
 base = ref/'g480_twelve_1763185/zoom'
 # In the matter-dominated limit the integration coordinate varies as -1/sqrt(a).
-# Choose two multiplicative changes to reproduce one old endpoint, then measure it.
-limit = 2*(1-math.sqrt(1-.1/2))
+# Divide a reference expansion interval geometrically, then verify actual epochs.
+def step_limit(width):
+    assert width in (2,4)
+    return 2*(1-(1-.1/2)**(1/width))
 
 
-def deck():
+def deck(width=2):
     original = (base/'effective.nml').read_text()
     assert original == config().replace('nstepmax=2','nstepmax=12')
     assert 'aexp_step_limit' not in original and original.count('nstepmax=12')==1
-    return original.replace('nstepmax=12',f'nstepmax=8\n  aexp_step_limit={limit:.17e}'.replace('e-02','d-02'))
+    if width==4:
+        # The two shorter runs have no periodic redistribution in this window.
+        assert original.count('nremap=10')==1
+        original = original.replace('nremap=10','nremap=40')
+    setting = f'nstepmax={4*width}\n  aexp_step_limit={step_limit(width):.17e}'
+    return original.replace('nstepmax=12',setting.replace('e-02','d-02'))
 
 
 def aggregate(report, clock, rows, width):
@@ -50,9 +57,12 @@ def aggregate(report, clock, rows, width):
             yield [k,label,end,duration,vol/duration,affected/vol,added,removed,gross,(added+removed)/gross]
 
 
-def run(test):
+def run(test,width=2):
+    count = 4*width
+    label = {2:'half',4:'quarter'}[width]
     if test:
-        Path('effective.nml').write_text(deck())
+        assert deck(2)==(ref/'g480_half_1763537/zoom/effective.nml').read_text()
+        Path('effective.nml').write_text(deck(width))
         baseline = json.loads((base/'audit.json').read_text())
         clock = json.loads((base/'clock.json').read_text())
         rows = [dict(level=c['level'],step=c['step'],aexp=c['aexp'],leaves=c['leaf_updates'],
@@ -60,28 +70,28 @@ def run(test):
                 for c in baseline['thermal']['calls']]
         check = list(aggregate(baseline,clock,rows,1))
         assert len(check)==12 and all(r[5]==1 and r[-1]==1 for r in check)
-        save('test.json',dict(aexp_step_limit=limit,reference_endpoints=[r[2] for r in check[::3]],
+        save('test.json',dict(aexp_step_limit=step_limit(width),reference_endpoints=[r[2] for r in check[::3]],
                               synthetic_all_changed=True,box_checks=len(check)//3))
         return
-    assert Path('effective.nml').read_text()==deck()
+    assert Path('effective.nml').read_text()==deck(width)
     log = Path('run.log').read_text()
     reader = json.loads((ref/'g480_hread_1762979/reader.json').read_text())
     density = summarize(log, expected_redshift=99, levels=levels)
     assert density['status']=='detailed' and density['total_leaf_added_mass_msun']==0
     assert {str(i):v for i,v in initial_leaves(log,levels).items()}==reader['leaves']
     initial_particles(log,reader['particles'])
-    report = history(log,None,8,allow_l13=True,finest=11,expected_particles=reader['particles'])
+    report = history(log,None,count,allow_l13=True,finest=11,expected_particles=reader['particles'])
     report['initial_density'] = density
     with open('ic8/ic_deltab','rb') as f:
-        clock = measure(f.read(56),deck(),log,report,11,8)
+        clock = measure(f.read(56),deck(width),log,report,11,count)
     save('audit.json',report)
     save('clock.json',clock)
     pressure(log,report['thermal']['calls'])
     table('ledger.csv','case step level calls updates code_volume_seconds heating_erg cooling_erg net_rhs_erg accepted_erg difference_erg difference_over_gross',
-          ledger('half',report,clock['intervals']))
+          ledger(label,report,clock['intervals']))
     rows = read('pressure.csv')
-    compare(rows,read('ledger.csv'),steps=8)
-    fine = list(aggregate(report,clock,rows,2))
+    compare(rows,read('ledger.csv'),steps=count)
+    fine = list(aggregate(report,clock,rows,width))
     baseline = json.loads((base/'audit.json').read_text())
     oldclock = json.loads((base/'clock.json').read_text())
     old = list(aggregate(baseline,oldclock,read('reference_pressure.csv'),1))
@@ -91,9 +101,10 @@ def run(test):
         assert abs(b[2]/a[2]-1)<2e-5 and abs(b[3]/a[3]-1)<2e-4, (a,b)
         comparisons.append([*a[:2],a[2],b[2],b[3]/a[3]-1,a[4],b[4],a[5],b[5],
                             a[6]-a[7],b[6]-b[7],a[8],b[8],a[9],b[9]])
-    table('epochs.csv','interval region a_old a_half relative_duration volume_old volume_half changed_old changed_half net_erg_old net_erg_half thermal_old thermal_half gross_ratio_old gross_ratio_half',comparisons)
+    columns = 'interval region a_old a_half relative_duration volume_old volume_half changed_old changed_half net_erg_old net_erg_half thermal_old thermal_half gross_ratio_old gross_ratio_half'
+    table('epochs.csv',columns.replace('_half','_'+label),comparisons)
 
 
 if __name__=='__main__':
     assert sys.argv[1] in ('test','run')
-    run(sys.argv[1]=='test')
+    run(sys.argv[1]=='test',int(sys.argv[2]) if len(sys.argv)>2 else 2)

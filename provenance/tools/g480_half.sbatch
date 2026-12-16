@@ -18,7 +18,13 @@ test "$(git -C "$repo" rev-parse "$rev^{commit}")" = "$rev"
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g480_half.sbatch")
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt 8589934592
-out=$base/runs/g480_half_${SLURM_JOB_ID:?}
+width=${3:-2}
+case "$width" in
+    2) kind=half ;;
+    4) kind=quarter ;;
+    *) exit 2 ;;
+esac
+out=$base/runs/g480_${kind}_${SLURM_JOB_ID:?}
 mkdir "$out"
 cd "$out"
 trap 'touch "$out/FAILED"' ERR
@@ -28,7 +34,7 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 tools=provenance/tools
 ref=provenance/results
-git -C "$repo" archive "$rev" "$tools"/{g480_pfix,g480_half,g480_pressure_by_step,g480_hot12,g480_evolve12,g480_thermal,g480_heat,g480_clock,lcdm_compare_start_density_floors}.py "$tools"/lcdm_g434_{stellar_start,stellar_history,metal_layout,metal_pair,density_floor_summary,startup_audit,adaptive_start,headers,phase_check,reader_check}.py "$ref"/{g480_twelve_1763185/zoom/{audit.json,effective.nml,clock.json},g480_pfix_1763400/{binary.sha256,artifacts.sha256},g434_hllc_1762380/hllc/gate.nml,g480_thermal_1763124/{artifacts.sha256,inputs.sha256,zoom/audit.json},g480_hread_1762979/reader.json,g480_reaudit_1762967/artifacts.sha256,lcdm_g434_stellar_start_1752802/zoom/inputs.sha256} | tar -xf -
+git -C "$repo" archive "$rev" "$tools"/{g480_pfix,g480_half,g480_pressure_by_step,g480_hot12,g480_evolve12,g480_thermal,g480_heat,g480_clock,lcdm_compare_start_density_floors}.py "$tools"/lcdm_g434_{stellar_start,stellar_history,metal_layout,metal_pair,density_floor_summary,startup_audit,adaptive_start,headers,phase_check,reader_check}.py "$ref"/{g480_half_1763537/zoom/effective.nml,g480_twelve_1763185/zoom/{audit.json,effective.nml,clock.json},g480_pfix_1763400/{binary.sha256,artifacts.sha256},g434_hllc_1762380/hllc/gate.nml,g480_thermal_1763124/{artifacts.sha256,inputs.sha256,zoom/audit.json},g480_hread_1762979/reader.json,g480_reaudit_1762967/artifacts.sha256,lcdm_g434_stellar_start_1752802/zoom/inputs.sha256} | tar -xf -
 old=$base/runs/g480_thermal_1763124
 ic=$base/initial_conditions/g480_reaudit_1762967
 grep -Fxq G480_THERMAL_COMPLETE "$old/COMPLETE"
@@ -52,18 +58,18 @@ test "$(wc -l < ssp.sha256)" = 5
 sha256sum -c --status scalars.sha256 ssp.sha256
 py=/home/kjhan/miniconda3/bin/python
 script=$out/$tools/g480_half.py
-srun -n1 env -u LD_LIBRARY_PATH "$py" -Bs "$script" test
-echo "Group 480 z99 eight smaller coarse steps. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dump and backup bytes. Budget 256 MiB free_bytes=$free $PWD/effective.nml" > ../storage.txt
+srun -n1 env -u LD_LIBRARY_PATH "$py" -Bs "$script" test "$width"
+echo "Group 480 z99 $((4*width)) smaller coarse steps. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dump and backup bytes. Budget 256 MiB free_bytes=$free $PWD/effective.nml" > ../storage.txt
 cat ../storage.txt test.json effective.nml
 cd "$out"
 if [[ $2 == test ]]; then
     sha256sum revision.txt job.sbatch parents.sha256 storage.txt zoom/{effective.nml,test.json,ssp.sha256} > artifacts.sha256
-    echo G480_HALF_TEST > COMPLETE
+    echo "G480_${kind^^}_TEST" > COMPLETE
     exit 0
 fi
 [[ $2 =~ ^[0-9]+$ ]]
-prior=$base/runs/g480_half_$2
-grep -Fxq G480_HALF_TEST "$prior/COMPLETE"
+prior=$base/runs/g480_${kind}_$2
+grep -Fxq "G480_${kind^^}_TEST" "$prior/COMPLETE"
 (cd "$prior"; sha256sum -c --status artifacts.sha256)
 for x in revision.txt zoom/{effective.nml,test.json,ssp.sha256}; do cmp "$x" "$prior/$x"; done
 control=$base/runs/g480_pfix_run_1763411
@@ -91,8 +97,8 @@ cd zoom
 srun --mpi=pmi2 --cpu-bind=cores ../ramses_final3d effective.nml </dev/null > run.log 2>&1
 if compgen -G 'output_*' || compgen -G 'backup_*' || compgen -G '*.h5'; then touch ../FAILED; exit 1; fi
 sha256sum -c --status scalars.sha256 ssp.sha256
-env -u LD_LIBRARY_PATH "$py" -Bs "$script" run
+env -u LD_LIBRARY_PATH "$py" -Bs "$script" run "$width"
 cd "$out"
 sha256sum -c --status inputs.sha256 parents.sha256
 sha256sum inputs.sha256 zoom/{audit.json,clock.json,ledger.csv,epochs.csv,pressure.csv,pressure_summary.csv,run.log} > artifacts.sha256
-echo G480_HALF_COMPLETE > COMPLETE
+echo "G480_${kind^^}_COMPLETE" > COMPLETE
