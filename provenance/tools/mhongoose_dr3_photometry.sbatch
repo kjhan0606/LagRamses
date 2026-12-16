@@ -44,7 +44,7 @@ sha256sum job.sbatch revision.txt "$inputs/"*.csv "$inputs/s4g.sha256" "$screen/
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/mhongoose_dr3_photometry.py \
     "$project/data/mhongoose/dr3_$mode" "$s4g" "$inputs/$manifest" "$inputs/targets.csv" \
-    "$inputs/photometry.csv" "$screen/summary.csv" light.json --config "${mode}_t00"
+    "$inputs/photometry.csv" "$screen/summary.csv" light.json --config "${mode}_t00" "${geometry[@]}"
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 light.json > artifacts.sha256
 printf 'MHONGOOSE_DR3_PHOTOMETRY_VERIFIED\n' > COMPLETE
