@@ -1,0 +1,6 @@
+Phase-only fixed-patch composite FDM and gas comparison.
+Output noutput=2, aout=0.009899999778717757,0.0101, matches the existing baseline.
+Two HDF5 snapshots of about 67.6 MB each, capped at 160 MiB per payload. Zero backups.
+An extra snapshot would change time intervals when match_aout is true.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_amr_seed_phase_control_1766319/effective.nml
+Free bytes before launch: 186517762867200.
