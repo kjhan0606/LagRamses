@@ -37,9 +37,11 @@ for ranks in 1 8; do
   for mode in old new; do
     mkdir "r${ranks}_${mode}"
     cp off/{effective.nml,ic_sink} "r${ranks}_${mode}/"
+    sed -i "s/^ nstepmax=4$/ nstepmax=0/" "r${ranks}_${mode}/effective.nml"
+    grep -Fxq " nstepmax=0" "r${ranks}_${mode}/effective.nml"
   done
 done
-printf 'Controlled z=49 CDM+gas loaded-BH smoke, old/new order, 1 and 8 ranks; four coarse steps. noutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000. No planned snapshots or backups; free bytes=%s; reserve 2 GiB. Not a production or ownership validation.\n' "$free" > output_policy.txt
+printf 'Controlled z=49 CDM+gas loaded-BH smoke, old/new order, 1 and 8 ranks; initial step only (nstepmax=0). noutput=1 aout=1.1 tout=1d100 foutput=fbackup=1000000000. No planned snapshots or backups; free bytes=%s; reserve 2 GiB. Not a production or ownership validation.\n' "$free" > output_policy.txt
 sha256sum job.sbatch revisions.txt ramses_final3d output_policy.txt parent.nml prepare.py ssp/* ic*/ic_* r*/effective.nml r*/ic_sink > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
