@@ -1,6 +1,6 @@
 """Test even-force leakage in H I weighted odd bends with centred NFW controls."""
 import numpy as np
-from hgblur import target,star,W,disc,sky,sigma,mass,src,r,bend,rms,basis,save,fit
+from hgblur import W,disc,sky,sigma,mass,src,r,bend,rms,basis,save,read
 from hgq import rays
 import sys
 from scipy.optimize import lsq_linear
