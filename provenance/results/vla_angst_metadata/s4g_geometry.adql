@@ -1,0 +1,1 @@
+SELECT object,ra,dec,sma1_25p5,pa1_25p5,ellip1_25p5,sma1_26p5,pa1_26p5,ellip1_26p5,sma2_25p5,pa2_25p5,ellip2_25p5,sma2_26p5,pa2_26p5,ellip2_26p5 FROM s4gcat WHERE object IN ('ESO540-031','UGC06817','UGC08651','UGC08760','UGC09240')

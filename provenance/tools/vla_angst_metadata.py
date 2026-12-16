@@ -58,9 +58,11 @@ def parse_tables(galaxies, beams):
             targets[name]["nature"] = "spiral_arm_candidate" if name=="AO 0952+69" else "galaxy"
             targets[name]["natural_major_arcsec"] = float(tokens[i+1])
             targets[name]["natural_minor_arcsec"] = float(tokens[i+2])
+            targets[name]["natural_pa_deg"] = float(tokens[i+3])
         elif tokens and tokens[0]=="Robust":
             targets[name]["robust_major_arcsec"] = float(tokens[1])
             targets[name]["robust_minor_arcsec"] = float(tokens[2])
+            targets[name]["robust_pa_deg"] = float(tokens[3])
             measured.add(name)
     if len(targets)!=35 or measured!=targets.keys():
         raise ValueError("Expected the complete survey and both beam weightings")
