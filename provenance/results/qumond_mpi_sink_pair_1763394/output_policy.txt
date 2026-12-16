@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_mpi_stellar_1763394/ranks_1/run/effective.nml ranks=1
+/gpfs/kjhan/RAR_QUMOND/runs/qumond_mpi_stellar_1763394/ranks_4/run/effective.nml ranks=4
+8 stellar gravity, cooling and feedback steps in the sink_pair periodic three-level GRAFIC hierarchy. One unreachable a=1.1 output, tout=1e100 and foutput/fbackup=1e9. No snapshots or backups. Build and diagnostic budget 2147483648 bytes. Available bytes 190332566241280.
