@@ -16,6 +16,11 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=$1
 build_parent=${2:-}
 mode=${3:-stationary}
+fft_layout=${4:-replicated}
+case "$fft_layout" in
+    replicated|mpi_fft) ;;
+    *) echo 'Expected replicated or mpi_fft preconditioner layout' >&2; exit 2 ;;
+esac
 case "$mode" in
     stationary) steps=4; budget=268435456 ;;
     drift) steps=8; budget=268435456 ;;
@@ -105,6 +110,7 @@ for n in 1 4; do
     printf '%s ranks=%s\n' "$path" "$n" >> output_policy.txt
 done
 printf '%s stellar gravity, cooling and feedback steps in the %s periodic three-level GRAFIC hierarchy. One unreachable a=1.1 output, tout=1e100 and foutput/fbackup=1e9. No snapshots or backups. Build and diagnostic budget %s bytes. Available bytes %s.\n' "$steps" "$mode" "$budget" "$free" >> output_policy.txt
+printf 'Coarse FFT layout for the four-rank run: %s.\n' "$fft_layout" >> output_policy.txt
 cat output_policy.txt
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -186,6 +192,9 @@ test "$SLURM_JOB_NUM_NODES" -le 2
 for n in 1 4; do
     (
         cd "ranks_$n/run"
+        if [[ "$fft_layout" == mpi_fft && "$n" == 4 ]]; then
+            export RAR_QUMOND_MPI_FFT=1
+        fi
         nodes=1
         if [[ "$n" == 4 && "$SLURM_JOB_NUM_NODES" == 2 ]]; then
             nodes=2
