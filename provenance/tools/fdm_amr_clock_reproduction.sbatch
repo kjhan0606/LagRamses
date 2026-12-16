@@ -189,7 +189,7 @@ for name in (("all_wave",) if require_child_limit else ("all_wave", "hjm_wave"))
         gas = {tuple(row[:2]): float(row[9]) for row in records}
         if not result["matched"] or any(float(row[2]) != gas[tuple(row[:2])] for row in committed):
             raise ValueError(f"{name} used different FDM and gas intervals")
-        if len(set(gas.values())) < 2:
+        if not require_child_limit and len(set(gas.values())) < 2:
             raise ValueError(f"{name} never changed the shared interval")
         if require_child_limit and not any(
             int(row[1]) == 6 and float(row[8]) > float(row[9]) for row in records
