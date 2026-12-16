@@ -43,7 +43,7 @@ printf '%s\n' "$rev" > revision.txt
 cp "$donor/ramses_final3d" .
 ln -s "$stage/ssp" ssp
 mkdir ic8
-for name in ic_deltab ic_velbx ic_velby ic_velbz ic_pvar_00001 ic_pvar_00002 ic_pvar_00003 ic_pvar_00013; do
+for name in ic_deltab ic_velbx ic_velby ic_velbz ic_pvar_00001 ic_pvar_00002 ic_pvar_00003; do
     ln -s "$donor/ic8/$name" ic8/"$name"
 done
 # A parent target-selection run starts from the level-8 gas alone.
@@ -84,7 +84,6 @@ export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMP
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT=0.085 RAR_COOLING_FRW_INTEGRAL=1
-export RAR_QUMOND_ZOOM_TRACER=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.00390625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.00390625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
