@@ -2772,8 +2772,16 @@ was 31,932 solar masses km/s. Total gas energy was 1.6394e50 erg, including
 the ambient gas. Subtracting the evolved, stationary corner gas gives an
 excess of 8.2638e49 erg. The gas energy change agrees with the logged CHIMES
 and gas-to-dust receipts to 3.681e-6 of the pulse energy. This is a coarse
-reference point; the matched-age fine calculation is needed to measure the
-resolution effect.
+reference point. At 50.099 kyr the 4 pc run produced
+168,513 solar masses km/s, a factor of
+5.28 above the 128 pc run. Excess
+gas energy was 3.64 times larger.
+The radius enclosing 95% of outward momentum was
+24.25 pc, and only
+0.077% of
+outward momentum lay in the outermost cell layer of the 64 pc fine box.
+The comparison measures the pressure-pulse response around 50 kyr.
+Terminal momentum and convergence need a later-time resolution sequence.
 
 CCSN shell publication uses the leaf owner's state after the fine-step
 updates and combines impulses sharing a destination before computing
@@ -2801,6 +2809,17 @@ were present in the same shell transactions. In the second transaction,
 96 did both. Maximum relative momentum and energy residuals were
 `8.601e-18` and `3.062e-16`, and the reported angular residual was zero.
 The run completed three coarse steps with no snapshots.
+
+The matched MPI1 run (`1763368`) reported identical shell counts, mixed
+stencil counts and source/radiative energies at the log precision.
+The fixed-bisection MPI2 restart comparison (`1763373`) checkpointed at
+coarse step 2 and reached step 4. The independently recovered HDF5 comparison
+matched the shell receipts and measured maximum relative differences of
+`2.032e-16` in leaf fields and `2.362e-16` in the fields of 480 stars.
+The Hilbert restart that entered the variable-domain path differed for newly
+formed stars and for later shell radiation. Existing checkpoint stars kept
+positions, birth masses and source progress. This leaves the changed-domain
+trajectory outside the fixed-layout restart validation.
 
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
