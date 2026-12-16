@@ -1208,34 +1208,15 @@
             5.50547
           ],
           "receiver_density_cm3": 1.46875,
+          "first_rejected_dust_temperature_k": 2.93116,
+          "last_reported_timestep_kyr": 0.4305,
+          "receiver_entry_minimum_temperature_k": 10.0,
           "completed_snapshots": [],
           "result": {
             "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/cold-rejection.json",
             "sha256": "05cb05c4165d19fabc8158fe5660913d9c6e3ccebc05b7a0f60a1f974aa9806f"
           },
           "limit": "The late thermal reference has not measured a momentum plateau. The standard 10 K CHIMES boundary rejects metal-enriched dark inputs at the observed temperatures. The existing dilute primordial extension is outside its declared domain for these receivers."
-        },
-        "thermal_4pc_late_reference_rejection": {
-          "status": "REJECTED_BELOW_METAL_DUST_CHIMES_DOMAIN",
-          "grammar_job": 1763530,
-          "failed_coarse_step": 405,
-          "time_myr": 0.0986191,
-          "dt_myr": 0.0004305,
-          "gas_temperature_reported_min_max_K": [
-            5.50381,
-            5.50547
-          ],
-          "first_rejected_nH_cm3": 1.46875,
-          "first_rejected_dust_temperature_K": 2.93116,
-          "scope": "Direct thermal injection on the 4 pc uniform grid, 128 pc periodic box, with dark CHIMES and live dust. The nonprimordial cells entered below the existing 10 K receiver domain. No scheduled 100 or 180 kyr checkpoint was written. This run cannot determine the terminal momentum.",
-          "effective_namelist": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/thermal-4pc.nml",
-            "sha256": "cd33004cff08ec34d7ea493b7d47cd3551775ed9d2ac85f0b0332917c07746d2"
-          },
-          "failure_log": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/thermal-4pc.log",
-            "sha256": "39e8e132119164e16b95a6126e8a8409a893b80f1633f128d172669130986cbb"
-          }
         },
         "mechanical_single_explosion": {
           "status": "measured_matched_age_disagreement",
