@@ -859,7 +859,43 @@
             "sha256": "4214a8a059495f13044df3dc3eea9f874d9aeb7862ec1bd4136de8917759afa1"
           }
         },
-        "limits": "The AMR wiring fixture uses overlapping shell transactions and gives no physical shell calibration. Compare coarse mechanical feedback to the matched-age 4 pc thermal reference before drawing a physical conclusion. The validated Hilbert restart can assign different IDs to new stars because ID allocation uses rank-local order. Shell packets and the sampled material states are replicated across MPI ranks, so the small MPI pair gives no production scaling measurement."
+        "mechanical_single_explosion": {
+          "status": "measured_matched_age_disagreement",
+          "scope": "Uniform periodic gas at nH=1 cm^-3, solar metallicity and a single 1e51 erg explosion. The private fixture calls the same shell source and AMR publication kernels at time zero, without a stellar population or other source channels.",
+          "grammar_job": 1763437,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "00:04:53",
+            "mpi": 2,
+            "omp_per_rank": 4
+          },
+          "cell_width_pc": 128,
+          "age_kyr": 50.67895336537298,
+          "signed_radial_momentum_msun_km_s": 479819.80242664367,
+          "momentum_over_fine_thermal": 2.847383756152918,
+          "momentum_over_coarse_thermal": 15.026258967494465,
+          "outward_momentum_95pct_radius_pc": 128.0,
+          "excess_gas_energy_erg": 5.426210478267343e+48,
+          "excess_gas_energy_over_fine_thermal": 0.018052331711145946,
+          "shell_radiated_erg": 9.94569582e+50,
+          "gas_energy_closure_relative_to_pulse": 2.103461723416386e-09,
+          "binary_sha256": "1bbe4e7cbcafbca9a2aace7fdbf9266d0b0ed627b3e2869836146afc2bd6e34c",
+          "effective_namelist": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-single-explosion-rm7d6ffr/mechanical.nml",
+            "sha256": "93492eeff351c8dc82bdea72d6530c6a236ca19e8e3509845bb1106c2f968a5f"
+          },
+          "launch_inventory": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-single-explosion-rm7d6ffr/launch.sha256",
+            "sha256": "eca5905888cb474c76db245dd22aa84d2807baf5642d5208d06b6737cc9f9324"
+          },
+          "result": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-single-explosion-rm7d6ffr/mechanical-budget.json",
+            "sha256": "3e209bd4fffd62e768960b6607cc45cdc7ddff5fed189d1cac725cffe005d901"
+          },
+          "interpretation": "The configured terminal-scale impulse survives to 50 kyr and exceeds the time-dependent fine thermal result. The retained gas energy is also lower than the fine reference. Keep the shell as an explicit candidate. A larger, late-time fine-grid comparison is necessary before calibrating terminal normalization or claiming agreement."
+        },
+        "limits": "The AMR wiring fixture uses overlapping shell transactions. The single explosion comparison measures early evolution in uniform ambient gas, with terminal calibration unresolved. The validated Hilbert restart can assign different IDs to new stars because ID allocation uses rank-local order. Shell packets and the sampled material states are replicated across MPI ranks, so the small MPI pair gives no production scaling measurement."
       }
     },
     "native_coupled_validation": {

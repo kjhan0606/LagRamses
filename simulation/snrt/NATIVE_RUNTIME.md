@@ -2837,6 +2837,20 @@ particle-field difference 5.663e-11. New star IDs can still differ because
 they are allocated by rank. This run verifies Hilbert redistribution of
 CCSN receivers for the internal mixed-AMR fixture.
 
+A separate uniform single-explosion test (Grammar job 1763437) called the
+shell source and AMR publication kernels at time zero on the 128 pc grid.
+The six recipients conserve linear and angular momentum. Gas energy closes
+to 2.10e-9 of the 10^51 erg pulse after counting the shell's 9.946e50 erg
+radiative loss and subsequent CHIMES and dust exchange. At 50.679 kyr the
+signed outward momentum is 479,820 solar masses km/s, 2.85 times the
+50.099 kyr, 4 pc thermal result. Its excess gas energy is 5.43e48 erg
+compared with 3.01e50 erg in the fine run. Ninety-five percent of the
+outward momentum lies within 128 pc in the mechanical run and 24.25 pc in
+the fine run. This large-cell prescription applies its terminal-scale
+impulse immediately. The comparison establishes an early-time difference.
+It leaves terminal normalization open pending a later-time fine reference
+with sufficient separation from the periodic boundaries.
+
 The existing `gpu_*` RUN_PARAMS remain independent: `radiation_transport='none'`
 does not turn CUDA hydro/Poisson on or off. The current cosmological dust
 composition admission explicitly rejects `gpu_hydro`; the H200 comparison
