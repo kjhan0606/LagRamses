@@ -490,6 +490,7 @@ contains
        call check_chimes_transition(handle,mol,failures)
        call check_chimes_primordial_igm(handle,mol,failures)
        call check_chimes_subkelvin(handle,mol,failures)
+       call check_chimes_restart_upgrade(failures)
     endif
     call chimes_molecular_free(mol);call chimes_band_free(handle)
     elem=0;elem(1)=1;status=chimes_neutral(elem,a)
@@ -581,6 +582,35 @@ contains
          transition=.true.,event_info=events)
     call expect(status/=0.and.all(b==-7).and.t==-7.and.all(events==-7).and.all(nn==-7), &
          'finite upper physical domain still rejects instead of claiming unbounded temperature',failures)
+  end subroutine
+
+  subroutine check_chimes_restart_upgrade(failures)
+    use snrt_chimes_runtime, only: chimes_live_identity_n,chimes_live_restart_compatible
+    integer,intent(inout)::failures
+    integer,parameter::algorithm=chimes_live_identity_n-3
+    real(dp)::saved(chimes_live_identity_n),current(chimes_live_identity_n)
+
+    saved=1d0;saved(algorithm)=9d0
+    current=saved;current(algorithm)=12d0
+    call expect(chimes_live_restart_compatible(saved,saved).and.chimes_live_restart_compatible(saved,current), &
+         'CHIMES mode-1 checkpoint resumes in explicitly selected mode 4',failures)
+    call expect(.not.chimes_live_restart_compatible(current,saved), &
+         'CHIMES mode-4 checkpoint cannot downgrade to mode 1',failures)
+    saved(1)=2d0
+    call expect(.not.chimes_live_restart_compatible(saved,current), &
+         'CHIMES mode upgrade rejects changed table identity',failures)
+    saved(1)=current(1);saved(algorithm+1)=2d0
+    call expect(.not.chimes_live_restart_compatible(saved,current), &
+         'CHIMES mode upgrade rejects changed field layout',failures)
+    saved=current;saved(algorithm)=10d0
+    call expect(.not.chimes_live_restart_compatible(saved,current), &
+         'CHIMES mode upgrade rejects the helium experiment',failures)
+    saved(algorithm)=19d0
+    call expect(.not.chimes_live_restart_compatible(saved,current), &
+         'CHIMES mode upgrade rejects a dark-fast mismatch',failures)
+    current(algorithm)=22d0
+    call expect(chimes_live_restart_compatible(saved,current), &
+         'CHIMES mode upgrade preserves the dark-fast setting',failures)
   end subroutine
 
   subroutine check_chimes_subkelvin(handle,mol,failures)

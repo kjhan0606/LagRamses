@@ -121,7 +121,7 @@ subroutine dust_mass_hdf5_identity(grp,writing)
   return
 #else
 #ifdef SNRT_CHIMES
-  use snrt_chimes_runtime, only: chimes_live_identity,chimes_live_identity_n
+  use snrt_chimes_runtime, only: chimes_live_identity,chimes_live_identity_n,chimes_live_restart_compatible
 #endif
   use amr_commons
   use hydro_parameters, only: idust_species,idust_bins,idust_shock,idust_fresh,idust_iron, &
@@ -357,8 +357,10 @@ subroutine dust_mass_hdf5_identity(grp,writing)
         call hdf5_read_attr_1d_dp_checked(grp,'dust_chimes_neq',saved_chemical,size(saved_chemical),status)
         if(status/=0)then
            bad=1
-        else if(any(saved_chemical/=chemical))then
+        else if(.not.chimes_live_restart_compatible(saved_chemical,chemical))then
            bad=1
+        else if(myid==1.and.any(saved_chemical/=chemical))then
+           write(*,*)'SNRT_CHIMES_RESTART_MODE1_TO_MODE4 accepted'
         endif
      endif
 #endif

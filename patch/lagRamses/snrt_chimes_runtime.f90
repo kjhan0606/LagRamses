@@ -25,6 +25,10 @@ module snrt_chimes_runtime
   private
   public::chimes_live_initialize,chimes_live_identity,chimes_prepare_level
   integer,parameter,public::chimes_live_identity_n=32*(chimes_ng+1)+4
+  public::chimes_live_restart_compatible
+  integer,parameter::chimes_algorithm_index=chimes_live_identity_n-3
+  integer,parameter::igm_hydrogen=1,igm_helium=2,igm_subkelvin=4
+  real(dp),parameter::igm_identity_offset=8d0,dark_fast_identity_offset=10d0
   public::chimes_initialize_hierarchy
   public::chimes_consistent_carriers
   public::chimes_cell_state,chimes_grain_budget,chimes_live_capacity,chimes_live_stage
@@ -125,11 +129,11 @@ contains
        select case(trim(primordial_env))
        case('0')
        case('1')
-          primordial_igm_mode=1
+          primordial_igm_mode=igm_hydrogen
        case('2')
-          primordial_igm_mode=2
+          primordial_igm_mode=igm_helium
        case('4')
-          primordial_igm_mode=4
+          primordial_igm_mode=igm_subkelvin
        case default
           return
        end select
@@ -240,14 +244,35 @@ contains
     ! unresolved fluorescent/cascade cooling (not injected into dust IR).
     ! Version 4 adds up to two tighter-tolerance retries of nucleus/charge
     ! failures, always from the original cell input and with unchanged gates.
-    values(chimes_live_identity_n-3:chimes_live_identity_n)= &
+    values(chimes_algorithm_index:chimes_live_identity_n)= &
          [4d0,real(ichimes,dp),atomic_mh,chimes_boltzmann()]
-    if(snrt_chimes_band_enabled())values(chimes_live_identity_n-3)=5d0
-    if(snrt_chimes_cold_enabled())values(chimes_live_identity_n-3)=6d0
-    if(snrt_chimes_transition_enabled())values(chimes_live_identity_n-3)=7d0
-    if(primordial_igm_mode>0)values(chimes_live_identity_n-3)=8d0+primordial_igm_mode
-    if(dark_fast_enabled)values(chimes_live_identity_n-3)=values(chimes_live_identity_n-3)+10d0
+    if(snrt_chimes_band_enabled())values(chimes_algorithm_index)=5d0
+    if(snrt_chimes_cold_enabled())values(chimes_algorithm_index)=6d0
+    if(snrt_chimes_transition_enabled())values(chimes_algorithm_index)=7d0
+    if(primordial_igm_mode>0)values(chimes_algorithm_index)=igm_identity_offset+primordial_igm_mode
+    if(dark_fast_enabled)values(chimes_algorithm_index)=values(chimes_algorithm_index)+dark_fast_identity_offset
   end subroutine
+
+  pure logical function chimes_live_restart_compatible(saved,current) result(compatible)
+    real(dp),intent(in)::saved(chimes_live_identity_n),current(chimes_live_identity_n)
+    real(dp),parameter::hydrogen_identity=igm_identity_offset+igm_hydrogen
+    real(dp),parameter::subkelvin_identity=igm_identity_offset+igm_subkelvin
+    real(dp)::old_algorithm,new_algorithm
+
+    compatible=all(saved==current)
+    if(compatible)return
+    ! Mode 4 extends mode 1's admission domain, with the same equations on
+    ! every state mode 1 admitted. The transition is one-way and must retain
+    ! every table, field offset, precision constant and solver setting.
+    old_algorithm=saved(chimes_algorithm_index)
+    new_algorithm=current(chimes_algorithm_index)
+    compatible=(old_algorithm==hydrogen_identity.and.new_algorithm==subkelvin_identity).or. &
+         (old_algorithm==hydrogen_identity+dark_fast_identity_offset.and. &
+          new_algorithm==subkelvin_identity+dark_fast_identity_offset)
+    if(.not.compatible)return
+    compatible=all(saved(:chimes_algorithm_index-1)==current(:chimes_algorithm_index-1)).and. &
+         all(saved(chimes_algorithm_index+1:)==current(chimes_algorithm_index+1:))
+  end function
 
   subroutine chimes_cell_state(cell,grains,state,elements,ierr,previous_state,metallic_iron,pah_hc, &
        staged_row,transported_state)
@@ -774,8 +799,8 @@ contains
          transition=snrt_chimes_transition_enabled(),event_info=events,debug_rank=myid,debug_cell=cell, &
          solid_charge=normalized_solid_charge,emitted_number=emitted_number,emitted_energy=emitted_energy, &
          emission_weights=emission_weights,dark_interval_trial=dark_interval_trial, &
-         primordial_igm=primordial_igm_mode>0,primordial_helium=primordial_igm_mode==2, &
-         primordial_subkelvin=primordial_igm_mode==4)
+         primordial_igm=primordial_igm_mode>0,primordial_helium=primordial_igm_mode==igm_helium, &
+         primordial_subkelvin=primordial_igm_mode==igm_subkelvin)
     endif
     if(present(dark_interval_trial))then
        if(dark_interval_trial.and.ierr/=0)return
