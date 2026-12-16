@@ -1,0 +1,5 @@
+Short HJM-wave force evolution. Base level 6 with 2 MPI ranks and two fine subcycles.
+Initial and final density measurements. noutput=2 at aout=0.009899999778717757,0.0101.
+Two HDF5 dumps, estimated 67571168 bytes each, 135142336 total, capped at 160 MiB per file.
+Zero backups. Three arms together estimate 1350025056 HDF5 bytes. Free bytes before launch: 186255551758336.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_hjm_force_1766409_1/effective.nml
