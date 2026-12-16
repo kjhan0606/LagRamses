@@ -46,7 +46,7 @@ def verify(folder, parent, branch, n, base):
     if n == 68:
         gate = folder.parent/"n2/run"
         np.testing.assert_array_equal(clock[:3], np.fromfile(gate/"gas_base.bin","<f8").reshape(3,4105))
-        np.testing.assert_array_equal(history[:2], phases((gate/"run.log").read_text(),2,6)[0])
+        np.testing.assert_array_equal(history[:2], phases((gate/"run.log").read_text(),2,base)[0])
         np.savez_compressed(folder/"density.npz", initial=initial, final=final, clock=clock[:,:4],
                             begin=first, end=last, history=history, finish=entry[-1])
     state.update(iterations=pub[:,3:5].sum(0).tolist(),
