@@ -13,6 +13,12 @@ base=/gpfs/kjhan/RAR_QUMOND
 project=/home/kjhan/BackUP/rar
 repo=$project/build/rar_qumond_amr_history_20261107
 rev=$1
+mode=${2:-r05}
+case "$mode" in
+    r05) manifest=files.csv ;;
+    r00) manifest=ic1954_r00.csv ;;
+    *) exit 2 ;;
+esac
 script=provenance/tools/mhongoose_dr3_photometry.sbatch
 inputs=provenance/results/mhongoose_dr3_screen_inputs
 screen=$base/analysis/mhongoose_dr3_screen_1765669
@@ -31,8 +37,8 @@ cmp "$inputs/photometry.csv" "$s4g/photometry.csv"
 sha256sum job.sbatch revision.txt "$inputs/"*.csv "$inputs/s4g.sha256" "$screen/artifacts.sha256" > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/mhongoose_dr3_photometry.py \
-    "$project/data/mhongoose/dr3_r05" "$s4g" "$inputs/files.csv" "$inputs/targets.csv" \
-    "$inputs/photometry.csv" "$screen/summary.csv" light.json
+    "$project/data/mhongoose/dr3_$mode" "$s4g" "$inputs/$manifest" "$inputs/targets.csv" \
+    "$inputs/photometry.csv" "$screen/summary.csv" light.json --config "${mode}_t00"
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 light.json > artifacts.sha256
 printf 'MHONGOOSE_DR3_PHOTOMETRY_VERIFIED\n' > COMPLETE

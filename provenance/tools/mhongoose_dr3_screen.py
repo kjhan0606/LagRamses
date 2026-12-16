@@ -18,10 +18,10 @@ KINDS = ("mom0_pb", "mask-2d", "primbeam")
 HISTORY = {"J0008-34", "J0031-22", "J0310-39", "J0351-38"}
 
 
-def open_registered_images(root, manifest):
+def open_registered_images(root, manifest, config="r05_t00"):
     images, headers = [], []
     for kind in KINDS:
-        name = f"r05_t00_{kind}.fits"
+        name = f"{config}_{kind}.fits"
         row = manifest[name]
         path = root / name
         if path.stat().st_size != int(row["bytes"]) or hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
