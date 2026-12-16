@@ -24,6 +24,7 @@ from rar_wallaby_mom0_geometry import PHI, RADII, ray_support, read
 
 ALPHA21 = 4.35 / 0.65
 MESH_CO_CASES = ((256, 1.), (512, 1.), (512, .5), (512, 2.), (512, 0.))
+SPATIAL_CASES = ((512, 1.), (768, 1.), (768, 1.5))
 
 
 def mass_weights(xy, flux):
@@ -77,16 +78,29 @@ def record(key, model, radial, radii, index, offsets=(0., 0.)):
                 **pair_bends, **odd_bends)
 
 
-def force_fields(path, mesh, masses, radii):
+def force_fields(path, mesh, masses, radii, box_scale):
     source = dict(box_kpc=BOX_KPC, pixels_per_axis=SIZE, step_kpc=PITCH,
                   unit_density_g_cm3=UNIT_DENSITY, unit_length_cm=UNIT_LENGTH_CM,
                   exponential_heights_kpc=[.30, .20])
-    density = density_reference(path, source, mesh, masses)
-    newton, qumond = discrete_reference(density, 1 / mesh, A0_CGS * UNITS_TIME_S**2 / UNIT_LENGTH_CM)
-    return tuple(relative(*sample(field, radii, source))[0] for field in (newton, qumond))
+    geometry = dict(unit_length_cm=UNIT_LENGTH_CM * box_scale)
+    density = density_reference(path, source, mesh, masses, box_scale=box_scale)
+    fields = discrete_reference(density, 1 / mesh,
+                                A0_CGS * UNITS_TIME_S**2 / geometry["unit_length_cm"])
+    return tuple(sample(field, radii, geometry) for field in fields)
 
 
-def run(root, inputs, parent, co_file, out):
+def diagnostic_rows(key, model, angles, field, centre):
+    adjusted = relative(field, centre)
+    for ring, radius in enumerate(RADII):
+        for pair in angles:
+            for sign, azimuth in zip(("+", "-"), RAYS[:, pair], strict=True):
+                yield dict(**key, model=model, radius_arcsec=int(radius), pair=int(pair), side=sign,
+                           raw_inward_ms2=float(field[0, ring, azimuth]),
+                           relative_inward_ms2=float(adjusted[0, ring, azimuth]),
+                           centre_x_ms2=float(centre[0]), centre_y_ms2=float(centre[1]))
+
+
+def run(root, inputs, parent, co_file, out, spatial):
     result, = json.loads(parent.read_text())
     target, = (r for r in read(inputs / "targets.csv") if r["id"] == "J0331-51")
     photo, = (r for r in read(inputs / "photometry.csv") if r["object"] == "IC1954")
@@ -114,7 +128,9 @@ def run(root, inputs, parent, co_file, out):
     if common.sum() < 7 or not common[5]:
         raise ValueError("Lost pre-existing common coverage")
     index = np.flatnonzero(common)
-    rows, matched = [], []
+    rows, matched, diagnostics = [], [], []
+    setups = ([(mesh, 1., box) for mesh, box in SPATIAL_CASES] if spatial
+              else [(mesh, alpha, 1.) for mesh, alpha in MESH_CO_CASES])
     out.mkdir()
     for (name, origin), (geometry, g) in product(centres.items(), geometries.items()):
         rot = axes(np.rad2deg(np.arccos(g["q"])), g["pa_deg"])
@@ -122,13 +138,19 @@ def run(root, inputs, parent, co_file, out):
         hxy, cxy = (positions(sky, origin, rot) for sky in (hi_sky, co_sky))
         hi_grid = deposit(*(hxy * scale), mass_weights(hxy, hi_flux))
         co_grid = deposit(*(cxy * scale), mass_weights(cxy, co_mass))
-        for mesh, alpha in MESH_CO_CASES:
+        for mesh, alpha, box in setups:
             gas = hi_grid + alpha * co_grid
             key = dict(origin=name, geometry=geometry, mesh=mesh, co_factor=alpha)
+            if spatial:
+                key.update(box_kpc=BOX_KPC * box, cell_kpc=BOX_KPC * box / mesh)
             with TemporaryDirectory(dir=out) as scratch:
                 packed = Path(scratch) / "disc.dat.gz"
                 write_map(packed, stellar_grid, gas, size=SIZE, pitch=PITCH)
-                newton, qumond = force_fields(packed, mesh, (star_mass.sum(), gas.sum()), radii)
+                samples = force_fields(packed, mesh, (star_mass.sum(), gas.sum()), radii, box)
+            newton, qumond = (relative(*sampled)[0] for sampled in samples)
+            if spatial:
+                for model, (field, centre_force) in zip(("newton", "qumond"), samples, strict=True):
+                    diagnostics.extend(diagnostic_rows(key, model, index, field, centre_force))
             for model, field in (("newton", newton), ("qumond", qumond)):
                 rows.append(record(key, model, field, radii, index))
             for ds, dc in product((-.15, 0., .15), (-.11, 0., .11)):
@@ -150,6 +172,8 @@ def run(root, inputs, parent, co_file, out):
             print(key, flush=True)
     write_csv(out / "predictions.csv", rows)
     write_csv(out / "matching.csv", matched)
+    if spatial:
+        write_csv(out / "signed_forces.csv", diagnostics)
     meta = dict(radii_arcsec=RADII.tolist(), radii_kpc=radii.tolist(),
                 shared_azimuth_deg=np.rad2deg(PHI[index]).tolist(),
                 hi_plus_helium_msun=float(hi_flux.sum()), molecular_msun=float(co_mass.sum()),
@@ -161,4 +185,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for operand in ("root", "inputs", "parent", "co_file", "out"):
         parser.add_argument(operand, type=Path)
+    parser.add_argument("--spatial", action="store_true")
     run(**vars(parser.parse_args()))

@@ -48,3 +48,16 @@ contrast. The even pair contrast uses the signed pair mean and the
 common-mask contrast uses the signed sector mean. Either requires
 positive means across the three radii. Store counts of non-positive
 samples and leave undefined logarithmic statistics blank.
+
+### Spatial control following the blind prediction
+
+Use the same nominal images, deprojections, centres, radii and common
+azimuths. Solve 512³ in 64 kpc, 768³ in 64 kpc, and 768³ in 96 kpc.
+The first two compare resolution at fixed box width. The first and
+third compare periodic box width at fixed 125 pc cell size. Keep the
+physical source footprint and pixel scales fixed when changing box
+width. Report the signed inward force at each ray before and after
+translation to the accelerating centre. This permits separate checks
+on the odd force and the centre subtraction. The mass-to-light and
+CO factors remain at their registered nominal values. No velocities
+are opened for this calculation.
