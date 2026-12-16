@@ -18,9 +18,11 @@ clock_mode=${4:-measure}
 case "$clock_mode" in
     measure) ;;
     verify|verify-fine|verify-flux) test "$substeps" -eq 1 ;;
-    verify-subcycle) test "$substeps" -eq 2 ;;
+    verify-subcycle|verify-subcycle-mpi) test "$substeps" -eq 2 ;;
     *) exit 2 ;;
 esac
+ranks=${SLURM_NTASKS:-1}
+if [[ "$clock_mode" == verify-subcycle-mpi ]]; then test "$ranks" -gt 1; fi
 kinetic=1
 courant=0.5
 cn_tol=1.0d-10
@@ -32,9 +34,9 @@ if [[ "$clock_mode" == verify-fine ]]; then
     kinetic=0
     courant=0.0007
     cases=(all_wave)
-elif [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle ]]; then
+elif [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle* ]]; then
     cases=(hjm_wave)
-    if [[ "$clock_mode" == verify-subcycle ]]; then cn_tol=1.0d-13; fi
+    if [[ "$clock_mode" == verify-subcycle* ]]; then cn_tol=1.0d-13; fi
 fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/fdm_amr_clock_reproduction.sbatch")
 source_run=$base/runs/fdm_spatial_convergence_1765652
@@ -80,8 +82,8 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 for name in ${!RAR_@}; do unset "$name"; done
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 RAR_FDM_CLOCK=1
-if [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle ]]; then export RAR_FDM_FLUX_AUDIT=1; fi
-if [[ "$clock_mode" == verify-subcycle ]]; then export RAR_FDM_HJM_SUBCYCLE=1; fi
+if [[ "$clock_mode" == verify-flux || "$clock_mode" == verify-subcycle* ]]; then export RAR_FDM_FLUX_AUDIT=1; fi
+if [[ "$clock_mode" == verify-subcycle* ]]; then export RAR_FDM_HJM_SUBCYCLE=1; fi
 py=(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB)
 "${py[@]}" - <<'PY'
 from pathlib import Path
@@ -150,7 +152,7 @@ sha256sum job.sbatch revision.txt check_fdm_clock.py check_fdm_interface_flux.py
 for name in "${cases[@]}"; do
     (
         cd "$name"
-        srun --mpi=pmi2 --ntasks=1 --cpus-per-task=1 --cpu-bind=cores \
+        srun --mpi=pmi2 --ntasks="$ranks" --cpus-per-task=1 --cpu-bind=cores \
             "$build/ramses_final3d" effective.nml > run.log 2>&1
         grep -Fq 'Run completed' run.log
         grep -Fq 'FFT direct solve DONE' run.log
@@ -173,7 +175,7 @@ report = {}
 children = int(sys.argv[1])
 verify = sys.argv[2] in ('verify', 'verify-fine', 'verify-flux')
 require_child_limit = sys.argv[2] == 'verify-fine'
-verify_subcycle = sys.argv[2] == 'verify-subcycle'
+verify_subcycle = sys.argv[2] in ('verify-subcycle', 'verify-subcycle-mpi')
 require_flux = sys.argv[2] == 'verify-flux' or verify_subcycle
 cases = ('all_wave',) if require_child_limit else ('hjm_wave',) if require_flux else ('all_wave', 'hjm_wave')
 for name in cases:
@@ -213,6 +215,18 @@ for name in cases:
         if not result["matched"]:
             raise ValueError("The subcycled FDM and gas clocks did not agree")
         result["subcycle_parent_commits"] = audit_subcycles(lines, records, steps, 6, result["interface_half_drifts"])
+    if sys.argv[2] == "verify-subcycle-mpi":
+        remote = [line.split("RAR_FDM_REMOTE_CREDIT_V1", 1)[1].split()
+                  for line in lines if "RAR_FDM_REMOTE_CREDIT_V1" in line]
+        expected = [(record["step"], record["level"]) for record in result["interface_half_drifts"]]
+        if [tuple(map(int, row[:2])) for row in remote] != expected:
+            raise ValueError("Incomplete remote credit records")
+        faces = [int(row[2]) for row in remote]
+        masses = [float(row[3]) for row in remote]
+        if min(faces) <= 0 or not min(masses) > 0:
+            raise ValueError("The MPI fixture did not exercise nonzero remote parent credits")
+        result["remote_faces_per_half_drift"] = faces
+        result["remote_unsigned_mass_per_half_drift"] = masses
     report[name] = dict(result, refined_oct_counts=sorted(set(counts)), committed_intervals_verified=verify or verify_subcycle)
 print(json.dumps(report, indent=2, allow_nan=False))
 PY

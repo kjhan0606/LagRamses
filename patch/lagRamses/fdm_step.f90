@@ -1218,7 +1218,7 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
   logical::gfound,flux_audit
   integer::flux_status,flux_face,flux_info
   character(len=8)::flux_env
-  real(dp)::audit_mass(7),audit_face(2*ndim,3),audit_local(7+6*ndim),audit_global(7+6*ndim)
+  real(dp)::audit_mass(9),audit_face(2*ndim,3),audit_local(9+6*ndim),audit_global(9+6*ndim)
   real(dp)::audit_volume,audit_residual,audit_before,audit_after,audit_bound
   complex(dp)::audit_dot
 
@@ -1468,7 +1468,12 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
                              audit_face(flux_face,1) = audit_face(flux_face,1) + drho_w*audit_volume
                              audit_face(flux_face,2) = audit_face(flux_face,2) + abs(drho_w)*audit_volume
                              audit_face(flux_face,3) = audit_face(flux_face,3) + 1.0d0
-                             if(icpn <= 0) audit_mass(5) = audit_mass(5) + 1.0d0
+                             if(icpn <= 0) then
+                                audit_mass(5) = audit_mass(5) + 1.0d0
+                             else if(cpu_map(icpn) /= myid) then
+                                audit_mass(8) = audit_mass(8) + 1.0d0
+                                audit_mass(9) = audit_mass(9) + abs(drho_w)*audit_volume
+                             end if
                           end if
                        end if
                     end if
@@ -1532,8 +1537,8 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
         call make_virtual_fine_dp(psi_im(1), ilevel-1)
      end if
      if(flux_audit) then
-        audit_local(1:7) = audit_mass
-        audit_local(8:) = reshape(audit_face,[6*ndim])
+        audit_local(1:9) = audit_mass
+        audit_local(10:) = reshape(audit_face,[6*ndim])
 #ifndef WITHOUTMPI
         call MPI_ALLREDUCE(audit_local,audit_global,size(audit_local),MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,flux_info)
 #else
@@ -1542,7 +1547,9 @@ subroutine fdm_drift_fd_cn(ilevel, dt_half)
         audit_bound = 2.0d0*sqrt(audit_global(7))*audit_residual*bnorm*audit_volume
         if(myid == 1) write(*,'(A,1X,2(I0,1X),*(ES25.16E3,1X))') &
              'RAR_FDM_FLUX_V1',nstep_coarse,ilevel,dt_half,audit_residual,audit_bound, &
-             audit_global(1:6),audit_global(8:)
+             audit_global(1:6),audit_global(10:)
+        if(myid == 1) write(*,'(A,1X,3(I0,1X),ES25.16E3)') 'RAR_FDM_REMOTE_CREDIT_V1', &
+             nstep_coarse,ilevel,nint(audit_global(8)),audit_global(9)
      end if
      deallocate(dmb)
   end if
