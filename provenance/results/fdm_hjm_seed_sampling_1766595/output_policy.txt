@@ -1,0 +1,4 @@
+Two-rank fixed 64 cubed HJM-wave seed comparison. Stage measure, seed mode 1.
+Output policy: noutput=2 at a=0.009899999778717757,0.0101. Two HDF5 snapshots of roughly 68 MB each, with a cap of 160 MiB each. Zero backups.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_hjm_seed_sampling_1766595_1/effective.nml
+Free bytes before launch: 185952152584192.
