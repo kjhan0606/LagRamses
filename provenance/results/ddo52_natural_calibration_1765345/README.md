@@ -21,3 +21,25 @@ measurement space. Calibration alone gives no frequency for its
 occupation and no false-positive or recovery rate. The 36
 preassigned test seeds and the registered full and sector scorer
 remain unchanged.
+
+## Astra 6.3 pre-unblinding referee assessment
+
+Astra 6.3 reviewed Paper I revision `327960a` and this calibration
+before access to the held-out realizations. An exactly recovered
+QUMOND input would be compatible with three bands. QUMOND-only calls
+occur on the negative recovery tail, so their frequency alone cannot
+establish recovery of the physical bend. Repeated recovery of the
+location and sign with a fixed window, bidirectional discrimination
+against each control, and few abstentions would strengthen the case.
+Persistent ambiguity or control false calls would instead quantify a
+limit of the reduction. In either case DDO 52 remains a pilot for the
+adopted brightness, beam, velocity, and noise prescription.
+
+The joint four-band result supplements the pairwise tests. The union
+of false QUMOND calls is counted once per held-out noise seed, since
+all three controls share that seed. Report the per-control frequencies
+and the union including incomplete controls alongside that rate.
+An observed zero out of 36 would give a pointwise two-sided exact
+95 per cent upper limit of about 9.7 per cent conditional on these
+fixed bands. The review changed neither the decision rules nor the
+frozen seed assignments.
