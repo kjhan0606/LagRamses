@@ -40,7 +40,8 @@ def measure(root, spatial, uniform, clocks, endpoint):
             mask = m0
         np.testing.assert_array_equal(m0, mask)
         np.testing.assert_array_equal(m1, mask)
-        old_header, old_density, old_mask, old_step = sample(spatial / name, 1, "hjm_old", level)
+        old_initial = spatial / ("mesh64_initial" if n == 64 else name)
+        old_header, old_density, old_mask, old_step = sample(old_initial, 1, "hjm_old", level)
         if old_step != 0:
             raise ValueError("The archived density is not initial")
         np.testing.assert_array_equal(old_mask, mask)
