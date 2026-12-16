@@ -1,0 +1,148 @@
+{
+  "revision": "3d0f853d39ba110a100700791644162a1cc566f8",
+  "inputs": [
+    [
+      "calibration",
+      522001,
+      "c55797b68459486610c15882ce7e3e2c1a49680b4b089119aba8c2ed30dc5388"
+    ],
+    [
+      "calibration",
+      522002,
+      "f6b49522bdaf15d5c4f18a6fb4b39ae1b3904c8d5b305a052d3ecd4fa372be54"
+    ],
+    [
+      "calibration",
+      522003,
+      "db69a490e772210ffff07f2500ea13ab8e17ff1e7fca28a2294348c97eb067b0"
+    ],
+    [
+      "calibration",
+      522004,
+      "6581aa0af689d86781227dba3f232adc57484bfc8d8ac8020c4f887e98de2e79"
+    ],
+    [
+      "calibration",
+      522005,
+      "1ac09aefbe69f661655b3d471022928185dad141feff7f284491072f85799bc0"
+    ],
+    [
+      "calibration",
+      522006,
+      "3c9b490ce4b42f673931974748e2d59671ffe7da513c2847c303e26d78d51f44"
+    ],
+    [
+      "calibration",
+      522007,
+      "906f44286321d77852be9bf96512d7ece36e1d599cd2014eae92c56792c11b3d"
+    ],
+    [
+      "calibration",
+      522008,
+      "bd006685792a281c38f3dd7e693ef233af315152e5adde691b6d3bf46137825c"
+    ],
+    [
+      "calibration",
+      522009,
+      "0913818fa85cb2d93b1ad745c5ec0104c614a032f62f3ab288fcee9f32622435"
+    ],
+    [
+      "calibration",
+      522010,
+      "c1fd366ae390cb6f82541c563c62ce369371f58f2be3c86e4ff6faf67af858c4"
+    ],
+    [
+      "calibration",
+      522011,
+      "67f2d56baba45c46ab777c55258dd4fa9f221f225920f14fd5446ac2f530c72d"
+    ],
+    [
+      "calibration",
+      522012,
+      "39eb9a47a5108e9ed14fa5a5c040a87e3890685776715a31b3dad691f223b870"
+    ],
+    [
+      "calibration",
+      522013,
+      "8b2e098f63ec8c47c676667902747e380d67f17530f6ce75d909926949498801"
+    ],
+    [
+      "calibration",
+      522014,
+      "77bf1a37f40ee23a1acc925c69b033666b8b950bcb6f868e135340152957d524"
+    ],
+    [
+      "calibration",
+      522015,
+      "da2cfabb2733110827c8be3453ea9516665e36df9015e2258936dd39c1148766"
+    ],
+    [
+      "calibration",
+      522016,
+      "7d18a9627e02b4360b9e4499764aa857d26faefc44dca17836a2489f9587dfdb"
+    ],
+    [
+      "calibration",
+      522017,
+      "3b305be894f6bac70ea89fa37542802d661a8c2ed67f07a8529e42b2d6d8c6bb"
+    ],
+    [
+      "calibration",
+      522018,
+      "09d21ec6cee60c8e650b0153f8adacdcfdabbded8f55c7dc24933f0367a92c96"
+    ],
+    [
+      "calibration",
+      522019,
+      "f75c4b779dc2bad994a0906689862c860e8e6133f76360288197ffb1a61d10e3"
+    ]
+  ],
+  "plan_sha256": "7eaa14e3991794f01679c3b634c653378674a5947a06f7593780d24e950840a9",
+  "manifest_sha256": "19c8b8d82528d1e7a1770f7ec29e0e6ac3e24abfa38b688cfa296653fe4c4d81",
+  "calibration_seeds": 19,
+  "force_dex": {
+    "qumond": -0.04378255566149569,
+    "nfw_plus_baryons": 0.010130131102453532,
+    "local_vector": -0.02394045660428734
+  },
+  "intervals": {
+    "qumond": {
+      "usable": 19,
+      "failed": 0,
+      "rank": 18,
+      "bounds_dex": [
+        -0.11525414699664327,
+        0.027689035673651885
+      ]
+    },
+    "nfw_plus_baryons": {
+      "usable": 19,
+      "failed": 0,
+      "rank": 18,
+      "bounds_dex": [
+        -0.037369947529595327,
+        0.05763020973450239
+      ]
+    },
+    "local_vector": {
+      "usable": 19,
+      "failed": 0,
+      "rank": 18,
+      "bounds_dex": [
+        -0.06959463724094805,
+        0.02171372403237337
+      ]
+    },
+    "smooth_null": {
+      "usable": 19,
+      "failed": 0,
+      "rank": 18,
+      "bounds_dex": [
+        -0.050483580720783405,
+        0.050483580720783405
+      ]
+    }
+  },
+  "unavailable_bands": [],
+  "qumond_only_possible": true
+}
