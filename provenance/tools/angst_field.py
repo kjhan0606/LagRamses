@@ -115,12 +115,24 @@ def measure(meta, images, maps, mode):
         for ml,shift in cases:
             flux = image.astype(float)-level-shift*mad
             m = np.zeros_like(flux)
+            # Pool the final four annuli only if a sky shift makes an
+            # individual outer bin nonpositive. Preserve the signed total.
+            pooled = False
+            outer_sum = 0.
             for outer in range(8,137,8):
                 sel = (r>=outer-8)&(r<outer)
                 vals = np.where(valid[sel],flux[sel],np.median(flux[sel&valid]))*factor[sel]
                 pos = np.maximum(vals,0)
-                assert vals.sum()>0,(name,shift,outer,vals.sum())
-                m[sel] = pos*(vals.sum()/pos.sum())
+                if outer>104:
+                    outer_sum += vals.sum()
+                    pooled |= bool(vals.sum()<=0)
+                else:
+                    assert vals.sum()>0
+                if vals.sum()>0:
+                    m[sel] = pos*(vals.sum()/pos.sum())
+                if outer==136 and pooled:
+                    assert outer_sum>0
+                    m[r>=104] *= outer_sum/m[r>=104].sum()
                 if outer in (40,72,104,136):
                     ref, = [a for a in read_csv(star/'stars.csv') if a['name']==name and
                             (a['iso'],a['thickness'],int(a['arcsec']))==('1_25p5','0.2',outer)]
@@ -138,7 +150,7 @@ def measure(meta, images, maps, mode):
                 assert np.all(field.mean(axis=1)>0)
                 speeds.append(np.sqrt(field.mean(axis=1)*kpc*M_PER_KPC*1e-16))
             for j,rad in enumerate(radii):
-                rows.append(dict(name=name,mesh=mode,ml=ml,sky=shift,arcsec=rad,kpc=kpc[j],
+                rows.append(dict(name=name,mesh=mode,ml=ml,sky=shift,arcsec=rad,kpc=kpc[j],pooled=int(pooled),
                     stars=m.sum(),gas=gm.sum(),m200=mass,c200=c,bar=bar[j].mean(),qumond=q[j].mean(),
                     nfw=nfw[j].mean(),vbar=speeds[0][j],vq=speeds[1][j],vnfw=speeds[2][j],
                     dv=speeds[1][j]-speeds[2][j],q_std=q[j].std(),bar_std=bar[j].std()))
