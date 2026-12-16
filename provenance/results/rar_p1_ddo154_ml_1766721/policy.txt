@@ -1,0 +1,1 @@
+DDO 154 static fields, two gas heights, 256 and 512 grids and seven stellar ratios. No snapshots or backups. Reserve 256 MiB.
