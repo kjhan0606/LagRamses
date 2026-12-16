@@ -1,0 +1,8 @@
+60906936 positive_64/output_00001/data_00001.h5
+60906936 positive_64/output_00002/data_00002.h5
+60906936 negative_64/output_00001/data_00001.h5
+60906936 negative_64/output_00002/data_00002.h5
+486641120 positive_128/output_00001/data_00001.h5
+486641120 positive_128/output_00002/data_00002.h5
+486641120 negative_128/output_00001/data_00001.h5
+486641120 negative_128/output_00002/data_00002.h5

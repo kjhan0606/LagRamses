@@ -1,0 +1,9 @@
+Free bytes=188638000316416. Two frames on both 64 and 128 cubed. Start z=99, end a=0.012277424405233901.
+noutput=2, aout=0.009899999778717757,0.012277424405233901. The first threshold writes the initial state.
+No periodic outputs or backups. Eight new outputs total, estimated 2.1 GiB and capped at 3 GiB.
+Each 64 cubed output is capped at 96 MiB and each 128 cubed output at 672 MiB.
+Use opposite signs with magnitude 1000 times the signed synchronous transfer amplitudes.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765652/positive_64/effective.nml cap_bytes=100663296
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765652/positive_128/effective.nml cap_bytes=704643072
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765652/negative_64/effective.nml cap_bytes=100663296
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_spatial_convergence_1765652/negative_128/effective.nml cap_bytes=704643072

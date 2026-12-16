@@ -793,6 +793,15 @@ from cancellation. Its 64-to-128 grid differences use the respective
 128-cubed component norms. Both results describe the controlled
 periodic fixture, with gas and wave mutually coupled during evolution.
 
+Both jobs finished successfully. The generated harmonic force at
+128³ is 0.0113862 per cent of the final seed-mode force. The
+64³–128³ difference is 7.7419 per cent of the finer harmonic
+vector. The 128³ wave force has 0.878 of the total generated
+norm, and the gas–wave cross term supplies 21.42 per cent of the
+total squared norm. The [evolution result](results/fdm_nonlinear_force_1765652/)
+and [source analysis](results/fdm_nonlinear_sources_1765717/)
+record the checks and measured values.
+
 ### Native AMR bridge to the FDM zoom
 
 Astra 6.3 reviewed the native multilevel timestep at revision

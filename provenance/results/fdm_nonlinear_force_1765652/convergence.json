@@ -1,0 +1,94 @@
+{
+  "endpoint": 0.0122774244052339,
+  "seed_modes": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      8
+    ],
+    [
+      2,
+      -3,
+      6
+    ]
+  ],
+  "quadratic_modes": [
+    [
+      0,
+      0,
+      16
+    ],
+    [
+      1,
+      -3,
+      6
+    ],
+    [
+      1,
+      0,
+      -8
+    ],
+    [
+      1,
+      0,
+      8
+    ],
+    [
+      2,
+      -3,
+      -2
+    ],
+    [
+      2,
+      -3,
+      14
+    ],
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      3,
+      -3,
+      6
+    ],
+    [
+      4,
+      -6,
+      12
+    ]
+  ],
+  "grids": {
+    "64": {
+      "steps": 66,
+      "seed_force_norm": 2.7812062315267635e-07,
+      "even_initial_to_final_odd_seed_norm": 6.378499630479295e-16,
+      "even_final_to_odd_seed_norm": 0.00010755089697382283,
+      "even_change_to_odd_seed_norm": 0.00010755089697387966,
+      "dominant_generated_mode": [
+        2,
+        -3,
+        14
+      ]
+    },
+    "128": {
+      "steps": 66,
+      "seed_force_norm": 2.778585512953571e-07,
+      "even_initial_to_final_odd_seed_norm": 3.994219379015022e-16,
+      "even_final_to_odd_seed_norm": 0.00011386179964153124,
+      "even_change_to_odd_seed_norm": 0.00011386179964137464,
+      "dominant_generated_mode": [
+        2,
+        -3,
+        14
+      ]
+    }
+  },
+  "change_64_to_128_relative_to_fine_harmonic_growth": 0.07741872108929812
+}
