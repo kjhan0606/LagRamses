@@ -1,0 +1,18 @@
+{
+  "scale_factor": 0.01046884562391525,
+  "newton_total_force_l2": 2.072351698336434e-08,
+  "regions": {
+    "unmarked": {
+      "force_difference_lower_l2": 7.176956746247668e-07,
+      "timestep_difference_l2": 3.1604521488011168e-12,
+      "timestep_to_signal_upper": 4.403610416704123e-06,
+      "proves_below_ten_percent": true
+    },
+    "initial_zoom_mask": {
+      "force_difference_lower_l2": 0.0,
+      "timestep_difference_l2": 1.0990582217751855e-13,
+      "timestep_to_signal_upper": null,
+      "proves_below_ten_percent": false
+    }
+  }
+}

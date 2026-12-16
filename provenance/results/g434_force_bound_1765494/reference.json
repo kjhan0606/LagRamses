@@ -1,0 +1,17 @@
+{
+  "scale_factor": 0.01046884562391525,
+  "coarse_step": 24,
+  "total_force_l2": 7.385364974397535e-07,
+  "regions": {
+    "unmarked": {
+      "leaves": 17103910,
+      "code_volume": 0.9990990161895752,
+      "force_l2": 7.384191916081312e-07
+    },
+    "initial_zoom_mask": {
+      "leaves": 54902550,
+      "code_volume": 0.0009009838104248047,
+      "force_l2": 1.3162656091116085e-08
+    }
+  }
+}
