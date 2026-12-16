@@ -20,7 +20,7 @@ cmp "$0" <(git -C "$repo" show "$rev:$tool")
 prior=$base/runs/qumond_g434_sources_1764616
 config=$base/runs/qumond_g434_sources_1765622
 build=$base/builds/g434_midpoint_1765995
-placement=\${2:-default}
+placement=${2:-default}
 binding=()
 executable=$build/ramses_final3d
 case "$placement" in
@@ -101,7 +101,7 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.da
 export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
 if [[ "$mode" == both ]]; then export RAR_COOLING_EPOCH="$mode"; fi
 TIMEFORMAT='elapsed_seconds=%R'
-{ time srun --mpi=pmi2 --nodes=1 --ntasks=16 --cpu-bind=cores "\${binding[@]}" \
+{ time srun --mpi=pmi2 --nodes=1 --ntasks=16 --cpu-bind=cores "${binding[@]}" \
     --output='rank_%t.log' --error='rank_%t.log' \
     bash -c 'cpu=$(sed -n "s/^Cpus_allowed_list:[[:blank:]]*//p" /proc/self/status)
              [[ "$cpu" =~ ^[0-9]+$ ]] || exit 33
