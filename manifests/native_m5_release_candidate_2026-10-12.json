@@ -3067,6 +3067,39 @@
       "interpretation": "The repaired explicit-replay path did not eliminate a later normalized closure iteration exhaustion. The failing physical packet is very small, but the existing relative moment criterion remains applicable. No claim of cone infeasibility can be made without the full vector. Future CPU closure failures record the target and residual, matching the existing GPU failure diagnostics."
     },
     "continuing_live_dust_job": 1769175,
+    "live_dust_star_birth": {
+      "status": "LIVE_DUST_FIRST_STAR_BORN",
+      "grammar_job": 1769175,
+      "source_free_coarse_steps_completed": 2,
+      "source_free_m5_level_transactions": 4,
+      "first_star": {
+        "id": 1,
+        "amr_level": 5,
+        "birth_age_kyr": 4.173959248369046,
+        "mass_msun": 10.0,
+        "position_pc": [
+          24.75,
+          23.25,
+          20.25
+        ],
+        "birth_record": {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/evolution/output_00001/stars_00001.out00004",
+          "bytes": 196,
+          "sha256": "c28906a0f120dbf1a23aea53c8439553d654bdd7bb4979439daaceefa7cd2ffa"
+        }
+      },
+      "zero_grain_control_birth_age_kyr": 4.174357542073414,
+      "second_coarse_step_wall_seconds_per_level": [
+        6891.898,
+        1745.03
+      ],
+      "log_prefix": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/evolution/run.log",
+        "line_count": 675,
+        "sha256": "5ce5128d1b7f08476730f8e236f6fce8fd167eed7c03b20341c06dc08f8c8dfd"
+      },
+      "interpretation": "The live-dust cloud formed the same 10 solar mass star at the same level and position as the zero-grain control, with its own physical birth clock. Four source-free M5 transactions were completed; source-bearing gas and dust evolution is still pending."
+    },
     "live_dust_first_coarse_step": {
       "status": "PREVIOUS_COARSE_ENTROPY_REJECTION_CROSSED",
       "grammar_job": 1769175,
