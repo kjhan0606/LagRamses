@@ -75,9 +75,9 @@ def sample_rings(field,radii,ds):
     return np.stack([sample_rings(field[:,:,z],radii,ds) for z in range(field.shape[2])],axis=1)
 
 
-def main(index,workers):
+def main(index,workers,grid):
     name = MODELS[index]
-    case = prepare(1,workers)
+    case = prepare(grid,workers)
     ds,r,coords = (case[k] for k in ("ds","r","coordinate"))
     n = len(coords)
     x,y = np.broadcast_arrays(coords[:,None],coords[None,:])
@@ -136,7 +136,9 @@ def main(index,workers):
     pressure_R = np.divide(pR,gas_rho,out=np.zeros_like(pR),where=active)
     pressure_az = np.divide(pAz,gas_rho,out=np.zeros_like(pAz),where=active)
     v2 = radius[:,:,None]*(gradR+pressure_R)
-    invalid_mass = dv*gas_rho[active & (v2<0.)].sum()/obs_gas_mass
+    invalid = active & (v2<0.)
+    invalid_mass = dv*gas_rho[invalid].sum()/obs_gas_mass
+    invalid_observed_mass = dv*gas_rho[invalid & (radius[:,:,None]<=radii[-1])].sum()/obs_gas_mass
     mass_weighted_azimuth_error = np.sqrt(dv*np.sum(gas_rho*(gradAz+pressure_az)**2)/obs_gas_mass)
     ring_density = sample_rings(gas_rho,radii,ds)
     ring_v2 = sample_rings(v2[:,:,0],radii,ds)
@@ -159,16 +161,18 @@ def main(index,workers):
         writer.writeheader()
         writer.writerows(rows)
     # Octant arrays are compact initial-condition candidates. Negative v_phi^2 is retained.
-    payload = dict(gas_density_msun_kpc3=gas_rho.astype("f4"),
-                   gas_pressure_msun_kpc3_kms2=pressure.astype("f4"),
-                   rotation_squared_kms2=v2.astype("f4"),
-                   vertical_coordinate_kpc=coords)
-    if name=="fdm":
-        payload["wave_real_sqrt_msun_kpc3"]=psi.astype("f4")
-    np.savez("equilibrium_octant.npz",**payload)
+    if grid==1:
+        payload = dict(gas_density_msun_kpc3=gas_rho.astype("f4"),
+                       gas_pressure_msun_kpc3_kms2=pressure.astype("f4"),
+                       rotation_squared_kms2=v2.astype("f4"),
+                       vertical_coordinate_kpc=coords)
+        if name=="fdm":
+            payload["wave_real_sqrt_msun_kpc3"]=psi.astype("f4")
+        np.savez("equilibrium_octant.npz",**payload)
     result = dict(model=name,full_mesh=case["n_full"],box_kpc=case["box"],cell_kpc=ds,
                   total_gas_mass_msun=float(dv*gas_rho.sum()),stellar_mass_msun=float(masses[0]),
                   mass_fraction_negative_rotation_squared=float(invalid_mass),
+                  mass_fraction_negative_rotation_squared_inside_native_radius=float(invalid_observed_mass),
                   mass_weighted_azimuthal_imbalance_kms2_per_kpc=float(mass_weighted_azimuth_error),
                   converged_history=history)
     with Path("equilibrium.json").open("x") as f:
@@ -180,5 +184,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("model",type=int,choices=range(len(MODELS)))
     p.add_argument("--workers",type=int,default=1)
+    p.add_argument("--grid",type=int,choices=(1,2,3),default=1)
     args=p.parse_args()
-    main(args.model,args.workers)
+    main(args.model,args.workers,args.grid)
