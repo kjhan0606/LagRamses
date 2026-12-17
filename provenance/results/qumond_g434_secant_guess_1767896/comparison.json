@@ -1,0 +1,115 @@
+{
+  "control_elapsed_seconds": 2317.965,
+  "secant_elapsed_seconds": 2117.447,
+  "elapsed_ratio": 0.9134939483555619,
+  "control_iterations": [
+    [
+      155,
+      170
+    ],
+    [
+      117,
+      126
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      117,
+      126
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "secant_iterations": [
+    [
+      155,
+      170
+    ],
+    [
+      117,
+      126
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      80,
+      83
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "secant_guess_ratios": [
+    [
+      72.0,
+      -70.72641810930402,
+      0.0,
+      0.0
+    ],
+    [
+      72.0,
+      -70.64141810930403,
+      0.0,
+      0.0
+    ],
+    [
+      73.0,
+      -70.55641810930403,
+      1.0,
+      1.0
+    ]
+  ],
+  "control_max_residual": 9.9436492992286e-10,
+  "secant_max_residual": 9.98901487891573e-10,
+  "final_gas_mass_relative_difference": 0.0,
+  "final_gas_energy_relative_difference": 1.295522170396298e-15,
+  "samples": [
+    {
+      "epoch": 72,
+      "generation": 72,
+      "time": -70.726418109304,
+      "samples": 4096,
+      "density_relative_rms": 0.0,
+      "newtonian_potential_relative_rms": 0.0,
+      "qumond_potential_relative_rms": 0.0,
+      "acceleration_relative_rms": 0.0
+    },
+    {
+      "epoch": 72,
+      "generation": 73,
+      "time": -70.641418109304,
+      "samples": 4096,
+      "density_relative_rms": 0.0,
+      "newtonian_potential_relative_rms": 0.0,
+      "qumond_potential_relative_rms": 0.0,
+      "acceleration_relative_rms": 0.0
+    },
+    {
+      "epoch": 73,
+      "generation": 73,
+      "time": -70.556418109304,
+      "samples": 4096,
+      "density_relative_rms": 0.0,
+      "newtonian_potential_relative_rms": 1.5626697565534102e-12,
+      "qumond_potential_relative_rms": 5.5908326306690284e-12,
+      "acceleration_relative_rms": 6.214202635470055e-10
+    },
+    {
+      "epoch": 73,
+      "generation": 74,
+      "time": -70.556418109304,
+      "samples": 4096,
+      "density_relative_rms": 0.0,
+      "newtonian_potential_relative_rms": 1.5626703554382101e-12,
+      "qumond_potential_relative_rms": 5.5908326311959635e-12,
+      "acceleration_relative_rms": 6.214202635462735e-10
+    }
+  ]
+}

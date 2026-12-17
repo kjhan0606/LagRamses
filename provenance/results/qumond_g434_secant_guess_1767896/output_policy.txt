@@ -1,0 +1,2 @@
+Matched-hardware full Group 434 restart from z85.87, two common 0.085 intervals each. The two arms differ only in secant predictor state.
+Effective decks /gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_secant_guess_1767896/{control,secant}/effective.nml. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, no new snapshots or backups. Available bytes=185956598546432 budget=2 GiB.
