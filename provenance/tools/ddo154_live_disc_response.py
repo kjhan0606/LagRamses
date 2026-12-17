@@ -45,19 +45,22 @@ def main():
     gbar=inward_samples(bar,radius,n)*UNIT_L/UNIT_T**2
     total=inward_samples(force,radius,n)*UNIT_L/UNIT_T**2
     dx=BOX_KPC/n
+    states=[]
+    for name,rho,vx,vy in (("initial",initial[0],initial[1],initial[2]),
+                           ("final",gas[0],gas[1]/gas[0],gas[2]/gas[0])):
+        states.append((name,rho,azimuth_rotation(vx,vy)*UNIT_V,radial_motion(vx,vy)*UNIT_V))
     rows=[]
     for i,r in enumerate(radius):
         mask=abs(R-r)<.5*dx
         if not mask.any():
             raise ValueError("No gas cells in a registered annulus")
         values={}
-        for name,rho,vx,vy in (("initial",initial[0],initial[1],initial[2]),
-                               ("final",gas[0],gas[1]/gas[0],gas[2]/gas[0])):
+        for name,rho,rotation,radial in states:
             weight=rho[mask]
             norm=weight.sum()
             z=np.broadcast_to(abs(x),weight.shape)
-            vphi=azimuth_rotation(vx,vy)[mask]*UNIT_V
-            vr=radial_motion(vx,vy)[mask]*UNIT_V
+            vphi=rotation[mask]
+            vr=radial[mask]
             mean_phi=float(np.sum(weight*vphi)/norm)
             mean_radial=float(np.sum(weight*vr)/norm)
             values.update({f"{name}_mass_msun":float(norm*RHO_UNIT*dx**3),
