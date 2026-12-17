@@ -1,0 +1,167 @@
+{
+  "records": [
+    {
+      "sequence": 1,
+      "stage": "after",
+      "count": 75559226,
+      "fingerprint": [
+        648421276,
+        1632373910
+      ],
+      "minimum_rank_count": 9295164,
+      "maximum_rank_count": 9663291,
+      "categories": {
+        "cdm": 75559226,
+        "star": 0,
+        "sink_cloud": 0
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 7
+      },
+      "mass": 0.843486669364933,
+      "momentum": [
+        2.860979974150588e-10,
+        6.69275448122234e-11,
+        4.894192879997616e-11
+      ],
+      "periodic_position_moment": [
+        0.4219836578407452,
+        0.4220661562683499,
+        0.42176988114867786
+      ]
+    },
+    {
+      "sequence": 1,
+      "stage": "before",
+      "count": 75559226,
+      "fingerprint": [
+        648421276,
+        1632373910
+      ],
+      "minimum_rank_count": 9295164,
+      "maximum_rank_count": 9663291,
+      "categories": {
+        "cdm": 75559226,
+        "star": 0,
+        "sink_cloud": 0
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0
+      },
+      "mass": 0.8434866693541885,
+      "momentum": [
+        2.8609799885586183e-10,
+        6.692754661026259e-11,
+        4.8941928502455834e-11
+      ],
+      "periodic_position_moment": [
+        0.42198365784074304,
+        0.4220661562683438,
+        0.42176988114865366
+      ]
+    },
+    {
+      "sequence": 2,
+      "stage": "after",
+      "count": 75559226,
+      "fingerprint": [
+        1034075654,
+        1693233189
+      ],
+      "minimum_rank_count": 9290668,
+      "maximum_rank_count": 9669732,
+      "categories": {
+        "cdm": 75559226,
+        "star": 0,
+        "sink_cloud": 0
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 7
+      },
+      "mass": 0.8434866693649226,
+      "momentum": [
+        2.9254730150348116e-10,
+        7.211038810547138e-11,
+        4.488240497023082e-11
+      ],
+      "periodic_position_moment": [
+        0.421993863976107,
+        0.42210245538087376,
+        0.421777975565179
+      ]
+    },
+    {
+      "sequence": 2,
+      "stage": "before",
+      "count": 75559226,
+      "fingerprint": [
+        1034075654,
+        1693233189
+      ],
+      "minimum_rank_count": 9290668,
+      "maximum_rank_count": 9669732,
+      "categories": {
+        "cdm": 75559226,
+        "star": 0,
+        "sink_cloud": 0
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0
+      },
+      "mass": 0.8434866693541831,
+      "momentum": [
+        2.9254730255719015e-10,
+        7.211038779376326e-11,
+        4.48824068438677e-11
+      ],
+      "periodic_position_moment": [
+        0.42199386397612887,
+        0.4221024553808562,
+        0.4217779755651868
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "sequence": 1,
+      "stage": "after",
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 7
+      }
+    },
+    {
+      "sequence": 2,
+      "stage": "after",
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 7
+      }
+    }
+  ],
+  "passed": false,
+  "exact_reference_checked": false,
+  "fingerprint_scope": "Two modular nonlinear aggregate hashes of non-position particle state; not an exact global identity enumeration"
+}
