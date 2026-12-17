@@ -3083,6 +3083,100 @@
       "extended_precision_reconstruction": {
         "substep29_clean_continuation": {
         "quadratic_dual_continuation": {
+          "completed_first_light": {
+            "status": "SOURCE_BEARING_MIXED_AMR_EVOLUTION_COMPLETED",
+            "grammar_job": 1771545,
+            "slurm_elapsed": "04:40:31",
+            "slurm_exit_code": "0:0",
+            "source_commit": "9a0b2b784e7095306dd191ed131e0f25c40c8fa9",
+            "scope": "Actual zero-grain 48 pc gas cloud with evolving star formation, M5 and CHIMES, no AGN, native 1.5 pc finest mixed-AMR receiver. Both source-bearing fine and subsequent coarse level transactions accepted. The 6.267 kyr output is a weak first-light test; no fully ionized region is resolved on this mesh.",
+            "completed_coarse_step": 3,
+            "transport": [
+              {
+                "level": 5,
+                "moment_order": 5,
+                "substeps": 52,
+                "wall_seconds": 13810.446,
+                "relative_photon_residual": 1.2295025644996946e-15,
+                "relative_energy_residual": 1.372544893989351e-15
+              },
+              {
+                "level": 4,
+                "moment_order": 5,
+                "substeps": 26,
+                "wall_seconds": 2651.079,
+                "relative_photon_residual": 1.1742055627009955e-15,
+                "relative_energy_residual": 2.56410605329291e-17
+              }
+            ],
+            "snapshot_summary": {
+              "scope": "Zero-grain reference control, full dust/IR calculation is separate",
+              "snapshot": "evolution/output_00001",
+              "age_kyr": 6.26742137284092,
+              "star_count": 1,
+              "stellar_mass_msun": 9.99669635047201,
+              "stars_in_slice": 1,
+              "stellar_positions_pc": [
+                [
+                  24.749998104831903,
+                  23.25000189516815,
+                  20.25000910979264
+                ]
+              ],
+              "peak_xHII_position_relative_pc": [
+                0.7500000000000008,
+                -0.7500000000000008,
+                -3.750000000000004
+              ],
+              "leaf_count": 9304,
+              "minimum_temperature_K": 10.263285612452961,
+              "maximum_temperature_K": 4443.602399918715,
+              "maximum_slice_gas_speed_km_s": 0.007609845143144163,
+              "peak_xHII": 0.0009061702067619511,
+              "volume_fraction_xHII_ge_half": 0.0,
+              "hydrogen_mass_weighted_xHII": 3.654204752573634e-05,
+              "slice_z_relative_pc": -3.750000000000004,
+              "ionized_volume_equivalent_radius_pc": 0.0,
+              "image": "first-light-6267yr.png"
+            },
+            "physical_limit": "Peak xHII remains below 0.001. The independently measured initial reference SSP ionizing luminosity predicts a Str\u00f6mgren radius of roughly 0.05 pc at the initial core density, well below the 1.5 pc cell. At age 10 kyr the source and required spatial resolution differ. A resolved H II morphology requires a separate finer source-age experiment.",
+            "snapshot": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/evolution/output_00001/data_00001.h5",
+              "sha256": "6436bf8bc3349d562754d026576177bf6880caff0f516ed9cf8d8e5e7b796584"
+            },
+            "snapshot_info": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/evolution/output_00001/info_00001.txt",
+              "sha256": "fce3561ad39a0661b9846b5f123ec4fe5e543255fe872b123fe899828feef939"
+            },
+            "snapshot_complete_marker": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/evolution/output_00001/COMPLETE",
+              "sha256": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a"
+            },
+            "analysis": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/first-light-6267yr.json",
+              "sha256": "26c281e935529c159a1810b349c4550836c44bff0097cd2356c48fb73436b77c"
+            },
+            "figure": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/first-light-6267yr.png",
+              "sha256": "dfcae97d74b55e85fcbf4bcb5c7139ad6c4ba892e269f123a35be13a1e733da9"
+            },
+            "figure_script": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/plot_first_light.py",
+              "sha256": "4fe4f41a0792b9efd77f23783f4d76f07367d1b3e2f3671369648a756fcd0299"
+            },
+            "run_log": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/evolution/run.log",
+              "sha256": "0f7f4d918667fe2756c47acff6082093172eca3713cafdb16054041e542bb0c8"
+            },
+            "build_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/build.sha256",
+              "sha256": "7b3b99763189c27124f4e70363f8f03f671db37cbd4fc595af8e0b5e27bfba77"
+            },
+            "launch_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/launch.sha256",
+              "sha256": "8c8a41e3fc34a5ad3644704bd896c9a9b4452b4d7c04d4747aec1b3e8414b730"
+            }
+          },
           "status": "ALL_FOUR_ACTUAL_AMR_TAILS_RECOVERED",
           "method": "Use decreasing positive quadratic dual regularization as a numerical continuation in real128. Carry logits and multipliers between stages, and accept only a nonnegative FP64 distribution whose moments meet the original normalized 2e-12 tolerance. The previous unregularized wide solve remains the fallback. No SN switch, moment mixing, or tolerance increase.",
           "local_trial_job": 1771532,
