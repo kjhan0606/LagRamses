@@ -1,0 +1,7 @@
+Group 434 LCDM shared-scale-factor short evolution with HLLC hydro and CDM.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_qumond_epoch_1765633/zoom/effective.nml
+first_output_a=0.011511148041794801 z=85.872308163
+matched_qumond_checkpoint=/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765622/output_00004
+noutput=2. The second aout=1.1 lies beyond nstepmax=4. Both tout values are 1e100.
+foutput=fbackup=1000000000. Expect one HDF5 snapshot and no backups.
+Estimated snapshot 20.9 to 28.1 GB. Allowed snapshot bytes 51539607552. Free bytes 183965344333824.

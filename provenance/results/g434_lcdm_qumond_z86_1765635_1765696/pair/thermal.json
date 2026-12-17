@@ -1,0 +1,87 @@
+{
+  "mask_cells": 15116,
+  "LCDM": {
+    "aexp": 0.011511148041795236,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.04930169880390167,
+    "h0": 67.36000061035156,
+    "physical_box_kpc": 426.43882101081124,
+    "unit_velocity_kms": 217180.76898263977,
+    "regions": {
+      "unmarked": {
+        "gas_mass_code": 0.1563715459817334,
+        "gas_mass_msun": 315629197421408.0,
+        "volume_fraction": 0.9990990161895752,
+        "gas_leaves": 18521921,
+        "bulk_velocity_kms": [
+          -0.0018205487960751044,
+          -0.002434207747875705,
+          0.006697291826491096
+        ],
+        "rms_peculiar_speed_kms": 33.577017885925684,
+        "rms_about_bulk_kms": 33.57701708041217,
+        "internal_energy_km2_s2": 1.41613766943206,
+        "kinetic_energy_km2_s2": 563.7080650558868,
+        "rms_sound_speed_kms": 1.2543868220644525
+      },
+      "initial_zoom_mask": {
+        "gas_mass_code": 0.00014178473911065313,
+        "gas_mass_msun": 286186359104.78766,
+        "volume_fraction": 0.0009009838104248047,
+        "gas_leaves": 57965253,
+        "bulk_velocity_kms": [
+          2.0314297228160494,
+          2.622906939174491,
+          -7.239011458601805
+        ],
+        "rms_peculiar_speed_kms": 13.157104384579663,
+        "rms_about_bulk_kms": 10.473765385889019,
+        "internal_energy_km2_s2": 1.3387978562298208,
+        "kinetic_energy_km2_s2": 86.55469789336269,
+        "rms_sound_speed_kms": 1.2196528906162978
+      }
+    }
+  },
+  "QUMOND": {
+    "aexp": 0.011511148041794756,
+    "omega_m": 0.04930169880390167,
+    "omega_b": 0.0493017,
+    "h0": 67.36000061035156,
+    "physical_box_kpc": 426.43882101079174,
+    "unit_velocity_kms": 217180.76898264774,
+    "regions": {
+      "unmarked": {
+        "gas_mass_code": 0.9990997320610202,
+        "gas_mass_msun": 315630975289015.44,
+        "volume_fraction": 0.9990990161895752,
+        "gas_leaves": 17103910,
+        "bulk_velocity_kms": [
+          -0.0002467983571887642,
+          1.6834825764579902e-05,
+          -0.0004030673345546939
+        ],
+        "rms_peculiar_speed_kms": 1.2246225398774035,
+        "rms_about_bulk_kms": 1.2246224485610517,
+        "internal_energy_km2_s2": 1.3149663485926417,
+        "kinetic_energy_km2_s2": 0.7498501825878914,
+        "rms_sound_speed_kms": 1.2087488244703657
+      },
+      "initial_zoom_mask": {
+        "gas_mass_code": 0.0009002921997680978,
+        "gas_mass_msun": 284416155804.2963,
+        "volume_fraction": 0.0009009838104248047,
+        "gas_leaves": 54902550,
+        "bulk_velocity_kms": [
+          0.27395272231145146,
+          -0.018677927277271786,
+          0.4473275254273765
+        ],
+        "rms_peculiar_speed_kms": 0.7179772596917642,
+        "rms_about_bulk_kms": 0.48988822337374516,
+        "internal_energy_km2_s2": 1.3146515984834317,
+        "kinetic_energy_km2_s2": 0.25774567271724746,
+        "rms_sound_speed_kms": 1.208604152861856
+      }
+    }
+  }
+}
