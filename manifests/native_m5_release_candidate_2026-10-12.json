@@ -2901,6 +2901,46 @@
       }
     },
     "continuing_zero_grain_job": 1769151,
+    "zero_grain_source_stage_failure": {
+      "status": "FAILED_ITERATION_EXHAUSTION_AFTER_EXPLICIT_REPLAY_REPAIR",
+      "grammar_job": 1769151,
+      "elapsed": "03:31:27",
+      "coarse_step": 2,
+      "physical_age_kyr": 4.17436,
+      "level": 5,
+      "energy_group": 6,
+      "rt_substep": 24,
+      "euler_stage": 2,
+      "reported_failed_columns": [
+        635,
+        2497,
+        2416
+      ],
+      "reported_M0": 2.1764103636897478e-78,
+      "reported_max_abs_higher_moment": 5.279296812521817e-78,
+      "uncached_iterations": 4096,
+      "closure_reason": 4,
+      "stellar_source_transaction_committed": false,
+      "exact_moment_vector_logged": false,
+      "cpu_failure_vector_diagnostic": {
+        "grammar_job": 1770099,
+        "status": "PASS",
+        "scope": "Actual dispatcher build with policy stubs, prior two stellar-tail vectors and injected inadmissible input. Full failed CPU input and residual are printed before the transaction is rejected.",
+        "result": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-failure-vector-diagnostic-L3vvrK9l/result.log",
+          "sha256": "338bf960347edf61209845ecad327680bb94691d6214fce782032759998b65db"
+        },
+        "launch_inventory": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-failure-vector-diagnostic-L3vvrK9l/launch.sha256",
+          "sha256": "e5f884c7efb46043f89a4083946fafb722aaca31fe84adcc1d0e6f388094b6e6"
+        }
+      },
+      "log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-sparse-stage-_a51guy9/evolution/run.log",
+        "sha256": "17d3d98ee5dc551eba476147a20ca259af9bab2adeaf769cd4432d724918e0fb"
+      },
+      "interpretation": "The repaired explicit-replay path did not eliminate a later normalized closure iteration exhaustion. The failing physical packet is very small, but the existing relative moment criterion remains applicable. No claim of cone infeasibility can be made without the full vector. Future CPU closure failures record the target and residual, matching the existing GPU failure diagnostics."
+    },
     "continuing_live_dust_job": 1769175,
     "live_dust_first_coarse_step": {
       "status": "PREVIOUS_COARSE_ENTROPY_REJECTION_CROSSED",

@@ -78,7 +78,7 @@ contains
     integer::first,last,i,q,status,slot,cpu,gpu,local_error,nc,next_column,batch_size,diagnostic(2)
     logical::gpu_supported,explicit_replay
     real(mn_dp)::angular(b%nq)
-    real(mn_dp)::target(b%nm-1)
+    real(mn_dp)::target(b%nm-1),closure_residual
     real(mn_dp),allocatable::gpu_angular(:,:)
     nc=size(input,2);ierr=0;cpu=0;gpu=0
     if(present(replay))call mn_replay_init(replay,nc)
@@ -99,7 +99,8 @@ contains
     endif
     next_column=1
 !$omp parallel num_threads(threads) &
-!$omp private(first,last,i,q,status,slot,angular,gpu_angular,target,local_error,batch_size,diagnostic,explicit_replay) &
+!$omp private(first,last,i,q,status,slot,angular,gpu_angular,target,local_error,batch_size,diagnostic, &
+!$omp         explicit_replay,closure_residual) &
 !$omp reduction(max:ierr) reduction(+:cpu,gpu)
     do
        slot=-1;local_error=0;batch_size=256
@@ -194,14 +195,15 @@ contains
                    explicit_replay=.false.
                    if(present(replay).or.present(angular_out))then
                       call mn_reconstruct_replay(b,input(:,i),angular,status,dual_hint=warm(:,i), &
-                           stream_cache=cache(:,i),diagnostic=diagnostic,explicit_replay=explicit_replay)
+                           stream_cache=cache(:,i),residual=closure_residual,diagnostic=diagnostic, &
+                           explicit_replay=explicit_replay)
                       if(status/=0)call mn_reconstruct_replay(b,input(:,i),angular,status,stream_cache=cache(:,i), &
-                           diagnostic=diagnostic,explicit_replay=explicit_replay)
+                           residual=closure_residual,diagnostic=diagnostic,explicit_replay=explicit_replay)
                    else
                       call mn_reconstruct(b,input(:,i),angular,status,dual_hint=warm(:,i), &
-                           stream_cache=cache(:,i),diagnostic=diagnostic)
+                           stream_cache=cache(:,i),residual=closure_residual,diagnostic=diagnostic)
                       if(status/=0)call mn_reconstruct(b,input(:,i),angular,status,stream_cache=cache(:,i), &
-                           diagnostic=diagnostic)
+                           residual=closure_residual,diagnostic=diagnostic)
                    endif
                    if(status==0.and.explicit_replay.and.present(replay))call mn_replay_store(replay,i,angular)
                    if(status/=0)then
@@ -210,6 +212,8 @@ contains
                            'M_N_CPU_CLOSURE_FAIL column=',i,' status=',status,' M0=',input(1,i), &
                            ' maxhigher=',maxval(abs(input(2:,i))),' iterations=',diagnostic(1), &
                            ' reason=',diagnostic(2)
+                      write(*,'(A,I0,A,ES25.17E3,*(1X,ES25.17E3))') &
+                           'M_N_CPU_FAIL_U column=',i,' residual=',closure_residual,input(:,i)
 !$omp end critical(snrt_mn_closure_diag)
                    endif
                    if(status/=0.and.diagnostic(2)==11.and.input(1,i)>0d0)then
