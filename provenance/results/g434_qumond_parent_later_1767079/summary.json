@@ -1,0 +1,16 @@
+{
+  "mode": "gate",
+  "steps": 1,
+  "final_coarse_step": 312,
+  "aexp": 0.02008752029531406,
+  "leaves": 16777216,
+  "time_start": -50.4114181093044,
+  "time_final": -50.3264181093044,
+  "min_dt": 0.085,
+  "maximum_relative_residual": 8.596689568046263e-13,
+  "final_rms_force": 1.522719714193118e-05,
+  "gas_mass_code": 1.00000002426079,
+  "stellar_mass_code": 0.0,
+  "stars": 0,
+  "sinks": 0
+}

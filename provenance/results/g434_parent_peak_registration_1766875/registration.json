@@ -1,0 +1,2030 @@
+{
+  "parent_cell_msun": 18918218.167032015,
+  "initial_redshift": 99.00000223517424,
+  "cell_comoving_mpc": 0.14497661590576172,
+  "grid": 256,
+  "fine_mean_cell_msun": {
+    "12": 4618.70560718555,
+    "13": 577.3382008981938,
+    "14": 72.16727511227423
+  },
+  "candidates": [
+    {
+      "sigma": 1,
+      "final_rank": 1,
+      "final_cell": [
+        250,
+        255,
+        248
+      ],
+      "initial_smoothed_contrast_at_final": 0.00038208843203065153,
+      "final_smoothed_contrast": 0.15023553717924262,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 2.449489742783178,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 1,
+          "distance_cells": 0.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 1,
+          "distance_cells": 0.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 714945350.1491916,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 90644150.63713527,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 60,
+          "buffer_initial_gas_mass_msun": 1135526910.780114,
+          "full_uniform_fine_cells": {
+            "12": 245760,
+            "13": 1966080,
+            "14": 15728640
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5266184099.7663765,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 404202030.839148,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 372,
+          "buffer_initial_gas_mass_msun": 7040264678.928833,
+          "full_uniform_fine_cells": {
+            "12": 1523712,
+            "13": 12189696,
+            "14": 97517568
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 41791667029.610596,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 1893144915.3400772,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 2594,
+          "buffer_initial_gas_mass_msun": 49092539982.66611,
+          "full_uniform_fine_cells": {
+            "12": 10625024,
+            "13": 85000192,
+            "14": 680001536
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 2,
+      "final_cell": [
+        124,
+        255,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.0001835986702694217,
+      "final_smoothed_contrast": 0.0819952825889432,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 128.0195297601112,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 3,
+          "distance_cells": 1.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 3,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 676310528.7583773,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 52009329.246320836,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248955690.420409,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5086711902.280862,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 224729833.3536348,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726713594.43283,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40897101913.26345,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 998579798.9929243,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79819541416.84215,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 3,
+      "final_cell": [
+        121,
+        255,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00018391584920059086,
+      "final_smoothed_contrast": 0.08164578652516985,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 125.01999840025594,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 2,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 2,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 676138391.7802434,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 51837192.26818689,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248955888.6183336,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5086829241.869778,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 224847172.94255066,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726715118.586332,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40898226226.051796,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 999704111.7812738,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79819553792.97649,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 4,
+      "final_cell": [
+        248,
+        125,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00014551539470599999,
+      "final_smoothed_contrast": 0.07594009097750128,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 127.07871576310488,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 4,
+          "distance_cells": 1.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 4,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 672385662.3943075,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 48084462.882251054,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248931913.15738,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5059166954.908108,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 197184885.98088068,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726528574.442085,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40750338983.61551,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 851816869.3449861,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79818028070.41493,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 5,
+      "final_cell": [
+        248,
+        129,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.0001453977128626878,
+      "final_smoothed_contrast": 0.07570197051435865,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 125.0799744163709,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 5,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 5,
+          "distance_cells": 5.0,
+          "within_larger_sigma": false
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 671963641.5124747,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 47662442.00041811,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248931839.6885042,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5057520147.503451,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 195538078.57622415,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726528001.467882,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40748494830.852615,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 849972716.5820941,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79818023381.93878,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 6,
+      "final_cell": [
+        250,
+        255,
+        118
+      ],
+      "initial_smoothed_contrast_at_final": 6.385605160279346e-05,
+      "final_smoothed_contrast": 0.05624099339416811,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 125.01999840025594,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 6,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 6,
+          "distance_cells": 6.0,
+          "within_larger_sigma": false
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 660221566.6081603,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 35920367.09610386,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248880929.8309596,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 4993900230.920254,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 131918161.99302551,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726131797.036308,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40436589307.054306,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 538067192.7837815,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79814781827.0013,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 7,
+      "final_cell": [
+        250,
+        255,
+        122
+      ],
+      "initial_smoothed_contrast_at_final": 6.371284135919689e-05,
+      "final_smoothed_contrast": 0.05556734236993445,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 127.0196835140129,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 7,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 7,
+          "distance_cells": 6.0,
+          "within_larger_sigma": false
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 660193646.018596,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 35892446.506539434,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248880840.478175,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 4995504038.264368,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 133521969.33713983,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726131096.467497,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40437558679.19052,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 539036564.920004,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79814776025.05978,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 8,
+      "final_cell": [
+        121,
+        117,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": -6.530522003315685e-05,
+      "final_smoothed_contrast": 0.0023871379379144927,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 172.5977983637103,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 2,
+          "distance_cells": 118.01694793545543,
+          "within_larger_sigma": false
+        },
+        {
+          "sigma": 4,
+          "rank": 2,
+          "distance_cells": 118.06777714516353,
+          "within_larger_sigma": false
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 625870504.2858157,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 1569304.7737592715,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248800289.0299432,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 4867726592.333111,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 5744523.405882949,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9725504228.42567,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 39830778211.87275,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": -67743902.39777142,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79809646830.58276,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 9,
+      "final_cell": [
+        116,
+        138,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": -6.587717997690188e-05,
+      "final_smoothed_contrast": 0.0022572307803949013,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 166.91315106965058,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 2,
+          "distance_cells": 117.03845521878696,
+          "within_larger_sigma": false
+        },
+        {
+          "sigma": 4,
+          "rank": 2,
+          "distance_cells": 117.00427342623003,
+          "within_larger_sigma": false
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 625774148.2989498,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 1472948.7868932881,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248799931.7305746,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 4868252444.363727,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 6270375.436499283,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9725501457.249683,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 39849645056.97132,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": -48877057.299190864,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79809624655.9163,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 1,
+      "final_rank": 10,
+      "final_cell": [
+        114,
+        139,
+        248
+      ],
+      "initial_smoothed_contrast_at_final": -6.443556948196538e-05,
+      "final_smoothed_contrast": 0.00225717375311903,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.00038226358034024665,
+      "separation_cells": 164.7725705328408,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 2,
+          "rank": 2,
+          "distance_cells": 116.11201488218177,
+          "within_larger_sigma": false
+        },
+        {
+          "sigma": 4,
+          "rank": 2,
+          "distance_cells": 116.04309544302927,
+          "within_larger_sigma": false
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 625757848.2920097,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 1456648.7799531478,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248800831.966567,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 4869422959.535028,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 7440890.60780093,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9725508455.960207,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 39879305833.2521,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": -19216281.018419363,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79809681817.35924,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 2,
+      "final_rank": 1,
+      "final_cell": [
+        250,
+        255,
+        248
+      ],
+      "initial_smoothed_contrast_at_final": 0.0003817477426845567,
+      "final_smoothed_contrast": 0.08553334059045563,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003819201030880828,
+      "separation_cells": 2.449489742783178,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 1,
+          "distance_cells": 0.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 1,
+          "distance_cells": 0.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 714945350.1491916,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 90644150.63713527,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 60,
+          "buffer_initial_gas_mass_msun": 1135526910.780114,
+          "full_uniform_fine_cells": {
+            "12": 245760,
+            "13": 1966080,
+            "14": 15728640
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5266184099.7663765,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 404202030.839148,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 372,
+          "buffer_initial_gas_mass_msun": 7040264678.928833,
+          "full_uniform_fine_cells": {
+            "12": 1523712,
+            "13": 12189696,
+            "14": 97517568
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 41791667029.610596,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 1893144915.3400772,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 2594,
+          "buffer_initial_gas_mass_msun": 49092539982.66611,
+          "full_uniform_fine_cells": {
+            "12": 10625024,
+            "13": 85000192,
+            "14": 680001536
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 2,
+      "final_rank": 2,
+      "final_cell": [
+        119,
+        255,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00018424589201593218,
+      "final_smoothed_contrast": 0.047805370294937505,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003819201030880828,
+      "separation_cells": 123.02032352420473,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 3,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 2,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 675369714.6077907,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 51068515.0957342,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248956203.160882,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5090534465.3179865,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 228552396.39075926,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726717580.99067,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40902722021.746544,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 1004199907.4760268,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79819573974.49782,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 2,
+      "final_rank": 3,
+      "final_cell": [
+        125,
+        255,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00018344118728755575,
+      "final_smoothed_contrast": 0.04772959926170575,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003819201030880828,
+      "separation_cells": 127.0196835140129,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 2,
+          "distance_cells": 1.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 3,
+          "distance_cells": 3.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 676576073.7165579,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 52274874.20450129,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248955698.9675336,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5088339548.7137375,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 226357479.78651032,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726713666.573677,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40898258421.576126,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 999736307.3055992,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79819542069.12509,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 2,
+      "final_rank": 4,
+      "final_cell": [
+        248,
+        124,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.0001455895073407902,
+      "final_smoothed_contrast": 0.042362204728672796,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003819201030880828,
+      "separation_cells": 126.07934009979589,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 4,
+          "distance_cells": 1.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 4,
+          "distance_cells": 3.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 671654007.6388677,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 47352808.126811296,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248932042.4015634,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5063389696.821035,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 201407627.89380765,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726529576.923677,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40754971065.55409,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 856448951.2835697,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79818036238.8283,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 2,
+      "final_rank": 5,
+      "final_cell": [
+        248,
+        131,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00014562924167023524,
+      "final_smoothed_contrast": 0.04225376259118757,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003819201030880828,
+      "separation_cells": 123.08127396155761,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 5,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 5,
+          "distance_cells": 3.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 669943668.6773374,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 45642469.16528082,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248932067.9350204,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5065034543.577555,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 203052474.65032777,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726529768.438509,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40757565311.40754,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 859043197.13703,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79818037873.96117,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 2,
+      "final_rank": 6,
+      "final_cell": [
+        250,
+        255,
+        116
+      ],
+      "initial_smoothed_contrast_at_final": 6.44415226050594e-05,
+      "final_smoothed_contrast": 0.030970951372331676,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003819201030880828,
+      "separation_cells": 123.02032352420473,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 6,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 6,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 657403636.872362,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 33102437.360305484,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248881329.9175684,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5013945936.215721,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 151963867.28849313,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726134922.035498,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40463087401.09392,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 564565286.8233929,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79814807527.41165,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 2,
+      "final_rank": 7,
+      "final_cell": [
+        250,
+        255,
+        124
+      ],
+      "initial_smoothed_contrast_at_final": 6.415096505011895e-05,
+      "final_smoothed_contrast": 0.03077343626159429,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003819201030880828,
+      "separation_cells": 125.01999840025594,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 7,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 4,
+          "rank": 7,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 656247021.1519061,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 31945821.63984962,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248881149.643636,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5014208467.3661175,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 152226398.43888932,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726133509.701023,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40465045282.0531,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 566523167.7825757,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79814795876.6945,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 4,
+      "final_rank": 1,
+      "final_cell": [
+        250,
+        255,
+        248
+      ],
+      "initial_smoothed_contrast_at_final": 0.00038038669671766823,
+      "final_smoothed_contrast": 0.049189906995233,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003805529905874829,
+      "separation_cells": 2.449489742783178,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 1,
+          "distance_cells": 0.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 2,
+          "rank": 1,
+          "distance_cells": 0.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 714945350.1491916,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 90644150.63713527,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 60,
+          "buffer_initial_gas_mass_msun": 1135526910.780114,
+          "full_uniform_fine_cells": {
+            "12": 245760,
+            "13": 1966080,
+            "14": 15728640
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5266184099.7663765,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 404202030.839148,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 372,
+          "buffer_initial_gas_mass_msun": 7040264678.928833,
+          "full_uniform_fine_cells": {
+            "12": 1523712,
+            "13": 12189696,
+            "14": 97517568
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 41791667029.610596,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 1893144915.3400772,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 2594,
+          "buffer_initial_gas_mass_msun": 49092539982.66611,
+          "full_uniform_fine_cells": {
+            "12": 10625024,
+            "13": 85000192,
+            "14": 680001536
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 4,
+      "final_rank": 2,
+      "final_cell": [
+        117,
+        255,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00018429506422314358,
+      "final_smoothed_contrast": 0.02644613860485122,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003805529905874829,
+      "separation_cells": 121.0206593933449,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 3,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 2,
+          "rank": 2,
+          "distance_cells": 2.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 670755512.8505422,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 46454313.338485636,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248956666.373072,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5088725445.086544,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 226743376.15931666,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726721201.110954,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40910002373.0882,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 1011480258.8176876,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79819603639.84396,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 4,
+      "final_rank": 3,
+      "final_cell": [
+        128,
+        255,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00018316264775347424,
+      "final_smoothed_contrast": 0.026337927202708836,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003805529905874829,
+      "separation_cells": 124.02015965156633,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 2,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 2,
+          "rank": 3,
+          "distance_cells": 3.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 670618539.1708658,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 46317339.65880927,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248955950.974874,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5087569411.636228,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 225587342.7090002,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726715638.175077,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40906032467.01522,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 1007510352.7447048,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79819558329.65866,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 4,
+      "final_rank": 4,
+      "final_cell": [
+        248,
+        121,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00014608839506618723,
+      "final_smoothed_contrast": 0.022974447912352973,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003805529905874829,
+      "separation_cells": 123.08127396155761,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 4,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        },
+        {
+          "sigma": 2,
+          "rank": 4,
+          "distance_cells": 3.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 663113172.5216341,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 38811973.00957766,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248932690.4975224,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5059088031.616526,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 197105962.68929797,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726534620.262,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40778965207.8961,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 880443093.6255795,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79818077473.67819,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 4,
+      "final_rank": 5,
+      "final_cell": [
+        248,
+        134,
+        247
+      ],
+      "initial_smoothed_contrast_at_final": 0.00014617014777527874,
+      "final_smoothed_contrast": 0.02293439709313732,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003805529905874829,
+      "separation_cells": 120.0833044182246,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 5,
+          "distance_cells": 5.0,
+          "within_larger_sigma": false
+        },
+        {
+          "sigma": 2,
+          "rank": 5,
+          "distance_cells": 3.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 661224759.1470588,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 36923559.63500235,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248932734.4323351,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 5054585542.381259,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 192603473.45403078,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726534970.737875,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40784266362.894646,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 885744248.6241337,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79818080682.68227,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 4,
+      "final_rank": 6,
+      "final_cell": [
+        250,
+        255,
+        112
+      ],
+      "initial_smoothed_contrast_at_final": 6.664381368292446e-05,
+      "final_smoothed_contrast": 0.016492958598941888,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003805529905874829,
+      "separation_cells": 119.02100654926423,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 6,
+          "distance_cells": 6.0,
+          "within_larger_sigma": false
+        },
+        {
+          "sigma": 2,
+          "rank": 6,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 645645510.4831532,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 21344310.971096676,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248882848.2435987,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 4992340020.793235,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 130357951.8660072,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726146742.24583,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40564549485.264656,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 666027370.9941344,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79814904369.36386,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    },
+    {
+      "sigma": 4,
+      "final_rank": 7,
+      "final_cell": [
+        250,
+        255,
+        128
+      ],
+      "initial_smoothed_contrast_at_final": 6.605396952842743e-05,
+      "final_smoothed_contrast": 0.01638976545282783,
+      "nearest_initial_peak": [
+        252,
+        254,
+        249
+      ],
+      "nearest_initial_rank": 1,
+      "nearest_initial_contrast": 0.0003805529905874829,
+      "separation_cells": 121.0206593933449,
+      "inside_original_mask": false,
+      "matches": [
+        {
+          "sigma": 1,
+          "rank": 7,
+          "distance_cells": 6.0,
+          "within_larger_sigma": false
+        },
+        {
+          "sigma": 2,
+          "rank": 7,
+          "distance_cells": 4.0,
+          "within_larger_sigma": true
+        }
+      ],
+      "apertures": [
+        {
+          "radius_cells": 2,
+          "radius_comoving_mpc": 0.28995323181152344,
+          "parent_cells": 33,
+          "final_gas_mass_msun": 644904942.0669272,
+          "initial_gas_mass_at_peak_msun": 624539862.3927898,
+          "final_excess_mass_msun": 20603742.554870874,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 66,
+          "buffer_initial_gas_mass_msun": 1248882479.6192284,
+          "full_uniform_fine_cells": {
+            "12": 270336,
+            "13": 2162688,
+            "14": 17301504
+          }
+        },
+        {
+          "radius_cells": 4,
+          "radius_comoving_mpc": 0.5799064636230469,
+          "parent_cells": 257,
+          "final_gas_mass_msun": 4989650719.466891,
+          "initial_gas_mass_at_peak_msun": 4863839458.210402,
+          "final_excess_mass_msun": 127668650.53966287,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 514,
+          "buffer_initial_gas_mass_msun": 9726143868.399326,
+          "full_uniform_fine_cells": {
+            "12": 2105344,
+            "13": 16842752,
+            "14": 134742016
+          }
+        },
+        {
+          "radius_cells": 8,
+          "radius_comoving_mpc": 1.1598129272460938,
+          "parent_cells": 2109,
+          "final_gas_mass_msun": 40564376635.8071,
+          "initial_gas_mass_at_peak_msun": 39913720713.00147,
+          "final_excess_mass_msun": 665854521.5365791,
+          "original_mask_fraction": 0.0,
+          "buffer_union_parent_cells": 4218,
+          "buffer_initial_gas_mass_msun": 79814880789.87782,
+          "full_uniform_fine_cells": {
+            "12": 17276928,
+            "13": 138215424,
+            "14": 1105723392
+          }
+        }
+      ]
+    }
+  ],
+  "final_redshift": 48.91550935023622
+}

@@ -1,0 +1,398 @@
+{
+  "mode": "target",
+  "steps": 311,
+  "aexp": 0.02003385346593218,
+  "leaves": 16777216,
+  "time_start": -76.8464181093036,
+  "time_final": -50.4114181093044,
+  "min_dt": 0.085,
+  "maximum_relative_residual": 1.159789440645498e-12,
+  "final_rms_force": 1.505495332806639e-05,
+  "gas_mass_code": 1.0000000242608,
+  "energy_code": 6.341122130053339e-09,
+  "stars": 0,
+  "sinks": 0,
+  "density_peaks": [
+    {
+      "gaussian_sigma_parent_cells": 1,
+      "original_mask_peak": -0.013238630653942481,
+      "box_peak": 0.15023553717924262,
+      "candidates": [
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            248
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.970703125
+          ],
+          "initial_contrast": 0.00038208843203065153,
+          "final_contrast": 0.15023553717924262,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            124,
+            255,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.486328125,
+            0.998046875,
+            0.966796875
+          ],
+          "initial_contrast": 0.0001835986702694217,
+          "final_contrast": 0.0819952825889432,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            121,
+            255,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.474609375,
+            0.998046875,
+            0.966796875
+          ],
+          "initial_contrast": 0.00018391584920059086,
+          "final_contrast": 0.08164578652516985,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            248,
+            125,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.970703125,
+            0.490234375,
+            0.966796875
+          ],
+          "initial_contrast": 0.00014551539470599999,
+          "final_contrast": 0.07594009097750128,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            248,
+            129,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.970703125,
+            0.505859375,
+            0.966796875
+          ],
+          "initial_contrast": 0.0001453977128626878,
+          "final_contrast": 0.07570197051435865,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            118
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.462890625
+          ],
+          "initial_contrast": 6.385605160279346e-05,
+          "final_contrast": 0.05624099339416811,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            122
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.478515625
+          ],
+          "initial_contrast": 6.371284135919689e-05,
+          "final_contrast": 0.05556734236993445,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            121,
+            117,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.474609375,
+            0.458984375,
+            0.966796875
+          ],
+          "initial_contrast": -6.530522003315685e-05,
+          "final_contrast": 0.0023871379379144927,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            116,
+            138,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.455078125,
+            0.541015625,
+            0.966796875
+          ],
+          "initial_contrast": -6.587717997690188e-05,
+          "final_contrast": 0.0022572307803949013,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            114,
+            139,
+            248
+          ],
+          "box_fraction_xyz": [
+            0.447265625,
+            0.544921875,
+            0.970703125
+          ],
+          "initial_contrast": -6.443556948196538e-05,
+          "final_contrast": 0.00225717375311903,
+          "inside_original_zoom": false
+        }
+      ]
+    },
+    {
+      "gaussian_sigma_parent_cells": 2,
+      "original_mask_peak": -0.01327576885725092,
+      "box_peak": 0.08553334059045563,
+      "candidates": [
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            248
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.970703125
+          ],
+          "initial_contrast": 0.0003817477426845567,
+          "final_contrast": 0.08553334059045563,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            119,
+            255,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.466796875,
+            0.998046875,
+            0.966796875
+          ],
+          "initial_contrast": 0.00018424589201593218,
+          "final_contrast": 0.047805370294937505,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            125,
+            255,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.490234375,
+            0.998046875,
+            0.966796875
+          ],
+          "initial_contrast": 0.00018344118728755575,
+          "final_contrast": 0.04772959926170575,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            248,
+            124,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.970703125,
+            0.486328125,
+            0.966796875
+          ],
+          "initial_contrast": 0.0001455895073407902,
+          "final_contrast": 0.042362204728672796,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            248,
+            131,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.970703125,
+            0.513671875,
+            0.966796875
+          ],
+          "initial_contrast": 0.00014562924167023524,
+          "final_contrast": 0.04225376259118757,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            116
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.455078125
+          ],
+          "initial_contrast": 6.44415226050594e-05,
+          "final_contrast": 0.030970951372331676,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            124
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.486328125
+          ],
+          "initial_contrast": 6.415096505011895e-05,
+          "final_contrast": 0.03077343626159429,
+          "inside_original_zoom": false
+        }
+      ]
+    },
+    {
+      "gaussian_sigma_parent_cells": 4,
+      "original_mask_peak": -0.013424734334052214,
+      "box_peak": 0.049189906995233,
+      "candidates": [
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            248
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.970703125
+          ],
+          "initial_contrast": 0.00038038669671766823,
+          "final_contrast": 0.049189906995233,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            117,
+            255,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.458984375,
+            0.998046875,
+            0.966796875
+          ],
+          "initial_contrast": 0.00018429506422314358,
+          "final_contrast": 0.02644613860485122,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            128,
+            255,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.501953125,
+            0.998046875,
+            0.966796875
+          ],
+          "initial_contrast": 0.00018316264775347424,
+          "final_contrast": 0.026337927202708836,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            248,
+            121,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.970703125,
+            0.474609375,
+            0.966796875
+          ],
+          "initial_contrast": 0.00014608839506618723,
+          "final_contrast": 0.022974447912352973,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            248,
+            134,
+            247
+          ],
+          "box_fraction_xyz": [
+            0.970703125,
+            0.525390625,
+            0.966796875
+          ],
+          "initial_contrast": 0.00014617014777527874,
+          "final_contrast": 0.02293439709313732,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            112
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.439453125
+          ],
+          "initial_contrast": 6.664381368292446e-05,
+          "final_contrast": 0.016492958598941888,
+          "inside_original_zoom": false
+        },
+        {
+          "cell_index_xyz": [
+            250,
+            255,
+            128
+          ],
+          "box_fraction_xyz": [
+            0.978515625,
+            0.998046875,
+            0.501953125
+          ],
+          "initial_contrast": 6.605396952842743e-05,
+          "final_contrast": 0.01638976545282783,
+          "inside_original_zoom": false
+        }
+      ]
+    }
+  ]
+}
