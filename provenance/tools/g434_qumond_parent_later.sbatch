@@ -29,7 +29,9 @@ case "$mode" in
         test "$(cat "$gate/prior_path.txt")" = "$prior"
         timestep=$(cat "$gate/timestep.txt" 2>/dev/null || printf '0.085\n')
         read -r riemann slope < <(cat "$gate/hydro_method.txt" 2>/dev/null || printf 'hllc 2\n')
-        target=0.05; budget=10737418240
+        target=${5:-0.05}
+        case "$target" in 0.045|0.05) ;; *) exit 2;; esac
+        budget=10737418240
         case "$timestep" in
             0.085) steps=600;; 0.0425) steps=1200;; 0.02125) steps=2400;; 0.010625) steps=4800;;
             *) exit 2;;
@@ -70,7 +72,7 @@ done
 printf '%s\n' "QUMOND fixed 256 cubed parent continuation, $mode from the verified z49 checkpoint." \
     "Stellar channels and cooling unchanged; sinks and AGN disabled on the unresolved parent mesh." \
     "noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9, no backups." \
-    "Gate: no new dump. Target z19: one new dump estimated 4-6 GiB, budget 10 GiB." \
+    "Gate: no new dump. Target a=$target: one new dump estimated 4-6 GiB, budget 10 GiB." \
     "effective_namelist=$out/effective.nml free_bytes=$free budget_bytes=$budget nstepmax=$maxstep timestep_cap=$timestep riemann=$riemann slope_type=$slope" > output_policy.txt
 cat output_policy.txt
 git -C "$repo" archive "$rev" provenance/tools/{g434_qumond_parent_later,g434_parent_peak_registration,g434_qumond_parent_target,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar xf -
