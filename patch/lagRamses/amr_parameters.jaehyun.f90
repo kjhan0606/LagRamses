@@ -453,6 +453,7 @@ module amr_parameters
   ! are code-coordinate velocities.  Sink initial conditions remain the
   ! existing two-row ic_sink input and are never manufactured here.
   logical ::fdm_dual_soliton_ic=.false.
+  logical ::fdm_direct_wave_ic=.false. ! Read real and imaginary GRAFIC cell amplitudes on a uniform isolated mesh.
   real(dp),dimension(1:2)::fdm_dual_soliton_rho0=0.0d0
   real(dp),dimension(1:2)::fdm_dual_soliton_rc_box=0.0d0
   real(dp),dimension(1:2,1:3)::fdm_dual_soliton_center_box=0.0d0

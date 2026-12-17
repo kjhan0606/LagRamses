@@ -23,8 +23,9 @@ subroutine rho_ana(x,d,dx,ncell)
   real(dp)::radius_cyl,star_height,gas_height,halo_x
   real(dp)::source_cutoff,taper_inner,taper_width,taper_r,taper_z
   integer,parameter::max_profile=4096
-  integer,save::nstar=0,ngas=0
+  integer,save::nstar=0,ngas=0,nhalo=0
   real(dp),save::rstar(max_profile),sstar(max_profile),rgas(max_profile),sgas(max_profile)
+  real(dp),save::rhalo(max_profile),dhalo(max_profile)
   logical,save::profiles_loaded=.false.
   real(dp)::star_sigma,gas_sigma,gas_taper,star_average,gas_average
 #if NDIM==3
@@ -60,7 +61,7 @@ subroutine rho_ana(x,d,dx,ncell)
      return
   end if
 
-  if(gravity_type==-5)then
+  if(gravity_type==-5.or.gravity_type==-7)then
      ! Fixed tabulated surface density, normalized to code units.
      ! Parameters: star/gas exponential heights, gas taper start/end.
      if(any(.not.ieee_is_finite(gravity_params(1:4))))then
@@ -76,10 +77,11 @@ subroutine rho_ana(x,d,dx,ncell)
      if(.not.profiles_loaded)then
         call read_profile('star_profile_code.dat',nstar,rstar,sstar)
         call read_profile('hi_profile_code.dat',ngas,rgas,sgas)
+        if(gravity_type==-7)call read_profile('halo_density_code.dat',nhalo,rhalo,dhalo)
         profiles_loaded=.true.
      end if
 !$omp end critical(ngc2403_profile_initialization)
-!$omp parallel do private(i,rx,ry,rz,radius_cyl,star_sigma,gas_sigma,gas_taper,star_average,gas_average)
+!$omp parallel do private(i,rx,ry,rz,rr,radius_cyl,star_sigma,gas_sigma,gas_taper,star_average,gas_average)
      do i=1,ncell
         rx=x(i,1)-0.5d0*boxlen
         ry=x(i,2)-0.5d0*boxlen
@@ -93,6 +95,10 @@ subroutine rho_ana(x,d,dx,ncell)
         star_average=exponential_cell_average(rz,dx,gravity_params(1))
         gas_average=exponential_cell_average(rz,dx,gravity_params(2))
         d(i)=star_sigma*star_average+gas_sigma*gas_taper*gas_average
+        if(gravity_type==-7)then
+           rr=sqrt(radius_cyl**2+rz**2)
+           if(rr<=rhalo(nhalo))d(i)=d(i)+interpolate_profile(rr,nhalo,rhalo,dhalo)
+        endif
      end do
 !$omp end parallel do
      return

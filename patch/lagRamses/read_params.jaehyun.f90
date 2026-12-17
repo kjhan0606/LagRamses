@@ -150,7 +150,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   namelist/fdm_params/m_axion,fdm_courant,fdm_nrefine_dB,fdm_hybrid,fdm_split_order,fdm_kinetic, &
        & fdm_wave_courant, &
        & fdm_outer_ledger,fdm_density_projection_level, &
-       & fdm_dual_soliton_ic,fdm_dual_soliton_rho0,fdm_dual_soliton_rc_box, &
+       & fdm_direct_wave_ic,fdm_dual_soliton_ic,fdm_dual_soliton_rho0,fdm_dual_soliton_rc_box, &
        & fdm_dual_soliton_center_box,fdm_dual_soliton_velocity,fdm_dual_soliton_phase, &
        & fdm_dual_soliton_profile_c, &
        & fdm_cost_mode,fdm_use_hjm,fdm_first_wave_level,fdm_hjm_C1,fdm_hjm_C2,fdm_refine_rho_min, &
@@ -1004,6 +1004,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         write(*,'(A,L1)')      '   hybrid   =', fdm_hybrid
         write(*,'(A,L1)')      '   outer wave provenance=', fdm_outer_ledger
         write(*,'(A,L1)')      '   dual soliton IC=', fdm_dual_soliton_ic
+        write(*,'(A,L1)')      '   direct complex wave IC=', fdm_direct_wave_ic
         if(fdm_dual_soliton_ic)then
            write(*,'(A,2(1X,ES10.3))') '     rho0=',fdm_dual_soliton_rho0
            write(*,'(A,2(1X,ES10.3))') '     rc/box=',fdm_dual_soliton_rc_box
@@ -1799,6 +1800,14 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      exp_refine(i)= 2.0
      initfile  (i)= ' '
   end do
+  if(fdm_direct_wave_ic)then
+     if(.not.use_fdm.or.cosmo.or.fdm_use_hjm.or.fdm_dual_soliton_ic.or. &
+          ndim/=3.or.nboundary/=0.or.simple_boundary.or.nlevelmax/=levelmin)then
+        if(myid==1)write(*,*)'ERROR: direct wave IC requires a uniform periodic noncosmological all-wave mesh'
+        call clean_stop
+     end if
+  end if
+
   if(fdm_hjm_seed_prolongation/=0)then
      if(.not.(fdm_hjm_seed_prolongation>=1.and.fdm_hjm_seed_prolongation<=2 &
           .and.use_fdm.and.fdm_use_hjm.and.use_fftw.and.ic_refmap_fixed.and.ncpu>1 &

@@ -2710,6 +2710,15 @@ subroutine fdm_init_psi()
 #endif
   end if
 
+  if(fdm_direct_wave_ic)then
+     if(interpolate_phase)then
+        if(myid==1)write(*,*)'ERROR: direct wave IC cannot interpolate an unrelated seed phase'
+        call clean_stop
+     end if
+     call fdm_init_direct_psi()
+     return
+  end if
+
   ! A controlled two-soliton seed bypasses grafic density/velocity fields.
   ! It is intentionally all-wave: a coherent superposition has no unique
   ! single-stream Madelung representation in the overlap region.
@@ -2914,6 +2923,152 @@ contains
   end function phase_at_fine_centre
 
 end subroutine fdm_init_psi
+
+!################################################################
+! Read cell-centred real/imaginary wave amplitudes in code density units.
+! Unlike the cosmological Madelung reader, no background or matter share
+! is applied. Each input is a native single-precision GRAFIC plane file.
+!################################################################
+subroutine fdm_init_direct_psi()
+  use amr_commons
+  use fdm_commons
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+#include "amr_index.h"
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
+  integer::n,component,z,unit,ios,info,ind,igrid,icell,i1,i2,i3
+  integer::nx,ny,nz,ix,iy,iz
+  integer(i8b)::count_local,count_global,expected_count
+  real(dp)::dx,volume,expected_mass,mass_local,mass_global
+  real(dp),dimension(3)::offset
+  real(sp)::file_dx,off1,off2,off3
+  real(sp),allocatable::field(:,:,:)
+  character(len=256)::filename
+
+  if(cosmo.or.fdm_use_hjm.or.fdm_dual_soliton_ic.or.nlevelmax/=levelmin.or. &
+       ndim/=3.or.nboundary/=0.or.simple_boundary.or.hbar_code<=0d0.or. &
+       icoarse_max/=icoarse_min.or.jcoarse_max/=jcoarse_min.or.kcoarse_max/=kcoarse_min)then
+     if(myid==1)write(*,*)'ERROR: invalid mesh for direct complex wave IC'
+     call clean_stop
+  end if
+  n=2**levelmin
+  if(any([n1(levelmin),n2(levelmin),n3(levelmin)]/=n).or. &
+       any([xoff1(levelmin),xoff2(levelmin),xoff3(levelmin)]/=0d0))then
+     if(myid==1)write(*,*)'ERROR: direct wave IC requires the full unshifted base lattice'
+     call clean_stop
+  end if
+  dx=1d0/dble(n)
+  volume=(boxlen*dx)**3
+  allocate(field(n,n,n))
+  expected_mass=0d0
+  do component=1,2
+     if(component==1)then
+        filename=trim(initfile(levelmin))//'/ic_psire'
+     else
+        filename=trim(initfile(levelmin))//'/ic_psiim'
+     end if
+     if(myid==1)then
+        open(newunit=unit,file=filename,status='old',form='unformatted',action='read',iostat=ios)
+        if(ios/=0)then
+           write(*,*)'ERROR: cannot open direct wave IC ',trim(filename)
+           call clean_stop
+        end if
+        read(unit,iostat=ios)nx,ny,nz,file_dx,off1,off2,off3
+        if(ios/=0)then
+           write(*,*)'ERROR: invalid direct wave IC header ',trim(filename)
+           call clean_stop
+        end if
+        if(any([nx,ny,nz]/=n).or.any([off1,off2,off3]/=0.0_sp).or. &
+             .not.ieee_is_finite(file_dx).or.abs(dble(file_dx)-dxini(levelmin))>1d-7*dxini(levelmin))then
+           write(*,*)'ERROR: direct complex wave IC geometry mismatch ',trim(filename)
+           call clean_stop
+        end if
+     end if
+     do z=1,n
+        if(myid==1)then
+           read(unit,iostat=ios)field(:,:,z)
+           if(ios/=0.or..not.all(ieee_is_finite(field(:,:,z))))then
+              write(*,*)'ERROR: invalid direct wave plane ',trim(filename),z
+              call clean_stop
+           end if
+           expected_mass=expected_mass+sum(dble(field(:,:,z))**2)*volume
+        end if
+#ifndef WITHOUTMPI
+        call MPI_BCAST(field(:,:,z),n*n,MPI_REAL,0,MPI_COMM_WORLD,info)
+#endif
+     end do
+     if(myid==1)then
+        read(unit,iostat=ios)
+        if(ios>=0)then
+           write(*,*)'ERROR: extra records in direct wave IC ',trim(filename)
+           call clean_stop
+        end if
+        close(unit)
+     end if
+     count_local=0_i8b
+     do ind=1,twotondim
+        iz=(ind-1)/4
+        iy=(ind-1-4*iz)/2
+        ix=ind-1-2*iy-4*iz
+        offset=(dble([ix,iy,iz])-0.5d0)*dx
+        igrid=headl(myid,levelmin)
+        do while(igrid>0)
+           icell=ICELL_OF(igrid,ind)
+           i1=floor((xg(igrid,1)+offset(1)-dble(icoarse_min))/dx)+1
+           i2=floor((xg(igrid,2)+offset(2)-dble(jcoarse_min))/dx)+1
+           i3=floor((xg(igrid,3)+offset(3)-dble(kcoarse_min))/dx)+1
+           if(any([i1,i2,i3]<1).or.any([i1,i2,i3]>n).or.son(icell)/=0)then
+              if(myid==1)write(*,*)'ERROR: direct wave IC cell is outside the uniform lattice'
+              call clean_stop
+           end if
+           if(component==1)then
+              psi_re(icell)=dble(field(i1,i2,i3))
+           else
+              psi_im(icell)=dble(field(i1,i2,i3))
+           end if
+           count_local=count_local+1_i8b
+           igrid=next(igrid)
+        end do
+     end do
+#ifndef WITHOUTMPI
+     call MPI_ALLREDUCE(count_local,count_global,1,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+     count_global=count_local
+#endif
+     expected_count=int(n,i8b)**3
+     if(count_global/=expected_count)then
+        if(myid==1)write(*,*)'ERROR: direct wave IC lattice coverage mismatch'
+        call clean_stop
+     end if
+  end do
+  deallocate(field)
+  mass_local=0d0
+  do ind=1,twotondim
+     igrid=headl(myid,levelmin)
+     do while(igrid>0)
+        icell=ICELL_OF(igrid,ind)
+        mass_local=mass_local+(psi_re(icell)**2+psi_im(icell)**2)*volume
+        igrid=next(igrid)
+     end do
+  end do
+#ifndef WITHOUTMPI
+  call MPI_ALLREDUCE(mass_local,mass_global,1,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+  call MPI_BCAST(expected_mass,1,MPI_DOUBLE_PRECISION,0,MPI_COMM_WORLD,info)
+#else
+  mass_global=mass_local
+#endif
+  if(expected_mass<=0d0.or..not.ieee_is_finite(mass_global).or. &
+       abs(mass_global-expected_mass)>1d-9*expected_mass)then
+     if(myid==1)write(*,*)'ERROR: direct wave IC mass mismatch ',mass_global,expected_mass
+     call clean_stop
+  end if
+  call make_virtual_fine_dp(psi_re(1),levelmin)
+  call make_virtual_fine_dp(psi_im(1),levelmin)
+  if(myid==1)write(*,'(A,1X,I0,2(1X,ES25.16E3))') 'RAR_FDM_DIRECT_WAVE_IC_V1', &
+       count_global,mass_global,expected_mass
+end subroutine fdm_init_direct_psi
 !################################################################
 !################################################################
 ! Controlled all-wave dual-soliton initial condition for pure-FDM zooms.
