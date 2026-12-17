@@ -78,7 +78,7 @@ p=Path('continuous/output_00001/data_00001.h5')
 with h5py.File(p) as f:
  h=f['header'].attrs
  part=f['particles']
- typ=np.asarray(part['ptypep']); z=np.asarray(part['zp']); age=np.asarray(part['indtab']); birth=np.asarray(part['mp0'])
+ typ=np.asarray(part['ptypep']); z=np.asarray(part['metallicity']); age=np.asarray(part['indtab']); birth=np.asarray(part['mp0'])
  mask=(typ==1)&(z==0)&(birth>0)&(age>0)
  if not np.any(mask): raise ValueError('Checkpoint contains no progressed primordial star')
  print(json.dumps({'bytes':p.stat().st_size,'step':int(h['nstep_coarse']),'aexp':float(h['aexp']),'progressed_primordial_stars':int(mask.sum())},indent=2))
@@ -89,11 +89,14 @@ ln -s ../../continuous/output_00001/data_00001.h5 resume/output_00001/data_00001
 status=0
 (cd resume; srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores ../ramses_final3d effective.nml > run.log 2>&1) || status=$?
 printf '%s\n' "$status" > resume/srun.status
-test "$status" != 0
-grep -Eq 'Phase 0 source evaluation failed:[[:space:]]*5' resume/run.log
-grep -Eq 'Phase 0 feedback failed:[[:space:]]*55' resume/run.log
+# Current adaptive-birth validation rejects nrestart before the Pop III
+# source executes. The legacy clean_stop can nevertheless return status zero.
+test "$status" = 0
+grep -Fq 'ERROR: invalid RAR birth map, level, cut, physics or tracer layout' resume/run.log
+grep -Fq 'Too many errors in the namelist' resume/run.log
+if grep -Fq 'Phase 0 source evaluation failed:' resume/run.log; then exit 1; fi
 test "$(find resume -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
 test -z "$(find . -type d -name 'backup_*' -print -quit)"
 sha256sum --strict --status -c inputs.sha256 checkpoint.sha256
 sha256sum inputs.sha256 checkpoint.sha256 checkpoint.json continuous/run.log resume/run.log resume/srun.status > artifacts.sha256
-printf '%s\n' POPIII_RESTART_GUARD_REJECTION_CONFIRMED > COMPLETE
+printf '%s\n' ADAPTIVE_BIRTH_RESTART_REJECTED_WITH_ZERO_EXIT > COMPLETE

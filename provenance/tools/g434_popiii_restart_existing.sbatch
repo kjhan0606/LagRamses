@@ -61,11 +61,14 @@ export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
 status=0
 (cd resume; srun --mpi=pmi2 --ntasks=1 --cpu-bind=cores ../ramses_final3d effective.nml > run.log 2>&1) || status=$?
 printf '%s\n' "$status" > resume/srun.status
-test "$status" != 0
-grep -Eq 'Phase 0 source evaluation failed:[[:space:]]*5' resume/run.log
-grep -Eq 'Phase 0 feedback failed:[[:space:]]*55' resume/run.log
+# Current adaptive-birth validation rejects nrestart before the Pop III
+# source executes. The legacy clean_stop can nevertheless return status zero.
+test "$status" = 0
+grep -Fq 'ERROR: invalid RAR birth map, level, cut, physics or tracer layout' resume/run.log
+grep -Fq 'Too many errors in the namelist' resume/run.log
+if grep -Fq 'Phase 0 source evaluation failed:' resume/run.log; then exit 1; fi
 test "$(find resume -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
 test -z "$(find . -type d -name 'backup_*' -print -quit)"
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 resume/run.log resume/srun.status > artifacts.sha256
-printf '%s\n' POPIII_RESTART_GUARD_REJECTION_CONFIRMED > COMPLETE
+printf '%s\n' ADAPTIVE_BIRTH_RESTART_REJECTED_WITH_ZERO_EXIT > COMPLETE
