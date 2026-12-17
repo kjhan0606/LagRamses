@@ -1,0 +1,82 @@
+--- a/patch/cuRamses/godunov_fine.kjhan.f90
++++ b/patch/cuRamses/godunov_fine.kjhan.f90
+@@ -439,9 +439,18 @@
+   integer::phase_status
+ #endif
+   real(dp)::d,u,v,w,e_kin,e_prim,d_old,fact,kick_p(3),kick_e
++  integer::split_status
++  character(len=8)::split_env
+ 
+   if(numbtot(1,ilevel)==0)return
+   if(verbose)write(*,111)ilevel
++
++  call get_environment_variable('RAR_QUMOND_SPLIT_OLD_WORK',split_env,status=split_status)
++  if(split_status==0.and.trim(split_env)=='1')then
++     call qumond_split_old_work(ilevel)
++     return
++  endif
++  if(split_status/=1.and.(split_status/=0.or.trim(split_env)/='0'))call clean_stop
+ 
+   ! Add gravity source term at time t with half time step
+ ! do ind=1,twotondim
+@@ -498,6 +507,60 @@
+ 111 format('  +Entering add_gravity_source_terms for level ',i2)
+ 
+ end subroutine add_gravity_source_terms
++
++! Uniform, first-order LLF experiment. Face states already include the old
++! half impulse. Apply the matching old-state work to the flux-updated cell
++! rather than preserving the internal energy of the un-kicked flux state.
++subroutine qumond_split_old_work(ilevel)
++  use amr_commons
++  use hydro_commons
++  use poisson_commons
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++#include "amr_index.h"
++  implicit none
++  integer,intent(in)::ilevel
++  integer::i,ind,cell,negative_flux,negative_split,invalid
++  real(dp)::rho0,rhof,p0(3),pf(3),impulse(3),work,ef,es,halfdt,minimum_before,minimum_after
++  real(dp)::total_work,volume
++  if(.not.qh_evolve.or.ndim/=3.or.nener/=0.or.pressure_fix.or.riemann/='llf'.or.slope_type/=0.or. &
++       ilevel/=levelmin.or.any(numbtot(1,levelmin+1:nlevelmax)>0).or.qh_kick_unit/=0)then
++     write(*,*) 'ERROR: QUMOND split old work requires fixed uniform LLF slope zero without pressure fix'
++     call clean_stop
++  endif
++  halfdt=0.5d0*dtnew(ilevel)
++  volume=(boxlen/dble(icoarse_max-icoarse_min+1)*0.5d0**ilevel)**ndim
++  negative_flux=0;negative_split=0;invalid=0;total_work=0d0
++  minimum_before=huge(1d0);minimum_after=huge(1d0)
++  do i=1,active(ilevel)%ngrid
++     do ind=1,twotondim
++        cell=ICELL_OF(active(ilevel)%igrid(i),ind)
++        rho0=uold(cell,1);rhof=unew(cell,1)
++        p0=uold(cell,2:4);pf=unew(cell,2:4)
++        if(son(cell)/=0.or.min(rho0,rhof)<smallr.or. &
++             .not.all(ieee_is_finite([rho0,rhof,p0,pf,uold(cell,5),unew(cell,5),f(cell,:)])))then
++           invalid=invalid+1
++           cycle
++        endif
++        impulse=rho0*halfdt*f(cell,:)
++        work=(dot_product(p0,impulse)+0.5d0*dot_product(impulse,impulse))/rho0
++        ef=unew(cell,5)-0.5d0*dot_product(pf,pf)/rhof
++        ! Add only the old impulse and its old-state kinetic work.
++        unew(cell,2:4)=pf+impulse
++        unew(cell,5)=unew(cell,5)+work
++        es=unew(cell,5)-0.5d0*sum(unew(cell,2:4)**2)/rhof
++        if(.not.all(ieee_is_finite([ef,es,work])))invalid=invalid+1
++        minimum_before=min(minimum_before,ef);minimum_after=min(minimum_after,es)
++        if(ef<=0d0)negative_flux=negative_flux+1
++        if(es<=0d0)negative_split=negative_split+1
++        total_work=total_work+work*volume
++     enddo
++  enddo
++  write(*,'(A,6(1X,I0),3(1X,ES25.16E3))') 'RAR_QUMOND_SPLIT_OLD_WORK_V1', &
++       nstep_coarse,ilevel,myid,negative_flux,negative_split,invalid,minimum_before,minimum_after,total_work
++  flush(6)
++  if(invalid/=0.or.negative_split/=0)call clean_stop
++end subroutine qumond_split_old_work
++
+ !###########################################################
+ !###########################################################
+ !###########################################################

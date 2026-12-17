@@ -1,0 +1,23 @@
+{
+  "slurm_state": "FAILED",
+  "producer_completion_marker": false,
+  "producer_failure_marker": true,
+  "records": 539,
+  "first_step": 311,
+  "last_step": 849,
+  "last_scale_factor": 0.04892520137664921,
+  "corrected_cell_events": 27388,
+  "max_corrected_cells": 5406,
+  "max_corrected_cell_fraction": 0.0003222227096557617,
+  "max_per_step_code_energy_fraction": 1.3178795109594763e-07,
+  "min_recorded_internal_energy": 1.1789851592832606e-16,
+  "ledger_valid": true,
+  "source_epoch_passed": true,
+  "output_directories": [
+    "output_00001"
+  ],
+  "output_00001_is_parent_link": true,
+  "backup_directories": [],
+  "error_excerpt": [],
+  "interpretation": "Per-step energy ratios use code units at a common epoch within each step. Event count sums cell-step corrections, not unique cells. A completed analysis does not establish that the simulation succeeded or that a galaxy formed."
+}
