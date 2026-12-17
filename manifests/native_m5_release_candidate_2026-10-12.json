@@ -3084,6 +3084,14 @@
         "substep29_clean_continuation": {
         "quadratic_dual_continuation": {
           "completed_first_light": {
+            "raw_output_retention": {
+              "status": "evaluated_raw_snapshot_removed",
+              "cleanup_manifest": {
+                "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/evaluated-raw-cleanup-1771545.json",
+                "sha256": "2a16e8f0606db37d803982e11a56a7a5c2105912e1cb0da0b091d618729ca516"
+              },
+              "preserved": "Compact analysis, plot, inputs, log, output metadata, and raw SHA256."
+            },
             "status": "SOURCE_BEARING_MIXED_AMR_EVOLUTION_COMPLETED",
             "grammar_job": 1771545,
             "slurm_elapsed": "04:40:31",
