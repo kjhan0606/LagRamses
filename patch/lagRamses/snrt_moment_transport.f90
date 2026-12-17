@@ -3,7 +3,7 @@
 ! u(1) is angular-integrated density; u(2:) are real spherical-harmonic moments.
 ! This is NOT a P_N polynomial reconstruction or a low-rank S_N array.
 module snrt_moment_transport
-  use iso_fortran_env, only: real64
+  use iso_fortran_env, only: real64, real128
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   implicit none
   private
@@ -320,6 +320,72 @@ contains
   end subroutine
 
   subroutine mn_reconstruct_replay(b,u,intensity,ierr,residual,diagnostic,dual_hint,stream_cache,max_iterations,explicit_replay)
+    type(mn_basis),intent(in) :: b
+    real(mn_dp),intent(in) :: u(:)
+    real(mn_dp),intent(out) :: intensity(:)
+    integer,intent(out) :: ierr
+    real(mn_dp),optional,intent(out) :: residual
+    integer,optional,intent(out) :: diagnostic(2)
+    real(mn_dp),optional,intent(inout) :: dual_hint(:),stream_cache(:)
+    integer,optional,intent(in) :: max_iterations
+    logical,optional,intent(out) :: explicit_replay
+    real(mn_dp) :: alpha(b%nm-1),eta(b%nq),trial(b%nq),projected(b%nm),top,z,err
+    integer :: iterations,q,status
+    logical,save :: reported_extended=.false.
+
+    call mn_reconstruct_dual(b,u,intensity,ierr,residual,diagnostic,dual_hint,stream_cache,max_iterations,explicit_replay)
+    if(ierr/=mn_no_closure.or.present(max_iterations))return
+    ! A failed warm start warrants the original cold FP64 attempt before
+    ! paying for the extended-precision retry.
+    if(present(dual_hint))then
+       if(size(dual_hint)==b%nm-1.and.any(dual_hint/=0d0))then
+          dual_hint=0
+          call mn_reconstruct_dual(b,u,intensity,ierr,residual,diagnostic,dual_hint,stream_cache, &
+               max_iterations,explicit_replay)
+          if(ierr/=mn_no_closure)return
+       endif
+    endif
+    call mn_reconstruct_wide(b,u,intensity,alpha,ierr,iterations,err)
+    if(ierr/=mn_ok)return
+    if(present(stream_cache))then
+       ! Keep a compact dual replay only if it independently meets the
+       ! original moment tolerance in the storage precision.
+       do q=1,b%nq
+          eta(q)=dot_product(alpha,b%harmonic(2:,q)-u(2:)/u(1))
+       enddo
+       top=maxval(eta);z=sum(b%weight*exp(eta-top))
+       status=mn_no_closure
+       if(ieee_is_finite(z).and.z>0)then
+          trial=u(1)*(exp(eta-top)/z)
+          call mn_project(b,trial,projected,status)
+          if(status==mn_ok)then
+             if(maxval(abs(projected/u(1)-u/u(1)))>2d-12)status=mn_no_closure
+          endif
+       endif
+       if(status==mn_ok)then
+          intensity=trial;stream_cache=[alpha,top,z]
+          err=maxval(abs(projected/u(1)-u/u(1)))
+       else if(present(explicit_replay))then
+          explicit_replay=.true.;stream_cache=[alpha,0d0,-1d0]
+       else
+          ierr=mn_no_closure;return
+       endif
+    endif
+    if(present(residual))residual=err
+    if(present(diagnostic))diagnostic=[iterations,0]
+    if(present(dual_hint))then
+       if(size(dual_hint)==b%nm-1)dual_hint=alpha
+    endif
+!$omp critical(snrt_mn_closure_diag)
+    if(.not.reported_extended)then
+       write(*,'(A,I0,A,ES25.17E3)')'M_N_EXTENDED_CLOSURE first accepted iterations=',iterations, &
+            ' residual=',err
+       reported_extended=.true.
+    endif
+!$omp end critical(snrt_mn_closure_diag)
+  end subroutine
+
+  subroutine mn_reconstruct_dual(b,u,intensity,ierr,residual,diagnostic,dual_hint,stream_cache,max_iterations,explicit_replay)
     ! Normalized dual Newton solve, avoiding overflow with log-sum-exp.
     ! No clipping of intensity, isotropic moment mixing or hidden SN fallback.
     ! Vacuum is exact; non-realizable/boundary states fail without mutation.
@@ -575,6 +641,168 @@ contains
       p=b%weight*exp(logits-top);partition=sum(p);p=p/partition
       avg=matmul(b%harmonic(2:,:),p)
       value=top+log(partition)
+    end subroutine
+  end subroutine
+
+  subroutine mn_reconstruct_wide(b,u,intensity,alpha_out,ierr,iterations,error)
+    ! Retry the identical entropy dual in extended precision. Near a discrete
+    ! cone face, FP64 covariance and objective arithmetic can stall even
+    ! when a positive measure exists. No target moment or weight is changed.
+    type(mn_basis),intent(in) :: b
+    real(mn_dp),intent(in) :: u(:)
+    real(mn_dp),intent(out) :: intensity(:),alpha_out(:),error
+    integer,intent(out) :: ierr,iterations
+    integer,parameter :: wp=real128
+    real(wp) :: y(b%nm-1,b%nq),weight(b%nq),target(b%nm-1)
+    real(wp) :: alpha(b%nm-1),mean(b%nm-1),nextmean(b%nm-1),gradient(b%nm-1)
+    real(wp) :: centered(b%nm-1,b%nq),hessian(b%nm-1,b%nm-1),step(b%nm-1)
+    real(wp) :: eta(b%nq),trial_eta(b%nq),eta_step(b%nq),p(b%nq),nextp(b%nq)
+    real(wp) :: objective,nextobjective,radius,line_scale,err,decrement,merit,merit_slope
+    real(wp) :: nextmerit,change,predicted,ratio
+    integer :: it,q,ls,status
+    real(mn_dp) :: projected(b%nm)
+
+    ierr=mn_no_closure;iterations=0;error=huge(1d0);intensity=0;alpha_out=0
+    if(u(1)<=0.or.any(.not.ieee_is_finite(u)))return
+    y=real(b%harmonic(2:,:),wp);weight=real(b%weight,wp)
+    target=real(u(2:),wp)/real(u(1),wp)
+    alpha=0;eta=0;radius=1
+    do it=1,4096
+       iterations=it
+       call evaluate(eta,p,mean,objective)
+       gradient=mean-target;err=maxval(abs(gradient));error=real(err,mn_dp)
+       if(err<=1.5e-12_wp)then
+          intensity=real(real(u(1),wp)*p/weight,mn_dp)
+          call mn_project(b,intensity,projected,status)
+          if(status/=mn_ok)return
+          error=maxval(abs(projected/u(1)-u/u(1)))
+          if(error<=2d-12)then
+             alpha_out=real(alpha,mn_dp);ierr=mn_ok;return
+          endif
+       endif
+       do q=1,b%nq
+          centered(:,q)=(y(:,q)-mean)*sqrt(p(q))
+       enddo
+       hessian=matmul(centered,transpose(centered))
+       call wide_newton(hessian,gradient,step,status)
+       if(status/=mn_ok)return
+       decrement=dot_product(gradient,step)
+       if(.not.ieee_is_finite(decrement).or.decrement<=0)return
+       line_scale=min(1._wp,radius/sqrt(decrement))
+       merit=dot_product(gradient,gradient)
+       merit_slope=dot_product(gradient,matmul(hessian,step))
+       do q=1,b%nq
+          eta_step(q)=-dot_product(step,y(:,q)-target)
+       enddo
+       do ls=1,48
+          trial_eta=eta+line_scale*eta_step
+          call evaluate(trial_eta,nextp,nextmean,nextobjective)
+          if(maxval(abs(nextmean-target))<=1.5e-12_wp)exit
+          change=objective_change(p,eta,line_scale*eta_step,objective,nextobjective)
+          if(change<0.and.change<=-1e-4_wp*line_scale*decrement)exit
+          if(err<1e-7_wp)then
+             nextmerit=sum((nextmean-target)**2)
+             if(nextmerit<merit.and.nextmerit<=merit-1e-4_wp*line_scale*max(0._wp,merit_slope))exit
+          endif
+          line_scale=line_scale*.5_wp
+       enddo
+       if(ls>48)return
+       predicted=line_scale*decrement-.5_wp*line_scale**2*dot_product(step,matmul(hessian,step))
+       if(err>=1e-7_wp.and.predicted>0)then
+          change=objective_change(p,eta,line_scale*eta_step,objective,nextobjective)
+          ratio=-change/predicted
+          if(ratio<.25_wp)radius=max(1e-8_wp,.25_wp*radius)
+          if(ratio>.75_wp.and.line_scale*sqrt(decrement)>.8_wp*radius)radius=min(16._wp,2._wp*radius)
+       endif
+       alpha=alpha-line_scale*step;eta=trial_eta
+    enddo
+
+  contains
+
+    subroutine evaluate(logits,probability,avg,value)
+      real(wp),intent(in) :: logits(:)
+      real(wp),intent(out) :: probability(:),avg(:),value
+      real(wp) :: top,partition
+      top=maxval(logits);probability=weight*exp(logits-top)
+      partition=sum(probability);probability=probability/partition
+      avg=matmul(y,probability);value=top+log(partition)
+    end subroutine
+
+    real(wp) function objective_change(probability,logits,increment,value,nextvalue) result(result)
+      real(wp),intent(in) :: probability(:),logits(:),increment(:),value,nextvalue
+      real(wp) :: s,compensation,term,addend,t,v,postlog
+      integer :: node
+      s=0;compensation=0
+      do node=1,b%nq
+         if(increment(node)>50._wp)then
+            postlog=log(weight(node))+logits(node)-value+increment(node)
+            if(postlog>50._wp)then
+               result=huge(1._wp);return
+            endif
+            term=exp(postlog)-probability(node)
+         else if(increment(node)<-50._wp)then
+            term=-probability(node)
+         else
+            v=exp(increment(node))
+            if(v==1)then
+               term=probability(node)*increment(node)
+            else if(v==0)then
+               term=-probability(node)
+            else
+               term=probability(node)*(v-1)*(increment(node)/log(v))
+            endif
+         endif
+         addend=term-compensation;t=s+addend;compensation=(t-s)-addend;s=t
+      enddo
+      if(s<=-.5_wp)then
+         result=nextvalue-value
+      else
+         v=1+s
+         if(v==1)then
+            result=s
+         else
+            result=log(v)*(s/(v-1))
+         endif
+      endif
+    end function
+
+    subroutine wide_newton(matrix,rhs,x,status)
+      real(wp),intent(in) :: matrix(:,:),rhs(:)
+      real(wp),intent(out) :: x(:)
+      integer,intent(out) :: status
+      real(wp) :: l(size(rhs),size(rhs)),v(size(rhs)),pivot,damping,matrix_scale
+      integer :: i,j,n,attempt
+      logical :: positive
+      n=size(rhs);status=mn_no_closure;x=0
+      matrix_scale=max(1._wp,maxval(abs(matrix)));damping=0
+      do attempt=1,10
+         l=0;positive=.true.
+         do i=1,n
+            do j=1,i
+               pivot=matrix(i,j)-dot_product(l(i,1:j-1),l(j,1:j-1))
+               if(i==j)then
+                  pivot=pivot+damping
+                  if(.not.ieee_is_finite(pivot).or.pivot<=epsilon(1._wp)*matrix_scale)then
+                     positive=.false.;exit
+                  endif
+                  l(i,j)=sqrt(pivot)
+               else
+                  l(i,j)=pivot/l(j,j)
+               endif
+            enddo
+            if(.not.positive)exit
+         enddo
+         if(positive)exit
+         damping=max(1e-30_wp*matrix_scale,10*damping)
+      enddo
+      if(.not.positive)return
+      do i=1,n
+         v(i)=(rhs(i)-dot_product(l(i,1:i-1),v(1:i-1)))/l(i,i)
+      enddo
+      do i=n,1,-1
+         x(i)=(v(i)-dot_product(l(i+1:n,i),x(i+1:n)))/l(i,i)
+      enddo
+      if(all(ieee_is_finite(x)))status=mn_ok
     end subroutine
   end subroutine
 

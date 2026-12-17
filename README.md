@@ -177,6 +177,15 @@ These checks cover the tested cold-gas intervals and a source-active AMR
 reference. The first-light cosmological continuation and the production
 radiative AGN SED domain need separate evidence.
 
+Live M5 angular reconstruction normally uses FP64. If the normalized
+entropy solve stalls, the CPU retries the same discrete closure in
+extended precision and checks the returned FP64 angular measure against
+the original 2e-12 normalized moment tolerance. The exceptional measure
+uses the existing stage-local replay storage. In automatic CUDA/OpenMP
+mode, a numerical CUDA closure failure retries the unpublished batch on
+the CPU. Forced CUDA reports a numerical closure failure explicitly;
+device and lease errors are still rejected.
+
 ### Matching compile-time options
 
 Build in a separate clean build tree for each field/physics profile. Changing

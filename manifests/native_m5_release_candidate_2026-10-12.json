@@ -2922,6 +2922,24 @@
       "closure_reason": 4,
       "stellar_source_transaction_committed": false,
       "exact_moment_vector_logged": false,
+      "extended_precision_reconstruction": {
+        "status": "EXACT_STALLED_TARGET_RECOVERED_AT_ORIGINAL_MOMENT_TOLERANCE",
+        "grammar_job": 1770799,
+        "method": "FP64 remains the default. The same entropy dual is retried in real128 after an unsuccessful FP64 cold solve; nonnegative FP64 moments are checked at the original normalized 2e-12 tolerance. Explicit stage-local angular replay is used when rounded dual coefficients cannot reproduce the measure.",
+        "extended_iterations": 1759,
+        "verified_normalized_residual": 1.4181152627898583e-12,
+        "gpu_auto_policy": "Only a numerical closure failure in automatic mode retries the unpublished batch through the CPU closure; forced CUDA and device/lease errors retain explicit failure semantics.",
+        "dispatch_policy_evidence": "CPU regression exercised the real dispatch code with deterministic CUDA lease/failure stubs, all three actual stellar-tail vectors and an invalid input. This establishes host-side retry policy, not a new measured device run.",
+        "result": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-wide-auto-regression-CiwIMHG2/result.log",
+          "sha256": "f911e5f4a25d12b694427dbdee15c8b6c4c6113ab0c6fee119c6907c10e3e9e4"
+        },
+        "launch_inventory": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-wide-auto-regression-CiwIMHG2/launch.sha256",
+          "sha256": "6db80bbe3e3e7c73a5e786ec596da57fc0a8d67dd76b711e32e0b62ea622eebf"
+        },
+        "remaining": "Clean integrated simulation and actual source-stage continuation are still required."
+      },
       "captured_failure_target": {
         "status": "EXACT_TARGET_REPRODUCED_AND_NONNEGATIVE_FEASIBILITY_CONFIRMED",
         "grammar_job": 1770156,

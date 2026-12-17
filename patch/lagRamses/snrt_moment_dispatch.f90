@@ -1,5 +1,6 @@
 ! Same compact M_N operator on OMP workers or an available shared CUDA
-! stream. GPU failures are transaction failures, never post-launch replay.
+! stream. Auto mode may retry an unpublished numerical closure failure on CPU;
+! device/lease errors and forced CUDA remain explicit failures.
 module snrt_moment_dispatch
   use snrt_moment_transport
   use snrt_runtime_backend, only: snrt_runtime_mn_policy
@@ -154,8 +155,16 @@ contains
                merge(1_c_int,0_c_int,present(angular_out)))
           call release(slot)
           gpu=gpu+last-first+1;local_error=status
-          if(status/=0)write(*,*)'M_N GPU closure rejected first/last/status/M0minmax=', &
-               first,last,status,minval(input(1,first:last)),maxval(input(1,first:last))
+          if(status==mn_no_closure.and.choice==0)then
+             ! The CUDA solver did not publish any result for this batch.
+             ! Recompute the original targets with the same entropy closure,
+             ! including the extended-precision CPU retry if necessary.
+             write(*,*)'M_N GPU numerical closure CPU retry first/last=',first,last
+             slot=-1;local_error=0
+          else if(status/=0)then
+             write(*,*)'M_N GPU closure rejected first/last/status/M0minmax=', &
+                  first,last,status,minval(input(1,first:last)),maxval(input(1,first:last))
+          endif
           if(status==0)then
              warm(:,first:last)=cache(1:b%nm-1,first:last)
              if(present(angular_out))angular_out(:,first:last)=gpu_angular(:,1:last-first+1)
@@ -168,7 +177,8 @@ contains
                 endif
              enddo
           endif
-       else
+       endif
+       if(slot<0)then
 #endif
           ! Forced CUDA must not silently turn into an OpenMP operator when
           ! the basis is unsupported or no stream/memory lease is available.
