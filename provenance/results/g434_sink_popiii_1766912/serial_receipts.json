@@ -1,0 +1,23 @@
+{
+  "serial_cases": {
+    "r1_old": {
+      "primordial_transactions": 203,
+      "positive_mass_and_energy_transactions": 165,
+      "all_stellar_commits": 228,
+      "element_receipts": 2508,
+      "primordial_returned_mass_msun_sum": 41627288945.50188,
+      "primordial_injected_energy_erg_sum": 2.8416278264371767e+60,
+      "latest_stellar_age_myr": 33.308803206250076
+    },
+    "r1_new": {
+      "primordial_transactions": 203,
+      "positive_mass_and_energy_transactions": 165,
+      "all_stellar_commits": 228,
+      "element_receipts": 2508,
+      "primordial_returned_mass_msun_sum": 41627288945.50188,
+      "primordial_injected_energy_erg_sum": 2.8416278264371767e+60,
+      "latest_stellar_age_myr": 33.308803206250076
+    }
+  },
+  "limitation": "Parallel combined logs may interleave records; these transaction and element checks are serial only."
+}
