@@ -56,8 +56,12 @@ CPU worker. There is no calibration, latency-tuned routing, or waiting for a
 busy stream. GPU copies synchronize only their acquired slot before release;
 CUDA execution errors stop visibly rather than committing partial fluxes.
 Faces selected by the existing high-field/density LLF safety rule still use
-the CPU safety solver. Dependent dust/chemical fluxes are reconciled after
-either backend. Reconstruction, edge EMFs and CT/reflux remain CPU work:
+the CPU safety solver. With CHIMES, the two-sided HLL/LLF path normalizes each
+donor's chemical and dust mass fractions before solving the Riemann problem.
+Dependent element carriers are then derived from the signed mixed flux,
+including faces with nearly cancelling mass fluxes. The single-donor HLLD
+path retains its mass-flux normalization on both CPU and CUDA.
+Reconstruction, edge EMFs and CT/reflux remain CPU work:
 this is **partial numerical offload**, not a whole-step GPU solver.
 
 `n_cuda_streams` is the existing runtime pool size. The pool distributes MPI
@@ -95,7 +99,13 @@ CR diffusion/streaming and nonideal MHD remain explicit long-term physics.
 ## Evidence and retention
 
 See `../../provenance/gas_mhd_completion_plan_2026-09-10.md` and the linked
-cleanup inventory. Native HLLD CPU/device comparison is buildable with the
+cleanup inventory. A later clean CPU MHD/CHIMES build (NVAR=190) passed a
+four-step source-active M5/coadvected-dust smoke with the LLF safety branch
+forced at initialization (Grammar job 1768352). The photon and radiation
+energy relative closure residuals were below 3.0e-16 and 1.1e-16.
+Its scope and input/build identities are recorded in
+`../../manifests/native_m5_release_candidate_2026-10-12.json` under
+`mhd_chimes_mixed_carrier_reference`. Native HLLD CPU/device comparison is buildable with the
 same CUDA build options and target `mhd_hlld_device_smoke`, then run that
 executable on a GPU node. It includes a deliberately occupied stream test.
 Application parity uses the existing gas and coupled inputs, not a separate
