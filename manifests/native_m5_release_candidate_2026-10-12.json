@@ -1323,16 +1323,96 @@
             "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/cold-rejection.json",
             "sha256": "05cb05c4165d19fabc8158fe5660913d9c6e3ccebc05b7a0f60a1f974aa9806f"
           },
-          "limit": "The late thermal reference has not measured a momentum plateau. The standard 10 K CHIMES boundary rejects metal-enriched dark inputs at the observed temperatures. The existing dilute primordial extension is outside its declared domain for these receivers."
+          "limit": "The original failed run did not measure a momentum plateau. The standard 10 K CHIMES boundary rejects metal-enriched dark inputs at the observed temperatures. The corrected_late_thermal_reference now measures both planned endpoints without extending that boundary."
+        },
+        "corrected_late_thermal_reference": {
+          "status": "LATE_FINE_THERMAL_EVOLUTION_PASS_MECHANICAL_DISAGREEMENT_REMAINS",
+          "job": 1768206,
+          "failed_prelaunch_job": 1768100,
+          "accounting": {
+            "state": "COMPLETED",
+            "exit_code": "0:0",
+            "elapsed": "03:23:03",
+            "mpi": 4,
+            "omp_per_rank": 4
+          },
+          "scope": "Same 128 pc periodic box, 4 pc uniform grid and 1e51 erg pressure pulse at initially solar metallicity and nH=1 cm^-3. Re-run from the initial state, with conservative hydro entropy limiter and mixed Riemann chemical donor normalization enabled; AGN and RT off, live dark CHIMES and static dust on. The original six reference overrides and two verified chemical hydro objects are linked without diagnostic stage tracing.",
+          "last_completed_coarse_step": 549,
+          "snapshot_times_kyr": [
+            100.35118074245716,
+            180.62391151745905
+          ],
+          "fine_thermal_outward_momentum_msun_km_s": [
+            180761.6509537166,
+            183023.09881222039
+          ],
+          "fine_thermal_late_relative_momentum_change": 0.012510661672828105,
+          "fine_thermal_momentum_95pct_radii_pc": [
+            28.495613697550013,
+            32.18695387886216
+          ],
+          "fine_thermal_mass_relative_residuals": [
+            0.0,
+            0.0
+          ],
+          "max_dust_relative_residual": 5.072e-13,
+          "maximum_boundary_layer_momentum_fraction": 2.947158149146991e-20,
+          "coarse_mechanical_outward_momentum_msun_km_s": [
+            479646.2536519555,
+            479368.340889071
+          ],
+          "coarse_thermal_outward_momentum_msun_km_s": [
+            9126.858260785852,
+            9881.122508107961
+          ],
+          "coarse_mechanical_over_fine_thermal": [
+            2.6534735167625088,
+            2.6191685311857684
+          ],
+          "coarse_thermal_over_fine_thermal": [
+            0.05049112028260216,
+            0.053988390384788976
+          ],
+          "interpretation": "The corrected calculation crosses the original receiver failure and the 4 pc momentum changes little between the two late ages. The coarse mechanical candidate exceeds this reference by a factor of about 2.6. Temporal flattening does not establish spatial convergence of a 4 pc injection or identify a universal physical terminal normalization. Keep mechanical shell calibration explicitly unresolved pending consideration of the source closure and resolution. No change to CHIMES temperature-table domain.",
+          "measurements": {
+            "100_kyr": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc-01.json",
+              "sha256": "7ffab98fe5c416c87c5f9ade97fff5550c64668c714a4c11692c6d3231ca2d66"
+            },
+            "180_kyr": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc-02.json",
+              "sha256": "f36fcd5fb8a83df3554af711cd7938374ff597afe147ae8af7798c0b2870eb2e"
+            }
+          },
+          "run_log": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc.log",
+            "sha256": "d749059c57caeee99cfcde18ea93374d91363856736a27626f633b2f62852ab4"
+          },
+          "effective_namelist": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc.nml",
+            "sha256": "e783574943e7246982060f526fd2214655aff11f5308eee9d2c163f027fdaf0e"
+          },
+          "binary_inventory": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/binary.sha256",
+            "sha256": "40ee29b48a929a89006334891743cbcd44ce3e42d6f2ca8bead0477c7569ed3d"
+          },
+          "link_inventory": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/resolved-link-inputs.sha256",
+            "sha256": "e54469fb329f4e33f32d0ca734022ae9cb610a6d7b05abebe2e97c577cf54f0e"
+          },
+          "launch_inventory": {
+            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/launch.sha256",
+            "sha256": "7c55f3ad78ca2bf332d3f74cda307947fb70398b906ff14bbf7a09e6ac67b1e9"
+          }
         },
         "coarse_late_explosion_controls": {
-          "status": "completed_coarse_only",
+          "status": "completed_coarse_controls",
           "grammar_jobs": [
             1764127,
             1764151
           ],
           "cell_width_pc": 128,
-          "scope": "Matched isolated 1e51 erg explosion controls at 100 and 180 kyr, using the same mechanical and thermal fixture binary. The 4 pc comparison has no completed late endpoint and the coarse result does not calibrate terminal momentum.",
+          "scope": "Matched isolated 1e51 erg explosion controls at 100 and 180 kyr, using the same mechanical and thermal fixture binary. The corrected_late_thermal_reference provides the completed 4 pc comparison, which does not yet establish a calibrated terminal momentum.",
           "measurements": {
             "mechanical_100_kyr": {
               "outward_radial_momentum_msun_km_s": 479646.2536519555,
