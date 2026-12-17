@@ -1,0 +1,3 @@
+# Paired FDM HDF5 restart relink
+
+Grammar 1767738 completed the isolated relink. The wave executable retains the original build 1766507, and the HJM executable retains build 1767608. In each case only the HDF5 restore object is recompiled from the registered source revision with the original build flags and compiler. All other executable objects are linked from the corresponding donor build. The corrected executable contains the streaming FDM restore marker. The native gates 1767740 and 1767744 are required to test the actual checkpoint and timestep behavior. The original simulation binaries and saved data are preserved on GPFS.
