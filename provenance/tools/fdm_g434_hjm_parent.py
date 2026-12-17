@@ -14,15 +14,20 @@ from fdm_timestep_convergence import poisson_force
 WAVE_FRACTION = 1-.0493017/.315
 
 
-def verify_clock(log, steps):
-    for marker in ('Run completed','IC/namelist omega_b consistent','FFT direct solve DONE','RAR_FDM_CLOCK_V1'):
+def verify_clock(log, steps, start=0, levelmin=8, representation='hjm'):
+    markers=('Run completed','FFT direct solve DONE','RAR_FDM_CLOCK_V1')
+    if start:
+        markers+=('HDF5 AMR restore done.','HDF5 hydro restore done.','HDF5 poisson restore done.')
+    else:
+        markers+=('IC/namelist omega_b consistent',)
+    for marker in markers:
         if marker not in log:
             raise ValueError(f'Native HJM marker absent: {marker}')
     if re.search(r'ERROR:|FATAL:|Aborting|failed to converge|NaN/Inf detected|FDM WARNING|nonpositive.*internal energy',log,re.I):
         raise ValueError('Native HJM evolution failed')
-    clock=audit(log.splitlines(),levelmin=8,steps=steps)
-    if not clock['matched'] or clock['levels'][8]['representation']!='hjm':
-        raise ValueError('HJM and gas clocks differ')
+    clock=audit(log.splitlines(),levelmin=levelmin,steps=steps,start=start)
+    if not clock['matched'] or clock['levels'][levelmin]['representation']!=representation:
+        raise ValueError('FDM and gas clocks differ')
     masses=[float(value) for value in re.findall(r'FDM: M_tot=\s*([-+0-9.Ee]+)',log)]
     gas=[float(value) for value in re.findall(r'mcons=\s*([-+0-9.Ee]+)',log)]
     if not masses or not gas or max(abs(m/WAVE_FRACTION-1) for m in masses)>1.e-6 or max(map(abs,gas))>1.e-6:
@@ -48,10 +53,10 @@ def field(path,names,n,group='gravity'):
     return values
 
 
-def compare(hjm,reference):
+def compare(hjm,reference,start=0):
     hd,ref=header(hjm),header(reference)
     np.testing.assert_allclose([hd['aexp'],hd['omega_m']],[ref['aexp'],ref['omega_m']],rtol=1e-11,atol=0.)
-    report=verify_clock(Path('run.log').read_text(errors='replace'),hd['steps'])
+    report=verify_clock(Path('run.log').read_text(errors='replace'),hd['steps']-start,start)
     data=field(hjm,('psi_re','psi_im'),256)
     rho,action=data[0],data[1]
     gas=field(hjm,('uold_1',),256,group='hydro')[0]
@@ -87,7 +92,7 @@ if __name__=='__main__':
     if mode=='gate':
         report=verify_clock(Path('run.log').read_text(errors='replace'),1)
     elif mode=='target':
-        report=compare(Path(sys.argv[2]),Path(sys.argv[3]))
+        report=compare(Path(sys.argv[2]),Path(sys.argv[3]),int(sys.argv[4]) if len(sys.argv)>4 else 0)
     else:
         raise ValueError(mode)
     print(json.dumps(report,indent=2,allow_nan=False))

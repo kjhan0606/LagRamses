@@ -34,20 +34,25 @@ def evolution_spectra(field, source, name, fraction, a):
     return dict(a=a,initial_mode_power_fraction=supported/variance,contrast_rms=np.sqrt(variance),bands=bands)
 
 
-def main(snapshot, source):
+def main(snapshot, source, start=0, target=1/96):
     with h5py.File(snapshot,'r') as h:
         attrs = h['header'].attrs
         a = float(np.asarray(attrs['aexp']).item())
         steps = int(np.asarray(attrs['nstep_coarse']).item())
         om = float(np.asarray(attrs['omega_m']).item())
-    np.testing.assert_allclose(a,1/96,rtol=2e-6,atol=0.)
-    if steps<2 or steps>128 or abs(om-.315)>1.e-6:
+    np.testing.assert_allclose(a,target,rtol=2e-11,atol=0.)
+    if steps-start<2 or steps-start>128 or abs(om-.315)>1.e-6:
         raise ValueError('Unexpected target epoch or step count')
     log = Path('run.log').read_text(errors='replace')
-    clock = audit(log.splitlines(),levelmin=9,steps=steps)
+    clock = audit(log.splitlines(),levelmin=9,steps=steps-start,start=start)
     if not clock['matched'] or clock['levels'][9]['representation']!='wave':
         raise ValueError('Wave and gas clocks failed to match')
-    for marker in ('Run completed','FFT direct solve DONE','IC/namelist omega_b consistent'):
+    markers=('Run completed','FFT direct solve DONE')
+    if start:
+        markers+=('HDF5 AMR restore done.','HDF5 hydro restore done.','HDF5 poisson restore done.')
+    else:
+        markers+=('IC/namelist omega_b consistent',)
+    for marker in markers:
         if marker not in log:
             raise ValueError(f'Missing native marker {marker}')
     if re.search(r'ERROR:|FATAL:|Aborting|failed to converge|NaN/Inf detected|FDM WARNING|nonpositive.*internal energy',log,re.I):
@@ -88,4 +93,5 @@ def main(snapshot, source):
 
 
 if __name__=='__main__':
-    main(Path(sys.argv[1]),Path(sys.argv[2]))
+    main(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>3 else 0,
+         float(sys.argv[4]) if len(sys.argv)>4 else 1/96)
