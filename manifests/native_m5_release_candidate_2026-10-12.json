@@ -2909,6 +2909,63 @@
     "live_dust_source_inventory": {
       "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/evolution.sha256",
       "sha256": "d5a10891dc661884dca15cc3dd23e1a4708228842db5d974e776b19dea39b8c2"
+    },
+    "pre_source_birth_backend_comparison": {
+      "status": "STAR_BIRTH_AND_FOUR_DARK_M5_LEVEL_TRANSACTIONS_MATCH",
+      "scope": "Same 48 pc zero-grain cloud, 4 MPI ranks and 4 OpenMP workers per rank. Grammar CPU and Syntax A40 hybrid effective namelists differ only in later snapshot scheduling beyond their shared 8 kyr target. This comparison precedes the first source-bearing radiation transaction.",
+      "grammar_job": 1769151,
+      "syntax_job": 498161,
+      "first_star_mass_msun": 10.0,
+      "first_star_birth_age_kyr": 4.174357542073414,
+      "first_star_position_pc": [
+        24.75,
+        23.25,
+        20.25
+      ],
+      "first_star_level": 5,
+      "first_star_birth_record_bytes": 196,
+      "first_star_birth_record_sha256": "e0c368aefecb222a7abe0c17697ec2411758f08ff230d28f5bc1fef7f668c847",
+      "identical_logged_records_per_category": 4,
+      "identical_logged_categories": [
+        "SNRT_MN_STATE",
+        "SNRT_MN_LEDGER",
+        "SNRT_MN_ENERGY",
+        "SNRT_MN_STELLAR_SOURCE"
+      ],
+      "pre_source_m5_dispatch_counts_all_zero": true,
+      "pre_source_level_wall_seconds_cpu": [
+        60.234,
+        18.984,
+        51.591,
+        15.892
+      ],
+      "pre_source_level_wall_seconds_hybrid": [
+        474.032,
+        190.378,
+        432.749,
+        184.439
+      ],
+      "interpretation": "The first star and the printed dark coupling states are reproducible. Both jobs report zero primary M5 closure/face dispatch before stellar emission; the cross-cluster wall-time difference does not measure GPU transport acceleration. Active-source M5 transport and the live-dust cloud remain under evaluation.",
+      "inputs": [
+        {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-sparse-stage-_a51guy9/effective.nml",
+          "sha256": "4cb58fdd2751e1e2f2b9bf809641c443bf44c3141ec689f882f4eef178b2482c"
+        },
+        {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-cuda-sparse-stage-fga2izom/effective.nml",
+          "sha256": "a347d1a155cb8fdfed7490066d640d765e5615c9f7dc0ff3a33aed54eac7d196"
+        }
+      ],
+      "binary_inventory": [
+        {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-sparse-stage-_a51guy9/binary.sha256",
+          "sha256": "865fd39c20a68359fff0950b80ae1c4d2ea806a042055ec9e6f74f751b6cd794"
+        },
+        {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-cuda-sparse-stage-fga2izom/binary.sha256",
+          "sha256": "0326538c5740971108ee8d02fdeed7f87402440109165c008b0954f2e4422625"
+        }
+      ]
     }
   },
   "clean_cpu_mixed_amr_restart": {
