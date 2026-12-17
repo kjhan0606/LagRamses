@@ -1,0 +1,5 @@
+# Fable review: bounded primordial-star restart experiment
+
+The user authorized external Claude review of source excerpts and diagnostics. The read-only `claude-fable-5-2` request returned the attached review. Fable judged a one-rank native LCDM controlled experiment worthwhile, provided the default restart guards remain in place and the test does not relax QUMOND or multi-rank restrictions. It highlighted stored stellar age/progress, birth-mask tracer, source identity, cosmological clock, star-formation RNG and matching at a common output time. A meaningful resumed segment must contain positive Pop III release.
+
+The subsequent identity review found that the old checkpoint does not bind the Pop III source model. Therefore the existing 1766951 snapshot cannot serve as a new identity-valid restart. A future experiment must generate and compare a new reference and checkpoint with one identical reviewed binary, and preserve previous snapshots. A successful small trial cannot establish full cosmological, MPI or QUMOND restart validity.

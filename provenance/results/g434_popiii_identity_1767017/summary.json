@@ -1,0 +1,16 @@
+{
+  "popiii_enabled_vs_disabled_same_identity": true,
+  "snapshots": [
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_restart_control_1766951/continuous/output_00001/data_00001.h5",
+      "entries": 5458255,
+      "sha256_little_endian_float64": "85ceb8c9a598ea404fd349b0a3062cb9dbe895731488812512b95f4bbfb49c7a"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765622/output_00003/data_00003.h5",
+      "entries": 5458255,
+      "sha256_little_endian_float64": "85ceb8c9a598ea404fd349b0a3062cb9dbe895731488812512b95f4bbfb49c7a"
+    }
+  ],
+  "limitation": "Identity equality does not establish overall checkpoint or binary compatibility."
+}

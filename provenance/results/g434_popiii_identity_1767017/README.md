@@ -1,0 +1,5 @@
+# Historical Pop III checkpoint identity collision
+
+Grammar job 1767017 read existing source identity datasets without modifying either checkpoint. One checkpoint was created by a Pop III-enabled executable and another by a Pop III-disabled executable; their embedded `stellar_source_model_values` each contained 5,458,255 float64 values with the same SHA-256. Both jobs used the same enriched stellar source table. Thus the old stored identity does not distinguish whether the primordial source was compiled. Equality of these arrays does not imply that the two checkpoints or their other physics are interchangeable.
+
+The old checkpoint files remain untouched. Source revision 3279090d adds a versioned identity for future Pop III checkpoints, subject to separate build and validation. Existing legacy checkpoints cannot retroactively establish the Pop III source identity. The exact source paths and hashes are in `summary.json`; the execution manifest is in `/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_identity_1767017`.
