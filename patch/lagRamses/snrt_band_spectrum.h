@@ -60,21 +60,40 @@ template<int K=nodes> struct Grid {
     if(mean<=e[0]){p[0]=1;return true;}
     if(mean>=e[K-1]){p[K-1]=1;return true;}
     const double target=(mean-e[0])/(e[K-1]-e[0]);
+    struct Evaluation {double mean,variance,norm;};
     auto evaluate=[&](double b) {
       double norm=0,m=0;
       for(int j=0;j<K;++j){p[j]=w[j]*std::exp(b*(x[j]-(b>0?1:0)));norm+=p[j];m+=p[j]*x[j];}
-      for(double &v:p)v/=norm;
-      return m/norm;
+      m/=norm;
+      // The derivative of the exponential-family mean is its variance.
+      // Form a centered sum so it remains accurate near either endpoint.
+      double variance=0;
+      for(int j=0;j<K;++j){const double d=x[j]-m;variance+=p[j]*d*d;}
+      return Evaluation{m,variance/norm,norm};
     };
+    auto finish=[&](double norm){for(double &v:p)v/=norm;};
     double left=-1,right=1;
-    while(evaluate(left)>target && left>-1e12)left*=2;
-    while(evaluate(right)<target && right<1e12)right*=2;
+    while(evaluate(left).mean>target && left>-1e12)left*=2;
+    while(evaluate(right).mean<target && right<1e12)right*=2;
+    // Safeguarded Newton solves the same scalar maximum-entropy constraint
+    // with fewer spectral exponentials. Keep the original bracket and
+    // moment tolerances; bisection remains the fallback near an endpoint.
+    double b=.5*(left+right);
     for(int it=0;it<80;++it) {
-      const double b=.5*(left+right),m=evaluate(b);
-      if(std::abs(m-target)<2e-15)return true;
-      if(m<target)left=b;else right=b;
+      const auto value=evaluate(b);
+      const double delta=target-value.mean;
+      if(std::abs(delta)<2e-15){finish(value.norm);return true;}
+      if(delta>0)left=b;else right=b;
+      double trial=.5*(left+right);
+      if(value.variance>0){
+        const double newton=b+delta/value.variance;
+        if(std::isfinite(newton)&&newton>left&&newton<right)trial=newton;
+      }
+      b=trial;
     }
-    return std::abs(evaluate(.5*(left+right))-target)<2e-13;
+    const auto value=evaluate(.5*(left+right));
+    finish(value.norm);
+    return std::abs(value.mean-target)<2e-13;
   }
 };
 

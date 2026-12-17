@@ -2968,6 +2968,65 @@
       ]
     }
   },
+  "hii_cloud_material_closure_optimization": {
+    "status": "SCALAR_SPECTRAL_COMPARISON_PASS_INTEGRATED_TIMING_PENDING",
+    "scope": "Actual 48 pc stellar-source cloud exposed a material-stage runtime bottleneck. Changes preserve the M5 moment constraints, nonnegative spectral distribution, existing physical data and collective final admission. Whole-level timing and ionization morphology are still running.",
+    "live_stack_observations": [
+      {
+        "job": 1769151,
+        "backend": "Grammar CPU",
+        "observation": "One rank's four OpenMP workers sampled in angular_read or angular_write through M5 entropy reconstruction. Two were in angular_write's immediate validation; two in the actual angular read."
+      },
+      {
+        "job": 498161,
+        "backend": "Syntax A40 hybrid",
+        "observation": "One rank waited in the material-interval MPI reduction. Another rank sampled three workers in the CPU 128-node spectral maximum-entropy reconstruction and one in the M5 angular read. These are short stack samples, not time fractions."
+      }
+    ],
+    "changes": [
+      "Remove the repeated entropy closure immediately after projecting a finite nonnegative angular measure. Preserve the next actual transport/read closure and full validation of every primary and IR field before collective publication.",
+      "Parallelize the final read-only entropy validation; retain serial reservation and the existing collective publication condition.",
+      "Use a bracketed Newton iteration with the variance derivative for the same scalar spectral maximum-entropy distribution, falling back to bisection and retaining both existing convergence tolerances."
+    ],
+    "scalar_spectral_comparison": {
+      "grammar_job": 1769430,
+      "samples": 18333,
+      "physical_group_layout": "snrt_agn9_v1, nine groups, 128-node spectrum",
+      "maximum_L1_probability_difference": 1.654959602722457e-11,
+      "maximum_normalized_moment_error": 2.220446049250313e-15,
+      "maximum_normalization_error": 2.220446049250313e-15,
+      "maximum_cross_section_difference_over_peak": 7.98104756758301e-14,
+      "old_seconds": 3.762661478,
+      "new_seconds": 0.77827229,
+      "spectral_reconstruction_speedup": 4.834633747528131,
+      "log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.snrt-spectral-newton-36b_6jvh/comparison.log",
+        "sha256": "070dba1bffd4236631cfec2ccdc13ad80552f6cc05da6d0b5792566becdd9de4"
+      },
+      "launch_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.snrt-spectral-newton-36b_6jvh/launch.sha256",
+        "sha256": "da65c5f82da8cb963285acc642a0941b071ac8f7d9facca64a90e1b33301935f"
+      },
+      "scope": "Scalar closure timing on two CPU workers, not full coupled simulation speedup."
+    },
+    "comparison_runs": {
+      "baseline_cpu": 1769151,
+      "validation_only_cpu": 1769412,
+      "combined_material_cpu": 1769436,
+      "validation_input_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-closure-validation-tr4_y5ax/evolution.sha256",
+        "sha256": "b469cba540904722f03b17793c4330b262ee1c9e2c3ac0e609104e4a35b1f505"
+      },
+      "combined_input_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-material-fast-xo3qtvel/evolution.sha256",
+        "sha256": "d404a16ccadea6bd5da0f5ac82bb034927a3db2ead68855d6352ab90c1249f90"
+      },
+      "combined_binary_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-material-fast-xo3qtvel/binary.sha256",
+        "sha256": "bd229bbc14442761b9f916305a9b217da9f4ee0914391ff13f6409975dd752b5"
+      }
+    }
+  },
   "clean_cpu_mixed_amr_restart": {
     "status": "CLEAN_MIXED_AMR_RESTART_AGREEMENT",
     "grammar_job": 1764377,

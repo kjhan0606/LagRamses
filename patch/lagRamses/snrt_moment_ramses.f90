@@ -10,7 +10,7 @@ module snrt_moment_ramses
   use pm_commons, only: nsink,xsink,idsink,agn_pending_erg,headp,numbp,nextp,ptypep,PTYPE_STAR,xp,mp0,tpp,zp
   use snrt_state, only: snrt_ngroups,snrt_hydrogen_ii,snrt_helium_ii,snrt_helium_iii,snrt_neutral_fraction
   use snrt_moment_live
-  use snrt_moment_transport, only: mn_ok,mn_reconstruct,mn_project
+  use snrt_moment_transport, only: mn_ok,mn_bad_input,mn_reconstruct,mn_project
   use snrt_moment_spectrum, only: mn_band_split_angular,mn_band_join,mn_band_err_outside_edges
   use snrt_moment_amr
   use snrt_moment_dispatch
@@ -509,17 +509,33 @@ contains
        if(myid==1)write(*,*)'M_N accounting transaction rejected rank/code=',myid,ierr
        return
     endif
-    ! Allocation/realizability is checked collectively BEFORE publication.
+    ! All published moments still require a successful entropy closure.
+    ! Validation only reads the staged arrays; share it among the workers.
+    ! Slab allocation remains serial, followed by the collective admission.
+!$omp parallel do schedule(dynamic,1) private(i,status) reduction(max:ierr)
     do i=1,mesh%nowned
-       call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status,reserve_only=.true.)
-       if(status/=0)write(*,*)'M_N photon reservation failed rank/slot/code=',myid,mesh%slots(i),status
+       call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status,validate_only=.true.)
+       if(status/=0)write(*,*)'M_N photon validation failed rank/slot/code=',myid,mesh%slots(i),status
        ierr=max(ierr,status)
        if(ni>0.and.level_ir)then
-          call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status,reserve_only=.true.)
-          if(status/=0)write(*,*)'M_N IR reservation failed rank/slot/code=',myid,mesh%slots(i),status
+          call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status,validate_only=.true.)
+          if(status/=0)write(*,*)'M_N IR validation failed rank/slot/code=',myid,mesh%slots(i),status
           ierr=max(ierr,status)
        endif
     enddo
+!$omp end parallel do
+    if(ierr==0)then
+       do i=1,mesh%nowned
+          call mn_live_write(mesh%slots(i),number(:,:,i),energy(:,:,i),status,reserve_only=.true.,prevalidated=.true.)
+          if(status/=0)write(*,*)'M_N photon reservation failed rank/slot/code=',myid,mesh%slots(i),status
+          ierr=max(ierr,status)
+          if(ni>0.and.level_ir)then
+             call mn_live_ir_write(mesh%slots(i),infrared(:,:,i),status,reserve_only=.true.,prevalidated=.true.)
+             if(status/=0)write(*,*)'M_N IR reservation failed rank/slot/code=',myid,mesh%slots(i),status
+             ierr=max(ierr,status)
+          endif
+       enddo
+    endif
     call mn_collective_status(ierr)
     if(ierr/=0)then
        if(myid==1)write(*,*)'M_N collective state reservation rejected code=',ierr
@@ -1930,7 +1946,18 @@ contains
          endif
       enddo
       call inventory(n,e,na,ea);dn=na-sum(rn)/scale;de=ea-sum(re)/scale
-      call mn_live_validate(n,e,status)
+      ! Both moments were just projected from finite nonnegative angular
+      ! populations by mn_project, so they are realizable by construction.
+      ! The next angular read or transport performs the entropy solve;
+      ! the level transaction also validates every field before publication.
+      ! Preserve the fixed-group N/E admission independently of band splitting.
+      if(.not.band_on)then
+         if(any(n(1,:)==0d0.and.any(e/=0d0,dim=1)).or.any(n(1,:)>0d0.and.e(1,:)<=0d0))then
+            status=mn_bad_input
+            return
+         endif
+      endif
+      status=mn_ok
     end subroutine
 
     subroutine opacity_hhe(x_start,x_end,h,he,cell_dt,tau)
