@@ -1,0 +1,3 @@
+# Wave native HDF5 restart gate
+
+Grammar job 1767744 restores the saved z95 Hilbert ownership and hydro/wave state on the original 32 ranks through the corrected streaming path. The first resumed interval begins at native time -30.85909507289857, and wave and gas both advance 0.03491483287497234. The HJM restart gate 1767740 advances the same interval. The maximum relative wave mass error is 1.4043691765053268e-9 and the gas mass error is 3.55e-16. No new snapshot or backup is written. The wave continuation 1767746 and HJM continuation 1767742 are now both running. Read-only comparison 1767748 depends on the two successful target jobs.
