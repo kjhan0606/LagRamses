@@ -107,9 +107,10 @@ contains
     logical,optional,intent(in)::regridded
     real(dp),allocatable :: density(:),pn(:),pq(:),phantom(:),gradient(:,:),draft_n(:)
     real(dp)::xx(nvector,3),dd(nvector),fourpi,a0,external(3),residual(2),balance,mean_phi,force_square
-    integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit
+    real(dp)::guess_ratio(2),previous_interval
+    integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit,guess_status,sample_stride
     integer(i8b)::leaves
-    character(len=8)::export_env
+    character(len=8)::export_env,guess_env
     character(len=80)::leaf_file
     logical :: same_time_refresh,have_q_guess,export_new_faces
     if(.not.qh_publish)call clean_stop
@@ -169,6 +170,27 @@ contains
     if(all(qh_valid(1,levelmin:nlevelmax)))pn=qh_current(mesh%cell,1)
     have_q_guess=all(qh_valid(2,levelmin:nlevelmax))
     if(have_q_guess)pq=qh_current(mesh%cell,2)
+    ! A secant predictor changes only the Krylov initial vector. The native
+    ! face operator and the independently computed residual remain identical.
+    call get_environment_variable('RAR_QUMOND_SECANT_GUESS',guess_env,status=guess_status)
+    if(guess_status==1)guess_env='0'
+    if(guess_status/=0.and.guess_status/=1)call fail('cannot read QUMOND secant predictor setting')
+    if(guess_env/='0'.and.guess_env/='1')call fail('RAR_QUMOND_SECANT_GUESS must be 0 or 1')
+    guess_ratio=0d0
+    if(guess_env=='1'.and.qh_evolve.and..not.same_time_refresh)then
+       do k=1,2
+          if(.not.all(qh_valid(k,levelmin:nlevelmax)))cycle
+          if(any(qh_time(k,levelmin:nlevelmax)/=qh_time(k,levelmin)))cycle
+          if(any(qh_old_time(k,levelmin:nlevelmax)/=qh_old_time(k,levelmin)))cycle
+          previous_interval=qh_time(k,levelmin)-qh_old_time(k,levelmin)
+          if(previous_interval<=0d0.or.t<=qh_time(k,levelmin))cycle
+          if(t-qh_time(k,levelmin)>2d0*previous_interval)cycle
+          guess_ratio(k)=(t-qh_time(k,levelmin))/previous_interval
+       enddo
+       if(guess_ratio(1)>0d0)pn=pn+guess_ratio(1)*(pn-qh_previous(mesh%cell,1))
+       if(guess_ratio(2)>0d0)pq=pq+guess_ratio(2)*(pq-qh_previous(mesh%cell,2))
+       if(myid==1)write(*,'(A,I0,3(1X,ES24.16E3))') 'RAR_QUMOND_SECANT_GUESS_V1 ',nstep_coarse,t,guess_ratio
+    endif
     call qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
          fourpi,a0,external,iterations,residual,balance,partition)
     call composite_slopes(mesh,pq,gradient,ierr,partition)
@@ -255,6 +277,16 @@ contains
          nstep_coarse,t,source_generation,same_time_refresh
     if(myid==1)write(*,*) 'RAR_QUMOND_PUBLICATION_V1',nstep_coarse,t,leaves,iterations,residual,balance, &
          mean_phi,sqrt(force_square)
+    ! Bounded, deterministic field sample for paired initial-guess comparisons.
+    call get_environment_variable('RAR_QUMOND_GUESS_SAMPLE',export_env,status=export_status)
+    if(export_status==0.and.trim(export_env)=='1')then
+       sample_stride=max(1,(mesh%n+255)/256)
+       do i=1,mesh%n,sample_stride
+          write(*,'(A,2(1X,I0),1X,ES24.16E3,1X,I0,9(1X,ES24.16E3))') &
+               'RAR_QUMOND_GUESS_SAMPLE_V1',nstep_coarse,source_generation,t,mesh%level(i), &
+               mesh%center(:,i),density(i),pn(i),pq(i),-gradient(:,i)
+       enddo
+    endif
     export_env=''
     call get_environment_variable('RAR_QUMOND_COMPOSITE_EXPORT',export_env,status=export_status)
     if(export_status==0.and.trim(export_env)=='1'.and.(nstep_coarse==0.or.qh_evolve))then
