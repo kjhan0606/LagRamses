@@ -1,0 +1,9 @@
+# QUMOND parent initial-peak tracer at z approximately 49
+
+Grammar job 1767367 completed with the `G434_PARENT_ORIGIN_TARGET_MEASURED` marker. The input and output checksums passed on 2026-12-17. The fixed 256-cubed mesh starts from the phenomenological baryon-only initial conditions. The run has cooling and stellar channels, but no sink, AGN, dust, or radiative transfer on the unresolved parent mesh. It evolves 311 steps to a = 0.02003385346593218. No stars or sinks form.
+
+The initial passive scalar marks 257 cells within four parent cells of the initial baryonic peak. At the registered z49 peak, 90.59 per cent of the gas mass in a two-cell-radius aperture carries the initial tag. This is a fraction of the final aperture mass, not the fraction of the initial tagged mass retained and not the fraction of the eventual galaxy's Lagrangian volume recovered. The global initial-to-final tag mass changes by 2.43e-8 relative to its initial value. The maximum reported Poisson relative residual is 1.16e-12. The scalar has a small negative minimum of -8.85e-8, and the gas mass fraction in cells with an invalid scalar fraction is 2.51e-7. The density contrast at the sampled peak is 0.1502, so the peak is not evidence for a collapsed galaxy.
+
+The parent is a finite-resolution diagnostic. Forward advection of one initial sphere does not identify all material that will reach a galaxy at a later epoch. The result cannot establish a contamination-free zoom region, galaxy particle count, or late-time force convergence. The z19 parent evolution and extended transfer calculation are still separate prerequisites for selecting a provisional high-resolution target.
+
+The snapshot remains at `/gpfs/kjhan/RAR_QUMOND/runs/g434_parent_origin_tag_1767367/output_00001`; the original run stores the full verification files. This compact archive retains the inputs, result, output policy, and checksum manifests, not the snapshot itself.

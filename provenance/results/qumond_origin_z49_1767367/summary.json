@@ -1,0 +1,355 @@
+{
+  "mode": "target",
+  "steps": 311,
+  "aexp": 0.02003385346593218,
+  "leaves": 16777216,
+  "time_start": -76.8464181093036,
+  "time_final": -50.4114181093044,
+  "min_dt": 0.085,
+  "maximum_relative_residual": 1.159789440645498e-12,
+  "final_rms_force": 1.505495332806639e-05,
+  "gas_mass_code": 1.0000000242608,
+  "energy_code": 6.341122130053339e-09,
+  "stars": 0,
+  "sinks": 0,
+  "initial_tag_mass_code": 1.532424568696268e-05,
+  "final_tag_mass_code": 1.532424605874104e-05,
+  "maximum_relative_tag_mass_error": 2.4260794040387168e-08,
+  "reference_relative_density_contrast_rms": 0.0,
+  "global_tag_mass_code": 1.5324246058741038e-05,
+  "global_invalid_fraction_mass": 2.5095894983015726e-07,
+  "scalar_min": -8.850784389399163e-08,
+  "scalar_max": 0.9999999999999998,
+  "candidate_apertures": [
+    {
+      "center_xyz": [
+        250,
+        255,
+        248
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.15023553717924262,
+      "tagged_mass_fraction": 0.9058715242638737,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        250,
+        255,
+        248
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.15023553717924262,
+      "tagged_mass_fraction": 0.5304947517408126,
+      "invalid_fraction_mass": 0.007611427093109983
+    },
+    {
+      "center_xyz": [
+        250,
+        255,
+        248
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.15023553717924262,
+      "tagged_mass_fraction": 0.11638299699230084,
+      "invalid_fraction_mass": 0.001905957089171619
+    },
+    {
+      "center_xyz": [
+        124,
+        255,
+        247
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.0819952825889432,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        124,
+        255,
+        247
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.0819952825889432,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        124,
+        255,
+        247
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.0819952825889432,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        121,
+        255,
+        247
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.08164578652516985,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        121,
+        255,
+        247
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.08164578652516985,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        121,
+        255,
+        247
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.08164578652516985,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        248,
+        125,
+        247
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.07594009097750128,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        248,
+        125,
+        247
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.07594009097750128,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        248,
+        125,
+        247
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.07594009097750128,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        248,
+        129,
+        247
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.07570197051435865,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        248,
+        129,
+        247
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.07570197051435865,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        248,
+        129,
+        247
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.07570197051435865,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        250,
+        255,
+        118
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.05624099339416811,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        250,
+        255,
+        118
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.05624099339416811,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        250,
+        255,
+        118
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.05624099339416811,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        250,
+        255,
+        122
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.05556734236993445,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        250,
+        255,
+        122
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.05556734236993445,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        250,
+        255,
+        122
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.05556734236993445,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        121,
+        117,
+        247
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.0023871379379144927,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        121,
+        117,
+        247
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.0023871379379144927,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        121,
+        117,
+        247
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.0023871379379144927,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        116,
+        138,
+        247
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.0022572307803949013,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        116,
+        138,
+        247
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.0022572307803949013,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        116,
+        138,
+        247
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.0022572307803949013,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        114,
+        139,
+        248
+      ],
+      "radius_parent_cells": 2,
+      "density_contrast": 0.00225717375311903,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        114,
+        139,
+        248
+      ],
+      "radius_parent_cells": 4,
+      "density_contrast": 0.00225717375311903,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    },
+    {
+      "center_xyz": [
+        114,
+        139,
+        248
+      ],
+      "radius_parent_cells": 8,
+      "density_contrast": 0.00225717375311903,
+      "tagged_mass_fraction": 0.0,
+      "invalid_fraction_mass": 0.0
+    }
+  ]
+}

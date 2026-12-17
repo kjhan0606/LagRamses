@@ -1,0 +1,17 @@
+{
+  "initial_center_xyz": [
+    252,
+    254,
+    249
+  ],
+  "initial_radius_parent_cells": 4,
+  "initial_cells": 257,
+  "initial_radius_comoving_mpc": 0.5799064636230469,
+  "initial_tag_mass_code": 1.532424568696268e-05,
+  "registered_z49_peak": [
+    250,
+    255,
+    248
+  ],
+  "tag_slot": 18
+}
