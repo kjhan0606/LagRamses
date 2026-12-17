@@ -67,6 +67,13 @@ def compare(hjm,reference,start=0):
     wave_gas=restrict(field(reference,('uold_1',),512,group='hydro')[0])
     if min(rho.min(),gas.min())<=0 or not np.isfinite(action).all():
         raise ValueError('Nonpositive HJM or gas density')
+    report.update(a=hd['aexp'],hjm_steps=hd['steps'],wave_steps=ref['steps'],mesh=256,wave_mesh=512,
+                  **compare_density_fields(rho,gas,wave_rho,wave_gas,ref))
+    return report
+
+
+def compare_density_fields(rho,gas,wave_rho,wave_gas,ref):
+    """Apply the same density and force metric to fields on a common grid."""
     for candidate,reference_field in ((rho,wave_rho),(gas,wave_gas)):
         np.testing.assert_allclose(candidate.mean(),reference_field.mean(),rtol=1.e-6,atol=0.)
     amplitude=np.sqrt(rho)
@@ -76,8 +83,7 @@ def compare(hjm,reference,start=0):
     denominator=np.linalg.norm(force)
     gas_force=poisson_force(gas-wave_gas,ref)
     dark_force=poisson_force(rho-wave_rho,ref)
-    report.update(a=hd['aexp'],hjm_steps=hd['steps'],wave_steps=ref['steps'],mesh=256,wave_mesh=512,
-        gas_density_relative_error=float(np.linalg.norm(gas-wave_gas)/np.linalg.norm(wave_gas-wave_gas.mean())),
+    return dict(gas_density_relative_error=float(np.linalg.norm(gas-wave_gas)/np.linalg.norm(wave_gas-wave_gas.mean())),
         fdm_density_relative_error=float(np.linalg.norm(rho-wave_rho)/np.linalg.norm(wave_rho-wave_rho.mean())),
         gas_force_relative_error=float(np.linalg.norm(gas_force)/denominator),
         fdm_force_relative_error=float(np.linalg.norm(dark_force)/denominator),
@@ -85,7 +91,6 @@ def compare(hjm,reference,start=0):
         min_dark_density=float(rho.min()),hjm_cq_max=float(curvature.max()),
         volume_fraction_cq_over_0_03=float(np.mean(curvature>.03)),
         volume_fraction_cq_over_0_5=float(np.mean(curvature>.5)))
-    return report
 
 
 if __name__=='__main__':
