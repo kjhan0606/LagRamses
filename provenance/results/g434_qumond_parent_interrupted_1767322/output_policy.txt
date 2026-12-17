@@ -1,0 +1,5 @@
+QUMOND fixed 256 cubed parent continuation, target from the verified z49 checkpoint.
+Stellar channels and cooling unchanged; sinks and AGN disabled on the unresolved parent mesh.
+noutput=1 aout=0.05 tout=1e100 foutput=fbackup=1e9, no backups.
+Gate: no new dump. Target z19: one new dump estimated 4-6 GiB, budget 10 GiB.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_later_1767322/effective.nml free_bytes=184150833233920 budget_bytes=10737418240 nstepmax=1511 timestep_cap=0.0425 riemann=llf slope_type=0

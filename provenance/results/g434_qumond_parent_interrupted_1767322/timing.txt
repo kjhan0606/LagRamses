@@ -1,0 +1,4 @@
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: grammar019: tasks 0,2-15: Killed
+srun: error: grammar019: task 1: Killed
+elapsed_seconds=9226.923

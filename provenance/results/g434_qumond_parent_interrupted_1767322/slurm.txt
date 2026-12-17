@@ -1,0 +1,4 @@
+JobID|State|Reason|ExitCode|DerivedExitCode|Elapsed|Timelimit|MaxRSS|NodeList
+1767322|FAILED|None|9:0|0:9|02:33:53|08:00:00||grammar019
+1767322.batch|FAILED||9:0||02:33:53||16232K|grammar019
+1767322.0|CANCELLED by 10396||0:9||02:33:47||4026916K|grammar019
