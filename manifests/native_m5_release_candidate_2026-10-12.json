@@ -3164,6 +3164,70 @@
               "case_b_cm3_s": 2.59e-13,
               "ionizing_rate_upper_bound_per_s_from_all_emitted_energy": 3.300693284618342e+48,
               "stromgren_radius_upper_bound_pc_at_core_density": 1.0478703461634369,
+              "native_stellar_qh_age_sequence": {
+                "native_group_query_job": 1772407,
+                "native_age_query_job": 1772413,
+                "mass_msun": 10,
+                "metallicity": 0.02,
+                "sample_interval_myr": 0.002093,
+                "birth_record_nH_cm3_approx": 294,
+                "age_sequence": [
+                  {
+                    "age_myr": 0.0,
+                    "hydrogen_ionizing_photons_per_s": 3.716402412565472e+44,
+                    "stromgren_radius_pc_at_core_density": 0.05059955975905038
+                  },
+                  {
+                    "age_myr": 0.01,
+                    "hydrogen_ionizing_photons_per_s": 1.0638031996262683e+48,
+                    "stromgren_radius_pc_at_core_density": 0.7184440039796225
+                  },
+                  {
+                    "age_myr": 0.05,
+                    "hydrogen_ionizing_photons_per_s": 1.1242326817031921e+48,
+                    "stromgren_radius_pc_at_core_density": 0.7317980185400819
+                  },
+                  {
+                    "age_myr": 0.1,
+                    "hydrogen_ionizing_photons_per_s": 1.0873281767674697e+48,
+                    "stromgren_radius_pc_at_core_density": 0.7237013364472502
+                  },
+                  {
+                    "age_myr": 0.25,
+                    "hydrogen_ionizing_photons_per_s": 9.987915289077242e+47,
+                    "stromgren_radius_pc_at_core_density": 0.703500014305219
+                  },
+                  {
+                    "age_myr": 0.5,
+                    "hydrogen_ionizing_photons_per_s": 9.138720865371585e+47,
+                    "stromgren_radius_pc_at_core_density": 0.682968957770456
+                  },
+                  {
+                    "age_myr": 1.0,
+                    "hydrogen_ionizing_photons_per_s": 7.612116230352623e+47,
+                    "stromgren_radius_pc_at_core_density": 0.6426003594672477
+                  },
+                  {
+                    "age_myr": 3.0,
+                    "hydrogen_ionizing_photons_per_s": 2.8824808767396552e+47,
+                    "stromgren_radius_pc_at_core_density": 0.464901883211753
+                  },
+                  {
+                    "age_myr": 5.0,
+                    "hydrogen_ionizing_photons_per_s": 1.7246284917723988e+46,
+                    "stromgren_radius_pc_at_core_density": 0.18183229185229527
+                  }
+                ],
+                "photon_group_log": {
+                  "path": "/gpfs/kjhan/LRD_JWST/.hii-native-first-star-QH-73ocVCNz/qh.log",
+                  "sha256": "ca6e7e1d0f228b8d95b42b0b6c310153e67be7d4271027c0486af81c6b9d858e"
+                },
+                "age_sequence_log": {
+                  "path": "/gpfs/kjhan/LRD_JWST/.hii-native-first-star-QH-73ocVCNz/qh-age.log",
+                  "sha256": "e5afb222bd056f08a0347e651bb36b615616a6dbcd8a248827d0561322517005"
+                },
+                "interpretation": "Native first-interval photon and energy totals agree with the actual integral to 4e-5 relative using the rounded printed interval. The sharp rise in the reference SSP ionizing luminosity by age 10 kyr makes the expected ionized radius about 0.72 pc in the dense core. A targeted 0.19 pc or finer mesh is needed to examine the later spatial morphology."
+              },
               "interpretation": "Even the optimistic energy-limited hydrogen-ionizing rate implies an equilibrium Str\u00f6mgren radius smaller than one finest cell at the initial core density. The actual ionizing rate is smaller. This source-active step verifies coupling and conservation; it does not resolve the ionized morphology. The equilibrium estimate assumes uniform ionized hydrogen at 10^4 K."
             }
           },
