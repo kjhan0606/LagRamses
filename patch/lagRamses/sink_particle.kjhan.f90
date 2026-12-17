@@ -8415,12 +8415,19 @@ subroutine rar_sink_tree_audit(stage)
   character(len=64)::filename
   integer,save::sequence=0
   integer::status,unit,lev,cpu,grid,g,part,j,last,errors,dupgrid,duppart
-  integer::listed,free_seen,nfree_errors,info,k
-  integer(i8b)::bits(7)
+  integer::listed,free_seen,nfree_errors,info,k,extra_mask
+  integer(i8b)::bits(7),extra(5)
   logical,allocatable::seen_grid(:),seen_part(:),seen_free(:)
   env=''
   call get_environment_variable('RAR_SINK_TREE_AUDIT',env,status=status)
   if(status/=0.or.trim(env)/='1')return
+  if(storage_size(xp(1,1))/=64)then
+     write(*,*) 'ERROR: RAR_SINK_TREE_AUDIT requires 64-bit particle reals'
+#ifndef WITHOUTMPI
+     call MPI_ABORT(MPI_COMM_WORLD,2,info)
+#endif
+     error stop 2
+  endif
   if(npartmax>1000000)then
      write(*,*) 'ERROR: RAR_SINK_TREE_AUDIT is restricted to small fixtures'
 #ifndef WITHOUTMPI
@@ -8471,8 +8478,25 @@ subroutine rar_sink_tree_audit(stage)
                     bits(k+3)=transfer(vp(part,k),0_i8b)
                  enddo
                  bits(7)=transfer(mp(part),0_i8b)
-                 write(unit,'(a,1x,i0,1x,a,1x,12(i0,1x))') &
-                      'P',sequence,trim(stage),lev,cpu,part,idp(part),int(ptypep(part)),bits
+                 extra=0_i8b;extra_mask=0
+                 if(allocated(tp))then
+                    extra(1)=transfer(tp(part),0_i8b);extra_mask=ibset(extra_mask,0)
+                 endif
+                 if(allocated(zp))then
+                    extra(2)=transfer(zp(part),0_i8b);extra_mask=ibset(extra_mask,1)
+                 endif
+                 if(allocated(tpp))then
+                    extra(3)=transfer(tpp(part),0_i8b);extra_mask=ibset(extra_mask,2)
+                 endif
+                 if(allocated(mp0))then
+                    extra(4)=transfer(mp0(part),0_i8b);extra_mask=ibset(extra_mask,3)
+                 endif
+                 if(allocated(indtab))then
+                    extra(5)=transfer(indtab(part),0_i8b);extra_mask=ibset(extra_mask,4)
+                 endif
+                 write(unit,'(a,1x,i0,1x,a,1x,19(i0,1x))') &
+                      'P',sequence,trim(stage),lev,cpu,part,idp(part),int(ptypep(part)),bits, &
+                      levelp(part),extra_mask,extra
                  last=part
                  part=nextp(part)
               enddo

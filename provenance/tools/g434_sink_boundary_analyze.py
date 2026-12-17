@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 import json
+import math
 import re
 import struct
 import sys
@@ -34,10 +35,10 @@ for case in ('r1_old','r1_new','r8_old','r8_new'):
             fields=line.split()
             if not fields: continue
             if fields[0]=='P':
-                if len(fields)!=15: raise ValueError(f'{path}: malformed particle record')
+                if len(fields)!=22: raise ValueError(f'{path}: malformed particle record')
                 seq=int(fields[1]); stage=fields[2]
                 lev,owner,slot,ident,kind=map(int,fields[3:8])
-                bits=tuple(map(int,fields[8:15]))
+                bits=tuple(map(int,fields[8:22]))
                 records[seq,stage].append((ident,kind,*bits))
                 if stage=='after' and kind==2:
                     xyz=tuple(struct.unpack('=d',struct.pack('=q',v))[0] for v in bits[:3])
@@ -96,9 +97,11 @@ for nr in (1,8):
     for seq in sorted({s for case,s in after_records if case==f'r{nr}_old'}):
         old=after_records[f'r{nr}_old',seq];new=after_records[f'r{nr}_new',seq]
         def particles(counter):
-            return {(rec[1],rec[0]):tuple(struct.unpack('=d',struct.pack('=q',b))[0] for b in rec[2:])
+            return {(rec[1],rec[0]):tuple(struct.unpack('=d',struct.pack('=q',b))[0] for b in rec[2:9])
                     for rec,count in counter.items() if rec[1] in (0,1) and count==1}
         a,b=particles(old),particles(new)
+        if not a or any(not all(map(math.isfinite,v)) for v in (*a.values(),*b.values())):
+            raise ValueError(f'r{nr} sequence {seq}: empty or non-finite DM/star values')
         if set(a)!=set(b): raise ValueError(f'r{nr} sequence {seq}: DM/star IDs differ across modes')
         diffs=[max((abs(a[k][i]-b[k][i]) for k in a),default=0.) for i in range(7)]
         comparisons[f'r{nr}_sequence{seq}']={'dm_star_count':len(a),'max_abs_position_code':max(diffs[:3]),
