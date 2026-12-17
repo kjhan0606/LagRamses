@@ -1117,7 +1117,7 @@ contains
             ! Keep its dust channel separate; gas has many species, not just HHe.
             an(1,:)=(sum(rn-pn,dim=1)+emitted_n)/snh-an(4,:)
             ae(1,:)=(sum(re-pe,dim=1)+emitted_e)/snh-ae(4,:)
-            call angular_write(pn/snh,pe/snh,nn,ee,projection_n,projection_e,status)
+            call angular_write(pn,pe,nn,ee,projection_n,projection_e,status,density_unit=snh)
             if(status/=0)return
          else
             old_photons=nn(1,:)*snh
@@ -1244,7 +1244,7 @@ contains
 #endif
             if(status/=0)return
             primary_work=sum(work)
-            call angular_write(rn/snh,re/snh,nn,ee,in_n,in_e,status)
+            call angular_write(rn,re,nn,ee,in_n,in_e,status,density_unit=snh)
             if(status/=0)return
             projection_n=projection_n+in_n;projection_e=projection_e+in_e
          endif
@@ -1880,15 +1880,23 @@ contains
       enddo
     end subroutine
 
-    subroutine angular_write(rn,re,n,e,dn,de,status)
+    subroutine angular_write(rn,re,n,e,dn,de,status,density_unit)
       real(dp),intent(in)::rn(:,:),re(:,:)
       real(dp),intent(out)::n(:,:),e(:,:),dn,de
       integer,intent(out)::status
-      real(dp)::a(mn_live_basis%nq),b(mn_live_basis%nq),na,ea
+      real(dp),optional,intent(in)::density_unit
+      real(dp)::a(mn_live_basis%nq),b(mn_live_basis%nq),na,ea,scale
+      real(dp)::weight(mn_live_basis%nq)
       real(dp)::lower_gap(mn_live_basis%nq),upper_gap(mn_live_basis%nq)
       real(dp)::edge_scale(mn_live_basis%nq),edge_ulp(mn_live_basis%nq)
       integer::q
       dn=0;de=0
+      scale=1._dp
+      if(present(density_unit))scale=density_unit
+      weight=mn_live_basis%weight*scale
+      ! Split in the receiver's native units before converting the two
+      ! endpoint populations to code units. Independently scaling N and E
+      ! can erase N alone in the smallest representable angular packets.
       do q=1,ng
          if(band_on)then
             call mn_band_split_angular(rn(:,q),re(:,q),snrt_group_edges_ev(q),snrt_group_edges_ev(q+1),a,b,status)
@@ -1910,18 +1918,18 @@ contains
          else
             a=rn(:,q);b=re(:,q)
          endif
-         call mn_project(mn_live_basis,a/mn_live_basis%weight,n(:,q),status)
+         call mn_project(mn_live_basis,a/weight,n(:,q),status)
          if(status/=0)then
             write(*,*)'M_N first measure projection rejected group/status/min=',q,status,minval(a)
             return
          endif
-         call mn_project(mn_live_basis,b/mn_live_basis%weight,e(:,q),status)
+         call mn_project(mn_live_basis,b/weight,e(:,q),status)
          if(status/=0)then
             write(*,*)'M_N second measure projection rejected group/status/min=',q,status,minval(b)
             return
          endif
       enddo
-      call inventory(n,e,na,ea);dn=na-sum(rn);de=ea-sum(re)
+      call inventory(n,e,na,ea);dn=na-sum(rn)/scale;de=ea-sum(re)/scale
       call mn_live_validate(n,e,status)
     end subroutine
 

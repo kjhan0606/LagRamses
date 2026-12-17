@@ -2639,7 +2639,7 @@
     "original_zero_grain_job": 1768749,
     "diagnostic_job": 1768843,
     "continuing_candidate_job": 1768860,
-    "scope": "Same 48 pc cloud, zero-grain reference retaining M5 primary and CHIMES and actual density-law stellar evolution. The original first fine-level interval succeeded; the coarse level rejected 32 low-order endpoints. With the adjusted relative roundoff allowance, both coarse and fine M5 intervals and main step 1 completed. Long evolution is still in progress. Full dusty cloud remains a separate running reference.",
+    "scope": "Same 48 pc cloud, zero-grain reference retaining M5 primary and CHIMES and actual density-law stellar evolution. The original first fine-level interval succeeded; the coarse level rejected 32 low-order endpoints. With the adjusted relative roundoff allowance, both coarse and fine M5 intervals and main step 1 completed. The second coarse step also passed; the first stellar source subsequently exposed a separate band-unit-conversion defect. Full dusty cloud remains a separate running reference.",
     "rejected_cells": 32,
     "relative_low_order_entropy_deficit_range": [
       1.6807189107006648e-14,
@@ -2674,6 +2674,33 @@
     "candidate_source_unit": {
       "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-roundoff-_ds9_ijj/godunov_fine.kjhan.f90",
       "sha256": "66663591653de858265182028bdf8e99d10b4035e36bb5722abe6ae40ff54a08"
+    }
+  },
+  "hii_cloud_band_density_conversion": {
+    "status": "NATIVE_BAND_CONVERSION_FIXED_CLOSURE_PENDING",
+    "failed_original_job": 1768860,
+    "diagnostic_candidate_job": 1768927,
+    "scope": "Zero-grain 48 pc M5/CHIMES stellar cloud; the first source-bearing fine step reaches 4.17436 kyr.",
+    "native_zero_number_nonzero_energy_pairs_per_reported_rank": 0,
+    "independently_scaled_zero_number_nonzero_energy_pairs_per_reported_rank": 2,
+    "density_conversion_factor": 6887.97942168681,
+    "correction": "Split physical N/E into nonnegative band-endpoint populations before conversion and angular projection. Ledger differences remain numerical projection receipts. Native N=0,E>0 stays rejected.",
+    "subsequent_failure": "Original band status 13 absent; final SSPRK2 M5 transport closure failed at level 5 group 6 substep 2 (status 2, 1024 iterations). This does not establish integrated stellar evolution readiness.",
+    "original_failure_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-roundoff-_ds9_ijj/evolution/run.log",
+      "sha256": "76b7604c437fe1c9ba567f1d698b709e9d2ee60012c5359e561dee57b23c0036"
+    },
+    "candidate_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-band-scale-0tginlcj/evolution/run.log",
+      "sha256": "22f4a92d083baa35aafe0c86fa57a7a51801e44b027ec112d1573e99179f8470"
+    },
+    "candidate_diagnostic_source_unit": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-band-scale-0tginlcj/snrt_moment_ramses.f90",
+      "sha256": "c256d9974bbd2e19fa794f25be47190229691a5568ddd353963be26f39e8a575"
+    },
+    "binary_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-band-scale-0tginlcj/binary.sha256",
+      "sha256": "1de86833579572e3fe83727abfbb85cfa805526b78090e755bcd8617d274271f"
     }
   },
   "clean_cpu_mixed_amr_restart": {
