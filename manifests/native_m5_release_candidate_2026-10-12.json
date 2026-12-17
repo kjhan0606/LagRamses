@@ -2922,6 +2922,38 @@
       "closure_reason": 4,
       "stellar_source_transaction_committed": false,
       "exact_moment_vector_logged": false,
+      "parallel_followup_status": {
+        "a40_hybrid": {
+          "job": 498161,
+          "state": "TIMEOUT",
+          "elapsed": "04:00:02",
+          "gpu": "A40",
+          "source_active_transaction_committed": false,
+          "exact_failing_vector_logged": false,
+          "log": {
+            "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-cuda-sparse-stage-fga2izom/evolution/run.log",
+            "sha256": "b4b7c79ebde2d108b4efa2c06f63fe437f9abc3919f8f574a651277a8f2f7a05"
+          },
+          "interpretation": "The actual GPU workload was active but did not finish the first source-bearing level transaction within the four-hour allocation. This is a runtime limit, not evidence of a GPU closure failure."
+        },
+        "cpu_failure_capture_pre_source_parity": {
+          "job": 1770156,
+          "reference_job": 1769151,
+          "status": "MATCH",
+          "threads_per_rank_reference": 4,
+          "threads_per_rank_capture": 8,
+          "star_record_sha256": "e0c368aefecb222a7abe0c17697ec2411758f08ff230d28f5bc1fef7f668c847",
+          "identical_reported_record_counts": {
+            "SNRT_MN_STATE": 4,
+            "SNRT_MN_LEDGER": 4,
+            "SNRT_MN_ENERGY": 4,
+            "SNRT_MN_STELLAR_SOURCE": 4,
+            "Main step=": 2,
+            "Fine step=": 3
+          },
+          "interpretation": "The 8-thread diagnostic reproduces the initial star birth and all pre-source level state and conservation diagnostics. The first source-bearing interval is now in progress."
+        }
+      },
       "followup_failure_capture": {
         "status": "RUNNING_FULL_VECTOR_CAPTURE",
         "grammar_job": 1770156,
