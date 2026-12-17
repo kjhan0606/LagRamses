@@ -2922,6 +2922,38 @@
       "closure_reason": 4,
       "stellar_source_transaction_committed": false,
       "exact_moment_vector_logged": false,
+      "captured_failure_target": {
+        "status": "EXACT_TARGET_REPRODUCED_AND_NONNEGATIVE_FEASIBILITY_CONFIRMED",
+        "grammar_job": 1770156,
+        "elapsed": "01:50:56",
+        "reported_columns": [
+          635,
+          2497,
+          2416
+        ],
+        "normalized_dual_failure_residual": 5.273781411574419e-12,
+        "full_target_dimension": 36,
+        "nonnegative_normalized_witness_max_residual": 6.230909885274194e-16,
+        "positive_witness_nodes": 36,
+        "full_support_witness_verified": false,
+        "failure_log": {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-failure-capture-7y25wbOy/evolution/run.log",
+          "sha256": "817bb74077c93f58b14619b88de44bb749ec20e9ca1e7791d4854a3891d33ec2"
+        },
+        "feasibility_report": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-captured-target-analysis-dW4isPTu/classification.json",
+          "sha256": "3b9626d830813d38a525445a2d841af347d603fe4ab8b3b397d00965a92d9557"
+        },
+        "witnesses": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-captured-target-analysis-dW4isPTu/witnesses.npz",
+          "sha256": "52414e3e4255f69e34beb62c2def7f40f749ef916816bc248b4a37b90a4e9622"
+        },
+        "local_solver_replay": {
+          "job": 1770768,
+          "directory": "/gpfs/kjhan/LRD_JWST/.mn-exact-target-solver-replay-HrOPR6OY"
+        },
+        "interpretation": "The three receivers emit identical complete target vectors. An independently checked nonnegative angular witness satisfies all normalized moments much more tightly than the existing 2e-12 tolerance. This classifies the observed failure as numerical entropy-solver exhaustion for a feasible target. A sparse witness alone does not establish maximum entropy."
+      },
       "parallel_followup_status": {
         "a40_hybrid": {
           "job": 498161,
