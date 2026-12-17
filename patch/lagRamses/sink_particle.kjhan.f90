@@ -8441,6 +8441,9 @@ subroutine rar_sink_tree_audit(stage)
   seen_grid=.false.;seen_part=.false.;seen_free=.false.
   errors=0;dupgrid=0;duppart=0;listed=0
   do lev=1,nlevelmax
+     ! merge_tree_fine has gathered live particles to level 1 but leaves
+     ! stale child heads until the subsequent rebuilding reset.
+     if(stage=='before'.and.lev>1)cycle
      do cpu=1,ncpu
         grid=headl(cpu,lev)
         do g=1,numbl(cpu,lev)
@@ -8468,7 +8471,8 @@ subroutine rar_sink_tree_audit(stage)
                     bits(k+3)=transfer(vp(part,k),0_i8b)
                  enddo
                  bits(7)=transfer(mp(part),0_i8b)
-                 write(unit,*) 'P',sequence,trim(stage),lev,cpu,part,idp(part),int(ptypep(part)),bits
+                 write(unit,'(a,1x,i0,1x,a,1x,12(i0,1x))') &
+                      'P',sequence,trim(stage),lev,cpu,part,idp(part),int(ptypep(part)),bits
                  last=part
                  part=nextp(part)
               enddo
@@ -8494,7 +8498,8 @@ subroutine rar_sink_tree_audit(stage)
   ! may legitimately be stale. Forward reachability and overlap are decisive.
   if(part/=0)nfree_errors=nfree_errors+1
   if(numbp_free>0.and.tailp_free/=last)nfree_errors=nfree_errors+1
-  write(unit,*) 'S',sequence,trim(stage),myid,npartmax,numbp_free,listed,free_seen,errors,dupgrid,duppart,nfree_errors
+  write(unit,'(a,1x,i0,1x,a,1x,9(i0,1x))') &
+       'S',sequence,trim(stage),myid,npartmax,numbp_free,listed,free_seen,errors,dupgrid,duppart,nfree_errors
   close(unit)
   deallocate(seen_grid,seen_part,seen_free)
 end subroutine rar_sink_tree_audit
