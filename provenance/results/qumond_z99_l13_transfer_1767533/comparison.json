@@ -1,0 +1,227 @@
+{
+  "level": 13,
+  "mesh": 8192,
+  "box_Mpc_h": 25.0,
+  "z": 99.0,
+  "k_h_Mpc": [
+    0.25132741228718347,
+    1783.0373270168054
+  ],
+  "old_cutoff_h_Mpc": 891.5186635084027,
+  "new_table_max_h_Mpc": 1902.8095037669148,
+  "fields": {
+    "density": {
+      "relative_rms_old_truncated_vs_new": 2.0991184831430766e-05,
+      "extended_variance_fraction": 5.0678819695102235e-17,
+      "overlap_relative_rms": 2.0991183624285444e-05,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            16.0
+          ],
+          "new_variance_fraction": 0.9999999999456702,
+          "old_truncated_error_variance_fraction": 3.7806281450827536e-10
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            32.0
+          ],
+          "new_variance_fraction": 4.072974635176706e-11,
+          "old_truncated_error_variance_fraction": 3.713755233074386e-11
+        },
+        {
+          "k_h_Mpc": [
+            32.0,
+            64.0
+          ],
+          "new_variance_fraction": 1.0994897974736955e-11,
+          "old_truncated_error_variance_fraction": 2.1660208652974537e-11
+        },
+        {
+          "k_h_Mpc": [
+            64.0,
+            128.0
+          ],
+          "new_variance_fraction": 2.2535093017608674e-12,
+          "old_truncated_error_variance_fraction": 3.132145758392256e-12
+        },
+        {
+          "k_h_Mpc": [
+            128.0,
+            256.0
+          ],
+          "new_variance_fraction": 3.3317033691565564e-13,
+          "old_truncated_error_variance_fraction": 5.912264482988403e-13
+        },
+        {
+          "k_h_Mpc": [
+            256.0,
+            445.75933175420136
+          ],
+          "new_variance_fraction": 1.7673998925452163e-14,
+          "old_truncated_error_variance_fraction": 4.5139730731077786e-14
+        },
+        {
+          "k_h_Mpc": [
+            445.75933175420136,
+            891.5186635084027
+          ],
+          "new_variance_fraction": 6.188122728625121e-16,
+          "old_truncated_error_variance_fraction": 7.025190534851392e-16
+        },
+        {
+          "k_h_Mpc": [
+            891.5186635084027,
+            1783.0373270168054
+          ],
+          "new_variance_fraction": 5.0678819695102235e-17,
+          "old_truncated_error_variance_fraction": 5.0678819695102235e-17
+        }
+      ]
+    },
+    "peculiar_speed": {
+      "relative_rms_old_truncated_vs_new": 1.2139495610776418e-05,
+      "extended_variance_fraction": 1.4034140001679309e-22,
+      "overlap_relative_rms": 1.2139495610770638e-05,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            16.0
+          ],
+          "new_variance_fraction": 0.9999999999999916,
+          "old_truncated_error_variance_fraction": 1.473592993833035e-10
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            32.0
+          ],
+          "new_variance_fraction": 7.794337718995271e-15,
+          "old_truncated_error_variance_fraction": 6.9225545027431285e-15
+        },
+        {
+          "k_h_Mpc": [
+            32.0,
+            64.0
+          ],
+          "new_variance_fraction": 5.554831477523946e-16,
+          "old_truncated_error_variance_fraction": 1.0844733816524905e-15
+        },
+        {
+          "k_h_Mpc": [
+            64.0,
+            128.0
+          ],
+          "new_variance_fraction": 2.4328179912577905e-17,
+          "old_truncated_error_variance_fraction": 4.612992454448492e-17
+        },
+        {
+          "k_h_Mpc": [
+            128.0,
+            256.0
+          ],
+          "new_variance_fraction": 5.813044828542635e-19,
+          "old_truncated_error_variance_fraction": 1.130034595388531e-18
+        },
+        {
+          "k_h_Mpc": [
+            256.0,
+            445.75933175420136
+          ],
+          "new_variance_fraction": 5.9070883830738545e-21,
+          "old_truncated_error_variance_fraction": 8.650746960654758e-21
+        },
+        {
+          "k_h_Mpc": [
+            445.75933175420136,
+            891.5186635084027
+          ],
+          "new_variance_fraction": 2.5891667678719958e-21,
+          "old_truncated_error_variance_fraction": 4.121781324135895e-21
+        },
+        {
+          "k_h_Mpc": [
+            891.5186635084027,
+            1783.0373270168054
+          ],
+          "new_variance_fraction": 1.4034140001679309e-22,
+          "old_truncated_error_variance_fraction": 1.4034140001679309e-22
+        }
+      ]
+    },
+    "Newtonian_force": {
+      "relative_rms_old_truncated_vs_new": 1.0325432356372077e-05,
+      "extended_variance_fraction": 2.8541140156607553e-24,
+      "overlap_relative_rms": 1.0325432356371938e-05,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            16.0
+          ],
+          "new_variance_fraction": 0.9999999999999933,
+          "old_truncated_error_variance_fraction": 1.0660865450233317e-10
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            32.0
+          ],
+          "new_variance_fraction": 6.094419335504273e-15,
+          "old_truncated_error_variance_fraction": 5.0492531309456076e-15
+        },
+        {
+          "k_h_Mpc": [
+            32.0,
+            64.0
+          ],
+          "new_variance_fraction": 4.514253673286434e-16,
+          "old_truncated_error_variance_fraction": 8.10824611879532e-16
+        },
+        {
+          "k_h_Mpc": [
+            64.0,
+            128.0
+          ],
+          "new_variance_fraction": 2.2161661693306948e-17,
+          "old_truncated_error_variance_fraction": 3.722750438730239e-17
+        },
+        {
+          "k_h_Mpc": [
+            128.0,
+            256.0
+          ],
+          "new_variance_fraction": 8.68149898546448e-19,
+          "old_truncated_error_variance_fraction": 1.5022740893121145e-18
+        },
+        {
+          "k_h_Mpc": [
+            256.0,
+            445.75933175420136
+          ],
+          "new_variance_fraction": 1.3369747283306642e-20,
+          "old_truncated_error_variance_fraction": 3.6047948387666194e-20
+        },
+        {
+          "k_h_Mpc": [
+            445.75933175420136,
+            891.5186635084027
+          ],
+          "new_variance_fraction": 1.1121569026389542e-22,
+          "old_truncated_error_variance_fraction": 1.1017746723150882e-22
+        },
+        {
+          "k_h_Mpc": [
+            891.5186635084027,
+            1783.0373270168054
+          ],
+          "new_variance_fraction": 2.8541140156607553e-24,
+          "old_truncated_error_variance_fraction": 2.8541140156607553e-24
+        }
+      ]
+    }
+  }
+}

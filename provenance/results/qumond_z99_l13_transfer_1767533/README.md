@@ -1,0 +1,7 @@
+# Baryon-only z99 transfers with L13 Fourier support
+
+Grammar job 1767533 completed and its original artifact checksums passed. The archived `fine_tighter` table contains signed baryon density and Newtonian-gauge peculiar velocity transfers at z = 99 from the baryon-only GR diagnostic model. The table covers up to 1902.81 h Mpc^-1. The three-dimensional L13 lattice in the 25 Mpc/h box requires modes up to 1783.04 h Mpc^-1. These are model-specific initial conditions and are not transfers derived from a relativistic MOND cosmology.
+
+The comparison uses the discrete L13 lattice multiplicities, a primordial spectral index of 0.965, and natural cubic interpolation of signed transfer functions in log wavenumber. It reports a global weighted RMS difference of 2.10e-5 in baryon density and 1.21e-5 in peculiar speed between the new table and the previous table truncated at the L12 diagonal cutoff. The new band beyond the old cutoff accounts for 5.07e-17 of the total weighted density variance. These integrals are dominated by long waves. They do not prove pointwise convergence at high wavenumber or validate subsequent nonlinear galaxy evolution.
+
+The extended signed table and settings are archived here with the analysis script and comparison report. The original run directory stores the complete log and executable manifests. The separate z19 parent target selection and zoom mask remain unresolved. A successful transfer calculation alone does not select a galaxy or certify a contamination-free zoom region.
