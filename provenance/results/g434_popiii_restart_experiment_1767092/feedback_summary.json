@@ -1,0 +1,16 @@
+{
+  "continuous": {
+    "interval": "after output_00001",
+    "calls": 90,
+    "positive_return_calls": 52,
+    "returned_mass_sum": 10235502241.546637,
+    "energy_sum": 8.483084927835127e+59
+  },
+  "resume": {
+    "interval": "after output_00001",
+    "calls": 90,
+    "positive_return_calls": 52,
+    "returned_mass_sum": 10235502241.546637,
+    "energy_sum": 8.483084927835127e+59
+  }
+}
