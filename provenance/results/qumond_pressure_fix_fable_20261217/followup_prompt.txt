@@ -1,0 +1,466 @@
+Follow-up to your excerpt-only review below. Answer Q-GOAL then Q-LEAN. Your proposal seems internally contradictory: you require no star, qh_stellar_pic or qh_stellar_sources for the first implementation, but your Gate B requires restarting the actual parent checkpoint, which was made with pic=true, star=true, RAR_QUMOND_STELLAR_PIC=1 and RAR_QUMOND_STELLAR_SOURCES=1. The checkpoint records source mode and restart compares it to runtime; its parent has zero stars so far, but the modes are enabled. Also user requires eventual stellar/AGN/metal cooling hydro; do not treat disabling these as final solution.
+
+Inspect excerpts and propose the least invasive safe development sequence: either explicitly prevent any star birth in a well-defined parent diagnostic while preserving source identity, or an early no-star gate then separate source-enabled checkpoint gate, or another sound choice. Specify fail-closed checking and order of instrumentation without claiming that zero stars currently implies no possible births; support conclusions with code. Also reassess your claim next begin returns early without energy positivity checking, considering all call sites and end-of-source publication. No code execution or repository access. Distinguish observed from inferred.
+
+YOUR PRIOR RESPONSE:
+# Review: opt-in `pressure_fix` during QUMOND composite evolution
+
+**Decision: GO FOR BOUNDED IMPLEMENTATION**, restricted to uniform, gas-only, cosmological runs with `beta_fix=0` (rescue-only), for target selection only. Anything with `beta_fix>0`, populated refined levels, stars/sinks or RAR-grade output is REVISE until the items in section 6 are established. I executed nothing; every statement rests on your excerpts and reported evidence.
+
+## 1. Q-GOAL
+
+- **[FACT]** The failed parent is target selection only. The path excludes BIMOND and FDM (`poisson_commons.f90:322,345,384`) and RT, tracers and `neq_chem` (`:381-385`). The extension should leave those exclusions alone.
+- **[FACT]** Line 343 requires `omega_b≈omega_m`, so the QUMOND arm runs on a baryon+Lambda background.
+- **[HYP]** If the LCDM arm uses a different `omega_m`, `hexp(a)` differs between arms. Any `beta_fix>0` then applies a different threshold per arm through `3.0*hexp*dx` (`godunov_fine.kjhan.f90:386`).
+- **[HYP]** Cold high-Mach flow is generic at high redshift, so the QUMOND zoom will likely hit the same failure. That puts the extension on the critical path rather than making it a parent-only patch.
+- **Judgment:** the step serves the goal as an unblocker. It does not validate the thermal state of the parent, and 1767929 stays a provisional selection snapshot.
+
+## 2. What the excerpts establish
+
+**Call ordering per step [FACT unless marked]**
+
+1. `qumond_evolution_begin` restricts, publishes, refreshes ghosts and sets a common `dt` (`qumond_composite_runtime.f90:425-453`).
+2. `set_unew` sets `enew = E - KE` from `uold` and zeroes `divu` (`godunov_fine.kjhan.f90:254-271`). Its call site is unseen.
+3. `godunov_fine` runs (`amr_step.jaehyun.f90:1018`), then the reverse exchange, which includes `enew` and `divu` under `pressure_fix` (`:1047-1050`).
+4. `set_uold` (`:1060`) applies the first gravity half-kick to `unew`, preserving `E-KE` by construction (`godunov_fine:474,490`). It then adds pdV to `enew` (`:651-652`), copies to `uold`, and replaces `E` with `e_prim+e_kin` where `e_cons<e_trunc` (`:382-389`).
+5. The legacy sync kick is skipped under QUMOND (`amr_step:1067`), so the diagnostic label "godunov+sync" (`:1068`) is really post-transport plus first kick.
+6. `cooling_fine` runs after the fix (`amr_step:1121-1135`).
+7. `qumond_evolution_end` (`amr_step:1273`) restricts, publishes with the raw check (`runtime:140-143`), applies the second half-kick (`:518`), and checks only finiteness (`:530`).
+
+**Consequences**
+
+- **[FACT]** `enew` and `divu` are rebuilt every step, so no auxiliary field needs an HDF5 checkpoint. This is also why initial snapshots need not supply one.
+- **[FACT]** Only `uold(:,ndim+2)` is modified at line 388, so mass and momentum must come out bit-unchanged.
+- **[FACT]** With `beta_fix=0`, `e_trunc=0` and the replacement fires only where `e_cons<0`. That is the smallest departure from the current method.
+- **[FACT]** Line 388 does not test `e_prim>0`.
+- **[FACT]** After the second kick there is no positivity check, and the next `begin` publish returns early at `runtime:126-137` before reaching `:140-143`. A nonpositive energy after the kick, or after the stellar endpoint, would therefore seed `enew` unchecked.
+- **[FACT]** The guard requires `nlevelmax>levelmin` (`poisson_commons:323`), so a "uniform" run has an empty upper level.
+- **[HYP]** On a uniform mesh the reverse exchange of `enew`/`divu` is trivially zero, so a uniform gate does not exercise coarse-fine or MPI reflux of `enew`.
+
+## 3. Could it bias QUMOND vs LCDM?
+
+Yes, through three routes:
+
+1. **Trigger rate.** The rate depends on the thermal-to-kinetic ratio and the local divergence, which differ between baryon-only QUMOND infall and DM-driven LCDM infall. The injected energy `Σ(e_prim-e_cons)V` will not match between arms.
+2. **Suppressed shock heating at `beta_fix>0` [HYP].** My estimate is that with beta of order 1, `e_trunc ~ beta*rho*(Δu)²` is comparable to strong-shock post-shock thermal energy. That would alter accretion heating, cooling and star formation, and so g_bar.
+3. **Hubble term.** The `hexp` asymmetry noted in section 1 applies for any `beta_fix>0`.
+
+Your LCDM results (U/U0 of 2.18, 1.35 and 1.08 at `beta=0` against about 1.00006 at `beta=1`) show the conservative path spuriously heats cold gas, with the excess shrinking at higher resolution. Rescue-only does not cure that; it only removes the abort. Choosing beta is a separate science calibration. It must be identical in both arms and is not decided here.
+
+## 4. Implementation bounds
+
+- **Guard.** Keep line 360 rejecting `pressure_fix` unless a new default-off flag is set (for example `qh_pressure_fix`), and reject the flag without `pressure_fix`. For the first version also require all of:
+  - `cosmo`, with a finite `beta_fix` equal to 0;
+  - no `star`, `sink`, `qh_stellar_sources`, `qh_stellar_pic` or `qh_regrid`;
+  - no populated level above `levelmin`, checked at runtime via `numbtot`;
+  - not a DUST_DYNAMICS relative-motion build.
+- **Positivity invariants.** Keep `runtime:140-143` unchanged as the final authority, and add three fail-closed checks:
+  - `e_prim` finite and positive for every replaced leaf;
+  - `enew>0` at initialisation in `set_unew`;
+  - positive internal energy after the second kick, next to `:530`.
+  
+  No silent floors.
+- **Ledger.** Per step, summed over owned leaves only (`son==0`) with an MPI reduction: replaced count, `Σ(e_prim-e_cons)V`, minimum `e_prim`, and maximum overdensity of replaced cells.
+- **Checkpoint.** Record the flag and `beta_fix` in the checkpoint. Allow an off-to-on restart only with an explicit, logged opt-in, in the same spirit as `runtime:414`.
+
+## 5. Q-LEAN: the smallest sequence that changes the decision
+
+1. **Source audit, no compute.** Read the unseen routines listed in section 7.
+2. **Gate A: small uniform QUMOND box.** Use 64³, gas-only, adiabatic, sources off, no snapshots, 60 steps to mirror the LCDM tests. Three runs:
+   - flag off, which must be bit-identical to the current build;
+   - flag on with `beta_fix=0`, at MPI 1;
+   - the same at MPI 16.
+   
+   Judge from the U/U0 ratio, the ledger, mass and momentum identity, and the positivity checks. If the replacement never fires, the gate is uninformative about line 388; say so rather than count it as a pass.
+3. **Gate B: the decision run.** Restart 1767322's checkpoint at a≈0.02003 with the flag on, `beta_fix=0`, cooling on, MPI 16, and run through a=0.04752. Because nothing but line 388 touches the state, the trajectory should match 1767929 until the first replacement **[HYP, pending godfine1 audit]**. Compare the step-by-step `RAR_QUMOND_EVOLVE_END_V1` gas mass and `dt` against 1767929, then check the ledger through and beyond the old failure point.
+
+No further runs are needed for the parent decision.
+
+**A safe first gate can be uniform, gas-only, sources off, no cooling and no snapshots.** It isolates the hydro change. It cannot authorise the parent, which runs with cooling and depends on restart; Gate B covers those. Neither gate is scientific readiness.
+
+## 6. Conditions that reject promotion
+
+These numeric thresholds are my proposals; fix them before running.
+
+- The flag-off run is not bit-identical to the current build.
+- Any replaced cell has nonpositive or nonfinite `e_prim`, or `runtime:142` still fires.
+- Mass or momentum is altered by the fix.
+- MPI 1 and MPI 16 give different replaced counts, or ledgers that differ beyond a pre-declared roundoff tolerance.
+- Gate B diverges from 1767929 before the first replacement.
+- The rescue stops being rare: replaced leaf fraction above 1e-6 per step, cumulative injected energy above 1e-4 of total thermal energy, or replacements concentrated in the overdense cells that drive selection. Any of these means REVISE toward a calibrated beta.
+- A kick changes internal energy beyond roundoff. Your existing figure of 4.34e-18 is the reference.
+
+**Before cooling beyond Gate B, stars and multilevel use:**
+
+- **Cooling:** how `cooling_fine` behaves for very cold rescued cells.
+- **Multilevel:** an audit of the reflux of `enew`/`divu` and of `restrict_gas_and_ghosts`, plus one refined-mesh run with the ledger and MPI identity.
+- **Stars:** positivity through `qumond_stellar_endpoint` and the same-time republish (`runtime:120-125`).
+- **Restart:** one continuous-versus-restarted identity check with the fix on.
+- **Calibration:** a beta fixed jointly for both arms, with the trigger fraction and injected energy reported per arm.
+
+## 7. Unseen routines and missing information
+
+- **Routines:** `godunov_fine`/`godfine1` and the LLF flux for `enew`/`divu`; the `set_unew` call site; `synchydrofine1`; `restrict_gas_and_ghosts`; `refresh_gas_and_gravity_ghosts`; `cooling_fine`; `diag_check_eint`; `qumond_stellar_endpoint`; `qumond_regrid_endpoint`.
+- **Checkpoint:** the HDF5 writer and reader, and `qumond_checkpoint_source_mode`.
+- **Defaults and allocation:** the default `beta_fix`, and where `enew`/`divu` are allocated.
+- **History:** why the guard originally rejected `pressure_fix`.
+- **LCDM arm:** its `pressure_fix`, `beta_fix` and `omega_m`.
+- **Parent log:** whether 1767322 had any negative cells before a=0.04752.
+
+
+
+=== patch/lagRamses/poisson_commons.f90:140-187 ===
+140:   integer function qumond_checkpoint_source_mode() result(mode)
+141:     mode=merge(1,0,qh_stellar_sources)+merge(2,0,qh_sink_sources)+ &
+142:          merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)+merge(16,0,qh_zoom_tracer)
+143:   end function qumond_checkpoint_source_mode
+144: 
+145:   subroutine qumond_prepare_empty_pic()
+146:     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+147:     use dust_mass_physics, only: dust_mass_enabled,dust_cooling
+148: #ifdef PHASE0_STELLAR_ENRICHMENT
+149:     use stellar_enrichment_config, only: user_source_model_requested,configured_radioactive_model
+150: #endif
+151:     character(len=32)::role
+152:     integer::status
+153:     qh_empty_pic=qumond_pic_switch('RAR_QUMOND_EMPTY_PIC')
+154:     qh_stellar_pic=qumond_pic_switch('RAR_QUMOND_STELLAR_PIC')
+155:     qh_fresh_sink=qumond_pic_switch('RAR_QUMOND_FRESH_SINK')
+156:     if(qh_fresh_sink.and.(.not.qh_stellar_pic.or..not.sink))then
+157:        write(*,*) 'Fresh composite sink requires stellar PIC and active sinks'
+158:        call clean_stop
+159:     endif
+160:     if(.not.(qh_empty_pic.or.qh_stellar_pic))return
+161:     if(qh_empty_pic.and.qh_stellar_pic)then
+162:        write(*,*) 'Empty and stellar PIC modes are mutually exclusive'
+163:        call clean_stop
+164:     endif
+165:     call qumond_history_configure()
+166:     if(.not.qh_evolve.or.(qh_regrid.and..not.qh_stellar_pic).or..not.cosmo.or.filetype/='grafic'.or. &
+167:          .not.hydro.or..not.pic.or..not.poisson.or.static.or.(ncpu>1.and..not.qh_stellar_pic).or.(nrestart/=0.and..not.qh_checkpoint_restored).or. &
+168:          (star.neqv.qh_stellar_pic).or.(qh_stellar_sources.neqv.qh_stellar_pic).or. &
+169:          (sink.neqv.qh_sink_sources).or.use_fdm.or.tracer.or.sidm.or.use_bimond.or.use_neutrino)then
+170:        write(*,*) 'Composite cosmological PIC requires GRAFIC gas or a matching HDF5 checkpoint'
+171:        call clean_stop
+172:     endif
+173:     call get_environment_variable('RAR_NATIVE_PARTICLE_ROLE',role,status=status)
+174:     if(status/=1.and.(status/=0.or.trim(role)/='baryon'))then
+175:        write(*,*) 'Empty PIC requires a baryon particle role'
+176:        call clean_stop
+177:     endif
+178:     if(qh_stellar_pic)then
+179: #ifdef PHASE0_STELLAR_ENRICHMENT
+180:        if(.not.user_source_model_requested().or.configured_radioactive_model/='none'.or. &
+181:             .not.metal.or..not.cooling.or.cooling_method/='original'.or. &
+182:             dust_mass_enabled.or.dust_cooling/='none'.or.rt.or.radiation_transport/='none'.or. &
+183:             sf_birth_properties.or..not.all(ieee_is_finite([m_star,n_star,eps_star])).or. &
+184:             min(m_star,n_star,eps_star)<=0d0)then
+185:           write(*,*) 'Stellar PIC requires SSP, metal and cooling physics with explicit positive birth parameters'
+186:           call clean_stop
+187:        endif
+
+=== patch/lagRamses/poisson_commons.f90:219-284 ===
+219:     call get_environment_variable('RAR_QUMOND_COMPOSITE_EVOLVE',env,status=status)
+220:     qh_evolve=status==0.and.trim(env)=='1'
+221:     qh_mpi=ncpu>1.and.qh_evolve.and.qh_publish
+222:     env=''
+223:     call get_environment_variable('RAR_QUMOND_COMPOSITE_REGRID',env,status=status)
+224:     qh_regrid=status==0.and.trim(env)=='1'
+225:     if(qh_regrid.and.(.not.qh_evolve.or..not.poisson.or..not.hydro.or.static.or. &
+226:          ((pic.or.star.or.sink).and..not.qh_stellar_pic).or.ic_refmap_fixed.or.ngridmax_auto))then
+227:        write(*,*) 'QUMOND regrid requires gas or stellar GRAFIC and fixed grid capacity'
+228:        call clean_stop
+229:     endif
+230:     env=''
+231:     call get_environment_variable('RAR_QUMOND_STELLAR_SOURCES',env,status=status)
+232:     qh_stellar_sources=status==0.and.trim(env)=='1'
+233:     env=''
+234:     call get_environment_variable('RAR_QUMOND_SINK_SOURCES',env,status=status)
+235:     qh_sink_sources=status==0.and.trim(env)=='1'
+236:     qh_zoom_tracer=qumond_pic_switch('RAR_QUMOND_ZOOM_TRACER')
+237:     if(qh_zoom_tracer)then
+238:        if(.not.qh_regrid.or..not.qh_stellar_pic.or.filetype/='grafic'.or. &
+239:             nhydro/=5.or.nener/=0.or.nvar/=qh_zoom_slot.or.ichem+10>=qh_zoom_slot.or. &
+240:             use_sgs.or.aton.or.nlevelmax>=int(qh_zoom_scale))then
+241:           write(*,*) 'QUMOND zoom tracer requires native stellar regrid and reserved hydro slot 18'
+242:           call clean_stop
+243:        endif
+244:        if(nrestart==0)then
+245:           do lev=levelmin,nlevelmax
+246:              if(initfile(lev)==' ')exit
+247:              inquire(file=trim(initfile(lev))//'/ic_pvar_00013',exist=tracer_file)
+248:              if(.not.tracer_file)then
+249:                 write(*,*) 'Missing QUMOND zoom tracer in ',trim(initfile(lev))
+250:                 call clean_stop
+251:              endif
+252:           enddo
+253:        endif
+254:     endif
+255:     if(qh_regrid.and.qh_stellar_pic)then
+256:        if(.not.qh_stellar_sources.or.(sink.neqv.qh_sink_sources).or.ivar_refine/=0.or. &
+257:             rar_adaptive_birth.or.rar_birth_level/=0.or.sink_refine.or. &
+258:             .not.all(ieee_is_finite(m_refine(levelmin:nlevelmax-1))).or. &
+259:             any(m_refine(levelmin:nlevelmax-1)<=0d0))then
+260:           write(*,*) 'Stellar composite regrid needs GRAFIC initialization and positive gas mass cuts'
+261:           call clean_stop
+262:        endif
+263:     endif
+264:     if(qh_sink_sources.and.(.not.qh_stellar_sources.or..not.sink))then
+265:        write(*,*) 'Native sink sources require the synchronized stellar endpoint and sink physics'
+266:        call clean_stop
+267:     endif
+268:     if(qh_stellar_sources.and.(.not.qh_evolve.or..not.star.or..not.pic.or.f_w/=0d0))then
+269:        write(*,*) 'Native stellar sources require evolving PIC/stars and f_w=0'
+270:        call clean_stop
+271:     endif
+272: #ifndef PHASE0_STELLAR_ENRICHMENT
+273:     if(qh_stellar_sources)then
+274:        write(*,*) 'Native stellar sources require the channel-resolved stellar build'
+275:        call clean_stop
+276:     endif
+277: #endif
+278:     if((qh_publish.and..not.qh_enabled).or.(qh_evolve.and..not.qh_publish))then
+279:        write(*,*) 'QUMOND composite publication/evolution requires stage history and publication'
+280:        call clean_stop
+281:     endif
+282:     qh_checked=.true.
+283:   end subroutine qumond_history_configure
+284: 
+
+=== patch/lagRamses/qumond_composite_runtime.f90:110-150 ===
+110:     real(dp)::guess_ratio(2),previous_interval
+111:     integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit,guess_status,sample_stride
+112:     integer(i8b)::leaves
+113:     character(len=8)::export_env,guess_env
+114:     character(len=80)::leaf_file
+115:     logical :: same_time_refresh,have_q_guess,export_new_faces
+116:     if(.not.qh_publish)call clean_stop
+117:     if(.not.allocated(qh_composite_mesh%cell))call build_runtime_mesh()
+118:     if(nstep_coarse==0)call continuum_check()
+119:     associate(mesh=>qh_composite_mesh)
+120:     same_time_refresh=qh_evolve.and.saved_time==t.and.allocated(saved_gas).and. &
+121:          source_generation/=published_generation
+122:     if(same_time_refresh)then
+123:        if(.not.qh_stellar_sources.or.evolution_open.or.source_generation/=published_generation+1) &
+124:             call fail('unauthorized same-time physical source replacement')
+125:     endif
+126:     if(qh_evolve.and.saved_time==t.and.allocated(saved_gas).and..not.same_time_refresh)then
+127:        if(any(uold(mesh%cell,1)/=saved_gas))call fail('completed endpoint gas source changed')
+128:        if(pic)then
+129:           if(.not.native_particles_cached())call fail('completed endpoint particle source changed')
+130:        endif
+131:        if(qh_sink_sources)then
+132:           if(.not.native_sinks_cached())call fail('completed endpoint physical sink source changed')
+133:        endif
+134:        published_epoch=nstep_coarse
+135:        qh_epoch(:,levelmin:nlevelmax)=nstep_coarse
+136:        call qumond_restore_published()
+137:        return
+138:     endif
+139:     if(qh_evolve)then
+140:        if(.not.all(ieee_is_finite(uold(mesh%cell,:))).or.any(uold(mesh%cell,1)<smallr)) &
+141:             call fail('invalid raw evolving gas before density floor')
+142:        if(any(uold(mesh%cell,5)-0.5d0*sum(uold(mesh%cell,2:4)**2,dim=2)/uold(mesh%cell,1)<=0d0)) &
+143:             call fail('nonpositive raw evolving gas internal energy')
+144:     endif
+145:     allocate(density(mesh%n),pn(mesh%n),pq(mesh%n),phantom(mesh%n),gradient(3,mesh%n))
+146:     if(cosmo)then
+147:        density=uold(mesh%cell,1)
+148:        if(any(density<0d0))call fail('negative prescribed cosmological gas density')
+149:     else
+150:        density=max(uold(mesh%cell,1),smallr)
+
+=== patch/lagRamses/qumond_composite_runtime.f90:404-426 ===
+404:   subroutine qumond_evolution_begin()
+405:     real(dp)::dt,amax,old_dt,width
+406:     integer::lev,status,ios
+407:     integer(i8b)::leaves
+408:     character(len=80)::env,filename
+409:     if(.not.qh_evolve.or.evolution_open)call fail('invalid evolution begin phase')
+410:     if(qh_checkpoint_restored.and.published_epoch<0)then
+411:        if(nstep_coarse/=qh_checkpoint_step.or. &
+412:             abs(texp-qh_checkpoint_proper_time)>32d0*spacing(max(1d0,abs(texp)))) &
+413:             call fail('restored QUMOND clock does not match the checkpoint')
+414:        if(qumond_checkpoint_source_mode()/=qh_checkpoint_sources) &
+415:             call fail('restored QUMOND source switches differ from the checkpoint')
+416:        source_generation=qh_checkpoint_generation
+417:        if(qh_mpi.and.qh_stellar_pic)call virtual_tree_fine(levelmin)
+418:        if(qh_sink_sources)call native_sinks_sync_clouds(.true.)
+419:        if(myid==1)write(*,*) 'RAR_QUMOND_RESTART_CLOCK_V1',nstep_coarse,t,texp
+420:     endif
+421: #ifdef PHASE0_STELLAR_ENRICHMENT
+422:     if(qh_stellar_sources.and..not.use_channel_resolved_feedback()) &
+423:          call fail('native stellar transaction requires channel-resolved feedback')
+424: #endif
+425:     call restrict_gas_and_ghosts()
+426:     call qumond_publish_fixed_source()
+
+=== patch/lagRamses/qumond_composite_runtime.f90:641-745 ===
+641:   subroutine qumond_stellar_endpoint()
+642:     integer :: lev,ivar,i,prior_sinks
+643:     integer,allocatable :: prior_ids(:)
+644:     if(.not.qh_stellar_sources.or.evolution_open.or.saved_time/=t.or.published_generation/=source_generation) &
+645:          call fail('stellar source transaction requires a synchronized completed endpoint')
+646:     associate(mesh=>qh_composite_mesh)
+647:     ! The old roster has already completed both KDK kicks. Only migrate
+648:     ! now, before level-local stellar sources use the containing leaves.
+649:     if(.not.qh_mpi)call native_stellar_begin(mesh,use_mond)
+650:     call native_particles_partition_levels()
+651:     if(qh_mpi)call native_stellar_begin(mesh,use_mond)
+652:     call diag_rar_global_inventory('before_native_return')
+653:     ! Initialize EVERY level before any deposit; a later set_unew must not
+654:     ! overwrite a deposit made near a refinement boundary.
+655:     do lev=levelmin,nlevelmax
+656:        call set_unew(lev)
+657:     enddo
+658:     do lev=levelmin,nlevelmax
+659:        call thermal_feedback(lev)
+660:     enddo
+661:     do lev=nlevelmax,levelmin,-1
+662:        do ivar=1,nvar
+663:           call make_virtual_reverse_dp(unew(1,ivar),lev)
+664:        enddo
+665:     enddo
+666:     do lev=levelmin,nlevelmax
+667:        do i=1,size(qh_cell_level)
+668:           if(qh_cell_level(i)/=lev)cycle
+669:           if(son(i)>0.and.any(unew(i,:)/=uold(i,:))) &
+670:                call fail('stellar source deposited into a covered cell')
+671:        enddo
+672:     enddo
+673:     if(.not.all(ieee_is_finite(unew(mesh%cell,:))).or.any(unew(mesh%cell,1)<smallr)) &
+674:          call fail('invalid stellar receiver state')
+675:     ! set_uold also adds a gravity half-source and must not be used here.
+676:     uold(mesh%cell,:)=unew(mesh%cell,:)
+677:     call restrict_gas_and_ghosts()
+678:     call diag_rar_global_inventory('after_native_return')
+679:     if(qh_sink_sources)then
+680:        ! SSP used partitioned level-local lists. create_sink starts by
+681:        ! repartitioning canonical base lists and clears child headers, so
+682:        ! restore that precondition before entering it.
+683:        call native_particles_merge_levels()
+684:        call native_sinks_sync_clouds(.true.)
+685:        call native_sinks_inventory(mesh,'before_creation')
+686:        prior_sinks=nsink
+687:        if(.not.qh_fresh_sink)prior_ids=idsink(:nsink)
+688:        qh_seed_window=qh_fresh_sink.and.prior_sinks==0
+689:        if(qh_seed_window)call diag_rar_global_inventory('before_native_seed')
+690:        call create_sink
+691:        if(qh_seed_window)call diag_rar_global_inventory('after_native_seed')
+692:        qh_seed_window=.false.
+693:        if(qh_fresh_sink)then
+694:           if(nsink<prior_sinks.or.nsink>1)call fail('unexpected composite seed transition')
+695:        else
+696:           if(nsink/=prior_sinks)call fail('preloaded composite sink count changed')
+697:           if(any(idsink(:nsink)/=prior_ids))call fail('preloaded composite sink identities changed')
+698:        endif
+699:        call native_sinks_inventory(mesh,'after_creation')
+700:        ! create_sink returns canonical base lists. Repartition before donor
+701:        ! updates, using the already sampled common-time Bondi gas moments.
+702:        call native_particles_partition_levels()
+703:        if(bondi.and.nsink>0)call kjhan_refresh_canonical_sink_map
+704:        call native_sinks_inventory(mesh,'before_accretion')
+705:        ! Newborns did not experience the just-completed interval.
+706:        if(bondi.and.prior_sinks>0)then
+707:           do lev=nlevelmax,levelmin,-1
+708:              call grow_bondi(lev)
+709:           enddo
+710:        endif
+711:        call restrict_gas_and_ghosts()
+712:        call native_sinks_sync_clouds(.false.)
+713:        call native_sinks_inventory(mesh,'after_accretion')
+714:        call native_sinks_inventory(mesh,'before_feedback')
+715:        if(sink_AGN.and.prior_sinks>0)call AGN_feedback
+716:        call restrict_gas_and_ghosts()
+717:        call native_sinks_inventory(mesh,'after_feedback')
+718:     endif
+719:     if(cooling)then
+720:        do lev=nlevelmax,levelmin,-1
+721:           call diag_rar_cooling_inventory('before_cooling',lev)
+722:           call cooling_fine(lev)
+723:           call diag_rar_cooling_inventory('after_cooling',lev)
+724:        enddo
+725:     endif
+726:     call restrict_gas_and_ghosts()
+727:     call diag_rar_global_inventory('before_native_birth')
+728:     do lev=nlevelmax,levelmin,-1
+729:        call star_formation(lev)
+730:        call restrict_gas_and_ghosts()
+731:     enddo
+732:     call diag_rar_global_inventory('after_native_birth')
+733:     if(.not.qh_mpi)call native_particles_merge_levels()
+734:     call native_stellar_reconcile(mesh,use_mond)
+735:     if(qh_sink_sources)call native_sinks_reconcile(mesh)
+736:     if(source_generation==huge(source_generation))call fail('physical source generation overflow')
+737:     source_generation=source_generation+1
+738:     call qumond_publish_fixed_source()
+739:     ! Refresh acceleration for the next interval only. There is no third
+740:     ! gravity kick, newborn drift, or rotation of distinct-time histories.
+741:     call refresh_gas_and_gravity_ghosts()
+742:     write(*,*) 'RAR_NATIVE_STELLAR_ENDPOINT_V1',nstep_coarse,t,source_generation, &
+743:          sum(uold(mesh%cell,1)*mesh%volume)
+744:     end associate
+745:   end subroutine qumond_stellar_endpoint
+
+=== patch/lagRamses/restore_hdf5.f90:201-238 ===
+201:      inquire(file='output_'//trim(nchar)//'/COMPLETE',exist=checkpoint_complete)
+202:      call hdf5_restore_header_int_checked(grp_id,'qumond_sync_schema',qh_schema)
+203:      call hdf5_restore_header_int_checked(grp_id,'qumond_gas_only',qh_gas_only)
+204:      call hdf5_restore_header_int_checked(grp_id,'qumond_force_enabled',qh_mond_flag)
+205:      call hdf5_restore_header_int_checked(grp_id,'qumond_mond_type',qh_mond_type)
+206:      call hdf5_restore_header_int_checked(grp_id,'qumond_mu_type',qh_mu_type)
+207:      call hdf5_restore_header_dp_array_checked(grp_id,'qumond_accelerations',qh_acceleration_file,ndim+1)
+208:      call hdf5_restore_header_int_checked(grp_id,'qumond_previous_step',qh_checkpoint_previous)
+209:      call hdf5_restore_header_dp_checked(grp_id,'qumond_proper_time',qh_checkpoint_proper_time)
+210:      qh_checkpoint_sources=0
+211:      qh_checkpoint_generation=0
+212:      if(qh_schema==2)then
+213:         call hdf5_restore_header_int_checked(grp_id,'qumond_source_mode',qh_checkpoint_sources)
+214:         call hdf5_restore_header_int_checked(grp_id,'qumond_source_generation',qh_checkpoint_generation)
+215:         if(btest(qh_checkpoint_sources,3))then
+216:            ! Cooling holdback compares against the initial particle level,
+217:            ! even after adaptive refinement changes the highest occupied level.
+218:            call hdf5_restore_header_int_checked(grp_id,'qumond_initial_particle_level',nlevelmax_part)
+219:            if(nlevelmax_part<levelmin-1.or.nlevelmax_part>nlevelmax_header)then
+220:               if(myid==1)write(*,*) 'ERROR: invalid QUMOND checkpoint particle refinement level'
+221:               call hdf5_restart_abort
+222:            endif
+223:         endif
+224:      endif
+225:      if(.not.checkpoint_complete.or.(qh_schema/=1.and.qh_schema/=2).or..not.cosmo.or. &
+226:           qh_gas_only/=merge(1,0,.not.(pic.or.sink.or.star)).or. &
+227:           (btest(qh_checkpoint_sources,0).neqv.pic))then
+228:         if(myid==1)write(*,*) 'ERROR: synchronized QUMOND checkpoint source catalogue mismatch'
+229:         call hdf5_restart_abort
+230:      endif
+231:      if((btest(qh_checkpoint_sources,1).neqv.sink).or.(star.neqv.pic).or. &
+232:           qh_checkpoint_generation/=merge(nstep_coarse,0,pic).or. &
+233:           qh_mond_flag/=merge(1,0,use_mond).or.qh_mond_type/=mond_type.or.qh_mu_type/=mond_mu_type.or. &
+234:           any(qh_acceleration_file/=[a0_mond,g_ext_mond]).or. &
+235:           any(abs(requested_cosmology-[omega_m,omega_b,omega_l,h0])>1d-7*max(1d0,abs(requested_cosmology))).or. &
+236:           nstepmax<=nstep_coarse.or.qh_checkpoint_previous/=nstep_coarse-1)then
+237:         if(myid==1)write(*,*) 'ERROR: unsupported or mismatched synchronized QUMOND checkpoint'
+238:         call hdf5_restart_abort
+
+=== patch/lagRamses/amr_step.jaehyun.f90:1260-1280 ===
+1260:   end if
+1261: 
+1262:   !----------------------------
+1263:   ! Merge finer level particles
+1264:   !----------------------------
+1265:                                call timer('particles','start')
+1266:   call system_clock(pt_t1)
+1267:   if(pic.and..not.(qh_mpi.and.qh_stellar_pic))call merge_tree_fine(ilevel)
+1268:   call system_clock(pt_t2)
+1269:   pt_merge = pt_merge + dble(pt_t2-pt_t1)/dble(pt_rate)
+1270: 
+1271:   ! All child lists have merged into the canonical base lists here. Advance
+1272:   ! particles once, publish the new source, then synchronize gas and particles.
+1273:   if(qh_evolve.and.ilevel==levelmin)call qumond_evolution_end()
+1274:   if(qh_regrid.and.ilevel==levelmin)call qumond_regrid_endpoint()
+1275:   if(qh_stellar_sources.and.ilevel==levelmin)call qumond_stellar_endpoint()
+1276: 
+1277:   !---------------
+1278:   ! Radiation step
+1279:   !---------------
+1280: #ifdef ATON
