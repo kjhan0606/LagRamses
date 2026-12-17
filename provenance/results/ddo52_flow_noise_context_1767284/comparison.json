@@ -1,0 +1,75 @@
+{
+  "interpretation": "post-hoc descriptive context only; paired synthetic model scatter is not the observational uncertainty of a single galaxy and one flow seed cannot estimate a flow distribution",
+  "noise_scatter": "36 previously scored zero-flow seeds, models share noise within each seed",
+  "flow_response": "one independent development seed with same noise for baseline and both imposed flows",
+  "bootstrap_seed": 20261217,
+  "bootstrap_samples": 5000,
+  "results": {
+    "q_minus_nfw": {
+      "zero_flow_noise_sample_count": 36,
+      "zero_flow_mean_dex": -0.05990016804296851,
+      "zero_flow_sample_sd_dex": 0.036108287145777414,
+      "sd_seed_bootstrap_95_percentile": [
+        0.02770246644319479,
+        0.04279860945212534
+      ],
+      "flow_seed_521501_baseline_dex": -0.11699240134675348,
+      "flow_seed_521501_perturbed_dex": {
+        "-5.0": -0.127197143438449,
+        "5.0": -0.11987580092696226
+      },
+      "same_seed_flow_change_dex": {
+        "-5.0": -0.010204742091695529,
+        "5.0": -0.0028833995802087786
+      },
+      "same_seed_change_over_zero_flow_sd": {
+        "-5.0": -0.2826149590119479,
+        "5.0": -0.07985423314509035
+      }
+    },
+    "q_minus_local": {
+      "zero_flow_noise_sample_count": 36,
+      "zero_flow_mean_dex": -0.02599798835111845,
+      "zero_flow_sample_sd_dex": 0.027473774007781795,
+      "sd_seed_bootstrap_95_percentile": [
+        0.021239852187872492,
+        0.032263276291073645
+      ],
+      "flow_seed_521501_baseline_dex": -0.03595327253579916,
+      "flow_seed_521501_perturbed_dex": {
+        "-5.0": -0.07373510129576988,
+        "5.0": -0.05203729029449822
+      },
+      "same_seed_flow_change_dex": {
+        "-5.0": -0.037781828759970715,
+        "5.0": -0.016084017758699054
+      },
+      "same_seed_change_over_zero_flow_sd": {
+        "-5.0": -1.3751961688725116,
+        "5.0": -0.585431683107801
+      }
+    },
+    "smooth": {
+      "zero_flow_noise_sample_count": 36,
+      "zero_flow_mean_dex": 0.0028910548885640935,
+      "zero_flow_sample_sd_dex": 0.03059363509147339,
+      "sd_seed_bootstrap_95_percentile": [
+        0.022715702533206705,
+        0.03737698089701682
+      ],
+      "flow_seed_521501_baseline_dex": 0.021790501214574487,
+      "flow_seed_521501_perturbed_dex": {
+        "-5.0": 0.03335281222370945,
+        "5.0": 0.020827892318611596
+      },
+      "same_seed_flow_change_dex": {
+        "-5.0": 0.011562311009134962,
+        "5.0": -0.0009626088959628909
+      },
+      "same_seed_change_over_zero_flow_sd": {
+        "-5.0": 0.3779319121302274,
+        "5.0": -0.03146435175436786
+      }
+    }
+  }
+}
