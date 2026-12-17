@@ -1,0 +1,1 @@
+Coupled vertical equilibrium of observed gas columns, grid 3. Octant IC only for grid 1 (64 MiB cap). No simulation snapshots or backups.

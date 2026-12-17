@@ -1,0 +1,107 @@
+{
+  "model": "nfw",
+  "full_mesh": 256,
+  "box_kpc": 20.0,
+  "cell_kpc": 0.078125,
+  "total_gas_mass_msun": 319419241.77876693,
+  "stellar_mass_msun": 26443245.615145873,
+  "mass_fraction_negative_rotation_squared": 0.005152045661359722,
+  "mass_weighted_azimuthal_imbalance_kms2_per_kpc": 5.045127139307082,
+  "converged_history": [
+    {
+      "sweep": 0,
+      "gas_L1_mass_residual": 0.7648750333003854,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 1,
+      "gas_L1_mass_residual": 0.4111767458600069,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 2,
+      "gas_L1_mass_residual": 0.22139269282180993,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 3,
+      "gas_L1_mass_residual": 0.11942725473175055,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 4,
+      "gas_L1_mass_residual": 0.06454748974248863,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 5,
+      "gas_L1_mass_residual": 0.03495660258315527,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 6,
+      "gas_L1_mass_residual": 0.0189829136226032,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 7,
+      "gas_L1_mass_residual": 0.01033130579775243,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 8,
+      "gas_L1_mass_residual": 0.0056318912895478804,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 9,
+      "gas_L1_mass_residual": 0.0030744178655408836,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 10,
+      "gas_L1_mass_residual": 0.0016805465860253613,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 11,
+      "gas_L1_mass_residual": 0.0009200211898292926,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 12,
+      "gas_L1_mass_residual": 0.0005044003867485519,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 13,
+      "gas_L1_mass_residual": 0.0002768563402913482,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 14,
+      "gas_L1_mass_residual": 0.00015210663204977433,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 15,
+      "gas_L1_mass_residual": 8.363942653880516e-05,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 16,
+      "gas_L1_mass_residual": 4.6027374998118466e-05,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 17,
+      "gas_L1_mass_residual": 2.5350418368965888e-05,
+      "wave_relative_residual": 0.0
+    },
+    {
+      "sweep": 18,
+      "gas_L1_mass_residual": 1.3975437446684703e-05,
+      "wave_relative_residual": 0.0
+    }
+  ]
+}

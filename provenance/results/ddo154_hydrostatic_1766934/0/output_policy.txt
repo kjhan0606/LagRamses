@@ -1,0 +1,1 @@
+Coupled vertical equilibrium of observed gas columns. One compact octant IC candidate below 64 MiB per task. No simulation snapshots or backups.

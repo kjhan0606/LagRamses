@@ -1,0 +1,18 @@
+nfw negative v2 fractions 0.005152045662673111 5.280194085180914e-05
+nfw inclination 62.90000000000002
+nfw inclination 65.9
+nfw inclination 67.90000000000002
+nfw inclination 69.90000000000002
+nfw inclination 72.9
+qumond negative v2 fractions 0.004483376830026079 3.2019505682958865e-05
+qumond inclination 62.90000000000002
+qumond inclination 65.9
+qumond inclination 67.90000000000002
+qumond inclination 69.90000000000002
+qumond inclination 72.9
+fdm negative v2 fractions 0.005188711436652296 5.912829953283781e-05
+fdm inclination 62.90000000000002
+fdm inclination 65.9
+fdm inclination 67.90000000000002
+fdm inclination 69.90000000000002
+fdm inclination 72.9
