@@ -1,0 +1,49 @@
+{
+  "scale_factor": 0.011511148041794756,
+  "reference_step": 72,
+  "candidate_step": 72,
+  "regions": {
+    "unmarked": {
+      "leaves": 17103910,
+      "fields": {
+        "density_contrast": {
+          "relative_rms_error": 0.3248804406911446,
+          "rms_ratio": 0.6814054392186056
+        },
+        "velocity": {
+          "relative_rms_error": 0.8771225680463471,
+          "rms_ratio": 0.1232524393446321
+        },
+        "specific_internal_energy": {
+          "relative_rms_error": 5.6445315329512446e-05,
+          "rms_ratio": 0.999999805744753
+        },
+        "force": {
+          "relative_rms_error": 0.9775315474570929,
+          "rms_ratio": 0.022565862106156534
+        }
+      }
+    },
+    "initial_zoom_mask": {
+      "leaves": 54902550,
+      "fields": {
+        "density_contrast": {
+          "relative_rms_error": 0.446270323408757,
+          "rms_ratio": 0.5642836902499965
+        },
+        "velocity": {
+          "relative_rms_error": 0.9286084769443887,
+          "rms_ratio": 0.07221793353892905
+        },
+        "specific_internal_energy": {
+          "relative_rms_error": 0.00022218588623546307,
+          "rms_ratio": 1.0002118644185882
+        },
+        "force": {
+          "relative_rms_error": 0.9883224399351933,
+          "rms_ratio": 0.011866186091495742
+        }
+      }
+    }
+  }
+}
