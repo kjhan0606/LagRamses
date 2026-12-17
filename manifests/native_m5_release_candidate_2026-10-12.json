@@ -3114,6 +3114,32 @@
             "path": "/gpfs/kjhan/LRD_JWST/.mn-continuation-policy-regression-yGssazbX/launch.sha256",
             "sha256": "145ce40dc6beae178859104a459cb38a0a2b6fc6411fb3cbdbc90561030a0dcb"
           },
+          "independent_entropy_reference": {
+            "status": "INDEPENDENT_TWO_TARGET_ANGULAR_REFERENCE_COMPARISON",
+            "grammar_job": 1771553,
+            "reference_method": "Minimum-L1 nonnegative support selection followed by an 85-decimal-digit square support solve and full-quadrature entropy dual comparison. Both returned FP64 reference distributions satisfy the original moment tolerance.",
+            "substep24": {
+              "reference_fp64_moment_residual": 4.440892098500626e-16,
+              "outside_support_entropy_gap_contribution": 7.979400266962901e-14,
+              "continuation_fp64_moment_residual": 7.810867850035472e-13,
+              "normalized_angular_l1_difference": 0.0004174738601135706
+            },
+            "substep29": {
+              "reference_fp64_moment_residual": 2.220446049250313e-16,
+              "outside_support_entropy_gap_contribution": "9.56891029108583363395658e-220",
+              "continuation_fp64_moment_residual": 1.287445372359019e-12,
+              "normalized_angular_l1_difference": 2.312174486692454e-05
+            },
+            "reference_certificate": {
+              "path": "/gpfs/kjhan/LRD_JWST/.mn-substep29-face-start-Q1rObAM0/primal-dual-certificate.json",
+              "sha256": "841f34b01f5e7ab748e0b6fd09e1329906bfc462be7e4ed501a157ae363222c9"
+            },
+            "comparison": {
+              "path": "/gpfs/kjhan/LRD_JWST/.mn-continuation-entropy-reference-T6LfVshv/comparison.json",
+              "sha256": "4780ab9d7b82e288ba0d4c5ef5968e068e992defe055aadec96add2e78e7dbad"
+            },
+            "interpretation": "Both continuation results pass the existing normalized moment criterion. The angular differences quantify near-boundary ill-conditioning. The extremely small outside-support entropy contribution is not a total finite-precision error bound. This local comparison does not establish the spatially resolved H II integration."
+          },
           "scope": "Four actual source-bearing AMR targets and existing host dispatch policy passed; continuation of the spatially resolved, source-bearing H II cloud is still required."
         },
           "status": "CLEAN_CLOUD_RUN_REJECTED_AT_LATER_FEASIBLE_M5_TARGET",
