@@ -345,7 +345,10 @@ contains
           if(ierr/=mn_no_closure)return
        endif
     endif
-    call mn_reconstruct_wide(b,u,intensity,alpha,ierr,iterations,err)
+    call mn_reconstruct_wide(b,u,intensity,alpha,ierr,iterations,err,1e-6_real128)
+    ! Preserve the original extended-precision cold solve as a fallback
+    ! if continuation fails to reach the same moment tolerance.
+    if(ierr==mn_no_closure)call mn_reconstruct_wide(b,u,intensity,alpha,ierr,iterations,err,0._real128)
     if(ierr/=mn_ok)return
     if(present(stream_cache))then
        ! Keep a compact dual replay only if it independently meets the
@@ -644,21 +647,24 @@ contains
     end subroutine
   end subroutine
 
-  subroutine mn_reconstruct_wide(b,u,intensity,alpha_out,ierr,iterations,error)
-    ! Retry the identical entropy dual in extended precision. Near a discrete
-    ! cone face, FP64 covariance and objective arithmetic can stall even
-    ! when a positive measure exists. No target moment or weight is changed.
+  subroutine mn_reconstruct_wide(b,u,intensity,alpha_out,ierr,iterations,error,initial_regularization)
+    ! Continue a quadratic regularization of the normalized entropy dual
+    ! toward zero in extended precision. This keeps the Newton system
+    ! well conditioned as the angular distribution approaches a cone face.
+    ! Regularization only guides the search. Accept a nonnegative FP64
+    ! angular measure solely at the original unregularized moment tolerance.
     type(mn_basis),intent(in) :: b
     real(mn_dp),intent(in) :: u(:)
     real(mn_dp),intent(out) :: intensity(:),alpha_out(:),error
     integer,intent(out) :: ierr,iterations
     integer,parameter :: wp=real128
+    real(wp),intent(in) :: initial_regularization
     real(wp) :: y(b%nm-1,b%nq),weight(b%nq),target(b%nm-1)
     real(wp) :: alpha(b%nm-1),mean(b%nm-1),nextmean(b%nm-1),gradient(b%nm-1)
     real(wp) :: centered(b%nm-1,b%nq),hessian(b%nm-1,b%nm-1),step(b%nm-1)
     real(wp) :: eta(b%nq),trial_eta(b%nq),eta_step(b%nq),p(b%nq),nextp(b%nq)
     real(wp) :: objective,nextobjective,radius,line_scale,err,decrement,merit,merit_slope
-    real(wp) :: nextmerit,change,predicted,ratio
+    real(wp) :: nextmerit,change,predicted,ratio,regularization,regerr,threshold,regchange
     integer :: it,q,ls,status
     real(mn_dp) :: projected(b%nm)
 
@@ -666,7 +672,7 @@ contains
     if(u(1)<=0.or.any(.not.ieee_is_finite(u)))return
     y=real(b%harmonic(2:,:),wp);weight=real(b%weight,wp)
     target=real(u(2:),wp)/real(u(1),wp)
-    alpha=0;eta=0;radius=1
+    alpha=0;eta=0;radius=1;regularization=initial_regularization
     do it=1,4096
        iterations=it
        call evaluate(eta,p,mean,objective)
@@ -680,10 +686,29 @@ contains
              alpha_out=real(alpha,mn_dp);ierr=mn_ok;return
           endif
        endif
+       ! The regularized gradient is used for Newton and line search, but
+       ! the unregularized residual above governs the physical acceptance.
+       gradient=gradient+regularization*alpha
+       regerr=maxval(abs(gradient))
+       threshold=max(1e-16_wp,0.01_wp*regularization*maxval(abs(alpha)))
+       ! Carry the dual and logits to the next regularization level; a
+       ! finite sequence ends in the original entropy problem.
+       if(regerr<=threshold.and.regularization>0)then
+          if(regularization>1e-24_wp)then
+             regularization=regularization*.1_wp
+          else
+             regularization=0
+          endif
+          radius=max(1._wp,radius)
+          cycle
+       endif
        do q=1,b%nq
           centered(:,q)=(y(:,q)-mean)*sqrt(p(q))
        enddo
        hessian=matmul(centered,transpose(centered))
+       do q=1,b%nm-1
+          hessian(q,q)=hessian(q,q)+regularization
+       enddo
        call wide_newton(hessian,gradient,step,status)
        if(status/=mn_ok)return
        decrement=dot_product(gradient,step)
@@ -698,18 +723,22 @@ contains
           trial_eta=eta+line_scale*eta_step
           call evaluate(trial_eta,nextp,nextmean,nextobjective)
           if(maxval(abs(nextmean-target))<=1.5e-12_wp)exit
-          change=objective_change(p,eta,line_scale*eta_step,objective,nextobjective)
+          regchange=regularization*(-line_scale*dot_product(alpha,step) &
+               +.5_wp*line_scale**2*dot_product(step,step))
+          change=objective_change(p,eta,line_scale*eta_step,objective,nextobjective)+regchange
           if(change<0.and.change<=-1e-4_wp*line_scale*decrement)exit
-          if(err<1e-7_wp)then
-             nextmerit=sum((nextmean-target)**2)
+          if(regerr<1e-7_wp)then
+             nextmerit=sum((nextmean-target+regularization*(alpha-line_scale*step))**2)
              if(nextmerit<merit.and.nextmerit<=merit-1e-4_wp*line_scale*max(0._wp,merit_slope))exit
           endif
           line_scale=line_scale*.5_wp
        enddo
        if(ls>48)return
        predicted=line_scale*decrement-.5_wp*line_scale**2*dot_product(step,matmul(hessian,step))
-       if(err>=1e-7_wp.and.predicted>0)then
-          change=objective_change(p,eta,line_scale*eta_step,objective,nextobjective)
+       if(regerr>=1e-7_wp.and.predicted>0)then
+          regchange=regularization*(-line_scale*dot_product(alpha,step) &
+               +.5_wp*line_scale**2*dot_product(step,step))
+          change=objective_change(p,eta,line_scale*eta_step,objective,nextobjective)+regchange
           ratio=-change/predicted
           if(ratio<.25_wp)radius=max(1e-8_wp,.25_wp*radius)
           if(ratio>.75_wp.and.line_scale*sqrt(decrement)>.8_wp*radius)radius=min(16._wp,2._wp*radius)

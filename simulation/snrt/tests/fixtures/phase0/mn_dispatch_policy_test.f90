@@ -16,7 +16,7 @@ program mn_dispatch_policy_test
   ! Actual source-bearing AMR tails. A finite entropy solution must not
   ! be rejected solely because roundoff in the compact coefficients
   ! prevents a direct replay at the original moment tolerance.
-  real(mn_dp),parameter :: stellar_tail(36,3)=reshape([ &
+  real(mn_dp),parameter :: stellar_tail(36,4)=reshape([ &
        5.2597857137197264E-032_mn_dp, 8.8076667467478022E-033_mn_dp, 5.9858633992545350E-032_mn_dp, &
        -5.9858634017345334E-032_mn_dp, -5.6895059403134517E-032_mn_dp, 1.2728508217602621E-032_mn_dp, &
        -1.2728508269028493E-032_mn_dp, 2.1979340527975517E-042_mn_dp, -7.6337149184952068E-032_mn_dp, &
@@ -52,7 +52,19 @@ program mn_dispatch_policy_test
        2.16703081713803026E-079_mn_dp, 5.27929681252181704E-078_mn_dp, -2.83771056440029277E-078_mn_dp, &
        1.66802140875974740E-079_mn_dp, 8.40277807642330038E-079_mn_dp, -1.18043542428317348E-079_mn_dp, &
        6.59932854189533365E-080_mn_dp, -2.91339027605755875E-079_mn_dp, 6.72457072237188435E-079_mn_dp, &
-       3.27432354892080425E-079_mn_dp, -2.94851889115627297E-079_mn_dp, 3.69717066416645482E-079_mn_dp ],[36,3])
+       3.27432354892080425E-079_mn_dp, -2.94851889115627297E-079_mn_dp, 3.69717066416645482E-079_mn_dp, &
+       6.44345856422549576E-078_mn_dp, 1.02936723752497674E-077_mn_dp, -1.92624059034094473E-078_mn_dp, &
+       1.32105195390151831E-078_mn_dp, 1.18531983269789082E-077_mn_dp, -2.89531912683940098E-078_mn_dp, &
+       2.62363934684171301E-078_mn_dp, 9.54648892919771207E-079_mn_dp, -4.89871743903093934E-079_mn_dp, &
+       1.29940452551359899E-077_mn_dp, -2.88192931257449471E-078_mn_dp, 3.90735240734939810E-078_mn_dp, &
+       1.08942175075404970E-078_mn_dp, -8.30488160256944260E-079_mn_dp, -9.54966295430209986E-079_mn_dp, &
+       3.36505912111170795E-079_mn_dp, 1.45928630996908445E-077_mn_dp, -2.95191409030183865E-078_mn_dp, &
+       5.33957509754370409E-078_mn_dp, 1.63256238138094101E-079_mn_dp, -9.84388476587514976E-079_mn_dp, &
+       -1.28257484757179247E-078_mn_dp, 4.75540907582784964E-079_mn_dp, 9.72642659863434094E-079_mn_dp, &
+       -4.69216096413179312E-079_mn_dp, 1.62624982312700901E-077_mn_dp, -4.27167770574086073E-078_mn_dp, &
+       7.11824625420663316E-078_mn_dp, -1.15222711650213494E-078_mn_dp, -1.17761142095166409E-078_mn_dp, &
+       -5.96695236173816973E-079_mn_dp, 2.95043879584357322E-079_mn_dp, 1.47542807091006940E-078_mn_dp, &
+       -7.11912485286150351E-079_mn_dp, -8.15536628138907362E-079_mn_dp, 6.54189165276964832E-079_mn_dp ],[36,4])
 
   call mn_initialize(b,5,status)
   if(status/=mn_ok.or.b%nq/=384.or.b%nm/=36)stop 1
@@ -112,11 +124,13 @@ program mn_dispatch_policy_test
          abs(sum([tensor(2,2),tensor(3,3),tensor(4,4)])-1d0)>1d-12)stop 17
     deallocate(angular,moments,input,projected,cache,warm)
   enddo
-  allocate(input(b%nm,3),projected(b%nm,3),cache(b%nm+1,3),warm(b%nm-1,3),angular(b%nq,3),moments(b%nm,3))
+  allocate(input(b%nm,size(stellar_tail,2)),projected(b%nm,size(stellar_tail,2)), &
+       cache(b%nm+1,size(stellar_tail,2)),warm(b%nm-1,size(stellar_tail,2)), &
+       angular(b%nq,size(stellar_tail,2)),moments(b%nm,size(stellar_tail,2)))
   input=stellar_tail;warm=0
   call mn_dispatch_closure_replay(b,input,projected,cache,warm,status,replay=replay)
   if(status/=mn_ok)stop 24
-  do i=1,3
+  do i=1,size(stellar_tail,2)
      slot=replay%slot(i)
      if(slot>0)then
         if(cache(b%nm+1,i)>=0)stop 25
@@ -132,6 +146,8 @@ program mn_dispatch_policy_test
      call mn_project(b,angular(:,i),moments(:,i),status)
      if(status/=mn_ok.or.maxval(abs((moments(:,i)-input(:,i))/input(1,i)))>2.01d-12)stop 28
      if(maxval(abs((moments(:,i)-projected(:,i))/input(1,i)))>1d-13)stop 29
+     print '(A,I0,A,ES25.17E3)','M_N_STELLAR_TAIL vector=',i, &
+          ' residual=',maxval(abs((moments(:,i)-input(:,i))/input(1,i)))
   enddo
   deallocate(input,projected,cache,warm,angular,moments)
   ! A rank with four OpenMP workers and one stream must process all three

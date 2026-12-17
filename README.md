@@ -179,8 +179,10 @@ radiative AGN SED domain need separate evidence.
 
 Live M5 angular reconstruction normally uses FP64. If the normalized
 entropy solve stalls, the CPU retries the same discrete closure in
-extended precision and checks the returned FP64 angular measure against
-the original 2e-12 normalized moment tolerance. The exceptional measure
+extended precision using a decreasing quadratic dual regularization, with
+the unregularized cold solve as a fallback. The returned nonnegative FP64
+angular measure must meet the original 2e-12 normalized moment tolerance.
+The exceptional measure
 uses the existing stage-local replay storage. In automatic CUDA/OpenMP
 mode, a numerical CUDA closure failure retries the unpublished batch on
 the CPU. Forced CUDA reports a numerical closure failure explicitly;

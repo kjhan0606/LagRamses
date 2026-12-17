@@ -3082,6 +3082,40 @@
       "exact_moment_vector_logged": false,
       "extended_precision_reconstruction": {
         "substep29_clean_continuation": {
+        "quadratic_dual_continuation": {
+          "status": "ALL_FOUR_ACTUAL_AMR_TAILS_RECOVERED",
+          "method": "Use decreasing positive quadratic dual regularization as a numerical continuation in real128. Carry logits and multipliers between stages, and accept only a nonnegative FP64 distribution whose moments meet the original normalized 2e-12 tolerance. The previous unregularized wide solve remains the fallback. No SN switch, moment mixing, or tolerance increase.",
+          "local_trial_job": 1771532,
+          "local_trial_iterations": [
+            842,
+            1321
+          ],
+          "local_trial_residuals": [
+            1.287445372359019e-12,
+            7.810867850035472e-13
+          ],
+          "dispatch_regression_job": 1771537,
+          "dispatch_regression_exit_code": "0:0",
+          "dispatch_regression_normalized_residuals": [
+            1.9284041122661976e-12,
+            1.828774143371759e-12,
+            7.810867850035472e-13,
+            1.2874453723590194e-12
+          ],
+          "local_trial": {
+            "path": "/gpfs/kjhan/LRD_JWST/.mn-substep29-dual-continuation-V22OM2oW/result.log",
+            "sha256": "57b080e09af9132c26bc15290f6815620288c475534f75c599589df160038b3b"
+          },
+          "dispatch_regression": {
+            "path": "/gpfs/kjhan/LRD_JWST/.mn-continuation-policy-regression-yGssazbX/result.log",
+            "sha256": "363607ac25c1f93785a1983041c0e1208f0c0a546c9e6caeebcf7c460011ff38"
+          },
+          "dispatch_inputs": {
+            "path": "/gpfs/kjhan/LRD_JWST/.mn-continuation-policy-regression-yGssazbX/launch.sha256",
+            "sha256": "145ce40dc6beae178859104a459cb38a0a2b6fc6411fb3cbdbc90561030a0dcb"
+          },
+          "scope": "Four actual source-bearing AMR targets and existing host dispatch policy passed; continuation of the spatially resolved, source-bearing H II cloud is still required."
+        },
           "status": "CLEAN_CLOUD_RUN_REJECTED_AT_LATER_FEASIBLE_M5_TARGET",
           "grammar_job": 1770952,
           "source_commit": "34378d8abbc21d3dc68cc9cfb7eb52f7837082de",
