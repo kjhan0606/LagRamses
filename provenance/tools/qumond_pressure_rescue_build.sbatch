@@ -21,6 +21,7 @@ runner=provenance/tools/qumond_pressure_rescue_build.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$runner")
 donor=$base/builds/qumond_g434_fft_1764118
 restore=$base/runs/rar_hilbert_restore_1763964
+mpi=$base/runs/qumond_mpi_stellar_1763434
 objects=$base/builds/paired_fft_1760792/source/bin
 parent=$base/runs/g434_qumond_parent_target_1766830
 (cd "$donor"; grep -Fxq G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 reference_objects.sha256)
@@ -49,23 +50,24 @@ patch --batch --forward --fuzz=0 -p1 < experiment.patch > patch.log
 printf '%s\n' 'Isolated diagnostic CPU relink only. No simulation steps, snapshots, or backups. Reserve 4 GiB.' \
     "Available bytes=$free; donor=$donor; parent=$parent" > output_policy.txt
 sha256sum job.sbatch revision.txt prior_revision.txt donor_sources.sha256 experiment.patch patch.log \
-    output_policy.txt patch/lagRamses/* patch/cuRamses/* "$donor/artifacts.sha256" "$donor/reference_objects.sha256" > inputs.sha256
+    output_policy.txt patch/lagRamses/* patch/cuRamses/* "$mpi/mpi_mod.mod" \
+    "$donor/artifacts.sha256" "$donor/reference_objects.sha256" > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 mpiifx --version > compiler.txt
 cmp compiler.txt "$donor/compiler.txt"
-/home/kjhan/miniconda3/bin/python -B - "$donor" "$restore" "$objects" > build.log 2>&1 <<'PY'
+/home/kjhan/miniconda3/bin/python -B - "$donor" "$restore" "$objects" "$mpi" > build.log 2>&1 <<'PY'
 from pathlib import Path
 import shlex,subprocess,sys
 
-donor,restore,objects=map(Path,sys.argv[1:])
+donor,restore,objects,mpi=map(Path,sys.argv[1:])
 commands=(objects.parent.parent/'make.log').read_text().splitlines()
 template=shlex.split(next(line for line in commands if line.startswith('mpiifx ') and ' -c ../patch/lagRamses/poisson_commons.f90 ' in line))
 flags=template[:template.index('-c')]
 flags[flags.index('-I../patch/lagRamses')]='-Ipatch/lagRamses'
-flags[1:1]=['-I.',f'-I{restore}',f'-I{objects}']
+flags[1:1]=['-I.',f'-I{restore}',f'-I{mpi}',f'-I{objects}']
 flags.extend(['-fp-model','precise'])
 units=[('poisson_commons','patch/lagRamses/poisson_commons.f90'),
        ('qumond_composite_runtime','patch/lagRamses/qumond_composite_runtime.f90'),
