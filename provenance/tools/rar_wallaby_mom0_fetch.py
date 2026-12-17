@@ -27,14 +27,14 @@ def request(service, params, limit):
     return payload
 
 
-def maps(plane):
+def maps(plane, suffix="_mom0.fits"):
     table = ET.fromstring(request(DATALINK, {"ID": plane}, LIMIT)).find(".//{*}TABLE")
     if table is None:
         raise ValueError(f"CADC DataLink returned no table for {plane}")
     keys = [item.attrib["name"] for item in table.findall("{*}FIELD")]
     rows = [dict(zip(keys, (c.text or "" for c in line), strict=True)) for line in table.findall(".//{*}TR")]
     return [row for row in rows if row["semantics"] == "#this" and row["content_type"] == "application/fits"
-            and unquote(urlparse(row["access_url"]).path).lower().endswith("_mom0.fits")]
+            and unquote(urlparse(row["access_url"]).path).lower().endswith(suffix)]
 
 
 def save_map(source, plane, output, *, high_resolution):
