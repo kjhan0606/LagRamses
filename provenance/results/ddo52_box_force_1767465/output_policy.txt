@@ -1,0 +1,3 @@
+Compare 64 and 128 kpc periodic boxes at fixed 0.25 kpc cell width
+No RAMSES evolution or snapshots. Outputs are small CSV/JSON files.
+free_bytes=184128603422720
