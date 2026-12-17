@@ -4,6 +4,7 @@ import csv
 from itertools import product
 import json
 from pathlib import Path
+import re
 
 import numpy as np
 from astropy.io import fits
@@ -19,7 +20,6 @@ STRIPS = (-300.,-240.,-180.,-120.,120.,180.,240.,300.)
 
 
 def deposit(rho,coords,inc,centre,matrix,shape,kpc_arcsec):
-    n = len(coords)
     ijk = np.nonzero(rho>0.)
     weights = np.asarray(rho[ijk],dtype=float)
     base = [coords[i] for i in ijk]
@@ -76,6 +76,9 @@ def main(maps,states):
             history="\n".join(h[0].header["HISTORY"])
             if "PBCOR" not in history:
                 raise ValueError("Expected the primary-beam corrected moment map")
+            blank_count = re.findall(r"REMAG\s+/NBLANK\s+=\s+(\d+)",history)
+            if len(blank_count)!=1 or int(blank_count[0])!=np.count_nonzero(image==0.):
+                raise ValueError("Moment-map blank pixels are not registered")
         if image.shape!=(1024,1024):
             raise ValueError("Unregistered moment map geometry")
         matrix=wcs.pixel_scale_matrix
@@ -108,8 +111,8 @@ def main(maps,states):
                 blurred=np.maximum(blurred,0.)
                 for strip in STRIPS:
                     window=(abs(major-strip)<=15.) & (abs(minor)<=180.)
-                    mask=window & np.isfinite(observed)
-                    observed_flux,observed_mean,observed_rms=moments(observed,minor,mask)
+                    mask=window & np.isfinite(observed) & (observed!=0.)
+                    _,observed_mean,observed_rms=moments(observed,minor,mask)
                     f,model_mean,model_rms=moments(blurred,minor,mask)
                     _,_,rms_complete=moments(blurred,minor,window)
                     rows.append(dict(model=model,beam=weight,inclination_deg=float(np.rad2deg(inc)),
