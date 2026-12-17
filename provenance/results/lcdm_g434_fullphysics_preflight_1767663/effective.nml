@@ -1,0 +1,168 @@
+! Group 434, z=99, L8-12 GRAFIC, L13 startup only.
+&RUN_PARAMS
+  cosmo=.true.
+  hydro=.true.
+  pic=.true.
+  poisson=.true.
+  sink=.true.
+  rt=.false.
+  radiation_transport='none'
+  clumpfind=.false.
+  lightcone=.false.
+  nrestart=0
+  nstepmax=1
+  ncontrol=1
+  nremap=10
+  nsubcycle=12*1
+  use_fftw=.true.
+  gpu_hydro=.false.
+  gpu_poisson=.false.
+  gpu_fft=.false.
+  gpu_particle=.false.
+  use_neutrino=.false.
+  sidm=.false.
+  use_mond=.false.
+  use_fR=.false.
+  use_nDGP=.false.
+  use_symmetron=.false.
+  use_dilaton=.false.
+  use_galileon=.false.
+  use_coupled_de=.false.
+  use_quintessence=.false.
+  use_kessence=.false.
+  use_chaplygin=.false.
+  use_rvm=.false.
+  use_horndeski=.false.
+  use_ede=.false.
+  use_sgs=.false.
+  use_adm=.false.
+  use_fdm=.false.
+  use_pbh=.false.
+/
+
+&MOND_PARAMS
+  a0_mond=1.2d-8
+  mond_mu_type=1
+  mond_type=1
+/
+
+&COSMO_PARAMS
+  omega_b=0.04930169880390167
+  omega_m=0.3149999976158142
+  omega_l=0.6850000023841858
+  h0=67.36000061035156
+/
+
+&OUTPUT_PARAMS
+  noutput=1
+  aout=1.1
+  tout=1.0d100
+  foutput=1000000000
+  fbackup=1000000000
+  outformat='hdf5'
+/
+
+&INIT_PARAMS
+  filetype='grafic'
+  initfile(1)='ic8'
+  initfile(2)='ic9'
+  initfile(3)='ic10'
+  initfile(4)='ic11'
+  initfile(5)='ic12'
+  grafic_nreaders=1
+/
+
+&AMR_PARAMS
+  levelmin=8
+  levelmax=13
+  boxlen=1.0
+  ngridmax=5000000
+  ngridmax_auto=.false.
+  ngridtot=40000000
+  npartmax=32000000
+  npartmax_auto=.false.
+  nparttot=256000000
+  nexpand=1
+/
+
+&POISSON_PARAMS
+  epsilon=1.0d-4
+  maxiter_fine=100
+  abort_on_mg_nonconvergence=.true.
+/
+
+&HYDRO_PARAMS
+  gamma=1.666666666666667d0
+  courant_factor=0.4
+  slope_type=2
+  scheme='muscl'
+  riemann='hllc'
+  pressure_fix=.false.
+  mhd_enabled=.false.
+/
+
+&PHYSICS_PARAMS
+  sink_AGN=.true.
+  agn=.true.
+  smbh=.true.
+  bondi=.true.
+  spin_bh=.false.
+  mad_jet=.false.
+  drag=.false.
+  agn_coarse_dump=.false.
+  Mseed=1.d5
+  yieldtablefilename='ssp/legacy_yield_table_parser_only.asc'
+  cooling=.true.
+  haardt_madau=.true.
+  cooling_method='original'
+  cooling_varmax=4.0d0
+  J21=0.0d0
+  z_reion=8.5d0
+  metal=.true.
+  isothermal=.false.
+  t_star=0.0
+  eps_star=0.01
+  n_star=1.0
+  del_star=200.
+  m_star=0.1
+  f_w=0.
+  sf_virial=.false.
+  sf_birth_properties=.false.
+  delayed_cooling=.false.
+  T2_star=0.
+  jeans_ncells=0.
+  self_shielding=.false.
+  neq_chem=.false.
+  cr_enabled=.false.
+  dust_mass_enabled=.false.
+/
+
+&stellar_enrichment_params
+ feedback_mode='channel_resolved', fate_policy='user_selected_model_v1',
+ high_mass_preset='source_consistent', high_mass_history_path='ssp/history.nml',
+ yield_source_basis='per_star_cumulative', population_model='effective_ssp',
+ imf_id=1, imf_mass_min_msun=.08, imf_mass_max_msun=600, binary_fraction=0,
+ channel_mass_min_msun=2,2,2,3,2, channel_mass_max_msun=600,600,600,8,600,
+ use_wind=.true.,use_agb=.true.,use_snii=.true.,use_snia=.true.,use_pisn=.true.
+/
+
+&REFINE_PARAMS
+  sink_refine=.false.
+  ivar_refine=18
+  rar_adaptive_birth=.true.
+  rar_birth_level=12
+  rar_birth_cut=0.5
+  var_cut_refine=0.5d0
+  ic_refmap_fixed=.false.
+  m_refine=100*8.0d0
+  mass_cut_refine=2.45486930152162461d-11
+  interpol_var=1
+  interpol_type=0
+/
+
+&SINK_PARAMS
+ create_sinks=.true.
+ nsinkmax=8
+ accretion_scheme='bondi'
+ eddington_limit=.true.
+/

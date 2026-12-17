@@ -1,0 +1,3 @@
+FDM L8 all-HJM density and unwrapped action, quantum pressure enabled, target. Same z99 common phases as the resolved L9 wave. Early adiabatic gas-only hydro control, no stars or black holes.
+One final z95 HDF5 snapshot, estimated 3.9 GB, maximum 8 GiB, no backups.
+noutput=1 aout=0.010416666666666666 tout=1e100 foutput=fbackup=1e9 effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_hjm_parent_1767621/effective.nml free_bytes=185932405800960 budget_bytes=8589934592

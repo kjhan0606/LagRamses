@@ -1,0 +1,7 @@
+Purpose=Lambda CDM hydro reader and first-step test with QUMOND-matched stellar and AGN switches.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_fullphysics_preflight_1767663/effective.nml
+noutput=1 aout=1.1 (z=-0.0909091, unreachable), tout=1e100, foutput=1000000000, fbackup=1000000000.
+nstepmax=1. No simulation snapshots or backups expected. Diagnostic storage budget 4 GiB.
+free_bytes=185905579032576. Grid and particle initial conditions are the original Group 434 LCDM zoom.
+Same stellar/AGN switches, HLLC, Courant 0.4, common-level step and no pressure fix as QUMOND. AMR criteria and cosmology remain different.
+Sink append-rebuild mode=append. The append mode uses bounded per-rank aggregate records, with no particle dumps.
