@@ -108,10 +108,10 @@ def ancillary_file(brick, product, out, remaining):
                 sha256=hashlib.sha256(payload).hexdigest(), status="downloaded", detail="")
 
 
-def main(audit, review, out):
+def main(audit, review, out, expected):
     audit_rows = {r["name"]: r for r in read(audit)}
     chosen = [r["name"] for r in read(review) if r["review_priority"] == "native"]
-    if len(chosen) != 19 or len(set(chosen)) != 19:
+    if len(chosen) != expected or len(set(chosen)) != expected:
         raise ValueError("Visual-review acquisition list changed")
     out.mkdir()
     native_dir = out / "native"
@@ -178,4 +178,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("audit", "review", "out"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--expected", type=int, required=True)
     main(**vars(parser.parse_args()))
