@@ -1,0 +1,708 @@
+{
+  "interpretation": "one prespecified development noise draw; not a statistical detection, probability, or calibration",
+  "cases": {
+    "0.0": {
+      "available": true,
+      "directory": "/gpfs/kjhan/RAR_QUMOND/analysis/ddo52_field_pair_1764782",
+      "common": {
+        "weighting": "natural",
+        "seed": 521501,
+        "noise_sha256": "5a222ed62f98daabf6b6d95048eabe5e0b1947a531a66412fe5a6a1a94c6fc44",
+        "response": 1.0,
+        "radial_kms": 0.0,
+        "cutoff_arcsec": 234.0,
+        "sigma_kms": 8.0,
+        "scale_arcsec": 77.0,
+        "core": 1.2,
+        "angles_deg": [
+          55.1,
+          6.5
+        ]
+      },
+      "models": {
+        "qumond": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": -0.04378255566149569,
+          "streaming_dex": -0.04465996010273221,
+          "refit_dex": -0.10091792598476768,
+          "known_pressure_dex": -0.09872972113815859,
+          "estimated_pressure_dex": -0.10049211164299554
+        },
+        "nfw_plus_baryons": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": 0.010130131102453532,
+          "streaming_dex": 0.010990877746986039,
+          "refit_dex": 0.016640062282068935,
+          "known_pressure_dex": 0.015699257146106538,
+          "estimated_pressure_dex": 0.016500289703757942
+        },
+        "local_vector": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": -0.02394045660428734,
+          "streaming_dex": -0.0241862199600964,
+          "refit_dex": -0.06474326907187544,
+          "known_pressure_dex": -0.06361827470262771,
+          "estimated_pressure_dex": -0.06453883910719638
+        },
+        "smooth_null": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": 0.0,
+          "streaming_dex": 0.00046435282889967233,
+          "refit_dex": 0.022302095473806793,
+          "known_pressure_dex": 0.020881782597573895,
+          "estimated_pressure_dex": 0.021790501214574487
+        }
+      },
+      "qumond_minus_nfw": {
+        "force_dex": -0.053912686763949225,
+        "streaming_dex": -0.05565083784971825,
+        "refit_dex": -0.11755798826683661,
+        "known_pressure_dex": -0.11442897828426513,
+        "estimated_pressure_dex": -0.11699240134675348
+      },
+      "qumond_minus_local": {
+        "force_dex": -0.01984209905720835,
+        "streaming_dex": -0.02047374014263581,
+        "refit_dex": -0.036174656912892234,
+        "known_pressure_dex": -0.03511144643553088,
+        "estimated_pressure_dex": -0.03595327253579916
+      },
+      "sector_qumond_minus_nfw": {
+        "positive_major_axis": {
+          "force_dex": -0.12306316677232765,
+          "response_dex": -0.12306316677232765,
+          "streaming_dex": -0.1266602507323542,
+          "aperture_dex": -0.10715010663892766,
+          "projected_dex": -0.10715010663892766,
+          "noiseless_dex": -0.10038586102604452,
+          "window_dex": -0.06998787900239467,
+          "masked_dex": -0.09345709638450928,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.003597083960026559,
+          "aperture_shift_dex": 0.01951014409342655,
+          "radial_shift_dex": 0.0,
+          "instrument_window_shift_dex": 0.006764245612883135,
+          "noise_shift_dex": 0.03039798202364985,
+          "mask_shift_dex": -0.023469217382114604,
+          "net_shift_dex": 0.029606070387818373
+        },
+        "negative_major_axis": {
+          "force_dex": 0.0321526197355162,
+          "response_dex": 0.0321526197355162,
+          "streaming_dex": 0.03237410690214615,
+          "aperture_dex": 0.010675777467318404,
+          "projected_dex": 0.010675777467318404,
+          "noiseless_dex": 0.011966624116229063,
+          "window_dex": 0.005635408926163654,
+          "masked_dex": 0.01363756719329734,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": 0.00022148716662995227,
+          "aperture_shift_dex": -0.021698329434827746,
+          "radial_shift_dex": 0.0,
+          "instrument_window_shift_dex": 0.0012908466489106596,
+          "noise_shift_dex": -0.006331215190065409,
+          "mask_shift_dex": 0.008002158267133685,
+          "net_shift_dex": -0.018515052542218857
+        },
+        "positive_minus_negative": {
+          "force_dex": -0.15521578650784384,
+          "response_dex": -0.15521578650784384,
+          "streaming_dex": -0.15903435763450036,
+          "aperture_dex": -0.11782588410624606,
+          "projected_dex": -0.11782588410624606,
+          "noiseless_dex": -0.11235248514227358,
+          "window_dex": -0.07562328792855832,
+          "masked_dex": -0.10709466357780661,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0038185711266565114,
+          "aperture_shift_dex": 0.0412084735282543,
+          "radial_shift_dex": 0.0,
+          "instrument_window_shift_dex": 0.005473398963972476,
+          "noise_shift_dex": 0.03672919721371526,
+          "mask_shift_dex": -0.03147137564924829,
+          "net_shift_dex": 0.04812112293003723
+        }
+      },
+      "sector_qumond_minus_local": {
+        "positive_major_axis": {
+          "force_dex": -0.03655484206842896,
+          "response_dex": -0.03655484206842896,
+          "streaming_dex": -0.03784525466199451,
+          "aperture_dex": -0.034071746497391975,
+          "projected_dex": -0.034071746497391975,
+          "noiseless_dex": -0.032045633696664244,
+          "window_dex": -0.020284021319412315,
+          "masked_dex": -0.03121569598557805,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0012904125935655486,
+          "aperture_shift_dex": 0.003773508164602535,
+          "radial_shift_dex": 0.0,
+          "instrument_window_shift_dex": 0.0020261128007277307,
+          "noise_shift_dex": 0.011761612377251929,
+          "mask_shift_dex": -0.010931674666165736,
+          "net_shift_dex": 0.00533914608285091
+        },
+        "negative_major_axis": {
+          "force_dex": 0.010625581988393584,
+          "response_dex": 0.010625581988393584,
+          "streaming_dex": 0.010795706563950347,
+          "aperture_dex": 0.004966427155612907,
+          "projected_dex": 0.004966427155612907,
+          "noiseless_dex": 0.005302799408390291,
+          "window_dex": -0.003080590260935101,
+          "masked_dex": 0.0052351706306853485,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": 0.00017012457555676264,
+          "aperture_shift_dex": -0.00582927940833744,
+          "radial_shift_dex": 0.0,
+          "instrument_window_shift_dex": 0.0003363722527773838,
+          "noise_shift_dex": -0.008383389669325392,
+          "mask_shift_dex": 0.00831576089162045,
+          "net_shift_dex": -0.005390411357708236
+        },
+        "positive_minus_negative": {
+          "force_dex": -0.047180424056822545,
+          "response_dex": -0.047180424056822545,
+          "streaming_dex": -0.048640961225944856,
+          "aperture_dex": -0.03903817365300488,
+          "projected_dex": -0.03903817365300488,
+          "noiseless_dex": -0.037348433105054535,
+          "window_dex": -0.017203431058477214,
+          "masked_dex": -0.0364508666162634,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0014605371691223112,
+          "aperture_shift_dex": 0.009602787572939975,
+          "radial_shift_dex": 0.0,
+          "instrument_window_shift_dex": 0.001689740547950347,
+          "noise_shift_dex": 0.02014500204657732,
+          "mask_shift_dex": -0.019247435557786186,
+          "net_shift_dex": 0.010729557440559145
+        }
+      }
+    },
+    "-5.0": {
+      "available": true,
+      "directory": "/gpfs/kjhan/RAR_QUMOND/analysis/ddo52_field_pair_1767165",
+      "common": {
+        "weighting": "natural",
+        "seed": 521501,
+        "noise_sha256": "5a222ed62f98daabf6b6d95048eabe5e0b1947a531a66412fe5a6a1a94c6fc44",
+        "response": 1.0,
+        "radial_kms": -5.0,
+        "cutoff_arcsec": 234.0,
+        "sigma_kms": 8.0,
+        "scale_arcsec": 77.0,
+        "core": 1.2,
+        "angles_deg": [
+          55.1,
+          6.5
+        ]
+      },
+      "models": {
+        "qumond": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": -0.04378255566149569,
+          "streaming_dex": -0.04465996010273221,
+          "refit_dex": -0.12557580952867176,
+          "known_pressure_dex": -0.12269617656241516,
+          "estimated_pressure_dex": -0.1251976109941958
+        },
+        "nfw_plus_baryons": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": 0.010130131102453532,
+          "streaming_dex": 0.010990877746986039,
+          "refit_dex": 0.002047350966238204,
+          "known_pressure_dex": 0.0013413619397514287,
+          "estimated_pressure_dex": 0.001999532444253216
+        },
+        "local_vector": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": -0.02394045660428734,
+          "streaming_dex": -0.0241862199600964,
+          "refit_dex": -0.05156138521684195,
+          "known_pressure_dex": -0.050730416175547965,
+          "estimated_pressure_dex": -0.05146250969842592
+        },
+        "smooth_null": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": 0.0,
+          "streaming_dex": 0.00046435282889967233,
+          "refit_dex": 0.033881186497907056,
+          "known_pressure_dex": 0.0319879265769204,
+          "estimated_pressure_dex": 0.03335281222370945
+        }
+      },
+      "qumond_minus_nfw": {
+        "force_dex": -0.053912686763949225,
+        "streaming_dex": -0.05565083784971825,
+        "refit_dex": -0.12762316049490996,
+        "known_pressure_dex": -0.12403753850216659,
+        "estimated_pressure_dex": -0.127197143438449
+      },
+      "qumond_minus_local": {
+        "force_dex": -0.01984209905720835,
+        "streaming_dex": -0.02047374014263581,
+        "refit_dex": -0.07401442431182981,
+        "known_pressure_dex": -0.0719657603868672,
+        "estimated_pressure_dex": -0.07373510129576988
+      },
+      "sector_qumond_minus_nfw": {
+        "positive_major_axis": {
+          "force_dex": -0.12306316677232765,
+          "response_dex": -0.12306316677232765,
+          "streaming_dex": -0.1266602507323542,
+          "aperture_dex": -0.10715010663892766,
+          "projected_dex": -0.1072215941317124,
+          "noiseless_dex": -0.10047632644602367,
+          "window_dex": -0.07021416948802728,
+          "masked_dex": -0.09654945805076609,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.003597083960026559,
+          "aperture_shift_dex": 0.01951014409342655,
+          "radial_shift_dex": -7.148749278473865e-05,
+          "instrument_window_shift_dex": 0.006745267685688727,
+          "noise_shift_dex": 0.03026215695799639,
+          "mask_shift_dex": -0.026335288562738812,
+          "net_shift_dex": 0.026513708721561557
+        },
+        "negative_major_axis": {
+          "force_dex": 0.0321526197355162,
+          "response_dex": 0.0321526197355162,
+          "streaming_dex": 0.03237410690214615,
+          "aperture_dex": 0.010675777467318404,
+          "projected_dex": 0.010755598974145464,
+          "noiseless_dex": 0.011983299935788727,
+          "window_dex": 0.0056411595777365875,
+          "masked_dex": 0.001189563675612404,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": 0.00022148716662995227,
+          "aperture_shift_dex": -0.021698329434827746,
+          "radial_shift_dex": 7.982150682706024e-05,
+          "instrument_window_shift_dex": 0.0012277009616432633,
+          "noise_shift_dex": -0.00634214035805214,
+          "mask_shift_dex": -0.0044515959021241835,
+          "net_shift_dex": -0.030963056059903793
+        },
+        "positive_minus_negative": {
+          "force_dex": -0.15521578650784384,
+          "response_dex": -0.15521578650784384,
+          "streaming_dex": -0.15903435763450036,
+          "aperture_dex": -0.11782588410624606,
+          "projected_dex": -0.11797719310585786,
+          "noiseless_dex": -0.1124596263818124,
+          "window_dex": -0.07585532906576387,
+          "masked_dex": -0.0977390217263785,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0038185711266565114,
+          "aperture_shift_dex": 0.0412084735282543,
+          "radial_shift_dex": -0.0001513089996117989,
+          "instrument_window_shift_dex": 0.005517566724045464,
+          "noise_shift_dex": 0.03660429731604853,
+          "mask_shift_dex": -0.02188369266061463,
+          "net_shift_dex": 0.05747676478146535
+        }
+      },
+      "sector_qumond_minus_local": {
+        "positive_major_axis": {
+          "force_dex": -0.03655484206842896,
+          "response_dex": -0.03655484206842896,
+          "streaming_dex": -0.03784525466199451,
+          "aperture_dex": -0.034071746497391975,
+          "projected_dex": -0.0341212686068425,
+          "noiseless_dex": -0.03210794171532083,
+          "window_dex": -0.020418424941303748,
+          "masked_dex": -0.03316152918666082,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0012904125935655486,
+          "aperture_shift_dex": 0.003773508164602535,
+          "radial_shift_dex": -4.952210945052826e-05,
+          "instrument_window_shift_dex": 0.0020133268915216718,
+          "noise_shift_dex": 0.011689516774017084,
+          "mask_shift_dex": -0.012743104245357073,
+          "net_shift_dex": 0.00339331288176814
+        },
+        "negative_major_axis": {
+          "force_dex": 0.010625581988393584,
+          "response_dex": 0.010625581988393584,
+          "streaming_dex": 0.010795706563950347,
+          "aperture_dex": 0.004966427155612907,
+          "projected_dex": 0.004998764164386271,
+          "noiseless_dex": 0.005301926655361555,
+          "window_dex": -0.0030942256732763296,
+          "masked_dex": -0.001041799910267649,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": 0.00017012457555676264,
+          "aperture_shift_dex": -0.00582927940833744,
+          "radial_shift_dex": 3.233700877336432e-05,
+          "instrument_window_shift_dex": 0.0003031624909752839,
+          "noise_shift_dex": -0.008396152328637885,
+          "mask_shift_dex": 0.0020524257630086806,
+          "net_shift_dex": -0.011667381898661233
+        },
+        "positive_minus_negative": {
+          "force_dex": -0.047180424056822545,
+          "response_dex": -0.047180424056822545,
+          "streaming_dex": -0.048640961225944856,
+          "aperture_dex": -0.03903817365300488,
+          "projected_dex": -0.039120032771228774,
+          "noiseless_dex": -0.037409868370682386,
+          "window_dex": -0.017324199268027418,
+          "masked_dex": -0.03211972927639317,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0014605371691223112,
+          "aperture_shift_dex": 0.009602787572939975,
+          "radial_shift_dex": -8.185911822389258e-05,
+          "instrument_window_shift_dex": 0.0017101644005463879,
+          "noise_shift_dex": 0.02008566910265497,
+          "mask_shift_dex": -0.014795530008365754,
+          "net_shift_dex": 0.015060694780429373
+        }
+      }
+    },
+    "5.0": {
+      "available": true,
+      "directory": "/gpfs/kjhan/RAR_QUMOND/analysis/ddo52_field_pair_1767166",
+      "common": {
+        "weighting": "natural",
+        "seed": 521501,
+        "noise_sha256": "5a222ed62f98daabf6b6d95048eabe5e0b1947a531a66412fe5a6a1a94c6fc44",
+        "response": 1.0,
+        "radial_kms": 5.0,
+        "cutoff_arcsec": 234.0,
+        "sigma_kms": 8.0,
+        "scale_arcsec": 77.0,
+        "core": 1.2,
+        "angles_deg": [
+          55.1,
+          6.5
+        ]
+      },
+      "models": {
+        "qumond": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": -0.04378255566149569,
+          "streaming_dex": -0.04465996010273221,
+          "refit_dex": -0.11602022036507098,
+          "known_pressure_dex": -0.11347095116821537,
+          "estimated_pressure_dex": -0.11567887290582468
+        },
+        "nfw_plus_baryons": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": 0.010130131102453532,
+          "streaming_dex": 0.010990877746986039,
+          "refit_dex": 0.004271024447363936,
+          "known_pressure_dex": 0.0036655773737483965,
+          "estimated_pressure_dex": 0.00419692802113758
+        },
+        "local_vector": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": -0.02394045660428734,
+          "streaming_dex": -0.0241862199600964,
+          "refit_dex": -0.06374371160068659,
+          "known_pressure_dex": -0.0626763732264739,
+          "estimated_pressure_dex": -0.06364158261132646
+        },
+        "smooth_null": {
+          "status": "complete",
+          "missing_arcsec": [],
+          "force_dex": 0.0,
+          "streaming_dex": 0.00046435282889967233,
+          "refit_dex": 0.02119995737241087,
+          "known_pressure_dex": 0.01997283898741975,
+          "estimated_pressure_dex": 0.020827892318611596
+        }
+      },
+      "qumond_minus_nfw": {
+        "force_dex": -0.053912686763949225,
+        "streaming_dex": -0.05565083784971825,
+        "refit_dex": -0.12029124481243492,
+        "known_pressure_dex": -0.11713652854196377,
+        "estimated_pressure_dex": -0.11987580092696226
+      },
+      "qumond_minus_local": {
+        "force_dex": -0.01984209905720835,
+        "streaming_dex": -0.02047374014263581,
+        "refit_dex": -0.05227650876438439,
+        "known_pressure_dex": -0.05079457794174147,
+        "estimated_pressure_dex": -0.05203729029449822
+      },
+      "sector_qumond_minus_nfw": {
+        "positive_major_axis": {
+          "force_dex": -0.12306316677232765,
+          "response_dex": -0.12306316677232765,
+          "streaming_dex": -0.1266602507323542,
+          "aperture_dex": -0.10715010663892766,
+          "projected_dex": -0.10707812760802338,
+          "noiseless_dex": -0.10029444549011002,
+          "window_dex": -0.06975942801201052,
+          "masked_dex": -0.10351804316572566,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.003597083960026559,
+          "aperture_shift_dex": 0.01951014409342655,
+          "radial_shift_dex": 7.197903090427893e-05,
+          "instrument_window_shift_dex": 0.006783682117913359,
+          "noise_shift_dex": 0.030535017478099502,
+          "mask_shift_dex": -0.033758615153715144,
+          "net_shift_dex": 0.01954512360660199
+        },
+        "negative_major_axis": {
+          "force_dex": 0.0321526197355162,
+          "response_dex": 0.0321526197355162,
+          "streaming_dex": 0.03237410690214615,
+          "aperture_dex": 0.010675777467318404,
+          "projected_dex": 0.010596238027110405,
+          "noiseless_dex": 0.011949959266081223,
+          "window_dex": 0.005629645172070985,
+          "masked_dex": 0.02894977530917242,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": 0.00022148716662995227,
+          "aperture_shift_dex": -0.021698329434827746,
+          "radial_shift_dex": -7.953944020799852e-05,
+          "instrument_window_shift_dex": 0.0013537212389708175,
+          "noise_shift_dex": -0.006320314094010238,
+          "mask_shift_dex": 0.023320130137101436,
+          "net_shift_dex": -0.003202844426343776
+        },
+        "positive_minus_negative": {
+          "force_dex": -0.15521578650784384,
+          "response_dex": -0.15521578650784384,
+          "streaming_dex": -0.15903435763450036,
+          "aperture_dex": -0.11782588410624606,
+          "projected_dex": -0.11767436563513378,
+          "noiseless_dex": -0.11224440475619124,
+          "window_dex": -0.0753890731840815,
+          "masked_dex": -0.13246781847489808,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0038185711266565114,
+          "aperture_shift_dex": 0.0412084735282543,
+          "radial_shift_dex": 0.00015151847111227745,
+          "instrument_window_shift_dex": 0.005429960878942541,
+          "noise_shift_dex": 0.03685533157210974,
+          "mask_shift_dex": -0.05707874529081658,
+          "net_shift_dex": 0.022747968032945765
+        }
+      },
+      "sector_qumond_minus_local": {
+        "positive_major_axis": {
+          "force_dex": -0.03655484206842896,
+          "response_dex": -0.03655484206842896,
+          "streaming_dex": -0.03784525466199451,
+          "aperture_dex": -0.034071746497391975,
+          "projected_dex": -0.03402193609306037,
+          "noiseless_dex": -0.031982771789023645,
+          "window_dex": -0.02014833981952069,
+          "masked_dex": -0.03811887816383286,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0012904125935655486,
+          "aperture_shift_dex": 0.003773508164602535,
+          "radial_shift_dex": 4.9810404331607216e-05,
+          "instrument_window_shift_dex": 0.0020391643040367224,
+          "noise_shift_dex": 0.011834431969502957,
+          "mask_shift_dex": -0.01797053834431217,
+          "net_shift_dex": -0.0015640360954038979
+        },
+        "negative_major_axis": {
+          "force_dex": 0.010625581988393584,
+          "response_dex": 0.010625581988393584,
+          "streaming_dex": 0.010795706563950347,
+          "aperture_dex": 0.004966427155612907,
+          "projected_dex": 0.004934233397731247,
+          "noiseless_dex": 0.005303666897009562,
+          "window_dex": -0.003066989696485667,
+          "masked_dex": 0.013255615130248866,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": 0.00017012457555676264,
+          "aperture_shift_dex": -0.00582927940833744,
+          "radial_shift_dex": -3.219375788166001e-05,
+          "instrument_window_shift_dex": 0.0003694334992783155,
+          "noise_shift_dex": -0.00837065659349523,
+          "mask_shift_dex": 0.016322604826734533,
+          "net_shift_dex": 0.0026300331418552814
+        },
+        "positive_minus_negative": {
+          "force_dex": -0.047180424056822545,
+          "response_dex": -0.047180424056822545,
+          "streaming_dex": -0.048640961225944856,
+          "aperture_dex": -0.03903817365300488,
+          "projected_dex": -0.038956169490791615,
+          "noiseless_dex": -0.03728643868603321,
+          "window_dex": -0.017081350123035022,
+          "masked_dex": -0.051374493294081724,
+          "response_shift_dex": 0.0,
+          "pressure_shift_dex": -0.0014605371691223112,
+          "aperture_shift_dex": 0.009602787572939975,
+          "radial_shift_dex": 8.200416221326723e-05,
+          "instrument_window_shift_dex": 0.001669730804758407,
+          "noise_shift_dex": 0.020205088562998186,
+          "mask_shift_dex": -0.0342931431710467,
+          "net_shift_dex": -0.004194069237259179
+        }
+      }
+    }
+  },
+  "changes_from_zero": {
+    "-5.0": {
+      "models": {
+        "qumond": {
+          "force_dex": 0.0,
+          "streaming_dex": 0.0,
+          "refit_dex": -0.02465788354390408,
+          "known_pressure_dex": -0.023966455424256572,
+          "estimated_pressure_dex": -0.024705499351200255
+        },
+        "nfw_plus_baryons": {
+          "force_dex": 0.0,
+          "streaming_dex": 0.0,
+          "refit_dex": -0.014592711315830731,
+          "known_pressure_dex": -0.014357895206355109,
+          "estimated_pressure_dex": -0.014500757259504726
+        },
+        "local_vector": {
+          "force_dex": 0.0,
+          "streaming_dex": 0.0,
+          "refit_dex": 0.013181883855033494,
+          "known_pressure_dex": 0.012887858527079743,
+          "estimated_pressure_dex": 0.01307632940877046
+        },
+        "smooth_null": {
+          "force_dex": 0.0,
+          "streaming_dex": 0.0,
+          "refit_dex": 0.011579091024100263,
+          "known_pressure_dex": 0.011106143979346506,
+          "estimated_pressure_dex": 0.011562311009134962
+        }
+      },
+      "qumond_minus_nfw": {
+        "force_dex": 0.0,
+        "streaming_dex": 0.0,
+        "refit_dex": -0.010065172228073349,
+        "known_pressure_dex": -0.009608560217901463,
+        "estimated_pressure_dex": -0.010204742091695529
+      },
+      "qumond_minus_local": {
+        "force_dex": 0.0,
+        "streaming_dex": 0.0,
+        "refit_dex": -0.037839767398937574,
+        "known_pressure_dex": -0.036854313951336315,
+        "estimated_pressure_dex": -0.037781828759970715
+      },
+      "sectors": {
+        "sector_qumond_minus_nfw": {
+          "positive_major_axis": {
+            "masked_dex": -0.09654945805076609,
+            "change_from_zero_dex": -0.0030923616662568154
+          },
+          "negative_major_axis": {
+            "masked_dex": 0.001189563675612404,
+            "change_from_zero_dex": -0.012448003517684936
+          },
+          "positive_minus_negative": {
+            "masked_dex": -0.0977390217263785,
+            "change_from_zero_dex": 0.00935564185142812
+          }
+        },
+        "sector_qumond_minus_local": {
+          "positive_major_axis": {
+            "masked_dex": -0.03316152918666082,
+            "change_from_zero_dex": -0.0019458332010827695
+          },
+          "negative_major_axis": {
+            "masked_dex": -0.001041799910267649,
+            "change_from_zero_dex": -0.0062769705409529974
+          },
+          "positive_minus_negative": {
+            "masked_dex": -0.03211972927639317,
+            "change_from_zero_dex": 0.004331137339870228
+          }
+        }
+      }
+    },
+    "5.0": {
+      "models": {
+        "qumond": {
+          "force_dex": 0.0,
+          "streaming_dex": 0.0,
+          "refit_dex": -0.015102294380303305,
+          "known_pressure_dex": -0.014741230030056784,
+          "estimated_pressure_dex": -0.01518676126282914
+        },
+        "nfw_plus_baryons": {
+          "force_dex": 0.0,
+          "streaming_dex": 0.0,
+          "refit_dex": -0.012369037834704999,
+          "known_pressure_dex": -0.012033679772358141,
+          "estimated_pressure_dex": -0.012303361682620362
+        },
+        "local_vector": {
+          "force_dex": 0.0,
+          "streaming_dex": 0.0,
+          "refit_dex": 0.00099955747118885,
+          "known_pressure_dex": 0.0009419014761538058,
+          "estimated_pressure_dex": 0.0008972564958699136
+        },
+        "smooth_null": {
+          "force_dex": 0.0,
+          "streaming_dex": 0.0,
+          "refit_dex": -0.001102138101395922,
+          "known_pressure_dex": -0.0009089436101541448,
+          "estimated_pressure_dex": -0.0009626088959628909
+        }
+      },
+      "qumond_minus_nfw": {
+        "force_dex": 0.0,
+        "streaming_dex": 0.0,
+        "refit_dex": -0.002733256545598306,
+        "known_pressure_dex": -0.002707550257698643,
+        "estimated_pressure_dex": -0.0028833995802087786
+      },
+      "qumond_minus_local": {
+        "force_dex": 0.0,
+        "streaming_dex": 0.0,
+        "refit_dex": -0.016101851851492155,
+        "known_pressure_dex": -0.01568313150621059,
+        "estimated_pressure_dex": -0.016084017758699054
+      },
+      "sectors": {
+        "sector_qumond_minus_nfw": {
+          "positive_major_axis": {
+            "masked_dex": -0.10351804316572566,
+            "change_from_zero_dex": -0.010060946781216384
+          },
+          "negative_major_axis": {
+            "masked_dex": 0.02894977530917242,
+            "change_from_zero_dex": 0.015312208115875081
+          },
+          "positive_minus_negative": {
+            "masked_dex": -0.13246781847489808,
+            "change_from_zero_dex": -0.025373154897091466
+          }
+        },
+        "sector_qumond_minus_local": {
+          "positive_major_axis": {
+            "masked_dex": -0.03811887816383286,
+            "change_from_zero_dex": -0.0069031821782548075
+          },
+          "negative_major_axis": {
+            "masked_dex": 0.013255615130248866,
+            "change_from_zero_dex": 0.008020444499563517
+          },
+          "positive_minus_negative": {
+            "masked_dex": -0.051374493294081724,
+            "change_from_zero_dex": -0.014923626677818325
+          }
+        }
+      }
+    }
+  }
+}
