@@ -1,0 +1,3 @@
+FDM 512 cubed reader and one accepted, adiabatic gas+wave step at z99. Original L8 band-limited Fourier fields. Uniform fixed mesh, no collisionless particles or star formation. CPU-only FFT Poisson and wave solver; 32 MPI ranks, 320 GiB allocation.
+noutput=1, aout=1.1, tout=1e100, foutput=fbackup=1e9, so zero expected snapshots and backups.
+Effective namelist=/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_reader_1767472/effective.nml. Free bytes=184122815283200.

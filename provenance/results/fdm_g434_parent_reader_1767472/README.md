@@ -1,0 +1,5 @@
+# Native FDM parent initial step
+
+Grammar 1767472 completed a 32-rank native lagRamses initial-condition read, distributed Fourier Poisson solve, and one accepted gas and Schrödinger step on the fixed 512 cubed Group 434 grid. The run uses the original L8 Fourier modes resampled at L9. The measured wave mass is 0.843486665482 in code units versus the expected 0.843486666667, a relative difference of 1.40449e-9. The reported gas mass residual is zero. The two elapsed intervals are identical at 0.0017817397024916283 in the native supercomoving clock. The maximum wave density is 1.0512 in box units. The run completed in 74 seconds with no snapshots or backups.
+
+This test demonstrates initialization and one adiabatic evolution interval of the full common-phase wave. It does not demonstrate that a later nonlinear wave retains the initial sampling accuracy, nor does it test star formation or feedback. A longer early-time parent calculation must monitor the wave spectrum and use an intentional final checkpoint.

@@ -1,0 +1,7 @@
+# Eight-rank aggregate tree validation
+
+Grammar build 1767495 passed the Pop III and existing particle-list unit tests after introducing the bounded aggregate audit. Grammar job 1767501 ran the same eight-rank loaded-black-hole fixture twice with the experimental append ordering. One accepted gas and gravity step produced two tree rebuilds. One run wrote the original full particle records and the second wrote only aggregate records. Both completed without snapshots or backups.
+
+The first rebuild preserved 3069 particles, including 960 CDM particles and 2109 sink-cloud samples. The second preserved 3107 particles, including 38 newly formed stars. Both independent modular fingerprints agree before and after each rebuild and agree with the hashes evaluated from the full records. The largest absolute mass change within either audited rebuild is 3.33e-16 in code units. All linked-list and free-slot conditions passed. At both post-rebuild stages, zero particles occupy a reception list, a level below levelmin, a grid outside their positions, a refined parent cell, or a rank inconsistent with `cmp_cpumap`.
+
+The aggregate hashes are a bounded check of the non-position state. They do not provide exact identity enumeration for a large run. The small full-record comparison establishes the hash implementation and the geometric checks for this fixture. The actual Group 434 zoom requires the same checks at its original particle count.
