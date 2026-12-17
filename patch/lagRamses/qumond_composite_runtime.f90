@@ -546,9 +546,34 @@ contains
     evolution_open=.false.
   end subroutine qumond_evolution_end
 
+  subroutine regrid_gas_inventory(mesh,inventory,scale)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(out)::inventory(nvar)
+    real(dp),optional,intent(out)::scale(nvar)
+    integer,parameter::block_size=256
+    integer::v,first,last,n
+    real(dp)::terms(block_size)
+    real(selected_real_kind(33))::local,local_scale
+    ! Millions of positive leaf masses accumulated in a single linear sum can
+    ! exceed the regrid conservation tolerance through rounding alone. Sum
+    ! short blocks in double precision and accumulate the blocks in extended
+    ! precision. The absolute inventory uses the same quadrature and ordering.
+    do v=1,nvar
+       local=0;local_scale=0
+       do first=1,mesh%n,block_size
+          last=min(first+block_size-1,mesh%n);n=last-first+1
+          terms(1:n)=uold(mesh%cell(first:last),v)*mesh%volume(first:last)
+          local=local+sum(terms(1:n))
+          if(present(scale))local_scale=local_scale+sum(abs(terms(1:n)))
+       enddo
+       inventory(v)=composite_global_sum(partition,real(local,dp))
+       if(present(scale))scale(v)=composite_global_sum(partition,real(local_scale,dp))
+    enddo
+  end subroutine regrid_gas_inventory
+
   subroutine qumond_regrid_endpoint()
     real(dp),allocatable :: bh_velocity(:,:)
-    integer::lev,created,destroyed,v,export_status
+    integer::lev,created,destroyed,export_status
     integer(i8b)::previous_leaves,new_leaves
     real(dp),allocatable::before_cells(:,:)
     character(len=8)::export_env
@@ -565,10 +590,9 @@ contains
     do lev=nlevelmax-1,levelmin,-1
        call flag_fine(lev,1)
     enddo
-    do v=1,nvar
-       before(v)=composite_global_sum(partition,sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume))
-       scale(v)=composite_global_sum(partition,sum(abs(uold(qh_composite_mesh%cell,v))*qh_composite_mesh%volume))
-    enddo
+    call regrid_gas_inventory(qh_composite_mesh,before,scale)
+    if(.not.all(ieee_is_finite(before)).or..not.all(ieee_is_finite(scale)).or.before(1)<=0d0) &
+         call fail('invalid gas inventory before regrid')
     if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.false.)
     if(qh_sink_sources)bh_velocity=vsink(:nsink,:)
     created=0;destroyed=0
@@ -603,9 +627,7 @@ contains
     call restrict_gas_and_ghosts()
     call qumond_history_enter(1,levelmin)
     call build_runtime_mesh()
-    do v=1,nvar
-       after(v)=composite_global_sum(partition,sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume))
-    enddo
+    call regrid_gas_inventory(qh_composite_mesh,after)
     if(.not.all(ieee_is_finite(after)))call fail('nonfinite gas inventory after regrid')
     mass_error=abs(after(1)-before(1))/before(1)
     if(mass_error>1d-12)call fail('gas mass changed during regrid')

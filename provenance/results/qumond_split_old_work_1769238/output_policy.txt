@@ -1,0 +1,3 @@
+Conservative old-state gravity work experiment from verified step 810, uniform LLF slope zero. Original source mode and timestep cap retained.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/qumond_split_old_work_1769238/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=850
+No new simulation snapshots or backups; budget=1 GiB free_bytes=190015258755072.

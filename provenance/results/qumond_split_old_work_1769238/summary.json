@@ -1,0 +1,18 @@
+{
+  "native_exit": 0,
+  "first_step": 810,
+  "requested_steps": 40,
+  "receipts": 640,
+  "complete_receipts": true,
+  "negative_flux_events": 0,
+  "negative_split_events": 0,
+  "invalid_events": 0,
+  "minimum_split_thermal": 1.3835427787954575e-11,
+  "total_old_field_work": 8.686598961096488e-07,
+  "empty_stellar_roster": true,
+  "complete_mass_history": true,
+  "maximum_relative_mass_change": 9.992007221626409e-15,
+  "errors": [],
+  "passed": true,
+  "scope": "Fixed 256^3 source-enabled QUMOND parent, LLF slope zero, no new dumps. No AMR or formed galaxy validation."
+}

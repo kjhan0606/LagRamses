@@ -1,0 +1,2 @@
+Reproduce failed L13 first-step AMR remap with independent native mass diagnostics. Original conservation thresholds unchanged.
+Effective namelist=/gpfs/kjhan/RAR_QUMOND/runs/qumond_peak_l13_regrid_diag_1769117/effective.nml. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=1. No snapshots or backups. Free bytes=190066999689216; diagnostic budget 2 GiB.
