@@ -409,8 +409,16 @@ limits apply outside these conditions.
 Option `SNRT_CHIMES_PRIMORDIAL_IGM=4` is an experimental extension of mode
 1 for dark gas in 0.5--1 K. It retains the mode-1 low-density and
 primordial-composition limits, requires zero incident and emitted photons
-and zero dust, and requires H I optical depth of at least 100 at 13.6 eV
-across the cell. The hydrogen case-B rate and kinetic cooling use the
+and zero dust. For a cell treated as a homogeneous cube, the fraction
+of isotropically emitted ground-state recombination photons that can leave
+the cell is at most `min(1, 3/(2*tau_HI))`, with the optical depth evaluated
+at 13.6 eV. The 0.5--1 K threshold formulas give ground-to-excited rate and
+kinetic-cooling ratios below 0.17 at 1 K, decreasing towards lower
+temperature. Taking a conservative upper ratio of 0.5 and a declared 1%
+error budget for either missing ground-state coefficient gives
+`tau_HI >= 75`. This is a local cell-leakage bound under homogeneous-cell
+assumptions. Photons leaving one cell can be absorbed by its neighbors.
+The hydrogen case-B rate and kinetic cooling use the
 low-temperature shapes of [Seaton (1959), equations 36 and 52](https://doi.org/10.1093/mnras/119.2.81),
 with the ground-state contribution removed and both coefficients matched
 to the Hui--Gnedin values at 1 K. Compton exchange uses the actual gas

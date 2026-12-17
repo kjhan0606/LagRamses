@@ -15,6 +15,13 @@ module snrt_chimes
   real(c_double),parameter::chimes_min_temperature=10d0,subkelvin_min_temperature=.5d0
   real(c_double),parameter::helium_rate_min_temperature=3.162277660168379d0
   real(c_double),parameter::hi_cross_section_he_edge=1.239522243134448d-18
+  ! For uniform emission/opacity in a cube, escaping the cell is bounded
+  ! by min(1,3/(2*tau)). The 0.5--1 K Seaton ground-to-excited rate
+  ! and kinetic-cooling ratios are below 0.17 at the 1 K anchor and
+  ! decrease towards lower T. Allow a conservative ratio of 0.5 and
+  ! bound either missing direct-ground contribution by 1% of case B.
+  real(c_double),parameter::subkelvin_ground_ratio_bound=.5d0,subkelvin_case_b_error=.01d0
+  real(c_double),parameter::subkelvin_min_hi_tau=1.5d0*subkelvin_ground_ratio_bound/subkelvin_case_b_error
   ! Last local split timings; thread-private, never part of the physical state.
   real(c_double),public,save::chimes_last_split_wall(2)=0
 !$omp threadprivate(chimes_last_split_wall)
@@ -436,9 +443,10 @@ contains
     tmin=primordial_min_temperature
     if(present(primordial_subkelvin))then
        ! Below 1 K use only the dark, dust-free H case-B path. The ground
-       ! recombination continuum must be locally trapped.
+       ! recombination continuum must satisfy the local case-B error bound.
        if(primordial_subkelvin.and.allow_primordial.and..not.local_helium.and.zero_incident.and.controls(6)==0d0)then
-          if(controls(1)*controls(5)*old(neutral_h)*6.30d-18>=100d0)tmin=subkelvin_min_temperature
+          if(controls(1)*controls(5)*old(neutral_h)*6.30d-18>=subkelvin_min_hi_tau) &
+               tmin=subkelvin_min_temperature
        endif
     endif
     if(controls(2)<tmin)return

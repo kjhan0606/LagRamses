@@ -671,6 +671,18 @@ contains
          transition=.true.,primordial_igm=.true.)
     call expect(status==0.and.abs(temperature-full_temperature)<3d-8.and.abs(new(3)-full_hii)<1d-14, &
          'the dark receiver is continuous across 1 K',failures)
+    ! The local case-B error budget admits tau=75 and above, including
+    ! the cosmological receiver that had tau=99.903. Keep the rate itself.
+    ctl=[.0012861615490279705d0,.9957766333370611d0,1d0,3.3733768362978359d12, &
+         1.2332031250000100d22,0d0,1d0,0d0,.01d0]
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.,primordial_subkelvin=.true.)
+    call expect(status==0.and.temperature>=.5d0.and.all(nn==0d0).and.all(ee==0d0), &
+         'sub-kelvin receiver near the previous tau boundary advances',failures)
+    ctl(5)=75.01d0/(ctl(1)*old(2)*6.30d-18)
+    status=chimes_cell_band_cold_molecular(handle,mol,2,ctl,elements,old,alpha,n,e,temperature,new,nn,ee,ledger, &
+         transition=.true.,primordial_igm=.true.,primordial_subkelvin=.true.)
+    call expect(status==0,'sub-kelvin receiver inside the case-B error bound advances',failures)
     do reject=1,5
        ctl=[.00458293d0,.997676d0,1d0,dt,6.05907d21,0d0,1d0,0d0,.01d0]
        n=0;e=0
@@ -681,7 +693,7 @@ contains
        case(3)
           ctl(6)=1d-9
        case(4)
-          ctl(5)=ctl(5)/2d0
+          ctl(5)=74.99d0/(ctl(1)*old(2)*6.30d-18)
        case(5)
           ctl(2)=.49d0
        end select
