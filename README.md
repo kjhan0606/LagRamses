@@ -448,6 +448,12 @@ per-cell H/He state. The reader accepts both the new format and supported
 older padded files. Resuming a new M_N checkpoint requires a reader that
 supports the compact format.
 
+M_N transport normally replays the compact dual coefficients within a stage.
+If the rounded coefficients cannot reproduce a converged angular solution at
+the original normalized moment tolerance, retain its nonnegative angular
+samples in temporary per-stage storage on CPU or CUDA. These samples are
+released after transport; the FP64 checkpoint still stores only moments.
+
 For experimental CHIMES worker assignment comparisons,
 `SNRT_CHIMES_GPU_WORKER=thread0` permits only OpenMP worker 0 to submit
 reaction batches to CUDA; other workers compute chemistry on the CPU.

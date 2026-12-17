@@ -2703,6 +2703,72 @@
       "sha256": "1de86833579572e3fe83727abfbb85cfa805526b78090e755bcd8617d274271f"
     }
   },
+  "hii_cloud_stellar_tail_explicit_replay": {
+    "status": "STELLAR_TAIL_CPU_CUDA_REPLAY_REGRESSION_PASS",
+    "source_commit": "854cdedf",
+    "scope": "Actual source-bearing 48 pc M5 stellar cloud produced two normal-range, strongly anisotropic moment vectors whose compact replay failed. CPU and A40 live shared-stream CUDA reproduce these vectors through the accepted entropy distribution; long cloud evolution is pending.",
+    "diagnostic_jobs": [
+      1768981,
+      1769062,
+      1769094
+    ],
+    "original_cache_iteration_limit": 1024,
+    "bounded_iteration_trial": 4096,
+    "first_vector_uncached_iterations": 253,
+    "first_vector_old_cache_iterations": 1037,
+    "second_vector_wide_uncached_iterations": 2029,
+    "wide_logit_cached_trial_result": "4096-iteration exhaustion; no accepted stellar transport stage",
+    "normalized_moment_target": 2e-12,
+    "repair": "Retain converged nonnegative angular samples only when direct replay of rounded dual coefficients fails the normalized moment check; use a stage-local sparse map in transport. The GPU validates its compact replay and copies exceptional angular samples on the existing stream. The physical M5 entropy model and checkpoint moment representation are preserved.",
+    "actual_vector_verification_job": 498148,
+    "actual_gpu": "A40",
+    "gpu_full_and_sparse_max_normalized_errors": [
+      1.835626332121281e-12,
+      1.742357637922658e-12
+    ],
+    "gpu_replay_partitions": [
+      -1.0,
+      -1.0
+    ],
+    "cpu_dispatch_policy_regression": {
+      "path": "/gpfs/kjhan/LRD_JWST/.mn-stellar-tail-cuda-replay-9mhf3nmy/cpu-replay.log",
+      "sha256": "94ba5c5252b9aec8893b97cd1cc0272f0ceb79dcb8497b985a201a7301c9891f"
+    },
+    "gpu_actual_vector_regression": {
+      "path": "/gpfs/kjhan/LRD_JWST/.mn-stellar-tail-cuda-replay-9mhf3nmy/gpu-replay.log",
+      "sha256": "38c29618db9bfbedd2bcda5da0ef57afe1345f1bb1b37b1347ecaf728998d8fc"
+    },
+    "test_launch_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.mn-stellar-tail-cuda-replay-9mhf3nmy/launch.sha256",
+      "sha256": "2a2f7827edb1de45dcf900e5281e60ea76a2eedf3d376c7f1a4ccfd4b6f17e1b"
+    },
+    "first_vector_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-closure-replay-sps80i6l/evolution/run.log",
+      "sha256": "97bcfc8128ccaa3c17d44544366d74060f2c2b08150cd696cdd169afbef5137f"
+    },
+    "wide_logit_failure_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-wide-logit-i2hy3osh/evolution/run.log",
+      "sha256": "799b1ee4a87b23dcd0452b6b2e72108ece494ca5dd21515a81afc985b0d4ae57"
+    },
+    "full_dust_previous_run": {
+      "job": 1768550,
+      "result": "First fine level completed in 6600.356 s, then the previous 64-epsilon coarse entropy limiter rejected its step. Full dusty evolution remains pending with the 128-epsilon fix.",
+      "log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.stellar-hii-cloud-prepared-sjf7oy5r/evolution-first-retry/run.log",
+        "sha256": "b80b8f20d2f8dfaa5c036e71a7716722cf745d42edc394d47ee9b109c6133af9"
+      }
+    },
+    "continuing_zero_grain_job": 1769151,
+    "continuing_live_dust_job": 1769175,
+    "zero_grain_source_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-sparse-stage-_a51guy9/evolution.sha256",
+      "sha256": "308d5b49f1bdd733b03331689188f184b1aa2b194b7bbfecae7a599cfda04581"
+    },
+    "live_dust_source_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/evolution.sha256",
+      "sha256": "d5a10891dc661884dca15cc3dd23e1a4708228842db5d974e776b19dea39b8c2"
+    }
+  },
   "clean_cpu_mixed_amr_restart": {
     "status": "CLEAN_MIXED_AMR_RESTART_AGREEMENT",
     "grammar_job": 1764377,
