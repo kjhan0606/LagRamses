@@ -1,0 +1,7 @@
+g: MOC max order 11, sky fraction 0.5356
+r: MOC max order 11, sky fraction 0.5009
+z: MOC max order 11, sky fraction 0.5161
+Field and centre membership (all candidates) {('Hydra TR2', 1): 158, ('Hydra TR1', 1): 5, ('NGC 4636 TR1', 1): 76, ('Norma TR1', 0): 111}
+Priority centre coverage and retrieval status {('Hydra TR2', 1, 'downloaded'): 25, ('Hydra TR2', 1, 'unavailable'): 6, ('Hydra TR1', 1, 'downloaded'): 2, ('NGC 4636 TR1', 1, 'unavailable'): 7, ('NGC 4636 TR1', 1, 'downloaded'): 27, ('Norma TR1', 0, 'unavailable'): 33}
+Priority ring sample coverage {1: 67, 0: 33}
+HiPS coverage is approximate. No final galaxy eligibility is assigned.
