@@ -2978,6 +2978,17 @@
           "interpretation": "None of the synthetic positive-witness fixtures reproduces the exact new failure. Obtain the full transported vector before selecting a modified solver."
         }
       },
+      "near_boundary_solver_consultation": {
+        "model": "gpt-6-astra",
+        "q_goal": "Preserve the discrete M5 maximum-entropy closure, the existing relative moment tolerance and zeroth photon/energy conservation.",
+        "q_lean": "Use the current dual Newton fast path and apply a feasibility/entropy fallback only to failed receivers. No dimensional photon cutoff or blanket iteration increase.",
+        "diagnosis": "A normal-range amplitude does not explain failure after normalization. The full vector is needed to distinguish an ill-conditioned interior target, a boundary target exceeding finite dual representability, and a truly infeasible discrete moment target.",
+        "next_action": "Use the already running exact-vector capture. For the captured normalized 384-node target, establish nonnegative feasibility with unit normalization and the original 2e-12 harmonic residual. A separating certificate must exceed that tolerance before declaring infeasibility. If feasible but dual still fails, consider rank-revealing minimal-face constraints and primal maximum entropy; a sparse witness alone does not determine the entropy maximizer.",
+        "transport_witness": "An explicitly nonnegative angular distribution reconstructed from the actual conservative Euler update can initialize the primal solve without changing photons or moments. Use it as an entropy-solver bootstrap, not an unapproved different angular closure.",
+        "reference": "https://arxiv.org/abs/1306.2881",
+        "driver_disposition": "Adopt the exact-vector-first approach; the existing running capture and other comparison runs continue. Do not repeat the synthetic probes or start an additional cloud calculation.",
+        "review_limitation": "Reviewer reasoned from supplied numerical evidence because shell access was unavailable."
+      },
       "cpu_failure_vector_diagnostic": {
         "grammar_job": 1770099,
         "status": "PASS",
