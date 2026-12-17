@@ -1,0 +1,222 @@
+{
+  "windows_kpc": {
+    "P": [
+      [
+        5.25,
+        5.75
+      ],
+      [
+        0.2,
+        0.35
+      ]
+    ],
+    "Q": [
+      [
+        2.25,
+        2.75
+      ],
+      [
+        0.51,
+        0.74
+      ]
+    ]
+  },
+  "q0": 0.2,
+  "minimum_axis_ratio": 0.15931101656822103,
+  "acceleration_per_height_units": "(km/s)^2/kpc^2",
+  "top_boundary_kpc": 1.5,
+  "inclination_deg": 67.9,
+  "cotangent_squared_inclination": 0.16488301201476788,
+  "results": {
+    "nfw": {
+      "quadrature": {
+        "16x64": {
+          "windows": {
+            "P": {
+              "tracer_mass_msun": 1131149.7575014164,
+              "denominator_msun_kpc": 310097.23089561163,
+              "min_boundary_pressure_difference_fraction": 0.02278357094628195,
+              "total_from_pressure": 84.41086229273374,
+              "total_from_field": 84.37848008049663,
+              "baryonic_from_field": 26.07887979548593,
+              "pressure_excess": 58.331982497247814,
+              "field_excess": 58.29960028501071,
+              "log_density_quadrature_excess": 58.296885621495605
+            },
+            "Q": {
+              "tracer_mass_msun": 2163874.2293205806,
+              "denominator_msun_kpc": 1320397.131222412,
+              "min_boundary_pressure_difference_fraction": 0.3104094808428752,
+              "total_from_pressure": 300.21115290460455,
+              "total_from_field": 301.3292896678388,
+              "baryonic_from_field": 107.0329442915781,
+              "pressure_excess": 193.17820861302647,
+              "field_excess": 194.29634537626072,
+              "log_density_quadrature_excess": 193.56029548667527
+            }
+          },
+          "contrast": {
+            "pressure_excess": -134.84622611577865,
+            "field_excess": -135.99674509125,
+            "log_density_quadrature_excess": -135.26340986517965
+          },
+          "LOS_invariant_covariance_shift_to_zero": {
+            "fractional_vertical_variance_change": 0.35059414382869636,
+            "direction": "raise_to_zero",
+            "positive_covariance": true,
+            "fractional_planar_variance_change": 0.0578070184292142
+          }
+        },
+        "32x128": {
+          "windows": {
+            "P": {
+              "tracer_mass_msun": 1131139.3087349127,
+              "denominator_msun_kpc": 310094.3849738201,
+              "min_boundary_pressure_difference_fraction": 0.02278315871946649,
+              "total_from_pressure": 84.41056609783016,
+              "total_from_field": 84.37824154489586,
+              "baryonic_from_field": 26.07877830176008,
+              "pressure_excess": 58.331787796070074,
+              "field_excess": 58.299463243135776,
+              "log_density_quadrature_excess": 58.29674868909721
+            },
+            "Q": {
+              "tracer_mass_msun": 2163856.9011287247,
+              "denominator_msun_kpc": 1320386.6299154002,
+              "min_boundary_pressure_difference_fraction": 0.31041766159911005,
+              "total_from_pressure": 300.2083895469717,
+              "total_from_field": 301.3264164638613,
+              "baryonic_from_field": 107.03208291379883,
+              "pressure_excess": 193.17630663317283,
+              "field_excess": 194.29433355006248,
+              "log_density_quadrature_excess": 193.558293688643
+            }
+          },
+          "contrast": {
+            "pressure_excess": -134.84451883710275,
+            "field_excess": -135.9948703069267,
+            "log_density_quadrature_excess": -135.2615449995458
+          },
+          "LOS_invariant_covariance_shift_to_zero": {
+            "fractional_vertical_variance_change": 0.3505924938385839,
+            "direction": "raise_to_zero",
+            "positive_covariance": true,
+            "fractional_planar_variance_change": 0.05780674637387466
+          }
+        }
+      }
+    },
+    "qumond": {
+      "quadrature": {
+        "16x64": {
+          "windows": {
+            "P": {
+              "tracer_mass_msun": 2186201.7814895655,
+              "denominator_msun_kpc": 589145.7885934132,
+              "min_boundary_pressure_difference_fraction": 0.14539518532624499,
+              "total_from_pressure": 553.9666328292515,
+              "total_from_field": 554.3915125211051,
+              "baryonic_from_field": 59.44015213918129,
+              "pressure_excess": 494.5264806900701,
+              "field_excess": 494.9513603819238,
+              "log_density_quadrature_excess": 494.0150283256071
+            },
+            "Q": {
+              "tracer_mass_msun": 262054.2596828636,
+              "denominator_msun_kpc": 152613.4325993059,
+              "min_boundary_pressure_difference_fraction": 0.7437462485723364,
+              "total_from_pressure": 930.3938814106364,
+              "total_from_field": 959.6820559960522,
+              "baryonic_from_field": 144.76918929990413,
+              "pressure_excess": 785.6246921107322,
+              "field_excess": 814.9128666961481,
+              "log_density_quadrature_excess": 788.033370605403
+            }
+          },
+          "contrast": {
+            "pressure_excess": -291.0982114206621,
+            "field_excess": -319.96150631422427,
+            "log_density_quadrature_excess": -294.0183422797959
+          },
+          "LOS_invariant_covariance_shift_to_zero": {
+            "fractional_vertical_variance_change": 0.19611018255206542,
+            "direction": "raise_to_zero",
+            "positive_covariance": true,
+            "fractional_planar_variance_change": 0.03233523758595052
+          }
+        },
+        "32x128": {
+          "windows": {
+            "P": {
+              "tracer_mass_msun": 2186188.0787660605,
+              "denominator_msun_kpc": 589142.3318378567,
+              "min_boundary_pressure_difference_fraction": 0.14537056810214963,
+              "total_from_pressure": 553.9642923063757,
+              "total_from_field": 554.3895075011915,
+              "baryonic_from_field": 59.439868823790135,
+              "pressure_excess": 494.5244234825856,
+              "field_excess": 494.94963867740125,
+              "log_density_quadrature_excess": 494.0133459714633
+            },
+            "Q": {
+              "tracer_mass_msun": 262049.07855056995,
+              "denominator_msun_kpc": 152610.36545194234,
+              "min_boundary_pressure_difference_fraction": 0.7437498254074559,
+              "total_from_pressure": 930.3892170533254,
+              "total_from_field": 959.6775579760463,
+              "baryonic_from_field": 144.76813227998173,
+              "pressure_excess": 785.6210847733439,
+              "field_excess": 814.9094256960645,
+              "log_density_quadrature_excess": 788.0297869158437
+            }
+          },
+          "contrast": {
+            "pressure_excess": -291.09666129075833,
+            "field_excess": -319.9597870186633,
+            "log_density_quadrature_excess": -294.0164409443804
+          },
+          "LOS_invariant_covariance_shift_to_zero": {
+            "fractional_vertical_variance_change": 0.19611006371139136,
+            "direction": "raise_to_zero",
+            "positive_covariance": true,
+            "fractional_planar_variance_change": 0.03233521799114224
+          }
+        }
+      },
+      "fixed_QUMOND_tracer_stress_example": {
+        "P": {
+          "total_vertical_dispersion_kms": 8.731988784778121,
+          "total_local_LOS_invariant_covariance": {
+            "min_planar_variance_ratio": 0.9999745125252412,
+            "min_vertical_variance_ratio": 0.999370759413543,
+            "max_vertical_variance_ratio": 1.0001545791434021,
+            "positive_in_window": true
+          },
+          "nfw_total_vertical_dispersion_kms": 4.482274762609074,
+          "nfw_total_local_LOS_invariant_covariance": {
+            "min_planar_variance_ratio": 1.118989099677265,
+            "min_vertical_variance_ratio": 0.2491779222919323,
+            "max_vertical_variance_ratio": 0.2783422729649825,
+            "positive_in_window": true
+          }
+        },
+        "Q": {
+          "total_vertical_dispersion_kms": 8.174114339663074,
+          "total_local_LOS_invariant_covariance": {
+            "min_planar_variance_ratio": 0.9997170824457651,
+            "min_vertical_variance_ratio": 0.9925285305877523,
+            "max_vertical_variance_ratio": 1.0017158684256056,
+            "positive_in_window": true
+          },
+          "nfw_total_vertical_dispersion_kms": 5.117482309378826,
+          "nfw_total_local_LOS_invariant_covariance": {
+            "min_planar_variance_ratio": 1.0882901206902502,
+            "min_vertical_variance_ratio": 0.34586147186715194,
+            "max_vertical_variance_ratio": 0.46452870061384866,
+            "positive_in_window": true
+          }
+        }
+      }
+    }
+  }
+}
