@@ -2671,7 +2671,56 @@
     "run_log": "/gpfs/kjhan/LRD_JWST/.chimes-mode4-restart.Z0VrizBc/run.log",
     "run_log_sha256": "a1624d09640d685c24832c8fddb8950d8c1ed7b310085856aa06fa3008249e5f",
     "effective_namelist_sha256": "ef35a59f822888633562cb7119e39a4f5b0e14492f69b82b0b6304fb723275a2",
-    "output_dumps": 0
+    "output_dumps": 0,
+    "long_crossing_attempt": {
+      "job": 1762624,
+      "state": "FAILED",
+      "elapsed": "16:34:12",
+      "last_reported_coarse_step": 140,
+      "previous_step_138_rejection_crossed": true,
+      "rejected_receiver": {
+        "status": 2,
+        "aexp": 0.04100000000000033,
+        "nH_cm3": 0.0012861615490279705,
+        "gas_temperature_K": 0.9957766333370611,
+        "cell_width_cm": 1.23320312500001e+22,
+        "HI_edge_optical_depth": 99.90318769035383
+      },
+      "failure": "The optically thick sub-kelvin case-B admission required tau >= 100. No final checkpoint was written.",
+      "log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.chimes-mode4-crossing.lug5et_n/run.log",
+        "sha256": "a1077b77526357bb437e24844f6aaa4dddddb8831ca1296f74784ca8dad73be8"
+      }
+    },
+    "local_case_b_error_budget_fix": {
+      "status": "EXACT_MODE4_CASEB_PASS",
+      "job": 1767915,
+      "source_commit": "d02f1f40dd55690ea8015ae9ccb9bafbedd97d60",
+      "derived_minimum_HI_edge_optical_depth": 75,
+      "maximum_local_case_B_coefficient_relative_error": 0.01,
+      "new_temperature_K": 0.9961848558249007,
+      "relative_recombination_and_thermal_increment_sensitivity": [
+        0.009997900668774871,
+        8.089641791140235e-07
+      ],
+      "scope": "Native thermochemistry suite and exact recorded 157-species dark receiver, old rejection reproduced, positive candidate state and conserved budget. Bracket increased both sub-kelvin recombination rate and cooling coefficient by 1%; the production rates themselves are unchanged. A fresh cosmological continuation is unverified.",
+      "result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.mode4-caseb-budget-bEz2bMWt/comparison.json",
+        "sha256": "456e5f215b2c685b34614e29a87162e7e4c457affaed84908841925924633f7c"
+      },
+      "native_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.mode4-caseb-budget-bEz2bMWt/native-smoke.log",
+        "sha256": "98829bc7ce3ff7d012ed0216e107c3ef8cc9db913964597a4348792578d35780"
+      },
+      "build_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.mode4-caseb-budget-bEz2bMWt/binaries.sha256",
+        "sha256": "dde18d011e8342d30459b05d956096bb3a236af460237618e54520fd02a67d78"
+      },
+      "launch_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.mode4-caseb-budget-bEz2bMWt/launch.sha256",
+        "sha256": "eb201bde41d9bce93df29080d7fdf295d30628514d96cb241f585b7a64c15e58"
+      }
+    }
   },
   "snrt_compact_hdf5_exact_state_and_guard_validation": {
     "status": "compact_checkpoint_validation_pass",
