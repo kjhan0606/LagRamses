@@ -38,17 +38,20 @@ def read_files(root, ranks, exact=False):
                     raise ValueError('Malformed or duplicate linked-list record')
                 slot['list'] = list(map(int,fields[4:]))
             elif kind=='A' and not exact:
-                if len(fields) not in (21,23) or int(fields[3])!=rank or 'summary' in slot:
+                if len(fields) not in (21,23,24) or int(fields[3])!=rank or 'summary' in slot:
                     raise ValueError('Malformed or duplicate aggregate record')
                 slot['summary'] = list(map(int,fields[4:-7]))
                 slot['inventory'] = list(map(float,fields[-7:]))
             elif kind=='M' and not exact:
-                if len(fields)!=15 or int(fields[3])!=rank:
+                if len(fields) not in (15,16) or int(fields[3])!=rank:
                     raise ValueError('Malformed leaf-domain mismatch record')
-                slot.setdefault('mismatches',[]).append(dict(rank=rank,particle_id=int(fields[4]),
-                    level=int(fields[5]),point_owner=int(fields[6]),cell_map=int(fields[7]),
-                    cell_centre_owner=int(fields[8]),position=list(map(float,fields[9:12])),
-                    centre=list(map(float,fields[12:15]))))
+                coordinates=fields[-6:]
+                detail=dict(rank=rank,particle_id=int(fields[4]),level=int(fields[5]),
+                            point_owner=int(fields[6]),cell_map=int(fields[7]),cell_centre_owner=int(fields[8]),
+                            position=list(map(float,coordinates[:3])),centre=list(map(float,coordinates[3:])))
+                if len(fields)==16:
+                    detail['grid_map']=int(fields[9])
+                slot.setdefault('mismatches',[]).append(detail)
             else:
                 raise ValueError(f'Unexpected record {kind}')
     return records
@@ -85,13 +88,26 @@ def summarize(records, ranks, exact=False):
             if sum(categories)!=sum(counts) or not all(map(math.isfinite,inventory)):
                 failures.append(dict(sequence=sequence,stage=stage,category_counts=categories,listed=sum(counts)))
             names = ('below_levelmin','remote_list','outside_grid','refined_cell','wrong_domain')
-            if width==12:
+            if width in (12,13):
                 names += ('wrong_leaf_map','wrong_leaf_centre')
+            if width==13:
+                names += ('wrong_grid_map',)
             result.update(categories=dict(zip(('cdm','star','sink_cloud'),categories,strict=True)),
                           placement=dict(zip(names,placement,strict=True)),
                           mass=inventory[0],momentum=inventory[1:4],periodic_position_moment=inventory[4:])
             if stage=='after':
-                if width==12:
+                if width==13:
+                    details=[record for slot in slots.values() for record in slot.get('mismatches',[])]
+                    result['domain_mismatch_details']=details
+                    # Grid ownership is determined by the father-cell map and
+                    # the current linked-list domain. An unrefined cell may
+                    # map to another rank if it is subsequently refined.
+                    expected_detail=sum(min(128,max(s['summary'][9:13])) for s in slots.values())
+                    if len(details)<expected_detail or any(placement[:4]+placement[6:]):
+                        failures.append(dict(sequence=sequence,stage=stage,placement=result['placement']))
+                    if any(m.get('grid_map')!=m['rank'] or m['cell_map']!=m['cell_centre_owner'] for m in details):
+                        failures.append(dict(sequence=sequence,stage=stage,grid_domain_mismatch=True))
+                elif width==12:
                     details=[record for slot in slots.values() for record in slot.get('mismatches',[])]
                     result['domain_mismatch_details']=details
                     # Require the native leaf-cell map and centre owner to agree.

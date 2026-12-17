@@ -8421,7 +8421,7 @@ subroutine rar_sink_tree_audit(stage)
   integer(i8b),parameter::moduli(2)=[2147483647_i8b,2147483629_i8b]
   integer::counts(3),below,remote,outside,nonleaf,wrong_owner,nowner,owner_buffer(nvector),child,axis
   integer::leaf_map_errors,leaf_centre_errors,leaf_map_buffer(nvector),leaf_level_buffer(nvector),leaf_owner_buffer(nvector)
-  integer::cell,detail_count
+  integer::cell,detail_count,grid_map_errors,grid_map_buffer(nvector)
   integer(i8b)::particle_id_buffer(nvector)
   logical::summary,inside
   real(dp)::owner_position(nvector,ndim),leaf_position(nvector,ndim),dx,scale,skip_loc(3),position(3),centre(3)
@@ -8460,7 +8460,7 @@ subroutine rar_sink_tree_audit(stage)
   errors=0;dupgrid=0;duppart=0;listed=0
   fingerprint=0_i8b;counts=0;inventory=0d0
   below=0;remote=0;outside=0;nonleaf=0;wrong_owner=0;nowner=0
-  leaf_map_errors=0;leaf_centre_errors=0;detail_count=0
+  leaf_map_errors=0;leaf_centre_errors=0;grid_map_errors=0;detail_count=0
   scale=boxlen/dble(icoarse_max-icoarse_min+1)
   skip_loc=dble([icoarse_min,jcoarse_min,kcoarse_min])
   do lev=1,nlevelmax
@@ -8541,6 +8541,12 @@ subroutine rar_sink_tree_audit(stage)
                        owner_position(nowner,1:ndim)=modulo(xp(part,1:ndim),boxlen)
                        particle_id_buffer(nowner)=idp(part)
                        leaf_level_buffer(nowner)=lev
+                       ! The oct owner is the map of its father cell; the maps of
+                       ! its leaf cells describe ownership of possible child octs.
+                       grid_map_buffer(nowner)=-1
+                       if(father(grid)>0.and.father(grid)<=size(cpu_map))then
+                          if(son(father(grid))==grid)grid_map_buffer(nowner)=cpu_map(father(grid))
+                       endif
                        if(inside)then
                           child=1
                           do axis=1,3
@@ -8591,28 +8597,30 @@ subroutine rar_sink_tree_audit(stage)
   if(numbp_free>0.and.tailp_free/=last)nfree_errors=nfree_errors+1
   write(unit,'(a,1x,i0,1x,a,1x,9(i0,1x))') &
        'S',sequence,trim(stage),myid,npartmax,numbp_free,listed,free_seen,errors,dupgrid,duppart,nfree_errors
-  if(summary)write(unit,'(a,1x,i0,1x,a,1x,13(i0,1x),7(es25.16e3,1x))') &
+  if(summary)write(unit,'(a,1x,i0,1x,a,1x,14(i0,1x),7(es25.16e3,1x))') &
        'A',sequence,trim(stage),myid,fingerprint,counts,below,remote,outside,nonleaf,wrong_owner, &
-       leaf_map_errors,leaf_centre_errors,inventory
+       leaf_map_errors,leaf_centre_errors,grid_map_errors,inventory
   close(unit)
   deallocate(seen_grid,seen_part,seen_free)
 contains
   subroutine audit_owners()
     integer::i
-    ! Load balancing assigns leaf cells by their centres. A particle may
-    ! lie on a different side of a Hilbert boundary from its leaf centre.
-    ! Record both point and leaf classifications, and the actual cell map.
+    ! Load balancing places a complete oct according to its father cell.
+    ! The maps of unrefined cells are centre-based assignments for potential
+    ! future child octs, not the MPI owners of their current parent oct.
     call cmp_cpumap(owner_position,owner_buffer,nowner)
     call cmp_cpumap(leaf_position,leaf_owner_buffer,nowner)
     do i=1,nowner
        if(owner_buffer(i)/=myid)wrong_owner=wrong_owner+1
        if(leaf_map_buffer(i)/=myid)leaf_map_errors=leaf_map_errors+1
        if(leaf_owner_buffer(i)/=leaf_map_buffer(i))leaf_centre_errors=leaf_centre_errors+1
+       if(grid_map_buffer(i)/=myid)grid_map_errors=grid_map_errors+1
        if((owner_buffer(i)/=myid.or.leaf_map_buffer(i)/=myid.or. &
-            leaf_owner_buffer(i)/=leaf_map_buffer(i)).and.detail_count<128)then
-          write(unit,'(a,1x,i0,1x,a,1x,6(i0,1x),6(es25.16e3,1x))') &
+            leaf_owner_buffer(i)/=leaf_map_buffer(i).or.grid_map_buffer(i)/=myid).and.detail_count<128)then
+          write(unit,'(a,1x,i0,1x,a,1x,7(i0,1x),6(es25.16e3,1x))') &
                'M',sequence,trim(stage),myid,particle_id_buffer(i),leaf_level_buffer(i), &
-               owner_buffer(i),leaf_map_buffer(i),leaf_owner_buffer(i),owner_position(i,1:ndim),leaf_position(i,1:ndim)
+               owner_buffer(i),leaf_map_buffer(i),leaf_owner_buffer(i),grid_map_buffer(i), &
+               owner_position(i,1:ndim),leaf_position(i,1:ndim)
           detail_count=detail_count+1
        endif
     enddo
