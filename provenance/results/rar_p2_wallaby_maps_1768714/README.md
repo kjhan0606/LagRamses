@@ -1,0 +1,3 @@
+# Paper II WALLABY Pilot DR1 integrated H I maps
+
+Grammar job 1768714 completed in 3 minutes 24 seconds with exit code zero. The manifest records the public source-data plane, release-specific URI, file length and SHA-256 digest for each registered candidate. The retrieval downloaded all 350 integrated-intensity maps, totalling 6,235,200 bytes. The products remain at `/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_wallaby_maps_1768714/maps`. No spectra, velocity maps, channel cubes or model rotation profiles were downloaded. Artifact checksums passed verification. The archived manifest provides reproducible access to the public FITS maps. Map retrieval does not determine final galaxy eligibility.
