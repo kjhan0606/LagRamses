@@ -1,0 +1,7 @@
+5.0 true beams, 0 / 35 pass six; 35 supported
+median recovered minus truth (beams) -0.13480131788142113
+6.0 true beams, 15 / 35 pass six; 35 supported
+median recovered minus truth (beams) -0.07335350356522596
+8.0 true beams, 35 / 35 pass six; 35 supported
+median recovered minus truth (beams) 0.01932191878903211
+Conditional fixed-mask mocks only, not a survey selection function.
