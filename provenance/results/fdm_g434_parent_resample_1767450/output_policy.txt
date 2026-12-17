@@ -1,0 +1,1 @@
+L8 Fourier support sampled on L9 gas and wave grid. Eight GRAFIC fields, 4 GiB plus headers, free-space gate 6 GiB, available bytes 184173465698304. No new noise, particles, simulation steps, snapshots or backups.
