@@ -1748,7 +1748,8 @@ subroutine restore_poisson_hdf5()
   integer, allocatable :: chunk_igrids(:), chunk_fidx_offset(:)
   integer(i8b) :: i_global
   logical :: scalar_dset_exists, scalar_restored_any
-  integer :: h5err_scalar
+  logical :: fdm_re_exists, fdm_im_exists
+  integer :: h5err_scalar, h5err_fdm_re, h5err_fdm_im
 
   call title(nrestart, nchar)
   h5filename = 'output_'//trim(nchar)//'/data_'//trim(nchar)//'.h5'
@@ -1788,6 +1789,15 @@ subroutine restore_poisson_hdf5()
            scalar_dset_exists=scalar_dset_exists.and.h5err_scalar.eq.0
            scalar_restored_any=scalar_restored_any.or.scalar_dset_exists
         end if
+
+        if(use_fdm) then
+           call h5lexists_f(lvl_grp_id, 'psi_re', fdm_re_exists, h5err_fdm_re)
+           call h5lexists_f(lvl_grp_id, 'psi_im', fdm_im_exists, h5err_fdm_im)
+           if(.not.fdm_re_exists.or..not.fdm_im_exists.or.h5err_fdm_re/=0.or.h5err_fdm_im/=0)then
+              if(myid==1)write(*,*) 'ERROR: FDM streaming restore requires both wave/action fields on level ',ilevel
+              call hdf5_restart_abort
+           endif
+        endif
 
         ngrid_file_lvl = varcpu_ngrid_file(ilevel)
         chunk_size = min(1048576, ngrid_file_lvl)
@@ -1860,12 +1870,40 @@ subroutine restore_poisson_hdf5()
               end do
 !$OMP END PARALLEL DO
            end if
+           ! Both wave and HJM store their two state variables in these datasets.
+           ! Preserve the file-index mapping and the original representation.
+           if(use_fdm)then
+              call hdf5_read_dataset_chunk_dp(lvl_grp_id, 'psi_re', &
+                   pbuf_chunk, this_chunk * twotondim, i_global * int(twotondim, i8b))
+!$OMP PARALLEL DO PRIVATE(j,igrid_w,local_idx,ind) SCHEDULE(STATIC)
+              do j = 1, n_chunk_grids
+                 igrid_w = chunk_igrids(j)
+                 local_idx = chunk_fidx_offset(j)
+                 do ind = 1, twotondim
+                    psi_re(ICELL_OF(igrid_w,ind)) = pbuf_chunk((local_idx-1)*twotondim + ind)
+                 end do
+              end do
+!$OMP END PARALLEL DO
+              call hdf5_read_dataset_chunk_dp(lvl_grp_id, 'psi_im', &
+                   pbuf_chunk, this_chunk * twotondim, i_global * int(twotondim, i8b))
+!$OMP PARALLEL DO PRIVATE(j,igrid_w,local_idx,ind) SCHEDULE(STATIC)
+              do j = 1, n_chunk_grids
+                 igrid_w = chunk_igrids(j)
+                 local_idx = chunk_fidx_offset(j)
+                 do ind = 1, twotondim
+                    psi_im(ICELL_OF(igrid_w,ind)) = pbuf_chunk((local_idx-1)*twotondim + ind)
+                 end do
+              end do
+!$OMP END PARALLEL DO
+           endif
            i_global = i_global + int(this_chunk, i8b)
         end do
 
         deallocate(pbuf_chunk, chunk_igrids, chunk_fidx_offset)
         call hdf5_close_group(lvl_grp_id)
      end do
+
+     if(myid==1.and.use_fdm)write(*,*) 'FDM state restored through HDF5 streaming path'
 
      ! Free mapping arrays — no longer needed
      if(allocated(varcpu_grid_file_idx)) deallocate(varcpu_grid_file_idx)

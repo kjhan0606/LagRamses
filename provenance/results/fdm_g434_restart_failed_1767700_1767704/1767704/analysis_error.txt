@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767704/fdm_g434_parent_restart.py", line 58, in <module>
+    report=verify(representation,Path(args[0]))
+  File "/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767704/fdm_g434_parent_restart.py", line 28, in verify
+    report=verify_clock(log,count,start=steps,levelmin=level,representation=representation)
+  File "/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767704/fdm_g434_hjm_parent.py", line 25, in verify_clock
+    raise ValueError(f'Native HJM marker absent: {marker}')
+ValueError: Native HJM marker absent: Run completed

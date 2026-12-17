@@ -17,7 +17,8 @@ WAVE_FRACTION = 1-.0493017/.315
 def verify_clock(log, steps, start=0, levelmin=8, representation='hjm'):
     markers=('Run completed','FFT direct solve DONE','RAR_FDM_CLOCK_V1')
     if start:
-        markers+=('HDF5 AMR restore done.','HDF5 hydro restore done.','HDF5 poisson restore done.')
+        markers+=('HDF5 AMR restore done.','HDF5 hydro restore done.','HDF5 poisson restore done.',
+                  'HDF5: streaming restore with saved Hilbert ownership','FDM state restored through HDF5 streaming path')
     else:
         markers+=('IC/namelist omega_b consistent',)
     for marker in markers:

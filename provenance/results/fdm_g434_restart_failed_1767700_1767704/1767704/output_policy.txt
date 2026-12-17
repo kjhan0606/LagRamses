@@ -1,0 +1,3 @@
+Restart the verified z95 FDM wave adiabatic parent. Active fields and native representation match the earlier run.
+No new snapshots or backups; output_00001 links to validated prior checkpoint.
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767704/effective.nml free_bytes=185878148284416 budget_bytes=1073741824

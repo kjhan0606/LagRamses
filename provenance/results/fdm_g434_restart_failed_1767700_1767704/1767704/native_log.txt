@@ -1,0 +1,159 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =   32 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 12/17/26-06:57:40
+ patch dir    = ../patch/lagRamses
+ remote repo  = /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+ local branch = HEAD
+ last commit  = 4e1fa220c1bbdb92fccbd24a5a16ef0437cd8862
+  
+Radiation transport selector: none
+ Fine MG max iterations = 10
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3356 (nvar= 18)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Memory balance particle placement: exact linked-list mode
+ Fuzzy Dark Matter (FDM) enabled:
+   m_axion  = 1.000E-22 eV
+   courant  = 0.25
+   nrefine_dB=  4
+   hybrid   =F
+   outer wave provenance=F
+   dual soliton IC=F
+   split_order= 2 (Strang DKD)   
+   kinetic   = 0 (explicit subcyc)
+   cost_mode (deprecated alias)= 0
+   effective LB=memory
+   use_hjm   =F
+   refine matched=F
+   match aout=F
+   CN tolerance= 1.000E-10
+ Stellar feedback mode: legacy
+ Stellar IMF id: 2
+ Stellar population model id: 0
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   1.2000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: review_only_unresolved
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar terminal-fate policy is review-only; production admission is blocked
+ Hydro var indices:
+    ichem   =            6
+Physics switches: Haardt-Madau UV=F J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ K-section comm tree (non-ksection ordering):
+   nksec_levels  =  5
+   ksec_kmax     =  2
+   ksec_nbinodes =    63
+ HDF5 restore AMR: output_00001/data_00001.h5
+ Restarting at t=  -30.8590950728986       nstep_coarse=          21
+ HDF5: nlevelmax_file =           9
+ HDF5 level   1 total grids:          1
+ HDF5 level   2 total grids:          8
+ HDF5 level   3 total grids:         64
+ HDF5 level   4 total grids:        512
+ HDF5 level   5 total grids:       4096
+ HDF5 level   6 total grids:      32768
+ HDF5 level   7 total grids:     262144
+ HDF5 level   8 total grids:    2097152
+ ERROR: out of free grids, myid=           6  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=           1  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=           4  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=           8  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=           2  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          29  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          30  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          31  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          32  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=           3  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=           7  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          11  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=           5  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          16  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          12  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          14  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          10  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=           9  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          13  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          19  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          25  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          28  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          18  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          21  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          23  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          24  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          26  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          15  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          17  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          20  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          22  level=           8  cpu=
+          23
+ ERROR: out of free grids, myid=          27  level=           8  cpu=
+          23
+ --------------------------------------------------------------------
+
+     minimum       average       maximum  standard dev        std/av       %   rmn   rmx  TIMER
+       0.000     100.0    TOTAL

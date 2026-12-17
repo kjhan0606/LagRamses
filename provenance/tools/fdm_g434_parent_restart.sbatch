@@ -19,21 +19,32 @@ mode=${3:?gate or target}
 runner=provenance/tools/fdm_g434_parent_restart.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$runner")
 case "$representation" in
-  wave) parent=$base/runs/fdm_g434_parent_early_1767511; marker=FDM_GROUP434_L9_Z95_MEASURED; build=$base/builds/bimond_rational_1766507; mesh=9; ranks=32; output_budget=42949672960; estimate='31.2 GB';;
-  hjm) parent=$base/runs/fdm_g434_hjm_parent_1767621; marker=FDM_GROUP434_HJM_Z95_MEASURED; build=$base/builds/bimond_rational_1767608; mesh=8; ranks=8; output_budget=8589934592; estimate='3.9 GB';;
+  wave) parent=$base/runs/fdm_g434_parent_early_1767511; marker=FDM_GROUP434_L9_Z95_MEASURED; donor=$base/builds/bimond_rational_1766507; mesh=9; ranks=32; output_budget=42949672960; estimate='31.2 GB';;
+  hjm) parent=$base/runs/fdm_g434_hjm_parent_1767621; marker=FDM_GROUP434_HJM_Z95_MEASURED; donor=$base/builds/bimond_rational_1767608; mesh=8; ranks=8; output_budget=8589934592; estimate='3.9 GB';;
   *) exit 2;;
 esac
 test "$SLURM_NTASKS" = "$ranks"
 (cd "$parent"; grep -Fxq "$marker" COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256)
-(cd "$build"; grep -Fxq BUILD_COMPLETE COMPLETE; sha256sum -c --status payload.sha256)
-test "$(head -1 "$parent/executable_revision.txt" | sed 's/^commit //')" = "$(head -1 "$build/revision.txt" | sed 's/^commit //')"
-digest=$(awk '$2=="ramses_final3d"{print $1}' "$build/payload.sha256")
-grep -Fxq "$digest  $build/ramses_final3d" "$parent/inputs.sha256"
+(cd "$donor"; grep -Fxq BUILD_COMPLETE COMPLETE; sha256sum -c --status payload.sha256)
+test "$(head -1 "$parent/executable_revision.txt" | sed 's/^commit //')" = "$(head -1 "$donor/revision.txt" | sed 's/^commit //')"
+digest=$(awk '$2=="ramses_final3d"{print $1}' "$donor/payload.sha256")
+grep -Fxq "$digest  $donor/ramses_final3d" "$parent/inputs.sha256"
+case "$mode" in
+    gate) build_id=${4:?completed restart build};;
+    target) build_id=${5:?completed restart build};;
+    *) exit 2;;
+esac
+[[ $build_id =~ ^[0-9]+$ ]]
+build_root=$base/builds/fdm_g434_restart_$build_id
+build=$build_root/$representation
+(cd "$build_root"; grep -Fxq FDM_RESTART_BUILD_PAIR_VERIFIED COMPLETE; sha256sum -c --status artifacts.sha256)
+(cd "$build"; grep -Fxq FDM_RESTART_RELINK_VERIFIED COMPLETE; sha256sum -c --status payload.sha256; grep -Fxq "$donor" donor_path.txt)
+cmp "$build/donor_revision.txt" "$donor/revision.txt"
 case "$mode" in
   gate) steps=22; target=1.1; budget=1073741824; policy='No new snapshots or backups; output_00001 links to validated prior checkpoint.';;
   target)
     gate=$base/runs/fdm_g434_parent_restart_${4:?completed native restart gate}
-    (cd "$gate"; grep -Fxq FDM_GROUP434_RESTART_GATE_VERIFIED COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256; grep -Fxq "$representation" representation.txt)
+    (cd "$gate"; grep -Fxq FDM_GROUP434_RESTART_GATE_VERIFIED COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256; grep -Fxq "$representation" representation.txt; grep -Fxq "$build_id" build_id.txt)
     steps=128; target=0.011511148041794801; budget=$output_budget
     policy="One new final HDF5 snapshot at the matched Group 434 epoch a=0.011511148041794801, estimated $estimate; no backups.";;
   *) exit 2;;
@@ -48,7 +59,9 @@ printf '%s\n' "$rev" > revision.txt
 printf '%s\n' "$representation" > representation.txt
 printf '%s\n' "$mode" > mode.txt
 printf '%s\n' "$parent" > parent_path.txt
-cp "$build/revision.txt" executable_revision.txt
+printf '%s\n' "$build_id" > build_id.txt
+cp "$build/donor_revision.txt" executable_revision.txt
+cp "$build_root/revision.txt" restart_patch_revision.txt
 cp "$0" job.sbatch
 ln -s "$parent/ic$mesh" "ic$mesh"
 mkdir output_00001
@@ -65,8 +78,8 @@ git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 printf '%s\n' "Restart the verified z95 FDM $representation adiabatic parent. Active fields and native representation match the earlier run." "$policy" \
     "noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9 effective=$root/effective.nml free_bytes=$free budget_bytes=$budget" > output_policy.txt
 cat output_policy.txt
-sha256sum job.sbatch revision.txt representation.txt mode.txt parent_path.txt executable_revision.txt effective.nml output_policy.txt *.py \
-    "$parent/artifacts.sha256" "$build/ramses_final3d" > inputs.sha256
+sha256sum job.sbatch revision.txt representation.txt mode.txt parent_path.txt build_id.txt executable_revision.txt restart_patch_revision.txt effective.nml output_policy.txt *.py \
+    "$parent/artifacts.sha256" "$build_root/artifacts.sha256" "$build/ramses_final3d" > inputs.sha256
 if [[ $mode == target ]]; then sha256sum "$gate/artifacts.sha256" >> inputs.sha256; fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -74,7 +87,7 @@ export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1
 for key in ${!RAR_@}; do unset "$key"; done
-export RAR_FDM_CLOCK=1
+export RAR_FDM_CLOCK=1 RAR_HDF5_PRESERVE_HILBERT=1
 srun --mpi=pmi2 --ntasks="$ranks" --cpu-bind=cores "$build/ramses_final3d" effective.nml > run.log 2>&1
 shopt -s nullglob
 outputs=(output_[0-9]*)
