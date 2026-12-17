@@ -1,0 +1,6 @@
+Group 434 LCDM full-physics zoom from original z99 ICs to the exact QUMOND step 72 epoch.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_fullphysics_epoch_1767665/effective.nml
+noutput=1 aout=0.011511148041794801 z=85.872308163 tout=1e100
+nstepmax=32 is a fallback only. foutput=fbackup=1000000000. One final HDF5 snapshot, no backups.
+Estimated 25 to 30 GB from the sink-disabled matched-epoch run; allowed bytes=51539607552 free_bytes=185876705443840.
+Same stellar/AGN controls as the verified preflight, with active CDM particles. Dust and RT disabled.
