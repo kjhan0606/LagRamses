@@ -55,7 +55,7 @@ def main():
     plt.rcParams.update({'font.size':10,'axes.labelsize':10,'legend.fontsize':10,
                          'font.family':'serif','pdf.fonttype':42,'axes.linewidth':.8})
     fig,axes=plt.subplots(1,2,figsize=(7.0,3.0),sharex=True,sharey=True)
-    fig.subplots_adjust(left=.095,right=.985,bottom=.17,top=.985,wspace=0)
+    fig.subplots_adjust(left=.095,right=.965,bottom=.17,top=.95,wspace=0)
     for i,ax in enumerate(axes):
         for (family,label),color,style in zip(FAMILIES.items(),COLORS,('-','--',':')):
             angle=minimum[family][i]
@@ -73,6 +73,8 @@ def main():
         ax.set_xticks([0,.25,.5,.75,1]); ax.tick_params(direction='in',top=True,right=True)
         ax.set_xlabel('$d$ (kpc)')
     axes[0].set_ylabel(r'Threshold $q_{\rm g}$')
+    axes[0].set_xticklabels(['0','0.25','0.5','0.75','1'])
+    axes[0].xaxis.get_major_ticks()[-1].label1.set_visible(False)
     axes[1].legend(loc='lower right',frameon=False,handlelength=2.0)
     fig.savefig('halo_cone_threshold.pdf')
     fig.savefig('halo_cone_threshold.png',dpi=180)
