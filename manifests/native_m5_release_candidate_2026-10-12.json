@@ -3237,6 +3237,26 @@
     "comparison_runs": {
       "baseline_cpu": 1769151,
       "validation_only_cpu": 1769412,
+      "validation_only_result": {
+        "status": "SAME_REPORTED_CLOSURE_EXHAUSTION",
+        "grammar_job": 1769412,
+        "reference_job": 1769151,
+        "coarse_step": 2,
+        "level": 5,
+        "energy_group": 6,
+        "substep": 24,
+        "euler_stage": 2,
+        "identical_reported_failure_records": 3,
+        "elapsed_reference_seconds": 12687,
+        "elapsed_validation_only_seconds": 11411,
+        "elapsed_reduction_fraction": 0.10057539213368015,
+        "stellar_source_transaction_committed": false,
+        "log": {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-closure-validation-tr4_y5ax/evolution/run.log",
+          "sha256": "fd76486745a5798a7e763c66eb585d4f0171d8594647262f66f23d2463b988f5"
+        },
+        "interpretation": "Removing redundant material validation reproduced the exact reported failure signatures at the same Euler stage. The total wall time until that failure was reduced; this does not establish positive-source evolution or integrated completion speed."
+      },
       "combined_material_cpu": 1769436,
       "validation_input_inventory": {
         "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-closure-validation-tr4_y5ax/evolution.sha256",
