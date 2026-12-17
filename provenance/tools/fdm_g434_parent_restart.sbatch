@@ -14,15 +14,18 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?full analysis revision}
-representation=${2:?wave or hjm}
+representation=${2:?wave, hjm, or hjm9}
 mode=${3:?gate or target}
 runner=provenance/tools/fdm_g434_parent_restart.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$runner")
 case "$representation" in
   wave) parent=$base/runs/fdm_g434_parent_early_1767511; marker=FDM_GROUP434_L9_Z95_MEASURED; donor=$base/builds/bimond_rational_1766507; mesh=9; ranks=32; output_budget=42949672960; estimate='31.2 GB';;
   hjm) parent=$base/runs/fdm_g434_hjm_parent_1767621; marker=FDM_GROUP434_HJM_Z95_MEASURED; donor=$base/builds/bimond_rational_1767608; mesh=8; ranks=8; output_budget=8589934592; estimate='3.9 GB';;
+  hjm9) parent=$base/runs/fdm_g434_hjm_matched_mesh_1768094; marker=FDM_GROUP434_L9_HJM_Z95_MEASURED; donor=$base/builds/bimond_rational_1767608; mesh=9; ranks=32; output_budget=42949672960; estimate='31.2 GB';;
   *) exit 2;;
 esac
+native=$representation
+if [[ $representation == hjm9 ]]; then native=hjm; fi
 test "$SLURM_NTASKS" = "$ranks"
 (cd "$parent"; grep -Fxq "$marker" COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256)
 (cd "$donor"; grep -Fxq BUILD_COMPLETE COMPLETE; sha256sum -c --status payload.sha256)
@@ -36,7 +39,7 @@ case "$mode" in
 esac
 [[ $build_id =~ ^[0-9]+$ ]]
 build_root=$base/builds/fdm_g434_restart_$build_id
-build=$build_root/$representation
+build=$build_root/$native
 (cd "$build_root"; grep -Fxq FDM_RESTART_BUILD_PAIR_VERIFIED COMPLETE; sha256sum -c --status artifacts.sha256)
 (cd "$build"; grep -Fxq FDM_RESTART_RELINK_VERIFIED COMPLETE; sha256sum -c --status payload.sha256; grep -Fxq "$donor" donor_path.txt)
 cmp "$build/donor_revision.txt" "$donor/revision.txt"
@@ -69,9 +72,9 @@ for file in COMPLETE data_00001.h5 info_00001.txt; do ln -s "$parent/output_0000
 sed -e 's/^ nrestart=0$/ nrestart=1/' -e "s/^ nstepmax=128$/ nstepmax=$steps/" \
     -e "s/^ aout=0.010416666666666666$/ aout=$target/" \
     -e '/^ outformat=/a\ informat="hdf5"' "$parent/effective.nml" > effective.nml
-for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.false.' 'poisson=.true.' 'sink=.false.' 'rt=.false.' 'use_fdm=.true.' 'use_mond=.false.' 'use_fftw=.true.' "levelmin=$mesh" "levelmax=$mesh" 'nrestart=1' "nstepmax=$steps" 'noutput=1' "aout=$target" 'match_aout=.true.' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'cooling=.false.' 'metal=.false.' 'agn=.false.' 'dust_mass_enabled=.false.'; do grep -Fxq " $setting" effective.nml; done
-if [[ $representation == wave ]]; then grep -Fxq ' fdm_use_hjm=.false.' effective.nml; else grep -Fxq ' fdm_use_hjm=.true.' effective.nml; grep -Fxq ' fdm_hjm_qp=.true.' effective.nml; fi
-for name in fdm_g434_parent_restart fdm_g434_hjm_parent fdm_g434_parent_early fdm_g434_phase_resolution qumond_parent_spectra lcdm_g434_music_replay analyze_qumond_spherical_reference fdm_timestep_convergence; do
+for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.false.' 'poisson=.true.' 'sink=.false.' 'rt=.false.' 'use_fdm=.true.' 'use_mond=.false.' 'use_fftw=.true.' "levelmin=$mesh" "levelmax=$mesh" 'nrestart=1' "nstepmax=$steps" 'noutput=1' "aout=$target" 'match_aout=.true.' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'cooling=.false.' 'metal=.false.' 'agn=.false.' 'dust_mass_enabled=.false.' 'abort_on_mg_nonconvergence=.true.'; do grep -Fxq " $setting" effective.nml; done
+if [[ $native == wave ]]; then grep -Fxq ' fdm_use_hjm=.false.' effective.nml; else grep -Fxq ' fdm_use_hjm=.true.' effective.nml; grep -Fxq ' fdm_hjm_qp=.true.' effective.nml; fi
+for name in fdm_g434_parent_restart fdm_g434_hjm_matched_mesh fdm_g434_hjm_parent fdm_g434_parent_early fdm_g434_phase_resolution qumond_parent_spectra lcdm_g434_music_replay analyze_qumond_spherical_reference fdm_timestep_convergence; do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
@@ -108,6 +111,15 @@ else
         source=$base/initial_conditions/fdm_g434_parent_ic_1767429
         srun --ntasks=1 --cpus-per-task=2 env -u LD_LIBRARY_PATH "$py" -B fdm_g434_parent_early.py output_00002/data_00002.h5 "$source/ic" 21 "$target" > wave.json
         products+=(wave.json)
+    elif [[ $representation == hjm9 ]]; then
+        wave=$base/runs/fdm_g434_parent_restart_1767746
+        coarse=$base/analysis/fdm_g434_z86_compare_1767748
+        (cd "$wave"; grep -Fxq FDM_GROUP434_Z86_RESTART_MEASURED COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256)
+        (cd "$coarse"; grep -Fxq FDM_GROUP434_Z86_HJM_WAVE_COMPARED COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256)
+        srun --ntasks=1 --cpus-per-task=2 env -u LD_LIBRARY_PATH "$py" -B fdm_g434_hjm_matched_mesh.py \
+            output_00002/data_00002.h5 "$wave/output_00002/data_00002.h5" "$coarse/comparison.json" "$wave/run.log" --start 21 > comparison.json
+        sha256sum "$wave/artifacts.sha256" "$coarse/artifacts.sha256" >> inputs.sha256
+        products+=(comparison.json)
     fi
     products+=(output_00002/{COMPLETE,data_00002.h5,info_00002.txt})
     complete=FDM_GROUP434_Z86_RESTART_MEASURED

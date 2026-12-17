@@ -19,13 +19,15 @@ def verify(representation,parent,target=None,snapshot=None):
     hd=header(parent)
     level=int(hd['levelmin'])
     steps=int(hd['nstep_coarse'])
-    if level!=(8 if representation=='hjm' else 9) or steps!=21:
+    expected_level = {'hjm': 8, 'hjm9': 9, 'wave': 9}[representation]
+    native_representation = 'hjm' if representation == 'hjm9' else representation
+    if level != expected_level or steps != 21:
         raise ValueError('Expected the registered z95 checkpoint')
     np.testing.assert_allclose([hd['aexp'],hd['omega_m'],hd['omega_b']],[1/96,.315,.0493017],rtol=2e-7)
     log=Path('run.log').read_text(errors='replace')
     final=header(snapshot) if snapshot else None
     count=int(final['nstep_coarse'])-steps if final else 1
-    report=verify_clock(log,count,start=steps,levelmin=level,representation=representation)
+    report=verify_clock(log,count,start=steps,levelmin=level,representation=native_representation)
     first=next(row for row in log.splitlines() if 'RAR_FDM_CLOCK_V1' in row)
     begin=float(first.split('RAR_FDM_CLOCK_V1',1)[1].split()[5])
     np.testing.assert_allclose(begin,hd['time'],atol=1.e-12,rtol=1.e-12)
@@ -34,9 +36,10 @@ def verify(representation,parent,target=None,snapshot=None):
         np.testing.assert_allclose([final['aexp'],final['omega_m'],final['omega_b']],
                                    [target,hd['omega_m'],hd['omega_b']],rtol=1.e-10)
         report['final_header']=final
-        if representation=='hjm':
-            values=field(snapshot,('psi_re','psi_im'),256)
-            gas=field(snapshot,('uold_1',),256,group='hydro')[0]
+        if native_representation == 'hjm':
+            mesh = 2**level
+            values=field(snapshot,('psi_re','psi_im'),mesh)
+            gas=field(snapshot,('uold_1',),mesh,group='hydro')[0]
             rho,action=values
             if min(rho.min(),gas.min())<=0 or not np.isfinite(action).all():
                 raise ValueError('Invalid parent density or action')
