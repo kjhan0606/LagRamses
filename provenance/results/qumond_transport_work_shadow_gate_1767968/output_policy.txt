@@ -1,0 +1,3 @@
+Read-only gravity-work shadow, gate; real parent source mode and timestep cap retained.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/qumond_transport_work_shadow_1767968/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=312
+No new simulation snapshots or backups; budget=1 GiB free_bytes=185873165451264.

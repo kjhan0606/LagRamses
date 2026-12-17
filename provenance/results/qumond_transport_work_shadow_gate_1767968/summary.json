@@ -1,0 +1,21 @@
+{
+  "mode": "gate",
+  "status": "completed_without_native_negative_energy",
+  "native_exit_code": 0,
+  "steps": [
+    {
+      "step": 311,
+      "ranks": 16,
+      "complete": true,
+      "negative_flux": 0,
+      "negative_split": 0,
+      "recovered": 0,
+      "floor": 0,
+      "minimum0": 4.461063059758891e-12,
+      "minimumf": 4.579065955844778e-12,
+      "minimums": 4.579085775487983e-12,
+      "global_kicked_cfl_upper_bound": 0.003168330302736432
+    }
+  ],
+  "sampled_cells": []
+}
