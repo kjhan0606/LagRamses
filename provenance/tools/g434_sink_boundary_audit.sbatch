@@ -34,7 +34,7 @@ cp "$build/ramses_final3d" .
 cp -r "$donor"/{ic3,ic4,ssp} .
 cp "$donor/allow/effective.nml" parent.nml
 git -C "$repo" show "$revision:provenance/tools/lcdm_g434_seed_pair.py" > prepare.py
-git -C "$repo" show "$revision:provenance/tools/g434_sink_tree_audit.py" > analyze.py
+git -C "$repo" show "$revision:provenance/tools/g434_sink_boundary_analyze.py" > analyze.py
 python3 -EB prepare.py > effective_paths.txt
 for ranks in 1 8; do
   for mode in old new; do

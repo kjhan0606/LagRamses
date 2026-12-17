@@ -1,0 +1,445 @@
+{
+  "cases": {
+    "r1_old": [
+      {
+        "sequence": 1,
+        "particles_by_type": {
+          "0": 960,
+          "2": 4218
+        },
+        "exact_before_after": false,
+        "periodic_equivalent_before_after": true,
+        "below_levelmin_or_reception": 0
+      },
+      {
+        "sequence": 2,
+        "particles_by_type": {
+          "0": 960,
+          "1": 38,
+          "2": 4218
+        },
+        "exact_before_after": false,
+        "periodic_equivalent_before_after": true,
+        "below_levelmin_or_reception": 0
+      }
+    ],
+    "r1_new": [
+      {
+        "sequence": 1,
+        "particles_by_type": {
+          "0": 960,
+          "2": 4218
+        },
+        "exact_before_after": false,
+        "periodic_equivalent_before_after": true,
+        "below_levelmin_or_reception": 0
+      },
+      {
+        "sequence": 2,
+        "particles_by_type": {
+          "0": 960,
+          "1": 38,
+          "2": 4218
+        },
+        "exact_before_after": false,
+        "periodic_equivalent_before_after": true,
+        "below_levelmin_or_reception": 0
+      }
+    ],
+    "r8_old": [
+      {
+        "sequence": 1,
+        "particles_by_type": {
+          "0": 960,
+          "2": 4218
+        },
+        "exact_before_after": false,
+        "periodic_equivalent_before_after": true,
+        "below_levelmin_or_reception": 0
+      },
+      {
+        "sequence": 2,
+        "particles_by_type": {
+          "0": 960,
+          "1": 38,
+          "2": 4218
+        },
+        "exact_before_after": false,
+        "periodic_equivalent_before_after": true,
+        "below_levelmin_or_reception": 0
+      }
+    ],
+    "r8_new": [
+      {
+        "sequence": 1,
+        "particles_by_type": {
+          "0": 960,
+          "2": 4218
+        },
+        "exact_before_after": false,
+        "periodic_equivalent_before_after": true,
+        "below_levelmin_or_reception": 0
+      },
+      {
+        "sequence": 2,
+        "particles_by_type": {
+          "0": 960,
+          "1": 38,
+          "2": 4218
+        },
+        "exact_before_after": false,
+        "periodic_equivalent_before_after": true,
+        "below_levelmin_or_reception": 0
+      }
+    ]
+  },
+  "old_new_comparisons": {
+    "r1_sequence1": {
+      "dm_star_count": 960,
+      "max_abs_position_code": 0.0,
+      "max_abs_velocity_code": 0.0,
+      "max_abs_mass_code": 0.0,
+      "exact_multiset_match_all_types": true
+    },
+    "r1_sequence2": {
+      "dm_star_count": 998,
+      "max_abs_position_code": 0.0,
+      "max_abs_velocity_code": 0.0,
+      "max_abs_mass_code": 0.0,
+      "exact_multiset_match_all_types": true
+    },
+    "r8_sequence1": {
+      "dm_star_count": 960,
+      "max_abs_position_code": 0.0,
+      "max_abs_velocity_code": 0.0,
+      "max_abs_mass_code": 0.0,
+      "exact_multiset_match_all_types": true
+    },
+    "r8_sequence2": {
+      "dm_star_count": 998,
+      "max_abs_position_code": 1.1102230246251565e-16,
+      "max_abs_velocity_code": 1.8905775382715984e-18,
+      "max_abs_mass_code": 0.0,
+      "exact_multiset_match_all_types": false
+    }
+  },
+  "cloud_stats": {
+    "r1_old_sequence1_sink-1": {
+      "count": 2109,
+      "ranks": [
+        1
+      ],
+      "position_min": [
+        0.010000000000000009,
+        0.010000000000000009,
+        0.010000000000000009
+      ],
+      "position_max": [
+        0.9855859369543032,
+        0.9855859369543032,
+        0.9855859369543032
+      ]
+    },
+    "r1_old_sequence1_sink-2": {
+      "count": 2109,
+      "ranks": [
+        1
+      ],
+      "position_min": [
+        0.30468749563442543,
+        0.30468749563442543,
+        0.30468749563442543
+      ],
+      "position_max": [
+        0.6953125043655746,
+        0.6953125043655746,
+        0.6953125043655746
+      ]
+    },
+    "r1_old_sequence2_sink-1": {
+      "count": 2109,
+      "ranks": [
+        1
+      ],
+      "position_min": [
+        0.0099992188819337,
+        0.009999999260561825,
+        0.009999999260561781
+      ],
+      "position_max": [
+        0.9879655734218866,
+        0.9879663538005148,
+        0.9879663538005147
+      ]
+    },
+    "r1_old_sequence2_sink-2": {
+      "count": 2109,
+      "ranks": [
+        1
+      ],
+      "position_min": [
+        0.32373083631936134,
+        0.32373083631936056,
+        0.3237308363193601
+      ],
+      "position_max": [
+        0.6762691636801148,
+        0.6762691636801139,
+        0.6762691636801135
+      ]
+    },
+    "r1_new_sequence1_sink-1": {
+      "count": 2109,
+      "ranks": [
+        1
+      ],
+      "position_min": [
+        0.010000000000000009,
+        0.010000000000000009,
+        0.010000000000000009
+      ],
+      "position_max": [
+        0.9855859369543032,
+        0.9855859369543032,
+        0.9855859369543032
+      ]
+    },
+    "r1_new_sequence1_sink-2": {
+      "count": 2109,
+      "ranks": [
+        1
+      ],
+      "position_min": [
+        0.30468749563442543,
+        0.30468749563442543,
+        0.30468749563442543
+      ],
+      "position_max": [
+        0.6953125043655746,
+        0.6953125043655746,
+        0.6953125043655746
+      ]
+    },
+    "r1_new_sequence2_sink-1": {
+      "count": 2109,
+      "ranks": [
+        1
+      ],
+      "position_min": [
+        0.0099992188819337,
+        0.009999999260561825,
+        0.009999999260561781
+      ],
+      "position_max": [
+        0.9879655734218866,
+        0.9879663538005148,
+        0.9879663538005147
+      ]
+    },
+    "r1_new_sequence2_sink-2": {
+      "count": 2109,
+      "ranks": [
+        1
+      ],
+      "position_min": [
+        0.32373083631936134,
+        0.32373083631936056,
+        0.3237308363193601
+      ],
+      "position_max": [
+        0.6762691636801148,
+        0.6762691636801139,
+        0.6762691636801135
+      ]
+    },
+    "r8_old_sequence1_sink-1": {
+      "count": 2109,
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "position_min": [
+        0.010000000000000009,
+        0.010000000000000009,
+        0.010000000000000009
+      ],
+      "position_max": [
+        0.9855859369543032,
+        0.9855859369543032,
+        0.9855859369543032
+      ]
+    },
+    "r8_old_sequence1_sink-2": {
+      "count": 2109,
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "position_min": [
+        0.30468749563442543,
+        0.30468749563442543,
+        0.30468749563442543
+      ],
+      "position_max": [
+        0.6953125043655746,
+        0.6953125043655746,
+        0.6953125043655746
+      ]
+    },
+    "r8_old_sequence2_sink-1": {
+      "count": 2109,
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "position_min": [
+        0.009999218881933732,
+        0.009999999260561757,
+        0.009999999260561774
+      ],
+      "position_max": [
+        0.9879655734218866,
+        0.9879663538005147,
+        0.9879663538005147
+      ]
+    },
+    "r8_old_sequence2_sink-2": {
+      "count": 2109,
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "position_min": [
+        0.3237308363193609,
+        0.32373083631936067,
+        0.3237308363193608
+      ],
+      "position_max": [
+        0.6762691636801144,
+        0.6762691636801141,
+        0.6762691636801141
+      ]
+    },
+    "r8_new_sequence1_sink-1": {
+      "count": 2109,
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "position_min": [
+        0.010000000000000009,
+        0.010000000000000009,
+        0.010000000000000009
+      ],
+      "position_max": [
+        0.9855859369543032,
+        0.9855859369543032,
+        0.9855859369543032
+      ]
+    },
+    "r8_new_sequence1_sink-2": {
+      "count": 2109,
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "position_min": [
+        0.30468749563442543,
+        0.30468749563442543,
+        0.30468749563442543
+      ],
+      "position_max": [
+        0.6953125043655746,
+        0.6953125043655746,
+        0.6953125043655746
+      ]
+    },
+    "r8_new_sequence2_sink-1": {
+      "count": 2109,
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "position_min": [
+        0.009999218881933732,
+        0.009999999260561757,
+        0.009999999260561774
+      ],
+      "position_max": [
+        0.9879655734218866,
+        0.9879663538005147,
+        0.9879663538005147
+      ]
+    },
+    "r8_new_sequence2_sink-2": {
+      "count": 2109,
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "position_min": [
+        0.3237308363193609,
+        0.32373083631936067,
+        0.3237308363193608
+      ],
+      "position_max": [
+        0.6762691636801144,
+        0.6762691636801141,
+        0.6762691636801141
+      ]
+    }
+  },
+  "periodic_match_decimals": 12,
+  "limitations": [
+    "Periodic positions are matched to 1e-12 box length; masses and velocities match bitwise within each rebuild.",
+    "Two loaded sinks only; no fresh seeding, merger or restart."
+  ]
+}
