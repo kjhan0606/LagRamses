@@ -1,0 +1,3 @@
+Fixed Plummer source, periodic QUMOND stencil compared with analytic isolated spherical field.
+Three uniform grids, zero simulation snapshots or backups, CSV/JSON and logs only.
+free_bytes=184202456727552
