@@ -1224,6 +1224,61 @@
             "dust_temperature_axis_minimum_k": 1.0,
             "below_grid_interpolator_behavior": "Clamp to the first tabulated value. The dust-temperature axis does not extend the gas reaction or cooling axes."
           },
+          "cold_entry_replay": {
+            "status": "REPRODUCED_HYDRO_COLD_ENTRY",
+            "checkpoint_job": 1764156,
+            "historical_control_job": 1764162,
+            "matched_trace_job": 1767902,
+            "scope": "Step-400 checkpoint, original reference objects including its six overridden dark-step objects and only a diagnostic AMR-step relink. Both control and trace reject status 52 at step 405. The earlier trace variant omitted the six original overridden objects and failed before this point.",
+            "rejected_cell_count": 48,
+            "cold_first_observed_after": "Godunov hydrodynamic update",
+            "representative_cell_temperature_before_after_K": [
+              218.70126185641706,
+              5.504621736674744
+            ],
+            "representative_density_ratio": 0.9830912957594208,
+            "representative_thermal_energy_density_ratio": 0.02480807033761253,
+            "representative_heat_capacity_density_ratio": 0.9856365335533673,
+            "minimum_temperature_by_stage": [
+              {
+                "stage": "pre_hydro",
+                "K": 92.8468973138948,
+                "cold_cells": 0
+              },
+              {
+                "stage": "post_hydro",
+                "K": 5.503809764085947,
+                "cold_cells": 48
+              },
+              {
+                "stage": "post_regular_cooling",
+                "K": 5.503809764085947,
+                "cold_cells": 48
+              },
+              {
+                "stage": "pre_dark_material",
+                "K": 5.503809764126065,
+                "cold_cells": 48
+              }
+            ],
+            "hydro_entropy_limiter_on_at_failure": false,
+            "result": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-exact-cold-a3LMKIP0/comparison.json",
+              "sha256": "8adce1870cb1fb956d7aff31a8b0ac5e649cc3371fa7290a0647cf00eab84fb7"
+            },
+            "link_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-exact-cold-a3LMKIP0/resolved-link-inputs.sha256",
+              "sha256": "05067c372f5a9898ca750b4271534c82d35e249cdd6a786c27bb35709e5222cb"
+            },
+            "original_overrides": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-exact-cold-a3LMKIP0/original-overrides.sha256",
+              "sha256": "cb41a8cddd3d2fc89660d1aeb2260bccb554e10c8584fd58875a5e329889001a"
+            },
+            "trace_log": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-exact-cold-a3LMKIP0/trace/run.log",
+              "sha256": "193c3b324eaf7bc2653cae6379609fd3709272fb3c2e3a1179a42639682320a3"
+            }
+          },
           "completed_snapshots": [],
           "result": {
             "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/cold-rejection.json",
