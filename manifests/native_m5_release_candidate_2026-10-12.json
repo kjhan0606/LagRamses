@@ -1436,10 +1436,104 @@
             "sha256": "41d75ac2a950ba7f724f9db2044e7ee2398cb38549a45f3660c02d156ed0a1f8"
           },
           "localized_refinement_comparison": {
-            "status": "INITIAL_AMR_MASS_ENERGY_PREFLIGHT_PASS_EVOLUTION_RUNNING",
+            "completed_measurement": {
+              "slurm_state": "COMPLETED",
+              "exit_code": "0:0",
+              "elapsed": "13:57:12",
+              "measurements": {
+                "age_myr": 0.10009087388864646,
+                "target_age_myr": 0.1,
+                "initial_gas_energy_erg": 1.0013763519587612e+51,
+                "final_gas_energy_erg": 1.9060922520010266e+50,
+                "gas_energy_excess_over_corner_ambient_erg": 1.8943321056677486e+50,
+                "corner_density_over_initial": 1.0,
+                "corner_internal_energy_density_relative_spread": 0.0,
+                "outward_momentum_in_box_face_layer_fraction": 0.0,
+                "outward_momentum_95pct_radius_pc": 27.03701166919155,
+                "mass_relative_residual": 3.1086244689504383e-15,
+                "kinetic_energy_erg": 1.7035106888954162e+50,
+                "thermal_energy_erg": 2.0258156310561048e+49,
+                "signed_radial_momentum_msun_km_s": 184949.78595627117,
+                "outward_radial_momentum_msun_km_s": 184949.7859562715,
+                "outward_momentum_fraction_by_level": {
+                  "level_5": 0.0,
+                  "level_6": 1.0
+                },
+                "net_vector_momentum_msun_km_s": [
+                  1.7653353282964208e-10,
+                  2.5892771606565308e-11,
+                  -2.1787704485379663e-11
+                ],
+                "max_density_over_initial": 5.054518869835912,
+                "min_internal_energy_code": 0.8549283438678685,
+                "run_max_dust_relative_residual": 5.097e-13
+              },
+              "matched_4pc_comparison": {
+                "age_myr": {
+                  "4pc": 0.10035118074245716,
+                  "2pc": 0.10009087388864646,
+                  "relative_change": -0.0025939590534441725
+                },
+                "outward_radial_momentum_msun_km_s": {
+                  "4pc": 180761.6509537166,
+                  "2pc": 184949.7859562715,
+                  "relative_change": 0.023169377909848965
+                },
+                "outward_momentum_95pct_radius_pc": {
+                  "4pc": 28.495613697550013,
+                  "2pc": 27.03701166919155,
+                  "relative_change": -0.05118689647606611
+                },
+                "gas_energy_excess_over_corner_ambient_erg": {
+                  "4pc": 1.6543035869952995e+50,
+                  "2pc": 1.8943321056677486e+50,
+                  "relative_change": 0.14509339190179182
+                },
+                "max_density_over_initial": {
+                  "4pc": 2.7432544729740664,
+                  "2pc": 5.054518869835912,
+                  "relative_change": 0.8425264296957895
+                }
+              },
+              "mechanical_128pc_comparison_to_2pc_ratio": 2.593386367937514,
+              "interpretation": "The 2 pc inner AMR and 4 pc thermal reference agree within 2.32 percent in outward momentum at approximately 100 kyr. The 95-percent momentum radius changes by -5.12 percent, gas energy excess by +14.51 percent and peak density by +84.25 percent. This quantifies numerical resolution sensitivity for one isolated blast reference. The discrepancy from the opt-in literature mechanical normalization persists; no universal physical recalibration follows from this experiment.",
+              "result": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/thermal-2pc-amr-01.json",
+                "sha256": "103994ec85e02fa16d6b9d07b9dd7687f1ff185465074cc3e22d963088d9b580"
+              },
+              "comparison": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/comparison-4pc-2pc.json",
+                "sha256": "0f6c8fc2c69cf6a8d12a0849bdd73af39a6dab87ae3048261d7993bc2f048529"
+              },
+              "figure": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/remnant-2pc-100kyr.png",
+                "sha256": "819f1df3ecb335ab70c9121844f127e438254ee7346b918756dd4c8d02b002fe"
+              },
+              "plot_script": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/plot-remnant-2pc.py",
+                "sha256": "770dafeb7a710207fa6df530a93be7c916ae2fc2fb9f5f1a314cd86c2d424522"
+              },
+              "snapshot_data": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/evolution/output_00001/data_00001.h5",
+                "sha256": "9d9da77f28ddafa1a04cf7ff91e3bbfb604309eb574c1bcbb057e395e31e13e6"
+              },
+              "snapshot_info": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/evolution/output_00001/info_00001.txt",
+                "sha256": "cbefb9772d2718921d17e439aa3a0308da4fbc402997c77429818ab97927b382"
+              },
+              "complete_marker": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/evolution/output_00001/COMPLETE",
+                "sha256": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a"
+              },
+              "run_log": {
+                "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/thermal-2pc-amr.log",
+                "sha256": "6de322337ea575b779375cd9f47ad9e7cb17c7b09fb13fb606392aa9d8f6d154"
+              }
+            },
+            "status": "COMPLETED_MATCHED_2PC_REFERENCE",
             "job": 1769300,
             "scope": "One bounded resolution comparison suggested by Astra, independent of the adoption of the existing opt-in literature closure. A 2 pc spherical refined region of radius 44 pc within the same 128 pc periodic domain retains the 4 pc exterior. The 8 pc cube reproduces the physical initial CIC pressure footprint of the 4 pc reference; ambient conditions, energy, dust, CHIMES and radial momentum measurement are matched. Compare at 100 kyr.",
-            "decision": "Retain the existing mechanical normalization pending this comparison and any later physical approval. This single calculation is not a prerequisite for unrelated RT and dust verification.",
+            "decision": "Retain the existing mechanical comparison normalization and its measured discrepancy pending any later physical calibration approval. This bounded resolution comparison is complete.",
             "requested_output_age_kyr": 100,
             "preflight_level6_grids": 8552,
             "initial_mass_code_reported": 2100000.0,
