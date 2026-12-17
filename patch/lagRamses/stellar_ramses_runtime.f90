@@ -95,6 +95,7 @@ module stellar_ramses_runtime
   logical, save :: sources_initialized = .false.
   integer, save :: initialization_ierr = 0
   logical, save :: lowz_table_floor_enabled = .false.
+  logical, save :: lowz_floor_notice_emitted = .false.
   real(stellar_dp), save :: lowz_table_min = 0d0
   character(len=1024), save :: loaded_yield_table_path = ''
   integer, save :: loaded_yield_table_rows = 0
@@ -336,27 +337,27 @@ contains
     lowz_table_floor_enabled=lowz_status==0.and.trim(lowz_env)=='1'
     if(lowz_table_floor_enabled)then
 #ifndef RAR_POPIII
-       ierr=191;initialization_ierr=ierr
+       ierr=191;initialization_ierr=ierr;lowz_table_floor_enabled=.false.
        if(myid==1)write(*,*) 'ERROR: low-Z floor requires the RAR_POPIII build'
        return
 #endif
        if(nrestart/=0.or..not.yield_table%high_mass_ready.or..not.allocated(yield_table%hm_z))then
-          ierr=192;initialization_ierr=ierr
+          ierr=192;initialization_ierr=ierr;lowz_table_floor_enabled=.false.
           if(myid==1)write(*,*) 'ERROR: low-Z diagnostic requires a fresh run and high-mass grid'
           return
        endif
        if(size(yield_table%hm_z)==0)then
-          ierr=193;initialization_ierr=ierr
+          ierr=193;initialization_ierr=ierr;lowz_table_floor_enabled=.false.
           if(myid==1)write(*,*) 'ERROR: empty metallicity grid for low-Z diagnostic'
           return
        endif
        lowz_table_min=minval(yield_table%hm_z)
        if(.not.ieee_is_finite(lowz_table_min).or.lowz_table_min<=0d0)then
-          ierr=194;initialization_ierr=ierr
+          ierr=194;initialization_ierr=ierr;lowz_table_floor_enabled=.false.
           if(myid==1)write(*,*) 'ERROR: invalid metallicity grid for low-Z diagnostic'
           return
        endif
-       if(myid==1)write(*,*) 'RAR_LOWZ_TABLE_FLOOR_ENABLED_V1',lowz_table_min
+       if(myid==1)write(*,'(a,1x,es24.16)') 'RAR_LOWZ_TABLE_FLOOR_ENABLED_V1',lowz_table_min
     endif
 
     sources_initialized=.true.
@@ -812,7 +813,12 @@ contains
     population%birth_metallicity = zp(ipart)
     if(lowz_table_floor_enabled.and.population%birth_metallicity>0d0.and. &
          population%birth_metallicity<lowz_table_min)then
-       if(myid==1)write(*,*) 'RAR_LOWZ_TABLE_FLOOR_APPLIED_V1',zp(ipart),lowz_table_min
+!$omp critical(rar_lowz_first_notice)
+       if(myid==1.and..not.lowz_floor_notice_emitted)then
+          write(*,'(a,2(1x,es24.16))') 'RAR_LOWZ_TABLE_FLOOR_APPLIED_V1',zp(ipart),lowz_table_min
+          lowz_floor_notice_emitted=.true.
+       endif
+!$omp end critical(rar_lowz_first_notice)
        population%birth_metallicity=lowz_table_min
     endif
     population%birth_mass_fraction = 0.0d0

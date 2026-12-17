@@ -36,7 +36,9 @@ git -C "$repo" show "$revision:tests/load_balance/test_particle_tree_append.f90"
 cmp patch/lagRamses/amr_index.h "$donor/patch/lagRamses/amr_index.h"
 # Runtime source is deliberately recompiled from the recorded revision; the
 # donor source checksum is retained for a reviewer to inspect the difference.
-sha256sum "$objects/../patch/lagRamses/stellar_ramses_runtime.f90" > donor_runtime.sha256
+donor_runtime=$objects/../patch/lagRamses/stellar_ramses_runtime.f90
+printf '%s  %s\n' d46cce02e994c87726188a7eee84e8ba7bdf8baaa01bd5c57361759be00c08d7 "$donor_runtime" | sha256sum --strict --status -c
+sha256sum "$donor_runtime" > donor_runtime.sha256
 popdata=$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii_data.inc
 printf '%s  %s\n' e8c8a899a64f96af25f8a7d624a754f16f805d1244a1615b9a7fd1e4915ec641 "$popdata" | sha256sum --strict --status -c
 cmp patch/lagRamses/rar_popiii.inc "$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii.inc"
