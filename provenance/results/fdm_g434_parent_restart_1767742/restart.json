@@ -1,0 +1,44 @@
+{
+  "clock": {
+    "completed_coarse_steps": 50,
+    "levels": {
+      "8": {
+        "representation": "hjm",
+        "calls": 50,
+        "fdm_elapsed": 1.7012760082531133,
+        "gas_elapsed": 1.7012760082531133,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      }
+    },
+    "matched": true,
+    "mismatch_count": 0,
+    "first_mismatch": null
+  },
+  "max_wave_mass_error": 1.4041321438895693e-09,
+  "max_gas_mass_error": 1.77e-15,
+  "initial_header": {
+    "aexp": 0.010416666666666673,
+    "time": -30.85909507289857,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.0493017,
+    "nstep_coarse": 21.0,
+    "levelmin": 8.0
+  },
+  "final_header": {
+    "aexp": 0.011511148041794823,
+    "time": -29.15781906464546,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.0493017,
+    "nstep_coarse": 71.0,
+    "levelmin": 8.0
+  },
+  "min_dark_density": 0.6202396440596339,
+  "max_dark_density": 1.087267229964945,
+  "gas_contrast_rms": 0.04322977797684755,
+  "fdm_contrast_rms": 0.05795121469452341,
+  "hjm_cq_max": 0.028825442063258,
+  "volume_fraction_cq_over_0_03": 0.0,
+  "volume_fraction_cq_over_0_5": 0.0
+}

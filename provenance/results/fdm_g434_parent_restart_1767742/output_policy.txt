@@ -1,0 +1,3 @@
+Restart the verified z95 FDM hjm adiabatic parent. Active fields and native representation match the earlier run.
+One new final HDF5 snapshot at the matched Group 434 epoch a=0.011511148041794801, estimated 3.9 GB; no backups.
+noutput=1 aout=0.011511148041794801 tout=1e100 foutput=fbackup=1e9 effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767742/effective.nml free_bytes=185849811566592 budget_bytes=8589934592
