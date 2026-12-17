@@ -1,0 +1,1 @@
+Compact read-only registration analysis. No simulation, snapshots or backups.

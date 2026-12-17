@@ -1,0 +1,218 @@
+{
+  "grid": 256,
+  "initial_z99_peak": [
+    252,
+    254,
+    249
+  ],
+  "selected_z49_peak": [
+    250,
+    255,
+    248
+  ],
+  "z49_aexp": 0.02003385346593218,
+  "late_aexp": 0.04507886973042675,
+  "z49_tagged_fraction_in_two_cell_aperture": 0.9058715242638737,
+  "z49_global_invalid_tag_fraction_mass": 2.5095894983015726e-07,
+  "late_candidates": [
+    {
+      "late_rank": 1,
+      "late_cell": [
+        250,
+        255,
+        248
+      ],
+      "late_density_contrast": 9.173769888916084,
+      "nearest_z49_peak": [
+        250,
+        255,
+        248
+      ],
+      "nearest_z49_rank": 1,
+      "distance_from_previously_selected_z49_peak_cells": 0.0,
+      "nearest_z49_peak_is_previously_selected": true,
+      "late_to_nearest_z49_peak_cells": 0.0
+    },
+    {
+      "late_rank": 2,
+      "late_cell": [
+        127,
+        255,
+        247
+      ],
+      "late_density_contrast": 3.5234997265545713,
+      "nearest_z49_peak": [
+        124,
+        255,
+        247
+      ],
+      "nearest_z49_rank": 2,
+      "distance_from_previously_selected_z49_peak_cells": 126.00396819148197,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 3.0
+    },
+    {
+      "late_rank": 3,
+      "late_cell": [
+        118,
+        255,
+        247
+      ],
+      "late_density_contrast": 3.511520411805411,
+      "nearest_z49_peak": [
+        121,
+        255,
+        247
+      ],
+      "nearest_z49_rank": 3,
+      "distance_from_previously_selected_z49_peak_cells": 127.00393694685216,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 3.0
+    },
+    {
+      "late_rank": 4,
+      "late_cell": [
+        248,
+        122,
+        247
+      ],
+      "late_density_contrast": 3.145252461802995,
+      "nearest_z49_peak": [
+        248,
+        125,
+        247
+      ],
+      "nearest_z49_rank": 4,
+      "distance_from_previously_selected_z49_peak_cells": 126.01983970788092,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 3.0
+    },
+    {
+      "late_rank": 5,
+      "late_cell": [
+        248,
+        132,
+        247
+      ],
+      "late_density_contrast": 3.1372026058990627,
+      "nearest_z49_peak": [
+        248,
+        129,
+        247
+      ],
+      "nearest_z49_rank": 5,
+      "distance_from_previously_selected_z49_peak_cells": 126.01983970788092,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 3.0
+    },
+    {
+      "late_rank": 6,
+      "late_cell": [
+        250,
+        255,
+        115
+      ],
+      "late_density_contrast": 2.614790629658027,
+      "nearest_z49_peak": [
+        250,
+        255,
+        118
+      ],
+      "nearest_z49_rank": 6,
+      "distance_from_previously_selected_z49_peak_cells": 126.0,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 3.0
+    },
+    {
+      "late_rank": 7,
+      "late_cell": [
+        250,
+        255,
+        125
+      ],
+      "late_density_contrast": 2.578090646228934,
+      "nearest_z49_peak": [
+        250,
+        255,
+        122
+      ],
+      "nearest_z49_rank": 7,
+      "distance_from_previously_selected_z49_peak_cells": 126.0,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 3.0
+    },
+    {
+      "late_rank": 8,
+      "late_cell": [
+        131,
+        113,
+        247
+      ],
+      "late_density_contrast": 0.12125509762714368,
+      "nearest_z49_peak": [
+        121,
+        117,
+        247
+      ],
+      "nearest_z49_rank": 8,
+      "distance_from_previously_selected_z49_peak_cells": 173.36089524457353,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 10.770329614269007
+    },
+    {
+      "late_rank": 9,
+      "late_cell": [
+        110,
+        112,
+        247
+      ],
+      "late_density_contrast": 0.11997993821272718,
+      "nearest_z49_peak": [
+        121,
+        117,
+        247
+      ],
+      "nearest_z49_rank": 8,
+      "distance_from_previously_selected_z49_peak_cells": 173.36089524457353,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 12.083045973594572
+    },
+    {
+      "late_rank": 10,
+      "late_cell": [
+        109,
+        143,
+        248
+      ],
+      "late_density_contrast": 0.1197205251060645,
+      "nearest_z49_peak": [
+        114,
+        139,
+        248
+      ],
+      "nearest_z49_rank": 10,
+      "distance_from_previously_selected_z49_peak_cells": 166.90116836020053,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 6.4031242374328485
+    },
+    {
+      "late_rank": 11,
+      "late_cell": [
+        134,
+        143,
+        247
+      ],
+      "late_density_contrast": 0.1114090599496514,
+      "nearest_z49_peak": [
+        116,
+        138,
+        247
+      ],
+      "nearest_z49_rank": 9,
+      "distance_from_previously_selected_z49_peak_cells": 169.03845716285983,
+      "nearest_z49_peak_is_previously_selected": false,
+      "late_to_nearest_z49_peak_cells": 18.681541692269406
+    }
+  ],
+  "interpretation": "Nearest periodic density peaks are Eulerian geometric matches. The passive tag was measured only at z49. No late-time tagged mass fraction, complete Lagrangian catchment, collapsed galaxy, zoom contamination, or force convergence is established."
+}
