@@ -1437,6 +1437,13 @@
           },
           "localized_refinement_comparison": {
             "completed_measurement": {
+              "raw_output_retention": {
+                "status": "evaluated_raw_snapshot_removed",
+                "cleanup_manifest": {
+                  "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/evaluated-raw-cleanup-1769300.json",
+                  "sha256": "3fd02c5cdba0b82807cddc2f2afbda4aee20fc497a2e381895e34c4da68da267"
+                }
+              },
               "slurm_state": "COMPLETED",
               "exit_code": "0:0",
               "elapsed": "13:57:12",
