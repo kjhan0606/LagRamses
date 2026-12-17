@@ -3291,6 +3291,32 @@
         "interpretation": "Removing redundant material validation reproduced the exact reported failure signatures at the same Euler stage. The total wall time until that failure was reduced; this does not establish positive-source evolution or integrated completion speed."
       },
       "combined_material_cpu": 1769436,
+      "combined_material_result": {
+        "status": "CLOSURE_ITERATION_EXHAUSTION_AT_LATER_SUBSTEP",
+        "grammar_job": 1769436,
+        "elapsed": "03:45:26",
+        "coarse_step": 2,
+        "level": 5,
+        "energy_group": 6,
+        "rt_substep": 29,
+        "euler_stage": 2,
+        "reported_failed_columns": [
+          635,
+          2497,
+          2416
+        ],
+        "reported_M0": 6.443458564225496e-78,
+        "reported_max_abs_higher_moment": 1.626249823127009e-77,
+        "uncached_iterations": 4096,
+        "closure_reason": 4,
+        "stellar_source_transaction_committed": false,
+        "exact_moment_vector_logged": false,
+        "log": {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-material-fast-xo3qtvel/evolution/run.log",
+          "sha256": "746204a57bd9eb58e1672a56ee59c55abb8418cfcef45a981ff4808c8fed9cf6"
+        },
+        "interpretation": "The combined numerical optimization reached substep 29 (reference and validation-only substep 24) before nonconvergence in the same group and reported columns, with different input moments. Its wall time covers different work; whole-stage speed and source-bearing closure remain unverified."
+      },
       "validation_input_inventory": {
         "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-closure-validation-tr4_y5ax/evolution.sha256",
         "sha256": "b469cba540904722f03b17793c4330b262ee1c9e2c3ac0e609104e4a35b1f505"
