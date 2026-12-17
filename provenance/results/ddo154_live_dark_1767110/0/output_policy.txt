@@ -1,0 +1,4 @@
+Live isolated nfw gas first-step test. Fixed stars and spherical halo density, no fixed gas.
+noutput=1, aout=1.1, tout=1e100, foutput=1 after first coarse step, fbackup=1e9, no backups.
+One HDF5 snapshot at scale factor 1, estimated 0.50 GiB at 128 cubed, 4.0 GiB at 256 cubed; cap bytes 8589934592.
+IC storage cap bytes 536870912, free bytes 184312112611328, effective=/gpfs/kjhan/RAR_QUMOND/runs/ddo154_live_dark_1767110_0/effective.nml

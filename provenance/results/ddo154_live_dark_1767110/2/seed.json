@@ -1,0 +1,15 @@
+{
+  "model": "fdm",
+  "level": 8,
+  "mesh": 256,
+  "box_kpc": 20.0,
+  "gas_mass_msun": 319419241.8300441,
+  "wave_mass_code": 0.0022622014890311113,
+  "floor_mass_msun": 67.85238173216926,
+  "negative_rotation_candidate_mass_msun": 2370346.7303829584,
+  "input_mass_code": 0.00270233127281436,
+  "stellar_scale_height_code": 0.005222732313463027,
+  "time_unit_s": 3870767965518457.5,
+  "density_unit_cgs": 1e-24,
+  "length_unit_cm": 6.171355162982734e+22
+}
