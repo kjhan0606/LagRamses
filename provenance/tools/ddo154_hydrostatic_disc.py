@@ -139,7 +139,6 @@ def main(index,workers):
     invalid_mass = dv*gas_rho[active & (v2<0.)].sum()/obs_gas_mass
     mass_weighted_azimuth_error = np.sqrt(dv*np.sum(gas_rho*(gradAz+pressure_az)**2)/obs_gas_mass)
     ring_density = sample_rings(gas_rho,radii,ds)
-    ring_pressure = sample_rings(pressure,radii,ds)
     ring_v2 = sample_rings(v2[:,:,0],radii,ds)
     vc = ring_speeds(total,radii,KPC_CM,KPC/1.e3,dx=ds)
     vb = ring_speeds(bar,radii,KPC_CM,KPC/1.e3,dx=ds)
