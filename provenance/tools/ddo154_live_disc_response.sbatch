@@ -20,6 +20,8 @@ level=${2:-7}
 dark_job=${3:-1767047}
 qumond_job=${4:-1766980}
 qumond_verification=${5:-}
+flux=${6:-hllc}
+[[ "$flux" == hllc || "$flux" == llf ]]
 mesh=$((2**level))
 budget=$((2*1024**3))
 expected="0.45-0.50 GiB"
@@ -46,6 +48,12 @@ else
     (cd "$parent"; grep -Fxq "$marker" COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     receipt=$parent/artifacts.sha256
 fi
+if [[ "$flux" == llf ]]; then
+    [[ "$level" == 8 && "$task" != 2 ]]
+    llf_gate=$base/runs/ddo154_live_llf_gate_${7:?verified LLF positivity gate}
+    (cd "$llf_gate"; grep -Fxq DDO154_LIVE_LLF_GATE_MEASURED COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256)
+    grep -Fxq "$base/runs/ddo154_live_qumond_${qumond_job}" "$llf_gate/parent_path.txt"
+fi
 root=$base/runs/ddo154_live_disc_response_${SLURM_ARRAY_JOB_ID:?}_$task
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt "$((3*budget))"
@@ -66,11 +74,18 @@ sed -e 's/^ nstepmax=1$/ nstepmax=2000/' -e "s/^ tout=1.0d100$/ tout=$target/" \
 for line in cosmo=.false. hydro=.true. pic=.false. poisson=.true. static=.false. sink=.false. rt=.false. "levelmin=$level" "levelmax=$level" nstepmax=2000 noutput=1 aout=1.1 "tout=$target" foutput=1000000000 fbackup=1000000000 cooling=.false. metal=.false. t_star=0. eps_star=0. dust_mass_enabled=.false.; do
     grep -Fxq " $line" effective.nml
 done
-printf '%s\n' "Live $mesh cubed isolated disc, 20 Myr adiabatic response. Parent seed $parent." \
+if [[ "$flux" == llf ]]; then
+    sed -i -e "s/^ riemann='hllc'$/ riemann='llf'\\n slope_type=0/" effective.nml
+    for line in "riemann='llf'" slope_type=0 pressure_fix=.false. use_fftw=.true. abort_on_mg_nonconvergence=.true.; do
+        grep -Fxq " $line" effective.nml
+    done
+fi
+printf '%s\n' "Live $mesh cubed isolated disc, 20 Myr adiabatic response, $flux flux. Parent seed $parent." \
     "noutput=1, aout=1.1, tout=$target, foutput=fbackup=1e9, one final snapshot expected $expected, cap $budget bytes, no backups." \
     "effective=$root/effective.nml, available bytes=$free" > output_policy.txt
 cat output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt seed.json source_contract.json *_code.dat iorio.txt ic/ic_* provenance/tools/*.py "$build/ramses_final3d" "$receipt" > inputs.sha256
+if [[ "$flux" == llf ]]; then sha256sum "$llf_gate/artifacts.sha256" >> inputs.sha256; fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
@@ -82,6 +97,7 @@ if [[ "$task" == 2 ]]; then export RAR_FDM_CLOCK=1; fi
 srun --mpi=pmi2 --cpu-bind=cores "$build/ramses_final3d" effective.nml > run.log 2>&1
 for marker in 'Run completed' 'FFT direct solve DONE'; do grep -Fq "$marker" run.log; done
 if grep -Eiq 'ERROR:|FATAL:|Aborting|failed to converge|NaN/Inf detected|NaN detected|FDM WARNING' run.log; then exit 1; fi
+if [[ "$flux" == llf ]] && grep -Eiq 'eint_min=[[:space:]]*-' run.log; then exit 1; fi
 shopt -s nullglob
 outputs=(output_[0-9]*)
 backups=(backup_[0-9]*)
