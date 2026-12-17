@@ -2600,6 +2600,40 @@
     },
     "open_result": "Actual star formation, the source-lit HII region and its time sequence have not yet been measured. The prepared cloud is an internal reference problem, not a calibrated star-formation or production-opacity model."
   },
+  "hii_cloud_dust_cuda_initial_step_comparison": {
+    "status": "HII_CLOUD_DUST_CUDA_MATCHED_REFERENCE_PASS",
+    "syntax_job": 498115,
+    "source_commit": "37eebb14ddfec1acf84370a7d41e51a7fe2cf20f",
+    "scope": "Same 48 pc cloud and source-dark shortened initial step, same A100 node, same clean CUDA-capable executable, MPI4/OpenMP4 and CPU CHIMES chemistry. Native M5 transport remains OpenMP in both lanes. The paired change is SNRT_DUST_BACKEND=openmp versus cuda, with actual device IR absorption/scattering and dust material kernels reported. No snapshots.",
+    "M5_wall_seconds": {
+      "openmp": 289.899,
+      "cuda": 321.842
+    },
+    "wall_speedup_cpu_over_cuda": 0.9007494360586872,
+    "max_relative_printed_state_difference": 0.0,
+    "printed_material_receipts_equal": true,
+    "interpretation": "Forced GPU dust/IR is functionally supported for this reference, but not faster with four ranks sharing one A100. CPU cloud evolution on Grammar was retained. No conclusion on a multi-GPU or source-illuminated performance regime follows from this dark initial step.",
+    "comparison": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-dust-cuda-pair-pahuuswq/comparison.json",
+      "sha256": "245c81438ed50c2ec07d28dbc402d01fb3876e64d52134cb0a416da142daacb0"
+    },
+    "cuda_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-dust-cuda-pair-pahuuswq/cuda/run.log",
+      "sha256": "d11ce816e93cbc1eff2411bcf9c4f923f69766e1423454385838ca3929967182"
+    },
+    "openmp_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-dust-cuda-pair-pahuuswq/openmp/run.log",
+      "sha256": "0082c43355720010c8c75eedf63494d701645c3ba145afb565df303d2328d874"
+    },
+    "build_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-dust-cuda-pair-pahuuswq/build.sha256",
+      "sha256": "5dbbbc8afce9a2e348d31e815a700a68145a82e510a1c03227d7a580f6a6461c"
+    },
+    "launch_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-dust-cuda-pair-pahuuswq/launch.sha256",
+      "sha256": "fc889033a826a5d826186109946a7c3d0653542e1d65ea5f067d7ec8b6a591d6"
+    }
+  },
   "clean_cpu_mixed_amr_restart": {
     "status": "CLEAN_MIXED_AMR_RESTART_AGREEMENT",
     "grammar_job": 1764377,
