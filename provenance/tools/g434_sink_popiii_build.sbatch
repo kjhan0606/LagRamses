@@ -44,10 +44,10 @@ popdata=$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii_data.i
 printf '%s  %s\n' e8c8a899a64f96af25f8a7d624a754f16f805d1244a1615b9a7fd1e4915ec641 "$popdata" | sha256sum --strict --status -c
 prior_p3=$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii.inc
 printf '%s  %s\n' 12ce4b06fc3481a8419bd4abdb7d2d623364aea0824da7d86e93aa44447d4b63 "$prior_p3" | sha256sum --strict --status -c
-sha256sum "$prior_p3" >> donor_runtime.sha256
+sha256sum "$prior_p3" > prior_popiii.sha256
 cp "$popdata" patch/lagRamses/rar_popiii_data.inc
 printf '%s\n' 'Isolated CPU Pop III-enabled build and 1/2-thread linked-list unit checks. No simulation snapshots or backups. Reserve 2 GiB.' > output_policy.txt
-sha256sum job.sbatch revision.txt output_policy.txt donor_runtime.sha256 patch/lagRamses/* tests/load_balance/*.f90 > inputs.sha256
+sha256sum job.sbatch revision.txt output_policy.txt donor_runtime.sha256 prior_popiii.sha256 patch/lagRamses/* tests/load_balance/*.f90 > inputs.sha256
 sha256sum "$module_dir"/{poisson_commons,qumond_composite_runtime}.mod >> inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -106,7 +106,7 @@ for threads in 1 2; do
   grep -Fq 'PASS: reset and append particle-tree descent' "unit_${threads}.log"
 done
 OMP_NUM_THREADS=1 ./test_rar_popiii > popiii_unit.log 2>&1
-grep -Fq RAR_POPIII_SPLIT_MAX_REL popiii_unit.log
+grep -Eq 'RAR_POPIII_SPLIT_MAX_REL[[:space:]]+[^[:space:]]+[[:space:]]+PASS' popiii_unit.log
 sha256sum --strict --status -c inputs.sha256
 grep -aFq RAR_POPIII_V1 ramses_final3d
 sha256sum inputs.sha256 compiler.txt build.log ramses_final3d particle_tree.kjhan.o sink_particle.kjhan.o stellar_ramses_runtime.o test_particle_tree_append test_rar_popiii unit_1.log unit_2.log popiii_unit.log > artifacts.sha256

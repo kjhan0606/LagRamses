@@ -66,7 +66,7 @@
     call p3_integral(lo,p3_imf_hi,cum,nd,dead)
     if(any(gas<0).or.any(cum<0).or.sum(gas)>dm.or.sum(cum)>dead.or.dead>1d0+p3_ledger_tolerance)return
     src%returned_mass=birth*sum(gas)
-    src%ejected_mass=birth*gas(1:11)
+    src%ejected_mass=birth*gas(1:p3_tracked_elements)
     src%energy=birth*n*p3_event_energy
     src%channel_energy(channel_snii)=src%energy
     src%channel_returned_mass(channel_snii)=src%returned_mass
@@ -76,7 +76,7 @@
     budget%living_mass=birth*max(0d0,1d0-dead)
     ! Implied retained mass, not a tabulated remnant mass.
     budget%remnant_mass=birth*(dead-sum(cum))
-    budget%tracked_ejecta_mass=birth*sum(cum(1:11))
+    budget%tracked_ejecta_mass=birth*sum(cum(1:p3_tracked_elements))
     budget%untracked_ejecta_mass=birth*cum(12)
     budget%channel_returned_mass(channel_snii)=budget%returned_mass
     budget%channel_remnant_mass(channel_snii)=budget%remnant_mass

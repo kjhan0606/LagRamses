@@ -29,7 +29,7 @@ program test_rar_popiii
   enddo
   err=maxval(abs(cumulative/expected-1d0))
   if(err>1d-11)error stop 8
-  print *, 'RAR_POPIII_SPLIT_MAX_REL',err
+  print *, 'RAR_POPIII_SPLIT_MAX_REL',err,'PASS'
 contains
 #include "rar_popiii.inc"
 end program

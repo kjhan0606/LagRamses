@@ -469,13 +469,14 @@ contains
     endif
 #endif
 #ifdef RAR_POPIII
-    ! Version 1 means exact-Z=0 dispatch, logarithmic lifetime interpolation,
-    ! linear yield interpolation, terminal-only SNII and the 11+1 element map.
-    ! The appended dimensions and consumed values make any model change fail
-    ! closed against old or non-PopIII checkpoint identities.
-    values=[values,14d0,1d0,real(size(p3_mass),stellar_dp),real(size(p3_life_mass),stellar_dp), &
-         real(size(p3_grid,2),stellar_dp),p3_imf_lo,p3_imf_hi,p3_number_exponent,p3_mass_exponent, &
-         p3_midpoint_exponent,p3_event_energy,0d0,p3_gyr_to_myr,p3_narrow_limit,p3_ledger_tolerance, &
+    ! Identity version 2: exact-Z dispatch, log lifetime interpolation, linear
+    ! yields and terminal-only SNII.  Reshape records the table column-major.
+    ! The RAR_POPIII_V1 ledger marker is a separate log-format version.
+    values=[values,14d0,2d0,real(size(p3_mass),stellar_dp),real(size(p3_life_mass),stellar_dp), &
+         real(size(p3_life_myr),stellar_dp),real(size(p3_grid,1),stellar_dp), &
+         real(size(p3_grid,2),stellar_dp),real(channel_snii,stellar_dp),real(p3_tracked_elements,stellar_dp), &
+         p3_imf_lo,p3_imf_hi,p3_number_exponent,p3_mass_exponent,p3_midpoint_exponent,p3_event_energy, &
+         p3_dispatch_metallicity,p3_gyr_to_myr,p3_narrow_limit,p3_ledger_tolerance, &
          p3_mass,p3_life_mass,p3_life_myr,reshape(p3_grid,[size(p3_grid)])]
 #endif
   end subroutine phase0_source_identity
@@ -865,7 +866,7 @@ contains
 
     apply_ia=enable_snia
 #ifdef RAR_POPIII
-    if(population%birth_metallicity==0d0)then
+    if(population%birth_metallicity==p3_dispatch_metallicity)then
        apply_ia=.false.
        source_ierr=5
        ! The composite cosmological PIC path admits only a fresh baryon mesh.
@@ -1364,7 +1365,7 @@ contains
     if (accounting_status == 0 .and. trim(accounting_switch) == '1') then
 !$omp critical(rar_stellar_commit_output)
 #ifdef RAR_POPIII
-       if(population%birth_metallicity==0d0)write(*,*) 'RAR_POPIII_V1',myid,ilevel,ipart,target_cell, &
+       if(population%birth_metallicity==p3_dispatch_metallicity)write(*,*) 'RAR_POPIII_V1',myid,ilevel,ipart,target_cell, &
             age_code,previous_age_gyr,age_gyr,population%initial_mass,source%returned_mass,source%energy, &
             population_ledger%living_mass,population_ledger%remnant_mass
 #endif
