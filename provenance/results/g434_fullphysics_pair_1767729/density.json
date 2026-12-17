@@ -1,0 +1,272 @@
+{
+  "grid": 256,
+  "initial": [
+    {
+      "aexp": 0.009999999776482582,
+      "omega_m": 0.3149999976158142,
+      "omega_b": 0.04930169880390167,
+      "h0": 67.36000061035156,
+      "cell_mpc": 0.14497661590576172,
+      "origin_mpc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean": 1.5442397252422857e-13
+    },
+    {
+      "aexp": 0.009999999776482582,
+      "omega_m": 0.04930169880390167,
+      "omega_b": 0.04930169880390167,
+      "h0": 67.36000061035156,
+      "cell_mpc": 0.14497661590576172,
+      "origin_mpc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean": -1.0873367237859374e-15
+    }
+  ],
+  "endpoint": [
+    {
+      "aexp": 0.011511148041795021,
+      "omega_m": 0.3149999976158142,
+      "omega_b": 0.04930169880390167,
+      "boxlen_ini": 24.99999983590096,
+      "h0": 67.36000061035156,
+      "gas_mass_code": 0.1565133307208441
+    },
+    {
+      "aexp": 0.011511148041794756,
+      "omega_m": 0.04930169880390167,
+      "omega_b": 0.0493017,
+      "boxlen_ini": 24.99999983590096,
+      "h0": 67.36000061035156,
+      "gas_mass_code": 1.000000024260792
+    }
+  ],
+  "order": [
+    "LCDM",
+    "QUMOND"
+  ],
+  "shells": [
+    {
+      "mode_radius": [
+        1,
+        2
+      ],
+      "full_modes": 26,
+      "initial_qumond_over_lcdm": {
+        "gain": 0.01134442225929128,
+        "correlation": 0.7358497904502989,
+        "power_ratio": 0.00023767659968079233,
+        "relative_rms": 0.9887106918007402
+      },
+      "endpoint_qumond_over_lcdm": {
+        "gain": 0.01598476888113552,
+        "correlation": 0.7344641509161305,
+        "power_ratio": 0.0004736652421015115,
+        "relative_rms": 0.9841260729600809
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "gain": 1.1926471759419157,
+        "correlation": 0.999998082394735,
+        "power_ratio": 1.4224127415293208,
+        "relative_rms": 0.19266133406962974
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "gain": 1.6836287628793885,
+        "correlation": 0.9999792168159399,
+        "power_ratio": 2.83472363913665,
+        "relative_rms": 0.6837149357574942
+      }
+    },
+    {
+      "mode_radius": [
+        2,
+        4
+      ],
+      "full_modes": 224,
+      "initial_qumond_over_lcdm": {
+        "gain": 1.0066549124998961e-05,
+        "correlation": 0.21366891929585138,
+        "power_ratio": 2.2196194799739376e-09,
+        "relative_rms": 0.9999899345100277
+      },
+      "endpoint_qumond_over_lcdm": {
+        "gain": -0.0001248245304393971,
+        "correlation": -0.1085589615500648,
+        "power_ratio": 1.3221128351621286e-06,
+        "relative_rms": 1.0001254777145285
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "gain": 1.1927395126479519,
+        "correlation": 0.9999853283515165,
+        "power_ratio": 1.4226692905329117,
+        "relative_rms": 0.19284777737119038
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "gain": 2.200187007675983,
+        "correlation": 0.07558099768705293,
+        "power_ratio": 847.4107143926523,
+        "relative_rms": 29.051856057355444
+      }
+    },
+    {
+      "mode_radius": [
+        4,
+        8
+      ],
+      "full_modes": 1852,
+      "initial_qumond_over_lcdm": {
+        "gain": -1.9868275862463923e-07,
+        "correlation": -0.17003069406907093,
+        "power_ratio": 1.3654182631784548e-12,
+        "relative_rms": 1.0000001986834217
+      },
+      "endpoint_qumond_over_lcdm": {
+        "gain": -2.1866939536044925e-05,
+        "correlation": -0.04820575750875309,
+        "power_ratio": 2.0576816498260833e-07,
+        "relative_rms": 1.0000219695822872
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "gain": 1.1930574741078535,
+        "correlation": 0.9999456660165762,
+        "power_ratio": 1.4235408256093036,
+        "relative_rms": 0.19345768889758938
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "gain": 13.133851933137231,
+        "correlation": 0.02835638824611352,
+        "power_ratio": 214527.2195067822,
+        "relative_rms": 463.1435542063777
+      }
+    },
+    {
+      "mode_radius": [
+        8,
+        16
+      ],
+      "full_modes": 14968,
+      "initial_qumond_over_lcdm": {
+        "gain": -1.3079020562167578e-07,
+        "correlation": -0.3950033448136533,
+        "power_ratio": 1.0963491867148924e-13,
+        "relative_rms": 1.000000130790252
+      },
+      "endpoint_qumond_over_lcdm": {
+        "gain": 4.456406118514367e-07,
+        "correlation": 0.0022676402562763045,
+        "power_ratio": 3.8620794811563945e-08,
+        "relative_rms": 0.9999995736696947
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "gain": 1.1923463060459165,
+        "correlation": 0.9998115985560464,
+        "power_ratio": 1.4222255617582236,
+        "relative_rms": 0.19373422430327172
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "gain": -4.013341078145555,
+        "correlation": -0.005670034168870874,
+        "power_ratio": 501003.53301679983,
+        "relative_rms": 707.8224068924042
+      }
+    },
+    {
+      "mode_radius": [
+        16,
+        32
+      ],
+      "full_modes": 119988,
+      "initial_qumond_over_lcdm": {
+        "gain": -8.107257425163314e-08,
+        "correlation": -0.5096222700380463,
+        "power_ratio": 2.5307609827935842e-14,
+        "relative_rms": 1.0000000810725835
+      },
+      "endpoint_qumond_over_lcdm": {
+        "gain": 1.5744360195560685e-07,
+        "correlation": 0.0018159379526353364,
+        "power_ratio": 7.517060108939766e-09,
+        "relative_rms": 0.9999998463149163
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "gain": 1.190054269879445,
+        "correlation": 0.9992948515468201,
+        "power_ratio": 1.4182285834500945,
+        "relative_rms": 0.19524354967886737
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "gain": 1.2079685362436239,
+        "correlation": 0.0018611614952334908,
+        "power_ratio": 421253.1164536445,
+        "relative_rms": 649.0390593150554
+      }
+    },
+    {
+      "mode_radius": [
+        32,
+        48
+      ],
+      "full_modes": 325692,
+      "initial_qumond_over_lcdm": {
+        "gain": -4.444303624095854e-08,
+        "correlation": -0.5628760783758849,
+        "power_ratio": 6.234216187079935e-15,
+        "relative_rms": 1.0000000444430384
+      },
+      "endpoint_qumond_over_lcdm": {
+        "gain": 1.3831282970230709e-08,
+        "correlation": 0.0003023814639789132,
+        "power_ratio": 2.092254942019787e-09,
+        "relative_rms": 0.9999999872148444
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "gain": 1.1811989544652575,
+        "correlation": 0.9979770673446111,
+        "power_ratio": 1.4008930618591247,
+        "relative_rms": 0.1962018168331019
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "gain": -2.8383042911076948,
+        "correlation": -0.004139425680505193,
+        "power_ratio": 470151.3941705088,
+        "relative_rms": 685.6807353127919
+      }
+    },
+    {
+      "mode_radius": [
+        48,
+        64
+      ],
+      "full_modes": 635160,
+      "initial_qumond_over_lcdm": {
+        "gain": -3.806136193959071e-08,
+        "correlation": -0.6503459430587414,
+        "power_ratio": 3.4251514395519524e-15,
+        "relative_rms": 1.000000038061363
+      },
+      "endpoint_qumond_over_lcdm": {
+        "gain": -6.827749559241742e-08,
+        "correlation": -0.0021667414197056073,
+        "power_ratio": 9.929811286033631e-10,
+        "relative_rms": 1.0000000687739838
+      },
+      "lcdm_endpoint_over_parent_ic": {
+        "gain": 1.160493011150258,
+        "correlation": 0.9958807449718561,
+        "power_ratio": 1.3579081273504254,
+        "relative_rms": 0.19215125565530225
+      },
+      "qumond_endpoint_over_parent_ic": {
+        "gain": -4.904130146617097,
+        "correlation": -0.00781620938207957,
+        "power_ratio": 393669.3511608606,
+        "relative_rms": 627.4393671273375
+      }
+    }
+  ]
+}
