@@ -1,0 +1,28 @@
+{
+  "cases": {
+    "zero": {
+      "srun_status": 0,
+      "outcome": "completed",
+      "birth_composition_records": 149,
+      "popiii_transactions": 203,
+      "source_errors": []
+    },
+    "subgrid": {
+      "srun_status": 53,
+      "outcome": "stellar_source_domain_rejection",
+      "birth_composition_records": 38,
+      "popiii_transactions": 0,
+      "source_errors": [
+        "3"
+      ]
+    },
+    "low": {
+      "srun_status": 0,
+      "outcome": "completed",
+      "birth_composition_records": 149,
+      "popiii_transactions": 0,
+      "source_errors": []
+    }
+  },
+  "scope": "Synthetic metallicity-domain probe; no production or cosmological inference."
+}

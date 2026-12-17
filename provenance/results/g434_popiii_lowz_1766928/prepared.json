@@ -1,0 +1,17 @@
+{
+  "zero": {
+    "target_metallicity": 0.0,
+    "float32_metallicity": 0.0,
+    "helium_float32": 0.25
+  },
+  "subgrid": {
+    "target_metallicity": 9.094947017729282e-13,
+    "float32_metallicity": 9.094947017729282e-13,
+    "helium_float32": 0.25
+  },
+  "low": {
+    "target_metallicity": 1.4901161193847656e-08,
+    "float32_metallicity": 1.4901161193847656e-08,
+    "helium_float32": 0.2499999850988388
+  }
+}
