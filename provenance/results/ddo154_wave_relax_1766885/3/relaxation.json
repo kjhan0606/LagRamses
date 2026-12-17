@@ -1,0 +1,807 @@
+{
+  "box_kpc": 20.0,
+  "full_mesh": 384,
+  "cell_kpc": 0.052083333333333336,
+  "wave_mass_msun": 267395357.59537876,
+  "join_kpc": 0.9243562422742357,
+  "models": {
+    "flattened": {
+      "history": [
+        {
+          "iteration": 0,
+          "energy_per_mass_kms2": -6964.284759200131,
+          "chemical_potential_kms2": -7420.336148365336,
+          "kinetic_per_mass_kms2": 370.17329562458605,
+          "residual_kms2": 30.3947595112048,
+          "relative_residual": 0.08210954131610257
+        },
+        {
+          "iteration": 1,
+          "energy_per_mass_kms2": -6965.025820590818,
+          "chemical_potential_kms2": -7420.803352873082,
+          "kinetic_per_mass_kms2": 370.1331985795454,
+          "residual_kms2": 12.795904615211535,
+          "relative_residual": 0.03457108053078779
+        },
+        {
+          "iteration": 2,
+          "energy_per_mass_kms2": -6965.114011930624,
+          "chemical_potential_kms2": -7420.562251321157,
+          "kinetic_per_mass_kms2": 370.0052758259409,
+          "residual_kms2": 7.493838847212032,
+          "relative_residual": 0.020253329713972264
+        },
+        {
+          "iteration": 3,
+          "energy_per_mass_kms2": -6965.141574367078,
+          "chemical_potential_kms2": -7420.527220891715,
+          "kinetic_per_mass_kms2": 369.9505000525624,
+          "residual_kms2": 4.484668292806448,
+          "relative_residual": 0.01212234688740593
+        },
+        {
+          "iteration": 4,
+          "energy_per_mass_kms2": -6965.148832457685,
+          "chemical_potential_kms2": -7420.494796496623,
+          "kinetic_per_mass_kms2": 369.90808892479816,
+          "residual_kms2": 2.461734221159957,
+          "relative_residual": 0.006654988887416367
+        },
+        {
+          "iteration": 5,
+          "energy_per_mass_kms2": -6965.149093712925,
+          "chemical_potential_kms2": -7420.445284094491,
+          "kinetic_per_mass_kms2": 369.857074483221,
+          "residual_kms2": 2.625166239669824,
+          "relative_residual": 0.007097785660414392
+        },
+        {
+          "iteration": 6,
+          "energy_per_mass_kms2": -6965.150508261393,
+          "chemical_potential_kms2": -7420.419052151356,
+          "kinetic_per_mass_kms2": 369.8273609496856,
+          "residual_kms2": 1.9219851689638958,
+          "relative_residual": 0.005196979379860914
+        },
+        {
+          "iteration": 7,
+          "energy_per_mass_kms2": -6965.151435032913,
+          "chemical_potential_kms2": -7420.403414191453,
+          "kinetic_per_mass_kms2": 369.80923596381075,
+          "residual_kms2": 1.1003443492848988,
+          "relative_residual": 0.002975437718360765
+        },
+        {
+          "iteration": 8,
+          "energy_per_mass_kms2": -6965.151641402079,
+          "chemical_potential_kms2": -7420.383071586449,
+          "kinetic_per_mass_kms2": 369.7867685342449,
+          "residual_kms2": 0.9542260352841047,
+          "relative_residual": 0.0025804764163586793
+        },
+        {
+          "iteration": 9,
+          "energy_per_mass_kms2": -6965.151824017312,
+          "chemical_potential_kms2": -7420.358424312773,
+          "kinetic_per_mass_kms2": 369.7593028338676,
+          "residual_kms2": 0.8317633951502239,
+          "relative_residual": 0.0022494725319296
+        },
+        {
+          "iteration": 10,
+          "energy_per_mass_kms2": -6965.1519515145155,
+          "chemical_potential_kms2": -7420.329271883187,
+          "kinetic_per_mass_kms2": 369.72646248125557,
+          "residual_kms2": 0.797587389564331,
+          "relative_residual": 0.0021572364180039373
+        },
+        {
+          "iteration": 11,
+          "energy_per_mass_kms2": -6965.1520393374985,
+          "chemical_potential_kms2": -7420.312649848574,
+          "kinetic_per_mass_kms2": 369.70738222131786,
+          "residual_kms2": 0.7114556495982622,
+          "relative_residual": 0.0019243750160562486
+        },
+        {
+          "iteration": 12,
+          "energy_per_mass_kms2": -6965.152047250514,
+          "chemical_potential_kms2": -7420.292669108939,
+          "kinetic_per_mass_kms2": 369.6843724018575,
+          "residual_kms2": 0.8119576658523462,
+          "relative_residual": 0.0021963537722111902
+        },
+        {
+          "iteration": 13,
+          "energy_per_mass_kms2": -6965.152153276214,
+          "chemical_potential_kms2": -7420.281162316864,
+          "kinetic_per_mass_kms2": 369.67082435712825,
+          "residual_kms2": 0.6063853879283931,
+          "relative_residual": 0.0016403387770266172
+        },
+        {
+          "iteration": 14,
+          "energy_per_mass_kms2": -6965.152173150998,
+          "chemical_potential_kms2": -7420.267109749296,
+          "kinetic_per_mass_kms2": 369.6543302624676,
+          "residual_kms2": 0.6236687887153377,
+          "relative_residual": 0.001687167544534135
+        },
+        {
+          "iteration": 15,
+          "energy_per_mass_kms2": -6965.152248829988,
+          "chemical_potential_kms2": -7420.25886928776,
+          "kinetic_per_mass_kms2": 369.64448815408366,
+          "residual_kms2": 0.39973895484202887,
+          "relative_residual": 0.0010814146231105184
+        },
+        {
+          "iteration": 16,
+          "energy_per_mass_kms2": -6965.152272488367,
+          "chemical_potential_kms2": -7420.248705516376,
+          "kinetic_per_mass_kms2": 369.63239304767365,
+          "residual_kms2": 0.3526906029713648,
+          "relative_residual": 0.0009541658404540217
+        },
+        {
+          "iteration": 17,
+          "energy_per_mass_kms2": -6965.1522844839,
+          "chemical_potential_kms2": -7420.236477899238,
+          "kinetic_per_mass_kms2": 369.6177778892619,
+          "residual_kms2": 0.3657217881611202,
+          "relative_residual": 0.0009894594092568001
+        },
+        {
+          "iteration": 18,
+          "energy_per_mass_kms2": -6965.152306238022,
+          "chemical_potential_kms2": -7420.229342249988,
+          "kinetic_per_mass_kms2": 369.6091660003064,
+          "residual_kms2": 0.2820821041935765,
+          "relative_residual": 0.0007631902294147723
+        },
+        {
+          "iteration": 19,
+          "energy_per_mass_kms2": -6965.152316150726,
+          "chemical_potential_kms2": -7420.220646262633,
+          "kinetic_per_mass_kms2": 369.59864879367507,
+          "residual_kms2": 0.26751747596382225,
+          "relative_residual": 0.000723805340839223
+        },
+        {
+          "iteration": 20,
+          "energy_per_mass_kms2": -6965.152328088037,
+          "chemical_potential_kms2": -7420.215482179406,
+          "kinetic_per_mass_kms2": 369.59236177024303,
+          "residual_kms2": 0.20427290641957566,
+          "relative_residual": 0.0005526978572857029
+        },
+        {
+          "iteration": 21,
+          "energy_per_mass_kms2": -6965.15233476625,
+          "chemical_potential_kms2": -7420.209128945717,
+          "kinetic_per_mass_kms2": 369.58461347312516,
+          "residual_kms2": 0.1829143588827349,
+          "relative_residual": 0.0004949187607238844
+        },
+        {
+          "iteration": 22,
+          "energy_per_mass_kms2": -6965.15234084737,
+          "chemical_potential_kms2": -7420.2014631858165,
+          "kinetic_per_mass_kms2": 369.57523037516347,
+          "residual_kms2": 0.16863002913362468,
+          "relative_residual": 0.00045628065756042374
+        },
+        {
+          "iteration": 23,
+          "energy_per_mass_kms2": -6965.152343292571,
+          "chemical_potential_kms2": -7420.19242594829,
+          "kinetic_per_mass_kms2": 369.56411886117456,
+          "residual_kms2": 0.19327882181877304,
+          "relative_residual": 0.0005229913077448342
+        },
+        {
+          "iteration": 24,
+          "energy_per_mass_kms2": -6965.152346216016,
+          "chemical_potential_kms2": -7420.187274024764,
+          "kinetic_per_mass_kms2": 369.55774285016366,
+          "residual_kms2": 0.18673875583697372,
+          "relative_residual": 0.000505303323904883
+        },
+        {
+          "iteration": 25,
+          "energy_per_mass_kms2": -6965.152352795801,
+          "chemical_potential_kms2": -7420.184197471767,
+          "kinetic_per_mass_kms2": 369.5539140784224,
+          "residual_kms2": 0.11814120061325988,
+          "relative_residual": 0.0003196859676290408
+        },
+        {
+          "iteration": 26,
+          "energy_per_mass_kms2": -6965.152354930259,
+          "chemical_potential_kms2": -7420.180400073669,
+          "kinetic_per_mass_kms2": 369.54918756627706,
+          "residual_kms2": 0.1048743666923894,
+          "relative_residual": 0.0002837900074494972
+        },
+        {
+          "iteration": 27,
+          "energy_per_mass_kms2": -6965.152356792789,
+          "chemical_potential_kms2": -7420.175796462606,
+          "kinetic_per_mass_kms2": 369.54344290304863,
+          "residual_kms2": 0.09770020309032199,
+          "relative_residual": 0.0002643808325289486
+        },
+        {
+          "iteration": 28,
+          "energy_per_mass_kms2": -6965.152357688797,
+          "chemical_potential_kms2": -7420.17033892204,
+          "kinetic_per_mass_kms2": 369.53661163895697,
+          "residual_kms2": 0.10963591378165917,
+          "relative_residual": 0.0002966848488852173
+        },
+        {
+          "iteration": 29,
+          "energy_per_mass_kms2": -6965.152359022167,
+          "chemical_potential_kms2": -7420.167199511505,
+          "kinetic_per_mass_kms2": 369.5326634794329,
+          "residual_kms2": 0.09879515870888246,
+          "relative_residual": 0.00026735162672400975
+        },
+        {
+          "iteration": 30,
+          "energy_per_mass_kms2": -6965.152360772381,
+          "chemical_potential_kms2": -7420.1653135917595,
+          "kinetic_per_mass_kms2": 369.5302847709656,
+          "residual_kms2": 0.06718482053869447,
+          "relative_residual": 0.00018181140574265934
+        },
+        {
+          "iteration": 31,
+          "energy_per_mass_kms2": -6965.152361449805,
+          "chemical_potential_kms2": -7420.1629792501935,
+          "kinetic_per_mass_kms2": 369.5273381101912,
+          "residual_kms2": 0.06106072761536827,
+          "relative_residual": 0.00016524008190473927
+        },
+        {
+          "iteration": 32,
+          "energy_per_mass_kms2": -6965.152362143755,
+          "chemical_potential_kms2": -7420.160137260893,
+          "kinetic_per_mass_kms2": 369.523744135056,
+          "residual_kms2": 0.05543337479768736,
+          "relative_residual": 0.0001500130253535946
+        },
+        {
+          "iteration": 33,
+          "energy_per_mass_kms2": -6965.1523628193145,
+          "chemical_potential_kms2": -7420.156747574967,
+          "kinetic_per_mass_kms2": 369.51944736420785,
+          "residual_kms2": 0.050917701800664295,
+          "relative_residual": 0.0001377943763551868
+        },
+        {
+          "iteration": 34,
+          "energy_per_mass_kms2": -6965.152363089982,
+          "chemical_potential_kms2": -7420.152814727278,
+          "kinetic_per_mass_kms2": 369.51444781792037,
+          "residual_kms2": 0.060570433621239164,
+          "relative_residual": 0.0001639189860610957
+        },
+        {
+          "iteration": 35,
+          "energy_per_mass_kms2": -6965.152363778966,
+          "chemical_potential_kms2": -7420.151716172442,
+          "kinetic_per_mass_kms2": 369.5130449380046,
+          "residual_kms2": 0.03844125383143216,
+          "relative_residual": 0.00010403219685486795
+        },
+        {
+          "iteration": 36,
+          "energy_per_mass_kms2": -6965.15236398865,
+          "chemical_potential_kms2": -7420.150352721129,
+          "kinetic_per_mass_kms2": 369.5113031066067,
+          "residual_kms2": 0.03549093233025932,
+          "relative_residual": 9.604829955640067e-05
+        },
+        {
+          "iteration": 37,
+          "energy_per_mass_kms2": -6965.152364214826,
+          "chemical_potential_kms2": -7420.148685411497,
+          "kinetic_per_mass_kms2": 369.50917035007336,
+          "residual_kms2": 0.03242674527452885,
+          "relative_residual": 8.775626662744993e-05
+        },
+        {
+          "iteration": 38,
+          "energy_per_mass_kms2": -6965.152364453959,
+          "chemical_potential_kms2": -7420.146685414941,
+          "kinetic_per_mass_kms2": 369.50660787341434,
+          "residual_kms2": 0.02903269597436003,
+          "relative_residual": 7.857152038890211e-05
+        },
+        {
+          "iteration": 39,
+          "energy_per_mass_kms2": -6965.152364677121,
+          "chemical_potential_kms2": -7420.144346747046,
+          "kinetic_per_mass_kms2": 369.5036052340323,
+          "residual_kms2": 0.026573852127974595,
+          "relative_residual": 7.191770730124143e-05
+        },
+        {
+          "iteration": 40,
+          "energy_per_mass_kms2": -6965.152364789978,
+          "chemical_potential_kms2": -7420.143025701947,
+          "kinetic_per_mass_kms2": 369.50190470540434,
+          "residual_kms2": 0.025028729369942364,
+          "relative_residual": 6.773640149405242e-05
+        },
+        {
+          "iteration": 41,
+          "energy_per_mass_kms2": -6965.152364847001,
+          "chemical_potential_kms2": -7420.141454452878,
+          "kinetic_per_mass_kms2": 369.49987910770045,
+          "residual_kms2": 0.028064602738356374,
+          "relative_residual": 7.595294159805721e-05
+        },
+        {
+          "iteration": 42,
+          "energy_per_mass_kms2": -6965.152364949924,
+          "chemical_potential_kms2": -7420.140546692517,
+          "kinetic_per_mass_kms2": 369.49870661288736,
+          "residual_kms2": 0.024110093466758138,
+          "relative_residual": 6.525081965176553e-05
+        },
+        {
+          "iteration": 43,
+          "energy_per_mass_kms2": -6965.152364971125,
+          "chemical_potential_kms2": -7420.139451404115,
+          "kinetic_per_mass_kms2": 369.4972903835257,
+          "residual_kms2": 0.026755191151801114,
+          "relative_residual": 7.240970867209914e-05
+        },
+        {
+          "iteration": 44,
+          "energy_per_mass_kms2": -6965.1523650933095,
+          "chemical_potential_kms2": -7420.138806642035,
+          "kinetic_per_mass_kms2": 369.4964554412711,
+          "residual_kms2": 0.018750023220073027,
+          "relative_residual": 5.074479861432179e-05
+        },
+        {
+          "iteration": 45,
+          "energy_per_mass_kms2": -6965.152365138026,
+          "chemical_potential_kms2": -7420.1380193392715,
+          "kinetic_per_mass_kms2": 369.4954351402666,
+          "residual_kms2": 0.017529929142077398,
+          "relative_residual": 4.7442884200782474e-05
+        },
+        {
+          "iteration": 46,
+          "energy_per_mass_kms2": -6965.152365142949,
+          "chemical_potential_kms2": -7420.137077303751,
+          "kinetic_per_mass_kms2": 369.49421317674694,
+          "residual_kms2": 0.020737908267915862,
+          "relative_residual": 5.612512328574932e-05
+        },
+        {
+          "iteration": 47,
+          "energy_per_mass_kms2": -6965.152365206343,
+          "chemical_potential_kms2": -7420.136528216969,
+          "kinetic_per_mass_kms2": 369.4934998128194,
+          "residual_kms2": 0.015977026630122772,
+          "relative_residual": 4.3240345603417994e-05
+        },
+        {
+          "iteration": 48,
+          "energy_per_mass_kms2": -6965.152365222344,
+          "chemical_potential_kms2": -7420.135862534055,
+          "kinetic_per_mass_kms2": 369.4926344667889,
+          "residual_kms2": 0.01659969031555958,
+          "relative_residual": 4.492563252178064e-05
+        },
+        {
+          "iteration": 49,
+          "energy_per_mass_kms2": -6965.152365272176,
+          "chemical_potential_kms2": -7420.135467637396,
+          "kinetic_per_mass_kms2": 369.4921205006373,
+          "residual_kms2": 0.011167980636824584,
+          "relative_residual": 3.022522001739228e-05
+        },
+        {
+          "iteration": 50,
+          "energy_per_mass_kms2": -6965.152365291181,
+          "chemical_potential_kms2": -7420.134983538862,
+          "kinetic_per_mass_kms2": 369.4914901702444,
+          "residual_kms2": 0.010087202096115086,
+          "relative_residual": 2.7300228461195074e-05
+        },
+        {
+          "iteration": 51,
+          "energy_per_mass_kms2": -6965.152365305289,
+          "chemical_potential_kms2": -7420.134400700256,
+          "kinetic_per_mass_kms2": 369.49073067231467,
+          "residual_kms2": 0.01014883950028721,
+          "relative_residual": 2.7467101764151633e-05
+        },
+        {
+          "iteration": 52,
+          "energy_per_mass_kms2": -6965.152365321559,
+          "chemical_potential_kms2": -7420.134058380578,
+          "kinetic_per_mass_kms2": 369.49028416858243,
+          "residual_kms2": 0.0083317106708706,
+          "relative_residual": 2.2549200961043945e-05
+        },
+        {
+          "iteration": 53,
+          "energy_per_mass_kms2": -6965.1523653326285,
+          "chemical_potential_kms2": -7420.133641155568,
+          "kinetic_per_mass_kms2": 369.4897396351689,
+          "residual_kms2": 0.007756549209397286,
+          "relative_residual": 2.099259702598518e-05
+        },
+        {
+          "iteration": 54,
+          "energy_per_mass_kms2": -6965.152365340183,
+          "chemical_potential_kms2": -7420.133142970736,
+          "kinetic_per_mass_kms2": 369.48908899045034,
+          "residual_kms2": 0.008209738742611971,
+          "relative_residual": 2.2219164211434013e-05
+        },
+        {
+          "iteration": 55,
+          "energy_per_mass_kms2": -6965.152365350166,
+          "chemical_potential_kms2": -7420.132853401279,
+          "kinetic_per_mass_kms2": 369.48871041886366,
+          "residual_kms2": 0.006896688712845861,
+          "relative_residual": 1.8665492390897585e-05
+        },
+        {
+          "iteration": 56,
+          "energy_per_mass_kms2": -6965.152365355564,
+          "chemical_potential_kms2": -7420.13250294311,
+          "kinetic_per_mass_kms2": 369.48825202969914,
+          "residual_kms2": 0.006924563127017376,
+          "relative_residual": 1.874095614401506e-05
+        },
+        {
+          "iteration": 57,
+          "energy_per_mass_kms2": -6965.152365363513,
+          "chemical_potential_kms2": -7420.132295517126,
+          "kinetic_per_mass_kms2": 369.487980508092,
+          "residual_kms2": 0.005333505329404305,
+          "relative_residual": 1.4434854747020649e-05
+        },
+        {
+          "iteration": 58,
+          "energy_per_mass_kms2": -6965.152365368101,
+          "chemical_potential_kms2": -7420.132041601605,
+          "kinetic_per_mass_kms2": 369.4876480168372,
+          "residual_kms2": 0.004881088022814529,
+          "relative_residual": 1.3210422727289932e-05
+        },
+        {
+          "iteration": 59,
+          "energy_per_mass_kms2": -6965.152365372107,
+          "chemical_potential_kms2": -7420.131736482893,
+          "kinetic_per_mass_kms2": 369.4872482529846,
+          "residual_kms2": 0.004769401767279309,
+          "relative_residual": 1.2908163380008564e-05
+        },
+        {
+          "iteration": 60,
+          "energy_per_mass_kms2": -6965.15236537563,
+          "chemical_potential_kms2": -7420.131557712377,
+          "kinetic_per_mass_kms2": 369.48701387617217,
+          "residual_kms2": 0.004092813901332311,
+          "relative_residual": 1.1077016911625353e-05
+        },
+        {
+          "iteration": 61,
+          "energy_per_mass_kms2": -6965.1523653784425,
+          "chemical_potential_kms2": -7420.131340170165,
+          "kinetic_per_mass_kms2": 369.4867285441929,
+          "residual_kms2": 0.003812585678828805,
+          "relative_residual": 1.031859978801051e-05
+        },
+        {
+          "iteration": 62,
+          "energy_per_mass_kms2": -6965.152365380572,
+          "chemical_potential_kms2": -7420.1310809426595,
+          "kinetic_per_mass_kms2": 369.4863883736588,
+          "residual_kms2": 0.003959131274696644,
+          "relative_residual": 1.0715229029473216e-05
+        },
+        {
+          "iteration": 63,
+          "energy_per_mass_kms2": -6965.1523653828735,
+          "chemical_potential_kms2": -7420.130930675428,
+          "kinetic_per_mass_kms2": 369.4861910453104,
+          "residual_kms2": 0.003406891238499054,
+          "relative_residual": 9.22061858079363e-06
+        }
+      ],
+      "fields": [
+        {
+          "name": "seed",
+          "axis_ratio_within_1kpc": 1.0,
+          "mass_inside_join_msun": 135799333.8525598,
+          "outer_mass_fraction": 6.783962996423875e-19
+        },
+        {
+          "name": "relaxed",
+          "axis_ratio_within_1kpc": 0.9739642710325996,
+          "mass_inside_join_msun": 135312955.12600008,
+          "outer_mass_fraction": 2.0154223757391614e-13
+        }
+      ],
+      "converged": true
+    },
+    "spherical": {
+      "history": [
+        {
+          "iteration": 0,
+          "energy_per_mass_kms2": -6963.968043404219,
+          "chemical_potential_kms2": -7420.019432569425,
+          "kinetic_per_mass_kms2": 370.17329562458605,
+          "residual_kms2": 4.377623236842949,
+          "relative_residual": 0.011825875309175591
+        },
+        {
+          "iteration": 1,
+          "energy_per_mass_kms2": -6963.968257797057,
+          "chemical_potential_kms2": -7419.851973030348,
+          "kinetic_per_mass_kms2": 369.91346392616117,
+          "residual_kms2": 0.3477905842041912,
+          "relative_residual": 0.0009401944457842552
+        },
+        {
+          "iteration": 2,
+          "energy_per_mass_kms2": -6963.9682768129305,
+          "chemical_potential_kms2": -7419.877285816655,
+          "kinetic_per_mass_kms2": 369.9607827700429,
+          "residual_kms2": 0.3346723448721651,
+          "relative_residual": 0.0009046157335011044
+        },
+        {
+          "iteration": 3,
+          "energy_per_mass_kms2": -6963.968304937181,
+          "chemical_potential_kms2": -7419.857606720182,
+          "kinetic_per_mass_kms2": 369.9293639488041,
+          "residual_kms2": 0.2886313579277562,
+          "relative_residual": 0.0007802337042044084
+        },
+        {
+          "iteration": 4,
+          "energy_per_mass_kms2": -6963.96833496024,
+          "chemical_potential_kms2": -7419.857490398877,
+          "kinetic_per_mass_kms2": 369.930307168028,
+          "residual_kms2": 0.16013496327321894,
+          "relative_residual": 0.00043287873464361275
+        },
+        {
+          "iteration": 5,
+          "energy_per_mass_kms2": -6963.968344270974,
+          "chemical_potential_kms2": -7419.855333675475,
+          "kinetic_per_mass_kms2": 369.9272612981149,
+          "residual_kms2": 0.052119525909637046,
+          "relative_residual": 0.0001408912815096243
+        },
+        {
+          "iteration": 6,
+          "energy_per_mass_kms2": -6963.968344673716,
+          "chemical_potential_kms2": -7419.8531259248475,
+          "kinetic_per_mass_kms2": 369.92428395919046,
+          "residual_kms2": 0.044949468860806405,
+          "relative_residual": 0.00012150991651514602
+        },
+        {
+          "iteration": 7,
+          "energy_per_mass_kms2": -6963.96834517058,
+          "chemical_potential_kms2": -7419.8518393446275,
+          "kinetic_per_mass_kms2": 369.92254729918443,
+          "residual_kms2": 0.027024145149693604,
+          "relative_residual": 7.305352254680795e-05
+        },
+        {
+          "iteration": 8,
+          "energy_per_mass_kms2": -6963.968345318774,
+          "chemical_potential_kms2": -7419.850288489959,
+          "kinetic_per_mass_kms2": 369.92045806544456,
+          "residual_kms2": 0.02392500436150605,
+          "relative_residual": 6.467607789692279e-05
+        },
+        {
+          "iteration": 9,
+          "energy_per_mass_kms2": -6963.968345443131,
+          "chemical_potential_kms2": -7419.848447353997,
+          "kinetic_per_mass_kms2": 369.91797703755435,
+          "residual_kms2": 0.02284220157961824,
+          "relative_residual": 6.174936877236243e-05
+        },
+        {
+          "iteration": 10,
+          "energy_per_mass_kms2": -6963.968345451231,
+          "chemical_potential_kms2": -7419.846330695071,
+          "kinetic_per_mass_kms2": 369.91512688804124,
+          "residual_kms2": 0.029888601763232336,
+          "relative_residual": 8.079853888288932e-05
+        },
+        {
+          "iteration": 11,
+          "energy_per_mass_kms2": -6963.968345498843,
+          "chemical_potential_kms2": -7419.845156989647,
+          "kinetic_per_mass_kms2": 369.9135464566649,
+          "residual_kms2": 0.030441200200203643,
+          "relative_residual": 8.229274243075012e-05
+        },
+        {
+          "iteration": 12,
+          "energy_per_mass_kms2": -6963.968345701255,
+          "chemical_potential_kms2": -7419.844469004952,
+          "kinetic_per_mass_kms2": 369.9126207929895,
+          "residual_kms2": 0.0171786645672267,
+          "relative_residual": 4.643979037644196e-05
+        },
+        {
+          "iteration": 13,
+          "energy_per_mass_kms2": -6963.968345751897,
+          "chemical_potential_kms2": -7419.843628405773,
+          "kinetic_per_mass_kms2": 369.91148983318277,
+          "residual_kms2": 0.015211779390959577,
+          "relative_residual": 4.1122754521141154e-05
+        },
+        {
+          "iteration": 14,
+          "energy_per_mass_kms2": -6963.968345785121,
+          "chemical_potential_kms2": -7419.842623592369,
+          "kinetic_per_mass_kms2": 369.91013850601445,
+          "residual_kms2": 0.015649929134306264,
+          "relative_residual": 4.230738091557285e-05
+        },
+        {
+          "iteration": 15,
+          "energy_per_mass_kms2": -6963.968345828768,
+          "chemical_potential_kms2": -7419.84203797941,
+          "kinetic_per_mass_kms2": 369.9093510542776,
+          "residual_kms2": 0.012377355186503182,
+          "relative_residual": 3.346050904424697e-05
+        },
+        {
+          "iteration": 16,
+          "energy_per_mass_kms2": -6963.968345855953,
+          "chemical_potential_kms2": -7419.841327984132,
+          "kinetic_per_mass_kms2": 369.90839667302134,
+          "residual_kms2": 0.011547282828886922,
+          "relative_residual": 3.121660100917927e-05
+        },
+        {
+          "iteration": 17,
+          "energy_per_mass_kms2": -6963.968345873705,
+          "chemical_potential_kms2": -7419.840485064189,
+          "kinetic_per_mass_kms2": 369.9072638371924,
+          "residual_kms2": 0.012497355189705897,
+          "relative_residual": 3.378510348800928e-05
+        },
+        {
+          "iteration": 18,
+          "energy_per_mass_kms2": -6963.968345898767,
+          "chemical_potential_kms2": -7419.839999055168,
+          "kinetic_per_mass_kms2": 369.9066109028224,
+          "residual_kms2": 0.010347406848032037,
+          "relative_residual": 2.7973024928582278e-05
+        },
+        {
+          "iteration": 19,
+          "energy_per_mass_kms2": -6963.968345911911,
+          "chemical_potential_kms2": -7419.839413115142,
+          "kinetic_per_mass_kms2": 369.90582381494977,
+          "residual_kms2": 0.01045769248859322,
+          "relative_residual": 2.827122963553236e-05
+        },
+        {
+          "iteration": 20,
+          "energy_per_mass_kms2": -6963.968345931302,
+          "chemical_potential_kms2": -7419.8390683674215,
+          "kinetic_per_mass_kms2": 369.9053608425389,
+          "residual_kms2": 0.007924009420680809,
+          "relative_residual": 2.14217209575773e-05
+        },
+        {
+          "iteration": 21,
+          "energy_per_mass_kms2": -6963.968345942361,
+          "chemical_potential_kms2": -7419.838647548377,
+          "kinetic_per_mass_kms2": 369.90479577426055,
+          "residual_kms2": 0.007258417927416076,
+          "relative_residual": 1.9622394763017952e-05
+        },
+        {
+          "iteration": 22,
+          "energy_per_mass_kms2": -6963.968345952114,
+          "chemical_potential_kms2": -7419.838144018613,
+          "kinetic_per_mass_kms2": 369.90411978826427,
+          "residual_kms2": 0.00711962156278222,
+          "relative_residual": 1.924720807883281e-05
+        },
+        {
+          "iteration": 23,
+          "energy_per_mass_kms2": -6963.968345960469,
+          "chemical_potential_kms2": -7419.837850428543,
+          "kinetic_per_mass_kms2": 369.9037257118606,
+          "residual_kms2": 0.006105663494657476,
+          "relative_residual": 1.650608812578852e-05
+        },
+        {
+          "iteration": 24,
+          "energy_per_mass_kms2": -6963.968345967246,
+          "chemical_potential_kms2": -7419.837494299111,
+          "kinetic_per_mass_kms2": 369.90324777436746,
+          "residual_kms2": 0.005694244671089488,
+          "relative_residual": 1.539387584550987e-05
+        },
+        {
+          "iteration": 25,
+          "energy_per_mass_kms2": -6963.968345972612,
+          "chemical_potential_kms2": -7419.837071425704,
+          "kinetic_per_mass_kms2": 369.90268034315136,
+          "residual_kms2": 0.00588770427288149,
+          "relative_residual": 1.5916900811369042e-05
+        },
+        {
+          "iteration": 26,
+          "energy_per_mass_kms2": -6963.968345977985,
+          "chemical_potential_kms2": -7419.836827508065,
+          "kinetic_per_mass_kms2": 369.90235311870515,
+          "residual_kms2": 0.005075881936214904,
+          "relative_residual": 1.3722221265745789e-05
+        },
+        {
+          "iteration": 27,
+          "energy_per_mass_kms2": -6963.9683459813805,
+          "chemical_potential_kms2": -7419.836533481536,
+          "kinetic_per_mass_kms2": 369.90195870179826,
+          "residual_kms2": 0.005093082645102929,
+          "relative_residual": 1.3768736621394293e-05
+        },
+        {
+          "iteration": 28,
+          "energy_per_mass_kms2": -6963.968345985724,
+          "chemical_potential_kms2": -7419.836360481453,
+          "kinetic_per_mass_kms2": 369.9017266742277,
+          "residual_kms2": 0.004025743571406452,
+          "relative_residual": 1.0883278668639258e-05
+        },
+        {
+          "iteration": 29,
+          "energy_per_mass_kms2": -6963.968345988477,
+          "chemical_potential_kms2": -7419.83614935656,
+          "kinetic_per_mass_kms2": 369.90144352906714,
+          "residual_kms2": 0.0037023180104354455,
+          "relative_residual": 1.0008930960401928e-05
+        },
+        {
+          "iteration": 30,
+          "energy_per_mass_kms2": -6963.968345990888,
+          "chemical_potential_kms2": -7419.83589679703,
+          "kinetic_per_mass_kms2": 369.90110485984343,
+          "residual_kms2": 0.0036481305130934677,
+          "relative_residual": 9.86244827377781e-06
+        }
+      ],
+      "fields": [
+        {
+          "name": "seed",
+          "axis_ratio_within_1kpc": 1.0,
+          "mass_inside_join_msun": 135799333.8525598,
+          "outer_mass_fraction": 6.783962996423875e-19
+        },
+        {
+          "name": "relaxed",
+          "axis_ratio_within_1kpc": 1.0,
+          "mass_inside_join_msun": 135736183.72313014,
+          "outer_mass_fraction": 2.291187142404401e-13
+        }
+      ],
+      "converged": true
+    }
+  }
+}
