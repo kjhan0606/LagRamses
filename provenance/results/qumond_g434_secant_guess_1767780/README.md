@@ -1,0 +1,3 @@
+# Cancelled one-step secant predictor benchmark
+
+Grammar 1767780 initialized the matched Group 434 z86 checkpoint and entered the first resumed interval. The runtime history receipt shows that the previous and current times coincide at the start of a fresh process. The first accepted interval restores two distinct gravity epochs but cannot use the secant predictor. Therefore a one-interval paired benchmark cannot test its intended algorithm. The job was cancelled before the second arm to avoid further uninformative computation. No new snapshots or backups were written. The original longer-running QUMOND and LCDM science calculations were not cancelled. The replacement benchmark uses two accepted intervals per arm and requires an actual positive predictor ratio.

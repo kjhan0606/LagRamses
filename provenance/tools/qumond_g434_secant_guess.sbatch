@@ -5,7 +5,7 @@
 #SBATCH --ntasks=16
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=192G
-#SBATCH --time=01:30:00
+#SBATCH --time=02:30:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/qumond_g434_secant_guess_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/qumond_g434_secant_guess_%j.err
 set -Eeuo pipefail
@@ -65,13 +65,13 @@ for arm in control secant; do
     mkdir "$arm" "$arm/output_00004"
     for file in COMPLETE data_00004.h5 info_00004.txt; do ln -s "$parent/output_00004/$file" "$arm/output_00004/$file"; done
     for name in ic8 ic9 ic10 ic11 ic12 ssp; do ln -s "$parent/$name" "$arm/$name"; done
-    sed -e 's/^ nrestart=3$/ nrestart=4/' -e 's/^ nstepmax=72$/ nstepmax=73/' -e 's/^ foutput=72$/ foutput=1000000000/' "$parent/effective.nml" > "$arm/effective.nml"
-    for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'sink=.true.' 'poisson=.true.' 'use_mond=.true.' 'use_fftw=.true.' 'nrestart=4' 'nstepmax=73' 'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'levelmin=8' 'levelmax=13' 'nsubcycle=6*1' 'rt=.false.' 'dust_mass_enabled=.false.'; do grep -Fxq "$setting" <(sed 's/^[[:space:]]*//' "$arm/effective.nml"); done
+    sed -e 's/^ nrestart=3$/ nrestart=4/' -e 's/^ nstepmax=72$/ nstepmax=74/' -e 's/^ foutput=72$/ foutput=1000000000/' "$parent/effective.nml" > "$arm/effective.nml"
+    for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'sink=.true.' 'poisson=.true.' 'use_mond=.true.' 'use_fftw=.true.' 'nrestart=4' 'nstepmax=74' 'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'levelmin=8' 'levelmax=13' 'nsubcycle=6*1' 'rt=.false.' 'dust_mass_enabled=.false.'; do grep -Fxq "$setting" <(sed 's/^[[:space:]]*//' "$arm/effective.nml"); done
 done
 cmp control/effective.nml secant/effective.nml
 git -C "$repo" show "$rev:provenance/tools/qumond_g434_secant_guess.py" > compare.py
 for name in check_qumond_cosmo_step check_grafic_zoom_reader; do git -C "$repo" show "$rev:tests/$name.py" > "$name.py"; done
-printf '%s\n' 'Matched-hardware full Group 434 restart from z85.87, one common 0.085 interval each. The two arms differ only in secant predictor state.' \
+printf '%s\n' 'Matched-hardware full Group 434 restart from z85.87, two common 0.085 intervals each. The two arms differ only in secant predictor state.' \
     "Effective decks $root/{control,secant}/effective.nml. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, no new snapshots or backups. Available bytes=$free budget=2 GiB." > output_policy.txt
 cat output_policy.txt
 sha256sum job.sbatch revision.txt build.log compiler.txt patch/lagRamses/* ramses_final3d *.py output_policy.txt {control,secant}/effective.nml "$parent/checkpoint.sha256" "$fft/artifacts.sha256" > inputs.sha256

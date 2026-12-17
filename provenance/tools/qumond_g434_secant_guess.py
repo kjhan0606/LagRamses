@@ -15,14 +15,14 @@ def read_arm(name):
             raise ValueError(f'{name}: missing native marker {marker}')
     fields = records(log,'RAR_QUMOND_PUBLICATION_V1',10)
     steps = records(log,'RAR_QUMOND_EVOLVE_END_V1',5)
-    if len(fields)<3 or len(steps)!=1 or np.any(fields[:,2]!=72_006_460):
-        raise ValueError('Expected a single step on the original Group 434 mesh')
+    if len(fields)<5 or len(steps)!=2 or np.any(fields[:,2]!=72_006_460):
+        raise ValueError('Expected two steps on the original Group 434 mesh')
     if np.any(fields[:,5:7]>1.e-9) or np.any(abs(fields[:,7])>1.e-12):
         raise ValueError('Poisson residual or phantom-source integral invalid')
-    np.testing.assert_allclose(steps[0,3],.085,rtol=0,atol=1.e-12)
+    np.testing.assert_allclose(steps[:,3],.085,rtol=0,atol=1.e-12)
     inventory = re.sub(r'RAR_GLOBAL_INVENTORY_V1\s*','RAR_GLOBAL_INVENTORY_V1',log)
     gas = records(inventory,'RAR_GLOBAL_INVENTORY_V1after_native_birth',33)
-    if len(gas)!=1 or not np.isfinite(gas).all() or gas[0,3]<=0:
+    if len(gas)!=2 or not np.isfinite(gas).all() or np.any(gas[:,3]<=0):
         raise ValueError('Invalid common-step gas inventory')
     samples=[]
     for rank in range(16):
@@ -70,8 +70,8 @@ def main():
                 elapsed_ratio=trial[4]/base[4],control_iterations=base[0][:,3:5].astype(int).tolist(),
                 secant_iterations=trial[0][:,3:5].astype(int).tolist(),secant_guess_ratios=trial[5].tolist(),
                 control_max_residual=float(base[0][:,5:7].max()),secant_max_residual=float(trial[0][:,5:7].max()),
-                final_gas_mass_relative_difference=relative(base[2][:,3],trial[2][:,3]),
-                final_gas_energy_relative_difference=relative(base[2][:,7],trial[2][:,7]),
+                final_gas_mass_relative_difference=relative(base[2][-1:,3],trial[2][-1:,3]),
+                final_gas_energy_relative_difference=relative(base[2][-1:,7],trial[2][-1:,7]),
                 samples=results)
     print(json.dumps(report,indent=2,allow_nan=False))
 
