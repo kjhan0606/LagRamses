@@ -2902,6 +2902,66 @@
     },
     "continuing_zero_grain_job": 1769151,
     "continuing_live_dust_job": 1769175,
+    "live_dust_first_coarse_step": {
+      "status": "PREVIOUS_COARSE_ENTROPY_REJECTION_CROSSED",
+      "grammar_job": 1769175,
+      "scope": "Same 48 pc cloud with nonzero live dust and 136 IR groups. Both level-5 and level-4 M5 transactions completed and the first coarse checkpoint was written under the 128-epsilon hydro entropy limiter.",
+      "base_source_commit": "37eebb14ddfec1acf84370a7d41e51a7fe2cf20f",
+      "entropy_roundoff_epsilons": 128,
+      "previous_rejection": {
+        "grammar_job": 1768550,
+        "coarse_step": 0,
+        "level": 4,
+        "pending_cells": 192,
+        "inadmissible_cells": 32
+      },
+      "coarse_step": 1,
+      "physical_age_kyr": 2.0852262892451696,
+      "level_wall_seconds": [
+        {
+          "level": 5,
+          "order": 5,
+          "substeps": 52,
+          "wall_seconds": 6036.016
+        },
+        {
+          "level": 4,
+          "order": 5,
+          "substeps": 26,
+          "wall_seconds": 1625.908
+        }
+      ],
+      "primary_radiation_energy_residuals": [
+        0,
+        0
+      ],
+      "hydro_printed_mass_energy_residuals": [
+        0,
+        0
+      ],
+      "checkpoint_info": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/evolution/output_00001/info_00001.txt",
+        "sha256": "0ab6b6442fcab44cc22ab6a702033f62d41d24ab1803d86beb7a65267d0e5c43"
+      },
+      "checkpoint_complete_marker": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/evolution/output_00001/COMPLETE",
+        "sha256": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a"
+      },
+      "binary_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/binary.sha256",
+        "sha256": "317876c3362cbc5e9dc772a1a20a521fb7bd0adb6b6d7e57538a4f34988f8e98"
+      },
+      "effective_namelist": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/effective.nml",
+        "sha256": "376e5a0773fd61b32c30db3ce51cedaf91cbda73eb3ae230b9cd9970c94206f3"
+      },
+      "immutable_log_prefix": {
+        "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/evolution/run.log",
+        "line_count": 604,
+        "sha256": "e52bc4578871fd31225d34ea6a524d4f185586187ba8e60ef36f6df9971236a7"
+      },
+      "interpretation": "The previous coarse-level numerical rejection was crossed without stellar photons. Active source coupling and subsequent H II evolution remain pending."
+    },
     "zero_grain_source_inventory": {
       "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-sparse-stage-_a51guy9/evolution.sha256",
       "sha256": "308d5b49f1bdd733b03331689188f184b1aa2b194b7bbfecae7a599cfda04581"
