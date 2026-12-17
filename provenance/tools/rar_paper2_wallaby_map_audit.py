@@ -106,12 +106,12 @@ def audit(source, manifest, calibration, maps):
     )
 
 
-def main(frame, flux, manifest, maps):
+def main(frame, flux, manifest, maps, expected):
     sources = [r for r in read_csv(frame) if r["disposition"] == "review_imaging"]
     calibration = {(r["name"], r["team_release"]): r for r in read_csv(flux)}
     images = {(r["name"], r["team_release"]): r for r in read_csv(manifest)}
     keys = {(r["name"], r["team_release"]) for r in sources}
-    if len(keys) != 350 or set(images) != keys or not keys <= set(calibration):
+    if len(keys) != expected or set(images) != keys or not keys <= set(calibration):
         raise ValueError("Image, calibration and candidate identities do not match")
     results = []
     for source in sources:
@@ -150,5 +150,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("frame", "flux", "manifest", "maps"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--expected", type=int, default=350)
     args = parser.parse_args()
-    main(args.frame, args.flux, args.manifest, args.maps)
+    main(args.frame, args.flux, args.manifest, args.maps, args.expected)

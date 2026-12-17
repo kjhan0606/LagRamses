@@ -78,9 +78,9 @@ def download(row, destination):
     return row
 
 
-def main(frame, destination):
+def main(frame, destination, expected):
     sources = [row for row in read_csv(frame) if row["disposition"] == "review_imaging"]
-    if len(sources) != 350:
+    if len(sources) != expected:
         raise ValueError("The registered imaging review population changed")
     raw = request(TAP, dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=QUERY), LIMIT)
     planes = {}
@@ -107,5 +107,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("frame", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--expected", type=int, default=350)
     args = parser.parse_args()
-    main(args.frame, args.destination)
+    main(args.frame, args.destination, args.expected)

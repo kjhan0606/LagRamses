@@ -1,0 +1,30 @@
+{
+  "reference_draws": 768,
+  "evaluation_draws": 768,
+  "mocks_per_model": 400,
+  "seed": 20261219,
+  "dispersion_kms": [
+    7.0,
+    10.0,
+    13.0
+  ],
+  "systemic_sigma_kms": 5.0,
+  "outer_slope_range": [
+    -0.2,
+    0.2
+  ],
+  "spectral_profile": "Gaussian line integrated over channels and Hanning response",
+  "noise_models": [
+    "beam_independent_channels",
+    "autocorrelation_hanning"
+  ],
+  "sample": [
+    "WALLABY J103523-281855",
+    "WALLABY J104016-274630",
+    "WALLABY J123636+063715",
+    "WALLABY J124350-003344",
+    "WALLABY J124433-021916",
+    "WALLABY J124531-003203"
+  ],
+  "limits": "fixed mask, approximate noise covariance, nominal geometry and radial interpolation/extrapolation, isolated QUMOND and unstripped NFW; no target velocities"
+}
