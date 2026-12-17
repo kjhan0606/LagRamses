@@ -20,7 +20,7 @@ A0 = 12.
 
 def basis(mu, lmax):
     # Angular basis for the scalar potential and its theta derivative.
-    assert lmax % 2 == 0 and np.all((mu>0.) & (mu<1.))
+    assert lmax % 2 == 0 and np.all((mu>=0.) & (mu<1.))
     full = np.polynomial.legendre.legvander(mu,lmax)
     p = np.ascontiguousarray(full[:,::2])
     dp = np.zeros_like(p)
