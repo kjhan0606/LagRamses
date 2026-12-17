@@ -15,6 +15,8 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?full revision with reviewed changes}
 prior=${2:?parent revision before changes}
+mode=${3:-rescue}
+case "$mode" in rescue|baseline) ;; *) exit 2;; esac
 runner=provenance/tools/qumond_pressure_rescue_build.sbatch
 [[ $(git -C "$repo" rev-parse --verify "$rev^{commit}") == "$rev" ]]
 [[ $(git -C "$repo" rev-parse --verify "$prior^{commit}") == "$prior" ]]
@@ -37,6 +39,7 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
 printf '%s\n' "$prior" > prior_revision.txt
+printf '%s\n' "$mode" > mode.txt
 mkdir -p patch/lagRamses patch/cuRamses
 cp "$restore/patch/lagRamses/"{poisson_commons.f90,qumond_composite_runtime.f90,amr_index.h} patch/lagRamses/
 cp "$objects/../patch/lagRamses/output_amr.kjhan.f90" patch/lagRamses/
@@ -46,10 +49,14 @@ files=(patch/lagRamses/poisson_commons.f90 patch/lagRamses/qumond_composite_runt
 sha256sum "${files[@]}" > donor_sources.sha256
 git -C "$repo" diff --binary "$prior" "$rev" -- "${files[@]}" > experiment.patch
 test -s experiment.patch
-patch --batch --forward --fuzz=0 -p1 < experiment.patch > patch.log
+if [[ $mode == rescue ]]; then
+    patch --batch --forward --fuzz=0 -p1 < experiment.patch > patch.log
+else
+    printf '%s\n' 'Unmodified donor sources; compile with the same flags as the rescue build.' > patch.log
+fi
 printf '%s\n' 'Isolated diagnostic CPU relink only. No simulation steps, snapshots, or backups. Reserve 4 GiB.' \
     "Available bytes=$free; donor=$donor; parent=$parent" > output_policy.txt
-sha256sum job.sbatch revision.txt prior_revision.txt donor_sources.sha256 experiment.patch patch.log \
+sha256sum job.sbatch revision.txt prior_revision.txt mode.txt donor_sources.sha256 experiment.patch patch.log \
     output_policy.txt patch/lagRamses/* patch/cuRamses/* "$mpi/mpi_mod.mod" \
     "$donor/artifacts.sha256" "$donor/reference_objects.sha256" > inputs.sha256
 module purge
@@ -91,8 +98,8 @@ if replaced:
 print(shlex.join(link),flush=True)
 subprocess.run(link,check=True)
 PY
-grep -aFq RAR_QUMOND_PRESSURE_RESCUE_V1 ramses_final3d
+if [[ $mode == rescue ]]; then grep -aFq RAR_QUMOND_PRESSURE_RESCUE_V1 ramses_final3d; fi
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 compiler.txt build.log ramses_final3d poisson_commons.o qumond_composite_runtime.o \
     godunov_fine.kjhan.o output_amr.kjhan.o > artifacts.sha256
-echo QUMOND_PRESSURE_RESCUE_BUILD_VERIFIED > COMPLETE
+if [[ $mode == rescue ]]; then echo QUMOND_PRESSURE_RESCUE_BUILD_VERIFIED > COMPLETE; else echo QUMOND_PRESSURE_PRECISE_BASELINE_BUILD_VERIFIED > COMPLETE; fi
