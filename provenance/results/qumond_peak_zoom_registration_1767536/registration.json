@@ -1,0 +1,135 @@
+{
+  "old_shift_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "initial_peak_old_xyz": [
+    252,
+    254,
+    249
+  ],
+  "unshifted_peak_box": [
+    0.181640625,
+    0.529296875,
+    0.935546875
+  ],
+  "radius_parent_cells": 6,
+  "diagnostic_levelmax": 10,
+  "anchor_shape": [
+    256,
+    256,
+    256
+  ],
+  "new_shift_xyz": [
+    81,
+    -7,
+    -111
+  ],
+  "difference_xyz": [
+    131,
+    -126,
+    -121
+  ],
+  "shifted_peak_box": [
+    0.498046875,
+    0.501953125,
+    0.501953125
+  ],
+  "base_noise_relative_rms": 0.0,
+  "base_fields": {
+    "ic_deltab": {
+      "all_modes": {
+        "correlation": 0.9999999999986988,
+        "rms_ratio": 0.9999998722853183,
+        "residual_over_second_rms": 1.6183267482299913e-06
+      },
+      "low_k": {
+        "correlation": 0.999999999998754,
+        "rms_ratio": 0.9999998722852913,
+        "residual_over_second_rms": 1.5838989931210986e-06
+      },
+      "outside_refinement_relative_rms": 1.5469943771864514e-06
+    },
+    "ic_velbx": {
+      "all_modes": {
+        "correlation": 0.9999999099141162,
+        "rms_ratio": 0.9995210058461528,
+        "residual_over_second_rms": 0.0006399381735037819
+      },
+      "low_k": {
+        "correlation": 0.999999912891972,
+        "rms_ratio": 0.9995210028697135,
+        "residual_over_second_rms": 0.000635272270778163
+      },
+      "outside_refinement_relative_rms": 0.0006399479324555201
+    },
+    "ic_velby": {
+      "all_modes": {
+        "correlation": 0.9999999199650211,
+        "rms_ratio": 0.9995193267462587,
+        "residual_over_second_rms": 0.0006253317461322389
+      },
+      "low_k": {
+        "correlation": 0.9999999230380153,
+        "rms_ratio": 0.9995193236747276,
+        "residual_over_second_rms": 0.0006204028617116779
+      },
+      "outside_refinement_relative_rms": 0.0006253387351205508
+    },
+    "ic_velbz": {
+      "all_modes": {
+        "correlation": 0.9999999381558067,
+        "rms_ratio": 0.9995142826032019,
+        "residual_over_second_rms": 0.0005996246315528609
+      },
+      "low_k": {
+        "correlation": 0.9999999412816442,
+        "rms_ratio": 0.999514279478898,
+        "residual_over_second_rms": 0.0005943938885828863
+      },
+      "outside_refinement_relative_rms": 0.0005996301502074086
+    }
+  },
+  "levels": {
+    "8": {
+      "shape_xyz": [
+        256,
+        256,
+        256
+      ],
+      "marked_cells": 1240,
+      "peak_grid_cell": [
+        127,
+        128,
+        128
+      ]
+    },
+    "9": {
+      "shape_xyz": [
+        54,
+        54,
+        54
+      ],
+      "marked_cells": 8219,
+      "peak_grid_cell": [
+        27,
+        27,
+        27
+      ]
+    },
+    "10": {
+      "shape_xyz": [
+        72,
+        72,
+        72
+      ],
+      "marked_cells": 65752,
+      "peak_grid_cell": [
+        35,
+        36,
+        36
+      ]
+    }
+  }
+}

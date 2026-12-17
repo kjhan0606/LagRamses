@@ -1,0 +1,2 @@
+Diagnostic independent QUMOND peak-centred L10 GRAFIC hierarchy. The archived L8 white noise is the explicit file seed, with a new compact refinement region and deterministic higher-level seeds. No lagRamses steps, snapshots or backups.
+Available bytes=186245082775552, 4 GiB free-space gate.
