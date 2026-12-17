@@ -1,0 +1,1 @@
+Fixed previously selected NGC 2403 radii and heights, 24 prescribed-source periodic field pairs with four gas heights, two stellar normalizations and three boxes/resolutions. No observational kinematics, simulation snapshot or backup.
