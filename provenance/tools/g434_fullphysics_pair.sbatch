@@ -18,17 +18,28 @@ epoch=${4:-step72}
 [[ $job =~ ^[1-9][0-9]*$ ]]
 [[ "$mode" == pair || "$mode" == jeans || "$mode" == joint ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_fullphysics_pair.sbatch")
-lcdm=$base/runs/lcdm_g434_fullphysics_epoch_$job
-test "$epoch" = step72
-qumond=$base/runs/qumond_g434_sources_1765622
-snapshot_number=00004
+case "$epoch" in
+    step72)
+        lcdm=$base/runs/lcdm_g434_fullphysics_epoch_$job
+        lcdm_output=00001
+        lcdm_marker=LCDM_G434_FULLPHYSICS_MATCHED_EPOCH_VERIFIED
+        qumond=$base/runs/qumond_g434_sources_1765622
+        snapshot_number=00004 ;;
+    z65)
+        lcdm=$base/runs/lcdm_g434_fullphysics_restart_$job
+        lcdm_output=00002
+        lcdm_marker=LCDM_G434_FULLPHYSICS_RESTART_MATCHED_EPOCH_VERIFIED
+        qumond=$base/runs/qumond_g434_sources_1765639
+        snapshot_number=00005 ;;
+    *) echo 'Expected step72 or z65' >&2; exit 2 ;;
+esac
 qumond_output=$qumond/output_$snapshot_number
 qumond_info=$qumond_output/info_$snapshot_number.txt
 lcdm_ic=$base/initial_conditions/lcdm_g434_enclosing_z99_1746560/ics/level_008
 qumond_ic=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_008
 (
     cd "$lcdm"
-    grep -Fxq LCDM_G434_FULLPHYSICS_MATCHED_EPOCH_VERIFIED COMPLETE
+    grep -Fxq "$lcdm_marker" COMPLETE
     sha256sum --strict --status -c artifacts.sha256 inputs.sha256
 )
 (
@@ -37,7 +48,7 @@ qumond_ic=$base/initial_conditions/qumond_g434_zoom_ic_1763070/zoom/ics/level_00
     sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
 )
 target=$(awk '$1=="aexp" && $2=="=" {printf "%.17g\n",$3}' "$qumond_info")
-lcdm_snapshot=$lcdm/output_00001/data_00001.h5
+lcdm_snapshot=$lcdm/output_$lcdm_output/data_$lcdm_output.h5
 qumond_snapshot=$qumond_output/data_$snapshot_number.h5
 out=$base/analysis/g434_fullphysics_pair_${SLURM_JOB_ID:?}
 free=$(df -B1 --output=avail "$base" | tail -1)
