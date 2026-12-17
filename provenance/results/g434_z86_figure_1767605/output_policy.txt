@@ -1,0 +1,3 @@
+Plot existing z85.87 three-arm density and gas-only Jeans proxy summaries.
+No simulation or snapshot; one PDF and small text files.
+free_bytes=185985790902272
