@@ -1298,6 +1298,9 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
   real(dp),dimension(1:nvar+1)::fgdnv
   real(dp)::zero_flux, bn_mean, entho
   logical::check_switch_solver
+#ifdef SNRT_CHIMES
+  logical::mixed_carrier_flux
+#endif
 
 #if NVAR>NHYDRO
   integer::n
@@ -1359,6 +1362,9 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
            do l=1,ngrid
               iface=iface+1
               qleft=left_batch(:,iface);qright=right_batch(:,iface)
+#ifdef SNRT_CHIMES
+              mixed_carrier_flux=.false.
+#endif
               if(device_done.and.face_mask(iface)/=0)then
                  fgdnv=face_flux(:,iface)
               else
@@ -1366,6 +1372,16 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
               zero_flux = one
               IF(ischeme.NE.1)THEN
               check_switch_solver=mhd_switch_needed(qleft,qright)
+#ifdef SNRT_CHIMES
+              ! HLL and the LLF safety solver mix both donor states, unlike
+              ! HLLD. Preserve normalized mass fractions before cancellation.
+              mixed_carrier_flux=iriemann==0.or.iriemann==2.or.iriemann==4.or. &
+                   (iriemann==3.and.check_switch_solver)
+              if(mixed_carrier_flux)then
+                 call chimes_consistent_carriers(qleft,target_mass=1d0)
+                 call chimes_consistent_carriers(qright,target_mass=1d0)
+              endif
+#endif
               SELECT CASE (iriemann)
               CASE (1)
                     CALL athena_roe    (qleft,qright,fgdnv,zero_flux)
@@ -1408,7 +1424,7 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
                  if(idust_iron>0)fgdnv(idust)=fgdnv(idust)+fgdnv(idust_iron)+fgdnv(idust_iron+1)
               endif
 #ifdef SNRT_CHIMES
-              call chimes_consistent_carriers(fgdnv(1:nvar))
+              call chimes_consistent_carriers(fgdnv(1:nvar),mixed_flux=mixed_carrier_flux)
 #endif
               ! Output fluxes
               flux(l,i,j,k,1  ,idim) = fgdnv(1) * dtdx  ! Mass density
