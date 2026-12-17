@@ -20,11 +20,12 @@ PROFILE_SAMPLING = {
     'parent': (40.0, 1600, 3200, 8),
     'zoom': (640.0, 256, 512, 12),
     'zoom99': (640.0, 256, 512, 12),
+    'zoom99_l13': (1280.0, 256, 512, 13),
 }
 
 
 def target_epoch(profile):
-    return 99.0 if profile == 'zoom99' else 49.0
+    return 99.0 if profile.startswith('zoom99') else 49.0
 
 
 def profile_settings(profile):
@@ -334,6 +335,8 @@ def compare(profile, root):
                                        redshift=99, numerator="fine_tighter", denominator="lcdm",
                                        scope="Same primordial spectrum, before MUSIC normalization and filters")
             report['enclosing_lattices'] = enclosing_lattices(data,band_edges)
+        elif profile == 'zoom99_l13':
+            report['zoom_lattice'] = lattice_comparison(data,band_edges,n=8192,pitch=25/8192)
         else:
             report['zoom_lattice'] = lattice_comparison(data,band_edges)
     report['tighten_integration_tolerance_at_fixed_sampling_and_thermal_start'] = compare_pair(
