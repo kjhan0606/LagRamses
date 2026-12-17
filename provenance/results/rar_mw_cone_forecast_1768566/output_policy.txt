@@ -1,0 +1,1 @@
+Compute only existing 18 Galactic baryon models and nominal published spatial footprints with reflected aperture kernels. No observational acceleration or velocity values, simulation snapshots, or backups.
