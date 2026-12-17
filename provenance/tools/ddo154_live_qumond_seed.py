@@ -9,7 +9,8 @@ import h5py
 import numpy as np
 from scipy.io import FortranFile
 
-from analyze_qumond_spherical_reference import discrete_reference, read_uniform_gravity_fields
+from analyze_qumond_spherical_reference import (discrete_reference, fourth_order_force,
+                                                  periodic_poisson, read_uniform_gravity_fields)
 
 KPC_CM = 3.0856775814913673e21
 MSUN_G = 1.98847e33
@@ -61,12 +62,13 @@ def read_grafic(path,n):
     return result
 
 
-def prepare(state,level):
+def prepare(state,level,model='qumond'):
     with np.load(state) as f:
         density=f["gas_density_msun_kpc3"].astype(float)
         pressure=f["gas_pressure_msun_kpc3_kms2"].astype(float)
         v2=f["rotation_squared_kms2"].astype(float)
         coords=f["vertical_coordinate_kpc"]
+        wave=f["wave_real_sqrt_msun_kpc3"].astype(float) if model=="fdm" else None
     n = 2**(level-1)
     assert len(coords)%n==0 and density.shape==(len(coords),)*3
     factor=len(coords)//n
@@ -99,6 +101,19 @@ def prepare(state,level):
             ("w",np.zeros_like(rho),""),("p",p/(RHO_UNIT*UNIT_V**2),""))
     for name,array,parity in fields:
         write_grafic(root/f"ic_{name}",array,parity)
+    wave_mass_code=None
+    if model=="fdm":
+        wave_seed=wave
+        if factor>1:
+            sign=np.where(block_mean(wave,factor)>=0.,1.,-1.)
+            wave_seed=sign*np.sqrt(block_mean(wave**2,factor))
+        amplitude=wave_seed/np.sqrt(RHO_UNIT)
+        write_grafic(root/"ic_psire",amplitude,"")
+        write_grafic(root/"ic_psiim",np.zeros_like(amplitude),"")
+        direct=read_grafic(root/"ic_psire",2*n)
+        wave_mass_code=float(np.mean(direct**2))
+        np.testing.assert_allclose(wave_mass_code,np.mean(wave**2)/RHO_UNIT,rtol=4.e-7,atol=0.)
+
     mesh=2*n
     actual=read_grafic(root/"ic_d",mesh)
     expected_mass=(gas_mass+floor_mass)/(RHO_UNIT*BOX_KPC**3)
@@ -125,9 +140,9 @@ def prepare(state,level):
  sink=.false.
  rt=.false.
  radiation_transport='none'
- use_mond=.true.
+ use_mond={'.true.' if model=='qumond' else '.false.'}
  use_fftw=.true.
- use_fdm=.false.
+ use_fdm={'.true.' if model=='fdm' else '.false.'}
  gpu_fft=.false.
  gpu_hydro=.false.
  gpu_poisson=.false.
@@ -162,7 +177,7 @@ def prepare(state,level):
  m_refine=-1.
 /
 &POISSON_PARAMS
- gravity_type=-5
+ gravity_type={-5 if model=='qumond' else -7}
  gravity_params={','.join(f'{a:.17e}' for a in parameters)}
  abort_on_mg_nonconvergence=.true.
 /
@@ -202,8 +217,17 @@ def prepare(state,level):
  use_wind=.false., use_agb=.false., use_snii=.false., use_snia=.false., use_pisn=.false.
 /
 """
+    if model=="fdm":
+        nml+="""&FDM_PARAMS
+ m_axion=1.e-22
+ fdm_split_order=2
+ fdm_use_hjm=.false.
+ fdm_direct_wave_ic=.true.
+/
+"""
     Path("effective.nml").write_text(nml)
-    seed=dict(level=level,mesh=mesh,box_kpc=BOX_KPC,gas_mass_msun=gas_mass,
+    seed=dict(model=model,level=level,mesh=mesh,box_kpc=BOX_KPC,gas_mass_msun=gas_mass,
+              wave_mass_code=wave_mass_code,
               floor_mass_msun=floor_mass,negative_rotation_candidate_mass_msun=invalid_mass,
               input_mass_code=float(actual.mean()),stellar_scale_height_code=parameters[0],
               time_unit_s=float(UNIT_T),density_unit_cgs=UNIT_D,length_unit_cm=UNIT_L)
@@ -236,8 +260,28 @@ def verify(snapshot):
     star=stellar_density(n,seed)
     a0=1.2e-8*UNIT_T**2/UNIT_L
     errors={}
-    for name,field in (("initial",initial),("saved",rho)):
-        _,reference=discrete_reference(star+field,1./n,a0)
+    model=seed.get("model","qumond")
+    halo=np.zeros_like(star)
+    if model!="qumond":
+        tab=np.loadtxt("halo_density_code.dat",skiprows=1)
+        x=(np.arange(n)+.5)/n-.5
+        radius=np.sqrt(x[:,None,None]**2+x[None,:,None]**2+x[None,None,:]**2)
+        halo=np.interp(radius,*tab.T,right=0.)
+    wave_mass_error=None
+    wave_sources=(0.,0.)
+    if model=="fdm":
+        saved_wave,_,_,_=read_uniform_gravity_fields(snapshot,("psi_re","psi_im"))
+        initial_wave=read_grafic(Path("ic/ic_psire"),n)**2+read_grafic(Path("ic/ic_psiim"),n)**2
+        current_wave=np.sum(saved_wave**2,axis=0)
+        wave_mass_error=float(current_wave.mean()/seed["wave_mass_code"]-1.)
+        assert abs(wave_mass_error)<1.e-10
+        wave_sources=(initial_wave,current_wave)
+    for i,(name,field) in enumerate((("initial",initial),("saved",rho))):
+        total=star+field+halo+wave_sources[i]
+        if model=="qumond":
+            _,reference=discrete_reference(total,1./n,a0)
+        else:
+            reference=fourth_order_force(periodic_poisson(total,1./n),1./n)
         errors[name]=float(np.linalg.norm(actual-reference)/np.linalg.norm(reference))
     if min(errors.values())>0.02:
         raise RuntimeError(f"Native force does not match either first-step reference: {errors}")
@@ -245,7 +289,7 @@ def verify(snapshot):
         attrs=h["header"].attrs
         time=float(np.asarray(attrs["time"]).item())
         step=int(np.asarray(attrs["nstep_coarse"]).item())
-    result=dict(step=step,time_code=time,time_myr=time*UNIT_T/(1.e6*365.25*86400),
+    result=dict(model=model,wave_mass_relative_error=wave_mass_error,step=step,time_code=time,time_myr=time*UNIT_T/(1.e6*365.25*86400),
                 gas_mass_code=mass,relative_mass_error=mass/seed["input_mass_code"]-1.,
                 density_L1_fraction=float(abs(rho-initial).mean()/initial.mean()),
                 min_density_code=float(rho.min()),min_internal_energy_code=float(energy.min()),
@@ -259,8 +303,9 @@ if __name__=="__main__":
     p.add_argument("mode",choices=("prepare","verify"))
     p.add_argument("input",type=Path)
     p.add_argument("--level",type=int,choices=(7,8),default=7)
+    p.add_argument("--model",choices=("qumond","nfw","fdm"),default="qumond")
     args=p.parse_args()
     if args.mode=="prepare":
-        prepare(args.input,args.level)
+        prepare(args.input,args.level,args.model)
     else:
         verify(args.input)
