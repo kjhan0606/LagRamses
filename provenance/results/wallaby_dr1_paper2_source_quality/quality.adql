@@ -1,0 +1,3 @@
+SELECT name, team_release, rms, qflag, comments
+FROM AS102.wallaby_pilot_dr1_sourcefind_cat_v01
+ORDER BY name, team_release
