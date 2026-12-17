@@ -1,0 +1,343 @@
+{
+  "mesh": 256,
+  "box_Mpc_h": 25.0,
+  "z": 99,
+  "omega_b": 0.0493017,
+  "omega_m": 0.315,
+  "H0": 67.36,
+  "H_km_s_Mpc": 38355.072140769305,
+  "axion_mass_eV": 1e-22,
+  "primordial_pnorm": 3.02318319258e-11,
+  "ns": 0.965,
+  "density_convention": "synchronous",
+  "velocity_convention": "Newtonian",
+  "dc_nyquist": "excluded",
+  "transfer_fields": [
+    "delta_baryon",
+    "delta_fdm",
+    "v_newtonian_baryon",
+    "v_newtonian_fdm"
+  ],
+  "transfer_comparison": {
+    "delta_baryon": {
+      "correlation": 0.9999999999976298,
+      "rms_ratio": 0.9999997093900443,
+      "residual_over_second_rms": 2.196596382097026e-06,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            0.5
+          ],
+          "correlation": 0.9999999999999969,
+          "rms_ratio": 0.9999999404444975,
+          "residual_over_second_rms": 9.778025079333347e-08
+        },
+        {
+          "k_h_Mpc": [
+            0.5,
+            1.0
+          ],
+          "correlation": 0.9999999999999987,
+          "rms_ratio": 1.0000000122475374,
+          "residual_over_second_rms": 5.3750930142220055e-08
+        },
+        {
+          "k_h_Mpc": [
+            1.0,
+            2.0
+          ],
+          "correlation": 0.9999999999999892,
+          "rms_ratio": 0.999999994187933,
+          "residual_over_second_rms": 1.463853673953002e-07
+        },
+        {
+          "k_h_Mpc": [
+            2.0,
+            4.0
+          ],
+          "correlation": 0.9999999999996957,
+          "rms_ratio": 0.9999998992145792,
+          "residual_over_second_rms": 7.867070807285164e-07
+        },
+        {
+          "k_h_Mpc": [
+            4.0,
+            8.0
+          ],
+          "correlation": 0.9999999999995185,
+          "rms_ratio": 0.9999992251718888,
+          "residual_over_second_rms": 1.2503607657656502e-06
+        },
+        {
+          "k_h_Mpc": [
+            8.0,
+            16.0
+          ],
+          "correlation": 0.9999999998734252,
+          "rms_ratio": 0.999995361119906,
+          "residual_over_second_rms": 1.6573100098205412e-05
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            32.0
+          ],
+          "correlation": 0.9999999986253421,
+          "rms_ratio": 0.9999226716658247,
+          "residual_over_second_rms": 9.342791102604487e-05
+        },
+        {
+          "k_h_Mpc": [
+            32.0,
+            56.0
+          ],
+          "correlation": 0.9999999999648013,
+          "rms_ratio": 0.9999057364943298,
+          "residual_over_second_rms": 9.46361410145733e-05
+        }
+      ]
+    },
+    "delta_fdm": {
+      "correlation": 0.9999999999990978,
+      "rms_ratio": 0.9999998105773251,
+      "residual_over_second_rms": 1.3566239579540077e-06,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            0.5
+          ],
+          "correlation": 0.9999999999999989,
+          "rms_ratio": 0.9999999700969209,
+          "residual_over_second_rms": 5.576275498779827e-08
+        },
+        {
+          "k_h_Mpc": [
+            0.5,
+            1.0
+          ],
+          "correlation": 0.9999999999999974,
+          "rms_ratio": 1.0000000060810887,
+          "residual_over_second_rms": 7.286229489029436e-08
+        },
+        {
+          "k_h_Mpc": [
+            1.0,
+            2.0
+          ],
+          "correlation": 0.9999999999999939,
+          "rms_ratio": 1.0000000047619497,
+          "residual_over_second_rms": 1.1105972930746747e-07
+        },
+        {
+          "k_h_Mpc": [
+            2.0,
+            4.0
+          ],
+          "correlation": 0.999999999999837,
+          "rms_ratio": 0.9999999233645446,
+          "residual_over_second_rms": 5.756653811483075e-07
+        },
+        {
+          "k_h_Mpc": [
+            4.0,
+            8.0
+          ],
+          "correlation": 0.9999999999997505,
+          "rms_ratio": 0.9999994547115403,
+          "residual_over_second_rms": 8.923006557326611e-07
+        },
+        {
+          "k_h_Mpc": [
+            8.0,
+            16.0
+          ],
+          "correlation": 0.9999999999328173,
+          "rms_ratio": 0.9999970869898205,
+          "residual_over_second_rms": 1.1952018207371715e-05
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            32.0
+          ],
+          "correlation": 0.9999999985358626,
+          "rms_ratio": 0.9999421255455153,
+          "residual_over_second_rms": 7.923104062768632e-05
+        },
+        {
+          "k_h_Mpc": [
+            32.0,
+            56.0
+          ],
+          "correlation": 0.9999999955553043,
+          "rms_ratio": 0.9999537195408693,
+          "residual_over_second_rms": 0.00010502790429729541
+        }
+      ]
+    },
+    "v_newtonian_baryon": {
+      "correlation": 0.9999999999999862,
+      "rms_ratio": 0.9999999587224226,
+      "residual_over_second_rms": 1.7048765077881428e-07,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            0.5
+          ],
+          "correlation": 0.9999999999999991,
+          "rms_ratio": 0.9999999458520186,
+          "residual_over_second_rms": 6.767653975482184e-08
+        },
+        {
+          "k_h_Mpc": [
+            0.5,
+            1.0
+          ],
+          "correlation": 0.9999999999999968,
+          "rms_ratio": 1.0000000010472287,
+          "residual_over_second_rms": 8.041965503408391e-08
+        },
+        {
+          "k_h_Mpc": [
+            1.0,
+            2.0
+          ],
+          "correlation": 0.9999999999999954,
+          "rms_ratio": 0.9999999998033156,
+          "residual_over_second_rms": 9.522298951461559e-08
+        },
+        {
+          "k_h_Mpc": [
+            2.0,
+            4.0
+          ],
+          "correlation": 0.9999999999998321,
+          "rms_ratio": 0.9999999240671024,
+          "residual_over_second_rms": 5.845063258417875e-07
+        },
+        {
+          "k_h_Mpc": [
+            4.0,
+            8.0
+          ],
+          "correlation": 0.9999999999997675,
+          "rms_ratio": 0.9999995521680356,
+          "residual_over_second_rms": 8.156638394566664e-07
+        },
+        {
+          "k_h_Mpc": [
+            8.0,
+            16.0
+          ],
+          "correlation": 0.9999999999476973,
+          "rms_ratio": 0.9999955759575346,
+          "residual_over_second_rms": 1.1143491347190997e-05
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            32.0
+          ],
+          "correlation": 0.9999999988564938,
+          "rms_ratio": 0.999942036694595,
+          "residual_over_second_rms": 7.514402915455449e-05
+        },
+        {
+          "k_h_Mpc": [
+            32.0,
+            56.0
+          ],
+          "correlation": 0.9999999998905492,
+          "rms_ratio": 0.999938994784499,
+          "residual_over_second_rms": 6.277359614520157e-05
+        }
+      ]
+    },
+    "v_newtonian_fdm": {
+      "correlation": 0.9999999999999882,
+      "rms_ratio": 0.9999999761408462,
+      "residual_over_second_rms": 1.5586237807121265e-07,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            0.5
+          ],
+          "correlation": 0.9999999999999993,
+          "rms_ratio": 0.9999999728251641,
+          "residual_over_second_rms": 4.6610352208966706e-08
+        },
+        {
+          "k_h_Mpc": [
+            0.5,
+            1.0
+          ],
+          "correlation": 0.9999999999999983,
+          "rms_ratio": 0.9999999973022666,
+          "residual_over_second_rms": 5.8916195320029484e-08
+        },
+        {
+          "k_h_Mpc": [
+            1.0,
+            2.0
+          ],
+          "correlation": 0.9999999999999942,
+          "rms_ratio": 0.9999999941201084,
+          "residual_over_second_rms": 1.0867649342228604e-07
+        },
+        {
+          "k_h_Mpc": [
+            2.0,
+            4.0
+          ],
+          "correlation": 0.9999999999998431,
+          "rms_ratio": 0.9999999415777949,
+          "residual_over_second_rms": 5.635268600497821e-07
+        },
+        {
+          "k_h_Mpc": [
+            4.0,
+            8.0
+          ],
+          "correlation": 0.9999999999997841,
+          "rms_ratio": 0.9999995842681291,
+          "residual_over_second_rms": 7.774853680328338e-07
+        },
+        {
+          "k_h_Mpc": [
+            8.0,
+            16.0
+          ],
+          "correlation": 0.9999999999522903,
+          "rms_ratio": 0.9999957110006458,
+          "residual_over_second_rms": 1.0668401724731988e-05
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            32.0
+          ],
+          "correlation": 0.9999999988891392,
+          "rms_ratio": 0.9999461197822613,
+          "residual_over_second_rms": 7.158686743808699e-05
+        },
+        {
+          "k_h_Mpc": [
+            32.0,
+            56.0
+          ],
+          "correlation": 0.9999999850990502,
+          "rms_ratio": 0.9999633357206872,
+          "residual_over_second_rms": 0.00017647967683890716
+        }
+      ]
+    }
+  },
+  "k_h_Mpc": [
+    0.25132741228718347,
+    55.28460462185897
+  ]
+}

@@ -1,0 +1,9 @@
+# Group 434 cosmological FDM initial conditions
+
+Grammar job 1767429 generated signed baryon and pure-FDM transfer functions at z=99 with the existing Group 434 reference cosmology, 25 Mpc/h box, 256 cubed mesh, source white-noise cache and primordial normalization. The FDM mass is 10^-22 eV. We used the synchronous density transfers and Newtonian velocity transfers, the same density convention as the archived CDM seed. The physical interpretation of relativistic coordinate densities remains a separate check.
+
+At 200 and 400 samples per log k and the respective integration tolerance boosts of 1 and 1.2, the realized relative density RMS differences are 2.20e-6 for gas and 1.36e-6 for FDM. The two velocity RMS differences are below 1.71e-7. The signed transfer sampling covers 0.2513 to 55.2846 h/Mpc on the full grid with DC and Cartesian Nyquist planes excluded. All stored fields pass float32 readback. Densities are positive and the FDM RMS contrast is 0.05082.
+
+Relative to the matched CDM transfer field, the FDM RMS density ratios are 0.7605, 0.1096, and 0.01028 in the 4–8, 8–16, and 16–32 h/Mpc bands, respectively. The 8–16 h/Mpc cross-correlation is 0.2488. The large-scale density field retains the same phases. These are linear initial conditions and do not establish the nonlinear force or the rotation curve of a galaxy.
+
+Input velocities imply maximum physical-cell phase-increment estimates of 4.65, 4.96 and 5.16 radians at L8. A uniform FFT solution requires a measured wave-current and phase-sampling gate before the longitudinal GRAFIC velocity can be used for subsequent evolution. Job 1767429 created no RAMSES output snapshots or backups. The full GRAFIC files remain in `/gpfs/kjhan/RAR_QUMOND/initial_conditions/fdm_g434_parent_ic_1767429` and are covered by the archived artifact manifest.

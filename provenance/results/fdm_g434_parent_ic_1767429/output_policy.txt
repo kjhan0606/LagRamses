@@ -1,0 +1,1 @@
+Group 434 FDM z99 transfer and initial conditions only. No RAMSES steps, snapshots, or backups. GRAFIC 12 fields, under 1 GiB, 2 GiB free-space gate. Available bytes 184212254621696.
