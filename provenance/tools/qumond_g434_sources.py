@@ -113,7 +113,7 @@ def stage(qumond, lcdm, gas_deck, output):
                       "fixed_refinement_mask":True,"steps":1},indent=2))
 
 
-def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False, target_scale=None, timestep_cap=None):
+def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False, target_scale=None, timestep_cap=None, registration=None):
     log = path.read_text()
     if "Run completed" not in log or re.search(r"ERROR:|FATAL:|failed to converge|NaN/Inf detected|did not converge",log,re.I):
         raise ValueError("The coupled Group 434 startup did not complete cleanly")
@@ -139,8 +139,18 @@ def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False, ta
     if np.max(abs(field[:,7]))>1e-12 or (not adaptive and not np.all(field[:,2]==field[0,2])):
         raise ValueError("Unexpected source integral or change to the fixed initial topology")
     if adaptive:
-        if reference is None and (field[0,2] != 72_006_460 or log.count("ic_pvar_00013") < 5):
+        if reference is None and registration is None and (field[0,2] != 72_006_460 or log.count("ic_pvar_00013") < 5):
             raise ValueError("Initial zoom does not match the verified mesh or tracer inputs were not read")
+        if reference is None and registration is not None:
+            registered=json.loads(registration.read_text())
+            levels=registered["levels"]
+            if set(levels)!={str(i) for i in range(8,14)}:
+                raise ValueError("Expected the independent L8--L13 hierarchy")
+            if log.count("IC/namelist omega_b consistent:")<6 or log.count("ic_pvar_00013")<6:
+                raise ValueError("The extended signed gas fields and tracers were not all read")
+            finest=[int(count) for count in re.findall(r"Level\s+13\s+has\s+(\d+)\s+grids",log)]
+            if not finest or finest[-1]*8<levels["13"]["marked_cells"]:
+                raise ValueError("Insufficient native finest-level cells for the registered mask")
         if len(regrids):
             np.testing.assert_array_equal(regrids[:, 2], np.r_[field[0,2], regrids[:-1,3]])
             np.testing.assert_equal(regrids[-1,3], field[-1,2])
@@ -358,6 +368,7 @@ if __name__=="__main__":
     audit_parser.add_argument("--target-scale-factor", type=float)
     audit_parser.add_argument("--timestep-cap", type=float)
     audit_parser.add_argument("--adaptive", action="store_true")
+    audit_parser.add_argument("--registration", type=Path)
     compare_parser=mode.add_parser("compare-timesteps")
     compare_parser.add_argument("full",type=Path)
     compare_parser.add_argument("half",type=Path)
@@ -389,4 +400,4 @@ if __name__=="__main__":
         summarize_profile(args.directory, args.reference)
     else:
         audit(args.log, args.resume_from, args.expected_steps, args.timestep, args.adaptive,
-              target_scale=args.target_scale_factor, timestep_cap=args.timestep_cap)
+              target_scale=args.target_scale_factor, timestep_cap=args.timestep_cap, registration=args.registration)
