@@ -3083,6 +3083,32 @@
       "extended_precision_reconstruction": {
         "substep29_clean_continuation": {
         "quadratic_dual_continuation": {
+          "resolved_hii_followup": {
+            "status": "RECOVERING_REQUIRED_ACTUAL_DUSTY_STELLAR_BIRTH_CHECKPOINT",
+            "reason": "The zero-grain source-bearing raw output was cleaned after evaluation, before the local refinement restart was staged. The first-light figure and analysis are preserved. The previous live-dust HDF5 checkpoint precedes particle birth even though its separate birth-record files were subsequently appended.",
+            "first_light_figure": {
+              "path": "/home/kjhan/.codex/visualizations/2026/09/05/01a07274-b3f7-71e0-83b0-6466781a3487/hii-first-source-m5-1771545.png",
+              "sha256": "c0e458f808c0a7a300455bf3510ee5979c8331a055f6cb0945c95c515500fa46"
+            },
+            "first_light_analysis": {
+              "path": "/home/kjhan/.codex/visualizations/2026/09/05/01a07274-b3f7-71e0-83b0-6466781a3487/hii-first-source-m5-1771545.json",
+              "sha256": "440fef7399c43237b8bf0fe9e20f6314a521d166197da4ade2adace19508dd50"
+            },
+            "birth_checkpoint_recovery": {
+              "grammar_job": 1772461,
+              "directory": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-birth-restart-VM5H8tFy",
+              "design": {
+                "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-birth-restart-VM5H8tFy/design.json",
+                "sha256": "16d5099f59fc8b559a98d2054f9f94c149d05abeba768f70977b09abf0616108"
+              },
+              "expected_output": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-birth-restart-VM5H8tFy/evolution/output_00002",
+              "retention": "This specific birth checkpoint is an input dependency of the planned refined H II continuation. Keep its raw HDF5 and COMPLETE marker until the successor run has finished or a replacement checkpoint is independently verified."
+            },
+            "resolved_followup_plan": {
+              "method": "Use the actual dust-bearing formed stellar particle, same stellar SED, M5, live dust, CHIMES and reduced c=0.01. Restart the existing 48 pc cloud and locally add levels 6-8 around the formed star. Level 8 is 0.1875 pc, with approximately 1.5 pc finest-region radius; preserve the surrounding lower-resolution AMR mesh. Target stellar age 12 kyr and assess the actual resolved ionized extent.",
+              "scope": "Spatial morphology of a young H II region conditional on the actual stellar birth state; not mature pressure-driven expansion."
+            }
+          },
           "completed_first_light": {
             "raw_output_retention": {
               "status": "evaluated_raw_snapshot_removed",
