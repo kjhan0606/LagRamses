@@ -1,0 +1,3 @@
+Native grz image and inverse-variance cutouts: 19 / 19
+Ancillary mask and PSF size assets: 148 / 148
+Total data 1296014400 bytes, storage limit 2147483648 bytes

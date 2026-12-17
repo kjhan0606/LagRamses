@@ -1,0 +1,5 @@
+DECaPS2 colour coverage: 67 / 111 Norma candidates
+Priority sources in colour footprint: 16 / 33
+Colour previews downloaded: 16 / 33
+1212297 bytes stored
+Colour previews alone do not establish valid stellar photometry.
