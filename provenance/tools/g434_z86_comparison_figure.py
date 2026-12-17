@@ -31,8 +31,8 @@ def main(sites_path, jeans_path, output):
         fractions[model] = [100 * float(group[str(n)]['gas_mass_fraction']) for n in (4, 8)]
         if any(not 0 <= value <= 100 for value in fractions[model]):
             raise ValueError('Invalid gas mass fraction')
-    plt.rcParams.update({'font.size': 9, 'axes.labelsize': 9, 'xtick.labelsize': 8,
-                         'ytick.labelsize': 8, 'legend.fontsize': 8, 'pdf.fonttype': 42})
+    plt.rcParams.update({'font.size': 10, 'axes.labelsize': 10, 'xtick.labelsize': 9,
+                         'ytick.labelsize': 9, 'legend.fontsize': 10, 'pdf.fonttype': 42})
     fig, (left, right) = plt.subplots(1, 2, figsize=(7.1, 3.0))
     left.bar([0, 1], [cross, fixed], width=.56, color=['#406b9b', '#a26d36'])
     left.set_yscale('log')
@@ -41,9 +41,9 @@ def main(sites_path, jeans_path, output):
                              'Newton gas–QUMOND\nSame initial fields'])
     left.set_ylabel('RMS density-contrast difference')
     left.text(.04, .95, 'Original zoom mask', transform=left.transAxes,
-              ha='left', va='top', fontsize=9)
+              ha='left', va='top', fontsize=10)
     for x, value in enumerate((cross, fixed)):
-        left.text(x, value*1.20, f'{value:.3g}', ha='center', va='bottom', fontsize=8)
+        left.text(x, value*1.20, f'{value:.3g}', ha='center', va='bottom', fontsize=9)
     x = np.arange(2)
     width = .33
     for offset, model, label, color in ((-width/2, 'lcdm', r'$\Lambda$CDM', '#406b9b'),
@@ -52,12 +52,12 @@ def main(sites_path, jeans_path, output):
         for rect, value in zip(rects, fractions[model], strict=True):
             text = f'{value:.1f}' if value < 99.95 else '100'
             right.text(rect.get_x()+rect.get_width()/2, value+2, text,
-                       ha='center', va='bottom', fontsize=8)
+                       ha='center', va='bottom', fontsize=9)
     right.set_xticks(x, ['<4 cells', '<8 cells'])
     right.set_ylim(0, 120)
     right.set_ylabel('Gas mass fraction (per cent)')
     right.text(.04, .96, 'Newtonian gas Jeans proxy', transform=right.transAxes,
-               ha='left', va='top', fontsize=9)
+               ha='left', va='top', fontsize=10)
     right.legend(loc='upper left', bbox_to_anchor=(.01, .83), frameon=False)
     for ax in (left, right):
         ax.tick_params(direction='in', top=True, right=True)
