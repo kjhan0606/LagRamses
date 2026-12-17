@@ -13,7 +13,8 @@ a=replace_once(a,'if(use_fdm.or.use_neutrino.or.sidm.or.use_mond.or.nrestart/=0)
 t=Path(sys.argv[3]).read_text()
 t=replace_once(t,'qh_checkpoint_proper_time,qumond_history_abort',
                  'qh_checkpoint_proper_time,qumond_history_abort,qh_evolve')
-t=replace_once(t,'  use amr_commons\n','  use cosmic_ray_physics, only: cr_enabled\n  use amr_commons\n')
+t=replace_once(t,'  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite\n  use amr_commons\n',
+                 '  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite\n  use cosmic_ray_physics, only: cr_enabled\n  use amr_commons\n')
 t=replace_once(t,'  call qumond_prepare_empty_pic()\n', '''  call qumond_prepare_empty_pic()
   ! TEST-ONLY: admitted exclusively for the fixed, single-rank GRAFIC fixture.
   if(nrestart>0.and.rar_adaptive_birth)then
