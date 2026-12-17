@@ -14,7 +14,9 @@ ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=${1:?Pass committed test revision}
-source=$base/runs/g434_sink_append_smoke_1766837
+source_id=${2:?Pass successful MPI smoke job ID}
+[[ $source_id =~ ^[0-9]+$ ]]
+source=$base/runs/g434_sink_append_smoke_$source_id
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/g434_sink_append_consensus.sbatch")
 (cd "$source"; grep -Fxq SINK_APPEND_MPI_SMOKE_COMPLETED_NOT_PRODUCTION_VALIDATED COMPLETE; sha256sum --strict --status -c artifacts.sha256; sha256sum --strict --status -c inputs.sha256)
