@@ -84,6 +84,10 @@ module stellar_ramses_runtime
 #if defined(SNRT) || defined(DUST_LIVE) || defined(STELLAR_RADIOACTIVE) || defined(USE_CUDA)
 #error RAR_POPIII requires a CPU thermal-only build
 #endif
+! These primitive constants are both consumed by the source algorithm and
+! recorded in the HDF5 source identity. Increment the algorithm version if
+! interpolation, channel assignment, dispatch, or accounting semantics change.
+#include "rar_popiii_constants.inc"
 #include "rar_popiii_data.inc"
 #endif
   real(stellar_dp), parameter :: source_tolerance = 1.0d-10
@@ -220,6 +224,15 @@ contains
     loaded_yield_table_path = ''
     loaded_yield_table_rows = 0
     snia_runtime_contract_initialized = .false.
+#ifdef RAR_POPIII
+    ! The checkpoint identity mechanism is defined for the user-selected
+    ! source model. Do not silently run a primordial source without it.
+    if(.not.user_source_model_requested())then
+       ierr=195;initialization_ierr=ierr
+       if(myid==1)write(*,*) 'ERROR: RAR_POPIII requires checkpointed user-selected stellar source identity'
+       return
+    endif
+#endif
     if (enable_snia) then
        call load_snia_runtime_contract(status)
        if (status /= 0) then
@@ -454,6 +467,16 @@ contains
        call radioactive_source_identity(radioactive_values)
        values=[values,12d0,real(iradioactive,stellar_dp),real(iradioactive+1,stellar_dp),radioactive_values]
     endif
+#endif
+#ifdef RAR_POPIII
+    ! Version 1 means exact-Z=0 dispatch, logarithmic lifetime interpolation,
+    ! linear yield interpolation, terminal-only SNII and the 11+1 element map.
+    ! The appended dimensions and consumed values make any model change fail
+    ! closed against old or non-PopIII checkpoint identities.
+    values=[values,14d0,1d0,real(size(p3_mass),stellar_dp),real(size(p3_life_mass),stellar_dp), &
+         real(size(p3_grid,2),stellar_dp),p3_imf_lo,p3_imf_hi,p3_number_exponent,p3_mass_exponent, &
+         p3_midpoint_exponent,p3_event_energy,0d0,p3_gyr_to_myr,p3_narrow_limit,p3_ledger_tolerance, &
+         p3_mass,p3_life_mass,p3_life_myr,reshape(p3_grid,[size(p3_grid)])]
 #endif
   end subroutine phase0_source_identity
 

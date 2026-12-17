@@ -31,8 +31,9 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$revision" > revision.txt
 mkdir -p patch/lagRamses tests/load_balance
-for f in amr_index.h particle_tree.kjhan.f90 sink_particle.kjhan.f90 stellar_ramses_runtime.f90 rar_popiii.inc; do git -C "$repo" show "$revision:patch/lagRamses/$f" > "patch/lagRamses/$f"; done
+for f in amr_index.h particle_tree.kjhan.f90 sink_particle.kjhan.f90 stellar_ramses_runtime.f90 rar_popiii.inc rar_popiii_constants.inc; do git -C "$repo" show "$revision:patch/lagRamses/$f" > "patch/lagRamses/$f"; done
 git -C "$repo" show "$revision:tests/load_balance/test_particle_tree_append.f90" > tests/load_balance/test_particle_tree_append.f90
+git -C "$repo" show "$revision:provenance/tools/test_rar_popiii.f90" > tests/load_balance/test_rar_popiii.f90
 cmp patch/lagRamses/amr_index.h "$donor/patch/lagRamses/amr_index.h"
 # Runtime source is deliberately recompiled from the recorded revision; the
 # donor source checksum is retained for a reviewer to inspect the difference.
@@ -41,7 +42,9 @@ printf '%s  %s\n' d46cce02e994c87726188a7eee84e8ba7bdf8baaa01bd5c57361759be00c08
 sha256sum "$donor_runtime" > donor_runtime.sha256
 popdata=$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii_data.inc
 printf '%s  %s\n' e8c8a899a64f96af25f8a7d624a754f16f805d1244a1615b9a7fd1e4915ec641 "$popdata" | sha256sum --strict --status -c
-cmp patch/lagRamses/rar_popiii.inc "$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii.inc"
+prior_p3=$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii.inc
+printf '%s  %s\n' 12ce4b06fc3481a8419bd4abdb7d2d623364aea0824da7d86e93aa44447d4b63 "$prior_p3" | sha256sum --strict --status -c
+sha256sum "$prior_p3" >> donor_runtime.sha256
 cp "$popdata" patch/lagRamses/rar_popiii_data.inc
 printf '%s\n' 'Isolated CPU Pop III-enabled build and 1/2-thread linked-list unit checks. No simulation snapshots or backups. Reserve 2 GiB.' > output_policy.txt
 sha256sum job.sbatch revision.txt output_policy.txt donor_runtime.sha256 patch/lagRamses/* tests/load_balance/*.f90 > inputs.sha256
@@ -72,9 +75,10 @@ for unit in ('particle_tree.kjhan','sink_particle.kjhan','stellar_ramses_runtime
     command=flags+extra+['-c','patch/lagRamses/'+unit+'.f90','-o',unit+'.o']
     print(shlex.join(command),flush=True)
     subprocess.run(command,check=True)
-command=flags+['-c','tests/load_balance/test_particle_tree_append.f90','-o','test_particle_tree_append.o']
-print(shlex.join(command),flush=True)
-subprocess.run(command,check=True)
+for name in ('test_particle_tree_append','test_rar_popiii'):
+    command=flags+['-c','tests/load_balance/'+name+'.f90','-o',name+'.o']
+    print(shlex.join(command),flush=True)
+    subprocess.run(command,check=True)
 link=shlex.split(next(x for x in (donor/'build.log').read_text().splitlines() if x.startswith('mpiifx ') and ' -o ramses_final3d ' in x))
 replaced={'particle_tree.kjhan.o','sink_particle.kjhan.o','stellar_ramses_runtime.o'}
 for i,arg in enumerate(link):
@@ -86,21 +90,24 @@ for i,arg in enumerate(link):
 if replaced: raise ValueError('Missing replacement objects: '+repr(replaced))
 print(shlex.join(link),flush=True)
 subprocess.run(link,check=True)
-unit=link.copy()
-for i,arg in enumerate(unit):
-    if Path(arg).name=='ramses.o':
-        unit[i]='test_particle_tree_append.o'
-        break
-else: raise ValueError('Missing RAMSES main object')
-unit[unit.index('-o')+1]='test_particle_tree_append'
-print(shlex.join(unit),flush=True)
-subprocess.run(unit,check=True)
+for name in ('test_particle_tree_append','test_rar_popiii'):
+    unit=link.copy()
+    for i,arg in enumerate(unit):
+        if Path(arg).name=='ramses.o':
+            unit[i]=name+'.o'
+            break
+    else: raise ValueError('Missing RAMSES main object')
+    unit[unit.index('-o')+1]=name
+    print(shlex.join(unit),flush=True)
+    subprocess.run(unit,check=True)
 PY
 for threads in 1 2; do
   OMP_NUM_THREADS=$threads ./test_particle_tree_append > "unit_${threads}.log" 2>&1
   grep -Fq 'PASS: reset and append particle-tree descent' "unit_${threads}.log"
 done
+OMP_NUM_THREADS=1 ./test_rar_popiii > popiii_unit.log 2>&1
+grep -Fq RAR_POPIII_SPLIT_MAX_REL popiii_unit.log
 sha256sum --strict --status -c inputs.sha256
 grep -aFq RAR_POPIII_V1 ramses_final3d
-sha256sum inputs.sha256 compiler.txt build.log ramses_final3d particle_tree.kjhan.o sink_particle.kjhan.o stellar_ramses_runtime.o test_particle_tree_append unit_1.log unit_2.log > artifacts.sha256
+sha256sum inputs.sha256 compiler.txt build.log ramses_final3d particle_tree.kjhan.o sink_particle.kjhan.o stellar_ramses_runtime.o test_particle_tree_append test_rar_popiii unit_1.log unit_2.log popiii_unit.log > artifacts.sha256
 printf '%s\n' SINK_POPIII_BUILD_AND_UNIT_VERIFIED > COMPLETE

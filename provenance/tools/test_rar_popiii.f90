@@ -4,6 +4,7 @@ program test_rar_popiii
   use stellar_enrichment_contract, only: stellar_source_t
   use stellar_population_ledger, only: stellar_population_ledger_t
   implicit none
+#include "rar_popiii_constants.inc"
 #include "rar_popiii_data.inc"
   type(stellar_source_t)::src
   type(stellar_population_ledger_t)::budget
