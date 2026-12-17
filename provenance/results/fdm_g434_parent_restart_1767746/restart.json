@@ -1,0 +1,37 @@
+{
+  "clock": {
+    "completed_coarse_steps": 50,
+    "levels": {
+      "9": {
+        "representation": "wave",
+        "calls": 50,
+        "fdm_elapsed": 1.7012760082531133,
+        "gas_elapsed": 1.7012760082531133,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      }
+    },
+    "matched": true,
+    "mismatch_count": 0,
+    "first_mismatch": null
+  },
+  "max_wave_mass_error": 1.4043691765053268e-09,
+  "max_gas_mass_error": 1.77e-15,
+  "initial_header": {
+    "aexp": 0.010416666666666673,
+    "time": -30.85909507289857,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.0493017,
+    "nstep_coarse": 21.0,
+    "levelmin": 9.0
+  },
+  "final_header": {
+    "aexp": 0.011511148041794823,
+    "time": -29.15781906464546,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.0493017,
+    "nstep_coarse": 71.0,
+    "levelmin": 9.0
+  }
+}

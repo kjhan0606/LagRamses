@@ -1,0 +1,7 @@
+commit 4e1fa220c1bbdb92fccbd24a5a16ef0437cd8862
+Author:     Juhan Kim <kjhan0606@gmail.com>
+AuthorDate: Thu Dec 17 06:56:38 2026 +0900
+Commit:     Juhan Kim <kjhan0606@gmail.com>
+CommitDate: Thu Dec 17 06:56:38 2026 +0900
+
+    Prolong the distributed fine HJM wave seed at cell centres
