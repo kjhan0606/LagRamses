@@ -74,7 +74,7 @@ test "${#outputs[@]}" = 1
 test "${#backups[@]}" = 0
 test -f output_00001/COMPLETE
 test "$(stat -c %s output_00001/data_00001.h5)" -le "$budget"
-env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -sB "$tool.py" verify output_00001/data_00001.h5
+env -u LD_LIBRARY_PATH OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -sB "$tool.py" verify output_00001/data_00001.h5 --workers "$SLURM_CPUS_PER_TASK"
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 run.log verified.json output_00001/{COMPLETE,data_00001.h5,info_00001.txt} > artifacts.sha256
 echo DDO154_LIVE_DARK_VERIFIED > COMPLETE

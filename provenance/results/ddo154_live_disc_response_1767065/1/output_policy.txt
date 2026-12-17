@@ -1,0 +1,3 @@
+Live 128 cubed isolated disc, 20 Myr adiabatic response. Parent seed /gpfs/kjhan/RAR_QUMOND/runs/ddo154_live_qumond_1766980.
+noutput=1, aout=1.1, tout=1.63056015142840627e-01, foutput=fbackup=1e9, one final snapshot expected 0.45-0.50 GiB, cap 2 GiB, no backups.
+effective=/gpfs/kjhan/RAR_QUMOND/runs/ddo154_live_disc_response_1767065_1/effective.nml, available bytes=184636533637120
