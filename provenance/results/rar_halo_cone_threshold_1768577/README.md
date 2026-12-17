@@ -1,0 +1,3 @@
+# Publication layout of the NGC 2403 threshold figure
+
+Grammar job 1768577 completed in 2 seconds. The revision adjusts the figure margins and removes the overlapping left-panel seam label while preserving the ticks and adjacent panels. The threshold CSV and summary JSON are byte-identical to the prior verified 1768569 results. No quantities changed. The original `profiles.json` and `height_summary.json` are in the prior archive `../rar_halo_cone_threshold_1768569`. Their original checksums are recorded here. The corrected figure and plotting revision are included. All available input and output hashes match.
