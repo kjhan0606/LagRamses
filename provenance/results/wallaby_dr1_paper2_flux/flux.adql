@@ -1,0 +1,4 @@
+SELECT name, team_release, freq, f_sum, err_f_sum, f_sum_corr, err_f_sum_corr
+FROM AS102.wallaby_pdr2_sourcecatalogue_v01
+WHERE team_release IN ('Hydra TR1','Hydra TR2','NGC 4636 TR1','Norma TR1')
+ORDER BY name, team_release

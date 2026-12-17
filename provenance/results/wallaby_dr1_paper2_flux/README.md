@@ -1,0 +1,7 @@
+# WALLABY Pilot Phase 1 flux calibration and redshift metadata
+
+The second [public release](https://doi.org/10.1017/pasa.2024.91) includes corrected integrated fluxes for Phase 1 sources. The CASDA query retrieves the observed line-centroid frequency and measured and corrected integrated fluxes for the four Phase 1 team releases. Frequency is used solely to convert surface brightness to column density and later to assign a galaxy distance model; the selection does not use rotation speeds, line widths, velocity maps or kinematic-model catalogue membership. The initial coordinate and mask-size screen was completed before the query.
+
+Both keys (name and team release) must match the frozen candidate frame. The `freq` column is in Hz according to the release publication and the Phase 1 metadata. The Phase 2 TAP schema incorrectly labels the column deg. The flux columns are in Jy Hz. The correction ratio `f_sum_corr / f_sum` applies a global flux-scale correction to the integrated-intensity map, with the spatial dependence of any residual calibration error still uncertain. Report diameter sensitivity to the uncorrected map and corrected normalization. The published calibration does not establish an exact radial correction.
+
+The data are from the [combined source catalogue](https://doi.org/10.25919/qw7w-tn96). The query and response were recorded on 17 December 2026. No line-width or resolved kinematic column was requested.
