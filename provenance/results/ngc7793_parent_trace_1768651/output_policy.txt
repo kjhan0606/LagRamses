@@ -1,0 +1,3 @@
+purpose=read_only_z0_parent_particle_trace
+new_ic_fields=0
+new_ramses_snapshots=0

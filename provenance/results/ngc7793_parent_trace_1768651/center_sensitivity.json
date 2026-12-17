@@ -1,0 +1,1048 @@
+{
+  "status": "CENTER_SENSITIVITY_DIAGNOSTIC_NO_HALO_APPROVAL",
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5",
+  "aexp": 1.000000000000001,
+  "candidate_groups": [
+    460,
+    464,
+    503,
+    422,
+    487,
+    546,
+    504,
+    359,
+    529,
+    519,
+    486,
+    498
+  ],
+  "density_proxy": "minimum 64th-neighbor radius among HOP member particles; centroids use periodic offsets around that densest member particle",
+  "M200c_method": "same all-particle spherical-overdensity profile and 200*critical-density crossing used by the provisional screening catalogue, with a 1 Mpc query radius",
+  "candidates": [
+    {
+      "group_id": 460,
+      "hop_particles": 1506,
+      "hop_mass_msun": 182034567938.07843,
+      "reference_M200c_msun": 133062840536.3402,
+      "reference_R200c_mpc": 0.1080449745467752,
+      "r64_density_peak_box": 0.0004134896148179204,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.6773826821585648,
+            0.6875970412861828,
+            0.878795151989801
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 133062840536.33577,
+          "r200c_mpc": 0.108044974546774,
+          "n200c_equiv": 1100.8493612921254,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -3.3306690738754696e-14
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.6776545666627544,
+            0.6880355873396602,
+            0.8785838198366203
+          ],
+          "offset_from_HOP_center_box": 0.0005575886508950687,
+          "offset_in_provisional_R200c": 0.19153461694456547,
+          "m200c_msun": 128449245270.95602,
+          "r200c_mpc": 0.10678153518979262,
+          "n200c_equiv": 1062.6803775196292,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.03467230405414479
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.6776746974368333,
+            0.6880632172557052,
+            0.878619298327318
+          ],
+          "offset_from_HOP_center_box": 0.0005775097123953986,
+          "offset_in_provisional_R200c": 0.1983776057275507,
+          "m200c_msun": 128152350186.14626,
+          "r200c_mpc": 0.10669920080128266,
+          "n200c_equiv": 1060.2241187837851,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.03690354369710647
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.6776358346687703,
+            0.6880621690158387,
+            0.8786022502713478
+          ],
+          "offset_from_HOP_center_box": 0.0005635965501140079,
+          "offset_in_provisional_R200c": 0.19359836173867828,
+          "m200c_msun": 128259549508.43694,
+          "r200c_mpc": 0.10672894377039861,
+          "n200c_equiv": 1061.1109952776205,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.03609791440301813
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.6776646569669389,
+            0.6880447011843758,
+            0.8785533641435822
+          ],
+          "offset_from_HOP_center_box": 0.0005816962605921108,
+          "offset_in_provisional_R200c": 0.19981570692256254,
+          "m200c_msun": 127915642881.7003,
+          "r200c_mpc": 0.10663346641984174,
+          "n200c_equiv": 1058.2658028192213,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.03868245735543396
+        }
+      ]
+    },
+    {
+      "group_id": 464,
+      "hop_particles": 1490,
+      "hop_mass_msun": 180100601744.84518,
+      "reference_M200c_msun": 133934890237.78772,
+      "reference_R200c_mpc": 0.10828049109774196,
+      "r64_density_peak_box": 0.0003300404194796755,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.46625061719922356,
+            0.945079273433642,
+            0.1237173358051534
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 133934890237.78772,
+          "r200c_mpc": 0.10828049109774196,
+          "n200c_equiv": 1108.0639627014214,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.0
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.4670775486180806,
+            0.9446686926729991,
+            0.12353132458378444
+          ],
+          "offset_from_HOP_center_box": 0.0009418026900461266,
+          "offset_in_provisional_R200c": 0.3228104856213523,
+          "m200c_msun": 133774069521.27759,
+          "r200c_mpc": 0.10823713490537362,
+          "n200c_equiv": 1106.733468159601,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.001200738031924442
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.46706787758394314,
+            0.9446604416555118,
+            0.12356740623464452
+          ],
+          "offset_from_HOP_center_box": 0.000930490983791168,
+          "offset_in_provisional_R200c": 0.31893330685772986,
+          "m200c_msun": 133727036076.93243,
+          "r200c_mpc": 0.10822444843578137,
+          "n200c_equiv": 1106.3443532349681,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.0015519045148449928
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.4671115284581025,
+            0.9446675078255848,
+            0.1235953251270249
+          ],
+          "offset_from_HOP_center_box": 0.0009620840489377938,
+          "offset_in_provisional_R200c": 0.32976208533759366,
+          "m200c_msun": 133380807592.61348,
+          "r200c_mpc": 0.10813096753557226,
+          "n200c_equiv": 1103.4799516914013,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.004136955233923878
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.4671119835667068,
+            0.9447077400243187,
+            0.12357702718073446
+          ],
+          "offset_from_HOP_center_box": 0.0009485123106006509,
+          "offset_in_provisional_R200c": 0.32511026230752305,
+          "m200c_msun": 133687430962.33856,
+          "r200c_mpc": 0.10821376332422668,
+          "n200c_equiv": 1106.016694025764,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.0018476087523559004
+        }
+      ]
+    },
+    {
+      "group_id": 503,
+      "hop_particles": 1339,
+      "hop_mass_msun": 161848795796.2065,
+      "reference_M200c_msun": 132622074548.03632,
+      "reference_R200c_mpc": 0.1079255441847744,
+      "r64_density_peak_box": 0.0004214750582691806,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.4855221830043048,
+            0.4895108504645398,
+            0.4848507798728924
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 132622074548.03732,
+          "r200c_mpc": 0.10792554418477468,
+          "n200c_equiv": 1097.2028364265666,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 7.549516567451064e-15
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.48557526034671367,
+            0.4893607569857363,
+            0.4848172939868585
+          ],
+          "offset_from_HOP_center_box": 0.0001626854671444388,
+          "offset_in_provisional_R200c": 0.055945149013813096,
+          "m200c_msun": 131769120370.49876,
+          "r200c_mpc": 0.10769367327659289,
+          "n200c_equiv": 1090.1462152258614,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.0064314645992707975
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.4856020629195103,
+            0.4893792814961939,
+            0.48479592482754613
+          ],
+          "offset_from_HOP_center_box": 0.00016340217343958048,
+          "offset_in_provisional_R200c": 0.056191613809867924,
+          "m200c_msun": 130883450906.29446,
+          "r200c_mpc": 0.10745184753294676,
+          "n200c_equiv": 1082.8189354229098,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.013109609751369988
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.4856199328147741,
+            0.4893444334932645,
+            0.4848521369069864
+          ],
+          "offset_from_HOP_center_box": 0.00019300641263119483,
+          "offset_in_provisional_R200c": 0.06637207800305228,
+          "m200c_msun": 131052791880.76869,
+          "r200c_mpc": 0.10749816904664958,
+          "n200c_equiv": 1084.2199193703377,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.011832741062267282
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.4856279494383555,
+            0.48932123969158525,
+            0.48487503181470176
+          ],
+          "offset_from_HOP_center_box": 0.00021846496395018356,
+          "offset_in_provisional_R200c": 0.07512690086594573,
+          "m200c_msun": 131164273361.00528,
+          "r200c_mpc": 0.10752864190245816,
+          "n200c_equiv": 1085.1422228159854,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.010992145855047819
+        }
+      ]
+    },
+    {
+      "group_id": 422,
+      "hop_particles": 1616,
+      "hop_mass_msun": 195330585516.55695,
+      "reference_M200c_msun": 134090344624.43532,
+      "reference_R200c_mpc": 0.10832236758736494,
+      "r64_density_peak_box": 0.00039333815771492355,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.826482423957419,
+            0.1825717393208894,
+            0.28452656693161954
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 134090344624.43547,
+          "r200c_mpc": 0.10832236758736498,
+          "n200c_equiv": 1109.3500607702847,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 1.1102230246251565e-15
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.826134456414357,
+            0.1824470232028308,
+            0.28499331207218165
+          ],
+          "offset_from_HOP_center_box": 0.0005953877285992294,
+          "offset_in_provisional_R200c": 0.20399506391398237,
+          "m200c_msun": 131429156506.69704,
+          "r200c_mpc": 0.10760097708034931,
+          "n200c_equiv": 1087.3336418521076,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.019846232218970195
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.826168207539519,
+            0.18240980955564248,
+            0.2849717663511204
+          ],
+          "offset_from_HOP_center_box": 0.0005684678788416628,
+          "offset_in_provisional_R200c": 0.19477163486419405,
+          "m200c_msun": 131455223016.69939,
+          "r200c_mpc": 0.10760809015585196,
+          "n200c_equiv": 1087.5492941016128,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.019651837088766277
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.8262064577669066,
+            0.1824117508001002,
+            0.28501056611994585
+          ],
+          "offset_from_HOP_center_box": 0.0005796627289991798,
+          "offset_in_provisional_R200c": 0.19860727685628382,
+          "m200c_msun": 132172070005.42595,
+          "r200c_mpc": 0.10780333722806279,
+          "n200c_equiv": 1093.4798795791437,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.014305837041303282
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.8262305909830935,
+            0.1823960350129516,
+            0.28503998361884714
+          ],
+          "offset_from_HOP_center_box": 0.000598237866997152,
+          "offset_in_provisional_R200c": 0.20497159422644917,
+          "m200c_msun": 132382736586.4759,
+          "r200c_mpc": 0.10786058206345799,
+          "n200c_equiv": 1095.222756630766,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.012734757619887849
+        }
+      ]
+    },
+    {
+      "group_id": 487,
+      "hop_particles": 1410,
+      "hop_mass_msun": 170430770778.67902,
+      "reference_M200c_msun": 132402883056.26918,
+      "reference_R200c_mpc": 0.10786605331998704,
+      "r64_density_peak_box": 0.00039304117465315235,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.5055436414688229,
+            0.4581098238351501,
+            0.32766922599580683
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 132402883056.26726,
+          "r200c_mpc": 0.10786605331998651,
+          "n200c_equiv": 1095.3894314763706,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -1.454392162258955e-14
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.5054682989621245,
+            0.45806002459689377,
+            0.32748833550747375
+          ],
+          "offset_from_HOP_center_box": 0.00020218265557630765,
+          "offset_in_provisional_R200c": 0.06956599979619962,
+          "m200c_msun": 131039814775.51274,
+          "r200c_mpc": 0.1074946207028034,
+          "n200c_equiv": 1084.11255778107,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.010294853475185661
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.5054537976438468,
+            0.4580337068849454,
+            0.32746653020100375
+          ],
+          "offset_from_HOP_center_box": 0.00023441691113411825,
+          "offset_in_provisional_R200c": 0.08065700168839195,
+          "m200c_msun": 131097195706.01248,
+          "r200c_mpc": 0.10751030866061523,
+          "n200c_equiv": 1084.587279051384,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.009861472198470222
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.5054612321076281,
+            0.4580343632173398,
+            0.32746909353861936
+          ],
+          "offset_from_HOP_center_box": 0.00022921301898615822,
+          "offset_in_provisional_R200c": 0.07886647243120845,
+          "m200c_msun": 131086072113.66478,
+          "r200c_mpc": 0.10750726782599905,
+          "n200c_equiv": 1084.495251859706,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.009945485416996358
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.505452290744541,
+            0.45807679339842083,
+            0.32743537674096934
+          ],
+          "offset_from_HOP_center_box": 0.00025322211310508394,
+          "offset_in_provisional_R200c": 0.0871274017964069,
+          "m200c_msun": 130934021035.43427,
+          "r200c_mpc": 0.1074656846633174,
+          "n200c_equiv": 1083.2373098852288,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.011093882451265635
+        }
+      ]
+    },
+    {
+      "group_id": 546,
+      "hop_particles": 1201,
+      "hop_mass_msun": 145168337379.56985,
+      "reference_M200c_msun": 132105763924.2569,
+      "reference_R200c_mpc": 0.10778530716451404,
+      "r64_density_peak_box": 0.0003858358020738464,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.4669701238963531,
+            0.6291346236972792,
+            0.937334486557694
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 132105763924.25676,
+          "r200c_mpc": 0.107785307164514,
+          "n200c_equiv": 1092.9313191635486,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -9.992007221626409e-16
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.466443014838718,
+            0.6294768612275872,
+            0.9374605223865283
+          ],
+          "offset_from_HOP_center_box": 0.0006409801213315686,
+          "offset_in_provisional_R200c": 0.2207104624212831,
+          "m200c_msun": 131990674368.68382,
+          "r200c_mpc": 0.10775399748544771,
+          "n200c_equiv": 1091.9791655552747,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.0008711925366031714
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.46649028691278766,
+            0.6294587587137921,
+            0.9374486483007882
+          ],
+          "offset_from_HOP_center_box": 0.0005902033067624183,
+          "offset_in_provisional_R200c": 0.20322634107200382,
+          "m200c_msun": 131918626275.78342,
+          "r200c_mpc": 0.10773438780956332,
+          "n200c_equiv": 1091.383100592795,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.0014165744394073476
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.4665373096368337,
+            0.6294628254529039,
+            0.9374656573855129
+          ],
+          "offset_from_HOP_center_box": 0.0005587936664898107,
+          "offset_in_provisional_R200c": 0.1924109725475448,
+          "m200c_msun": 131968593843.37996,
+          "r200c_mpc": 0.10774798848123497,
+          "n200c_equiv": 1091.7964899707179,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.001038335321656203
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.4665021263937015,
+            0.6294830584151184,
+            0.9374232232071311
+          ],
+          "offset_from_HOP_center_box": 0.0005901716767493731,
+          "offset_in_provisional_R200c": 0.20321544982191156,
+          "m200c_msun": 131832657723.2635,
+          "r200c_mpc": 0.10771097999050099,
+          "n200c_equiv": 1090.6718695251934,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.002067329939895557
+        }
+      ]
+    },
+    {
+      "group_id": 504,
+      "hop_particles": 1330,
+      "hop_mass_msun": 160760939812.51282,
+      "reference_M200c_msun": 134648355122.56012,
+      "reference_R200c_mpc": 0.10847241907051987,
+      "r64_density_peak_box": 0.00034510300317503806,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.45159458944699843,
+            0.38086118459965973,
+            0.9285736914097529
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 134648355122.56085,
+          "r200c_mpc": 0.10847241907052006,
+          "n200c_equiv": 1113.9665675123595,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 5.329070518200751e-15
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.45145669815150186,
+            0.38116439621347387,
+            0.9283770162501338
+          ],
+          "offset_from_HOP_center_box": 0.0003868234875711203,
+          "offset_in_provisional_R200c": 0.13235228207627103,
+          "m200c_msun": 134691694631.75003,
+          "r200c_mpc": 0.10848405589321694,
+          "n200c_equiv": 1114.3251219428626,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.0003218718056412495
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.4514689247273087,
+            0.38118604386943894,
+            0.9284139435189812
+          ],
+          "offset_from_HOP_center_box": 0.0003832030213113853,
+          "offset_in_provisional_R200c": 0.13111353368830517,
+          "m200c_msun": 135178539688.31564,
+          "r200c_mpc": 0.10861460445329307,
+          "n200c_equiv": 1118.3528660328598,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.003937549517578187
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.4514888344437046,
+            0.3811893833365078,
+            0.9284208167544498
+          ],
+          "offset_from_HOP_center_box": 0.0003771858849750432,
+          "offset_in_provisional_R200c": 0.1290547607562905,
+          "m200c_msun": 135079921892.58734,
+          "r200c_mpc": 0.10858818522351361,
+          "n200c_equiv": 1117.536985829176,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.003205139562487691
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.4515205199184644,
+            0.3811802213053958,
+            0.9284119037268422
+          ],
+          "offset_from_HOP_center_box": 0.0003653025718575919,
+          "offset_in_provisional_R200c": 0.1249888659483068,
+          "m200c_msun": 135525990497.04741,
+          "r200c_mpc": 0.10870758258760552,
+          "n200c_equiv": 1121.2273800544385,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.006517980659239697
+        }
+      ]
+    },
+    {
+      "group_id": 359,
+      "hop_particles": 1897,
+      "hop_mass_msun": 229295866785.21567,
+      "reference_M200c_msun": 135098283718.68295,
+      "reference_R200c_mpc": 0.10859310524174526,
+      "r64_density_peak_box": 0.0004221254668435743,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.8707143573225278,
+            0.42129558513013493,
+            0.7784356521633936
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 135098283718.68405,
+          "r200c_mpc": 0.10859310524174555,
+          "n200c_equiv": 1117.6888960427957,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 8.215650382226158e-15
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.871149504098866,
+            0.41995148509756347,
+            0.7773882182476011
+          ],
+          "offset_from_HOP_center_box": 0.0017587141389289733,
+          "offset_in_provisional_R200c": 0.6010781297009786,
+          "m200c_msun": 108400826652.84679,
+          "r200c_mpc": 0.10090898538576823,
+          "n200c_equiv": 896.8167243636909,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.1976150720125257
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.8711566197777268,
+            0.41995533203497426,
+            0.7774169790029242
+          ],
+          "offset_from_HOP_center_box": 0.001740565840819378,
+          "offset_in_provisional_R200c": 0.5948755611063948,
+          "m200c_msun": 108644787521.73965,
+          "r200c_mpc": 0.1009846287171566,
+          "n200c_equiv": 898.8350501834201,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.1958092691394051
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.871179361828129,
+            0.41995789603546324,
+            0.7774460895853537
+          ],
+          "offset_from_HOP_center_box": 0.0017276791947841825,
+          "offset_in_provisional_R200c": 0.5904712745168352,
+          "m200c_msun": 108954017563.12727,
+          "r200c_mpc": 0.1010803470709271,
+          "n200c_equiv": 901.3933579136758,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.1935203426417781
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.871193637828385,
+            0.4199901991437516,
+            0.7774358559390265
+          ],
+          "offset_from_HOP_center_box": 0.0017126981248893397,
+          "offset_in_provisional_R200c": 0.5853511738285019,
+          "m200c_msun": 108867164925.4969,
+          "r200c_mpc": 0.1010534812158444,
+          "n200c_equiv": 900.6748126738737,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.1941632274752466
+        }
+      ]
+    },
+    {
+      "group_id": 529,
+      "hop_particles": 1232,
+      "hop_mass_msun": 148915396878.95926,
+      "reference_M200c_msun": 131536039125.11766,
+      "reference_R200c_mpc": 0.10763013742373564,
+      "r64_density_peak_box": 0.0003046181397011022,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.9852458596881811,
+            0.36772363555979365,
+            0.08715360061555583
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 131536039125.11624,
+          "r200c_mpc": 0.10763013742373526,
+          "n200c_equiv": 1088.2178982060661,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -1.0769163338864018e-14
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.9855299759096254,
+            0.3678985591745778,
+            0.08703763796129652
+          ],
+          "offset_from_HOP_center_box": 0.0003532246246792731,
+          "offset_in_provisional_R200c": 0.12180216306867231,
+          "m200c_msun": 130562392656.37553,
+          "r200c_mpc": 0.10736391548705063,
+          "n200c_equiv": 1080.162771102832,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.007402127015669002
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.9855220226099496,
+            0.36786991691690935,
+            0.0870464447305578
+          ],
+          "offset_from_HOP_center_box": 0.00033037339252581406,
+          "offset_in_provisional_R200c": 0.1139223910748512,
+          "m200c_msun": 130794380904.6601,
+          "r200c_mpc": 0.10742746729733707,
+          "n200c_equiv": 1082.0820455893977,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.005638441186085141
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.9855312810935509,
+            0.36789762184963837,
+            0.08704484094435244
+          ],
+          "offset_from_HOP_center_box": 0.00035151852551106196,
+          "offset_in_provisional_R200c": 0.12121385026549085,
+          "m200c_msun": 130571705159.16962,
+          "r200c_mpc": 0.10736646804186706,
+          "n200c_equiv": 1080.2398148718632,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.007331328906983181
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.9855303853069544,
+            0.36788110162152254,
+            0.08703481315862316
+          ],
+          "offset_from_HOP_center_box": 0.00034620925501671753,
+          "offset_in_provisional_R200c": 0.11938305879359103,
+          "m200c_msun": 130682452922.29883,
+          "r200c_mpc": 0.1073968146777567,
+          "n200c_equiv": 1081.1560481629451,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.006489371342608963
+        }
+      ]
+    },
+    {
+      "group_id": 519,
+      "hop_particles": 1263,
+      "hop_mass_msun": 152662456378.34863,
+      "reference_M200c_msun": 130483029894.61792,
+      "reference_R200c_mpc": 0.10734215724641138,
+      "r64_density_peak_box": 0.0004487179589057807,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.17128102025850492,
+            0.5878689115670286,
+            0.40983069895324503
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 130483029894.61792,
+          "r200c_mpc": 0.10734215724641138,
+          "n200c_equiv": 1079.5061907589952,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.0
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.1715323456691703,
+            0.5881800476830602,
+            0.41014773249116726
+          ],
+          "offset_from_HOP_center_box": 0.0005103728136498373,
+          "offset_in_provisional_R200c": 0.1764636007833412,
+          "m200c_msun": 127959855709.64764,
+          "r200c_mpc": 0.10664575061985705,
+          "n200c_equiv": 1058.631582350235,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.019337182674314612
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.1715084509936562,
+            0.5882226487941097,
+            0.4101010359937285
+          ],
+          "offset_from_HOP_center_box": 0.0004999368765872626,
+          "offset_in_provisional_R200c": 0.17285533054958668,
+          "m200c_msun": 128378116334.66808,
+          "r200c_mpc": 0.10676182141259909,
+          "n200c_equiv": 1062.0919168812843,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.016131703575935075
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.1715457770314947,
+            0.5882398901196333,
+            0.41010534347415945
+          ],
+          "offset_from_HOP_center_box": 0.000532119204882662,
+          "offset_in_provisional_R200c": 0.18398250931129498,
+          "m200c_msun": 128128788809.16878,
+          "r200c_mpc": 0.10669266136033821,
+          "n200c_equiv": 1060.0291918853943,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.01804250780619132
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.1715436073997145,
+            0.5882596508516137,
+            0.4100984851699621
+          ],
+          "offset_from_HOP_center_box": 0.000541607471431431,
+          "offset_in_provisional_R200c": 0.18726311837903553,
+          "m200c_msun": 128005052629.89702,
+          "r200c_mpc": 0.10665830531802081,
+          "n200c_equiv": 1059.005503428339,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.018990801077520936
+        }
+      ]
+    },
+    {
+      "group_id": 486,
+      "hop_particles": 1410,
+      "hop_mass_msun": 170430770778.67902,
+      "reference_M200c_msun": 130439314372.97713,
+      "reference_R200c_mpc": 0.10733016835012414,
+      "r64_density_peak_box": 0.0003926663954366532,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.8573535281570763,
+            0.7517304291119159,
+            0.09448568296002237
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 130439314372.97662,
+          "r200c_mpc": 0.107330168350124,
+          "n200c_equiv": 1079.1445255195986,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -3.885780586188048e-15
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.8574754541039669,
+            0.7513989786064623,
+            0.09448522863371485
+          ],
+          "offset_from_HOP_center_box": 0.0003531650895869801,
+          "offset_in_provisional_R200c": 0.12212199202559976,
+          "m200c_msun": 131955385676.29216,
+          "r200c_mpc": 0.10774439368423183,
+          "n200c_equiv": 1091.6872167713495,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.011622809508029075
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.8574404771117151,
+            0.7514106973931782,
+            0.09451663827791587
+          ],
+          "offset_from_HOP_center_box": 0.0003327863043840754,
+          "offset_in_provisional_R200c": 0.11507515212715164,
+          "m200c_msun": 132170331553.30379,
+          "r200c_mpc": 0.10780286458216,
+          "n200c_equiv": 1093.465497097148,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.013270670645945115
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.8574605309913591,
+            0.7514054147081928,
+            0.09450544473564142
+          ],
+          "offset_from_HOP_center_box": 0.00034274552797616787,
+          "offset_in_provisional_R200c": 0.11851898125963199,
+          "m200c_msun": 132020682368.39331,
+          "r200c_mpc": 0.10776216280199569,
+          "n200c_equiv": 1092.2274263558159,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.01212340008852264
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.8574688037103005,
+            0.7514120413744672,
+            0.09450943294108607
+          ],
+          "offset_from_HOP_center_box": 0.000339445527484758,
+          "offset_in_provisional_R200c": 0.11737786441207569,
+          "m200c_msun": 131746472921.72787,
+          "r200c_mpc": 0.10768750307352276,
+          "n200c_equiv": 1089.958849396199,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.01002120070190693
+        }
+      ]
+    },
+    {
+      "group_id": 498,
+      "hop_particles": 1352,
+      "hop_mass_msun": 163420143328.20853,
+      "reference_M200c_msun": 136299781227.433,
+      "reference_R200c_mpc": 0.10891408009096125,
+      "r64_density_peak_box": 0.00036752764200166774,
+      "centers": [
+        {
+          "center_method": "hop_circular_mean",
+          "center_box": [
+            0.09292920874913807,
+            0.5040458121830427,
+            0.2932837789676527
+          ],
+          "offset_from_HOP_center_box": 0.0,
+          "offset_in_provisional_R200c": 0.0,
+          "m200c_msun": 136299781227.433,
+          "r200c_mpc": 0.10891408009096125,
+          "n200c_equiv": 1127.6290698717105,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": 0.0
+        },
+        {
+          "center_method": "densest_member_particle_64nn",
+          "center_box": [
+            0.09281923439617319,
+            0.5039245336818783,
+            0.2932651461735066
+          ],
+          "offset_from_HOP_center_box": 0.0001647726135388269,
+          "offset_in_provisional_R200c": 0.056148599212546724,
+          "m200c_msun": 136142669326.42741,
+          "r200c_mpc": 0.10887221580945408,
+          "n200c_equiv": 1126.3292589314342,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.0011526937137442683
+        },
+        {
+          "center_method": "density_peak_64nn_centroid",
+          "center_box": [
+            0.09282888119118342,
+            0.5039471411226751,
+            0.2932979781590174
+          ],
+          "offset_from_HOP_center_box": 0.00014143271925057282,
+          "offset_in_provisional_R200c": 0.048195200028612675,
+          "m200c_msun": 135976578415.76973,
+          "r200c_mpc": 0.10882792393037177,
+          "n200c_equiv": 1124.9551632622229,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.002371264346521351
+        },
+        {
+          "center_method": "density_peak_128nn_centroid",
+          "center_box": [
+            0.09282937207696218,
+            0.5039549035688422,
+            0.2932768599097342
+          ],
+          "offset_from_HOP_center_box": 0.00013520211022571138,
+          "offset_in_provisional_R200c": 0.04607203185476693,
+          "m200c_msun": 136042164198.84772,
+          "r200c_mpc": 0.10884541816220916,
+          "n200c_equiv": 1125.4977645408385,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.001890076611021252
+        },
+        {
+          "center_method": "density_peak_256nn_centroid",
+          "center_box": [
+            0.09285623479125464,
+            0.5039691736987518,
+            0.2932669913224804
+          ],
+          "offset_from_HOP_center_box": 0.00010714700571644977,
+          "offset_in_provisional_R200c": 0.03651185807876834,
+          "m200c_msun": 136025361188.86696,
+          "r200c_mpc": 0.1088409366938773,
+          "n200c_equiv": 1125.358750652885,
+          "crossing_bracketed": true,
+          "fractional_M200c_change_from_HOP_center": -0.0020133564125692782
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "A 64-neighbor density peak is not a potential minimum or an unbound halo center.",
+    "Center and M200c sensitivity at this parent resolution do not measure concentration or establish a production zoom target.",
+    "No gas, galaxy counterpart, high-resolution IC, or contamination rerun is included."
+  ]
+}
