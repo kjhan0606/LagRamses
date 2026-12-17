@@ -1,0 +1,7 @@
+# Common-epoch cosmological FDM HJM and wave comparison
+
+Grammar job 1767748 completed, comparing HJM job 1767742 on a 256-cubed mesh with the 512-cubed wave run 1767746. Both reach a=0.011511148041794823 (z=85.87230816328547) after step 71, including 50 matched continuation steps. The analysis averages the wave densities onto the HJM mesh and computes gravitational accelerations from the same periodic Poisson operator. It writes no new simulation snapshot.
+
+The gas and FDM density differences are 0.27118 and 4.65296 per cent of the respective rms wave density contrasts. The FDM density difference alone produces an acceleration difference of 2.96034 per cent of the full wave acceleration norm. The gas-density contribution is 0.0040248 per cent of that same norm. The combined acceleration difference is 2.96206 per cent. The HJM amplitude-curvature statistic peaks at 0.0288254, with zero cells above 0.03. Hence the smoothness statistic alone does not guarantee agreement of the evolved fields to a percent.
+
+The wave endpoint has nonzero high-wavenumber power and a small mass fraction with principal phase gradients near the Nyquist limit, as measured in `wave_resolution.json`. The comparison quantifies the difference between these two spatial representations at the common epoch. It does not isolate discretization errors in either representation or certify accuracy after nonlinear collapse. A finer wave reference or an independently converged nested calculation is required for a controlled late-stage hybrid prescription.

@@ -1,0 +1,1 @@
+Read-only comparison of the z86 restart snapshots. Reconstruct forces on common L8 mesh and preserve wave resolution metrics. No simulation dumps.
