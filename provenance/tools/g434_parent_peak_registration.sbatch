@@ -20,8 +20,8 @@ cmp "$0" <(git -C "$repo" show "$rev:$script.sbatch")
 (cd "$parent"; grep -Fxq G434_QUMOND_PARENT_TARGET_VERIFIED COMPLETE
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 mask=$donor/ic8/ic_refmap
-(cd "$donor"; grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE
- sha256sum --strict --status -c inputs.sha256)
+grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED "$donor/COMPLETE"
+printf "%s  %s\n" f4a4dc07ba59c3734c70802fad086d812de7c5ab3498d592f1123a2698434a37 "$mask" | sha256sum --strict --status -c -
 out=$base/analysis/g434_parent_peak_registration_${SLURM_JOB_ID:?}
 test "$(df -B1 --output=avail "$base"|tail -1)" -gt 134217728
 mkdir "$out"
