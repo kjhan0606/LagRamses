@@ -1,0 +1,7 @@
+# Native live-gas QUMOND first-step verification in DDO 154
+
+Grammar job 1766980 completed with exit 0. The 128 cubed mesh is a conservative restriction of the earlier 256 cubed vertical-equilibrium candidate. A positive ambient floor adds 90.5 solar masses, and cells with negative candidate squared rotation (1.432e6 solar masses) are placed at rest for this first-step test. The gas is evolved with adiabatic hydro; the tabulated stellar source is fixed. The fixed gas profile is set identically to zero. Cooling, star formation and AGN feedback are intentionally inactive in this reader and dynamics gate.
+
+After 0.0985867 Myr the relative gas mass error is 2.22e-16 and the fractional L1 change in density over the box is 8.49e-4. Both gas density and internal energy remain positive throughout the stored field. The native QUMOND force agrees with the independent periodic QUMOND reference for the initial density including the fixed stars to relative L2 error 7.73e-14. Its difference from a reference recalculated on the evolved density is 4.37e-5, consistent with the first-step saved force being the initial-step force.
+
+The original HDF5 snapshot is 448,291,848 bytes and the run writes no backups. The input and artifact hashes were verified under /gpfs/kjhan/RAR_QUMOND/runs/ddo154_live_qumond_1766980. The snapshot is retained there. Only the small verification record is archived in Git. This gate establishes the native first-step result for the specified isolated model; it does not establish a long-lived galactic equilibrium.

@@ -1,0 +1,3 @@
+Uniform 32 cubed direct wave and gas seed with tabulated halo and stars; 2 ranks.
+Two HDF5 dumps (initial t=0, first accepted step), estimated 8 MiB each and cap 32 MiB each. No backups.
+noutput=2, aout=1.1,1.1, tout=0,1e100, foutput=1, fbackup=1e9, effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_direct_wave_gate_1767034_2/effective.nml

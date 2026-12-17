@@ -1,0 +1,8 @@
+{
+  "initial_wave_mass": 0.5704499992611802,
+  "wave_mass_relative_error": -4.440892098500626e-16,
+  "gas_mass_relative_error": 0.0,
+  "force_relative_L2_error": 1.898491412531966e-15,
+  "complex_wave_relative_change": 0.010008456493695422,
+  "time_code": 0.003383884909357397
+}

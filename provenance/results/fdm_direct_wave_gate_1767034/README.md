@@ -1,0 +1,7 @@
+# Direct FDM wave input and total native gravitational force
+
+Grammar build 1767032 passed compilation and the two 32 cubed live-gas tasks 1767034_1 and 1767034_2 completed in two seconds each with exit 0. The first build 1767024 stopped at compilation because its new direct reader used conflicting module header names and lacked a wave-field import. The corrected revision is recorded in the successful build and input manifests.
+
+The verification starts with signed, spatially varying complex amplitudes written as native GRAFIC records. The initial saved wave agrees with both input components to absolute tolerance 1e-12. The native force at the first accepted step agrees with the independent periodic discrete Poisson force for the initial gas, fixed stars, tabulated spherical halo and wave density. Relative L2 errors are 1.90e-15 on one rank and 1.90e-15 on two ranks. The wave mass changes by -4.44e-16 relative and the gas mass changes by less than the numerical reporting precision. The complex wave changes by 1.00 per cent in L2 during the accepted interval, confirming that the code advanced the input field. Initial and final snapshots are retained in the original job directories. Neither test writes backups. This is a direct uniform-grid kernel and interface test, with no galaxy formation or adaptive wave boundary.
+
+The output tables and logs are archived here. The original HDF5 snapshots are retained on GPFS and their artifact hashes were verified in the completed run directories. No simulation snapshot is included in Git.

@@ -1,0 +1,1 @@
+Coupled vertical equilibrium of observed gas columns, grid 1, halo arguments: --periodic-halo. Octant IC only for grid 1 (64 MiB cap). No simulation snapshots or backups.

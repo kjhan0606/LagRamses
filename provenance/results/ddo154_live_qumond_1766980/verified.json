@@ -1,0 +1,14 @@
+{
+  "step": 1,
+  "time_code": 0.0008037574133926811,
+  "time_myr": 0.09858666209750952,
+  "gas_mass_code": 0.0027023314632515097,
+  "relative_mass_error": 2.220446049250313e-16,
+  "density_L1_fraction": 0.0008490028068291641,
+  "min_density_code": 9.899349925608565e-10,
+  "min_internal_energy_code": 3.8815681955354794e-12,
+  "force_relative_L2_errors": {
+    "initial": 7.732027460728658e-14,
+    "saved": 4.366037678439368e-05
+  }
+}
