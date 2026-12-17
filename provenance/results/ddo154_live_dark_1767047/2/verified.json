@@ -1,0 +1,16 @@
+{
+  "model": "fdm",
+  "wave_mass_relative_error": 4.440892098500626e-16,
+  "step": 1,
+  "time_code": 0.0008060115519367565,
+  "time_myr": 0.09886314849908148,
+  "gas_mass_code": 0.002702331273468962,
+  "relative_mass_error": 0.0,
+  "density_L1_fraction": 0.0002708298309196391,
+  "min_density_code": 9.941175609743013e-10,
+  "min_internal_energy_code": 3.1493937615039085e-12,
+  "force_relative_L2_errors": {
+    "initial": 3.257397218870706e-14,
+    "saved": 2.690816536524883e-06
+  }
+}
