@@ -1873,17 +1873,31 @@ contains
       real(dp),intent(out)::rn(:,:),re(:,:)
       integer,intent(out)::status
       real(dp),optional,intent(in)::density_unit
-      real(dp)::a(mn_live_basis%nq),b(mn_live_basis%nq),hint(nm-1),weight(mn_live_basis%nq)
-      integer::q
+      real(dp)::a(mn_live_basis%nq),b(mn_live_basis%nq),hint(nm-1),weight(mn_live_basis%nq),residual
+      integer::q,diagnostic(2)
       weight=mn_live_basis%weight
       if(present(density_unit))weight=weight*density_unit
       do q=1,ng
          hint=0
-         call mn_reconstruct(mn_live_basis,n(:,q),a,status,dual_hint=hint)
-         if(status/=0)return
-         call mn_reconstruct(mn_live_basis,e(:,q),b,status,dual_hint=hint)
-         if(status/=0)call mn_reconstruct(mn_live_basis,e(:,q),b,status)
-         if(status/=0)return
+         call mn_reconstruct(mn_live_basis,n(:,q),a,status,residual,diagnostic,dual_hint=hint)
+         if(status/=0)then
+!$omp critical(mn_material_closure_log)
+            write(*,'(A,I0,A,I0,A,I0,A,I0,A,I0,A,ES26.17,*(1X,ES26.17))') &
+                 'M_N_MATERIAL_FAIL_U rank=',myid,' group=',q,' measure=1 status=',status, &
+                 ' iterations=',diagnostic(1),' reason=',diagnostic(2),' residual=',residual,n(:,q)
+!$omp end critical(mn_material_closure_log)
+            return
+         endif
+         call mn_reconstruct(mn_live_basis,e(:,q),b,status,residual,diagnostic,dual_hint=hint)
+         if(status/=0)call mn_reconstruct(mn_live_basis,e(:,q),b,status,residual,diagnostic)
+         if(status/=0)then
+!$omp critical(mn_material_closure_log)
+            write(*,'(A,I0,A,I0,A,I0,A,I0,A,I0,A,ES26.17,*(1X,ES26.17))') &
+                 'M_N_MATERIAL_FAIL_U rank=',myid,' group=',q,' measure=2 status=',status, &
+                 ' iterations=',diagnostic(1),' reason=',diagnostic(2),' residual=',residual,e(:,q)
+!$omp end critical(mn_material_closure_log)
+            return
+         endif
          ! In a spectral band, scale the nonnegative endpoint populations
          ! before forming N and E. If both populations round to zero, both
          ! moments vanish together even in extreme angular tails.

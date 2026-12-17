@@ -3186,6 +3186,32 @@
         "quadratic_dual_continuation": {
           "resolved_hii_followup": {
             "status": "RECOVERING_REQUIRED_ACTUAL_DUSTY_STELLAR_BIRTH_CHECKPOINT",
+            "previous_dusty_source_failure": {
+              "state": "FAILED_OLD_SOURCE_MATERIAL_PREPARATION",
+              "grammar_job": 1769175,
+              "elapsed": "15:04:01",
+              "fine_step": 2,
+              "level": 5,
+              "substep": 44,
+              "tile": 1,
+              "rank": 3,
+              "cell": 3844,
+              "status": 2,
+              "source_receipt_committed": false,
+              "log": {
+                "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-sparse-stage-qxrpzo5o/evolution/run.log",
+                "sha256": "83ea0b1b2bb0c87ab262aaeb96102b97de7cc9a2616eb6bcb48396d34230c365"
+              },
+              "interpretation": "This older binary did not include the later near-boundary continuation fix. Status 2 is consistent with angular reconstruction exhaustion, but the material preparation call did not identify the failing moment vector. The current angular reconstruction already uses the extended-precision continuation. Failure-only material moment diagnostics have been added so a genuine failure in the new source can be reproduced without another long capture run. No production state update or tolerance was changed.",
+              "diagnostic_compile": {
+                "grammar_job": 1772591,
+                "status": "PASS",
+                "log": {
+                  "path": "/gpfs/kjhan/LRD_JWST/.hii-material-failure-trace-build-YtAQAayy/slurm-1772591.out",
+                  "sha256": "67f22b276eae0f4308d58ac7a571f0d1b253950582b04dc37b966cf5bc5ef8a4"
+                }
+              }
+            },
             "reason": "The zero-grain source-bearing raw output was cleaned after evaluation, before the local refinement restart was staged. The first-light figure and analysis are preserved. The previous live-dust HDF5 checkpoint precedes particle birth even though its separate birth-record files were subsequently appended.",
             "first_light_figure": {
               "path": "/home/kjhan/.codex/visualizations/2026/09/05/01a07274-b3f7-71e0-83b0-6466781a3487/hii-first-source-m5-1771545.png",
