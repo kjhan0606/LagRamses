@@ -1,0 +1,88 @@
+--- a/patch/cuRamses/godunov_fine.kjhan.f90
++++ b/patch/cuRamses/godunov_fine.kjhan.f90
+@@ -443,6 +443,9 @@
+   if(numbtot(1,ilevel)==0)return
+   if(verbose)write(*,111)ilevel
+ 
++  ! Read-only comparison of legacy and old-state gravity work on the fixed parent.
++  if(qh_evolve)call qumond_transport_work_shadow(ilevel)
++
+   ! Add gravity source term at time t with half time step
+ ! do ind=1,twotondim
+ !    iskip=ncoarse+(ind-1)*ngridmax
+@@ -498,6 +501,75 @@
+ 111 format('  +Entering add_gravity_source_terms for level ',i2)
+ 
+ end subroutine add_gravity_source_terms
++
++! The shadow uses the accepted flux update and never changes uold, unew or f.
++! For slope-zero LLF on a uniform mesh, fluxing pre-kicked cells with a zero
++! gravity predictor is equivalent to the existing face predictor to roundoff.
++subroutine qumond_transport_work_shadow(ilevel)
++  use amr_commons
++  use hydro_commons
++  use poisson_commons
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++#include "amr_index.h"
++  implicit none
++  integer,intent(in)::ilevel
++  integer::i,ind,cell,status,negative_flux,negative_split,recovered,floored,invalid,samples
++  real(dp)::rho0,rhof,p0(3),pf(3),velocity(3),impulse(3),work0,e0,ef,es
++  real(dp)::minimum0,minimumf,minimums,cs,local_speed(3),halfdt,dx,floor_energy
++  character(len=8)::env
++  call get_environment_variable('RAR_QUMOND_TRANSPORT_WORK_SHADOW',env,status=status)
++  if(status==1)return
++  if(status/=0)call clean_stop
++  if(trim(env)=='0')return
++  if(trim(env)/='1')call clean_stop
++  if(ndim/=3.or.nener/=0.or.pressure_fix.or.riemann/='llf'.or.slope_type/=0.or. &
++       ilevel/=levelmin.or.any(numbtot(1,levelmin+1:nlevelmax)>0)) then
++     write(*,*) 'ERROR: QUMOND work shadow requires uniform 3D gas, LLF slope zero and pressure_fix off'
++     call clean_stop
++  endif
++  halfdt=0.5d0*dtnew(ilevel)
++  dx=boxlen/dble(icoarse_max-icoarse_min+1)*0.5d0**ilevel
++  negative_flux=0;negative_split=0;recovered=0;floored=0;invalid=0;samples=0
++  minimum0=huge(1d0);minimumf=huge(1d0);minimums=huge(1d0);local_speed=0d0
++  do i=1,active(ilevel)%ngrid
++     do ind=1,twotondim
++        cell=ICELL_OF(active(ilevel)%igrid(i),ind)
++        if(son(cell)/=0)cycle
++        rho0=uold(cell,1);rhof=unew(cell,1)
++        p0=uold(cell,2:4);pf=unew(cell,2:4)
++        if(.not.all(ieee_is_finite([rho0,rhof,p0,pf,uold(cell,5),unew(cell,5),f(cell,:)])) &
++             .or.min(rho0,rhof)<=0d0)then
++           invalid=invalid+1
++           cycle
++        endif
++        impulse=rho0*halfdt*f(cell,:)
++        work0=(dot_product(p0,impulse)+0.5d0*dot_product(impulse,impulse))/rho0
++        e0=uold(cell,5)-0.5d0*dot_product(p0,p0)/rho0
++        ef=unew(cell,5)-0.5d0*dot_product(pf,pf)/rhof
++        es=unew(cell,5)+work0-0.5d0*dot_product(pf+impulse,pf+impulse)/rhof
++        floor_energy=rho0*smallc**2/(gamma*(gamma-1d0))
++        if(e0<floor_energy)floored=floored+1
++        minimum0=min(minimum0,e0);minimumf=min(minimumf,ef);minimums=min(minimums,es)
++        velocity=p0/rho0+halfdt*f(cell,:)
++        cs=sqrt(gamma*(gamma-1d0)*max(e0,floor_energy)/rho0)
++        local_speed=max(local_speed,abs(velocity)+cs)
++        if(ef<=0d0)then
++           negative_flux=negative_flux+1
++           if(es>0d0)recovered=recovered+1
++        endif
++        if(es<=0d0)negative_split=negative_split+1
++        if((ef<=0d0.or.es<=0d0).and.samples<8)then
++           samples=samples+1
++           write(*,'(A,4(1X,I0),12(1X,ES25.16E3))') 'RAR_QUMOND_WORK_SHADOW_CELL_V1', &
++                nstep_coarse,ilevel,myid,cell,rho0,rhof,e0,ef,es,work0,floor_energy, &
++                uold(cell,5),unew(cell,5),impulse
++        endif
++     enddo
++  enddo
++  write(*,'(A,8(1X,I0),7(1X,ES25.16E3))') 'RAR_QUMOND_WORK_SHADOW_V1', &
++       nstep_coarse,ilevel,myid,negative_flux,negative_split,recovered,floored,invalid, &
++       minimum0,minimumf,minimums,local_speed,dtnew(ilevel)/dx
++end subroutine qumond_transport_work_shadow
+ !###########################################################
+ !###########################################################
+ !###########################################################

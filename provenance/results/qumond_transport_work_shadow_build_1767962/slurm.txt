@@ -1,0 +1,9 @@
+1767962|rar-q-work-shadow-build|COMPLETED|00:00:04|0:0
+1767968|rar-q-work-shadow|RUNNING|00:00:07|0:0
+1767969|rar-q-work-shadow-replay|PENDING|00:00:00|0:0
+JobId=1767969
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1767929(unfulfilled),afterok:1767968(unfulfilled)
+NumCPUs=16
+ReqTRES=cpu=16,mem=80G,node=1,billing=16
