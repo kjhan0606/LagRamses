@@ -37,7 +37,7 @@ e041eb1e22db9c1b39e58a7d08259f5f9bb4c5dc138ff314c590c03010a1dd2d  provenance/res
 SUMS
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONPATH LD_LIBRARY_PATH
-/home/kjhan/miniconda3/bin/python -IB provenance/tools/rar_halo_cone_heights.py |tee report.txt
+/home/kjhan/miniconda3/bin/python -Bs provenance/tools/rar_halo_cone_heights.py |tee report.txt
 sha256sum --status -c inputs.sha256
 sha256sum inputs.sha256 summary.json profiles.json height_bounds.csv report.txt > artifacts.sha256
 echo RAR_ORIENTATION_CONE_HEIGHTS_CHECKED > COMPLETE
