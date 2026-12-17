@@ -1,0 +1,22 @@
+{
+  "r1_old": {
+    "nonzero_metal_stars": 38,
+    "minimum_z": 1.4901161193847656e-08,
+    "maximum_z": 1.4901161193847656e-08
+  },
+  "r1_new": {
+    "nonzero_metal_stars": 38,
+    "minimum_z": 1.4901161193847656e-08,
+    "maximum_z": 1.4901161193847656e-08
+  },
+  "r8_old": {
+    "nonzero_metal_stars": 38,
+    "minimum_z": 1.4901161193847656e-08,
+    "maximum_z": 1.4901161193847656e-08
+  },
+  "r8_new": {
+    "nonzero_metal_stars": 38,
+    "minimum_z": 1.4901161193847656e-08,
+    "maximum_z": 1.4901161193847656e-08
+  }
+}
