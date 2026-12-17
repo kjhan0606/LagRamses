@@ -9,7 +9,11 @@ import re
 from pathlib import Path
 
 TAG = "RAR_QUMOND_PRESSURE_RESCUE_V1"
-ERROR = re.compile(r"FATAL:|ERROR:|MPI_ABORT|nonpositive raw|pressure rescue.*(?:failed|rejected|encountered)|Abort\(", re.I)
+ERROR = re.compile(
+    r"FATAL:|ERROR:|MPI_ABORT|QUMOND composite publication failed|nonpositive raw|"
+    r"pressure rescue.*(?:failed|rejected|encountered|nonpositive|cannot)|Abort\(",
+    re.I,
+)
 
 
 def inspect(root: Path, state: str) -> tuple[dict, list[dict]]:
@@ -31,6 +35,8 @@ def inspect(root: Path, state: str) -> tuple[dict, list[dict]]:
                     except ValueError as exc:
                         raise ValueError(f"Unparseable ledger at {log.name}:{line_no}") from exc
                     ratio = delta / thermal if math.isfinite(delta) and math.isfinite(thermal) and thermal > 0 else None
+                    if ratio is not None and not math.isfinite(ratio):
+                        ratio = None
                     records.append(dict(step=step, level=level, corrected_cells=count,
                                         invalid_cells=invalid, aexp=aexp, delta_code=delta,
                                         thermal_code=thermal, minimum_code=minimum,
@@ -42,6 +48,7 @@ def inspect(root: Path, state: str) -> tuple[dict, list[dict]]:
     valid = all(all(math.isfinite(r[x]) for x in ("aexp", "delta_code", "thermal_code", "minimum_code"))
                 and r["corrected_cells"] >= 0 and r["invalid_cells"] == 0
                 and r["delta_code"] >= 0 and r["thermal_code"] > 0 and r["minimum_code"] > 0
+                and r["per_step_fraction"] is not None
                 for r in records)
     max_ratio = max((r["per_step_fraction"] for r in records if r["per_step_fraction"] is not None), default=None)
     max_cells = max((r["corrected_cells"] for r in records), default=None)
