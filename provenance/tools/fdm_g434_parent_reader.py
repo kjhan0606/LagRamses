@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import re
 
+from check_fdm_clock import audit
+
 
 def values(log,pattern):
     output = [float(value) for value in re.findall(pattern,log)]
@@ -36,7 +38,8 @@ gas = values(log,r'mcons=\s*'+number)
 if max(abs(value) for value in gas)>1e-6:
     raise ValueError('Gas mass conservation failed')
 scale = values(log,r'Fine step=\s*\d+[^\n]*\ba=\s*'+number)
-if max(scale)<=.01 or max(scale)>.01001:
+clock = audit(log.splitlines(),levelmin=9,steps=1)
+if not clock['matched'] or min(scale)<.00999 or max(scale)>.01001:
     raise ValueError(f'Uncontrolled or missing accepted evolution: {scale}')
 rho = values(log,r'FDM: M_tot=[^\n]*rho_max=\s*'+number)
 if min(rho)<=0:
@@ -46,5 +49,5 @@ if list(Path('.').glob('output_[0-9]*')) or list(Path('.').glob('backup_[0-9]*')
 report = dict(expected_wave_mass=expected,initial_mass=initial,reported_wave_masses=final,
               relative_wave_mass_error=max(abs(m/expected-1) for m in final),
               max_gas_mass_residual=max(abs(value) for value in gas),scale_factors=scale,
-              wave_density_maxima=rho,output_dumps=0,backups=0)
+              wave_density_maxima=rho,clock=clock,output_dumps=0,backups=0)
 Path('reader.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
