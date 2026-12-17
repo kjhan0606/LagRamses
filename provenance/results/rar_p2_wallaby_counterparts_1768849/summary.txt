@@ -1,0 +1,4 @@
+155 / 350 unique XSC counterparts within 45 arcsec, with no second XSC source within 120 arcsec
+57 / 100 priority sources with uniquely close XSC match
+40 of those 100 have uniquely close XSC match and provisional K inclination in 35–75 degrees
+54 optical/H I panels rendered; no final association or inclination is assigned
