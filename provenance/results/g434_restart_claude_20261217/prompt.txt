@@ -1,0 +1,317 @@
+You are an independent scientific software reviewer. Review only the excerpts and diagnostics supplied below; you have no repository access or ability to execute code. Do not claim to have checked anything not shown. We compare LCDM and QUMOND early-universe hydrodynamics; the present issue concerns the LCDM arm alone. Source change 4dfbb36e permits HDF5 restart with adaptive stellar birth selection. Grammar job 1767879 is running an eight-MPI-rank, six-step restore gate from the original z~85.87 checkpoint, with no new snapshots; a separate continuation is queued after this gate and a QUMOND epoch job. A fresh-from-z99 full-physics route is held as an alternative. The job verifies tracer integrated mass/min/max against the original checkpoint, total box particle counts, basic log markers and exits, but does not compare a continuous reference snapshot to the resumed solution. This is a physical diagnostics program, not a final galaxy or RAR measurement.
+
+Give specific prioritized findings on whether this gate suffices to release the continuation and what it can establish. Discuss scalar distribution identity vs moments, restart state including nlevelmax_part and proper time, Pop III sources, MPI identity and saved physics configuration, and whether the fresh route is preferable. Distinguish definite defects from hypotheses and cite exact excerpts. Recommend the least expensive decisive next step; avoid generic tests. The earlier Fable review was based on another test design and is not evidence that this eight-rank production snapshot contains Pop III sources.
+
+EARLIER REVIEW:
+Reviewed from the excerpts only; nothing was executed or inspected in the repository.
+
+## Q-GOAL
+**Yes, but only instrumentally and only for the LCDM arm.** A long zoom cannot run without restarts, and today any `rar_adaptive_birth` checkpoint is refused at restart, with or without Pop III. In a `RAR_POPIII` build, any Z=0 star that reaches the source branch after restart will abort with code 55, because `source_ierr=5` is preset and `p3_source` is skipped.
+
+It does not advance the QUMOND arm, which uses the composite path without `RAR_POPIII`. A pass must not be read as programme-level restartability, nor may it gate the QUMOND side.
+
+## Q-LEAN
+The smallest test that changes the decision is two jobs, preceded by a static check that costs no job.
+
+0. **Static check:** list everything set only under `nrestart==0` (`init_cosmo`/`init_file`) that the birth map or Pop III path reads. If something is not persisted, fix or stop before running.
+1. **Continuous reference:** run it with the new test build.
+2. **Restart leg:** same build, from the existing snapshot.
+
+The decision is whether the persisted state suffices, so the guards were merely conservative, or which state is lost. MPI, multiple seeds and longer runs are not needed for that.
+
+## Verdict on the design
+It is sufficient to try, with the amendments below. One internal contradiction needs fixing: "exact same executable" cannot hold, because the restart leg needs the new build. Run both legs with the new build and tie the reference back to job 1766951.
+
+## Missing restrictions
+- **`.not.use_mond` is not enough.** The baryon-only composite control presumably also has `use_mond` false. Add `.not.qh_evolve` (not `qh_requested`), `ncpu==1` and `.not.cr_enabled` to the relaxed branch.
+- **Boolean structure.** The current `nrestart==0` conjunct covers both the adaptive-birth and the composite alternatives. Relax it only inside the `rar_adaptive_birth` alternative and leave the composite alternative untouched.
+- **Birth-map guard.** Drop only the `nrestart/=0` term; every other namelist and IC check must still run on restart.
+- **No checkpoint identity.** The header shown records nothing about `rar_adaptive_birth`, `rar_birth_cut`, `ivar_refine` or the Pop III model. For this test, have the harness diff the namelists and check `stellar_source_model_values`; promotion needs a header attribute.
+- **Undocumented rationale.** The comment explains the fresh-mesh restriction only for the composite PIC path. Find out why the adaptive-birth branch had it before concluding it was conservative.
+- **Visibility.** Print the test flag in the startup banner and log the binary hash.
+
+## Hidden invariants
+- **`nlevelmax_part`:** in the excerpts it is written and restored only under `qh_evolve`, and `init_cosmo` is skipped on restart. If the fixture is non-composite and anything reads it, it is undefined after restart. This is the most concrete risk I see.
+- **`texp`:** the non-composite path stores no proper time, so it is rebuilt from `t` and the Friedmann table. The composite path's 32-ulp check suggests this can differ at ulp level. Since `age_code = texp - tpp`, print `texp` to 17 digits at the dump and after restore.
+- **Vacuous pass:** the Pop III branch is reached only if `should_deposit` is true and `mp0>0`. Count `p3_source` calls and summed returned mass over the resumed steps in both legs; zero means the test proved nothing.
+- **RNG:** confirm which counter is used (`nstep` or `nstep_coarse`; both are restored) and that no saved seed state exists. Any stochastic element in `p3_source` must depend only on persisted particle state.
+- **Ordering:** restore repacks particles and grids, so deposition order and the Poisson initial guess may differ. Expect solver-tolerance gas differences and possibly permuted IDs for newly formed stars. Match gas by cell position and new stars by (`tpp`, position) as well as ID.
+- **`uold_18`:** it carries the birth map and must round-trip exactly.
+- **Threads:** use the same `OMP_NUM_THREADS` in all legs, since the source code has OpenMP regions.
+
+## Staging the reference
+- **Schedule:** keep the original output schedule unchanged and raise only `nstepmax` to the next natural trigger. Add no new `aout`/`tout` entries, since I cannot see whether this branch trims the step to land on them.
+- **Namelists:** the two legs should differ only in `nrestart`.
+- **Reference outputs:** the reference rewrites step 3 and writes the matched step. Diffing its step 3 against the existing snapshot gives build equivalence and the run-to-run noise floor.
+- **Storage:** this means three snapshots, about 133 MB, which is above your 100 MiB assumption but inside the 512 MiB reserve. If you hold to one snapshot per trajectory, the step-3 check falls back to log lines at printed precision.
+- **Per-step check:** compare `dt`, `t`, `aexp` and star count for steps 1–4 against the 1766951 log. A step-4 `dt` mismatch in the restart leg is the earliest sign of lost state.
+- **Counters:** check `iout` and `ifout` after restore, because `iout` is recomputed from the namelist.
+
+## Stop conditions
+- **Numerical:**
+  - any deposit `ierr` (40–84) or non-finite value;
+  - restored star count not 75, or `mp0`/`indtab`/`tpp`/`metallicity` not identical to the file;
+  - `indtab` decreasing, or `mp > mp0`;
+  - mass or tracer budget change differing between legs beyond the noise floor.
+- **Bookkeeping:**
+  - judge success by a positive completion marker, not exit status, since `clean_stop` returns 0;
+  - use a new run directory and refuse to start if it exists;
+  - expose the source snapshot read-only, because a symlinked `output_NNNNN` could otherwise be written into;
+  - cap the snapshot count and walltime;
+  - use a `RAR_`-prefixed job name and an `OWNER.txt`.
+
+## What the result can establish
+- **Pass:** for this one-rank Newtonian fixture over a few steps, the persisted state resumes Pop III release and birth selection to within the measured noise floor.
+- **Fail:** it names the specific state that is lost.
+- **Neither:** nothing about MPI or load balancing, the composite or QUMOND path, the low-Z floor, restarts at other evolutionary phases, or the correctness of the Pop III model itself.
+
+CODE AND RUNNER DIFF:
+diff --git a/patch/lagRamses/amr_parameters.jaehyun.f90 b/patch/lagRamses/amr_parameters.jaehyun.f90
+index 10403fa7..41cb7598 100755
+--- a/patch/lagRamses/amr_parameters.jaehyun.f90
++++ b/patch/lagRamses/amr_parameters.jaehyun.f90
+@@ -812,7 +812,8 @@ contains
+     rar_birth_map_valid=.false.
+     if(ic_refmap_fixed.or.ivar_refine/=18.or.filetype/='grafic'.or..not.poisson)return
+     if(gpu_particle.or.gpu_poisson.or.gpu_fft.or.void_refine.or.void_web_refine)return
+-    if(use_fdm.or.use_neutrino.or.sidm.or.use_mond.or.nrestart/=0)return
++    if(use_fdm.or.use_neutrino.or.sidm.or.use_mond)return
++    if(nrestart<0.or.(nrestart>0.and.informat/='hdf5'))return
+     if(.not.all(ieee_is_finite([omega_b,omega_m,mass_cut_refine,var_cut_refine,rar_birth_cut])))return
+     if(omega_b<=0._dp.or.omega_m<=omega_b)return
+     if(var_cut_refine/=0.5_dp.or.rar_birth_cut<var_cut_refine)return
+diff --git a/patch/lagRamses/restore_hdf5.f90 b/patch/lagRamses/restore_hdf5.f90
+index de242218..0f5453a0 100644
+--- a/patch/lagRamses/restore_hdf5.f90
++++ b/patch/lagRamses/restore_hdf5.f90
+@@ -1462,6 +1462,7 @@ subroutine restore_hydro_hdf5()
+   use hydro_parameters, only: idust, idust_energy
+ #endif
+   use ramses_hdf5_io
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+   ! varcpu variables now in amr_commons
+ #include "amr_index.h"
+   implicit none
+@@ -1487,6 +1488,8 @@ subroutine restore_hydro_hdf5()
+   integer :: n_chunk_grids, igrid_w, j
+   integer, allocatable :: chunk_igrids(:), chunk_fidx_offset(:)
+   integer(i8b) :: i_global
++  integer :: cell, g, tracer_errors
++  real(dp) :: cell_volume, tracer_mass, tracer_min, tracer_max, fraction
+ 
+   call title(nrestart, nchar)
+   h5filename = 'output_'//trim(nchar)//'/data_'//trim(nchar)//'.h5'
+@@ -1559,6 +1562,10 @@ subroutine restore_hydro_hdf5()
+ #endif
+   call hdf5_close_group(hdr_grp_id)
+ 
++  if(rar_adaptive_birth.and.(nvar_file/=18.or.nvar/=18))then
++     if(myid==1)write(*,*) 'ERROR: adaptive RAR birth restart requires the saved slot-18 layout'
++     call hdf5_restart_abort
++  endif
+   if(nvar_file /= nvar) then
+      if(myid==1) write(*,*) 'WARNING: HDF5 nvar mismatch, file=', nvar_file, ' expected=', nvar
+   end if
+@@ -1584,9 +1591,22 @@ subroutine restore_hydro_hdf5()
+            integer :: h5err
+            logical :: grp_exists
+            call h5lexists_f(hdf5_file_id, trim(grp_name), grp_exists, h5err)
+-           if(.not. grp_exists .or. h5err /= 0) cycle
++           if(.not. grp_exists .or. h5err /= 0)then
++              if(rar_adaptive_birth)call hdf5_restart_abort
++              cycle
++           endif
+            call h5gopen_f(hdf5_file_id, trim(grp_name), lvl_grp_id, h5err)
+-           if(h5err /= 0) cycle
++           if(h5err /= 0)then
++              if(rar_adaptive_birth)call hdf5_restart_abort
++              cycle
++           endif
++           if(rar_adaptive_birth)then
++              call h5lexists_f(lvl_grp_id,'uold_18',grp_exists,h5err)
++              if(.not.grp_exists.or.h5err/=0)then
++                 if(myid==1)write(*,*) 'ERROR: missing saved RAR birth tracer at level ',ilevel
++                 call hdf5_restart_abort
++              endif
++           endif
+         end block
+ 
+         ngrid_file_lvl = varcpu_ngrid_file(ilevel)
+@@ -1667,9 +1687,22 @@ subroutine restore_hydro_hdf5()
+            integer :: h5err
+            logical :: grp_exists
+            call h5lexists_f(hdf5_file_id, trim(grp_name), grp_exists, h5err)
+-           if(.not. grp_exists .or. h5err /= 0) cycle
++           if(.not. grp_exists .or. h5err /= 0)then
++              if(rar_adaptive_birth)call hdf5_restart_abort
++              cycle
++           endif
+            call h5gopen_f(hdf5_file_id, trim(grp_name), lvl_grp_id, h5err)
+-           if(h5err /= 0) cycle
++           if(h5err /= 0)then
++              if(rar_adaptive_birth)call hdf5_restart_abort
++              cycle
++           endif
++           if(rar_adaptive_birth)then
++              call h5lexists_f(lvl_grp_id,'uold_18',grp_exists,h5err)
++              if(.not.grp_exists.or.h5err/=0)then
++                 if(myid==1)write(*,*) 'ERROR: missing saved RAR birth tracer at level ',ilevel
++                 call hdf5_restart_abort
++              endif
++           endif
+         end block
+ 
+         if(ngrid_loc > 0) then
+@@ -1715,6 +1748,40 @@ subroutine restore_hydro_hdf5()
+      end do
+   end do
+ 
++  if(rar_adaptive_birth)then
++     ! Verify the restored conserved scalar over the actual owned leaf cells.
++     ! Keep the transported scalar unchanged, including numerical overshoots.
++     tracer_mass=0d0;tracer_min=huge(1d0);tracer_max=-huge(1d0);tracer_errors=0
++     do ilevel=levelmin,nlevelmax
++        cell_volume=(boxlen/dble(icoarse_max-icoarse_min+1)*0.5d0**ilevel)**ndim
++        do g=1,active(ilevel)%ngrid
++           igrid=active(ilevel)%igrid(g)
++           do ind=1,twotondim
++              cell=ICELL_OF(igrid,ind)
++              if(son(cell)>0)cycle
++              if(.not.ieee_is_finite(uold(cell,1)).or..not.ieee_is_finite(uold(cell,18)).or.uold(cell,1)<=0d0)then
++                 tracer_errors=tracer_errors+1
++                 cycle
++              endif
++              fraction=uold(cell,18)/uold(cell,1)
++              if(.not.ieee_is_finite(fraction))tracer_errors=tracer_errors+1
++              tracer_mass=tracer_mass+uold(cell,18)*cell_volume
++              tracer_min=min(tracer_min,fraction);tracer_max=max(tracer_max,fraction)
++           enddo
++        enddo
++     enddo
++#ifndef WITHOUTMPI
++     call MPI_Allreduce(MPI_IN_PLACE,tracer_mass,1,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
++     call MPI_Allreduce(MPI_IN_PLACE,tracer_min,1,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
++     call MPI_Allreduce(MPI_IN_PLACE,tracer_max,1,MPI_DOUBLE_PRECISION,MPI_MAX,MPI_COMM_WORLD,info)
++     call MPI_Allreduce(MPI_IN_PLACE,tracer_errors,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
++#endif
++     if(tracer_errors/=0.or..not.ieee_is_finite(tracer_mass))then
++        if(myid==1)write(*,*) 'ERROR: invalid restored adaptive RAR birth tracer'
++        call hdf5_restart_abort
++     endif
++     if(myid==1)write(*,'(A,3(1X,ES24.16E3))') 'RAR_BIRTH_TRACER_RESTORED_V1',tracer_mass,tracer_min,tracer_max
++  endif
+   if(myid==1) write(*,*) 'HDF5 hydro restore done.'
+ 
+ end subroutine restore_hydro_hdf5
+diff --git a/provenance/tools/lcdm_g434_fullphysics_restart.sbatch b/provenance/tools/lcdm_g434_fullphysics_restart.sbatch
+index 459bd3d1..76faaea3 100644
+--- a/provenance/tools/lcdm_g434_fullphysics_restart.sbatch
++++ b/provenance/tools/lcdm_g434_fullphysics_restart.sbatch
+@@ -20,11 +20,13 @@ cmp "$0" <(git -C "$repo" show "$rev:$runner")
+ parent=$base/runs/lcdm_g434_fullphysics_epoch_1767665
+ (cd "$parent"; grep -Fxq LCDM_G434_FULLPHYSICS_MATCHED_EPOCH_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+ case "$mode" in
+-  gate) steps=6; target=1.1; budget=4294967296; policy='No new output snapshots or backups.';;
++  gate) build_id=${3:?completed birth restart build}; steps=6; target=1.1; budget=4294967296; policy='No new output snapshots or backups.';;
+   target)
+     gate=$base/runs/lcdm_g434_fullphysics_restart_${3:?completed full restart gate}
+     (cd "$gate"; grep -Fxq LCDM_G434_FULLPHYSICS_RESTART_GATE_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+     test "$(cat "$gate/parent_path.txt")" = "$parent"
++    build_id=${5:?completed birth restart build}
++    grep -Fxq "$build_id" "$gate/build_id.txt"
+     qumond=$base/runs/qumond_g434_sources_${4:?verified QUMOND z66 job}
+     (cd "$qumond"; grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
+     qoutput=$(awk '$2 ~ /^output_[0-9]+\/data_[0-9]+[.]h5$/ {print substr($2,8,5)}' "$qumond/checkpoint.sha256")
+@@ -35,6 +37,11 @@ case "$mode" in
+     steps=128; budget=68719476736; policy='One new final HDF5 snapshot, estimated 25 to 35 GB, cap 64 GiB; no backups.';;
+   *) exit 2;;
+ esac
++[[ $build_id =~ ^[0-9]+$ ]]
++build=$base/builds/lcdm_g434_birth_restart_$build_id
++(cd "$build"; grep -Fxq LCDM_BIRTH_RESTART_RELINK_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
++donor=$(cat "$build/donor_path.txt")
++cmp "$donor/ramses_final3d" "$parent/ramses_final3d"
+ free=$(df -B1 --output=avail "$base"|tail -1)
+ test "$free" -gt "$((2*budget))"
+ root=$base/runs/lcdm_g434_fullphysics_restart_${SLURM_JOB_ID:?}
+@@ -46,8 +53,10 @@ printf '%s\n' "$rev" > revision.txt
+ printf '%s\n' "$parent" > parent_path.txt
+ printf '%s\n' "$mode" > mode.txt
+ cp "$parent/executable_revision.txt" .
+-cp "$parent/ramses_final3d" .
+-grep '  ramses_final3d$' "$parent/inputs.sha256" | sha256sum --strict --status -c -
++printf '%s\n' "$build_id" > build_id.txt
++cp "$build/revision.txt" restart_patch_revision.txt
++cp "$build/ramses_final3d" .
++grep '  ramses_final3d$' "$build/artifacts.sha256" | sha256sum --strict --status -c -
+ for level in 8 9 10 11 12; do ln -s "$parent/ic$level" "ic$level"; done
+ ln -s "$parent/ssp" ssp
+ mkdir output_00001
+@@ -63,8 +72,8 @@ printf '%s\n' 'Continue the full-physics LCDM Group 434 zoom from the verified z
+     "effective_namelist=$root/effective.nml noutput=1 aout=$target tout=1e100 foutput=fbackup=1000000000 nstepmax=$steps" \
+     "$policy Free bytes=$free; budget bytes=$budget." > output_policy.txt
+ cat output_policy.txt
+-sha256sum job.sbatch revision.txt parent_path.txt mode.txt executable_revision.txt ramses_final3d effective.nml analyze_tree.py output_policy.txt \
+-    "$parent/artifacts.sha256" "$parent/inputs.sha256" > inputs.sha256
++sha256sum job.sbatch revision.txt parent_path.txt mode.txt build_id.txt executable_revision.txt restart_patch_revision.txt ramses_final3d effective.nml analyze_tree.py output_policy.txt \
++    "$parent/artifacts.sha256" "$parent/inputs.sha256" "$build/artifacts.sha256" > inputs.sha256
+ if [[ "$mode" == target ]]; then sha256sum "$gate/artifacts.sha256" "$qumond/checkpoint.sha256" "$qumond_info" >> inputs.sha256; fi
+ module purge
+ module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
+@@ -79,7 +88,7 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.d
+ export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
+ export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
+ srun --mpi=pmi2 --cpu-bind=cores ./ramses_final3d effective.nml </dev/null > run.log 2>&1
+-for marker in 'HDF5: streaming restore with saved Hilbert ownership' 'HDF5 AMR restore done.' 'HDF5 hydro restore done.' 'HDF5 poisson restore done.' 'HDF5 particle restore done.' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'RAR_SINK_TREE_APPEND_REBUILD_V1' 'Run completed'; do grep -Fq "$marker" run.log; done
++for marker in 'HDF5: streaming restore with saved Hilbert ownership' 'HDF5 AMR restore done.' 'HDF5 hydro restore done.' 'HDF5 poisson restore done.' 'HDF5 particle restore done.' 'RAR_BIRTH_TRACER_RESTORED_V1' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'RAR_SINK_TREE_APPEND_REBUILD_V1' 'Run completed'; do grep -Fq "$marker" run.log; done
+ if grep -Eiq 'failed to converge|NaN/Inf detected|MPI_ABORT|ERROR:|FATAL:' run.log; then exit 1; fi
+ shopt -s nullglob
+ outputs=(output_[0-9]*)
+@@ -87,7 +96,46 @@ backups=(backup_[0-9]*)
+ test "${#backups[@]}" = 0
+ test -L output_00001/data_00001.h5
+ env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B analyze_tree.py . --ranks 8 --expected-cdm 75559226 > tree_summary.json
+-products=()
++# Measure the actual saved tracer directly from the HDF5 leaf fields and
++# compare it to the native pre-evolution restore receipt.
++env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B - <<'PYTHON' > tracer_restore.json
++import h5py,json,re
++import numpy as np
++from pathlib import Path
++
++with h5py.File('output_00001/data_00001.h5','r') as data:
++    box=float(data['header'].attrs['boxlen'].item())
++    total=0.
++    low=np.inf
++    high=-np.inf
++    for level in range(8,14):
++        key=f'level_{level}'
++        if key not in data['hydro']:
++            continue
++        hydro=data['hydro'][key]
++        flags=data['amr'][key]['son_flag']
++        for first in range(0,len(flags),524288):
++            sl=slice(first,min(first+524288,len(flags)))
++            leaf=flags[sl]==0
++            mass=hydro['uold_18'][sl][leaf]
++            density=hydro['uold_1'][sl][leaf]
++            if not len(mass):
++                continue
++            fractions=mass/density
++            if not np.isfinite(fractions).all() or np.any(density<=0):
++                raise ValueError('Invalid saved tracer state')
++            total+=float(mass.sum())*(box/2.**level)**3
++            low=min(low,float(fractions.min()))
++            high=max(high,float(fractions.max()))
++log=Path('run.log').read_text()
++lines=[row.split('RAR_BIRTH_TRACER_RESTORED_V1',1)[1].split() for row in log.splitlines() if 'RAR_BIRTH_TRACER_RESTORED_V1' in row]
++if len(lines)!=1 or len(lines[0])!=3:
++    raise ValueError('Missing unique native tracer restore receipt')
++native=list(map(float,lines[0]))
++np.testing.assert_allclose(native,[total,low,high],rtol=1.e-8,atol=1.e-12)
++print(json.dumps(dict(saved_tracer_mass=total,saved_fraction_range=[low,high],native=native),indent=2))
++PYTHON
++products=(tracer_restore.json)
+ if [[ "$mode" == gate ]]; then
+     test "${#outputs[@]}" = 1
+     grep -Eq 'Main step=[[:space:]]*6 ' run.log

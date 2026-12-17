@@ -1,0 +1,11 @@
+# Independent restart review and decision, 2026-12-17
+
+The user authorized sending source excerpts and Grammar diagnostics to external Claude. The `claude` CLI was run with model alias `opus`, no tools and no persisted session. The supplied prompt and unedited response are retained here. The model reviewed excerpts only and did not inspect the repository or execute a calculation.
+
+Grammar job 1767879 completed the eight-rank LCDM restart gate. Its saved slot-18 tracer mass was 0.00012409386683746575 and the restored value was 0.00012409386683744973, a relative difference of about 1.3e-13. The saved and restored fraction extrema were -0.00040485772118048616 and 1.0003131306780384. This establishes agreement in global tracer moments for this checkpoint, not cell-by-cell identity or continuous-versus-restarted equivalence. The gate completed at coarse step 6, which does not by itself mean that six additional steps were advanced.
+
+Claude identified a possible live Pop III guard. Independent inspection confirmed that the donor build compiled `stellar_ramses_runtime.f90` with `-DRAR_POPIII` and the source used in that build conditions the Pop III source call on `nrestart==0`. When a zero-metallicity population reaches that source branch after a restart, the code leaves `source_ierr=5` and aborts. The gate's successful completion does not establish that this branch was exercised. We have not established that an eligible event will occur before the target epoch.
+
+Decision: keep the restart continuation 1767881 on user hold, together with its dependent comparison 1767901. Release the previously submitted fresh-from-z99 continuation 1767882, which remains dependent on completion of QUMOND job 1765639. Comparison job 1767891 depends on 1767882. The fresh route uses the existing verified initial conditions and full-physics executable, avoiding this restart restriction. It plans one final HDF5 output, estimated 25–35 GB with a 64 GiB cap, and no backups. No second continuation was allowed to run concurrently. The `nlevelmax_part`, proper-time, checkpoint-write safety and physics-identity concerns raised in the review remain questions for any future restart implementation, not established defects in this fresh run.
+
+Neither the completed gate nor the planned early-universe comparison establishes a converged galaxy or RAR result.
