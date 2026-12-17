@@ -746,6 +746,45 @@ the local distribution of wavelength relative to cell width.
 The CDM particle-count target does not determine the FDM wave
 resolution.
 
+### Same-mesh cosmological continuation to the common epoch
+
+The [matched level-9 calculation](results/fdm_g434_hjm_matched_mesh_1768094/)
+compares the HJM and wave representations from the same initial fields at
+redshift 95. Their native force relative RMS difference is 0.76877 per cent.
+At the common level-8 comparison resolution it is 0.76881 per cent, compared
+with 0.78650 per cent when the HJM history uses level 8. The prior comparison
+at redshift 85.8723 used different native grids and gave 2.962 per cent.
+The new continuation tests whether the discrepancy grows on a matched mesh.
+
+On 17 December, Grammar job 1768464 was submitted as a one-interval restart
+check, followed by job 1768465 with an afterok dependency on the check. Both
+use 32 CPU tasks and 192 GiB. The time limits are 40 minutes and 3 hours.
+The pinned runner revision is `6b5d0aa57b15da041acf8f3afc6a1bee704d2386`.
+The earlier native HDF5 restart build 1767738 matches the HJM donor
+binary used in job 1768094. The existing wave endpoint 1767746 and coarse
+comparison 1767748 are reused. No wave rerun is required.
+
+The restart check uses a dummy future schedule of `aout=1.1`, one accepted
+interval from coarse step 21, `noutput=1`, `tout=1e100`, and periodic output
+and backup intervals of one billion. No new snapshot is allowed. The target
+uses one final entry `aout=0.011511148041794801`, with the same suppressed
+periodic clocks. One new snapshot of approximately 31.14 GB is expected
+from the measured size of the parent snapshot, with a 40 GiB upper limit.
+Free space at submission was 190339361013760 bytes. The runs use the
+adiabatic gas fields with no stellar or AGN formation, cooling, chemistry,
+dust or radiation transport, an all-HJM level-9 mesh with quantum pressure,
+and direct FFT gravity. The target is a numerical solver comparison at the
+common epoch. It does not represent a galaxy formation calculation.
+
+The runner writes and checks the effective namelists at
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1768464/effective.nml`
+and
+`/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1768465/effective.nml`.
+The target requires a verified restart marker and matching manifest. Final
+checks include clock closure, mass conservation, positive raw gas internal
+energy, matched endpoint times, and same-mesh and common-level-8 force
+comparisons. The two jobs are submitted; the new results remain pending.
+
 ### Generated force harmonics in the periodic gas and wave test
 
 Grammar job 1765652 uses the stored signed synchronous density and
