@@ -1,0 +1,106 @@
+{
+  "clock": {
+    "completed_coarse_steps": 21,
+    "levels": {
+      "9": {
+        "representation": "hjm",
+        "calls": 21,
+        "fdm_elapsed": 0.7199297247928665,
+        "gas_elapsed": 0.7199297247928665,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      }
+    },
+    "matched": true,
+    "mismatch_count": 0,
+    "first_mismatch": null
+  },
+  "max_wave_mass_error": 1.4044877483243567e-09,
+  "max_gas_mass_error": 1.24e-15,
+  "a": 0.010416666666666673,
+  "native_mesh": 512,
+  "comparison_mesh": 256,
+  "hjm_steps": 21,
+  "wave_steps": 21,
+  "endpoint_code_times": [
+    -30.85909507289857,
+    -30.85909507289857
+  ],
+  "wave_clock": {
+    "completed_coarse_steps": 21,
+    "levels": {
+      "9": {
+        "representation": "wave",
+        "calls": 21,
+        "fdm_elapsed": 0.7199297247928665,
+        "gas_elapsed": 0.7199297247928665,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      }
+    },
+    "matched": true,
+    "mismatch_count": 0,
+    "first_mismatch": null
+  },
+  "minimum_gas_internal_energy": 3.6163684572859863e-12,
+  "same_mesh": {
+    "gas_density_relative_error": 5.513831988686414e-06,
+    "fdm_density_relative_error": 0.011892391273970486,
+    "gas_force_relative_error": 4.794890767517341e-07,
+    "fdm_force_relative_error": 0.007687247258102108,
+    "total_force_relative_error": 0.007687726588567952,
+    "min_dark_density": 0.6350094898802651,
+    "hjm_cq_max": 0.007308181182497167,
+    "volume_fraction_cq_over_0_03": 0.0,
+    "volume_fraction_cq_over_0_5": 0.0
+  },
+  "common_L8": {
+    "gas_density_relative_error": 5.511602824433852e-06,
+    "fdm_density_relative_error": 0.01188815781935083,
+    "gas_force_relative_error": 4.795129036034198e-07,
+    "fdm_force_relative_error": 0.007687627408522117,
+    "total_force_relative_error": 0.0076881067627393605,
+    "min_dark_density": 0.6364346470309266,
+    "hjm_cq_max": 0.026499006605291447,
+    "volume_fraction_cq_over_0_03": 0.0,
+    "volume_fraction_cq_over_0_5": 0.0
+  },
+  "previous_L8_HJM": {
+    "clock": {
+      "completed_coarse_steps": 21,
+      "levels": {
+        "8": {
+          "representation": "hjm",
+          "calls": 21,
+          "fdm_elapsed": 0.7199297247928665,
+          "gas_elapsed": 0.7199297247928665,
+          "zero_fdm_calls": 0,
+          "changed_after_selection": 0,
+          "maximum_fractional_difference": 0.0
+        }
+      },
+      "matched": true,
+      "mismatch_count": 0,
+      "first_mismatch": null
+    },
+    "max_wave_mass_error": 1.4041321438895693e-09,
+    "max_gas_mass_error": 1.24e-15,
+    "a": 0.010416666666666673,
+    "hjm_steps": 21,
+    "wave_steps": 21,
+    "mesh": 256,
+    "wave_mesh": 512,
+    "gas_density_relative_error": 0.005208554523386412,
+    "fdm_density_relative_error": 0.014414971583768024,
+    "gas_force_relative_error": 8.0515730685643e-05,
+    "fdm_force_relative_error": 0.00784153426371397,
+    "total_force_relative_error": 0.00786502820340053,
+    "min_dark_density": 0.635510921607463,
+    "hjm_cq_max": 0.027364969902838588,
+    "volume_fraction_cq_over_0_03": 0.0,
+    "volume_fraction_cq_over_0_5": 0.0
+  },
+  "common_L8_force_difference_ratio": 0.9775053011781094
+}
