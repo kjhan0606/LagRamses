@@ -1,0 +1,7 @@
+SELECT designation, ra, dec, r_k20fe, k_m_k20fe, k_msig_k20fe,
+       j_ba, j_phi, h_ba, h_phi, k_ba, k_phi, g_score, vc, cc_flg, use_src
+FROM fp_xsc
+WHERE (ra BETWEEN 194.8 AND 205.9 AND dec BETWEEN -25.3 AND -11.1)
+   OR (ra BETWEEN 192.1 AND 198.0 AND dec BETWEEN 2.7 AND 8.2)
+   OR (ra BETWEEN 146.1 AND 153.4 AND dec BETWEEN -48.3 AND -43.2)
+ORDER BY designation
