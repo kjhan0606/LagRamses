@@ -1,0 +1,122 @@
+{
+  "cases": {
+    "r1_old": [
+      {
+        "sequence": 1,
+        "particles_by_type": {
+          "0": 960,
+          "2": 2109
+        },
+        "exact_before_after": true,
+        "below_levelmin_or_reception": 0
+      },
+      {
+        "sequence": 2,
+        "particles_by_type": {
+          "0": 960,
+          "1": 38,
+          "2": 2109
+        },
+        "exact_before_after": true,
+        "below_levelmin_or_reception": 0
+      }
+    ],
+    "r1_new": [
+      {
+        "sequence": 1,
+        "particles_by_type": {
+          "0": 960,
+          "2": 2109
+        },
+        "exact_before_after": true,
+        "below_levelmin_or_reception": 0
+      },
+      {
+        "sequence": 2,
+        "particles_by_type": {
+          "0": 960,
+          "1": 38,
+          "2": 2109
+        },
+        "exact_before_after": true,
+        "below_levelmin_or_reception": 0
+      }
+    ],
+    "r8_old": [
+      {
+        "sequence": 1,
+        "particles_by_type": {
+          "0": 960,
+          "2": 2109
+        },
+        "exact_before_after": true,
+        "below_levelmin_or_reception": 0
+      },
+      {
+        "sequence": 2,
+        "particles_by_type": {
+          "0": 960,
+          "1": 38,
+          "2": 2109
+        },
+        "exact_before_after": true,
+        "below_levelmin_or_reception": 0
+      }
+    ],
+    "r8_new": [
+      {
+        "sequence": 1,
+        "particles_by_type": {
+          "0": 960,
+          "2": 2109
+        },
+        "exact_before_after": true,
+        "below_levelmin_or_reception": 0
+      },
+      {
+        "sequence": 2,
+        "particles_by_type": {
+          "0": 960,
+          "1": 38,
+          "2": 2109
+        },
+        "exact_before_after": true,
+        "below_levelmin_or_reception": 0
+      }
+    ]
+  },
+  "old_new_comparisons": {
+    "r1_sequence1": {
+      "dm_star_count": 960,
+      "max_abs_position_code": 0.0,
+      "max_abs_velocity_code": 0.0,
+      "max_abs_mass_code": 0.0,
+      "exact_multiset_match_all_types": true
+    },
+    "r1_sequence2": {
+      "dm_star_count": 998,
+      "max_abs_position_code": 0.0,
+      "max_abs_velocity_code": 0.0,
+      "max_abs_mass_code": 0.0,
+      "exact_multiset_match_all_types": true
+    },
+    "r8_sequence1": {
+      "dm_star_count": 960,
+      "max_abs_position_code": 0.0,
+      "max_abs_velocity_code": 0.0,
+      "max_abs_mass_code": 0.0,
+      "exact_multiset_match_all_types": true
+    },
+    "r8_sequence2": {
+      "dm_star_count": 998,
+      "max_abs_position_code": 5.551115123125783e-17,
+      "max_abs_velocity_code": 1.1045309632196076e-18,
+      "max_abs_mass_code": 0.0,
+      "exact_multiset_match_all_types": false
+    }
+  },
+  "limitations": [
+    "Exact equality across each rebuild is within a run; later full-step old/new values need not be bitwise equal.",
+    "The fixture has one loaded sink; no fresh seeding, merging, periodic-boundary case or restart."
+  ]
+}
