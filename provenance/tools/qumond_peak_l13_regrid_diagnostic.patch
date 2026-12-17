@@ -1,0 +1,77 @@
+--- a/patch/lagRamses/qumond_composite_runtime.f90
++++ b/patch/lagRamses/qumond_composite_runtime.f90
+@@ -526,6 +526,7 @@
+        before(v)=composite_global_sum(partition,sum(uold(qh_composite_mesh%cell,v)*qh_composite_mesh%volume))
+        scale(v)=composite_global_sum(partition,sum(abs(uold(qh_composite_mesh%cell,v))*qh_composite_mesh%volume))
+     enddo
++    call regrid_mass_diagnostic(0)
+     if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.false.)
+     if(qh_sink_sources)bh_velocity=vsink(:nsink,:)
+     created=0;destroyed=0
+@@ -540,6 +541,7 @@
+           call make_virtual_fine_int(cpu_map(1),lev+1)
+           call refresh_gas_level(lev+1)
+        endif
++       call regrid_mass_diagnostic(lev)
+     enddo
+     if(qh_sink_sources)then
+        if(.not.native_sinks_cached())call fail('remap changed BH')
+@@ -558,6 +560,7 @@
+     deallocate(saved_phi,saved_force,saved_rho,saved_gas)
+     published_epoch=-1
+     call restrict_gas_and_ghosts()
++    call regrid_mass_diagnostic(-1)
+     call qumond_history_enter(1,levelmin)
+     call build_runtime_mesh()
+     do v=1,nvar
+@@ -565,6 +568,13 @@
+     enddo
+     if(.not.all(ieee_is_finite(after)))call fail('nonfinite gas inventory after regrid')
+     mass_error=abs(after(1)-before(1))/before(1)
++    if(myid==1)then
++       write(*,'(A,I0,3(1X,ES25.16E3))') 'RAR_REGRID_MASS_CHECK_V1 ',nstep_coarse,before(1),after(1),mass_error
++       write(*,*) 'RAR_REGRID_INVENTORY_BEFORE_V1',before
++       write(*,*) 'RAR_REGRID_INVENTORY_AFTER_V1',after
++       write(*,*) 'RAR_REGRID_INVENTORY_SCALE_V1',scale
++       flush(6)
++    endif
+     if(mass_error>1d-12)call fail('gas mass changed during regrid')
+     if(qh_stellar_pic)then
+        if(any(abs(after-before)>1d-11*scale))call fail('nonconservative stellar gas remap')
+@@ -584,6 +594,36 @@
+          (after-before)/max(scale,tiny(1d0))
+     endif
+   end subroutine qumond_regrid_endpoint
++
++  ! Independent native leaf traversal: no cached composite cell addresses.
++  ! Sum oct masses in extended precision before the MPI reduction.
++  subroutine regrid_mass_diagnostic(phase)
++    integer,intent(in)::phase
++    integer::lev,g,c,cell,grid
++    real(dp)::oct_mass,volume,global_mass,global_count
++    real(selected_real_kind(33))::local_mass
++    integer(i8b)::count
++    do lev=levelmin,nlevelmax
++       local_mass=0;count=0
++       volume=(boxlen/2d0**lev)**ndim
++       do g=1,active(lev)%ngrid
++          grid=active(lev)%igrid(g)
++          oct_mass=0d0
++          do c=1,twotondim
++             cell=ICELL_OF(grid,c)
++             if(son(cell)/=0)cycle
++             oct_mass=oct_mass+uold(cell,1)*volume
++             count=count+1
++          enddo
++          local_mass=local_mass+oct_mass
++       enddo
++       global_mass=composite_global_sum(partition,real(local_mass,dp))
++       global_count=composite_global_sum(partition,real(count,dp))
++       if(myid==1)write(*,'(A,3(I0,1X),I0,1X,ES25.16E3)') &
++            'RAR_REGRID_NATIVE_MASS_V1 ',nstep_coarse,phase,lev,nint(global_count,kind=i8b),global_mass
++    enddo
++    if(myid==1)flush(6)
++  end subroutine regrid_mass_diagnostic
+ 
+   subroutine export_regrid_gas(phase,mesh,gas)
+     character(len=*),intent(in)::phase
