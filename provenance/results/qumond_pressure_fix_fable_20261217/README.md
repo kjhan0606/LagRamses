@@ -1,0 +1,9 @@
+# Fable review of QUMOND hybrid thermal-energy design
+
+The user authorized external Claude review of source excerpts and Grammar diagnostics. The read-only Claude CLI request used model `claude-fable-5-2`, with tools disabled. The exact request and unedited response are included. The reviewer did not inspect or run the repository.
+
+The review supports a default-off experiment restricted initially to uniform gas-only QUMOND, with `beta_fix=0`, positive auxiliary internal energy and an explicit ledger of the energy replaced. A successful short experiment would not validate shocks, cooling, stars, refined meshes, or galaxy/RAR predictions. Positive beta values and unrestricted production use remain unapproved by the design review. Existing raw energy failure checks must remain active.
+
+A contradiction in the review prevents using its proposed parent gate as written. The review excludes stellar PIC and stellar sources, while the actual z49 parent checkpoint was generated with `pic=.true.`, `RAR_QUMOND_STELLAR_PIC=1` and `RAR_QUMOND_STELLAR_SOURCES=1`. The code compares the restored QUMOND source mode to the runtime source mode. Zero observed stars at the checkpoint does not guarantee that no stars can form later. A follow-up review was requested with the actual checkpoint/source-mode excerpts. No production code or physics settings were changed on the basis of this review.
+
+The reviewer proposes numerical thresholds, but these are reviewer suggestions, not calibrated or established requirements. In particular, bitwise identity between different MPI decompositions and an exact zero replacement count cannot be assumed without demonstrating an appropriate roundoff tolerance. The user-selected eventual goal still requires stellar and AGN feedback, metals and cooling/heating. A gas-only test is an initial development step, not the final physical model.

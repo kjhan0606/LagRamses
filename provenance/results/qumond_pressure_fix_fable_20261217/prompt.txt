@@ -1,0 +1,883 @@
+Act as an independent Fable scientific software design reviewer. Review ONLY the provided source excerpts and evidence; you cannot execute code or inspect the repository. Mark facts, hypotheses, and missing information distinctly. Never claim a test ran.
+
+Q-GOAL FIRST: The user's science goal is observed RAR using standard LCDM vs 3D QUMOND, followed by BIMOND and FDM, with eventual hydro stellar/AGN feedback, metals and cooling/heating, excluding dust and RT. A uniform 256^3 baryon-only QUMOND parent to select an independent zoom failed near z=20 because the raw internal energy became negative before publication; it has no formed galaxy and is only target selection, not an RAR result. Do candidate steps serve this goal and respect existing limitations? The broader upstream code instructions mention RT/feedback/dust completion but those are separate from the user's RAR science programme.
+
+Q-LEAN SECOND: Identify the smallest finite verification sequence that changes the production decision. Reuse the provided LCDM and QUMOND evidence and do not propose an expanding benchmark suite.
+
+DESIGN QUESTION: Should we implement a tightly opt-in, default-off extension allowing the existing pressure_fix primitive-energy path during QUMOND composite evolution? Present guard currently rejects pressure_fix. Do NOT recommend simply removing it. Parent 1767322 uses MPI 16, a single fixed mesh, periodic cosmology, hydro cooling and stellar module but no stars/sinks, beta unset and first-order LLF. At a=0.04752 Godunov+sync produced two negative internal energy cells (min -1.164e-13 code units), then composite publication aborted. Its earlier restart checkpoint at a~0.02003 is valid. Parent 1767929 reruns the existing method to a=0.045 to obtain a provisional selection snapshot. It is not a solution for long-term evolution.
+
+Existing LCDM CPU hybrid scheme uses temporary enew computed from uold, Godunov flux + pdV, then replaces total energy with enew+kinetic below beta_fix threshold. Early adiabatic LCDM tests: 16^3/32^3/64^3 each have one refined mesh, no cooling; beta=0/1 produced U/U0 of 2.17557/1.000061, 1.34834/1.000082, 1.08326/1.000089, respectively, after 60 steps. beta=1 is uncalibrated; the small tests establish neither QUMOND nor cooling/galaxy validity. Existing QUMOND gravity-kick diagnostics showed no evidence of gravity causing an earlier different test's negative cells: 43 cells had already gone negative before a kick, whose maximum internal energy change was 4.34e-18 (code units). Initial source snapshots cannot supply an independent auxiliary-energy field; the existing scheme initializes enew each step from total energy.
+
+Please identify concrete call ordering, split update, MPI/ghost, mesh refinement, cosmology/cooling, stellar endpoints, HDF5 checkpoint, thresholds and positivity invariants. Could this non-conservative replacement bias QUMOND vs LCDM? What should be measured and which conditions reject promotion? State what exact lines support conclusions and which critical routines or flags are unseen. Explicitly judge whether a safe first gate can be uniform gas-only, sources off, no cooling and no snapshots, and what must be established before cooling, stars and multilevel use. Include a clear decision GO FOR BOUNDED IMPLEMENTATION / REVISE / STOP, never equate a short gate with scientific readiness.
+
+
+=== QUMOND guard: patch/lagRamses/poisson_commons.f90:316-389 ===
+316: #ifdef HYDRO_CUDA
+317:     write(*,*) 'QUMOND stage history: GPU build unsupported'
+318:     call clean_stop
+319: #endif
+320:     multilevel_publication=qh_publish.and.(static.or.(cosmo.and.qh_evolve))
+321:     if((ncpu/=1.and..not.qh_mpi).or.(nrestart/=0.and..not.qh_checkpoint_restored).or.nremap/=0.or.(.not.static.and..not.qh_evolve).or. &
+322:          (.not.use_mond.and..not.qh_publish).or.mond_type/=1.or.bimond_twin_matter.or. &
+323:          nlevelmax<=levelmin.or.any(nsubcycle(levelmin:nlevelmax)/=1).or..not.use_fftw)then
+324:        write(*,*) 'QUMOND stage history requires CPU FFTW and synchronized steps without load remap or subcycling'
+325:        call qumond_history_abort()
+326:     endif
+327:     if(qh_mpi.and.(simple_boundary.or.((pic.or.star.or.sink).and..not.qh_stellar_pic)))then
+328:        write(*,*) 'Distributed QUMOND requires periodic gas or cosmological stellar PIC'
+329:        call qumond_history_abort()
+330:     endif
+331:     if(qh_mpi.and.qh_stellar_pic.and.(ordering/='hilbert'.or.use_cpubox_decomp))then
+332:        write(*,*) 'Distributed QUMOND stellar PIC requires a Hilbert hierarchy'
+333:        call qumond_history_abort()
+334:     endif
+335:     if(.not.multilevel_publication.and.(cosmo.or.nlevelmax/=levelmin+1))then
+336:        write(*,*) 'QUMOND history needs composite publication for cosmology or additional AMR levels'
+337:        call clean_stop
+338:     endif
+339:     if(cosmo)then
+340:        ! GRAFIC stores Omega_m as binary32, while Omega_b comes from the namelist.
+341:        if(.not.all(ieee_is_finite([aexp,h0,boxlen_ini,omega_b,omega_m])).or. &
+342:             min(aexp,h0,boxlen_ini,omega_m,omega_b)<=0d0.or.boxlen/=1d0.or. &
+343:             (abs(omega_b-omega_m)>1d-10*omega_m.and. &
+344:              .not.(filetype=='grafic'.and.real(real(omega_b,sp),dp)==omega_m)).or. &
+345:             gravity_type/=0.or.use_neutrino.or.omega_nu/=0d0.or.use_bimond.or.de_perturb.or. &
+346:             use_coupled_de.or.use_quintessence.or.use_kessence.or.use_chaplygin.or.use_rvm.or. &
+347:             use_horndeski.or.use_ede.or.w0/=-1d0.or.wa/=0d0)then
+348:           write(*,*) 'Cosmological composite publication requires baryons only, a Lambda background and a unit code box'
+349:           call clean_stop
+350:        endif
+351:        ! The original level-local thermal update runs at the shared endpoint
+352:        ! after transport and before the second gravity kick. The restrictions
+353:        ! below also apply to cosmological cooling.
+354:        if(qh_evolve.and.((pic.neqv.(qh_empty_pic.or.qh_stellar_pic)).or.nener/=0.or.real(gamma,sp)/=real(5d0/3d0,sp)))then
+355:           write(*,*) 'Cosmological evolution requires monatomic gas and an explicit mode for PIC'
+356:           call clean_stop
+357:        endif
+358:     endif
+359:     if(qh_evolve)then
+360:        if(static.or.remap_thresh>0d0.or.lb_force_remap.or.use_sgs.or.pressure_fix.or. &
+361:             eeos_poly_coeff>0d0.or.simple_boundary.or.jeans_ncells>0d0.or.isothermal.or.delayed_cooling)then
+362:           write(*,*) 'QUMOND evolving gas requires nonstatic gas, no remap/SGS/pressure fix/eEOS/boundary'
+363:           call clean_stop
+364:        endif
+365: #ifdef SOLVERmhd
+366:        write(*,*) 'QUMOND evolving gas does not support MHD'
+367:        call clean_stop
+368: #endif
+369:        if(cooling.and.cooling_method/='original')then
+370:           write(*,*) 'QUMOND evolving cooling requires original thermal operator'
+371:           call clean_stop
+372:        endif
+373: #ifdef grackle
+374:        if(cooling)then
+375:           write(*,*) 'QUMOND evolving cooling does not support Grackle build'
+376:           call clean_stop
+377:        endif
+378: #endif
+379:     endif
+380:     if(qh_publish)then
+381:        if(.not.hydro.or.(pic.and..not.qh_evolve).or.(star.and..not.qh_stellar_sources).or. &
+382:             (sink.and..not.qh_sink_sources).or.tracer.or.sidm.or. &
+383:             (cooling.and..not.qh_evolve).or.neq_chem.or.rt.or.T2_star>0d0.or. &
+384:             use_fR.or.use_nDGP.or.use_symmetron.or.use_dilaton.or.use_galileon.or.use_adm.or.use_fdm.or. &
+385:             mond_mu_type/=1)then
+386:           write(*,*) 'QUMOND composite publication excludes source creation, tracer/SIDM and extra gravity'
+387:           call clean_stop
+388:        endif
+389:     endif
+
+=== raw energy publish check: patch/lagRamses/qumond_composite_runtime.f90:110-145 ===
+110:     real(dp)::guess_ratio(2),previous_interval
+111:     integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit,guess_status,sample_stride
+112:     integer(i8b)::leaves
+113:     character(len=8)::export_env,guess_env
+114:     character(len=80)::leaf_file
+115:     logical :: same_time_refresh,have_q_guess,export_new_faces
+116:     if(.not.qh_publish)call clean_stop
+117:     if(.not.allocated(qh_composite_mesh%cell))call build_runtime_mesh()
+118:     if(nstep_coarse==0)call continuum_check()
+119:     associate(mesh=>qh_composite_mesh)
+120:     same_time_refresh=qh_evolve.and.saved_time==t.and.allocated(saved_gas).and. &
+121:          source_generation/=published_generation
+122:     if(same_time_refresh)then
+123:        if(.not.qh_stellar_sources.or.evolution_open.or.source_generation/=published_generation+1) &
+124:             call fail('unauthorized same-time physical source replacement')
+125:     endif
+126:     if(qh_evolve.and.saved_time==t.and.allocated(saved_gas).and..not.same_time_refresh)then
+127:        if(any(uold(mesh%cell,1)/=saved_gas))call fail('completed endpoint gas source changed')
+128:        if(pic)then
+129:           if(.not.native_particles_cached())call fail('completed endpoint particle source changed')
+130:        endif
+131:        if(qh_sink_sources)then
+132:           if(.not.native_sinks_cached())call fail('completed endpoint physical sink source changed')
+133:        endif
+134:        published_epoch=nstep_coarse
+135:        qh_epoch(:,levelmin:nlevelmax)=nstep_coarse
+136:        call qumond_restore_published()
+137:        return
+138:     endif
+139:     if(qh_evolve)then
+140:        if(.not.all(ieee_is_finite(uold(mesh%cell,:))).or.any(uold(mesh%cell,1)<smallr)) &
+141:             call fail('invalid raw evolving gas before density floor')
+142:        if(any(uold(mesh%cell,5)-0.5d0*sum(uold(mesh%cell,2:4)**2,dim=2)/uold(mesh%cell,1)<=0d0)) &
+143:             call fail('nonpositive raw evolving gas internal energy')
+144:     endif
+145:     allocate(density(mesh%n),pn(mesh%n),pq(mesh%n),phantom(mesh%n),gradient(3,mesh%n))
+
+=== QUMOND stepping: patch/lagRamses/qumond_composite_runtime.f90:404-535 ===
+404:   subroutine qumond_evolution_begin()
+405:     real(dp)::dt,amax,old_dt,width
+406:     integer::lev,status,ios
+407:     integer(i8b)::leaves
+408:     character(len=80)::env,filename
+409:     if(.not.qh_evolve.or.evolution_open)call fail('invalid evolution begin phase')
+410:     if(qh_checkpoint_restored.and.published_epoch<0)then
+411:        if(nstep_coarse/=qh_checkpoint_step.or. &
+412:             abs(texp-qh_checkpoint_proper_time)>32d0*spacing(max(1d0,abs(texp)))) &
+413:             call fail('restored QUMOND clock does not match the checkpoint')
+414:        if(qumond_checkpoint_source_mode()/=qh_checkpoint_sources) &
+415:             call fail('restored QUMOND source switches differ from the checkpoint')
+416:        source_generation=qh_checkpoint_generation
+417:        if(qh_mpi.and.qh_stellar_pic)call virtual_tree_fine(levelmin)
+418:        if(qh_sink_sources)call native_sinks_sync_clouds(.true.)
+419:        if(myid==1)write(*,*) 'RAR_QUMOND_RESTART_CLOCK_V1',nstep_coarse,t,texp
+420:     endif
+421: #ifdef PHASE0_STELLAR_ENRICHMENT
+422:     if(qh_stellar_sources.and..not.use_channel_resolved_feedback()) &
+423:          call fail('native stellar transaction requires channel-resolved feedback')
+424: #endif
+425:     call restrict_gas_and_ghosts()
+426:     call qumond_publish_fixed_source()
+427:     call refresh_gas_and_gravity_ghosts()
+428:     old_dt=dtnew(levelmin)
+429:     if(any(dtnew(levelmin:nlevelmax)/=old_dt.and.numbtot(1,levelmin:nlevelmax)>0)) &
+430:          call fail('previous hierarchy timestep differs')
+431:     rho_max(levelmin:nlevelmax)=max(physical_rho_max,tiny(1d0))
+432:     do lev=levelmin,nlevelmax
+433:        call newdt_fine(lev)
+434:     enddo
+435:     dt=minval(dtnew(levelmin:nlevelmax),mask=numbtot(1,levelmin:nlevelmax)>0)
+436:     amax=composite_global_extreme(partition,maxval(sqrt(sum(saved_force(qh_composite_mesh%cell,:)**2,dim=2))), &
+437:          minimum=.false.)
+438:     width=composite_global_extreme(partition,minval(qh_composite_mesh%width(:qh_composite_mesh%n)),minimum=.true.)
+439:     if(amax>0d0)dt=min(dt,courant_factor*sqrt(width/amax))
+440:     env=''
+441:     call get_environment_variable('RAR_QUMOND_EVOLVE_DT',env,status=status)
+442:     if(status==0.and.len_trim(env)>0)then
+443:        read(env,*,iostat=ios)old_dt
+444:        if(ios/=0)call fail('invalid evolution timestep cap')
+445:        if(.not.ieee_is_finite(old_dt).or.old_dt<=0d0)call fail('invalid evolution timestep cap')
+446:        dt=min(dt,old_dt)
+447:     endif
+448:     dt=composite_global_extreme(partition,dt,minimum=.true.)
+449:     if(pic)call native_particles_begin(dt)
+450:     if(qh_sink_sources)call native_sinks_begin(dt)
+451:     if(qh_mpi.and.pic)dt=composite_global_extreme(partition,dt,minimum=.true.)
+452:     if(.not.ieee_is_finite(dt).or.dt<=0d0.or.t+dt<=t)call fail('invalid common evolution timestep')
+453:     dtnew(levelmin:nlevelmax)=dt
+454:     if(cosmo)proper_start=texp
+455:     evolution_start=t;evolution_dt=dt;evolution_epoch=nstep_coarse;evolution_open=.true.
+456:     env=''
+457:     call get_environment_variable('RAR_QUMOND_GRAVITY_KICKS',env,status=status)
+458:     if(status==0.and.trim(env)=='1')then
+459:        if(qh_mpi)then
+460:           write(filename,'("gravity_kicks_",I5.5,"_rank",I5.5,".tsv")')nstep_coarse,myid
+461:        else
+462:           write(filename,'("gravity_kicks_",I5.5,".tsv")')nstep_coarse
+463:        endif
+464:        open(newunit=qh_kick_unit,file=trim(filename),status='new',action='write',iostat=ios)
+465:        if(ios/=0)call fail('gravity kick diagnostic exists or cannot be created')
+466:        write(qh_kick_unit,'(A)') '# phase cell level rho_source rho_receiver halfdt force[3] oldp[3] oldE newp[3] newE'
+467:     endif
+468:     leaves=global_leaves()
+469:     if(myid==1)write(*,*) 'RAR_QUMOND_EVOLVE_BEGIN_V1',nstep_coarse,t,dt,saved_time,leaves
+470:   end subroutine qumond_evolution_begin
+471: 
+472:   subroutine qumond_evolution_end()
+473: #ifdef PHASE0_STELLAR_ENRICHMENT
+474:     use stellar_native_units, only: code_interval_to_age_gyr,units_ok
+475:     real(dp)::clock_l,clock_t,clock_d,clock_v,clock_nh,clock_t2,elapsed_gyr
+476:     integer::clock_status
+477: #endif
+478:     integer::i,j,n,ids(nvector),lev
+479:     real(dp)::oldp(nvector,3),olde(nvector),clock_error,gas_mass
+480:     if(.not.evolution_open.or.evolution_epoch/=nstep_coarse)call fail('invalid evolution end phase')
+481:     clock_error=abs(t-(evolution_start+evolution_dt))
+482:     if(clock_error>16d0*spacing(max(abs(t),abs(evolution_start),evolution_dt))) &
+483:          call fail('hierarchy clock did not advance exactly once')
+484:     if(any(dtnew(levelmin:nlevelmax)/=evolution_dt))call fail('recursive hierarchy timestep changed')
+485:     if(cosmo)then
+486:        ! update_time records the pre-advance factor once at the deepest occupied level.
+487:        ! The old half-kick used the cached field in supercomoving units. Publish
+488:        ! the transported gas with the new Poisson coefficient and a0 conversion.
+489:        if(aexp_old_fine/=published_aexp.or..not.ieee_is_finite(aexp).or.aexp<published_aexp) &
+490:             call fail('cosmological clock does not join the two gravity epochs')
+491: #ifdef PHASE0_STELLAR_ENRICHMENT
+492:        ! Proper time may be negative before the present epoch, but must advance.
+493:        if(qh_stellar_pic.or.qh_kick_unit/=0)then
+494:           if(.not.all(ieee_is_finite([proper_start,texp])).or.texp<=proper_start) &
+495:                call fail('non-increasing stellar proper time')
+496:           call units(clock_l,clock_t,clock_d,clock_v,clock_nh,clock_t2)
+497:           call code_interval_to_age_gyr(texp-proper_start,clock_t,aexp,elapsed_gyr,clock_status)
+498:           if(clock_status/=units_ok.or..not.ieee_is_finite(elapsed_gyr).or.elapsed_gyr<=0d0) &
+499:                call fail('invalid stellar proper time interval')
+500:           if(qh_kick_unit/=0.and.myid==1)then
+501:              write(*,'(A,I0,5(1X,ES25.16E3))') 'RAR_QUMOND_SSP_CLOCK_V1 ',nstep_coarse, &
+502:                   proper_start,texp,aexp,clock_t,elapsed_gyr
+503:           endif
+504:        endif
+505: #endif
+506:     endif
+507:     if(qh_sink_sources)call native_sinks_drift(evolution_dt)
+508:     if(pic)call native_particles_drift(evolution_dt)
+509:     call restrict_gas_and_ghosts()
+510:     call qumond_history_enter(1,levelmin)
+511:     call qumond_publish_fixed_source()
+512:     if(pic)call native_particles_finish(evolution_dt)
+513:     if(qh_sink_sources)call native_sinks_finish(evolution_dt)
+514:     associate(mesh=>qh_composite_mesh)
+515:     do i=1,mesh%n,nvector
+516:        n=min(nvector,mesh%n-i+1);ids=0;ids(1:n)=mesh%cell(i:i+n-1)
+517:        oldp(1:n,:)=uold(ids(1:n),2:4);olde(1:n)=uold(ids(1:n),5)
+518:        call synchydrofine1(ids,n,0.5d0*evolution_dt)
+519:        if(qh_kick_unit/=0)then
+520:           do j=1,n
+521:              lev=mesh%level(i+j-1)
+522:              call qumond_record_kick(1,ids(j),lev,uold(ids(j),1),uold(ids(j),1), &
+523:                   0.5d0*evolution_dt,f(ids(j),:),oldp(j,:),olde(j),uold(ids(j),2:4),uold(ids(j),5))
+524:           enddo
+525:        endif
+526:     enddo
+527:     if(qh_kick_unit/=0)then
+528:        close(qh_kick_unit);qh_kick_unit=0
+529:     endif
+530:     if(.not.all(ieee_is_finite(uold(mesh%cell,:))))call fail('nonfinite gas after endpoint kick')
+531:     gas_mass=composite_global_sum(partition,sum(uold(mesh%cell,1)*mesh%volume))
+532:     if(myid==1)write(*,*) 'RAR_QUMOND_EVOLVE_END_V1',nstep_coarse,evolution_start,t,evolution_dt,gas_mass
+533:     end associate
+534:     call restrict_gas_and_ghosts()
+535:     evolution_open=.false.
+
+=== hydro run ordering: patch/lagRamses/amr_step.jaehyun.f90:985-1138 ===
+985:   if(pic.and.use_pbh) then
+986:                                call timer('pbh evap','start')
+987:      call pbh_evap_fine(ilevel)
+988:   endif
+989: 
+990:   !-----------
+991:   ! Hydro step
+992:   !-----------
+993:   ! The legacy set_uold wrapper adds a full gravity source even when the
+994:   ! static Godunov solver returns immediately. Frozen-source publication
+995:   ! must bypass this whole update, not just the explicit half kicks.
+996:   if(hydro.and.(.not.qh_publish.or.qh_evolve))then
+997: 
+998:      ! Hyperbolic solver
+999:                                call timer('hydro - godunov','start')
+1000: #ifdef HYDRO_CUDA
+1001:      ! --- GPU auto-tuning for hydro: flags set at levelmin entry ---
+1002:      ! (actual flag setting is done at start of amr_step(levelmin))
+1003: #endif
+1004: #ifdef HYDRO_CUDA
+1005:      call system_clock(hy_t1)
+1006:      ! Release MG Poisson GPU arrays before hydro mesh allocation
+1007:      if(gpu_hydro) call cuda_mg_release_arrays_c()
+1008: #endif
+1009: #ifdef SNRT_CHIMES
+1010:      ! Reconcile neutral ejecta BEFORE constructing chemical face fluxes;
+1011:      ! waiting until post-hydro dust growth would transport stale abundances.
+1012:      call chimes_prepare_level(ilevel,.true.)
+1013: #endif
+1014:      if(fdm_clock_log)then
+1015:         if(advance_synchronized_fdm.or.advance_hjm_subcycle)fdm_clock_used=dtnew(ilevel)
+1016:         fdm_clock_gas=dtnew(ilevel)
+1017:      end if
+1018:      call godunov_fine(ilevel)
+1019:      if(fdm_clock_log)then
+1020:         write(*,'(A,1X,5(I0,1X),5(ES25.16E3,1X))') 'RAR_FDM_CLOCK_V1', &
+1021:              nstep_coarse,ilevel,icount,fdm_clock_children,merge(1,0,fdm_use_hjm.and.ilevel<fdm_first_wave_level), &
+1022:              fdm_clock_start,t,fdm_clock_used,fdm_clock_cfl,fdm_clock_gas
+1023:      endif
+1024: #ifdef HYDRO_CUDA
+1025:      ! Free hydro mesh from GPU after godunov_fine
+1026:      if(gpu_hydro) call cuda_mesh_free_c()
+1027:      call system_clock(hy_t2)
+1028:      if(hy_auto_init) then
+1029:         hy_dt = dble(hy_t2-hy_t1)/dble(pt_rate)
+1030:         if(hy_auto_phase == 0) then
+1031:            hy_cpu_ref = hy_cpu_ref + hy_dt
+1032:         else if(hy_auto_phase == 1) then
+1033:            hy_gpu_ref = hy_gpu_ref + hy_dt
+1034:         endif
+1035:      endif
+1036: #endif
+1037: 
+1038:      ! Reverse update boundaries
+1039:                                call timer('hydro - rev ghostzones','start')
+1040: #ifdef SOLVERmhd
+1041:      do ivar=1,nvar+3
+1042: #else
+1043:      do ivar=1,nvar
+1044: #endif
+1045:         call make_virtual_reverse_dp(unew(1,ivar),ilevel)
+1046:      end do
+1047:      if(pressure_fix)then
+1048:         call make_virtual_reverse_dp(enew(1),ilevel)
+1049:         call make_virtual_reverse_dp(divu(1),ilevel)
+1050:      endif
+1051: 
+1052:      ! Set uold equal to unew
+1053: #ifdef SOLVERmhd
+1054:      ! The legacy hydro wrapper applies these internally; the CT wrapper
+1055:      ! follows upstream RAMSES and requires them after reverse exchange.
+1056:      if(poisson)call add_gravity_source_terms(ilevel)
+1057:      if(pressure_fix.or.nener>0)call add_pdv_source_terms(ilevel)
+1058: #endif
+1059:                                call timer('hydro - set uold','start')
+1060:      call set_uold(ilevel)
+1061:      if(star.and.ilevel==levelmin.and..not.qh_stellar_sources)call diag_rar_global_inventory('after_stellar_transport')
+1062: 
+1063:      ! Add gravity source term with half time step and old force
+1064:      ! in order to complete the time step 
+1065: !    call MPI_BARRIER(MPI_COMM_WORLD,mpi_err)
+1066:                                call timer('poisson','start')
+1067:      if(poisson.and..not.qh_publish)call synchro_hydro_fine(ilevel,+0.5*dtnew(ilevel))
+1068:      call diag_check_eint('godunov+sync',ilevel)
+1069: 
+1070:      ! Restriction operator
+1071:                                call timer('hydro upload fine','start')
+1072:      call upload_fine(ilevel)
+1073: 
+1074:   endif
+1075:  
+1076: 
+1077:   !---------------------
+1078:   ! Do RT/Chemistry step
+1079:   !---------------------
+1080: #ifdef RT
+1081:   if(rt .and. rt_advect) then  
+1082:                                call timer('radiative transfer','start')
+1083:      call rt_step(ilevel)
+1084:   else
+1085:      ! Still need a chemistry call if RT is defined but not
+1086:      ! actually doing radiative transfer (i.e. rt==false):
+1087:                                call timer('cooling','start')
+1088:      if((neq_chem.or.cooling.or.T2_star>0.0).and..not.qh_stellar_sources)then
+1089:         cool_t1=omp_get_wtime()
+1090:         if(qh_evolve)then
+1091:         call diag_rar_cooling_inventory('before_cooling',ilevel)
+1092:      else if(ilevel==levelmin)then
+1093:         call diag_rar_global_inventory('before_cooling')
+1094:      endif
+1095:         call cooling_fine(ilevel)
+1096:         if(qh_evolve)then
+1097:         call diag_rar_cooling_inventory('after_cooling',ilevel)
+1098:      else if(ilevel==levelmin)then
+1099:         call diag_rar_global_inventory('after_cooling')
+1100:      endif
+1101:         cool_fine_wall=cool_fine_wall+omp_get_wtime()-cool_t1
+1102:      endif
+1103:   endif
+1104:   ! Regular updates and book-keeping:
+1105:   if(ilevel==levelmin) then
+1106:                                call timer('radiative transfer','start')
+1107:      if(cosmo) call update_rt_c
+1108:      if(cosmo .and. haardt_madau) call update_UVrates(aexp)
+1109:      if(cosmo .and. rt_isDiffuseUVsrc) call update_UVsrc
+1110:                                call timer('cooling','start')
+1111:      if(cosmo)then
+1112:         cool_t1=omp_get_wtime()
+1113:         call update_coolrates_tables(dble(aexp))
+1114:         cool_table_wall=cool_table_wall+omp_get_wtime()-cool_t1
+1115:      endif
+1116:                                call timer('radiative transfer','start')
+1117:      if(ilevel==levelmin) call output_rt_stats
+1118:   endif
+1119: #else
+1120:                                call timer('cooling','start')
+1121:   if((neq_chem.or.cooling.or.T2_star>0.0).and..not.qh_stellar_sources)then
+1122:      cool_t1=omp_get_wtime()
+1123:      if(qh_evolve)then
+1124:         call diag_rar_cooling_inventory('before_cooling',ilevel)
+1125:      else if(ilevel==levelmin)then
+1126:         call diag_rar_global_inventory('before_cooling')
+1127:      endif
+1128:      call cooling_fine(ilevel)
+1129:      if(qh_evolve)then
+1130:         call diag_rar_cooling_inventory('after_cooling',ilevel)
+1131:      else if(ilevel==levelmin)then
+1132:         call diag_rar_global_inventory('after_cooling')
+1133:      endif
+1134:      cool_fine_wall=cool_fine_wall+omp_get_wtime()-cool_t1
+1135:   endif
+1136:   call diag_check_eint('cooling',ilevel)
+1137: #endif
+1138: #ifdef SNRT
+
+=== QUMOND endpoints: patch/lagRamses/amr_step.jaehyun.f90:1255-1280 ===
+1255:         igrid_lb=next(igrid_lb)
+1256:      end do
+1257:      level_ncells_loc(ilevel)=level_ncells_loc(ilevel)+nleaf_lb
+1258:      if(ilevel==levelmin)call update_work_timing_ema( &
+1259:           max(0d0,t_lb_level_end-t_lb_level_start))
+1260:   end if
+1261: 
+1262:   !----------------------------
+1263:   ! Merge finer level particles
+1264:   !----------------------------
+1265:                                call timer('particles','start')
+1266:   call system_clock(pt_t1)
+1267:   if(pic.and..not.(qh_mpi.and.qh_stellar_pic))call merge_tree_fine(ilevel)
+1268:   call system_clock(pt_t2)
+1269:   pt_merge = pt_merge + dble(pt_t2-pt_t1)/dble(pt_rate)
+1270: 
+1271:   ! All child lists have merged into the canonical base lists here. Advance
+1272:   ! particles once, publish the new source, then synchronize gas and particles.
+1273:   if(qh_evolve.and.ilevel==levelmin)call qumond_evolution_end()
+1274:   if(qh_regrid.and.ilevel==levelmin)call qumond_regrid_endpoint()
+1275:   if(qh_stellar_sources.and.ilevel==levelmin)call qumond_stellar_endpoint()
+1276: 
+1277:   !---------------
+1278:   ! Radiation step
+1279:   !---------------
+1280: #ifdef ATON
+
+=== hydro initialization and pressure fix: patch/cuRamses/godunov_fine.kjhan.f90:235-420 ===
+235:   integer::ilevel
+236:   !--------------------------------------------------------------------------
+237:   ! This routine sets array unew to its initial value uold before calling
+238:   ! the hydro scheme. unew is set to zero in virtual boundaries.
+239:   !--------------------------------------------------------------------------
+240:   integer::i,ivar,irad,ind,icpu
+241:   real(dp)::d,u,v,w,e
+242: 
+243:   if(numbtot(1,ilevel)==0)return
+244:   if(verbose)write(*,111)ilevel
+245: 
+246:   ! Set unew to uold for myid cells
+247: !$omp parallel do private(ind,ivar,i,d,u,v,w,e,irad) schedule(dynamic)
+248:   do ind=1,twotondim
+249:      do ivar=1,nvar
+250:         do i=1,active(ilevel)%ngrid
+251:            unew(ICELL_OF(active(ilevel)%igrid(i),ind),ivar) = uold(ICELL_OF(active(ilevel)%igrid(i),ind),ivar)
+252:         end do
+253:      end do
+254:      if(pressure_fix)then
+255:         do i=1,active(ilevel)%ngrid
+256:            divu(ICELL_OF(active(ilevel)%igrid(i),ind)) = 0.0
+257:         end do
+258:         do i=1,active(ilevel)%ngrid
+259:            d=max(uold(ICELL_OF(active(ilevel)%igrid(i),ind),1),smallr)
+260:            u=0.0; v=0.0; w=0.0
+261:            if(ndim>0)u=uold(ICELL_OF(active(ilevel)%igrid(i),ind),2)/d
+262:            if(ndim>1)v=uold(ICELL_OF(active(ilevel)%igrid(i),ind),3)/d
+263:            if(ndim>2)w=uold(ICELL_OF(active(ilevel)%igrid(i),ind),4)/d
+264:            e=uold(ICELL_OF(active(ilevel)%igrid(i),ind),ndim+2)-0.5*d*(u**2+v**2+w**2)
+265: #if NENER>0
+266:            do irad=1,nener
+267:               e=e-uold(ICELL_OF(active(ilevel)%igrid(i),ind),ndim+2+irad)
+268:            end do
+269: #endif
+270:            enew(ICELL_OF(active(ilevel)%igrid(i),ind))=e
+271:         end do
+272:      end if
+273:   end do
+274: 
+275:   ! Set unew to 0 for virtual boundary cells
+276:   do icpu=1,ncpu
+277: !$omp parallel do private(ind,ivar,i) schedule(dynamic)
+278:   do ind=1,twotondim
+279:      do ivar=1,nvar
+280:         do i=1,reception(icpu,ilevel)%ngrid
+281:            unew(ICELL_OF(reception(icpu,ilevel)%igrid(i),ind),ivar)=0.0
+282:         end do
+283:      end do
+284:      if(pressure_fix)then
+285:         do i=1,reception(icpu,ilevel)%ngrid
+286:            divu(ICELL_OF(reception(icpu,ilevel)%igrid(i),ind)) = 0.0
+287:            enew(ICELL_OF(reception(icpu,ilevel)%igrid(i),ind)) = 0.0
+288:         end do
+289:      end if
+290:   end do
+291:   end do
+292: 
+293: 111 format('  +Entering set_unew for level ',i2)
+294: 
+295: end subroutine set_unew
+296: !###########################################################
+297: !###########################################################
+298: !###########################################################
+299: !###########################################################
+300: subroutine set_uold(ilevel)
+301: #ifdef DUST_DYNAMICS
+302:   use dust_dynamics_runtime, only: dust_dynamics_eos
+303: #endif
+304:   use amr_commons
+305:   use hydro_commons
+306:   use poisson_commons
+307: #include "amr_index.h"
+308:   implicit none
+309:   integer::ilevel
+310:   !---------------------------------------------------------
+311:   ! This routine sets array uold to its new value unew
+312:   ! after the hydro step.
+313:   !---------------------------------------------------------
+314:   integer::i,ivar,irad,ind,nx_loc,ind_cell
+315:   real(dp)::scale,d,u,v,w
+316:   real(dp)::e_kin,e_cons,e_prim,e_trunc,div,dx,fact,d_old
+317: #ifdef DUST_DYNAMICS
+318:   integer::phase_status,phase_bad,phase_all_bad,phase_info
+319:   real(dp)::phase_thermal,phase_ke,phase_v(3),phase_speed(3)
+320:   include 'mpif.h'
+321: #endif
+322: 
+323:   if(numbtot(1,ilevel)==0)return
+324:   if(verbose)write(*,111)ilevel
+325: 
+326:   nx_loc=icoarse_max-icoarse_min+1
+327:   scale=boxlen/dble(nx_loc)
+328:   dx=0.5d0**ilevel*scale
+329: 
+330:   ! Add gravity source terms to unew
+331:   if(poisson)then
+332:      call add_gravity_source_terms(ilevel)
+333:   end if
+334: 
+335:   ! Add non conservative pdV terms to unew
+336:   ! for thermal and/or non-thermal energies
+337:   if(pressure_fix.OR.nener>0)then
+338:      call add_pdv_source_terms(ilevel)
+339:   endif
+340: 
+341: #ifdef DUST_DYNAMICS
+342:   if(dust_relative_motion)then
+343:      phase_bad=0
+344:      do ind=1,twotondim
+345:         do i=1,active(ilevel)%ngrid
+346:            ind_cell=ICELL_OF(active(ilevel)%igrid(i),ind)
+347:            call dust_dynamics_eos(unew(ind_cell,:),phase_thermal,phase_ke,phase_v,phase_speed,phase_status)
+348:            if(phase_status/=0)phase_bad=1
+349:            if(any(unew(ind_cell,ndim+3+nener:idust_momentum-1)<0))phase_bad=1
+350:         enddo
+351:      enddo
+352:      call MPI_ALLREDUCE(phase_bad,phase_all_bad,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,phase_info)
+353:      if(phase_all_bad/=0.or.phase_info/=0)then
+354:         if(myid==1)write(*,*)'ERROR: relative dust hydro update rejected before uold commit'
+355:         call MPI_ABORT(MPI_COMM_WORLD,11,phase_info)
+356:      endif
+357:   endif
+358: #endif
+359:   ! Set uold to unew for myid cells
+360: !$omp parallel do private(ind,ivar,i,ind_cell,d,u,v,w,e_kin,e_cons,e_prim,div,e_trunc)
+361:   do ind=1,twotondim
+362:      do ivar=1,nvar
+363:         do i=1,active(ilevel)%ngrid
+364:            uold(ICELL_OF(active(ilevel)%igrid(i),ind),ivar) = unew(ICELL_OF(active(ilevel)%igrid(i),ind),ivar)
+365:         end do
+366:      end do
+367:      if(pressure_fix)then
+368:         ! Correct total energy if internal energy is too small
+369:         do i=1,active(ilevel)%ngrid
+370:            ind_cell=ICELL_OF(active(ilevel)%igrid(i),ind)
+371:            d=max(uold(ind_cell,1),smallr)
+372:            u=0.0; v=0.0; w=0.0
+373:            if(ndim>0)u=uold(ind_cell,2)/d
+374:            if(ndim>1)v=uold(ind_cell,3)/d
+375:            if(ndim>2)w=uold(ind_cell,4)/d
+376:            e_kin=0.5*d*(u**2+v**2+w**2)
+377: #if NENER>0
+378:            do irad=1,nener
+379:               e_kin=e_kin+uold(ind_cell,ndim+2+irad)
+380:            end do
+381: #endif
+382:            e_cons=uold(ind_cell,ndim+2)-e_kin
+383:            e_prim=enew(ind_cell)
+384:            ! Note: here divu=-div.u*dt
+385:            div=abs(divu(ind_cell))*dx/dtnew(ilevel)
+386:            e_trunc=beta_fix*d*max(div,3.0*hexp*dx)**2
+387:            if(e_cons<e_trunc)then
+388:               uold(ind_cell,ndim+2)=e_prim+e_kin
+389:            end if
+390:         end do
+391:      end if
+392:      ! Apply eEOS polytropic floor to conserved energy after hydro update
+393:      if(eeos_poly_coeff > 0d0)then
+394:         do i=1,active(ilevel)%ngrid
+395:            ind_cell=ICELL_OF(active(ilevel)%igrid(i),ind)
+396:            d=max(uold(ind_cell,1),smallr)
+397:            u=0.0; v=0.0; w=0.0
+398:            if(ndim>0)u=uold(ind_cell,2)/d
+399:            if(ndim>1)v=uold(ind_cell,3)/d
+400:            if(ndim>2)w=uold(ind_cell,4)/d
+401:            e_kin=0.5*d*(u**2+v**2+w**2)
+402: #if NENER>0
+403:            do irad=1,nener
+404:               e_kin=e_kin+uold(ind_cell,ndim+2+irad)
+405:            end do
+406: #endif
+407:            e_cons=uold(ind_cell,ndim+2)-e_kin
+408:            if(e_cons < eeos_poly_coeff * d**eeos_poly_alpha)then
+409:               uold(ind_cell,ndim+2) = eeos_poly_coeff * d**eeos_poly_alpha + e_kin
+410:            end if
+411:         end do
+412:      end if
+413:   end do
+414: 
+415: 111 format('  +Entering set_uold for level ',i2)
+416: 
+417: end subroutine set_uold
+418: !###########################################################
+419: !###########################################################
+420: !###########################################################
+
+=== gravity and pdV functions: patch/cuRamses/godunov_fine.kjhan.f90:422-670 ===
+422: subroutine add_gravity_source_terms(ilevel)
+423: #ifdef DUST_DYNAMICS
+424:   use dust_phase_state, only: dust_phase_gravity
+425: #endif
+426:   use amr_commons
+427:   use hydro_commons
+428:   use poisson_commons
+429: #include "amr_index.h"
+430:   implicit none
+431:   integer::ilevel
+432:   !--------------------------------------------------------------------------
+433:   ! This routine adds to unew the gravity source terms
+434:   ! with only half a time step. Only the momentum and the
+435:   ! total energy are modified in array unew.
+436:   !--------------------------------------------------------------------------
+437:   integer::i,ivar,ind,nx_loc,ind_cell
+438: #ifdef DUST_DYNAMICS
+439:   integer::phase_status
+440: #endif
+441:   real(dp)::d,u,v,w,e_kin,e_prim,d_old,fact,kick_p(3),kick_e
+442: 
+443:   if(numbtot(1,ilevel)==0)return
+444:   if(verbose)write(*,111)ilevel
+445: 
+446:   ! Add gravity source term at time t with half time step
+447: ! do ind=1,twotondim
+448: !    iskip=ncoarse+(ind-1)*ngridmax
+449: !    do i=1,active(ilevel)%ngrid
+450: !$omp parallel do private(ind,i,ind_cell,d,u,v,w,e_kin,d_old,e_prim,fact,kick_p,kick_e) &
+451: #ifdef DUST_DYNAMICS
+452: !$omp& private(phase_status) &
+453: #endif
+454: !$omp& schedule(static)
+455:   do i=1,active(ilevel)%ngrid
+456:      do ind=1,twotondim
+457:         ind_cell=ICELL_OF(active(ilevel)%igrid(i),ind)
+458: #ifdef DUST_DYNAMICS
+459:         if(dust_relative_motion)then
+460:            call dust_phase_gravity(unew(ind_cell,:),uold(ind_cell,:),f(ind_cell,:),.5d0*dtnew(ilevel),phase_status)
+461:            if(phase_status/=0)call clean_stop
+462:            cycle
+463:         endif
+464: #endif
+465:         d=max(unew(ind_cell,1),smallr)
+466:         if(qh_kick_unit/=0.and.son(ind_cell)==0)then
+467:            kick_p=unew(ind_cell,2:4);kick_e=unew(ind_cell,5)
+468:         endif
+469:         u=0.0; v=0.0; w=0.0
+470:         if(ndim>0)u=unew(ind_cell,2)/d
+471:         if(ndim>1)v=unew(ind_cell,3)/d
+472:         if(ndim>2)w=unew(ind_cell,4)/d
+473:         e_kin=0.5*d*(u**2+v**2+w**2)
+474:         e_prim=unew(ind_cell,ndim+2)-e_kin
+475:         d_old=max(uold(ind_cell,1),smallr)
+476:         fact=d_old/d*0.5*dtnew(ilevel)
+477:         if(ndim>0)then
+478:            u=u+f(ind_cell,1)*fact
+479:            unew(ind_cell,2)=d*u
+480:         endif
+481:         if(ndim>1)then
+482:            v=v+f(ind_cell,2)*fact
+483:            unew(ind_cell,3)=d*v
+484:         end if
+485:         if(ndim>2)then
+486:            w=w+f(ind_cell,3)*fact
+487:            unew(ind_cell,4)=d*w
+488:         endif
+489:         e_kin=0.5*d*(u**2+v**2+w**2)
+490:         unew(ind_cell,ndim+2)=e_prim+e_kin
+491:         if(qh_kick_unit/=0.and.son(ind_cell)==0)then
+492:            call qumond_record_kick(0,ind_cell,ilevel,d_old,d,0.5d0*dtnew(ilevel),f(ind_cell,:), &
+493:                 kick_p,kick_e,unew(ind_cell,2:4),unew(ind_cell,5))
+494:         endif
+495:      end do
+496:   end do
+497: 
+498: 111 format('  +Entering add_gravity_source_terms for level ',i2)
+499: 
+500: end subroutine add_gravity_source_terms
+501: !###########################################################
+502: !###########################################################
+503: !###########################################################
+504: !###########################################################
+505: subroutine add_pdv_source_terms(ilevel)
+506:   use amr_commons
+507:   use hydro_commons
+508:   implicit none
+509:   integer:: ncache, igrid,ngrid,ilevel
+510: 
+511:   if(numbtot(1,ilevel)==0)return
+512:   if(verbose)write(*,111)ilevel
+513: 
+514:   ncache = active(ilevel)%ngrid
+515: !$omp parallel do private(igrid,ngrid) schedule(dynamic)
+516:   do igrid=1, ncache, nvector
+517:      ngrid = MIN(nvector,ncache-igrid+1)
+518:      call sub_add_pdv_source_terms(ilevel,igrid,ngrid)
+519:   enddo
+520: 111 format('  +Entering add_pdv_source_terms for level ',i2)
+521: end subroutine add_pdv_source_terms
+522: 
+523: subroutine sub_add_pdv_source_terms(ilevel,igrid,ngrid)
+524: #ifdef DUST_DYNAMICS
+525:   use dust_phase_state, only: dust_phase_gas_velocity
+526: #endif
+527:   use amr_commons
+528:   use hydro_commons
+529:   use morton_hash
+530: #include "amr_index.h"
+531:   implicit none
+532:   integer::ilevel
+533:   !---------------------------------------------------------
+534:   ! This routine adds the pdV source term to the internal
+535:   ! energy equation and to the non-thermal energy equations.
+536:   !---------------------------------------------------------
+537:   integer::i,ivar,irad,ind,nx_loc,ind_cell1
+538:   integer::ncache,igrid,ngrid,idim,id1,ig1,id2,ig2
+539:   integer,dimension(1:3,1:2,1:8)::iii,jjj
+540:   real(dp)::scale,dx,dx_loc,d,u,v,w,eold
+541: 
+542:   integer ,dimension(1:nvector)::ind_grid,ind_cell
+543:   integer ,dimension(1:nvector,0:twondim)::igridn
+544:   integer ,dimension(1:nvector,1:ndim)::ind_left,ind_right
+545:   real(dp),dimension(1:nvector,1:ndim,1:ndim)::velg,veld
+546:   real(dp),dimension(1:nvector,1:ndim)::dx_g,dx_d
+547:   real(dp),dimension(1:nvector)::divu_loc
+548: 
+549: 
+550:   nx_loc=icoarse_max-icoarse_min+1
+551:   scale=boxlen/dble(nx_loc)
+552:   dx=0.5d0**ilevel
+553:   dx_loc=dx*scale
+554: 
+555:   iii(1,1,1:8)=(/1,0,1,0,1,0,1,0/); jjj(1,1,1:8)=(/2,1,4,3,6,5,8,7/)
+556:   iii(1,2,1:8)=(/0,2,0,2,0,2,0,2/); jjj(1,2,1:8)=(/2,1,4,3,6,5,8,7/)
+557:   iii(2,1,1:8)=(/3,3,0,0,3,3,0,0/); jjj(2,1,1:8)=(/3,4,1,2,7,8,5,6/)
+558:   iii(2,2,1:8)=(/0,0,4,4,0,0,4,4/); jjj(2,2,1:8)=(/3,4,1,2,7,8,5,6/)
+559:   iii(3,1,1:8)=(/5,5,5,5,0,0,0,0/); jjj(3,1,1:8)=(/5,6,7,8,1,2,3,4/)
+560:   iii(3,2,1:8)=(/0,0,0,0,6,6,6,6/); jjj(3,2,1:8)=(/5,6,7,8,1,2,3,4/)
+561: 
+562:   ! Loop over myid grids by vector sweeps
+563: ! do igrid=1,ncache,nvector
+564: 
+565:      ! Gather nvector grids
+566: !    ngrid=MIN(nvector,ncache-igrid+1)
+567:      do i=1,ngrid
+568:         ind_grid(i)=active(ilevel)%igrid(igrid+i-1)
+569:         ! Gather neighboring grids
+570:         igridn(i,0)=ind_grid(i)
+571:      end do
+572:      do idim=1,ndim
+573:         do i=1,ngrid
+574:            igridn(i,2*idim-1)=morton_nbor_grid(ind_grid(i),ilevel,2*idim-1)
+575:            igridn(i,2*idim  )=morton_nbor_grid(ind_grid(i),ilevel,2*idim  )
+576:            ind_left (i,idim)=morton_nbor_cell(ind_grid(i),ilevel,2*idim-1)
+577:            ind_right(i,idim)=morton_nbor_cell(ind_grid(i),ilevel,2*idim  )
+578:         end do
+579:      end do
+580: 
+581:      ! Loop over cells
+582:      do ind=1,twotondim
+583: 
+584:         ! Compute central cell index
+585:         do i=1,ngrid
+586:            ind_cell(i)=ICELL_OF(ind_grid(i),ind)
+587:         end do
+588: 
+589:         ! Gather all neighboring velocities
+590:         do idim=1,ndim
+591:            id1=jjj(idim,1,ind); ig1=iii(idim,1,ind)
+592:            do i=1,ngrid
+593:               if(igridn(i,ig1)>0)then
+594:                  velg(i,idim,1:ndim) = uold(ICELL_OF(igridn(i,ig1),id1),2:ndim+1)/max(uold(ICELL_OF(igridn(i,ig1),id1),1),smallr)
+595: #ifdef DUST_DYNAMICS
+596:                  if(dust_relative_motion)velg(i,idim,:)=dust_phase_gas_velocity(uold(ICELL_OF(igridn(i,ig1),id1),:))
+597: #endif
+598:                  dx_g(i,idim) = dx_loc
+599:               else
+600:                  velg(i,idim,1:ndim) = uold(ind_left(i,idim),2:ndim+1)/max(uold(ind_left(i,idim),1),smallr)
+601: #ifdef DUST_DYNAMICS
+602:                  if(dust_relative_motion)velg(i,idim,:)=dust_phase_gas_velocity(uold(ind_left(i,idim),:))
+603: #endif
+604:                  dx_g(i,idim) = dx_loc*1.5_dp
+605:               end if
+606:            enddo
+607:            id2=jjj(idim,2,ind); ig2=iii(idim,2,ind)
+608:            do i=1,ngrid
+609:               if(igridn(i,ig2)>0)then
+610:                  veld(i,idim,1:ndim)= uold(ICELL_OF(igridn(i,ig2),id2),2:ndim+1)/max(uold(ICELL_OF(igridn(i,ig2),id2),1),smallr)
+611: #ifdef DUST_DYNAMICS
+612:                  if(dust_relative_motion)veld(i,idim,:)=dust_phase_gas_velocity(uold(ICELL_OF(igridn(i,ig2),id2),:))
+613: #endif
+614:                  dx_d(i,idim)=dx_loc
+615:               else
+616:                  veld(i,idim,1:ndim)= uold(ind_right(i,idim),2:ndim+1)/max(uold(ind_right(i,idim),1),smallr)
+617: #ifdef DUST_DYNAMICS
+618:                  if(dust_relative_motion)veld(i,idim,:)=dust_phase_gas_velocity(uold(ind_right(i,idim),:))
+619: #endif
+620:                  dx_d(i,idim)=dx_loc*1.5_dp
+621:               end if
+622:            enddo
+623:         end do
+624:         ! End loop over dimensions
+625: 
+626:         ! Compute divu = Trace G
+627:         divu_loc(1:ngrid)=0.0d0
+628:         do i=1,ngrid
+629:            do idim=1,ndim
+630:               divu_loc(i) = divu_loc(i) + (veld(i,idim,idim)-velg(i,idim,idim)) &
+631:                    &                    / (dx_g(i,idim)     +dx_d(i,idim))
+632:            enddo
+633:         end do
+634: 
+635:         ! Update thermal internal energy
+636:         if(pressure_fix)then
+637:            do i=1,ngrid
+638:               ! Compute old thermal energy
+639:               d=max(uold(ind_cell(i),1),smallr)
+640:               u=0.0; v=0.0; w=0.0
+641:               if(ndim>0)u=uold(ind_cell(i),2)/d
+642:               if(ndim>1)v=uold(ind_cell(i),3)/d
+643:               if(ndim>2)w=uold(ind_cell(i),4)/d
+644:               eold=uold(ind_cell(i),ndim+2)-0.5*d*(u**2+v**2+w**2)
+645: #if NENER>0
+646:               do irad=1,nener
+647:                  eold=eold-uold(ind_cell(i),ndim+2+irad)
+648:               end do
+649: #endif
+650:               ! Add -pdV term
+651:               enew(ind_cell(i))=enew(ind_cell(i)) &
+652:                    & -(gamma-1.0d0)*eold*divu_loc(i)*dtnew(ilevel)
+653:            end do
+654:         end if
+655: 
+656: #if NENER>0
+657:         do irad=1,nener
+658:            do i=1,ngrid
+659:               ! Add -pdV term
+660:               unew(ind_cell(i),ndim+2+irad)=unew(ind_cell(i),ndim+2+irad) &
+661:                 & -(gamma_rad(irad)-1.0d0)*uold(ind_cell(i),ndim+2+irad)*divu_loc(i)*dtnew(ilevel)
+662:            end do
+663:         end do
+664: #endif
+665: 
+666:      enddo
+667:      ! End loop over cells
+668: ! end do
+669:   ! End loop over grids
+670: end subroutine sub_add_pdv_source_terms
