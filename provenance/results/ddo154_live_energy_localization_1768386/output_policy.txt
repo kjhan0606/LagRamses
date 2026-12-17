@@ -1,0 +1,1 @@
+Read-only chunked localization of the original failed QUMOND snapshot. No repair, rerun, new snapshot or backup. Free bytes=190433799962624; budget 256 MiB.

@@ -1,0 +1,59 @@
+{
+  "mesh": 256,
+  "step": 367,
+  "time_code": 0.16353682407588724,
+  "time_myr": 20.058974694386517,
+  "counts": {
+    "cells": 16777216,
+    "nonpositive_density": 88,
+    "nonpositive_internal": 1720,
+    "nonfinite": 0,
+    "invalid": 1808,
+    "invalid_at_or_above_floor": 0,
+    "invalid_inside_observed_radius": 1720,
+    "invalid_inside_disc_height_1kpc": 0,
+    "invalid_inside_disc_height_2kpc": 0
+  },
+  "minima": {
+    "density": -3.994330255514624e-11,
+    "internal_energy": -1.5524371263083059e-09
+  },
+  "invalid_bounds_kpc_and_code": {
+    "min_radius": 4.66171292368079,
+    "max_radius": 7.734177712130262,
+    "min_abs_height": 5.1171875,
+    "max_abs_height": 6.8359375,
+    "max_speed_code": 56.13209754827935,
+    "max_density": 6.539328950900288e-10
+  },
+  "worst": {
+    "xyz_kpc": [
+      -1.0546875,
+      7.3828125,
+      -6.5234375
+    ],
+    "density_code": 9.893830014343418e-13,
+    "internal_energy_code": -1.5524371263083059e-09,
+    "velocity_code": [
+      -51.917267846865386,
+      -19.235882426547864,
+      9.240698120727268
+    ]
+  },
+  "invalid_gas_mass_fraction": 1.1021589228208477e-11,
+  "invalid_mass_inside_observed_radius_fraction": 1.0347605233878415e-11,
+  "negative_over_absolute_internal_energy": 2.140309253337061e-10,
+  "first_logged_negative": {
+    "step": 32,
+    "time_code": 0.0128322,
+    "minimum_internal_energy_code": -2.999e-11,
+    "count": 24
+  },
+  "last_logged_negative": {
+    "step": 366,
+    "time_code": 0.163054,
+    "minimum_internal_energy_code": -1.552e-09,
+    "count": 1720
+  },
+  "negative_history_samples": 335
+}
