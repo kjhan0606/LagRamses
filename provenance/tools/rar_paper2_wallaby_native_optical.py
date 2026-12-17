@@ -79,14 +79,14 @@ def inspect_native(payload):
     return sorted({key[0] for key in pairs}), len(pairs)
 
 
-def native(source, out, remaining):
+def native(source, out, remaining, native_limit):
     beam = float(source["beam_major_arcsec"])
     span = float(source["mask_span_beams"]) * beam
     size = max(512, math.ceil((span + 3 * beam) / PIXEL / 32) * 32)
     url = VIEWER + "?" + urlencode(dict(ra=source["ra"], dec=source["dec"], layer="ls-dr10",
                                          bands="grz", pixscale=PIXEL, size=size, subimage=1))
     filename = source["name"].replace(" ", "_") + "_native_grz.fits"
-    payload = get_payload(url, min(NATIVE_LIMIT, remaining))
+    payload = get_payload(url, min(native_limit, remaining))
     bricks, pairs = inspect_native(payload)
     with (out / filename).open("xb") as stream:
         stream.write(payload)
@@ -108,11 +108,14 @@ def ancillary_file(brick, product, out, remaining):
                 sha256=hashlib.sha256(payload).hexdigest(), status="downloaded", detail="")
 
 
-def main(audit, review, out, expected):
+def main(audit, review, out, expected, native_limit_mib):
     audit_rows = {r["name"]: r for r in read(audit)}
     chosen = [r["name"] for r in read(review) if r["review_priority"] == "native"]
     if len(chosen) != expected or len(set(chosen)) != expected:
         raise ValueError("Visual-review acquisition list changed")
+    native_limit = native_limit_mib * 1024**2
+    if not NATIVE_LIMIT <= native_limit <= TOTAL_LIMIT:
+        raise ValueError("Invalid per-image byte limit")
     out.mkdir()
     native_dir = out / "native"
     ancillary_dir = out / "ancillary"
@@ -129,7 +132,7 @@ def main(audit, review, out, expected):
             row.update(status="not_attempted_rate_limit", detail="Previous request received HTTP 429")
         else:
             try:
-                row.update(native(source, native_dir, TOTAL_LIMIT - total))
+                row.update(native(source, native_dir, TOTAL_LIMIT - total, native_limit))
                 total += row["bytes"]
             except RateLimited as error:
                 row.update(status="rate_limited", detail=str(error))
@@ -179,4 +182,5 @@ if __name__ == "__main__":
     for arg in ("audit", "review", "out"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--expected", type=int, required=True)
+    parser.add_argument("--native-limit-mib", type=int, default=NATIVE_LIMIT // (1024**2))
     main(**vars(parser.parse_args()))
