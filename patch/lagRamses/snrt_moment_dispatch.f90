@@ -9,7 +9,7 @@ module snrt_moment_dispatch
   private
   integer,save::choice=1,sharing=1,threads=1
   integer,public,save::mn_cpu_closures=0,mn_gpu_closures=0,mn_cpu_faces=0,mn_gpu_faces=0
-  public::mn_dispatch_initialize,mn_dispatch_closure,mn_dispatch_project,mn_dispatch_flux
+  public::mn_dispatch_initialize,mn_dispatch_closure,mn_dispatch_closure_replay,mn_dispatch_project,mn_dispatch_flux
 #ifdef HYDRO_CUDA
   interface
      function acquire(bytes,sharers) bind(C,name='snrt_hybrid_try_acquire_c') result(slot)
@@ -22,12 +22,12 @@ module snrt_moment_dispatch
        import c_int
        integer(c_int),value::slot
      end subroutine
-     function gpu_closure(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache) &
-          bind(C,name='snrt_mn_cuda_closure_hint_c') result(ierr)
+     function gpu_closure(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache,angular,full_angular) &
+          bind(C,name='snrt_mn_cuda_closure_replay_c') result(ierr)
        import c_int,c_double
-       integer(c_int),value::slot,nc,nm,nq
+       integer(c_int),value::slot,nc,nm,nq,full_angular
        real(c_double),intent(in)::y(*),w(*),dir(*),input(*),warm(*)
-       real(c_double),intent(out)::projected(*),cache(*)
+       real(c_double),intent(out)::projected(*),cache(*),angular(*)
        integer(c_int)::ierr
      end function
      function gpu_project(slot,nc,nm,nq,y,w,angular,moments) bind(C,name='snrt_mn_cuda_project_c') result(ierr)
@@ -64,11 +64,24 @@ contains
     real(mn_dp),intent(inout)::warm(:,:)
     integer,intent(out)::ierr
     real(mn_dp),optional,intent(out)::angular_out(:,:)
+    call mn_dispatch_closure_replay(b,input,projected,cache,warm,ierr,angular_out)
+  end subroutine
+
+  subroutine mn_dispatch_closure_replay(b,input,projected,cache,warm,ierr,angular_out,replay)
+    type(mn_basis),intent(in)::b
+    real(mn_dp),intent(in)::input(:,:)
+    real(mn_dp),intent(out)::projected(:,:),cache(:,:)
+    real(mn_dp),intent(inout)::warm(:,:)
+    integer,intent(out)::ierr
+    real(mn_dp),optional,intent(out)::angular_out(:,:)
+    type(mn_angular_replay),optional,intent(out)::replay
     integer::first,last,i,q,status,slot,cpu,gpu,local_error,nc,next_column,batch_size,diagnostic(2)
-    logical::gpu_supported
+    logical::gpu_supported,explicit_replay
     real(mn_dp)::angular(b%nq)
-    real(mn_dp)::eta,target(b%nm-1)
+    real(mn_dp)::target(b%nm-1)
+    real(mn_dp),allocatable::gpu_angular(:,:)
     nc=size(input,2);ierr=0;cpu=0;gpu=0
+    if(present(replay))call mn_replay_init(replay,nc)
     ! The live CUDA closure supports the default 384-node M1--M5 bases.
     ! A nondefault quadrature is an auto-dispatch CPU choice, while
     ! force-CUDA must still reject it explicitly.
@@ -86,7 +99,7 @@ contains
     endif
     next_column=1
 !$omp parallel num_threads(threads) &
-!$omp private(first,last,i,q,status,slot,angular,eta,target,local_error,batch_size,diagnostic) &
+!$omp private(first,last,i,q,status,slot,angular,gpu_angular,target,local_error,batch_size,diagnostic,explicit_replay) &
 !$omp reduction(max:ierr) reduction(+:cpu,gpu)
     do
        slot=-1;local_error=0;batch_size=256
@@ -134,31 +147,25 @@ contains
        endif
 #ifdef HYDRO_CUDA
        if(slot>=0)then
+          if(.not.allocated(gpu_angular))allocate(gpu_angular(b%nq,256))
           status=gpu_closure(slot,last-first+1,b%nm,b%nq,b%harmonic,b%weight,b%direction,input(:,first:last), &
-               warm(:,first:last), &
-               projected(:,first:last),cache(:,first:last))
+               warm(:,first:last),projected(:,first:last),cache(:,first:last),gpu_angular, &
+               merge(1_c_int,0_c_int,present(angular_out)))
           call release(slot)
           gpu=gpu+last-first+1;local_error=status
           if(status/=0)write(*,*)'M_N GPU closure rejected first/last/status/M0minmax=', &
                first,last,status,minval(input(1,first:last)),maxval(input(1,first:last))
           if(status==0)then
              warm(:,first:last)=cache(1:b%nm-1,first:last)
-             if(present(angular_out))then
-                ! The CUDA closure exports the same dual coefficients, logit
-                ! maximum, and partition used by its angular reconstruction.
-                ! Replay that closed form here instead of running a second
-                ! CPU Newton solve solely to feed the material stage.
-                do i=first,last
-                   angular_out(:,i)=0d0
-                   if(input(1,i)>0d0.and.cache(b%nm+1,i)>0d0)then
-                      target=input(2:,i)/input(1,i)
-                      do q=1,b%nq
-                         eta=dot_product(cache(1:b%nm-1,i),b%harmonic(2:,q)-target)
-                         angular_out(q,i)=input(1,i)*exp(eta-cache(b%nm,i))/cache(b%nm+1,i)
-                      enddo
-                   endif
-                enddo
-             endif
+             if(present(angular_out))angular_out(:,first:last)=gpu_angular(:,1:last-first+1)
+             do i=first,last
+                if(cache(b%nm+1,i)>=0)cycle
+                if(present(replay))then
+                   call mn_replay_store(replay,i,gpu_angular(:,i-first+1))
+                else if(.not.present(angular_out))then
+                   local_error=mn_no_closure
+                endif
+             enddo
           endif
        else
 #endif
@@ -184,10 +191,19 @@ contains
                       if(present(angular_out))angular_out(:,i)=0d0
                       cycle
                    endif
-                   call mn_reconstruct(b,input(:,i),angular,status,dual_hint=warm(:,i), &
-                        stream_cache=cache(:,i),diagnostic=diagnostic)
-                   if(status/=0)call mn_reconstruct(b,input(:,i),angular,status,stream_cache=cache(:,i), &
-                        diagnostic=diagnostic)
+                   explicit_replay=.false.
+                   if(present(replay).or.present(angular_out))then
+                      call mn_reconstruct_replay(b,input(:,i),angular,status,dual_hint=warm(:,i), &
+                           stream_cache=cache(:,i),diagnostic=diagnostic,explicit_replay=explicit_replay)
+                      if(status/=0)call mn_reconstruct_replay(b,input(:,i),angular,status,stream_cache=cache(:,i), &
+                           diagnostic=diagnostic,explicit_replay=explicit_replay)
+                   else
+                      call mn_reconstruct(b,input(:,i),angular,status,dual_hint=warm(:,i), &
+                           stream_cache=cache(:,i),diagnostic=diagnostic)
+                      if(status/=0)call mn_reconstruct(b,input(:,i),angular,status,stream_cache=cache(:,i), &
+                           diagnostic=diagnostic)
+                   endif
+                   if(status==0.and.explicit_replay.and.present(replay))call mn_replay_store(replay,i,angular)
                    if(status/=0)then
 !$omp critical(snrt_mn_closure_diag)
                       write(*,'(A,I0,A,I0,A,ES24.16E3,A,ES24.16E3,A,I0,A,I0)') &

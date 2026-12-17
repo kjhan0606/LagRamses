@@ -144,6 +144,7 @@ contains
     real(dp),intent(out) :: escape(:),projection(:)
     integer,intent(out) :: ierr
     real(dp),allocatable :: base(:,:),stage(:,:),candidate(:,:),second_base(:,:),warm(:,:),final_cache(:,:)
+    type(mn_angular_replay) :: final_replay
     real(dp) :: e1(b%nm),e2(b%nm),p1(b%nm),p2(b%nm),check(b%nq),residual
     integer :: i,active_group,diagnostic(2)
     ierr=mn_bad_input;escape=0;projection=0
@@ -168,7 +169,7 @@ contains
     endif
     candidate=.5d0*(base+candidate)
     allocate(final_cache(b%nm+1,mesh%nowned))
-    call mn_dispatch_closure(b,candidate,stage,final_cache,warm(:,1:mesh%nowned),ierr)
+    call mn_dispatch_closure_replay(b,candidate,stage,final_cache,warm(:,1:mesh%nowned),ierr,replay=final_replay)
     call mn_collective_status(ierr)
     if(ierr/=0)then
        write(*,*)'M_N final closure rejected level/code=',mesh%level,ierr
@@ -197,6 +198,7 @@ contains
       ! for every face batch; 32 remains a bounded live-kernel payload.
       integer,parameter :: angle_tile=32,field_tile=32
       real(dp),allocatable :: field(:,:),extended(:,:),cache(:,:),theta(:)
+      type(mn_angular_replay) :: replay
       real(dp),allocatable :: donor(:,:,:),integrated_flux(:,:)
       real(dp),allocatable :: all_projected(:,:),left(:,:,:),right(:,:,:),geometry(:,:),face_flux(:,:)
       integer,allocatable :: faces(:,:)
@@ -239,7 +241,7 @@ contains
          enddo
       enddo
       status=0;receipt=0;boundary=0;theta=1
-      call mn_dispatch_closure(b,extended,all_projected,cache,warm,status)
+      call mn_dispatch_closure_replay(b,extended,all_projected,cache,warm,status,replay=replay)
       call mn_collective_status(status)
       if(status/=0)then
          write(*,*)'M_N Euler moment closure rejected level/status/M0minmax=',mesh%level,status, &
@@ -257,7 +259,7 @@ contains
       enddo
       ! The same theta applies to all quadrature nodes of a cell. Coarse
       ! donors use conservative injection, as in the existing AMR interface.
-      call sample_slopes_theta(b,mesh,extended,cache,theta,donor)
+      call sample_slopes_theta(b,mesh,extended,cache,replay,theta,donor)
       ! The first exchange uses moment tiles (field_tile columns), whereas
       ! the angular donor exchange needs four columns per angular node. Grow
       ! the same work array only after the moment exchange has finished; this
@@ -267,7 +269,7 @@ contains
       allocate(field(mesh%nfield,4*angle_tile))
       do first=1,b%nq,angle_tile
          nq=min(angle_tile,b%nq-first+1);donor=0;field=0
-         call sample_slopes_tile(b,mesh,extended,cache,first,nq,theta,donor)
+         call sample_slopes_tile(b,mesh,extended,cache,replay,first,nq,theta,donor)
          do k=1,nq
             q=first+k-1
             do i=1,mesh%nowned
@@ -401,10 +403,11 @@ contains
     end subroutine
   end subroutine
 
-      subroutine sample_slopes_theta(b,mesh,extended,cache,theta,samples)
+      subroutine sample_slopes_theta(b,mesh,extended,cache,replay,theta,samples)
         type(mn_basis),intent(in) :: b
         type(mn_amr_mesh),intent(in) :: mesh
         real(dp),intent(in) :: extended(:,:),cache(:,:)
+        type(mn_angular_replay),intent(in) :: replay
         real(dp),intent(out) :: theta(:)
         real(dp),intent(inout) :: samples(:,:,:)
         integer :: first,nq,i,a,l,r,k
@@ -414,7 +417,7 @@ contains
         ! quadrature order, with synchronization at tile boundaries.
         do first=1,b%nq,size(samples,2)
            nq=min(size(samples,2),b%nq-first+1)
-           call sample_angular_tile(b,mesh,extended,cache,first,nq,samples)
+           call sample_angular_tile(b,mesh,extended,cache,replay,first,nq,samples)
 !$omp parallel do schedule(static) private(i,k,a,l,r,low,high,s)
            do i=1,mesh%nleaf
               do k=1,nq
@@ -432,16 +435,17 @@ contains
         enddo
       end subroutine
 
-      subroutine sample_slopes_tile(b,mesh,extended,cache,q_first,nq,theta,donor)
+      subroutine sample_slopes_tile(b,mesh,extended,cache,replay,q_first,nq,theta,donor)
         type(mn_basis),intent(in) :: b
         type(mn_amr_mesh),intent(in) :: mesh
         real(dp),intent(in) :: extended(:,:),cache(:,:),theta(:)
+        type(mn_angular_replay),intent(in) :: replay
         integer,intent(in) :: q_first,nq
         real(dp),intent(out) :: donor(:,:,:)
         integer :: i,a,l,r,k
         real(dp) :: low,high,slope(3)
         donor=0
-        call sample_angular_tile(b,mesh,extended,cache,q_first,nq,donor)
+        call sample_angular_tile(b,mesh,extended,cache,replay,q_first,nq,donor)
 !$omp parallel do collapse(2) schedule(static) private(i,k,a,l,r,low,high,slope)
         do i=1,mesh%nleaf
            do k=1,nq
@@ -459,20 +463,24 @@ contains
 !$omp end parallel do
       end subroutine
 
-      subroutine sample_angular_tile(b,mesh,extended,cache,q_first,nq,samples)
+      subroutine sample_angular_tile(b,mesh,extended,cache,replay,q_first,nq,samples)
         type(mn_basis),intent(in) :: b
         type(mn_amr_mesh),intent(in) :: mesh
         real(dp),intent(in) :: extended(:,:),cache(:,:)
+        type(mn_angular_replay),intent(in) :: replay
         integer,intent(in) :: q_first,nq
         real(dp),intent(inout) :: samples(:,:,:)
-        integer :: i,k,q
-!$omp parallel do collapse(2) schedule(static) private(i,k,q)
+        integer :: i,k,q,slot
+!$omp parallel do collapse(2) schedule(static) private(i,k,q,slot)
         do i=1,mesh%nall
            do k=1,nq
               q=q_first+k-1
               ! Closure leaves the cached partition zero for unresolved
               ! all-subnormal vectors. Sample those vectors as vacuum.
-              if(extended(1,i)>0.and.cache(b%nm+1,i)>0d0)then
+              slot=replay%slot(i)
+              if(slot>0)then
+                 samples(1,k,i)=replay%angular(q,slot)
+              else if(extended(1,i)>0.and.cache(b%nm+1,i)>0d0)then
                  samples(1,k,i)=extended(1,i)* &
                       exp(dot_product(cache(1:b%nm-1,i),b%harmonic(2:,q)- &
                       extended(2:,i)/extended(1,i))-cache(b%nm,i))/cache(b%nm+1,i)

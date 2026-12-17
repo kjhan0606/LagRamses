@@ -6,12 +6,41 @@ program mn_dispatch_policy_test
   use snrt_moment_dispatch
   implicit none
   type(mn_basis) :: b
+  type(mn_angular_replay) :: replay
   real(mn_dp),allocatable :: angular(:,:),moments(:,:),input(:,:),projected(:,:),cache(:,:),warm(:,:)
   real(mn_dp),allocatable :: harmonic(:,:),flux(:,:)
   real(mn_dp) :: weight(1),direction(3,1),left(4,1,1),right(4,1,1),geometry(5,1)
   real(mn_dp) :: tensor(4,4)
   integer, parameter :: batch_cells=513
-  integer :: status,order,i
+  integer :: status,order,i,q,slot
+  ! Actual source-bearing AMR tails. A finite entropy solution must not
+  ! be rejected solely because roundoff in the compact coefficients
+  ! prevents a direct replay at the original moment tolerance.
+  real(mn_dp),parameter :: stellar_tail(36,2)=reshape([ &
+       5.2597857137197264E-032_mn_dp, 8.8076667467478022E-033_mn_dp, 5.9858633992545350E-032_mn_dp, &
+       -5.9858634017345334E-032_mn_dp, -5.6895059403134517E-032_mn_dp, 1.2728508217602621E-032_mn_dp, &
+       -1.2728508269028493E-032_mn_dp, 2.1979340527975517E-042_mn_dp, -7.6337149184952068E-032_mn_dp, &
+       -1.9256344278342878E-032_mn_dp, -5.3439557802304512E-032_mn_dp, 5.3439557719938969E-032_mn_dp, &
+       -3.2968249520450835E-042_mn_dp, -1.9186490879346970E-032_mn_dp, -3.9375445131905312E-032_mn_dp, &
+       -3.9375445159402921E-032_mn_dp, 5.4047919826272606E-032_mn_dp, -2.2838692931993237E-032_mn_dp, &
+       2.2838692812933295E-032_mn_dp, -1.1466358670155851E-041_mn_dp, 6.1940126329019133E-032_mn_dp, &
+       -1.1222157192838189E-032_mn_dp, -1.1222157199885293E-032_mn_dp, -3.0135351117483731E-032_mn_dp, &
+       -4.5266059899617120E-041_mn_dp, 2.9995065478489052E-032_mn_dp, 4.8608072821384998E-032_mn_dp, &
+       -4.8608072979785324E-032_mn_dp, -1.5749781922018681E-041_mn_dp, 3.0972528087888375E-032_mn_dp, &
+       2.9999366709835573E-032_mn_dp, 2.9999366732807130E-032_mn_dp, -9.4963505486418541E-033_mn_dp, &
+       -1.4785907921654753E-041_mn_dp, -5.0084459935569526E-033_mn_dp, 5.0084458917644337E-033_mn_dp, &
+       1.8577406189618610E-070_mn_dp, 3.4843791610006044E-071_mn_dp, -3.2153644886068084E-072_mn_dp, &
+       -1.7991027102900078E-070_mn_dp, 1.0398174720292478E-070_mn_dp, -7.8339215105402146E-071_mn_dp, &
+       1.5628544620916396E-070_mn_dp, -1.5939955967145491E-070_mn_dp, -4.1031588973668182E-071_mn_dp, &
+       2.9491655530152916E-070_mn_dp, -8.5872646186702752E-071_mn_dp, -3.8359292250572331E-071_mn_dp, &
+       2.1677451192094953E-070_mn_dp, 6.2414698613146180E-071_mn_dp, -6.4853712768588353E-071_mn_dp, &
+       1.5115773161229487E-070_mn_dp, 8.8678106636519417E-071_mn_dp, -9.5368310540334561E-071_mn_dp, &
+       -2.0674048010559697E-070_mn_dp, -3.8038289885659654E-071_mn_dp, -1.9668240925032759E-072_mn_dp, &
+       8.1502433233837511E-071_mn_dp, -2.1215921640719404E-070_mn_dp, 1.3513198768765106E-070_mn_dp, &
+       7.8016646109569102E-071_mn_dp, 8.6999767372461948E-071_mn_dp, -1.6368783309484307E-070_mn_dp, &
+       1.0707377192907148E-070_mn_dp, -7.8297083506394005E-071_mn_dp, -7.6339835563512872E-072_mn_dp, &
+       -5.6987505207039893E-071_mn_dp, 1.0577153351216575E-070_mn_dp, -2.0246101777951939E-070_mn_dp, &
+       -1.1688233430886035E-070_mn_dp, 8.7948044441222341E-071_mn_dp, -1.1504260476418173E-070_mn_dp ],[36,2])
 
   call mn_initialize(b,5,status)
   if(status/=mn_ok.or.b%nq/=384.or.b%nm/=36)stop 1
@@ -71,6 +100,28 @@ program mn_dispatch_policy_test
          abs(sum([tensor(2,2),tensor(3,3),tensor(4,4)])-1d0)>1d-12)stop 17
     deallocate(angular,moments,input,projected,cache,warm)
   enddo
+  allocate(input(b%nm,2),projected(b%nm,2),cache(b%nm+1,2),warm(b%nm-1,2),angular(b%nq,2),moments(b%nm,2))
+  input=stellar_tail;warm=0
+  call mn_dispatch_closure_replay(b,input,projected,cache,warm,status,replay=replay)
+  if(status/=mn_ok)stop 24
+  do i=1,2
+     slot=replay%slot(i)
+     if(slot>0)then
+        if(cache(b%nm+1,i)>=0)stop 25
+        angular(:,i)=replay%angular(:,slot)
+     else
+        if(cache(b%nm+1,i)<=0)stop 26
+        do q=1,b%nq
+           angular(q,i)=input(1,i)*exp(dot_product(cache(1:b%nm-1,i), &
+                b%harmonic(2:,q)-input(2:,i)/input(1,i))-cache(b%nm,i))/cache(b%nm+1,i)
+        enddo
+     endif
+     if(any(angular(:,i)<0))stop 27
+     call mn_project(b,angular(:,i),moments(:,i),status)
+     if(status/=mn_ok.or.maxval(abs((moments(:,i)-input(:,i))/input(1,i)))>2.01d-12)stop 28
+     if(maxval(abs((moments(:,i)-projected(:,i))/input(1,i)))>1d-13)stop 29
+  enddo
+  deallocate(input,projected,cache,warm,angular,moments)
   ! A rank with four OpenMP workers and one stream must process all three
   ! CUDA tiles without treating a different worker's lease as device failure.
   test_choice=2
@@ -118,16 +169,17 @@ subroutine test_release(slot) bind(C,name='cuda_release_stream')
   releases=releases+1
 end subroutine
 
-function test_closure(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache) &
-    bind(C,name='snrt_mn_cuda_closure_hint_c') result(status)
+function test_closure(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache,angular,full_angular) &
+    bind(C,name='snrt_mn_cuda_closure_replay_c') result(status)
   use iso_c_binding, only: c_int,c_double
   use snrt_runtime_backend, only: stream_held
-  integer(c_int),value :: slot,nc,nm,nq
-  real(c_double) :: y(*),w(*),dir(*),input(*),warm(*),projected(*),cache(*)
+  integer(c_int),value :: slot,nc,nm,nq,full_angular
+  real(c_double) :: y(*),w(*),dir(*),input(*),warm(*),projected(*),cache(*),angular(*)
   integer(c_int) :: status
   if(slot/=0.or..not.stream_held)stop 22
   projected(1:nm*nc)=input(1:nm*nc)
   cache(1:(nm+1)*nc)=0
+  if(full_angular/=0)angular(1:nq*nc)=0
   status=0
 end function
 

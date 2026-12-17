@@ -515,7 +515,7 @@ endif
 #############################################################################
 ramses:	$(MODOBJ) $(AMRLIB) $(CUDA_OBJS) ramses.o
 ifeq ($(SNRT)$(USE_CUDA),11)
-	@nm -u snrt_moment_dispatch.o | grep -F ' U snrt_mn_cuda_closure_hint_c' >/dev/null || { \
+	@nm -u snrt_moment_dispatch.o | grep -F ' U snrt_mn_cuda_closure_replay_c' >/dev/null || { \
 	  echo 'ERROR: SNRT CUDA build has a CPU-only M_N dispatcher; rebuild snrt_moment_dispatch.o with USE_CUDA=1'; exit 1; }
 endif
 	$(F90) $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) ramses.o -o $(EXEC)$(NDIM)d $(LIBS)
@@ -526,7 +526,7 @@ ramses.o: $(firstword $(MAKEFILE_LIST))
 endif
 snrt_regrid_native: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) snrt_regrid_smoke.o
 ifeq ($(SNRT)$(USE_CUDA),11)
-	@nm -u snrt_moment_dispatch.o | grep -F ' U snrt_mn_cuda_closure_hint_c' >/dev/null || { \
+	@nm -u snrt_moment_dispatch.o | grep -F ' U snrt_mn_cuda_closure_replay_c' >/dev/null || { \
 	  echo 'ERROR: native M_N test has a CPU-only dispatcher in a CUDA build'; exit 1; }
 endif
 	$(F90) $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) snrt_regrid_smoke.o -o $(EXEC)_regrid $(LIBS)

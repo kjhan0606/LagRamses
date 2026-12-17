@@ -17,7 +17,43 @@ module snrt_moment_transport
   public :: mn_stress_tensor
   public :: mn_configure_spatial, mn_limited_slope, mn_vertex_gradient
   public :: mn_cweno_faces
+  ! Exceptional stage-local storage. Ordinary cells still use nm+1 dual
+  ! values; only a converged distribution that cannot be replayed from
+  ! those values needs its angular samples until the next transport stage.
+  type, public :: mn_angular_replay
+     integer,allocatable :: slot(:)
+     real(mn_dp),allocatable :: angular(:,:)
+     integer :: count=0
+  end type
+  public :: mn_replay_init,mn_replay_store,mn_reconstruct_replay
 contains
+  subroutine mn_replay_init(replay,ncell)
+    type(mn_angular_replay),intent(out) :: replay
+    integer,intent(in) :: ncell
+    allocate(replay%slot(ncell),source=0)
+  end subroutine
+
+  subroutine mn_replay_store(replay,cell,angular)
+    type(mn_angular_replay),intent(inout) :: replay
+    integer,intent(in) :: cell
+    real(mn_dp),intent(in) :: angular(:)
+    real(mn_dp),allocatable :: grown(:,:)
+    integer :: capacity
+    ! A single cell is owned by one dispatch worker. Serialize rare buffer
+    ! growth and slot assignment; reads occur after dispatch has joined.
+!$omp critical(snrt_mn_explicit_replay)
+    if(.not.allocated(replay%angular))allocate(replay%angular(size(angular),min(8,size(replay%slot))))
+    if(replay%count==size(replay%angular,2))then
+       capacity=min(size(replay%slot),2*replay%count)
+       allocate(grown(size(angular),capacity))
+       grown(:,1:replay%count)=replay%angular
+       call move_alloc(grown,replay%angular)
+    endif
+    replay%count=replay%count+1
+    replay%slot(cell)=replay%count
+    replay%angular(:,replay%count)=angular
+!$omp end critical(snrt_mn_explicit_replay)
+  end subroutine
   subroutine mn_configure_spatial(b,name,ierr)
     type(mn_basis),intent(inout) :: b
     character(*),intent(in) :: name
@@ -272,6 +308,18 @@ contains
   end subroutine
 
   subroutine mn_reconstruct(b,u,intensity,ierr,residual,diagnostic,dual_hint,stream_cache,max_iterations)
+    type(mn_basis),intent(in) :: b
+    real(mn_dp),intent(in) :: u(:)
+    real(mn_dp),intent(out) :: intensity(:)
+    integer,intent(out) :: ierr
+    real(mn_dp),optional,intent(out) :: residual
+    integer,optional,intent(out) :: diagnostic(2)
+    real(mn_dp),optional,intent(inout) :: dual_hint(:),stream_cache(:)
+    integer,optional,intent(in) :: max_iterations
+    call mn_reconstruct_replay(b,u,intensity,ierr,residual,diagnostic,dual_hint,stream_cache,max_iterations)
+  end subroutine
+
+  subroutine mn_reconstruct_replay(b,u,intensity,ierr,residual,diagnostic,dual_hint,stream_cache,max_iterations,explicit_replay)
     ! Normalized dual Newton solve, avoiding overflow with log-sum-exp.
     ! No clipping of intensity, isotropic moment mixing or hidden SN fallback.
     ! Vacuum is exact; non-realizable/boundary states fail without mutation.
@@ -287,6 +335,8 @@ contains
     ! is a stage-local numerical cache, not checkpoint/persistent physics.
     real(mn_dp), optional, intent(inout) :: stream_cache(:)
     integer,optional,intent(in) :: max_iterations
+    logical,optional,intent(out) :: explicit_replay
+    logical :: use_explicit
     real(mn_dp) :: alpha(b%nm-1),trial(b%nm-1),target(b%nm-1),mean(b%nm-1),nextmean(b%nm-1)
     real(mn_dp) :: gradient(b%nm-1),hessian(b%nm-1,b%nm-1),step(b%nm-1)
     real(mn_dp) :: centered(b%nm-1,b%nq)
@@ -295,9 +345,11 @@ contains
     real(mn_dp) :: radius,decrement,predicted,ratio,merit,nextmerit,merit_slope,change,top,partition
     integer :: it,q,ls,status,iteration_limit
     ierr=mn_bad_input;intensity=0
-    ! A realizable M5 tail from live AMR/defrag needs 687 Newton steps
-    ! at the unchanged 2e-12 residual. Budget exhaustion is not infeasibility.
-    iteration_limit=1024
+    use_explicit=.false.
+    if(present(explicit_replay))explicit_replay=.false.
+    ! A stellar M5 AMR tail needed 2029 iterations even without compact
+    ! replay. Typical cells exit early at the unchanged moment tolerance.
+    iteration_limit=4096
     if(present(max_iterations))iteration_limit=max_iterations
     if(iteration_limit<1)return
     if(present(diagnostic))diagnostic=[0,1]
@@ -382,19 +434,32 @@ contains
           ! to the last bit near the cone boundary. Validate the replay itself
           ! before exporting; if needed continue Newton at the unchanged tol.
           do q=1,b%nq
-             eta(q)=dot_product(alpha,b%harmonic(2:,q)-target)
+             trial_eta(q)=dot_product(alpha,b%harmonic(2:,q)-target)
           enddo
-          call dual(eta,probability,mean,objective)
-          gradient=mean-target;err=maxval(abs(gradient))
+          call dual(trial_eta,nextprob,nextmean,nextobjective)
+          if(maxval(abs(nextmean-target))>2d-12.and.present(explicit_replay))then
+             ! The converged discrete entropy solution is already available.
+             ! Preserve it for the caller's stage-local exceptional replay.
+             use_explicit=.true.
+          else
+             eta=trial_eta;probability=nextprob;mean=nextmean;objective=nextobjective
+             gradient=mean-target;err=maxval(abs(gradient))
+          endif
        endif
        if(present(residual))residual=err
        if(err<=2d-12)then
           intensity=u(1)*(probability/sum(probability))/b%weight
           if(present(stream_cache))then
-             top=maxval(eta);partition=sum(b%weight*exp(eta-top))
-             intensity=u(1)*(exp(eta-top)/partition)
+             if(use_explicit)then
+                ! A negative partition requires the supplied angular samples.
+                top=0;partition=-1
+             else
+                top=maxval(eta);partition=sum(b%weight*exp(eta-top))
+                intensity=u(1)*(exp(eta-top)/partition)
+             endif
           endif
           if(any(.not.ieee_is_finite(intensity)))return
+          if(present(explicit_replay))explicit_replay=use_explicit
           if(present(stream_cache))stream_cache=[alpha,top,partition]
           if(present(dual_hint))then
              if(size(dual_hint)==b%nm-1)dual_hint=alpha
@@ -671,13 +736,16 @@ contains
       real(mn_dp) :: cache(b%nm+1,nc),angular(b%nq),projected(b%nm),theta(nc)
       real(mn_dp) :: intensity(nc),slope(3,nc),lo(3,nc),hi(3,nc),transported(nc)
       real(mn_dp) :: d,distance,change,il,ir,mu,angular_flux,flux(b%nm)
-      logical :: seenlo(3,nc),seenhi(3,nc),muscl
-      integer :: cell,face,a,l,r,q,side,pass
+      logical :: seenlo(3,nc),seenhi(3,nc),muscl,explicit_replay
+      type(mn_angular_replay) :: replay
+      integer :: cell,face,a,l,r,q,side,pass,slot
       muscl=present(centres).and.present(face_centres)
       projection=0;output=0;face_receipt=0;escape=0;theta=1
+      call mn_replay_init(replay,nc)
       do cell=1,nc
-         call mn_reconstruct(b,input(:,cell),angular,status,stream_cache=cache(:,cell))
+         call mn_reconstruct_replay(b,input(:,cell),angular,status,stream_cache=cache(:,cell),explicit_replay=explicit_replay)
          if(status/=mn_ok)return
+         if(explicit_replay)call mn_replay_store(replay,cell,angular)
          call mn_project(b,angular,projected,status)
          if(status/=mn_ok)return
          projection=projection+volume(cell)*(projected-input(:,cell))
@@ -691,9 +759,14 @@ contains
          do q=1,b%nq
             do cell=1,nc
                intensity(cell)=0
-               if(input(1,cell)>0)intensity(cell)=input(1,cell)* &
-                    (exp(dot_product(cache(1:b%nm-1,cell),b%harmonic(2:,q)- &
-                    input(2:,cell)/input(1,cell))-cache(b%nm,cell))/cache(b%nm+1,cell))
+               slot=replay%slot(cell)
+               if(slot>0)then
+                  intensity(cell)=replay%angular(q,slot)
+               else if(input(1,cell)>0.and.cache(b%nm+1,cell)>0)then
+                  intensity(cell)=input(1,cell)* &
+                       (exp(dot_product(cache(1:b%nm-1,cell),b%harmonic(2:,q)- &
+                       input(2:,cell)/input(1,cell))-cache(b%nm,cell))/cache(b%nm+1,cell))
+               endif
             enddo
             slope=0;lo=0;hi=0;seenlo=.false.;seenhi=.false.
             if(muscl)then

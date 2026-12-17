@@ -297,7 +297,7 @@ template<class Real,bool Global> __global__ void reconstruct(Basis b,int n,const
     }
     __syncthreads();
   // Match the native solver budget; the residual tolerance is unchanged.
-  for(int it=0;it<1024;++it){
+  for(int it=0;it<4096;++it){
     if(threadIdx.x==0)atomicAdd(stats+7,1ULL);
     dual(b,s,false);
     if(threadIdx.x==0){
@@ -326,26 +326,44 @@ template<class Real,bool Global> __global__ void reconstruct(Basis b,int n,const
       __syncthreads();
       if(s.accept){
         if(compact_cache){
-          // Cache the FP64 exponential itself, not a lossy angular field.
-          // Normalization is shifted before exponentiation, as on the CPU.
+          // Validate the distribution reconstructed from the rounded dual
+          // coefficients, just as the CPU does. Keep the already converged
+          // angular solution if only compact replay loses accuracy.
           double top=-DBL_MAX;
           for(int q=threadIdx.x;q<b.nq;q+=blockDim.x){
             double eta=0;for(int j=0;j<d;++j)eta+=s.alpha[j]*(b.y[j+1+b.nm*q]-u[cell*b.nm+j+1]/s.norm);
+            s.nexteta[q]=eta;
             top=fmax(top,eta);
           }
           top=block_reduce(top,s.reduce,true);
           double z=0;
           for(int q=threadIdx.x;q<b.nq;q+=blockDim.x){
-            double eta=0;for(int j=0;j<d;++j)eta+=s.alpha[j]*(b.y[j+1+b.nm*q]-u[cell*b.nm+j+1]/s.norm);
-            z+=b.w[q]*exp(eta-top);
+            double value=b.w[q]*exp(double(s.nexteta[q])-top);
+            s.np[q]=value;
+            z+=value;
           }
           z=block_reduce(z,s.reduce,false);
-          for(int j=threadIdx.x;j<d;j+=blockDim.x)compact_cache[t*(b.nm+1)+j]=s.alpha[j];
-          if(threadIdx.x==0){compact_cache[t*(b.nm+1)+d]=top;compact_cache[t*(b.nm+1)+d+1]=z;}
-          for(int q=threadIdx.x;q<b.nq;q+=blockDim.x){
-            double eta=0;for(int j=0;j<d;++j)eta+=s.alpha[j]*(b.y[j+1+b.nm*q]-u[cell*b.nm+j+1]/s.norm);
-            angular[t*b.nq+q]=s.norm*exp(eta-top)/z;
+          if(threadIdx.x==0)s.accept=isfinite(z)&&z>0;
+          __syncthreads();
+          if(s.accept){
+            for(int j=threadIdx.x;j<d;j+=blockDim.x){
+              double moment=0;
+              for(int q=0;q<b.nq;++q)moment+=b.y[j+1+b.nm*q]*(double(s.np[q])/z);
+              if(!isfinite(moment)||fabs(moment-u[cell*b.nm+j+1]/s.norm)>tolerance)atomicExch(&s.accept,0);
+            }
           }
+          __syncthreads();
+          for(int j=threadIdx.x;j<d;j+=blockDim.x)compact_cache[t*(b.nm+1)+j]=s.alpha[j];
+          if(s.accept){
+            if(threadIdx.x==0){compact_cache[t*(b.nm+1)+d]=top;compact_cache[t*(b.nm+1)+d+1]=z;}
+            for(int q=threadIdx.x;q<b.nq;q+=blockDim.x)
+              angular[t*b.nq+q]=s.norm*exp(double(s.nexteta[q])-top)/z;
+          }else{
+            // The negative partition marks a stage-local angular replay.
+            // Do not overwrite the validated original angular solution.
+            if(threadIdx.x==0){compact_cache[t*(b.nm+1)+d]=0;compact_cache[t*(b.nm+1)+d+1]=-1;}
+          }
+          __syncthreads();
         }
         if(next_hint){
           for(int j=threadIdx.x;j<d;j+=blockDim.x){
@@ -810,8 +828,9 @@ __global__ void live_face_flux(int nf,int nm,int nq,const double *y,const double
 }
 }
 static int snrt_mn_cuda_closure_impl(int slot,int nc,int nm,int nq,const double *y,const double *w,
-    const double *direction,const double *input,const double *warm_host,double *projected,double *cache,double *angular_host){
-  if(slot<0||nc<1||nc>256||nm<4||nm>36||nq!=384)return 7;
+    const double *direction,const double *input,const double *warm_host,double *projected,double *cache,
+    double *angular_host,bool full_angular){
+  if(slot<0||nc<1||nc>256||nm<4||nm>36||nq!=384||(full_angular&&!angular_host))return 7;
   LiveBuffers mem(slot);double *dy=nullptr,*dw=nullptr,*dd=nullptr,*du=nullptr,*da=nullptr,*dp=nullptr,*dc=nullptr,*dh=nullptr;
   int *failure=nullptr;unsigned long long *stats=nullptr;int failed=0;
   if(!mem.alloc(dy,nm*nq)||!mem.alloc(dw,nq)||!mem.alloc(dd,3*nq)||!mem.alloc(du,nm*nc)||
@@ -833,21 +852,35 @@ static int snrt_mn_cuda_closure_impl(int slot,int nc,int nm,int nq,const double 
   live_project<<<nc,64,0,mem.stream>>>(b,nc,da,dp);
   if(cudaGetLastError()!=cudaSuccess)return 7;
   if(cudaMemcpyAsync(projected,dp,8*nm*nc,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess||
-     (angular_host&&cudaMemcpyAsync(angular_host,da,8*nq*nc,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess)||
+     (full_angular&&cudaMemcpyAsync(angular_host,da,8*nq*nc,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess)||
      cudaMemcpyAsync(cache,dc,8*(nm+1)*nc,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess||cudaStreamSynchronize(mem.stream)!=cudaSuccess)return 7;
+  if(!full_angular){
+    bool copied=false;
+    for(int i=0;i<nc;++i)if(cache[i*(nm+1)+nm]<0){
+      if(!angular_host)return 2;
+      if(cudaMemcpyAsync(angular_host+i*nq,da+i*nq,8*nq,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess)return 7;
+      copied=true;
+    }
+    if(copied&&cudaStreamSynchronize(mem.stream)!=cudaSuccess)return 7;
+  }
   return 0;
 }
 extern "C" int snrt_mn_cuda_closure_c(int slot,int nc,int nm,int nq,const double *y,const double *w,
     const double *direction,const double *input,double *projected,double *cache){
-  return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,nullptr,projected,cache,nullptr);
+  return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,nullptr,projected,cache,nullptr,false);
 }
 extern "C" int snrt_mn_cuda_closure_hint_c(int slot,int nc,int nm,int nq,const double *y,const double *w,
     const double *direction,const double *input,const double *warm,double *projected,double *cache){
-  return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,warm,projected,cache,nullptr);
+  return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,warm,projected,cache,nullptr,false);
 }
 extern "C" int snrt_mn_cuda_closure_angular_c(int slot,int nc,int nm,int nq,const double *y,const double *w,
     const double *direction,const double *input,double *projected,double *cache,double *angular){
-  return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,nullptr,projected,cache,angular);
+  return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,nullptr,projected,cache,angular,true);
+}
+extern "C" int snrt_mn_cuda_closure_replay_c(int slot,int nc,int nm,int nq,const double *y,const double *w,
+    const double *direction,const double *input,const double *warm,double *projected,double *cache,
+    double *angular,int full_angular){
+  return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,warm,projected,cache,angular,full_angular!=0);
 }
 extern "C" int snrt_mn_cuda_project_c(int slot,int nc,int nm,int nq,const double *y,const double *w,
     const double *angular,double *moments){
