@@ -1,0 +1,306 @@
+{
+  "old_shift_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "initial_peak_old_xyz": [
+    252,
+    254,
+    249
+  ],
+  "unshifted_peak_box": [
+    0.181640625,
+    0.529296875,
+    0.935546875
+  ],
+  "radius_parent_cells": 6.0,
+  "diagnostic_levelmax": 13,
+  "anchor_shape": [
+    256,
+    256,
+    256
+  ],
+  "new_shift_xyz": [
+    81,
+    -7,
+    -111
+  ],
+  "difference_xyz": [
+    131,
+    -126,
+    -121
+  ],
+  "shifted_peak_box": [
+    0.498046875,
+    0.501953125,
+    0.501953125
+  ],
+  "base_noise_relative_rms": 0.0,
+  "base_fields": {
+    "ic_deltab": {
+      "all_modes": {
+        "correlation": 0.9999999998479738,
+        "rms_ratio": 0.9999921619582214,
+        "residual_over_second_rms": 1.911768158193664e-05
+      },
+      "low_k": {
+        "correlation": 0.9999999998666445,
+        "rms_ratio": 0.9999921619596128,
+        "residual_over_second_rms": 1.811474537312434e-05
+      },
+      "outside_refinement_relative_rms": 1.9099875904347843e-05
+    },
+    "ic_velbx": {
+      "all_modes": {
+        "correlation": 0.999999903424227,
+        "rms_ratio": 0.9995112765381103,
+        "residual_over_second_rms": 0.0006571969044430002
+      },
+      "low_k": {
+        "correlation": 0.999999907338845,
+        "rms_ratio": 0.9995112726254216,
+        "residual_over_second_rms": 0.0006512189983076518
+      },
+      "outside_refinement_relative_rms": 0.0006572066283304482
+    },
+    "ic_velby": {
+      "all_modes": {
+        "correlation": 0.9999999169091138,
+        "rms_ratio": 0.9995102590696234,
+        "residual_over_second_rms": 0.0006371393611769644
+      },
+      "low_k": {
+        "correlation": 0.9999999209550565,
+        "rms_ratio": 0.9995102550256659,
+        "residual_over_second_rms": 0.0006307635080328948
+      },
+      "outside_refinement_relative_rms": 0.0006371468077112733
+    },
+    "ic_velbz": {
+      "all_modes": {
+        "correlation": 0.9999999353021479,
+        "rms_ratio": 0.9995050443057054,
+        "residual_over_second_rms": 0.0006118110805758138
+      },
+      "low_k": {
+        "correlation": 0.9999999394228807,
+        "rms_ratio": 0.9995050401870096,
+        "residual_over_second_rms": 0.0006050450303161392
+      },
+      "outside_refinement_relative_rms": 0.0006118171353589315
+    }
+  },
+  "levels": {
+    "8": {
+      "shape_xyz": [
+        256,
+        256,
+        256
+      ],
+      "marked_cells": 1285,
+      "peak_grid_cell": [
+        127,
+        128,
+        128
+      ],
+      "fields": {
+        "ic_deltab": {
+          "minimum": -0.00039347269921563566,
+          "maximum": 0.00038236117688938975,
+          "marked_rms": 0.0003813197976313154
+        },
+        "ic_velbx": {
+          "minimum": -0.09465956687927246,
+          "maximum": 0.09491313993930817,
+          "marked_rms": 0.0075214196503446875
+        },
+        "ic_velby": {
+          "minimum": -0.11015379428863525,
+          "maximum": 0.1107306182384491,
+          "marked_rms": 0.008088210162414957
+        },
+        "ic_velbz": {
+          "minimum": -0.14194512367248535,
+          "maximum": 0.14161844551563263,
+          "marked_rms": 0.010816374894715852
+        }
+      }
+    },
+    "9": {
+      "shape_xyz": [
+        58,
+        58,
+        58
+      ],
+      "marked_cells": 8513,
+      "peak_grid_cell": [
+        28,
+        29,
+        29
+      ],
+      "fields": {
+        "ic_deltab": {
+          "minimum": 0.00035799844772554934,
+          "maximum": 0.0003823659208137542,
+          "marked_rms": 0.0003814489738656329
+        },
+        "ic_velbx": {
+          "minimum": -0.0366007424890995,
+          "maximum": 0.02939397096633911,
+          "marked_rms": 0.007181923349430185
+        },
+        "ic_velby": {
+          "minimum": -0.03777695819735527,
+          "maximum": 0.041266243904829025,
+          "marked_rms": 0.0076296784082562465
+        },
+        "ic_velbz": {
+          "minimum": -0.05516199767589569,
+          "maximum": 0.04869326949119568,
+          "marked_rms": 0.010227679836479335
+        }
+      }
+    },
+    "10": {
+      "shape_xyz": [
+        80,
+        80,
+        80
+      ],
+      "marked_cells": 62974,
+      "peak_grid_cell": [
+        40,
+        39,
+        39
+      ],
+      "fields": {
+        "ic_deltab": {
+          "minimum": 0.0003705522685777396,
+          "maximum": 0.00038237066473811865,
+          "marked_rms": 0.00038149764978474235
+        },
+        "ic_velbx": {
+          "minimum": -0.026814203709363937,
+          "maximum": 0.019403595477342606,
+          "marked_rms": 0.007051857121967003
+        },
+        "ic_velby": {
+          "minimum": -0.02568996511399746,
+          "maximum": 0.02973179705440998,
+          "marked_rms": 0.0074438240990106685
+        },
+        "ic_velbz": {
+          "minimum": -0.0397096686065197,
+          "maximum": 0.03310617059469223,
+          "marked_rms": 0.009997376779430897
+        }
+      }
+    },
+    "11": {
+      "shape_xyz": [
+        128,
+        128,
+        128
+      ],
+      "marked_cells": 481514,
+      "peak_grid_cell": [
+        64,
+        63,
+        63
+      ],
+      "fields": {
+        "ic_deltab": {
+          "minimum": 0.00037469490780495107,
+          "maximum": 0.0003823718579951674,
+          "marked_rms": 0.0003815239370188385
+        },
+        "ic_velbx": {
+          "minimum": -0.022376861423254013,
+          "maximum": 0.014896986074745655,
+          "marked_rms": 0.0069778918916128556
+        },
+        "ic_velby": {
+          "minimum": -0.020243654027581215,
+          "maximum": 0.024471841752529144,
+          "marked_rms": 0.007340396258370194
+        },
+        "ic_velbz": {
+          "minimum": -0.032696645706892014,
+          "maximum": 0.02605029009282589,
+          "marked_rms": 0.009867003362224997
+        }
+      }
+    },
+    "12": {
+      "shape_xyz": [
+        220,
+        220,
+        220
+      ],
+      "marked_cells": 3764250,
+      "peak_grid_cell": [
+        110,
+        110,
+        110
+      ],
+      "fields": {
+        "ic_deltab": {
+          "minimum": 0.0003766409936361015,
+          "maximum": 0.00038237206172198057,
+          "marked_rms": 0.0003815369341106943
+        },
+        "ic_velbx": {
+          "minimum": -0.019848566502332687,
+          "maximum": 0.012338260188698769,
+          "marked_rms": 0.006939502139970192
+        },
+        "ic_velby": {
+          "minimum": -0.017153631895780563,
+          "maximum": 0.021467944607138634,
+          "marked_rms": 0.007289040644156571
+        },
+        "ic_velbz": {
+          "minimum": -0.02870231866836548,
+          "maximum": 0.022036418318748474,
+          "marked_rms": 0.009800064569307166
+        }
+      }
+    },
+    "13": {
+      "shape_xyz": [
+        408,
+        408,
+        408
+      ],
+      "marked_cells": 30114000,
+      "peak_grid_cell": [
+        203,
+        204,
+        204
+      ],
+      "fields": {
+        "ic_deltab": {
+          "minimum": 0.0003774123324546963,
+          "maximum": 0.00038237206172198057,
+          "marked_rms": 0.0003815369341467967
+        },
+        "ic_velbx": {
+          "minimum": -0.01873141899704933,
+          "maximum": 0.011206797324120998,
+          "marked_rms": 0.006939586598066879
+        },
+        "ic_velby": {
+          "minimum": -0.015787186101078987,
+          "maximum": 0.02013750933110714,
+          "marked_rms": 0.007289152928655017
+        },
+        "ic_velbz": {
+          "minimum": -0.02693399228155613,
+          "maximum": 0.020258136093616486,
+          "marked_rms": 0.009800211229453728
+        }
+      }
+    }
+  }
+}

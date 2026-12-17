@@ -1,0 +1,24 @@
+{
+  "old_shift_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "initial_peak_old_xyz": [
+    252,
+    254,
+    249
+  ],
+  "unshifted_peak_box": [
+    0.181640625,
+    0.529296875,
+    0.935546875
+  ],
+  "radius_parent_cells": 6.0,
+  "diagnostic_levelmax": 13,
+  "anchor_shape": [
+    256,
+    256,
+    256
+  ]
+}

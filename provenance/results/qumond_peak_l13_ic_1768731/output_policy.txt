@@ -1,0 +1,4 @@
+Independent peak-centred L13 GRAFIC hierarchy at z99, baryon-only GR diagnostic transfer.
+The exact L8 phase anchor is retained. The new level 13 white noise has a deterministic seed.
+Selected radius=6 parent cells is provisional; no complete late-time Lagrangian catchment is established.
+MUSIC uses one thread to avoid the shared transfer interpolation cache race. No lagRamses steps, snapshots or backups. Padded IC budget=17179869184 bytes; free=190354829606912.
