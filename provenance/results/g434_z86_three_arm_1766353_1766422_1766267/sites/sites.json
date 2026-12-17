@@ -1,0 +1,301 @@
+{
+  "aexp": 0.0115111480417948,
+  "grid": 256,
+  "marked_cells": 15116,
+  "order": [
+    "LCDM",
+    "QUMOND"
+  ],
+  "comoving_parent_cell_kpc": 144.97661590576172,
+  "initial_cross_history": {
+    "pearson_r": -0.22795615054877066,
+    "rms_contrast_difference": 0.051724054059186945,
+    "mean_over_cosmic_baryon_mean": [
+      1.0045867721899426,
+      0.9996193939524873
+    ],
+    "peak_over_cosmic_baryon_mean": [
+      1.1805899739265442,
+      0.9996364854159765
+    ],
+    "peak_indices": [
+      [
+        120,
+        121,
+        119
+      ],
+      [
+        140,
+        111,
+        128
+      ]
+    ],
+    "peak_distance_periodic_cells": 24.1039415863879,
+    "peak_distance_periodic_kpc": 34.945078030763376,
+    "high_density_intersections": [
+      {
+        "requested_top_fraction": 0.01,
+        "counts": [
+          152,
+          152
+        ],
+        "shared_cells": 0,
+        "overlap_over_union": 0.0,
+        "random_overlap": 1.5284466790156126
+      },
+      {
+        "requested_top_fraction": 0.05,
+        "counts": [
+          756,
+          756
+        ],
+        "shared_cells": 4,
+        "overlap_over_union": 0.002652519893899204,
+        "random_overlap": 37.8100026462027
+      },
+      {
+        "requested_top_fraction": 0.1,
+        "counts": [
+          1512,
+          1512
+        ],
+        "shared_cells": 57,
+        "overlap_over_union": 0.019211324570273004,
+        "random_overlap": 151.2400105848108
+      }
+    ]
+  },
+  "final_cross_history": {
+    "pearson_r": -0.21366043667365966,
+    "rms_contrast_difference": 0.061785655440018745,
+    "mean_over_cosmic_baryon_mean": [
+      1.0054515951408174,
+      0.9992323585723686
+    ],
+    "peak_over_cosmic_baryon_mean": [
+      1.2217874663894315,
+      0.999355108536579
+    ],
+    "peak_indices": [
+      [
+        120,
+        121,
+        119
+      ],
+      [
+        137,
+        112,
+        132
+      ]
+    ],
+    "peak_distance_periodic_cells": 23.2163735324878,
+    "peak_distance_periodic_kpc": 38.744582013611776,
+    "high_density_intersections": [
+      {
+        "requested_top_fraction": 0.01,
+        "counts": [
+          152,
+          152
+        ],
+        "shared_cells": 0,
+        "overlap_over_union": 0.0,
+        "random_overlap": 1.5284466790156126
+      },
+      {
+        "requested_top_fraction": 0.05,
+        "counts": [
+          756,
+          756
+        ],
+        "shared_cells": 9,
+        "overlap_over_union": 0.005988023952095809,
+        "random_overlap": 37.8100026462027
+      },
+      {
+        "requested_top_fraction": 0.1,
+        "counts": [
+          1512,
+          1512
+        ],
+        "shared_cells": 88,
+        "overlap_over_union": 0.02997275204359673,
+        "random_overlap": 151.2400105848108
+      }
+    ]
+  },
+  "lcdm_final_vs_initial": {
+    "pearson_r": 0.9991839315693575,
+    "rms_contrast_difference": 0.010257852869979739,
+    "mean_over_cosmic_baryon_mean": [
+      1.0054515951408174,
+      1.0045867721899426
+    ],
+    "peak_over_cosmic_baryon_mean": [
+      1.2217874663894315,
+      1.1805899739265442
+    ],
+    "peak_indices": [
+      [
+        120,
+        121,
+        119
+      ],
+      [
+        120,
+        121,
+        119
+      ]
+    ],
+    "peak_distance_periodic_cells": 0.0,
+    "peak_distance_periodic_kpc": 0.0,
+    "high_density_intersections": [
+      {
+        "requested_top_fraction": 0.01,
+        "counts": [
+          152,
+          152
+        ],
+        "shared_cells": 145,
+        "overlap_over_union": 0.9119496855345912,
+        "random_overlap": 1.5284466790156126
+      },
+      {
+        "requested_top_fraction": 0.05,
+        "counts": [
+          756,
+          756
+        ],
+        "shared_cells": 733,
+        "overlap_over_union": 0.9409499358151476,
+        "random_overlap": 37.8100026462027
+      },
+      {
+        "requested_top_fraction": 0.1,
+        "counts": [
+          1512,
+          1512
+        ],
+        "shared_cells": 1474,
+        "overlap_over_union": 0.9509677419354838,
+        "random_overlap": 151.2400105848108
+      }
+    ]
+  },
+  "qumond_final_vs_initial": {
+    "pearson_r": 0.792319827531735,
+    "rms_contrast_difference": 0.0004000893422331394,
+    "mean_over_cosmic_baryon_mean": [
+      0.9992323585723686,
+      0.9996193939524873
+    ],
+    "peak_over_cosmic_baryon_mean": [
+      0.999355108536579,
+      0.9996364854159765
+    ],
+    "peak_indices": [
+      [
+        137,
+        112,
+        132
+      ],
+      [
+        140,
+        111,
+        128
+      ]
+    ],
+    "peak_distance_periodic_cells": 5.0990195135927845,
+    "peak_distance_periodic_kpc": 8.509484888195308,
+    "high_density_intersections": [
+      {
+        "requested_top_fraction": 0.01,
+        "counts": [
+          152,
+          152
+        ],
+        "shared_cells": 67,
+        "overlap_over_union": 0.28270042194092826,
+        "random_overlap": 1.5284466790156126
+      },
+      {
+        "requested_top_fraction": 0.05,
+        "counts": [
+          756,
+          756
+        ],
+        "shared_cells": 487,
+        "overlap_over_union": 0.4751219512195122,
+        "random_overlap": 37.8100026462027
+      },
+      {
+        "requested_top_fraction": 0.1,
+        "counts": [
+          1512,
+          1512
+        ],
+        "shared_cells": 1125,
+        "overlap_over_union": 0.5924170616113744,
+        "random_overlap": 151.2400105848108
+      }
+    ]
+  },
+  "newton_vs_qumond_fixed_initial_conditions": {
+    "pearson_r": 0.7947574799397367,
+    "rms_contrast_difference": 0.00034504012110792313,
+    "mean_over_cosmic_baryon_mean": [
+      0.999562409000074,
+      0.9992323585723686
+    ],
+    "peak_over_cosmic_baryon_mean": [
+      0.999582820370691,
+      0.999355108536579
+    ],
+    "peak_indices": [
+      [
+        140,
+        111,
+        128
+      ],
+      [
+        137,
+        112,
+        132
+      ]
+    ],
+    "peak_distance_periodic_cells": 5.0990195135927845,
+    "peak_distance_periodic_kpc": 8.509484888195308,
+    "high_density_intersections": [
+      {
+        "requested_top_fraction": 0.01,
+        "counts": [
+          152,
+          152
+        ],
+        "shared_cells": 67,
+        "overlap_over_union": 0.28270042194092826,
+        "random_overlap": 1.5284466790156126
+      },
+      {
+        "requested_top_fraction": 0.05,
+        "counts": [
+          756,
+          756
+        ],
+        "shared_cells": 482,
+        "overlap_over_union": 0.4679611650485437,
+        "random_overlap": 37.8100026462027
+      },
+      {
+        "requested_top_fraction": 0.1,
+        "counts": [
+          1512,
+          1512
+        ],
+        "shared_cells": 1099,
+        "overlap_over_union": 0.5709090909090909,
+        "random_overlap": 151.2400105848108
+      }
+    ]
+  },
+  "fixed_ic_over_cross_history_rms": 0.005584469706611539
+}
