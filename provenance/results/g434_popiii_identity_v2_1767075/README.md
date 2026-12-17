@@ -1,0 +1,13 @@
+# Pop III source identity v2 and numerical follow-up
+
+Claude Opus's text-only implementation audit is archived in `../g434_popiii_identity_opus_20261217`. Revision `653fb2278cdd7fcb118dfe71318fb7a797122d7d` binds the consumed zero-metal dispatch constant, SNII channel, tracked-element count and array dimensions to the version-2 stellar identity. It leaves the normal restart restrictions unchanged.
+
+Grammar build 1767069 used the established isolated relink build, not a full clean rebuild. Its Pop III split-interval unit test passed with maximum relative difference 4.440892098500626e-16; the existing one- and two-thread particle-tree unit tests also passed. Build job 1767068 failed immediately because the submitted full revision was mistyped; it produced no valid build and was replaced by 1767069.
+
+Grammar unit job 1767073 compiled the pre-refactor and current Pop III source functions with the same toolchain and modules. For 45 selected intervals from 0 to 1 Gyr and a fixed birth mass, the returned mass, energy, 11 tracked element masses and four budget values agreed bit-for-bit. This is a fixed-sample comparison, not a proof of equivalence on all inputs or physical calibration.
+
+Grammar job 1767070 used the new binary for a four-step, one-rank CDM+gas fixture, writing one 44,341,552-byte checkpoint at step 3 (`a=0.027207564949481115`) containing 75 progressed zero-metal stars. The attempted restart was rejected by the unchanged adaptive-birth guard. The existing `clean_stop` path reports process status zero despite the explicit error; the recorded test checks the error text and does not treat it as a successful restart.
+
+Grammar job 1767075 confirmed the actual checkpoint v2 identity has the expected dimensions and preserved pre-Pop III prefix. A legacy no-PopIII binary reading the v2 checkpoint and the v2 binary reading the v1 checkpoint both failed with the source-identity mismatch and nonzero step status. To reach the identity check, the job disabled adaptive birth in the test namelist; these were negative reads, not valid physical continuations. Both checkpoints were checksum-preserved; no new snapshots were made in the negative test. See `identity_summary.json` and the full logs under `/gpfs/kjhan/RAR_QUMOND/runs/g434_popiii_identity_v2_negative_1767075`.
+
+The source data table remains hash-pinned to a private pre-existing build copy and is not included in Git, pending clarity on redistribution. Neither the successful numerical samples nor identity rejection establish restarted evolution, MPI conservation, convergence, nor applicability to the production QUMOND comparison. No production checkpoint guard has been relaxed.
