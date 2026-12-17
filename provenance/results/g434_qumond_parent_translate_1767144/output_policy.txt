@@ -1,0 +1,5 @@
+Fixed 256 cubed QUMOND periodic parent, seven IC fields shifted by (17,37,53) cells.
+Identical binary and effective namelist to parent /gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_target_1766830. Cooling and metal channels retained, sinks/AGN off.
+noutput=1 aout=0.020 (z=49) tout=1e100 foutput=fbackup=1e9; no backups.
+One snapshot estimated 3.63 GB, budget 8589934592 bytes, translated IC budget 536870912 bytes.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_translate_1767144/effective.nml free_bytes=184214435659776

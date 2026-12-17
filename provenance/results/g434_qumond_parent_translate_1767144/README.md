@@ -1,0 +1,5 @@
+# Periodic translation of the baryon-only QUMOND parent
+
+Grammar job 1767144 evolved the same seven fields as the registered fixed 256 cubed baryon-only parent (1766830), shifted cyclically by (17,37,53) cells. Both runs used the same executable, namelist, 311 coarse steps of 0.085 in the native supercomoving clock, and final epoch a=0.02003385346593218. The translated run has gas mass 1.0000000242607923 versus 1.000000024260792 in the reference, and maximum relative Poisson residual 1.143e-12.
+
+After undoing the spatial shift, the full-grid density contrast relative RMS difference is 1.08609e-13. The strongest Gaussian-smoothed density peak occurs at the original cell (250,255,248) for smoothing widths of one, two, and four parent cells. Smoothed density RMS differences are at most 4.36e-14. The largest unsmoothed density difference is 3.51e-14 in box code units. The periodic coordinate seam does not change this measured early peak under the tested translation. The experiment establishes covariance for the fixed parent calculation and retained the single snapshot. It does not identify a collapsed galaxy or establish the accuracy of a subsequent adaptive zoom.

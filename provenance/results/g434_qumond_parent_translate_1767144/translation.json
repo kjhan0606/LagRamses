@@ -1,0 +1,85 @@
+{
+  "shift_cells_xyz": [
+    17,
+    37,
+    53
+  ],
+  "reference_aexp": 0.02003385346593218,
+  "translated_aexp": 0.02003385346593218,
+  "reference_gas_mass": 1.000000024260792,
+  "translated_gas_mass": 1.0000000242607923,
+  "translated_evolution": {
+    "mode": "target",
+    "steps": 311,
+    "aexp": 0.02003385346593218,
+    "leaves": 16777216,
+    "time_start": -76.8464181093036,
+    "time_final": -50.4114181093044,
+    "min_dt": 0.085,
+    "maximum_relative_residual": 1.142697215241681e-12,
+    "final_rms_force": 1.505495332806637e-05,
+    "gas_mass_code": 1.00000002426079,
+    "energy_code": 6.341122130053353e-09,
+    "stars": 0,
+    "sinks": 0
+  },
+  "relative_density_rms": 1.0860911025873117e-13,
+  "maximum_absolute_density_error": 3.5083047578154947e-14,
+  "reference_density_rms": 0.005461364395499212,
+  "reference_peak": 0.41399234087001435,
+  "recovered_peak": 0.41399234087003456,
+  "smoothed_peaks": [
+    {
+      "sigma_parent_cells": 1,
+      "original_peak": [
+        250,
+        255,
+        248
+      ],
+      "recovered_peak": [
+        250,
+        255,
+        248
+      ],
+      "peak_separation_cells": 0.0,
+      "original_peak_contrast": 0.15023553717924262,
+      "recovered_peak_contrast": 0.15023553717924276,
+      "smoothed_relative_rms": 4.353532007163324e-14
+    },
+    {
+      "sigma_parent_cells": 2,
+      "original_peak": [
+        250,
+        255,
+        248
+      ],
+      "recovered_peak": [
+        250,
+        255,
+        248
+      ],
+      "peak_separation_cells": 0.0,
+      "original_peak_contrast": 0.08553334059045563,
+      "recovered_peak_contrast": 0.08553334059045542,
+      "smoothed_relative_rms": 4.126434623500885e-14
+    },
+    {
+      "sigma_parent_cells": 4,
+      "original_peak": [
+        250,
+        255,
+        248
+      ],
+      "recovered_peak": [
+        250,
+        255,
+        248
+      ],
+      "peak_separation_cells": 0.0,
+      "original_peak_contrast": 0.049189906995233,
+      "recovered_peak_contrast": 0.04918990699523278,
+      "smoothed_relative_rms": 4.157323692287697e-14
+    }
+  ],
+  "covariant_at_one_percent": true
+}
