@@ -38,10 +38,17 @@ def read_files(root, ranks, exact=False):
                     raise ValueError('Malformed or duplicate linked-list record')
                 slot['list'] = list(map(int,fields[4:]))
             elif kind=='A' and not exact:
-                if len(fields)!=21 or int(fields[3])!=rank or 'summary' in slot:
+                if len(fields) not in (21,23) or int(fields[3])!=rank or 'summary' in slot:
                     raise ValueError('Malformed or duplicate aggregate record')
-                slot['summary'] = list(map(int,fields[4:14]))
-                slot['inventory'] = list(map(float,fields[14:]))
+                slot['summary'] = list(map(int,fields[4:-7]))
+                slot['inventory'] = list(map(float,fields[-7:]))
+            elif kind=='M' and not exact:
+                if len(fields)!=15 or int(fields[3])!=rank:
+                    raise ValueError('Malformed leaf-domain mismatch record')
+                slot.setdefault('mismatches',[]).append(dict(rank=rank,particle_id=int(fields[4]),
+                    level=int(fields[5]),point_owner=int(fields[6]),cell_map=int(fields[7]),
+                    cell_centre_owner=int(fields[8]),position=list(map(float,fields[9:12])),
+                    centre=list(map(float,fields[12:15]))))
             else:
                 raise ValueError(f'Unexpected record {kind}')
     return records
@@ -69,15 +76,34 @@ def summarize(records, ranks, exact=False):
                       minimum_rank_count=min(counts),maximum_rank_count=max(counts))
         if not exact:
             categories = [sum(s['summary'][i] for s in slots.values()) for i in range(2,5)]
-            placement = [sum(s['summary'][i] for s in slots.values()) for i in range(5,10)]
+            widths = {len(s['summary']) for s in slots.values()}
+            if len(widths)!=1:
+                raise ValueError('Mixed aggregate versions')
+            width, = widths
+            placement = [sum(s['summary'][i] for s in slots.values()) for i in range(5,width)]
             inventory = [math.fsum(s['inventory'][i] for s in slots.values()) for i in range(7)]
             if sum(categories)!=sum(counts) or not all(map(math.isfinite,inventory)):
                 failures.append(dict(sequence=sequence,stage=stage,category_counts=categories,listed=sum(counts)))
+            names = ('below_levelmin','remote_list','outside_grid','refined_cell','wrong_domain')
+            if width==12:
+                names += ('wrong_leaf_map','wrong_leaf_centre')
             result.update(categories=dict(zip(('cdm','star','sink_cloud'),categories,strict=True)),
-                          placement=dict(zip(('below_levelmin','remote_list','outside_grid','refined_cell','wrong_domain'),placement,strict=True)),
+                          placement=dict(zip(names,placement,strict=True)),
                           mass=inventory[0],momentum=inventory[1:4],periodic_position_moment=inventory[4:])
-            if stage=='after' and any(placement):
-                failures.append(dict(sequence=sequence,stage=stage,placement=result['placement']))
+            if stage=='after':
+                if width==12:
+                    details=[record for slot in slots.values() for record in slot.get('mismatches',[])]
+                    result['domain_mismatch_details']=details
+                    # Require the native leaf-cell map and centre owner to agree.
+                    # Point-coordinate differences across a Hilbert boundary are
+                    # recorded separately, with the concrete particle and cell.
+                    expected_detail=sum(min(128,s['summary'][9]) for s in slots.values())
+                    if len(details)<expected_detail or any(placement[:4]+placement[5:]):
+                        failures.append(dict(sequence=sequence,stage=stage,placement=result['placement']))
+                    if any(m['cell_map']!=m['rank'] or m['cell_centre_owner']!=m['rank'] for m in details):
+                        failures.append(dict(sequence=sequence,stage=stage,leaf_domain_mismatch=True))
+                elif any(placement):
+                    failures.append(dict(sequence=sequence,stage=stage,placement=result['placement']))
         results[sequence,stage] = result
     if not results:
         raise ValueError('No native tree rebuild receipts')

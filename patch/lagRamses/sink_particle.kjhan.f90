@@ -8420,8 +8420,11 @@ subroutine rar_sink_tree_audit(stage)
   integer(i8b)::bits(7),extra(5),fingerprint(2),hash_values(13),h
   integer(i8b),parameter::moduli(2)=[2147483647_i8b,2147483629_i8b]
   integer::counts(3),below,remote,outside,nonleaf,wrong_owner,nowner,owner_buffer(nvector),child,axis
+  integer::leaf_map_errors,leaf_centre_errors,leaf_map_buffer(nvector),leaf_level_buffer(nvector),leaf_owner_buffer(nvector)
+  integer::cell,detail_count
+  integer(i8b)::particle_id_buffer(nvector)
   logical::summary,inside
-  real(dp)::owner_position(nvector,ndim),dx,scale,skip_loc(3),position(3)
+  real(dp)::owner_position(nvector,ndim),leaf_position(nvector,ndim),dx,scale,skip_loc(3),position(3),centre(3)
   real(dp)::inventory(7)
   logical,allocatable::seen_grid(:),seen_part(:),seen_free(:)
   env=''
@@ -8457,6 +8460,7 @@ subroutine rar_sink_tree_audit(stage)
   errors=0;dupgrid=0;duppart=0;listed=0
   fingerprint=0_i8b;counts=0;inventory=0d0
   below=0;remote=0;outside=0;nonleaf=0;wrong_owner=0;nowner=0
+  leaf_map_errors=0;leaf_centre_errors=0;detail_count=0
   scale=boxlen/dble(icoarse_max-icoarse_min+1)
   skip_loc=dble([icoarse_min,jcoarse_min,kcoarse_min])
   do lev=1,nlevelmax
@@ -8533,22 +8537,26 @@ subroutine rar_sink_tree_audit(stage)
                        if(cpu/=myid)remote=remote+1
                        position=xp(part,1:3)/scale+skip_loc
                        inside=all(position>=xg(grid,1:3)-dx).and.all(position<xg(grid,1:3)+dx)
+                       nowner=nowner+1
+                       owner_position(nowner,1:ndim)=modulo(xp(part,1:ndim),boxlen)
+                       particle_id_buffer(nowner)=idp(part)
+                       leaf_level_buffer(nowner)=lev
                        if(inside)then
                           child=1
                           do axis=1,3
                              if(position(axis)>=xg(grid,axis))child=child+2**(axis-1)
+                             centre(axis)=xg(grid,axis)+(dble(ibits(child-1,axis-1,1))-0.5d0)*dx
                           enddo
-                          if(son(ICELL_OF(grid,child))>0)nonleaf=nonleaf+1
+                          cell=ICELL_OF(grid,child)
+                          if(son(cell)>0)nonleaf=nonleaf+1
+                          leaf_map_buffer(nowner)=cpu_map(cell)
+                          leaf_position(nowner,1:ndim)=modulo((centre(1:ndim)-skip_loc(1:ndim))*scale,boxlen)
                        else
                           outside=outside+1
+                          leaf_map_buffer(nowner)=-1
+                          leaf_position(nowner,1:ndim)=owner_position(nowner,1:ndim)
                        endif
-                       nowner=nowner+1
-                       owner_position(nowner,1:ndim)=modulo(xp(part,1:ndim),boxlen)
-                       if(nowner==nvector)then
-                          call cmp_cpumap(owner_position,owner_buffer,nowner)
-                          wrong_owner=wrong_owner+count(owner_buffer(1:nowner)/=myid)
-                          nowner=0
-                       endif
+                       if(nowner==nvector)call audit_owners()
                     endif
                  else
                     write(unit,'(a,1x,i0,1x,a,1x,19(i0,1x))') &
@@ -8564,10 +8572,7 @@ subroutine rar_sink_tree_audit(stage)
         enddo
      enddo
   enddo
-  if(summary.and.stage=='after'.and.nowner>0)then
-     call cmp_cpumap(owner_position,owner_buffer,nowner)
-     wrong_owner=wrong_owner+count(owner_buffer(1:nowner)/=myid)
-  endif
+  if(summary.and.stage=='after'.and.nowner>0)call audit_owners()
   free_seen=0;nfree_errors=0;part=headp_free;last=0
   do j=1,numbp_free
      if(part<1.or.part>npartmax)then
@@ -8586,8 +8591,31 @@ subroutine rar_sink_tree_audit(stage)
   if(numbp_free>0.and.tailp_free/=last)nfree_errors=nfree_errors+1
   write(unit,'(a,1x,i0,1x,a,1x,9(i0,1x))') &
        'S',sequence,trim(stage),myid,npartmax,numbp_free,listed,free_seen,errors,dupgrid,duppart,nfree_errors
-  if(summary)write(unit,'(a,1x,i0,1x,a,1x,11(i0,1x),7(es25.16e3,1x))') &
-       'A',sequence,trim(stage),myid,fingerprint,counts,below,remote,outside,nonleaf,wrong_owner,inventory
+  if(summary)write(unit,'(a,1x,i0,1x,a,1x,13(i0,1x),7(es25.16e3,1x))') &
+       'A',sequence,trim(stage),myid,fingerprint,counts,below,remote,outside,nonleaf,wrong_owner, &
+       leaf_map_errors,leaf_centre_errors,inventory
   close(unit)
   deallocate(seen_grid,seen_part,seen_free)
+contains
+  subroutine audit_owners()
+    integer::i
+    ! Load balancing assigns leaf cells by their centres. A particle may
+    ! lie on a different side of a Hilbert boundary from its leaf centre.
+    ! Record both point and leaf classifications, and the actual cell map.
+    call cmp_cpumap(owner_position,owner_buffer,nowner)
+    call cmp_cpumap(leaf_position,leaf_owner_buffer,nowner)
+    do i=1,nowner
+       if(owner_buffer(i)/=myid)wrong_owner=wrong_owner+1
+       if(leaf_map_buffer(i)/=myid)leaf_map_errors=leaf_map_errors+1
+       if(leaf_owner_buffer(i)/=leaf_map_buffer(i))leaf_centre_errors=leaf_centre_errors+1
+       if((owner_buffer(i)/=myid.or.leaf_map_buffer(i)/=myid.or. &
+            leaf_owner_buffer(i)/=leaf_map_buffer(i)).and.detail_count<128)then
+          write(unit,'(a,1x,i0,1x,a,1x,6(i0,1x),6(es25.16e3,1x))') &
+               'M',sequence,trim(stage),myid,particle_id_buffer(i),leaf_level_buffer(i), &
+               owner_buffer(i),leaf_map_buffer(i),leaf_owner_buffer(i),owner_position(i,1:ndim),leaf_position(i,1:ndim)
+          detail_count=detail_count+1
+       endif
+    enddo
+    nowner=0
+  end subroutine audit_owners
 end subroutine rar_sink_tree_audit
