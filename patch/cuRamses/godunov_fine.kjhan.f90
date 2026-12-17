@@ -174,6 +174,11 @@ module hydro_entropy_limiter
   use hydro_parameters, only: gamma
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   implicit none
+  ! At a coarse/fine interface an incident flux can contain multiple fine
+  ! faces and substeps accumulated in the coarse conservative state. Allow
+  ! their floating-point summation residual as well as the thermal/K test.
+  ! The bound remains relative to the local energy and requires positive heat.
+  real(dp),parameter :: entropy_roundoff=128._dp*epsilon(1._dp)
   integer :: entropy_pass=0
   real(dp),allocatable :: entropy_blend(:),prior_blend(:),entropy_bound(:),incoming_bound(:)
   logical,allocatable :: needs_entropy_refinement(:)
@@ -196,7 +201,7 @@ contains
     entropy_admitted=.false.
     if(.not.all(ieee_is_finite(u)).or.u(1)<=0._dp.or.bound<0._dp)return
     required=bound*u(1)**gamma
-    slack=64._dp*epsilon(1._dp)*max(abs(u(5)),required)
+    slack=entropy_roundoff*max(abs(u(5)),required)
     entropy_admitted=thermal(u)>0._dp.and.thermal(u)+slack>=required
   end function entropy_admitted
 
@@ -206,7 +211,7 @@ contains
     entropy_interior=.false.
     if(.not.all(ieee_is_finite(u)).or.u(1)<=0._dp.or.bound<0._dp)return
     required=bound*u(1)**gamma
-    entropy_interior=thermal(u)>=required+64._dp*epsilon(1._dp)*max(abs(u(5)),required)
+    entropy_interior=thermal(u)>=required+entropy_roundoff*max(abs(u(5)),required)
   end function entropy_interior
 
   pure real(dp) function incident_blend(high,low,bound) result(fraction)

@@ -2634,6 +2634,48 @@
       "sha256": "fc889033a826a5d826186109946a7c3d0653542e1d65ea5f067d7ec8b6a591d6"
     }
   },
+  "hii_cloud_coarse_fine_entropy_roundoff": {
+    "status": "COARSE_FINE_ROUNDOFF_FIRST_STEP_PASS",
+    "original_zero_grain_job": 1768749,
+    "diagnostic_job": 1768843,
+    "continuing_candidate_job": 1768860,
+    "scope": "Same 48 pc cloud, zero-grain reference retaining M5 primary and CHIMES and actual density-law stellar evolution. The original first fine-level interval succeeded; the coarse level rejected 32 low-order endpoints. With the adjusted relative roundoff allowance, both coarse and fine M5 intervals and main step 1 completed. Long evolution is still in progress. Full dusty cloud remains a separate running reference.",
+    "rejected_cells": 32,
+    "relative_low_order_entropy_deficit_range": [
+      1.6807189107006648e-14,
+      1.8198128895172717e-14
+    ],
+    "deficit_in_machine_epsilon_range": [
+      75.6928505994606,
+      81.9570865111401
+    ],
+    "roundoff_allowance_eps_before_after": [
+      64,
+      128
+    ],
+    "positivity_and_conservation": "Positive thermal energy is still required; no energy floor or source correction is introduced. The tolerance adjusts the comparison in the conservative face limiter.",
+    "zero_grain_preflight_seconds_by_level": {
+      "5": 2.988,
+      "4": 1.546
+    },
+    "zero_grain_preflight_job": 1768739,
+    "zero_grain_preflight_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-control-2bnlopna/preflight/run.log",
+      "sha256": "8c3ad3d53f0a9c45514b41210962bfe207b7eb0421969d5cacb3a16d356e2a06"
+    },
+    "diagnostic_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-coarse-entropy-diagnose-lw0hpb3r/diagnose/run.log",
+      "sha256": "46bef0a46cf9781937a9ac98a08e8775ceeb56950d824a447d96c4ed8b4437f2"
+    },
+    "candidate_binary_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-roundoff-_ds9_ijj/binary.sha256",
+      "sha256": "888f4c7266fecccce536869ed65d2d171dedf45d743e406170a07e0d6939e626"
+    },
+    "candidate_source_unit": {
+      "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-roundoff-_ds9_ijj/godunov_fine.kjhan.f90",
+      "sha256": "66663591653de858265182028bdf8e99d10b4035e36bb5722abe6ae40ff54a08"
+    }
+  },
   "clean_cpu_mixed_amr_restart": {
     "status": "CLEAN_MIXED_AMR_RESTART_AGREEMENT",
     "grammar_job": 1764377,

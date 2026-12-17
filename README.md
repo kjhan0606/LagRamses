@@ -148,6 +148,8 @@ It contracts all child deviations by one factor when needed, preserving
 the parent volume averages. Gravity, cooling, feedback and radiation-matter
 exchange still act after the Euler check. If the flux trials cannot admit
 the state, the run stops with the coarse step and level in the error message.
+The entropy comparison includes a 128-machine-epsilon relative energy
+allowance for coarse/fine flux summation; positive thermal energy is required.
 
 A seven-cell stencil from the step-89 CAMB checkpoint reproduced an
 entropy loss despite positive thermal energy. The Intel regression gave a
