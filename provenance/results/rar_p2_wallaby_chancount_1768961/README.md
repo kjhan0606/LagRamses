@@ -1,0 +1,3 @@
+# Spatial HI integration channel counts
+
+Grammar job 1768961 completed in 6 minutes 35 seconds. The source-product manifest identifies 350 release-specific two-dimensional `_chan.fits` images, giving the number of spectral channels included in each pixel's source mask. All 350 were retrieved, totaling 6,235,200 bytes, with exact file hashes. The public products are stored at `/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_wallaby_chancount_1768961/channel_count`. The channel counts enter the thermal noise calculation for the corresponding integrated-intensity pixels. The pipeline did not retrieve channel velocities, velocity moments, line profiles, data cubes, or fitted rotation curves. Source quality and local RMS enter separately from the registered catalogue query.

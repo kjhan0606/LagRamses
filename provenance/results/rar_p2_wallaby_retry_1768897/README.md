@@ -1,0 +1,3 @@
+# Retry of the 13 covered Legacy DR10 candidates
+
+Grammar job 1768897 completed in 3 minutes 18 seconds after native optical acquisition. The job retried only the 13 recorded rate-limited candidates whose centres lie inside all three DR10 HiPS footprints. It retrieved all 13 resampled grz previews, totaling 40,959,360 bytes. No additional rate limit was encountered. Combined with the first optical-preview batch, all 67 first-priority Hydra and NGC 4636 candidates have public optical previews. The new products remain at `/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_wallaby_retry_1768897/previews`. The preview data permit independent geometry and blending review; native photometry is still needed.
