@@ -37,12 +37,15 @@ import json,sys
 root=Path(sys.argv[1]);out={}
 for leg in ('continuous','resume'):
  lines=(root/leg/'run.log').read_text().splitlines();rows=[]
+ if leg=='continuous':
+  start=next(i for i,line in enumerate(lines) if 'HDF5 output: output_00001/' in line)
+  lines=lines[start:]
  for i,line in enumerate(lines):
   if 'RAR_POPIII_V1' in line:
    age=[float(x.replace('D','E')) for x in lines[i+1].split()]
    vals=[float(x.replace('D','E')) for x in lines[i+2].split()]
    rows.append((age,vals))
- out[leg]={'calls':len(rows),'positive_return_calls':sum(r[1][1]>0 for r in rows),
+ out[leg]={'interval':'after output_00001','calls':len(rows),'positive_return_calls':sum(r[1][1]>0 for r in rows),
            'returned_mass_sum':sum(r[1][1] for r in rows),'energy_sum':sum(r[1][2] for r in rows)}
 print(json.dumps(out,indent=2))
 PY

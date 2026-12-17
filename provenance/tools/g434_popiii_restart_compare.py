@@ -14,7 +14,7 @@ def delta(a,b):
 def inspect(pa,pb):
  report={'header':{},'particles':{},'sinks':{},'grid':{}}
  with h5py.File(pa) as a,h5py.File(pb) as b:
-  for k in ('aexp','time','nstep','nstep_coarse','mass_sph','dtold','dtnew'):
+  for k in ('aexp','time','nstep','nstep_coarse','mass_sph','dtold','dtnew','aexp_old','epot_tot_int','epot_tot_old','const'):
    report['header'][k]=delta(a['header'].attrs[k],b['header'].attrs[k])
   p=a['particles'];q=b['particles']
   def keyed(x):
