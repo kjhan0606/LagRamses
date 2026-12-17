@@ -1,0 +1,21 @@
+{
+  "clock": {
+    "completed_coarse_steps": 1,
+    "levels": {
+      "9": {
+        "representation": "hjm",
+        "calls": 1,
+        "fdm_elapsed": 0.0017817397024916283,
+        "gas_elapsed": 0.0017817397024916283,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      }
+    },
+    "matched": true,
+    "mismatch_count": 0,
+    "first_mismatch": null
+  },
+  "max_wave_mass_error": 1.4043691765053268e-09,
+  "max_gas_mass_error": 0.0
+}

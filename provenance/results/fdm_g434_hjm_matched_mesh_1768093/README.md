@@ -1,0 +1,5 @@
+# L9 HJM matched-spatial-resolution initial-step gate
+
+Grammar job 1768093 completed in 2 minutes 12 seconds on 32 CPU ranks. The calculation uses the same 512-cubed gas and dark-matter initial fields as the earlier wave run, with the HJM clock-corrected executable already used for the existing L8 HJM result. The entire level uses density and unwrapped action, with quantum pressure enabled. In the single requested interval the gas and FDM clocks both advance 0.0017817397024916283 in supercomoving units. The maximum reported relative FDM mass error is 1.40437e-9 and the gas mass error is zero. The run creates no simulation snapshots or backups.
+
+The dependent z95 calculation, job 1768094, has passed the initial-step prerequisite and is eligible for scheduling. The target plans one final HDF5 snapshot with a 40 GiB cap. Comparing the L9 HJM and L9 wave on the native mesh and on their shared L8 restriction will distinguish the mesh sensitivity from the representation discrepancy at the earlier matched epoch. The gate alone supplies no endpoint force comparison or physical FDM galaxy result.

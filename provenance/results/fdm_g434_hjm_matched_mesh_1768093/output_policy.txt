@@ -1,0 +1,3 @@
+L9 all-HJM with identical L9 initial fields and gas settings as the existing wave trial, gate. The HJM-clock corrected executable is the one used by the L8 HJM comparison.
+No snapshots or backups.
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_hjm_matched_mesh_1768093/effective.nml free_bytes=189573112004608 budget_bytes=1073741824
