@@ -92,9 +92,17 @@ def spatial_setup(source,data,fit,gas_profile):
     smooth=gaussian_filter1d(density,1.,mode='nearest')
     slope=nodes*np.gradient(np.log(np.maximum(smooth,.1)),nodes)
     slope=np.interp(sr,nodes,slope,right=0.)
-    return dict(radius=sr,cosine=sc,q=q,intensity=intensity,weights=np.asarray(weights),
-                adjoint=np.asarray(adjoint),convolve=convolve,psf=psf,beam=beam,
-                slope=slope,moment0=moment0,pixels=pixels,norm=norm,centres=centres)
+    support=intensity>0
+    # Keep the complete spatial convolution but evaluate the spectral
+    # response only within the emitting portion of the padded grid.
+    def convolve_emission(first):
+        image=np.zeros_like(intensity)
+        image[support]=intensity[support]*first
+        return convolve(image)
+    return dict(radius=sr[support],cosine=sc[support],q=q,intensity=intensity[support],
+                weights=np.asarray(weights),adjoint=np.asarray(adjoint)[:,support],
+                convolve_emission=convolve_emission,beam=beam,slope=slope[support],
+                pixels=pixels,norm=norm,centres=centres)
 
 
 def channel_response(dv,window):
@@ -139,18 +147,18 @@ def predict(field,radii,curves,response,dispersion,systemic,outer_slope):
         los,first,fraction=spectral_moment(field,stream,systemic[i],sigma,response)
         if i==0:
             # Direct convolution of the spectral first moment checks the adjoint.
-            direct=field['convolve'](field['intensity']*first)
+            direct=field['convolve_emission'](first)
             expected=np.sum(field['weights']*direct,axis=(1,2))
-            measured=np.einsum('ijk,jk->i',field['adjoint'],first)
+            measured=field['adjoint']@first
             np.testing.assert_allclose(measured,expected,atol=1e-8,rtol=1e-8)
             # Verify the channel-table interpolation against direct bin integrals.
             v,edges,_,_=response
-            pix=np.unravel_index(np.argmax(field['intensity']),los.shape)
+            pix=int(np.argmax(field['intensity']))
             prob=np.diff(ndtr((edges-los[pix])/sigma))
             prob=.25*prob[:-2]+.5*prob[1:-1]+.25*prob[2:]
             if abs(first[pix]-np.dot(prob,v))>.05:
                 raise ValueError('Spectral interpolation check failed')
-        values.append(np.einsum('ijk,jk->i',field['adjoint'],first))
+        values.append(field['adjoint']@first)
         lost.append(float(np.sum(field['intensity']*(1-fraction))/field['intensity'].sum()))
         invalid.append(unsupported)
     return np.asarray(values),np.asarray(lost),np.asarray(invalid)
