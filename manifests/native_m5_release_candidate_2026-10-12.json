@@ -1404,6 +1404,20 @@
             "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/launch.sha256",
             "sha256": "7c55f3ad78ca2bf332d3f74cda307947fb70398b906ff14bbf7a09e6ac67b1e9"
           },
+          "scientific_review": {
+            "model": "gpt-6-astra",
+            "type": "bounded scientific consultation based on supplied verified measurements",
+            "q_goal": "A defensible literature-based unresolved supernova closure and consistent source coupling suffice for the approved effective-model scope. The native calculation does not establish a universal new normalization.",
+            "q_lean": "Do not turn the single thermal plateau into a mandatory spatial-resolution campaign or a percent-level calibration gate.",
+            "recommendation": "Retain the existing opt-in Hopkins comparison normalization. The 4 pc temporal plateau cannot distinguish numerical losses from the distinct CHIMES/dust cooling physics. A matched 2 pc comparison is warranted only if native thermochemistry calibration becomes a separate objective.",
+            "driver_disposition": "Accepted. Preserve the literature-based candidate and the explicit factor-2.62 difference, with no change to the default feedback or source calibration.",
+            "external_reference_points": {
+              "Hopkins_2018": "https://academic.oup.com/mnras/article/477/2/1578/4935189",
+              "Kim_Ostriker_2015": "https://arxiv.org/abs/1410.1537",
+              "Smith_2018_alternative": "https://academic.oup.com/mnras/article/478/1/302/4980956"
+            },
+            "limitation": "The reviewer used the provided run measurements because direct shell access was unavailable."
+          },
           "figure_job": 1768600,
           "gas_energy_excess_over_ambient_erg": [
             1.6543035869952995e+50,
