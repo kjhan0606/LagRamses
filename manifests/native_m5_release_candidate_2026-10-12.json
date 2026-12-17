@@ -2550,6 +2550,56 @@
       "sha256": "0941e14dc29d560e2c77dc8aa76dea90bbf3b60be5f34d39160ab19e15e9223e"
     }
   },
+  "hii_cloud_initial_step_reference": {
+    "status": "HII_CLOUD_INITIAL_STEP_PASS",
+    "grammar_job": 1768448,
+    "source_commit": "37eebb14ddfec1acf84370a7d41e51a7fe2cf20f",
+    "scope": "One source-dark initial hydro and M5+CHIMES+dust interval, MPI4/OpenMP4, shortened preflight-only Courant factor; no raw snapshots. Star formation and source-lit HII morphology remain untested in this cloud.",
+    "box_pc": 48,
+    "outer_inner_dx_pc": [
+      3,
+      1.5
+    ],
+    "initial_cloud_radius_pc": 6,
+    "nominal_core_envelope_nH_cm3": [
+      300,
+      3
+    ],
+    "initial_dust_temperature_K": 10,
+    "grid_counts_by_level": {
+      "4": 512,
+      "5": 744
+    },
+    "leaf_cells_estimate": 9304,
+    "max_xHII_after_first_dark_interval": 9.9814693880308e-05,
+    "M5_wall_seconds_one_substep_per_level": {
+      "5": 34.958,
+      "4": 19.622
+    },
+    "full_age_CPU_wall_hours_estimated_from_first_dark_interval": {
+      "0.1": 30.50275066307848,
+      "0.25": 76.25687665769617,
+      "0.5": 152.51375331539234
+    },
+    "timing_limit": "Extrapolation at fixed initial mesh, reduced light speed .01c and measured source-dark first-substep cost; illumination, changing mesh, backend and solver iterations can change timings substantially. Do not treat as measured long-run performance.",
+    "preflight_result": {
+      "path": "/gpfs/kjhan/LRD_JWST/.stellar-hii-cloud-prepared-sjf7oy5r/preflight-result.json",
+      "sha256": "f352a0434e61b308ec7d1245a129c7db85789256f7ffbba7d01f7bf14d602c34"
+    },
+    "preflight_namelist": {
+      "path": "/gpfs/kjhan/LRD_JWST/.stellar-hii-cloud-prepared-sjf7oy5r/preflight-thermal.nml",
+      "sha256": "ef1b3607b5a5c6cdb046f605c2cac1f66b917732e6870f0d240b510100bf0bb5"
+    },
+    "clean_binary_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.stellar-hii-cloud-prepared-sjf7oy5r/build.sha256",
+      "sha256": "21c3fb721ab62eb61b082715a35e165162ec744eb92ad0fa4a114511f3c3a0d8"
+    },
+    "prospective_full_physics_namelist": {
+      "path": "/gpfs/kjhan/LRD_JWST/.stellar-hii-cloud-prepared-sjf7oy5r/effective-thermal.nml",
+      "sha256": "5f4bc7ba955af8ac200012c9ee218e4806ce22547637e1667ffe4debaa0f5bea"
+    },
+    "open_result": "Actual star formation, the source-lit HII region and its time sequence have not yet been measured. The prepared cloud is an internal reference problem, not a calibrated star-formation or production-opacity model."
+  },
   "clean_cpu_mixed_amr_restart": {
     "status": "CLEAN_MIXED_AMR_RESTART_AGREEMENT",
     "grammar_job": 1764377,
