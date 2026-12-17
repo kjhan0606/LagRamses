@@ -1,0 +1,41 @@
+ncpu        =          1
+ndim        =          3
+levelmin    =          8
+levelmax    =          8
+ngridmax    =    3565184
+nstep_coarse=         39
+ 
+boxlen      =  0.100000000000000E+01
+time        =  0.207140838241915E-01
+aexp        =  0.100000000000000E+01
+H0          =  0.100000000000000E+01
+omega_m     =  0.100000000000000E+01
+omega_l     =  0.000000000000000E+00
+omega_k     =  0.000000000000000E+00
+omega_b     =  0.000000000000000E+00
+unit_l      =  0.617135516298273E+23
+unit_d      =  0.100000000000000E-23
+unit_t      =  0.387076796551846E+16
+feedback_mode=legacy
+stellar_imf_id=          2
+stellar_population_model_id=          0
+stellar_yield_source_basis=per_star_cumulative
+stellar_imf_mass_support=   0.800000000000000E-01   0.120000000000000E+03
+stellar_binary_fraction=  0.000000000000000E+00
+stellar_terminal_fate_policy=review_only_unresolved
+stellar_fate_map_sha256=
+stellar_fate_approval_id=
+stellar_channel_enabled= F F F F F
+stellar_active_elements= F F F F T F F F T F F
+stellar_channel_mass_window= 1   0.800000000000000E+00   0.120000000000000E+03
+stellar_channel_mass_window= 2   0.100000000000000E+01   0.800000000000000E+01
+stellar_channel_mass_window= 3   0.800000000000000E+01   0.120000000000000E+03
+stellar_channel_mass_window= 4   0.300000000000000E+01   0.800000000000000E+01
+stellar_channel_mass_window= 5   0.140000000000000E+03   0.260000000000000E+03
+phase0_yield_table_loaded=F
+phase0_yield_table_rows=          0
+phase0_yield_table=<not_loaded>
+ 
+ordering type=hilbert                                                                         
+   DOMAIN   ind_min                 ind_max
+       1   0.000000000000000E+00   0.134217728000000E+09

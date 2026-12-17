@@ -1,0 +1,4 @@
+DDO154 isolated QUMOND adiabatic LLF slope-zero gate from the original 256-cubed seed. Gas floor, pressure correction, source profiles and physics are unchanged.
+noutput=1 aout=1.1 tout=2.03820018928550784e-02 foutput=fbackup=1e9 effective=/gpfs/kjhan/RAR_QUMOND/runs/ddo154_live_llf_gate_1768415/effective.nml
+One final 2.5 Myr checkpoint for full raw density/internal-energy and force verification; no backups. Estimated 3.6–4.0 GiB.
+Free bytes=190404355948544 budget_bytes=8589934592

@@ -1,0 +1,5 @@
+# DDO 154 first-order LLF live-QUMOND positivity gate
+
+Grammar job 1768415 completed in 25 min 59 s. The original 256-cubed QUMOND IC and gravity solver were used with first-order LLF instead of HLLC. The full raw-state check finds positive gas density and thermal energy at 2.5407 Myr, after the original instability first appeared at approximately 1.57 Myr. The minimum density and internal-energy values are 7.274e-10 and 3.882e-12 in code units. Relative gas mass error is 2.22e-16 and the relative saved-force L2 error is 4.90e-5 against the independent discrete reference. The gas progresses through 39 accepted steps. The final checkpoint is 3,585,642,944 bytes and no backup was written.
+
+This verifies a short stable evolution across the original failure onset. It does not establish positivity at 20 Myr, hydro solver convergence, or equivalence with the HLLC response. A paired 20 Myr LLF NFW and QUMOND calculation on the same 256-cubed seeds is the next test. The complete checkpoint and log remain at the original GPFS run directory, and the small endpoint metadata, manifests, and verified JSON are preserved here.
