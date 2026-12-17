@@ -1,0 +1,3 @@
+WALLABY J123407+023905 profile_measured 75.01070249487634 0.9250150049171999 
+1 / 1 native optical sources have preliminary profiles
+No final galaxy eligibility assigned. Formal pixel errors omit correlated calibration and resampling noise.
