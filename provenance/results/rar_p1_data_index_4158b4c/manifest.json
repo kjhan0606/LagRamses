@@ -1,0 +1,605 @@
+{
+  "manuscript_revision": "4158b4cd8f16eccd7678fe3f846b30d740a9ebeb",
+  "paper1_tex_sha256": "ba7843bd20fc68747c015d96ceef4be282225c14895ac9c26a6b1aa1c8207ec7",
+  "references_bib_sha256": "78c840a784f93fb615ac28e3385b0e017ca04747e4bb8fd00beae1e489adf51c",
+  "github_branch_tip_at_audit": "80841e65b8f5be27698d78983c06ca1ed1519a05",
+  "current_source_urls": [
+    "https://doi.org/10.26131/IRSA425",
+    "https://github.com/kjhan0606/LagRamses/blob/bb9071385af0686f7da3a1bf2c3e8ec4c838032b/provenance/results/ddo154_force_grid_1749741/summary.csv",
+    "https://github.com/kjhan0606/LagRamses/tree/0854c91a/provenance/results/ddo52_external_shape_1767506",
+    "https://github.com/kjhan0606/LagRamses/tree/1185124c1d5ef2ba977d0dd0766cdd72b38b82b3/provenance/results/ic1954_continuous_overlap_1766735",
+    "https://github.com/kjhan0606/LagRamses/tree/1d107093/provenance/results/rar_p1_data_index_3905b03",
+    "https://github.com/kjhan0606/LagRamses/tree/245b1a5dc3f394e0ed315d376378275db70a5d93/provenance/results/ic1954_blind_ring_separation_1766312",
+    "https://github.com/kjhan0606/LagRamses/tree/2865141c/provenance/results/rar_p1_plummer_1767437",
+    "https://github.com/kjhan0606/LagRamses/tree/34e739d0eaa6e083136aee06cbbe0c5519c96cf1/provenance/results/ddo52_radial_flow_1767187",
+    "https://github.com/kjhan0606/LagRamses/tree/836b7001507744f15a645fd2e605aa0e8dbefaa7/provenance/results/mhongoose_ngc1672_geometry_1766039",
+    "https://github.com/kjhan0606/LagRamses/tree/8d5016be/provenance/results/ddo52_external_field_1767487",
+    "https://github.com/kjhan0606/LagRamses/tree/abb5e336545dd3f158713a4cd8ddee84c365ff1b/provenance/results/ddo52_flow_noise_context_1767284",
+    "https://github.com/kjhan0606/LagRamses/tree/b1f5bb0c/provenance/results/ddo52_natural_score_1765015",
+    "https://github.com/kjhan0606/LagRamses/tree/bceda7da/provenance/results/ddo52_box_force_1767465",
+    "https://github.com/kjhan0606/LagRamses/tree/ce378a35128fb349e9ed31c623b69712d8c6ddd2/provenance/results/ddo52_pressure_contrast_covariance_1767219",
+    "https://github.com/kjhan0606/LagRamses/tree/d549d39cac83da8fc052d5781610ad47215265e2/provenance/results/mhongoose_ngc1672_outer_1766068",
+    "https://github.com/kjhan0606/LagRamses/tree/f0564d100630fc949b019975ca524b16efbc2593/provenance/results/ic1954_blind_oracle_power_1767133",
+    "https://www.aanda.org/articles/aa/pdf/2024/11/aa49944-24.pdf"
+  ],
+  "source_urls": [
+    "https://doi.org/10.26131/IRSA425",
+    "https://github.com/kjhan0606/LagRamses/blob/9c16c238a9be9a5f38a28ee3c29e7b456dca8557/provenance/tools/rar_paper1.py",
+    "https://github.com/kjhan0606/LagRamses/blob/bb9071385af0686f7da3a1bf2c3e8ec4c838032b/provenance/results/ddo154_force_grid_1749741/summary.csv",
+    "https://github.com/kjhan0606/LagRamses/blob/c0e554f4dbcc6fbd84ac79955f00464c988e46b8/provenance/tools/rar_ring_projection.py",
+    "https://github.com/kjhan0606/LagRamses/tree/03249714efa634964da86fb3efc09384ba97e1c5/provenance/results/tctr3351_1764271",
+    "https://github.com/kjhan0606/LagRamses/tree/04afc7f8d427338bcc2f7fe20040689a85772527/provenance/results/rar_p1_joint_ml_1766694",
+    "https://github.com/kjhan0606/LagRamses/tree/06e5ec92dc5fa5158ca6a018979e2e72aed915b1/provenance/results/angst_beam_1764110",
+    "https://github.com/kjhan0606/LagRamses/tree/0854c91a/provenance/results/ddo52_external_shape_1767506",
+    "https://github.com/kjhan0606/LagRamses/tree/0f84c5d241f78dccd530d9643f2bdeb2cfcdbc10/provenance/results/things_joint_1764168",
+    "https://github.com/kjhan0606/LagRamses/tree/1185124c1d5ef2ba977d0dd0766cdd72b38b82b3/provenance/results/ic1954_continuous_overlap_1766735",
+    "https://github.com/kjhan0606/LagRamses/tree/12ee541722224daa8529f6dd4eee2c79f93e4340/provenance/results/tco3351_1764207",
+    "https://github.com/kjhan0606/LagRamses/tree/13cbfb813067ece534f9f3bf1a77d95fa829cc76/provenance/results/angst_halo_1763999",
+    "https://github.com/kjhan0606/LagRamses/tree/1d107093/provenance/results/rar_p1_data_index_3905b03",
+    "https://github.com/kjhan0606/LagRamses/tree/244a56e3bc94ecc0b211363e1587ba405a745813/provenance/results/ngc2403_bend_data_1749496",
+    "https://github.com/kjhan0606/LagRamses/tree/244a56e3bc94ecc0b211363e1587ba405a745813/provenance/results/ngc2403_external_halo_1324385",
+    "https://github.com/kjhan0606/LagRamses/tree/245b1a5dc3f394e0ed315d376378275db70a5d93/provenance/results/ic1954_blind_ring_separation_1766312",
+    "https://github.com/kjhan0606/LagRamses/tree/2865141c/provenance/results/rar_p1_plummer_1767437",
+    "https://github.com/kjhan0606/LagRamses/tree/294682b5240b43126a0a4decc8385956890200a7/provenance/results/ngc2403_fr02_boxes_20261118/box_size",
+    "https://github.com/kjhan0606/LagRamses/tree/294682b5240b43126a0a4decc8385956890200a7/provenance/results/ngc2403_mesh_bends_1270973",
+    "https://github.com/kjhan0606/LagRamses/tree/2f2c4cd68ec44729048eea63945a281726e77cb9/provenance/results/rar_paper1_1758730",
+    "https://github.com/kjhan0606/LagRamses/tree/34e739d0eaa6e083136aee06cbbe0c5519c96cf1/provenance/results/ddo52_radial_flow_1767187",
+    "https://github.com/kjhan0606/LagRamses/tree/3ac210198efa9b3da95925650a53ecb00923e801/provenance/results/ic1954_blind_1765710_1765715",
+    "https://github.com/kjhan0606/LagRamses/tree/4238c66191784383d4f22a33065eadb059756e36/provenance/results/rar_p1_bend_selection_1764795",
+    "https://github.com/kjhan0606/LagRamses/tree/451b723b66d7b21cddb78d4fdc28dce60a22dfd1/provenance/results/things_3d4826_1764416",
+    "https://github.com/kjhan0606/LagRamses/tree/4f48bbc331a476c91f98c9f928cc10b7fa874956/provenance/results/ddo52_natural_calibration_1765345",
+    "https://github.com/kjhan0606/LagRamses/tree/564827c2a02348a87ed9edcbdb7ada9657905855/provenance/results/angst_field_1763987",
+    "https://github.com/kjhan0606/LagRamses/tree/585d83d4fad9c42062e42f9067d07c2316bd587f/provenance/results/ddo52_fixed_field_1657967",
+    "https://github.com/kjhan0606/LagRamses/tree/5dda5f1df0ee1aad854759b97b2ae86615007183/provenance/results/angst_grid_1763993",
+    "https://github.com/kjhan0606/LagRamses/tree/680b1639152b6d1a155c1840fa48a0f3069a30fe/provenance/results/ddo52_field_pair_1764782",
+    "https://github.com/kjhan0606/LagRamses/tree/7cf32c55879fbe3b166d7842674ca50274f1a6bc/provenance/results/ddo52_score_1662465",
+    "https://github.com/kjhan0606/LagRamses/tree/836b7001507744f15a645fd2e605aa0e8dbefaa7/provenance/results/mhongoose_ngc1672_geometry_1766039",
+    "https://github.com/kjhan0606/LagRamses/tree/8d5016be/provenance/results/ddo52_external_field_1767487",
+    "https://github.com/kjhan0606/LagRamses/tree/8edde0c78dc728b6b803283af7cefa1a679c10d1/provenance/results/rar_p1_ddo154_ml_1766721",
+    "https://github.com/kjhan0606/LagRamses/tree/97367bf5f4dc75c50e92687177c1c60a14ae17b1/provenance/results/things_3d4826_1764426",
+    "https://github.com/kjhan0606/LagRamses/tree/97ad6ef625ac154acfd676d08caf6099d2e5f3e4/provenance/results/ngc2403_mass_1751168",
+    "https://github.com/kjhan0606/LagRamses/tree/9d04df7859818f81d465a0d28d83ea65e025d3be/provenance/results/ddo52_hi_refit_1746289",
+    "https://github.com/kjhan0606/LagRamses/tree/9f7bc996efdd404d8d6898c17a161e73ed7fc223/provenance/results/ic1954_spatial_1765752_1765764",
+    "https://github.com/kjhan0606/LagRamses/tree/a0bab52df352b2d1efac7064ddab287475f2cf22/provenance/results/things_co4826_1764378",
+    "https://github.com/kjhan0606/LagRamses/tree/a0f6708157a8aabe1fe45bab1a0b0aaedf6adbb3/provenance/results/rar_wallaby_resolution_support_1765149",
+    "https://github.com/kjhan0606/LagRamses/tree/a3c97df4bfa0b58438a5598f841923fbce20139d/provenance/results/ddo154_fixed_source_inputs_20261202",
+    "https://github.com/kjhan0606/LagRamses/tree/a3c97df4bfa0b58438a5598f841923fbce20139d/provenance/results/rar_p1_stellar_1760923",
+    "https://github.com/kjhan0606/LagRamses/tree/a47c77657aa15718eba77d256c5c0836c9f088d3/provenance/results/angst_match_1764102",
+    "https://github.com/kjhan0606/LagRamses/tree/a94b4b3e21a5b8301733848ac54f689cf5d58d2c/provenance/results/rar_wallaby_common_mask_1765134",
+    "https://github.com/kjhan0606/LagRamses/tree/abb5e336545dd3f158713a4cd8ddee84c365ff1b/provenance/results/ddo52_flow_noise_context_1767284",
+    "https://github.com/kjhan0606/LagRamses/tree/b1f5bb0c/provenance/results/ddo52_natural_score_1765015",
+    "https://github.com/kjhan0606/LagRamses/tree/b1f5bb0c43a0e9ff0684ee8c815512480c526e04/provenance/results/ddo52_natural_score_1765015",
+    "https://github.com/kjhan0606/LagRamses/tree/b6c0af47b5504305ca8098c6223b9535963c9aad/provenance/results/things_phangs4826_1764394",
+    "https://github.com/kjhan0606/LagRamses/tree/bb9071385af0686f7da3a1bf2c3e8ec4c838032b/provenance/results/ddo154_force_grid_1749741",
+    "https://github.com/kjhan0606/LagRamses/tree/bceda7da/provenance/results/ddo52_box_force_1767465",
+    "https://github.com/kjhan0606/LagRamses/tree/c6f6ec0787646673a70f355a801d94f007e48f90/provenance/results/rar_p1_corr_1760587",
+    "https://github.com/kjhan0606/LagRamses/tree/c784d2f911d7089d5c35aa0c8b0b0a7a3d53b5e0/provenance/results/rar_p1_halo_nuisance_1764779",
+    "https://github.com/kjhan0606/LagRamses/tree/c9a5e3f482d8db71c1c8c5919670fb9c5443aa76/provenance/results/ngc2403_excess_1748438",
+    "https://github.com/kjhan0606/LagRamses/tree/cc5f15ef8ddf528428c31bce8aac88a635de0016/provenance/results/rar_p1_review_1760959",
+    "https://github.com/kjhan0606/LagRamses/tree/ce378a35128fb349e9ed31c623b69712d8c6ddd2/provenance/results/ddo52_pressure_contrast_covariance_1767219",
+    "https://github.com/kjhan0606/LagRamses/tree/d549d39cac83da8fc052d5781610ad47215265e2/provenance/results/mhongoose_ngc1672_outer_1766068",
+    "https://github.com/kjhan0606/LagRamses/tree/d5dde35d3a4654579db9796bde5fffd9798ccd01/provenance/results/ngc2403_mesh_shape_1751698",
+    "https://github.com/kjhan0606/LagRamses/tree/d5dde35d3a4654579db9796bde5fffd9798ccd01/provenance/results/ngc2403_table2_1751183",
+    "https://github.com/kjhan0606/LagRamses/tree/db6456b3b12950be1df2673e9d020eb7372580de/provenance/results/ddo154_force_grid_1749719",
+    "https://github.com/kjhan0606/LagRamses/tree/db6456b3b12950be1df2673e9d020eb7372580de/provenance/results/ngc7793_bend_data_1749720",
+    "https://github.com/kjhan0606/LagRamses/tree/dc3a4c1bfb7209b3090e2f3495b7319dd0e100d2/provenance/results/rar_marginal_1759449",
+    "https://github.com/kjhan0606/LagRamses/tree/e7d55b7f5622faeb60a166ed521aa234ded95c2c/provenance/results/rar_core_time_1759945",
+    "https://github.com/kjhan0606/LagRamses/tree/ebff8f37809188dbfafc008cce74aef4a39f5616/provenance/results/rar_convex_pair_1760388",
+    "https://github.com/kjhan0606/LagRamses/tree/ef4431b93c21c2584d832fa3ff2d4a0a1ee252a0/provenance/results/rar_viva_ngc4808_coverage_1765172",
+    "https://github.com/kjhan0606/LagRamses/tree/f0564d100630fc949b019975ca524b16efbc2593/provenance/results/ic1954_blind_oracle_power_1767133",
+    "https://github.com/kjhan0606/LagRamses/tree/f222f4419166ad0e24dd4f402e0b325b6472463a/provenance/results/ngc2403_oblate_1751257",
+    "https://github.com/kjhan0606/LagRamses/tree/f28ab495c89cdf8ae48223aa10a87cd445d93706/provenance/results/ddo52_mass_audit_1759626",
+    "https://github.com/kjhan0606/LagRamses/tree/f471a2de7af8cc247c1f0a7ba5fe696be7f47d3a/provenance/results/rar_ring_projection_1759026",
+    "https://mhongoose.astron.nl/Public-Data-Release.html",
+    "https://www.aanda.org/articles/aa/pdf/2024/11/aa49944-24.pdf",
+    "https://www.canfar.net/storage/vault/list/VERTICO/public/multiwavelength/viva/products/v1.2.3/NGC4808"
+  ],
+  "checked_local_git_targets": [
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/blob/9c16c238a9be9a5f38a28ee3c29e7b456dca8557/provenance/tools/rar_paper1.py",
+      "commit": "9c16c238a9be9a5f38a28ee3c29e7b456dca8557",
+      "path": "provenance/tools/rar_paper1.py",
+      "object_type": "blob",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/blob/bb9071385af0686f7da3a1bf2c3e8ec4c838032b/provenance/results/ddo154_force_grid_1749741/summary.csv",
+      "commit": "bb9071385af0686f7da3a1bf2c3e8ec4c838032b",
+      "path": "provenance/results/ddo154_force_grid_1749741/summary.csv",
+      "object_type": "blob",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/blob/c0e554f4dbcc6fbd84ac79955f00464c988e46b8/provenance/tools/rar_ring_projection.py",
+      "commit": "c0e554f4dbcc6fbd84ac79955f00464c988e46b8",
+      "path": "provenance/tools/rar_ring_projection.py",
+      "object_type": "blob",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/03249714efa634964da86fb3efc09384ba97e1c5/provenance/results/tctr3351_1764271",
+      "commit": "03249714efa634964da86fb3efc09384ba97e1c5",
+      "path": "provenance/results/tctr3351_1764271",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/04afc7f8d427338bcc2f7fe20040689a85772527/provenance/results/rar_p1_joint_ml_1766694",
+      "commit": "04afc7f8d427338bcc2f7fe20040689a85772527",
+      "path": "provenance/results/rar_p1_joint_ml_1766694",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/06e5ec92dc5fa5158ca6a018979e2e72aed915b1/provenance/results/angst_beam_1764110",
+      "commit": "06e5ec92dc5fa5158ca6a018979e2e72aed915b1",
+      "path": "provenance/results/angst_beam_1764110",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/0854c91a/provenance/results/ddo52_external_shape_1767506",
+      "commit": "0854c91ae10b8b473c417c947b180b0b163ea389",
+      "path": "provenance/results/ddo52_external_shape_1767506",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/0f84c5d241f78dccd530d9643f2bdeb2cfcdbc10/provenance/results/things_joint_1764168",
+      "commit": "0f84c5d241f78dccd530d9643f2bdeb2cfcdbc10",
+      "path": "provenance/results/things_joint_1764168",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/1185124c1d5ef2ba977d0dd0766cdd72b38b82b3/provenance/results/ic1954_continuous_overlap_1766735",
+      "commit": "1185124c1d5ef2ba977d0dd0766cdd72b38b82b3",
+      "path": "provenance/results/ic1954_continuous_overlap_1766735",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/12ee541722224daa8529f6dd4eee2c79f93e4340/provenance/results/tco3351_1764207",
+      "commit": "12ee541722224daa8529f6dd4eee2c79f93e4340",
+      "path": "provenance/results/tco3351_1764207",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/13cbfb813067ece534f9f3bf1a77d95fa829cc76/provenance/results/angst_halo_1763999",
+      "commit": "13cbfb813067ece534f9f3bf1a77d95fa829cc76",
+      "path": "provenance/results/angst_halo_1763999",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/1d107093/provenance/results/rar_p1_data_index_3905b03",
+      "commit": "1d1070934a95a8751ef82d8383242f1f92ebf7c4",
+      "path": "provenance/results/rar_p1_data_index_3905b03",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/244a56e3bc94ecc0b211363e1587ba405a745813/provenance/results/ngc2403_bend_data_1749496",
+      "commit": "244a56e3bc94ecc0b211363e1587ba405a745813",
+      "path": "provenance/results/ngc2403_bend_data_1749496",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/244a56e3bc94ecc0b211363e1587ba405a745813/provenance/results/ngc2403_external_halo_1324385",
+      "commit": "244a56e3bc94ecc0b211363e1587ba405a745813",
+      "path": "provenance/results/ngc2403_external_halo_1324385",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/245b1a5dc3f394e0ed315d376378275db70a5d93/provenance/results/ic1954_blind_ring_separation_1766312",
+      "commit": "245b1a5dc3f394e0ed315d376378275db70a5d93",
+      "path": "provenance/results/ic1954_blind_ring_separation_1766312",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/2865141c/provenance/results/rar_p1_plummer_1767437",
+      "commit": "2865141c28200603b8f9d3e93c071985adb58bde",
+      "path": "provenance/results/rar_p1_plummer_1767437",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/294682b5240b43126a0a4decc8385956890200a7/provenance/results/ngc2403_fr02_boxes_20261118/box_size",
+      "commit": "294682b5240b43126a0a4decc8385956890200a7",
+      "path": "provenance/results/ngc2403_fr02_boxes_20261118/box_size",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/294682b5240b43126a0a4decc8385956890200a7/provenance/results/ngc2403_mesh_bends_1270973",
+      "commit": "294682b5240b43126a0a4decc8385956890200a7",
+      "path": "provenance/results/ngc2403_mesh_bends_1270973",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/2f2c4cd68ec44729048eea63945a281726e77cb9/provenance/results/rar_paper1_1758730",
+      "commit": "2f2c4cd68ec44729048eea63945a281726e77cb9",
+      "path": "provenance/results/rar_paper1_1758730",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/34e739d0eaa6e083136aee06cbbe0c5519c96cf1/provenance/results/ddo52_radial_flow_1767187",
+      "commit": "34e739d0eaa6e083136aee06cbbe0c5519c96cf1",
+      "path": "provenance/results/ddo52_radial_flow_1767187",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/3ac210198efa9b3da95925650a53ecb00923e801/provenance/results/ic1954_blind_1765710_1765715",
+      "commit": "3ac210198efa9b3da95925650a53ecb00923e801",
+      "path": "provenance/results/ic1954_blind_1765710_1765715",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/4238c66191784383d4f22a33065eadb059756e36/provenance/results/rar_p1_bend_selection_1764795",
+      "commit": "4238c66191784383d4f22a33065eadb059756e36",
+      "path": "provenance/results/rar_p1_bend_selection_1764795",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/451b723b66d7b21cddb78d4fdc28dce60a22dfd1/provenance/results/things_3d4826_1764416",
+      "commit": "451b723b66d7b21cddb78d4fdc28dce60a22dfd1",
+      "path": "provenance/results/things_3d4826_1764416",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/4f48bbc331a476c91f98c9f928cc10b7fa874956/provenance/results/ddo52_natural_calibration_1765345",
+      "commit": "4f48bbc331a476c91f98c9f928cc10b7fa874956",
+      "path": "provenance/results/ddo52_natural_calibration_1765345",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/564827c2a02348a87ed9edcbdb7ada9657905855/provenance/results/angst_field_1763987",
+      "commit": "564827c2a02348a87ed9edcbdb7ada9657905855",
+      "path": "provenance/results/angst_field_1763987",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/585d83d4fad9c42062e42f9067d07c2316bd587f/provenance/results/ddo52_fixed_field_1657967",
+      "commit": "585d83d4fad9c42062e42f9067d07c2316bd587f",
+      "path": "provenance/results/ddo52_fixed_field_1657967",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/5dda5f1df0ee1aad854759b97b2ae86615007183/provenance/results/angst_grid_1763993",
+      "commit": "5dda5f1df0ee1aad854759b97b2ae86615007183",
+      "path": "provenance/results/angst_grid_1763993",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/680b1639152b6d1a155c1840fa48a0f3069a30fe/provenance/results/ddo52_field_pair_1764782",
+      "commit": "680b1639152b6d1a155c1840fa48a0f3069a30fe",
+      "path": "provenance/results/ddo52_field_pair_1764782",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/7cf32c55879fbe3b166d7842674ca50274f1a6bc/provenance/results/ddo52_score_1662465",
+      "commit": "7cf32c55879fbe3b166d7842674ca50274f1a6bc",
+      "path": "provenance/results/ddo52_score_1662465",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/836b7001507744f15a645fd2e605aa0e8dbefaa7/provenance/results/mhongoose_ngc1672_geometry_1766039",
+      "commit": "836b7001507744f15a645fd2e605aa0e8dbefaa7",
+      "path": "provenance/results/mhongoose_ngc1672_geometry_1766039",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/8d5016be/provenance/results/ddo52_external_field_1767487",
+      "commit": "8d5016be5d0a1fe8de3293ae58e957bfbb459c8a",
+      "path": "provenance/results/ddo52_external_field_1767487",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/8edde0c78dc728b6b803283af7cefa1a679c10d1/provenance/results/rar_p1_ddo154_ml_1766721",
+      "commit": "8edde0c78dc728b6b803283af7cefa1a679c10d1",
+      "path": "provenance/results/rar_p1_ddo154_ml_1766721",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/97367bf5f4dc75c50e92687177c1c60a14ae17b1/provenance/results/things_3d4826_1764426",
+      "commit": "97367bf5f4dc75c50e92687177c1c60a14ae17b1",
+      "path": "provenance/results/things_3d4826_1764426",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/97ad6ef625ac154acfd676d08caf6099d2e5f3e4/provenance/results/ngc2403_mass_1751168",
+      "commit": "97ad6ef625ac154acfd676d08caf6099d2e5f3e4",
+      "path": "provenance/results/ngc2403_mass_1751168",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/9d04df7859818f81d465a0d28d83ea65e025d3be/provenance/results/ddo52_hi_refit_1746289",
+      "commit": "9d04df7859818f81d465a0d28d83ea65e025d3be",
+      "path": "provenance/results/ddo52_hi_refit_1746289",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/9f7bc996efdd404d8d6898c17a161e73ed7fc223/provenance/results/ic1954_spatial_1765752_1765764",
+      "commit": "9f7bc996efdd404d8d6898c17a161e73ed7fc223",
+      "path": "provenance/results/ic1954_spatial_1765752_1765764",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/a0bab52df352b2d1efac7064ddab287475f2cf22/provenance/results/things_co4826_1764378",
+      "commit": "a0bab52df352b2d1efac7064ddab287475f2cf22",
+      "path": "provenance/results/things_co4826_1764378",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/a0f6708157a8aabe1fe45bab1a0b0aaedf6adbb3/provenance/results/rar_wallaby_resolution_support_1765149",
+      "commit": "a0f6708157a8aabe1fe45bab1a0b0aaedf6adbb3",
+      "path": "provenance/results/rar_wallaby_resolution_support_1765149",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/a3c97df4bfa0b58438a5598f841923fbce20139d/provenance/results/ddo154_fixed_source_inputs_20261202",
+      "commit": "a3c97df4bfa0b58438a5598f841923fbce20139d",
+      "path": "provenance/results/ddo154_fixed_source_inputs_20261202",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/a3c97df4bfa0b58438a5598f841923fbce20139d/provenance/results/rar_p1_stellar_1760923",
+      "commit": "a3c97df4bfa0b58438a5598f841923fbce20139d",
+      "path": "provenance/results/rar_p1_stellar_1760923",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/a47c77657aa15718eba77d256c5c0836c9f088d3/provenance/results/angst_match_1764102",
+      "commit": "a47c77657aa15718eba77d256c5c0836c9f088d3",
+      "path": "provenance/results/angst_match_1764102",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/a94b4b3e21a5b8301733848ac54f689cf5d58d2c/provenance/results/rar_wallaby_common_mask_1765134",
+      "commit": "a94b4b3e21a5b8301733848ac54f689cf5d58d2c",
+      "path": "provenance/results/rar_wallaby_common_mask_1765134",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/abb5e336545dd3f158713a4cd8ddee84c365ff1b/provenance/results/ddo52_flow_noise_context_1767284",
+      "commit": "abb5e336545dd3f158713a4cd8ddee84c365ff1b",
+      "path": "provenance/results/ddo52_flow_noise_context_1767284",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/b1f5bb0c/provenance/results/ddo52_natural_score_1765015",
+      "commit": "b1f5bb0c43a0e9ff0684ee8c815512480c526e04",
+      "path": "provenance/results/ddo52_natural_score_1765015",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/b1f5bb0c43a0e9ff0684ee8c815512480c526e04/provenance/results/ddo52_natural_score_1765015",
+      "commit": "b1f5bb0c43a0e9ff0684ee8c815512480c526e04",
+      "path": "provenance/results/ddo52_natural_score_1765015",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/b6c0af47b5504305ca8098c6223b9535963c9aad/provenance/results/things_phangs4826_1764394",
+      "commit": "b6c0af47b5504305ca8098c6223b9535963c9aad",
+      "path": "provenance/results/things_phangs4826_1764394",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/bb9071385af0686f7da3a1bf2c3e8ec4c838032b/provenance/results/ddo154_force_grid_1749741",
+      "commit": "bb9071385af0686f7da3a1bf2c3e8ec4c838032b",
+      "path": "provenance/results/ddo154_force_grid_1749741",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/bceda7da/provenance/results/ddo52_box_force_1767465",
+      "commit": "bceda7dac2339e9509d7b94f5a6797565990c377",
+      "path": "provenance/results/ddo52_box_force_1767465",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/c6f6ec0787646673a70f355a801d94f007e48f90/provenance/results/rar_p1_corr_1760587",
+      "commit": "c6f6ec0787646673a70f355a801d94f007e48f90",
+      "path": "provenance/results/rar_p1_corr_1760587",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/c784d2f911d7089d5c35aa0c8b0b0a7a3d53b5e0/provenance/results/rar_p1_halo_nuisance_1764779",
+      "commit": "c784d2f911d7089d5c35aa0c8b0b0a7a3d53b5e0",
+      "path": "provenance/results/rar_p1_halo_nuisance_1764779",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/c9a5e3f482d8db71c1c8c5919670fb9c5443aa76/provenance/results/ngc2403_excess_1748438",
+      "commit": "c9a5e3f482d8db71c1c8c5919670fb9c5443aa76",
+      "path": "provenance/results/ngc2403_excess_1748438",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/cc5f15ef8ddf528428c31bce8aac88a635de0016/provenance/results/rar_p1_review_1760959",
+      "commit": "cc5f15ef8ddf528428c31bce8aac88a635de0016",
+      "path": "provenance/results/rar_p1_review_1760959",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/ce378a35128fb349e9ed31c623b69712d8c6ddd2/provenance/results/ddo52_pressure_contrast_covariance_1767219",
+      "commit": "ce378a35128fb349e9ed31c623b69712d8c6ddd2",
+      "path": "provenance/results/ddo52_pressure_contrast_covariance_1767219",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/d549d39cac83da8fc052d5781610ad47215265e2/provenance/results/mhongoose_ngc1672_outer_1766068",
+      "commit": "d549d39cac83da8fc052d5781610ad47215265e2",
+      "path": "provenance/results/mhongoose_ngc1672_outer_1766068",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/d5dde35d3a4654579db9796bde5fffd9798ccd01/provenance/results/ngc2403_mesh_shape_1751698",
+      "commit": "d5dde35d3a4654579db9796bde5fffd9798ccd01",
+      "path": "provenance/results/ngc2403_mesh_shape_1751698",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/d5dde35d3a4654579db9796bde5fffd9798ccd01/provenance/results/ngc2403_table2_1751183",
+      "commit": "d5dde35d3a4654579db9796bde5fffd9798ccd01",
+      "path": "provenance/results/ngc2403_table2_1751183",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/db6456b3b12950be1df2673e9d020eb7372580de/provenance/results/ddo154_force_grid_1749719",
+      "commit": "db6456b3b12950be1df2673e9d020eb7372580de",
+      "path": "provenance/results/ddo154_force_grid_1749719",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/db6456b3b12950be1df2673e9d020eb7372580de/provenance/results/ngc7793_bend_data_1749720",
+      "commit": "db6456b3b12950be1df2673e9d020eb7372580de",
+      "path": "provenance/results/ngc7793_bend_data_1749720",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/dc3a4c1bfb7209b3090e2f3495b7319dd0e100d2/provenance/results/rar_marginal_1759449",
+      "commit": "dc3a4c1bfb7209b3090e2f3495b7319dd0e100d2",
+      "path": "provenance/results/rar_marginal_1759449",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/e7d55b7f5622faeb60a166ed521aa234ded95c2c/provenance/results/rar_core_time_1759945",
+      "commit": "e7d55b7f5622faeb60a166ed521aa234ded95c2c",
+      "path": "provenance/results/rar_core_time_1759945",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/ebff8f37809188dbfafc008cce74aef4a39f5616/provenance/results/rar_convex_pair_1760388",
+      "commit": "ebff8f37809188dbfafc008cce74aef4a39f5616",
+      "path": "provenance/results/rar_convex_pair_1760388",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/ef4431b93c21c2584d832fa3ff2d4a0a1ee252a0/provenance/results/rar_viva_ngc4808_coverage_1765172",
+      "commit": "ef4431b93c21c2584d832fa3ff2d4a0a1ee252a0",
+      "path": "provenance/results/rar_viva_ngc4808_coverage_1765172",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/f0564d100630fc949b019975ca524b16efbc2593/provenance/results/ic1954_blind_oracle_power_1767133",
+      "commit": "f0564d100630fc949b019975ca524b16efbc2593",
+      "path": "provenance/results/ic1954_blind_oracle_power_1767133",
+      "object_type": "tree",
+      "in_current_source": true
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/f222f4419166ad0e24dd4f402e0b325b6472463a/provenance/results/ngc2403_oblate_1751257",
+      "commit": "f222f4419166ad0e24dd4f402e0b325b6472463a",
+      "path": "provenance/results/ngc2403_oblate_1751257",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/f28ab495c89cdf8ae48223aa10a87cd445d93706/provenance/results/ddo52_mass_audit_1759626",
+      "commit": "f28ab495c89cdf8ae48223aa10a87cd445d93706",
+      "path": "provenance/results/ddo52_mass_audit_1759626",
+      "object_type": "tree",
+      "in_current_source": false
+    },
+    {
+      "url": "https://github.com/kjhan0606/LagRamses/tree/f471a2de7af8cc247c1f0a7ba5fe696be7f47d3a/provenance/results/rar_ring_projection_1759026",
+      "commit": "f471a2de7af8cc247c1f0a7ba5fe696be7f47d3a",
+      "path": "provenance/results/rar_ring_projection_1759026",
+      "object_type": "tree",
+      "in_current_source": false
+    }
+  ],
+  "bibliography_keys": [
+    "Angus2012",
+    "CarignanBeaulieu1989",
+    "Chung2009VIVA",
+    "Dale2009",
+    "DiCintio2014",
+    "DiTeodoro2015",
+    "Dicaire2008",
+    "Fraternali2002",
+    "Helfer2003",
+    "Herrmann2013",
+    "Hunter2012",
+    "Iorio2017",
+    "Klypin2016",
+    "Ko2025",
+    "Lelli2016",
+    "Leroy2021PHANGS",
+    "McGaugh2016",
+    "Milgrom2010",
+    "Moster2013",
+    "MunozMateos2013",
+    "MunozMateos2015",
+    "Murugeshan2024WALLABY",
+    "Querejeta2015",
+    "ReadCore2016",
+    "ReadRotation2016",
+    "SanchezAlarcon2025",
+    "Sheth2010",
+    "Speagle2014",
+    "Walter2008",
+    "Watkins2022",
+    "Zhang2012",
+    "deBlok2008",
+    "deBlok2024MHONGOOSE"
+  ],
+  "checked_external_urls": [],
+  "external_links_unchecked": [
+    "https://doi.org/10.26131/IRSA425",
+    "https://mhongoose.astron.nl/Public-Data-Release.html",
+    "https://www.aanda.org/articles/aa/pdf/2024/11/aa49944-24.pdf",
+    "https://www.canfar.net/storage/vault/list/VERTICO/public/multiwavelength/viva/products/v1.2.3/NGC4808"
+  ],
+  "preceding_index": "3905b036e0d223c3661f549618614b05dec63cbf",
+  "scope": "Local object-type and pushed-branch ancestry checks for union of current and preceding numerical source links; bibliography key presence only."
+}

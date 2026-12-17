@@ -1,0 +1,3 @@
+# Assessment and response
+
+The user requested periodic Astra 6.3 review and prior astronomy-referee assessments. The model's text report is retained with the manuscript revision it actually inspected. The recommendation is minor revision for author review and is not a formal journal or coauthor decision. The scientific responses in manuscript revision 4158b4c specify the DDO 154 error definition in the abstract, label the same-cube fixed-angle sensitivity fit, and tabulate all four band widths and classifications, using the existing calibration and scored-seed archives. The accompanying data-index revision inventories the original and current numerical source links. Author decisions, public release and licensing remain pending.
