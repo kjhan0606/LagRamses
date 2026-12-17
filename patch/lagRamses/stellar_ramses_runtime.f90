@@ -94,6 +94,8 @@ module stellar_ramses_runtime
   logical, save :: initialized = .false.
   logical, save :: sources_initialized = .false.
   integer, save :: initialization_ierr = 0
+  logical, save :: lowz_table_floor_enabled = .false.
+  real(stellar_dp), save :: lowz_table_min = 0d0
   character(len=1024), save :: loaded_yield_table_path = ''
   integer, save :: loaded_yield_table_rows = 0
   type(snia_population_realization_t), save :: snia_population
@@ -208,7 +210,8 @@ contains
   subroutine phase0_prepare_sources(ierr)
     integer,intent(out)::ierr
     character(len=1024)::filename
-    integer::status,table_ierr,audit_ierr,coverage_ierr,assignment_ierr
+    integer::status,table_ierr,audit_ierr,coverage_ierr,assignment_ierr,lowz_status
+    character(len=16)::lowz_env
     logical::exists
     ierr=initialization_ierr
     if(sources_initialized.or.ierr/=0)return
@@ -319,6 +322,43 @@ contains
        endif
     endif
 #endif
+    ! Explicit sensitivity-only extrapolation. Preserve the actual gas and
+    ! star metallicities; use the minimum enriched node only for source lookup.
+    ! Until a checkpoint contract is validated, refuse this mode on restart.
+    lowz_env=''
+    call get_environment_variable('RAR_STELLAR_LOWZ_TABLE_FLOOR',lowz_env,status=lowz_status)
+    if(lowz_status<0.or.(lowz_status==0.and.len_trim(lowz_env)>0.and. &
+         trim(lowz_env)/='0'.and.trim(lowz_env)/='1'))then
+       ierr=190;initialization_ierr=ierr
+       if(myid==1)write(*,*) 'ERROR: invalid RAR_STELLAR_LOWZ_TABLE_FLOOR'
+       return
+    endif
+    lowz_table_floor_enabled=lowz_status==0.and.trim(lowz_env)=='1'
+    if(lowz_table_floor_enabled)then
+#ifndef RAR_POPIII
+       ierr=191;initialization_ierr=ierr
+       if(myid==1)write(*,*) 'ERROR: low-Z floor requires the RAR_POPIII build'
+       return
+#endif
+       if(nrestart/=0.or..not.yield_table%high_mass_ready.or..not.allocated(yield_table%hm_z))then
+          ierr=192;initialization_ierr=ierr
+          if(myid==1)write(*,*) 'ERROR: low-Z diagnostic requires a fresh run and high-mass grid'
+          return
+       endif
+       if(size(yield_table%hm_z)==0)then
+          ierr=193;initialization_ierr=ierr
+          if(myid==1)write(*,*) 'ERROR: empty metallicity grid for low-Z diagnostic'
+          return
+       endif
+       lowz_table_min=minval(yield_table%hm_z)
+       if(.not.ieee_is_finite(lowz_table_min).or.lowz_table_min<=0d0)then
+          ierr=194;initialization_ierr=ierr
+          if(myid==1)write(*,*) 'ERROR: invalid metallicity grid for low-Z diagnostic'
+          return
+       endif
+       if(myid==1)write(*,*) 'RAR_LOWZ_TABLE_FLOOR_ENABLED_V1',lowz_table_min
+    endif
+
     sources_initialized=.true.
     loaded_yield_table_path=trim(filename)
     loaded_yield_table_rows=yield_table%n_rows
@@ -384,6 +424,7 @@ contains
          yield_table%hm_mass,yield_table%hm_z,yield_table%hm_age,yield_table%hm_remnant,yield_table%hm_adjustment]
     ! Keep existing exact-Z, SNIa-off checkpoints readable. Extensions bind
     ! the new Z policy and EVERY consumed SNIa contract value, not just labels.
+    if(lowz_table_floor_enabled)values=[values,13d0,1d0,lowz_table_min]
     if(yield_table%high_mass_linear_z)values=[values,2d0,1d0]
     if(yield_table%high_mass_version==4)values=[values,10d0,4d0,real(yield_table%hm_fate,stellar_dp)]
     if(yield_table%high_mass_version==5)values=[values,11d0,5d0, &
@@ -769,6 +810,11 @@ contains
        return
     end if
     population%birth_metallicity = zp(ipart)
+    if(lowz_table_floor_enabled.and.population%birth_metallicity>0d0.and. &
+         population%birth_metallicity<lowz_table_min)then
+       if(myid==1)write(*,*) 'RAR_LOWZ_TABLE_FLOOR_APPLIED_V1',zp(ipart),lowz_table_min
+       population%birth_metallicity=lowz_table_min
+    endif
     population%birth_mass_fraction = 0.0d0
     population%imf_id = default_imf_id
     population%imf_mass_min = configured_imf_mass_min

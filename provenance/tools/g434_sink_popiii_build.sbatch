@@ -34,13 +34,15 @@ mkdir -p patch/lagRamses tests/load_balance
 for f in amr_index.h particle_tree.kjhan.f90 sink_particle.kjhan.f90 stellar_ramses_runtime.f90 rar_popiii.inc; do git -C "$repo" show "$revision:patch/lagRamses/$f" > "patch/lagRamses/$f"; done
 git -C "$repo" show "$revision:tests/load_balance/test_particle_tree_append.f90" > tests/load_balance/test_particle_tree_append.f90
 cmp patch/lagRamses/amr_index.h "$donor/patch/lagRamses/amr_index.h"
-cmp patch/lagRamses/stellar_ramses_runtime.f90 "$objects/../patch/lagRamses/stellar_ramses_runtime.f90"
+# Runtime source is deliberately recompiled from the recorded revision; the
+# donor source checksum is retained for a reviewer to inspect the difference.
+sha256sum "$objects/../patch/lagRamses/stellar_ramses_runtime.f90" > donor_runtime.sha256
 popdata=$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii_data.inc
 printf '%s  %s\n' e8c8a899a64f96af25f8a7d624a754f16f805d1244a1615b9a7fd1e4915ec641 "$popdata" | sha256sum --strict --status -c
 cmp patch/lagRamses/rar_popiii.inc "$base/builds/g434_birth_1752438/source/patch/lagRamses/rar_popiii.inc"
 cp "$popdata" patch/lagRamses/rar_popiii_data.inc
 printf '%s\n' 'Isolated CPU Pop III-enabled build and 1/2-thread linked-list unit checks. No simulation snapshots or backups. Reserve 2 GiB.' > output_policy.txt
-sha256sum job.sbatch revision.txt output_policy.txt patch/lagRamses/* tests/load_balance/*.f90 > inputs.sha256
+sha256sum job.sbatch revision.txt output_policy.txt donor_runtime.sha256 patch/lagRamses/* tests/load_balance/*.f90 > inputs.sha256
 sha256sum "$module_dir"/{poisson_commons,qumond_composite_runtime}.mod >> inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
