@@ -1,0 +1,3 @@
+purpose=prepare_MUSIC_configurations_and_point_lists_only
+new_ic_fields=0
+new_ramses_snapshots=0
