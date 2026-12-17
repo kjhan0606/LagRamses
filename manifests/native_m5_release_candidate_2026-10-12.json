@@ -1434,6 +1434,37 @@
           "raw_cleanup": {
             "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/raw-cleanup.json",
             "sha256": "41d75ac2a950ba7f724f9db2044e7ee2398cb38549a45f3660c02d156ed0a1f8"
+          },
+          "localized_refinement_comparison": {
+            "status": "INITIAL_AMR_MASS_ENERGY_PREFLIGHT_PASS_EVOLUTION_RUNNING",
+            "job": 1769300,
+            "scope": "One bounded resolution comparison suggested by Astra, independent of the adoption of the existing opt-in literature closure. A 2 pc spherical refined region of radius 44 pc within the same 128 pc periodic domain retains the 4 pc exterior. The 8 pc cube reproduces the physical initial CIC pressure footprint of the 4 pc reference; ambient conditions, energy, dust, CHIMES and radial momentum measurement are matched. Compare at 100 kyr.",
+            "decision": "Retain the existing mechanical normalization pending this comparison and any later physical approval. This single calculation is not a prerequisite for unrelated RT and dust verification.",
+            "requested_output_age_kyr": 100,
+            "preflight_level6_grids": 8552,
+            "initial_mass_code_reported": 2100000.0,
+            "initial_energy_code_reported": 1560000000.0,
+            "preflight_no_snapshot": true,
+            "preflight_log": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/preflight/run.log",
+              "sha256": "379b4799c092d7b3e637434f7b168217a7b1506e27f93005a9ab3ac169781b7b"
+            },
+            "effective_namelist": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/thermal-2pc-amr.nml",
+              "sha256": "5b23c9abd8b35291e535dd59524c55d987fddb1c3000efd651e5cf82e97e9867"
+            },
+            "launch_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/launch.sha256",
+              "sha256": "48e9b0c60d2c5a99c564293d1ffc1a9f28688c1109acfa68e7f6698ac3eb3cee"
+            },
+            "binary_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/binary.sha256",
+              "sha256": "4e6686d355764161b740d54fb1b3296edb415f3090650dacdc68ed27f99675dc"
+            },
+            "link_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-2pc-local-thermal-a4bwagra/resolved-link-inputs.sha256",
+              "sha256": "5dd414e02389d0fc065b6c36ae2873ddf6572e7941d9f6a7ee386619e0b22588"
+            }
           }
         },
         "coarse_late_explosion_controls": {
