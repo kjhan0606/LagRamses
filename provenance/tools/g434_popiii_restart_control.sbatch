@@ -13,7 +13,9 @@ umask 077
 ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
-build=$base/builds/g434_sink_popiii_1766903
+build_id=${2:?Pass verified Pop III build job ID}
+[[ $build_id =~ ^[0-9]+$ ]]
+build=$base/builds/g434_sink_popiii_$build_id
 donor=$base/runs/g434_popiii_steps_1752410
 revision=${1:?Pass committed revision}
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
@@ -60,6 +62,7 @@ module load intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_COOLING_FRW_INTEGRAL=1 RAR_COOLING_LEVEL_SUMMARY=1 RAR_GLOBAL_INVENTORY=1
 export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1 RAR_SINK_TREE_APPEND_REBUILD=1
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
