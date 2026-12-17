@@ -1279,6 +1279,45 @@
               "sha256": "193c3b324eaf7bc2653cae6379609fd3709272fb3c2e3a1179a42639682320a3"
             }
           },
+          "conservative_entropy_and_carrier_replay": {
+            "status": "EXACT_RESTART_PASSED_STEP_407",
+            "job": 1767959,
+            "prior_entropy_only_job": 1767928,
+            "mpi": 4,
+            "omp_per_rank": 4,
+            "elapsed": "00:12:42",
+            "scope": "Same step-400 checkpoint and six original reference overrides. With the entropy limiter on, the diagnostic reproduces a signed mixed LLF carrier normalization failure. Normalize each donor mass fraction before mixing and derive aggregate carriers from the net species flux. The candidate completes at step 407 without extending the CHIMES domain.",
+            "diagnosis_example_mass_flux": 4.445228923750336e-18,
+            "diagnosis_example_species_dust_mass_flux": -2.300508704841977e-17,
+            "minimum_temperature_K": 61.06742522606242,
+            "post_hydro_minimum_at_step_405_K": 65.17967007377041,
+            "cold_cells_max": 0,
+            "invalid_cells_max": 0,
+            "candidate_comparison": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-mixed-carrier-7b2jy6h5/comparison.json",
+              "sha256": "c346d965c4bc7b6539bc5184f89d892def3610868b50c2dbceac2c0d4c16f02b"
+            },
+            "diagnostic_log": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-mixed-carrier-7b2jy6h5/diagnose/run.log",
+              "sha256": "c852abbc0b6705d15ce0055b4a5d81d8c07332b1cbc2fb6cd0e6aeda82f894ac"
+            },
+            "candidate_log": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-mixed-carrier-7b2jy6h5/trace/run.log",
+              "sha256": "3ba101aa03413bbea462ed7cc1c33794e514bc22baaa5542e6eed788d54cf9e4"
+            },
+            "binary_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-mixed-carrier-7b2jy6h5/binary.sha256",
+              "sha256": "edb57c50035e8acd2687aeb8b5862f145abf6fd26e6e18dd83301b88521bfeda"
+            },
+            "candidate_link_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-mixed-carrier-7b2jy6h5/build-candidate/resolved-link-inputs.sha256",
+              "sha256": "e8fe2d76a62416d835aaf8e4f647f5ba0eb3d6391b3286fd76c593a7c4a25d5c"
+            },
+            "launch_inventory": {
+              "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-mixed-carrier-7b2jy6h5/launch.sha256",
+              "sha256": "755392fd46330c5011368807c9ce914984ce7e9b32708035676c91007919f1e6"
+            }
+          },
           "completed_snapshots": [],
           "result": {
             "path": "/gpfs/kjhan/LRD_JWST/.ccsn-thermal-plateau-nx7qf59u/cold-rejection.json",

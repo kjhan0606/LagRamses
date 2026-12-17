@@ -1304,6 +1304,9 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
   use const
   implicit none
   logical,intent(in)::force_llf
+#ifdef SNRT_CHIMES
+  logical::mixed_carrier_flux
+#endif
 
   integer ::ngrid
   integer ::ln,lt1,lt2
@@ -1328,6 +1331,9 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
 
   entho=one/(gamma-one)
   xdim=ln-1
+#ifdef SNRT_CHIMES
+  mixed_carrier_flux=force_llf.or.riemann=='llf'.or.riemann=='hll'
+#endif
 
   do k = klo, khi
      do j = jlo, jhi
@@ -1374,6 +1380,16 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
               end do
            end do
 #endif          
+#ifdef SNRT_CHIMES
+           ! The diffusive solvers mix two opposite donor fluxes. Normalize
+           ! their primitive mass fractions independently before cancellation.
+           if(mixed_carrier_flux)then
+              do l=1,ngrid
+                 call chimes_consistent_carriers(qleft(l,:),target_mass=1d0)
+                 call chimes_consistent_carriers(qright(l,:),target_mass=1d0)
+              enddo
+           endif
+#endif
            ! Solve Riemann problem
            if(force_llf.or.riemann.eq.'llf')then
               call riemann_llf(qleft,qright,fgdnv,ngrid)
@@ -1408,7 +1424,7 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
            ! Compute fluxes
 #ifdef SNRT_CHIMES
            do l=1,ngrid
-              call chimes_consistent_carriers(fgdnv(l,:))
+              call chimes_consistent_carriers(fgdnv(l,:),mixed_flux=mixed_carrier_flux)
            enddo
 #endif
            

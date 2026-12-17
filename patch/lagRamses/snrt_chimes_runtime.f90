@@ -58,28 +58,38 @@ contains
        q=dust_pah_solid_charge(uold(cell,idust_pah:idust_pah+dust_pah_nstate()-1),atomic_mh)
     endif
   end function
-  subroutine chimes_consistent_carriers(values)
-    ! Consistent multi-species advection: one common normalization for all
-    ! independent chemical and dust mass carriers; derive total element
-    ! carriers from exactly those fluxes/states. Valid for signed face flux.
+  subroutine chimes_consistent_carriers(values,target_mass,mixed_flux)
+    ! Normalize donor carriers before a two-sided HLL/LLF flux. For a mixed
+    ! flux, independent carriers already have the correct mass: only derive
+    ! the dependent element and dust inventories, avoiding division by a
+    ! potentially vanishing net flux. Single-donor fluxes may be signed.
     real(dp),intent(inout)::values(nvar)
-    real(dp)::elements(11),total,factor,hc(2)
+    real(dp),optional,intent(in)::target_mass
+    logical,optional,intent(in)::mixed_flux
+    real(dp)::elements(11),total,factor,hc(2),mass
     integer::status
+    logical::derive_only
     if(.not.dust_chimes_enabled())return
     status=chimes_nuclear_sums(values(ichimes:ichimes+chimes_ns-1),elements)
-    if(status/=0)then
-       call clean_stop;return
-    endif
-    total=sum(elements*mass_number)+sum(values(idust_bins:idust_bins+3))
-    if(dust_iron_enabled())total=total+sum(values(idust_iron:idust_iron+1))
-    if(dust_pah_enabled())total=total+sum(values(idust_pah:idust_pah+dust_pah_nstate()-1))
-    if(total==0)then
-       if(values(1)/=0)call clean_stop
-       return
-    endif
-    factor=values(1)/total
-    if(factor<0.or..not.ieee_is_finite(factor))then
-       call clean_stop;return
+    if(status/=0)error stop 'CHIMES carrier nuclear sum failed'
+    derive_only=.false.
+    if(present(mixed_flux))derive_only=mixed_flux
+    factor=1d0
+    if(.not.derive_only)then
+       mass=values(1)
+       if(present(target_mass))mass=target_mass
+       total=sum(elements*mass_number)+sum(values(idust_bins:idust_bins+3))
+       if(dust_iron_enabled())total=total+sum(values(idust_iron:idust_iron+1))
+       if(dust_pah_enabled())total=total+sum(values(idust_pah:idust_pah+dust_pah_nstate()-1))
+       if(total==0)then
+          if(mass/=0)error stop 'CHIMES nonzero mass with zero carrier sum'
+          return
+       endif
+       factor=mass/total
+       if(factor<0.or..not.ieee_is_finite(factor))then
+          write(*,*)'CHIMES invalid carrier normalization: rank, mass, total, factor',myid,mass,total,factor
+          error stop 'CHIMES invalid carrier normalization'
+       endif
     endif
     values(ichimes:ichimes+chimes_ns-1)=factor*values(ichimes:ichimes+chimes_ns-1)
     values(idust:idust+10)=factor*values(idust:idust+10)
