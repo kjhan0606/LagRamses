@@ -2510,6 +2510,46 @@
       "sha256": "96630e1480f7afd20ef3c97caa83df1031629eca9958823405d080981062f7d6"
     }
   },
+  "mhd_chimes_mixed_carrier_reference": {
+    "status": "MHD_CHIMES_LLF_REFERENCE_SMOKE_PASS",
+    "job": 1768352,
+    "source_commit": "c12997b871291726825615bef63280321f47c642",
+    "elapsed": "00:04:52",
+    "mpi": 2,
+    "omp_per_rank": 4,
+    "scope": "Clean SOLVER=mhd, NVAR=190, CPU, M5, coadvected dust, CHIMES and source-active stellar feedback. A private program-entry relink lowers the LLF safety threshold to 1e-8; the initial B squared/pressure is 1e-2. This exercises the same mixed donor fix on the MHD path. Four coarse steps, no dumps; no new MHD production or divergence-convergence claim.",
+    "forced_safety_threshold": 1e-08,
+    "initial_B2_over_pressure": 0.01,
+    "stellar_accepted_counts": [
+      0,
+      64,
+      128,
+      192
+    ],
+    "max_relative_stellar_source_difference_vs_prior_hydro_fixture": 5.6605784691107083e-11,
+    "max_relative_photon_residual": 2.9940082223645113e-16,
+    "max_relative_energy_residual": 1.0783214624229987e-16,
+    "binary_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.mhd-chimes-llf-fallback-7c3oc00m/build.sha256",
+      "sha256": "72925012569afa0449f686ab8431f50ce603aea7911ecbeee3e4a9c09d7307ab"
+    },
+    "effective_namelist": {
+      "path": "/gpfs/kjhan/LRD_JWST/.mhd-chimes-llf-fallback-7c3oc00m/effective.nml",
+      "sha256": "4defc2ef8cd70bd7024f289c3b35d9e40c646d58516f251a9a67ab3a0370b24f"
+    },
+    "driver_source": {
+      "path": "/gpfs/kjhan/LRD_JWST/.mhd-chimes-llf-fallback-7c3oc00m/llf-driver.f90",
+      "sha256": "23d4b494e543790a9fefe09e4fcce1d4a937df12aeca9b82ebfb5e2fc6c021dd"
+    },
+    "run_log": {
+      "path": "/gpfs/kjhan/LRD_JWST/.mhd-chimes-llf-fallback-7c3oc00m/evolution/run.log",
+      "sha256": "3d624f0a858c8dc5f87c33c77801341086cb30f6d1040995d8b79f562b727821"
+    },
+    "launch_inventory": {
+      "path": "/gpfs/kjhan/LRD_JWST/.mhd-chimes-llf-fallback-7c3oc00m/launch.sha256",
+      "sha256": "0941e14dc29d560e2c77dc8aa76dea90bbf3b60be5f34d39160ab19e15e9223e"
+    }
+  },
   "clean_cpu_mixed_amr_restart": {
     "status": "CLEAN_MIXED_AMR_RESTART_AGREEMENT",
     "grammar_job": 1764377,
