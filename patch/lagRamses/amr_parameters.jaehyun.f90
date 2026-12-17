@@ -812,7 +812,8 @@ contains
     rar_birth_map_valid=.false.
     if(ic_refmap_fixed.or.ivar_refine/=18.or.filetype/='grafic'.or..not.poisson)return
     if(gpu_particle.or.gpu_poisson.or.gpu_fft.or.void_refine.or.void_web_refine)return
-    if(use_fdm.or.use_neutrino.or.sidm.or.use_mond.or.nrestart/=0)return
+    if(use_fdm.or.use_neutrino.or.sidm.or.use_mond)return
+    if(nrestart<0.or.(nrestart>0.and.informat/='hdf5'))return
     if(.not.all(ieee_is_finite([omega_b,omega_m,mass_cut_refine,var_cut_refine,rar_birth_cut])))return
     if(omega_b<=0._dp.or.omega_m<=omega_b)return
     if(var_cut_refine/=0.5_dp.or.rar_birth_cut<var_cut_refine)return

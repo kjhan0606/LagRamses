@@ -1,0 +1,3 @@
+Continue the full-physics LCDM Group 434 zoom from the verified z86 checkpoint using saved Hilbert ownership.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_fullphysics_restart_1767789/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1000000000 nstepmax=6
+No new output snapshots or backups. Free bytes=185781410856960; budget bytes=4294967296.

@@ -20,11 +20,13 @@ cmp "$0" <(git -C "$repo" show "$rev:$runner")
 parent=$base/runs/lcdm_g434_fullphysics_epoch_1767665
 (cd "$parent"; grep -Fxq LCDM_G434_FULLPHYSICS_MATCHED_EPOCH_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 case "$mode" in
-  gate) steps=6; target=1.1; budget=4294967296; policy='No new output snapshots or backups.';;
+  gate) build_id=${3:?completed birth restart build}; steps=6; target=1.1; budget=4294967296; policy='No new output snapshots or backups.';;
   target)
     gate=$base/runs/lcdm_g434_fullphysics_restart_${3:?completed full restart gate}
     (cd "$gate"; grep -Fxq LCDM_G434_FULLPHYSICS_RESTART_GATE_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     test "$(cat "$gate/parent_path.txt")" = "$parent"
+    build_id=${5:?completed birth restart build}
+    grep -Fxq "$build_id" "$gate/build_id.txt"
     qumond=$base/runs/qumond_g434_sources_${4:?verified QUMOND z66 job}
     (cd "$qumond"; grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
     qoutput=$(awk '$2 ~ /^output_[0-9]+\/data_[0-9]+[.]h5$/ {print substr($2,8,5)}' "$qumond/checkpoint.sha256")
@@ -35,6 +37,11 @@ case "$mode" in
     steps=128; budget=68719476736; policy='One new final HDF5 snapshot, estimated 25 to 35 GB, cap 64 GiB; no backups.';;
   *) exit 2;;
 esac
+[[ $build_id =~ ^[0-9]+$ ]]
+build=$base/builds/lcdm_g434_birth_restart_$build_id
+(cd "$build"; grep -Fxq LCDM_BIRTH_RESTART_RELINK_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+donor=$(cat "$build/donor_path.txt")
+cmp "$donor/ramses_final3d" "$parent/ramses_final3d"
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt "$((2*budget))"
 root=$base/runs/lcdm_g434_fullphysics_restart_${SLURM_JOB_ID:?}
@@ -46,8 +53,10 @@ printf '%s\n' "$rev" > revision.txt
 printf '%s\n' "$parent" > parent_path.txt
 printf '%s\n' "$mode" > mode.txt
 cp "$parent/executable_revision.txt" .
-cp "$parent/ramses_final3d" .
-grep '  ramses_final3d$' "$parent/inputs.sha256" | sha256sum --strict --status -c -
+printf '%s\n' "$build_id" > build_id.txt
+cp "$build/revision.txt" restart_patch_revision.txt
+cp "$build/ramses_final3d" .
+grep '  ramses_final3d$' "$build/artifacts.sha256" | sha256sum --strict --status -c -
 for level in 8 9 10 11 12; do ln -s "$parent/ic$level" "ic$level"; done
 ln -s "$parent/ssp" ssp
 mkdir output_00001
@@ -63,8 +72,8 @@ printf '%s\n' 'Continue the full-physics LCDM Group 434 zoom from the verified z
     "effective_namelist=$root/effective.nml noutput=1 aout=$target tout=1e100 foutput=fbackup=1000000000 nstepmax=$steps" \
     "$policy Free bytes=$free; budget bytes=$budget." > output_policy.txt
 cat output_policy.txt
-sha256sum job.sbatch revision.txt parent_path.txt mode.txt executable_revision.txt ramses_final3d effective.nml analyze_tree.py output_policy.txt \
-    "$parent/artifacts.sha256" "$parent/inputs.sha256" > inputs.sha256
+sha256sum job.sbatch revision.txt parent_path.txt mode.txt build_id.txt executable_revision.txt restart_patch_revision.txt ramses_final3d effective.nml analyze_tree.py output_policy.txt \
+    "$parent/artifacts.sha256" "$parent/inputs.sha256" "$build/artifacts.sha256" > inputs.sha256
 if [[ "$mode" == target ]]; then sha256sum "$gate/artifacts.sha256" "$qumond/checkpoint.sha256" "$qumond_info" >> inputs.sha256; fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -79,7 +88,7 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.d
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
 srun --mpi=pmi2 --cpu-bind=cores ./ramses_final3d effective.nml </dev/null > run.log 2>&1
-for marker in 'HDF5: streaming restore with saved Hilbert ownership' 'HDF5 AMR restore done.' 'HDF5 hydro restore done.' 'HDF5 poisson restore done.' 'HDF5 particle restore done.' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'RAR_SINK_TREE_APPEND_REBUILD_V1' 'Run completed'; do grep -Fq "$marker" run.log; done
+for marker in 'HDF5: streaming restore with saved Hilbert ownership' 'HDF5 AMR restore done.' 'HDF5 hydro restore done.' 'HDF5 poisson restore done.' 'HDF5 particle restore done.' 'RAR_BIRTH_TRACER_RESTORED_V1' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'RAR_SINK_TREE_APPEND_REBUILD_V1' 'Run completed'; do grep -Fq "$marker" run.log; done
 if grep -Eiq 'failed to converge|NaN/Inf detected|MPI_ABORT|ERROR:|FATAL:' run.log; then exit 1; fi
 shopt -s nullglob
 outputs=(output_[0-9]*)
@@ -87,7 +96,46 @@ backups=(backup_[0-9]*)
 test "${#backups[@]}" = 0
 test -L output_00001/data_00001.h5
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B analyze_tree.py . --ranks 8 --expected-cdm 75559226 > tree_summary.json
-products=()
+# Measure the actual saved tracer directly from the HDF5 leaf fields and
+# compare it to the native pre-evolution restore receipt.
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B - <<'PYTHON' > tracer_restore.json
+import h5py,json,re
+import numpy as np
+from pathlib import Path
+
+with h5py.File('output_00001/data_00001.h5','r') as data:
+    box=float(data['header'].attrs['boxlen'].item())
+    total=0.
+    low=np.inf
+    high=-np.inf
+    for level in range(8,14):
+        key=f'level_{level}'
+        if key not in data['hydro']:
+            continue
+        hydro=data['hydro'][key]
+        flags=data['amr'][key]['son_flag']
+        for first in range(0,len(flags),524288):
+            sl=slice(first,min(first+524288,len(flags)))
+            leaf=flags[sl]==0
+            mass=hydro['uold_18'][sl][leaf]
+            density=hydro['uold_1'][sl][leaf]
+            if not len(mass):
+                continue
+            fractions=mass/density
+            if not np.isfinite(fractions).all() or np.any(density<=0):
+                raise ValueError('Invalid saved tracer state')
+            total+=float(mass.sum())*(box/2.**level)**3
+            low=min(low,float(fractions.min()))
+            high=max(high,float(fractions.max()))
+log=Path('run.log').read_text()
+lines=[row.split('RAR_BIRTH_TRACER_RESTORED_V1',1)[1].split() for row in log.splitlines() if 'RAR_BIRTH_TRACER_RESTORED_V1' in row]
+if len(lines)!=1 or len(lines[0])!=3:
+    raise ValueError('Missing unique native tracer restore receipt')
+native=list(map(float,lines[0]))
+np.testing.assert_allclose(native,[total,low,high],rtol=1.e-8,atol=1.e-12)
+print(json.dumps(dict(saved_tracer_mass=total,saved_fraction_range=[low,high],native=native),indent=2))
+PYTHON
+products=(tracer_restore.json)
 if [[ "$mode" == gate ]]; then
     test "${#outputs[@]}" = 1
     grep -Eq 'Main step=[[:space:]]*6 ' run.log

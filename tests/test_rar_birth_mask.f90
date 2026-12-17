@@ -28,7 +28,7 @@ program test_rar_birth_mask
   bondi=.true.
   block
     use amr_parameters, only: rar_adaptive_birth,initfile,poisson,filetype,gpu_particle, &
-         var_cut_refine,m_refine,mass_cut_refine,omega_b,omega_m,void_web_refine,nrestart
+         var_cut_refine,m_refine,mass_cut_refine,omega_b,omega_m,void_web_refine,nrestart,informat
     real(dp)::gas(5,18),mass
     logical::stars(5),seeds(5)
     if(rar_adaptive_birth)error stop 101
@@ -76,7 +76,10 @@ program test_rar_birth_mask
     nrestart=1
     call check_birth(ok,7)
     if(ok)error stop 112
-    nrestart=0
+    informat='hdf5'
+    call check_birth(ok,7)
+    if(.not.ok)error stop 122
+    informat='original'; nrestart=0
     var_cut_refine=.4_dp
     call check_birth(ok,7)
     if(ok)error stop 118

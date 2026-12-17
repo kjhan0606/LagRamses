@@ -1,0 +1,74 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =    8 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 12/16/26-06:34:07
+ patch dir    = ../patch/lagRamses
+ remote repo  = /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+ local branch = HEAD
+ last commit  = 8e0319abfdea32c20414e68d004b35db7141b0ae-dirty
+  
+Radiation transport selector: none
+ Fine MG max iterations = 100
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3228 (nvar= 18)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Memory balance particle placement: exact linked-list mode
+ Particle-tree rebuild: exact remove/add path
+ Stellar feedback mode: channel_resolved
+ Stellar IMF id: 1
+ Stellar population model id: 2
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   6.0000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: user_selected_model_v1
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar source: USER_SELECTED_MODEL, not an automatic physical approval
+ High-mass history: ssp/history.nml
+ Cooling method: original (RAMSES solve_cooling)
+ Original cooling varmax =    4.0000000E+00
+ Hydro var indices:
+    imetal  =            6
+    ichem   =            7
+ ERROR: invalid RAR birth map, level, cut, physics or tracer layout
+ Sink parameters: create_sinks=T accretion_scheme=bondi bondi=T
+Physics switches: Haardt-Madau UV=T J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ Too many errors in the namelist
+ Aborting...
+ --------------------------------------------------------------------
+
+     minimum       average       maximum  standard dev        std/av       %   rmn   rmx  TIMER
+       0.000     100.0    TOTAL

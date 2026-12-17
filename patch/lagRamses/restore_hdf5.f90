@@ -1462,6 +1462,7 @@ subroutine restore_hydro_hdf5()
   use hydro_parameters, only: idust, idust_energy
 #endif
   use ramses_hdf5_io
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   ! varcpu variables now in amr_commons
 #include "amr_index.h"
   implicit none
@@ -1487,6 +1488,8 @@ subroutine restore_hydro_hdf5()
   integer :: n_chunk_grids, igrid_w, j
   integer, allocatable :: chunk_igrids(:), chunk_fidx_offset(:)
   integer(i8b) :: i_global
+  integer :: cell, g, tracer_errors
+  real(dp) :: cell_volume, tracer_mass, tracer_min, tracer_max, fraction
 
   call title(nrestart, nchar)
   h5filename = 'output_'//trim(nchar)//'/data_'//trim(nchar)//'.h5'
@@ -1559,6 +1562,10 @@ subroutine restore_hydro_hdf5()
 #endif
   call hdf5_close_group(hdr_grp_id)
 
+  if(rar_adaptive_birth.and.(nvar_file/=18.or.nvar/=18))then
+     if(myid==1)write(*,*) 'ERROR: adaptive RAR birth restart requires the saved slot-18 layout'
+     call hdf5_restart_abort
+  endif
   if(nvar_file /= nvar) then
      if(myid==1) write(*,*) 'WARNING: HDF5 nvar mismatch, file=', nvar_file, ' expected=', nvar
   end if
@@ -1584,9 +1591,22 @@ subroutine restore_hydro_hdf5()
            integer :: h5err
            logical :: grp_exists
            call h5lexists_f(hdf5_file_id, trim(grp_name), grp_exists, h5err)
-           if(.not. grp_exists .or. h5err /= 0) cycle
+           if(.not. grp_exists .or. h5err /= 0)then
+              if(rar_adaptive_birth)call hdf5_restart_abort
+              cycle
+           endif
            call h5gopen_f(hdf5_file_id, trim(grp_name), lvl_grp_id, h5err)
-           if(h5err /= 0) cycle
+           if(h5err /= 0)then
+              if(rar_adaptive_birth)call hdf5_restart_abort
+              cycle
+           endif
+           if(rar_adaptive_birth)then
+              call h5lexists_f(lvl_grp_id,'uold_18',grp_exists,h5err)
+              if(.not.grp_exists.or.h5err/=0)then
+                 if(myid==1)write(*,*) 'ERROR: missing saved RAR birth tracer at level ',ilevel
+                 call hdf5_restart_abort
+              endif
+           endif
         end block
 
         ngrid_file_lvl = varcpu_ngrid_file(ilevel)
@@ -1667,9 +1687,22 @@ subroutine restore_hydro_hdf5()
            integer :: h5err
            logical :: grp_exists
            call h5lexists_f(hdf5_file_id, trim(grp_name), grp_exists, h5err)
-           if(.not. grp_exists .or. h5err /= 0) cycle
+           if(.not. grp_exists .or. h5err /= 0)then
+              if(rar_adaptive_birth)call hdf5_restart_abort
+              cycle
+           endif
            call h5gopen_f(hdf5_file_id, trim(grp_name), lvl_grp_id, h5err)
-           if(h5err /= 0) cycle
+           if(h5err /= 0)then
+              if(rar_adaptive_birth)call hdf5_restart_abort
+              cycle
+           endif
+           if(rar_adaptive_birth)then
+              call h5lexists_f(lvl_grp_id,'uold_18',grp_exists,h5err)
+              if(.not.grp_exists.or.h5err/=0)then
+                 if(myid==1)write(*,*) 'ERROR: missing saved RAR birth tracer at level ',ilevel
+                 call hdf5_restart_abort
+              endif
+           endif
         end block
 
         if(ngrid_loc > 0) then
@@ -1715,6 +1748,40 @@ subroutine restore_hydro_hdf5()
      end do
   end do
 
+  if(rar_adaptive_birth)then
+     ! Verify the restored conserved scalar over the actual owned leaf cells.
+     ! Keep the transported scalar unchanged, including numerical overshoots.
+     tracer_mass=0d0;tracer_min=huge(1d0);tracer_max=-huge(1d0);tracer_errors=0
+     do ilevel=levelmin,nlevelmax
+        cell_volume=(boxlen/dble(icoarse_max-icoarse_min+1)*0.5d0**ilevel)**ndim
+        do g=1,active(ilevel)%ngrid
+           igrid=active(ilevel)%igrid(g)
+           do ind=1,twotondim
+              cell=ICELL_OF(igrid,ind)
+              if(son(cell)>0)cycle
+              if(.not.ieee_is_finite(uold(cell,1)).or..not.ieee_is_finite(uold(cell,18)).or.uold(cell,1)<=0d0)then
+                 tracer_errors=tracer_errors+1
+                 cycle
+              endif
+              fraction=uold(cell,18)/uold(cell,1)
+              if(.not.ieee_is_finite(fraction))tracer_errors=tracer_errors+1
+              tracer_mass=tracer_mass+uold(cell,18)*cell_volume
+              tracer_min=min(tracer_min,fraction);tracer_max=max(tracer_max,fraction)
+           enddo
+        enddo
+     enddo
+#ifndef WITHOUTMPI
+     call MPI_Allreduce(MPI_IN_PLACE,tracer_mass,1,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+     call MPI_Allreduce(MPI_IN_PLACE,tracer_min,1,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
+     call MPI_Allreduce(MPI_IN_PLACE,tracer_max,1,MPI_DOUBLE_PRECISION,MPI_MAX,MPI_COMM_WORLD,info)
+     call MPI_Allreduce(MPI_IN_PLACE,tracer_errors,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#endif
+     if(tracer_errors/=0.or..not.ieee_is_finite(tracer_mass))then
+        if(myid==1)write(*,*) 'ERROR: invalid restored adaptive RAR birth tracer'
+        call hdf5_restart_abort
+     endif
+     if(myid==1)write(*,'(A,3(1X,ES24.16E3))') 'RAR_BIRTH_TRACER_RESTORED_V1',tracer_mass,tracer_min,tracer_max
+  endif
   if(myid==1) write(*,*) 'HDF5 hydro restore done.'
 
 end subroutine restore_hydro_hdf5

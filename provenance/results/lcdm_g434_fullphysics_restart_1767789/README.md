@@ -1,0 +1,5 @@
+# Full-physics LCDM restart rejected by the existing birth mask admission
+
+Grammar job 1767789 stopped before evolution. The current adaptive RAR birth-map validator requires `nrestart=0`, even when the original checkpoint includes the same conserved slot-18 mask and the identical physical birth-selection deck. No new snapshot or backup was written. The dependent matched z66 task was cancelled.
+
+The correction retains the original mass, level, metallicity and chemistry layout requirements, admits HDF5 restart input, and requires the saved slot-18 dataset on every active level. The restart reports the restored total tracer mass and fraction range over owned leaf cells. The verification runner compares those quantities directly with the original HDF5 tracer and density fields. The original unmodified legacy restart input remains rejected. The existing birth-mask unit regression verifies both the rejected legacy format and admitted HDF5 format. Only the parameter and HDF5 restore objects are relinked against the original verified full-physics executable.
