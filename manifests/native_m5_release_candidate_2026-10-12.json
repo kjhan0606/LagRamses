@@ -3140,6 +3140,33 @@
             },
             "interpretation": "Both continuation results pass the existing normalized moment criterion. The angular differences quantify near-boundary ill-conditioning. The extremely small outside-support entropy contribution is not a total finite-precision error bound. This local comparison does not establish the spatially resolved H II integration."
           },
+          "first_stellar_source_commit": {
+            "status": "FIRST_ACTUAL_STELLAR_SOURCE_LEVEL5_M5_COMMITTED",
+            "grammar_job": 1771545,
+            "source_commit": "9a0b2b784e7095306dd191ed131e0f25c40c8fa9",
+            "physical_age_at_start_kyr": 4.17436,
+            "transport_substeps": 52,
+            "transport_wall_seconds": 13810.446,
+            "accepted_stars": 1,
+            "source_photons": 1.4984357289963e+60,
+            "source_energy_erg": 4.7503725109663e+48,
+            "relative_photon_budget_residual": 1.2295025644996946e-15,
+            "relative_energy_budget_residual": 1.372544893989351e-15,
+            "maximum_xHII": 0.00090617020676195,
+            "log_excerpt": {
+              "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-dual-continuation-2po0F1KY/first-stellar-M5-commit.log",
+              "sha256": "8a533aea2af0d1139bff2ef55a4dc63bdea0d88b32d2738f163f8b819afc0dbd"
+            },
+            "spatial_resolution_assessment": {
+              "core_nH_cm3": 300,
+              "cell_pc": 1.5,
+              "reference_T_K": 10000,
+              "case_b_cm3_s": 2.59e-13,
+              "ionizing_rate_upper_bound_per_s_from_all_emitted_energy": 3.300693284618342e+48,
+              "stromgren_radius_upper_bound_pc_at_core_density": 1.0478703461634369,
+              "interpretation": "Even the optimistic energy-limited hydrogen-ionizing rate implies an equilibrium Str\u00f6mgren radius smaller than one finest cell at the initial core density. The actual ionizing rate is smaller. This source-active step verifies coupling and conservation; it does not resolve the ionized morphology. The equilibrium estimate assumes uniform ionized hydrogen at 10^4 K."
+            }
+          },
           "scope": "Four actual source-bearing AMR targets and existing host dispatch policy passed; continuation of the spatially resolved, source-bearing H II cloud is still required."
         },
           "status": "CLEAN_CLOUD_RUN_REJECTED_AT_LATER_FEASIBLE_M5_TARGET",
