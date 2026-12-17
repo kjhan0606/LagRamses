@@ -1,0 +1,43 @@
+{
+  "definition": "Unpadded periodic axis-aligned bounding box of entire 3R200c parent cells represented on a level-12 grid, assuming one rectangular array for each of 12 float32 fields.",
+  "scope": "Geometric lower bound for full-cell coverage, not MUSIC prediction or safe resource request. Excludes ellipsoid expansion, padding, coarse levels, FFT work arrays, noise caches, metadata and RAMSES snapshots. A center-only mask need not cover full cells.",
+  "reference_group434_measured_ic_and_work_bytes": 26501272945,
+  "rows": [
+    {
+      "group_id": 434,
+      "traced_cells": 2196,
+      "minimum_box_level12_nx": 304,
+      "minimum_box_level12_ny": 448,
+      "minimum_box_level12_nz": 272,
+      "minimum_box_cells": 37044224,
+      "minimum_12_float32_fields_gib": 1.656005859375
+    },
+    {
+      "group_id": 503,
+      "traced_cells": 4296,
+      "minimum_box_level12_nx": 1168,
+      "minimum_box_level12_ny": 1520,
+      "minimum_box_level12_nz": 672,
+      "minimum_box_cells": 1193041920,
+      "minimum_12_float32_fields_gib": 53.3331298828125
+    },
+    {
+      "group_id": 487,
+      "traced_cells": 2563,
+      "minimum_box_level12_nx": 848,
+      "minimum_box_level12_ny": 1552,
+      "minimum_box_level12_nz": 352,
+      "minimum_box_cells": 463265792,
+      "minimum_12_float32_fields_gib": 20.7095947265625
+    },
+    {
+      "group_id": 498,
+      "traced_cells": 1961,
+      "minimum_box_level12_nx": 784,
+      "minimum_box_level12_ny": 928,
+      "minimum_box_level12_nz": 480,
+      "minimum_box_cells": 349224960,
+      "minimum_12_float32_fields_gib": 15.611572265625
+    }
+  ]
+}
