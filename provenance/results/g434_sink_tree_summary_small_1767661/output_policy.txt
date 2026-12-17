@@ -1,0 +1,2 @@
+Same small eight-rank CDM+gas+loaded-BH fixture twice, one accepted step, exact and aggregate tree audits.
+No snapshots or backups expected. Effective namelists in exact/ and summary/.

@@ -1,0 +1,3 @@
+# Native oct-owner audit and exact small fixture
+
+Grammar build 1767659 and small eight-rank gate 1767661 completed. The aggregate and exact reference agree for every native rebuild, with 3069 particles at the first and 3107 at the second. The after-rebuild inventories contain zero below-base, remote-list, outside-grid, refined-cell, point-map, leaf-map, leaf-centre and actual father-map mismatches. The prior exact native identity audit and conservation criteria remain active. The full 75,559,226-CDM-particle gate 1767663 is running, and the z86 evolution 1767665 depends on its success. The small fixture alone cannot determine whether the seven earlier leaf-map differences are valid local octs.

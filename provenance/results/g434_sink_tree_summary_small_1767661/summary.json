@@ -1,0 +1,158 @@
+{
+  "records": [
+    {
+      "sequence": 1,
+      "stage": "after",
+      "count": 3069,
+      "fingerprint": [
+        2076674221,
+        1119356367
+      ],
+      "minimum_rank_count": 213,
+      "maximum_rank_count": 657,
+      "categories": {
+        "cdm": 960,
+        "star": 0,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.843486675482037,
+      "momentum": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "periodic_position_moment": [
+        0.42174333805352254,
+        0.42174333805352254,
+        0.4217433380535225
+      ],
+      "domain_mismatch_details": []
+    },
+    {
+      "sequence": 1,
+      "stage": "before",
+      "count": 3069,
+      "fingerprint": [
+        2076674221,
+        1119356367
+      ],
+      "minimum_rank_count": 120,
+      "maximum_rank_count": 2229,
+      "categories": {
+        "cdm": 960,
+        "star": 0,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8434866754820373,
+      "momentum": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "periodic_position_moment": [
+        0.4217433380535233,
+        0.42174333805352354,
+        0.42174333805352315
+      ]
+    },
+    {
+      "sequence": 2,
+      "stage": "after",
+      "count": 3107,
+      "fingerprint": [
+        1711392189,
+        39582021
+      ],
+      "minimum_rank_count": 213,
+      "maximum_rank_count": 668,
+      "categories": {
+        "cdm": 960,
+        "star": 38,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8436318782826151,
+      "momentum": [
+        2.254391662250865e-07,
+        2.3075761826841783e-07,
+        2.296774526830624e-07
+      ],
+      "periodic_position_moment": [
+        0.4218124033097762,
+        0.4218336622811424,
+        0.42182172126135803
+      ],
+      "domain_mismatch_details": []
+    },
+    {
+      "sequence": 2,
+      "stage": "before",
+      "count": 3107,
+      "fingerprint": [
+        1711392189,
+        39582021
+      ],
+      "minimum_rank_count": 120,
+      "maximum_rank_count": 2240,
+      "categories": {
+        "cdm": 960,
+        "star": 38,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8436318782826154,
+      "momentum": [
+        2.254391662250867e-07,
+        2.3075761826841778e-07,
+        2.296774526830625e-07
+      ],
+      "periodic_position_moment": [
+        0.4218124033097763,
+        0.42183366228114105,
+        0.4218217212613567
+      ]
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "exact_reference_checked": true,
+  "fingerprint_scope": "Two modular nonlinear aggregate hashes of non-position particle state; not an exact global identity enumeration"
+}
