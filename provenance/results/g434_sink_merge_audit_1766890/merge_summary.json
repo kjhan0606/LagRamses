@@ -1,0 +1,26 @@
+{
+  "r1_old": {
+    "sink_clouds_by_id": {
+      "-1": 2109
+    },
+    "post_merge_cloud_mass": 2.0000000000000004e-08
+  },
+  "r1_new": {
+    "sink_clouds_by_id": {
+      "-1": 2109
+    },
+    "post_merge_cloud_mass": 2.0000000000000004e-08
+  },
+  "r8_old": {
+    "sink_clouds_by_id": {
+      "-1": 2109
+    },
+    "post_merge_cloud_mass": 2.0000000000000004e-08
+  },
+  "r8_new": {
+    "sink_clouds_by_id": {
+      "-1": 2109
+    },
+    "post_merge_cloud_mass": 2.0000000000000004e-08
+  }
+}
