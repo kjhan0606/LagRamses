@@ -1,0 +1,3 @@
+Reanalyse archived DDO 52 accelerations and already accessed public speeds.
+No simulation, new observed data, snapshots or backups. Output is a small JSON and log.
+free_bytes=184098790309888
