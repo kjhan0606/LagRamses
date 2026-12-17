@@ -1,0 +1,3 @@
+FDM L8 all-HJM density and unwrapped action, quantum pressure enabled, gate. Same z99 common phases as the resolved L9 wave. Early adiabatic gas-only hydro control, no stars or black holes.
+No output or backup dumps.
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_hjm_parent_1767610/effective.nml free_bytes=185933697646592 budget_bytes=1073741824

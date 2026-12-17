@@ -1,0 +1,3 @@
+# Uniform cosmological HJM timestep gate
+
+Grammar build 1767608 and gate 1767610 completed with the corrected uniform no-PIC timestep path. The HJM and hydro clocks each advance 0.0017817397024916283 in native supercomoving time, with zero mismatches. The maximum FDM mass error is 1.4041321438895693e-9 and the gas mass error is zero at the precision of the native diagnostic. The native gate writes no snapshots or backups. The earlier zero-time HJM failure is retained under job 1767580. The matched z95 run is job 1767621 and uses the same verified build and initial phases, with one final HDF5 snapshot.
