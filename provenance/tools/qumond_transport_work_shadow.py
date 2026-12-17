@@ -2,10 +2,14 @@
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 MARKER = 'RAR_QUMOND_WORK_SHADOW_V1'
 CELL = 'RAR_QUMOND_WORK_SHADOW_CELL_V1'
+SCHEDULER_CANCEL = re.compile(
+    r'slurmstepd-[A-Za-z0-9_.-]+: error: \*\*\* STEP [0-9]+\.[0-9]+ ON \S+ CANCELLED AT .+ \*\*\*'
+)
 
 
 def measure(root, mode, exit_code, start, steps):
@@ -15,6 +19,8 @@ def measure(root, mode, exit_code, start, steps):
     logs = [root/f'rank_{rank}.log' for rank in range(16)]
     expected_abort = False
     unrelated_failure = False
+    mpi_abort = False
+    scheduler_cancellations = []
     for log in logs:
         for line in log.read_text(errors='replace').splitlines():
             if MARKER in line:
@@ -47,11 +53,16 @@ def measure(root, mode, exit_code, start, steps):
                                   floor_energy=data[6], energy0=data[7], energyf=data[8], impulse=data[9:]))
             if 'nonpositive raw evolving gas internal energy' in line:
                 expected_abort = True
+            if 'application called MPI_Abort' in line:
+                mpi_abort = True
             if any(marker in line.lower() for marker in ('error:', 'fatal:', 'failed to converge',
                                                           'did not converge', 'nan/inf detected')):
-                # The intentional native thermal rejection is reported separately.
-                if 'nonpositive raw evolving gas internal energy' not in line:
+                if SCHEDULER_CANCEL.fullmatch(line.strip()):
+                    scheduler_cancellations.append(line.strip())
+                elif 'nonpositive raw evolving gas internal energy' not in line:
                     unrelated_failure = True
+    if scheduler_cancellations and not (mode == 'replay' and exit_code and expected_abort and mpi_abort):
+        unrelated_failure = True
     if not rows or unrelated_failure:
         raise ValueError('Missing diagnostic or unrelated numerical failure')
     summaries = []
@@ -80,7 +91,8 @@ def measure(root, mode, exit_code, start, steps):
     elif exit_code and not expected_abort:
         raise ValueError('Replay stopped for an unclassified reason')
     status = 'native_negative_energy_reproduced' if expected_abort else 'completed_without_native_negative_energy'
-    return dict(mode=mode, status=status, native_exit_code=exit_code, steps=summaries, sampled_cells=cells)
+    return dict(mode=mode, status=status, native_exit_code=exit_code, mpi_abort_observed=mpi_abort,
+                scheduler_cancellations=scheduler_cancellations, steps=summaries, sampled_cells=cells)
 
 
 if __name__ == '__main__':
