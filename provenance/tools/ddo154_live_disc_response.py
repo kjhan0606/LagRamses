@@ -1,15 +1,15 @@
 """Measure the native live-gas response with common radial bins in DDO 154."""
 import csv
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import map_coordinates
 
-from analyze_qumond_spherical_reference import (read_uniform_gravity_fields,
-                                                  periodic_poisson,fourth_order_force)
+from analyze_qumond_spherical_reference import fourth_order_force
 from ddo154_live_qumond_seed import (read_grafic,stellar_density,UNIT_L,UNIT_T,
-                                      UNIT_V,KPC_CM,RHO_UNIT,BOX_KPC,verify)
+                                      UNIT_V,RHO_UNIT,BOX_KPC,verify,fast_poisson)
 
 
 def inward_samples(force,radii,n):
@@ -26,14 +26,13 @@ def inward_samples(force,radii,n):
 
 def main():
     snapshot=Path("output_00001/data_00001.h5")
-    verify(snapshot)
+    workers=int(os.environ.get("SLURM_CPUS_PER_TASK", "1"))
+    gas,force=verify(snapshot,workers)
     seed=json.loads(Path("seed.json").read_text())
     check=json.loads(Path("verified.json").read_text())
     if not 20.<=check["time_myr"]<=21.:
         raise RuntimeError("Native run did not reach the registered physical endpoint")
     n=seed["mesh"]
-    gas,_,_,_=read_uniform_gravity_fields(snapshot,tuple(f"uold_{i}" for i in range(1,6)),group="hydro")
-    force,_,_,_=read_uniform_gravity_fields(snapshot,("f_1","f_2","f_3"))
     initial=[read_grafic(Path("ic")/f"ic_{f}",n) for f in ("d","u","v","w")]
     x=(np.arange(n)+.5)*BOX_KPC/n-BOX_KPC/2.
     xx,yy=np.meshgrid(x,x,indexing="ij")
@@ -41,7 +40,7 @@ def main():
     azimuth_rotation=lambda vx,vy: (-vx*yy[:,:,None]+vy*xx[:,:,None])/R[:,:,None]
     radial_motion=lambda vx,vy: (vx*xx[:,:,None]+vy*yy[:,:,None])/R[:,:,None]
     radius=np.loadtxt("iorio.txt",usecols=0)*4.04*1000.*np.pi/648000.
-    bar=fourth_order_force(periodic_poisson(gas[0]+stellar_density(n,seed),1./n),1./n)
+    bar=fourth_order_force(fast_poisson(gas[0]+stellar_density(n,seed),1./n,workers),1./n)
     gbar=inward_samples(bar,radius,n)*UNIT_L/UNIT_T**2
     total=inward_samples(force,radius,n)*UNIT_L/UNIT_T**2
     dx=BOX_KPC/n

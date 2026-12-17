@@ -1,0 +1,5 @@
+# Independent verification of the native 256 cubed QUMOND gas first step
+
+Grammar job 1766999 completed the lagRamses simulation and saved one 3,585,642,944-byte HDF5 snapshot, but the original postprocessing hit its 35-minute time limit. The conditional verification-only job 1767091 completed in 17 seconds using the existing snapshot and the optimized uniform-cell mapping and parallel FFTs. No new simulation or snapshot was required.
+
+At 0.0620712 Myr the relative gas mass error is zero and the density L1 change is 2.2079e-4. The initial periodic QUMOND reference and native saved force agree to relative L2 error 1.77034e-12. Recomputing the reference on the evolved gas density gives a difference of 1.05213e-5. Density and internal energy are positive. The archived verification receipt pins the original snapshot, run log, input manifest and verifier source in the GPFS directories. This verifies initialization on the 256 cubed grid. The 20 Myr thickness response requires a separate timed evolution from the same initial conditions.

@@ -343,6 +343,7 @@ def verify(snapshot,workers=1):
                 force_relative_L2_errors=errors)
     Path("verified.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     print(result)
+    return gas, actual
 
 
 if __name__=="__main__":
