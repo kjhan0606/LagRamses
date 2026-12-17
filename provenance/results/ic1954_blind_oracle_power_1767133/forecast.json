@@ -1,0 +1,195 @@
+{
+  "input_sha256": "6a94c3dd26ca186c375f31d579ce5ff9937665f888e465e0720b0d7fdebc8ee7",
+  "radii_arcsec": [
+    40.0,
+    72.0,
+    104.0
+  ],
+  "alpha": 0.05,
+  "test": "oracle one-sided Gaussian, QUMOND versus one feasible DC14 pair, common free offset and slope",
+  "assumptions": [
+    "no observed velocities read",
+    "independent unbiased equal Gaussian errors on three force-equivalent speeds",
+    "candidate-specific sign known in advance",
+    "exactly one fixed candidate pair",
+    "offset and slope unrestricted",
+    "no uncertainty in baryons, pressure support, distance, orientation or numerical force"
+  ],
+  "interpretation": "A feasible halo pair bounds worst-case power from above for its associated QUMOND case. Positive sampled gaps do not lower-bound model separation. They are not measured errors or calibrated full-cube power.",
+  "per_case": [
+    {
+      "scope": "all_sources",
+      "geometry": null,
+      "signed_bend_difference_kms": 0.0,
+      "feasible_candidate_half_bend_difference_kms": 0.0,
+      "max_oracle_power_at_alpha_0p05": {
+        "0.25": 0.050000000000000155,
+        "0.5": 0.050000000000000155,
+        "1.0": 0.050000000000000155,
+        "2.0": 0.050000000000000155
+      },
+      "independent_equal_sigma_kms_for_90pct_oracle_power": 0.0,
+      "q_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      }
+    },
+    {
+      "scope": "identical_source",
+      "geometry": null,
+      "signed_bend_difference_kms": 1.169421175161716,
+      "feasible_candidate_half_bend_difference_kms": 0.584710587580858,
+      "max_oracle_power_at_alpha_0p05": {
+        "0.25": 0.9851646945238195,
+        "0.5": 0.6044194470125546,
+        "1.0": 0.24508915881921944,
+        "2.0": 0.12151647748209515
+      },
+      "independent_equal_sigma_kms_for_90pct_oracle_power": 0.32628030924507945,
+      "q_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      }
+    },
+    {
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "signed_bend_difference_kms": 1.1828510083967814,
+      "feasible_candidate_half_bend_difference_kms": 0.5914255041983907,
+      "max_oracle_power_at_alpha_0p05": {
+        "0.25": 0.9867335434222788,
+        "0.5": 0.6128419918420701,
+        "1.0": 0.24854997899606834,
+        "2.0": 0.12262652182738543
+      },
+      "independent_equal_sigma_kms_for_90pct_oracle_power": 0.33002736824667567,
+      "q_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      }
+    },
+    {
+      "scope": "fixed_geometry",
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "signed_bend_difference_kms": 0.9290762432038946,
+      "feasible_candidate_half_bend_difference_kms": 0.46453812160194374,
+      "max_oracle_power_at_alpha_0p05": {
+        "0.25": 0.9176591146585855,
+        "0.5": 0.4492017125752811,
+        "1.0": 0.18773708921649424,
+        "2.0": 0.10283535608074312
+      },
+      "independent_equal_sigma_kms_for_90pct_oracle_power": 0.25922164775484163,
+      "q_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "s4g",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      }
+    },
+    {
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "signed_bend_difference_kms": 1.1733144372965683,
+      "feasible_candidate_half_bend_difference_kms": 0.5866572186482841,
+      "max_oracle_power_at_alpha_0p05": {
+        "0.25": 0.9856351345752272,
+        "0.5": 0.6068663294939285,
+        "1.0": 0.2460897631564306,
+        "2.0": 0.12183754598213292
+      },
+      "independent_equal_sigma_kms_for_90pct_oracle_power": 0.3273665686700946,
+      "q_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 256,
+        "co_factor": 1.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "hi_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      }
+    },
+    {
+      "scope": "fixed_geometry",
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "signed_bend_difference_kms": 0.9376017314004486,
+      "feasible_candidate_half_bend_difference_kms": 0.4688008657002207,
+      "max_oracle_power_at_alpha_0p05": {
+        "0.25": 0.9218083447628749,
+        "0.5": 0.4547154465857083,
+        "1.0": 0.18961795765353107,
+        "2.0": 0.10346012236461488
+      },
+      "independent_equal_sigma_kms_for_90pct_oracle_power": 0.26160034499781937,
+      "q_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 0.0,
+        "box_kpc": 64.0
+      },
+      "halo_source": {
+        "origin": "survey",
+        "geometry": "infrared_geometry",
+        "mesh": 512,
+        "co_factor": 2.0,
+        "box_kpc": 64.0
+      }
+    }
+  ]
+}
