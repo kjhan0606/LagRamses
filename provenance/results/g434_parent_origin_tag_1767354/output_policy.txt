@@ -1,0 +1,5 @@
+Origin tag on the independent fixed 256 cubed QUMOND parent. Mode gate, original density and velocity fields.
+Reserved passive scalar slot 18 marks a sphere of four parent cells around the strongest initial peak.
+Stellar and cooling channels unchanged. Sink, AGN, dust and ray tracing disabled on unresolved parent.
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Gate: no new dump. Target: one z49 dump, estimated 3.63 GB.
+Expected tracer file 67 MB; snapshot budget 536870912 bytes. Effective=/gpfs/kjhan/RAR_QUMOND/runs/g434_parent_origin_tag_1767354/effective.nml free=184233310027776

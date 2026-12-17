@@ -1,0 +1,18 @@
+{
+  "mode": "gate",
+  "steps": 2,
+  "aexp": 0.01003788240375011,
+  "leaves": 16777216,
+  "time_start": -76.8464181093036,
+  "time_final": -76.6764181093036,
+  "min_dt": 0.085,
+  "maximum_relative_residual": 1.159789440645498e-12,
+  "final_rms_force": 6.487110442998687e-07,
+  "gas_mass_code": 1.0000000242608,
+  "energy_code": 2.684478988992873e-11,
+  "stars": 0,
+  "sinks": 0,
+  "initial_tag_mass_code": 1.532424568696268e-05,
+  "final_tag_mass_code": 1.532424605874103e-05,
+  "maximum_relative_tag_mass_error": 2.4260793374253353e-08
+}
