@@ -1,0 +1,1 @@
+Read-only analytic cone bounds using the existing 512-grid NGC 2403 sampled antipodal force pairs at two previously selected radii. No new observational kinematic data, simulation snapshots or backups.

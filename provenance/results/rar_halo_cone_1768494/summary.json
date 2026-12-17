@@ -1,0 +1,38 @@
+{
+  "validation": {
+    "prolate_extremizers": 7,
+    "triaxial_interior_exterior_cases": 96,
+    "displaced_absolute_field_extremizers": 1
+  },
+  "observable": "Antipodal force difference divided by two, projected on meridional inward components",
+  "examples": [
+    {
+      "s_kpc": 3.49,
+      "R_kpc": 3.453997683844041,
+      "z_kpc": 0.5,
+      "antipodal_pair_count": 256,
+      "min_deflection_deg": 25.80202544143004,
+      "max_deflection_deg": 33.28664930559022,
+      "q_threshold_for_offset": {
+        "0.0": 0.47568801002341476,
+        "0.25": 0.5364022695001868,
+        "0.5": 0.6042635189065441,
+        "1.0": 0.7685480890597022
+      }
+    },
+    {
+      "s_kpc": 8.45,
+      "R_kpc": 8.435194129360628,
+      "z_kpc": 0.5,
+      "antipodal_pair_count": 256,
+      "min_deflection_deg": 15.042785694136843,
+      "max_deflection_deg": 21.54919683279039,
+      "q_threshold_for_offset": {
+        "0.0": 0.6495467327793065,
+        "0.25": 0.6817910625779087,
+        "0.5": 0.7156309153477245,
+        "1.0": 0.7886847719566221
+      }
+    }
+  ]
+}
