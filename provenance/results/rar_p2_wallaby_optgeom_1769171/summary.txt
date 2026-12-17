@@ -1,0 +1,7 @@
+WALLABY J100426-282638 profile_measured 73.71759540356592 0.9251966517058307 
+WALLABY J100539-282633 profile_measured 78.82685324490804 0.9994965485152628 
+WALLABY J123805-000137 profile_measured 74.12087889111429 0.9995468380015624 
+WALLABY J123911+004305 profile_measured 40.474068402638515 0.9996590334992196 
+WALLABY J124231+035729 profile_measured 47.087820058276456 0.9998355862699754 
+5 / 6 native optical sources have preliminary profiles
+No final galaxy eligibility assigned. Formal pixel errors omit correlated calibration and resampling noise.

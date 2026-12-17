@@ -1,0 +1,2 @@
+name,team_release,size_pixels,url,file,bytes,sha256,bricks,image_ivar_pairs,status,detail
+WALLABY J123407+023905,NGC 4636 TR1,3200,https://www.legacysurvey.org/viewer/fits-cutout?ra=188.531325934295&dec=2.65141506097047&layer=ls-dr10&bands=grz&pixscale=0.262&size=3200&subimage=1,WALLABY_J123407+023905_native_grz.fits,240834240,57beb5a22c8450eaf99c82cae80a10c390676fbcf682fd492ee5f0cf7c0d8de3,1883p025 1883p027 1886p025 1886p027,12,downloaded,
