@@ -2989,6 +2989,32 @@
         "driver_disposition": "Adopt the exact-vector-first approach; the existing running capture and other comparison runs continue. Do not repeat the synthetic probes or start an additional cloud calculation.",
         "review_limitation": "Reviewer reasoned from supplied numerical evidence because shell access was unavailable."
       },
+      "offline_normalized_feasibility": {
+        "status": "EXACT_BASIS_EXPORTED_PRIOR_REAL_TARGET_FEASIBILITY_CONFIRMED",
+        "basis_export_job": 1770171,
+        "scope": "Export the actual 36-component and 384-node quadrature using the native Fortran initializer. An independent nonnegative normalized witness reproduces each of the two previously retained stellar tail targets. The initial report serialization failed on an infinite optional trial residual; the corrected read-only analysis completed with the same basis and targets. No entropy solution or production fallback is inferred from feasibility alone.",
+        "prior_target_max_normalized_residuals": [
+          5.64110390344208e-16,
+          7.178231533483403e-16
+        ],
+        "full_support_witness_verified": [
+          false,
+          true
+        ],
+        "basis": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-exact-feasibility-6qft3vlm/basis.txt",
+          "sha256": "d63aad179a5fb7d25f9c6f1ad9d6e06aa9c9145020de66164a41cb584442a430"
+        },
+        "classifier": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-exact-feasibility-6qft3vlm/classify-verified.py",
+          "sha256": "eb6128ca1363ccfd9da93ddd5a5f2cddd50790c6da595455ba28a2eb47be655e"
+        },
+        "control_result": {
+          "path": "/gpfs/kjhan/LRD_JWST/.mn-exact-feasibility-6qft3vlm/control-verified.json",
+          "sha256": "89ed4b3b787788ee9d76d4d30df8ab051f7bb4d0334c3d3466de5fa0e4c83f16"
+        },
+        "exact_failure_target_status": "Await the already running full-vector capture 1770156 to classify its actual target."
+      },
       "cpu_failure_vector_diagnostic": {
         "grammar_job": 1770099,
         "status": "PASS",
