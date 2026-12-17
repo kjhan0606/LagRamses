@@ -1,0 +1,3 @@
+49 / 55 integrated H I maps downloaded
+2828160 bytes stored
+6 unavailable maps, see manifest.csv

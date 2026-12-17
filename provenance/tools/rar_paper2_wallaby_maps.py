@@ -31,6 +31,10 @@ def write_csv(path, rows):
 def locate(source, planes):
     name = source["name"].replace(" ", "_")
     release = source["team_release"].replace(" ", "_")
+    # CASDA's high-resolution NGC4808 catalogue uses a different
+    # spelling from the verified CADC source-data release identifier.
+    if release == "NGC4808_High-Res_TR1":
+        release = "NGC_4808_High-Res_TR1"
     suffix = f"/source_data_{release}"
     matched = [plane for plane in planes.get(name, [])
                if plane["obs_publisher_did"].endswith(suffix)]

@@ -1,0 +1,3 @@
+# DR2 12-arcsec imaging audit
+
+Grammar job 1769277 downloaded 49 of 55 registered high-resolution moment-zero images (2,828,160 bytes) and measured all retrieved maps. Six sources were unavailable because the catalogue spelling `NGC4808 High-Res TR1` differs from the CADC product path `NGC_4808_High-Res_TR1`. A bounded retry will use that verified spelling variant. Forty-four of 49 measured sources exceed six actual beam widths in the face-on projected support diagnostic, including 38 with quality flag zero. Twenty-five of 49 exceed twelve beam widths. The face-on span is a permissive imaging diagnostic. Optical geometry, brightness profile, beam convolution and the independence audit decide eligibility. No kinematic maps or spectra were downloaded.

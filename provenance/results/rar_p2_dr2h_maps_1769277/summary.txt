@@ -1,0 +1,9 @@
+{'measured': 49, 'unavailable': 6}
+mask_span_beams 47 / 49 projected diagnostic >= 6
+raw_span_i35_beams 44 / 49 projected diagnostic >= 6
+corrected_span_i0_beams 44 / 49 projected diagnostic >= 6
+corrected_span_i35_beams 44 / 49 projected diagnostic >= 6
+corrected_span_i75_beams 43 / 49 projected diagnostic >= 6
+Flux calibration scale range 1.0 1.0
+Map/catalogue flux ratio range 0.8486898399947578 1.1323990339956418
+No galaxy has been assigned final eligibility by this diagnostic.
