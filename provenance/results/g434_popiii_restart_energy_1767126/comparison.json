@@ -1,0 +1,636 @@
+{
+  "header": {
+    "aexp": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "time": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "nstep": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "nstep_coarse": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "mass_sph": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "dtold": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "dtnew": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "aexp_old": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "epot_tot_int": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "epot_tot_old": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "const": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    }
+  },
+  "particles": {
+    "mass": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "mp0": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "indtab": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "tpp": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "metallicity": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "birth_epoch": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "levelp": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "x_1": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "x_2": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "x_3": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "v_1": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "v_2": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "v_3": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "type_0_mass_sum": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "type_0_mp0_sum": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "type_1_mass_sum": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "type_1_mp0_sum": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "type_2_mass_sum": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "type_2_mp0_sum": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    }
+  },
+  "sinks": {
+    "idsink": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "msink": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "xsink_1": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "xsink_2": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "xsink_3": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "vsink_1": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "vsink_2": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "vsink_3": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    },
+    "Esave": {
+      "max_abs": 0.0,
+      "scaled_max": 0.0,
+      "exact": true
+    }
+  },
+  "grid": {
+    "level_1": {
+      "coordinates_equal": true,
+      "son_flag": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_1": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_2": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_3": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_4": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_5": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_6": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_7": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_8": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_9": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_10": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_11": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_12": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_13": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_14": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_15": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_16": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_17": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_18": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      }
+    },
+    "level_2": {
+      "coordinates_equal": true,
+      "son_flag": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_1": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_2": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_3": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_4": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_5": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_6": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_7": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_8": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_9": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_10": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_11": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_12": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_13": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_14": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_15": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_16": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_17": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_18": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      }
+    },
+    "level_3": {
+      "coordinates_equal": true,
+      "son_flag": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_1": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_2": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_3": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_4": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_5": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_6": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_7": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_8": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_9": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_10": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_11": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_12": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_13": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_14": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_15": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_16": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_17": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_18": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      }
+    },
+    "level_4": {
+      "coordinates_equal": true,
+      "son_flag": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_1": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_2": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_3": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_4": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_5": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_6": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_7": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_8": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_9": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_10": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_11": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_12": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_13": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_14": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_15": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_16": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_17": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      },
+      "uold_18": {
+        "max_abs": 0.0,
+        "scaled_max": 0.0,
+        "exact": true
+      }
+    }
+  },
+  "particle_identity_diagnostics": {
+    "reference": {
+      "particles": 3218,
+      "duplicate_key_groups": 1,
+      "particles_in_duplicate_groups": 2109,
+      "example_keys": [
+        [
+          2,
+          -1
+        ]
+      ]
+    },
+    "restart": {
+      "particles": 3218,
+      "duplicate_key_groups": 1,
+      "particles_in_duplicate_groups": 2109,
+      "example_keys": [
+        [
+          2,
+          -1
+        ]
+      ]
+    }
+  },
+  "unique_particle_keys_equal": true,
+  "particle_counts_by_type": {
+    "0": [
+      960,
+      960
+    ],
+    "1": [
+      149,
+      149
+    ],
+    "2": [
+      2109,
+      2109
+    ]
+  }
+}
