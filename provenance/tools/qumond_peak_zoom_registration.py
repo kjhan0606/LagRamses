@@ -44,7 +44,7 @@ def white(path):
     return field.reshape(N,N,N)
 
 
-def prepare(root,old,lcdm,peak):
+def prepare(root,old,lcdm,peak,levelmax=10,radius=RADIUS,transfer=None):
     original=shift(old/'zoom/music.log')
     primary=json.loads(peak.read_text())['candidates'][0]
     target=np.asarray(primary['nearest_initial_peak'],dtype=int)
@@ -62,22 +62,32 @@ def prepare(root,old,lcdm,peak):
     config.optionxform=str
     with (old/'zoom/g434/music.conf').open() as stream:
         config.read_file(stream)
-    levelmax=10
+    if not 10<=levelmax<=13 or radius<=0:
+        raise ValueError("Expected a positive radius and levels 10 through 13")
+    if transfer is not None:
+        from qumond_g434_zoom_ic import export_transfer
+        metadata=export_transfer(root,lcdm,transfer,levelmax)
+        config['setup']['force_pnorm']=f"{metadata['force_pnorm']:.15e}"
+        config['setup']['vfact_scale']=f"{metadata['velocity_factor_scale']:.15e}"
+    elif levelmax>12:
+        raise ValueError("Level 13 requires an extended transfer table")
     config['setup']['levelmax']=str(levelmax)
     config['setup']['region_ellipsoid_center']=', '.join(f'{x:.17g}' for x in centre)
-    matrix=np.eye(3)*(N/RADIUS)**2
+    matrix=np.eye(3)*(N/radius)**2
     for i,row in enumerate(matrix):
         config['setup'][f'region_ellipsoid_matrix[{i}]']=', '.join(f'{x:.17g}' for x in row)
     config['random']['restart']='no'
     config['random']['seed[8]']='../../phase_anchor.bin'
-    for lev in range(levelmax+1,13):
+    if levelmax==13:
+        config['random']['seed[13]']='20261108'
+    for lev in range(levelmax+1,14):
         config['random'].pop(f'seed[{lev}]',None)
     work=root/'zoom/g434'
     work.mkdir(parents=True)
     with (work/'music.conf').open('x') as stream:
         config.write(stream)
     record=dict(old_shift_xyz=original.tolist(),initial_peak_old_xyz=target.tolist(),
-                unshifted_peak_box=centre.tolist(),radius_parent_cells=RADIUS,
+                unshifted_peak_box=centre.tolist(),radius_parent_cells=radius,
                 diagnostic_levelmax=levelmax,anchor_shape=[N]*3)
     (root/'registration_input.json').write_text(json.dumps(record,indent=2)+'\n')
 
@@ -92,6 +102,8 @@ def verify(root,old,lcdm):
     after=white(root/'zoom/g434/wnoise_0008.bin')
     expected=np.roll(before,difference,axis=(0,1,2))
     noise_error=float(np.linalg.norm((after-expected).ravel())/np.linalg.norm(expected.ravel()))
+    if noise_error!=0.:
+        raise ValueError("The base phase anchor changed")
     log=(root/'zoom/g434/music.conf_log.txt').read_text()
     for marker in ('Reading compact MUSIC white noise file','Input transfer table covers the nonzero Fourier modes'):
         if marker not in log:
@@ -130,6 +142,21 @@ def verify(root,old,lcdm):
         if np.any(local<0) or np.any(local>=m.shape[::-1]) or m[tuple(local[::-1])]!=1:
             raise ValueError(f'Level {lev} mask misses the registered target')
         levels[lev]=dict(shape_xyz=list(m.shape[::-1]),marked_cells=int(m.sum()),peak_grid_cell=local.tolist())
+        if registration['diagnostic_levelmax']>10:
+            folder=root/f'zoom/ics/level_{lev:03d}'
+            active=m.astype(bool)
+            levels[lev]['fields']={}
+            for name in FIELDS:
+                values,vheader=cube(folder/name)
+                if values.shape!=m.shape or vheader!=h or not np.isfinite(values).all():
+                    raise ValueError(f'Invalid GRAFIC field {lev}/{name}')
+                entry=dict(minimum=float(values.min()),maximum=float(values.max()),
+                           marked_rms=float(np.sqrt(np.mean(values[active].astype(float)**2))))
+                if name=='ic_deltab' and entry['minimum']<=-1.:
+                    raise ValueError(f'Nonpositive initial density at level {lev}')
+                levels[lev]['fields'][name]=entry
+            np.testing.assert_allclose(h[3],BOX/H/2**lev,rtol=2e-7)
+            np.testing.assert_allclose(h[7:],[.01,.0493017,.9506983,67.36,.0493017],rtol=2e-6)
     report=dict(**registration,new_shift_xyz=new_shift.tolist(),difference_xyz=difference.tolist(),
                 shifted_peak_box=centre.tolist(),base_noise_relative_rms=noise_error,base_fields=measured,levels=levels)
     (root/'registration.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
@@ -144,10 +171,13 @@ if __name__=='__main__':
     parser.add_argument('old',type=Path)
     parser.add_argument('lcdm',type=Path)
     parser.add_argument('--peak',type=Path)
+    parser.add_argument('--levelmax',type=int,default=10)
+    parser.add_argument('--radius',type=float,default=RADIUS)
+    parser.add_argument('--transfer',type=Path)
     args=parser.parse_args()
     if args.mode=='prepare':
         if args.peak is None:
             parser.error('prepare requires a parent peak receipt')
-        prepare(args.root,args.old,args.lcdm,args.peak)
+        prepare(args.root,args.old,args.lcdm,args.peak,args.levelmax,args.radius,args.transfer)
     else:
         verify(args.root,args.old,args.lcdm)

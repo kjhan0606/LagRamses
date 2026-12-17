@@ -43,7 +43,7 @@ def native_velocity_factor(a):
     return 100.*(-1.5*OMEGA_B/(a*a*e) + 2.5/(a*growth*e))
 
 
-def prepare(root, lcdm, transfer):
+def export_transfer(root, lcdm, transfer, levelmax=LEVELMAX):
     settings = json.loads((transfer/"settings.json").read_text())
     expected = {"redshift": ZSTART, "h": H, "omega_b": OMEGA_B, "omega_cdm": 0.,
                 "transfer_fields": ["delta_baryon", "v_newtonian_baryon"]}
@@ -54,7 +54,7 @@ def prepare(root, lcdm, transfer):
             raise ValueError("wrong epoch for transfer samples")
         k = np.asarray(samples["q_Mpc_inv"], dtype=float)/H
         baryon = np.asarray(samples["transfer"], dtype=float)
-    kmin, corner = 2*np.pi/BOX, np.sqrt(3.)*np.pi*2**LEVELMAX/BOX
+    kmin, corner = 2*np.pi/BOX, np.sqrt(3.)*np.pi*2**levelmax/BOX
     if (k.ndim != 1 or baryon.shape != (len(k), 2) or not np.isfinite(baryon).all()
             or not np.all(np.diff(k)>0.) or not 0.<k[0]<=kmin or not k[-1]>=corner):
         raise ValueError("signed transfer samples do not cover the nested Fourier modes")
@@ -78,9 +78,17 @@ def prepare(root, lcdm, transfer):
                     lcdm_velocity_factor=logged_value(log, "vfact"),
                     velocity_factor_km_s_per_Mpc_h=vfact, native_velocity_factor=raw_vfact,
                     velocity_factor_scale=vfact/raw_vfact, min_k_h_Mpc=float(k[0]),
-                    max_k_h_Mpc=float(k[-1]), level_12_corner_h_Mpc=float(corner))
+                    max_k_h_Mpc=float(k[-1]))
+    metadata[f"level_{levelmax}_corner_h_Mpc"] = float(corner)
     (root/"normalization.json").write_text(json.dumps(metadata, indent=2, allow_nan=False)+"\n")
 
+    return metadata
+
+
+def prepare(root, lcdm, transfer):
+    metadata = export_transfer(root, lcdm, transfer)
+    pnorm = metadata["force_pnorm"]
+    velocity_scale = metadata["velocity_factor_scale"]
     for name, last in (("unigrid", LEVELMIN), ("zoom", LEVELMAX)):
         config = ConfigParser(interpolation=None)
         config.optionxform = str
@@ -91,7 +99,7 @@ def prepare(root, lcdm, transfer):
                 or not config["random"].getboolean("restart")):
             raise ValueError("unregistered reference IC contract")
         config["setup"].update(levelmax=str(last), baryons="no", use_2LPT="no",
-                               force_pnorm=f"{pnorm:.15e}", vfact_scale=f"{vfact/raw_vfact:.15e}",
+                               force_pnorm=f"{pnorm:.15e}", vfact_scale=f"{velocity_scale:.15e}",
                                require_transfer_k_coverage="yes")
         config["cosmology"].update(Omega_m=str(OMEGA_B), Omega_L=str(1.-OMEGA_B),
                                    transfer_file="../../transfer_z99.dat")
