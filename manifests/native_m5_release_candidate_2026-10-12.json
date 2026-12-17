@@ -1373,7 +1373,7 @@
             0.05049112028260216,
             0.053988390384788976
           ],
-          "interpretation": "The corrected calculation crosses the original receiver failure and the 4 pc momentum changes little between the two late ages. The coarse mechanical candidate exceeds this reference by a factor of about 2.6. Temporal flattening does not establish spatial convergence of a 4 pc injection or identify a universal physical terminal normalization. Keep mechanical shell calibration explicitly unresolved pending consideration of the source closure and resolution. No change to CHIMES temperature-table domain.",
+          "interpretation": "The corrected calculation crosses the original receiver failure and the 4 pc momentum changes little between the two late ages. The coarse mechanical candidate exceeds this reference by a factor of about 2.6. Temporal flattening does not establish spatial convergence of a 4 pc injection or identify a universal physical terminal normalization. Keep mechanical shell calibration explicitly unresolved pending consideration of the source closure and resolution. No change to CHIMES temperature-table domain. The existing FIRE-2 normalization is an opt-in literature comparison; production calibration for the CHIMES/dust cooling model requires physical approval or a spatially converged reference.",
           "measurements": {
             "100_kyr": {
               "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc-01.json",
@@ -1403,79 +1403,15 @@
           "launch_inventory": {
             "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/launch.sha256",
             "sha256": "7c55f3ad78ca2bf332d3f74cda307947fb70398b906ff14bbf7a09e6ac67b1e9"
-          }
-        },
-        "corrected_late_thermal_reference": {
-          "status": "THERMAL_LATE_EVOLUTION_PASS_MECHANICAL_CALIBRATION_UNRESOLVED",
-          "grammar_job": 1768206,
-          "figure_job": 1768600,
-          "accounting": {
-            "state": "COMPLETED",
-            "exit_code": "0:0",
-            "elapsed": "03:23:03",
-            "mpi": 4,
-            "omp_per_rank": 4
           },
-          "scope": "Single 1e51 erg thermal explosion, initially uniform nH=1 cm^-3 and solar gas composition, 128 pc box and 4 pc cells; dark dust and CHIMES active, radiation transport disabled. The corrected entropy/mixed-carrier relink retains the original reference cooling objects and the exact link inventory. This is a bounded thermal reference.",
-          "output_ages_kyr": [
-            100.35118074245716,
-            180.62391151745905
-          ],
-          "outward_momentum_msun_km_s": [
-            180761.6509537166,
-            183023.09881222039
-          ],
-          "momentum_relative_change": 0.012510661672828105,
-          "outward_momentum_95pct_radius_pc": [
-            28.495613697550013,
-            32.18695387886216
-          ],
+          "figure_job": 1768600,
           "gas_energy_excess_over_ambient_erg": [
             1.6543035869952995e+50,
             1.011507200848642e+50
           ],
-          "mass_relative_residual_max": 0.0,
-          "maximum_dust_relative_ledger_residual": 5.072e-13,
-          "matching_128pc_mechanical_momentum_msun_km_s": [
-            479646.2536519555,
-            479368.340889071
-          ],
-          "mechanical_over_thermal_at_late_endpoints": [
-            2.6534735167625088,
-            2.6191685311857684
-          ],
-          "interpretation": "The thermal computation reached both ages and its momentum changes by 1.25% between 100 and 180 kyr. The existing opt-in FIRE-2 shell has 2.62 times the measured late thermal momentum. This is a physically significant disagreement with the current CHIMES/dust thermal reference. One 4 pc grid and a thermal pulse do not establish spatial convergence or a universal terminal momentum. The opt-in mechanical normalization requires a matched physical calibration or explicit approval of the literature comparison model.",
           "source_references": {
             "implemented_literature_model": "https://arxiv.org/abs/1707.07010",
             "independent_terminal_momentum_resolution_reference": "https://arxiv.org/abs/1410.1537"
-          },
-          "effective_namelist": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc.nml",
-            "sha256": "e783574943e7246982060f526fd2214655aff11f5308eee9d2c163f027fdaf0e"
-          },
-          "measurement_100kyr": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc-01.json",
-            "sha256": "7ffab98fe5c416c87c5f9ade97fff5550c64668c714a4c11692c6d3231ca2d66"
-          },
-          "measurement_180kyr": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc-02.json",
-            "sha256": "f36fcd5fb8a83df3554af711cd7938374ff597afe147ae8af7798c0b2870eb2e"
-          },
-          "run_log": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/thermal-4pc.log",
-            "sha256": "d749059c57caeee99cfcde18ea93374d91363856736a27626f633b2f62852ab4"
-          },
-          "link_inventory": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/resolved-link-inputs.sha256",
-            "sha256": "e54469fb329f4e33f32d0ca734022ae9cb610a6d7b05abebe2e97c577cf54f0e"
-          },
-          "binary_inventory": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/binary.sha256",
-            "sha256": "40ee29b48a929a89006334891743cbcd44ce3e42d6f2ca8bead0477c7569ed3d"
-          },
-          "launch_inventory": {
-            "path": "/gpfs/kjhan/LRD_JWST/.ccsn-4pc-entropy-plateau-_jj2dh6v/launch.sha256",
-            "sha256": "7c55f3ad78ca2bf332d3f74cda307947fb70398b906ff14bbf7a09e6ac67b1e9"
           },
           "figure": {
             "path": "/home/kjhan/.codex/visualizations/2026/09/05/01a07274-b3f7-71e0-83b0-6466781a3487/ccsn-4pc-corrected-1768206-v2.png",
