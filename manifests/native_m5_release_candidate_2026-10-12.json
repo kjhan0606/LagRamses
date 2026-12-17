@@ -2922,6 +2922,62 @@
       "closure_reason": 4,
       "stellar_source_transaction_committed": false,
       "exact_moment_vector_logged": false,
+      "followup_failure_capture": {
+        "status": "RUNNING_FULL_VECTOR_CAPTURE",
+        "grammar_job": 1770156,
+        "allocation": {
+          "mpi_ranks": 4,
+          "omp_per_rank": 8,
+          "partition": "normal",
+          "walltime_hours": 8
+        },
+        "purpose": "Repeat the same physical source-stage problem with the failure-vector logger; keep the first 8 kyr output only.",
+        "effective_namelist": {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-failure-capture-7y25wbOy/effective.nml",
+          "sha256": "a347d1a155cb8fdfed7490066d640d765e5615c9f7dc0ff3a33aed54eac7d196"
+        },
+        "launch_inventory": {
+          "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-failure-capture-7y25wbOy/evolution.sha256",
+          "sha256": "a29a99b8e5a00b4424b5214690db195e0337fd646c6550bb2dc63b41d8bdd75e"
+        },
+        "bounded_numerical_checks": {
+          "single_and_sparse_angular_witnesses": {
+            "job": 1770111,
+            "cases": 15,
+            "passed": 15,
+            "result": {
+              "path": "/gpfs/kjhan/LRD_JWST/.mn-boundary-feasibility-ARLKBWZn/result.log",
+              "sha256": "1403e901f810da9720b4f16ab3ebc7539ec0660cc97da88c63cd756d7a8bb37d"
+            }
+          },
+          "concentrated_mixed_beam_witnesses": {
+            "job": 1770121,
+            "cases": 64,
+            "passed": 64,
+            "result": {
+              "path": "/gpfs/kjhan/LRD_JWST/.mn-transport-tail-fixture-aChyJb9E/result.log",
+              "sha256": "72185892f1cd081975016da048bcf363ba2380a77b78e07d861299f56014ed18"
+            }
+          },
+          "prior_real_vectors_primal_trial": {
+            "job": 1770139,
+            "result": {
+              "path": "/gpfs/kjhan/LRD_JWST/.mn-primal-correction-trial-EcjC8v4X/result.log",
+              "sha256": "4d704a38f9bc0cd6a59453803de7ba43d6826a96743bd2bdea023de69bab9bbd"
+            },
+            "interpretation": "A bounded first-order positive correction did not improve iterations on the two retained real targets; it was not merged."
+          },
+          "relative_covariance_trial": {
+            "job": 1770144,
+            "result": {
+              "path": "/gpfs/kjhan/LRD_JWST/.mn-relative-covariance-4nVbVIcS/actual.log",
+              "sha256": "f8e16fee5d4c69de4e18b43983fcd5d76e0c90baa997bafafc1455f57d7edee4"
+            },
+            "interpretation": "Relative covariance damping produced identical iterations on the retained real targets; it was not merged."
+          },
+          "interpretation": "None of the synthetic positive-witness fixtures reproduces the exact new failure. Obtain the full transported vector before selecting a modified solver."
+        }
+      },
       "cpu_failure_vector_diagnostic": {
         "grammar_job": 1770099,
         "status": "PASS",
