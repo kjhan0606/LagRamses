@@ -1,0 +1,16 @@
+{
+  "model": "nfw",
+  "wave_mass_relative_error": null,
+  "step": 337,
+  "time_code": 0.1634330028325638,
+  "time_myr": 20.046240267725533,
+  "gas_mass_code": 0.00270233127250289,
+  "relative_mass_error": -1.1102230246251565e-16,
+  "density_L1_fraction": 0.018091358395057787,
+  "min_density_code": 8.291316139983409e-10,
+  "min_internal_energy_code": 3.8444270356929916e-12,
+  "force_relative_L2_errors": {
+    "initial": 0.000228921796711567,
+    "saved": 9.272661966159314e-07
+  }
+}

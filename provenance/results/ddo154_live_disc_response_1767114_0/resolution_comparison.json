@@ -1,0 +1,44 @@
+{
+  "radius_count": 13,
+  "radius_range_kpc": [
+    2.3503767260190305,
+    5.875941815047576
+  ],
+  "final_height_ratio_256_over_128": [
+    0.9815254275983212,
+    1.0101052321064647
+  ],
+  "final_vphi_difference_range_kms": [
+    -0.17284603274513444,
+    0.174583166459513
+  ],
+  "innermost_ring": {
+    "128": {
+      "radius_kpc": 2.3503767260190305,
+      "gbar_cgs": 2.2132733818945417e-10,
+      "gtotal_cgs": 1.7947250481183243e-09,
+      "initial_mass_msun": 9131459.07510462,
+      "initial_mean_abs_z_kpc": 0.3925521692336894,
+      "initial_vphi_kms": 33.77498264469485,
+      "initial_vr_kms": 1.254769745762969e-22,
+      "final_mass_msun": 9156491.892295953,
+      "final_mean_abs_z_kpc": 0.39460071023486964,
+      "final_vphi_kms": 33.75408319843454,
+      "final_vr_kms": -0.0014529787062947
+    },
+    "256": {
+      "radius_kpc": 2.3503767260190305,
+      "gbar_cgs": 2.229301012068679e-10,
+      "gtotal_cgs": 1.798423443988254e-09,
+      "initial_mass_msun": 4277297.371763272,
+      "initial_mean_abs_z_kpc": 0.3908691558559792,
+      "initial_vphi_kms": 33.819299872127736,
+      "initial_vr_kms": -9.591935388440771e-25,
+      "final_mass_msun": 4279475.643446266,
+      "final_mean_abs_z_kpc": 0.39101831122694236,
+      "final_vphi_kms": 33.77572084166765,
+      "final_vr_kms": -0.003477667494362316
+    }
+  },
+  "annulus_definition": "Same ring centres; half-cell-width aperture changes from 78.125 pc to 39.0625 pc."
+}

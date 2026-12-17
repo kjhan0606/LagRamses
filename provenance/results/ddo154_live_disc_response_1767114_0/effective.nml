@@ -1,0 +1,85 @@
+&RUN_PARAMS
+ cosmo=.false.
+ hydro=.true.
+ pic=.false.
+ poisson=.true.
+ static=.false.
+ sink=.false.
+ rt=.false.
+ radiation_transport='none'
+ use_mond=.false.
+ use_fftw=.true.
+ use_fdm=.false.
+ gpu_fft=.false.
+ gpu_hydro=.false.
+ gpu_poisson=.false.
+ nrestart=0
+ nstepmax=2000
+ nsubcycle=1
+ ncontrol=1
+ nremap=0
+ memory_balance=.false.
+/
+&INIT_PARAMS
+ filetype='grafic'
+ initfile(1)='ic'
+/
+&OUTPUT_PARAMS
+ noutput=1
+ aout=1.1
+ tout=1.63056015142840627e-01
+ foutput=1000000000
+ fbackup=1000000000
+ outformat='hdf5'
+/
+&AMR_PARAMS
+ levelmin=8
+ levelmax=8
+ boxlen=1.
+ ngridtot=3565158
+ ngridmax_auto=.false.
+ nparttot=1
+/
+&REFINE_PARAMS
+ m_refine=-1.
+/
+&POISSON_PARAMS
+ gravity_type=-7
+ gravity_params=5.22273231346302713e-03,1.00000000000000019e-02,3.89281195246901968e-01,4.14281195246901934e-01
+ abort_on_mg_nonconvergence=.true.
+/
+&MOND_PARAMS
+ mond_type=1
+ mond_mu_type=1
+ a0_mond=1.2d-8
+ use_bimond=.false.
+/
+&HYDRO_PARAMS
+ gamma=1.6666666666666667
+ smallr=1.e-9
+ smallc=1.e-10
+ courant_factor=0.25
+ pressure_fix=.false.
+ riemann='hllc'
+/
+&PHYSICS_PARAMS
+ units_length=6.17135516298273442e+22
+ units_density=9.99999999999999924e-25
+ units_time=3.87076796551845750e+15
+ cooling=.false.
+ haardt_madau=.false.
+ metal=.false.
+ isothermal=.false.
+ t_star=0.
+ eps_star=0.
+ jeans_ncells=0.
+ neq_chem=.false.
+ dust_mass_enabled=.false.
+ yieldtablefilename='no_yield_table.dat'
+/
+&STELLAR_ENRICHMENT_PARAMS
+ feedback_mode='legacy'
+ use_h=.false., use_he=.false., use_c=.false., use_n=.false.
+ use_ne=.false., use_mg=.false., use_si=.false., use_ca=.false., use_fe=.false.
+ use_wind=.false., use_agb=.false., use_snii=.false., use_snia=.false., use_pisn=.false.
+/
