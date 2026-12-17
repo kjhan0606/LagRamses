@@ -40,7 +40,8 @@ esac
 case "$timestep" in 0.085|0.0425|0.02125|0.010625) ;; *) exit 2;; esac
 [[ "$steps" =~ ^[1-9][0-9]*$ ]]
 [[ "$riemann" == hllc || "$riemann" == llf ]]
-[[ "$slope" == 2 || "$slope" == 3 || "$slope" == 0 ]]
+[[ "$slope" == 2 || "$slope" == 3 || "$slope" == 0 || "$slope" == 9 ]]
+if [[ "$slope" == 9 ]]; then test "$riemann" = llf; fi
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt "$budget"
 completed=$(/home/kjhan/miniconda3/bin/python -c 'import json,sys; print(json.load(open(sys.argv[1]))["steps"])' "$prior/summary.json")
