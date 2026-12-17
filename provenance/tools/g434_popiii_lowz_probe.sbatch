@@ -34,6 +34,7 @@ for f in lcdm_g434_seed_pair.py g434_popiii_lowz_prepare.py g434_popiii_lowz_che
 python3 -EB lcdm_g434_seed_pair.py > effective_paths.txt
 for case in zero subgrid low; do
  mkdir -p "$case/run"
+ ln -s ../ssp "$case/ssp"
  cp -r "$donor"/{ic3,ic4} "$case/"
  cp off/{effective.nml,ic_sink} "$case/run/"
  grep -Fxq ' nstepmax=4' "$case/run/effective.nml"
