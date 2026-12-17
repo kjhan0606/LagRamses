@@ -1,0 +1,1 @@
+SELECT id,name,team_release,ra,dec,freq,f_sum,err_f_sum,f_sum_corr,err_f_sum_corr,rms,qflag,comments FROM AS102.wallaby_pdr2_hr_catalogue_v01
