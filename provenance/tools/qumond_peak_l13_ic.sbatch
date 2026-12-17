@@ -3,9 +3,9 @@
 #SBATCH --partition=normal
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=1
 #SBATCH --mem=128G
-#SBATCH --time=02:30:00
+#SBATCH --time=06:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/qumond_peak_l13_ic_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/qumond_peak_l13_ic_%j.err
 set -Eeuo pipefail
@@ -52,7 +52,7 @@ for name in qumond_peak_zoom_registration qumond_g434_zoom_ic qumond_noise_repla
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 py=/home/kjhan/miniconda3/bin/python
-export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
+export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export PATH=/opt/ohpc/pub/intel/oneapi-2025.03/mpi/2021.17/bin:/home/kjhan/miniconda3/bin:$PATH
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:/home/kjhan/miniconda3/lib:${LD_LIBRARY_PATH:-}
@@ -82,15 +82,16 @@ Path('target_selection.json').write_text(json.dumps(record,indent=2,allow_nan=Fa
 PY
 printf '%s\n' 'Independent peak-centred L13 GRAFIC hierarchy at z99, baryon-only GR diagnostic transfer.' \
     'The exact L8 phase anchor is retained. The new level 13 white noise has a deterministic seed.' \
-    "Selected radius=$radius parent cells. No lagRamses steps, snapshots or backups. Padded IC budget=$budget bytes; free=$free." > output_policy.txt
+    "Selected radius=$radius parent cells is provisional; no complete late-time Lagrangian catchment is established." \
+    "MUSIC uses one thread to avoid the shared transfer interpolation cache race. No lagRamses steps, snapshots or backups. Padded IC budget=$budget bytes; free=$free." > output_policy.txt
 cat output_policy.txt
-srun --ntasks=1 --cpus-per-task=4 env -u LD_LIBRARY_PATH "$py" -B qumond_peak_zoom_registration.py prepare "$root" "$old" "$lcdm" --peak "$peak" --levelmax 13 --radius "$radius" --transfer "$transfer/fine_tighter"
+srun --ntasks=1 --cpus-per-task=1 env -u LD_LIBRARY_PATH "$py" -B qumond_peak_zoom_registration.py prepare "$root" "$old" "$lcdm" --peak "$peak" --levelmax 13 --radius "$radius" --transfer "$transfer/fine_tighter"
 sha256sum revision.txt music_revision.txt job.sbatch *.py output_policy.txt registration_input.json target_selection.json phase_anchor.bin \
     normalization.json transfer_z99.dat zoom/g434/music.conf "$transfer/artifacts.sha256" "$origin/artifacts.sha256" \
     "$later/artifacts.sha256" "$registration/artifacts.sha256" "$old/build/MUSIC" > inputs.sha256
-(cd zoom/g434; srun --mpi=pmi2 --ntasks=1 --cpus-per-task=4 "$old/build/MUSIC" music.conf > ../music.log 2>&1)
+(cd zoom/g434; srun --mpi=pmi2 --ntasks=1 --cpus-per-task=1 "$old/build/MUSIC" music.conf > ../music.log 2>&1)
 if grep -Eiq 'ERROR:|FATAL|invalid conversion|(^|[^[:alpha:]])nan([^[:alpha:]]|$)' zoom/music.log; then exit 1; fi
-srun --ntasks=1 --cpus-per-task=4 env -u LD_LIBRARY_PATH "$py" -B qumond_peak_zoom_registration.py verify "$root" "$old" "$lcdm"
+srun --ntasks=1 --cpus-per-task=1 env -u LD_LIBRARY_PATH "$py" -B qumond_peak_zoom_registration.py verify "$root" "$old" "$lcdm"
 sha256sum -c --status inputs.sha256
 sha256sum inputs.sha256 registration.json zoom/music.log zoom/g434/music.conf_log.txt zoom/g434/wnoise_*.bin zoom/ics/level_*/ic_* > artifacts.sha256
 sha256sum -c --status artifacts.sha256
