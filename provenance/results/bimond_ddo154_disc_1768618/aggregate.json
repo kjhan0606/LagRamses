@@ -1,0 +1,35 @@
+{
+  "rational_over_opposite_eh_speed_ratio": {
+    "0.0": [
+      1.0142582555064066,
+      1.0240306646515218
+    ],
+    "0.25": [
+      1.012343459101357,
+      1.0211852828169776
+    ],
+    "1.0": [
+      0.9999999999999973,
+      1.0000000000000018
+    ]
+  },
+  "maximum_sum_potential_relative_l2": 2.5605758304780436e-15,
+  "sensitivities": {
+    "0.0_opposite_eh_kms": {
+      "refine_max_relative_speed_change": 0.015711556220442402,
+      "box_max_relative_speed_change": 0.05999082858132465
+    },
+    "0.0_positive_eh_kms": {
+      "refine_max_relative_speed_change": 0.014522571071740487,
+      "box_max_relative_speed_change": 0.058443705001042456
+    },
+    "0.25_opposite_eh_kms": {
+      "refine_max_relative_speed_change": 0.015471053719587236,
+      "box_max_relative_speed_change": 0.05989640654433748
+    },
+    "0.25_positive_eh_kms": {
+      "refine_max_relative_speed_change": 0.01432867359433887,
+      "box_max_relative_speed_change": 0.05838583315538992
+    }
+  }
+}

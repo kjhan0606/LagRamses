@@ -1,0 +1,1 @@
+DDO154 fixed star and gas source, box=20 kpc mesh=64, native rational and QUMOND-equivalent gravity branches with prescribed co-spatial twin fractions 0,0.25,1. No observed velocity measurements, no simulation snapshots or backups.
