@@ -6,7 +6,7 @@ subroutine dump_all
   use amr_commons
   use pm_commons
   use hydro_commons
-  use poisson_commons, only: phi_checkpoint_level_valid
+  use poisson_commons, only: phi_checkpoint_level_valid,qh_pressure_rescue,qumond_history_abort
   use cooling_module
   use power_spectrum_mod, only: compute_power_spectrum
   implicit none
@@ -22,6 +22,10 @@ subroutine dump_all
 
   if(nstep_coarse==nstep_coarse_old.and.nstep_coarse>0)return
   if(nstep_coarse==0.and.nrestart>0)return
+  if(qh_pressure_rescue)then
+     write(*,*) 'QUMOND pressure rescue diagnostic cannot write simulation output'
+     call qumond_history_abort()
+  endif
   if(verbose)write(*,*)'Entering dump_all'
 
   call write_screen

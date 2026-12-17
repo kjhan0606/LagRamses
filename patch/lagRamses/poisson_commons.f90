@@ -7,6 +7,7 @@ module poisson_commons
   ! authoritative unless explicitly enabled. This does not repair AMR source loss.
   logical :: qh_checked=.false.,qh_enabled=.false.,qh_publish=.false.,qh_evolve=.false.
   logical :: qh_mpi=.false.
+  logical :: qh_pressure_rescue=.false.
   logical :: qh_stellar_sources=.false.,qh_sink_sources=.false.,qh_regrid=.false.
   logical :: qh_zoom_tracer=.false.
   integer, parameter :: qh_zoom_slot=18
@@ -205,8 +206,14 @@ contains
   subroutine qumond_history_configure()
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     use hydro_parameters, only: nvar,nhydro,nener,ichem
+#ifndef WITHOUTMPI
+    use mpi_mod
+#endif
     character(len=8)::env
-    integer::status,lev
+    integer::status,lev,rescue_local,rescue_min,rescue_max
+#ifndef WITHOUTMPI
+    integer::rescue_mpi_status
+#endif
     logical::tracer_file
     if(qh_checked)return
     env=''
@@ -218,6 +225,29 @@ contains
     env=''
     call get_environment_variable('RAR_QUMOND_COMPOSITE_EVOLVE',env,status=status)
     qh_evolve=status==0.and.trim(env)=='1'
+    env=''
+    call get_environment_variable('RAR_QUMOND_PRESSURE_RESCUE',env,status=status)
+    rescue_local=-1
+    if(status==1.or.(status==0.and.trim(env)=='0'))rescue_local=0
+    if(status==0.and.trim(env)=='1')rescue_local=1
+    rescue_min=rescue_local;rescue_max=rescue_local
+#ifndef WITHOUTMPI
+    if(ncpu>1)then
+       call MPI_Allreduce(rescue_local,rescue_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,rescue_mpi_status)
+       if(rescue_mpi_status/=MPI_SUCCESS)call qumond_history_abort()
+       call MPI_Allreduce(rescue_local,rescue_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,rescue_mpi_status)
+       if(rescue_mpi_status/=MPI_SUCCESS)call qumond_history_abort()
+    endif
+#endif
+    if(rescue_min<0.or.rescue_min/=rescue_max)then
+       write(*,*) 'QUMOND pressure rescue switch is invalid or differs across ranks'
+       call qumond_history_abort()
+    endif
+    qh_pressure_rescue=rescue_min==1
+    if(qh_pressure_rescue.and..not.(qh_enabled.and.qh_publish.and.qh_evolve))then
+       write(*,*) 'QUMOND pressure rescue requires history, publication and composite evolution'
+       call qumond_history_abort()
+    endif
     qh_mpi=ncpu>1.and.qh_evolve.and.qh_publish
     env=''
     call get_environment_variable('RAR_QUMOND_COMPOSITE_REGRID',env,status=status)
@@ -309,10 +339,27 @@ contains
     character(len=8)::env
     integer::status,lev,g,grid,child,cell
     integer,allocatable::levels(:)
-    logical::multilevel_publication
+    logical::multilevel_publication,pressure_rescue
     call qumond_history_configure()
     if(.not.qh_enabled)return
     if(stage<1.or.stage>2)call clean_stop
+    pressure_rescue=qh_pressure_rescue
+    if(pressure_rescue)then
+       ! This is a no-output uniform-grid diagnostic, not a restartable
+       ! production mode. A checkpoint does not encode this switch.
+       if(.not.qh_evolve.or..not.cosmo.or..not.pressure_fix.or.beta_fix/=0d0.or. &
+            qh_regrid.or.qh_sink_sources.or.sink.or. &
+            any(numbtot(1,levelmin+1:nlevelmax)>0).or.noutput/=1.or. &
+            .not.ieee_is_finite(aout(1)).or.aout(1)<=1d0.or. &
+            .not.ieee_is_finite(tout(1)).or.tout(1)<1d90.or.foutput<=nstepmax.or.fbackup<=nstepmax)then
+          write(*,*) 'QUMOND pressure rescue requires uniform, zero-beta, no-sink, no-output diagnostics'
+          call qumond_history_abort()
+       endif
+#ifdef DUST_DYNAMICS
+       write(*,*) 'QUMOND pressure rescue does not support DUST_DYNAMICS builds'
+       call qumond_history_abort()
+#endif
+    endif
 #ifdef HYDRO_CUDA
     write(*,*) 'QUMOND stage history: GPU build unsupported'
     call clean_stop
@@ -357,7 +404,7 @@ contains
        endif
     endif
     if(qh_evolve)then
-       if(static.or.remap_thresh>0d0.or.lb_force_remap.or.use_sgs.or.pressure_fix.or. &
+       if(static.or.remap_thresh>0d0.or.lb_force_remap.or.use_sgs.or.(pressure_fix.and..not.pressure_rescue).or. &
             eeos_poly_coeff>0d0.or.simple_boundary.or.jeans_ncells>0d0.or.isothermal.or.delayed_cooling)then
           write(*,*) 'QUMOND evolving gas requires nonstatic gas, no remap/SGS/pressure fix/eEOS/boundary'
           call clean_stop

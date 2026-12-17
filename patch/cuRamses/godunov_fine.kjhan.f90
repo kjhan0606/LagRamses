@@ -304,6 +304,10 @@ subroutine set_uold(ilevel)
   use amr_commons
   use hydro_commons
   use poisson_commons
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+#ifndef WITHOUTMPI
+  use mpi_mod
+#endif
 #include "amr_index.h"
   implicit none
   integer::ilevel
@@ -313,11 +317,19 @@ subroutine set_uold(ilevel)
   !---------------------------------------------------------
   integer::i,ivar,irad,ind,nx_loc,ind_cell
   real(dp)::scale,d,u,v,w
-  real(dp)::e_kin,e_cons,e_prim,e_trunc,div,dx,fact,d_old
+  real(dp)::e_kin,e_cons,e_prim,e_trunc,div,dx,fact,d_old,e_new,e_commit
+  logical::pressure_rescue
+  integer::rescue_count,rescue_bad
+  real(dp)::rescue_delta,rescue_thermal,rescue_min,cell_volume
+#ifndef WITHOUTMPI
+  integer::rescue_status
+#endif
 #ifdef DUST_DYNAMICS
   integer::phase_status,phase_bad,phase_all_bad,phase_info
   real(dp)::phase_thermal,phase_ke,phase_v(3),phase_speed(3)
+#ifdef WITHOUTMPI
   include 'mpif.h'
+#endif
 #endif
 
   if(numbtot(1,ilevel)==0)return
@@ -326,6 +338,9 @@ subroutine set_uold(ilevel)
   nx_loc=icoarse_max-icoarse_min+1
   scale=boxlen/dble(nx_loc)
   dx=0.5d0**ilevel*scale
+  pressure_rescue=qh_pressure_rescue
+  rescue_count=0;rescue_bad=0;rescue_delta=0d0;rescue_thermal=0d0;rescue_min=huge(1d0)
+  cell_volume=dx**ndim
 
   ! Add gravity source terms to unew
   if(poisson)then
@@ -357,7 +372,8 @@ subroutine set_uold(ilevel)
   endif
 #endif
   ! Set uold to unew for myid cells
-!$omp parallel do private(ind,ivar,i,ind_cell,d,u,v,w,e_kin,e_cons,e_prim,div,e_trunc)
+!$omp parallel do private(ind,ivar,i,ind_cell,d,u,v,w,e_kin,e_cons,e_prim,div,e_trunc,e_new,e_commit) &
+!$omp& reduction(+:rescue_count,rescue_bad,rescue_delta,rescue_thermal) reduction(min:rescue_min)
   do ind=1,twotondim
      do ivar=1,nvar
         do i=1,active(ilevel)%ngrid
@@ -381,12 +397,39 @@ subroutine set_uold(ilevel)
 #endif
            e_cons=uold(ind_cell,ndim+2)-e_kin
            e_prim=enew(ind_cell)
-           ! Note: here divu=-div.u*dt
-           div=abs(divu(ind_cell))*dx/dtnew(ilevel)
-           e_trunc=beta_fix*d*max(div,3.0*hexp*dx)**2
-           if(e_cons<e_trunc)then
-              uold(ind_cell,ndim+2)=e_prim+e_kin
-           end if
+           if(pressure_rescue)then
+              if(.not.ieee_is_finite(uold(ind_cell,1)).or.uold(ind_cell,1)<smallr.or.son(ind_cell)>0)then
+                 rescue_bad=rescue_bad+1
+              else
+                 ! Use the same expression as the composite raw-energy check.
+                 e_kin=0.5d0*sum(uold(ind_cell,2:4)**2)/uold(ind_cell,1)
+                 e_cons=uold(ind_cell,ndim+2)-e_kin
+                 e_commit=e_cons
+                 if(.not.ieee_is_finite(e_cons))then
+                    rescue_bad=rescue_bad+1
+                 else if(e_cons<=0d0)then
+                    e_new=e_prim+e_kin
+                    e_commit=e_new-e_kin
+                    if(.not.ieee_is_finite(e_prim).or.e_prim<=0d0.or. &
+                         .not.ieee_is_finite(e_commit).or.e_commit<=0d0)then
+                       rescue_bad=rescue_bad+1
+                    else
+                       rescue_count=rescue_count+1
+                       rescue_delta=rescue_delta+(e_new-uold(ind_cell,ndim+2))*cell_volume
+                       uold(ind_cell,ndim+2)=e_new
+                    endif
+                 endif
+                 if(ieee_is_finite(e_commit).and.e_commit>0d0)then
+                    rescue_thermal=rescue_thermal+e_commit*cell_volume
+                    rescue_min=min(rescue_min,e_commit)
+                 endif
+              endif
+           else
+              ! Note: here divu=-div.u*dt
+              div=abs(divu(ind_cell))*dx/dtnew(ilevel)
+              e_trunc=beta_fix*d*max(div,3.0*hexp*dx)**2
+              if(e_cons<e_trunc)uold(ind_cell,ndim+2)=e_prim+e_kin
+           endif
         end do
      end if
      ! Apply eEOS polytropic floor to conserved energy after hydro update
@@ -411,6 +454,34 @@ subroutine set_uold(ilevel)
         end do
      end if
   end do
+
+  if(pressure_rescue)then
+#ifndef WITHOUTMPI
+     call MPI_Allreduce(MPI_IN_PLACE,rescue_count,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,rescue_status)
+     if(rescue_status/=MPI_SUCCESS)call qumond_history_abort()
+     call MPI_Allreduce(MPI_IN_PLACE,rescue_bad,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,rescue_status)
+     if(rescue_status/=MPI_SUCCESS)call qumond_history_abort()
+     call MPI_Allreduce(MPI_IN_PLACE,rescue_delta,1,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,rescue_status)
+     if(rescue_status/=MPI_SUCCESS)call qumond_history_abort()
+     call MPI_Allreduce(MPI_IN_PLACE,rescue_thermal,1,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,rescue_status)
+     if(rescue_status/=MPI_SUCCESS)call qumond_history_abort()
+     call MPI_Allreduce(MPI_IN_PLACE,rescue_min,1,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,rescue_status)
+     if(rescue_status/=MPI_SUCCESS)call qumond_history_abort()
+#endif
+     if(rescue_min==huge(1d0))rescue_min=0d0
+     if(myid==1)then
+        write(*,'(A,4(1X,I0),4(1X,ES24.16E3))') 'RAR_QUMOND_PRESSURE_RESCUE_V1', &
+             nstep_coarse,ilevel,rescue_count,rescue_bad,aexp,rescue_delta,rescue_thermal,rescue_min
+        flush(6)
+     endif
+     if(rescue_bad/=0.or..not.ieee_is_finite(rescue_delta).or..not.ieee_is_finite(rescue_thermal))then
+#ifndef WITHOUTMPI
+        call MPI_Barrier(MPI_COMM_WORLD,rescue_status)
+#endif
+        write(*,*) 'QUMOND pressure rescue rejected invalid internal energy or mesh'
+        call qumond_history_abort()
+     endif
+  endif
 
 111 format('  +Entering set_uold for level ',i2)
 

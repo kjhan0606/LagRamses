@@ -7,6 +7,7 @@ module qumond_composite_runtime
   use qumond_composite_particles
   use qumond_composite_sinks
   use pm_commons, only: nsink,vsink,idsink
+  use pm_parameters, only: npart
   use hydro_commons, only: uold,unew,smallr,nvar,courant_factor
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_enrichment_config, only: use_channel_resolved_feedback
@@ -395,6 +396,8 @@ contains
 
   subroutine qumond_check_checkpoint(generation)
     integer,intent(out)::generation
+    if(qh_pressure_rescue) &
+         call fail('pressure rescue diagnostic cannot write a checkpoint')
     if(.not.qh_evolve.or.evolution_open.or.published_epoch/=nstep_coarse-1.or. &
          published_generation/=source_generation.or.saved_time/=t.or.published_aexp/=aexp) &
          call fail('HDF5 checkpoint requires a completed synchronized QUMOND step')
@@ -424,6 +427,10 @@ contains
 #endif
     call restrict_gas_and_ghosts()
     call qumond_publish_fixed_source()
+    if(qh_pressure_rescue.and.pic)then
+       if(composite_global_sum(partition,real(npart,dp))/=0d0) &
+            call fail('pressure rescue diagnostic requires an empty particle roster')
+    endif
     call refresh_gas_and_gravity_ghosts()
     old_dt=dtnew(levelmin)
     if(any(dtnew(levelmin:nlevelmax)/=old_dt.and.numbtot(1,levelmin:nlevelmax)>0)) &
@@ -528,6 +535,10 @@ contains
        close(qh_kick_unit);qh_kick_unit=0
     endif
     if(.not.all(ieee_is_finite(uold(mesh%cell,:))))call fail('nonfinite gas after endpoint kick')
+    if(qh_pressure_rescue)then
+       if(any(uold(mesh%cell,5)-0.5d0*sum(uold(mesh%cell,2:4)**2,dim=2)/uold(mesh%cell,1)<=0d0)) &
+            call fail('pressure rescue diagnostic found nonpositive gas after endpoint kick')
+    endif
     gas_mass=composite_global_sum(partition,sum(uold(mesh%cell,1)*mesh%volume))
     if(myid==1)write(*,*) 'RAR_QUMOND_EVOLVE_END_V1',nstep_coarse,evolution_start,t,evolution_dt,gas_mass
     end associate
@@ -672,6 +683,10 @@ contains
     enddo
     if(.not.all(ieee_is_finite(unew(mesh%cell,:))).or.any(unew(mesh%cell,1)<smallr)) &
          call fail('invalid stellar receiver state')
+    if(qh_pressure_rescue)then
+       if(any(unew(mesh%cell,:)/=uold(mesh%cell,:))) &
+            call fail('pressure rescue diagnostic encountered stellar feedback')
+    endif
     ! set_uold also adds a gravity half-source and must not be used here.
     uold(mesh%cell,:)=unew(mesh%cell,:)
     call restrict_gas_and_ghosts()
@@ -730,6 +745,10 @@ contains
        call restrict_gas_and_ghosts()
     enddo
     call diag_rar_global_inventory('after_native_birth')
+    if(qh_pressure_rescue)then
+       if(composite_global_sum(partition,real(npart,dp))/=0d0) &
+            call fail('pressure rescue diagnostic encountered star formation')
+    endif
     if(.not.qh_mpi)call native_particles_merge_levels()
     call native_stellar_reconcile(mesh,use_mond)
     if(qh_sink_sources)call native_sinks_reconcile(mesh)

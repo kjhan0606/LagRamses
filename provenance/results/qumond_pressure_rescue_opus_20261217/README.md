@@ -1,0 +1,9 @@
+# QUMOND pressure rescue implementation audit
+
+The user authorized source excerpts and Grammar diagnostics to be sent to Claude. Two read-only Claude CLI requests used the `opus` model alias and no tools. Exact prompts and unedited responses are included. The reviewer did not run or inspect the repository.
+
+The initial audit found missing zero-energy and rounding checks, a possible MPI switch disagreement, incomplete output blocking and loss of the ledger on abort. The candidate was revised, then submitted for a follow-up audit. The follow-up conditionally accepted a diagnostic build and switch-off comparison, subject to requiring all three QUMOND flags and synchronizing failed-ledger output. Those final two changes were applied after the follow-up request and were not independently reviewed in that response.
+
+The diagnostic is explicitly opt-in. It allows zero-threshold pressure rescue only in uniform cosmological QUMOND, with no sinks, no checkpoints or simulation output, no stellar feedback, and no star formation. It records per-step code-unit energy replacement, post-transport thermal energy, minimum committed thermal density and invalid-cell count. It is not a verified production solver, a converged thermal model or an authorization to alter production runs. Integrals at different scale factors cannot be summed as physical energy without the appropriate cosmological conversion.
+
+The original QUMOND executable used source older than the current repository in the two gravity modules. The separate build script applies only the reviewed patch to the actual donor sources with zero fuzz, preserving the donor's unrelated logic. The four recompiled translation units use Intel `-fp-model precise`; the rest of the donor objects retain their original flags. The switch-off comparison must determine whether the changed compile flags affect the baseline. A successful relink alone is not a numerical or physical validation.
