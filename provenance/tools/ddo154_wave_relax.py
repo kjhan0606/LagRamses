@@ -146,7 +146,7 @@ def main(index,workers):
 
 if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("grid",type=int,choices=(1,3))
+    p.add_argument("grid",type=int,choices=(1,2,3))
     p.add_argument("--workers",type=int,default=1)
     args = p.parse_args()
     main(args.grid,args.workers)
