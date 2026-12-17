@@ -7,10 +7,10 @@ import struct
 
 import h5py
 import numpy as np
+from scipy import fft
 from scipy.io import FortranFile
 
-from analyze_qumond_spherical_reference import (discrete_reference, fourth_order_force,
-                                                  periodic_poisson, read_uniform_gravity_fields)
+from analyze_qumond_spherical_reference import (discrete_phantom_density, fourth_order_force)
 
 KPC_CM = 3.0856775814913673e21
 MSUN_G = 1.98847e33
@@ -245,10 +245,67 @@ def stellar_density(mesh,seed):
     return surface[:,:,None]*vertical
 
 
-def verify(snapshot):
+def read_live_fields(snapshot,model):
+    # Reuse the same uniform AMR cell addresses for all saved fields.
+    with h5py.File(snapshot,"r") as h:
+        attrs=h["header"].attrs
+        level=int(np.asarray(attrs["levelmin"]).item())
+        assert int(np.asarray(attrs["nlevelmax"]).item())==level
+        assert float(np.asarray(attrs["boxlen"]).item())==1.
+        n=2**level
+        amr=h[f"amr/level_{level}"]
+        centres=np.column_stack([amr[f"xg_{axis}"][:] for axis in (1,2,3)])
+        assert len(centres)*8==n**3 and not np.any(amr["son_flag"][:])
+        base=np.rint(centres*n-1.).astype(np.int64)
+        if not np.allclose(centres*n,base+1,rtol=0.,atol=1.e-10):
+            raise ValueError("Invalid uniform oct centres")
+        child=(np.arange(8)[:,None]>>np.arange(3))&1
+        indices=(base[:,None,:]+child)%n
+        flat=np.ravel_multi_index(indices.reshape(-1,3).T,(n,n,n))
+        if not np.all(np.bincount(flat,minlength=n**3)==1):
+            raise ValueError("Saved uniform cells do not tile the full mesh")
+        def load(group,names):
+            data=np.empty((len(names),n,n,n),dtype=float)
+            table=h[f"{group}/level_{level}"]
+            for field,name in zip(data,names,strict=True):
+                field.ravel()[flat]=np.asarray(table[name]).reshape(-1)
+                if not np.isfinite(field).all():
+                    raise ValueError(f"Nonfinite saved field {name}")
+            return data
+        gas=load("hydro",tuple(f"uold_{i}" for i in range(1,6)))
+        force=load("gravity",("f_1","f_2","f_3"))
+        wave=load("gravity",("psi_re","psi_im")) if model=="fdm" else None
+        time=float(np.asarray(attrs["time"]).item())
+        step=int(np.asarray(attrs["nstep_coarse"]).item())
+    return gas,force,wave,time,step
+
+
+def fast_poisson(density,dx,workers):
+    n=len(density)
+    k=2.*np.pi*np.arange(n)/n
+    kh=k[:n//2+1]
+    symbol=2.*(np.cos(k[:,None,None])+np.cos(k[None,:,None])
+              +np.cos(kh[None,None,:])-3.)
+    spectrum=fft.rfftn(4.*np.pi*(density-density.mean()),workers=workers)
+    symbol[0,0,0]=1.
+    spectrum*=dx**2/symbol
+    spectrum[0,0,0]=0.
+    return fft.irfftn(spectrum,s=density.shape,workers=workers)
+
+
+def force_reference(density,dx,a0,model,workers):
+    newton=fourth_order_force(fast_poisson(density,dx,workers),dx)
+    if model!="qumond":
+        return newton
+    phantom=discrete_phantom_density(newton,dx,a0)
+    return fourth_order_force(fast_poisson(density+phantom,dx,workers),dx)
+
+
+def verify(snapshot,workers=1):
     seed=json.loads(Path("seed.json").read_text())
     n=seed["mesh"]
-    gas,_,_,_=read_uniform_gravity_fields(snapshot,tuple(f"uold_{i}" for i in range(1,6)),group="hydro")
+    model=seed.get("model","qumond")
+    gas,actual,saved_wave,time,step=read_live_fields(snapshot,model)
     rho=gas[0]
     energy=gas[4]-.5*np.sum(gas[1:4]**2,axis=0)/rho
     if np.any(rho<=0.) or np.any(energy<=0.):
@@ -256,11 +313,9 @@ def verify(snapshot):
     initial=read_grafic(Path("ic/ic_d"),n)
     mass=float(rho.mean())
     np.testing.assert_allclose(mass,seed["input_mass_code"],rtol=2.e-6,atol=0.)
-    actual,_,_,_=read_uniform_gravity_fields(snapshot,("f_1","f_2","f_3"))
     star=stellar_density(n,seed)
     a0=1.2e-8*UNIT_T**2/UNIT_L
     errors={}
-    model=seed.get("model","qumond")
     halo=np.zeros_like(star)
     if model!="qumond":
         tab=np.loadtxt("halo_density_code.dat",skiprows=1)
@@ -270,7 +325,6 @@ def verify(snapshot):
     wave_mass_error=None
     wave_sources=(0.,0.)
     if model=="fdm":
-        saved_wave,_,_,_=read_uniform_gravity_fields(snapshot,("psi_re","psi_im"))
         initial_wave=read_grafic(Path("ic/ic_psire"),n)**2+read_grafic(Path("ic/ic_psiim"),n)**2
         current_wave=np.sum(saved_wave**2,axis=0)
         wave_mass_error=float(current_wave.mean()/seed["wave_mass_code"]-1.)
@@ -278,17 +332,10 @@ def verify(snapshot):
         wave_sources=(initial_wave,current_wave)
     for i,(name,field) in enumerate((("initial",initial),("saved",rho))):
         total=star+field+halo+wave_sources[i]
-        if model=="qumond":
-            _,reference=discrete_reference(total,1./n,a0)
-        else:
-            reference=fourth_order_force(periodic_poisson(total,1./n),1./n)
-        errors[name]=float(np.linalg.norm(actual-reference)/np.linalg.norm(reference))
+        reference=force_reference(total,1./n,a0,model,workers)
+        errors[name]=float(np.sqrt(np.sum((actual-reference)**2)/np.sum(reference**2)))
     if min(errors.values())>0.02:
         raise RuntimeError(f"Native force does not match either first-step reference: {errors}")
-    with h5py.File(snapshot,"r") as h:
-        attrs=h["header"].attrs
-        time=float(np.asarray(attrs["time"]).item())
-        step=int(np.asarray(attrs["nstep_coarse"]).item())
     result=dict(model=model,wave_mass_relative_error=wave_mass_error,step=step,time_code=time,time_myr=time*UNIT_T/(1.e6*365.25*86400),
                 gas_mass_code=mass,relative_mass_error=mass/seed["input_mass_code"]-1.,
                 density_L1_fraction=float(abs(rho-initial).mean()/initial.mean()),
@@ -304,8 +351,9 @@ if __name__=="__main__":
     p.add_argument("input",type=Path)
     p.add_argument("--level",type=int,choices=(7,8),default=7)
     p.add_argument("--model",choices=("qumond","nfw","fdm"),default="qumond")
+    p.add_argument("--workers",type=int,default=1)
     args=p.parse_args()
     if args.mode=="prepare":
         prepare(args.input,args.level,args.model)
     else:
-        verify(args.input)
+        verify(args.input,args.workers)
