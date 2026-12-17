@@ -1848,6 +1848,51 @@
     }
   },
   "clean_agn_off_internal_integration_2026_12_16": {
+    "basic_consistency_clean_wide_replay": {
+      "status": "CLEAN_CPU_SOURCE_ACTIVE_BASIC_CONSISTENCY_PASS",
+      "grammar_job": 1770817,
+      "source_commit": "34378d8abbc21d3dc68cc9cfb7eb52f7837082de",
+      "elapsed": "00:09:25",
+      "scope": "Fresh Intel MPI CPU source build after the extended-precision M5 recovery and automatic GPU numerical-retry policy. Four source-active AGN-off hydro/coadvected dust/CHIMES steps using the existing internal PARSEC reference contract. This is the bounded basic-code consistency check.",
+      "mpi_ranks": 2,
+      "omp_per_rank": 4,
+      "coarse_steps": 4,
+      "stars": 256,
+      "agn_packets": 0,
+      "gas_plus_stars_relative_mass_residual": 2.220446049250313e-16,
+      "max_relative_photon_residual": 1.1439094691908026e-16,
+      "max_relative_radiation_energy_residual": 1.6093918147714427e-16,
+      "prior_reference_comparison": {
+        "stellar_emitted_photons": 0.0,
+        "stellar_emitted_energy_erg": 0.0,
+        "stellar_returned_mass_code": 0.0,
+        "dust_mass_code": 0.0,
+        "xHII_after_final_M5_commit": -6.352954886147365e-14,
+        "min_density_code": 0.0,
+        "min_gas_internal_energy_density_code": -3.9647246420022705e-12
+      },
+      "result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-basic-consistency-clean-j9ghx52n/result.json",
+        "sha256": "27707d0ec9d339e3df69748dc1fece7522543748dcb07f4e00c9be2e5691a53e"
+      },
+      "comparison": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-basic-consistency-clean-j9ghx52n/comparison.json",
+        "sha256": "d70c95c03c82e464b44815fbf7012f079bb66e9b7505f0717a84cd6a29fe5a88"
+      },
+      "build_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-basic-consistency-clean-j9ghx52n/build.sha256",
+        "sha256": "f596039e8907fae62ec6bc36fc8d03564967bcb82b615cf48dc50cb0d2a9171b"
+      },
+      "effective_namelist": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-basic-consistency-clean-j9ghx52n/evolution/effective.nml",
+        "sha256": "f7ac46c7abb7289ee22fcda32b713418b28943694d9119a0e2f934b323fa2374"
+      },
+      "launch_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-basic-consistency-clean-j9ghx52n/launch.sha256",
+        "sha256": "e387f332ac704c2eba6510cca2ba18a7aabee22e8601d6a3ea0064e0cf7ca506"
+      },
+      "implementation_status": "Basic CPU build, actual failed target replay, host automatic dispatch policy and bounded coupled evolution verified. The larger source-bearing H II cloud continuation and physical radiative AGN production domain remain separate pending qualifications."
+    },
     "status": "passed_internal_integration_and_compact_output",
     "scope": "Four noncosmological coarse steps, 64 level-2 leaves, MPI2/OMP4 CPU only. M5 with D03/DL01 dust, CHIMES, PARSEC high-mass-only Chabrier SSP and HW02. AGN, sinks, AGB and SNIa disabled. Internal reference-control input scope.",
     "source_commit": "f6935f899b23d7551c94b6afb10a91b8516d5baf",
