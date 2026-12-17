@@ -112,7 +112,7 @@ def evolve(psi, ds, r, coordinates, source, ring_r, join, mass, workers, dt_myr)
     return series, np.array(speeds), max_mass_error
 
 
-def run(index,workers):
+def prepare(index,workers):
     box,n_full,dt_myr=GRIDS[index]
     ds=box/n_full
     n=n_full//2
@@ -144,6 +144,18 @@ def run(index,workers):
     if abs(renormalization-1)>5e-4:
         raise ValueError("Unexpected mass error sampling the radial seed")
     psi *= renormalization
+    return dict(box=box,n_full=n_full,dt_myr=dt_myr,ds=ds,r=r,
+                coordinate=coordinate,mass=mass,join=join,ring_r=ring_r,
+                reference=reference,nfw=nfw,baryons=baryons,masses=masses,
+                envelope=envelope,psi=psi,renormalization=renormalization)
+
+
+def run(index,workers):
+    case = prepare(index,workers)
+    box,n_full,dt_myr,ds = (case[k] for k in ("box","n_full","dt_myr","ds"))
+    r,coordinate,mass,join,ring_r = (case[k] for k in ("r","coordinate","mass","join","ring_r"))
+    psi,envelope,baryons = (case[k] for k in ("psi","envelope","baryons"))
+    reference,nfw,masses,renormalization = (case[k] for k in ("reference","nfw","masses","renormalization"))
     summaries, velocities = {}, {}
     for name,phi in baryons.items():
         series,speed,error=evolve(psi,ds,r,coordinate,phi+envelope,ring_r,join,mass,workers,dt_myr)
