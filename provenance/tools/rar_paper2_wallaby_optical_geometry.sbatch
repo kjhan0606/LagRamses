@@ -12,6 +12,7 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 native_job=$2
+expected=${3:-19}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/rar_paper2_wallaby_optical_geometry.sbatch")
 base=/gpfs/kjhan/RAR_QUMOND/analysis
 parent=$base/rar_p2_wallaby_native_$native_job
@@ -25,7 +26,7 @@ printf '%s\n' "$rev" > revision.txt
 git -C "$repo" archive "$rev" provenance/tools/rar_paper2_wallaby_optical_geometry.py provenance/results/rar_p2_wallaby_audit_1768732/map_audit.csv provenance/results/rar_p2_wallaby_counterparts_1768849/xsc_matches.csv | tar xf -
 sha256sum provenance/tools/*.py provenance/results/*/*.csv "$parent"/{native_manifest,ancillary_manifest}.csv job.sbatch revision.txt > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/rar_paper2_wallaby_optical_geometry.py provenance/results/rar_p2_wallaby_audit_1768732/map_audit.csv provenance/results/rar_p2_wallaby_counterparts_1768849/xsc_matches.csv "$parent/native_manifest.csv" "$parent/ancillary_manifest.csv" "$parent/products/native" "$parent/products/ancillary" > summary.txt
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/rar_paper2_wallaby_optical_geometry.py provenance/results/rar_p2_wallaby_audit_1768732/map_audit.csv provenance/results/rar_p2_wallaby_counterparts_1768849/xsc_matches.csv "$parent/native_manifest.csv" "$parent/ancillary_manifest.csv" "$parent/products/native" "$parent/products/ancillary" --expected "$expected" > summary.txt
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 geometry_summary.csv geometry_fits.csv stellar_profiles.csv summary.txt > artifacts.sha256
 printf '%s\n' WALLABY_DR1_PAPER2_OPTICAL_GEOMETRY_COMPLETE > COMPLETE

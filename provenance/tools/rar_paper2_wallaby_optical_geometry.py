@@ -279,14 +279,14 @@ def profiles(source, east, north, flux, variance, geometry, backgrounds):
     return rows
 
 
-def main(audit, matches_file, native_manifest, ancillary_manifest, native_dir, ancillary_dir):
+def main(audit, matches_file, native_manifest, ancillary_manifest, native_dir, ancillary_dir, expected):
     source_by_name = {r["name"]: r for r in read(audit)}
     native = read(native_manifest)
     assets = {(r["brick"], r["product"]):r for r in read(ancillary_manifest)}
     matches = defaultdict(list)
     for row in read(matches_file):
         matches[row["name"]].append(row)
-    if len(native) != 19:
+    if len(native) != expected:
         raise ValueError("Native optical acquisition list changed")
     results, all_fits, all_profiles = [], [], []
     for receipt in native:
@@ -352,4 +352,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("audit", "matches_file", "native_manifest", "ancillary_manifest", "native_dir", "ancillary_dir"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--expected", type=int, default=19)
     main(**vars(parser.parse_args()))
