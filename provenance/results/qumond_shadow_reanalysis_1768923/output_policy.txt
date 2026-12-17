@@ -1,0 +1,1 @@
+Read-only audit of failed job 1767969; no simulation snapshots or backups. The native failure remains a failure.

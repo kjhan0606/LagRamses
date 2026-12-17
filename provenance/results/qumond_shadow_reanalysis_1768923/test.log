@@ -1,0 +1,9 @@
+test_cancellation_without_native_abort_is_rejected (test_qumond_transport_work_shadow.WorkShadowFailureTest.test_cancellation_without_native_abort_is_rejected) ... ok
+test_cancelled_gate_is_rejected_even_with_native_abort (test_qumond_transport_work_shadow.WorkShadowFailureTest.test_cancelled_gate_is_rejected_even_with_native_abort) ... ok
+test_native_abort_with_scheduler_cancellation_is_measured_failure (test_qumond_transport_work_shadow.WorkShadowFailureTest.test_native_abort_with_scheduler_cancellation_is_measured_failure) ... ok
+test_other_error_is_not_hidden_by_native_abort (test_qumond_transport_work_shadow.WorkShadowFailureTest.test_other_error_is_not_hidden_by_native_abort) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
