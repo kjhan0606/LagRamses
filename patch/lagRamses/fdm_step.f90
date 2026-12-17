@@ -2932,6 +2932,7 @@ end subroutine fdm_init_psi
 subroutine fdm_init_direct_psi()
   use amr_commons
   use fdm_commons
+  use poisson_commons, only: psi_re,psi_im
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
@@ -2939,7 +2940,7 @@ subroutine fdm_init_direct_psi()
   include 'mpif.h'
 #endif
   integer::n,component,z,unit,ios,info,ind,igrid,icell,i1,i2,i3
-  integer::nx,ny,nz,ix,iy,iz
+  integer::file_nx,file_ny,file_nz,ix,iy,iz
   integer(i8b)::count_local,count_global,expected_count
   real(dp)::dx,volume,expected_mass,mass_local,mass_global
   real(dp),dimension(3)::offset
@@ -2975,12 +2976,12 @@ subroutine fdm_init_direct_psi()
            write(*,*)'ERROR: cannot open direct wave IC ',trim(filename)
            call clean_stop
         end if
-        read(unit,iostat=ios)nx,ny,nz,file_dx,off1,off2,off3
+        read(unit,iostat=ios)file_nx,file_ny,file_nz,file_dx,off1,off2,off3
         if(ios/=0)then
            write(*,*)'ERROR: invalid direct wave IC header ',trim(filename)
            call clean_stop
         end if
-        if(any([nx,ny,nz]/=n).or.any([off1,off2,off3]/=0.0_sp).or. &
+        if(any([file_nx,file_ny,file_nz]/=n).or.any([off1,off2,off3]/=0.0_sp).or. &
              .not.ieee_is_finite(file_dx).or.abs(dble(file_dx)-dxini(levelmin))>1d-7*dxini(levelmin))then
            write(*,*)'ERROR: direct complex wave IC geometry mismatch ',trim(filename)
            call clean_stop
