@@ -75,7 +75,41 @@ def sample_rings(field,radii,ds):
     return np.stack([sample_rings(field[:,:,z],radii,ds) for z in range(field.shape[2])],axis=1)
 
 
-def main(index,workers,grid):
+def periodic_halo_field(name,halo,case,rho_unit,workers):
+    # Tabulate the same physical density that the native rho_ana reader uses.
+    # The periodic images and mean-density subtraction replace the earlier
+    # isolated analytical halo potential in this controlled native comparison.
+    r=case["r"]
+    box=case["box"]
+    _,density,_=nfw_halo(halo)
+    rgrid=np.unique(np.r_[0.,np.geomspace(1.e-5,.3,256),
+                           np.linspace(.3,r.max()+case["ds"],3000)])
+    if name=="fdm":
+        join=case["join"]
+        rgrid=np.unique(np.r_[rgrid[rgrid!=join],join-1.e-7,join+1.e-7])
+    values=density(np.maximum(rgrid,1.e-5))
+    values[rgrid>halo["r200c_kpc"]]=0.
+    if name=="fdm":
+        with Path("wave_seed.csv").open() as f:
+            seed=np.array([[float(row[k]) for k in ("radius_kpc","real_wave_sqrt_msun_kpc3")]
+                           for row in csv.DictReader(f)
+                           if row["anchor"]==ANCHOR and float(row["gas_height_kpc"])==.2])
+        wave=np.interp(rgrid,*seed.T,right=0.)
+        outside=rgrid>join
+        values[~outside]=0.
+        values[outside]-=wave[outside]**2
+    if np.any(values<0.) or not np.isfinite(values).all():
+        raise ValueError("Fixed halo envelope has negative or invalid density")
+    tab=np.column_stack((rgrid/box,values/rho_unit))
+    assert len(tab)<=4096
+    with Path("halo_density_code.dat").open("x") as f:
+        f.write(f"{len(tab)}\n")
+        np.savetxt(f,tab,fmt="%.17e")
+    sampled=np.interp(r/box,*tab.T,right=0.)*rho_unit
+    return poisson(4.*np.pi*G*sampled,workers,dx=case["ds"])
+
+
+def main(index,workers,grid,periodic_halo=False):
     name = MODELS[index]
     case = prepare(grid,workers)
     ds,r,coords = (case[k] for k in ("ds","r","coordinate"))
@@ -91,7 +125,6 @@ def main(index,workers,grid):
     rho_unit = contract["unit_density_g_cm3"]*KPC_CM**3/1.98847e33
     make_star,masses = disc_source(stars,gas* np.array([1.,0.]),contract,.5,n,dx=ds/length)
     star_rhs = G*rho_unit*make_star()
-    star_phi = poisson(star_rhs.copy(),workers,dx=ds)
     obs_gas_mass = contract["gas_mass_msun_including_helium"]
     dv = 8.*ds**3
     z = coords[None,None,:]
@@ -100,6 +133,14 @@ def main(index,workers,grid):
     halo = json.loads(Path("comparison.json").read_text())["halos"][ANCHOR]
     _,_,scale = nfw_halo(halo)
     nfw = -G*halo["dark_mass_in_r200c_msun"]*np.log1p(r/scale)/(nfw_factor(halo["concentration"])*r)
+    envelope = case["envelope"]
+    if periodic_halo:
+        if name=="qumond":
+            raise ValueError("QUMOND uses no fixed dark halo")
+        if name=="nfw":
+            nfw=periodic_halo_field(name,halo,case,rho_unit,workers)
+        else:
+            envelope=periodic_halo_field(name,halo,case,rho_unit,workers)
     psi = case["psi"]
     history = []
 
@@ -111,7 +152,7 @@ def main(index,workers,grid):
             return poisson(baryon_rhs,workers,dx=ds),bar,wave,0.
         if name=="nfw":
             return bar+nfw,bar,wave,0.
-        solver = Relaxation(wave.shape,ds,bar+case["envelope"],case["mass"],workers)
+        solver = Relaxation(wave.shape,ds,bar+envelope,case["mass"],workers)
         wave,state,record = solver.run(wave)
         if not record[-1]["relative_residual"]<1.e-5:
             raise RuntimeError("FDM stationary residual exceeds tolerance")
@@ -169,7 +210,7 @@ def main(index,workers,grid):
         if name=="fdm":
             payload["wave_real_sqrt_msun_kpc3"]=psi.astype("f4")
         np.savez("equilibrium_octant.npz",**payload)
-    result = dict(model=name,full_mesh=case["n_full"],box_kpc=case["box"],cell_kpc=ds,
+    result = dict(model=name,periodic_halo_density=periodic_halo,full_mesh=case["n_full"],box_kpc=case["box"],cell_kpc=ds,
                   total_gas_mass_msun=float(dv*gas_rho.sum()),stellar_mass_msun=float(masses[0]),
                   mass_fraction_negative_rotation_squared=float(invalid_mass),
                   mass_fraction_negative_rotation_squared_inside_native_radius=float(invalid_observed_mass),
@@ -185,5 +226,6 @@ if __name__=="__main__":
     p.add_argument("model",type=int,choices=range(len(MODELS)))
     p.add_argument("--workers",type=int,default=1)
     p.add_argument("--grid",type=int,choices=(1,2,3),default=1)
+    p.add_argument("--periodic-halo",action="store_true")
     args=p.parse_args()
-    main(args.model,args.workers,args.grid)
+    main(args.model,args.workers,args.grid,args.periodic_halo)
