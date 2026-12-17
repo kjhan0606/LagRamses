@@ -1,0 +1,3 @@
+2 sequential three-step QUMOND restart diagnostics, fixed 256^3 mesh. Baseline and modified binaries use pressure_fix=false; the optional third uses zero-beta rescue.
+Each has noutput=1, aout=1.1, tout=1e100, foutput=fbackup=1e9, no snapshots or backups. Reserve 1 GiB for logs.
+Available bytes=190417190518784; original parent checkpoint=/gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_target_1766830/output_00001/data_00001.h5; maxstep=314.

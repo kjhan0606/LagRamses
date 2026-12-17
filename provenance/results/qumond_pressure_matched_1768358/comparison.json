@@ -1,0 +1,13 @@
+{
+  "RAR_QUMOND_EVOLVE_END_V1": {
+    "rows": 3,
+    "exact_formatted_values": true,
+    "max_absolute_difference": 0.0
+  },
+  "RAR_QUMOND_PUBLICATION_V1": {
+    "rows": 7,
+    "exact_formatted_values": true,
+    "max_absolute_difference": 0.0
+  },
+  "limitations": "Formatted global records only, not a bitwise comparison of all cell states. A zero-event rescue does not test the replacement branch."
+}
