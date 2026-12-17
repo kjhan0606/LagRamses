@@ -140,6 +140,7 @@ subroutine create_sink
   t_create_cloud=t_create_cloud+omp_get_wtime()-t_stage
 
   call rar_sink_cloud_census('before_rebuild')
+  call rar_sink_tree_audit('before')
 
   ! Scatter particle to the grid
   t_stage=omp_get_wtime()
@@ -160,6 +161,7 @@ subroutine create_sink
   end do
   t_tree_rebuild=t_tree_rebuild+omp_get_wtime()-t_stage
   call rar_sink_cloud_census('after_rebuild')
+  call rar_sink_tree_audit('after')
 
   ! Tree migration changes local particle slots. The pre-migration map used
   ! for coordinate synchronization cannot be used for Bondi sampling.
@@ -8396,3 +8398,103 @@ subroutine rar_sink_cloud_census(stage)
   enddo
   deallocate(seen_grid,seen_part)
 end subroutine rar_sink_cloud_census
+
+
+! Test-only per-rank audit. Bounded to small fixtures because it writes every
+! live particle and allocates slot bitmaps. The values are transferred as bits
+! so a rebuild can be compared exactly even when MPI changes the slot/rank.
+subroutine rar_sink_tree_audit(stage)
+  use amr_commons
+  use pm_commons
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
+  character(len=*),intent(in)::stage
+  character(len=8)::env
+  character(len=64)::filename
+  integer,save::sequence=0
+  integer::status,unit,lev,cpu,grid,g,part,j,last,errors,dupgrid,duppart
+  integer::listed,free_seen,nfree_errors,info,k
+  integer(i8b)::bits(7)
+  logical,allocatable::seen_grid(:),seen_part(:),seen_free(:)
+  env=''
+  call get_environment_variable('RAR_SINK_TREE_AUDIT',env,status=status)
+  if(status/=0.or.trim(env)/='1')return
+  if(npartmax>1000000)then
+     write(*,*) 'ERROR: RAR_SINK_TREE_AUDIT is restricted to small fixtures'
+#ifndef WITHOUTMPI
+     call MPI_ABORT(MPI_COMM_WORLD,2,info)
+#endif
+     error stop 2
+  endif
+  if(stage=='before')sequence=sequence+1
+  write(filename,'(a,i8.8,a)') 'sink_tree_audit_rank',myid,'.txt'
+  open(newunit=unit,file=trim(filename),status='unknown',position='append',action='write',iostat=status)
+  if(status/=0)then
+#ifndef WITHOUTMPI
+     call MPI_ABORT(MPI_COMM_WORLD,2,info)
+#endif
+     error stop 2
+  endif
+  allocate(seen_grid(size(numbp)),seen_part(npartmax),seen_free(npartmax))
+  seen_grid=.false.;seen_part=.false.;seen_free=.false.
+  errors=0;dupgrid=0;duppart=0;listed=0
+  do lev=1,nlevelmax
+     do cpu=1,ncpu
+        grid=headl(cpu,lev)
+        do g=1,numbl(cpu,lev)
+           if(grid<1.or.grid>size(numbp))then
+              errors=errors+1
+              exit
+           endif
+           if(seen_grid(grid))then
+              dupgrid=dupgrid+1
+           else
+              seen_grid(grid)=.true.
+              part=headp(grid);last=0
+              if(numbp(grid)<0)errors=errors+1
+              do j=1,numbp(grid)
+                 if(part<1.or.part>npartmax)then
+                    errors=errors+1
+                    exit
+                 endif
+                 if(seen_part(part))duppart=duppart+1
+                 seen_part(part)=.true.
+                 if(prevp(part)/=last)errors=errors+1
+                 listed=listed+1
+                 do k=1,3
+                    bits(k)=transfer(xp(part,k),0_i8b)
+                    bits(k+3)=transfer(vp(part,k),0_i8b)
+                 enddo
+                 bits(7)=transfer(mp(part),0_i8b)
+                 write(unit,*) 'P',sequence,trim(stage),lev,cpu,part,idp(part),int(ptypep(part)),bits
+                 last=part
+                 part=nextp(part)
+              enddo
+              if(part/=0.or.tailp(grid)/=last)errors=errors+1
+           endif
+           grid=next(grid)
+        enddo
+     enddo
+  enddo
+  free_seen=0;nfree_errors=0;part=headp_free;last=0
+  do j=1,numbp_free
+     if(part<1.or.part>npartmax)then
+        nfree_errors=nfree_errors+1
+        exit
+     endif
+     if(seen_free(part).or.seen_part(part))nfree_errors=nfree_errors+1
+     seen_free(part)=.true.
+     free_seen=free_seen+1
+     last=part
+     part=nextp(part)
+  enddo
+  ! remove_free advances only the free-list head; prevp of its new head
+  ! may legitimately be stale. Forward reachability and overlap are decisive.
+  if(part/=0)nfree_errors=nfree_errors+1
+  if(numbp_free>0.and.tailp_free/=last)nfree_errors=nfree_errors+1
+  write(unit,*) 'S',sequence,trim(stage),myid,npartmax,numbp_free,listed,free_seen,errors,dupgrid,duppart,nfree_errors
+  close(unit)
+  deallocate(seen_grid,seen_part,seen_free)
+end subroutine rar_sink_tree_audit
