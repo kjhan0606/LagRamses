@@ -16,7 +16,7 @@ from g434_qumond_parent_target import peaks
 from rar_zoom_source import leaf_grid
 
 
-def audit(log,reference,mode,target):
+def audit(log,reference,mode,target,timestep=.085,expected_steps=1):
     text=log.read_text()
     if "Run completed" not in text or re.search(
             r"ERROR:|FATAL:|failed to converge|did not converge|NaN/Inf detected|MPI_ABORT",text,re.I):
@@ -42,7 +42,7 @@ def audit(log,reference,mode,target):
     np.testing.assert_allclose(fields[0,-1],reference["final_rms_force"],rtol=5e-8,atol=0.)
     np.testing.assert_allclose(ends[:,2]-ends[:,1],ends[:,3],rtol=0.,atol=1e-11)
     np.testing.assert_allclose(ends[1:,1],ends[:-1,2],rtol=0.,atol=1e-11)
-    if np.any(ends[:,3]<=0.) or np.any(ends[:,3]>.085+1e-12):
+    if np.any(ends[:,3]<=0.) or np.any(ends[:,3]>timestep+1e-12):
         raise ValueError("Parent timestep outside the registered cap")
     np.testing.assert_array_equal(fields[:,2],np.full(len(fields),N**3))
     np.testing.assert_array_equal(endpoint[:,21],np.full(len(ends),N**3))
@@ -58,13 +58,14 @@ def audit(log,reference,mode,target):
     if np.any(np.diff(scales)<=0.):
         raise ValueError("Non-increasing parent scale factor")
     if mode=="gate":
-        if len(ends)!=1:
-            raise ValueError("Restart gate must run exactly one step")
+        if len(ends)!=expected_steps:
+            raise ValueError("Restart gate did not cover its specified number of steps")
     elif not scales[-2]<target<=scales[-1]:
         raise ValueError("Parent output does not contain the first target crossing")
     return dict(mode=mode,steps=len(ends),final_coarse_step=int(epochs[-1]+1),
                 aexp=float(scales[-1]),leaves=N**3,time_start=float(ends[0,1]),
-                time_final=float(ends[-1,2]),min_dt=float(ends[:,3].min()),
+                time_final=float(ends[-1,2]),timestep_cap=timestep,min_dt=float(ends[:,3].min()),
+                max_dt=float(ends[:,3].max()),
                 maximum_relative_residual=float(np.max(abs(fields[:,5:7]))),
                 final_rms_force=float(fields[-1,-1]),gas_mass_code=float(endpoint[-1,3]),
                 stellar_mass_code=float(endpoint[-1,25]),stars=int(endpoint[-1,24]),sinks=0)
@@ -128,13 +129,15 @@ def main():
     p.add_argument("log",type=Path)
     p.add_argument("prior_summary",type=Path)
     p.add_argument("--target",type=float,default=.05)
+    p.add_argument("--timestep",type=float,default=.085)
+    p.add_argument("--expected-steps",type=int,default=1)
     p.add_argument("--prior-snapshot",type=Path)
     p.add_argument("--snapshot",type=Path)
     p.add_argument("--ic",type=Path)
     p.add_argument("--mask",type=Path)
     args=p.parse_args()
     prior=json.loads(args.prior_summary.read_text())
-    result=audit(args.log,prior,args.mode,args.target)
+    result=audit(args.log,prior,args.mode,args.target,args.timestep,args.expected_steps)
     if args.mode=="target":
         check_deposition()
         check_geometry()
