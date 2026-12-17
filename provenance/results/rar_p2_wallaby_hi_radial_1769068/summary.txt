@@ -1,0 +1,22 @@
+WALLABY J100342-270137 hi_profile_measured 13.798958115852791 7 1 
+WALLABY J100634-295615 hi_profile_measured 4.474519669266117 7 0 
+WALLABY J102844-265319 hi_profile_measured 3.848465903729194 7 0 
+WALLABY J103335-272717 hi_profile_measured 5.222124780430156 7 0 
+WALLABY J103523-281855 hi_profile_measured 6.522410147918114 7 1 
+WALLABY J104016-274630 hi_profile_measured 6.548491867123162 7 1 
+WALLABY J104059-270456 hi_profile_measured 5.326878167603762 7 0 
+WALLABY J104311-261500 hi_profile_measured 5.69481436813424 7 0 
+WALLABY J122710+071549 hi_profile_measured 9.571371495711608 7 1 
+WALLABY J123026+041450 hi_profile_measured 5.637070695466398 7 0 
+WALLABY J123530-021940 hi_profile_measured 5.982897335654738 7 0 
+WALLABY J123636+063715 hi_profile_measured 7.72344102665432 7 1 
+WALLABY J124111+012435 hi_profile_measured 3.982626802502363 7 0 
+WALLABY J124257-011345 hi_profile_measured 8.183067345149476 7 1 
+WALLABY J124350-003344 hi_profile_measured 8.708558054372972 7 1 
+WALLABY J124428+002815 hi_profile_measured 7.666741914300459 7 1 
+WALLABY J124433-021916 hi_profile_measured 7.064351507890483 7 1 
+WALLABY J124531-003203 hi_profile_measured 7.628721312916938 7 1 
+WALLABY J124747+042017 hi_profile_measured 9.867536952946928 7 1 
+19 / 19 galaxies have all seven HI profile variants
+Both provisional optical and supported HI criteria 7
+The crossing coverage and noise weights are provisional; no final galaxy eligibility is assigned.
