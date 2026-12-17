@@ -60,7 +60,9 @@ printf '%s\n' "QUMOND fixed 256 cubed parent continuation, $mode from the verifi
     "effective_namelist=$out/effective.nml free_bytes=$free budget_bytes=$budget nstepmax=$maxstep" > output_policy.txt
 cat output_policy.txt
 git -C "$repo" archive "$rev" provenance/tools/{g434_qumond_parent_later,g434_parent_peak_registration,g434_qumond_parent_target,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar xf -
-sha256sum job.sbatch revision.txt prior_path.txt effective.nml output_policy.txt provenance/tools/*.py tests/*.py "$prior/artifacts.sha256" ramses_final3d > inputs.sha256
+mask=$base/runs/qumond_g434_sources_1764143/ic8/ic_refmap
+printf '%s  %s\n' f4a4dc07ba59c3734c70802fad086d812de7c5ab3498d592f1123a2698434a37 "$mask" | sha256sum --strict --status -c -
+sha256sum job.sbatch revision.txt prior_path.txt effective.nml output_policy.txt provenance/tools/*.py tests/*.py "$prior/artifacts.sha256" ramses_final3d "$mask" > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
@@ -91,7 +93,7 @@ else
     test "$(stat -c %s output_00002/data_00002.h5)" -lt "$budget"
     args=(--target "$target" --prior-snapshot "$prior/output_00001/data_00001.h5"
           --snapshot "$out/output_00002/data_00002.h5" --ic "$out/ic8/ic_deltab"
-          --mask "$base/runs/qumond_g434_sources_1764143/ic8/ic_refmap")
+          --mask "$mask")
     products=(output_00002/COMPLETE output_00002/data_00002.h5 output_00002/info_00002.txt)
     marker=G434_PARENT_LATER_TARGET_VERIFIED
 fi
