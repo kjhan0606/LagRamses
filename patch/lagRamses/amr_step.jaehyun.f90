@@ -57,7 +57,7 @@ recursive subroutine amr_step(ilevel,icount)
   integer::i,idim,ivar,mpi_err,jgrid,igrid_lb,ind_lb
   integer(kind=8)::nleaf_lb
   logical::ok_defrag,output_now_all,lb_timing_sample
-  logical::phi_topology_changed,phi_topology_changed_all,advance_uniform_wave
+  logical::phi_topology_changed,phi_topology_changed_all,advance_uniform_fdm
   logical::advance_synchronized_fdm,advance_hjm_subcycle
 !!$  integer::i,idim,ivar
 !!$  logical::ok_defrag
@@ -497,7 +497,7 @@ recursive subroutine amr_step(ilevel,icount)
   !---------------
   ! Gravity update
   !---------------
-  advance_uniform_wave=.false.
+  advance_uniform_fdm=.false.
   advance_synchronized_fdm=.false.
   advance_hjm_subcycle=.false.
   if(use_fdm)then
@@ -793,11 +793,12 @@ recursive subroutine amr_step(ilevel,icount)
      ! FDM is a wave/fluid field and must also evolve when PIC is disabled.
      ! For PIC runs this remains after the particle gravity synchronization.
      ! The wave uses a full interval, unlike the gravity synchronization above.
-     advance_uniform_wave=use_fdm.and.levelmin==nlevelmax.and..not.pic.and..not.fdm_use_hjm
+     ! Both the wave and HJM must use the newly selected interval on a uniform mesh.
+     advance_uniform_fdm=use_fdm.and.levelmin==nlevelmax.and..not.pic
      if(use_fdm.and.hydro.and..not.pic.and..not.static.and.levelmin<nlevelmax)then
         advance_synchronized_fdm=all(nsubcycle(levelmin:nlevelmax-1)==1)
      endif
-     if(use_fdm.and..not.advance_uniform_wave.and..not.advance_synchronized_fdm.and..not.advance_hjm_subcycle)then
+     if(use_fdm.and..not.advance_uniform_fdm.and..not.advance_synchronized_fdm.and..not.advance_hjm_subcycle)then
         if(fdm_clock_log)fdm_clock_used=dtnew(ilevel)
         call fdm_step(ilevel)
      endif
@@ -892,7 +893,7 @@ recursive subroutine amr_step(ilevel,icount)
   end if
 
   if(fdm_clock_log)fdm_clock_cfl=dtnew(ilevel)
-  if(advance_uniform_wave)then
+  if(advance_uniform_fdm)then
      if(fdm_clock_log)fdm_clock_used=dtnew(ilevel)
      call fdm_step(ilevel)
      call timer('courant','start')

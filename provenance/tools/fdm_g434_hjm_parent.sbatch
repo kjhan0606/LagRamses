@@ -17,16 +17,22 @@ rev=${1:?analysis revision}
 mode=${2:?gate or target}
 parent=$base/initial_conditions/fdm_g434_parent_ic_1767429
 wave=$base/runs/fdm_g434_parent_early_1767511
-build=$base/builds/bimond_rational_1766507
+case "$mode" in
+    gate) build_id=${3:?completed build job};;
+    target) build_id=${4:?completed build job};;
+    *) exit 2;;
+esac
+[[ $build_id =~ ^[0-9]+$ ]]
+build=$base/builds/bimond_rational_$build_id
 runner=provenance/tools/fdm_g434_hjm_parent.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$runner")
 (cd "$parent"; grep -Fxq FDM_GROUP434_COMMON_PHASE_IC_COMPLETE COMPLETE; sha256sum -c --status artifacts.sha256)
-(cd "$build"; grep -Fxq BUILD_COMPLETE COMPLETE; sha256sum -c --status payload.sha256)
+(cd "$build"; grep -Fxq BUILD_COMPLETE COMPLETE; sha256sum -c --status payload.sha256; grep -Fxq "commit $rev" revision.txt)
 case "$mode" in
     gate) steps=1; aout=1.1; cap=0.0001; budget=1073741824; policy='No output or backup dumps.';;
     target)
         gate=$base/runs/fdm_g434_hjm_parent_${3:?completed HJM gate}
-        (cd "$gate"; grep -Fxq FDM_GROUP434_HJM_GATE_MEASURED COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256)
+        (cd "$gate"; grep -Fxq FDM_GROUP434_HJM_GATE_MEASURED COMPLETE; grep -Fxq "$build_id" build_id.txt; sha256sum -c --status artifacts.sha256 inputs.sha256)
         (cd "$wave"; grep -Fxq FDM_GROUP434_L9_Z95_MEASURED COMPLETE; sha256sum -c --status artifacts.sha256)
         steps=128; aout=0.010416666666666666; cap=0.002; budget=8589934592
         policy='One final z95 HDF5 snapshot, estimated 3.9 GB, maximum 8 GiB, no backups.';;
@@ -40,6 +46,7 @@ cd "$root"
 trap 'touch FAILED' ERR
 printf '%s\n' "$rev" > revision.txt
 printf '%s\n' "$mode" > mode.txt
+printf '%s\n' "$build_id" > build_id.txt
 cp "$build/revision.txt" executable_revision.txt
 cp "$0" job.sbatch
 ln -s "$parent/ic" ic8
@@ -58,7 +65,7 @@ done
 git -C "$repo" show "$rev:tests/check_fdm_clock.py" > check_fdm_clock.py
 printf '%s\n' "FDM L8 all-HJM density and unwrapped action, quantum pressure enabled, $mode. Same z99 common phases as the resolved L9 wave. Early adiabatic gas-only hydro control, no stars or black holes." "$policy" "noutput=1 aout=$aout tout=1e100 foutput=fbackup=1e9 effective=$root/effective.nml free_bytes=$free budget_bytes=$budget" > output_policy.txt
 cat output_policy.txt
-sha256sum job.sbatch revision.txt mode.txt executable_revision.txt template.nml effective.nml output_policy.txt *.py "$parent/artifacts.sha256" "$build/ramses_final3d" > inputs.sha256
+sha256sum job.sbatch revision.txt mode.txt build_id.txt executable_revision.txt template.nml effective.nml output_policy.txt *.py "$parent/artifacts.sha256" "$build/ramses_final3d" > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
