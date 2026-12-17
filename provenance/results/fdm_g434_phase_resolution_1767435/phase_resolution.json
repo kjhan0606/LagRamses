@@ -1,0 +1,80 @@
+[
+  {
+    "mesh": 256,
+    "input_mode_mesh": 256,
+    "axes": [
+      {
+        "axis": "x",
+        "maximum_phase_jump": 4.639583033156292,
+        "fraction_over_pi": 0.010970354080200195,
+        "fraction_over_pi_half": 0.2220481038093567,
+        "wrapped_centered_rms_error": 0.5076157229917453,
+        "unwrapped_centered_rms_error": 0.004800672690410849,
+        "spectral_velocity_rms_error": 0.48820946639600726,
+        "input_velocity_rms_km_s": 16.761656175496405
+      },
+      {
+        "axis": "y",
+        "maximum_phase_jump": 4.953959488770785,
+        "fraction_over_pi": 0.015906453132629395,
+        "fraction_over_pi_half": 0.29599010944366455,
+        "wrapped_centered_rms_error": 0.5410738346668373,
+        "unwrapped_centered_rms_error": 0.004217304313384668,
+        "spectral_velocity_rms_error": 0.5191202578655125,
+        "input_velocity_rms_km_s": 18.93915514686894
+      },
+      {
+        "axis": "z",
+        "maximum_phase_jump": 5.1611944526282905,
+        "fraction_over_pi": 0.026230931282043457,
+        "fraction_over_pi_half": 0.356336772441864,
+        "wrapped_centered_rms_error": 0.6403505816101094,
+        "unwrapped_centered_rms_error": 0.0039241685496328674,
+        "spectral_velocity_rms_error": 0.6134130396694288,
+        "input_velocity_rms_km_s": 20.572098414032993
+      }
+    ],
+    "min_density": 0.7604891805635952,
+    "mean_density": 1.0,
+    "wave_power_outer_nyquist_fraction": 0.18749418103558635
+  },
+  {
+    "mesh": 512,
+    "input_mode_mesh": 256,
+    "axes": [
+      {
+        "axis": "x",
+        "maximum_phase_jump": 2.3263973065452603,
+        "fraction_over_pi": 0.0,
+        "fraction_over_pi_half": 0.01101846992969513,
+        "wrapped_centered_rms_error": 0.0012172596122246033,
+        "unwrapped_centered_rms_error": 0.0012172596122246033,
+        "spectral_velocity_rms_error": 0.0003995861037877364,
+        "input_velocity_rms_km_s": 16.761656175496405
+      },
+      {
+        "axis": "y",
+        "maximum_phase_jump": 2.4815943867317785,
+        "fraction_over_pi": 0.0,
+        "fraction_over_pi_half": 0.015971846878528595,
+        "wrapped_centered_rms_error": 0.001069332935101296,
+        "unwrapped_centered_rms_error": 0.001069332935101296,
+        "spectral_velocity_rms_error": 0.00035243687950305076,
+        "input_velocity_rms_km_s": 18.93915514686894
+      },
+      {
+        "axis": "z",
+        "maximum_phase_jump": 2.5833226048072255,
+        "fraction_over_pi": 0.0,
+        "fraction_over_pi_half": 0.026331961154937744,
+        "wrapped_centered_rms_error": 0.0009949737242560535,
+        "unwrapped_centered_rms_error": 0.0009949737242560535,
+        "spectral_velocity_rms_error": 0.0003304315303420614,
+        "input_velocity_rms_km_s": 20.572098414032993
+      }
+    ],
+    "min_density": 0.7599899037716433,
+    "mean_density": 1.0,
+    "wave_power_outer_nyquist_fraction": 2.384971978564021e-05
+  }
+]

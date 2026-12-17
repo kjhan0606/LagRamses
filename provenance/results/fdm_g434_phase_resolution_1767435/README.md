@@ -1,0 +1,7 @@
+# FDM wave sampling for the Group 434 parent
+
+Grammar job 1767435 reconstructed the wave phase using the same centred divergence and seven-point Laplacian symbols as the native lagRamses GRAFIC reader. The input comes from the matched-phase initial condition job 1767429. The analysis includes the exact signed phase differences between adjacent cells and the spectral wave current. We retained the original 256 cubed input Fourier modes and sampled the same physical modes at cell centres on each grid.
+
+At 256 cubed, the maximum adjacent phase jumps in the three Cartesian directions are 4.640, 4.954 and 5.161 radians. The fractions above pi are 1.10, 1.59 and 2.62 per cent. The density-preserving wave yields spectral velocity RMS errors of 48.8, 51.9 and 61.3 per cent. The wave power outside the inner 80 per cent of each Cartesian Nyquist interval is 18.75 per cent.
+
+At 512 cubed, the maximum jumps are 2.326, 2.482 and 2.583 radians. None exceed pi. Spectral velocity RMS errors fall to 0.0400, 0.0352 and 0.0330 per cent. The outer Nyquist wave power falls to 2.385e-5 of the total. The relative centred-gradient errors are 0.122, 0.107 and 0.0995 per cent. Thus the 512 cubed sampling resolves the initial wave of the measured band-limited parent, while the 256 cubed sampling cannot recover its velocity field. The test does not prove convergence of the evolved wave, or of modes absent from the original parent. No output dumps or backups are stored.
