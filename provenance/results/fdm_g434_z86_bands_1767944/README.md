@@ -1,0 +1,7 @@
+# Fourier scale of the matched z86 FDM force discrepancy
+
+Grammar job 1767944 completed on the existing z85.8723 HJM and wave checkpoints. The analysis uses the periodic force operator on the common 256-cubed mesh. Parseval checks recover the previously measured relative rms total acceleration difference 0.029620556178725686.
+
+In the range k<1 h/Mpc, the wave reference contains 88.9150 per cent of the squared acceleration norm and the difference contains 76.7097 per cent of its squared norm. Below k=0.5 h/Mpc the relative rms difference is 2.5256 per cent of the wave force in that range. The part parallel to the wave force is a positive 2.4888 per cent amplitude shift, with an orthogonal residual of 0.4293 per cent. For 0.5<=k<1 h/Mpc the parallel shift is 2.9980 per cent and the orthogonal residual is 1.4684 per cent. The analysis includes the Nyquist planes and the real-FFT multiplicities in the shell integrals.
+
+The largest absolute difference is therefore on long wavelengths. The results motivate a check of the parent evolution before assuming fine wave patches will cure the total acceleration discrepancy. The simultaneous change of spatial mesh and representation leaves the cause of the shift unresolved. In particular, the 512-cubed wave result has measurable near-Nyquist phase gradients, so the shift is not an isolated HJM error. The job generates no simulation output or snapshots.

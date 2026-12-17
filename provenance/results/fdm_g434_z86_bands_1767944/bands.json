@@ -1,0 +1,95 @@
+{
+  "a": 0.011511148041794823,
+  "mesh": 256,
+  "total_force_relative_error": 0.029620556178725686,
+  "shells": [
+    {
+      "k_h_Mpc": [
+        0.0,
+        0.5
+      ],
+      "reference_force_variance_fraction": 0.6669663789957848,
+      "difference_force_variance_fraction": 0.48488366181490733,
+      "relative_rms_difference": 0.02525573507048686,
+      "parallel_fractional_shift": 0.024888160352748365,
+      "orthogonal_rms_over_reference": 0.004293207216814064
+    },
+    {
+      "k_h_Mpc": [
+        0.5,
+        1.0
+      ],
+      "reference_force_variance_fraction": 0.222183913448971,
+      "difference_force_variance_fraction": 0.28221297056163724,
+      "relative_rms_difference": 0.03338300196378985,
+      "parallel_fractional_shift": 0.02998013276772537,
+      "orthogonal_rms_over_reference": 0.01468388434113933
+    },
+    {
+      "k_h_Mpc": [
+        1.0,
+        2.0
+      ],
+      "reference_force_variance_fraction": 0.07647179647412111,
+      "difference_force_variance_fraction": 0.15946976082524814,
+      "relative_rms_difference": 0.04277418406766226,
+      "parallel_fractional_shift": 0.029921412185116816,
+      "orthogonal_rms_over_reference": 0.030566974261490038
+    },
+    {
+      "k_h_Mpc": [
+        2.0,
+        4.0
+      ],
+      "reference_force_variance_fraction": 0.02752449447252265,
+      "difference_force_variance_fraction": 0.0590898595707763,
+      "relative_rms_difference": 0.04340002825096891,
+      "parallel_fractional_shift": 0.03010279658118828,
+      "orthogonal_rms_over_reference": 0.03126314267914374
+    },
+    {
+      "k_h_Mpc": [
+        4.0,
+        8.0
+      ],
+      "reference_force_variance_fraction": 0.006788863011410013,
+      "difference_force_variance_fraction": 0.014133294408257245,
+      "relative_rms_difference": 0.04273821594468469,
+      "parallel_fractional_shift": 0.030990706544700167,
+      "orthogonal_rms_over_reference": 0.029430107203249848
+    },
+    {
+      "k_h_Mpc": [
+        8.0,
+        16.0
+      ],
+      "reference_force_variance_fraction": 6.4430553064975e-05,
+      "difference_force_variance_fraction": 0.00020967115017564295,
+      "relative_rms_difference": 0.053433868588664925,
+      "parallel_fractional_shift": 0.0319415022143341,
+      "orthogonal_rms_over_reference": 0.04283595159025188
+    },
+    {
+      "k_h_Mpc": [
+        16.0,
+        32.0
+      ],
+      "reference_force_variance_fraction": 1.2226098474258437e-07,
+      "difference_force_variance_fraction": 7.112239953961662e-07,
+      "relative_rms_difference": 0.07144181253919792,
+      "parallel_fractional_shift": 0.06150317623557668,
+      "orthogonal_rms_over_reference": 0.03634957897722465
+    },
+    {
+      "k_h_Mpc": [
+        32.0,
+        64.0
+      ],
+      "reference_force_variance_fraction": 7.831407371619107e-10,
+      "difference_force_variance_fraction": 7.044500264407266e-08,
+      "relative_rms_difference": 0.28093017907460627,
+      "parallel_fractional_shift": 0.2557774048770021,
+      "orthogonal_rms_over_reference": 0.11618814341091997
+    }
+  ]
+}
