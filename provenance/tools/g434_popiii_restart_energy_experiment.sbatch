@@ -14,7 +14,9 @@ ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 revision=${1:?Pass full committed revision}
-build=$base/builds/g434_popiii_restart_energy_experimental_1767086
+build_id=${2:?Pass energy-test build job ID}
+[[ $build_id =~ ^[0-9]+$ ]]
+build=$base/builds/g434_popiii_restart_energy_$build_id
 donor=$base/runs/g434_popiii_steps_1752410
 test "$(git -C "$repo" rev-parse --verify "$revision^{commit}")" = "$revision"
 cmp "$0" <(git -C "$repo" show "$revision:provenance/tools/g434_popiii_restart_energy_experiment.sbatch")
