@@ -12,7 +12,7 @@ change('  real(kind=8),save::ttstart=0\n  integer::i,itest,info',
 change('  if(nstep_coarse .ne. nstep_coarse_old)then', '''  ! TEST ONLY: let the existing endpoint energy bookkeeping run once after
   ! fixture restart. This temporary value is consumed only by update_time;
   ! the usual assignment below resets it before returning to the caller.
-  if(nrestart>0.and.rar_adaptive_birth.and.ilevel==levelmin.and.rar_restart_diagnostic_pending)then
+  if(nrestart>0.and.rar_adaptive_birth.and.rar_restart_diagnostic_pending)then
      if(ncpu/=1.or.use_mond.or.levelmin/=3.or.nlevelmax/=10.or.rar_birth_level/=4)then
         write(*,*) 'ERROR: energy restart test fixture mismatch'
         call MPI_ABORT(MPI_COMM_WORLD,92,info)
