@@ -1848,6 +1848,119 @@
     }
   },
   "clean_agn_off_internal_integration_2026_12_16": {
+    "current_h100_cuda_auto_parity": {
+      "status": "LATEST_CLEAN_H100_FORCED_CUDA_AND_AUTO_PARITY_PASS",
+      "syntax_job": 498301,
+      "source_commit": "34378d8abbc21d3dc68cc9cfb7eb52f7837082de",
+      "slurm_elapsed": "00:49:07",
+      "slurm_exit_code": "0:0",
+      "gpu": "NVIDIA H100 NVL",
+      "scope": "Four source-active AGN-off 64-leaf reference steps per mode, same clean CUDA source and verified CPU reference 1770817. MPI2/OpenMP4, one GPU, no snapshots. Both normal dispatch modes passed; the specific exceptional GPU-to-CPU numerical retry was covered separately by the deterministic host dispatch test.",
+      "forced_cuda": {
+        "status": "M5_CUDA_AGN_OFF_PARITY_PASS",
+        "relative_photon_residual": 6.18997505423974e-16,
+        "relative_radiation_energy_residual": 2.6714978314748214e-16,
+        "max_relative_source_difference": 0.0,
+        "max_relative_cpu_cuda_differences": {
+          "absorption": 1.8279796390835258e-11,
+          "gas_heat": 2.3127416490933463e-10,
+          "dust_heat": 5.481206269076939e-13,
+          "photon_inventory": 1.2346182925367418e-12,
+          "peak_xHII": 4.763855330613144e-13,
+          "gas_energy": 6.666073452334274e-14,
+          "dust_energy": 0.0,
+          "infrared_energy": 6.69313127090577e-14
+        },
+        "rank1_dispatch": [
+          [
+            0,
+            4352,
+            0,
+            0
+          ],
+          [
+            0,
+            17152,
+            0,
+            215040
+          ],
+          [
+            0,
+            20032,
+            0,
+            263424
+          ],
+          [
+            0,
+            20032,
+            0,
+            263424
+          ]
+        ]
+      },
+      "automatic": {
+        "status": "M5_AUTO_AGN_OFF_PARITY_PASS",
+        "relative_photon_residual": 6.413167871142725e-16,
+        "relative_radiation_energy_residual": 2.05391676871439e-16,
+        "max_relative_source_difference": 0.0,
+        "max_relative_cpu_cuda_differences": {
+          "absorption": 1.3033579231342216e-10,
+          "gas_heat": 2.7127563566783017e-10,
+          "dust_heat": 2.040162006885056e-11,
+          "photon_inventory": 8.923025747849507e-12,
+          "peak_xHII": 1.5890995555321025e-13,
+          "gas_energy": 0.0,
+          "dust_energy": 0.0,
+          "infrared_energy": 5.4042740346390295e-14
+        },
+        "rank1_dispatch": [
+          [
+            4352,
+            0,
+            0,
+            0
+          ],
+          [
+            15104,
+            2048,
+            215040,
+            0
+          ],
+          [
+            17984,
+            2048,
+            263424,
+            0
+          ],
+          [
+            18032,
+            2000,
+            263424,
+            0
+          ]
+        ]
+      },
+      "build_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-current-cuda-parity-N9UHwkwi/build.sha256",
+        "sha256": "0562450410a8fb47d49b6cafe387a0b58c030447b09245d39c7a8b3c8dc50a46"
+      },
+      "launch_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-current-cuda-parity-N9UHwkwi/launch.sha256",
+        "sha256": "36ff1a15f78b22eaafbdf3e12eea2d9953b233cc90c6812706735f36485b665c"
+      },
+      "forced_result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-current-cuda-parity-N9UHwkwi/cuda/result.json",
+        "sha256": "194c83c0f89aaabda7b48a335335d6507207a932a364a9b96cdc3693145fe884"
+      },
+      "automatic_result": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-current-cuda-parity-N9UHwkwi/auto/result.json",
+        "sha256": "924f4b8055cc4b1f8b50754ac099927fb826606c969832fb8110b0eeffa2365b"
+      },
+      "slurm_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-current-cuda-parity-N9UHwkwi/slurm-498301.out",
+        "sha256": "d8a64ab22ad51b06d20fba0faaba367448c9396a24f63b70b5b5fb34234fe5d9"
+      }
+    },
     "basic_consistency_clean_wide_replay": {
       "status": "CLEAN_CPU_SOURCE_ACTIVE_BASIC_CONSISTENCY_PASS",
       "grammar_job": 1770817,
@@ -2968,6 +3081,62 @@
       "stellar_source_transaction_committed": false,
       "exact_moment_vector_logged": false,
       "extended_precision_reconstruction": {
+        "substep29_clean_continuation": {
+          "status": "CLEAN_CLOUD_RUN_REJECTED_AT_LATER_FEASIBLE_M5_TARGET",
+          "grammar_job": 1770952,
+          "source_commit": "34378d8abbc21d3dc68cc9cfb7eb52f7837082de",
+          "slurm_state": "FAILED",
+          "elapsed": "02:26:36",
+          "coarse_step": 2,
+          "physical_age_kyr": 4.17436,
+          "level": 5,
+          "energy_group": 6,
+          "rt_substep": 29,
+          "euler_stage": 2,
+          "failed_columns": [
+            635,
+            2497,
+            2416
+          ],
+          "targets_identical": true,
+          "reported_M0": 6.443458564225496e-78,
+          "reported_F64_normalized_residual": 6.787082007519984e-10,
+          "stellar_source_transaction_committed": false,
+          "feasibility_job": 1771504,
+          "feasibility": {
+            "M0": 6.443458564225496e-78,
+            "maximum_normalized_target": 2.523877211154976,
+            "best_checked_moment_residual": 1.2468324983583301e-15,
+            "classification": "feasible_at_existing_tolerance",
+            "positive_witness_nodes": 36,
+            "positive_floor_trial": 3.436119444533148e-11,
+            "positive_floor_residual": 8.01254326668159e-10,
+            "full_support_witness_verified": false,
+            "name": "target-1"
+          },
+          "scope": "Full current clean CPU source and unchanged physical 48 pc zero-grain cloud, 4 MPI ranks and 8 OpenMP workers each. Earlier combined optimization already reached the same substep with matching M0 and maximum higher moment; the current log additionally captures all 36 components. The nonnegative witness proves feasibility at the existing moment tolerance. It does not establish existence or convergence of a finite full-support entropy dual.",
+          "failure_log": {
+            "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-verified-kmL7k82H/evolution/run.log",
+            "sha256": "0cae7706c9c47961ab0035077fa57006e13439b282e721bda56928619f4ebde3"
+          },
+          "effective_namelist": {
+            "path": "/gpfs/kjhan/LRD_JWST/.hii-zero-grain-verified-kmL7k82H/effective.nml",
+            "sha256": "7f4b67383e634cbe434aa3d3e017de2dc303ba2a83a72b3fa63011308c709a7b"
+          },
+          "build_inventory": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-basic-consistency-clean-j9ghx52n/build.sha256",
+            "sha256": "f596039e8907fae62ec6bc36fc8d03564967bcb82b615cf48dc50cb0d2a9171b"
+          },
+          "feasibility_report": {
+            "path": "/gpfs/kjhan/LRD_JWST/.mn-substep29-feasibility-3z0gUs46/classification.json",
+            "sha256": "5df5bcfc7fcfcea35abf7e1a3b5f23256d7ed477894d4aaf9896c4c464d770e3"
+          },
+          "vector": {
+            "path": "/gpfs/kjhan/LRD_JWST/.mn-substep29-feasibility-3z0gUs46/actual-vector.txt",
+            "sha256": "40eec9ec12b388497729b8980f5e27369aa93e165a3181c278e1e3485ba1ae3e"
+          },
+          "solver_replay_job": 1771507
+        },
         "status": "EXACT_STALLED_TARGET_RECOVERED_AT_ORIGINAL_MOMENT_TOLERANCE",
         "grammar_job": 1770799,
         "method": "FP64 remains the default. The same entropy dual is retried in real128 after an unsuccessful FP64 cold solve; nonnegative FP64 moments are checked at the original normalized 2e-12 tolerance. Explicit stage-local angular replay is used when rounded dual coefficients cannot reproduce the measure.",
