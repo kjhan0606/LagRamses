@@ -1,0 +1,7 @@
+commit e4bba1d6e7604df5fea8dc939c39668d1c0642d2
+Author:     Juhan Kim <kjhan0606@gmail.com>
+AuthorDate: Thu Dec 17 12:53:30 2026 +0900
+Commit:     Juhan Kim <kjhan0606@gmail.com>
+CommitDate: Thu Dec 17 12:53:30 2026 +0900
+
+    Preserve the failed native HJM clock trace

@@ -1,0 +1,3 @@
+# HJM native HDF5 restart gate
+
+Grammar job 1767740 restores the saved z95 Hilbert ownership, gas, and FDM density/action through the corrected streaming path. The first resumed interval starts at native time -30.85909507289857 and both gas and FDM advance 0.03491483287497234. There are zero clock mismatches. The maximum FDM mass error is 1.4041321438895693e-9 and the gas mass error is 3.55e-16. The restart gate produces no new snapshot and the original z95 checkpoint remains intact. The matched later HJM branch 1767742 has started. Wave restart verification 1767744 is independent and must pass before the wave continuation and common-epoch comparison.
