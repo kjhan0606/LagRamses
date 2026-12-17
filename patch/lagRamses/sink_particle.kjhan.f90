@@ -8400,12 +8400,13 @@ subroutine rar_sink_cloud_census(stage)
 end subroutine rar_sink_cloud_census
 
 
-! Test-only per-rank audit. Bounded to small fixtures because it writes every
-! live particle and allocates slot bitmaps. The values are transferred as bits
-! so a rebuild can be compared exactly even when MPI changes the slot/rank.
+! Per-rank tree audit. The exact record mode is bounded to small fixtures.
+! Summary mode keeps the linked-list checks but writes only an aggregate
+! fingerprint and counts, instead of a record for each live particle.
 subroutine rar_sink_tree_audit(stage)
   use amr_commons
   use pm_commons
+#include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
   include 'mpif.h'
@@ -8416,11 +8417,18 @@ subroutine rar_sink_tree_audit(stage)
   integer,save::sequence=0
   integer::status,unit,lev,cpu,grid,g,part,j,last,errors,dupgrid,duppart
   integer::listed,free_seen,nfree_errors,info,k,extra_mask
-  integer(i8b)::bits(7),extra(5)
+  integer(i8b)::bits(7),extra(5),fingerprint(2),hash_values(13),h
+  integer(i8b),parameter::moduli(2)=[2147483647_i8b,2147483629_i8b]
+  integer::counts(3),below,remote,outside,nonleaf,wrong_owner,nowner,owner_buffer(nvector),child,axis
+  logical::summary,inside
+  real(dp)::owner_position(nvector,ndim),dx,scale,skip_loc(3),position(3)
+  real(dp)::inventory(7)
   logical,allocatable::seen_grid(:),seen_part(:),seen_free(:)
   env=''
   call get_environment_variable('RAR_SINK_TREE_AUDIT',env,status=status)
-  if(status/=0.or.trim(env)/='1')return
+  if(status/=0)return
+  summary=trim(env)=='summary'
+  if(.not.summary.and.trim(env)/='1')return
   if(storage_size(xp(1,1))/=64)then
      write(*,*) 'ERROR: RAR_SINK_TREE_AUDIT requires 64-bit particle reals'
 #ifndef WITHOUTMPI
@@ -8428,7 +8436,7 @@ subroutine rar_sink_tree_audit(stage)
 #endif
      error stop 2
   endif
-  if(npartmax>1000000)then
+  if(npartmax>1000000.and..not.summary)then
      write(*,*) 'ERROR: RAR_SINK_TREE_AUDIT is restricted to small fixtures'
 #ifndef WITHOUTMPI
      call MPI_ABORT(MPI_COMM_WORLD,2,info)
@@ -8447,10 +8455,15 @@ subroutine rar_sink_tree_audit(stage)
   allocate(seen_grid(size(numbp)),seen_part(npartmax),seen_free(npartmax))
   seen_grid=.false.;seen_part=.false.;seen_free=.false.
   errors=0;dupgrid=0;duppart=0;listed=0
+  fingerprint=0_i8b;counts=0;inventory=0d0
+  below=0;remote=0;outside=0;nonleaf=0;wrong_owner=0;nowner=0
+  scale=boxlen/dble(icoarse_max-icoarse_min+1)
+  skip_loc=dble([icoarse_min,jcoarse_min,kcoarse_min])
   do lev=1,nlevelmax
      ! merge_tree_fine has gathered live particles to level 1 but leaves
      ! stale child heads until the subsequent rebuilding reset.
      if(stage=='before'.and.lev>1)cycle
+     dx=0.5d0**lev
      do cpu=1,ncpu
         grid=headl(cpu,lev)
         do g=1,numbl(cpu,lev)
@@ -8494,9 +8507,54 @@ subroutine rar_sink_tree_audit(stage)
                  if(allocated(indtab))then
                     extra(5)=transfer(indtab(part),0_i8b);extra_mask=ibset(extra_mask,4)
                  endif
-                 write(unit,'(a,1x,i0,1x,a,1x,19(i0,1x))') &
-                      'P',sequence,trim(stage),lev,cpu,part,idp(part),int(ptypep(part)),bits, &
-                      levelp(part),extra_mask,extra
+                 if(summary)then
+                    ! Two modular nonlinear hashes over identity and the
+                    ! non-position state. The square cannot overflow int64
+                    ! because both prime moduli are smaller than 2**31.
+                    ! Particle positions may be shifted by a periodic image.
+                    hash_values=[idp(part),int(ptypep(part),i8b),bits(4:7), &
+                         int(levelp(part),i8b),int(extra_mask,i8b),extra]
+                    do axis=1,2
+                       h=int(axis,i8b)
+                       do k=1,size(hash_values)
+                          h=modulo(h+modulo(hash_values(k),moduli(axis))+int(k,i8b),moduli(axis))
+                          h=modulo(h*h+65599_i8b*h+17_i8b,moduli(axis))
+                       enddo
+                       fingerprint(axis)=modulo(fingerprint(axis)+h,moduli(axis))
+                    enddo
+                    if(ptypep(part)==PTYPE_DM)counts(1)=counts(1)+1
+                    if(ptypep(part)==PTYPE_STAR)counts(2)=counts(2)+1
+                    if(ptypep(part)==PTYPE_SINK)counts(3)=counts(3)+1
+                    inventory(1)=inventory(1)+mp(part)
+                    inventory(2:4)=inventory(2:4)+mp(part)*vp(part,1:3)
+                    inventory(5:7)=inventory(5:7)+mp(part)*modulo(xp(part,1:3),boxlen)
+                    if(stage=='after')then
+                       if(lev<levelmin)below=below+1
+                       if(cpu/=myid)remote=remote+1
+                       position=xp(part,1:3)/scale+skip_loc
+                       inside=all(position>=xg(grid,1:3)-dx).and.all(position<xg(grid,1:3)+dx)
+                       if(inside)then
+                          child=1
+                          do axis=1,3
+                             if(position(axis)>=xg(grid,axis))child=child+2**(axis-1)
+                          enddo
+                          if(son(ICELL_OF(grid,child))>0)nonleaf=nonleaf+1
+                       else
+                          outside=outside+1
+                       endif
+                       nowner=nowner+1
+                       owner_position(nowner,1:ndim)=modulo(xp(part,1:ndim),boxlen)
+                       if(nowner==nvector)then
+                          call cmp_cpumap(owner_position,owner_buffer,nowner)
+                          wrong_owner=wrong_owner+count(owner_buffer(1:nowner)/=myid)
+                          nowner=0
+                       endif
+                    endif
+                 else
+                    write(unit,'(a,1x,i0,1x,a,1x,19(i0,1x))') &
+                         'P',sequence,trim(stage),lev,cpu,part,idp(part),int(ptypep(part)),bits, &
+                         levelp(part),extra_mask,extra
+                 endif
                  last=part
                  part=nextp(part)
               enddo
@@ -8506,6 +8564,10 @@ subroutine rar_sink_tree_audit(stage)
         enddo
      enddo
   enddo
+  if(summary.and.stage=='after'.and.nowner>0)then
+     call cmp_cpumap(owner_position,owner_buffer,nowner)
+     wrong_owner=wrong_owner+count(owner_buffer(1:nowner)/=myid)
+  endif
   free_seen=0;nfree_errors=0;part=headp_free;last=0
   do j=1,numbp_free
      if(part<1.or.part>npartmax)then
@@ -8524,6 +8586,8 @@ subroutine rar_sink_tree_audit(stage)
   if(numbp_free>0.and.tailp_free/=last)nfree_errors=nfree_errors+1
   write(unit,'(a,1x,i0,1x,a,1x,9(i0,1x))') &
        'S',sequence,trim(stage),myid,npartmax,numbp_free,listed,free_seen,errors,dupgrid,duppart,nfree_errors
+  if(summary)write(unit,'(a,1x,i0,1x,a,1x,11(i0,1x),7(es25.16e3,1x))') &
+       'A',sequence,trim(stage),myid,fingerprint,counts,below,remote,outside,nonleaf,wrong_owner,inventory
   close(unit)
   deallocate(seen_grid,seen_part,seen_free)
 end subroutine rar_sink_tree_audit
