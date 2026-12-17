@@ -1,0 +1,7 @@
+# Resolved cosmological FDM parent from z99 to z95
+
+Grammar job 1767511 completed 21 accepted intervals on the uniform 512 cubed mesh. The gas and FDM clocks each advance 0.7199297247928665 in native supercomoving time. The final scale factor is 0.010416666666666673. Gas mass is 0.156513334518 and wave mass is 0.843486665482 in box units. A single final HDF5 snapshot of 31,138,643,648 bytes is preserved, with no backups.
+
+The baryon density contrast RMS increases to 0.038254, while the FDM contrast RMS increases to 0.052372. On the original L8 Fourier support the large-scale baryon amplitudes grow by approximately 5.37 per cent and the FDM amplitudes by approximately 3.08 per cent. Both fields retain more than 0.99999999 of their density variance on the original support. These measurements use the adiabatic gas and pure FDM transfer model registered for Group 434, including the initial synchronous density convention. No galactic halo or rotation curve is inferred.
+
+The wave's Fourier power outside the inner 80 per cent of each Cartesian Nyquist interval increases from the initial 2.385e-5 to 1.707e-4. The maximum principal neighbour phase jump increases to 2.739 radians. In each direction zero density-weighted neighbour samples exceed 0.9 pi. This is a measured early-time evolution of the wave. Continuing to lower redshift on the same mesh may eventually underresolve the phase. A comparison with the unwrapped HJM density/action representation and quantum pressure is required before using a less expensive parent representation at later times.

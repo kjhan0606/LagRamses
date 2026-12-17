@@ -1,0 +1,207 @@
+{
+  "a": 0.010416666666666673,
+  "z": 94.99999999999994,
+  "steps": 21,
+  "clock": {
+    "completed_coarse_steps": 21,
+    "levels": {
+      "9": {
+        "representation": "wave",
+        "calls": 21,
+        "fdm_elapsed": 0.7199297247928665,
+        "gas_elapsed": 0.7199297247928665,
+        "zero_fdm_calls": 0,
+        "changed_after_selection": 0,
+        "maximum_fractional_difference": 0.0
+      }
+    },
+    "matched": true,
+    "mismatch_count": 0,
+    "first_mismatch": null
+  },
+  "mesh": 512,
+  "gas_mass": 0.15651333451792965,
+  "wave_mass": 0.843486665482066,
+  "wave_outer_nyquist_power_fraction": 0.0001707004260510514,
+  "wave_phase_neighbours": [
+    {
+      "axis": "x",
+      "max_principal_jump_rad": 2.467085866202789,
+      "mass_fraction_above_pi_half": 0.016868605660103713,
+      "mass_fraction_above_0_9pi": 0.0
+    },
+    {
+      "axis": "y",
+      "max_principal_jump_rad": 2.6316410081722883,
+      "mass_fraction_above_pi_half": 0.025468650627035877,
+      "mass_fraction_above_0_9pi": 0.0
+    },
+    {
+      "axis": "z",
+      "max_principal_jump_rad": 2.7393625501583654,
+      "mass_fraction_above_pi_half": 0.04015254473779407,
+      "mass_fraction_above_0_9pi": 0.0
+    }
+  ],
+  "wave_density_max": 1.0591739942983511,
+  "gas_density_min": 0.128448078396003,
+  "gas_density_max": 0.18580988388946532,
+  "baryon": {
+    "a": 0.010416666666666673,
+    "initial_mode_power_fraction": 0.9999999978883161,
+    "contrast_rms": 0.03825364020157056,
+    "bands": [
+      {
+        "k_h_Mpc": [
+          0.0,
+          0.5
+        ],
+        "correlation": 0.9999998440196266,
+        "rms_ratio": 1.0536784938708694,
+        "residual_over_second_rms": 0.053681555590117606
+      },
+      {
+        "k_h_Mpc": [
+          0.5,
+          1.0
+        ],
+        "correlation": 0.999999058042834,
+        "rms_ratio": 1.0536883998252722,
+        "residual_over_second_rms": 0.05370688349249421
+      },
+      {
+        "k_h_Mpc": [
+          1.0,
+          2.0
+        ],
+        "correlation": 0.9999966915235321,
+        "rms_ratio": 1.0536900378974425,
+        "residual_over_second_rms": 0.05375492895370942
+      },
+      {
+        "k_h_Mpc": [
+          2.0,
+          4.0
+        ],
+        "correlation": 0.999989062113222,
+        "rms_ratio": 1.0533036003373157,
+        "residual_over_second_rms": 0.05351930156464269
+      },
+      {
+        "k_h_Mpc": [
+          4.0,
+          8.0
+        ],
+        "correlation": 0.9999646902033694,
+        "rms_ratio": 1.0522728731352224,
+        "residual_over_second_rms": 0.05297890474624298
+      },
+      {
+        "k_h_Mpc": [
+          8.0,
+          16.0
+        ],
+        "correlation": 0.9998195740112054,
+        "rms_ratio": 1.0493749311554135,
+        "residual_over_second_rms": 0.053071205429515565
+      },
+      {
+        "k_h_Mpc": [
+          16.0,
+          32.0
+        ],
+        "correlation": 0.9995596827461382,
+        "rms_ratio": 1.0280454388997173,
+        "residual_over_second_rms": 0.04113245594516601
+      },
+      {
+        "k_h_Mpc": [
+          32.0,
+          56.0
+        ],
+        "correlation": 0.9991453467711501,
+        "rms_ratio": 0.9973423533890711,
+        "residual_over_second_rms": 0.04137422882294945
+      }
+    ]
+  },
+  "fdm": {
+    "a": 0.010416666666666673,
+    "initial_mode_power_fraction": 0.9999999999306508,
+    "contrast_rms": 0.05237183969258068,
+    "bands": [
+      {
+        "k_h_Mpc": [
+          0.0,
+          0.5
+        ],
+        "correlation": 0.9999987374956969,
+        "rms_ratio": 1.0319313671687174,
+        "residual_over_second_rms": 0.03197214169940531
+      },
+      {
+        "k_h_Mpc": [
+          0.5,
+          1.0
+        ],
+        "correlation": 0.9999872191524144,
+        "rms_ratio": 1.0306932796367405,
+        "residual_over_second_rms": 0.031119506459588823
+      },
+      {
+        "k_h_Mpc": [
+          1.0,
+          2.0
+        ],
+        "correlation": 0.9999598594035825,
+        "rms_ratio": 1.0303264866271298,
+        "residual_over_second_rms": 0.031660884866050024
+      },
+      {
+        "k_h_Mpc": [
+          2.0,
+          4.0
+        ],
+        "correlation": 0.9999511159575817,
+        "rms_ratio": 1.0303652724740824,
+        "residual_over_second_rms": 0.03198103518958619
+      },
+      {
+        "k_h_Mpc": [
+          4.0,
+          8.0
+        ],
+        "correlation": 0.9999345283766464,
+        "rms_ratio": 1.03014253901369,
+        "residual_over_second_rms": 0.032302675846147266
+      },
+      {
+        "k_h_Mpc": [
+          8.0,
+          16.0
+        ],
+        "correlation": 0.9997690730936445,
+        "rms_ratio": 1.0299540139942254,
+        "residual_over_second_rms": 0.037053085467287666
+      },
+      {
+        "k_h_Mpc": [
+          16.0,
+          32.0
+        ],
+        "correlation": 0.9996955778846064,
+        "rms_ratio": 1.0295233608374408,
+        "residual_over_second_rms": 0.038709794546655255
+      },
+      {
+        "k_h_Mpc": [
+          32.0,
+          56.0
+        ],
+        "correlation": 0.9994943226926382,
+        "rms_ratio": 1.0183310172702773,
+        "residual_over_second_rms": 0.03695835450606225
+      }
+    ]
+  }
+}

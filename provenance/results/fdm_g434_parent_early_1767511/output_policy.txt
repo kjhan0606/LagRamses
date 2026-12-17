@@ -1,0 +1,3 @@
+FDM L9 parent short adiabatic evolution from z99 to z95. The matched L8 initial Fourier support is held fixed at initialization. Cooling, star formation, sink, AGN, dust and radiation transport are inactive for this early wave test.
+One final HDF5 snapshot at a=1/96, z95, estimated from the 128-cubed prior at 31.15 GB (29 GiB). Maximum output budget 40 GiB. No backups or other dumps.
+noutput=1 aout=0.010416666666666666 tout=1e100 foutput=fbackup=1e9 effective=/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_early_1767511/effective.nml free_bytes=186269661396992 budget_bytes=42949672960
