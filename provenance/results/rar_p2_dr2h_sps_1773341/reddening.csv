@@ -1,0 +1,3 @@
+name,ra,dec,url,file,status,sha256,ebv_sfd_center,ebv_sfd_mean,ebv_sfd_std,ebv_sf_center
+WALLABY J125956-192430,194.983786,-19.407575,https://irsa.ipac.caltech.edu/cgi-bin/DUST/nph-dust?locstr=194.983786+-19.407575+equ+J2000&regSize=2.0,WALLABY_J125956-192430.xml,retrieved,3b8f231e6f6eb50b0005a1edef3d28472a76c3c826f97b4a5764727d82600155,0.0971,0.0971,0.0024,0.0835
+WALLABY J130235-113803,195.649731,-11.634083,https://irsa.ipac.caltech.edu/cgi-bin/DUST/nph-dust?locstr=195.649731+-11.634083+equ+J2000&regSize=2.0,WALLABY_J130235-113803.xml,retrieved,cc68ea40a8e1f0cf2e514ea72542b30946577b9002d0b23f64918d345c1ac7c3,0.0563,0.0546,0.0016,0.0484

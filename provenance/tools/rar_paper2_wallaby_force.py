@@ -89,10 +89,10 @@ def solve(stellar, hydrogen, source, prior, case, workers):
             for r,vn,vq,f in zip(rings,v_newton,v_qumond,factor,strict=True)]
 
 
-def main(candidates, stellar, hydrogen, output, workers):
+def main(candidates, stellar, hydrogen, output, workers, expected=7):
     candidates, stellar, hydrogen = map(read, (candidates, stellar, hydrogen))
-    if len(candidates) != 7:
-        raise ValueError('Initial seven-candidate list changed')
+    if len(candidates) != expected or len({r['name'] for r in candidates}) != expected:
+        raise ValueError('Unexpected candidate count')
     rows = []
     for source in candidates:
         for prior in PRIORS:

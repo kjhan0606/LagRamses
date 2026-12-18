@@ -1,0 +1,3 @@
+WALLABY J125956-192430 9 annuli with preliminary SPS mass profiles
+WALLABY J130235-113803 10 annuli with preliminary SPS mass profiles
+Preliminary solar-metallicity SPS and internal attenuation sensitivity only. No target velocities or distance-fit estimates.
