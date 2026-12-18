@@ -80,6 +80,15 @@ for label in (('linear','square') if stream else ('m0','m02')):
         v,lo,hi=separate(both_q,both_n) if stream or sys.argv[1:]==['joint'] else separate(qc,nc)
         key=f'{len(ix)}_{label}'
         if stream:
+            # Reproject before normalizing near coincident hulls. A direction
+            # is usable only when it certifies a strictly positive lower bound.
+            v=(v.reshape(len(ix),9)@P).ravel()
+            if np.linalg.norm(v)>0:
+                v/=np.linalg.norm(v)
+            lo=max(0.,(both_q@v).min()-(both_n@v).max())
+            assert -1e-10 < hi-lo < 1e-4
+            if lo==0:
+                v.fill(0.)
             np.testing.assert_allclose(v.reshape(len(ix),9)@basis,0,atol=1e-8)
         weights[key]=v.reshape(len(ix),9).tolist()
         np.testing.assert_allclose(v.reshape(len(ix),9)@B,0,atol=1.e-8)
