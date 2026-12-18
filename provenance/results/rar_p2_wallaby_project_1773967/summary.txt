@@ -1,0 +1,6 @@
+beam_independent_channels full
+beam_independent_channels linear
+beam_independent_channels knots
+autocorrelation_hanning full
+autocorrelation_hanning linear
+autocorrelation_hanning knots
