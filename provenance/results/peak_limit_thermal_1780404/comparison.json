@@ -1,0 +1,72 @@
+{
+  "a": 0.020007157295234255,
+  "reference": 1780046,
+  "candidate": 1780374,
+  "scope": "Endpoint sensitivity only. The reference failed pre-cooling positivity.",
+  "all_cells": {
+    "cells": 16777216,
+    "mean_density_ratio": 1.0,
+    "rms_relative_density_change": 5.1003115103697406e-05,
+    "rms_speed_difference_kms": 0.009917734002167805,
+    "mass_weighted_T_over_mu_K": [
+      203.17369354521114,
+      203.44933663039677
+    ],
+    "abs_change_K_p50_p99_max": [
+      1.3372385296861466e-06,
+      0.8817432922727828,
+      728.3822241189816
+    ],
+    "ratio_p01_p50_p99": [
+      0.9999462778430175,
+      1.0000000024342537,
+      1.0043183746428583
+    ],
+    "cells_over_10pct": 98135,
+    "reference_mass_fraction_over_10pct": 0.005065196873121334
+  },
+  "upper_density_percentile": {
+    "cells": 167773,
+    "mean_density_ratio": 0.9999999636450071,
+    "rms_relative_density_change": 5.443312639172636e-06,
+    "rms_speed_difference_kms": 0.0005276692724560225,
+    "mass_weighted_T_over_mu_K": [
+      752.7269782413158,
+      752.7293820911757
+    ],
+    "abs_change_K_p50_p99_max": [
+      2.2069996248319512e-06,
+      0.0019017587869893657,
+      124.1999370003565
+    ],
+    "ratio_p01_p50_p99": [
+      0.9999996299015577,
+      1.000000000981317,
+      1.0000002043026206
+    ],
+    "cells_over_10pct": 3,
+    "reference_mass_fraction_over_10pct": 1.75931268505114e-05
+  },
+  "preselected_sites": {
+    "cells": 54,
+    "mean_density_ratio": 1.0000316737783714,
+    "rms_relative_density_change": 0.0002761684705659938,
+    "rms_speed_difference_kms": 0.03581317027461954,
+    "mass_weighted_T_over_mu_K": [
+      202.6022112482974,
+      206.4546674348697
+    ],
+    "abs_change_K_p50_p99_max": [
+      1.5119685201625543e-06,
+      115.41854284826145,
+      245.38799943651094
+    ],
+    "ratio_p01_p50_p99": [
+      0.9999692616630298,
+      1.0000000027066993,
+      1.4791886551947888
+    ],
+    "cells_over_10pct": 1,
+    "reference_mass_fraction_over_10pct": 0.01565303192569945
+  }
+}
