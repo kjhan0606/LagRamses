@@ -1,0 +1,1 @@
+Fixed 100 Mpc/h gas parent, L8 use_mond=.false., cooling and stellar channels on, unresolved AGN, RT and dust off. /gpfs/kjhan/RAR_QUMOND/runs/peak_parent_nepoch_1773595/effective.nml nstepmax=800 noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9. Fixed dt cap 0.0425. One z~49 HDF5 dump estimated 3.63 GB, no backups, budget 8589934592 free 185845852143616.
