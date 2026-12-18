@@ -30,7 +30,7 @@ cp "$prior/ramses_final3d" .
 echo "3f5f12d6c106e59f00040a0de168cb1a3ddf026f849f2afdc40a61765942e8a7  ramses_final3d" | sha256sum -c -
 git -C "$repo" show "$rev:provenance/results/lcdm_peak_base_tree_1772772/executable_revision.txt" > executable_revision.txt
 for name in ic{8..13} ssp;do ln -s "$prior/$name" .;done
-for name in peak_zoom_lepoch lcdm_peak_l13_gate lcdm_peak_base_tree lcdm_g434_metal_layout lcdm_g434_metal_pair g434_sink_tree_summary lcdm_g434_trace_density;do
+for name in peak_zoom_lepoch peak_eint_gate lcdm_peak_l13_gate lcdm_peak_base_tree lcdm_g434_metal_layout lcdm_g434_metal_pair g434_sink_tree_summary lcdm_g434_trace_density;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 free=$(df -B1 --output=avail .|tail -1)
@@ -93,6 +93,10 @@ export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
 export RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
 if [[ $mode == step ]];then
 srun --mpi=pmi2 --cpu-bind=cores ./ramses_final3d effective.nml </dev/null > run.log 2>&1
+if grep -Fq 'godunov+sync lev=' run.log; then
+    printf '%s\n' 'Negative pre-cooling internal energy in first zoom step' >&2
+    exit 1
+fi
 test -z "$(find . -maxdepth 1 \( -name 'output_[0-9]*' -o -name 'backup_[0-9]*' \) -print -quit)"
 for marker in 'IC/namelist omega_b consistent' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
 if grep -Eiq 'failed to converge|NaN/Inf detected|MPI_ABORT|ERROR:|FATAL:' run.log; then exit 1; fi

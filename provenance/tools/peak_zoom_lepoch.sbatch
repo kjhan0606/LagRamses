@@ -79,7 +79,7 @@ cp "$prior/summary.json" first_step.json
 echo "3f5f12d6c106e59f00040a0de168cb1a3ddf026f849f2afdc40a61765942e8a7  ramses_final3d" | sha256sum -c -
 git -C "$repo" show "$rev:provenance/results/lcdm_peak_base_tree_1772772/executable_revision.txt" > executable_revision.txt
 for name in ic{8..14} ssp; do ln -s "$prior/$name" .; done
-for name in peak_zoom_lepoch lcdm_g434_metal_pair; do
+for name in peak_zoom_lepoch peak_eint_gate lcdm_g434_metal_pair; do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 echo "Compact LCDM L14 zoom $root/effective.nml nstepmax=$steps noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9. One 16-22 GiB dump, no backups, budget=$budget free=$free" > output_policy.txt

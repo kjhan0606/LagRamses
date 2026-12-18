@@ -9,6 +9,7 @@ import h5py
 import numpy as np
 
 from lcdm_g434_metal_pair import initial_particles
+from peak_eint_gate import reject_negative_internal_energy
 
 target = float(sys.argv[1])
 prior = json.loads(Path("first_step.json").read_text())
@@ -16,6 +17,7 @@ count = prior["total_cdm"]
 nlevels=len(prior["particles_by_initial_level"])
 assert nlevels in (6,7) and set(map(int,prior["particles_by_initial_level"]))==set(range(8,8+nlevels))
 logs = [Path(f"rank_{i}.log").read_text() for i in range(8)]
+reject_negative_internal_energy(logs)
 ranks = initial_particles("".join(s.split("Initial mesh structure")[0] for s in logs), count)
 log = logs[0]
 for marker in ("Run completed", "FFTW3 CPU direct Poisson solver enabled", "FFT direct solve DONE",
