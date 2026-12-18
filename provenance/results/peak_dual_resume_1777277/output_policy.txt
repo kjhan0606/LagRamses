@@ -1,0 +1,1 @@
+QUMOND zoom L14 restart 8 to 9. /gpfs/kjhan/RAR_QUMOND/runs/peak_dual_resume_1777277/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No new dumps. Budget 2 GiB free=182349849427968
