@@ -24,16 +24,26 @@ out=$base/runs/peak_long_retry_$SLURM_JOB_ID
 cd "$out"
 mkdir claimed
 trap 'touch FAILED' ERR
+dt=0.0425
 case "$mode" in
     long_gate)
         cmp effective.nml <(sed 's/^ nstepmax=800$/ nstepmax=2/;s/^ aout=0.020$/ aout=1.1/' "$ref/effective.nml")
         policy='two steps, aout=1.1 zero dumps';budget=1073741824;retry=exercise;;
-    long_replay)
+    long_replay|long_fine)
         gate=$base/runs/peak_long_retry_$3
         (cd "$gate";grep -Fxq LONG_GATE_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
         cmp "$gate/ramses_final3d" "$build/ramses_final3d"
-        cmp effective.nml "$ref/effective.nml"
-        policy='nstepmax=800 aout=0.020 one HDF5 dump near z49, 3.4 GiB';budget=8589934592;retry=auto;;
+        cap=800
+        if [[ $mode == long_fine ]];then
+            cap=1600
+            dt=0.02125
+            coarse=$base/runs/peak_long_retry_1778502
+            (cd "$coarse";grep -Fxq LONG_REPLAY_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+            cmp "$coarse/ramses_final3d" "$build/ramses_final3d"
+            cmp "$coarse/effective.nml" "$ref/effective.nml"
+        fi
+        cmp effective.nml <(sed "s/^ nstepmax=800$/ nstepmax=$cap/" "$ref/effective.nml")
+        policy="nstepmax=$cap dt=$dt aout=0.020 one HDF5 dump near z49, 3.4 GiB";budget=8589934592;retry=auto;;
     *) exit 2;;
 esac
 free=$(df -B1 --output=avail .|tail -1)
@@ -57,7 +67,7 @@ while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_GLOBAL_INVENTORY=1 RAR_UNIFORM_RETRY=$retry
-export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_COOLING_FRW_INTEGRAL=1
+export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT=$dt RAR_COOLING_FRW_INTEGRAL=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.00390625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
@@ -86,7 +96,7 @@ sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum rank_*.log > logs.sha256
 sha256sum inputs.sha256 effective.nml executable_revisions.txt donor_source_revision.txt job.sbatch revision.txt output_policy.txt summary.json timing.txt checks.json logs.sha256 > artifacts.sha256
-if [[ $mode == long_replay ]];then
+if [[ $mode != long_gate ]];then
     sha256sum output_00001/{COMPLETE,info_00001.txt,data_00001.h5} >> artifacts.sha256
 fi
 echo "${mode^^}_VERIFIED" > COMPLETE

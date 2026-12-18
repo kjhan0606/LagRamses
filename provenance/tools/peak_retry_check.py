@@ -5,7 +5,7 @@ import json,math,sys
 mode=sys.argv[1]
 summary=json.loads(Path("summary.json").read_text())
 steps=summary["steps"]
-assert steps==dict(auto=2,exercise=2,replay=311,half=621,long_gate=2,long_replay=621)[mode]
+assert steps==dict(auto=2,exercise=2,replay=311,half=621,long_gate=2,long_replay=621,long_fine=1242)[mode]
 if mode=='auto':
     prior=json.loads(Path(sys.argv[2]).read_text())
     assert prior.keys()==summary.keys()
@@ -31,7 +31,14 @@ for i in range(steps):
     if redo:
         retries.append(dict(step=i+1,initial=rows[i,-1],trial=rows[i,0],accepted=rows[i,1]))
 assert len(rows)==2*steps+len(retries)
-if mode=='long_replay':
+if mode=='long_fine':
+    from check_qumond_cosmo_step import records
+    import numpy as np
+    ends=records(Path("rank_0.log").read_text(),"RAR_QUMOND_EVOLVE_END_V1",5)
+    np.testing.assert_array_equal(ends[:,0],np.arange(steps))
+    np.testing.assert_allclose(ends[:,3],.02125,rtol=1e-12,atol=0.)
+    assert math.isclose(summary["aexp"],.02000715729523397,rel_tol=1e-11)
+elif mode=='long_replay':
     assert retries and retries[0]['step']==620
 else:
     assert [v['step'] for v in retries]==dict(auto=[],exercise=[1],replay=[311],half=[621],long_gate=[1])[mode]
