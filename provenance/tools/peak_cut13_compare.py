@@ -13,9 +13,9 @@ def restrict(f):
     return f.reshape(3,x//2,2,y//2,2,z//2,2).mean(axis=(2,4,6))
 
 
-def read(branch,level,field="gravity"):
+def read(branch,level,field="gravity",expected_epoch=.01007596192292711):
     path=Path(f'{branch}{level}/output_00001/data_00001.h5')
-    f,m,origin,a=load_leaves('l' if branch=='l' else 'q',path,field=field,level=level)
+    f,m,origin,a=load_leaves('l' if branch=='l' else 'q',path,field=field,level=level,expected_epoch=expected_epoch)
     with h5py.File(path) as h:
         def attr(k):
             return np.asarray(h['header'].attrs[k]).item()

@@ -57,14 +57,14 @@ def control():
         assert tab['missing_stencil']==18*19*20-16*17*18+6
 
 
-def load_leaves(branch, path, field="gravity", level=14):
+def load_leaves(branch, path, field="gravity", level=14, expected_epoch=.01007596192292711):
     assert level in (13,14)
     assert field in ("gravity","velocity")
     assert branch in ('l','q')
     with h5py.File(path) as h:
         def attr(k):
             return np.asarray(h['header'].attrs[k]).item()
-        np.testing.assert_allclose(attr('aexp'), .01007596192292711, rtol=1e-10, atol=0)
+        np.testing.assert_allclose(attr('aexp'), expected_epoch, rtol=1e-10, atol=0)
         np.testing.assert_allclose(attr('omega_m'), .0493017 if branch=='q' else .315, rtol=1e-6)
         a,u,g = [h[k+f'/level_{level}'] for k in ('amr','hydro','gravity')]
         parent = grid_parent_coordinates(np.column_stack([a[f'xg_{k}'][:] for k in (1,2,3)]),level)
