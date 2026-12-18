@@ -1,0 +1,94 @@
+{
+  "halo_m200_msun": 13535371425928.342,
+  "halo_c200": 4.064150785836939,
+  "radii_arcsec": [
+    120,
+    152,
+    184
+  ],
+  "interpretation": "Mean-force equivalent speeds projected on a model major axis; no observed velocities enter.",
+  "q_flat_los_kms": [
+    145.52372962351302,
+    157.8029662014255,
+    158.24244229455627
+  ],
+  "h_flat_los_kms": [
+    146.45711402227315,
+    156.86939145222615,
+    159.1760532306929
+  ],
+  "cases": {
+    "negative_flat_q_warped_h": {
+      "difference_h_minus_q_kms": [
+        0.9020100359104504,
+        -1.8906104583551553,
+        0.9470742549639226
+      ],
+      "max_abs_difference_kms": 1.8906104583551553
+    },
+    "negative_warped_q_flat_h": {
+      "difference_h_minus_q_kms": [
+        0.9878192144246611,
+        -0.004791634960298552,
+        0.9139487103337558
+      ],
+      "max_abs_difference_kms": 0.9878192144246611
+    },
+    "negative_both_warped": {
+      "difference_h_minus_q_kms": [
+        0.9564448515749859,
+        -0.9618273441161023,
+        0.9274120291610473
+      ],
+      "max_abs_difference_kms": 0.9618273441161023
+    },
+    "negative": {
+      "q_los_kms": [
+        145.46929480784848,
+        156.87418308718645,
+        158.26210452035914
+      ],
+      "halo_los_kms": [
+        146.42573965942347,
+        155.91235574307035,
+        159.1895165495202
+      ]
+    },
+    "positive_flat_q_warped_h": {
+      "difference_h_minus_q_kms": [
+        0.9656152742597328,
+        0.020494098151260687,
+        0.9189066493118503
+      ],
+      "max_abs_difference_kms": 0.9656152742597328
+    },
+    "positive_warped_q_flat_h": {
+      "difference_h_minus_q_kms": [
+        0.8771179195249488,
+        -1.8596030013164864,
+        0.9556504914346817
+      ],
+      "max_abs_difference_kms": 1.8596030013164864
+    },
+    "positive_both_warped": {
+      "difference_h_minus_q_kms": [
+        0.909348795024556,
+        -0.9055341539658741,
+        0.9409462046099009
+      ],
+      "max_abs_difference_kms": 0.9409462046099009
+    },
+    "positive": {
+      "q_los_kms": [
+        145.5799961027482,
+        158.72899445354264,
+        158.22040273925822
+      ],
+      "halo_los_kms": [
+        146.48934489777275,
+        157.82346029957677,
+        159.16134894386812
+      ]
+    }
+  }
+}
