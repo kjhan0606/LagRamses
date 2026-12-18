@@ -1,0 +1,26 @@
+constant_sfr_broad qumond first moments reproduced
+constant_sfr_broad nfw first moments reproduced
+broad_formed_mass qumond first moments reproduced
+broad_formed_mass nfw first moments reproduced
+nominal verified
+g verified
+z verified
+normal_0003 verified
+normal_003 verified
+normal_010 verified
+constant_sfr_broad original full 2.2979172876949665 0.872942612569829
+constant_sfr_broad original affine 0.33693555027166777 0.5694152386708491
+constant_sfr_broad 2.0 full 2.466694722721309 0.8884518444495636
+constant_sfr_broad 2.0 affine 0.36340016558117916 0.5754209230143944
+constant_sfr_broad 1.0 full 2.8791980745561685 0.919453842154002
+constant_sfr_broad 1.0 affine 0.3972262614772751 0.5823357210936153
+constant_sfr_broad 0.5 full 3.735107083135923 0.9632214342551924
+constant_sfr_broad 0.5 affine 0.3039684462795156 0.5631334284741948
+broad_formed_mass original full 2.7921645812273743 0.9122723495694716
+broad_formed_mass original affine 0.4187024044714372 0.5844242847311708
+broad_formed_mass 2.0 full 2.9572465169663906 0.9243042533595113
+broad_formed_mass 2.0 affine 0.4097938754067738 0.582430793543504
+broad_formed_mass 1.0 full 3.351695136580709 0.9467807508589273
+broad_formed_mass 1.0 affine 0.3894654502941766 0.5780173528502965
+broad_formed_mass 0.5 full 4.218803795079806 0.9770307082296863
+broad_formed_mass 0.5 affine 0.35109009760045273 0.571683968329456
