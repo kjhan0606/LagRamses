@@ -1,0 +1,2 @@
+name,id,team_release,plane,url,file,bytes,sha256,status,detail
+WALLABY J130314-172514,41,NGC 5044 High-Res TR1,ivo://cadc.nrc.ca/WALLABY?WALLABY_J130314-172514/source_data_NGC_5044_High-Res_TR1,https://cadc-west-01.canfar.net/raven/files/cadc:WALLABY/WALLABY_J130314-172514_NGC_5044_High-Res_TR1_chan.fits,WALLABY_J130314-172514_NGC_5044_High-Res_TR1_chan.fits,348480,59fb02185b45c089f94f52a2c4b2b17e8930df4e4758efe6f340911554e0c464,downloaded,
