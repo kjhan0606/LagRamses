@@ -1,0 +1,18 @@
+{
+  "l": {
+    "steps": 7,
+    "above_bound_with_margin": 7,
+    "first_step": 0,
+    "peak_ratio": 1672.4406891002614,
+    "sum_bound_km2_s2": 0.0005321662568138098,
+    "excess_km2_s2": 0.512542019374438
+  },
+  "lfine": {
+    "steps": 28,
+    "above_bound_with_margin": 14,
+    "first_step": 14,
+    "peak_ratio": 14.752279272627845,
+    "sum_bound_km2_s2": 0.0019605569455246464,
+    "excess_km2_s2": 0.00763567714260125
+  }
+}
