@@ -68,23 +68,24 @@ def evaluate(grid, mat):
     return [np.array(x).reshape(343,3,3) for x in (v,bound)]
 
 
-ref = json.loads(Path("reference.json").read_text())
-grids = {b:read(b) for b in "ql"}
-out = {}
-prev = {}
-for order in (1, 2, 4, 6):
-    mat = weights(order)
-    row = out[order] = {}
-    values = {b:evaluate(grid,mat) for b,grid in grids.items()}
-    for i, r in enumerate(radii):
-        rec = row[r] = {}
-        for b, (v, bound) in values.items():
-            x = v[:,i]
-            rms = norm(x)/np.sqrt(len(x))
-            if order == 1:
-                np.testing.assert_allclose(rms,ref[str(r)][b]["initial_rms"],rtol=2e-6,atol=0)
-            rec[b] = dict(rms=rms, rounding_bound=norm(bound[:,i])/norm(x),
-                          change=None if order==1 else norm(x-prev[b,r])/norm(x))
-            prev[b,r] = x
-        rec["ratio"] = rec["q"]["rms"]/rec["l"]["rms"]
-print(json.dumps(out,indent=2,allow_nan=False))
+if __name__ == "__main__":
+    ref = json.loads(Path("reference.json").read_text())
+    grids = {b:read(b) for b in "ql"}
+    out = {}
+    prev = {}
+    for order in (1, 2, 4, 6):
+        mat = weights(order)
+        row = out[order] = {}
+        values = {b:evaluate(grid,mat) for b,grid in grids.items()}
+        for i, r in enumerate(radii):
+            rec = row[r] = {}
+            for b, (v, bound) in values.items():
+                x = v[:,i]
+                rms = norm(x)/np.sqrt(len(x))
+                if order == 1:
+                    np.testing.assert_allclose(rms,ref[str(r)][b]["initial_rms"],rtol=2e-6,atol=0)
+                rec[b] = dict(rms=rms, rounding_bound=norm(bound[:,i])/norm(x),
+                              change=None if order==1 else norm(x-prev[b,r])/norm(x))
+                prev[b,r] = x
+            rec["ratio"] = rec["q"]["rms"]/rec["l"]["rms"]
+    print(json.dumps(out,indent=2,allow_nan=False))
