@@ -16,8 +16,9 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_parent_lepoch.sbatch")
 mode=${2:-baseline}
-if [[ $mode == quarter ]]; then
+if [[ $mode == quarter || $mode == minmod_quarter ]]; then
     reference=$base/runs/peak_parent_lepoch_1773600
+    if [[ $mode == minmod_quarter ]];then reference=$base/runs/peak_parent_lepoch_1774585;fi
     (cd "$reference"; grep -Fxq LCDM100_EPOCH_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 else
     [[ $mode == baseline || $mode == minmod ]]
@@ -26,7 +27,7 @@ seed=$base/initial_conditions/peak_parent_music_1772889
 prior=$base/runs/peak_parent_lstep_1772907
 qrun=$base/runs/peak_parent_qepoch_1773594
 limiter=2
-if [[ $mode == minmod ]]; then
+if [[ $mode == minmod || $mode == minmod_quarter ]]; then
     qrun=$base/runs/peak_parent_qepoch_minmod_1774530
     limiter=1
     grep -Fxq ' slope_type=1' "$qrun/effective.nml"
@@ -41,7 +42,12 @@ budget=10737418240
 free=$(df -B1 --output=avail "$base" |tail -1)
 test "$free" -gt $((2*budget))
 out=$base/runs/peak_parent_lepoch_$SLURM_JOB_ID
-mkdir "$out"
+if [[ $mode == minmod_quarter ]];then
+    test -f "$out/effective.nml"
+    mkdir "$out/claimed"
+else
+    mkdir "$out"
+fi
 cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
@@ -50,19 +56,24 @@ cp "$prior"/{ramses_final3d,executable_revisions.txt} .
 cp "$selection/summary.json" selection.json
 ln -s "$prior"/{ic8,ssp} .
 cmp selection.json "$qrun/selection.json"
-if [[ $mode == quarter ]]; then
+if [[ $mode == quarter || $mode == minmod_quarter ]]; then
     for file in ramses_final3d selection.json ic8/ic_* ssp/*; do cmp "$file" "$reference/$file"; done
     echo "5c54846bdc42a65c3dd63ed9ce0094340adf5a28d860bc41ca76d579d71a60e9  $prior/effective.nml" | sha256sum -c -
 fi
 steps=64
 sed -e "s/^ slope_type=2$/ slope_type=$limiter/" -e "s/^ nstepmax=2$/ nstepmax=$steps/" -e "s/^ aout=1.1$/ aout=$target/" \
-    -e '/^ noutput=1$/a\ match_aout=.true.' "$prior/effective.nml" > effective.nml
-if [[ $mode == quarter ]]; then
-    cmp effective.nml "$reference/effective.nml"
-    sed -i '/^ nstepmax=64$/a\ aexp_step_limit=0.025' effective.nml
-    grep -Fxq ' aexp_step_limit=0.025' effective.nml
-    cmp <(sed '/^ aexp_step_limit=0.025$/d' effective.nml) "$reference/effective.nml"
-    echo "LCDM time sensitivity only. Baseline 1773600, limit 0.1 to 0.025." > variation.txt
+    -e '/^ noutput=1$/a\ match_aout=.true.' "$prior/effective.nml" > candidate.nml
+if [[ $mode == quarter || $mode == minmod_quarter ]]; then
+    cmp candidate.nml "$reference/effective.nml"
+    sed -i '/^ nstepmax=64$/a\ aexp_step_limit=0.025' candidate.nml
+    grep -Fxq ' aexp_step_limit=0.025' candidate.nml
+    cmp <(sed '/^ aexp_step_limit=0.025$/d' candidate.nml) "$reference/effective.nml"
+    echo "LCDM time sensitivity only. Baseline $reference, limit 0.1 to 0.025." > variation.txt
+fi
+if [[ $mode == minmod_quarter ]];then
+    cmp candidate.nml effective.nml
+else
+    mv candidate.nml effective.nml
 fi
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
     "radiation_transport='none'" levelmin=8 levelmax=8 nparttot=64000000 omega_m=0.315 omega_l=0.685 match_aout=.true. ngridtot=8000000 ngridmax_auto=.false. \

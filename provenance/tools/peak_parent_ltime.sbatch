@@ -25,7 +25,12 @@ prior=$base/analysis/peak_parent_sites_1773452
 verify "$prior" freeze_VERIFIED
 cmp "$prior/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_parent_sites_1773452/artifacts.sha256")
 cp "$prior/sites.npz" .
-for item in q:q:1773594:Q100_EPOCH l:l:1773600:LCDM100_EPOCH fine:l:$fine:LCDM100_QUARTER;do
+case ${3:-baseline} in
+    baseline) qid=1773594; lid=1773600;;
+    minmod) qid=minmod_1774530; lid=1774585;;
+    *) exit 2;;
+esac
+for item in q:q:$qid:Q100_EPOCH l:l:$lid:LCDM100_EPOCH fine:l:$fine:LCDM100_QUARTER;do
     IFS=: read -r label model job marker <<< "$item"
     d=$base/runs/peak_parent_${model}epoch_$job
     verify "$d" "${marker}_VERIFIED"
