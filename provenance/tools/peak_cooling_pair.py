@@ -28,17 +28,32 @@ def measure(root, limit):
         elif i:
             assert r[5:]==rows[i-1][5:]
     energy = [r[7+offset] for r in rows]
-    delta = energy[-1]-energy[0]
-    return dict(before=energy[0],after=energy[-1],mass=rows[0][3+offset],
-                increment=delta,relative_increment=delta/energy[0],
-                per_call=[b-a for a,b in zip(energy[::2],energy[1::2])])
+    calls = [b-a for a,b in zip(energy[::2],energy[1::2])]
+    if lcdm:
+        # Finer levels finish before the sole V1 bracket at levelmin.
+        left = log.index('RAR_GLOBAL_INVENTORY_V1before_cooling')
+        right = log.index('RAR_GLOBAL_INVENTORY_V1after_cooling')
+        assert re.findall(r'\[RAR_COOLING_LEVEL\] level=(\d+)',log[left:right]) == ['8']
+        calls = []
+        for line in log.splitlines():
+            if '[RAR_COOLING_LEVEL]' in line:
+                fields = dict(re.findall(r'(\w+)=\s*(\S+)',line))
+                assert int(fields['step'])==int(fields['nonfinite_cells'])==0
+                assert int(fields['level'])==14-len(calls)
+                calls.append(float(fields['committed_energy_code']))
+        assert len(calls)==7 and all(map(math.isfinite,calls))
+        assert math.isclose(calls[-1],energy[-1]-energy[0],rel_tol=1e-4)
+    delta = math.fsum(calls)
+    return dict(first_inventory_energy=energy[0],last_inventory_energy=energy[-1],mass=rows[0][3+offset],
+                increment=delta,relative_to_first_inventory=delta/energy[0],
+                levels_14_to_8=calls)
 
 base = measure(Path(anchor),4)
 test = measure(Path('.'),256)
-for field in ('before','mass'):
+for field in (('mass',) if lcdm else ('first_inventory_energy','mass')):
     assert math.isclose(base[field],test[field],rel_tol=1e-12)
 diff = test['increment']-base['increment']
 print(json.dumps(dict(model=model,baseline=base,tighter=test,
-                      shift_over_initial=diff/base['before'],
+                      shift_over_first_inventory=diff/base['first_inventory_energy'],
                       shift_over_increment=diff/base['increment'] if base['increment'] else None),
                  indent=2,allow_nan=False))
