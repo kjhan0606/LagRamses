@@ -1,0 +1,9 @@
+{
+  "steps": 311,
+  "limit": 0.4,
+  "first_step_of_final_minimum_streak": 260,
+  "max_predicted_bound": 0.005149105791196607,
+  "max_cmpdt_bound": 0.09394240130166648,
+  "max_gravity_bound": 0.2264173868438636,
+  "both_bounds_below_limit": true
+}
