@@ -12,7 +12,7 @@ def main():
     assert len(data.files) == 5
     total = sum(data[k] for k in data.files)
     assert total.shape == (4, 2, 2, 2, 2, 2, 768)
-    mixed = logsumexp(total, axis=-2) - np.log(2)
+    mixed = logsumexp(total, axis=-3) - np.log(2)
     margin = mixed[..., 0, :] - mixed[..., 1, :]
     assert margin.shape == (4, 2, 2, 2, 768) and np.all(np.isfinite(margin))
     with Path("scores.csv").open(newline="") as f:

@@ -27,7 +27,7 @@ def main():
     assert len(scores.files) == 5
     total = sum(scores[k] for k in scores.files)
     assert total.shape == (4,2,2,2,2,2,N)
-    mixed = logsumexp(total, axis=-2) - np.log(2)
+    mixed = logsumexp(total, axis=-3) - np.log(2)
     margin = mixed[...,0,:] - mixed[...,1,:]
     assert margin.shape == (4,2,2,2,N) and np.isfinite(margin).all()
     # Split mock survey indices before deriving any threshold. Both input

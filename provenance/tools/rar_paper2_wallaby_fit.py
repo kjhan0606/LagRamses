@@ -115,7 +115,7 @@ def score(groups):
         print("fit",group,flush=True)
     for skip in ["none",*logs]:
         total=sum(a for g,a in logs.items() if g!=skip)
-        mix=logsumexp(total,axis=-2)-np.log(2)
+        mix=logsumexp(total,axis=-3)-np.log(2)
         margin=mix[...,0,:]-mix[...,1,:]
         assert margin.shape==(2,2,2,2,N)
         for (j,c,p,b),v in np.ndenumerate(margin[...,0]):

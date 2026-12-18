@@ -1,3 +1,5 @@
+> **Correction, 2026-12-19:** The original two-model scoring code marginalized the model axis and then compared the stellar-prior axis. All QUMOND-versus-NFW selection rates and thresholds in this historical record are invalid. The generated spectral likelihood arrays remain available for recomputation with the corrected model axis. The endpoint recovery diagnostics are separate from the mislabeled selection statistic.
+
 # Exploratory model-choice calibration against the opposing gravity mocks
 
 Grammar 1778410 completed with exit 0:0. It uses the same conditional, blinded [dense-fit likelihoods](../rar_p2_fit_dense_1778288/) and the same disjoint 384/384 survey-index split as [the straight-control experiment](../rar_p2_null_cal_1778378/). Both halves share a fixed reference library. No observed velocities were used. This follow-up rule was chosen after viewing earlier mock results and is exploratory.

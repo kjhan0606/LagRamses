@@ -16,7 +16,7 @@ def main():
     assert len(logs.files)==5
     total=sum(logs[k] for k in logs.files)
     assert total.shape==(4,2,2,2,2,2,N)
-    mix=logsumexp(total,axis=-2)-np.log(2)
+    mix=logsumexp(total,axis=-3)-np.log(2)
     margin=mix[...,0,:]-mix[...,1,:]
     assert margin.shape==(4,2,2,2,N) and np.isfinite(margin).all()
     order=np.random.default_rng(SEED).permutation(N)

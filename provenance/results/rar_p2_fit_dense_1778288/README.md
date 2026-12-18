@@ -1,3 +1,5 @@
+> **Correction, 2026-12-19:** The original two-model scoring code marginalized the model axis and then compared the stellar-prior axis. All QUMOND-versus-NFW selection rates and thresholds in this historical record are invalid. The generated spectral likelihood arrays remain available for recomputation with the corrected model axis. The endpoint recovery diagnostics are separate from the mislabeled selection statistic.
+
 # Blinded spectral fits with denser endpoint integration
 
 Grammar 1778288 completed in 7 min 18 s with exit 0:0. It repeated the six-galaxy conditional mock analysis using 2, 4, 8 and 16 scrambled Sobol endpoint pairs per reference draw, with the same spectra and 768 evaluation surveys per scenario. The first two resolutions reproduced the archived group log likelihoods to absolute tolerance 1e-9 and their model-choice counts exactly. The full output manifest passed on Grammar. This compact archive excludes `library.npz` and `group_logs.npz`; both remain in `/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_fit_dense_1778288` and are covered by the original `artifacts.sha256`.

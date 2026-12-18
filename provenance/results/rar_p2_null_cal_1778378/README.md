@@ -1,3 +1,5 @@
+> **Correction, 2026-12-19:** The original two-model scoring code marginalized the model axis and then compared the stellar-prior axis. All QUMOND-versus-NFW selection rates and thresholds in this historical record are invalid. The generated spectral likelihood arrays remain available for recomputation with the corrected model axis. The endpoint recovery diagnostics are separate from the mislabeled selection statistic.
+
 # Exploratory straight-control calibration of the two-model mock score
 
 Grammar 1778378 completed with exit 0:0 from revision 04f98b3d. It checked the complete output of [dense mock analysis 1778288](../rar_p2_fit_dense_1778288/) and separated the 768 survey indices into 384 calibration and 384 evaluation cases using seed 20261219. Both halves reuse the same fixed underlying reference library; they are disjoint realizations, not independently generated simulation libraries. No observed velocities were used.
