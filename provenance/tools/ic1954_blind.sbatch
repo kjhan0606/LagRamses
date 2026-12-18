@@ -54,6 +54,20 @@ if [[ $mode == extension || $mode == frame ]]; then
         sha256sum "$prior/$f" >> inputs.sha256
     done
 fi
+if [[ $mode == angular || $mode == frame ]]; then
+    cases=(predictions_cases/case_*)
+    count=24
+    if [[ $mode == frame ]];then count=20;fi
+    test "${#cases[@]}" = "$count"
+    for d in "${cases[@]}";do
+        (cd "$d";sha256sum --strict --status -c case.sha256)
+    done
+    for table in predictions_cases/case_001/*.csv;do
+        name=${table##*/}
+        { head -n1 "$table";tail -q -n+2 predictions_cases/case_*/"$name"; } | cmp - "predictions/$name"
+    done
+    sha256sum predictions_cases/case_*/case.sha256 >> inputs.sha256
+fi
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 predictions/* > artifacts.sha256
 printf 'IC1954_BLIND_PREDICTIONS_COMPLETE\n' > COMPLETE

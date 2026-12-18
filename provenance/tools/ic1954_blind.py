@@ -1,5 +1,6 @@
 """Predict the IC 1954 fixed-window bend from intensity data."""
 import argparse
+import hashlib
 from itertools import product
 import json
 from pathlib import Path
@@ -117,6 +118,24 @@ def diagnostic_rows(key, model, angles, field, centre):
                            centre_x_ms2=float(centre[0]), centre_y_ms2=float(centre[1]))
 
 
+def save_case(directory, number, key, tables):
+    """Publish a complete case atomically, outside the final prediction set."""
+    directory.mkdir(exist_ok=True)
+    dest=directory/f"case_{number:03d}"
+    with TemporaryDirectory(dir=directory) as tmp:
+        stage=Path(tmp)/"stage"
+        stage.mkdir()
+        (stage/"key.json").write_text(json.dumps(key,sort_keys=True,allow_nan=False)+"\n")
+        for name, rows in tables.items():
+            if not rows or any(any(row[k]!=v for k,v in key.items()) for row in rows):
+                raise ValueError(f"Incomplete or mixed case in {name}")
+            write_csv(stage/name,rows)
+        manifest="".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n"
+                         for f in sorted(stage.iterdir()))
+        (stage/"case.sha256").write_text(manifest)
+        stage.rename(dest)
+
+
 def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_frame=False):
     result, = json.loads(parent.read_text())
     target, = (r for r in read(inputs / "targets.csv") if r["id"] == "J0331-51")
@@ -168,6 +187,7 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_fr
         # Fixed transfer test with a finer mesh and a larger box at 125 pc.
         setups = [(768,alpha,box) for alpha in (1.,.5,2.) for box in (1.,1.5)]
     out.mkdir()
+    completed=0
     for (name, origin), (geometry, g) in product(centres.items(), geometries.items()):
         rot = axes(np.rad2deg(np.arccos(g["q"])), g["pa_deg"])
         stellar_grid = deposit(*(positions(light, origin, rot) * scale), star_mass)
@@ -175,6 +195,14 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_fr
         hi_grid = deposit(*(hxy * scale), mass_weights(hxy, hi_flux))
         co_grid = deposit(*(cxy * scale), mass_weights(cxy, co_mass))
         for mesh, alpha, box in setups:
+            partial={"predictions.csv":rows,"matching.csv":matched}
+            if spatial:
+                partial["signed_forces.csv"]=diagnostics
+            if extension:
+                partial["radial_samples.csv"]=extra_rows
+            if stellar_frame:
+                partial["frames.csv"]=frames
+            starts={k:len(v) for k,v in partial.items()}
             gas = hi_grid + alpha * co_grid
             key = dict(origin=name, geometry=geometry, mesh=mesh, co_factor=alpha)
             if spatial:
@@ -236,7 +264,12 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_fr
                 matched.append(dict(**key, pair=int(i), azimuth_deg=float(np.rad2deg(PHI[i])),
                                     inward_at_all_samples=inward, max_baryon_mismatch_dex=dex,
                                     pass_003=inward and dex <= .03, pass_005=inward and dex <= .05))
+            completed+=1
+            if (spatial and extension) or stellar_frame:
+                save_case(out.with_name(out.name+"_cases"),completed,key,
+                          {k:v[starts[k]:] for k,v in partial.items()})
             print(key, flush=True)
+    assert completed==len(centres)*len(geometries)*len(setups)
     if extension:
         write_csv(out / "radial_samples.csv", extra_rows)
     write_csv(out / "predictions.csv", rows)
