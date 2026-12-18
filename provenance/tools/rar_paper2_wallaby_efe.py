@@ -24,7 +24,7 @@ def ring_vectors(field, radii, dx):
     return radial,tangent,vertical
 
 
-def solve(source, stellar, hydrogen, prior, n, dx, external_fields, baseline):
+def solve(source, stellar, hydrogen, prior, n, dx, external_fields, baseline, *, signed=False):
     coordinates=(np.arange(n)+.5-n/2)*dx
     radius=np.hypot(coordinates[:,None], coordinates[None,:])
     star,gas=surface_profiles(stellar,hydrogen,source,prior,radius,1.,n*dx/2)
@@ -53,7 +53,7 @@ def solve(source, stellar, hydrogen, prior, n, dx, external_fields, baseline):
         rad,tan,vert=ring_vectors(qumond,rings,dx)
         del qumond
         for j,r in enumerate(rings):
-            if not np.isfinite(rad[j]).all() or rad[j].mean()<=0:
+            if not np.isfinite([rad[j],tan[j],vert[j]]).all() or (not signed and rad[j].mean()<=0):
                 raise ValueError('Invalid mean inward ring acceleration')
             output.append(dict(name=source['name'],prior=prior,nmesh=n,full_box_beams=n*dx,cell_beams=dx,
                 external_newton_a0=strength,orientation=orientation,radius_beams=r,
@@ -65,7 +65,7 @@ def solve(source, stellar, hydrogen, prior, n, dx, external_fields, baseline):
     return output
 
 
-def main(candidates,stellar,hydrogen,accelerations):
+def main(candidates,stellar,hydrogen,accelerations,signed=False):
     sources,stellar,hydrogen,accelerations=map(read,(candidates,stellar,hydrogen,accelerations))
     baseline={(r['name'],r['prior'],float(r['radius_beams'])):r for r in accelerations
               if r['full_nmesh']=='256' and float(r['star_height_beams'])==.1}
@@ -73,7 +73,7 @@ def main(candidates,stellar,hydrogen,accelerations):
     rows=[]
     for source in sources:
         for prior in PRIORS:
-            rows.extend(solve(source,stellar,hydrogen,prior,256,.125,fields,baseline))
+            rows.extend(solve(source,stellar,hydrogen,prior,256,.125,fields,baseline,signed=signed))
         # Two resolution and box checks in different group environments.
         if source['name'] in ('WALLABY J103523-281855','WALLABY J123636+063715'):
             for dx in (.0625,.125):
@@ -86,4 +86,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('candidates','stellar','hydrogen','accelerations'):
         parser.add_argument(name,type=Path)
+    parser.add_argument("--signed",action="store_true",help="Allow outward mean forces for signed diagnostics")
     main(**vars(parser.parse_args()))
