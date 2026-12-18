@@ -1,0 +1,801 @@
+{
+  "runs": {
+    "2_newtonian": {
+      "a": 0.020025196737752774,
+      "mass_error": 1.3322676295501878e-15,
+      "clock": 0.00023274088712953162
+    },
+    "2_qumond": {
+      "a": 0.020025196737752774,
+      "mass_error": 8.881784197001252e-16,
+      "clock": 0.00023274088712953162
+    },
+    "4_newtonian": {
+      "a": 0.020025196737752764,
+      "mass_error": 8.881784197001252e-16,
+      "clock": 0.00023274088713274885
+    },
+    "4_qumond": {
+      "a": 0.020025196737752764,
+      "mass_error": 1.1102230246251565e-15,
+      "clock": 0.00023274088713274885
+    },
+    "8_newtonian": {
+      "a": 0.02002519673775278,
+      "mass_error": 1.3322676295501878e-15,
+      "clock": 0.00023274088712953162
+    },
+    "8_qumond": {
+      "a": 0.02002519673775278,
+      "mass_error": 1.5543122344752192e-15,
+      "clock": 0.00023274088712953162
+    },
+    "16_newtonian": {
+      "a": 0.020025196737752746,
+      "mass_error": 1.5543122344752192e-15,
+      "clock": 0.00023274088713274885
+    },
+    "16_qumond": {
+      "a": 0.020025196737752746,
+      "mass_error": 1.5543122344752192e-15,
+      "clock": 0.00023274088713274885
+    },
+    "32_newtonian": {
+      "a": 0.020025196737752746,
+      "mass_error": 1.3322676295501878e-15,
+      "clock": 0.00023274088713274882
+    },
+    "32_qumond": {
+      "a": 0.020025196737752746,
+      "mass_error": 1.5543122344752192e-15,
+      "clock": 0.00023274088713274882
+    }
+  },
+  "comparisons": {
+    "4": {
+      "fields": {
+        "density": {
+          "coarse_gap": 9.750582210318599e-08,
+          "fine_gap": 9.751338240266e-08,
+          "gap_change": 6.739452154242097e-10,
+          "change_over_fine_gap": 0.006911310005033992,
+          "gap_cosine": 0.999976118050938,
+          "newtonian_step_change": 1.1274198858752308e-07,
+          "qumond_step_change": 1.127435287028486e-07
+        },
+        "peculiar_velocity": {
+          "coarse_gap": 7.441077115501597e-07,
+          "fine_gap": 7.441084119607836e-07,
+          "gap_change": 9.5207947723513e-13,
+          "change_over_fine_gap": 1.2794902757870007e-06,
+          "gap_cosine": 0.9999999999996243,
+          "newtonian_step_change": 3.4102791960754514e-10,
+          "qumond_step_change": 3.4166797722175785e-10
+        },
+        "internal_energy": {
+          "coarse_gap": 4.6832222107938915e-15,
+          "fine_gap": 5.215463752980549e-15,
+          "gap_change": 5.46237147165249e-16,
+          "change_over_fine_gap": 0.10473414695923901,
+          "gap_cosine": 0.9996910163122861,
+          "newtonian_step_change": 5.261628266643915e-12,
+          "qumond_step_change": 5.2615994803808315e-12
+        },
+        "acceleration": {
+          "coarse_gap": 1.8611790620433324e-05,
+          "fine_gap": 1.8611808846073536e-05,
+          "gap_change": 1.8663326085947834e-11,
+          "change_over_fine_gap": 1.0027679867282307e-06,
+          "gap_cosine": 0.9999999999999766,
+          "newtonian_step_change": 1.9835234449034696e-11,
+          "qumond_step_change": 3.827719138519498e-11
+        }
+      },
+      "budget": {
+        "newtonian": {
+          "closure_norm": 1.655270941815381e-23,
+          "relative_closure": 3.145929088736597e-12,
+          "contributions": {
+            "transport": {
+              "norm": 9.670873075460597e-13,
+              "signed_share": -0.032700138080926415
+            },
+            "cooling": {
+              "norm": 5.5163918457750316e-12,
+              "signed_share": 1.0327001380816327
+            },
+            "kicks": {
+              "norm": 2.99394016905537e-23,
+              "signed_share": 2.617993942625455e-13
+            },
+            "join": {
+              "norm": 2.692536838771636e-23,
+              "signed_share": -7.337899240862761e-13
+            }
+          }
+        },
+        "qumond": {
+          "closure_norm": 1.729314868751437e-23,
+          "relative_closure": 3.286671429856288e-12,
+          "contributions": {
+            "transport": {
+              "norm": 9.64555876590433e-13,
+              "signed_share": -0.03257716854026461
+            },
+            "cooling": {
+              "norm": 5.515302145478558e-12,
+              "signed_share": 1.0325771685397924
+            },
+            "kicks": {
+              "norm": 2.9329256162759777e-23,
+              "signed_share": 3.7511733165959864e-13
+            },
+            "join": {
+              "norm": 2.7048041101535666e-23,
+              "signed_share": -4.129820445060564e-14
+            }
+          }
+        },
+        "gap": {
+          "closure_norm": 2.4265029334702652e-23,
+          "relative_closure": 4.442215155199237e-08,
+          "contributions": {
+            "transport": {
+              "norm": 2.8232934070799725e-15,
+              "signed_share": -4.974893355112019
+            },
+            "cooling": {
+              "norm": 3.352331799529323e-15,
+              "signed_share": 5.974893353022247
+            },
+            "kicks": {
+              "norm": 4.1895257528885954e-23,
+              "signed_share": -2.184257585818667e-09
+            },
+            "join": {
+              "norm": 3.8719889694096515e-23,
+              "signed_share": 4.568244009697965e-09
+            }
+          }
+        }
+      },
+      "trends": {}
+    },
+    "8": {
+      "fields": {
+        "density": {
+          "coarse_gap": 9.751338240266e-08,
+          "fine_gap": 9.751712539001166e-08,
+          "gap_change": 3.3505050547718837e-10,
+          "change_over_fine_gap": 0.0034358119575118896,
+          "gap_cosine": 0.9999940981081872,
+          "newtonian_step_change": 5.2247102388278676e-08,
+          "qumond_step_change": 5.224767736548395e-08
+        },
+        "peculiar_velocity": {
+          "coarse_gap": 7.441084119607836e-07,
+          "fine_gap": 7.441087512882795e-07,
+          "gap_change": 4.413596708637305e-13,
+          "change_over_fine_gap": 5.93138664341203e-07,
+          "gap_cosine": 0.9999999999999278,
+          "newtonian_step_change": 1.0008132183926872e-10,
+          "qumond_step_change": 1.0034126823528119e-10
+        },
+        "internal_energy": {
+          "coarse_gap": 5.215463752980549e-15,
+          "fine_gap": 5.5161487163465735e-15,
+          "gap_change": 3.077223871005615e-16,
+          "change_over_fine_gap": 0.055785730756071884,
+          "gap_cosine": 0.999925586923481,
+          "newtonian_step_change": 3.669656876256894e-12,
+          "qumond_step_change": 3.669664901498407e-12
+        },
+        "acceleration": {
+          "coarse_gap": 1.8611808846073536e-05,
+          "fine_gap": 1.861181735800557e-05,
+          "gap_change": 8.700100733973866e-12,
+          "change_over_fine_gap": 4.674503605222442e-07,
+          "gap_cosine": 0.9999999999999956,
+          "newtonian_step_change": 9.246583030890715e-12,
+          "qumond_step_change": 1.7844624930899862e-11
+        }
+      },
+      "budget": {
+        "newtonian": {
+          "closure_norm": 2.0208094238031067e-23,
+          "relative_closure": 5.5068075625216584e-12,
+          "contributions": {
+            "transport": {
+              "norm": 4.147635359383884e-13,
+              "signed_share": -0.015052120232011171
+            },
+            "cooling": {
+              "norm": 3.747506580345412e-12,
+              "signed_share": 1.0150521202310896
+            },
+            "kicks": {
+              "norm": 4.3464770457088596e-23,
+              "signed_share": 5.183403543186052e-15
+            },
+            "join": {
+              "norm": 2.1346561228754242e-23,
+              "signed_share": 2.7240123082364407e-13
+            }
+          }
+        },
+        "qumond": {
+          "closure_norm": 2.162221286601688e-23,
+          "relative_closure": 5.892149132523801e-12,
+          "contributions": {
+            "transport": {
+              "norm": 4.138425089044109e-13,
+              "signed_share": -0.015000809707328295
+            },
+            "cooling": {
+              "norm": 3.747228460327864e-12,
+              "signed_share": 1.0150008097072796
+            },
+            "kicks": {
+              "norm": 4.1582058859772124e-23,
+              "signed_share": 3.9491914986628746e-13
+            },
+            "join": {
+              "norm": 2.2470081227418572e-23,
+              "signed_share": -1.0194743868206308e-13
+            }
+          }
+        },
+        "gap": {
+          "closure_norm": 2.8933628171081163e-23,
+          "relative_closure": 9.402509984307986e-08,
+          "contributions": {
+            "transport": {
+              "norm": 1.0360814923685306e-15,
+              "signed_share": -3.239302371442974
+            },
+            "cooling": {
+              "norm": 1.3347797201729597e-15,
+              "signed_share": 4.239302396560116
+            },
+            "kicks": {
+              "norm": 6.0097156319241e-23,
+              "signed_share": -1.7629111739080032e-08
+            },
+            "join": {
+              "norm": 3.103082220560553e-23,
+              "signed_share": -9.472693426514088e-09
+            }
+          }
+        }
+      },
+      "trends": {
+        "newtonian": {
+          "density": {
+            "change_norms": [
+              1.1274198858752308e-07,
+              5.2247102388278676e-08
+            ],
+            "apparent_order": 1.109601986633452,
+            "change_cosine": 0.9990302707916908
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              3.4102791960754514e-10,
+              1.0008132183926872e-10
+            ],
+            "apparent_order": 1.7687171066981655,
+            "change_cosine": 0.9689557128712166
+          },
+          "internal_energy": {
+            "change_norms": [
+              5.261628266643915e-12,
+              3.669656876256894e-12
+            ],
+            "apparent_order": 0.5198641527537002,
+            "change_cosine": 0.9859747236977514
+          },
+          "acceleration": {
+            "change_norms": [
+              1.9835234449034696e-11,
+              9.246583030890715e-12
+            ],
+            "apparent_order": 1.1010732122341476,
+            "change_cosine": 0.9996761794236952
+          }
+        },
+        "qumond": {
+          "density": {
+            "change_norms": [
+              1.127435287028486e-07,
+              5.224767736548395e-08
+            ],
+            "apparent_order": 1.1096058177658177,
+            "change_cosine": 0.9990294128100652
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              3.4166797722175785e-10,
+              1.0034126823528119e-10
+            ],
+            "apparent_order": 1.7676799598652086,
+            "change_cosine": 0.9692613946540221
+          },
+          "internal_energy": {
+            "change_norms": [
+              5.2615994803808315e-12,
+              3.669664901498407e-12
+            ],
+            "apparent_order": 0.5198531047229568,
+            "change_cosine": 0.9859758321244588
+          },
+          "acceleration": {
+            "change_norms": [
+              3.827719138519498e-11,
+              1.7844624930899862e-11
+            ],
+            "apparent_order": 1.1009953967129051,
+            "change_cosine": 0.9996955830923899
+          }
+        },
+        "gap": {
+          "density": {
+            "change_norms": [
+              6.739452154242097e-10,
+              3.3505050547718837e-10
+            ],
+            "apparent_order": 1.0082527367574703,
+            "change_cosine": 0.9998706110552494
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              9.5207947723513e-13,
+              4.413596708637305e-13
+            ],
+            "apparent_order": 1.109127201447246,
+            "change_cosine": 0.9976648828639731
+          },
+          "internal_energy": {
+            "change_norms": [
+              5.46237147165249e-16,
+              3.077223871005615e-16
+            ],
+            "apparent_order": 0.827898023783584,
+            "change_cosine": 0.9976511787787203
+          },
+          "acceleration": {
+            "change_norms": [
+              1.8663326085947834e-11,
+              8.700100733973866e-12
+            ],
+            "apparent_order": 1.1011021087076052,
+            "change_cosine": 0.9997152704347201
+          }
+        }
+      }
+    },
+    "16": {
+      "fields": {
+        "density": {
+          "coarse_gap": 9.751712539001166e-08,
+          "fine_gap": 9.751907526801659e-08,
+          "gap_change": 1.6755662583246503e-10,
+          "change_over_fine_gap": 0.0017181933418868125,
+          "gap_cosine": 0.999998524076206,
+          "newtonian_step_change": 2.5284852072550202e-08,
+          "qumond_step_change": 2.5284777013811064e-08
+        },
+        "peculiar_velocity": {
+          "coarse_gap": 7.441087512882795e-07,
+          "fine_gap": 7.441089193328372e-07,
+          "gap_change": 2.1462884525658835e-13,
+          "change_over_fine_gap": 2.8843740436416627e-07,
+          "gap_cosine": 0.9999999999999838,
+          "newtonian_step_change": 5.110033353642831e-11,
+          "qumond_step_change": 5.1236304879607315e-11
+        },
+        "internal_energy": {
+          "coarse_gap": 5.5161487163465735e-15,
+          "fine_gap": 5.671687744223675e-15,
+          "gap_change": 1.5973688207857798e-16,
+          "change_over_fine_gap": 0.028163906280147713,
+          "gap_cosine": 0.9999788485636912,
+          "newtonian_step_change": 1.3493472290120466e-12,
+          "qumond_step_change": 1.3493511976028827e-12
+        },
+        "acceleration": {
+          "coarse_gap": 1.861181735800557e-05,
+          "fine_gap": 1.8611821472086245e-05,
+          "gap_change": 4.206343551388247e-12,
+          "change_over_fine_gap": 2.2600386306610899e-07,
+          "gap_cosine": 0.999999999999999,
+          "newtonian_step_change": 4.470004873067807e-12,
+          "qumond_step_change": 8.626642830069876e-12
+        }
+      },
+      "budget": {
+        "newtonian": {
+          "closure_norm": 2.7358701645536635e-23,
+          "relative_closure": 2.0275508821823343e-11,
+          "contributions": {
+            "transport": {
+              "norm": 1.997369757585466e-13,
+              "signed_share": -0.02113493933083073
+            },
+            "cooling": {
+              "norm": 1.391975278486664e-12,
+              "signed_share": 1.021134939332261
+            },
+            "kicks": {
+              "norm": 6.542269731842349e-23,
+              "signed_share": -1.6397555538808347e-12
+            },
+            "join": {
+              "norm": 1.9309067755376677e-23,
+              "signed_share": 3.126030286605322e-13
+            }
+          }
+        },
+        "qumond": {
+          "closure_norm": 2.630966487765314e-23,
+          "relative_closure": 1.9498011284528565e-11,
+          "contributions": {
+            "transport": {
+              "norm": 1.9935542746646634e-13,
+              "signed_share": -0.021066218089947516
+            },
+            "cooling": {
+              "norm": 1.3918346947150882e-12,
+              "signed_share": 1.0210662180890433
+            },
+            "kicks": {
+              "norm": 6.11201258179469e-23,
+              "signed_share": 6.689296112752818e-13
+            },
+            "join": {
+              "norm": 1.8434270691579334e-23,
+              "signed_share": 1.5664251582311164e-13
+            }
+          }
+        },
+        "gap": {
+          "closure_norm": 3.66157646445543e-23,
+          "relative_closure": 2.2922548736454128e-07,
+          "contributions": {
+            "transport": {
+              "norm": 4.310645167456653e-16,
+              "signed_share": -2.5688665162775113
+            },
+            "cooling": {
+              "norm": 5.851719608769823e-16,
+              "signed_share": 3.568866505354849
+            },
+            "kicks": {
+              "norm": 8.796868235166883e-23,
+              "signed_share": 1.361809864353936e-08
+            },
+            "join": {
+              "norm": 2.59670389042138e-23,
+              "signed_share": 7.74665386553554e-09
+            }
+          }
+        }
+      },
+      "trends": {
+        "newtonian": {
+          "density": {
+            "change_norms": [
+              5.2247102388278676e-08,
+              2.5284852072550202e-08
+            ],
+            "apparent_order": 1.0470776897999272,
+            "change_cosine": 0.9999811995982666
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              1.0008132183926872e-10,
+              5.110033353642831e-11
+            ],
+            "apparent_order": 0.9697681364509273,
+            "change_cosine": 0.9983203444730947
+          },
+          "internal_energy": {
+            "change_norms": [
+              3.669656876256894e-12,
+              1.3493472290120466e-12
+            ],
+            "apparent_order": 1.443383526763512,
+            "change_cosine": 0.9128657071912756
+          },
+          "acceleration": {
+            "change_norms": [
+              9.246583030890715e-12,
+              4.470004873067807e-12
+            ],
+            "apparent_order": 1.0486439284494808,
+            "change_cosine": 0.9999938261967395
+          }
+        },
+        "qumond": {
+          "density": {
+            "change_norms": [
+              5.224767736548395e-08,
+              2.5284777013811064e-08
+            ],
+            "apparent_order": 1.0470978491959453,
+            "change_cosine": 0.9999812121186027
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              1.0034126823528119e-10,
+              5.1236304879607315e-11
+            ],
+            "apparent_order": 0.9696767393111443,
+            "change_cosine": 0.9983338117373003
+          },
+          "internal_energy": {
+            "change_norms": [
+              3.669664901498407e-12,
+              1.3493511976028827e-12
+            ],
+            "apparent_order": 1.4433824386853071,
+            "change_cosine": 0.9128667602958122
+          },
+          "acceleration": {
+            "change_norms": [
+              1.7844624930899862e-11,
+              8.626642830069876e-12
+            ],
+            "apparent_order": 1.0486184480196505,
+            "change_cosine": 0.9999946300060635
+          }
+        },
+        "gap": {
+          "density": {
+            "change_norms": [
+              3.3505050547718837e-10,
+              1.6755662583246503e-10
+            ],
+            "apparent_order": 0.9997298462855103,
+            "change_cosine": 0.9999458129975931
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              4.413596708637305e-13,
+              2.1462884525658835e-13
+            ],
+            "apparent_order": 1.0401108281633231,
+            "change_cosine": 0.9985909857496789
+          },
+          "internal_energy": {
+            "change_norms": [
+              3.077223871005615e-16,
+              1.5973688207857798e-16
+            ],
+            "apparent_order": 0.945931945994074,
+            "change_cosine": 0.9975728950049527
+          },
+          "acceleration": {
+            "change_norms": [
+              8.700100733973866e-12,
+              4.206343551388247e-12
+            ],
+            "apparent_order": 1.0484654188700127,
+            "change_cosine": 0.9999948410597492
+          }
+        }
+      }
+    },
+    "32": {
+      "fields": {
+        "density": {
+          "coarse_gap": 9.751907526801659e-08,
+          "fine_gap": 9.752005881691034e-08,
+          "gap_change": 8.374399913836798e-11,
+          "change_over_fine_gap": 0.0008587361426390615,
+          "gap_cosine": 0.9999996313332603,
+          "newtonian_step_change": 1.2403640154095371e-08,
+          "qumond_step_change": 1.2403549818350398e-08
+        },
+        "peculiar_velocity": {
+          "coarse_gap": 7.441089193328372e-07,
+          "fine_gap": 7.441090025692711e-07,
+          "gap_change": 1.0475682125774378e-13,
+          "change_over_fine_gap": 1.4078155336924807e-07,
+          "gap_cosine": 0.9999999999999967,
+          "newtonian_step_change": 2.465097345873406e-11,
+          "qumond_step_change": 2.4717877713190583e-11
+        },
+        "internal_energy": {
+          "coarse_gap": 5.671687744223675e-15,
+          "fine_gap": 5.7504414936954064e-15,
+          "gap_change": 8.102655373236095e-17,
+          "change_over_fine_gap": 0.01409049267281404,
+          "gap_cosine": 0.9999944327364847,
+          "newtonian_step_change": 7.918635039581242e-13,
+          "qumond_step_change": 7.918415100921656e-13
+        },
+        "acceleration": {
+          "coarse_gap": 1.8611821472086245e-05,
+          "fine_gap": 1.861182348829938e-05,
+          "gap_change": 2.061496520982872e-12,
+          "change_over_fine_gap": 1.1076273758338966e-07,
+          "gap_cosine": 0.9999999999999999,
+          "newtonian_step_change": 2.1919529379602725e-12,
+          "qumond_step_change": 4.2292061923094096e-12
+        }
+      },
+      "budget": {
+        "newtonian": {
+          "closure_norm": 3.8947684115786404e-23,
+          "relative_closure": 4.9184845520858937e-11,
+          "contributions": {
+            "transport": {
+              "norm": 9.727663792145266e-14,
+              "signed_share": -0.014800649746951902
+            },
+            "cooling": {
+              "norm": 8.093651729455457e-13,
+              "signed_share": 1.0148006497491242
+            },
+            "kicks": {
+              "norm": 8.946072363721424e-23,
+              "signed_share": -2.7259941359548013e-12
+            },
+            "join": {
+              "norm": 2.1506162391892038e-23,
+              "signed_share": 1.6421404076349244e-12
+            }
+          }
+        },
+        "qumond": {
+          "closure_norm": 3.637109539019246e-23,
+          "relative_closure": 4.5932291912758e-11,
+          "contributions": {
+            "transport": {
+              "norm": 9.71037763375916e-14,
+              "signed_share": -0.0147653483731711
+            },
+            "cooling": {
+              "norm": 8.09294909513349e-13,
+              "signed_share": 1.0147653483712795
+            },
+            "kicks": {
+              "norm": 8.962427442255568e-23,
+              "signed_share": 8.15077141995675e-13
+            },
+            "join": {
+              "norm": 2.159745453308881e-23,
+              "signed_share": 7.438202716227567e-13
+            }
+          }
+        },
+        "gap": {
+          "closure_norm": 5.335595318448937e-23,
+          "relative_closure": 6.584995995353521e-07,
+          "contributions": {
+            "transport": {
+              "norm": 1.9575638101428568e-16,
+              "signed_share": -2.287699280093177
+            },
+            "cooling": {
+              "norm": 2.737238361091581e-16,
+              "signed_share": 3.2876992794930477
+            },
+            "kicks": {
+              "norm": 1.2257086569548248e-22,
+              "signed_share": -2.505316526669446e-10
+            },
+            "join": {
+              "norm": 3.0952440457687534e-23,
+              "signed_share": -4.300676560631978e-09
+            }
+          }
+        }
+      },
+      "trends": {
+        "newtonian": {
+          "density": {
+            "change_norms": [
+              2.5284852072550202e-08,
+              1.2403640154095371e-08
+            ],
+            "apparent_order": 1.0275097609017194,
+            "change_cosine": 0.9999997305391279
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              5.110033353642831e-11,
+              2.465097345873406e-11
+            ],
+            "apparent_order": 1.0516880885177429,
+            "change_cosine": 0.999947127516313
+          },
+          "internal_energy": {
+            "change_norms": [
+              1.3493472290120466e-12,
+              7.918635039581242e-13
+            ],
+            "apparent_order": 0.7689379714739714,
+            "change_cosine": -0.8326780062861887
+          },
+          "acceleration": {
+            "change_norms": [
+              4.470004873067807e-12,
+              2.1919529379602725e-12
+            ],
+            "apparent_order": 1.0280595807579316,
+            "change_cosine": 0.9999969803157478
+          }
+        },
+        "qumond": {
+          "density": {
+            "change_norms": [
+              2.5284777013811064e-08,
+              1.2403549818350398e-08
+            ],
+            "apparent_order": 1.0275159854078857,
+            "change_cosine": 0.9999997008782177
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              5.1236304879607315e-11,
+              2.4717877713190583e-11
+            ],
+            "apparent_order": 1.051611555255251,
+            "change_cosine": 0.9999472600439304
+          },
+          "internal_energy": {
+            "change_norms": [
+              1.3493511976028827e-12,
+              7.918415100921656e-13
+            ],
+            "apparent_order": 0.7689822857565594,
+            "change_cosine": -0.832725668704264
+          },
+          "acceleration": {
+            "change_norms": [
+              8.626642830069876e-12,
+              4.2292061923094096e-12
+            ],
+            "apparent_order": 1.02841232535989,
+            "change_cosine": 0.999995408371089
+          }
+        },
+        "gap": {
+          "density": {
+            "change_norms": [
+              1.6755662583246503e-10,
+              8.374399913836798e-11
+            ],
+            "apparent_order": 1.000591017605291,
+            "change_cosine": 0.9999973949466981
+          },
+          "peculiar_velocity": {
+            "change_norms": [
+              2.1462884525658835e-13,
+              1.0475682125774378e-13
+            ],
+            "apparent_order": 1.0347997932465993,
+            "change_cosine": 0.9989755760813476
+          },
+          "internal_energy": {
+            "change_norms": [
+              1.5973688207857798e-16,
+              8.102655373236095e-17
+            ],
+            "apparent_order": 0.9792307734951309,
+            "change_cosine": 0.9958202514443043
+          },
+          "acceleration": {
+            "change_norms": [
+              4.206343551388247e-12,
+              2.061496520982872e-12
+            ],
+            "apparent_order": 1.0288746598979948,
+            "change_cosine": 0.9999927053877072
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+Fixed L3-L5 gas z=49 with original cooling. No stars, metals, sinks, dust or RT.
+8,16,32 steps. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dump and backup bytes. free_bytes=183908016586752
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_refine_1776282/8/newtonian/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_refine_1776282/8/qumond/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_refine_1776282/16/newtonian/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_refine_1776282/16/qumond/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_refine_1776282/32/newtonian/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_refine_1776282/32/qumond/effective.nml
