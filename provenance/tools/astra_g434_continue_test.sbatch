@@ -1,0 +1,55 @@
+#!/bin/bash
+#SBATCH --job-name=rar-g434-cont-test
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --mem=3G
+#SBATCH --time=00:12:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/astra_g434_continue_test_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/astra_g434_continue_test_%j.err
+set -Eeuo pipefail
+umask 077
+base=/gpfs/kjhan/RAR_QUMOND
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+rev=$1
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/astra_g434_continue_test.sbatch")
+out=$base/analysis/astra_g434_continue_test_$SLURM_JOB_ID
+mkdir "$out";cd "$out"
+cp "$0" job.sbatch
+echo "$rev" > revision.txt
+git -C "$repo" show "$rev:provenance/tools/astra_g434_continue_check.py" > check.py
+git -C "$repo" archive adb3e0b9 -- tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py |tar xf -
+for j in 1765622 1765639;do
+    (cd "$base/runs/qumond_g434_sources_$j";sha256sum --strict --status -c checkpoint.sha256 artifacts.sha256)
+done
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+/home/kjhan/miniconda3/bin/python -IsB - <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()))
+import check as c
+slow=c.forecast(.0157,.01574,[1814.]*8,1814.,42*3600)
+fast=c.forecast(.0198,.01984,[1814.]*8,1900.,40*3600)
+assert fast['allowed'] and not slow['allowed']
+deck=c.make_deck((c.PARENT/'effective.nml').read_text(),6,250)
+assert ' nrestart=6\n' in deck and ' nstepmax=410\n' in deck and ' aout=0.020\n' in deck
+def reject(fn):
+    try:
+        fn()
+    except AssertionError:
+        return
+    raise AssertionError('invalid case passed')
+reject(lambda:c.make_deck(deck,6,250))
+reject(lambda:c.forecast(.020,.021,[1700.]*8,1700.,150000.))
+reject(lambda:c.place('0 host\n'*16))
+src=c.BASE/'runs/qumond_g434_sources_1765622'
+dst=c.BASE/'runs/qumond_g434_sources_1765639'
+assert len(c.place((dst/'placement.txt').read_text()))==16
+ref=c.load(src/'summary.json')
+summary=c.load(dst/'summary.json')
+ref.update(star_mass=0.,sink_mass=0.)
+assert ref['stars']==ref['sinks']==0
+result=c.validate(src/'output_00004/data_00004.h5',dst/'output_00005/data_00005.h5',dst,ref,summary,.015,thermal=False)
+c.save('result.json',dict(archived_endpoint=result,slow=slow,fast=fast))
+PY
+sha256sum job.sbatch revision.txt check.py result.json > artifacts.sha256
+echo ARCHIVE_AND_SYNTHETIC_CHECKS_ONLY > COMPLETE
