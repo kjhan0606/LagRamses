@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.fft import rfftn
+from scipy.fft import irfftn, rfftn
 
 from g434_matched_density import grafic_density, snapshot_density
 from peak_uniform_force import forces
@@ -42,8 +42,12 @@ def predict(x, y, new):
     return new*other((x.conj()*y).real)/denom
 
 
-def start(root):
+def start(root, long_only=False):
     density, meta = grafic_density(root/"ic8/ic_deltab")
+    if long_only:
+        coeff=rfftn(density)
+        coeff[r2>=16]=0
+        density=irfftn(coeff)
     a, mpc = .01, 3.08e24
     a0 = 1.2e-8*(a*a*mpc/(meta["h0"]*1e5))**2/(a*N*meta["cell_mpc"]*mpc)
     rhs = 1.5*meta["omega_m"]*a*(density-density.mean())
@@ -76,7 +80,7 @@ for name, first, second, f, ff in (("Q", q, qf, fq, fqf), ("N", n, nf, fn, fnf))
     y = growth(first, x)
     row = dict(force_r=correlation(f, ff), original_growth_rms=np.sqrt(power(y)),
                predicted_difference_rms=np.sqrt(power(predict(f, y, ff-f))))
-    if sys.argv[5] == "final":
+    if sys.argv[5] in ("final","harmonics"):
         yf = growth(second, xf)
         odd, even = (y-yf)/2, (y+yf)/2
         avg = (power(y)+power(yf))/2
@@ -85,5 +89,23 @@ for name, first, second, f, ff in (("Q", q, qf, fq, fqf), ("N", n, nf, fn, fnf))
                    difference_rms=np.sqrt(power(yf-y)), flipped_growth_rms=np.sqrt(power(yf)),
                    flipped_score=1-power(yf-predict(f, y, ff))/power(yf),
                    difference_score=1-power(yf-y-predict(f, y, ff-f))/power(yf-y))
+        if name=="Q" and sys.argv[5]=="harmonics":
+            _,gl,nl=start(q,True)
+            _,glf,nlf=start(qf,True)
+            assert max(power(nl)/power(fn))<1e-12 and max(power(nlf)/power(fnf))<1e-12
+            row["long_sign_error"]=np.sqrt(power(gl+glf)/power(gl))
+            assert max(row["long_sign_error"])<1e-5
+            # Fit once on the full original field. Keep the transfer fixed
+            # as the change is split into generated and residual modes.
+            full=predict(f,y,ff-f)
+            generated=predict(f,y,glf-gl)
+            mixed=predict(f,y,(ff-glf)-(f-gl))
+            assert max(power(full-generated-mixed)/power(full))<1e-20
+            delta=yf-y
+            def score(p):
+                return 1-power(delta-p)/power(delta)
+            row.update(generated_score=score(generated),mixed_score=score(mixed),
+                       generated_r=correlation(delta,generated),mixed_r=correlation(delta,mixed),
+                       mixed_to_full_rms=np.sqrt(power(mixed)/power(full)))
     result[name] = row
 print(json.dumps(result, default=lambda v: v.tolist(), indent=2, allow_nan=False))

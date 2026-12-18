@@ -19,7 +19,7 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" archive "$rev" provenance/tools/{peak_flip_response,peak_uniform_force,peak_growth_projection,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar xf -
-[[ $2 == final || $2 == forecast ]]
+[[ $2 == final || $2 == forecast || $2 == harmonics ]]
 echo "$2" > mode.txt
 roots=()
 sha256sum job.sbatch revision.txt mode.txt provenance/tools/*.py tests/*.py > inputs.sha256
@@ -32,7 +32,7 @@ for pair in q:1774530 q:flip_1776096 n:1774584 n:flip_1776097;do
     cmp "${roots[0]}/effective.nml" <(sed 's/^ use_mond=.false.$/ use_mond=.true./' "$d/effective.nml")
     grep -Fxq " use_mond=.$([[ $m == q ]] && echo true || echo false)." "$d/effective.nml"
     sha256sum "$d"/{inputs.sha256,ic8/ic_*} >> inputs.sha256
-    if [[ $2 == final || $pair == q:1774530 ]];then
+    if [[ $2 != forecast || $pair == q:1774530 ]];then
         (cd "$d";grep -Fxq "${m^^}100_EPOCH_VERIFIED" COMPLETE;sha256sum --strict --status -c artifacts.sha256)
         sha256sum "$d"/{artifacts.sha256,summary.json,output_00001/data_00001.h5} >> inputs.sha256
     fi
