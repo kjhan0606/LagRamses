@@ -25,7 +25,7 @@ if [[ ${1:-} == stage ]];then
     (cd "$parent";grep -Fxq RUNS_FINISHED COMPLETE;sha256sum --strict --status -c inputs.sha256 results.sha256)
     cp "$parent/ramses_final3d" .
     for m in off on;do
-        sed -e 's/ pic=.false./ pic=.true./' -e 's/use_mond=.true./use_mond=.false./' \
+        sed -e '/nstepmax=4/a\ aexp_step_limit=0.000084' -e 's/ pic=.false./ pic=.true./' -e 's/use_mond=.true./use_mond=.false./' \
             -e 's/omega_m=0.0493017/omega_m=0.315/' -e 's/omega_l=0.9506983/omega_l=0.685/' \
             -e 's/nparttot=0/nparttot=4096/' -e 's/foutput=1000000000/foutput=3/' \
             -e '/gravity_type=0/a\ maxiter_fine=500' "$parent/$m/effective.nml" > "$m/effective.nml"
