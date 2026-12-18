@@ -13,6 +13,8 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
+slope=${2:-1}
+[[ "$slope" == 0 || "$slope" == 1 ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_eint_replay.sbatch")
 out=$base/runs/peak_eint_replay_$SLURM_JOB_ID
 cd "$out";mkdir claimed
@@ -20,7 +22,7 @@ build=$base/builds/peak_eint_stage_1779808
 (cd "$build";grep -Fxq EINT_STAGE_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 ln -s "$base/runs/peak_parent_lepoch_1774585" ref
 (cd ref;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-cmp effective.nml <(sed 's/^ nstepmax=64$/ nstepmax=2/;s/^ aout=.*/ aout=1.1/' ref/effective.nml)
+cmp effective.nml <(sed -e "s/^ slope_type=1$/ slope_type=$slope/" -e 's/^ nstepmax=64$/ nstepmax=2/;s/^ aout=.*/ aout=1.1/' ref/effective.nml)
 ln -s ref/{ic8,ssp} .
 cp "$build/ramses_final3d" .
 cp "$0" job.sbatch
@@ -32,7 +34,7 @@ test "$free" -gt 2147483648
 steps=2
 target=1.1
 
-for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
+for field in "slope_type=$slope" cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
     "radiation_transport='none'" levelmin=8 levelmax=8 nparttot=64000000 omega_m=0.315 omega_l=0.685 ngridtot=8000000 ngridmax_auto=.false. \
     'nsubcycle=2*1' 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
     "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
@@ -66,7 +68,7 @@ test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
 test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB peak_parent_lstep.py > summary.json
-/home/kjhan/miniconda3/bin/python -IsB probe.py > probe.json
+/home/kjhan/miniconda3/bin/python -IsB probe.py "$slope" > probe.json
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 effective.nml probe.json summary.json timing.txt rank_*.log > artifacts.sha256

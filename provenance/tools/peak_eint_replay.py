@@ -2,6 +2,10 @@ import json
 from pathlib import Path
 import re
 import math
+import sys
+
+slope = int(sys.argv[1]) if len(sys.argv)>1 else 1
+assert slope in (0,1)
 
 totals = {}
 stages = (0, 1, 3, 4, 5)
@@ -21,8 +25,15 @@ for rank in range(8):
         entry["minimum"]=min(entry["minimum"],low)
         entry["deficit"]+=deficit/256**3
     pattern=r"godunov\+sync lev=\s*8 eint_min=\s*(\S+) neg=\s*(\d+)"
-    assert re.findall(pattern,log)==re.findall(pattern,Path(f"ref/rank_{rank}.log").read_text())[:2]
+    alerts = [(float(low),int(n)) for low,n in re.findall(pattern,log)]
+    expected = [(float(r[8]),int(r[6])) for r in rows if r[3]=="4" and int(r[6])]
+    assert len(alerts)==len(expected)
+    for (x,n),(y,m) in zip(alerts,expected):
+        assert n==m and math.isclose(x,y,rel_tol=0.00051)
+    if slope==1:
+        assert re.findall(pattern,log)==re.findall(pattern,Path(f"ref/rank_{rank}.log").read_text())[:2]
 assert all(r["n"]==256**3 for r in totals.values())
 for i,n in enumerate((73232,534095)):
-    assert totals[f"{i}_4"]["negative"]==n
+    if slope==1:
+        assert totals[f"{i}_4"]["negative"]==n
 print(json.dumps(totals,indent=2,allow_nan=False))
