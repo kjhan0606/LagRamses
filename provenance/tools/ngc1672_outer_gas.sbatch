@@ -33,6 +33,11 @@ sha256sum job.sbatch revision.txt "$inputs/"{targets.csv,photometry.csv,files.cs
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/ngc1672_outer_gas.py "$project/data" "$inputs" "$reference/light.json" "${@:2}"
 sha256sum --strict --status -c inputs.sha256
+if [[ ${3:-} == frames ]];then
+    sha256sum job.sbatch revision.txt inputs.sha256 frames.csv forces_{384_192,512_192,512_256,768_192,768_288}.csv > artifacts.sha256
+    echo NGC1672_FRAMES_VERIFIED > COMPLETE
+    exit 0
+fi
 if [[ ${3:-} == resolution ]];then
     case $2 in
         phangs_geometry) old=1775503 ;;

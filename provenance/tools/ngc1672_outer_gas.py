@@ -27,7 +27,7 @@ def project(xy, mass, n, box):
     return surface
 
 
-def solve(n, box, planes, radii):
+def solve(n, box, planes, radii, diagnostics=None):
     length = box*KPC_CM
     unit = UNIT_DENSITY*length**3/MSUN_G
     rho = np.zeros((n,n,n))
@@ -36,11 +36,36 @@ def solve(n, box, planes, radii):
         dz = box/n/h
         weights = .5*np.exp(-z*dz)*(-np.expm1(-dz))
         rho += plane[:,:,None]*(n**3/unit)*weights
+        if diagnostics is not None and h==.30:
+            stellar_weights=weights
     np.testing.assert_allclose(rho.sum()*unit/n**3,sum(p.sum() for p in planes),rtol=1e-10)
     forces = discrete_reference(rho,1/n,A0_CGS*UNITS_TIME_S**2/length)
     values = []
     for force in forces:
         raw, centre = sample(force,radii,dict(unit_length_cm=length))
+        if diagnostics is not None:
+            fac=length/(100*UNITS_TIME_S**2)
+            star=np.einsum('ijkl,jk,l->i',force[:2],planes[0],stellar_weights)*fac
+            star/=planes[0].sum()*stellar_weights.sum()
+            total=np.einsum('ijkl,jkl->i',force[:2],rho)*fac/rho.sum()
+            model=('newton','qumond')[len(values)]
+            if model=='newton':
+                np.testing.assert_allclose(total,0,atol=1e-21)
+            for label,v in [('raw',np.zeros(2)),('centre',centre),('stellar',star),('total',total)]:
+                shifted=relative(raw,v)
+                np.testing.assert_allclose(shifted[:,:,:32]+shifted[:,:,32:],
+                    raw[:,:,:32]+raw[:,:,32:],rtol=0,atol=1e-22)
+                for ir,arc in enumerate(angles):
+                    radial,tangent=shifted[:,ir]
+                    modes=np.fft.rfft(shifted[:,ir],axis=1)/32
+                    raw_modes=np.fft.rfft(raw[:,ir],axis=1)/32
+                    np.testing.assert_allclose(modes[:,2:],raw_modes[:,2:],rtol=0,atol=1e-22)
+                    diagnostics.append(dict(geometry=geometry,mesh=n,box=box,model=model,
+                        frame=label,radius=arc,ax=v[0],ay=v[1],nonpositive=int((radial[RAYS]<=0).sum()),
+                        min_radial=radial[RAYS].min(),mean_radial=radial[RAYS].mean(),
+                        tangent_rms=np.sqrt(np.mean(tangent[RAYS]**2)),
+                        full_radial_m2=abs(modes[0,2]),full_tangent_m2=abs(modes[1,2]),
+                        full_radial_m1=abs(modes[0,1]),full_tangent_m1=abs(modes[1,1])))
         data = relative(raw,centre)[0][:,RAYS]
         assert np.isfinite(data).all()
         print("directional audit",n,len(values), "nonpositive raw/relative",int((raw[0][:,RAYS]<=0).sum()),int((data<=0).sum()), "min relative",data.min(),"indices",np.argwhere(data<=0).tolist(),flush=True)
@@ -53,7 +78,8 @@ def solve(n, box, planes, radii):
 
 root, inputs, parent = map(Path,sys.argv[1:4])
 geometry = sys.argv[4]
-resolution=sys.argv[5:]==['resolution']
+frames=sys.argv[5:]==['frames']
+resolution=frames or sys.argv[5:]==['resolution']
 grids=[(384,192.),(512,192.),(512,256.),(768,192.),(768,288.)] if resolution else [
     (int(n),192.) for n in sys.argv[5:]]
 assert grids
@@ -98,12 +124,15 @@ for a in angles:
 np.testing.assert_allclose(sum(list(cases.values())[2:]),cases['all'])
 assert all(m.sum()>0 for m in list(cases.values())[1:])
 rows = []
+diagnostics=[] if frames else None
+if frames:
+    cases={'measured':cases['measured']}
 for n,box in grids:
     print("grid",n,box,flush=True)
     st = project(sx*scale,sm,n,box)
     gas = project(hx*scale,hm,n,box)+project(cx*scale,cm,n,box)
     for name,m in cases.items():
-        b,q = solve(n,box,[st,gas+project(hx*scale,m,n,box)],radii)
+        b,q = solve(n,box,[st,gas+project(hx*scale,m,n,box)],radii,diagnostics)
         for ds,dc in product((-.15,0.,.15),(-.11,0.,.11)):
             halo = halo_parameters(sm.sum(),ds,dc)
             h = b+dm_v2(radii,*halo)*1e6/(radii*M_PER_KPC)
@@ -113,10 +142,13 @@ for n,box in grids:
                 **{f'{model}_{int(a)}_ms2':v for model,acc in [('b',b),('q',q),('h',h)] for a,v in zip(angles,acc)}))
         print(n,name,m.sum(),rows[-5]['gap'],flush=True)
     if resolution:
-        assert len(rows)==45
+        assert len(rows)==(9 if frames else 45)
         file=Path(f'forces_{n}_{int(box)}.csv')
         assert not file.exists()
         write_csv(file,rows)
         rows=[]
+if frames:
+    assert len(diagnostics)==120
+    write_csv(Path('frames.csv'),diagnostics)
 if not resolution:
     write_csv(Path('forces.csv'),rows)
