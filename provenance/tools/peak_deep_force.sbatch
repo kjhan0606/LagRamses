@@ -26,6 +26,7 @@ module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_FFT_PRECOND=1
@@ -54,7 +55,7 @@ for restart in 40 200;do
  "${args[@]}"
  for l in 22 23 24;do
     log=${restart}_$l.log
-    ./deep "$l" > "$log" 2>&1 || grep -q 'solve did not converge' "$log"
+    srun --mpi=pmi2 -n1 ./deep "$l" > "$log" 2>&1 || grep -q 'solve did not converge' "$log"
     grep -q N_STATUS "$log"
     grep -Eq 'RMS|solve did not converge' "$log"
  done
