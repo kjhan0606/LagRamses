@@ -23,9 +23,9 @@ The current calculations do not yet provide the full galaxy comparison.
   speed differences of roughly 0.55–2.57 km/s across three geometries,
   when one NFW halo must fit all three radii. These are bounds on matching
   model predictions, not uncertainties on measured gas velocities or a
-  test of a cosmological hydro halo. The PHANGS geometry permits overlapping
-  shape contrasts if molecular-gas prescriptions can differ between the
-  two models. See
+  test of a cosmological hydro halo. For the PHANGS geometry, the calculated bound does not establish a
+  positive contrast separation when molecular-gas prescriptions differ
+  between the two models. See
   [the model specification and assumptions](results/ngc1672_continuous_1777343/README.md)
   and the finer interval results in
   [summary.json](results/ngc1672_continuous_1777350/summary.json).
@@ -45,7 +45,7 @@ Halo membership, low-resolution contamination at the target epoch, force
 convergence at the radii to be compared, and all requested hydro modules
 remain to be established for a production galaxy.
 
-Jobs 1777353–1777355 compare two choices of the hydrodynamic flux limiter
+Jobs 1777353–1777355 compare two hydrodynamic slope-reconstruction choices
 on the same saved gas field. They do not themselves compare two grid
 resolutions. They are chained to the L14 calculations and report a one-step
 local gas-mass sensitivity, not a cumulative error or an evolved rotation
