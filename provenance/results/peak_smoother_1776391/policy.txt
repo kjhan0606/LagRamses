@@ -1,0 +1,1 @@
+Fixed spherical L24 field test only. No time integration, snapshots or backups. 1 GiB budget.
