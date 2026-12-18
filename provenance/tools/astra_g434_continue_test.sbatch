@@ -47,6 +47,23 @@ assert ' aout=0.020\n' in segment and ' fbackup=1000000000\n' in segment
 reject(lambda:c.make_deck(deck,6,250))
 reject(lambda:c.forecast(.020,.021,[1700.]*8,1700.,150000.))
 reject(lambda:c.place('0 host\n'*16))
+# Model the two independent preflight receipts using the live deck.
+for d in map(Path,['pre','repeat']):
+    d.mkdir()
+    fake=dict(final_scale_factor=.0157,final_coarse_step=250,index=6)
+    step=dict(completed_steps=1,final_coarse_step=251,stars=0,sinks=0,final_leaves=100,
+              final_scale_factor=.01574,timesteps=[.085],gas_mass=1.,final_gas_energy=1.,rms_force=[1.])
+    placement=[f'{i} host{d.name}' for i in range(16)]
+    c.save(d/'summary.json',step)
+    c.save(d/'reference.json',fake)
+    c.save(d/'recovery.json',dict(reference=fake,step=step,placement=placement,status='one_synchronous_step_only'))
+    (d/'restart_id').write_text('00006')
+    (d/'placement.txt').write_text('\n'.join(placement)+'\n')
+    (d/'effective.nml').write_text(deck.replace('nstepmax=410','nstepmax=251').replace('foutput=410','foutput=1000000000').replace('aout=0.020','aout=1.1'))
+c.prepare(Path('pre'),Path('repeat'),1900,40*3600)
+plan=c.load('timing.json')
+assert 1<=plan['segment_steps']<=35 and plan['max_step']==250+plan['segment_steps']
+assert f" foutput={plan['max_step']}\n" in Path('effective.nml').read_text()
 src=c.BASE/'runs/qumond_g434_sources_1765622'
 dst=c.BASE/'runs/qumond_g434_sources_1765639'
 assert len(c.place((dst/'placement.txt').read_text()))==16

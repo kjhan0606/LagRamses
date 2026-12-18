@@ -81,7 +81,7 @@ def prepare(preflight, repeat, elapsed, remaining):
                                          (PARENT/'rank_0.log').read_text())][-8:]
     plan=forecast(first['final_scale_factor'],b['final_scale_factor'],recent,elapsed,remaining)
     steps=bounded_steps(recent,elapsed,remaining)
-    plan['segment_steps']=steps
+    plan.update(segment_steps=steps,measured_seconds=elapsed,recent_seconds=recent)
     plan['max_step']=first['final_coarse_step']+steps
     plan['allow_full_target_forecast']=plan.pop('allowed')
     save('timing.json',plan)
@@ -105,7 +105,7 @@ def validate(parent,output,root,ref,summary,target,thermal=True,stop=None,prefix
     last=summary['final_coarse_step']
     assert first<last<=first+LIMIT and last-first==summary['completed_steps']
     assert ref['final_scale_factor']<target
-    reached=summary['final_scale_factor']>=target
+    reached=bool(summary['final_scale_factor']>=target)
     if not reached and last!=stop:
         raise AssertionError("neither target nor segment boundary")
     if stop is not None:
