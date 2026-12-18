@@ -25,6 +25,9 @@ info=$parent/output_$checkpoint/info_$checkpoint.txt
 test -f "$parent/output_$checkpoint/COMPLETE"
 test -s "$file" && test -s "$info"
 test -s "$parent/effective.nml"
+grep -Fq 'IC/namelist omega_b consistent:' "$parent/run.log"
+grep -Eq 'Level= +9 FFT direct solve DONE' "$parent/run.log"
+grep -Eq 'n1= *512 n2= *512 n3= *512' "$parent/run.log"
 (cd "$parent"; sha256sum -c --status inputs.sha256)
 root=$base/runs/dwarf_restart_gate_${SLURM_JOB_ID:?}
 free=$(df -B1 --output=avail "$base"|tail -1)
@@ -54,6 +57,11 @@ env -u LD_LIBRARY_PATH "$py" -B validate.py "$file" > checkpoint.json
 step=$("$py" -c 'import json; print(json.load(open("checkpoint.json"))["coarse_step"])')
 target=$((step+1))
 number=$((10#$checkpoint))
+"$py" -B - "$number" <<'PYCOUNT'
+import sys,json
+d=json.load(open("checkpoint.json"))
+assert d["output_counter"]==int(sys.argv[1])+1 and d["schedule_counter"]==1 and d["aexp"]<1
+PYCOUNT
 sed -e "s/^  nrestart=0$/  nrestart=$number/" -e "s/^  nstepmax=10000$/  nstepmax=$target/" \
     -e 's/^  aout=1.0$/  aout=1.1/' -e '/^  outformat=/a\  informat="hdf5"' "$parent/effective.nml" > effective.nml
 for line in cosmo=.true. pic=.true. poisson=.true. hydro=.false. use_mond=.false. use_fftw=.true. levelmin=9 levelmax=11 \
@@ -93,8 +101,16 @@ def energy(text):
     return list(map(float,re.search(pattern,text).groups()))
 ref=energy((parent/'run.log').read_text())
 actual=energy(log)
-assert all(math.isclose(x,y,rel_tol=.01) for x,y in zip(ref,actual))
-Path('gate.json').write_text(json.dumps(dict(max_mean_grid_ratio=balance,reference_energy=ref,restored_energy=actual,checkpoint_step=initial['coarse_step'],reported_steps=steps,maximum_logged_aexp=max(map(float,fine)),maximum_mass_error=max(abs(float(m)) for _,m in main)),indent=2)+'\n')
+assert all(math.isfinite(x) and math.isfinite(y) and math.isclose(x,y,rel_tol=.01) for x,y in zip(ref,actual))
+# Check the reported expansion factor at identical coarse step, allowing
+# one unit of the printed E10.3 precision.
+def epoch(text):
+    block=text[re.search(pattern,text).end():].split('Main step=',1)[0]
+    return float(re.search(r'Fine step=.*?a=\s*(\S+)',block)[1])
+a_ref=epoch((parent/'run.log').read_text())
+a_restart=epoch(log)
+assert abs(a_ref-a_restart)<=1.01e-4 and a_restart>initial["aexp"]
+Path('gate.json').write_text(json.dumps(dict(reference_a=a_ref,restored_a=a_restart,max_mean_grid_ratio=balance,reference_energy=ref,restored_energy=actual,checkpoint_step=initial['coarse_step'],reported_steps=steps,maximum_logged_aexp=max(map(float,fine)),maximum_mass_error=max(abs(float(m)) for _,m in main)),indent=2)+'\n')
 PY
 sha256sum -c --status inputs.sha256
 sha256sum inputs.sha256 checkpoint.json gate.json run.log > artifacts.sha256

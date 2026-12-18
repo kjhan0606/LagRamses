@@ -28,9 +28,14 @@ gate=$base/runs/dwarf_restart_gate_$gate_id
 test "$parent_job" = 1756863
 parent=$original
 state=$(sacct -X -nP -j "$parent_job" -o JobID,State | awk -F'|' -v id="$parent_job" '$1==id {print $2}')
-case "$state" in TIMEOUT|COMPLETED) ;; *) echo "Unexpected parent state $state"; exit 1;; esac
-if grep -Eiq 'ERROR:|FATAL:|failed to converge|NaN/Inf detected|segmentation fault|MPI_ABORT' "$parent/run.log"; then exit 1; fi
+case "$state" in TIMEOUT) ;; *) echo "Unexpected parent state $state"; exit 1;; esac
+if grep -Eiq 'ERROR:|FATAL:|failed to converge|NaN/Inf detected|segmentation fault' "$parent/run.log"; then exit 1; fi
 grep -Fq 'HDF5: full periodic Hilbert extent' "$gate/run.log"
+grep -Eq 'Level= +9 FFT direct solve DONE' "$gate/run.log"
+grep -Fq 'IC/namelist omega_b consistent:' "$parent/run.log"
+if grep -iq 'MPI_ABORT' "$parent/run.log"; then
+    echo 'Parent MPI error requires review'; exit 1
+fi
 grep -Eq "Working with nproc = +24 " "$gate/run.log"
 (cd "$original"; sha256sum --strict --status -c inputs.sha256)
 # The parent may have hit its time limit. A complete native HDF5 output is
@@ -74,6 +79,7 @@ sed -e "s/^  nrestart=0$/  nrestart=$number/" -e '/^  outformat=/a\  informat="h
 cmp effective.nml <(sed -e 's/^  nstepmax=.*$/  nstepmax=10000/' -e 's/^  aout=1.1$/  aout=1.0/' "$gate/effective.nml")
 for line in cosmo=.true. pic=.true. poisson=.true. hydro=.false. use_mond=.false. use_fftw=.true. levelmin=9 levelmax=11 \
     "nrestart=$number" nstepmax=10000 noutput=1 aout=1.0 match_aout=.true. tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+    ngridtot=64000000 nparttot=192000000 nremap=10 "nsubcycle=1,10*2" "m_refine=11*8." maxiter_fine=100 \
     abort_on_mg_nonconvergence=.true. ngridmax_auto=.true. npartmax_auto=.true.; do grep -Fxq "  $line" effective.nml; done
 printf '%s\n' "Continue the original one-fluid LCDM parent from verified checkpoint $file to redshift zero." \
     "effective_namelist=$root/effective.nml noutput=1 aout=1.0 z=0 tout=1e100 foutput=fbackup=1e9" \
@@ -86,6 +92,18 @@ export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIB
 srun --mpi=pmi2 --ntasks=24 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
 for marker in 'HDF5: full periodic Hilbert extent' 'VARCPU balance:' 'HDF5 restore AMR' 'HDF5 restore particles' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
 if grep -Eiq 'ERROR:|FATAL:|Aborting|failed to converge|NaN/Inf detected|segmentation fault|MPI_ABORT' run.log; then exit 1; fi
+env -u LD_LIBRARY_PATH "$py" -B - "$gate/gate.json" <<'PYLOG'
+import re,math,sys,json
+log=open("run.log").read()
+gate=json.load(open(sys.argv[1]))
+steps=re.findall(r"Main step=\s*(\d+) mcons=\s*(\S+) econs=\s*(\S+).*?epot=\s*(\S+) ekin=\s*(\S+)",log)
+assert steps
+nums=[int(row[0]) for row in steps]
+assert nums==list(range(nums[0],nums[-1]+1)) and nums[0] in [gate['checkpoint_step'],gate['checkpoint_step']+1]
+assert all(abs(float(m))<1e-8 and all(math.isfinite(float(x)) for x in (m,e,p,k)) for _,m,e,p,k in steps)
+first=steps[nums.index(gate["checkpoint_step"]+1)]
+assert all(math.isclose(float(x),y,rel_tol=.01) for x,y in zip(first[-2:],gate["reference_energy"]))
+PYLOG
 outputs=(output_[0-9]*); backups=(backup_[0-9]*)
 test "${#backups[@]}" = 0 && test "${#outputs[@]}" -le 3
 last=${outputs[-1]}; final_number=${last##*_}; final_file=$last/data_$final_number.h5
