@@ -22,11 +22,11 @@ free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt 2147483648
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
-prior=$base/runs/qumond_cosmo_step_1747147
-grep -Fxq COSMO_STEP_VERIFIED "$prior/COMPLETE"
-grep -Fxq 1c16c4d163b3035598ddd4fbbd2a9316728fde04 "$prior/revision.txt"
-cp "$prior/source/bin/ramses_final3d" .
-echo '9f527285ea41b01111103e43a0fe6db46128dd54c2d74c10aa584d5eb5306dce  ramses_final3d' | sha256sum -c -
+prior=$base/runs/qumond_g434_sources_1764616
+grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED "$prior/COMPLETE"
+grep -Fxq f0bb483b961f4244e21678eda101d351d14133b2 "$prior/revision.txt"
+cp "$prior/ramses_final3d" .
+echo 'e2aaca51c3b2d275f1e99617ce53e96099bf045060550e9f5946583a504b8286  ramses_final3d' | sha256sum -c -
 git -C "$repo" archive "$rev" -- tests/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,qumond_cosmo_step.nml.in} provenance/tools/g434_transport_probe.py | tar -xf -
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
