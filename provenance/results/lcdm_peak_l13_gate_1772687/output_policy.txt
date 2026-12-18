@@ -1,0 +1,3 @@
+One LCDM L13 reader and first hydro step, L14 allowed by adaptive birth contract, stellar channels, enrichment, AGN and cooling, no RT or dust.
+Effective namelist=/gpfs/kjhan/RAR_QUMOND/runs/lcdm_peak_l13_gate_1772687/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=1.
+Zero snapshots or backups. Primordial fields and logs budget=8589934592 bytes, free=186654631395328.
