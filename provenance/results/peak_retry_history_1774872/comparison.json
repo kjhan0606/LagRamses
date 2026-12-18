@@ -1,0 +1,10 @@
+{
+  "common_accepted_steps": 310,
+  "maximum_relative_rms_force_change": 0.0,
+  "maximum_relative_gas_energy_change": 0.0,
+  "maximum_relative_original_minimum_change": 0.0,
+  "last_retry_vs_local_trial": 0.0,
+  "last_trial": -5.232944115355672e-14,
+  "last_accepted": 8.265493577652343e-15,
+  "last_epoch": 0.02003385346593218
+}

@@ -1,0 +1,15 @@
+{
+  "mode": "target",
+  "steps": 311,
+  "aexp": 0.02003385346593218,
+  "leaves": 16777216,
+  "time_start": -76.8464181093036,
+  "time_final": -50.4114181093044,
+  "min_dt": 0.085,
+  "maximum_relative_residual": 6.313783751870978e-13,
+  "final_rms_force": 6.832542345541776e-06,
+  "gas_mass_code": 1.00000002426079,
+  "energy_code": 2.025365769882628e-09,
+  "stars": 0,
+  "sinks": 0
+}
