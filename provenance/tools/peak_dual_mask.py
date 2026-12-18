@@ -34,7 +34,7 @@ def compare_masks():
             levels[level]=dict(marked=marked,mass=tagged_mass)
     print(json.dumps(levels,indent=2,allow_nan=False))
 
-def audit():
+def audit(cross=False):
     from check_qumond_cosmo_step import records
     log=Path("rank_0.log").read_text()
     assert "Run completed" in log and "RAR_QUMOND_FRESH_V1" in log
@@ -48,7 +48,13 @@ def audit():
     pub=records(log,"RAR_QUMOND_PUBLICATION_V1",10)
     assert pub.shape==(3,10) and np.all(pub[:,2]==old["leaves"])
     assert np.max(abs(pub[:,5:7]))<=1e-9 and np.max(abs(pub[:,7]))<=1e-12
-    np.testing.assert_allclose(pub[:,-1],old["rms_force"],rtol=5e-8,atol=0)
+    if cross:
+        assert np.isfinite(pub).all() and np.all(pub[:,-1]>0)
+        for lev in range(8,15):
+            for field in ("deltab","velbx","velby","velbz"):
+                assert f"Reading file ic{lev}/ic_{field}" in log
+    else:
+        np.testing.assert_allclose(pub[:,-1],old["rms_force"],rtol=5e-8,atol=0)
     inv=re.sub(r"RAR_GLOBAL_INVENTORY_V([12])\s*",r"RAR_GLOBAL_INVENTORY_V\1",log)
     data=[]
     for label in ("before_native_return","after_native_return","before_native_seed","after_native_seed",
@@ -61,8 +67,16 @@ def audit():
     assert np.all(heat[:,4]==19)
     data=np.array(data)
     np.testing.assert_allclose(data[:,1],old["final_scale_factor"],rtol=1e-12)
-    np.testing.assert_allclose(data[:,3],old["gas_mass"],rtol=1e-8)
-    np.testing.assert_allclose(data[-1,7],old["final_gas_energy"],rtol=1e-6,atol=0)
+    if cross:
+        assert np.isfinite(data).all() and np.isfinite(heat).all()
+        np.testing.assert_allclose(data[:,3],1.,rtol=1e-5,atol=0)
+        np.testing.assert_allclose(data[:,3],data[0,3],rtol=1e-10,atol=0)
+        assert np.all(data[:,7]>0) and np.all(heat[:,9]>0)
+        np.testing.assert_allclose(data[:,9]/data[:,3],.76,rtol=1e-6)
+        np.testing.assert_allclose(data[:,10]/data[:,3],.24,rtol=1e-6)
+    else:
+        np.testing.assert_allclose(data[:,3],old["gas_mass"],rtol=1e-8)
+        np.testing.assert_allclose(data[-1,7],old["final_gas_energy"],rtol=1e-6,atol=0)
     np.testing.assert_allclose(data[:,21],expected,rtol=1e-5,atol=0)
     assert 8/128<=data[0,20]/data[0,3]<=14/128
     for j in (20,21):
@@ -72,4 +86,4 @@ def audit():
                           rms_force=pub[:,-1].tolist(),iterations=pub[:,3:5].astype(int).tolist()),indent=2))
 
 if __name__=="__main__":
-    {"inputs":compare_masks,"audit":audit}[sys.argv[1]]()
+    {"inputs":compare_masks,"audit":audit,"cross":lambda:audit(True)}[sys.argv[1]]()
