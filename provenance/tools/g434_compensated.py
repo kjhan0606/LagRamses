@@ -1,0 +1,110 @@
+"""Change in gas contrast inside R relative to 2R on a common periodic grid."""
+import csv
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+from scipy.fft import rfftn, irfftn
+
+from g434_matched_density import snapshot_density
+from g434_matched_thermal import N, refmap
+
+
+def sphere(r, u, samples):
+    # Cell-centred aperture. Integrate lengths in z at x,y subcell midpoints.
+    w = np.zeros((len(u),)*3)
+    xy = (u[:, None] + (np.arange(samples)+.5)/samples-.5)**2
+    for x2 in xy.T:
+        for y2 in xy.T:
+            z = np.sqrt(np.maximum(r*r-x2[:, None]-y2, 0))[..., None]
+            w += np.maximum(0, np.minimum(z, u+.5)-np.maximum(-z, u-.5))
+    w /= samples**2
+    err = w.sum()/(4*np.pi*r**3/3)-1
+    assert abs(err) < .01
+    return w/w.sum(), err
+
+
+def rms(x):
+    return np.sqrt(np.mean(x*x))
+
+
+def statistics(q, n):
+    a, b = rms(q), rms(n)
+    return dict(q_rms=a, n_rms=b, ratio=a/b, difference_rms=rms(q-n),
+                correlation=np.mean(q*n)/(a*b), opposite_fraction=np.mean(q*n < 0))
+
+
+interval = sys.argv[1]
+epochs = (.01046884562391525, .01151114804179476, .01501900754072518)
+expected = dict(early=epochs[:2], late=epochs[1:])[interval]
+mask = refmap(Path("mask"))[0].astype(bool)
+assert mask.sum() == 15116 and N == 256
+reference = np.loadtxt("direct.tsv")
+report = dict(interval=interval, mask_cells=int(mask.sum()), grid=N)
+changes, modes = [], []
+for i, model in enumerate(("Q","N")):
+    start, a = snapshot_density(sys.argv[2+2*i])
+    end, b = snapshot_density(sys.argv[3+2*i])
+    np.testing.assert_allclose([a["aexp"], b["aexp"]], expected, rtol=1e-11, atol=0)
+    for key in ("omega_m","omega_b","h0","boxlen_ini","gas_mass_code"):
+        np.testing.assert_allclose(a[key], b[key], rtol=1e-10, atol=0)
+        if i:
+            np.testing.assert_allclose(a[key], report["Q"]["start"][key], rtol=1e-10, atol=0)
+    np.testing.assert_allclose([a["omega_m"], a["omega_b"], a["boxlen_ini"], a["h0"]],
+                               [.0493017,.0493017,25.,67.36], rtol=1e-6)
+    ratio = b["gas_mass_code"]/a["gas_mass_code"]
+    growth = ratio*(1+end[mask].mean())/(1+start[mask].mean())-1
+    if interval == "early":
+        np.testing.assert_allclose(growth, reference[0,6+i], atol=2e-14, rtol=1e-9)
+    elif not i:
+        np.testing.assert_allclose(growth, np.loadtxt("later.tsv")[0,4], atol=2e-14, rtol=1e-9)
+    report[model] = dict(start=a, end=b, mask_growth=growth)
+    changes.append(end-start)
+    modes.append(rfftn(changes[-1], workers=2))
+    del start, end
+
+rows = []
+for mass in (1e9,1e10,1e11):
+    radius = (3*mass*a["h0"]/100/(4*np.pi*2.77536627e11*a["omega_b"]))**(1/3)
+    r = radius*N/a["boxlen_ini"]
+    m = int(np.ceil(2*r+.5))
+    u = np.arange(-m,m+1)
+    for samples in (4,8):
+        inner, ei = sphere(r,u,samples)
+        outer, eo = sphere(2*r,u,samples)
+        kernel = inner-outer
+        grid = np.zeros(mask.shape)
+        grid[np.ix_(u,u,u)] = kernel
+        w = rfftn(grid, workers=2)
+        assert abs(w[0,0,0]) < 1e-13
+        w[0,0,0] = 0
+        fields = []
+        for delta, f in zip(changes,modes):
+            x = irfftn(f*w.conj(), workers=2)
+            for pos in reference[:16,:3].astype(int):
+                sub = delta[np.ix_(*[(p+u)%N for p in pos])]
+                np.testing.assert_allclose(x[tuple(pos)], np.sum(sub*kernel), atol=1e-15, rtol=1e-11)
+            fields.append(x)
+        diff = (modes[0]-modes[1])*w.conj()
+        low = 2*sum(abs(diff[t])**2 for t in [(1,0,0),(0,1,0),(0,0,1)])/N**6
+        full = statistics(*fields)
+        fraction = low/full["difference_rms"]**2
+        assert 0 <= fraction <= 1
+        for region, values in (("box",fields),("mask_centres",[x[mask] for x in fields])):
+            rows.append(dict(mass_msun=mass, radius_mpc_h=radius, radius_cells=r,
+                             samples=samples, region=region, volume_error_R=ei, volume_error_2R=eo,
+                             **statistics(*values), box_fundamental_variance_fraction=fraction))
+        for t in [(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1)]:
+            w[t] = 0
+        short = statistics(*(irfftn(f*w.conj(), workers=2) for f in modes))
+        np.testing.assert_allclose(short["difference_rms"]**2+low, full["difference_rms"]**2,
+                                   rtol=1e-10, atol=0)
+        rows.append(dict(rows[-2], region="box_no_fundamental", **short))
+with open("scales.csv","x") as dest:
+    writer = csv.DictWriter(dest, fieldnames=rows[0])
+    writer.writeheader()
+    writer.writerows(rows)
+report["rows"] = len(rows)
+assert all(np.isfinite(v) for row in rows for k,v in row.items() if k != "region")
+print(json.dumps(report, indent=2, allow_nan=False))
