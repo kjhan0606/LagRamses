@@ -4502,6 +4502,11 @@
           "previous_step139_topology_failure_crossed": true,
           "scope": "Source-free CAMB 128-cubed cosmological trajectory with mode-4 case-B admission and the committed live-Morton topology object. Both levels 7 and 8 committed in steps 139 and 140; final checkpoint is complete, and the runtime exited successfully. This verifies the bounded crossing, not cosmological first light or a general production calibration.",
           "checkpoint": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/output_00004",
+          "checkpoint_retention": "evaluated raw output removed; original step-139 input checkpoint preserved",
+          "cleanup": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/cleanup.json",
+            "sha256": "163178ab55ff320c8b40bde902f84c6ad4e1748b1c47ae742735797433e2ee51"
+          },
           "evidence": {
             "result.json": {
               "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/result.json",
@@ -4516,7 +4521,7 @@
               "sha256": "cf0f600c9fe2cb53f757d7d5d2685437a9105f7bb76e981e196e5477bcb86201"
             },
             "output_00004/COMPLETE": {
-              "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/output_00004/COMPLETE",
+              "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/output_00004/EVALUATED_RAW_REMOVED",
               "sha256": "c90c5d1a8f01645becef2146c57612e0c584554ad48cc693ecdcb12a985aad49"
             }
           }
