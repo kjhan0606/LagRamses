@@ -5,7 +5,7 @@ from ngc1672_warp import tilt,warped_positions,midplane_height,add_disc,sample_w
 r=np.array([120.,152.,184.,200.])
 np.testing.assert_allclose(tilt(r,.35),np.deg2rad([0,.35,0,0]),atol=1e-15)
 x=np.array([[0.,80.,120.,150.,0.],[120.,150.,-100.,10.,0.]])
-for a in (0.,-.35,.35):
+for a in (0.,-.35,.35,.75,1.):
     y=warped_positions(x,a)
     assert np.isfinite(y).all()
     if a==0:np.testing.assert_array_equal(y,x)
@@ -16,7 +16,7 @@ for a in (0.,-.35,.35):
                                x[1]*np.cos(I0),rtol=1e-13,atol=1e-11)
 n=64;box=64.;scale=.125
 plane=np.zeros((n,n));plane[n//2,n//2]=3.;plane[n//2+3,n//2-2]=7.
-for a in (0.,-.35,.35):
+for a in (0.,-.35,.35,.75,1.):
     rho=np.zeros((n,n,n))
     z=add_disc(rho,plane,.3,box,scale,a,1.)
     np.testing.assert_allclose(rho.sum(),plane.sum(),rtol=1e-11)
@@ -25,7 +25,7 @@ for a in (0.,-.35,.35):
 # A constant force has the expected analytic projection at every warped ring.
 f=np.empty((3,n,n,n));f[0]=1.;f[1]=2.;f[2]=3.
 rk=np.array([15.,19.,23.])
-for a in (0.,-.35,.35):
+for a in (0.,-.35,.35,.75,1.):
     values=sample_warp(f,rk,box,scale,a,1.)
     angle=tilt(rk/scale,a)
     expected=-(np.cos(angle)*2+np.sin(angle)*3)

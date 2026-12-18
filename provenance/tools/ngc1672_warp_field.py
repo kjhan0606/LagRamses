@@ -11,7 +11,7 @@ change('from mhongoose_dr3_photometry import co_support, co_map', '''from mhongo
 from ngc1672_warp import warped_positions, add_disc, sample_warp
 import os
 amplitude=float(os.environ['RAR_WARP_AMPLITUDE_DEG'])
-assert np.isfinite(amplitude) and abs(amplitude)<=.5
+assert np.isfinite(amplitude) and abs(amplitude)<=2.
 flat_positions=positions
 def positions(sky,origin,rotation):
     return warped_positions(flat_positions(sky,origin,rotation),amplitude)

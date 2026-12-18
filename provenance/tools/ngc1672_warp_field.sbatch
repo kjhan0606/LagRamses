@@ -15,7 +15,7 @@ repo=$project/build/rar_qumond_amr_history_20261107
 rev=$1
 delta=$2
 mesh=$3
-case "$delta:$mesh" in 0:384|0.35:768|-0.35:768) ;; *) exit 2 ;; esac
+case "$delta:$mesh" in 0:384|0.35:768|-0.35:768|0.75:768|1.0:768) ;; *) exit 2 ;; esac
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/ngc1672_warp_field.sbatch")
 out=$base/analysis/ngc1672_warp_field_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
