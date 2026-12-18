@@ -3225,7 +3225,14 @@
                   "status": "FAILED_CHIMES_PHOTO_CONSTRAINT",
                   "corrected_hii_replay": {
                     "job": 498853,
-                    "status": "SUBMITTED_PENDING",
+                    "status": "RUNNING_DUMP_STOP_REQUESTED",
+                    "checkpoint_request": {
+                      "reason": "Current H100 executable predates verified worker-local host staging deallocation 9d7fcfd0. Finish the current coarse step, write a full restart checkpoint and proceed with the fixed executable. No running-state interruption or source rewrite.",
+                      "jobcontrol": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/evolution/jobcontrol.txt",
+                      "command": "0 -1",
+                      "planned_first_successor_checkpoint": "output_00003",
+                      "state": "REQUESTED_NOT_YET_COMPLETE"
+                    },
                     "source_commit": "986bb4880c672b0f38aa4bd7e11dbf5ac84046cf",
                     "native_recovery_test_job": 1777047,
                     "partitions": [
