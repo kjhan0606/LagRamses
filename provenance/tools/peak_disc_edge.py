@@ -37,7 +37,7 @@ def columns(path,lev,narrow):
     return xx,out
 
 
-def radial(cols,count):
+def radial(cols,count,r=r):
     xx,values = cols
     angle = 2*np.pi*np.arange(count)/count
     u = np.column_stack((np.cos(angle),np.sin(angle)))
