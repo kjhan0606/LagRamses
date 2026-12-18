@@ -46,7 +46,7 @@ s=s.replace("ilevel/=8.or.levelmin/=8.or.nlevelmax/=8","ilevel<8.or.ilevel>14.or
 s=s.replace("if(son(c)/=0.or.min(uold","if(son(c)/=0)cycle\n        if(min(uold")
 assert "nlevelmax/=8" not in s and s.count("call ledger_check")==1 and "if(min(uold" in s
 Path("instrumented.f90").write_text(s)
-k,it,w,link=map(shlex.split,(ref/"build.log").read_text().splitlines())
+k,it,w,link=[shlex.split(line) for line in (ref/"build.log").read_text().splitlines() if line.startswith(("ifx ","mpiifx "))]
 flags=shlex.split((stage/"build.log").read_text().splitlines()[0])
 idx,=[i for i,x in enumerate(link) if Path(x).name=="amr_step.jaehyun.o"]
 link[idx:idx+1]=["instrumented.o","ledger.o"]
