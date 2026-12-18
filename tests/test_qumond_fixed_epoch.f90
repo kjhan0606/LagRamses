@@ -59,7 +59,8 @@ program test_qumond_fixed_epoch
   call release_octree()
   if(split_enabled)then
      do base=publication_base,publication_base+2
-        call populate_octree(base,0,.false.,.true.)
+        ! Native composite builder needs a finer level slot, left empty here.
+        call populate_octree(base,1,.false.,.true.)
         call composite_native_build(mesh,status)
         if(status/=0.or.mesh%n/=8**base)error stop 'uniform control geometry'
         call uniform_control(mesh)
