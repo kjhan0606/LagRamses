@@ -53,16 +53,17 @@ def control():
         assert tab['missing_stencil']==18*19*20-16*17*18+6
 
 
-def analyse(branch):
+def load_leaves(branch, path):
     assert branch in ('l','q')
-    with h5py.File('run/output_00001/data_00001.h5') as h:
+    with h5py.File(path) as h:
         def attr(k):
             return np.asarray(h['header'].attrs[k]).item()
         np.testing.assert_allclose(attr('aexp'), .01007596192292711, rtol=1e-10, atol=0)
         np.testing.assert_allclose(attr('omega_m'), .0493017 if branch=='q' else .315, rtol=1e-6)
         a,u,g = [h[k+'/level_14'] for k in ('amr','hydro','gravity')]
         parent = grid_parent_coordinates(np.column_stack([a[f'xg_{k}'][:] for k in (1,2,3)]),14)
-        parent -= parent.min(axis=0)
+        origin = 2*parent.min(axis=0)
+        parent -= origin//2
         shape = tuple(2*(parent.max(axis=0)+1))
         assert max(shape)<700 and np.prod(shape)<140_000_000
         f = np.full((3,)+shape,np.nan)
@@ -79,11 +80,18 @@ def analyse(branch):
             for j in range(3):
                 f[j][pos] = g[f'f_{j+1}'][sl][i]
             count += len(i)
-        data = measure(f,mask)
-        assert data['leaves']==count and data['tagged']>0 and 'core' in data
-        return dict(branch=branch,aexp=attr('aexp'),level=14,stats=data)
+        assert np.isfinite(f).all(axis=0).sum()==count
+        return f, mask, origin, attr('aexp')
 
 
-control()
-print(json.dumps(analyse(sys.argv[1]) if sys.argv[1]!='test' else dict(control=True),
-                 indent=2,allow_nan=False))
+def analyse(branch):
+    f, mask, _, aexp = load_leaves(branch,'run/output_00001/data_00001.h5')
+    data = measure(f,mask)
+    assert data['tagged']>0 and 'core' in data
+    return dict(branch=branch,aexp=aexp,level=14,stats=data)
+
+
+if __name__=='__main__':
+    control()
+    print(json.dumps(analyse(sys.argv[1]) if sys.argv[1]!='test' else dict(control=True),
+                     indent=2,allow_nan=False))
