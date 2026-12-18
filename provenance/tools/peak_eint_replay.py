@@ -7,16 +7,17 @@ import sys
 slope = int(sys.argv[1]) if len(sys.argv)>1 else 1
 assert slope in (0,1)
 mode = sys.argv[2] if len(sys.argv)>2 else "baseline"
-assert mode in ("baseline","no_predictor","work_shadow","coupled")
+assert mode in ("baseline","no_predictor","work_shadow","coupled","work_epoch")
 match_reference = mode in ("baseline","work_shadow") and slope==1
 
 totals = {}
-impulses = [[], []]
-stages = tuple(range(6)) if mode in ("work_shadow","coupled") else (0, 1, 3, 4, 5)
+steps = 28 if mode=="work_epoch" else 2
+impulses = [[] for _ in range(steps)]
+stages = tuple(range(6)) if mode in ("work_shadow","coupled","work_epoch") else (0, 1, 3, 4, 5)
 for rank in range(8):
     log = Path(f"rank_{rank}.log").read_text()
     rows = [line.split() for line in log.splitlines() if line.startswith("PEAK_EINT_STAGE")]
-    assert len(rows)==2*len(stages)
+    assert len(rows)==steps*len(stages)
     if mode=="no_predictor":
         control = Path(f"control/rank_{rank}.log").read_text()
         first = next(x.split() for x in control.splitlines() if x.startswith("PEAK_EINT_STAGE"))
@@ -25,12 +26,15 @@ for rank in range(8):
         control = Path(f"control/rank_{rank}.log").read_text()
         prior = [x.split() for x in control.splitlines() if x.startswith("PEAK_EINT_STAGE")]
         assert [row for row in rows if row[4]!="2"]==prior
-    if mode=="coupled":
+    if mode in ("coupled","work_epoch"):
         shadow = Path(f"shadow/rank_{rank}.log").read_text()
         prior = [x.split() for x in shadow.splitlines() if x.startswith("PEAK_EINT_STAGE")]
-        assert rows[:3]==prior[:3]
+        if mode=="coupled":
+            assert rows[:3]==prior[:3]
+        else:
+            assert rows[0][1:7]==prior[0][1:7]
         kicks = [x.split() for x in log.splitlines() if x.startswith("PEAK_WORK ")]
-        assert len(kicks)==2
+        assert len(kicks)==steps
         for step,kick in enumerate(kicks):
             assert len(kick)==7 and list(map(int,kick[1:3]))==[rank+1,step]
             impulses[step].append(list(map(float,kick[3:])))
@@ -61,7 +65,7 @@ assert all(r["n"]==256**3 for r in totals.values())
 for i,n in enumerate((73232,534095)):
     if match_reference:
         assert totals[f"{i}_4"]["negative"]==n
-if mode=="coupled":
+if mode in ("coupled","work_epoch"):
     root = Path("rank_0.log").read_text()
     records = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+",root)
     budgets = []
@@ -75,5 +79,5 @@ if mode=="coupled":
         budgets.append(dict(mass_momentum_energy_source=source,residual=residual))
     totals["budgets"]=budgets
     totals["positive_after_kicks"]=all(totals[f"{step}_{stage}"]["minimum"]>0
-                                        for step in range(2) for stage in (2,3,4))
+                                        for step in range(steps) for stage in (0,2,3,4,5))
 print(json.dumps(totals,indent=2,allow_nan=False))
