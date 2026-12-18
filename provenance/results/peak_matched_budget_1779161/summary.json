@@ -1,0 +1,221 @@
+{
+  "epoch": 0.01007596192292711,
+  "inner_pc": {
+    "365": {
+      "13": {
+        "q_over_lcdm": 3.29292693399165e-05,
+        "factors": {
+          "q_over_same_gas": 6.861894724946505,
+          "gas_ratio": 4.300182508061135e-05,
+          "lcdm_gas_over_total": 0.11159664934898472
+        },
+        "budget": {
+          "q_minus_same_gas": {
+            "projection": 6.804353847781196e-07,
+            "relative_norm": 2.8479674936934815e-05
+          },
+          "gas_difference": {
+            "projection": 0.04262708119923754,
+            "relative_norm": 0.11159668697169223
+          },
+          "negative_cdm": {
+            "projection": 0.9458825690467145,
+            "relative_norm": 0.9658656346931982
+          },
+          "assignment": {
+            "projection": -0.012795852139243159,
+            "relative_norm": 0.16411213774789304
+          },
+          "reconstruction": {
+            "projection": 0.024285521457906512,
+            "relative_norm": 0.033067981969369116
+          }
+        },
+        "rms_gap": 8.871193693306696e-13
+      },
+      "14": {
+        "q_over_lcdm": 3.2920030735808135e-05,
+        "factors": {
+          "q_over_same_gas": 6.86239837725371,
+          "gas_ratio": 4.2129878145778366e-05,
+          "lcdm_gas_over_total": 0.113866010026402
+        },
+        "budget": {
+          "q_minus_same_gas": {
+            "projection": 5.672723654375341e-07,
+            "relative_norm": 2.8472515174095198e-05
+          },
+          "gas_difference": {
+            "projection": 0.04214343564630516,
+            "relative_norm": 0.11386605053540717
+          },
+          "negative_cdm": {
+            "projection": 0.9730559586270324,
+            "relative_norm": 0.9825833285982348
+          },
+          "assignment": {
+            "projection": -0.009210210963385666,
+            "relative_norm": 0.07723402153126177
+          },
+          "reconstruction": {
+            "projection": -0.005989750582317565,
+            "relative_norm": 0.016017598852193813
+          }
+        },
+        "rms_gap": 8.87464152269385e-13
+      },
+      "relative_resolution_change": {
+        "gap": 0.13665497089925785,
+        "q_minus_same_gas": 0.000523578127876237,
+        "gas_difference": 0.038326304365713534,
+        "negative_cdm": 0.030924768965287352,
+        "assignment": 1.7639407054346068,
+        "reconstruction": 2.594076667409676
+      }
+    },
+    "729": {
+      "13": {
+        "q_over_lcdm": 3.807039173421052e-05,
+        "factors": {
+          "q_over_same_gas": 6.845682846154509,
+          "gas_ratio": 5.019624921861286e-05,
+          "lcdm_gas_over_total": 0.11078967896808246
+        },
+        "budget": {
+          "q_minus_same_gas": {
+            "projection": 9.728098337471987e-07,
+            "relative_norm": 3.291405955335146e-05
+          },
+          "gas_difference": {
+            "projection": 0.05059370798021223,
+            "relative_norm": 0.11078975122906658
+          },
+          "negative_cdm": {
+            "projection": 0.9420458753382395,
+            "relative_norm": 0.9560034372390718
+          },
+          "assignment": {
+            "projection": -0.006782742760033079,
+            "relative_norm": 0.12911310563309453
+          },
+          "reconstruction": {
+            "projection": 0.014142186631747447,
+            "relative_norm": 0.018199271593735775
+          }
+        },
+        "rms_gap": 6.125184617181573e-13
+      },
+      "14": {
+        "q_over_lcdm": 3.815439774188815e-05,
+        "factors": {
+          "q_over_same_gas": 6.846117063098204,
+          "gas_ratio": 4.957882231071078e-05,
+          "lcdm_gas_over_total": 0.11240977418543992
+        },
+        "budget": {
+          "q_minus_same_gas": {
+            "projection": 9.329980973152296e-07,
+            "relative_norm": 3.2987595570414676e-05
+          },
+          "gas_difference": {
+            "projection": 0.050885605691021206,
+            "relative_norm": 0.11240984360743493
+          },
+          "negative_cdm": {
+            "projection": 0.9608101303872513,
+            "relative_norm": 0.9682217521453164
+          },
+          "assignment": {
+            "projection": -0.00512754782117903,
+            "relative_norm": 0.05364824761237676
+          },
+          "reconstruction": {
+            "projection": -0.006569121255190304,
+            "relative_norm": 0.009431472696001449
+          }
+        },
+        "rms_gap": 6.11235364600132e-13
+      },
+      "relative_resolution_change": {
+        "gap": 0.11435235426490797,
+        "q_minus_same_gas": 0.0005194939137418258,
+        "gas_difference": 0.018573678330467868,
+        "negative_cdm": 0.014427692818307301,
+        "assignment": 2.111954794486659,
+        "reconstruction": 2.8407722529038635
+      }
+    },
+    "1000": {
+      "13": {
+        "q_over_lcdm": 4.24036220650528e-05,
+        "factors": {
+          "q_over_same_gas": 6.840825105639521,
+          "gas_ratio": 5.6370456449533834e-05,
+          "lcdm_gas_over_total": 0.10996207244153704
+        },
+        "budget": {
+          "q_minus_same_gas": {
+            "projection": 1.361717652756827e-06,
+            "relative_norm": 3.665634363148735e-05
+          },
+          "gas_difference": {
+            "projection": 0.05679598829509094,
+            "relative_norm": 0.10996218052018467
+          },
+          "negative_cdm": {
+            "projection": 0.9376497266805854,
+            "relative_norm": 0.9489064198623133
+          },
+          "assignment": {
+            "projection": -0.005574505343553168,
+            "relative_norm": 0.11399605152048274
+          },
+          "reconstruction": {
+            "projection": 0.011127428650223998,
+            "relative_norm": 0.014657976899372415
+          }
+        },
+        "rms_gap": 3.880607134012292e-13
+      },
+      "14": {
+        "q_over_lcdm": 4.246957599534411e-05,
+        "factors": {
+          "q_over_same_gas": 6.841778675126358,
+          "gas_ratio": 5.584476792701794e-05,
+          "lcdm_gas_over_total": 0.11115433725158466
+        },
+        "budget": {
+          "q_minus_same_gas": {
+            "projection": 1.3651972788569074e-06,
+            "relative_norm": 3.671479830204574e-05
+          },
+          "gas_difference": {
+            "projection": 0.05745795290481573,
+            "relative_norm": 0.11115443639509913
+          },
+          "negative_cdm": {
+            "projection": 0.9520028964354385,
+            "relative_norm": 0.9582673307585019
+          },
+          "assignment": {
+            "projection": -0.0035522715767092585,
+            "relative_norm": 0.04241585780507119
+          },
+          "reconstruction": {
+            "projection": -0.005909942960823617,
+            "relative_norm": 0.00766115098402336
+          }
+        },
+        "rms_gap": 3.874992975803063e-13
+      },
+      "relative_resolution_change": {
+        "gap": 0.10401928560063431,
+        "q_minus_same_gas": 0.0005160550711851499,
+        "gas_difference": 0.013566364595925381,
+        "negative_cdm": 0.010983852562340721,
+        "assignment": 2.4303629900044847,
+        "reconstruction": 2.830940877973062
+      }
+    }
+  }
+}
