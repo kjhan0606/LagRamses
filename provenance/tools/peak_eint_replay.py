@@ -26,7 +26,7 @@ for rank in range(8):
         entry["deficit"]+=deficit/256**3
     pattern=r"godunov\+sync lev=\s*8 eint_min=\s*(\S+) neg=\s*(\d+)"
     alerts = [(float(low),int(n)) for low,n in re.findall(pattern,log)]
-    expected = [(float(r[8]),int(r[6])) for r in rows if r[3]=="4" and int(r[6])]
+    expected = [(float(r[8]),int(r[6])) for r in rows if r[4]=="4" and int(r[6])]
     assert len(alerts)==len(expected)
     for (x,n),(y,m) in zip(alerts,expected):
         assert n==m and math.isclose(x,y,rel_tol=0.00051)
