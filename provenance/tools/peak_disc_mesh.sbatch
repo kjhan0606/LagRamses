@@ -15,11 +15,12 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 build=$base/builds/peak_dual_birth_1781639
 parent=$base/runs/qumond_cosmo_step_1747147
 root=$base/runs/peak_disc_mesh_${SLURM_JOB_ID:?}
+script=$(realpath "$0")
 if [[ ${1:-} == stage ]]; then
     mkdir "$root"
     cd "$root"
     mkdir off on
-    cp "$0" job.sbatch
+    cp "$script" job.sbatch
     git -C "$repo" rev-parse HEAD > revision.txt
     cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_disc_mesh.sbatch")
     grep -Fxq cb20ef3f0a357f093a457d149805d0ee4ae6149a "$build/revision.txt"
@@ -28,7 +29,7 @@ if [[ ${1:-} == stage ]]; then
     cp -r "$parent/ic3" .
     cp "$build/source/bin/ramses_final3d" .
     sed -e '/initfile([23])/d' -e 's/nstepmax=2/nstepmax=4/' -e 's/ic_refmap_fixed=.true./ic_refmap_fixed=.false./' \
-        -e '/ngridtot/i\ ngridmax_auto=.false.' -e 's/nexpand=5\*0/nexpand=5*1/' "$parent/qumond/effective.nml" > off/effective.nml
+        -e '/levelmax=5/a\ nlevel_collapse=2' -e '/ngridtot/i\ ngridmax_auto=.false.' -e 's/nexpand=5\*0/nexpand=5*1/' "$parent/qumond/effective.nml" > off/effective.nml
     sed '/^&REFINE_PARAMS/r /dev/stdin' off/effective.nml > on/effective.nml <<'END'
  rar_disc_level=5
  rar_disc_center=0.99,0.02,0.5
@@ -43,6 +44,8 @@ fi
 cd "$root"
 trap 'touch FAILED' ERR
 cmp "$0" job.sbatch
+for attempt in {1..240};do test ! -e AUDITED || break; sleep 1;done
+grep -Fxq "$SLURM_JOB_ID" AUDITED
 sha256sum --strict --status -c inputs.sha256
 test "$(df -B1 --output=avail . | tail -1)" -gt 2147483648
 module purge
