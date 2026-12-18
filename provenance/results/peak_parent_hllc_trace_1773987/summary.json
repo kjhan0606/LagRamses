@@ -1,0 +1,8 @@
+{
+  "steps": 200,
+  "records": 6400,
+  "nonpositive_stage_records": 0,
+  "first_nonpositive_step": null,
+  "cells": [],
+  "ignored_bad_count_and_argmin_rows": 0
+}
