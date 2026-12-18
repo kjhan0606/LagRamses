@@ -1,0 +1,12 @@
+{
+  "amplitude_deg": 0.6174864995068795,
+  "halo_mass_msun": 12738449232888.998,
+  "concentration_offset_dex": -0.10999999999996912,
+  "estimated_residual_kms": [
+    0.19366543159279104,
+    -0.1936654315788644,
+    -0.1936654315807118
+  ],
+  "max_abs_estimated_residual_kms": 0.19366543159279104,
+  "warning": "Interpolation proposes a field solve. It is not a verified physical solution."
+}

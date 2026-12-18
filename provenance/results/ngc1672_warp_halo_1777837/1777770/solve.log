@@ -1,0 +1,4 @@
+grid 768 192.0
+directional audit 768 0 nonpositive raw/relative 0 0 min relative 4.3797569597256286e-11 indices []
+directional audit 768 1 nonpositive raw/relative 0 0 min relative 9.498025856242257e-11 indices []
+768 measured 0.0 0.010074610202476823
