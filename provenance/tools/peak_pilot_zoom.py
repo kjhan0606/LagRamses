@@ -18,7 +18,8 @@ row = pilots[site]
 centre = np.array([float(row["%s_box" % c]) for c in "xyz"])
 idx = np.array([int(row["i"+c]) for c in "xyz"])
 np.testing.assert_array_equal(centre, (idx+.5)/256)
-last = 10
+last = int(sys.argv[3]) if len(sys.argv) == 4 else 10
+assert last in (10, 13)
 radius = 6
 if sys.argv[1] == "prepare":
     for model in "ql":
@@ -34,7 +35,7 @@ if sys.argv[1] == "prepare":
         # All sites share the unshifted parent. Distinct patches must not replay
         # identical short waves in local coordinates. Keep l_PP reproducible.
         patch = ("l_PP", "l_MP", "q_MM", "q_MP", "q_PM", "q_PP").index(site)
-        for level in (9, 10):
+        for level in range(9, last+1):
             cfg["random"][f"seed[{level}]"] = str(20261104 + 10*patch + level-9)
         for level in range(last+1, 14):
             del cfg["random"][f"seed[{level}]"]
@@ -69,7 +70,7 @@ for level in range(8, last+1):
             for offset in np.indices((2,2,2)).reshape(3,-1).T:
                 ix = np.floor(local + (offset-.5)*.5).astype(int)
                 assert (ix>=0).all() and (ix<mask.shape[::-1]).all() and mask[tuple(ix[::-1])] == 1
-            entry.update(shape=list(h[:3]), marked=int(mask.sum()), local_xyz=local.tolist())
+            entry.update(shape=list(h[:3]), marked=int(mask.sum(dtype=np.int64)), local_xyz=local.tolist())
         else:
             assert h[:7] == geometry
             np.testing.assert_array_equal(mask, qmask)
