@@ -49,6 +49,11 @@ recursive subroutine amr_step(ilevel,icount)
   include 'mpif.h'
 #endif
   integer::ilevel,icount
+  ! BEGIN QH net flux declarations
+  logical,save :: net_checked=.false.,net_flux=.false.
+  integer :: net_ind,net_cell,net_flag,net_min,net_max,net_status
+  character(len=8) :: net_env
+  ! END QH net flux declarations
   !-------------------------------------------------------------------!
   ! This routine is the adaptive-mesh/adaptive-time-step main driver. !
   ! Each routine is called using a specific order, don't change it,   !
@@ -907,6 +912,54 @@ recursive subroutine amr_step(ilevel,icount)
   ! Set unew equal to uold
                                call timer('hydro - set unew','start')
   if(hydro)call set_unew(ilevel)
+  ! BEGIN QH net flux initialization
+  ! The composite gas path uses one common step. Its recursive fine
+  ! sweeps deposit flux increments into the parent's unew before the
+  ! parent sweep. Keep the old state separate until reverse exchange.
+  if(qh_evolve.and..not.net_checked)then
+     net_env=''
+     call get_environment_variable('RAR_QUMOND_NET_FLUX',net_env,status=net_status)
+     net_flag=-1
+     if(net_status==1.or.(net_status==0.and.trim(net_env)=='0'))net_flag=0
+     if(net_status==0.and.trim(net_env)=='1')net_flag=1
+     net_min=net_flag
+     net_max=net_flag
+#ifndef WITHOUTMPI
+     if(ncpu>1)then
+        call MPI_Allreduce(net_flag,net_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,net_status)
+        if(net_status/=MPI_SUCCESS)call clean_stop
+        call MPI_Allreduce(net_flag,net_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,net_status)
+        if(net_status/=MPI_SUCCESS)call clean_stop
+     endif
+#endif
+     if(net_min<0.or.net_min/=net_max)then
+        write(*,*) 'ERROR: invalid or inconsistent RAR_QUMOND_NET_FLUX'
+        call clean_stop
+     endif
+     net_flux=net_min==1
+     if(net_flux)then
+        if(.not.hydro.or.pic.or.star.or.sink.or.pressure_fix.or.nener/=0.or.rt.or.qh_regrid)then
+           write(*,*) 'ERROR: net flux requires fixed composite gas without particle or pressure sources'
+           call clean_stop
+        endif
+#if defined(SOLVERmhd) || defined(HYDRO_CUDA) || defined(SNRT) || defined(DUST_DYNAMICS)
+        write(*,*) 'ERROR: net flux requires the CPU gas solver'
+        call clean_stop
+#endif
+        if(myid==1)write(*,*) 'RAR_QUMOND_NET_FLUX_V1'
+     endif
+     net_checked=.true.
+  endif
+  if(qh_evolve.and.net_flux)then
+     do net_ind=1,twotondim
+        do ivar=1,nvar
+           do i=1,active(ilevel)%ngrid
+              unew(ICELL_OF(active(ilevel)%igrid(i),net_ind),ivar)=0d0
+           enddo
+        enddo
+     enddo
+  endif
+  ! END QH net flux initialization
 
 #ifdef RT
   ! Set rtunew equal to rtuold
@@ -1049,6 +1102,18 @@ recursive subroutine amr_step(ilevel,icount)
         call make_virtual_reverse_dp(divu(1),ilevel)
      endif
 
+     ! BEGIN QH net flux commit
+     if(qh_evolve.and.net_flux)then
+        do net_ind=1,twotondim
+           do ivar=1,nvar
+              do i=1,active(ilevel)%ngrid
+                 net_cell=ICELL_OF(active(ilevel)%igrid(i),net_ind)
+                 unew(net_cell,ivar)=uold(net_cell,ivar)+unew(net_cell,ivar)
+              enddo
+           enddo
+        enddo
+     endif
+     ! END QH net flux commit
      ! Set uold equal to unew
 #ifdef SOLVERmhd
      ! The legacy hydro wrapper applies these internally; the CT wrapper
