@@ -21,11 +21,20 @@ root=$base/runs/dwarf_z0_$job
 if [[ $(squeue -h -j "$job" -o '%T') != RUNNING ]]; then
     echo 'Parent no longer running. No checkpoint requested.'; exit 0
 fi
-if [[ -e "$root/output_00002" ]]; then
-    echo 'A second output already exists. No checkpoint requested.'; exit 0
+if [[ -e "$root/output_00003" ]]; then
+    echo 'A third output already exists. No checkpoint requested.'; exit 0
 fi
-test -f "$root/output_00001/COMPLETE"
+test -f "$root/output_00002/COMPLETE"
 test ! -e "$root/FAILED"
+test "$(squeue -h -j "$job" -o "%j")" = rar-dwarf-z0
+test -f "$root/output_00001/COMPLETE"
+test "$(grep -c "HDF5 output done" "$root/run.log")" = 2
+test "$(grep -c "SIGNAL 10: Output will be written" "$root/run.log")" = 4
+grep -Fxq "  noutput=1" "$root/effective.nml"
+grep -Fxq "  aout=1.0" "$root/effective.nml"
+grep -Fxq "  tout=1.0d100" "$root/effective.nml"
+grep -Fxq "  foutput=1000000000" "$root/effective.nml"
+grep -Fxq "  fbackup=1000000000" "$root/effective.nml"
 grep -aFq 'SIGNAL 10: Output will be written to disk during next main step.' "$root/ramses_final3d"
 test "$(df -B1 --output=avail "$base"|tail -1)" -gt 103079215104
 scancel --signal=USR1 "$job.0"
