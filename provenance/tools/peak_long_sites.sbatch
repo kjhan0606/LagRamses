@@ -12,13 +12,18 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_long_sites.sbatch")
-out=$base/analysis/peak_long_sites_$SLURM_JOB_ID
+label=peak_long_sites
+if [[ ${3:-} == bands ]];then label=peak_growth_bands;fi
+out=$base/analysis/${label}_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" archive "$rev" provenance/tools/{peak_long_sites,peak_uniform_force,peak_growth_projection,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar xf -
+if [[ $label == peak_growth_bands ]];then
+    git -C "$repo" show "$rev:provenance/tools/peak_growth_bands.py" > provenance/tools/peak_growth_bands.py
+fi
 echo "$2" > mode.txt
 model=q
 ids=(1774530 retry)
@@ -73,4 +78,11 @@ env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests:$out/provenance/
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 job.sbatch revision.txt mode.txt pilot.csv response.csv samples.npz > artifacts.sha256
 if [[ $2 == plus || $2 == both ]];then sha256sum retry.json >> artifacts.sha256;fi
-echo "LONG_SITES_VERIFIED $2" > COMPLETE
+if [[ $label == peak_growth_bands ]];then
+    env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_growth_bands.py "$2" "${roots[@]}"
+    sha256sum --strict --status -c inputs.sha256 artifacts.sha256
+    sha256sum bands.csv >> artifacts.sha256
+    echo "GROWTH_BANDS_VERIFIED $2" > COMPLETE
+else
+    echo "LONG_SITES_VERIFIED $2" > COMPLETE
+fi
