@@ -34,12 +34,12 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 I_MPI_FABRICS=
 while IFS= read -r key;do unset "$key";done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_EVOLVE_DT=0.02
-git -C "$repo" archive "$rev" -- tests/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,qumond_cosmo_step.nml.in} | tar -xf -
+git -C "$repo" archive "$rev" -- provenance/tools/rar_evolving_thermal.py tests/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,qumond_cosmo_step.nml.in} | tar -xf -
 export RAR_QUMOND_GRAVITY_KICKS=1 RAR_GLOBAL_INVENTORY=1 RAR_COOLING_COMMIT_LEDGER=1
 py=(env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB "$out/tests/check_qumond_cosmo_step.py")
 echo "Fixed gas only, L3-L5 z=49, original cooling, UV background. No metals, stars, dust, RT or sinks.
 2 or 4 steps. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, zero dump and backup bytes. free_bytes=$free" > output_policy.txt
-sha256sum tests/* job.sbatch revision.txt ramses_final3d > inputs.sha256
+sha256sum provenance/tools/rar_evolving_thermal.py tests/* job.sbatch revision.txt ramses_final3d > inputs.sha256
 for mode in 0 1;do
     export RAR_QUMOND_NET_FLUX=$mode
     mkdir "$mode"
