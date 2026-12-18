@@ -13,7 +13,9 @@ def measure(root, model, limit):
     log = (root/('run.log' if lcdm else 'rank_0.log')).read_text()
     assert D(log.split('Original cooling varmax =')[1].split()[0]) == limit
     info = read(root/'summary.json')
-    grids = {int(k):int(v) for k,v in re.findall(r'Level\s+(\d+) has\s+(\d+) grids',log)}
+    # The LCDM mesh changes after cooling and before the main-step report.
+    mesh = log.split("[RAR_COOLING_LEVEL]" if lcdm else "RAR_GLOBAL_INVENTORY_V2before_cooling",1)[0]
+    grids = {int(k):int(v) for k,v in re.findall(r'Level\s+(\d+) has\s+(\d+) grids',mesh)}
     assert max(grids)==14
     leaves = {k:8*grids[k]-grids.get(k+1,0) for k in range(8,15)}
     assert min(leaves.values())>0
