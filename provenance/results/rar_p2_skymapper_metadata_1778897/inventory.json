@@ -1,0 +1,82 @@
+{
+  "endpoint": "https://api.skymapper.nci.org.au/public/siap/dr4/query",
+  "field_size_deg": "0.03726222",
+  "selection": "Full requested field covered; optical metadata only",
+  "results": [
+    {
+      "name": "WALLABY J130311-172230",
+      "position": "195.79845800,-17.37507900",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=195.79845800%2C-17.37507900&SIZE=0.03726222&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_0.csv",
+      "rows": 46,
+      "bands": {
+        "z": 14,
+        "g": 12,
+        "r": 8,
+        "i": 12
+      },
+      "image_types": {
+        "short": 26,
+        "nonsurvey": 5,
+        "main": 15
+      }
+    },
+    {
+      "name": "WALLABY J130323-172339",
+      "position": "195.84744000,-17.39462100",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=195.84744000%2C-17.39462100&SIZE=0.03726222&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_1.csv",
+      "rows": 36,
+      "bands": {
+        "z": 9,
+        "g": 9,
+        "r": 8,
+        "i": 10
+      },
+      "image_types": {
+        "short": 22,
+        "main": 12,
+        "nonsurvey": 2
+      }
+    },
+    {
+      "name": "WALLABY J131331-160600",
+      "position": "198.38440100,-16.10107100",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=198.38440100%2C-16.10107100&SIZE=0.03726222&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_2.csv",
+      "rows": 34,
+      "bands": {
+        "g": 7,
+        "r": 5,
+        "i": 11,
+        "z": 11
+      },
+      "image_types": {
+        "short": 19,
+        "main": 15
+      }
+    },
+    {
+      "name": "documentation_control",
+      "position": "189.99763,-11.62305",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=189.99763%2C-11.62305&SIZE=0.03726222&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_3.csv",
+      "rows": 32,
+      "bands": {
+        "g": 7,
+        "r": 5,
+        "i": 10,
+        "z": 10
+      },
+      "image_types": {
+        "short": 20,
+        "main": 12
+      }
+    }
+  ],
+  "limitations": "Overlap metadata alone does not establish usable surface photometry, calibration, PSF or mask quality."
+}

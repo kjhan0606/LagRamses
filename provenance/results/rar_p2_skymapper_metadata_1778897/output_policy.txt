@@ -1,0 +1,3 @@
+Three fixed candidate positions and one survey documentation control; optical image metadata only.
+No target pixels, spectral cubes, velocities, simulation snapshots or backups are requested.
+At most 2 MiB per response; free_bytes=181501761159168.
