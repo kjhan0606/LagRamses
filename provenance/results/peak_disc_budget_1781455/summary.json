@@ -1,0 +1,290 @@
+[
+  {
+    "level": 19,
+    "dx_pc": 283.1574573652761,
+    "mean_ic_mass_msun": 4618.705603094489,
+    "reach": {
+      "1": 64,
+      "2": 64,
+      "4": 64,
+      "8": 62
+    },
+    "max_m_refine_min_median_max": [
+      5.070434887877154,
+      323.5557879775709,
+      459.610871889403
+    ],
+    "geometry": [
+      {
+        "radius_pc": 3000,
+        "halfheight_pc": 400,
+        "extra_octs": 328,
+        "extra_leaves": 2296,
+        "total_leaves": 47609885,
+        "added_gmres_gib": 0.0007697939872741699,
+        "total_gmres_gib": 15.962457843124866
+      },
+      {
+        "radius_pc": 3000,
+        "halfheight_pc": 1000,
+        "extra_octs": 552,
+        "extra_leaves": 3864,
+        "total_leaves": 47611453,
+        "added_gmres_gib": 0.0012955069541931152,
+        "total_gmres_gib": 15.962983556091785
+      },
+      {
+        "radius_pc": 10000,
+        "halfheight_pc": 400,
+        "extra_octs": 2872,
+        "extra_leaves": 20104,
+        "total_leaves": 47627693,
+        "added_gmres_gib": 0.006740391254425049,
+        "total_gmres_gib": 15.968428440392017
+      },
+      {
+        "radius_pc": 10000,
+        "halfheight_pc": 1000,
+        "extra_octs": 4960,
+        "extra_leaves": 34720,
+        "total_leaves": 47642309,
+        "added_gmres_gib": 0.011640787124633789,
+        "total_gmres_gib": 15.973328836262226
+      },
+      {
+        "radius_pc": 21000,
+        "halfheight_pc": 400,
+        "extra_octs": 12128,
+        "extra_leaves": 84896,
+        "total_leaves": 47692485,
+        "added_gmres_gib": 0.02846360206604004,
+        "total_gmres_gib": 15.990151651203632
+      },
+      {
+        "radius_pc": 21000,
+        "halfheight_pc": 1000,
+        "extra_octs": 21064,
+        "extra_leaves": 147448,
+        "total_leaves": 47755037,
+        "added_gmres_gib": 0.04943579435348511,
+        "total_gmres_gib": 16.011123843491077
+      }
+    ]
+  },
+  {
+    "level": 20,
+    "dx_pc": 141.57872868263806,
+    "mean_ic_mass_msun": 4618.705603094489,
+    "reach": {
+      "1": 64,
+      "2": 61,
+      "4": 57,
+      "8": 52
+    },
+    "max_m_refine_min_median_max": [
+      1.0200157689835094,
+      65.08948703238002,
+      92.45959119686636
+    ],
+    "geometry": [
+      {
+        "radius_pc": 3000,
+        "halfheight_pc": 400,
+        "extra_octs": 1896,
+        "extra_leaves": 13272,
+        "total_leaves": 47620861,
+        "added_gmres_gib": 0.004449784755706787,
+        "total_gmres_gib": 15.966137833893299
+      },
+      {
+        "radius_pc": 3000,
+        "halfheight_pc": 1000,
+        "extra_octs": 3688,
+        "extra_leaves": 25816,
+        "total_leaves": 47633405,
+        "added_gmres_gib": 0.00865548849105835,
+        "total_gmres_gib": 15.97034353762865
+      },
+      {
+        "radius_pc": 10000,
+        "halfheight_pc": 400,
+        "extra_octs": 19080,
+        "extra_leaves": 133560,
+        "total_leaves": 47741149,
+        "added_gmres_gib": 0.04477947950363159,
+        "total_gmres_gib": 16.006467528641224
+      },
+      {
+        "radius_pc": 10000,
+        "halfheight_pc": 1000,
+        "extra_octs": 37376,
+        "extra_leaves": 261632,
+        "total_leaves": 47869221,
+        "added_gmres_gib": 0.08771896362304688,
+        "total_gmres_gib": 16.04940701276064
+      },
+      {
+        "radius_pc": 21000,
+        "halfheight_pc": 400,
+        "extra_octs": 82416,
+        "extra_leaves": 576912,
+        "total_leaves": 48184501,
+        "added_gmres_gib": 0.19342482089996338,
+        "total_gmres_gib": 16.155112870037556
+      },
+      {
+        "radius_pc": 21000,
+        "halfheight_pc": 1000,
+        "extra_octs": 161640,
+        "extra_leaves": 1131480,
+        "total_leaves": 48739069,
+        "added_gmres_gib": 0.3793582320213318,
+        "total_gmres_gib": 16.341046281158924
+      }
+    ]
+  },
+  {
+    "level": 21,
+    "dx_pc": 70.78936434131903,
+    "mean_ic_mass_msun": 4618.705603094489,
+    "reach": {
+      "1": 55,
+      "2": 50,
+      "4": 44,
+      "8": 37
+    },
+    "max_m_refine_min_median_max": [
+      0.17083621014098668,
+      10.901440568623675,
+      15.48549211841935
+    ],
+    "geometry": [
+      {
+        "radius_pc": 3000,
+        "halfheight_pc": 400,
+        "extra_octs": 10896,
+        "extra_leaves": 76272,
+        "total_leaves": 47683861,
+        "added_gmres_gib": 0.02557218074798584,
+        "total_gmres_gib": 15.987260229885578
+      },
+      {
+        "radius_pc": 3000,
+        "halfheight_pc": 1000,
+        "extra_octs": 27688,
+        "extra_leaves": 193816,
+        "total_leaves": 47801405,
+        "added_gmres_gib": 0.06498187780380249,
+        "total_gmres_gib": 16.026669926941395
+      },
+      {
+        "radius_pc": 10000,
+        "halfheight_pc": 400,
+        "extra_octs": 114792,
+        "extra_leaves": 803544,
+        "total_leaves": 48411133,
+        "added_gmres_gib": 0.2694091200828552,
+        "total_gmres_gib": 16.231097169220448
+      },
+      {
+        "radius_pc": 10000,
+        "halfheight_pc": 1000,
+        "extra_octs": 292608,
+        "extra_leaves": 2048256,
+        "total_leaves": 49655845,
+        "added_gmres_gib": 0.6867313385009766,
+        "total_gmres_gib": 16.64841938763857
+      },
+      {
+        "radius_pc": 21000,
+        "halfheight_pc": 400,
+        "extra_octs": 500712,
+        "extra_leaves": 3504984,
+        "total_leaves": 51112573,
+        "added_gmres_gib": 1.175137460231781,
+        "total_gmres_gib": 17.136825509369373
+      },
+      {
+        "radius_pc": 21000,
+        "halfheight_pc": 1000,
+        "extra_octs": 1277096,
+        "extra_leaves": 8939672,
+        "total_leaves": 56547261,
+        "added_gmres_gib": 2.9972586035728455,
+        "total_gmres_gib": 18.958946652710438
+      }
+    ]
+  },
+  {
+    "level": 22,
+    "dx_pc": 35.394682170659514,
+    "mean_ic_mass_msun": 4618.705603094489,
+    "reach": {
+      "1": 40,
+      "2": 12,
+      "4": 0,
+      "8": 0
+    },
+    "max_m_refine_min_median_max": [
+      0.025094743550771334,
+      1.6013516992551908,
+      2.2747194704712723
+    ],
+    "geometry": [
+      {
+        "radius_pc": 3000,
+        "halfheight_pc": 400,
+        "extra_octs": 80592,
+        "extra_leaves": 564144,
+        "total_leaves": 48171733,
+        "added_gmres_gib": 0.18914401531219482,
+        "total_gmres_gib": 16.150832064449787
+      },
+      {
+        "radius_pc": 3000,
+        "halfheight_pc": 1000,
+        "extra_octs": 201928,
+        "extra_leaves": 1413496,
+        "total_leaves": 49021085,
+        "added_gmres_gib": 0.47391146421432495,
+        "total_gmres_gib": 16.435599513351917
+      },
+      {
+        "radius_pc": 10000,
+        "halfheight_pc": 400,
+        "extra_octs": 873960,
+        "extra_leaves": 6117720,
+        "total_leaves": 53725309,
+        "added_gmres_gib": 2.051125466823578,
+        "total_gmres_gib": 18.01281351596117
+      },
+      {
+        "radius_pc": 10000,
+        "halfheight_pc": 1000,
+        "extra_octs": 2190528,
+        "extra_leaves": 15333696,
+        "total_leaves": 62941285,
+        "added_gmres_gib": 5.141022205352783,
+        "total_gmres_gib": 21.102710254490376
+      },
+      {
+        "radius_pc": 21000,
+        "halfheight_pc": 400,
+        "extra_octs": 3832968,
+        "extra_leaves": 26830776,
+        "total_leaves": 74438365,
+        "added_gmres_gib": 8.995718657970428,
+        "total_gmres_gib": 24.95740670710802
+      },
+      {
+        "radius_pc": 21000,
+        "halfheight_pc": 1000,
+        "extra_octs": 9607736,
+        "extra_leaves": 67254152,
+        "total_leaves": 114861741,
+        "added_gmres_gib": 22.548711597919464,
+        "total_gmres_gib": 38.510399647057056
+      }
+    ]
+  }
+]
