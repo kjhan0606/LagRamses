@@ -17,8 +17,8 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 case "$2" in
     pilot) id=1781110;;
-    matched) id=1781118;;
-    reference) id=1781117;;
+    matched) id=1781226;;
+    reference) id=1781225;;
     *) exit 2;;
 esac
 prior=$base/analysis/peak_epoch_overlap_$id

@@ -24,7 +24,7 @@ for d in qumond lcdm;do
 done
 if [[ $2 == matched ]];then
     ln -s "$base/analysis/peak_fixed_control_1780613" control
-    ln -s "$base/analysis/peak_flow_three_1780751" three
+    ln -s "$base/analysis/peak_flow_three_1781223" three
     grep -Fxq FIXED_CONTROL_MEASURED control/COMPLETE
     grep -Fxq FLOW_THREE_MEASURED three/COMPLETE
 fi
