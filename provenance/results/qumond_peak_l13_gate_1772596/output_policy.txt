@@ -1,0 +1,3 @@
+Independent L13 QUMOND baryonic zoom with corrected remap inventory and an eight-mean-density background refinement threshold; first 0.01 or shorter supercomoving interval.
+Primordial chemical fractions, high-resolution tracer, cooling, stellar and sink/AGN controls from verified Group 434 production deck.
+Effective namelist=/gpfs/kjhan/RAR_QUMOND/runs/qumond_peak_l13_gate_1772596/effective.nml. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=1. No simulation snapshots or backups. Available bytes=186745295470592.

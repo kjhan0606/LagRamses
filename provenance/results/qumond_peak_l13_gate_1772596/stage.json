@@ -1,0 +1,13 @@
+{
+  "estimated_leaves": 47006968,
+  "estimated_physical_octs": 6715281,
+  "requested_total_grid_capacity": 40000000,
+  "ranks": 16,
+  "finest_marked_cells": 30114000,
+  "initial_chemistry": {
+    "Z": 0.0,
+    "H": 0.76,
+    "He": 0.24
+  },
+  "refinement_tag": "initial level / 128"
+}
