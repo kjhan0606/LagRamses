@@ -40,9 +40,18 @@ def forecast(initial, advanced, recent, elapsed, remaining):
                 available_seconds=remaining, allowed=estimate<remaining and steps<LIMIT)
 
 
-def make_deck(template, idx, first):
+def bounded_steps(recent, elapsed, remaining):
+    # Reserve three hours for startup, final output and validation. Never
+    # lengthen the integrator timestep to meet an allocation deadline.
+    assert len(recent)==8 and all(math.isfinite(x) and x>0 for x in [*recent,elapsed,remaining])
+    return max(0,min(48,math.floor((remaining-10800)/(2*max(elapsed,*recent)))))
+
+
+def make_deck(template, idx, first, steps=LIMIT):
     assert idx in (6,7) and 195<first<=355
-    for old,new in (('nrestart=5',f'nrestart={idx}'), ('nstepmax=355',f'nstepmax={first+LIMIT}')):
+    assert 1<=steps<=LIMIT
+    for old,new in (('nrestart=5',f'nrestart={idx}'), ('nstepmax=355',f'nstepmax={first+steps}'),
+                    ('foutput=1000000000',f'foutput={first+steps}')):
         assert template.count(' '+old+'\n')==1
         template=template.replace(' '+old+'\n',' '+new+'\n')
     return template
@@ -70,26 +79,35 @@ def prepare(preflight, repeat, elapsed, remaining):
     recent = [float(v) for v in re.findall(r'Time elapsed since last coarse step:\s*([0-9.Ee+-]+)',
                                          (PARENT/'rank_0.log').read_text())][-8:]
     plan=forecast(first['final_scale_factor'],b['final_scale_factor'],recent,elapsed,remaining)
+    steps=bounded_steps(recent,elapsed,remaining)
+    plan['segment_steps']=steps
+    plan['max_step']=first['final_coarse_step']+steps
+    plan['allow_full_target_forecast']=plan.pop('allowed')
     save('timing.json',plan)
-    if not plan['allowed']:
-        raise SystemExit('No launch: inadequate step or time margin')
-    deck=make_deck((PARENT/'effective.nml').read_text(),idx,first['final_coarse_step'])
+    if not steps:
+        raise SystemExit('No launch: insufficient time for one bounded step')
+    deck=make_deck((PARENT/'effective.nml').read_text(),idx,first['final_coarse_step'],steps)
     for d in (preflight,repeat):
         expected=deck.replace(' aout=0.020\n',' aout=1.1\n').replace(
-            f" nstepmax={first['final_coarse_step']+LIMIT}\n", f" nstepmax={first['final_coarse_step']+1}\n")
+            f" nstepmax={plan['max_step']}\n", f" nstepmax={first['final_coarse_step']+1}\n")
+        expected=expected.replace(f" foutput={plan['max_step']}\n", ' foutput=1000000000\n')
         assert expected==(d/'effective.nml').read_text()
     Path('effective.nml').write_text(deck)
     save('reference.json',first)
 
 
-def validate(parent,output,root,ref,summary,target,thermal=True):
+def validate(parent,output,root,ref,summary,target,thermal=True,stop=None):
     sys.path.insert(0,str(Path.cwd()/'tests'))
     from check_qumond_cosmo_step import records
     log=(root/'rank_0.log').read_text()
     first=ref['final_coarse_step']
     last=summary['final_coarse_step']
     assert first<last<=first+LIMIT and last-first==summary['completed_steps']
-    assert ref['final_scale_factor']<target<=summary['final_scale_factor']
+    assert ref['final_scale_factor']<target
+    reached=summary['final_scale_factor']>=target
+    assert reached or last==stop
+    if stop is not None:
+        assert last<=stop
     assert 'HDF5: streaming restore with saved Hilbert ownership' in log
     assert 'Run completed' in log and 'AGN checkpoint ledger restored' in log
     assert set(re.findall(r'RAR_COMPOSITE_MODEL_V1\s+([TF])',log))=={'T'}
@@ -111,7 +129,7 @@ def validate(parent,output,root,ref,summary,target,thermal=True):
         assert scalar(old,'qumond_proper_time')<scalar(new,'qumond_proper_time')<math.inf
         np.testing.assert_allclose(clock,[first,scalar(old,'time'),scalar(old,'qumond_proper_time')],rtol=0,atol=1e-11)
         np.testing.assert_allclose([scalar(new,'aexp'),scalar(new,'time')],[summary['final_scale_factor'],summary['final_time']],rtol=0,atol=1e-11)
-        assert scalar(new,'aexp')>=target
+        assert (scalar(new,'aexp')>=target)==reached
         for k in ('dtold','dtnew'):
             dt=np.ravel(new[k])[7:13]
             assert dt.size==6 and np.isfinite(dt).all() and np.all(dt>0) and np.all(dt==dt[0])
@@ -166,7 +184,7 @@ def validate(parent,output,root,ref,summary,target,thermal=True):
             visits[pair]=row['leaf_updates']
         for row in birth:
             assert sum(n for (s,l),n in visits.items() if s==row[0])==row[21]
-    return dict(first=first,last=last,leaf_count=count,minimum_endpoint_eint=minimum,
+    return dict(first=first,last=last,target_reached=reached,leaf_count=count,minimum_endpoint_eint=minimum,
                 mass=sums[0],aexp=summary['final_scale_factor'],thermal_visits_checked=thermal,
                 scope='Phenomenological Group 434 pilot at inherited normalization; endpoint checks only.')
 
@@ -179,6 +197,6 @@ if __name__=='__main__':
         i=ref['index']
         assert place(Path('placement.txt').read_text())==place(Path('approved_placement.txt').read_text())
         save('endpoint.json',validate(Path(f'output_{i:05d}/data_{i:05d}.h5'),
-            Path(f'output_{i+1:05d}/data_{i+1:05d}.h5'),Path('.'),ref,load('summary.json'),TARGET))
+            Path(f'output_{i+1:05d}/data_{i+1:05d}.h5'),Path('.'),ref,load('summary.json'),TARGET,stop=load('timing.json')['max_step']))
     else:
         raise SystemExit('unknown action')

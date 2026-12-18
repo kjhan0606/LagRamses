@@ -30,6 +30,9 @@ import check as c
 slow=c.forecast(.0157,.01574,[1814.]*8,1814.,42*3600)
 fast=c.forecast(.0198,.01984,[1814.]*8,1900.,40*3600)
 assert fast['allowed'] and not slow['allowed']
+assert c.bounded_steps([1814.]*8,1900.,40*3600)==35
+assert c.bounded_steps([1814.]*8,1900.,3*3600)==0
+assert c.bounded_steps([400.]*8,300.,42*3600)==48
 deck=c.make_deck((c.PARENT/'effective.nml').read_text(),6,250)
 assert ' nrestart=6\n' in deck and ' nstepmax=410\n' in deck and ' aout=0.020\n' in deck
 def reject(fn):
@@ -38,6 +41,9 @@ def reject(fn):
     except AssertionError:
         return
     raise AssertionError('invalid case passed')
+segment=c.make_deck((c.PARENT/'effective.nml').read_text(),6,250,35)
+assert ' nstepmax=285\n' in segment and ' foutput=285\n' in segment
+assert ' aout=0.020\n' in segment and ' fbackup=1000000000\n' in segment
 reject(lambda:c.make_deck(deck,6,250))
 reject(lambda:c.forecast(.020,.021,[1700.]*8,1700.,150000.))
 reject(lambda:c.place('0 host\n'*16))
@@ -49,7 +55,11 @@ summary=c.load(dst/'summary.json')
 ref.update(star_mass=0.,sink_mass=0.)
 assert ref['stars']==ref['sinks']==0
 result=c.validate(src/'output_00004/data_00004.h5',dst/'output_00005/data_00005.h5',dst,ref,summary,.015,thermal=False)
-c.save('result.json',dict(archived_endpoint=result,slow=slow,fast=fast))
+assert result['target_reached']
+segment=c.validate(src/'output_00004/data_00004.h5',dst/'output_00005/data_00005.h5',dst,ref,summary,.020,thermal=False,stop=195)
+assert not segment['target_reached']
+reject(lambda:c.validate(None,None,None,ref,summary,.020,thermal=False,stop=196))
+c.save('result.json',dict(archived_endpoint=result,simulated_segment_boundary=segment,slow=slow,fast=fast))
 PY
 sha256sum job.sbatch revision.txt check.py result.json > artifacts.sha256
 echo ARCHIVE_AND_SYNTHETIC_CHECKS_ONLY > COMPLETE
