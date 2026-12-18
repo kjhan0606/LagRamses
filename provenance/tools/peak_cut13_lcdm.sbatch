@@ -36,6 +36,7 @@ for name in peak_zoom_lepoch lcdm_peak_l13_gate lcdm_peak_base_tree lcdm_g434_me
 done
 free=$(df -B1 --output=avail .|tail -1)
 target=0.01007596192292711
+marker=CUT13_LCDM_EARLY_VERIFIED
 case $mode in
     step)
         git -C "$repo" show "$rev:provenance/results/peak_pilot_l13_1775518_l/effective.nml" | sed -e 's/^  slope_type=2$/  slope_type=1/' -e '/^  nstepmax=1$/a\  aexp_step_limit=0.0009' | cmp - effective.nml
@@ -51,11 +52,31 @@ case $mode in
         budget=$((24*1024**3))
         policy="up to 16 steps aout=$target one dump estimated 7-11 GiB"
         ;;
+    segment)
+        [[ $3 =~ ^[0-9]+$ ]]
+        stage=$base/analysis/peak_cut13_sync_$3
+        (cd "$stage";grep -Fxq 'CUT13_TARGET_VERIFIED 160' COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        cmp "$stage/job.sbatch" <(git -C "$repo" show "$rev:provenance/tools/peak_cut13_sync.sbatch")
+        cmp "$stage/candidate.nml" effective.nml
+        gate=$base/runs/peak_cut13_lcdm_1778195
+        (cd "$gate";grep -Fxq CUT13_LCDM_STEP_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        cmp ramses_final3d "$gate/ramses_final3d"
+        cp "$gate/summary.json" first_step.json
+        target=$(cat "$stage/epoch.txt")
+        [[ $target =~ ^0[.]01[0-9]+$ ]]
+        sed -e 's/^  nstepmax=1$/  nstepmax=160/' -e 's/^  aexp_step_limit=0.0009$/  aexp_step_limit=0.0025/' -e "s/^  aout=1.1$/  match_aout=.true.\n  aout=$target/" "$gate/effective.nml" | cmp - effective.nml
+        budget=$((24*1024**3))
+        policy="up to 160 steps aout=$target one dump estimated 7-11 GiB"
+        marker=CUT13_LCDM_SEGMENT_VERIFIED
+        ;;
     *) exit 2;;
 esac
 ((free > budget))
 echo "L13 compact LCDM zoom z99 $root/effective.nml $policy noutput=1 tout=1e100 foutput=fbackup=1e9 no backups budget=$budget free=$free" > output_policy.txt
 sha256sum job.sbatch revision.txt executable_revision.txt ramses_final3d effective.nml output_policy.txt *.json *.py ic*/ic_* ssp/* "$prior/inputs.sha256" "$proj/artifacts.sha256" > inputs.sha256
+if [[ $mode == segment ]];then
+    sha256sum "$stage"/{inputs.sha256,artifacts.sha256,summary.json} "$gate/artifacts.sha256" >> inputs.sha256
+fi
 py=/home/kjhan/miniconda3/bin/python
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE
@@ -110,4 +131,4 @@ env -u LD_LIBRARY_PATH "$py" -sB peak_zoom_lepoch.py "$target" > summary.json
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . | cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revision.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
-echo CUT13_LCDM_EARLY_VERIFIED > COMPLETE
+echo "$marker" > COMPLETE
