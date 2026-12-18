@@ -22,7 +22,12 @@ runner=provenance/tools/rar_dwarf_resume.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$runner")
 test "${SLURM_NTASKS:?}" = 24
 original=$base/runs/dwarf_z0_1756863
-gate=$base/runs/dwarf_restart_gate_$gate_id
+gate=$base/runs/dwarf_route_gate_$gate_id
+test "$gate_id" = 1774122
+audit=$base/analysis/dwarf_route_audit_1774138
+(cd "$audit"; grep -Fxq DMO_ROUTE_INVENTORY_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+cmp "$audit/routing.txt" <(grep '^RAR_DMO_ROUTING ' "$gate/run.log")
+cmp "$audit/checkpoint.json" "$gate/checkpoint.json"
 (cd "$gate"; grep -Fxq DWARF_DMO_RESTART_GATE_VERIFIED COMPLETE; sha256sum -c --status artifacts.sha256 inputs.sha256; grep -Fxq "$original" parent_path.txt)
 # This segment is designed for the original 32-rank input.
 test "$parent_job" = 1756863
@@ -71,6 +76,7 @@ echo "$rev" > revision.txt
 printf '%s\n' "$parent" > parent_path.txt
 printf '%s\n' "$checkpoint" > checkpoint_number.txt
 cp "$gate/ramses_final3d" .
+cmp ramses_final3d "$base/builds/dwarf_route_build_1774119/ramses_final3d"
 cp "$gate/build_revision.txt" build_revision.txt
 echo 'e8a3eec8fc0b9823e6f7462a627866438623ee47b664268382c793a9f38e5b8b  ramses_final3d' | (cd "$original"; sha256sum -c --status)
 cp "$original/revisions.txt" physics_revisions.txt
@@ -95,7 +101,7 @@ printf '%s\n' "Continue the original one-fluid LCDM parent from verified checkpo
     'Slurm sends the nonterminating USR1 output signal one hour before its time limit. It supplies one recoverable checkpoint if the endpoint has not been reached.' \
     "Each snapshot estimated 25.9 to 35 GB, maximum two new snapshots, combined budget_bytes=$budget free_bytes=$free." > output_policy.txt
 cat output_policy.txt
-sha256sum build_revision.txt job.sbatch revision.txt parent_path.txt checkpoint_number.txt physics_revisions.txt ramses_final3d effective.nml validate.py checkpoint.json output_policy.txt "$file" "$info" "$gate/artifacts.sha256" > inputs.sha256
+sha256sum build_revision.txt job.sbatch revision.txt parent_path.txt checkpoint_number.txt physics_revisions.txt ramses_final3d effective.nml validate.py checkpoint.json output_policy.txt "$file" "$info" "$gate/artifacts.sha256" "$audit/artifacts.sha256" > inputs.sha256
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 srun --mpi=pmi2 --ntasks=24 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
@@ -105,6 +111,11 @@ env -u LD_LIBRARY_PATH "$py" -B - "$gate/gate.json" <<'PYLOG'
 import re,math,sys,json
 log=open("run.log").read()
 gate=json.load(open(sys.argv[1]))
+routed=[s.split() for s in log.splitlines() if s.startswith("RAR_DMO_ROUTING ")]
+assert len(routed)==len(gate["routing"])==2
+for row,ref in zip(routed,gate["routing"]):
+    assert row[:4]==ref[:4] and len(row)==6
+    assert all(math.isclose(float(x),float(y),rel_tol=1e-10) for x,y in zip(row[4:],ref[4:]))
 steps=re.findall(r"Main step=\s*(\d+) mcons=\s*(\S+) econs=\s*(\S+).*?epot=\s*(\S+) ekin=\s*(\S+)",log)
 assert steps
 nums=[int(row[0]) for row in steps]
