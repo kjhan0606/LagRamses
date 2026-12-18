@@ -8,11 +8,6 @@ r = np.array([.6,1.,1.4,1.77,2.18,2.57])
 x = np.log10(r[-3:])
 f = (x[1]-x[0])/(x[2]-x[0])
 w = np.array([f-1,1,-f])
-with open('curves.tsv') as stream:
-    base = list(csv.DictReader(stream,delimiter='\t'))
-assert len(base)==18 and r[-2]<edge<r[-1]
-
-
 def columns(path,lev,narrow):
     a = np.loadtxt(path)
     assert np.isfinite(a).all() and len(np.unique(a[:,:3],axis=0))==len(a)
@@ -64,29 +59,33 @@ def radial(cols,count):
     return acc
 
 
-with open('edge.tsv','x') as table,open('contrast.tsv','x') as stats:
-    tw = csv.writer(table,delimiter='\t',lineterminator='\n')
-    sw = csv.writer(stats,delimiter='\t',lineterminator='\n')
-    tw.writerow('level field kpc wide_kms edge_kms shift_fraction max_ray_speed_shift_fraction newton_ref_kms'.split())
-    sw.writerow('level field wide_dex edge_dex shift_dex sampling_shift_dex'.split())
-    for lev in (19,20,21):
-        ref = [a for a in base if int(a['level'])==lev]
-        np.testing.assert_allclose([float(a['radius_kpc']) for a in ref],r)
-        results = []
-        for name in ('wide','plane'):
-            cols = columns(f'{name}{lev}.txt',lev,name=='plane')
-            acc = radial(cols,2048)
-            if name=='wide':
-                check = np.sqrt(acc[:,::16].mean(axis=1)*r[:,None])
-                np.testing.assert_allclose(check,[[float(a[k+'_kms']) for k in ('Newton','QUMOND')] for a in ref],rtol=1e-11)
-            results.append(acc)
-        a,b = results
-        for k,field in enumerate(('Newton','QUMOND')):
-            for i,R in enumerate(r):
-                v = np.sqrt([z[i,:,k].mean()*R for z in results])
-                tw.writerow([lev,field,R,*v,v[1]/v[0]-1,np.max(abs(np.sqrt(b[i,:,k]/a[i,:,k])-1)),
-                             ref[i]['Newton_ref_kms'] if k==0 else ''])
-            def contrast(z,step):
-                return w@np.log10(z[-3:,::step,k].mean(axis=1))
-            ca,cb = [contrast(z,1) for z in results]
-            sw.writerow([lev,field,ca,cb,cb-ca,(cb-ca)-(contrast(b,2)-contrast(a,2))])
+if __name__ == '__main__':
+    with open('curves.tsv') as stream:
+        base = list(csv.DictReader(stream,delimiter='\t'))
+    assert len(base)==18 and r[-2]<edge<r[-1]
+    with open('edge.tsv','x') as table,open('contrast.tsv','x') as stats:
+        tw = csv.writer(table,delimiter='\t',lineterminator='\n')
+        sw = csv.writer(stats,delimiter='\t',lineterminator='\n')
+        tw.writerow('level field kpc wide_kms edge_kms shift_fraction max_ray_speed_shift_fraction newton_ref_kms'.split())
+        sw.writerow('level field wide_dex edge_dex shift_dex sampling_shift_dex'.split())
+        for lev in (19,20,21):
+            ref = [a for a in base if int(a['level'])==lev]
+            np.testing.assert_allclose([float(a['radius_kpc']) for a in ref],r)
+            results = []
+            for name in ('wide','plane'):
+                cols = columns(f'{name}{lev}.txt',lev,name=='plane')
+                acc = radial(cols,2048)
+                if name=='wide':
+                    check = np.sqrt(acc[:,::16].mean(axis=1)*r[:,None])
+                    np.testing.assert_allclose(check,[[float(a[k+'_kms']) for k in ('Newton','QUMOND')] for a in ref],rtol=1e-11)
+                results.append(acc)
+            a,b = results
+            for k,field in enumerate(('Newton','QUMOND')):
+                for i,R in enumerate(r):
+                    v = np.sqrt([z[i,:,k].mean()*R for z in results])
+                    tw.writerow([lev,field,R,*v,v[1]/v[0]-1,np.max(abs(np.sqrt(b[i,:,k]/a[i,:,k])-1)),
+                                 ref[i]['Newton_ref_kms'] if k==0 else ''])
+                def contrast(z,step):
+                    return w@np.log10(z[-3:,::step,k].mean(axis=1))
+                ca,cb = [contrast(z,1) for z in results]
+                sw.writerow([lev,field,ca,cb,cb-ca,(cb-ca)-(contrast(b,2)-contrast(a,2))])
