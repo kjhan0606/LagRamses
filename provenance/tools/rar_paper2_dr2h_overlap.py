@@ -20,7 +20,10 @@ def main(s4g, count_dir):
     earlier = index("rar_wallaby_dr2_screen_1765059/screen.csv")
     assert len(full)==80 and full.keys()==earlier.keys()
     assert len(old)==22 and old.keys()=={k for k,r in earlier.items() if r["review_moment0"]=="1"}
-    frame = index("wallaby_dr2h_paper2_frame/frame.csv")
+    registry = index("wallaby_dr2h_paper2_frame/frame.csv")
+    assert registry.keys()==full.keys()
+    assert {k for k,r in registry.items() if r["disposition"]=="prior_imaging_subset"}==old.keys()
+    frame = {k:r for k,r in registry.items() if r["disposition"]=="review_imaging"}
     maps = index("rar_p2_dr2h_chancount_1773200/manifest.csv")
     coverage = index("rar_p2_dr2h_optical_1769304/footprint.csv")
     assert len(frame)==55 and frame.keys()==maps.keys()==coverage.keys()
