@@ -1,0 +1,6 @@
+ BITS          42
+ PASS          20        1296
+ PASS          21        1296
+ PASS          22        1296
+ PASS          23        1296
+ PASS          24        1296
