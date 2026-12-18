@@ -22,6 +22,15 @@ how those processes affect a galaxy. The standard energy diagnostic
 reports zero potential energy in this run. Its econs ratio cannot
 measure conservation of the full QUMOND energy.
 
+The input `t_star=0` does not disable star formation in this build:
+`eps_star=0.01` and `n_star=1` make `read_hydro_params.f90` set
+`star=.true.` and compute a star-formation timescale of about 5.17 Gyr.
+The input also enables sink creation, AGN feedback, cooling and metal
+handling, while disabling radiation transport and dust. These settings
+only describe the enabled paths; the absence of formed stars and sinks
+in this early test means it does not validate stellar or AGN feedback,
+metal production, or their effects on an evolved galaxy.
+
 The global force RMS ratio to the uniform parent stayed within 8 × 10⁻⁸
 of unity. Most of the volume lies outside the zoom. This ratio does not
 test force errors in the target or at a refinement interface.
