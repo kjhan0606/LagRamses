@@ -1,0 +1,636 @@
+{
+  "combined": [
+    {
+      "max_wavelength": 200,
+      "sites": 78639,
+      "inward_short": 78639,
+      "inward_increment": 78639,
+      "outward_total": 386,
+      "opposite_lcdm": 43490,
+      "external_median": 0.026408254493701582,
+      "response_p10_50_90": [
+        0.43520499990223477,
+        0.564630824985242,
+        0.7835098711848038
+      ]
+    },
+    {
+      "max_wavelength": 400,
+      "sites": 78639,
+      "inward_short": 78639,
+      "inward_increment": 78639,
+      "outward_total": 908,
+      "opposite_lcdm": 43376,
+      "external_median": 0.04196728902664841,
+      "response_p10_50_90": [
+        0.3563296267842842,
+        0.4632279097283454,
+        0.6469357027010539
+      ]
+    },
+    {
+      "max_wavelength": 800,
+      "sites": 78639,
+      "inward_short": 78639,
+      "inward_increment": 78639,
+      "outward_total": 2361,
+      "opposite_lcdm": 43133,
+      "external_median": 0.09456104897856031,
+      "response_p10_50_90": [
+        0.2550618331382252,
+        0.32880566103777104,
+        0.45627375653998614
+      ]
+    },
+    {
+      "max_wavelength": 1600,
+      "sites": 78639,
+      "inward_short": 78639,
+      "inward_increment": 78639,
+      "outward_total": 2633,
+      "opposite_lcdm": 43095,
+      "external_median": 0.1302678172894702,
+      "response_p10_50_90": [
+        0.2283711808385812,
+        0.28978781341330045,
+        0.3984110500551106
+      ]
+    }
+  ],
+  "cases": [
+    [
+      {
+        "max_wavelength": 200,
+        "sites": 9816,
+        "inward_short": 9816,
+        "inward_increment": 9816,
+        "outward_total": 43,
+        "opposite_lcdm": 5476,
+        "external_median": 0.02576112792654458,
+        "response_p10_50_90": [
+          0.4384541137691262,
+          0.5697286345493433,
+          0.7862487095551033
+        ]
+      },
+      {
+        "max_wavelength": 400,
+        "sites": 9816,
+        "inward_short": 9816,
+        "inward_increment": 9816,
+        "outward_total": 109,
+        "opposite_lcdm": 5461,
+        "external_median": 0.04173934070111533,
+        "response_p10_50_90": [
+          0.3580894076266178,
+          0.46576474320481,
+          0.6468523314070138
+        ]
+      },
+      {
+        "max_wavelength": 800,
+        "sites": 9816,
+        "inward_short": 9816,
+        "inward_increment": 9816,
+        "outward_total": 255,
+        "opposite_lcdm": 5434,
+        "external_median": 0.08846820683128248,
+        "response_p10_50_90": [
+          0.2637971400782383,
+          0.3381217563907014,
+          0.468646946371944
+        ]
+      },
+      {
+        "max_wavelength": 1600,
+        "sites": 9816,
+        "inward_short": 9816,
+        "inward_increment": 9816,
+        "outward_total": 268,
+        "opposite_lcdm": 5433,
+        "external_median": 0.1341230328149446,
+        "response_p10_50_90": [
+          0.22572310907496707,
+          0.28701958125826044,
+          0.39579763782491484
+        ]
+      }
+    ],
+    [
+      {
+        "max_wavelength": 200,
+        "sites": 9823,
+        "inward_short": 9823,
+        "inward_increment": 9823,
+        "outward_total": 49,
+        "opposite_lcdm": 5475,
+        "external_median": 0.02638060715804175,
+        "response_p10_50_90": [
+          0.43288854688129547,
+          0.5640877500913019,
+          0.7812174647359248
+        ]
+      },
+      {
+        "max_wavelength": 400,
+        "sites": 9823,
+        "inward_short": 9823,
+        "inward_increment": 9823,
+        "outward_total": 106,
+        "opposite_lcdm": 5443,
+        "external_median": 0.042899709873011296,
+        "response_p10_50_90": [
+          0.35382902666370714,
+          0.4587773979256375,
+          0.6416563151587104
+        ]
+      },
+      {
+        "max_wavelength": 800,
+        "sites": 9823,
+        "inward_short": 9823,
+        "inward_increment": 9823,
+        "outward_total": 233,
+        "opposite_lcdm": 5418,
+        "external_median": 0.08738340046392606,
+        "response_p10_50_90": [
+          0.2634889011358006,
+          0.3398702778399062,
+          0.4722423065015366
+        ]
+      },
+      {
+        "max_wavelength": 1600,
+        "sites": 9823,
+        "inward_short": 9823,
+        "inward_increment": 9823,
+        "outward_total": 289,
+        "opposite_lcdm": 5402,
+        "external_median": 0.12320542936318717,
+        "response_p10_50_90": [
+          0.2340166069751024,
+          0.2957340502141486,
+          0.4032349907579265
+        ]
+      }
+    ],
+    [
+      {
+        "max_wavelength": 200,
+        "sites": 9889,
+        "inward_short": 9889,
+        "inward_increment": 9889,
+        "outward_total": 45,
+        "opposite_lcdm": 5431,
+        "external_median": 0.026569134044958868,
+        "response_p10_50_90": [
+          0.43328488125960324,
+          0.5624219139334176,
+          0.7812140015258927
+        ]
+      },
+      {
+        "max_wavelength": 400,
+        "sites": 9889,
+        "inward_short": 9889,
+        "inward_increment": 9889,
+        "outward_total": 134,
+        "opposite_lcdm": 5417,
+        "external_median": 0.04311455412550936,
+        "response_p10_50_90": [
+          0.35257249499875953,
+          0.45824026583397837,
+          0.6432561161614935
+        ]
+      },
+      {
+        "max_wavelength": 800,
+        "sites": 9889,
+        "inward_short": 9889,
+        "inward_increment": 9889,
+        "outward_total": 286,
+        "opposite_lcdm": 5339,
+        "external_median": 0.09225184674668499,
+        "response_p10_50_90": [
+          0.25987303961971187,
+          0.3329872935439828,
+          0.45639742585163023
+        ]
+      },
+      {
+        "max_wavelength": 1600,
+        "sites": 9889,
+        "inward_short": 9889,
+        "inward_increment": 9889,
+        "outward_total": 348,
+        "opposite_lcdm": 5355,
+        "external_median": 0.14377853679997263,
+        "response_p10_50_90": [
+          0.22238021863132046,
+          0.2794211800281016,
+          0.37761003298705187
+        ]
+      }
+    ],
+    [
+      {
+        "max_wavelength": 200,
+        "sites": 9812,
+        "inward_short": 9812,
+        "inward_increment": 9812,
+        "outward_total": 45,
+        "opposite_lcdm": 5397,
+        "external_median": 0.026398321646800463,
+        "response_p10_50_90": [
+          0.43508284366200933,
+          0.5649461265904161,
+          0.7856526765170586
+        ]
+      },
+      {
+        "max_wavelength": 400,
+        "sites": 9812,
+        "inward_short": 9812,
+        "inward_increment": 9812,
+        "outward_total": 103,
+        "opposite_lcdm": 5387,
+        "external_median": 0.04211801574736817,
+        "response_p10_50_90": [
+          0.35295582564880673,
+          0.46266317053189965,
+          0.6416110989907509
+        ]
+      },
+      {
+        "max_wavelength": 800,
+        "sites": 9812,
+        "inward_short": 9812,
+        "inward_increment": 9812,
+        "outward_total": 288,
+        "opposite_lcdm": 5361,
+        "external_median": 0.08804460233617058,
+        "response_p10_50_90": [
+          0.26192904621560786,
+          0.3378260642500164,
+          0.4655974109340415
+        ]
+      },
+      {
+        "max_wavelength": 1600,
+        "sites": 9812,
+        "inward_short": 9812,
+        "inward_increment": 9812,
+        "outward_total": 312,
+        "opposite_lcdm": 5360,
+        "external_median": 0.12329043996787187,
+        "response_p10_50_90": [
+          0.23276737101144737,
+          0.2952465394619311,
+          0.4042387165018145
+        ]
+      }
+    ],
+    [
+      {
+        "max_wavelength": 200,
+        "sites": 9899,
+        "inward_short": 9899,
+        "inward_increment": 9899,
+        "outward_total": 37,
+        "opposite_lcdm": 5461,
+        "external_median": 0.025499717467519573,
+        "response_p10_50_90": [
+          0.4404102974632281,
+          0.5742225670154977,
+          0.7951737901154784
+        ]
+      },
+      {
+        "max_wavelength": 400,
+        "sites": 9899,
+        "inward_short": 9899,
+        "inward_increment": 9899,
+        "outward_total": 113,
+        "opposite_lcdm": 5455,
+        "external_median": 0.040505082512294316,
+        "response_p10_50_90": [
+          0.3622034355119276,
+          0.4725657636067021,
+          0.6584258356545263
+        ]
+      },
+      {
+        "max_wavelength": 800,
+        "sites": 9899,
+        "inward_short": 9899,
+        "inward_increment": 9899,
+        "outward_total": 329,
+        "opposite_lcdm": 5416,
+        "external_median": 0.0987798681648111,
+        "response_p10_50_90": [
+          0.2506213611917556,
+          0.32146543007381795,
+          0.4475816030039417
+        ]
+      },
+      {
+        "max_wavelength": 1600,
+        "sites": 9899,
+        "inward_short": 9899,
+        "inward_increment": 9899,
+        "outward_total": 371,
+        "opposite_lcdm": 5409,
+        "external_median": 0.1339646745451029,
+        "response_p10_50_90": [
+          0.22500263824331931,
+          0.2862088326090493,
+          0.4055489359304554
+        ]
+      }
+    ],
+    [
+      {
+        "max_wavelength": 200,
+        "sites": 9859,
+        "inward_short": 9859,
+        "inward_increment": 9859,
+        "outward_total": 56,
+        "opposite_lcdm": 5398,
+        "external_median": 0.027321198603246135,
+        "response_p10_50_90": [
+          0.43134783791056364,
+          0.5576694064827878,
+          0.772078027754946
+        ]
+      },
+      {
+        "max_wavelength": 400,
+        "sites": 9859,
+        "inward_short": 9859,
+        "inward_increment": 9859,
+        "outward_total": 116,
+        "opposite_lcdm": 5367,
+        "external_median": 0.04225097895325521,
+        "response_p10_50_90": [
+          0.35538277057462775,
+          0.46000329737229323,
+          0.6427562217268518
+        ]
+      },
+      {
+        "max_wavelength": 800,
+        "sites": 9859,
+        "inward_short": 9859,
+        "inward_increment": 9859,
+        "outward_total": 343,
+        "opposite_lcdm": 5380,
+        "external_median": 0.10616224607037365,
+        "response_p10_50_90": [
+          0.24642292610328778,
+          0.31389123365602356,
+          0.43062289389109376
+        ]
+      },
+      {
+        "max_wavelength": 1600,
+        "sites": 9859,
+        "inward_short": 9859,
+        "inward_increment": 9859,
+        "outward_total": 376,
+        "opposite_lcdm": 5362,
+        "external_median": 0.12518901798648116,
+        "response_p10_50_90": [
+          0.231775807591313,
+          0.29580463515429356,
+          0.4031139352811648
+        ]
+      }
+    ],
+    [
+      {
+        "max_wavelength": 200,
+        "sites": 9747,
+        "inward_short": 9747,
+        "inward_increment": 9747,
+        "outward_total": 51,
+        "opposite_lcdm": 5446,
+        "external_median": 0.026802382974730567,
+        "response_p10_50_90": [
+          0.43509292692457174,
+          0.5616232489691789,
+          0.7777544720665308
+        ]
+      },
+      {
+        "max_wavelength": 400,
+        "sites": 9747,
+        "inward_short": 9747,
+        "inward_increment": 9747,
+        "outward_total": 114,
+        "opposite_lcdm": 5429,
+        "external_median": 0.04205722526879385,
+        "response_p10_50_90": [
+          0.3578402784957688,
+          0.46197679774540074,
+          0.6466867283793307
+        ]
+      },
+      {
+        "max_wavelength": 800,
+        "sites": 9747,
+        "inward_short": 9747,
+        "inward_increment": 9747,
+        "outward_total": 312,
+        "opposite_lcdm": 5402,
+        "external_median": 0.09527931376689076,
+        "response_p10_50_90": [
+          0.2547925492977618,
+          0.32735614870776086,
+          0.4598020967778293
+        ]
+      },
+      {
+        "max_wavelength": 1600,
+        "sites": 9747,
+        "inward_short": 9747,
+        "inward_increment": 9747,
+        "outward_total": 340,
+        "opposite_lcdm": 5394,
+        "external_median": 0.12865268577066935,
+        "response_p10_50_90": [
+          0.22957787888728343,
+          0.2908240085425263,
+          0.40175750298975355
+        ]
+      }
+    ],
+    [
+      {
+        "max_wavelength": 200,
+        "sites": 9794,
+        "inward_short": 9794,
+        "inward_increment": 9794,
+        "outward_total": 60,
+        "opposite_lcdm": 5406,
+        "external_median": 0.026632021317267836,
+        "response_p10_50_90": [
+          0.43615652450317205,
+          0.5630492297201142,
+          0.7912966696327545
+        ]
+      },
+      {
+        "max_wavelength": 400,
+        "sites": 9794,
+        "inward_short": 9794,
+        "inward_increment": 9794,
+        "outward_total": 113,
+        "opposite_lcdm": 5417,
+        "external_median": 0.04133997731876572,
+        "response_p10_50_90": [
+          0.35874003741461824,
+          0.4661296947342015,
+          0.6520177093687659
+        ]
+      },
+      {
+        "max_wavelength": 800,
+        "sites": 9794,
+        "inward_short": 9794,
+        "inward_increment": 9794,
+        "outward_total": 315,
+        "opposite_lcdm": 5383,
+        "external_median": 0.10303271607298642,
+        "response_p10_50_90": [
+          0.2473303071528304,
+          0.31704845263993253,
+          0.4429508917523065
+        ]
+      },
+      {
+        "max_wavelength": 1600,
+        "sites": 9794,
+        "inward_short": 9794,
+        "inward_increment": 9794,
+        "outward_total": 329,
+        "opposite_lcdm": 5380,
+        "external_median": 0.13137292582295157,
+        "response_p10_50_90": [
+          0.2287384254873779,
+          0.2891855664346825,
+          0.39440896965373534
+        ]
+      }
+    ]
+  ],
+  "convergence": {
+    "newton_short": {
+      "relative_l2": 1.9980570699061597e-16,
+      "sign_flips": 0
+    },
+    "q_short": {
+      "relative_l2": 0.007557463500441451,
+      "sign_flips": 0
+    },
+    "lcdm_short": {
+      "relative_l2": 4.144273352629618e-16,
+      "sign_flips": 0
+    },
+    "q_increment_200": {
+      "relative_l2": 0.005295354060669144,
+      "sign_flips": 0
+    },
+    "q_total_200": {
+      "relative_l2": 0.004621870506200791,
+      "sign_flips": 0
+    },
+    "q_long_200": {
+      "relative_l2": 0.005444659650031616,
+      "sign_flips": 9
+    },
+    "lcdm_200": {
+      "relative_l2": 4.165328344500568e-16,
+      "sign_flips": 0
+    },
+    "newton_total_200": {
+      "relative_l2": 3.1187993153016623e-16,
+      "sign_flips": 0
+    },
+    "external_200": {
+      "relative_l2": 2.3524258759019607e-16,
+      "sign_flips": 0
+    },
+    "q_increment_400": {
+      "relative_l2": 0.003992094781682409,
+      "sign_flips": 0
+    },
+    "q_total_400": {
+      "relative_l2": 0.003363364930898164,
+      "sign_flips": 1
+    },
+    "q_long_400": {
+      "relative_l2": 0.0037376234622314643,
+      "sign_flips": 7
+    },
+    "lcdm_400": {
+      "relative_l2": 4.1270585413372626e-16,
+      "sign_flips": 0
+    },
+    "newton_total_400": {
+      "relative_l2": 4.123947085169024e-16,
+      "sign_flips": 0
+    },
+    "external_400": {
+      "relative_l2": 2.2632884871317206e-16,
+      "sign_flips": 0
+    },
+    "q_increment_800": {
+      "relative_l2": 0.0022263672770545034,
+      "sign_flips": 0
+    },
+    "q_total_800": {
+      "relative_l2": 0.0017499282383068564,
+      "sign_flips": 0
+    },
+    "q_long_800": {
+      "relative_l2": 0.0019514982196858432,
+      "sign_flips": 1
+    },
+    "lcdm_800": {
+      "relative_l2": 4.135742628042064e-16,
+      "sign_flips": 0
+    },
+    "newton_total_800": {
+      "relative_l2": 7.11120100477791e-16,
+      "sign_flips": 0
+    },
+    "external_800": {
+      "relative_l2": 2.1434993994976572e-16,
+      "sign_flips": 0
+    },
+    "q_increment_1600": {
+      "relative_l2": 0.0013264760938091972,
+      "sign_flips": 0
+    },
+    "q_total_1600": {
+      "relative_l2": 0.0010107666562227846,
+      "sign_flips": 0
+    },
+    "q_long_1600": {
+      "relative_l2": 0.0011921261453967159,
+      "sign_flips": 0
+    },
+    "lcdm_1600": {
+      "relative_l2": 4.149543054629724e-16,
+      "sign_flips": 0
+    },
+    "newton_total_1600": {
+      "relative_l2": 9.330671182017327e-16,
+      "sign_flips": 0
+    },
+    "external_1600": {
+      "relative_l2": 1.974923312132075e-16,
+      "sign_flips": 0
+    }
+  }
+}
