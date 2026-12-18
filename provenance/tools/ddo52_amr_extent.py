@@ -117,53 +117,58 @@ def fft(rho):
     return [rings(lambda j:-v[j]) for v in uniform(rho,COEFF,A0)]
 
 
-sources={key:density(key) for key in ("natural","robust")}
-ref={key:fft(rho) for key,rho in sources.items()}
-cases=[]
-for radius,height in ((6,1),(8,1),(6,2),(8,2)):
-    rows=mesh(radius,height)
-    ids=owner(rows,N)
-    mid=N//2
-    pad=6*N//64
-    if np.min(rows[ids[mid-pad:mid+pad,mid-pad:mid+pad,mid-1:mid+1],1])!=LEVEL:
-        raise ValueError("Ring coverage")
-    print("factor",radius,height,len(rows),flush=True)
-    solve=solver(rows,COEFF,A0,iterative=verify or native,face_builder=faces)
-    for key,rho in sources.items():
-        avg=np.bincount(ids.ravel(),weights=rho.ravel())/(N*rows[:,5])**3
-        np.testing.assert_allclose(avg@rows[:,5]**3,rho.mean(),rtol=1e-12)
-        fields,res=solve(avg)
-        amr=[rings(lambda j:v[ids,j]) for v in fields]
-        matched=fft(avg[ids])
-        cases.append(dict(radius=radius,height=height,leaves=len(rows),map=key,residual=res,
-                          amr=amr,matched=matched))
-        print(radius,height,len(rows),key,*[round(x[1]["bend"],7) for x in (amr,matched,ref[key])],flush=True)
-    del solve,ids
-if dense:
-    with open(f"prior{N}.json") as f:
-        prior=json.load(f)
-    def check(current,original):
-        for x,y in zip(current,original,strict=True):
-            for key in ("g_over_a0","bend"):
-                np.testing.assert_allclose(x["n128"][key],y[key],atol=1e-12,rtol=0)
-    for k in ref:
-        check(ref[k],prior["uniform"][k])
-    for a,b in zip(cases,prior["cases"],strict=True):
-        for k in ("map","radius","height","leaves"):
-            if a[k]!=b[k]:
-                raise ValueError(k)
-        for k in ("amr","matched"):
-            check(a[k],b[k])
-    print("Recovered all 128-angle fields",N)
-if verify:
-    with open("reference.json") as f:
-        old=json.load(f)["cases"]
-    for a,b in zip(cases,old,strict=True):
-        for key in ("radius","height","leaves","map"):
-            assert a[key]==b[key]
-        for x,y in zip(a["amr"],b["amr"],strict=True):
-            np.testing.assert_allclose(x["g_over_a0"],y["g_over_a0"],rtol=1e-8,atol=0)
-            np.testing.assert_allclose(x["bend"],y["bend"],rtol=0,atol=1e-9)
-    print("Direct comparison passed",max(a["residual"] for a in cases))
-with open(f"extent{N}.json" if dense else "extent.json","x") as stream:
-    json.dump(dict(uniform=ref,cases=cases),stream,indent=2,allow_nan=False)
+def main():
+    sources={key:density(key) for key in ("natural","robust")}
+    ref={key:fft(rho) for key,rho in sources.items()}
+    cases=[]
+    for radius,height in ((6,1),(8,1),(6,2),(8,2)):
+        rows=mesh(radius,height)
+        ids=owner(rows,N)
+        mid=N//2
+        pad=6*N//64
+        if np.min(rows[ids[mid-pad:mid+pad,mid-pad:mid+pad,mid-1:mid+1],1])!=LEVEL:
+            raise ValueError("Ring coverage")
+        print("factor",radius,height,len(rows),flush=True)
+        solve=solver(rows,COEFF,A0,iterative=verify or native,face_builder=faces)
+        for key,rho in sources.items():
+            avg=np.bincount(ids.ravel(),weights=rho.ravel())/(N*rows[:,5])**3
+            np.testing.assert_allclose(avg@rows[:,5]**3,rho.mean(),rtol=1e-12)
+            fields,res=solve(avg)
+            amr=[rings(lambda j:v[ids,j]) for v in fields]
+            matched=fft(avg[ids])
+            cases.append(dict(radius=radius,height=height,leaves=len(rows),map=key,residual=res,
+                              amr=amr,matched=matched))
+            print(radius,height,len(rows),key,*[round(x[1]["bend"],7) for x in (amr,matched,ref[key])],flush=True)
+        del solve,ids
+    if dense:
+        with open(f"prior{N}.json") as f:
+            prior=json.load(f)
+        def check(current,original):
+            for x,y in zip(current,original,strict=True):
+                for key in ("g_over_a0","bend"):
+                    np.testing.assert_allclose(x["n128"][key],y[key],atol=1e-12,rtol=0)
+        for k in ref:
+            check(ref[k],prior["uniform"][k])
+        for a,b in zip(cases,prior["cases"],strict=True):
+            for k in ("map","radius","height","leaves"):
+                if a[k]!=b[k]:
+                    raise ValueError(k)
+            for k in ("amr","matched"):
+                check(a[k],b[k])
+        print("Recovered all 128-angle fields",N)
+    if verify:
+        with open("reference.json") as f:
+            old=json.load(f)["cases"]
+        for a,b in zip(cases,old,strict=True):
+            for key in ("radius","height","leaves","map"):
+                assert a[key]==b[key]
+            for x,y in zip(a["amr"],b["amr"],strict=True):
+                np.testing.assert_allclose(x["g_over_a0"],y["g_over_a0"],rtol=1e-8,atol=0)
+                np.testing.assert_allclose(x["bend"],y["bend"],rtol=0,atol=1e-9)
+        print("Direct comparison passed",max(a["residual"] for a in cases))
+    with open(f"extent{N}.json" if dense else "extent.json","x") as stream:
+        json.dump(dict(uniform=ref,cases=cases),stream,indent=2,allow_nan=False)
+
+
+if __name__ == "__main__":
+    main()
