@@ -1,6 +1,7 @@
 """Compare ten full updates with the original records and inspect one frozen stencil."""
 import json
 import math
+import sys
 from pathlib import Path
 
 tests=[]
@@ -35,6 +36,19 @@ for rank in range(8):
                           directional=[x,y,z],quadratic=rem))
     if rank==0:
         assert all(t in log for t in ("Run completed","FFT direct solve DONE","IC/namelist omega_b consistent:"))
+if sys.argv[1:]==["neighbours"]:
+    rows=Path("faces.txt").read_text().splitlines()
+    assert len(rows)%7==0 and 4<=len(rows)//7<=7
+    cells=set()
+    for start in range(0,len(rows),7):
+        row=rows[start].split()
+        assert row[0]=="CELL" and len(row)==27
+        cells.add(tuple(map(int,row[1:4])))
+        for line in rows[start+1:start+7]:
+            assert line.startswith("FACE ") and len(line.split())==42
+    assert (0,0,0) in cells and len(cells)==len(rows)//7
+    print(json.dumps(dict(cells=sorted(cells),max_relative_change=errors),indent=2,allow_nan=False))
+    sys.exit(0)
 assert len(tests)==10
 assert math.isclose(tests[5]["after"],-1.1749403976822945e-14,abs_tol=1e-22)
 print(json.dumps(dict(tests=tests,max_relative_change=errors),indent=2,allow_nan=False))
