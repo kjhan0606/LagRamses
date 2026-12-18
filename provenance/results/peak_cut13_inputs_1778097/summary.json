@@ -1,0 +1,38 @@
+{
+  "refmap": {
+    "relative_l2": 0.0,
+    "max_abs": 0.0,
+    "mean_low": 1.0,
+    "mean_restricted": 1.0
+  },
+  "pvar_00014": {
+    "relative_l2": 0.0,
+    "max_abs": 0.0,
+    "mean_low": 1.0,
+    "mean_restricted": 1.0
+  },
+  "deltab": {
+    "relative_l2": 2.483879344812258e-08,
+    "max_abs": 5.093170329928398e-11,
+    "mean_low": 0.0007164520651476803,
+    "mean_restricted": 0.0007164520651581142
+  },
+  "velbx": {
+    "relative_l2": 2.8344248753225354e-08,
+    "max_abs": 8.940696716308594e-08,
+    "mean_low": 1.2856679739738957,
+    "mean_restricted": 1.2856679739709227
+  },
+  "velby": {
+    "relative_l2": 2.0721799730049185e-08,
+    "max_abs": 4.470348358154297e-08,
+    "mean_low": -0.45201863682374555,
+    "mean_restricted": -0.4520186368280921
+  },
+  "velbz": {
+    "relative_l2": 3.484618401884436e-08,
+    "max_abs": 1.7881393432617188e-07,
+    "mean_low": -2.040920520517783,
+    "mean_restricted": -2.0409205205367447
+  }
+}

@@ -9,18 +9,18 @@ from check_qumond_cosmo_step import records
 def read(name):
     return json.loads(Path(name).read_text())
 
-def check_dump(path,expected,epoch,nleaf,step=8):
+def check_dump(path,expected,epoch,nleaf,step=8,finest=14):
     with h5py.File(path) as f:
         def attr(k):
             return np.asarray(f['header'].attrs[k]).item()
-        assert attr('qumond_source_mode')==63 and attr('qumond_birth_level')==14
+        assert attr('qumond_source_mode')==63 and attr('qumond_birth_level')==finest
         assert attr('qumond_source_generation')==attr('nstep_coarse')==step
         np.testing.assert_allclose(attr('aexp'),epoch,atol=0,rtol=1e-11)
         total=np.zeros(5)
         minimum=np.full(4,np.inf)
         maximum=-minimum
         count=0
-        for level in range(8,15):
+        for level in range(8,finest+1):
             name=f'level_{level}'
             gas=f['hydro'][name]
             flags=f['amr'][name]['son_flag']
@@ -43,7 +43,7 @@ def check_dump(path,expected,epoch,nleaf,step=8):
                 total+=volume*np.array([d.sum(),e.sum(),tag.sum(),mask.sum(),a2.sum()])
         assert count==nleaf
         np.testing.assert_allclose(total[:4],expected,rtol=1e-8,atol=0)
-        assert minimum[2]>=8/128-1.e-8 and maximum[2]<=14/128+1.e-8
+        assert minimum[2]>=8/128-1.e-8 and maximum[2]<=finest/128+1.e-8
         assert minimum[3]>=-1.e-8 and maximum[3]<=1+1.e-8 and maximum[3]>.5
         return dict(minimum=minimum.tolist(),maximum=maximum.tolist(),rms=float(np.sqrt(total[4])),
                     leaves=count,bytes=path.stat().st_size)
