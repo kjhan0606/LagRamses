@@ -1,0 +1,1 @@
+Fixed 100 Mpc/h gas parent, L8 LCDM slope_type=1, cooling and stellar channels on, unresolved AGN, RT and dust off. /gpfs/kjhan/RAR_QUMOND/runs/peak_parent_lepoch_1774585/effective.nml nstepmax=64 noutput=1 aout=0.02000715729523397 tout=1e100 foutput=fbackup=1e9. One z~49 HDF5 dump estimated 5-7 GB, no backups, budget 10737418240 free 184309898018816.
