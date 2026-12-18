@@ -22,7 +22,9 @@ truth=signature([ref[key][k] for key in ('smooth_N','smooth_Q','ring_N','ring_Q'
 old=json.loads(Path('previous.json').read_text())
 np.testing.assert_allclose(truth['gap_dex'],old['isolated']['shape_difference'],atol=1e-14)
 out={'r_kpc':ix.tolist(),'isolated':truth}
-for lev in (19,20,21):
+levels=tuple(map(int,Path('levels.txt').read_text().split()))
+assert levels in ((19,20,21),(22,))
+for lev in levels:
     level={}
     fields={}
     for mesh in ('wide','edge'):
@@ -32,7 +34,7 @@ for lev in (19,20,21):
         def sample(stride):
             speeds=np.vstack([(fields[mesh,s][:,::stride].mean(1).T*ix)**.5 for s in ('smooth','ring')])
             return signature(speeds)
-        if mesh=='wide':
+        if mesh=='wide' and str(lev) in old:
             np.testing.assert_allclose(sample(16)['gap_dex'],old[str(lev)]['shape_difference'],rtol=0,atol=1.e-7)
         result=sample(1)
         result.update(sampling_dex=result['gap_dex']-sample(2)['gap_dex'],

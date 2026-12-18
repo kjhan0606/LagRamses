@@ -39,8 +39,10 @@ def samples(lev,mesh):
     h=interp(halo)
     return {'rematched':np.log10(qr/(nr+q-n)),
             'common':np.log10(qr/(nr+h))-np.log10(q/(n+h))}
+levels=tuple(map(int,Path('levels.txt').read_text().split()))
+assert levels in ((19,20,21),(22,))
 rows=[]
-for lev in (19,20,21):
+for lev in levels:
     wide,edge=[samples(lev,k) for k in ('wide','edge')]
     for length,C in ring_covariances(r,e).items():
         scale=2/(target*np.log(10))
@@ -62,7 +64,7 @@ with open('distances.tsv','x') as f:
     writer.writeheader()
     writer.writerows(rows)
 out={}
-for lev in (19,20,21):
+for lev in levels:
     group=[d for d in rows if d['level']==lev]
     out[lev]={k:[min(d[k] for d in group),max(d[k] for d in group)] for k in list(rows[0])[3:]}
 print(json.dumps(out,indent=2,allow_nan=False))

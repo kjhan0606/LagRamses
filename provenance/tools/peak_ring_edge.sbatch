@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --mem=8G
-#SBATCH --time=00:30:00
+#SBATCH --time=02:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_ring_edge_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_ring_edge_%j.err
 set -Eeuo pipefail
@@ -36,6 +36,16 @@ sed -i '/rho(i)=mass\*product/r source.inc' deep.f90
 grep -Fq "if(source=='ring')" deep.f90
 echo 'Fixed epoch, z=0. No namelist, evolution, snapshots or backups. Budget 1 GiB.' > policy.txt
 test "$(df -B1 --output=avail .|tail -1)" -gt 1073741824
+case ${2:-base} in
+    base) levels="19 20 21" ;;
+    fine)
+        levels=22
+        sed -i 's/cap=100000$/cap=600000/;s/nlevelmax>21)/nlevelmax>22)/' deep.f90
+        grep -Fq 'cap=600000' deep.f90
+        grep -Fq 'nlevelmax>22)' deep.f90 ;;
+    *) exit 2 ;;
+esac
+echo "$levels" > levels.txt
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -61,7 +71,7 @@ for mesh in wide edge;do
     for source in smooth ring;do
         d=${mesh}_${source}
         mkdir "$d"
-        (cd "$d";for lev in 19 20 21;do
+        (cd "$d";for lev in $levels;do
            srun --mpi=pmi2 -n1 ../deep "$lev" "$mesh" "$source" > "$lev.log" 2>&1
            grep -Fq SOLVE "$lev.log"
            test -s plane"$lev".txt
@@ -71,5 +81,5 @@ done
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_ring_edge.py > summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum */plane*.txt > planes.sha256
-sha256sum job.sbatch revision.txt policy.txt deep.f90 inputs.sha256 */*.log planes.sha256 summary.json > artifacts.sha256
+sha256sum job.sbatch revision.txt policy.txt levels.txt deep.f90 inputs.sha256 */*.log planes.sha256 summary.json > artifacts.sha256
 echo RING_EDGE_VERIFIED > COMPLETE

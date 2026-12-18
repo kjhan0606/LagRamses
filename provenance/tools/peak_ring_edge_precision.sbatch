@@ -21,8 +21,14 @@ echo "$rev" > revision.txt
 for f in mesh_shape joint_shape external_halo radial_contrast cpu512_radial_holdout; do
  git -C "$repo" show "$rev:provenance/tools/ngc2403_$f.py" > "ngc2403_$f.py"
 done
-ln -s /gpfs/kjhan/RAR_QUMOND/analysis/peak_ring_edge_1776649 planes
+ln -s /gpfs/kjhan/RAR_QUMOND/analysis/peak_ring_edge_${2:-1776649} planes
 (cd planes;grep -Fxq RING_EDGE_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 planes.sha256)
+if [[ $# == 2 ]];then
+    grep -Fxq 22 planes/levels.txt
+    cp planes/levels.txt .
+else
+    echo "19 20 21" > levels.txt
+fi
 for p in peak_disc_edge peak_ring_edge_precision;do
     git -C "$repo" show "$rev:provenance/tools/$p.py" > "$p.py"
 done
@@ -35,5 +41,5 @@ sha256sum *.py planes/planes.sha256 *.tsv *.zip sparc.sha256 > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLCONFIGDIR="$out/mpl"
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB peak_ring_edge_precision.py > summary.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 distances.tsv summary.json sparc.sha256 > artifacts.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 levels.txt distances.tsv summary.json sparc.sha256 > artifacts.sha256
 echo EDGE_PRECISION_VERIFIED > COMPLETE
