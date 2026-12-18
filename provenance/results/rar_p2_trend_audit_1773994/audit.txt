@@ -1,0 +1,7 @@
+Reproduced all 12 baseline counts and median log likelihood ratios
+original 0 max unsupported 0.0005956132930586147 max mean unsupported 0.0002749282713402069
+original 10 max unsupported 0.0017629690934255217 max mean unsupported 0.0002845144824413883
+original 25 max unsupported 0.09660303344490397 max mean unsupported 0.004048697032747029
+straight 0 max unsupported 0.0005956132930586147 max mean unsupported 0.00019078238293283756
+straight 10 max unsupported 0.0005956132930586147 max mean unsupported 0.0001907823829328375
+straight 25 max unsupported 0.07408044421007141 max mean unsupported 0.0018459343219546873
