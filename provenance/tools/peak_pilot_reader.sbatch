@@ -31,6 +31,18 @@ flux=$base/analysis/peak_pilot_l${level}_flux_$flux_id
 (cd "$flux";grep -Fxq INITIAL_FLUX_MEASURED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 test "$(readlink -f "$flux/zoom")" = "$seed"
 root=$base/runs/peak_pilot_l${level}_${seed_id}_$model
+mode=${4:-reader}
+if [[ $mode == match ]];then
+    [[ $level == 14 && $model == l ]]
+    prior=$root
+    root=${root}_match_$SLURM_JOB_ID
+    clock=$base/analysis/peak_match_clock_1776236
+    (cd "$clock";grep -Fxq MATCH_CLOCK_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    (cd "$prior";grep -Fxq "L14_FIRST_STEP_VERIFIED l" COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    cmp "$clock/cap.txt" <(git -C "$repo" show "$rev:provenance/results/peak_match_clock_1776236/cap.txt")
+else
+    [[ $mode == reader ]]
+fi
 cd "$root"
 mkdir claimed
 trap 'touch FAILED' ERR
@@ -59,7 +71,13 @@ PYTHON
     git -C "$repo" show "$rev:provenance/tools/peak_pilot_l14_deck.py" > peak_pilot_l14_deck.py
     git -C "$repo" show "$rev:provenance/results/$donor/effective.nml" > donor.nml
     /home/kjhan/miniconda3/bin/python -sB peak_pilot_l14_deck.py "$model" donor.nml > expected.nml
-    cmp effective.nml expected.nml
+    if [[ $mode == match ]];then
+        cmp expected.nml "$prior/effective.nml"
+        cmp effective.nml <(sed "/^  nstepmax=1$/a\  aexp_step_limit=$(cat "$clock/cap.txt")" expected.nml)
+        grep -Fxq "  aexp_step_limit=$(cat "$clock/cap.txt")" effective.nml
+    else
+        cmp effective.nml expected.nml
+    fi
 elif [[ $model == n ]]; then
     cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml" |
         sed 's/^ use_mond=.true.$/ use_mond=.false./')
@@ -91,6 +109,12 @@ sha256sum job.sbatch jobid.txt revision.txt ramses_final3d effective.nml output_
 if [[ $level == 14 ]];then
     sha256sum donor.nml "$projection/artifacts.sha256" "$coverage/artifacts.sha256" >> inputs.sha256
 fi
+if [[ $mode == match ]];then
+    cmp registration.json "$base/runs/peak_pilot_l14_1775743_q/registration.json"
+    pattern='  (ramses_final3d|registration.json|ic[0-9]+/ic_.*|ssp/.*)$'
+    cmp <(grep -E "$pattern" inputs.sha256) <(grep -E "$pattern" "$prior/inputs.sha256")
+    sha256sum "$clock"/{summary.json,cap.txt} "$prior/inputs.sha256" >> inputs.sha256
+fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -115,6 +139,21 @@ env -u LD_LIBRARY_PATH "$py" -B g434_sink_tree_summary.py . --ranks 8 --expected
 mkdir base
 for f in base_tree_audit_rank*.txt; do ln -s "../$f" "base/${f/base_tree/sink_tree}"; done
 env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_base_tree.py merged > base_summary.json
+    if [[ $mode == match ]];then
+        env -u LD_LIBRARY_PATH "$py" -IsB - "$clock/summary.json" <<'PYTHON'
+import json, sys, re, math
+c=json.load(open(sys.argv[1]))
+report=json.load(open("summary.json"))
+assert abs(report["final_a"]-c["target"])<1e-13
+log=open("run.log").read()
+rows=re.findall(r"RAR_FRW_CLOCK\] level=(\d+) end=\s*(\S+) dt=\s*(\S+) seconds=\s*(\S+)",log)
+assert sorted(int(row[0]) for row in rows)==list(range(8,15))
+for level, end, dt, seconds in rows:
+    assert abs(float(end)-c["tau0"]-c["delta_tau"])<1e-10
+    assert math.isclose(float(dt),c["delta_tau"],rel_tol=1e-9)
+    assert float(seconds)>0 and float(seconds)==float(rows[0][3])
+PYTHON
+    fi
     products=(run.log tree_summary.json base_summary.json *_tree_audit_rank*.txt matched.json)
 else
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
@@ -144,4 +183,8 @@ fi
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . | cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 summary.json "${products[@]}" > artifacts.sha256
-echo "L${level}_FIRST_STEP_VERIFIED $model" > COMPLETE
+if [[ $mode == match ]];then
+    echo L14_MATCHED_STEP_VERIFIED > COMPLETE
+else
+    echo "L${level}_FIRST_STEP_VERIFIED $model" > COMPLETE
+fi
