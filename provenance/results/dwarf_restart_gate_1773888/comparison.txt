@@ -1,0 +1,12 @@
+dwarf_z0_1756863
+ Main step=   1375 mcons= 0.00E+00 econs=-1.10E-04 epot=-3.68E-03 ekin= 2.61E-03
+ Fine step=   2712 t=-9.35652E-01 dt= 6.342E-04 a= 5.419E-01 mem=76.3% 97.0%
+ Level 11 has    8001167 grids (  102570,  462766,  250036,)
+ Main step=   1375 mcons= 0.00E+00 econs=-1.10E-04 epot=-3.68E-03 ekin= 2.61E-03
+dwarf_restart_gate_1773888
+ VARCPU balance: ndomain=24 total_grids=44643126 per-domain min/max/mean=1858696/1861405/  1.860130E+06 imbalance=  1.000685
+ Main step=   1375 mcons= 0.00E+00 econs= 2.32E-02 epot=-3.43E-03 ekin= 2.47E-03
+ Fine step=   2712 t=-9.35652E-01 dt= 6.342E-04 a= 5.419E-01 mem=63.0% 91.4%
+ Run completed
+ Level 11 has    7581279 grids (  151140,  480458,  315886,)
+ Main step=   1375 mcons= 0.00E+00 econs= 2.32E-02 epot=-3.43E-03 ekin= 2.47E-03

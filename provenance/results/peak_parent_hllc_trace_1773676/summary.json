@@ -1,0 +1,23 @@
+{
+  "steps": 311,
+  "records": 9952,
+  "nonpositive_stage_records": 2,
+  "first_nonpositive_step": 311,
+  "cells": [
+    {
+      "step": 311,
+      "owner": 13,
+      "cell": 397413,
+      "rho0": 0.9112923322552909,
+      "rho": 0.9102773005794421,
+      "initial": 5.999467886560433e-15,
+      "floor": 8.201630990297618e-21,
+      "after_flux": -5.232944115355672e-14,
+      "after_kick": -5.232944115355672e-14,
+      "fixed_flux_estimate": -5.2163186831475975e-14,
+      "old_momentum_work": 3.214919553883101e-13
+    }
+  ],
+  "ignored_bad_count_and_argmin_rows": 2,
+  "hydro_exit": 137
+}

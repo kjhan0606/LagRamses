@@ -1,0 +1,1 @@
+ *** DIAG rank=  13 godunov+sync lev= 8 eint_min= -5.233E-14 neg=     1 d=  9.103E-01 v=  7.65E-06 -5.98E-07  7.36E-07

@@ -1,0 +1,32 @@
+{
+  "original_rounded_matches": 1,
+  "events": [
+    {
+      "key": [
+        311,
+        13,
+        397413
+      ],
+      "paired": true,
+      "rho0": 0.9112923322552909,
+      "rho": 0.9102773005794421,
+      "initial_thermal": 5.999467886560433e-15,
+      "after_flux": -5.232944115355672e-14,
+      "after_kick": -5.232944115355672e-14,
+      "initial_floor": 8.201630990297618e-21,
+      "flux_total_change": -1.1603565074379e-13,
+      "flux_kinetic_change": -5.770674170367285e-14,
+      "flux_thermal_change": -5.832890904011715e-14,
+      "kick_total_change": 3.21325701066231e-13,
+      "kick_kinetic_change": 3.21325701066231e-13,
+      "kick_thermal_change": 0.0,
+      "old_momentum_work": 3.214919553883101e-13,
+      "shadow_reported": -5.2163186831475975e-14,
+      "shadow_reconstructed": -5.216318683147763e-14,
+      "fixed_flux_positive": false,
+      "roundoff_tolerance": 7.685907220574013e-25,
+      "negative_to_tolerance": 68084924332.0017,
+      "initial_to_floor": 731496.9295323937
+    }
+  ]
+}
