@@ -26,13 +26,21 @@ if early:
     assert epoch==.01007596192292711
 else:
     assert .01007596192292711<epoch<.02
-models='lqn' if early else 'l'
+extended_q=not early and Path('q14').exists()
+models='lqn' if early else ('q' if extended_q else 'l')
+if extended_q:
+    low=json.loads(Path('q13/summary.json').read_text())
+    high=json.loads(Path('q14/summary.json').read_text())
+    assert low['checkpoint_step']==high['checkpoint_step']==160
+    np.testing.assert_allclose(low['aexp'][8:],high['epochs'],atol=1e-11,rtol=0)
+    np.testing.assert_allclose([low['aexp'][159],high['aexp']],epoch,rtol=1e-11,atol=0)
 fields={}
 units={}
 radii=(365,729,1000)
 for b in models:
     for level in (13,14):
-        file=Path(f'{b}{level}/output_00001/data_00001.h5')
+        dump=2 if extended_q and level==14 else 1
+        file=Path(f'{b}{level}/output_{dump:05d}/data_{dump:05d}.h5')
         assert file.with_name('info_00001.txt').is_file()
         with h5py.File(file) as h:
             def attr(k):
@@ -47,7 +55,7 @@ for b in models:
                 a*attr('boxlen_ini')*mpc_cm/(attr('h0')/100),rtol=1e-12,atol=0)
             np.testing.assert_allclose(u.time_seconds,a*a*mpc_cm/(attr('h0')*1e5),rtol=1e-12,atol=0)
         units[b+str(level)]=dx
-        g=read(b,level,expected_epoch=epoch)
+        g=read(b,level,expected_epoch=epoch,dump=dump,step=160 if extended_q else 8)
         if early and b=='l':
             for r in (4,8):
                 rows=ref[(ref['level']==level)&(ref['radius']==r)&(ref['method']=='amr')]
@@ -57,11 +65,11 @@ for b in models:
         for r in radii:
             fields[b,level,r]=measure(g,r/dx,1458/dx)
         del g
-np.testing.assert_allclose(list(units.values()),units['l14'],rtol=1e-7,atol=0)
+np.testing.assert_allclose(list(units.values()),units[models[0]+'14'],rtol=1e-7,atol=0)
 norm=np.linalg.norm
 out={}
 for r in radii:
-    row=out[r]=dict(cells_across_radius_l13=r/(2*units['l13']))
+    row=out[r]=dict(cells_across_radius_l13=r/(2*units[models[0]+'13']))
     for b in models:
         x,y=[fields[b,k,r] for k in (13,14)]
         row[b]=dict(relative=norm(x-y)/norm(y),cosine=np.vdot(x,y)/norm(x)/norm(y),

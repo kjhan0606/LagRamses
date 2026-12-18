@@ -44,21 +44,37 @@ segment)
     (cd "$src";grep -Fxq 'CUT13_TARGET_VERIFIED 160' COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     cp "$src/epoch.txt" .
     sha256sum "$src/artifacts.sha256" > inputs.sha256 ;;
+qsegment)
+    src=$base/analysis/peak_zoom_sync_1778577
+    (cd "$src";grep -Fxq 'LCDM_TARGET_VERIFIED 160' COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    cp "$src/epoch.txt" .
+    sha256sum "$src/artifacts.sha256" > inputs.sha256
+    ln -s "$base/runs/peak_cut13_series_1778781" q13
+    ln -s "$base/runs/peak_dual_segment_1777535" q14
+    grep -Fxq 'CUT13_EXTENDED_VERIFIED q' q13/COMPLETE
+    grep -Fxq DUAL_L14_SEGMENT_VERIFIED q14/COMPLETE
+    cmp q13/ramses_final3d q14/ramses_final3d
+    for d in q13 q14;do
+        (cd "$d";sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+        sha256sum "$d"/{artifacts.sha256,full.sha256,summary.json} >> inputs.sha256
+    done ;;
 *) exit 2 ;;
 esac
-ln -s "$base/runs/peak_zoom_lepoch_$hi" l14
-ln -s "$base/runs/peak_cut13_lcdm_$lo" l13
-grep -Fxq "LCDM_ZOOM_${tag}_VERIFIED" l14/COMPLETE
-grep -Fxq "CUT13_LCDM_${tag}_VERIFIED" l13/COMPLETE
-if [[ $tag == SEGMENT ]];then
-    cmp "$src/candidate.nml" l13/effective.nml
-    cmp "$src/l14.nml" l14/effective.nml
+if [[ $2 != qsegment ]];then
+    ln -s "$base/runs/peak_zoom_lepoch_$hi" l14
+    ln -s "$base/runs/peak_cut13_lcdm_$lo" l13
+    grep -Fxq "LCDM_ZOOM_${tag}_VERIFIED" l14/COMPLETE
+    grep -Fxq "CUT13_LCDM_${tag}_VERIFIED" l13/COMPLETE
+    if [[ $tag == SEGMENT ]];then
+        cmp "$src/candidate.nml" l13/effective.nml
+        cmp "$src/l14.nml" l14/effective.nml
+    fi
+    for d in l13 l14;do
+        (cd "$d";sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+        sha256sum "$d"/{artifacts.sha256,summary.json} >> inputs.sha256
+    done
 fi
 sha256sum *.py epoch.txt >> inputs.sha256
-for d in l13 l14;do
-    (cd "$d";sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-    sha256sum "$d"/{artifacts.sha256,summary.json} >> inputs.sha256
-done
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB peak_fixed_pc.py > summary.json
 sha256sum --strict --status -c inputs.sha256
