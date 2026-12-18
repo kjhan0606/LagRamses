@@ -1,0 +1,14 @@
+q ic_deltab {'correlation': 0.9999999999999908, 'rms_ratio': 1.00000000562737, 'residual_over_second_rms': 1.349561925395981e-07}
+q ic_velbx {'correlation': 0.9999999999999987, 'rms_ratio': 1.0000000294407956, 'residual_over_second_rms': 5.264974322146919e-08}
+q ic_velby {'correlation': 0.9999999999999998, 'rms_ratio': 0.9999999997735921, 'residual_over_second_rms': 2.5667639131032135e-08}
+q ic_velbz {'correlation': 0.9999999999999996, 'rms_ratio': 1.0000000000788396, 'residual_over_second_rms': 2.571525548430903e-08}
+l ic_deltab {'correlation': 0.9999999999999997, 'rms_ratio': 1.0000000000236884, 'residual_over_second_rms': 2.528333672463692e-08}
+l ic_velbx {'correlation': 0.9999999999999996, 'rms_ratio': 1.0000000025362816, 'residual_over_second_rms': 2.5634321326466578e-08}
+l ic_velby {'correlation': 0.9999999999999998, 'rms_ratio': 1.000000000003047, 'residual_over_second_rms': 2.5074240261359772e-08}
+l ic_velbz {'correlation': 0.9999999999999998, 'rms_ratio': 1.000000000002863, 'residual_over_second_rms': 2.513682679306005e-08}
+l ic_velcx {'correlation': 1.0, 'rms_ratio': 1.000000002447817, 'residual_over_second_rms': 2.563983133376866e-08}
+l ic_velcy {'correlation': 0.9999999999999998, 'rms_ratio': 0.9999999999891612, 'residual_over_second_rms': 2.506441086587038e-08}
+l ic_velcz {'correlation': 0.9999999999999994, 'rms_ratio': 0.9999999999829516, 'residual_over_second_rms': 2.5148522290075508e-08}
+l ic_poscx {'correlation': 0.9999999999999998, 'rms_ratio': 1.0000000023171525, 'residual_over_second_rms': 2.556629781013225e-08}
+l ic_poscy {'correlation': 0.9999999999999997, 'rms_ratio': 1.0000000000222462, 'residual_over_second_rms': 2.5059120487859576e-08}
+l ic_poscz {'correlation': 1.0, 'rms_ratio': 0.9999999999977515, 'residual_over_second_rms': 2.5135163511524966e-08}

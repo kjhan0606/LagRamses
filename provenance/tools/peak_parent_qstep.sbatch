@@ -13,7 +13,6 @@ umask 077
 ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
-rev=${1:?full source revision}
 rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_parent_qstep.sbatch")
 seed=$base/initial_conditions/peak_parent_music_1772889
