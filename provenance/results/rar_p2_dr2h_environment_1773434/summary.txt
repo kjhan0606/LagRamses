@@ -1,0 +1,6 @@
+unit M/L equal distance vector magnitude in a0 0.002864343410391119
+position angle east of north deg 66.44509085084567
+unit M/L scalar upper bound in a0 0.0028982998313798075
+minimum common effective Ks M/L for 0.003 a0 1.0350895954652752
+minimum common effective Ks M/L for 0.03 a0 10.350895954652751
+minimum common effective Ks M/L for 0.1 a0 34.50298651550917
