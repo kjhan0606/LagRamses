@@ -46,8 +46,9 @@ def project(ft, cut):
 
 def compare(original, field, model):
     w = mask.astype(float)
-    u = original*w
-    v = field*w
+    # Centre before subtracting adjacent second moments to avoid cancellation.
+    u = (original.astype(float) - obs["means_ql"]["ql".index(model)])*w
+    v = (field - np.sum(field*w)/obs["cells"])*w
     rows = []
     for i in range(5):
         valid = w > 0
