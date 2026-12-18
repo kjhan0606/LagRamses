@@ -17,9 +17,15 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_ledger_qrun.sbatch")
 root=$base/runs/peak_ledger_qrun_$SLURM_JOB_ID
 ref=$base/runs/peak_pilot_l14_1775743_q
 build=$base/builds/peak_ledger_1780782
+marker=Q_LEDGER_BUILD_VERIFIED
+if [[ ${3:-} == accuracy ]];then
+    test "$2" = reference
+    build=$base/builds/peak_q_accuracy_1781328
+    marker=Q_ACCURACY_BUILT
+fi
 cd "$root";mkdir claimed
 (cd "$ref";grep -Fxq 'L14_FIRST_STEP_VERIFIED q' COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-(cd "$build";grep -Fxq Q_LEDGER_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+(cd "$build";grep -Fxq "$marker" COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 cmp effective.nml "$ref/effective.nml"
 cp "$ref"/{*.py,registration.json} .
 cp "$ref/summary.json" baseline.json
@@ -43,6 +49,11 @@ echo "$rev" > revision.txt
 for name in peak_ledger_qcheck peak_ledger_check;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
+if [[ $marker == Q_ACCURACY_BUILT ]];then
+    cmp calibrated.sha256 "$base/runs/peak_ledger_qrun_1781290/calibrated.sha256"
+    cmp "$build/probe.inc" <(git -C "$repo" show "$rev:provenance/tools/peak_q_accuracy.inc")
+    git -C "$repo" show "$rev:provenance/tools/peak_q_accuracy_check.py" > accuracy_check.py
+fi
 budget=8589934592
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt $((2*budget))
@@ -50,7 +61,7 @@ level=14
 model=q
 py=/home/kjhan/miniconda3/bin/python
 export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-echo "QUMOND one synchronized zoom step, $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, no dumps, budget=$budget free=$free" > output_policy.txt
+echo "QUMOND $marker one synchronized zoom step, $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, no dumps, budget=$budget free=$free" > output_policy.txt
 sha256sum *.py effective.nml registration.json baseline.json job.sbatch revision.txt output_policy.txt ramses_final3d "$ref/inputs.sha256" "$build/artifacts.sha256" > inputs.sha256
 if [[ -f calibrated.sha256 ]];then sha256sum calibrated.sha256 staged.sha256 >> inputs.sha256;fi
 module purge
@@ -85,7 +96,13 @@ sha256sum inputs.sha256 job.sbatch revision.txt effective.nml output_policy.txt 
 if [[ -f calibrated.sha256 ]];then
     sha256sum --strict --status -c calibrated.sha256
     sha256sum calibrated.sha256 staged.sha256 >> artifacts.sha256
-    echo "REFERENCE_LEDGER_VERIFIED q" > COMPLETE
+    if [[ $marker == Q_ACCURACY_BUILT ]];then
+        "$py" -IsB accuracy_check.py > force.json
+        sha256sum accuracy_check.py force.json >> artifacts.sha256
+        echo Q_ACCURACY_MEASURED > COMPLETE
+    else
+        echo "REFERENCE_LEDGER_VERIFIED q" > COMPLETE
+    fi
     exit 0
 fi
 echo Q_LEDGER_VERIFIED > COMPLETE
