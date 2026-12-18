@@ -1,4 +1,4 @@
-> **Correction, 2026-12-19:** The original two-model scoring code marginalized the model axis and then compared the stellar-prior axis. All QUMOND-versus-NFW selection rates and thresholds in this historical record are invalid. The generated spectral likelihood arrays remain available for recomputation with the corrected model axis. The endpoint recovery diagnostics are separate from the mislabeled selection statistic.
+> **Correction, 2026-12-19:** The original two-model scoring code marginalized the model axis and then compared the stellar-prior axis. All QUMOND-versus-NFW selection rates and thresholds in this historical record are invalid. The generated spectral likelihood arrays remain available for recomputation with the corrected model axis. The endpoint recovery diagnostics are separate from the mislabeled selection statistic. See the [corrected axis audit](../rar_p2_axis_audit_1778429/README.md).
 
 # Can the spectral data constrain curvature with two free speed parameters?
 

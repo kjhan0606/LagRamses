@@ -1,0 +1,210 @@
+{
+  "axis_order": [
+    "integration",
+    "case",
+    "truth_prior",
+    "truth_model",
+    "fit_prior",
+    "fit_model",
+    "survey"
+  ],
+  "original_bug": "Summed fit_model (axis 5) and compared fit_prior; model selections invalid.",
+  "independent_reduction_verified": true,
+  "old_none_counts_reproduced": true,
+  "conditional_scores": [
+    {
+      "case": "original",
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "draws": 768,
+      "choose_qumond": [
+        451,
+        472,
+        476,
+        474
+      ],
+      "changed_4_to_8": 30,
+      "changed_8_to_16": 18
+    },
+    {
+      "case": "original",
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "draws": 768,
+      "choose_qumond": [
+        125,
+        120,
+        122,
+        119
+      ],
+      "changed_4_to_8": 14,
+      "changed_8_to_16": 9
+    },
+    {
+      "case": "original",
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "draws": 768,
+      "choose_qumond": [
+        492,
+        505,
+        503,
+        506
+      ],
+      "changed_4_to_8": 28,
+      "changed_8_to_16": 13
+    },
+    {
+      "case": "original",
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "draws": 768,
+      "choose_qumond": [
+        105,
+        101,
+        100,
+        104
+      ],
+      "changed_4_to_8": 17,
+      "changed_8_to_16": 18
+    },
+    {
+      "case": "straight",
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "draws": 768,
+      "choose_qumond": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "changed_4_to_8": 0,
+      "changed_8_to_16": 0
+    },
+    {
+      "case": "straight",
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "draws": 768,
+      "choose_qumond": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "changed_4_to_8": 0,
+      "changed_8_to_16": 0
+    },
+    {
+      "case": "straight",
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "draws": 768,
+      "choose_qumond": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "changed_4_to_8": 0,
+      "changed_8_to_16": 0
+    },
+    {
+      "case": "straight",
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "draws": 768,
+      "choose_qumond": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "changed_4_to_8": 0,
+      "changed_8_to_16": 0
+    }
+  ],
+  "exploratory_calibration": {
+    "seed": 20261219,
+    "n_calibration": 384,
+    "n_evaluation": 384,
+    "lower": -23.93760396083593,
+    "upper": 1.7963131076767809,
+    "outcomes": [
+      {
+        "case": "original",
+        "prior": "constant_sfr_broad",
+        "source": "qumond",
+        "total": 384,
+        "qumond": 92,
+        "nfw": 0,
+        "neither": 292
+      },
+      {
+        "case": "original",
+        "prior": "constant_sfr_broad",
+        "source": "nfw",
+        "total": 384,
+        "qumond": 9,
+        "nfw": 0,
+        "neither": 375
+      },
+      {
+        "case": "original",
+        "prior": "broad_formed_mass",
+        "source": "qumond",
+        "total": 384,
+        "qumond": 108,
+        "nfw": 0,
+        "neither": 276
+      },
+      {
+        "case": "original",
+        "prior": "broad_formed_mass",
+        "source": "nfw",
+        "total": 384,
+        "qumond": 5,
+        "nfw": 0,
+        "neither": 379
+      },
+      {
+        "case": "straight",
+        "prior": "constant_sfr_broad",
+        "source": "qumond",
+        "total": 384,
+        "qumond": 0,
+        "nfw": 1,
+        "neither": 383
+      },
+      {
+        "case": "straight",
+        "prior": "constant_sfr_broad",
+        "source": "nfw",
+        "total": 384,
+        "qumond": 0,
+        "nfw": 2,
+        "neither": 382
+      },
+      {
+        "case": "straight",
+        "prior": "broad_formed_mass",
+        "source": "qumond",
+        "total": 384,
+        "qumond": 0,
+        "nfw": 3,
+        "neither": 381
+      },
+      {
+        "case": "straight",
+        "prior": "broad_formed_mass",
+        "source": "nfw",
+        "total": 384,
+        "qumond": 0,
+        "nfw": 4,
+        "neither": 380
+      }
+    ]
+  },
+  "limitations": "Same conditional shared mock library and previously selected procedure; no observed velocities; no general coverage claim."
+}
