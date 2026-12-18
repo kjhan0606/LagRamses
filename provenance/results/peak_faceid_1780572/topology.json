@@ -1,0 +1,24 @@
+{
+  "job": 1780572,
+  "sampled_faces": 2513,
+  "cross_rank_faces": 46,
+  "nodes": "grammar[018-020]",
+  "minimum_cross_node_faces": 15,
+  "maximum_cross_node_faces": 46,
+  "rank_pair_counts": {
+    "0-1": 2,
+    "0-3": 5,
+    "0-7": 4,
+    "1-2": 5,
+    "1-6": 3,
+    "2-3": 1,
+    "2-5": 4,
+    "3-4": 3,
+    "4-5": 5,
+    "4-7": 5,
+    "5-6": 5,
+    "6-7": 4
+  },
+  "assumption": "All three nodes in the eight-task MPI step run at least one task.",
+  "scope": "First fixed-grid step and sampled faces only."
+}

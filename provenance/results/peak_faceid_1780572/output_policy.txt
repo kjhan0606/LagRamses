@@ -1,0 +1,1 @@
+One fixed L8 LCDM step. /gpfs/kjhan/RAR_QUMOND/runs/peak_faceid_1780572/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No snapshots or backups. Budget=1073741824 free=180673704886272.
