@@ -16,10 +16,22 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lcdm_peak_base_tree.sbatch")
 old=$base/runs/lcdm_peak_l13_gate_1772687
-build=$base/builds/g434_sink_popiii_1772756
-(cd "$build"; grep -Fxq SINK_POPIII_BUILD_AND_UNIT_VERIFIED COMPLETE
- grep -Eq '^adaaf201[0-9a-f]{32}$' revision.txt
- sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+mode=${2:-original}
+case "$mode" in
+ original)
+    build=$base/builds/g434_sink_popiii_1772756
+    marker=SINK_POPIII_BUILD_AND_UNIT_VERIFIED
+    expected=adaaf201 ;;
+ merged)
+    build=$base/builds/lcdm_merged_inventory_1772767
+    marker=MERGED_INVENTORY_BUILD_VERIFIED
+    expected=7d29fe97 ;;
+ *) exit 2 ;;
+esac
+(cd "$build"; grep -Fxq "$marker" COMPLETE
+ grep -Eq "^${expected}[0-9a-f]{32}$" revision.txt
+ if [[ "$mode" == original ]]; then sha256sum --strict --status -c inputs.sha256; fi
+ sha256sum --strict --status -c artifacts.sha256)
 (cd "$old"; sha256sum --strict --status -c inputs.sha256)
 (cd "$base/runs/lcdm_g434_twelve_from_1752802/zoom"
  echo '1f5c20e2b12b63a8e786dfc39b476774e948231435401db7dab53a9b5c397c3b  matched.sha256' | sha256sum --strict --status -c -
@@ -57,6 +69,7 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.d
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
 export RAR_BASE_TREE_AUDIT=1
+if [[ "$mode" == merged ]]; then export RAR_MERGED_AGN_INVENTORY=1; fi
 srun --mpi=pmi2 --cpu-bind=cores ./ramses_final3d effective.nml </dev/null > run.log 2>&1
 test -z "$(find . -maxdepth 1 \( -name 'output_[0-9]*' -o -name 'backup_[0-9]*' \) -print -quit)"
 for marker in 'IC/namelist omega_b consistent' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
@@ -66,9 +79,15 @@ grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 run.log
 mkdir base
 for f in base_tree_audit_rank*.txt; do ln -s "../$f" "base/${f/base_tree/sink_tree}"; done
 env -u LD_LIBRARY_PATH "$py" -B g434_sink_tree_summary.py . --ranks 8 --expected-cdm 49953121 > tree_summary.json
-env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_base_tree.py > summary.json
+env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_base_tree.py "$mode" > base_summary.json
+if [[ "$mode" == merged ]]; then
+    total=$(env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_l13_gate.py audit)
+    test "$total" = 49953121
+else
+    cp base_summary.json summary.json
+fi
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . | cut -f1)" -lt "$budget"
-sha256sum inputs.sha256 summary.json tree_summary.json effective.nml output_policy.txt *_tree_audit_rank*.txt > artifacts.sha256
+sha256sum inputs.sha256 base_summary.json summary.json tree_summary.json effective.nml output_policy.txt *_tree_audit_rank*.txt > artifacts.sha256
 sha256sum run.log > log.sha256
-echo BASE_TREE_DIAGNOSTIC_ONLY > COMPLETE
+echo "BASE_TREE_DIAGNOSTIC_$mode" > COMPLETE
