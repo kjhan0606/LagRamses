@@ -1,0 +1,14 @@
+{
+  "sampled_faces": 2513,
+  "copies": 5026,
+  "cross_rank_faces": 46,
+  "periodic_faces_by_axis": [
+    7,
+    10,
+    6
+  ],
+  "bitwise_equal_words_per_copy": 19,
+  "sampling_stride": 10007,
+  "negative_controls": "missing and modified copies rejected",
+  "scope": "Sampled inter-oct faces at the first fixed-grid step only."
+}
