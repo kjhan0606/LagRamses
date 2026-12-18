@@ -100,7 +100,7 @@ def diagnostic_rows(key, model, angles, field, centre):
                            centre_x_ms2=float(centre[0]), centre_y_ms2=float(centre[1]))
 
 
-def run(root, inputs, parent, co_file, out, spatial):
+def run(root, inputs, parent, co_file, out, spatial, extension=False):
     result, = json.loads(parent.read_text())
     target, = (r for r in read(inputs / "targets.csv") if r["id"] == "J0331-51")
     photo, = (r for r in read(inputs / "photometry.csv") if r["object"] == "IC1954")
@@ -129,6 +129,21 @@ def run(root, inputs, parent, co_file, out, spatial):
         raise ValueError("Lost pre-existing common coverage")
     index = np.flatnonzero(common)
     rows, matched, diagnostics = [], [], []
+    extra_rows = []
+    if extension:
+        # Exploratory radial sampling, separate from the registered three-ring result.
+        angular = np.arange(40., 137., 16.)
+        anchors = np.array([0, 2, 4])
+        np.testing.assert_array_equal(angular[anchors], RADII)
+        covered = np.logical_and.reduce([
+            ray_support(support, wcs, origin, g["q"] + dq, g["pa_deg"] + dp, radii=angular)
+            for origin, g, dq, dp in product(centres.values(), geometries.values(),
+                                             (-.05, 0., .05), (-5., 0., 5.))])
+        covered &= covered[:, ::-1].copy()
+        np.testing.assert_array_equal(covered[anchors].all(axis=0), common)
+        print("Symmetric opposing pairs", covered.sum(axis=1), "major axis", covered[:, 5], flush=True)
+        print("40,72,104,136", covered[::2].all(axis=0), "all seven", covered.all(axis=0), flush=True)
+
     setups = ([(mesh, 1., box) for mesh, box in SPATIAL_CASES] if spatial
               else [(mesh, alpha, 1.) for mesh, alpha in MESH_CO_CASES])
     out.mkdir()
@@ -146,7 +161,22 @@ def run(root, inputs, parent, co_file, out, spatial):
             with TemporaryDirectory(dir=out) as scratch:
                 packed = Path(scratch) / "disc.dat.gz"
                 write_map(packed, stellar_grid, gas, size=SIZE, pitch=PITCH)
-                samples = force_fields(packed, mesh, (star_mass.sum(), gas.sum()), radii, box)
+                samples = force_fields(packed, mesh, (star_mass.sum(), gas.sum()),
+                                       angular * scale if extension else radii, box)
+            if extension:
+                for model, (field, centre_force) in zip(("newton", "qumond"), samples, strict=True):
+                    adjusted = relative(field, centre_force)[0]
+                    assert np.isfinite(adjusted).all()
+                    for ring, radius in enumerate(angular):
+                        for pair in range(len(PHI)):
+                            rays = RAYS[:, pair]
+                            pair_mean = adjusted[ring, rays].mean()
+                            np.testing.assert_allclose(pair_mean, field[0, ring, rays].mean(),
+                                                       rtol=1e-11, atol=1e-24)
+                            extra_rows.append(dict(**key, model=model, radius_arcsec=int(radius),
+                                radius_kpc=float(radius * scale), pair=pair, covered=int(covered[ring, pair]),
+                                plus_ms2=float(adjusted[ring, rays[0]]), minus_ms2=float(adjusted[ring, rays[1]])))
+                samples = tuple((field[:, anchors, :], acc) for field, acc in samples)
             newton, qumond = (relative(*sampled)[0] for sampled in samples)
             if spatial:
                 for model, (field, centre_force) in zip(("newton", "qumond"), samples, strict=True):
@@ -170,6 +200,8 @@ def run(root, inputs, parent, co_file, out, spatial):
                                     inward_at_all_samples=inward, max_baryon_mismatch_dex=dex,
                                     pass_003=inward and dex <= .03, pass_005=inward and dex <= .05))
             print(key, flush=True)
+    if extension:
+        write_csv(out / "radial_samples.csv", extra_rows)
     write_csv(out / "predictions.csv", rows)
     write_csv(out / "matching.csv", matched)
     if spatial:
@@ -186,4 +218,5 @@ if __name__ == "__main__":
     for operand in ("root", "inputs", "parent", "co_file", "out"):
         parser.add_argument(operand, type=Path)
     parser.add_argument("--spatial", action="store_true")
+    parser.add_argument("--extension", action="store_true")
     run(**vars(parser.parse_args()))

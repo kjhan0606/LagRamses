@@ -17,6 +17,7 @@ mode=${2:-baseline}
 case "$mode" in
     baseline) options=() ;;
     spatial) options=(--spatial) ;;
+    extension) options=(--extension) ;;
     *) exit 2 ;;
 esac
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/ic1954_blind.sbatch")
@@ -43,6 +44,14 @@ sha256sum revision.txt mode.txt output_policy.txt job.sbatch "$inputs/"*.csv "$i
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/ic1954_blind.py \
     "$data" "$inputs" "$parent/light.json" "$data/dr3_co/ic1954_12m+7m+tp_co21_broad_mom0.fits" predictions "${options[@]}"
+if [[ $mode == extension ]]; then
+    prior=provenance/results/ic1954_blind_1765710_1765715/force/predictions
+    git -C "$repo" archive "$rev" "$prior" | tar -xf -
+    for f in predictions.csv matching.csv report.json; do
+        cmp "predictions/$f" "$prior/$f"
+        sha256sum "$prior/$f" >> inputs.sha256
+    done
+fi
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 predictions/* > artifacts.sha256
 printf 'IC1954_BLIND_PREDICTIONS_COMPLETE\n' > COMPLETE
