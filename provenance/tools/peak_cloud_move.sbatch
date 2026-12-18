@@ -15,7 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_cloud_move.sbatch")
-root=$base/runs/peak_cloud_move_v1
+root=$base/runs/peak_cloud_move_v2
 build=$base/builds/peak_cloud_build_1777028
 prior=$base/runs/peak_dual_restart_1776522
 cd "$root"
@@ -42,7 +42,7 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.d
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
-export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.05
+export RAR_QUMOND_EVOLVE_DT=0.05
 export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1 RAR_QUMOND_FFT_PRECOND=1
 export RAR_AGN_COMMIT_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.0625

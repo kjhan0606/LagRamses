@@ -4,7 +4,7 @@
  pic=.true.
  poisson=.true.
  static=.false.
- sink=.true.
+ sink=.false.
  gpu_sink=.false.
  rt=.false.
  radiation_transport='none'
@@ -69,10 +69,10 @@
  riemann='llf'
 /
 &PHYSICS_PARAMS
- sink_AGN=.true.
- agn=.true.
- smbh=.true.
- bondi=.true.
+ sink_AGN=.false.
+ agn=.false.
+ smbh=.false.
+ bondi=.false.
  spin_bh=.false.
  mad_jet=.false.
  drag=.false.
@@ -128,7 +128,7 @@
 /
 
 &SINK_PARAMS
- create_sinks=.true.
+ create_sinks=.false.
  nsinkmax=8
  accretion_scheme='bondi'
  eddington_limit=.true.
