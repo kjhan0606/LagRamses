@@ -25,8 +25,16 @@ for model in ('q','n'):
     u=physical_units(path,a,meta['boxlen_ini'],meta['h0'],meta['omega_m'])
     length=u.box_kpc*M_PER_KPC
     accel=length/u.time_seconds**2
-    rhs=1.5*a*meta['omega_m']*meta['gas_mass_code']*(d-d.mean())
-    gn,gq,en,eq=forces(rhs,1.2e-10/accel)
+    # Match peak_epoch_sites and peak_parent_tidal operation order.
+    # Rounded text units agree physically but can change the last digits
+    # in the difference of two nearly cancelling first moments.
+    rhs=(d-d.mean())*1.5*meta['omega_m']*a*meta['gas_mass_code']
+    h0=meta['h0']
+    code_time=a**2*3.08e24/(h0*1e5)
+    code_length=a*(meta['boxlen_ini']/(h0/100))*3.08e24
+    a0=1.2e-8*code_time**2/code_length
+    np.testing.assert_allclose(a0,1.2e-10/accel,rtol=1e-12,atol=0)
+    gn,gq,en,eq=forces(rhs,a0)
     rms=np.linalg.norm(gq if model=='q' else gn)/np.sqrt(d.size)
     report[model]=dict(residual=[en,eq],rms=rms,logged=old['final_rms_force'],kpc=u.box_kpc/256)
     np.testing.assert_allclose(rms,old['final_rms_force'],rtol=1e-6,atol=0)
@@ -43,7 +51,11 @@ for s,bank in fields.items():
     old=np.load(f'prior/torque_{s}.npz',allow_pickle=False)
     np.testing.assert_array_equal(coords,old['coords'][:len(coords)])
     for key,ref in [('qq','q'),('nq','qb')]:
-        np.testing.assert_allclose(bank[key],old[ref][:len(coords)],rtol=1e-7,atol=1e-11)
+        previous=old[ref][:len(coords)]
+        diff=np.linalg.norm(bank[key]-previous)/np.linalg.norm(previous)
+        report[f'replay_{key}_{s}']=diff
+        assert diff<1.e-10
+        np.testing.assert_allclose(bank[key],previous,rtol=1e-7,atol=1e-11)
     np.savez(f'control_{s}.npz',coords=coords,**bank)
     i=0
     for label,xyz in sites.items():
