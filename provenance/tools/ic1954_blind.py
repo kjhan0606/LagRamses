@@ -193,10 +193,10 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_fr
                         for j in index:
                             a,b=acc[:,RAYS[:,j]].T
                             inp=(a>0)&(b>0)
-                            matched=np.where(inp,abs(a-b)<=np.tanh(np.log(10)*.05/2)*(a+b),False)
+                            within_005=np.where(inp,abs(a-b)<=np.tanh(np.log(10)*.05/2)*(a+b),False)
                             frames.append(dict(**key,model=model,frame=label,pair=int(j),
                                 ax=vec[0],ay=vec[1],outward=int((a<=0).sum()+(b<=0).sum()),
-                                match_005=int(matched.all()),match_003=int((inp&(abs(a-b)<=
+                                match_005=int(within_005.all()),match_003=int((inp&(abs(a-b)<=
                                 np.tanh(np.log(10)*.03/2)*(a+b))).all())))
                 write_csv(out / "frames.tmp",frames)
                 (out / "frames.tmp").replace(out / "frames.csv")
