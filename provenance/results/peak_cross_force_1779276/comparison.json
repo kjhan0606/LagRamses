@@ -1,0 +1,34 @@
+{
+  "binary": "0d79f72b8f7f231dbcd88c0b84fd4bb070cbe17cd685f818cb083a220136ece4",
+  "times": [
+    -76.8464181093036,
+    -76.8364181093036,
+    -76.8364181093036
+  ],
+  "cases": {
+    "original": {
+      "run": "peak_dual_l14_1776485",
+      "initial": 6.229444434484808e-07,
+      "final": 6.232858603088944e-07,
+      "gas_mass": 1.00000002426295,
+      "energy": 3.668175632496942e-12
+    },
+    "cross": {
+      "run": "peak_cross_gas_step_1779192",
+      "initial": 1.889183320162811e-06,
+      "final": 1.890729516370489e-06,
+      "gas_mass": 1.00000002426127,
+      "energy": 1.23944461167332e-09
+    },
+    "newton": {
+      "run": "peak_cross_gas_newton_1779229",
+      "initial": 5.209399767816913e-07,
+      "final": 5.214227884006055e-07,
+      "gas_mass": 1.00000002426127,
+      "energy": 1.238771374101926e-09
+    }
+  },
+  "initial_volume_rms_Q_over_N": 3.626489431342885,
+  "initial_volume_rms_Q_exchanged_over_original": 3.0326674232853184,
+  "final_energy_fraction_Q_minus_N": 0.0005434720122445508
+}
