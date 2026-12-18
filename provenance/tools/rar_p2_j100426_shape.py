@@ -22,6 +22,7 @@ print('CMB redshift, distance p16/50/84 Mpc',zcmb,w.quantiles(da))
 speed=[]
 shape=[]
 library={}
+circular={}
 def quant(row,key,v):
     row.update({key+'_'+k:x for k,x in zip(['p16','p50','p84'],w.quantiles(v),strict=True)})
 for prior in w.PRIORS:
@@ -44,6 +45,7 @@ for prior in w.PRIORS:
         info=dict(prior=prior,mesh=mesh,box=box,height=height)
         fine=(mesh,box)==(512,32)
         if fine:
+            circular[prior]=np.stack([q,n])
             print('fraction outside R200',np.mean(radius[:,-1]>r200))
             for j,x in enumerate(field('radius_arcsec')):
                 item=dict(**info,arcsec=x)
