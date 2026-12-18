@@ -30,14 +30,24 @@ cmp fine/effective.nml <(sed 's/^ nstepmax=800$/ nstepmax=1600/' coarse/effectiv
 for f in coarse/ic8/ic_*;do cmp "$f" "fine/ic8/${f##*/}";done
 case "$2" in
     reference) ;;
-    score)
+    score|paired)
         bands=$base/analysis/peak_growth_bands_1779497
         (cd "$bands";grep -Fxq "GROWTH_BANDS_VERIFIED both" COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
         cp "$bands"/{bands.csv,retry.json} .
         ln -s "$base/runs/peak_long_retry_1778502" long
         (cd long;grep -Fxq LONG_REPLAY_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
         cmp long/effective.nml coarse/effective.nml
-        sha256sum bands.csv retry.json long/artifacts.sha256 >>inputs.sha256 ;;
+        sha256sum bands.csv retry.json long/artifacts.sha256 >>inputs.sha256
+        if [[ $2 == paired ]];then
+            [[ $3 =~ ^[0-9]+$ ]]
+            ln -s "$base/runs/peak_long_retry_$3" refined
+            (cd refined;grep -Fxq LONG_FINE_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+            cmp refined/ramses_final3d long/ramses_final3d
+            cmp refined/effective.nml fine/effective.nml
+            for f in long/ic8/ic_*;do cmp "$f" "refined/ic8/${f##*/}";done
+            cp refined/checks.json refined_retry.json
+            sha256sum refined_retry.json refined/artifacts.sha256 >>inputs.sha256
+        fi ;;
     *) exit 2 ;;
 esac
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
@@ -45,4 +55,5 @@ env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bi
 sha256sum --strict --status -c inputs.sha256
 sha256sum revision.txt job.sbatch inputs.sha256 timing.csv >artifacts.sha256
 if [[ $2 == score ]];then sha256sum retry.json >>artifacts.sha256;fi
+if [[ $2 == paired ]];then sha256sum retry.json refined_retry.json paired.csv >>artifacts.sha256;fi
 echo "GROWTH_TIME_VERIFIED $2" > COMPLETE

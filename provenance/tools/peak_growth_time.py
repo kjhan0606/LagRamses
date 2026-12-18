@@ -61,3 +61,27 @@ with open("timing.csv","x") as f:
                 np.testing.assert_allclose(sa[i],prior[name,key],rtol=0,atol=1.e-12)
                 extra=[sa[i],sb[i],sb[i]-sa[i],err[i]/ra[i]]
             w.writerow([name,key,ca[i],cb[i],err[i]/ca[i],*extra])
+
+if Path("refined").exists():
+    assert long is not None
+    refined = read("refined",1242)
+    with open("timing.csv") as source:
+        control = {(row["filter"],row["lower_mode"]):float(row["score_fine"]) for row in csv.DictReader(source)}
+    with open("paired.csv","x") as f:
+        writer = csv.writer(f,lineterminator="\n")
+        writer.writerow("filter lower_mode long_relative_change coarse_score full_only_score long_only_score paired_score paired_delta".split())
+        for name,factor in [("raw",weights),("one_cell",weights*np.exp(-(2*np.pi/n)**2*r2))]:
+            def power(field):
+                v = np.bincount(band,weights=factor*abs(field)**2)
+                return np.r_[v,v.sum()]
+            relative = np.sqrt(power(long-refined)/power(long))
+            coarse_power, fine_power = power(a), power(b)
+            old = 1-power(a-long)/coarse_power
+            first = 1-power(b-long)/fine_power
+            second = 1-power(a-refined)/coarse_power
+            both = 1-power(b-refined)/fine_power
+            for i,key in enumerate(("4","8","16","32","64","96","all")):
+                np.testing.assert_allclose([old[i],first[i]],[prior[name,key],control[name,key]],atol=1e-12,rtol=0)
+                row = [relative[i],old[i],first[i],second[i],both[i],both[i]-old[i]]
+                assert np.isfinite(row).all()
+                writer.writerow([name,key,*row])
