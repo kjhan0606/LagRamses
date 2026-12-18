@@ -58,12 +58,24 @@ contains
     if(.not.ieee_is_finite(fourpi).or.fourpi<=0d0)call fail('invalid Poisson coefficient')
     volume=composite_global_sum(exchange,sum(mesh%volume))
     allocate(rhs(mesh%n))
-    rhs=fourpi*(density-composite_global_sum(exchange,sum(density*mesh%volume))/volume)
-    ! For a weak contrast the rounding error in the background mean
-    ! can exceed the periodic compatibility tolerance relative to the
-    ! contrast. Remove the remaining constant at the RHS scale, just
-    ! as for the combined source below. Keep the solver checks intact.
-    rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
+    ! A spatially constant density has exactly zero periodic source.
+    ! Two successive reductions can leave a tiny constant that fails the
+    ! relative compatibility check. Require exact agreement across ranks.
+    block
+      real(dp) :: lo,hi
+      lo=composite_global_extreme(exchange,minval(density),minimum=.true.)
+      hi=composite_global_extreme(exchange,maxval(density),minimum=.false.)
+      if(lo==hi)then
+         rhs=0d0
+      else
+         rhs=fourpi*(density-composite_global_sum(exchange,sum(density*mesh%volume))/volume)
+         ! For a weak contrast the rounding error in the background mean
+         ! can exceed the periodic compatibility tolerance relative to the
+         ! contrast. Remove the remaining constant at the RHS scale, just
+         ! as for the combined source below. Keep the solver checks intact.
+         rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
+      endif
+    end block
     call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr,fft_base,exchange)
     if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
     if(ierr/=0)call fail('Newtonian solve did not converge')

@@ -25,12 +25,44 @@ echo "$rev" > revision.txt
 prior=$base/runs/qumond_g434_sources_1764616
 grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED "$prior/COMPLETE"
 grep -Fxq f0bb483b961f4244e21678eda101d351d14133b2 "$prior/revision.txt"
-cp "$prior/ramses_final3d" .
-echo 'e2aaca51c3b2d275f1e99617ce53e96099bf045060550e9f5946583a504b8286  ramses_final3d' | sha256sum -c -
 git -C "$repo" archive "$rev" -- tests/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,qumond_cosmo_step.nml.in} provenance/tools/g434_transport_probe.py | tar -xf -
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+reference=$base/builds/qumond_g434_fft_1764118
+original=$base/builds/paired_fft_1760792/source
+restart=$base/runs/rar_hilbert_restore_1763964
+verified=$base/runs/qumond_mpi_stellar_1763434
+(cd "$reference";grep -Fxq G434_ADAPTIVE_MPI_FFT_RELINK_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 reference_objects.sha256)
+cmp "$reference/ramses_final3d" "$prior/ramses_final3d"
+git -C "$repo" show "$rev:patch/lagRamses/qumond_composite_runtime.f90" > current.f90
+git -C "$repo" show dc1f2173e99278085301d8cc63d55900778cd057:patch/lagRamses/qumond_composite_runtime.f90 > donor.f90
+cmp donor.f90 "$restart/patch/lagRamses/qumond_composite_runtime.f90"
+/home/kjhan/miniconda3/bin/python -B - "$reference" "$original" "$restart" "$verified" <<'PYBUILD' > build.log 2>&1
+from pathlib import Path
+import shlex, subprocess, sys
+reference,original,restart,verified = map(Path,sys.argv[1:])
+donor = Path('donor.f90').read_text()
+current = Path('current.f90').read_text()
+start = '    allocate(rhs(mesh%n))'
+end = '    call composite_solve(mesh,rhs,pn'
+assert current.count(start)==donor.count(start)==1
+Path('qumond_composite_runtime.f90').write_text(donor[:donor.index(start)]+
+    current[current.index(start):current.index(end)]+donor[donor.index(end):])
+obj='qumond_composite_runtime.o'
+cmd=shlex.split(next(l for l in (original.parent/'make.log').read_text().splitlines()
+                     if l.startswith('mpiifx ') and l.endswith(' -o '+obj)))
+cmd[cmd.index('-I../patch/lagRamses')]=f'-I{restart}/patch/lagRamses'
+cmd[1:1]=[f'-I{restart}',f'-I{verified}',f'-I{original}/bin']
+cmd[cmd.index('-c')+1]='qumond_composite_runtime.f90'
+link=shlex.split(next(l for l in (reference/'build.log').read_text().splitlines()
+                      if l.startswith('mpiifx ') and ' -o ramses_final3d ' in l))
+link=[obj if Path(a).name==obj else str(reference/a) if a.endswith('.o') else a for a in link]
+assert link.count(obj)==1
+for args in (cmd,link):
+    print(shlex.join(args),flush=True)
+    subprocess.run(args,check=True)
+PYBUILD
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 while IFS= read -r key; do unset "$key";done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
@@ -39,7 +71,7 @@ python=(env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests" /home/k
 "${python[@]}" prepare
 echo "Newtonian gas diagnostic, L3-L5, 1 step, no stars, sinks, cooling, metals, dust or RT.
 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, zero dumps, zero backups, 0 bytes. free_bytes=$free" > output_policy.txt
-sha256sum job.sbatch revision.txt ramses_final3d tests/* provenance/tools/*.py */effective.nml */ic?/ic_* > inputs.sha256
+sha256sum *.f90 build.log job.sbatch revision.txt ramses_final3d tests/* provenance/tools/*.py */effective.nml */ic?/ic_* > inputs.sha256
 for name in constant sine boost reverse linear flat;do
     (cd "$name"
      echo "$PWD/effective.nml" >> "$out/output_policy.txt"
