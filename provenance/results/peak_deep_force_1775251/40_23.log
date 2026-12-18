@@ -1,0 +1,5 @@
+ MESH          23       29520       13824
+ N_STATUS           0         499  9.997909695009149E-010
+ RAR_QUMOND_FFT_PRECOND_V1       29520         499
+ Q_STATUS           2        1200  7.276574163090939E-002
+ QUMOND composite publication failed: QUMOND solve did not converge
