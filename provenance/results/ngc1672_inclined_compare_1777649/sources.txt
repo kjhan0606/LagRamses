@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/analysis/ngc1672_outer_gas_1777303
+/gpfs/kjhan/RAR_QUMOND/analysis/ngc1672_inclined_field_1777637
+/gpfs/kjhan/RAR_QUMOND/analysis/ngc1672_inclined_field_1777638

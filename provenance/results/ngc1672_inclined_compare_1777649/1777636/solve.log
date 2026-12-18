@@ -1,0 +1,5 @@
+global inclination offset deg 0.0
+grid 384 192.0
+directional audit 384 0 nonpositive raw/relative 0 0 min relative 1.337416037520066e-12 indices []
+directional audit 384 1 nonpositive raw/relative 0 0 min relative 5.299046422126608e-11 indices []
+384 measured 0.0 0.009151648473601344
