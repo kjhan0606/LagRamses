@@ -1,0 +1,1 @@
+Compact LCDM L14 zoom to z~49 /gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_lepoch_1776336/effective.nml nstepmax=160 noutput=1 aout=0.02000715729523397 tout=1e100 foutput=fbackup=1e9. One 16-22 GiB dump, no backups, budget=42949672960 free=183775879233536

@@ -1,0 +1,26 @@
+{
+  "mode": "zoom",
+  "aexp": 0.020007157295234133,
+  "centre": [
+    0.501953125,
+    0.501953125,
+    0.501953125
+  ],
+  "total_fine": 31772728,
+  "fine_strictly_inside": 24031304,
+  "fits": true,
+  "proper_kpc": {
+    "r_count": 10.510797293573932,
+    "r_coarse_particle": 31.2799664670332,
+    "r_coarse_leaf": 31.857842391001494,
+    "r_clear": 31.2799664670332
+  },
+  "comoving_mpc_h": {
+    "r_count": 0.35452934243341216,
+    "r_coarse_particle": 1.0550737145008438,
+    "r_coarse_leaf": 1.074565477647854,
+    "r_clear": 1.0550737145008438
+  },
+  "limiting_particle_level": 13,
+  "limiting_leaf_level": 13
+}

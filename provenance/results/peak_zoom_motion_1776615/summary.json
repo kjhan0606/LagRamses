@@ -1,0 +1,96 @@
+{
+  "mode": "zoom",
+  "counts": {
+    "10": 160,
+    "11": 21619,
+    "12": 258022,
+    "13": 996513,
+    "14": 31161208
+  },
+  "2": {
+    "full": {
+      "internal_rms_kms": 15.460624604698522,
+      "specific_j_kpc_kms": 2.1394173301239583,
+      "rotation_fraction": 8.352631435585873e-05,
+      "inward_kms": 13.072292231555037,
+      "homologous_fraction": 0.7149067956222556,
+      "remaining_fraction": 0.2850096780633886,
+      "j_vector": [
+        0.10446208354534647,
+        0.8197863008665429,
+        1.9733587120560827
+      ]
+    },
+    "centroid": {
+      "internal_rms_kms": 14.215888056392155,
+      "specific_j_kpc_kms": 2.1611382675635875,
+      "rotation_fraction": 0.00011165583928973302,
+      "inward_kms": 12.5238446849449,
+      "homologous_fraction": 0.7761172858226525,
+      "remaining_fraction": 0.22377105833805777,
+      "j_vector": [
+        0.11696649378652069,
+        0.8123898419851088,
+        1.999214894777058
+      ]
+    },
+    "internal_j_vector": [
+      -0.012504410241174213,
+      0.0073964588814341425,
+      -0.02585618272097534
+    ],
+    "internal_j_norm": 0.029658220856362782,
+    "internal_kinetic_fraction": 0.15453833751480076,
+    "parent": {
+      "internal_rms_kms": 15.358142514761743,
+      "specific_j_kpc_kms": 2.287690193759163,
+      "rotation_fraction": 0.00010622923673290645,
+      "inward_kms": 13.392442452805126,
+      "homologous_fraction": 0.7604001453847014,
+      "remaining_fraction": 0.23949362537856547
+    }
+  },
+  "4": {
+    "full": {
+      "internal_rms_kms": 19.59327230957769,
+      "specific_j_kpc_kms": 5.520151553473504,
+      "rotation_fraction": 9.42506584209099e-05,
+      "inward_kms": 12.524986644581793,
+      "homologous_fraction": 0.4086397351498403,
+      "remaining_fraction": 0.5912660141917387,
+      "j_vector": [
+        3.1323325734392924,
+        3.0365130909081923,
+        -3.3823296810675174
+      ]
+    },
+    "centroid": {
+      "internal_rms_kms": 18.832973385669607,
+      "specific_j_kpc_kms": 5.5270511670200095,
+      "rotation_fraction": 0.00010504002143531987,
+      "inward_kms": 12.416909068365031,
+      "homologous_fraction": 0.4346995754797646,
+      "remaining_fraction": 0.5651953844988,
+      "j_vector": [
+        3.122457229023503,
+        3.0509149001576183,
+        -3.389760128353089
+      ]
+    },
+    "internal_j_vector": [
+      0.0098753444157893,
+      -0.014401809249426023,
+      0.007430447285571518
+    ],
+    "internal_j_norm": 0.018977515218040822,
+    "internal_kinetic_fraction": 0.07610240511644444,
+    "parent": {
+      "internal_rms_kms": 19.28939278297702,
+      "specific_j_kpc_kms": 5.018798488714633,
+      "rotation_fraction": 8.264361818305138e-05,
+      "inward_kms": 12.734164762489046,
+      "homologous_fraction": 0.43581664826301836,
+      "remaining_fraction": 0.5641007081187991
+    }
+  }
+}
