@@ -1,0 +1,1 @@
+Read one snapshot on L8. Tables only, no snapshots or backups.
