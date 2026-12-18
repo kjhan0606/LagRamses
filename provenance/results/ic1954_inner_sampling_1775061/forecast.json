@@ -1,0 +1,1204 @@
+{
+  "support": [
+    11,
+    11,
+    11,
+    11,
+    9,
+    5,
+    0
+  ],
+  "coverage": {
+    "original": {
+      "pair_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "passes": true
+    },
+    "outer": {
+      "pair_indices": [],
+      "passes": false
+    },
+    "seven": {
+      "pair_indices": [],
+      "passes": false
+    },
+    "interior": {
+      "pair_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "passes": true
+    }
+  },
+  "verified_original_rows": 400,
+  "rows": [
+    {
+      "halo": "nfw",
+      "scope": "pooled",
+      "adjacent_correlation": 0.0,
+      "rings": 3,
+      "grid_distance_kms": 0.2617449405944514,
+      "feasible_distance_kms": 0.2617449405944514,
+      "oracle_power_sigma1": 0.08331577132269707,
+      "sigma_for_power90_kms": 0.08944248092014781,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        2.0
+      ],
+      "halo_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        6.339413735190189,
+        0.7482350123362748
+      ],
+      "residual_kms": [
+        -0.10685692453525064,
+        0.21371384907050306,
+        -0.10685692453524709
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "geometry",
+      "adjacent_correlation": 0.0,
+      "rings": 3,
+      "grid_distance_kms": 1.1678466959647427,
+      "feasible_distance_kms": 1.1678466959647427,
+      "oracle_power_sigma1": 0.31667859309208357,
+      "sigma_for_power90_kms": 0.39907211036918294,
+      "q_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        -7.6228543008456215,
+        3.00243821032403
+      ],
+      "residual_kms": [
+        -0.47677141715148164,
+        0.9535428343029517,
+        -0.4767714171514825
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "identical",
+      "adjacent_correlation": 0.0,
+      "rings": 3,
+      "grid_distance_kms": 1.4077915673641783,
+      "feasible_distance_kms": 1.4077915673641783,
+      "oracle_power_sigma1": 0.4063043227609344,
+      "sigma_for_power90_kms": 0.48106515494643615,
+      "q_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        -0.07320869078818044,
+        2.2575589900896142
+      ],
+      "residual_kms": [
+        -0.5747285007058673,
+        1.1494570014117365,
+        -0.5747285007058682
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "nominal_identical",
+      "adjacent_correlation": 0.0,
+      "rings": 3,
+      "grid_distance_kms": 1.4908867333451514,
+      "feasible_distance_kms": 1.4908867333451514,
+      "oracle_power_sigma1": 0.43881791967589756,
+      "sigma_for_power90_kms": 0.5094601175421993,
+      "q_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        1.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        1.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        0.41562158158073564,
+        2.269138213604759
+      ],
+      "residual_kms": [
+        -0.6086519601634119,
+        1.2173039203268239,
+        -0.6086519601634084
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "pooled",
+      "adjacent_correlation": 0.0,
+      "rings": 5,
+      "grid_distance_kms": 1.3517262897230058,
+      "feasible_distance_kms": 1.351726289723006,
+      "oracle_power_sigma1": 0.3847124109856358,
+      "sigma_for_power90_kms": 0.4619067425075382,
+      "q_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        -8.32510514496782,
+        3.1369689451119505
+      ],
+      "residual_kms": [
+        -0.547307106541143,
+        0.040866302630291784,
+        0.7559656827480428,
+        0.5546981527775667,
+        -0.8042230316147734
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "geometry",
+      "adjacent_correlation": 0.0,
+      "rings": 5,
+      "grid_distance_kms": 1.547243466157172,
+      "feasible_distance_kms": 1.5472434661571712,
+      "oracle_power_sigma1": 0.46112092794596954,
+      "sigma_for_power90_kms": 0.5287181249283708,
+      "q_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        -0.11
+      ],
+      "added_offset_slope": [
+        -2.965938270576087,
+        4.122103424629659
+      ],
+      "residual_kms": [
+        -0.33578789484976745,
+        -0.4249577671932663,
+        1.0075955346265193,
+        0.6028338117257803,
+        -0.8496836843092872
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "identical",
+      "adjacent_correlation": 0.0,
+      "rings": 5,
+      "grid_distance_kms": 1.637583234103807,
+      "feasible_distance_kms": 1.6375832341038081,
+      "oracle_power_sigma1": 0.4970995584501803,
+      "sigma_for_power90_kms": 0.5595886852247669,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        2.44230972577734,
+        1.6506693155552734
+      ],
+      "residual_kms": [
+        -0.7600694344884449,
+        0.16309070869678344,
+        1.0852046855787414,
+        0.3805962407059358,
+        -0.8688222004930211
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "nominal_identical",
+      "adjacent_correlation": 0.0,
+      "rings": 5,
+      "grid_distance_kms": 1.6666633795251253,
+      "feasible_distance_kms": 1.6666633795251253,
+      "oracle_power_sigma1": 0.5087001426952488,
+      "sigma_for_power90_kms": 0.5695258413970854,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        2.8336080742900505,
+        1.6855537394853033
+      ],
+      "residual_kms": [
+        -0.7842046137122685,
+        0.18763449984979275,
+        1.0926564377949504,
+        0.3886020797097842,
+        -0.8846884036422651
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "pooled",
+      "adjacent_correlation": 0.5,
+      "rings": 3,
+      "grid_distance_kms": 0.3156762759002403,
+      "feasible_distance_kms": 0.3156762759002403,
+      "oracle_power_sigma1": 0.09189473275509824,
+      "sigma_for_power90_kms": 0.10787169073841915,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        2.0
+      ],
+      "halo_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        6.319985203456506,
+        0.7482350123362755
+      ],
+      "residual_kms": [
+        -0.08742839280156822,
+        0.2331423808041837,
+        -0.08742839280156822
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "geometry",
+      "adjacent_correlation": 0.5,
+      "rings": 3,
+      "grid_distance_kms": 1.4084761102441137,
+      "feasible_distance_kms": 1.4084761102441137,
+      "oracle_power_sigma1": 0.40656987049298343,
+      "sigma_for_power90_kms": 0.48129907432359237,
+      "q_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        -7.70954001305499,
+        3.0024382103240312
+      ],
+      "residual_kms": [
+        -0.39008570494211625,
+        1.0402285465123144,
+        -0.3900857049421198
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "identical",
+      "adjacent_correlation": 0.5,
+      "rings": 3,
+      "grid_distance_kms": 1.6978605134448435,
+      "feasible_distance_kms": 1.6978605134448435,
+      "oracle_power_sigma1": 0.5211367895994405,
+      "sigma_for_power90_kms": 0.5801864067896408,
+      "q_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        -0.17770478182560814,
+        2.2575589900896134
+      ],
+      "residual_kms": [
+        -0.47023240966843805,
+        1.253953092449171,
+        -0.4702324096684336
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "nominal_identical",
+      "adjacent_correlation": 0.5,
+      "rings": 3,
+      "grid_distance_kms": 1.7980770543361837,
+      "feasible_distance_kms": 1.7980770543361837,
+      "oracle_power_sigma1": 0.5608889582841468,
+      "sigma_for_power90_kms": 0.6144320201955755,
+      "q_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        1.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        1.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        0.3049575888237526,
+        2.269138213604759
+      ],
+      "residual_kms": [
+        -0.4979879674064289,
+        1.327967913083807,
+        -0.49798796740642537
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "pooled",
+      "adjacent_correlation": 0.5,
+      "rings": 5,
+      "grid_distance_kms": 1.628997448991139,
+      "feasible_distance_kms": 1.6289974489911405,
+      "oracle_power_sigma1": 0.49367456526225684,
+      "sigma_for_power90_kms": 0.5566547835440689,
+      "q_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        -8.34031600778527,
+        3.0971607168163477
+      ],
+      "residual_kms": [
+        -0.4332824263876791,
+        0.19441650971816138,
+        0.9490414167703172,
+        0.7872994137342477,
+        -0.5320962437236911
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "geometry",
+      "adjacent_correlation": 0.5,
+      "rings": 5,
+      "grid_distance_kms": 1.8605121845679808,
+      "feasible_distance_kms": 1.8605121845679795,
+      "oracle_power_sigma1": 0.5853730463744553,
+      "sigma_for_power90_kms": 0.6357671143212601,
+      "q_source": [
+        "survey",
+        "hi_geometry",
+        512,
+        2.0
+      ],
+      "halo_source": [
+        "survey",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        10.641426869100883,
+        0.9048963126607961
+      ],
+      "residual_kms": [
+        -0.5525547993063746,
+        0.420025559460413,
+        1.2838849541246304,
+        0.5494502457304797,
+        -0.5741255803513816
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "identical",
+      "adjacent_correlation": 0.5,
+      "rings": 5,
+      "grid_distance_kms": 1.9276923764269123,
+      "feasible_distance_kms": 1.9276923764269145,
+      "oracle_power_sigma1": 0.6113497755886668,
+      "sigma_for_power90_kms": 0.6587236727743407,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        2.284901297244699,
+        1.6338184530186366
+      ],
+      "residual_kms": [
+        -0.560833019030964,
+        0.37905831892419783,
+        1.317903490576093,
+        0.6300262404732226,
+        -0.6026610059557989
+      ]
+    },
+    {
+      "halo": "nfw",
+      "scope": "nominal_identical",
+      "adjacent_correlation": 0.5,
+      "rings": 5,
+      "grid_distance_kms": 1.9606386538381895,
+      "feasible_distance_kms": 1.9606386538381904,
+      "oracle_power_sigma1": 0.623917158080273,
+      "sigma_for_power90_kms": 0.669981948797004,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_offsets_dex": [
+        0.15,
+        0.11
+      ],
+      "added_offset_slope": [
+        2.664760486817314,
+        1.6699841260080759
+      ],
+      "residual_kms": [
+        -0.5767094147279943,
+        0.4105887434386837,
+        1.3310697259884563,
+        0.6424744125079052,
+        -0.6153570262395291
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "pooled",
+      "adjacent_correlation": 0.0,
+      "rings": 3,
+      "grid_distance_kms": 1.236883508615172e-05,
+      "feasible_distance_kms": 1.0458300891968975e-13,
+      "oracle_power_sigma1": 0.050000000000010834,
+      "sigma_for_power90_kms": 3.573770617543425e-14,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.5
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        -0.13493192199416393,
+        0.08801685190397256
+      ],
+      "added_offset_slope": [
+        -1.0608123126575537,
+        -0.4676286300959649
+      ],
+      "residual_kms": [
+        -4.263256414560601e-14,
+        8.43769498715119e-14,
+        -4.3520742565306136e-14
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "geometry",
+      "adjacent_correlation": 0.0,
+      "rings": 3,
+      "grid_distance_kms": 0.7588265193169921,
+      "feasible_distance_kms": 0.758587576004071,
+      "oracle_power_sigma1": 0.18773708921835663,
+      "sigma_for_power90_kms": 0.25922164775720447,
+      "q_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        -0.052133452864358804,
+        0.10999999999984034
+      ],
+      "added_offset_slope": [
+        -13.27952685214781,
+        1.5332783095074736
+      ],
+      "residual_kms": [
+        -0.30969208107079105,
+        0.6193841621415723,
+        -0.3096920810707928
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "identical",
+      "adjacent_correlation": 0.0,
+      "rings": 3,
+      "grid_distance_kms": 0.9549541936881498,
+      "feasible_distance_kms": 0.954828391227362,
+      "oracle_power_sigma1": 0.2450891588328455,
+      "sigma_for_power90_kms": 0.3262803092598885,
+      "q_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        -0.06505070626869668,
+        0.10999999999525915
+      ],
+      "added_offset_slope": [
+        -5.703338475637204,
+        0.7526029249816575
+      ],
+      "residual_kms": [
+        -0.38980705840493357,
+        0.7796141168098596,
+        -0.38980705840493446
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "nominal_identical",
+      "adjacent_correlation": 0.0,
+      "rings": 3,
+      "grid_distance_kms": 1.0500829329973826,
+      "feasible_distance_kms": 1.0500800094636882,
+      "oracle_power_sigma1": 0.2759974025130705,
+      "sigma_for_power90_kms": 0.3588293282681146,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_offsets_dex": [
+        -0.029210334852747193,
+        0.1099999999946931
+      ],
+      "added_offset_slope": [
+        -3.8179786811689405,
+        0.2358623534426236
+      ],
+      "residual_kms": [
+        -0.42869336871382835,
+        0.857386737427654,
+        -0.42869336871382924
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "pooled",
+      "adjacent_correlation": 0.0,
+      "rings": 5,
+      "grid_distance_kms": 0.8964301977877059,
+      "feasible_distance_kms": 0.8964103082544094,
+      "oracle_power_sigma1": 0.22709640095413797,
+      "sigma_for_power90_kms": 0.3063179051735545,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        2.0
+      ],
+      "halo_source": [
+        "survey",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        -0.03185642384132753,
+        0.10999999999892014
+      ],
+      "added_offset_slope": [
+        3.5323833796702377,
+        -0.43367688036919555
+      ],
+      "residual_kms": [
+        -0.46215360732771327,
+        0.1801396038096046,
+        0.5797695972922281,
+        0.14865642329759998,
+        -0.4464120170717134
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "geometry",
+      "adjacent_correlation": 0.0,
+      "rings": 5,
+      "grid_distance_kms": 0.9830392000541965,
+      "feasible_distance_kms": 0.9829043047011642,
+      "oracle_power_sigma1": 0.2540018502906599,
+      "sigma_for_power90_kms": 0.33587430312847333,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        2.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        -0.03994951990450606,
+        0.10999999999997484
+      ],
+      "added_offset_slope": [
+        4.0006671204245,
+        -0.4999159514432438
+      ],
+      "residual_kms": [
+        -0.40274359125132886,
+        -0.007222978939835034,
+        0.7403245865801247,
+        0.15199412866458584,
+        -0.48235214505354307
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "identical",
+      "adjacent_correlation": 0.0,
+      "rings": 5,
+      "grid_distance_kms": 1.0572392792565857,
+      "feasible_distance_kms": 1.0572385387697907,
+      "oracle_power_sigma1": 0.2783953406348207,
+      "sigma_for_power90_kms": 0.3612755135484232,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        -0.044599647699592515,
+        0.10999999999529833
+      ],
+      "added_offset_slope": [
+        -3.9761133169448053,
+        0.17441103260511345
+      ],
+      "residual_kms": [
+        -0.3731454089392776,
+        -0.10562103831376835,
+        0.7943723243926142,
+        0.22070010191318445,
+        -0.5363059790527522
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "nominal_identical",
+      "adjacent_correlation": 0.0,
+      "rings": 5,
+      "grid_distance_kms": 1.086576772763597,
+      "feasible_distance_kms": 1.0864895744727594,
+      "oracle_power_sigma1": 0.28829790726036214,
+      "sigma_for_power90_kms": 0.37127106569478163,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_offsets_dex": [
+        -0.034182078654872446,
+        0.1099999999998099
+      ],
+      "added_offset_slope": [
+        -3.727143399625308,
+        0.24616853953124163
+      ],
+      "residual_kms": [
+        -0.4044900854089555,
+        -0.07431206964994397,
+        0.8058692265465335,
+        0.22915809749258065,
+        -0.5562251689802169
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "pooled",
+      "adjacent_correlation": 0.5,
+      "rings": 3,
+      "grid_distance_kms": 1.4917376390810588e-05,
+      "feasible_distance_kms": 8.43769498715119e-14,
+      "oracle_power_sigma1": 0.05000000000000876,
+      "sigma_for_power90_kms": 2.8832968888885386e-14,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.5
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        -0.13493192199379292,
+        0.08801685190386521
+      ],
+      "added_offset_slope": [
+        -1.060812312666594,
+        -0.467628630093911
+      ],
+      "residual_kms": [
+        -2.3092638912203256e-14,
+        6.217248937900877e-14,
+        -2.398081733190338e-14
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "geometry",
+      "adjacent_correlation": 0.5,
+      "rings": 3,
+      "grid_distance_kms": 0.9151792165621222,
+      "feasible_distance_kms": 0.914891040083833,
+      "oracle_power_sigma1": 0.23270652693578758,
+      "sigma_for_power90_kms": 0.31263307023573117,
+      "q_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "s4g",
+        "infrared_geometry",
+        512,
+        2.0
+      ],
+      "halo_offsets_dex": [
+        -0.05213345293884931,
+        0.10999999999984628
+      ],
+      "added_offset_slope": [
+        -13.335834500111886,
+        1.533278309103486
+      ],
+      "residual_kms": [
+        -0.2533844299669905,
+        0.675691813245308,
+        -0.25338442996699406
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "identical",
+      "adjacent_correlation": 0.5,
+      "rings": 3,
+      "grid_distance_kms": 1.1517180917963525,
+      "feasible_distance_kms": 1.1515663682886559,
+      "oracle_power_sigma1": 0.31090481494056105,
+      "sigma_for_power90_kms": 0.3935088590061,
+      "q_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "survey",
+        "infrared_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        -0.06504706088957389,
+        0.10999999999617595
+      ],
+      "added_offset_slope": [
+        -5.774373949002818,
+        0.7526233605366904
+      ],
+      "residual_kms": [
+        -0.3189330477771888,
+        0.8504881274058356,
+        -0.31893304777718967
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "nominal_identical",
+      "adjacent_correlation": 0.5,
+      "rings": 3,
+      "grid_distance_kms": 1.2664476681848094,
+      "feasible_distance_kms": 1.2664441421867907,
+      "oracle_power_sigma1": 0.3525632116577882,
+      "sigma_for_power90_kms": 0.43276445293161175,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_offsets_dex": [
+        -0.029210847232260684,
+        0.1099999999946207
+      ],
+      "added_offset_slope": [
+        -3.895901323444012,
+        0.23585946880052971
+      ],
+      "residual_kms": [
+        -0.3507491198335817,
+        0.9353309862228842,
+        -0.3507491198335826
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "pooled",
+      "adjacent_correlation": 0.5,
+      "rings": 5,
+      "grid_distance_kms": 1.0524284324940447,
+      "feasible_distance_kms": 1.0524172645405736,
+      "oracle_power_sigma1": 0.2767792114254145,
+      "sigma_for_power90_kms": 0.3596280061418686,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        2.0
+      ],
+      "halo_source": [
+        "survey",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        -0.03127678498911147,
+        0.10999999999955819
+      ],
+      "added_offset_slope": [
+        3.366593769228707,
+        -0.42789029945139456
+      ],
+      "residual_kms": [
+        -0.3274774141421948,
+        0.3121505132775204,
+        0.709629831792167,
+        0.27611871060988014,
+        -0.32147211369758866
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "geometry",
+      "adjacent_correlation": 0.5,
+      "rings": 5,
+      "grid_distance_kms": 1.1792070798243823,
+      "feasible_distance_kms": 1.1792067090479887,
+      "oracle_power_sigma1": 0.3207341268738918,
+      "sigma_for_power90_kms": 0.4029540106311069,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        2.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        -0.04526327700930898,
+        0.10999999999536073
+      ],
+      "added_offset_slope": [
+        4.160959223986993,
+        -0.5425443070942148
+      ],
+      "residual_kms": [
+        -0.30136382491647673,
+        0.10901473444644072,
+        0.8667142430152812,
+        0.2900821160830622,
+        -0.3315417218559147
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "identical",
+      "adjacent_correlation": 0.5,
+      "rings": 5,
+      "grid_distance_kms": 1.287940447310649,
+      "feasible_distance_kms": 1.2876911390018786,
+      "oracle_power_sigma1": 0.36048508328598294,
+      "sigma_for_power90_kms": 0.4400248954942376,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        0.0
+      ],
+      "halo_offsets_dex": [
+        -0.05321816426152686,
+        0.10999999999997999
+      ],
+      "added_offset_slope": [
+        -3.6162752673422975,
+        0.10041324680724668
+      ],
+      "residual_kms": [
+        -0.29460786977237063,
+        0.0028737049256712943,
+        0.9246316208778294,
+        0.37495237746612897,
+        -0.3566209818624473
+      ]
+    },
+    {
+      "halo": "dc14",
+      "scope": "nominal_identical",
+      "adjacent_correlation": 0.5,
+      "rings": 5,
+      "grid_distance_kms": 1.3130417513069557,
+      "feasible_distance_kms": 1.3129649432013646,
+      "oracle_power_sigma1": 0.3699866578029833,
+      "sigma_for_power90_kms": 0.44866136328902334,
+      "q_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_source": [
+        "s4g",
+        "hi_geometry",
+        512,
+        1.0
+      ],
+      "halo_offsets_dex": [
+        -0.04123400096100611,
+        0.10999999999977039
+      ],
+      "added_offset_slope": [
+        -3.459744801988675,
+        0.18326252535496076
+      ],
+      "residual_kms": [
+        -0.3147777296118637,
+        0.04233724215012913,
+        0.9432713178680054,
+        0.38908491656890565,
+        -0.3725690086816593
+      ]
+    }
+  ]
+}

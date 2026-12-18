@@ -1,0 +1,646 @@
+{
+  "checks": [
+    {
+      "family": "nfw",
+      "scope": "pooled",
+      "fitted_rings": 3,
+      "rho": 0.0,
+      "distance_three": 0.2617449405944642,
+      "distance_five": 2.004452533506362
+    },
+    {
+      "family": "nfw",
+      "scope": "geometry",
+      "fitted_rings": 3,
+      "rho": 0.0,
+      "distance_three": 1.1678466959647213,
+      "distance_five": 1.5483223375137372
+    },
+    {
+      "family": "nfw",
+      "scope": "identical",
+      "fitted_rings": 3,
+      "rho": 0.0,
+      "distance_three": 1.4077915673641686,
+      "distance_five": 1.7696345748859594
+    },
+    {
+      "family": "nfw",
+      "scope": "nominal_identical",
+      "fitted_rings": 3,
+      "rho": 0.0,
+      "distance_three": 1.4908867333451516,
+      "distance_five": 1.7944930532124328
+    },
+    {
+      "family": "nfw",
+      "scope": "pooled",
+      "fitted_rings": 5,
+      "rho": 0.0,
+      "distance_three": 1.169003263674996,
+      "distance_five": 1.3517262897229883
+    },
+    {
+      "family": "nfw",
+      "scope": "geometry",
+      "fitted_rings": 5,
+      "rho": 0.0,
+      "distance_three": 1.306665054565765,
+      "distance_five": 1.547243466157164
+    },
+    {
+      "family": "nfw",
+      "scope": "identical",
+      "fitted_rings": 5,
+      "rho": 0.0,
+      "distance_three": 1.5510581407138657,
+      "distance_five": 1.6375832341038126
+    },
+    {
+      "family": "nfw",
+      "scope": "nominal_identical",
+      "fitted_rings": 5,
+      "rho": 0.0,
+      "distance_three": 1.5734729668903238,
+      "distance_five": 1.6666633795251433
+    },
+    {
+      "family": "nfw",
+      "scope": "pooled",
+      "fitted_rings": 3,
+      "rho": 0.5,
+      "distance_three": 0.31567627590025504,
+      "distance_five": 3.0277245420444086
+    },
+    {
+      "family": "nfw",
+      "scope": "geometry",
+      "fitted_rings": 3,
+      "rho": 0.5,
+      "distance_three": 1.4084761102440875,
+      "distance_five": 2.074964672143996
+    },
+    {
+      "family": "nfw",
+      "scope": "identical",
+      "fitted_rings": 3,
+      "rho": 0.5,
+      "distance_three": 1.697860513444831,
+      "distance_five": 2.422508265838915
+    },
+    {
+      "family": "nfw",
+      "scope": "nominal_identical",
+      "fitted_rings": 3,
+      "rho": 0.5,
+      "distance_three": 1.7980770543361855,
+      "distance_five": 2.415713725048647
+    },
+    {
+      "family": "nfw",
+      "scope": "pooled",
+      "fitted_rings": 5,
+      "rho": 0.5,
+      "distance_three": 1.409870983385768,
+      "distance_five": 1.6289974489911159
+    },
+    {
+      "family": "nfw",
+      "scope": "geometry",
+      "fitted_rings": 5,
+      "rho": 0.5,
+      "distance_three": 1.8190215771499854,
+      "distance_five": 1.860512184567969
+    },
+    {
+      "family": "nfw",
+      "scope": "identical",
+      "fitted_rings": 5,
+      "rho": 0.5,
+      "distance_three": 1.8706465020996947,
+      "distance_five": 1.9276923764269218
+    },
+    {
+      "family": "nfw",
+      "scope": "nominal_identical",
+      "fitted_rings": 5,
+      "rho": 0.5,
+      "distance_three": 1.897679799615458,
+      "distance_five": 1.9606386538382128
+    },
+    {
+      "family": "dc14",
+      "scope": "pooled",
+      "fitted_rings": 3,
+      "rho": 0.0,
+      "distance_three": 1.0442802858320781e-13,
+      "distance_five": 2.4038935707564777
+    },
+    {
+      "family": "dc14",
+      "scope": "geometry",
+      "fitted_rings": 3,
+      "rho": 0.0,
+      "distance_three": 0.7585875760040545,
+      "distance_five": 1.5492061708861966
+    },
+    {
+      "family": "dc14",
+      "scope": "identical",
+      "fitted_rings": 3,
+      "rho": 0.0,
+      "distance_three": 0.9548283912273506,
+      "distance_five": 1.837824292375546
+    },
+    {
+      "family": "dc14",
+      "scope": "nominal_identical",
+      "fitted_rings": 3,
+      "rho": 0.0,
+      "distance_three": 1.0500800094636997,
+      "distance_five": 1.0866126648477084
+    },
+    {
+      "family": "dc14",
+      "scope": "pooled",
+      "fitted_rings": 5,
+      "rho": 0.0,
+      "distance_three": 0.8443002568502531,
+      "distance_five": 0.8964103082544123
+    },
+    {
+      "family": "dc14",
+      "scope": "geometry",
+      "fitted_rings": 5,
+      "rho": 0.0,
+      "distance_three": 0.9658113149627338,
+      "distance_five": 0.982904304701177
+    },
+    {
+      "family": "dc14",
+      "scope": "identical",
+      "fitted_rings": 5,
+      "rho": 0.0,
+      "distance_three": 1.019884261257931,
+      "distance_five": 1.0572385387698116
+    },
+    {
+      "family": "dc14",
+      "scope": "nominal_identical",
+      "fitted_rings": 5,
+      "rho": 0.0,
+      "distance_three": 1.0501998283770506,
+      "distance_five": 1.0864895744727645
+    },
+    {
+      "family": "dc14",
+      "scope": "pooled",
+      "fitted_rings": 3,
+      "rho": 0.5,
+      "distance_three": 9.795717651915414e-14,
+      "distance_five": 3.6893054234131317
+    },
+    {
+      "family": "dc14",
+      "scope": "geometry",
+      "fitted_rings": 3,
+      "rho": 0.5,
+      "distance_three": 0.9148910400838126,
+      "distance_five": 2.275655587499214
+    },
+    {
+      "family": "dc14",
+      "scope": "identical",
+      "fitted_rings": 3,
+      "rho": 0.5,
+      "distance_three": 1.1515663682886281,
+      "distance_five": 2.7618228679170773
+    },
+    {
+      "family": "dc14",
+      "scope": "nominal_identical",
+      "fitted_rings": 3,
+      "rho": 0.5,
+      "distance_three": 1.266444142186784,
+      "distance_five": 1.3137435990850765
+    },
+    {
+      "family": "dc14",
+      "scope": "pooled",
+      "fitted_rings": 5,
+      "rho": 0.5,
+      "distance_three": 1.018315812118219,
+      "distance_five": 1.0524172645405667
+    },
+    {
+      "family": "dc14",
+      "scope": "geometry",
+      "fitted_rings": 5,
+      "rho": 0.5,
+      "distance_three": 1.165102337011425,
+      "distance_five": 1.179206709048006
+    },
+    {
+      "family": "dc14",
+      "scope": "identical",
+      "fitted_rings": 5,
+      "rho": 0.5,
+      "distance_three": 1.231157199829874,
+      "distance_five": 1.2876911390018886
+    },
+    {
+      "family": "dc14",
+      "scope": "nominal_identical",
+      "fitted_rings": 5,
+      "rho": 0.5,
+      "distance_three": 1.2672955226606268,
+      "distance_five": 1.312964943201367
+    }
+  ],
+  "nominal_resolution": [
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.0,
+      "rings": 3,
+      "smallest_distance": 1.5734729668903238,
+      "largest_shift": 0.05138924985523653,
+      "smallest_margin": 1.5235227129383702
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.0,
+      "rings": 5,
+      "smallest_distance": 1.6666633795251433,
+      "largest_shift": 0.07133131066968636,
+      "smallest_margin": 1.5975327418406227
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.5,
+      "rings": 3,
+      "smallest_distance": 1.897679799615458,
+      "largest_shift": 0.06197776728278005,
+      "smallest_margin": 1.8374375266912408
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.5,
+      "rings": 5,
+      "smallest_distance": 1.9606386538382128,
+      "largest_shift": 0.09251887285322817,
+      "smallest_margin": 1.871249776640893
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.0,
+      "rings": 3,
+      "smallest_distance": 1.0541608779696316,
+      "largest_shift": 0.05247256838155127,
+      "smallest_margin": 1.0059610645889803
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.0,
+      "rings": 5,
+      "smallest_distance": 1.0921611929541455,
+      "largest_shift": 0.07184953556223121,
+      "smallest_margin": 1.0256975553511942
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.5,
+      "rings": 3,
+      "smallest_distance": 1.2713658548715978,
+      "largest_shift": 0.06328429858468068,
+      "smallest_margin": 1.213234692708408
+    },
+    {
+      "geometry": [
+        "s4g",
+        "hi_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.5,
+      "rings": 5,
+      "smallest_distance": 1.3218591542316904,
+      "largest_shift": 0.09265878376555521,
+      "smallest_margin": 1.2361743114489496
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.0,
+      "rings": 3,
+      "smallest_distance": 1.5273117911188205,
+      "largest_shift": 0.15737689624889817,
+      "smallest_margin": 1.3748948618041124
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.0,
+      "rings": 5,
+      "smallest_distance": 1.7122280488922224,
+      "largest_shift": 0.4396673809034,
+      "smallest_margin": 1.2868623594705948
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.5,
+      "rings": 3,
+      "smallest_distance": 1.8420073269188322,
+      "largest_shift": 0.18980367837392198,
+      "smallest_margin": 1.6581855937424657
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.5,
+      "rings": 5,
+      "smallest_distance": 2.191003416600019,
+      "largest_shift": 0.7230279683563468,
+      "smallest_margin": 1.4679754482436724
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.0,
+      "rings": 3,
+      "smallest_distance": 1.1105665907094506,
+      "largest_shift": 0.15266455885135838,
+      "smallest_margin": 0.9635609068670099
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.0,
+      "rings": 5,
+      "smallest_distance": 1.5401006119118865,
+      "largest_shift": 0.43391134895378697,
+      "smallest_margin": 1.1263077565409327
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.5,
+      "rings": 3,
+      "smallest_distance": 1.3393937040317976,
+      "largest_shift": 0.18412038563457678,
+      "smallest_margin": 1.1620981784481659
+    },
+    {
+      "geometry": [
+        "s4g",
+        "infrared_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.5,
+      "rings": 5,
+      "smallest_distance": 2.1727301989209846,
+      "largest_shift": 0.7131684377142424,
+      "smallest_margin": 1.4731987552896486
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.0,
+      "rings": 3,
+      "smallest_distance": 1.6132954229406804,
+      "largest_shift": 0.1107705463235065,
+      "smallest_margin": 1.5076584631095191
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.0,
+      "rings": 5,
+      "smallest_distance": 1.6933635637080489,
+      "largest_shift": 0.1422548011232946,
+      "smallest_margin": 1.5562869914036261
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.5,
+      "rings": 3,
+      "smallest_distance": 1.9457074886879855,
+      "largest_shift": 0.13359430544645556,
+      "smallest_margin": 1.8183045215047828
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.5,
+      "rings": 5,
+      "smallest_distance": 1.997763603373352,
+      "largest_shift": 0.2152080310435995,
+      "smallest_margin": 1.789661407571527
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.0,
+      "rings": 3,
+      "smallest_distance": 1.1094044450995793,
+      "largest_shift": 0.1058921883272977,
+      "smallest_margin": 1.0091062665634558
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.0,
+      "rings": 5,
+      "smallest_distance": 1.1574559983178052,
+      "largest_shift": 0.13875935474044648,
+      "smallest_margin": 1.0259227948326624
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.5,
+      "rings": 3,
+      "smallest_distance": 1.3379921036900875,
+      "largest_shift": 0.1277107843313812,
+      "smallest_margin": 1.217027949013579
+    },
+    {
+      "geometry": [
+        "survey",
+        "hi_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.5,
+      "rings": 5,
+      "smallest_distance": 1.4295644238446572,
+      "largest_shift": 0.21104723370277684,
+      "smallest_margin": 1.2292372593941616
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.0,
+      "rings": 3,
+      "smallest_distance": 1.4908867333451516,
+      "largest_shift": 0.11251529137975097,
+      "smallest_margin": 1.3815833457594826
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.0,
+      "rings": 5,
+      "smallest_distance": 1.79220000271917,
+      "largest_shift": 0.4525334126526368,
+      "smallest_margin": 1.3415596631332036
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.5,
+      "rings": 3,
+      "smallest_distance": 1.7980770543361855,
+      "largest_shift": 0.13569854715787028,
+      "smallest_margin": 1.6662522089047476
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "halo": "nfw",
+      "rho": 0.5,
+      "rings": 5,
+      "smallest_distance": 2.2504501577772156,
+      "largest_shift": 0.7412254377354325,
+      "smallest_margin": 1.5092247200417832
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.0,
+      "rings": 3,
+      "smallest_distance": 1.0765633842001276,
+      "largest_shift": 0.10912285489096567,
+      "smallest_margin": 0.9708689575796661
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.0,
+      "rings": 5,
+      "smallest_distance": 1.75964284933825,
+      "largest_shift": 0.4474003145879823,
+      "smallest_margin": 1.3310214017622246
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.5,
+      "rings": 3,
+      "smallest_distance": 1.2983842939734722,
+      "largest_shift": 0.131607114809357,
+      "smallest_margin": 1.1709120192346276
+    },
+    {
+      "geometry": [
+        "survey",
+        "infrared_geometry"
+      ],
+      "halo": "dc14",
+      "rho": 0.5,
+      "rings": 5,
+      "smallest_distance": 2.354846680389705,
+      "largest_shift": 0.7323153757460187,
+      "smallest_margin": 1.6307677777010336
+    }
+  ]
+}
