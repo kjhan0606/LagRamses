@@ -42,7 +42,7 @@ def read(folder):
 # Both the signal and the change under reversal are physical field
 # differences. No fitted coefficient, shifting of sites or sign selection.
 mode=sys.argv[1]
-names={'plus':['base','plus'], 'both':['base','plus','flip','minus'],
+names={'both_n':['base','plus','flip','minus'], 'plus':['base','plus'], 'both':['base','plus','flip','minus'],
        'reversed_q':['flip','minus'], 'reversed_n':['flip','minus']}[mode]
 data={key:read(Path(d)) for key,d in zip(names,sys.argv[2:],strict=True)}
 old=np.load('reference.npz',allow_pickle=False)
@@ -52,11 +52,14 @@ for key in sites:
         rows.append(dict(selection=key,case=mode,**compare(data['flip'][key],data['minus'][key])))
         continue
     a,b=[data[r][key] for r in ('base','plus')]
-    if key!='pilot':
+    if mode=='both_n':
+        for field in ('flip','minus'):
+            np.testing.assert_array_equal(data[field][key],old[field+'_'+key])
+    elif key!='pilot':
         np.testing.assert_allclose(a,old[key+'_short_q'],atol=1e-15,rtol=1e-11)
 
     rows.append(dict(selection=key,case='original',**compare(a,b)))
-    if mode=='both':
+    if mode in ('both','both_n'):
         c,d=[data[r][key] for r in ('flip','minus')]
         for case,x,y in [('reversed',c,d),('odd',(a-c)/2,(b-d)/2),('even',(a+c)/2,(b+d)/2)]:
             rows.append(dict(selection=key,case=case,**compare(x,y)))

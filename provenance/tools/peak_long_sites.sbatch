@@ -26,6 +26,7 @@ case "$2" in
     plus) ;;
     reversed_q) ids=(flip_1776096 minuslong_1777188);;
     reversed_n) model=n; ids=(flip_1776097 minuslong_1778488);;
+    both_n) model=n; ids=(1774584 long_1778487 flip_1776097 minuslong_1778488);;
     both) ids+=(flip_1776096 minuslong_1777188);;
     *) exit 2;;
 esac
@@ -42,8 +43,14 @@ for id in "${ids[@]}"; do
     cmp "${roots[0]}/effective.nml" "$d/effective.nml"
     grep -Fxq " use_mond=.$([[ $model == q ]] && echo true || echo false)." "$d/effective.nml"
     if [[ $model == n ]];then
-        ref=$base/runs/peak_parent_qepoch_minmod_flip_1776096
-        if [[ $id == minuslong_* ]];then ref=$base/runs/peak_parent_qepoch_minmod_minuslong_1777188;fi
+        case "$id" in
+            1774584) refid=1774530 ;;
+            long_1778487) refid=long_1777187 ;;
+            flip_1776097) refid=flip_1776096 ;;
+            minuslong_1778488) refid=minuslong_1777188 ;;
+            *) exit 2 ;;
+        esac
+        ref=$base/runs/peak_parent_qepoch_minmod_$refid
         cmp "$ref/ramses_final3d" "$d/ramses_final3d"
         cmp "$ref/effective.nml" <(sed 's/^ use_mond=.false.$/ use_mond=.true./' "$d/effective.nml")
         for f in "$ref"/ic8/ic_*;do cmp "$f" "$d/ic8/${f##*/}";done
@@ -55,10 +62,15 @@ done
 for pair in peak_parent_sites_1773452/sites.npz:sites.npz peak_epoch_tidal_1776017/pilot.tsv:pilot.tsv peak_parent_ltime_1776066/samples.npz:reference.npz;do
     git -C "$repo" show "$rev:provenance/results/${pair%:*}" > "${pair#*:}"
 done
+if [[ $2 == both_n ]]; then
+    refdir=$base/analysis/peak_long_sites_1778534
+    (cd "$refdir"; grep -Fxq "LONG_SITES_VERIFIED reversed_n" COMPLETE;sha256sum -c --strict --status artifacts.sha256)
+    cp "$refdir/samples.npz" reference.npz
+fi
 sha256sum sites.npz pilot.tsv reference.npz >> inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_long_sites.py "$2" "${roots[@]}"
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 job.sbatch revision.txt mode.txt pilot.csv response.csv samples.npz > artifacts.sha256
-if [[ $2 != reversed_* ]];then sha256sum retry.json >> artifacts.sha256;fi
+if [[ $2 == plus || $2 == both ]];then sha256sum retry.json >> artifacts.sha256;fi
 echo "LONG_SITES_VERIFIED $2" > COMPLETE
