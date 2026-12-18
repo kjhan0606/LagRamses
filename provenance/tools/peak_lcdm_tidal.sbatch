@@ -1,0 +1,42 @@
+#!/bin/bash
+#SBATCH --job-name=rar-lcdm-tidal
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=10G
+#SBATCH --time=00:15:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_lcdm_tidal_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_lcdm_tidal_%j.err
+set -Eeuo pipefail
+umask 077
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+out=$base/analysis/peak_lcdm_tidal_$SLURM_JOB_ID
+mkdir "$out";cd "$out"
+trap 'touch FAILED' ERR
+cmp "$0" <(git -C "$repo" show "$1:provenance/tools/peak_lcdm_tidal.sbatch")
+cp "$0" job.sbatch
+echo "$1" > revision.txt
+l=$base/runs/peak_parent_lepoch_1774585
+q=$base/runs/peak_parent_qepoch_minmod_1774530
+ref=$base/analysis/peak_epoch_tidal_1775951
+(cd "$l";grep -Fxq LCDM100_EPOCH_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+(cd "$ref";grep -Fxq EPOCH_TIDAL_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+cmp "$ref/epoch.json" "$q/summary.json"
+cmp "$l/selection.json" "$q/selection.json"
+(cd "$q";grep 'output_00001/info_00001.txt$' artifacts.sha256|sha256sum --strict --status -c -)
+cp "$l/output_00001/POISSON_PHI_VALID" .
+cp "$l/output_00001/info_00001.txt" l.info
+cp "$q/output_00001/info_00001.txt" q.info
+cp "$l/summary.json" l.json
+cp "$ref/summary.json" q.json
+cp "$ref/sites.tsv" q.tsv
+cp "$ref/pilot.tsv" .
+ln -s "$l/output_00001/data_00001.h5" data.h5
+git -C "$repo" archive "$1" provenance/tools/{peak_lcdm_tidal,peak_l13_matter,lcdm_g434_trace_density,lcdm_g434_music_replay,g434_matched_density,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
+sha256sum provenance/tools/*.py *.info l.json q.json q.tsv pilot.tsv data.h5 POISSON_PHI_VALID > inputs.sha256
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_lcdm_tidal.py > summary.json
+sha256sum --strict --status -c inputs.sha256
+sha256sum inputs.sha256 revision.txt job.sbatch *.info *.tsv *.json POISSON_PHI_VALID > artifacts.sha256
+echo LCDM_TIDAL_VERIFIED > COMPLETE
