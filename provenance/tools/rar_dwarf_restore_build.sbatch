@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=8G
+#SBATCH --mem=64G
 #SBATCH --time=01:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/dwarf_restore_build_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/dwarf_restore_build_%j.err
