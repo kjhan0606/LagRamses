@@ -1,0 +1,1 @@
+QUMOND one synchronized zoom step, /gpfs/kjhan/RAR_QUMOND/runs/peak_ledger_qrun_1780836/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, no dumps, budget=8589934592 free=180354736455680
