@@ -9,12 +9,12 @@ from check_qumond_cosmo_step import records
 def read(name):
     return json.loads(Path(name).read_text())
 
-def check_dump(path,expected,epoch,nleaf):
+def check_dump(path,expected,epoch,nleaf,step=8):
     with h5py.File(path) as f:
         def attr(k):
             return np.asarray(f['header'].attrs[k]).item()
         assert attr('qumond_source_mode')==63 and attr('qumond_birth_level')==14
-        assert attr('qumond_source_generation')==attr('nstep_coarse')==8
+        assert attr('qumond_source_generation')==attr('nstep_coarse')==step
         np.testing.assert_allclose(attr('aexp'),epoch,atol=0,rtol=1e-11)
         total=np.zeros(5)
         minimum=np.full(4,np.inf)
