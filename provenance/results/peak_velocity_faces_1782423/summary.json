@@ -1,0 +1,59 @@
+{
+  "volume": 1.0,
+  "interfaces": {
+    "9": {
+      "subfaces": 2904,
+      "raw_rms_kms": 4.817425992024343,
+      "matched_rms_kms": 4.81742601650558,
+      "change_rms_kms": 6.124982589257165e-07,
+      "relative_change_norm": 1.2714222490179596e-07,
+      "max_component_change_kms": 1.9073486328125e-06
+    },
+    "10": {
+      "subfaces": 6048,
+      "raw_rms_kms": 3.2066948863645224,
+      "matched_rms_kms": 3.2066949607449544,
+      "change_rms_kms": 5.020779364834155e-07,
+      "relative_change_norm": 1.5657178318347238e-07,
+      "max_component_change_kms": 1.9073486328125e-06
+    },
+    "11": {
+      "subfaces": 17280,
+      "raw_rms_kms": 1.884582337706863,
+      "matched_rms_kms": 1.8845824186991398,
+      "change_rms_kms": 4.863244960588357e-07,
+      "relative_change_norm": 2.5805425760839374e-07,
+      "max_component_change_kms": 1.9073486328125e-06
+    },
+    "12": {
+      "subfaces": 55008,
+      "raw_rms_kms": 1.1136095661121994,
+      "matched_rms_kms": 1.1136096046962807,
+      "change_rms_kms": 3.9758627611409083e-07,
+      "relative_change_norm": 3.570248390574914e-07,
+      "max_component_change_kms": 1.9073486328125e-06
+    },
+    "13": {
+      "subfaces": 189888,
+      "raw_rms_kms": 0.6447386115870596,
+      "matched_rms_kms": 0.6447386396184761,
+      "change_rms_kms": 3.1085302324286273e-07,
+      "relative_change_norm": 4.821380597598783e-07,
+      "max_component_change_kms": 1.9073486328125e-06
+    },
+    "14": {
+      "subfaces": 702192,
+      "raw_rms_kms": 0.36077551523947654,
+      "matched_rms_kms": 0.3607755311091908,
+      "change_rms_kms": 2.3204658745089843e-07,
+      "relative_change_norm": 6.431882920238363e-07,
+      "max_component_change_kms": 1.9073486328125e-06
+    }
+  },
+  "shift_kms": [
+    -3.1847775030004626e-05,
+    4.252095370001137e-05,
+    3.5402210191087147e-06
+  ],
+  "scope": "GRAFIC velocities on the specified snapshot topology. No evolution or force accuracy test."
+}
