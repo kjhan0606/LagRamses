@@ -20,6 +20,14 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" archive "$rev" provenance/tools/{peak_parent_spectra,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar xf -
 case "$2" in
+    minmod|refined|gravity)
+        items=(q:q:minmod_1774530:Q100_EPOCH l:l:1774585:LCDM100_EPOCH)
+        if [[ $2 == refined ]];then
+            items+=(qfine:q:minmod_fine_1776009:Q100_EPOCH fine:l:1775998:LCDM100_QUARTER)
+        elif [[ $2 == gravity ]];then
+            items+=(n:n:minmod_1774584:N100_EPOCH)
+        fi
+        touch inputs.sha256 ;;
     control) items=(old_n:n:1773038:N100_EPOCH)
         git -C "$repo" show "$rev:provenance/results/peak_parent_energy_1773599/summary.json" > energy.json
         sha256sum energy.json > inputs.sha256 ;;
@@ -32,6 +40,14 @@ for item in "${items[@]}";do
     IFS=: read -r name branch job marker <<< "$item"
     root=$base/runs/peak_parent_${branch}epoch_$job
     (cd "$root";grep -Fxq "${marker}_VERIFIED" COMPLETE;sha256sum -c --strict --status inputs.sha256 artifacts.sha256)
+    if [[ $2 == minmod || $2 == refined || $2 == gravity ]];then
+        grep -Fxq ' slope_type=1' "$root/effective.nml"
+        if [[ $name == q ]];then
+            qroot=$root
+        else
+            cmp "$qroot/selection.json" "$root/selection.json"
+        fi
+    fi
     sha256sum "$root"/{inputs.sha256,artifacts.sha256,summary.json,ic8/ic_deltab,ic8/ic_velb?,output_00001/{data_00001.h5,info_00001.txt}} >> inputs.sha256
     args+=("$name=$root")
 done
@@ -40,4 +56,5 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_parent_spectra.py "${args[@]}" > summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum bands.csv summary.json inputs.sha256 job.sbatch revision.txt > artifacts.sha256
+if [[ -f cross.csv ]];then sha256sum cross.csv >> artifacts.sha256;fi
 echo GAS_SPECTRA_VERIFIED > COMPLETE

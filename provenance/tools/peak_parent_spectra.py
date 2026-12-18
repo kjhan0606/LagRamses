@@ -108,6 +108,7 @@ def corr(x,y):
 
 rows=[]
 reports={}
+samples={}
 for arg in sys.argv[1:]:
     model,folder=arg.split("=",1)
     root=Path(folder)
@@ -116,6 +117,8 @@ for arg in sys.argv[1:]:
     end,speed=final(root,info)
     for key in ("omega_m","omega_b","h0"):
         np.testing.assert_allclose(meta[key],info["saved"][key],rtol=2e-6)
+    if model!="old_n":
+        samples[model] = (start[:2],end[:2])
     if model=="old_n":
         expected=json.loads(Path("energy.json").read_text())["rms_speed_kms"]
         np.testing.assert_allclose(speed,expected,rtol=1e-10)
@@ -139,3 +142,31 @@ with open("bands.csv","x",newline="") as stream:
     writer.writeheader()
     writer.writerows(rows)
 print(json.dumps(reports,indent=2,allow_nan=False))
+
+# Resolve changes in mode amplitude separately from pattern alignment.
+cross=[]
+for left,right in (("q","l"),("q","n"),("qfine","fine"),("qfine","q"),("fine","l")):
+    if not {left,right}.issubset(samples):
+        continue
+    for j,name in enumerate(("density","compression")):
+        x,y = samples[left],samples[right]
+        for tag,u,v in (("initial",x[0][j],y[0][j]),("final",x[1][j],y[1][j]),
+                        ("change",x[1][j]-x[0][j],y[1][j]-y[0][j])):
+            p,r=total(abs(u)**2),total(abs(v)**2)
+            c=corr(u,v)
+            diff=total(abs(u-v)**2)
+            amplitude=(np.sqrt(p)-np.sqrt(r))**2
+            pattern=2*np.sqrt(p*r)*(1-c)
+            np.testing.assert_allclose(diff,amplitude+pattern,atol=2e-13*(p+r).max(),rtol=1e-9)
+            assert np.isfinite(c).all() and max(abs(c))<=1+1e-12
+            for i in range(len(counts)):
+                cross.append(dict(left=left,right=right,field=name,epoch=tag,lo=edges[i],hi=edges[i+1],
+                    rms_ratio=np.sqrt(p[i]/r[i]),correlation=c[i],
+                    rms_difference_over_right=np.sqrt(diff[i]/r[i]),
+                    difference_variance=diff[i],amplitude_variance=amplitude[i],
+                    pattern_variance=max(0.,pattern[i])))
+if cross:
+    with open("cross.csv","x",newline="") as stream:
+        writer=csv.DictWriter(stream,fieldnames=cross[0],lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(cross)
