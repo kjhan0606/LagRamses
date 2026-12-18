@@ -1,0 +1,174 @@
+{
+  "mass_range_msun": [
+    3137672199477.6826,
+    17579946427391.602
+  ],
+  "contrast_interpolation_bound_dex": 3.4164843569350005e-06,
+  "groups": {
+    "phangs_geometry_384_192": {
+      "paired_lower": 0.0036527085509559178,
+      "paired_witness": 0.003656125035312853,
+      "independent_gas_lower": -0.0006837217503085629,
+      "independent_gas_witness": -0.0006803052659516279,
+      "min_speed_bounds_kms": [
+        1.0055714703747078,
+        1.0063938836996442
+      ],
+      "min_shape_dex": 0.0009131771377389794
+    },
+    "phangs_geometry_512_192": {
+      "paired_lower": 0.004280163984772976,
+      "paired_witness": 0.004283580469129911,
+      "independent_gas_lower": -6.940048472821249e-05,
+      "independent_gas_witness": -6.59840003712775e-05,
+      "min_speed_bounds_kms": [
+        1.1188394116124876,
+        1.1196241247882597
+      ],
+      "min_shape_dex": 0.001070040996193244
+    },
+    "phangs_geometry_512_256": {
+      "paired_lower": 0.0036085586201221012,
+      "paired_witness": 0.0036119751044790364,
+      "independent_gas_lower": -0.0007246438304361988,
+      "independent_gas_witness": -0.0007212273460792638,
+      "min_speed_bounds_kms": [
+        1.002494052439193,
+        1.0033111968445212
+      ],
+      "min_shape_dex": 0.0009021396550305253
+    },
+    "phangs_geometry_768_192": {
+      "paired_lower": 0.004880771564952866,
+      "paired_witness": 0.0048841880493098,
+      "independent_gas_lower": 0.0005071286063959158,
+      "independent_gas_witness": 0.0005105450907528508,
+      "min_speed_bounds_kms": [
+        1.2490934298531506,
+        1.2498578437824506
+      ],
+      "min_shape_dex": 0.0012201928912382164
+    },
+    "phangs_geometry_768_288": {
+      "paired_lower": 0.004225459026477149,
+      "paired_witness": 0.004228875510834083,
+      "independent_gas_lower": -0.00012020217508867189,
+      "independent_gas_witness": -0.00011678569073173689,
+      "min_speed_bounds_kms": [
+        1.1150023057701226,
+        1.115892544067151
+      ],
+      "min_shape_dex": 0.0010563647566192871
+    },
+    "hi_geometry_384_192": {
+      "paired_lower": 0.002830692323072533,
+      "paired_witness": 0.002834108807429468,
+      "independent_gas_lower": 0.0005169356678409304,
+      "independent_gas_witness": 0.0005203521521978654,
+      "min_speed_bounds_kms": [
+        2.565076039691167,
+        2.565946811139014
+      ],
+      "min_shape_dex": 0.0007076730807681332
+    },
+    "hi_geometry_512_192": {
+      "paired_lower": 0.002849417947107269,
+      "paired_witness": 0.002852834431464204,
+      "independent_gas_lower": 0.0005106062367175909,
+      "independent_gas_witness": 0.0005140227210745259,
+      "min_speed_bounds_kms": [
+        2.626778692345699,
+        2.627566462487266
+      ],
+      "min_shape_dex": 0.0007123544867768172
+    },
+    "hi_geometry_512_256": {
+      "paired_lower": 0.002769399127814981,
+      "paired_witness": 0.002772815612171916,
+      "independent_gas_lower": 0.00045691324854913655,
+      "independent_gas_witness": 0.00046032973290607154,
+      "min_speed_bounds_kms": [
+        2.5397907263366513,
+        2.5407074782760333
+      ],
+      "min_shape_dex": 0.0006923497819537452
+    },
+    "hi_geometry_768_192": {
+      "paired_lower": 0.0029157691206652095,
+      "paired_witness": 0.0029191856050221447,
+      "independent_gas_lower": 0.0005326967681557281,
+      "independent_gas_witness": 0.0005361132525126631,
+      "min_speed_bounds_kms": [
+        2.650710357842957,
+        2.6514976725235897
+      ],
+      "min_shape_dex": 0.0007289422801663024
+    },
+    "hi_geometry_768_288": {
+      "paired_lower": 0.0027752822752051486,
+      "paired_witness": 0.002778698759562084,
+      "independent_gas_lower": 0.00043801798784402746,
+      "independent_gas_witness": 0.00044143447220096246,
+      "min_speed_bounds_kms": [
+        2.596300646472674,
+        2.597088290588573
+      ],
+      "min_shape_dex": 0.0006938205688012872
+    },
+    "infrared_geometry_384_192": {
+      "paired_lower": 0.0017231186448188405,
+      "paired_witness": 0.0017265351291757755,
+      "independent_gas_lower": -0.0025501662832006842,
+      "independent_gas_witness": -0.002546749798843749,
+      "min_speed_bounds_kms": [
+        0.551609251742793,
+        0.5525179281520423
+      ],
+      "min_shape_dex": 0.00043077966120471013
+    },
+    "infrared_geometry_512_192": {
+      "paired_lower": 0.0020326800226419966,
+      "paired_witness": 0.002036096506998932,
+      "independent_gas_lower": -0.0021774070396142413,
+      "independent_gas_witness": -0.002173990555257306,
+      "min_speed_bounds_kms": [
+        0.605831376412784,
+        0.6066531389768102
+      ],
+      "min_shape_dex": 0.0005081700056604992
+    },
+    "infrared_geometry_512_256": {
+      "paired_lower": 0.0016845160407445495,
+      "paired_witness": 0.0016879325251014845,
+      "independent_gas_lower": -0.002585834709204159,
+      "independent_gas_witness": -0.0025824182248472237,
+      "min_speed_bounds_kms": [
+        0.5489434360723814,
+        0.5497558233363407
+      ],
+      "min_shape_dex": 0.0004211290101861374
+    },
+    "infrared_geometry_768_192": {
+      "paired_lower": 0.002213815744731807,
+      "paired_witness": 0.0022172322290887423,
+      "independent_gas_lower": -0.001952815561320441,
+      "independent_gas_witness": -0.001949399076963506,
+      "min_speed_bounds_kms": [
+        0.6325846447618525,
+        0.6333628258675503
+      ],
+      "min_shape_dex": 0.0005534539361829518
+    },
+    "infrared_geometry_768_288": {
+      "paired_lower": 0.0019852622119691716,
+      "paired_witness": 0.001988678696326107,
+      "independent_gas_lower": -0.0022213678948717476,
+      "independent_gas_witness": -0.0022179514105148124,
+      "min_speed_bounds_kms": [
+        0.6023760451291943,
+        0.6032185834006327
+      ],
+      "min_shape_dex": 0.0004963155529922929
+    }
+  }
+}
