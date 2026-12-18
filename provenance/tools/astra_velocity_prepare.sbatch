@@ -36,6 +36,7 @@ i=$base/initial_conditions/peak_reference_zoom_1781057
  grep -E '  l/ics/level_0(0[89]|1[0-4])/ic_(velb[xyz]|refmap)$' products.sha256 >"$root/donor.sha256"
  test "$(wc -l <"$root/donor.sha256")" = 28
  sha256sum --strict --status -c "$root/donor.sha256")
+(cd "$base/analysis/peak_velocity_swap_1782392";grep -Fxq VELOCITY_SWAP_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 fields.sha256)
 sha256sum job.sbatch revision.txt policy.txt *.py donor.sha256 "$i"/{products.sha256,summary.json} "$q"/inputs.sha256 "$p"/full.sha256 >inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -sB astra_velocity_swap.py >swap.json

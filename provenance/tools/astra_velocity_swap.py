@@ -88,7 +88,8 @@ def prepare():
         with h5py.File(pilot) as f:
             keep=leaves(f,lev,h)
         assert int(mask.sum(dtype=float))==meta['levels'][str(lev)]['marked']
-        rho=1.+data(src/'ic_deltab',h)[keep].astype(float)
+        # init_time takes omega_m from float32 header, omega_b from the double namelist.
+        rho=(1.+data(src/'ic_deltab',h)[keep].astype(float))*.0493017/h[8]
         assert rho.min()>.1
         w=rho/8**lev
         mass+=w.sum()
@@ -106,7 +107,8 @@ def prepare():
     shift=(original-donor)/mass
     for folder,l,h,other,raw,keep,w in cache:
         for j,k in enumerate(names):
-            v=data(l/k,other)
+            v=data(base/"analysis/peak_velocity_swap_1782392"/folder/k,h)
+            assert np.array_equal(v,data(l/k,other))
             with (folder/k).open('xb') as out:
                 out.write(raw)
                 marker=struct.pack('<i',h[0]*h[1]*4)
