@@ -61,8 +61,6 @@ subroutine flag_fine(ilevel,icount)
   !--------------------------------------------------------
   ! This routine builds the refinement map at level ilevel.
   !--------------------------------------------------------
-  integer::iexpand
-
   if(ilevel==nlevelmax)return
   if(numbtot(1,ilevel)==0)return
   if(verbose)write(*,111)ilevel
@@ -75,6 +73,15 @@ subroutine flag_fine(ilevel,icount)
   if(ilevel<levelmin)return
   if(balance)return
 
+  call finish_flag_fine(ilevel,icount)
+111 format('  +Entering flag_fine for level ',I2)
+end subroutine flag_fine
+
+! Composite regrids may add mandatory parent flags before the same buffer pass.
+subroutine finish_flag_fine(ilevel,icount)
+  use amr_commons
+  implicit none
+  integer::ilevel,icount,iexpand
   ! Precompute neighbor grids for this level
   call precompute_nbor_active(ilevel)
 
@@ -106,10 +113,9 @@ subroutine flag_fine(ilevel,icount)
      end if
   end if
 
-111 format('  +Entering flag_fine for level ',I2)
 112 format('   ==> Flag ',i6,' cells')
 
-end subroutine flag_fine
+end subroutine finish_flag_fine
 !################################################################
 !################################################################
 !################################################################

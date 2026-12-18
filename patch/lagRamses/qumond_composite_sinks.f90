@@ -4,6 +4,7 @@ module qumond_composite_sinks
   use pm_commons
   use hydro_commons, only: uold
   use qumond_composite, only: composite_mesh_t
+  use qumond_composite_clouds, only: mark_cloud_children
   use qumond_composite_clouds, only: native_cloud_map,distributed_cloud_map_t,native_cloud_source_mpi,native_cloud_force_mpi
   use poisson_commons, only: qh_mpi,qumond_history_abort
 #ifndef WITHOUTMPI
@@ -12,6 +13,7 @@ module qumond_composite_sinks
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   implicit none
   private
+  public :: mark_sinks_children
   public :: native_sinks_source,native_sinks_force,native_sinks_cached
   public :: native_sinks_begin,native_sinks_drift,native_sinks_finish
   public :: native_sinks_reconcile,native_sinks_export,native_sinks_inventory,native_sinks_sync_clouds
@@ -23,6 +25,14 @@ module qumond_composite_sinks
   real(dp) :: cloud_width=0d0,domain_width=0d0,displacement_limit=0d0
   logical :: initialized=.false.,step_open=.false.,drifted=.false.
 contains
+  subroutine mark_sinks_children(mesh,lev,started)
+    type(composite_mesh_t),intent(in) :: mesh
+    integer,intent(in) :: lev
+    logical,intent(inout) :: started
+    if(.not.initialized)call fail('missing cloud map during regrid')
+    call mark_cloud_children(mesh,lev,cloud_width,qh_mpi,distributed_clouds,leaf,started)
+  end subroutine
+
   subroutine fail(reason)
     character(len=*),intent(in) :: reason
     write(*,*) 'Native composite sinks failed: ',trim(reason)

@@ -48,6 +48,7 @@ program test_qumond_fixed_epoch
      call populate_octree(base,1,.false.)
      call composite_native_build(mesh,status)
      if(status/=0)error stop 'native octree geometry'
+     call check_cloud_parents(mesh)
 #if defined(USE_FFTW) && (NPRE == 8)
      call check_preconditioner(mesh,.false.)
 #endif
@@ -91,6 +92,42 @@ program test_qumond_fixed_epoch
   endif
   print '(a)','PASS fixed-epoch QUMOND interface regression'
 contains
+  subroutine check_cloud_parents(m)
+    use amr_commons, only: flag1,flag2
+    use qumond_composite_clouds, only: distributed_cloud_map_t,mark_cloud_children,protect_cloud_parents
+    type(composite_mesh_t),intent(in) :: m
+    type(distributed_cloud_map_t) :: unused
+    integer,allocatable :: hits(:)
+    integer :: child(2),parent(2),j,added
+    real(dp) :: h
+    logical :: started
+    allocate(flag1(size(son)),flag2(size(son)))
+    flag1=0;flag2=1;started=.false.
+    h=0.5d0**nlevelmax
+    do j=1,2
+       child(j)=active(nlevelmax)%igrid(j)
+       parent(j)=findloc(son,child(j),dim=1)
+       if(parent(j)<1)error stop 'missing test parent'
+       hits=[findloc(m%cell,ICELL_OF(child(j),8),dim=1)]
+       if(hits(1)<1)error stop 'missing test child'
+       if(j==1)then
+          call mark_cloud_children(m,nlevelmax,2*h,.false.,unused,hits,started)
+          if(started)error stop 'broad cloud must allow coarsening'
+       endif
+       hits=[hits,hits]
+       call mark_cloud_children(m,nlevelmax,h,.false.,unused,hits,started)
+    enddo
+    call protect_cloud_parents(levelmin,.false.,added)
+    if(added/=2.or.any(flag1(parent)/=1).or.sum(flag1)/=2)error stop 'cloud union'
+    flag1=0;started=.false.
+    call mark_cloud_children(m,nlevelmax,h,.false.,unused,hits,started)
+    call protect_cloud_parents(levelmin,.false.,added)
+    if(added/=1.or.flag1(parent(2))/=1.or.sum(flag1)/=1)error stop 'stale cloud'
+    call protect_cloud_parents(levelmin,.false.,added)
+    if(added/=0)error stop 'duplicate cloud parent'
+    deallocate(flag1,flag2)
+    print *, 'PASS cloud parent protection',levelmin
+  end subroutine
 #if defined(USE_FFTW) && (NPRE == 8)
   subroutine check_preconditioner(m,uniform)
     type(composite_mesh_t),intent(in)::m

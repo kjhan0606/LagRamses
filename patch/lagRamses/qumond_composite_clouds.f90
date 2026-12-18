@@ -10,6 +10,7 @@ module qumond_composite_clouds
 #include "amr_index.h"
   implicit none
   private
+  public :: mark_cloud_children,protect_cloud_parents
   public :: native_cloud_map, distributed_cloud_map_t
   public :: native_cloud_source_mpi, native_cloud_force_mpi
 
@@ -31,6 +32,70 @@ contains
     if(ncpu>1)call MPI_Abort(MPI_COMM_WORLD,3,ignored)
 #endif
     call clean_stop
+  end subroutine
+
+  ! Reuse actual overlap indices from the last publication. A child on
+  ! level L needs its parent if h_L <= cloud width < 2 h_L. Finer
+  ! descendants already force this parent through the normal test_flag.
+  subroutine mark_cloud_children(mesh,lev,width,distributed,map,local,started)
+    type(composite_mesh_t),intent(in) :: mesh
+    integer,intent(in) :: lev
+    real(dp),intent(in) :: width
+    logical,intent(in) :: distributed
+    type(distributed_cloud_map_t),intent(in) :: map
+    integer,allocatable,intent(in) :: local(:)
+    logical,intent(inout) :: started
+    real(dp) :: h
+    integer :: g,j
+    h=mesh%box*0.5d0**lev
+    if(width<h.or.width>=2d0*h)return
+    if(.not.started)then
+       do g=1,active(lev)%ngrid
+          do j=1,twotondim
+             flag2(ICELL_OF(active(lev)%igrid(g),j))=0
+          enddo
+       enddo
+       started=.true.
+    endif
+    if(distributed)then
+       call mark(map%leaf)
+    else
+       call mark(local)
+    endif
+  contains
+    subroutine mark(indices)
+      integer,intent(in) :: indices(:)
+      integer :: k,i
+      do k=1,size(indices)
+         i=indices(k)
+         if(mesh%level(i)==lev)flag2(mesh%cell(i))=1
+      enddo
+    end subroutine
+  end subroutine
+
+  subroutine protect_cloud_parents(lev,distributed,added)
+    integer,intent(in) :: lev
+    logical,intent(in) :: distributed
+    integer,intent(out) :: added
+    integer :: g,j,parent,child,k
+    ! The child oct may be owned elsewhere. Exchange before looking
+    ! down from the active parent, then publish the union before smooth_fine.
+    if(distributed)call make_virtual_fine_int(flag2(1),lev+1)
+    added=0
+    do g=1,active(lev)%ngrid
+       do j=1,twotondim
+          parent=ICELL_OF(active(lev)%igrid(g),j)
+          child=son(parent)
+          if(child<=0.or.flag1(parent)/=0)cycle
+          do k=1,twotondim
+             if(flag2(ICELL_OF(child,k))==0)cycle
+             flag1(parent)=1
+             added=added+1
+             exit
+          enddo
+       enddo
+    enddo
+    if(distributed)call make_virtual_fine_int(flag1(1),lev)
   end subroutine
 
   subroutine native_cloud_map(mesh,positions,width,ptr,leaf,weights,max_error,owned_only)

@@ -4,6 +4,7 @@ module qumond_composite_runtime
   use amr_commons
   use poisson_commons
   use qumond_native_partition, only: build_qumond_native_partition
+  use qumond_composite_clouds, only: protect_cloud_parents
   use qumond_composite_particles
   use qumond_composite_sinks
   use pm_commons, only: nsink,vsink,idsink
@@ -577,7 +578,9 @@ contains
 
   subroutine qumond_regrid_endpoint()
     real(dp),allocatable :: bh_velocity(:,:)
-    integer::lev,created,destroyed,export_status
+    logical :: marked
+    real(dp) :: participants
+    integer::lev,created,destroyed,export_status,added
     integer(i8b)::previous_leaves,new_leaves
     real(dp),allocatable::before_cells(:,:)
     character(len=8)::export_env
@@ -592,7 +595,25 @@ contains
     ! The previous gravity half-kick and gas restriction have completed at
     ! every level. Mark from fine to coarse, then apply from coarse to fine.
     do lev=nlevelmax-1,levelmin,-1
-       call flag_fine(lev,1)
+       if(numbtot(1,lev)==0)cycle
+       marked=.false.
+       if(qh_stellar_pic.and.numbtot(1,lev+1)>0)then
+          call mark_particles_children(qh_composite_mesh,lev+1,marked)
+          if(qh_sink_sources)call mark_sinks_children(qh_composite_mesh,lev+1,marked)
+          if(qh_mpi)then
+             participants=composite_global_sum(partition,merge(1d0,0d0,marked))
+             if(participants/=0d0.and.participants/=real(ncpu,dp))call fail('inconsistent cloud levels across ranks')
+          endif
+       endif
+       if(marked)then
+          if(balance)call fail('cloud protection during load balance')
+          call init_flag(lev)
+          call protect_cloud_parents(lev,qh_mpi,added)
+          nflag=nflag+added
+          call finish_flag_fine(lev,1)
+       else
+          call flag_fine(lev,1)
+       endif
     enddo
     call regrid_gas_inventory(qh_composite_mesh,before,scale)
     if(.not.all(ieee_is_finite(before)).or..not.all(ieee_is_finite(scale)).or.before(1)<=0d0) &

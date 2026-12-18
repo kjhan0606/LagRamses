@@ -5,6 +5,7 @@ module qumond_composite_particles
   use amr_commons
   use pm_commons
   use qumond_composite, only: composite_mesh_t
+  use qumond_composite_clouds, only: mark_cloud_children
   use qumond_composite_clouds, only: native_cloud_map,distributed_cloud_map_t,native_cloud_source_mpi,native_cloud_force_mpi
   use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qh_mpi, &
        qh_checkpoint_restored,qumond_history_abort
@@ -15,6 +16,7 @@ module qumond_composite_particles
 #include "amr_index.h"
   implicit none
   private
+  public :: mark_particles_children
   public :: native_particles_source,native_particles_force,native_particles_cached
   public :: native_particles_begin,native_particles_drift,native_particles_finish,native_particles_export
   public :: native_particle_remap
@@ -32,6 +34,14 @@ module qumond_composite_particles
   integer(i8b) :: next_stellar_identity=0_i8b
   character(len=32) :: source_role=''
 contains
+  subroutine mark_particles_children(mesh,lev,started)
+    type(composite_mesh_t),intent(in) :: mesh
+    integer,intent(in) :: lev
+    logical,intent(inout) :: started
+    if(.not.initialized)call fail('missing cloud map during regrid')
+    call mark_cloud_children(mesh,lev,cloud_width,qh_mpi,distributed_clouds,leaf,started)
+  end subroutine
+
   subroutine fail(reason)
     character(len=*),intent(in) :: reason
     write(*,*) 'Native composite particles failed: ',trim(reason)
