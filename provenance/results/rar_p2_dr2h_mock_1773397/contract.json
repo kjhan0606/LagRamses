@@ -1,0 +1,10 @@
+{
+  "name": "WALLABY J130235-113803",
+  "seed": 20261220,
+  "reference": 1024,
+  "calibration": 1024,
+  "evaluation": 1024,
+  "window_kms": 251.65863903397226,
+  "channel_hz": 18518.5185,
+  "limits": "Fixed optical geometry and H I mask, assumed noise, isolated QUMOND, unstripped NFW. No measured velocities."
+}
