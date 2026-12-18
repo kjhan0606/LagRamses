@@ -1,6 +1,6 @@
 --- a/patch/cuRamses/godunov_fine.kjhan.f90
 +++ b/patch/cuRamses/godunov_fine.kjhan.f90
-@@ -143,6 +143,98 @@
+@@ -143,6 +143,99 @@
  !###########################################################
  !###########################################################
  subroutine godunov_fine(ilevel)
@@ -14,6 +14,7 @@
 +subroutine rar_uniform_transport(ilevel)
 +  use amr_commons
 +  use hydro_commons
++  use poisson_commons
 +  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 +#include "amr_index.h"
 +  implicit none
@@ -99,7 +100,7 @@
    use amr_commons
    use hydro_commons
    use hydro_scatter_commons
-@@ -222,7 +314,7 @@
+@@ -222,7 +315,7 @@
  #endif
  
  111 format('  +Entering godunov_fine for level ',i2)
