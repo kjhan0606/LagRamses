@@ -1,0 +1,147 @@
+{
+  "density": {
+    "newtonian": {
+      "fine_norm": 1.0038081377153867,
+      "changes": [
+        2.3224025566029007e-09
+      ],
+      "last_relative": 2.3135920793475177e-09,
+      "last_over_model_gap": 0.02381461436686152,
+      "max_abs_change": 6.903497884458432e-09
+    },
+    "qumond": {
+      "fine_norm": 1.0038081457625068,
+      "changes": [
+        2.3223948896737504e-09
+      ],
+      "last_relative": 2.313584422957264e-09,
+      "last_over_model_gap": 0.02381453574786389,
+      "max_abs_change": 6.904057658907448e-09
+    },
+    "gap": {
+      "fine_norm": 9.752005725671406e-08,
+      "changes": [
+        1.7028492831152627e-13
+      ],
+      "last_relative": 1.7461528746159806e-06,
+      "last_over_model_gap": 1.7461528746159806e-06,
+      "max_abs_change": 2.246869357236392e-12
+    }
+  },
+  "peculiar_velocity": {
+    "newtonian": {
+      "fine_norm": 0.00011304031504660487,
+      "changes": [
+        2.448403131867482e-12
+      ],
+      "last_relative": 2.1659556865690275e-08,
+      "last_over_model_gap": 3.2903823447262577e-06,
+      "max_abs_change": 6.307975951476419e-12
+    },
+    "qumond": {
+      "fine_norm": 0.00011238916214111505,
+      "changes": [
+        2.436556176157442e-12
+      ],
+      "last_relative": 2.1679636450159838e-08,
+      "last_over_model_gap": 3.2744613497725635e-06,
+      "max_abs_change": 6.306990289728885e-12
+    },
+    "gap": {
+      "fine_norm": 7.441090047762144e-07,
+      "changes": [
+        2.062689007434053e-14
+      ],
+      "last_relative": 2.7720253271957008e-08,
+      "last_over_model_gap": 2.7720253271957008e-08,
+      "max_abs_change": 8.59508861653091e-14
+    }
+  },
+  "internal_energy": {
+    "newtonian": {
+      "fine_norm": 4.6716660602783094e-08,
+      "changes": [
+        4.890448249751094e-10
+      ],
+      "last_relative": 0.010468317269791649,
+      "last_over_model_gap": 85229.26791987459,
+      "max_abs_change": 5.161905448413673e-10
+    },
+    "qumond": {
+      "fine_norm": 4.67166607212359e-08,
+      "changes": [
+        4.890448191870878e-10
+      ],
+      "last_relative": 0.01046831711935232,
+      "last_over_model_gap": 85229.26691115552,
+      "max_abs_change": 5.161906696381924e-10
+    },
+    "gap": {
+      "fine_norm": 5.7379916184997424e-15,
+      "changes": [
+        8.904088813681648e-17
+      ],
+      "last_relative": 0.015517779400329126,
+      "last_over_model_gap": 0.015517779400329126,
+      "max_abs_change": 1.8137390768103225e-16
+    }
+  },
+  "acceleration": {
+    "newtonian": {
+      "fine_norm": 1.958709250680035e-05,
+      "changes": [
+        4.104114591655626e-13
+      ],
+      "last_relative": 2.095315877142428e-08,
+      "last_over_model_gap": 2.205111488620618e-08,
+      "max_abs_change": 5.37615335279365e-13
+    },
+    "qumond": {
+      "fine_norm": 3.798819595480013e-05,
+      "changes": [
+        7.916348849503658e-13
+      ],
+      "last_relative": 2.0838970239394483e-08,
+      "last_over_model_gap": 4.253397756354335e-08,
+      "max_abs_change": 1.0726825108503188e-12
+    },
+    "gap": {
+      "fine_norm": 1.8611823541960265e-05,
+      "changes": [
+        3.8578874114716846e-13
+      ],
+      "last_relative": 2.0728153814558238e-08,
+      "last_over_model_gap": 2.0728153814558238e-08,
+      "max_abs_change": 5.359397821369516e-13
+    }
+  },
+  "specific_energy": {
+    "newtonian": {
+      "fine_norm": 4.666732356626231e-08,
+      "changes": [
+        4.915150154100017e-10
+      ],
+      "last_relative": 0.010532316358620954,
+      "last_over_model_gap": 366524.3604441466,
+      "max_abs_change": 5.374935444682539e-10
+    },
+    "qumond": {
+      "fine_norm": 4.666732323970111e-08,
+      "changes": [
+        4.915150031818363e-10
+      ],
+      "last_relative": 0.010532316170293899,
+      "last_over_model_gap": 366524.35132556356,
+      "max_abs_change": 5.374934545562889e-10
+    },
+    "gap": {
+      "fine_norm": 1.3410159554317043e-15,
+      "changes": [
+        4.549550502794813e-17
+      ],
+      "last_relative": 0.033926147443415065,
+      "last_over_model_gap": 0.033926147443415065,
+      "max_abs_change": 9.85406168576784e-17
+    }
+  }
+}
