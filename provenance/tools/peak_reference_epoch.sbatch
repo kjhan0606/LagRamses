@@ -35,7 +35,9 @@ if [[ $branch == q ]];then
     cmp effective.nml <(sed 's/^ nstepmax=2$/ nstepmax=800/;s/^ aout=1.1$/ aout=0.020/' "$src/effective.nml")
 else
     cmp effective.nml <(sed 's/^ nstepmax=2$/ nstepmax=128/;s/^ aout=1.1$/ match_aout=.true.\n aout=0.02000715729523397/' "$src/effective.nml")
-    grep -Fxq LCDM100_LIMITED_QUARTER_VERIFIED "$base/runs/peak_limit_quarter_1780750/COMPLETE"
+    grep -Fxq LCDM100_LIMITED_QUARTER_VERIFIED "$base/analysis/peak_quarter_recover_1781195/COMPLETE"
+    ln -s "$base/runs/peak_eint_replay_1779954" shadow
+    (cd shadow;sha256sum --strict --status -c artifacts.sha256)
 fi
 echo "$out/effective.nml branch=$branch, z99 to z~49, L8 parent. noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9. One dump about $size GiB, no backup. Budget=10GiB free=$free" > output_policy.txt
 git -C "$repo" show "$rev:provenance/results/peak_random_parent_1772856/summary.json" > selection.json

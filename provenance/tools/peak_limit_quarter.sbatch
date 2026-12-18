@@ -22,12 +22,14 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 ln -s "$prior"/{ic8,ssp} .
+ln -s "$prior/shadow" shadow
+(cd shadow;sha256sum --strict --status -c artifacts.sha256)
 cp "$prior"/{*.py,selection.json,executable_revisions.txt,ramses_final3d} .
 cp -r "$prior"/{provenance,tests} .
 cmp effective.nml <(sed 's/^ nstepmax=64$/ nstepmax=128/;s/^ aexp_step_limit=0.0125$/ aexp_step_limit=0.00625/' "$prior/effective.nml")
 grep -Fxq ' nstepmax=128' effective.nml
 grep -Fxq ' aexp_step_limit=0.00625' effective.nml
-sed -i 's/assert steps == 28 or 54 <= steps <= 58/assert 109 <= steps <= 115/' probe.py
+sed -i 's/assert steps == 28 or 54 <= steps <= 58.*/assert 109 <= steps <= 115/' probe.py
 grep -Fq 'assert 109 <= steps <= 115' probe.py
 budget=10737418240
 free=$(df -B1 --output=avail .|tail -1)

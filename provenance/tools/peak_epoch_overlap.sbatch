@@ -24,7 +24,7 @@ case "$2" in
         rates=peak_zoom_apertures_1774990;;
     matched)
         ln -s "$base/runs/peak_qfixed_target_1780480" q
-        ln -s "$base/runs/peak_limit_quarter_1780750" l
+        ln -s "$base/analysis/peak_quarter_recover_1781195" l
         grep -Fxq Q_FIXED_TARGET_VERIFIED q/COMPLETE
         grep -Fxq LCDM100_LIMITED_QUARTER_VERIFIED l/COMPLETE
         rates=peak_zoom_apertures_1774990;;
