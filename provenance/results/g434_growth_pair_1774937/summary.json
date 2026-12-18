@@ -1,0 +1,167 @@
+{
+  "models": {
+    "Q": {
+      "headers": [
+        {
+          "aexp": 0.011511148041794756,
+          "omega_m": 0.04930169880390167,
+          "omega_b": 0.0493017,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 1.000000024260792
+        },
+        {
+          "aexp": 0.015019007540725183,
+          "omega_m": 0.04930169880390167,
+          "omega_b": 0.0493017,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 1.000000024260792
+        }
+      ],
+      "start_code": 0.0009002921997680988,
+      "end_code": 0.0008966433120488891,
+      "growth": -0.004053003813816793,
+      "gaining": 0
+    },
+    "L": {
+      "headers": [
+        {
+          "aexp": 0.011511148041795021,
+          "omega_m": 0.3149999976158142,
+          "omega_b": 0.04930169880390167,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 0.1565133307208441
+        },
+        {
+          "aexp": 0.015019007540725313,
+          "omega_m": 0.3149999976158142,
+          "omega_b": 0.04930169880390167,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 0.1565133307208441
+        }
+      ],
+      "start_code": 0.0001417850022110599,
+      "end_code": 0.00014206667527711368,
+      "growth": 0.001986621022401698,
+      "gaining": 7639
+    }
+  },
+  "cells": {
+    "QL": {
+      "correlation": -0.1881078077416592,
+      "opposite": 7639,
+      "first_negative_second_positive": 7639
+    }
+  },
+  "translated": {
+    "count": 511,
+    "distribution": {
+      "Q": {
+        "target": -0.004053003813816793,
+        "lower": 0,
+        "positive": 255,
+        "quantiles": [
+          -0.0015967933605936927,
+          -4.6993166518416395e-06,
+          0.001561618027837447
+        ]
+      },
+      "L": {
+        "target": 0.001986621022401698,
+        "lower": 309,
+        "positive": 243,
+        "quantiles": [
+          -0.013898760509947386,
+          -0.0008266551984475828,
+          0.013060144412621901
+        ]
+      },
+      "Q_minus_L": {
+        "target": -0.006039624836218491,
+        "lower": 124,
+        "positive": 277,
+        "quantiles": [
+          -0.01298778526773919,
+          0.0006747619460389889,
+          0.01356288736370906
+        ]
+      }
+    },
+    "pairs": {
+      "QL": {
+        "correlation": 0.37290659303830537,
+        "opposite": 164,
+        "first_negative_second_positive": 76
+      }
+    },
+    "initial_rate_vs_growth": {
+      "Q": {
+        "correlation": 0.9693244057635231,
+        "opposite": 22,
+        "first_negative_second_positive": 11
+      },
+      "L": {
+        "correlation": 0.9993884914358999,
+        "opposite": 5,
+        "first_negative_second_positive": 3
+      }
+    }
+  },
+  "disjoint": {
+    "count": 509,
+    "distribution": {
+      "Q": {
+        "target": -0.004053003813816793,
+        "lower": 0,
+        "positive": 255,
+        "quantiles": [
+          -0.00157625513378153,
+          2.6847344838147044e-06,
+          0.0015636939752635577
+        ]
+      },
+      "L": {
+        "target": 0.001986621022401698,
+        "lower": 307,
+        "positive": 243,
+        "quantiles": [
+          -0.013905234162127262,
+          -0.0007638308070585703,
+          0.013079205977079187
+        ]
+      },
+      "Q_minus_L": {
+        "target": -0.006039624836218491,
+        "lower": 124,
+        "positive": 275,
+        "quantiles": [
+          -0.013001560079926396,
+          0.0006489864491256591,
+          0.013580240361335318
+        ]
+      }
+    },
+    "pairs": {
+      "QL": {
+        "correlation": 0.3710897854993428,
+        "opposite": 164,
+        "first_negative_second_positive": 76
+      }
+    },
+    "initial_rate_vs_growth": {
+      "Q": {
+        "correlation": 0.9689070370744424,
+        "opposite": 22,
+        "first_negative_second_positive": 11
+      },
+      "L": {
+        "correlation": 0.9993901589812313,
+        "opposite": 5,
+        "first_negative_second_positive": 3
+      }
+    }
+  }
+}
