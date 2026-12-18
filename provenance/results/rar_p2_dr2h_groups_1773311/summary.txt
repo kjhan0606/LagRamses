@@ -1,0 +1,5 @@
+Optical profiles 23
+Unique 30 arcsec associations 7 distinct group IDs 7
+Matched to same DR1 PGC 0
+Shared group with DR1 0
+Group multiplicities {'44017': 1, '45779': 1, '43338': 1, '44681': 1, '44582': 1, '936912': 1, '45146': 1}

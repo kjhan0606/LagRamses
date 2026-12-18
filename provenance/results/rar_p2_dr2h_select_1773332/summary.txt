@@ -1,0 +1,7 @@
+Requested 26
+optical_pass 8
+hi_pass 6
+imaging_pass 2
+Imaging passes on hold 0
+WALLABY J125956-192430 5 
+WALLABY J130235-113803 6 

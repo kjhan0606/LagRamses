@@ -1,0 +1,26 @@
+WALLABY J125516+025347 hi_profile_measured 27.301836510607764 1 0 
+WALLABY J131114+032353 hi_profile_measured 9.05369522300069 0 0 
+WALLABY J131122+032431 hi_profile_measured 16.143353992119906 5 0 
+WALLABY J124915+043926 hi_profile_measured 11.52551041262018 7 1 
+WALLABY J125513+080246 hi_profile_pending    Optical inclination unsuitable for a thin gas projection
+WALLABY J125956-192430 hi_profile_measured 10.748126069796227 7 1 
+WALLABY J130026-151708 hi_profile_measured 18.956238373531576 6 0 
+WALLABY J130043-154253 hi_profile_measured 15.850000005087775 0 0 
+WALLABY J130107-133053 hi_profile_measured 14.075355377546794 7 1 
+WALLABY J130235-113803 hi_profile_measured 12.332477626535525 7 1 
+WALLABY J131244-155218 hi_profile_pending    Optical inclination unsuitable for a thin gas projection
+WALLABY J131410-213942 hi_profile_measured 12.334862057787905 0 0 
+WALLABY J131618-204147 hi_profile_measured 7.715448804185321 6 0 
+WALLABY J134019-235122 hi_profile_measured 6.6135906592244975 7 1 
+WALLABY J134102-231256 hi_profile_measured 5.428249628832744 7 0 
+WALLABY J132403-243940 hi_profile_measured 14.353064432056073 0 0 
+WALLABY J133010-240841 hi_profile_measured 6.369823413275537 7 1 
+WALLABY J133115-250859 hi_profile_measured 9.040766085606165 0 0 
+WALLABY J133348-244525 hi_profile_measured 5.960114525652443 7 0 
+WALLABY J133440-234722 hi_profile_measured 5.667119265297006 7 0 
+WALLABY J133541-240428 hi_profile_pending    Optical inclination unsuitable for a thin gas projection
+WALLABY J133610-234710 hi_profile_measured 6.022815597450788 7 0 
+WALLABY J133801-225524 hi_profile_measured 4.907982122352636 7 0 
+20 / 26 galaxies have all seven HI profile variants
+Both provisional optical and supported HI criteria 2
+The crossing coverage and noise weights are provisional; no final galaxy eligibility is assigned.
