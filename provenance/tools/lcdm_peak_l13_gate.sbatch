@@ -40,7 +40,7 @@ cp "$gate"/{ramses_final3d,executable_revision.txt} .
 cp "$gate/effective.nml" donor.nml
 cp "$seed/matched.json" .
 ln -s "$donor/ssp" ssp
-for name in lcdm_peak_l13_gate lcdm_g434_metal_layout lcdm_g434_metal_pair g434_sink_tree_summary; do
+for name in lcdm_peak_l13_gate lcdm_g434_trace_density lcdm_g434_metal_layout lcdm_g434_metal_pair g434_sink_tree_summary; do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 py=/home/kjhan/miniconda3/bin/python3
