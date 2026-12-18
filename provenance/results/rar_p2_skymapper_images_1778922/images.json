@@ -1,0 +1,215 @@
+{
+  "selection": "One 90s-or-longer main-survey exposure with minimum positive metadata FWHM per target and band",
+  "results": [
+    {
+      "name": "WALLABY J130311-172230",
+      "band": "g",
+      "image_id": "20170516121255-17",
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.8510700464248657,
+      "shape": [
+        271,
+        271
+      ],
+      "masked_fraction": 4.084911697825465e-05,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.8043166508088,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate1_g_image.fits",
+        "bytes": 164160,
+        "sha256": "3eda41acaa80ca555ab5fc4adbd9451e9574199563a8c38716ef30c022af0ce5"
+      },
+      "mask": {
+        "file": "images/candidate1_g_mask.fits",
+        "bytes": 80640,
+        "sha256": "8e1203414e19b0ce44670047117a9636d3ea56df4966d45780799d7cab503708"
+      }
+    },
+    {
+      "name": "WALLABY J130311-172230",
+      "band": "r",
+      "image_id": "20170516121455-17",
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.8311699628829956,
+      "shape": [
+        271,
+        271
+      ],
+      "masked_fraction": 0.0,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.6005726811594,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate1_r_image.fits",
+        "bytes": 164160,
+        "sha256": "f323558f64beb7a4c1e21c8591a0066fd12b8d5dcfbb31b927d51c84b9400178"
+      },
+      "mask": {
+        "file": "images/candidate1_r_mask.fits",
+        "bytes": 80640,
+        "sha256": "85be7034d34bf363ff1df377003c43b86ba2cb2bb9d2e58c4d3fc7cfbd9a1649"
+      }
+    },
+    {
+      "name": "WALLABY J130311-172230",
+      "band": "i",
+      "image_id": "20170516121955-17",
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.6968200206756592,
+      "shape": [
+        271,
+        271
+      ],
+      "masked_fraction": 5.446548930433954e-05,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.836217705605,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate1_i_image.fits",
+        "bytes": 164160,
+        "sha256": "ddbf0242968dc94d6dd41d05122630120f7776bf4639722c05a87719641f7832"
+      },
+      "mask": {
+        "file": "images/candidate1_i_mask.fits",
+        "bytes": 80640,
+        "sha256": "bf590a975a4d8251b9a6b5262f3268127e03d6d1d96d7be84a4d19a46562b6b9"
+      }
+    },
+    {
+      "name": "WALLABY J130311-172230",
+      "band": "z",
+      "image_id": "20160427131104-17",
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.3982599973678589,
+      "shape": [
+        271,
+        271
+      ],
+      "masked_fraction": 1.3616372326084885e-05,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.0256643130583,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate1_z_image.fits",
+        "bytes": 164160,
+        "sha256": "3a55fb85d156af0711a4d509d2a6f5ddcfb307c40763810bc4d8e180786b98f3"
+      },
+      "mask": {
+        "file": "images/candidate1_z_mask.fits",
+        "bytes": 80640,
+        "sha256": "3ed8a80f57c5e193088c672b2aca31731395394f4f05d1713af95bf9018dcc3f"
+      }
+    },
+    {
+      "name": "WALLABY J130323-172339",
+      "band": "g",
+      "image_id": "20170516121255-17",
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.8510700464248657,
+      "shape": [
+        271,
+        271
+      ],
+      "masked_fraction": 0.00024509470186952795,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.8043166508088,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate2_g_image.fits",
+        "bytes": 164160,
+        "sha256": "3b57c0232f1015da054866de20a1b93f636cdae3c4fc9d34dcca97fd1eb6907c"
+      },
+      "mask": {
+        "file": "images/candidate2_g_mask.fits",
+        "bytes": 80640,
+        "sha256": "dd1143d309378fdb1a7802e74948b0f965d5f02d7673efc3affa862a327d7910"
+      }
+    },
+    {
+      "name": "WALLABY J130323-172339",
+      "band": "r",
+      "image_id": "20170516121455-17",
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.8311699628829956,
+      "shape": [
+        271,
+        271
+      ],
+      "masked_fraction": 0.00013616372326084885,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.6005726811594,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate2_r_image.fits",
+        "bytes": 164160,
+        "sha256": "3c64bd40471d8b059e07eeb1b76fb2c9a741a65813a4a1510fe7409e9ee7f13c"
+      },
+      "mask": {
+        "file": "images/candidate2_r_mask.fits",
+        "bytes": 80640,
+        "sha256": "3c134dc88ebd03c083c293baf649c7dd5703e727dacbd04064da972a40a161ba"
+      }
+    },
+    {
+      "name": "WALLABY J130323-172339",
+      "band": "i",
+      "image_id": "20170516121955-17",
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.6968200206756592,
+      "shape": [
+        271,
+        271
+      ],
+      "masked_fraction": 0.00010893097860867908,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.836217705605,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate2_i_image.fits",
+        "bytes": 164160,
+        "sha256": "5886db4a0df8e81c9478a3542dbf305328f82f8eb57cb77cf6f294748372a91a"
+      },
+      "mask": {
+        "file": "images/candidate2_i_mask.fits",
+        "bytes": 80640,
+        "sha256": "e25ee3310aac96a9a890c887a0bbcff5edb5abd532aabcac1498329940170049"
+      }
+    },
+    {
+      "name": "WALLABY J130323-172339",
+      "band": "z",
+      "image_id": "20160427131104-17",
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.3982599973678589,
+      "shape": [
+        271,
+        271
+      ],
+      "masked_fraction": 0.010974796094824418,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.0256643130583,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate2_z_image.fits",
+        "bytes": 164160,
+        "sha256": "8dae98b9502d3ff5fa655f31083d2560fbcf947db9744017da543b4f58eac0df"
+      },
+      "mask": {
+        "file": "images/candidate2_z_mask.fits",
+        "bytes": 80640,
+        "sha256": "a84e19e50f726f123f44864c1264e821ee72f6cf68fa0ed6f54dd0f1d78a6185"
+      }
+    }
+  ],
+  "bytes_downloaded": 1958400,
+  "limitations": "Optical images and masks only. No sky subtraction, stellar masses, kinematics or target acceptance."
+}
