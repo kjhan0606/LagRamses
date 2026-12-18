@@ -1,0 +1,82 @@
+# Astra 6.3 advice on cold-gas transport and gravity work
+
+This is a read-only design consultation for the RAR cosmological zooms.
+It is not a production validation or a Fable plan-audit verdict. The
+review considered the two-step LCDM work test 1779995 and the force-free
+cold expansion test 1780178. The 28-step work test 1780046 and the BIMOND
+perturbation tests were still running when the review was requested.
+
+## Recommended order
+
+1. Inspect the committed and synchronized internal energies, before
+   cooling or any floor, throughout 1780046. Compare the measured global
+   mass, momentum and energy changes with the applied sources. The
+   flux-only accumulator is an intermediate before the matching source
+   term and must not be passed to an equation of state or cooling as if
+   it were a completed state.
+2. If the fixed-grid evolution passes, apply the same gravity-work idea
+   to a short, matched Lambda CDM and QUMOND AMR calculation with the
+   production subcycling and MPI exchanges. Check force convergence,
+   thermal positivity and the source budget. If it fails, prioritize a
+   conservative face-flux limiter on the captured failing state. These
+   checks do not establish final galaxy or RAR convergence.
+
+## Gravity and hydrodynamics
+
+In `patch/cuRamses/umuscl.kjhan.f90`, `ctoprim` predicts the velocity
+with the old gravitational acceleration for half a time step. In
+`patch/cuRamses/godunov_fine.kjhan.f90`, the legacy first kick uses the
+old density for momentum but evaluates its kinetic work using the
+post-transport state. For ordinary CPU gas, the reviewed candidate
+preserves the existing momentum impulse and evaluates the work from the
+pre-transport state. With h = g_old dt/2, add rho_old h to momentum and
+h dot (p_old + rho_old h/2) to energy. Keep the existing predictor and
+last synchronization, and apply each impulse only once. The isolated
+1779995 binary tests this update on a fixed mesh only. AMR, GPU, QUMOND,
+feedback and long-time energy budgets are not validated by that test.
+
+A temporary pre-kicked transport state with the original first source
+and predictor removed is an alternative splitting. Its equivalence must
+be checked separately in the presence of floors and other source terms.
+Neither removing the predictor alone nor adding an energy floor is an
+established production correction.
+
+## Positive states and conserved face fluxes
+
+For a remaining transport failure, compare the high-order flux with a
+positive low-order LLF or HLLE update constructed from the same
+appropriately time-centred state. Verify the full low-order update is
+admissible under an appropriate multidimensional CFL. Blend all
+conserved components with one coefficient per face. A conservative
+bound can allocate the low-order cell state among the incident face
+corrections using positive weights that sum to one, require each
+weighted candidate to be admissible, and take the shared bound from both
+cells. Simply taking the minimum of independently computed whole-cell
+coefficients can remove cancellations between faces and is not a proof
+of positivity.
+
+MPI neighbours must use one identical flux and limiter coefficient at a
+shared face. At a coarse/fine interface, the limited fine-face fluxes,
+substeps and the coarse update need a common conservation and positivity
+budget. A coarse-only repair after `make_virtual_reverse_dp` would break
+the shared-flux accounting. A synchronized composite-mesh implementation
+or a demonstrated allocation across coarse faces, fine subfaces and
+substeps is needed before enabling the method with AMR. If the low-order
+update fails, reject and retry the affected interval at a smaller time
+step or stop; do not silently floor the state.
+
+## Interpretation of the cold-expansion example
+
+The force-free example begins with positive discrete conserved states
+and is a useful numerical counterexample. Its initial energies are
+point samples, however. The exact cell-averaged energy for a linear
+velocity field contains an unresolved kinetic contribution
+rho (du/dx)^2 dx^2/24. The thermal energy inferred from a cell-average
+state must not be compared directly with a continuum point value as if
+both described the same average, and the contribution must not simply
+be inserted as heat. Compare properly averaged conserved quantities at
+a common final time.
+
+These recommendations do not establish a self-consistent relativistic
+MOND cosmology, matching galaxy identity, 10^6 high-resolution particles
+per galaxy, or convergence of the force at the observed radii.
