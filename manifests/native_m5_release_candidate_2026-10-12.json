@@ -3300,7 +3300,7 @@
                     },
                     "successor": {
                       "job": 498988,
-                      "status": "SUBMITTED",
+                      "status": "CANCELLED_PRE_EVOLUTION_REPLACED",
                       "source_commit": "9d7fcfd0f6acfe8036773f4007c999e6ab5794ef",
                       "purpose": "Continue exact dusty stellar H II trajectory with validated Intel worker-local CUDA staging deallocation.",
                       "run_directory": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-staging-free-r035w2s_",
@@ -3329,6 +3329,40 @@
                       "launch_inventory": {
                         "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-staging-free-r035w2s_/launch.sha256",
                         "sha256": "ada1a1331bee4e5eee1eb96a1cca867e8a10ea88e51fae1f269f8f465761ce5e"
+                      }
+                    },
+                    "ir_parallel_restart_successor": {
+                      "job": 499030,
+                      "status": "RUNNING_FROM_SAME_CHECKPOINT",
+                      "source_commit": "ec0b82923e20a389d2f53f5dc0dd133102efb609",
+                      "supersedes_job": 498988,
+                      "reason": "The previous job remained in serial IR nonlinear checkpoint validation for 1h25m23s, with three ranks waiting in the collective and one rank solving IR closure. No physical evolution or new output had started. The six-thread band validation fix was verified in job 1781011 and the identical checkpoint/namelist were retained.",
+                      "run_directory": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-ir-omp-j_s7vl_g",
+                      "partition": "h100",
+                      "mpi_ranks": 4,
+                      "omp_threads_per_rank": 6,
+                      "gpus": 1,
+                      "memory_gb": 128,
+                      "checkpoint": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/evolution/output_00003",
+                      "namelist": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-ir-omp-j_s7vl_g/effective.nml",
+                        "sha256": "61cf8baebb72b3b58b2c7687cc84d87e1dda8c4b4689991bf55984b3190d59d8"
+                      },
+                      "design": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-ir-omp-j_s7vl_g/design.json",
+                        "sha256": "811e168d15a3f6fc9cee1a1768462739d185cd4ef06d099ba4a4d93790c0e7be"
+                      },
+                      "launch_inventory": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-ir-omp-j_s7vl_g/launch.sha256",
+                        "sha256": "c3b1fd912a915ba20ab2413b33b7ad4580d16753f83913e3c2590c3ccb804d24"
+                      },
+                      "checkpoint_inventory": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-ir-omp-j_s7vl_g/checkpoint.sha256",
+                        "sha256": "17b8d0a2ff1dd4fab121eafb758f3d1644141c7d6ede7482b54aef0ff916dcf0"
+                      },
+                      "cancelled_predecessor_duplicate_cleanup": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-staging-free-r035w2s_/cleanup.json",
+                        "sha256": "f0bba2cbc9c0f33a82af242b64d52bb29d7c0ffb8bb1f550412174d9b0541c33"
                       }
                     },
                     "source_commit": "986bb4880c672b0f38aa4bd7e11dbf5ac84046cf",
