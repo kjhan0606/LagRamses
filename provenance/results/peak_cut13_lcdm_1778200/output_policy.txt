@@ -1,0 +1,1 @@
+L13 compact LCDM zoom z99 /gpfs/kjhan/RAR_QUMOND/runs/peak_cut13_lcdm_1778200/effective.nml up to 16 steps aout=0.01007596192292711 one dump estimated 7-11 GiB noutput=1 tout=1e100 foutput=fbackup=1e9 no backups budget=25769803776 free=181821467787264
