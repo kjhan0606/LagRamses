@@ -53,7 +53,8 @@ def energy(key):
                                                                (total,aligned,small,heat),strict=True)})
 
 
-data = {key:energy(key) for key in ("q","n","l","qfine","lfine")}
-for key, row in data.items():
-    np.testing.assert_allclose(row["oct_width_kpc"],data["q"]["oct_width_kpc"],rtol=1e-10)
-print(json.dumps(data,indent=2,allow_nan=False))
+if __name__ == "__main__":
+    data = {key:energy(key) for key in ("q","n","l","qfine","lfine")}
+    for key, row in data.items():
+        np.testing.assert_allclose(row["oct_width_kpc"],data["q"]["oct_width_kpc"],rtol=1e-10)
+    print(json.dumps(data,indent=2,allow_nan=False))
