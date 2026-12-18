@@ -80,3 +80,22 @@ a common final time.
 These recommendations do not establish a self-consistent relativistic
 MOND cosmology, matching galaxy identity, 10^6 high-resolution particles
 per galaxy, or convergence of the force at the observed radii.
+
+## Follow-up from 1780046
+
+The 28-step fixed-grid run reached the target epoch but failed the
+pre-cooling positivity check. The synchronized states contained 31,238
+negative cell updates, first appearing on zero-based step 9. The
+matched original trajectory had 1,705,063 such updates. These are
+cell-step counts, not counts of unique cells. The separate
+[1780148 audit](results/peak_work_audit_1780148/README.md) found that
+cooling restored positive minima, so post-cooling checks would hide the
+failure. Do not use the resulting snapshot as an admitted comparison.
+
+The [first failing cell](results/peak_stencil_audit_1780207/README.md)
+was traced to its directional transport increments. Alternative shorter
+single updates and zero slopes were positive for that one input state;
+this does not prove a full trajectory. The [shared-face example](results/peak_face_test_1780198/README.md) tests conservative balance and
+positivity only in a standalone cold expansion. The next candidate must
+be exercised on the captured cosmological state and then through the
+coupled trajectory before AMR or QUMOND use.
