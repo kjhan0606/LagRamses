@@ -22,6 +22,15 @@ for arg in ic1954_even_force_1776722/{weights.json,margins.tsv} ic1954_blind_177
     test "$(git -C "$repo" rev-parse "$rev:provenance/results/$arg")" = "$(git -C "$repo" rev-parse "54a199c0:provenance/results/$arg")"
     git -C "$repo" show "$rev:provenance/results/$arg" > "${arg##*/}"
 done
+case ${3:-1776722} in
+    1776722) ;;
+    1776779)
+        for f in weights.json margins.tsv; do
+            git -C "$repo" show "55ebcd8e:provenance/results/ic1954_even_force_1776779/$f" > "$f"
+        done ;;
+    *) exit 2 ;;
+esac
+echo "${3:-1776722}" > bank.txt
 case $2 in
     full)
         source=$base/analysis/ic1954_blind_1776734
@@ -34,5 +43,5 @@ esac
 sha256sum score.py *.json *.csv margins.tsv > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -IsB score.py "$2"
-sha256sum job.sbatch revision.txt mode.txt inputs.sha256 score.py scores.tsv > artifacts.sha256
+sha256sum job.sbatch bank.txt revision.txt mode.txt inputs.sha256 score.py scores.tsv > artifacts.sha256
 echo ANGULAR_TRANSFER_VERIFIED > COMPLETE

@@ -57,6 +57,9 @@ old={r['radii']+'_'+r['remove']:float(r['train_lower']) for r in rows('margins.t
 scores=[]
 for name,weight in meta['weights'].items():
     w=np.array(weight)
+    if not w.any():
+        assert name.endswith('_square') and old[name]==0
+        continue
     if not full and len(w)==5:
         continue
     np.testing.assert_allclose(np.linalg.norm(w),1,rtol=1e-12)

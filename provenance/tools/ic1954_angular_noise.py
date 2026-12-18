@@ -25,10 +25,14 @@ if full:
 else:
     gaps={row['radii']+'_'+row['remove']:float(row['train_lower']) for row in load('margins.tsv')
           if row['scope']=='molecular'}
-assert gaps.keys()==weights.keys()
+assert gaps.keys() <= weights.keys()
+assert all(key in gaps or not np.any(w) for key,w in weights.items())
 out=[]
 for label,grid in weights.items():
     w=np.asarray(grid)
+    if not w.any():
+        assert label.endswith('_square') and gaps.get(label,0)==0
+        continue
     r=np.linspace(40,104,len(w))[:,None]
     # g in units of 10^-12 m/s^2 per (km/s)^2.
     k=1.e18/(r*np.deg2rad(1/3600)*12800*3.0856775814913673e19)
@@ -56,7 +60,11 @@ for label,grid in weights.items():
                 return np.r_[h,-h]
             basis=np.column_stack([odd(np.cos(3*angles)),odd(np.sin(3*angles))])
             response=a@basis
-            h=basis@(response/np.linalg.norm(response))
+            if label.endswith('_linear'):
+                np.testing.assert_allclose(response,0,atol=1e-9)
+                h=basis[:,0]
+            else:
+                h=basis@(response/np.linalg.norm(response))
             bias=(b@((y+h)**2-y*y))
             np.testing.assert_allclose(bias,np.linalg.norm(response)+b@(h*h),rtol=1e-9,atol=1e-10)
             for model,C in [('independent',np.eye(len(y))),('beam_overlap',c)]:
@@ -79,6 +87,8 @@ with open('sensitivity.tsv','x') as f:
 summary={}
 for name in weights:
     select=[v for v in out if v['weights']==name and v['circular_kms']==120.]
+    if not select and not np.any(weights[name]):
+        continue
     assert len(select)==4
     summary[name]={k:[min(v[k] for v in select),max(v[k] for v in select)] for k in list(out[0])[4:]}
 print(json.dumps(summary,allow_nan=False,indent=2))
