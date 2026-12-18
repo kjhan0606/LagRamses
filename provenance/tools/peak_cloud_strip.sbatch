@@ -15,7 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_cloud_strip.sbatch")
-root=$base/runs/peak_cloud_strip_v1
+root=$base/runs/peak_cloud_strip_v2
 build=$base/builds/peak_cloud_build_1777028
 prior=$base/runs/peak_dual_restart_1776522
 cd "$root"
@@ -61,7 +61,7 @@ from pathlib import Path
 import sys, subprocess, shlex
 log=Path(sys.argv[1],"make.log").read_text().splitlines()
 def command(suffix):
-    cmd,=[shlex.split(line) for line in log if line.startswith("mpiifx ") and line.endswith(" -o "+suffix)]
+    cmd,=[shlex.split(line) for line in log if line.startswith("mpiifx ") and (" -o "+suffix+" ") in line+" "]
     return cmd
 def run(cmd):
     print(shlex.join(cmd),flush=True)
