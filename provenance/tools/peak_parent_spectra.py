@@ -35,12 +35,19 @@ def fields(d,velocity):
     rho=modes_of(d)
     theta=np.zeros_like(rho)
     power=np.zeros_like(k2)
+    components=[]
     for k,v in zip(f,velocity,strict=True):
         ft=modes_of(v)
+        components.append(ft)
         power+=abs(ft)**2
         theta-=1j*(2*np.pi/L)*np.broadcast_to(k,s.shape)[keep]*ft
-    sol=1-total(abs(theta)**2/k2)/total(power)
-    assert sol.min()>-1e-10 and sol.max()<=1.
+    # Project each mode before squaring to avoid subtracting nearly equal powers.
+    transverse=np.zeros_like(k2)
+    for k,ft in zip(f,components,strict=True):
+        transverse+=abs(ft-1j*(2*np.pi/L)*np.broadcast_to(k,s.shape)[keep]*theta/k2)**2
+    np.testing.assert_allclose(total(power),total(transverse+abs(theta)**2/k2),rtol=1e-11)
+    sol=total(transverse)/total(power)
+    assert sol.min()>=0 and sol.max()<=1.
     return rho,theta,total(power),sol
 
 def initial(folder):
@@ -48,17 +55,26 @@ def initial(folder):
     np.testing.assert_allclose(meta["cell_mpc"]*N*meta["h0"]/100,L,rtol=1e-6)
     with FortranFile(folder/"ic_deltab","r") as h:
         header=h.read_record(np.uint8)
+    bounds=[]
     def velocity():
         for axis in "xyz":
             with FortranFile(folder/("ic_velb"+axis),"r") as h:
                 np.testing.assert_array_equal(h.read_record(np.uint8),header)
-                yield np.stack([h.read_reals("<f4").reshape(N,N) for i in range(N)]).T.astype(float)
+                v=np.stack([h.read_reals("<f4").reshape(N,N) for i in range(N)]).T.astype(float)
+                # Maximum half spacing in either direction, including powers of two.
+                ex=np.frexp(v)[1]
+                half=np.ldexp(1.,np.where(v==0,-150,np.maximum(ex-25,-150)))
+                bounds.append(float(np.mean(half**2)))
+                yield v
     result=fields(d,velocity())
     # Weak bands can be dominated by the binary32 GRAFIC quantization floor.
     fraction=np.average(result[3],weights=result[2])
     print(folder,"IC transverse",result[3],"power",result[2],"weighted",fraction,file=sys.stderr,flush=True)
-    assert abs(fraction)<1e-10
-    return result,meta
+    # Parseval transfers the full 3D error budget to any subset of modes.
+    bound=sum(bounds)
+    transverse_power=float(result[3]@result[2])
+    assert transverse_power<=bound and fraction<1e-10
+    return result,meta,bound,transverse_power
 
 def final(root,summary):
     path=root/"output_00001/data_00001.h5"
@@ -96,15 +112,16 @@ for arg in sys.argv[1:]:
     model,folder=arg.split("=",1)
     root=Path(folder)
     info=json.loads((root/"summary.json").read_text())
-    start,meta=initial(root/"ic8")
+    start,meta,bound,transverse=initial(root/"ic8")
     end,speed=final(root,info)
     for key in ("omega_m","omega_b","h0"):
         np.testing.assert_allclose(meta[key],info["saved"][key],rtol=2e-6)
     if model=="old_n":
         expected=json.loads(Path("energy.json").read_text())["rms_speed_kms"]
         np.testing.assert_allclose(speed,expected,rtol=1e-10)
-    reports[model]=dict(a=info["aexp"],rms_speed_kms=speed)
-    columns={}
+    reports[model]=dict(a=info["aexp"],rms_speed_kms=speed,
+                        ic_velocity_rounding_bound_sq=bound,ic_transverse_power=transverse)
+    columns=dict(ic_velocity_relative_rms_bound=np.sqrt(bound/start[2]))
     for label,(d,t,p,v) in (("ic",start),("end",end)):
         columns.update({label+"_Pdelta":L**3*total(abs(d)**2)/counts,
                         label+"_Pvelocity":L**3*p/counts,
