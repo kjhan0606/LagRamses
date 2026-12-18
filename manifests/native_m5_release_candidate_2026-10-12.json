@@ -3207,6 +3207,16 @@
                 "sha256": "4a0f503886f52faa52e041c5cf8471e6c91b6f5ad0bcc08f167d7fda07a0e9e3"
               },
               "syntax_job": 498490,
+              "terminal_input_copy_cleanup": {
+                "498490": {
+                  "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-live-m5-tCBC5j8A/cleanup.json",
+                  "sha256": "1d896fec3df47cf526a0a733e6020611f9800b5fea60fa56bb9c93c5c1d977fc"
+                },
+                "498562": {
+                  "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-multigpuq-m5-u_f2q4sc/cleanup.json",
+                  "sha256": "e0f2b17efa5e39d0464cf1cd6642832587c9cfd6a608bffe39ab93aa8ca76c3d"
+                }
+              },
               "bound_restart": {
                 "job": 498537,
                 "status": "CANCELLED_WHILE_PENDING",
