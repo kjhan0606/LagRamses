@@ -92,12 +92,12 @@ recommended concentrating new work on the decisions below.
 
 ## Evidence and scope
 
-- [Paper I](../../../manuscript/paper1.tex) and [Paper IV](../../../manuscript/paper4.tex) distinguish pilot fields and early growth from formed galaxies.
+- [Paper I](../../../../../manuscript/paper1.tex) and [Paper IV](../../../../../manuscript/paper4.tex) distinguish pilot fields and early growth from formed galaxies.
 - [Early two-model site comparison](../../results/peak_parent_ltime_1776066/README.md), [periodic translation test](../../results/g434_qumond_parent_translate_1767144/README.md), and [provisional z19 output](../../results/g434_qumond_parent_z19_1778870/README.md).
 - [L14 target-epoch setup](../../tools/peak_zoom_sync.sbatch) and [L13 setup](../../tools/peak_cut13_sync.sbatch) create inputs rather than submitting evolution.
 - [Force decomposition and convergence](../../results/peak_lcdm_components_1778969/README.md).
 - [Independent candidate imaging](../../results/rar_p2_dr2h_select_1773332/README.md) and [projected third-source test](../../results/rar_p2_dr2h_confusion_1773318/README.md).
-- [Paper III independent test](../../../manuscript/PAPER_III_INDEPENDENT_TEST.md) and [BIMOND cosmology options](../../results/bimond_cosmology_options_20261217/README.md).
+- [Paper III independent test](../../../../../manuscript/PAPER_III_INDEPENDENT_TEST.md) and [BIMOND cosmology options](../../results/bimond_cosmology_options_20261217/README.md).
 
 Astra's assessment is advice grounded in the checked materials, not a
 journal review, proof of physical stability or a prediction of acceptance.
