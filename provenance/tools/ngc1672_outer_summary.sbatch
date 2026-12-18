@@ -26,13 +26,17 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
 git -C "$repo" show "$rev:provenance/tools/ngc1672_outer_summary.py" > check.py
-for id in 1775499 1775501 1775502 1775503; do
+for id in 1775499 1775501 1775522 1775503; do
  d=$base/analysis/ngc1672_outer_gas_$id
- (cd "$d";grep -qx NGC1672_OUTER_GAS_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256;grep -q '^cd6f52e0' revision.txt)
+ rev_expected=cd6f52e0
+ if [[ $id == 1775522 ]]; then rev_expected=16aac9a0; fi
+ (cd "$d";grep -qx NGC1672_OUTER_GAS_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256;grep -q "^$rev_expected" revision.txt)
  cp "$d/forces.csv" "$id.csv"
 done
+ grep "directional audit" "$base/logs/ngc1672_outer_gas_1775522.out" > directional.txt
+test "$(wc -l < directional.txt)" -eq 20
 sha256sum *.csv check.py > inputs.sha256
 export OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB check.py
-sha256sum job.sbatch revision.txt inputs.sha256 summary.json > artifacts.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 directional.txt summary.json > artifacts.sha256
 echo VERIFIED > COMPLETE

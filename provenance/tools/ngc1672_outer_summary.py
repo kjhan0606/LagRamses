@@ -8,7 +8,7 @@ rows = {}
 w = np.log10([120.,152.,184.])
 f = (w[1]-w[0])/(w[2]-w[0])
 weights = np.array([f-1,1.,-f])
-for job in [1775499,1775501,1775502,1775503]:
+for job in [1775499,1775501,1775522,1775503]:
     with open(f'{job}.csv') as source:
         for r in csv.DictReader(source):
             k = (r['geometry'],int(r['mesh']),r['case'],float(r['stellar_offset']),float(r['concentration_offset']))
