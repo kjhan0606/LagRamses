@@ -1,0 +1,62 @@
+{
+  "4": {
+    "13": {
+      "native_vs_direct": 0.1700110675023835,
+      "mean_vs_direct": 0.10061357072951059
+    },
+    "14": {
+      "native_vs_direct": 0.0786425708887083,
+      "mean_vs_direct": 0.02876016949225882
+    },
+    "native": 0.14715475990801036,
+    "average": 0.10492027621196745,
+    "direct": 0.030967407456682413,
+    "amr": 0.13669926471647,
+    "native_minus_mean": {
+      "projection": 0.8374184085418258,
+      "relative_norm": 1.0279770414020641
+    },
+    "mean_minus_direct": {
+      "projection": 0.1409654086247731,
+      "relative_norm": 0.6198242864585626
+    },
+    "direct_change": {
+      "projection": 0.020211387396793363,
+      "relative_norm": 0.22257426950092551
+    },
+    "amr_minus_native": {
+      "projection": 0.0014047954366080305,
+      "relative_norm": 0.30477146235921887
+    }
+  },
+  "8": {
+    "13": {
+      "native_vs_direct": 0.13504718226211443,
+      "mean_vs_direct": 0.06685136018199492
+    },
+    "14": {
+      "native_vs_direct": 0.05540351336708775,
+      "mean_vs_direct": 0.013775090694936012
+    },
+    "native": 0.1218569761983411,
+    "average": 0.06911700044075496,
+    "direct": 0.014425910529589159,
+    "amr": 0.11434678110314789,
+    "native_minus_mean": {
+      "projection": 0.9265998295712682,
+      "relative_norm": 1.043369510669053
+    },
+    "mean_minus_direct": {
+      "projection": 0.056794405443270995,
+      "relative_norm": 0.5089130489778643
+    },
+    "direct_change": {
+      "projection": 0.013884784576241498,
+      "relative_norm": 0.12214953946971144
+    },
+    "amr_minus_native": {
+      "projection": 0.0027209804092190922,
+      "relative_norm": 0.23371928437408235
+    }
+  }
+}
