@@ -12,7 +12,8 @@ program test_qumond_fixed_epoch
 #include "amr_index.h"
   implicit none
   integer :: base,epoch,status,publication_base
-  character(len=16) :: option
+  character(len=16) :: option,split_flag
+  logical :: split_enabled
   type(composite_mesh_t) :: mesh
   real(dp),parameter :: epochs(2)=[0.02d0,0.05d0]
   real(dp) :: errors(3,2),previous(3,2,2)
@@ -20,6 +21,9 @@ program test_qumond_fixed_epoch
   ncpu=1;ncoarse=1;amr_block_size=8;boxlen=1d0
   omega_m=0.0493017d0;omega_l=1d0-omega_m;h0=67.36d0;boxlen_ini=25d0
   a0_mond=1.2d-8;g_ext_mond=[0d0,0.5d0*a0_mond,0d0]
+  split_flag=''
+  call get_environment_variable('RAR_TEST_FORCE_SPLIT',split_flag)
+  split_enabled=split_flag=='1'
   publication_base=3
   if(command_argument_count()>0)then
      call get_command_argument(1,option)
@@ -53,6 +57,15 @@ program test_qumond_fixed_epoch
   call composite_native_build(mesh,status)
   if(status/=2)error stop 'a direct 4:1 face must fail the level-balance check'
   call release_octree()
+  if(split_enabled)then
+     do base=publication_base,publication_base+2
+        call populate_octree(base,0,.false.,.true.)
+        call composite_native_build(mesh,status)
+        if(status/=0.or.mesh%n/=8**base)error stop 'uniform control geometry'
+        call uniform_control(mesh)
+        call release_octree()
+     enddo
+  endif
   call qumond_history_configure()
   if(qh_publish)then
      call populate_octree(publication_base,2,.false.)
@@ -173,6 +186,84 @@ contains
     if(abs(u)<1d0)value=0.4d0*half_width/(2d0*pi)*sin(pi*u)*(1d0+cos(pi*u))
   end function
 
+  ! In this planar fixture the Newtonian field at a face follows from
+  ! the exact cell-integrated density. Odd symmetry fixes the periodic
+  ! constant for both fluxes. On a uniform grid the centre slope averages
+  ! the two face forces. Verify this identity with actual uniform solves.
+  elemental real(dp) function face_q(x,p,a0) result(q)
+    real(dp),intent(in) :: x,p,a0
+    real(dp) :: gn
+    gn=p*compact_force(x)
+    q=0.5d0*(1d0+sqrt(1d0+4d0/sqrt((gn/a0)**2+0.25d0)))*gn
+  end function
+
+  subroutine uniform_control(m)
+    type(composite_mesh_t),intent(in) :: m
+    real(dp) :: density(m%n),pn(m%n),pq(m%n),ph(m%n),grad(3,m%n),expected(m%n)
+    real(dp) :: p,a0,external(3),res(2),balance,err
+    integer :: it(2),step,ierr
+    cosmo=.true.;use_mond=.true.
+    density=1d0-(compact_force(m%center(1,:)+0.5d0*m%width)- &
+         compact_force(m%center(1,:)-0.5d0*m%width))/m%width
+    do step=1,size(epochs)
+       aexp=epochs(step);pn=0d0;pq=0d0
+       call qumond_fixed_epoch_fields(m,density,pn,pq,.false.,ph,p,a0,external,it,res,balance)
+       if(any(res>1d-9).or.balance>1d-12)error stop 'uniform solve residual'
+       if(any(abs(external/a0-[0d0,0.5d0,0d0])>1d-12))error stop 'transverse field'
+       call composite_slopes(m,pq,grad,ierr)
+       if(ierr/=0)error stop 'uniform control slopes'
+       expected=0.5d0*(face_q(m%center(1,:)-0.5d0*m%width,p,a0)+face_q(m%center(1,:)+0.5d0*m%width,p,a0))
+       grad(1,:)=grad(1,:)+expected
+       err=sqrt(sum(grad**2)/sum(expected**2))
+       if(.not.ieee_is_finite(err).or.err>1d-7)error stop 'uniform face average'
+       print '(a,i4,f7.3,es19.10)','UNIFORM_CHECK ',levelmin,aexp,err
+    enddo
+  end subroutine
+
+  subroutine split_error(m,acc,exact,p,a0,interface)
+    type(composite_mesh_t),intent(in) :: m
+    real(dp),intent(in) :: acc(m%n,3),exact(m%n),p,a0
+    logical,intent(in) :: interface(m%n,2)
+    real(dp) :: uniform(m%n),bias(m%n),extra(m%n),transverse(m%n)
+    real(dp) :: total,base2,amr2,cross,side2,norm
+    integer :: layer(m%n),old(m%n),i,j,k,l,r
+    logical :: selected(m%n)
+    uniform=0.5d0*(face_q(m%center(1,:)-0.5d0*m%width,p,a0)+face_q(m%center(1,:)+0.5d0*m%width,p,a0))
+    bias=uniform-exact
+    extra=acc(:,1)-uniform
+    transverse=acc(:,2)**2+acc(:,3)**2
+    ! Minimum face hops to either interface. Bin 3 includes all larger distances.
+    layer=3
+    where(any(interface,dim=2))layer=0
+    do j=1,2
+       old=layer
+       do i=1,m%nface
+          l=m%left(i);r=m%right(i)
+          layer(l)=min(layer(l),old(r)+1)
+          layer(r)=min(layer(r),old(l)+1)
+       enddo
+    enddo
+    do k=1,6
+       if(k<=2)then
+          selected=interface(:,k)
+       else
+          selected=layer==k-3
+       endif
+       if(.not.any(selected))cycle
+       norm=sum(m%volume*exact**2,mask=selected)
+       if(norm<=0d0)error stop 'empty reference norm'
+       total=sum(m%volume*((acc(:,1)-exact)**2+transverse),mask=selected)/norm
+       base2=sum(m%volume*bias**2,mask=selected)/norm
+       side2=sum(m%volume*transverse,mask=selected)/norm
+       amr2=sum(m%volume*extra**2,mask=selected)/norm+side2
+       cross=2d0*sum(m%volume*bias*extra,mask=selected)/norm
+       if(.not.all(ieee_is_finite([total,base2,amr2,cross,side2])))error stop 'nonfinite force split'
+       if(abs(total-base2-amr2-cross)>1d-11*total)error stop 'force split closure'
+       print '(a,i3,f7.3,i3,i10,5es21.12)','FORCE_SPLIT ',levelmin,aexp,k,count(selected), &
+            sqrt(total),sqrt(base2),sqrt(amr2),sqrt(side2),cross
+    enddo
+  end subroutine
+
   subroutine check_publication(m)
     type(composite_mesh_t),intent(in) :: m
     real(dp) :: density(m%n),saved_n(m%n),saved_q(m%n),saved_force(m%n,3),saved_rho(m%n),lap(m%n)
@@ -232,6 +323,8 @@ contains
        enddo
        if(.not.all(ieee_is_finite(err)).or.any(err>0.5d0))error stop 'published compact force'
        if(levelmin==4.and.any(err>0.15d0))error stop 'refined compact force regression'
+
+       if(split_enabled)call split_error(m,saved_force,g_q,p,a0,interface)
 
        ! Restore the hierarchy as the refined-level gravity hook does after rho_fine.
        phi=-1d0;rho=-1d0;f=-1d0
