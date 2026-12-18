@@ -69,13 +69,15 @@ export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMP
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_EVOLVE_DT=0.02
 python=(env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests" /home/kjhan/miniconda3/bin/python -sB provenance/tools/g434_transport_probe.py)
 "${python[@]}" prepare
-echo "Newtonian gas diagnostic, L3-L5, 1 step, no stars, sinks, cooling, metals, dust or RT.
+echo "Newtonian and QUMOND gas diagnostic, L3-L5, 1 step, no stars, sinks, cooling, metals, dust or RT.
 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, zero dumps, zero backups, 0 bytes. free_bytes=$free" > output_policy.txt
 sha256sum *.f90 build.log job.sbatch revision.txt ramses_final3d tests/* provenance/tools/*.py */effective.nml */ic?/ic_* > inputs.sha256
-for name in constant sine boost reverse linear flat;do
+for name in constant sine boost reverse linear flat qconstant weak qweak;do
     (cd "$name"
      echo "$PWD/effective.nml" >> "$out/output_policy.txt"
-     for field in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nstepmax=1 use_mond=.false. cosmo=.true. hydro=.true. poisson=.true. pic=.false. cooling=.false. rt=.false. sink=.false. use_fftw=.true. abort_on_mg_nonconvergence=.true.;do
+     mond=.false.
+     if [[ $name == q* ]];then mond=.true.;fi
+     for field in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nstepmax=1 "use_mond=$mond" cosmo=.true. hydro=.true. poisson=.true. pic=.false. cooling=.false. rt=.false. sink=.false. use_fftw=.true. abort_on_mg_nonconvergence=.true.;do
          grep -Fxq " $field" effective.nml
      done
      srun --mpi=pmi2 --cpu-bind=cores "$out/ramses_final3d" effective.nml > run.log 2>&1
