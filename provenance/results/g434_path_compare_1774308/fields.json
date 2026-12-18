@@ -1,0 +1,53 @@
+{
+  "mask_cells": 15116,
+  "headers": {
+    "qumond": {
+      "aexp": 0.011511148041794756,
+      "omega_m": 0.04930169880390167,
+      "omega_b": 0.0493017,
+      "h0": 67.36000061035156,
+      "box_mpc_h": 24.99999983590096,
+      "physical_box_kpc": 426.43882101079174,
+      "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765622/output_00004/info_00004.txt"
+    },
+    "lcdm": {
+      "aexp": 0.011511148041795021,
+      "omega_m": 0.3149999976158142,
+      "omega_b": 0.04930169880390167,
+      "h0": 67.36000061035156,
+      "box_mpc_h": 24.99999983590096,
+      "physical_box_kpc": 426.4388210108047,
+      "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_fullphysics_epoch_1767665/output_00001/info_00001.txt"
+    }
+  },
+  "redshift": 85.87230816328598,
+  "fields": {
+    "delta": {
+      "lcdm_rms": 0.06168903348525191,
+      "qumond_rms": 0.0007750291083656763,
+      "distance": 0.061784409360649245,
+      "lcdm_scatter": 0.06144751106976313,
+      "qumond_scatter": 0.00010675559656595276,
+      "centered_distance": 0.061470408539403255,
+      "centered_correlation": -0.21365624713430922
+    },
+    "velocity_kms": {
+      "lcdm_rms": 13.176847044924365,
+      "qumond_rms": 0.7176674185897945,
+      "distance": 13.588624900979008,
+      "lcdm_scatter": 10.467266276083983,
+      "qumond_scatter": 0.4894511040713872,
+      "centered_distance": 10.717238456677185,
+      "centered_correlation": -0.49343765824636016
+    },
+    "specific_thermal_km2_s2": {
+      "lcdm_rms": 1.3253963026973816,
+      "qumond_rms": 1.3146515921424413,
+      "distance": 0.022563472079771926,
+      "lcdm_scatter": 0.019900810555845118,
+      "qumond_scatter": 8.53899465930444e-05,
+      "centered_distance": 0.01992109176022939,
+      "centered_correlation": -0.23548842689418734
+    }
+  }
+}
