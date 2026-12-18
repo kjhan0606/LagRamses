@@ -1,0 +1,410 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =    1 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 12/19/26-07:47:36
+ patch dir    = ../patch/lagRamses
+ remote repo  = git@github.com:kjhan0606/LagRamses.git
+ local branch = codex/rar-qumond-amr-history
+ last commit  = cb20ef3f0a357f093a457d149805d0ee4ae6149a
+  
+Radiation transport selector: none
+ Fine MG max iterations = 500
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3356 (nvar= 19)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Memory balance particle placement: exact linked-list mode
+ Particle-tree rebuild: exact remove/add path
+ Stellar feedback mode: legacy
+ Stellar IMF id: 2
+ Stellar population model id: 0
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   1.2000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: review_only_unresolved
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar terminal-fate policy is review-only; production admission is blocked
+ Cooling method: original (RAMSES solve_cooling)
+ Original cooling varmax =    2.5600000E+02
+ Hydro var indices:
+    ichem   =            6
+Physics switches: Haardt-Madau UV=T J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ K-section comm tree (non-ksection ordering):
+   nksec_levels  =  0
+   ksec_kmax     =  0
+   ksec_nbinodes =     1
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted          0 grids total
+ Morton [init] self-lookups=         0 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Diagnostic: testing MPI after init_amr...
+ Diagnostic: ALLREDUCE OK, sum=     1
+ Reading file ../ic3/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Cosmological parameters:
+ aexp= 2.000E-02 H0= 6.736E+01 km s-1 Mpc-1
+ omega_m=  0.315 omega_l=  0.685
+ box size= 1.078E+01 h-1 Mpc
+ Initial conditions for level =   3
+ dx= 1.347E+00 h-1 Mpc
+ n1=   8 n2=   8 n3=   8
+ xoff= 0.000E+00 yoff= 0.000E+00 zoff= 0.000E+00 h-1 Mpc
+ Computing Friedman model
+ Computing cooling model
+ Diagnostic: all ranks at cooling model barrier
+ Starting with T/mu (K) =    39.7305838930351     
+ Building initial AMR grid
+ Reading file ../ic3/ic_deltab
+ Reading file ../ic3/ic_velbx
+ Reading file ../ic3/ic_velby
+ Reading file ../ic3/ic_velbz
+ Reading file ../ic3/ic_tempb
+ File ../ic3/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00014 not found
+ Initialize corresponding variable to default value
+GRAFIC slab I/O: concurrent readers=1, rank stride=1
+ Reading file ../ic3/ic_poscx
+ Reading file ../ic3/ic_poscy
+ Reading file ../ic3/ic_poscz
+ Reading file ../ic3/ic_velcx
+ Reading file ../ic3/ic_velcy
+ Reading file ../ic3/ic_velcz
+ DISC_LOAD        4096  0.843486665482035     
+ npart=        4096 /     2300000  for PE=           1
+ Used memory:  73.3 Mb
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted         73 grids total
+ Morton [init] self-lookups=        73 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Time elapsed since startup:   2.13391861133277     
+ Initial mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Starting time integration
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  3 grid=    8x    8x    8 N=            512 distributed=F
+   FFTW3 initialized with   1 threads
+   ==> Level=    3 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 1.058E-03
+ Fine step=      0 t=-2.11419E+01 dt= 1.058E-03 a= 2.000E-02 mem= 0.5%  0.2%
+ Mtot= 1.57E-01 Epot_tot=-9.13E-07 Ekin_tot= 5.40E-07 Eint_tot= 2.74E-08
+ Computing new cooling table
+ === Direct cooling timings ===
+   cooling_fine :      0.236 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.001 s
+   move       :      0.001 s
+   merge      :      0.000 s
+   TOTAL      :      0.002 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.26 s      498.81 mus/pt      498.81 mus/pt (av)
+ Used memory: 121.5 Mb
+ Memory min/max:    121.5 /    121.5 Mb
+ Total running time:   2.390000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  3 grid=    8x    8x    8 N=            512 distributed=F
+   ==> Level=    3 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 1.058E-03
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    4 Step=    4 Error= 1.418E-05
+ SGS_DT: level= 4 dt= 1.058E-03
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        136 grids (     136,     136,     136,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-9.08E-07 ekin= 5.39E-07 eint= 2.64E-08
+ Fine step=      1 t=-2.11408E+01 dt= 1.058E-03 a= 2.000E-02 mem= 1.4%  0.2%
+ Computing new cooling table
+ === Direct cooling timings ===
+   cooling_fine :      0.237 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.001 s
+   kill+virt  :      0.000 s
+   synchro    :      0.001 s
+   move       :      0.001 s
+   merge      :      0.000 s
+   TOTAL      :      0.003 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.28 s      192.93 mus/pt      192.93 mus/pt (av)
+ Used memory: 122.0 Mb
+ Memory min/max:    122.0 /    122.0 Mb
+ Total running time:   2.670000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  3 grid=    8x    8x    8 N=            512 distributed=F
+   ==> Level=    3 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 1.058E-03
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    4 Step=    7 Error= 9.277E-05
+ SGS_DT: level= 4 dt= 1.058E-03
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    5 Step=    4 Error= 3.915E-05
+ SGS_DT: level= 5 dt= 1.058E-03
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        509 grids (     509,     509,     509,)
+ Level  5 has        272 grids (     272,     272,     272,)
+ Main step=      2 mcons= 0.00E+00 econs=-8.84E-03 epot=-9.17E-07 ekin= 5.38E-07 eint= 2.55E-08
+ Fine step=      2 t=-2.11397E+01 dt= 1.058E-03 a= 2.000E-02 mem= 5.7%  0.2%
+ Computing new cooling table
+ === Direct cooling timings ===
+   cooling_fine :      0.244 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.002 s
+   kill+virt  :      0.000 s
+   synchro    :      0.002 s
+   move       :      0.002 s
+   merge      :      0.000 s
+   TOTAL      :      0.007 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.40 s       66.94 mus/pt      129.94 mus/pt (av)
+ Used memory: 123.0 Mb
+ Memory min/max:    123.0 /    123.0 Mb
+ Total running time:   3.070000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  3 grid=    8x    8x    8 N=            512 distributed=F
+   ==> Level=    3 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 1.058E-03
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    4 Step=    7 Error= 9.277E-05
+ SGS_DT: level= 4 dt= 1.058E-03
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    5 Step=    4 Error= 3.914E-05
+ SGS_DT: level= 5 dt= 1.058E-03
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        509 grids (     509,     509,     509,)
+ Level  5 has        272 grids (     272,     272,     272,)
+ Main step=      3 mcons= 0.00E+00 econs=-9.73E-03 epot=-9.17E-07 ekin= 5.37E-07 eint= 2.46E-08
+ Fine step=      3 t=-2.11387E+01 dt= 1.058E-03 a= 2.001E-02 mem= 5.7%  0.2%
+ Computing new cooling table
+ === Direct cooling timings ===
+   cooling_fine :      0.245 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.002 s
+   kill+virt  :      0.000 s
+   synchro    :      0.002 s
+   move       :      0.002 s
+   merge      :      0.000 s
+   TOTAL      :      0.007 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.40 s       66.67 mus/pt      108.85 mus/pt (av)
+ Used memory: 123.0 Mb
+ Memory min/max:    123.0 /    123.0 Mb
+ Total running time:   3.470000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  3 grid=    8x    8x    8 N=            512 distributed=F
+   ==> Level=    3 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 1.058E-03
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    4 Step=    7 Error= 9.277E-05
+ SGS_DT: level= 4 dt= 1.058E-03
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.000 max_partners=     0 max_rank_payload=      0.00 MiB
+   ==> Level=    5 Step=    4 Error= 3.914E-05
+ SGS_DT: level= 5 dt= 1.058E-03
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        509 grids (     509,     509,     509,)
+ Level  5 has        272 grids (     272,     272,     272,)
+ Main step=      4 mcons= 1.77E-16 econs=-1.06E-02 epot=-9.17E-07 ekin= 5.36E-07 eint= 2.36E-08
+ Fine step=      4 t=-2.11376E+01 dt= 1.058E-03 a= 2.001E-02 mem= 5.7%  0.2%
+ Run completed
+ Total elapsed time:   1.43031597416848     
+
+     seconds         %    STEP (rank=      1)
+       0.002       0.1    coarse levels           
+       0.006       0.4    refine                  
+       0.028       2.0    particles               
+       0.221      15.4    poisson                 
+       0.002       0.1    poisson-fftw3 base      
+       0.002       0.1    courant                 
+       0.004       0.2    hydro - set unew        
+       0.104       7.2    hydro - godunov         
+       0.963      66.8    cooling                 
+       0.004       0.3    flag                    
+       0.102       7.1    poisson - mg AMR        
+       1.442     100.0    TOTAL
