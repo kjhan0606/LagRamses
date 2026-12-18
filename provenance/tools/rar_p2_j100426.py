@@ -10,11 +10,11 @@ import rar_paper2_wallaby_force as force
 root=Path('provenance/results')
 name='WALLABY J100426-282638'
 def one(path):
-    row,=[v for v in force.read(root/path) if v['name']==name]
+    row,=[v for v in force.read(path) if v['name']==name]
     assert row['team_release']=='Hydra TR2'
     return row
 
-m=one('rar_p2_wallaby_audit_1768732/map_audit.csv')
+m=one(root/'rar_p2_wallaby_audit_1768732/map_audit.csv')
 hi=root/'rar_p2_wallaby_hi_radial_1769213'
 s=one(hi/'hi_summary.csv')
 assert s['optical_provisional_pass']==s['all_variants_supported_six_beams']=='1'
