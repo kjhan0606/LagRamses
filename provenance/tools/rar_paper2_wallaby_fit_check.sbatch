@@ -12,7 +12,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND/analysis
 rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/rar_paper2_wallaby_fit_check.sbatch")
-src=$base/rar_p2_wallaby_fit_1774049
+src=$base/rar_p2_refit_${2:?job}
 (cd "$src";grep -Fxq DR1_FIT_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 mkdir "$base/rar_p2_fit_check_$SLURM_JOB_ID"
 cd "$base/rar_p2_fit_check_$SLURM_JOB_ID"

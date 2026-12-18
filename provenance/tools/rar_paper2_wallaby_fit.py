@@ -116,10 +116,11 @@ def score(groups):
     for skip in ["none",*logs]:
         total=sum(a for g,a in logs.items() if g!=skip)
         mix=logsumexp(total,axis=-2)-np.log(2)
-        margin=mix[...,0]-mix[...,1]
+        margin=mix[...,0,:]-mix[...,1,:]
+        assert margin.shape==(2,2,2,2,N)
         for (j,c,p,b),v in np.ndenumerate(margin[...,0]):
             z=margin[j,c,p,b]
-            assert not np.any(z==0)
+            assert z.shape==(N,) and not np.any(z==0)
             scores.append(dict(omitted=skip,points=(2,4)[j],case=("original","straight")[c],
                              prior=m.PRIORS[p],source=("qumond","nfw")[b],draws=N,
                              choose_q=int(sum(z>0)),median_log_ratio=np.median(z)))
