@@ -26,7 +26,7 @@ src=$base/analysis/peak_mass_transfer_1775751
 (cd "$src";grep -Fxq MASS_TRANSFER_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 (cd zoom;grep -Fxq PAIRED_L13_MEASURED COMPLETE;sha256sum --strict --status -c artifacts.sha256 products.sha256)
 cp "$src/mass.csv" .
-for name in peak_mass_aperture qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra ramses_snapshot_units;do
+for name in peak_mass_aperture peak_mass_weights qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra ramses_snapshot_units;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 sha256sum *.py mass.csv zoom/{summary.json,products.sha256} > inputs.sha256
