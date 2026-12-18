@@ -19,7 +19,15 @@ echo "$1" > revision.txt
 n=$2
 case $n in
     256) ids=(1756883 1756982 1773528 1757092 1757165); mode=replay ;;
-    512) ids=(1774171 1774172 1774174 1774175 1774176); mode=cross ;;
+    512) if [[ $# == 7 ]]; then
+             ids=("$3" "$4" "$5" "$6" "$7"); expected_rev=$1
+             for id in "${ids[@]}"; do [[ $id =~ ^[0-9]+$ ]]; done
+         else
+             test "$#" = 2
+             ids=(1774171 1774172 1774174 1774175 1774176)
+             expected_rev=0a04ffba9b327e2f6ddc2991fc2d315137594d8b
+         fi
+         mode=cross ;;
     *) exit 2 ;;
 esac
 inputs=(catalog trace_all pair_check zoom_regions aperture)
@@ -32,7 +40,7 @@ for i in "${!ids[@]}";do
     if [[ $n == 256 ]];then
         cmp "$base/$d/artifacts.sha256" <(git -C "$repo" show "$1:provenance/results/$d/artifacts.sha256")
     else
-        grep -Fxq 0a04ffba9b327e2f6ddc2991fc2d315137594d8b "$base/$d/revision.txt"
+        grep -Fxq "$expected_rev" "$base/$d/revision.txt"
     fi
     (cd "$base/$d";sha256sum --strict --status -c artifacts.sha256)
     sha256sum "$base/$d"/{artifacts.sha256,revision.txt,COMPLETE} >> inputs.sha256

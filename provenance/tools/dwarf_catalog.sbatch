@@ -43,21 +43,28 @@ else
     [[ "$resume" =~ ^[0-9]+$ ]]
     parent=$base/runs/dwarf_z0_resume_$resume
     grep -Fxq DWARF_Z0_RESUME_VERIFIED "$parent/COMPLETE"
-    grep -Fxq "$base/runs/dwarf_z0_1756863" "$parent/parent_path.txt"
+    if [[ "$resume" == 1779513 ]]; then
+        grep -Fxq "$base/runs/dwarf_z0_resume_1774170" "$parent/parent_path.txt"
+        grep -Fxq "$base/runs/dwarf_z0_1756863" "$parent/initial_parent_path.txt"
+        grep -Fxq "$base/runs/dwarf_z0_1756863" "$base/runs/dwarf_z0_resume_1774170/parent_path.txt"
+    else
+        grep -Fxq "$base/runs/dwarf_z0_1756863" "$parent/parent_path.txt"
+    fi
     grep -Fxq 785c69b3dacf8dfc654ee87bf89b815a370eb603 "$parent/physics_revisions.txt"
     snap=$(cat "$parent/final_snapshot_path.txt")
     [[ "$snap" =~ ^$parent/output_([0-9]{5})/data_([0-9]{5}).h5$ ]]
     test "${BASH_REMATCH[1]}" = "${BASH_REMATCH[2]}"
     test ! -L "$(dirname "$snap")"
     test -f "$(dirname "$snap")/COMPLETE"
-    grep -Fq "  $snap" "$parent/artifacts.sha256"
+    git -C "$repo" show "$rev:provenance/tools/dwarf_snapshot_manifest.py" > verify_snapshot.py
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB verify_snapshot.py "$parent" "$snap" > snapshot_verification.json
     env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B - "$parent/final.json" <<'ENDPOINT'
 import json,sys
 data=json.load(open(sys.argv[1]))
 assert abs(data["aexp"]-1)<1e-8 and data["ncpu"]==24 and data["particles"]==512**3
 ENDPOINT
     (cd "$parent";sha256sum -c --status artifacts.sha256 inputs.sha256)
-    sha256sum "$snap" "$parent/run.log" "$parent/ic/ic_particle_ids" >> parents.sha256
+    sha256sum "$snap" "$parent/run.log" "$parent/ic/ic_particle_ids" verify_snapshot.py snapshot_verification.json >> parents.sha256
 fi
 sha256sum -c --status parents.sha256
 git -C "$repo" archive "$rev" provenance/tools/{dwarf_catalog,rar_dwarf_rank,rar_dwarf_so,lcdm_z0_candidate_lagrangian_trace,test_rar_dwarf_rank}.py provenance/results/{ddo133_parent_screen_1755010,ddo47_parent_1756650,dwarf_so_1755149}/products provenance/results/rar_zoom_mass_selection_20261203/photometric_mass_budget.csv | tar -xf -
