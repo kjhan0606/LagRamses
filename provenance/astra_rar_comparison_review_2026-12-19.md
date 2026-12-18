@@ -66,6 +66,18 @@ not compare every initialized velocity with its source file independently,
 and it does not independently probe the Newtonian initialization. Nor does
 it validate the adopted velocity field as a MOND cosmological growing mode.
 
+Astra's subsequent review of revision `e0a8c669` found no clear launch-blocking
+error. Grammar jobs 1782431 (QUMOND) and 1782432 (Newtonian baryons) wait for
+their prerequisite checks; they must not be submitted a second time. Their
+planned step-8 output does not establish that the mesh was unchanged at every
+intermediate step, and the first-publication check compares aggregate force
+statistics rather than every force-vector component. The face test bounds the
+change introduced by bulk correction; it does not establish the physical
+validity of the donor velocity field. The planned four-way interaction
+measurement is an initial-velocity sensitivity control, not a ΛCDM–QUMOND
+galaxy comparison. Interpret it only after the individual runs and matched
+positions, times, masks and regridding histories have been checked.
+
 ## Compare birth decisions at the same resolved state
 
 The 19-field QUMOND startup 1781562 completed its single-step common-mask
