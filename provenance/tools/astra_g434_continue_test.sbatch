@@ -58,8 +58,16 @@ result=c.validate(src/'output_00004/data_00004.h5',dst/'output_00005/data_00005.
 assert result['target_reached']
 segment=c.validate(src/'output_00004/data_00004.h5',dst/'output_00005/data_00005.h5',dst,ref,summary,.020,thermal=False,stop=195)
 assert not segment['target_reached']
-reject(lambda:c.validate(None,None,None,ref,summary,.020,thermal=False,stop=196))
-c.save('result.json',dict(archived_endpoint=result,simulated_segment_boundary=segment,slow=slow,fast=fast))
+try:
+    c.validate(src/'output_00004/data_00004.h5',dst/'output_00005/data_00005.h5',dst,ref,summary,.020,thermal=False,stop=196)
+except AssertionError as exc:
+    assert str(exc)=='neither target nor segment boundary'
+else:
+    raise AssertionError('early stop passed')
+ref['index']=4
+prefix=c.snapshot(dst,ref,5,.020,thermal=False)
+assert prefix['last']==195 and not prefix['target_reached']
+c.save('result.json',dict(prefix=prefix,archived_endpoint=result,simulated_segment_boundary=segment,slow=slow,fast=fast))
 PY
 sha256sum job.sbatch revision.txt check.py result.json > artifacts.sha256
 echo ARCHIVE_AND_SYNTHETIC_CHECKS_ONLY > COMPLETE

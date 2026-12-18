@@ -1,4 +1,5 @@
 """Guard and audit the conditional Group 434 pilot continuation."""
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -12,7 +13,7 @@ BASE = Path('/gpfs/kjhan/RAR_QUMOND')
 PARENT = BASE/'runs/qumond_g434_sources_1765640'
 TARGET = .020
 LIMIT = 160
-BUDGET = 32*1024**3
+BUDGET = 24*1024**3
 
 
 def load(path):
@@ -96,20 +97,22 @@ def prepare(preflight, repeat, elapsed, remaining):
     save('reference.json',first)
 
 
-def validate(parent,output,root,ref,summary,target,thermal=True,stop=None):
+def validate(parent,output,root,ref,summary,target,thermal=True,stop=None,prefix=None):
     sys.path.insert(0,str(Path.cwd()/'tests'))
     from check_qumond_cosmo_step import records
-    log=(root/'rank_0.log').read_text()
+    log=(root/'rank_0.log').read_text() if prefix is None else prefix
     first=ref['final_coarse_step']
     last=summary['final_coarse_step']
     assert first<last<=first+LIMIT and last-first==summary['completed_steps']
     assert ref['final_scale_factor']<target
     reached=summary['final_scale_factor']>=target
-    assert reached or last==stop
+    if not reached and last!=stop:
+        raise AssertionError("neither target nor segment boundary")
     if stop is not None:
         assert last<=stop
     assert 'HDF5: streaming restore with saved Hilbert ownership' in log
-    assert 'Run completed' in log and 'AGN checkpoint ledger restored' in log
+    assert prefix is not None or 'Run completed' in log
+    assert 'AGN checkpoint ledger restored' in log
     assert set(re.findall(r'RAR_COMPOSITE_MODEL_V1\s+([TF])',log))=={'T'}
     assert 'RAR_QUMOND_FFT_PRECOND_V1' in log
     clock,=records(log,'RAR_QUMOND_RESTART_CLOCK_V1',3)
@@ -189,14 +192,102 @@ def validate(parent,output,root,ref,summary,target,thermal=True,stop=None):
                 scope='Phenomenological Group 434 pilot at inherited normalization; endpoint checks only.')
 
 
+
+def snapshot(root, ref, index, target=TARGET, thermal=True):
+    """Audit a dump against a complete log prefix without assuming clean shutdown."""
+    sys.path.insert(0,str(Path.cwd()/'tests'))
+    from check_qumond_cosmo_step import records
+    prior=ref['index']
+    name=f'{index:05d}'
+    folder=root/f'output_{name}'
+    data=folder/f'data_{name}.h5'
+    marker=folder/'COMPLETE'
+    assert not folder.is_symlink() and not marker.is_symlink() and not data.is_symlink()
+    assert marker.read_text().strip()==name and 0<data.stat().st_size<=BUDGET
+    full=(root/'rank_0.log').read_text()
+    prefix,sep,tail=full.partition(f'HDF5 output: output_{name}/data_{name}.h5')
+    assert sep and tail.lstrip().startswith('HDF5 output done.')
+    field=records(prefix,'RAR_QUMOND_PUBLICATION_V1',10)
+    end=records(prefix,'RAR_QUMOND_EVOLVE_END_V1',5)
+    births=records(re.sub(r'RAR_GLOBAL_INVENTORY_V1\s*','RAR_GLOBAL_INVENTORY_V1',prefix),
+                    'RAR_GLOBAL_INVENTORY_V1after_native_birth',33)
+    first=ref['final_coarse_step']
+    epochs=np.arange(first,first+len(end))
+    assert len(end)>0 and len(field)>=2*len(end)+1
+    np.testing.assert_array_equal(end[:,0],epochs)
+    np.testing.assert_array_equal(np.unique(field[:,0]),epochs)
+    assert all(np.isfinite(x).all() for x in (field,end,births))
+    assert abs(field[:,5:7]).max()<=1e-9 and abs(field[:,7]).max()<=1e-12
+    assert np.all((end[:,3]>0)&(end[:,3]<=.085000000001))
+    np.testing.assert_allclose(end[:,2]-end[:,1],end[:,3],rtol=0,atol=1e-11)
+    np.testing.assert_allclose(end[:,1],np.r_[ref['final_time'],end[:-1,2]],rtol=0,atol=1e-11)
+    np.testing.assert_allclose(field[[0,-1],1],[ref['final_time'],end[-1,2]],rtol=0,atol=1e-11)
+    np.testing.assert_allclose(field[0,-1],ref['rms_force'][-1],rtol=5e-8,atol=0)
+    assert field[0,2]==ref['final_leaves'] and births[0,1]>ref['final_scale_factor']
+    last=first+len(end)
+    counts=[int(x) for x in re.findall(r'(?m)^\s*(\d+)\s*$',(folder/f'header_{name}.txt').read_text())]
+    assert len(counts)==5 and counts[1]==0 and counts[2]==births[-1,24] and counts[3]==births[-1,32]
+    summary=dict(final_coarse_step=last,completed_steps=len(end),final_scale_factor=births[-1,1],
+                 final_time=end[-1,2],timesteps=end[:,3],final_leaves=field[-1,2],stars=counts[2],sinks=counts[3])
+    result=validate(root/f'output_{prior:05d}/data_{prior:05d}.h5',data,root,ref,summary,
+                    target,thermal=thermal,stop=last,prefix=prefix)
+    digest=hashlib.sha256()
+    with data.open('rb') as stream:
+        for chunk in iter(lambda:stream.read(8*1024**2),b''):
+            digest.update(chunk)
+    result.update(file=str(data),sha256=digest.hexdigest(),bytes=data.stat().st_size,
+                  stars=counts[2],sinks=counts[3],index=index)
+    return result
+
+
+def audit(root):
+    import contextlib
+    import io
+    sys.path[:0]=[str(Path.cwd()/'tests'),str(Path.cwd()/'provenance/tools')]
+    from qumond_g434_sources import audit as check_run
+    ref=load(root/'reference.json')
+    plan=load(root/'timing.json')
+    prior=ref['index']
+    assert not list(root.glob('backup_*'))
+    assert place((root/'approved_placement.txt').read_text())==place(Path('placement.txt').read_text())
+    folders=sorted(root.glob('output_*'))
+    assert 1<=len(folders)<=3
+    assert [x.name for x in folders]==[f'output_{n:05d}' for n in range(prior,prior+len(folders))]
+    clean=(root/'launch_status').is_file()
+    results=[]
+    for i,folder in enumerate(folders[1:],1):
+        if not (folder/'COMPLETE').exists() and not clean and i==len(folders)-1:
+            break
+        item=snapshot(root,ref,prior+i)
+        assert item['last']<=plan['max_step']
+        if results:
+            assert not results[-1]['target_reached'] and results[-1]['last']<item['last']
+        results.append(item)
+        save(f'snapshot_{prior+i:05d}.json',item)
+    if not clean:
+        save('result.json',dict(status='candidate_requires_restart_test' if results else 'no_complete_checkpoint',
+                                snapshots=results))
+        return
+    assert (root/'launch_status').read_text().strip()=='SRUN_EXIT_ZERO'
+    out=results[-1]
+    assert out['target_reached'] or out['last']==plan['max_step']
+    if len(results)==2:
+        assert any('SIGNAL 10: Output will be written' in path.read_text() for path in root.glob('rank_*.log'))
+    buf=io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        check_run(root/'rank_0.log',root/'reference.json',expected_steps=plan['segment_steps'],
+                  adaptive=True,target_scale=TARGET if out['target_reached'] else None,timestep_cap=.085)
+    summary=json.loads(buf.getvalue())
+    assert summary['final_coarse_step']==out['last'] and summary['final_scale_factor']==out['aexp']
+    assert summary['final_leaves']==out['leaf_count']
+    save('summary.json',summary)
+    save('result.json',dict(status='target' if out['target_reached'] else 'segment',snapshots=results))
+
+
 if __name__=='__main__':
     if sys.argv[1]=='prepare':
         prepare(Path(sys.argv[2]),Path(sys.argv[3]),float(sys.argv[4]),float(sys.argv[5]))
-    elif sys.argv[1]=='verify':
-        ref=load('reference.json')
-        i=ref['index']
-        assert place(Path('placement.txt').read_text())==place(Path('approved_placement.txt').read_text())
-        save('endpoint.json',validate(Path(f'output_{i:05d}/data_{i:05d}.h5'),
-            Path(f'output_{i+1:05d}/data_{i+1:05d}.h5'),Path('.'),ref,load('summary.json'),TARGET,stop=load('timing.json')['max_step']))
+    elif sys.argv[1]=='audit':
+        audit(Path(sys.argv[2]))
     else:
         raise SystemExit('unknown action')
