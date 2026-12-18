@@ -1,0 +1,145 @@
+{
+  "manuscript_revision": "a2cd07b1e3333f97ec8a8fa120d7c731f07d03c6",
+  "source_repository_revision": "19e362f775428e8ddae92c89ec3a9532cf6090b8",
+  "paper1_sha256": "9248c2554ff5da248518375101f1fb6587a09bdbc7fb0206f5f266752e29bc76",
+  "bibliography_sha256": "19b8cbbc758832d5339f59c39b54cff7b73b8cc2d07b0b60d2a16ee845ff5d9b",
+  "link_count": 16,
+  "links": [
+    {
+      "kind": "tree",
+      "revision": "2865141c",
+      "path": "provenance/results/rar_p1_plummer_1767437",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "bceda7da",
+      "path": "provenance/results/ddo52_box_force_1767465",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "8d5016be",
+      "path": "provenance/results/ddo52_external_field_1767487",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "0854c91a",
+      "path": "provenance/results/ddo52_external_shape_1767506",
+      "object_type": "tree"
+    },
+    {
+      "kind": "blob",
+      "revision": "2d05c699",
+      "path": "provenance/NGC1672_KINEMATIC_EXPOSURE_2026-12-18.md",
+      "object_type": "blob"
+    },
+    {
+      "kind": "tree",
+      "revision": "abb5e336545dd3f158713a4cd8ddee84c365ff1b",
+      "path": "provenance/results/ddo52_flow_noise_context_1767284",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "ce378a35128fb349e9ed31c623b69712d8c6ddd2",
+      "path": "provenance/results/ddo52_pressure_contrast_covariance_1767219",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "b1f5bb0c",
+      "path": "provenance/results/ddo52_natural_score_1765015",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "34e739d0eaa6e083136aee06cbbe0c5519c96cf1",
+      "path": "provenance/results/ddo52_radial_flow_1767187",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "9f6d4a4700f87a506de23dabca0ec07fdfbdcf81",
+      "path": "provenance/results/rar_p1_data_index_4158b4c",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "836b7001507744f15a645fd2e605aa0e8dbefaa7",
+      "path": "provenance/results/mhongoose_ngc1672_geometry_1766039",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "d549d39cac83da8fc052d5781610ad47215265e2",
+      "path": "provenance/results/mhongoose_ngc1672_outer_1766068",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "245b1a5dc3f394e0ed315d376378275db70a5d93",
+      "path": "provenance/results/ic1954_blind_ring_separation_1766312",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "1185124c1d5ef2ba977d0dd0766cdd72b38b82b3",
+      "path": "provenance/results/ic1954_continuous_overlap_1766735",
+      "object_type": "tree"
+    },
+    {
+      "kind": "tree",
+      "revision": "f0564d100630fc949b019975ca524b16efbc2593",
+      "path": "provenance/results/ic1954_blind_oracle_power_1767133",
+      "object_type": "tree"
+    },
+    {
+      "kind": "blob",
+      "revision": "bb9071385af0686f7da3a1bf2c3e8ec4c838032b",
+      "path": "provenance/results/ddo154_force_grid_1749741/summary.csv",
+      "object_type": "blob"
+    }
+  ],
+  "bibliography_key_count": 33,
+  "bibliography_keys": [
+    "Angus2012",
+    "CarignanBeaulieu1989",
+    "Chung2009VIVA",
+    "Dale2009",
+    "DiCintio2014",
+    "DiTeodoro2015",
+    "Dicaire2008",
+    "Fraternali2002",
+    "Helfer2003",
+    "Herrmann2013",
+    "Hunter2012",
+    "Iorio2017",
+    "Klypin2016",
+    "Ko2025",
+    "Lelli2016",
+    "Leroy2021PHANGS",
+    "McGaugh2016",
+    "Milgrom2010",
+    "Moster2013",
+    "MunozMateos2013",
+    "MunozMateos2015",
+    "Murugeshan2024WALLABY",
+    "Querejeta2015",
+    "ReadCore2016",
+    "ReadRotation2016",
+    "SanchezAlarcon2025",
+    "Sheth2010",
+    "Speagle2014",
+    "Walter2008",
+    "Watkins2022",
+    "Zhang2012",
+    "deBlok2008",
+    "deBlok2024MHONGOOSE"
+  ],
+  "links_absent_from_prior_index": [
+    "provenance/NGC1672_KINEMATIC_EXPOSURE_2026-12-18.md",
+    "provenance/results/rar_p1_data_index_4158b4c"
+  ]
+}
