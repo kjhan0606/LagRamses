@@ -23,7 +23,7 @@ echo "$rev" > revision.txt
 (cd "$src";sha256sum --strict --status -c inputs.sha256)
 sha256sum "$src"/{inputs.sha256,run.log,sent.*,owner.*,base_tree_audit_rank*,sink_tree_audit_rank*} > sources.sha256
 cp "$src"/{*.py,matched.json,baseline.json,effective.nml} .
-ln -s "$src"/{owner.*,sent.*,base_tree_audit_rank*,sink_tree_audit_rank*} .
+ln -s "$src"/{ic8,ic9,ic10,ic11,ic12,ic13,ic14,owner.*,sent.*,base_tree_audit_rank*,sink_tree_audit_rank*} .
 git -C "$repo" show "$rev:provenance/tools/peak_ledger_check.py" > check.py
 grep -Ev '^(PEAK_EINT_STAGE |PEAK_WORK |AMR_LEDGER )' "$src/run.log" > run.log
 grep -E '^(PEAK_EINT_STAGE |PEAK_WORK |AMR_LEDGER )' "$src/run.log" >> run.log
