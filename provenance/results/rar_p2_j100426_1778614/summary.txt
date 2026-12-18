@@ -1,0 +1,20 @@
+WALLABY J100426-282638 6 annuli with preliminary SPS mass profiles
+Preliminary solar-metallicity SPS and internal attenuation sensitivity only. No target velocities or distance-fit estimates.
+WALLABY J100426-282638 constant_sfr_broad (128, 0.125, 0.1, 0.1, 1.0)
+WALLABY J100426-282638 constant_sfr_broad (256, 0.0625, 0.1, 0.1, 1.0)
+WALLABY J100426-282638 constant_sfr_broad (256, 0.125, 0.1, 0.1, 1.0)
+WALLABY J100426-282638 constant_sfr_broad (128, 0.125, 0.2, 0.2, 2.0)
+WALLABY J100426-282638 broad_formed_mass (128, 0.125, 0.1, 0.1, 1.0)
+WALLABY J100426-282638 broad_formed_mass (256, 0.0625, 0.1, 0.1, 1.0)
+WALLABY J100426-282638 broad_formed_mass (256, 0.125, 0.1, 0.1, 1.0)
+WALLABY J100426-282638 broad_formed_mass (128, 0.125, 0.2, 0.2, 2.0)
+constant_sfr_broad 0.5 [8.01684148e-12 2.20657923e-11] [8.61864917e-12 2.37886485e-11]
+constant_sfr_broad 1.5 [1.21677837e-11 3.57424518e-11] [1.27425561e-11 3.63895011e-11]
+constant_sfr_broad 2.5 [9.35972582e-12 3.25736990e-11] [9.66281148e-12 3.29890014e-11]
+constant_sfr_broad 3.5 [9.08546499e-12 3.52280088e-11] [9.45860247e-12 3.59151970e-11]
+constant_sfr_broad 4.5 [8.52410502e-12 3.61389260e-11] [8.95465576e-12 3.75289309e-11]
+broad_formed_mass 0.5 [5.55009681e-12 1.74810487e-11] [5.95392263e-12 1.90090016e-11]
+broad_formed_mass 1.5 [8.10714644e-12 2.73894215e-11] [8.4609777e-12 2.8032451e-11]
+broad_formed_mass 2.5 [6.50917889e-12 2.61468444e-11] [6.70294773e-12 2.64537376e-11]
+broad_formed_mass 3.5 [6.94771859e-12 3.05531707e-11] [7.24329950e-12 3.10908543e-11]
+broad_formed_mass 4.5 [6.64295677e-12 3.18749887e-11] [6.97723028e-12 3.30052450e-11]
