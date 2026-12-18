@@ -35,6 +35,14 @@ esac
 for item in q:q:$qid:Q100_EPOCH l:l:$lid:LCDM100_EPOCH fine:l:$fine:LCDM100_QUARTER "${extra[@]}";do
     IFS=: read -r label model job marker <<< "$item"
     d=$base/runs/peak_parent_${model}epoch_$job
+    # Job 1775998 wrote the generic marker despite its verified smaller step cap.
+    if [[ "$d" == "$base/runs/peak_parent_lepoch_1775998" ]];then
+        grep -Fxq c73f0f6bf95b25fc5e90f2892ce2e354e6bed66a "$d/revision.txt"
+        grep -Fxq ' aexp_step_limit=0.025' "$d/effective.nml"
+        cmp "$base/runs/peak_parent_lepoch_1774585/effective.nml" <(sed '/^ aexp_step_limit=0.025$/d' "$d/effective.nml")
+        grep -Eq '"steps": 28,' "$d/summary.json"
+        marker=LCDM100_EPOCH
+    fi
     verify "$d" "${marker}_VERIFIED"
     ln -s "$d/output_00001/data_00001.h5" "$label.h5"
     cp "$d/summary.json" "$label.json"

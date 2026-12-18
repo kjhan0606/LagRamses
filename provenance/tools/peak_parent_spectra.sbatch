@@ -39,6 +39,14 @@ args=()
 for item in "${items[@]}";do
     IFS=: read -r name branch job marker <<< "$item"
     root=$base/runs/peak_parent_${branch}epoch_$job
+    # Job 1775998 wrote the generic marker despite its verified smaller step cap.
+    if [[ "$root" == "$base/runs/peak_parent_lepoch_1775998" ]];then
+        grep -Fxq c73f0f6bf95b25fc5e90f2892ce2e354e6bed66a "$root/revision.txt"
+        grep -Fxq ' aexp_step_limit=0.025' "$root/effective.nml"
+        cmp "$base/runs/peak_parent_lepoch_1774585/effective.nml" <(sed '/^ aexp_step_limit=0.025$/d' "$root/effective.nml")
+        grep -Eq '"steps": 28,' "$root/summary.json"
+        marker=LCDM100_EPOCH
+    fi
     (cd "$root";grep -Fxq "${marker}_VERIFIED" COMPLETE;sha256sum -c --strict --status inputs.sha256 artifacts.sha256)
     if [[ $2 == minmod || $2 == refined || $2 == gravity ]];then
         grep -Fxq ' slope_type=1' "$root/effective.nml"

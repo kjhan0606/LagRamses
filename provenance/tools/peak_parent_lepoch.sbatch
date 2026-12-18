@@ -117,7 +117,7 @@ env -u LD_LIBRARY_PATH PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revisions.txt summary.json lcdm_summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
-if [[ $mode == quarter ]];then
+if [[ $mode == quarter || $mode == minmod_quarter ]];then
     echo LCDM100_QUARTER_VERIFIED > COMPLETE
 else
     echo LCDM100_EPOCH_VERIFIED > COMPLETE

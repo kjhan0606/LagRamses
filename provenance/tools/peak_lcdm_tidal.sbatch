@@ -26,6 +26,14 @@ if [[ $# == 2 ]];then
     marker=LCDM100_QUARTER_VERIFIED
     grep -Fxq ' aexp_step_limit=0.025' "$l/effective.nml"
     cmp "$baseline/effective.nml" <(sed '/^ aexp_step_limit=0.025$/d' "$l/effective.nml")
+    # Job 1775998 wrote the generic marker despite its verified smaller step cap.
+    if [[ "$l" == "$base/runs/peak_parent_lepoch_1775998" ]];then
+        grep -Fxq c73f0f6bf95b25fc5e90f2892ce2e354e6bed66a "$l/revision.txt"
+        grep -Fxq ' aexp_step_limit=0.025' "$l/effective.nml"
+        cmp "$base/runs/peak_parent_lepoch_1774585/effective.nml" <(sed '/^ aexp_step_limit=0.025$/d' "$l/effective.nml")
+        grep -Eq '"steps": 28,' "$l/summary.json"
+        marker=LCDM100_EPOCH_VERIFIED
+    fi
     prior=$base/analysis/peak_lcdm_tidal_1775984
     (cd "$prior";grep -Fxq LCDM_TIDAL_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
     cmp "$prior/l.json" "$baseline/summary.json"
