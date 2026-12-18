@@ -39,6 +39,7 @@ def main():
         dropped=[]
         nearest=[]
         valid_total=0
+        diagnostics=[]
         cached={}
         def asset(brick,product):
             key=(brick,product)
@@ -58,6 +59,8 @@ def main():
                 shape=group['r','image'].shape
                 mask=geo.crop_asset(asset(brick,'maskbits'),h,'MASKBITS')
                 valid=(mask & geo.BAD)==0
+                record=dict(brick=brick,total_pixels=int(mask.size),primary_pixels=int(np.count_nonzero((mask & 1)==0)),
+                            unmasked_pixels=int(np.count_nonzero(valid)))
                 for band in 'grz':
                     image,ivar=group[band,'image'],group[band,'invvar']
                     for member in (image,ivar):
@@ -66,6 +69,8 @@ def main():
                     w=np.asarray(ivar.data,dtype=np.float32)
                     psf=geo.crop_asset(asset(brick,f'psfsize-{band}'),h,1)
                     valid &= np.isfinite(a)&np.isfinite(w)&(w>0)&np.isfinite(psf)&(psf>0)
+                    record[f'valid_after_{band}']=int(np.count_nonzero(valid))
+                diagnostics.append(record)
                 y,x=np.where(valid)
                 east,north=geo.offsets(WCS(h).celestial,x,y,float(source['ra']),float(source['dec']))
                 distance=np.hypot(east,north)
@@ -83,7 +88,7 @@ def main():
                 raise ValueError('Duplicate or misregistered primary pixels')
             rows.append(dict(name=name,inner_arcsec=float(lo),outer_arcsec=float(hi),
                              valid_pixels=int(n),nominal_area_fraction=coverage))
-        details.append(dict(name=name,complete_bricks=sorted(set(used)),excluded_incomplete_bricks=sorted(set(dropped)), valid_pixels=valid_total, nearest_valid_arcsec=min(nearest) if nearest else None))
+        details.append(dict(name=name,complete_bricks=sorted(set(used)),excluded_incomplete_bricks=sorted(set(dropped)), valid_pixels=valid_total, nearest_valid_arcsec=min(nearest) if nearest else None, brick_diagnostics=diagnostics))
     with open('coverage.csv','x',newline='') as f:
         w=csv.DictWriter(f,fieldnames=rows[0].keys());w.writeheader();w.writerows(rows)
     Path('summary.json').write_text(json.dumps(dict(description='Catalog-centered circular annuli; grz and PSF common valid pixels.',
