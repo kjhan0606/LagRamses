@@ -196,7 +196,7 @@ def loglikelihood(observed,predicted,covariance):
     return np.logaddexp(-.5*(distance-2*cross+constant),-.5*(distance+2*cross+constant))-np.log(2.)
 
 
-def mock_scores(fields,group_by_name,prior,noise,reference,truth,rng):
+def mock_scores(fields,group_by_name,prior,noise,reference,truth,rng,*,per_ring=1):
     count=len(truth[0])
     assert count==len(truth[1]) and count%2==0
     split=count//2
@@ -217,7 +217,7 @@ def mock_scores(fields,group_by_name,prior,noise,reference,truth,rng):
         for truth_model in ('qumond','nfw'):
             joint={m:np.zeros((count,len(reference))) for m in ('qumond','nfw')}
             for name in selected:
-                record=fields[name];crop=slice(1,None) if omit_inner else slice(None)
+                record=fields[name];crop=slice(per_ring,None) if omit_inner else slice(None)
                 y=mock[name,truth_model][:,crop];cov=record['covariance'][noise][crop,crop]
                 for pred_model in joint:
                     joint[pred_model]+=loglikelihood(y,record[prior][pred_model][reference,crop],cov)
@@ -237,7 +237,7 @@ def mock_scores(fields,group_by_name,prior,noise,reference,truth,rng):
             n&=absolute[true,'nfw'][split:]>=absolute_cut['nfw']
             if np.any(q&n):raise ValueError('Decision regions overlap')
             outcomes.append(dict(prior=prior,noise_model=noise,design=design,truth_model=true,
-                n_galaxies=len(selected),n_rings=sum(fields[x][prior]['qumond'].shape[1]-int(omit_inner) for x in selected),
+                n_galaxies=len(selected),n_rings=sum(fields[x][prior]['qumond'].shape[1]//per_ring-int(omit_inner) for x in selected),
                 mocks=split,raw_q_threshold=threshold_q,raw_n_threshold=threshold_n,lower_threshold=lower,upper_threshold=upper,
                 q_selected=int(q.sum()),nfw_selected=int(n.sum()),inconclusive=int((~(q|n)).sum()),
                 correct_fraction=float((q if true=='qumond' else n).mean()),wrong_fraction=float((n if true=='qumond' else q).mean()),
