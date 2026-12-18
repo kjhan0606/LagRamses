@@ -39,6 +39,7 @@ sha256sum provenance/tools/*.py *.info l.json q.json q.tsv pilot.tsv *.h5 sites.
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_epoch_sites.py > summary.json
 cmp "$prior/sites.tsv" sites.tsv
+cmp groups.tsv <(git -C "$repo" show "$rev:provenance/results/peak_epoch_sites_1776276/groups.tsv")
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 groups.tsv summary.json sites.tsv > artifacts.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 support.tsv groups.tsv summary.json sites.tsv > artifacts.sha256
 echo PAIRED_SITE_FIELDS_VERIFIED > COMPLETE
