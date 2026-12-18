@@ -46,6 +46,20 @@ else
 fi
 echo "$out/effective.nml level=$level $policy tout=1e100 foutput=fbackup=1e9 backups=0 free=$free budget=4294967296" >output_policy.txt
 sha256sum revision.txt job.sbatch config.sh effective.nml executable_revisions.txt ramses_final3d output_policy.txt check.py provenance/tools/*.py tests/*.py ic*/ic_* ssp/* >inputs.sha256
+if [[ $mode == gate && ${4:-0} != 0 ]];then
+    prior=$base/runs/peak_grid_long_$4
+    (cd "$prior";sha256sum --strict --status -c approved.sha256 inputs.sha256)
+    cmp effective.nml "$prior/effective.nml"
+    cmp ramses_final3d "$prior/ramses_final3d"
+    cmp check.py "$prior/check.py"
+    test -z "$(find "$prior" -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
+    for f in ic*/ic_* ssp/*;do cmp "$f" "$prior/$f";done
+    cp "$prior"/{rank_*.log,timing.txt} .
+    echo "Audit only, original logs and timing from $prior" >> output_policy.txt
+    sha256sum "$prior"/{inputs.sha256,job.sbatch,rank_*.log,timing.txt} > prior.sha256
+    sed -i '/  output_policy.txt$/d' inputs.sha256
+    sha256sum output_policy.txt prior.sha256 >> inputs.sha256
+else
 dt=.0425
 flag=T
 module purge
@@ -64,12 +78,13 @@ export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
 TIMEFORMAT='elapsed_seconds=%R'
 { time srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --output=rank_%t.log --error=rank_%t.log \
     ./ramses_final3d effective.nml </dev/null; } > launcher.log 2> timing.txt
+fi
 for f in rank_*.log; do
     if grep -Eqi 'FATAL:|failed to converge|did not converge|ERROR:|NaN/Inf detected|MPI_ABORT' "$f"; then exit 1; fi
 done
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
 shopt -s nullglob
-outputs=(output_*)
+outputs=(output_*/)
 extra=()
 if [[ $mode == gate ]];then
     test "${#outputs[@]}" = 0
