@@ -1,0 +1,52 @@
+{
+  "common_steps": 310,
+  "redshift": 49.04889495628689,
+  "available_steps": {
+    "oldq": 310,
+    "oldn": 311,
+    "halfq": 620,
+    "halfn": 621
+  },
+  "oldq": {
+    "thermal": 1.91e-12,
+    "rounding": 5e-15,
+    "thermal_fraction": 0.0009603878666884477,
+    "cumulative_cooling_change": 2.447198636689275e-13,
+    "positive_cooling_steps": 310
+  },
+  "oldn": {
+    "thermal": 1.91e-12,
+    "rounding": 5e-15,
+    "thermal_fraction": 0.10525662751970888,
+    "cumulative_cooling_change": 2.4472125631945925e-13,
+    "positive_cooling_steps": 310
+  },
+  "halfq": {
+    "thermal": 1.9e-12,
+    "rounding": 5e-15,
+    "thermal_fraction": 0.0009553654918455503,
+    "cumulative_cooling_change": 2.4301428013180493e-13,
+    "positive_cooling_steps": 620
+  },
+  "halfn": {
+    "thermal": 1.9e-12,
+    "rounding": 5e-15,
+    "thermal_fraction": 0.10471554306304467,
+    "cumulative_cooling_change": 2.430151011640761e-13,
+    "positive_cooling_steps": 620
+  },
+  "q": {
+    "last_difference_interval": [
+      -2.000000000000016e-14,
+      -1.5934990285464438e-28
+    ],
+    "disjoint_bins": 0
+  },
+  "n": {
+    "last_difference_interval": [
+      -2.000000000000016e-14,
+      -1.5934990285464438e-28
+    ],
+    "disjoint_bins": 0
+  }
+}

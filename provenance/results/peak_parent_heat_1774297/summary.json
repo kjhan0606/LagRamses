@@ -1,0 +1,55 @@
+{
+  "common_full_steps": 310,
+  "oldq": {
+    "initial_force": 6.229444571430048e-07,
+    "final_force": 6.766775659548676e-06,
+    "last_energy": 1.988779811000683e-09
+  },
+  "oldn": {
+    "initial_force": 6.792188516996086e-08,
+    "final_force": 2.693026098368511e-07,
+    "last_energy": 1.814612575956189e-11
+  },
+  "old": {
+    "final_force_ratio": 25.127033353475944,
+    "min_ratio": 9.17995889339289,
+    "max_ratio": 25.127033353475944,
+    "final_gas_energy_ratio": 109.59803967812351
+  },
+  "halfq": {
+    "initial_force": 6.229444571430048e-07,
+    "final_force": 6.766799944595878e-06,
+    "last_energy": 1.988767666633666e-09
+  },
+  "halfn": {
+    "initial_force": 6.792188516996086e-08,
+    "final_force": 2.693028151546354e-07,
+    "last_energy": 1.814439331949119e-11
+  },
+  "half": {
+    "final_force_ratio": 25.127104373975218,
+    "min_ratio": 9.179959011754507,
+    "max_ratio": 25.127104373975218,
+    "final_gas_energy_ratio": 109.60783486198345
+  },
+  "final_force_ratio_relative_change": 2.8264577944803193e-06,
+  "final_gas_energy_ratio_relative_change": 8.93737140619244e-05,
+  "oldq_rms_force": {
+    "max_abs_relative_change": 3.588865424841714e-06,
+    "last_relative_change": 3.588865424841714e-06
+  },
+  "oldq_gas_energy": {
+    "max_abs_relative_change": 2.671146181421058e-05,
+    "last_relative_change": -6.106441220676828e-06
+  },
+  "oldn_rms_force": {
+    "max_abs_relative_change": 7.624054756405485e-07,
+    "last_relative_change": 7.624054756405485e-07
+  },
+  "oldn_gas_energy": {
+    "max_abs_relative_change": 0.00014725646211366517,
+    "last_relative_change": -9.547162262912856e-05
+  },
+  "last_common_a": 0.01998046112453448,
+  "redshift": 49.04889495628689
+}

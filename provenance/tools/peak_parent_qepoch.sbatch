@@ -22,6 +22,12 @@ case "$model" in
     N) prior=$base/runs/peak_parent_nstep_1773030; tag=nepoch; mond=.false.; flag=F ;;
     *) exit 2 ;;
 esac
+limiter=${3:-2}
+case "$limiter" in
+    2) ;;
+    1) tag=${tag}_minmod ;;
+    *) exit 2 ;;
+esac
 selection=$base/analysis/peak_random_parent_1772856
 (cd "$prior"; grep -Fxq "${model}100_TWO_STEPS_VERIFIED" COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 (cd "$selection"; grep -Fxq RANDOM_PARENT_MEASURED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
@@ -44,6 +50,13 @@ if [[ $model == N || $model == Q ]]; then
     cmp <(sed -e "s/^ use_mond=.false.$/ use_mond=.true./" -e "s/^ nstepmax=800$/ nstepmax=600/" effective.nml) "$ref/effective.nml"
     for file in ramses_final3d selection.json ic8/ic_* ssp/*; do cmp "$file" "$ref/$file"; done
 fi
+if [[ $limiter == 1 ]]; then
+    ref=$base/runs/peak_parent_qepoch_1773594
+    (cd "$ref"; sha256sum --strict --status -c inputs.sha256)
+    cmp <(sed "s/^ use_mond=.false.$/ use_mond=.true./" effective.nml) "$ref/effective.nml"
+    sed -i 's/^ slope_type=2$/ slope_type=1/' effective.nml
+    cmp <(sed -e 's/^ use_mond=.false.$/ use_mond=.true./' -e 's/^ slope_type=1$/ slope_type=2/' effective.nml) "$ref/effective.nml"
+fi
 steps=800
 target=0.020
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
@@ -51,12 +64,12 @@ for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt
     'nsubcycle=2*1' 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
     "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     "use_mond=$mond" use_fftw=.true. abort_on_mg_nonconvergence=.true. \
-    "slope_type=2" "gamma=1.6666666666666667" "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
+    "slope_type=$limiter" "gamma=1.6666666666666667" "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
     create_sinks=.false. dust_mass_enabled=.false.; do
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-echo "Fixed 100 Mpc/h gas parent, L8 use_mond=$mond, cooling and stellar channels on, unresolved AGN, RT and dust off. $out/effective.nml nstepmax=800 noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9. Fixed dt cap 0.0425. One z~49 HDF5 dump estimated 3.63 GB, no backups, budget $budget free $free." | tee output_policy.txt
+echo "Fixed 100 Mpc/h gas parent, L8 use_mond=$mond slope_type=$limiter, cooling and stellar channels on, unresolved AGN, RT and dust off. $out/effective.nml nstepmax=800 noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9. Fixed dt cap 0.0425. One z~49 HDF5 dump estimated 3.63 GB, no backups, budget $budget free $free." | tee output_policy.txt
 git -C "$repo" show "$rev:provenance/tools/peak_parent_epoch.py" > peak_parent_epoch.py
 git -C "$repo" archive "$rev" provenance/tools/{g434_qumond_parent_target,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar -xf -
 sha256sum selection.json job.sbatch revision.txt executable_revisions.txt ramses_final3d effective.nml output_policy.txt *.py provenance/tools/*.py tests/*.py ic8/ic_* ssp/* "$seed/artifacts.sha256" > inputs.sha256
