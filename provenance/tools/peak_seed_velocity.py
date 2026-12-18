@@ -1,6 +1,7 @@
 """Volume-weighted compensated velocities in physical m/s at common comoving sites."""
 from pathlib import Path
 import json
+import sys
 import numpy as np
 from peak_aperture import centres
 from peak_zoom_curl import load_leaves
@@ -39,6 +40,12 @@ def sample(v):
         out.append(weights@(u-u.mean(1,keepdims=True)).T)
     return np.array(out)
 
+def rounding_bound(v):
+    # Each stored float32 component can be displaced by up to half
+    # the larger adjacent spacing under round-to-nearest.
+    err=500*np.spacing(np.abs(v.astype(np.float32))).astype(float)
+    return np.array([np.abs(weights)@err[(slice(None),)+tuple((idx+p+66).T)].T for p in centres])
+
 def seed(key):
     arr=[]
     for axis in "xyz":
@@ -47,7 +54,7 @@ def seed(key):
         np.testing.assert_allclose(offset,np.rint(offset),atol=.002,rtol=0)
         np.testing.assert_allclose([h[7],h[8],h[10],h[11]],[.01,.315 if key=="l" else .0493017,67.36,.0493017],rtol=1e-6)
         arr.append(crop(field.T,np.rint(offset))*1000)
-    return sample(np.array(arr)),h[7]
+    return sample(np.array(arr)),h[7],rounding_bound(np.array(arr)/1000)
 
 def snapshot(key):
     path=Path(key)/"output_00001"
@@ -66,8 +73,19 @@ def compare(a,b):
 
 out={r:{} for r in radii}
 vectors={}
+if sys.argv[1:]==["precision"]:
+    with np.load("reference.npz",allow_pickle=False) as ref:
+        for model in ("q","l"):
+            u,_,bound=seed(model)
+            np.testing.assert_array_equal(u,ref[model+"_seed"])
+            for i,r in enumerate(radii):
+                out[r][model]=dict(max_relative_norm_error=norm(bound[:,i])/norm(u[:,i]),
+                                   rms_bound_m_s=norm(bound[:,i])/np.sqrt(len(u)))
+    print(json.dumps(out,indent=2,allow_nan=False))
+    sys.exit(0)
+assert not sys.argv[1:]
 for model in ("q","l"):
-    u,a=seed(model)
+    u,a,_=seed(model)
     v=snapshot(model)
     vectors[model+"_seed"]=u
     vectors[model+"_snapshot"]=v
