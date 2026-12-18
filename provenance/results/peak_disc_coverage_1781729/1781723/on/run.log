@@ -1,0 +1,475 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =    1 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 12/19/26-07:44:49
+ patch dir    = ../patch/lagRamses
+ remote repo  = git@github.com:kjhan0606/LagRamses.git
+ local branch = codex/rar-qumond-amr-history
+ last commit  = cb20ef3f0a357f093a457d149805d0ee4ae6149a
+  
+Radiation transport selector: none
+ Fine MG max iterations = 10
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3356 (nvar= 19)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Memory balance particle placement: exact linked-list mode
+ MOND (QUMOND) enabled:
+   a0 =   1.2000E-08 cm/s^2
+   mu-function: simple [mu=x/(1+x)]
+   mode: full QUMOND with phantom density (Phase 1)
+   g_ext = (  0.0000E+00  6.0000E-09  0.0000E+00) cm/s^2
+ Stellar feedback mode: legacy
+ Stellar IMF id: 2
+ Stellar population model id: 0
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   1.2000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: review_only_unresolved
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar terminal-fate policy is review-only; production admission is blocked
+ Cooling method: original (RAMSES solve_cooling)
+ Original cooling varmax =    2.5600000E+02
+ Hydro var indices:
+    ichem   =            6
+Physics switches: Haardt-Madau UV=T J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ K-section comm tree (non-ksection ordering):
+   nksec_levels  =  0
+   ksec_kmax     =  0
+   ksec_nbinodes =     1
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted          0 grids total
+ Morton [init] self-lookups=         0 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Diagnostic: testing MPI after init_amr...
+ Diagnostic: ALLREDUCE OK, sum=     1
+ Reading file ../ic3/ic_deltab
+ IC/namelist omega_b consistent:  0.049302
+ Cosmological parameters:
+ aexp= 2.000E-02 H0= 6.736E+01 km s-1 Mpc-1
+ omega_m=  0.049 omega_l=  0.951
+ box size= 1.078E+01 h-1 Mpc
+ Initial conditions for level =   3
+ dx= 1.347E+00 h-1 Mpc
+ n1=   8 n2=   8 n3=   8
+ xoff= 0.000E+00 yoff= 0.000E+00 zoff= 0.000E+00 h-1 Mpc
+ Computing Friedman model
+ Computing cooling model
+ Diagnostic: all ranks at cooling model barrier
+ Starting with T/mu (K) =    38.3489674330456     
+ Building initial AMR grid
+ Reading file ../ic3/ic_deltab
+ Reading file ../ic3/ic_velbx
+ Reading file ../ic3/ic_velby
+ Reading file ../ic3/ic_velbz
+ Reading file ../ic3/ic_tempb
+ File ../ic3/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ File ../ic3/ic_pvar_00014 not found
+ Initialize corresponding variable to default value
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted         73 grids total
+ Morton [init] self-lookups=        73 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Time elapsed since startup:   2.24720453657210     
+ Initial mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Starting time integration
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ RAR_QUMOND_FFT_PRECOND_V1         512           1
+ RAR_QUMOND_HISTORY_V1           1           3  -50.4651866920764     
+  -50.4651866920764      T
+ RAR_QUMOND_HISTORY_V1           2           3  -50.4651866920764     
+  -50.4651866920764      T
+ RAR_QUMOND_HISTORY_V1           1           4  -50.4651866920764     
+  -50.4651866920764      T
+ RAR_QUMOND_HISTORY_V1           2           4  -50.4651866920764     
+  -50.4651866920764      T
+ RAR_QUMOND_HISTORY_V1           1           5  -50.4651866920764     
+  -50.4651866920764      T
+ RAR_QUMOND_HISTORY_V1           2           5  -50.4651866920764     
+  -50.4651866920764      T
+ RAR_COMPOSITE_MODEL_V1 T           0
+ RAR_QUMOND_PUBLICATION_V1           0  -50.4651866920764     
+                   512           1           1  4.879385697163481E-016
+  5.211247070495715E-016  1.142098602463669E-017 -6.948317145445432E-023
+  3.773692606572551E-005
+ SGS_DT: level= 3 dt= 3.184E+00
+ RAR_QUMOND_EVOLVE_BEGIN_V1           0  -50.4651866920764     
+  2.000000000000000E-003  -50.4651866920764                        512
+ Fine step=      0 t=-5.04652E+01 dt= 2.000E-03 a= 2.000E-02 mem= 0.5% 
+ Computing new cooling table
+ RAR_QUMOND_FFT_PRECOND_V1         512           1
+ RAR_QUMOND_HISTORY_V1           1           3  -50.4631866920764     
+  -50.4651866920764      F
+ RAR_QUMOND_HISTORY_V1           2           3  -50.4631866920764     
+  -50.4651866920764      F
+ RAR_QUMOND_HISTORY_V1           1           4  -50.4631866920764     
+  -50.4651866920764      F
+ RAR_QUMOND_HISTORY_V1           2           4  -50.4631866920764     
+  -50.4651866920764      F
+ RAR_QUMOND_HISTORY_V1           1           5  -50.4631866920764     
+  -50.4651866920764      F
+ RAR_QUMOND_HISTORY_V1           2           5  -50.4631866920764     
+  -50.4651866920764      F
+ RAR_COMPOSITE_MODEL_V1 T           0
+ RAR_QUMOND_PUBLICATION_V1           0  -50.4631866920764     
+                   512           1           1  3.635355637261896E-016
+  3.563447954758136E-016  3.426341907962349E-017  8.271806125530277E-023
+  3.773874661103145E-005
+ RAR_QUMOND_EVOLVE_END_V1           0  -50.4651866920764     
+  -50.4631866920764       2.000000000000000E-003   1.00000002426079     
+ RAR_QUMOND_FFT_PRECOND_V1        1464          20
+ RAR_QUMOND_HISTORY_V1           1           3  -50.4631866920764     
+  -50.4631866920764      T
+ RAR_QUMOND_HISTORY_V1           2           3  -50.4631866920764     
+  -50.4631866920764      T
+ RAR_QUMOND_HISTORY_V1           1           4  -50.4631866920764     
+  -50.4631866920764      T
+ RAR_QUMOND_HISTORY_V1           2           4  -50.4631866920764     
+  -50.4631866920764      T
+ RAR_QUMOND_HISTORY_V1           1           5  -50.4631866920764     
+  -50.4631866920764      T
+ RAR_QUMOND_HISTORY_V1           2           5  -50.4631866920764     
+  -50.4631866920764      T
+ RAR_COMPOSITE_MODEL_V1 T           0
+ RAR_QUMOND_PUBLICATION_V1           0  -50.4631866920764     
+                  1464          20          19  5.784649345994725E-010
+  7.404073173438226E-010  1.641545922989642E-017 -3.503109894162072E-022
+  3.812493666175599E-005
+ RAR_QUMOND_REGRID_V1           0  -50.4631866920764              136
+           0                   512                  1464
+ RAR_QUMOND_REGRID_INVENTORY_V1           0  -50.4631866920764     
+ -2.220445995380531E-016  1.638732374920742E-018  4.074064854621076E-017
+  3.651592943047327E-016 -3.231377261089655E-016  1.186945939423725E-016
+  0.000000000000000E+000  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000
+ === Direct cooling timings ===
+   cooling_fine :      0.238 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.000 s
+   move       :      0.000 s
+   merge      :      0.000 s
+   TOTAL      :      0.000 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.37 s      253.92 mus/pt      253.92 mus/pt (av)
+ Used memory: 102.4 Mb
+ Memory min/max:    102.4 /    102.4 Mb
+ Total running time:   2.620000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 3.184E+00
+ SGS_DT: level= 4 dt= 3.184E+00
+ RAR_QUMOND_EVOLVE_BEGIN_V1           1  -50.4631866920764     
+  2.000000000000000E-003  -50.4631866920764                       1464
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        136 grids (     136,     136,     136,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot= 0.00E+00 ekin= 1.64E-07 eint= 1.57E-07
+ Fine step=      1 t=-5.04632E+01 dt= 2.000E-03 a= 2.000E-02 mem= 1.4% 
+ Computing new cooling table
+ RAR_QUMOND_FFT_PRECOND_V1        1464          10
+ RAR_QUMOND_HISTORY_V1           1           3  -50.4611866920764     
+  -50.4631866920764      F
+ RAR_QUMOND_HISTORY_V1           2           3  -50.4611866920764     
+  -50.4631866920764      F
+ RAR_QUMOND_HISTORY_V1           1           4  -50.4611866920764     
+  -50.4631866920764      F
+ RAR_QUMOND_HISTORY_V1           2           4  -50.4611866920764     
+  -50.4631866920764      F
+ RAR_QUMOND_HISTORY_V1           1           5  -50.4611866920764     
+  -50.4631866920764      F
+ RAR_QUMOND_HISTORY_V1           2           5  -50.4611866920764     
+  -50.4631866920764      F
+ RAR_COMPOSITE_MODEL_V1 T           0
+ RAR_QUMOND_PUBLICATION_V1           1  -50.4611866920764     
+                  1464          10          10  4.704554820933896E-010
+  4.608445161678372E-010  5.709802119938840E-018 -7.047578818951796E-022
+  3.812678290002384E-005
+ RAR_QUMOND_EVOLVE_END_V1           1  -50.4631866920764     
+  -50.4611866920764       2.000000000000000E-003   1.00000002426079     
+ RAR_QUMOND_FFT_PRECOND_V1        5979          37
+ RAR_QUMOND_HISTORY_V1           1           3  -50.4611866920764     
+  -50.4611866920764      T
+ RAR_QUMOND_HISTORY_V1           2           3  -50.4611866920764     
+  -50.4611866920764      T
+ RAR_QUMOND_HISTORY_V1           1           4  -50.4611866920764     
+  -50.4611866920764      T
+ RAR_QUMOND_HISTORY_V1           2           4  -50.4611866920764     
+  -50.4611866920764      T
+ RAR_QUMOND_HISTORY_V1           1           5  -50.4611866920764     
+  -50.4611866920764      T
+ RAR_QUMOND_HISTORY_V1           2           5  -50.4611866920764     
+  -50.4611866920764      T
+ RAR_COMPOSITE_MODEL_V1 T           0
+ RAR_QUMOND_PUBLICATION_V1           1  -50.4611866920764     
+                  5979          37          35  9.200744032746286E-010
+  9.115336450812363E-010  8.014650162721363E-017  1.706990591579742E-021
+  3.951537537500313E-005
+ RAR_QUMOND_REGRID_V1           1  -50.4611866920764              645
+           0                  1464                  5979
+ RAR_QUMOND_REGRID_INVENTORY_V1           1  -50.4611866920764     
+  0.000000000000000E+000  2.357334594700430E-018  2.472493213224664E-017
+ -1.825796582264537E-016  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000  0.000000000000000E+000  0.000000000000000E+000
+  0.000000000000000E+000
+ === Direct cooling timings ===
+   cooling_fine :      0.241 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.000 s
+   move       :      0.000 s
+   merge      :      0.000 s
+   TOTAL      :      0.000 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.59 s       98.23 mus/pt       98.23 mus/pt (av)
+ Used memory: 106.5 Mb
+ Memory min/max:    106.5 /    106.5 Mb
+ Total running time:   3.210000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 3.184E+00
+ SGS_DT: level= 4 dt= 3.184E+00
+ SGS_DT: level= 5 dt= 3.184E+00
+ RAR_QUMOND_EVOLVE_BEGIN_V1           2  -50.4611866920764     
+  2.000000000000000E-003  -50.4611866920764                       5979
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        509 grids (     509,     509,     509,)
+ Level  5 has        272 grids (     272,     272,     272,)
+ Main step=      2 mcons=-2.22E-16 econs=-3.85E-02 epot= 0.00E+00 ekin= 1.52E-07 eint= 1.45E-07
+ Fine step=      2 t=-5.04612E+01 dt= 2.000E-03 a= 2.000E-02 mem= 5.7% 
+ Computing new cooling table
+ RAR_QUMOND_FFT_PRECOND_V1        5979          18
+ RAR_QUMOND_HISTORY_V1           1           3  -50.4591866920764     
+  -50.4611866920764      F
+ RAR_QUMOND_HISTORY_V1           2           3  -50.4591866920764     
+  -50.4611866920764      F
+ RAR_QUMOND_HISTORY_V1           1           4  -50.4591866920764     
+  -50.4611866920764      F
+ RAR_QUMOND_HISTORY_V1           2           4  -50.4591866920764     
+  -50.4611866920764      F
+ RAR_QUMOND_HISTORY_V1           1           5  -50.4591866920764     
+  -50.4611866920764      F
+ RAR_QUMOND_HISTORY_V1           2           5  -50.4591866920764     
+  -50.4611866920764      F
+ RAR_COMPOSITE_MODEL_V1 T           0
+ RAR_QUMOND_PUBLICATION_V1           2  -50.4591866920764     
+                  5979          18          18  8.394939556716030E-010
+  7.338994897750477E-010  1.843082326022981E-017  1.455579384151906E-021
+  3.951730053419011E-005
+ RAR_QUMOND_EVOLVE_END_V1           2  -50.4611866920764     
+  -50.4591866920764       2.000000000000000E-003   1.00000002426079     
+ === Direct cooling timings ===
+   cooling_fine :      0.258 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.000 s
+   move       :      0.000 s
+   merge      :      0.000 s
+   TOTAL      :      0.000 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.40 s       66.74 mus/pt       82.48 mus/pt (av)
+ Used memory: 107.5 Mb
+ Memory min/max:    107.5 /    107.5 Mb
+ Total running time:   3.610000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 3.184E+00
+ SGS_DT: level= 4 dt= 3.184E+00
+ SGS_DT: level= 5 dt= 3.184E+00
+ RAR_QUMOND_EVOLVE_BEGIN_V1           3  -50.4591866920764     
+  2.000000000000000E-003  -50.4591866920764                       5979
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        509 grids (     509,     509,     509,)
+ Level  5 has        272 grids (     272,     272,     272,)
+ Main step=      3 mcons= 0.00E+00 econs=-8.42E-02 epot= 0.00E+00 ekin= 1.38E-07 eint= 1.32E-07
+ Fine step=      3 t=-5.04592E+01 dt= 2.000E-03 a= 2.000E-02 mem= 5.7% 
+ Computing new cooling table
+ RAR_QUMOND_FFT_PRECOND_V1        5979          18
+ RAR_QUMOND_HISTORY_V1           1           3  -50.4571866920764     
+  -50.4591866920764      F
+ RAR_QUMOND_HISTORY_V1           2           3  -50.4571866920764     
+  -50.4591866920764      F
+ RAR_QUMOND_HISTORY_V1           1           4  -50.4571866920764     
+  -50.4591866920764      F
+ RAR_QUMOND_HISTORY_V1           2           4  -50.4571866920764     
+  -50.4591866920764      F
+ RAR_QUMOND_HISTORY_V1           1           5  -50.4571866920764     
+  -50.4591866920764      F
+ RAR_QUMOND_HISTORY_V1           2           5  -50.4571866920764     
+  -50.4591866920764      F
+ RAR_COMPOSITE_MODEL_V1 T           0
+ RAR_QUMOND_PUBLICATION_V1           3  -50.4571866920764     
+                  5979          18          18  8.382227180090207E-010
+  7.327872628139045E-010  3.943859330443435E-017  5.364266272406384E-022
+  3.951922675548221E-005
+ RAR_QUMOND_EVOLVE_END_V1           3  -50.4591866920764     
+  -50.4571866920764       2.000000000000000E-003   1.00000002426079     
+ === Direct cooling timings ===
+   cooling_fine :      0.261 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.000 s
+   move       :      0.000 s
+   merge      :      0.000 s
+   TOTAL      :      0.000 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:    0.40 s       67.18 mus/pt       77.38 mus/pt (av)
+ Used memory: 107.5 Mb
+ Memory min/max:    107.5 /    107.5 Mb
+ Total running time:   4.010000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 3 dt= 3.184E+00
+ SGS_DT: level= 4 dt= 3.184E+00
+ SGS_DT: level= 5 dt= 3.184E+00
+ RAR_QUMOND_EVOLVE_BEGIN_V1           4  -50.4571866920764     
+  2.000000000000000E-003  -50.4571866920764                       5979
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        509 grids (     509,     509,     509,)
+ Level  5 has        272 grids (     272,     272,     272,)
+ Main step=      4 mcons=-2.22E-16 econs=-1.39E-01 epot= 0.00E+00 ekin= 1.24E-07 eint= 1.17E-07
+ Fine step=      4 t=-5.04572E+01 dt= 2.000E-03 a= 2.001E-02 mem= 5.7% 
+ Run completed
+ Total elapsed time:   1.73169577028602     
+
+     seconds         %    STEP (rank=      1)
+       0.607      34.4    particles               
+       0.042       2.4    poisson                 
+       0.004       0.2    hydro - set unew        
+       0.107       6.1    hydro - godunov         
+       0.999      56.6    cooling                 
+       1.764     100.0    TOTAL
