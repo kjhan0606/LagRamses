@@ -26,12 +26,31 @@ echo 'f4a4dc07ba59c3734c70802fad086d812de7c5ab3498d592f1123a2698434a37  qmask' >
 echo '7c6889848c3dce8ed3e2208479015e17644ccf2b23e99d09bdb05a88bafa84d8  lmask' >> inputs.sha256
 git -C "$repo" show "$rev:provenance/results/g434_initial_transport_1774599/translations.tsv" > initial.tsv
 args=()
-for item in 1764616:00003 1765622:00004 1765503:00001 1766352:00002 1765207:L 1765633:L;do
+mode=${2:-early}
+case "$mode" in
+    early)
+        items=(1764616:00003 1765622:00004 1765503:00001 1766352:00002 1765207:L 1765633:L)
+        git -C "$repo" show "$rev:provenance/results/g434_matched_late_pair_1765213/thermal.json" > thermal0.json
+        git -C "$repo" show "$rev:provenance/results/g434_lcdm_qumond_z86_1765635_1765696/pair/thermal.json" > thermal1.json;;
+    late)
+        items=(1765622:00004 1765639:00005 1767665:epoch 1767882:fresh)
+        for j in 0 1;do
+            pair=(1767729 1767891)
+            parent=$base/analysis/g434_fullphysics_pair_${pair[j]}
+            (cd "$parent";test -s COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+            cp "$parent/thermal.json" "thermal$j.json"
+        done;;
+    *) exit 2;;
+esac
+for item in "${items[@]}";do
     id=${item%:*}
     num=${item#*:}
     if [[ $num == L ]];then
         dir=$base/runs/lcdm_g434_qumond_epoch_$id
         file=zoom/output_00001/data_00001.h5
+    elif [[ $num == epoch || $num == fresh ]];then
+        dir=$base/runs/lcdm_g434_fullphysics_${num}_$id
+        file=output_00001/data_00001.h5
     else
         dir=$base/runs/qumond_g434_sources_$id
         file=output_$num/data_$num.h5
@@ -43,10 +62,10 @@ for item in 1764616:00003 1765622:00004 1765503:00001 1766352:00002 1765207:L 17
     args+=("$dir/$file")
 done
 git -C "$repo" archive "$rev" -- provenance/tools/{g434_growth_pair,g434_matched_velocity,g434_initial_velocity,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
-sha256sum initial.tsv job.sbatch revision.txt provenance/tools/*.py >> inputs.sha256
+sha256sum thermal?.json initial.tsv job.sbatch revision.txt provenance/tools/*.py >> inputs.sha256
 sha256sum --strict --status -c inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB provenance/tools/g434_growth_pair.py "${args[@]}" > summary.json
+env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB provenance/tools/g434_growth_pair.py "$mode" "${args[@]}" > summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 revision.txt job.sbatch summary.json growth.tsv > artifacts.sha256
-echo THREE_MODEL_GROWTH_VERIFIED > COMPLETE
+echo "GROWTH_VERIFIED $mode" > COMPLETE

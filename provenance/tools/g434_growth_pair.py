@@ -49,13 +49,17 @@ def compare(x, y):
                 first_negative_second_positive=int(((x < 0) & (y > 0)).sum()))
 
 
-models = ("Q", "N", "L")
-assert len(sys.argv) == 7
+late = sys.argv[1] == "late"
+assert sys.argv[1] in ("early", "late")
+models = ("Q", "L") if late else ("Q", "N", "L")
+pairs = ("QL",) if late else ("QN", "QL", "NL")
+epochs = (.01046884562391525, .011511148041795236, .01501900754072518)
+assert len(sys.argv) == 2 + 2*len(models)
 growth, cells, info = {}, {}, {}
 for i, name in enumerate(models):
-    growth[name], cells[name], info[name] = measure(sys.argv[1+2*i:3+2*i])
+    growth[name], cells[name], info[name] = measure(sys.argv[2+2*i:4+2*i])
     for h, q, epoch in zip(info[name]["headers"], info["Q"]["headers"],
-                           (.01046884562391525, .011511148041795236), strict=True):
+                           epochs[int(late):int(late)+2], strict=True):
         np.testing.assert_allclose(h["aexp"], epoch, rtol=1e-10, atol=0)
         for key in ("boxlen_ini", "h0", "omega_b"):
             np.testing.assert_allclose(h[key], q[key], rtol=2e-6, atol=0)
@@ -63,17 +67,26 @@ for i, name in enumerate(models):
             assert h["omega_m"] > 2*h["omega_b"]
         else:
             np.testing.assert_allclose(h["omega_m"], h["omega_b"], rtol=1e-6, atol=0)
-growth["Q_minus_N"] = growth["Q"] - growth["N"]
+if late:
+    # Independent momentum projection, archived for every translation.
+    np.testing.assert_allclose(growth["Q"], initial[:, 4], rtol=1e-8, atol=1e-13)
+else:
+    growth["Q_minus_N"] = growth["Q"] - growth["N"]
+for j, key in enumerate(("start_code", "end_code")):
+    thermal = json.loads(Path(f"thermal{j}.json").read_text())
+    for model, arm in (("Q", "QUMOND"), ("L", "LCDM")):
+        direct = thermal[arm]["regions"]["initial_zoom_mask"]["gas_mass_code"]
+        np.testing.assert_allclose(info[model][key], direct, rtol=1e-10, atol=0)
 growth["Q_minus_L"] = growth["Q"] - growth["L"]
-report = dict(models=info, cells={x+y:compare(cells[x], cells[y]) for x,y in ("QN","QL","NL")})
+report = dict(models=info, cells={x+y:compare(cells[x], cells[y]) for x,y in pairs})
 for label, select in (("translated", np.arange(512)>0), ("disjoint", initial[:,3]==0)):
     v = {k:a[select] for k,a in growth.items()}
     report[label] = dict(count=int(select.sum()),
         distribution={k:dict(target=growth[k][0], lower=int((x<growth[k][0]).sum()),
                         positive=int((x>0).sum()), quantiles=np.quantile(x,[.05,.5,.95]).tolist())
                       for k,x in v.items()},
-        pairs={x+y:compare(v[x],v[y]) for x,y in ("QN","QL","NL")},
-        initial_rate_vs_growth={k:compare(initial[select,col],v[k]) for k,col in zip(models,(7,7,11))})
+        pairs={x+y:compare(v[x],v[y]) for x,y in pairs},
+        initial_rate_vs_growth={k:compare(initial[select,col],v[k]) for k,col in zip(models,(7,11) if late else (7,7,11), strict=True)})
 np.savetxt("growth.tsv", np.column_stack([initial[:,:4],initial[:,7],initial[:,11],*growth.values()]),
            header="dx dy dz overlap QN_rate99 L_rate99 " + " ".join(growth), delimiter="\t")
 print(json.dumps(report, indent=2, allow_nan=False))
