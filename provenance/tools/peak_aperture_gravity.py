@@ -10,6 +10,8 @@ from peak_uniform_force import forces
 from ramses_snapshot_units import physical_units,M_PER_KPC
 
 model=sys.argv[1]
+fixed=sys.argv[2:]==["fixed"]
+if fixed: assert model=="l"
 assert model in ('q','l','qzoom','early')
 q=model in ('q','qzoom')
 parent=model in ('q','l')
@@ -111,6 +113,11 @@ if parent:
         assert np.linalg.norm(ref-force)<1.e-7*np.linalg.norm(ref)
         source+=extra
     else:
+        if fixed:
+            _,qfield,_,_,phantom=forces(source,1.2e-10/unit,return_extra=True)
+            qlocal=qfield[(slice(None),)+loc]
+            qsource=(source+phantom)[loc]
+            del qfield,phantom
         source+=(dm-total)*coef
         np.testing.assert_allclose(cic[3:-3,3:-3,3:-3],dm[loc][3:-3,3:-3,3:-3],rtol=1e-10,atol=1e-11)
         from scipy.fft import rfftn,irfftn
@@ -127,6 +134,7 @@ if parent:
 # Integrating g.grad(W) cancels a uniform acceleration on the full patch.
 report=dict(a=a,dx_kpc=units.box_kpc/n,mode=model)
 rows=[]
+shared=[]
 for R in (8,16):
     x=np.indices((2*R+5,)*3).reshape(3,-1).T-R-2
     y=x+bias
@@ -164,6 +172,11 @@ for R in (8,16):
             reference=W@exact[idx]*unit/(n*den)
             if not q:np.testing.assert_allclose(alt,reference,rtol=1.e-9,atol=1.e-24)
             row.extend([reference,flux])
+            if fixed:
+                f=qlocal[(slice(None),)+idx].T
+                qflux=((f-f.mean(0))*grad).sum()*unit/den
+                qref=W@qsource[idx]*unit/(n*den)
+                shared.append([*c,R,gas,flux,qflux,reference,qref,main])
         block.append(row)
     t=np.asarray(block)
     assert len(t)>0 and np.isfinite(t).all()
@@ -178,4 +191,31 @@ for R in (8,16):
         item.update(flux_vs_source=relative(t[:,8],t[:,7]),main_vs_source=relative(t[:,5],t[:,7]))
     report[str(R)]=item
 np.savetxt('gravity.tsv',rows,delimiter='\t',header='x y z R gas main alternative'+(' source flux' if parent else ''))
+if fixed:
+    table=np.asarray(shared)
+    assert table.shape==(686,10) and np.isfinite(table).all()
+    np.savetxt("fixed.tsv",table,delimiter="\t",header="x y z R gas l_flux q_flux l_source q_source l_particles")
+    for radius in (8,16):
+        a=table[table[:,3]==radius,4:]
+        gas,l,qm,ls,qs,lp=a.T
+        inward=(gas>0)&(l>0)&(qm>0)
+        common=inward&(ls>0)&(qs>0)&(lp>0)
+        assert common.any()
+        ratios=np.log10(np.column_stack([qm[common]/l[common],qs[common]/ls[common],qs[common]/lp[common]]))
+        report[str(radius)]["shared"]=dict(
+            inward_gas=int(sum(gas>0)),inward=int(sum(inward)),common=int(sum(common)),
+            flux_errors=[relative(l,ls),relative(qm,qs)],
+            log10_q_over_l_percentiles=np.percentile(ratios,[10,50,90],axis=0).tolist(),
+            always_higher=int(sum((ratios>0).all(1))),always_lower=int(sum((ratios<0).all(1))))
+    small,large=table[:343],table[343:]
+    np.testing.assert_array_equal(small[:,:3],large[:,:3])
+    keep=(small[:,4:]>0).all(1)&(large[:,4:]>0).all(1)
+    report["both_radii"]=dict(n=int(sum(keep)))
+    if keep.any():
+        # Remove any radius-independent multiplicative acceleration offset.
+        change=np.log10(large[keep,5:]/small[keep,5:])
+        diff=change[:,[1,3,3]]-change[:,[0,2,4]]
+        report["both_radii"].update(
+            outer_minus_inner_dex=np.percentile(diff,[10,50,90],axis=0).tolist(),
+            always_rising=int(sum((diff>0).all(1))),always_falling=int(sum((diff<0).all(1))))
 print(json.dumps(report,indent=2,allow_nan=False))

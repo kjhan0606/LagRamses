@@ -21,7 +21,21 @@ case "$mode" in
     qzoom) run=$base/runs/peak_dual_series_1776625; flag=DUAL_SERIES_VERIFIED ;;
     *) exit 2 ;;
 esac
-out=$base/analysis/peak_aperture_gravity_$SLURM_JOB_ID
+args=()
+extra=()
+tag=peak_aperture_gravity
+if [[ ${3:-} == fixed* ]];then
+    [[ $mode == l ]]
+    tag=peak_fixed_radial
+    args=(fixed)
+    extra=(fixed.tsv)
+    case $3 in
+        fixed) ;;
+        fixed_coarse) run=$base/runs/peak_parent_lepoch_1774585 ;;
+        *) exit 2 ;;
+    esac
+fi
+out=$base/analysis/${tag}_$SLURM_JOB_ID
 mkdir "$out"; cd "$out"
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
@@ -37,7 +51,12 @@ git -C "$repo" show "$rev:provenance/results/peak_pilot_l14_1775743/summary.json
 git -C "$repo" archive "$rev" provenance/tools/{peak_aperture_gravity,peak_uniform_force,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
 sha256sum provenance/tools/*.py target.json "$run/artifacts.sha256" > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_aperture_gravity.py "$mode" > summary.json
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_aperture_gravity.py "$mode" "${args[@]}" > summary.json
+if [[ ${3:-} == fixed ]];then
+    old=$base/analysis/peak_aperture_gravity_1776896
+    (cd "$old";sha256sum --strict --status -c artifacts.sha256)
+    cmp "$old/gravity.tsv" gravity.tsv
+fi
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch *.txt inputs.sha256 summary.json gravity.tsv > artifacts.sha256
+sha256sum job.sbatch *.txt inputs.sha256 summary.json gravity.tsv "${extra[@]}" > artifacts.sha256
 echo APERTURE_GRAVITY_VERIFIED > COMPLETE
