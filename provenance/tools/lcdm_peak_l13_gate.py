@@ -99,7 +99,7 @@ def audit():
         del grids[last+1]
     if grids != expected:
         raise ValueError(f"Unexpected seeding hierarchy {grids}")
-    particles = {l:8*grids[l]-grids.get(l+1,0) for l in expected}
+    particles = {l:8*grids[l]-grids.get(l+1,0) for l in sorted(expected)}
     marked = json.loads(Path("matched.json").read_text())[str(last)]["marked_cells"]
     if min(particles.values())<=0 or particles[last]<marked or sum(n*8**(last-l) for l,n in particles.items())!=8**last:
         raise ValueError("Unexpected initial mass classes")
