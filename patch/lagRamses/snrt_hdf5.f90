@@ -86,6 +86,7 @@ contains
     real(dp), intent(in) :: file_payload(:)
     integer, intent(out) :: ierr
     logical, intent(in) :: validate_only
+    logical :: trusted_moment
     real(dp) :: payload(snrt_checkpoint_cell_width)
 #ifdef DUST_LIVE
     real(dp) :: saved_ir(snrt_checkpoint_cell_width-primary_width)
@@ -106,25 +107,33 @@ contains
     end if
     if(any(.not.ieee_is_finite(payload)))return
     if(payload(1)==0.and.any(payload/=0))return
-    call primary_restore(icell,payload(1:primary_width),ierr,validate_only=.true.)
-    if(ierr/=0)return
+    ! The private reader makes a complete validation pass over the immutable
+    ! checkpoint before any rank publishes. On its second pass, use the
+    ! existing prevalidated M_N path for these identical payloads. This
+    ! avoids solving the angular closure again for every primary and IR band.
+    ! Non-moment receivers retain their existing validation and conversion.
+    trusted_moment=.not.validate_only.and.snrt_state_is_moment()
+    if(.not.trusted_moment)then
+       call primary_restore(icell,payload(1:primary_width),ierr,validate_only=.true.)
+       if(ierr/=0)return
 #ifdef DUST_LIVE
-    ! Prepare/validate the IR contract before a primary cell can be published.
-    ! Packing may reserve storage, but preserves every existing IR value.
-    if(snrt_checkpoint_cell_width>primary_width)then
-       call snrt_dust_live_validate_payload(payload(primary_width+1:),ierr)
-       if(ierr/=0)return
-       call snrt_dust_live_pack(icell,saved_ir,ierr)
-       if(ierr/=0)return
-    end if
+       ! Prepare/validate the IR contract before a primary cell can be published.
+       ! Packing may reserve storage, but preserves every existing IR value.
+       if(snrt_checkpoint_cell_width>primary_width)then
+          call snrt_dust_live_validate_payload(payload(primary_width+1:),ierr)
+          if(ierr/=0)return
+          call snrt_dust_live_pack(icell,saved_ir,ierr)
+          if(ierr/=0)return
+       end if
 #endif
+    endif
     if(validate_only)return
-    call primary_restore(icell,payload(1:primary_width),ierr)
+    call primary_restore(icell,payload(1:primary_width),ierr,prevalidated=trusted_moment)
     if(ierr/=0)return
     if(payload(1)==0.0_dp)call snrt_state_clear_cell(icell)
 #ifdef DUST_LIVE
     if(snrt_checkpoint_cell_width>primary_width) &
-         call snrt_dust_live_restore(icell,payload(primary_width+1:),ierr)
+         call snrt_dust_live_restore(icell,payload(primary_width+1:),ierr,prevalidated=trusted_moment)
 #endif
   end subroutine
 
