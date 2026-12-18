@@ -33,6 +33,18 @@ done
 cmp reference/effective.nml candidate/effective.nml
 cmp reference/selection.json candidate/selection.json
 cmp <(grep -E '  (ic8|ssp)/' reference/inputs.sha256) <(grep -E '  (ic8|ssp)/' candidate/inputs.sha256)
+if [[ ${2:-base} == fine ]];then
+    ln -s "$base/runs/peak_parent_lepoch_1780511" fine
+    grep -Fxq LCDM100_LIMITED_HALF_VERIFIED fine/COMPLETE
+    (cd fine;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+    cmp candidate/selection.json fine/selection.json
+    cmp candidate/ramses_final3d fine/ramses_final3d
+    cmp <(sed 's/^ aexp_step_limit=0.0125$/ aexp_step_limit=0.025/' fine/effective.nml) candidate/effective.nml
+    cmp <(grep -E '  (ic8|ssp)/' candidate/inputs.sha256) <(grep -E '  (ic8|ssp)/' fine/inputs.sha256)
+    sha256sum fine/{inputs.sha256,artifacts.sha256} >> sources.sha256
+else
+    test "${2:-base}" = base
+fi
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_limit_thermal.py > comparison.json
 sha256sum --strict --status -c sources.sha256

@@ -75,6 +75,21 @@ def main():
     assert case["seed"] == 0 and sites.shape == (54, 3) and len(np.unique(sites, axis=0)) == 54
     ids = np.ravel_multi_index(sites.T, (N, N, N))
     report["preselected_sites"] = measure(reference[ids], candidate[ids])
+    report["sites"] = sites.tolist()
+    report["reference_T_over_mu_K"] = reference[ids, 4].tolist()
+    report["candidate_T_over_mu_K"] = candidate[ids, 4].tolist()
+    mask = abs(candidate[ids, 4]/reference[ids, 4]-1) > .1
+    assert mask.sum() == 1
+    report["sensitive_site"] = sites[mask][0].tolist()
+    if Path("fine").exists():
+        fine, fine_meta = read("fine")
+        np.testing.assert_allclose(meta, fine_meta, rtol=1e-12, atol=0)
+        report["fine_T_over_mu_K"] = fine[ids, 4].tolist()
+        report["half_step_vs_candidate"] = {
+            "job": 1780511, "all": measure(candidate, fine),
+            "preselected_sites": measure(candidate[ids], fine[ids]),
+            "sensitive_site": measure(candidate[ids[mask]], fine[ids[mask]]),
+        }
     print(json.dumps(report, indent=2, allow_nan=False))
 
 
