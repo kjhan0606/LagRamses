@@ -197,7 +197,9 @@ def loglikelihood(observed,predicted,covariance):
 
 
 def mock_scores(fields,group_by_name,prior,noise,reference,truth,rng):
-    indices=np.arange(MOCK_COUNT);split=MOCK_COUNT//2
+    count=len(truth[0])
+    assert count==len(truth[1]) and count%2==0
+    split=count//2
     outcomes=[]
     designs=[('all_rings',False,None),('omit_inner',True,None)]
     designs.extend(('omit_group_'+g,False,g) for g in sorted(set(group_by_name.values())))
@@ -205,15 +207,15 @@ def mock_scores(fields,group_by_name,prior,noise,reference,truth,rng):
     for name,record in fields.items():
         for model_i,model in enumerate(('qumond','nfw')):
             means=record[prior][model][truth[model_i]]
-            signs=rng.choice((-1.,1.),size=MOCK_COUNT)
+            signs=rng.choice((-1.,1.),size=count)
             covariance=record['covariance'][noise]
-            mock[name,model]=signs[:,None]*means+rng.multivariate_normal(np.zeros(len(covariance)),covariance,size=MOCK_COUNT)
+            mock[name,model]=signs[:,None]*means+rng.multivariate_normal(np.zeros(len(covariance)),covariance,size=count)
     for design,omit_inner,omit_group in designs:
         scores={};absolute={}
         selected=[name for name in fields if group_by_name[name]!=omit_group]
         if not selected:continue
         for truth_model in ('qumond','nfw'):
-            joint={m:np.zeros((MOCK_COUNT,len(reference))) for m in ('qumond','nfw')}
+            joint={m:np.zeros((count,len(reference))) for m in ('qumond','nfw')}
             for name in selected:
                 record=fields[name];crop=slice(1,None) if omit_inner else slice(None)
                 y=mock[name,truth_model][:,crop];cov=record['covariance'][noise][crop,crop]
