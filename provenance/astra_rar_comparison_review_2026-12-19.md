@@ -38,6 +38,23 @@ float32 files and check residual mass-weighted momentum and boundary
 continuity before any evolution. This artificial velocity exchange is a
 controlled baryon-only sensitivity test, not a cosmological growing mode.
 
+The current `astra_velocity_swap.py` preparation uses the leaf flags in
+`peak_dual_series_1776625/output_00001` as a proxy. Its information file
+identifies coarse step 8 and `aexp=0.0100759619229271`, not the z=99 initial
+state. Matching aggregate leaf counts and masses does not by itself prove
+that this pilot topology equals the calibrated initial topology. The saved
+leaf-key hashes must be compared with the actual calibrated initialization
+before any regrid, or with a later calibrated snapshot only if the complete
+intervening history proves no regrid and the snapshot keys match. Until that
+check, regard the prepared bulk correction as provisional rather than an
+established initial momentum match. The pilot's instrumented log contains
+no regrid event through that output, which supports unchanged pilot topology;
+it does not establish equality with the calibrated initial topology. For the
+current headers and initialization, the per-level physical-to-code velocity
+conversion is common across the included levels. The stored velocity residual
+of at most 3.40e-7 km/s in job 1782422 therefore applies to the proxy leaves;
+the actual initialized leaves still need an independent comparison.
+
 ## Compare birth decisions at the same resolved state
 
 The 19-field QUMOND startup 1781562 completed its single-step common-mask
