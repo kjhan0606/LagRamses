@@ -22,6 +22,7 @@ if [[ ${3:-} == mg ]];then
     build=$base/builds/peak_mg_1781313
     marker=MG_PROBE_BUILT
 fi
+readonly marker
 root=$base/runs/peak_ledger_run_$SLURM_JOB_ID
 cd "$root";mkdir claimed
 (cd "$ref";grep -Fxq L14_MATCHED_STEP_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
@@ -81,7 +82,7 @@ grep -Ev '^(PEAK_EINT_STAGE |PEAK_WORK |AMR_LEDGER )' raw.log > run.log
 grep -E '^(PEAK_EINT_STAGE |PEAK_WORK |AMR_LEDGER )' raw.log >> run.log
 cmp <(LC_ALL=C sort run.log) <(LC_ALL=C sort raw.log)
 test -z "$(find . -maxdepth 1 \( -name 'output_[0-9]*' -o -name 'backup_[0-9]*' \) -print -quit)"
-for marker in 'IC/namelist omega_b consistent' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
+for log_token in 'IC/namelist omega_b consistent' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$log_token" run.log; done
 if grep -Eiq 'failed to converge|NaN/Inf detected|MPI_ABORT|ERROR:|FATAL:' run.log; then exit 1; fi
 grep -Eq 'Main step=[[:space:]]*1 ' run.log
 grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 run.log
