@@ -64,11 +64,27 @@ for s in (1,2):
         del rho
     assert all(np.isfinite(v).all() for v in fields.values())
     np.savez(f'torque_{s}.npz',coords=coords,**fields)
+    fine=Path('mode.txt').read_text().strip()=='qfine'
+    if fine:
+        old=np.load(f'original/torque_{s}.npz',allow_pickle=False)
+        np.testing.assert_array_equal(coords,old['coords'])
+        for key in ('l','lb','ql'):
+            np.testing.assert_allclose(fields[key],old[key],rtol=1e-10,atol=1e-12)
     start=0
     for sample,xyz in sites.items():
         sl=slice(start,start+len(xyz))
         start+=len(xyz)
         l,ql,lq,q=(fields[k][sl] for k in ('l','ql','lq','q'))
+        if fine:
+            for key in ('q','qb','lq'):
+                u,v=fields[key][sl],old[key][sl]
+                norm=lambda x: np.linalg.norm(x,axis=1)
+                direction=np.rad2deg(np.arctan2(norm(np.cross(u,v)),np.sum(u*v,axis=1)))
+                delta=norm(u-v)/norm(u)
+                out[f'{sample}_{s}_dt_{key}']=dict(
+                    angle_deg_p50_95=np.percentile(direction,[50,95]).tolist(),
+                    relative_p50_95=np.percentile(delta,[50,95]).tolist(),
+                    relative_norm=np.linalg.norm(u-v)/np.linalg.norm(u))
         gap=q-l
         gravity=((ql-l)+(q-lq))*.5
         gas=((lq-l)+(q-ql))*.5
