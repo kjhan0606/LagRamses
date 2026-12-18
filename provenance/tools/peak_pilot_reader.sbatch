@@ -15,7 +15,7 @@ rev=$1
 model=$2
 case "$model" in
     l) donor=lcdm_peak_base_tree_1772772; test "$SLURM_NTASKS" = 8;;
-    q) donor=qumond_peak_l13_gate_1772596; test "$SLURM_NTASKS" = 16;;
+    q|n) donor=qumond_peak_l13_gate_1772596; test "$SLURM_NTASKS" = 16;;
     *) exit 2;;
 esac
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_pilot_reader.sbatch")
@@ -31,7 +31,15 @@ trap 'touch FAILED' ERR
 free=$(df -B1 --output=avail .|tail -1)
 budget=8589934592
 test "$free" -gt $((2*budget))
-cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
+input_model=$model
+if [[ $model == n ]]; then
+    input_model=q
+    cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml" |
+        sed 's/^ use_mond=.true.$/ use_mond=.false./')
+    grep -Fxq ' use_mond=.false.' effective.nml
+else
+    cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
+fi
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "$SLURM_JOB_ID" > jobid.txt
@@ -47,7 +55,7 @@ done
 py=/home/kjhan/miniconda3/bin/python
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE
-"$py" -B peak_pilot_reader.py "$seed" "$model"
+"$py" -B peak_pilot_reader.py "$seed" "$input_model"
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' 'use_fftw=.true.' 'nrestart=0' 'nstepmax=1' 'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'levelmin=8' 'abort_on_mg_nonconvergence=.true.' 'sink=.true.' 'sink_AGN=.true.' 'agn=.true.' 'cooling=.true.' 'metal=.true.' 'eps_star=0.01' 'rt=.false.' 'dust_mass_enabled=.false.';do
     sed 's/^[[:space:]]*//' effective.nml | grep -Fx "$setting" >/dev/null
 done
@@ -94,6 +102,11 @@ outputs=(output_[0-9]*); backups=(backup_[0-9]*)
 test "${#outputs[@]}" = 0 && test "${#backups[@]}" = 0
 env -u LD_LIBRARY_PATH "$py" -B qumond_g434_sources.py audit rank_0.log --expected-steps 1 --timestep-cap 0.01 --adaptive --registration registration.json > summary.json
 env -u LD_LIBRARY_PATH "$py" -B -c 'import json; p=json.load(open("summary.json")); assert abs(p["gas_mass"]-1.)<1e-5, p["gas_mass"]'
+    if [[ $model == n ]]; then
+        grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+F[[:space:]]+0' rank_0.log
+        if grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+T' rank_0.log; then exit 1; fi
+        env -u LD_LIBRARY_PATH "$py" -B -c 'import json; assert all(y==0 for x,y in json.load(open("summary.json"))["iterations"])'
+    fi
     products=(rank_*.log timing.txt)
 fi
 sha256sum --strict --status -c inputs.sha256
