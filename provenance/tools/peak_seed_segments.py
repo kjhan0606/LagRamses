@@ -40,7 +40,7 @@ def seed(branch):
 
 def snapshot(branch):
     path = Path(branch)/"output_00001/data_00001.h5"
-    f,mask,x,a = load_leaves(branch,path,"velocity")
+    f,mask,x,a = load_leaves("q" if branch=="n" else branch,path,"velocity")
     assert crop(mask,x).all()
     with h5py.File(path) as h:
         attrs = h["header"].attrs
@@ -60,6 +60,27 @@ def compare(q,l,label):
 
 control()
 initial,a0 = seed("q")
+if sys.argv[1] in ("pilot_newton", "reference_newton"):
+    q,a = snapshot("q")
+    n,b = snapshot("n")
+    assert a == b
+    free = initial*(a0/a)
+    report = dict(initial_a=a0, final_a=a, centre=centre.tolist(), width=width, units="km/s",
+                  evolved=compare(q,n,"newton"),
+                  q_change=compare(q-free,free,"redshifted_seed"),
+                  n_change=compare(n-free,free,"redshifted_seed"),
+                  differential=compare(q-n,free,"redshifted_seed"),
+                  response=compare(q-n,q-free,"qumond_change"))
+    for sep,row in report["response"].items():
+        # q-free = (q-n) + (n-free), including the cross term.
+        err = report["n_change"][sep]["q_rms"]
+        x,y = row["q_rms"],row["reference_rms"]
+        np.testing.assert_allclose(err**2,(x-y)**2 + 2*x*y*(1-row["cosine"]),
+                                   rtol=1e-7,atol=1e-13*y*y)
+        row["projection"] = row["ratio"]*row["cosine"]
+    report["scope"]="Matched baryonic runs. Differences include the gas response to the changed force."
+    print(json.dumps(report,indent=2,allow_nan=False))
+    sys.exit(0)
 other,b0 = seed("l")
 assert a0==b0
 report = dict(initial_a=a0, centre=centre.tolist(), width=width,
