@@ -145,6 +145,7 @@ print(json.dumps(reports,indent=2,allow_nan=False))
 
 # Resolve changes in mode amplitude separately from pattern alignment.
 cross=[]
+shells=[]
 for left,right in (("q","l"),("q","n"),("qfine","fine"),("qfine","q"),("fine","l")):
     if not {left,right}.issubset(samples):
         continue
@@ -159,6 +160,26 @@ for left,right in (("q","l"),("q","n"),("qfine","fine"),("qfine","q"),("fine","l
             pattern=2*np.sqrt(p*r)*(1-c)
             np.testing.assert_allclose(diff,amplitude+pattern,atol=2e-13*(p+r).max(),rtol=1e-9)
             assert np.isfinite(c).all() and max(abs(c))<=1+1e-12
+            if name=="density" and tag!="change":
+                # A common isotropic transfer can reverse the sign between exact radii.
+                # Split r into radial weight overlap, within-radius coherence and cancellation.
+                def shell_sum(z):
+                    return np.bincount(modes,weights=weights*z)
+                sx,sy,sc = (shell_sum(z) for z in (abs(u)**2,abs(v)**2,(u*v.conj()).real))
+                shell_bins = np.searchsorted(np.square(edges[1:]),np.arange(len(sx)),side="right").clip(max=len(edges)-2)
+                def aggregate(z):
+                    return np.bincount(shell_bins,weights=z)
+                overlap = aggregate(np.sqrt(sx*sy))
+                coherent = aggregate(abs(sc))
+                aligned = coherent/overlap
+                support = overlap/np.sqrt(p*r)
+                signed = aggregate(sc)/coherent
+                np.testing.assert_allclose(aligned*support*signed,c,atol=1e-12)
+                assert max(aligned)<=1+1e-10 and max(support)<=1+1e-10
+                for i in range(len(counts)):
+                    shells.append(dict(left=left,right=right,epoch=tag,lo=edges[i],hi=edges[i+1],
+                        correlation=c[i],radial_overlap=support[i],absolute_shell_correlation=aligned[i],
+                        signed_fraction=signed[i],negative_weight_fraction=(1-signed[i])/2))
             for i in range(len(counts)):
                 cross.append(dict(left=left,right=right,field=name,epoch=tag,lo=edges[i],hi=edges[i+1],
                     rms_ratio=np.sqrt(p[i]/r[i]),correlation=c[i],
@@ -170,3 +191,9 @@ if cross:
         writer=csv.DictWriter(stream,fieldnames=cross[0],lineterminator="\n")
         writer.writeheader()
         writer.writerows(cross)
+
+if shells:
+    with open("shells.csv","x",newline="") as stream:
+        writer=csv.DictWriter(stream,fieldnames=shells[0],lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(shells)

@@ -56,5 +56,5 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_parent_spectra.py "${args[@]}" > summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum bands.csv summary.json inputs.sha256 job.sbatch revision.txt > artifacts.sha256
-if [[ -f cross.csv ]];then sha256sum cross.csv >> artifacts.sha256;fi
+if [[ -f cross.csv ]];then sha256sum cross.csv shells.csv >> artifacts.sha256;fi
 echo GAS_SPECTRA_VERIFIED > COMPLETE
