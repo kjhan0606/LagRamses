@@ -38,10 +38,24 @@ if [[ "$n" == 256 ]]; then
     git -C "$repo" show "$rev:provenance/results/lcdm_photometric_zoom_1578501/parent_inputs.sha256" | grep -E 'data_00003.h5|groups.tag|id_by_row.npy|catalog.csv' >> parents.sha256
 else
     test "$n" == 512
-    parent=$base/runs/dwarf_z0_1756863
-    snap=$parent/output_00001/data_00001.h5
-    grep -Fxq DWARF_Z0_VERIFIED "$parent/COMPLETE"
-    grep -Fxq 785c69b3dacf8dfc654ee87bf89b815a370eb603 "$parent/revisions.txt"
+    # The first native output is a high-redshift checkpoint.
+    resume=${3:?verified 24-rank continuation job}
+    [[ "$resume" =~ ^[0-9]+$ ]]
+    parent=$base/runs/dwarf_z0_resume_$resume
+    grep -Fxq DWARF_Z0_RESUME_VERIFIED "$parent/COMPLETE"
+    grep -Fxq "$base/runs/dwarf_z0_1756863" "$parent/parent_path.txt"
+    grep -Fxq 785c69b3dacf8dfc654ee87bf89b815a370eb603 "$parent/physics_revisions.txt"
+    snap=$(cat "$parent/final_snapshot_path.txt")
+    [[ "$snap" =~ ^$parent/output_([0-9]{5})/data_([0-9]{5}).h5$ ]]
+    test "${BASH_REMATCH[1]}" = "${BASH_REMATCH[2]}"
+    test ! -L "$(dirname "$snap")"
+    test -f "$(dirname "$snap")/COMPLETE"
+    grep -Fq "  $snap" "$parent/artifacts.sha256"
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B - "$parent/final.json" <<'ENDPOINT'
+import json,sys
+data=json.load(open(sys.argv[1]))
+assert abs(data["aexp"]-1)<1e-8 and data["ncpu"]==24 and data["particles"]==512**3
+ENDPOINT
     (cd "$parent";sha256sum -c --status artifacts.sha256 inputs.sha256)
     sha256sum "$snap" "$parent/run.log" "$parent/ic/ic_particle_ids" >> parents.sha256
 fi

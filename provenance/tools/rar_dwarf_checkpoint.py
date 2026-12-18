@@ -7,14 +7,14 @@ import h5py
 import numpy as np
 
 
-def validate(snapshot):
+def validate(snapshot, expected_ranks=32):
     n=512**3
     with h5py.File(snapshot,'r') as f:
         h=f['header'].attrs
         attr=lambda name: np.asarray(h[name]).item()
         a=float(attr('aexp')); step=int(attr('nstep_coarse'))
         assert 0<a<=1.00000001 and step>0
-        assert int(attr('ncpu'))==32 and int(attr('levelmin'))==9 and int(attr('nlevelmax'))==11
+        assert int(attr('ncpu'))==expected_ranks and int(attr('levelmin'))==9 and int(attr('nlevelmax'))==11
         np.testing.assert_allclose([float(attr('omega_m')),float(attr('omega_b'))],
                                    [.3149999976158142,.04930169880390167],rtol=1.e-10,atol=0)
         assert 'particles' in f and 'hydro' not in f
@@ -45,5 +45,6 @@ def validate(snapshot):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('snapshot',type=Path)
+    parser.add_argument('--ranks',type=int,choices=(24,32),default=32)
     args=parser.parse_args()
-    print(json.dumps(validate(args.snapshot),indent=2,allow_nan=False))
+    print(json.dumps(validate(args.snapshot,args.ranks),indent=2,allow_nan=False))
