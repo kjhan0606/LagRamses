@@ -11,7 +11,7 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS,grid_parent_coordinates
 from ramses_snapshot_units import physical_units,M_PER_KPC
 
 mode=sys.argv[1]
-assert mode in ('parent','zoom','qzoom')
+assert mode in ('parent','zoom','qzoom','early')
 target=json.loads(Path('target.json').read_text())
 assert target['site']=='l_PP'
 parent=mode=='parent'
@@ -26,7 +26,9 @@ with h5py.File(path) as h:
     def attr(k):
         return np.asarray(h['header'].attrs[k]).item()
     a,box,h0,om=map(attr,('aexp','boxlen_ini','h0','omega_m'))
-    if mode!='qzoom':
+    if mode=='early':
+        np.testing.assert_allclose(a,.01007596192292711,rtol=1e-10,atol=0)
+    elif mode!='qzoom':
         np.testing.assert_allclose(a,.020007157295234,rtol=1e-10,atol=0)
     else:
         assert attr('nstep_coarse')==8

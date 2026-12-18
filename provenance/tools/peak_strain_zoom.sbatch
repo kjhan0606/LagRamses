@@ -16,6 +16,7 @@ mode=$2
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_strain_zoom.sbatch")
 case "$mode" in
     parent) run=$base/runs/peak_parent_lepoch_1775998; flag=LCDM100_EPOCH_VERIFIED ;;
+    early) run=$base/runs/peak_zoom_lepoch_1776871; flag=LCDM_ZOOM_EARLY_VERIFIED ;;
     qzoom) run=$base/runs/peak_dual_series_1776625; flag=DUAL_SERIES_VERIFIED ;;
     zoom) run=$base/runs/peak_zoom_lepoch_1776336; flag=LCDM_ZOOM_EPOCH_VERIFIED ;;
     *) exit 2 ;;
