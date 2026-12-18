@@ -19,6 +19,7 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" > revision.txt
 git -C "$repo" archive "$rev" provenance/tools/{rar_paper2_dr2h_confusion,rar_wallaby_mom0_fetch,rar_paper2_wallaby_maps,rar_paper2_wallaby_channel_count,rar_paper2_wallaby_optical_geometry}.py provenance/results/{rar_p2_dr2h_overlap_1773240/overlap.csv,wallaby_dr2h_paper2_frame/frame.csv,rar_p2_dr2h_chancount_1773200/manifest.csv} | tar xf -
+cp /gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_dr2h_confusion_1773301/{neighbour.csv,WALLABY_J130314-172514_NGC_5044_High-Res_TR1_chan.fits} .
 sha256sum provenance/tools/*.py provenance/results/*/*.csv job.sbatch revision.txt > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/rar_paper2_dr2h_confusion.py /gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_dr2h_chancount_1773200/channel_count
