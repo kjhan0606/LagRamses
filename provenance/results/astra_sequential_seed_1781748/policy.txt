@@ -1,0 +1,1 @@
+Small L3-5 IC fixture, level cap 10. /gpfs/kjhan/RAR_QUMOND/runs/astra_sequential_seed_run_1781748/{continuous,resume,serial,capacity}/effective.nml noutput=1 aout=1.1 tout=1e100 fbackup=1e9. foutput=4,8,1e9,1e9. Three HDF5 dumps (steps 4 and 8, restarted 8), about 52 MiB each, zero backups. Total incl logs 4 GiB budget, free 179915206950912.
