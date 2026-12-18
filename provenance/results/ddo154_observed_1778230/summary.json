@@ -1,0 +1,43 @@
+{
+  "galaxy": "DDO 154",
+  "distance_mpc": 4.04,
+  "n_rings": 12,
+  "velocity_target": "Iorio pressure-corrected circular speed",
+  "pressure_delta_kms_range": [
+    0.5600000000000023,
+    2.3000000000000043
+  ],
+  "reported_circular_error_kms_range": [
+    1.22,
+    5.09
+  ],
+  "cases": [
+    {
+      "height_kpc": 0.2,
+      "rms_residual_kms": {
+        "qumond": 4.719081038520314,
+        "algebraic": 3.876558929889048
+      },
+      "mean_residual_kms": {
+        "qumond": 0.6457850211782133,
+        "algebraic": 2.261513742287757
+      },
+      "max_model_difference_kms": 3.836608730244059,
+      "max_model_difference_over_reported_error": 2.8606588972956435
+    },
+    {
+      "height_kpc": 0.65,
+      "rms_residual_kms": {
+        "qumond": 3.9828178649758095,
+        "algebraic": 3.2929124074174387
+      },
+      "mean_residual_kms": {
+        "qumond": 0.018747519679817987,
+        "algebraic": 1.0743441629023762
+      },
+      "max_model_difference_kms": 2.3586525862211687,
+      "max_model_difference_over_reported_error": 1.730542600510657
+    }
+  ],
+  "limitations": "Descriptive pilot; shared data and unmodelled model and ring covariance; no significance or independent validation."
+}
