@@ -1,5 +1,6 @@
 """Project measured L8 velocity Fourier modes through the exact L14 volume filters."""
 import json
+import sys
 from pathlib import Path
 import numpy as np
 from scipy.fft import fftn
@@ -7,21 +8,27 @@ from qumond_peak_zoom_registration import cube
 
 N=256
 ratio=64
-limit=48
+uniform=sys.argv[1:]==["uniform"]
+assert uniform or not sys.argv[1:]
+limit=112 if uniform else 48
 m=np.arange(-limit,limit+1)
 s=m[:,None,None]**2+m[None,:,None]**2+m[None,None,:]**2
-cuts=(1,2,4,8,16,32,48)
+cuts=(1,2,4,8,16,32,48)+((64,96,112) if uniform else ())
 origin=np.array(json.loads(Path("target.json").read_text())["shifted_box"])*N-.5
 np.testing.assert_array_equal(origin,[128]*3)
+if uniform:
+    meta=json.loads(Path("target.json").read_text())
+    origin=origin-np.array(meta["shift_xyz"])
+    np.testing.assert_array_equal(origin,meta["original_xyz"])
 dx=json.loads(Path("lcdm.json").read_text())["checks"]["14"]["dx_pc"]
 ref=np.load("reference.npz",allow_pickle=False)
 centres=ref["centres"]
 radii=ref["radii"]
 points=np.arange(-3,4)*16
 np.testing.assert_array_equal(centres,np.stack(np.meshgrid(points,points,points,indexing="ij"),axis=-1).reshape(-1,3))
-phase=np.exp(2j*np.pi*np.outer(origin[0]+points/ratio,m)/N)
+phase=tuple(np.exp(2j*np.pi*np.outer(c+points/ratio,m)/N) for c in origin)
 def transform(v,w):
-    return np.einsum("ai,bj,ck,ijk->abc",w,w,w,v,optimize=True)
+    return np.einsum("ai,bj,ck,ijk->abc",*(w if isinstance(w,tuple) else (w,w,w)),v,optimize=True)
 
 n=int(np.ceil(1458/dx))
 x=np.arange(-n,n)+.5
