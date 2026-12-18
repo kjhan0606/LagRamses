@@ -31,6 +31,11 @@ if sys.argv[1] == "prepare":
             cfg["setup"][f"region_ellipsoid_matrix[{i}]"] = ", ".join(map(str, a))
         cfg["random"].update(restart="no")
         cfg["random"]["seed[8]"] = "../../parent/wnoise_0008.bin"
+        # All sites share the unshifted parent. Distinct patches must not replay
+        # identical short waves in local coordinates. Keep l_PP reproducible.
+        patch = ("l_PP", "l_MP", "q_MM", "q_MP", "q_PM", "q_PP").index(site)
+        for level in (9, 10):
+            cfg["random"][f"seed[{level}]"] = str(20261104 + 10*patch + level-9)
         for level in range(last+1, 14):
             del cfg["random"][f"seed[{level}]"]
         with Path(model, "work/music.conf").open("x") as f:
