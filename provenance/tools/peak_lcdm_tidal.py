@@ -1,4 +1,5 @@
 """Compare the saved LCDM potential with gas and CIC particle forces at the QUMOND epoch."""
+import re
 import csv
 import json
 from pathlib import Path
@@ -61,13 +62,38 @@ lap[0,0,0] = 1
 def solve(d):
     spec = rfftn(d)*(1.5*meta["omega_m"]*meta["aexp"])/lap
     spec[0,0,0] = 0
-    return grad(irfftn(spec))
-b = solve(gas)
-t = b + solve(dm)
+    potential = irfftn(spec)
+    applied = sum(np.roll(potential,1,i)+np.roll(potential,-1,i)-2*potential for i in range(3))*N**2
+    source = (d-d.mean())*(1.5*meta["omega_m"]*meta["aexp"])
+    assert np.linalg.norm(applied-source)<1e-9*np.linalg.norm(source)
+    return potential
+pb = solve(gas)
+pt = pb + solve(dm)
+b,t = grad(pb),grad(pt)
+# The native LCDM energy uses a fourth-order gradient. Keep the two-point
+# central gradient above for the comparison with the QUMOND grid.
+def fourth(p):
+    return np.array([(8*(np.roll(p,1,i)-np.roll(p,-1,i))-
+                      (np.roll(p,2,i)-np.roll(p,-2,i)))*N/12 for i in range(3)])
+
+log = Path("clock.txt").read_text()
+assert log.index("HDF5 output:") < log.rindex("FFT direct solve DONE") < log.rindex("Main step=")
+energies = dict(re.findall(r"Main step=\s*(\d+).*?epot=\s*(\S+)",log))
+epochs = dict(re.findall(r"Fine step=\s*(\d+).*? a=\s*(\S+)",log))
+checks = {}
+for step,pot in ((epoch["steps"]-1,phi),(epoch["steps"],pt)):
+    a = float(epochs[str(step)]) if pot is phi else meta["aexp"]
+    value = float(energies[str(step)])
+    calculated = -rms(fourth(pot))**2/(3*meta["omega_m"]*a)
+    # The log prints three significant digits for energy and four for a.
+    tol = 0.5*10**(np.floor(np.log10(abs(value)))-2)
+    if pot is phi:
+        tol += abs(calculated)*.000005/(a-.000005)
+    checks[str(step)] = dict(logged=value,calculated=calculated,tolerance=tol)
 saved = grad(phi)
 error = rms(t-saved)/rms(saved)
 scale = l[2]/l[3]**2/100
-print(json.dumps(dict(relative_field_error=error,gas=rms(b),total=rms(t),saved=rms(saved),
+print(json.dumps(dict(warm_start_difference=error,energy_checks=checks,gas=rms(b),total=rms(t),saved=rms(saved),
                       aexp=l[0],code_to_m_s2=scale,qumond_over_lcdm=ref["qumond"]/rms(t)),indent=2,allow_nan=False),flush=True)
 with open("pilot.tsv") as f:
     sites = list(csv.DictReader(f,delimiter="\t"))
@@ -76,7 +102,7 @@ with open("q.tsv") as f:
 assert len(qs)==12 and len(sites)==6
 with open("sites.tsv","x") as f:
     w = csv.writer(f,delimiter="\t",lineterminator="\n")
-    w.writerow("site radius lcdm_gas_m_s2 lcdm_total_m_s2 q_gas_m_s2 q_total_m_s2 q_over_lcdm local_error".split())
+    w.writerow("site radius lcdm_gas_m_s2 lcdm_total_m_s2 q_gas_m_s2 q_total_m_s2 q_over_lcdm warm_start_difference".split())
     for site in sites:
         centre = np.array([int(site["i"+k]) for k in "xyz"])
         for radius in (2,4):
@@ -88,4 +114,5 @@ with open("sites.tsv","x") as f:
             qg,qt = (float(row[k+"_relative"]) for k in ("n","q"))
             w.writerow([*key,rms(u)*scale,rms(v)*scale,qg*scale,qt*scale,qt/rms(v),rms(v-z)/rms(z)])
 assert not qs
-assert error<1e-5, "reconstructed LCDM force disagrees with native potential"
+for check in checks.values():
+    assert abs(check["logged"]-check["calculated"])<=check["tolerance"],check

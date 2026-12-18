@@ -25,6 +25,7 @@ ref=$base/analysis/peak_epoch_tidal_1775951
 cmp "$ref/epoch.json" "$q/summary.json"
 cmp "$l/selection.json" "$q/selection.json"
 (cd "$q";grep 'output_00001/info_00001.txt$' artifacts.sha256|sha256sum --strict --status -c -)
+grep -E 'Main step=|Fine step=|HDF5 output:|FFT direct solve DONE|Poisson checkpoint marker:' "$l/rank_0.log" > clock.txt
 cp "$l/output_00001/POISSON_PHI_VALID" .
 cp "$l/output_00001/info_00001.txt" l.info
 cp "$q/output_00001/info_00001.txt" q.info
@@ -34,9 +35,9 @@ cp "$ref/sites.tsv" q.tsv
 cp "$ref/pilot.tsv" .
 ln -s "$l/output_00001/data_00001.h5" data.h5
 git -C "$repo" archive "$1" provenance/tools/{peak_lcdm_tidal,peak_l13_matter,lcdm_g434_trace_density,lcdm_g434_music_replay,g434_matched_density,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
-sha256sum provenance/tools/*.py *.info l.json q.json q.tsv pilot.tsv data.h5 POISSON_PHI_VALID > inputs.sha256
+sha256sum provenance/tools/*.py *.info l.json q.json q.tsv pilot.tsv data.h5 clock.txt POISSON_PHI_VALID > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_lcdm_tidal.py > summary.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 revision.txt job.sbatch *.info *.tsv *.json POISSON_PHI_VALID > artifacts.sha256
+sha256sum inputs.sha256 revision.txt job.sbatch *.info *.tsv *.json clock.txt POISSON_PHI_VALID > artifacts.sha256
 echo LCDM_TIDAL_VERIFIED > COMPLETE
