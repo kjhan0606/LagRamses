@@ -1,0 +1,13 @@
+group_id,ranks,m200c,passes,all_above_500,cross_resolution,status,level,min_equiv,cache_GiB,grafic_GiB,parent_shells
+886,"{""DDO47_ml2.0"": 10}",61632176032.048164,False,False,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 6}}"
+894,"{""DDO47_ml2.0"": 1}",60591390788.931274,False,True,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 5}}"
+904,"{""DDO47_ml2.0"": 7}",61204106693.64387,False,False,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 3}}"
+934,"{""DDO47_ml2.0"": 2}",60659391958.55941,False,False,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 4}}"
+949,"{""DDO47_ml2.0"": 4}",61090954892.433975,False,False,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 5}}"
+956,"{""DDO47_ml2.0"": 8}",61285234912.84184,False,False,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 5}}"
+973,"{""DDO47_ml2.0"": 3}",60727493892.57742,True,False,coarse_replay_only,forecast,12,2018186.5657226765,4.123874720185995,2.919059604406357,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 4}}"
+1002,"{""DDO47_ml2.0"": 11}",61691054876.616425,False,True,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 4}}"
+1004,"{""DDO47_ml2.0"": 9}",61602575742.89716,False,False,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 4}}"
+1036,"{""DDO47_ml2.0"": 5}",61097923905.784096,False,True,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 4}}"
+1059,"{""DDO47_ml2.0"": 12}",61715707630.01082,True,True,coarse_replay_only,forecast,12,2086852.7575613582,280.8921166025102,12.087605327367783,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 4}}"
+1103,"{""DDO47_ml2.0"": 6}",61139675259.03613,False,True,coarse_replay_only,failed_center_or_neighbor,,,,,"{""DDO47"": {""centres_with_empty"": 5, ""hop_empty"": 2}}"
