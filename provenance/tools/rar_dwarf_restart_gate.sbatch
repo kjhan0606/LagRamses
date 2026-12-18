@@ -2,7 +2,7 @@
 #SBATCH --job-name=rar-dwarf-restart-gate
 #SBATCH --partition=normal
 #SBATCH --nodes=1
-#SBATCH --ntasks=32
+#SBATCH --ntasks=24
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=384G
 #SBATCH --time=01:30:00
@@ -17,7 +17,7 @@ rev=${1:?full source revision}
 parent=$base/runs/dwarf_z0_${2:?parent job number}
 checkpoint=${3:?five-digit snapshot number}
 [[ "$checkpoint" =~ ^[0-9]{5}$ ]]
-test "${SLURM_NTASKS:?}" = 32
+test "${SLURM_NTASKS:?}" = 24
 runner=provenance/tools/rar_dwarf_restart_gate.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$runner")
 file=$parent/output_$checkpoint/data_$checkpoint.h5
@@ -53,18 +53,18 @@ sed -e "s/^  nrestart=0$/  nrestart=$number/" -e "s/^  nstepmax=10000$/  nstepma
     -e 's/^  aout=1.0$/  aout=1.1/' -e '/^  outformat=/a\  informat="hdf5"' "$parent/effective.nml" > effective.nml
 for line in cosmo=.true. pic=.true. poisson=.true. hydro=.false. use_mond=.false. use_fftw=.true. levelmin=9 levelmax=11 \
     "nrestart=$number" "nstepmax=$target" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
-    abort_on_mg_nonconvergence=.true. ngridmax_auto=.true. npartmax_auto=.true.; do
+    abort_on_mg_nonconvergence=.true. ngridmax_auto=.true. npartmax_auto=.true. ngridtot=64000000 nparttot=192000000; do
     grep -Fxq "  $line" effective.nml
 done
-printf '%s\n' "Read and verify the runtime DMO parent checkpoint $file. Advance one coarse interval with the original binary and rank count." \
+printf '%s\n' "Read and verify the runtime DMO parent checkpoint $file. Advance one coarse interval with the original binary and distributed 32 to 24 rank restore." \
     "noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=$target effective_namelist=$root/effective.nml" \
     "No new snapshot or backup. Inputs are symlinked read-only by convention. free_bytes=$free budget_bytes=2147483648" > output_policy.txt
 cat output_policy.txt
 sha256sum job.sbatch revision.txt parent_path.txt checkpoint_number.txt physics_revisions.txt ramses_final3d effective.nml validate.py checkpoint.json output_policy.txt "$parent/inputs.sha256" "$file" "$info" > inputs.sha256
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
-srun --mpi=pmi2 --ntasks=32 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
-for marker in 'HDF5 restore AMR' 'HDF5 restore particles' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
+srun --mpi=pmi2 --ntasks=24 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
+for marker in 'VARIABLE NCPU' 'HDF5 restore AMR' 'HDF5 restore particles' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
 if grep -Eiq 'ERROR:|FATAL:|Aborting|failed to converge|NaN/Inf detected|segmentation fault|MPI_ABORT' run.log; then exit 1; fi
 shopt -s nullglob
 outputs=(output_[0-9]*); backups=(backup_[0-9]*)
