@@ -39,7 +39,7 @@ def compile_drivers():
 '''+call)
     Path('capture.f90').write_text(mod)
     Path('context.f90').write_text(fine)
-    commands=[shlex.split(s) for s in (build/'make.log').read_text().splitlines() if s.startswith('mpiifx ')]
+    commands=[shlex.split(s) for s in (build/'make.log').read_text().splitlines() if s.startswith('mpiifx ') and (' -o ramses_final3d ' in s or s.endswith((' -o cooling_module.o',' -o cooling_fine.kjhan.o',' -o ramses.o')))]
     link,=[s for s in commands if 'ramses_final3d' in s]
     with open('commands.txt','w') as fp:
         def run(argv):
