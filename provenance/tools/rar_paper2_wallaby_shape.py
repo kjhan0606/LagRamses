@@ -61,6 +61,9 @@ def main(args):
     rows=[]
     pool={}
     signals={}
+    alt={}
+    if args.mismatch:
+        import rar_paper2_wallaby_mismatch as cross
     names=[]
     sources=m.read(args.candidates);quality={r['name']:r for r in m.read(args.quality)}
     gas=m.read(args.hi_profiles);geometries={r['name']:r for r in m.read(args.geometries) if r['variant']=='r_outer'}
@@ -99,6 +102,8 @@ def main(args):
         x=(radii-radii.mean())/field["beam"]
         for p in m.PRIORS:
             q,h=[curves[p][model][ids] for model in ("qumond","nfw")]
+            if args.mismatch:
+                alt.update(cross.alternatives(name,i,p,arrays,used,h,q,x,radii,compress,field,dispersion,outer_slope))
             d=q-h
             residual=d-d.mean(axis=1)[:,None]-np.outer(d@x,x)/(x@x)
             np.testing.assert_allclose(np.diff(residual,n=2),np.diff(d,n=2),atol=1e-10)
@@ -136,6 +141,8 @@ def main(args):
     m.write("individual.csv",rows)
     m.write("joint.csv",summary)
     evaluate(signals,names,groups)
+    if args.mismatch:
+        cross.evaluate(signals,alt,names,groups)
 
 def evaluate(signals,names,groups):
     """Use disjoint libraries and average likelihoods within each distance group."""
@@ -177,4 +184,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for arg in ('candidates','quality','hi_profiles','geometries','mom_manifest','chan_manifest','flux','groups','draws','mom_dir','chan_dir'):
         parser.add_argument(arg,type=Path)
+    parser.add_argument("--mismatch",action="store_true")
     main(parser.parse_args())
