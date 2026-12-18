@@ -35,13 +35,13 @@ for key in ${!RAR_@};do unset "$key";done
 module -t list > modules.txt 2>&1
 mpiifx --version > compiler.txt
 mkdir source
-git -C "$repo" archive "$rev" amr aton bin hydro pm poisson patch/{lagRamses,cuRamses,oct_tree,cuda} tests/test_qumond_fixed_epoch.f90 provenance/tools/rar_uniform_cpu_build.sh provenance/results/peak_morton_1775060/probe.f90 | tar -xf - -C source
+git -C "$repo" archive "$rev" utils/scripts/cr_write_makefile.sh amr aton bin hydro pm poisson patch/{lagRamses,cuRamses,oct_tree,cuda} tests/test_qumond_fixed_epoch.f90 provenance/tools/rar_uniform_cpu_build.sh provenance/results/peak_morton_1775060/probe.f90 | tar -xf - -C source
 if compgen -G 'source/bin/*.o' || compgen -G 'source/bin/*.mod';then exit 1;fi
 grep -Fq 'nstep_coarse>0.and.mod(nstep_coarse,foutput)==0' source/patch/lagRamses/amr_step.jaehyun.f90
 source source/provenance/tools/rar_uniform_cpu_build.sh
 args+=(MORTON128=1 PHASE0_STELLAR_ENRICHMENT=1 GITHASH="$rev" GITBRANCH=codex/rar-qumond-amr-history GITREPO=git@github.com:kjhan0606/LagRamses.git)
 printf '%s\n' "${args[@]}" > build_options.txt
-sha256sum source/bin/Makefile source/patch/cuRamses/morton*.f90 source/patch/lagRamses/{qumond_native_partition,qumond_composite,restore_hdf5,amr_step.jaehyun}.f90 source/tests/test_qumond_fixed_epoch.f90 source/provenance/results/peak_morton_1775060/probe.f90 > inputs.sha256
+sha256sum source/utils/scripts/cr_write_makefile.sh source/bin/Makefile source/patch/cuRamses/morton*.f90 source/patch/lagRamses/{qumond_native_partition,qumond_composite,restore_hdf5,amr_step.jaehyun}.f90 source/tests/test_qumond_fixed_epoch.f90 source/provenance/results/peak_morton_1775060/probe.f90 > inputs.sha256
 make -C source/bin -j1 "${args[@]}" ramses > make.log 2>&1
 test -x "$exe"
 for f in morton_keys morton_hash morton_init qumond_composite qumond_native_partition restore_hdf5 umuscl.kjhan;do
