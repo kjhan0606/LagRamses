@@ -72,7 +72,7 @@ for tag, d, s, lc, coarse, faces in fixtures():
                 group.append((len(rows), w, fine, flux))
                 rows.append(np.r_[s, d, lc, lf, coarse, fine, lf*flux])
         groups.append((tag, d, s, lc, coarse, group))
-np.savetxt("inputs.txt", rows, fmt="%.17e")
+np.savetxt("inputs.txt", rows, fmt=["%d", "%d"] + ["%.17e"]*56)
 with open("inputs.txt") as source, open("outputs.txt", "w") as result:
     subprocess.run(["./replay"], stdin=source, stdout=result, check=True)
 output = np.loadtxt("outputs.txt")

@@ -28,6 +28,6 @@ module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/co
 ifx --version > compiler.txt
 ifx -O2 -fp-model strict -check bounds -traceback peak_face_kernel.f90 peak_reflux.f90 -o replay
 export OPENBLAS_NUM_THREADS=1
-env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB peak_reflux.py > summary.json
+/home/kjhan/miniconda3/bin/python -IsB peak_reflux.py > summary.json
 sha256sum job.sbatch revision.txt compiler.txt source.sha256 *.f90 *.py faces.txt inputs.txt outputs.txt summary.json > artifacts.sha256
 echo REFLUX_FIXTURES_VERIFIED > COMPLETE
