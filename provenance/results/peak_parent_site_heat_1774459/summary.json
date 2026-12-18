@@ -1,0 +1,54 @@
+{
+  "site_xyz": [
+    139,
+    110,
+    238
+  ],
+  "a": 0.020007157295233967,
+  "n": {
+    "target": {
+      "xyz": [
+        139,
+        110,
+        238
+      ],
+      "rho": 0.9953085760359234,
+      "speed_kms": 0.08219198677133271,
+      "specific_kms2": 0.47519737379539245,
+      "thermal_density_code": 1.8932264216403663e-12,
+      "thermal_density_rank": 11425,
+      "entropy_proxy_over_median": 1.0018821633610133,
+      "specific_rank": 11861
+    },
+    "minimum_density_of_thermal_energy": {
+      "xyz": [
+        143,
+        124,
+        226
+      ],
+      "rho": 0.9949674919181308,
+      "speed_kms": 1.2739092590763408,
+      "specific_kms2": 0.47515315882252607,
+      "thermal_density_code": 1.892401532598171e-12,
+      "thermal_density_rank": 1,
+      "entropy_proxy_over_median": 1.002017878047552,
+      "specific_rank": 1
+    },
+    "minimum_specific": {
+      "xyz": [
+        143,
+        124,
+        226
+      ],
+      "rho": 0.9949674919181308,
+      "speed_kms": 1.2739092590763408,
+      "specific_kms2": 0.47515315882252607,
+      "thermal_density_code": 1.892401532598171e-12,
+      "thermal_density_rank": 1,
+      "entropy_proxy_over_median": 1.002017878047552,
+      "specific_rank": 1
+    },
+    "median_specific_kms2": 0.47578913435584713,
+    "neighbour_median_specific_kms2": 0.4751982137749115
+  }
+}
