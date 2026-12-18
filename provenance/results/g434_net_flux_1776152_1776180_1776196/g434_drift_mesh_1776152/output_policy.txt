@@ -1,0 +1,21 @@
+One rank, periodic QUMOND gas only, base L3 to L5, 32 steps, elapsed 0.64.
+No cooling, metals, stars, sinks, dust or RT. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9.
+Zero snapshots and backups, 0 bytes. Reserve 8 GiB for diagnostics. free_bytes=184003848044544
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q3_amr_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q3_amr_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q3_minmod_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q3_minmod_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q3_uniform_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q3_uniform_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q4_amr_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q4_amr_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q4_minmod_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q4_minmod_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q4_uniform_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q4_uniform_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q5_amr_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q5_amr_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q5_minmod_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q5_minmod_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q5_uniform_0/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_mesh_1776152/q5_uniform_1/effective.nml

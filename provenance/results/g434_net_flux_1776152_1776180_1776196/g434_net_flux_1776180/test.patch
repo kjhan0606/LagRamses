@@ -1,0 +1,44 @@
+--- a/godunov_fine.kjhan.f90
++++ b/godunov_fine.kjhan.f90
+@@ -228,6 +228,7 @@
+ !###########################################################
+ !###########################################################
+ subroutine set_unew(ilevel)
++  use poisson_commons, only: qh_evolve
+   use amr_commons
+   use hydro_commons
+ #include "amr_index.h"
+@@ -243,12 +244,14 @@
+   if(numbtot(1,ilevel)==0)return
+   if(verbose)write(*,111)ilevel
+ 
+-  ! Set unew to uold for myid cells
++  ! Isolated gas-only test. No source deposits in this transport interval.
++  if(.not.qh_evolve.or.pic.or.sink.or.star.or.pressure_fix.or.nener/=0.or.ncpu/=1)call clean_stop
++  if(ilevel==levelmin)write(*,*) 'RAR_GAS_NET_FLUX_TEST',nstep_coarse
+ !$omp parallel do private(ind,ivar,i,d,u,v,w,e,irad) schedule(dynamic)
+   do ind=1,twotondim
+      do ivar=1,nvar
+         do i=1,active(ilevel)%ngrid
+-           unew(ICELL_OF(active(ilevel)%igrid(i),ind),ivar) = uold(ICELL_OF(active(ilevel)%igrid(i),ind),ivar)
++           unew(ICELL_OF(active(ilevel)%igrid(i),ind),ivar) = 0d0
+         end do
+      end do
+      if(pressure_fix)then
+@@ -326,6 +329,16 @@
+   nx_loc=icoarse_max-icoarse_min+1
+   scale=boxlen/dble(nx_loc)
+   dx=0.5d0**ilevel*scale
++
++  ! Commit the net conservative flux once, after all fine contributions.
++  do ind=1,twotondim
++     do ivar=1,nvar
++        do i=1,active(ilevel)%ngrid
++           ind_cell=ICELL_OF(active(ilevel)%igrid(i),ind)
++           unew(ind_cell,ivar)=uold(ind_cell,ivar)+unew(ind_cell,ivar)
++        end do
++     end do
++  end do
+ 
+   ! Add gravity source terms to unew
+   if(poisson)then
