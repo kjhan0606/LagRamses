@@ -34,15 +34,15 @@ for step in range(2):
         energies = records("PEAK_EINT_STAGE", 7)
         totals = records("PEAK_TOTAL", 7)
         for stage, (row, total) in enumerate(zip(energies, totals, strict=True)):
-            assert list(map(int, row[:3])) == [8, stage, 8*int(grids)]
+            assert len(row) == 7 and list(map(int, row[:3])) == [8, stage, 8*int(grids)]
             assert int(total[0]) == stage and len(total) == 6
             assert all(math.isfinite(float(x)) for x in total)
-            assert math.isfinite(float(row[4]))
-            minima[stage] = min(minima[stage], float(row[4]))
+            assert math.isfinite(float(row[5]))
+            minima[stage] = min(minima[stage], float(row[5]))
             if stage != 1:
-                assert int(row[3]) == 0 and float(row[4]) > 0 and float(row[5]) == 0
+                assert int(row[3]) == 0 and float(row[5]) > 0 and float(row[6]) == 0
         for a, b in ((2, 3), (5, 6)):
-            assert math.isclose(float(energies[a][4]), float(energies[b][4]), rel_tol=1e-8, abs_tol=1e-22)
+            assert math.isclose(float(energies[a][5]), float(energies[b][5]), rel_tol=1e-8, abs_tol=1e-22)
         kick, = records("PEAK_WORK", 1)
         budgets.append([math.fsum([float(y),-float(x),-float(k)]) for x,y,k in
                         zip(totals[0][1:], totals[3][1:], ["0", *kick], strict=True)])
