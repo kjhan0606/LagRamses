@@ -55,37 +55,38 @@ def read(root):
     gas[...,1:] *= (u.box_kpc*M_PER_KPC/u.time_seconds/1000)/gas[...,0,None]
     return gas,u.box_kpc/256,report['sites_xyz']
 
-sites = dict(np.load('sites.npz',allow_pickle=False))
-with open('pilot.tsv') as f:
-    pilots = list(csv.DictReader(f,delimiter='\t'))
-sites['pilot'] = np.array([[int(row['i'+k]) for k in 'xyz'] for row in pilots])
-names = ['internal_rms_kms','specific_j_kpc_kms','rotation_fraction','inward_kms','homologous_fraction','remaining_fraction']
-summary = {}
-for label in sys.argv[1:]:
-    gas,dx,known = read(Path(label))
-    np.testing.assert_array_equal(known,sites['q'])
-    summary[label] = dict(dx_kpc=dx)
-    for radius in (2,4):
-        off = np.indices((2*radius+1,)*3).reshape(3,-1).T-radius
-        off = off[norm2(off)<=radius**2]
-        x = off[None,:,:]*dx
-        test = project(x, np.cross([0.,0.,2.],x)-x+[10.,2.,1.],np.ones(x.shape[:2]))
-        np.testing.assert_allclose(test[0,[2,4,5]],[8/11,3/11,0],atol=1e-13)
-        for key, xyz in sites.items():
-            rows = []
-            for i in range(0,len(xyz),256):
-                idx = (xyz[i:i+256,None,:]+off)%256
-                a = gas[tuple(np.moveaxis(idx,-1,0))]
-                rows.append(project(np.broadcast_to(x,a[...,1:].shape),a[...,1:],a[...,0]))
-            table = np.vstack(rows)
-            assert np.isfinite(table).all()
-            name = f'{key}_{radius}'
-            np.save(f'{label}_{name}.npy',table,allow_pickle=False)
-            item = dict(zip(names,np.median(table,axis=0)))
-            item['inward_count'] = int((table[:,3]>0).sum())
-            item['count'] = len(table)
-            if key=='pilot':
-                item['by_site'] = {p['sample_signs']:dict(zip(names,row)) for p,row in zip(pilots,table)}
-            summary[label][name] = item
-    del gas
-print(json.dumps(summary,indent=2,allow_nan=False))
+if __name__ == "__main__":
+    sites = dict(np.load('sites.npz',allow_pickle=False))
+    with open('pilot.tsv') as f:
+        pilots = list(csv.DictReader(f,delimiter='\t'))
+    sites['pilot'] = np.array([[int(row['i'+k]) for k in 'xyz'] for row in pilots])
+    names = ['internal_rms_kms','specific_j_kpc_kms','rotation_fraction','inward_kms','homologous_fraction','remaining_fraction']
+    summary = {}
+    for label in sys.argv[1:]:
+        gas,dx,known = read(Path(label))
+        np.testing.assert_array_equal(known,sites['q'])
+        summary[label] = dict(dx_kpc=dx)
+        for radius in (2,4):
+            off = np.indices((2*radius+1,)*3).reshape(3,-1).T-radius
+            off = off[norm2(off)<=radius**2]
+            x = off[None,:,:]*dx
+            test = project(x, np.cross([0.,0.,2.],x)-x+[10.,2.,1.],np.ones(x.shape[:2]))
+            np.testing.assert_allclose(test[0,[2,4,5]],[8/11,3/11,0],atol=1e-13)
+            for key, xyz in sites.items():
+                rows = []
+                for i in range(0,len(xyz),256):
+                    idx = (xyz[i:i+256,None,:]+off)%256
+                    a = gas[tuple(np.moveaxis(idx,-1,0))]
+                    rows.append(project(np.broadcast_to(x,a[...,1:].shape),a[...,1:],a[...,0]))
+                table = np.vstack(rows)
+                assert np.isfinite(table).all()
+                name = f'{key}_{radius}'
+                np.save(f'{label}_{name}.npy',table,allow_pickle=False)
+                item = dict(zip(names,np.median(table,axis=0)))
+                item['inward_count'] = int((table[:,3]>0).sum())
+                item['count'] = len(table)
+                if key=='pilot':
+                    item['by_site'] = {p['sample_signs']:dict(zip(names,row)) for p,row in zip(pilots,table)}
+                summary[label][name] = item
+        del gas
+    print(json.dumps(summary,indent=2,allow_nan=False))
