@@ -44,3 +44,32 @@ near-target, insufficient-time, truncated-log and discontinuous-step
 cases. The HDF5 audit accepted a synchronized synthetic candidate and
 rejected a candidate with a mismatched previous QUMOND step. Neither
 fixture is a live QUMOND restart test.
+
+## Conditional restart and bounded continuation
+
+Job 1781138 waits for the candidate audit with `afterany`. It skips a
+normal parent completion, a target snapshot, or an explicit no-candidate
+result. For a valid pre-target candidate it verifies the HDF5 hash and
+runs one synchronous step using the original executable, 16 MPI ranks,
+no extra dump, and no fixed node count. The receipt records its actual
+rank-to-host placement. Endpoint thermodynamics and source inventories
+are checked within the stated diagnostic scope.
+
+Job 1781296 waits for 1781138 with `afterany`. It enters the pilot only
+if the one-step marker and manifests pass. A second no-dump step in the
+same allocation checks the initial state and rank placement again. The
+remaining time and measured step costs set a conservative segment of at
+most 48 steps. The job requests one output at the first of `a=0.020` or
+the segment boundary. A USR1 warning two hours before the limit may
+write a separate checkpoint. The budget allows two 24 GiB outputs and
+4 GiB of logs, and the free-space check requires 104 GiB. A long step or
+slow I/O can still exceed the warning interval.
+
+Job 1781297 waits for 1781296 with `afterany` and independently audits
+complete snapshots. It distinguishes a completed target, a completed
+intermediate segment, and a timeout candidate needing a new restart
+check. It does not submit a further segment or reconnect the cancelled
+original LCDM chain. Neither the new checkpoint nor the actual resumed
+trajectory exists at the time of this record. The continuation and
+its two-output warning path have been tested on archived data and
+synthetic cases, not on a live warned run.
