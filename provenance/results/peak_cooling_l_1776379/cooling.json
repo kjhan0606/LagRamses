@@ -1,0 +1,25 @@
+{
+  "model": "l",
+  "baseline": {
+    "before": 1.939783071901915e-10,
+    "after": 1.939783279354352e-10,
+    "mass": 0.156513330720901,
+    "increment": 2.0745243705684615e-17,
+    "relative_increment": 1.0694620448122767e-07,
+    "per_call": [
+      2.0745243705684615e-17
+    ]
+  },
+  "tighter": {
+    "before": 1.939783071901915e-10,
+    "after": 1.939783279354352e-10,
+    "mass": 0.156513330720901,
+    "increment": 2.0745243705684615e-17,
+    "relative_increment": 1.0694620448122767e-07,
+    "per_call": [
+      2.0745243705684615e-17
+    ]
+  },
+  "shift_over_initial": 0.0,
+  "shift_over_increment": 0.0
+}
