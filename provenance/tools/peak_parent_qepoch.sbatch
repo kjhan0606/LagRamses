@@ -38,6 +38,12 @@ if [[ $cadence == fine ]];then
     steps=1600
     coarse=$base/runs/peak_parent_qepoch_minmod_1774530
     (cd "$coarse";grep -Fxq Q100_EPOCH_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+elif [[ $cadence == flip ]]; then
+    [[ $limiter == 1 && $5 =~ ^[0-9]+$ ]]
+    tag=${tag}_flip
+    seed=$base/initial_conditions/peak_flip_ic_$5
+    (cd "$seed"; grep -Fxq LONG_PHASE_REVERSED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256 products.sha256)
+    cmp "$seed/products.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_flip_ic_$5/products.sha256")
 else
     [[ $cadence == normal ]]
 fi
@@ -48,7 +54,7 @@ budget=8589934592
 free=$(df -B1 --output=avail "$base" |tail -1)
 test "$free" -gt $((2*budget))
 out=$base/runs/peak_parent_${tag}_$SLURM_JOB_ID
-if [[ $cadence == fine ]];then
+if [[ $cadence != normal ]];then
     test -f "$out/effective.nml"
     mkdir "$out/claimed"
 else
@@ -60,13 +66,20 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 cp "$prior"/{ramses_final3d,executable_revisions.txt} .
 cp "$selection/summary.json" selection.json
-ln -s "$prior"/{ic8,ssp} .
+ln -s "$prior/ssp" ssp
+if [[ $cadence == flip ]]; then
+    ln -s "$seed/ic8" ic8
+    for f in ic8/ic_pvar_*; do cmp "$f" "$prior/$f"; done
+else
+    ln -s "$prior/ic8" ic8
+fi
 sed 's/^ nstepmax=2$/ nstepmax=800/;s/^ aout=1.1$/ aout=0.020/' "$prior/effective.nml" > candidate.nml
 if [[ $model == N || $model == Q ]]; then
     ref=$base/runs/peak_parent_qepoch_1772914
     (cd "$ref"; sha256sum --strict --status -c inputs.sha256)
     cmp <(sed -e "s/^ use_mond=.false.$/ use_mond=.true./" -e "s/^ nstepmax=800$/ nstepmax=600/" candidate.nml) "$ref/effective.nml"
-    for file in ramses_final3d selection.json ic8/ic_* ssp/*; do cmp "$file" "$ref/$file"; done
+    for file in ramses_final3d selection.json ssp/*; do cmp "$file" "$ref/$file"; done
+    for file in ic8/ic_*;do cmp "$prior/$file" "$ref/$file";done
 fi
 if [[ $limiter == 1 ]]; then
     ref=$base/runs/peak_parent_qepoch_1773594
@@ -79,6 +92,9 @@ if [[ $cadence == fine ]];then
     cmp candidate.nml "$coarse/effective.nml"
     cmp effective.nml <(sed 's/^ nstepmax=800$/ nstepmax=1600/' candidate.nml)
     for f in ramses_final3d selection.json ic8/ic_* ssp/*;do cmp "$f" "$coarse/$f";done
+elif [[ $cadence == flip ]];then
+    cmp candidate.nml effective.nml
+    cmp <(sed 's/^ use_mond=.false.$/ use_mond=.true./' effective.nml) "$base/runs/peak_parent_qepoch_minmod_1774530/effective.nml"
 else
     mv candidate.nml effective.nml
 fi

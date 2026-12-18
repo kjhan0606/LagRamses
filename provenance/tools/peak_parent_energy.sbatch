@@ -13,6 +13,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?revision}
 case "$2" in
+    minmod_flip_[qn]) [[ $3 =~ ^[0-9]+$ ]]; root=$base/runs/peak_parent_${2##*_}epoch_minmod_flip_$3 ;;
     minmod_fine_q) [[ $3 =~ ^[0-9]+$ ]]; root=$base/runs/peak_parent_qepoch_minmod_fine_$3 ;;
     minmod_q) root=$base/runs/peak_parent_qepoch_minmod_1774530 ;;
     minmod_n) [[ $3 =~ ^[0-9]+$ ]]; root=$base/runs/peak_parent_nepoch_minmod_$3 ;;

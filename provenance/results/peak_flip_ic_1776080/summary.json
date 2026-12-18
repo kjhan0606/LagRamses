@@ -1,0 +1,74 @@
+{
+  "ic_deltab": {
+    "mean": -7.956349880149094e-16,
+    "minimum": -0.0027121442835778,
+    "maximum": 0.0025685366708785295,
+    "rms_rounding": 2.0406781563798596e-11,
+    "long": {
+      "initial_rms": 0.0008013086789367799,
+      "fractional_error": 9.402964596247264e-11
+    },
+    "short": {
+      "initial_rms": 6.271518687154753e-05,
+      "fractional_error": 3.253859664283777e-07
+    },
+    "target": {
+      "initial_rms": 6.271384133400251e-05,
+      "fractional_error": 3.540136735065421e-09
+    }
+  },
+  "ic_velbx": {
+    "mean": -2.7885862106995446e-12,
+    "minimum": -3.5030949115753174,
+    "maximum": 3.545339584350586,
+    "rms_rounding": 3.653479209490282e-08,
+    "long": {
+      "initial_rms": 1.4202728584568156,
+      "fractional_error": 1.0095396897540916e-10
+    },
+    "short": {
+      "initial_rms": 0.027538086394918646,
+      "fractional_error": 1.3266902208629517e-06
+    },
+    "target": {
+      "initial_rms": 0.027537932975253414,
+      "fractional_error": 1.4085099359492729e-08
+    }
+  },
+  "ic_velby": {
+    "mean": 1.6705719923723605e-12,
+    "minimum": -1.6131154298782349,
+    "maximum": 1.8591364622116089,
+    "rms_rounding": 1.6752498390520924e-08,
+    "long": {
+      "initial_rms": 0.651339646022264,
+      "fractional_error": 9.694509659615851e-11
+    },
+    "short": {
+      "initial_rms": 0.030574426110031756,
+      "fractional_error": 5.479212807248717e-07
+    },
+    "target": {
+      "initial_rms": 0.030574246865989155,
+      "fractional_error": 5.797790732499723e-09
+    }
+  },
+  "ic_velbz": {
+    "mean": -2.106759211528697e-12,
+    "minimum": -2.9763081073760986,
+    "maximum": 2.7250449657440186,
+    "rms_rounding": 3.214385750397742e-08,
+    "long": {
+      "initial_rms": 1.242785374432938,
+      "fractional_error": 1.0358890948361929e-10
+    },
+    "short": {
+      "initial_rms": 0.026798039003356495,
+      "fractional_error": 1.199475809947392e-06
+    },
+    "target": {
+      "initial_rms": 0.026797855763717175,
+      "fractional_error": 1.2358357978939626e-08
+    }
+  }
+}
