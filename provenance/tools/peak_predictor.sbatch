@@ -3,8 +3,8 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=4G
-#SBATCH --time=00:05:00
+#SBATCH --mem=24G
+#SBATCH --time=00:15:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_predictor_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_predictor_%j.err
 set -Eeuo pipefail
