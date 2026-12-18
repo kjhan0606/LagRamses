@@ -15,7 +15,11 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_cloud_move.sbatch")
-root=$base/runs/peak_cloud_move_v3
+case ${2:-fast} in
+  fast) root=$base/runs/peak_cloud_move_v3;deck=peak_cloud_move;export TEST_BOOST=4 ;;
+  limited) root=$base/runs/peak_cloud_limited_v1;deck=peak_cloud_limited;export TEST_BOOST=0.4 ;;
+  *) exit 2 ;;
+esac
 build=$base/builds/peak_cloud_build_1777028
 prior=$base/runs/peak_dual_restart_1776522
 cd "$root"
@@ -28,7 +32,7 @@ test "$free" -gt 2147483648
 (cd "$build";grep -Fxq CLOUD_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 git -C "$repo" diff --quiet "$(cat "$build/revision.txt")" "$rev" -- patch amr bin pm hydro poisson
 (cd "$prior";grep -Fxq DUAL_BIRTH_RESTART_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
-cmp run/effective.nml <(git -C "$repo" show "$rev:provenance/tools/peak_cloud_move.nml")
+cmp run/effective.nml <(git -C "$repo" show "$rev:provenance/tools/$deck.nml")
 echo "$root/run/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. Budget 2 GiB free=$free." > policy.txt
 ln -s "$prior"/{ssp,ic3,ic4,ic5} .
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
@@ -56,7 +60,7 @@ py=/home/kjhan/miniconda3/bin/python
 cd bin
 "$py" -IsB - "$build" <<'PY' > ../compile.log 2>&1
 from pathlib import Path
-import sys, subprocess, shlex
+import os, sys, subprocess, shlex
 log=Path(sys.argv[1],"make.log").read_text().splitlines()
 def command(suffix):
     cmd,=[shlex.split(line) for line in log if line.startswith("mpiifx ") and (" -o "+suffix+" ") in line+" "]
@@ -80,9 +84,10 @@ p=p.with_name("qumond_composite_particles.f90")
 src=p.read_text()
 tag="    start_x=xp(slots,:);start_v=vp(slots,:);start_a=accel"
 assert src.count(tag)==1
-p.write_text(src.replace(tag,"""    if(nstep_coarse==5)then
-       vp(slots,2)=vp(slots,2)+4.0d0
-       vp(slots,1)=vp(slots,1)+2.0d0
+boost=float(os.environ["TEST_BOOST"])
+p.write_text(src.replace(tag,f"""    if(nstep_coarse==5)then
+       vp(slots,2)=vp(slots,2)+{boost}d0
+       vp(slots,1)=vp(slots,1)+{boost/2}d0
     endif
 """+tag))
 run(command("qumond_composite_particles.o"))
@@ -96,6 +101,7 @@ cd run
 export RAR_QUMOND_GRAVITY_KICKS=1
 srun --mpi=pmi2 --cpu-bind=cores --output=rank_%t.log --error=rank_%t.log ../bin/ramses_final3d effective.nml > launcher.log 2>&1
 grep -Fq 'Run completed' rank_0.log
+if [[ "$deck" == peak_cloud_limited ]];then grep -Fq "MUSCL: minmod with sound speed velocity slope limit" rank_0.log;fi
 if grep -Eiq 'failed to converge|NaN/Inf detected|ERROR:|FATAL:|did not converge' rank_*.log;then exit 1;fi
 if compgen -G 'output_*' || compgen -G 'backup_*';then exit 1;fi
 cd ..

@@ -1,6 +1,7 @@
 """Audit each stellar kick and cross-rank transfer in the coarsening fixture."""
 from pathlib import Path
-import json,re
+import json,re,os
+boost=float(os.getenv('TEST_BOOST','4'))
 import numpy as np
 
 root=Path("run")
@@ -64,7 +65,7 @@ for step in range(steps):
         q,y=after[key]
         assert rank==r==before[key][0] and 0<y[3]<=p[3]==x[3]==before[key][1][3]
         close(x[5:8],p[4:7])
-        close(x[8:11],p[7:10]+(np.array([2.,4.,0]) if step==5 else 0.))
+        close(x[8:11],p[7:10]+(np.array([boost/2,boost,0]) if step==5 else 0.))
         close(x[11:14],p[10:13])
         close(x[14:17],x[8:11]+x[4]*.5*x[11:14])
         delta=x[4]*x[14:17]
