@@ -135,18 +135,24 @@ def regression(profiles, ranks, floor):
     return tables, selected
 
 
-def main(mode, base, out):
+def main(mode, base, out, *fine_paths):
     replay = mode == 'replay'
     assert replay or mode == 'cross'
     analysis = base/'analysis'
-    cats = [analysis/'dwarf_catalog_1756883', analysis/'dwarf_catalog_1756897']
-    traces = [analysis/'dwarf_trace_all_1756982', analysis/'dwarf_trace_all_1756990']
-    snaps = [base/'runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5',
-             base/'runs/dwarf_z0_1756863/output_00001/data_00001.h5']
-    grids = [256, 512]
+    cats = [analysis/'dwarf_catalog_1756883']
+    traces = [analysis/'dwarf_trace_all_1756982']
+    snaps = [base/'runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5']
+    grids = [256]
     if replay:
+        assert not fine_paths
         for items in (cats, traces, snaps, grids):
-            items[1] = items[0]
+            items.append(items[0])
+    else:
+        cat, trace, snap, link_dir = fine_paths
+        cats.append(cat)
+        traces.append(trace)
+        snaps.append(snap)
+        grids.append(512)
     meta = [json.loads((c/'products/summary.json').read_text()) for c in cats]
     for m, n, snap in zip(meta, grids, snaps, strict=True):
         assert m['particle_count'] == n**3 and Path(m['snapshot']) == snap
@@ -161,7 +167,7 @@ def main(mode, base, out):
     if replay:
         tables, ranks = regression(profiles, ranks, floor)
     else:
-        links = analysis/'dwarf_overlap_1757032/products'
+        links = link_dir/'products'
         tables = [indexed(links/(s+'.csv')) for s in SIDES]
     coverage, pairs = collect(tables, profiles, ranks, floor, factor)
     measured, extra = [], {}

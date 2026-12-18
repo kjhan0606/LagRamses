@@ -33,9 +33,13 @@ case "$n" in
 256) catdir=$base/dwarf_catalog_1756883
      trace=$base/dwarf_trace_all_1756982
      snap=/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5 ;;
-512) catdir=$base/dwarf_catalog_1756897
-     trace=$base/dwarf_trace_all_1756990
-     snap=/gpfs/kjhan/RAR_QUMOND/runs/dwarf_z0_1756863/output_00001/data_00001.h5 ;;
+512) [[ ${3:?catalogue} =~ ^[0-9]+$ && ${4:?trace} =~ ^[0-9]+$ ]]
+     catdir=$base/dwarf_catalog_$3
+     trace=$base/dwarf_trace_all_$4
+     grep -Fxq "$rev" "$trace/revision.txt"
+     grep -Fxq "$rev" "$catdir/revision.txt"
+     grep -Fxq "$(sha256sum "$catdir/artifacts.sha256")" "$trace/parents.sha256"
+     snap=$(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B -c 'import json,sys; m=json.load(open(sys.argv[1])); assert abs(m["aexp"]-1)<1e-8 and m["particle_count"]==512**3; print(m["snapshot"])' "$catdir/products/summary.json") ;;
 *) exit 2 ;;
 esac
 grep -Fxq "DWARF_TRACE_${n}_VERIFIED" "$trace/COMPLETE"

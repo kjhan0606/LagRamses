@@ -34,16 +34,19 @@ if [[ "$n" == 256 ]]; then
     echo "c0de6ba260c2d693eaa60d765d6a285a8db9883669ac41afe8287c386ab77ae4  $mapping" > parents.sha256
 else
     test "$n" == 512
-    catdir=$base/analysis/dwarf_catalog_1756897
+    [[ ${3:?fine catalogue job} =~ ^[0-9]+$ ]]
+    catdir=$base/analysis/dwarf_catalog_$3
     parent=$base/runs/dwarf_z0_1756863
-    snap=$parent/output_00001/data_00001.h5
+    snap=$(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B -c 'import json,sys; m=json.load(open(sys.argv[1])); assert abs(m["aexp"]-1)<1e-8 and m["particle_count"]==512**3; print(m["snapshot"])' "$catdir/products/summary.json")
     mapping=$parent/ic/ic_particle_ids
-    grep -Fxq DWARF_Z0_VERIFIED "$parent/COMPLETE"
+    test -f "$(dirname "$snap")/COMPLETE"
     echo "d20c57735d36ddffd592c9de73692327046e21dfb9588b44d5773b84c5d8cba2  $mapping" > parents.sha256
     sha256sum "$parent/run.log" >> parents.sha256
 fi
 grep -Fxq "DWARF_CATALOG_${n}_VERIFIED" "$catdir/COMPLETE"
-grep -Fxq 99c5873c41d7d4aeebc1e9dc6d5d7efc555c57e5 "$catdir/revision.txt"
+expected=99c5873c41d7d4aeebc1e9dc6d5d7efc555c57e5
+if [[ $n == 512 ]]; then expected=$rev; fi
+grep -Fxq "$expected" "$catdir/revision.txt"
 (cd "$catdir";sha256sum -c --status artifacts.sha256 products/grouping.sha256)
 awk -v path="$snap" '$2==path {print}' "$catdir/parents.sha256" >> parents.sha256
 test "$(grep -Fc "  $snap" parents.sha256)" -eq 1

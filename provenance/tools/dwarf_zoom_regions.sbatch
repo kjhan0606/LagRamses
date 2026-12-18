@@ -31,10 +31,13 @@ if [[ "$n" == 256 ]]; then
     cmp "$src/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/dwarf_trace_all_1756982/artifacts.sha256")
 else
     test "$n" == 512
-    src=$base/dwarf_trace_all_1756990
+    [[ ${3:?trace job} =~ ^[0-9]+$ ]]
+    src=$base/dwarf_trace_all_$3
 fi
 grep -Fxq DWARF_TRACE_${n}_VERIFIED "$src/COMPLETE"
-grep -Fxq 5390a437e1635ba661133b690e514dadf2c72011 "$src/revision.txt"
+expected=5390a437e1635ba661133b690e514dadf2c72011
+if [[ $n == 512 ]]; then expected=$rev; fi
+grep -Fxq "$expected" "$src/revision.txt"
 (cd "$src";sha256sum -c --status artifacts.sha256)
 sha256sum "$src"/{COMPLETE,artifacts.sha256,revision.txt,products/{centers.json,groups.csv,traces.npz}} > parents.sha256
 git -C "$repo" archive "$rev" provenance/tools/{dwarf_enclosure,dwarf_zoom_regions,rar_dwarf_rank}.py provenance/results/ddo47_buffer_1756732/products/region_4_{4,8}.ini provenance/results/g1059_phase_1756836/products | tar -xf -

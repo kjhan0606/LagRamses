@@ -34,8 +34,10 @@ check_input(){
 }
 check_side(){
     local n=$1 catdir=$base/analysis/dwarf_catalog_$2 trace=$base/analysis/dwarf_trace_all_$3 snap=$4
-    check_input "$catdir" "DWARF_CATALOG_${n}_VERIFIED" 99c5873c41d7d4aeebc1e9dc6d5d7efc555c57e5
-    check_input "$trace" "DWARF_TRACE_${n}_VERIFIED" 5390a437e1635ba661133b690e514dadf2c72011
+    local cr=99c5873c41d7d4aeebc1e9dc6d5d7efc555c57e5 tr=5390a437e1635ba661133b690e514dadf2c72011
+    if [[ "$n" == 512 ]]; then cr=$rev; tr=$rev; fi
+    check_input "$catdir" "DWARF_CATALOG_${n}_VERIFIED" "$cr"
+    check_input "$trace" "DWARF_TRACE_${n}_VERIFIED" "$tr"
     (cd "$catdir";sha256sum -c --status products/grouping.sha256)
     awk -v path="$snap" '$2==path {print}' "$catdir/parents.sha256" >> parents.sha256
     test "$(grep -Fc "  $snap" parents.sha256)" -eq 1
@@ -46,12 +48,17 @@ for input in dwarf_catalog_1756883 dwarf_trace_all_1756982;do
     cmp "$base/analysis/$input/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/$input/artifacts.sha256")
 done
 check_side 256 1756883 1756982 "$base/runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5"
+extra=()
 if [[ "$mode" == cross ]]; then
-    check_side 512 1756897 1756990 "$base/runs/dwarf_z0_1756863/output_00001/data_00001.h5"
-    links=$base/analysis/dwarf_overlap_1757032
-    check_input "$links" DWARF_OVERLAP_cross_VERIFIED 22d400a6a6c3ef9cf9a5a614ab54d27458b61a9f
+    [[ ${3:?catalogue} =~ ^[0-9]+$ && ${4:?trace} =~ ^[0-9]+$ && ${5:?links} =~ ^[0-9]+$ ]]
+    catdir=$base/analysis/dwarf_catalog_$3
+    snap=$(env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B -c 'import json,sys; m=json.load(open(sys.argv[1])); assert abs(m["aexp"]-1)<1e-8 and m["particle_count"]==512**3; print(m["snapshot"])' "$catdir/products/summary.json")
+    check_side 512 "$3" "$4" "$snap"
+    links=$base/analysis/dwarf_overlap_$5
+    check_input "$links" DWARF_OVERLAP_cross_VERIFIED "$rev"
+    extra=("$catdir" "$base/analysis/dwarf_trace_all_$4" "$snap" "$links")
     sha256sum "$links"/products/{coarse,fine}.csv >> parents.sha256
-    for input in dwarf_catalog_1756883 dwarf_catalog_1756897; do
+    for input in dwarf_catalog_1756883 dwarf_catalog_$3; do
         grep -Fxq "$(sha256sum "$base/analysis/$input/artifacts.sha256")" "$links/parents.sha256"
     done
 else
@@ -60,7 +67,7 @@ fi
 sha256sum -c --status parents.sha256
 git -C "$repo" archive "$rev" provenance/tools/{dwarf_pair_check,dwarf_trace_all,dwarf_overlap,rar_dwarf_rank,rar_dwarf_ids,lcdm_z0_candidate_lagrangian_trace,lcdm_z0_center_sensitivity}.py | tar -xf -
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONOPTIMIZE=0
-srun -n1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/dwarf_pair_check.py "$mode" "$base" products > products/checks.txt
+srun -n1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/dwarf_pair_check.py "$mode" "$base" products "${extra[@]}" > products/checks.txt
 sha256sum -c --status parents.sha256
 sha256sum revision.txt output_policy.txt job.sbatch parents.sha256 products/* > artifacts.sha256
 sha256sum -c --status artifacts.sha256

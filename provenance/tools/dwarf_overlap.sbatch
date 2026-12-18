@@ -32,7 +32,9 @@ echo "c0de6ba260c2d693eaa60d765d6a285a8db9883669ac41afe8287c386ab77ae4  $mapping
 cmp "$old/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/dwarf_catalog_1756883/artifacts.sha256")
 check_catalog(){
     grep -Fxq "DWARF_CATALOG_${2}_VERIFIED" "$1/COMPLETE"
-    grep -Fxq 99c5873c41d7d4aeebc1e9dc6d5d7efc555c57e5 "$1/revision.txt"
+    local expected=99c5873c41d7d4aeebc1e9dc6d5d7efc555c57e5
+    if [[ $2 == 512 ]]; then expected=$rev; fi
+    grep -Fxq "$expected" "$1/revision.txt"
     (cd "$1";sha256sum -c --status artifacts.sha256 products/grouping.sha256)
     sha256sum "$1"/{artifacts.sha256,groups.tag,converted/id_by_row.npy,products/{summary.json,shortlist.csv,candidate_m200c.csv}} >> parents.sha256
 }
@@ -41,7 +43,8 @@ if [[ "$mode" == replay ]]; then
     new=$old
 else
     test "$mode" == cross
-    new=$base/dwarf_catalog_1756897
+    [[ ${3:?fine catalogue job} =~ ^[0-9]+$ ]]
+    new=$base/dwarf_catalog_$3
     check_catalog "$new" 512
 fi
 sha256sum -c --status parents.sha256
