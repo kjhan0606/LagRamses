@@ -1,0 +1,9 @@
+# Blinded spectral fits with denser endpoint integration
+
+Grammar 1778288 completed in 7 min 18 s with exit 0:0. It repeated the six-galaxy conditional mock analysis using 2, 4, 8 and 16 scrambled Sobol endpoint pairs per reference draw, with the same spectra and 768 evaluation surveys per scenario. The first two resolutions reproduced the archived group log likelihoods to absolute tolerance 1e-9 and their model-choice counts exactly. The full output manifest passed on Grammar. This compact archive excludes `library.npz` and `group_logs.npz`; both remain in `/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_fit_dense_1778288` and are covered by the original `artifacts.sha256`.
+
+For the 16-pair fit, the smallest median effective sample size across the 24 galaxy/prior/model cases is 20.59, compared with 5.90 at four pairs. The median of their median effective sample sizes is 89.80. Across the 48 endpoint cases, the minimum and median empirical coverage of nominal 90% intervals are 83.46% and 88.54%. These are conditional mock frequencies, not coverage guarantees.
+
+The [paired decision analysis](../rar_p2_dense_summary_1778350/README.md) compares the same survey realizations at different integration densities. At 16 pairs, the correct choices for original conditional mocks are (557 + 241)/1536 = 51.95% for the constant-SFR prescription and (271 + 461)/1536 = 47.66% for formed mass. Equal numbers of QUMOND and NFW mocks enter each fraction. These are conditional descriptive results, not a measured galaxy comparison.
+
+The endpoint prior depends on the reference model library. The simulated gas and spectral likelihood omit uncertainties described in the earlier [refit record](../rar_p2_refit_1774056/README.md). More quadrature points do not address those assumptions or prove calibration across the relevant physical alternatives. No observed rotation velocities were opened.

@@ -1,0 +1,29 @@
+WALLABY J103523-281855 constant_sfr_broad qumond
+WALLABY J103523-281855 constant_sfr_broad nfw
+WALLABY J103523-281855 broad_formed_mass qumond
+WALLABY J103523-281855 broad_formed_mass nfw
+WALLABY J104016-274630 constant_sfr_broad qumond
+WALLABY J104016-274630 constant_sfr_broad nfw
+WALLABY J104016-274630 broad_formed_mass qumond
+WALLABY J104016-274630 broad_formed_mass nfw
+WALLABY J123636+063715 constant_sfr_broad qumond
+WALLABY J123636+063715 constant_sfr_broad nfw
+WALLABY J123636+063715 broad_formed_mass qumond
+WALLABY J123636+063715 broad_formed_mass nfw
+WALLABY J124350-003344 constant_sfr_broad qumond
+WALLABY J124350-003344 constant_sfr_broad nfw
+WALLABY J124350-003344 broad_formed_mass qumond
+WALLABY J124350-003344 broad_formed_mass nfw
+WALLABY J124433-021916 constant_sfr_broad qumond
+WALLABY J124433-021916 constant_sfr_broad nfw
+WALLABY J124433-021916 broad_formed_mass qumond
+WALLABY J124433-021916 broad_formed_mass nfw
+WALLABY J124531-003203 constant_sfr_broad qumond
+WALLABY J124531-003203 constant_sfr_broad nfw
+WALLABY J124531-003203 broad_formed_mass qumond
+WALLABY J124531-003203 broad_formed_mass nfw
+fit 31478
+fit 41220
+fit 42847
+fit 42921
+fit 42975

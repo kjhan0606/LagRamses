@@ -1,0 +1,84 @@
+{
+  "scope": "Same conditional mock surveys; no observed velocity data.",
+  "results": [
+    {
+      "case": "original",
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "changed_4_to_8": 27,
+      "changed_8_to_16": 30,
+      "choose_q_16": 557,
+      "draws": 768
+    },
+    {
+      "case": "original",
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "changed_4_to_8": 27,
+      "changed_8_to_16": 19,
+      "choose_q_16": 527,
+      "draws": 768
+    },
+    {
+      "case": "original",
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "changed_4_to_8": 28,
+      "changed_8_to_16": 10,
+      "choose_q_16": 271,
+      "draws": 768
+    },
+    {
+      "case": "original",
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "changed_4_to_8": 39,
+      "changed_8_to_16": 21,
+      "choose_q_16": 307,
+      "draws": 768
+    },
+    {
+      "case": "straight",
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "changed_4_to_8": 20,
+      "changed_8_to_16": 13,
+      "choose_q_16": 68,
+      "draws": 768
+    },
+    {
+      "case": "straight",
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "changed_4_to_8": 26,
+      "changed_8_to_16": 24,
+      "choose_q_16": 98,
+      "draws": 768
+    },
+    {
+      "case": "straight",
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "changed_4_to_8": 12,
+      "changed_8_to_16": 13,
+      "choose_q_16": 58,
+      "draws": 768
+    },
+    {
+      "case": "straight",
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "changed_4_to_8": 22,
+      "changed_8_to_16": 28,
+      "choose_q_16": 83,
+      "draws": 768
+    }
+  ],
+  "recovery_16": {
+    "min_median_ess": 20.58582729970415,
+    "median_median_ess": 89.79977147904475,
+    "min_coverage90": 0.8346354166666666,
+    "median_coverage90": 0.8854166666666666
+  },
+  "caveat": "Conditional approximations and nuisance priors remain; no observed model selection."
+}
