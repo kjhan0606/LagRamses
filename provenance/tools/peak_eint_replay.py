@@ -7,11 +7,11 @@ import sys
 slope = int(sys.argv[1]) if len(sys.argv)>1 else 1
 assert slope in (0,1)
 mode = sys.argv[2] if len(sys.argv)>2 else "baseline"
-assert mode in ("baseline","no_predictor")
-match_reference = mode=="baseline" and slope==1
+assert mode in ("baseline","no_predictor","work_shadow")
+match_reference = mode in ("baseline","work_shadow") and slope==1
 
 totals = {}
-stages = (0, 1, 3, 4, 5)
+stages = tuple(range(6)) if mode=="work_shadow" else (0, 1, 3, 4, 5)
 for rank in range(8):
     log = Path(f"rank_{rank}.log").read_text()
     rows = [line.split() for line in log.splitlines() if line.startswith("PEAK_EINT_STAGE")]
@@ -20,6 +20,10 @@ for rank in range(8):
         control = Path(f"control/rank_{rank}.log").read_text()
         first = next(x.split() for x in control.splitlines() if x.startswith("PEAK_EINT_STAGE"))
         assert rows[0]==first
+    if mode=="work_shadow":
+        control = Path(f"control/rank_{rank}.log").read_text()
+        prior = [x.split() for x in control.splitlines() if x.startswith("PEAK_EINT_STAGE")]
+        assert [row for row in rows if row[4]!="2"]==prior
     for i,row in enumerate(rows):
         pe,step,level,stage,count,bad,worst = map(int,row[1:8])
         low, deficit = map(float,row[8:])
