@@ -1,0 +1,1 @@
+Existing snapshots only. No evolution, snapshots or backups; compact JSON and manifests. Mode step72.

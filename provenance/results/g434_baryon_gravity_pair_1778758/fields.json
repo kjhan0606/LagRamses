@@ -1,0 +1,44 @@
+{
+  "aexp": 0.011511148041794756,
+  "redshift": 85.87230816328598,
+  "mask_cells": 15116,
+  "coarse_step": {
+    "qumond": 72,
+    "newtonian": 72
+  },
+  "gas_mass_code": {
+    "qumond": 0.0009002921997680988,
+    "newtonian": 0.0009005895698672997
+  },
+  "fields": {
+    "density_contrast": {
+      "qumond_rms": 0.0007750291083656763,
+      "newtonian_rms": 0.00043766221343178777,
+      "difference_rms": 0.00034504012110792313,
+      "centered_difference_rms": 0.00010059523023335324,
+      "centered_correlation": 0.7947574799397369
+    },
+    "velocity_km_s": {
+      "qumond_rms": 0.7176674185897945,
+      "newtonian_rms": 0.051828927147508794,
+      "difference_rms": 0.66642829265905,
+      "centered_difference_rms": 0.45371959803624745,
+      "centered_correlation": 0.9804754887651058
+    },
+    "specific_thermal_km2_s2": {
+      "qumond_rms": 1.3146515921424413,
+      "newtonian_rms": 1.3149301195268546,
+      "difference_rms": 0.0002911845157081121,
+      "centered_difference_rms": 8.490803033713994e-05,
+      "centered_correlation": 0.7112936654910869
+    },
+    "force_km_s2": {
+      "qumond_rms": 2.599892305606114e-15,
+      "newtonian_rms": 3.085189205266987e-17,
+      "difference_rms": 2.569527941576437e-15,
+      "centered_difference_rms": 1.74307758439315e-15,
+      "centered_correlation": 0.9708526421666253
+    }
+  },
+  "scope": "Fixed initial LCDM-selected region, projected to the level-8 parent grid; not a galaxy rotation curve."
+}
