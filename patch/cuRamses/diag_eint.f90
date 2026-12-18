@@ -305,13 +305,22 @@ subroutine diag_rar_inventory_core(label,call_level)
   character(len=*),intent(in)::label
   integer,intent(in)::call_level
   character(len=8)::enabled
-  integer::status,lev,g,grid,child,cell,part,j,info
+  integer::status,lev,g,grid,child,cell,info,cpu
+  logical::merged
   real(dp)::local(nvar+12),total(nvar+12),volume
   logical,allocatable::seen(:)
   enabled=''
   call get_environment_variable('RAR_GLOBAL_INVENTORY',enabled,status=status)
   if(status/=0.or.trim(enabled)/='1')return
   if(.not.hydro)return
+  ! Only use this path at the native coarse AGN boundary after a merge.
+  ! At startup and at source calls during recursion the live tree differs.
+  merged=.false.
+  if(pic.and.nstep_coarse>0.and.call_level==0.and. &
+       (label=='before_agn'.or.label=='after_agn'))then
+     call get_environment_variable('RAR_MERGED_AGN_INVENTORY',enabled,status=status)
+     merged=status==0.and.trim(enabled)=='1'
+  endif
   local=0d0
   if(pic)then
      allocate(seen(size(idp)));seen=.false.
@@ -326,36 +335,26 @@ subroutine diag_rar_inventory_core(label,call_level)
            local(1:nvar)=local(1:nvar)+uold(cell,1:nvar)*volume
            local(nvar+1)=local(nvar+1)+1d0
         enddo
-        if(pic)then
-        part=headp(grid)
-        do j=1,numbp(grid)
-           if(part<1.or.part>size(idp))then
+        if(pic.and..not.merged)call count_list(grid)
+     enddo
+  enddo
+  if(merged)then
+     ! merge_tree_fine leaves stale child heads. make_tree_fine may have
+     ! moved a live particle to a reception grid before virtual_tree_fine.
+     do cpu=1,ncpu
+        grid=headl(cpu,levelmin)
+        do g=1,numbl(cpu,levelmin)
+           if(grid<1.or.grid>size(numbp))then
               local(nvar+10)=local(nvar+10)+1d0
               exit
            endif
-           if(seen(part))then
-              local(nvar+9)=local(nvar+9)+1d0
-           else
-              seen(part)=.true.
-              select case(ptypep(part))
-              case(PTYPE_DM)
-                 local(nvar+2)=local(nvar+2)+1d0
-                 local(nvar+3)=local(nvar+3)+mp(part)
-              case(PTYPE_STAR)
-                 local(nvar+4)=local(nvar+4)+1d0
-                 local(nvar+5)=local(nvar+5)+mp(part)
-              case(PTYPE_SINK)
-                 local(nvar+6)=local(nvar+6)+1d0
-                 local(nvar+7)=local(nvar+7)+mp(part)
-              case default
-                 local(nvar+11)=local(nvar+11)+mp(part)
-              end select
-           endif
-           part=nextp(part)
+           call count_list(grid)
+           grid=next(grid)
         enddo
-        endif
      enddo
-  enddo
+     if(count(seen)+numbp_free/=npartmax)local(nvar+10)=local(nvar+10)+1d0
+     if(myid==1)write(*,*) 'RAR_MERGED_AGN_INVENTORY_V1 ',trim(label),nstep_coarse
+  endif
   if(allocated(seen))deallocate(seen)
   if(myid==1.and.nsink>0)then
      local(nvar+8)=sum(msink(1:nsink))
@@ -373,4 +372,36 @@ subroutine diag_rar_inventory_core(label,call_level)
         write(*,*) 'RAR_GLOBAL_INVENTORY_V1',trim(label),nstep_coarse,aexp,nvar,total
      endif
   endif
+contains
+  subroutine count_list(igrid)
+    integer,intent(in)::igrid
+    integer::part,j
+    part=headp(igrid)
+    do j=1,numbp(igrid)
+       if(part<1.or.part>size(idp))then
+          local(nvar+10)=local(nvar+10)+1d0
+          exit
+       endif
+       if(seen(part))then
+          local(nvar+9)=local(nvar+9)+1d0
+       else
+          seen(part)=.true.
+          select case(ptypep(part))
+          case(PTYPE_DM)
+             local(nvar+2)=local(nvar+2)+1d0
+             local(nvar+3)=local(nvar+3)+mp(part)
+          case(PTYPE_STAR)
+             local(nvar+4)=local(nvar+4)+1d0
+             local(nvar+5)=local(nvar+5)+mp(part)
+          case(PTYPE_SINK)
+             local(nvar+6)=local(nvar+6)+1d0
+             local(nvar+7)=local(nvar+7)+mp(part)
+          case default
+             local(nvar+11)=local(nvar+11)+mp(part)
+          end select
+       endif
+       part=nextp(part)
+    enddo
+    if(merged.and.part/=0)local(nvar+10)=local(nvar+10)+1d0
+  end subroutine count_list
 end subroutine diag_rar_inventory_core
