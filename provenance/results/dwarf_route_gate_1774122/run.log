@@ -1,0 +1,379 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =   24 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 12/18/26-13:31:36
+ patch dir    = ../patch/lagRamses
+ remote repo  = git@github.com:kjhan0606/LagRamses.git
+ local branch = dwarf-restore
+ last commit  = fd43ea8eaa988e08ac51111c0665e44e9f918b6c+route
+  
+Radiation transport selector: none
+ Fine MG max iterations = 100
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3228 (nvar= 18)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Memory balance particle placement: exact linked-list mode
+ Particle-tree rebuild: exact remove/add path
+ Stellar feedback mode: legacy
+ Stellar IMF id: 2
+ Stellar population model id: 0
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   1.2000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: review_only_unresolved
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar terminal-fate policy is review-only; production admission is blocked
+ Hydro var indices:
+    ichem   =            6
+Physics switches: Haardt-Madau UV=F J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ K-section comm tree (non-ksection ordering):
+   nksec_levels  =  4
+   ksec_kmax     =  3
+   ksec_nbinodes =    46
+ HDF5 restore AMR: output_00003/data_00003.h5
+ Restarting at t= -0.936921626194253       nstep_coarse=        1374
+ ============================================================
+ ============================================================
+ =====  VARIABLE NCPU / CROSS-ORDERING RESTART          =====
+ =====  File ncpu =           32   ordering = hilbert
+ =====  New  ncpu =           24   ordering = hilbert
+ =====  Rebuilding domain decomposition                 =====
+ =====  Load balance will be forced on first coarse step =====
+ ============================================================
+ ============================================================
+ HDF5: full periodic Hilbert extent   68719476736.0000000000000000000000      
+ HDF5: nlevelmax_file =          11
+ HDF5: grid-balanced Hilbert bound_key rebuilt for ncpu=          24
+ HDF5: coarse cpu_map recomputed
+ HDF5 level   1 total grids:          1
+ HDF5 level   1 active:          0 total:          1
+ HDF5 level   2 total grids:          8
+ HDF5 level   2 active:          0 total:          8
+ HDF5 level   3 total grids:         64
+ HDF5 level   3 active:          2 total:         64
+ HDF5 level   4 total grids:        512
+ HDF5 level   4 active:         16 total:        512
+ HDF5 level   5 total grids:       4096
+ HDF5 level   5 active:        130 total:       4096
+ HDF5 level   6 total grids:      32768
+ HDF5 level   6 active:       1039 total:      32768
+ HDF5 level   7 total grids:     262144
+ HDF5 level   7 active:       8308 total:     262144
+ HDF5 level   8 total grids:    2097152
+ HDF5 level   8 active:      66465 total:    2097152
+ HDF5 level   9 total grids:   16777216
+ HDF5 level   9 active:     531721 total:   16777216
+ HDF5 level  10 total grids:   17469592
+ HDF5 level  10 active:     812238 total:   17469592
+ HDF5 level  11 total grids:    7999573
+ HDF5 level  11 active:     440293 total:    7999573
+ VARCPU balance: ndomain=24 total_grids=44643126 per-domain min/max/mean=1858696/1861405/  1.860130E+06 imbalance=  1.000685
+ HDF5: ngrid_current =     1962687
+ HDF5: rebuilding nbor() array...
+ HDF5: nbor() rebuild completed
+ HDF5: build_comm completed for all levels
+ HDF5 AMR restore done.
+ HDF5 AMR backup files read completed
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted    1962687 grids total
+ Morton [init] self-lookups=  47542152 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Diagnostic: testing MPI after init_amr...
+ Diagnostic: ALLREDUCE OK, sum=   300
+ Computing Friedman model
+ Poisson restart: no valid phi marker; using predictor
+ HDF5 restore poisson: output_00003/data_00003.h5
+ HDF5 poisson restore done.
+ HDF5 restore particles: output_00003/data_00003.h5
+HDF5 stellar release local count rank=1 : 5592406
+HDF5 stellar release local count rank=4 : 5592406
+HDF5 stellar release local count rank=5 : 5592406
+HDF5 stellar release local count rank=6 : 5592406
+HDF5 stellar release local count rank=8 : 5592406
+HDF5 stellar release local count rank=9 : 5592405
+HDF5 stellar release local count rank=10 : 5592405
+HDF5 stellar release local count rank=13 : 5592405
+HDF5 stellar release local count rank=16 : 5592405
+HDF5 stellar release local count rank=18 : 5592405
+HDF5 stellar release local count rank=24 : 5592405
+HDF5 stellar release local count rank=2 : 5592406
+HDF5 stellar release local count rank=7 : 5592406
+HDF5 stellar release local count rank=11 : 5592405
+HDF5 stellar release local count rank=12 : 5592405
+HDF5 stellar release local count rank=14 : 5592405
+HDF5 stellar release local count rank=15 : 5592405
+HDF5 stellar release local count rank=17 : 5592405
+HDF5 stellar release local count rank=19 : 5592405
+HDF5 stellar release local count rank=20 : 5592405
+HDF5 stellar release local count rank=21 : 5592405
+HDF5 stellar release local count rank=22 : 5592405
+HDF5 stellar release local count rank=23 : 5592405
+HDF5 stellar release local count rank=3 : 5592406
+ HDF5 particle restore done.
+RAR_DMO_ROUTING 0 134217728 9007199321849856   1.0000000000000000E+000   2.6028657281699594E-003
+ Redistributing particles by position...
+ Dynamic exchange [particles]: k-section density= 0.409 max_partners=    19 max_rank_payload=    410.67 MiB
+[RESIZABLE] PARTICLE_GROW rank=2 old=8000000 new=12000000
+ Particle redistribution done. local_kept=     5328669 total=     6854917
+RAR_DMO_ROUTING 1 134217728 9007199321849856   1.0000000000000000E+000   2.6028657281698883E-003
+ HDF5 PART backup files read completed
+ Used memory:   6.7 Gb
+ Time elapsed since startup:   56.8768699085340     
+ Initial mesh structure
+ Level  1 has          1 grids (       0,       0,       0,)
+ Level  2 has          8 grids (       0,       0,       0,)
+ Level  3 has         64 grids (       0,       0,       0,)
+ Level  4 has        512 grids (       0,       0,       0,)
+ Level  5 has       4096 grids (       0,       0,       0,)
+ Level  6 has      32768 grids (       0,       0,       0,)
+ Level  7 has     262144 grids (       0,       0,       0,)
+ Level  8 has    2097152 grids (       0,       0,       0,)
+ Level  9 has   16777216 grids (       0,       0,       0,)
+ Level 10 has   17469592 grids (       0,       0,       0,)
+ Level 11 has    7999573 grids (       0,       0,       0,)
+ Starting time integration
+ Forcing load_balance after variable-ncpu restart
+ Load balancing AMR grid...
+ cmp key/cost max-rank thread-work: particles=     5.211 s keys=     7.245 s costs=     0.198 s
+ cmp exact particle linked-list visits=965849670
+ LB grid usage: own=1861405 ghost+bnd=152382 ngridmax=3200000 ghost share=   7.6%
+ cmp_new_cpu_map stages [hilbert]: key/cost=   13.118 s sort=    4.003 s boundary=    0.072 s cpumap=    9.684 s virtual=    0.018 s
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.496 max_partners=    14 max_rank_payload=      0.93 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.743 max_partners=    20 max_rank_payload=      2.52 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.826 max_partners=    22 max_rank_payload=      5.06 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.826 max_partners=    22 max_rank_payload=      1.30 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.826 max_partners=    22 max_rank_payload=      0.34 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.826 max_partners=    22 max_rank_payload=      0.10 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.828 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.851 max_partners=    23 max_rank_payload=      0.01 MiB
+ Dynamic exchange [grid-forward-dp]: mpi-alltoallv density= 0.987 max_partners=    23 max_rank_payload=      0.01 MiB
+ Dynamic exchange [grid-forward-dp]: k-section density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [grid-forward-dp]: sparse-p2p density= 0.042 max_partners=    23 max_rank_payload=      0.00 MiB
+ load_balance total:           45.131 s
+   particle_tree_collapse:      1.665 s
+   fast_child_numbp_sync:       0.000 s
+   cmp_new_cpu_map:            26.895 s
+   expand_pass:                 1.985 s
+     flag_fine:                 0.065 s
+     refine:                    1.306 s
+     build_comm:                0.391 s
+     virtual_int_pair:          0.114 s
+     phys_boundary:             0.109 s
+   grid_migration:              0.048 s
+   grid_stats_allreduce:        0.000 s
+   cpumap_owner_update:         0.520 s
+   particle_tree_rebuild:      12.314 s
+     level  1: kill=   1.202 s virtual=   0.973 s merge=   0.000 s
+     level  2: kill=   1.200 s virtual=   0.970 s merge=   0.000 s
+     level  3: kill=   1.197 s virtual=   0.966 s merge=   0.000 s
+     level  4: kill=   1.191 s virtual=   0.960 s merge=   0.000 s
+     level  5: kill=   1.195 s virtual=   0.962 s merge=   0.000 s
+     level  6: kill=   1.203 s virtual=   0.974 s merge=   0.000 s
+     level  7: kill=   1.205 s virtual=   0.971 s merge=   0.000 s
+     level  8: kill=   1.234 s virtual=   0.971 s merge=   0.000 s
+     level  9: kill=   1.305 s virtual=   0.963 s merge=   0.058 s
+     level 10: kill=   1.278 s virtual=   1.063 s merge=   0.051 s
+     level 11: kill=   0.000 s virtual=   0.008 s merge=   0.000 s
+   shrink_pass:                 1.705 s
+     flag_fine:                 0.132 s
+     refine:                    1.180 s
+     build_comm:                0.393 s
+ Variable-ncpu restart block done, entering time step
+ FFTW3 Poisson: level=  9 grid=  512x  512x  512 N=      134217728 distributed=T
+   FFTW3 initialized with   1 threads
+   FFTW3 MPI: local_nx=    22 nx_start=     0 block=    22
+   FFTW3 sparse P2P: n_send=   9, n_recv=  20 partners
+   ==> Level=    9 FFT direct solve DONE (fast path)
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.815 max_partners=    22 max_rank_payload=      0.29 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.815 max_partners=    22 max_rank_payload=      0.30 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.793 max_partners=    22 max_rank_payload=      0.61 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.793 max_partners=    22 max_rank_payload=      0.63 MiB
+ Dynamic exchange [MG forward L9 cached]: mpi-alltoallv density= 0.761 max_partners=    21 max_rank_payload=      1.11 MiB
+ Dynamic exchange [MG reverse L9 cached]: mpi-alltoallv density= 0.761 max_partners=    21 max_rank_payload=      1.12 MiB
+   ==> Level=   10 Step=    6 Error= 4.522E-05
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.797 max_partners=    22 max_rank_payload=      0.25 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.797 max_partners=    22 max_rank_payload=      0.26 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.768 max_partners=    21 max_rank_payload=      0.37 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.768 max_partners=    21 max_rank_payload=      0.38 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.688 max_partners=    19 max_rank_payload=      0.47 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.688 max_partners=    19 max_rank_payload=      0.47 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.540 max_partners=    15 max_rank_payload=      0.53 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.540 max_partners=    15 max_rank_payload=      0.55 MiB
+   ==> Level=   11 Step=    6 Error= 3.597E-05
+ Fine step=   2710 t=-9.36922E-01 dt= 6.349E-04 a= 5.416E-01 mem=63.0% 95.4%
+ Mtot= 0.00E+00 Ekin_tot=-3.67E-03 Epop_tot= 2.60E-03 Eint_tot= 0.00E+00
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.797 max_partners=    22 max_rank_payload=      0.25 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.797 max_partners=    22 max_rank_payload=      0.26 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.768 max_partners=    21 max_rank_payload=      0.37 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.768 max_partners=    21 max_rank_payload=      0.38 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.688 max_partners=    19 max_rank_payload=      0.47 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.688 max_partners=    19 max_rank_payload=      0.47 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.540 max_partners=    15 max_rank_payload=      0.53 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.540 max_partners=    15 max_rank_payload=      0.55 MiB
+   ==> Level=   11 Step=    5 Error= 2.644E-05
+ Fine step=   2711 t=-9.36287E-01 dt= 6.344E-04 a= 5.418E-01 mem=63.0% 95.3%
+ Mtot= 0.00E+00 Ekin_tot=-4.73E-03 Epop_tot= 4.60E-03 Eint_tot= 0.00E+00
+ === Direct cooling timings ===
+   cooling_fine :      0.000 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      6.752 s
+   kill+virt  :      2.622 s
+   synchro    :      8.151 s
+   move       :      6.516 s
+   merge      :      0.097 s
+   TOTAL      :     24.138 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.000 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.000 s
+ Time elapsed since last coarse step:  217.46 s       14.16 mus/pt       14.16 mus/pt (av)
+ Used memory:   3.1 Gb
+ Memory min/max:      2.4 /      3.1 Gb
+ Total running time:   274.3300     s
+ FFTW3 Poisson: level=  9 grid=  512x  512x  512 N=      134217728 distributed=T
+   ==> Level=    9 FFT direct solve DONE (fast path)
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.815 max_partners=    22 max_rank_payload=      0.29 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.815 max_partners=    22 max_rank_payload=      0.30 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.793 max_partners=    22 max_rank_payload=      0.61 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.793 max_partners=    22 max_rank_payload=      0.63 MiB
+ Dynamic exchange [MG forward L9 cached]: mpi-alltoallv density= 0.761 max_partners=    21 max_rank_payload=      1.11 MiB
+ Dynamic exchange [MG reverse L9 cached]: mpi-alltoallv density= 0.761 max_partners=    21 max_rank_payload=      1.12 MiB
+   ==> Level=   10 Step=    4 Error= 7.013E-05
+ Dynamic exchange [MG forward L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L1 cached]: sparse-p2p density= 0.014 max_partners=     8 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L2 cached]: sparse-p2p density= 0.333 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG reverse L3 cached]: sparse-p2p density= 0.846 max_partners=    23 max_rank_payload=      0.00 MiB
+ Dynamic exchange [MG forward L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG reverse L4 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.01 MiB
+ Dynamic exchange [MG forward L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG reverse L5 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.03 MiB
+ Dynamic exchange [MG forward L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG reverse L6 cached]: sparse-p2p density= 0.826 max_partners=    22 max_rank_payload=      0.09 MiB
+ Dynamic exchange [MG forward L7 cached]: sparse-p2p density= 0.797 max_partners=    22 max_rank_payload=      0.25 MiB
+ Dynamic exchange [MG reverse L7 cached]: sparse-p2p density= 0.797 max_partners=    22 max_rank_payload=      0.26 MiB
+ Dynamic exchange [MG forward L8 cached]: sparse-p2p density= 0.768 max_partners=    21 max_rank_payload=      0.38 MiB
+ Dynamic exchange [MG reverse L8 cached]: sparse-p2p density= 0.768 max_partners=    21 max_rank_payload=      0.38 MiB
+ Dynamic exchange [MG forward L9 cached]: sparse-p2p density= 0.688 max_partners=    19 max_rank_payload=      0.47 MiB
+ Dynamic exchange [MG reverse L9 cached]: sparse-p2p density= 0.688 max_partners=    19 max_rank_payload=      0.47 MiB
+ Dynamic exchange [MG forward L10 cached]: sparse-p2p density= 0.540 max_partners=    15 max_rank_payload=      0.54 MiB
+ Dynamic exchange [MG reverse L10 cached]: sparse-p2p density= 0.540 max_partners=    15 max_rank_payload=      0.55 MiB
+   ==> Level=   11 Step=    5 Error= 2.595E-05
+ Mesh structure
+ Level  1 has          1 grids (       0,       1,       0,)
+ Level  2 has          8 grids (       0,       1,       0,)
+ Level  3 has         64 grids (       2,       4,       2,)
+ Level  4 has        512 grids (      15,      30,      21,)
+ Level  5 has       4096 grids (     123,     239,     170,)
+ Level  6 has      32768 grids (     980,    1911,    1365,)
+ Level  7 has     262144 grids (    7839,   15288,   10922,)
+ Level  8 has    2097152 grids (   62706,  122295,   87381,)
+ Level  9 has   16777216 grids (  501646,  978355,  699050,)
+ Level 10 has   17471328 grids (  571376,  827526,  727972,)
+ Level 11 has    8001167 grids (  167043,  479670,  333381,)
+ Main step=   1375 mcons= 0.00E+00 econs=-1.10E-04 epot=-3.68E-03 ekin= 2.61E-03
+ Fine step=   2712 t=-9.35652E-01 dt= 6.342E-04 a= 5.419E-01 mem=63.0% 95.4%
+ Run completed
+ Total elapsed time:   158.450115405954     
+ --------------------------------------------------------------------
+
+     minimum       average       maximum  standard dev        std/av       %   rmn   rmx  TIMER
+       0.953         0.959         0.966         0.004         0.004     0.3    14   9    coarse levels           
+       3.005         4.660         5.671         0.674         0.145     1.4     2  14    refine                  
+      45.622        45.622        45.622         0.000         0.000    14.2    12  24    loadbalance             
+      28.601        34.591        43.147         3.754         0.109    10.7    14   2    particles               
+      59.101        64.221        67.913         2.290         0.036    19.9     2  14    poisson                 
+       1.786         1.799         1.804         0.003         0.002     0.6    24  13    poisson-fftw3 base      
+       2.526         2.526         2.526         0.000         0.000     0.8     4   1    courant                 
+     161.627       161.633       161.638         0.003         0.000    50.2    21   1    poisson - mg AMR        
+       4.377         6.159         7.450         0.799         0.130     1.9     2  14    flag                    
+     322.170     100.0    TOTAL
