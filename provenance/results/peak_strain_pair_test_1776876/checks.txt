@@ -1,0 +1,2 @@
+reordered, partially overlapping samples and signed differences verified
+different epochs, unequal radii, no overlap and duplicates rejected
