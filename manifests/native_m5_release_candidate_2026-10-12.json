@@ -3212,7 +3212,49 @@
                 "status": "CANCELLED_WHILE_PENDING",
                 "queue_migration": {
                   "job": 498562,
-                  "status": "RUNNING",
+                  "status": "FAILED_CHIMES_PHOTO_CONSTRAINT",
+                  "terminal_result": {
+                    "state": "FAILED",
+                    "exit_code": "137:0",
+                    "elapsed": "09:19:01",
+                    "last_reported_coarse_step": 2,
+                    "level": 5,
+                    "substep": 47,
+                    "failure": "CHIMES photo CVODE CV_CONSTR_FAIL (-15), receiver status 4, followed by explicit M_N transaction rejection and MPI_Abort. Two ranks observed the same receiver regime. No new checkpoint or H II morphology was published.",
+                    "receivers": [
+                      {
+                        "rank": 3,
+                        "cell": 3603,
+                        "normalized_accepted_time": 0.10919723153541687
+                      },
+                      {
+                        "rank": 1,
+                        "cell": 4292,
+                        "normalized_accepted_time": 0.10919649269023526
+                      }
+                    ],
+                    "controls": {
+                      "nH_cm3": 3.02426,
+                      "Tgas_K": 4449.36,
+                      "Tdust_K": 19.9692,
+                      "dt_s": 1269750458.383582,
+                      "dx_cm": 4.62852e+18,
+                      "dust_ratio": 0.273972,
+                      "surface": 2.45725,
+                      "reduced_c": 0.01
+                    },
+                    "before_failure": "GPU numerical closure retry and extended CPU convergence succeeded; the terminal failure is a separate photo-chemistry path.",
+                    "memory_accounting_gb": {
+                      "request": 64,
+                      "reported_peak_upper_estimate": 81.3
+                    },
+                    "memory_scope": "The scheduler reports an upper estimate. The explicit photo-chemistry rejection precedes the task kills; OOM is not established as the cause.",
+                    "retained_birth_checkpoint": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-birth-restart-VM5H8tFy/evolution/output_00002",
+                    "log": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-multigpuq-m5-u_f2q4sc/evolution/run.log",
+                      "sha256": "81202b5680cace7997f448df693d044721be73dc071647dddb26006b8b6fbce4"
+                    }
+                  },
                   "partition": "a10",
                   "gpu": "A10",
                   "node": "syn03",
