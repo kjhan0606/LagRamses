@@ -1,0 +1,177 @@
+{
+  "pilot_z0_kpc": 18.122077271377673,
+  "max_check_abs_error": 6.47609623150025e-06,
+  "design": {
+    "NGC2403": {
+      "gap_kpc": 0.39,
+      "fixed_width_max_abs_grid": 0.009170599223680222,
+      "fixed_width_max_gather": 8.409989012136428e-05,
+      "1": {
+        "grid_0.05": {
+          "level": 22,
+          "width_pc": 35.394682170659514,
+          "minimum_leaf_level": 22,
+          "response": 0.9865063352492772
+        },
+        "gather_0.05": {
+          "level": 22,
+          "width_pc": 35.394682170659514,
+          "minimum_leaf_level": 22,
+          "response": 0.9798415142025908
+        },
+        "grid_0.01": {
+          "level": 23,
+          "width_pc": 17.697341085329757,
+          "minimum_leaf_level": 23,
+          "response": 0.9966162832152343
+        },
+        "gather_0.01": {
+          "level": 23,
+          "width_pc": 17.697341085329757,
+          "minimum_leaf_level": 23,
+          "response": 0.9949295783067261
+        }
+      },
+      "2": {
+        "grid_0.05": {
+          "level": 22,
+          "width_pc": 70.78936434131903,
+          "minimum_leaf_level": 21,
+          "response": 0.9764989453586758
+        },
+        "gather_0.05": {
+          "level": 22,
+          "width_pc": 70.78936434131903,
+          "minimum_leaf_level": 21,
+          "response": 0.9600627858002192
+        },
+        "grid_0.01": {
+          "level": 23,
+          "width_pc": 35.394682170659514,
+          "minimum_leaf_level": 22,
+          "response": 0.9940855831300855
+        },
+        "gather_0.01": {
+          "level": 24,
+          "width_pc": 17.697341085329757,
+          "minimum_leaf_level": 23,
+          "response": 0.9974624269982939
+        }
+      }
+    },
+    "NGC7793": {
+      "gap_kpc": 0.7,
+      "fixed_width_max_abs_grid": 0.004278000131845834,
+      "fixed_width_max_gather": 1.8301285128072977e-05,
+      "1": {
+        "grid_0.05": {
+          "level": 21,
+          "width_pc": 70.78936434131903,
+          "minimum_leaf_level": 21,
+          "response": 0.9832622756129173
+        },
+        "gather_0.05": {
+          "level": 21,
+          "width_pc": 70.78936434131903,
+          "minimum_leaf_level": 21,
+          "response": 0.9750196263419504
+        },
+        "grid_0.01": {
+          "level": 22,
+          "width_pc": 35.394682170659514,
+          "minimum_leaf_level": 22,
+          "response": 0.9957996982520727
+        },
+        "gather_0.01": {
+          "level": 22,
+          "width_pc": 35.394682170659514,
+          "minimum_leaf_level": 22,
+          "response": 0.9937074887978146
+        }
+      },
+      "2": {
+        "grid_0.05": {
+          "level": 21,
+          "width_pc": 141.57872868263806,
+          "minimum_leaf_level": 20,
+          "response": 0.9708827029577586
+        },
+        "gather_0.05": {
+          "level": 21,
+          "width_pc": 141.57872868263806,
+          "minimum_leaf_level": 20,
+          "response": 0.9506225919945105
+        },
+        "grid_0.01": {
+          "level": 22,
+          "width_pc": 70.78936434131903,
+          "minimum_leaf_level": 21,
+          "response": 0.9926603941925226
+        },
+        "gather_0.01": {
+          "level": 23,
+          "width_pc": 35.394682170659514,
+          "minimum_leaf_level": 22,
+          "response": 0.99685010431047
+        }
+      }
+    },
+    "DDO154": {
+      "gap_kpc": 1.97,
+      "fixed_width_max_abs_grid": 0.06585071127992158,
+      "fixed_width_max_gather": 0.004336316176071591,
+      "1": {
+        "grid_0.05": {
+          "level": 19,
+          "width_pc": 283.1574573652761,
+          "minimum_leaf_level": 19,
+          "response": 0.9663609837710757
+        },
+        "gather_0.05": {
+          "level": 19,
+          "width_pc": 283.1574573652761,
+          "minimum_leaf_level": 19,
+          "response": 0.9500518698732183
+        },
+        "grid_0.01": {
+          "level": 20,
+          "width_pc": 141.57872868263806,
+          "minimum_leaf_level": 20,
+          "response": 0.9915256759205222
+        },
+        "gather_0.01": {
+          "level": 21,
+          "width_pc": 70.78936434131903,
+          "minimum_leaf_level": 21,
+          "response": 0.9968180752188321
+        }
+      },
+      "2": {
+        "grid_0.05": {
+          "level": 20,
+          "width_pc": 283.1574573652761,
+          "minimum_leaf_level": 19,
+          "response": 0.9852144166694082
+        },
+        "gather_0.05": {
+          "level": 20,
+          "width_pc": 283.1574573652761,
+          "minimum_leaf_level": 19,
+          "response": 0.9747918616908401
+        },
+        "grid_0.01": {
+          "level": 21,
+          "width_pc": 141.57872868263806,
+          "minimum_leaf_level": 20,
+          "response": 0.9962881772423193
+        },
+        "gather_0.01": {
+          "level": 21,
+          "width_pc": 141.57872868263806,
+          "minimum_leaf_level": 20,
+          "response": 0.9936456020032184
+        }
+      }
+    }
+  }
+}
