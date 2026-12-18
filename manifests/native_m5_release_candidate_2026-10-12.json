@@ -3213,9 +3213,64 @@
                 "queue_migration": {
                   "job": 498562,
                   "status": "FAILED_CHIMES_PHOTO_CONSTRAINT",
+                  "constraint_retry_native": {
+                    "job": 1777047,
+                    "status": "NATIVE_PHOTO_CONSTRAINT_RETRY_PASS",
+                    "elapsed": "00:01:01",
+                    "scope": "Existing CHIMES157 spectral long-interval native fixture. A linker interposer returned CV_CONSTR_FAIL twice after real one-step advances around t=0.10; the old object rejected the first flag, and the candidate restored and advanced to the same requested endpoint. The exact failed H II photo input was not recorded, so this is a recovery regression rather than reproduction of those cells.",
+                    "unchanged_normal_run_budget_errors": [
+                      8.003284001292516e-10,
+                      1.519573681281867e-12,
+                      7.940439888817031e-12,
+                      2.000367611567298e-11
+                    ],
+                    "injected_run_budget_errors": [
+                      8.950980218545625e-10,
+                      1.48477081102684e-12,
+                      6.471574462441279e-12,
+                      1.622172612645615e-11
+                    ],
+                    "budget_order": [
+                      "nuclei",
+                      "charge",
+                      "photon_number",
+                      "energy"
+                    ],
+                    "source_sha256": "a92ce29b9fec0687350adba6b1687ae9301925f28e24f3af7ab7b6da7c7a4cb8",
+                    "injected_failures": 2,
+                    "old_status": 4,
+                    "new_status": 0,
+                    "terminal_live_failure_capture": "Exact photo input arrays are written in hexadecimal to a uniquely named internal file if a live receiver still rejects; source tables and unaccepted results are excluded.",
+                    "launch": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.chimes-photo-constraint-retry-ses2j9d9/launch.sha256",
+                      "sha256": "5b5e185e77a8f93fae74bb4ec6db3c9f1791c12a1d23b8dac7d8854c28ffaaa9"
+                    },
+                    "binaries": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.chimes-photo-constraint-retry-ses2j9d9/binaries.sha256",
+                      "sha256": "b4051476c2bcc19c48961f54bcd3e616018a581afe0a6be1e55dc6b6b13890ca"
+                    },
+                    "logs": {
+                      "baseline": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.chimes-photo-constraint-retry-ses2j9d9/baseline.log",
+                        "sha256": "30df215e332a540e1d29256bea1262a35f983ba671a8512c4608c041d604ab42"
+                      },
+                      "candidate": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.chimes-photo-constraint-retry-ses2j9d9/candidate.log",
+                        "sha256": "9f0f6fd33a119da57643b9ee84f6c2fad4173f572e0efcb4044b652c6a902714"
+                      },
+                      "baseline-injected": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.chimes-photo-constraint-retry-ses2j9d9/baseline-injected.log",
+                        "sha256": "b861a9fc93185e1351b80e7b0b1c4fddfc9b92030521fdb407a696dffba9c563"
+                      },
+                      "candidate-injected": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.chimes-photo-constraint-retry-ses2j9d9/candidate-injected.log",
+                        "sha256": "39713fe6bb626885811076ec19d57086db3aa3ca467e87112b5973e280c56d1c"
+                      }
+                    }
+                  },
                   "terminal_result": {
                     "state": "FAILED",
-                    "exit_code": "137:0",
+                    "exit_code": "9:0",
                     "elapsed": "09:19:01",
                     "last_reported_coarse_step": 2,
                     "level": 5,
@@ -3248,7 +3303,7 @@
                       "request": 64,
                       "reported_peak_upper_estimate": 81.3
                     },
-                    "memory_scope": "The scheduler reports an upper estimate. The explicit photo-chemistry rejection precedes the task kills; OOM is not established as the cause.",
+                    "memory_scope": "The sum of separate task/batch maximum RSS values is an upper estimate, not simultaneous use. The observed job cgroup peak immediately before termination was 64687300608 bytes; the explicit photo-chemistry rejection precedes task kills and no OOM diagnosis is established.",
                     "retained_birth_checkpoint": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-birth-restart-VM5H8tFy/evolution/output_00002",
                     "log": {
                       "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-multigpuq-m5-u_f2q4sc/evolution/run.log",

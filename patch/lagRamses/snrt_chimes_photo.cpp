@@ -252,46 +252,71 @@ int prec_solve(realtype,N_Vector,N_Vector,N_Vector r,N_Vector z,realtype,realtyp
 }
 
 int advance_photo(Solver &solver,int size,double dt){
-  // CVODE's constraint correction can lose its final cancellation in a
-  // vanishing molecular tail (observed HCO+ = -1.7e-167 in cv_zn[0]).
-  // Check each accepted step, not only the requested endpoint. Retry a
-  // negative step from the last valid state at half its step size, with
-  // the SAME spectral nodes, chemical rates and absorption counters.
-  // No species clipping or moment reconstruction between internal steps.
+  // CVODE can either report a constraint failure or accept a step with
+  // a negative trace abundance after its constraint correction. Recover
+  // from the complete last valid state, including optical depths and
+  // absorption counters, with a shorter step. No clipping or tolerance
+  // relaxation is permitted.
   double *y=N_VGetArrayPointer(solver.y);
-  double reached=0,accepted_time=0;
+  double reached=0,accepted_time=0,retry_cap=0;
   std::vector<double> accepted(y,y+size);
   int retries=0;
   for(int steps=0;accepted_time<1. && steps<10000;++steps){
     const int result=CVode(solver.cv,1.,solver.y,&reached,CV_ONE_STEP);
-    if(result!=CV_SUCCESS && result!=CV_TSTOP_RETURN){
-      std::fprintf(stderr,"CHIMES photo CVODE failure flag=%d step=%d t=%.17g dt=%.17g\n",result,steps,accepted_time,dt);return 4;
+    const bool constraint_failure=result==CV_CONSTR_FAIL;
+    if(result!=CV_SUCCESS && result!=CV_TSTOP_RETURN && !constraint_failure){
+      std::fprintf(stderr,"CHIMES photo CVODE failure flag=%d step=%d t=%.17g dt=%.17g\n",result,steps,accepted_time,dt);
+      return 4;
     }
     bool negative=false;
-    for(int j=0;j<size;++j){
-      if(!std::isfinite(y[j]))return 51;
-      negative=negative || y[j]<0;
+    if(!constraint_failure){
+      for(int j=0;j<size;++j){
+        if(!std::isfinite(y[j]))return 51;
+        negative=negative || y[j]<0;
+      }
     }
-    if(negative){
-      const double half=.5*(reached-accepted_time);
+    if(constraint_failure || negative){
+      double step=reached-accepted_time;
+      if(constraint_failure){
+        // A failed CVode call need not return a new accepted time. Use
+        // its attempted internal step, bounded by the previous success
+        // and by any cap already imposed at this rollback point.
+        realtype current=0,last=0;
+        step=0;
+        if(CVodeGetCurrentStep(solver.cv,&current)==CV_SUCCESS && std::isfinite(current) && current>0)
+          step=current;
+        if(CVodeGetLastStep(solver.cv,&last)==CV_SUCCESS && std::isfinite(last) && last>0)
+          step=step>0 ? std::min(step,double(last)) : double(last);
+      }
+      if(retry_cap>0)step=step>0 ? std::min(step,retry_cap) : retry_cap;
+      const double half=.5*std::min(step,1.-accepted_time);
       if(++retries>64 || !(half>0) || accepted_time+half==accepted_time){
+        if(constraint_failure){
+          std::fprintf(stderr,"CHIMES photo constraint recovery exhausted t=%.17g step=%d retry=%d dt=%.17g\n",
+                       accepted_time,steps,retries,dt);
+          return 4;
+        }
         const int j=std::min_element(y,y+size)-y;
-        std::fprintf(stderr,"CHIMES photo negative recovery index=%d value=%.17g previous=%.17g t=%.17g reached=%.17g retry=%d step=%d dt=%.17g\n",j,y[j],accepted[j],accepted_time,reached,retries,steps,dt);
+        std::fprintf(stderr,"CHIMES photo negative recovery index=%d value=%.17g previous=%.17g t=%.17g reached=%.17g retry=%d step=%d dt=%.17g\n",
+                     j,y[j],accepted[j],accepted_time,reached,retries,steps,dt);
         return 51;
       }
       std::copy(accepted.begin(),accepted.end(),y);
       require(CVodeReInit(solver.cv,accepted_time,solver.y)==0);
       require(CVodeSetStopTime(solver.cv,1.)==0);
       require(CVodeSetInitStep(solver.cv,half)==0 && CVodeSetMaxStep(solver.cv,half)==0);
+      retry_cap=half;
       continue;
     }
     if(!(reached>accepted_time) || reached>1.)return 4;
     accepted_time=reached;std::copy(y,y+size,accepted.begin());
     // Restore ordinary adaptive stepping after a successful recovery.
     require(CVodeSetMaxStep(solver.cv,0.)==0);
+    retry_cap=0;
   }
   if(accepted_time!=1.){
-    std::fprintf(stderr,"CHIMES photo work limit t=%.17g retries=%d dt=%.17g\n",accepted_time,retries,dt);return 4;
+    std::fprintf(stderr,"CHIMES photo work limit t=%.17g retries=%d dt=%.17g\n",accepted_time,retries,dt);
+    return 4;
   }
   return 0;
 }
@@ -557,7 +582,39 @@ static int photo_step(void *handle,int nd,double nh,double dt,double chat,const 
       }
       require(CVodeSVtolerances(solver.cv,attempt==0 ? 1e-10 : 1e-12,solver.tol)==0);
       const int status=advance_photo(solver,size,dt);
-      if(status!=0)return status;
+      if(status!=0){
+        // A terminal live-cell rejection needs an exact, local replay
+        // input. Record it only on failure, with no public asset payloads.
+        if(photo_debug_rank>=0 && photo_debug_cell>=0){
+          char name[160];
+          std::snprintf(name,sizeof(name),"chimes-photo-failure-r%d-c%d-t%d-i%llu.hex",
+                        PHOTO_CONTEXT_ARGS);
+          if(FILE *file=std::fopen(name,"wx")){
+            std::fprintf(file,"photo_failure_v1 nd=%d status=%d molecular=%d source=%d phases=%d\n",
+                         nd,status,int(molecules!=nullptr),int(source),int(phases));
+            auto write_values=[&](const char *label,const double *values,size_t count){
+              if(!values)return;
+              std::fprintf(file,"%s %zu\n",label,count);
+              for(size_t j=0;j<count;++j)std::fprintf(file,"%a\n",values[j]);
+            };
+            const double controls[]={nh,dt,chat,pumping};
+            write_values("controls",controls,4);
+            write_values("species",old,ns);
+            write_values("number",number,size_t(ng)*nd);
+            write_values("energy",energy,size_t(ng)*nd);
+            write_values("dust_alpha",dust_alpha,ng*K);
+            write_values("shield",shield,2);
+            write_values("emitted_number",emitted_number,ng);
+            write_values("emitted_energy",emitted_energy,ng);
+            write_values("weights",weights,nd);
+            write_values("phase_alpha",phase_alpha,nphase*ng*K);
+            write_values("directions",directions,3*nd);
+            std::fclose(file);
+            std::fprintf(stderr,"CHIMES photo failure replay input: %s\n",name);
+          }
+        }
+        return status;
+      }
       long int steps=0,evals=0,linear_iterations=0;
       if(CVodeGetNumSteps(solver.cv,&steps)==CV_SUCCESS &&
          CVodeGetNumRhsEvals(solver.cv,&evals)==CV_SUCCESS &&
