@@ -16,6 +16,7 @@ rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_zoom_lepoch.sbatch")
 root=$base/runs/peak_zoom_lepoch_$SLURM_JOB_ID
 prior=$base/runs/peak_pilot_l14_1775743_l
+calibrated=
 target=0.02000715729523397
 limit=0.025
 steps=160
@@ -37,14 +38,24 @@ case ${2:-late} in
         slope=1
         marker=LCDM_ZOOM_SEGMENT_VERIFIED
         ;;
-    early)
+    early|reference)
         target=0.01007596192292711
         limit=0.0009
         steps=16
         slope=1
         marker=LCDM_ZOOM_EARLY_VERIFIED
         partner=$base/runs/peak_dual_series_1776625
-        (cd "$partner";grep -Fxq DUAL_SERIES_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 full.sha256)
+        expected=DUAL_SERIES_VERIFIED
+        if [[ $2 == reference ]];then
+            [[ $3 =~ ^[0-9]+$ ]]
+            partner=$base/runs/peak_dual_series_$3
+            expected=REFERENCE_SERIES_VERIFIED
+            calibrated=$base/runs/peak_ledger_run_1781289
+            (cd "$calibrated";grep -Fxq 'REFERENCE_LEDGER_VERIFIED l' COMPLETE
+             sha256sum --strict --status -c inputs.sha256 artifacts.sha256 calibrated.sha256)
+            grep -Fxq "$SLURM_JOB_ID" "$root/AUDITED"
+        fi
+        (cd "$partner";grep -Fxq "$expected" COMPLETE;sha256sum --strict --status -c artifacts.sha256 full.sha256)
         /home/kjhan/miniconda3/bin/python -IsB - "$partner" "$target" <<'PYTHON'
 import json,sys,math,h5py
 from pathlib import Path
@@ -74,11 +85,21 @@ free=$(df -B1 --output=avail . | tail -1)
 cmp "$prior/effective.nml" <(git -C "$repo" show "$rev:provenance/results/peak_pilot_l14_1775743_l/effective.nml")
 sed -e "s/^  nstepmax=1$/  nstepmax=$steps\n  aexp_step_limit=$limit/" -e "s/^  slope_type=2$/  slope_type=$slope/" -e "s/^  aout=1.1$/  match_aout=.true.\n  aout=$target/" "$prior/effective.nml" | cmp - effective.nml
 grep -Fxq "  aout=$target" effective.nml
-cp "$prior"/{ramses_final3d,registration.json,matched.json} .
+cp "$prior/ramses_final3d" .
+if [[ ${2:-late} == reference ]];then
+    cp "$calibrated"/{calibrated.sha256,matched.json} .
+else
+    cp "$prior"/{registration.json,matched.json} .
+fi
 cp "$prior/summary.json" first_step.json
 echo "3f5f12d6c106e59f00040a0de168cb1a3ddf026f849f2afdc40a61765942e8a7  ramses_final3d" | sha256sum -c -
 git -C "$repo" show "$rev:provenance/results/lcdm_peak_base_tree_1772772/executable_revision.txt" > executable_revision.txt
-for name in ic{8..14} ssp; do ln -s "$prior/$name" .; done
+if [[ ${2:-late} == reference ]];then
+    cmp "$base/runs/peak_zoom_lepoch_1776871/effective.nml" effective.nml
+    cp "$calibrated/summary.json" first_step.json
+fi
+for name in ic{8..14} ssp; do ln -s "${calibrated:-$prior}/$name" .; done
+if [[ ${2:-late} == reference ]];then sha256sum --strict --status -c calibrated.sha256;fi
 for name in peak_zoom_lepoch peak_eint_gate lcdm_g434_metal_pair; do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
@@ -125,4 +146,8 @@ for f in ./* output_00001/*; do
 done
 test "$bytes" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revision.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
-echo "$marker" > COMPLETE
+if [[ ${2:-late} == reference ]];then
+    echo LCDM_REFERENCE_EARLY_VERIFIED > COMPLETE
+else
+    echo "$marker" > COMPLETE
+fi
