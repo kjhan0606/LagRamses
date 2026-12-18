@@ -1,0 +1,74 @@
+{
+  "mode": "pilot",
+  "a": 0.010075961922927113,
+  "dx_kpc": 0.09113069121061172,
+  "units": "m/s",
+  "width": 128,
+  "centre": [
+    8224.0,
+    8224.0,
+    8224.0
+  ],
+  "rows": {
+    "1": {
+      "increment": {
+        "samples": 6242304,
+        "original": 0.0458855784482347,
+        "full_contrast": 226.19565167986988,
+        "original_over_full": 0.00020285791573560234
+      },
+      "varying_increment": {
+        "samples": 6242304,
+        "original": 0.0011229308613548426,
+        "full_contrast": 206.54110929816582,
+        "original_over_full": 5.4368394997519006e-06
+      },
+      "second_difference": {
+        "samples": 6193152,
+        "original": 2.79813185469513e-05,
+        "full_contrast": 133.13337566465458,
+        "original_over_full": 2.1017508500222026e-07
+      }
+    },
+    "4": {
+      "increment": {
+        "samples": 6094848,
+        "original": 0.1835425297536014,
+        "full_contrast": 793.4500594741338,
+        "original_over_full": 0.00023132209464480459
+      },
+      "varying_increment": {
+        "samples": 6094848,
+        "original": 0.00440365979407348,
+        "full_contrast": 702.7524308892953,
+        "original_over_full": 6.266303182332484e-06
+      },
+      "second_difference": {
+        "samples": 5898240,
+        "original": 0.00044705348117894374,
+        "full_contrast": 721.6049725989001,
+        "original_over_full": 6.195266082616588e-07
+      }
+    },
+    "16": {
+      "increment": {
+        "samples": 5505024,
+        "original": 0.7341709354915785,
+        "full_contrast": 2439.721441182256,
+        "original_over_full": 0.0003009240821918625
+      },
+      "varying_increment": {
+        "samples": 5505024,
+        "original": 0.01622140540624199,
+        "full_contrast": 1950.481481794597,
+        "original_over_full": 8.316615952342709e-06
+      },
+      "second_difference": {
+        "samples": 4718592,
+        "original": 0.007152399059108255,
+        "full_contrast": 2465.9754088373425,
+        "original_over_full": 2.900434056834519e-06
+      }
+    }
+  }
+}
