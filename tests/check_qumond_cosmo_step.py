@@ -160,7 +160,7 @@ def record_energy(ledger, step, phase, previous_internal, old_internal, new_inte
     ledger["kicks"] += new_internal-old_internal
 
 
-def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None, *, external_y=.5, parent=None):
+def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None, *, external_y=.5, parent=None, integrated_seconds=None):
     log = (path / "run.log").read_text()
     assert "Run completed" in log and "IC/namelist omega_b consistent" in log
     assert log.count("RAR_QUMOND_EVOLVE_END_V1") == steps and not list(path.glob("output_*"))
@@ -201,7 +201,7 @@ def check_case(path, steps, dt, cooling=False, require_clock=False, ledger=None,
     mass_error = max(abs(np.asarray(mass)/mass[0]-1))
     assert mass_error < 1e-11
     if cooling:
-        thermal = cooling_receipts(log, init, steps, dt, times[1:], a[1:], h)
+        thermal = cooling_receipts(log, init, steps, dt, times[1:], a[1:], h, integrated_seconds=integrated_seconds)
     else:
         assert "RAR_COOLING_COMMIT_V2" not in log
         thermal = None
