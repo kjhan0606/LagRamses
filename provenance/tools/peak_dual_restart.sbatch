@@ -16,7 +16,12 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_dual_restart.sbatch")
 root=$base/runs/peak_dual_restart_$SLURM_JOB_ID
-build=$base/builds/peak_dual_birth_1776473
+build=$base/builds/peak_dual_birth_${2:-1776473}
+if [[ $# == 2 ]];then
+    grep -Fxq QUMOND_CHEB8=1 "$build/build_options.txt"
+    baseline=$base/runs/peak_dual_restart_1776522
+    (cd "$baseline";grep -Fxq DUAL_BIRTH_RESTART_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 full.sha256 inputs.sha256)
+fi
 prior=$base/runs/rar_hilbert_restore_1763964
 cd "$root"
 mkdir claimed
@@ -79,8 +84,16 @@ for mode in continuous resume;do
     )
 done
 env -u LD_LIBRARY_PATH "$py" -IsB audit.py > summary.json
+extra=()
+if [[ $# == 2 ]];then
+    cmp continuous/effective.nml "$baseline/continuous/effective.nml"
+    cmp <(grep -E '  (ic[0-9]/|ssp/)' inputs.sha256) <(grep -E '  (ic[0-9]/|ssp/)' "$baseline/inputs.sha256")
+    sha256sum "$baseline"/{artifacts.sha256,full.sha256,continuous/output_00002/data_00002.h5} > baseline.sha256
+    env -u LD_LIBRARY_PATH "$py" -IsB audit.py "$baseline/continuous" > comparison.json
+    extra=(comparison.json baseline.sha256)
+fi
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt 2147483648
 sha256sum continuous/output_*/data*.h5 resume/output_00002/data*.h5 */rank_*.log > full.sha256
-sha256sum inputs.sha256 full.sha256 revision.txt policy.txt job.sbatch */effective.nml summary.json > artifacts.sha256
+sha256sum inputs.sha256 full.sha256 revision.txt policy.txt job.sbatch */effective.nml summary.json "${extra[@]}" > artifacts.sha256
 echo DUAL_BIRTH_RESTART_VERIFIED > COMPLETE

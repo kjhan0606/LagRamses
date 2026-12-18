@@ -1,5 +1,6 @@
 """Compare the two-tag live-source restart against the uninterrupted branch."""
 from pathlib import Path
+import sys
 import json
 import h5py
 import numpy as np
@@ -35,7 +36,8 @@ def error(a,b):
     assert a.shape==b.shape and a.size and np.isfinite([a,b]).all()
     return float(np.max(abs(a-b))/max(np.max(abs(a)),1e-30))
 
-with read("continuous",1) as c,read("continuous",2) as a,read("resume",2) as b:
+control = sys.argv[1] if len(sys.argv)==2 else "resume"
+with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
     results=[check(s,k) for s,k in ((c,4),(a,8),(b,8))]
     assert results[1]["sink"]>results[0]["sink"]
     for key in ("time","aexp","qumond_proper_time"):
