@@ -1,0 +1,71 @@
+make: Entering directory '/gpfs/kjhan/RAR_QUMOND/builds/peak_cloud_build_1777028/source/bin'
+../utils/scripts/cr_write_makefile.sh Makefile write_makefile.generated.f90
+mpiifx -qopenmp -fpp -I../patch/lagRamses -O3 -DNVECTOR=32 -DNDIM=3 -DNPRE=8 -DNENER=0 -DNVAR=19 -DSOLVER=hydro -DLONGINT -DQUADHILBERT -DOUTPUT_PARTICLE_POTENTIAL -DMORTON128 -DHDF5 -I/home/kjhan/local/hdf5/include -DUSE_FFTW -I/home/kjhan/local/include -DPHASE0_STELLAR_ENRICHMENT -c write_makefile.generated.f90 -o write_makefile.o
+mpiifx -qopenmp -fpp -I../patch/lagRamses -O3 -DNVECTOR=32 -DNDIM=3 -DNPRE=8 -DNENER=0 -DNVAR=19 -DSOLVER=hydro -DLONGINT -DQUADHILBERT -DOUTPUT_PARTICLE_POTENTIAL -DMORTON128 -DHDF5 -I/home/kjhan/local/hdf5/include -DUSE_FFTW -I/home/kjhan/local/include -DPHASE0_STELLAR_ENRICHMENT -DPATCH=\'../patch/lagRamses\' -DGITBRANCH=\'codex/rar-qumond-amr-history\' -DGITHASH=\'"a7548a3a25687738e4ee7f3c96e98dbf912c6e6c"\' \
+ -DGITREPO=\'git@github.com:kjhan0606/LagRamses.git\' -DBUILDDATE=\'"12/18/26-20:52:49"\' -c ../amr/write_gitinfo.f90 -o write_gitinfo.o
+mpiifx -qopenmp amr_parameters.jaehyun.o amr_commons.kjhan.o timing.o radiation_commons.o amr_index.o mpi_mod.o random.o pm_parameters.o pm_commons.o poisson_parameters.o qumond_composite.o qumond_composite_clouds.o qumond_composite_particles.o qumond_composite_sinks.o poisson_commons.o hydro_parameters.o hydro_commons.o qumond_native_partition.o qumond_composite_runtime.o cooling_module.o bisection.o mpi_large.o ksection.o dynamic_exchange.o sparse_mat.o morton_keys.o morton_hash.o neutrino_commons.o scalar_de_commons.o dark_energy_commons.o power_spectrum.o clfind_commons.o gadgetreadfile.o write_makefile.o write_gitinfo.o cosmic_ray_physics.o dust_mass_physics.o dust_phase_state.o dust_drag.o dust_multifluid.o dust_composition_material.o dust_composition_optics.o dust_element_cooling.o dust_iron_material.o dust_iron_optics.o dust_iron_compare.o dust_iron_photons.o eunha_cooling_mod.o ramses_hdf5_io.o dust_pah_atomization.o dust_pah_hydrogen.o dust_pah_live_model.o dust_pah_radiation.o dust_stochastic.o snrt_dust_contract.o snrt_dust_ir.o snrt_moving_scatter.o snrt_agn_efficiency.o agn_feedback_deposition.o dark_cooling_mod.o fdm_commons.o pbh_commons.o stellar_enrichment_config.o stellar_snia_dtd.o stellar_snia_population_contract.o stellar_snia_physical_contract.o stellar_enrichment_contract.o stellar_snia_event_ledger.o stellar_native_units.o stellar_snia_cell_deposition.o stellar_progress_contract.o stellar_snia_runtime_accounting.o stellar_yield_tables.o stellar_yield_interpolation.o stellar_yield_provider.o stellar_yield_backend.o stellar_ssp_sources.o stellar_source_increment.o stellar_population_ledger.o stellar_enrichment_driver.o stellar_cell_deposition.o stellar_ramses_field_map.o stellar_ramses_bridge.o stellar_ramses_mapped_bridge.o stellar_yield_audit.o read_params.jaehyun.o init_amr.o init_time.kjhan.o init_refine.o adaptive_loop.jaehyun.o amr_step.jaehyun.o update_time.o output_amr.kjhan.o flag_utils.kjhan.o physical_boundaries.kjhan.o virtual_boundaries.kjhan.o refine_utils.o nbors_utils.kjhan.o hilbert.o load_balance.kjhan.o title.o sort.o cooling_fine.kjhan.o sgs_fine.o diag_eint.o units.o light_cone.part.o light_cone.hydro2.o light_cone.sink2.o movie_mod.yonghwi_org.o kjhan.o output_sphere_hydro.o output_sphere_part.o output_sphere_sink.o morton_init.o backup_hdf5.o restore_hdf5.o init_hydro.o init_flow_fine.o write_screen.o output_hydro.o courant_fine.kjhan.o godunov_fine.kjhan.o uplmde.kjhan.o umuscl.kjhan.o interpol_hydro.kjhan.o godunov_utils.kjhan.o condinit.o hydro_flag.kjhan.o hydro_boundary.o boundana.o read_hydro_params.o synchro_hydro_fine.kjhan.o init_part.o output_part.o rho_fine.kjhan.o synchro_fine.kjhan.o move_fine.kjhan.o newdt_fine.kjhan.o particle_tree.kjhan.o add_list.o remove_list.o star_formation.kjhan.o sink_particle.kjhan.o stellar_ramses_runtime.o feedback.kjhan3.o clump_finder.o clump_merger.o flag_formation_sites.o init_sink.o output_sink.o init_poisson.o phi_fine_cg.kjhan.o interpol_phi.kjhan.o force_fine.kjhan.o multigrid_coarse.kjhan.o multigrid_fine_commons.o multigrid_fine_fine.kjhan.o multigrid_fine_coarse.kjhan.o gravana.o boundary_potential.kjhan.o rho_ana.kjhan.o output_poisson.o sidm_scatter.o sidm_angular.o sidm_estimator.o dark_cooling_fine.o adm_hpm_mod.o adm_hpm_fine.o pbh_evap_fine.o fdm_step.o fdm_composite.o fdm_hjm.o output_fdm.o light_cone.fdm.o test_qumond_fixed_epoch.o -o test_qumond_fixed_epoch  -L/home/kjhan/local/hdf5/lib -lhdf5_fortran -lhdf5 -lz -Wl,-rpath,/home/kjhan/local/hdf5/lib   -L/home/kjhan/local/lib -lfftw3_mpi -lfftw3_omp -lfftw3 -lm -Wl,-rpath,/home/kjhan/local/lib 
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   3.28099282E-16   9.61357394E-16
+ PASS cloud parent protection           3
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40       20   4.31374772E-11   5.12261620E-11
+ RAR_QUMOND_FFT_PRECOND_V1        1408          17
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.020  9.15071E-02  8.47675E-02  6.73660E-02  9.19258E-02  8.84090E-02  6.66885E-02; residuals, source error    3.201E-10   2.756E-10   5.818E-10
+ RAR_QUMOND_FFT_PRECOND_V1        1408          17
+ RAR_QUMOND_FFT_PRECOND_V1        1408          19
+PASS weak contrast and direct compatibility guard    5.871E-10
+ RAR_QUMOND_FFT_PRECOND_V1        1408          17
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.050  9.15071E-02  8.47675E-02  6.73660E-02  9.23766E-02  8.62781E-02  6.77810E-02; residuals, source error    3.201E-10   8.673E-10   1.715E-09
+ RAR_QUMOND_FFT_PRECOND_V1        1408          17
+ RAR_QUMOND_FFT_PRECOND_V1        1408          19
+PASS weak contrast and direct compatibility guard    5.871E-10
+ PASS cloud parent protection           4
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109       22   6.89150501E-11   3.06876453E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264          18
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.020  4.11975E-02  3.93078E-02  1.70077E-02  4.55126E-02  4.04010E-02  1.75691E-02; residuals, source error    6.573E-10   4.610E-10   7.900E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264          18
+ RAR_QUMOND_FFT_PRECOND_V1       11264          20
+PASS weak contrast and direct compatibility guard    5.686E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264          18
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.050  4.11975E-02  3.93078E-02  1.70077E-02  4.16823E-02  4.00056E-02  1.71113E-02; residuals, source error    6.573E-10   9.626E-10   1.844E-09
+ RAR_QUMOND_FFT_PRECOND_V1       11264          18
+ RAR_QUMOND_FFT_PRECOND_V1       11264          20
+PASS weak contrast and direct compatibility guard    5.686E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      3200       67       34   9.25357104E-11   2.17630541E-10
+ RAR_QUMOND_FFT_PRECOND_V1        3200          28
+three levels: base, leaves, a, interface errors, N/phantom source residuals        3    3200  0.020  4.72818E-01  1.34956E-01  8.67121E-10  8.30705E-10
+ RAR_QUMOND_FFT_PRECOND_V1        3200          28
+three levels: base, leaves, a, interface errors, N/phantom source residuals        3    3200  0.050  4.75108E-01  1.34328E-01  5.82189E-10  1.07870E-09
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   3.28099282E-16   9.61357394E-16
+ PASS cloud parent protection           3
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40       20   4.31374772E-11   5.12261620E-11
+ RAR_QUMOND_FFT_PRECOND_V1        1408          17
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.020  9.15071E-02  8.47675E-02  6.73660E-02  9.19258E-02  8.84090E-02  6.66885E-02; residuals, source error    3.201E-10   2.756E-10   5.818E-10
+ RAR_QUMOND_FFT_PRECOND_V1        1408          17
+ RAR_QUMOND_FFT_PRECOND_V1        1408          19
+PASS weak contrast and direct compatibility guard    5.871E-10
+ RAR_QUMOND_FFT_PRECOND_V1        1408          17
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.050  9.15071E-02  8.47675E-02  6.73660E-02  9.23766E-02  8.62781E-02  6.77810E-02; residuals, source error    3.201E-10   8.673E-10   1.715E-09
+ RAR_QUMOND_FFT_PRECOND_V1        1408          17
+ RAR_QUMOND_FFT_PRECOND_V1        1408          19
+PASS weak contrast and direct compatibility guard    5.871E-10
+ PASS cloud parent protection           4
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109       22   6.89150501E-11   3.06876453E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264          18
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.020  4.11975E-02  3.93078E-02  1.70077E-02  4.55126E-02  4.04010E-02  1.75691E-02; residuals, source error    6.573E-10   4.610E-10   7.900E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264          18
+ RAR_QUMOND_FFT_PRECOND_V1       11264          20
+PASS weak contrast and direct compatibility guard    5.686E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264          18
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.050  4.11975E-02  3.93078E-02  1.70077E-02  4.16823E-02  4.00056E-02  1.71113E-02; residuals, source error    6.573E-10   9.626E-10   1.844E-09
+ RAR_QUMOND_FFT_PRECOND_V1       11264          18
+ RAR_QUMOND_FFT_PRECOND_V1       11264          20
+PASS weak contrast and direct compatibility guard    5.686E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     25600      158       40   9.42086978E-11   3.16673482E-10
+ RAR_QUMOND_FFT_PRECOND_V1       25600          34
+three levels: base, leaves, a, interface errors, N/phantom source residuals        4   25600  0.020  1.12021E-01  5.13730E-02  6.81798E-10  1.59301E-09
+ RAR_QUMOND_FFT_PRECOND_V1       25600          34
+three levels: base, leaves, a, interface errors, N/phantom source residuals        4   25600  0.050  1.12053E-01  5.16648E-02  6.94308E-10  1.32575E-09
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
+make: Leaving directory '/gpfs/kjhan/RAR_QUMOND/builds/peak_cloud_build_1777028/source/bin'

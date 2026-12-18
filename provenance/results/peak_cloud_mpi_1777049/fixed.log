@@ -1,0 +1,18 @@
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   4.93686938E-16   7.81102883E-16
+ PASS cloud parent protection           3
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40        8   8.20824358E-12   6.05577864E-11
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.020  9.15071E-02  8.47675E-02  6.73660E-02  9.19258E-02  8.84090E-02  6.66885E-02; residuals, source error    4.453E-10   8.059E-10   2.012E-09
+PASS weak contrast and direct compatibility guard    8.545E-10
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.050  9.15071E-02  8.47675E-02  6.73660E-02  9.23766E-02  8.62781E-02  6.77810E-02; residuals, source error    8.952E-10   5.443E-10   1.557E-09
+PASS weak contrast and direct compatibility guard    8.545E-10
+ PASS cloud parent protection           4
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109        8   9.85176116E-12   2.80843502E-10
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.020  4.11975E-02  3.93078E-02  1.70077E-02  4.55126E-02  4.04010E-02  1.75691E-02; residuals, source error    7.567E-10   9.136E-10   2.478E-09
+PASS weak contrast and direct compatibility guard    8.969E-10
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.050  4.11975E-02  3.93078E-02  1.70077E-02  4.16823E-02  4.00056E-02  1.71113E-02; residuals, source error    9.906E-10   8.478E-10   2.226E-09
+PASS weak contrast and direct compatibility guard    8.969E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      3200       67       10   7.68057828E-12   2.05242980E-10
+three levels: base, leaves, a, interface errors, N/phantom source residuals        3    3200  0.020  4.72818E-01  1.34956E-01  9.66780E-10  2.06451E-09
+three levels: base, leaves, a, interface errors, N/phantom source residuals        3    3200  0.050  4.75108E-01  1.34328E-01  7.24890E-10  1.55252E-09
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
