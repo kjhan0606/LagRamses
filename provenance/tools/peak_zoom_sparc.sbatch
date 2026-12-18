@@ -63,8 +63,9 @@ with ZipFile('Rotmod_LTG_official.zip') as z,open('budget.tsv','x') as f:
             star=lum*ml
             bar=star+1.33*hi
             def need(total):
-                l=min(k for k,m in mass.items() if total/m>=1e6)
-                assert total/mass[l-1]<1e6
+                l=8+math.ceil(math.log(1e6*mass[8]/total,8))
+                unit=mass[8]/8**(l-8)
+                assert total/(8*unit)<1e6<=total/unit
                 return l
             w.writerow([name,ml,star,bar,need(bar),need(star),rs[0],round(gap,6),grid(rs[0],4),grid(rs[0],8),grid(gap,4),grid(gap,8)])
 PY
