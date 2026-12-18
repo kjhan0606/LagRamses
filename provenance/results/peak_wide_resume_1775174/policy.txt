@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_wide_resume_b1775113/resume/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=8 fbackup=1e9. One new step-8 snapshot <=64 MiB. No backup. Budget 256 MiB. Available 184853110718464 bytes.
