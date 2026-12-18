@@ -36,7 +36,7 @@ done
 echo "L14 LCDM single-step interface probe, $root/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps. budget=$budget free=$free" > output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml ramses_final3d matched.json output_policy.txt *.py "$build/artifacts.sha256" "$ref/inputs.sha256" > inputs.sha256
 py=/home/kjhan/miniconda3/bin/python
-model=l
+export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
