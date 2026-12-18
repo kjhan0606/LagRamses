@@ -39,8 +39,19 @@ def seed(branch):
 
 
 def snapshot(branch):
-    path = Path(branch)/"output_00001/data_00001.h5"
-    f,mask,x,a = load_leaves("q" if branch=="n" else branch,path,"velocity")
+    if sys.argv[1]=="extended_newton":
+        dump = "00002" if branch=="q" else "00001"
+        path = Path(branch)/f"output_{dump}/data_{dump}.h5"
+        record = json.loads((Path(branch)/"summary.json").read_text())
+        assert record["checkpoint_step"] == 160
+        epoch = record["aexp"] if branch=="q" else record["aexp"][159]
+        assert .01007596192292711 < epoch < .02
+        with h5py.File(path) as h:
+            assert h["header"].attrs["nstep_coarse"].item()==160
+    else:
+        epoch = .01007596192292711
+        path = Path(branch)/"output_00001/data_00001.h5"
+    f,mask,x,a = load_leaves("q" if branch=="n" else branch,path,"velocity",expected_epoch=epoch)
     assert crop(mask,x).all()
     with h5py.File(path) as h:
         attrs = h["header"].attrs
@@ -60,10 +71,10 @@ def compare(q,l,label):
 
 control()
 initial,a0 = seed("q")
-if sys.argv[1] in ("pilot_newton", "reference_newton"):
+if sys.argv[1] in ("pilot_newton", "reference_newton", "extended_newton"):
     q,a = snapshot("q")
     n,b = snapshot("n")
-    assert a == b
+    np.testing.assert_allclose(a,b,rtol=1e-12,atol=0)
     free = initial*(a0/a)
     report = dict(initial_a=a0, final_a=a, centre=centre.tolist(), width=width, units="km/s",
                   evolved=compare(q,n,"newton"),
@@ -81,6 +92,8 @@ if sys.argv[1] in ("pilot_newton", "reference_newton"):
     from peak_velocity_gradient import analyse
     report["gradient"] = analyse(q,n,report)
     report["scope"]="Matched baryonic runs. Differences include the gas response to the changed force."
+    if sys.argv[1]=="extended_newton":
+        report["scope"] += " QUMOND restarted at step 8 with a secant guess. Newtonian evolution ran continuously."
     print(json.dumps(report,indent=2,allow_nan=False))
     sys.exit(0)
 other,b0 = seed("l")

@@ -1,0 +1,397 @@
+{
+  "initial_a": 0.009999999776482582,
+  "final_a": 0.010075961922927113,
+  "centre": [
+    8224.0,
+    8224.0,
+    8224.0
+  ],
+  "width": 128,
+  "units": "km/s",
+  "evolved": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 0.0006166337221446865,
+      "reference_rms": 0.000571116134599473,
+      "reference": "newton",
+      "ratio": 1.079699354978187,
+      "cosine": 0.9999522452445985
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.0024665337336137534,
+      "reference_rms": 0.0022844628909693544,
+      "reference": "newton",
+      "ratio": 1.0796996280237856,
+      "cosine": 0.9999522540658514
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.00986632554070781,
+      "reference_rms": 0.009138037764248211,
+      "reference": "newton",
+      "ratio": 1.0796984861792716,
+      "cosine": 0.9999522849023363
+    }
+  },
+  "q_change": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 5.230436956833196e-05,
+      "reference_rms": 0.0005646515472850146,
+      "reference": "redshifted_seed",
+      "ratio": 0.0926312339350249,
+      "cosine": 0.9932711534131667
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.00020921810795222008,
+      "reference_rms": 0.0022586040559845542,
+      "reference": "redshifted_seed",
+      "ratio": 0.09263160021246808,
+      "cosine": 0.9932729905451594
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.0008368751660747582,
+      "reference_rms": 0.009034600941299506,
+      "reference": "redshifted_seed",
+      "ratio": 0.09263000895249116,
+      "cosine": 0.9932771388388291
+    }
+  },
+  "n_change": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 6.465008701537031e-06,
+      "reference_rms": 0.0005646515472850146,
+      "reference": "redshifted_seed",
+      "ratio": 0.011449554566214161,
+      "cosine": 0.9999340740847001
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 2.5860334923020964e-05,
+      "reference_rms": 0.0022586040559845542,
+      "reference": "redshifted_seed",
+      "ratio": 0.011449698256982947,
+      "cosine": 0.9999413344192537
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.00010344281836924093,
+      "reference_rms": 0.009034600941299506,
+      "reference": "redshifted_seed",
+      "ratio": 0.011449627829866504,
+      "cosine": 0.9999413776231452
+    }
+  },
+  "differential": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 4.588557844823463e-05,
+      "reference_rms": 0.0005646515472850146,
+      "reference": "redshifted_seed",
+      "ratio": 0.08126353087822734,
+      "cosine": 0.9913319290739927
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.0001835425297536018,
+      "reference_rms": 0.0022586040559845542,
+      "reference": "redshifted_seed",
+      "ratio": 0.08126370324505297,
+      "cosine": 0.9913336064110593
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.000734170935491575,
+      "reference_rms": 0.009034600941299506,
+      "reference": "redshifted_seed",
+      "ratio": 0.08126213213640562,
+      "cosine": 0.9913389117363121
+    }
+  },
+  "response": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 4.588557844823463e-05,
+      "reference_rms": 5.230436956833196e-05,
+      "reference": "qumond_change",
+      "ratio": 0.8772800212855709,
+      "cosine": 0.9998759470760346,
+      "projection": 0.877171192133794
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.0001835425297536018,
+      "reference_rms": 0.00020921810795222008,
+      "reference": "qumond_change",
+      "ratio": 0.8772784131836145,
+      "cosine": 0.9998760221073337,
+      "projection": 0.8771696500546664
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.000734170935491575,
+      "reference_rms": 0.0008368751660747582,
+      "reference": "qumond_change",
+      "ratio": 0.8772765225369246,
+      "cosine": 0.9998760942730996,
+      "projection": 0.877167822951707
+    }
+  },
+  "gradient": {
+    "64": {
+      "1": {
+        "q": {
+          "pairs": 774144,
+          "rms": 0.0006167248342099515,
+          "residual_rms": 7.239419795463837e-06,
+          "second_difference_rms": 1.517050136915476e-06,
+          "signed_isotropic": -0.0003495971462920623,
+          "fractions": {
+            "isotropic": 0.32133119119496767,
+            "shear": 0.6785310166001162,
+            "rotation": 4.745149447188e-13,
+            "varying": 0.00013779220444151065
+          }
+        },
+        "n": {
+          "pairs": 774144,
+          "rms": 0.0005712014929897253,
+          "residual_rms": 6.727768972158832e-06,
+          "second_difference_rms": 1.512188417733414e-06,
+          "signed_isotropic": -0.00032131537669940596,
+          "fractions": {
+            "isotropic": 0.3164348815327097,
+            "shear": 0.6834263906756958,
+            "rotation": 4.4860921353152385e-13,
+            "varying": 0.0001387277911455567
+          }
+        },
+        "difference": {
+          "pairs": 774144,
+          "rms": 4.589025369686168e-05,
+          "residual_rms": 5.57713647848456e-07,
+          "second_difference_rms": 2.7970837968016937e-08,
+          "signed_isotropic": -2.8281769592656284e-05,
+          "fractions": {
+            "isotropic": 0.37981511376550176,
+            "shear": 0.620037185848645,
+            "rotation": 8.77689695288557e-13,
+            "varying": 0.0001477003849756367
+          }
+        }
+      },
+      "4": {
+        "q": {
+          "pairs": 737280,
+          "rms": 0.002466877838317863,
+          "residual_rms": 2.771529145644966e-05,
+          "second_difference_rms": 5.665279386608806e-06,
+          "signed_isotropic": -0.001398352479810308,
+          "fractions": {
+            "isotropic": 0.3213201987971777,
+            "shear": 0.6785535767090527,
+            "rotation": 7.0911583602632246e-12,
+            "varying": 0.00012622448667836273
+          }
+        },
+        "n": {
+          "pairs": 737280,
+          "rms": 0.0022847843534742557,
+          "residual_rms": 2.5739190887508527e-05,
+          "second_difference_rms": 5.249708566956523e-06,
+          "signed_isotropic": -0.0012852248450431283,
+          "fractions": {
+            "isotropic": 0.31642281720294657,
+            "shear": 0.6834502717659586,
+            "rotation": 6.757541090642138e-12,
+            "varying": 0.00012691102433680872
+          }
+        },
+        "difference": {
+          "pairs": 737280,
+          "rms": 0.00018356108008537664,
+          "residual_rms": 2.1430922183029708e-06,
+          "second_difference_rms": 4.469371487335518e-07,
+          "signed_isotropic": -0.0001131276347671797,
+          "fractions": {
+            "isotropic": 0.3798185796636897,
+            "shear": 0.6200451125864571,
+            "rotation": 1.2175390062822298e-11,
+            "varying": 0.00013630773767798297
+          }
+        }
+      },
+      "16": {
+        "q": {
+          "pairs": 589824,
+          "rms": 0.009867569369304224,
+          "residual_rms": 9.395755607984673e-05,
+          "second_difference_rms": 9.05973762964539e-05,
+          "signed_isotropic": -0.005593543869888661,
+          "fractions": {
+            "isotropic": 0.32133181034355124,
+            "shear": 0.6785775238774662,
+            "rotation": 7.304887619859014e-11,
+            "varying": 9.066570593341749e-05
+          }
+        },
+        "n": {
+          "pairs": 589824,
+          "rms": 0.009139195390087585,
+          "residual_rms": 8.733693202823941e-05,
+          "second_difference_rms": 8.394466332994427e-05,
+          "signed_isotropic": -0.005141027167175206,
+          "fractions": {
+            "isotropic": 0.3164345332402054,
+            "shear": 0.6834741437385692,
+            "rotation": 6.972060178097663e-11,
+            "varying": 9.132295150488956e-05
+          }
+        },
+        "difference": {
+          "pairs": 589824,
+          "rms": 0.00073424267851231,
+          "residual_rms": 7.205175483345723e-06,
+          "second_difference_rms": 7.150843738354715e-06,
+          "signed_isotropic": -0.00045251670271345646,
+          "fractions": {
+            "isotropic": 0.37983062541129053,
+            "shear": 0.6200730781040233,
+            "rotation": 1.2362865217067777e-10,
+            "varying": 9.629636105773142e-05
+          }
+        }
+      }
+    },
+    "128": {
+      "1": {
+        "q": {
+          "pairs": 6242304,
+          "rms": 0.0006166337221446864,
+          "residual_rms": 1.4517404300182381e-05,
+          "second_difference_rms": 1.5643592605798769e-06,
+          "signed_isotropic": -0.00034950041596711767,
+          "fractions": {
+            "isotropic": 0.3212483094643774,
+            "shear": 0.6781974179458262,
+            "rotation": 1.9671754632716556e-12,
+            "varying": 0.0005542725878290536
+          }
+        },
+        "n": {
+          "pairs": 6242304,
+          "rms": 0.0005711161345994728,
+          "residual_rms": 1.3482642014429564e-05,
+          "second_difference_rms": 1.5594957631438855e-06,
+          "signed_isotropic": -0.0003212256211665141,
+          "fractions": {
+            "isotropic": 0.31635266401952206,
+            "shear": 0.6830900204452753,
+            "rotation": 1.8713078908850973e-12,
+            "varying": 0.0005573155333312683
+          }
+        },
+        "difference": {
+          "pairs": 6242304,
+          "rms": 4.5885578448234657e-05,
+          "residual_rms": 1.1229308613548788e-06,
+          "second_difference_rms": 2.7981318546946634e-08,
+          "signed_isotropic": -2.8274794800603594e-05,
+          "fractions": {
+            "isotropic": 0.3797051623646246,
+            "shear": 0.6196959385967481,
+            "rotation": 3.437190084152105e-12,
+            "varying": 0.0005988990351902279
+          }
+        }
+      },
+      "4": {
+        "q": {
+          "pairs": 6094848,
+          "rms": 0.002466533733613753,
+          "residual_rms": 5.689325626349664e-05,
+          "second_difference_rms": 5.669229468096932e-06,
+          "signed_isotropic": -0.0013979994906543867,
+          "fractions": {
+            "isotropic": 0.32124761154567005,
+            "shear": 0.6782203445303413,
+            "rotation": 3.001690363202778e-11,
+            "varying": 0.0005320438939716381
+          }
+        },
+        "n": {
+          "pairs": 6094848,
+          "rms": 0.0022844628909693522,
+          "residual_rms": 5.283051339579298e-05,
+          "second_difference_rms": 5.253504556927927e-06,
+          "signed_isotropic": -0.00128489915986805,
+          "fractions": {
+            "isotropic": 0.3163514831110079,
+            "shear": 0.6831137044867253,
+            "rotation": 2.862743983447094e-11,
+            "varying": 0.000534812373639546
+          }
+        },
+        "difference": {
+          "pairs": 6094848,
+          "rms": 0.00018354252975360174,
+          "residual_rms": 4.403659794073522e-06,
+          "second_difference_rms": 4.470534811789766e-07,
+          "signed_isotropic": -0.00011310033078633715,
+          "fractions": {
+            "isotropic": 0.3797120012156002,
+            "shear": 0.6197123545857205,
+            "rotation": 5.1188547108938176e-11,
+            "varying": 0.0005756441474908258
+          }
+        }
+      },
+      "16": {
+        "q": {
+          "pairs": 5505024,
+          "rms": 0.009866325540707812,
+          "residual_rms": 0.00021028134961219457,
+          "second_difference_rms": 9.063987761760277e-05,
+          "signed_isotropic": -0.005592330996439801,
+          "fractions": {
+            "isotropic": 0.32127346312220084,
+            "shear": 0.6782722909909523,
+            "rotation": 3.9119305893990027e-10,
+            "varying": 0.0004542454956542365
+          }
+        },
+        "n": {
+          "pairs": 5505024,
+          "rms": 0.009138037764248205,
+          "residual_rms": 0.000195337565130489,
+          "second_difference_rms": 8.398515023035133e-05,
+          "signed_isotropic": -0.005139913704380795,
+          "fractions": {
+            "isotropic": 0.3163776224817936,
+            "shear": 0.6831654303421275,
+            "rotation": 3.7333478536618656e-10,
+            "varying": 0.00045694680274393514
+          }
+        },
+        "difference": {
+          "pairs": 5505024,
+          "rms": 0.000734170935491575,
+          "residual_rms": 1.6221405406242013e-05,
+          "second_difference_rms": 7.1523990591083715e-06,
+          "signed_isotropic": -0.0004524172920590036,
+          "fractions": {
+            "isotropic": 0.3797379633035611,
+            "shear": 0.6197738531125483,
+            "rotation": 6.629814840862353e-10,
+            "varying": 0.0004881829209091406
+          }
+        }
+      }
+    }
+  },
+  "scope": "Matched baryonic runs. Differences include the gas response to the changed force."
+}
