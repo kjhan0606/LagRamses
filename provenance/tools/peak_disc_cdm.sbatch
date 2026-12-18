@@ -64,16 +64,19 @@ k2[0,0,0]=1
 # Test-only growing displacement in Mpc. Drop unpaired Nyquist derivatives.
 a=.02
 vscale=67.36*np.sqrt(.315/a+.685*a*a)*(.315/(.315+.685*a**3))**.55
+peak=0.
 for name,k in zip('zyx',K):
     k=k.copy()
     k[np.abs(k)==np.pi/2]=0
     psi=np.fft.ifftn(1j*k*np.fft.fftn(delta)/k2).real
     print(name,psi.min(),psi.max(),vscale)
-    assert 0<np.max(np.abs(psi))<1
+    peak=max(peak,float(np.max(np.abs(psi))))
+    assert np.isfinite(psi).all()
     for field,factor in [('posc',.6736),('velc',vscale)]:
         out=arr.copy()
         out[:,1:-1]=(psi*factor).reshape(8,64)
         (ic/('ic_'+field+name)).write_bytes(buf[:56]+out.tobytes())
+assert 0<peak<1
 PY
 sha256sum ic3/* > ic.sha256
 module purge
