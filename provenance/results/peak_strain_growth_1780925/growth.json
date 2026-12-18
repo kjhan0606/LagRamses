@@ -1,0 +1,244 @@
+{
+  "level": 13,
+  "a": [
+    0.01007596192292711,
+    0.01169987779057891
+  ],
+  "units": "km/s/kpc",
+  "rows": {
+    "40_1": {
+      "early": {
+        "mean_divergence": -0.0009292560034217844,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.0008703844976728055,
+        "squared_norm_fractions": [
+          0.37998721695481547,
+          0.6200127830449056,
+          2.789652186582975e-13
+        ],
+        "spatial_fraction": 0.00023658848347742252
+      },
+      "late": {
+        "mean_divergence": -0.017151237122016497,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.01603308701260198,
+        "squared_norm_fractions": [
+          0.38148504998377053,
+          0.6185149500053682,
+          1.0861225341764756e-11
+        ],
+        "spatial_fraction": 0.0002427907143357224
+      },
+      "full": {
+        "ratio": 18.420694595860255,
+        "cosine": 0.9999911606574102,
+        "projection": 18.420531769029978,
+        "relative_remainder": 0.004204593565422156
+      },
+      "varying": {
+        "ratio": 18.660584310197482,
+        "cosine": 0.9998385162473377,
+        "projection": 18.657570929016195,
+        "relative_remainder": 0.017970571174104864
+      },
+      "late_span_pc": 424.05217877309303,
+      "early_span_pc": 365.1947211014885,
+      "late_law_over_newton": 1.5935818141895226
+    },
+    "40_2": {
+      "early": {
+        "mean_divergence": -0.0009292553971137669,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.000870383795328367,
+        "squared_norm_fractions": [
+          0.379987334114507,
+          0.6200126658852296,
+          2.6334378682767587e-13
+        ],
+        "spatial_fraction": 0.0002365893100731092
+      },
+      "late": {
+        "mean_divergence": -0.017151227250881647,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.0160330748661934,
+        "squared_norm_fractions": [
+          0.3814851888013448,
+          0.6185148111957772,
+          2.8781590642177078e-12
+        ],
+        "spatial_fraction": 0.00024279220251699016
+      },
+      "full": {
+        "ratio": 18.420695504957823,
+        "cosine": 0.9999911605950706,
+        "projection": 18.42053267697118,
+        "relative_remainder": 0.004204608391625399
+      },
+      "varying": {
+        "ratio": 18.660609822602392,
+        "cosine": 0.9998385869197609,
+        "projection": 18.657597756091786,
+        "relative_remainder": 0.017966638703256852
+      },
+      "late_span_pc": 848.1043575461861,
+      "early_span_pc": 730.389442202977,
+      "late_law_over_newton": 1.5935823474033604
+    },
+    "40_4": {
+      "early": {
+        "mean_divergence": -0.0009292529956656557,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.000870380981780047,
+        "squared_norm_fractions": [
+          0.37998782678711207,
+          0.6200121732099236,
+          2.9641785958515523e-12
+        ],
+        "spatial_fraction": 0.0002365903260312463
+      },
+      "late": {
+        "mean_divergence": -0.017151189152480675,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.016033026089416303,
+        "squared_norm_fractions": [
+          0.38148581511482493,
+          0.6185141848816882,
+          3.4869767884573625e-12
+        ],
+        "spatial_fraction": 0.00024279503238374507
+      },
+      "full": {
+        "ratio": 18.42069901002042,
+        "cosine": 0.9999911603257248,
+        "projection": 18.42053617704125,
+        "relative_remainder": 0.0042046724493149815
+      },
+      "varying": {
+        "ratio": 18.660682056311877,
+        "cosine": 0.9998386228697649,
+        "projection": 18.657670648993403,
+        "relative_remainder": 0.017964637983879452
+      },
+      "late_span_pc": 1696.2087150923721,
+      "early_span_pc": 1460.778884405954,
+      "late_law_over_newton": 1.5935843346566207
+    },
+    "80_1": {
+      "early": {
+        "mean_divergence": -0.0009288935023367202,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.0008702437364921982,
+        "squared_norm_fractions": [
+          0.37992365397568,
+          0.6200763460240292,
+          2.907221647747257e-13
+        ],
+        "spatial_fraction": 0.0009473347282746445
+      },
+      "late": {
+        "mean_divergence": -0.017144665000432425,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.016030749420759098,
+        "squared_norm_fractions": [
+          0.3814153388672475,
+          0.6185846611219277,
+          1.082477702745636e-11
+        ],
+        "spatial_fraction": 0.0009725254947156821
+      },
+      "full": {
+        "ratio": 18.42098799283101,
+        "cosine": 0.9999909840566277,
+        "projection": 18.420821910246403,
+        "relative_remainder": 0.004246387338163209
+      },
+      "varying": {
+        "ratio": 18.6642992010324,
+        "cosine": 0.9998375368580972,
+        "projection": 18.66126694034278,
+        "relative_remainder": 0.01802497959870531
+      },
+      "late_span_pc": 424.05217877309303,
+      "early_span_pc": 365.1947211014885,
+      "late_law_over_newton": 1.59370354794723
+    },
+    "80_2": {
+      "early": {
+        "mean_divergence": -0.0009288929036404141,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.0008702430335676769,
+        "squared_norm_fractions": [
+          0.37992377804045213,
+          0.6200762219592604,
+          2.874844842828224e-13
+        ],
+        "spatial_fraction": 0.0009473354219330462
+      },
+      "late": {
+        "mean_divergence": -0.017144655825348337,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.01603073728870593,
+        "squared_norm_fractions": [
+          0.38141550750538006,
+          0.6185844924917507,
+          2.869290737038416e-12
+        ],
+        "spatial_fraction": 0.0009725266845122733
+      },
+      "full": {
+        "ratio": 18.42098893108721,
+        "cosine": 0.9999909839979381,
+        "projection": 18.42082284741302,
+        "relative_remainder": 0.004246401161379044
+      },
+      "varying": {
+        "ratio": 18.664304735518872,
+        "cosine": 0.9998375395757453,
+        "projection": 18.661272524653125,
+        "relative_remainder": 0.018024828850903993
+      },
+      "late_span_pc": 848.1043575461861,
+      "early_span_pc": 730.389442202977,
+      "late_law_over_newton": 1.5937040593816836
+    },
+    "80_4": {
+      "early": {
+        "mean_divergence": -0.0009288905067206941,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.0008702402223234341,
+        "squared_norm_fractions": [
+          0.3799242721337493,
+          0.6200757278632133,
+          3.03737870859825e-12
+        ],
+        "spatial_fraction": 0.0009473381467159541
+      },
+      "late": {
+        "mean_divergence": -0.017144619093360035,
+        "contracting_fraction": 1.0,
+        "rms_gradient": 0.016030688717991515,
+        "squared_norm_fractions": [
+          0.381416182553613,
+          0.6185838174427835,
+          3.6035689491986704e-12
+        ],
+        "spatial_fraction": 0.00097253143325468
+      },
+      "full": {
+        "ratio": 18.420992625681635,
+        "cosine": 0.9999909837136166,
+        "projection": 18.420826536736655,
+        "relative_remainder": 0.0042464681183515315
+      },
+      "varying": {
+        "ratio": 18.664327205047112,
+        "cosine": 0.9998375009317161,
+        "projection": 18.661294269266143,
+        "relative_remainder": 0.018026972308247634
+      },
+      "late_span_pc": 1696.2087150923721,
+      "early_span_pc": 1460.778884405954,
+      "late_law_over_newton": 1.5937060683235296
+    }
+  }
+}
