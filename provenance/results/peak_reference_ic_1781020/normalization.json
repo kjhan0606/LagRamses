@@ -1,0 +1,29 @@
+{
+  "redshift": 99,
+  "omega_m": 0.0493017,
+  "omega_b": 0.0493017,
+  "h": 0.6736,
+  "force_pnorm": 3.141142378358898e-11,
+  "nspec": 0.965,
+  "lcdm_velocity_factor": 569.4042776242474,
+  "velocity_factor_km_s_per_Mpc_h": 241.9156817469489,
+  "native_velocity_factor": 222.03966666684477,
+  "velocity_factor_scale": 1.0895156049298467,
+  "min_k_h_Mpc": 1.0555873238876625e-06,
+  "max_k_h_Mpc": 1902.8095037669148,
+  "level_13_corner_h_Mpc": 1783.0373270168054,
+  "As": 2.1e-09,
+  "pivot_Mpc_inv": 0.05,
+  "factors": {
+    "q": {
+      "H_km_s_Mpc": 16295.440322474478,
+      "velocity_conversion_ratio": 0.9999999999999999,
+      "vfact_scale": 1.0895156049298467
+    },
+    "l": {
+      "H_km_s_Mpc": 38355.072140769305,
+      "velocity_conversion_ratio": 1.014531396114324,
+      "vfact_scale": 1.014531396114324
+    }
+  }
+}

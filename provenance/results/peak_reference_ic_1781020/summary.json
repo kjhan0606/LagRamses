@@ -1,0 +1,72 @@
+{
+  "q/ic_deltab": {
+    "correlation": 0.9999999999999913,
+    "rms_ratio": 1.000000005511714,
+    "residual_over_second_rms": 1.3249476954307184e-07
+  },
+  "q/ic_velbx": {
+    "correlation": 0.9999999999999989,
+    "rms_ratio": 1.0000000288982847,
+    "residual_over_second_rms": 5.1882046652703534e-08
+  },
+  "q/ic_velby": {
+    "correlation": 0.9999999999999997,
+    "rms_ratio": 0.9999999997580955,
+    "residual_over_second_rms": 2.558920614753959e-08
+  },
+  "q/ic_velbz": {
+    "correlation": 0.9999999999999998,
+    "rms_ratio": 1.000000000097088,
+    "residual_over_second_rms": 2.5856779064809972e-08
+  },
+  "l/ic_deltab": {
+    "correlation": 0.9999999999999998,
+    "rms_ratio": 1.000000000050446,
+    "residual_over_second_rms": 2.528241128270334e-08
+  },
+  "l/ic_velbx": {
+    "correlation": 1.0,
+    "rms_ratio": 1.0000000025140112,
+    "residual_over_second_rms": 2.565017715827693e-08
+  },
+  "l/ic_velby": {
+    "correlation": 0.9999999999999997,
+    "rms_ratio": 1.0000000000047078,
+    "residual_over_second_rms": 2.506047055477428e-08
+  },
+  "l/ic_velbz": {
+    "correlation": 0.9999999999999998,
+    "rms_ratio": 1.0000000000043028,
+    "residual_over_second_rms": 2.5139179654110978e-08
+  },
+  "l/ic_velcx": {
+    "correlation": 0.9999999999999997,
+    "rms_ratio": 1.0000000024025637,
+    "residual_over_second_rms": 2.5651250428391247e-08
+  },
+  "l/ic_velcy": {
+    "correlation": 0.9999999999999996,
+    "rms_ratio": 1.0000000000034297,
+    "residual_over_second_rms": 2.506200108336653e-08
+  },
+  "l/ic_velcz": {
+    "correlation": 0.9999999999999997,
+    "rms_ratio": 0.9999999999994198,
+    "residual_over_second_rms": 2.5175096897907943e-08
+  },
+  "l/ic_poscx": {
+    "correlation": 0.9999999999999993,
+    "rms_ratio": 1.0000000022759192,
+    "residual_over_second_rms": 2.557482952695094e-08
+  },
+  "l/ic_poscy": {
+    "correlation": 0.9999999999999994,
+    "rms_ratio": 1.000000000000611,
+    "residual_over_second_rms": 2.5053171797833496e-08
+  },
+  "l/ic_poscz": {
+    "correlation": 0.9999999999999994,
+    "rms_ratio": 0.9999999999853193,
+    "residual_over_second_rms": 2.5155240452415524e-08
+  }
+}
