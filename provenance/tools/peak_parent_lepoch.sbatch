@@ -18,6 +18,10 @@ mode=${2:-baseline}
 limit=0.025
 work=0
 limited=0
+if [[ "$mode" == limited_half ]];then
+    limit=0.0125
+    mode=limited_epoch
+fi
 if [[ "$mode" == limited_epoch ]];then
     limited=1
     mode=work_epoch
@@ -82,6 +86,13 @@ if [[ $mode == quarter || $mode == minmod_quarter ]]; then
     sed -i '/^ nstepmax=64$/a\ aexp_step_limit=0.025' candidate.nml
     grep -Fxq ' aexp_step_limit=0.025' candidate.nml
     cmp <(sed '/^ aexp_step_limit=0.025$/d' candidate.nml) "$reference/effective.nml"
+    if [[ $limit == 0.0125 ]];then
+        intermediate=$base/runs/peak_parent_lepoch_1780374
+        (cd "$intermediate"; grep -Fxq LCDM100_LIMITED_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        cmp candidate.nml "$intermediate/effective.nml"
+        sed -i 's/^ aexp_step_limit=0.025$/ aexp_step_limit=0.0125/' candidate.nml
+        grep -Fxq " aexp_step_limit=$limit" candidate.nml
+    fi
     if [[ $limit == 0.00625 ]];then
         intermediate=$base/runs/peak_parent_lepoch_1775998
         (cd "$intermediate";grep -Fxq LCDM100_EPOCH_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
@@ -108,7 +119,12 @@ if ((work));then
         (cd "$audit";grep -Fxq LIMIT_BUDGET_MEASURED COMPLETE;sha256sum --strict --status -c artifacts.sha256 sources.sha256)
         git -C "$repo" show "$rev:provenance/tools/peak_limit_check.py" > limit.py
         cmp limit.py "$pilot/limit.py"
-        cmp effective.nml "$base/runs/peak_parent_lepoch_1780046/effective.nml"
+        if [[ $limit == 0.0125 ]];then
+            cmp "$intermediate/ramses_final3d" "$build/ramses_final3d"
+            cmp <(sed 's/^ aexp_step_limit=0.0125$/ aexp_step_limit=0.025/' effective.nml) "$intermediate/effective.nml"
+        else
+            cmp effective.nml "$base/runs/peak_parent_lepoch_1780046/effective.nml"
+        fi
     else
     pilot=$base/runs/peak_eint_replay_1779995
     build=$base/builds/peak_eint_stage_1779989
@@ -116,14 +132,18 @@ if ((work));then
     (cd "$build";grep -Fxq EINT_WORK_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
     fi
     cmp "$pilot/ramses_final3d" "$build/ramses_final3d"
-    cmp effective.nml "$base/runs/peak_parent_lepoch_1775998/effective.nml"
+    if [[ $limit != 0.0125 ]];then cmp effective.nml "$base/runs/peak_parent_lepoch_1775998/effective.nml";fi
     cp "$build/ramses_final3d" .
     cat "$build/revision.txt" >> executable_revisions.txt
     ln -s "$base/runs/peak_eint_replay_1779954" shadow
     (cd shadow;sha256sum --strict --status -c artifacts.sha256)
     git -C "$repo" show "$rev:provenance/tools/peak_eint_replay.py" > probe.py
     if ((limited));then
+        if [[ $limit == 0.0125 ]];then
+            echo "Only the expansion step cap changes from 0.025 to 0.0125 versus 1780374." > variation.txt
+        else
         echo "Fixed-grid limited flux versus 1780046 with the same old-state work. Build 1780300." > variation.txt
+        fi
     else
     echo "Old-state work at fixed limit 0.025 vs 1775998. Diagnostic binary 1779989." > variation.txt
     fi
@@ -166,9 +186,14 @@ test -f output_00001/COMPLETE
 test -s output_00001/data_00001.h5
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 if ((work));then
-    /home/kjhan/miniconda3/bin/python -IsB probe.py 1 work_epoch > probe.json
+    count=28
+    if [[ $limit == 0.0125 ]];then
+        count=$(grep -c '^PEAK_WORK ' rank_0.log)
+        ((count>=54 && count<=58))
+    fi
+    /home/kjhan/miniconda3/bin/python -IsB probe.py 1 work_epoch "$count" > probe.json
     if ((limited));then
-        /home/kjhan/miniconda3/bin/python -IsB limit.py 28 > limit.json
+        /home/kjhan/miniconda3/bin/python -IsB limit.py "$count" > limit.json
     fi
     grep -Fq '"positive_after_kicks": true' probe.json
 fi
@@ -181,7 +206,11 @@ if ((work));then
     sha256sum probe.json variation.txt >> artifacts.sha256
     if ((limited));then
         sha256sum limit.json >> artifacts.sha256
-        echo LCDM100_LIMITED_VERIFIED > COMPLETE
+        if [[ $limit == 0.0125 ]];then
+            echo LCDM100_LIMITED_HALF_VERIFIED > COMPLETE
+        else
+            echo LCDM100_LIMITED_VERIFIED > COMPLETE
+        fi
     else
         echo LCDM100_WORK_VERIFIED > COMPLETE
     fi
