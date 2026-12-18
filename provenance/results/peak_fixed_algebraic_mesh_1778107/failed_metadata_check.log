@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/peak_fixed_algebraic_mesh_1778092/provenance/tools/peak_fixed_algebraic_mesh.py", line 17, in <module>
+    np.testing.assert_allclose([meta['aexp'],meta['omega_m'],meta['omega_b'],meta['h0']],
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                               [.01007596192292711,.0493017,.0493017,67.36],rtol=1e-8,atol=0)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kjhan/miniconda3/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 1718, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         verbose=verbose, header=header, equal_nan=equal_nan,
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         strict=strict)
+                         ^^^^^^^^^^^^^^
+  File "/home/kjhan/miniconda3/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 926, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError: 
+Not equal to tolerance rtol=1e-08, atol=0
+
+Mismatched elements: 1 / 4 (25%)
+Max absolute difference among violations: 1.19609832e-09
+Max relative difference among violations: 2.42607927e-08
+ ACTUAL: array([1.007596e-02, 4.930170e-02, 4.930170e-02, 6.736000e+01])
+ DESIRED: array([1.007596e-02, 4.930170e-02, 4.930170e-02, 6.736000e+01])

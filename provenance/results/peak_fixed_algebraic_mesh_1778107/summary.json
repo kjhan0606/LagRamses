@@ -1,0 +1,74 @@
+{
+  "source": "QUMOND zoom gas restricted to L8, same source for both force laws",
+  "aexp": 0.010075961922927113,
+  "source_grid": 256,
+  "a0_ms2": 1.2e-10,
+  "grids": {
+    "256": {
+      "poisson_residuals": [
+        1.3298555985192528e-12,
+        1.3238857526547195e-12
+      ],
+      "apertures": {
+        "1": {
+          "cells": 7,
+          "absolute_algebraic_relative_l2": 0.04414973969574726,
+          "mean_subtracted_algebraic_relative_l2": 0.21231339745407093,
+          "mean_subtracted_best_scale": 8.052735233115113,
+          "mean_subtracted_best_scale_relative_l2": 0.11183221380170498
+        },
+        "4": {
+          "cells": 33,
+          "absolute_algebraic_relative_l2": 0.04426073825548154,
+          "mean_subtracted_algebraic_relative_l2": 0.2122355226751339,
+          "mean_subtracted_best_scale": 8.052843801773783,
+          "mean_subtracted_best_scale_relative_l2": 0.11187065945010082
+        }
+      }
+    },
+    "384": {
+      "poisson_residuals": [
+        2.9572105014281826e-12,
+        3.241835691552242e-12
+      ],
+      "apertures": {
+        "1": {
+          "cells": 7,
+          "absolute_algebraic_relative_l2": 0.044162902055508345,
+          "mean_subtracted_algebraic_relative_l2": 0.21233923238326757,
+          "mean_subtracted_best_scale": 8.052735697585485,
+          "mean_subtracted_best_scale_relative_l2": 0.11184314423537492
+        },
+        "4": {
+          "cells": 33,
+          "absolute_algebraic_relative_l2": 0.04427399382301644,
+          "mean_subtracted_algebraic_relative_l2": 0.21226184480997884,
+          "mean_subtracted_best_scale": 8.052820065233217,
+          "mean_subtracted_best_scale_relative_l2": 0.11188320042991878
+        }
+      }
+    },
+    "512": {
+      "poisson_residuals": [
+        5.270484277988214e-12,
+        5.363995015910993e-12
+      ],
+      "apertures": {
+        "1": {
+          "cells": 7,
+          "absolute_algebraic_relative_l2": 0.04416749686701555,
+          "mean_subtracted_algebraic_relative_l2": 0.21234792783037232,
+          "mean_subtracted_best_scale": 8.05273336671617,
+          "mean_subtracted_best_scale_relative_l2": 0.11184673484625655
+        },
+        "4": {
+          "cells": 33,
+          "absolute_algebraic_relative_l2": 0.04427861693834321,
+          "mean_subtracted_algebraic_relative_l2": 0.2122709967912717,
+          "mean_subtracted_best_scale": 8.052810740274476,
+          "mean_subtracted_best_scale_relative_l2": 0.1118876652256848
+        }
+      }
+    }
+  }
+}
