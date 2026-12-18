@@ -1,0 +1,9 @@
+{
+  "levels": 7,
+  "common_cells": 30114000,
+  "volume_fraction": 6.84713086229749e-06,
+  "q_tag_over_cosmic_gas": 6.8521312922273e-06,
+  "lcdm_tag_over_cosmic_gas": 7.076837495056617e-06,
+  "lcdm_measured_tag": 1.107619407321302e-06,
+  "lcdm_predicted_tag": 1.107619407321301e-06
+}
