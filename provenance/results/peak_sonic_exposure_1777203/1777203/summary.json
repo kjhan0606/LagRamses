@@ -1,0 +1,45 @@
+{
+  "mode": "q",
+  "aexp": 0.020007157295233967,
+  "dx_kpc": 11.580931884709237,
+  "level": 8,
+  "8": {
+    "covered": 2103,
+    "missing": 0,
+    "hit": 1546,
+    "mass_fraction": 0.735250065497285,
+    "slope_rms_kms": 0.7915970130083562,
+    "limited_rms_kms": 0.7168362392893909,
+    "sonic_rms_kms": 0.7283692902257448,
+    "divergence_rms_kms_per_cell": 0.8570487534501061,
+    "divergence_change_rms_kms_per_cell": 0.10222217017957419,
+    "acceleration_rms_ms2": 2.122511513876965e-11,
+    "hit_force_power_fraction": 0.7208115554707739
+  },
+  "16": {
+    "covered": 17071,
+    "missing": 0,
+    "hit": 10467,
+    "mass_fraction": 0.6134124398909075,
+    "slope_rms_kms": 0.7900812777982942,
+    "limited_rms_kms": 0.687985383150114,
+    "sonic_rms_kms": 0.7283043152545968,
+    "divergence_rms_kms_per_cell": 0.8463513330747751,
+    "divergence_change_rms_kms_per_cell": 0.14164176712048207,
+    "acceleration_rms_ms2": 2.114359232499947e-11,
+    "hit_force_power_fraction": 0.5820849349925632
+  },
+  "32": {
+    "covered": 137059,
+    "missing": 0,
+    "hit": 76671,
+    "mass_fraction": 0.5600186086199703,
+    "slope_rms_kms": 0.8051729992718972,
+    "limited_rms_kms": 0.6563472674137585,
+    "sonic_rms_kms": 0.7281268530362401,
+    "divergence_rms_kms_per_cell": 0.8407402899051768,
+    "divergence_change_rms_kms_per_cell": 0.2242824393046784,
+    "acceleration_rms_ms2": 2.080312717059912e-11,
+    "hit_force_power_fraction": 0.5195158474474832
+  }
+}
