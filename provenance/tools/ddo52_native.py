@@ -25,7 +25,7 @@ for radius, height in ((6, 1), (8, 1), (6, 2), (8, 2)):
             avg = np.bincount(ids.ravel(), weights=rho.ravel()) / (n * rows[:, 5])**3
             np.testing.assert_allclose(avg @ rows[:, 5]**3, rho.mean(), rtol=1e-12)
             avg.tofile(stream)
-    subprocess.run(["./native"], check=True)
+    subprocess.run(["srun", "--mpi=pmi2", "-n1", "./native"], check=True)
     fields = np.fromfile("forces.bin").reshape(2, 2, len(rows), 3)
     for key, pair in zip(maps, fields, strict=True):
         ref = prior["cases"][len(results)//2]
