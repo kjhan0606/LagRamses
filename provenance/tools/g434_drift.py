@@ -25,7 +25,7 @@ if sys.argv[1]=="prepare":
         for level in (3,4,5):
             n = 2**level
             for src in Path(case,f"ic{level}").glob("ic_*"):
-                dest = d/src.parent/src.name
+                dest = d/src.parent.name/src.name
                 dest.parent.mkdir(exist_ok=True)
                 if model.endswith("static") and src.name=="ic_velbx":
                     dest.write_bytes(src.read_bytes()[:56]+record(bytes(4*n*n))*n)
