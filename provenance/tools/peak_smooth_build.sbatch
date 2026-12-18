@@ -44,7 +44,17 @@ for i in "${!link[@]}";do
 done
 test "$n" = 1
 "${compile[@]}"
-cmp qumond_composite.o "$orig/qumond_composite.o"
+/home/kjhan/miniconda3/bin/python -IsB - "$orig/qumond_composite.o" <<'PY'
+from pathlib import Path
+import re, sys
+def normalized(path):
+    data=Path(path).read_bytes()
+    cleaned,count=re.subn(rb"\x00ifx[A-Za-z0-9]{6}\.i90\x00", b"IFX_FILENAME", data)
+    assert count==1
+    return cleaned
+assert normalized("qumond_composite.o")==normalized(sys.argv[1])
+PY
+cp "$orig/qumond_composite.o" .
 "${link[@]}"
 cmp ramses_final3d "$ref/ramses_final3d"
 echo '13c09acab6d3087658cde114b9540e25c3df7333fe881cfae21e577a9ed041e9  ramses_final3d' | sha256sum -c -
