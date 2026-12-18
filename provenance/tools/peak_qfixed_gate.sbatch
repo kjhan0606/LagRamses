@@ -22,6 +22,22 @@ build=$base/builds/peak_qfixed_1780430
 (cd "$prior";grep -Fxq Q100_EPOCH_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 (cd "$build";grep -Fxq Q_FIXED_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 mode=${2:-gate}
+prefix=qfixed
+mond=.true.
+flag=T
+if [[ ${3:-Q} == N ]];then
+    test "$mode" = gate
+    prefix=nfixed
+    mond=.false.
+    flag=F
+    paired=$base/runs/peak_qfixed_gate_1780445
+    audit=$base/analysis/peak_qfixed_audit_1780465
+    (cd "$audit";grep -Fxq Q_FIXED_LOG_AUDIT_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+    (cd "$paired";sha256sum --strict --status -c inputs.sha256)
+    cmp "$build/ramses_final3d" "$paired/ramses_final3d"
+else
+    test "${3:-Q}" = Q
+fi
 budget=1073741824
 if [[ "$mode" == target ]];then
     budget=8589934592
@@ -33,7 +49,7 @@ else
 fi
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt $((2*budget))
-out=$base/runs/peak_qfixed_${mode}_$SLURM_JOB_ID
+out=$base/runs/peak_${prefix}_${mode}_$SLURM_JOB_ID
 cd "$out";mkdir claimed
 if [[ "$mode" == target ]];then
     cmp effective.nml "$prior/effective.nml"
@@ -42,7 +58,7 @@ if [[ "$mode" == target ]];then
     steps=800
     target=0.020
 else
-    cmp effective.nml <(sed 's/^ nstepmax=800$/ nstepmax=2/;s/^ aout=0.020$/ aout=1.1/' "$prior/effective.nml")
+    cmp <(sed "s/^ use_mond=$mond$/ use_mond=.true./" effective.nml) <(sed 's/^ nstepmax=800$/ nstepmax=2/;s/^ aout=0.020$/ aout=1.1/' "$prior/effective.nml")
     steps=2
     target=1.1
 fi
@@ -52,7 +68,6 @@ cp "$build/ramses_final3d" .
 cp "$build/revision.txt" executable_revisions.txt
 ln -s "$prior"/{ic8,ssp} .
 git -C "$repo" show "$rev:provenance/tools/peak_qfixed_check.py" > check.py
-mond=.true.
 grep -Fxq ' slope_type=1' effective.nml
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
     "radiation_transport='none'" levelmin=8 levelmax=9 ngridtot=8000000 ngridmax_auto=.false. \
@@ -101,7 +116,7 @@ else
 fi
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
-grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+T' rank_0.log
+awk -v flag="$flag" '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!=flag || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
 unset LD_LIBRARY_PATH PYTHONOPTIMIZE
 export PYTHONPATH="$out/tests:$out/provenance/tools"
 python_bin=/home/kjhan/miniconda3/bin/python
@@ -125,5 +140,20 @@ if [[ "$mode" == target ]];then
     sha256sum transport.json selection.json output_00001/{COMPLETE,info_00001.txt,data_00001.h5} >> artifacts.sha256
     echo Q_FIXED_TARGET_VERIFIED > COMPLETE
 else
-    echo Q_FIXED_GATE_VERIFIED > COMPLETE
+    if [[ "$flag" == F ]];then
+        cmp <(grep -E '  (ic8|ssp)/' inputs.sha256) <(grep -E '  (ic8|ssp)/' "$paired/inputs.sha256")
+        "$python_bin" -IsB - "$audit/summary.json" > paired.json <<'CHECK'
+import json, sys
+q,n = [json.load(open(name)) for name in (sys.argv[1], "summary.json")]
+for key in ("steps", "time_start", "time_final", "min_dt", "aexp", "leaves"):
+    assert q[key] == n[key], key
+assert 0 < n["final_rms_force"] != q["final_rms_force"]
+print(json.dumps(dict(q_over_n_final_rms=q["final_rms_force"]/n["final_rms_force"],
+                      q_over_n_final_energy=q["energy_code"]/n["energy_code"]), indent=2, allow_nan=False))
+CHECK
+        sha256sum paired.json >> artifacts.sha256
+        echo N_FIXED_GATE_VERIFIED > COMPLETE
+    else
+        echo Q_FIXED_GATE_VERIFIED > COMPLETE
+    fi
 fi
