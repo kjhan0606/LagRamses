@@ -1,0 +1,1 @@
+Live source restart. /gpfs/kjhan/RAR_QUMOND/runs/peak_dual_restart_1776522/{continuous,resume}/effective.nml noutput=1 aout=1.1 tout=1e100 fbackup=1e9 foutput=4,8 respectively, 3 dumps at steps 4,8,8 about 52 MiB each. Budget 2 GiB, free=183586430910464.
