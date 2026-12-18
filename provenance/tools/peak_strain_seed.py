@@ -48,17 +48,18 @@ def project(seed, total):
             np.vdot(seed,total)/(norm*np.linalg.norm(seed)),norm/np.sqrt(total.shape[-1])]
 
 
-sample=np.array([[[1.,0.]],[[0.,1.]]])
-np.testing.assert_allclose(project(sample,2*sample),[.5,.5,.5,1.,2.])
-writer=csv.writer(sys.stdout,lineterminator="\n")
-writer.writerow("level,width,span_pc,component,seed_ratio,signed_projection,remainder_ratio,cosine,rms_kms_kpc".split(","))
-for level in (13,14):
-    seed=(initial("q",level)-initial("l",level))*(.01/A)
-    total=(read("q",level,"velocity")-read("l",level,"velocity"))/1000
-    for width in (40,80):
-        for h in (1,2,4):
-            s,t=[gradient(v,h,width,DX) for v in (seed,total)]
-            for label in ("full","residual"):
-                if label=="residual":
-                    s,t=[x-x.mean(axis=2,keepdims=True) for x in (s,t)]
-                writer.writerow([level,width,round(2000*h*DX,2),label,*project(s,t)])
+if __name__ == "__main__":
+    sample=np.array([[[1.,0.]],[[0.,1.]]])
+    np.testing.assert_allclose(project(sample,2*sample),[.5,.5,.5,1.,2.])
+    writer=csv.writer(sys.stdout,lineterminator="\n")
+    writer.writerow("level,width,span_pc,component,seed_ratio,signed_projection,remainder_ratio,cosine,rms_kms_kpc".split(","))
+    for level in (13,14):
+        seed=(initial("q",level)-initial("l",level))*(.01/A)
+        total=(read("q",level,"velocity")-read("l",level,"velocity"))/1000
+        for width in (40,80):
+            for h in (1,2,4):
+                s,t=[gradient(v,h,width,DX) for v in (seed,total)]
+                for label in ("full","residual"):
+                    if label=="residual":
+                        s,t=[x-x.mean(axis=2,keepdims=True) for x in (s,t)]
+                    writer.writerow([level,width,round(2000*h*DX,2),label,*project(s,t)])
