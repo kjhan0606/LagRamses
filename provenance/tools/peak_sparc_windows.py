@@ -85,8 +85,22 @@ for level in LEVELS:
         covered = [r for r in selected.values() if r["status"]=="covered"]
         summary.append(dict(level=level,cells=cells,covered=len(covered),
             edge=sum(r["status"]=="edge" for r in selected.values()),
-            sign=sum(r["min_ratio"]>0 for r in covered),
-            within_10pct=sum(r["max_fraction"]<=.1 for r in covered),
-            within_01dex=sum(r["max_abs_dex"]<=.01 for r in covered),
+            sign=sum(bool(r["min_ratio"]>0) for r in covered),
+            within_10pct=sum(bool(r["max_fraction"]<=.1) for r in covered),
+            within_01dex=sum(bool(r["max_abs_dex"]<=.01) for r in covered),
             pilots={k:selected[k].get("max_fraction",selected[k]["status"]) for k in PILOTS}))
+# Quote the first level passing every finer window too, to avoid accidental cancellation.
+with open("required.csv","x") as f:
+    writer=csv.writer(f)
+    writer.writerow(["galaxy","cells","first_covered","first_10pct","first_0p01dex"])
+    for name in sorted(selected):
+        for cells in (1,2,4):
+            curve=[r for r in rows if r["galaxy"]==name and r["cells"]==cells]
+            assert [r["level"] for r in curve]==list(LEVELS)
+            def first(key=None,limit=None):
+                for i,item in enumerate(curve):
+                    if all(v["status"]=="covered" and (not key or v[key]<=limit) for v in curve[i:]):
+                        return item["level"]
+                return ""
+            writer.writerow([name,cells,first(),first("max_fraction",.1),first("max_abs_dex",.01)])
 print(json.dumps(summary,indent=2,allow_nan=False))

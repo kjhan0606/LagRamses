@@ -32,5 +32,5 @@ sha256sum job.sbatch revision.txt *.py ranking.csv sparc.sha256 > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_sparc_windows.py > summary.json
 sha256sum --strict --status -c inputs.sha256 sparc.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 ranking.csv sparc.sha256 windows.csv summary.json > artifacts.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 ranking.csv sparc.sha256 windows.csv required.csv summary.json > artifacts.sha256
 echo SPARC_WINDOWS_MEASURED > COMPLETE
