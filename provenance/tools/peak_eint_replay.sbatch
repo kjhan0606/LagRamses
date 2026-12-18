@@ -20,6 +20,10 @@ out=$base/runs/peak_eint_replay_$SLURM_JOB_ID
 cd "$out";mkdir claimed
 mode=${3:-baseline}
 case "$mode" in
+    limited)
+        test "$slope" = 1
+        build=$base/builds/peak_limited_1780300; marker=LIMITED_BUILD_VERIFIED
+        ;;
     neighbours)
         test "$slope" = 1
         build=$base/builds/peak_neighbours_1780213; marker=NEIGHBOURS_BUILD_VERIFIED
@@ -48,7 +52,7 @@ case "$mode" in
 esac
 (cd "$build";grep -Fxq "$marker" COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 steps=2
-if [[ "$mode" == stencil || "$mode" == neighbours ]];then
+if [[ "$mode" == stencil || "$mode" == neighbours || "$mode" == limited ]];then
     steps=10
     ln -s "$base/runs/peak_parent_lepoch_1780046" ref
     (cd ref;sha256sum --strict --status -c inputs.sha256)
@@ -63,6 +67,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 git -C "$repo" show "$rev:provenance/tools/peak_eint_replay.py" > probe.py
 if [[ "$mode" == stencil || "$mode" == neighbours ]]; then git -C "$repo" show "$rev:provenance/tools/peak_stencil_check.py" > stencil.py; fi
+if [[ "$mode" == limited ]]; then git -C "$repo" show "$rev:provenance/tools/peak_limit_check.py" > limit.py; fi
 budget=1073741824
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 2147483648
@@ -102,6 +107,14 @@ done
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
 test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
+if [[ "$mode" == limited ]];then
+    /home/kjhan/miniconda3/bin/python -IsB limit.py "$steps" > probe.json
+    sha256sum --strict --status -c inputs.sha256
+    test "$(du -sb .|cut -f1)" -lt "$budget"
+    sha256sum inputs.sha256 effective.nml revision.txt limit.py probe.json timing.txt rank_*.log > artifacts.sha256
+    echo LIMITED_REPLAY_VERIFIED > COMPLETE
+    exit 0
+fi
 if [[ "$mode" == stencil || "$mode" == neighbours ]];then
     /home/kjhan/miniconda3/bin/python -IsB stencil.py "$mode" > probe.json
     sha256sum --strict --status -c inputs.sha256
