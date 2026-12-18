@@ -42,3 +42,10 @@ The router and all downstream tasks omit exclusive and node-count
 requests. They use revision 25cb42fb09e93f32ef5d8b5d5b8ba9714999bb8a.
 A partial submission is marked as failed with the submitted IDs kept
 for manual repair. Submission is not a completed catalogue.
+
+Superseded. After testing the actual submission graph, the agent found
+that a failed `sbatch` inside command substitution needed an explicit
+error check. The agent submitted the corrected router 1779601 first,
+confirmed that 1779572 had no dependent jobs, and cancelled only 1779572.
+The original parent, original catalogue and continuation were not
+cancelled. See [the corrected routing record](../dwarf_catalog_recovery_1779601/).
