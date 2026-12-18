@@ -1,0 +1,130 @@
+[
+  {
+    "model": "q",
+    "level": "parent",
+    "radius": 2,
+    "mass_msun": 39972047509.35874,
+    "mean_contrast_rate_per_myr": 6.341683674529981e-06,
+    "ratio_to_parent": 0.9999999999999969
+  },
+  {
+    "model": "q",
+    "level": "parent",
+    "radius": 4,
+    "mass_msun": 311296318888.57715,
+    "mean_contrast_rate_per_myr": 6.286183849503196e-06,
+    "ratio_to_parent": 0.9999999999999973
+  },
+  {
+    "model": "q",
+    "level": 8,
+    "radius": 2,
+    "mass_msun": 39972042557.58426,
+    "mean_contrast_rate_per_myr": 6.339737633779986e-06,
+    "ratio_to_parent": 0.9996931350016983
+  },
+  {
+    "model": "q",
+    "level": 8,
+    "radius": 4,
+    "mass_msun": 311296280696.68976,
+    "mean_contrast_rate_per_myr": 6.284260260834388e-06,
+    "ratio_to_parent": 0.9996939973893737
+  },
+  {
+    "model": "q",
+    "level": 9,
+    "radius": 2,
+    "mass_msun": 39972042557.68557,
+    "mean_contrast_rate_per_myr": 6.343737169046056e-06,
+    "ratio_to_parent": 1.0003238090421165
+  },
+  {
+    "model": "q",
+    "level": 9,
+    "radius": 4,
+    "mass_msun": 311296280696.6765,
+    "mean_contrast_rate_per_myr": 6.288213420636668e-06,
+    "ratio_to_parent": 1.0003228621978046
+  },
+  {
+    "model": "q",
+    "level": 10,
+    "radius": 2,
+    "mass_msun": 39972042557.63712,
+    "mean_contrast_rate_per_myr": 6.344659762616956e-06,
+    "ratio_to_parent": 1.0004692898983447
+  },
+  {
+    "model": "q",
+    "level": 10,
+    "radius": 4,
+    "mass_msun": 311296280696.63025,
+    "mean_contrast_rate_per_myr": 6.2891081257697905e-06,
+    "ratio_to_parent": 1.0004651910183646
+  },
+  {
+    "model": "l",
+    "level": "parent",
+    "radius": 2,
+    "mass_msun": 39694970674.992386,
+    "mean_contrast_rate_per_myr": -0.00032757817130956015,
+    "ratio_to_parent": 1.0000000000000009
+  },
+  {
+    "model": "l",
+    "level": "parent",
+    "radius": 4,
+    "mass_msun": 308917650669.10315,
+    "mean_contrast_rate_per_myr": -0.00035049589955049555,
+    "ratio_to_parent": 0.9999999999999993
+  },
+  {
+    "model": "l",
+    "level": 8,
+    "radius": 2,
+    "mass_msun": 39685103607.50043,
+    "mean_contrast_rate_per_myr": -0.00032180040897404654,
+    "ratio_to_parent": 0.9823621875889486
+  },
+  {
+    "model": "l",
+    "level": 8,
+    "radius": 4,
+    "mass_msun": 308983516473.7694,
+    "mean_contrast_rate_per_myr": -0.0003499767695714713,
+    "ratio_to_parent": 0.9985188700361681
+  },
+  {
+    "model": "l",
+    "level": 9,
+    "radius": 2,
+    "mass_msun": 39685103604.25744,
+    "mean_contrast_rate_per_myr": -0.0003106110598729406,
+    "ratio_to_parent": 0.948204389294959
+  },
+  {
+    "model": "l",
+    "level": 9,
+    "radius": 4,
+    "mass_msun": 308983516448.9148,
+    "mean_contrast_rate_per_myr": -0.000340427195427902,
+    "ratio_to_parent": 0.9712729759877172
+  },
+  {
+    "model": "l",
+    "level": 10,
+    "radius": 2,
+    "mass_msun": 39685103606.0337,
+    "mean_contrast_rate_per_myr": -0.0003290233191168786,
+    "ratio_to_parent": 1.0044116120483289
+  },
+  {
+    "model": "l",
+    "level": 10,
+    "radius": 4,
+    "mass_msun": 308983516447.71655,
+    "mean_contrast_rate_per_myr": -0.0003352721326789565,
+    "ratio_to_parent": 0.9565650642673325
+  }
+]
