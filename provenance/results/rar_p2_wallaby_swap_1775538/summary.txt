@@ -1,0 +1,12 @@
+WALLABY J103523-281855 constant_sfr_broad
+WALLABY J103523-281855 broad_formed_mass
+WALLABY J104016-274630 constant_sfr_broad
+WALLABY J104016-274630 broad_formed_mass
+WALLABY J123636+063715 constant_sfr_broad
+WALLABY J123636+063715 broad_formed_mass
+WALLABY J124350-003344 constant_sfr_broad
+WALLABY J124350-003344 broad_formed_mass
+WALLABY J124433-021916 constant_sfr_broad
+WALLABY J124433-021916 broad_formed_mass
+WALLABY J124531-003203 constant_sfr_broad
+WALLABY J124531-003203 broad_formed_mass
