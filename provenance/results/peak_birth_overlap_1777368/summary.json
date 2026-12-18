@@ -1,0 +1,84 @@
+{
+  "q": {
+    "aexp": 0.010075961922927113,
+    "levels": {
+      "8": {
+        "leaves": 16775965,
+        "allowed": 0
+      },
+      "9": {
+        "leaves": 6408,
+        "allowed": 0
+      },
+      "10": {
+        "leaves": 13017,
+        "allowed": 0
+      },
+      "11": {
+        "leaves": 41575,
+        "allowed": 0
+      },
+      "12": {
+        "leaves": 142746,
+        "allowed": 0
+      },
+      "13": {
+        "leaves": 513878,
+        "allowed": 0
+      },
+      "14": {
+        "leaves": 30114000,
+        "allowed": 30114000
+      }
+    },
+    "tag_per_gas_mass": 6.852036503344252e-06,
+    "fraction_tag_inside": 0.9999170747227033
+  },
+  "l": {
+    "aexp": 0.010075961922927115,
+    "levels": {
+      "8": {
+        "leaves": 16773981,
+        "allowed": 0
+      },
+      "9": {
+        "leaves": 18257,
+        "allowed": 0
+      },
+      "10": {
+        "leaves": 34477,
+        "allowed": 0
+      },
+      "11": {
+        "leaves": 95476,
+        "allowed": 0
+      },
+      "12": {
+        "leaves": 296669,
+        "allowed": 0
+      },
+      "13": {
+        "leaves": 1018868,
+        "allowed": 0
+      },
+      "14": {
+        "leaves": 32551200,
+        "allowed": 30109000
+      }
+    },
+    "tag_per_gas_mass": 7.072483142474343e-06,
+    "fraction_tag_inside": 0.999565690450836
+  },
+  "intersection": {
+    "q_cells": 30114000,
+    "lcdm_cells": 30109000,
+    "shared_in_L14_units": 30109000.0,
+    "q_partial_cells": 0,
+    "lcdm_in_L14_units": 30109000.0,
+    "volume_jaccard": 0.9998339642691108,
+    "q_volume_fraction": 0.9998339642691108,
+    "lcdm_volume_fraction": 1.0,
+    "q_mass_fraction": 0.9998339719872341,
+    "lcdm_mass_fraction": 1.0
+  }
+}

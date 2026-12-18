@@ -1,0 +1,1 @@
+Geometric coverage test or read one existing snapshot. No new snapshots or backups.

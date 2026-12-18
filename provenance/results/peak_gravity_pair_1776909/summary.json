@@ -1,0 +1,38 @@
+{
+  "a": 0.010075961922927115,
+  "cell_kpc": 0.09113069121061192,
+  "8": {
+    "common": 343,
+    "radius_kpc": 0.7290455296848953,
+    "positive": 288,
+    "matched": 0,
+    "gas_sign_disagreement": 39,
+    "lcdm": {
+      "positive_gas": 304,
+      "positive_total": 306,
+      "alternative_flips": 1
+    },
+    "qumond": {
+      "positive_gas": 343,
+      "positive_total": 343,
+      "alternative_flips": 0
+    }
+  },
+  "16": {
+    "common": 343,
+    "radius_kpc": 1.4580910593697907,
+    "positive": 320,
+    "matched": 0,
+    "gas_sign_disagreement": 17,
+    "lcdm": {
+      "positive_gas": 326,
+      "positive_total": 325,
+      "alternative_flips": 0
+    },
+    "qumond": {
+      "positive_gas": 343,
+      "positive_total": 343,
+      "alternative_flips": 0
+    }
+  }
+}

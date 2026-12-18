@@ -1,0 +1,89 @@
+{
+  "branch": "l",
+  "aexp": 0.010075961922927115,
+  "level": 14,
+  "stats": {
+    "edge": {
+      "cells": 441156,
+      "curl_over_gradient": 0.09511302973907036,
+      "rms_curl_times_dx": 4.748722079265562e-09,
+      "rms_gradient_times_dx": 4.992714554770293e-08
+    },
+    "edge_tagged": {
+      "cells": 15050,
+      "curl_over_gradient": 0.09601863733676413,
+      "rms_curl_times_dx": 4.158964360852683e-09,
+      "rms_gradient_times_dx": 4.331413646567422e-08
+    },
+    "near": {
+      "cells": 1260519,
+      "curl_over_gradient": 0.07847140419210524,
+      "rms_curl_times_dx": 3.0659754229804774e-09,
+      "rms_gradient_times_dx": 3.907124454501523e-08
+    },
+    "near_tagged": {
+      "cells": 427253,
+      "curl_over_gradient": 0.06983567936154671,
+      "rms_curl_times_dx": 2.521440019538946e-09,
+      "rms_gradient_times_dx": 3.6105326712513014e-08
+    },
+    "core": {
+      "cells": 30269031,
+      "curl_over_gradient": 0.032373723486840714,
+      "rms_curl_times_dx": 1.1063943028594813e-09,
+      "rms_gradient_times_dx": 3.417568891354771e-08
+    },
+    "core_tagged": {
+      "cells": 29656548,
+      "curl_over_gradient": 0.03229203105148617,
+      "rms_curl_times_dx": 1.1040591226926628e-09,
+      "rms_gradient_times_dx": 3.418983218901156e-08
+    },
+    "leaves": 32551200,
+    "missing_stencil": 580494,
+    "tagged": 30109000,
+    "tagged_missing_stencil": 10149
+  },
+  "fourth_order": {
+    "edge": {
+      "cells": 426104,
+      "curl_over_gradient": 0.008296626102838685,
+      "rms_curl_times_dx": 3.983133806758643e-10,
+      "rms_gradient_times_dx": 4.800907932196458e-08
+    },
+    "edge_tagged": {
+      "cells": 74525,
+      "curl_over_gradient": 0.003728288595041373,
+      "rms_curl_times_dx": 1.4557173723706816e-10,
+      "rms_gradient_times_dx": 3.904519017939724e-08
+    },
+    "near": {
+      "cells": 834415,
+      "curl_over_gradient": 0.0008330584664164058,
+      "rms_curl_times_dx": 3.5821846283166094e-11,
+      "rms_gradient_times_dx": 4.300039880425449e-08
+    },
+    "near_tagged": {
+      "cells": 352728,
+      "curl_over_gradient": 0.0002264312827880513,
+      "rms_curl_times_dx": 9.332168586587055e-12,
+      "rms_gradient_times_dx": 4.121413115573053e-08
+    },
+    "core": {
+      "cells": 30269031,
+      "curl_over_gradient": 8.154110663540695e-15,
+      "rms_curl_times_dx": 2.925331436496916e-22,
+      "rms_gradient_times_dx": 3.5875542498790084e-08
+    },
+    "core_tagged": {
+      "cells": 29656548,
+      "curl_over_gradient": 8.137130634885948e-15,
+      "rms_curl_times_dx": 2.920353900655028e-22,
+      "rms_gradient_times_dx": 3.588923456795358e-08
+    },
+    "leaves": 32551200,
+    "missing_stencil": 1021650,
+    "tagged": 30109000,
+    "tagged_missing_stencil": 25199
+  }
+}
