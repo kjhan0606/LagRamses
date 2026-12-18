@@ -18,6 +18,37 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_zoom_lepoch.sbatch")
 root=$base/runs/peak_zoom_lepoch_$SLURM_JOB_ID
 prior=$base/runs/peak_pilot_l14_1775743_l
 target=0.02000715729523397
+limit=0.025
+steps=160
+slope=2
+marker=LCDM_ZOOM_EPOCH_VERIFIED
+case ${2:-late} in
+    late) ;;
+    early)
+        target=0.01007596192292711
+        limit=0.0009
+        steps=16
+        slope=1
+        marker=LCDM_ZOOM_EARLY_VERIFIED
+        partner=$base/runs/peak_dual_series_1776625
+        (cd "$partner";grep -Fxq DUAL_SERIES_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 full.sha256)
+        /home/kjhan/miniconda3/bin/python -IsB - "$partner" "$target" <<'PYTHON'
+import json,sys,math,h5py
+from pathlib import Path
+folder=Path(sys.argv[1])
+target=float(sys.argv[2])
+report=json.loads((folder/'summary.json').read_text())
+assert report['checkpoint_step']==8
+with h5py.File(folder/'output_00001/data_00001.h5') as f:
+    hdr=f['header'].attrs
+    assert hdr['nstep_coarse'].item()==8
+    for epoch in (hdr['aexp'].item(),report['aexp'][7]):
+        assert math.isclose(epoch,target,rel_tol=1.e-11,abs_tol=0)
+PYTHON
+        grep -Eq '^[[:space:]]*slope_type=1$' "$partner/effective.nml"
+        ;;
+    *) exit 2 ;;
+esac
 cd "$root"
 mkdir claimed
 test "$SLURM_NTASKS" = 8
@@ -28,7 +59,7 @@ free=$(df -B1 --output=avail . | tail -1)
 ((free > budget))
 (cd "$prior"; grep -Fxq "L14_FIRST_STEP_VERIFIED l" COMPLETE; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 cmp "$prior/effective.nml" <(git -C "$repo" show "$rev:provenance/results/peak_pilot_l14_1775743_l/effective.nml")
-sed -e 's/^  nstepmax=1$/  nstepmax=160\n  aexp_step_limit=0.025/' -e "s/^  aout=1.1$/  match_aout=.true.\n  aout=$target/" "$prior/effective.nml" | cmp - effective.nml
+sed -e "s/^  nstepmax=1$/  nstepmax=$steps\n  aexp_step_limit=$limit/" -e "s/^  slope_type=2$/  slope_type=$slope/" -e "s/^  aout=1.1$/  match_aout=.true.\n  aout=$target/" "$prior/effective.nml" | cmp - effective.nml
 grep -Fxq "  aout=$target" effective.nml
 cp "$prior"/{ramses_final3d,registration.json,matched.json} .
 cp "$prior/summary.json" first_step.json
@@ -38,8 +69,11 @@ for name in ic{8..14} ssp; do ln -s "$prior/$name" .; done
 for name in peak_zoom_lepoch lcdm_g434_metal_pair; do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
-echo "Compact LCDM L14 zoom to z~49 $root/effective.nml nstepmax=160 noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9. One 16-22 GiB dump, no backups, budget=$budget free=$free" > output_policy.txt
+echo "Compact LCDM L14 zoom $root/effective.nml nstepmax=$steps noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9. One 16-22 GiB dump, no backups, budget=$budget free=$free" > output_policy.txt
 sha256sum job.sbatch revision.txt executable_revision.txt ramses_final3d effective.nml output_policy.txt *.json *.py ic*/ic_* ssp/* "$prior/inputs.sha256" > inputs.sha256
+if [[ -n ${partner:-} && $marker == LCDM_ZOOM_EARLY_VERIFIED ]];then
+    sha256sum "$partner"/{summary.json,full.sha256,effective.nml} >> inputs.sha256
+fi
 py=/home/kjhan/miniconda3/bin/python
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE
@@ -70,4 +104,4 @@ env -u LD_LIBRARY_PATH "$py" -sB peak_zoom_lepoch.py "$target" > summary.json
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . | cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revision.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
-echo LCDM_ZOOM_EPOCH_VERIFIED > COMPLETE
+echo "$marker" > COMPLETE
