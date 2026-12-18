@@ -38,7 +38,8 @@ def statistics(q, n):
 interval = sys.argv[1]
 epochs = (.01046884562391525, .01151114804179476, .01501900754072518)
 lcdm = interval == "early_lcdm"
-expected = dict(early=epochs[:2], early_lcdm=epochs[:2], late=epochs[1:])[interval]
+uniform = interval == "early_uniform"
+expected = dict(early_uniform=epochs[:2], early=epochs[:2], early_lcdm=epochs[:2], late=epochs[1:])[interval]
 mask, geometry = refmap(Path("mask"))
 if lcdm:
     other, registration = refmap(Path("lmask"))
@@ -49,7 +50,7 @@ assert mask.sum() == 15116 and N == 256
 reference = np.loadtxt("direct.tsv")
 report = dict(interval=interval, mask_cells=int(mask.sum()), grid=N)
 changes, modes = [], []
-for i, model in enumerate(("Q","L" if lcdm else "N")):
+for i, model in enumerate(("Q","U" if uniform else "L" if lcdm else "N")):
     start, a = snapshot_density(sys.argv[2+2*i])
     end, b = snapshot_density(sys.argv[3+2*i])
     np.testing.assert_allclose([a["aexp"], b["aexp"]], expected, rtol=1e-11, atol=0)
@@ -61,7 +62,12 @@ for i, model in enumerate(("Q","L" if lcdm else "N")):
                                [.315 if model == "L" else .0493017,.0493017,25.,67.36], rtol=1e-6)
     ratio = b["gas_mass_code"]/a["gas_mass_code"]
     growth = ratio*(1+end[mask].mean())/(1+start[mask].mean())-1
-    if interval != "late":
+    if model == "U":
+        headers = json.loads(Path("gravity.json").read_text())["snapshots"]
+        for h, reference_h in zip((a,b),headers):
+            for key in h:
+                np.testing.assert_allclose(h[key],reference_h[key],atol=0,rtol=1e-12)
+    elif interval != "late":
         np.testing.assert_allclose(growth, reference[0,8 if model == "L" else 6+i], atol=2e-14, rtol=1e-9)
     elif not i:
         np.testing.assert_allclose(growth, np.loadtxt("later.tsv")[0,4], atol=2e-14, rtol=1e-9)
@@ -133,6 +139,25 @@ for mass in (1e9,1e10,1e11):
         np.testing.assert_allclose(short["difference_rms"]**2+low, full["difference_rms"]**2,
                                    rtol=1e-10, atol=0)
         rows.append(dict(rows[-2], region="box_no_fundamental", **short))
+if uniform:
+    # Use the same zoom field in both differences and compare like regions.
+    baseline = json.loads(Path("force_pair.json").read_text())
+    assert baseline["interval"] == "early"
+    for mass, regions in report["regions"].items():
+        for name, value in regions.items():
+            old = baseline["regions"][mass][name]
+            assert value["cells"] == old["cells"]
+            if value["cells"]:
+                np.testing.assert_allclose(value["q_rms"],old["q_rms"],rtol=1e-10,atol=0)
+                value["mesh_over_gravity_rms"] = value["difference_rms"]/old["difference_rms"]
+    with open("force_pair.csv") as f:
+        previous = list(csv.DictReader(f))
+    assert len(previous) == len(rows)
+    for row, prior in zip(rows,previous):
+        for key in ("mass_msun","samples","region"):
+            assert str(row[key]) == prior[key]
+        np.testing.assert_allclose(row["q_rms"], float(prior["q_rms"]), rtol=1e-10, atol=0)
+        row["mesh_over_gravity_rms"] = row["difference_rms"]/float(prior["difference_rms"])
 with open("scales.csv","x") as dest:
     writer = csv.DictWriter(dest, fieldnames=rows[0])
     writer.writeheader()

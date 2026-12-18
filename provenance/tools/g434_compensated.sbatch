@@ -28,6 +28,12 @@ git -C "$repo" show "$rev:provenance/results/g434_growth_pair_1774920/growth.tsv
 git -C "$repo" show "$rev:provenance/results/g434_initial_transport_1774599/translations.tsv" > later.tsv
 case "$2" in
     early) items=(1764616:00003 1765622:00004 1765503:00001 1766352:00002);;
+    early_uniform)
+        items=(1764616:00003 1765622:00004)
+        prior=provenance/results/g434_compensated_1775815
+        git -C "$repo" show "$rev:$prior/summary.json" > force_pair.json
+        git -C "$repo" show "$rev:$prior/scales.csv" > force_pair.csv
+        sha256sum force_pair.json force_pair.csv >> inputs.sha256;;
     early_lcdm)
         items=(1764616:00003 1765622:00004 1765207:L 1765633:L)
         ln -s "$base/initial_conditions/lcdm_g434_enclosing_z99_1746560/ics/level_008/ic_refmap" lmask
@@ -56,6 +62,21 @@ for item in "${items[@]}";do
     args+=("$dir/$file")
     summaries+=("$dir/summary.json")
 done
+if [[ $2 == early_uniform ]];then
+    [[ $3 =~ ^[0-9]+$ ]]
+    uniform=$base/runs/g434_uniform_pair_$3
+    (cd "$uniform";grep -Fxq G434_UNIFORM_PAIR_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    sha256sum "$uniform"/{artifacts.sha256,inputs.sha256} >> inputs.sha256
+    for id in 1764616 1765622;do
+        zoom=$base/runs/qumond_g434_sources_$id
+        for field in ramses_final3d ic8/ic_{deltab,velbx,velby,velbz,pvar_00001,pvar_00002,pvar_00003};do
+            cmp "$zoom/$field" "$uniform/$field"
+        done
+    done
+    cp "$uniform/summary.json" gravity.json
+    args+=("$uniform/output_00001/data_00001.h5" "$uniform/output_00002/data_00002.h5")
+fi
 git -C "$repo" archive "$rev" -- provenance/tools/{g434_compensated,qumond_g434_sources,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar -xf -
 sha256sum direct.tsv later.tsv job.sbatch revision.txt provenance/tools/*.py tests/*.py >> inputs.sha256
 sha256sum --strict --status -c inputs.sha256
@@ -63,7 +84,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python=(env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$PWD/tests" /home/kjhan/miniconda3/bin/python -sB)
 if [[ $2 == early_lcdm ]];then
     echo '{"comparison":"different matter content, expansion and ICs"}' > gravity.json
-else
+elif [[ $2 != early_uniform ]];then
     "${python[@]}" provenance/tools/qumond_g434_sources.py compare-gravity "${summaries[3]}" "${summaries[1]}" > gravity.json
 fi
 "${python[@]}" provenance/tools/g434_compensated.py "$2" "${args[@]}" > summary.json
