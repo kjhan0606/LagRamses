@@ -24,5 +24,13 @@ sha256sum job.sbatch revision.txt analysis.py merged_audit.csv > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -IsB analysis.py
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 analysis.py inventory.json > artifacts.sha256
+shopt -s nullglob
+images=(*_dr9_r.fits)
+if (( ${#images[@]} )); then
+    sha256sum "${images[@]}" > images.sha256
+    sha256sum --strict --status -c images.sha256
+else
+    : > images.sha256
+fi
+sha256sum job.sbatch revision.txt inputs.sha256 analysis.py inventory.json images.sha256 > artifacts.sha256
 echo DR9_R_INVENTORY_COMPLETE > COMPLETE
