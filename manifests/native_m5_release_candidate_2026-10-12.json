@@ -3185,7 +3185,73 @@
         "substep29_clean_continuation": {
         "quadratic_dual_continuation": {
           "resolved_hii_followup": {
-            "status": "RECOVERING_REQUIRED_ACTUAL_DUSTY_STELLAR_BIRTH_CHECKPOINT",
+            "submitted_refined_restart": {
+              "status": "ACTUAL_BIRTH_CHECKPOINT_RECOVERED_AND_LOCAL_LEVEL8_RESTART_SUBMITTED",
+              "recovery_job": 1772461,
+              "recovery_exit_code": "0:0",
+              "recovery_elapsed": "02:12:52",
+              "actual_birth": {
+                "status": "HII_ACTUAL_DUSTY_BIRTH_CHECKPOINT_READY",
+                "time_myr": 0.004173959248369046,
+                "birth_time_myr": 0.004173959248369046,
+                "particle_position": [
+                  24.75,
+                  23.25,
+                  20.25
+                ],
+                "checkpoint": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-birth-restart-VM5H8tFy/evolution/output_00002",
+                "retain_for_level8_restart": true
+              },
+              "birth_ready": {
+                "path": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-birth-restart-VM5H8tFy/birth-ready.json",
+                "sha256": "4a0f503886f52faa52e041c5cf8471e6c91b6f5ad0bcc08f167d7fda07a0e9e3"
+              },
+              "syntax_job": 498490,
+              "source_commit": "b22d0be3f7e9266b85d58a755d5e5370abbb149f",
+              "design": {
+                "purpose": "Resolve H II morphology around the actual formed dusty stellar SSP, using a conservative local AMR refinement restart.",
+                "source_commit": "b22d0be3f7e9266b85d58a755d5e5370abbb149f",
+                "checkpoint": "/gpfs/kjhan/LRD_JWST/.hii-live-dust-birth-restart-VM5H8tFy/evolution/output_00002",
+                "checkpoint_time_myr": 0.004173959248369046,
+                "star_id": 1,
+                "star_birth_time_myr": 0.004173959248369046,
+                "star_position_pc": [
+                  24.75,
+                  23.25,
+                  20.25
+                ],
+                "final_star_age_myr": 0.012,
+                "output_times_myr": [
+                  0.008,
+                  0.016173959248369046
+                ],
+                "output_count": 2,
+                "box_pc": 48,
+                "finest_dx_pc": 0.1875,
+                "refinement_diameters_pc": {
+                  "5": 8,
+                  "6": 5,
+                  "7": 3
+                },
+                "runtime": "M5 auto CUDA/OpenMP, CHIMES CPU, unchanged live dust and reduced c 0.01",
+                "retention": "The actual stellar birth checkpoint is required until this successor is verified.",
+                "birth_ready_sha256": "4a0f503886f52faa52e041c5cf8471e6c91b6f5ad0bcc08f167d7fda07a0e9e3"
+              },
+              "namelist": {
+                "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-live-m5-tCBC5j8A/effective.nml",
+                "sha256": "643444a630ad47ba04da767c777ba266d2c4cae78267c4e90873e61d8955de38"
+              },
+              "launch_inventory": {
+                "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-live-m5-tCBC5j8A/launch.sha256",
+                "sha256": "437cbc44a3c7ced591d18498dda053ba3338fa9a193d30c45b9010f1a58fcf6d"
+              },
+              "checkpoint_inventory": {
+                "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-live-m5-tCBC5j8A/checkpoint.sha256",
+                "sha256": "87856841872aaff18ca7d48c73c39c2f03ec121c214062ed531910cbeab2234a"
+              },
+              "launch_note": "Namelist refinement array indices use level-relative entries (1,2,3,4), which read_params maps to physical levels 4,5,6,7. Two time outputs are explicitly scheduled; the source birth checkpoint is retained. The ready status applies to recovered birth and submission, not completion of the refined evolution."
+            },
+            "status": "ACTUAL_DUSTY_BIRTH_CHECKPOINT_READY_REFINED_RESTART_RUNNING",
             "previous_dusty_source_failure": {
               "state": "FAILED_OLD_SOURCE_MATERIAL_PREPARATION",
               "grammar_job": 1769175,
