@@ -11,6 +11,8 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
+model=${2:-lcdm}
+[[ $model == lcdm || $model == qumond ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_ledger_build.sbatch")
 ref=$base/builds/peak_reflux_1780581
 stage=$base/builds/peak_eint_stage_1779989
@@ -27,10 +29,10 @@ module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/co
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 mpiifx --version > compiler.txt
 cmp compiler.txt "$ref/compiler.txt"
-/home/kjhan/miniconda3/bin/python3 -IsB - "$ref" "$stage" > build.log 2>&1 <<'PY'
+/home/kjhan/miniconda3/bin/python3 -IsB - "$ref" "$stage" "$model" > build.log 2>&1 <<'PY'
 from pathlib import Path
 import shlex, subprocess, sys
-ref,stage=map(Path,sys.argv[1:])
+ref,stage=map(Path,sys.argv[1:3])
 w=(ref/"wrapper.f90").read_text().split("  integer,save::seen")[0]
 assert "call unsplit" not in w
 w=w.replace("  implicit none","  use peak_ledger, only: ledger_faces\n  implicit none")
@@ -45,6 +47,14 @@ s=s.replace("call peak_eint_stage(ilevel,1)","call ledger_check(ilevel)\n     ca
 s=s.replace("ilevel/=8.or.levelmin/=8.or.nlevelmax/=8","ilevel<8.or.ilevel>14.or.levelmin/=8.or.nlevelmax/=15")
 s=s.replace("if(son(c)/=0.or.min(uold","if(son(c)/=0)cycle\n        if(min(uold")
 assert "nlevelmax/=8" not in s and s.count("call ledger_check")==1 and "if(min(uold" in s
+if sys.argv[3]=="qumond":
+    assert s.count("nlevelmax/=15")==1
+    s=s.replace("nlevelmax/=15", "nlevelmax/=14")
+    s=s.replace("call peak_eint_stage(ilevel,0)", """if(.not.qh_evolve.or..not.use_mond)error stop 'expected composite QUMOND'
+     call peak_eint_stage(ilevel,0)""")
+    token="call qumond_evolution_end()"
+    assert s.count(token)==1
+    s=s.replace(token, token+"\n  if(qh_evolve.and.ilevel==levelmin)call peak_eint_stage(ilevel,6)")
 Path("instrumented.f90").write_text(s)
 k,it,w,link=[shlex.split(line) for line in (ref/"build.log").read_text().splitlines() if line.startswith(("ifx ","mpiifx "))]
 flags=shlex.split((stage/"build.log").read_text().splitlines()[0])
@@ -56,4 +66,4 @@ for cmd in [k,it,w[:w.index("-c")]+["-c","ledger.f90"],w,flags,link]:
 PY
 grep -aFq AMR_LEDGER ramses_final3d
 sha256sum job.sbatch revision.txt compiler.txt build.log *.f90 *.o ramses_final3d "$ref/artifacts.sha256" "$stage/artifacts.sha256" > artifacts.sha256
-echo LEDGER_BUILD_VERIFIED > COMPLETE
+if [[ $model == qumond ]];then echo Q_LEDGER_BUILD_VERIFIED > COMPLETE;else echo LEDGER_BUILD_VERIFIED > COMPLETE;fi

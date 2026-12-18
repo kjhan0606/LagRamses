@@ -9,9 +9,9 @@ owner = np.dtype([("xyz", "<i4", 3), ("count", "<i4"), ("state", "<f8", 18),
                   ("residual", "<f8", 18), ("scale", "<f8", 18)])
 
 
-def read(prefix, lev, dtype):
+def read(prefix, lev, dtype, ranks_total=8):
     rows, ranks = [], []
-    for rank in range(1, 9):
+    for rank in range(1, ranks_total+1):
         path = Path(f"{prefix}.{lev:02}.{rank:02}")
         assert path.stat().st_size % dtype.itemsize == 0
         rows.append(np.fromfile(path, dtype))
@@ -23,9 +23,9 @@ def index(rows, level):
     return np.ravel_multi_index(rows["xyz"].T, (2**level,)*3)
 
 
-def audit(lev):
-    src, senders = read("sent", lev, sent)
-    dst, receivers = read("owner", lev-1, owner)
+def audit(lev, ranks_total=8):
+    src, senders = read("sent", lev, sent, ranks_total)
+    dst, receivers = read("owner", lev-1, owner, ranks_total)
     x, y = index(src, lev-1), index(dst, lev-1)
     assert len(np.unique(y)) == len(y) > 0
     order = y.argsort()

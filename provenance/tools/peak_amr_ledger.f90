@@ -106,7 +106,19 @@ contains
   subroutine ledger_check(lev)
     integer :: lev,i,b,c,g,n
     real(dp) :: residual(18),bound(18),state(18),mins(3)
-    if(seen/=active(lev)%ngrid.or.seen==0)error stop 'incomplete level'
+    character(64) :: path
+    if(seen/=active(lev)%ngrid)error stop 'incomplete level'
+    if(seen==0)then
+       if(allocated(delta))error stop 'stale ledger'
+       write(path,'("sent.",I2.2,".",I2.2)')lev,myid
+       open(newunit=sender,file=path,form='unformatted',access='stream',status='new')
+       close(sender)
+       write(path,'("owner.",I2.2,".",I2.2)')lev,myid
+       open(newunit=owner,file=path,form='unformatted',access='stream',status='new')
+       close(owner)
+       write(*,'(A,2(1X,I0))')'AMR_EMPTY',myid,lev
+       return
+    endif
     mins=huge(1.d0);n=0
     do i=1,seen
        g=active(lev)%igrid(i)
