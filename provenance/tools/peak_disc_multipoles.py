@@ -28,7 +28,7 @@ def gradient(r, mu, q, order):
             z*np.einsum("ijk,ik->ij", integrand, coeff/den))
 
 
-def solve(radius, q, lmax, order):
+def solve(radius, q, lmax, order, gradient=gradient):
     mu, w = nodes(order)
     x, wx = nodes(order)
     ell = np.arange(2, lmax+1, 2)[:, None]
@@ -56,40 +56,41 @@ def solve(radius, q, lmax, order):
     return direct, linear, projected(nu, algebraic), algebraic
 
 
-data = np.genfromtxt("curves.tsv", delimiter="\t", names=True)
-levels = [data[data["level"] == l] for l in (19, 20, 21)]
-assert all(len(v)==6 for v in levels)
-with open("comparison.tsv", "x") as out:
-    writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-    writer.writerow("kpc vN vQ algebraic_v linear_error quad_change trunc_change err19 err20 err21".split())
-    for i, radius in enumerate(levels[-1]["radius_kpc"]):
-        for v in levels:
-            assert v["radius_kpc"][i] == radius
-        _, _, spherical, expected = solve(radius, 1., 24, 64)
-        np.testing.assert_allclose(spherical, expected, rtol=1e-10)
-        _, _, low, _ = solve(radius, .25, 64, 144)
-        _, _, mid, _ = solve(radius, .25, 128, 144)
-        gn, linear, gq, alg = solve(radius, .25, 128, 192)
-        vn, vq, va = np.sqrt(radius*np.array([gn, gq, alg]))
-        np.testing.assert_allclose(vn, levels[-1]["Newton_ref_kms"][i], rtol=1e-10)
-        np.testing.assert_allclose(linear, gn, rtol=1e-8)
-        np.testing.assert_allclose(mid, gq, rtol=1e-7)
-        writer.writerow([radius, vn, vq, va, linear/gn-1, np.sqrt(mid/gq)-1, np.sqrt(low/mid)-1,
-                         *[v["QUMOND_kms"][i]/vq-1 for v in levels]])
+if __name__ == "__main__":
+    data = np.genfromtxt("curves.tsv", delimiter="\t", names=True)
+    levels = [data[data["level"] == l] for l in (19, 20, 21)]
+    assert all(len(v)==6 for v in levels)
+    with open("comparison.tsv", "x") as out:
+        writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+        writer.writerow("kpc vN vQ algebraic_v linear_error quad_change trunc_change err19 err20 err21".split())
+        for i, radius in enumerate(levels[-1]["radius_kpc"]):
+            for v in levels:
+                assert v["radius_kpc"][i] == radius
+            _, _, spherical, expected = solve(radius, 1., 24, 64)
+            np.testing.assert_allclose(spherical, expected, rtol=1e-10)
+            _, _, low, _ = solve(radius, .25, 64, 144)
+            _, _, mid, _ = solve(radius, .25, 128, 144)
+            gn, linear, gq, alg = solve(radius, .25, 128, 192)
+            vn, vq, va = np.sqrt(radius*np.array([gn, gq, alg]))
+            np.testing.assert_allclose(vn, levels[-1]["Newton_ref_kms"][i], rtol=1e-10)
+            np.testing.assert_allclose(linear, gn, rtol=1e-8)
+            np.testing.assert_allclose(mid, gq, rtol=1e-7)
+            writer.writerow([radius, vn, vq, va, linear/gn-1, np.sqrt(mid/gq)-1, np.sqrt(low/mid)-1,
+                             *[v["QUMOND_kms"][i]/vq-1 for v in levels]])
 
-table = np.genfromtxt("comparison.tsv", names=True)
-r = table["kpc"][-3:]
-np.testing.assert_allclose(r, [1.77, 2.18, 2.57])
-x = np.log10(r)
-f = (x[1]-x[0])/(x[2]-x[0])
-weights = np.array([f-1, 1., -f])
-np.testing.assert_allclose([weights.sum(), weights@x], 0., atol=1e-14)
-with open("shape.tsv", "x") as out:
-    writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-    writer.writerow(["method", "contrast_dex", "offset_dex"])
-    reference = weights@np.log10(table["vQ"][-3:]**2/r)
-    for method, v in [("isolated128", table["vQ"]), ("isolated64", table["vQ"]*(1+table["trunc_change"])),
-                      ("algebraic", table["algebraic_v"]),
-                      *[(f"L{l}", d["QUMOND_kms"]) for l, d in zip((19, 20, 21), levels, strict=True)]]:
-        contrast = weights@np.log10(v[-3:]**2/r)
-        writer.writerow([method, contrast, contrast-reference])
+    table = np.genfromtxt("comparison.tsv", names=True)
+    r = table["kpc"][-3:]
+    np.testing.assert_allclose(r, [1.77, 2.18, 2.57])
+    x = np.log10(r)
+    f = (x[1]-x[0])/(x[2]-x[0])
+    weights = np.array([f-1, 1., -f])
+    np.testing.assert_allclose([weights.sum(), weights@x], 0., atol=1e-14)
+    with open("shape.tsv", "x") as out:
+        writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+        writer.writerow(["method", "contrast_dex", "offset_dex"])
+        reference = weights@np.log10(table["vQ"][-3:]**2/r)
+        for method, v in [("isolated128", table["vQ"]), ("isolated64", table["vQ"]*(1+table["trunc_change"])),
+                          ("algebraic", table["algebraic_v"]),
+                          *[(f"L{l}", d["QUMOND_kms"]) for l, d in zip((19, 20, 21), levels, strict=True)]]:
+            contrast = weights@np.log10(v[-3:]**2/r)
+            writer.writerow([method, contrast, contrast-reference])
