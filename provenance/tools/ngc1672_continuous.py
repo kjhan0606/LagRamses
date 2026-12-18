@@ -30,6 +30,45 @@ assert dark.shape==(N+1,N+1,3) and dark.min()>0
 dm=np.log(hi/lo)/N
 dc_step=.22*np.log(10)/N
 eps=2*(2*dm**2+9*dc_step**2)/(8*np.log(10))+1e-12
+def refine(b,vq,vh):
+    # Both enclosed dark mass and speed increase along each coordinate.
+    # Corner values enclose every speed in each parameter rectangle.
+    def evaluate(x,y):
+        mass=lo*np.exp(x*dm)
+        radius,con=halo_structure(mass,-.11+.22*y/N)
+        dark=dm_v2(R,mass[:,None],radius[:,None],con[:,None])
+        return np.sqrt(b*factor+dark),mass,con
+    def distance(low,high):
+        return np.maximum(0,np.maximum(low-vq,vq-high)).max(axis=-1)
+    assert (np.diff(vh,axis=0)>0).all() and (np.diff(vh,axis=1)>0).all()
+    bounds=distance(vh[:-1,:-1],vh[1:,1:])
+    best=abs(vh-vq).max(axis=2)
+    i,j=np.unravel_index(best.argmin(),best.shape)
+    upper=float(best[i,j])
+    solution=vh[i,j],float(m[i,0,0]),float(c[i,j,0])
+    x,y=np.nonzero(bounds<=upper+1e-9)
+    width=1.
+    for _ in range(20):
+        assert 0<len(x)<1000000
+        v,ms,cs=evaluate(x+width/2,y+width/2)
+        e=np.max(abs(v-vq),axis=1)
+        k=e.argmin()
+        if e[k]<upper:
+            upper=float(e[k])
+            solution=v[k],float(ms[k]),float(cs[k])
+        l=evaluate(x,y)[0]
+        h=evaluate(x+width,y+width)[0]
+        d=distance(l,h)
+        lower=max(0.,float(d.min())-1e-9)
+        assert lower<=upper
+        if upper-lower<.001:
+            return lower,upper,solution
+        width/=2
+        keep=d<=upper+1e-9
+        x=np.concatenate([x[keep]+width*i for i in (0,0,1,1)])
+        y=np.concatenate([y[keep]+width*j for j in (0,1,0,1)])
+    raise RuntimeError('Speed interval unresolved')
+
 geometry=['phangs_geometry','hi_geometry','infrared_geometry']
 cases=['measured','all','120','152','184']
 report=dict(mass_range_msun=[lo,hi],contrast_interpolation_bound_dex=eps,groups={})
@@ -55,21 +94,17 @@ for g in geometry:
                 np.testing.assert_array_equal(data[case,ds,off],[b,q])
             vq=np.sqrt(q*factor)
             vh=np.sqrt(b*factor+dark)
-            delta=vq-vh
             gap=(np.log10(q)@w)-(np.log10(b+dark/factor)@w)
             np.testing.assert_allclose(2*(np.log10(vq/vh)@w),gap,atol=1e-13)
-            # A mass and concentration that approach all three absolute speeds.
-            err=np.max(abs(delta),axis=2)
-            i,j=np.unravel_index(err.argmin(),err.shape)
-            # Half a mesh interval to the nearest point on each axis.
-            speed_bound=float(vh.max())*(1.22*dm+2*dc_step)/4
+            vmin,vmax,(selected,mass,con)=refine(b,vq,vh)
+            np.testing.assert_allclose(np.max(abs(vq-selected)),vmax,atol=1e-10)
             row=dict(geometry=g,grid=grid,case=case,q_contrast=float(np.log10(q)@w),
                 nfw_min=float(np.log10(q)@w-gap.max()),nfw_max=float(np.log10(q)@w-gap.min()),
                 min_gap=float(gap.min()),max_gap=float(gap.max()),
                 min_gap_lower=float(gap.min()-eps),max_gap_upper=float(gap.max()+eps),
-                speed_lower_kms=max(0.,float(err[i,j])-speed_bound),speed_upper_kms=float(err[i,j]),
-                m200_msun=float(m[i,0,0]),c200=float(c[i,j,0]),
-                **{f'{name}_{r}_kms':float(value) for name,array in [('q',vq),('halo',vh[i,j])]
+                speed_lower_kms=vmin,speed_upper_kms=vmax,
+                m200_msun=mass,c200=con,
+                **{f'{name}_{r}_kms':float(value) for name,array in [('q',vq),('halo',selected)]
                    for r,value in zip(angles,array)})
             rows.append(row)
             group.append(row)
