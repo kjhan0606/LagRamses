@@ -1,0 +1,10 @@
+{
+  "epoch": 8.0,
+  "stars": 73.0,
+  "sinks": 1.0,
+  "regrids": 4,
+  "max_residual": 9.926229596706268e-10,
+  "max_balance": 1.493420537418195e-16,
+  "max_remap_error": 2.194190721786884e-16,
+  "leaves": 1065.0
+}
