@@ -1,0 +1,22 @@
+ Used memory:   3.7 Gb
+ Memory min/max:      1.8 /      3.7 Gb
+ Total running time:   397.3300     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ RAR_QUMOND_EVOLVE_BEGIN_V1         832  -28.2689181093057     
+  4.250000000000000E-002  -28.2689181093057                   16777216
+ Mesh structure
+ Level  1 has          1 grids (       0,       0,       0,)
+ Level  2 has          8 grids (       0,       0,       0,)
+ Level  3 has         64 grids (       0,       0,       0,)
+ Level  4 has        512 grids (       0,       0,       0,)
+ Level  5 has       4096 grids (       0,       0,       0,)
+ Level  6 has      32768 grids (       0,       0,       0,)
+ Level  7 has     262144 grids (       0,       0,       0,)
+ Level  8 has    2097152 grids (       0,       0,       0,)
+ Main step=    832 mcons=-6.66E-16 econs= 1.00E+00 epot= 0.00E+00 ekin= 3.31E-06 eint= 1.16E-09
+ Fine step=    832 t=-2.82689E+01 dt= 4.250E-02 a= 4.714E-02 mem=34.6%  0.0%
+slurmstepd-grammar062: error: *** STEP 1778805.0 ON grammar062 CANCELLED AT 2026-12-19T01:37:14 ***

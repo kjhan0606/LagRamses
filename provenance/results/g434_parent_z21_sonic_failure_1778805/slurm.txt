@@ -1,0 +1,5 @@
+JobID|JobName|State|Elapsed|ExitCode
+1778805|rar-q-parent-z21-sonic|FAILED|00:06:57|9:0
+1778805.batch|batch|FAILED|00:06:57|9:0
+1778805.0|ramses_final3d|CANCELLED by 10396|00:06:52|0:9
+1778818|rar-q-parent-z19-sonic|CANCELLED|00:00:00|0:0
