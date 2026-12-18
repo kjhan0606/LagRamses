@@ -69,7 +69,7 @@ if mode=='base':
     result = {m:measure(Path(m),m,4) for m in 'lqn'}
     result['q_minus_n'] = {k:compare(result['n'][k],result['q'][k]) for k in range(8,15)}
 else:
-    assert mode in ('l','q')
+    assert mode in ('l','q','n')
     a,b = measure(Path(mode),mode,4),measure(Path('tight'),mode,256)
     result = dict(base=a,tight=b,changes={k:compare(a[k],b[k]) for k in a})
 print(json.dumps(result,default=str,indent=2))

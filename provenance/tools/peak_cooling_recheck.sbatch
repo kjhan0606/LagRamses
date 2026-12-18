@@ -23,7 +23,7 @@ id=$3
 [[ $id =~ ^[0-9]+$ ]]
 case $model in
  l) anchor=$base/runs/peak_pilot_l14_1775743_l_match_1776256;log=run.log;;
- q) anchor=$base/runs/peak_pilot_l14_1775743_q;log=rank_0.log;;
+ q|n) anchor=$base/runs/peak_pilot_l14_1775743_$model;log=rank_0.log;;
  *) exit 2;;
 esac
 src=$base/runs/peak_cooling_${model}_$id

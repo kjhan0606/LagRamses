@@ -24,7 +24,7 @@ sha256sum measure.py times.json revision.txt job.sbatch > inputs.sha256
 mode=$2
 case $mode in
     base) models="l q n";;
-    l|q) models=$mode;;
+    l|q|n) models=$mode;;
     *) exit 2;;
 esac
 link_run(){

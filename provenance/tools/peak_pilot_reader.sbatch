@@ -45,9 +45,9 @@ else
 fi
 cool=${5:-off}
 if [[ $cool == tight ]];then
-    [[ $level == 14 && ( ( $model == l && $mode == match ) || ( $model == q && $mode == reader ) ) ]]
-    anchor=$base/runs/peak_pilot_l14_1775743_q
-    marker="L14_FIRST_STEP_VERIFIED q"
+    [[ $level == 14 && ( ( $model == l && $mode == match ) || ( ( $model == q || $model == n ) && $mode == reader ) ) ]]
+    anchor=$base/runs/peak_pilot_l14_1775743_$model
+    marker="L14_FIRST_STEP_VERIFIED $model"
     if [[ $model == l ]];then
         anchor=$base/runs/peak_pilot_l14_1775743_l_match_1776256
         marker=L14_MATCHED_STEP_VERIFIED
@@ -198,7 +198,8 @@ TIMEFORMAT='elapsed_seconds=%R'
 for f in rank_*.log; do if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT' "$f"; then exit 1; fi; done
 shopt -s nullglob
 outputs=(output_[0-9]*); backups=(backup_[0-9]*)
-test "${#outputs[@]}" = 0 && test "${#backups[@]}" = 0
+test "${#outputs[@]}" = 0
+test "${#backups[@]}" = 0
 env -u LD_LIBRARY_PATH "$py" -B qumond_g434_sources.py audit rank_0.log --expected-steps 1 --timestep-cap 0.01 --adaptive --registration registration.json > summary.json
 env -u LD_LIBRARY_PATH "$py" -B -c 'import json; p=json.load(open("summary.json")); assert abs(p["gas_mass"]-1.)<1e-5, p["gas_mass"]'
     if [[ $model == n ]]; then

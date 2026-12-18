@@ -6,7 +6,7 @@ import re
 import sys
 
 model, anchor = sys.argv[1:]
-assert model in ('l','q')
+assert model in ('l','q','n')
 lcdm = model == 'l'
 
 def measure(root, limit):
