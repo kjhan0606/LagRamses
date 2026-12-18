@@ -1,0 +1,3 @@
+ npart=     2097152 /     8000000  for PE=           3
+ *** DIAG rank=   3 godunov+sync lev= 8 eint_min= -1.165E-12 neg= 14879 d=  1.469E-01 v= -1.15E-04 -5.37E-05 -6.86E-05
+ *** DIAG rank=   3 godunov+sync lev= 8 eint_min= -2.121E-12 neg= 85129 d=  1.443E-01 v= -1.33E-04 -6.19E-05 -7.86E-05
