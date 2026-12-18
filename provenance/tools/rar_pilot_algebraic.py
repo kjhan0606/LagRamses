@@ -59,7 +59,7 @@ def project(name,case,r,B,Q,pairs,H,reference):
         np.testing.assert_allclose(z@z,independent,rtol=1e-9,atol=1e-14)
         # Each column uses a single halo assignment for every radius.
         G=np.asarray(H)
-        obs_q=np.array([p['observed_dex'] for p in pairs],pairs)-2*W@np.log10(Q)
+        obs_q=np.array([p['observed_dex'] for p in pairs])-2*W@np.log10(Q)
         def distance(X):
             X=np.asarray(X).reshape(len(d),-1)
             Y=(u[:,keep].T@X)/s[keep,None]
