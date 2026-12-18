@@ -1,0 +1,1 @@
+L14 QUMOND dual tracer first step z=99. /gpfs/kjhan/RAR_QUMOND/runs/peak_dual_l14_1776485/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. Budget 8 GiB free=183601010311168
