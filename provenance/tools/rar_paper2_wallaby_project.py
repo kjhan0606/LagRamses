@@ -61,7 +61,9 @@ def evaluate(records,mode,method):
                             ref=models[a,b,:n]
                             value=m.loglikelihood(obs,ref@proj.T,unit)
                             if method=="full":
-                                np.testing.assert_allclose(value[:5],m.loglikelihood(raw[:5],ref,cov),atol=1e-9)
+                                # Convert whitened densities back to the input measure.
+                                raw_log=value[:5]+np.linalg.slogdet(proj)[1]
+                                np.testing.assert_allclose(raw_log,m.loglikelihood(raw[:5],ref,cov),rtol=1e-12,atol=1e-9)
                             likelihood[p,a,truth,b]+=value
         logs+=logsumexp(likelihood,axis=-1)-np.log(n)
     assert np.isfinite(logs).all()
