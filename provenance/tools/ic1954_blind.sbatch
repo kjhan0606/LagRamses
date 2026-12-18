@@ -16,6 +16,7 @@ rev=${1:?Pass the full revision}
 mode=${2:-baseline}
 case "$mode" in
     baseline) options=() ;;
+    frame) options=(--stellar-frame) ;;
     angular) options=(--spatial --extension) ;;
     spatial) options=(--spatial) ;;
     extension) options=(--extension) ;;
@@ -45,7 +46,7 @@ sha256sum revision.txt mode.txt output_policy.txt job.sbatch "$inputs/"*.csv "$i
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 srun --ntasks=1 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/ic1954_blind.py \
     "$data" "$inputs" "$parent/light.json" "$data/dr3_co/ic1954_12m+7m+tp_co21_broad_mom0.fits" predictions "${options[@]}"
-if [[ $mode == extension ]]; then
+if [[ $mode == extension || $mode == frame ]]; then
     prior=provenance/results/ic1954_blind_1765710_1765715/force/predictions
     git -C "$repo" archive "$rev" "$prior" | tar -xf -
     for f in predictions.csv matching.csv report.json; do

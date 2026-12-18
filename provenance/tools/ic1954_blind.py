@@ -78,7 +78,7 @@ def record(key, model, radial, radii, index, offsets=(0., 0.)):
                 **pair_bends, **odd_bends)
 
 
-def force_fields(path, mesh, masses, radii, box_scale):
+def force_fields(path, mesh, masses, radii, box_scale, frame=None):
     source = dict(box_kpc=BOX_KPC, pixels_per_axis=SIZE, step_kpc=PITCH,
                   unit_density_g_cm3=UNIT_DENSITY, unit_length_cm=UNIT_LENGTH_CM,
                   exponential_heights_kpc=[.30, .20])
@@ -86,6 +86,23 @@ def force_fields(path, mesh, masses, radii, box_scale):
     density = density_reference(path, source, mesh, masses, box_scale=box_scale)
     fields = discrete_reference(density, 1 / mesh,
                                 A0_CGS * UNITS_TIME_S**2 / geometry["unit_length_cm"])
+    if frame is not None:
+        # The first column of the packed map is stellar. Restrict the
+        # vertical profiles to that component in the same mass integrator.
+        stellar=density_reference(path, dict(source,exponential_heights_kpc=[.30]),
+                                  mesh,masses,box_scale=box_scale)
+        factor=geometry["unit_length_cm"]/(100*UNITS_TIME_S**2)
+        assert stellar.min()>=0 and (density>=stellar).all()
+        for model,field in zip(("newton","qumond"),fields,strict=True):
+            def average(weight):
+                return np.einsum("ijkl,jkl->i",field[:2],weight)*factor/weight.sum()
+            star=average(stellar)
+            total=average(density)
+            gas=average(density-stellar)
+            np.testing.assert_allclose((star*masses[0]+gas*masses[1])/sum(masses),total,atol=1e-21,rtol=1e-9)
+            if model=="newton":
+                np.testing.assert_allclose(total,0,atol=1e-21)
+            frame[model]=(star,total,gas)
     return tuple(sample(field, radii, geometry) for field in fields)
 
 
@@ -100,7 +117,7 @@ def diagnostic_rows(key, model, angles, field, centre):
                            centre_x_ms2=float(centre[0]), centre_y_ms2=float(centre[1]))
 
 
-def run(root, inputs, parent, co_file, out, spatial, extension=False):
+def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_frame=False):
     result, = json.loads(parent.read_text())
     target, = (r for r in read(inputs / "targets.csv") if r["id"] == "J0331-51")
     photo, = (r for r in read(inputs / "photometry.csv") if r["object"] == "IC1954")
@@ -130,6 +147,7 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False):
     index = np.flatnonzero(common)
     rows, matched, diagnostics = [], [], []
     extra_rows = []
+    frames = []
     if extension:
         # Exploratory radial sampling, separate from the registered three-ring result.
         angular = np.arange(40., 137., 16.)
@@ -164,8 +182,24 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False):
             with TemporaryDirectory(dir=out) as scratch:
                 packed = Path(scratch) / "disc.dat.gz"
                 write_map(packed, stellar_grid, gas, size=SIZE, pitch=PITCH)
+                frame={} if stellar_frame else None
                 samples = force_fields(packed, mesh, (star_mass.sum(), gas.sum()),
-                                       angular * scale if extension else radii, box)
+                                       angular * scale if extension else radii, box,frame)
+            if stellar_frame:
+                for model,(field,centre_force) in zip(("newton","qumond"),samples,strict=True):
+                    for label,vec in zip(("origin","stellar","total","gas","raw"),
+                                         (centre_force,*frame[model],np.zeros(2)),strict=True):
+                        acc=relative(field,vec)[0]
+                        for j in index:
+                            a,b=acc[:,RAYS[:,j]].T
+                            inp=(a>0)&(b>0)
+                            matched=np.where(inp,abs(a-b)<=np.tanh(np.log(10)*.05/2)*(a+b),False)
+                            frames.append(dict(**key,model=model,frame=label,pair=int(j),
+                                ax=vec[0],ay=vec[1],outward=int((a<=0).sum()+(b<=0).sum()),
+                                match_005=int(matched.all()),match_003=int((inp&(abs(a-b)<=
+                                np.tanh(np.log(10)*.03/2)*(a+b))).all())))
+                write_csv(out / "frames.tmp",frames)
+                (out / "frames.tmp").replace(out / "frames.csv")
             if extension:
                 for model, (field, centre_force) in zip(("newton", "qumond"), samples, strict=True):
                     adjusted = relative(field, centre_force)[0]
@@ -220,6 +254,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for operand in ("root", "inputs", "parent", "co_file", "out"):
         parser.add_argument(operand, type=Path)
+    parser.add_argument("--stellar-frame",action="store_true")
     parser.add_argument("--spatial", action="store_true")
     parser.add_argument("--extension", action="store_true")
     run(**vars(parser.parse_args()))
