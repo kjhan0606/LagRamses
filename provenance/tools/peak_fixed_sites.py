@@ -18,11 +18,11 @@ def inward(velocity, xyz, offset):
     return np.sum(terms, axis=0)/6
 
 
-def evaluate(label, sites):
+def evaluate(label, sites, *, model=None):
     report = json.loads(Path(label, "summary.json").read_text())
     assert report["sites_xyz"] == sites.tolist() and report["leaves"] == N**3
     gas, (a, om, ob, box, h0, _) = read(label)
-    assert om > 2*ob if label == "lcdm" else abs(om-ob) < 1e-7
+    assert om > 2*ob if (model or label) == "lcdm" else abs(om-ob) < 1e-7
     gas = gas.reshape(N, N, N, 5)
     rho = gas[..., 0]
     contrast = rho[tuple(sites.T)]/rho.mean() - 1
