@@ -19,6 +19,13 @@ if "RAR_QUMOND_PUBLICATION_V1" in log or "RAR_EMPTY_PIC_GRAFIC_V1" in log:
 parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+",log)
 phases = ["before_stellar_transport","after_stellar_transport","before_cooling","after_cooling"]
 target = float(sys.argv[1]) if len(sys.argv)>1 else None
+# The fixed-epoch production check must reject negative internal energy before
+# cooling. The two-step mode is also used for diagnostic replays that
+# deliberately reproduce invalid states and therefore remains permissive.
+if target is not None:
+    for rank in range(8):
+        if "godunov+sync lev=" in Path(f"rank_{rank}.log").read_text():
+            raise ValueError(f"Negative pre-cooling internal energy on rank {rank}")
 steps = len(parts[1::2])//4
 if steps<2 or (target is None and steps!=2) or parts[1::2] != phases*steps:
     raise ValueError("Unexpected source calls")
