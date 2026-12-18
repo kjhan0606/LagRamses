@@ -80,3 +80,38 @@ for radius in (2,4):
                         q_parent_over_lcdm=(read("q")/g).tolist())
 print(json.dumps(dict(mode=mode, centre=centre.tolist(), metadata=meta, cdm_mass=dm_mass,
                       unit_ms2=unit, apertures=rows),allow_nan=False,indent=2))
+
+if sys.argv[2:] == ['fixed']:
+    from peak_uniform_force import forces
+    rhs = (delta-delta.mean())*(1.5*meta['omega_m']*meta['aexp']*meta['gas_mass_code'])
+    gn,gq,en,eq = forces(rhs,1.2e-10/unit)
+    def gradient(p):
+        return np.array([(np.roll(p,1,i)-np.roll(p,-1,i))*n/2 for i in range(3)])
+    assert np.linalg.norm(gn-gradient(gas))<1e-10*np.linalg.norm(gn)
+    gl = gradient(total)
+    report = {}
+    for r in (2,4):
+        off = np.indices((2*r+1,)*3).reshape(3,-1)-r
+        off = off[:,(off**2).sum(axis=0)<=r*r]
+        ix = (slice(None),)+tuple((centre[:,None]+off)%n)
+        def local(x):
+            y = x[ix]*unit
+            return y-y.mean(axis=1,keepdims=True)
+        b,l,q = map(local,(gn,gl,gq))
+        def magnitude(x):
+            return np.linalg.norm(x)/np.sqrt(x.shape[1])
+        np.testing.assert_allclose([magnitude(b),magnitude(l)],rows[r]['gas_total_ms2'],atol=0,rtol=1e-10)
+        scale = max(0.,(q*l).sum()/(l*l).sum())
+        ratio = magnitude(q)/magnitude(l)
+        cosine = (q*l).sum()/np.linalg.norm(q)/np.linalg.norm(l)
+        residual = magnitude(q-scale*l)/magnitude(q)
+        np.testing.assert_allclose(residual,np.sqrt(1-max(0.,cosine)**2),rtol=1e-10)
+        report[r] = dict(gas=magnitude(b),lcdm=magnitude(l),qumond=magnitude(q),
+                         ratio=ratio,cosine=cosine,scale=scale,residual=residual)
+        if mode=='parent':
+            pilot = list(csv.DictReader(open('pilot.tsv'),delimiter='\t'))
+            i, = [i for i,row in enumerate(pilot) if row['sample_signs']==target['site']]
+            old = np.load(f'pilot_{r}.npy',allow_pickle=False)[i]
+            np.testing.assert_allclose([ratio,cosine],old[[1,3]],rtol=1e-8,atol=0)
+    Path('fixed.json').write_text(json.dumps(dict(apertures=report,poisson_residuals=[en,eq]),
+                                             allow_nan=False,indent=2)+'\n')
