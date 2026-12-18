@@ -1,0 +1,133 @@
+{
+  "grid_level": 8,
+  "aexp": 0.0115111480417948,
+  "scope": "Instantaneous parent-grid peculiar flow. Positive compression is converging. The continuity estimate uses mass and momentum projected onto the parent grid.",
+  "models": {
+    "lcdm": {
+      "header": {
+        "aexp": 0.011511148041795236,
+        "omega_m": 0.3149999976158142,
+        "omega_b": 0.04930169880390167,
+        "h0": 67.36000061035156,
+        "box_mpc_h": 24.99999983590096
+      },
+      "parent_cell_physical_kpc": 1.668847288289646,
+      "shared_zoom_region": {
+        "cells": 15116,
+        "relative_density_mean": 1.0054515951408174,
+        "negative_peculiar_velocity_divergence": {
+          "volume_mean_myr_inverse": 0.00021241520966248475,
+          "mass_mean_myr_inverse": 0.00032745655765979297,
+          "mass_fraction_positive": 0.5687495460957099,
+          "rms_myr_inverse": 0.0019996672160131367
+        },
+        "eulerian_contrast_growth": {
+          "volume_mean_myr_inverse": 0.00020653860844673346,
+          "mass_mean_myr_inverse": 0.00032254191669321296,
+          "mass_fraction_positive": 0.5484708673038408,
+          "rms_myr_inverse": 0.0020417877542871347
+        }
+      },
+      "highest_density_one_percent": {
+        "cells": 152,
+        "relative_density_mean": 1.1681485185336182,
+        "negative_peculiar_velocity_divergence": {
+          "volume_mean_myr_inverse": 0.005013335370414422,
+          "mass_mean_myr_inverse": 0.005020191130996617,
+          "mass_fraction_positive": 1.0,
+          "rms_myr_inverse": 0.005075189562417619
+        },
+        "eulerian_contrast_growth": {
+          "volume_mean_myr_inverse": 0.005505209236216055,
+          "mass_mean_myr_inverse": 0.005513072969733404,
+          "mass_fraction_positive": 1.0,
+          "rms_myr_inverse": 0.005597179691644962
+        }
+      }
+    },
+    "qumond": {
+      "header": {
+        "aexp": 0.011511148041794756,
+        "omega_m": 0.04930169880390167,
+        "omega_b": 0.0493017,
+        "h0": 67.36000061035156,
+        "box_mpc_h": 24.99999983590096
+      },
+      "parent_cell_physical_kpc": 1.668847288289646,
+      "shared_zoom_region": {
+        "cells": 15116,
+        "relative_density_mean": 0.9992323585723686,
+        "negative_peculiar_velocity_divergence": {
+          "volume_mean_myr_inverse": -6.834656817297934e-05,
+          "mass_mean_myr_inverse": -6.834440933302944e-05,
+          "mass_fraction_positive": 0.0,
+          "rms_myr_inverse": 7.12851633824414e-05
+        },
+        "eulerian_contrast_growth": {
+          "volume_mean_myr_inverse": -6.829832707913276e-05,
+          "mass_mean_myr_inverse": -6.829617097327342e-05,
+          "mass_fraction_positive": 0.0,
+          "rms_myr_inverse": 7.123159123174161e-05
+        }
+      },
+      "highest_density_one_percent": {
+        "cells": 152,
+        "relative_density_mean": 0.9993465972805783,
+        "negative_peculiar_velocity_divergence": {
+          "volume_mean_myr_inverse": -4.88999382139043e-05,
+          "mass_mean_myr_inverse": -4.88999373406589e-05,
+          "mass_fraction_positive": 0.0,
+          "rms_myr_inverse": 4.890182812461764e-05
+        },
+        "eulerian_contrast_growth": {
+          "volume_mean_myr_inverse": -4.8871218720789825e-05,
+          "mass_mean_myr_inverse": -4.8871217846524437e-05,
+          "mass_fraction_positive": 0.0,
+          "rms_myr_inverse": 4.887310587048836e-05
+        }
+      }
+    },
+    "newton": {
+      "header": {
+        "aexp": 0.011511148041794756,
+        "omega_m": 0.04930169880390167,
+        "omega_b": 0.0493017,
+        "h0": 67.36000061035156,
+        "box_mpc_h": 24.99999983590096
+      },
+      "parent_cell_physical_kpc": 1.668847288289646,
+      "shared_zoom_region": {
+        "cells": 15116,
+        "relative_density_mean": 0.999562409000074,
+        "negative_peculiar_velocity_divergence": {
+          "volume_mean_myr_inverse": -5.375536051910308e-06,
+          "mass_mean_myr_inverse": -5.37553529544897e-06,
+          "mass_fraction_positive": 0.0,
+          "rms_myr_inverse": 5.3763926541145e-06
+        },
+        "eulerian_contrast_growth": {
+          "volume_mean_myr_inverse": -5.3732311461747825e-06,
+          "mass_mean_myr_inverse": -5.373230390564471e-06,
+          "mass_fraction_positive": 0.0,
+          "rms_myr_inverse": 5.374086188883859e-06
+        }
+      },
+      "highest_density_one_percent": {
+        "cells": 152,
+        "relative_density_mean": 0.9995799299077689,
+        "negative_peculiar_velocity_divergence": {
+          "volume_mean_myr_inverse": -5.165704734579477e-06,
+          "mass_mean_myr_inverse": -5.165704723989273e-06,
+          "mass_fraction_positive": 0.0,
+          "rms_myr_inverse": 5.16573508423328e-06
+        },
+        "eulerian_contrast_growth": {
+          "volume_mean_myr_inverse": -5.163622703208536e-06,
+          "mass_mean_myr_inverse": -5.1636226926207825e-06,
+          "mass_fraction_positive": 0.0,
+          "rms_myr_inverse": 5.163653026043081e-06
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "models": {
+    "Q": {
+      "headers": [
+        {
+          "aexp": 0.01046884562391525,
+          "omega_m": 0.04930169880390167,
+          "omega_b": 0.0493017,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 1.0000000242607923
+        },
+        {
+          "aexp": 0.011511148041794756,
+          "omega_m": 0.04930169880390167,
+          "omega_b": 0.0493017,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 1.000000024260792
+        }
+      ],
+      "start_code": 0.0009005961688449694,
+      "end_code": 0.0009002921997680988,
+      "growth": -0.0003375198422845489,
+      "gaining": 0
+    },
+    "N": {
+      "headers": [
+        {
+          "aexp": 0.01046884562391525,
+          "omega_m": 0.04930169880390167,
+          "omega_b": 0.0493017,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 1.0000000242607923
+        },
+        {
+          "aexp": 0.011511148041794756,
+          "omega_m": 0.04930169880390167,
+          "omega_b": 0.0493017,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 1.0000000242607923
+        }
+      ],
+      "start_code": 0.0009006249940762392,
+      "end_code": 0.0009005895698672997,
+      "growth": -3.9332917887716635e-05,
+      "gaining": 0
+    },
+    "L": {
+      "headers": [
+        {
+          "aexp": 0.010468845623915788,
+          "omega_m": 0.3149999976158142,
+          "omega_b": 0.04930169880390167,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 0.1565133307208441
+        },
+        {
+          "aexp": 0.011511148041795236,
+          "omega_m": 0.3149999976158142,
+          "omega_b": 0.04930169880390167,
+          "boxlen_ini": 24.99999983590096,
+          "h0": 67.36000061035156,
+          "gas_mass_code": 0.1565133307208441
+        }
+      ],
+      "start_code": 0.000141700659912033,
+      "end_code": 0.00014178473911065327,
+      "growth": 0.0005933578479624312,
+      "gaining": 7785
+    }
+  },
+  "cells": {
+    "QN": {
+      "correlation": 0.7389544972468738,
+      "opposite": 0,
+      "first_negative_second_positive": 0
+    },
+    "QL": {
+      "correlation": -0.20065204432780706,
+      "opposite": 7785,
+      "first_negative_second_positive": 7785
+    },
+    "NL": {
+      "correlation": -0.2064771976036799,
+      "opposite": 7785,
+      "first_negative_second_positive": 7785
+    }
+  },
+  "translated": {
+    "count": 511,
+    "distribution": {
+      "Q": {
+        "target": -0.0003375198422845489,
+        "lower": 0,
+        "positive": 257,
+        "quantiles": [
+          -0.00015049700486987686,
+          3.5364217747363726e-07,
+          0.00014920447195468562
+        ]
+      },
+      "N": {
+        "target": -3.9332917887716635e-05,
+        "lower": 0,
+        "positive": 255,
+        "quantiles": [
+          -2.697690254866948e-05,
+          -6.515503360910965e-08,
+          2.679287389007458e-05
+        ]
+      },
+      "L": {
+        "target": 0.0005933578479624312,
+        "lower": 310,
+        "positive": 242,
+        "quantiles": [
+          -0.004115782100984381,
+          -0.0001915714148543855,
+          0.003860710615763908
+        ]
+      },
+      "Q_minus_N": {
+        "target": -0.0002981869243968323,
+        "lower": 0,
+        "positive": 257,
+        "quantiles": [
+          -0.0001269025931911316,
+          5.125260892051541e-07,
+          0.00012338742388759818
+        ]
+      },
+      "Q_minus_L": {
+        "target": -0.0009308776902469801,
+        "lower": 181,
+        "positive": 271,
+        "quantiles": [
+          -0.003777680457472325,
+          0.00020158377431982505,
+          0.004064814834792022
+        ]
+      }
+    },
+    "pairs": {
+      "QN": {
+        "correlation": 0.9857781917220557,
+        "opposite": 14,
+        "first_negative_second_positive": 6
+      },
+      "QL": {
+        "correlation": 0.39013691455508615,
+        "opposite": 161,
+        "first_negative_second_positive": 73
+      },
+      "NL": {
+        "correlation": 0.41543139817915153,
+        "opposite": 161,
+        "first_negative_second_positive": 74
+      }
+    },
+    "initial_rate_vs_growth": {
+      "Q": {
+        "correlation": 0.985763910537028,
+        "opposite": 14,
+        "first_negative_second_positive": 8
+      },
+      "N": {
+        "correlation": 0.9999999795535791,
+        "opposite": 0,
+        "first_negative_second_positive": 0
+      },
+      "L": {
+        "correlation": 0.9999069755888839,
+        "opposite": 2,
+        "first_negative_second_positive": 1
+      }
+    }
+  },
+  "disjoint": {
+    "count": 509,
+    "distribution": {
+      "Q": {
+        "target": -0.0003375198422845489,
+        "lower": 0,
+        "positive": 257,
+        "quantiles": [
+          -0.00014711346830141868,
+          5.72246991304299e-07,
+          0.00014925964722610393
+        ]
+      },
+      "N": {
+        "target": -3.9332917887716635e-05,
+        "lower": 0,
+        "positive": 255,
+        "quantiles": [
+          -2.680389958296803e-05,
+          4.5436026526729947e-07,
+          2.6834286326783705e-05
+        ]
+      },
+      "L": {
+        "target": 0.0005933578479624312,
+        "lower": 308,
+        "positive": 242,
+        "quantiles": [
+          -0.004120900990014661,
+          -0.0001520036839151125,
+          0.0038677641932074445
+        ]
+      },
+      "Q_minus_N": {
+        "target": -0.0002981869243968323,
+        "lower": 0,
+        "positive": 257,
+        "quantiles": [
+          -0.00012595603560226377,
+          5.142229118700944e-07,
+          0.0001234547379672247
+        ]
+      },
+      "Q_minus_L": {
+        "target": -0.0009308776902469801,
+        "lower": 181,
+        "positive": 269,
+        "quantiles": [
+          -0.0037827348744275684,
+          0.00019695881745105016,
+          0.004071133657750089
+        ]
+      }
+    },
+    "pairs": {
+      "QN": {
+        "correlation": 0.9856329388840407,
+        "opposite": 14,
+        "first_negative_second_positive": 6
+      },
+      "QL": {
+        "correlation": 0.3882573708419484,
+        "opposite": 161,
+        "first_negative_second_positive": 73
+      },
+      "NL": {
+        "correlation": 0.4135779292599416,
+        "opposite": 161,
+        "first_negative_second_positive": 74
+      }
+    },
+    "initial_rate_vs_growth": {
+      "Q": {
+        "correlation": 0.9856184123379906,
+        "opposite": 14,
+        "first_negative_second_positive": 8
+      },
+      "N": {
+        "correlation": 0.9999999791661724,
+        "opposite": 0,
+        "first_negative_second_positive": 0
+      },
+      "L": {
+        "correlation": 0.9999072822802741,
+        "opposite": 2,
+        "first_negative_second_positive": 1
+      }
+    }
+  }
+}
