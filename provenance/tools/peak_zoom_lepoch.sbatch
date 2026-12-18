@@ -24,6 +24,20 @@ slope=2
 marker=LCDM_ZOOM_EPOCH_VERIFIED
 case ${2:-late} in
     late) ;;
+    segment)
+        [[ $3 =~ ^[0-9]+$ ]]
+        stage=$base/analysis/peak_zoom_sync_$3
+        (cd "$stage";grep -Fxq 'LCDM_TARGET_VERIFIED 160' COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        cmp "$stage/job.sbatch" <(git -C "$repo" show "$rev:provenance/tools/peak_zoom_sync.sbatch")
+        cmp "$stage/candidate.nml" "$root/effective.nml"
+        partner=$base/runs/peak_dual_segment_1777535
+        (cd "$partner";grep -Fxq DUAL_L14_SEGMENT_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 full.sha256)
+        target=$(cat "$stage/epoch.txt")
+        [[ $target =~ ^0[.]01[0-9]+$ ]]
+        limit=0.0025
+        slope=1
+        marker=LCDM_ZOOM_SEGMENT_VERIFIED
+        ;;
     early)
         target=0.01007596192292711
         limit=0.0009
@@ -73,6 +87,9 @@ echo "Compact LCDM L14 zoom $root/effective.nml nstepmax=$steps noutput=1 aout=$
 sha256sum job.sbatch revision.txt executable_revision.txt ramses_final3d effective.nml output_policy.txt *.json *.py ic*/ic_* ssp/* "$prior/inputs.sha256" > inputs.sha256
 if [[ -n ${partner:-} && $marker == LCDM_ZOOM_EARLY_VERIFIED ]];then
     sha256sum "$partner"/{summary.json,full.sha256,effective.nml} >> inputs.sha256
+fi
+if [[ $marker == LCDM_ZOOM_SEGMENT_VERIFIED ]];then
+    sha256sum "$stage"/{inputs.sha256,artifacts.sha256,summary.json} "$partner"/{summary.json,full.sha256} >> inputs.sha256
 fi
 py=/home/kjhan/miniconda3/bin/python
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
