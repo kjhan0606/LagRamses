@@ -23,8 +23,10 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 cp "$src"/{summary.json,run.log,output_policy.txt,inputs.sha256,effective.nml,ledger.json} .
 cp "$src/artifacts.sha256" original.sha256
-sha256sum --strict --status --ignore-missing -c original.sha256
+grep -E "  (summary.json|run.log|output_policy.txt|inputs.sha256|effective.nml|ledger.json)$" original.sha256 > copied.sha256
+test "$(wc -l < copied.sha256)" = 6
+sha256sum --strict --status -c copied.sha256
 git -C "$repo" show "$rev:provenance/tools/peak_mg_check.py" > check.py
 /home/kjhan/miniconda3/bin/python -IsB check.py > force.json
-sha256sum job.sbatch revision.txt summary.json run.log output_policy.txt inputs.sha256 effective.nml ledger.json original.sha256 check.py force.json > artifacts.sha256
+sha256sum job.sbatch revision.txt summary.json run.log output_policy.txt inputs.sha256 effective.nml ledger.json original.sha256 copied.sha256 check.py force.json > artifacts.sha256
 echo MG_FORCE_MEASURED > COMPLETE
