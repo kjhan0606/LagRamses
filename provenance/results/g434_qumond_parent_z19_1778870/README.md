@@ -15,9 +15,9 @@ mass change across the audited continuation was 9.99e-15; the maximum
 reported field-solver relative residual was 7.34e-13. These are run
 checks, not a demonstration of total energy conservation. The run used
 first-order LLF, fixed 256-cubed parent cells, cooling and enrichment;
-no stars or sinks formed. The target HDF5 data file is about 3.4 GiB;
-one of the diagnostic snapshot files is included in this Git archive.
-The effective namelist and output policy are copied here. The full
+no stars or sinks formed. The target HDF5 data file is about 3.4 GiB
+and is not included in this Git archive. The snapshot metadata, effective
+namelist, and output policy are copied here. The full
 snapshot, rank logs and their output hashes remain under
 `/gpfs/kjhan/RAR_QUMOND/runs/qumond_split_old_work_target_1778870/`.
 
