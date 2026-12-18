@@ -37,9 +37,11 @@ for key in scores.files:
         for mode,a in [('best',win),('strong',strong)]:
             hit=((a[i,0]==0).mean()+(a[j,1]==1).mean())/2
             wrong=((a[i,0]==1).mean()+(a[j,1]==0).mean())/2
+            neither=((a[i,0]>=2).mean()+(a[j,1]>=2).mean())/2
+            np.testing.assert_allclose(hit+wrong+neither,1.,rtol=0,atol=1e-14)
             false=(a[controls,2]<2).mean()
             result.update({mode+'_correct':hit,mode+'_wrong_gravity':wrong,
-                           mode+'_neither':1-hit-wrong,mode+'_false_on_straight':false})
+                           mode+'_neither':neither,mode+'_false_on_straight':false})
         out.append(result)
 assert len(out)==60
 with open('decisions.csv','x') as f:
