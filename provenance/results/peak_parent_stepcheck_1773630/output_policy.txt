@@ -1,0 +1,1 @@
+both, 12 common full steps, existing inputs only, no snapshots or backups
