@@ -29,7 +29,15 @@ test "$parent_job" = 1756863
 parent=$original
 state=$(sacct -X -nP -j "$parent_job" -o JobID,State | awk -F'|' -v id="$parent_job" '$1==id {print $2}')
 case "$state" in TIMEOUT) ;; *) echo "Unexpected parent state $state"; exit 1;; esac
-if grep -Eiq 'ERROR:|FATAL:|failed to converge|NaN/Inf detected|segmentation fault' "$parent/run.log"; then exit 1; fi
+# Only the verified terminal Slurm diagnostic for this fixed parent is benign.
+check_parent_log() {
+    awk -v timeout='slurmstepd-grammar111: error: *** STEP 1756863.0 ON grammar111 CANCELLED AT 2026-12-18T13:20:55 DUE TO TIME LIMIT ***' '
+        $0 == timeout {seen++; next}
+        tolower($0) ~ /error:|fatal:|failed to converge|nan\/inf detected|segmentation fault|mpi_abort/ {bad=1}
+        END {exit (seen != 1 || bad)}
+    ' "$1"
+}
+check_parent_log "$parent/run.log"
 grep -Fq 'HDF5: full periodic Hilbert extent' "$gate/run.log"
 grep -Eq 'Level= +9 FFT direct solve DONE' "$gate/run.log"
 grep -Fq 'IC/namelist omega_b consistent:' "$parent/run.log"
