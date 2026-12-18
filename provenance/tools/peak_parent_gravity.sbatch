@@ -24,6 +24,12 @@ echo "$mode, existing inputs only, no snapshots or backups" > output_policy.txt
 verify() (cd "$1"; grep -Fxq "$2" COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 q=$base/runs/peak_parent_qepoch_1773594
 n=$base/runs/peak_parent_nepoch_1773595
+if [[ $# -gt 2 ]];then
+    [[ $# == 3 && $3 =~ ^[0-9]+$ && $mode == final ]]
+    q=$base/runs/peak_parent_qepoch_minmod_1774530
+    n=$base/runs/peak_parent_nepoch_minmod_$3
+    grep -Fxq ' slope_type=1' "$q/effective.nml"
+fi
 cmp "$q/effective.nml" <(sed 's/^ use_mond=.false.$/ use_mond=.true./' "$n/effective.nml")
 cmp "$q/selection.json" "$n/selection.json"
 cp "$q/selection.json" .

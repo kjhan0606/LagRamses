@@ -20,11 +20,18 @@ if [[ $mode == quarter ]]; then
     reference=$base/runs/peak_parent_lepoch_1773600
     (cd "$reference"; grep -Fxq LCDM100_EPOCH_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 else
-    test "$mode" = baseline
+    [[ $mode == baseline || $mode == minmod ]]
 fi
 seed=$base/initial_conditions/peak_parent_music_1772889
 prior=$base/runs/peak_parent_lstep_1772907
 qrun=$base/runs/peak_parent_qepoch_1773594
+limiter=2
+if [[ $mode == minmod ]]; then
+    qrun=$base/runs/peak_parent_qepoch_minmod_1774530
+    limiter=1
+    grep -Fxq ' slope_type=1' "$qrun/effective.nml"
+    echo "5c54846bdc42a65c3dd63ed9ce0094340adf5a28d860bc41ca76d579d71a60e9  $prior/effective.nml" | sha256sum -c -
+fi
 (cd "$qrun"; grep -Fxq Q100_EPOCH_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 target=$(/home/kjhan/miniconda3/bin/python3 -B -c 'import json,sys; a=json.load(open(sys.argv[1]))["aexp"]; assert .020<=a<.021; print(a)' "$qrun/summary.json")
 selection=$base/analysis/peak_random_parent_1772856
@@ -48,7 +55,7 @@ if [[ $mode == quarter ]]; then
     echo "5c54846bdc42a65c3dd63ed9ce0094340adf5a28d860bc41ca76d579d71a60e9  $prior/effective.nml" | sha256sum -c -
 fi
 steps=64
-sed -e "s/^ nstepmax=2$/ nstepmax=$steps/" -e "s/^ aout=1.1$/ aout=$target/" \
+sed -e "s/^ slope_type=2$/ slope_type=$limiter/" -e "s/^ nstepmax=2$/ nstepmax=$steps/" -e "s/^ aout=1.1$/ aout=$target/" \
     -e '/^ noutput=1$/a\ match_aout=.true.' "$prior/effective.nml" > effective.nml
 if [[ $mode == quarter ]]; then
     cmp effective.nml "$reference/effective.nml"
@@ -62,12 +69,12 @@ for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt
     'nsubcycle=2*1' 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
     "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     use_mond=.false. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
-    "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
+    "slope_type=$limiter" "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
     create_sinks=.false. dust_mass_enabled=.false.; do
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-echo "Fixed 100 Mpc/h gas parent, L8 LCDM, cooling and stellar channels on, unresolved AGN, RT and dust off. $out/effective.nml nstepmax=$steps noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9. One z~49 HDF5 dump estimated 5-7 GB, no backups, budget $budget free $free." | tee output_policy.txt
+echo "Fixed 100 Mpc/h gas parent, L8 LCDM slope_type=$limiter, cooling and stellar channels on, unresolved AGN, RT and dust off. $out/effective.nml nstepmax=$steps noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9. One z~49 HDF5 dump estimated 5-7 GB, no backups, budget $budget free $free." | tee output_policy.txt
 git -C "$repo" show "$rev:provenance/tools/peak_parent_epoch.py" > peak_parent_epoch.py
 git -C "$repo" archive "$rev" provenance/tools/{g434_qumond_parent_target,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar -xf -
 for name in peak_parent_lstep lcdm_g434_metal_pair; do

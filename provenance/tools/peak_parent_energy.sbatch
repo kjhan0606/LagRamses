@@ -13,6 +13,8 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?revision}
 case "$2" in
+    minmod_q) root=$base/runs/peak_parent_qepoch_minmod_1774530 ;;
+    minmod_n) [[ $3 =~ ^[0-9]+$ ]]; root=$base/runs/peak_parent_nepoch_minmod_$3 ;;
     failed_q) root=$base/runs/peak_parent_qepoch_1772914 ;;
     q) root=$base/runs/peak_parent_qepoch_1773594 ;;
     old_n) root=$base/runs/peak_parent_nepoch_1773038 ;;
@@ -32,6 +34,10 @@ if [[ $2 == failed_q ]]; then
     files=("$root"/{rank_0.log,rank_12.log,inputs.sha256})
 else
     flag=${2#old_}
+    if [[ $2 == minmod_* ]]; then
+        flag=${2#minmod_}
+        grep -Fxq ' slope_type=1' "$root/effective.nml"
+    fi
     (cd "$root"; grep -Fxq "${flag^^}100_EPOCH_VERIFIED" COMPLETE; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
     files=("$root"/{summary.json,artifacts.sha256,rank_0.log,output_00001/{info_00001.txt,data_00001.h5}})
 fi

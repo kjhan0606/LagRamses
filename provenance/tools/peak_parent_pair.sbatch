@@ -40,6 +40,13 @@ else
     cp "$prior/summary.json" baseline.json
     q=$base/runs/peak_parent_qepoch_1773594
     l=$base/runs/peak_parent_lepoch_1773600
+    if [[ $# -gt 3 ]]; then
+        [[ $# == 4 && $4 =~ ^[0-9]+$ ]]
+        q=$base/runs/peak_parent_qepoch_minmod_1774530
+        l=$base/runs/peak_parent_lepoch_$4
+        for path in "$q" "$l";do grep -Fxq ' slope_type=1' "$path/effective.nml";done
+        grep -Fq "  $q/summary.json" "$l/inputs.sha256"
+    fi
     verify "$q" Q100_EPOCH_VERIFIED
     verify "$l" LCDM100_EPOCH_VERIFIED
     for k in q l; do

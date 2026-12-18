@@ -39,9 +39,15 @@ if [[ $mode == evolve ]]; then
     cp "$prior/sites.npz" .
     sha256sum sites.npz >> inputs.sha256
     extra=changes.npz
-    for item in q:1773594:Q l:1773600:LCDM n:1773595:N; do
+    items=(q:1773594:Q l:1773600:LCDM n:1773595:N)
+    if [[ $# -gt 3 ]];then
+        [[ $# == 5 && $4 =~ ^[0-9]+$ && $5 =~ ^[0-9]+$ ]]
+        items=(q:minmod_1774530:Q l:$4:LCDM n:minmod_$5:N)
+    fi
+    for item in "${items[@]}"; do
         IFS=: read -r k job model <<< "$item"
         path=$base/runs/peak_parent_${k}epoch_$job
+        if [[ $# == 5 ]];then grep -Fxq ' slope_type=1' "$path/effective.nml";fi
         verify "$path" "${model}100_EPOCH_VERIFIED"
         cmp "$path/selection.json" selection.json
         cp "$path/summary.json" "$k.json"
