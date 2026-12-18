@@ -1,0 +1,64 @@
+{
+  "8": {
+    "initial": {
+      "positive_l": 304,
+      "positive_q": 343,
+      "positive_both": 304,
+      "gas_only_match": 1,
+      "l_over_q_p10_p50_p90": [
+        24.928833644312448,
+        95.55405816878299,
+        180.99248576328148
+      ],
+      "rms_l_over_q": 112.30150713426323,
+      "cosine": 0.7594764060423498
+    },
+    "evolved": {
+      "positive_l": 304,
+      "positive_q": 343,
+      "positive_both": 304,
+      "gas_only_match": 0,
+      "l_over_q_p10_p50_p90": [
+        24.687223255038536,
+        95.82152913946284,
+        181.49222979098752
+      ],
+      "rms_l_over_q": 112.56600146381751,
+      "cosine": 0.7592945454009074,
+      "full_match": 0
+    },
+    "l_relative_change": 0.011548932305531969,
+    "q_relative_change": 0.007820902829574424
+  },
+  "16": {
+    "initial": {
+      "positive_l": 326,
+      "positive_q": 343,
+      "positive_both": 326,
+      "gas_only_match": 0,
+      "l_over_q_p10_p50_p90": [
+        25.152661890559067,
+        89.40174650447257,
+        158.16510387924035
+      ],
+      "rms_l_over_q": 102.45221724522244,
+      "cosine": 0.8271822720823051
+    },
+    "evolved": {
+      "positive_l": 326,
+      "positive_q": 343,
+      "positive_both": 326,
+      "gas_only_match": 0,
+      "l_over_q_p10_p50_p90": [
+        25.422208694375133,
+        89.61276366825965,
+        158.7211775834461
+      ],
+      "rms_l_over_q": 102.72702947843368,
+      "cosine": 0.827195765061502,
+      "full_match": 0
+    },
+    "l_relative_change": 0.010860825046049733,
+    "q_relative_change": 0.007820881587869906
+  }
+}
