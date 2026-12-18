@@ -1,0 +1,380 @@
+[
+  {
+    "level": 14,
+    "cells": 1,
+    "covered": 0,
+    "edge": 43,
+    "sign": 0,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 14,
+    "cells": 2,
+    "covered": 0,
+    "edge": 43,
+    "sign": 0,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 14,
+    "cells": 4,
+    "covered": 0,
+    "edge": 43,
+    "sign": 0,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 15,
+    "cells": 1,
+    "covered": 7,
+    "edge": 36,
+    "sign": 6,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 15,
+    "cells": 2,
+    "covered": 0,
+    "edge": 43,
+    "sign": 0,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 15,
+    "cells": 4,
+    "covered": 0,
+    "edge": 43,
+    "sign": 0,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 16,
+    "cells": 1,
+    "covered": 15,
+    "edge": 28,
+    "sign": 15,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": 0.9469073387732831,
+      "NGC7793": 0.8242037710340212,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 16,
+    "cells": 2,
+    "covered": 7,
+    "edge": 36,
+    "sign": 6,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 16,
+    "cells": 4,
+    "covered": 0,
+    "edge": 43,
+    "sign": 0,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 17,
+    "cells": 1,
+    "covered": 28,
+    "edge": 15,
+    "sign": 28,
+    "within_10pct": 1,
+    "within_01dex": 4,
+    "pilots": {
+      "NGC2403": 0.5934286634102997,
+      "NGC7793": 0.5400749065445635,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 17,
+    "cells": 2,
+    "covered": 15,
+    "edge": 28,
+    "sign": 15,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": 0.9469073387732831,
+      "NGC7793": 0.8242037710340212,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 17,
+    "cells": 4,
+    "covered": 7,
+    "edge": 36,
+    "sign": 6,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": "edge",
+      "NGC7793": "edge",
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 18,
+    "cells": 1,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 8,
+    "within_01dex": 19,
+    "pilots": {
+      "NGC2403": 0.26890662113848796,
+      "NGC7793": 0.22273460457708427,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 18,
+    "cells": 2,
+    "covered": 28,
+    "edge": 15,
+    "sign": 28,
+    "within_10pct": 1,
+    "within_01dex": 4,
+    "pilots": {
+      "NGC2403": 0.5934286634102997,
+      "NGC7793": 0.5400749065445635,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 18,
+    "cells": 4,
+    "covered": 15,
+    "edge": 28,
+    "sign": 15,
+    "within_10pct": 0,
+    "within_01dex": 0,
+    "pilots": {
+      "NGC2403": 0.9469073387732831,
+      "NGC7793": 0.8242037710340212,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 19,
+    "cells": 1,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 24,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.10540567117024728,
+      "NGC7793": 0.0994758784121916,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 19,
+    "cells": 2,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 8,
+    "within_01dex": 19,
+    "pilots": {
+      "NGC2403": 0.26890662113848796,
+      "NGC7793": 0.22273460457708427,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 19,
+    "cells": 4,
+    "covered": 28,
+    "edge": 15,
+    "sign": 28,
+    "within_10pct": 1,
+    "within_01dex": 4,
+    "pilots": {
+      "NGC2403": 0.5934286634102997,
+      "NGC7793": 0.5400749065445635,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 20,
+    "cells": 1,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 28,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.04973920213700132,
+      "NGC7793": 0.049603938002639424,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 20,
+    "cells": 2,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 24,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.10540567117024728,
+      "NGC7793": 0.0994758784121916,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 20,
+    "cells": 4,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 8,
+    "within_01dex": 19,
+    "pilots": {
+      "NGC2403": 0.26890662113848796,
+      "NGC7793": 0.22273460457708427,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 21,
+    "cells": 1,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 29,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.024971982502030244,
+      "NGC7793": 0.024770134250259014,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 21,
+    "cells": 2,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 28,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.04973920213700132,
+      "NGC7793": 0.049603938002639424,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 21,
+    "cells": 4,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 24,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.10540567117024728,
+      "NGC7793": 0.0994758784121916,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 22,
+    "cells": 1,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 29,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.012511955730324925,
+      "NGC7793": 0.012377314720914634,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 22,
+    "cells": 2,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 29,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.024971982502030244,
+      "NGC7793": 0.024770134250259014,
+      "DDO154": "edge"
+    }
+  },
+  {
+    "level": 22,
+    "cells": 4,
+    "covered": 29,
+    "edge": 14,
+    "sign": 29,
+    "within_10pct": 28,
+    "within_01dex": 29,
+    "pilots": {
+      "NGC2403": 0.04973920213700132,
+      "NGC7793": 0.049603938002639424,
+      "DDO154": "edge"
+    }
+  }
+]
