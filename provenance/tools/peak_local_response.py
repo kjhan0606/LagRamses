@@ -11,7 +11,7 @@ def flux(g):
     norm=np.sqrt(np.sum(g*g,axis=0))
     return g*(.5+np.sqrt(.25+np.divide(1.,norm,out=np.zeros_like(norm),where=norm>0)))
 
-def measure(seed,n,ids):
+def measure(seed,n,ids,taper=False):
     step=n//N
     sites=prior[f"sites_{seed}"][ids]*step
     def saved(name):
@@ -66,6 +66,12 @@ def measure(seed,n,ids):
         offsets=offsets[(offsets**2).sum(-1)<=r*r]
         k=adj[(slice(None),*offsets.T)]
         np.testing.assert_allclose(k.sum(axis=1),0.,atol=1e-12)
+        if taper:
+            # Unity in the inner half, cosine to zero in the outer half.
+            t=np.clip(2*np.linalg.norm(offsets,axis=1)/r-1,0,1)
+            k=k*(.5+.5*np.cos(np.pi*t))
+            np.testing.assert_allclose(k.sum(axis=1),0.,atol=1e-12)
+        gradient=[]
         variable=[]
         frozen=[]
         for center,e in zip(sites,ext.T):
@@ -73,6 +79,15 @@ def measure(seed,n,ids):
             a,b=short[idx],long[idx]
             variable.append(np.sum(k*(flux(a+b)-flux(b))))
             frozen.append(np.sum(k*(flux(a+e[:,None])-flux(e[:,None]))))
+            if taper:
+                dx=np.eye(3,dtype=int)
+                def sample(shift):
+                    return long[(slice(None),*((center+shift*dx)%n).T)]
+                jac=(sample(1)-sample(-1))/2
+                linear=e[:,None]+jac@offsets.T
+                gradient.append(np.sum(k*(flux(a+linear)-flux(linear))))
+        if taper:
+            result[f'gradient_{radius}']=np.array(gradient)
         result[f'variable_{radius}']=np.array(variable)
         result[f'uniform_{radius}']=np.array(frozen)
     return result
@@ -85,23 +100,29 @@ def summary(a):
                     total_sign_errors=int(sum((pred+a["background"])*(target+a["background"])<0)))
     return dict(count=len(target),outward=int(sum(target+a["background"]<0)),
                 isolated=metric(a["isolated"]),**{f"{label}_{r}":metric(a[f"{label}_{r}"])
-                       for label in ("uniform","variable") for r in radii})
+                       for label in ("uniform","variable","gradient") for r in radii if f"{label}_{r}" in a})
 
-def main():
+def main(taper=False):
     draws=[]
     for seed in range(8):
         ids=np.random.default_rng([20261218,176,seed]).choice(len(prior[f"sites_{seed}"]),128,replace=False)
-        draws.append(measure(seed,256,ids))
+        draws.append(measure(seed,256,ids,taper))
         print("verified",seed,flush=True)
         if seed==0:
-            fine=measure(seed,512,ids)
+            fine=measure(seed,512,ids,taper)
             print("verified fine",flush=True)
     pooled={k:np.hstack([d[k] for d in draws]) for k in draws[0]}
     assert all(np.isfinite(v).all() for v in pooled.values())
+    if taper:
+        with np.load("sharp.npz",allow_pickle=False) as sharp:
+            for prefix,data in (("",pooled),("fine_",fine)):
+                for key in ("exact","background","external","ids","uniform_full"):
+                    np.testing.assert_allclose(data[key],sharp[prefix+key],rtol=1e-12,atol=1e-15)
     np.savez_compressed("local.npz",**pooled,**{"fine_"+k:v for k,v in fine.items()})
     Path("summary.json").write_text(json.dumps(dict(pooled=summary(pooled),fine=summary(fine),
         cases=[summary(d) for d in draws]),indent=2,allow_nan=False)+"\n")
 
 if __name__=="__main__":
     with set_workers(4):
-        main()
+        import sys
+        main(taper=sys.argv[1:]==["--taper"])
