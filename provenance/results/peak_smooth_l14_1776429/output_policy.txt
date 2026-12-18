@@ -1,0 +1,1 @@
+L14 QUMOND first step at z=99, degree 8. /gpfs/kjhan/RAR_QUMOND/runs/peak_smooth_l14_1776429/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. Budget 8 GiB free=183597101219840
