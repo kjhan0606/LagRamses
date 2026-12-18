@@ -1,0 +1,5 @@
+Group 434 QUMOND adaptive with 16 CPU ranks. Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765639/effective.nml. noutput=1, aout=0.015, tout=1e100 and fbackup=1e9. nstepmax=232, foutput=1000000000. No backups. File budget 25769803776 bytes, available bytes 183916556189696.
+Step limit 160, synchronized timestep cap 0.085.
+Distributed MPI FFT from build 1764118. Matched replicated reference job 1763967.
+Initial L8 through L12 level tracer plus gas mass cuts. L13 allowed.
+Write one HDF5 snapshot at the first completed step with aexp >= 0.015. Reference size 15.43 GB. Expected <=24 GiB.
