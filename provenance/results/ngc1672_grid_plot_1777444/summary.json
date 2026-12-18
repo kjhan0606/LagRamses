@@ -1,0 +1,206 @@
+{
+  "phangs_geometry": {
+    "384_192": {
+      "gap": 0.009151648473601344,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 93.6782270136787,
+      "centre_min": 52.99046422126608,
+      "stellar_peak_tangent_ratio": 0.14350357805516348
+    },
+    "512_256": {
+      "gap": 0.009089891592185047,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 93.85547507578738,
+      "centre_min": 53.188940826753345,
+      "stellar_peak_tangent_ratio": 0.14336792616152952
+    },
+    "512_192": {
+      "gap": 0.009950923637935,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 92.41990681644809,
+      "centre_min": 12.31958077320924,
+      "stellar_peak_tangent_ratio": 0.14742444395791707
+    },
+    "768_288": {
+      "gap": 0.009874704568982168,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 92.63536953611671,
+      "centre_min": 12.55333297337024,
+      "stellar_peak_tangent_ratio": 0.14725539181718583
+    },
+    "768_192": {
+      "gap": 0.010727080295235022,
+      "counts": {
+        "raw": 0,
+        "centre": 12,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 91.88991414856982,
+      "centre_min": -51.62935353916488,
+      "stellar_peak_tangent_ratio": 0.1508042981604807
+    },
+    "changes_dex": {
+      "box_500pc": 7.398915741163581e-05,
+      "box_375pc": 9.126736984300943e-05,
+      "refine_500_375pc": 0.000979806690279722,
+      "refine_375_250pc": 0.0009631633970871023
+    }
+  },
+  "hi_geometry": {
+    "384_192": {
+      "gap": 0.005017015362132629,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 100.24585275233433,
+      "centre_min": 60.512484839976544,
+      "stellar_peak_tangent_ratio": 0.13507197891313472
+    },
+    "512_256": {
+      "gap": 0.004951179230376301,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 100.46832684810693,
+      "centre_min": 60.707886347862505,
+      "stellar_peak_tangent_ratio": 0.13502824872809582
+    },
+    "512_192": {
+      "gap": 0.00503927974344392,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 100.4101468561836,
+      "centre_min": 0.2705265397752831,
+      "stellar_peak_tangent_ratio": 0.1396962453180788
+    },
+    "768_288": {
+      "gap": 0.004959682170809129,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 100.67917316559804,
+      "centre_min": 0.5277221922495186,
+      "stellar_peak_tangent_ratio": 0.13963968646728583
+    },
+    "768_192": {
+      "gap": 0.005111405552646419,
+      "counts": {
+        "raw": 0,
+        "centre": 29,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 100.44940673613189,
+      "centre_min": -89.65688593723247,
+      "stellar_peak_tangent_ratio": 0.14338987705813905
+    },
+    "changes_dex": {
+      "box_500pc": 7.668539218433357e-05,
+      "box_375pc": 9.277338494158294e-05,
+      "refine_500_375pc": 2.534634938816671e-05,
+      "refine_375_250pc": 0.00010663725893811371
+    }
+  },
+  "infrared_geometry": {
+    "384_192": {
+      "gap": 0.005693251731296317,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 94.30527572817032,
+      "centre_min": 43.99609111643807,
+      "stellar_peak_tangent_ratio": 0.08439293245658036
+    },
+    "512_256": {
+      "gap": 0.005639932765651168,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 94.49547947874551,
+      "centre_min": 44.206854858189786,
+      "stellar_peak_tangent_ratio": 0.08429966890096269
+    },
+    "512_192": {
+      "gap": 0.00607138242821848,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 94.98297477550518,
+      "centre_min": 25.498179310820447,
+      "stellar_peak_tangent_ratio": 0.08608819008508435
+    },
+    "768_288": {
+      "gap": 0.006006197297118647,
+      "counts": {
+        "raw": 0,
+        "centre": 0,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 95.21428878454952,
+      "centre_min": 25.723793231546246,
+      "stellar_peak_tangent_ratio": 0.08597521578205315
+    },
+    "768_192": {
+      "gap": 0.006252885236153197,
+      "counts": {
+        "raw": 0,
+        "centre": 2,
+        "stellar": 0,
+        "total": 0
+      },
+      "stellar_min": 95.44366502308095,
+      "centre_min": -8.404770870215659,
+      "stellar_peak_tangent_ratio": 0.08754628080615506
+    },
+    "changes_dex": {
+      "box_500pc": 6.406393509744701e-05,
+      "box_375pc": 7.835252246289615e-05,
+      "refine_500_375pc": 0.00047798993636379017,
+      "refine_375_250pc": 0.00020863128786922924
+    }
+  }
+}

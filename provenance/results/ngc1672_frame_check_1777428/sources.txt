@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/analysis/ngc1672_outer_gas_1777388
+/gpfs/kjhan/RAR_QUMOND/analysis/ngc1672_outer_gas_1777389
+/gpfs/kjhan/RAR_QUMOND/analysis/ngc1672_outer_gas_1777390
