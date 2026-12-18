@@ -70,7 +70,7 @@ def control():
     return dict(test=True)
 
 
-def run():
+def run(estimator=decompose):
     data=[]
     meta={}
     for branch in ('q','l','n'):
@@ -86,12 +86,13 @@ def run():
     np.testing.assert_allclose([v['dx_kpc'] for v in meta.values()],meta['q']['dx_kpc'],rtol=1e-8,atol=0)
     q,l,n,d=align_all(data)
     return dict(metadata=meta,cells={str(k):int((d>=k).sum()) for k in (1,3,6)},
-                increments={str(s):decompose(q,l,n,d,s) for s in (1,4,16)})
+                increments={str(s):estimator(q,l,n,d,s) for s in (1,4,16)})
 
 
-assert sys.argv[1] in ('test','triple')
-result=control()
-if sys.argv[1]=='triple':
-    result=run()
-    assert len(result['increments'])==3 and result['cells']['6']>0
-print(json.dumps(result,indent=2,allow_nan=False))
+if __name__ == "__main__":
+    assert sys.argv[1] in ('test','triple')
+    result=control()
+    if sys.argv[1]=='triple':
+        result=run()
+        assert len(result['increments'])==3 and result['cells']['6']>0
+    print(json.dumps(result,indent=2,allow_nan=False))
