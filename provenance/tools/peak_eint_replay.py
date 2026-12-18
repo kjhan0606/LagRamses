@@ -7,13 +7,13 @@ import sys
 slope = int(sys.argv[1]) if len(sys.argv)>1 else 1
 assert slope in (0,1)
 mode = sys.argv[2] if len(sys.argv)>2 else "baseline"
-assert mode in ("baseline","no_predictor","work_shadow","coupled","work_epoch")
+assert mode in ("baseline","no_predictor","work_shadow","coupled","work_epoch","limited_pilot")
 match_reference = mode in ("baseline","work_shadow") and slope==1
 
 totals = {}
-steps = 28 if mode=="work_epoch" else 2
+steps = {"work_epoch": 28, "limited_pilot": 10}.get(mode, 2)
 impulses = [[] for _ in range(steps)]
-stages = tuple(range(6)) if mode in ("work_shadow","coupled","work_epoch") else (0, 1, 3, 4, 5)
+stages = tuple(range(6)) if mode in ("work_shadow","coupled","work_epoch","limited_pilot") else (0, 1, 3, 4, 5)
 for rank in range(8):
     log = Path(f"rank_{rank}.log").read_text()
     rows = [line.split() for line in log.splitlines() if line.startswith("PEAK_EINT_STAGE")]
@@ -26,7 +26,7 @@ for rank in range(8):
         control = Path(f"control/rank_{rank}.log").read_text()
         prior = [x.split() for x in control.splitlines() if x.startswith("PEAK_EINT_STAGE")]
         assert [row for row in rows if row[4]!="2"]==prior
-    if mode in ("coupled","work_epoch"):
+    if mode in ("coupled","work_epoch","limited_pilot"):
         shadow = Path(f"shadow/rank_{rank}.log").read_text()
         prior = [x.split() for x in shadow.splitlines() if x.startswith("PEAK_EINT_STAGE")]
         if mode=="coupled":
@@ -65,7 +65,7 @@ assert all(r["n"]==256**3 for r in totals.values())
 for i,n in enumerate((73232,534095)):
     if match_reference:
         assert totals[f"{i}_4"]["negative"]==n
-if mode in ("coupled","work_epoch"):
+if mode in ("coupled","work_epoch","limited_pilot"):
     root = Path("rank_0.log").read_text()
     records = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+",root)
     budgets = []
