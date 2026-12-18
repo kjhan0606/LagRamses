@@ -21,7 +21,8 @@ def primitive(u):
 v,e=primitive(data)
 assert e.min()>0
 dx=2.**(-level)
-dt=.2*dx/np.max(abs(v).sum(0)+3*np.sqrt(10/9*e))
+cfl_dt=.2*dx/np.max(abs(v).sum(0)+3*np.sqrt(10/9*e))
+dt=min(.0425,cfl_dt)
 def solve(u):
     with open("patch.bin","wb") as f:
         np.array([n],dtype=np.int32).tofile(f)
@@ -48,7 +49,7 @@ def rms(t):
     return float(np.sqrt(np.mean(t*t)))
 def ratio(t,ref):
     return rms(t)/rms(ref)
-report=dict(mode=mode,aexp=a,side=n,dx_kpc=units.box_kpc*dx)
+report=dict(mode=mode,cfl_dt=float(cfl_dt),aexp=a,side=n,dx_kpc=units.box_kpc*dx)
 for index,step in enumerate(du):
     out=dict(dt_code=dt/2**index)
     delta=[]
