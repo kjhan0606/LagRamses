@@ -3,6 +3,7 @@ import json
 import math
 from pathlib import Path
 import re
+import sys
 
 from lcdm_g434_metal_pair import initial_particles
 
@@ -17,7 +18,9 @@ if "RAR_QUMOND_PUBLICATION_V1" in log or "RAR_EMPTY_PIC_GRAFIC_V1" in log:
     raise ValueError("Incorrect branch")
 parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+",log)
 phases = ["before_stellar_transport","after_stellar_transport","before_cooling","after_cooling"]
-if parts[1::2] != phases*2:
+target = float(sys.argv[1]) if len(sys.argv)>1 else None
+steps = len(parts[1::2])//4
+if steps<2 or (target is None and steps!=2) or parts[1::2] != phases*steps:
     raise ValueError("Unexpected source calls")
 fb=.0493017/.315
 rows=[]
@@ -34,5 +37,10 @@ for i,block in enumerate(parts[2::2]):
     rows.append(r)
 if not .01 < rows[3][1] < rows[7][1] or not re.search(r"Main step=\s*2 ",log):
     raise ValueError("Missing endpoint")
-print(json.dumps(dict(steps=2,gas_mass=r[3],cdm_mass=r[23],ranks=ranks,leaves=int(r[21]),
+if target is not None:
+    if not .020<=target<.021 or not math.isclose(r[1],target,rel_tol=1.e-10):
+        raise ValueError("Did not land at the QUMOND epoch")
+    if not all(rows[i][1]>rows[i-4][1] for i in range(7,len(rows),4)):
+        raise ValueError("Invalid coarse epochs")
+print(json.dumps(dict(steps=steps,gas_mass=r[3],cdm_mass=r[23],ranks=ranks,leaves=int(r[21]),
                       particles=int(r[22]),aexp=r[1],energy=r[7]),indent=2))
