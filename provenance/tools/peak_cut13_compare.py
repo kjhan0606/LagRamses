@@ -13,9 +13,9 @@ def restrict(f):
     return f.reshape(3,x//2,2,y//2,2,z//2,2).mean(axis=(2,4,6))
 
 
-def read(branch,level):
+def read(branch,level,field="gravity"):
     path=Path(f'{branch}{level}/output_00001/data_00001.h5')
-    f,m,origin,a=load_leaves('l' if branch=='l' else 'q',path,level=level)
+    f,m,origin,a=load_leaves('l' if branch=='l' else 'q',path,field=field,level=level)
     with h5py.File(path) as h:
         def attr(k):
             return np.asarray(h['header'].attrs[k]).item()
@@ -30,7 +30,8 @@ def read(branch,level):
     assert m[sl].shape==(96*scale,)*3 and m[sl].all()
     block=f[(slice(None),)+sl]
     assert np.isfinite(block).all()
-    return (restrict(block) if scale==2 else block.copy())*(u.box_kpc*M_PER_KPC/u.time_seconds**2)
+    unit=u.box_kpc*M_PER_KPC/u.time_seconds**(2 if field=="gravity" else 1)
+    return (restrict(block) if scale==2 else block.copy())*unit
 
 
 def compare(u,v):
