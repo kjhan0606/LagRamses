@@ -56,7 +56,7 @@ def spectral_projection(response,field,radii,cov,dispersion,systemic,slope):
     return compress,np.linalg.cholesky(joint["autocorrelation_hanning"])
 
 
-def main(args):
+def main(args,experiment=None):
     previous=np.load("dipole_predictions.npz")
     rows=[]
     pool={}
@@ -98,6 +98,9 @@ def main(args):
         for mode in m.NOISE_MODELS:
             np.testing.assert_allclose(cov[mode],previous[f"candidate{i}_{mode}_covariance"],rtol=1e-10,atol=1e-12)
         compress,chol=spectral_projection(response,field,radii,cov,dispersion,systemic,outer_slope)
+        if experiment is not None:
+            experiment.add(name,i,groups[name],curves,radii,field,dispersion,outer_slope,compress,chol,previous)
+            continue
         ids=np.arange(len(used))
         x=(radii-radii.mean())/field["beam"]
         for p in m.PRIORS:
@@ -131,6 +134,8 @@ def main(args):
                     max_unsupported_flux=np.max(np.reshape(unsupported,(2,-1))[:,m.REFERENCE_COUNT:])))
         print(name,"archived first moments checked",flush=True)
     assert len(names)==6 and names==json.loads(Path("contract.json").read_text())["sample"]
+    if experiment is not None:
+        return experiment.finish()
     summary=[]
     for (p,method),values in pool.items():
         for skip in ["all"]+sorted(set(groups[k] for k in names)):
@@ -180,9 +185,12 @@ def evaluate(signals,names,groups):
     m.write("unknown.csv",result)
 
 
-if __name__=='__main__':
+def arguments():
     parser=argparse.ArgumentParser(description=__doc__)
     for arg in ('candidates','quality','hi_profiles','geometries','mom_manifest','chan_manifest','flux','groups','draws','mom_dir','chan_dir'):
         parser.add_argument(arg,type=Path)
     parser.add_argument("--mismatch",action="store_true")
-    main(parser.parse_args())
+    return parser.parse_args()
+
+if __name__=="__main__":
+    main(arguments())
