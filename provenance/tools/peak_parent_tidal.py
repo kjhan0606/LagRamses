@@ -8,15 +8,16 @@ from scipy.fft import irfftn, rfftn
 from qumond_peak_zoom_registration import cube
 
 N = 256
-a = .01
-om = .0493017
-mpc = 3.0856776e24
-time = a**2 * mpc / (67.36e5)
-length = a * 100 * mpc / .6736
-a0 = 1.2e-8 * time**2 / length
 data, h = cube(Path("ic_deltab"))
+a = .01
+om = h[8]
+# Match the cuRamses unit conversion in the pilot executable.
+mpc = 3.08e24
+time = a**2 * mpc / (h[10]*1e5)
+length = a * N * h[3] * mpc
+a0 = 1.2e-8 * time**2 / length
 assert data.shape == (N,)*3 and np.isfinite(data).all() and data.min() > -1
-np.testing.assert_allclose(h[7:], [a,om,1-om,67.36,om], rtol=2e-6)
+np.testing.assert_allclose(h[7:], [a,.0493017,.9506983,67.36,.0493017], rtol=2e-6)
 np.testing.assert_allclose(h[3:7], [100/.6736/N,0,0,0], rtol=2e-6)
 k = -4*N**2*np.sin(np.pi*np.arange(N)/N)**2
 lap = k[:,None,None] + k[None,:,None] + k[None,None,:N//2+1]
