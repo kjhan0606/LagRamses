@@ -1,0 +1,71 @@
+{
+  "last": 14,
+  "box_mpc_h": 99.99999934360386,
+  "apertures": [
+    {
+      "radius_parent": 2,
+      "particles": 8650752,
+      "centre_misses": 0,
+      "cic_misses": 0,
+      "min_spare_layers": 11,
+      "peak_axis_displacement_cells": 10.827810287475586,
+      "coarse": {
+        "8": {
+          "candidates": 478,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "9": {
+          "candidates": 1473,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "10": {
+          "candidates": 7715,
+          "possible_incoming": 0,
+          "guard_cells": [
+            3,
+            2,
+            3
+          ]
+        },
+        "11": {
+          "candidates": 35424,
+          "possible_incoming": 0,
+          "guard_cells": [
+            3,
+            3,
+            3
+          ]
+        },
+        "12": {
+          "candidates": 244933,
+          "possible_incoming": 0,
+          "guard_cells": [
+            5,
+            5,
+            4
+          ]
+        },
+        "13": {
+          "candidates": 1763595,
+          "possible_incoming": 0,
+          "guard_cells": [
+            8,
+            8,
+            7
+          ]
+        }
+      },
+      "possible_incoming": 0
+    }
+  ]
+}

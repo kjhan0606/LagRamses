@@ -1,0 +1,6 @@
+L008 versus pilot L13 cache: identical
+L009 versus pilot L13 cache: different
+L010 versus pilot L13 cache: different
+L011 versus pilot L13 cache: different
+L012 versus pilot L13 cache: different
+L013 versus pilot L13 cache: different
