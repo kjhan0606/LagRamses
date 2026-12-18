@@ -18,20 +18,30 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_dual_newton.sbatch")
 root=$base/runs/peak_dual_newton_$SLURM_JOB_ID
 prior=$base/runs/peak_dual_l14_1776485
 build=$base/builds/peak_dual_birth_1776581
-mkdir "$root"; cd "$root"
+cd "$root"
+mkdir claimed
+test "$rev" = "$(cat revision.txt)"
+sha256sum --strict --status -c approved.sha256
 test "$SLURM_NTASKS" = 16
 cp "$0" job.sbatch
-echo "$rev" > revision.txt
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 34359738368
 (cd "$prior";grep -Fxq "DUAL_MASK_STEP_VERIFIED" COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 (cd "$build";grep -Fxq DUAL_BIRTH_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 q=$base/runs/peak_dual_series_1776625
 (cd "$q";grep -Fxq DUAL_SERIES_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-cp "$q/effective.nml" effective.nml
-sed -i 's/^ use_mond=.true.$/ use_mond=.false./' effective.nml
-test "$(grep -c '^ use_mond=.false.$' effective.nml)" = 1
-sed 's/^ use_mond=.true.$/ use_mond=.false./' "$q/effective.nml" | cmp - effective.nml
+case ${2:-early} in
+    early) steps=9;dump=8;marker=DUAL_NEWTON_VERIFIED ;;
+    extended)
+        steps=161;dump=160;marker=DUAL_NEWTON_EXTENDED_VERIFIED
+        prefix=$base/runs/peak_dual_newton_1777551
+        (cd "$prefix";grep -Fxq DUAL_NEWTON_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+        cmp "$prefix/ramses_final3d" "$build/source/bin/ramses_final3d"
+        cp "$prefix/summary.json" prefix.json ;;
+    *) exit 2 ;;
+esac
+sed -e 's/^ use_mond=.true.$/ use_mond=.false./' -e "s/^ nstepmax=9$/ nstepmax=$steps/" -e "s/^ foutput=8$/ foutput=$dump/" "$q/effective.nml" | cmp - effective.nml
+grep -Fxq " use_mond=.false." effective.nml
 cp "$q/summary.json" qumond.json
 cp "$build/source/bin/ramses_final3d" .
 cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
@@ -39,11 +49,12 @@ cp "$prior/summary.json" baseline.json
 for name in ic{8..14} ssp;do ln -s "$prior/$name" .;done
 git -C "$repo" show "$rev:provenance/tools/peak_dual_newton.py" > audit.py
 git -C "$repo" show "$rev:provenance/tools/peak_dual_series.py" > peak_dual_series.py
-printf '%s\n' "Short L14 Newtonian baryon-only control from z=99." \
-  "Effective namelist $root/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=8 fbackup=1e9." \
-  "One step-8 checkpoint estimated 12-16 GiB, storage budget 32 GiB, free bytes $free." > output_policy.txt
+printf '%s\n' "L14 Newtonian baryon-only control from z=99." \
+  "Effective namelist $root/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=$dump fbackup=1e9." \
+  "One step-$dump checkpoint estimated 12-16 GiB, storage budget 32 GiB, free bytes $free." > output_policy.txt
 cat output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt baseline.json qumond.json ramses_final3d *.py ic*/ic_* ssp/* "$build/artifacts.sha256" "$prior/artifacts.sha256" "$q/artifacts.sha256" > inputs.sha256
+if [[ $steps == 161 ]];then sha256sum prefix.json "$prefix/artifacts.sha256" >> inputs.sha256;fi
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE
 py=/home/kjhan/miniconda3/bin/python
@@ -78,4 +89,4 @@ sha256sum --strict --status -c inputs.sha256
 test "$(stat -c %s output_00001/data_00001.h5)" -lt 34359738368
 sha256sum rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > full.sha256
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt inputs.sha256 timing.txt full.sha256 summary.json > artifacts.sha256
-echo DUAL_NEWTON_VERIFIED > COMPLETE
+echo "$marker" > COMPLETE
