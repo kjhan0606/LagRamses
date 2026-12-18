@@ -19,8 +19,16 @@ gate_id=${2:?verified preflight job}
 runner=provenance/tools/lcdm_g434_fullphysics_fresh.sbatch
 cmp "$0" <(git -C "$repo" show "$rev:$runner")
 gate=$base/runs/lcdm_g434_fullphysics_preflight_$gate_id
-qumond=$base/runs/qumond_g434_sources_1765639
-qumond_info=$qumond/output_00005/info_00005.txt
+mode=${3:-z66}
+case "$mode" in
+    z66|audit66) qid=1765639; dump=00005; epoch=Z66 ;;
+    z49|audit49) qid=1765640; dump=00006; epoch=Z49 ;;
+    *) exit 2 ;;
+esac
+test "$gate_id" = 1767663
+qumond=$base/runs/qumond_g434_sources_$qid
+qumond_info=$qumond/output_$dump/info_$dump.txt
+snapshot=$qumond/output_$dump/data_$dump.h5
 (
     cd "$gate"
     grep -Fxq LCDM_G434_FULLPHYSICS_APPEND_FIRSTSTEP_VERIFIED COMPLETE
@@ -33,12 +41,56 @@ qumond_info=$qumond/output_00005/info_00005.txt
     sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
 )
 target=$(awk '$1=="aexp" && $2=="=" {printf "%.17g\n",$3}' "$qumond_info")
-awk -v a="$target" 'BEGIN {exit !(a>=0.015 && a<=0.0152)}'
+grep -Fq "  output_$dump/data_$dump.h5" "$qumond/checkpoint.sha256"
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB - "$snapshot" "$target" "$epoch" <<'PY'
+import sys,math,h5py
+path,a,epoch=sys.argv[1:]
+a=float(a)
+with h5py.File(path) as f:
+    h=f['header'].attrs
+    assert math.isclose(a,h['aexp'].item(),rel_tol=1e-12)
+    step=h['nstep_coarse'].item()
+    assert h['qumond_source_generation'].item()==step
+    if epoch=='Z66':
+        assert step==195 and .015<=a<=.0152
+    else:
+        assert 195<step<=355 and .020<=a<=.0202
+PY
+make_deck() {
+sed -e 's/^  nstepmax=1$/  nstepmax=128/' \
+    -e "s/^  aout=1.1$/  aout=$target/" \
+    -e '/^  noutput=1$/a\  match_aout=.true.' "$gate/effective.nml"
+}
+if [[ $mode == audit* ]];then
+    out=$base/analysis/g434_full_sync_$SLURM_JOB_ID
+    mkdir "$out"; cd "$out"
+    cp "$0" job.sbatch
+    echo "$rev" > revision.txt
+    make_deck > candidate.nml
+    git -C "$repo" show "$rev:provenance/results/lcdm_g434_fullphysics_fresh_1767882/effective.nml" > previous.nml
+    if [[ $epoch == Z66 ]];then cmp previous.nml candidate.nml;fi
+    sed "s/^  aout=0.0150190075407252$/  aout=$target/" previous.nml | cmp - candidate.nml
+    sha256sum "$qumond_info" "$qumond/checkpoint.sha256" "$gate"/{effective.nml,inputs.sha256,artifacts.sha256} > inputs.sha256
+    sha256sum candidate.nml previous.nml inputs.sha256 job.sbatch revision.txt > artifacts.sha256
+    echo "G434_SYNC_VERIFIED $epoch" > COMPLETE
+    exit 0
+fi
 free=$(df -B1 --output=avail "$base"|tail -1)
 budget=68719476736
 test "$free" -gt $((2*budget))
 root=$base/runs/lcdm_g434_fullphysics_fresh_${SLURM_JOB_ID:?}
-mkdir "$root"
+if [[ $mode == z49 ]];then
+    [[ $4 =~ ^[0-9]+$ ]]
+    stage=$base/analysis/g434_full_sync_$4
+    (cd "$stage";grep -Fxq 'G434_SYNC_VERIFIED Z49' COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+    cmp "$stage/job.sbatch" "$0"
+    cmp "$stage/candidate.nml" "$root/effective.nml"
+    make_deck | cmp - "$root/effective.nml"
+    mkdir "$root/claimed"
+else
+    mkdir "$root"
+    make_deck > "$root/effective.nml"
+fi
 cd "$root"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
@@ -50,14 +102,11 @@ cp "$gate/ramses_final3d" .
 grep '  ramses_final3d$' "$gate/inputs.sha256" | sha256sum --strict --status -c -
 for level in 8 9 10 11 12; do ln -s "$gate/ic$level" "ic$level"; done
 ln -s "$gate/ssp" ssp
-sed -e 's/^  nstepmax=1$/  nstepmax=128/' \
-    -e "s/^  aout=1.1$/  aout=$target/" \
-    -e '/^  noutput=1$/a\  match_aout=.true.' "$gate/effective.nml" > effective.nml
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' 'use_mond=.false.' 'use_fftw=.true.' 'nrestart=0' 'nstepmax=128' 'noutput=1' "aout=$target" 'match_aout=.true.' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'levelmin=8' 'levelmax=13' 'nsubcycle=12*1' 'abort_on_mg_nonconvergence=.true.' 'sink=.true.' 'sink_AGN=.true.' 'agn=.true.' 'cooling=.true.' 'metal=.true.' 'eps_star=0.01' 'rt=.false.' 'dust_mass_enabled=.false.'; do
     sed 's/^[[:space:]]*//' effective.nml | grep -Fx "$setting" >/dev/null
 done
 git -C "$repo" show "$rev:provenance/tools/g434_sink_tree_summary.py" > analyze_tree.py
-printf '%s\n' 'Group 434 LCDM full-physics zoom from original z99 ICs to the QUMOND z66 endpoint.' \
+printf '%s\n' 'Group 434 LCDM full-physics zoom from original z99 ICs to the verified QUMOND checkpoint.' \
     "effective_namelist=$root/effective.nml" "noutput=1 aout=$target z=$(awk -v a="$target" 'BEGIN {printf "%.9f",1/a-1}') tout=1e100" \
     'nstepmax=128 is a fallback only. foutput=fbackup=1000000000. One final HDF5 snapshot, no backups.' \
     "Estimated 25 to 35 GB from the earlier matched-epoch run; allowed bytes=$budget free_bytes=$free." \
@@ -82,7 +131,8 @@ if grep -Eiq 'failed to converge|NaN/Inf detected|MPI_ABORT|ERROR:|FATAL:' run.l
 shopt -s nullglob
 outputs=(output_[0-9]*)
 backups=(backup_[0-9]*)
-test "${#outputs[@]}" = 1 && test "${#backups[@]}" = 0
+test "${#outputs[@]}" = 1
+test "${#backups[@]}" = 0
 test -f output_00001/COMPLETE
 test "$(stat -c %s output_00001/data_00001.h5)" -lt "$budget"
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B analyze_tree.py . --ranks 8 --expected-cdm 75559226 > tree_summary.json
@@ -109,4 +159,4 @@ Path('verification.json').write_text(json.dumps(summary, indent=2)+'\n')
 PY
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 run.log verification.json tree_summary.json sink_tree_audit_rank*.txt output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
-printf '%s\n' LCDM_G434_FULLPHYSICS_FRESH_Z66_VERIFIED > COMPLETE
+printf '%s\n' "LCDM_G434_FULLPHYSICS_FRESH_${epoch}_VERIFIED" > COMPLETE

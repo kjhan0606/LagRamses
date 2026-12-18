@@ -37,7 +37,13 @@ case "$epoch" in
         lcdm_marker=LCDM_G434_FULLPHYSICS_FRESH_Z66_VERIFIED
         qumond=$base/runs/qumond_g434_sources_1765639
         snapshot_number=00005 ;;
-    *) echo 'Expected step72, z65, or z65fresh' >&2; exit 2 ;;
+    z49fresh)
+        lcdm=$base/runs/lcdm_g434_fullphysics_fresh_$job
+        lcdm_output=00001
+        lcdm_marker=LCDM_G434_FULLPHYSICS_FRESH_Z49_VERIFIED
+        qumond=$base/runs/qumond_g434_sources_1765640
+        snapshot_number=00006 ;;
+    *) echo 'Expected step72, z65, z65fresh or z49fresh'  >&2; exit 2 ;;
 esac
 qumond_output=$qumond/output_$snapshot_number
 qumond_info=$qumond_output/info_$snapshot_number.txt
