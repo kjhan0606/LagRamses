@@ -27,9 +27,9 @@ subroutine cooling_fine(ilevel)
   logical::measure_thermal,cooling_failed
   character(len=8)::summary_env
   real(dp)::proper_seconds,clock_integral
-  ! Counts are leaf updates, positive/negative RHS and nonfinite.
+  ! Counts 1:4 are updates, positive/negative RHS and nonfinite. Slot 5 counts local cells needing >500 iterations.
   ! Energies are the separated RHS magnitudes and the signed committed change.
-  integer(kind=8)::thermal_cells(4),global_cells(4)
+  integer(kind=8)::thermal_cells(5),global_cells(4)
   real(dp)::thermal_energy(3),global_energy(3)
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
 
@@ -78,17 +78,20 @@ subroutine cooling_fine(ilevel)
 !$omp parallel do private(igrid,ngrid) schedule(dynamic) reduction(+:thermal_cells,thermal_energy) &
 !$omp& reduction(.or.:cooling_failed)
   do igrid=1,ncache,nvector
+     if(cooling_failed)cycle
      ngrid=MIN(nvector,ncache-igrid+1)
      call sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,thermal_energy,proper_seconds,cooling_failed)
   end do
   ! Only the main thread may enter MPI. Do not wait for a collective on failure.
-  if(cooling_failed)call abort_cooling_limit(myid,ilevel)
+  if(cooling_failed)call abort_native_cooling(myid,ilevel)
+  if(thermal_cells(5)>0)write(*,'(A,I0,3(A,I0))') '[RAR_COOLING_EXTENDED] cpu=',myid, &
+       ' level=',ilevel,' step=',nstep_coarse,' cells_above_500=',thermal_cells(5)
   if(measure_thermal)then
 #ifndef WITHOUTMPI
      call MPI_ALLREDUCE(thermal_cells,global_cells,4,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
      call MPI_ALLREDUCE(thermal_energy,global_energy,3,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
 #else
-     global_cells=thermal_cells
+     global_cells=thermal_cells(1:4)
      global_energy=thermal_energy
 #endif
      if(myid==1)then
@@ -144,7 +147,7 @@ subroutine cooling_fine(ilevel)
 111 format('   Entering cooling_fine for level',i2)
 end subroutine cooling_fine
 
-subroutine abort_cooling_limit(cpu,level)
+subroutine abort_native_cooling(cpu,level)
   use iso_fortran_env, only: output_unit
   implicit none
 #ifndef WITHOUTMPI
@@ -152,13 +155,13 @@ subroutine abort_cooling_limit(cpu,level)
   integer::info
 #endif
   integer,intent(in)::cpu,level
-  write(*,'(A,I0,A,I0)') 'FATAL: solve_cooling iteration limit on CPU ',cpu,' level ',level
+  write(*,'(A,I0,A,I0)') 'FATAL: solve_cooling failure on CPU ',cpu,' level ',level
   flush(output_unit)
 #ifndef WITHOUTMPI
   call MPI_ABORT(MPI_COMM_WORLD,93,info)
 #endif
   error stop 93
-end subroutine abort_cooling_limit
+end subroutine abort_native_cooling
 
 !###########################################################
 !###########################################################
@@ -171,7 +174,7 @@ subroutine sub_cooling_fine(ilevel,igrid,ngrid,measure_thermal,thermal_cells,the
   logical,intent(in)::measure_thermal
   logical,intent(inout)::cooling_failed
   real(dp),intent(in)::proper_seconds
-  integer(kind=8),intent(inout)::thermal_cells(4)
+  integer(kind=8),intent(inout)::thermal_cells(5)
   real(dp),intent(inout)::thermal_energy(3)
   do i = 1,ngrid
      ind_grid(i)=active(ilevel)%igrid(igrid+i-1)
@@ -210,12 +213,13 @@ subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal
   logical,intent(in)::measure_thermal
   logical,intent(inout)::cooling_failed
   real(dp),intent(in)::proper_seconds
-  integer(kind=8),intent(inout)::thermal_cells(4)
+  integer(kind=8),intent(inout)::thermal_cells(5)
   real(dp),intent(inout)::thermal_energy(3)
   real(dp)::rhs_energy,committed_energy
   !-------------------------------------------------------------------
   !-------------------------------------------------------------------
   logical::batch_failed
+  integer::batch_extended
   integer::i,ind,idim,nleaf,nx_loc,ix,iy,iz,cie_status
   real(dp)::gas_elements(11),rho_cie
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
@@ -512,7 +516,8 @@ subroutine coolfine1(ind_grid,ngrid,ilevel,measure_thermal,thermal_cells,thermal
         enddo
      else if(cooling_method=='original' .or. cooling_method=='compare') then
         if(cooling.and..not.neq_chem)then
-           call solve_cooling(nH,T2,Zsolar,boost,dtcool,delta_T2,nleaf,batch_failed)
+           call solve_cooling(nH,T2,Zsolar,boost,dtcool,delta_T2,nleaf,batch_failed,batch_extended)
+           thermal_cells(5)=thermal_cells(5)+batch_extended
            if(batch_failed)then
               cooling_failed=.true.
               return
@@ -726,7 +731,8 @@ subroutine enforce_eeos_after_sink
   do ilevel=levelmin,nlevelmax
      ncache=active(ilevel)%ngrid
      do igrid=1,ncache,nvector
-        ngrid=MIN(nvector,ncache-igrid+1)
+        if(cooling_failed)cycle
+     ngrid=MIN(nvector,ncache-igrid+1)
         do i=1,ngrid
            ind_grid(i)=active(ilevel)%igrid(igrid+i-1)
         end do

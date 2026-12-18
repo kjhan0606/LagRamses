@@ -483,9 +483,10 @@ subroutine compute_J0min(h,omegab,omega0,omegaL,J0min_in)
   if (verbose_cooling)  write(*,*) 'J0min found ',J0min_in
 end subroutine compute_J0min
 !=======================================================================
-subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed)
+subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed,extended)
 !=======================================================================
-  implicit none  
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  implicit none
   integer::ncell
   real(kind=8)::dt
   real(kind=8),dimension(1:ncell)::nH,T2,deltaT2,zsolar,boost
@@ -501,11 +502,12 @@ subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed)
   real(kind=8)::varmax
   integer::i,i_T2,iter,n,n_active
   integer,dimension(1:ncell)::ind,iii,i_nH
-  logical::tau_negative
   logical,optional,intent(out)::failed
+  integer,optional,intent(out)::extended
   integer::iteration_limit
 
   if(present(failed))failed=.false.
+  if(present(extended))extended=0
   iteration_limit=merge(1024,500,cooling_extended_iterations)
   ! Initializations
   varmax=cooling_varmax
@@ -517,6 +519,11 @@ subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed)
   h3=h2*h
   precoeff=2d0*X/(3d0*kB)
   do i=1,ncell
+     if(.not.ieee_is_finite(T2(i)).or.T2(i)<=0d0.or..not.ieee_is_finite(nH(i)).or.nH(i)<=0d0 &
+          .or..not.ieee_is_finite(boost(i)).or.boost(i)<=0d0.or..not.ieee_is_finite(zsolar(i)))then
+        write(*,*)'ERROR in solve_cooling: invalid input',i,T2(i),nH(i),boost(i),zsolar(i)
+        goto 900
+     endif
      zzz(i)=zsolar(i)
      facH(i)=MIN(MAX(log10(nH(i)/boost(i)),table%nH(1)),table%nH(table%n1))
      i_nH(i)=MIN(MAX(int((facH(i)-table%nH(1))*dlog_nH)+1,1),table%n1-1)
@@ -526,20 +533,13 @@ subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed)
      tau_ini(i)=T2(i)
      time_max(i)=dt*precoeff*nH(i)
      time(i)=0d0
+     if(.not.ieee_is_finite(time_max(i)).or.time_max(i)<=0d0)then
+        write(*,*)'ERROR in solve_cooling: invalid scaled time',i,dt,time_max(i)
+        goto 900
+     endif
      wmax(i)=1d0/time_max(i)
      ind(i)=i
   end do
-  
-  ! Check positivity 
-  tau_negative=.false.
-  do i=1,ncell
-     if(tau(i)<=0.)tau_negative=.true.
-  end do  
-  if (tau_negative) then
-     write(*,*)'ERROR in solve_cooling :'
-     write(*,*)'Initial temperature is negative'
-     STOP
-  endif
   
   ! Loop over active cells
   iter=0
@@ -547,16 +547,13 @@ subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed)
   do while(n>0)
      
      iter=iter+1
+     if(iter==501.and.present(extended))extended=n
      if (iter > iteration_limit) then
         write(*,*) 'Too many iterations in solve_cooling',iter,n
         do i=1,n
            write(*,*)i,tau(ind(i)),T2(ind(i)),nH(ind(i)),i_nH(ind(i))
         end do
-        if(present(failed))then
-           failed=.true.
-           return
-        endif
-        error stop 93
+        goto 900
      endif
 
      n_active=0
@@ -642,6 +639,12 @@ subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed)
         tau(ind(i))=tau(ind(i))*(1d0+lambda_prime/wcool-lambda/tau(ind(i))/wcool)/(1d0+lambda_prime/wcool)
         time_old(ind(i))=time(ind(i))
         time(ind(i))=time(ind(i))+1d0/wcool
+        if(.not.ieee_is_finite(time(ind(i))).or.time(ind(i))<=time_old(ind(i)) &
+             .or..not.ieee_is_finite(tau(ind(i))).or.tau(ind(i))<=0d0)then
+           write(*,*)'ERROR in solve_cooling: invalid update or stalled clock',ind(i),iter, &
+                time_old(ind(i)),time(ind(i)),tau(ind(i)),wcool
+           goto 900
+        endif
 
 !!$        if(i==1)then
 !!$           write(10,'(I5,10(1PE10.3,1X))')iter,tau_old(ind(i)),cool+zzz(ind(i))*metal,heat,lambda
@@ -662,22 +665,19 @@ subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed)
      tau(i)=tau(i)*(time_max(i)-time_old(i))/(time(i)-time_old(i))+tau_old(i)*(time(i)-time_max(i))/(time(i)-time_old(i))
   end do
 
-  ! Check positivity 
-  tau_negative=.false.
   do i=1,ncell
-     if (tau(i)<=0.)tau_negative=.true.
-  end do  
-  if (tau_negative) then
-     write(*,*)'ERROR in solve_cooling :'
-     write(*,*)'Final temperature is negative'
-     STOP
-  endif
-
-  ! Compute delta T
-  do i=1,ncell
+     if(.not.ieee_is_finite(tau(i)).or.tau(i)<=0d0)then
+        write(*,*)'ERROR in solve_cooling: invalid final temperature',i,tau(i)
+        goto 900
+     endif
      deltaT2(i)=tau(i)-tau_ini(i)
   end do
-  
+  return
+
+  ! Caller must discard the failed vector and abort outside the threaded sweep.
+900 continue
+  if(.not.present(failed))error stop 93
+  failed=.true.
 end subroutine solve_cooling
 !=======================================================================
 function J0simple(aexp)
