@@ -27,6 +27,15 @@ git -C "$repo" show "$rev:provenance/tools/peak_eint_stage.inc" > probe.inc
 git -C "$repo" show dc1f2173:patch/lagRamses/bimond_rational.f90 > patch/lagRamses/bimond_rational.f90
 git -C "$repo" show dc1f2173:patch/lagRamses/amr_step.jaehyun.f90 > original.f90
 cmp original.f90 "$old/patch/lagRamses/amr_step.jaehyun.f90"
+case ${2:-shadow} in
+  shadow) ;;
+  coupled)
+    git -C "$repo" show dc1f2173:patch/cuRamses/godunov_fine.kjhan.f90 > hydro.f90
+    cmp hydro.f90 "$base/builds/paired_fft_1760792/source/patch/cuRamses/godunov_fine.kjhan.f90"
+    git -C "$repo" show "$rev:provenance/tools/peak_work.inc" >> probe.inc
+    ;;
+  *) exit 1 ;;
+esac
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -47,6 +56,15 @@ for i,(token,after) in enumerate([("call godunov_fine(ilevel)",False),("call set
     assert s.count(token)==1
     probe=f"call peak_eint_stage(ilevel,{i})"
     s=s.replace(token,"\n     ".join((token,probe) if after else (probe,token)))
+if Path("hydro.f90").exists():
+    hydro=Path("hydro.f90").read_text()
+    begin=hydro.index("subroutine set_uold(ilevel)")
+    end=hydro.index("end subroutine set_uold",begin)+len("end subroutine set_uold")
+    setter=hydro[begin:end]
+    assert setter.count("call add_gravity_source_terms(ilevel)")==1
+    setter=setter.replace("set_uold","peak_set_uold").replace("call add_gravity_source_terms","call peak_work_kick")
+    assert s.count("call set_uold(ilevel)")==1
+    s=s.replace("call set_uold(ilevel)","call peak_set_uold(ilevel)")+"\n"+setter+"\n"
 Path("instrumented.f90").write_text(s+Path("probe.inc").read_text())
 flags=shlex.split(next(x for x in lines if " -c diag_eint.f90 " in x))
 link=shlex.split(next(x for x in lines if " -o ramses_final3d " in x))
@@ -60,4 +78,9 @@ for command in (flags[:flags.index("-c")]+["-c","instrumented.f90","-o","instrum
 PY
 grep -aFq PEAK_EINT_STAGE ramses_final3d
 sha256sum job.sbatch revision.txt compiler.txt build.log original.f90 probe.inc instrumented.f90 instrumented.o patch/lagRamses/* ramses_final3d "$ref/artifacts.sha256" > artifacts.sha256
-echo EINT_STAGE_BUILD_VERIFIED > COMPLETE
+if [[ -f hydro.f90 ]];then
+    grep -aFq PEAK_WORK ramses_final3d
+    echo EINT_WORK_BUILD_VERIFIED > COMPLETE
+else
+    echo EINT_STAGE_BUILD_VERIFIED > COMPLETE
+fi
