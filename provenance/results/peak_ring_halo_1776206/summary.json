@@ -1,0 +1,15 @@
+{
+  "smooth": {
+    "min_shell_density": 27845692.368358333,
+    "rising_intervals": 0,
+    "negative_shells": 0
+  },
+  "ring": {
+    "min_shell_density": 27098286.479398884,
+    "rising_intervals": 3,
+    "negative_shells": 0,
+    "minimax_v2_kms2": 1.457154711837803,
+    "max_speed_error_kms": 0.0052917101832861135
+  },
+  "max_fractional_mass_adjustment": 0.045666909515838516
+}

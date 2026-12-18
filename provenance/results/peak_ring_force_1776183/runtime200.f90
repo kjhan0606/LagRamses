@@ -1,0 +1,835 @@
+! Native periodic gravity publication and common-time evolution.
+! Stellar and physical-sink endpoint transactions are separately enabled.
+module qumond_composite_runtime
+  use amr_commons
+  use poisson_commons
+  use qumond_native_partition, only: build_qumond_native_partition
+  use qumond_composite_particles
+  use qumond_composite_sinks
+  use pm_commons, only: nsink,vsink,idsink
+  use pm_parameters, only: npart
+  use hydro_commons, only: uold,unew,smallr,nvar,courant_factor
+#ifdef PHASE0_STELLAR_ENRICHMENT
+  use stellar_enrichment_config, only: use_channel_resolved_feedback
+#endif
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+#include "amr_index.h"
+  implicit none
+  private
+  public :: qumond_publish_fixed_source,qumond_restore_published
+  public :: qumond_fixed_epoch_fields,qumond_check_checkpoint
+  public :: qumond_evolution_begin,qumond_evolution_end
+  public :: qumond_stellar_endpoint,qumond_regrid_endpoint
+  real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
+  real(dp),allocatable :: saved_gas(:)
+  type(composite_exchange_t),target :: distributed_exchange
+  type(composite_exchange_t),pointer :: partition=>null()
+  real(dp) :: saved_time=-huge(1d0),physical_rho_max=0d0,evolution_start=0d0,evolution_dt=0d0
+  real(dp) :: published_aexp=0d0,proper_start=0d0
+  logical :: evolution_open=.false.
+  integer :: export_count=0,evolution_epoch=-1
+  integer :: published_epoch=-1
+  integer :: source_generation=0,published_generation=-1
+contains
+  ! Solve the instantaneous periodic fields in private arrays. The caller owns
+  ! the source epoch and mesh. No time histories or hierarchy fields are published here.
+  subroutine qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
+       fourpi,a0,external,iterations,residual,balance,exchange)
+    use dark_energy_commons, only: cosmo_poisson_fourpi
+    type(composite_mesh_t),intent(in) :: mesh
+    real(dp),intent(in) :: density(:)
+    real(dp),intent(inout) :: pn(:),pq(:)
+    logical,intent(in) :: have_q_guess
+    real(dp),intent(out) :: phantom(:),fourpi,a0,external(3),residual(2),balance
+    integer,intent(out) :: iterations(2)
+    type(composite_exchange_t),optional,intent(in) :: exchange
+    real(dp),allocatable :: rhs(:)
+    real(dp) :: volume,scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2
+    integer :: ierr,env_status
+    logical :: fft_base
+    character(len=8) :: flag
+
+    call get_environment_variable('RAR_QUMOND_FFT_PRECOND',flag,status=env_status)
+    if(env_status==1)flag='0'
+    if(env_status/=0.and.env_status/=1)call fail('cannot read RAR_QUMOND_FFT_PRECOND')
+    if(flag/='0'.and.flag/='1')call fail('RAR_QUMOND_FFT_PRECOND must be 0 or 1')
+    fft_base=flag=='1'
+    fourpi=cosmo_poisson_fourpi(aexp,1d0)
+    if(.not.ieee_is_finite(fourpi).or.fourpi<=0d0)call fail('invalid Poisson coefficient')
+    volume=composite_global_sum(exchange,sum(mesh%volume))
+    allocate(rhs(mesh%n))
+    rhs=fourpi*(density-composite_global_sum(exchange,sum(density*mesh%volume))/volume)
+    ! For a weak contrast the rounding error in the background mean
+    ! can exceed the periodic compatibility tolerance relative to the
+    ! contrast. Remove the remaining constant at the RHS scale, just
+    ! as for the combined source below. Keep the solver checks intact.
+    rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
+    call composite_solve(mesh,rhs,pn,1d-9,1200,200,iterations(1),residual(1),ierr,fft_base,exchange)
+    print *, "N_STATUS",ierr,iterations(1),residual(1)
+    if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
+    if(ierr/=0)call fail('Newtonian solve did not converge')
+
+    if(fft_base.and.iterations(1)>0.and.(myid==1.or..not.present(exchange))) &
+         write(*,*) 'RAR_QUMOND_FFT_PRECOND_V1',mesh%n,iterations(1)
+    if(.not.use_mond)then
+       a0=0d0;external=0d0;phantom=0d0;balance=0d0
+       pq=pn;iterations(2)=0;residual(2)=residual(1)
+       return
+    endif
+    call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+    a0=a0_mond*scale_t**2/scale_l
+    external=g_ext_mond*scale_t**2/scale_l
+    call composite_phantom(mesh,pn,a0,fourpi,external,phantom,ierr,exchange)
+    if(ierr/=0)call fail('phantom source')
+    balance=abs(composite_global_sum(exchange,sum(phantom*mesh%volume)))
+    balance=balance/max(composite_global_sum(exchange,sum(abs(phantom)*mesh%volume)),tiny(1d0))
+    if(balance>1d-12)call fail('phantom flux is not conservative')
+
+    rhs=rhs+fourpi*phantom
+    rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
+    if(.not.have_q_guess)pq=pn
+    call composite_solve(mesh,rhs,pq,1d-9,1200,200,iterations(2),residual(2),ierr,fft_base,exchange)
+    print *, "Q_STATUS",ierr,iterations(2),residual(2)
+    if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
+    if(ierr/=0)call fail('QUMOND solve did not converge')
+  end subroutine qumond_fixed_epoch_fields
+
+  subroutine build_runtime_mesh()
+    integer::ierr
+    if(qh_mpi)then
+       call build_qumond_native_partition(qh_composite_mesh,distributed_exchange,ierr)
+       partition=>distributed_exchange
+    else
+       nullify(partition)
+       call composite_native_build(qh_composite_mesh,ierr)
+    endif
+    if(ierr/=0)call fail('native geometry')
+  end subroutine
+
+  subroutine qumond_publish_fixed_source(regridded)
+    logical,optional,intent(in)::regridded
+    real(dp),allocatable :: density(:),pn(:),pq(:),phantom(:),gradient(:,:),draft_n(:)
+    real(dp)::xx(nvector,3),dd(nvector),fourpi,a0,external(3),residual(2),balance,mean_phi,force_square
+    real(dp)::guess_ratio(2),previous_interval
+    integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit,guess_status,sample_stride
+    integer(i8b)::leaves
+    character(len=8)::export_env,guess_env
+    character(len=80)::leaf_file
+    logical :: same_time_refresh,have_q_guess,export_new_faces
+    if(.not.qh_publish)call clean_stop
+    if(.not.allocated(qh_composite_mesh%cell))call build_runtime_mesh()
+    if(nstep_coarse==0)call continuum_check()
+    associate(mesh=>qh_composite_mesh)
+    same_time_refresh=qh_evolve.and.saved_time==t.and.allocated(saved_gas).and. &
+         source_generation/=published_generation
+    if(same_time_refresh)then
+       if(.not.qh_stellar_sources.or.evolution_open.or.source_generation/=published_generation+1) &
+            call fail('unauthorized same-time physical source replacement')
+    endif
+    if(qh_evolve.and.saved_time==t.and.allocated(saved_gas).and..not.same_time_refresh)then
+       if(any(uold(mesh%cell,1)/=saved_gas))call fail('completed endpoint gas source changed')
+       if(pic)then
+          if(.not.native_particles_cached())call fail('completed endpoint particle source changed')
+       endif
+       if(qh_sink_sources)then
+          if(.not.native_sinks_cached())call fail('completed endpoint physical sink source changed')
+       endif
+       published_epoch=nstep_coarse
+       qh_epoch(:,levelmin:nlevelmax)=nstep_coarse
+       call qumond_restore_published()
+       return
+    endif
+    if(qh_evolve)then
+       if(.not.all(ieee_is_finite(uold(mesh%cell,:))).or.any(uold(mesh%cell,1)<smallr)) &
+            call fail('invalid raw evolving gas before density floor')
+       if(any(uold(mesh%cell,5)-0.5d0*sum(uold(mesh%cell,2:4)**2,dim=2)/uold(mesh%cell,1)<=0d0)) &
+            call fail('nonpositive raw evolving gas internal energy')
+    endif
+    allocate(density(mesh%n),pn(mesh%n),pq(mesh%n),phantom(mesh%n),gradient(3,mesh%n))
+    if(cosmo)then
+       density=uold(mesh%cell,1)
+       if(any(density<0d0))call fail('negative prescribed cosmological gas density')
+    else
+       density=max(uold(mesh%cell,1),smallr)
+    endif
+    if(gravity_type<0)then
+       do lev=levelmin,nlevelmax
+          k=0
+          do i=1,mesh%n
+             if(mesh%level(i)/=lev)cycle
+             k=k+1;ids(k)=i;xx(k,:)=mesh%center(:,i)
+             if(k==nvector)then
+                call add_analytic(k,boxlen*0.5d0**lev);k=0
+             endif
+          enddo
+          if(k>0)call add_analytic(k,boxlen*0.5d0**lev)
+       enddo
+    endif
+    if(pic)call native_particles_source(mesh,density,use_mond)
+    if(qh_sink_sources)call native_sinks_source(mesh,density)
+    if(.not.all(ieee_is_finite(density)))call fail('source is nonfinite')
+    physical_rho_max=composite_global_extreme(partition,maxval(abs(density)),minimum=.false.)
+    pn=0d0
+    if(all(qh_valid(1,levelmin:nlevelmax)))pn=qh_current(mesh%cell,1)
+    have_q_guess=all(qh_valid(2,levelmin:nlevelmax))
+    if(have_q_guess)pq=qh_current(mesh%cell,2)
+    ! A secant predictor changes only the Krylov initial vector. The native
+    ! face operator and the independently computed residual remain identical.
+    call get_environment_variable('RAR_QUMOND_SECANT_GUESS',guess_env,status=guess_status)
+    if(guess_status==1)guess_env='0'
+    if(guess_status/=0.and.guess_status/=1)call fail('cannot read QUMOND secant predictor setting')
+    if(guess_env/='0'.and.guess_env/='1')call fail('RAR_QUMOND_SECANT_GUESS must be 0 or 1')
+    guess_ratio=0d0
+    if(guess_env=='1'.and.qh_evolve.and..not.same_time_refresh)then
+       do k=1,2
+          if(.not.all(qh_valid(k,levelmin:nlevelmax)))cycle
+          if(any(qh_time(k,levelmin:nlevelmax)/=qh_time(k,levelmin)))cycle
+          if(any(qh_old_time(k,levelmin:nlevelmax)/=qh_old_time(k,levelmin)))cycle
+          previous_interval=qh_time(k,levelmin)-qh_old_time(k,levelmin)
+          if(previous_interval<=0d0.or.t<=qh_time(k,levelmin))cycle
+          if(t-qh_time(k,levelmin)>2d0*previous_interval)cycle
+          guess_ratio(k)=(t-qh_time(k,levelmin))/previous_interval
+       enddo
+       if(guess_ratio(1)>0d0)pn=pn+guess_ratio(1)*(pn-qh_previous(mesh%cell,1))
+       if(guess_ratio(2)>0d0)pq=pq+guess_ratio(2)*(pq-qh_previous(mesh%cell,2))
+       if(myid==1)write(*,'(A,I0,3(1X,ES24.16E3))') 'RAR_QUMOND_SECANT_GUESS_V1 ',nstep_coarse,t,guess_ratio
+    endif
+    call qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
+         fourpi,a0,external,iterations,residual,balance,partition)
+    call composite_slopes(mesh,pq,gradient,ierr,partition)
+    if(ierr/=0)call fail('force reconstruction')
+    if(.not.allocated(saved_phi))then
+       allocate(saved_phi(size(phi)),saved_force(size(phi),3),saved_rho(size(phi)))
+    endif
+    allocate(draft_n(size(phi)))
+    saved_phi=0d0;saved_force=0d0;saved_rho=0d0;draft_n=0d0
+    do i=1,mesh%n
+       cell=mesh%cell(i)
+       draft_n(cell)=pn(i);saved_phi(cell)=pq(i)
+       saved_force(cell,:)=-gradient(:,i);saved_rho(cell)=density(i)+phantom(i)
+    enddo
+    do lev=nlevelmax,1,-1
+       if(lev<nlevelmax)then
+          do j=1,active(lev)%ngrid
+             do k=1,twotondim
+                cell=ICELL_OF(active(lev)%igrid(j),k)
+                if(son(cell)>0)call restrict_cell(cell)
+             enddo
+          enddo
+       endif
+       ! A refined parent can own a virtual child oct. Exchange the
+       ! completed child level before restricting onto the next parent level.
+       if(qh_mpi.and.numbtot(1,lev)>0)then
+          call make_virtual_fine_dp(draft_n(1),lev)
+          call make_virtual_fine_dp(saved_phi(1),lev)
+          call make_virtual_fine_dp(saved_rho(1),lev)
+          do k=1,3
+             call make_virtual_fine_dp(saved_force(1,k),lev)
+          enddo
+       endif
+    enddo
+    do cell=1,ncoarse
+       if(son(cell)>0)call restrict_cell(cell)
+    enddo
+    if(.not.all(ieee_is_finite(saved_phi)).or..not.all(ieee_is_finite(saved_force)).or. &
+         .not.all(ieee_is_finite(saved_rho)))call fail('nonfinite draft fields')
+    ! Publish a complete hierarchy only after both stages converge. Particle
+    ! gathers use the same fixed-cloud weights as the physical source deposit.
+    if(pic)call native_particles_force(mesh,saved_force)
+    if(qh_sink_sources)call native_sinks_force(mesh,saved_force)
+    do lev=levelmin,nlevelmax
+       do i=1,size(phi)
+          if(qh_cell_level(i)/=lev)cycle
+          if(qh_valid(1,lev))then
+             if(.not.same_time_refresh)qh_previous(i,1)=qh_current(i,1)
+          else
+             qh_previous(i,1)=draft_n(i)
+          endif
+          if(qh_valid(2,lev))then
+             if(.not.same_time_refresh)qh_previous(i,2)=qh_current(i,2)
+          else
+             qh_previous(i,2)=saved_phi(i)
+          endif
+          qh_current(i,1)=draft_n(i);qh_current(i,2)=saved_phi(i)
+          phi_old(i)=qh_previous(i,2)
+       enddo
+       do k=1,2
+          if(qh_valid(k,lev))then
+             if(.not.same_time_refresh)qh_old_time(k,lev)=qh_time(k,lev)
+          else
+             qh_old_time(k,lev)=t
+          endif
+          if(myid==1)write(*,*) 'RAR_QUMOND_HISTORY_V1',k,lev,t,qh_old_time(k,lev),.not.qh_valid(k,lev)
+          qh_time(k,lev)=t;qh_valid(k,lev)=.true.;qh_epoch(k,lev)=nstep_coarse
+       enddo
+    enddo
+    published_epoch=nstep_coarse
+    published_generation=source_generation
+    if(cosmo)published_aexp=aexp
+    saved_time=t
+    if(qh_evolve)then
+       if(.not.allocated(saved_gas))allocate(saved_gas(mesh%n))
+       saved_gas=uold(mesh%cell,1)
+    endif
+    call qumond_restore_published()
+    leaves=global_leaves()
+    mean_phi=composite_global_sum(partition,sum(saved_phi(mesh%cell)*mesh%volume))
+    force_square=composite_global_sum(partition,sum(mesh%volume*sum(gradient**2,dim=1)))
+    if(myid==1)write(*,*) 'RAR_COMPOSITE_MODEL_V1',use_mond,gravity_type
+    if(qh_stellar_sources)write(*,*) 'RAR_QUMOND_SOURCE_GENERATION_V1', &
+         nstep_coarse,t,source_generation,same_time_refresh
+    if(myid==1)write(*,*) 'RAR_QUMOND_PUBLICATION_V1',nstep_coarse,t,leaves,iterations,residual,balance, &
+         mean_phi,sqrt(force_square)
+    ! Bounded, deterministic field sample for paired initial-guess comparisons.
+    call get_environment_variable('RAR_QUMOND_GUESS_SAMPLE',export_env,status=export_status)
+    if(export_status==0.and.trim(export_env)=='1')then
+       sample_stride=max(1,(mesh%n+255)/256)
+       do i=1,mesh%n,sample_stride
+          write(*,'(A,2(1X,I0),1X,ES24.16E3,1X,I0,9(1X,ES24.16E3))') &
+               'RAR_QUMOND_GUESS_SAMPLE_V1',nstep_coarse,source_generation,t,mesh%level(i), &
+               mesh%center(:,i),density(i),pn(i),pq(i),-gradient(:,i)
+       enddo
+    endif
+    export_env=''
+    call get_environment_variable('RAR_QUMOND_COMPOSITE_EXPORT',export_env,status=export_status)
+    if(export_status==0.and.trim(export_env)=='1'.and.(nstep_coarse==0.or.qh_evolve))then
+       leaf_file='composite_leaf_state.tsv'
+       if(qh_evolve)write(leaf_file,'("composite_epoch_",I5.5,"_leaf.tsv")')export_count
+       if(qh_mpi)write(leaf_file,'("composite_epoch_",I5.5,"_rank",I5.5,"_leaf.tsv")')export_count,myid
+       open(newunit=unit,file=trim(leaf_file),status='new',action='write',iostat=ierr)
+       if(ierr/=0)call fail('leaf export exists or cannot be created')
+       write(unit,'(A,5(1X,ES24.16))') '# constants',fourpi,a0,external
+       if(cosmo)write(unit,'(A,1X,ES24.16)') '# source_aexp',published_aexp
+       if(qh_evolve)write(unit,'(A,1X,I0,1X,ES24.16)') '# epoch',nstep_coarse,t
+       do i=1,mesh%n
+          write(unit,'(2(I0,1X),11(ES24.16,1X))') mesh%cell(i),mesh%level(i),mesh%center(:,i), &
+               mesh%width(i),density(i),pn(i),pq(i),phantom(i),-gradient(:,i)
+       enddo
+       close(unit)
+       export_new_faces=.false.
+       if(present(regridded))export_new_faces=regridded
+       if((.not.qh_evolve.or.export_count==0.or.export_new_faces).and..not.qh_mpi)then
+       leaf_file='composite_faces.tsv'
+       if(export_new_faces)write(leaf_file,'("composite_epoch_",I5.5,"_faces.tsv")')export_count
+       open(newunit=unit,file=trim(leaf_file),status='new',action='write',iostat=ierr)
+       if(ierr/=0)call fail('face export exists or cannot be created')
+       do i=1,mesh%nface
+          write(unit,'(3(I0,1X),2(ES24.16,1X))') mesh%left(i),mesh%right(i),mesh%axis(i), &
+               mesh%area(i),mesh%distance(i)
+       enddo
+       close(unit)
+       endif
+       if(pic)call native_particles_export(export_count)
+       if(qh_sink_sources)call native_sinks_export(export_count)
+       export_count=export_count+1
+    endif
+    end associate
+  contains
+    subroutine add_analytic(n,dx)
+      integer,intent(in)::n
+      real(dp),intent(in)::dx
+      integer::q
+      call rho_ana(xx,dd,dx,n)
+      do q=1,n
+         density(ids(q))=density(ids(q))+dd(q)
+      enddo
+    end subroutine
+    subroutine restrict_cell(parent)
+      integer,intent(in)::parent
+      integer::c,child,grid
+      grid=son(parent)
+      draft_n(parent)=0d0;saved_phi(parent)=0d0;saved_force(parent,:)=0d0;saved_rho(parent)=0d0
+      do c=1,twotondim
+         child=ICELL_OF(grid,c)
+         draft_n(parent)=draft_n(parent)+draft_n(child)/real(twotondim,dp)
+         saved_phi(parent)=saved_phi(parent)+saved_phi(child)/real(twotondim,dp)
+         saved_force(parent,:)=saved_force(parent,:)+saved_force(child,:)/real(twotondim,dp)
+         saved_rho(parent)=saved_rho(parent)+saved_rho(child)/real(twotondim,dp)
+      enddo
+    end subroutine
+  end subroutine qumond_publish_fixed_source
+
+  subroutine continuum_check()
+    ! Smooth periodic continuum solution: phi_N=cos(k*x)/k, g_N=sin(k*x).
+    ! A constant transverse external field keeps nu smooth at internal zeros.
+    ! The internal QUMOND force is then (nu*sin(k*x),0,0), with zero mean.
+    ! Sources come from the analytic Laplacian, not composite_apply(exact).
+    real(dp),allocatable::exact(:),rhs(:),pn(:),pq(:),ph(:),grad(:,:),gx(:),fq(:)
+    real(dp)::k,resn,resq,en,egn,egq,external(3),removed
+    integer::status,ierr,itn,itq
+    character(len=8)::env
+    env=''
+    call get_environment_variable('RAR_QUMOND_COMPOSITE_CONTINUUM',env,status=status)
+    if(status/=0.or.trim(env)/='1')return
+    if(qh_mpi)call fail('serial continuum diagnostic requested on distributed hierarchy')
+    associate(mesh=>qh_composite_mesh)
+    allocate(exact(mesh%n),rhs(mesh%n),pn(mesh%n),pq(mesh%n),ph(mesh%n),grad(3,mesh%n),gx(mesh%n),fq(mesh%n))
+    k=2d0*acos(-1d0)/mesh%box
+    exact=cos(k*mesh%center(1,:))/k
+    rhs=-k*k*exact
+    removed=sum(rhs*mesh%volume)/sum(mesh%volume)
+    rhs=rhs-removed
+    exact=exact-sum(exact*mesh%volume)/sum(mesh%volume)
+    pn=0d0
+    call composite_solve(mesh,rhs,pn,1d-9,1200,40,itn,resn,ierr)
+    if(ierr/=0)call fail('continuum Newtonian solve')
+    en=sqrt(sum(mesh%volume*(pn-exact)**2)/sum(mesh%volume*exact**2))
+    gx=sin(k*mesh%center(1,:))
+    call composite_slopes(mesh,pn,grad,ierr)
+    if(ierr/=0)call fail('continuum Newtonian force')
+    grad(1,:)=grad(1,:)+gx
+    egn=sqrt(sum(mesh%volume*sum(grad**2,dim=1))/sum(mesh%volume*gx**2))
+    external=[0d0,1d0,0d0]
+    call composite_phantom(mesh,pn,1d0,4d0*acos(-1d0),external,ph,ierr)
+    if(ierr/=0)call fail('continuum phantom source')
+    rhs=rhs+4d0*acos(-1d0)*ph
+    rhs=rhs-sum(rhs*mesh%volume)/sum(mesh%volume)
+    pq=pn
+    call composite_solve(mesh,rhs,pq,1d-9,1200,40,itq,resq,ierr)
+    if(ierr/=0)call fail('continuum QUMOND solve')
+    fq=0.5d0*(1d0+sqrt(1d0+4d0/sqrt(1d0+gx**2)))*gx
+    call composite_slopes(mesh,pq,grad,ierr)
+    if(ierr/=0)call fail('continuum QUMOND force')
+    grad(1,:)=grad(1,:)+fq
+    egq=sqrt(sum(mesh%volume*sum(grad**2,dim=1))/sum(mesh%volume*fq**2))
+    write(*,*) 'RAR_QUMOND_CONTINUUM_V1',mesh%n,itn,itq,resn,resq,en,egn,egq,removed
+    end associate
+  end subroutine continuum_check
+
+  subroutine qumond_check_checkpoint(generation)
+    integer,intent(out)::generation
+    if(qh_pressure_rescue) &
+         call fail('pressure rescue diagnostic cannot write a checkpoint')
+    if(.not.qh_evolve.or.evolution_open.or.published_epoch/=nstep_coarse-1.or. &
+         published_generation/=source_generation.or.saved_time/=t.or.published_aexp/=aexp) &
+         call fail('HDF5 checkpoint requires a completed synchronized QUMOND step')
+    generation=source_generation
+  end subroutine qumond_check_checkpoint
+
+  subroutine qumond_evolution_begin()
+    real(dp)::dt,amax,old_dt,width
+    integer::lev,status,ios
+    integer(i8b)::leaves
+    character(len=80)::env,filename
+    if(.not.qh_evolve.or.evolution_open)call fail('invalid evolution begin phase')
+    if(qh_checkpoint_restored.and.published_epoch<0)then
+       if(nstep_coarse/=qh_checkpoint_step.or. &
+            abs(texp-qh_checkpoint_proper_time)>32d0*spacing(max(1d0,abs(texp)))) &
+            call fail('restored QUMOND clock does not match the checkpoint')
+       if(qumond_checkpoint_source_mode()/=qh_checkpoint_sources) &
+            call fail('restored QUMOND source switches differ from the checkpoint')
+       source_generation=qh_checkpoint_generation
+       if(qh_mpi.and.qh_stellar_pic)call virtual_tree_fine(levelmin)
+       if(qh_sink_sources)call native_sinks_sync_clouds(.true.)
+       if(myid==1)write(*,*) 'RAR_QUMOND_RESTART_CLOCK_V1',nstep_coarse,t,texp
+    endif
+#ifdef PHASE0_STELLAR_ENRICHMENT
+    if(qh_stellar_sources.and..not.use_channel_resolved_feedback()) &
+         call fail('native stellar transaction requires channel-resolved feedback')
+#endif
+    call restrict_gas_and_ghosts()
+    call qumond_publish_fixed_source()
+    if(qh_pressure_rescue.and.pic)then
+       if(composite_global_sum(partition,real(npart,dp))/=0d0) &
+            call fail('pressure rescue diagnostic requires an empty particle roster')
+    endif
+    call refresh_gas_and_gravity_ghosts()
+    old_dt=dtnew(levelmin)
+    if(any(dtnew(levelmin:nlevelmax)/=old_dt.and.numbtot(1,levelmin:nlevelmax)>0)) &
+         call fail('previous hierarchy timestep differs')
+    rho_max(levelmin:nlevelmax)=max(physical_rho_max,tiny(1d0))
+    do lev=levelmin,nlevelmax
+       call newdt_fine(lev)
+    enddo
+    dt=minval(dtnew(levelmin:nlevelmax),mask=numbtot(1,levelmin:nlevelmax)>0)
+    amax=composite_global_extreme(partition,maxval(sqrt(sum(saved_force(qh_composite_mesh%cell,:)**2,dim=2))), &
+         minimum=.false.)
+    width=composite_global_extreme(partition,minval(qh_composite_mesh%width(:qh_composite_mesh%n)),minimum=.true.)
+    if(amax>0d0)dt=min(dt,courant_factor*sqrt(width/amax))
+    env=''
+    call get_environment_variable('RAR_QUMOND_EVOLVE_DT',env,status=status)
+    if(status==0.and.len_trim(env)>0)then
+       read(env,*,iostat=ios)old_dt
+       if(ios/=0)call fail('invalid evolution timestep cap')
+       if(.not.ieee_is_finite(old_dt).or.old_dt<=0d0)call fail('invalid evolution timestep cap')
+       dt=min(dt,old_dt)
+    endif
+    dt=composite_global_extreme(partition,dt,minimum=.true.)
+    if(pic)call native_particles_begin(dt)
+    if(qh_sink_sources)call native_sinks_begin(dt)
+    if(qh_mpi.and.pic)dt=composite_global_extreme(partition,dt,minimum=.true.)
+    if(.not.ieee_is_finite(dt).or.dt<=0d0.or.t+dt<=t)call fail('invalid common evolution timestep')
+    dtnew(levelmin:nlevelmax)=dt
+    if(cosmo)proper_start=texp
+    evolution_start=t;evolution_dt=dt;evolution_epoch=nstep_coarse;evolution_open=.true.
+    env=''
+    call get_environment_variable('RAR_QUMOND_GRAVITY_KICKS',env,status=status)
+    if(status==0.and.trim(env)=='1')then
+       if(qh_mpi)then
+          write(filename,'("gravity_kicks_",I5.5,"_rank",I5.5,".tsv")')nstep_coarse,myid
+       else
+          write(filename,'("gravity_kicks_",I5.5,".tsv")')nstep_coarse
+       endif
+       open(newunit=qh_kick_unit,file=trim(filename),status='new',action='write',iostat=ios)
+       if(ios/=0)call fail('gravity kick diagnostic exists or cannot be created')
+       write(qh_kick_unit,'(A)') '# phase cell level rho_source rho_receiver halfdt force[3] oldp[3] oldE newp[3] newE'
+    endif
+    leaves=global_leaves()
+    if(myid==1)write(*,*) 'RAR_QUMOND_EVOLVE_BEGIN_V1',nstep_coarse,t,dt,saved_time,leaves
+  end subroutine qumond_evolution_begin
+
+  subroutine qumond_evolution_end()
+#ifdef PHASE0_STELLAR_ENRICHMENT
+    use stellar_native_units, only: code_interval_to_age_gyr,units_ok
+    real(dp)::clock_l,clock_t,clock_d,clock_v,clock_nh,clock_t2,elapsed_gyr
+    integer::clock_status
+#endif
+    integer::i,j,n,ids(nvector),lev
+    real(dp)::oldp(nvector,3),olde(nvector),clock_error,gas_mass
+    if(.not.evolution_open.or.evolution_epoch/=nstep_coarse)call fail('invalid evolution end phase')
+    clock_error=abs(t-(evolution_start+evolution_dt))
+    if(clock_error>16d0*spacing(max(abs(t),abs(evolution_start),evolution_dt))) &
+         call fail('hierarchy clock did not advance exactly once')
+    if(any(dtnew(levelmin:nlevelmax)/=evolution_dt))call fail('recursive hierarchy timestep changed')
+    if(cosmo)then
+       ! update_time records the pre-advance factor once at the deepest occupied level.
+       ! The old half-kick used the cached field in supercomoving units. Publish
+       ! the transported gas with the new Poisson coefficient and a0 conversion.
+       if(aexp_old_fine/=published_aexp.or..not.ieee_is_finite(aexp).or.aexp<published_aexp) &
+            call fail('cosmological clock does not join the two gravity epochs')
+#ifdef PHASE0_STELLAR_ENRICHMENT
+       ! Proper time may be negative before the present epoch, but must advance.
+       if(qh_stellar_pic.or.qh_kick_unit/=0)then
+          if(.not.all(ieee_is_finite([proper_start,texp])).or.texp<=proper_start) &
+               call fail('non-increasing stellar proper time')
+          call units(clock_l,clock_t,clock_d,clock_v,clock_nh,clock_t2)
+          call code_interval_to_age_gyr(texp-proper_start,clock_t,aexp,elapsed_gyr,clock_status)
+          if(clock_status/=units_ok.or..not.ieee_is_finite(elapsed_gyr).or.elapsed_gyr<=0d0) &
+               call fail('invalid stellar proper time interval')
+          if(qh_kick_unit/=0.and.myid==1)then
+             write(*,'(A,I0,5(1X,ES25.16E3))') 'RAR_QUMOND_SSP_CLOCK_V1 ',nstep_coarse, &
+                  proper_start,texp,aexp,clock_t,elapsed_gyr
+          endif
+       endif
+#endif
+    endif
+    if(qh_sink_sources)call native_sinks_drift(evolution_dt)
+    if(pic)call native_particles_drift(evolution_dt)
+    call restrict_gas_and_ghosts()
+    call qumond_history_enter(1,levelmin)
+    call qumond_publish_fixed_source()
+    if(pic)call native_particles_finish(evolution_dt)
+    if(qh_sink_sources)call native_sinks_finish(evolution_dt)
+    associate(mesh=>qh_composite_mesh)
+    do i=1,mesh%n,nvector
+       n=min(nvector,mesh%n-i+1);ids=0;ids(1:n)=mesh%cell(i:i+n-1)
+       oldp(1:n,:)=uold(ids(1:n),2:4);olde(1:n)=uold(ids(1:n),5)
+       call synchydrofine1(ids,n,0.5d0*evolution_dt)
+       if(qh_kick_unit/=0)then
+          do j=1,n
+             lev=mesh%level(i+j-1)
+             call qumond_record_kick(1,ids(j),lev,uold(ids(j),1),uold(ids(j),1), &
+                  0.5d0*evolution_dt,f(ids(j),:),oldp(j,:),olde(j),uold(ids(j),2:4),uold(ids(j),5))
+          enddo
+       endif
+    enddo
+    if(qh_kick_unit/=0)then
+       close(qh_kick_unit);qh_kick_unit=0
+    endif
+    if(.not.all(ieee_is_finite(uold(mesh%cell,:))))call fail('nonfinite gas after endpoint kick')
+    if(qh_pressure_rescue)then
+       if(any(uold(mesh%cell,5)-0.5d0*sum(uold(mesh%cell,2:4)**2,dim=2)/uold(mesh%cell,1)<=0d0)) &
+            call fail('pressure rescue diagnostic found nonpositive gas after endpoint kick')
+    endif
+    gas_mass=composite_global_sum(partition,sum(uold(mesh%cell,1)*mesh%volume))
+    if(myid==1)write(*,*) 'RAR_QUMOND_EVOLVE_END_V1',nstep_coarse,evolution_start,t,evolution_dt,gas_mass
+    end associate
+    call restrict_gas_and_ghosts()
+    evolution_open=.false.
+  end subroutine qumond_evolution_end
+
+  subroutine regrid_gas_inventory(mesh,inventory,scale)
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(out)::inventory(nvar)
+    real(dp),optional,intent(out)::scale(nvar)
+    integer,parameter::block_size=256
+    integer::v,first,last,n
+    real(dp)::terms(block_size)
+    real(selected_real_kind(33))::local,local_scale
+    ! Millions of positive leaf masses accumulated in a single linear sum can
+    ! exceed the regrid conservation tolerance through rounding alone. Sum
+    ! short blocks in double precision and accumulate the blocks in extended
+    ! precision. The absolute inventory uses the same quadrature and ordering.
+    do v=1,nvar
+       local=0;local_scale=0
+       do first=1,mesh%n,block_size
+          last=min(first+block_size-1,mesh%n);n=last-first+1
+          terms(1:n)=uold(mesh%cell(first:last),v)*mesh%volume(first:last)
+          local=local+sum(terms(1:n))
+          if(present(scale))local_scale=local_scale+sum(abs(terms(1:n)))
+       enddo
+       inventory(v)=composite_global_sum(partition,real(local,dp))
+       if(present(scale))scale(v)=composite_global_sum(partition,real(local_scale,dp))
+    enddo
+  end subroutine regrid_gas_inventory
+
+  subroutine qumond_regrid_endpoint()
+    real(dp),allocatable :: bh_velocity(:,:)
+    integer::lev,created,destroyed,export_status
+    integer(i8b)::previous_leaves,new_leaves
+    real(dp),allocatable::before_cells(:,:)
+    character(len=8)::export_env
+    logical::export_remap,topology_changed
+    real(dp)::before(nvar),after(nvar),scale(nvar),mass_error
+    if(.not.qh_regrid.or.evolution_open.or.saved_time/=t.or.published_epoch/=nstep_coarse) &
+         call fail('regridding requires a synchronized completed endpoint')
+    export_env=''
+    call get_environment_variable('RAR_QUMOND_COMPOSITE_EXPORT',export_env,status=export_status)
+    export_remap=export_status==0.and.trim(export_env)=='1'
+    if(export_remap)before_cells=uold(qh_composite_mesh%cell,:)
+    ! The previous gravity half-kick and gas restriction have completed at
+    ! every level. Mark from fine to coarse, then apply from coarse to fine.
+    do lev=nlevelmax-1,levelmin,-1
+       call flag_fine(lev,1)
+    enddo
+    call regrid_gas_inventory(qh_composite_mesh,before,scale)
+    if(.not.all(ieee_is_finite(before)).or..not.all(ieee_is_finite(scale)).or.before(1)<=0d0) &
+         call fail('invalid gas inventory before regrid')
+    if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.false.)
+    if(qh_sink_sources)bh_velocity=vsink(:nsink,:)
+    created=0;destroyed=0
+    do lev=levelmin,nlevelmax-1
+       if(numbtot(1,lev)==0)exit
+       ncreate=0;nkill=0
+       call refine_fine(lev)
+       created=created+ncreate
+       destroyed=destroyed+nkill
+       call build_comm(lev+1)
+       if(qh_mpi)then
+          call make_virtual_fine_int(cpu_map(1),lev+1)
+          call refresh_gas_level(lev+1)
+       endif
+    enddo
+    if(qh_sink_sources)then
+       if(.not.native_sinks_cached())call fail('remap changed BH')
+       if(any(vsink(:nsink,:)/=bh_velocity))call fail('remap changed BH velocity')
+    endif
+    topology_changed=composite_global_sum(partition,merge(1d0,0d0,created/=0.or.destroyed/=0))>0d0
+    if(.not.topology_changed)then
+       if(qh_stellar_pic)call native_particle_remap(qh_composite_mesh,.true.)
+       return
+    endif
+    previous_leaves=global_leaves()
+    if(export_remap)call export_regrid_gas('before',qh_composite_mesh,before_cells)
+    ! Cell addresses may be reused. Never use an old potential as a guess on
+    ! the new topology and do not change the epoch or apply another kick.
+    call qumond_discard_cell_history()
+    deallocate(saved_phi,saved_force,saved_rho,saved_gas)
+    published_epoch=-1
+    call restrict_gas_and_ghosts()
+    call qumond_history_enter(1,levelmin)
+    call build_runtime_mesh()
+    call regrid_gas_inventory(qh_composite_mesh,after)
+    if(.not.all(ieee_is_finite(after)))call fail('nonfinite gas inventory after regrid')
+    mass_error=abs(after(1)-before(1))/before(1)
+    if(mass_error>1d-12)call fail('gas mass changed during regrid')
+    if(qh_stellar_pic)then
+       if(any(abs(after-before)>1d-11*scale))call fail('nonconservative stellar gas remap')
+       call native_particle_remap(qh_composite_mesh,.true.)
+    endif
+    if(export_remap)call export_regrid_gas('after',qh_composite_mesh,uold(qh_composite_mesh%cell,:))
+    call qumond_publish_fixed_source(regridded=.true.)
+    call refresh_gas_and_gravity_ghosts()
+    new_leaves=global_leaves()
+    if(myid==1)then
+       if(qh_mpi)then
+          write(*,*) 'RAR_QUMOND_MPI_REGRID_V1',nstep_coarse,t,previous_leaves,new_leaves
+       else
+          write(*,*) 'RAR_QUMOND_REGRID_V1',nstep_coarse,t,created,destroyed,previous_leaves,new_leaves
+       endif
+       write(*,*) 'RAR_QUMOND_REGRID_INVENTORY_V1',nstep_coarse,t, &
+         (after-before)/max(scale,tiny(1d0))
+    endif
+  end subroutine qumond_regrid_endpoint
+
+  subroutine export_regrid_gas(phase,mesh,gas)
+    character(len=*),intent(in)::phase
+    type(composite_mesh_t),intent(in)::mesh
+    real(dp),intent(in)::gas(:,:)
+    character(len=80)::filename
+    integer::unit,ios,i,ijk(3)
+    if(qh_mpi)then
+       write(filename,'("gas_regrid_",I5.5,"_",A,"_rank",I5.5,".tsv")')nstep_coarse,phase,myid
+    else
+       write(filename,'("gas_regrid_",I5.5,"_",A,".tsv")')nstep_coarse,phase
+    endif
+    open(newunit=unit,file=trim(filename),status='new',action='write',iostat=ios)
+    if(ios/=0)call fail('cannot create remap gas inventory')
+    write(unit,'(A,1X,I0,3(1X,ES24.16),1X,I0)') '# remap',nstep_coarse,t,aexp,mesh%box,nvar
+    do i=1,mesh%n
+       ijk=floor(mesh%center(:,i)/mesh%width(i))
+       write(unit,'(4(I0,1X),*(ES24.16,1X))') mesh%level(i),ijk,gas(i,:)
+    enddo
+    close(unit)
+  end subroutine export_regrid_gas
+
+  subroutine qumond_stellar_endpoint()
+    integer :: lev,ivar,i,prior_sinks
+    integer,allocatable :: prior_ids(:)
+    if(.not.qh_stellar_sources.or.evolution_open.or.saved_time/=t.or.published_generation/=source_generation) &
+         call fail('stellar source transaction requires a synchronized completed endpoint')
+    associate(mesh=>qh_composite_mesh)
+    ! The old roster has already completed both KDK kicks. Only migrate
+    ! now, before level-local stellar sources use the containing leaves.
+    if(.not.qh_mpi)call native_stellar_begin(mesh,use_mond)
+    call native_particles_partition_levels()
+    if(qh_mpi)call native_stellar_begin(mesh,use_mond)
+    call diag_rar_global_inventory('before_native_return')
+    ! Initialize EVERY level before any deposit; a later set_unew must not
+    ! overwrite a deposit made near a refinement boundary.
+    do lev=levelmin,nlevelmax
+       call set_unew(lev)
+    enddo
+    do lev=levelmin,nlevelmax
+       call thermal_feedback(lev)
+    enddo
+    do lev=nlevelmax,levelmin,-1
+       do ivar=1,nvar
+          call make_virtual_reverse_dp(unew(1,ivar),lev)
+       enddo
+    enddo
+    do lev=levelmin,nlevelmax
+       do i=1,size(qh_cell_level)
+          if(qh_cell_level(i)/=lev)cycle
+          if(son(i)>0.and.any(unew(i,:)/=uold(i,:))) &
+               call fail('stellar source deposited into a covered cell')
+       enddo
+    enddo
+    if(.not.all(ieee_is_finite(unew(mesh%cell,:))).or.any(unew(mesh%cell,1)<smallr)) &
+         call fail('invalid stellar receiver state')
+    if(qh_pressure_rescue)then
+       if(any(unew(mesh%cell,:)/=uold(mesh%cell,:))) &
+            call fail('pressure rescue diagnostic encountered stellar feedback')
+    endif
+    ! set_uold also adds a gravity half-source and must not be used here.
+    uold(mesh%cell,:)=unew(mesh%cell,:)
+    call restrict_gas_and_ghosts()
+    call diag_rar_global_inventory('after_native_return')
+    if(qh_sink_sources)then
+       ! SSP used partitioned level-local lists. create_sink starts by
+       ! repartitioning canonical base lists and clears child headers, so
+       ! restore that precondition before entering it.
+       call native_particles_merge_levels()
+       call native_sinks_sync_clouds(.true.)
+       call native_sinks_inventory(mesh,'before_creation')
+       prior_sinks=nsink
+       if(.not.qh_fresh_sink)prior_ids=idsink(:nsink)
+       qh_seed_window=qh_fresh_sink.and.prior_sinks==0
+       if(qh_seed_window)call diag_rar_global_inventory('before_native_seed')
+       call create_sink
+       if(qh_seed_window)call diag_rar_global_inventory('after_native_seed')
+       qh_seed_window=.false.
+       if(qh_fresh_sink)then
+          if(nsink<prior_sinks.or.nsink>1)call fail('unexpected composite seed transition')
+       else
+          if(nsink/=prior_sinks)call fail('preloaded composite sink count changed')
+          if(any(idsink(:nsink)/=prior_ids))call fail('preloaded composite sink identities changed')
+       endif
+       call native_sinks_inventory(mesh,'after_creation')
+       ! create_sink returns canonical base lists. Repartition before donor
+       ! updates, using the already sampled common-time Bondi gas moments.
+       call native_particles_partition_levels()
+       if(bondi.and.nsink>0)call kjhan_refresh_canonical_sink_map
+       call native_sinks_inventory(mesh,'before_accretion')
+       ! Newborns did not experience the just-completed interval.
+       if(bondi.and.prior_sinks>0)then
+          do lev=nlevelmax,levelmin,-1
+             call grow_bondi(lev)
+          enddo
+       endif
+       call restrict_gas_and_ghosts()
+       call native_sinks_sync_clouds(.false.)
+       call native_sinks_inventory(mesh,'after_accretion')
+       call native_sinks_inventory(mesh,'before_feedback')
+       if(sink_AGN.and.prior_sinks>0)call AGN_feedback
+       call restrict_gas_and_ghosts()
+       call native_sinks_inventory(mesh,'after_feedback')
+    endif
+    if(cooling)then
+       do lev=nlevelmax,levelmin,-1
+          call diag_rar_cooling_inventory('before_cooling',lev)
+          call cooling_fine(lev)
+          call diag_rar_cooling_inventory('after_cooling',lev)
+       enddo
+    endif
+    call restrict_gas_and_ghosts()
+    call diag_rar_global_inventory('before_native_birth')
+    do lev=nlevelmax,levelmin,-1
+       call star_formation(lev)
+       call restrict_gas_and_ghosts()
+    enddo
+    call diag_rar_global_inventory('after_native_birth')
+    if(qh_pressure_rescue)then
+       if(composite_global_sum(partition,real(npart,dp))/=0d0) &
+            call fail('pressure rescue diagnostic encountered star formation')
+    endif
+    if(.not.qh_mpi)call native_particles_merge_levels()
+    call native_stellar_reconcile(mesh,use_mond)
+    if(qh_sink_sources)call native_sinks_reconcile(mesh)
+    if(source_generation==huge(source_generation))call fail('physical source generation overflow')
+    source_generation=source_generation+1
+    call qumond_publish_fixed_source()
+    ! Refresh acceleration for the next interval only. There is no third
+    ! gravity kick, newborn drift, or rotation of distinct-time histories.
+    call refresh_gas_and_gravity_ghosts()
+    write(*,*) 'RAR_NATIVE_STELLAR_ENDPOINT_V1',nstep_coarse,t,source_generation, &
+         sum(uold(mesh%cell,1)*mesh%volume)
+    end associate
+  end subroutine qumond_stellar_endpoint
+
+  subroutine restrict_gas_and_ghosts()
+    integer::lev
+    do lev=nlevelmax,1,-1
+       call upload_fine(lev)
+       if(qh_mpi)call refresh_gas_level(lev)
+    enddo
+    if(.not.qh_mpi)call refresh_gas_and_gravity_ghosts()
+  end subroutine restrict_gas_and_ghosts
+
+  subroutine refresh_gas_level(lev)
+    integer,intent(in)::lev
+    integer::v
+    if(numbtot(1,lev)==0)return
+    do v=1,nvar
+       call make_virtual_fine_dp(uold(1,v),lev)
+    enddo
+  end subroutine refresh_gas_level
+
+  subroutine refresh_gas_and_gravity_ghosts()
+    integer::lev,d
+    do lev=1,nlevelmax
+       if(numbtot(1,lev)==0)cycle
+       call refresh_gas_level(lev)
+       call make_virtual_fine_dp(phi(1),lev)
+       do d=1,3
+          call make_virtual_fine_dp(f(1,d),lev)
+       enddo
+    enddo
+  end subroutine refresh_gas_and_gravity_ghosts
+
+  subroutine qumond_restore_published()
+    if(.not.allocated(saved_phi).or.published_epoch/=nstep_coarse)call fail('stale publication')
+    if(cosmo.and.aexp/=published_aexp)call fail('scale factor changed since gravity publication')
+    phi=saved_phi;f=saved_force;rho=saved_rho
+  end subroutine
+
+  integer(i8b) function global_leaves() result(leaves)
+    leaves=nint(composite_global_sum(partition,real(qh_composite_mesh%n,dp)),kind=i8b)
+  end function
+
+  subroutine fail(reason)
+    character(len=*),intent(in)::reason
+    write(*,*) 'QUMOND composite publication failed: ',trim(reason)
+    call qumond_history_abort()
+  end subroutine
+end module qumond_composite_runtime
