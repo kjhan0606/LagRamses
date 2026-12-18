@@ -12,7 +12,7 @@ from g434_matched_density import snapshot_density
 from peak_parent_pair import compare, read
 
 
-def history(branch, count):
+def history(branch, count, dt=.0425):
     text = Path(branch+".log").read_text()
     # Only use a prefix with a subsequent step in live logs.
     if count:
@@ -21,7 +21,7 @@ def history(branch, count):
             raise ValueError("Incomplete requested prefix")
         text = text[:marker.start()]
     flags = re.findall(r"RAR_COMPOSITE_MODEL_V1\s+([TF])\s+(\d+)",text)
-    assert set(flags) == {("T" if branch=="q" else "F","0")}
+    assert set(flags) == {("T" if branch.endswith("q") else "F","0")}
     clocks = records(text,"RAR_QUMOND_EVOLVE_END_V1",5)
     inventory = records(re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*","RAR_GLOBAL_INVENTORY_V1",text),
                         "RAR_GLOBAL_INVENTORY_V1after_native_birth",33)
@@ -35,7 +35,7 @@ def history(branch, count):
     assert (inventory[:,21]==256**3).all() and not inventory[:,22:].any()
     assert (inventory[:,7]>0).all() and (np.diff(inventory[:,1])>0).all()
     np.testing.assert_allclose(inventory[:,3],1.,rtol=3e-6,atol=0)
-    np.testing.assert_allclose(clocks[:,3],.0425,rtol=1e-12,atol=0)
+    np.testing.assert_allclose(clocks[:,3],dt,rtol=1e-12,atol=0)
     assert (fields[:,2]==256**3).all() and (fields[:,9]>0).all()
     assert abs(fields[:,5:7]).max()<=1e-9 and abs(fields[:,7]).max()<=1e-12
     # Take the final force logged at each completed step (including refresh).
