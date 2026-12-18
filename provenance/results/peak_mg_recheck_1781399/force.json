@@ -1,0 +1,74 @@
+[
+  {
+    "cells": 31772728,
+    "residuals": [
+      {
+        "step": 4.0,
+        "error": 5.693244496182323e-05,
+        "squared": 4.174527876953982e-22,
+        "initial_squared": 1.2879163657916222e-13,
+        "floor_squared": 1.0000000001800714e-20,
+        "relative_pass": true,
+        "floor_pass": true
+      },
+      {
+        "step": 6.0,
+        "error": 4.5593949958719387e-07,
+        "squared": 2.677331403812171e-26,
+        "initial_squared": 1.2879163657916222e-13,
+        "floor_squared": 1.0000000001800714e-20,
+        "relative_pass": true,
+        "floor_pass": true
+      },
+      {
+        "step": 8.0,
+        "error": 4.2274305450987625e-09,
+        "squared": 2.301657283560428e-30,
+        "initial_squared": 1.2879163657916222e-13,
+        "floor_squared": 1.0000000001800714e-20,
+        "relative_pass": true,
+        "floor_pass": true
+      }
+    ],
+    "force_rms": 2.83673861446722e-06,
+    "relative_l2": 2.130603119889947e-07,
+    "two_more_relative_l2": 2.031160219776849e-09,
+    "max_change_over_max_force": 1.3558239359107922e-06
+  },
+  {
+    "cells": 32558728,
+    "residuals": [
+      {
+        "step": 6.0,
+        "error": 0.00011333216096130215,
+        "squared": 1.7496746151763397e-21,
+        "initial_squared": 1.3622315030724199e-13,
+        "floor_squared": 1.0000000001800804e-20,
+        "relative_pass": false,
+        "floor_pass": true
+      },
+      {
+        "step": 8.0,
+        "error": 6.087099676471796e-06,
+        "squared": 5.047447126417681e-24,
+        "initial_squared": 1.3622315030724199e-13,
+        "floor_squared": 1.0000000001800804e-20,
+        "relative_pass": true,
+        "floor_pass": true
+      },
+      {
+        "step": 10.0,
+        "error": 7.808126472066391e-07,
+        "squared": 8.305095483038275e-26,
+        "initial_squared": 1.3622315030724199e-13,
+        "floor_squared": 1.0000000001800804e-20,
+        "relative_pass": true,
+        "floor_pass": true
+      }
+    ],
+    "force_rms": 2.8355149707984557e-06,
+    "relative_l2": 6.512859113715842e-07,
+    "two_more_relative_l2": 7.803344287159182e-08,
+    "max_change_over_max_force": 4.772936003966356e-05
+  }
+]
