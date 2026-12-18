@@ -47,7 +47,7 @@ def compile_drivers():
             subprocess.run(argv,check=True)
         for name,new in [('cooling_module.o','capture'),('cooling_fine.kjhan.o','context'),('ramses.o','replay')]:
             command,=[s for s in commands if s[-1]==name]
-            run(command[:command.index('-c')]+['-I'+str(build/'source/patch/cuRamses'),'-c',new+'.f90','-o',new+'.o'])
+            run(command[:command.index('-c')]+['-I'+str(build/'source/patch/lagRamses'),'-I'+str(build/'source/patch/cuRamses'),'-c',new+'.f90','-o',new+'.o'])
         for exe,repl in [('capture',{'cooling_module.o':'capture.o','cooling_fine.kjhan.o':'context.o'}),
                          ('replay',{'ramses.o':'replay.o'})]:
             run([repl.get(s,exe if s=='ramses_final3d' else s) for s in link])
