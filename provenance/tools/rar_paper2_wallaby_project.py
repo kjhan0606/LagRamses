@@ -35,7 +35,7 @@ def projection(field,cov,method):
     np.testing.assert_allclose(proj@cov@proj.T,np.eye(nr-2),atol=1e-12)
     return proj
 
-def evaluate(records,mode,method):
+def evaluate(records,mode,method,*,group_logs=None):
     n=m.REFERENCE_COUNT
     rng=np.random.default_rng(20261221)
     logs=np.zeros((2,2,2,2,n))
@@ -65,7 +65,14 @@ def evaluate(records,mode,method):
                                 raw_log=value[:5]+np.linalg.slogdet(proj)[1]
                                 np.testing.assert_allclose(raw_log,m.loglikelihood(raw[:5],ref,cov),rtol=1e-12,atol=1e-9)
                             likelihood[p,a,truth,b]+=value
-        logs+=logsumexp(likelihood,axis=-1)-np.log(n)
+        contribution=logsumexp(likelihood,axis=-1)-np.log(n)
+        if group_logs is not None:
+            group_logs[group]=contribution
+        logs+=contribution
+    yield from summarize(logs,mode,method)
+
+def summarize(logs,mode,method):
+    n=m.REFERENCE_COUNT
     assert np.isfinite(logs).all()
     for p,prior in enumerate(m.PRIORS):
         mix=logsumexp(logs[p],axis=0)-np.log(2)
