@@ -27,6 +27,18 @@ def cuts(u, density, temp):
     return t, dict(tagged=tag, dense=tag&dense, cool=tag&cold, eligible=tag&dense&cold)
 
 
+def sink_gas(u,level,om,a,gamma,nh,smallc):
+    # kjhan_make_sink tests gas and stellar densities against n_star, not nISM.
+    d=u[:,0]
+    internal=u[:,4]/d - .5*np.square(u[:,1:4]/d[:,None]).sum(axis=1)
+    factor=3*om*a/(8*np.pi)
+    pressure=np.maximum(internal*(gamma-1),smallc**2)
+    jeans=pressure*np.pi/(4*2.**(-level))**2/factor
+    tagged=u[:,6]>.5*d
+    return {"sink_density":tagged&(d>=1./nh),"sink_jeans":tagged&(d>=jeans),
+            "sink_both_gas":tagged&(d>=1./nh)&(d>=jeans)}
+
+
 def test():
     u = np.zeros((8,7))
     u[:,0] = [1,2,2,2,2,2,2,2]
@@ -37,6 +49,13 @@ def test():
     u[2,6] *= .5
     _,flags = cuts(u,1.,1.)
     np.testing.assert_array_equal(flags["eligible"],np.arange(8)>=3)
+    # Use gas exactly at and below the density threshold. Increasing the
+    # level by one multiplies the Jeans threshold by four at fixed state.
+    trial=u.copy()
+    trial[:,4]=trial[:,0]*(1.5*3/(8*np.pi)*(4*2.**-14)**2/np.pi)
+    assert sink_gas(trial,14,1.,1.,2.,.5,1e-10)["sink_density"].sum()==6
+    assert sink_gas(trial,14,1.,1.,2.,.5,1e-10)["sink_jeans"].sum()==6
+    assert not sink_gas(trial,15,1.,1.,2.,.5,1e-10)["sink_jeans"].any()
     u[:,1] = [1,-1]*4
     v = restrict(u)
     np.testing.assert_allclose(v.sum(0)*8,u.sum(0),atol=0,rtol=1e-14)
@@ -60,6 +79,8 @@ def scan(branch):
           if line.count("=")==1 for k,v in [line.split("=")]}
     a,h,ob,om,dens,length,time=[float(meta[k]) for k in ("aexp","H0","omega_b","omega_m","unit_d","unit_l","unit_t")]
     np.testing.assert_allclose([a,ob,om,dens],[.01007596192292711,val("omega_b"),val("omega_m"),om*RHOC*(h/100)**2/a**3],rtol=1e-7,atol=0)
+    assert val("eps_star")>0 and cfg["create_sinks"]==".true."
+    smallc=float(cfg.get("smallc","1.d-10").replace("d","e"))
     nh=dens*X/MH
     threshold=max(val("n_star"),val("del_star")*ob*RHOC*(h/100)**2/a**3*X/MH)
     temp=(val("gamma")-1)*MH/KB*(length/time)**2
@@ -91,6 +112,7 @@ def scan(branch):
                     out["refined_octets"]+=len(leaves)//8
                 for state,data,weight in [("native",leaves,mass),("L14",leaves if level==14 else restrict(leaves),mass if level==14 else 8*mass)]:
                     t,groups=cuts(data,threshold/nh,temp)
+                    groups.update(sink_gas(data,level if state=="native" else 14,om,a,val("gamma"),nh,smallc))
                     entry=out.setdefault(state,dict(cells=0,max_nH=0.,max_T_over_mu=0.))
                     entry["cells"]+=len(data)
                     entry["max_nH"]=max(entry["max_nH"],float(data[:,0].max()*nh))
