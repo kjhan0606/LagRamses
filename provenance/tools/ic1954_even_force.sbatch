@@ -25,7 +25,7 @@ sha256sum --strict --status -c sources.sha256
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 case ${2:-base} in
     base) options=() ;;
-    joint) options=(joint) ;;
+    joint|stream) options=("$2") ;;
     *) exit 2 ;;
 esac
 echo "${2:-base}" > mode.txt

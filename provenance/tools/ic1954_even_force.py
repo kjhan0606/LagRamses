@@ -48,13 +48,26 @@ def separate(q,n):
 
 out=[]
 weights={}
-for quad in (False,True):
+stream=sys.argv[1:]==['stream']
+# For in-plane m=0,2 motions, divide v_los by sin(i) cos(theta).
+# Tangential and radial components enter as f and tan(theta)*f.
+harm=np.column_stack([np.ones_like(theta),np.cos(2*theta),np.sin(2*theta)])
+los=np.column_stack([harm,np.tan(theta)[:,None]*harm])
+square=(los[:,:,None]*los[:,None,:]).reshape(len(theta),-1)
+for label in (('linear','square') if stream else ('m0','m02')):
     B=np.ones((9,1))
-    if quad:
-        B=np.column_stack([B,np.cos(2*theta),np.sin(2*theta)])
+    if label=='m02':
+        B=harm
+    if stream:
+        basis=los if label=='linear' else square
+        left,s,_=np.linalg.svd(basis,full_matrices=False)
+        B=left[:,s>s[0]*1e-12]
+        assert B.shape[1]==(4 if label=='linear' else 7),s
     u=np.linalg.qr(B,mode='complete')[0][:,B.shape[1]:]
     P=u@u.T
     np.testing.assert_allclose(P@B,0,atol=1e-13)
+    if stream:
+        np.testing.assert_allclose(P@basis,0,atol=1e-12)
     for ix in ([0,2,4],[0,1,2,3,4]):
         def bank(mesh,co):
             def project(model):
@@ -64,8 +77,10 @@ for quad in (False,True):
         q,n=bank(512,[1.])
         qa,na=bank(512,[.5,1.,2.])
         both_q,both_n=np.vstack((qc,qa)),np.vstack((nc,na))
-        v,lo,hi=separate(both_q,both_n) if sys.argv[1:]==['joint'] else separate(qc,nc)
-        key=f'{len(ix)}_{"m02" if quad else "m0"}'
+        v,lo,hi=separate(both_q,both_n) if stream or sys.argv[1:]==['joint'] else separate(qc,nc)
+        key=f'{len(ix)}_{label}'
+        if stream:
+            np.testing.assert_allclose(v.reshape(len(ix),9)@basis,0,atol=1e-8)
         weights[key]=v.reshape(len(ix),9).tolist()
         np.testing.assert_allclose(v.reshape(len(ix),9)@B,0,atol=1.e-8)
         for scope,co in [('nominal',[1.]),('molecular',[.5,1.,2.]),('include_zero',[0.,.5,1.,2.])]:
