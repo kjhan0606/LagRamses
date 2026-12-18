@@ -248,6 +248,8 @@ contains
 #endif
        ierr=max(ierr,local_error)
     enddo
+    ! Release the private CUDA staging buffer before its worker descriptor is lost.
+    if(allocated(gpu_angular))deallocate(gpu_angular)
 !$omp end parallel
     mn_cpu_closures=mn_cpu_closures+cpu;mn_gpu_closures=mn_gpu_closures+gpu
   end subroutine

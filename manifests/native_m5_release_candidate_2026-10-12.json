@@ -3248,6 +3248,39 @@
                       "sha256": "42a10501f9e7efc056774713d2a2b35505c573542b6645c9377936c1463c1f2c"
                     }
                   },
+                  "private_gpu_staging_buffer_lifetime": {
+                    "status": "INTEL_OPENMP_PRIVATE_GPU_STAGING_LIFETIME_REGRESSION_PASS",
+                    "job": 1778952,
+                    "slurm_state": "COMPLETED",
+                    "exit_code": "0:0",
+                    "elapsed": "00:01:51",
+                    "baseline_commit": "ef30ff74f88cd8d7f6530da969791dfeb02e650d",
+                    "live_hii_job": 498853,
+                    "live_hii_binary_commit": "986bb4880c672b0f38aa4bd7e11dbf5ac84046cf",
+                    "finding": "The Intel oneAPI 2025.3 OpenMP worker allocated its private gpu_angular(384,256) host staging buffer without a compiled deallocation. Explicit deallocation inside the parallel worker restores ownership cleanup.",
+                    "test_scope": "Existing M_N dispatch policy fixture with deterministic CUDA API stubs, extended for this regression by 1024 forced-CUDA calls with full angular output, 513 cells each. CPU-only Grammar test using the production compiler and OpenMP optimization. The active H II executable predates the fix.",
+                    "repeated_calls": 1024,
+                    "cells_per_call": 513,
+                    "buffer_bytes": 786432,
+                    "baseline_maxrss_kib": 814120,
+                    "candidate_maxrss_kib": 18560,
+                    "dispatch_policy_both": "PASS",
+                    "repeated_dispatch_both": "PASS",
+                    "candidate_compiled_worker_deallocation_present": true,
+                    "baseline_compiled_worker_deallocation_present": false,
+                    "run_log": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-dispatch-private-free-futffabk/slurm-1778952.out",
+                      "sha256": "bc9ce41de671e3a49780aae009fe96a688a46d8bcdebe100cb8d95cc619f4450"
+                    },
+                    "launch_inventory": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-dispatch-private-free-futffabk/launch.sha256",
+                      "sha256": "e7e39d0787e757fc4deca90f5955ab9d4e50c5b8f898db1908075f009b3adc2d"
+                    },
+                    "binary_inventory": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-dispatch-private-free-futffabk/binaries.sha256",
+                      "sha256": "6659948f0b24029c42cc2b4c5eb5ac05be547d3a3eb9925ab95ea086f330d8a9"
+                    }
+                  },
                   "constraint_retry_native": {
                     "job": 1777047,
                     "status": "NATIVE_PHOTO_CONSTRAINT_RETRY_PASS",
