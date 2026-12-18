@@ -30,7 +30,7 @@ case "$2" in
         rates=peak_zoom_apertures_1774990;;
     reference)
         ln -s "$base/runs/peak_reference_epoch_1781089" q
-        ln -s "$base/runs/peak_reference_epoch_1781090" l
+        ln -s "$base/runs/peak_reference_epoch_1781202" l
         for b in q l;do grep -Fxq "REFERENCE_EPOCH_VERIFIED $b" "$b/COMPLETE";done
         rates=peak_reference_sites_1781061;;
     *) exit 2;;
