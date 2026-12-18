@@ -1,0 +1,1887 @@
+{
+  "description": "Forecast only. Equal standard deviation per radial speed; correlations are illustrative, not measured.",
+  "threshold": "three times linearized contrast standard deviation equals the conservative continuous-halo contrast gap",
+  "correlation_model": "R_ij = rho**abs(i-j)",
+  "correlations": [
+    0,
+    0.5,
+    0.9
+  ],
+  "groups": {
+    "hi_geometry_384_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002830692323072533,
+          "contrast_gap_upper_dex": 0.005502653896996849,
+          "max_equal_velocity_sigma_kms": 0.2152214907625958
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0034611358859132314,
+            "contrast_gap_upper_dex": 0.006124845065593851,
+            "max_equal_velocity_sigma_kms": 0.2635165215064891
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028436935927172624,
+            "contrast_gap_upper_dex": 0.00544988650525625,
+            "max_equal_velocity_sigma_kms": 0.2167022687607317
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003901228448898604,
+            "contrast_gap_upper_dex": 0.006546585375466325,
+            "max_equal_velocity_sigma_kms": 0.29736252555292814
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0030203760868892484,
+            "contrast_gap_upper_dex": 0.0056509087821444036,
+            "max_equal_velocity_sigma_kms": 0.23021945466636112
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002830692323072533,
+            "contrast_gap_upper_dex": 0.005502653896996849,
+            "max_equal_velocity_sigma_kms": 0.2152214907625958
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002830692323072533,
+          "contrast_gap_upper_dex": 0.005502653896996849,
+          "max_equal_velocity_sigma_kms": 0.3324989510379184
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0034611358859132314,
+            "contrast_gap_upper_dex": 0.006124845065593851,
+            "max_equal_velocity_sigma_kms": 0.4072093846824582
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028436935927172624,
+            "contrast_gap_upper_dex": 0.00544988650525625,
+            "max_equal_velocity_sigma_kms": 0.3348884100993369
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003901228448898604,
+            "contrast_gap_upper_dex": 0.006546585375466325,
+            "max_equal_velocity_sigma_kms": 0.4596399010191162
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0030203760868892484,
+            "contrast_gap_upper_dex": 0.0056509087821444036,
+            "max_equal_velocity_sigma_kms": 0.3557627264279254
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002830692323072533,
+            "contrast_gap_upper_dex": 0.005502653896996849,
+            "max_equal_velocity_sigma_kms": 0.3324989510379184
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002830692323072533,
+          "contrast_gap_upper_dex": 0.005502653896996849,
+          "max_equal_velocity_sigma_kms": 0.8086661494291805
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0034611358859132314,
+            "contrast_gap_upper_dex": 0.006124845065593851,
+            "max_equal_velocity_sigma_kms": 0.9906414608258062
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028436935927172624,
+            "contrast_gap_upper_dex": 0.00544988650525625,
+            "max_equal_velocity_sigma_kms": 0.8147609081542999
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003901228448898604,
+            "contrast_gap_upper_dex": 0.006546585375466325,
+            "max_equal_velocity_sigma_kms": 1.118521192513806
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0030203760868892484,
+            "contrast_gap_upper_dex": 0.0056509087821444036,
+            "max_equal_velocity_sigma_kms": 0.8655053953326571
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002830692323072533,
+            "contrast_gap_upper_dex": 0.005502653896996849,
+            "max_equal_velocity_sigma_kms": 0.8086661494291805
+          }
+        ]
+      }
+    ],
+    "hi_geometry_512_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002849417947107269,
+          "contrast_gap_upper_dex": 0.005524569957926275,
+          "max_equal_velocity_sigma_kms": 0.21678335866688195
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.003481326522179934,
+            "contrast_gap_upper_dex": 0.006148084473780948,
+            "max_equal_velocity_sigma_kms": 0.265228283090875
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028909325145101477,
+            "contrast_gap_upper_dex": 0.005499237315697255,
+            "max_equal_velocity_sigma_kms": 0.22044254858131646
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003950244679456459,
+            "contrast_gap_upper_dex": 0.006599228068647596,
+            "max_equal_velocity_sigma_kms": 0.30129429111386014
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0030400366046138957,
+            "contrast_gap_upper_dex": 0.005673558801401058,
+            "max_equal_velocity_sigma_kms": 0.23187266316161664
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002849417947107269,
+            "contrast_gap_upper_dex": 0.005524569957926275,
+            "max_equal_velocity_sigma_kms": 0.21678335866688195
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002849417947107269,
+          "contrast_gap_upper_dex": 0.005524569957926275,
+          "max_equal_velocity_sigma_kms": 0.3349072333894715
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.003481326522179934,
+            "contrast_gap_upper_dex": 0.006148084473780948,
+            "max_equal_velocity_sigma_kms": 0.4098486206743383
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028909325145101477,
+            "contrast_gap_upper_dex": 0.005499237315697255,
+            "max_equal_velocity_sigma_kms": 0.3406681025274609
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003950244679456459,
+            "contrast_gap_upper_dex": 0.006599228068647596,
+            "max_equal_velocity_sigma_kms": 0.46571586546157834
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0030400366046138957,
+            "contrast_gap_upper_dex": 0.005673558801401058,
+            "max_equal_velocity_sigma_kms": 0.3583126486452585
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002849417947107269,
+            "contrast_gap_upper_dex": 0.005524569957926275,
+            "max_equal_velocity_sigma_kms": 0.3349072333894715
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002849417947107269,
+          "contrast_gap_upper_dex": 0.005524569957926275,
+          "max_equal_velocity_sigma_kms": 0.8145106174892591
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.003481326522179934,
+            "contrast_gap_upper_dex": 0.006148084473780948,
+            "max_equal_velocity_sigma_kms": 0.99704568155433
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028909325145101477,
+            "contrast_gap_upper_dex": 0.005499237315697255,
+            "max_equal_velocity_sigma_kms": 0.8288210849157093
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003950244679456459,
+            "contrast_gap_upper_dex": 0.006599228068647596,
+            "max_equal_velocity_sigma_kms": 1.13330110482021
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0030400366046138957,
+            "contrast_gap_upper_dex": 0.005673558801401058,
+            "max_equal_velocity_sigma_kms": 0.8716956150946215
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002849417947107269,
+            "contrast_gap_upper_dex": 0.005524569957926275,
+            "max_equal_velocity_sigma_kms": 0.8145106174892591
+          }
+        ]
+      }
+    ],
+    "hi_geometry_512_256": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002769399127814981,
+          "contrast_gap_upper_dex": 0.0054373975891205606,
+          "max_equal_velocity_sigma_kms": 0.2106976412845011
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0033981372676079456,
+            "contrast_gap_upper_dex": 0.006057911707518156,
+            "max_equal_velocity_sigma_kms": 0.2588862884716753
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002783987316901226,
+            "contrast_gap_upper_dex": 0.005386275163555114,
+            "max_equal_velocity_sigma_kms": 0.2122893708207618
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0038372867224266767,
+            "contrast_gap_upper_dex": 0.006477172165488508,
+            "max_equal_velocity_sigma_kms": 0.2926762451350039
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0029599494872121182,
+            "contrast_gap_upper_dex": 0.00558657526306515,
+            "max_equal_velocity_sigma_kms": 0.22575843614918303
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002769399127814981,
+            "contrast_gap_upper_dex": 0.0054373975891205606,
+            "max_equal_velocity_sigma_kms": 0.2106976412845011
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002769399127814981,
+          "contrast_gap_upper_dex": 0.0054373975891205606,
+          "max_equal_velocity_sigma_kms": 0.3255091766133794
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0033981372676079456,
+            "contrast_gap_upper_dex": 0.006057911707518156,
+            "max_equal_velocity_sigma_kms": 0.40005327061922547
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002783987316901226,
+            "contrast_gap_upper_dex": 0.005386275163555114,
+            "max_equal_velocity_sigma_kms": 0.32806796300944346
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0038372867224266767,
+            "contrast_gap_upper_dex": 0.006477172165488508,
+            "max_equal_velocity_sigma_kms": 0.45239494980756306
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0029599494872121182,
+            "contrast_gap_upper_dex": 0.00558657526306515,
+            "max_equal_velocity_sigma_kms": 0.34886814439999636
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002769399127814981,
+            "contrast_gap_upper_dex": 0.0054373975891205606,
+            "max_equal_velocity_sigma_kms": 0.3255091766133794
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002769399127814981,
+          "contrast_gap_upper_dex": 0.0054373975891205606,
+          "max_equal_velocity_sigma_kms": 0.7916634551426247
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0033981372676079456,
+            "contrast_gap_upper_dex": 0.006057911707518156,
+            "max_equal_velocity_sigma_kms": 0.9732300902698577
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002783987316901226,
+            "contrast_gap_upper_dex": 0.005386275163555114,
+            "max_equal_velocity_sigma_kms": 0.7981650160201282
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0038372867224266767,
+            "contrast_gap_upper_dex": 0.006477172165488508,
+            "max_equal_velocity_sigma_kms": 1.1008896742427685
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0029599494872121182,
+            "contrast_gap_upper_dex": 0.00558657526306515,
+            "max_equal_velocity_sigma_kms": 0.8487298850939675
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002769399127814981,
+            "contrast_gap_upper_dex": 0.0054373975891205606,
+            "max_equal_velocity_sigma_kms": 0.7916634551426247
+          }
+        ]
+      }
+    ],
+    "hi_geometry_768_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0029157691206652095,
+          "contrast_gap_upper_dex": 0.005587071500427935,
+          "max_equal_velocity_sigma_kms": 0.22196468843396724
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0035543066974953004,
+            "contrast_gap_upper_dex": 0.006217369100898284,
+            "max_equal_velocity_sigma_kms": 0.2709503151204016
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002993419147878184,
+            "contrast_gap_upper_dex": 0.00559646782786153,
+            "max_equal_velocity_sigma_kms": 0.22839790608196125
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0040471429500143164,
+            "contrast_gap_upper_dex": 0.0066981557686791975,
+            "max_equal_velocity_sigma_kms": 0.30886453343096293
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.003124874161660774,
+            "contrast_gap_upper_dex": 0.005754294767945939,
+            "max_equal_velocity_sigma_kms": 0.23849342693395323
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0029157691206652095,
+            "contrast_gap_upper_dex": 0.005587071500427935,
+            "max_equal_velocity_sigma_kms": 0.22196468843396724
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0029157691206652095,
+          "contrast_gap_upper_dex": 0.005587071500427935,
+          "max_equal_velocity_sigma_kms": 0.3429216556035462
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0035543066974953004,
+            "contrast_gap_upper_dex": 0.006217369100898284,
+            "max_equal_velocity_sigma_kms": 0.41870350868485445
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002993419147878184,
+            "contrast_gap_upper_dex": 0.00559646782786153,
+            "max_equal_velocity_sigma_kms": 0.35297813934076716
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0040471429500143164,
+            "contrast_gap_upper_dex": 0.0066981557686791975,
+            "max_equal_velocity_sigma_kms": 0.47743671737825677
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.003124874161660774,
+            "contrast_gap_upper_dex": 0.005754294767945939,
+            "max_equal_velocity_sigma_kms": 0.3685573560483415
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0029157691206652095,
+            "contrast_gap_upper_dex": 0.005587071500427935,
+            "max_equal_velocity_sigma_kms": 0.3429216556035462
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0029157691206652095,
+          "contrast_gap_upper_dex": 0.005587071500427935,
+          "max_equal_velocity_sigma_kms": 0.8340303422157945
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0035543066974953004,
+            "contrast_gap_upper_dex": 0.006217369100898284,
+            "max_equal_velocity_sigma_kms": 1.018620606897623
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002993419147878184,
+            "contrast_gap_upper_dex": 0.00559646782786153,
+            "max_equal_velocity_sigma_kms": 0.8588136418550782
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0040471429500143164,
+            "contrast_gap_upper_dex": 0.0066981557686791975,
+            "max_equal_velocity_sigma_kms": 1.1618694790395985
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.003124874161660774,
+            "contrast_gap_upper_dex": 0.005754294767945939,
+            "max_equal_velocity_sigma_kms": 0.8966554047328215
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0029157691206652095,
+            "contrast_gap_upper_dex": 0.005587071500427935,
+            "max_equal_velocity_sigma_kms": 0.8340303422157945
+          }
+        ]
+      }
+    ],
+    "hi_geometry_768_288": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0027752822752051486,
+          "contrast_gap_upper_dex": 0.0054456215635483194,
+          "max_equal_velocity_sigma_kms": 0.21130865155911088
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.003405174753046776,
+            "contrast_gap_upper_dex": 0.006067154717305174,
+            "max_equal_velocity_sigma_kms": 0.25962833268817564
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028186898310053163,
+            "contrast_gap_upper_dex": 0.00542225343223861,
+            "max_equal_velocity_sigma_kms": 0.2151018251091942
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0038728950806925368,
+            "contrast_gap_upper_dex": 0.006515142561205897,
+            "max_equal_velocity_sigma_kms": 0.2956239100644746
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.002967026949094179,
+            "contrast_gap_upper_dex": 0.005595805041116726,
+            "max_equal_velocity_sigma_kms": 0.22647983375575037
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0027752822752051486,
+            "contrast_gap_upper_dex": 0.0054456215635483194,
+            "max_equal_velocity_sigma_kms": 0.21130865155911088
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0027752822752051486,
+          "contrast_gap_upper_dex": 0.0054456215635483194,
+          "max_equal_velocity_sigma_kms": 0.32644841444746214
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.003405174753046776,
+            "contrast_gap_upper_dex": 0.006067154717305174,
+            "max_equal_velocity_sigma_kms": 0.401193918128785
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028186898310053163,
+            "contrast_gap_upper_dex": 0.00542225343223861,
+            "max_equal_velocity_sigma_kms": 0.33241363696973036
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0038728950806925368,
+            "contrast_gap_upper_dex": 0.006515142561205897,
+            "max_equal_velocity_sigma_kms": 0.4569495195259776
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.002967026949094179,
+            "contrast_gap_upper_dex": 0.005595805041116726,
+            "max_equal_velocity_sigma_kms": 0.34997805149116973
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0027752822752051486,
+            "contrast_gap_upper_dex": 0.0054456215635483194,
+            "max_equal_velocity_sigma_kms": 0.32644841444746214
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0027752822752051486,
+          "contrast_gap_upper_dex": 0.0054456215635483194,
+          "max_equal_velocity_sigma_kms": 0.7939347894975063
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.003405174753046776,
+            "contrast_gap_upper_dex": 0.006067154717305174,
+            "max_equal_velocity_sigma_kms": 0.9759884912470875
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0028186898310053163,
+            "contrast_gap_upper_dex": 0.00542225343223861,
+            "max_equal_velocity_sigma_kms": 0.8087359299779822
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0038728950806925368,
+            "contrast_gap_upper_dex": 0.006515142561205897,
+            "max_equal_velocity_sigma_kms": 1.111967267780303
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.002967026949094179,
+            "contrast_gap_upper_dex": 0.005595805041116726,
+            "max_equal_velocity_sigma_kms": 0.8514166625023764
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0027752822752051486,
+            "contrast_gap_upper_dex": 0.0054456215635483194,
+            "max_equal_velocity_sigma_kms": 0.7939347894975063
+          }
+        ]
+      }
+    ],
+    "infrared_geometry_384_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0017231186448188405,
+          "contrast_gap_upper_dex": 0.007338437210900018,
+          "max_equal_velocity_sigma_kms": 0.12410698232772717
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.002378931714430096,
+            "contrast_gap_upper_dex": 0.008858453891711152,
+            "max_equal_velocity_sigma_kms": 0.1720859671570529
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.001743254751444322,
+            "contrast_gap_upper_dex": 0.00783201319236646,
+            "max_equal_velocity_sigma_kms": 0.12610151939553388
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0029356748532275647,
+            "contrast_gap_upper_dex": 0.010227898364175344,
+            "max_equal_velocity_sigma_kms": 0.21303140262132714
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0018102944171818857,
+            "contrast_gap_upper_dex": 0.007933835614740807,
+            "max_equal_velocity_sigma_kms": 0.13109979777377193
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0017231186448188405,
+            "contrast_gap_upper_dex": 0.007338437210900018,
+            "max_equal_velocity_sigma_kms": 0.12410698232772717
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0017231186448188405,
+          "contrast_gap_upper_dex": 0.007338437210900018,
+          "max_equal_velocity_sigma_kms": 0.1925350809596344
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.002378931714430096,
+            "contrast_gap_upper_dex": 0.008858453891711152,
+            "max_equal_velocity_sigma_kms": 0.2670715213488322
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.001743254751444322,
+            "contrast_gap_upper_dex": 0.00783201319236646,
+            "max_equal_velocity_sigma_kms": 0.19570056046808434
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0029356748532275647,
+            "contrast_gap_upper_dex": 0.010227898364175344,
+            "max_equal_velocity_sigma_kms": 0.33074588073988426
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0018102944171818857,
+            "contrast_gap_upper_dex": 0.007933835614740807,
+            "max_equal_velocity_sigma_kms": 0.20345457682709903
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0017231186448188405,
+            "contrast_gap_upper_dex": 0.007338437210900018,
+            "max_equal_velocity_sigma_kms": 0.1925350809596344
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0017231186448188405,
+          "contrast_gap_upper_dex": 0.007338437210900018,
+          "max_equal_velocity_sigma_kms": 0.4700095716812687
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.002378931714430096,
+            "contrast_gap_upper_dex": 0.008858453891711152,
+            "max_equal_velocity_sigma_kms": 0.6519781421120513
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.001743254751444322,
+            "contrast_gap_upper_dex": 0.00783201319236646,
+            "max_equal_velocity_sigma_kms": 0.4778149518776838
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0029356748532275647,
+            "contrast_gap_upper_dex": 0.010227898364175344,
+            "max_equal_velocity_sigma_kms": 0.8073953354552859
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0018102944171818857,
+            "contrast_gap_upper_dex": 0.007933835614740807,
+            "max_equal_velocity_sigma_kms": 0.49673438368403294
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0017231186448188405,
+            "contrast_gap_upper_dex": 0.007338437210900018,
+            "max_equal_velocity_sigma_kms": 0.4700095716812687
+          }
+        ]
+      }
+    ],
+    "infrared_geometry_512_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0020326800226419966,
+          "contrast_gap_upper_dex": 0.007878014554229346,
+          "max_equal_velocity_sigma_kms": 0.14645789746467874
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.002661643520540049,
+            "contrast_gap_upper_dex": 0.009336443828073785,
+            "max_equal_velocity_sigma_kms": 0.19262264457730324
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002056691118390778,
+            "contrast_gap_upper_dex": 0.008376831801901932,
+            "max_equal_velocity_sigma_kms": 0.14882908401727
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003235251884161496,
+            "contrast_gap_upper_dex": 0.010727171155515447,
+            "max_equal_velocity_sigma_kms": 0.23487545975953855
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.002080865235915615,
+            "contrast_gap_upper_dex": 0.008397294450675963,
+            "max_equal_velocity_sigma_kms": 0.1507602927393567
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0020326800226419966,
+            "contrast_gap_upper_dex": 0.007878014554229346,
+            "max_equal_velocity_sigma_kms": 0.14645789746467874
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0020326800226419966,
+          "contrast_gap_upper_dex": 0.007878014554229346,
+          "max_equal_velocity_sigma_kms": 0.2272375354440147
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.002661643520540049,
+            "contrast_gap_upper_dex": 0.009336443828073785,
+            "max_equal_velocity_sigma_kms": 0.29897672157484984
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002056691118390778,
+            "contrast_gap_upper_dex": 0.008376831801901932,
+            "max_equal_velocity_sigma_kms": 0.23100101432121115
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003235251884161496,
+            "contrast_gap_upper_dex": 0.010727171155515447,
+            "max_equal_velocity_sigma_kms": 0.3647014990225723
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.002080865235915615,
+            "contrast_gap_upper_dex": 0.008397294450675963,
+            "max_equal_velocity_sigma_kms": 0.23399141545633673
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0020326800226419966,
+            "contrast_gap_upper_dex": 0.007878014554229346,
+            "max_equal_velocity_sigma_kms": 0.2272375354440147
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0020326800226419966,
+          "contrast_gap_upper_dex": 0.007878014554229346,
+          "max_equal_velocity_sigma_kms": 0.5547330643551817
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.002661643520540049,
+            "contrast_gap_upper_dex": 0.009336443828073785,
+            "max_equal_velocity_sigma_kms": 0.7298621462656362
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.002056691118390778,
+            "contrast_gap_upper_dex": 0.008376831801901932,
+            "max_equal_velocity_sigma_kms": 0.5640041641531884
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003235251884161496,
+            "contrast_gap_upper_dex": 0.010727171155515447,
+            "max_equal_velocity_sigma_kms": 0.8902610794200035
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.002080865235915615,
+            "contrast_gap_upper_dex": 0.008397294450675963,
+            "max_equal_velocity_sigma_kms": 0.5712925544582229
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0020326800226419966,
+            "contrast_gap_upper_dex": 0.007878014554229346,
+            "max_equal_velocity_sigma_kms": 0.5547330643551817
+          }
+        ]
+      }
+    ],
+    "infrared_geometry_512_256": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0016845160407445495,
+          "contrast_gap_upper_dex": 0.0072767140281881325,
+          "max_equal_velocity_sigma_kms": 0.12140724071297429
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.00233890205697874,
+            "contrast_gap_upper_dex": 0.008794389956612237,
+            "max_equal_velocity_sigma_kms": 0.16930042542507118
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0017066546705531121,
+            "contrast_gap_upper_dex": 0.007772431137458642,
+            "max_equal_velocity_sigma_kms": 0.1235356342404277
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.002893907041393019,
+            "contrast_gap_upper_dex": 0.010161183394213664,
+            "max_equal_velocity_sigma_kms": 0.21013646769766053
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0017740864624661609,
+            "contrast_gap_upper_dex": 0.00787466798586212,
+            "max_equal_velocity_sigma_kms": 0.12856131338978996
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0016845160407445495,
+            "contrast_gap_upper_dex": 0.0072767140281881325,
+            "max_equal_velocity_sigma_kms": 0.12140724071297429
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0016845160407445495,
+          "contrast_gap_upper_dex": 0.0072767140281881325,
+          "max_equal_velocity_sigma_kms": 0.18834606963009204
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.00233890205697874,
+            "contrast_gap_upper_dex": 0.008794389956612237,
+            "max_equal_velocity_sigma_kms": 0.2627473619337175
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0017066546705531121,
+            "contrast_gap_upper_dex": 0.007772431137458642,
+            "max_equal_velocity_sigma_kms": 0.19171772285930833
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.002893907041393019,
+            "contrast_gap_upper_dex": 0.010161183394213664,
+            "max_equal_velocity_sigma_kms": 0.32624983143502245
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0017740864624661609,
+            "contrast_gap_upper_dex": 0.00787466798586212,
+            "max_equal_velocity_sigma_kms": 0.19951430216278626
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0016845160407445495,
+            "contrast_gap_upper_dex": 0.0072767140281881325,
+            "max_equal_velocity_sigma_kms": 0.18834606963009204
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0016845160407445495,
+          "contrast_gap_upper_dex": 0.0072767140281881325,
+          "max_equal_velocity_sigma_kms": 0.4597858918229854
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.00233890205697874,
+            "contrast_gap_upper_dex": 0.008794389956612237,
+            "max_equal_velocity_sigma_kms": 0.6414265521724256
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0017066546705531121,
+            "contrast_gap_upper_dex": 0.007772431137458642,
+            "max_equal_velocity_sigma_kms": 0.46809327938187173
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.002893907041393019,
+            "contrast_gap_upper_dex": 0.010161183394213664,
+            "max_equal_velocity_sigma_kms": 0.7964272088109344
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0017740864624661609,
+            "contrast_gap_upper_dex": 0.00787466798586212,
+            "max_equal_velocity_sigma_kms": 0.4871170220727026
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0016845160407445495,
+            "contrast_gap_upper_dex": 0.0072767140281881325,
+            "max_equal_velocity_sigma_kms": 0.4597858918229854
+          }
+        ]
+      }
+    ],
+    "infrared_geometry_768_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002213815744731807,
+          "contrast_gap_upper_dex": 0.008145088465345614,
+          "max_equal_velocity_sigma_kms": 0.1595167766288273
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.00281496304218281,
+            "contrast_gap_upper_dex": 0.009545075115941609,
+            "max_equal_velocity_sigma_kms": 0.20374123062764304
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0022393247327860814,
+            "contrast_gap_upper_dex": 0.008632544004053512,
+            "max_equal_velocity_sigma_kms": 0.16204432114669304
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003398776827324469,
+            "contrast_gap_upper_dex": 0.010955276454093122,
+            "max_equal_velocity_sigma_kms": 0.2467725629443409
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0022266138947332173,
+            "contrast_gap_upper_dex": 0.008576762557485369,
+            "max_equal_velocity_sigma_kms": 0.16133091185182372
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002213815744731807,
+            "contrast_gap_upper_dex": 0.008145088465345614,
+            "max_equal_velocity_sigma_kms": 0.1595167766288273
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002213815744731807,
+          "contrast_gap_upper_dex": 0.008145088465345614,
+          "max_equal_velocity_sigma_kms": 0.24750976139208639
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.00281496304218281,
+            "contrast_gap_upper_dex": 0.009545075115941609,
+            "max_equal_velocity_sigma_kms": 0.31624439676634514
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0022393247327860814,
+            "contrast_gap_upper_dex": 0.008632544004053512,
+            "max_equal_velocity_sigma_kms": 0.2515229070355324
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003398776827324469,
+            "contrast_gap_upper_dex": 0.010955276454093122,
+            "max_equal_velocity_sigma_kms": 0.38318886211035186
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0022266138947332173,
+            "contrast_gap_upper_dex": 0.008576762557485369,
+            "max_equal_velocity_sigma_kms": 0.25040397468281567
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002213815744731807,
+            "contrast_gap_upper_dex": 0.008145088465345614,
+            "max_equal_velocity_sigma_kms": 0.24750976139208639
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.002213815744731807,
+          "contrast_gap_upper_dex": 0.008145088465345614,
+          "max_equal_velocity_sigma_kms": 0.6042191367859441
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.00281496304218281,
+            "contrast_gap_upper_dex": 0.009545075115941609,
+            "max_equal_velocity_sigma_kms": 0.7720084415395179
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0022393247327860814,
+            "contrast_gap_upper_dex": 0.008632544004053512,
+            "max_equal_velocity_sigma_kms": 0.6141044401616421
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.003398776827324469,
+            "contrast_gap_upper_dex": 0.010955276454093122,
+            "max_equal_velocity_sigma_kms": 0.9353729509223008
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0022266138947332173,
+            "contrast_gap_upper_dex": 0.008576762557485369,
+            "max_equal_velocity_sigma_kms": 0.6113605314769339
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.002213815744731807,
+            "contrast_gap_upper_dex": 0.008145088465345614,
+            "max_equal_velocity_sigma_kms": 0.6042191367859441
+          }
+        ]
+      }
+    ],
+    "infrared_geometry_768_288": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0019852622119691716,
+          "contrast_gap_upper_dex": 0.007802172811849237,
+          "max_equal_velocity_sigma_kms": 0.14315652217893604
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0026127440026872954,
+            "contrast_gap_upper_dex": 0.009258091305610146,
+            "max_equal_velocity_sigma_kms": 0.18923286765979233
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0020117372342422315,
+            "contrast_gap_upper_dex": 0.008303622696044845,
+            "max_equal_velocity_sigma_kms": 0.1456927508545335
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0031842097608964647,
+            "contrast_gap_upper_dex": 0.010645562409130999,
+            "max_equal_velocity_sigma_kms": 0.23135123820672582
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0020366640988875415,
+            "contrast_gap_upper_dex": 0.008324948975553866,
+            "max_equal_velocity_sigma_kms": 0.14767429562764717
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0019852622119691716,
+            "contrast_gap_upper_dex": 0.007802172811849237,
+            "max_equal_velocity_sigma_kms": 0.14315652217893604
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0019852622119691716,
+          "contrast_gap_upper_dex": 0.007802172811849237,
+          "max_equal_velocity_sigma_kms": 0.22211420171484322
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0026127440026872954,
+            "contrast_gap_upper_dex": 0.009258091305610146,
+            "max_equal_velocity_sigma_kms": 0.2937138176497669
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0020117372342422315,
+            "contrast_gap_upper_dex": 0.008303622696044845,
+            "max_equal_velocity_sigma_kms": 0.22613191883967815
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0031842097608964647,
+            "contrast_gap_upper_dex": 0.010645562409130999,
+            "max_equal_velocity_sigma_kms": 0.35922730170152933
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0020366640988875415,
+            "contrast_gap_upper_dex": 0.008324948975553866,
+            "max_equal_velocity_sigma_kms": 0.22920060178942286
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0019852622119691716,
+            "contrast_gap_upper_dex": 0.007802172811849237,
+            "max_equal_velocity_sigma_kms": 0.22211420171484322
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0019852622119691716,
+          "contrast_gap_upper_dex": 0.007802172811849237,
+          "max_equal_velocity_sigma_kms": 0.5422297711064077
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.0026127440026872954,
+            "contrast_gap_upper_dex": 0.009258091305610146,
+            "max_equal_velocity_sigma_kms": 0.7170210683474945
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0020117372342422315,
+            "contrast_gap_upper_dex": 0.008303622696044845,
+            "max_equal_velocity_sigma_kms": 0.552120172633907
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.0031842097608964647,
+            "contrast_gap_upper_dex": 0.010645562409130999,
+            "max_equal_velocity_sigma_kms": 0.8769086636564765
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0020366640988875415,
+            "contrast_gap_upper_dex": 0.008324948975553866,
+            "max_equal_velocity_sigma_kms": 0.5595999951514352
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0019852622119691716,
+            "contrast_gap_upper_dex": 0.007802172811849237,
+            "max_equal_velocity_sigma_kms": 0.5422297711064077
+          }
+        ]
+      }
+    ],
+    "phangs_geometry_384_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0036527085509559178,
+          "contrast_gap_upper_dex": 0.012149333436209508,
+          "max_equal_velocity_sigma_kms": 0.26253321618548187
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004381682298224527,
+            "contrast_gap_upper_dex": 0.013842294990584645,
+            "max_equal_velocity_sigma_kms": 0.3159312257136398
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.003692998266906247,
+            "contrast_gap_upper_dex": 0.012724560199898913,
+            "max_equal_velocity_sigma_kms": 0.26620260342252344
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.004870570058866542,
+            "contrast_gap_upper_dex": 0.015099634502091187,
+            "max_equal_velocity_sigma_kms": 0.35188193976147436
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.00390167254828586,
+            "contrast_gap_upper_dex": 0.013112226492063905,
+            "max_equal_velocity_sigma_kms": 0.28157638877661473
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0036527085509559178,
+            "contrast_gap_upper_dex": 0.012149333436209508,
+            "max_equal_velocity_sigma_kms": 0.26253321618548187
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0036527085509559178,
+          "contrast_gap_upper_dex": 0.012149333436209508,
+          "max_equal_velocity_sigma_kms": 0.4078934995355629
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004381682298224527,
+            "contrast_gap_upper_dex": 0.013842294990584645,
+            "max_equal_velocity_sigma_kms": 0.4910416992908499
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.003692998266906247,
+            "contrast_gap_upper_dex": 0.012724560199898913,
+            "max_equal_velocity_sigma_kms": 0.4137417279775101
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.004870570058866542,
+            "contrast_gap_upper_dex": 0.015099634502091187,
+            "max_equal_velocity_sigma_kms": 0.5471080870150309
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.00390167254828586,
+            "contrast_gap_upper_dex": 0.013112226492063905,
+            "max_equal_velocity_sigma_kms": 0.4376440045002684
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0036527085509559178,
+            "contrast_gap_upper_dex": 0.012149333436209508,
+            "max_equal_velocity_sigma_kms": 0.4078934995355629
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0036527085509559178,
+          "contrast_gap_upper_dex": 0.012149333436209508,
+          "max_equal_velocity_sigma_kms": 0.9956701205964201
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004381682298224527,
+            "contrast_gap_upper_dex": 0.013842294990584645,
+            "max_equal_velocity_sigma_kms": 1.1982635185566388
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.003692998266906247,
+            "contrast_gap_upper_dex": 0.012724560199898913,
+            "max_equal_velocity_sigma_kms": 1.0098967844838873
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.004870570058866542,
+            "contrast_gap_upper_dex": 0.015099634502091187,
+            "max_equal_velocity_sigma_kms": 1.3346977572388101
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.00390167254828586,
+            "contrast_gap_upper_dex": 0.013112226492063905,
+            "max_equal_velocity_sigma_kms": 1.0681417151248527
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0036527085509559178,
+            "contrast_gap_upper_dex": 0.012149333436209508,
+            "max_equal_velocity_sigma_kms": 0.9956701205964201
+          }
+        ]
+      }
+    ],
+    "phangs_geometry_512_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004280163984772976,
+          "contrast_gap_upper_dex": 0.013142131606998543,
+          "max_equal_velocity_sigma_kms": 0.3077014525897795
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.005010033766234799,
+            "contrast_gap_upper_dex": 0.01482210168086454,
+            "max_equal_velocity_sigma_kms": 0.36133458969932014
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.004349836347873338,
+            "contrast_gap_upper_dex": 0.013767193750220615,
+            "max_equal_velocity_sigma_kms": 0.3136141843740569
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.005529748084760187,
+            "contrast_gap_upper_dex": 0.016126257539356634,
+            "max_equal_velocity_sigma_kms": 0.39960494866432095
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.004527986690274454,
+            "contrast_gap_upper_dex": 0.014094483316794986,
+            "max_equal_velocity_sigma_kms": 0.32686359855197883
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004280163984772976,
+            "contrast_gap_upper_dex": 0.013142131606998543,
+            "max_equal_velocity_sigma_kms": 0.3077014525897795
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004280163984772976,
+          "contrast_gap_upper_dex": 0.013142131606998543,
+          "max_equal_velocity_sigma_kms": 0.4781798393810096
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.005010033766234799,
+            "contrast_gap_upper_dex": 0.01482210168086454,
+            "max_equal_velocity_sigma_kms": 0.5617350651442706
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.004349836347873338,
+            "contrast_gap_upper_dex": 0.013767193750220615,
+            "max_equal_velocity_sigma_kms": 0.48754639056897553
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.005529748084760187,
+            "contrast_gap_upper_dex": 0.016126257539356634,
+            "max_equal_velocity_sigma_kms": 0.6214499630271899
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.004527986690274454,
+            "contrast_gap_upper_dex": 0.014094483316794986,
+            "max_equal_velocity_sigma_kms": 0.5081459207177537
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004280163984772976,
+            "contrast_gap_upper_dex": 0.013142131606998543,
+            "max_equal_velocity_sigma_kms": 0.4781798393810096
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004280163984772976,
+          "contrast_gap_upper_dex": 0.013142131606998543,
+          "max_equal_velocity_sigma_kms": 1.1671025788971694
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.005010033766234799,
+            "contrast_gap_upper_dex": 0.01482210168086454,
+            "max_equal_velocity_sigma_kms": 1.3705479668790037
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.004349836347873338,
+            "contrast_gap_upper_dex": 0.013767193750220615,
+            "max_equal_velocity_sigma_kms": 1.1898546869094664
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.005529748084760187,
+            "contrast_gap_upper_dex": 0.016126257539356634,
+            "max_equal_velocity_sigma_kms": 1.5157290105089043
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.004527986690274454,
+            "contrast_gap_upper_dex": 0.014094483316794986,
+            "max_equal_velocity_sigma_kms": 1.2400204878369425
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004280163984772976,
+            "contrast_gap_upper_dex": 0.013142131606998543,
+            "max_equal_velocity_sigma_kms": 1.1671025788971694
+          }
+        ]
+      }
+    ],
+    "phangs_geometry_512_256": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0036085586201221012,
+          "contrast_gap_upper_dex": 0.012079002993364474,
+          "max_equal_velocity_sigma_kms": 0.2595334606278351
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004335099291706183,
+            "contrast_gap_upper_dex": 0.013768305833172947,
+            "max_equal_velocity_sigma_kms": 0.31277835743036697
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.003650578769677612,
+            "contrast_gap_upper_dex": 0.012655982730444984,
+            "max_equal_velocity_sigma_kms": 0.2633203306891854
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.004822399493433595,
+            "contrast_gap_upper_dex": 0.015023219067350642,
+            "max_equal_velocity_sigma_kms": 0.34863051358929464
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0038585173561205004,
+            "contrast_gap_upper_dex": 0.013042554562380045,
+            "max_equal_velocity_sigma_kms": 0.2786454504366752
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0036085586201221012,
+            "contrast_gap_upper_dex": 0.012079002993364474,
+            "max_equal_velocity_sigma_kms": 0.2595334606278351
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0036085586201221012,
+          "contrast_gap_upper_dex": 0.012079002993364474,
+          "max_equal_velocity_sigma_kms": 0.403230749272593
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004335099291706183,
+            "contrast_gap_upper_dex": 0.013768305833172947,
+            "max_equal_velocity_sigma_kms": 0.4861386510700184
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.003650578769677612,
+            "contrast_gap_upper_dex": 0.012655982730444984,
+            "max_equal_velocity_sigma_kms": 0.40925981812503115
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.004822399493433595,
+            "contrast_gap_upper_dex": 0.015023219067350642,
+            "max_equal_velocity_sigma_kms": 0.5420496542659251
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0038585173561205004,
+            "contrast_gap_upper_dex": 0.013042554562380045,
+            "max_equal_velocity_sigma_kms": 0.43308625185207866
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0036085586201221012,
+            "contrast_gap_upper_dex": 0.012079002993364474,
+            "max_equal_velocity_sigma_kms": 0.403230749272593
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.0036085586201221012,
+          "contrast_gap_upper_dex": 0.012079002993364474,
+          "max_equal_velocity_sigma_kms": 0.9843001129511844
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004335099291706183,
+            "contrast_gap_upper_dex": 0.013768305833172947,
+            "max_equal_velocity_sigma_kms": 1.1863167333211049
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.003650578769677612,
+            "contrast_gap_upper_dex": 0.012655982730444984,
+            "max_equal_velocity_sigma_kms": 0.9989695306286093
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.004822399493433595,
+            "contrast_gap_upper_dex": 0.015023219067350642,
+            "max_equal_velocity_sigma_kms": 1.3223805869710732
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.0038585173561205004,
+            "contrast_gap_upper_dex": 0.013042554562380045,
+            "max_equal_velocity_sigma_kms": 1.0570318778577064
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.0036085586201221012,
+            "contrast_gap_upper_dex": 0.012079002993364474,
+            "max_equal_velocity_sigma_kms": 0.9843001129511844
+          }
+        ]
+      }
+    ],
+    "phangs_geometry_768_192": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004880771564952866,
+          "contrast_gap_upper_dex": 0.014127926294417814,
+          "max_equal_velocity_sigma_kms": 0.3508455252670957
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.005607783113712632,
+            "contrast_gap_upper_dex": 0.015785265077951527,
+            "max_equal_velocity_sigma_kms": 0.40442051484881236
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.004983753415793474,
+            "contrast_gap_upper_dex": 0.014793604956001611,
+            "max_equal_velocity_sigma_kms": 0.35925315402167884
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.006153948952835179,
+            "contrast_gap_upper_dex": 0.017141838775191917,
+            "max_equal_velocity_sigma_kms": 0.44466762537999066
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.005132271331679123,
+            "contrast_gap_upper_dex": 0.015045560172348918,
+            "max_equal_velocity_sigma_kms": 0.3704456830626135
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004880771564952866,
+            "contrast_gap_upper_dex": 0.014127926294417814,
+            "max_equal_velocity_sigma_kms": 0.3508455252670957
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004880771564952866,
+          "contrast_gap_upper_dex": 0.014127926294417814,
+          "max_equal_velocity_sigma_kms": 0.545351403308389
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.005607783113712632,
+            "contrast_gap_upper_dex": 0.015785265077951527,
+            "max_equal_velocity_sigma_kms": 0.6288542907632007
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.004983753415793474,
+            "contrast_gap_upper_dex": 0.014793604956001611,
+            "max_equal_velocity_sigma_kms": 0.55862733729519
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.006153948952835179,
+            "contrast_gap_upper_dex": 0.017141838775191917,
+            "max_equal_velocity_sigma_kms": 0.6916876232097775
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.005132271331679123,
+            "contrast_gap_upper_dex": 0.015045560172348918,
+            "max_equal_velocity_sigma_kms": 0.5760224777444118
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004880771564952866,
+            "contrast_gap_upper_dex": 0.014127926294417814,
+            "max_equal_velocity_sigma_kms": 0.545351403308389
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004880771564952866,
+          "contrast_gap_upper_dex": 0.014127926294417814,
+          "max_equal_velocity_sigma_kms": 1.3308540573722045
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.005607783113712632,
+            "contrast_gap_upper_dex": 0.015785265077951527,
+            "max_equal_velocity_sigma_kms": 1.5340161790250608
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.004983753415793474,
+            "contrast_gap_upper_dex": 0.014793604956001611,
+            "max_equal_velocity_sigma_kms": 1.3630689066659347
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.006153948952835179,
+            "contrast_gap_upper_dex": 0.017141838775191917,
+            "max_equal_velocity_sigma_kms": 1.6866186703839472
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.005132271331679123,
+            "contrast_gap_upper_dex": 0.015045560172348918,
+            "max_equal_velocity_sigma_kms": 1.4054114306994914
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004880771564952866,
+            "contrast_gap_upper_dex": 0.014127926294417814,
+            "max_equal_velocity_sigma_kms": 1.3308540573722045
+          }
+        ]
+      }
+    ],
+    "phangs_geometry_768_288": [
+      {
+        "rho": 0,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004225459026477149,
+          "contrast_gap_upper_dex": 0.013055171352502526,
+          "max_equal_velocity_sigma_kms": 0.304014834274599
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004952476000570778,
+            "contrast_gap_upper_dex": 0.01473083431102161,
+            "max_equal_velocity_sigma_kms": 0.3574683872543408
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0042971797572955725,
+            "contrast_gap_upper_dex": 0.013682281841855307,
+            "max_equal_velocity_sigma_kms": 0.31006803238641784
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.005470190902631685,
+            "contrast_gap_upper_dex": 0.01603195302462683,
+            "max_equal_velocity_sigma_kms": 0.3956154353517417
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.004474611856917888,
+            "contrast_gap_upper_dex": 0.01400847077058572,
+            "max_equal_velocity_sigma_kms": 0.3232684328810803
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004225459026477149,
+            "contrast_gap_upper_dex": 0.013055171352502526,
+            "max_equal_velocity_sigma_kms": 0.304014834274599
+          }
+        ]
+      },
+      {
+        "rho": 0.5,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004225459026477149,
+          "contrast_gap_upper_dex": 0.013055171352502526,
+          "max_equal_velocity_sigma_kms": 0.47244763535332884
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004952476000570778,
+            "contrast_gap_upper_dex": 0.01473083431102161,
+            "max_equal_velocity_sigma_kms": 0.5557208426218591
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0042971797572955725,
+            "contrast_gap_upper_dex": 0.013682281841855307,
+            "max_equal_velocity_sigma_kms": 0.4820303014632697
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.005470190902631685,
+            "contrast_gap_upper_dex": 0.01603195302462683,
+            "max_equal_velocity_sigma_kms": 0.6152412440740695
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.004474611856917888,
+            "contrast_gap_upper_dex": 0.01400847077058572,
+            "max_equal_velocity_sigma_kms": 0.5025534934210284
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004225459026477149,
+            "contrast_gap_upper_dex": 0.013055171352502526,
+            "max_equal_velocity_sigma_kms": 0.47244763535332884
+          }
+        ]
+      },
+      {
+        "rho": 0.9,
+        "worst_case": {
+          "case": "184",
+          "contrast_gap_lower_dex": 0.004225459026477149,
+          "contrast_gap_upper_dex": 0.013055171352502526,
+          "max_equal_velocity_sigma_kms": 1.1531304693894835
+        },
+        "cases": [
+          {
+            "case": "measured",
+            "contrast_gap_lower_dex": 0.004952476000570778,
+            "contrast_gap_upper_dex": 0.01473083431102161,
+            "max_equal_velocity_sigma_kms": 1.3559012360781515
+          },
+          {
+            "case": "all",
+            "contrast_gap_lower_dex": 0.0042971797572955725,
+            "contrast_gap_upper_dex": 0.013682281841855307,
+            "max_equal_velocity_sigma_kms": 1.1764126383726083
+          },
+          {
+            "case": "120",
+            "contrast_gap_lower_dex": 0.005470190902631685,
+            "contrast_gap_upper_dex": 0.01603195302462683,
+            "max_equal_velocity_sigma_kms": 1.500620472975736
+          },
+          {
+            "case": "152",
+            "contrast_gap_lower_dex": 0.004474611856917888,
+            "contrast_gap_upper_dex": 0.01400847077058572,
+            "max_equal_velocity_sigma_kms": 1.226395162447847
+          },
+          {
+            "case": "184",
+            "contrast_gap_lower_dex": 0.004225459026477149,
+            "contrast_gap_upper_dex": 0.013055171352502526,
+            "max_equal_velocity_sigma_kms": 1.1531304693894835
+          }
+        ]
+      }
+    ]
+  }
+}
