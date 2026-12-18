@@ -62,6 +62,9 @@ if __name__ == "__main__":
         _, rank, lev, n, nf, changed, cfl, rho, eint, passive = line.split()
         assert (rank, lev) not in seen
         seen.add((rank, lev))
+        if int(n)==0:
+            assert int(nf)==int(changed)==0 and float(cfl)==0
+            continue
         assert 0 < float(cfl) < 1 and min(float(rho), float(eint)) > 0 and float(passive) >= 0
         faces += int(nf)
         changes += int(changed)
