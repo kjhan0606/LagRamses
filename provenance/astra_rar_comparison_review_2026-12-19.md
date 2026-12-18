@@ -1,0 +1,59 @@
+# Astra review: priorities for the ΛCDM–QUMOND zoom comparison
+
+This review concerns the calibrated initial conditions and short startup
+tests, not a formed galaxy or a final RAR measurement. The two models share
+phases and primordial amplitude but use different background and transfer
+assumptions. The QUMOND baryon-only GR-derived transfer is phenomenological;
+equal random seeds do not imply equal initial gas fields.
+
+## Separate the initial velocity contribution
+
+The calibrated z=99 central L14 128³ cube has baryon-only-to-ΛCDM velocity
+increment RMS ratios 0.002462, 0.002823 and 0.003687 at one, four and sixteen
+cell separations, respectively (1782221). These differences already exist
+before either force solver acts. The same-field Newtonian-baryon/QUMOND
+diagnostic measures a change of gravity for fixed inputs; it is neither a
+ΛCDM control nor a removal of initial transfer differences.
+
+An informative follow-up is a short 2×2 baryon-only control: use QUMOND and
+Newtonian gravity with each of the two velocity fields while holding the gas
+density, thermal state, tracer selection and time integration fixed. The
+velocity-only exchange must document units, mean-momentum treatment and the
+AMR leaf selection. A difference of differences can then measure how the
+gravity response depends on the chosen velocity input. It does not replace a
+physically derived relativistic MOND transfer function or a ΛCDM simulation.
+The older 1779185 cross-input experiment exchanged density as well as velocity
+and does not answer this narrower question.
+
+## Compare birth decisions at the same resolved state
+
+The 19-field QUMOND startup 1781562 completed its single-step common-mask
+check. Its success establishes that one input selection was read and advanced;
+it does not establish that corresponding gas elements will form the same
+stars or black holes. The planned ΛCDM and QUMOND runs allow different finest
+levels (L15 and L14), and their tracer implementations differ.
+
+At a matched state, conservatively restrict the L15 quantities to L14 and
+evaluate both actual birth decisions on the same cells. Report changes in
+eligible gas mass and decisions due to density thresholds, Jeans criteria and
+sink exclusion radii separately. A geometric mask overlap alone is not this
+physical comparison. Retain the required mass, metal and energy accounting.
+
+## Test feedback ordering and the black-hole population
+
+The fresh-sink QUMOND path used by 1781562 has a documented one-newborn
+restriction; its feedback, creation and cooling order differs from the ΛCDM
+path. A multi-seed physical population requires the separate guarded
+implementation and restart/merger tests already described in
+`astra_peak_dual_reference_1781562.md`. In addition, on an identical
+synchronized state compare the relevant old/new sink roster and feedback
+order using one step and two half steps. Track mass, metals and all feedback
+energy reservoirs, including whether a newborn receives a retroactive or
+duplicate update. Do not interpret AGN population differences before those
+checks pass.
+
+These are suggested diagnostics, not completed calculations. The narrow
+velocity-swap and birth-decision controls need no observational selection or
+retrospective fit. The one-million-particle target remains a goal for the
+formed galaxy, accompanied by explicit radial force-resolution convergence;
+the initial marked Lagrangian count does not by itself establish it.
