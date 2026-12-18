@@ -1,0 +1,166 @@
+{
+  "reference_inclination_deg": 42.6,
+  "assumption": "Only the true middle-ring inclination differs from the common adopted inclination; circular rotation and fixed angular apertures.",
+  "results": {
+    "384_192": [
+      {
+        "case": "measured",
+        "conservative_gap_dex": 0.004381682298224527,
+        "positive_tilt_deg": 0.26702520052241535,
+        "negative_tilt_deg": -0.264550630587494
+      },
+      {
+        "case": "all",
+        "conservative_gap_dex": 0.003692998266906247,
+        "positive_tilt_deg": 0.22489022285131055,
+        "negative_tilt_deg": -0.22313241931195474
+      },
+      {
+        "case": "120",
+        "conservative_gap_dex": 0.004870570058866542,
+        "positive_tilt_deg": 0.2969740297194091,
+        "negative_tilt_deg": -0.29391641825693704
+      },
+      {
+        "case": "152",
+        "conservative_gap_dex": 0.00390167254828586,
+        "positive_tilt_deg": 0.23765074455096802,
+        "negative_tilt_deg": -0.23568867035680413
+      },
+      {
+        "case": "184",
+        "conservative_gap_dex": 0.0036527085509559178,
+        "positive_tilt_deg": 0.2224271458583004,
+        "negative_tilt_deg": -0.2207074887509482
+      }
+    ],
+    "512_192": [
+      {
+        "case": "measured",
+        "conservative_gap_dex": 0.005010033766234799,
+        "positive_tilt_deg": 0.30552321071421645,
+        "negative_tilt_deg": -0.3022879784855848
+      },
+      {
+        "case": "all",
+        "conservative_gap_dex": 0.004349836347873338,
+        "positive_tilt_deg": 0.26507543464913874,
+        "negative_tilt_deg": -0.26263670585426
+      },
+      {
+        "case": "120",
+        "conservative_gap_dex": 0.005529748084760187,
+        "positive_tilt_deg": 0.33740445323944906,
+        "negative_tilt_deg": -0.33346314322886517
+      },
+      {
+        "case": "152",
+        "conservative_gap_dex": 0.004527986690274454,
+        "positive_tilt_deg": 0.2759843860634175,
+        "negative_tilt_deg": -0.27334179712339435
+      },
+      {
+        "case": "184",
+        "conservative_gap_dex": 0.004280163984772976,
+        "positive_tilt_deg": 0.2608102135239238,
+        "negative_tilt_deg": -0.25844898589681226
+      }
+    ],
+    "512_256": [
+      {
+        "case": "measured",
+        "conservative_gap_dex": 0.004335099291706183,
+        "positive_tilt_deg": 0.2641732045490372,
+        "negative_tilt_deg": -0.26175097312484
+      },
+      {
+        "case": "all",
+        "conservative_gap_dex": 0.003650578769677612,
+        "positive_tilt_deg": 0.2222969494289811,
+        "negative_tilt_deg": -0.2205792971592032
+      },
+      {
+        "case": "120",
+        "conservative_gap_dex": 0.004822399493433595,
+        "positive_tilt_deg": 0.29402174909194556,
+        "negative_tilt_deg": -0.2910243222745291
+      },
+      {
+        "case": "152",
+        "conservative_gap_dex": 0.0038585173561205004,
+        "positive_tilt_deg": 0.2350113185004757,
+        "negative_tilt_deg": -0.23309240961147948
+      },
+      {
+        "case": "184",
+        "conservative_gap_dex": 0.0036085586201221012,
+        "positive_tilt_deg": 0.21972832182007937,
+        "negative_tilt_deg": -0.2180499854368301
+      }
+    ],
+    "768_192": [
+      {
+        "case": "measured",
+        "conservative_gap_dex": 0.005607783113712632,
+        "positive_tilt_deg": 0.34219449022348225,
+        "negative_tilt_deg": -0.33814114838248205
+      },
+      {
+        "case": "all",
+        "conservative_gap_dex": 0.004983753415793474,
+        "positive_tilt_deg": 0.3039120191112707,
+        "negative_tilt_deg": -0.3007106409977466
+      },
+      {
+        "case": "120",
+        "conservative_gap_dex": 0.006153948952835179,
+        "positive_tilt_deg": 0.3757423732476625,
+        "negative_tilt_deg": -0.3708609627029938
+      },
+      {
+        "case": "152",
+        "conservative_gap_dex": 0.005132271331679123,
+        "positive_tilt_deg": 0.31301852656814805,
+        "negative_tilt_deg": -0.3096234883117474
+      },
+      {
+        "case": "184",
+        "conservative_gap_dex": 0.004880771564952866,
+        "positive_tilt_deg": 0.2975992994089805,
+        "negative_tilt_deg": -0.2945288653383767
+      }
+    ],
+    "768_288": [
+      {
+        "case": "measured",
+        "conservative_gap_dex": 0.004952476000570778,
+        "positive_tilt_deg": 0.30199458665225837,
+        "negative_tilt_deg": -0.29883326772117813
+      },
+      {
+        "case": "all",
+        "conservative_gap_dex": 0.0042971797572955725,
+        "positive_tilt_deg": 0.2618518308119563,
+        "negative_tilt_deg": -0.259471790927919
+      },
+      {
+        "case": "120",
+        "conservative_gap_dex": 0.005470190902631685,
+        "positive_tilt_deg": 0.33374918517602264,
+        "negative_tilt_deg": -0.32989232245606226
+      },
+      {
+        "case": "152",
+        "conservative_gap_dex": 0.004474611856917888,
+        "positive_tilt_deg": 0.2727155664729395,
+        "negative_tilt_deg": -0.27013491376129073
+      },
+      {
+        "case": "184",
+        "conservative_gap_dex": 0.004225459026477149,
+        "positive_tilt_deg": 0.2574617171736841,
+        "negative_tilt_deg": -0.2551604643171043
+      }
+    ]
+  }
+}
