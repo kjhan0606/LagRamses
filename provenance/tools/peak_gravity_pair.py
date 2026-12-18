@@ -18,9 +18,11 @@ lm,l=load('l')
 qm,q=load('q')
 assert (lm['mode'],qm['mode']) in [('l','q'),('early','qzoom'),('nzoom','qzoom')]
 first_label='newton' if lm['mode']=='nzoom' else 'lcdm'
+if lm.get('interface_exclusion_cells',0) != qm.get('interface_exclusion_cells',0):
+    raise ValueError('The two models use different interface exclusions')
 for name in ('a','dx_kpc'):
     np.testing.assert_allclose(lm[name],qm[name],rtol=1e-10,atol=0)
-result=dict(a=lm['a'],cell_kpc=lm['dx_kpc'])
+result=dict(a=lm['a'],cell_kpc=lm['dx_kpc'],interface_exclusion_cells=lm.get('interface_exclusion_cells',0))
 all_rows=[]
 for R in (8,16):
     keys=sorted(k for k in l.keys()&q.keys() if k[3]==R)

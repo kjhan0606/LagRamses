@@ -5,13 +5,17 @@ import sys
 import h5py
 import numpy as np
 from scipy.spatial import cKDTree
+from scipy.ndimage import binary_erosion, generate_binary_structure
 from lcdm_g205_spatial_refinement_z49 import grid_parent_coordinates,CHILD_BITS
 from peak_uniform_force import forces
 from ramses_snapshot_units import physical_units,M_PER_KPC
 
 model=sys.argv[1]
 fixed=sys.argv[2:]==["fixed"]
+interior=sys.argv[2:]==["interior"]
+assert sys.argv[2:] in ([], ["fixed"], ["interior"])
 if fixed: assert model=="l"
+if interior: assert model in ("qzoom", "nzoom")
 assert model in ('q','l','qzoom','early','nzoom')
 # Both qzoom and nzoom contain baryonic gas only, with native gravity fields.
 q=model in ('q','qzoom','nzoom')
@@ -133,7 +137,10 @@ if parent:
     exact=source[loc]
 # W=(1-r^2/R^2)^3. The radial weight -4*pi*r^2*dW/dr integrates to pi*R^2.
 # Integrating g.grad(W) cancels a uniform acceleration on the full patch.
-report=dict(a=a,dx_kpc=units.box_kpc/n,mode=model)
+report=dict(a=a,dx_kpc=units.box_kpc/n,mode=model,interface_exclusion_cells=2 if interior else 0)
+if interior:
+    # Keep cells at least two six-neighbour steps inside the finest-level patch.
+    interior_mask=binary_erosion(coverage==1,structure=generate_binary_structure(3,1),iterations=2,border_value=0)
 rows=[]
 shared=[]
 for R in (8,16):
@@ -151,6 +158,7 @@ for R in (8,16):
     for c in centres:
         idx=tuple((x+c+limit).T)
         if not np.all(coverage[idx][b>0]==1):continue
+        if interior and not np.all(interior_mask[idx][b>0]):continue
         gas=W@(rho[idx]-mass)*coef*unit/(n*den)
         if q or parent:
             g=force[(slice(None),)+idx].T
@@ -161,6 +169,7 @@ for R in (8,16):
             w=W.reshape((2*R+5,)*3)
             altgrad=np.stack([(.5*(np.roll(w,-1,i)-np.roll(w,1,i))).ravel() for i in range(3)],axis=1)
             if not np.all(coverage[idx][(abs(altgrad)>0).any(1)]==1):continue
+            if interior and not np.all(interior_mask[idx][(abs(altgrad)>0).any(1)]):continue
             alt=((g-g.mean(0))*altgrad).sum()*unit/den
         else:
             p=particles[tree.query_ball_point(c,R)]

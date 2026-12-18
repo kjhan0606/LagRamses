@@ -25,6 +25,10 @@ esac
 args=()
 extra=()
 tag=peak_aperture_gravity
+if [[ ${3:-} == interior ]];then
+    [[ $mode == qzoom || $mode == nzoom ]]
+    args=(interior)
+fi
 if [[ ${3:-} == fixed* ]];then
     [[ $mode == l ]]
     tag=peak_fixed_radial

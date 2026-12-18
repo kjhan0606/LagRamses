@@ -27,5 +27,14 @@ for left,right,label in [('nzoom','qzoom','newton'),('early','qzoom','lcdm'),('l
     out=json.loads(subprocess.check_output(['/home/kjhan/miniconda3/bin/python','-IsB','compare.py']))
     assert all(out[r]['matched']==1 and label in out[r] and out[r]['qumond']['positive_total']==1 for r in ('8','16'))
     assert abs(out['8']['total_log_ratio_p10_p50_p90'][1]-0.3010299956639812)<1e-14
-print('PASS: Newtonian and LCDM pairing, matched apertures and signed ratios')
+info=json.loads(Path('q/summary.json').read_text())
+info['interface_exclusion_cells']=2
+Path('q/summary.json').write_text(json.dumps(info))
+assert subprocess.run(['/home/kjhan/miniconda3/bin/python','-IsB','compare.py'],capture_output=True).returncode != 0
+info=json.loads(Path('l/summary.json').read_text())
+info['interface_exclusion_cells']=2
+Path('l/summary.json').write_text(json.dumps(info))
+out=json.loads(subprocess.check_output(['/home/kjhan/miniconda3/bin/python','-IsB','compare.py']))
+assert out['interface_exclusion_cells']==2
+print('PASS: Newtonian and LCDM pairs, matched apertures, signed ratios and interface-exclusion matching')
 PY
