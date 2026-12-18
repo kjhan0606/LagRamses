@@ -1,0 +1,40 @@
+{
+  "9": {
+    "crop": [
+      4,
+      4,
+      4
+    ],
+    "overlap": {
+      "cells": 2097152,
+      "identical": false,
+      "correlation": 0.9967300867647804,
+      "relative_rms": 0.08087245260871088
+    },
+    "central": {
+      "cells": 262144,
+      "identical": false,
+      "correlation": 0.9997771688317719,
+      "relative_rms": 0.02111084344751439
+    }
+  },
+  "10": {
+    "crop": [
+      8,
+      8,
+      8
+    ],
+    "overlap": {
+      "cells": 4096000,
+      "identical": false,
+      "correlation": 0.9966701445215024,
+      "relative_rms": 0.08160872396927742
+    },
+    "central": {
+      "cells": 512000,
+      "identical": false,
+      "correlation": 0.9997064978447994,
+      "relative_rms": 0.02422830578813199
+    }
+  }
+}
