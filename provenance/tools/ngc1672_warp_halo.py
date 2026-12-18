@@ -70,7 +70,8 @@ def refine(b, projection):
 out={'halo_mass_range_msun':[lo,hi], 'concentration_offset_dex':[-.11,.11],
      'reference_q_los_kms':q.tolist(), 'cases':{}}
 for name,amp,row in (('flat',0,base),('positive',.35,measured('positive.csv')),
-                     ('negative',-.35,measured('negative.csv'))):
+                     ('negative',-.35,measured('negative.csv')),
+                     ('plus075',.75,measured('plus075.csv')),('plus100',1.,measured('plus100.csv'))):
     b=field(row,'b')
     projection=np.sin(np.deg2rad(42.6+np.array([0,amp,0])))
     lower,upper,(velocity,mass,con)=refine(b,projection)

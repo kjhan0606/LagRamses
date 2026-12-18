@@ -17,7 +17,7 @@ cmp "$0" <(git -C "$repo" show "$1:provenance/tools/ngc1672_warp_halo.sbatch")
 git -C "$repo" archive "$1" provenance/tools | tar xf -
 cp "$0" job.sbatch
 echo "$1" > revision.txt
-for pair in positive:1777686 negative:1777687;do
+for pair in positive:1777686 negative:1777687 plus075:1777769 plus100:1777770;do
  name=${pair%:*};id=${pair#*:};src=$base/ngc1672_warp_field_$id
  (cd "$src";grep -Fxq NGC1672_WARP_FIELD_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
  cp "$src/forces.csv" "$name.csv"
