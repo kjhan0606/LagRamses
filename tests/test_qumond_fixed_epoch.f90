@@ -261,7 +261,16 @@ contains
        endif
        if(.not.any(selected))cycle
        norm=sum(m%volume*exact**2,mask=selected)
-       if(norm<=0d0)error stop 'empty reference norm'
+       if(norm<=0d0)then
+          if(k<=6)error stop 'empty reference norm'
+          ! Some interior levels lie wholly outside the compact support.
+          ! Report leakage relative to the box RMS, never a local ratio.
+          norm=sum(m%volume*exact**2)*sum(m%volume,mask=selected)/sum(m%volume)
+          total=sum(m%volume*(acc(:,1)**2+transverse),mask=selected)/norm
+          if(.not.ieee_is_finite(total))error stop 'nonfinite leakage'
+          print '(a,i3,f7.3,i3,i10,es21.12)','ZERO_REGION ',levelmin,aexp,k,count(selected),sqrt(total)
+          cycle
+       endif
        total=sum(m%volume*((acc(:,1)-exact)**2+transverse),mask=selected)/norm
        base2=sum(m%volume*bias**2,mask=selected)/norm
        side2=sum(m%volume*transverse,mask=selected)/norm

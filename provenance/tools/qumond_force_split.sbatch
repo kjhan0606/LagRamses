@@ -52,7 +52,7 @@ for level in 3 4 5;do
     RAR_TEST_FORCE_SPLIT=1 ./split "${options[@]}" > "$level.log" 2>&1
     grep -Fxq 'PASS fixed-epoch QUMOND interface regression' "$level.log"
     test "$(grep -c '^UNIFORM_CHECK ' "$level.log")" = 6
-    grep '^FORCE_SPLIT ' "$level.log" >> measures.txt
+    grep -E '^(FORCE_SPLIT|ZERO_REGION) ' "$level.log" >> measures.txt
 done
 awk '$4<=6 {count[$2,$3]++} END {if(length(count)!=6)exit 1;for(i in count)if(count[i]!=6)exit 1}' measures.txt
 grep '^three levels:' 3.log 4.log -h > current.txt
