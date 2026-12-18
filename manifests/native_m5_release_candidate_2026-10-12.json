@@ -4415,6 +4415,52 @@
   },
   "snrt_compact_hdf5_exact_state_and_guard_validation": {
     "status": "compact_checkpoint_validation_pass",
+    "validate_once_publication": {
+      "status": "NATIVE_RESTART_EXACT_PARITY_AND_FINAL_CELL_REJECTION_PASS",
+      "job": 1773035,
+      "elapsed": "00:15:20",
+      "mpi": 2,
+      "omp": 4,
+      "implementation_commit": "99d4c806",
+      "scope": "Source-active M5 + gas chemistry + live dust, AGN off. Same original four-step checkpoint restored, evolved to coarse step 5, and written in both baseline and optimized executables. Full first-pass validation is retained; only redundant M_N realizability calculations during second-pass publication are omitted. No larger-run restart speedup is asserted.",
+      "identical_hdf5_datasets": 418,
+      "different_hdf5_datasets": 0,
+      "accepted_stars_each": 256,
+      "source_and_material_ledger_identical_at_printed_precision": true,
+      "corrupted_final_cell_rejected_before_restore_pass": true,
+      "corruption_status": 10,
+      "source_sha256": "36b2d29bad5519af54388a328da8ab63f665079d936debe89cb7a9cb303f267b",
+      "comparison": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-hdf5-publish-once-8lifv9sq/comparison.json",
+        "sha256": "71caaa5a7d8f25654d553af1ff9cf8cff4eb55f23d0ca0ac519007f8b14477d2"
+      },
+      "binary_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-hdf5-publish-once-8lifv9sq/binaries.sha256",
+        "sha256": "45746f759274a58f700319d3427cdcef6ff79b92741bc18457022868a689fa22"
+      },
+      "launch_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-hdf5-publish-once-8lifv9sq/launch.sha256",
+        "sha256": "6c6cf572448b772f3f13f407d9fd403ad815d5abdd0a33a1d696bdd4cb80f71e"
+      },
+      "run_logs": {
+        "baseline": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-hdf5-publish-once-8lifv9sq/baseline/run.log",
+          "sha256": "64431ea80cdc808a5338e3fe940a0b915474d558975342ae0907cec4e1344da1"
+        },
+        "optimized": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-hdf5-publish-once-8lifv9sq/optimized/run.log",
+          "sha256": "23e3461363705e7f4cfb91384310bdd194c2e7711fedfe37a128e94366f12291"
+        },
+        "corrupted": {
+          "path": "/gpfs/kjhan/LRD_JWST/.m5-hdf5-publish-once-8lifv9sq/corrupted/run.log",
+          "sha256": "9542ede9b62021211b0071d3d162beb690018663e61a1cd699403ebe7fc63f4d"
+        }
+      },
+      "cleanup": {
+        "path": "/gpfs/kjhan/LRD_JWST/.m5-hdf5-publish-once-8lifv9sq/cleanup.json",
+        "sha256": "cc0c284cf376e8600d596ba856bb5714a01567fd2213217f6d3db515890c09ee"
+      }
+    },
     "job": 1762295,
     "scope": "Source-active M5 primary and live IR checkpoints, compared against the padded writer on all checkpoint cells. Includes a bad-header version and a corrupted final-cell record. Continuation equivalence and changed MPI rank-count continuation are separate checks.",
     "cells_compared": 136,

@@ -1358,8 +1358,8 @@ contains
     integer :: slot
     logical,optional,intent(in) :: prevalidated
     logical :: trusted
-    ! Only the transactional regrid commit passes PREVALIDATED; public/default
-    ! restores still enforce full M_N realizability here.
+    ! Transactional regrid and HDF5 publication pass PREVALIDATED only after
+    ! validating the same payload; default restores enforce full M_N realizability.
     trusted=.false.
     if(present(prevalidated))trusted=prevalidated
     if(.not.(trusted.and.snrt_state_is_moment()))then
