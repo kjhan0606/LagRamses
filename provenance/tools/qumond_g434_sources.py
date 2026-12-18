@@ -144,12 +144,13 @@ def audit(path, resume_from, expected_steps=1, timestep=None, adaptive=False, ta
         if reference is None and registration is not None:
             registered=json.loads(registration.read_text())
             levels=registered["levels"]
-            if set(levels)!={str(i) for i in range(8,14)}:
-                raise ValueError("Expected the independent L8--L13 hierarchy")
-            if log.count("IC/namelist omega_b consistent:")<6 or log.count("ic_pvar_00013")<6:
+            last = registered.get("finest_ic",13)
+            if last not in (13,14) or set(levels)!={str(i) for i in range(8,last+1)}:
+                raise ValueError("Unexpected registered zoom hierarchy")
+            if log.count("IC/namelist omega_b consistent:")<len(levels) or log.count("ic_pvar_00013")<len(levels):
                 raise ValueError("The extended signed gas fields and tracers were not all read")
-            finest=[int(count) for count in re.findall(r"Level\s+13\s+has\s+(\d+)\s+grids",log)]
-            if not finest or finest[-1]*8<levels["13"]["marked_cells"]:
+            finest=[int(count) for count in re.findall(rf"Level\s+{last}\s+has\s+(\d+)\s+grids",log)]
+            if not finest or finest[-1]*8<levels[str(last)]["marked_cells"]:
                 raise ValueError("Insufficient native finest-level cells for the registered mask")
         if len(regrids):
             np.testing.assert_array_equal(regrids[:, 2], np.r_[field[0,2], regrids[:-1,3]])

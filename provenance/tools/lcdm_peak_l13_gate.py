@@ -57,9 +57,12 @@ def buffered_grids():
     box = marked.get("box_mpc_h", 25.)
     if box not in (25., 100.):
         raise ValueError("Unexpected registered box")
+    last = marked.get("finest_ic",13)
+    if last not in (13,14) or {int(k) for k in marked if k.isdigit()} != set(range(8,last+1)):
+        raise ValueError("Unexpected mask hierarchy")
     expected = {8: 128**3}
     child = None
-    for level in range(12, 7, -1):
+    for level in range(last-1, 7, -1):
         folder = Path(f"ic{level}")
         mask, origin = grid(folder/"ic_pvar_00013", 99, level, box_mpc_h=box)
         ref, offset = grid(folder/"ic_refmap", 99, level, box_mpc_h=box)
@@ -80,7 +83,7 @@ def buffered_grids():
             raise ValueError("Buffer reaches rectangle boundary")
         expected[level+1] = int(child.sum())
         previous = origin
-    if marked["13"]["marked_cells"] != 8*marked["12"]["marked_cells"]:
+    if marked[str(last)]["marked_cells"] != 8*marked[str(last-1)]["marked_cells"]:
         raise ValueError("Inconsistent raw finest mask")
     return expected
 
@@ -90,17 +93,19 @@ def audit():
     before, rest = log.split("Initial mesh structure")
     mesh = rest.split("Starting time integration")[0]
     grids = {int(l):int(n) for l,n in re.findall(r"Level\s+(\d+) has\s+(\d+) grids",mesh) if int(l)>=8}
-    if grids.get(14)==0:
-        del grids[14]
-    if grids != buffered_grids():
+    expected = buffered_grids()
+    last = max(expected)
+    if grids.get(last+1)==0:
+        del grids[last+1]
+    if grids != expected:
         raise ValueError(f"Unexpected seeding hierarchy {grids}")
-    particles = {l:8*grids[l]-grids.get(l+1,0) for l in LEVELS}
-    marked = json.loads(Path("matched.json").read_text())["13"]["marked_cells"]
-    if min(particles.values())<=0 or particles[13]<marked or sum(n*8**(13-l) for l,n in particles.items())!=8**13:
+    particles = {l:8*grids[l]-grids.get(l+1,0) for l in expected}
+    marked = json.loads(Path("matched.json").read_text())[str(last)]["marked_cells"]
+    if min(particles.values())<=0 or particles[last]<marked or sum(n*8**(last-l) for l,n in particles.items())!=8**last:
         raise ValueError("Unexpected initial mass classes")
     total = sum(particles.values())
     ranks = initial_particles(before,total)
-    if log.count("IC/namelist omega_b consistent:")<6 or log.count("ic_pvar_00013")<6:
+    if log.count("IC/namelist omega_b consistent:")<len(expected) or log.count("ic_pvar_00013")<len(expected):
         raise ValueError("Missing IC levels or mask")
     blocks = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+",log)
     phases = ["before_agn","after_agn","before_stellar_transport","after_stellar_transport",
@@ -117,10 +122,11 @@ def audit():
             raise ValueError("Unexpected gas mass, energy, metallicity or tag")
         if not all(math.isclose(x/r[3],y,rel_tol=1e-5) for x,y in zip(r[9:11],(.76,.24))):
             raise ValueError("Primordial fractions changed")
-    report = dict(raw_l13=marked, buffered_l13_extra=particles[13]-marked, initial_grids=grids,
+    report = {f"raw_l{last}":marked, f"buffered_l{last}_extra":particles[last]-marked}
+    report.update(initial_grids=grids,
                   particles_by_initial_level=particles,particles_by_rank=ranks,total_cdm=total,
-                  gas_mass=r[3],cdm_mass=r[23],final_a=r[1],tag_mass=r[20],
-                  level14_grid_reports=list(map(int,re.findall(r"Level\s+14 has\s+(\d+) grids",log))))
+                  gas_mass=r[3],cdm_mass=r[23],final_a=r[1],tag_mass=r[20])
+    report[f"level{last+1}_grid_reports"] = list(map(int,re.findall(rf"Level\s+{last+1} has\s+(\d+) grids",log)))
     Path("summary.json").write_text(json.dumps(report,indent=2)+"\n")
     print(total)
 

@@ -9,7 +9,7 @@ from g434_sink_tree_summary import read_files, MODULI
 from lcdm_peak_l13_gate import buffered_grids
 
 grids = buffered_grids()
-total = 8**8 + 7*sum(grids[l] for l in range(9,14))
+total = 8**8 + 7*sum(n for l,n in grids.items() if l>8)
 tree = json.loads(Path("tree_summary.json").read_text())
 assert tree["passed"] and len(tree["records"]) == 4
 before, = [s for s in tree["records"] if s["sequence"] == 2 and s["stage"] == "before"]
