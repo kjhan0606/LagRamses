@@ -1,0 +1,124 @@
+{
+  "q_initial": {
+    "p99": 0.0018499626067763968,
+    "rms": 0.0008029097197517433
+  },
+  "q_final": {
+    "p99": 0.013977440968225783,
+    "rms": 0.005745810549005463
+  },
+  "l_initial": {
+    "p99": 0.05868298633653527,
+    "rms": 0.02517793547922289
+  },
+  "l_final": {
+    "p99": 0.14198875509532755,
+    "rms": 0.05688108536557372
+  },
+  "initial": {
+    "box": {
+      "q": 167773,
+      "l": 167773,
+      "both": 6279,
+      "union": 329267
+    },
+    "q": {
+      "q": 2,
+      "l": 1,
+      "both": 0,
+      "union": 3
+    },
+    "l": {
+      "q": 139,
+      "l": 5811,
+      "both": 119,
+      "union": 5831
+    },
+    "random": {
+      "q": 93,
+      "l": 96,
+      "both": 2,
+      "union": 187
+    }
+  },
+  "final": {
+    "box": {
+      "q": 167773,
+      "l": 167773,
+      "both": 7206,
+      "union": 328340
+    },
+    "q": {
+      "q": 1,
+      "l": 1,
+      "both": 0,
+      "union": 2
+    },
+    "l": {
+      "q": 154,
+      "l": 6407,
+      "both": 149,
+      "union": 6412
+    },
+    "random": {
+      "q": 103,
+      "l": 95,
+      "both": 4,
+      "union": 194
+    }
+  },
+  "q_q": {
+    "positive_rate": 30,
+    "increased": 32,
+    "sign_agreement": 52,
+    "median_change": 0.0010869344685953688
+  },
+  "q_l": {
+    "positive_rate": 21,
+    "increased": 23,
+    "sign_agreement": 48,
+    "median_change": -0.009020295933868886
+  },
+  "q_growth": {
+    "q": 32,
+    "l": 23,
+    "both": 16,
+    "union": 39
+  },
+  "l_q": {
+    "positive_rate": 6743,
+    "increased": 6975,
+    "sign_agreement": 12762,
+    "median_change": 0.00013845121794554347
+  },
+  "l_l": {
+    "positive_rate": 13610,
+    "increased": 13610,
+    "sign_agreement": 13610,
+    "median_change": 0.08332252779836502
+  },
+  "l_growth": {
+    "q": 6975,
+    "l": 13610,
+    "both": 6975,
+    "union": 13610
+  },
+  "random_q": {
+    "positive_rate": 3999,
+    "increased": 4158,
+    "sign_agreement": 7685,
+    "median_change": 9.019017310495267e-05
+  },
+  "random_l": {
+    "positive_rate": 4083,
+    "increased": 3861,
+    "sign_agreement": 7544,
+    "median_change": -0.002108469728655106
+  },
+  "random_growth": {
+    "q": 4158,
+    "l": 3861,
+    "both": 2140,
+    "union": 5879
+  }
+}
