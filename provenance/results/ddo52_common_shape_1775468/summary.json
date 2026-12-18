@@ -1,0 +1,310 @@
+{
+  "original": [
+    19,
+    0,
+    17,
+    0,
+    14,
+    0,
+    20,
+    2
+  ],
+  "half_width_dex": [
+    0.07147159133514758,
+    0.04750007863204886
+  ],
+  "samples": {
+    "natural512": {
+      "settings": 36,
+      "independent_gap_dex": 0.049993514544216855,
+      "width_factor_at_contact": 0.42021360680237035,
+      "known": {
+        "Q_correct": [
+          17,
+          21
+        ],
+        "Q_wrong": [
+          0,
+          0
+        ],
+        "Q_both": [
+          15,
+          19
+        ],
+        "Q_neither": [
+          0,
+          0
+        ],
+        "N_correct": [
+          12,
+          15
+        ],
+        "N_wrong": [
+          0,
+          0
+        ],
+        "N_both": [
+          19,
+          22
+        ],
+        "N_neither": [
+          2,
+          2
+        ]
+      },
+      "unknown": {
+        "Q_correct": [
+          17,
+          17
+        ],
+        "Q_wrong": [
+          0,
+          0
+        ],
+        "Q_both": [
+          19,
+          19
+        ],
+        "Q_neither": [
+          0,
+          0
+        ],
+        "N_correct": [
+          14,
+          15
+        ],
+        "N_wrong": [
+          0,
+          0
+        ],
+        "N_both": [
+          19,
+          22
+        ],
+        "N_neither": [
+          0,
+          2
+        ]
+      }
+    },
+    "both512": {
+      "settings": 72,
+      "independent_gap_dex": 0.045836455716891544,
+      "width_factor_at_contact": 0.38527202088976176,
+      "known": {
+        "Q_correct": [
+          14,
+          21
+        ],
+        "Q_wrong": [
+          0,
+          0
+        ],
+        "Q_both": [
+          15,
+          22
+        ],
+        "Q_neither": [
+          0,
+          0
+        ],
+        "N_correct": [
+          8,
+          15
+        ],
+        "N_wrong": [
+          0,
+          0
+        ],
+        "N_both": [
+          19,
+          26
+        ],
+        "N_neither": [
+          2,
+          2
+        ]
+      },
+      "unknown": {
+        "Q_correct": [
+          12,
+          17
+        ],
+        "Q_wrong": [
+          0,
+          0
+        ],
+        "Q_both": [
+          19,
+          24
+        ],
+        "Q_neither": [
+          0,
+          0
+        ],
+        "N_correct": [
+          10,
+          14
+        ],
+        "N_wrong": [
+          0,
+          0
+        ],
+        "N_both": [
+          20,
+          26
+        ],
+        "N_neither": [
+          0,
+          2
+        ]
+      }
+    },
+    "fine": {
+      "settings": 144,
+      "independent_gap_dex": 0.03993761860370304,
+      "width_factor_at_contact": 0.33569015728462814,
+      "known": {
+        "Q_correct": [
+          11,
+          21
+        ],
+        "Q_wrong": [
+          0,
+          0
+        ],
+        "Q_both": [
+          15,
+          25
+        ],
+        "Q_neither": [
+          0,
+          0
+        ],
+        "N_correct": [
+          8,
+          15
+        ],
+        "N_wrong": [
+          0,
+          0
+        ],
+        "N_both": [
+          19,
+          26
+        ],
+        "N_neither": [
+          2,
+          2
+        ]
+      },
+      "unknown": {
+        "Q_correct": [
+          10,
+          17
+        ],
+        "Q_wrong": [
+          0,
+          0
+        ],
+        "Q_both": [
+          19,
+          26
+        ],
+        "Q_neither": [
+          0,
+          0
+        ],
+        "N_correct": [
+          8,
+          10
+        ],
+        "N_wrong": [
+          0,
+          0
+        ],
+        "N_both": [
+          24,
+          27
+        ],
+        "N_neither": [
+          0,
+          2
+        ]
+      }
+    },
+    "all": {
+      "settings": 216,
+      "independent_gap_dex": 0.029457658716543156,
+      "width_factor_at_contact": 0.24760229661956829,
+      "known": {
+        "Q_correct": [
+          9,
+          21
+        ],
+        "Q_wrong": [
+          0,
+          0
+        ],
+        "Q_both": [
+          15,
+          27
+        ],
+        "Q_neither": [
+          0,
+          0
+        ],
+        "N_correct": [
+          4,
+          15
+        ],
+        "N_wrong": [
+          0,
+          0
+        ],
+        "N_both": [
+          19,
+          30
+        ],
+        "N_neither": [
+          2,
+          2
+        ]
+      },
+      "unknown": {
+        "Q_correct": [
+          6,
+          17
+        ],
+        "Q_wrong": [
+          0,
+          0
+        ],
+        "Q_both": [
+          19,
+          30
+        ],
+        "Q_neither": [
+          0,
+          0
+        ],
+        "N_correct": [
+          4,
+          6
+        ],
+        "N_wrong": [
+          0,
+          0
+        ],
+        "N_both": [
+          28,
+          32
+        ],
+        "N_neither": [
+          0,
+          2
+        ]
+      }
+    }
+  }
+}
