@@ -23,10 +23,12 @@ def main():
     sources={r['name']:r for r in records}
     if len(sources)!=len(records) or any(n not in sources for n in NAMES):
         raise ValueError('Unexpected source list')
+    targets=[(name,sources[name]) for name in NAMES]
+    # Survey documentation example: a service control, not an RAR target.
+    targets.append(('survey_documentation_control',{'ra':'190.1086','dec':'1.2005'}))
     out=[]
     rate_limited=False
-    for index,name in enumerate(NAMES):
-        src=sources[name]
+    for index,(name,src) in enumerate(targets):
         query=urlencode(dict(ra=src['ra'],dec=src['dec'],layer='ls-dr9',bands='r',pixscale=.262,size=512,subimage=1))
         url=URL+'?'+query
         row=dict(name=name,url=url,status='not_attempted' if rate_limited else 'unavailable',extensions=[])
@@ -66,7 +68,7 @@ def main():
                     rate_limited=True
             except (URLError,TimeoutError,OSError,ValueError,KeyError) as e:
                 row.update(status='unavailable',detail=f'{type(e).__name__}: {e}')
-            if index<len(NAMES)-1 and not rate_limited:
+            if index<len(targets)-1 and not rate_limited:
                 time.sleep(8)
         out.append(row)
     Path('inventory.json').write_text(json.dumps(dict(targets=out,layer='ls-dr9',band='r',size_pixels=512,
