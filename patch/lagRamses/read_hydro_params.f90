@@ -123,7 +123,7 @@ subroutine read_hydro_params(nml_ok)
        & ,dust_material_model,dust_optics_model,dust_sublimation &
        & ,dust_iron_model,dust_fe_condensation,dust_fe_kinetics,dust_fe_sticking &
        & ,dust_pah_model,dust_pah_condensation &
-       & ,cooling_method,cooling_varmax,grackle_table
+       & ,cooling_method,cooling_varmax,cooling_extended_iterations,grackle_table
 #ifdef grackle
   namelist/grackle_params/grackle_comoving_coordinates,grackle_with_radiative_cooling,grackle_primordial_chemistry &
        & ,grackle_metal_cooling,grackle_UVbackground,grackle_h2_on_dust,grackle_cmb_temperature_floor &
@@ -321,6 +321,8 @@ subroutine read_hydro_params(nml_ok)
   rewind(1)
   read(1,NML=grackle_params)
 #endif
+  if(myid==1.and.cooling.and.cooling_extended_iterations) &
+       write(*,'(A)') ' Native solve_cooling iteration limit = 1024'
   ! Validate and initialize Eunha cooling
   if(.not.ieee_is_finite(cooling_varmax).or.cooling_varmax<4d0)then
      if(myid==1)write(*,*) 'ERROR: cooling_varmax must be finite and at least 4'

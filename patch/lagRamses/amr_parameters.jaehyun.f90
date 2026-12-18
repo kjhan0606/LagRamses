@@ -381,6 +381,7 @@ module amr_parameters
   ! Original solver limits a substep's fractional temperature change by
   ! approximately 1/varmax. Keep its historical value unless tightened.
   real(dp)::cooling_varmax=4d0
+  logical::cooling_extended_iterations=.false. ! native solver only, 1024 instead of 500
   character(LEN=256)::grackle_table='grackle_multi_z.bin'
 
   ! SIDM (Self-Interacting Dark Matter) parameters

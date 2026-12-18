@@ -483,7 +483,7 @@ subroutine compute_J0min(h,omegab,omega0,omegaL,J0min_in)
   if (verbose_cooling)  write(*,*) 'J0min found ',J0min_in
 end subroutine compute_J0min
 !=======================================================================
-subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell)
+subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell,failed)
 !=======================================================================
   implicit none  
   integer::ncell
@@ -502,7 +502,11 @@ subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell)
   integer::i,i_T2,iter,n,n_active
   integer,dimension(1:ncell)::ind,iii,i_nH
   logical::tau_negative
-  
+  logical,optional,intent(out)::failed
+  integer::iteration_limit
+
+  if(present(failed))failed=.false.
+  iteration_limit=merge(1024,500,cooling_extended_iterations)
   ! Initializations
   varmax=cooling_varmax
   logT2max=log10(T2_max_fix)
@@ -543,14 +547,18 @@ subroutine solve_cooling(nH,T2,zsolar,boost,dt,deltaT2,ncell)
   do while(n>0)
      
      iter=iter+1
-     if (iter > 500) then
+     if (iter > iteration_limit) then
         write(*,*) 'Too many iterations in solve_cooling',iter,n
         do i=1,n
            write(*,*)i,tau(ind(i)),T2(ind(i)),nH(ind(i)),i_nH(ind(i))
         end do
-        STOP
+        if(present(failed))then
+           failed=.true.
+           return
+        endif
+        error stop 93
      endif
-     
+
      n_active=0
      do i=1,n
         facT=log10(tau(ind(i)))
