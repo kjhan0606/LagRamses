@@ -17,7 +17,11 @@ def compare(l,q):
                 cosine=c,scale=s,residual=e)
 
 
-def report_fields(centre,gl,gq,unit,mode,ref):
+def report_fields(centre,gl,gq,unit,mode,ref,gas=None):
+    if gas is not None:
+        from peak_gas_projection import control,split
+        control()
+        previous=json.loads(Path('previous.json').read_text())
     n=gl.shape[1]
     ijk=np.indices((9,)*3).reshape(3,-1)-4
     d2=np.sum(ijk**2,axis=0)
@@ -44,5 +48,10 @@ def report_fields(centre,gl,gq,unit,mode,ref):
             coverage=json.loads(Path('coverage.json').read_text())['squared_radius'][str(k)]
             assert coverage['cells']==item['cells']
             item['coarse_cic_fraction']=coverage['cumulative_coarse_cic_fraction']
+        if gas is not None:
+            assert item==previous[str(k)]
+            g=local(gas)
+            item['gas_split']=dict(mean_removed=split(g,l,q,a),
+                                   opposite_pairs=split(odd(g),odd(l),odd(q),b))
         tab[k]=item
     Path('inner.json').write_text(json.dumps(tab,indent=2,allow_nan=False)+'\n')

@@ -81,7 +81,7 @@ for radius in (2,4):
 print(json.dumps(dict(mode=mode, centre=centre.tolist(), metadata=meta, cdm_mass=dm_mass,
                       unit_ms2=unit, apertures=rows),allow_nan=False,indent=2))
 
-if sys.argv[2:] in (['fixed'],['inner']):
+if sys.argv[2:] in (['fixed'],['inner'],['split']):
     from peak_uniform_force import forces
     rhs = (delta-delta.mean())*(1.5*meta['omega_m']*meta['aexp']*meta['gas_mass_code'])
     gn,gq,en,eq = forces(rhs,1.2e-10/unit)
@@ -115,6 +115,6 @@ if sys.argv[2:] in (['fixed'],['inner']):
             np.testing.assert_allclose([ratio,cosine],old[[1,3]],rtol=1e-8,atol=0)
     Path('fixed.json').write_text(json.dumps(dict(apertures=report,poisson_residuals=[en,eq]),
                                              allow_nan=False,indent=2)+'\n')
-    if sys.argv[2:] == ['inner']:
+    if sys.argv[2:] in (['inner'],['split']):
         from peak_inner_increment import report_fields
-        report_fields(centre,gl,gq,unit,mode,report)
+        report_fields(centre,gl,gq,unit,mode,report,gn if sys.argv[2:]==['split'] else None)
