@@ -4,7 +4,7 @@ import re
 import math
 
 totals = {}
-stages = (0, 3, 4, 5)
+stages = (0, 1, 3, 4, 5)
 for rank in range(8):
     log = Path(f"rank_{rank}.log").read_text()
     rows = [line.split() for line in log.splitlines() if line.startswith("PEAK_EINT_STAGE")]
