@@ -30,22 +30,35 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_FFT_PRECOND=1
 bin=$build/source/bin
-sha256sum deep.f90 "$build"/{objects.sha256,epoch0.log} > inputs.sha256
+sed -i "/^ use amr_commons/i use mpi, only: mpi_init,mpi_finalize" deep.f90
+sed -i "/call get_command_argument/i call mpi_init(ierr)" deep.f90
+sed -i "/^end program/i call mpi_finalize(ierr)" deep.f90
 mpiifx -qopenmp -fpp -I"$bin" -I"$build/source/patch/lagRamses" -DMORTON128 -DQUADHILBERT -check bounds -O1 -c deep.f90
 read -ra args < <(grep ' -o test_qumond_fixed_epoch ' "$build/epoch0.log")
 for i in "${!args[@]}";do
  case "${args[i]}" in
  test_qumond_fixed_epoch.o) args[i]=deep.o;;
  test_qumond_fixed_epoch) args[i]=deep;;
+ qumond_composite_runtime.o) args[i]=runtime.o;;
  *.o) args[i]="$bin/${args[i]}";;
  esac
 done
 test "${args[0]}" = mpiifx
-"${args[@]}"
-for l in 22 23 24;do
- ./deep "$l" > "$l.log" 2>&1
- grep -q 'RMS' "$l.log"
+src=$build/source/patch/lagRamses
+cmp "$src/qumond_composite_runtime.f90" <(git -C "$repo" show "$rev:patch/lagRamses/qumond_composite_runtime.f90")
+sed -e '67a\    print *, "N_STATUS",ierr,iterations(1),residual(1)' -e '90a\    print *, "Q_STATUS",ierr,iterations(2),residual(2)' "$src/qumond_composite_runtime.f90" > runtime40.f90
+sed 's/1200,40,iterations/1200,200,iterations/g' runtime40.f90 > runtime200.f90
+sha256sum deep.f90 runtime*.f90 "$build"/{objects.sha256,epoch0.log} > inputs.sha256
+for restart in 40 200;do
+ mpiifx -qopenmp -O3 -fpp -I"$bin" -I"$src" -DNVECTOR=32 -DNDIM=3 -DNPRE=8 -DNENER=0 -DNVAR=18 -DSOLVER=hydro -DLONGINT -DQUADHILBERT -DOUTPUT_PARTICLE_POTENTIAL -DMORTON128 -DHDF5 -DUSE_FFTW -DPHASE0_STELLAR_ENRICHMENT -c runtime$restart.f90 -o runtime.o
+ "${args[@]}"
+ for l in 22 23 24;do
+    log=${restart}_$l.log
+    ./deep "$l" > "$log" 2>&1 || grep -q 'solve did not converge' "$log"
+    grep -q N_STATUS "$log"
+    grep -Eq 'RMS|solve did not converge' "$log"
+ done
 done
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt deep.f90 inputs.sha256 *.log > artifacts.sha256
-echo DEEP_FORCE_MEASURED > COMPLETE
+sha256sum job.sbatch revision.txt deep.f90 runtime*.f90 inputs.sha256 *.log > artifacts.sha256
+echo DEEP_FORCE_DIAGNOSTICS > COMPLETE
