@@ -1,0 +1,26 @@
+{
+  "delta": {
+    "registered": -0.22795615054877066,
+    "full_volume": 0.12748457136752211,
+    "shifted_count": 511,
+    "negative": 237,
+    "below_registered": 35,
+    "quantiles_05_50_95": [
+      -0.24704170789661656,
+      0.01952275071987415,
+      0.2623022749647491
+    ]
+  },
+  "velocity_kms": {
+    "registered": -0.41965629703267804,
+    "full_volume": 0.68578241919161,
+    "shifted_count": 511,
+    "negative": 97,
+    "below_registered": 15,
+    "quantiles_05_50_95": [
+      -0.3174350966915982,
+      0.3556155458748068,
+      0.7456374233088259
+    ]
+  }
+}
