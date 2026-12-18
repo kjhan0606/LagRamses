@@ -51,10 +51,11 @@ for key in q l; do
     cp wnoise_0008.bin "$key/work/"
     (cd "$key/work"; srun --mpi=pmi2 "$binary" music.conf > ../music.log 2>&1)
     cmp wnoise_0008.bin "$key/work/wnoise_0008.bin"
-    grep -Fq 'Input transfer table covers the nonzero Fourier modes' "$key/music.log"
+    grep -Fq 'Input transfer table covers the nonzero Fourier modes' "$key/work/music.conf_log.txt"
+    grep -Fq "Done!" "$key/music.log"
 done
 env -u LD_LIBRARY_PATH "$py" -B peak_parent_music.py verify > summary.json 2> measures.txt
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . |cut -f1)" -lt "$budget"
-sha256sum inputs.sha256 summary.json measures.txt {q,l}/{work/wnoise_0008.bin,music.log,ics/level_008/ic_*} > artifacts.sha256
+sha256sum inputs.sha256 summary.json measures.txt {q,l}/{work/wnoise_0008.bin,work/music.conf_log.txt,music.log,ics/level_008/ic_*} > artifacts.sha256
 echo PAIRED_PARENT_FIELDS_VERIFIED > COMPLETE
