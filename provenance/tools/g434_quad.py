@@ -17,7 +17,7 @@ def timings(tag):
     text = Path(tag+".log").read_text()
     fields = records(text, "RAR_QUMOND_PUBLICATION_V1", 10)
     ends = records(text, "RAR_QUMOND_EVOLVE_END_V1", 5)
-    assert len(ends) == 74 and np.all(fields[:,2] == N**3)
+    assert len(ends) == 72 and np.all(fields[:,2] == N**3)
     assert (fields[:,4] > 0).any() if tag == "Q" else (fields[:,4] == 0).all()
     return ends[:,:4]
 

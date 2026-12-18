@@ -52,7 +52,7 @@ for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-echo "Matched uniform $gravity baryon control, 74 steps, fixed 256^3, sink and AGN disabled on coarse grid.
+echo "Matched uniform $gravity baryon control, 72 steps with cap 74, fixed 256^3, sink and AGN disabled on coarse grid.
 effective_namelist=$out/effective.nml
 noutput=2 aout=0.01046,0.01150 tout=2*1e100 foutput=fbackup=1e9
 Two dumps estimated 3629317024 bytes each, 7258634048 total, no backups
@@ -80,7 +80,7 @@ for f in rank_*.log; do
     if grep -Eqi 'FATAL:|failed to converge|did not converge|ERROR:|NaN/Inf detected|MPI_ABORT' "$f"; then exit 1; fi
 done
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
-outputs=(output_*)
+outputs=(output_[0-9]*)
 test "${outputs[*]}" = "output_00001 output_00002"
 for n in 00001 00002;do
     test -f "output_$n/COMPLETE"

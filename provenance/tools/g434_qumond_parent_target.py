@@ -47,7 +47,7 @@ def audit(log, mode):
             raise ValueError("Unexpected reader gate step or source inventory")
         np.testing.assert_allclose(endpoint[:,3],1.,rtol=3e-6,atol=0)
     elif mode=="matched_pair":
-        if len(ends)!=74 or np.any(endpoint[:,24]):
+        if len(ends)!=72 or np.any(endpoint[:,24]):
             raise ValueError("Unexpected step count or stellar sources")
         np.testing.assert_allclose(endpoint[[23,71],1], [.01046884562391525,.01151114804179476],
                                    rtol=1e-11,atol=0)
