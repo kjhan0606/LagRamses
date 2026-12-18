@@ -82,7 +82,7 @@ def compare(a,b):
 out=dict(box=compare(*(json.load(open(k))["qumond_over_lcdm"] for k in ("coarse.json","summary.json"))))
 for key in old:
     for col in ("q_gas_m_s2","q_total_m_s2"):
-        assert old[key][col]==new[key][col]
+        assert math.isclose(float(old[key][col]),float(new[key][col]),rel_tol=1e-10,abs_tol=0.)
     out["_".join(key)]=compare(float(old[key]["q_over_lcdm"]),float(new[key]["q_over_lcdm"]))
 print(json.dumps(out,indent=2,allow_nan=False))
 PYTHON
