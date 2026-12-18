@@ -19,6 +19,11 @@ ic=${2:?verified L13 LCDM initial conditions job}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/lcdm_peak_l13_gate.sbatch")
 seed=$base/initial_conditions/lcdm_peak_l13_ic_$ic
 gate=$base/runs/lcdm_g434_fullphysics_preflight_1767663
+build=$base/builds/lcdm_merged_inventory_1772767
+(cd "$build"; grep -Fxq MERGED_INVENTORY_BUILD_VERIFIED COMPLETE
+ grep -Fxq 7d29fe97eb4c3e470c1ec166582a4129fbab947d revision.txt
+ sha256sum --strict --status -c artifacts.sha256
+ echo '3f5f12d6c106e59f00040a0de168cb1a3ddf026f849f2afdc40a61765942e8a7  ramses_final3d' | sha256sum --strict --status -)
 (cd "$seed"; grep -Fxq LCDM_PEAK_L13_PHASE_AND_MASK_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 (cd "$gate"; grep -Fxq LCDM_G434_FULLPHYSICS_APPEND_FIRSTSTEP_VERIFIED COMPLETE
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256
@@ -36,11 +41,12 @@ cd "$root"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
-cp "$gate"/{ramses_final3d,executable_revision.txt} .
+cp "$build/ramses_final3d" .
+cp "$build/revision.txt" executable_revision.txt
 cp "$gate/effective.nml" donor.nml
 cp "$seed/matched.json" .
 ln -s "$donor/ssp" ssp
-for name in lcdm_peak_l13_gate lcdm_g434_trace_density lcdm_g434_metal_layout lcdm_g434_metal_pair g434_sink_tree_summary; do
+for name in lcdm_peak_base_tree lcdm_peak_l13_gate lcdm_g434_trace_density lcdm_g434_metal_layout lcdm_g434_metal_pair g434_sink_tree_summary; do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 py=/home/kjhan/miniconda3/bin/python3
@@ -55,7 +61,7 @@ printf '%s\n' 'One LCDM L13 reader and first hydro step, L14 allowed by adaptive
  "Effective namelist=$root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=1." \
  "Zero snapshots or backups. Primordial fields and logs budget=$budget bytes, free=$free." > output_policy.txt
 cat output_policy.txt
-sha256sum job.sbatch revision.txt executable_revision.txt ramses_final3d donor.nml effective.nml output_policy.txt *.py matched.json selected_inputs.sha256 ic*/ic_* "$seed/artifacts.sha256" "$gate/artifacts.sha256" > inputs.sha256
+sha256sum job.sbatch revision.txt executable_revision.txt ramses_final3d donor.nml effective.nml output_policy.txt *.py matched.json selected_inputs.sha256 ic*/ic_* "$seed/artifacts.sha256" "$gate/artifacts.sha256" "$build/artifacts.sha256" > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -68,6 +74,8 @@ export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
+unset PYTHONOPTIMIZE
+export RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
 srun --mpi=pmi2 --cpu-bind=cores ./ramses_final3d effective.nml </dev/null > run.log 2>&1
 test -z "$(find . -maxdepth 1 \( -name 'output_[0-9]*' -o -name 'backup_[0-9]*' \) -print -quit)"
 for marker in 'IC/namelist omega_b consistent' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
@@ -76,7 +84,10 @@ grep -Eq 'Main step=[[:space:]]*1 ' run.log
 grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 run.log
 total=$(env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_l13_gate.py audit)
 env -u LD_LIBRARY_PATH "$py" -B g434_sink_tree_summary.py . --ranks 8 --expected-cdm "$total" > tree_summary.json
+mkdir base
+for f in base_tree_audit_rank*.txt; do ln -s "../$f" "base/${f/base_tree/sink_tree}"; done
+env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_base_tree.py merged > base_summary.json
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . | cut -f1)" -lt "$budget"
-sha256sum run.log inputs.sha256 summary.json tree_summary.json sink_tree_audit_rank*.txt > artifacts.sha256
+sha256sum run.log inputs.sha256 summary.json tree_summary.json base_summary.json *_tree_audit_rank*.txt > artifacts.sha256
 echo LCDM_PEAK_L13_FIRSTSTEP_VERIFIED > COMPLETE

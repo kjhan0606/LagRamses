@@ -1,0 +1,24 @@
+{
+  "mode": "merged",
+  "grids": {
+    "8": 2097152,
+    "13": 3971591,
+    "12": 619828,
+    "11": 113951,
+    "10": 25942,
+    "9": 8103
+  },
+  "expected": 49953121,
+  "base_count": 49953121,
+  "base_mass": 0.8434866692372992,
+  "remote": 381415,
+  "fingerprint": [
+    543308226,
+    1930417054
+  ],
+  "reported_count": 49953121.0,
+  "reported_mass": 0.843486669237299,
+  "repeated": 0.0,
+  "missing_from_report": 0.0,
+  "same_as_gathered": true
+}

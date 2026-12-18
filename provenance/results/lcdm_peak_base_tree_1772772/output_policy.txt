@@ -1,0 +1,1 @@
+Base tree diagnostic /gpfs/kjhan/RAR_QUMOND/runs/lcdm_peak_base_tree_1772772/effective.nml nstepmax=1 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps. Budget 2147483648 free 186647886954496.
