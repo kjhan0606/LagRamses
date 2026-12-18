@@ -1,0 +1,11 @@
+test_archived_group434_classes (test_zoom_disc_particles.DiscParticles.test_archived_group434_classes) ... ok
+test_conserved_classes (test_zoom_disc_particles.DiscParticles.test_conserved_classes) ... ok
+test_dark_layers (test_zoom_disc_particles.DiscParticles.test_dark_layers) ... ok
+test_invalid_geometry (test_zoom_disc_particles.DiscParticles.test_invalid_geometry) ... ok
+test_mass_weighted_dipole_across_chunks_and_periodic_boundary (test_zoom_disc_particles.DiscParticles.test_mass_weighted_dipole_across_chunks_and_periodic_boundary) ... ok
+test_unverified_mass_class_cannot_certify_target (test_zoom_disc_particles.DiscParticles.test_unverified_mass_class_cannot_certify_target) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.078s
+
+OK
