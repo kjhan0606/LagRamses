@@ -15,7 +15,7 @@ def forecast(d, prior, rings, method):
     for name,z,c in targets:
         need = ((z+ndtri(.8))/c)**2
         result.append(dict(prior=prior,rings=rings,contrast=method,criterion=name,
-                           mean_d2=info.mean(),necessary_n=int(np.ceil(need/info.mean())),
+                           mean_d2=info.mean(),mean_information_n=int(np.ceil(need/info.mean())),
                            n80=0,previous_power=0.,power=0.,mc_se=0.))
     for n in range(1,4097):
         if n == 1:
