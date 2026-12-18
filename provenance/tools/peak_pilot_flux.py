@@ -1,0 +1,76 @@
+"""Mass transport in the same union of initial parent cells before and after zooming."""
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+from qumond_peak_zoom_registration import cube, FIELDS
+from ramses_snapshot_units import M_PER_KPC, CRITICAL_DENSITY_H1
+
+zoom = Path("zoom")
+registration = json.loads((zoom/"summary.json").read_text())
+with open("apertures.tsv") as f:
+    reference = {int(a["radius_cells"]): a for a in csv.DictReader(f, delimiter="\t")
+                 if a["sample_signs"] == registration["site"]}
+target = np.array(registration["original_xyz"])
+shift = np.array(registration["shift_xyz"])
+
+
+def flux(data, centre, step, radius, h, marker):
+    # Integrate over all subcells of each selected parent voxel, without changing its boundary.
+    offsets = np.indices((2*radius+1,)*3).reshape(3,-1).T-radius
+    inside = offsets[np.sum(offsets**2, axis=1)<=radius**2]
+    sub = np.indices((step,)*3).reshape(3,-1).T
+    index = ((inside[:,None,:]*step + sub) + centre).reshape(-1,3)
+    assert np.all(index>=1) and np.all(index<np.array(data.shape[:3])-1)
+    local = data[tuple(index.T)]
+    density = 1+local[:,0]
+    velocity = local[:,1:]
+    bulk = density @ velocity / density.sum()
+    boundary = np.zeros(data.shape[:3], bool)
+    boundary[tuple(index.T)] = True
+    sums = np.zeros(2)
+    for axis in range(3):
+        for sign in (-1,1):
+            nb = index.copy()
+            nb[:,axis] += sign
+            if marker is not None:
+                assert np.all(marker[tuple(nb.T)] == 1) and np.all(marker[tuple(index.T)] == 1)
+            other = data[tuple(nb.T)]
+            # Centred divergence and independent sum of external face fluxes.
+            v = (1+other[:,0])*(other[:,axis+1]-bulk[axis])
+            u = density*(velocity[:,axis]-bulk[axis])
+            external = ~boundary[tuple(nb.T)]
+            sums -= sign*.5*np.array([v.sum(), (u+v)[external].sum()])
+    np.testing.assert_allclose(*sums, atol=1e-10, rtol=1e-11)
+    cell = h[3]*h[7]
+    mass = density.sum()*CRITICAL_DENSITY_H1*(h[10]/100)**2*h[11]*h[3]**3
+    rate = sums[0]/len(index)*365.25*86400*1e6/(cell*M_PER_KPC)
+    return float(mass), float(rate)
+
+
+report = []
+for model in "ql":
+    for level in (0,8,9,10):
+        root = zoom/"parent" if level==0 else zoom
+        folder = root/model/f"ics/level_{max(level,8):03d}"
+        gas = []
+        for name in FIELDS:
+            field, h = cube(folder/name)
+            gas.append(field.T)
+        data = np.stack(gas, axis=-1).astype(float)
+        marker = cube(folder/"ic_refmap")[0].T if level else None
+        step = 2**(max(8,level)-8)
+        start = ((target+(shift if level else 0))%256)*step - np.rint(np.array(h[4:7])/h[3]).astype(int)
+        for radius in (2,4):
+            mass, rate = flux(data, start, step, radius, h, marker)
+            ref = reference[radius]
+            initial = [float(ref[f"gas_{model}_msun"]), float(ref[f"rate_{model}_per_myr"])]
+            if not level:
+                np.testing.assert_allclose([mass,rate], initial, rtol=2e-7, atol=0)
+            report.append(dict(model=model, level=level or "parent", radius=radius,
+                               mass_msun=mass, mean_contrast_rate_per_myr=rate,
+                               ratio_to_parent=rate/initial[1]))
+        del data, gas
+print(json.dumps(report, indent=2, allow_nan=False))
