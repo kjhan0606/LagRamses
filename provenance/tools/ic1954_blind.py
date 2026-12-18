@@ -146,6 +146,9 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False):
 
     setups = ([(mesh, 1., box) for mesh, box in SPATIAL_CASES] if spatial
               else [(mesh, alpha, 1.) for mesh, alpha in MESH_CO_CASES])
+    if spatial and extension:
+        # Fixed transfer test with a finer mesh and a larger box at 125 pc.
+        setups = [(768,alpha,box) for alpha in (1.,.5,2.) for box in (1.,1.5)]
     out.mkdir()
     for (name, origin), (geometry, g) in product(centres.items(), geometries.items()):
         rot = axes(np.rad2deg(np.arccos(g["q"])), g["pa_deg"])

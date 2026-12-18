@@ -23,6 +23,12 @@ test "$(wc -l < sources.sha256)" = 2
 for f in radial_samples.csv report.json;do git -C "$repo" show "$rev:$d/predictions/$f" > "$f";done
 sha256sum --strict --status -c sources.sha256
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-/home/kjhan/miniconda3/bin/python -IsB measure.py > weights.json
-sha256sum job.sbatch revision.txt sources.sha256 measure.py margins.tsv weights.json > artifacts.sha256
+case ${2:-base} in
+    base) options=() ;;
+    joint) options=(joint) ;;
+    *) exit 2 ;;
+esac
+echo "${2:-base}" > mode.txt
+/home/kjhan/miniconda3/bin/python -IsB measure.py "${options[@]}" > weights.json
+sha256sum job.sbatch revision.txt mode.txt sources.sha256 measure.py margins.tsv weights.json > artifacts.sha256
 echo EVEN_FORCE_SEPARATION_VERIFIED > COMPLETE

@@ -16,6 +16,7 @@ rev=${1:?Pass the full revision}
 mode=${2:-baseline}
 case "$mode" in
     baseline) options=() ;;
+    angular) options=(--spatial --extension) ;;
     spatial) options=(--spatial) ;;
     extension) options=(--extension) ;;
     *) exit 2 ;;

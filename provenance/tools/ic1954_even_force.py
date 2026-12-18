@@ -1,4 +1,5 @@
 """Blind angular contrasts of opposing-ray means. Units of 1e-12 m/s^2."""
+import sys
 import csv
 import json
 from pathlib import Path
@@ -61,7 +62,9 @@ for quad in (False,True):
             return project('qumond'),project('newton')
         qc,nc=bank(256,[1.])
         q,n=bank(512,[1.])
-        v,lo,hi=separate(qc,nc)
+        qa,na=bank(512,[.5,1.,2.])
+        both_q,both_n=np.vstack((qc,qa)),np.vstack((nc,na))
+        v,lo,hi=separate(both_q,both_n) if sys.argv[1:]==['joint'] else separate(qc,nc)
         key=f'{len(ix)}_{"m02" if quad else "m0"}'
         weights[key]=v.reshape(len(ix),9).tolist()
         np.testing.assert_allclose(v.reshape(len(ix),9)@B,0,atol=1.e-8)
