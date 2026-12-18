@@ -25,3 +25,10 @@ jobs. It did not cancel the original parent, catalogue or continuation.
 
 The router is pending. Test completion does not imply the parent has
 reached z=0 or that a catalogue or galaxy has been produced.
+
+On 2026-12-19, `scontrol -dd show job 1774171` reported
+`KillOInInvalidDependent=Yes` while the catalogue was pending on
+`afterok:1774170`. The scheduler setting permits the original catalogue
+to terminate if the parent times out, allowing the router's `afterany`
+dependency to resolve. The timeout and recovery path remain untested on
+this parent until a terminal outcome occurs.
