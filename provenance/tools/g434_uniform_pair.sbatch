@@ -15,6 +15,12 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?full source revision}
 script=provenance/tools/g434_uniform_pair
+gravity=${2:-qumond}
+case "$gravity" in
+    qumond) mond=.true.;;
+    newton) mond=.false.;;
+    *) exit 2;;
+esac
 cmp "$0" <(git -C "$repo" show "$rev:$script.sbatch")
 prior=$base/runs/g434_qumond_parent_target_1766830
 (cd "$prior"
@@ -34,19 +40,19 @@ echo "$rev" > revision.txt
 cp "$prior/ramses_final3d" .
 ln -s "$prior/ssp" ssp
 ln -s "$prior/ic8" ic8
-sed -e 's/^ nstepmax=600$/ nstepmax=74/' -e 's/^ noutput=1$/ noutput=2/' \
+sed -e "s/^ use_mond=.true.$/ use_mond=$mond/" -e 's/^ nstepmax=600$/ nstepmax=74/' -e 's/^ noutput=1$/ noutput=2/' \
     -e 's/^ aout=0.020$/ aout=0.01046,0.01150/' -e 's/^ tout=1.0d100$/ tout=2*1.0d100/' "$prior/effective.nml" > effective.nml
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
     "radiation_transport='none'" levelmin=8 levelmax=9 ngridtot=8000000 ngridmax_auto=.false. \
     'nsubcycle=2*1' 'm_refine=-1.' 'ic_refmap_fixed=.false.' nstepmax=74 noutput=2 \
     'aout=0.01046,0.01150' 'tout=2*1.0d100' foutput=1000000000 fbackup=1000000000 \
-    use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
+    "use_mond=$mond" use_fftw=.true. abort_on_mg_nonconvergence=.true. \
     "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
     create_sinks=.false. dust_mass_enabled=.false.; do
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-echo "Matched uniform QUMOND control, 74 steps, fixed 256^3, sink and AGN disabled on coarse grid.
+echo "Matched uniform $gravity baryon control, 74 steps, fixed 256^3, sink and AGN disabled on coarse grid.
 effective_namelist=$out/effective.nml
 noutput=2 aout=0.01046,0.01150 tout=2*1e100 foutput=fbackup=1e9
 Two dumps estimated 3629317024 bytes each, 7258634048 total, no backups
@@ -80,7 +86,7 @@ for n in 00001 00002;do
     test -f "output_$n/COMPLETE"
     test "$(stat -c %s output_$n/data_$n.h5)" -lt "$((budget/2))"
 done
-env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests" /home/kjhan/miniconda3/bin/python -sB "$script.py" > summary.json
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests" /home/kjhan/miniconda3/bin/python -sB "$script.py" "$gravity" > summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 summary.json timing.txt rank_*.log output_*/{COMPLETE,data_*.h5,info_*.txt} > artifacts.sha256
 echo G434_UNIFORM_PAIR_VERIFIED > COMPLETE
