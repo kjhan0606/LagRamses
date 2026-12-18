@@ -1,0 +1,1 @@
+ QUMOND composite publication failed: Newtonian solve did not converge

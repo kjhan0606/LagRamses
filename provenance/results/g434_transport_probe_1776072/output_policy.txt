@@ -1,0 +1,11 @@
+Newtonian and QUMOND gas diagnostic, L3-L5, 1 step, no stars, sinks, cooling, metals, dust or RT.
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, zero dumps, zero backups, 0 bytes. free_bytes=184147612008448
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/constant/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/sine/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/boost/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/reverse/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/linear/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/flat/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/qconstant/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/weak/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_transport_probe_1776072/qweak/effective.nml
