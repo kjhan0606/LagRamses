@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=8
 #SBATCH --cpus-per-task=1
-#SBATCH --mem-per-cpu=16G
+#SBATCH --mem-per-cpu=4G
 #SBATCH --time=00:15:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_faceid_replay_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_faceid_replay_%j.err

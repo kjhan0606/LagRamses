@@ -22,3 +22,8 @@ cannot prove equality at unobserved faces, across different compute
 nodes, at AMR interfaces or at later times. The one-step positivity and
 aggregate face checks also passed; they do not establish thermal
 accuracy or a converged galaxy simulation.
+
+Slurm accounting reported a maximum task RSS of 1,838,756 KiB for the
+application step. The later replay script requests 4 GiB per CPU rather
+than 16 GiB for the same single-step diagnostic. The smaller request
+requires its own successful run and does not size a production zoom.
