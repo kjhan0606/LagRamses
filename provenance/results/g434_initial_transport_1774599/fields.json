@@ -1,0 +1,94 @@
+{
+  "Q": {
+    "delta": {
+      "registered": -0.00038060604751264846,
+      "lower": 0,
+      "higher": 511,
+      "quantiles": [
+        -0.0002614651113776907,
+        -8.253873683742822e-07,
+        0.00025999713606182564
+      ],
+      "spearman_vs_Q_growth_shifts": 0.983680175837458
+    },
+    "minus_div_v_Myr_inverse": {
+      "registered": -5.754458689641707e-06,
+      "lower": 0,
+      "higher": 511,
+      "quantiles": [
+        -3.952616259673021e-06,
+        -8.390018617624705e-09,
+        3.925441434395626e-06
+      ],
+      "spearman_vs_Q_growth_shifts": 0.9836415944802577
+    },
+    "mass_rate_Myr_inverse": {
+      "registered": -5.754506487164537e-06,
+      "lower": 0,
+      "higher": 511,
+      "quantiles": [
+        -3.952963345134667e-06,
+        -8.94768753898106e-09,
+        3.925194396197619e-06
+      ],
+      "spearman_vs_Q_growth_shifts": 0.9836408750143892
+    },
+    "positive_rate_fraction": {
+      "registered": 0.0,
+      "lower": 0,
+      "higher": 328,
+      "quantiles": [
+        0.0,
+        0.49821381317808944,
+        1.0
+      ],
+      "spearman_vs_Q_growth_shifts": 0.9387932087058456
+    }
+  },
+  "LCDM": {
+    "delta": {
+      "registered": 0.004586772189942653,
+      "lower": 307,
+      "higher": 204,
+      "quantiles": [
+        -0.0307057004174882,
+        -0.0008140644879423239,
+        0.02969106329099719
+      ],
+      "spearman_vs_Q_growth_shifts": 0.4197221782548635
+    },
+    "minus_div_v_Myr_inverse": {
+      "registered": 0.00022824684968910413,
+      "lower": 307,
+      "higher": 204,
+      "quantiles": [
+        -0.0015037451471350374,
+        -3.911133571989039e-05,
+        0.0014534578301498469
+      ],
+      "spearman_vs_Q_growth_shifts": 0.418592616841257
+    },
+    "mass_rate_Myr_inverse": {
+      "registered": 0.00022169286028829249,
+      "lower": 309,
+      "higher": 202,
+      "quantiles": [
+        -0.0015329125615740668,
+        -5.921571956871296e-05,
+        0.0014243100947556996
+      ],
+      "spearman_vs_Q_growth_shifts": 0.4192876208702658
+    },
+    "positive_rate_fraction": {
+      "registered": 0.5306297962423921,
+      "lower": 314,
+      "higher": 197,
+      "quantiles": [
+        0.23815824292140778,
+        0.4736702831436888,
+        0.7201971421010849
+      ],
+      "spearman_vs_Q_growth_shifts": 0.4187571821544622
+    }
+  }
+}
