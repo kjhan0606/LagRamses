@@ -1,0 +1,7 @@
+# Alternative optical survey metadata at three DR2 positions
+
+Grammar 1778682 (DES DR2) and 1778683 (S-PLUS DR1) completed with exit 0:0 using revision 7dab347c. They query the respective [NOIRLab optical image metadata services](https://datalab.noirlab.edu/docs/manual/UsingTheNOAODataLab/DataAccessInterfaces/SimpleImageAccessSIA/SimpleImageAccessSIA.html) at the three fixed positions from [the DR10 coverage audit](../rar_p2_partial_cover_1778589/), using fields about 134 arcsec on a side. The requests were sequential. The earlier [DR9 SIA query](../rar_p2_sia_cover_1778676/) returned no image metadata at those positions. No velocity data were requested.
+
+Both services returned successful VOTables with zero rows for all three positions. The DES documentation control position returned 33 rows, six labeled r band. The S-PLUS Stripe 82 control returned 48 rows, four labeled R band. These checks establish that each specified service returned optical metadata for its control while returning no overlapping rows for the target queries. The underlying VOTables and input manifests are preserved in `des/` and `splus/`.
+
+The result applies to these specific public collections and fields. It does not prove that other surveys contain no usable imaging. No target pixels, PSFs or calibration masks were recovered, and the candidates are not promoted into the sample. Further archival work should have a clear route to calibrated stellar profiles and independent target selection; the ongoing LCDM–QUMOND simulations remain a separate priority.
