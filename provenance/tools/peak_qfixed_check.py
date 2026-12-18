@@ -1,26 +1,40 @@
 """Uniform mesh only. Measure flux and first kick before cooling and check endpoint thermal invariance."""
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
 from g434_qumond_parent_target import audit
 
-summary = audit(Path("rank_0.log"), "gate")
-assert summary["steps"] == 2 and math.isclose(summary["min_dt"], .0425)
+mode = sys.argv[1] if len(sys.argv) > 1 else "gate"
+assert mode in ("gate", "target")
+steps = 2 if mode == "gate" else 621
+summary = audit(Path("rank_0.log"), mode)
+assert summary["steps"] == steps and math.isclose(summary["min_dt"], .0425)
 report = []
-for step in range(2):
+logs = []
+for rank in range(16):
+    rows = {name: [] for name in ("PEAK_LIMIT", "PEAK_EINT_STAGE", "PEAK_TOTAL", "PEAK_WORK")}
+    with Path(f"rank_{rank}.log").open() as stream:
+        for line in stream:
+            if line.startswith("PEAK_"):
+                parts = line.split()
+                if parts[0] in rows:
+                    rows[parts[0]].append(parts)
+    logs.append(rows)
+for step in range(steps):
     cells = changed = 0
     peak = 0
     minima = np.full(7, np.inf)
     balance = [0]*114
     budgets = []
     for rank in range(16):
-        log = Path(f"rank_{rank}.log").read_text().splitlines()
+        log = logs[rank]
 
         def records(tag, count):
-            lines = [line.split() for line in log if line.startswith(tag+" ")]
-            assert len(lines) == 2*count
+            lines = log[tag]
+            assert len(lines) == steps*count
             selected = lines[step*count:(step+1)*count]
             assert all(list(map(int, row[1:3])) == [rank+1, step] for row in selected)
             return [row[3:] for row in selected]
