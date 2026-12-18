@@ -24,5 +24,5 @@ sha256sum job.sbatch revision.txt solve.py curves.tsv > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -IsB solve.py
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 job.sbatch revision.txt curves.tsv comparison.tsv > artifacts.sha256
+sha256sum inputs.sha256 job.sbatch revision.txt curves.tsv comparison.tsv shape.tsv > artifacts.sha256
 echo MULTIPOLES_VERIFIED > COMPLETE
