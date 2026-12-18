@@ -16,10 +16,16 @@ rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_ledger_run.sbatch")
 ref=$base/runs/peak_pilot_l14_1775743_l_match_1776256
 build=$base/builds/peak_ledger_1780698
+marker=LEDGER_BUILD_VERIFIED
+if [[ ${3:-} == mg ]];then
+    test "$2" = reference
+    build=$base/builds/peak_mg_1781313
+    marker=MG_PROBE_BUILT
+fi
 root=$base/runs/peak_ledger_run_$SLURM_JOB_ID
 cd "$root";mkdir claimed
 (cd "$ref";grep -Fxq L14_MATCHED_STEP_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-(cd "$build";grep -Fxq LEDGER_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+(cd "$build";grep -Fxq "$marker" COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 cmp effective.nml "$ref/effective.nml"
 cp "$ref"/{matched.json,*.py} .
 case "${2:-pilot}" in
@@ -36,6 +42,11 @@ reference)
     sha256sum ic*/ic_* "$zoom/products.sha256" > calibrated.sha256;;
 *) exit 2;;
 esac
+if [[ $marker == MG_PROBE_BUILT ]];then
+    git -C "$repo" show "$rev:provenance/tools/peak_mg_check.py" > mg_check.py
+    cmp calibrated.sha256 "$base/runs/peak_ledger_run_1781289/calibrated.sha256"
+    cmp "$build/probe.f90" <(git -C "$repo" show "$rev:provenance/tools/peak_mg_force.f90")
+fi
 cp "$build/ramses_final3d" .
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
@@ -47,7 +58,7 @@ test "$free" -gt $((2*budget))
 for setting in 'nstepmax=1' 'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'nsubcycle=12*1' 'levelmin=8' 'levelmax=15' 'gpu_hydro=.false.' 'abort_on_mg_nonconvergence=.true.';do
     grep -Fxq "  $setting" effective.nml
 done
-echo "L14 LCDM single-step applied limiter, $root/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps. budget=$budget free=$free" > output_policy.txt
+echo "L14 LCDM single-step $marker, $root/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps. budget=$budget free=$free" > output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml ramses_final3d matched.json baseline.json output_policy.txt *.py "$build/artifacts.sha256" "$ref/inputs.sha256" > inputs.sha256
 py=/home/kjhan/miniconda3/bin/python
 export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -87,7 +98,13 @@ sha256sum inputs.sha256 job.sbatch revision.txt effective.nml output_policy.txt 
 if [[ -f calibrated.sha256 ]];then
     sha256sum --strict --status -c calibrated.sha256
     sha256sum calibrated.sha256 staged.sha256 >> artifacts.sha256
-    echo "REFERENCE_LEDGER_VERIFIED l" > COMPLETE
+    if [[ $marker == MG_PROBE_BUILT ]];then
+        "$py" -IsB mg_check.py > force.json
+        sha256sum mg_check.py force.json >> artifacts.sha256
+        echo MG_FORCE_MEASURED > COMPLETE
+    else
+        echo "REFERENCE_LEDGER_VERIFIED l" > COMPLETE
+    fi
     exit 0
 fi
 echo APPLIED_LEDGER_VERIFIED > COMPLETE
