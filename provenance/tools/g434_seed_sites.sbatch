@@ -40,5 +40,6 @@ sha256sum job.sbatch revision.txt fields.npz provenance/tools/*.py l/reference_n
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB provenance/tools/g434_seed_sites.py
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 revision.txt job.sbatch sites.csv bands.csv > artifacts.sha256
+for f in sites.csv bands.csv;do git -C "$repo" show "$rev:provenance/results/g434_seed_sites_1778720/$f" | cmp - "$f";done
+sha256sum inputs.sha256 revision.txt job.sbatch sites.csv bands.csv covariance.csv > artifacts.sha256
 echo G434_SEED_SITES_VERIFIED > COMPLETE

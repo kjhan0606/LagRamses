@@ -58,3 +58,25 @@ with open('sites.csv','x') as stream:
     for left,right in [('Q','L'),('signed_control','L'),('Q','Q0'),('L','L0'),('Q','Q1'),('L','L1'),('Q','L1'),('L','Q1'),('Q1','L1')]:
         x,y=values[left],values[right]
         writer.writerow([left,right,np.corrcoef(x,y)[0,1],len(np.intersect1d(top(x),top(y))),x.std(),y.std()])
+
+# A spatial mask couples distinct Fourier bands. Keep every off-diagonal term.
+ranges=[(1,2),(2,4),(4,8),(8,16),(16,32),(32,64),(64,128),(128,222)]
+def components(x):
+    out=[irfftn(np.where((s>=lo**2)&(s<hi**2),x,0))[ix] for lo,hi in ranges]
+    y=np.array(out)
+    return y-y.mean(axis=1,keepdims=True)
+with open('covariance.csv','x') as stream:
+    writer=csv.writer(stream,lineterminator='\n')
+    writer.writerow(['field','first_mode','rms_over_total','projection_on_total','projection_on_other',
+                     *[f'other_{lo}' for lo,hi in ranges]])
+    parts={k:components(t) for k,t in [('Q',f['Q']),('L',f['L']),('signed_control',f['Q']*flip)]}
+    for key,x in parts.items():
+        y=parts['L' if key!='L' else 'Q']
+        u=x.sum(axis=0)
+        v=y.sum(axis=0)
+        np.testing.assert_allclose(u,values[key]-values[key].mean(),atol=1e-14,rtol=1e-11)
+        norm=np.linalg.norm
+        cross=(x@y.T)/(norm(u)*norm(v))
+        np.testing.assert_allclose(cross.sum(),np.corrcoef(u,v)[0,1],atol=1e-12)
+        for j,(lo,hi) in enumerate(ranges):
+            writer.writerow([key,lo,norm(x[j])/norm(u),x[j]@u/(u@u),cross[j].sum(),*cross[j]])
