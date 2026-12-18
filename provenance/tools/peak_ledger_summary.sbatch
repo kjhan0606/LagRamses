@@ -18,8 +18,16 @@ out=$base/analysis/peak_ledger_summary_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
-ln -s "$base/analysis/peak_ledger_recheck_${2:?}" run
-grep -Fxq APPLIED_LEDGER_VERIFIED run/COMPLETE
+case "${3:-pilot}" in
+pilot)
+    ln -s "$base/analysis/peak_ledger_recheck_${2:?}" run
+    grep -Fxq APPLIED_LEDGER_VERIFIED run/COMPLETE;;
+reference)
+    ln -s "$base/runs/peak_ledger_run_${2:?}" run
+    grep -Fxq 'REFERENCE_LEDGER_VERIFIED l' run/COMPLETE
+    (cd run;sha256sum --strict --status -c calibrated.sha256 inputs.sha256);;
+*) exit 2;;
+esac
 (cd run;sha256sum --strict --status -c artifacts.sha256 ledger.sha256)
 sha256sum run/{artifacts.sha256,ledger.sha256,COMPLETE} > sources.sha256
 /home/kjhan/miniconda3/bin/python -IsB - > summary.json <<'PY'
