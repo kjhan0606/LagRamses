@@ -1,0 +1,85 @@
+"""Blind angular contrasts of opposing-ray means. Units of 1e-12 m/s^2."""
+import sys
+import csv
+import json
+from pathlib import Path
+import numpy as np
+from scipy.optimize import minimize
+
+meta=json.loads(Path('report.json').read_text())
+theta=np.deg2rad(meta['shared_azimuth_deg'])
+np.testing.assert_allclose(theta,np.arange(-4,5)*np.pi/32)
+fields={}
+with open('radial_samples.csv') as f:
+    for row in csv.DictReader(f):
+        i=int(row['radius_arcsec'])
+        j=int(row['pair'])
+        if i>104 or not 1<=j<=9:
+            continue
+        assert int(row['covered'])==1 and i in range(40,105,16)
+        k=(row['origin'],row['geometry'],int(row['mesh']),float(row['co_factor']),row['model'])
+        a=fields.setdefault(k,np.full((5,9),np.nan))
+        assert np.isnan(a[(i-40)//16,j-1])
+        a[(i-40)//16,j-1]=(float(row['plus_ms2'])+float(row['minus_ms2']))*5.e11
+assert len(fields)==40 and all(np.isfinite(v).all() for v in fields.values())
+geoms=sorted({k[:2] for k in fields})
+assert len(geoms)==4
+
+def separate(q,n):
+    # Find nearest points in two convex hulls. Project all actual pairs on
+    # the joining unit vector to obtain a lower bound on the same margin.
+    m=len(q)
+    assert q.shape==n.shape
+    A=np.vstack([q,-n])
+    scale=np.linalg.norm(A,axis=1).max()
+    gram=(A/scale)@(A/scale).T
+    mat=np.repeat(np.eye(2),m,axis=1)
+    fit=minimize(lambda x:.5*x@gram@x,np.full(2*m,1/m),jac=lambda x:gram@x,
+        bounds=[(0,1)]*(2*m),method='SLSQP',options=dict(ftol=1e-14,maxiter=3000),
+        constraints=dict(type='eq',fun=lambda x:mat@x-1,jac=lambda x:mat))
+    assert fit.success,fit.message
+    a,b=np.split(fit.x,2)
+    v=(a/a.sum())@q-(b/b.sum())@n
+    upper=np.linalg.norm(v)
+    direction=v/upper if upper>1e-12 else np.zeros_like(v)
+    lower=max(0.,(q@direction).min()-(n@direction).max())
+    assert upper-lower < 1.e-4, (lower,upper)
+    return direction,lower,upper
+
+out=[]
+weights={}
+for quad in (False,True):
+    B=np.ones((9,1))
+    if quad:
+        B=np.column_stack([B,np.cos(2*theta),np.sin(2*theta)])
+    u=np.linalg.qr(B,mode='complete')[0][:,B.shape[1]:]
+    P=u@u.T
+    np.testing.assert_allclose(P@B,0,atol=1e-13)
+    for ix in ([0,2,4],[0,1,2,3,4]):
+        def bank(mesh,co):
+            def project(model):
+                return np.stack([(fields[(*g,mesh,c,model)][ix]@P).ravel() for g in geoms for c in co])
+            return project('qumond'),project('newton')
+        qc,nc=bank(256,[1.])
+        q,n=bank(512,[1.])
+        qa,na=bank(512,[.5,1.,2.])
+        both_q,both_n=np.vstack((qc,qa)),np.vstack((nc,na))
+        v,lo,hi=separate(both_q,both_n) if sys.argv[1:]==['joint'] else separate(qc,nc)
+        key=f'{len(ix)}_{"m02" if quad else "m0"}'
+        weights[key]=v.reshape(len(ix),9).tolist()
+        np.testing.assert_allclose(v.reshape(len(ix),9)@B,0,atol=1.e-8)
+        for scope,co in [('nominal',[1.]),('molecular',[.5,1.,2.]),('include_zero',[0.,.5,1.,2.])]:
+            qf,nf=bank(512,co)
+            w,lower,upper=separate(qf,nf)
+            margin=(qf@v).min()-(nf@v).max()
+            assert margin<=upper+1e-7
+            out.append(dict(radii=len(ix),remove=key.split('_')[1],scope=scope,
+                     train_lower=lo,train_upper=hi,transfer=margin,refit_lower=lower,
+                     refit_upper=upper,nominal_mesh_shift=np.max(abs((q-qc)@v))+np.max(abs((n-nc)@v)),
+                     same_source_min=np.min(np.linalg.norm(qf-nf,axis=1))))
+with open('margins.tsv','x') as f:
+    writer=csv.DictWriter(f,fieldnames=out[0].keys(),delimiter='\t',lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(out)
+print(json.dumps(dict(weights=weights,geometries=geoms,angles_deg=meta['shared_azimuth_deg']),
+                 allow_nan=False,indent=2))
