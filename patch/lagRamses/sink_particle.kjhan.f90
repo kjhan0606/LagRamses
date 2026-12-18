@@ -8305,6 +8305,7 @@ end subroutine true_max
 subroutine agn_select_scalar_fields(fields,nscalar,metal_slot,ierr)
   use agn_feedback_deposition, only: agn_scalar_map
   use amr_commons
+  use poisson_commons, only: qh_zoom_tracer,qh_zoom_slot
   use hydro_commons
 #ifdef SNRT_CHIMES
   use dust_mass_physics, only: dust_mass_enabled
@@ -8333,7 +8334,13 @@ subroutine agn_select_scalar_fields(fields,nscalar,metal_slot,ierr)
      material_fields(9:165)=[(ichimes+i,i=0,156)]
   endif
 #endif
-  if(rar_birth_level>0)then
+  ! The composite zoom advects a level tag even with the birth mask off.
+  ! Its layout is checked at initialization. Reject a conflicting slot here too.
+  if(qh_zoom_tracer.and.nvar/=qh_zoom_slot)then
+     fields=0; nscalar=0; ierr=1
+     return
+  endif
+  if(rar_birth_level>0.or.qh_zoom_tracer)then
      ! Transport the tracer as a constituent of gas during Bondi accretion
      ! and jet loading/deposition. It adds no mass to the baryon budget.
      nmaterial=nmaterial+1

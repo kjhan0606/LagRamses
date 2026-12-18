@@ -2,6 +2,7 @@ program test_rar_birth_mask
   use amr_parameters, only: dp,rar_birth_level,rar_birth_cut,rar_birth_allowed,rar_seed_densities
   use amr_parameters, only: hydro,pic,cosmo,ic_refmap_fixed,ivar_refine,metal,gpu_hydro,levelmin,nlevelmax,sink,bondi
   use agn_feedback_deposition, only: agn_accrete_scalars,agn_withdraw_cell,agn_deposit_material
+  use poisson_commons, only: qh_zoom_tracer
   use, intrinsic :: ieee_arithmetic
   implicit none
   logical::ok
@@ -158,6 +159,20 @@ program test_rar_birth_mask
   call check_jet(0.75_dp,0.375_dp,[0.5625_dp,5._dp/12._dp])
   call check_jet(0.25_dp,0.625_dp,[0.4375_dp,7._dp/12._dp])
   call check_jet(0.75_dp,0.375_dp,[0.5625_dp,0.5625_dp],.true.)
+  ! QUMOND uses the gas level / 128, independently of the LCDM birth mask.
+  rar_birth_level=0
+  qh_zoom_tracer=.true.
+  call agn_select_scalar_fields(selected,nfields,metal_slot,ierr)
+  if(ierr/=0.or.nfields/=13.or.metal_slot/=1.or.any(selected(:13)/=[(i,i=6,18)]))error stop 201
+  fields=selected(:13)
+  row=initial
+  row(18)=row(1)*14._dp/128
+  call agn_accrete_scalars(row,fields,1,1._dp,1._dp,ierr,5)
+  if(ierr/=0.or.abs(row(18)/(row(1)-1._dp)-14._dp/128)>1.e-14_dp)error stop 202
+  call check_jet(14._dp/128,10._dp/128,[12._dp/128,94._dp/(9*128)])
+  qh_zoom_tracer=.false.
+  call agn_select_scalar_fields(selected,nfields,metal_slot,ierr)
+  if(ierr/=0.or.nfields/=12)error stop 203
   print *, 'RAR birth mask and donor fraction checks passed'
 contains
   subroutine check_jet(donor_tag, ambient_tag, expected, equal_mass)
@@ -205,6 +220,7 @@ contains
        if(abs(gas(11,j+1)*volumes(j+1)-0.125_dp)>1.e-14_dp)error stop 40
        if(gas(6,j+1)/=gas(11,j+1))error stop 41
        tag(j)=gas(18,j+1)/gas(1,j+1)
+       if(qh_zoom_tracer)cycle
        star_ok=rar_birth_allowed(14-j,tag(j),1._dp)
        sink_ok=rar_birth_allowed(14-j,gas(18,j+1),gas(1,j+1))
        if(star_ok.neqv.sink_ok)error stop 34

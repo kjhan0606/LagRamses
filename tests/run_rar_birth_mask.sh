@@ -9,6 +9,10 @@ cat > fixture.f90 <<'F90'
 module amr_commons
   use amr_parameters, only: rar_birth_level,delayed_cooling,sf_virial,aton,use_sgs
 end module
+module poisson_commons
+  logical::qh_zoom_tracer=.false.
+  integer,parameter::qh_zoom_slot=18
+end module
 module hydro_commons
   integer,parameter::nvar=18,nelt=0,nhydro=5,nener=0,imetal=6,ichem=7,idelay=7,ivirial=7,ixion=7,isgs=7
   logical::metal=.true.
