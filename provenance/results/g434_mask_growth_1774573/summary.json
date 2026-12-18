@@ -1,0 +1,104 @@
+{
+  "start": {
+    "aexp": 0.011511148041794756,
+    "omega_m": 0.04930169880390167,
+    "omega_b": 0.0493017,
+    "h0": 67.36000061035156,
+    "box_mpc_h": 24.99999983590096
+  },
+  "end": {
+    "aexp": 0.015019007540725183,
+    "omega_m": 0.04930169880390167,
+    "omega_b": 0.0493017,
+    "h0": 67.36000061035156,
+    "box_mpc_h": 24.99999983590096
+  },
+  "dt": 10.454999999999508,
+  "regions": {
+    "mask": {
+      "cells": 15116,
+      "start_mass": 0.0009002921997680988,
+      "end_mass": 0.0008966433120488891,
+      "initial_contrast": -0.0007676414276314159,
+      "final_contrast": -0.004817533987814371,
+      "fractional_change": -0.004053003813816793,
+      "gaining_cells": 0,
+      "gaining_mass_fraction": 0.0,
+      "flux_estimate": -0.004869969277324076,
+      "flux_relative_l2": 0.21245048982665063,
+      "flux_correlation": 0.9966927169530135
+    },
+    "interior": {
+      "cells": 12596,
+      "start_mass": 0.0007502020642918266,
+      "end_mass": 0.0007471511042543275,
+      "initial_contrast": -0.0007699451479666886,
+      "final_contrast": -0.0048336649252500585,
+      "fractional_change": -0.004066851029500965,
+      "gaining_cells": 0,
+      "gaining_mass_fraction": 0.0,
+      "flux_estimate": -0.0048887834355511445,
+      "flux_relative_l2": 0.21240304750408653,
+      "flux_correlation": 0.9973364535557072
+    },
+    "inner_skin": {
+      "cells": 2520,
+      "start_mass": 0.00015009013547627226,
+      "end_mass": 0.00014949220779456157,
+      "initial_contrast": -0.0007561264826532188,
+      "final_contrast": -0.0047369049052983225,
+      "fractional_change": -0.0039837906722735685,
+      "gaining_cells": 0,
+      "gaining_mass_fraction": 0.0,
+      "flux_estimate": -0.004775929650435399,
+      "flux_relative_l2": 0.2126739899000341,
+      "flux_correlation": 0.9950011955920198
+    },
+    "outer_skin": {
+      "cells": 2748,
+      "start_mass": 0.00016367037117448837,
+      "end_mass": 0.00016303101486058363,
+      "initial_contrast": -0.0007521457874625215,
+      "final_contrast": -0.004655573268942614,
+      "fractional_change": -0.003906365637938953,
+      "gaining_cells": 0,
+      "gaining_mass_fraction": 0.0,
+      "flux_estimate": -0.004635746893800195,
+      "flux_relative_l2": 0.20561672741298828,
+      "flux_correlation": 0.994015983561227
+    },
+    "extended": {
+      "cells": 17864,
+      "start_mass": 0.001063962570942587,
+      "end_mass": 0.0010596743269094726,
+      "initial_contrast": -0.0007652577498895585,
+      "final_contrast": -0.004792619743778426,
+      "fractional_change": -0.0040304463241740765,
+      "gaining_cells": 0,
+      "gaining_mass_fraction": 0.0,
+      "flux_estimate": -0.004833938625968771,
+      "flux_relative_l2": 0.21145187038779414,
+      "flux_correlation": 0.9962042798199983
+    }
+  },
+  "translated": {
+    "count": 511,
+    "lower": 0,
+    "positive": 255,
+    "quantiles": [
+      -0.0015967933605936927,
+      -4.6993166518416395e-06,
+      0.001561618027837447
+    ]
+  },
+  "disjoint_from_mask": {
+    "count": 509,
+    "lower": 0,
+    "positive": 255,
+    "quantiles": [
+      -0.00157625513378153,
+      2.6847344838147044e-06,
+      0.0015636939752635577
+    ]
+  }
+}
