@@ -359,8 +359,10 @@ if [[ "$continuation" == adaptive_newton ]]; then
     done
 fi
 printf 'requested_nodes=%s ranks_per_node=%s\n' "$nodes" "$ranks_per_node" > layout.txt
-printf 'Group 434 QUMOND %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=%s, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. No backups. File budget %s bytes, available bytes %s.\n' \
-    "$phase" "$run_dir" "$target_scale" "$max_step" "$period" "$budget" "$free" > output_policy.txt
+gravity_label=QUMOND
+if [[ "$use_mond" == .false. ]]; then gravity_label='Newtonian baryon-only'; fi
+printf 'Group 434 %s %s with 16 CPU ranks. Effective namelist %s/effective.nml. noutput=1, aout=%s, tout=1e100 and fbackup=1e9. nstepmax=%s, foutput=%s. No backups. File budget %s bytes, available bytes %s.\n' \
+    "$gravity_label" "$phase" "$run_dir" "$target_scale" "$max_step" "$period" "$budget" "$free" > output_policy.txt
 printf 'Step limit %s, synchronized timestep cap %s.\n' "$steps" "$timestep" >> output_policy.txt
 if [[ "$continuation" == adaptive_newton ]]; then
     printf 'Newtonian baryon-only gravity control of QUMOND job %s.\n' "$paired_control" >> output_policy.txt
