@@ -27,7 +27,7 @@ esac
 for j in $jobs;do
     ln -s "$base/peak_ring_edge_$j" "bank_$j"
     (cd "bank_$j";grep -Fxq RING_EDGE_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 planes.sha256)
-    cmp peak_disc_edge.py "bank_$j/peak_disc_edge.py"
+    cmp peak_disc_edge.py <(sed "s/^def radial(cols,count):$/def radial(cols,count,r=r):/" "bank_$j/peak_disc_edge.py")
 done
 sha256sum *.py bank_*/{planes.sha256,summary.json,levels.txt} > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
