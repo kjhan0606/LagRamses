@@ -19,15 +19,32 @@ ix=tuple(xyz.T)
 epochs=(.011511148041794756,.015019007540725183)
 fields={}
 rows=[]
-for model,arm,paths in [('Q','QUMOND',sys.argv[1:3]),('L','LCDM',sys.argv[3:5])]:
+control=Path('reference.npz').exists()
+if control:
+    ref=np.load('reference.npz',allow_pickle=False)
+    np.testing.assert_array_equal(ref['xyz'],xyz)
+    for m in 'QL':
+        for j in (0,1):
+            for s in (0,1,2,4):
+                fields[m+str(j),s]=ref[f'{m}{j}_{s}']
+    assert len(sys.argv)==3
+    runs=[('N',None,sys.argv[1:])]
+else:
+    assert len(sys.argv)==5
+    runs=[('Q','QUMOND',sys.argv[1:3]),('L','LCDM',sys.argv[3:5])]
+for model,arm,paths in runs:
     for j,path in enumerate(paths):
         a,meta=snapshot_density(path)
         np.testing.assert_allclose([meta['aexp'],meta['boxlen_ini'],meta['h0']],[epochs[j],25,67.36],rtol=1e-7,atol=0)
         np.testing.assert_allclose(meta['aexp'],epochs[j],rtol=1e-10,atol=0)
         assert (meta['omega_m']>2*meta['omega_b'])==(model=='L')
-        archive=json.loads(Path(f'thermal{j}.json').read_text())[arm]
-        direct=archive['regions']['initial_zoom_mask']['gas_mass_code']
-        np.testing.assert_allclose((1+a[ix]).sum()*meta['gas_mass_code']/N**3,direct,rtol=1e-10,atol=0)
+        if control:
+            np.testing.assert_allclose(meta['omega_m'],meta['omega_b'],rtol=1e-6,atol=0)
+            assert np.isfinite(a).all() and a.min()>-1
+        else:
+            archive=json.loads(Path(f'thermal{j}.json').read_text())[arm]
+            direct=archive['regions']['initial_zoom_mask']['gas_mass_code']
+            np.testing.assert_allclose((1+a[ix]).sum()*meta['gas_mass_code']/N**3,direct,rtol=1e-10,atol=0)
         fields[model+str(j),0]=a[ix]
         for s in (1,2,4):
             smooth=gaussian_filter(a,sigma=s,mode='wrap')
@@ -51,9 +68,12 @@ def nearest(i,j):
     return cKDTree(xyz[j],boxsize=N).query(xyz[i])[0]
 
 for s in (0,1,2,4):
-    for model in 'QL':
+    for model in ('QLN' if control else 'QL'):
         fields[model+'d',s]=fields[model+'1',s]-fields[model+'0',s]
-    for x,y in [('Q0','L0'),('Q1','L1'),('Q0','Q1'),('L0','L1'),('Qd','Ld')]:
+    pairs=[('Q0','L0'),('Q1','L1'),('Q0','Q1'),('L0','L1'),('Qd','Ld')]
+    if control:
+        pairs.extend([('N0','N1')]+[(m+j,'N'+j) for m in 'QL' for j in '01d'])
+    for x,y in pairs:
         u,v=fields[x,s],fields[y,s]
         assert np.isfinite([u,v]).all()
         for k in (152,756,1512):
