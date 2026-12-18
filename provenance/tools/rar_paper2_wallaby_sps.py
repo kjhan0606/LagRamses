@@ -82,12 +82,12 @@ def fit_annulus(flux, error, predictions, survival, rng):
     return q,ess,best
 
 
-def main(candidates, stellar, extinction, sps_folder):
+def main(candidates, stellar, extinction, sps_folder, expected=7):
     sources=read(candidates)
     records=read(stellar)
     reddening={r["name"]:r for r in read(extinction)}
-    if len(sources)!=7:
-        raise ValueError("The seven first imaging candidates changed")
+    if len(sources)!=expected or len({r["name"] for r in sources})!=expected:
+        raise ValueError("Unexpected imaging candidates")
     wave,flux,lines,surviving,dt,filters=load_sps(sps_folder)
     rng=np.random.default_rng(20261217)
     priors={"constant_sfr_broad":np.maximum(.15,5*dt/dt.sum()),"broad_formed_mass":np.full(5,.7)}
