@@ -25,6 +25,19 @@ physically derived relativistic MOND transfer function or a ΛCDM simulation.
 The older 1779185 cross-input experiment exchanged density as well as velocity
 and does not answer this narrower question.
 
+Do not treat the MUSIC `refmap` as the live AMR leaf set: it encodes
+refinement requests, while the simulation also creates buffer grids. For
+momentum matching, obtain the owner-only cells with `son==0` from the actual
+initialized hierarchy and verify their global volume, parent/child uniqueness
+and keys. Alternatively, run identical reader-only initializations before any
+evolution and compare the leaf inventories directly. Apply one physical bulk
+offset to the exchanged velocity field, converting it to each level's GRAFIC
+payload using the same `dfact`, `vfact` and cell-width factors as
+`init_flow_fine.f90`. Do not subtract unrelated per-level means. Re-read the
+float32 files and check residual mass-weighted momentum and boundary
+continuity before any evolution. This artificial velocity exchange is a
+controlled baryon-only sensitivity test, not a cosmological growing mode.
+
 ## Compare birth decisions at the same resolved state
 
 The 19-field QUMOND startup 1781562 completed its single-step common-mask
