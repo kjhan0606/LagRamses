@@ -16,6 +16,7 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_force_restriction.sba
 case "$mode" in
     parent) run=$base/runs/peak_parent_qepoch_minmod_1774530; flag=Q100_EPOCH_VERIFIED ;;
     zoom) run=$base/runs/peak_dual_series_1776625; flag=DUAL_SERIES_VERIFIED ;;
+    segment) run=$base/runs/peak_dual_segment_1777535; flag=DUAL_L14_SEGMENT_VERIFIED ;;
     *) exit 2 ;;
 esac
 out=$base/analysis/peak_force_restriction_$SLURM_JOB_ID
@@ -26,7 +27,7 @@ echo "$mode" > mode.txt
 echo "$run" > source.txt
 echo "Read one snapshot and restrict to L8. Tables only, no snapshots or backups." > output_policy.txt
 (cd "$run";grep -Fxq "$flag" COMPLETE;sha256sum --strict --status -c artifacts.sha256)
-if [[ $mode == zoom ]];then
+if [[ $mode != parent ]];then
     (cd "$run";sha256sum --strict --status -c full.sha256)
 fi
 ln -s "$run" run

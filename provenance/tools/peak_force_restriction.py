@@ -10,20 +10,21 @@ from peak_uniform_force import forces
 mode=sys.argv[1]
 target=json.loads(Path('target.json').read_text())
 center=np.asarray(target['original_xyz'])
-if mode=='zoom':
+if mode in ('zoom','segment'):
     center=(center+target['shift_xyz'])%256
-assert mode in ('parent','zoom') and target['site']=='l_PP'
+assert mode in ('parent','zoom','segment') and target['site']=='l_PP'
 n=256
 mass=np.zeros(n**3)
 vol=np.zeros_like(mass)
 acc=np.zeros((3,n**3))
 native=np.full_like(acc,np.nan)
-with h5py.File('run/output_00001/data_00001.h5') as h:
+dump = '00002' if mode=='segment' else '00001'
+with h5py.File(f'run/output_{dump}/data_{dump}.h5') as h:
     def attr(k):
         return np.asarray(h['header'].attrs[k]).item()
     a,om,ob,h0,box=[attr(k) for k in ('aexp','omega_m','omega_b','h0','boxlen_ini')]
     np.testing.assert_allclose([om,ob,h0,box],[.0493017,.0493017,67.36,100],rtol=1e-6)
-    assert attr('nstep_coarse')==(8 if mode=='zoom' else 621)
+    assert attr('nstep_coarse')=={'zoom':8, 'parent':621, 'segment':160}[mode]
     for level in range(8,attr('nlevelmax')+1):
         key=f'level_{level}'
         if key not in h['amr']: continue
@@ -54,9 +55,15 @@ unit=a*box/(h0/100)*3.08e24/(a*a*3.08e24/(h0*1e5))**2/100
 rhs=1.5*om*a*(mass.reshape((n,)*3)-mass.mean())
 gn,gq,en,eq=forces(rhs,1.2e-10/unit)
 def compare(x,y):
-    return dict(native_rms_ms2=np.linalg.norm(x)*unit/np.sqrt(x.size/3),
+    # Project the native field onto the coarse vector pattern. Any
+    # orthogonal component survives even after a scalar rescaling.
+    scale = np.vdot(x,y)/np.vdot(y,y)
+    orth = np.linalg.norm(x-scale*y)/np.linalg.norm(y)
+    gap = np.linalg.norm(x-y)/np.linalg.norm(y)
+    np.testing.assert_allclose(gap,np.hypot(scale-1,orth),atol=1e-13,rtol=1e-10)
+    return dict(best_scale=scale,orthogonal_relative=orth,native_rms_ms2=np.linalg.norm(x)*unit/np.sqrt(x.size/3),
                 coarse_rms_ms2=np.linalg.norm(y)*unit/np.sqrt(y.size/3),
-                relative_difference=np.linalg.norm(x-y)/np.linalg.norm(y),
+                relative_difference=gap,
                 cosine=np.vdot(x,y)/(np.linalg.norm(x)*np.linalg.norm(y)))
 out=dict(mode=mode,aexp=a,restriction_error=restriction_error,poisson_residuals=[en,eq],
          box=compare(acc,gq),center=center.tolist())
