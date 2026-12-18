@@ -67,6 +67,9 @@ with h5py.File("data.h5") as h:
     counts = np.zeros_like(expected)
     hist = {r:np.zeros((len(levels),len(keys)),dtype=np.int64) for r in (2,4)}
     deposit = {r:np.zeros(len(levels)) for r in hist}
+    # Squared lattice radii 0..16 plus one overflow bin.
+    shells = np.zeros((18,len(levels)))
+    centres = np.zeros((18,len(levels)),dtype=np.int64)
     for i in range(0,count,250000):
         sl = slice(i,i+250000)
         mass = p["mass"][sl].astype(float)
@@ -83,20 +86,34 @@ with h5py.File("data.h5") as h:
             continue
         b,xyz,m = birth[near]-8,x[near],mass[near]
         d2 = distance2(cell[near])
+        np.add.at(centres,(np.minimum(d2,17),b),1)
         spatial = spatial_levels(xyz,keys)
         assert spatial.min()>=8
         for r in hist:
             use = d2<=r*r
             np.add.at(hist[r],(b[use],spatial[use]-8),1)
         for d,w in cic_weights(xyz*256):
+            shells += np.bincount(np.minimum(d,17)*len(levels)+b,weights=w*m,
+                                  minlength=shells.size).reshape(shells.shape)
             for r in hist:
                 deposit[r] += np.bincount(b,weights=w*m*(d<=r*r),minlength=len(levels))
     np.testing.assert_array_equal(counts,expected)
+    population = np.bincount(((np.indices((9,9,9))-4)**2).sum(axis=0).ravel())
+    radial = {}
+    for k in np.flatnonzero(population[:17]):
+        cumulative = shells[:k+1].sum(0)
+        radial[int(k)] = dict(cells=int(population[:k+1].sum()),
+                              fine_count=int(centres[:k+1,-1].sum()),
+                              coarse_count=int(centres[:k+1,:-1].sum()),
+                              shell_cic_mass=shells[k].tolist(),
+                              cumulative_coarse_cic_fraction=float(cumulative[:-1].sum()/cumulative.sum()))
     rows = {}
     for r,table in hist.items():
         n = table.sum(1)
         mass = n*dm*2.**(-3*levels)
         assert mass.sum()>0 and deposit[r].sum()>0
+        np.testing.assert_array_equal(centres[:r*r+1].sum(0),n)
+        np.testing.assert_allclose(shells[:r*r+1].sum(0),deposit[r],rtol=1e-8,atol=0)
         rows[r] = dict(centres_by_birth_and_spatial_level=table.tolist(),
                        fine_centres=int(n[-1]),coarse_centres=int(n[:-1].sum()),
                        coarse_mass_fraction=mass[:-1].sum()/mass.sum(),
@@ -105,4 +122,4 @@ with h5py.File("data.h5") as h:
                        fine_on_coarser_mesh=int(table[-1,:last-8].sum()))
     print(json.dumps(dict(mode=mode,centre=centre.tolist(),aexp=attr("aexp"),
                           birth_levels=levels.tolist(),spatial_levels=list(keys),
-                          counts=counts.tolist(),apertures=rows),indent=2,allow_nan=False))
+                          counts=counts.tolist(),apertures=rows,squared_radius=radial),indent=2,allow_nan=False))
