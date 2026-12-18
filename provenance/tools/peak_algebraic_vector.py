@@ -59,6 +59,22 @@ for cut in (1,3,6):
     qac=qa-sq@sa/count
     errc=err-(sq-sa)@(sq-sa)/count
     assert min(qqc,nnc,aac)>0 and errc>=0
+    # Independently recompute centred norms directly, avoiding subtractive
+    # cancellation in the moment identities.
+    direct=np.zeros(5,dtype=np.longdouble)
+    for start in range(0,depth.shape[0],8):
+        use=depth[start:start+8]>=cut
+        if not use.any():continue
+        u=q[:,start:start+8][:,use]; v=n[:,start:start+8][:,use]
+        nu=.5*(1+np.sqrt(1+4*A0/np.linalg.norm(v,axis=0)))
+        a=v*nu
+        uc=u-(sq/count).astype(float)[:,None]
+        vc=v-(sn/count).astype(float)[:,None]
+        ac=a-(sa/count).astype(float)[:,None]
+        direct+=np.array([(uc*uc).sum(dtype=np.longdouble),(vc*vc).sum(dtype=np.longdouble),
+            (ac*ac).sum(dtype=np.longdouble),(uc*ac).sum(dtype=np.longdouble),
+            ((uc-ac)**2).sum(dtype=np.longdouble)],dtype=np.longdouble)
+    np.testing.assert_allclose(direct,[qqc,nnc,aac,qac,errc],rtol=1e-8,atol=0)
     results[str(cut)]={'cells':int(count),'q_rms_ms2':float(np.sqrt(qq/count)),
       'newton_rms_ms2':float(np.sqrt(nn/count)),'algebraic_rms_ms2':float(np.sqrt(aa/count)),
       'q_over_newton_rms':float(np.sqrt(qq/nn)),
