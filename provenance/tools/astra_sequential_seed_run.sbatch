@@ -94,6 +94,7 @@ for mode in continuous resume serial capacity;do
     rc=0
     srun --mpi=pmi2 --ntasks="$ranks" --kill-on-bad-exit=1 --cpu-bind=cores --output=rank_%t.log --error=rank_%t.log \
         ../ramses_final3d effective.nml </dev/null > launcher.log 2>&1 || rc=$?
+    git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$ranks"
     test "$(find . -maxdepth 1 -type d -name 'backup_*'|wc -l)" = 0
     test "$(find . -maxdepth 1 -type d -name 'output_*'|wc -l)" = "$dumps"
     if [[ $mode == capacity ]];then

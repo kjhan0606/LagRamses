@@ -91,7 +91,7 @@ for m in off on;do
     grep -q 'IC/namelist omega_b consistent' "$m/run.log"
     grep -q 'FFT direct solve DONE' "$m/run.log"
     grep -q 'FFTW3 CPU direct Poisson solver enabled' "$m/run.log"
-    if grep -Ei 'failed to converge|\bnan\b|infinity|negative density' "$m/run.log";then exit 2;fi
+    if grep -Ei 'Too many iterations in solve_cooling|ERROR in solve_cooling|failed to converge|\bnan\b|infinity|negative density' "$m/run.log";then exit 2;fi
     test "$(find "$m" -type d -name 'output_*' |wc -l)" = 1
     test -z "$(find "$m" -name 'backup_*')"
 done

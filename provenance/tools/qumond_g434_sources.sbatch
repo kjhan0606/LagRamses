@@ -459,6 +459,7 @@ else
     fi
 fi
 test "$(du -sb "$run_dir" | cut -f1)" -lt "$budget"
+git -C "$repo" show "$revision:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
 for f in rank_*.log; do
     if grep -Eqi 'FATAL:|failed to converge|ERROR:|NaN/Inf detected|Native composite .*failed' "$f"; then exit 1; fi
 done

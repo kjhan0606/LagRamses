@@ -61,7 +61,7 @@ for mode in off on;do
     (cd "$mode";test ! -e run.log;srun --mpi=pmi2 --cpu-bind=cores ../ramses_final3d effective.nml > run.log 2>&1)
     grep -q 'Run completed' "$mode/run.log"
     grep -q 'IC/namelist omega_b consistent' "$mode/run.log"
-    if grep -Ei 'failed to converge|\bnan\b|infinity|negative density' "$mode/run.log";then exit 2;fi
+    if grep -Ei 'Too many iterations in solve_cooling|ERROR in solve_cooling|failed to converge|\bnan\b|infinity|negative density' "$mode/run.log";then exit 2;fi
     test -z "$(find "$mode" -name 'output_*' -o -name 'backup_*')"
 done
 sha256sum --strict --status -c inputs.sha256

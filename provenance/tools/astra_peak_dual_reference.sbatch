@@ -118,6 +118,7 @@ if [[ $level == 14 ]];then width=0.0001220703125;fi
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=$width RAR_NATIVE_SINK_CLOUD_WIDTH=$width
 TIMEFORMAT='elapsed_seconds=%R'
 { time srun --mpi=pmi2 --cpu-bind=cores --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null; } > launcher.log 2> timing.txt
+git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
 for f in rank_*.log; do if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT' "$f"; then exit 1; fi; done
 shopt -s nullglob
 outputs=(output_[0-9]*); backups=(backup_[0-9]*)

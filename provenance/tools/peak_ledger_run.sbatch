@@ -83,7 +83,7 @@ grep -E '^(PEAK_EINT_STAGE |PEAK_WORK |AMR_LEDGER )' raw.log >> run.log
 cmp <(LC_ALL=C sort run.log) <(LC_ALL=C sort raw.log)
 test -z "$(find . -maxdepth 1 \( -name 'output_[0-9]*' -o -name 'backup_[0-9]*' \) -print -quit)"
 for log_token in 'IC/namelist omega_b consistent' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$log_token" run.log; done
-if grep -Eiq 'failed to converge|NaN/Inf detected|MPI_ABORT|ERROR:|FATAL:' run.log; then exit 1; fi
+if grep -Eiq 'Too many iterations in solve_cooling|ERROR in solve_cooling|failed to converge|NaN/Inf detected|MPI_ABORT|ERROR:|FATAL:' run.log; then exit 1; fi
 grep -Eq 'Main step=[[:space:]]*1 ' run.log
 grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 run.log
 total=$(env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_l13_gate.py audit)

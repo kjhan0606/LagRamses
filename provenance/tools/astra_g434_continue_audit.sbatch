@@ -45,6 +45,7 @@ for d in "$root"/output_*; do test "$(du -sb "$d"|cut -f1)" -le $((24*1024**3));
 for i in {0..15};do test -s "$root/rank_$i.log";done
 awk '/^MPI rank / {print $3,$5}' "$root"/rank_*.log |sort -n > placement.txt
 cmp placement.txt "$root/approved_placement.txt"
+git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- "$root" 16
 if grep -Eiq 'ERROR:|FATAL:|NaN/Inf detected|failed to converge|did not converge|Native composite .*failed|neg_cells= *[1-9]' "$root"/rank_*.log;then exit 1;fi
 "$py" -IsB check.py audit "$root"
 status=$("$py" -IsB -c 'import json;print(json.load(open("result.json"))["status"])')

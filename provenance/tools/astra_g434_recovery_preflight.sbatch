@@ -114,6 +114,7 @@ test "$(du -sb .|cut -f1)" -lt "$budget"
 awk '/^MPI rank / {print $3,$5}' rank_*.log|sort -n > placement.txt
 diff -u <(seq 0 15) <(cut -d ' ' -f1 placement.txt)
 test "$(awk '{print $2}' placement.txt|sort -u|wc -l)" -eq "$SLURM_JOB_NUM_NODES"
+git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
 if grep -Eiq 'ERROR:|FATAL:|NaN/Inf detected|failed to converge|did not converge|Native composite .*failed|neg_cells= *[1-9]' rank_*.log;then exit 1;fi
 env -u LD_LIBRARY_PATH PYTHONPATH="$root/tests" "$py" -Bs provenance/tools/qumond_g434_sources.py audit rank_0.log \
     --adaptive --expected-steps 1 --timestep-cap 0.085 --resume-from reference.json > summary.json
