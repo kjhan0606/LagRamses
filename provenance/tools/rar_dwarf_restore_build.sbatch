@@ -23,7 +23,7 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "$old" > base_revision.txt
 src=patch/lagRamses/restore_hdf5.f90
-git -C "$repo" archive "$old" amr bin hydro io mhd pario patch/lagRamses pm poisson rhd rt turb utils | tar xf -
+git -C "$repo" archive "$old" amr bin hydro io mhd pario patch/lagRamses patch/cuRamses aton pm poisson rhd rt turb utils | tar xf -
 git -C "$repo" diff 22a6671e94c46b6268d15dc2a157346859590a34^ 22a6671e94c46b6268d15dc2a157346859590a34 -- "$src" > extent.patch
 grep -q 'full periodic Hilbert extent' extent.patch
 patch --batch --fuzz=0 -p1 < extent.patch
