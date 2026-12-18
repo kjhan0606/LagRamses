@@ -1,0 +1,53 @@
+{
+  "previous": {
+    "aexp": 0.4944303900312006,
+    "redshift": 1.0225293998147968,
+    "coarse_step": 1224,
+    "particles": 134217728,
+    "bytes": 25272713952,
+    "output_counter": 3,
+    "schedule_counter": 1,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.04930169880390167,
+    "ncpu": 32,
+    "levelmin": 9,
+    "levelmax": 11,
+    "time": -1.13473431317505
+  },
+  "current": {
+    "aexp": 0.5415943046698062,
+    "redshift": 0.8464005093437421,
+    "coarse_step": 1374,
+    "particles": 134217728,
+    "bytes": 25020988168,
+    "output_counter": 4,
+    "schedule_counter": 1,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.04930169880390167,
+    "ncpu": 32,
+    "levelmin": 9,
+    "levelmax": 11,
+    "time": -0.936921626194253
+  },
+  "sampled": 131072,
+  "matched": {
+    "wraps": 3304,
+    "component_correlation": 0.9589239794336795,
+    "median_drift_cells": 4.448352696947813,
+    "residual_cells_p50_p90_p99": [
+      0.04792654189670687,
+      2.2002681069499226,
+      8.796480018193858
+    ]
+  },
+  "permuted": {
+    "wraps": 77469,
+    "component_correlation": 0.0008232463389282197,
+    "median_drift_cells": 246.9211012000289,
+    "residual_cells_p50_p90_p99": [
+      246.93398891538376,
+      331.0384485288735,
+      383.9292027014797
+    ]
+  }
+}

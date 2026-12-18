@@ -1,0 +1,39 @@
+ =====  File ncpu =           32   ordering = hilbert
+ =====  New  ncpu =           24   ordering = hilbert
+ HDF5: full periodic Hilbert extent   68719476736.0000000000000000000000      
+ HDF5 level   1 total grids:          1
+ HDF5 level   1 active:          0 total:          1
+ HDF5 level   2 total grids:          8
+ HDF5 level   2 active:          0 total:          8
+ HDF5 level   3 total grids:         64
+ HDF5 level   3 active:          2 total:         64
+ HDF5 level   4 total grids:        512
+ HDF5 level   4 active:         16 total:        512
+ HDF5 level   5 total grids:       4096
+ HDF5 level   5 active:        130 total:       4096
+ HDF5 level   6 total grids:      32768
+ HDF5 level   6 active:       1043 total:      32768
+ HDF5 level   7 total grids:     262144
+ HDF5 level   7 active:       8347 total:     262144
+ HDF5 level   8 total grids:    2097152
+ HDF5 level   8 active:      66772 total:    2097152
+ HDF5 level   9 total grids:   16777216
+ HDF5 level   9 active:     534172 total:   16777216
+ HDF5 level  10 total grids:   18035984
+ HDF5 level  10 active:     838934 total:   18035984
+ HDF5 level  11 total grids:    8164942
+ ERROR: out of free grids, myid=          13  level=          11  file_row=
+ ERROR: out of free grids, myid=          14  level=          11  file_row=
+ ERROR: out of free grids, myid=          21  level=          11  file_row=
+ ERROR: out of free grids, myid=          15  level=          11  file_row=
+ ERROR: out of free grids, myid=           4  level=          11  file_row=
+ ERROR: out of free grids, myid=          19  level=          11  file_row=
+ ERROR: out of free grids, myid=           3  level=          11  file_row=
+ ERROR: out of free grids, myid=          16  level=          11  file_row=
+ ERROR: out of free grids, myid=           7  level=          11  file_row=
+ ERROR: out of free grids, myid=          20  level=          11  file_row=
+ ERROR: out of free grids, myid=          23  level=          11  file_row=
+ ERROR: out of free grids, myid=          12  level=          11  file_row=
+ ERROR: out of free grids, myid=          11  level=          11  file_row=
+ ERROR: out of free grids, myid=          10  level=          11  file_row=
+ ERROR: out of free grids, myid=           6  level=          11  file_row=
