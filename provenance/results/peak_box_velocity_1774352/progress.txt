@@ -1,0 +1,8 @@
+done 25
+done 50
+done 100
+done 200
+done 400
+done 800
+done 1600
+done 3200
