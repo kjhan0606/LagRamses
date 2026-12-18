@@ -1,0 +1,14 @@
+ Initial mesh structure
+ Level  1 has          1 grids (       0,       1,       0,)
+ Level  2 has          8 grids (       0,       2,       1,)
+ Level  3 has         64 grids (       2,      12,       8,)
+ Level  4 has        512 grids (      22,      92,      64,)
+ Level  5 has       4096 grids (     178,     732,     512,)
+ Level  6 has      32768 grids (    1431,    5851,    4096,)
+ Level  7 has     262144 grids (   11450,   46811,   32768,)
+ Level  8 has    2097152 grids (   91593,  374493,  262144,)
+ Level  9 has      40644 grids (    2916,    6266,    5080,)
+ Level 10 has     188430 grids (   19977,   27099,   23553,)
+ Level 11 has    1074732 grids (  121078,  158377,  134341,)
+ Level 12 has    7093624 grids (  771859, 1053437,  886703,)
+ Starting time integration

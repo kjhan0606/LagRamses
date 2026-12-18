@@ -1,0 +1,134 @@
+{
+  "mode": "control",
+  "centre": [
+    128,
+    128,
+    128
+  ],
+  "aexp": 0.011511148041795021,
+  "birth_levels": [
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "spatial_levels": [
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "counts": [
+    16736572,
+    136722,
+    432708,
+    1504232,
+    56748992
+  ],
+  "apertures": {
+    "2": {
+      "centres_by_birth_and_spatial_level": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          144948
+        ]
+      ],
+      "fine_centres": 144948,
+      "coarse_centres": 0,
+      "coarse_mass_fraction": 0.0,
+      "cic_mass_by_birth": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.770135336581496e-06
+      ],
+      "coarse_cic_fraction": 0.0,
+      "fine_on_coarser_mesh": 0
+    },
+    "4": {
+      "centres_by_birth_and_spatial_level": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1108442
+        ]
+      ],
+      "fine_centres": 1108442,
+      "coarse_centres": 0,
+      "coarse_mass_fraction": 0.0,
+      "cic_mass_by_birth": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.3625620687956448e-05
+      ],
+      "coarse_cic_fraction": 0.0,
+      "fine_on_coarser_mesh": 0
+    }
+  }
+}
