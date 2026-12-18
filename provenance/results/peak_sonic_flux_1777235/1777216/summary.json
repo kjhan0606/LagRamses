@@ -1,0 +1,64 @@
+{
+  "mode": "q",
+  "aexp": 0.020007157295233967,
+  "side": 32,
+  "dx_kpc": 11.580931884709237,
+  "0": {
+    "dt_code": 5.97000785322304,
+    "llf1": {
+      "nonpositive": 0,
+      "min_thermal": 1.9072139910850648e-12,
+      "density_rms": 0.0026260898534492473,
+      "velocity_rms": 4.1167597823635504e-08
+    },
+    "llf9": {
+      "nonpositive": 0,
+      "min_thermal": 1.9072139910850648e-12,
+      "density_rms": 0.0026273500225827313,
+      "velocity_rms": 4.107486310517248e-08
+    },
+    "hllc1": {
+      "nonpositive": 0,
+      "min_thermal": 1.9071812430571398e-12,
+      "density_rms": 0.002625747472347076,
+      "velocity_rms": 4.1177098644102174e-08
+    },
+    "limiter": {
+      "relative_density_change": 0.0013101816791569207,
+      "relative_velocity_change": 0.009643259494493807
+    },
+    "solver": {
+      "relative_density_change": 0.0012661800790541306,
+      "relative_velocity_change": 0.0003147012247799915
+    }
+  },
+  "1": {
+    "dt_code": 2.98500392661152,
+    "llf1": {
+      "nonpositive": 0,
+      "min_thermal": 1.906231363318972e-12,
+      "density_rms": 0.0013134451324490408,
+      "velocity_rms": 2.0575174291386398e-08
+    },
+    "llf9": {
+      "nonpositive": 0,
+      "min_thermal": 1.906231363318972e-12,
+      "density_rms": 0.0013137586061087632,
+      "velocity_rms": 2.053036811418304e-08
+    },
+    "hllc1": {
+      "nonpositive": 0,
+      "min_thermal": 1.9062147616824824e-12,
+      "density_rms": 0.0013132973548665627,
+      "velocity_rms": 2.0579894291045198e-08
+    },
+    "limiter": {
+      "relative_density_change": 0.0010472733212403996,
+      "relative_velocity_change": 0.009869586888392836
+    },
+    "solver": {
+      "relative_density_change": 0.0012656043048479074,
+      "relative_velocity_change": 0.00031165725310178905
+    }
+  }
+}
