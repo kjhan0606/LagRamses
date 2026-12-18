@@ -36,8 +36,21 @@ report=dict(common=int(both.sum()),different_selection=int(sum(a!=b)),
             estimator_spread=pct(np.ptp(d[0],axis=1)),
             positive=int(sum(lo>0)),negative=int(sum(hi<0)),
             minimum_absolute_change=pct(floor),above={str(t):int(sum(floor>t)) for t in (.02,.05,.10)})
-np.savetxt('change.tsv',np.column_stack([f[0,both,:3],ratio[0,:,:,0].T,d[0],d[1],floor]),delimiter='\t',
-           header='x y z inner outer fine_flux fine_source fine_particle coarse_flux coarse_source coarse_particle floor_dex')
+# Check the influence of small denominators on the log ratios. Use all
+# locations including outward forces to define a scale for each field.
+scale=np.median(abs(np.stack([f,c])[:,:,:,4:]),axis=2,keepdims=True)
+assert (scale>0).all()
+strength=(data[:,:,:,4:]/scale).min(axis=(0,1,3))
+report["strength_cuts"]={}
+for cut in (.1,.25,.5,1.):
+    keep=strength>=cut
+    item=dict(n=int(sum(keep)),above_005=int(sum(floor[keep]>.05)),above_010=int(sum(floor[keep]>.1)))
+    if keep.any():
+        item.update(median_abs_change=float(np.median(abs(d[0,keep,0]))),
+                    median_change=float(np.median(d[0,keep,0])))
+    report["strength_cuts"][str(cut)]=item
+np.savetxt('change.tsv',np.column_stack([f[0,both,:3],ratio[0,:,:,0].T,d[0],d[1],floor,strength]),delimiter='\t',
+           header='x y z inner outer fine_flux fine_source fine_particle coarse_flux coarse_source coarse_particle floor_dex min_relative_strength')
 plt.rcParams.update({'font.size':10,'legend.fontsize':10})
 fig,ax=plt.subplots(figsize=(5.6,3.8),layout='constrained')
 order=np.argsort(d[0,:,0])
