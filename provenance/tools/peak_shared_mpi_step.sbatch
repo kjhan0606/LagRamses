@@ -31,13 +31,12 @@ for setting in nstepmax=1 nrestart=0 noutput=1 aout=1.1 tout=1.0d100 foutput=100
     grep -Fxq "$setting" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 cp "$reference/ramses_final3d" .
-cp "$reference/check_qumond_cosmo_step.py" .
 for d in ic{8..14} ssp;do ln -s "$reference/$d" .;done
 git -C "$repo" show "$rev:provenance/tools/peak_shared_mpi_compare.py" > compare.py
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 17179869184
 printf '%s\n' "Calibrated L14 QUMOND hydro first step; $root/effective.nml; noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No snapshots or backups. Log budget 8 GiB, free bytes=$free." > output_policy.txt
-sha256sum job.sbatch revision.txt effective.nml output_policy.txt ramses_final3d compare.py check_qumond_cosmo_step.py "$reference/inputs.sha256" "$reference/artifacts.sha256" > inputs.sha256
+sha256sum job.sbatch revision.txt effective.nml output_policy.txt ramses_final3d compare.py "$reference/inputs.sha256" "$reference/artifacts.sha256" > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE PYTHONPATH
 module purge

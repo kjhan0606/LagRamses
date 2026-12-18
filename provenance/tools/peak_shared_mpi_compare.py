@@ -1,11 +1,31 @@
 """Compare the first calibrated QUMOND hydro step across MPI placements."""
 import json
 from pathlib import Path
+import re
 import sys
 
 import numpy as np
 
-from check_qumond_cosmo_step import records
+def records(log, tag, size):
+    rows = []
+    lines = iter(log.splitlines())
+    for line in lines:
+        if tag not in line:
+            continue
+        fields = line.split(tag, 1)[1].split()
+        while len(fields) < size:
+            continuation = next(lines, None)
+            if continuation is None or "RAR_" in continuation:
+                raise ValueError("Truncated " + tag)
+            fields.extend(continuation.split())
+        if len(fields) != size:
+            raise ValueError("Bad record length for " + tag)
+        rows.append([float(re.sub(r"^([-+0-9.]+)([-+]\d{3})$", r"\1E\2", value.replace("D", "E")))
+                     for value in fields])
+    result = np.asarray(rows).reshape(-1, size)
+    if not np.isfinite(result).all():
+        raise ValueError("Nonfinite " + tag)
+    return result
 
 
 def extract(path):
