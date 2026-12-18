@@ -17,8 +17,9 @@ The current calculations do not yet provide the full galaxy comparison.
   full velocity-field fit. See
   [the precision analysis](results/ic1954_precision_1777256/README.md) and
   [reference-frame tests](results/ic1954_frame_summary_1777066/README.md).
-- For NGC 1672, a three-radius comparison was computed before opening the
-  observed velocities. With fixed stellar M/L = 0.5 and the specified halo
+- For NGC 1672, a three-radius comparison used no observed velocities. A
+  later web search exposed this analyst to a public rotation-curve summary.
+  See [the kinematic exposure record](NGC1672_KINEMATIC_EXPOSURE_2026-12-18.md). With fixed stellar M/L = 0.5 and the specified halo
   population range, the current 384-grid outputs give minimum worst-radius
   speed differences of roughly 0.55–2.57 km/s across three geometries,
   when one NFW halo must fit all three radii. These are bounds on matching
@@ -56,8 +57,9 @@ curve. The coarser-grid results and their limitations are documented in
 
 Use the pending NGC 1672 box and resolution checks to determine whether its
 predicted three-radius signal survives the numerical and baryonic choices.
-Before unblinding velocities, fix the radii, geometry treatment, gas and
-stellar mass uncertainties, halo prior, and statistic. Compare the resulting
+For any independent holdout, fix the radii, geometry treatment, gas and
+stellar mass uncertainties, halo prior, and statistic before inspecting
+its kinematics. Compare the resulting
 signal to a documented observational error and beam covariance. In parallel,
 complete the linked high-redshift zoom checks. Neither the NFW comparison nor
 the development zoom is yet an independently constrained hydrodynamical
