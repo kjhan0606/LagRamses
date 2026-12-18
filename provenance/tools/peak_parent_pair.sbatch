@@ -34,10 +34,12 @@ else
     prior=$base/analysis/peak_parent_pair_${3:?initial job}
     verify "$prior" initial_VERIFIED
     cmp "$prior/selection.json" selection.json
-    cmp "$prior/revision.txt" revision.txt
+    test "$3" = 1773009
+    cmp "$prior/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_parent_pair_1773009/artifacts.sha256")
+    git -C "$repo" diff --exit-code "$(cat "$prior/revision.txt")" "$rev" -- provenance/tools/peak_parent_pair.py
     cp "$prior/summary.json" baseline.json
-    q=$base/runs/peak_parent_qepoch_1772914
-    l=$base/runs/peak_parent_lepoch_1772926
+    q=$base/runs/peak_parent_qepoch_1773594
+    l=$base/runs/peak_parent_lepoch_1773600
     verify "$q" Q100_EPOCH_VERIFIED
     verify "$l" LCDM100_EPOCH_VERIFIED
     for k in q l; do

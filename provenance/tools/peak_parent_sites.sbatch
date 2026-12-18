@@ -33,11 +33,13 @@ if [[ $mode == evolve ]]; then
     prior=$base/analysis/peak_parent_sites_${3:?freeze job}
     verify "$prior" freeze_VERIFIED
     cmp "$prior/selection.json" selection.json
-    cmp "$prior/revision.txt" revision.txt
+    test "$3" = 1773452
+    cmp "$prior/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_parent_sites_1773452/artifacts.sha256")
+    git -C "$repo" diff --exit-code "$(cat "$prior/revision.txt")" "$rev" -- provenance/tools/peak_parent_sites.py
     cp "$prior/sites.npz" .
     sha256sum sites.npz >> inputs.sha256
     extra=changes.npz
-    for item in q:1772914:Q l:1772926:LCDM n:1773038:N; do
+    for item in q:1773594:Q l:1773600:LCDM n:1773595:N; do
         IFS=: read -r k job model <<< "$item"
         path=$base/runs/peak_parent_${k}epoch_$job
         verify "$path" "${model}100_EPOCH_VERIFIED"
