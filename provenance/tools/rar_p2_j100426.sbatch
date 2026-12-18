@@ -11,7 +11,7 @@ set -Eeuo pipefail
 umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
-cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/rar_paper2_wallaby_force.sbatch")
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/rar_p2_j100426.sbatch")
 out=/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_j100426_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
