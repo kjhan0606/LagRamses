@@ -78,6 +78,8 @@ if sys.argv[1] in ("pilot_newton", "reference_newton"):
         np.testing.assert_allclose(err**2,(x-y)**2 + 2*x*y*(1-row["cosine"]),
                                    rtol=1e-7,atol=1e-13*y*y)
         row["projection"] = row["ratio"]*row["cosine"]
+    from peak_velocity_gradient import analyse
+    report["gradient"] = analyse(q,n,report)
     report["scope"]="Matched baryonic runs. Differences include the gas response to the changed force."
     print(json.dumps(report,indent=2,allow_nan=False))
     sys.exit(0)

@@ -58,7 +58,7 @@ reference)
     grep -Fxq LCDM_REFERENCE_EARLY_VERIFIED l/COMPLETE ;;
 *) exit 2 ;;
 esac
-for p in peak_seed_segments peak_common_increment peak_zoom_curl qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
+for p in peak_seed_segments peak_velocity_gradient peak_common_increment peak_zoom_curl qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
     git -C "$repo" show "$1:provenance/tools/$p.py" > "$p.py"
 done
 git -C "$repo" show "$1:provenance/results/peak_pilot_l14_1775743/summary.json" > target.json
