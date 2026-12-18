@@ -3219,6 +3219,44 @@
                   "superseded_pending_job": 498537,
                   "reason": "H100 partition GPU QOS limit; single multi-partition job immediately obtained A10. This is a morphology validation, not a GPU performance comparison. Same native source, checkpoint, namelist and rank-binding script.",
                   "run_directory": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-multigpuq-m5-u_f2q4sc",
+                  "native_startup_and_retry": {
+                    "status": "RESTORE_PASS_EVOLUTION_IN_PROGRESS",
+                    "job": 498562,
+                    "binary_sha256": "6e9a831d55904a8fb58bc41f398caed1e42ecbf6e8bc60b6a29a76726fb7411e",
+                    "rank_cpu_lists": [
+                      [
+                        21,
+                        22,
+                        23,
+                        24
+                      ],
+                      [
+                        25,
+                        26,
+                        27,
+                        28
+                      ],
+                      [
+                        55,
+                        56,
+                        57,
+                        58
+                      ],
+                      [
+                        59,
+                        60,
+                        61,
+                        62
+                      ]
+                    ],
+                    "restore_completed_by_elapsed": "00:27:04",
+                    "observed_gpu_profile": "Native GPU closure reported a numerical failure and the automatic dispatch invoked its CPU retry. Extended CPU closure subsequently logged an accepted residual of 1.09672687220549382e-12 after 1194 iterations. The full material/transport transaction and H II morphology remain unverified.",
+                    "log_prefix": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-multigpuq-m5-u_f2q4sc/evolution/run.log",
+                      "lines": 694,
+                      "sha256": "275a09fea525cd76e09a5656616511b48bb25bc8eca528d003998efbaa9e53c7"
+                    }
+                  },
                   "launch_inventory": {
                     "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-multigpuq-m5-u_f2q4sc/launch.sha256",
                     "sha256": "72690423a49d8ee89b6219072a89050655cda6322aaab852bdeb7a9f49abf793"
