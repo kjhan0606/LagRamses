@@ -7,13 +7,13 @@ import sys
 import numpy as np
 
 
-def grid(path,redshift,level=12):
+def grid(path,redshift,level=12, *, box_mpc_h=25.):
     with path.open("rb") as stream:
         start,nx,ny,nz,dx,x,y,z,a,om,ol,h0,ob,end = struct.unpack("<i3i9fi",stream.read(56))
     if start!=48 or end!=48 or min(nx,ny,nz)<=0 or not dx>0:
         raise ValueError("Invalid GRAFIC header")
     np.testing.assert_allclose([a,om,ol,h0,ob,dx],
-                               [1/(redshift+1),.315,.685,67.36,.0493017,25/.6736/(2**level)],rtol=2e-6,atol=0)
+                               [1/(redshift+1),.315,.685,67.36,.0493017,box_mpc_h/.6736/(2**level)],rtol=2e-6,atol=0)
     origin = np.array([x,y,z])/dx
     offset = np.rint(origin).astype(int)
     np.testing.assert_allclose(origin,offset,atol=.001,rtol=0)

@@ -54,12 +54,15 @@ def buffered_grids():
         return flags
 
     marked = json.loads(Path("matched.json").read_text())
+    box = marked.get("box_mpc_h", 25.)
+    if box not in (25., 100.):
+        raise ValueError("Unexpected registered box")
     expected = {8: 128**3}
     child = None
     for level in range(12, 7, -1):
         folder = Path(f"ic{level}")
-        mask, origin = grid(folder/"ic_pvar_00013", 99, level)
-        ref, offset = grid(folder/"ic_refmap", 99, level)
+        mask, origin = grid(folder/"ic_pvar_00013", 99, level, box_mpc_h=box)
+        ref, offset = grid(folder/"ic_refmap", 99, level, box_mpc_h=box)
         if not np.array_equal(mask, ref) or not np.array_equal(origin, offset):
             raise ValueError(f"Refinement tag mismatch at L{level}")
         if not np.all((mask == 0) | (mask == 1)) or np.count_nonzero(mask) != marked[str(level)]["marked_cells"]:

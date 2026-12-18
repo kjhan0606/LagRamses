@@ -1,0 +1,40 @@
+"""Stage a verified paired L13 pilot for the respective native GRAFIC readers."""
+import json
+from pathlib import Path
+import sys
+
+from lcdm_g434_metal_layout import stage, uniform_files
+
+seed = Path(sys.argv[1])
+model = sys.argv[2]
+meta = json.loads((seed/"summary.json").read_text())
+assert meta["site"] == "l_PP" and meta["original_xyz"] == [210,232,191]
+levels = range(8,14)
+assert set(map(int,meta["levels"])) == set(levels)
+marked = {k:dict(marked_cells=v["marked"]) for k,v in meta["levels"].items()}
+assert all(0 < p["marked_cells"] < 8**int(k) for k,p in marked.items())
+assert marked["13"]["marked_cells"] == 8*marked["12"]["marked_cells"]
+physical = (256**3-1)//7 + sum(marked[str(k)]["marked_cells"] for k in range(8,13))
+assert physical < 40000000//2 and 1+7*physical < 256000000//2
+Path("registration.json").write_text(json.dumps(dict(levels=marked, physical_oct_estimate=physical)))
+if model == "l":
+    Path("matched.json").write_text(json.dumps(dict(marked,box_mpc_h=100.)))
+    selected = [line.replace("  l/", "  ") for line in (seed/"products.sha256").read_text().splitlines()
+                if "  l/ics/level_" in line]
+    Path("selected_inputs.sha256").write_text("\n".join(selected)+"\n")
+    stage(Path.cwd(),seed/"l",primordial=True,levels=levels)
+else:
+    assert model == "q"
+for level in levels:
+    folder = Path(f"ic{level}")
+    fractions = {1:0.,2:.76,3:.24}
+    if model=="q":
+        folder.mkdir()
+        for key in ("deltab","velbx","velby","velbz","refmap"):
+            f = f"ic_{key}"
+            (folder/f).symlink_to((seed/"q/ics"/f"level_{level:03d}"/f).resolve(strict=True))
+        fractions[13] = level/128.
+        uniform_files(folder,fractions)
+    else:
+        uniform_files(folder,{1:0.})
+    uniform_files(folder,fractions,check=True)
