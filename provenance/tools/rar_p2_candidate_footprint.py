@@ -47,10 +47,13 @@ def overlap(first, second, component):
     common = np.zeros(len(xx), dtype=bool)
     common[inside] = sel2[iy[inside], ix[inside]]
     weights = image1[y, x]
-    return {"source_pixels": int(len(x)), "inside_other_cutout": int(inside.sum()),
+    covered_pixels = int(inside.sum())
+    covered_intensity = float(weights[inside].sum())
+    return {"source_pixels": int(len(x)), "inside_other_cutout": covered_pixels,
+            "source_fraction_covered": float(inside.mean()),
             "overlapping_pixels": int(common.sum()),
-            "fraction_of_source_pixels": float(common.mean()),
-            "fraction_of_source_intensity": float(weights[common].sum() / weights.sum())}
+            "overlap_fraction_of_covered_pixels": float(common.sum() / covered_pixels) if covered_pixels else None,
+            "overlap_fraction_of_covered_intensity": float(weights[common].sum() / covered_intensity) if covered_intensity else None}
 
 
 def main():
@@ -63,7 +66,7 @@ def main():
               '2aa71a5f31d4f4776167172896fd290b4de067f9d6a6283f6be53f07c72df5ab']
     hi = [read_map(p, h) for p, h in zip(paths, hashes)]
     results = {'definition': 'Native positive moment-zero pixels mapped to nearest other pixel; no beam dilation',
-               'limits': 'Two-dimensional selected moment-zero products only, no channel or line-of-sight separation information',
+               'limits': 'Two-dimensional selected moment-zero products only. Outside the other cutout, emission is unknown, not zero; no channel or line-of-sight separation information.',
                'directions': {}}
     for a, b in [(0, 1), (1, 0)]:
         results['directions'][f'{names[a]} -> {names[b]}'] = {
@@ -90,7 +93,7 @@ def main():
                        colors=[color], linewidths=.8, transform=ax.get_transform(hwcs))
         ax.text(.03, .97, name.replace('WALLABY ', ''), transform=ax.transAxes,
                 va='top', fontsize=10, color='black', bbox={'facecolor':'white', 'alpha':.8, 'edgecolor':'none'})
-        ax.text(.03, .03, 'blue: target H I\norange: other H I', transform=ax.transAxes,
+        ax.text(.03, .03, 'blue: target H I\nother H I: no contours in crop', transform=ax.transAxes,
                 va='bottom', fontsize=9, color='black', bbox={'facecolor':'white', 'alpha':.8, 'edgecolor':'none'})
         ax.set_xlabel('RA')
         ax.set_ylabel('Dec')
