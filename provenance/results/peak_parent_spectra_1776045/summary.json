@@ -1,0 +1,14 @@
+{
+  "q": {
+    "a": 0.02000715729523397,
+    "rms_speed_kms": 31.651017216942993,
+    "ic_velocity_rounding_bound_sq": 7.939646597557336e-15,
+    "ic_transverse_power": 6.190777507870112e-16
+  },
+  "l": {
+    "a": 0.02000715729523556,
+    "rms_speed_kms": 71.9987349052507,
+    "ic_velocity_rounding_bound_sq": 4.753258456963291e-12,
+    "ic_transverse_power": 3.705678128855873e-13
+  }
+}
