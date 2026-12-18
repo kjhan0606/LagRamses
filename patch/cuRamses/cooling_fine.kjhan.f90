@@ -731,8 +731,7 @@ subroutine enforce_eeos_after_sink
   do ilevel=levelmin,nlevelmax
      ncache=active(ilevel)%ngrid
      do igrid=1,ncache,nvector
-        if(cooling_failed)cycle
-     ngrid=MIN(nvector,ncache-igrid+1)
+        ngrid=MIN(nvector,ncache-igrid+1)
         do i=1,ngrid
            ind_grid(i)=active(ilevel)%igrid(igrid+i-1)
         end do
