@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_cloud_strip_v2/run/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. Budget 2 GiB free=182840666882048.
+/gpfs/kjhan/RAR_QUMOND/runs/peak_cloud_strip_v2/control/effective.nml identical schedule and zero outputs

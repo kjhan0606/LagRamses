@@ -1,0 +1,2 @@
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: grammar008: tasks 0-3: Exited with exit code 1
