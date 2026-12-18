@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VOTABLE xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="xmlns:http://www.ivoa.net/xml/VOTable-1.2.xsd" version="1.2">
+<RESOURCE type="results">
+<DESCRIPTION>DALServer SIAP Version 1.0 (generic)</DESCRIPTION>
+<INFO name="QUERY_STATUS" value="OK"/>
+<INFO name="INPUT:POS" value="190.10860000,1.20050000"/>
+<INFO name="INPUT:SIZE" value="0.03727040,0.03726222"/>
+<INFO name="INPUT:VERB" value="2"/>
+<INFO name="ServiceEngine" value="siapv1_ls_dr9: SIAP version 1.0 (generic) DALServer version 0.7"/>
+<INFO name="QUERY" value="SELECT * FROM (SELECT * FROM ivoa_ls_dr9.siav1 WHERE q3c_radial_query (s_ra,s_dec,190.1086,1.2005,4.0)) s  WHERE  (190.1086 BETWEEN spat_lolimit1 and spat_hilimit1) AND  (1.2005 BETWEEN spat_lolimit2 and spat_hilimit2)"/>
+<INFO name="TableRows" value="36"/>
+<TABLE>
+<FIELD ID="assoc_id" name="assoc_id" datatype="char" utype="im:Association.ID" arraysize="*">
+<DESCRIPTION>Association identifier</DESCRIPTION>
+</FIELD>
+<FIELD ID="access_url" name="access_url" datatype="char" ucd="VOX:Image_AccessReference" utype="im:Access.Reference" arraysize="*">
+<DESCRIPTION>URL used to access dataset</DESCRIPTION>
+</FIELD>
+<FIELD ID="access_format" name="access_format" datatype="char" ucd="VOX:Image_Format" utype="im:Access.Format" arraysize="*">
+<DESCRIPTION>Content or MIME type of dataset</DESCRIPTION>
+</FIELD>
+<FIELD ID="access_estsize" name="access_estsize" datatype="int" ucd="VOX:Image_FileSize" utype="im:Access.Size" unit="bytes">
+<DESCRIPTION>Estimated dataset size</DESCRIPTION>
+</FIELD>
+<FIELD ID="dataproduct_type" name="dataproduct_type" datatype="char" utype="im:Dataset.Type" arraysize="*">
+<DESCRIPTION>Dataset type</DESCRIPTION>
+</FIELD>
+<FIELD ID="dataproduct_subtype" name="dataproduct_subtype" datatype="char" utype="im:Dataset.Subtype" arraysize="*">
+<DESCRIPTION>Dataset subtype (external type)</DESCRIPTION>
+</FIELD>
+<FIELD ID="calib_level" name="calib_level" datatype="long" utype="im:Dataset.CalibLevel">
+<DESCRIPTION>Calibration level</DESCRIPTION>
+</FIELD>
+<FIELD ID="dataset_length" name="dataset_length" datatype="long" ucd="meta.number" utype="im:Dataset.Length">
+<DESCRIPTION>Number of pixels</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_nsubarrays" name="im_nsubarrays" datatype="int" ucd="meta.number" utype="im:Image.Nsubarrays">
+<DESCRIPTION>Number of image subarrays</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_naxes" name="im_naxes" datatype="int" ucd="VOX:Image_Naxes" utype="im:Image.Naxes">
+<DESCRIPTION>Number of image axes</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_naxis" name="im_naxis" datatype="int" ucd="VOX:Image_Naxis" utype="im:Image.Naxis" arraysize="*">
+<DESCRIPTION>Length of each axis of each subarray</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_pixtype" name="im_pixtype" datatype="char" utype="im:Image.Pixtype" arraysize="*">
+<DESCRIPTION>Pixel datatype</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_wcsaxes" name="im_wcsaxes" datatype="char" utype="im:Image.WCSAxes" arraysize="*">
+<DESCRIPTION>WCS axis coordinate types</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_scale" name="im_scale" datatype="double" ucd="VOX:Image_Scale" utype="im:Image.Scale" arraysize="*" unit="deg">
+<DESCRIPTION>Image spatial scale in arcsec per pixel</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_title" name="obs_title" datatype="char" ucd="VOX:Image_Title" utype="im:DataID.Title" arraysize="*">
+<DESCRIPTION>Dataset Title</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_id" name="obs_id" datatype="char" utype="im:DataID.ObservationID" arraysize="*">
+<DESCRIPTION>Unique observation ID shared by all obs datasets</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_creator_name" name="obs_creator_name" datatype="char" ucd="meta.curation" utype="im:DataID.Creator" arraysize="*">
+<DESCRIPTION>Dataset creator</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_collection" name="obs_collection" datatype="char" utype="im:DataID.Collection" arraysize="*">
+<DESCRIPTION>Data collection to which dataset belongs</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_creation_type" name="obs_creation_type" datatype="char" utype="im:DataID.CreationType" arraysize="*">
+<DESCRIPTION>Dataset creation type</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_creation_date" name="obs_creation_date" datatype="char" ucd="time.epoch;meta.dataset" utype="im:DataID.Date" arraysize="*">
+<DESCRIPTION>Data processing/creation date</DESCRIPTION>
+</FIELD>
+<FIELD ID="facility_name" name="facility_name" utype="im:Provenance.ObsConfig.Facility.name"/>
+<FIELD ID="instrument_name" name="instrument_name" datatype="char" ucd="INST_ID" utype="im:Provenance.ObsConfig.Instrument.name" arraysize="*">
+<DESCRIPTION>Instrument name</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_bandpass" name="obs_bandpass" datatype="char" ucd="VOX:BandPass_ID" utype="im:Provenance.ObsConfig.Bandpass" arraysize="*">
+<DESCRIPTION>Spectral bandpass name or names</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_datasource" name="obs_datasource" datatype="char" utype="im:Provenance.ObsConfig.DataSource" arraysize="*">
+<DESCRIPTION>Original source of the data</DESCRIPTION>
+</FIELD>
+<FIELD ID="proposal_id" name="proposal_id" datatype="char" utype="im:Provenance.Proposal.Identifier" arraysize="*">
+<DESCRIPTION>Proposal if any dataset is associated with</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_publisher_did" name="obs_publisher_did" datatype="char" ucd="meta.ref.url;meta.curation" utype="im:Curation.PublisherDID" arraysize="*">
+<DESCRIPTION>Publisher's ID for the dataset ID</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_release_date" name="obs_release_date" datatype="char" utype="im:Curation.ReleaseDate" arraysize="*">
+<DESCRIPTION>Dataset release date</DESCRIPTION>
+</FIELD>
+<FIELD ID="preview" name="preview" datatype="char" ucd="meta.ref.url" utype="im:Curation.Preview" arraysize="*">
+<DESCRIPTION>URL of preview graphic for dataset</DESCRIPTION>
+</FIELD>
+<FIELD ID="target_name" name="target_name" datatype="char" ucd="meta.id;src" utype="im:Target.Name" arraysize="*">
+<DESCRIPTION>Target name</DESCRIPTION>
+</FIELD>
+<FIELD ID="target_class" name="target_class" datatype="char" ucd="src.class" utype="im:Target.Class" arraysize="*">
+<DESCRIPTION>Object class of observed target</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_ra" name="s_ra" datatype="double" ucd="POS_EQ_RA_MAIN" utype="im:Char.SpatialAxis.Coverage.Location.Coord.Position2D.Value2.C1" unit="deg">
+<DESCRIPTION>Spatial position first coordinate</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_dec" name="s_dec" datatype="double" ucd="POS_EQ_DEC_MAIN" utype="im:Char.SpatialAxis.Coverage.Location.Coord.Position2D.Value2.C2" unit="deg">
+<DESCRIPTION>Spatial position second coordinate</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_fov" name="s_fov" datatype="double" ucd="pos.AngSize;instr.fov" utype="im:Char.SpatialAxis.Coverage.Bounds.Extent.Diameter" unit="deg">
+<DESCRIPTION>Diameter of field of view</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_region" name="s_region" datatype="char" utype="im:Char.SpatialAxis.Coverage.Support.Area" arraysize="*" unit="deg">
+<DESCRIPTION>Aperture region</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_calib_status" name="s_calib_status" datatype="char" ucd="meta.code.qual" utype="im:Char.SpatialAxis.CalibrationStatus" arraysize="*">
+<DESCRIPTION>Type of spatial coord calibration</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_resolution" name="s_resolution" datatype="double" ucd="pos.angResolution" utype="im:Char.SpatialAxis.Resolution.Refval.Value" unit="arcsec">
+<DESCRIPTION>Spatial resolution of data</DESCRIPTION>
+</FIELD>
+<FIELD ID="em_min" name="em_min" datatype="double" ucd="VOX:BandPass_LoLimit" utype="im:Char.SpectralAxis.Coverage.Bounds.Limits.LoLimit" unit="m">
+<DESCRIPTION>Start in spectral coordinate</DESCRIPTION>
+</FIELD>
+<FIELD ID="em_max" name="em_max" datatype="double" ucd="VOX:BandPass_HiLimit" utype="im:Char.SpectralAxis.Coverage.Bounds.Limits.HiLimit" unit="m">
+<DESCRIPTION>Stop in spectral coordinate</DESCRIPTION>
+</FIELD>
+<FIELD ID="em_resolution" name="em_resolution" datatype="double" ucd="spect.resolution;em.wl" utype="im:Char.SpectralAxis.Resolution.RefVal.value" unit="m">
+<DESCRIPTION>Spectral resolution FWHM</DESCRIPTION>
+</FIELD>
+<FIELD ID="em_res_power" name="em_res_power" datatype="double" ucd="spect.resolution" utype="im:Char.SpectralAxis.Resolution.ResolPower.RefVal">
+<DESCRIPTION>Spectral resolving power</DESCRIPTION>
+</FIELD>
+<FIELD ID="t_min" name="t_min" datatype="double" ucd="time.start;obs.exposure" utype="im:Char.TimeAxis.Coverage.Bounds.Limits.StartTime" unit="d">
+<DESCRIPTION>Start time</DESCRIPTION>
+</FIELD>
+<FIELD ID="t_max" name="t_max" datatype="double" ucd="time.stop;obs.exposure" utype="im:Char.TimeAxis.Coverage.Bounds.Limits.StopTime" unit="d">
+<DESCRIPTION>Stop time</DESCRIPTION>
+</FIELD>
+<FIELD ID="t_exptime" name="t_exptime" datatype="double" ucd="time.duration;obs.exposure" utype="im:Char.TimeAxis.Coverage.Support.Extent" unit="s">
+<DESCRIPTION>Effective exposure time</DESCRIPTION>
+</FIELD>
+<FIELD ID="t_resolution" name="t_resolution" datatype="double" ucd="time.resolution" utype="im:Char.TimeAxis.Resolution.RefVal.value" unit="s">
+<DESCRIPTION>Time resolution FWHM</DESCRIPTION>
+</FIELD>
+<FIELD ID="o_ucd" name="o_ucd" datatype="char" ucd="meta.ucd" utype="im:Char.ObservableAxis.UCD" arraysize="*">
+<DESCRIPTION>UCD for observable</DESCRIPTION>
+</FIELD>
+<FIELD ID="o_unit" name="o_unit" datatype="char" ucd="meta.unit" utype="im:Char.ObservableAxis.Unit" arraysize="*">
+<DESCRIPTION>Unit for observable</DESCRIPTION>
+</FIELD>
+<FIELD ID="pol_states" name="pol_states" datatype="char" ucd="meta.code;phys.polarization;meta.fits" utype="im:Char.PolAxis.StateList" arraysize="*">
+<DESCRIPTION>List of polarization states present</DESCRIPTION>
+</FIELD>
+<FIELD ID="object" name="object" datatype="char" arraysize="*"/>
+<FIELD ID="airmass" name="airmass" datatype="char" arraysize="*"/>
+<FIELD ID="project_code" name="project_code" datatype="char" arraysize="*"/>
+<FIELD ID="magzero" name="magzero" datatype="char" arraysize="*"/>
+<FIELD ID="prodtype" name="prodtype" datatype="char" arraysize="*"/>
+<FIELD ID="seeing" name="seeing" datatype="char" arraysize="*"/>
+<FIELD ID="fwhm" name="fwhm" datatype="char" arraysize="*"/>
+<FIELD ID="file_set_id" name="fileset_id" datatype="char" ucd="meta.id" arraysize="*"/>
+<FIELD ID="exptime" name="exptime" datatype="char" arraysize="*"/>
+<FIELD ID="photflag" name="photflag" datatype="char" arraysize="*"/>
+<FIELD ID="proctype" name="proctype" datatype="char" arraysize="*"/>
+<FIELD ID="date_obs" name="date_obs" datatype="char" arraysize="*"/>
+<FIELD ID="mjd_obs" name="mjd_obs" datatype="char" arraysize="*"/>
+<FIELD ID="elliptic" name="elliptic" datatype="char" arraysize="*"/>
+<GROUP ID="Association" name="Association" utype="im:Association">
+<DESCRIPTION>Association Metadata</DESCRIPTION>
+<FIELDref ref="assoc_id"/>
+<PARAM ID="assoc_type" datatype="char" name="assoc_type" utype="im:Association.Type" value="MultiFormat" arraysize="*">
+<DESCRIPTION>Type of association</DESCRIPTION>
+</PARAM>
+<PARAM ID="assoc_key" datatype="char" name="assoc_key" utype="im:Association.Key" value="@Format" arraysize="*">
+<DESCRIPTION>Key used to distinguish association elements</DESCRIPTION>
+</PARAM>
+</GROUP>
+<GROUP ID="Access" name="Access" utype="im:Access">
+<DESCRIPTION>Access Metadata</DESCRIPTION>
+<FIELDref ref="access_url"/>
+<FIELDref ref="access_format"/>
+<FIELDref ref="access_estsize"/>
+</GROUP>
+<GROUP ID="Dataset" name="Dataset" utype="im:Dataset">
+<DESCRIPTION>General Dataset Metadata</DESCRIPTION>
+<FIELDref ref="dataproduct_type"/>
+<FIELDref ref="dataproduct_subtype"/>
+<FIELDref ref="calib_level"/>
+<FIELDref ref="dataset_length"/>
+<PARAM ID="datamodel_name" datatype="char" name="datamodel_name" ucd="meta.id" utype="im:Dataset.DataModel.Name" value="Image-1.0" arraysize="*">
+<DESCRIPTION>Data model name and version</DESCRIPTION>
+</PARAM>
+<PARAM ID="datamodel_prefix" datatype="char" name="datamodel_prefix" ucd="meta.id" utype="im:Dataset.DataModel.Prefix" value="im" arraysize="*">
+<DESCRIPTION>Data model prefix</DESCRIPTION>
+</PARAM>
+</GROUP>
+<GROUP ID="Image" name="Image" utype="im:Image">
+<DESCRIPTION>Image-specific Dataset metadata</DESCRIPTION>
+<FIELDref ref="im_nsubarrays"/>
+<FIELDref ref="im_naxes"/>
+<FIELDref ref="im_naxis"/>
+<FIELDref ref="im_pixtype"/>
+<FIELDref ref="im_wcsaxes"/>
+<FIELDref ref="im_scale"/>
+</GROUP>
+<GROUP ID="DataID" name="DataID" utype="im:DataID">
+<DESCRIPTION>Dataset Identification Metadata</DESCRIPTION>
+<FIELDref ref="obs_title"/>
+<FIELDref ref="obs_id"/>
+<FIELDref ref="obs_creator_name"/>
+<FIELDref ref="obs_collection"/>
+<FIELDref ref="obs_creation_type"/>
+<FIELDref ref="obs_creation_date"/>
+</GROUP>
+<GROUP ID="Provenance" name="Provenance" utype="im:Provenance">
+<DESCRIPTION>Provenance Metadata</DESCRIPTION>
+<FIELDref ref="facility_name"/>
+<FIELDref ref="instrument_name"/>
+<FIELDref ref="obs_bandpass"/>
+<FIELDref ref="obs_datasource"/>
+<FIELDref ref="proposal_id"/>
+</GROUP>
+<GROUP ID="Curation" name="Curation" utype="im:Curation">
+<DESCRIPTION>Curation Metadata</DESCRIPTION>
+<FIELDref ref="obs_publisher_did"/>
+<FIELDref ref="obs_release_date"/>
+<FIELDref ref="preview"/>
+</GROUP>
+<GROUP ID="Target" name="Target" utype="im:Target">
+<DESCRIPTION>Target Metadata</DESCRIPTION>
+<FIELDref ref="target_name"/>
+<FIELDref ref="target_class"/>
+</GROUP>
+<GROUP ID="Char.SpatialAxis" name="Char.SpatialAxis" utype="im:Char.SpatialAxis">
+<DESCRIPTION>Spatial Axis Characterization</DESCRIPTION>
+<FIELDref ref="s_ra"/>
+<FIELDref ref="s_dec"/>
+<FIELDref ref="s_fov"/>
+<FIELDref ref="s_region"/>
+<FIELDref ref="s_calib_status"/>
+<FIELDref ref="s_resolution"/>
+</GROUP>
+<GROUP ID="Char.SpectralAxis" name="Char.SpectralAxis" utype="im:Char.SpectralAxis">
+<DESCRIPTION>Spectral Axis Characterization</DESCRIPTION>
+<FIELDref ref="em_min"/>
+<FIELDref ref="em_max"/>
+<FIELDref ref="em_resolution"/>
+<FIELDref ref="em_res_power"/>
+</GROUP>
+<GROUP ID="Char.TimeAxis" name="Char.TimeAxis" utype="im:Char.TimeAxis">
+<DESCRIPTION>Time Axis Characterization</DESCRIPTION>
+<FIELDref ref="t_min"/>
+<FIELDref ref="t_max"/>
+<FIELDref ref="t_exptime"/>
+<FIELDref ref="t_resolution"/>
+</GROUP>
+<GROUP ID="Char.ObservableAxis" name="Char.ObservableAxis" utype="im:Char.ObservableAxis">
+<DESCRIPTION>Observable Axis Characterization</DESCRIPTION>
+<FIELDref ref="o_ucd"/>
+<FIELDref ref="o_unit"/>
+</GROUP>
+<GROUP ID="Char.PolAxis" name="Char.PolAxis" utype="im:Char.PolAxis">
+<DESCRIPTION>Polarization Axis Characterization</DESCRIPTION>
+<FIELDref ref="pol_states"/>
+</GROUP>
+<DATA>
+<TABLEDATA>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-chi2-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>11278</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>g DECam SDSS c0001 4720.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-chi2-g.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-chi2-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>chi2</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-chi2-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>10943</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>r DECam SDSS c0002 6415.0 1480.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-chi2-r.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-chi2-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>chi2</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-chi2-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>11351</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>z DECam SDSS c0004 9260.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-chi2-z.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-chi2-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>chi2</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-depth-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>472</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>g DECam SDSS c0001 4720.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-depth-g.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-depth-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>psfdepth</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-depth-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>438</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>r DECam SDSS c0002 6415.0 1480.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-depth-r.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-depth-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>psfdepth</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-depth-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>489</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>z DECam SDSS c0004 9260.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-depth-z.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-depth-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>psfdepth</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-galdepth-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>472</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>g DECam SDSS c0001 4720.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-galdepth-g.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-galdepth-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>galdepth</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-galdepth-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>435</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>r DECam SDSS c0002 6415.0 1480.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-galdepth-r.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-galdepth-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>galdepth</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-galdepth-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>489</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>z DECam SDSS c0004 9260.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-galdepth-z.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-galdepth-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>galdepth</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-W1.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>272</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W1</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-image-W1.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-W1.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-W2.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>286</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W2</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-image-W2.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-W2.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-W3.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>376</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W3</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-image-W3.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-W3.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-W4.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>480</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W4</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-image-W4.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-W4.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>11950</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>g DECam SDSS c0001 4720.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-image-g.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>image</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>13632</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>r DECam SDSS c0002 6415.0 1480.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-image-r.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-image-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>image</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-W1.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>120</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W1</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-invvar-W1.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-W1.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-W2.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>118</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W2</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-invvar-W2.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-W2.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-W3.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>92</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W3</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-invvar-W3.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-W3.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-W4.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>98</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W4</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-invvar-W4.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-W4.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>10946</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>g DECam SDSS c0001 4720.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-invvar-g.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>wtmap</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>10940</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>r DECam SDSS c0002 6415.0 1480.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-invvar-r.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>wtmap</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>11098</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>z DECam SDSS c0004 9260.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-invvar-z.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-invvar-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>wtmap</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-maskbits.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>239</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD></TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-maskbits.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-maskbits.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-W1.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>258</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W1</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-model-W1.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-W1.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-W2.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>261</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W2</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-model-W2.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-W2.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-W3.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>329</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W3</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-model-W3.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-W3.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-W4.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>388</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>342 342</TD><TD></TD><TD> </TD><TD>2.7419</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>W4</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-model-W4.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-W4.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>3043</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>g DECam SDSS c0001 4720.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-model-g.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>model</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>3616</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>r DECam SDSS c0002 6415.0 1480.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-model-r.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>model</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>4277</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>z DECam SDSS c0004 9260.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-model-z.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-model-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>model</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-nexp-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>160</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>g DECam SDSS c0001 4720.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-nexp-g.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-nexp-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>expmap</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-nexp-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>140</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>r DECam SDSS c0002 6415.0 1480.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-nexp-r.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-nexp-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>expmap</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-nexp-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>177</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>z DECam SDSS c0004 9260.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-nexp-z.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-nexp-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>expmap</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-psfsize-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>374</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>g DECam SDSS c0001 4720.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-psfsize-g.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-psfsize-g.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>psfsize</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-psfsize-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>379</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>r DECam SDSS c0002 6415.0 1480.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-psfsize-r.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-psfsize-r.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>psfsize</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+<TR><TD>ls_dr9</TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-psfsize-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222</TD><TD>image/fits</TD><TD>376</TD><TD></TD><TD></TD><TD>3</TD><TD></TD><TD></TD><TD>2</TD><TD>3600 3600</TD><TD></TD><TD> </TD><TD>0.26193</TD><TD></TD><TD>ls_dr9</TD><TD></TD><TD>DECaLS DR9</TD><TD>archival</TD><TD></TD><TD></TD><TD>DECam</TD><TD>z DECam SDSS c0004 9260.0 1520.0</TD><TD></TD><TD></TD><TD>ivo://datalab.noirlab/vo#ivoa_ls_dr9.siav1:ivo://datalab.noao/ls_dr9/legacysurvey-1901p012-psfsize-z.fits.fz</TD><TD></TD><TD>https://datalab.noirlab.edu/svc/cutout?col=ls_dr9&amp;siaRef=legacysurvey-1901p012-psfsize-z.fits.fz&amp;extn=1&amp;POS=190.1086,1.2005&amp;SIZE=0.0372704,0.03726222&amp;preview=true</TD><TD></TD><TD></TD><TD>190.125</TD><TD>1.25</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>0</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD><TD>0</TD><TD>DECaLS DR9</TD><TD>0</TD><TD>psfsize</TD><TD>0</TD><TD>0</TD><TD></TD><TD>0</TD><TD></TD><TD>Stack</TD><TD></TD><TD></TD><TD>0</TD></TR>
+</TABLEDATA>
+</DATA>
+</TABLE>
+</RESOURCE>
+</VOTABLE>

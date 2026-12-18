@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VOTABLE xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="xmlns:http://www.ivoa.net/xml/VOTable-1.2.xsd" version="1.2">
+<RESOURCE type="results">
+<DESCRIPTION>DALServer SIAP Version 1.0 (generic)</DESCRIPTION>
+<INFO name="QUERY_STATUS" value="OK"/>
+<INFO name="INPUT:POS" value="198.38440100,-16.10107100"/>
+<INFO name="INPUT:SIZE" value="0.03878355,0.03726222"/>
+<INFO name="INPUT:VERB" value="2"/>
+<INFO name="ServiceEngine" value="siapv1_ls_dr9: SIAP version 1.0 (generic) DALServer version 0.7"/>
+<INFO name="QUERY" value="SELECT * FROM (SELECT * FROM ivoa_ls_dr9.siav1 WHERE q3c_radial_query (s_ra,s_dec,198.384401,-16.101071,4.0)) s  WHERE  (198.384401 BETWEEN spat_lolimit1 and spat_hilimit1) AND  (-16.101071 BETWEEN spat_lolimit2 and spat_hilimit2)"/>
+<INFO name="TableRows" value="0"/>
+<TABLE>
+<FIELD ID="assoc_id" name="assoc_id" datatype="char" utype="im:Association.ID" arraysize="*">
+<DESCRIPTION>Association identifier</DESCRIPTION>
+</FIELD>
+<FIELD ID="access_url" name="access_url" datatype="char" ucd="VOX:Image_AccessReference" utype="im:Access.Reference" arraysize="*">
+<DESCRIPTION>URL used to access dataset</DESCRIPTION>
+</FIELD>
+<FIELD ID="access_format" name="access_format" datatype="char" ucd="VOX:Image_Format" utype="im:Access.Format" arraysize="*">
+<DESCRIPTION>Content or MIME type of dataset</DESCRIPTION>
+</FIELD>
+<FIELD ID="access_estsize" name="access_estsize" datatype="int" ucd="VOX:Image_FileSize" utype="im:Access.Size" unit="bytes">
+<DESCRIPTION>Estimated dataset size</DESCRIPTION>
+</FIELD>
+<FIELD ID="dataproduct_type" name="dataproduct_type" datatype="char" utype="im:Dataset.Type" arraysize="*">
+<DESCRIPTION>Dataset type</DESCRIPTION>
+</FIELD>
+<FIELD ID="dataproduct_subtype" name="dataproduct_subtype" datatype="char" utype="im:Dataset.Subtype" arraysize="*">
+<DESCRIPTION>Dataset subtype (external type)</DESCRIPTION>
+</FIELD>
+<FIELD ID="calib_level" name="calib_level" datatype="long" utype="im:Dataset.CalibLevel">
+<DESCRIPTION>Calibration level</DESCRIPTION>
+</FIELD>
+<FIELD ID="dataset_length" name="dataset_length" datatype="long" ucd="meta.number" utype="im:Dataset.Length">
+<DESCRIPTION>Number of pixels</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_nsubarrays" name="im_nsubarrays" datatype="int" ucd="meta.number" utype="im:Image.Nsubarrays">
+<DESCRIPTION>Number of image subarrays</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_naxes" name="im_naxes" datatype="int" ucd="VOX:Image_Naxes" utype="im:Image.Naxes">
+<DESCRIPTION>Number of image axes</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_naxis" name="im_naxis" datatype="int" ucd="VOX:Image_Naxis" utype="im:Image.Naxis" arraysize="*">
+<DESCRIPTION>Length of each axis of each subarray</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_pixtype" name="im_pixtype" datatype="char" utype="im:Image.Pixtype" arraysize="*">
+<DESCRIPTION>Pixel datatype</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_wcsaxes" name="im_wcsaxes" datatype="char" utype="im:Image.WCSAxes" arraysize="*">
+<DESCRIPTION>WCS axis coordinate types</DESCRIPTION>
+</FIELD>
+<FIELD ID="im_scale" name="im_scale" datatype="double" ucd="VOX:Image_Scale" utype="im:Image.Scale" arraysize="*" unit="deg">
+<DESCRIPTION>Image spatial scale in arcsec per pixel</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_title" name="obs_title" datatype="char" ucd="VOX:Image_Title" utype="im:DataID.Title" arraysize="*">
+<DESCRIPTION>Dataset Title</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_id" name="obs_id" datatype="char" utype="im:DataID.ObservationID" arraysize="*">
+<DESCRIPTION>Unique observation ID shared by all obs datasets</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_creator_name" name="obs_creator_name" datatype="char" ucd="meta.curation" utype="im:DataID.Creator" arraysize="*">
+<DESCRIPTION>Dataset creator</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_collection" name="obs_collection" datatype="char" utype="im:DataID.Collection" arraysize="*">
+<DESCRIPTION>Data collection to which dataset belongs</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_creation_type" name="obs_creation_type" datatype="char" utype="im:DataID.CreationType" arraysize="*">
+<DESCRIPTION>Dataset creation type</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_creation_date" name="obs_creation_date" datatype="char" ucd="time.epoch;meta.dataset" utype="im:DataID.Date" arraysize="*">
+<DESCRIPTION>Data processing/creation date</DESCRIPTION>
+</FIELD>
+<FIELD ID="facility_name" name="facility_name" utype="im:Provenance.ObsConfig.Facility.name"/>
+<FIELD ID="instrument_name" name="instrument_name" datatype="char" ucd="INST_ID" utype="im:Provenance.ObsConfig.Instrument.name" arraysize="*">
+<DESCRIPTION>Instrument name</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_bandpass" name="obs_bandpass" datatype="char" ucd="VOX:BandPass_ID" utype="im:Provenance.ObsConfig.Bandpass" arraysize="*">
+<DESCRIPTION>Spectral bandpass name or names</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_datasource" name="obs_datasource" datatype="char" utype="im:Provenance.ObsConfig.DataSource" arraysize="*">
+<DESCRIPTION>Original source of the data</DESCRIPTION>
+</FIELD>
+<FIELD ID="proposal_id" name="proposal_id" datatype="char" utype="im:Provenance.Proposal.Identifier" arraysize="*">
+<DESCRIPTION>Proposal if any dataset is associated with</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_publisher_did" name="obs_publisher_did" datatype="char" ucd="meta.ref.url;meta.curation" utype="im:Curation.PublisherDID" arraysize="*">
+<DESCRIPTION>Publisher's ID for the dataset ID</DESCRIPTION>
+</FIELD>
+<FIELD ID="obs_release_date" name="obs_release_date" datatype="char" utype="im:Curation.ReleaseDate" arraysize="*">
+<DESCRIPTION>Dataset release date</DESCRIPTION>
+</FIELD>
+<FIELD ID="preview" name="preview" datatype="char" ucd="meta.ref.url" utype="im:Curation.Preview" arraysize="*">
+<DESCRIPTION>URL of preview graphic for dataset</DESCRIPTION>
+</FIELD>
+<FIELD ID="target_name" name="target_name" datatype="char" ucd="meta.id;src" utype="im:Target.Name" arraysize="*">
+<DESCRIPTION>Target name</DESCRIPTION>
+</FIELD>
+<FIELD ID="target_class" name="target_class" datatype="char" ucd="src.class" utype="im:Target.Class" arraysize="*">
+<DESCRIPTION>Object class of observed target</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_ra" name="s_ra" datatype="double" ucd="POS_EQ_RA_MAIN" utype="im:Char.SpatialAxis.Coverage.Location.Coord.Position2D.Value2.C1" unit="deg">
+<DESCRIPTION>Spatial position first coordinate</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_dec" name="s_dec" datatype="double" ucd="POS_EQ_DEC_MAIN" utype="im:Char.SpatialAxis.Coverage.Location.Coord.Position2D.Value2.C2" unit="deg">
+<DESCRIPTION>Spatial position second coordinate</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_fov" name="s_fov" datatype="double" ucd="pos.AngSize;instr.fov" utype="im:Char.SpatialAxis.Coverage.Bounds.Extent.Diameter" unit="deg">
+<DESCRIPTION>Diameter of field of view</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_region" name="s_region" datatype="char" utype="im:Char.SpatialAxis.Coverage.Support.Area" arraysize="*" unit="deg">
+<DESCRIPTION>Aperture region</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_calib_status" name="s_calib_status" datatype="char" ucd="meta.code.qual" utype="im:Char.SpatialAxis.CalibrationStatus" arraysize="*">
+<DESCRIPTION>Type of spatial coord calibration</DESCRIPTION>
+</FIELD>
+<FIELD ID="s_resolution" name="s_resolution" datatype="double" ucd="pos.angResolution" utype="im:Char.SpatialAxis.Resolution.Refval.Value" unit="arcsec">
+<DESCRIPTION>Spatial resolution of data</DESCRIPTION>
+</FIELD>
+<FIELD ID="em_min" name="em_min" datatype="double" ucd="VOX:BandPass_LoLimit" utype="im:Char.SpectralAxis.Coverage.Bounds.Limits.LoLimit" unit="m">
+<DESCRIPTION>Start in spectral coordinate</DESCRIPTION>
+</FIELD>
+<FIELD ID="em_max" name="em_max" datatype="double" ucd="VOX:BandPass_HiLimit" utype="im:Char.SpectralAxis.Coverage.Bounds.Limits.HiLimit" unit="m">
+<DESCRIPTION>Stop in spectral coordinate</DESCRIPTION>
+</FIELD>
+<FIELD ID="em_resolution" name="em_resolution" datatype="double" ucd="spect.resolution;em.wl" utype="im:Char.SpectralAxis.Resolution.RefVal.value" unit="m">
+<DESCRIPTION>Spectral resolution FWHM</DESCRIPTION>
+</FIELD>
+<FIELD ID="em_res_power" name="em_res_power" datatype="double" ucd="spect.resolution" utype="im:Char.SpectralAxis.Resolution.ResolPower.RefVal">
+<DESCRIPTION>Spectral resolving power</DESCRIPTION>
+</FIELD>
+<FIELD ID="t_min" name="t_min" datatype="double" ucd="time.start;obs.exposure" utype="im:Char.TimeAxis.Coverage.Bounds.Limits.StartTime" unit="d">
+<DESCRIPTION>Start time</DESCRIPTION>
+</FIELD>
+<FIELD ID="t_max" name="t_max" datatype="double" ucd="time.stop;obs.exposure" utype="im:Char.TimeAxis.Coverage.Bounds.Limits.StopTime" unit="d">
+<DESCRIPTION>Stop time</DESCRIPTION>
+</FIELD>
+<FIELD ID="t_exptime" name="t_exptime" datatype="double" ucd="time.duration;obs.exposure" utype="im:Char.TimeAxis.Coverage.Support.Extent" unit="s">
+<DESCRIPTION>Effective exposure time</DESCRIPTION>
+</FIELD>
+<FIELD ID="t_resolution" name="t_resolution" datatype="double" ucd="time.resolution" utype="im:Char.TimeAxis.Resolution.RefVal.value" unit="s">
+<DESCRIPTION>Time resolution FWHM</DESCRIPTION>
+</FIELD>
+<FIELD ID="o_ucd" name="o_ucd" datatype="char" ucd="meta.ucd" utype="im:Char.ObservableAxis.UCD" arraysize="*">
+<DESCRIPTION>UCD for observable</DESCRIPTION>
+</FIELD>
+<FIELD ID="o_unit" name="o_unit" datatype="char" ucd="meta.unit" utype="im:Char.ObservableAxis.Unit" arraysize="*">
+<DESCRIPTION>Unit for observable</DESCRIPTION>
+</FIELD>
+<FIELD ID="pol_states" name="pol_states" datatype="char" ucd="meta.code;phys.polarization;meta.fits" utype="im:Char.PolAxis.StateList" arraysize="*">
+<DESCRIPTION>List of polarization states present</DESCRIPTION>
+</FIELD>
+<FIELD ID="object" name="object" datatype="char" arraysize="*"/>
+<FIELD ID="airmass" name="airmass" datatype="char" arraysize="*"/>
+<FIELD ID="project_code" name="project_code" datatype="char" arraysize="*"/>
+<FIELD ID="magzero" name="magzero" datatype="char" arraysize="*"/>
+<FIELD ID="prodtype" name="prodtype" datatype="char" arraysize="*"/>
+<FIELD ID="seeing" name="seeing" datatype="char" arraysize="*"/>
+<FIELD ID="fwhm" name="fwhm" datatype="char" arraysize="*"/>
+<FIELD ID="file_set_id" name="fileset_id" datatype="char" ucd="meta.id" arraysize="*"/>
+<FIELD ID="exptime" name="exptime" datatype="char" arraysize="*"/>
+<FIELD ID="photflag" name="photflag" datatype="char" arraysize="*"/>
+<FIELD ID="proctype" name="proctype" datatype="char" arraysize="*"/>
+<FIELD ID="date_obs" name="date_obs" datatype="char" arraysize="*"/>
+<FIELD ID="mjd_obs" name="mjd_obs" datatype="char" arraysize="*"/>
+<FIELD ID="elliptic" name="elliptic" datatype="char" arraysize="*"/>
+<GROUP ID="Association" name="Association" utype="im:Association">
+<DESCRIPTION>Association Metadata</DESCRIPTION>
+<FIELDref ref="assoc_id"/>
+<PARAM ID="assoc_type" datatype="char" name="assoc_type" utype="im:Association.Type" value="MultiFormat" arraysize="*">
+<DESCRIPTION>Type of association</DESCRIPTION>
+</PARAM>
+<PARAM ID="assoc_key" datatype="char" name="assoc_key" utype="im:Association.Key" value="@Format" arraysize="*">
+<DESCRIPTION>Key used to distinguish association elements</DESCRIPTION>
+</PARAM>
+</GROUP>
+<GROUP ID="Access" name="Access" utype="im:Access">
+<DESCRIPTION>Access Metadata</DESCRIPTION>
+<FIELDref ref="access_url"/>
+<FIELDref ref="access_format"/>
+<FIELDref ref="access_estsize"/>
+</GROUP>
+<GROUP ID="Dataset" name="Dataset" utype="im:Dataset">
+<DESCRIPTION>General Dataset Metadata</DESCRIPTION>
+<FIELDref ref="dataproduct_type"/>
+<FIELDref ref="dataproduct_subtype"/>
+<FIELDref ref="calib_level"/>
+<FIELDref ref="dataset_length"/>
+<PARAM ID="datamodel_name" datatype="char" name="datamodel_name" ucd="meta.id" utype="im:Dataset.DataModel.Name" value="Image-1.0" arraysize="*">
+<DESCRIPTION>Data model name and version</DESCRIPTION>
+</PARAM>
+<PARAM ID="datamodel_prefix" datatype="char" name="datamodel_prefix" ucd="meta.id" utype="im:Dataset.DataModel.Prefix" value="im" arraysize="*">
+<DESCRIPTION>Data model prefix</DESCRIPTION>
+</PARAM>
+</GROUP>
+<GROUP ID="Image" name="Image" utype="im:Image">
+<DESCRIPTION>Image-specific Dataset metadata</DESCRIPTION>
+<FIELDref ref="im_nsubarrays"/>
+<FIELDref ref="im_naxes"/>
+<FIELDref ref="im_naxis"/>
+<FIELDref ref="im_pixtype"/>
+<FIELDref ref="im_wcsaxes"/>
+<FIELDref ref="im_scale"/>
+</GROUP>
+<GROUP ID="DataID" name="DataID" utype="im:DataID">
+<DESCRIPTION>Dataset Identification Metadata</DESCRIPTION>
+<FIELDref ref="obs_title"/>
+<FIELDref ref="obs_id"/>
+<FIELDref ref="obs_creator_name"/>
+<FIELDref ref="obs_collection"/>
+<FIELDref ref="obs_creation_type"/>
+<FIELDref ref="obs_creation_date"/>
+</GROUP>
+<GROUP ID="Provenance" name="Provenance" utype="im:Provenance">
+<DESCRIPTION>Provenance Metadata</DESCRIPTION>
+<FIELDref ref="facility_name"/>
+<FIELDref ref="instrument_name"/>
+<FIELDref ref="obs_bandpass"/>
+<FIELDref ref="obs_datasource"/>
+<FIELDref ref="proposal_id"/>
+</GROUP>
+<GROUP ID="Curation" name="Curation" utype="im:Curation">
+<DESCRIPTION>Curation Metadata</DESCRIPTION>
+<FIELDref ref="obs_publisher_did"/>
+<FIELDref ref="obs_release_date"/>
+<FIELDref ref="preview"/>
+</GROUP>
+<GROUP ID="Target" name="Target" utype="im:Target">
+<DESCRIPTION>Target Metadata</DESCRIPTION>
+<FIELDref ref="target_name"/>
+<FIELDref ref="target_class"/>
+</GROUP>
+<GROUP ID="Char.SpatialAxis" name="Char.SpatialAxis" utype="im:Char.SpatialAxis">
+<DESCRIPTION>Spatial Axis Characterization</DESCRIPTION>
+<FIELDref ref="s_ra"/>
+<FIELDref ref="s_dec"/>
+<FIELDref ref="s_fov"/>
+<FIELDref ref="s_region"/>
+<FIELDref ref="s_calib_status"/>
+<FIELDref ref="s_resolution"/>
+</GROUP>
+<GROUP ID="Char.SpectralAxis" name="Char.SpectralAxis" utype="im:Char.SpectralAxis">
+<DESCRIPTION>Spectral Axis Characterization</DESCRIPTION>
+<FIELDref ref="em_min"/>
+<FIELDref ref="em_max"/>
+<FIELDref ref="em_resolution"/>
+<FIELDref ref="em_res_power"/>
+</GROUP>
+<GROUP ID="Char.TimeAxis" name="Char.TimeAxis" utype="im:Char.TimeAxis">
+<DESCRIPTION>Time Axis Characterization</DESCRIPTION>
+<FIELDref ref="t_min"/>
+<FIELDref ref="t_max"/>
+<FIELDref ref="t_exptime"/>
+<FIELDref ref="t_resolution"/>
+</GROUP>
+<GROUP ID="Char.ObservableAxis" name="Char.ObservableAxis" utype="im:Char.ObservableAxis">
+<DESCRIPTION>Observable Axis Characterization</DESCRIPTION>
+<FIELDref ref="o_ucd"/>
+<FIELDref ref="o_unit"/>
+</GROUP>
+<GROUP ID="Char.PolAxis" name="Char.PolAxis" utype="im:Char.PolAxis">
+<DESCRIPTION>Polarization Axis Characterization</DESCRIPTION>
+<FIELDref ref="pol_states"/>
+</GROUP>
+<DATA>
+<TABLEDATA>
+</TABLEDATA>
+</DATA>
+</TABLE>
+</RESOURCE>
+</VOTABLE>

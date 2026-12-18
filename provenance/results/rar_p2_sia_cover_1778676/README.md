@@ -1,0 +1,7 @@
+# DR9 image metadata cross-check at three candidate positions
+
+Grammar 1778676 completed with exit 0:0 from revision 35a7dae0. It queried the [NOIRLab DR9 Simple Image Access service](https://datalab.noirlab.edu/data/legacy-surveys) for the three fixed coordinates from the [DR10 coverage audit](../rar_p2_partial_cover_1778589/) and a published survey documentation control position. The search field is approximately 134 arcsec on a side. Only optical image metadata were requested. No kinematic data were opened.
+
+The service returned a successful VOTable with zero rows for each target. The control returned 36 rows, including eight r-band metadata entries. This provides a successful-service and positive-location check for the specified SIA collection and field; it is evidence that this particular DR9 metadata service reports no overlapping images there. It does not establish absence of images in all surveys or services, distinguish r-band from full DR9 footprint absence, or determine the cause of the Legacy viewer's HTTP 500 responses recorded in [job 1778639](../rar_p2_dr9_r_1778639/). Metadata row counts do not certify valid image pixels, PSF, masking or usable galaxy photometry.
+
+The inputs and the four returned VOTables are retained with checksums. `metadata.sha256` verifies the VOTables; `archived.sha256` verifies this compact result and source inventory. The target sample remains provisional.
