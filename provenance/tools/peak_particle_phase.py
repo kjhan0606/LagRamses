@@ -12,13 +12,13 @@ radii=(2,4,8,16)
 bits=np.indices((2,)*3).reshape(3,-1).T
 
 
-def read(branch="l",level=14):
+def read(branch="l",level=14,*,epoch=.01007596192292711):
     path=Path(branch,'output_00001/data_00001.h5')
     with h5py.File(path) as h:
         def attr(k):
             return np.asarray(h['header'].attrs[k]).item()
         a,box,h0,om,ob=[attr(k) for k in ('aexp','boxlen_ini','h0','omega_m','omega_b')]
-        np.testing.assert_allclose([a,box,h0,om,ob],[.01007596192292711,100,67.36,.315,.0493017],rtol=1e-7,atol=0)
+        np.testing.assert_allclose([a,box,h0,om,ob],[epoch,100,67.36,.315,.0493017],rtol=1e-7,atol=0)
         u=physical_units(path,a,box,h0,om)
         factor=1.5*om*a*u.box_kpc*M_PER_KPC/u.time_seconds**2/N
         particles=h['particles']

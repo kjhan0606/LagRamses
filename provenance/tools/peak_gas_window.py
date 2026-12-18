@@ -23,8 +23,10 @@ def gas(b,k,epoch):
             return np.asarray(f['header'].attrs[key]).item()
         a,box,h0,om,ob=[attr(t) for t in ('aexp','boxlen_ini','h0','omega_m','omega_b')]
         np.testing.assert_allclose(a,epoch,rtol=1e-11,atol=0)
-        np.testing.assert_allclose([box,h0,om,ob],[100,67.36,.0493017,.0493017],rtol=1e-7,atol=0)
-        assert attr('nstep_coarse')==(8 if early else 160) and attr('nlevelmax')==k
+        lcdm=b=='l'
+        np.testing.assert_allclose([box,h0,om,ob],[100,67.36,.315 if lcdm else .0493017,.0493017],rtol=1e-7,atol=0)
+        step=json.loads(Path(f'l{k}/summary.json').read_text())['steps'] if lcdm else (8 if early else 160)
+        assert attr('nstep_coarse')==step and attr('nlevelmax')==k+int(lcdm)
         assert file.with_name(f'info_{dump:05d}.txt').is_file()
         u=physical_units(file,a,box,h0,om)
         unit=1.5*om*a*u.box_kpc*M_PER_KPC/u.time_seconds**2/16384
@@ -76,25 +78,26 @@ def window(rho,unit,dx,k):
 def compare(u,v):
     return dict(relative=norm(u-v)/norm(v),ratio=norm(u)/norm(v),
         median_angle=np.median(np.degrees(np.arctan2(norm(np.cross(u,v),axis=1),(u*v).sum(axis=1)))))
-out={}
-archive={}
-for k in (13,14):
-    stored={}
-    direct={}
-    for b in 'nq':
-        src=Path('early' if early else b)
-        meta=json.loads((src/'summary.json').read_text())
-        stored[b]=np.load(src/'vectors.npz',allow_pickle=False)
-        np.testing.assert_array_equal(stored[b]['centres'],centres)
-        rho,unit,dx=gas(b,k,meta['epoch'])
-        np.testing.assert_allclose(dx,meta['dx14_pc'][f'{b}{k}'],rtol=1e-10)
-        direct[b],errors=window(rho,unit,dx,k)
-        archive[f'{b}{k}']=direct[b]
-    for j,r in enumerate(radii):
-        gn,gq=[stored[b][f'{b}{k}_{r}'] for b in 'nq']
-        dn,dq=[direct[b][:,j] for b in 'nq']
-        out.setdefault(r,{})[k]=dict(linear_density_error=errors[j],
-            reconstruction=compare(dn,gn),gas_change=compare(dq,dn),same_gas=compare(gq,dq),
-            gas_change_over_gap=norm(dq-dn)/norm(gq-gn))
-np.savez_compressed('direct.npz',centres=centres,radii=radii,**archive)
-print(json.dumps(dict(epoch=meta['epoch'],inner_pc=out),indent=2,allow_nan=False))
+if __name__=='__main__':
+    out={}
+    archive={}
+    for k in (13,14):
+        stored={}
+        direct={}
+        for b in 'nq':
+            src=Path('early' if early else b)
+            meta=json.loads((src/'summary.json').read_text())
+            stored[b]=np.load(src/'vectors.npz',allow_pickle=False)
+            np.testing.assert_array_equal(stored[b]['centres'],centres)
+            rho,unit,dx=gas(b,k,meta['epoch'])
+            np.testing.assert_allclose(dx,meta['dx14_pc'][f'{b}{k}'],rtol=1e-10)
+            direct[b],errors=window(rho,unit,dx,k)
+            archive[f'{b}{k}']=direct[b]
+        for j,r in enumerate(radii):
+            gn,gq=[stored[b][f'{b}{k}_{r}'] for b in 'nq']
+            dn,dq=[direct[b][:,j] for b in 'nq']
+            out.setdefault(r,{})[k]=dict(linear_density_error=errors[j],
+                reconstruction=compare(dn,gn),gas_change=compare(dq,dn),same_gas=compare(gq,dq),
+                gas_change_over_gap=norm(dq-dn)/norm(gq-gn))
+    np.savez_compressed('direct.npz',centres=centres,radii=radii,**archive)
+    print(json.dumps(dict(epoch=meta['epoch'],inner_pc=out),indent=2,allow_nan=False))
