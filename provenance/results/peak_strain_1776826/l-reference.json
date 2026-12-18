@@ -1,0 +1,49 @@
+{
+  "mode": "lcdm",
+  "aexp": 0.020007157295234255,
+  "level": 8,
+  "H_kms_kpc": 13.359280219300816,
+  "cell_kpc": 11.580931884709402,
+  "4": {
+    "rms_radius_cells": 2.062911168928669,
+    "cells": 251,
+    "gravity": null,
+    "pressure": 1.1092075137208313,
+    "peculiar_v2": 287.0327319298206,
+    "rotation_v2": 0.004635767682509711,
+    "inward_speed": 13.292222913400941,
+    "rotation_fraction": 1.6150658676945438e-05,
+    "contraction_fraction": 0.6155506683563182,
+    "weighted_mass_msun": 54081382650.59649,
+    "hubble_speed": 319.1589987806689,
+    "net_inward_speed": -305.86677586726796
+  },
+  "8": {
+    "rms_radius_cells": 4.135322278292644,
+    "cells": 2103,
+    "gravity": null,
+    "pressure": 0.7410389018690573,
+    "peculiar_v2": 414.30724782290685,
+    "rotation_v2": 0.0048069677301378665,
+    "inward_speed": 8.4118125841571,
+    "rotation_fraction": 1.1602422490548792e-05,
+    "contraction_fraction": 0.17078772172778667,
+    "weighted_mass_msun": 404367994641.5312,
+    "hubble_speed": 639.787761031271,
+    "net_inward_speed": -631.3759484471138
+  },
+  "16": {
+    "rms_radius_cells": 8.33341306636322,
+    "cells": 17071,
+    "gravity": null,
+    "pressure": 0.06008701748614846,
+    "peculiar_v2": 634.034530012096,
+    "rotation_v2": 0.013966665030337694,
+    "inward_speed": 0.06122044432938078,
+    "rotation_fraction": 2.2028240370554017e-05,
+    "contraction_fraction": 5.911259760277265e-06,
+    "weighted_mass_msun": 3146196925396.3545,
+    "hubble_speed": 1289.2866211333194,
+    "net_inward_speed": -1289.22540068899
+  }
+}

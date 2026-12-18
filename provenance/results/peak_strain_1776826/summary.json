@@ -1,0 +1,202 @@
+{
+  "q": {
+    "H": 5.285529201321099,
+    "dx": 11.580931884709237,
+    "q_2": {
+      "n": 54,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        54,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.9785497776320131,
+      "min_eigen": 0.9554805187490535,
+      "median_rate": 0.9986375860146225,
+      "min_index": 0,
+      "max_index": 29
+    },
+    "l_2": {
+      "n": 13610,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        13610,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.9191455500151295,
+      "min_eigen": 0.8213852751558635,
+      "median_rate": 0.9997701514728312,
+      "min_index": 613,
+      "max_index": 7602
+    },
+    "random_2": {
+      "n": 8192,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        8192,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.945734736173324,
+      "min_eigen": 0.8930055247452712,
+      "median_rate": 0.9998115846618822,
+      "min_index": 850,
+      "max_index": 3075
+    },
+    "q_4": {
+      "n": 54,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        54,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.9785728574672826,
+      "min_eigen": 0.9558721468270418,
+      "median_rate": 0.998639739036457,
+      "min_index": 0,
+      "max_index": 29
+    },
+    "l_4": {
+      "n": 13610,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        13610,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.9415460510705664,
+      "min_eigen": 0.872319064087291,
+      "median_rate": 0.9997684069356068,
+      "min_index": 613,
+      "max_index": 7602
+    },
+    "random_4": {
+      "n": 8192,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        8192,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.9505405341773219,
+      "min_eigen": 0.9049908947802004,
+      "median_rate": 0.9998143835415149,
+      "min_index": 850,
+      "max_index": 3075
+    }
+  },
+  "l": {
+    "H": 13.359280219300816,
+    "dx": 11.580931884709402,
+    "q_2": {
+      "n": 54,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        54,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.9045336141651394,
+      "min_eigen": 0.8556093611954846,
+      "median_rate": 1.0047489244660126,
+      "min_index": 2,
+      "max_index": 34
+    },
+    "l_2": {
+      "n": 13610,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        13610,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.8179666184171965,
+      "min_eigen": 0.7430567828059599,
+      "median_rate": 0.9289824956725512,
+      "min_index": 9117,
+      "max_index": 5434
+    },
+    "random_2": {
+      "n": 8192,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        8192,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.8507923364685881,
+      "min_eigen": 0.8014561769994943,
+      "median_rate": 1.0008232872345941,
+      "min_index": 5812,
+      "max_index": 2775
+    },
+    "q_4": {
+      "n": 54,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        54,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.9256447973171154,
+      "min_eigen": 0.8861683362588949,
+      "median_rate": 1.006166063325212,
+      "min_index": 2,
+      "max_index": 34
+    },
+    "l_4": {
+      "n": 13610,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        13610,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.8614212582418631,
+      "min_eigen": 0.8047762230771575,
+      "median_rate": 0.9531071544736615,
+      "min_index": 9117,
+      "max_index": 7204
+    },
+    "random_4": {
+      "n": 8192,
+      "n_inward": 0,
+      "n_compressive": 0,
+      "axes": [
+        8192,
+        0,
+        0,
+        0
+      ],
+      "min_rate": 0.8949373039401756,
+      "min_eigen": 0.8595649697395239,
+      "median_rate": 1.0006171045980423,
+      "min_index": 5812,
+      "max_index": 7000
+    }
+  }
+}
