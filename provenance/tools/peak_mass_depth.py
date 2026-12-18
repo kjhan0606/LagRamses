@@ -7,14 +7,14 @@ from peak_mass_weights import weights
 from qumond_peak_zoom_registration import cube, FIELDS
 from ramses_snapshot_units import M_PER_KPC
 
-def read(name):
+def read(name, delimiter=","):
     with open(name) as f:
-        return list(csv.DictReader(f))
+        return list(csv.DictReader(f, delimiter=delimiter))
 
 radii={float(r["mass_msun"]):float(r["R_Mpc_h"]) for r in read("mass.csv")}
 reference={(r["model"],float(r["mass_msun"]),int(r["quadrature"]),r["field"]):float(r["value"])
            for r in read("apertures.csv") if r["level"]=="13" and r["window"]=="difference"}
-masses={r["name"]:float(r["baryon_msun"]) for r in read("budget.tsv") if float(r["ml"])==.5}
+masses={r["name"]:float(r["baryon_msun"]) for r in read("budget.tsv", delimiter="\t") if float(r["ml"])==.5}
 assert set(masses)=={"NGC2403","NGC7793","DDO154"}
 masses.update({"M8":1e8,"M9":1e9,"M10":1e10})
 fields=["delta","velocity_kms","compression_Myr"]
