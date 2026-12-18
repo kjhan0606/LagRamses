@@ -1,0 +1,10 @@
+default_constant 33 identical
+default_qconstant 33 identical
+default_weak 33 identical
+default_qweak 33 identical
+zero_constant 33 identical
+zero_qconstant 33 identical
+zero_weak 33 identical
+zero_qweak 33 identical
+mismatch_qconstant rejected
+invalid_qconstant rejected

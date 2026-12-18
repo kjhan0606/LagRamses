@@ -1,0 +1,12 @@
+Fixed L3-L5 periodic gas only. No stars, radiation, dust, sinks, metals or cooling.
+32 steps, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps/backup bytes. free_bytes=183942158221312
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/default_constant/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/default_qconstant/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/default_weak/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/default_qweak/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/zero_constant/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/zero_qconstant/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/zero_weak/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/zero_qweak/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/mismatch_qconstant/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_flux_control_1776240/invalid_qconstant/effective.nml
