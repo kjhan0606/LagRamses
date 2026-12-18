@@ -4,6 +4,7 @@ module snrt_moment_live
   use snrt_moment_transport
   use snrt_spectral_contract, only: snrt_band_enabled
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+!$ use omp_lib, only: omp_in_parallel, omp_get_max_threads
   implicit none
   private
   integer,parameter :: slab_size=128
@@ -254,8 +255,8 @@ contains
     integer,intent(out) :: ierr
     logical,optional,intent(in) :: validate_only,reserve_only,prevalidated
     real(mn_dp) :: angular(mn_live_basis%nq)
-    integer :: block,offset,g,status
-    logical :: trusted,check_only
+    integer :: block,offset,g,status,band_status(size(energy,2))
+    logical :: trusted,check_only,parallel_check
     ierr=mn_bad_input
     if(size(energy,1)/=mn_live_basis%nm.or.size(energy,2)<1)return
     if(mn_live_basis%nm<1)return
@@ -267,10 +268,27 @@ contains
     if(present(validate_only))check_only=validate_only
     ierr=mn_ok
     if(.not.trusted.and..not.all(energy==0d0))then
-    do g=1,size(energy,2)
-       call mn_reconstruct(mn_live_basis,energy(:,g),angular,ierr)
-       if(ierr/=mn_ok)return
-    enddo
+       ! Checkpoint reads validate one cell at a time. Its IR bands are
+       ! independent, while live level validation already parallelizes cells.
+       parallel_check=.false.
+!$     parallel_check=check_only.and..not.omp_in_parallel().and.omp_get_max_threads()>1
+       if(parallel_check)then
+!$omp parallel do schedule(dynamic,1) private(angular)
+          do g=1,size(energy,2)
+             call mn_reconstruct(mn_live_basis,energy(:,g),angular,band_status(g))
+          enddo
+!$omp end parallel do
+          ! Return the first rejected band in the same order as serial validation.
+          do g=1,size(energy,2)
+             ierr=band_status(g)
+             if(ierr/=mn_ok)return
+          enddo
+       else
+          do g=1,size(energy,2)
+             call mn_reconstruct(mn_live_basis,energy(:,g),angular,ierr)
+             if(ierr/=mn_ok)return
+          enddo
+       endif
     endif
     if(check_only)return
     call location(slot,block,offset,ierr)

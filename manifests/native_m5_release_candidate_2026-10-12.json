@@ -3353,6 +3353,36 @@
                       "sha256": "42a10501f9e7efc056774713d2a2b35505c573542b6645c9377936c1463c1f2c"
                     }
                   },
+                  "ir_restart_band_validation_openmp": {
+                    "status": "NATIVE_IR_BAND_VALIDATION_OPENMP_PASS",
+                    "job": 1781011,
+                    "slurm_state": "COMPLETED",
+                    "exit_code": "0:0",
+                    "elapsed": "00:00:14",
+                    "baseline_commit": "daab351719e2a109dc1e7d64ad992f2cad674a63",
+                    "observed_live_restart_job": 498988,
+                    "scope": "The live dusty H II restart was sampled inside mn_live_ir_write -> mn_reconstruct while one CPU core per rank validated IR bands. Parallelize independent bands only for validate-only calls outside an existing OpenMP team; keep identical closure tolerance and first rejected band order. Actual checkpoint moments from sixteen level 4/5/6 cells, 136 bands each (77 nonzero), validated with oneAPI 2025.3.0 at six threads. Test also rejects a negative final band, accepts a vacuum cell and checks calls from an existing OpenMP region.",
+                    "baseline_validation_seconds": 3.69268,
+                    "candidate_validation_seconds": 0.665956,
+                    "speedup": 5.544930896335494,
+                    "qualification": "Kernel validation timing only; current H II job was compiled before this change. Full restart wall time improvement remains unmeasured.",
+                    "sample_selection": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-ir-restart-openmp-t0y8_51v/samples.json",
+                      "sha256": "ed0a7a8c94c8d76b7d3c080fd402fcf0c0f8e30483ed8d20925ee14b8faf2a1a"
+                    },
+                    "run_log": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-ir-restart-openmp-t0y8_51v/slurm-1781011.out",
+                      "sha256": "46f01fa105b9ca5ee75f84ece76afff7e6874e49d014ad8f623d32e74d8e5848"
+                    },
+                    "launch_inventory": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-ir-restart-openmp-t0y8_51v/launch.sha256",
+                      "sha256": "62fe50ca9ee48b9af90808ae0258c8c33e030050998e072a1c9b5d3eca2c1d6f"
+                    },
+                    "binary_inventory": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-ir-restart-openmp-t0y8_51v/binaries.sha256",
+                      "sha256": "12f4911dd3f7a043e96478ddf57f89538f95766cac67194497278e61e7c198fe"
+                    }
+                  },
                   "private_gpu_staging_buffer_lifetime": {
                     "status": "INTEL_OPENMP_PRIVATE_GPU_STAGING_LIFETIME_REGRESSION_PASS",
                     "job": 1778952,
