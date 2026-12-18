@@ -1,0 +1,119 @@
+{
+  "steps": [
+    28,
+    56,
+    111
+  ],
+  "a": 0.020007157295234255,
+  "all": {
+    "first": {
+      "cells": 16777216,
+      "mean_density_ratio": 1.0,
+      "rms_relative_density_change": 8.20708570603006e-05,
+      "rms_speed_difference_kms": 0.01657963215043263,
+      "mass_weighted_T_over_mu_K": [
+        203.44933663039677,
+        203.61889043827068
+      ],
+      "abs_change_K_p50_p99_max": [
+        0.33301382016134085,
+        6.650944308630787,
+        509.433002464404
+      ],
+      "ratio_p01_p50_p99": [
+        0.9857306606997206,
+        1.0000014746393737,
+        1.009754714621831
+      ],
+      "cells_over_10pct": 87636,
+      "reference_mass_fraction_over_10pct": 0.004517657842325962
+    },
+    "second": {
+      "cells": 16777216,
+      "mean_density_ratio": 1.0,
+      "rms_relative_density_change": 3.905811081841823e-05,
+      "rms_speed_difference_kms": 0.0035920467638095913,
+      "mass_weighted_T_over_mu_K": [
+        203.61889043827068,
+        203.7581857331883
+      ],
+      "abs_change_K_p50_p99_max": [
+        0.16184033157676225,
+        2.53705621046424,
+        255.81355372093515
+      ],
+      "ratio_p01_p50_p99": [
+        0.9945476446016368,
+        0.999946828659706,
+        1.004790889278981
+      ],
+      "cells_over_10pct": 25474,
+      "reference_mass_fraction_over_10pct": 0.0012703994393826663
+    },
+    "temperature_change_decreased": 16353187,
+    "rms_change_K": [
+      4.471669494422071,
+      1.4738270848640018
+    ]
+  },
+  "dense": {
+    "first": {
+      "cells": 167773,
+      "mean_density_ratio": 1.0000501164930125,
+      "rms_relative_density_change": 0.00011745299439216734,
+      "rms_speed_difference_kms": 0.018778142824696527,
+      "mass_weighted_T_over_mu_K": [
+        625.7381629874127,
+        629.9348684679538
+      ],
+      "abs_change_K_p50_p99_max": [
+        3.1506032375779114,
+        17.078813815493213,
+        202.35830627518487
+      ],
+      "ratio_p01_p50_p99": [
+        0.9996304414624279,
+        1.0058474563275603,
+        1.015350221725921
+      ],
+      "cells_over_10pct": 19,
+      "reference_mass_fraction_over_10pct": 0.0001078155317283748
+    },
+    "second": {
+      "cells": 167773,
+      "mean_density_ratio": 1.0000199484001246,
+      "rms_relative_density_change": 5.607669299646059e-05,
+      "rms_speed_difference_kms": 0.0026471995546482213,
+      "mass_weighted_T_over_mu_K": [
+        629.9348684679538,
+        631.952830870943
+      ],
+      "abs_change_K_p50_p99_max": [
+        1.498798277485207,
+        8.297891314293354,
+        24.21316232260051
+      ],
+      "ratio_p01_p50_p99": [
+        0.9997492419189511,
+        1.0027682451154356,
+        1.007573398159524
+      ],
+      "cells_over_10pct": 0,
+      "reference_mass_fraction_over_10pct": 0.0
+    },
+    "temperature_change_decreased": 167228,
+    "rms_change_K": [
+      5.588995292866123,
+      2.646677297052984
+    ]
+  },
+  "dense_exits": [
+    74,
+    30
+  ],
+  "sensitive_T_over_mu_K": [
+    486.48409234575206,
+    309.40904482629605,
+    241.34205184566406
+  ]
+}

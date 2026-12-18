@@ -1,0 +1,394 @@
+{
+  "q/ics/level_008/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.589356121918033e-08
+  },
+  "q/ics/level_008/ic_velbx": {
+    "factor": 1.019322425140987,
+    "error": 3.630115734738246e-08
+  },
+  "q/ics/level_008/ic_velby": {
+    "factor": 1.019322425140987,
+    "error": 3.6396546378801484e-08
+  },
+  "q/ics/level_008/ic_velbz": {
+    "factor": 1.019322425140987,
+    "error": 3.667271479789674e-08
+  },
+  "l/ics/level_008/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.577668973426312e-08
+  },
+  "l/ics/level_008/ic_velbx": {
+    "factor": 1.0341346030689242,
+    "error": 3.586866916815903e-08
+  },
+  "l/ics/level_008/ic_velby": {
+    "factor": 1.0341346030689242,
+    "error": 3.5647140462436254e-08
+  },
+  "l/ics/level_008/ic_velbz": {
+    "factor": 1.0341346030689242,
+    "error": 3.5763242953509606e-08
+  },
+  "l/ics/level_008/ic_poscx": {
+    "factor": 1.0193224251409871,
+    "error": 3.5865575664218804e-08
+  },
+  "l/ics/level_008/ic_poscy": {
+    "factor": 1.0193224251409871,
+    "error": 3.566937996965671e-08
+  },
+  "l/ics/level_008/ic_poscz": {
+    "factor": 1.0193224251409871,
+    "error": 3.576099258253038e-08
+  },
+  "l/ics/level_008/ic_velcx": {
+    "factor": 1.0341346030689242,
+    "error": 3.592729111833569e-08
+  },
+  "l/ics/level_008/ic_velcy": {
+    "factor": 1.0341346030689242,
+    "error": 3.5650627536813e-08
+  },
+  "l/ics/level_008/ic_velcz": {
+    "factor": 1.0341346030689242,
+    "error": 3.579298603540516e-08
+  },
+  "q/ics/level_009/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.5430771831575586e-08
+  },
+  "q/ics/level_009/ic_velbx": {
+    "factor": 1.019322425140987,
+    "error": 3.294350215350474e-08
+  },
+  "q/ics/level_009/ic_velby": {
+    "factor": 1.019322425140987,
+    "error": 3.741383493606965e-08
+  },
+  "q/ics/level_009/ic_velbz": {
+    "factor": 1.019322425140987,
+    "error": 3.9269938385192276e-08
+  },
+  "l/ics/level_009/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.564695932982169e-08
+  },
+  "l/ics/level_009/ic_velbx": {
+    "factor": 1.0341346030689242,
+    "error": 3.665382073666421e-08
+  },
+  "l/ics/level_009/ic_velby": {
+    "factor": 1.0341346030689242,
+    "error": 3.619757254599426e-08
+  },
+  "l/ics/level_009/ic_velbz": {
+    "factor": 1.0341346030689242,
+    "error": 3.533469885631628e-08
+  },
+  "l/ics/level_009/ic_poscx": {
+    "factor": 1.0193224251409871,
+    "error": 3.645755788053395e-08
+  },
+  "l/ics/level_009/ic_poscy": {
+    "factor": 1.0193224251409871,
+    "error": 3.614088489116249e-08
+  },
+  "l/ics/level_009/ic_poscz": {
+    "factor": 1.0193224251409871,
+    "error": 3.527868393609536e-08
+  },
+  "l/ics/level_009/ic_velcx": {
+    "factor": 1.0341346030689242,
+    "error": 3.668593567135072e-08
+  },
+  "l/ics/level_009/ic_velcy": {
+    "factor": 1.0341346030689242,
+    "error": 3.646822959093976e-08
+  },
+  "l/ics/level_009/ic_velcz": {
+    "factor": 1.0341346030689242,
+    "error": 3.5315418740605656e-08
+  },
+  "q/ics/level_010/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.3284873466050384e-08
+  },
+  "q/ics/level_010/ic_velbx": {
+    "factor": 1.019322425140987,
+    "error": 3.519261462621806e-08
+  },
+  "q/ics/level_010/ic_velby": {
+    "factor": 1.019322425140987,
+    "error": 3.622354707797368e-08
+  },
+  "q/ics/level_010/ic_velbz": {
+    "factor": 1.019322425140987,
+    "error": 4.1960377960693676e-08
+  },
+  "l/ics/level_010/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.569059061714145e-08
+  },
+  "l/ics/level_010/ic_velbx": {
+    "factor": 1.0341346030689242,
+    "error": 3.642797778967337e-08
+  },
+  "l/ics/level_010/ic_velby": {
+    "factor": 1.0341346030689242,
+    "error": 3.6123887163706614e-08
+  },
+  "l/ics/level_010/ic_velbz": {
+    "factor": 1.0341346030689242,
+    "error": 3.50341106986842e-08
+  },
+  "l/ics/level_010/ic_poscx": {
+    "factor": 1.0193224251409871,
+    "error": 3.6268234288957845e-08
+  },
+  "l/ics/level_010/ic_poscy": {
+    "factor": 1.0193224251409871,
+    "error": 3.611275462277238e-08
+  },
+  "l/ics/level_010/ic_poscz": {
+    "factor": 1.0193224251409871,
+    "error": 3.496268196146491e-08
+  },
+  "l/ics/level_010/ic_velcx": {
+    "factor": 1.0341346030689242,
+    "error": 3.657871410533977e-08
+  },
+  "l/ics/level_010/ic_velcy": {
+    "factor": 1.0341346030689242,
+    "error": 3.637652486587312e-08
+  },
+  "l/ics/level_010/ic_velcz": {
+    "factor": 1.0341346030689242,
+    "error": 3.509503912287922e-08
+  },
+  "q/ics/level_011/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.2910248465983464e-08
+  },
+  "q/ics/level_011/ic_velbx": {
+    "factor": 1.019322425140987,
+    "error": 3.698108100263784e-08
+  },
+  "q/ics/level_011/ic_velby": {
+    "factor": 1.019322425140987,
+    "error": 3.4518014468758836e-08
+  },
+  "q/ics/level_011/ic_velbz": {
+    "factor": 1.019322425140987,
+    "error": 4.365085122389819e-08
+  },
+  "l/ics/level_011/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.589696125888351e-08
+  },
+  "l/ics/level_011/ic_velbx": {
+    "factor": 1.0341346030689242,
+    "error": 3.570847276321279e-08
+  },
+  "l/ics/level_011/ic_velby": {
+    "factor": 1.0341346030689242,
+    "error": 3.579861973185379e-08
+  },
+  "l/ics/level_011/ic_velbz": {
+    "factor": 1.0341346030689242,
+    "error": 3.3824084985717816e-08
+  },
+  "l/ics/level_011/ic_poscx": {
+    "factor": 1.0193224251409871,
+    "error": 3.526278201854288e-08
+  },
+  "l/ics/level_011/ic_poscy": {
+    "factor": 1.0193224251409871,
+    "error": 3.569382033811891e-08
+  },
+  "l/ics/level_011/ic_poscz": {
+    "factor": 1.0193224251409871,
+    "error": 3.389512738009436e-08
+  },
+  "l/ics/level_011/ic_velcx": {
+    "factor": 1.0341346030689242,
+    "error": 3.587547045713317e-08
+  },
+  "l/ics/level_011/ic_velcy": {
+    "factor": 1.0341346030689242,
+    "error": 3.613762156579815e-08
+  },
+  "l/ics/level_011/ic_velcz": {
+    "factor": 1.0341346030689242,
+    "error": 3.38679042108708e-08
+  },
+  "q/ics/level_012/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.286143995927221e-08
+  },
+  "q/ics/level_012/ic_velbx": {
+    "factor": 1.019322425140987,
+    "error": 3.7281008029726725e-08
+  },
+  "q/ics/level_012/ic_velby": {
+    "factor": 1.019322425140987,
+    "error": 3.301031082038901e-08
+  },
+  "q/ics/level_012/ic_velbz": {
+    "factor": 1.019322425140987,
+    "error": 4.47363531006604e-08
+  },
+  "l/ics/level_012/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.583948431021432e-08
+  },
+  "l/ics/level_012/ic_velbx": {
+    "factor": 1.0341346030689242,
+    "error": 3.532343167595816e-08
+  },
+  "l/ics/level_012/ic_velby": {
+    "factor": 1.0341346030689242,
+    "error": 3.526964399911366e-08
+  },
+  "l/ics/level_012/ic_velbz": {
+    "factor": 1.0341346030689242,
+    "error": 3.374388259535172e-08
+  },
+  "l/ics/level_012/ic_poscx": {
+    "factor": 1.0193224251409871,
+    "error": 3.447467506445064e-08
+  },
+  "l/ics/level_012/ic_poscy": {
+    "factor": 1.0193224251409871,
+    "error": 3.521131658043647e-08
+  },
+  "l/ics/level_012/ic_poscz": {
+    "factor": 1.0193224251409871,
+    "error": 3.3735481195944266e-08
+  },
+  "l/ics/level_012/ic_velcx": {
+    "factor": 1.0341346030689242,
+    "error": 3.554826992109329e-08
+  },
+  "l/ics/level_012/ic_velcy": {
+    "factor": 1.0341346030689242,
+    "error": 3.5437274997757454e-08
+  },
+  "l/ics/level_012/ic_velcz": {
+    "factor": 1.0341346030689242,
+    "error": 3.377786088819986e-08
+  },
+  "q/ics/level_013/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.282566281422059e-08
+  },
+  "q/ics/level_013/ic_velbx": {
+    "factor": 1.019322425140987,
+    "error": 3.732031954351511e-08
+  },
+  "q/ics/level_013/ic_velby": {
+    "factor": 1.019322425140987,
+    "error": 3.171744064440908e-08
+  },
+  "q/ics/level_013/ic_velbz": {
+    "factor": 1.019322425140987,
+    "error": 4.541682570440166e-08
+  },
+  "l/ics/level_013/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.575864302505353e-08
+  },
+  "l/ics/level_013/ic_velbx": {
+    "factor": 1.0341346030689242,
+    "error": 3.525021075013881e-08
+  },
+  "l/ics/level_013/ic_velby": {
+    "factor": 1.0341346030689242,
+    "error": 3.4563529345738186e-08
+  },
+  "l/ics/level_013/ic_velbz": {
+    "factor": 1.0341346030689242,
+    "error": 3.3823186614150884e-08
+  },
+  "l/ics/level_013/ic_poscx": {
+    "factor": 1.0193224251409871,
+    "error": 3.3936076372562106e-08
+  },
+  "l/ics/level_013/ic_poscy": {
+    "factor": 1.0193224251409871,
+    "error": 3.4553180587259843e-08
+  },
+  "l/ics/level_013/ic_poscz": {
+    "factor": 1.0193224251409871,
+    "error": 3.383387530408139e-08
+  },
+  "l/ics/level_013/ic_velcx": {
+    "factor": 1.0341346030689242,
+    "error": 3.550576198057373e-08
+  },
+  "l/ics/level_013/ic_velcy": {
+    "factor": 1.0341346030689242,
+    "error": 3.464298510135153e-08
+  },
+  "l/ics/level_013/ic_velcz": {
+    "factor": 1.0341346030689242,
+    "error": 3.3945369292816384e-08
+  },
+  "q/ics/level_014/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.282839778871716e-08
+  },
+  "q/ics/level_014/ic_velbx": {
+    "factor": 1.019322425140987,
+    "error": 3.7360091646304625e-08
+  },
+  "q/ics/level_014/ic_velby": {
+    "factor": 1.019322425140987,
+    "error": 3.1027270032037185e-08
+  },
+  "q/ics/level_014/ic_velbz": {
+    "factor": 1.019322425140987,
+    "error": 4.571355804474082e-08
+  },
+  "l/ics/level_014/ic_deltab": {
+    "factor": 1.0193224251409871,
+    "error": 3.570478914103942e-08
+  },
+  "l/ics/level_014/ic_velbx": {
+    "factor": 1.0341346030689242,
+    "error": 3.512842589304854e-08
+  },
+  "l/ics/level_014/ic_velby": {
+    "factor": 1.0341346030689242,
+    "error": 3.4290650447103575e-08
+  },
+  "l/ics/level_014/ic_velbz": {
+    "factor": 1.0341346030689242,
+    "error": 3.405157259145587e-08
+  },
+  "l/ics/level_014/ic_poscx": {
+    "factor": 1.0193224251409871,
+    "error": 3.3683540902981404e-08
+  },
+  "l/ics/level_014/ic_poscy": {
+    "factor": 1.0193224251409871,
+    "error": 3.436566956875528e-08
+  },
+  "l/ics/level_014/ic_poscz": {
+    "factor": 1.0193224251409871,
+    "error": 3.407367184011766e-08
+  },
+  "l/ics/level_014/ic_velcx": {
+    "factor": 1.0341346030689242,
+    "error": 3.543803558574952e-08
+  },
+  "l/ics/level_014/ic_velcy": {
+    "factor": 1.0341346030689242,
+    "error": 3.4292833277732976e-08
+  },
+  "l/ics/level_014/ic_velcz": {
+    "factor": 1.0341346030689242,
+    "error": 3.40374303246903e-08
+  }
+}
