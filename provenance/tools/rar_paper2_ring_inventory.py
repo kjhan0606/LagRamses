@@ -8,6 +8,7 @@ def read(path):
         return list(csv.DictReader(f))
 
 rows=[]
+pending=[]
 for batch,hi,opt,model in [
     ('DR1','wallaby_hi_radial_1769068','wallaby_optgeom_1769032','wallaby_force_1769157'),
     ('DR1extra','wallaby_hi_radial_1769213','wallaby_optgeom_additional_20261217',None),
@@ -16,6 +17,11 @@ for batch,hi,opt,model in [
     fits=read('rar_p2_'+hi+'/hi_fits.csv')
     forces=read('rar_p2_'+model+'/accelerations.csv') if model else []
     for r in read('rar_p2_'+hi+'/hi_summary.csv'):
+        if r["status"] in ("hi_profile_pending","measurement_pending"):
+            assert not r["optical_provisional_pass"] and not r["all_variants_supported_six_beams"]
+            pending.append((r["name"],r["status"]))
+            continue
+        assert r["status"]=="hi_profile_measured"
         if not all(int(r[k]) for k in ['optical_provisional_pass','all_variants_supported_six_beams']):
             continue
         name=r['name']
@@ -52,3 +58,7 @@ with open('rings.csv','x') as f:
     w=csv.DictWriter(f,fieldnames=rows[0].keys())
     w.writeheader()
     w.writerows(rows)
+with open('pending.csv','x') as f:
+    w=csv.writer(f)
+    w.writerow(['name','status'])
+    w.writerows(pending)

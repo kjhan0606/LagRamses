@@ -20,5 +20,5 @@ git -C "$repo" archive "$1" provenance/results/rar_p2_{wallaby_hi_radial_1769068
 sha256sum provenance/results/*/*.csv > inputs.sha256
 /home/kjhan/miniconda3/bin/python -IsB inventory.py
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 job.sbatch revision.txt inventory.py rings.csv > artifacts.sha256
+sha256sum inputs.sha256 job.sbatch revision.txt inventory.py rings.csv pending.csv > artifacts.sha256
 echo RING_INVENTORY_VERIFIED > COMPLETE
