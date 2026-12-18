@@ -16,7 +16,7 @@ rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_eint_replay.sbatch")
 out=$base/runs/peak_eint_replay_$SLURM_JOB_ID
 cd "$out";mkdir claimed
-build=$base/builds/peak_eint_stage_1779767
+build=$base/builds/peak_eint_stage_1779808
 (cd "$build";grep -Fxq EINT_STAGE_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 ln -s "$base/runs/peak_parent_lepoch_1774585" ref
 (cd ref;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
