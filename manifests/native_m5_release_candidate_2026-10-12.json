@@ -3213,6 +3213,31 @@
                 "queue_migration": {
                   "job": 498562,
                   "status": "FAILED_CHIMES_PHOTO_CONSTRAINT",
+                  "corrected_hii_replay": {
+                    "job": 498853,
+                    "status": "SUBMITTED_PENDING",
+                    "source_commit": "986bb4880c672b0f38aa4bd7e11dbf5ac84046cf",
+                    "native_recovery_test_job": 1777047,
+                    "partitions": [
+                      "h100",
+                      "h200",
+                      "a100"
+                    ],
+                    "mpi_ranks": 4,
+                    "omp_threads_per_rank": 6,
+                    "gpus": 1,
+                    "memory_gb": 128,
+                    "scope": "Same actual birth checkpoint, level-8 local refinement, live dust, CHIMES CPU, M5 auto, reduced c=0.01, both original output times. Fast-device partitions are selected after the A10 attempt required 9h19m before its unrelated chemistry rejection; more CPU workers and memory headroom are requested. Exact failure replay input is captured only if another live failure occurs.",
+                    "run_directory": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt",
+                    "namelist": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/effective.nml",
+                      "sha256": "643444a630ad47ba04da767c777ba266d2c4cae78267c4e90873e61d8955de38"
+                    },
+                    "launch_inventory": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/launch.sha256",
+                      "sha256": "42a10501f9e7efc056774713d2a2b35505c573542b6645c9377936c1463c1f2c"
+                    }
+                  },
                   "constraint_retry_native": {
                     "job": 1777047,
                     "status": "NATIVE_PHOTO_CONSTRAINT_RETRY_PASS",
