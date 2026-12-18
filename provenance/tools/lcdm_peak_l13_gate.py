@@ -83,7 +83,22 @@ def buffered_grids():
             raise ValueError("Buffer reaches rectangle boundary")
         expected[level+1] = int(child.sum())
         previous = origin
-    if marked[str(last)]["marked_cells"] != 8*marked[str(last-1)]["marked_cells"]:
+    if marked.get("truncated_from")==14 and last==13:
+        # The original L13 mask may occupy only part of the L12 region.
+        # Require each marked L13 cell to have a marked parent and the
+        # L14 source to contain exactly eight children per marked L13 cell.
+        tag,off=grid(Path("ic13/ic_pvar_00013"),99,13,box_mpc_h=box)
+        fine,f0=grid(Path("ic13/ic_refmap"),99,13,box_mpc_h=box)
+        coarse,c0=grid(Path("ic12/ic_refmap"),99,12,box_mpc_h=box)
+        if not np.array_equal(tag,fine) or not np.array_equal(f0,off):
+            raise ValueError("Truncated mask mismatch")
+        pos=np.argwhere(fine==1)
+        parent=(pos+f0[::-1])//2-c0[::-1]
+        if (not np.all((fine==0)|(fine==1)) or len(pos)!=marked["13"]["marked_cells"]
+                or len(pos)*8!=marked["l14_children"] or (parent<0).any()
+                or (parent>=coarse.shape).any() or not coarse[tuple(parent.T)].all()):
+            raise ValueError("Truncated initial mask is not nested")
+    elif marked[str(last)]["marked_cells"] != 8*marked[str(last-1)]["marked_cells"]:
         raise ValueError("Inconsistent raw finest mask")
     return expected
 
