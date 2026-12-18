@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 rows = {}
+empty = set()
 for rank in range(1, 9):
     # Intel list-directed output wraps long records onto continuation lines.
     text = Path(f'live.{rank:03}').read_text().strip()
@@ -12,10 +13,17 @@ for rank in range(1, 9):
         name, *values = line.split()
         n = 2 if name in ('old', 'new', 'minimum') else int(name in ('counts','local','kick','delta','scale'))
         key = (rank,name,*map(int,values[:n]))
-        value = np.array(values[n:],float)
-        assert key not in rows and np.isfinite(value).all()
+        if name=='minimum' and values[n]=='0':
+            # Fortran HUGE printed to 16 significant figures exceeds float64.
+            assert values[n+1:]==['1.797693134862316E+308']*3, (key,values)
+            empty.add(key)
+            value = np.array([0.]+[np.finfo(float).max]*3)
+        else:
+            value = np.array(values[n:],float)
+        assert key not in rows and np.isfinite(value).all(), (key,value)
         rows[key] = value
 
+assert empty=={(6,'minimum',lev,stage) for lev in (8,9) for stage in (1,2,3)}, empty
 src,dst,*target = map(int,rows[1,'target'])
 assert 1 <= src <= 8 and 1 <= dst <= 8 and src != dst
 for r in range(1,9):
@@ -74,7 +82,7 @@ for lev in grids:
         delta+=rows[r,'delta',lev]*2.**(-3*lev)
         scale+=rows[r,'scale',lev]*2.**(-3*lev)
 ratio=abs(delta)/np.maximum(scale,1e-300)
-print(json.dumps(dict(sender=src,owner=dst,face=face.tolist(),ghost_error=ghost_err,
+print(json.dumps(dict(empty_records=sorted(empty),sender=src,owner=dst,face=face.tolist(),ghost_error=ghost_err,
     fine_minus_original=change.tolist(),coarse_minus_original=(-change/8).tolist(),
     errors_before_reverse_after_reverse_after_kick=errors,counts_cf_natural_same_natural_forced=counts.tolist(),
     max_cfl=peak,dt=list(times),source_free_transport=delta.tolist(),relative=ratio.tolist(),
