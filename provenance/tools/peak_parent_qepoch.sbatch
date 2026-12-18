@@ -5,7 +5,7 @@
 #SBATCH --ntasks=16
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=128G
-#SBATCH --time=04:00:00
+#SBATCH --time=06:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_parent_qepoch_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_parent_qepoch_%j.err
 set -Eeuo pipefail
@@ -37,26 +37,26 @@ echo "$rev" > revision.txt
 cp "$prior"/{ramses_final3d,executable_revisions.txt} .
 cp "$selection/summary.json" selection.json
 ln -s "$prior"/{ic8,ssp} .
-sed 's/^ nstepmax=2$/ nstepmax=600/;s/^ aout=1.1$/ aout=0.020/' "$prior/effective.nml" > effective.nml
-if [[ $model == N ]]; then
+sed 's/^ nstepmax=2$/ nstepmax=800/;s/^ aout=1.1$/ aout=0.020/' "$prior/effective.nml" > effective.nml
+if [[ $model == N || $model == Q ]]; then
     ref=$base/runs/peak_parent_qepoch_1772914
     (cd "$ref"; sha256sum --strict --status -c inputs.sha256)
-    cmp <(sed 's/^ use_mond=.false.$/ use_mond=.true./' effective.nml) "$ref/effective.nml"
+    cmp <(sed -e "s/^ use_mond=.false.$/ use_mond=.true./" -e "s/^ nstepmax=800$/ nstepmax=600/" effective.nml) "$ref/effective.nml"
     for file in ramses_final3d selection.json ic8/ic_* ssp/*; do cmp "$file" "$ref/$file"; done
 fi
-steps=600
+steps=800
 target=0.020
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
     "radiation_transport='none'" levelmin=8 levelmax=9 ngridtot=8000000 ngridmax_auto=.false. \
     'nsubcycle=2*1' 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
     "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     "use_mond=$mond" use_fftw=.true. abort_on_mg_nonconvergence=.true. \
-    "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
+    "slope_type=2" "gamma=1.6666666666666667" "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
     create_sinks=.false. dust_mass_enabled=.false.; do
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-echo "Fixed 100 Mpc/h gas parent, L8 use_mond=$mond, cooling and stellar channels on, unresolved AGN, RT and dust off. $out/effective.nml nstepmax=600 noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9. One z~49 HDF5 dump estimated 3.63 GB, no backups, budget $budget free $free." | tee output_policy.txt
+echo "Fixed 100 Mpc/h gas parent, L8 use_mond=$mond, cooling and stellar channels on, unresolved AGN, RT and dust off. $out/effective.nml nstepmax=800 noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9. Fixed dt cap 0.0425. One z~49 HDF5 dump estimated 3.63 GB, no backups, budget $budget free $free." | tee output_policy.txt
 git -C "$repo" show "$rev:provenance/tools/peak_parent_epoch.py" > peak_parent_epoch.py
 git -C "$repo" archive "$rev" provenance/tools/{g434_qumond_parent_target,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar -xf -
 sha256sum selection.json job.sbatch revision.txt executable_revisions.txt ramses_final3d effective.nml output_policy.txt *.py provenance/tools/*.py tests/*.py ic8/ic_* ssp/* "$seed/artifacts.sha256" > inputs.sha256
@@ -69,7 +69,7 @@ while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_GLOBAL_INVENTORY=1
-export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT=0.085 RAR_COOLING_FRW_INTEGRAL=1
+export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_COOLING_FRW_INTEGRAL=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.00390625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
