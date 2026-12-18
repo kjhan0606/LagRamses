@@ -1,0 +1,4 @@
+three levels: base, leaves, a, interface errors, N/phantom source residuals        3    3200  0.020  4.72818E-01  1.34956E-01  8.67121E-10  8.32878E-10
+three levels: base, leaves, a, interface errors, N/phantom source residuals        3    3200  0.050  4.75108E-01  1.34328E-01  5.94285E-10  1.25175E-09
+three levels: base, leaves, a, interface errors, N/phantom source residuals        4   25600  0.020  1.12021E-01  5.13730E-02  6.81956E-10  1.60984E-09
+three levels: base, leaves, a, interface errors, N/phantom source residuals        4   25600  0.050  1.12053E-01  5.16648E-02  7.38277E-10  1.27125E-09

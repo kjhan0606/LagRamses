@@ -46,18 +46,18 @@ export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1
 export RAR_QUMOND_COMPOSITE_EVOLVE=0 RAR_QUMOND_STELLAR_SOURCES=0 RAR_QUMOND_SINK_SOURCES=0
 export RAR_QUMOND_COMPOSITE_EXPORT=0 RAR_QUMOND_COMPOSITE_CONTINUUM=0
 echo 'Frozen analytic density test only. No IC, simulation, dumps or backups.' > policy.txt
-for level in 3 4;do
+for level in 3 4 5;do
     options=()
-    if [[ $level == 4 ]];then options=(4);fi
+    if [[ $level != 3 ]];then options=("$level");fi
     RAR_TEST_FORCE_SPLIT=1 ./split "${options[@]}" > "$level.log" 2>&1
     grep -Fxq 'PASS fixed-epoch QUMOND interface regression' "$level.log"
     test "$(grep -c '^UNIFORM_CHECK ' "$level.log")" = 6
     grep '^FORCE_SPLIT ' "$level.log" >> measures.txt
 done
-test "$(grep -c '^FORCE_SPLIT ' measures.txt)" = 24
+awk '$4<=6 {count[$2,$3]++} END {if(length(count)!=6)exit 1;for(i in count)if(count[i]!=6)exit 1}' measures.txt
 grep '^three levels:' 3.log 4.log -h > current.txt
 grep '^three levels:' "$build/epoch1.log" > baseline.txt
 diff -u baseline.txt current.txt
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt split.f90 inputs.sha256 policy.txt 3.log 4.log measures.txt current.txt baseline.txt > artifacts.sha256
+sha256sum job.sbatch revision.txt split.f90 inputs.sha256 policy.txt 3.log 4.log 5.log measures.txt current.txt baseline.txt > artifacts.sha256
 echo FORCE_SPLIT_VERIFIED > COMPLETE

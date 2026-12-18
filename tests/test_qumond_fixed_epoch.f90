@@ -27,8 +27,15 @@ program test_qumond_fixed_epoch
   publication_base=3
   if(command_argument_count()>0)then
      call get_command_argument(1,option)
-     if(option/='4'.or.command_argument_count()/=1)error stop 'optional argument 4 doubles the three-level mesh'
-     publication_base=4
+     if(command_argument_count()/=1)error stop 'expected one base resolution'
+     select case(option)
+     case('4')
+        publication_base=4
+     case('5')
+        publication_base=5
+     case default
+        error stop 'optional base level must be 4 or 5'
+     end select
   endif
 #if defined(USE_FFTW) && (NPRE == 8)
   call populate_octree(3,1,.false.,.true.)
@@ -244,11 +251,13 @@ contains
           layer(r)=min(layer(r),old(l)+1)
        enddo
     enddo
-    do k=1,6
+    do k=1,9
        if(k<=2)then
           selected=interface(:,k)
-       else
+       else if(k<=6)then
           selected=layer==k-3
+       else
+          selected=layer>=3.and.m%level==levelmin+k-7
        endif
        if(.not.any(selected))cycle
        norm=sum(m%volume*exact**2,mask=selected)
