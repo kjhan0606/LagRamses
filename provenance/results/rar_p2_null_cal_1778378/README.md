@@ -1,0 +1,11 @@
+# Exploratory straight-control calibration of the two-model mock score
+
+Grammar 1778378 completed with exit 0:0 from revision 04f98b3d. It checked the complete output of [dense mock analysis 1778288](../rar_p2_fit_dense_1778288/) and separated the 768 survey indices into 384 calibration and 384 evaluation cases using seed 20261219. Both halves reuse the same fixed underlying reference library; they are disjoint realizations, not independently generated simulation libraries. No observed velocities were used.
+
+For each of four straight-control combinations of stellar prior and trend source, the calibration half supplied the 376th ordered value for each one-sided tail. Taking the most conservative limits across the four cases gives lower and upper score thresholds of -4.786 and 1.292. A score above the upper threshold selects QUMOND, one below the lower threshold selects NFW, and an intermediate score makes no choice. The procedure is exploratory and was defined after earlier mock results were examined.
+
+In the disjoint evaluation half, either gravity model is selected for 5, 16, 9 and 14 of 384 straight controls across the four combinations. These counts do not establish general 5% coverage. The intervals in `calibration.json` are nominal binomial intervals conditional on independent identically distributed outcomes; reuse of the same mock library and shared nuisance construction is not covered by those intervals.
+
+The straight-control thresholds do not control confusion between gravity models. In 384 original NFW mocks, 65 (constant-SFR inputs) and 31 (formed-mass inputs) are incorrectly assigned to QUMOND, with zero assigned to NFW in both cases. In original QUMOND mocks, 92 and 20 of 384 are assigned to QUMOND, with the remainder left undecided. These are conditional results for the adopted source, noise and model assumptions, not a measurement or a general probability for real galaxies. Calibrating against straight curves alone is insufficient: any decision procedure needs error control for the opposing gravity model and independent mock libraries, including nuisance and model misspecification tests.
+
+The full job output, including `group_logs.npz`, remains at `/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_null_cal_1778378`. The original manifest covers the full job; `archived.sha256` covers this compact copy.

@@ -1,0 +1,127 @@
+{
+  "scope": "Exploratory; disjoint survey-index halves from one fixed mock library; no observed velocities.",
+  "seed": 20261219,
+  "calibration_surveys_per_scenario": 384,
+  "evaluation_surveys_per_scenario": 384,
+  "points_per_reference": 16,
+  "quantile_order_index_one_based": 376,
+  "nominal_one_tail": 0.025,
+  "lower": -4.786375222595012,
+  "upper": 1.2924757510378697,
+  "thresholds": "most conservative of all four calibration straight controls",
+  "scenarios": [
+    {
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "case": "original",
+      "qumond": 92,
+      "nfw": 0,
+      "neither": 292,
+      "total": 384,
+      "either_fraction": 0.23958333333333334,
+      "nominal_binomial_95_if_iid": [
+        0.19774073068002868,
+        0.28549218016294975
+      ]
+    },
+    {
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "case": "straight",
+      "qumond": 3,
+      "nfw": 2,
+      "neither": 379,
+      "total": 384,
+      "either_fraction": 0.013020833333333334,
+      "nominal_binomial_95_if_iid": [
+        0.004240982902562945,
+        0.030123196776248896
+      ]
+    },
+    {
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "case": "original",
+      "qumond": 65,
+      "nfw": 0,
+      "neither": 319,
+      "total": 384,
+      "either_fraction": 0.16927083333333334,
+      "nominal_binomial_95_if_iid": [
+        0.13313667653475153,
+        0.21059567833994672
+      ]
+    },
+    {
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "case": "straight",
+      "qumond": 10,
+      "nfw": 6,
+      "neither": 368,
+      "total": 384,
+      "either_fraction": 0.041666666666666664,
+      "nominal_binomial_95_if_iid": [
+        0.024000617465153633,
+        0.06678349675239756
+      ]
+    },
+    {
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "case": "original",
+      "qumond": 20,
+      "nfw": 0,
+      "neither": 364,
+      "total": 384,
+      "either_fraction": 0.052083333333333336,
+      "nominal_binomial_95_if_iid": [
+        0.032100479807771164,
+        0.07929470968127249
+      ]
+    },
+    {
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "case": "straight",
+      "qumond": 3,
+      "nfw": 6,
+      "neither": 375,
+      "total": 384,
+      "either_fraction": 0.0234375,
+      "nominal_binomial_95_if_iid": [
+        0.010771845753800033,
+        0.04402406367373398
+      ]
+    },
+    {
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "case": "original",
+      "qumond": 31,
+      "nfw": 0,
+      "neither": 353,
+      "total": 384,
+      "either_fraction": 0.08072916666666667,
+      "nominal_binomial_95_if_iid": [
+        0.05550900073528718,
+        0.1126324892720625
+      ]
+    },
+    {
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "case": "straight",
+      "qumond": 5,
+      "nfw": 9,
+      "neither": 370,
+      "total": 384,
+      "either_fraction": 0.036458333333333336,
+      "nominal_binomial_95_if_iid": [
+        0.02007286109635086,
+        0.06041481008128718
+      ]
+    }
+  ],
+  "caveat": "Thresholds are post hoc; shared mock library and untested physics prevent general coverage claims. Binomial intervals assume independent identically distributed outcomes and do not account for library reuse."
+}
