@@ -38,8 +38,9 @@ for u,v in zip(large,small):
 
 def evaluate(a,step):
     # Evaluate the inverse Fourier sum on the mask at 25/256 Mpc/h spacing.
+    # js already counts modes in units of the large box fundamental.
     js=idx[::step]
-    ms=[np.exp(2j*np.pi*np.outer(x*step/(4*N),js)) for x,_ in coord]
+    ms=[np.exp(2j*np.pi*np.outer(x/(4*N),js)) for x,_ in coord]
     z=ms[2][:,len(js)//2:].copy()
     z[:,1:]*=2
     y=np.tensordot(ms[0],a,axes=(1,0))
