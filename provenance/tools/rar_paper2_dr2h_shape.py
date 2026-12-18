@@ -14,6 +14,9 @@ cov=s.joint["autocorrelation_hanning"]
 rows=[]
 extra=os.environ.get("DR2H_QUADRATIC")=="1"
 precision=[]
+power_rows=[]
+if os.environ.get("DR2H_POWER")=="1":
+    from rar_paper2_dr2h_power import forecast
 def required_gain(d,accuracy):
     # Multiply inverse noise amplitude at fixed beam, mask and channel basis.
     gain=brentq(lambda f: ndtr(f*d/2).mean()-accuracy,0,1.e5)
@@ -85,6 +88,8 @@ for p in m.PRIORS:
                                        rtol=1e-8,atol=1e-10)
             assert np.isfinite(d).all()
             if method=="full": full=d
+            if os.environ.get("DR2H_POWER")=="1" and method in ("full","quadratic"):
+                power_rows.extend(forecast(d,p,6-off,method))
             vdiff=(curves[0]-curves[1])[:,off:]
             rows.append(dict(prior=p,rings=6-off,contrast=method,draws=len(d),**stats(d),
                 mean_known_pair_accuracy=ndtr(d/2).mean(),
@@ -102,3 +107,6 @@ if extra:
     assert max(r["max_unsupported_flux"] for r in rows)==0
     m.write("quadratic.csv",[r for r in rows if r["contrast"]=="quadratic"])
     m.write("precision.csv",precision)
+if power_rows:
+    assert len(power_rows)==24
+    m.write("power.csv",power_rows)
