@@ -21,8 +21,9 @@ norm = np.linalg.norm
 def read(model):
     path = Path(model, "ic14/ic_deltab")
     with path.open("rb") as f:
-        marker, nx, ny, nz, cell, x, y, z, ai, om, hub, ol, ob, end = struct.unpack("<4i9fi", f.read(56))
+        marker, nx, ny, nz, cell, x, y, z, ai, om, ol, hub, ob, end = struct.unpack("<4i9fi", f.read(56))
     assert marker == end == 48
+    np.testing.assert_allclose(om+ol, 1., rtol=1e-6)
     np.testing.assert_allclose([ai, om, hub, ob], [.01, .315 if model=="l" else .0493017, 67.36, .0493017],
                                rtol=1e-6)
     offset = np.array([x,y,z])/cell
