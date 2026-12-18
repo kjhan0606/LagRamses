@@ -1,0 +1,118 @@
+{
+  "last": 13,
+  "box_mpc_h": 99.99999934360386,
+  "apertures": [
+    {
+      "radius_parent": 2,
+      "particles": 1081344,
+      "centre_misses": 0,
+      "cic_misses": 0,
+      "min_spare_layers": 61,
+      "peak_axis_displacement_cells": 5.3867878913879395,
+      "coarse": {
+        "8": {
+          "candidates": 8,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "9": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "10": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            3,
+            3,
+            3
+          ]
+        },
+        "11": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            4,
+            4,
+            4
+          ]
+        },
+        "12": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            6,
+            5,
+            6
+          ]
+        }
+      },
+      "possible_incoming": 0
+    },
+    {
+      "radius_parent": 4,
+      "particles": 8421376,
+      "centre_misses": 0,
+      "cic_misses": 0,
+      "min_spare_layers": 24,
+      "peak_axis_displacement_cells": 6.87996768951416,
+      "coarse": {
+        "8": {
+          "candidates": 912,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "9": {
+          "candidates": 2675,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "10": {
+          "candidates": 16895,
+          "possible_incoming": 0,
+          "guard_cells": [
+            3,
+            3,
+            3
+          ]
+        },
+        "11": {
+          "candidates": 94161,
+          "possible_incoming": 0,
+          "guard_cells": [
+            4,
+            4,
+            4
+          ]
+        },
+        "12": {
+          "candidates": 587072,
+          "possible_incoming": 0,
+          "guard_cells": [
+            6,
+            5,
+            6
+          ]
+        }
+      },
+      "possible_incoming": 0
+    }
+  ]
+}
