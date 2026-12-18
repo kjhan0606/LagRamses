@@ -7,12 +7,14 @@ from scipy.ndimage import distance_transform_cdt
 from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 
 
-def measure(f, mask):
+def measure(f, mask, order=2):
     # Pad with missing cells so a full box face still has distance one.
     valid = np.isfinite(f).all(axis=0)
     dist = distance_transform_cdt(np.pad(valid, 1), metric='taxicab')[1:-1,1:-1,1:-1]
     assert not (mask & ~valid).any()
-    groups = {'edge': dist == 2, 'near': (dist >= 3) & (dist <= 5), 'core': dist >= 6}
+    assert order in (2,4)
+    reach = order//2
+    groups = {'edge': dist == reach+1, 'near': (dist >= reach+2) & (dist <= 5), 'core': dist >= 6}
     out = {}
     for name, use in groups.items():
         for tagged in (False, True):
@@ -26,6 +28,8 @@ def measure(f, mask):
                 a = f.reshape(3,-1)
                 # First axis is acceleration component, second is derivative direction.
                 jac = (a[:,pos+delta[:,None]] - a[:,pos-delta[:,None]]) / 2
+                if order==4:
+                    jac = (4./3.)*jac-(a[:,pos+2*delta[:,None]]-a[:,pos-2*delta[:,None]])/12.
                 assert np.isfinite(jac).all()
                 grad2 += (jac**2).sum()
                 curl2 += ((jac-jac.transpose(1,0,2))**2).sum()/2
@@ -34,9 +38,9 @@ def measure(f, mask):
                 cells=len(idx), curl_over_gradient=float(np.sqrt(curl2/grad2)),
                 rms_curl_times_dx=float(np.sqrt(curl2/len(idx))),
                 rms_gradient_times_dx=float(np.sqrt(grad2/len(idx))))
-    assert sum(out[k]['cells'] for k in groups if k in out) == (dist>=2).sum()
-    out.update(leaves=int(valid.sum()), missing_stencil=int((dist==1).sum()),
-               tagged=int(mask.sum()), tagged_missing_stencil=int(((dist==1)&mask).sum()))
+    assert sum(out[k]['cells'] for k in groups if k in out) == (dist>reach).sum()
+    out.update(leaves=int(valid.sum()), missing_stencil=int(((dist<=reach)&valid).sum()),
+               tagged=int(mask.sum()), tagged_missing_stencil=int(((dist<=reach)&mask).sum()))
     return out
 
 
@@ -88,10 +92,28 @@ def analyse(branch):
     f, mask, _, aexp = load_leaves(branch,'run/output_00001/data_00001.h5')
     data = measure(f,mask)
     assert data['tagged']>0 and 'core' in data
-    return dict(branch=branch,aexp=aexp,level=14,stats=data)
+    wide = measure(f,mask,4)
+    assert data['core']['cells']==wide['core']['cells']
+    return dict(branch=branch,aexp=aexp,level=14,stats=data,fourth_order=wide)
+
+
+def wave_control():
+    i,j,k=np.indices((22,23,24),dtype=float)
+    phi=np.sin(.3*i+.9*j-.6*k)
+    for order in (2,4):
+        def derivative(axis):
+            v=(np.roll(phi,-1,axis)-np.roll(phi,1,axis))/2
+            if order==4:
+                v=(4./3.)*v-(np.roll(phi,-2,axis)-np.roll(phi,2,axis))/12
+            return v
+        f=np.stack([derivative(axis) for axis in range(3)])
+        mask=np.ones(phi.shape,bool)
+        assert measure(f,mask,order)['core']['curl_over_gradient']<1.e-13
+        assert measure(f,mask,6-order)['core']['curl_over_gradient']>1.e-3
 
 
 if __name__=='__main__':
+    wave_control()
     control()
     print(json.dumps(analyse(sys.argv[1]) if sys.argv[1]!='test' else dict(control=True),
                      indent=2,allow_nan=False))
