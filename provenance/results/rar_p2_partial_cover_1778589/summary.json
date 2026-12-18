@@ -1,0 +1,72 @@
+{
+  "description": "Catalog-centered circular annuli; grz and PSF common valid pixels.",
+  "targets": [
+    {
+      "name": "WALLABY J130311-172230",
+      "complete_bricks": [
+        "1958m172"
+      ],
+      "excluded_incomplete_bricks": [
+        "1958m175"
+      ],
+      "valid_pixels": 0,
+      "nearest_valid_arcsec": null,
+      "brick_diagnostics": [
+        {
+          "brick": "1958m172",
+          "total_pixels": 643104,
+          "primary_pixels": 556512,
+          "unmasked_pixels": 546372,
+          "valid_after_g": 546372,
+          "valid_after_r": 0,
+          "valid_after_z": 0
+        }
+      ]
+    },
+    {
+      "name": "WALLABY J130323-172339",
+      "complete_bricks": [
+        "1958m172"
+      ],
+      "excluded_incomplete_bricks": [
+        "1958m175"
+      ],
+      "valid_pixels": 0,
+      "nearest_valid_arcsec": null,
+      "brick_diagnostics": [
+        {
+          "brick": "1958m172",
+          "total_pixels": 34816,
+          "primary_pixels": 0,
+          "unmasked_pixels": 0,
+          "valid_after_g": 0,
+          "valid_after_r": 0,
+          "valid_after_z": 0
+        }
+      ]
+    },
+    {
+      "name": "WALLABY J131331-160600",
+      "complete_bricks": [
+        "1983m160"
+      ],
+      "excluded_incomplete_bricks": [
+        "1983m162"
+      ],
+      "valid_pixels": 0,
+      "nearest_valid_arcsec": null,
+      "brick_diagnostics": [
+        {
+          "brick": "1983m160",
+          "total_pixels": 262144,
+          "primary_pixels": 262144,
+          "unmasked_pixels": 262144,
+          "valid_after_g": 262144,
+          "valid_after_r": 0,
+          "valid_after_z": 0
+        }
+      ]
+    }
+  ],
+  "limitations": "Image coverage only; no photometric fit, source separation, galaxy eligibility or kinematics."
+}
