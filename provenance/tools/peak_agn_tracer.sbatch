@@ -16,7 +16,7 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_agn_tracer.sbatch")
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "Isolated CPU selector and scalar transport tests only. No simulation or snapshots." > policy.txt
-git -C "$repo" archive "$rev" tests/{run_rar_birth_mask.sh,test_rar_birth_mask.f90} patch/lagRamses/{amr_parameters.jaehyun,agn_feedback_deposition,read_hydro_params,sink_particle.kjhan,star_formation.kjhan}.f90 | tar xf -
+git -C "$repo" archive e50c782e51da8ac00b5136493d57eae015caef33 tests/{run_rar_birth_mask.sh,test_rar_birth_mask.f90} patch/lagRamses/{amr_parameters.jaehyun,agn_feedback_deposition,read_hydro_params,sink_particle.kjhan,star_formation.kjhan}.f90 | tar xf -
 sha256sum tests/* patch/lagRamses/* > inputs.sha256
 file=patch/lagRamses/sink_particle.kjhan.f90
 mv "$file" fixed.f90
