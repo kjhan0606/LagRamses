@@ -15,7 +15,13 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_cross_gas_step.sbatch")
-root=$base/runs/peak_cross_gas_step_$SLURM_JOB_ID
+mode=${2:-qumond}
+case "$mode" in
+    qumond) tag=step; mond=true ;;
+    newton) tag=newton; mond=false ;;
+    *) exit 2 ;;
+esac
+root=$base/runs/peak_cross_gas_${tag}_$SLURM_JOB_ID
 prior=$base/runs/peak_pilot_l14_1775743_q
 build=$base/builds/peak_dual_birth_1776473
 ic=$base/analysis/peak_cross_gas_ic_1779185
@@ -31,7 +37,8 @@ free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 8589934592
 (cd "$prior";grep -Fxq "L14_FIRST_STEP_VERIFIED q" COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 (cd "$build";grep -Fxq DUAL_BIRTH_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-sed '/^ ivar_refine=0$/a\ rar_composite_birth=.true.\n rar_birth_level=14\n rar_birth_cut=0.5' "$prior/effective.nml" | cmp - effective.nml
+sed -e "s/^ use_mond=.true.$/ use_mond=.$mond./" -e '/^ ivar_refine=0$/a\ rar_composite_birth=.true.\n rar_birth_level=14\n rar_birth_cut=0.5' "$prior/effective.nml" | cmp - effective.nml
+grep -Fxq " use_mond=.$mond." effective.nml
 cp "$build/source/bin/ramses_final3d" .
 cp "$prior"/{registration.json,check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
 cp "$prior/summary.json" baseline.json
@@ -42,7 +49,7 @@ for name in ic{8..14};do
     ln -s "$ic/$name" .
 done
 git -C "$repo" show "$rev:provenance/tools/peak_dual_mask.py" > peak_dual_mask.py
-echo "L14 QUMOND with LCDM gas perturbations, dual tracer first step z=99. $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. Budget 8 GiB free=$free" > output_policy.txt
+echo "L14 $mode with LCDM gas perturbations, dual tracer first step z=99. $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. Budget 8 GiB free=$free" > output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt registration.json baseline.json ramses_final3d *.py ic*/ic_* ssp/* "$build/artifacts.sha256" "$prior/artifacts.sha256" lcdm/inputs.sha256 > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE
@@ -73,7 +80,7 @@ for f in rank_*.log; do if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to c
 shopt -s nullglob
 outputs=(output_[0-9]*); backups=(backup_[0-9]*)
 test "${#outputs[@]}" = 0 && test "${#backups[@]}" = 0
-env -u LD_LIBRARY_PATH "$py" -sB peak_dual_mask.py cross > summary.json
+env -u LD_LIBRARY_PATH "$py" -sB peak_dual_mask.py cross "$mode" > summary.json
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt 8589934592
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt inputs.sha256 timing.txt rank_*.log summary.json masks.json > artifacts.sha256

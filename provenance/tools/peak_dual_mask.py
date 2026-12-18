@@ -49,6 +49,9 @@ def audit(cross=False):
     assert pub.shape==(3,10) and np.all(pub[:,2]==old["leaves"])
     assert np.max(abs(pub[:,5:7]))<=1e-9 and np.max(abs(pub[:,7]))<=1e-12
     if cross:
+        mode=sys.argv[2] if len(sys.argv)>2 else "qumond"
+        assert mode in ("qumond","newton")
+        assert np.all(pub[:,4]==0) if mode=="newton" else np.all(pub[:,4]>0)
         assert np.isfinite(pub).all() and np.all(pub[:,-1]>0)
         for lev in range(8,15):
             for field in ("deltab","velbx","velby","velbz"):
