@@ -38,9 +38,10 @@ import shlex, sys, subprocess
 ref=Path(sys.argv[1])
 lines=(ref/"build.log").read_text().splitlines()
 s=Path("original.f90").read_text()
-for i,(token,after) in enumerate([("call godunov_fine(ilevel)",False),("if(poisson)call add_gravity_source_terms(ilevel)",False),
-        ("if(poisson)call add_gravity_source_terms(ilevel)",True),("call set_uold(ilevel)",True),
+for i,(token,after) in enumerate([("call godunov_fine(ilevel)",False),("call set_uold(ilevel)",False),
+        (None,False),("call set_uold(ilevel)",True),
         ("call diag_check_eint('godunov+sync',ilevel)",True),("call diag_check_eint('cooling',ilevel)",True)]):
+    if token is None: continue  # Hydro applies gravity inside set_uold. Stage 3 reads the committed state.
     assert s.count(token)==1
     probe=f"call peak_eint_stage(ilevel,{i})"
     s=s.replace(token,"\n     ".join((token,probe) if after else (probe,token)))

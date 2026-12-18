@@ -4,14 +4,16 @@ import re
 import math
 
 totals = {}
+stages = (0, 3, 4, 5)
 for rank in range(8):
     log = Path(f"rank_{rank}.log").read_text()
     rows = [line.split() for line in log.splitlines() if line.startswith("PEAK_EINT_STAGE")]
-    assert len(rows)==12
+    assert len(rows)==2*len(stages)
     for i,row in enumerate(rows):
         pe,step,level,stage,count,bad,worst = map(int,row[1:8])
         low, deficit = map(float,row[8:])
-        assert (pe,step,level,stage)==(rank+1,i//6,8,i%6)
+        assert (pe,step,level,stage)==(rank+1,i//len(stages),8,stages[i%len(stages)])
+        assert math.isfinite(low) and math.isfinite(deficit) and deficit>=0
         assert 0<=bad<=count and (low<0)==(bad>0)==(deficit>0)
         entry = totals.setdefault(f"{step}_{stage}",dict(n=0,negative=0,minimum=1e30,deficit=0.))
         entry["n"]+=count
