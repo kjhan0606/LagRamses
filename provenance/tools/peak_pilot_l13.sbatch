@@ -14,6 +14,8 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND/initial_conditions
 rev=$1
 site=$2
+last=${3:-13}
+[[ "$last" == 13 || "$last" == 14 ]]
 test "$site" = l_PP
 prior=$base/peak_pilot_zoom_1775366
 (cd "$prior";grep -Fxq PAIRED_ZOOM_MEASURED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
@@ -23,13 +25,13 @@ printf '%s  %s\n' 841e891a916df55b1bec52d1ac3789f7384288bb23987185d7a66508905281
 budget=38654705664
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt $((2*budget))
-root=$base/peak_pilot_l13_$SLURM_JOB_ID
+root=$base/peak_pilot_l${last}_$SLURM_JOB_ID
 mkdir "$root"
 cd "$root"
 trap 'touch FAILED' ERR
 echo "$rev" > revision.txt
 cp "$0" job.sbatch
-echo "Site=$site z99 100 Mpc/h L8-13 Q and LCDM registration only. No snapshots or backups. Budget=$budget free=$free" > output_policy.txt
+echo "Site=$site z99 100 Mpc/h L8-$last Q and LCDM registration only. No snapshots or backups. Budget=$budget free=$free" > output_policy.txt
 ln -s "$base/peak_parent_music_1772889" parent
 (cd parent;grep -Fxq PAIRED_PARENT_FIELDS_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 git -C "$repo" show "$rev:provenance/results/peak_zoom_sites_1774962/pilot.tsv" > pilot.tsv
@@ -40,9 +42,17 @@ mkdir -p {q,l}/work
 for key in q l;do cp "parent/$key/transfer_z99.dat" "$key/";done
 export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 py=/home/kjhan/miniconda3/bin/python3
-"$py" -B peak_pilot_zoom.py prepare "$site" 13
+if [[ $last == 14 ]];then
+    ln -s "$base/peak_pilot_l13_1775518" previous
+    (cd previous;grep -Fxq PAIRED_L13_MEASURED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+fi
+"$py" -B peak_pilot_zoom.py prepare "$site" "$last"
 for key in q l;do
     cmp "$key/transfer_z99.dat" "$prior/$key/transfer_z99.dat"
+    if [[ $last == 14 ]];then
+        cmp "$key/transfer_z99.dat" "previous/$key/transfer_z99.dat"
+        continue
+    fi
     cmp <(sed -e "s/^levelmax = 13$/levelmax = 10/" -e "/^seed\\[1[123]\\]/d" "$key/work/music.conf") "$prior/$key/work/music.conf"
 done
 sha256sum *.py job.sbatch revision.txt output_policy.txt pilot.tsv parent/{inputs.sha256,artifacts.sha256,wnoise_0008.bin} {q,l}/{transfer_z99.dat,work/music.conf} "$binary" > inputs.sha256
@@ -55,17 +65,23 @@ for key in q l;do
     grep -Fq 'Input transfer table covers the nonzero Fourier modes' "$key/work/music.conf_log.txt"
     grep -Fq 'Done!' "$key/music.log"
 done
-for lev in 008 009 010 011 012 013;do
+for lev in $(seq -f "%03g" 8 "$last");do
     cmp q/work/wnoise_0$lev.bin l/work/wnoise_0$lev.bin
 done
-cmp q/work/wnoise_0008.bin "$prior/q/work/wnoise_0008.bin"
-for lev in 009 010;do
+if [[ $last == 14 ]];then
+    prior=$(readlink -f previous)
+    base_level=13
+else
+    base_level=10
+    cmp q/work/wnoise_0008.bin "$prior/q/work/wnoise_0008.bin"
+fi
+for lev in $(seq -f "%03g" 8 "$base_level");do
     if cmp -s q/work/wnoise_0$lev.bin "$prior/q/work/wnoise_0$lev.bin";then state=identical;else state=different;fi
-    echo "L$lev versus pilot L10 cache: $state" >> cache_comparison.txt
+    echo "L$lev versus pilot L$base_level cache: $state" >> cache_comparison.txt
 done
-env -u LD_LIBRARY_PATH "$py" -B peak_pilot_zoom.py verify "$site" 13 > summary.json 2> measures.txt
+env -u LD_LIBRARY_PATH "$py" -B peak_pilot_zoom.py verify "$site" "$last" > summary.json 2> measures.txt
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . |cut -f1)" -lt "$budget"
 sha256sum {q,l}/{work/wnoise_*.bin,work/music.conf_log.txt,music.log,ics/level_*/ic_*} > products.sha256
 sha256sum job.sbatch revision.txt output_policy.txt inputs.sha256 products.sha256 cache_comparison.txt summary.json measures.txt pilot.tsv > artifacts.sha256
-echo PAIRED_L13_MEASURED > COMPLETE
+echo "PAIRED_L${last}_MEASURED" > COMPLETE

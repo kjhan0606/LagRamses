@@ -19,8 +19,8 @@ centre = np.array([float(row["%s_box" % c]) for c in "xyz"])
 idx = np.array([int(row["i"+c]) for c in "xyz"])
 np.testing.assert_array_equal(centre, (idx+.5)/256)
 last = int(sys.argv[3]) if len(sys.argv) == 4 else 10
-assert last in (10, 13)
-radius = 6
+assert last in (10, 13, 14)
+radius = 3 if last == 14 else 6
 if sys.argv[1] == "prepare":
     for model in "ql":
         cfg = ConfigParser(interpolation=None)
@@ -39,6 +39,22 @@ if sys.argv[1] == "prepare":
             cfg["random"][f"seed[{level}]"] = str(20261104 + 10*patch + level-9)
         for level in range(last+1, 14):
             del cfg["random"][f"seed[{level}]"]
+        if last == 14:
+            # Preserve the L13 transfer prescription and centre. Only the
+            # patch radius, maximum level and additional seed may change.
+            old = ConfigParser(interpolation=None)
+            old.optionxform = str
+            with Path("previous",model,"work/music.conf").open() as stream:
+                old.read_file(stream)
+            assert old["setup"]["levelmax"] == "13"
+            for i in range(3):
+                key = f"region_ellipsoid_matrix[{i}]"
+                np.testing.assert_allclose(np.fromstring(cfg["setup"][key],sep=","),
+                                           4*np.fromstring(old["setup"][key],sep=","),rtol=0,atol=0)
+                old["setup"][key] = cfg["setup"][key]
+            old["setup"]["levelmax"] = "14"
+            old["random"]["seed[14]"] = str(20261109 + 10*patch)
+            assert old == cfg
         with Path(model, "work/music.conf").open("x") as f:
             cfg.write(f)
     sys.exit(0)
@@ -71,6 +87,22 @@ for level in range(8, last+1):
                 ix = np.floor(local + (offset-.5)*.5).astype(int)
                 assert (ix>=0).all() and (ix<mask.shape[::-1]).all() and mask[tuple(ix[::-1])] == 1
             entry.update(shape=list(h[:3]), marked=int(mask.sum(dtype=np.int64)), local_xyz=local.tolist())
+            if level == 14:
+                # Every subcell of the registered R=2 parent voxels, plus
+                # one stencil layer in all directions, must be marked.
+                n = 2**(level-8)
+                lower = local-n/2
+                np.testing.assert_array_equal(lower,lower.astype(int))
+                offsets = np.indices((5,)*3).reshape(3,-1).T-2
+                offsets = offsets[(offsets**2).sum(axis=1)<=4]
+                assert len(offsets)==33
+                for off in offsets:
+                    start = lower.astype(int)+off*n
+                    assert (start>=1).all() and (start+n<mask.shape[::-1]).all()
+                    subset = mask.T[tuple(slice(j-1,j+n+1) for j in start)]
+                    assert subset.shape==(n+2,)*3 and np.all(subset==1)
+                entry["inner_cells"] = len(offsets)*n**3
+                entry["stencil_layers_checked"] = 1
         else:
             assert h[:7] == geometry
             np.testing.assert_array_equal(mask, qmask)
