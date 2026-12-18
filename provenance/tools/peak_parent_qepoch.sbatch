@@ -16,14 +16,19 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_parent_qepoch.sbatch")
 seed=$base/initial_conditions/peak_parent_music_1772889
-prior=$base/runs/peak_parent_qstep_1772901
+model=${2:-Q}
+case "$model" in
+    Q) prior=$base/runs/peak_parent_qstep_1772901; tag=qepoch; mond=.true.; flag=T ;;
+    N) prior=$base/runs/peak_parent_nstep_1773030; tag=nepoch; mond=.false.; flag=F ;;
+    *) exit 2 ;;
+esac
 selection=$base/analysis/peak_random_parent_1772856
-(cd "$prior"; grep -Fxq Q100_TWO_STEPS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+(cd "$prior"; grep -Fxq "${model}100_TWO_STEPS_VERIFIED" COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 (cd "$selection"; grep -Fxq RANDOM_PARENT_MEASURED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 budget=8589934592
 free=$(df -B1 --output=avail "$base" |tail -1)
 test "$free" -gt $((2*budget))
-out=$base/runs/peak_parent_qepoch_$SLURM_JOB_ID
+out=$base/runs/peak_parent_${tag}_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
 trap 'touch FAILED' ERR
@@ -33,19 +38,25 @@ cp "$prior"/{ramses_final3d,executable_revisions.txt} .
 cp "$selection/summary.json" selection.json
 ln -s "$prior"/{ic8,ssp} .
 sed 's/^ nstepmax=2$/ nstepmax=600/;s/^ aout=1.1$/ aout=0.020/' "$prior/effective.nml" > effective.nml
+if [[ $model == N ]]; then
+    ref=$base/runs/peak_parent_qepoch_1772914
+    (cd "$ref"; sha256sum --strict --status -c inputs.sha256)
+    cmp <(sed 's/^ use_mond=.false.$/ use_mond=.true./' effective.nml) "$ref/effective.nml"
+    for file in ramses_final3d selection.json ic8/ic_* ssp/*; do cmp "$file" "$ref/$file"; done
+fi
 steps=600
 target=0.020
 for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
     "radiation_transport='none'" levelmin=8 levelmax=9 ngridtot=8000000 ngridmax_auto=.false. \
     'nsubcycle=2*1' 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
     "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
-    use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
+    "use_mond=$mond" use_fftw=.true. abort_on_mg_nonconvergence=.true. \
     "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
     create_sinks=.false. dust_mass_enabled=.false.; do
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-echo "Fixed 100 Mpc/h gas parent, L8 QUMOND, cooling and stellar channels on, unresolved AGN, RT and dust off. $out/effective.nml nstepmax=600 noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9. One z~49 HDF5 dump estimated 3.63 GB, no backups, budget $budget free $free." | tee output_policy.txt
+echo "Fixed 100 Mpc/h gas parent, L8 use_mond=$mond, cooling and stellar channels on, unresolved AGN, RT and dust off. $out/effective.nml nstepmax=600 noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9. One z~49 HDF5 dump estimated 3.63 GB, no backups, budget $budget free $free." | tee output_policy.txt
 git -C "$repo" show "$rev:provenance/tools/peak_parent_epoch.py" > peak_parent_epoch.py
 git -C "$repo" archive "$rev" provenance/tools/{g434_qumond_parent_target,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar -xf -
 sha256sum selection.json job.sbatch revision.txt executable_revisions.txt ramses_final3d effective.nml output_policy.txt *.py provenance/tools/*.py tests/*.py ic8/ic_* ssp/* "$seed/artifacts.sha256" > inputs.sha256
@@ -74,8 +85,9 @@ test -f output_00001/COMPLETE
 test -s output_00001/data_00001.h5
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
+awk -v flag="$flag" '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!=flag || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
 env -u LD_LIBRARY_PATH PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan/miniconda3/bin/python -sB peak_parent_epoch.py q > summary.json
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revisions.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
-echo Q100_EPOCH_VERIFIED > COMPLETE
+echo "${model}100_EPOCH_VERIFIED" > COMPLETE

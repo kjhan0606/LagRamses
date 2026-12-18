@@ -1,0 +1,1 @@
+Two fixed L8 baryon-only steps with use_mond=.false. in 100 Mpc/h. Cooling and stellar channels active, no unresolved AGN, dust or RT. /gpfs/kjhan/RAR_QUMOND/runs/peak_parent_nstep_1773030/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 no snapshots or backups. Budget=1073741824 free=186188241567744.
