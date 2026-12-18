@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_grid_long_1779569/effective.nml level=7 noutput=1 aout=.020 z=49 one dump at most 0.6 GiB tout=1e100 foutput=fbackup=1e9 backups=0 free=181261444317184 budget=4294967296

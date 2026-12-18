@@ -1,0 +1,17 @@
+{
+  "steps": 621,
+  "a": 0.02000715729523397,
+  "main_steps": 621,
+  "last_printed_econs": 0.996,
+  "maximum_printed_error": 0.0004993613889192616,
+  "net_cooling_module": 2.430680306642349e-13,
+  "change_from_first_pre_cooling": 2.0009946582843602e-09,
+  "kinetic": 2.0027904855523725e-09,
+  "thermal": 1.911501911721847e-12,
+  "total": 2.0047019874640945e-09,
+  "rms_speed_kms": 31.63350852776773,
+  "min_specific_thermal_km2_s2": 0.13656710899190452,
+  "rms_sound_kms": 0.7284180835519644,
+  "endpoint_gravity_power": 4.2984533796611796e-10,
+  "bulk_speed_kms": 4.440275145434562e-07
+}
