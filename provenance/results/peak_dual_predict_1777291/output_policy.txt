@@ -1,0 +1,1 @@
+Short L14 QUMOND hydro from z=99. /gpfs/kjhan/RAR_QUMOND/runs/peak_dual_predict_1777291/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Eight steps with secant initial guesses and no dumps, 2 GiB budget free=182575855304704
