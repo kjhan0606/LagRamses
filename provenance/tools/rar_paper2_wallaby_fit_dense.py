@@ -69,9 +69,9 @@ class Fit:
         np.savez("library.npz",**self.store)
         score(self.groups)
 
-def score(groups):
+def score(groups, *, seed=20261224):
     assert len(groups)==5
-    rng=np.random.default_rng(20261224)
+    rng=np.random.default_rng(seed)
     scores=[]
     recovery=[]
     logs={}
