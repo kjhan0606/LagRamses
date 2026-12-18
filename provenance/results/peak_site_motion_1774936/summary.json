@@ -1,0 +1,65 @@
+{
+  "q_q": {
+    "n": 54,
+    "positive_fixed": 30,
+    "positive_moving": 30,
+    "fixed_to_moving_flips": 0,
+    "moving_to_linear_flips": 0,
+    "translation_rms_over_fixed": 0.001036017964780643
+  },
+  "l_q": {
+    "n": 13610,
+    "positive_fixed": 6737,
+    "positive_moving": 6743,
+    "fixed_to_moving_flips": 6,
+    "moving_to_linear_flips": 0,
+    "translation_rms_over_fixed": 0.0010516461381970025
+  },
+  "random_q": {
+    "n": 8192,
+    "positive_fixed": 3995,
+    "positive_moving": 3999,
+    "fixed_to_moving_flips": 4,
+    "moving_to_linear_flips": 0,
+    "translation_rms_over_fixed": 0.0010728514743061292
+  },
+  "q_l": {
+    "n": 54,
+    "positive_fixed": 21,
+    "positive_moving": 21,
+    "fixed_to_moving_flips": 0,
+    "moving_to_linear_flips": 0,
+    "translation_rms_over_fixed": 0.059532276295604265
+  },
+  "l_l": {
+    "n": 13610,
+    "positive_fixed": 13610,
+    "positive_moving": 13610,
+    "fixed_to_moving_flips": 0,
+    "moving_to_linear_flips": 0,
+    "translation_rms_over_fixed": 0.01616649563004742
+  },
+  "random_l": {
+    "n": 8192,
+    "positive_fixed": 3997,
+    "positive_moving": 4083,
+    "fixed_to_moving_flips": 144,
+    "moving_to_linear_flips": 18,
+    "translation_rms_over_fixed": 0.06674058029794978
+  },
+  "q_opposite": [
+    23,
+    23,
+    23
+  ],
+  "l_opposite": [
+    6873,
+    6867,
+    6867
+  ],
+  "random_opposite": [
+    3702,
+    3702,
+    3706
+  ]
+}
