@@ -42,12 +42,15 @@ def read(folder):
 # Both the signal and the change under reversal are physical field
 # differences. No fitted coefficient, shifting of sites or sign selection.
 mode=sys.argv[1]
-assert mode in ('plus','both')
-data={key:read(Path(d)) for key,d in zip(['base','plus','flip','minus'],sys.argv[2:],strict=False)}
-assert len(data)==(2 if mode=='plus' else 4)
+names={'plus':['base','plus'], 'both':['base','plus','flip','minus'],
+       'reversed_q':['flip','minus'], 'reversed_n':['flip','minus']}[mode]
+data={key:read(Path(d)) for key,d in zip(names,sys.argv[2:],strict=True)}
 old=np.load('reference.npz',allow_pickle=False)
 rows=[]
 for key in sites:
+    if mode.startswith('reversed_'):
+        rows.append(dict(selection=key,case=mode,**compare(data['flip'][key],data['minus'][key])))
+        continue
     a,b=[data[r][key] for r in ('base','plus')]
     if key!='pilot':
         np.testing.assert_allclose(a,old[key+'_short_q'],atol=1e-15,rtol=1e-11)

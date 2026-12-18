@@ -20,9 +20,12 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" archive "$rev" provenance/tools/{peak_long_sites,peak_uniform_force,peak_growth_projection,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar xf -
 echo "$2" > mode.txt
+model=q
 ids=(1774530 retry)
 case "$2" in
     plus) ;;
+    reversed_q) ids=(flip_1776096 minuslong_1777188);;
+    reversed_n) model=n; ids=(flip_1776097 minuslong_1778488);;
     both) ids+=(flip_1776096 minuslong_1777188);;
     *) exit 2;;
 esac
@@ -32,11 +35,20 @@ git -C "$repo" show "$rev:provenance/tools/peak_long_input.sh" > verify.sh
 source verify.sh
 sha256sum verify.sh >> inputs.sha256
 for id in "${ids[@]}"; do
-    d=$base/runs/peak_parent_qepoch_minmod_$id
+    d=$base/runs/peak_parent_${model}epoch_minmod_$id
     if [[ $id == retry ]];then d=$base/runs/peak_long_retry_1778502;fi
     roots+=("$d")
-    verify_long_input "$d" "${roots[0]}" Q100_EPOCH_VERIFIED
+    verify_long_input "$d" "${roots[0]}" "${model^^}100_EPOCH_VERIFIED"
     cmp "${roots[0]}/effective.nml" "$d/effective.nml"
+    grep -Fxq " use_mond=.$([[ $model == q ]] && echo true || echo false)." "$d/effective.nml"
+    if [[ $model == n ]];then
+        ref=$base/runs/peak_parent_qepoch_minmod_flip_1776096
+        if [[ $id == minuslong_* ]];then ref=$base/runs/peak_parent_qepoch_minmod_minuslong_1777188;fi
+        cmp "$ref/ramses_final3d" "$d/ramses_final3d"
+        cmp "$ref/effective.nml" <(sed 's/^ use_mond=.false.$/ use_mond=.true./' "$d/effective.nml")
+        for f in "$ref"/ic8/ic_*;do cmp "$f" "$d/ic8/${f##*/}";done
+        sha256sum "$ref"/{effective.nml,ramses_final3d,ic8/ic_*} >> inputs.sha256
+    fi
 
     sha256sum "$d"/{inputs.sha256,artifacts.sha256,summary.json} >> inputs.sha256
 done
@@ -47,5 +59,6 @@ sha256sum sites.npz pilot.tsv reference.npz >> inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_long_sites.py "$2" "${roots[@]}"
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 job.sbatch revision.txt mode.txt pilot.csv response.csv samples.npz retry.json > artifacts.sha256
+sha256sum inputs.sha256 job.sbatch revision.txt mode.txt pilot.csv response.csv samples.npz > artifacts.sha256
+if [[ $2 != reversed_* ]];then sha256sum retry.json >> artifacts.sha256;fi
 echo "LONG_SITES_VERIFIED $2" > COMPLETE
