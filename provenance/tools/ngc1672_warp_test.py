@@ -43,5 +43,10 @@ rho=np.zeros((n,n,n))
 add_disc(rho,plane,.3,box,scale,0.,1.)
 z=np.abs(np.arange(n)-(n-1)/2)-.5
 w=.5*np.exp(-z*(box/n)/.3)*(-np.expm1(-(box/n)/.3))
-np.testing.assert_allclose(rho,plane[:,:,None]*w,rtol=1e-11,atol=3e-15)
-print('PASS: zero-warp density matches the established exponential vertical stencil')
+expected=plane[:,:,None]*w
+# The 30-height cutoff omits an exponential tail of at most exp(-30),
+# with a separate allowance for floating-point summation.
+tail_bound=plane.max()*np.exp(-30)
+np.testing.assert_allclose(rho,expected,rtol=1e-11,atol=tail_bound)
+assert np.abs(rho-expected).sum() <= plane.sum()*(2*np.exp(-30)+100*np.finfo(float).eps)
+print('PASS: planar vertical stencil agrees within the exponential-tail bound')
