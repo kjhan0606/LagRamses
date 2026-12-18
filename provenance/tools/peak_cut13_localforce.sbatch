@@ -15,7 +15,7 @@ mkdir "$out";cd "$out"
 cmp "$0" <(git -C "$repo" show "$1:provenance/tools/peak_cut13_localforce.sbatch")
 cp "$0" job.sbatch
 echo "$1" > revision.txt
-for p in peak_cut13_localforce peak_particle_phase peak_cut13_compare peak_common_increment peak_zoom_curl lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
+for p in peak_cut13_localforce peak_particle_phase peak_force_kernel peak_cut13_compare peak_common_increment peak_zoom_curl lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
     git -C "$repo" show "$1:provenance/tools/$p.py" > "$p.py"
 done
 sha256sum *.py > inputs.sha256
