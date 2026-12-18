@@ -1,0 +1,1 @@
+Use one L8 source at 256,384,512. Tables only, no snapshots or backups.
