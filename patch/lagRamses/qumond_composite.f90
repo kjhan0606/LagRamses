@@ -826,10 +826,10 @@ contains
        endif
     enddo
 #ifdef QUMOND_CHEB8
-    ! Positive face conductances bound the normalized graph Laplacian
-    ! spectrum by 2. Keep the polynomial fixed throughout the Krylov solve.
-    ! Fourth-kind Chebyshev residual on [0,2] for the diagonally scaled
-    ! negative Laplacian. Degree 1 is exactly the damped Jacobi baseline.
+    ! Use a fixed fourth-kind Chebyshev polynomial on [0,2]. This interval
+    ! is motivated by the uniform grid. Coarse-fine slope corrections can
+    ! break symmetry, so only the original residual determines convergence.
+    ! The first correction equals the damped Jacobi baseline.
     block
       real(dp),allocatable :: delta(:)
       integer :: j
