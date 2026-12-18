@@ -70,3 +70,22 @@ for k in ('cic','smoothed_cic'):
     report[k]['tsc_shift_over_gap']=float((norm(change)/norm(q-fields[k]))[0])
     report[k]['tsc_shift_over_radial_gap']=float((norm(project(change))/norm(qrad-project(fields[k])))[0])
 Path('assignment.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+
+# Use the same signed, shell-averaged accelerations as the registered fit.
+profile=np.loadtxt('profile.tsv')
+np.testing.assert_allclose(profile[:,0],np.sqrt(shells))
+def means(v):
+    return project(v)[0]/np.sqrt(profile[:,1])
+np.testing.assert_allclose(means(q),profile[:,4],rtol=1e-11,atol=0)
+np.testing.assert_allclose(means(fields['cic']),profile[:,3],rtol=1e-11,atol=0)
+out=[profile[:,0],profile[:,1],profile[:,2],means(q)]
+labels=['radius_cells','count','gas','qumond']
+for key,v in fields.items():
+    a=means(v)
+    err=means(q)-report[key]['inner_scale']*a
+    weights=profile[~inner,1]
+    ratio=np.sqrt((weights@err[~inner]**2)/(weights@means(q)[~inner]**2))
+    np.testing.assert_allclose(ratio,report[key]['outer_residual'],rtol=1e-10,atol=0)
+    labels.extend([key,key+'_prediction_error'])
+    out.extend([a,err])
+np.savetxt('radial.tsv',np.column_stack(out),delimiter='\t',header='\t'.join(labels))

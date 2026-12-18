@@ -39,5 +39,5 @@ sha256sum pilot.tsv *.npy sites.npz provenance/tools/*.py info.txt target.json s
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_assignment.py "$mode" fixed > summary.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch *.txt inputs.sha256 summary.json sites.tsv fixed.json shell.json profile.tsv assignment.json > artifacts.sha256
+sha256sum job.sbatch *.txt inputs.sha256 summary.json sites.tsv fixed.json shell.json profile.tsv assignment.json radial.tsv > artifacts.sha256
 echo L8_ASSIGNMENT_VERIFIED > COMPLETE
