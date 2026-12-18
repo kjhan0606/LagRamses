@@ -1,0 +1,234 @@
+{
+  "padding125": {
+    "settings": 4,
+    "qumond": {
+      "variable": 0,
+      "always_correct": 18,
+      "original_correct_lost": 1,
+      "always_both": 18,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        18,
+        0,
+        18
+      ]
+    },
+    "nfw_plus_baryons": {
+      "variable": 0,
+      "always_correct": 14,
+      "original_correct_lost": 0,
+      "always_both": 20,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        2,
+        0,
+        14,
+        20
+      ]
+    }
+  },
+  "edges125": {
+    "settings": 8,
+    "qumond": {
+      "variable": 2,
+      "always_correct": 18,
+      "original_correct_lost": 1,
+      "always_both": 16,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        18,
+        0,
+        18
+      ]
+    },
+    "nfw_plus_baryons": {
+      "variable": 2,
+      "always_correct": 12,
+      "original_correct_lost": 2,
+      "always_both": 20,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        2,
+        0,
+        12,
+        22
+      ]
+    }
+  },
+  "padding250": {
+    "settings": 4,
+    "qumond": {
+      "variable": 0,
+      "always_correct": 20,
+      "original_correct_lost": 0,
+      "always_both": 16,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        20,
+        0,
+        16
+      ]
+    },
+    "nfw_plus_baryons": {
+      "variable": 0,
+      "always_correct": 12,
+      "original_correct_lost": 2,
+      "always_both": 22,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        2,
+        0,
+        12,
+        22
+      ]
+    }
+  },
+  "edges250": {
+    "settings": 8,
+    "qumond": {
+      "variable": 1,
+      "always_correct": 20,
+      "original_correct_lost": 0,
+      "always_both": 15,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        20,
+        0,
+        16
+      ]
+    },
+    "nfw_plus_baryons": {
+      "variable": 8,
+      "always_correct": 5,
+      "original_correct_lost": 9,
+      "always_both": 22,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        1,
+        0,
+        6,
+        29
+      ]
+    }
+  },
+  "padding_both": {
+    "settings": 8,
+    "qumond": {
+      "variable": 2,
+      "always_correct": 18,
+      "original_correct_lost": 1,
+      "always_both": 16,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        18,
+        0,
+        18
+      ]
+    },
+    "nfw_plus_baryons": {
+      "variable": 2,
+      "always_correct": 12,
+      "original_correct_lost": 2,
+      "always_both": 20,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        2,
+        0,
+        12,
+        22
+      ]
+    }
+  },
+  "edges_both": {
+    "settings": 16,
+    "qumond": {
+      "variable": 3,
+      "always_correct": 18,
+      "original_correct_lost": 1,
+      "always_both": 15,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        18,
+        0,
+        18
+      ]
+    },
+    "nfw_plus_baryons": {
+      "variable": 10,
+      "always_correct": 5,
+      "original_correct_lost": 9,
+      "always_both": 20,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        1,
+        0,
+        6,
+        29
+      ]
+    }
+  },
+  "maps_halo125": {
+    "settings": 72,
+    "qumond": {
+      "variable": 4,
+      "always_correct": 17,
+      "original_correct_lost": 2,
+      "always_both": 15,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        17,
+        0,
+        19
+      ]
+    },
+    "nfw_plus_baryons": {
+      "variable": 5,
+      "always_correct": 10,
+      "original_correct_lost": 4,
+      "always_both": 20,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        1,
+        0,
+        13,
+        22
+      ]
+    }
+  },
+  "maps_halo_both": {
+    "settings": 144,
+    "qumond": {
+      "variable": 5,
+      "always_correct": 17,
+      "original_correct_lost": 2,
+      "always_both": 14,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        17,
+        0,
+        19
+      ]
+    },
+    "nfw_plus_baryons": {
+      "variable": 10,
+      "always_correct": 6,
+      "original_correct_lost": 8,
+      "always_both": 20,
+      "ever_wrong_only": 0,
+      "union_counts": [
+        0,
+        0,
+        10,
+        26
+      ]
+    }
+  }
+}
