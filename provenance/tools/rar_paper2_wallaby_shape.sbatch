@@ -31,5 +31,9 @@ sha256sum dipole_predictions.npz contract.json provenance/tools/*.py provenance/
 export OPENBLAS_NUM_THREADS=$SLURM_CPUS_PER_TASK OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/rar_paper2_wallaby_shape.py provenance/results/rar_p2_wallaby_hi_radial_1769068/provisional_candidates.csv provenance/results/wallaby_dr1_paper2_source_quality/quality.csv provenance/results/rar_p2_wallaby_hi_radial_1769068/hi_profiles.csv provenance/results/rar_p2_wallaby_optgeom_1769032/geometry_fits.csv "$mom/manifest.csv" "$chan/manifest.csv" provenance/results/wallaby_dr1_paper2_flux/flux.csv provenance/results/wallaby_dr1_paper2_identity/kt_group_matches.csv "$nfw/draws.npz" "$mom/maps" "$chan/channel_count" > summary.txt
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 job.sbatch revision.txt individual.csv joint.csv summary.txt > artifacts.sha256
+ref=$base/rar_p2_wallaby_shape_1773738
+(cd "$ref";sha256sum --strict --status -c artifacts.sha256)
+cmp individual.csv "$ref/individual.csv"
+cmp joint.csv "$ref/joint.csv"
+sha256sum inputs.sha256 job.sbatch revision.txt individual.csv joint.csv unknown.csv summary.txt > artifacts.sha256
 echo DR1_SHAPE_VERIFIED > COMPLETE

@@ -60,6 +60,7 @@ def main(args):
     previous=np.load("dipole_predictions.npz")
     rows=[]
     pool={}
+    signals={}
     names=[]
     sources=m.read(args.candidates);quality={r['name']:r for r in m.read(args.quality)}
     gas=m.read(args.hi_profiles);geometries={r['name']:r for r in m.read(args.geometries) if r['variant']=='r_outer'}
@@ -94,7 +95,7 @@ def main(args):
         for mode in m.NOISE_MODELS:
             np.testing.assert_allclose(cov[mode],previous[f"candidate{i}_{mode}_covariance"],rtol=1e-10,atol=1e-12)
         compress,chol=spectral_projection(response,field,radii,cov,dispersion,systemic,outer_slope)
-        ids=np.arange(m.REFERENCE_COUNT,len(used))
+        ids=np.arange(len(used))
         x=(radii-radii.mean())/field["beam"]
         for p in m.PRIORS:
             q,h=[curves[p][model][ids] for model in ("qumond","nfw")]
@@ -114,14 +115,15 @@ def main(args):
                     predictions.append(obs[:,:,1:].reshape(len(ids),-1))
                     unsupported.extend(m.streaming_curve(v,radii,field,dispersion[j],outer_slope[j])[1]
                                        for v,j in zip(speeds,ids))
+                signals[name,p,method]=(predictions,chol@chol.T)
                 white=solve_triangular(chol,(predictions[0]-predictions[1]).T,lower=True)
-                d2=np.sum(white**2,axis=0)
+                d2=np.sum(white**2,axis=0)[m.REFERENCE_COUNT:]
                 assert np.isfinite(d2).all()
                 pool.setdefault((p,method),[]).append(d2)
                 rows.append(dict(name=name,group=groups[name],prior=p,rings=len(x),method=method,
-                    draws=len(ids),accuracy=ndtr(np.sqrt(d2)/2).mean(),
-                    rms_kms_median=np.median(np.sqrt(np.mean(contrast**2,axis=1))),
-                    max_unsupported_flux=max(unsupported)))
+                    draws=len(d2),accuracy=ndtr(np.sqrt(d2)/2).mean(),
+                    rms_kms_median=np.median(np.sqrt(np.mean(contrast[m.REFERENCE_COUNT:]**2,axis=1))),
+                    max_unsupported_flux=np.max(np.reshape(unsupported,(2,-1))[:,m.REFERENCE_COUNT:])))
         print(name,"archived first moments checked",flush=True)
     assert len(names)==6 and names==json.loads(Path("contract.json").read_text())["sample"]
     summary=[]
@@ -133,6 +135,44 @@ def main(args):
                                 draws=len(total),accuracy=ndtr(total/2).mean(),median_distance=np.median(total)))
     m.write("individual.csv",rows)
     m.write("joint.csv",summary)
+    evaluate(signals,names,groups)
+
+def evaluate(signals,names,groups):
+    """Use disjoint libraries and average likelihoods within each distance group."""
+    from scipy.special import logsumexp
+    result=[]
+    n=m.REFERENCE_COUNT
+    assert n==768
+    labels=sorted(set(groups[g] for g in names))
+    assert len(labels)==5
+    for p in m.PRIORS:
+        for method in ("full","affine"):
+            for size in (384,768):
+                rng=np.random.default_rng(20261221)
+                scores=np.zeros((2,n))
+                for label in labels:
+                    # Common draw for galaxies sharing distance, independent between groups.
+                    draw=n+rng.permutation(n)
+                    joint=np.zeros((2,2,n,size))
+                    for name in names:
+                        if groups[name]!=label:
+                            continue
+                        means,cov=signals[name,p,method]
+                        for truth in range(2):
+                            y=means[truth][draw]*rng.choice([-1,1],size=(n,1))
+                            y+=rng.standard_normal(y.shape)@np.linalg.cholesky(cov).T
+                            for model in range(2):
+                                joint[truth,model]+=m.loglikelihood(y,means[model][:size],cov)
+                    scores+=logsumexp(joint[:,0],axis=-1)-logsumexp(joint[:,1],axis=-1)
+                assert np.isfinite(scores).all()
+                for j,true in enumerate(("qumond","nfw")):
+                    signed=scores[j]*(1-2*j)
+                    result.append(dict(prior=p,method=method,library=size,truth=true,draws=n,
+                        correct=int(sum(signed>0)),median_signed_log_ratio=np.median(signed),
+                        forced_accuracy=np.mean(signed>0)))
+    m.write("unknown.csv",result)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for arg in ('candidates','quality','hi_profiles','geometries','mom_manifest','chan_manifest','flux','groups','draws','mom_dir','chan_dir'):
