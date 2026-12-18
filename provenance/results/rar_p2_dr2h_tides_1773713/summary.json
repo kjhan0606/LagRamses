@@ -1,0 +1,49 @@
+{
+  "strength_a0": 0.002864343410391119,
+  "directions": {
+    "tilt_plus": [
+      0.5995752230293474,
+      0.4146542960654862,
+      0.6845227291213525
+    ],
+    "tilt_minus": [
+      0.5995752230293474,
+      0.42001787617858183,
+      -0.6812448426371694
+    ]
+  },
+  "constant_sfr_broad": {
+    "256": {
+      "tidal_bound_a0": 0.00032658571047735615,
+      "bound_over_baryons": 0.00706951486108322,
+      "mean_force_change": 0.001242631413549411,
+      "circular_speed_proxy_change": 0.0006211228100021504,
+      "tangent_over_mean": 0.0049992957448451525
+    },
+    "384": {
+      "tidal_bound_a0": 0.00032658571047735615,
+      "bound_over_baryons": 0.0069515643236634115,
+      "mean_force_change": 0.0010780111045112228,
+      "circular_speed_proxy_change": 0.0005388603670080094,
+      "tangent_over_mean": 0.005330314176673352
+    },
+    "max_box_change_in_response": 0.00016462030903818814
+  },
+  "broad_formed_mass": {
+    "256": {
+      "tidal_bound_a0": 0.00032658571047735615,
+      "bound_over_baryons": 0.009903525968538092,
+      "mean_force_change": 0.001704097556733064,
+      "circular_speed_proxy_change": 0.0008516860937652915,
+      "tangent_over_mean": 0.009140757585352202
+    },
+    "384": {
+      "tidal_bound_a0": 0.00032658571047735615,
+      "bound_over_baryons": 0.009773574171609433,
+      "mean_force_change": 0.0006747138133804675,
+      "circular_speed_proxy_change": 0.000337300021038045,
+      "tangent_over_mean": 0.009387547070281702
+    },
+    "max_box_change_in_response": 0.0012138223935609371
+  }
+}
