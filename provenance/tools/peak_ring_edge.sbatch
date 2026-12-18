@@ -37,7 +37,7 @@ grep -Fq "if(source=='ring')" deep.f90
 echo 'Fixed epoch, z=0. No namelist, evolution, snapshots or backups. Budget 1 GiB.' > policy.txt
 test "$(df -B1 --output=avail .|tail -1)" -gt 1073741824
 case ${2:-base} in
-    base) levels="19 20 21" ;;
+    base|tracebase) levels="19 20 21" ;;
     fine|trace)
         levels=22
         sed -i 's/cap=100000$/cap=600000/;s/nlevelmax>21)/nlevelmax>22)/' deep.f90
@@ -55,7 +55,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_FFT_PRECOND=1
 bin=$build/source/bin
-if [[ ${2:-base} == trace ]];then
+if [[ ${2:-base} == trace* ]];then
     for obj in qumond_composite qumond_composite_runtime;do
         cp "$build/source/patch/lagRamses/$obj.f90" .
         read -ra cc < <(grep "^mpiifx .* -o $obj.o$" "$build/make.log")
@@ -85,14 +85,14 @@ for i in "${!args[@]}";do
  case "${args[i]}" in
  test_qumond_fixed_epoch.o) args[i]=deep.o;;
  test_qumond_fixed_epoch) args[i]=deep;;
- qumond_composite.o|qumond_composite_runtime.o) if [[ ${2:-base} != trace ]];then args[i]="$bin/${args[i]}";fi ;;
+ qumond_composite.o|qumond_composite_runtime.o) if [[ ${2:-base} != trace* ]];then args[i]="$bin/${args[i]}";fi ;;
  *.o) args[i]="$bin/${args[i]}";;
  esac
 done
 test "${args[0]}" = mpiifx
 sha256sum *.f90 *.inc *.py previous.json reference.tsv "$build"/{objects.sha256,epoch0.log} > inputs.sha256
 "${args[@]}"
-if [[ ${2:-base} == trace ]];then
+if [[ ${2:-base} == trace* ]];then
     sha256sum compile.txt qumond_composite*.o deep >> inputs.sha256
 fi
 for mesh in wide edge;do
