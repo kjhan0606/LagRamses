@@ -1,0 +1,17 @@
+prior,method,library,truth,draws,correct,median_signed_log_ratio,forced_accuracy
+constant_sfr_broad,full,384,qumond,768,768,58.504247325719966,1.0
+constant_sfr_broad,full,384,nfw,768,768,69.81662465724081,1.0
+constant_sfr_broad,full,768,qumond,768,768,58.13833039387974,1.0
+constant_sfr_broad,full,768,nfw,768,768,68.44534857582818,1.0
+constant_sfr_broad,affine,384,qumond,768,624,1.826098737550513,0.8125
+constant_sfr_broad,affine,384,nfw,768,645,1.8138894908621737,0.83984375
+constant_sfr_broad,affine,768,qumond,768,637,1.8587301798128273,0.8294270833333334
+constant_sfr_broad,affine,768,nfw,768,638,1.7541842555466722,0.8307291666666666
+broad_formed_mass,full,384,qumond,768,768,74.53488184557865,1.0
+broad_formed_mass,full,384,nfw,768,768,82.48444180221131,1.0
+broad_formed_mass,full,768,qumond,768,768,74.72638594005133,1.0
+broad_formed_mass,full,768,nfw,768,768,81.63690078965706,1.0
+broad_formed_mass,affine,384,qumond,768,672,2.51311522445895,0.875
+broad_formed_mass,affine,384,nfw,768,662,2.452382577355099,0.8619791666666666
+broad_formed_mass,affine,768,qumond,768,675,2.5241476918964487,0.87890625
+broad_formed_mass,affine,768,nfw,768,662,2.4292924642784683,0.8619791666666666
