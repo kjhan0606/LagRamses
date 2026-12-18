@@ -101,6 +101,32 @@ for mass in (1e9,1e10,1e11):
             rows.append(dict(mass_msun=mass, radius_mpc_h=radius, radius_cells=r,
                              samples=samples, region=region, volume_error_R=ei, volume_error_2R=eo,
                              **statistics(*values), box_fundamental_variance_fraction=fraction))
+        if samples == 8:
+            # All cells with nonzero intersection, including tiny corner slivers.
+            edge = np.maximum(abs(u)-.5, 0)**2
+            support = edge[:,None,None]+edge[None,:,None]+edge < (2*r)**2
+            grid[np.ix_(u,u,u)] = support
+            count = irfftn(rfftn(mask.astype(float), workers=2)*rfftn(grid, workers=2), workers=2)
+            np.testing.assert_allclose(count, np.rint(count), atol=1e-7, rtol=0)
+            count = np.rint(count).astype(int)
+            assert count.min() >= 0 and count.max() <= support.sum()
+            total = 0
+            regions = report.setdefault("regions", {})
+            for label, select in (("inside", count == support.sum()),
+                                  ("edge_in", mask & (count < support.sum())),
+                                  ("edge_out", ~mask & (count > 0)),
+                                  ("outside", count == 0)):
+                size = int(select.sum())
+                total += size
+                item = dict(cells=size)
+                if size:
+                    q, n = (x[select] for x in fields)
+                    item.update(statistics(q,n))
+                    item["fraction_difference_power"] = (size/N**3)*(item["difference_rms"]/full["difference_rms"])**2
+                regions.setdefault(str(int(mass)), {})[label] = item
+            assert total == N**3
+            np.testing.assert_allclose(sum(v.get("fraction_difference_power",0)
+                                           for v in regions[str(int(mass))].values()), 1, rtol=1e-11)
         for t in [(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1)]:
             w[t] = 0
         short = statistics(*(irfftn(f*w.conj(), workers=2) for f in modes))
