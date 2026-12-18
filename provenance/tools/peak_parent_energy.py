@@ -10,7 +10,8 @@ from check_qumond_cosmo_step import records
 from ramses_snapshot_units import physical_units,M_PER_KPC
 
 root=Path(sys.argv[1])
-report=json.loads((root/"summary.json").read_text())
+partial=sys.argv[2]=="failed_q"
+report={"steps":310} if partial else json.loads((root/"summary.json").read_text())
 text=(root/"rank_0.log").read_text()
 steps=report["steps"]
 def read(tag,n):
@@ -42,6 +43,15 @@ np.testing.assert_allclose(main[:,4],gas,rtol=.005)
 estimate=(gas-gas[0])/(gas+gas[0])
 print_error=np.max(abs(main[:,2]-estimate))
 np.testing.assert_allclose(main[:,2],estimate,atol=.00051,rtol=0)
+if partial:
+    assert "nonpositive raw evolving gas internal energy" in (root/"rank_12.log").read_text()
+    assert not list(root.glob("output_[0-9]*"))
+    print(json.dumps(dict(prefix_only=True,steps=steps,a=final[-1,1],last_printed_econs=main[-1,2],
+        maximum_printed_error=print_error,net_cooling_module=cool.sum(),total=final[-1,7],
+        change_from_first_pre_cooling=final[-1,7]-prior[0,7]),indent=2,allow_nan=False))
+    np.savetxt("gas.tsv",np.column_stack((final[:,0]+1,final[:,1],prior[:,7],cool,final[:,7])),delimiter="\t",
+               header="step\ta\tbefore_return\tcooling_change\tend_gas_energy")
+    sys.exit(0)
 path=root/"output_00001/data_00001.h5"
 with h5py.File(path) as h:
     a=report["aexp"]
