@@ -80,7 +80,7 @@ for name, first, second, f, ff in (("Q", q, qf, fq, fqf), ("N", n, nf, fn, fnf))
     y = growth(first, x)
     row = dict(force_r=correlation(f, ff), original_growth_rms=np.sqrt(power(y)),
                predicted_difference_rms=np.sqrt(power(predict(f, y, ff-f))))
-    if sys.argv[5] in ("final","harmonics"):
+    if sys.argv[5] in ("final","harmonics","evolved"):
         yf = growth(second, xf)
         odd, even = (y-yf)/2, (y+yf)/2
         avg = (power(y)+power(yf))/2
@@ -107,5 +107,29 @@ for name, first, second, f, ff in (("Q", q, qf, fq, fqf), ("N", n, nf, fn, fnf))
             row.update(generated_score=score(generated),mixed_score=score(mixed),
                        generated_r=correlation(delta,generated),mixed_r=correlation(delta,mixed),
                        mixed_to_full_rms=np.sqrt(power(mixed)/power(full)))
+        if name=="Q" and sys.argv[5]=="evolved":
+            # No fitted amplitude. Compare the signed differences of four
+            # evolved fields at the same epoch, subtracting each IC first.
+            plus, minus = map(Path, sys.argv[6:8])
+            from scipy.io import FortranFile
+            for field in ("ic_deltab","ic_velbx","ic_velby","ic_velbz"):
+                with FortranFile(plus/"ic8"/field) as a, FortranFile(minus/"ic8"/field) as b:
+                    np.testing.assert_array_equal(a.read_record(np.uint8),b.read_record(np.uint8))
+                    for _ in range(N):
+                        np.testing.assert_array_equal(a.read_reals("<f4"),-b.read_reals("<f4"))
+            xl=modes(grafic_density(plus/"ic8/ic_deltab")[0])
+            xm=modes(grafic_density(minus/"ic8/ic_deltab")[0])
+            np.testing.assert_array_equal(xm,-xl)
+            yp,ym=growth(plus,xl),growth(minus,xm)
+            delta,generated=yf-y,ym-yp
+            assert np.all(power(generated)>0)
+            residual=delta-generated
+            row.update(long_growth_r=correlation(yp,ym),
+                       evolved_score=1-power(residual)/power(delta),
+                       evolved_r=correlation(delta,generated),
+                       evolved_amplitude_ratio=np.sqrt(power(generated)/power(delta)),
+                       rounding_to_growth=np.sqrt(power(xm-xl)/power(generated)),
+                       residual_r=correlation(y-yp,yf-ym),
+                       residual_rms=np.sqrt(power(residual)))
     result[name] = row
 print(json.dumps(result, default=lambda v: v.tolist(), indent=2, allow_nan=False))
