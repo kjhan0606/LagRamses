@@ -25,12 +25,14 @@ prior=$base/analysis/peak_parent_sites_1773452
 verify "$prior" freeze_VERIFIED
 cmp "$prior/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_parent_sites_1773452/artifacts.sha256")
 cp "$prior/sites.npz" .
+extra=()
 case ${3:-baseline} in
     baseline) qid=1773594; lid=1773600;;
+    both) qid=minmod_1774530; lid=1774585;extra=(qfine:q:minmod_fine_1776009:Q100_EPOCH);;
     minmod) qid=minmod_1774530; lid=1774585;;
     *) exit 2;;
 esac
-for item in q:q:$qid:Q100_EPOCH l:l:$lid:LCDM100_EPOCH fine:l:$fine:LCDM100_QUARTER;do
+for item in q:q:$qid:Q100_EPOCH l:l:$lid:LCDM100_EPOCH fine:l:$fine:LCDM100_QUARTER "${extra[@]}";do
     IFS=: read -r label model job marker <<< "$item"
     d=$base/runs/peak_parent_${model}epoch_$job
     verify "$d" "${marker}_VERIFIED"
@@ -41,6 +43,9 @@ for item in q:q:$qid:Q100_EPOCH l:l:$lid:LCDM100_EPOCH fine:l:$fine:LCDM100_QUAR
         cmp l.ic "$d/ic8/ic_deltab"
         grep -Fxq ' aexp_step_limit=0.025' fine.nml
         cmp l.nml <(sed '/^ aexp_step_limit=0.025$/d' fine.nml)
+    elif [[ $label == qfine ]];then
+        cmp q.ic "$d/ic8/ic_deltab"
+        cmp q.nml <(sed 's/^ nstepmax=1600$/ nstepmax=800/' qfine.nml)
     else
         ln -s "$d/ic8/ic_deltab" "$label.ic"
     fi

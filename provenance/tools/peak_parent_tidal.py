@@ -20,7 +20,7 @@ else:
     assert branch in ("q","n")
     report = json.loads(Path("epoch.json").read_text())
     delta,meta = snapshot_density(Path("data.h5"))
-    assert meta==report["saved"] and report["steps"]==621
+    assert meta==report["saved"] and report["steps"]==(1242 if sys.argv[2:]==["qfine"] else 621)
     assert not report["stars"] and not report["sinks"]
     np.testing.assert_allclose(delta[tuple(np.array(report["sites_xyz"]).T)],report["final"]["contrast"],atol=1e-14)
     data = delta.T
