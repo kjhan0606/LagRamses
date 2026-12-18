@@ -3225,7 +3225,7 @@
                   "status": "FAILED_CHIMES_PHOTO_CONSTRAINT",
                   "corrected_hii_replay": {
                     "job": 498853,
-                    "status": "RUNNING_LEVEL5_COMMITTED_DUMP_STOP_REQUESTED",
+                    "status": "COMPLETE_COARSE_STEP_DUMP_STOP_SUCCESSOR_SUBMITTED",
                     "live_level5_recovery": {
                       "status": "PASS_LEVEL5_PHOTO_TRANSACTION",
                       "observed_kst": "2026-12-19T04:04:36+09:00",
@@ -3250,7 +3250,86 @@
                       "jobcontrol": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/evolution/jobcontrol.txt",
                       "command": "0 -1",
                       "planned_first_successor_checkpoint": "output_00003",
-                      "state": "REQUESTED_NOT_YET_COMPLETE"
+                      "state": "COMPLETE_OUTPUT_00003"
+                    },
+                    "completed_checkpoint": {
+                      "status": "PASS_COMPLETE_COARSE_STEP",
+                      "slurm_state": "FAILED",
+                      "exit_code": "3:0",
+                      "elapsed": "07:18:21",
+                      "reason": "The runner intentionally exits 3 after a completed requested dump-stop; Run completed and HII_BOUNDED_WALLTIME_CHECKPOINT are both present.",
+                      "snapshot": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/evolution/output_00003",
+                      "coarse_step": 3,
+                      "simulation_time_myr": 0.00626622937778149,
+                      "source_age_kyr": 2.0922701294124444,
+                      "source_cell_width_pc": 0.7500000000000008,
+                      "active_finest_level": 6,
+                      "stellar_mass_msun": 9.99669897977737,
+                      "dust_mass_msun": 41.48274355937895,
+                      "peak_xHII": 0.0008925222247152811,
+                      "volume_fraction_xHII_ge_half": 0.0,
+                      "level4_committed_substeps": 26,
+                      "level4_photon_residual_code": 6.8101448959246e-19,
+                      "level4_energy_residual_code": 1.2739375526705e-18,
+                      "level4_energy_scale_code": 0.0027401075157372,
+                      "level4_radiation_final_code": 0.00075809931917484,
+                      "level4_absorbed_photons_code": 5.2036324102828e-06,
+                      "resolved_hii_region": false,
+                      "scope": "Both active levels advanced and conserved radiation; the source is spatially under-resolved for the early SSP luminosity, with no xHII>=0.5 leaves. Continue to the original level-8 refinement and target age.",
+                      "run_log": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/evolution/run.log",
+                        "sha256": "6b53ace27fb00eda204bea021d2e46b51f6df75815eb61ce225cf54ce779af92"
+                      },
+                      "slurm_log": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/slurm-498853.out",
+                        "sha256": "fced21e272dee37ef80c75f552b2f6da6369006586703b1ab33cff6375c83b12"
+                      },
+                      "checkpoint_inventory": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-staging-free-r035w2s_/checkpoint.sha256",
+                        "sha256": "17b8d0a2ff1dd4fab121eafb758f3d1644141c7d6ede7482b54aef0ff916dcf0"
+                      },
+                      "image": {
+                        "path": "/home/kjhan/.codex/visualizations/2026/09/05/01a07274-b3f7-71e0-83b0-6466781a3487/hii-live-dust-m5-498853.png",
+                        "sha256": "a6a8ca2c2419ea7cdb1aa56643dc9ea51dafdbeb72615db357e9aa1e3c6a8e61"
+                      },
+                      "image_metrics": {
+                        "path": "/home/kjhan/.codex/visualizations/2026/09/05/01a07274-b3f7-71e0-83b0-6466781a3487/hii-live-dust-m5-498853.json",
+                        "sha256": "89c5178af490511bbdc0ed5524d23b65a578f1822b2adc0f6b103367a679732e"
+                      },
+                      "retain_for_successor": true
+                    },
+                    "successor": {
+                      "job": 498988,
+                      "status": "SUBMITTED",
+                      "source_commit": "9d7fcfd0f6acfe8036773f4007c999e6ab5794ef",
+                      "purpose": "Continue exact dusty stellar H II trajectory with validated Intel worker-local CUDA staging deallocation.",
+                      "run_directory": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-staging-free-r035w2s_",
+                      "partitions": [
+                        "h100",
+                        "h200",
+                        "a100"
+                      ],
+                      "mpi_ranks": 4,
+                      "omp_threads_per_rank": 6,
+                      "gpus": 1,
+                      "memory_gb": 128,
+                      "checkpoint": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/evolution/output_00003",
+                      "output_times_myr": [
+                        0.008,
+                        0.016173959248369046
+                      ],
+                      "namelist": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-staging-free-r035w2s_/effective.nml",
+                        "sha256": "61cf8baebb72b3b58b2c7687cc84d87e1dda8c4b4689991bf55984b3190d59d8"
+                      },
+                      "design": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-staging-free-r035w2s_/design.json",
+                        "sha256": "56432a229245b275cf6ab2d948380866a94ff1b27ae6016675c3eca486be5ba9"
+                      },
+                      "launch_inventory": {
+                        "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-staging-free-r035w2s_/launch.sha256",
+                        "sha256": "ada1a1331bee4e5eee1eb96a1cca867e8a10ea88e51fae1f269f8f465761ce5e"
+                      }
                     },
                     "source_commit": "986bb4880c672b0f38aa4bd7e11dbf5ac84046cf",
                     "native_recovery_test_job": 1777047,
