@@ -1,0 +1,1 @@
+Two already acquired moment-zero maps and r-band images only; no spectra, velocity maps or snapshots.

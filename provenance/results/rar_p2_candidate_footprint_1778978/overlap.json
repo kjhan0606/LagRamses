@@ -1,0 +1,42 @@
+{
+  "definition": "Native positive moment-zero pixels mapped to nearest other pixel; no beam dilation",
+  "limits": "Two-dimensional selected moment-zero products only. Outside the other cutout, emission is unknown, not zero; no channel or line-of-sight separation information.",
+  "directions": {
+    "WALLABY J130311-172230 -> WALLABY J130323-172339": {
+      "all_positive": {
+        "source_pixels": 6440,
+        "inside_other_cutout": 0,
+        "source_fraction_covered": 0.0,
+        "overlapping_pixels": 0,
+        "overlap_fraction_of_covered_pixels": null,
+        "overlap_fraction_of_covered_intensity": null
+      },
+      "largest_flux_component": {
+        "source_pixels": 6319,
+        "inside_other_cutout": 0,
+        "source_fraction_covered": 0.0,
+        "overlapping_pixels": 0,
+        "overlap_fraction_of_covered_pixels": null,
+        "overlap_fraction_of_covered_intensity": null
+      }
+    },
+    "WALLABY J130323-172339 -> WALLABY J130311-172230": {
+      "all_positive": {
+        "source_pixels": 1075,
+        "inside_other_cutout": 0,
+        "source_fraction_covered": 0.0,
+        "overlapping_pixels": 0,
+        "overlap_fraction_of_covered_pixels": null,
+        "overlap_fraction_of_covered_intensity": null
+      },
+      "largest_flux_component": {
+        "source_pixels": 1073,
+        "inside_other_cutout": 0,
+        "source_fraction_covered": 0.0,
+        "overlapping_pixels": 0,
+        "overlap_fraction_of_covered_pixels": null,
+        "overlap_fraction_of_covered_intensity": null
+      }
+    }
+  }
+}
