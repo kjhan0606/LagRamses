@@ -16,10 +16,15 @@ cmp "$0" <(git -C "$repo" show "$1:provenance/tools/ngc1672_frame_check.sbatch")
 cp "$0" job.sbatch
 echo "$1" > revision.txt
 git -C "$repo" show "$1:provenance/tools/ngc1672_frame_check.py" > check.py
-for p in hi_geometry:1777388 phangs_geometry:1777389 infrared_geometry:1777390;do
+hi=${2:-1777388}
+phangs=${3:-1777389}
+ir=${4:-1777390}
+for id in "$hi" "$phangs" "$ir";do [[ $id =~ ^[0-9]+$ ]];done
+for p in hi_geometry:"$hi" phangs_geometry:"$phangs" infrared_geometry:"$ir";do
     src=$base/ngc1672_outer_gas_${p#*:}
     g=${p%:*}
     (cd "$src";grep -Fxq NGC1672_FRAMES_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    grep -Fxq 6a9cdfaa1ea67f65fb128155167527595cfba1f6 "$src/revision.txt"
     mkdir "$g";cp "$src"/{job.sbatch,revision.txt,COMPLETE,artifacts.sha256,inputs.sha256,frames.csv,forces_*.csv} "$g/"
     (cd "$g";sha256sum --strict --status -c artifacts.sha256)
     echo "$src" >> sources.txt
