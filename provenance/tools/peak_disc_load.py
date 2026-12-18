@@ -5,7 +5,7 @@ import subprocess
 import sys
 import numpy as np
 
-def build(donor, fixed_source=None):
+def build(donor, fixed_source=None, include_parents=False):
     # The original reader provides the gas, particle mass and velocity units.
     # Change only the sampling of the same periodic displacement and velocity.
     changes = {'init_part': ('        ! Initial particle number', """
@@ -44,6 +44,10 @@ def build(donor, fixed_source=None):
     close(u)
   end block
 """)}
+    if include_parents:
+        anchor,part=changes['force_fine.kjhan']
+        assert part.count('if(son(c)/=0)cycle')==1
+        changes['force_fine.kjhan']=(anchor,part.replace('if(son(c)/=0)cycle',''))
     if fixed_source is not None:
         del changes['init_part']
         changes['amr_step.jaehyun']=fixed_source
