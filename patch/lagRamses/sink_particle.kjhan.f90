@@ -4,7 +4,7 @@
 !################################################################
 subroutine create_sink
   use amr_commons
-  use poisson_commons, only: qh_sink_sources,qh_fresh_sink,qh_seed_window,qh_mpi
+  use poisson_commons, only: qh_sink_sources,qh_fresh_sink,qh_seed_window,qh_mpi,qh_sequential_seed,qh_seed_start
   use pm_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH
@@ -17,7 +17,7 @@ subroutine create_sink
   ! Description: This subroutine create sink particle in cells where some density
   ! threshold has been crossed. It also removes from the gas the corresponding
   ! particle mass. On exit, all fluid variables in the cell are modified.
-  ! This routine is called only once per coarse step by routine amr_step.
+  ! Sequential QUMOND seeding uses a separate post-feedback pass.
   ! Romain Teyssier, October 7th, 2007
   !-------------------------------------------------------------------------------
   ! local constants
@@ -115,7 +115,7 @@ subroutine create_sink
   t_stage=omp_get_wtime()
   if(create_sinks.and.(.not.qh_fresh_sink.or.qh_seed_window))call kjhan_make_sink(nlevelmax)
   do ilevel=nlevelmax-1,1,-1
-     if(create_sinks.and.ilevel>=levelmin.and.(.not.qh_fresh_sink.or.(qh_seed_window.and.nsink==0))) &
+     if(create_sinks.and.ilevel>=levelmin.and.(.not.qh_fresh_sink.or.(qh_seed_window.and.nsink==qh_seed_start))) &
           call kjhan_make_sink(ilevel)
      call merge_tree_fine(ilevel)
   end do
@@ -195,11 +195,11 @@ subroutine create_sink
 
   call diag_check_nan('sink_post_virt')
 
-  jsink=0d0
+  if(.not.(qh_sequential_seed.and.qh_seed_window))jsink=0d0
   ! Compute Bondi parameters and gather particle
   t_stage=omp_get_wtime()
   do ilevel=nlevelmax,levelmin,-1
-     if(bondi)call bondi_hoyle(ilevel)
+     if(bondi.and..not.(qh_sequential_seed.and.qh_seed_window))call bondi_hoyle(ilevel)
      call merge_tree_fine(ilevel)
   end do
   if(qh_mpi.and.qh_sink_sources)call virtual_tree_fine(levelmin)
@@ -333,7 +333,7 @@ subroutine kjhan_make_sink(ilevel)
   integer ::igrid,ix,iy,iz,ind,i,j,n,isink,inew,nx_loc
   integer ::ii,jj,kk,ind_cloud,ncloud
   integer ::ntot,ntot_all,info,ilun,ntot_tmp,izero_myid,ninc,ntot_myid
-  integer ::npack,npack_int,ip_buf,idim2
+  integer ::npack,npack_int,ip_buf,idim2,winner
   real(dp),allocatable,dimension(:)::sink_sbuf,sink_rbuf
   integer ,allocatable,dimension(:)::sink_ibuf,sink_jbuf
   logical ::ok_free
@@ -706,6 +706,25 @@ subroutine kjhan_make_sink(ilevel)
   flag_tmp=flag_tmp_all
   deallocate(x_tmp_all,dens_tmp_all,flag_tmp_all)
 #endif
+  ! One seed per synchronized epoch, on the finest eligible level.
+  ! Compare global owner candidates before the legacy rank-ordered filter.
+  if(qh_sequential_seed.and.ntot_tmp>0)then
+     winner=1
+     do i=1,ntot_tmp
+        if(flag_tmp(i)/=1.or..not.(dens_tmp(i)>0d0))call qumond_history_abort()
+        if(dens_tmp(i)>dens_tmp(winner))then
+           winner=i
+        else if(dens_tmp(i)==dens_tmp(winner))then
+           do j=1,3
+              if(x_tmp(i,j)<x_tmp(winner,j))winner=i
+              if(winner==i.or.x_tmp(i,j)>x_tmp(winner,j))exit
+           enddo
+        endif
+     enddo
+     flag_tmp=0
+     flag_tmp(winner)=1
+     if(myid==1)write(*,*) 'RAR_SEQUENTIAL_SITE_V1',nstep_coarse,ilevel,ntot_tmp,x_tmp(winner,:),dens_tmp(winner)
+  endif
 ! Sequential loop: flag_tmp writes must be ordered to avoid race conditions
 !!$omp parallel do private(i,x,y,z,j,dxx,dr_sink,dyy,dzz) schedule(dynamic)
   do i=1,ntot_tmp
@@ -810,7 +829,13 @@ subroutine kjhan_make_sink(ilevel)
   end do
 #endif
 
-  if(qh_fresh_sink.and.(.not.qh_seed_window.or.nsink+ntot_all>1))then
+  if(qh_sequential_seed)then
+     if(.not.qh_seed_window.or.nsink/=qh_seed_start.or.ntot_all/=min(1,ntot_tmp).or. &
+          nsink+ntot_all>nsinkmax.or.nindsink>huge(nindsink)-ntot_all)then
+        write(*,*) 'Invalid sequential sink count or capacity',nsink,ntot_all,nsinkmax
+        call qumond_history_abort()
+     endif
+  else if(qh_fresh_sink.and.(.not.qh_seed_window.or.nsink+ntot_all>1))then
      write(*,*) 'Fresh composite mode admits only one sink at a synchronized endpoint'
      call clean_stop
   endif

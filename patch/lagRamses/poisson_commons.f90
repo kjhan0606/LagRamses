@@ -13,6 +13,8 @@ module poisson_commons
   integer, parameter :: qh_zoom_slot=18
   real(dp), parameter :: qh_zoom_scale=128d0
   logical :: qh_fresh_sink=.false.,qh_seed_window=.false.
+  logical :: qh_sequential_seed=.false.
+  integer :: qh_seed_start=0
   logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
   logical :: qh_checkpoint_restored=.false.
   integer :: qh_checkpoint_step=-1,qh_checkpoint_previous=-1
@@ -141,7 +143,7 @@ contains
   integer function qumond_checkpoint_source_mode() result(mode)
     mode=merge(1,0,qh_stellar_sources)+merge(2,0,qh_sink_sources)+ &
          merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)+merge(16,0,qh_zoom_tracer)+ &
-         merge(32,0,rar_composite_birth)
+         merge(32,0,rar_composite_birth)+merge(64,0,qh_sequential_seed)
   end function qumond_checkpoint_source_mode
 
   subroutine qumond_prepare_empty_pic()
@@ -249,6 +251,26 @@ contains
        call qumond_history_abort()
     endif
     qh_pressure_rescue=rescue_min==1
+    ! All ranks must enter the same number of collective tree passes.
+    env=''
+    call get_environment_variable('RAR_QUMOND_SEQUENTIAL_SEED',env,status=status)
+    rescue_local=-1
+    if(status==1.or.(status==0.and.trim(env)=='0'))rescue_local=0
+    if(status==0.and.trim(env)=='1')rescue_local=1
+    rescue_min=rescue_local;rescue_max=rescue_local
+#ifndef WITHOUTMPI
+    if(ncpu>1)then
+       call MPI_Allreduce(rescue_local,rescue_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,rescue_mpi_status)
+       if(rescue_mpi_status/=MPI_SUCCESS)call qumond_history_abort()
+       call MPI_Allreduce(rescue_local,rescue_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,rescue_mpi_status)
+       if(rescue_mpi_status/=MPI_SUCCESS)call qumond_history_abort()
+    endif
+#endif
+    if(rescue_min<0.or.rescue_min/=rescue_max)then
+       write(*,*) 'Invalid or inconsistent RAR_QUMOND_SEQUENTIAL_SEED'
+       call qumond_history_abort()
+    endif
+    qh_sequential_seed=rescue_min==1
     if(qh_pressure_rescue.and..not.(qh_enabled.and.qh_publish.and.qh_evolve))then
        write(*,*) 'QUMOND pressure rescue requires history, publication and composite evolution'
        call qumond_history_abort()
@@ -269,6 +291,11 @@ contains
     call get_environment_variable('RAR_QUMOND_SINK_SOURCES',env,status=status)
     qh_sink_sources=status==0.and.trim(env)=='1'
     qh_zoom_tracer=qumond_pic_switch('RAR_QUMOND_ZOOM_TRACER')
+    if(qh_sequential_seed.and..not.(qh_evolve.and.qh_stellar_sources.and.qh_sink_sources.and. &
+         qh_fresh_sink.and.rar_composite_birth.and.use_mond.and..not.qh_pressure_rescue))then
+       write(*,*) 'Sequential seeding requires fresh dual-tracer QUMOND stellar and sink sources'
+       call qumond_history_abort()
+    endif
     if(rar_composite_birth.and..not.qh_zoom_tracer)then
        write(*,*) 'Composite birth mask requires the independent zoom level tracer'
        call clean_stop

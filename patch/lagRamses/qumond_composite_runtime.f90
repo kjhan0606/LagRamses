@@ -7,7 +7,7 @@ module qumond_composite_runtime
   use qumond_composite_clouds, only: protect_cloud_parents
   use qumond_composite_particles
   use qumond_composite_sinks
-  use pm_commons, only: nsink,vsink,idsink
+  use pm_commons, only: nsink,vsink,idsink,msink,nindsink,agn_pending_erg,agn_mechanical_pending,dMsmbh,Esave
   use pm_parameters, only: npart
   use hydro_commons, only: uold,unew,smallr,nvar,courant_factor
 #ifdef PHASE0_STELLAR_ENRICHMENT
@@ -697,7 +697,8 @@ contains
   end subroutine export_regrid_gas
 
   subroutine qumond_stellar_endpoint()
-    integer :: lev,ivar,i,prior_sinks
+    integer :: lev,ivar,i,prior_sinks,prior_serial
+    real(dp),allocatable :: before_seed_mass(:)
     integer,allocatable :: prior_ids(:)
     if(.not.qh_stellar_sources.or.evolution_open.or.saved_time/=t.or.published_generation/=source_generation) &
          call fail('stellar source transaction requires a synchronized completed endpoint')
@@ -746,13 +747,13 @@ contains
        call native_sinks_sync_clouds(.true.)
        call native_sinks_inventory(mesh,'before_creation')
        prior_sinks=nsink
-       if(.not.qh_fresh_sink)prior_ids=idsink(:nsink)
-       qh_seed_window=qh_fresh_sink.and.prior_sinks==0
+       if(.not.qh_fresh_sink.or.qh_sequential_seed)prior_ids=idsink(:nsink)
+       qh_seed_window=qh_fresh_sink.and.prior_sinks==0.and..not.qh_sequential_seed
        if(qh_seed_window)call diag_rar_global_inventory('before_native_seed')
        call create_sink
        if(qh_seed_window)call diag_rar_global_inventory('after_native_seed')
        qh_seed_window=.false.
-       if(qh_fresh_sink)then
+       if(qh_fresh_sink.and..not.qh_sequential_seed)then
           if(nsink<prior_sinks.or.nsink>1)call fail('unexpected composite seed transition')
        else
           if(nsink/=prior_sinks)call fail('preloaded composite sink count changed')
@@ -777,6 +778,35 @@ contains
        if(sink_AGN.and.prior_sinks>0)call AGN_feedback
        call restrict_gas_and_ghosts()
        call native_sinks_inventory(mesh,'after_feedback')
+       if(qh_sequential_seed)then
+          ! Only the old roster was eligible for the completed interval.
+          ! Return to canonical lists before the seed-only tree transaction.
+          call native_particles_merge_levels()
+          call native_sinks_sync_clouds(.true.)
+          prior_serial=nindsink
+          before_seed_mass=msink(:prior_sinks)
+          call diag_rar_global_inventory('before_native_seed')
+          qh_seed_start=prior_sinks
+          qh_seed_window=.true.
+          call create_sink
+          qh_seed_window=.false.
+          qh_seed_start=0
+          if(nsink<prior_sinks.or.nsink>prior_sinks+1.or.nindsink-prior_serial/=nsink-prior_sinks) &
+               call fail('invalid sequential seed transition')
+          if(any(idsink(:prior_sinks)/=prior_ids).or.any(msink(:prior_sinks)/=before_seed_mass)) &
+               call fail('seeding changed an existing physical sink')
+          if(nsink>prior_sinks)then
+             if(idsink(nsink)/=nindsink.or.agn_pending_erg(nsink)/=0d0.or. &
+                  any(agn_mechanical_pending(:,nsink)/=0d0).or.dMsmbh(nsink)/=0d0.or.Esave(nsink)/=0d0) &
+                  call fail('new sink inherited feedback or a stale identity')
+             if(myid==1)write(*,*) 'RAR_SEQUENTIAL_SEED_V1',nstep_coarse,prior_sinks,nsink,idsink(nsink),msink(nsink)
+          endif
+          call diag_rar_global_inventory('after_native_seed')
+          call native_sinks_sync_clouds(.true.)
+          call native_particles_partition_levels()
+          if(bondi.and.nsink>0)call kjhan_refresh_canonical_sink_map
+          call restrict_gas_and_ghosts()
+       endif
     endif
     if(cooling)then
        do lev=nlevelmax,levelmin,-1
