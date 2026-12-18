@@ -1,0 +1,1 @@
+Isolated CPU selector and scalar transport tests only. No simulation or snapshots.

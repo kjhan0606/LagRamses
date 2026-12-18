@@ -20,7 +20,7 @@ git -C "$repo" archive "$rev" tests/{run_rar_birth_mask.sh,test_rar_birth_mask.f
 sha256sum tests/* patch/lagRamses/* > inputs.sha256
 file=patch/lagRamses/sink_particle.kjhan.f90
 mv "$file" fixed.f90
-git -C "$repo" show "$rev^:$file" > "$file"
+git -C "$repo" show "88de26112c17d4da05f9cecdf56a41f765e2affb:$file" > "$file"
 if bash tests/run_rar_birth_mask.sh > before.txt 2>&1;then exit 1;fi
 grep -q 'ERROR STOP 201' before.txt
 mv fixed.f90 "$file"

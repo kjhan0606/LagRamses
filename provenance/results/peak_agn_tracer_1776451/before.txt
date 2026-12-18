@@ -1,0 +1,15 @@
+ERROR STOP 201
+
+Error termination. Backtrace:
+#0  0x14a5e000a842 in ???
+#1  0x14a5e000b349 in ???
+#2  0x14a5e000c722 in ???
+#3  0x411d6a in ???
+#4  0x4121e8 in ???
+#5  0x14a5dfcfb5cf in ???
+#6  0x14a5dfcfb67f in ???
+#7  0x4011a4 in ???
+#8  0xffffffffffffffff in ???
+Jet tracer before and after on small and large cells   0.375000  0.562500  0.416667
+Jet tracer before and after on small and large cells   0.625000  0.437500  0.583333
+Jet tracer before and after on small and large cells   0.375000  0.562500  0.562500
