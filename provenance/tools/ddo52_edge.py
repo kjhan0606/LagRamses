@@ -77,59 +77,60 @@ def replicated(ids,field):
                 for j in range(2))/d.A0
 
 
-shifts,profiles = [],[]
-baseline = {}
-for axis,edge in [(0,6),(0,5),(1,5),(0,3.5),(1,3.5)]:
-    rows = cut(axis,edge)
-    ids = d.owner(rows,n)
-    print('MESH',n,axis,edge,len(rows),flush=True)
-    with open('leaves.bin','wb') as stream:
-        np.array([len(rows),d.LEVEL],dtype=np.int32).tofile(stream)
-        np.array([d.A0,d.COEFF]).tofile(stream)
-        rows[:,1].astype(np.int32).tofile(stream)
-        rows[:,2:5].tofile(stream)
-        for source in rho:
-            avg = np.bincount(ids.ravel(),weights=source.ravel())/(n*rows[:,5])**3
-            np.testing.assert_allclose(avg@rows[:,5]**3,source.mean(),rtol=1e-12,atol=0)
-            avg.tofile(stream)
-    subprocess.run(['srun','--mpi=pmi2','-n1','./native'],check=True)
-    fields = np.fromfile('forces.bin').reshape(2,2,len(rows),3)
-    for key,pair in zip(maps,fields,strict=True):
-        for mode in ('centres','replicated'):
-            rays = np.array([sample(rows,a,axis,edge) if mode=='centres' else replicated(ids,a) for a in pair])
-            assert np.isfinite(rays).all()
-            if edge==6:
-                if mode=='centres':
-                    baseline[key]=rays
-                np.testing.assert_allclose(rays,baseline[key],atol=1e-12)
-            med = np.median(rays,axis=2)
-            assert med.min()>0
-            speed = np.sqrt(med*1.2e-8*r*3.0856775814913673e21)/1e5
-            config = [n,key,'xy'[axis],edge,mode]
-            for k,field in enumerate(('Newton','QUMOND')):
-                ref, = (a for a in old if a['map']==key and a['radius']==6 and a['height']==1 and a['field']==field)
+if __name__ == "__main__":
+    shifts,profiles = [],[]
+    baseline = {}
+    for axis,edge in [(0,6),(0,5),(1,5),(0,3.5),(1,3.5)]:
+        rows = cut(axis,edge)
+        ids = d.owner(rows,n)
+        print('MESH',n,axis,edge,len(rows),flush=True)
+        with open('leaves.bin','wb') as stream:
+            np.array([len(rows),d.LEVEL],dtype=np.int32).tofile(stream)
+            np.array([d.A0,d.COEFF]).tofile(stream)
+            rows[:,1].astype(np.int32).tofile(stream)
+            rows[:,2:5].tofile(stream)
+            for source in rho:
+                avg = np.bincount(ids.ravel(),weights=source.ravel())/(n*rows[:,5])**3
+                np.testing.assert_allclose(avg@rows[:,5]**3,source.mean(),rtol=1e-12,atol=0)
+                avg.tofile(stream)
+        subprocess.run(['srun','--mpi=pmi2','-n1','./native'],check=True)
+        fields = np.fromfile('forces.bin').reshape(2,2,len(rows),3)
+        for key,pair in zip(maps,fields,strict=True):
+            for mode in ('centres','replicated'):
+                rays = np.array([sample(rows,a,axis,edge) if mode=='centres' else replicated(ids,a) for a in pair])
+                assert np.isfinite(rays).all()
                 if edge==6:
-                    np.testing.assert_allclose(speed[k],ref['speed_kms'],rtol=1e-8)
-                for j,R in enumerate(PRIMARY):
-                    change = abs(rays[k,j]-baseline[key][k,j])/np.median(baseline[key][k,j])
-                    profiles.append(config+[field,R,speed[k,j],speed[k,j]/ref['speed_kms'][j]-1,
-                        np.max(change),np.count_nonzero(rays[k,j]<=0)])
-            b,q = med*1.2e-10
-            Q = contrast(r,q)
-            _,halos,_ = halo_predictions(r,np.arange(3),mass,b,key)
-            for a in halos:
-                ds,dc = a['stellar_offset_dex'],a['concentration_offset_dex']
-                for family,col in [('nfw','primary_contrast_dex'),('dc14','dc14_primary_contrast_dex')]:
-                    gap = Q-a[col]
-                    shift = gap-prior[key,family,ds,dc]
+                    if mode=='centres':
+                        baseline[key]=rays
+                    np.testing.assert_allclose(rays,baseline[key],atol=1e-12)
+                med = np.median(rays,axis=2)
+                assert med.min()>0
+                speed = np.sqrt(med*1.2e-8*r*3.0856775814913673e21)/1e5
+                config = [n,key,'xy'[axis],edge,mode]
+                for k,field in enumerate(('Newton','QUMOND')):
+                    ref, = (a for a in old if a['map']==key and a['radius']==6 and a['height']==1 and a['field']==field)
                     if edge==6:
-                        assert abs(shift)<1e-8
-                    shifts.append(config+[family,ds,dc,Q,a[col],gap,shift])
-    del ids
+                        np.testing.assert_allclose(speed[k],ref['speed_kms'],rtol=1e-8)
+                    for j,R in enumerate(PRIMARY):
+                        change = abs(rays[k,j]-baseline[key][k,j])/np.median(baseline[key][k,j])
+                        profiles.append(config+[field,R,speed[k,j],speed[k,j]/ref['speed_kms'][j]-1,
+                            np.max(change),np.count_nonzero(rays[k,j]<=0)])
+                b,q = med*1.2e-10
+                Q = contrast(r,q)
+                _,halos,_ = halo_predictions(r,np.arange(3),mass,b,key)
+                for a in halos:
+                    ds,dc = a['stellar_offset_dex'],a['concentration_offset_dex']
+                    for family,col in [('nfw','primary_contrast_dex'),('dc14','dc14_primary_contrast_dex')]:
+                        gap = Q-a[col]
+                        shift = gap-prior[key,family,ds,dc]
+                        if edge==6:
+                            assert abs(shift)<1e-8
+                        shifts.append(config+[family,ds,dc,Q,a[col],gap,shift])
+        del ids
 
-for name,data,labels in [('profiles',profiles,'field arcsec speed_kms speed_shift max_ray_delta_over_median outward'),
-                         ('gaps',shifts,'family stellar concentration qumond halo gap shift')]:
-    with open(f'{name}{n}.csv','x') as f:
-        writer = csv.writer(f)
-        writer.writerow(('mesh map axis edge_kpc sampler '+labels).split())
-        writer.writerows(data)
+    for name,data,labels in [('profiles',profiles,'field arcsec speed_kms speed_shift max_ray_delta_over_median outward'),
+                             ('gaps',shifts,'family stellar concentration qumond halo gap shift')]:
+        with open(f'{name}{n}.csv','x') as f:
+            writer = csv.writer(f)
+            writer.writerow(('mesh map axis edge_kpc sampler '+labels).split())
+            writer.writerows(data)
