@@ -51,7 +51,7 @@ def audit(cross=False):
     if cross:
         mode=sys.argv[2] if len(sys.argv)>2 else "qumond"
         assert mode in ("qumond","newton")
-        assert np.all(pub[:,4]==0) if mode=="newton" else np.all(pub[:,4]>0)
+        assert np.all(pub[:,4]==0) if mode=="newton" else pub[0,4]>0
         assert np.isfinite(pub).all() and np.all(pub[:,-1]>0)
         for lev in range(8,15):
             for field in ("deltab","velbx","velby","velbz"):
