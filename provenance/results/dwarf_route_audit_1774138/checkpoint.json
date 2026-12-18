@@ -1,0 +1,14 @@
+{
+  "aexp": 0.5415943046698062,
+  "redshift": 0.8464005093437421,
+  "coarse_step": 1374,
+  "particles": 134217728,
+  "bytes": 25020988168,
+  "output_counter": 4,
+  "schedule_counter": 1,
+  "omega_m": 0.3149999976158142,
+  "omega_b": 0.04930169880390167,
+  "ncpu": 32,
+  "levelmin": 9,
+  "levelmax": 11
+}
