@@ -35,6 +35,7 @@ grep -Fxq "LCDM_ZOOM_${tag}_VERIFIED" l14/COMPLETE
 grep -Fxq "CUT13_LCDM_${tag}_VERIFIED" l13/COMPLETE
 sha256sum *.py fixed/{inputs.sha256,artifacts.sha256,vectors.npz,summary.json} > inputs.sha256
 for d in l13 l14;do
+    grep -Eq "^[[:space:]]*ivar_refine=18$" "$d/effective.nml"
     grep -F "  $d/artifacts.sha256" fixed/inputs.sha256 | sha256sum --strict --status -c -
     (cd "$d";sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
     sha256sum "$d"/{artifacts.sha256,summary.json} >> inputs.sha256

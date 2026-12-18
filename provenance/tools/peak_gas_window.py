@@ -41,7 +41,7 @@ def gas(b,k,epoch):
             keep=((x>=0)&(x<2*width)).all(1)
             if keep.any():
                 v=field['uold_1'][sl][i[keep]]
-                assert np.all(field['uold_19'][sl][i[keep]]>.5*v)
+                assert np.all(field['uold_18' if lcdm else 'uold_19'][sl][i[keep]]>.5*v)
                 rho[tuple(x[keep].T)]=v
                 count+=len(v)
         assert count==rho.size and np.isfinite(rho).all() and rho.min()>0
