@@ -8,7 +8,7 @@ import numpy as np
 
 def rows(path):
     with open(path) as f:
-        return list(csv.DictReader(f))
+        return list(csv.DictReader(f,delimiter="\t" if path.endswith(".tsv") else ","))
 
 def key(row):
     return (row['origin'],row['geometry'],int(row['mesh']),float(row.get('box_kpc',64)),

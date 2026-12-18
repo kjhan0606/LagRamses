@@ -24,7 +24,8 @@ for arg in ic1954_even_force_1776722/{weights.json,margins.tsv} ic1954_blind_177
 done
 case $2 in
     full)
-        source=$base/analysis/ic1954_blind_1776728
+        source=$base/analysis/ic1954_blind_1776734
+        cmp "$source/revision.txt" <(git -C "$repo" rev-parse 9cd71dc0)
         (cd "$source";grep -Fxq angular mode.txt;grep -Fxq IC1954_BLIND_PREDICTIONS_COMPLETE COMPLETE;sha256sum --strict --status -c artifacts.sha256)
         cp "$source/predictions/radial_samples.csv" fine.csv ;;
     prior) ;;
