@@ -1,0 +1,5 @@
+Four-step, fresh-start QUMOND L13 pilot from the verified initial conditions. Baryon-only GR-derived transfer is phenomenological.
+A single HDF5 checkpoint at coarse step 4 is required for a subsequent verified restart. No backups.
+Stellar formation and channel feedback, cooling and AGN controls match the reader. Dust and radiation transport are disabled.
+Effective namelist=/gpfs/kjhan/RAR_QUMOND/runs/qumond_peak_l13_checkpoint_1772707/effective.nml; noutput=1 aout=1.1 tout=1e100 foutput=4 fbackup=1e9 nstepmax=4.
+One dump; previous 72-million-leaf snapshot 15.43 GB. Total output/log budget 24 GiB; available bytes=186260014497792.
