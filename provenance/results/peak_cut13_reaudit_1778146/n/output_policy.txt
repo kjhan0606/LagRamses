@@ -1,0 +1,1 @@
+From z=99, one L13 hydro step n. /gpfs/kjhan/RAR_QUMOND/runs/peak_cut13_step_1778112/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 no dumps or backups. Budget 8 GiB free=181936173613056
