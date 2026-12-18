@@ -23,5 +23,5 @@ sha256sum provenance/tools/*.py provenance/results/*/*.csv job.sbatch revision.t
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/rar_paper2_dr2h_predictions.py > summary.txt
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 accelerations.csv sensitivity.csv halo_summary.csv predictive_rings.csv hmf.csv draws.npz contract.json summary.txt > artifacts.sha256
+sha256sum inputs.sha256 accelerations.csv all_rings.csv inward.csv sensitivity.csv halo_summary.csv predictive_rings.csv hmf.csv draws.npz contract.json summary.txt > artifacts.sha256
 echo DR2H_PREDICTIONS_VERIFIED > COMPLETE

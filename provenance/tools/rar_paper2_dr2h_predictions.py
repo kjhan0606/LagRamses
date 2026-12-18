@@ -26,15 +26,31 @@ for source in sources:
         assert len(rows)==4*n
         for field in ("g_baryon_m_s2","g_qumond_m_s2"):
             values=np.array([float(r[field]) for r in rows]).reshape(4,n)
-            assert np.isfinite(values).all() and (values>0).all()
+            assert np.isfinite(values).all() and (values[0]!=0).all()
             for j,tag in enumerate(("mesh","box","thickness_and_taper"),1):
                 checks.append(dict(name=source["name"],prior=prior,field=field,test=tag,
+                              sign_flips=int(np.sum(values[j]*values[0]<=0)),max_absolute_change=np.max(np.abs(values[j]-values[0])),
                               max_fractional_change=np.max(np.abs(values[j]/values[0]-1))))
 write(Path("sensitivity.csv"),checks)
+# Keep all radii in accelerations.csv. Predict speeds only on circularly
+# supported QUMOND rings, with signed baryon forces in the halo model.
+fine=[r for r in data if r["full_nmesh"]=="512" and float(r["full_box_beams"])==32.]
+assert len(fine)==22
+usable=[r for r in fine if float(r["g_qumond_m_s2"])>0]
+assert all(any(r["name"]==s["name"] and r["prior"]==p for r in usable) for s in sources for p in PRIORS)
+write(Path("inward.csv"),usable)
 predict(targets,groups,base/"wallaby_dr1_paper2_identity/nedd_group_distance_summary.csv",
-        stellar/"stellar_mass_summary.csv",out)
+        stellar/"stellar_mass_summary.csv",Path("inward.csv"))
 rings=read(Path("predictive_rings.csv"))
-assert len(rings)==22
+assert len(rings)==len(usable)
+keys={(r["name"],r["prior"],float(r["radius_arcsec"])):r for r in rings}
+merged=[]
+for r in fine:
+    key=r["name"],r["prior"],float(r["radius_arcsec"])
+    supported=float(r["g_qumond_m_s2"])>0
+    assert (key in keys)==supported
+    merged.append(dict(**r,qumond_inward=int(supported),**{k:v for k,v in keys.get(key,{}).items() if k not in r}))
+write(Path("all_rings.csv"),merged)
 for row in rings:
     for model in ("qumond","nfw","difference"):
         v=[float(row[model+"_p"+p]) for p in ("16","50","84")]

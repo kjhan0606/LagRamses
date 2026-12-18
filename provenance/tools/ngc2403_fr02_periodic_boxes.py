@@ -95,7 +95,7 @@ def disc_source(stars, gas, contract, ml, n, *, dx=DX):
     return rhs, masses
 
 
-def ring_speeds(phi, radii, unit_length, unit_time, *, dx=DX):
+def ring_inward_cgs(phi, radii, unit_length, unit_time, *, dx=DX):
     # Mirror phi back onto the full x,y plane before taking its gradient.
     # The two z cells bracketing the midplane have identical in-plane forces.
     plane = phi[:, :, 0]
@@ -117,7 +117,14 @@ def ring_speeds(phi, radii, unit_length, unit_time, *, dx=DX):
                fx * ((1 - fy) * grad[ix + 1, iy] + fy * grad[ix + 1, iy + 1]))
         inward -= direction * val
     accel_cgs = np.median(inward, axis=1) * unit_length / unit_time**2
-    if not np.all(np.isfinite(accel_cgs) & (accel_cgs > 0)):
+    if not np.isfinite(accel_cgs).all():
+        raise ValueError('nonfinite radial acceleration')
+    return accel_cgs
+
+
+def ring_speeds(phi, radii, unit_length, unit_time, *, dx=DX):
+    accel_cgs = ring_inward_cgs(phi, radii, unit_length, unit_time, dx=dx)
+    if not np.all(accel_cgs > 0):
         raise ValueError('invalid sampled radial acceleration')
     return np.sqrt(accel_cgs * radii * KPC_CM) / 1.e5
 

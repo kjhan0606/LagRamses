@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ngc2403_fr02_periodic_boxes import FOUR_PI, phantom_rhs, poisson, ring_speeds, slabs
+from ngc2403_fr02_periodic_boxes import FOUR_PI, phantom_rhs, poisson, ring_inward_cgs, slabs
 
 PC_CM = 3.0856775814913673e18
 G_CGS = 6.67430e-8
@@ -71,22 +71,20 @@ def solve(stellar, hydrogen, source, prior, case, workers):
     rings = np.arange(ring_count) + .5
     radius_kpc = rings / 1000.
     phi = poisson(make_rhs(), workers, dx=dx)
-    # One pc per beam is a unit choice, and the artificial circular speeds
-    # are immediately converted back to physical accelerations.
-    v_newton = ring_speeds(phi, radius_kpc, PC_CM, TIME_UNIT, dx=dx)
+    # One pc per beam is a unit choice. Preserve outward forces in SI units.
+    g_newton = .01 * ring_inward_cgs(phi, radius_kpc, PC_CM, TIME_UNIT, dx=dx)
     rhs = make_rhs()
     phantom_rhs(phi, A0, rhs, dx=dx)
     del phi
     phi = poisson(rhs, workers, dx=dx)
-    v_qumond = ring_speeds(phi, radius_kpc, PC_CM, TIME_UNIT, dx=dx)
-    factor = 1.e10 / (rings * PC_CM) * .01  # (km/s)^2 / cm -> m/s^2
+    g_qumond = .01 * ring_inward_cgs(phi, radius_kpc, PC_CM, TIME_UNIT, dx=dx)
     return [dict(name=source['name'], prior=prior, full_nmesh=2*n,
                  full_box_beams=2*n*dx, cell_beams=dx, star_height_beams=star_height,
                  gas_height_beams=gas_height, taper_beams=tail,
                  radius_beams=r, radius_arcsec=r*float(source['beam_major_arcsec']),
-                 g_baryon_m_s2=vn**2*f, g_qumond_m_s2=vq**2*f,
-                 g_ratio=(vq/vn)**2)
-            for r,vn,vq,f in zip(rings,v_newton,v_qumond,factor,strict=True)]
+                 g_baryon_m_s2=gn, g_qumond_m_s2=gq,
+                 g_ratio=gq/gn if gn>0 and gq>0 else '')
+            for r,gn,gq in zip(rings,g_newton,g_qumond,strict=True)]
 
 
 def main(candidates, stellar, hydrogen, output, workers, expected=7):
