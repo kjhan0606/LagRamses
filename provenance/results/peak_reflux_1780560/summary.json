@@ -1,0 +1,30 @@
+{
+  "counts": {
+    "cold": {
+      "groups": 18,
+      "limited": 120,
+      "negative_unlimited": 18,
+      "min_thermal": 0.0013131793229200878
+    },
+    "constant": {
+      "groups": 18,
+      "limited": 0,
+      "negative_unlimited": 0,
+      "min_thermal": 1.0
+    },
+    "passive": {
+      "groups": 18,
+      "limited": 120,
+      "negative_unlimited": 18,
+      "min_thermal": 1.0
+    },
+    "reassigned": {
+      "groups": 126,
+      "limited": 329,
+      "negative_unlimited": 24,
+      "min_thermal": 1.756407442501305e-14
+    }
+  },
+  "subfaces": 1200,
+  "worst_relative_imbalance": 4.203300286668909e-16
+}
