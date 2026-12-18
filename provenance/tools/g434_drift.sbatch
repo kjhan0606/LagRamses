@@ -23,10 +23,13 @@ free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt 1073741824
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
-prior=$base/runs/g434_transport_probe_1776072
+[[ $2 =~ ^[0-9]+$ ]]
+prior=$base/runs/g434_transport_probe_$2
 (cd "$prior";grep -Fxq G434_TRANSPORT_PROBE_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+cmp "$prior/current.f90" <(git -C "$repo" show "$rev:patch/lagRamses/qumond_composite_runtime.f90")
 cp "$prior/ramses_final3d" .
-echo 'ddcb669a90bbdf54487fea8d7aa31b2e3321723433868bc322b4ab95dd403cca  ramses_final3d' | sha256sum -c -
+grep '  ramses_final3d$' "$prior/inputs.sha256" | sha256sum -c -
+echo "$prior" > build_source.txt
 git -C "$repo" archive "$rev" -- tests/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,qumond_cosmo_step.nml.in} provenance/tools/{g434_transport_probe,g434_drift}.py | tar -xf -
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -41,7 +44,7 @@ py=(env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$out/tests" /home/kjhan
 echo "One rank, periodic Newtonian and QUMOND gas only, L3-L5, 32 or 64 steps, elapsed 0.64.
 No cooling, metals, stars, sinks, dust or RT. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9.
 Zero snapshots and backups, 0 bytes. Reserve 1 GiB for diagnostics. free_bytes=$free" > output_policy.txt
-sha256sum job.sbatch revision.txt ramses_final3d tests/* provenance/tools/*.py *_??/effective.nml *_??/ic?/ic_* > inputs.sha256
+sha256sum build_source.txt job.sbatch revision.txt ramses_final3d tests/* provenance/tools/*.py *_??/effective.nml *_??/ic?/ic_* > inputs.sha256
 for dst in *_32 *_64;do
     [[ -d "$dst" ]] || continue
     steps=${dst##*_}
