@@ -1,0 +1,18 @@
+CMB redshift, distance p16/50/84 Mpc 0.004719234322126731 [16.41799016225487, 20.865539093416096, 25.11405022050515]
+constant_sfr_broad log10 M200c [11.19, 11.31, 11.43] abundance extrapolation 0.0
+fraction outside R200 0.0
+broad_formed_mass log10 M200c [11.030000000000001, 11.15, 11.26] abundance extrapolation 0.0
+fraction outside R200 0.0
+beam, channel, half window, rms, pixel counts 30.101546462328 3.9226606872751932 288.0344896508145 0.00317898535476777 [23, 60, 120, 148, 206]
+constant_sfr_broad local 0 max lost and unsupported brightness 1.8676780018467267e-17 0.0
+constant_sfr_broad local 0 max lost and unsupported brightness 1.8587610258633492e-17 0.0
+constant_sfr_broad full 0 max lost and unsupported brightness 1.745312087291538e-17 0.0
+constant_sfr_broad full 0 max lost and unsupported brightness 1.9583895184592386e-17 0.0
+constant_sfr_broad local 1 max lost and unsupported brightness 1.854226291806115e-17 0.0
+constant_sfr_broad local 1 max lost and unsupported brightness 1.825849191123102e-17 0.0
+broad_formed_mass local 0 max lost and unsupported brightness 1.877483028517352e-17 0.0
+broad_formed_mass local 0 max lost and unsupported brightness 1.8879916317207563e-17 0.0
+broad_formed_mass full 0 max lost and unsupported brightness 1.7454280163813877e-17 0.0
+broad_formed_mass full 0 max lost and unsupported brightness 1.9833853879107034e-17 0.0
+broad_formed_mass local 1 max lost and unsupported brightness 1.912962419481373e-17 0.0
+broad_formed_mass local 1 max lost and unsupported brightness 1.9145009981470843e-17 0.0
