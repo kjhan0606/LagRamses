@@ -48,7 +48,12 @@ case "$continuation" in
         ;;
     adaptive_probe) timestep=0.17; steps=1; paired_control=${10:?Pass the two-step control job} ;;
     adaptive_target)
-        test "$#" -eq 11
+        if (( $# == 12 )); then
+            test "${12}" = --newton
+            use_mond=.false.
+        else
+            test "$#" -eq 11
+        fi
         timestep=0.085
         steps=${10}
         target_scale=${11}
