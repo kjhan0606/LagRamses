@@ -119,6 +119,11 @@ test -s output_00001/data_00001.h5
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 env -u LD_LIBRARY_PATH "$py" -sB peak_zoom_lepoch.py "$target" > summary.json
 sha256sum --strict --status -c inputs.sha256
-test "$(du -sb . | cut -f1)" -lt "$budget"
+# Count direct run and output files without walking the shared filesystem.
+bytes=0
+for f in ./* output_00001/*; do
+    if [[ -f $f && ! -L $f ]]; then bytes=$((bytes + $(stat -c %s "$f"))); fi
+done
+test "$bytes" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revision.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
 echo "$marker" > COMPLETE

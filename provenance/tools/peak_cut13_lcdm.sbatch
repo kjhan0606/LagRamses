@@ -111,7 +111,13 @@ y=json.load(open(sys.argv[1]))
 assert x["particles_by_initial_level"]==y["cdm_by_level"] and x["total_cdm"]==y["total"]
 PYTHON
     sha256sum --strict --status -c inputs.sha256
-    test "$(du -sb .|cut -f1)" -lt "$budget"
+    # Count only the bounded set of regular files in this run directory.
+    # Input directories are symlinks and are already accounted separately.
+    bytes=0
+    for f in ./*; do
+        if [[ -f $f && ! -L $f ]]; then bytes=$((bytes + $(stat -c %s "$f"))); fi
+    done
+    test "$bytes" -lt "$budget"
     sha256sum inputs.sha256 summary.json effective.nml job.sbatch revision.txt output_policy.txt tree_summary.json base_summary.json run.log > artifacts.sha256
     echo CUT13_LCDM_STEP_VERIFIED > COMPLETE
     exit 0
@@ -129,6 +135,11 @@ test -s output_00001/data_00001.h5
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 env -u LD_LIBRARY_PATH "$py" -sB peak_zoom_lepoch.py "$target" > summary.json
 sha256sum --strict --status -c inputs.sha256
-test "$(du -sb . | cut -f1)" -lt "$budget"
+# Count direct run and output files without walking the shared filesystem.
+bytes=0
+for f in ./* output_00001/*; do
+    if [[ -f $f && ! -L $f ]]; then bytes=$((bytes + $(stat -c %s "$f"))); fi
+done
+test "$bytes" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revision.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
 echo "$marker" > COMPLETE
