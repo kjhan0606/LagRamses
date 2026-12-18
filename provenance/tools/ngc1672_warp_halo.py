@@ -78,7 +78,10 @@ for name,amp,row in (('flat',0,base),('positive',.35,measured('positive.csv')),
     out['cases'][name]={'best_maximum_mismatch_bounds_kms':[lower,upper],
         'witness_m200_msun':mass,'witness_c200':con,'witness_los_kms':velocity.tolist(),
         'witness_h_minus_q_kms':(velocity-q).tolist()}
-ref=old['groups']['phangs_geometry_768_192']['min_speed_bounds_kms']
+with open('continuous_bounds.csv',newline='') as f:
+    refs=[r for r in csv.DictReader(f) if r['geometry']=='phangs_geometry' and r['grid']=='768_192' and r['case']=='measured']
+assert len(refs)==1
+ref=[float(refs[0]['speed_lower_kms']),float(refs[0]['speed_upper_kms'])]
 # Flat-geometry bounds in the earlier file are in the disc plane.
 flat=out['cases']['flat']['best_maximum_mismatch_bounds_kms']
 assert flat[0] <= ref[1]*np.sin(np.deg2rad(42.6))+1e-3

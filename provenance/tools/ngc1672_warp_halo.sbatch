@@ -28,6 +28,7 @@ cp "$src/forces_768_192.csv" baseline.csv
 src=$base/ngc1672_continuous_1777358
 (cd "$src";grep -Fxq NGC1672_CONTINUOUS_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 cp "$src/summary.json" continuous.json
+cp "$src/bounds.csv" continuous_bounds.csv
 sha256sum job.sbatch revision.txt *.csv continuous.json provenance/tools/{ngc1672_warp_halo,ngc2403_external_halo}.py > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -sB provenance/tools/ngc1672_warp_halo.py > summary.json
