@@ -3209,7 +3209,21 @@
               "syntax_job": 498490,
               "bound_restart": {
                 "job": 498537,
-                "status": "SUBMITTED",
+                "status": "CANCELLED_WHILE_PENDING",
+                "queue_migration": {
+                  "job": 498562,
+                  "status": "RUNNING",
+                  "partition": "a10",
+                  "gpu": "A10",
+                  "node": "syn03",
+                  "superseded_pending_job": 498537,
+                  "reason": "H100 partition GPU QOS limit; single multi-partition job immediately obtained A10. This is a morphology validation, not a GPU performance comparison. Same native source, checkpoint, namelist and rank-binding script.",
+                  "run_directory": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-multigpuq-m5-u_f2q4sc",
+                  "launch_inventory": {
+                    "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-multigpuq-m5-u_f2q4sc/launch.sha256",
+                    "sha256": "72690423a49d8ee89b6219072a89050655cda6322aaab852bdeb7a9f49abf793"
+                  }
+                },
                 "source_commit": "81a0751c1bcec248f073fa8d64d2fdb28a471183",
                 "supersedes": 498490,
                 "superseded_status": "CANCELLED_BY_OPERATOR_BEFORE_FIRST_NEW_CHECKPOINT",
