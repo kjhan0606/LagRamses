@@ -4383,7 +4383,7 @@
     "report_sha256": "5450ef4d6bd027c1819bc53d6a5350fcfc7da282c001308e5a8a2e78d3bf2cdc"
   },
   "chimes_mode4_cosmological_restart_validation": {
-    "status": "MODE4_CHECKPOINT_CONTINUATION_PASS",
+    "status": "MODE4_CASE_B_COSMOLOGICAL_CROSSING_PASS",
     "job": 1762048,
     "coarse_step_begin": 89,
     "coarse_step_end": 90,
@@ -4489,7 +4489,38 @@
       },
       "continuation": {
         "job": 1773320,
-        "status": "running",
+        "status": "MODE4_CASE_B_COSMOLOGICAL_CROSSING_PASS",
+        "completed_replay": {
+          "state": "COMPLETED",
+          "exit_code": "0:0",
+          "slurm_elapsed": "00:50:40",
+          "coarse_step_begin": 139,
+          "coarse_step_end": 141,
+          "target_aexp": 0.041,
+          "reached_aexp": 0.0410000000000003,
+          "previous_step140_case_b_receiver_crossed": true,
+          "previous_step139_topology_failure_crossed": true,
+          "scope": "Source-free CAMB 128-cubed cosmological trajectory with mode-4 case-B admission and the committed live-Morton topology object. Both levels 7 and 8 committed in steps 139 and 140; final checkpoint is complete, and the runtime exited successfully. This verifies the bounded crossing, not cosmological first light or a general production calibration.",
+          "checkpoint": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/output_00004",
+          "evidence": {
+            "result.json": {
+              "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/result.json",
+              "sha256": "61f0c52797a02d683b6aacf8f6e9c94c75ffb99fbca352c9d9a33921124020f7"
+            },
+            "run.log": {
+              "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/run.log",
+              "sha256": "e251bc8d3f63c28ef13f41cefc640af89f2fc88598673beff93fcfc0b3011c10"
+            },
+            "output_00004/info_00004.txt": {
+              "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/output_00004/info_00004.txt",
+              "sha256": "cf0f600c9fe2cb53f757d7d5d2685437a9105f7bb76e981e196e5477bcb86201"
+            },
+            "output_00004/COMPLETE": {
+              "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/output_00004/COMPLETE",
+              "sha256": "c90c5d1a8f01645becef2146c57612e0c584554ad48cc693ecdcb12a985aad49"
+            }
+          }
+        },
         "initial_replay": {
           "job": 1773320,
           "status": "RUNNING_PREVIOUSLY_REJECTED_LEVEL8_TRANSACTION_COMMITTED",
