@@ -1,0 +1,237 @@
+{
+  "1": {
+    "cells": 7,
+    "mean_removed": {
+      "lcdm": 7.435113635104333e-12,
+      "qumond": 4.968665430125954e-12,
+      "ratio": 0.6682702745344431,
+      "cosine": 0.9908044480363043,
+      "scale": 0.6621251604991685,
+      "residual": 0.13530168421521685
+    },
+    "opposite_pairs": {
+      "lcdm": 7.994860751773407e-12,
+      "qumond": 5.345547044193909e-12,
+      "ratio": 0.6686229079109562,
+      "cosine": 0.9927657772794717,
+      "scale": 0.6637859408790812,
+      "residual": 0.1200671123275908
+    },
+    "gas_split": {
+      "mean_removed": {
+        "lcdm_over_gas_projection": 7.759536003580281,
+        "qumond_over_gas_projection": 5.1853131602728695,
+        "lcdm_unmatched_by_gas": 0.11029082794483025,
+        "qumond_unmatched_by_gas": 0.1105566657969207,
+        "transverse_cosine": 0.24586033464205329,
+        "squared_residual_terms": {
+          "gas_parallel": 8.299060155032361e-05,
+          "qumond_transverse": 0.012222776352132014,
+          "cdm_transverse": 0.011941384684662189,
+          "cross": -0.005940605886870267
+        }
+      },
+      "opposite_pairs": {
+        "lcdm_over_gas_projection": 7.7947707800280845,
+        "qumond_over_gas_projection": 5.19374188381941,
+        "lcdm_unmatched_by_gas": 0.06196130515872502,
+        "qumond_unmatched_by_gas": 0.10351827792072381,
+        "transverse_cosine": 0.0076940445161595645,
+        "squared_residual_terms": {
+          "gas_parallel": 1.4207785745269622e-05,
+          "qumond_transverse": 0.010716033863672217,
+          "cdm_transverse": 0.0037838569537389294,
+          "cross": -9.798714047010763e-05
+        }
+      }
+    }
+  },
+  "2": {
+    "cells": 19,
+    "mean_removed": {
+      "lcdm": 9.056744679871332e-12,
+      "qumond": 6.311643175099389e-12,
+      "ratio": 0.6968997579369829,
+      "cosine": 0.9904279579775652,
+      "scale": 0.6902290041685857,
+      "residual": 0.13803064897474834
+    },
+    "opposite_pairs": {
+      "lcdm": 9.144853780999696e-12,
+      "qumond": 6.367196329204048e-12,
+      "ratio": 0.6962600476382903,
+      "cosine": 0.9921790916125207,
+      "scale": 0.6908146615918493,
+      "residual": 0.12482247460675015
+    },
+    "gas_split": {
+      "mean_removed": {
+        "lcdm_over_gas_projection": 7.591055734655904,
+        "qumond_over_gas_projection": 5.293321114536449,
+        "lcdm_unmatched_by_gas": 0.11591984639499078,
+        "qumond_unmatched_by_gas": 0.11079166642167601,
+        "transverse_cosine": 0.25572243534794953,
+        "squared_residual_terms": {
+          "gas_parallel": 0.00010186046635632245,
+          "qumond_transverse": 0.012274793348491934,
+          "cdm_transverse": 0.013181395055934053,
+          "cross": -0.00650558881439211
+        }
+      },
+      "opposite_pairs": {
+        "lcdm_over_gas_projection": 7.651738657343492,
+        "qumond_over_gas_projection": 5.309974308013236,
+        "lcdm_unmatched_by_gas": 0.061594292942285266,
+        "qumond_unmatched_by_gas": 0.10185562658837563,
+        "transverse_cosine": -0.11655654320820452,
+        "squared_residual_terms": {
+          "gas_parallel": 2.0285845736764133e-05,
+          "qumond_transverse": 0.010374568667710611,
+          "cdm_transverse": 0.0037347461655583792,
+          "cross": 0.0014510494879470307
+        }
+      }
+    }
+  },
+  "3": {
+    "cells": 27,
+    "mean_removed": {
+      "lcdm": 9.637665109426595e-12,
+      "qumond": 6.759654944787836e-12,
+      "ratio": 0.7013788991460412,
+      "cosine": 0.9909853779122267,
+      "scale": 0.6950562334299012,
+      "residual": 0.13397007413658185
+    },
+    "opposite_pairs": {
+      "lcdm": 9.611191640758736e-12,
+      "qumond": 6.744616877471837e-12,
+      "ratio": 0.7017461652590039,
+      "cosine": 0.9923410678727607,
+      "scale": 0.6963715390087346,
+      "residual": 0.12352815473870292
+    },
+    "gas_split": {
+      "mean_removed": {
+        "lcdm_over_gas_projection": 7.6165941262560475,
+        "qumond_over_gas_projection": 5.34286517811328,
+        "lcdm_unmatched_by_gas": 0.10958074835002793,
+        "qumond_unmatched_by_gas": 0.10831296474529631,
+        "transverse_cosine": 0.2405597060642448,
+        "squared_residual_terms": {
+          "gas_parallel": 8.279695565873803e-05,
+          "qumond_transverse": 0.011731698331915801,
+          "cdm_transverse": 0.01179242212547508,
+          "cross": -0.005658936648888383
+        }
+      },
+      "opposite_pairs": {
+        "lcdm_over_gas_projection": 7.65706342217176,
+        "qumond_over_gas_projection": 5.356188048418214,
+        "lcdm_unmatched_by_gas": 0.06029212350350121,
+        "qumond_unmatched_by_gas": 0.09988304457657626,
+        "transverse_cosine": -0.14081149818514938,
+        "squared_residual_terms": {
+          "gas_parallel": 1.9922013662741853e-05,
+          "qumond_transverse": 0.009976622593886318,
+          "cdm_transverse": 0.0035796708076609404,
+          "cross": 0.0016829895979389262
+        }
+      }
+    }
+  },
+  "4": {
+    "cells": 33,
+    "mean_removed": {
+      "lcdm": 1.0031718740431131e-11,
+      "qumond": 7.053910133670858e-12,
+      "ratio": 0.7031606762698874,
+      "cosine": 0.9903288781211642,
+      "scale": 0.696360323669277,
+      "residual": 0.13873973172554593
+    },
+    "opposite_pairs": {
+      "lcdm": 9.967123341332772e-12,
+      "qumond": 7.0184547269759295e-12,
+      "ratio": 0.7041605171946678,
+      "cosine": 0.9915695641993285,
+      "scale": 0.6982241371610904,
+      "residual": 0.12957545814525748
+    },
+    "gas_split": {
+      "mean_removed": {
+        "lcdm_over_gas_projection": 7.562844211396742,
+        "qumond_over_gas_projection": 5.315625668201872,
+        "lcdm_unmatched_by_gas": 0.1088878658907014,
+        "qumond_unmatched_by_gas": 0.11269253853817272,
+        "transverse_cosine": 0.21245927140539964,
+        "squared_residual_terms": {
+          "gas_parallel": 8.444664368821141e-05,
+          "qumond_transverse": 0.012699608242177543,
+          "cdm_transverse": 0.01162834367448412,
+          "cross": -0.005163685401073419
+        }
+      },
+      "opposite_pairs": {
+        "lcdm_over_gas_projection": 7.591802687188767,
+        "qumond_over_gas_projection": 5.327153638117029,
+        "lcdm_unmatched_by_gas": 0.060363587331422275,
+        "qumond_unmatched_by_gas": 0.10295610566171229,
+        "transverse_cosine": -0.2095775653330657,
+        "squared_residual_terms": {
+          "gas_parallel": 2.425076771590788e-05,
+          "qumond_transverse": 0.010599959693025669,
+          "cdm_transverse": 0.003582584631304325,
+          "cross": 0.0025830042615074718
+        }
+      }
+    }
+  },
+  "16": {
+    "cells": 257,
+    "mean_removed": {
+      "lcdm": 1.2411133890504184e-11,
+      "qumond": 9.027488092544525e-12,
+      "ratio": 0.7273701317050086,
+      "cosine": 0.9915719781033823,
+      "scale": 0.7212398403080533,
+      "residual": 0.12955698452860712
+    },
+    "opposite_pairs": {
+      "lcdm": 1.1762411263773868e-11,
+      "qumond": 8.568903934580175e-12,
+      "ratio": 0.7284989227481675,
+      "cosine": 0.9931563718426961,
+      "scale": 0.7235133470078825,
+      "residual": 0.11679221321754318
+    },
+    "gas_split": {
+      "mean_removed": {
+        "lcdm_over_gas_projection": 7.3894103939971085,
+        "qumond_over_gas_projection": 5.35889459417698,
+        "lcdm_unmatched_by_gas": 0.09468896694542428,
+        "qumond_unmatched_by_gas": 0.12180359263950015,
+        "transverse_cosine": 0.3015050289590583,
+        "squared_residual_terms": {
+          "gas_parallel": 2.9566088573885783e-05,
+          "qumond_transverse": 0.014836115179889293,
+          "cdm_transverse": 0.008815506033705404,
+          "cross": -0.006896175062022838
+        }
+      },
+      "opposite_pairs": {
+        "lcdm_over_gas_projection": 7.399473890133209,
+        "qumond_over_gas_projection": 5.367210754037831,
+        "lcdm_unmatched_by_gas": 0.059820982653166634,
+        "qumond_unmatched_by_gas": 0.11033171327780235,
+        "transverse_cosine": 0.15779893849163384,
+        "squared_residual_terms": {
+          "gas_parallel": 6.335644237076924e-06,
+          "qumond_transverse": 0.012173086954815185,
+          "cdm_transverse": 0.0035297370372460285,
+          "cross": -0.0020687385680462165
+        }
+      }
+    }
+  }
+}
