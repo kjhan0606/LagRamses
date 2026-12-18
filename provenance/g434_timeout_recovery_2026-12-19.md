@@ -1,0 +1,46 @@
+# Group 434 QUMOND timeout recovery
+
+Job 1765640 restarts at step 195 from output 00005 and targets
+`a=0.020` in one new output, with a 42-hour limit ending at
+2026-12-20 16:28:22 KST. Recent coarse steps took about 1800 s.
+At step 213 the scale factor was 0.01566. These measurements suggest
+a substantial timeout risk but do not determine the future step rate.
+
+Job 1780974 is eligible from 2026-12-20 13:28:22 KST. Its pinned
+script `g434_checkpoint_request.sbatch` requests 2 CPUs, 1 GiB and
+5 minutes. It specifies no node count or exclusivity. It checks the
+parent and application-step identities, recent timesteps, free space,
+quota, existing output and signal history. Only if a conservative
+forecast says the target is unlikely and enough time remains for the
+write will it request one nonterminating USR1 output. The action needs
+at most one approximately 24 GiB checkpoint and does not itself stop
+the simulation. The calculation's original effective input is
+`/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765640/effective.nml`.
+Its original output policy requests a single target snapshot. If a
+checkpoint is requested and the original target is subsequently
+reached, two new outputs can exceed that policy and the original
+runner may fail its output audit. A late helper allocation may also
+prevent any checkpoint. A queued helper is not proof of a saved file.
+
+Job 1781009 has `afterany:1765640`, uses 2 CPUs and 4 GiB for at most
+one hour, and does not alter the original run. If the normal parent
+completion marker is absent, it checks complete outputs 00007 then
+00006 against the prior checkpoint's model metadata, synchronized
+QUMOND step and source generation, rank logs, and computes a file
+SHA-256. It labels a passing result `restart_candidate_not_restart_validated`.
+A real restart, source/particle inventory and force checks remain
+necessary before continuing the scientific comparison.
+
+The original stage 1778681 depends on `afterok:1765640`; 1778717
+and 1778718 follow it. Both 1778681 and 1778717 were submitted with
+`--kill-on-invalid-dep=yes`. On a parent failure or timeout they can
+be cancelled, and a separately audited checkpoint does not repair
+those jobs. Preserve the original data and rebuild the staging and
+comparison chain against an independently verified resumed output;
+do not present the existing dependency chain as recovered.
+
+The checkpoint scheduler guard was tested against far-target,
+near-target, insufficient-time, truncated-log and discontinuous-step
+cases. The HDF5 audit accepted a synchronized synthetic candidate and
+rejected a candidate with a mismatched previous QUMOND step. Neither
+fixture is a live QUMOND restart test.
