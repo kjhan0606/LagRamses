@@ -18,8 +18,19 @@ slope=${2:-1}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_eint_replay.sbatch")
 out=$base/runs/peak_eint_replay_$SLURM_JOB_ID
 cd "$out";mkdir claimed
-build=$base/builds/peak_eint_stage_1779808
-(cd "$build";grep -Fxq EINT_STAGE_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+mode=${3:-baseline}
+case "$mode" in
+    baseline) build=$base/builds/peak_eint_stage_1779808; marker=EINT_STAGE_BUILD_VERIFIED ;;
+    no_predictor)
+        test "$slope" = 1
+        build=$base/builds/peak_predictor_1779894; marker=PREDICTOR_BUILD_VERIFIED
+        cmp effective.nml "$base/runs/peak_eint_replay_1779815/effective.nml"
+        ln -s "$base/analysis/peak_eint_audit_1779825" control
+        (cd control;sha256sum --strict --status -c artifacts.sha256)
+        ;;
+    *) exit 1 ;;
+esac
+(cd "$build";grep -Fxq "$marker" COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 ln -s "$base/runs/peak_parent_lepoch_1774585" ref
 (cd ref;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 cmp effective.nml <(sed -e "s/^ slope_type=1$/ slope_type=$slope/" -e 's/^ nstepmax=64$/ nstepmax=2/;s/^ aout=.*/ aout=1.1/' ref/effective.nml)
@@ -62,13 +73,14 @@ TIMEFORMAT='elapsed_seconds=%R'
 { time srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --output=rank_%t.log --error=rank_%t.log \
     ./ramses_final3d effective.nml </dev/null; } > launcher.log 2> timing.txt
 for f in rank_*.log; do
+    if [[ "$mode" == no_predictor ]]; then grep -Fxq PEAK_ZERO_PREDICTOR "$f"; fi
     if grep -Eqi 'FATAL:|failed to converge|did not converge|ERROR:|NaN/Inf detected|MPI_ABORT' "$f"; then exit 1; fi
 done
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
 test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB peak_parent_lstep.py > summary.json
-/home/kjhan/miniconda3/bin/python -IsB probe.py "$slope" > probe.json
+/home/kjhan/miniconda3/bin/python -IsB probe.py "$slope" "$mode" > probe.json
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 effective.nml probe.json summary.json timing.txt rank_*.log > artifacts.sha256
