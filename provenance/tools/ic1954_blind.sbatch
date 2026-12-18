@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
-#SBATCH --mem=24G
+#SBATCH --mem=72G
 #SBATCH --time=01:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/ic1954_blind_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/ic1954_blind_%j.err
