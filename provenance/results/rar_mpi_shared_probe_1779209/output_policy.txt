@@ -1,0 +1,2 @@
+allocated_nodes=1
+No simulation, snapshots, or backups.
