@@ -20,6 +20,14 @@ echo "$rev" > revision.txt
 l=$base/runs/peak_parent_lepoch_1775998
 q=$base/runs/peak_parent_qepoch_minmod_1774530
 prior=$base/analysis/peak_lcdm_tidal_1776070
+mode=${2:-baseline}
+case "$mode" in
+    baseline) ;;
+    coarse) l=$base/runs/peak_parent_lepoch_1774585; prior=$base/analysis/peak_lcdm_tidal_1775984 ;;
+    qfine) q=$base/runs/peak_parent_qepoch_minmod_fine_1776009 ;;
+    *) exit 2 ;;
+esac
+echo "$mode" > mode.txt
 sites=$base/analysis/peak_parent_sites_1773452
 for d in "$l" "$q" "$prior" "$sites";do
     (cd "$d";test -f COMPLETE;sha256sum --strict --status -c artifacts.sha256)
@@ -28,6 +36,15 @@ for d in "$prior" "$sites";do
     cmp "$d/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/${d##*/}/artifacts.sha256")
 done
 cp "$prior"/{clock.txt,l.info,q.info,l.json,q.json,pilot.tsv,q.tsv} .
+if [[ $mode == qfine ]];then
+    fine=$base/analysis/peak_epoch_tidal_1776017
+    (cd "$fine";grep -Fxq EPOCH_TIDAL_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+    cmp "$fine/pilot.tsv" pilot.tsv
+    cmp "$fine/epoch.json" "$q/summary.json"
+    cp "$fine/summary.json" q.json
+    cp "$fine/sites.tsv" q.tsv
+    cp "$q/output_00001/info_00001.txt" q.info
+fi
 cp "$sites/sites.npz" .
 cmp "$l/summary.json" l.json
 cmp "$l/output_00001/info_00001.txt" l.info
@@ -38,8 +55,10 @@ git -C "$repo" archive "$1" provenance/tools/{peak_epoch_sites,peak_uniform_forc
 sha256sum provenance/tools/*.py *.info l.json q.json q.tsv pilot.tsv *.h5 sites.npz clock.txt > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_epoch_sites.py > summary.json
-cmp "$prior/sites.tsv" sites.tsv
+if [[ $mode != qfine ]];then cmp "$prior/sites.tsv" sites.tsv;fi
+if [[ $mode == baseline ]];then
 cmp groups.tsv <(git -C "$repo" show "$rev:provenance/results/peak_epoch_sites_1776276/groups.tsv")
+fi
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 support.tsv groups.tsv summary.json sites.tsv > artifacts.sha256
+sha256sum mode.txt job.sbatch revision.txt inputs.sha256 support.tsv groups.tsv summary.json sites.tsv > artifacts.sha256
 echo PAIRED_SITE_FIELDS_VERIFIED > COMPLETE
