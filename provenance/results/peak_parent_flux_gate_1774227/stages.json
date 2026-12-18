@@ -1,0 +1,20 @@
+{
+  "reference_job": 1772901,
+  "records": 64,
+  "minima": [
+    {
+      "step": 0,
+      "initial": 1.6572517596305953e-12,
+      "after_flux": 1.6572385442070212e-12,
+      "after_kick": 1.657238544207021e-12,
+      "below_pressure_floor": 0
+    },
+    {
+      "step": 1,
+      "initial": 1.6583714636598839e-12,
+      "after_flux": 1.6583577899206705e-12,
+      "after_kick": 1.6583577899206705e-12,
+      "below_pressure_floor": 0
+    }
+  ]
+}
