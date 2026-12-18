@@ -25,7 +25,17 @@ elif [[ "$comparison" == newtonian-step72 ]]; then
     comparison=newtonian
     reference_job=1765622
     reference_file=output_00004/data_00004.h5
+    candidate_output=00002
+    parents=(1764616 1765503)
     options=(--reference-step 72)
+    later=true
+elif [[ "$comparison" == newtonian-step195 ]]; then
+    comparison=newtonian
+    reference_job=1765639
+    reference_file=output_00005/data_00005.h5
+    candidate_output=00003
+    parents=(1765622 1766352)
+    options=(--reference-step 195)
     later=true
 fi
 [[ "$job" =~ ^[1-9][0-9]*$ ]]
@@ -43,15 +53,18 @@ case "$comparison" in
     newtonian)
         marker=G434_NEWTON_GRAVITY_CONTROL_VERIFIED
         candidate=output_00001/data_00001.h5
-        if [[ "$later" == true ]]; then candidate=output_00002/data_00002.h5; fi
+        if [[ "$later" == true ]]; then candidate=output_$candidate_output/data_$candidate_output.h5; fi
         ;;
     *) exit 2 ;;
 esac
 (cd "$late"; grep -Fxq "$marker" COMPLETE
  sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
 if [[ "$later" == true ]]; then
-    grep -Fq " $base/runs/qumond_g434_sources_1764616/checkpoint.sha256" "$early/parents.sha256"
-    grep -Fq " $base/runs/qumond_g434_sources_1765503/checkpoint.sha256" "$late/parents.sha256"
+    runs=("$early" "$late")
+    for i in 0 1; do
+        manifest=$base/runs/qumond_g434_sources_${parents[i]}/checkpoint.sha256
+        grep -F "  $manifest" "${runs[i]}/parents.sha256" | sha256sum --strict --status -c -
+    done
 else
     grep -Fq " $early/artifacts.sha256" "$late/parents.sha256"
 fi
