@@ -8,7 +8,7 @@
    ! Add gravity source term at time t with half time step
  ! do ind=1,twotondim
  !    iskip=ncoarse+(ind-1)*ngridmax
-@@ -495,9 +496,84 @@
+@@ -495,9 +496,83 @@
       end do
    end do
  
@@ -72,8 +72,7 @@
 +        cs=sqrt(gamma*(gamma-1d0)*max(e0,floor_energy)/rho0)
 +        local_speed=max(local_speed,abs(velocity)+cs)
 +        if(ef<=0d0)then
-+           leaves=0;worst=-1
-+  negative_flux=negative_flux+1
++           negative_flux=negative_flux+1
 +           if(es>0d0)recovered=recovered+1
 +        endif
 +        if(es<=0d0)negative_split=negative_split+1
