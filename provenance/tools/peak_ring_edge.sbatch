@@ -71,7 +71,7 @@ if [[ ${2:-base} == trace ]];then
             /iterations=iterations+1;k=j/a\          if(mod(iterations,20)==0)then\n             write(*,*) "KRYLOV_RESIDUAL",iterations,abs(g(j+1))/bnorm\n             flush(6)\n          endif' "$obj.f90"
             grep -q TRUE_RESIDUAL "$obj.f90"
         else
-            sed -i 's/1d-9,1200,40,/1d-9,1200,160,/g' "$obj.f90"
+            sed -i 's/1d-9,1200,40,iterations(/1d-9,1200,160,iterations(/g' "$obj.f90"
             test "$(grep -c '1d-9,1200,160,' "$obj.f90")" = 2
         fi
         "${cc[@]}" -I"$bin"
