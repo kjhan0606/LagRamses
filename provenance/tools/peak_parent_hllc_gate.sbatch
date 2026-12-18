@@ -35,7 +35,7 @@ cp "$build/ramses_final3d" .
 cp "$ref"/{executable_revisions.txt,lcdm_g434_metal_layout.py} .
 cp -r "$ref"/{tests,provenance} .
 ln -s "$ref"/{ic8,ssp} .
-script=lcdm_g434_metal_layout
+script=provenance/tools/g434_qumond_parent_target
 git -C "$repo" show "$rev:provenance/tools/peak_parent_hllc_gate.py" > check.py
 echo "$out/effective.nml HLLC two-step stage test. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 zero dumps and backups, budget=$budget free=$free" > output_policy.txt
 sha256sum job.sbatch revision.txt jobid.txt ramses_final3d effective.nml output_policy.txt *.py provenance/tools/*.py tests/*.py ic8/ic_* ssp/* "$ref/summary.json" "$build/artifacts.sha256" > inputs.sha256
