@@ -1,0 +1,207 @@
+{
+  "phase": "step",
+  "shared_fields": 63,
+  "additional_maps": 7,
+  "initial_a": 0.00999999977648258,
+  "volume_rms_code": 6.292813187901371e-07,
+  "zoom_rms_ratio": 1.0101724566424843,
+  "parent_rms_ratio": 1.0101724564633139,
+  "density_ratio": 1.0193224248777701,
+  "sensitivity": {
+    "extra_iterations": [
+      109,
+      97
+    ],
+    "original_residual": [
+      9.884808152777826e-10,
+      9.860816931065182e-10
+    ],
+    "tight_residual": [
+      9.802576710799727e-11,
+      9.92240057780239e-11
+    ],
+    "balance": 3.3378369319678687e-15,
+    "level14": {
+      "cells": 30114000,
+      "relative_l2": 4.520731987116054e-09,
+      "centred_relative_l2": 1.4469221839883749e-07,
+      "tight_rms_code": 7.415445287514412e-07,
+      "tight_centred_rms_code": 2.3168579384487437e-08,
+      "centred_rms_fraction": 0.031243679221121094,
+      "centred_rms_delta_code": 3.35231314829106e-15
+    },
+    "sphere_1458_pc": {
+      "cells": 17592,
+      "relative_l2": 6.556937644151196e-09,
+      "centred_relative_l2": 9.200751276965339e-07,
+      "tight_rms_code": 7.417219009013212e-07,
+      "tight_centred_rms_code": 1.9388222880689483e-09,
+      "centred_rms_fraction": 0.0026139477420215607,
+      "centred_rms_delta_code": 1.7838621642759237e-15
+    }
+  },
+  "pair": {
+    "l": {
+      "a": 0.01000222816632185,
+      "leaves": 49970817,
+      "verified_fields": 77,
+      "gas_mass": 0.156513330720815,
+      "remote": 9044,
+      "subfaces": 1039680,
+      "max_scaled_error": 1.361409549717526e-15,
+      "changed_evaluations": 0
+    },
+    "q": {
+      "a": 0.01000222816632185,
+      "leaves": 47607589,
+      "verified_fields": 35,
+      "gas_mass": 1.0000000242625,
+      "remote": 2136,
+      "subfaces": 973320,
+      "max_scaled_error": 1.2517435541060027e-15,
+      "changed_evaluations": 0
+    },
+    "scope": "One initial step. Mesh populations differ. Flux accounting does not validate force accuracy or evolved feedback."
+  },
+  "dual": {
+    "mask_mass": 6.852131458465219e-06,
+    "initial_mask_mass": 6.8521312922273e-06,
+    "level_tag_mass": 0.06250110055414462,
+    "leaves": 47607589,
+    "gas_mass": 1.0000000242625,
+    "energy": 3.746354165194345e-12,
+    "rms_force": [
+      6.29281318790137e-07,
+      6.296261681846669e-07,
+      6.296261681846669e-07
+    ],
+    "iterations": [
+      [
+        626,
+        613
+      ],
+      [
+        246,
+        249
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "base": {
+    "leaves": 47607589,
+    "initial_scale_factor": 0.01,
+    "final_scale_factor": 0.01000222816632185,
+    "completed_steps": 1,
+    "final_coarse_step": 1,
+    "final_leaves": 47607589,
+    "regrids": [],
+    "stars": 0,
+    "sinks": 0,
+    "gas_mass": 1.0000000242625,
+    "iterations": [
+      [
+        626,
+        613
+      ],
+      [
+        246,
+        249
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "initial_time": -76.8464181093036,
+    "final_time": -76.8364181093036,
+    "timesteps": [
+      0.01
+    ],
+    "final_gas_momentum": [
+      2.73631975657737e-12,
+      -9.34468353308987e-13,
+      -4.271182079871525e-12
+    ],
+    "final_gas_energy": 3.746354165216236e-12,
+    "relative_residuals": [
+      [
+        9.884808152777826e-10,
+        9.860816931065182e-10
+      ],
+      [
+        9.732235502328443e-10,
+        9.962525152473718e-10
+      ],
+      [
+        9.732235503002742e-10,
+        9.962528652353155e-10
+      ]
+    ],
+    "rms_force": [
+      6.292813187901371e-07,
+      6.29626168184667e-07,
+      6.29626168184667e-07
+    ]
+  },
+  "probe": {
+    "leaves": 47607589,
+    "initial_scale_factor": 0.01,
+    "final_scale_factor": 0.01000222816632185,
+    "completed_steps": 1,
+    "final_coarse_step": 1,
+    "final_leaves": 47607589,
+    "regrids": [],
+    "stars": 0,
+    "sinks": 0,
+    "gas_mass": 1.0000000242625,
+    "iterations": [
+      [
+        626,
+        613
+      ],
+      [
+        246,
+        249
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "initial_time": -76.8464181093036,
+    "final_time": -76.8364181093036,
+    "timesteps": [
+      0.01
+    ],
+    "final_gas_momentum": [
+      2.73631975657737e-12,
+      -9.34468353308987e-13,
+      -4.271182079871525e-12
+    ],
+    "final_gas_energy": 3.746354165216236e-12,
+    "relative_residuals": [
+      [
+        9.884808152777826e-10,
+        9.860816931065182e-10
+      ],
+      [
+        9.732235502328443e-10,
+        9.962525152473718e-10
+      ],
+      [
+        9.732235503002742e-10,
+        9.962528652353155e-10
+      ]
+    ],
+    "rms_force": [
+      6.292813187901371e-07,
+      6.29626168184667e-07,
+      6.29626168184667e-07
+    ]
+  },
+  "dual_max_rms_relative_difference": 2.220446049250313e-16,
+  "dual_mask_relative_difference": 2.4260760955741034e-08
+}

@@ -1,0 +1,1 @@
+Reference QUMOND L14 19-field startup only, no flux ledger. /gpfs/kjhan/RAR_QUMOND/runs/astra_peak_dual_reference_1781562/effective.nml nstepmax=1 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero snapshots or backups. Budget 8 GiB free=180117657616384 bytes.

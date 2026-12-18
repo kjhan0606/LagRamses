@@ -1,0 +1,145 @@
+{
+  "initial_a": 0.009999999776482582,
+  "final_a": 0.010075961922927113,
+  "centre": [
+    8224.0,
+    8224.0,
+    8224.0
+  ],
+  "width": 128,
+  "units": "km/s",
+  "evolved": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 0.0006166337221446865,
+      "reference_rms": 0.000571116134599473,
+      "reference": "newton",
+      "ratio": 1.079699354978187,
+      "cosine": 0.9999522452445985
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.0024665337336137534,
+      "reference_rms": 0.0022844628909693544,
+      "reference": "newton",
+      "ratio": 1.0796996280237856,
+      "cosine": 0.9999522540658514
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.00986632554070781,
+      "reference_rms": 0.009138037764248211,
+      "reference": "newton",
+      "ratio": 1.0796984861792716,
+      "cosine": 0.9999522849023363
+    }
+  },
+  "q_change": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 5.230436956833196e-05,
+      "reference_rms": 0.0005646515472850146,
+      "reference": "redshifted_seed",
+      "ratio": 0.0926312339350249,
+      "cosine": 0.9932711534131667
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.00020921810795222008,
+      "reference_rms": 0.0022586040559845542,
+      "reference": "redshifted_seed",
+      "ratio": 0.09263160021246808,
+      "cosine": 0.9932729905451594
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.0008368751660747582,
+      "reference_rms": 0.009034600941299506,
+      "reference": "redshifted_seed",
+      "ratio": 0.09263000895249116,
+      "cosine": 0.9932771388388291
+    }
+  },
+  "n_change": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 6.465008701537031e-06,
+      "reference_rms": 0.0005646515472850146,
+      "reference": "redshifted_seed",
+      "ratio": 0.011449554566214161,
+      "cosine": 0.9999340740847001
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 2.5860334923020964e-05,
+      "reference_rms": 0.0022586040559845542,
+      "reference": "redshifted_seed",
+      "ratio": 0.011449698256982947,
+      "cosine": 0.9999413344192537
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.00010344281836924093,
+      "reference_rms": 0.009034600941299506,
+      "reference": "redshifted_seed",
+      "ratio": 0.011449627829866504,
+      "cosine": 0.9999413776231452
+    }
+  },
+  "differential": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 4.588557844823463e-05,
+      "reference_rms": 0.0005646515472850146,
+      "reference": "redshifted_seed",
+      "ratio": 0.08126353087822734,
+      "cosine": 0.9913319290739927
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.0001835425297536018,
+      "reference_rms": 0.0022586040559845542,
+      "reference": "redshifted_seed",
+      "ratio": 0.08126370324505297,
+      "cosine": 0.9913336064110593
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.000734170935491575,
+      "reference_rms": 0.009034600941299506,
+      "reference": "redshifted_seed",
+      "ratio": 0.08126213213640562,
+      "cosine": 0.9913389117363121
+    }
+  },
+  "response": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 4.588557844823463e-05,
+      "reference_rms": 5.230436956833196e-05,
+      "reference": "qumond_change",
+      "ratio": 0.8772800212855709,
+      "cosine": 0.9998759470760346,
+      "projection": 0.877171192133794
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.0001835425297536018,
+      "reference_rms": 0.00020921810795222008,
+      "reference": "qumond_change",
+      "ratio": 0.8772784131836145,
+      "cosine": 0.9998760221073337,
+      "projection": 0.8771696500546664
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.000734170935491575,
+      "reference_rms": 0.0008368751660747582,
+      "reference": "qumond_change",
+      "ratio": 0.8772765225369246,
+      "cosine": 0.9998760942730996,
+      "projection": 0.877167822951707
+    }
+  },
+  "scope": "Matched baryonic runs. Differences include the gas response to the changed force."
+}
