@@ -34,13 +34,13 @@ cp "$gate/registration.json" registration.json
 ln -s "$gate/ramses_final3d" ramses_final3d
 ln -s "$gate/ssp" ssp
 for level in 8 9 10 11 12 13; do ln -s "$gate/ic$level" "ic$level"; done
-for name in qumond_g434_sources; do git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"; done
+for name in qumond_g434_sources qumond_peak_checkpoint lcdm_g205_spatial_refinement_z49 lcdm_g434_music_replay; do git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"; done
 for name in check_qumond_cosmo_step check_grafic_zoom_reader; do git -C "$repo" show "$rev:tests/$name.py" > "$name.py"; done
 sed -e 's/^ nstepmax=1$/ nstepmax=4/' -e 's/^ foutput=1000000000$/ foutput=4/' "$gate/effective.nml" > effective.nml
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'sink=.true.' 'poisson=.true.' 'use_mond=.true.' 'use_fftw=.true.' \
     'nrestart=0' 'nstepmax=4' 'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=4' 'fbackup=1000000000' \
     "outformat='hdf5'" 'levelmin=8' 'levelmax=13' 'ngridtot=40000000' 'nsubcycle=6*1' \
-    'ic_refmap_fixed=.false.' 'abort_on_mg_nonconvergence=.true.' 'sink_AGN=.true.' 'agn=.true.' \
+    'm_refine=262144.,32768.,4096.,512.,64.' 'ic_refmap_fixed=.false.' 'abort_on_mg_nonconvergence=.true.' 'sink_AGN=.true.' 'agn=.true.' \
     'cooling=.true.' 'metal=.true.' 'rt=.false.' 'dust_mass_enabled=.false.'; do
     grep -Fxq "$setting" <(sed 's/^[[:space:]]*//' effective.nml)
 done
@@ -79,8 +79,9 @@ test "$(du -sb "$root" | cut -f1)" -lt "$budget"
 py=/home/kjhan/miniconda3/bin/python3
 env -u LD_LIBRARY_PATH "$py" -B qumond_g434_sources.py audit rank_0.log --expected-steps 4 --timestep-cap 0.01 --adaptive --registration registration.json > summary.json
 env -u LD_LIBRARY_PATH "$py" -B -c 'import json; p=json.load(open("summary.json")); assert abs(p["gas_mass"]-1.)<1e-5, p["gas_mass"]'
+env -u LD_LIBRARY_PATH "$py" -B qumond_peak_checkpoint.py > coverage.json
 sha256sum -c --status inputs.sha256
 (cd "$gate"; sha256sum -c --strict --status inputs.sha256 artifacts.sha256)
 sha256sum output_00001/{COMPLETE,data_00001.h5} > checkpoint.sha256
-sha256sum inputs.sha256 summary.json checkpoint.sha256 timing.txt rank_*.log > artifacts.sha256
+sha256sum inputs.sha256 summary.json coverage.json checkpoint.sha256 timing.txt rank_*.log > artifacts.sha256
 echo QUMOND_PEAK_L13_FOUR_STEP_CHECKPOINT_VERIFIED > COMPLETE
