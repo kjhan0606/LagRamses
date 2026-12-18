@@ -1,0 +1,1 @@
+Single frozen state only from 1782063, no IC evolution or snapshots or backups. Budget 1 GiB with 2 GiB free.

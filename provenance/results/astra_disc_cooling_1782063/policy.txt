@@ -1,0 +1,1 @@
+Replay of the small 1781769 failure, original timestep, /gpfs/kjhan/RAR_QUMOND/runs/astra_disc_cooling_1782063/on/effective.nml. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero snapshots or backups. Budget 1 GiB with at least 2 GiB available.
