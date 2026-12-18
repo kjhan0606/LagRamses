@@ -3,7 +3,7 @@ import numpy as np
 from scipy.fft import irfftn, rfftn
 
 
-def forces(rhs, a0):
+def forces(rhs, a0, *, return_extra=False):
     N = rhs.shape[0]
     assert N%2==0 and rhs.shape==(N,)*3 and a0>0
     k = -4*N**2*np.sin(np.pi*np.arange(N)/N)**2
@@ -31,4 +31,6 @@ def forces(rhs, a0):
     assert abs(extra.sum()) < 1e-12*np.abs(extra).sum()
     _,gq,eq = solve(rhs+extra)
 
+    if return_extra:
+        return gn,gq,en,eq,extra
     return gn,gq,en,eq
