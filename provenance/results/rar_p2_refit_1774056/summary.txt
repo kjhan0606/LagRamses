@@ -1,0 +1,6 @@
+fit 31478
+fit 41220
+fit 42847
+fit 42921
+fit 42975
+All per-group likelihoods reproduced
