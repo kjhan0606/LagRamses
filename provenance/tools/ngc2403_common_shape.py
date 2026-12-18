@@ -46,7 +46,7 @@ with open('bounds.tsv','x') as f,open('weights.tsv','x') as g:
     w=csv.writer(f,delimiter='\t',lineterminator='\n')
     weights=csv.writer(g,delimiter='\t',lineterminator='\n')
     w.writerow('width origin corr scenarios lower upper min_individual max_individual max_grid_shift max_grid_shift_over_fine'.split())
-    weights.writerow('width origin corr radius_kpc weight_per_dex'.split())
+    weights.writerow('width origin corr scenarios radius_kpc weight_per_dex'.split())
     for width,origin in [(0,0),(2,0),(2,1),(4,0),(4,2)]:
         W,_=contrasts(r,width or None,origin)
         for corr,C in ring_covariances(r,2*e/(np.log(10)*v)).items():
@@ -59,15 +59,20 @@ with open('bounds.tsv','x') as f,open('weights.tsv','x') as g:
                 seen.add(label)
                 np.testing.assert_allclose(norms[:,i],[float(row['model_distance_'+s]) for s in ('125pc','62p5pc')],rtol=1e-8)
             drift=np.linalg.norm(delta[1]-delta[0],axis=1)
-            for name,X in [('fine',delta[1]),('matched',delta.reshape(-1,len(T))),
+            independent=np.vstack([(q[i,[0,9],None,:]-n[i,None,:,:]).reshape(-1,len(r))@T.T for i in (0,1)])
+            assert independent.shape==(72,len(T))
+            for index in range(2):
+                assert keys[9*index][0]==(.5,.7)[index]
+                np.testing.assert_array_equal(q[:,index*9:(index+1)*9],np.repeat(q[:,[9*index]],9,axis=1))
+            for name,X in [('independent_ml',independent),('fine',delta[1]),('matched',delta.reshape(-1,len(T))),
                            ('crossed',((q[:,None]-n[None,:])@T.T).reshape(-1,len(T)))]:
                 lo,hi,u=common(X)
                 d=np.linalg.norm(X,axis=1)
                 w.writerow([width,origin,corr,name,lo,hi,d.min(),d.max(),drift.max(),max(drift/norms[1])])
-                if name=='matched':
+                if name in ('matched','independent_ml'):
                     a=u@T
                     np.testing.assert_allclose(a@C@a,1.,atol=1e-10)
                     np.testing.assert_allclose([a.sum(),a@np.log10(r)],0,atol=1e-9)
-                    np.testing.assert_allclose(np.min((q-n)@a),lo,atol=1e-10)
-                    weights.writerows([width,origin,corr,x,b] for x,b in zip(r,a))
+                    np.testing.assert_allclose(np.min(X@u),lo,atol=1e-10)
+                    weights.writerows([width,origin,corr,name,x,b] for x,b in zip(r,a))
 assert seen==set(reference)
