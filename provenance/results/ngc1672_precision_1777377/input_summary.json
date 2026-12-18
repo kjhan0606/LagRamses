@@ -1,0 +1,42 @@
+{
+  "mass_range_msun": [
+    3137672199477.6826,
+    17579946427391.602
+  ],
+  "contrast_interpolation_bound_dex": 3.4164843569350005e-06,
+  "groups": {
+    "phangs_geometry_384_192": {
+      "paired_lower": 0.0036527085509559178,
+      "paired_witness": 0.003656125035312853,
+      "independent_gas_lower": -0.0006837217503085629,
+      "independent_gas_witness": -0.0006803052659516279,
+      "min_speed_bounds_kms": [
+        1.0055714703747078,
+        1.0063938836996442
+      ],
+      "min_shape_dex": 0.0009131771377389794
+    },
+    "hi_geometry_384_192": {
+      "paired_lower": 0.002830692323072533,
+      "paired_witness": 0.002834108807429468,
+      "independent_gas_lower": 0.0005169356678409304,
+      "independent_gas_witness": 0.0005203521521978654,
+      "min_speed_bounds_kms": [
+        2.565076039691167,
+        2.565946811139014
+      ],
+      "min_shape_dex": 0.0007076730807681332
+    },
+    "infrared_geometry_384_192": {
+      "paired_lower": 0.0017231186448188405,
+      "paired_witness": 0.0017265351291757755,
+      "independent_gas_lower": -0.0025501662832006842,
+      "independent_gas_witness": -0.002546749798843749,
+      "min_speed_bounds_kms": [
+        0.551609251742793,
+        0.5525179281520423
+      ],
+      "min_shape_dex": 0.00043077966120471013
+    }
+  }
+}
