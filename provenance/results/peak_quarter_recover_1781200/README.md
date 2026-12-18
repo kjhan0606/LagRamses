@@ -1,0 +1,1 @@
+Grammar 1781200 verified the preserved 111-step output of 1780750 after restoring the comparison log link in a separate analysis directory. The original HDF5 dump stays on GPFS. Its checksum is included in artifacts.sha256.
