@@ -14,8 +14,10 @@ np.testing.assert_allclose((centre+.5)/n0,target['shifted_box'],rtol=0,atol=1e-1
 info=dict(tuple(x.strip() for x in line.split('=')) for line in Path('info.txt').read_text().splitlines() if line.count('=')==1)
 unit=float(info['unit_l'])/float(info['unit_t'])**2/100
 delta,meta=snapshot_density(Path('data.h5'))
-np.testing.assert_allclose([meta['aexp'],meta['omega_m'],meta['omega_b'],meta['h0']],
-                           [.01007596192292711,.0493017,.0493017,67.36],rtol=1e-8,atol=0)
+np.testing.assert_allclose(meta['aexp'],.01007596192292711,rtol=1e-10,atol=0)
+# Cosmological metadata can be serialized as single precision.
+np.testing.assert_allclose([meta['omega_m'],meta['omega_b'],meta['h0']],
+                           [.0493017,.0493017,67.36],rtol=2e-6,atol=0)
 np.testing.assert_allclose(meta['aexp'],float(info['aexp']),rtol=1e-11)
 assert np.isfinite(delta).all() and delta.min()>-1
 test()
