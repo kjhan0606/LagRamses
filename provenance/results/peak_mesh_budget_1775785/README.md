@@ -19,3 +19,16 @@ after 1775743. It checks the integer particle mass sum, the whole
 hierarchy, grid and particle capacities and the size of generated
 composition fields. The L14 startup also depends on a separate
 displaced-particle check and gas transport measurement.
+
+The staged decks under /gpfs/kjhan/RAR_QUMOND/runs use revision 74b9c3da.
+Job 1775793 (peak_pilot_l14_1775743_l) tests initial CDM, gas and L15
+AMR eligibility. Jobs 1775794 and 1775795 (suffixes q and n) use the
+same gas, L14 ceiling and timestep cap, changing only use_mond. They also
+require the matched L13 comparison 1775653. All three require 1775757,
+1775762 and 1775787. They request one step with no dumps or backups.
+For the CDM-free runs the L14 input mass unit is eight times smaller.
+Increasing each m_refine coefficient by eight preserves the density
+criterion on common levels. The cloud width spans two L14 cells.
+These are registered tests. The smaller patch and new short waves
+preclude interpreting a ratio of whole-box RMS forces across L13 and
+L14 as a local force convergence measurement.

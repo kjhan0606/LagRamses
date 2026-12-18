@@ -31,19 +31,29 @@ if [[ $mode == replay ]];then
         git -C "$repo" show "$rev:provenance/results/${!key}/summary.json" > "$key.json"
     done
     sha256sum expected.json > inputs.sha256
-elif [[ $mode == pilot ]];then
+elif [[ $mode == pilot || $mode == compact ]];then
+    if [[ $mode == compact ]];then
+        level=14; seed=1775743; qid=1775794; nid=1775795
+    else
+        level=13; seed=1775518; qid=1775560; nid=1775642
+    fi
     for key in q n;do
-        dir=$base/runs/peak_pilot_l13_1775518_$key
-        (cd "$dir";grep -Fxq "L13_FIRST_STEP_VERIFIED $key" COMPLETE
+        dir=$base/runs/peak_pilot_l${level}_${seed}_$key
+        id=${key}id
+        grep -Fxq "${!id}" "$dir/jobid.txt"
+        (cd "$dir";grep -Fxq "L${level}_FIRST_STEP_VERIFIED $key" COMPLETE
          sha256sum --strict --status -c artifacts.sha256 inputs.sha256
          test -z "$(find . -maxdepth 1 \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
         cp "$dir/summary.json" "$key.json"
         cp "$dir/effective.nml" "$key.nml"
         grep -E '  (ramses_final3d|ic[0-9]+/ic_.*|ssp/.*|registration.json)$' "$dir/inputs.sha256" > "$key.sha256"
         grep -q '  ramses_final3d$' "$key.sha256"
-        test "$(grep -c '  ic[0-9]*/ic_' "$key.sha256")" -ge 54
+        test "$(grep -c '  ic[0-9]*/ic_' "$key.sha256")" -eq "$((9*(level-7)))"
         sha256sum "$dir"/{inputs.sha256,artifacts.sha256,jobid.txt,job.sbatch,revision.txt} "$key.sha256" "$key.nml" >> inputs.sha256
     done
+    if [[ $mode == compact ]];then
+        cmp "$base/runs/peak_pilot_l14_1775743_q/job.sbatch" "$base/runs/peak_pilot_l14_1775743_n/job.sbatch"
+    fi
     cmp q.sha256 n.sha256
     grep -Fxq ' use_mond=.true.' q.nml
     cmp n.nml <(sed 's/^ use_mond=.true.$/ use_mond=.false./' q.nml)
