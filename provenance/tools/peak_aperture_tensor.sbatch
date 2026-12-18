@@ -38,7 +38,7 @@ for pair in q:1777585 n:1777586; do
 done
 sha256sum q.tsv n.tsv >> inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB peak_aperture_tensor.py "$2" > summary.json
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB peak_aperture_tensor.py > summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt q.tsv n.tsv tensor.tsv inputs.sha256 summary.json > artifacts.sha256
 echo APERTURE_TENSOR_VERIFIED > COMPLETE
