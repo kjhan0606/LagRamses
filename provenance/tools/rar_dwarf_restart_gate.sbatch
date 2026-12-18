@@ -36,8 +36,13 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 printf '%s\n' "$parent" > parent_path.txt
 printf '%s\n' "$checkpoint" > checkpoint_number.txt
-cp "$parent/ramses_final3d" .
-echo 'e8a3eec8fc0b9823e6f7462a627866438623ee47b664268382c793a9f38e5b8b  ramses_final3d' | sha256sum -c --status
+build=$base/builds/dwarf_restore_build_${4:?build job}
+(cd "$build"; grep -Fxq DWARF_RESTORE_BUILD_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256
+    grep -Fxq fd43ea8eaa988e08ac51111c0665e44e9f918b6c base_revision.txt
+    cmp extent.patch <(git -C "$repo" diff 22a6671e^ 22a6671e -- patch/lagRamses/restore_hdf5.f90))
+cp "$build/ramses_final3d" .
+cp "$build/revision.txt" build_revision.txt
+(cd "$parent"; echo 'e8a3eec8fc0b9823e6f7462a627866438623ee47b664268382c793a9f38e5b8b  ramses_final3d' | sha256sum -c --status)
 cp "$parent/revisions.txt" physics_revisions.txt
 ln -s "$parent/ic" ic
 ln -s "$parent/output_$checkpoint" "output_$checkpoint"
@@ -56,15 +61,15 @@ for line in cosmo=.true. pic=.true. poisson=.true. hydro=.false. use_mond=.false
     abort_on_mg_nonconvergence=.true. ngridmax_auto=.true. npartmax_auto=.true. ngridtot=64000000 nparttot=192000000; do
     grep -Fxq "  $line" effective.nml
 done
-printf '%s\n' "Read and verify the runtime DMO parent checkpoint $file. Advance one coarse interval with the original binary and distributed 32 to 24 rank restore." \
+printf '%s\n' "Read and verify the runtime DMO parent checkpoint $file. Advance one coarse interval with the patched Hilbert extent and distributed 32 to 24 rank restore." \
     "noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=$target effective_namelist=$root/effective.nml" \
     "No new snapshot or backup. Inputs are symlinked read-only by convention. free_bytes=$free budget_bytes=2147483648" > output_policy.txt
 cat output_policy.txt
-sha256sum job.sbatch revision.txt parent_path.txt checkpoint_number.txt physics_revisions.txt ramses_final3d effective.nml validate.py checkpoint.json output_policy.txt "$parent/inputs.sha256" "$file" "$info" > inputs.sha256
+sha256sum build_revision.txt "$build/artifacts.sha256" job.sbatch revision.txt parent_path.txt checkpoint_number.txt physics_revisions.txt ramses_final3d effective.nml validate.py checkpoint.json output_policy.txt "$parent/inputs.sha256" "$file" "$info" > inputs.sha256
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 srun --mpi=pmi2 --ntasks=24 --cpu-bind=cores ./ramses_final3d effective.nml > run.log 2>&1
-for marker in 'VARIABLE NCPU' 'HDF5 restore AMR' 'HDF5 restore particles' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
+for marker in 'HDF5: full periodic Hilbert extent' 'VARCPU balance:' 'VARIABLE NCPU' 'HDF5 restore AMR' 'HDF5 restore particles' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' 'Run completed'; do grep -Fq "$marker" run.log; done
 if grep -Eiq 'ERROR:|FATAL:|Aborting|failed to converge|NaN/Inf detected|segmentation fault|MPI_ABORT' run.log; then exit 1; fi
 shopt -s nullglob
 outputs=(output_[0-9]*); backups=(backup_[0-9]*)
@@ -80,7 +85,16 @@ steps=[int(s) for s,_ in main]
 if max(steps)!=int(sys.argv[1]): raise ValueError('Unexpected coarse restart count')
 fine=re.findall(r'Fine step=.*?a=\s*(\S+)',log)
 if not fine or max(map(float,fine))<=initial['aexp']: raise ValueError('No physical expansion advance after restart')
-Path('gate.json').write_text(json.dumps(dict(checkpoint_step=initial['coarse_step'],reported_steps=steps,maximum_logged_aexp=max(map(float,fine)),maximum_mass_error=max(abs(float(m)) for _,m in main)),indent=2)+'\n')
+balance=float(re.search(r'VARCPU balance:.*?imbalance=\s*(\S+)',log)[1])
+assert 1<=balance<1.15
+parent=Path(Path('parent_path.txt').read_text().strip())
+pattern=r'Main step=\s*'+str(steps[-1])+r'\s+.*?epot=\s*(\S+) ekin=\s*(\S+)'
+def energy(text):
+    return list(map(float,re.search(pattern,text).groups()))
+ref=energy((parent/'run.log').read_text())
+actual=energy(log)
+assert all(math.isclose(x,y,rel_tol=.01) for x,y in zip(ref,actual))
+Path('gate.json').write_text(json.dumps(dict(max_mean_grid_ratio=balance,reference_energy=ref,restored_energy=actual,checkpoint_step=initial['coarse_step'],reported_steps=steps,maximum_logged_aexp=max(map(float,fine)),maximum_mass_error=max(abs(float(m)) for _,m in main)),indent=2)+'\n')
 PY
 sha256sum -c --status inputs.sha256
 sha256sum inputs.sha256 checkpoint.json gate.json run.log > artifacts.sha256
