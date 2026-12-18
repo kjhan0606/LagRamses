@@ -687,6 +687,10 @@ module amr_parameters
   logical::rar_composite_birth=.false.
   integer::rar_birth_level=0
   real(dp)::rar_birth_cut=-1.0_dp
+  ! Optional late-time disc refinement. Centre is fractional, sizes are proper.
+  integer::rar_disc_level=0
+  real(dp)::rar_disc_center(3)=-1._dp,rar_disc_normal(3)=0._dp
+  real(dp)::rar_disc_radius_kpc=0._dp,rar_disc_halfheight_kpc=0._dp,rar_disc_start_a=0._dp
   logical::ic_refmap_fixed=.false. ! Keep the GRAFIC IC refinement region fixed
   logical::sink_refine=.false. ! Fully refine on sink particles
   logical::void_refine=.false. ! Enforce a mesh-level floor inside r_refine
@@ -801,6 +805,49 @@ module amr_parameters
   integer ::nsn2mass=-1
 
 contains
+
+  pure logical function rar_disc_valid()
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    implicit none
+    rar_disc_valid=.false.
+    if(.not.all(ieee_is_finite([rar_disc_center,rar_disc_normal,rar_disc_radius_kpc, &
+         rar_disc_halfheight_kpc,rar_disc_start_a])))return
+    if(rar_disc_level==0)then
+       rar_disc_valid=all(rar_disc_center==-1._dp).and.all(rar_disc_normal==0._dp).and. &
+            rar_disc_radius_kpc==0._dp.and.rar_disc_halfheight_kpc==0._dp.and.rar_disc_start_a==0._dp
+       return
+    endif
+    if(ndim/=3.or..not.cosmo.or..not.hydro.or..not.poisson.or.simple_boundary.or.boxlen/=1._dp)return
+    if(ic_refmap_fixed.or.void_refine.or.void_web_refine)return
+    if(rar_disc_level<=levelmin.or.rar_disc_level>nlevelmax.or.nlevelmax>MAXLEVEL)return
+    if(any(rar_disc_center<0._dp).or.any(rar_disc_center>=1._dp).or.any(abs(rar_disc_normal)>1._dp))return
+    if(abs(sum(rar_disc_normal**2)-1._dp)>1.e-10_dp)return
+    rar_disc_valid=rar_disc_radius_kpc>0._dp.and.rar_disc_halfheight_kpc>0._dp.and. &
+         rar_disc_start_a>0._dp.and.rar_disc_start_a<=1._dp
+  end function rar_disc_valid
+
+  pure logical function rar_disc_intersects(pos,dx,box_kpc)
+    implicit none
+    real(dp),intent(in)::pos(3),dx,box_kpc
+    real(dp)::r(3),axis(3),z,half,bound
+    r=pos-rar_disc_center
+    r=(r-anint(r))*box_kpc
+    half=0.5_dp*dx*box_kpc
+    bound=hypot(rar_disc_radius_kpc,rar_disc_halfheight_kpc)
+    rar_disc_intersects=.false.
+    if(any(abs(r)>bound+half))return
+    ! At an image tie a tilted cylinder may intersect through another image.
+    ! Keep ambiguous coarse cells until the next level can distinguish them.
+    if(any(abs(r)+half>=box_kpc-bound))then
+       rar_disc_intersects=.true.
+       return
+    endif
+    axis=rar_disc_normal/sqrt(sum(rar_disc_normal**2))
+    z=dot_product(axis,r)
+    if(abs(z)>rar_disc_halfheight_kpc+half*sum(abs(axis)))return
+    ! A cube projects within its circumsphere in the plane of the disc.
+    rar_disc_intersects=sum((r-z*axis)**2)<=(rar_disc_radius_kpc+sqrt(3._dp)*half)**2
+  end function rar_disc_intersects
 
   pure logical function rar_birth_map_valid()
     ! read_hydro_params sees the raw IC and mass arrays before the level shift.

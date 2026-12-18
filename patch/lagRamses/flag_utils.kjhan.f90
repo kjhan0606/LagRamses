@@ -421,6 +421,20 @@ subroutine sub_userflag_fine(ilevel,skip_loc,scale,xc,igrid,ngrid,iflag)
         end if
      end if
 
+#if NDIM==3
+     ! Add to ordinary flags after their geometry cut, before counting and buffering.
+     ! The caller has already applied the cooling holdback.
+     if(ilevel<rar_disc_level.and..not.init.and.aexp>=rar_disc_start_a)then
+        dx_loc=scale*0.5_dp**ilevel
+        scale_l=1000._dp*aexp*boxlen_ini/(h0/100._dp)
+        do i=1,ngrid
+           if(ok(i).or.flag1(ind_cell(i))/=0)cycle
+           xx(i,:)=(xg(ind_grid(i),1:3)+xc(ind,:)-skip_loc)*scale
+           ok(i)=rar_disc_intersects(xx(i,:),dx_loc,scale_l)
+        enddo
+     endif
+#endif
+
      ! Count newly flagged cells
      nok=0
      do i=1,ngrid

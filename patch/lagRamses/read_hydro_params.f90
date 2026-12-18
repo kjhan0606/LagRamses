@@ -63,6 +63,7 @@ subroutine read_hydro_params(nml_ok)
 #endif
        & ,pressure_fix,beta_fix,scheme,riemann
   namelist/refine_params/x_refine,y_refine,z_refine,r_refine &
+       & ,rar_disc_level,rar_disc_center,rar_disc_normal,rar_disc_radius_kpc,rar_disc_halfheight_kpc,rar_disc_start_a &
        & ,void_refine,void_refine_min_level &
        & ,void_web_refine,void_web_env_level &
        & ,void_web_base_level,void_web_wall_level &
@@ -932,6 +933,10 @@ subroutine read_hydro_params(nml_ok)
      write(*,*) '   idust_energy = ',idust_energy
      write(*,*) '   DUST_LIVE fields are primitive dust mass/energy per gas mass in IC input'
 #endif
+  endif
+  if(.not.rar_disc_valid())then
+     if(myid==1)write(*,*)'ERROR: invalid RAR disc level, centre, unit normal, proper sizes, start epoch or mesh'
+     nml_ok=.false.
   endif
   if(rar_birth_level/=0.or.rar_birth_cut/=-1.0_dp.or.rar_adaptive_birth.or.rar_composite_birth)then
      ! The adaptive path requires an explicit slot-18 mask and mass window.
