@@ -36,4 +36,7 @@ for row in rows:
     assert row["grids"]*8 == 256**3 and not row["unbalanced_words"]
     # Stage 1 is a partial update before the gravity work. Stages 2-5 include it.
     assert all(row["minima"][i] > 0 and row["bad"][i] == 0 for i in (0,2,3,4,5))
-assert any(row["changed"] for row in rows)
+if sys.argv[2:] == ["--startup"]:
+    assert steps == 2
+else:
+    assert not sys.argv[2:] and any(row["changed"] for row in rows)
