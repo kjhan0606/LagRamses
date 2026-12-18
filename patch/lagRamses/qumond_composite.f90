@@ -825,10 +825,29 @@ contains
           end associate
        endif
     enddo
+#ifdef QUMOND_CHEB8
+    ! Positive face conductances bound the normalized graph Laplacian
+    ! spectrum by 2. Keep the polynomial fixed throughout the Krylov solve.
+    ! Fourth-kind Chebyshev residual on [0,2] for the diagonally scaled
+    ! negative Laplacian. Degree 1 is exactly the damped Jacobi baseline.
+    block
+      real(dp),allocatable :: delta(:)
+      integer :: j
+      allocate(delta(mesh%n))
+      delta=0d0
+      do j=1,8
+         call composite_apply(mesh,z,pc%lap,ierr,exchange)
+         if(ierr/=0)return
+         delta=((2*j-3)*delta+2d0*(2*j-1)*((v+pc%lap)/diagonal))/(2*j+1)
+         z=z+delta
+      enddo
+    end block
+#else
     ! One fixed damped Jacobi correction for v-(-L)z on the actual leaf mesh.
     call composite_apply(mesh,z,pc%lap,ierr,exchange)
     if(ierr/=0)return
     z=z+(2d0/3d0)*(v+pc%lap)/diagonal
+#endif
   end subroutine
 
 #ifndef WITHOUTMPI

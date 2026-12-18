@@ -127,6 +127,10 @@ GITREPO = $(shell git config --get remote.origin.url)
 BUILDDATE = $(shell date +"%D-%T")
 DEFINES = -DNVECTOR=$(NVECTOR) -DNDIM=$(NDIM) -DNPRE=$(NPRE) -DNENER=$(NENER) -DNVAR=$(NVAR) \
           -DSOLVER=$(SOLVER)
+# Opt in on a clean build. Only affects the composite FFT preconditioner.
+ifeq ($(QUMOND_CHEB8),1)
+  DEFINES += -DQUMOND_CHEB8
+endif
 ifeq ($(RADIOACTIVE),1)
   DEFINES += -DSTELLAR_RADIOACTIVE
 endif

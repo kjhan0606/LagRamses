@@ -40,6 +40,11 @@ if compgen -G 'source/bin/*.o' || compgen -G 'source/bin/*.mod';then exit 1;fi
 grep -Fq 'nstep_coarse>0.and.mod(nstep_coarse,foutput)==0' source/patch/lagRamses/amr_step.jaehyun.f90
 source source/provenance/tools/rar_uniform_cpu_build.sh
 args+=(NVAR=19 MORTON128=1 PHASE0_STELLAR_ENRICHMENT=1 GITHASH="$rev" GITBRANCH=codex/rar-qumond-amr-history GITREPO=git@github.com:kjhan0606/LagRamses.git)
+case ${2:-default} in
+    default) ;;
+    cheb8) args+=(QUMOND_CHEB8=1) ;;
+    *) exit 2 ;;
+esac
 printf '%s\n' "${args[@]}" > build_options.txt
 sha256sum source/utils/scripts/cr_write_makefile.sh source/bin/Makefile source/patch/cuRamses/morton*.f90 source/patch/lagRamses/{qumond_native_partition,qumond_composite,restore_hdf5,amr_step.jaehyun}.f90 source/tests/test_qumond_fixed_epoch.f90 source/provenance/results/peak_morton_1775060/probe.f90 > inputs.sha256
 env -u LD_LIBRARY_PATH bash source/tests/run_rar_birth_mask.sh > birth.log 2> birth.err
@@ -49,6 +54,11 @@ test -x "$exe"
 for f in morton_keys morton_hash morton_init qumond_composite qumond_native_partition restore_hdf5 umuscl.kjhan;do
     grep -F -- " -o $f.o" make.log |grep -F -- '-DMORTON128'|grep -F -- '-DQUADHILBERT' >> commands.txt
 done
+if [[ ${2:-default} == cheb8 ]];then
+    grep -F ' -o qumond_composite.o' commands.txt | grep -Fq -- '-DQUMOND_CHEB8'
+else
+    if grep -Fq -- '-DQUMOND_CHEB8' commands.txt;then exit 1;fi
+fi
 ldd "$exe" > libraries.txt
 if grep -q 'not found' libraries.txt;then exit 1;fi
 sed -e 's/only: amr_block_size/only: amr_block_size,qdp/' -e '/print .*, .BITS./a print *, "HILBERT_DIGITS",digits(1.0_qdp)\nif(digits(1.0_qdp)<75.or.MORTON_MAXBITS<23)error stop 9' source/provenance/results/peak_morton_1775060/probe.f90 > probe.f90
