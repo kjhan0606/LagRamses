@@ -7,7 +7,7 @@ module qumond_composite_runtime
   use qumond_composite_clouds, only: protect_cloud_parents
   use qumond_composite_particles
   use qumond_composite_sinks
-  use pm_commons, only: nsink,vsink,idsink,msink,nindsink,agn_pending_erg,agn_mechanical_pending,dMsmbh,Esave
+  use pm_commons, only: nsink,vsink,idsink,msink,xsink,nindsink,agn_pending_erg,agn_mechanical_pending,dMsmbh,Esave
   use pm_parameters, only: npart
   use hydro_commons, only: uold,unew,smallr,nvar,courant_factor
 #ifdef PHASE0_STELLAR_ENRICHMENT
@@ -698,7 +698,7 @@ contains
 
   subroutine qumond_stellar_endpoint()
     integer :: lev,ivar,i,prior_sinks,prior_serial
-    real(dp),allocatable :: before_seed_mass(:)
+    real(dp),allocatable :: before_seed_mass(:),seed_x(:,:),seed_v(:,:),pending(:),mechanical(:,:),fuel(:),stored(:)
     integer,allocatable :: prior_ids(:)
     if(.not.qh_stellar_sources.or.evolution_open.or.saved_time/=t.or.published_generation/=source_generation) &
          call fail('stellar source transaction requires a synchronized completed endpoint')
@@ -785,6 +785,9 @@ contains
           call native_sinks_sync_clouds(.true.)
           prior_serial=nindsink
           before_seed_mass=msink(:prior_sinks)
+          seed_x=xsink(:prior_sinks,:);seed_v=vsink(:prior_sinks,:)
+          pending=agn_pending_erg(:prior_sinks);mechanical=agn_mechanical_pending(:,:prior_sinks)
+          fuel=dMsmbh(:prior_sinks);stored=Esave(:prior_sinks)
           call diag_rar_global_inventory('before_native_seed')
           qh_seed_start=prior_sinks
           qh_seed_window=.true.
@@ -795,6 +798,10 @@ contains
                call fail('invalid sequential seed transition')
           if(any(idsink(:prior_sinks)/=prior_ids).or.any(msink(:prior_sinks)/=before_seed_mass)) &
                call fail('seeding changed an existing physical sink')
+          if(any(xsink(:prior_sinks,:)/=seed_x).or.any(vsink(:prior_sinks,:)/=seed_v).or. &
+               any(agn_pending_erg(:prior_sinks)/=pending).or.any(agn_mechanical_pending(:,:prior_sinks)/=mechanical).or. &
+               any(dMsmbh(:prior_sinks)/=fuel).or.any(Esave(:prior_sinks)/=stored)) &
+               call fail('seeding changed an existing orbit or AGN budget')
           if(nsink>prior_sinks)then
              if(idsink(nsink)/=nindsink.or.agn_pending_erg(nsink)/=0d0.or. &
                   any(agn_mechanical_pending(:,nsink)/=0d0).or.dMsmbh(nsink)/=0d0.or.Esave(nsink)/=0d0) &

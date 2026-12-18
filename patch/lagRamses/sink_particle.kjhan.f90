@@ -1268,7 +1268,7 @@ end subroutine kjhan_make_sink
 !################################################################
 !################################################################
 subroutine merge_sink(ilevel)
-  use poisson_commons, only: qh_sink_sources,qumond_history_abort
+  use poisson_commons, only: qh_sink_sources,qumond_history_abort,qh_sequential_seed,qh_seed_window
   use agn_feedback_deposition, only: agn_merge_pending
   use pm_commons
   use amr_commons
@@ -1859,6 +1859,14 @@ subroutine merge_sink(ilevel)
   end do
 ! call MPI_BARRIER(MPI_COMM_WORLD, info) if(verbose) print *,'###4'
 
+  ! The merger guard above allows only singleton groups. Avoid rounding
+  ! an unchanged velocity through a second (mass*v)/mass operation.
+  if(qh_sequential_seed.and.qh_seed_window)then
+     do isink=1,nsink
+        if(gsink(isink)/=isink.or.idsink_new(isink)/=idsink(isink))call qumond_history_abort()
+        vsink_new(isink,:)=vsink(isink,:)
+     enddo
+  endif
   agn_pending_erg(1:new_sink)=pending_new(1:new_sink)
   agn_pending_erg(new_sink+1:nsinkmax)=0d0
   agn_mechanical_pending(:,1:new_sink)=mechanical_merged
