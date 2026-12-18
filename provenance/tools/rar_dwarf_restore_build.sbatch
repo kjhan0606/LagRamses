@@ -4,7 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
-#SBATCH --time=00:15:00
+#SBATCH --time=01:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/dwarf_restore_build_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/dwarf_restore_build_%j.err
 set -Eeuo pipefail
@@ -23,7 +23,7 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "$old" > base_revision.txt
 src=patch/lagRamses/restore_hdf5.f90
-git -C "$repo" archive "$old" "$src" patch/lagRamses/amr_index.h | tar xf -
+git -C "$repo" archive "$old" amr bin hydro io mhd pario patch/lagRamses pm poisson rhd rt turb utils | tar xf -
 git -C "$repo" diff 22a6671e94c46b6268d15dc2a157346859590a34^ 22a6671e94c46b6268d15dc2a157346859590a34 -- "$src" > extent.patch
 grep -q 'full periodic Hilbert extent' extent.patch
 patch --batch --fuzz=0 -p1 < extent.patch
@@ -37,31 +37,15 @@ command -v mpiifx | cmp - "$ref/compiler_path.txt"
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 mpiifx --version > compiler.txt
 cmp compiler.txt "$ref/compiler.txt"
-sha256sum "$obj"/*.{o,mod} "$ref/make.log" > inherited.sha256
-/home/kjhan/miniconda3/bin/python -B - "$ref" "$obj" > build.log 2>&1 <<'PY'
-from pathlib import Path
-import shlex,subprocess,sys
-ref,obj=map(Path,sys.argv[1:])
-log=(ref/'make.log').read_text().splitlines()
-def command(s):
-    return shlex.split(next(line for line in log if line.startswith('mpiifx ') and s in line))
-def run(args):
-    print(shlex.join(args),flush=True)
-    subprocess.run(args,check=True)
-link=command(' -o ramses_final3d ')
-assert link.count('restore_hdf5.o')==1
-for j,v in enumerate(link):
-    if v.endswith('.o') and not Path(v).exists(): Path(v).symlink_to(obj/v)
-run(link)
-for file,name in [(obj/'ramses_final3d','original'),('ramses_final3d','relinked')]:
-    run(['objcopy','-O','binary','--only-section=.text',str(file),name])
-run(['cmp','original','relinked'])
-Path('restore_hdf5.o').unlink()  # local symlink only
-args=command(' -o restore_hdf5.o')
-args=[v.replace('../patch/','patch/') for v in args]
-run(args[:1]+['-I'+str(obj)]+args[1:])
-run(link)
-PY
-sha256sum --strict --status -c inherited.sha256
-sha256sum inherited.sha256 revision.txt base_revision.txt job.sbatch compiler.txt build.log extent.patch patch/lagRamses/* restore_hdf5.o ramses_final3d > artifacts.sha256
-echo DWARF_RESTORE_RELINK_VERIFIED > COMPLETE
+cmp <(git -C "$repo" show "$old:patch/lagRamses/amr_index.h") patch/lagRamses/amr_index.h
+export OMP_NUM_THREADS=1
+helpers=$(cat "$ref/additional_link_objects.txt")
+cd bin
+make clean > ../build.log 2>&1
+make NVECTOR=32 HDF5=1 USE_FFTW=1 USE_CUDA=0 SNRT=0 SNRT_MODOBJ="$helpers" GITBRANCH=dwarf-restore GITHASH="$old+22a6671e" GITREPO=git@github.com:kjhan0606/LagRamses.git >> ../build.log 2>&1
+cd ..
+cp bin/ramses_final3d .
+grep -aFq 'full periodic Hilbert extent' ramses_final3d
+grep -Fq ' -o restore_hdf5.o' build.log
+sha256sum revision.txt base_revision.txt job.sbatch compiler.txt build.log extent.patch patch/lagRamses/{restore_hdf5.f90,amr_index.h} bin/restore_hdf5.o ramses_final3d > artifacts.sha256
+echo DWARF_RESTORE_BUILD_VERIFIED > COMPLETE
