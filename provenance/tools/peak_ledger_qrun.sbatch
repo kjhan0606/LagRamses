@@ -24,7 +24,20 @@ cmp effective.nml "$ref/effective.nml"
 cp "$ref"/{*.py,registration.json} .
 cp "$ref/summary.json" baseline.json
 cp "$build/ramses_final3d" .
-ln -s "$ref"/{ic8,ic9,ic10,ic11,ic12,ic13,ic14,ssp} .
+case "${2:-pilot}" in
+pilot) ln -s "$ref"/{ic8,ic9,ic10,ic11,ic12,ic13,ic14,ssp} .;;
+reference)
+    sha256sum -c --strict staged.sha256
+    zoom=$base/initial_conditions/peak_reference_zoom_1781057
+    cmp "$zoom/products.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_reference_zoom_1781057/products.sha256")
+    cmp "$ref/inputs.sha256" <(git -C "$repo" show "$rev:provenance/results/${ref##*/}/inputs.sha256")
+    (cd "$zoom";grep -Fxq PAIRED_REFERENCE_L14_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 products.sha256)
+    ln -s "$ref/ssp" .
+    git -C "$repo" show "$rev:provenance/tools/peak_reference_fields.py" > reference_fields.py
+    env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB reference_fields.py q "$ref" "$zoom"
+    sha256sum ic*/ic_* "$zoom/products.sha256" > calibrated.sha256;;
+*) exit 2;;
+esac
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 for name in peak_ledger_qcheck peak_ledger_check;do
@@ -39,6 +52,7 @@ py=/home/kjhan/miniconda3/bin/python
 export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 echo "QUMOND one synchronized zoom step, $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, no dumps, budget=$budget free=$free" > output_policy.txt
 sha256sum *.py effective.nml registration.json baseline.json job.sbatch revision.txt output_policy.txt ramses_final3d "$ref/inputs.sha256" "$build/artifacts.sha256" > inputs.sha256
+if [[ -f calibrated.sha256 ]];then sha256sum calibrated.sha256 staged.sha256 >> inputs.sha256;fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -68,4 +82,10 @@ env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH "$py" -sB peak_ledger_qch
 sha256sum --strict --status -c inputs.sha256 ledger.sha256
 test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 job.sbatch revision.txt effective.nml output_policy.txt rank_*.log summary.json ledger.json ledger.sha256 peak_ledger*.py baseline.json timing.txt > artifacts.sha256
+if [[ -f calibrated.sha256 ]];then
+    sha256sum --strict --status -c calibrated.sha256
+    sha256sum calibrated.sha256 staged.sha256 >> artifacts.sha256
+    echo "REFERENCE_LEDGER_VERIFIED q" > COMPLETE
+    exit 0
+fi
 echo Q_LEDGER_VERIFIED > COMPLETE
