@@ -63,8 +63,14 @@ scripts=$root/provenance/tools
 submit() {
     local label=$1; shift
     local id
-    id=$(sbatch --parsable --kill-on-invalid-dep=yes "$@")
-    [[ $id =~ ^[0-9]+$ ]]
+    if ! id=$(sbatch --parsable --kill-on-invalid-dep=yes "$@"); then
+        echo "Submission failed for $label" >&2
+        return 1
+    fi
+    if [[ ! $id =~ ^[0-9]+$ ]]; then
+        echo "Invalid job ID for $label: $id" >&2
+        return 1
+    fi
     printf '%s\t%s\n' "$label" "$id" >> "$root/submitted.tsv"
     printf '%s\n' "$id"
 }
