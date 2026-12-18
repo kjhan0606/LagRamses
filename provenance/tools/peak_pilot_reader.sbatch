@@ -19,12 +19,18 @@ case "$model" in
     *) exit 2;;
 esac
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_pilot_reader.sbatch")
-seed=$base/initial_conditions/peak_pilot_l13_1775518
-flux=$base/analysis/peak_pilot_l13_flux_1775524
-(cd "$seed";grep -Fxq PAIRED_L13_MEASURED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 products.sha256)
+level=${3:-13}
+case $level in
+    13) seed_id=1775518; flux_id=1775524;;
+    14) seed_id=1775743; flux_id=1775757;;
+    *) exit 2;;
+esac
+seed=$base/initial_conditions/peak_pilot_l${level}_$seed_id
+flux=$base/analysis/peak_pilot_l${level}_flux_$flux_id
+(cd "$seed";grep -Fxq "PAIRED_L${level}_MEASURED" COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 products.sha256)
 (cd "$flux";grep -Fxq INITIAL_FLUX_MEASURED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 test "$(readlink -f "$flux/zoom")" = "$seed"
-root=$base/runs/peak_pilot_l13_1775518_$model
+root=$base/runs/peak_pilot_l${level}_${seed_id}_$model
 cd "$root"
 mkdir claimed
 trap 'touch FAILED' ERR
@@ -32,8 +38,29 @@ free=$(df -B1 --output=avail .|tail -1)
 budget=8589934592
 test "$free" -gt $((2*budget))
 input_model=$model
-if [[ $model == n ]]; then
-    input_model=q
+if [[ $model == n ]];then input_model=q;fi
+if [[ $level == 14 ]]; then
+    projection=$base/analysis/peak_mesh_budget_1775787
+    coverage=$base/analysis/peak_pilot_clearance_1775762
+    for d in "$projection" "$coverage";do
+        (cd "$d";sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        test "$(readlink -f "$d/zoom")" = "$seed"
+    done
+    grep -Fxq "MESH_BUDGET_VERIFIED 14" "$projection/COMPLETE"
+    grep -Fxq "PILOT_CLEARANCE_MEASURED 14" "$coverage/COMPLETE"
+    /home/kjhan/miniconda3/bin/python -sB - "$coverage/summary.json" <<'PYTHON'
+import json,sys
+d=json.load(open(sys.argv[1]))
+row,=d["apertures"]
+if d["last"]!=14 or row["radius_parent"]!=2 or row["particles"]!=33*64**3 or any(
+        row[k] for k in ("centre_misses","cic_misses","possible_incoming")):
+    raise ValueError("Compact L14 region needs a wider mask")
+PYTHON
+    git -C "$repo" show "$rev:provenance/tools/peak_pilot_l14_deck.py" > peak_pilot_l14_deck.py
+    git -C "$repo" show "$rev:provenance/results/$donor/effective.nml" > donor.nml
+    /home/kjhan/miniconda3/bin/python -sB peak_pilot_l14_deck.py "$model" donor.nml > expected.nml
+    cmp effective.nml expected.nml
+elif [[ $model == n ]]; then
     cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml" |
         sed 's/^ use_mond=.true.$/ use_mond=.false./')
     grep -Fxq ' use_mond=.false.' effective.nml
@@ -55,12 +82,15 @@ done
 py=/home/kjhan/miniconda3/bin/python
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE
-"$py" -B peak_pilot_reader.py "$seed" "$input_model"
+"$py" -B peak_pilot_reader.py "$seed" "$input_model" "$level"
 for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'poisson=.true.' 'use_fftw=.true.' 'nrestart=0' 'nstepmax=1' 'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'levelmin=8' 'abort_on_mg_nonconvergence=.true.' 'sink=.true.' 'sink_AGN=.true.' 'agn=.true.' 'cooling=.true.' 'metal=.true.' 'eps_star=0.01' 'rt=.false.' 'dust_mass_enabled=.false.';do
     sed 's/^[[:space:]]*//' effective.nml | grep -Fx "$setting" >/dev/null
 done
-printf '%s\n' "L13 $model reader plus first hydro step, $root/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No snapshots or backups. budget=$budget free=$free" > output_policy.txt
+printf '%s\n' "L$level $model reader plus first hydro step, $root/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No snapshots or backups. budget=$budget free=$free" > output_policy.txt
 sha256sum job.sbatch jobid.txt revision.txt ramses_final3d effective.nml output_policy.txt registration.json *.py ic*/ic_* ssp/* "$seed/artifacts.sha256" "$flux/artifacts.sha256" > inputs.sha256
+if [[ $level == 14 ]];then
+    sha256sum donor.nml "$projection/artifacts.sha256" "$coverage/artifacts.sha256" >> inputs.sha256
+fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -92,8 +122,10 @@ export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE
 export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01 RAR_COOLING_FRW_INTEGRAL=1
 export RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
-# Two L13 cells in fractional box units for this no-birth startup test.
-export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.000244140625
+# Two finest cells in fractional box units for this no-birth startup test.
+width=0.000244140625
+if [[ $level == 14 ]];then width=0.0001220703125;fi
+export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=$width RAR_NATIVE_SINK_CLOUD_WIDTH=$width
 TIMEFORMAT='elapsed_seconds=%R'
 { time srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null; } > launcher.log 2> timing.txt
 for f in rank_*.log; do if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT' "$f"; then exit 1; fi; done
@@ -112,4 +144,4 @@ fi
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . | cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 summary.json "${products[@]}" > artifacts.sha256
-echo "L13_FIRST_STEP_VERIFIED $model" > COMPLETE
+echo "L${level}_FIRST_STEP_VERIFIED $model" > COMPLETE
