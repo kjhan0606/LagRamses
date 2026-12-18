@@ -25,6 +25,13 @@ sha256sum --strict --status -c sources.sha256
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 case ${2:-base} in
     base) options=() ;;
+    fine)
+        source=$base/analysis/ic1954_blind_1776734
+        cmp "$source/revision.txt" <(git -C "$repo" rev-parse 9cd71dc0)
+        (cd "$source";grep -Fxq angular mode.txt;grep -Fxq IC1954_BLIND_PREDICTIONS_COMPLETE COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+        cp "$source/predictions/radial_samples.csv" fine.csv
+        sha256sum fine.csv >> sources.sha256
+        options=(fine) ;;
     joint|stream) options=("$2") ;;
     *) exit 2 ;;
 esac

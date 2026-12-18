@@ -48,7 +48,22 @@ def separate(q,n):
 
 out=[]
 weights={}
-stream=sys.argv[1:]==['stream']
+fine=sys.argv[1:]==['fine']
+stream=fine or sys.argv[1:]==['stream']
+if fine:
+    trial={}
+    with open('fine.csv') as f:
+        for row in csv.DictReader(f):
+            i,j=int(row['radius_arcsec']),int(row['pair'])
+            if i>104 or not 1<=j<=9:
+                continue
+            assert int(row['mesh'])==768 and int(row['covered'])==1 and i in range(40,105,16)
+            k=(row['origin'],row['geometry'],float(row['box_kpc']),float(row['co_factor']),row['model'])
+            a=trial.setdefault(k,np.full((5,9),np.nan))
+            assert np.isnan(a[(i-40)//16,j-1])
+            a[(i-40)//16,j-1]=(float(row['plus_ms2'])+float(row['minus_ms2']))*5.e11
+    assert len(trial)==48 and all(np.isfinite(a).all() for a in trial.values())
+    bounds=[]
 # For in-plane m=0,2 motions, divide v_los by sin(i) cos(theta).
 # Tangential and radial components enter as f and tan(theta)*f.
 harm=np.column_stack([np.ones_like(theta),np.cos(2*theta),np.sin(2*theta)])
@@ -76,6 +91,26 @@ for label in (('linear','square') if stream else ('m0','m02')):
         qc,nc=bank(256,[1.])
         q,n=bank(512,[1.])
         qa,na=bank(512,[.5,1.,2.])
+        if fine:
+            def project_trial(model,boxes):
+                return np.stack([(trial[(*g,b,c,model)][ix]@P).ravel()
+                                 for g in geoms for b in boxes for c in (.5,1.,2.)])
+            w,lo,hi=separate(qa,na)
+            assert lo>0
+            w=(w.reshape(len(ix),9)@P).ravel()
+            w/=np.linalg.norm(w)
+            np.testing.assert_allclose(w.reshape(len(ix),9)@basis,0,atol=1e-10)
+            weights[f'{len(ix)}_{label}']=w.reshape(len(ix),9).tolist()
+            for boxes in ([64],[96],[64,96]):
+                tq,tn=(project_trial(m,boxes) for m in ('qumond','newton'))
+                for joint in (False,True):
+                    a,b=(np.vstack((qa,tq)),np.vstack((na,tn))) if joint else (tq,tn)
+                    _,l,h=separate(a,b)
+                    margin=(a@w).min()-(b@w).max()
+                    assert margin<=h+1e-8
+                    bounds.append(dict(radii=len(ix),remove=label,boxes='+'.join(map(str,boxes)),
+                        include512=int(joint),train512=lo,frozen=margin,refit_lower=l,refit_upper=h))
+            continue
         both_q,both_n=np.vstack((qc,qa)),np.vstack((nc,na))
         v,lo,hi=separate(both_q,both_n) if stream or sys.argv[1:]==['joint'] else separate(qc,nc)
         key=f'{len(ix)}_{label}'
@@ -101,6 +136,8 @@ for label in (('linear','square') if stream else ('m0','m02')):
                      train_lower=lo,train_upper=hi,transfer=margin,refit_lower=lower,
                      refit_upper=upper,nominal_mesh_shift=np.max(abs((q-qc)@v))+np.max(abs((n-nc)@v)),
                      same_source_min=np.min(np.linalg.norm(qf-nf,axis=1))))
+if fine:
+    out=bounds
 with open('margins.tsv','x') as f:
     writer=csv.DictWriter(f,fieldnames=out[0].keys(),delimiter='\t',lineterminator='\n')
     writer.writeheader()
