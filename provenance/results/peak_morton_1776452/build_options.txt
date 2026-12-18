@@ -1,0 +1,11 @@
+NVECTOR=32
+HDF5=1
+USE_FFTW=1
+USE_CUDA=0
+SNRT=0
+SNRT_MODOBJ=dust_pah_atomization.o dust_pah_hydrogen.o dust_pah_live_model.o dust_pah_radiation.o dust_stochastic.o snrt_dust_contract.o snrt_dust_ir.o snrt_moving_scatter.o
+MORTON128=1
+PHASE0_STELLAR_ENRICHMENT=1
+GITHASH=e50c782e51da8ac00b5136493d57eae015caef33
+GITBRANCH=codex/rar-qumond-amr-history
+GITREPO=git@github.com:kjhan0606/LagRamses.git
