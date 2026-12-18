@@ -15,7 +15,7 @@ steps = {"work_epoch": 28, "limited_pilot": 10}.get(mode, 2)
 if len(sys.argv) > 3:
     assert mode == "work_epoch" and len(sys.argv) == 4
     steps = int(sys.argv[3])
-    assert steps == 28 or 54 <= steps <= 58
+    assert steps == 28 or 54 <= steps <= 58 or 109 <= steps <= 115
 impulses = [[] for _ in range(steps)]
 stages = tuple(range(6)) if mode in ("work_shadow","coupled","work_epoch","limited_pilot") else (0, 1, 3, 4, 5)
 for rank in range(8):
