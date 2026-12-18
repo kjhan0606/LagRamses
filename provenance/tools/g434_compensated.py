@@ -31,32 +31,38 @@ def rms(x):
 
 def statistics(q, n):
     a, b = rms(q), rms(n)
-    return dict(q_rms=a, n_rms=b, ratio=a/b, difference_rms=rms(q-n),
+    return dict(q_rms=a, comparison_rms=b, ratio=a/b, difference_rms=rms(q-n),
                 correlation=np.mean(q*n)/(a*b), opposite_fraction=np.mean(q*n < 0))
 
 
 interval = sys.argv[1]
 epochs = (.01046884562391525, .01151114804179476, .01501900754072518)
-expected = dict(early=epochs[:2], late=epochs[1:])[interval]
-mask = refmap(Path("mask"))[0].astype(bool)
+lcdm = interval == "early_lcdm"
+expected = dict(early=epochs[:2], early_lcdm=epochs[:2], late=epochs[1:])[interval]
+mask, geometry = refmap(Path("mask"))
+if lcdm:
+    other, registration = refmap(Path("lmask"))
+    np.testing.assert_array_equal(mask, other)
+    np.testing.assert_array_equal(geometry, registration)
+mask = mask.astype(bool)
 assert mask.sum() == 15116 and N == 256
 reference = np.loadtxt("direct.tsv")
 report = dict(interval=interval, mask_cells=int(mask.sum()), grid=N)
 changes, modes = [], []
-for i, model in enumerate(("Q","N")):
+for i, model in enumerate(("Q","L" if lcdm else "N")):
     start, a = snapshot_density(sys.argv[2+2*i])
     end, b = snapshot_density(sys.argv[3+2*i])
     np.testing.assert_allclose([a["aexp"], b["aexp"]], expected, rtol=1e-11, atol=0)
     for key in ("omega_m","omega_b","h0","boxlen_ini","gas_mass_code"):
         np.testing.assert_allclose(a[key], b[key], rtol=1e-10, atol=0)
-        if i:
+        if i and not lcdm:
             np.testing.assert_allclose(a[key], report["Q"]["start"][key], rtol=1e-10, atol=0)
     np.testing.assert_allclose([a["omega_m"], a["omega_b"], a["boxlen_ini"], a["h0"]],
-                               [.0493017,.0493017,25.,67.36], rtol=1e-6)
+                               [.315 if model == "L" else .0493017,.0493017,25.,67.36], rtol=1e-6)
     ratio = b["gas_mass_code"]/a["gas_mass_code"]
     growth = ratio*(1+end[mask].mean())/(1+start[mask].mean())-1
-    if interval == "early":
-        np.testing.assert_allclose(growth, reference[0,6+i], atol=2e-14, rtol=1e-9)
+    if interval != "late":
+        np.testing.assert_allclose(growth, reference[0,8 if model == "L" else 6+i], atol=2e-14, rtol=1e-9)
     elif not i:
         np.testing.assert_allclose(growth, np.loadtxt("later.tsv")[0,4], atol=2e-14, rtol=1e-9)
     report[model] = dict(start=a, end=b, mask_growth=growth)
@@ -66,8 +72,8 @@ for i, model in enumerate(("Q","N")):
 
 rows = []
 for mass in (1e9,1e10,1e11):
-    radius = (3*mass*a["h0"]/100/(4*np.pi*2.77536627e11*a["omega_b"]))**(1/3)
-    r = radius*N/a["boxlen_ini"]
+    radius = (3*mass*.6736/(4*np.pi*2.77536627e11*.0493017))**(1/3)
+    r = radius*N/25.
     m = int(np.ceil(2*r+.5))
     u = np.arange(-m,m+1)
     for samples in (4,8):

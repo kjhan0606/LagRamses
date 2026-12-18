@@ -28,6 +28,10 @@ git -C "$repo" show "$rev:provenance/results/g434_growth_pair_1774920/growth.tsv
 git -C "$repo" show "$rev:provenance/results/g434_initial_transport_1774599/translations.tsv" > later.tsv
 case "$2" in
     early) items=(1764616:00003 1765622:00004 1765503:00001 1766352:00002);;
+    early_lcdm)
+        items=(1764616:00003 1765622:00004 1765207:L 1765633:L)
+        ln -s "$base/initial_conditions/lcdm_g434_enclosing_z99_1746560/ics/level_008/ic_refmap" lmask
+        echo '7c6889848c3dce8ed3e2208479015e17644ccf2b23e99d09bdb05a88bafa84d8  lmask' >> inputs.sha256;;
     late) items=(1765622:00004 1765639:00005 1766352:00002 1774968:00003);;
     *) exit 2;;
 esac
@@ -36,6 +40,15 @@ summaries=()
 for item in "${items[@]}";do
     dir=$base/runs/qumond_g434_sources_${item%:*}
     num=${item#*:}
+    if [[ $num == L ]];then
+        dir=$base/runs/lcdm_g434_qumond_epoch_${item%:*}
+        file=zoom/output_00001/data_00001.h5
+        (cd "$dir";test -s COMPLETE;grep -Fq "  $file" artifacts.sha256
+         sha256sum --strict --status -c artifacts.sha256)
+        sha256sum "$dir/artifacts.sha256" >> inputs.sha256
+        args+=("$dir/$file")
+        continue
+    fi
     file=output_$num/data_$num.h5
     (cd "$dir";test -s COMPLETE;grep -Fq "  $file" checkpoint.sha256
      sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
@@ -48,7 +61,11 @@ sha256sum direct.tsv later.tsv job.sbatch revision.txt provenance/tools/*.py tes
 sha256sum --strict --status -c inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python=(env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE PYTHONPATH="$PWD/tests" /home/kjhan/miniconda3/bin/python -sB)
-"${python[@]}" provenance/tools/qumond_g434_sources.py compare-gravity "${summaries[3]}" "${summaries[1]}" > gravity.json
+if [[ $2 == early_lcdm ]];then
+    echo '{"comparison":"different matter content, expansion and ICs"}' > gravity.json
+else
+    "${python[@]}" provenance/tools/qumond_g434_sources.py compare-gravity "${summaries[3]}" "${summaries[1]}" > gravity.json
+fi
 "${python[@]}" provenance/tools/g434_compensated.py "$2" "${args[@]}" > summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 revision.txt job.sbatch summary.json scales.csv gravity.json > artifacts.sha256
