@@ -19,6 +19,19 @@ The cuRamses star-formation path in lagRamses sets the event mass to $m_{\rm sta
 
 The [HDF5 audit](../../tools/rar_particle_aperture.py) accepts a center in unit-box coordinates and an aperture radius in physical kpc at the output epoch. It uses the minimum-image distance and reads the particle arrays in chunks. It counts positive-mass stars and CDM separately, records zero-mass and sink-cloud populations, and converts code mass using the snapshot background and the solver's constants. It reports mean present stellar mass, mean recorded birth mass when available, and the mass-weighted effective number $(\sum m)^2/\sum m^2$. Whole-box mode supplies a diagnostic inventory. For the eventual galaxy comparison, choose and record the aperture from the resolved galaxy or halo consistently across models.
 
+The audit does not classify CDM particles by their initial refinement
+level or establish the origin of stars. Earlier versions could report a
+pass for the million-particle target from the total count, including
+coarse particles. The audit now reports that numerical threshold
+separately and leaves high-resolution qualification unknown when the
+total reaches the target. A total below the target rules out a qualifying
+subset. The archived example counts below are unchanged, and none has a
+positive aperture pass. For CDM zooms, the separate
+[halo particle census](../../tools/lcdm_zoom_halo_particles.py) uses the
+verified IC mass classes. QUMOND stellar origin and gas resolution also
+require independent validation. Neither particle count replaces a force
+convergence test at the measured radii.
+
 The archived HLLC artificial source tests exercise the audit on lagRamses outputs with stars, gas, and a sink. The [control inventories](control_counts.json) record the adopted sphere, files, and hashes. The hashes match the two original job manifests. The sphere is centered at (0.5, 0.5, 0.5) in the periodic box and has a radius of 100 physical kpc. The center and radius are software test inputs.
 
 | Run and selection | Physical stars | Physical CDM |

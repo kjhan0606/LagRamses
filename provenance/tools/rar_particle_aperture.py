@@ -101,6 +101,12 @@ def particle_inventory(snapshot, model, center=None, radius_kpc=None):
         mass_unit * birth_mass / stars_with_birth_mass if stars_with_birth_mass else None
     )
     physical_count = counts['stars'] + counts['cdm']
+    # This inventory has no verified origin/refinement classification. A raw
+    # aperture count below the target rules out a subset reaching it, but a
+    # count at or above the target cannot certify high-resolution membership.
+    # Whole-box counts never establish the number belonging to one galaxy.
+    numeric_threshold = None if center is None else physical_count >= PARTICLE_GOAL
+    high_resolution_target = False if numeric_threshold is False else None
     return {
         'snapshot': str(snapshot),
         'model': model,
@@ -113,7 +119,11 @@ def particle_inventory(snapshot, model, center=None, radius_kpc=None):
         'particle_families': result,
         'physical_stars_plus_cdm_count': physical_count,
         'aperture_particle_target': PARTICLE_GOAL,
-        'aperture_meets_particle_target': None if center is None else physical_count >= PARTICLE_GOAL,
+        'aperture_raw_count_at_least_target': numeric_threshold,
+        'aperture_meets_particle_target': high_resolution_target,
+        'particle_resolution_qualification': (
+            'Not evaluated: stellar and CDM origin/refinement classes require an independent audit.'
+        ),
     }
 
 
