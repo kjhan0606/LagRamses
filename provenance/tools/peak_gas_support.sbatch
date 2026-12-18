@@ -15,6 +15,7 @@ rev=$1
 mode=$2
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_gas_support.sbatch")
 case "$mode" in
+    lcdm) run=$base/runs/peak_parent_lepoch_1775998; flag=LCDM100_EPOCH_VERIFIED ;;
     parent) run=$base/runs/peak_parent_qepoch_minmod_1774530; flag=Q100_EPOCH_VERIFIED ;;
     zoom) run=$base/runs/peak_dual_series_1776625; flag=DUAL_SERIES_VERIFIED ;;
     *) exit 2 ;;

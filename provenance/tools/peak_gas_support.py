@@ -22,7 +22,7 @@ def measure(x,rho,v,g,pressure,R):
     def centre(a):
         z=a[:,use]
         return z-(z@m)[:,None]
-    y,u,f=map(centre,(x,v,g))
+    y,u=map(centre,(x,v))
     cov=(y*m)@y.T
     inertia=np.trace(cov)*np.eye(3)-cov
     j=np.cross(y.T,u.T).T@m
@@ -30,7 +30,7 @@ def measure(x,rho,v,g,pressure,R):
     collapse=-np.sum(y*u*m)/np.sqrt(np.trace(cov))
     rotation=j@np.linalg.solve(inertia,j)
     assert 0<=rotation+collapse**2<=vv*(1+1e-10)
-    gravity=-np.sum(y*f*m)
+    gravity=None if g is None else -np.sum(y*centre(g)*m)
     # Sum -W (x-x_cm).grad P and check via discrete summation by parts.
     p=pressure-pressure[use].mean()
     press=0.
@@ -40,7 +40,7 @@ def measure(x,rho,v,g,pressure,R):
         press-=np.sum(wx*grad(p,k))/mass
         check+=np.sum(p*grad(wx,k))/mass
     np.testing.assert_allclose(press,check,atol=1e-15,rtol=1e-10)
-    return dict(cells=int(use.sum()),weighted_mass=mass,gravity=gravity,
+    return dict(rms_radius_cells=np.sqrt(np.trace(cov)),cells=int(use.sum()),weighted_mass=mass,gravity=gravity,
                 pressure=press,peculiar_v2=vv,rotation_v2=rotation,
                 inward_speed=collapse,rotation_fraction=rotation/vv if vv else None,
                 contraction_fraction=collapse**2/vv if vv else None)
@@ -53,9 +53,10 @@ np.testing.assert_allclose([test['pressure'],test['rotation_v2']+test['inward_sp
                            [test['gravity'],test['peculiar_v2']],rtol=1e-12)
 assert test['inward_speed']>0
 mode=sys.argv[1]
-assert mode in ('parent','zoom')
+assert mode in ('parent','zoom','lcdm')
 meta=json.loads(Path('target.json').read_text())
 assert meta['site']=='l_PP'
+lcdm=mode=='lcdm'
 zoom=mode=='zoom'
 level=14 if zoom else 8
 n=2**level
@@ -63,18 +64,24 @@ pos=np.array(meta['shifted_box']) if zoom else (np.array(meta['original_xyz'])+.
 radii=[8,16,32,64] if zoom else [4,8,16]
 guard=max(radii)+2
 shape=(2*guard+1,)*3
-data=np.full((8,)+shape,np.nan)
+data=np.full((5 if lcdm else 8,)+shape,np.nan)
 path=Path('run/output_00001/data_00001.h5')
 with h5py.File(path) as h:
     def attr(k):
         return np.asarray(h['header'].attrs[k]).item()
     a,box,h0,om=map(attr,('aexp','boxlen_ini','h0','omega_m'))
-    assert attr('nstep_coarse')==(8 if zoom else 621)
-    np.testing.assert_allclose([box,h0,om],[100,67.36,.0493017],rtol=1e-6)
+    assert attr('nstep_coarse')==(8 if zoom else (28 if lcdm else 621))
+    if not zoom:
+        np.testing.assert_allclose(a,.020007157295234,rtol=1e-10,atol=0)
+    np.testing.assert_allclose(1-om,attr('omega_l'),atol=1.e-6)
+    H=h0*np.sqrt(om/a**3+(1-om))/1000
+    np.testing.assert_allclose([box,h0,om],[100,67.36,.315 if lcdm else .0493017],rtol=1e-6)
     units=physical_units(path,a,box,h0,om)
     key=f'level_{level}'
     amr=h['amr'][key]
-    fields=[h['hydro'][key][f'uold_{i}'] for i in range(1,6)]+[h['gravity'][key][f'f_{i}'] for i in range(1,4)]
+    fields=[h['hydro'][key][f'uold_{i}'] for i in range(1,6)]
+    if not lcdm:
+        fields.extend(h['gravity'][key][f'f_{i}'] for i in range(1,4))
     counts=np.zeros(shape,dtype=np.int32)
     for first in range(0,len(amr['xg_1']),32768):
         sl=slice(first,first+32768)
@@ -94,12 +101,18 @@ rho=data[0]
 assert rho.min()>0
 velocity=units.box_kpc*M_PER_KPC/units.time_seconds/1000
 v=data[1:4]/rho*velocity
-g=data[5:]*velocity**2/n
+g=None if lcdm else data[5:]*velocity**2/n
 pressure=(data[4]*velocity**2-.5*rho*(v*v).sum(0))*(2/3)
 assert pressure.min()>0
-report=dict(mode=mode,aexp=a,level=level,cell_kpc=units.box_kpc/n)
+report=dict(mode=mode,aexp=a,level=level,H_kms_kpc=H,cell_kpc=units.box_kpc/n)
 for R in radii:
     row=measure(x,rho,v,g,pressure,R)
     row['weighted_mass_msun']=row.pop('weighted_mass')*units.mass_msun/n**3
+    expansion=H*units.box_kpc/n
+    row['hubble_speed']=expansion*row['rms_radius_cells']
+    row['net_inward_speed']=row['inward_speed']-row['hubble_speed']
+    physical=measure(x,rho,v+expansion*x,g,pressure,R)
+    np.testing.assert_allclose(physical['inward_speed'],row['net_inward_speed'],rtol=1e-11,atol=1e-11)
+    np.testing.assert_allclose(physical['rotation_v2'],row['rotation_v2'],rtol=1e-7,atol=1e-15)
     report[str(R)]=row
 print(json.dumps(report,indent=2,allow_nan=False))
