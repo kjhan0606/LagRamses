@@ -1,0 +1,54 @@
+WALLABY J103523-281855 constant_sfr_broad full -0.11 max unsupported fraction 0.0
+WALLABY J103523-281855 constant_sfr_broad affine -0.11 max unsupported fraction 0.0
+WALLABY J103523-281855 constant_sfr_broad full 0.11 max unsupported fraction 0.0
+WALLABY J103523-281855 constant_sfr_broad affine 0.11 max unsupported fraction 0.0
+WALLABY J103523-281855 broad_formed_mass full -0.11 max unsupported fraction 0.0
+WALLABY J103523-281855 broad_formed_mass affine -0.11 max unsupported fraction 0.0
+WALLABY J103523-281855 broad_formed_mass full 0.11 max unsupported fraction 0.0
+WALLABY J103523-281855 broad_formed_mass affine 0.11 max unsupported fraction 0.0
+WALLABY J103523-281855 archived first moments checked
+WALLABY J104016-274630 constant_sfr_broad full -0.11 max unsupported fraction 0.0
+WALLABY J104016-274630 constant_sfr_broad affine -0.11 max unsupported fraction 0.0
+WALLABY J104016-274630 constant_sfr_broad full 0.11 max unsupported fraction 0.0
+WALLABY J104016-274630 constant_sfr_broad affine 0.11 max unsupported fraction 0.0
+WALLABY J104016-274630 broad_formed_mass full -0.11 max unsupported fraction 0.0
+WALLABY J104016-274630 broad_formed_mass affine -0.11 max unsupported fraction 0.0
+WALLABY J104016-274630 broad_formed_mass full 0.11 max unsupported fraction 0.0
+WALLABY J104016-274630 broad_formed_mass affine 0.11 max unsupported fraction 0.0
+WALLABY J104016-274630 archived first moments checked
+WALLABY J123636+063715 constant_sfr_broad full -0.11 max unsupported fraction 0.0
+WALLABY J123636+063715 constant_sfr_broad affine -0.11 max unsupported fraction 0.0
+WALLABY J123636+063715 constant_sfr_broad full 0.11 max unsupported fraction 0.0
+WALLABY J123636+063715 constant_sfr_broad affine 0.11 max unsupported fraction 0.0
+WALLABY J123636+063715 broad_formed_mass full -0.11 max unsupported fraction 0.0
+WALLABY J123636+063715 broad_formed_mass affine -0.11 max unsupported fraction 0.0
+WALLABY J123636+063715 broad_formed_mass full 0.11 max unsupported fraction 0.0
+WALLABY J123636+063715 broad_formed_mass affine 0.11 max unsupported fraction 0.0
+WALLABY J123636+063715 archived first moments checked
+WALLABY J124350-003344 constant_sfr_broad full -0.11 max unsupported fraction 0.0
+WALLABY J124350-003344 constant_sfr_broad affine -0.11 max unsupported fraction 0.0
+WALLABY J124350-003344 constant_sfr_broad full 0.11 max unsupported fraction 0.0
+WALLABY J124350-003344 constant_sfr_broad affine 0.11 max unsupported fraction 0.0
+WALLABY J124350-003344 broad_formed_mass full -0.11 max unsupported fraction 0.0
+WALLABY J124350-003344 broad_formed_mass affine -0.11 max unsupported fraction 0.0
+WALLABY J124350-003344 broad_formed_mass full 0.11 max unsupported fraction 0.0
+WALLABY J124350-003344 broad_formed_mass affine 0.11 max unsupported fraction 0.0
+WALLABY J124350-003344 archived first moments checked
+WALLABY J124433-021916 constant_sfr_broad full -0.11 max unsupported fraction 0.0
+WALLABY J124433-021916 constant_sfr_broad affine -0.11 max unsupported fraction 0.0
+WALLABY J124433-021916 constant_sfr_broad full 0.11 max unsupported fraction 0.0
+WALLABY J124433-021916 constant_sfr_broad affine 0.11 max unsupported fraction 0.0
+WALLABY J124433-021916 broad_formed_mass full -0.11 max unsupported fraction 0.0
+WALLABY J124433-021916 broad_formed_mass affine -0.11 max unsupported fraction 0.0
+WALLABY J124433-021916 broad_formed_mass full 0.11 max unsupported fraction 0.0
+WALLABY J124433-021916 broad_formed_mass affine 0.11 max unsupported fraction 0.0
+WALLABY J124433-021916 archived first moments checked
+WALLABY J124531-003203 constant_sfr_broad full -0.11 max unsupported fraction 0.0005956132930586147
+WALLABY J124531-003203 constant_sfr_broad affine -0.11 max unsupported fraction 0.0005956132930586147
+WALLABY J124531-003203 constant_sfr_broad full 0.11 max unsupported fraction 0.0005956132930586147
+WALLABY J124531-003203 constant_sfr_broad affine 0.11 max unsupported fraction 0.0005956132930586147
+WALLABY J124531-003203 broad_formed_mass full -0.11 max unsupported fraction 0.0005956132930586147
+WALLABY J124531-003203 broad_formed_mass affine -0.11 max unsupported fraction 0.0005956132930586147
+WALLABY J124531-003203 broad_formed_mass full 0.11 max unsupported fraction 0.0005956132930586147
+WALLABY J124531-003203 broad_formed_mass affine 0.11 max unsupported fraction 0.0005956132930586147
+WALLABY J124531-003203 archived first moments checked
