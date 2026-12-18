@@ -3333,7 +3333,18 @@
                     },
                     "ir_parallel_restart_successor": {
                       "job": 499030,
-                      "status": "RUNNING_FROM_SAME_CHECKPOINT",
+                      "status": "RUNNING_NATIVE_RESTORE_PASS",
+                      "actual_restart": {
+                        "status": "PASS",
+                        "observed_at_kst": "2026-12-19T07:45:15+09:00",
+                        "slurm_elapsed_upper_bound_seconds": 2547,
+                        "scope": "Full clean CUDA build, immutable restart input, AMR, radiation, hydro, Poisson and particle restore; entered fine step 3 at t=0.00626622937778149 Myr with level 6 dt=0.001048 Myr. The predecessor on the same checkpoint was cancelled in serial validation at 5123 s, so its final restore time is unknown.",
+                        "restore_marker": "SNRT_HDF5_RADIATION_RESTORE_PASS",
+                        "all_observed_nan_counters_zero": true,
+                        "binary_sha256": "ad050c8470184fd4c6cf9ef40b85c2c6da458e6cd577a6eae7a0f229776d1763",
+                        "actual_gpu": "NVIDIA H100 NVL",
+                        "run_log": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-ir-omp-j_s7vl_g/evolution/run.log"
+                      },
                       "source_commit": "ec0b82923e20a389d2f53f5dc0dd133102efb609",
                       "supersedes_job": 498988,
                       "reason": "The previous job remained in serial IR nonlinear checkpoint validation for 1h25m23s, with three ranks waiting in the collective and one rank solving IR closure. No physical evolution or new output had started. The six-thread band validation fix was verified in job 1781011 and the identical checkpoint/namelist were retained.",
