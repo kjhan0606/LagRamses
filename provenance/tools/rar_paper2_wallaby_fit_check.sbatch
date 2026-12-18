@@ -38,7 +38,7 @@ with open("contrast.csv","x") as f:
     writer.writerow(["omit","prior","points","original_correct","straight_source_agreement","gain","straight_q_fraction","changed_vs_two"])
     for skip in ["none",*g.files]:
         x=sum(g[k] for k in g.files if k!=skip)
-        mixed=np.logaddexp(x[...,0,:],x[...,1,:])
+        mixed=np.logaddexp(x[...,0,:,:],x[...,1,:,:])
         margin=mixed[...,0,:]-mixed[...,1,:]
         assert margin.shape==(2,2,2,2,768) and np.isfinite(margin).all()
         for j in range(2):

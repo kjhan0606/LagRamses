@@ -37,6 +37,7 @@ sha256sum --strict --status -c inputs.sha256
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB - <<'PYCHECK'
 import csv
 import numpy as np
+from scipy.special import logsumexp
 old=np.load('/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_refit_1774056/group_logs.npz')
 new=np.load('group_logs.npz')
 assert set(old.files)==set(new.files)
@@ -44,14 +45,22 @@ for key in old.files:
     np.testing.assert_allclose(new[key][:2],old[key],rtol=0,atol=1e-9)
 with open('scores.csv',newline='') as f:
     rows=list(csv.DictReader(f))
-with open('/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_refit_1774056/scores.csv',newline='') as f:
-    original=list(csv.DictReader(f))
-lookup={(r['omitted'],r['points'],r['case'],r['prior'],r['source']):r for r in rows}
-for row in original:
-    match=lookup[tuple(row[k] for k in ('omitted','points','case','prior','source'))]
-    assert match['choose_q']==row['choose_q']
-    np.testing.assert_allclose(float(match['median_log_ratio']),float(row['median_log_ratio']),rtol=0,atol=1e-9)
-print('Original 2- and 4-point likelihoods and decisions reproduced')
+priors=('constant_sfr_broad','broad_formed_mass')
+for row in rows:
+    if int(row['points'])>4:
+        continue
+    selected=[old[k] for k in old.files if k!=row['omitted']]
+    t=sum(selected)
+    q=logsumexp(t[:,:,:,:,:,0,:],axis=4)-np.log(2)
+    h=logsumexp(t[:,:,:,:,:,1,:],axis=4)-np.log(2)
+    j=(2,4).index(int(row['points']))
+    c=('original','straight').index(row['case'])
+    p=priors.index(row['prior'])
+    b=('qumond','nfw').index(row['source'])
+    margin=(q-h)[j,c,p,b]
+    assert int(row['choose_q'])==np.count_nonzero(margin>0)
+    np.testing.assert_allclose(float(row['median_log_ratio']),np.median(margin),rtol=0,atol=1e-9)
+print('Original 2- and 4-point likelihoods reproduced; corrected model scores independently verified')
 PYCHECK
 sha256sum inputs.sha256 job.sbatch revision.txt checks.csv scores.csv recovery.csv library.npz group_logs.npz summary.txt > artifacts.sha256
 echo DR1_FIT_DENSE_VERIFIED > COMPLETE

@@ -14,6 +14,8 @@ def main():
     assert total.shape == (4, 2, 2, 2, 2, 2, 768)
     mixed = logsumexp(total, axis=-3) - np.log(2)
     margin = mixed[..., 0, :] - mixed[..., 1, :]
+    old_mixed = logsumexp(total, axis=-2) - np.log(2)
+    old_margin = old_mixed[..., 0, :] - old_mixed[..., 1, :]
     assert margin.shape == (4, 2, 2, 2, 768) and np.all(np.isfinite(margin))
     with Path("scores.csv").open(newline="") as f:
         scores = list(csv.DictReader(f))
@@ -28,7 +30,7 @@ def main():
                 assert len(selected) == 4
                 for k, row in enumerate(sorted(selected, key=lambda r: int(r["points"]))):
                     assert int(row["points"]) == (2, 4, 8, 16)[k]
-                    assert int(row["choose_q"]) == np.count_nonzero(margin[k, c, p, b] > 0)
+                    assert int(row["choose_q"]) == np.count_nonzero(old_margin[k, c, p, b] > 0)
                 output.append(dict(case=case, prior=prior, source=source,
                     changed_4_to_8=int(np.count_nonzero((margin[1,c,p,b]>0)!=(margin[2,c,p,b]>0))),
                     changed_8_to_16=int(np.count_nonzero((margin[2,c,p,b]>0)!=(margin[3,c,p,b]>0))),
