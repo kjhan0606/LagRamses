@@ -65,7 +65,8 @@ from pathlib import Path
 import shlex,subprocess,sys
 b=Path(sys.argv[1])
 s=Path('replay.f90').read_text()
-s=s.replace('  implicit none','''  use amr_parameters,only: cooling_extended_iterations
+s=s.replace('  implicit none','''  use ieee_arithmetic, only: ieee_value,ieee_quiet_nan
+  use amr_parameters,only: cooling_extended_iterations
   use mpi
   implicit none
   integer::rank,ierr
@@ -74,7 +75,21 @@ s=s.replace('  implicit none','''  use amr_parameters,only: cooling_extended_ite
   cooling_extended_iterations=.true.
   call get_command_argument(1,arg)''')
 s=s.replace('  chunk=dt/dble(n)','  if(rank==0)cooling_varmax=256d0\n  chunk=dt/dble(n)')
-s=s.replace('chunk,delta,1)','chunk,delta,1,failed)\n     if(failed)call abort_cooling_limit(rank+1,5)')
+s=s.replace('  chunk=dt/dble(n)','''  call get_command_argument(3,arg)
+  if(rank==1)then
+     select case(trim(arg))
+     case('negative')
+        temp=-1d0
+     case('nan')
+        temp=ieee_value(1d0,ieee_quiet_nan)
+     case('stall')
+        table%cool=100d0
+        table%cool_prime=0d0
+        cooling_varmax=1d300
+     end select
+  endif
+  chunk=dt/dble(n)''')
+s=s.replace('chunk,delta,1)','chunk,delta,1,failed)\n     if(failed)call abort_native_cooling(rank+1,5)')
 s=s.replace("  write(*,'(A,1X,I0","  call MPI_Barrier(MPI_COMM_WORLD,ierr)\n  write(*,'(A,1X,I0")
 s=s.replace('end program','  call MPI_Finalize(ierr)\nend program')
 Path('probe.f90').write_text(s)
@@ -104,12 +119,14 @@ for run in default extended;do
   if [[ $run == default ]];then
       test "$rc" != 0
       grep -Eq 'Too many iterations in solve_cooling +501 +1' run.log
-      grep -Fq 'FATAL: solve_cooling iteration limit on CPU 1 level 5' run.log
+      grep -Fq 'FATAL: solve_cooling failure on CPU 1 level 5' run.log
       diff <(grep -E '(Main|Fine) step=' run.log) <(grep -E '(Main|Fine) step=' "$prior/on/run.log")
   else
       test "$rc" = 0
       grep -Fq 'Native solve_cooling iteration limit = 1024' run.log
       grep -Fq 'Run completed' run.log
+      grep -Eq '^\[RAR_COOLING_EXTENDED\] cpu=1 level=5 step=3 cells_above_500=[1-9]' run.log
+      diff <(grep -E '(Main|Fine) step=' run.log) <(grep -E '(Main|Fine) step=' "$base/runs/astra_disc_cooling_opt_1782144/extended/run.log")
       if grep -Eiq 'FATAL:|ERROR:|Too many iterations|failed to converge|NaN/Inf' run.log;then exit 1;fi
   fi)
 done
@@ -120,9 +137,22 @@ srun --mpi=pmi2 --ntasks=2 --cpu-bind=cores ./probe 1 1024 >negative.log 2>&1 ||
 echo "$rc" > negative.status
 test "$rc" != 0
 grep -Eq 'Too many iterations in solve_cooling +1025 +1' negative.log
-grep -Fq 'FATAL: solve_cooling iteration limit on CPU 2 level 5' negative.log
+grep -Fq 'FATAL: solve_cooling failure on CPU 2 level 5' negative.log
 if grep -q FINISHED negative.log;then exit 1;fi
+for mode in negative nan stall;do
+ rc=0
+ srun --mpi=pmi2 --ntasks=2 --cpu-bind=cores ./probe 1 256 "$mode" >"reject_$mode.log" 2>&1 || rc=$?
+ echo "$rc" >"reject_$mode.status"
+ test "$rc" != 0
+ if [[ $mode == stall ]];then
+    grep -Fq 'invalid update or stalled clock' "reject_$mode.log"
+ else
+    grep -Fq 'invalid input' "reject_$mode.log"
+ fi
+ grep -Fq 'FATAL: solve_cooling failure on CPU 2 level 5' "reject_$mode.log"
+ if grep -q FINISHED "reject_$mode.log";then exit 1;fi
+done
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt 1073741824
-sha256sum inputs.sha256 probe.f90 build.log ramses_final3d probe {default,extended}/{run.log,status} positive.log negative.log negative.status > artifacts.sha256
+sha256sum inputs.sha256 probe.f90 build.log ramses_final3d probe {default,extended}/{run.log,status} positive.log negative.log negative.status reject_* > artifacts.sha256
 echo DISC_COOLING_OPT_IN_AND_MPI_FAILURE_VERIFIED > COMPLETE
