@@ -1,0 +1,38 @@
+{
+  "max_abs_xyz_cells": [
+    13.322996139526367,
+    17.591907501220703,
+    10.647612571716309
+  ],
+  "first_cic_miss_parent_cells": 5.47996617661779,
+  "rows": [
+    {
+      "r_min_parent_cells": 0,
+      "particles": 1099136,
+      "outside_patch": 0,
+      "outside_mask": 0,
+      "incomplete_cic": 0
+    },
+    {
+      "r_min_parent_cells": 2,
+      "particles": 7684712,
+      "outside_patch": 0,
+      "outside_mask": 0,
+      "incomplete_cic": 0
+    },
+    {
+      "r_min_parent_cells": 4,
+      "particles": 20855371,
+      "outside_patch": 0,
+      "outside_mask": 1991262,
+      "incomplete_cic": 2192893
+    },
+    {
+      "r_min_parent_cells": 6,
+      "particles": 474781,
+      "outside_patch": 495,
+      "outside_mask": 255421,
+      "incomplete_cic": 265809
+    }
+  ]
+}

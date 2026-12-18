@@ -1,0 +1,122 @@
+{
+  "qumond": {
+    "parent": {
+      "target_cell_xyz": [
+        127,
+        128,
+        128
+      ],
+      "smoothed_delta": 0.0003822462607124455,
+      "volume_fraction_higher": 0.0,
+      "nearest_peak_xyz": [
+        127,
+        128,
+        128
+      ],
+      "nearest_peak_delta": 0.0003822462607124455,
+      "distance_cells": 0.0,
+      "nearest_peak_rank": 1,
+      "peak_count": 1
+    },
+    "fine": {
+      "dx_comoving_mpc": 0.004530519247055054,
+      "bulk_kms": [
+        -0.0036386360776612726,
+        0.0021918499547791807,
+        -0.0032238822916816315
+      ],
+      "shells": [
+        {
+          "r_parent_cells": [
+            0,
+            2
+          ],
+          "marked_cells": 1099136,
+          "coverage": 1.0,
+          "mean_delta": 0.0003822787615876526,
+          "radial_peculiar_kms": -0.00410021742072423
+        },
+        {
+          "r_parent_cells": [
+            2,
+            4
+          ],
+          "marked_cells": 7684712,
+          "coverage": 1.0,
+          "mean_delta": 0.00038196376574704734,
+          "radial_peculiar_kms": -0.008779072567503982
+        },
+        {
+          "r_parent_cells": [
+            4,
+            6
+          ],
+          "marked_cells": 20855371,
+          "coverage": 0.999534677077682,
+          "mean_delta": 0.00038135262969870264,
+          "radial_peculiar_kms": -0.014000548973506647
+        }
+      ]
+    }
+  },
+  "lcdm": {
+    "parent": {
+      "target_cell_xyz": [
+        127,
+        128,
+        128
+      ],
+      "smoothed_delta": -0.0429378535623874,
+      "volume_fraction_higher": 0.8578659892082214,
+      "nearest_peak_xyz": [
+        124,
+        128,
+        125
+      ],
+      "nearest_peak_delta": 0.02462398502232581,
+      "distance_cells": 4.242640687119285,
+      "nearest_peak_rank": 38389,
+      "peak_count": 50909
+    },
+    "fine": {
+      "dx_comoving_mpc": 0.004530519247055054,
+      "bulk_kms": [
+        5.871423694383849,
+        -18.575711302840254,
+        -8.911895514072166
+      ],
+      "shells": [
+        {
+          "r_parent_cells": [
+            0,
+            2
+          ],
+          "marked_cells": 1099136,
+          "coverage": 1.0,
+          "mean_delta": -0.046831507112459925,
+          "radial_peculiar_kms": 1.518072051066498
+        },
+        {
+          "r_parent_cells": [
+            2,
+            4
+          ],
+          "marked_cells": 7684712,
+          "coverage": 1.0,
+          "mean_delta": -0.030271368217599036,
+          "radial_peculiar_kms": 2.724966504239402
+        },
+        {
+          "r_parent_cells": [
+            4,
+            6
+          ],
+          "marked_cells": 20855371,
+          "coverage": 0.999534677077682,
+          "mean_delta": -0.01767380547049194,
+          "radial_peculiar_kms": 3.0857364616895806
+        }
+      ]
+    }
+  }
+}
