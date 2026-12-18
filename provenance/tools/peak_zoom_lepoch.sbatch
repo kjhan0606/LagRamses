@@ -1,10 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=rar-l14-z49
 #SBATCH --partition=normal
-#SBATCH --nodes=1
 #SBATCH --ntasks=8
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=256G
+#SBATCH --mem-per-cpu=32G
 #SBATCH --time=12:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_zoom_lepoch_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_zoom_lepoch_%j.err
@@ -97,7 +96,7 @@ unset PYTHONOPTIMIZE
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
-export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+export I_MPI_FABRICS=shm:ofi I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 while IFS= read -r key;do unset "$key";done < <(compgen -e RAR_ || true)
 export RAR_COOLING_FRW_INTEGRAL=1 RAR_GLOBAL_INVENTORY=1
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"

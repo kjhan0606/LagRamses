@@ -1,10 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=rar-lcdm-matched
 #SBATCH --partition=normal
-#SBATCH --nodes=1
 #SBATCH --ntasks=8
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=256G
+#SBATCH --mem-per-cpu=32G
 #SBATCH --time=12:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_lcdm_segment_launch_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_lcdm_segment_launch_%j.err
