@@ -1,0 +1,82 @@
+{
+  "ic_deltab": {
+    "mode": "long",
+    "mean": -4.127805004272914e-15,
+    "minimum": -0.0025481325574219227,
+    "maximum": 0.0026644314639270306,
+    "rms_rounding": 2.032869258534407e-11,
+    "long": {
+      "initial_rms": 0.0008013086789367799,
+      "fractional_error": 1.0719342697258694e-10
+    },
+    "short": {
+      "initial_rms": 6.271518687154753e-05,
+      "fractional_error": 3.2414015987022903e-07
+    },
+    "target": {
+      "initial_rms": 6.271384133400251e-05,
+      "fractional_error": 3.515640728734079e-09
+    },
+    "leakage": 2.5369138302793875e-08
+  },
+  "ic_velbx": {
+    "mode": "long",
+    "mean": -1.0194381688637122e-13,
+    "minimum": -3.5478086471557617,
+    "maximum": 3.5352225303649902,
+    "rms_rounding": 3.6501511176157804e-08,
+    "long": {
+      "initial_rms": 1.4202728584568156,
+      "fractional_error": 1.0390329683199985e-10
+    },
+    "short": {
+      "initial_rms": 0.027538086394918646,
+      "fractional_error": 1.3254810935464063e-06
+    },
+    "target": {
+      "initial_rms": 0.027537932975253414,
+      "fractional_error": 1.4187564190762005e-08
+    },
+    "leakage": 2.5700141104603156e-08
+  },
+  "ic_velby": {
+    "mode": "long",
+    "mean": -4.803077423634616e-12,
+    "minimum": -1.866456389427185,
+    "maximum": 1.6000601053237915,
+    "rms_rounding": 1.676777228944063e-08,
+    "long": {
+      "initial_rms": 0.651339646022264,
+      "fractional_error": 1.0092161419185462e-10
+    },
+    "short": {
+      "initial_rms": 0.030574426110031756,
+      "fractional_error": 5.484205228416418e-07
+    },
+    "target": {
+      "initial_rms": 0.030574246865989155,
+      "fractional_error": 5.960165000158038e-09
+    },
+    "leakage": 2.5743316648021702e-08
+  },
+  "ic_velbz": {
+    "mode": "long",
+    "mean": 5.398015368029974e-12,
+    "minimum": -2.693251848220825,
+    "maximum": 2.9753196239471436,
+    "rms_rounding": 3.214352599103893e-08,
+    "long": {
+      "initial_rms": 1.242785374432938,
+      "fractional_error": 9.477916897986845e-11
+    },
+    "short": {
+      "initial_rms": 0.026798039003356495,
+      "fractional_error": 1.199464994868784e-06
+    },
+    "target": {
+      "initial_rms": 0.026797855763717175,
+      "fractional_error": 1.2503279164672639e-08
+    },
+    "leakage": 2.5863926609598732e-08
+  }
+}
