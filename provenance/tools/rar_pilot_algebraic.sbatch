@@ -19,12 +19,12 @@ root=$base/analysis/rar_pilot_algebraic_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
-git -C "$repo" archive "$revision" provenance/tools/rar_pilot_algebraic.py provenance/results/{rar_pilot_mesh_1753368/terms.csv,ngc2403_table2_1751183/mesh_0.{5,7}.json,ngc2403_bend_data_1749496/bends.json,ddo154_force_grid_1749719/bends.json,ddo154_algebraic_1778186/summary.json,rar_pilot_curvature_1758956/profile.json,ngc7793_bend_data_1749720/bends.json} | tar -x
+git -C "$repo" archive "$revision" provenance/tools/rar_pilot_algebraic.py provenance/results/{rar_pilot_mesh_1753368/terms.csv,ngc2403_table2_1751183/mesh_0.{5,7}.json,ngc2403_bend_data_1749496/bends.json,ddo154_force_grid_1753354/ring_fields.json,ddo154_force_grid_1749719/bends.json,ddo154_algebraic_1778186/summary.json,rar_pilot_curvature_1758956/profile.json,ngc7793_bend_data_1749720/bends.json} | tar -x
 echo "$revision" > revision.txt
 cp "$0" job.sbatch
 sha256sum provenance/tools/*.py provenance/results/*/* > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -IsB provenance/tools/rar_pilot_algebraic.py > report.txt
 sha256sum --strict --status -c inputs.sha256
-sha256sum revision.txt job.sbatch inputs.sha256 pairs.csv report.txt > artifacts.sha256
+sha256sum revision.txt job.sbatch inputs.sha256 pairs.csv joint.csv report.txt > artifacts.sha256
 echo PILOT_ALGEBRAIC_COMPLETE > COMPLETE
