@@ -1,0 +1,9 @@
+ ERROR in solve_cooling: invalid update or stalled clock           1           1
+  0.000000000000000E+000  0.000000000000000E+000   65175.2204714363     
+                Infinity
+FATAL: solve_cooling failure on CPU 2 level 5
+Abort(93) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 93) - process 1
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-grammar014: error: *** STEP 1782165.6 ON grammar014 CANCELLED AT 2026-12-19T08:24:41 ***
+srun: error: grammar014: task 0: Killed
+srun: error: grammar014: task 1: Exited with exit code 1

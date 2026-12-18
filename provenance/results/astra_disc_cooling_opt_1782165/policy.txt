@@ -1,0 +1,1 @@
+1782063 frozen cell and four-step LCDM disc, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9, no snapshots or backups. Budget 1 GiB with 2 GiB free.

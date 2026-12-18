@@ -1,0 +1,9 @@
+ Too many iterations in solve_cooling        1025           1
+           1   25130.9166382708        65175.2204714363     
+  1.003432182663045E-002          81
+FATAL: solve_cooling failure on CPU 2 level 5
+Abort(93) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 93) - process 1
+slurmstepd-grammar014: error: *** STEP 1782165.3 ON grammar014 CANCELLED AT 2026-12-19T08:24:39 ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: grammar014: task 0: Killed
+srun: error: grammar014: task 1: Exited with exit code 1
