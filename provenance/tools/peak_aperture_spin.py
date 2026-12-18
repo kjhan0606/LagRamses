@@ -42,20 +42,26 @@ for lev in (12,13,14):
         del mask
         data = np.stack([cube(folder/f)[0].T[slab].copy() for f in FIELDS],axis=-1)
         row[m] = entry = {}
-        for name,select in (("block",block),("sphere",sphere)):
+        for name,select in (("block",block),("sphere",sphere),("edge10",sphere),("edge20",sphere)):
             x = xyz[select]*(h[3]*h[7]*1000*n)
             gas = data[select].astype(float)
             v = gas[:,1:]
-            j = spin(x,v,1+gas[:,0])
-            uniform = spin(x,v,None)
+            window = np.ones(len(x))
+            if name.startswith("edge"):
+                width = int(name[4:])/100
+                distance = np.linalg.norm(xyz[select],axis=1)/radius
+                window = .5-.5*np.cos(np.pi*np.clip((1-distance)/width,0,1))
+            j = spin(x,v,window*(1+gas[:,0]))
+            uniform = spin(x,v,window)
             if name=="block":
                 np.testing.assert_allclose(j,ref[m,lev],rtol=1e-7,atol=1e-13)
                 entry["calibration_deg"] = angle(j,prior[m,lev])
             item = entry[name] = dict(j=j.tolist(),norm=np.linalg.norm(j),
                 uniform=uniform.tolist(),uniform_to_mass=np.linalg.norm(uniform)/np.linalg.norm(j),
-                volume_in_parent_cells=select.sum()/n**3)
+                volume_in_parent_cells=window.sum()/n**3)
             if lev>12:
                 item["previous_deg"] = angle(j,out[lev-1][m][name]["j"])
+        entry["taper_deg"] = angle(entry["edge10"]["j"],entry["edge20"]["j"])
         entry["shape_deg"] = angle(entry["block"]["j"],entry["sphere"]["j"])
-    row["between_models_deg"] = {s:angle(row["q"][s]["j"],row["l"][s]["j"]) for s in ("block","sphere")}
+    row["between_models_deg"] = {s:angle(row["q"][s]["j"],row["l"][s]["j"]) for s in ("block","sphere","edge10","edge20")}
 print(json.dumps(out,indent=2,allow_nan=False))
