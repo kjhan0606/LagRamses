@@ -22,9 +22,17 @@ The output_00002 data file in the failed run is a symbolic link to the
 verified 1767929 checkpoint. No new snapshot or backup was written.
 Dependent z≈19 job 1778818 was automatically cancelled and did not
 start. The source checkpoint and the other independent RAR jobs were
-not changed. A positive-internal-energy-preserving hydro treatment
-compatible with the QUMOND evolution and a matched numerical comparison
-remain necessary before this parent is continued past the failed range.
+not changed. A matched numerical comparison remains necessary before
+using the later parent for scientific target selection.
+
+An earlier [old-state gravity-work replay](../qumond_split_old_work_1769238/)
+had already crossed the same interval from the same checkpoint with
+first-order LLF and no pressure rescue. That experiment passed the raw
+positivity checks for 40 steps but did not write a checkpoint. The present
+replay tested a different slope on the original update, but the earlier
+successful path should have been identified before choosing another
+recovery test. The old-state result is restricted to the uniform parent
+and does not validate an adaptive high-order galaxy simulation.
 
 `rank6_tail.txt`, `rank0_tail.txt`, the actual input and the Slurm receipt
 are compact extracts. The full rank logs and original manifests remain in

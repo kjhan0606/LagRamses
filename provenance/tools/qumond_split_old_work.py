@@ -53,7 +53,7 @@ def main(root, status, start, steps):
                    empty_stellar_roster=empty_roster, complete_mass_history=complete_mass,
                    maximum_relative_mass_change=max_mass_error if math.isfinite(max_mass_error) else None,
                    errors=errors[:20], passed=passed,
-                   scope="Fixed 256^3 source-enabled QUMOND parent, LLF slope zero, no new dumps. No AMR or formed galaxy validation.")
+                   scope="Fixed 256^3 source-enabled QUMOND parent, LLF slope zero. Output policy is recorded separately. No AMR or formed galaxy validation.")
     print(json.dumps(summary, indent=2))
     return 0 if passed else 1
 
