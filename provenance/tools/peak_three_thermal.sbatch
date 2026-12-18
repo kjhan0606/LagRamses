@@ -20,7 +20,7 @@ for name in peak_three_thermal peak_limit_thermal ramses_snapshot_units lcdm_g20
 done
 ln -s "$base/runs/peak_parent_lepoch_1780374" coarse
 ln -s "$base/runs/peak_parent_lepoch_1780511" half
-ln -s "$base/analysis/peak_quarter_recover_1781195" quarter
+ln -s "$base/analysis/peak_quarter_recover_1781200" quarter
 grep -Fxq LCDM100_LIMITED_QUARTER_VERIFIED quarter/COMPLETE
 for d in coarse half quarter;do
     (cd "$d";sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
