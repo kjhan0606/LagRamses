@@ -1,0 +1,1 @@
+Fixed epoch, z=0. No namelist, evolution, snapshots or backups. Budget 1 GiB.
