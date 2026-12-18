@@ -1,0 +1,51 @@
+{
+  "scale_factor": 0.010075961922927113,
+  "grid": 256,
+  "checks": {
+    "newton_residual": 1.4052548160422593e-12,
+    "qumond_residual": 1.3122741113064268e-12,
+    "flux_divergence_residual": 1.298365959667909e-12,
+    "face_residual_over_q": 0.10972572990618425,
+    "face_residual_mean": [
+      4.576478027316784e-09,
+      1.231065365889503e-09,
+      -1.1470122432242321e-08
+    ]
+  },
+  "one_dimensional_control": {
+    "newton_residual": 4.904525650134852e-15,
+    "qumond_residual": 4.646876363709606e-15,
+    "flux_divergence_residual": 5.492278560833153e-15,
+    "face_residual_over_q": 2.372252225307656e-15,
+    "face_residual_mean": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "nonseparable_control": {
+    "newton_residual": 9.280908530300829e-15,
+    "qumond_residual": 1.7979649326382932e-14,
+    "flux_divergence_residual": 1.715280459511322e-14,
+    "face_residual_over_q": 0.054907013278261,
+    "face_residual_mean": [
+      -2.2065208275974524e-19,
+      -5.421010862427522e-20,
+      5.421010862427522e-20
+    ]
+  },
+  "apertures": {
+    "1": {
+      "cells": 7,
+      "face_flux_difference_centered_over_q": 0.21232761794132005,
+      "cell_algebraic_difference_centered_over_q": 0.21231320364687334,
+      "face_vs_cell_algebraic_centered_over_q": 3.515893240809762e-05
+    },
+    "4": {
+      "cells": 33,
+      "face_flux_difference_centered_over_q": 0.2122499022733401,
+      "cell_algebraic_difference_centered_over_q": 0.21223552229667744,
+      "face_vs_cell_algebraic_centered_over_q": 3.524073470108571e-05
+    }
+  }
+}

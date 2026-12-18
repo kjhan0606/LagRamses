@@ -1,0 +1,56 @@
+ncpu        =         16
+ndim        =          3
+levelmin    =          8
+levelmax    =         14
+ngridmax    =    2500032
+nstep_coarse=          8
+ 
+boxlen      =  0.100000000000000E+01
+time        = -0.765064181093035E+02
+aexp        =  0.100759619229271E-01
+H0          =  0.673600006103516E+02
+omega_m     =  0.493016988039017E-01
+omega_l     =  0.950698316097260E+00
+omega_k     = -0.149011611938477E-07
+omega_b     =  0.493017000000000E-01
+unit_l      =  0.460717966711844E+25
+unit_d      =  0.411115968006151E-24
+unit_t      =  0.464217672026801E+14
+feedback_mode=channel_resolved
+stellar_imf_id=          1
+stellar_population_model_id=          2
+stellar_yield_source_basis=per_star_cumulative
+stellar_imf_mass_support=   0.800000000000000E-01   0.600000000000000E+03
+stellar_binary_fraction=  0.000000000000000E+00
+stellar_terminal_fate_policy=user_selected_model_v1
+stellar_fate_map_sha256=
+stellar_fate_approval_id=
+stellar_channel_enabled= T T T T T
+stellar_active_elements= T T T T T T T T T T T
+stellar_channel_mass_window= 1   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 2   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 3   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 4   0.300000000000000E+01   0.800000000000000E+01
+stellar_channel_mass_window= 5   0.200000000000000E+01   0.600000000000000E+03
+phase0_yield_table_loaded=T
+phase0_yield_table_rows=     170200
+phase0_yield_table=/gpfs/kjhan/RAR_QUMOND/runs/peak_dual_series_1776625/ssp/phase0_yields.dat
+ 
+ordering type=hilbert                                                                         
+   DOMAIN   ind_min                 ind_max
+       1   0.000000000000000E+00   0.219902325555200E+13
+       2   0.219902325555200E+13   0.439804651110400E+13
+       3   0.439804651110400E+13   0.659706976665600E+13
+       4   0.659706976665600E+13   0.879609302220800E+13
+       5   0.879609302220800E+13   0.109951162777600E+14
+       6   0.109951162777600E+14   0.131941395333120E+14
+       7   0.131941395333120E+14   0.153931627888640E+14
+       8   0.153931627888640E+14   0.175921860444160E+14
+       9   0.175921860444160E+14   0.197912092999680E+14
+      10   0.197912092999680E+14   0.219902325555200E+14
+      11   0.219902325555200E+14   0.241892558110720E+14
+      12   0.241892558110720E+14   0.263882790666240E+14
+      13   0.263882790666240E+14   0.285873023221760E+14
+      14   0.285873023221760E+14   0.307863255777280E+14
+      15   0.307863255777280E+14   0.329853488332800E+14
+      16   0.329853488332800E+14   0.351843720888320E+14
