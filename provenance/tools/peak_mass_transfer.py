@@ -1,5 +1,6 @@
 """Linear baryon density and velocity variance on fixed baryonic mass scales."""
 import csv
+import sys
 import json
 from configparser import ConfigParser
 from pathlib import Path
@@ -10,6 +11,9 @@ from peak_parent_volume import shells
 from qumond_parent_spectra import spline
 from ramses_snapshot_units import CRITICAL_DENSITY_H1
 
+weighted=sys.argv[1:]==['--weighted-l14']
+assert weighted or not sys.argv[1:]
+level=14 if weighted else 13
 norm=json.loads(Path('music/normalization.json').read_text())
 tables=[]
 for model in 'ql':
@@ -17,7 +21,7 @@ for model in 'ql':
     cfg=ConfigParser()
     cfg.read(root/'work/music.conf')
     assert cfg.getint('setup','boxlength')==100 and cfg.getint('setup','zstart')==99
-    assert cfg.getint('setup','levelmax')==13 and cfg.getfloat('setup','force_pnorm')==norm['force_pnorm']
+    assert cfg.getint('setup','levelmax')==level and cfg.getfloat('setup','force_pnorm')==norm['force_pnorm']
     assert cfg.getfloat('cosmology','nspec')==norm['nspec']
     assert cfg.getfloat('cosmology','Omega_b')==norm['omega_b']
     np.testing.assert_allclose(cfg.getfloat('cosmology','H0'),100*norm['h'],rtol=1e-12)
@@ -27,7 +31,7 @@ for model in 'ql':
 
 box=100.
 dk=2*np.pi/box
-limit=np.pi*8192/box
+limit=np.pi*2**level/box
 k,mult=shells(box)
 assert len(k)==len(mult) and mult[0]==6
 A=norm['force_pnorm']
@@ -45,6 +49,14 @@ def spectrum(wave):
 
 def windows(wave,R):
     x=wave*R
+    if weighted:
+        # Fourier transform of normalized (1-r^2/R^2)^3 on r<R.
+        def profile(u):
+            return np.where(u<0.05, 1-u**2/22+u**4/1144-u**6/102960,
+                            945*spherical_jn(4,u)/u**4)
+        small=profile(x)
+        big=profile(2*x)
+        return np.stack([small,small-big])**2
     small=3*spherical_jn(1,x)/x
     big=3*spherical_jn(1,2*x)/(2*x)
     return np.stack([small,small-big])**2
@@ -84,7 +96,15 @@ full=continuum(1.1e-5)
 primary=periodic(192)
 alternate=periodic(96)
 rows=[]
-for mass in (1e8,1e9,1e10,1e11,1e12):
+masses=(1e8,1e9,1e10,1e11,1e12)
+if weighted:
+    # Label the geometric sphere by its unweighted mean baryonic mass.
+    masses=(4*np.pi/3*CRITICAL_DENSITY_H1*norm['omega_b']/norm['h']*(8*box/2**level)**3,)
+    from scipy.integrate import quad as integrate
+    for u in (.001,.04,.05,.1,1.,5.,20.):
+        expected=integrate(lambda r:r*r*(1-r*r)**3*np.sinc(u*r/np.pi),0,1)[0]*315/16
+        np.testing.assert_allclose(windows(np.array([u]),1)[0,0],expected**2,atol=1e-14)
+for mass in masses:
     R=(3*mass*norm['h']/(4*np.pi*CRITICAL_DENSITY_H1*norm['omega_b']))**(1/3)
     a,b=full(R)
     c,d=primary(R)
@@ -93,7 +113,7 @@ for mass in (1e8,1e9,1e10,1e11,1e12):
     sensitivity=scaled_error(c,e)
     assert quad<1e-5 and sensitivity<.005
     for i,field in enumerate(['density','velocity']):
-        for j,window in enumerate(['sphere','difference']):
+        for j,window in enumerate((['weighted','nested'] if weighted else ['sphere','difference'])):
             q,l,cross=c[i,j]
             assert q>0 and l>0 and abs(cross)<=np.sqrt(q*l)
             rows.append([mass,R,field,window,np.sqrt(q),np.sqrt(l),np.sqrt(q/l),cross/np.sqrt(q*l),
