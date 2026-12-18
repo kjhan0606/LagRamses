@@ -1,0 +1,40 @@
+{
+  "scale_factor": 0.010075961922927113,
+  "a0_ms2": 1.2e-10,
+  "cuts": {
+    "1": {
+      "cells": 30114000,
+      "q_rms_ms2": 1.5990934043890592e-11,
+      "newton_rms_ms2": 1.8078609749147413e-12,
+      "algebraic_rms_ms2": 1.5659937097701646e-11,
+      "q_over_newton_rms": 8.8452233140575,
+      "q_algebraic_cosine": 0.9992028934828096,
+      "algebraic_relative_l2_error": 0.044605655687160864,
+      "best_constant_multiplier": 8.83832298874238,
+      "best_constant_relative_l2_error": 0.03949213955232604
+    },
+    "3": {
+      "cells": 29203607,
+      "q_rms_ms2": 1.5990972112489193e-11,
+      "newton_rms_ms2": 1.8078669454298185e-12,
+      "algebraic_rms_ms2": 1.5659978734922265e-11,
+      "q_over_newton_rms": 8.845215159729221,
+      "q_algebraic_cosine": 0.9992032541640622,
+      "algebraic_relative_l2_error": 0.044597614778556866,
+      "best_constant_multiplier": 8.838315011912725,
+      "best_constant_relative_l2_error": 0.03949165001104952
+    },
+    "6": {
+      "cells": 28070328,
+      "q_rms_ms2": 1.5991019604307445e-11,
+      "newton_rms_ms2": 1.8078743980169568e-12,
+      "algebraic_rms_ms2": 1.5660030818622316e-11,
+      "q_over_newton_rms": 8.845204966588314,
+      "q_algebraic_cosine": 0.9992037073929757,
+      "algebraic_relative_l2_error": 0.04458750578026097,
+      "best_constant_multiplier": 8.838305046961159,
+      "best_constant_relative_l2_error": 0.03949102000751787
+    }
+  },
+  "scope": "Native QUMOND and Newtonian fields evolved separately from matching initial gas. Local algebraic estimate is a diagnostic, not a QUMOND solver."
+}
