@@ -56,7 +56,7 @@ def solve(radius, q, lmax, order):
     return direct, linear, projected(nu, algebraic), algebraic
 
 
-data = np.genfromtxt("curves.tsv", names=True)
+data = np.genfromtxt("curves.tsv", delimiter="\t", names=True)
 levels = [data[data["level"] == l] for l in (19, 20, 21)]
 assert all(len(v)==6 for v in levels)
 with open("comparison.tsv", "x") as out:
