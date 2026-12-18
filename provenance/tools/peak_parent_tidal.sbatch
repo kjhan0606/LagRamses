@@ -17,7 +17,7 @@ trap 'touch FAILED' ERR
 cmp "$0" <(git -C "$repo" show "$1:provenance/tools/peak_parent_tidal.sbatch")
 cp "$0" job.sbatch
 echo "$1" > revision.txt
-for p in peak_parent_tidal qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra;do
+for p in peak_parent_tidal peak_uniform_force qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra;do
     git -C "$repo" show "$1:provenance/tools/$p.py" > "$p.py"
 done
 git -C "$repo" show "$1:provenance/results/peak_pilot_l14_1775743/pilot.tsv" > pilot.tsv

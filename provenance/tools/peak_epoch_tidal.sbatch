@@ -31,7 +31,7 @@ echo "$root" > origin.txt
 cp "$root/summary.json" epoch.json
 ln -s "$root/output_00001/data_00001.h5" data.h5
 git -C "$repo" show "$rev:provenance/results/peak_pilot_l14_1775743/pilot.tsv" > pilot.tsv
-git -C "$repo" archive "$rev" provenance/tools/{peak_parent_tidal,g434_matched_density,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
+git -C "$repo" archive "$rev" provenance/tools/{peak_parent_tidal,peak_uniform_force,g434_matched_density,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
 sha256sum provenance/tools/*.py pilot.tsv origin.txt epoch.json data.h5 > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_parent_tidal.py "$branch" "$2" > summary.json

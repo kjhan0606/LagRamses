@@ -197,3 +197,8 @@ if shells:
         writer=csv.DictWriter(stream,fieldnames=shells[0],lineterminator="\n")
         writer.writeheader()
         writer.writerows(shells)
+
+if "q" in samples and "l" in samples:
+    from peak_growth_projection import measure
+    measure(samples,Path(dict(arg.split("=",1) for arg in sys.argv[1:])["q"]),
+            modes,weights,total,edges,modes_of,grafic_density)

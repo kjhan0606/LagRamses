@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.fft import irfftn, rfftn
+from peak_uniform_force import forces
 import sys
 
 N = 256
@@ -33,31 +33,8 @@ time = a**2 * mpc / (h0*1e5)
 length = a * box * mpc
 a0 = 1.2e-8 * time**2 / length
 assert data.shape == (N,)*3 and np.isfinite(data).all() and data.min() > -1
-k = -4*N**2*np.sin(np.pi*np.arange(N)/N)**2
-lap = k[:,None,None] + k[None,:,None] + k[None,None,:N//2+1]
-lap[0,0,0] = 1
-
-def solve(source):
-    modes = rfftn(source)/lap
-    modes[0,0,0] = 0
-    p = irfftn(modes)
-    check = sum(np.roll(p,1,i)+np.roll(p,-1,i)-2*p for i in range(3))*N**2
-    err = np.linalg.norm(check-source)/np.linalg.norm(source)
-    assert err < 1e-9
-    g = np.array([(np.roll(p,1,i)-np.roll(p,-1,i))*(N/2) for i in range(3)])
-    return p,g,err
-
 rhs = 1.5*om*a*mass*(data.astype(float)-data.mean(dtype=float))
-pn,gn,en = solve(rhs)
-extra = np.zeros_like(rhs)
-for i in range(3):
-    normal = (np.roll(pn,-1,i)-pn)*N
-    mag = np.sqrt(normal**2 + sum((.5*(v+np.roll(v,-1,i)))**2 for j,v in enumerate(gn) if j!=i))
-    ratio = np.divide(a0,mag,out=np.zeros_like(mag),where=mag>0)
-    flux = normal*2*ratio/(1+np.sqrt(1+4*ratio))
-    extra += (flux-np.roll(flux,1,i))*N
-assert abs(extra.sum()) < 1e-12*np.abs(extra).sum()
-_,gq,eq = solve(rhs+extra)
+gn,gq,en,eq = forces(rhs,a0)
 
 def rms(g):
     return np.sqrt(np.sum(g*g,axis=0).mean())

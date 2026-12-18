@@ -18,7 +18,7 @@ cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
-git -C "$repo" archive "$rev" provenance/tools/{peak_parent_spectra,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar xf -
+git -C "$repo" archive "$rev" provenance/tools/{peak_parent_spectra,peak_uniform_force,peak_growth_projection,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar xf -
 case "$2" in
     minmod|refined|gravity)
         items=(q:q:minmod_1774530:Q100_EPOCH l:l:1774585:LCDM100_EPOCH)
@@ -57,4 +57,5 @@ env -u LD_LIBRARY_PATH PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan
 sha256sum --strict --status -c inputs.sha256
 sha256sum bands.csv summary.json inputs.sha256 job.sbatch revision.txt > artifacts.sha256
 if [[ -f cross.csv ]];then sha256sum cross.csv shells.csv >> artifacts.sha256;fi
+if [[ -f projection.csv ]];then sha256sum projection.csv >> artifacts.sha256;fi
 echo GAS_SPECTRA_VERIFIED > COMPLETE
