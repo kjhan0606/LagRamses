@@ -83,29 +83,44 @@ def control():
     return dict(control=True)
 
 
-def run(control_only):
+def run(control_only, field="gravity"):
+    assert field in ("gravity", "velocity")
     data=[]
     info={}
     for branch in ('q','n' if control_only else 'l'):
         path=Path(branch,'output_00001/data_00001.h5')
-        f,m,x,a=load_leaves('q' if branch=='n' else branch,path)
+        f,m,x,a=load_leaves('q' if branch=='n' else branch,path,field=field)
         with h5py.File(path) as h:
             def attr(k):
                 return np.asarray(h['header'].attrs[k]).item()
             units=physical_units(path,a,attr('boxlen_ini'),attr('h0'),attr('omega_m'))
-        f *= units.box_kpc*M_PER_KPC/units.time_seconds**2
+        f *= units.box_kpc*M_PER_KPC/units.time_seconds
+        if field == 'gravity':
+            f /= units.time_seconds
+        else:
+            f /= 1000  # km/s
         data.append((f,m,x))
         info[branch]=dict(aexp=a,dx_kpc=units.box_kpc/16384,tagged=int(m.sum()),origin=x.tolist())
     np.testing.assert_allclose(info['q']['dx_kpc'],info[branch]['dx_kpc'],rtol=1e-8,atol=0)
     q,l,d=align(*data)
     info['common_cells']={str(k):int((d>=k).sum()) for k in (1,3,6)}
-    info['increments_ms2']={str(s):measure(q,l,d,s,"baryonic_newton" if control_only else "lcdm") for s in (1,4,16)}
+    info['increments_ms2' if field == 'gravity' else 'increments_kms']={str(s):measure(q,l,d,s,"baryonic_newton" if control_only else "lcdm") for s in (1,4,16)}
     return info
 
 
 def dispatch(mode, runner=run):
     if mode == 'test':
         return control()
+    if mode == "reference":
+        gravity = runner(False)
+        velocity = runner(False, "velocity")
+        for key in ("q", "l", "common_cells"):
+            assert gravity[key] == velocity[key]
+        for sep, cuts in gravity["increments_ms2"].items():
+            for cut, row in cuts.items():
+                assert row["pairs"] == velocity["increments_kms"][sep][cut]["pairs"]
+        gravity["increments_kms"] = velocity["increments_kms"]
+        return gravity
     if mode not in ('pair','newton'):
         raise ValueError(mode)
     return runner(mode == 'newton')

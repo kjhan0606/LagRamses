@@ -1,0 +1,23 @@
+{
+  "l": {
+    "a": 0.01000222816632185,
+    "leaves": 49970817,
+    "verified_fields": 77,
+    "gas_mass": 0.156513330720815,
+    "remote": 9044,
+    "subfaces": 1039680,
+    "max_scaled_error": 1.361409549717526e-15,
+    "changed_evaluations": 0
+  },
+  "q": {
+    "a": 0.01000222816632185,
+    "leaves": 47607589,
+    "verified_fields": 35,
+    "gas_mass": 1.0000000242625,
+    "remote": 2136,
+    "subfaces": 973320,
+    "max_scaled_error": 1.2517435541060027e-15,
+    "changed_evaluations": 0
+  },
+  "scope": "One initial step. Mesh populations differ. Flux accounting does not validate force accuracy or evolved feedback."
+}
