@@ -47,12 +47,18 @@ def flux(data, centre, step, radius, h, marker):
     cell = h[3]*h[7]
     mass = density.sum()*CRITICAL_DENSITY_H1*(h[10]/100)**2*h[11]*h[3]**3
     rate = sums[0]/len(index)*365.25*86400*1e6/(cell*M_PER_KPC)
-    return float(mass), float(rate)
+    # Use physical kpc and peculiar km/s. Offsets relative to the aperture
+    # centre exclude a large arbitrary origin from the angular momentum.
+    x = (index-centre+.5-step/2) * (cell*1000)
+    dx = x-np.average(x, axis=0, weights=density)
+    j = np.average(np.cross(dx, velocity-bulk), axis=0, weights=density)
+    assert np.isfinite(j).all()
+    return float(mass), float(rate), j
 
 
 report = []
 for model in "ql":
-    for level in (0,8,9,10):
+    for level in [0, *sorted(map(int, registration["levels"]))]:
         root = zoom/"parent" if level==0 else zoom
         folder = root/model/f"ics/level_{max(level,8):03d}"
         gas = []
@@ -64,13 +70,25 @@ for model in "ql":
         step = 2**(max(8,level)-8)
         start = ((target+(shift if level else 0))%256)*step - np.rint(np.array(h[4:7])/h[3]).astype(int)
         for radius in (2,4):
-            mass, rate = flux(data, start, step, radius, h, marker)
+            mass, rate, j = flux(data, start, step, radius, h, marker)
             ref = reference[radius]
             initial = [float(ref[f"gas_{model}_msun"]), float(ref[f"rate_{model}_per_myr"])]
             if not level:
                 np.testing.assert_allclose([mass,rate], initial, rtol=2e-7, atol=0)
             report.append(dict(model=model, level=level or "parent", radius=radius,
                                mass_msun=mass, mean_contrast_rate_per_myr=rate,
-                               ratio_to_parent=rate/initial[1]))
+                               ratio_to_parent=rate/initial[1], j_kpc_kms=j.tolist(),
+                               j_norm=float(np.linalg.norm(j))))
         del data, gas
+if Path("prior.json").exists():
+    before = json.loads(Path("prior.json").read_text())
+    old = {(x["model"],x["level"],x["radius"]):x for x in before}
+    assert len(old)==16 and len(report)==28
+    for entry in report:
+        match = old.pop((entry["model"],entry["level"],entry["radius"]),None)
+        if match is not None:
+            entry["rate_over_shallow"] = entry["mean_contrast_rate_per_myr"]/match["mean_contrast_rate_per_myr"]
+            if entry["level"] == "parent":
+                np.testing.assert_allclose(entry["rate_over_shallow"],1,rtol=0,atol=1e-12)
+    assert not old
 print(json.dumps(report, indent=2, allow_nan=False))
