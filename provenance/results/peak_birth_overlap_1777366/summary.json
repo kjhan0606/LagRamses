@@ -1,0 +1,12 @@
+{
+  "q_cells": 3,
+  "lcdm_cells": 7,
+  "shared_in_L14_units": 1.5,
+  "q_partial_cells": 1,
+  "lcdm_in_L14_units": 2.625,
+  "volume_jaccard": 0.36363636363636365,
+  "q_volume_fraction": 0.5,
+  "lcdm_volume_fraction": 0.5714285714285714,
+  "q_mass_fraction": 0.2857142857142857,
+  "lcdm_mass_fraction": 0.6896551724137931
+}
