@@ -29,7 +29,7 @@ def align(q,l):
     return a,b,np.minimum(da,db)
 
 
-def measure(a,b,d,sep):
+def measure(a,b,d,sep,reference='lcdm'):
     # Include both endpoints and every cell between them. At even filter
     # size scipy centres the window on its right middle entry.
     totals = np.zeros((3,4))
@@ -59,7 +59,7 @@ def measure(a,b,d,sep):
     for k,(count,qq,ll,ql) in zip((1,3,6),totals):
         assert count>0 and min(qq,ll)>0
         out[str(k)] = dict(pairs=int(count),q_rms=float(np.sqrt(qq/count)),
-            lcdm_rms=float(np.sqrt(ll/count)),ratio=float(np.sqrt(qq/ll)),
+            reference_rms=float(np.sqrt(ll/count)),reference=reference,ratio=float(np.sqrt(qq/ll)),
             cosine=float(ql/np.sqrt(qq*ll)))
     return out
 
@@ -79,16 +79,16 @@ def control():
                 t = np.moveaxis(d,axis,0)
                 expected += np.logical_and.reduce([t[j:j+len(t)-s]>=int(k) for j in range(s+1)]).sum()
             assert expected==row['pairs']
-            np.testing.assert_allclose([row['q_rms'],row['lcdm_rms'],row['ratio'],row['cosine']],[2*s,s,2,1])
+            np.testing.assert_allclose([row['q_rms'],row['reference_rms'],row['ratio'],row['cosine']],[2*s,s,2,1])
     return dict(control=True)
 
 
-def run():
+def run(control_only):
     data=[]
     info={}
-    for branch in ('q','l'):
+    for branch in ('q','n' if control_only else 'l'):
         path=Path(branch,'output_00001/data_00001.h5')
-        f,m,x,a=load_leaves(branch,path)
+        f,m,x,a=load_leaves('q' if branch=='n' else branch,path)
         with h5py.File(path) as h:
             def attr(k):
                 return np.asarray(h['header'].attrs[k]).item()
@@ -96,15 +96,15 @@ def run():
         f *= units.box_kpc*M_PER_KPC/units.time_seconds**2
         data.append((f,m,x))
         info[branch]=dict(aexp=a,dx_kpc=units.box_kpc/16384,tagged=int(m.sum()),origin=x.tolist())
-    np.testing.assert_allclose(info['q']['dx_kpc'],info['l']['dx_kpc'],rtol=1e-8,atol=0)
+    np.testing.assert_allclose(info['q']['dx_kpc'],info[branch]['dx_kpc'],rtol=1e-8,atol=0)
     q,l,d=align(*data)
     info['common_cells']={str(k):int((d>=k).sum()) for k in (1,3,6)}
-    info['increments_ms2']={str(s):measure(q,l,d,s) for s in (1,4,16)}
+    info['increments_ms2']={str(s):measure(q,l,d,s,"baryonic_newton" if control_only else "lcdm") for s in (1,4,16)}
     return info
 
 
-assert sys.argv[1] in ('test','pair')
+assert sys.argv[1] in ('test','pair','newton')
 result=control()
 if sys.argv[1]=='pair':
-    result=run()
+    result=run(sys.argv[1]=='newton')
 print(json.dumps(result,indent=2,allow_nan=False))
