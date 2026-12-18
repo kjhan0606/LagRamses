@@ -38,3 +38,10 @@ old=np.stack(disc_plane_force_components(field,rk,{'unit_length_cm':box*KPC_CM})
 new=sample_warp(field,rk,box,scale,0.,1.)
 np.testing.assert_allclose(new,old,rtol=1e-12,atol=1e-12)
 print('PASS: zero-warp samples reproduce the established planar interpolator')
+# The exact integrated exponential profile reproduces the original vertical stencil.
+rho=np.zeros((n,n,n))
+add_disc(rho,plane,.3,box,scale,0.,1.)
+z=np.abs(np.arange(n)-(n-1)/2)-.5
+w=.5*np.exp(-z*(box/n)/.3)*(-np.expm1(-(box/n)/.3))
+np.testing.assert_allclose(rho,plane[:,:,None]*w,rtol=1e-11,atol=3e-15)
+print('PASS: zero-warp density matches the established exponential vertical stencil')
