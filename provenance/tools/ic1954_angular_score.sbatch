@@ -33,8 +33,14 @@ esac
 echo "${3:-1776722}" > bank.txt
 case $2 in
     full)
-        source=$base/analysis/ic1954_blind_1776734
-        cmp "$source/revision.txt" <(git -C "$repo" rev-parse 9cd71dc0)
+        case ${IC1954_SOURCE_JOB:-1776734} in
+            1776734) parent_rev=9cd71dc0 ;;
+            1777113) parent_rev=ac89219d ;;
+            *) exit 2 ;;
+        esac
+        source=$base/analysis/ic1954_blind_${IC1954_SOURCE_JOB:-1776734}
+        cmp "$source/revision.txt" <(git -C "$repo" rev-parse "$parent_rev")
+        echo "$source" > source.txt
         (cd "$source";grep -Fxq angular mode.txt;grep -Fxq IC1954_BLIND_PREDICTIONS_COMPLETE COMPLETE;sha256sum --strict --status -c artifacts.sha256)
         cp "$source/predictions/radial_samples.csv" fine.csv ;;
     prior) ;;
@@ -43,5 +49,6 @@ esac
 sha256sum score.py *.json *.csv margins.tsv > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -IsB score.py "$2"
-sha256sum job.sbatch bank.txt revision.txt mode.txt inputs.sha256 score.py scores.tsv > artifacts.sha256
+test -f source.txt || echo archived > source.txt
+sha256sum source.txt job.sbatch bank.txt revision.txt mode.txt inputs.sha256 score.py scores.tsv > artifacts.sha256
 echo ANGULAR_TRANSFER_VERIFIED > COMPLETE

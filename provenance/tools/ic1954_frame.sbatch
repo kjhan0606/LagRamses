@@ -22,7 +22,14 @@ git -C "$repo" show "54a199c0:provenance/results/ic1954_spatial_1765752_1765764/
 case "$2" in
     prior) ;;
     full)
-        source=$base/ic1954_blind_1776734
+        case ${IC1954_SOURCE_JOB:-1776734} in
+            1776734) parent_rev=9cd71dc0 ;;
+            1777113) parent_rev=ac89219d ;;
+            *) exit 2 ;;
+        esac
+        source=$base/ic1954_blind_${IC1954_SOURCE_JOB:-1776734}
+        cmp "$source/revision.txt" <(git -C "$repo" rev-parse "$parent_rev")
+        echo "$source" > source.txt
         (cd "$source";grep -Fxq angular mode.txt;grep -Fxq IC1954_BLIND_PREDICTIONS_COMPLETE COMPLETE;sha256sum --strict --status -c artifacts.sha256)
         cp "$source/predictions/signed_forces.csv" fine.csv
         cp "$source/predictions/radial_samples.csv" rays.csv ;;
@@ -31,5 +38,6 @@ esac
 sha256sum *.py *.csv > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -IsB frame.py "$2" > summary.json
-sha256sum job.sbatch revision.txt inputs.sha256 mode.txt summary.json > artifacts.sha256
+test -f source.txt || echo archived > source.txt
+sha256sum source.txt job.sbatch revision.txt inputs.sha256 mode.txt summary.json > artifacts.sha256
 echo FRAME_MATCH_VERIFIED > COMPLETE
