@@ -8,6 +8,7 @@ import struct
 import sys
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 from lcdm_g434_music_replay import open_field, read_plane
 
@@ -25,15 +26,24 @@ def prepare(q, lcdm):
     np.testing.assert_allclose(meta["sigma8_z0"], original["sigma8_z0"], rtol=1e-4)
     old = np.loadtxt(lcdm / "200/transfer_z99.dat")
     new = np.loadtxt("transfer_z99.dat")
-    # Compare common CAMB nodes only, without extrapolating either transfer.
-    _, i, j = np.intersect1d(old[:, 0], new[:, 0], return_indices=True)
-    if len(i) < 0.9 * len(old):
-        raise ValueError("Too few common transfer nodes")
+    # Changing kmax shifts CAMB's logarithmic sampling. Interpolate signed
+    # transfer amplitudes in log k only for this diagnostic, never for MUSIC.
+    for table in (old, new):
+        if table.shape[1] != 13 or not np.isfinite(table).all() or np.any(np.diff(table[:,0]) <= 0):
+            raise ValueError("Malformed transfer table")
+    k = old[:, 0]
+    if k.min() < new[0,0] or k.max() > new[-1,0]:
+        raise ValueError("Extended transfer does not span the original table")
+    sampled = PchipInterpolator(np.log(new[:,0]), new[:,1:], extrapolate=False)(np.log(k))
     differences = {}
     for col, name in [(1, "cdm"), (2, "baryon"), (10, "vcdm"), (11, "vbaryon")]:
-        differences[name] = float(np.linalg.norm(old[i, col]-new[j, col])/np.linalg.norm(old[i, col]))
+        differences[name] = {}
+        for label, mask in [("all", k>0), ("box", k>=2*np.pi/25), ("fine", k>=100)]:
+            ref = old[mask, col]
+            differences[name][label] = float(np.linalg.norm(ref-sampled[mask,col-1])/np.linalg.norm(ref))
     Path("transfer_check.json").write_text(json.dumps(dict(
-        corner_h_Mpc=corner, common_nodes=len(i), relative_l2=differences), indent=2, allow_nan=False)+"\n")
+        corner_h_Mpc=corner, overlap_nodes=len(k), identical_nodes=len(np.intersect1d(k,new[:,0])),
+        relative_l2=differences), indent=2, allow_nan=False)+"\n")
     config = ConfigParser(interpolation=None)
     config.optionxform = str
     config.read(q / "zoom/g434/music.conf")

@@ -42,7 +42,19 @@ sha256sum revision.txt job.sbatch *.py output_policy.txt phase_anchor.bin "$musi
 py=/home/kjhan/miniconda3/bin/python3
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 export RAR_CAMB_OUTPUT="$root" RAR_CAMB_SAMPLING=200 RAR_CAMB_REDSHIFT=99 RAR_CAMB_KMAX_MPC=1280
-srun -n1 -c4 env -u LD_LIBRARY_PATH "$py" -B lcdm_g205_z99_highk_camb.py > camb.log
+case ${2:-fresh} in
+    fresh) srun -n1 -c4 env -u LD_LIBRARY_PATH "$py" -B lcdm_g205_z99_highk_camb.py > camb.log ;;
+    1772665)
+        parent=$base/initial_conditions/lcdm_peak_l13_ic_1772665
+        (cd "$parent"; sha256sum --strict --status -c inputs.sha256)
+        cmp lcdm_g205_z99_highk_camb.py "$parent/lcdm_g205_z99_highk_camb.py"
+        cp "$parent"/{settings.json,camb.log,transfer_z99.dat} .
+        echo 'e8311651501f110b0bde45b2aab9dfb6c0de795e50cb5ff54a4c459b52b6cb50  settings.json
+a3ef00c3890eba8ee798ce15c45be31d9cd1e240e72cf6a0b5c2725af109aee7  transfer_z99.dat' | sha256sum --strict --status -c -
+        cmp camb.log settings.json
+        sha256sum "$parent/inputs.sha256" >> inputs.sha256 ;;
+    *) exit 2 ;;
+esac
 env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_l13_ic.py prepare "$q" "$l"
 export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1
 export I_MPI_FABRICS=shm I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
