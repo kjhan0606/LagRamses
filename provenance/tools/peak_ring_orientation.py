@@ -26,7 +26,9 @@ def response(raw,half):
 for root in sorted(Path('.').glob('bank_*')):
     old=json.loads((root/'summary.json').read_text())
     ref=old['isolated']['gap_dex']
-    for level in (root/'levels.txt').read_text().split():
+    levels=sorted(k for k in old if k.isdigit())
+    assert levels==(['22'] if root.name=='bank_1776892' else ['19','20','21'])
+    for level in levels:
         fields={}
         for mesh in ('wide','edge'):
             planes=[root/f'{mesh}_{source}/plane{level}.txt' for source in ('smooth','ring')]
