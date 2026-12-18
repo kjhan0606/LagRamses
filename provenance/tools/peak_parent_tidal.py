@@ -1,24 +1,38 @@
-"""Periodic initial gas-only force and its spatial variation at six fixed sites."""
+"""Periodic gas-only force and its spatial variation at six fixed sites."""
 import csv
 import json
 from pathlib import Path
 
 import numpy as np
 from scipy.fft import irfftn, rfftn
-from qumond_peak_zoom_registration import cube
+import sys
 
 N = 256
-data, h = cube(Path("ic_deltab"))
-a = .01
-om = h[8]
+branch = sys.argv[1] if len(sys.argv)>1 else "initial"
+if branch == "initial":
+    from qumond_peak_zoom_registration import cube
+    data,h = cube(Path("ic_deltab"))
+    a,om,h0,box,mass = .01,h[8],h[10],N*h[3],1.
+    np.testing.assert_allclose(h[7:], [a,.0493017,.9506983,67.36,.0493017], rtol=2e-6)
+    np.testing.assert_allclose(h[3:7], [100/.6736/N,0,0,0], rtol=2e-6)
+else:
+    from g434_matched_density import snapshot_density
+    assert branch in ("q","n")
+    report = json.loads(Path("epoch.json").read_text())
+    delta,meta = snapshot_density(Path("data.h5"))
+    assert meta==report["saved"] and report["steps"]==621
+    assert not report["stars"] and not report["sinks"]
+    np.testing.assert_allclose(delta[tuple(np.array(report["sites_xyz"]).T)],report["final"]["contrast"],atol=1e-14)
+    data = delta.T
+    a,om,h0,mass = (meta[k] for k in ("aexp","omega_m","h0","gas_mass_code"))
+    box = meta["boxlen_ini"]/(h0/100)
+    np.testing.assert_allclose([a,om,h0,box],[.02000715729523397,.0493017,67.36,100/.6736],rtol=2e-6)
 # Match the cuRamses unit conversion in the pilot executable.
 mpc = 3.08e24
-time = a**2 * mpc / (h[10]*1e5)
-length = a * N * h[3] * mpc
+time = a**2 * mpc / (h0*1e5)
+length = a * box * mpc
 a0 = 1.2e-8 * time**2 / length
 assert data.shape == (N,)*3 and np.isfinite(data).all() and data.min() > -1
-np.testing.assert_allclose(h[7:], [a,.0493017,.9506983,67.36,.0493017], rtol=2e-6)
-np.testing.assert_allclose(h[3:7], [100/.6736/N,0,0,0], rtol=2e-6)
 k = -4*N**2*np.sin(np.pi*np.arange(N)/N)**2
 lap = k[:,None,None] + k[None,:,None] + k[None,None,:N//2+1]
 lap[0,0,0] = 1
@@ -33,7 +47,7 @@ def solve(source):
     g = np.array([(np.roll(p,1,i)-np.roll(p,-1,i))*(N/2) for i in range(3)])
     return p,g,err
 
-rhs = 1.5*om*a*(data.astype(float)-data.mean(dtype=float))
+rhs = 1.5*om*a*mass*(data.astype(float)-data.mean(dtype=float))
 pn,gn,en = solve(rhs)
 extra = np.zeros_like(rhs)
 for i in range(3):
@@ -49,6 +63,12 @@ def rms(g):
     return np.sqrt(np.sum(g*g,axis=0).mean())
 
 result = dict(newton=rms(gn),qumond=rms(gq),ratio=rms(gq)/rms(gn),residuals=[en,eq],a0_code=a0)
+if branch != "initial":
+    key = "qumond" if branch=="q" else "newton"
+    result.update(source=branch,aexp=a,logged=report["final_rms_force"],
+                  relative_error=result[key]/report["final_rms_force"]-1)
+    print(json.dumps(result),file=sys.stderr)
+    assert abs(result["relative_error"]) < 1e-6
 with open("pilot.tsv") as f:
     sites = list(csv.DictReader(f,delimiter="\t"))
 assert len(set(s["sample_signs"] for s in sites))==6
