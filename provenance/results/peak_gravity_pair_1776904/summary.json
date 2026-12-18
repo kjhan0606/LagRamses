@@ -1,0 +1,60 @@
+{
+  "a": 0.020007157295234255,
+  "cell_kpc": 11.580931884709402,
+  "8": {
+    "common": 343,
+    "radius_kpc": 92.64745507767522,
+    "positive": 108,
+    "matched": 5,
+    "gas_sign_disagreement": 156,
+    "lcdm": {
+      "positive_gas": 164,
+      "positive_total": 161,
+      "alternative_flips": 7
+    },
+    "qumond": {
+      "positive_gas": 220,
+      "positive_total": 231,
+      "alternative_flips": 0
+    },
+    "total_log_ratio_p10_p50_p90": [
+      -0.2510746819764081,
+      -0.08509319069954809,
+      0.12154742557389978
+    ],
+    "alternative_p10_p50_p90": [
+      -0.35792725252661906,
+      -0.13011657675029462,
+      0.23928134247350827
+    ],
+    "direction_changes": 1
+  },
+  "16": {
+    "common": 343,
+    "radius_kpc": 185.29491015535044,
+    "positive": 109,
+    "matched": 6,
+    "gas_sign_disagreement": 166,
+    "lcdm": {
+      "positive_gas": 170,
+      "positive_total": 169,
+      "alternative_flips": 1
+    },
+    "qumond": {
+      "positive_gas": 218,
+      "positive_total": 230,
+      "alternative_flips": 0
+    },
+    "total_log_ratio_p10_p50_p90": [
+      -0.1275287373334114,
+      -0.03809992856109462,
+      0.02858320510940557
+    ],
+    "alternative_p10_p50_p90": [
+      -0.14082349140606754,
+      -0.09743724718774921,
+      0.0036910054601830763
+    ],
+    "direction_changes": 2
+  }
+}
