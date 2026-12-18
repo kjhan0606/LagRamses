@@ -1,0 +1,31 @@
+{
+  "off": {
+    "aexp": 0.020005054241345938,
+    "leaf_count": 512,
+    "volume": 1.0,
+    "force_squared": 1.6421341975374944e-08,
+    "coarse_force_squared": 1.6421341975374944e-08,
+    "subcell_force_squared": 0.0,
+    "force_estimator": -8.686345649107577e-07,
+    "saved_epot_old": -8.687077274562798e-07,
+    "estimator_difference_over_saved": 8.421997780120391e-05
+  },
+  "on": {
+    "aexp": 0.020005054241345938,
+    "leaf_count": 5979,
+    "volume": 1.0,
+    "force_squared": 2.7216762004024546e-08,
+    "coarse_force_squared": 1.8199913425665502e-08,
+    "subcell_force_squared": 9.016848578359043e-09,
+    "force_estimator": -1.4396765049468927e-06,
+    "saved_epot_old": -1.4397977646826748e-06,
+    "estimator_difference_over_saved": 8.421997780280017e-05
+  },
+  "relative_common_grid_l2": 0.2627350919195667,
+  "relative_common_grid_linf": 0.3840543796110385,
+  "relative_fourier_bands": {
+    "1_to_2": 0.09499560793784617,
+    "2_to_4": 1.0905099109706664
+  },
+  "scope": "Evolved small fixture at one snapshot. No same-source isolation or convergence claim."
+}
