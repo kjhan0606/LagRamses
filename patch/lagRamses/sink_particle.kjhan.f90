@@ -81,6 +81,12 @@ subroutine create_sink
   endif
 
   if(verbose)write(*,*)' Entering create_sink'
+  ! After a completed coarse step merge_tree_fine has gathered the
+  ! live lists to levelmin. Include reception grids before exchange.
+  if(tree_append_experiment.and.nstep_coarse>0)then
+     call get_environment_variable('RAR_BASE_TREE_AUDIT',tree_env,status=tree_status)
+     if(tree_status==0.and.trim(tree_env)=='1')call rar_sink_tree_audit('base')
+  endif
   ! Remove particles to finer levels
   t_stage=omp_get_wtime()
   do ilevel=levelmin,nlevelmax
@@ -8448,6 +8454,7 @@ subroutine rar_sink_tree_audit(stage)
   endif
   if(stage=='before')sequence=sequence+1
   write(filename,'(a,i8.8,a)') 'sink_tree_audit_rank',myid,'.txt'
+  if(stage=='base')write(filename,'(a,i8.8,a)') 'base_tree_audit_rank',myid,'.txt'
   open(newunit=unit,file=trim(filename),status='unknown',position='append',action='write',iostat=status)
   if(status/=0)then
 #ifndef WITHOUTMPI
@@ -8467,6 +8474,7 @@ subroutine rar_sink_tree_audit(stage)
      ! merge_tree_fine has gathered live particles to level 1 but leaves
      ! stale child heads until the subsequent rebuilding reset.
      if(stage=='before'.and.lev>1)cycle
+     if(stage=='base'.and.lev/=levelmin)cycle
      dx=0.5d0**lev
      do cpu=1,ncpu
         grid=headl(cpu,lev)
@@ -8532,6 +8540,7 @@ subroutine rar_sink_tree_audit(stage)
                     inventory(1)=inventory(1)+mp(part)
                     inventory(2:4)=inventory(2:4)+mp(part)*vp(part,1:3)
                     inventory(5:7)=inventory(5:7)+mp(part)*modulo(xp(part,1:3),boxlen)
+                    if(stage=='base'.and.cpu/=myid)remote=remote+1
                     if(stage=='after')then
                        if(lev<levelmin)below=below+1
                        if(cpu/=myid)remote=remote+1
