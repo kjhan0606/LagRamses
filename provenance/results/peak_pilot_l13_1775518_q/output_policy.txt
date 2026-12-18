@@ -1,0 +1,1 @@
+L13 q reader plus first hydro step, /gpfs/kjhan/RAR_QUMOND/runs/peak_pilot_l13_1775518_q/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No snapshots or backups. budget=8589934592 free=184436884766720

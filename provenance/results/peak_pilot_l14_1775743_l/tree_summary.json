@@ -1,0 +1,863 @@
+{
+  "records": [
+    {
+      "sequence": 1,
+      "stage": "after",
+      "count": 49970817,
+      "fingerprint": [
+        1764634556,
+        1294571415
+      ],
+      "minimum_rank_count": 5845001,
+      "maximum_rank_count": 6738900,
+      "categories": {
+        "cdm": 49970817,
+        "star": 0,
+        "sink_cloud": 0
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 17,
+        "wrong_leaf_map": 17,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8434866693746792,
+      "momentum": [
+        2.7596239200119635e-11,
+        -3.6368106623039926e-11,
+        -6.35452996380785e-12
+      ],
+      "periodic_position_moment": [
+        0.42174705554958003,
+        0.4217433339561489,
+        0.42174328424698726
+      ],
+      "domain_mismatch_details": [
+        {
+          "rank": 1,
+          "particle_id": 5885527,
+          "level": 14,
+          "point_owner": 2,
+          "cell_map": 2,
+          "cell_centre_owner": 2,
+          "position": [
+            0.49673473864095286,
+            0.49400279187830165,
+            0.5029394200537354
+          ],
+          "centre": [
+            0.496734619140625,
+            0.493988037109375,
+            0.502960205078125
+          ],
+          "grid_map": 1
+        },
+        {
+          "rank": 1,
+          "particle_id": 5885640,
+          "level": 14,
+          "point_owner": 2,
+          "cell_map": 2,
+          "cell_centre_owner": 2,
+          "position": [
+            0.4967349653597921,
+            0.493998695834307,
+            0.5029976324585732
+          ],
+          "centre": [
+            0.496734619140625,
+            0.493988037109375,
+            0.503021240234375
+          ],
+          "grid_map": 1
+        },
+        {
+          "rank": 4,
+          "particle_id": 17684659,
+          "level": 14,
+          "point_owner": 3,
+          "cell_map": 3,
+          "cell_centre_owner": 3,
+          "position": [
+            0.499432583223097,
+            0.5007930454448797,
+            0.4952858859614935
+          ],
+          "centre": [
+            0.499420166015625,
+            0.500762939453125,
+            0.495269775390625
+          ],
+          "grid_map": 4
+        },
+        {
+          "rank": 5,
+          "particle_id": 23626841,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5075012236484326,
+            0.504926718887873,
+            0.49943933931899664
+          ],
+          "centre": [
+            0.507476806640625,
+            0.504913330078125,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23627059,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.507561367820017,
+            0.5049278250080533,
+            0.49943993285160104
+          ],
+          "centre": [
+            0.507537841796875,
+            0.504913330078125,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23627181,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5075614528323058,
+            0.5049259778170381,
+            0.4995075890874432
+          ],
+          "centre": [
+            0.507537841796875,
+            0.504913330078125,
+            0.499481201171875
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23637310,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5075023678073194,
+            0.5049868006899487,
+            0.4994403380787844
+          ],
+          "centre": [
+            0.507476806640625,
+            0.504974365234375,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23637533,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5075629612547345,
+            0.504989093344193,
+            0.4994379463005316
+          ],
+          "centre": [
+            0.507537841796875,
+            0.504974365234375,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 6,
+          "particle_id": 29388163,
+          "level": 14,
+          "point_owner": 5,
+          "cell_map": 5,
+          "cell_centre_owner": 5,
+          "position": [
+            0.5050623765273485,
+            0.5085990240913816,
+            0.5046524190693162
+          ],
+          "centre": [
+            0.505035400390625,
+            0.508575439453125,
+            0.504669189453125
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 29388342,
+          "level": 14,
+          "point_owner": 5,
+          "cell_map": 5,
+          "cell_centre_owner": 5,
+          "position": [
+            0.5051205216441303,
+            0.5085976642440073,
+            0.5046541517367586
+          ],
+          "centre": [
+            0.505096435546875,
+            0.508575439453125,
+            0.504669189453125
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 29388442,
+          "level": 14,
+          "point_owner": 5,
+          "cell_map": 5,
+          "cell_centre_owner": 5,
+          "position": [
+            0.5051252593984827,
+            0.5085956473485567,
+            0.5047107904974837
+          ],
+          "centre": [
+            0.505096435546875,
+            0.508575439453125,
+            0.504730224609375
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928381,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023261058959179,
+            0.5013914711016696,
+            0.5130801919440273
+          ],
+          "centre": [
+            0.502349853515625,
+            0.501373291015625,
+            0.513092041015625
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928408,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023906891001388,
+            0.5013872077397536,
+            0.5130773839191534
+          ],
+          "centre": [
+            0.502410888671875,
+            0.501373291015625,
+            0.513092041015625
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928435,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023218398273457,
+            0.501459842605982,
+            0.5130796698213089
+          ],
+          "centre": [
+            0.502349853515625,
+            0.501434326171875,
+            0.513092041015625
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928462,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023880921362434,
+            0.5014572995132767,
+            0.5130762351036537
+          ],
+          "centre": [
+            0.502410888671875,
+            0.501434326171875,
+            0.513092041015625
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928489,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023242080642376,
+            0.5013902409409638,
+            0.5131420347315725
+          ],
+          "centre": [
+            0.502349853515625,
+            0.501373291015625,
+            0.513153076171875
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 8,
+          "particle_id": 46490159,
+          "level": 8,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.9620164998341352,
+            0.353243954537902,
+            0.7990257961500902
+          ],
+          "centre": [
+            0.962890625,
+            0.353515625,
+            0.798828125
+          ],
+          "grid_map": 8
+        }
+      ]
+    },
+    {
+      "sequence": 1,
+      "stage": "before",
+      "count": 49970817,
+      "fingerprint": [
+        1764634556,
+        1294571415
+      ],
+      "minimum_rank_count": 5845001,
+      "maximum_rank_count": 6738900,
+      "categories": {
+        "cdm": 49970817,
+        "star": 0,
+        "sink_cloud": 0
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8434866693294077,
+      "momentum": [
+        2.7596239152919045e-11,
+        -3.636810656637703e-11,
+        -6.354529888733015e-12
+      ],
+      "periodic_position_moment": [
+        0.42174705554958014,
+        0.4217433339561929,
+        0.4217432842469473
+      ]
+    },
+    {
+      "sequence": 2,
+      "stage": "after",
+      "count": 49970817,
+      "fingerprint": [
+        605088773,
+        1207996564
+      ],
+      "minimum_rank_count": 5839633,
+      "maximum_rank_count": 6745861,
+      "categories": {
+        "cdm": 49970817,
+        "star": 0,
+        "sink_cloud": 0
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 20,
+        "wrong_leaf_map": 20,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8434866693746914,
+      "momentum": [
+        2.808668577987177e-11,
+        -3.642752397368716e-11,
+        -5.005790861515927e-12
+      ],
+      "periodic_position_moment": [
+        0.42174831245112476,
+        0.42174333394511315,
+        0.42174318369405306
+      ],
+      "domain_mismatch_details": [
+        {
+          "rank": 1,
+          "particle_id": 5885527,
+          "level": 14,
+          "point_owner": 2,
+          "cell_map": 2,
+          "cell_centre_owner": 2,
+          "position": [
+            0.49674380457678313,
+            0.494000014192173,
+            0.502937077373591
+          ],
+          "centre": [
+            0.496734619140625,
+            0.493988037109375,
+            0.502960205078125
+          ],
+          "grid_map": 1
+        },
+        {
+          "rank": 1,
+          "particle_id": 5885640,
+          "level": 14,
+          "point_owner": 2,
+          "cell_map": 2,
+          "cell_centre_owner": 2,
+          "position": [
+            0.4967440354643048,
+            0.49399585205001106,
+            0.5029952446648797
+          ],
+          "centre": [
+            0.496734619140625,
+            0.493988037109375,
+            0.503021240234375
+          ],
+          "grid_map": 1
+        },
+        {
+          "rank": 4,
+          "particle_id": 17684659,
+          "level": 14,
+          "point_owner": 3,
+          "cell_map": 3,
+          "cell_centre_owner": 3,
+          "position": [
+            0.4994388756474815,
+            0.5007885376080282,
+            0.4952871073325446
+          ],
+          "centre": [
+            0.499420166015625,
+            0.500762939453125,
+            0.495269775390625
+          ],
+          "grid_map": 4
+        },
+        {
+          "rank": 5,
+          "particle_id": 23626809,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5074474142507622,
+            0.5049177427364493,
+            0.49944242112439985
+          ],
+          "centre": [
+            0.507476806640625,
+            0.504913330078125,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23637278,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5074503362292083,
+            0.5049787178169646,
+            0.4994440216576458
+          ],
+          "centre": [
+            0.507476806640625,
+            0.504974365234375,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23626841,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5075067115206722,
+            0.5049199573706826,
+            0.49943962051539176
+          ],
+          "centre": [
+            0.507476806640625,
+            0.504913330078125,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23627059,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5075668408504139,
+            0.5049210818922357,
+            0.4994402230185261
+          ],
+          "centre": [
+            0.507537841796875,
+            0.504913330078125,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23627181,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5075669267141473,
+            0.5049192049507817,
+            0.49950798619009146
+          ],
+          "centre": [
+            0.507537841796875,
+            0.504913330078125,
+            0.499481201171875
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 5,
+          "particle_id": 23637310,
+          "level": 14,
+          "point_owner": 4,
+          "cell_map": 4,
+          "cell_centre_owner": 4,
+          "position": [
+            0.5075078745846205,
+            0.5049800239712616,
+            0.4994406351818298
+          ],
+          "centre": [
+            0.507537841796875,
+            0.504974365234375,
+            0.499420166015625
+          ],
+          "grid_map": 5
+        },
+        {
+          "rank": 6,
+          "particle_id": 29388163,
+          "level": 14,
+          "point_owner": 5,
+          "cell_map": 5,
+          "cell_centre_owner": 5,
+          "position": [
+            0.5050679060153163,
+            0.5085904474142001,
+            0.5046481590645737
+          ],
+          "centre": [
+            0.505096435546875,
+            0.508575439453125,
+            0.504669189453125
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 29388271,
+          "level": 14,
+          "point_owner": 5,
+          "cell_map": 5,
+          "cell_centre_owner": 5,
+          "position": [
+            0.5050693581216011,
+            0.5085888248279485,
+            0.5047025507519437
+          ],
+          "centre": [
+            0.505096435546875,
+            0.508575439453125,
+            0.504730224609375
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 29388342,
+          "level": 14,
+          "point_owner": 5,
+          "cell_map": 5,
+          "cell_centre_owner": 5,
+          "position": [
+            0.5051260046532466,
+            0.5085890659898177,
+            0.5046499199614682
+          ],
+          "centre": [
+            0.505096435546875,
+            0.508575439453125,
+            0.504669189453125
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 29388136,
+          "level": 14,
+          "point_owner": 5,
+          "cell_map": 5,
+          "cell_centre_owner": 5,
+          "position": [
+            0.5050101602334716,
+            0.5085902766276742,
+            0.5046479045997841
+          ],
+          "centre": [
+            0.505035400390625,
+            0.508575439453125,
+            0.504669189453125
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 29389007,
+          "level": 14,
+          "point_owner": 5,
+          "cell_map": 5,
+          "cell_centre_owner": 5,
+          "position": [
+            0.5050717831350322,
+            0.5085873183906572,
+            0.5047585696328212
+          ],
+          "centre": [
+            0.505096435546875,
+            0.508575439453125,
+            0.504730224609375
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928381,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023318066555628,
+            0.5013837974550095,
+            0.5130730426591127
+          ],
+          "centre": [
+            0.502349853515625,
+            0.501373291015625,
+            0.513092041015625
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928408,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023964473124576,
+            0.5013794654889726,
+            0.5130701893253002
+          ],
+          "centre": [
+            0.502410888671875,
+            0.501373291015625,
+            0.513092041015625
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928435,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023274718940254,
+            0.5014522878397571,
+            0.5130725117855607
+          ],
+          "centre": [
+            0.502349853515625,
+            0.501434326171875,
+            0.513092041015625
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928462,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023938082689111,
+            0.50144970348211,
+            0.513069021527283
+          ],
+          "centre": [
+            0.502410888671875,
+            0.501434326171875,
+            0.513092041015625
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 6,
+          "particle_id": 42928489,
+          "level": 14,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.5023298776918645,
+            0.501382547399131,
+            0.5131348988901446
+          ],
+          "centre": [
+            0.502349853515625,
+            0.501373291015625,
+            0.513153076171875
+          ],
+          "grid_map": 6
+        },
+        {
+          "rank": 8,
+          "particle_id": 46490159,
+          "level": 8,
+          "point_owner": 7,
+          "cell_map": 7,
+          "cell_centre_owner": 7,
+          "position": [
+            0.9620022853436737,
+            0.3532395665141176,
+            0.7990290021309433
+          ],
+          "centre": [
+            0.962890625,
+            0.353515625,
+            0.798828125
+          ],
+          "grid_map": 8
+        }
+      ]
+    },
+    {
+      "sequence": 2,
+      "stage": "before",
+      "count": 49970817,
+      "fingerprint": [
+        605088773,
+        1207996564
+      ],
+      "minimum_rank_count": 5839633,
+      "maximum_rank_count": 6745861,
+      "categories": {
+        "cdm": 49970817,
+        "star": 0,
+        "sink_cloud": 0
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8434866693294135,
+      "momentum": [
+        2.808668589154176e-11,
+        -3.642752392451402e-11,
+        -5.005790870222668e-12
+      ],
+      "periodic_position_moment": [
+        0.4217483124511482,
+        0.42174333394516866,
+        0.42174318369399005
+      ]
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "exact_reference_checked": false,
+  "fingerprint_scope": "Two modular nonlinear aggregate hashes of non-position particle state; not an exact global identity enumeration"
+}
