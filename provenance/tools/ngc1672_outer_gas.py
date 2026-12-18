@@ -53,7 +53,10 @@ def solve(n, box, planes, radii):
 
 root, inputs, parent = map(Path,sys.argv[1:4])
 geometry = sys.argv[4]
-meshes = list(map(int,sys.argv[5:]))
+resolution=sys.argv[5:]==['resolution']
+grids=[(384,192.),(512,192.),(512,256.),(768,192.),(768,288.)] if resolution else [
+    (int(n),192.) for n in sys.argv[5:]]
+assert grids
 ref, = json.loads(parent.read_text())
 g = ref['geometries'][geometry]
 assert ref['geometries']['joint_coverage']['common_pairs'] == 11 and RAYS.shape == (2,11)
@@ -95,8 +98,8 @@ for a in angles:
 np.testing.assert_allclose(sum(list(cases.values())[2:]),cases['all'])
 assert all(m.sum()>0 for m in list(cases.values())[1:])
 rows = []
-box = 192.
-for n in meshes:
+for n,box in grids:
+    print("grid",n,box,flush=True)
     st = project(sx*scale,sm,n,box)
     gas = project(hx*scale,hm,n,box)+project(cx*scale,cm,n,box)
     for name,m in cases.items():
@@ -109,4 +112,11 @@ for n in meshes:
                 nfw=w@np.log10(h),gap=w@np.log10(q/h),
                 **{f'{model}_{int(a)}_ms2':v for model,acc in [('b',b),('q',q),('h',h)] for a,v in zip(angles,acc)}))
         print(n,name,m.sum(),rows[-5]['gap'],flush=True)
-write_csv(Path('forces.csv'),rows)
+    if resolution:
+        assert len(rows)==45
+        file=Path(f'forces_{n}_{int(box)}.csv')
+        assert not file.exists()
+        write_csv(file,rows)
+        rows=[]
+if not resolution:
+    write_csv(Path('forces.csv'),rows)
