@@ -1,0 +1,85 @@
+{
+  "seed": 20261219,
+  "calibration_per_scenario": 384,
+  "evaluation_per_scenario": 384,
+  "points_per_reference": 16,
+  "nominal_tail": 0.025,
+  "upper": 2.68321393327804,
+  "lower": -4.786375222595012,
+  "order_statistic_one_based": 376,
+  "results": [
+    {
+      "case": "original",
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "total": 384,
+      "qumond": 7,
+      "nfw": 0,
+      "neither": 377
+    },
+    {
+      "case": "original",
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "total": 384,
+      "qumond": 5,
+      "nfw": 0,
+      "neither": 379
+    },
+    {
+      "case": "original",
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "total": 384,
+      "qumond": 0,
+      "nfw": 0,
+      "neither": 384
+    },
+    {
+      "case": "original",
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "total": 384,
+      "qumond": 1,
+      "nfw": 0,
+      "neither": 383
+    },
+    {
+      "case": "straight",
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "total": 384,
+      "qumond": 0,
+      "nfw": 2,
+      "neither": 382
+    },
+    {
+      "case": "straight",
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "total": 384,
+      "qumond": 0,
+      "nfw": 6,
+      "neither": 378
+    },
+    {
+      "case": "straight",
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "total": 384,
+      "qumond": 0,
+      "nfw": 6,
+      "neither": 378
+    },
+    {
+      "case": "straight",
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "total": 384,
+      "qumond": 1,
+      "nfw": 9,
+      "neither": 374
+    }
+  ],
+  "limitations": "Exploratory and post hoc; conditional on one shared model and reference library, not general coverage. Observed velocities remain blind."
+}
