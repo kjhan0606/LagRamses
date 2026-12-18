@@ -1,11 +1,16 @@
 """Dependence of initial compression on the comoving averaging volume."""
-import csv,json
+import csv,json,sys
 from pathlib import Path
 import numpy as np
 from scipy.io import FortranFile
 from g434_matched_density import grafic_density
 from ramses_snapshot_units import M_PER_KPC, CRITICAL_DENSITY_H1
 
+assert sys.argv[1:] in ([], ["--reference"])
+calibrated = bool(sys.argv[1:])
+if calibrated:
+    pilot_fields = dict(np.load("pilot_values.npz", allow_pickle=False))
+    scaling = json.loads(Path("music/comparison.json").read_text())
 sites=dict(np.load('sites.npz',allow_pickle=False))
 ref=dict(np.load('motion.npz',allow_pickle=False))
 with open('pilot.tsv') as f:
@@ -66,11 +71,28 @@ for m in 'ql':
             data[:,1]*=conv
             assert np.isfinite(data).all() and np.all(data[:,1]!=0)
             if not r:
-                np.testing.assert_allclose(data[:,1],ref[k+'_'+m][:,1],rtol=1e-8,atol=1e-16)
+                baseline = pilot_fields[f"{k}_{m}_0"] if calibrated else data
+                np.testing.assert_allclose(baseline[:,1],ref[k+'_'+m][:,1],rtol=1e-8,atol=1e-16)
                 data[:,0]-=1
             else:
                 data[:,0]*=mass*st[-1]
             out[f'{k}_{m}_{r}']=data
+
+if calibrated:
+    assert out.keys() == pilot_fields.keys()
+    for key, cur in out.items():
+        group, m, r = key.rsplit("_", 2)
+        prev = pilot_fields[key]
+        fv = scaling[m+"/ic_velbx"]["expected"]
+        fd = scaling[m+"/ic_deltab"]["expected"]
+        # A constant density contributes the analytic mean gas mass to each sphere.
+        mean = stats[m]["mean_baryon_mass_msun"]["8"]*stencil(int(r))[-1] if int(r) else 0.
+        np.testing.assert_allclose(cur[:,0]-mean, fd*(prev[:,0]-mean),
+                                   atol=1e-8*max(1.,mean),rtol=1e-6)
+        x,y = prev[:,1], cur[:,1]
+        stats[key] = dict(changed=int(np.count_nonzero(x*y<0)), positive=int((y>0).sum()),
+                          rms_ratio=np.linalg.norm(y)/np.linalg.norm(x),
+                          beyond_velocity_scaling=np.linalg.norm(y-fv*x)/np.linalg.norm(y))
 
 for k in sites:
     a,b=[np.stack([out[f'{k}_{m}_{r}'][:,1]>0 for r in widths]) for m in 'ql']
