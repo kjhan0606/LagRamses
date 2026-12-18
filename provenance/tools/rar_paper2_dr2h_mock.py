@@ -7,7 +7,7 @@ import rar_paper2_wallaby_mock_velocity as m
 
 def setup(parent,chan):
     base=Path("provenance/results")
-    
+
     name="WALLABY J130235-113803"
     contract=json.loads((parent/"contract.json").read_text())
     index=contract["candidate_order"].index(name)
