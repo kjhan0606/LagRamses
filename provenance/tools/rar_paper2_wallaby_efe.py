@@ -24,7 +24,7 @@ def ring_vectors(field, radii, dx):
     return radial,tangent,vertical
 
 
-def solve(source, stellar, hydrogen, prior, n, dx, external_fields, baseline, *, signed=False):
+def solve(source, stellar, hydrogen, prior, n, dx, external_fields, baseline, *, signed=False, axes=None):
     coordinates=(np.arange(n)+.5-n/2)*dx
     radius=np.hypot(coordinates[:,None], coordinates[None,:])
     star,gas=surface_profiles(stellar,hydrogen,source,prior,radius,1.,n*dx/2)
@@ -41,7 +41,12 @@ def solve(source, stellar, hydrogen, prior, n, dx, external_fields, baseline, *,
     output=[]
     mass=density.sum()
     for strength,orientation in external_fields:
-        axis = np.array([1.,0.,0.]) if orientation=='in_plane' else np.array([0.,0.,1.])
+        if axes is None:
+            axis = np.array([1.,0.,0.]) if orientation=='in_plane' else np.array([0.,0.,1.])
+        else:
+            axis = np.asarray(axes[orientation], dtype=float)
+            assert axis.shape == (3,)
+            np.testing.assert_allclose(np.linalg.norm(axis),1.,rtol=1.e-12)
         efield=axis*A0*strength
         phantom=discrete_phantom_density(newtonian,dx,A0,efield)
         qumond=fourth_order_force(periodic_poisson(density+phantom,dx),dx)
