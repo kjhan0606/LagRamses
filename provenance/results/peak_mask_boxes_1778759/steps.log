@@ -1,0 +1,26 @@
+verified draw 0
+verified draw 1
+verified draw 2
+verified draw 3
+verified draw 4
+verified draw 5
+verified draw 6
+verified draw 7
+100 negative correlations 3
+r [-0.30138988  0.04476598  0.50740724]
+q_std [2.28679839e-05 5.81589044e-05 9.70735629e-05]
+lcdm_std [0.02482446 0.03316944 0.04060419]
+long_q_term [-0.38257221 -0.01125292  0.35001867]
+overlap [ 0.  0. 15.]
+100_short negative correlations 3
+r [-0.36826574  0.08369882  0.61467585]
+q_std [5.00765393e-06 1.44968507e-05 1.99416670e-05]
+lcdm_std [0.02467924 0.03317696 0.0406947 ]
+long_q_term [0. 0. 0.]
+overlap [0. 0. 1.]
+25 negative correlations 4
+r [-0.27882147  0.02826377  0.62454089]
+q_std [1.26229854e-05 2.01741535e-05 2.93379767e-05]
+lcdm_std [0.02981855 0.0356387  0.04245602]
+long_q_term [0. 0. 0.]
+overlap [0. 0. 0.]
