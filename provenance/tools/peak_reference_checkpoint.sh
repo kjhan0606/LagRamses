@@ -25,7 +25,8 @@ stage(){
 }
 q=$(stage peak_dual_series 1776625 1782088)
 echo "QUMOND $q"
-l=$(stage peak_zoom_lepoch 1776871 "$q")
+# The first q sets the dependency, and the second is passed as $3.
+l=$(stage peak_zoom_lepoch 1776871 "$q" "$q")
 echo "LCDM $l"
 squeue -j "$q,$l" -o "%i %T %E"
 df -h "$base"
