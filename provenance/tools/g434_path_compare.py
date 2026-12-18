@@ -57,6 +57,17 @@ def test():
     np.testing.assert_allclose(test["centered_distance"],3*test["lcdm_scatter"])
     assert compare({"v":x},{"v":x})["v"]["distance"]==0
 
+def initial(path,mask,reg,reference):
+    from g434_initial_velocity import velocity
+    from g434_matched_density import grafic_density
+    delta,header=grafic_density(path/"ic_deltab")
+    density=delta[mask]
+    v=np.stack([velocity(path/f"ic_velb{axis}",reg,header)[mask] for axis in "xyz"]).astype(float)
+    assert (density>-1).all()
+    np.testing.assert_allclose(np.average(v,weights=1+density,axis=1),
+                               reference["initial_zoom_mask"]["bulk_kms"],rtol=1e-10,atol=1e-12)
+    return header,dict(delta=density[None,:],velocity_kms=v)
+
 def main(args):
     test()
     m1,m2,qpath,fpath,pair=map(Path,args)
@@ -67,6 +78,15 @@ def main(args):
     mask=mask.astype(bool)
     ref=json.loads(pair.read_text())
     assert mask.sum()==ref["mask_cells"]==15116
+    if qpath.is_dir() and fpath.is_dir():
+        hq,q=initial(qpath,mask,reg,ref["QUMOND"])
+        hf,f=initial(fpath,mask,reg,ref["LCDM"])
+        np.testing.assert_allclose(hq["aexp"],.01,rtol=1e-7,atol=0)
+        for key in ("aexp","cell_mpc","origin_mpc","h0"):
+            np.testing.assert_array_equal(hq[key],hf[key])
+        print(json.dumps(dict(mask_cells=int(mask.sum()),headers=dict(qumond=hq,lcdm=hf),
+                              redshift=1/hq["aexp"]-1,fields=compare(q,f)),indent=2,allow_nan=False))
+        return
     hq,q=project(qpath,mask,ref["QUMOND"])
     hf,f=project(fpath,mask,ref["LCDM"])
     for field in ("aexp","physical_box_kpc","h0"):
