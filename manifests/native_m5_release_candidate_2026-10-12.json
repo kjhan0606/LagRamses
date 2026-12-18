@@ -4403,10 +4403,13 @@
         "sha256": "09ae0200390d1e8cc7d8a71579f58eef711b9231ea5a2b79aee84f05a12e00b5"
       },
       "continuation": {
-        "job": 1773039,
+        "job": 1773320,
         "status": "submitted",
+        "superseded_job": 1773039,
+        "superseded_reason": "Cancelled in favor of testing the already committed topology fix alone, without the unproven candidate fallback.",
         "checkpoint": "output_00003",
-        "scope": "Updated topology object and candidate same-level neighbor fallback; additional fallback necessity has not been established. Preserve the failed run checkpoint until continuation evaluation."
+        "run_directory": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk",
+        "scope": "Recompile the topology object from 49eaf0c1 and preserve the previously linked physics objects. Preserve the failed run checkpoint until continuation evaluation."
       }
     }
   },
