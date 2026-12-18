@@ -1,0 +1,99 @@
+--- a/patch/cuRamses/godunov_fine.kjhan.f90
++++ b/patch/cuRamses/godunov_fine.kjhan.f90
+@@ -161,6 +161,8 @@
+   !--------------------------------------------------------------------------
+   integer::i,ivar,igrid,ncache,ngrid,ic
+   integer::nthreads,tid,it
++  logical::retry_step
++  character(len=12)::retry_mode
+   type(scatter_buf_t), allocatable :: cpu_scatter_bufs(:)
+   interface
+      subroutine godfine1(ilevel, jgrid, mgrid, sbuf)
+@@ -210,6 +212,10 @@
+   else
+ #endif
+ 
++  call get_environment_variable("RAR_UNIFORM_RETRY",retry_mode,status=it)
++  if(it/=0.or.(retry_mode/='auto'.and.retry_mode/='exercise'))error stop 'RAR retry mode required'
++  if(retry_mode=='exercise'.and.nstepmax/=2)error stop 'RAR exercise requires two steps'
++  call rar_check_transport(ilevel,-1,retry_step)
+   ! Use critical section path (no scatter buffer) to match SRC FP order
+   !$omp parallel do private(igrid,ngrid) schedule(dynamic)
+   do igrid=1,ncache,nvector
+@@ -217,12 +223,76 @@
+      call godfine1(ilevel, igrid, ngrid)
+   end do
+ 
++  call rar_check_transport(ilevel,0,retry_step)
++  if(retry_step.or.(retry_mode=='exercise'.and.nstep_coarse==0))then
++     ! Reset the whole periodic level before reverse exchange or any kick.
++     call set_unew(ilevel)
++     slope_type=0
++     do igrid=1,ncache,nvector
++        ngrid=min(nvector,ncache-igrid+1)
++        call godfine1(ilevel,igrid,ngrid)
++     enddo
++     slope_type=2
++     call rar_check_transport(ilevel,1,retry_step)
++  endif
+ #ifdef HYDRO_CUDA
+   end if
+ #endif
+ 
+ 111 format('  +Entering godunov_fine for level ',i2)
+ end subroutine godunov_fine
++
++! Diagnostic only: the fixed periodic parent has no coarse-fine fluxes.
++subroutine rar_check_transport(ilevel,attempt,failed)
++  use amr_commons
++  use hydro_commons
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++#include "amr_index.h"
++  implicit none
++  include 'mpif.h'
++  integer,intent(in)::ilevel,attempt
++  logical,intent(out)::failed
++  integer::i,j,c,info,stats(3),counts(3)
++  real(dp)::before(nvar),after(nvar),u,minimum,low,delta(nvar),norm(nvar),sums(2*nvar),err
++  if(ilevel/=levelmin.or.ilevel/=8.or.ndim/=3.or.nener/=0.or.nboundary/=0.or. &
++      any(numbtot(1,levelmin+1:nlevelmax)>0).or.pressure_fix.or.gpu_hydro.or.dust_relative_motion.or. &
++      riemann/='hllc'.or.scheme/='muscl'.or.slope_type/=2.or.ncpu/=16.or.storage_size(1._dp)/=64) &
++      error stop 'RAR retry requires the uniform periodic CPU parent'
++  stats=0;minimum=huge(1._dp);delta=0;norm=0
++  do i=1,active(ilevel)%ngrid
++     do j=1,twotondim
++        c=ICELL_OF(active(ilevel)%igrid(i),j)
++        stats(1)=stats(1)+1
++        before=uold(c,:);after=unew(c,:)
++        if(son(c)/=0.or..not.all(ieee_is_finite(before)).or..not.all(ieee_is_finite(after)) &
++           .or.min(before(1),after(1))<=smallr)then
++           stats(2)=stats(2)+1
++           cycle
++        endif
++        if(attempt<0.and.any(before/=after))stats(2)=stats(2)+1
++        u=after(5)-0.5_dp*dot_product(after(2:4),after(2:4))/after(1)
++        if(.not.ieee_is_finite(u))stats(2)=stats(2)+1
++        if(u<=0)stats(3)=stats(3)+1
++        minimum=min(minimum,u)
++        delta=delta+(after-before)
++        norm=norm+abs(before)+abs(after)
++     enddo
++  enddo
++  call MPI_ALLREDUCE(stats,counts,3,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
++  if(info/=MPI_SUCCESS.or.counts(1)/=256**3.or.counts(2)>0)error stop 'RAR invalid input or transport state'
++  call MPI_ALLREDUCE(minimum,low,1,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
++  if(info/=MPI_SUCCESS)error stop 'RAR minimum reduction'
++  call MPI_ALLREDUCE([delta,norm],sums,2*nvar,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
++  if(info/=MPI_SUCCESS.or..not.all(ieee_is_finite(sums)))error stop 'RAR budget reduction'
++  err=maxval(abs(sums(:nvar))/max(1.e-100_dp,sums(nvar+1:)))
++  if(myid==1)then
++     write(*,'(A,4(1X,I0),2(1X,ES25.16E3))') 'RAR_TRANSPORT_RETRY_V1',nstep_coarse,attempt,counts(1),counts(3),low,err
++     flush(6)
++  endif
++  if(err>1.e-11_dp)error stop 'RAR periodic transport imbalance'
++  failed=counts(3)>0
++  if(failed.and.attempt/=0)error stop 'RAR nonpositive initial or retried internal energy'
++end subroutine rar_check_transport
+ !###########################################################
+ !###########################################################
+ !###########################################################
