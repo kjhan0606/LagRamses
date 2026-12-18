@@ -1,0 +1,8 @@
+55 unique registered names, 22 previous imaging priorities excluded
+External coordinates 1743
+Within 120 arcsec of an external centre 0
+Within 120 arcsec plus mask radius 2
+Within-frame pairs <=120 arcsec 0
+Within-frame intersecting bounding discs 1
+Minimum separation from external centre (arcsec) 139.70832703409377
+Minimum internal separation and bounding gap (arcsec) 147.43191202507415 -46.411413955180244
