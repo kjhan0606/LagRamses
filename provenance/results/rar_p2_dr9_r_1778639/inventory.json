@@ -1,0 +1,62 @@
+{
+  "targets": [
+    {
+      "name": "WALLABY J130311-172230",
+      "url": "https://www.legacysurvey.org/viewer/fits-cutout?ra=195.798458&dec=-17.375079&layer=ls-dr9&bands=r&pixscale=0.262&size=512&subimage=1",
+      "status": "http_error",
+      "extensions": [],
+      "detail": "500"
+    },
+    {
+      "name": "WALLABY J130323-172339",
+      "url": "https://www.legacysurvey.org/viewer/fits-cutout?ra=195.84744&dec=-17.394621&layer=ls-dr9&bands=r&pixscale=0.262&size=512&subimage=1",
+      "status": "http_error",
+      "extensions": [],
+      "detail": "500"
+    },
+    {
+      "name": "WALLABY J131331-160600",
+      "url": "https://www.legacysurvey.org/viewer/fits-cutout?ra=198.384401&dec=-16.101071&layer=ls-dr9&bands=r&pixscale=0.262&size=512&subimage=1",
+      "status": "http_error",
+      "extensions": [],
+      "detail": "500"
+    },
+    {
+      "name": "survey_documentation_control",
+      "url": "https://www.legacysurvey.org/viewer/fits-cutout?ra=190.1086&dec=1.2005&layer=ls-dr9&bands=r&pixscale=0.262&size=512&subimage=1",
+      "status": "downloaded",
+      "extensions": [
+        {
+          "brick": "1901p012",
+          "kind": "image",
+          "version": "DR9",
+          "shape": [
+            512,
+            512
+          ],
+          "finite": 262144,
+          "positive": null
+        },
+        {
+          "brick": "1901p012",
+          "kind": "invvar",
+          "version": "DR9",
+          "shape": [
+            512,
+            512
+          ],
+          "finite": 262144,
+          "positive": 262144
+        }
+      ],
+      "file": "survey_documentation_control_dr9_r.fits",
+      "bytes": 2111040,
+      "sha256": "878d48e939e7edbb46fdc3d236d0b106f41b0d32d8acdfd7a4ef375170380030"
+    }
+  ],
+  "layer": "ls-dr9",
+  "band": "r",
+  "size_pixels": 512,
+  "pixel_scale_arcsec": 0.262,
+  "scope": "Native image/weight availability only; no kinematics, mask or PSF validation."
+}
