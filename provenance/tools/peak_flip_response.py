@@ -107,10 +107,10 @@ for name, first, second, f, ff in (("Q", q, qf, fq, fqf), ("N", n, nf, fn, fnf))
             row.update(generated_score=score(generated),mixed_score=score(mixed),
                        generated_r=correlation(delta,generated),mixed_r=correlation(delta,mixed),
                        mixed_to_full_rms=np.sqrt(power(mixed)/power(full)))
-        if name=="Q" and sys.argv[5]=="evolved":
+        if sys.argv[5]=="evolved" and (name=="Q" or len(sys.argv)==10):
             # No fitted amplitude. Compare the signed differences of four
             # evolved fields at the same epoch, subtracting each IC first.
-            plus, minus = map(Path, sys.argv[6:8])
+            plus, minus = map(Path, sys.argv[6:8] if name=="Q" else sys.argv[8:10])
             from scipy.io import FortranFile
             for field in ("ic_deltab","ic_velbx","ic_velby","ic_velbz"):
                 with FortranFile(plus/"ic8"/field) as a, FortranFile(minus/"ic8"/field) as b:

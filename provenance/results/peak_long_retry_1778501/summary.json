@@ -1,0 +1,15 @@
+{
+  "mode": "gate",
+  "steps": 2,
+  "aexp": 0.01001894109011635,
+  "leaves": 16777216,
+  "time_start": -76.8464181093036,
+  "time_final": -76.7614181093036,
+  "min_dt": 0.0425,
+  "maximum_relative_residual": 6.162943492587003e-13,
+  "final_rms_force": 6.257484365611478e-07,
+  "gas_mass_code": 1.0000000242608,
+  "energy_code": 3.762398121063752e-12,
+  "stars": 0,
+  "sinks": 0
+}

@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_long_retry_1778501/effective.nml Uniform minmod retry two steps, aout=1.1 zero dumps noutput=1 tout=1e100 foutput=fbackup=1e9 no backups budget=1073741824 free=181732917641216
