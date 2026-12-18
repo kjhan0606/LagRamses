@@ -1,0 +1,29 @@
+{
+  "cic": {
+    "ratio": 0.727370131705009,
+    "vector_residual": 0.1295569845286071,
+    "inner_scale": 0.7108004099215673,
+    "outer_residual": 0.0783689341480293,
+    "inward_shells": 14,
+    "tsc_shift_over_lcdm": 0.11344427321134731,
+    "tsc_shift_over_gap": 0.38552687329133456,
+    "tsc_shift_over_radial_gap": 0.25564919855037854
+  },
+  "smoothed_cic": {
+    "ratio": 0.7398958902630124,
+    "vector_residual": 0.1290115328275575,
+    "inner_scale": 0.7352872556099946,
+    "outer_residual": 0.06478650484842553,
+    "inward_shells": 14,
+    "tsc_shift_over_lcdm": 0.0998849163922003,
+    "tsc_shift_over_gap": 0.35310098397835127,
+    "tsc_shift_over_radial_gap": 0.19075229975848607
+  },
+  "tsc": {
+    "ratio": 0.7680606574326012,
+    "vector_residual": 0.13585861263547233,
+    "inner_scale": 0.7998174910856881,
+    "outer_residual": 0.01992605408062911,
+    "inward_shells": 14
+  }
+}
