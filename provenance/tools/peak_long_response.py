@@ -96,7 +96,7 @@ def summarize(data):
                          response_p10_50_90=np.percentile(inc[pos]/qs[pos],[10,50,90]).tolist()))
     return rows
 
-with set_workers(4):
+def main():
     cases=[]
     arrays={}
     for seed in range(8):
@@ -116,3 +116,7 @@ with set_workers(4):
     np.savez_compressed('forces.npz',**arrays)
     Path('summary.json').write_text(json.dumps(dict(combined=summarize(combined),cases=cases,
         convergence=convergence),indent=2,allow_nan=False)+'\n')
+
+if __name__=="__main__":
+    with set_workers(4):
+        main()
