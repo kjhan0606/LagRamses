@@ -1,6 +1,6 @@
 ! Two frozen source epochs on a periodic octree. No RAMSES timestep or file I/O.
 program test_qumond_fixed_epoch
-  use amr_commons, only: dp,active,son,xg,ncpu,ncoarse,levelmin,nlevelmax,boxlen, &
+  use amr_commons, only: numbtot,dp,active,son,xg,ncpu,ncoarse,levelmin,nlevelmax,boxlen, &
        aexp,h0,boxlen_ini,omega_m,omega_b,omega_l,cosmo,use_mond,a0_mond,g_ext_mond,units_time,units_length, &
        t,nstep_coarse,mond_type,hydro,static,nsubcycle,nremap,use_fftw,filetype,sp
   use qumond_composite, only: composite_mesh_t,composite_native_build,composite_slopes,composite_apply,composite_solve
@@ -177,7 +177,7 @@ contains
     do lev=1,nlevelmax
        deallocate(active(lev)%igrid)
     enddo
-    deallocate(active,xg,son)
+    deallocate(active,xg,son,numbtot)
   end subroutine
 
   subroutine populate_octree(level,extra_levels,unbalanced,uniform)
@@ -188,6 +188,7 @@ contains
     real(dp) :: position(3)
     levelmin=level;nlevelmax=level+extra_levels
     capacity=(8**nlevelmax-1)/7
+    allocate(numbtot(10,nlevelmax));numbtot=0
     allocate(active(nlevelmax),xg(capacity,3),son(1+8*(capacity+amr_block_size)))
     son=0;son(1)=1;xg(1,:)=0.5d0;next_grid=1
     do lev=1,nlevelmax
@@ -219,6 +220,7 @@ contains
           enddo
        enddo
     enddo
+    numbtot(1,:)=active%ngrid
   end subroutine
 
   elemental real(dp) function compact_force(x) result(value)
