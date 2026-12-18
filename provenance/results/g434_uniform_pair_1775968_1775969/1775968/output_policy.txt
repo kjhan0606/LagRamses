@@ -1,0 +1,5 @@
+Matched uniform QUMOND control, 74 steps, fixed 256^3, sink and AGN disabled on coarse grid.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/g434_uniform_pair_1775842/effective.nml
+noutput=2 aout=0.01046,0.01150 tout=2*1e100 foutput=fbackup=1e9
+Two dumps estimated 3629317024 bytes each, 7258634048 total, no backups
+budget_bytes=17179869184 free_bytes=184391821164544
