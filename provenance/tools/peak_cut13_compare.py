@@ -15,11 +15,15 @@ def restrict(f):
 
 def read(branch,level):
     path=Path(f'{branch}{level}/output_00001/data_00001.h5')
-    f,m,origin,a=load_leaves('q',path,level=level)
+    f,m,origin,a=load_leaves('l' if branch=='l' else 'q',path,level=level)
     with h5py.File(path) as h:
         def attr(k):
             return np.asarray(h['header'].attrs[k]).item()
-        assert attr('nstep_coarse')==8 and attr('nlevelmax')==level
+        if branch=='l':
+            assert attr('nlevelmax')==level+1
+            assert attr('nstep_coarse')==json.loads(Path(f'l{level}/summary.json').read_text())['steps']
+        else:
+            assert attr('nstep_coarse')==8 and attr('nlevelmax')==level
         u=physical_units(path,a,attr('boxlen_ini'),attr('h0'),attr('omega_m'))
     scale=2**(level-13)
     sl=tuple(slice(4064*scale-i,4160*scale-i) for i in origin)
@@ -77,8 +81,9 @@ def run():
     return out
 
 
-assert sys.argv[1] in ('test','pair')
-report=test()
-if sys.argv[1]=='pair':
-    report=run()
-print(json.dumps(report,indent=2,allow_nan=False))
+if __name__=='__main__':
+    assert sys.argv[1] in ('test','pair')
+    report=test()
+    if sys.argv[1]=='pair':
+        report=run()
+    print(json.dumps(report,indent=2,allow_nan=False))
