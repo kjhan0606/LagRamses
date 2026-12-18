@@ -1,0 +1,16 @@
+{
+  "q": {
+    "gas_msun": 36949.645721183595,
+    "cdm_msun": 0.0,
+    "stellar_quantum_msun": 3694.9645721183597,
+    "million_cdm_msun": 0.0,
+    "proper_cell_kpc_z0": 18.122076988220215
+  },
+  "l": {
+    "gas_msun": 36949.6448247559,
+    "cdm_msun": 199130.21274766073,
+    "stellar_quantum_msun": 3694.9644824755906,
+    "million_cdm_msun": 199130212747.66074,
+    "proper_cell_kpc_z0": 18.122076988220215
+  }
+}

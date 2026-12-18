@@ -1,0 +1,5 @@
+dmo_cic_hybrid_grammar_debug.sbatch
+dmo_cic_hybrid_repeat_grammar_debug.sbatch
+dmo_cic_omp1_mpi_grammar_debug.sbatch
+dmo_omp_scaling_grammar_debug.sbatch
+dmo_rho_omp_candidate_grammar_debug.sbatch

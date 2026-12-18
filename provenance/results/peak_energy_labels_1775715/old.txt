@@ -1,0 +1,1 @@
+ Mtot= 1.57E-01 Ekin_tot=-2.05E-09 Epop_tot= 1.32E-09 Eint_tot= 2.59E-13
