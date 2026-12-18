@@ -1,8 +1,7 @@
 #!/bin/bash
 #SBATCH --partition=normal
-#SBATCH --nodes=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=128G
+#SBATCH --mem-per-cpu=16G
 #SBATCH --time=06:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_reference_epoch_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_reference_epoch_%j.err
