@@ -57,7 +57,8 @@ def control():
         assert tab['missing_stencil']==18*19*20-16*17*18+6
 
 
-def load_leaves(branch, path):
+def load_leaves(branch, path, field="gravity"):
+    assert field in ("gravity","velocity")
     assert branch in ('l','q')
     with h5py.File(path) as h:
         def attr(k):
@@ -82,7 +83,10 @@ def load_leaves(branch, path):
             assert np.isfinite(rho).all() and np.isfinite(tag).all() and (rho>0).all()
             mask[pos] = tag>.5*rho
             for j in range(3):
-                f[j][pos] = g[f'f_{j+1}'][sl][i]
+                if field=="gravity":
+                    f[j][pos] = g[f'f_{j+1}'][sl][i]
+                else:
+                    f[j][pos] = u[f'uold_{j+2}'][sl][i]/rho
             count += len(i)
         assert np.isfinite(f).all(axis=0).sum()==count
         return f, mask, origin, attr('aexp')
