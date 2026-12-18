@@ -39,7 +39,7 @@ def open_registered_images(root, manifest, config="r05_t00"):
     return (*images, headers[0], wcs)
 
 
-def score_target(row, root, manifest, prior, photometry, photo_positions):
+def score_target(row, root, manifest, prior, photometry, photo_positions, *, scaled=False):
     key = row["id"]
     origin = SkyCoord(row["ra"], row["dec"], unit=(u.hourangle, u.deg), frame="icrs")
     nearest_prior = origin.separation(prior).arcsec.min()
@@ -69,6 +69,12 @@ def score_target(row, root, manifest, prior, photometry, photo_positions):
     distance_hi = float(separation.min())
     matched_opt_label = opt is None or labels[np.argmin(direction.separation(opt))] == label
     triples = (RADII,) + ALTERNATE
+    if scaled:
+        # Use the worst projected beam before evaluating any trial coverage.
+        width = max(float(beam_width(major, minor, angle, (pa0+dp)%180, min(q0+dq,1.))[0].max())
+                    for dq, dp in product((-.05, 0., .05), (-5., 0., 5.)))
+        gap = max(32, 8 * int(np.ceil(2 * width / 8)))
+        triples = tuple(40. + gap*np.arange(n) for n in range(3, 6))
     radii = np.unique(np.concatenate(triples))
     all_cases = [[] for _ in triples]
     for (name, centre), dq, dpa in product(anchors.items(), (-0.05, 0., 0.05), (-5., 0., 5.)):
@@ -88,7 +94,7 @@ def score_target(row, root, manifest, prior, photometry, photo_positions):
     for triple, cases in zip(triples, all_cases, strict=True):
         common = common_symmetric_rays(cases)
         max_beam = max(entry["max_ray_fwhm_arcsec"] for entry in cases)
-        coverage_pass = max_beam <= 16. and bool(common[5]) and common.sum() >= 7
+        coverage_pass = 2*max_beam <= triple[1]-triple[0] and bool(common[5]) and common.sum() >= 7
         independent = nearest_prior > 120. and key not in HISTORY
         eligible = coverage_pass and opt is not None and independent and matched_opt_label and distance_hi <= major
         summaries.append(dict(
@@ -101,6 +107,13 @@ def score_target(row, root, manifest, prior, photometry, photo_positions):
             max_ray_fwhm_arcsec=max_beam, common_pairs=int(common.sum()), major_axis=int(common[5]),
             coverage_pass=int(coverage_pass), independent_imaging_candidate=int(eligible),
         ))
+        if scaled:
+            np.testing.assert_allclose(width, max_beam, rtol=1e-12)
+            extra = dict(count=len(triple), spacing_arcsec=gap, outer_arcsec=int(triple[-1]),
+                         spacing_kpc=gap*float(row["distance_mpc"])*1000*u.arcsec.to(u.rad))
+            summaries[-1].update(extra)
+            for case in cases:
+                case.update(extra)
     return summaries, [case for group in all_cases for case in group]
 
 
@@ -108,6 +121,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("input_dir", "manifest", "targets", "prior", "photometry"):
         cli.add_argument(name, type=Path)
+    cli.add_argument("--scaled", action="store_true")
     args = cli.parse_args()
     manifest = read(args.manifest)
     targets = read(args.targets)
@@ -121,7 +135,7 @@ def main():
     overview, detail = [], []
     for target in targets:
         registered = {m["fits_name"]: m for m in manifest if m["id"] == target["id"]}
-        summary, cases = score_target(target, args.input_dir, registered, previous_positions, photo, positions)
+        summary, cases = score_target(target, args.input_dir, registered, previous_positions, photo, positions, scaled=args.scaled)
         overview.extend(summary)
         detail.extend(cases)
     for name, rows in (("summary.csv", overview), ("geometry.csv", detail)):
