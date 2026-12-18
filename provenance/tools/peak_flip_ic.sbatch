@@ -11,7 +11,13 @@ set -Eeuo pipefail
 umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
-out=$base/initial_conditions/peak_flip_ic_$SLURM_JOB_ID
+mode=${2:-flip}
+case $mode in
+    flip) marker=LONG_PHASE_REVERSED ;;
+    long|minuslong) marker=${mode^^}_ONLY ;;
+    *) exit 2 ;;
+esac
+out=$base/initial_conditions/peak_${mode}_ic_$SLURM_JOB_ID
 test "$(df -B1 --output=avail "$base"|tail -1)" -gt 2147483648
 mkdir "$out";cd "$out"
 trap 'touch FAILED' ERR
@@ -24,10 +30,10 @@ ref=$base/runs/peak_parent_qepoch_minmod_1774530
 ln -s "$ref/ic8" original
 sha256sum peak_flip_ic.py original/ic_* > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_flip_ic.py > summary.json
+env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_flip_ic.py "$mode" > summary.json
 for f in original/ic_pvar_*;do ln -s "../$f" "ic8/${f##*/}";done
 sha256sum --strict --status -c inputs.sha256
 sha256sum ic8/ic_* > products.sha256
 test "$(wc -l < products.sha256)" = 7
 sha256sum job.sbatch revision.txt inputs.sha256 products.sha256 summary.json > artifacts.sha256
-echo LONG_PHASE_REVERSED > COMPLETE
+echo "$marker" > COMPLETE

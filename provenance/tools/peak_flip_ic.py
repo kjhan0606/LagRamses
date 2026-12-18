@@ -1,6 +1,9 @@
-"""Reverse modes longer than 25 Mpc/h in the 100 Mpc/h baryonic input."""
+"""Reverse or isolate modes longer than 25 Mpc/h in the 100 Mpc/h baryonic input."""
 from pathlib import Path
-import json
+import json, sys
+
+mode = sys.argv[1] if len(sys.argv)>1 else "flip"
+assert mode in ("flip","long","minuslong")
 import numpy as np
 from scipy.io import FortranFile
 from scipy.fft import rfftn,irfftn
@@ -30,7 +33,11 @@ folder.mkdir()
 for field in ("ic_deltab","ic_velbx","ic_velby","ic_velbz"):
     h,x=read(Path("original")/field)
     ft=rfftn(x)
-    exact=x-2*irfftn(ft*low)
+    if mode == "flip":
+        target=np.where(low,-ft,ft)
+    else:
+        target=np.where(low,ft if mode=="long" else -ft,0)
+    exact=irfftn(target)
     p=folder/field
     with FortranFile(p,"w",header_dtype="<u4") as f:
         f.write_record(h)
@@ -42,14 +49,17 @@ for field in ("ic_deltab","ic_velbx","ic_velby","ic_velbz"):
     if field=="ic_deltab":
         assert y.min()>-1 and abs(y.mean())<1e-9
     gy=rfftn(y)
-    diff=gy-np.where(low,-ft,ft)
+    diff=gy-target
     err=np.sqrt(np.mean((exact-y)**2))
     np.testing.assert_allclose(norm(diff,s>=0),err,rtol=1e-7,atol=0)
     assert err<6e-8*x.std()
-    assert abs(y.std()/x.std()-1)<1e-7
-    row=report[field]=dict(mean=y.mean(),minimum=y.min(),maximum=y.max(),rms_rounding=err)
+    assert abs(y.std()/norm(target,s>0)-1)<1e-7
+    row=report[field]=dict(mode=mode,mean=y.mean(),minimum=y.min(),maximum=y.max(),rms_rounding=err)
     for name,mask in (("long",low),("short",s>=16),("target",(s>=16)&(s<64))):
         row[name]=dict(initial_rms=norm(ft,mask),fractional_error=norm(diff,mask)/norm(ft,mask))
     assert row["long"]["fractional_error"]<1e-7 and row["short"]["fractional_error"]<1e-5
     assert row["target"]["fractional_error"]<1e-6
+    if mode!="flip":
+        row["leakage"]=norm(gy,s>=16)/norm(gy,low)
+        assert row["leakage"] < 6e-8
 print(json.dumps(report,indent=2,allow_nan=False))

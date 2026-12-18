@@ -38,12 +38,14 @@ if [[ $cadence == fine ]];then
     steps=1600
     coarse=$base/runs/peak_parent_qepoch_minmod_1774530
     (cd "$coarse";grep -Fxq Q100_EPOCH_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
-elif [[ $cadence == flip ]]; then
+elif [[ $cadence =~ ^(flip|long|minuslong)$ ]]; then
     [[ $limiter == 1 && $5 =~ ^[0-9]+$ ]]
-    tag=${tag}_flip
-    seed=$base/initial_conditions/peak_flip_ic_$5
-    (cd "$seed"; grep -Fxq LONG_PHASE_REVERSED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256 products.sha256)
-    cmp "$seed/products.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_flip_ic_$5/products.sha256")
+    tag=${tag}_${cadence}
+    marker=${cadence^^}_ONLY
+    if [[ $cadence == flip ]]; then marker=LONG_PHASE_REVERSED;fi
+    seed=$base/initial_conditions/peak_${cadence}_ic_$5
+    (cd "$seed"; grep -Fxq "$marker" COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256 products.sha256)
+    cmp "$seed/products.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_${cadence}_ic_$5/products.sha256")
 else
     [[ $cadence == normal ]]
 fi
@@ -67,7 +69,7 @@ echo "$rev" > revision.txt
 cp "$prior"/{ramses_final3d,executable_revisions.txt} .
 cp "$selection/summary.json" selection.json
 ln -s "$prior/ssp" ssp
-if [[ $cadence == flip ]]; then
+if [[ $cadence =~ ^(flip|long|minuslong)$ ]]; then
     ln -s "$seed/ic8" ic8
     for f in ic8/ic_pvar_*; do cmp "$f" "$prior/$f"; done
 else
@@ -92,7 +94,7 @@ if [[ $cadence == fine ]];then
     cmp candidate.nml "$coarse/effective.nml"
     cmp effective.nml <(sed 's/^ nstepmax=800$/ nstepmax=1600/' candidate.nml)
     for f in ramses_final3d selection.json ic8/ic_* ssp/*;do cmp "$f" "$coarse/$f";done
-elif [[ $cadence == flip ]];then
+elif [[ $cadence =~ ^(flip|long|minuslong)$ ]];then
     cmp candidate.nml effective.nml
     cmp <(sed 's/^ use_mond=.false.$/ use_mond=.true./' effective.nml) "$base/runs/peak_parent_qepoch_minmod_1774530/effective.nml"
 else
