@@ -13,6 +13,10 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?revision}
 case "$2" in
+    minuslong) root=$base/runs/peak_parent_qepoch_minmod_minuslong_1777188 ;;
+    long_retry) root=$base/runs/peak_long_retry_1778502 ;;
+    grid6) root=$base/runs/peak_grid_long_1779568 ;;
+    grid7) root=$base/runs/peak_grid_long_1779569 ;;
     minmod_flip_[qn]) [[ $3 =~ ^[0-9]+$ ]]; root=$base/runs/peak_parent_${2##*_}epoch_minmod_flip_$3 ;;
     minmod_fine_q) [[ $3 =~ ^[0-9]+$ ]]; root=$base/runs/peak_parent_qepoch_minmod_fine_$3 ;;
     minmod_q) root=$base/runs/peak_parent_qepoch_minmod_1774530 ;;
@@ -40,7 +44,13 @@ else
         flag=${2##*_}
         grep -Fxq ' slope_type=1' "$root/effective.nml"
     fi
-    (cd "$root"; grep -Fxq "${flag^^}100_EPOCH_VERIFIED" COMPLETE; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+    case "$2" in
+        long_retry) marker=LONG_REPLAY_VERIFIED ;;
+        minuslong) marker=Q100_EPOCH_VERIFIED ;;
+        grid6|grid7) marker="GRID_LONG_VERIFIED ${2#grid} target" ;;
+        *) marker="${flag^^}100_EPOCH_VERIFIED" ;;
+    esac
+    (cd "$root"; grep -Fxq "$marker" COMPLETE; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
     files=("$root"/{summary.json,artifacts.sha256,rank_0.log,output_00001/{info_00001.txt,data_00001.h5}})
 fi
 git -C "$repo" archive "$rev" provenance/tools/{peak_parent_energy,ramses_snapshot_units}.py tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar xf -

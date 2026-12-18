@@ -10,6 +10,7 @@ from check_qumond_cosmo_step import records
 from ramses_snapshot_units import physical_units,M_PER_KPC
 
 root=Path(sys.argv[1])
+level={"grid6":6,"grid7":7}.get(sys.argv[2],8)
 partial=sys.argv[2]=="failed_q"
 report={"steps":310} if partial else json.loads((root/"summary.json").read_text())
 text=(root/"rank_0.log").read_text()
@@ -22,13 +23,13 @@ prior=read("V1before_native_return",33)
 final=read("V1after_native_birth",33)
 for arr in (prior,final):
     np.testing.assert_array_equal(arr[:,0],np.arange(steps))
-    assert (arr[:,21]==256**3).all() and (arr[:,22:]==0).all()
+    assert (arr[:,21]==(2**level)**3).all() and (arr[:,22:]==0).all()
     assert (arr[:,7]>0).all()
 before=read("V2before_cooling",35)
 after=read("V2after_cooling",35)
 for arr in (before,after):
     np.testing.assert_array_equal(arr[:,0],np.repeat(np.arange(steps),2))
-    np.testing.assert_array_equal(arr[:,3],np.tile([9,8],steps))
+    np.testing.assert_array_equal(arr[:,3],np.tile([level+1,level],steps))
     np.testing.assert_array_equal(arr[:,2],np.repeat(final[:,1],2))
 cool=(after[:,9]-before[:,9]).reshape(-1,2).sum(1)
 np.testing.assert_allclose(prior[:,7]+cool,final[:,7],rtol=1e-10,atol=0)
@@ -55,13 +56,20 @@ if partial:
 path=root/"output_00001/data_00001.h5"
 with h5py.File(path) as h:
     a=report["aexp"]
-    saved=report["saved"]
+    saved={k:float(np.asarray(h["header"].attrs[k]).item()) for k in ("boxlen_ini","h0","omega_m")}
+    assert int(np.asarray(h["header"].attrs["levelmin"]).item())==level
+    if "saved" in report:
+        for k,value in saved.items():
+            np.testing.assert_allclose(report["saved"][k],value,rtol=1e-12)
+    else:
+        assert level in (6,7) and steps==621
+        np.testing.assert_allclose(list(saved.values()),[100,67.36,.0493017],rtol=1e-6)
     u=physical_units(path,a,saved["boxlen_ini"],saved["h0"],saved["omega_m"])
     kms=u.box_kpc*M_PER_KPC/u.time_seconds/1000
-    amr=h["amr/level_8"]
-    gas=h["hydro/level_8"]
-    gravity=h["gravity/level_8"]
-    size=256**3
+    amr=h[f"amr/level_{level}"]
+    gas=h[f"hydro/level_{level}"]
+    gravity=h[f"gravity/level_{level}"]
+    size=(2**level)**3
     assert amr["son_flag"].size==size and not np.any(amr["son_flag"][:])
     sums=np.zeros(9)
     low=np.inf
