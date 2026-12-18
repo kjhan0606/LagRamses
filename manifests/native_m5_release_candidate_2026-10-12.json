@@ -3225,7 +3225,26 @@
                   "status": "FAILED_CHIMES_PHOTO_CONSTRAINT",
                   "corrected_hii_replay": {
                     "job": 498853,
-                    "status": "RUNNING_DUMP_STOP_REQUESTED",
+                    "status": "RUNNING_LEVEL5_COMMITTED_DUMP_STOP_REQUESTED",
+                    "live_level5_recovery": {
+                      "status": "PASS_LEVEL5_PHOTO_TRANSACTION",
+                      "observed_kst": "2026-12-19T04:04:36+09:00",
+                      "source_commit": "986bb4880c672b0f38aa4bd7e11dbf5ac84046cf",
+                      "run_log": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/evolution/run.log",
+                      "cvode_constraint_messages": 2,
+                      "reported_normalized_t": 0.109197,
+                      "level": 5,
+                      "moment_order": 5,
+                      "committed_substeps": 52,
+                      "wall_seconds": 20190.162,
+                      "photon_source_code": 7.4025016839163,
+                      "photon_residual_code": 1.6431300764452e-14,
+                      "energy_scale_code": 25.537119520375,
+                      "energy_residual_code": -4.6629367034257e-14,
+                      "accepted_stars": 1,
+                      "max_xHII": 8.9252222471528e-4,
+                      "scope": "The original run failed near normalized t=0.109197; this live replay encountered the same reported constraint error twice and then committed every level-5 M5 substep with photon and energy conservation. The coarse step and full restart checkpoint are still pending; this is not a resolved H II region."
+                    },
                     "checkpoint_request": {
                       "reason": "Current H100 executable predates verified worker-local host staging deallocation 9d7fcfd0. Finish the current coarse step, write a full restart checkpoint and proceed with the fixed executable. No running-state interruption or source rewrite.",
                       "jobcontrol": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-photo-retry-zcm3indt/evolution/jobcontrol.txt",
