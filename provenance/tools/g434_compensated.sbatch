@@ -77,7 +77,7 @@ if [[ $2 == early_uniform ]];then
     cp "$uniform/summary.json" gravity.json
     args+=("$uniform/output_00001/data_00001.h5" "$uniform/output_00002/data_00002.h5")
 fi
-git -C "$repo" archive "$rev" -- provenance/tools/{g434_compensated,qumond_g434_sources,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar -xf -
+git -C "$repo" archive "$rev" -- provenance/tools/{g434_compensated,g434_windows,qumond_g434_sources,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_qumond_cosmo_step,check_grafic_zoom_reader}.py | tar -xf -
 sha256sum direct.tsv later.tsv job.sbatch revision.txt provenance/tools/*.py tests/*.py >> inputs.sha256
 sha256sum --strict --status -c inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
