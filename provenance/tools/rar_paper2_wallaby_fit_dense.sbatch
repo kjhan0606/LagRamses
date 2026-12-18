@@ -28,10 +28,12 @@ previous=$base/rar_p2_wallaby_mockvel_1769270
 (cd "$previous"; grep -Fxq WALLABY_DR1_PAPER2_CONDITIONAL_MOCK_VELOCITY_COMPLETE COMPLETE; sha256sum --strict --status -c artifacts.sha256)
 cp "$previous"/{dipole_predictions.npz,contract.json} .
 sha256sum dipole_predictions.npz contract.json provenance/tools/*.py provenance/results/*/*.csv "$mom/manifest.csv" "$chan/manifest.csv" "$nfw/draws.npz" job.sbatch revision.txt > inputs.sha256
+reference=$base/rar_p2_refit_1774056
+(cd "$reference"; grep -Fxq DR1_FIT_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+sha256sum "$reference"/{scores.csv,group_logs.npz} >> inputs.sha256
 export OPENBLAS_NUM_THREADS=$SLURM_CPUS_PER_TASK OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -B provenance/tools/rar_paper2_wallaby_fit_dense.py provenance/results/rar_p2_wallaby_hi_radial_1769068/provisional_candidates.csv provenance/results/wallaby_dr1_paper2_source_quality/quality.csv provenance/results/rar_p2_wallaby_hi_radial_1769068/hi_profiles.csv provenance/results/rar_p2_wallaby_optgeom_1769032/geometry_fits.csv "$mom/manifest.csv" "$chan/manifest.csv" provenance/results/wallaby_dr1_paper2_flux/flux.csv provenance/results/wallaby_dr1_paper2_identity/kt_group_matches.csv "$nfw/draws.npz" "$mom/maps" "$chan/channel_count" > summary.txt
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 job.sbatch revision.txt checks.csv scores.csv recovery.csv library.npz group_logs.npz summary.txt > artifacts.sha256
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB - <<'PYCHECK'
 import csv
 import numpy as np
