@@ -15,7 +15,7 @@ mkdir "$out";cd "$out"
 cmp "$0" <(git -C "$repo" show "$1:provenance/tools/peak_fixed_pc.sbatch")
 cp "$0" job.sbatch
 echo "$1" > revision.txt
-for p in peak_fixed_pc peak_cut13_compare peak_common_increment peak_zoom_curl lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
+for p in peak_fixed_pc peak_aperture peak_cut13_compare peak_common_increment peak_zoom_curl lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
     git -C "$repo" show "$1:provenance/tools/$p.py" > "$p.py"
 done
 case $2 in
