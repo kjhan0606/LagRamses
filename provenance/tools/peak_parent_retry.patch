@@ -1,0 +1,110 @@
+--- a/patch/cuRamses/godunov_fine.kjhan.f90
++++ b/patch/cuRamses/godunov_fine.kjhan.f90
+@@ -143,6 +143,98 @@
+ !###########################################################
+ !###########################################################
+ subroutine godunov_fine(ilevel)
++  use amr_commons
++  implicit none
++  integer::ilevel
++  if(numbtot(1,ilevel)==0)return
++  call rar_uniform_transport(ilevel)
++end subroutine godunov_fine
++
++subroutine rar_uniform_transport(ilevel)
++  use amr_commons
++  use hydro_commons
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++#include "amr_index.h"
++  implicit none
++  include 'mpif.h'
++  integer::ilevel
++  integer::i,j,ind,c,k,pass,bad,allbad,info,stat,forced,global_force
++  real(dp),allocatable::before(:,:)
++  real(dp)::u(nvar),local(nvar,2),total(nvar,2),eth,low,lowest,err
++  character(len=8)::env
++
++  ! Isolated CPU diagnostic. No fine-grid restriction or flux registers.
++  call get_environment_variable('RAR_UNIFORM_RETRY',env,status=stat)
++  if(stat/=0.or.(env/='on'.and.env/='test'))error stop 'missing retry mode'
++  if(ndim/=3.or.nener/=0.or.ilevel/=8.or.ilevel/=levelmin.or.nboundary/=0.or. &
++       any(numbtot(1,levelmin+1:nlevelmax)>0).or.ncpu/=16.or. &
++       pressure_fix.or.riemann/='hllc'.or.scheme/='muscl'.or.slope_type/=2.or. &
++       gpu_hydro.or.dust_relative_motion.or..not.qh_evolve)error stop 'invalid retry geometry or hydro'
++  forced=merge(1,0,env=='test'.and.nstep_coarse==0)
++  call MPI_ALLREDUCE(forced,global_force,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
++  if(info/=0.or.global_force/=ncpu*forced)error stop 'inconsistent retry mode'
++  ! Save the actual input, including any source already present in unew.
++  allocate(before(active(ilevel)%ngrid*8,nvar))
++  do i=1,active(ilevel)%ngrid
++     do ind=1,8
++        c=ICELL_OF(active(ilevel)%igrid(i),ind)
++        if(son(c)/=0)error stop 'refined transport cell'
++        k=8*(i-1)+ind
++        before(k,:)=unew(c,:)
++        u=before(k,:)
++        if(.not.all(ieee_is_finite(u)).or.u(1)<=smallr)error stop 'bad transport input'
++        if(u(5)<=0.5d0*sum(u(2:4)**2)/u(1))error stop 'bad initial thermal state'
++     enddo
++  enddo
++  do pass=1,2
++     if(pass==2)then
++        do i=1,active(ilevel)%ngrid
++           do ind=1,8
++              c=ICELL_OF(active(ilevel)%igrid(i),ind)
++              unew(c,:)=before(8*(i-1)+ind,:)
++           enddo
++        enddo
++        slope_type=0
++     endif
++     call rar_original_godunov(ilevel)
++     slope_type=2
++     bad=0
++     low=huge(1.d0)
++     local=0.d0
++     do i=1,active(ilevel)%ngrid
++        do ind=1,8
++           c=ICELL_OF(active(ilevel)%igrid(i),ind)
++           k=8*(i-1)+ind
++           u=unew(c,:)
++           if(.not.all(ieee_is_finite(u)).or.u(1)<=smallr)error stop 'invalid transport result'
++           eth=u(5)-0.5d0*sum(u(2:4)**2)/u(1)
++           if(.not.ieee_is_finite(eth))error stop 'invalid thermal energy'
++           if(eth<=0.d0)bad=bad+1
++           low=min(low,eth)
++           do j=1,nvar
++              local(j,1)=local(j,1)+(u(j)-before(k,j))
++              local(j,2)=local(j,2)+abs(u(j))+abs(before(k,j))
++           enddo
++        enddo
++     enddo
++     call MPI_ALLREDUCE(bad,allbad,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
++     if(info/=0)error stop 'retry count'
++     call MPI_ALLREDUCE(low,lowest,1,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
++     if(info/=0)error stop 'retry minimum'
++     call MPI_ALLREDUCE(local,total,2*nvar,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
++     if(info/=0.or..not.all(ieee_is_finite(total)))error stop 'retry inventory'
++     err=maxval(abs(total(:,1))/max(total(:,2),tiny(1.d0)))
++     if(myid==1)then
++        write(*,'(A,5(1X,I0),2(1X,ES25.16E3))') 'RAR_UNIFORM_RETRY_V1',nstep_coarse,pass,forced,allbad,nvar,lowest,err
++        flush(6)
++     endif
++     if(err>1.d-11)error stop 'transport conservation failure'
++     if(allbad==0.and.(pass==2.or.forced==0))exit
++     if(pass==2)error stop 'zero-slope retry failed'
++  enddo
++end subroutine rar_uniform_transport
++
++subroutine rar_original_godunov(ilevel)
+   use amr_commons
+   use hydro_commons
+   use hydro_scatter_commons
+@@ -222,7 +314,7 @@
+ #endif
+ 
+ 111 format('  +Entering godunov_fine for level ',i2)
+-end subroutine godunov_fine
++end subroutine rar_original_godunov
+ !###########################################################
+ !###########################################################
+ !###########################################################
