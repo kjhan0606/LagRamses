@@ -1,0 +1,32 @@
+constant_sfr_broad qumond first moments reproduced
+constant_sfr_broad nfw first moments reproduced
+broad_formed_mass qumond first moments reproduced
+broad_formed_mass nfw first moments reproduced
+nominal verified
+g verified
+z verified
+normal_0003 verified
+normal_003 verified
+normal_010 verified
+r qumond constant_sfr_broad 0.0
+r qumond constant_sfr_broad 0.003
+r qumond broad_formed_mass 0.0
+r qumond broad_formed_mass 0.003
+r nfw constant_sfr_broad 0.0
+r nfw broad_formed_mass 0.0
+g qumond constant_sfr_broad 0.0
+g qumond constant_sfr_broad 0.003
+g qumond broad_formed_mass 0.0
+g qumond broad_formed_mass 0.003
+g nfw constant_sfr_broad 0.0
+g nfw broad_formed_mass 0.0
+z qumond constant_sfr_broad 0.0
+z qumond constant_sfr_broad 0.003
+z qumond broad_formed_mass 0.0
+z qumond broad_formed_mass 0.003
+z nfw constant_sfr_broad 0.0
+z nfw broad_formed_mass 0.0
+6 qumond min-max correct 347 615 max wrong 20 max simultaneous upper 0.036192117625246704
+6 nfw min-max correct 394 512 max wrong 39 max simultaneous upper 0.059477565640558394
+5 qumond min-max correct 284 520 max wrong 17 max simultaneous upper 0.03231938864219452
+5 nfw min-max correct 328 484 max wrong 33 max simultaneous upper 0.05229641186001095
