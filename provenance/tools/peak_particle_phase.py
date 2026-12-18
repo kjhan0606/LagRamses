@@ -12,8 +12,8 @@ radii=(2,4,8,16)
 bits=np.indices((2,)*3).reshape(3,-1).T
 
 
-def read():
-    path=Path('l/output_00001/data_00001.h5')
+def read(branch="l",level=14):
+    path=Path(branch,'output_00001/data_00001.h5')
     with h5py.File(path) as h:
         def attr(k):
             return np.asarray(h['header'].attrs[k]).item()
@@ -23,7 +23,7 @@ def read():
         factor=1.5*om*a*u.box_kpc*M_PER_KPC/u.time_seconds**2/N
         particles=h['particles']
         count=len(particles['mass'])
-        assert count==49970817
+        assert count=={13:21468336,14:49970817}[level]
         selected=[]
         total=0.
         for i in range(0,count,200000):
@@ -37,7 +37,7 @@ def read():
                 selected.append(np.column_stack([x[keep],m[keep]*N**3]))
         p=np.vstack(selected)
         np.testing.assert_allclose(total,1-ob/om,rtol=1e-6)
-        np.testing.assert_allclose(p[:,3],total,rtol=1e-6)
+        np.testing.assert_allclose(p[:,3],total*8**(14-level),rtol=1e-6)
     return p[:,:3],p[:,3]/total,total*factor
 
 
@@ -104,4 +104,5 @@ def run():
     return dict(particles=len(x),results=report)
 
 
-print(json.dumps(run(),indent=2,allow_nan=False))
+if __name__=="__main__":
+    print(json.dumps(run(),indent=2,allow_nan=False))
