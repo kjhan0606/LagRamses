@@ -99,3 +99,26 @@ this does not prove a full trajectory. The [shared-face example](results/peak_fa
 positivity only in a standalone cold expansion. The next candidate must
 be exercised on the captured cosmological state and then through the
 coupled trajectory before AMR or QUMOND use.
+
+## Review of the isolated fixed-grid implementation
+
+Astra 6.3 subsequently reviewed `peak_limited.inc`, the isolated build,
+the face kernel and the relevant Godunov call. For an isotropic fixed
+grid, the six-face convex decomposition is consistent with the
+left-minus-right finite-volume update when the face candidates use the
+same old state and half kick. The review found no algebraic defect that
+by itself requires abandoning the fixed-grid experiment.
+
+The wrapper computes each copy of a grid or MPI boundary face separately.
+A zero aggregate signed flux checksum is necessary but does not prove
+pairwise equality, since mismatches can cancel. Validate copies by a
+shared global face ID or use an owner-and-exchange scheme before claiming
+MPI face equality. The saved wrapper arrays and counters are shared, so
+the trial requires one OpenMP thread, disabled GPU hydro and the stated
+fixed periodic mesh and gas configuration. Check rank participation,
+face and grid counts, the local CFL, committed pre-cooling density,
+internal energy and passive densities, plus the full source budget.
+Nonnegative passive densities alone do not prove valid composition
+fractions or sums. A passing positivity check also does not establish
+thermal accuracy, since halving the high-order flux weight is diffusive.
+The wrapper does not establish AMR compatibility.
