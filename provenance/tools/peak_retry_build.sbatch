@@ -33,6 +33,14 @@ cp "$0" job.sbatch
 git -C "$repo" show "$(cat donor_source_revision.txt):patch/cuRamses/godunov_fine.kjhan.f90" > patch/cuRamses/godunov_fine.kjhan.f90
 cmp patch/cuRamses/godunov_fine.kjhan.f90 "$original/patch/cuRamses/godunov_fine.kjhan.f90"
 git -C "$repo" show "$rev:provenance/tools/peak_retry.patch" > flux.patch
+if [[ ${2:-default} == minmod ]];then
+    # Keep the same uniform-grid retry. Both guard and restoration must use minmod.
+    test "$(grep -c "slope_type=2" flux.patch)" = 1
+    test "$(grep -c "slope_type/=2" flux.patch)" = 1
+    sed -i -e "s/slope_type=2/slope_type=1/" -e "s/slope_type\/=2/slope_type\/=1/" flux.patch
+else
+    [[ ${2:-default} == default ]]
+fi
 patch --batch --forward --fuzz=0 -p1 < flux.patch
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
