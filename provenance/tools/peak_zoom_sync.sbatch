@@ -25,7 +25,8 @@ echo "$rev" > revision.txt
 (cd "$q"; grep -Fxq "$marker" COMPLETE; sha256sum --strict --status -c artifacts.sha256 full.sha256)
 grep -Eq '^ *slope_type=1$' "$q/effective.nml"
 git -C "$repo" show "$rev:provenance/results/peak_zoom_lepoch_1776871/effective.nml" > early.nml
-sha256sum job.sbatch revision.txt early.nml "$q"/{summary.json,effective.nml,artifacts.sha256,full.sha256} > inputs.sha256
+git -C "$repo" show "$rev:provenance/results/peak_pilot_l14_1775743_l/effective.nml" > pilot.nml
+sha256sum job.sbatch revision.txt pilot.nml early.nml "$q"/{summary.json,effective.nml,artifacts.sha256,full.sha256} > inputs.sha256
 /home/kjhan/miniconda3/bin/python -IsB - "$q" "$step" "$dump" <<'PY'
 import json,sys,h5py,math
 from pathlib import Path
@@ -41,19 +42,19 @@ with h5py.File(file) as f:
     a=float(h['aexp'].item())
 reported=s['aexp'][7] if step==8 else s['aexp']
 assert math.isclose(a,reported,rel_tol=1e-11)
-template=Path('early.nml').read_text()
+template=Path('pilot.nml').read_text()
 if step==8:
-    assert math.isclose(a,.01007596192292711,rel_tol=1e-11)
-    target='0.01007596192292711'
+    limit,steps,target='0.0009',16,format(a,'.16g')
 else:
-    assert .01007596192292711<a<.02001
+    assert .01007596192292711<a<.02
     assert len(s['epochs'])==153 and s['epochs'][-2]==reported<s['epochs'][-1]
-    target=repr(a)
-    for src,dst in [('nstepmax=16','nstepmax=160'),('aexp_step_limit=0.0009','aexp_step_limit=0.0025')]:
-        assert template.count(src+'\n')==1
-        template=template.replace(src+'\n',dst+'\n')
-assert template.count('aout=0.01007596192292711\n')==1
-Path('candidate.nml').write_text(template.replace('aout=0.01007596192292711\n','aout='+target+'\n'))
+    limit,steps,target='0.0025',160,repr(a)
+for src,dst in [('nstepmax=1',f'nstepmax={steps}\n  aexp_step_limit={limit}'),
+                ('slope_type=2','slope_type=1'),
+                ('aout=1.1',f'match_aout=.true.\n  aout={target}')]:
+    assert template.count('  '+src+'\n')==1
+    template=template.replace('  '+src+'\n','  '+dst+'\n')
+Path('candidate.nml').write_text(template)
 Path('epoch.txt').write_text(target+'\n')
 Path('summary.json').write_text(json.dumps(dict(step=step,snapshot=str(file),header=a,inventory=reported,
     target=float(target),redshift=1/float(target)-1),indent=2,allow_nan=False)+'\n')
