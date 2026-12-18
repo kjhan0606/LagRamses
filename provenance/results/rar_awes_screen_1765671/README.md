@@ -1,3 +1,5 @@
+> **Exposure update, 2026-12-19:** A later search displayed NGC 5963 rotation-curve and NFW-fit information to this analyst. It is no longer a blind confirmatory target for this analyst. The earlier execution statements below remain historical. See the [exposure record](../../rar_p2_ngc5963_exposure_20261219.md).
+
 # AWES candidates for an independent RAR comparison
 
 Grammar job **1765671** completed the metadata screen at revision `691efb03`. The [summary](summary.json) gives 568 published models, 59 with at least seven reported rings, and eight with at least thirteen. Six survived the previous-sample and exact source-paper identifier exclusions and the AWES interaction and edge-on modelling flags. Four then had exactly one S4G match within 120 arcsec and a separation of at most 45 arcsec. [The full table](screen.csv) preserves the intermediate decisions.

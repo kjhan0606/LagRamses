@@ -1,3 +1,5 @@
+> **Exposure update, 2026-12-19:** A later search displayed NGC 5963 rotation-curve and NFW-fit information to this analyst. It is no longer a blind confirmatory target for this analyst. The earlier execution statements below remain historical. See the [exposure record](../../rar_p2_ngc5963_exposure_20261219.md).
+
 # NGC 5963 H I intensity feasibility
 
 Grammar **1765692** completed the fixed-window Apertif cube-3 diagnostic at `be258c13`. The [input acquisition](../ngc5963_apertif_inputs/README.md) covers the native 12.2 kHz channels around the systemic line. An initial run (1765688) failed because it required every channel to be finite. The replacement identified missing frequency planes, excluded them explicitly and used common spatial support. It retained 51 baseline channels and 87 or 117 line channels in the two integrations. Three or six line channels, respectively, were missing. A fitted linear baseline was removed before each signed sum. The [summary](summary.json) records both windows and the three dirty-beam fits.
