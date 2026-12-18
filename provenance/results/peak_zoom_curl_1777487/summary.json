@@ -1,0 +1,47 @@
+{
+  "branch": "q",
+  "aexp": 0.010075961922927113,
+  "level": 14,
+  "stats": {
+    "edge": {
+      "cells": 391201,
+      "curl_over_gradient": 0.05645113627981881,
+      "rms_curl_times_dx": 1.5891510913365083e-11,
+      "rms_gradient_times_dx": 2.815091415448846e-10
+    },
+    "edge_tagged": {
+      "cells": 391201,
+      "curl_over_gradient": 0.05645113627981881,
+      "rms_curl_times_dx": 1.5891510913365083e-11,
+      "rms_gradient_times_dx": 2.815091415448846e-10
+    },
+    "near": {
+      "cells": 1133279,
+      "curl_over_gradient": 0.0,
+      "rms_curl_times_dx": 0.0,
+      "rms_gradient_times_dx": 2.707141664613715e-10
+    },
+    "near_tagged": {
+      "cells": 1133279,
+      "curl_over_gradient": 0.0,
+      "rms_curl_times_dx": 0.0,
+      "rms_gradient_times_dx": 2.707141664613715e-10
+    },
+    "core": {
+      "cells": 28070328,
+      "curl_over_gradient": 0.0,
+      "rms_curl_times_dx": 0.0,
+      "rms_gradient_times_dx": 2.7086966079619794e-10
+    },
+    "core_tagged": {
+      "cells": 28070328,
+      "curl_over_gradient": 0.0,
+      "rms_curl_times_dx": 0.0,
+      "rms_gradient_times_dx": 2.7086966079619794e-10
+    },
+    "leaves": 30114000,
+    "missing_stencil": 519192,
+    "tagged": 30114000,
+    "tagged_missing_stencil": 519192
+  }
+}

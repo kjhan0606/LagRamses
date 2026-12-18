@@ -1,0 +1,1 @@
+Short L14 QUMOND hydro from z=99. /gpfs/kjhan/RAR_QUMOND/runs/peak_dual_series_1776625/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=8 fbackup=1e9. One step-8 checkpoint estimated 12-16 GiB, 32 GiB budget free=183106870968320

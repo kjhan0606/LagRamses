@@ -1,0 +1,1 @@
+Check centred L14 force curl on existing data or synthetic arrays. Tables only, no snapshots or backups.
