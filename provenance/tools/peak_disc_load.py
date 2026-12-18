@@ -5,7 +5,7 @@ import subprocess
 import sys
 import numpy as np
 
-def build(donor):
+def build(donor, fixed_source=None):
     # The original reader provides the gas, particle mass and velocity units.
     # Change only the sampling of the same periodic displacement and velocity.
     changes = {'init_part': ('        ! Initial particle number', """
@@ -44,7 +44,12 @@ def build(donor):
     close(u)
   end block
 """)}
-    lines=[shlex.split(s) for s in (donor/'make.log').read_text().splitlines() if s.startswith('mpiifx ') and (s.endswith((' -o init_part.o',' -o force_fine.kjhan.o')) or ' -o ramses_final3d ' in s)]
+    if fixed_source is not None:
+        del changes['init_part']
+        changes['amr_step.jaehyun']=fixed_source
+    targets=tuple(' -o '+name+'.o' for name in changes)
+    lines=[shlex.split(s) for s in (donor/'make.log').read_text().splitlines()
+           if s.startswith('mpiifx ') and (s.endswith(targets) or ' -o ramses_final3d ' in s)]
     src=donor/'source/bin'
     for module,(anchor,part) in changes.items():
         cmd,=[c for c in lines if c[-2:]==['-o',module+'.o']]
