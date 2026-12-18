@@ -1,0 +1,88 @@
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Fine step=      0 t=-3.15790E+01 dt= 4.454E-01 a= 1.000E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-2.21E-09 ekin= 1.42E-09 eint= 2.75E-13
+ Fine step=      1 t=-3.11336E+01 dt= 4.399E-01 a= 1.025E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      2 mcons= 3.55E-16 econs=-1.33E-05 epot=-2.38E-09 ekin= 1.54E-09 eint= 2.92E-13
+ Fine step=      2 t=-3.06937E+01 dt= 4.344E-01 a= 1.052E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      3 mcons= 3.55E-16 econs=-2.37E-05 epot=-2.57E-09 ekin= 1.66E-09 eint= 3.10E-13
+ Fine step=      3 t=-3.02594E+01 dt= 4.289E-01 a= 1.078E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      4 mcons= 1.77E-15 econs=-3.15E-05 epot=-2.77E-09 ekin= 1.79E-09 eint= 3.29E-13
+ Fine step=      4 t=-2.98304E+01 dt= 4.236E-01 a= 1.106E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      5 mcons= 3.55E-16 econs=-3.71E-05 epot=-2.98E-09 ekin= 1.93E-09 eint= 3.49E-13
+ Fine step=      5 t=-2.94068E+01 dt= 4.183E-01 a= 1.134E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      6 mcons= 0.00E+00 econs=-4.09E-05 epot=-3.21E-09 ekin= 2.09E-09 eint= 3.71E-13
+ Fine step=      6 t=-2.89886E+01 dt= 4.131E-01 a= 1.163E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      7 mcons= 1.42E-15 econs=-4.32E-05 epot=-3.46E-09 ekin= 2.25E-09 eint= 3.93E-13
+ Fine step=      7 t=-2.85755E+01 dt= 4.079E-01 a= 1.193E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      8 mcons= 1.77E-16 econs=-4.41E-05 epot=-3.73E-09 ekin= 2.43E-09 eint= 4.17E-13
+ Fine step=      8 t=-2.81676E+01 dt= 4.028E-01 a= 1.223E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=      9 mcons= 1.77E-15 econs=-4.39E-05 epot=-4.02E-09 ekin= 2.62E-09 eint= 4.43E-13
+ Fine step=      9 t=-2.77648E+01 dt= 3.978E-01 a= 1.254E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     10 mcons= 1.06E-15 econs=-4.28E-05 epot=-4.33E-09 ekin= 2.83E-09 eint= 4.71E-13
+ Fine step=     10 t=-2.73671E+01 dt= 3.928E-01 a= 1.286E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     11 mcons= 0.00E+00 econs=-4.10E-05 epot=-4.67E-09 ekin= 3.06E-09 eint= 5.00E-13
+ Fine step=     11 t=-2.69743E+01 dt= 3.879E-01 a= 1.319E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     12 mcons= 1.24E-15 econs=-3.87E-05 epot=-5.03E-09 ekin= 3.30E-09 eint= 5.32E-13
+ Fine step=     12 t=-2.65864E+01 dt= 3.830E-01 a= 1.352E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     13 mcons=-3.55E-16 econs=-3.59E-05 epot=-5.42E-09 ekin= 3.56E-09 eint= 5.67E-13
+ Fine step=     13 t=-2.62034E+01 dt= 3.782E-01 a= 1.387E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     14 mcons= 7.09E-16 econs=-3.29E-05 epot=-5.85E-09 ekin= 3.84E-09 eint= 6.04E-13
+ Fine step=     14 t=-2.58251E+01 dt= 3.735E-01 a= 1.422E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     15 mcons= 1.06E-15 econs=-2.97E-05 epot=-6.30E-09 ekin= 4.14E-09 eint= 6.45E-13
+ Fine step=     15 t=-2.54516E+01 dt= 3.688E-01 a= 1.458E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     16 mcons= 1.06E-15 econs=-2.64E-05 epot=-6.79E-09 ekin= 4.47E-09 eint= 6.88E-13
+ Fine step=     16 t=-2.50828E+01 dt= 3.642E-01 a= 1.496E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     17 mcons= 7.09E-16 econs=-2.31E-05 epot=-7.32E-09 ekin= 4.82E-09 eint= 7.36E-13
+ Fine step=     17 t=-2.47186E+01 dt= 3.597E-01 a= 1.534E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     18 mcons= 1.06E-15 econs=-1.98E-05 epot=-7.89E-09 ekin= 5.20E-09 eint= 7.88E-13
+ Fine step=     18 t=-2.43589E+01 dt= 3.552E-01 a= 1.573E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     19 mcons= 8.87E-16 econs=-1.67E-05 epot=-8.51E-09 ekin= 5.61E-09 eint= 8.44E-13
+ Fine step=     19 t=-2.40037E+01 dt= 3.507E-01 a= 1.613E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     20 mcons= 7.09E-16 econs=-1.38E-05 epot=-9.17E-09 ekin= 6.05E-09 eint= 9.05E-13
+ Fine step=     20 t=-2.36530E+01 dt= 3.464E-01 a= 1.654E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     21 mcons= 5.32E-16 econs=-1.10E-05 epot=-9.89E-09 ekin= 6.53E-09 eint= 9.72E-13
+ Fine step=     21 t=-2.33066E+01 dt= 3.420E-01 a= 1.696E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     22 mcons= 5.32E-16 econs=-8.48E-06 epot=-1.07E-08 ekin= 7.04E-09 eint= 1.05E-12
+ Fine step=     22 t=-2.29646E+01 dt= 3.378E-01 a= 1.739E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     23 mcons= 0.00E+00 econs=-6.20E-06 epot=-1.15E-08 ekin= 7.59E-09 eint= 1.13E-12
+ Fine step=     23 t=-2.26268E+01 dt= 3.335E-01 a= 1.784E-02 mem=33.4% 26.2%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     24 mcons=-3.55E-16 econs=-4.22E-06 epot=-1.24E-08 ekin= 8.19E-09 eint= 1.21E-12
+ Fine step=     24 t=-2.22933E+01 dt= 3.294E-01 a= 1.829E-02 mem=33.4% 26.3%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     25 mcons= 8.87E-16 econs=-2.54E-06 epot=-1.34E-08 ekin= 8.83E-09 eint= 1.31E-12
+ Fine step=     25 t=-2.19639E+01 dt= 3.252E-01 a= 1.876E-02 mem=33.4% 26.3%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     26 mcons= 3.55E-16 econs=-1.19E-06 epot=-1.44E-08 ekin= 9.53E-09 eint= 1.41E-12
+ Fine step=     26 t=-2.16387E+01 dt= 3.212E-01 a= 1.923E-02 mem=33.4% 26.3%
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     27 mcons= 5.32E-16 econs=-1.27E-07 epot=-1.55E-08 ekin= 1.03E-08 eint= 1.53E-12
+ Fine step=     27 t=-2.13175E+01 dt= 1.801E-01 a= 1.972E-02 mem=33.4% 26.3%
+ HDF5 output: output_00001/data_00001.h5
+ Poisson checkpoint marker: valid warm-start phi
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Main step=     28 mcons= 1.77E-15 econs=-1.13E-05 epot=-1.62E-08 ekin= 1.07E-08 eint= 1.60E-12
+ Fine step=     28 t=-2.11374E+01 dt= 3.149E-01 a= 2.001E-02 mem=33.4% 26.3%

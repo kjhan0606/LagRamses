@@ -1,0 +1,80 @@
+{
+  "aexp": 0.02000715729523397,
+  "steps": {
+    "q": 621,
+    "l": 7,
+    "fine": 28
+  },
+  "q": {
+    "full": {
+      "count": 54,
+      "lcdm_sign_changes": 0,
+      "opposite_base": 23,
+      "opposite_fine": 23,
+      "same_opposition_both": 23,
+      "rms_dt_over_model": 0.005105138707489615,
+      "model_order_changes": 1,
+      "median_abs_dt": 0.00010473515310136655,
+      "median_abs_model": 0.01897774492385896
+    },
+    "short": {
+      "count": 54,
+      "lcdm_sign_changes": 0,
+      "opposite_base": 31,
+      "opposite_fine": 31,
+      "same_opposition_both": 31,
+      "rms_dt_over_model": 0.004851614412845941,
+      "model_order_changes": 0,
+      "median_abs_dt": 9.003912558407101e-05,
+      "median_abs_model": 0.02007087993717127
+    }
+  },
+  "l": {
+    "full": {
+      "count": 13610,
+      "lcdm_sign_changes": 0,
+      "opposite_base": 6635,
+      "opposite_fine": 6635,
+      "same_opposition_both": 6635,
+      "rms_dt_over_model": 0.004764456055851984,
+      "model_order_changes": 0,
+      "median_abs_dt": 0.0003491933741423883,
+      "median_abs_model": 0.08301122711721837
+    },
+    "short": {
+      "count": 13610,
+      "lcdm_sign_changes": 0,
+      "opposite_base": 7033,
+      "opposite_fine": 7033,
+      "same_opposition_both": 7033,
+      "rms_dt_over_model": 0.004718078423329403,
+      "model_order_changes": 0,
+      "median_abs_dt": 0.0003459641197786495,
+      "median_abs_model": 0.0817452658668816
+    }
+  },
+  "random": {
+    "full": {
+      "count": 8192,
+      "lcdm_sign_changes": 16,
+      "opposite_base": 3738,
+      "opposite_fine": 3738,
+      "same_opposition_both": 3730,
+      "rms_dt_over_model": 0.005211922336227459,
+      "model_order_changes": 14,
+      "median_abs_dt": 9.596427716646386e-05,
+      "median_abs_model": 0.020785638908553297
+    },
+    "short": {
+      "count": 8192,
+      "lcdm_sign_changes": 6,
+      "opposite_base": 4162,
+      "opposite_fine": 4160,
+      "same_opposition_both": 4158,
+      "rms_dt_over_model": 0.005260345734553,
+      "model_order_changes": 10,
+      "median_abs_dt": 9.292924090767429e-05,
+      "median_abs_model": 0.02020953047358508
+    }
+  }
+}
