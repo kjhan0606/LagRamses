@@ -104,7 +104,11 @@ for tag, d, s, lc, coarse, group in groups:
         fine_fluxes.append(s*value)
         raw -= s*lf*flux/8
     direct = coarse + s*lc*physical(coarse, d) + coarse_increment
-    np.testing.assert_allclose(direct, (5*coarse+directional)/6, rtol=2e-13, atol=1e-28)
+    # Bound round-off using the magnitudes of the summands. At rest the
+    # pressure fluxes cancel and the expected momentum itself is zero.
+    scale = abs(coarse) + lc*abs(physical(coarse, d)) + np.sum(np.abs(fine_fluxes), axis=0)/8
+    delta = abs(direct - (5*coarse+directional)/6)
+    assert np.all(delta <= 32*np.finfo(float).eps*scale), (tag, delta, scale)
     assert thermal(direct) > 0 and direct[5:].min() >= 0
     stats["min_thermal"] = min(stats["min_thermal"], thermal(direct))
     stats["negative_unlimited"] += int(thermal(raw) < 0 or raw[5:].min() < 0)
