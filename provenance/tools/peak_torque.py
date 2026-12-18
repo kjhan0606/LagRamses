@@ -57,6 +57,8 @@ for s in (1,2):
     fields={}
     for model,file in [('q','q.h5'),('l','data.h5')]:
         rho,_=snapshot_density(Path(file))
+        rho+=1.  # snapshot_density returns the contrast.
+        assert rho.min()>0 and abs(rho.mean()-1)<1e-12
         for key in (model,model+'b'):
             fields[key]=torque(rho,state[key],s,coords)*units
         del rho
