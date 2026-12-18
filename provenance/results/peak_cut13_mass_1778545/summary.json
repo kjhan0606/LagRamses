@@ -1,0 +1,41 @@
+{
+  "4": {
+    "direct14_std": 0.10104035198337051,
+    "catalogue": 0.07066958624255185,
+    "assignment": 0.16352603289429254,
+    "total": 0.1580330256390343,
+    "coarse_assignment": 0.18866987669347157,
+    "fine_assignment": 0.08872226477666578,
+    "catalogue_projection": 0.06462336174544021,
+    "assignment_projection": 0.9353766382545599,
+    "direct_mean_shift": -0.00017484493241954542,
+    "mesh_mean_shift": -0.0007908881685230378,
+    "direct_sign_matches": 339
+  },
+  "8": {
+    "direct14_std": 0.08241415263634493,
+    "catalogue": 0.011232219242971934,
+    "assignment": 0.09139053591577408,
+    "total": 0.09411711889338667,
+    "coarse_assignment": 0.10070557790986524,
+    "fine_assignment": 0.03977030625971775,
+    "catalogue_projection": 0.03567184889565835,
+    "assignment_projection": 0.9643281511043416,
+    "direct_mean_shift": 1.7268939878399424e-05,
+    "mesh_mean_shift": 0.0004891207238817159,
+    "direct_sign_matches": 342
+  },
+  "16": {
+    "direct14_std": 0.062270010940291866,
+    "catalogue": 0.003232914691198572,
+    "assignment": 0.04797937924638469,
+    "total": 0.04848938615480781,
+    "coarse_assignment": 0.04989361039991308,
+    "fine_assignment": 0.011971082691077918,
+    "catalogue_projection": 0.012685214431114585,
+    "assignment_projection": 0.9873147855688856,
+    "direct_mean_shift": 5.820519453757866e-07,
+    "mesh_mean_shift": 0.00014371374674799814,
+    "direct_sign_matches": 343
+  }
+}
