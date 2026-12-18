@@ -5,7 +5,7 @@
   real(dp),save :: raw(nvector,0:3,0:3,0:3,18),peak=0
   real(dp) :: left(18),right(18),low(18),limited(18),theta,cfl
   if(nvar/=18.or.slope_type/=1.or.scheme/='muscl'.or.riemann/='hllc'.or.pressure_fix)error stop 'scheme'
-  if(levelmin/=8.or.levelmax/=8.or.dx/=dy.or.dx/=dz.or.abs(gamma-5.d0/3)>1.d-14)error stop 'mesh or EOS'
+  if(levelmin/=8.or.nlevelmax/=8.or.dx/=dy.or.dx/=dz.or.abs(gamma-5.d0/3)>1.d-14)error stop 'mesh or EOS'
   raw(:ngrid,:,:,:,:)=uin(:ngrid,0:3,0:3,0:3,:)
   call unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
   do d=1,3
