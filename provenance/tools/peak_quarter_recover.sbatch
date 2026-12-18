@@ -19,7 +19,7 @@ cp "$0" recovery.sbatch
 echo "$1" > recovery_revision.txt
 test -f "$src/FAILED"
 grep -Fxq 3779e25bc76bfbe5e032c03ba1d86a15564c5645 "$src/revision.txt"
-(cd "$src";sha256sum --strict --status -c inputs.sha256;test -z "$(find . -maxdepth 1 -name 'backup_*' -print -quit)";test "$(find . -maxdepth 1 -name 'output_*' -printf '%f')" = output_00001)
+(cd "$src";sha256sum --strict --status -c inputs.sha256;test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)";test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f')" = output_00001)
 ln -s "$src"/{ic8,ssp,provenance,tests,ramses_final3d,output_00001,rank_*.log} .
 cp "$src"/{*.py,effective.nml,job.sbatch,revision.txt,inputs.sha256,executable_revisions.txt,selection.json,output_policy.txt,timing.txt} .
 ln -s "$base/runs/peak_eint_replay_1779954" shadow
@@ -33,7 +33,7 @@ for f in rank_*.log; do
     if grep -Eqi 'FATAL:|failed to converge|did not converge|ERROR:|NaN/Inf detected|MPI_ABORT' "$f"; then exit 1; fi
 done
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
-test "$(find . -maxdepth 1 -type d -name 'output_*' -printf '%f\n')" = output_00001
+test "$(find . -maxdepth 1 -name 'output_[0-9]*' -printf '%f\n')" = output_00001
 test -f output_00001/COMPLETE
 test -s output_00001/data_00001.h5
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
