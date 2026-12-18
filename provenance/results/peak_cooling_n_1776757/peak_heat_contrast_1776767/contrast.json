@@ -1,0 +1,65 @@
+{
+  "8": {
+    "original": "-4.1E-26",
+    "replay": "-4.1E-26",
+    "change": "0E-27",
+    "decimal_bound": "4E-27",
+    "change_above_print": false,
+    "sign_preserved": true,
+    "relative_change": "-0"
+  },
+  "9": {
+    "original": "1E-27",
+    "replay": "1E-27",
+    "change": "0E-27",
+    "decimal_bound": "4E-27",
+    "change_above_print": false,
+    "sign_preserved": true,
+    "relative_change": "0"
+  },
+  "10": {
+    "original": "-2E-27",
+    "replay": "-2E-27",
+    "change": "0E-27",
+    "decimal_bound": "4E-27",
+    "change_above_print": false,
+    "sign_preserved": true,
+    "relative_change": "-0"
+  },
+  "11": {
+    "original": "1E-27",
+    "replay": "1E-27",
+    "change": "0E-27",
+    "decimal_bound": "4E-27",
+    "change_above_print": false,
+    "sign_preserved": true,
+    "relative_change": "0"
+  },
+  "12": {
+    "original": "8E-27",
+    "replay": "8E-27",
+    "change": "0E-27",
+    "decimal_bound": "4E-27",
+    "change_above_print": false,
+    "sign_preserved": true,
+    "relative_change": "0"
+  },
+  "13": {
+    "original": "-1.2E-26",
+    "replay": "-1.2E-26",
+    "change": "0E-27",
+    "decimal_bound": "4E-27",
+    "change_above_print": false,
+    "sign_preserved": true,
+    "relative_change": "-0"
+  },
+  "14": {
+    "original": "2.46E-25",
+    "replay": "2.46E-25",
+    "change": "0E-27",
+    "decimal_bound": "4E-27",
+    "change_above_print": false,
+    "sign_preserved": true,
+    "relative_change": "0"
+  }
+}
