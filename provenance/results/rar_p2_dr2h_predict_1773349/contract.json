@@ -1,0 +1,24 @@
+{
+  "camb_version": "1.6.5",
+  "sigma8": 0.8251590397810283,
+  "h": 0.6736,
+  "omega_m": 0.315,
+  "omega_b": 0.0493017,
+  "draws_per_candidate_prior": 4096,
+  "stellar_proxy": "enclosed median SPS mass",
+  "scatter_stellar_dex": 0.15,
+  "scatter_concentration_dex": 0.11,
+  "group_width_ln_distance": {
+    "31478": 0.12,
+    "41220": 0.15,
+    "42975": 0.15
+  },
+  "extra_group_depth_ln": 0.05,
+  "flow_peculiar_sigma_kms": 300,
+  "source": "conditional isolated QUMOND and unstripped NFW; group priors preliminary; satellite infall and stripping not modelled; no observed test velocities",
+  "seed": 20261218,
+  "candidate_order": [
+    "WALLABY J125956-192430",
+    "WALLABY J130235-113803"
+  ]
+}
