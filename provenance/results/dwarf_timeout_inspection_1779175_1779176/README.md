@@ -26,3 +26,11 @@ reconnection of the target-selection jobs remain necessary after a
 verified timeout checkpoint. The job's source revision is
 `94f62c11f46b233107b066749a0a19e5f1be3c1d`. Submission is not evidence
 of completion.
+
+The fixture subsequently completed in 1 minute 19 seconds with exit
+code 0. It reproduced the earlier checkpoint receipt, including
+134,217,728 distinct particle IDs and the exact SHA-256 digest of the
+25,020,988,168-byte data file. `fixture_inspection.json` records the
+measured epoch and counters. The production inspection remains pending
+on 1774170. The fixture validates the inspection path against one known
+checkpoint. It does not validate a future checkpoint or a restart.
