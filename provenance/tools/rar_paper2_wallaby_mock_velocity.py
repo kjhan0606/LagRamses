@@ -49,7 +49,7 @@ def geometry(east,north,fit):
     return radius,cosine,q
 
 
-def spatial_setup(source,data,fit,gas_profile):
+def spatial_setup(source,data,fit,gas_profile,*,fixed_weights=None):
     radius,cosine,q=geometry(data['east'],data['north'],fit)
     beam=data['beam_major'];ny,nx=data['image'].shape
     psf,pad=kernel(data)
@@ -83,6 +83,8 @@ def spatial_setup(source,data,fit,gas_profile):
         if not denominator>0:
             raise ValueError('Invalid dipole brightness normalization')
         w=np.where(mask,(cosine-centre)/denominator,0.)
+        if fixed_weights is not None:
+            w=fixed_weights[j]
         expanded=np.repeat(np.repeat(w,OVERSAMPLE,axis=0),OVERSAMPLE,axis=1)/OVERSAMPLE**2
         expanded=np.pad(expanded,((start,start),(start,start)))
         adjoint.append(fftconvolve(expanded,psf,mode='same')*intensity)

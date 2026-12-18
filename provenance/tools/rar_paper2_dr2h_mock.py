@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import rar_paper2_wallaby_mock_velocity as m
 
-def setup(parent,chan):
+def setup(parent,chan,*,projection=None):
     base=Path("provenance/results")
 
     name="WALLABY J130235-113803"
@@ -33,6 +33,10 @@ def setup(parent,chan):
     truth=[np.arange(1024,3072)]*2
     arrays=np.load(parent/"draws.npz")
     models=("qumond","nfw")
+    if projection is not None:
+        alt,=lookup("rar_p2_dr2h_profiles_1773173/geometry_fits.csv",projection[0])
+        alt_gas=lookup("rar_p2_dr2h_hi_1773203/hi_profiles.csv",projection[1])
+        return m.spatial_setup(source,data,alt,alt_gas,fixed_weights=field["weights"])
     curves={(p,k):arrays[f"candidate{index}_{p}_{k}_kms"][order] for p in m.PRIORS for k in models}
     assert all(c.shape==(3072,6) and np.isfinite(c).all() and np.min(c)>0 for c in curves.values())
     window=max(np.quantile(c,.999) for c in curves.values())*np.sqrt(1-field["q"]**2)*1.35+5*max(m.SIGMAS)+25
