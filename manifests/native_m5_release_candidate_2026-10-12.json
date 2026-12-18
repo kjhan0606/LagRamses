@@ -4489,7 +4489,25 @@
       },
       "continuation": {
         "job": 1773320,
-        "status": "submitted",
+        "status": "running",
+        "initial_replay": {
+          "job": 1773320,
+          "status": "RUNNING_PREVIOUSLY_REJECTED_LEVEL8_TRANSACTION_COMMITTED",
+          "coarse_step": 139,
+          "level": 8,
+          "substeps": 1,
+          "transaction_wall_seconds": 6.049,
+          "scope": "Actual step-139 checkpoint restored. The previously rejected level-8 transaction committed with the original live-Morton source fix. Source-free radiation ledger; level 7 and the target aexp=0.041 remain unverified.",
+          "topology_object_sha256": "364373fd86568fb3d52d36b98ff5ef544084ab40d144b3f88cbdc8cdd9ab466e",
+          "linked_symbol": "morton_hash_mp_morton_nbor_cell_",
+          "binary_sha256": "c523f72d5f2f49c36d3b01249e422355d583d148700ecf6ce87cec06d6b7eeeb",
+          "link_inventory_sha256": "0366bec3865b4f61e0f68ea973216d9367cb5bec575f13e6273bbc307758a087",
+          "log_prefix": {
+            "path": "/gpfs/kjhan/LRD_JWST/.m5-step139-live-topology-2y0qhrgk/run.log",
+            "lines": 663,
+            "sha256": "dc716f02230e54f9c43591a1c7111980d247f4227189b19d9d122d9bbcb1107d"
+          }
+        },
         "superseded_job": 1773039,
         "superseded_reason": "Cancelled in favor of testing the already committed topology fix alone, without the unproven candidate fallback.",
         "checkpoint": "output_00003",
