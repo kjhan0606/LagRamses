@@ -38,11 +38,11 @@ def read(model):
 
 def weights(order):
     # Five radial nodes integrate r^2(1-r^2)^3 exactly within the support.
-    nodes, w = np.polynomial.legendre.leggauss(5)
+    nodes, radial = np.polynomial.legendre.leggauss(5)
     t = (nodes+1)/2
     def integral(s):
         u = s[:,None]*t
-        return s*((u*u*(1-u*u)**3)@w)
+        return s*((u*u*(1-u*u)**3)@radial)
     normalization = integral(np.ones(1))[0]
     nodes, w = np.polynomial.legendre.leggauss(order)
     result = np.zeros((len(idx), 3, 3))
