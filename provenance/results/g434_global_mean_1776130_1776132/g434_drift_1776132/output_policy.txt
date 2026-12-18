@@ -1,0 +1,13 @@
+One rank, periodic Newtonian and QUMOND gas only, L3-L5, 32 or 64 steps, elapsed 0.64.
+No cooling, metals, stars, sinks, dust or RT. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9.
+Zero snapshots and backups, 0 bytes. Reserve 1 GiB for diagnostics. free_bytes=184042586636288
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/constant_32/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/qconstant_32/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/qstatic_32/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/qweak_32/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/static_32/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/weak_32/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/constant_64/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/qconstant_64/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/qweak_64/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_drift_1776132/weak_64/effective.nml

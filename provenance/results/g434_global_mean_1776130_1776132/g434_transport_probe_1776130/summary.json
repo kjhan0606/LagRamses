@@ -1,0 +1,61 @@
+{
+  "constant": {
+    "max_initial_force": 0.0,
+    "rms": 7.850462293418876e-17,
+    "expected_rms": 0.0,
+    "error": 7.850462293418876e-17,
+    "max_error": 4.440892098500626e-16
+  },
+  "sine": {
+    "max_initial_force": 0.0,
+    "rms": 1.3535196445186715e-05,
+    "expected_rms": 1.2886773202740627e-05,
+    "error": 4.021455797031395e-06,
+    "max_error": 1.7874337536639794e-05
+  },
+  "boost": {
+    "max_initial_force": 0.0,
+    "rms": 1.360511253089461e-05,
+    "expected_rms": 1.2886773202740627e-05,
+    "error": 3.8002006197491853e-06,
+    "max_error": 1.787023409394305e-05,
+    "boost_change": 2.9913216768188224e-06
+  },
+  "reverse": {
+    "max_initial_force": 0.0,
+    "rms": 1.3605112530911838e-05,
+    "expected_rms": 1.2886773202740627e-05,
+    "error": 3.800200619745575e-06,
+    "max_error": 1.7870234093943045e-05,
+    "boost_change": 2.991321676769443e-06
+  },
+  "linear": {
+    "max_initial_force": 0.0,
+    "rms": 1.3521565732528754e-05,
+    "expected_rms": 1.2886773202740627e-05,
+    "error": 3.965953476254865e-06,
+    "max_error": 7.1401195284840295e-06
+  },
+  "flat": {
+    "max_initial_force": 0.0,
+    "rms": 1.3165510365966535e-05,
+    "expected_rms": 1.2886773202740627e-05,
+    "error": 6.376400282135481e-06,
+    "max_error": 9.000309731660938e-06
+  },
+  "qconstant": {
+    "max_initial_force": 0.0,
+    "rms": 7.850462293418876e-17,
+    "expected_rms": 0.0,
+    "error": 7.850462293418876e-17,
+    "max_error": 4.440892098500626e-16
+  },
+  "weak": {
+    "max_initial_force": 2.2957662205388625e-12,
+    "max_phantom": 0.0
+  },
+  "qweak": {
+    "max_initial_force": 3.0590349462935494e-08,
+    "max_phantom": 0.0002902489098903076
+  }
+}
