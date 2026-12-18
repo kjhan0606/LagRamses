@@ -67,7 +67,7 @@ for radius in (2,4):
     off = np.indices((2*radius+1,)*3).reshape(3,-1)-radius
     xyz = centre[:,None]+off[:,(off**2).sum(0)<=radius**2]
     def rms(phi):
-        field = np.array([phi[tuple((xyz-e)%n)]-phi[tuple((xyz+e)%n)] for e in np.eye(3,dtype=int)])
+        field = np.array([phi[tuple((xyz-e)%n)]-phi[tuple((xyz+e)%n)] for e in np.eye(3,dtype=int)[:, :, None]])
         field -= field.mean(axis=1,keepdims=True)
         return np.sqrt((field**2).sum(0).mean())*n*unit/2
     g = np.array([rms(gas),rms(total)])
