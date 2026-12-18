@@ -40,9 +40,9 @@ def report_fields(centre,gl,gq,unit,mode,ref,gas=None):
             return ((x-x[:,::-1])/2)[:,:off.shape[1]//2]
         b=compare(odd(l),odd(q))
         if k in (4,16):
-            previous=ref[int(np.sqrt(k))]
+            aperture_ref=ref[int(np.sqrt(k))]
             for key,value in a.items():
-                np.testing.assert_allclose(value,previous[key],rtol=1e-11,atol=0)
+                np.testing.assert_allclose(value,aperture_ref[key],rtol=1e-11,atol=0)
         item=dict(cells=off.shape[1],mean_removed=a,opposite_pairs=b)
         if mode=='zoom':
             coverage=json.loads(Path('coverage.json').read_text())['squared_radius'][str(k)]
