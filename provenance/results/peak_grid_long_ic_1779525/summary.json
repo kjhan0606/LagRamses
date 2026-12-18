@@ -1,0 +1,42 @@
+{
+  "ic6/ic_deltab": {
+    "relative_error": 8.057926892879348e-10,
+    "leakage": 2.5354732898337678e-08,
+    "original_leakage": 2.5369138825798928e-08
+  },
+  "ic7/ic_deltab": {
+    "relative_error": 2.9497928042515956e-10,
+    "leakage": 2.5381061097990886e-08,
+    "original_leakage": 2.5369138825798928e-08
+  },
+  "ic6/ic_velbx": {
+    "relative_error": 7.467720088201331e-10,
+    "leakage": 2.568743030017301e-08,
+    "original_leakage": 2.5700141104703682e-08
+  },
+  "ic7/ic_velbx": {
+    "relative_error": 2.763567362402186e-10,
+    "leakage": 2.5710645716690674e-08,
+    "original_leakage": 2.5700141104703682e-08
+  },
+  "ic6/ic_velby": {
+    "relative_error": 7.893428105863335e-10,
+    "leakage": 2.5741165379486624e-08,
+    "original_leakage": 2.5743317704196653e-08
+  },
+  "ic7/ic_velby": {
+    "relative_error": 2.4948037105637033e-10,
+    "leakage": 2.5747147446695675e-08,
+    "original_leakage": 2.5743317704196653e-08
+  },
+  "ic6/ic_velbz": {
+    "relative_error": 8.651524595174769e-10,
+    "leakage": 2.5898341379098957e-08,
+    "original_leakage": 2.5863926974321557e-08
+  },
+  "ic7/ic_velbz": {
+    "relative_error": 2.9468830865807674e-10,
+    "leakage": 2.5875216626311882e-08,
+    "original_leakage": 2.5863926974321557e-08
+  }
+}
