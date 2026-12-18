@@ -46,6 +46,22 @@ else
 fi
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB peak_common_increment.py "$2" > summary.json
+/home/kjhan/miniconda3/bin/python -IsB - "$2" <<'PYTHON'
+import json,sys
+with open("summary.json") as stream:
+    result=json.load(stream)
+mode=sys.argv[1]
+if mode=="test":
+    assert result=={"control":True}
+else:
+    other,label={"pair":("l","lcdm"),"newton":("n","baryonic_newton")}[mode]
+    for b in ("q",other):
+        assert result[b]["tagged"]>0 and abs(result[b]["aexp"]-.01007596192292711)<1e-12
+    for s in ("1","4","16"):
+        for k in ("1","3","6"):
+            row=result["increments_ms2"][s][k]
+            assert row["pairs"]>0 and row["reference"]==label and row["reference_rms"]>0
+PYTHON
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt mode.txt inputs.sha256 summary.json > artifacts.sha256
 echo COMMON_INCREMENT_VERIFIED > COMPLETE

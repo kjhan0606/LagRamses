@@ -103,8 +103,18 @@ def run(control_only):
     return info
 
 
-assert sys.argv[1] in ('test','pair','newton')
-result=control()
-if sys.argv[1]=='pair':
-    result=run(sys.argv[1]=='newton')
-print(json.dumps(result,indent=2,allow_nan=False))
+def dispatch(mode, runner=run):
+    if mode == 'test':
+        return control()
+    if mode not in ('pair','newton'):
+        raise ValueError(mode)
+    return runner(mode == 'newton')
+
+
+if __name__ == '__main__':
+    assert dispatch('pair',lambda x:x) is False
+    assert dispatch('newton',lambda x:x) is True
+    mode=sys.argv[1]
+    if mode!='test':
+        control()
+    print(json.dumps(dispatch(mode),indent=2,allow_nan=False))
