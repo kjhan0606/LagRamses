@@ -44,6 +44,8 @@ if [[ $mode == qfine ]];then
     (cd "$fine";grep -Fxq EPOCH_TIDAL_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
     cmp "$fine/pilot.tsv" pilot.tsv
     cmp "$fine/epoch.json" "$q/summary.json"
+    cmp q.json <(git -C "$repo" show "$rev:provenance/results/peak_epoch_tidal_1775951/summary.json")
+    cp q.json original_q.json
     cp "$fine/summary.json" q.json
     cp "$fine/sites.tsv" q.tsv
     cp "$q/output_00001/info_00001.txt" q.info
@@ -56,7 +58,7 @@ ln -s "$l/output_00001/data_00001.h5" data.h5
 ln -s "$q/output_00001/data_00001.h5" q.h5
 git -C "$repo" archive "$1" provenance/tools/{peak_torque,peak_torque_kernel,peak_fixed_source,peak_epoch_sites,peak_uniform_force,peak_lcdm_tidal,peak_l13_matter,lcdm_g434_trace_density,lcdm_g434_music_replay,g434_matched_density,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
 sha256sum provenance/tools/*.py *.info l.json q.json q.tsv pilot.tsv *.h5 sites.npz clock.txt > inputs.sha256
-if [[ $mode == qfine ]];then sha256sum original/torque_*.npz >> inputs.sha256;fi
+if [[ $mode == qfine ]];then sha256sum original_q.json original/torque_*.npz >> inputs.sha256;fi
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_torque.py > summary.json
 if [[ $mode != qfine ]];then cmp "$prior/sites.tsv" sites.tsv;fi

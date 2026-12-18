@@ -13,6 +13,20 @@ coords=np.vstack(list(sites.values()))
 units=state['unit']*float(next(line.split('=')[1] for line in Path('l.info').read_text().splitlines()
                               if line.strip().startswith('unit_l ')))/100/256/1e6
 out={}
+fine=Path('mode.txt').read_text().strip()=='qfine'
+if fine:
+    # In the crossed solve the LCDM gas stays fixed. The Q snapshot clock
+    # nevertheless changes the floating point value of a0 in code units.
+    base=json.loads(Path("original_q.json").read_text())
+    cur=state['ref']
+    np.testing.assert_allclose(cur['aexp'],base['aexp'],rtol=1e-10,atol=0)
+    np.testing.assert_allclose(cur['a0_code'],base['a0_code'],rtol=1e-10,atol=0)
+    gas,meta=snapshot_density(Path('data.h5'))
+    rhs=(gas-gas.mean())*(1.5*meta['omega_m']*meta['aexp']*meta['gas_mass_code'])
+    check,ql_base,_,_=state['forces'](rhs,base['a0_code'])
+    np.testing.assert_allclose(check,state['lb'],atol=1.e-18,rtol=1.e-10)
+    del gas,rhs,check
+    out['a0_code']=[base['a0_code'],cur['a0_code']]
 for s in (1,2):
     fields={}
     for model,file in [('q','q.h5'),('l','data.h5')]:
@@ -21,14 +35,22 @@ for s in (1,2):
         assert rho.min()>0 and abs(rho.mean()-1)<1e-12
         for key in (model,model+'b','ql' if model=='l' else 'lq'):
             fields[key]=torque(rho,state[key],s,coords)*units
+        if fine and model=='l':
+            matched=torque(rho,ql_base,s,coords)*units
         del rho
     assert all(np.isfinite(v).all() for v in fields.values())
     np.savez(f'torque_{s}.npz',coords=coords,**fields)
-    fine=Path('mode.txt').read_text().strip()=='qfine'
     if fine:
         old=np.load(f'original/torque_{s}.npz',allow_pickle=False)
         np.testing.assert_array_equal(coords,old['coords'])
-        for key in ('l','lb','ql'):
+        np.testing.assert_allclose(matched,old['ql'],rtol=1e-10,atol=1e-12)
+        change=fields['ql']-matched
+        out[f'a0_control_{s}']=dict(
+            max_abs=float(np.max(abs(change))),
+            relative_norm=np.linalg.norm(change)/np.linalg.norm(matched),
+            original_mismatches=int(np.count_nonzero(~np.isclose(fields['ql'],old['ql'],rtol=1e-10,atol=1e-12))))
+        assert out[f'a0_control_{s}']['relative_norm']<1.e-10
+        for key in ('l','lb'):
             np.testing.assert_allclose(fields[key],old[key],rtol=1e-10,atol=1e-12)
     start=0
     for sample,xyz in sites.items():
