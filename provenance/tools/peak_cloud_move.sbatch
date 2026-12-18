@@ -15,7 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_cloud_move.sbatch")
-root=$base/runs/peak_cloud_move_v2
+root=$base/runs/peak_cloud_move_v3
 build=$base/builds/peak_cloud_build_1777028
 prior=$base/runs/peak_dual_restart_1776522
 cd "$root"
@@ -81,8 +81,8 @@ src=p.read_text()
 tag="    start_x=xp(slots,:);start_v=vp(slots,:);start_a=accel"
 assert src.count(tag)==1
 p.write_text(src.replace(tag,"""    if(nstep_coarse==5)then
-       vp(slots,2)=vp(slots,2)+0.4d0
-       vp(slots,1)=vp(slots,1)+0.2d0
+       vp(slots,2)=vp(slots,2)+4.0d0
+       vp(slots,1)=vp(slots,1)+2.0d0
     endif
 """+tag))
 run(command("qumond_composite_particles.o"))
