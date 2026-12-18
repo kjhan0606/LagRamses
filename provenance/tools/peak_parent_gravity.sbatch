@@ -22,8 +22,8 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "$mode, existing inputs only, no snapshots or backups" > output_policy.txt
 verify() (cd "$1"; grep -Fxq "$2" COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
-q=$base/runs/peak_parent_qepoch_1772914
-n=$base/runs/peak_parent_nepoch_1773038
+q=$base/runs/peak_parent_qepoch_1773594
+n=$base/runs/peak_parent_nepoch_1773595
 cmp "$q/effective.nml" <(sed 's/^ use_mond=.false.$/ use_mond=.true./' "$n/effective.nml")
 cmp "$q/selection.json" "$n/selection.json"
 cp "$q/selection.json" .

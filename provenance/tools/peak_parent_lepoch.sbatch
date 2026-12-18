@@ -17,7 +17,7 @@ rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_parent_lepoch.sbatch")
 seed=$base/initial_conditions/peak_parent_music_1772889
 prior=$base/runs/peak_parent_lstep_1772907
-qrun=$base/runs/peak_parent_qepoch_1772914
+qrun=$base/runs/peak_parent_qepoch_1773594
 (cd "$qrun"; grep -Fxq Q100_EPOCH_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 target=$(/home/kjhan/miniconda3/bin/python3 -B -c 'import json,sys; a=json.load(open(sys.argv[1]))["aexp"]; assert .020<=a<.021; print(a)' "$qrun/summary.json")
 selection=$base/analysis/peak_random_parent_1772856

@@ -35,7 +35,7 @@ def history(branch, count):
     assert (inventory[:,21]==256**3).all() and not inventory[:,22:].any()
     assert (inventory[:,7]>0).all() and (np.diff(inventory[:,1])>0).all()
     np.testing.assert_allclose(inventory[:,3],1.,rtol=3e-6,atol=0)
-    np.testing.assert_allclose(clocks[:,3],.085,rtol=1e-12,atol=0)
+    np.testing.assert_allclose(clocks[:,3],.0425,rtol=1e-12,atol=0)
     assert (fields[:,2]==256**3).all() and (fields[:,9]>0).all()
     assert abs(fields[:,5:7]).max()<=1e-9 and abs(fields[:,7]).max()<=1e-12
     # Take the final force logged at each completed step (including refresh).
