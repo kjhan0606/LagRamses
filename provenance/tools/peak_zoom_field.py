@@ -118,3 +118,7 @@ if sys.argv[2:] in (['fixed'],['inner'],['split']):
     if sys.argv[2:] in (['inner'],['split']):
         from peak_inner_increment import report_fields
         report_fields(centre,gl,gq,unit,mode,report,gn if sys.argv[2:]==['split'] else None)
+
+if sys.argv[2:] == ['mesh']:
+    from peak_mesh_response import analyse
+    analyse(centre,unit,meta,delta,dm)
