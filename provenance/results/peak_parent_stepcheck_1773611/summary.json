@@ -1,0 +1,20 @@
+{
+  "oldq": {
+    "initial_force": 6.229444571430048e-07,
+    "final_force": 6.766775659548676e-06,
+    "last_energy": 1.988779811000683e-09
+  },
+  "oldn": {
+    "initial_force": 6.792188516996086e-08,
+    "final_force": 2.693026098368511e-07,
+    "last_energy": 1.814612575956189e-11
+  },
+  "old": {
+    "final_force_ratio": 25.127033353475944,
+    "min_ratio": 9.17995889339289,
+    "max_ratio": 25.127033353475944,
+    "final_gas_energy_ratio": 109.59803967812351
+  },
+  "last_common_a": 0.01998046112453448,
+  "redshift": 49.04889495628689
+}
