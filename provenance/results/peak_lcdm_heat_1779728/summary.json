@@ -1,0 +1,52 @@
+{
+  "l": {
+    "steps": 7,
+    "a": 0.02000715729523556,
+    "oct_width_kpc": 23.16186376942032,
+    "rms_kms": 71.99873490525071,
+    "within_oct_rms_kms": 6.690872931694437,
+    "sound_rms_kms": 1.8207728619752301,
+    "within_fraction_kinetic": 0.008636063626049241,
+    "mass_fraction_above_sound": 0.9997569402837956,
+    "energy_km2_s2": {
+      "total": 2594.892606411698,
+      "bulk": 2569.525023684243,
+      "within": 22.383890294040654,
+      "thermal": 2.9836924334149235
+    },
+    "rhs": -0.11437509020490458,
+    "applied": 0.3987044170889128,
+    "extra": 0.5130795072938173,
+    "remaining": 2.584988016326011,
+    "opposite_steps": 5,
+    "max_inventory_discrepancy": 2.712091457547972e-11
+  },
+  "lfine": {
+    "steps": 28,
+    "a": 0.020007157295234255,
+    "oct_width_kpc": 23.161863769418805,
+    "rms_kms": 72.48531746726721,
+    "within_oct_rms_kms": 6.732140436807393,
+    "sound_rms_kms": 1.6838967504202451,
+    "within_fraction_kinetic": 0.008625936235350129,
+    "mass_fraction_above_sound": 0.9999879940922234,
+    "energy_km2_s2": {
+      "total": 2629.6125816047243,
+      "bulk": 2604.3997667348076,
+      "within": 22.66085743044862,
+      "thermal": 2.551957439468275
+    },
+    "rhs": -0.008964810858943498,
+    "applied": 0.00012684763641032152,
+    "extra": 0.009091658495353816,
+    "remaining": 2.5518305918318647,
+    "opposite_steps": 0,
+    "max_inventory_discrepancy": 4.84965601449978e-11,
+    "change_from_previous": {
+      "rhs": 0.10541027934596107,
+      "extra": -0.5039878487984635,
+      "remaining": -0.03315742449414616,
+      "thermal": -0.4317349939466486
+    }
+  }
+}
