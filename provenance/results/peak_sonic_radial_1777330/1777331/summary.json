@@ -1,0 +1,102 @@
+{
+  "mode": "l",
+  "aexp": 0.020007157295234255,
+  "dx_kpc": 11.580931884709402,
+  "note": "Spherical enclosed gas mass and its Newtonian monopole equivalent. One flux trial, not an evolved galaxy or a QUMOND solution.",
+  "steps": [
+    {
+      "dt_code": 0.0425,
+      "radii": [
+        {
+          "radius_cells": 4,
+          "radius_kpc": 46.32372753883761,
+          "initial_mass_msun": 317616565848.24176,
+          "initial_monopole_ms2": 2.063097842952735e-11,
+          "delta_mass_msun": {
+            "llf1": 56130700.768238135,
+            "llf9": 54247802.115658455,
+            "hllc1": 53713424.880102195,
+            "llf0": 53296541.787028305
+          },
+          "llf9_minus_llf0_fraction_initial": 2.9949959508241343e-06,
+          "llf9_minus_llf0_monopole_ms2": 6.178969685797447e-17
+        },
+        {
+          "radius_cells": 8,
+          "radius_kpc": 92.64745507767522,
+          "initial_mass_msun": 2534510517100.279,
+          "initial_monopole_ms2": 4.115767046663596e-11,
+          "delta_mass_msun": {
+            "llf1": -1552354.3940036702,
+            "llf9": 102522.00453413879,
+            "hllc1": -3062362.1061077523,
+            "llf0": 46107.521229769205
+          },
+          "llf9_minus_llf0_fraction_initial": 2.225853194285148e-08,
+          "llf9_minus_llf0_monopole_ms2": 9.161093227749715e-19
+        },
+        {
+          "radius_cells": 12,
+          "radius_kpc": 138.97118261651283,
+          "initial_mass_msun": 8534530434821.199,
+          "initial_monopole_ms2": 6.159618309884812e-11,
+          "delta_mass_msun": {
+            "llf1": -212573569.88981268,
+            "llf9": -211088276.30832532,
+            "hllc1": -221197464.63248193,
+            "llf0": -209862995.3768497
+          },
+          "llf9_minus_llf0_fraction_initial": -1.4356746874748054e-07,
+          "llf9_minus_llf0_monopole_ms2": -8.843208092007966e-18
+        }
+      ]
+    },
+    {
+      "dt_code": 0.02125,
+      "radii": [
+        {
+          "radius_cells": 4,
+          "radius_kpc": 46.32372753883761,
+          "initial_mass_msun": 317616565848.24176,
+          "initial_monopole_ms2": 2.063097842952735e-11,
+          "delta_mass_msun": {
+            "llf1": 28065584.003694963,
+            "llf9": 27124009.79345411,
+            "hllc1": 26857219.612683546,
+            "llf0": 26648270.893514153
+          },
+          "llf9_minus_llf0_fraction_initial": 1.4978403241324188e-06,
+          "llf9_minus_llf0_monopole_ms2": 3.090191141805218e-17
+        },
+        {
+          "radius_cells": 8,
+          "radius_kpc": 92.64745507767522,
+          "initial_mass_msun": 2534510517100.279,
+          "initial_monopole_ms2": 4.115767046663596e-11,
+          "delta_mass_msun": {
+            "llf1": -777053.2937736203,
+            "llf9": 51155.79972632552,
+            "hllc1": -1532464.9858450324,
+            "llf0": 23053.760614884603
+          },
+          "llf9_minus_llf0_fraction_initial": 1.1087757940571626e-08,
+          "llf9_minus_llf0_monopole_ms2": 4.563462875318731e-19
+        },
+        {
+          "radius_cells": 12,
+          "radius_kpc": 138.97118261651283,
+          "initial_mass_msun": 8534530434821.199,
+          "initial_monopole_ms2": 6.159618309884812e-11,
+          "delta_mass_msun": {
+            "llf1": -106280542.04467237,
+            "llf9": -105543660.29872899,
+            "hllc1": -110592520.23593073,
+            "llf0": -104931497.68842486
+          },
+          "llf9_minus_llf0_fraction_initial": -7.172774354479853e-08,
+          "llf9_minus_llf0_monopole_ms2": -4.418155224652631e-18
+        }
+      ]
+    }
+  ]
+}
