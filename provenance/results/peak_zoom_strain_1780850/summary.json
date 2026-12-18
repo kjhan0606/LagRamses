@@ -1,0 +1,1824 @@
+{
+  "a": 0.01007596192292711,
+  "dx_kpc": 0.18259736055074424,
+  "units": "km/s/kpc",
+  "components": [
+    "isotropic",
+    "shear",
+    "antisymmetric"
+  ],
+  "rows": {
+    "40_1": {
+      "q": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.011486467278756945,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011699354912649298,
+            "squared_norm_fractions": [
+              0.3213629020446386,
+              0.6786370973220924,
+              6.332690169727282e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.011486483531370911,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011699576942369108,
+            "squared_norm_fractions": [
+              0.3213516142817312,
+              0.6786483856377336,
+              8.05353221498669e-11
+            ]
+          },
+          "relative_l2": 5.302457864873498e-05,
+          "component_errors_over_total": [
+            1.5369463669858257e-05,
+            4.314997469017778e-05,
+            2.6710769581084616e-05
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -1.9376861226660935e-18,
+            "contracting_fraction": 0.497953125,
+            "rms_gradient": 0.0001729210840479328,
+            "squared_norm_fractions": [
+              0.2298629126331965,
+              0.7701341886090938,
+              2.89875770976296e-06
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 1.1275702593849246e-18,
+            "contracting_fraction": 0.497890625,
+            "rms_gradient": 0.00017292899819872106,
+            "squared_norm_fractions": [
+              0.22984308823382202,
+              0.7701565431663235,
+              3.6859985451791274e-07
+            ]
+          },
+          "relative_l2": 0.0031271646024542367,
+          "component_errors_over_total": [
+            0.0010384101381749936,
+            0.002331341913291908,
+            0.0018071269239061654
+          ],
+          "opposite_divergence": 0.0004375
+        }
+      },
+      "n": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.01055721127533516,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010835938254199875,
+            "squared_norm_fractions": [
+              0.31645747749252995,
+              0.6835425217685541,
+              7.389160231546257e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.010557211762704344,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010835962797867001,
+            "squared_norm_fractions": [
+              0.31645607317058183,
+              0.6835439267355008,
+              9.391734161430074e-11
+            ]
+          },
+          "relative_l2": 5.001646491706413e-05,
+          "component_errors_over_total": [
+            1.6575025688085343e-05,
+            3.734236948225069e-05,
+            2.8852430186906175e-05
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -3.4694469519536144e-19,
+            "contracting_fraction": 0.49815625,
+            "rms_gradient": 0.0001605642576284548,
+            "squared_norm_fractions": [
+              0.2363844558873589,
+              0.7636121787944848,
+              3.3653181562819053e-06
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 1.0304257447302234e-18,
+            "contracting_fraction": 0.498,
+            "rms_gradient": 0.00016056443151384156,
+            "squared_norm_fractions": [
+              0.236384070601208,
+              0.7636155016865736,
+              4.277122184559285e-07
+            ]
+          },
+          "relative_l2": 0.0033674901867157664,
+          "component_errors_over_total": [
+            0.0011185923284518689,
+            0.002509448014686749,
+            0.0019471548530972929
+          ],
+          "opposite_divergence": 0.00071875
+        }
+      },
+      "l": {
+        "full": {
+          "L13": {
+            "mean_divergence": -3.0169297622020324,
+            "contracting_fraction": 0.8485625,
+            "rms_gradient": 3.5430494981897365,
+            "squared_norm_fractions": [
+              0.4704772918908691,
+              0.526628428108823,
+              0.00289428000030788
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -3.016870973057216,
+            "contracting_fraction": 0.8479375,
+            "rms_gradient": 3.5477925131104855,
+            "squared_norm_fractions": [
+              0.47005687372483357,
+              0.5269771990796093,
+              0.002965927195557144
+            ]
+          },
+          "relative_l2": 0.0064040268565525495,
+          "component_errors_over_total": [
+            0.002897171427481399,
+            0.004968957046255276,
+            0.002815568072645706
+          ],
+          "opposite_divergence": 0.001
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -1.7053025658242405e-16,
+            "contracting_fraction": 0.487078125,
+            "rms_gradient": 3.037920910984745,
+            "squared_norm_fractions": [
+              0.31119858367794023,
+              0.6848646310356235,
+              0.003936785286436334
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 0.0,
+            "contracting_fraction": 0.48709375,
+            "rms_gradient": 3.0434752353260315,
+            "squared_norm_fractions": [
+              0.3112134718827789,
+              0.6847562311449705,
+              0.004030296972250632
+            ]
+          },
+          "relative_l2": 0.007465119628136379,
+          "component_errors_over_total": [
+            0.0033772271049049628,
+            0.005792239292304181,
+            0.003282120065593248
+          ],
+          "opposite_divergence": 0.001953125
+        }
+      },
+      "qn": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.0009292560034217844,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008703844976728055,
+            "squared_norm_fractions": [
+              0.37998721695481547,
+              0.6200127830449056,
+              2.789652186582975e-13
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.000929271768666566,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008705792057889543,
+            "squared_norm_fractions": [
+              0.3798301633252545,
+              0.6201698366746937,
+              5.184091101084196e-14
+            ]
+          },
+          "relative_l2": 0.0003077832654102037,
+          "component_errors_over_total": [
+            1.0767729160056089e-05,
+            0.0003075944582109537,
+            4.937136956000242e-07
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -6.201636426617085e-20,
+            "contracting_fraction": 0.49796875,
+            "rms_gradient": 1.338776090151064e-05,
+            "squared_norm_fractions": [
+              0.15452232386096512,
+              0.8454776749599211,
+              1.1791137625375631e-09
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -6.895525817007808e-20,
+            "contracting_fraction": 0.498015625,
+            "rms_gradient": 1.3397493461159305e-05,
+            "squared_norm_fractions": [
+              0.15434823880954232,
+              0.8456517610036706,
+              1.8678704116174933e-10
+            ]
+          },
+          "relative_l2": 0.0012225622066620197,
+          "component_errors_over_total": [
+            0.00016735613200780588,
+            0.0012106414535110659,
+            3.158394019606029e-05
+          ],
+          "opposite_divergence": 0.000140625
+        }
+      },
+      "ql": {
+        "full": {
+          "L13": {
+            "mean_divergence": 3.005443294923275,
+            "contracting_fraction": 0.152453125,
+            "rms_gradient": 3.5404264017905294,
+            "squared_norm_fractions": [
+              0.46933678296087367,
+              0.5277646467047363,
+              0.002898570334389915
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 3.0053844895258455,
+            "contracting_fraction": 0.153,
+            "rms_gradient": 3.545172791222449,
+            "squared_norm_fractions": [
+              0.46891886382785275,
+              0.5281108239875443,
+              0.0029703121846029823
+            ]
+          },
+          "relative_l2": 0.006408759630986554,
+          "component_errors_over_total": [
+            0.0028993128363129154,
+            0.004972629184046798,
+            0.002817648679825111
+          ],
+          "opposite_divergence": 0.001234375
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -2.842170943040401e-17,
+            "contracting_fraction": 0.512921875,
+            "rms_gradient": 3.037939178154761,
+            "squared_norm_fractions": [
+              0.31119711475479694,
+              0.6848661472885698,
+              0.003936737956633111
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -1.7053025658242405e-16,
+            "contracting_fraction": 0.51290625,
+            "rms_gradient": 3.0434934675872767,
+            "squared_norm_fractions": [
+              0.3112120080799337,
+              0.6847577432376982,
+              0.004030248682367967
+            ]
+          },
+          "relative_l2": 0.00746507578098308,
+          "component_errors_over_total": [
+            0.003377207481224031,
+            0.005792205344580956,
+            0.0032821004388641603
+          ],
+          "opposite_divergence": 0.001953125
+        }
+      }
+    },
+    "40_2": {
+      "q": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.01148645491759467,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.01169934206946266,
+            "squared_norm_fractions": [
+              0.3213629163076024,
+              0.6786370835347084,
+              1.5768899181636393e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.011486470849002171,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011699564317597295,
+            "squared_norm_fractions": [
+              0.3213515986034865,
+              0.6786484013763077,
+              2.020577604207015e-11
+            ]
+          },
+          "relative_l2": 3.483103351772623e-05,
+          "component_errors_over_total": [
+            7.754418161690886e-06,
+            3.122837964410341e-05,
+            1.33363488140637e-05
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 6.574601973952099e-19,
+            "contracting_fraction": 0.49796875,
+            "rms_gradient": 0.00017292048063212515,
+            "squared_norm_fractions": [
+              0.2298657067813095,
+              0.7701335720014256,
+              7.212172648358075e-07
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 1.4137996329210977e-18,
+            "contracting_fraction": 0.4979375,
+            "rms_gradient": 0.00017292879343817894,
+            "squared_norm_fractions": [
+              0.22984500436307415,
+              0.7701549037093157,
+              9.192761009562759e-08
+            ]
+          },
+          "relative_l2": 0.0015669197947953237,
+          "component_errors_over_total": [
+            0.0005219248751465614,
+            0.0011699287173440511,
+            0.0009022742733550458
+          ],
+          "opposite_divergence": 0.00021875
+        }
+      },
+      "n": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.010557199520480903,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.01083592610141246,
+            "squared_norm_fractions": [
+              0.3164574830189457,
+              0.6835425167970912,
+              1.8396306475202033e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.01055719968711251,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010835950881623983,
+            "squared_norm_fractions": [
+              0.31645604570270175,
+              0.6835439542737606,
+              2.3537694336128765e-11
+            ]
+          },
+          "relative_l2": 2.5203953580114264e-05,
+          "component_errors_over_total": [
+            8.330417364954864e-06,
+            1.8929694765010247e-05,
+            1.4405210123346266e-05
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 2.42861286636753e-19,
+            "contracting_fraction": 0.49790625,
+            "rms_gradient": 0.00016056359994956823,
+            "squared_norm_fractions": [
+              0.2363877359491727,
+              0.7636114268087153,
+              8.372421118954313e-07
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -8.222589276130065e-19,
+            "contracting_fraction": 0.497984375,
+            "rms_gradient": 0.00016056423378894068,
+            "squared_norm_fractions": [
+              0.23638621871980658,
+              0.7636136746151397,
+              1.0666505362034559e-07
+            ]
+          },
+          "relative_l2": 0.0016847993341662293,
+          "component_errors_over_total": [
+            0.0005621920896946704,
+            0.001255945033345261,
+            0.0009721578698478344
+          ],
+          "opposite_divergence": 0.000359375
+        }
+      },
+      "l": {
+        "full": {
+          "L13": {
+            "mean_divergence": -3.008338089823725,
+            "contracting_fraction": 0.892234375,
+            "rms_gradient": 3.186432520192776,
+            "squared_norm_fractions": [
+              0.4981302012983008,
+              0.49298647066490536,
+              0.00888332803679373
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -3.0082507267689538,
+            "contracting_fraction": 0.892,
+            "rms_gradient": 3.188161482406738,
+            "squared_norm_fractions": [
+              0.49783347760444696,
+              0.4931240485230668,
+              0.00904247387248629
+            ]
+          },
+          "relative_l2": 0.0037432984043586316,
+          "component_errors_over_total": [
+            0.00131396689061309,
+            0.002804546700836908,
+            0.002102448990408869
+          ],
+          "opposite_divergence": 0.000515625
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -1.9895196601282806e-16,
+            "contracting_fraction": 0.4830625,
+            "rms_gradient": 2.617026287440564,
+            "squared_norm_fractions": [
+              0.2980060886784114,
+              0.6888245033280536,
+              0.0131694079935351
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 2.842170943040401e-16,
+            "contracting_fraction": 0.483140625,
+            "rms_gradient": 2.6191698468039335,
+            "squared_norm_fractions": [
+              0.29790469840723044,
+              0.6886973659727988,
+              0.01339793561997066
+            ]
+          },
+          "relative_l2": 0.004556293673831855,
+          "component_errors_over_total": [
+            0.0015992987127096362,
+            0.003413592905095253,
+            0.0025591872045649207
+          ],
+          "opposite_divergence": 0.000796875
+        }
+      },
+      "qn": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.0009292553971137669,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.000870383795328367,
+            "squared_norm_fractions": [
+              0.379987334114507,
+              0.6200126658852296,
+              2.6334378682767587e-13
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.0009292711618896575,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008705784860025492,
+            "squared_norm_fractions": [
+              0.3798302952072622,
+              0.620169704792522,
+              2.1579531116841508e-13
+            ]
+          },
+          "relative_l2": 0.00030775255613316903,
+          "component_errors_over_total": [
+            1.0740292936553736e-05,
+            0.00030756491875189403,
+            3.204173479133319e-07
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -6.505213034913026e-21,
+            "contracting_fraction": 0.497984375,
+            "rms_gradient": 1.3387773485567307e-05,
+            "squared_norm_fractions": [
+              0.15452084488087353,
+              0.8454791544896922,
+              6.294342302079249e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -6.678685382510707e-20,
+            "contracting_fraction": 0.498015625,
+            "rms_gradient": 1.3397488760412999e-05,
+            "squared_norm_fractions": [
+              0.15434742613460906,
+              0.8456525737446157,
+              1.2077525137105203e-10
+            ]
+          },
+          "relative_l2": 0.0012185955380485025,
+          "component_errors_over_total": [
+            0.0001598219361942625,
+            0.0012079057403083385,
+            1.9893631971128424e-05
+          ],
+          "opposite_divergence": 0.000125
+        }
+      },
+      "ql": {
+        "full": {
+          "L13": {
+            "mean_divergence": 2.9968516349061303,
+            "contracting_fraction": 0.108734375,
+            "rms_gradient": 3.1835271791321733,
+            "squared_norm_fractions": [
+              0.49677328163365764,
+              0.4943271687895159,
+              0.008899549576826656
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 2.9967642559199517,
+            "contracting_fraction": 0.10890625,
+            "rms_gradient": 3.1852576005662865,
+            "squared_norm_fractions": [
+              0.49647758952665144,
+              0.4944634416957289,
+              0.009058968777619688
+            ]
+          },
+          "relative_l2": 0.003746710709636046,
+          "component_errors_over_total": [
+            0.0013151649286839249,
+            0.0028071028500229094,
+            0.0021043659238484443
+          ],
+          "opposite_divergence": 0.000421875
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -2.842170943040401e-17,
+            "contracting_fraction": 0.516921875,
+            "rms_gradient": 2.6170477176114204,
+            "squared_norm_fractions": [
+              0.2980043854125997,
+              0.6888264222889665,
+              0.013169192298433822
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -1.4210854715202004e-16,
+            "contracting_fraction": 0.516859375,
+            "rms_gradient": 2.6191912565854354,
+            "squared_norm_fractions": [
+              0.29790299918862634,
+              0.6886992842096384,
+              0.013397716601735232
+            ]
+          },
+          "relative_l2": 0.004556256739349899,
+          "component_errors_over_total": [
+            0.0015992857712756126,
+            0.0034135651633762335,
+            0.002559166538553308
+          ],
+          "opposite_divergence": 0.00078125
+        }
+      }
+    },
+    "40_4": {
+      "q": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.01148640465086802,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011699291933361,
+            "squared_norm_fractions": [
+              0.3213628582464096,
+              0.678637141712168,
+              4.1422151905383946e-11
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.011486420423052352,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011699513997004345,
+            "squared_norm_fractions": [
+              0.3213515418369087,
+              0.6786484581560532,
+              7.0382078205128345e-12
+            ]
+          },
+          "relative_l2": 2.8499323740691636e-05,
+          "component_errors_over_total": [
+            3.941444203933932e-06,
+            2.742404994527069e-05,
+            6.678170098411699e-06
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -1.762479051592436e-18,
+            "contracting_fraction": 0.497953125,
+            "rms_gradient": 0.00017291892900030885,
+            "squared_norm_fractions": [
+              0.22986917576004257,
+              0.770130643728016,
+              1.8051194145270445e-07
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 2.8275992658421957e-19,
+            "contracting_fraction": 0.49790625,
+            "rms_gradient": 0.00017292759440843701,
+            "squared_norm_fractions": [
+              0.22984805631511,
+              0.7701519205660446,
+              2.3118845317924884e-08
+            ]
+          },
+          "relative_l2": 0.0007893567031234125,
+          "component_errors_over_total": [
+            0.0002614096308501875,
+            0.0005921255732943727,
+            0.00045181446979423225
+          ],
+          "opposite_divergence": 0.000109375
+        }
+      },
+      "n": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.010557151655202362,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.01083587873462991,
+            "squared_norm_fractions": [
+              0.31645738036325066,
+              0.6835426195888101,
+              4.7939171001860456e-11
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.010557151688545534,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010835903396393709,
+            "squared_norm_fractions": [
+              0.316455942109152,
+              0.6835440578830577,
+              7.790207918854711e-12
+            ]
+          },
+          "relative_l2": 1.2967973873191477e-05,
+          "component_errors_over_total": [
+            4.169035947264419e-06,
+            9.937542218124542e-06,
+            7.213372325700747e-06
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 2.1510571102112408e-18,
+            "contracting_fraction": 0.498,
+            "rms_gradient": 0.0001605620161682358,
+            "squared_norm_fractions": [
+              0.23639150295460615,
+              0.7636082874978554,
+              2.0954753848109532e-07
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 1.0234868508263161e-18,
+            "contracting_fraction": 0.498,
+            "rms_gradient": 0.00016056303273876744,
+            "squared_norm_fractions": [
+              0.23638949197466746,
+              0.7636104812029957,
+              2.68223368015256e-08
+            ]
+          },
+          "relative_l2": 0.0008435183351731533,
+          "component_errors_over_total": [
+            0.0002813553400705237,
+            0.0006287936845696185,
+            0.00048680679600068377
+          ],
+          "opposite_divergence": 0.00025
+        }
+      },
+      "l": {
+        "full": {
+          "L13": {
+            "mean_divergence": -2.9856207577046963,
+            "contracting_fraction": 0.951203125,
+            "rms_gradient": 2.777924864048693,
+            "squared_norm_fractions": [
+              0.5438691529449294,
+              0.44153463273179655,
+              0.014596214323274036
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -2.985541301374505,
+            "contracting_fraction": 0.951234375,
+            "rms_gradient": 2.7785195434215746,
+            "squared_norm_fractions": [
+              0.5437115413035623,
+              0.441605382388194,
+              0.014683076308243686
+            ]
+          },
+          "relative_l2": 0.0021776344976774152,
+          "component_errors_over_total": [
+            0.0007573185859599974,
+            0.0016305498481733057,
+            0.001228766762838389
+          ],
+          "opposite_divergence": 0.00028125
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -1.9895196601282806e-16,
+            "contracting_fraction": 0.47659375,
+            "rms_gradient": 2.1123639876728935,
+            "squared_norm_fractions": [
+              0.27468238889044266,
+              0.7000769354294765,
+              0.02524067568008094
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 1.1368683772161603e-16,
+            "contracting_fraction": 0.4765,
+            "rms_gradient": 2.1131880046583476,
+            "squared_norm_fractions": [
+              0.27463358084251177,
+              0.699984459114977,
+              0.025381960042511163
+            ]
+          },
+          "relative_l2": 0.0028627794960996403,
+          "component_errors_over_total": [
+            0.000995521637132183,
+            0.002143398513739754,
+            0.0016156379311554885
+          ],
+          "opposite_divergence": 0.0005
+        }
+      },
+      "qn": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.0009292529956656557,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.000870380981780047,
+            "squared_norm_fractions": [
+              0.37998782678711207,
+              0.6200121732099236,
+              2.9641785958515523e-12
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.0009292687345068165,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008705756054583231,
+            "squared_norm_fractions": [
+              0.37983082441388183,
+              0.620169175582797,
+              3.3211585518063007e-12
+            ]
+          },
+          "relative_l2": 0.0003076591497739934,
+          "component_errors_over_total": [
+            1.0718805247436906e-05,
+            0.00030747226102176745,
+            2.614495862628233e-07
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 2.5587171270657903e-20,
+            "contracting_fraction": 0.497984375,
+            "rms_gradient": 1.3387758953747136e-05,
+            "squared_norm_fractions": [
+              0.1545204026302662,
+              0.8454795969016868,
+              4.680469128986194e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 3.903127820947816e-21,
+            "contracting_fraction": 0.498015625,
+            "rms_gradient": 1.3397453934398946e-05,
+            "squared_norm_fractions": [
+              0.15434741893617668,
+              0.845652580944223,
+              1.1960017054062027e-10
+            ]
+          },
+          "relative_l2": 0.0012171005751222146,
+          "component_errors_over_total": [
+            0.0001584621766156371,
+            0.0012066496552377885,
+            1.4837724204823999e-05
+          ],
+          "opposite_divergence": 0.000125
+        }
+      },
+      "ql": {
+        "full": {
+          "L13": {
+            "mean_divergence": 2.9741343530538282,
+            "contracting_fraction": 0.049421875,
+            "rms_gradient": 2.7746439424505613,
+            "squared_norm_fractions": [
+              0.542195293192865,
+              0.4431739530256579,
+              0.014630753781477174
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 2.9740548809514524,
+            "contracting_fraction": 0.04959375,
+            "rms_gradient": 2.7752391706932547,
+            "squared_norm_fractions": [
+              0.5420381610227158,
+              0.4432440309199636,
+              0.014717808057320625
+            ]
+          },
+          "relative_l2": 0.0021802071949803266,
+          "component_errors_over_total": [
+            0.0007582138354863734,
+            0.0016324753228945403,
+            0.0012302192946224587
+          ],
+          "opposite_divergence": 0.000296875
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -1.1368683772161603e-16,
+            "contracting_fraction": 0.5234375,
+            "rms_gradient": 2.1123914793219662,
+            "squared_norm_fractions": [
+              0.2746806852745164,
+              0.7000792960066666,
+              0.025240018718817023
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 1.7053025658242405e-16,
+            "contracting_fraction": 0.5235,
+            "rms_gradient": 2.1132154821713165,
+            "squared_norm_fractions": [
+              0.2746318789711906,
+              0.6999868209968024,
+              0.025381300032007156
+            ]
+          },
+          "relative_l2": 0.002862742399753202,
+          "component_errors_over_total": [
+            0.000995508714327158,
+            0.0021433706933220035,
+            0.0016156170703640633
+          ],
+          "opposite_divergence": 0.0005625
+        }
+      }
+    },
+    "80_1": {
+      "q": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.011481715511292694,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.01169672373144455,
+            "squared_norm_fractions": [
+              0.32139266990408094,
+              0.6786073294621711,
+              6.337478560913073e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.011481730975345734,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011696945855418377,
+            "squared_norm_fractions": [
+              0.32138132860308133,
+              0.6786186713164232,
+              8.049546248979045e-11
+            ]
+          },
+          "relative_l2": 5.325674516770519e-05,
+          "component_errors_over_total": [
+            1.5439195414531605e-05,
+            4.3405129056777596e-05,
+            2.671903670371156e-05
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -9.506284648352904e-19,
+            "contracting_fraction": 0.495828125,
+            "rms_gradient": 0.000345923593177751,
+            "squared_norm_fractions": [
+              0.23017006839585502,
+              0.7698292070339946,
+              7.245701503626901e-07
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 7.28583859910259e-19,
+            "contracting_fraction": 0.495833984375,
+            "rms_gradient": 0.00034593971832994476,
+            "squared_norm_fractions": [
+              0.2301484565439296,
+              0.7698514514373298,
+              9.201874068290097e-08
+            ]
+          },
+          "relative_l2": 0.0015715759460861237,
+          "component_errors_over_total": [
+            0.00052139315118615,
+            0.0011755086958989208,
+            0.0009034265006511031
+          ],
+          "opposite_divergence": 0.000271484375
+        }
+      },
+      "n": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.010552822008955975,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010833479004514493,
+            "squared_norm_fractions": [
+              0.31649414958132654,
+              0.6835058496793057,
+              7.393676906199521e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.010552821960927041,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010833503612554732,
+            "squared_norm_fractions": [
+              0.3164927084339587,
+              0.6835072914721636,
+              9.387768487507083e-11
+            ]
+          },
+          "relative_l2": 5.009182155526379e-05,
+          "component_errors_over_total": [
+            1.664695223031623e-05,
+            3.740577567304588e-05,
+            2.885961736516473e-05
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -1.061650767297806e-18,
+            "contracting_fraction": 0.496009765625,
+            "rms_gradient": 0.00032119741603762173,
+            "squared_norm_fractions": [
+              0.23670050689871028,
+              0.7632986520003537,
+              8.41100936104531e-07
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -6.765421556309548e-19,
+            "contracting_fraction": 0.496025390625,
+            "rms_gradient": 0.00032119865302036063,
+            "squared_norm_fractions": [
+              0.2366981690540634,
+              0.7633017241587241,
+              1.0678721247963662e-07
+            ]
+          },
+          "relative_l2": 0.0016854976254501244,
+          "component_errors_over_total": [
+            0.0005614743813446235,
+            0.0012562505642937985,
+            0.0009733875303306455
+          ],
+          "opposite_divergence": 0.00028125
+        }
+      },
+      "l": {
+        "full": {
+          "L13": {
+            "mean_divergence": -2.834121338470809,
+            "contracting_fraction": 0.802451171875,
+            "rms_gradient": 3.745983121536465,
+            "squared_norm_fractions": [
+              0.4558098506061126,
+              0.5416243537426911,
+              0.0025657956511962385
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -2.8341372472797235,
+            "contracting_fraction": 0.80202734375,
+            "rms_gradient": 3.75079955338124,
+            "squared_norm_fractions": [
+              0.4554480725216096,
+              0.5419185619741873,
+              0.0026333655042030915
+            ]
+          },
+          "relative_l2": 0.006510836088081605,
+          "component_errors_over_total": [
+            0.0029599896031296752,
+            0.005056906037650165,
+            0.00283851183573492
+          ],
+          "opposite_divergence": 0.001111328125
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 4.263256414560601e-17,
+            "contracting_fraction": 0.50379296875,
+            "rms_gradient": 3.298136409276455,
+            "squared_norm_fractions": [
+              0.34186321609100995,
+              0.6548268720764431,
+              0.00330991183254703
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 9.947598300641403e-17,
+            "contracting_fraction": 0.503595703125,
+            "rms_gradient": 3.3035993635034115,
+            "squared_norm_fractions": [
+              0.3417724355594221,
+              0.6548329999550255,
+              0.0033945644855523376
+            ]
+          },
+          "relative_l2": 0.00739215736858061,
+          "component_errors_over_total": [
+            0.003360675027585973,
+            0.005741403048208063,
+            0.0032227542504584664
+          ],
+          "opposite_divergence": 0.001728515625
+        }
+      },
+      "qn": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.0009288935023367202,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008702437364921982,
+            "squared_norm_fractions": [
+              0.37992365397568,
+              0.6200763460240292,
+              2.907221647747257e-13
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.000928909014418694,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008704387697626759,
+            "squared_norm_fractions": [
+              0.37976613823439914,
+              0.6202338617655323,
+              6.856604770416703e-14
+            ]
+          },
+          "relative_l2": 0.0003120431351523509,
+          "component_errors_over_total": [
+            1.183046622155168e-05,
+            0.0003118183875598466,
+            5.014421875073049e-07
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 4.336808689942018e-21,
+            "contracting_fraction": 0.4959765625,
+            "rms_gradient": 2.6785060727684165e-05,
+            "squared_norm_fractions": [
+              0.15469303951833965,
+              0.845306960174776,
+              3.068843088683138e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -1.0755285551056204e-19,
+            "contracting_fraction": 0.49599609375,
+            "rms_gradient": 2.680375529031067e-05,
+            "squared_norm_fractions": [
+              0.15451989720507006,
+              0.8454801027306263,
+              6.430354964654021e-11
+            ]
+          },
+          "relative_l2": 0.0017893209969125122,
+          "component_errors_over_total": [
+            0.00018962819083613767,
+            0.001779172169094708,
+            1.603658165026943e-05
+          ],
+          "opposite_divergence": 0.00011328125
+        }
+      },
+      "ql": {
+        "full": {
+          "L13": {
+            "mean_divergence": 2.8226396229595165,
+            "contracting_fraction": 0.1984453125,
+            "rms_gradient": 3.743687369079339,
+            "squared_norm_fractions": [
+              0.45483769142058084,
+              0.5425933650969273,
+              0.002568943482491812
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 2.822655516304377,
+            "contracting_fraction": 0.198873046875,
+            "rms_gradient": 3.7485066122084914,
+            "squared_norm_fractions": [
+              0.4544779918642518,
+              0.5428854200186667,
+              0.0026365881170816196
+            ]
+          },
+          "relative_l2": 0.006514818482121487,
+          "component_errors_over_total": [
+            0.00296180018805123,
+            0.005059999014992614,
+            0.002840248135168024
+          ],
+          "opposite_divergence": 0.001123046875
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 2.7000623958883806e-16,
+            "contracting_fraction": 0.496205078125,
+            "rms_gradient": 3.2981867480892904,
+            "squared_norm_fractions": [
+              0.34187000650145594,
+              0.6548201826936279,
+              0.0033098108049161305
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -8.526512829121202e-17,
+            "contracting_fraction": 0.496400390625,
+            "rms_gradient": 3.303649619691751,
+            "squared_norm_fractions": [
+              0.3417792064449386,
+              0.6548263323513368,
+              0.003394461203724697
+            ]
+          },
+          "relative_l2": 0.00739204487310689,
+          "component_errors_over_total": [
+            0.0033606238781496004,
+            0.005741315668919618,
+            0.0032227052216197045
+          ],
+          "opposite_divergence": 0.001734375
+        }
+      }
+    },
+    "80_2": {
+      "q": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.011481702723377313,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011696711106375967,
+            "squared_norm_fractions": [
+              0.32139265056053035,
+              0.6786073492813014,
+              1.5816839883896106e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.011481718251010686,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0116969332530351,
+            "squared_norm_fractions": [
+              0.32138131166018097,
+              0.6786186883196013,
+              2.0217943180692562e-11
+            ]
+          },
+          "relative_l2": 3.507499629863688e-05,
+          "component_errors_over_total": [
+            7.763171091864692e-06,
+            3.1495465330916834e-05,
+            1.3342571099186493e-05
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 7.632783294297951e-20,
+            "contracting_fraction": 0.495814453125,
+            "rms_gradient": 0.00034592416943318884,
+            "squared_norm_fractions": [
+              0.23017195058089934,
+              0.7698278687181661,
+              1.8070093454919557e-07
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -2.8796409701215e-19,
+            "contracting_fraction": 0.495830078125,
+            "rms_gradient": 0.00034594048762260396,
+            "squared_norm_fractions": [
+              0.23015019799376,
+              0.7698497790338693,
+              2.2972370758251418e-08
+            ]
+          },
+          "relative_l2": 0.0007961179643090996,
+          "component_errors_over_total": [
+            0.00026120583799539446,
+            0.0006017052610016474,
+            0.0004511386728886479
+          ],
+          "opposite_divergence": 0.00010546875
+        }
+      },
+      "n": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.0105528098197369,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010833467070810912,
+            "squared_norm_fractions": [
+              0.31649411871454797,
+              0.6835058811009508,
+              1.845012261648788e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.01055280983734077,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.01083349171564314,
+            "squared_norm_fractions": [
+              0.31649267947261617,
+              0.6835073205038306,
+              2.3553273275101083e-11
+            ]
+          },
+          "relative_l2": 2.5215646664040958e-05,
+          "component_errors_over_total": [
+            8.331145845718137e-06,
+            1.8940393971601617e-05,
+            1.4411187382851241e-05
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -6.83481049534862e-19,
+            "contracting_fraction": 0.495984375,
+            "rms_gradient": 0.0003211979786627956,
+            "squared_norm_fractions": [
+              0.23670254831686657,
+              0.7632972419296785,
+              2.0975345490856888e-07
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -1.519617764955683e-18,
+            "contracting_fraction": 0.496005859375,
+            "rms_gradient": 0.00032119943046575027,
+            "squared_norm_fractions": [
+              0.23670003302757256,
+              0.7632999403143906,
+              2.6658036825456534e-08
+            ]
+          },
+          "relative_l2": 0.0008424653440023374,
+          "component_errors_over_total": [
+            0.00028099489092577463,
+            0.0006281174492919922,
+            0.0004860639844850797
+          ],
+          "opposite_divergence": 0.000154296875
+        }
+      },
+      "l": {
+        "full": {
+          "L13": {
+            "mean_divergence": -2.8317228431149584,
+            "contracting_fraction": 0.832779296875,
+            "rms_gradient": 3.3995360585935845,
+            "squared_norm_fractions": [
+              0.4783189924264371,
+              0.5138570140626763,
+              0.007823993510886546
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -2.8317404021098462,
+            "contracting_fraction": 0.832681640625,
+            "rms_gradient": 3.4012428428376436,
+            "squared_norm_fractions": [
+              0.47806846082302806,
+              0.5139549611222015,
+              0.007976578054770448
+            ]
+          },
+          "relative_l2": 0.0037620015814572626,
+          "component_errors_over_total": [
+            0.001317191991613981,
+            0.002818191685754288,
+            0.0021155275414091166
+          ],
+          "opposite_divergence": 0.0004765625
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 1.7053025658242405e-16,
+            "contracting_fraction": 0.5058203125,
+            "rms_gradient": 2.8994236229253723,
+            "squared_norm_fractions": [
+              0.3396086914533147,
+              0.6496354725460545,
+              0.010755836000630702
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 0.0,
+            "contracting_fraction": 0.50579296875,
+            "rms_gradient": 2.901416506172583,
+            "squared_norm_fractions": [
+              0.3394536285879623,
+              0.6495848336612795,
+              0.010961537750758301
+            ]
+          },
+          "relative_l2": 0.004409996909295405,
+          "component_errors_over_total": [
+            0.001544100391870456,
+            0.0033035708905725762,
+            0.0024799689697215994
+          ],
+          "opposite_divergence": 0.00076171875
+        }
+      },
+      "qn": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.0009288929036404141,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008702430335676769,
+            "squared_norm_fractions": [
+              0.37992377804045213,
+              0.6200762219592604,
+              2.874844842828224e-13
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.0009289084136699191,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.000870438053335145,
+            "squared_norm_fractions": [
+              0.3797662721682768,
+              0.6202337278314912,
+              2.3192929228652403e-13
+            ]
+          },
+          "relative_l2": 0.00031201972157933846,
+          "component_errors_over_total": [
+            1.1804966567748793e-05,
+            0.00031179614186606906,
+            3.3961185905636854e-07
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 1.1275702593849246e-20,
+            "contracting_fraction": 0.495974609375,
+            "rms_gradient": 2.67850488987912e-05,
+            "squared_norm_fractions": [
+              0.15469303221832154,
+              0.8453069676005636,
+              1.811149075014663e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -1.0408340855860843e-20,
+            "contracting_fraction": 0.496,
+            "rms_gradient": 2.680374014440458e-05,
+            "squared_norm_fractions": [
+              0.1545198699068891,
+              0.845480130048672,
+              4.4438817858222426e-11
+            ]
+          },
+          "relative_l2": 0.0017886556656481005,
+          "component_errors_over_total": [
+            0.00018802284907314462,
+            0.0017787142713013475,
+            1.0584873660021509e-05
+          ],
+          "opposite_divergence": 0.000119140625
+        }
+      },
+      "ql": {
+        "full": {
+          "L13": {
+            "mean_divergence": 2.820241140391581,
+            "contracting_fraction": 0.168208984375,
+            "rms_gradient": 3.3970095402497846,
+            "squared_norm_fractions": [
+              0.47717238161784237,
+              0.5149919823750018,
+              0.007835636007155759
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 2.8202586838588357,
+            "contracting_fraction": 0.16830859375,
+            "rms_gradient": 3.3987174317365056,
+            "squared_norm_fractions": [
+              0.4769226609113172,
+              0.5150889026550736,
+              0.007988436433609355
+            ]
+          },
+          "relative_l2": 0.003764796464563419,
+          "component_errors_over_total": [
+            0.001318170720966475,
+            0.0028202851007544235,
+            0.0021170995065037846
+          ],
+          "opposite_divergence": 0.000470703125
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -2.842170943040401e-17,
+            "contracting_fraction": 0.494181640625,
+            "rms_gradient": 2.899480606365723,
+            "squared_norm_fractions": [
+              0.3396175119150542,
+              0.6496270748313558,
+              0.010755413253590057
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -2.842170943040401e-17,
+            "contracting_fraction": 0.49421875,
+            "rms_gradient": 2.901473451022702,
+            "squared_norm_fractions": [
+              0.33946244284857835,
+              0.6495764496492304,
+              0.010961107502191246
+            ]
+          },
+          "relative_l2": 0.004409910358817635,
+          "component_errors_over_total": [
+            0.0015440700848362988,
+            0.003303506033493012,
+            0.0024799203278726236
+          ],
+          "opposite_divergence": 0.000775390625
+        }
+      }
+    },
+    "80_4": {
+      "q": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.011481652206897843,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011696660947953175,
+            "squared_norm_fractions": [
+              0.32139258636677553,
+              0.6786074135916353,
+              4.15892499087699e-11
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.011481667695031074,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.011696883006421542,
+            "squared_norm_fractions": [
+              0.3213812502050719,
+              0.6786187497878287,
+              7.099388238841567e-12
+            ]
+          },
+          "relative_l2": 2.8790524438793872e-05,
+          "component_errors_over_total": [
+            3.955543397831057e-06,
+            2.7725516783537702e-05,
+            6.674106155466758e-06
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 1.994931997373328e-18,
+            "contracting_fraction": 0.49583203125,
+            "rms_gradient": 0.0003459255735697722,
+            "squared_norm_fractions": [
+              0.23017659600674456,
+              0.7698233586940646,
+              4.529919079979201e-08
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 9.645062526431048e-19,
+            "contracting_fraction": 0.49581640625,
+            "rms_gradient": 0.00034594201411105105,
+            "squared_norm_fractions": [
+              0.2301548501539017,
+              0.7698451440115354,
+              5.834562894019001e-09
+            ]
+          },
+          "relative_l2": 0.00041892571468673227,
+          "component_errors_over_total": [
+            0.00013122196719130385,
+            0.0003276522150254101,
+            0.0002256625262226246
+          ],
+          "opposite_divergence": 7.03125e-05
+        }
+      },
+      "n": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.01055276170017715,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010833419678261154,
+            "squared_norm_fractions": [
+              0.31649400952083306,
+              0.68350599043104,
+              4.812704491987549e-11
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.010552761685915537,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.010833444289940734,
+            "squared_norm_fractions": [
+              0.3164925704826733,
+              0.683507429509469,
+              7.857707699185582e-12
+            ]
+          },
+          "relative_l2": 1.2966306131305595e-05,
+          "component_errors_over_total": [
+            4.166003008525752e-06,
+            9.940105628977224e-06,
+            7.2085930463899e-06
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -1.0651202142497595e-18,
+            "contracting_fraction": 0.4960078125,
+            "rms_gradient": 0.00032119937509364954,
+            "squared_norm_fractions": [
+              0.23670750097231766,
+              0.7632924464464033,
+              5.258127916111603e-08
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -8.81239525796218e-19,
+            "contracting_fraction": 0.49600390625,
+            "rms_gradient": 0.00032120096552059593,
+            "squared_norm_fractions": [
+              0.23670498909349838,
+              0.763295004136358,
+              6.770143746162229e-09
+            ]
+          },
+          "relative_l2": 0.0004215629992719405,
+          "component_errors_over_total": [
+            0.0001405106634107925,
+            0.00031441925399613844,
+            0.00024313092880076927
+          ],
+          "opposite_divergence": 4.6875e-05
+        }
+      },
+      "l": {
+        "full": {
+          "L13": {
+            "mean_divergence": -2.8243042720360854,
+            "contracting_fraction": 0.8723125,
+            "rms_gradient": 2.9988185609460634,
+            "squared_norm_fractions": [
+              0.5155277747233861,
+              0.4715088815626736,
+              0.012963343713940378
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -2.8243189993246363,
+            "contracting_fraction": 0.872275390625,
+            "rms_gradient": 2.9994079399001645,
+            "squared_norm_fractions": [
+              0.515399426383529,
+              0.47155579711479223,
+              0.013044776501678719
+            ]
+          },
+          "relative_l2": 0.002160751492989978,
+          "component_errors_over_total": [
+            0.0007483235328015901,
+            0.0016171785678513405,
+            0.00122212617368093
+          ],
+          "opposite_divergence": 0.000212890625
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 4.263256414560601e-17,
+            "contracting_fraction": 0.51059375,
+            "rms_gradient": 2.4200913199456653,
+            "squared_norm_fractions": [
+              0.3375877475003227,
+              0.6425077653651085,
+              0.0199044871345688
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 1.4210854715202004e-16,
+            "contracting_fraction": 0.5105625,
+            "rms_gradient": 2.4208128237076827,
+            "squared_norm_fractions": [
+              0.3374957726556048,
+              0.6424787722233164,
+              0.020025455121078846
+            ]
+          },
+          "relative_l2": 0.0026770341206326115,
+          "component_errors_over_total": [
+            0.000927172649838401,
+            0.0020034933898627873,
+            0.001514224817257668
+          ],
+          "opposite_divergence": 0.00051171875
+        }
+      },
+      "qn": {
+        "full": {
+          "L13": {
+            "mean_divergence": -0.0009288905067206941,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008702402223234341,
+            "squared_norm_fractions": [
+              0.3799242721337493,
+              0.6200757278632133,
+              3.03737870859825e-12
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -0.0009289060091155381,
+            "contracting_fraction": 1.0,
+            "rms_gradient": 0.0008704351872361886,
+            "squared_norm_fractions": [
+              0.3797668069699449,
+              0.6202331930266481,
+              3.4069735659272185e-12
+            ]
+          },
+          "relative_l2": 0.00031193621838500774,
+          "component_errors_over_total": [
+            1.1792227779466155e-05,
+            0.00031171311397708886,
+            2.8684323883924934e-07
+          ],
+          "opposite_divergence": 0.0
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": 1.5612511283791263e-20,
+            "contracting_fraction": 0.495978515625,
+            "rms_gradient": 2.678500089225506e-05,
+            "squared_norm_fractions": [
+              0.15469298319961133,
+              0.84530701665295,
+              1.4743860047438452e-10
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 2.7755575615628914e-20,
+            "contracting_fraction": 0.495994140625,
+            "rms_gradient": 2.6803679688071563e-05,
+            "squared_norm_fractions": [
+              0.15451975809137786,
+              0.8454802418465768,
+              6.204542057631905e-11
+            ]
+          },
+          "relative_l2": 0.0017881985070595846,
+          "component_errors_over_total": [
+            0.00018746900440010908,
+            0.0017783251076389265,
+            8.311713441048977e-06
+          ],
+          "opposite_divergence": 0.00011328125
+        }
+      },
+      "ql": {
+        "full": {
+          "L13": {
+            "mean_divergence": 2.8128226198291877,
+            "contracting_fraction": 0.128615234375,
+            "rms_gradient": 2.995965869168712,
+            "squared_norm_fractions": [
+              0.5141268369481109,
+              0.4728851207452338,
+              0.01298804230665522
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": 2.8128373316296056,
+            "contracting_fraction": 0.128689453125,
+            "rms_gradient": 2.9965556538572824,
+            "squared_norm_fractions": [
+              0.5139988329592815,
+              0.4729315452243007,
+              0.013069621816417857
+            ]
+          },
+          "relative_l2": 0.002162807292569005,
+          "component_errors_over_total": [
+            0.0007490358224318894,
+            0.001618716654536922,
+            0.001223289464447489
+          ],
+          "opposite_divergence": 0.00025390625
+        },
+        "residual": {
+          "L13": {
+            "mean_divergence": -2.842170943040401e-17,
+            "contracting_fraction": 0.489416015625,
+            "rms_gradient": 2.4201587544948255,
+            "squared_norm_fractions": [
+              0.3376003111247263,
+              0.6424963109075686,
+              0.01990337796770498
+            ]
+          },
+          "restricted_L14": {
+            "mean_divergence": -9.947598300641403e-17,
+            "contracting_fraction": 0.489435546875,
+            "rms_gradient": 2.420880238305422,
+            "squared_norm_fractions": [
+              0.33750833345799053,
+              0.6424673266644819,
+              0.02002433987752747
+            ]
+          },
+          "relative_l2": 0.002676959552708154,
+          "component_errors_over_total": [
+            0.0009271468375894032,
+            0.0020034375643981687,
+            0.001514182655409118
+          ],
+          "opposite_divergence": 0.000515625
+        }
+      }
+    }
+  }
+}
