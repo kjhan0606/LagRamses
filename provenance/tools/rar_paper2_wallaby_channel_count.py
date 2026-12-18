@@ -32,9 +32,11 @@ def locate_channel(source):
     return result
 
 
-def main(parent, destination):
+def main(parent, destination, expected=350):
     sources = read_csv(parent)
-    if len(sources) != 350 or any(source["status"] != "downloaded" for source in sources):
+    if (len(sources) != expected or len({row["name"] for row in sources}) != expected
+            or any(source["status"] != "downloaded" or not source["file"].endswith("_mom0.fits")
+                   for source in sources)):
         raise ValueError("Expected all registered moment-zero images from completed parent")
     with ThreadPoolExecutor(max_workers=2) as workers:
         rows = list(workers.map(locate_channel, sources))
@@ -55,4 +57,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parent", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--expected", type=int, choices=(55,350), default=350)
     main(**vars(parser.parse_args()))
