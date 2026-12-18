@@ -58,9 +58,21 @@ qsegment)
         (cd "$d";sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
         sha256sum "$d"/{artifacts.sha256,full.sha256,summary.json} >> inputs.sha256
     done ;;
+nsegment)
+    ln -s "$base/runs/peak_cut13_series_1778798" n13
+    ln -s "$base/runs/peak_dual_newton_1778799" n14
+    grep -Fxq 'CUT13_EXTENDED_VERIFIED n' n13/COMPLETE
+    grep -Fxq DUAL_NEWTON_EXTENDED_VERIFIED n14/COMPLETE
+    cmp n13/ramses_final3d n14/ramses_final3d
+    for d in n13 n14;do
+        (cd "$d";sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+        grep -Fxq ' use_mond=.false.' "$d/effective.nml"
+        sha256sum "$d"/{artifacts.sha256,full.sha256,summary.json} >> inputs.sha256
+    done
+    /home/kjhan/miniconda3/bin/python -IsB -c 'import json;print(json.load(open("n13/summary.json"))["aexp"][159])' > epoch.txt ;;
 *) exit 2 ;;
 esac
-if [[ $2 != qsegment ]];then
+if [[ $2 == early || $2 == segment ]];then
     ln -s "$base/runs/peak_zoom_lepoch_$hi" l14
     ln -s "$base/runs/peak_cut13_lcdm_$lo" l13
     grep -Fxq "LCDM_ZOOM_${tag}_VERIFIED" l14/COMPLETE

@@ -27,7 +27,16 @@ if early:
 else:
     assert .01007596192292711<epoch<.02
 extended_q=not early and Path('q14').exists()
-models='lqn' if early else ('q' if extended_q else 'l')
+extended_n=not early and Path('n14').exists()
+models='lqn' if early else ('q' if extended_q else 'n' if extended_n else 'l')
+if extended_n:
+    low=json.loads(Path('n13/summary.json').read_text())
+    high=json.loads(Path('n14/summary.json').read_text())
+    for info in (low,high):
+        assert info['steps']==161 and info['checkpoint_step']==160
+        assert np.all(np.asarray(info['iterations'])[:,1]==0)
+        np.testing.assert_allclose(info['aexp'][159],epoch,rtol=1e-11,atol=0)
+    np.testing.assert_allclose(low['aexp'],high['aexp'],atol=1e-11,rtol=0)
 if extended_q:
     low=json.loads(Path('q13/summary.json').read_text())
     high=json.loads(Path('q14/summary.json').read_text())
@@ -55,7 +64,7 @@ for b in models:
                 a*attr('boxlen_ini')*mpc_cm/(attr('h0')/100),rtol=1e-12,atol=0)
             np.testing.assert_allclose(u.time_seconds,a*a*mpc_cm/(attr('h0')*1e5),rtol=1e-12,atol=0)
         units[b+str(level)]=dx
-        g=read(b,level,expected_epoch=epoch,dump=dump,step=160 if extended_q else 8)
+        g=read(b,level,expected_epoch=epoch,dump=dump,step=160 if extended_q or extended_n else 8)
         if early and b=='l':
             for r in (4,8):
                 rows=ref[(ref['level']==level)&(ref['radius']==r)&(ref['method']=='amr')]
