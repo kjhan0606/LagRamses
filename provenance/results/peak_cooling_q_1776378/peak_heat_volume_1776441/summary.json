@@ -1,0 +1,162 @@
+{
+  "base": {
+    "8": {
+      "leaves": 16775965,
+      "volume": "0.999925434589385986328125",
+      "heat": "1.32058142888E-16",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "0.9999999692048587983445315153",
+      "rate_per_mean_density_kms2_yr": "9.108830556439801719195513676E-9"
+    },
+    "9": {
+      "leaves": 6408,
+      "volume": "0.000047743320465087890625",
+      "heat": "6.307645E-21",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000361661531305110075129599",
+      "rate_per_mean_density_kms2_yr": "9.112125150656423177390692946E-9"
+    },
+    "10": {
+      "leaves": 13017,
+      "volume": "0.000012123025953769683837890625",
+      "heat": "1.601645E-21",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000363054309991537452481389",
+      "rate_per_mean_density_kms2_yr": "9.112137837241871150364687828E-9"
+    },
+    "11": {
+      "leaves": 41575,
+      "volume": "0.000004839967004954814910888671875",
+      "heat": "6.39441E-22",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000369620915456186347423049",
+      "rate_per_mean_density_kms2_yr": "9.112197651340221612405668861E-9"
+    },
+    "12": {
+      "leaves": 142746,
+      "volume": "0.000002077227691188454627990722656",
+      "heat": "2.74436E-22",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000367085009483364125412899",
+      "rate_per_mean_density_kms2_yr": "9.112174552201696769915951300E-9"
+    },
+    "13": {
+      "leaves": 513878,
+      "volume": "9.347386367153376340866088867E-7",
+      "heat": "1.23503E-22",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000436963391262989032350437",
+      "rate_per_mean_density_kms2_yr": "9.112811062560487009934185713E-9"
+    },
+    "14": {
+      "leaves": 30114000,
+      "volume": "0.000006847130862297490239143371582",
+      "heat": "9.05101E-22",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000900331411086376676697107",
+      "rate_per_mean_density_kms2_yr": "9.117031803468309599316182192E-9"
+    }
+  },
+  "tight": {
+    "8": {
+      "leaves": 16775965,
+      "volume": "0.999925434589385986328125",
+      "heat": "1.32058142888E-16",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "0.9999999692048587983445315153",
+      "rate_per_mean_density_kms2_yr": "9.108830556439801719195513676E-9"
+    },
+    "9": {
+      "leaves": 6408,
+      "volume": "0.000047743320465087890625",
+      "heat": "6.307645E-21",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000361661531305110075129599",
+      "rate_per_mean_density_kms2_yr": "9.112125150656423177390692946E-9"
+    },
+    "10": {
+      "leaves": 13017,
+      "volume": "0.000012123025953769683837890625",
+      "heat": "1.601645E-21",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000363054309991537452481389",
+      "rate_per_mean_density_kms2_yr": "9.112137837241871150364687828E-9"
+    },
+    "11": {
+      "leaves": 41575,
+      "volume": "0.000004839967004954814910888671875",
+      "heat": "6.39441E-22",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000369620915456186347423049",
+      "rate_per_mean_density_kms2_yr": "9.112197651340221612405668861E-9"
+    },
+    "12": {
+      "leaves": 142746,
+      "volume": "0.000002077227691188454627990722656",
+      "heat": "2.74436E-22",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000367085009483364125412899",
+      "rate_per_mean_density_kms2_yr": "9.112174552201696769915951300E-9"
+    },
+    "13": {
+      "leaves": 513878,
+      "volume": "9.347386367153376340866088867E-7",
+      "heat": "1.23503E-22",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000436963391262989032350437",
+      "rate_per_mean_density_kms2_yr": "9.112811062560487009934185713E-9"
+    },
+    "14": {
+      "leaves": 30114000,
+      "volume": "0.000006847130862297490239143371582",
+      "heat": "9.05101E-22",
+      "print_error": "1E-27",
+      "relative_to_box_mean": "1.000900331411086376676697107",
+      "rate_per_mean_density_kms2_yr": "9.117031803468309599316182192E-9"
+    }
+  },
+  "changes": {
+    "8": {
+      "delta": "0E-27",
+      "print_bound": "2E-27",
+      "exceeds_print_bound": false,
+      "relative_shift": "0"
+    },
+    "9": {
+      "delta": "0E-27",
+      "print_bound": "2E-27",
+      "exceeds_print_bound": false,
+      "relative_shift": "0"
+    },
+    "10": {
+      "delta": "0E-27",
+      "print_bound": "2E-27",
+      "exceeds_print_bound": false,
+      "relative_shift": "0"
+    },
+    "11": {
+      "delta": "0E-27",
+      "print_bound": "2E-27",
+      "exceeds_print_bound": false,
+      "relative_shift": "0"
+    },
+    "12": {
+      "delta": "0E-27",
+      "print_bound": "2E-27",
+      "exceeds_print_bound": false,
+      "relative_shift": "0"
+    },
+    "13": {
+      "delta": "0E-27",
+      "print_bound": "2E-27",
+      "exceeds_print_bound": false,
+      "relative_shift": "0"
+    },
+    "14": {
+      "delta": "0E-27",
+      "print_bound": "2E-27",
+      "exceeds_print_bound": false,
+      "relative_shift": "0"
+    }
+  }
+}
