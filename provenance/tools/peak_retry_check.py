@@ -5,7 +5,7 @@ import json,math,sys
 mode=sys.argv[1]
 summary=json.loads(Path("summary.json").read_text())
 steps=summary["steps"]
-assert steps==(311 if mode=='replay' else 2)
+assert steps==dict(auto=2,exercise=2,replay=311,half=621)[mode]
 if mode=='auto':
     prior=json.loads(Path(sys.argv[2]).read_text())
     assert prior.keys()==summary.keys()
@@ -31,11 +31,33 @@ for i in range(steps):
     if redo:
         retries.append(dict(step=i+1,initial=rows[i,-1],trial=rows[i,0],accepted=rows[i,1]))
 assert len(rows)==2*steps+len(retries)
-assert [v['step'] for v in retries]==dict(auto=[],exercise=[1],replay=[311])[mode]
+assert [v['step'] for v in retries]==dict(auto=[],exercise=[1],replay=[311],half=[621])[mode]
 if mode=='replay':
     assert retries[0]['trial'][0]==1
     assert math.isclose(retries[0]['trial'][1],-5.232944115355672e-14,rel_tol=1e-7)
     assert math.isclose(retries[0]['accepted'][1],8.265493577652343e-15,rel_tol=1e-7)
+if mode=='half':
+    import re
+    import numpy as np
+    from check_qumond_cosmo_step import records
+    def prefix(path):
+        text=Path(path).read_text()
+        last=re.search(r"RAR_QUMOND_EVOLVE_BEGIN_V1\s+620\s",text)
+        assert last
+        text=text[:last.start()]
+        gas=records(text,"RAR_GLOBAL_INVENTORY_V1after_native_birth",33)
+        pub=records(text,"RAR_QUMOND_PUBLICATION_V1",10)
+        ends=records(text,"RAR_QUMOND_EVOLVE_END_V1",5)
+        np.testing.assert_array_equal(ends[:,0],np.arange(620))
+        np.testing.assert_array_equal(gas[:,0],ends[:,0])
+        np.testing.assert_allclose(ends[:,3],.0425,rtol=1e-12,atol=0.)
+        assert np.isfinite(gas).all() and np.isfinite(pub).all() and (pub[:,9]>0).all()
+        return ends[:,:4],gas[:,[1,3,7]],pub[:,[0,1,9]]
+    for new,old in zip(prefix("rank_0.log"),prefix("previous.log")):
+        np.testing.assert_allclose(new,old,rtol=1e-10,atol=0.)
+    assert retries[0]["trial"][0]==1
+    assert math.isclose(retries[0]["trial"][1],-2.122e-14,rel_tol=3e-4)
+    assert math.isclose(summary["aexp"],.02000715729523397,rel_tol=1e-11)
 assert summary['stars']==summary['sinks']==0 and abs(summary['gas_mass_code']-1)<3.e-6
 print(json.dumps(dict(mode=mode,rows=len(rows),retries=retries,
     max_imbalance=max(v[2] for v in rows.values()),
