@@ -3207,6 +3207,39 @@
                 "sha256": "4a0f503886f52faa52e041c5cf8471e6c91b6f5ad0bcc08f167d7fda07a0e9e3"
               },
               "syntax_job": 498490,
+              "bound_restart": {
+                "job": 498537,
+                "status": "SUBMITTED",
+                "source_commit": "81a0751c1bcec248f073fa8d64d2fdb28a471183",
+                "supersedes": 498490,
+                "superseded_status": "CANCELLED_BY_OPERATOR_BEFORE_FIRST_NEW_CHECKPOINT",
+                "observed_binding": {
+                  "node": "syn09",
+                  "rank_main_threads_cpus": [
+                    18,
+                    18,
+                    18,
+                    18
+                  ],
+                  "omp_worker_cpus_each": [
+                    19,
+                    20,
+                    21
+                  ],
+                  "cpu_allocation": "18-25,50-57",
+                  "physical_cores_allocated": 16
+                },
+                "scope": "Same original birth checkpoint, physics, refinement and output schedule. Explicit disjoint per-rank OpenMP placement; validated native HDF5 publication optimization 99d4c806 and 81a0751c. The run was still restoring HDF5; no H II morphology result existed.",
+                "run_directory": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-bound-m5-znxzwllr",
+                "launch_inventory": {
+                  "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-bound-m5-znxzwllr/launch.sha256",
+                  "sha256": "c4a88d8dccaec6dcaa774c35523cb19b08c7513d842f252276ba0b6d66a6687e"
+                },
+                "rank_binding": {
+                  "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-bound-m5-znxzwllr/rank-bind.sh",
+                  "sha256": "bc4fdbf1c09d5b7b013eb8f499fd577792ea22c5c98f9185a0acb70187961c7b"
+                }
+              },
               "source_commit": "b22d0be3f7e9266b85d58a755d5e5370abbb149f",
               "design": {
                 "purpose": "Resolve H II morphology around the actual formed dusty stellar SSP, using a conservative local AMR refinement restart.",
