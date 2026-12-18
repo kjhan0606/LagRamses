@@ -1,0 +1,21 @@
+{
+  "common_steps": 7,
+  "mode": "prefix",
+  "last_common_a": 0.0101334569723927,
+  "full": {
+    "max_rel_force_energy_error_vs_original": [
+      0.0,
+      0.0
+    ]
+  },
+  "half": {
+    "max_rel_force_energy_error_vs_original": [
+      0.0,
+      0.0
+    ]
+  },
+  "last_common_relative_force_energy_change": [
+    1.0812207151822406e-07,
+    -1.1065701643220294e-05
+  ]
+}
