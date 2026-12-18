@@ -75,7 +75,7 @@ subroutine read_hydro_params(nml_ok)
        & ,err_jump_u,ekin_flux_refine,d_keflux_max,floor_keflux &
        & ,void_web_jump_compression_gate,void_web_jump_pressure_min &
        & ,floor_d,floor_u,floor_p,ivar_refine,var_cut_refine &
-       & ,ic_refmap_fixed,rar_birth_level,rar_birth_cut,rar_adaptive_birth &
+       & ,ic_refmap_fixed,rar_birth_level,rar_birth_cut,rar_adaptive_birth,rar_composite_birth &
        & ,interpol_var,interpol_type,sink_refine,d_jeans_thre &
        & ,q_refine_holdback,m_refine_effective,ref_fall_rate & !(ONS)
        & ,dr_proper
@@ -933,11 +933,11 @@ subroutine read_hydro_params(nml_ok)
      write(*,*) '   DUST_LIVE fields are primitive dust mass/energy per gas mass in IC input'
 #endif
   endif
-  if(rar_birth_level/=0.or.rar_birth_cut/=-1.0_dp.or.rar_adaptive_birth)then
+  if(rar_birth_level/=0.or.rar_birth_cut/=-1.0_dp.or.rar_adaptive_birth.or.rar_composite_birth)then
      ! The adaptive path requires an explicit slot-18 mask and mass window.
      if(.not.rar_birth_map_valid().or..not.hydro.or..not.pic.or..not.cosmo.or. &
         rar_birth_level<levelmin.or.rar_birth_level>nlevelmax.or..not.ieee_is_finite(rar_birth_cut).or. &
-        rar_birth_cut<0.0_dp.or.rar_birth_cut>=1.0_dp.or.ndim/=3.or.nvar/=18.or.nener/=0.or. &
+        rar_birth_cut<0.0_dp.or.rar_birth_cut>=1.0_dp.or.ndim/=3.or.nvar/=merge(19,18,rar_composite_birth).or.nener/=0.or. &
         .not.metal.or.imetal/=6.or.ichem/=7.or.use_sgs.or.mhd_enabled.or.gpu_hydro.or.gpu_sink.or. &
         dust_mass_enabled.or.trim(radiation_transport)/='none'.or.(sink.and..not.bondi))then
         if(myid==1)write(*,*)'ERROR: invalid RAR birth map, level, cut, physics or tracer layout'
@@ -952,7 +952,13 @@ subroutine read_hydro_params(nml_ok)
      if(myid==1)write(*,*)'ERROR: RAR birth selection requires PHASE0_STELLAR_ENRICHMENT'
      nml_ok=.false.
 #endif
-     if(myid==1.and.nml_ok)write(*,*)'RAR_BIRTH_MASK slot=18 min_level=',rar_birth_level,' cut=',rar_birth_cut
+     if(myid==1.and.nml_ok)then
+        if(rar_composite_birth)then
+           write(*,*)'RAR_BIRTH_MASK slot=19 min_level=',rar_birth_level,' cut=',rar_birth_cut
+        else
+           write(*,*)'RAR_BIRTH_MASK slot=18 min_level=',rar_birth_level,' cut=',rar_birth_cut
+        endif
+     endif
   endif
 
   ! Last variable is isgs (or ichem if use_sgs=.false.)

@@ -1427,9 +1427,10 @@ subroutine init_part
      if(info/=MPI_SUCCESS)call qumond_history_abort()
 #endif
      if(qh_fresh_sink)then
-        if(nsink/=0.or.initial_part_count/=0.or.nDM/=0.or.ichem/=7.or.nvar/=18.or.nsinkmax<1.or. &
+        if(nsink/=0.or.initial_part_count/=0.or.nDM/=0.or.ichem/=7.or. &
+             nvar/=merge(19,18,rar_composite_birth).or.nsinkmax<1.or. &
              .not.ieee_is_finite(Mseed).or.Mseed<=0.d0)then
-           write(*,*) 'Fresh composite sink needs empty ICs, 18 fields and a positive seed mass'
+           write(*,*) 'Fresh composite sink needs empty ICs, matching fields and a positive seed mass'
            call clean_stop
         endif
         write(*,*) 'RAR_QUMOND_FRESH_V1',aexp,Mseed,4d0*0.5d0**nlevelmax/aexp

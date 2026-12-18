@@ -7,7 +7,7 @@ cd "$tmp"
 # Compile the actual selection routine with the CPU layout of the zoom.
 cat > fixture.f90 <<'F90'
 module amr_commons
-  use amr_parameters, only: rar_birth_level,delayed_cooling,sf_virial,aton,use_sgs
+  use amr_parameters, only: rar_birth_level,rar_composite_birth,delayed_cooling,sf_virial,aton,use_sgs
 end module
 module poisson_commons
   logical::qh_zoom_tracer=.false.
@@ -71,3 +71,9 @@ gfortran -cpp -DPHASE0_STELLAR_ENRICHMENT -DNDIM=3 -DNPRE=8 -DNVAR=18 -DNENER=0 
   "$src/amr_parameters.jaehyun.f90" "$src/agn_feedback_deposition.f90" \
   fixture.f90 "$repo/tests/test_rar_birth_mask.f90" -o check
 ./check
+
+sed 's/nvar=18/nvar=19/g;s/uold(5,18)/uold(5,19)/g' fixture.f90 > dual.f90
+gfortran -cpp -DPHASE0_STELLAR_ENRICHMENT -DNDIM=3 -DNPRE=8 -DNVAR=19 -DNENER=0 -ffree-line-length-none -fcheck=all \
+  "$src/amr_parameters.jaehyun.f90" "$src/agn_feedback_deposition.f90" \
+  dual.f90 "$repo/tests/test_rar_composite_birth.f90" -o check19
+./check19

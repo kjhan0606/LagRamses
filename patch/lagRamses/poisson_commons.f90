@@ -140,7 +140,8 @@ contains
 
   integer function qumond_checkpoint_source_mode() result(mode)
     mode=merge(1,0,qh_stellar_sources)+merge(2,0,qh_sink_sources)+ &
-         merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)+merge(16,0,qh_zoom_tracer)
+         merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)+merge(16,0,qh_zoom_tracer)+ &
+         merge(32,0,rar_composite_birth)
   end function qumond_checkpoint_source_mode
 
   subroutine qumond_prepare_empty_pic()
@@ -156,6 +157,10 @@ contains
     qh_fresh_sink=qumond_pic_switch('RAR_QUMOND_FRESH_SINK')
     if(qh_fresh_sink.and.(.not.qh_stellar_pic.or..not.sink))then
        write(*,*) 'Fresh composite sink requires stellar PIC and active sinks'
+       call clean_stop
+    endif
+    if(rar_composite_birth.and..not.qh_stellar_pic)then
+       write(*,*) 'Composite birth mask requires stellar PIC'
        call clean_stop
     endif
     if(.not.(qh_empty_pic.or.qh_stellar_pic))return
@@ -264,9 +269,13 @@ contains
     call get_environment_variable('RAR_QUMOND_SINK_SOURCES',env,status=status)
     qh_sink_sources=status==0.and.trim(env)=='1'
     qh_zoom_tracer=qumond_pic_switch('RAR_QUMOND_ZOOM_TRACER')
+    if(rar_composite_birth.and..not.qh_zoom_tracer)then
+       write(*,*) 'Composite birth mask requires the independent zoom level tracer'
+       call clean_stop
+    endif
     if(qh_zoom_tracer)then
        if(.not.qh_regrid.or..not.qh_stellar_pic.or.filetype/='grafic'.or. &
-            nhydro/=5.or.nener/=0.or.nvar/=qh_zoom_slot.or.ichem+10>=qh_zoom_slot.or. &
+            nhydro/=5.or.nener/=0.or.nvar/=merge(19,qh_zoom_slot,rar_composite_birth).or.ichem+10>=qh_zoom_slot.or. &
             use_sgs.or.aton.or.nlevelmax>=int(qh_zoom_scale))then
           write(*,*) 'QUMOND zoom tracer requires native stellar regrid and reserved hydro slot 18'
           call clean_stop
@@ -274,6 +283,13 @@ contains
        if(nrestart==0)then
           do lev=levelmin,nlevelmax
              if(initfile(lev)==' ')exit
+             if(rar_composite_birth)then
+                inquire(file=trim(initfile(lev))//'/ic_pvar_00014',exist=tracer_file)
+                if(.not.tracer_file)then
+                   write(*,*) 'Missing composite birth mask in ',trim(initfile(lev))
+                   call clean_stop
+                endif
+             endif
              inquire(file=trim(initfile(lev))//'/ic_pvar_00013',exist=tracer_file)
              if(.not.tracer_file)then
                 write(*,*) 'Missing QUMOND zoom tracer in ',trim(initfile(lev))
@@ -284,7 +300,7 @@ contains
     endif
     if(qh_regrid.and.qh_stellar_pic)then
        if(.not.qh_stellar_sources.or.(sink.neqv.qh_sink_sources).or.ivar_refine/=0.or. &
-            rar_adaptive_birth.or.rar_birth_level/=0.or.sink_refine.or. &
+            rar_adaptive_birth.or.((rar_birth_level/=0).neqv.rar_composite_birth).or.sink_refine.or. &
             .not.all(ieee_is_finite(m_refine(levelmin:nlevelmax-1))).or. &
             any(m_refine(levelmin:nlevelmax-1)<=0d0))then
           write(*,*) 'Stellar composite regrid needs GRAFIC initialization and positive gas mass cuts'

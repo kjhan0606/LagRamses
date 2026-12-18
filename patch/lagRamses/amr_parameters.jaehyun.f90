@@ -684,6 +684,7 @@ module amr_parameters
   integer::ivar_refine=-1 ! Variable index for refinement
   ! Fixed support remains the default for the opt-in zoom birth selector.
   logical::rar_adaptive_birth=.false.
+  logical::rar_composite_birth=.false.
   integer::rar_birth_level=0
   real(dp)::rar_birth_cut=-1.0_dp
   logical::ic_refmap_fixed=.false. ! Keep the GRAFIC IC refinement region fixed
@@ -807,6 +808,23 @@ contains
     implicit none
     integer :: ninput,finest,parents
     real(dp) :: dm_mass
+    if(rar_composite_birth)then
+       ! Composite gas regrids on mass and the level tag in slot 18.
+       ! A distinct final scalar carries the target fraction for births.
+       rar_birth_map_valid=.false.
+       if(rar_adaptive_birth.or.ic_refmap_fixed.or.ivar_refine/=0.or.filetype/='grafic'.or..not.poisson)return
+       if(gpu_particle.or.gpu_poisson.or.gpu_fft.or.use_fdm.or.use_neutrino.or.sidm.or.use_bimond)return
+       if(nrestart<0.or.(nrestart>0.and.informat/='hdf5'))return
+       if(.not.all(ieee_is_finite([omega_b,omega_m,rar_birth_cut])))return
+       if(omega_b<=0._dp.or.omega_m/=omega_b.or.rar_birth_cut/=0.5_dp)return
+       parents=nlevelmax-levelmin
+       ninput=count(initfile/=' ')
+       if(levelmin<1.or.nlevelmax>MAXLEVEL.or.ninput<2.or.ninput>parents+1)return
+       if(any(initfile(:ninput)==' ').or.rar_birth_level<levelmin+ninput-1)return
+       if(.not.all(ieee_is_finite(m_refine(:parents))).or.any(m_refine(:parents)<=0._dp))return
+       rar_birth_map_valid=.true.
+       return
+    endif
     rar_birth_map_valid=ic_refmap_fixed.and.ivar_refine==0
     if(.not.rar_adaptive_birth)return
     rar_birth_map_valid=.false.

@@ -55,7 +55,7 @@ subroutine restore_amr_hdf5()
   logical :: preserve_hilbert, qh_schema_exists, checkpoint_complete, qh_requested
   logical :: extend_qumond_level
   integer :: qh_schema, qh_gas_only, qh_mond_flag, qh_mond_type, qh_mu_type
-  integer :: saved_sinks
+  integer :: saved_sinks,saved_birth_level
   real(dp) :: qh_acceleration_file(ndim+1), requested_cosmology(4)
   integer :: owned_grid_count, owned_grid_first
   real(dp), allocatable :: bound_high(:), bound_middle(:), bound_low(:)
@@ -212,6 +212,11 @@ subroutine restore_amr_hdf5()
      if(qh_schema==2)then
         call hdf5_restore_header_int_checked(grp_id,'qumond_source_mode',qh_checkpoint_sources)
         call hdf5_restore_header_int_checked(grp_id,'qumond_source_generation',qh_checkpoint_generation)
+        if(btest(qh_checkpoint_sources,5).neqv.rar_composite_birth)call hdf5_restart_abort
+        if(rar_composite_birth)then
+           call hdf5_restore_header_int_checked(grp_id,'qumond_birth_level',saved_birth_level)
+           if(saved_birth_level/=rar_birth_level)call hdf5_restart_abort
+        endif
         if(btest(qh_checkpoint_sources,3))then
            ! Cooling holdback compares against the initial particle level,
            ! even after adaptive refinement changes the highest occupied level.
@@ -1569,6 +1574,7 @@ subroutine restore_hydro_hdf5()
 #endif
   call hdf5_close_group(hdr_grp_id)
 
+  if(rar_composite_birth.and.(nvar_file/=19.or.nvar/=19))call hdf5_restart_abort
   if(rar_adaptive_birth.and.(nvar_file/=18.or.nvar/=18))then
      if(myid==1)write(*,*) 'ERROR: adaptive RAR birth restart requires the saved slot-18 layout'
      call hdf5_restart_abort

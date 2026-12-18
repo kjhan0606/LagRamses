@@ -8336,9 +8336,17 @@ subroutine agn_select_scalar_fields(fields,nscalar,metal_slot,ierr)
 #endif
   ! The composite zoom advects a level tag even with the birth mask off.
   ! Its layout is checked at initialization. Reject a conflicting slot here too.
-  if(qh_zoom_tracer.and.nvar/=qh_zoom_slot)then
+  if(qh_zoom_tracer.and.nvar/=merge(19,qh_zoom_slot,rar_composite_birth))then
      fields=0; nscalar=0; ierr=1
      return
+  endif
+  if(rar_composite_birth)then
+     if(.not.qh_zoom_tracer.or.rar_birth_level<=0.or.nmaterial/=0)then
+        fields=0; nscalar=0; ierr=1
+        return
+     endif
+     nmaterial=1
+     material_fields(1)=qh_zoom_slot
   endif
   if(rar_birth_level>0.or.qh_zoom_tracer)then
      ! Transport the tracer as a constituent of gas during Bondi accretion
