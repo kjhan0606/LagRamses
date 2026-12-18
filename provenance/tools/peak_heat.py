@@ -8,7 +8,7 @@ clock = json.loads(Path('clock.json').read_text())
 def inventory(log, version):
     width = 33 if version==1 else 35
     parts = re.split(rf'RAR_GLOBAL_INVENTORY_V{version}\s*(before|after)_cooling\s+',log)
-    levels = [0] if version==1 else list(range(14,7,-1))
+    levels = [8] if version==1 else list(range(14,7,-1))
     assert parts[1::2] == ['before','after']*len(levels)
     rows = [[D(x) for x in p.split()[:width]] for p in parts[2::2]]
     energy = 7 if version==1 else 9
@@ -17,7 +17,7 @@ def inventory(log, version):
         assert len(pre)==len(post)==width and all(x.is_finite() for x in pre+post)
         assert pre[:energy]+pre[energy+1:]==post[:energy]+post[energy+1:]
         assert pre[0]==0 and pre[energy-5]==18 and abs(float(pre[version])-clock['target'])<1e-13
-        if level:
+        if version==2:
             assert pre[3]==level
             if level<14:
                 assert pre[5:]==last[5:]
@@ -48,14 +48,18 @@ def measure(model):
             count += int(r['leaf_updates'])
             by_level[level] = D(r['committed_energy_code'])
         assert sorted(by_level)==list(range(8,15))
+        # Only the level 8 call lies inside the V1 inventory bracket.
+        left = log.index('RAR_GLOBAL_INVENTORY_V1before_cooling')
+        right = log.index('RAR_GLOBAL_INVENTORY_V1after_cooling')
+        assert re.findall(r'\[RAR_COOLING_LEVEL\] level=(\d+)',log[left:right]) == ['8']
         net = sum(by_level.values())
-        extra = dict(heated_cells=count,inventory_minus_committed=float(inv[0][0]-net),
-                     relative_mismatch=float((inv[0][0]-net)/net))
+        extra = dict(heated_cells=count,inventory_minus_committed=float(inv[8][0]-by_level[8]),
+                     relative_mismatch=float((inv[8][0]-by_level[8])/by_level[8]))
         assert abs(extra['relative_mismatch'])<1e-4
     else:
         by_level = {k:v[0] for k,v in inv.items()}
         net = sum(by_level.values())
-    return dict(**extra,increment=float(net),relative_to_total_gas_energy=float(net/initial),
+    return dict(**extra,increment=float(net),relative_to_first_inventory_energy=float(net/initial),
                 shares={k:float(v/net) for k,v in by_level.items()},
                 increment_by_level={k:float(v) for k,v in by_level.items()},
                 inventory_print_bound={k:float(v[1]) for k,v in inv.items()})
