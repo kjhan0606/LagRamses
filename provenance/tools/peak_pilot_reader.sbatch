@@ -43,6 +43,23 @@ if [[ $mode == match ]];then
 else
     [[ $mode == reader ]]
 fi
+cool=${5:-off}
+if [[ $cool == tight ]];then
+    [[ $level == 14 && ( ( $model == l && $mode == match ) || ( $model == q && $mode == reader ) ) ]]
+    anchor=$base/runs/peak_pilot_l14_1775743_q
+    marker="L14_FIRST_STEP_VERIFIED q"
+    if [[ $model == l ]];then
+        anchor=$base/runs/peak_pilot_l14_1775743_l_match_1776256
+        marker=L14_MATCHED_STEP_VERIFIED
+    fi
+    (cd "$anchor";grep -Fxq "$marker" COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    cmp "$anchor/effective.nml" <(git -C "$repo" show "$rev:provenance/results/${anchor##*/}/effective.nml")
+    root=$base/runs/peak_cooling_${model}_$SLURM_JOB_ID
+    mkdir "$root"
+    cp "$anchor/effective.nml" "$root/"
+else
+    [[ $cool == off ]]
+fi
 cd "$root"
 mkdir claimed
 trap 'touch FAILED' ERR
@@ -85,6 +102,12 @@ elif [[ $model == n ]]; then
 else
     cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
 fi
+if [[ $cool == tight ]];then
+    sed -i 's/^  cooling_varmax=4.0d0$/  cooling_varmax=256.0d0/' effective.nml
+    grep -Fxq '  cooling_varmax=256.0d0' effective.nml
+    cmp "$anchor/effective.nml" <(sed 's/^  cooling_varmax=256.0d0$/  cooling_varmax=4.0d0/' effective.nml)
+    git -C "$repo" show "$rev:provenance/tools/peak_cooling_pair.py" > peak_cooling_pair.py
+fi
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "$SLURM_JOB_ID" > jobid.txt
@@ -114,6 +137,11 @@ if [[ $mode == match ]];then
     pattern='  (ramses_final3d|registration.json|ic[0-9]+/ic_.*|ssp/.*)$'
     cmp <(grep -E "$pattern" inputs.sha256) <(grep -E "$pattern" "$prior/inputs.sha256")
     sha256sum "$clock"/{summary.json,cap.txt} "$prior/inputs.sha256" >> inputs.sha256
+fi
+if [[ $cool == tight ]];then
+    pattern='  (ramses_final3d|registration.json|ic[0-9]+/ic_.*|ssp/.*)$'
+    cmp <(grep -E "$pattern" inputs.sha256) <(grep -E "$pattern" "$anchor/inputs.sha256")
+    sha256sum "$anchor/artifacts.sha256" >> inputs.sha256
 fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -180,10 +208,16 @@ env -u LD_LIBRARY_PATH "$py" -B -c 'import json; p=json.load(open("summary.json"
     fi
     products=(rank_*.log timing.txt)
 fi
+if [[ $cool == tight ]];then
+    env -u LD_LIBRARY_PATH "$py" -IsB peak_cooling_pair.py "$model" "$anchor" > cooling.json
+    products+=(cooling.json)
+fi
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb . | cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 summary.json "${products[@]}" > artifacts.sha256
-if [[ $mode == match ]];then
+if [[ $cool == tight ]];then
+    echo "L14_COOLING_VERIFIED $model" > COMPLETE
+elif [[ $mode == match ]];then
     echo L14_MATCHED_STEP_VERIFIED > COMPLETE
 else
     echo "L${level}_FIRST_STEP_VERIFIED $model" > COMPLETE
