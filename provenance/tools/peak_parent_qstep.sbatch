@@ -24,7 +24,13 @@ build=$base/builds/qumond_g434_fft_1764118
 budget=1073741824
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt "$budget"
-out=$base/runs/peak_parent_qstep_$SLURM_JOB_ID
+model=${2:-Q}
+case "$model" in
+    Q) mond=.true.; tag=qstep ;;
+    N) mond=.false.; tag=nstep ;;
+    *) exit 2 ;;
+esac
+out=$base/runs/peak_parent_${tag}_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
 trap 'touch FAILED' ERR
@@ -55,6 +61,14 @@ for check in (False,True):
     uniform_files(folder,{1:0.,2:.76,3:.24},check=check)
 template.unlink()
 PY
+if [[ $model == N ]]; then
+    ref=$base/runs/peak_parent_qstep_1772901
+    (cd "$ref"; grep -Fxq Q100_TWO_STEPS_VERIFIED COMPLETE; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+    cmp effective.nml "$ref/effective.nml"
+    cmp ramses_final3d "$ref/ramses_final3d"
+    for file in ic8/ic_*; do cmp "$file" "$ref/$file"; done
+    sed -i 's/^ use_mond=.true.$/ use_mond=.false./' effective.nml
+fi
 steps=2
 target=1.1
 script=provenance/tools/g434_qumond_parent_target
@@ -62,13 +76,13 @@ for field in cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt
     "radiation_transport='none'" levelmin=8 levelmax=9 ngridtot=8000000 ngridmax_auto=.false. \
     'nsubcycle=2*1' 'm_refine=-1.' 'ic_refmap_fixed=.false.' "nstepmax=$steps" noutput=1 \
     "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
-    use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
+    "use_mond=$mond" use_fftw=.true. abort_on_mg_nonconvergence=.true. \
     "riemann='hllc'" pressure_fix=.false. cooling=.true. metal=.true. sink_AGN=.false. agn=.false. smbh=.false. bondi=.false. \
     create_sinks=.false. dust_mass_enabled=.false.; do
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-echo "Two fixed L8 QUMOND steps in 100 Mpc/h. Cooling and stellar channels active, no unresolved AGN, dust or RT. $out/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 no snapshots or backups. Budget=$budget free=$free." | tee output_policy.txt
+echo "Two fixed L8 baryon-only steps with use_mond=$mond in 100 Mpc/h. Cooling and stellar channels active, no unresolved AGN, dust or RT. $out/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 no snapshots or backups. Budget=$budget free=$free." | tee output_policy.txt
 git -C "$repo" archive "$rev" provenance/tools/{g434_qumond_parent_target,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar -xf -
 sha256sum job.sbatch revision.txt executable_revisions.txt ramses_final3d effective.nml output_policy.txt *.py provenance/tools/*.py tests/*.py ic8/ic_* ssp/* "$seed/artifacts.sha256" > inputs.sha256
 module purge
@@ -95,7 +109,18 @@ test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
 env -u LD_LIBRARY_PATH PYTHONPATH="$out/tests" /home/kjhan/miniconda3/bin/python -sB "$script.py" gate rank_0.log > summary.json
+if [[ $model == N ]]; then
+    grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+F[[:space:]]+0' rank_0.log
+    if grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+T' rank_0.log; then exit 1; fi
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB - "$ref/summary.json" <<'CHECK'
+import json, sys
+q, n = (json.load(open(f)) for f in (sys.argv[1],"summary.json"))
+for key in ("steps","time_start","time_final","min_dt","aexp","leaves"):
+    assert q[key] == n[key], key
+assert 0 < n["final_rms_force"] != q["final_rms_force"]
+CHECK
+fi
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revisions.txt summary.json timing.txt rank_*.log > artifacts.sha256
-echo Q100_TWO_STEPS_VERIFIED > COMPLETE
+echo "${model}100_TWO_STEPS_VERIFIED" > COMPLETE
