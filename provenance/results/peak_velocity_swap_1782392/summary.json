@@ -1,0 +1,401 @@
+{
+  "8": {
+    "shape": [
+      256,
+      256,
+      256
+    ],
+    "a": 0.009999999776482582,
+    "dx": 0.5799064636230469,
+    "omega_b": 0.04930169880390167,
+    "ic_velbx": {
+      "low": -136.29092407226562,
+      "high": 135.48236083984375,
+      "payload": "aa0e6aac7255ec6a9aed15009c8d6c835517b0e18ecbc870f3d74f5579bdf917",
+      "level": {
+        "weight": 16777216.000000086,
+        "original_mean": 2.7363545277301437e-06,
+        "swapped_mean": 3.458398676585963e-05
+      },
+      "marked": {
+        "weight": 251.18310565134743,
+        "original_mean": 1.3113319509647108,
+        "swapped_mean": 23.424799540347546
+      }
+    },
+    "ic_velby": {
+      "low": -105.66829681396484,
+      "high": 108.7070541381836,
+      "payload": "e84a76a89bfb2ec7393ff706b71d1e0db862191141b9d5b852a9320e8b5d030a",
+      "level": {
+        "weight": 16777216.000000086,
+        "original_mean": -9.344725739386528e-07,
+        "swapped_mean": -4.3455367989458895e-05
+      },
+      "marked": {
+        "weight": 251.18310565134743,
+        "original_mean": -0.4603647925053927,
+        "swapped_mean": -19.96016405889436
+      }
+    },
+    "ic_velbz": {
+      "low": -126.6601333618164,
+      "high": 110.3512191772461,
+      "payload": "bc9e0933bb89960e46f231a0962f633183fd19771fb08f211c4298e10053a6c5",
+      "level": {
+        "weight": 16777216.000000086,
+        "original_mean": -4.271210735112634e-06,
+        "swapped_mean": -7.811721845635237e-06
+      },
+      "marked": {
+        "weight": 251.18310565134743,
+        "original_mean": -2.0799056850099538,
+        "swapped_mean": -6.223558501575031
+      }
+    },
+    "velocity_units": "physical peculiar km/s",
+    "bulk": "No subtraction. Separate levels overlap. These means are not an AMR leaf sum."
+  },
+  "9": {
+    "shape": [
+      46,
+      46,
+      46
+    ],
+    "a": 0.009999999776482582,
+    "dx": 0.28995323181152344,
+    "omega_b": 0.04930169880390167,
+    "ic_velbx": {
+      "low": -19.768171310424805,
+      "high": 63.004119873046875,
+      "payload": "97c99c419603c7f5dddf4bf7d69a831b3722b04fb46774f065280bc80e96c86b",
+      "level": {
+        "weight": 97404.1028201925,
+        "original_mean": 1.303824602818224,
+        "swapped_mean": 19.100852642788833
+      },
+      "marked": {
+        "weight": 1271.927495985059,
+        "original_mean": 1.3098944431654995,
+        "swapped_mean": 23.381595115345778
+      }
+    },
+    "ic_velby": {
+      "low": -57.55696105957031,
+      "high": 19.59109115600586,
+      "payload": "e800059eb54b3473ed6d119d48567ee306699197f2643ebf17a30cfb1fb0c5ce",
+      "level": {
+        "weight": 97404.1028201925,
+        "original_mean": -0.44289092380090156,
+        "swapped_mean": -22.03298157536031
+      },
+      "marked": {
+        "weight": 1271.927495985059,
+        "original_mean": -0.4605368000985872,
+        "swapped_mean": -19.212919471700012
+      }
+    },
+    "ic_velbz": {
+      "low": -50.90227127075195,
+      "high": 29.673799514770508,
+      "payload": "826b42ff9765c3ae0cc700fe5bea5c2560e34c12c29de56e1c29c827b6555d8c",
+      "level": {
+        "weight": 97404.1028201925,
+        "original_mean": -2.043839159116713,
+        "swapped_mean": -8.189443582145868
+      },
+      "marked": {
+        "weight": 1271.927495985059,
+        "original_mean": -2.079908893644784,
+        "swapped_mean": -5.812781276250679
+      }
+    },
+    "velocity_units": "physical peculiar km/s",
+    "bulk": "No subtraction. Separate levels overlap. These means are not an AMR leaf sum."
+  },
+  "10": {
+    "shape": [
+      56,
+      56,
+      56
+    ],
+    "a": 0.009999999776482582,
+    "dx": 0.14497661590576172,
+    "omega_b": 0.04930169880390167,
+    "ic_velbx": {
+      "low": -10.277738571166992,
+      "high": 55.44047927856445,
+      "payload": "c6496a8b248a2ecd9e8fad45e23f998d94bfee024222ece9ac1cae33e59ca3ca",
+      "level": {
+        "weight": 175742.35638016785,
+        "original_mean": 1.3108577011049132,
+        "swapped_mean": 22.170774408912624
+      },
+      "marked": {
+        "weight": 8519.216806928976,
+        "original_mean": 1.3108077779252678,
+        "swapped_mean": 23.420372455851137
+      }
+    },
+    "ic_velby": {
+      "low": -48.89304733276367,
+      "high": 14.95050048828125,
+      "payload": "168e1c122dd07a275d22c01394785ad717fd7ec5d8af8d2a76c082ecf7b71b74",
+      "level": {
+        "weight": 175742.35638016785,
+        "original_mean": -0.45537214327596265,
+        "swapped_mean": -20.292388489175238
+      },
+      "marked": {
+        "weight": 8519.216806928976,
+        "original_mean": -0.4606762502131329,
+        "swapped_mean": -18.88117895503417
+      }
+    },
+    "ic_velbz": {
+      "low": -52.32673645019531,
+      "high": 23.012126922607422,
+      "payload": "aa01846dd0028046366d99686e372e2aea6c1a9a77789cefdbc85367787e400f",
+      "level": {
+        "weight": 175742.35638016785,
+        "original_mean": -2.0710221527866652,
+        "swapped_mean": -9.111020427491013
+      },
+      "marked": {
+        "weight": 8519.216806928976,
+        "original_mean": -2.0801796262461094,
+        "swapped_mean": -5.576052108722631
+      }
+    },
+    "velocity_units": "physical peculiar km/s",
+    "bulk": "No subtraction. Separate levels overlap. These means are not an AMR leaf sum."
+  },
+  "11": {
+    "shape": [
+      80,
+      80,
+      80
+    ],
+    "a": 0.009999999776482582,
+    "dx": 0.07248830795288086,
+    "omega_b": 0.04930169880390167,
+    "ic_velbx": {
+      "low": 1.424992561340332,
+      "high": 51.51995849609375,
+      "payload": "4f90bf3c81367de28f7f6ba2cf5ea2c31847513220e40ad1a7caeba0ff966ae2",
+      "level": {
+        "weight": 512371.46476825175,
+        "original_mean": 1.3120509860935514,
+        "swapped_mean": 23.13462777149954
+      },
+      "marked": {
+        "weight": 63019.987745913386,
+        "original_mean": 1.3105877593396316,
+        "swapped_mean": 23.394570461142315
+      }
+    },
+    "ic_velby": {
+      "low": -44.406272888183594,
+      "high": 13.4480619430542,
+      "payload": "59c5e84a17308de3f16c29f4e48d521eb1d8571947aa1f03e4b2ceca2a9a6ac8",
+      "level": {
+        "weight": 512371.46476825175,
+        "original_mean": -0.4587103456041368,
+        "swapped_mean": -20.3940727710604
+      },
+      "marked": {
+        "weight": 63019.987745913386,
+        "original_mean": -0.46071781017675084,
+        "swapped_mean": -18.780704258233676
+      }
+    },
+    "ic_velbz": {
+      "low": -38.20076370239258,
+      "high": 16.205501556396484,
+      "payload": "364d5c0898261342da207aa717893a9acd6a622ded80e4b6d5eeef5a672f3aa0",
+      "level": {
+        "weight": 512371.46476825175,
+        "original_mean": -2.077800128345895,
+        "swapped_mean": -8.07226053882879
+      },
+      "marked": {
+        "weight": 63019.987745913386,
+        "original_mean": -2.080274324183321,
+        "swapped_mean": -5.528814178283085
+      }
+    },
+    "velocity_units": "physical peculiar km/s",
+    "bulk": "No subtraction. Separate levels overlap. These means are not an AMR leaf sum."
+  },
+  "12": {
+    "shape": [
+      128,
+      128,
+      128
+    ],
+    "a": 0.009999999776482582,
+    "dx": 0.03624415397644043,
+    "omega_b": 0.04930169880390167,
+    "ic_velbx": {
+      "low": 1.6738972663879395,
+      "high": 46.60530090332031,
+      "payload": "0e4495b0929559cb1c33344f650c9c9c0d1912f62a6cfb4f41771243638d7056",
+      "level": {
+        "weight": 2098678.3229566016,
+        "original_mean": 1.311889695180457,
+        "swapped_mean": 23.377582865687963
+      },
+      "marked": {
+        "weight": 481865.6377417612,
+        "original_mean": 1.3105083884322368,
+        "swapped_mean": 23.382241242562127
+      }
+    },
+    "ic_velby": {
+      "low": -43.59278869628906,
+      "high": 4.244969367980957,
+      "payload": "8d983808f7bd715b57e8869601d201ad80f1832eca9e993573c58b47224b8588",
+      "level": {
+        "weight": 2098678.3229566016,
+        "original_mean": -0.459752364467048,
+        "swapped_mean": -20.521010703025386
+      },
+      "marked": {
+        "weight": 481865.6377417612,
+        "original_mean": -0.46074072277768463,
+        "swapped_mean": -18.72150403810464
+      }
+    },
+    "ic_velbz": {
+      "low": -34.969581604003906,
+      "high": 14.409065246582031,
+      "payload": "7832db2631674a07e0239dc9d44f3bdfe9071bcf4fe6dbd9c975b03ad9c9fae2",
+      "level": {
+        "weight": 2098678.3229566016,
+        "original_mean": -2.0794087602069045,
+        "swapped_mean": -7.13401210111808
+      },
+      "marked": {
+        "weight": 481865.6377417612,
+        "original_mean": -2.0803283648243798,
+        "swapped_mean": -5.50511821282358
+      }
+    },
+    "velocity_units": "physical peculiar km/s",
+    "bulk": "No subtraction. Separate levels overlap. These means are not an AMR leaf sum."
+  },
+  "13": {
+    "shape": [
+      220,
+      220,
+      220
+    ],
+    "a": 0.009999999776482582,
+    "dx": 0.018122076988220215,
+    "omega_b": 0.04930169880390167,
+    "ic_velbx": {
+      "low": 4.592576503753662,
+      "high": 45.14179611206055,
+      "payload": "755fbb58efe450614fc2afd1fa6f435848043c66855746016cff891e5b86e966",
+      "level": {
+        "weight": 10655761.101697383,
+        "original_mean": 1.3114947139407704,
+        "swapped_mean": 23.470334560431223
+      },
+      "marked": {
+        "weight": 3766999.0154258935,
+        "original_mean": 1.3105103528512567,
+        "swapped_mean": 23.380793040476156
+      }
+    },
+    "ic_velby": {
+      "low": -40.7999153137207,
+      "high": -2.5133328437805176,
+      "payload": "70b290716afddac50b5a451acfd5c862ded1cedf72cff4d85695a9c8bf7236e6",
+      "level": {
+        "weight": 10655761.101697383,
+        "original_mean": -0.460125144925627,
+        "swapped_mean": -20.221396438593967
+      },
+      "marked": {
+        "weight": 3766999.0154258935,
+        "original_mean": -0.46075339495954026,
+        "swapped_mean": -18.689394567396324
+      }
+    },
+    "ic_velbz": {
+      "low": -34.7365837097168,
+      "high": 14.88227367401123,
+      "payload": "b896c0bc921f2f7aa14c2cf7c0c0798804024bf849588c1abca8d6b64f92939f",
+      "level": {
+        "weight": 10655761.101697383,
+        "original_mean": -2.079654974618726,
+        "swapped_mean": -6.613661523342027
+      },
+      "marked": {
+        "weight": 3766999.0154258935,
+        "original_mean": -2.080356432032878,
+        "swapped_mean": -5.4887355086321215
+      }
+    },
+    "velocity_units": "physical peculiar km/s",
+    "bulk": "No subtraction. Separate levels overlap. These means are not an AMR leaf sum."
+  },
+  "14": {
+    "shape": [
+      408,
+      408,
+      408
+    ],
+    "a": 0.009999999776482582,
+    "dx": 0.009061038494110107,
+    "omega_b": 0.04930169880390167,
+    "ic_velbx": {
+      "low": 5.320651531219482,
+      "high": 43.10321807861328,
+      "payload": "84e34f27aaeb3856d327de8c57518d861b3fab1364ef115e0f5e3bf75c1e0fae",
+      "level": {
+        "weight": 67966844.37567638,
+        "original_mean": 1.31108217212927,
+        "swapped_mean": 23.513034469912842
+      },
+      "marked": {
+        "weight": 30135992.12340682,
+        "original_mean": 1.3105103528291009,
+        "swapped_mean": 23.38079304044356
+      }
+    },
+    "ic_velby": {
+      "low": -38.65058135986328,
+      "high": -4.693215847015381,
+      "payload": "8679c0c805ac6abf38673fe0f1519880598b6b910fff9fc766e6c056f6e9c70a",
+      "level": {
+        "weight": 67966844.37567638,
+        "original_mean": -0.46018298918838313,
+        "swapped_mean": -19.96371448092221
+      },
+      "marked": {
+        "weight": 30135992.12340682,
+        "original_mean": -0.4607533949904561,
+        "swapped_mean": -18.689394566489796
+      }
+    },
+    "ic_velbz": {
+      "low": -35.01850891113281,
+      "high": 14.679973602294922,
+      "payload": "983ae999124d956820b48c0547973f6e92ab33703294bd2b3c49f9b8f076528c",
+      "level": {
+        "weight": 67966844.37567638,
+        "original_mean": -2.079347413808528,
+        "swapped_mean": -6.351318128720252
+      },
+      "marked": {
+        "weight": 30135992.12340682,
+        "original_mean": -2.0803564320489714,
+        "swapped_mean": -5.48873549941501
+      }
+    },
+    "velocity_units": "physical peculiar km/s",
+    "bulk": "No subtraction. Separate levels overlap. These means are not an AMR leaf sum."
+  }
+}
