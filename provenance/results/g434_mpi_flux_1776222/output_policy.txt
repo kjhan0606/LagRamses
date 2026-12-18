@@ -1,0 +1,14 @@
+MPI 1 and 4, gas-only L3-L5, 32 steps each. No cooling, stars, metals, sinks, dust or RT.
+noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps and backups, 0 bytes. free_bytes=183974320144384
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/constant_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/constant_4/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/qconstant_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/qconstant_4/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/weak_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/weak_4/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/qweak_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/qweak_4/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/split_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/split_4/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/qsplit_1/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g434_mpi_flux_1776222/qsplit_4/effective.nml
