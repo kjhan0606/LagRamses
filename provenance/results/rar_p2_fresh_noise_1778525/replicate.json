@@ -1,0 +1,82 @@
+{
+  "seed": 20261225,
+  "baseline_seed": 20261224,
+  "lower": -23.93760396083593,
+  "upper": 1.7963131076767809,
+  "scenarios": [
+    {
+      "case": "original",
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "total": 768,
+      "qumond": 169,
+      "nfw": 0,
+      "neither": 599
+    },
+    {
+      "case": "original",
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "total": 768,
+      "qumond": 16,
+      "nfw": 0,
+      "neither": 752
+    },
+    {
+      "case": "original",
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "total": 768,
+      "qumond": 225,
+      "nfw": 0,
+      "neither": 543
+    },
+    {
+      "case": "original",
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "total": 768,
+      "qumond": 12,
+      "nfw": 0,
+      "neither": 756
+    },
+    {
+      "case": "straight",
+      "prior": "constant_sfr_broad",
+      "source": "qumond",
+      "total": 768,
+      "qumond": 0,
+      "nfw": 5,
+      "neither": 763
+    },
+    {
+      "case": "straight",
+      "prior": "constant_sfr_broad",
+      "source": "nfw",
+      "total": 768,
+      "qumond": 0,
+      "nfw": 7,
+      "neither": 761
+    },
+    {
+      "case": "straight",
+      "prior": "broad_formed_mass",
+      "source": "qumond",
+      "total": 768,
+      "qumond": 0,
+      "nfw": 4,
+      "neither": 764
+    },
+    {
+      "case": "straight",
+      "prior": "broad_formed_mass",
+      "source": "nfw",
+      "total": 768,
+      "qumond": 0,
+      "nfw": 13,
+      "neither": 755
+    }
+  ],
+  "scope": "Fresh random noise and survey ordering; the same fixed mock signals, references and thresholds.",
+  "caveat": "Not an independent galaxy or model library; no general error-coverage guarantee; observed velocities blind."
+}
