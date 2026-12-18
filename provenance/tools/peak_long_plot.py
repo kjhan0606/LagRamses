@@ -26,16 +26,16 @@ x=np.arange(5)
 samples=np.array([[1.]*8]+[v["seed_increment_ratios"] for v in rows])
 pooled=np.array([1.]+[v["increment_rms_over_short"] for v in rows])
 assert min(samples.ravel())>0
-a.set_yscale("log")
+a.set_yticks([0,.2,.4,.6,.8,1.0])
 a.plot(x,samples,color="#a5cdd3",lw=1,alpha=.95)
 a.plot(x,pooled,color=blue,marker="o",lw=2)
 a.set_ylabel("RMS response / isolated RMS")
-a.set_ylim(samples.min()*.80,samples.max()*3.5)
+a.set_ylim(0,1.28)
 a.text(.04,.955,"QUMOND response to short modes",transform=a.transAxes,va="top")
-a.text(.04,.87,"Eight draws and pooled RMS",transform=a.transAxes,va="top",color=blue)
+a.text(.04,.87,"Thin lines show individual draws",transform=a.transAxes,va="top",color=blue)
 b.set_xticks(range(1,5),["200","400","800","1600"])
 b.set_xlim(.8,4.2)
-b.set_ylabel("Relative change in force")
+b.set_ylabel("Relative change in acceleration")
 vals=[]
 for name,label,col,marker in [('q_total','QUMOND',blue,'o'),('newton_total','Newtonian gas',grey,'s'),
                                ('lcdm',r'$\Lambda$CDM',red,'^')]:
