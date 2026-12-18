@@ -97,7 +97,7 @@ if len(sys.argv)>4:
         return values
     outcomes=[]
     for case,projection,strength in (("nominal",None,0.),("g",("g_outer","g_geometry"),0.),
-                                     ("z",("z_outer","z_geometry"),0.),("normal_003",None,.03),
+                                     ("z",("z_outer","z_geometry"),0.),("normal_0003",None,.003),("normal_003",None,.03),
                                      ("normal_010",None,.1)):
         testfield=setup(*map(Path,sys.argv[1:3]),projection=projection) if projection else field
         np.testing.assert_array_equal(testfield["weights"],field["weights"])

@@ -1,10 +1,10 @@
 #!/bin/bash
-#SBATCH --job-name=rar-p2-dr2h-chancount
+#SBATCH --job-name=rar-p2-dr2h-environment
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=2G
-#SBATCH --time=00:45:00
+#SBATCH --time=00:05:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/rar_p2_dr2h_environment_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/rar_p2_dr2h_environment_%j.err
 set -Eeuo pipefail
