@@ -26,7 +26,21 @@ cmp "$0" <(git -C "$repo" show "$rev:$runner")
 (cd "$seed"; grep -Fxq QUMOND_PEAK_L13_IC_MEASURED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 (cd "$donor"; grep -Fxq G434_QUMOND_ADAPTIVE_CHECKPOINT_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 (cd "$fft"; grep -Fxq QUMOND_L13_INVENTORY_RELINK_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
-grep -Fxq "$rev" "$fft/revision.txt"
+mode=${5:-zoom}
+threshold=262144.,32768.,4096.,512.,64.
+policy='eight-mean-density zoom background'
+case "$mode" in
+    zoom) grep -Fxq "$rev" "$fft/revision.txt" ;;
+    replay)
+        failed=$base/runs/qumond_peak_l13_gate_1768859
+        grep -Fxq 499d007ac803395aae456fb8a1005b33d9394854 "$fft/revision.txt"
+        git -C "$repo" diff --exit-code "$(cat "$fft/revision.txt")" "$rev" -- patch/lagRamses/qumond_composite_runtime.f90
+        (cd "$failed"; test -f FAILED; sha256sum --strict --status -c inputs.sha256)
+        threshold=32768.,4096.,512.,64.,8.
+        policy='original one-mean-density regression only'
+        ;;
+    *) exit 2 ;;
+esac
 free=$(df -B1 --output=avail "$base"|tail -1)
 test "$free" -gt 17179869184
 root=$base/runs/qumond_peak_l13_gate_${SLURM_JOB_ID:?}
@@ -72,11 +86,16 @@ report=dict(estimated_leaves=planned,estimated_physical_octs=physical_oct_estima
             initial_chemistry={'Z':0.,'H':.76,'He':.24},refinement_tag='initial level / 128')
 Path('stage.json').write_text(json.dumps(report,indent=2)+'\n')
 PY
-sed -e 's/^ m_refine=.*/ m_refine=262144.,32768.,4096.,512.,64./' -e 's/^ nrestart=3$/ nrestart=0/' -e 's/^ nstepmax=72$/ nstepmax=1/' -e 's/^ foutput=72$/ foutput=1000000000/' \
+sed -e "s/^ m_refine=.*/ m_refine=$threshold/" -e 's/^ nrestart=3$/ nrestart=0/' -e 's/^ nstepmax=72$/ nstepmax=1/' -e 's/^ foutput=72$/ foutput=1000000000/' \
     -e "s/^ ngridtot=40000000$/ ngridtot=$ngrid/" -e '/^ initfile(5)=/a\ initfile(6)="ic13"' \
     -e '/^ informat=/d' "$donor/effective.nml" > effective.nml
-for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'sink=.true.' 'poisson=.true.' 'use_mond=.true.' 'use_fftw=.true.' 'nrestart=0' 'nstepmax=1' 'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'levelmin=8' 'levelmax=13' "ngridtot=$ngrid" 'nsubcycle=6*1' 'ic_refmap_fixed=.false.' 'm_refine=262144.,32768.,4096.,512.,64.' 'abort_on_mg_nonconvergence=.true.' 'sink_AGN=.true.' 'agn=.true.' 'cooling=.true.' 'metal=.true.' 'rt=.false.' 'dust_mass_enabled=.false.'; do grep -Fxq "$setting" <(sed 's/^[[:space:]]*//' effective.nml); done
-printf '%s\n' 'Independent L13 QUMOND baryonic zoom with corrected remap inventory and an eight-mean-density background refinement threshold; first 0.01 or shorter supercomoving interval.' \
+for setting in 'cosmo=.true.' 'hydro=.true.' 'pic=.true.' 'sink=.true.' 'poisson=.true.' 'use_mond=.true.' 'use_fftw=.true.' 'nrestart=0' 'nstepmax=1' 'noutput=1' 'aout=1.1' 'tout=1.0d100' 'foutput=1000000000' 'fbackup=1000000000' 'levelmin=8' 'levelmax=13' "ngridtot=$ngrid" 'nsubcycle=6*1' 'ic_refmap_fixed=.false.' "m_refine=$threshold" 'abort_on_mg_nonconvergence=.true.' 'sink_AGN=.true.' 'agn=.true.' 'cooling=.true.' 'metal=.true.' 'rt=.false.' 'dust_mass_enabled=.false.'; do grep -Fxq "$setting" <(sed 's/^[[:space:]]*//' effective.nml); done
+if [[ $mode == replay ]]; then
+    cmp effective.nml "$failed/effective.nml"
+    cmp registration.json "$failed/registration.json"
+    grep '  ic[0-9]*/ic_' "$failed/inputs.sha256" | sha256sum --strict --status -c -
+fi
+printf '%s\n' "Independent L13 QUMOND first interval with corrected remap inventory, $policy." \
     'Primordial chemical fractions, high-resolution tracer, cooling, stellar and sink/AGN controls from verified Group 434 production deck.' \
     "Effective namelist=$root/effective.nml. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 nstepmax=1. No simulation snapshots or backups. Available bytes=$free." > output_policy.txt
 cat output_policy.txt
@@ -105,6 +124,28 @@ outputs=(output_[0-9]*); backups=(backup_[0-9]*)
 test "${#outputs[@]}" = 0 && test "${#backups[@]}" = 0
 env -u LD_LIBRARY_PATH "$py" -B qumond_g434_sources.py audit rank_0.log --expected-steps 1 --timestep-cap 0.01 --adaptive --registration registration.json > summary.json
 env -u LD_LIBRARY_PATH "$py" -B -c 'import json; p=json.load(open("summary.json")); assert abs(p["gas_mass"]-1.)<1e-5, p["gas_mass"]'
+receipt=QUMOND_PEAK_L13_NATIVE_READER_VERIFIED
+extra=()
+if [[ $mode == replay ]]; then
+    env -u LD_LIBRARY_PATH "$py" -B - > remap.json <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+from check_qumond_cosmo_step import records
+events = np.asarray(json.loads(Path("summary.json").read_text())["regrids"])
+inventory = records(Path("rank_0.log").read_text(), "RAR_QUMOND_REGRID_INVENTORY_V1", 20)
+if events.shape != (1,4) or inventory.shape != (1,20) or not np.isfinite(inventory).all():
+    raise ValueError("Expected one complete remap with 18 gas components")
+np.testing.assert_array_equal(events[0,2:], [47600715,111414780])
+np.testing.assert_array_equal(inventory[:,:2], events[:,:2])
+errors = abs(inventory[0,2:])
+if errors[0] > 1e-12 or errors.max() > 1e-11:
+    raise ValueError("Nonconservative remap")
+print(json.dumps(dict(event=events[0].tolist(), absolute_scaled_errors=errors.tolist()), indent=2))
+PY
+    extra=(remap.json)
+    receipt=QUMOND_PEAK_L13_ORIGINAL_REMAP_VERIFIED
+fi
 sha256sum -c --status inputs.sha256
-sha256sum inputs.sha256 summary.json timing.txt rank_*.log > artifacts.sha256
-echo QUMOND_PEAK_L13_NATIVE_READER_VERIFIED > COMPLETE
+sha256sum inputs.sha256 summary.json timing.txt rank_*.log "${extra[@]}" > artifacts.sha256
+echo "$receipt" > COMPLETE
