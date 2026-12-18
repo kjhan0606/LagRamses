@@ -84,6 +84,7 @@ if [[ "$mode" == merged ]]; then
     total=$(env -u LD_LIBRARY_PATH "$py" -B lcdm_peak_l13_gate.py audit)
     test "$total" = 49953121
 else
+    echo "Original inventory failed. Diagnostic only." > EXPECTED_FAILURE
     cp base_summary.json summary.json
 fi
 sha256sum --strict --status -c inputs.sha256

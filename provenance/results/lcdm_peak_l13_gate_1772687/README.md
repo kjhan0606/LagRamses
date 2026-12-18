@@ -11,7 +11,7 @@ These numbers describe the box, not a formed galaxy.
 The corrected audit (3ef3850c, job 1772748) verified input hashes, buffers
 and initial rank counts but rejected the CDM inventory. At coarse step 1
 both AGN records report 49,944,374 CDM particles, mass 0.843376723521323
-and 4,425 repeated references. The initial mass fraction was 0.843486669237231.
+and 155,635,921 repeated references plus 4,425 invalid list accesses. The initial mass fraction was 0.843486669237231.
 Job 1772751 independently found 49,953,121 particles before and after both
 sink rebuilds, with matching aggregate fingerprints across each rebuild.
 The second rebuilt mass was 0.8434866693186187. No exact global ID comparison
