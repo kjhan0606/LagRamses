@@ -1,0 +1,1 @@
+PASS: overlapping, positive and negative intervals
