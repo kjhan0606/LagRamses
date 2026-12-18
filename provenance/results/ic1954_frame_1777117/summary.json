@@ -1,0 +1,521 @@
+{
+  "s4g_hi_geometry_nominal": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 0,
+    "0.03": {
+      "individually": 7,
+      "zero": 4,
+      "common": 6,
+      "example_xy": [
+        -0.09043974676847724,
+        1.5013806374048182
+      ],
+      "example_angles": [
+        -22.5,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 9,
+      "common": 9,
+      "example_xy": [
+        0.0,
+        0.0
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.03551506165718173
+  },
+  "s4g_hi_geometry_fine3": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 0,
+    "0.03": {
+      "individually": 7,
+      "zero": 2,
+      "common": 5,
+      "example_xy": [
+        0.043565512885658624,
+        1.71191057820016
+      ],
+      "example_angles": [
+        -22.5,
+        0.0,
+        5.625,
+        11.25,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 9,
+      "common": 9,
+      "example_xy": [
+        0.0,
+        0.0
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.04189243594485233
+  },
+  "s4g_hi_geometry_fine5": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 0,
+    "0.03": {
+      "individually": 4,
+      "zero": 2,
+      "common": 4,
+      "example_xy": [
+        -0.31383159286469775,
+        3.508667162310405
+      ],
+      "example_angles": [
+        0.0,
+        5.625,
+        11.25,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 7,
+      "zero": 6,
+      "common": 7,
+      "example_xy": [
+        0.06990606886662398,
+        -0.7882375756541263
+      ],
+      "example_angles": [
+        -22.5,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.05504629867552406
+  },
+  "s4g_infrared_geometry_nominal": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 0,
+    "0.03": {
+      "individually": 7,
+      "zero": 1,
+      "common": 7,
+      "example_xy": [
+        0.9224639959568903,
+        -0.2798263939206996
+      ],
+      "example_angles": [
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 9,
+      "common": 9,
+      "example_xy": [
+        0.0,
+        0.0
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 1
+    },
+    "minimax_dex": 0.03765354620541475
+  },
+  "s4g_infrared_geometry_fine3": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 0,
+    "0.03": {
+      "individually": 7,
+      "zero": 0,
+      "common": 6,
+      "example_xy": [
+        0.9959918637421997,
+        -0.3021308287660923
+      ],
+      "example_angles": [
+        -16.875,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 7,
+      "common": 9,
+      "example_xy": [
+        1.0307074621971253,
+        -0.42693300968120346
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.0397300353576991
+  },
+  "s4g_infrared_geometry_fine5": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 0,
+    "0.03": {
+      "individually": 5,
+      "zero": 0,
+      "common": 4,
+      "example_xy": [
+        0.9959918637421997,
+        -0.3021308287660923
+      ],
+      "example_angles": [
+        -16.875,
+        5.625,
+        11.25,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 7,
+      "common": 9,
+      "example_xy": [
+        0.5519163708394312,
+        -0.05435901789976867
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.04609418689006932
+  },
+  "survey_hi_geometry_nominal": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 22,
+    "0.03": {
+      "individually": 5,
+      "zero": 1,
+      "common": 5,
+      "example_xy": [
+        0.43955478476015547,
+        2.4993874107418015
+      ],
+      "example_angles": [
+        -22.5,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 7,
+      "common": 9,
+      "example_xy": [
+        1.2298295483871717,
+        5.998524472272153
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.044208046004385666
+  },
+  "survey_hi_geometry_fine3": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 44,
+    "0.03": {
+      "individually": 4,
+      "zero": 0,
+      "common": 4,
+      "example_xy": [
+        0.46677180722458583,
+        2.436080484893389
+      ],
+      "example_angles": [
+        -22.5,
+        5.625,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 8,
+      "zero": 6,
+      "common": 8,
+      "example_xy": [
+        0.7887921071743901,
+        4.883954081904679
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.05248613029786929
+  },
+  "survey_hi_geometry_fine5": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 69,
+    "0.03": {
+      "individually": 2,
+      "zero": 0,
+      "common": 2,
+      "example_xy": [
+        0.18023670894651359,
+        2.383935979737558
+      ],
+      "example_angles": [
+        5.625,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 8,
+      "zero": 4,
+      "common": 7,
+      "example_xy": [
+        0.3678570434813649,
+        0.6101286581104057
+      ],
+      "example_angles": [
+        -22.5,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.062135759390546254
+  },
+  "survey_infrared_geometry_nominal": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 28,
+    "0.03": {
+      "individually": 7,
+      "zero": 0,
+      "common": 7,
+      "example_xy": [
+        1.8789139746448527,
+        0.37373922679933036
+      ],
+      "example_angles": [
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 4,
+      "common": 9,
+      "example_xy": [
+        2.0093766233063293,
+        -0.3996898610992052
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.042817584782721615
+  },
+  "survey_infrared_geometry_fine3": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 66,
+    "0.03": {
+      "individually": 6,
+      "zero": 0,
+      "common": 5,
+      "example_xy": [
+        2.18585273433315,
+        2.8831496350477885
+      ],
+      "example_angles": [
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 1,
+      "common": 9,
+      "example_xy": [
+        2.1462128944199286,
+        0.0
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875,
+        22.5
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.04711018789962211
+  },
+  "survey_infrared_geometry_fine5": {
+    "nonpositive_mean": 0,
+    "raw_outward": 0,
+    "relative_outward": 110,
+    "0.03": {
+      "individually": 2,
+      "zero": 0,
+      "common": 2,
+      "example_xy": [
+        1.7855290486843436,
+        1.5634593028897728
+      ],
+      "example_angles": [
+        -16.875,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "0.05": {
+      "individually": 9,
+      "zero": 1,
+      "common": 8,
+      "example_xy": [
+        1.2964824526862868,
+        1.428994069492225
+      ],
+      "example_angles": [
+        -22.5,
+        -16.875,
+        -11.25,
+        -5.625,
+        0.0,
+        5.625,
+        11.25,
+        16.875
+      ],
+      "sampled": 0
+    },
+    "minimax_dex": 0.05033337435193973
+  }
+}

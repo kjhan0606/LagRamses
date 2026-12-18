@@ -1,0 +1,10 @@
+origin,geometry,mesh,co_factor,box_kpc,cell_kpc,pair,azimuth_deg,inward_at_all_samples,max_baryon_mismatch_dex,pass_003,pass_005
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,1,-22.5,True,0.4522210138447136,False,False
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,2,-16.875,True,0.4454750323839125,False,False
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,3,-11.25,True,0.43119112565855566,False,False
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,4,-5.625,True,0.39117414539505546,False,False
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,5,0.0,True,0.35969667414017614,False,False
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,6,5.625,True,0.3038353148609154,False,False
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,7,11.25,True,0.26437079824075127,False,False
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,8,16.875,True,0.22792548837239934,False,False
+s4g,infrared_geometry,768,2.0,64.0,0.08333333333333333,9,22.5,True,0.16540342995069857,False,False

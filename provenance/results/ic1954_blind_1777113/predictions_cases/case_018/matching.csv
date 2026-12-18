@@ -1,0 +1,10 @@
+origin,geometry,mesh,co_factor,box_kpc,cell_kpc,pair,azimuth_deg,inward_at_all_samples,max_baryon_mismatch_dex,pass_003,pass_005
+s4g,hi_geometry,768,2.0,96.0,0.125,1,-22.5,True,0.5324982011475736,False,False
+s4g,hi_geometry,768,2.0,96.0,0.125,2,-16.875,True,0.5212071261331204,False,False
+s4g,hi_geometry,768,2.0,96.0,0.125,3,-11.25,True,0.4858421273776212,False,False
+s4g,hi_geometry,768,2.0,96.0,0.125,4,-5.625,True,0.4679571014086381,False,False
+s4g,hi_geometry,768,2.0,96.0,0.125,5,0.0,True,0.43053151189361216,False,False
+s4g,hi_geometry,768,2.0,96.0,0.125,6,5.625,True,0.408696503066432,False,False
+s4g,hi_geometry,768,2.0,96.0,0.125,7,11.25,True,0.37214029352863776,False,False
+s4g,hi_geometry,768,2.0,96.0,0.125,8,16.875,True,0.33536561786809393,False,False
+s4g,hi_geometry,768,2.0,96.0,0.125,9,22.5,True,0.2944837073496789,False,False

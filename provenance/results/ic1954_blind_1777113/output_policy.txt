@@ -1,0 +1,2 @@
+Static force solve. Zero snapshots and backups. Only intensity maps and photometry.
+free_bytes=182686853365760
