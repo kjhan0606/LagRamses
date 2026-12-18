@@ -1,0 +1,37 @@
+{
+  "side": 160,
+  "summary": {
+    "2": {
+      "reference_std": 0.11346896747640035,
+      "particle_std": 0.11802951384170958,
+      "bias": 0.00019402903564324993,
+      "difference_over_std": 0.097953369988164,
+      "quadrature_over_std": 0.0014216892364167302,
+      "correlation": 0.9961658325795668
+    },
+    "4": {
+      "reference_std": 0.0990768600816128,
+      "particle_std": 0.10026242537383084,
+      "bias": -5.0338543610062975e-05,
+      "difference_over_std": 0.023562884107753725,
+      "quadrature_over_std": 4.5178473139173836e-05,
+      "correlation": 0.9997965527672105
+    },
+    "8": {
+      "reference_std": 0.08145019008477784,
+      "particle_std": 0.08179616192885004,
+      "bias": -7.856652097185412e-06,
+      "difference_over_std": 0.007358212584187062,
+      "quadrature_over_std": 1.6775155444418508e-06,
+      "correlation": 0.9999820305960841
+    },
+    "16": {
+      "reference_std": 0.06171404094128898,
+      "particle_std": 0.061796981727470106,
+      "bias": -9.858812518086442e-07,
+      "difference_over_std": 0.0021581471449485,
+      "quadrature_over_std": 6.707825397581335e-08,
+      "correlation": 0.9999985763465493
+    }
+  }
+}
