@@ -21,10 +21,11 @@ program peak_sonic_flux
   m=n/2
   do it=0,1
      dt=base/2**it
-     do mode=1,3
+     do mode=1,4
         slope_type=1;riemann='llf'
         if(mode==2)slope_type=9
         if(mode==3)riemann='hllc'
+        if(mode==4)slope_type=0
         do b=0,m**3-1,nvector
            q=min(nvector,m**3-b)
            u=0d0
