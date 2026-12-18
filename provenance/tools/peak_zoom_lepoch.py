@@ -13,6 +13,8 @@ from lcdm_g434_metal_pair import initial_particles
 target = float(sys.argv[1])
 prior = json.loads(Path("first_step.json").read_text())
 count = prior["total_cdm"]
+nlevels=len(prior["particles_by_initial_level"])
+assert nlevels in (6,7) and set(map(int,prior["particles_by_initial_level"]))==set(range(8,8+nlevels))
 logs = [Path(f"rank_{i}.log").read_text() for i in range(8)]
 ranks = initial_particles("".join(s.split("Initial mesh structure")[0] for s in logs), count)
 log = logs[0]
@@ -20,7 +22,7 @@ for marker in ("Run completed", "FFTW3 CPU direct Poisson solver enabled", "FFT 
                "RAR_SINK_TREE_APPEND_REBUILD_V1", "RAR_FRW_CLOCK", "[RAR_COOLING_LEVEL]"):
     if marker not in log:
         raise ValueError(marker)
-if log.count("IC/namelist omega_b consistent:") < 7 or "RAR_QUMOND_PUBLICATION_V1" in log:
+if log.count("IC/namelist omega_b consistent:") < nlevels or "RAR_QUMOND_PUBLICATION_V1" in log:
     raise ValueError("IC or gravity mismatch")
 parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+", log)
 phases = ["before_agn", "after_agn", "before_stellar_transport", "after_stellar_transport",
