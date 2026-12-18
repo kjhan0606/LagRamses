@@ -1,0 +1,6 @@
+Synthetic identity links on 256 only. Fine mass floor, unassigned and half-share controls passed.
+coarse source outcomes {'check_both_centers': 8} additional groups measured 4
+fine source outcomes {'check_both_centers': 8} additional groups measured 4
+coarse mass limit in solar masses 60436443538.53866
+distinct pairs, both pass, also above 500 at all centres 12 2 1
+Reproduced 40 withheld centre profiles and 8 neighbour checks. No 512 data used.

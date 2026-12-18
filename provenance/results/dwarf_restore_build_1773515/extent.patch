@@ -1,0 +1,18 @@
+diff --git a/patch/lagRamses/restore_hdf5.f90 b/patch/lagRamses/restore_hdf5.f90
+index 0f5453a0..ffc8bc09 100644
+--- a/patch/lagRamses/restore_hdf5.f90
++++ b/patch/lagRamses/restore_hdf5.f90
+@@ -395,6 +395,13 @@ subroutine restore_amr_hdf5()
+            end do
+            end do
+            end do
++           ! A level-one sample covers only an octant of a periodic 3D box.
++           ! cmp_ordering uses nlevelmax+1 bits per axis for one coarse cell.
++           if(ordering=="hilbert".and.ncoarse==1.and.ndim==3.and.nboundary==0)then
++              order_all_min=0.0_qdp
++              order_all_max=2.0_qdp**(ndim*(nlevelmax+1))
++              if(myid==1)write(*,*) "HDF5: full periodic Hilbert extent",order_all_max
++           end if
+            if(.not. allocated(bound_key)) allocate(bound_key(0:ndomain))
+            if(.not. allocated(bound_key2)) allocate(bound_key2(0:ndomain))
+         end block
