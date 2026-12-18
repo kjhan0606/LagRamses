@@ -56,6 +56,11 @@ def flux(data, centre, step, radius, h, marker):
     return float(mass), float(rate), j
 
 
+compact = max(map(int,registration["levels"])) == 14
+if compact:
+    assert registration["radius_parent_cells"] == 3 and registration["site"] == "l_PP"
+    assert registration["levels"]["14"]["inner_cells"] == 33*64**3
+radii = (2,) if compact else (2,4)
 report = []
 for model in "ql":
     for level in [0, *sorted(map(int, registration["levels"]))]:
@@ -69,7 +74,7 @@ for model in "ql":
         marker = cube(folder/"ic_refmap")[0].T if level else None
         step = 2**(max(8,level)-8)
         start = ((target+(shift if level else 0))%256)*step - np.rint(np.array(h[4:7])/h[3]).astype(int)
-        for radius in (2,4):
+        for radius in radii:
             mass, rate, j = flux(data, start, step, radius, h, marker)
             ref = reference[radius]
             initial = [float(ref[f"gas_{model}_msun"]), float(ref[f"rate_{model}_per_myr"])]
@@ -83,7 +88,12 @@ for model in "ql":
 if Path("prior.json").exists():
     before = json.loads(Path("prior.json").read_text())
     old = {(x["model"],x["level"],x["radius"]):x for x in before}
-    assert len(old)==16 and len(report)==28
+    if compact:
+        assert len(old)==len(before)==28 and len(report)==16
+        old = {k:v for k,v in old.items() if k[-1]==2}
+        assert len(old)==14
+    else:
+        assert len(old)==16 and len(report)==28
     for entry in report:
         match = old.pop((entry["model"],entry["level"],entry["radius"]),None)
         if match is not None:
