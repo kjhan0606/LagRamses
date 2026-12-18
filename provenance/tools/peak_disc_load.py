@@ -44,7 +44,7 @@ def build(donor):
     close(u)
   end block
 """)}
-    lines=[shlex.split(s) for s in (donor/'make.log').read_text().splitlines() if s.startswith('mpiifx ')]
+    lines=[shlex.split(s) for s in (donor/'make.log').read_text().splitlines() if s.startswith('mpiifx ') and (s.endswith((' -o init_part.o',' -o force_fine.kjhan.o')) or ' -o ramses_final3d ' in s)]
     src=donor/'source/bin'
     for module,(anchor,part) in changes.items():
         cmd,=[c for c in lines if c[-2:]==['-o',module+'.o']]
