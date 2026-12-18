@@ -1,0 +1,10 @@
+{
+  "prefix_only": true,
+  "steps": 310,
+  "a": 0.01998046112453448,
+  "last_printed_econs": 0.996,
+  "maximum_printed_error": 0.0004977482409189715,
+  "net_cooling_module": 2.447198636689275e-13,
+  "total": 1.988779811000683e-09,
+  "change_from_first_pre_cooling": 1.9850172846807216e-09
+}
