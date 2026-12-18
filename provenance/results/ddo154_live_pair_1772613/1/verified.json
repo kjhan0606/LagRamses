@@ -1,0 +1,16 @@
+{
+  "model": "qumond",
+  "wave_mass_relative_error": null,
+  "step": 239,
+  "time_code": 0.1632616709539186,
+  "time_myr": 20.02522517318945,
+  "gas_mass_code": 0.002702331465469871,
+  "relative_mass_error": 0.0,
+  "density_L1_fraction": 0.1337752608537286,
+  "min_density_code": 4.635705902613827e-10,
+  "min_internal_energy_code": 3.5021579846346764e-12,
+  "force_relative_L2_errors": {
+    "initial": 0.01064949870042181,
+    "saved": 3.772335238268517e-05
+  }
+}
