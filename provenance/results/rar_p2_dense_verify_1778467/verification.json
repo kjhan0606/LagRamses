@@ -1,0 +1,10 @@
+{
+  "group_arrays": 5,
+  "max_group_abs_difference": 0.0,
+  "scores_checked": 192,
+  "selection_counts_and_medians_agree": true,
+  "prior_average_test": true,
+  "model_swap_test": true,
+  "no_observed_velocity": true,
+  "scope": "Code replay on one fixed mock library, not independent scientific validation."
+}
