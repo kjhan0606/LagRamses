@@ -41,7 +41,7 @@ for b in models:
     for level in (13,14):
         dump=2 if extended_q and level==14 else 1
         file=Path(f'{b}{level}/output_{dump:05d}/data_{dump:05d}.h5')
-        assert file.with_name('info_00001.txt').is_file()
+        assert file.with_name(f'info_{dump:05d}.txt').is_file()
         with h5py.File(file) as h:
             def attr(k):
                 return np.asarray(h['header'].attrs[k]).item()
