@@ -19,7 +19,7 @@ root=$base/analysis/rar_pilot_algebraic_${SLURM_JOB_ID:?}
 mkdir "$root"
 trap 'touch "$root/FAILED"' ERR
 cd "$root"
-git -C "$repo" archive "$revision" provenance/tools/rar_pilot_algebraic.py provenance/results/{rar_pilot_mesh_1753368/terms.csv,ngc2403_table2_1751183/mesh_0.{5,7}.json,ngc2403_bend_data_1749496/bends.json,ddo154_force_grid_1753354/ring_fields.json,ddo154_force_grid_1749719/bends.json,ddo154_algebraic_1778186/summary.json,rar_pilot_curvature_1758956/profile.json,ngc7793_bend_data_1749720/bends.json} | tar -x
+git -C "$repo" archive "$revision" provenance/tools/rar_pilot_algebraic.py provenance/results/{rar_pilot_mesh_1753368/terms.csv,ngc2403_table2_1751183/mesh_0.{5,7}.json,ngc2403_bend_data_1749496/bends.json,ddo154_observed_1778230/rings.csv,ddo154_force_grid_1753354/ring_fields.json,ddo154_force_grid_1749719/bends.json,ddo154_algebraic_1778186/summary.json,rar_pilot_curvature_1758956/profile.json,ngc7793_bend_data_1749720/bends.json} | tar -x
 echo "$revision" > revision.txt
 cp "$0" job.sbatch
 sha256sum provenance/tools/*.py provenance/results/*/* > inputs.sha256

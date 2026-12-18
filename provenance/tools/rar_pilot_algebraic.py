@@ -106,6 +106,24 @@ for h in (.2,.65):
         ref.append(match)
     project('DDO154',h,x['radii_kpc'],np.square(x['baryon_kms']),x['q_kms'],obs,
             [gaps(f'DDO154_pair{j}_h{h}') for j in (1,2)],ref)
+    # Same seven angular rings. Keep each reduction separate.
+    with open(root/'ddo154_observed_1778230/rings.csv') as stream:
+        rings=[row for row in csv.DictReader(stream) if float(row['height_kpc'])==h]
+    np.testing.assert_array_equal([float(row['radius_kpc']) for row in rings],x['radii_kpc'])
+    np.testing.assert_allclose([float(row['qumond_kms']) for row in rings],x['q_kms'],rtol=0,atol=1e-10)
+    lookup={float(row['radius_kpc']):row for row in rings}
+    for kind in ('rotation','circular'):
+        alt=[]
+        for o in obs:
+            rows=[lookup[r] for r in o['radii_kpc']]
+            v=np.array([float(row[kind+'_kms']) for row in rows])
+            e=np.array([float(row[kind+'_error_kms']) for row in rows])
+            w=np.array(o['weights'])
+            alt.append(dict(radii_kpc=o['radii_kpc'],weights=w,v_km_s=v,errors_km_s=e,
+                            observed_dex=w@np.log10(v*v),
+                            linear_diagonal_dex=np.sqrt(np.sum((2*w*e/v)**2))/np.log(10)))
+        project('DDO154_Iorio_'+kind,h,x['radii_kpc'],np.square(x['baryon_kms']),x['q_kms'],alt,
+                [gaps(f'DDO154_pair{j}_h{h}') for j in (1,2)],ref)
 for t in (.03,.05):
     x=get(read('rar_pilot_curvature_1758956/profile.json')['scan'],t)
     pairs=get(read('ngc7793_bend_data_1749720/bends.json')['scan'],t)['pairs']
