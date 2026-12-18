@@ -1,0 +1,142 @@
+{
+  "initial_a": 0.009999999776482582,
+  "centre": [
+    8224.0,
+    8224.0,
+    8224.0
+  ],
+  "width": 128,
+  "seed": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 0.0005689407617333858,
+      "reference_rms": 0.22777675745090864,
+      "reference": "lcdm",
+      "ratio": 0.0024977998989032324,
+      "cosine": 0.18085463093089468
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.002275760897574132,
+      "reference_rms": 0.7945770839026954,
+      "reference": "lcdm",
+      "ratio": 0.0028641159475634006,
+      "cosine": 0.20922625224266606
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.009103229710804904,
+      "reference_rms": 2.4336364523504113,
+      "reference": "lcdm",
+      "ratio": 0.003740587342868317,
+      "cosine": 0.2760285724579869
+    }
+  },
+  "units": "km/s",
+  "final_a": 0.010075961922927113,
+  "evolved": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 0.0006166337221446865,
+      "reference_rms": 0.22630845439398115,
+      "reference": "lcdm",
+      "ratio": 0.00272474894407253,
+      "cosine": 0.18424987638467896
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.0024665337336137534,
+      "reference_rms": 0.7939691113744822,
+      "reference": "lcdm",
+      "ratio": 0.00310658651360354,
+      "cosine": 0.2119222940752958
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.00986632554070781,
+      "reference_rms": 2.442448807379985,
+      "reference": "lcdm",
+      "ratio": 0.004039521938349823,
+      "cosine": 0.2782972288620812
+    }
+  },
+  "q_change": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 5.230436956833196e-05,
+      "reference_rms": 0.0005646515472850146,
+      "reference": "redshifted_seed",
+      "ratio": 0.0926312339350249,
+      "cosine": 0.9932711534131667
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.00020921810795222008,
+      "reference_rms": 0.0022586040559845542,
+      "reference": "redshifted_seed",
+      "ratio": 0.09263160021246808,
+      "cosine": 0.9932729905451594
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.0008368751660747582,
+      "reference_rms": 0.009034600941299506,
+      "reference": "redshifted_seed",
+      "ratio": 0.09263000895249116,
+      "cosine": 0.9932771388388291
+    }
+  },
+  "l_change": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 0.008151765639534498,
+      "reference_rms": 0.22605956046881964,
+      "reference": "redshifted_seed",
+      "ratio": 0.03606025607865795,
+      "cosine": 0.012519197538995244
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.01801391853201404,
+      "reference_rms": 0.7885868091010069,
+      "reference": "redshifted_seed",
+      "ratio": 0.022843291726563374,
+      "cosine": 0.28838375426111995
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.039203799688352275,
+      "reference_rms": 2.4152893952653427,
+      "reference": "redshifted_seed",
+      "ratio": 0.01623151236667661,
+      "cosine": 0.6885542915885327
+    }
+  },
+  "residual": {
+    "1": {
+      "pairs": 6242304,
+      "q_rms": 5.230436956833196e-05,
+      "reference_rms": 0.008151765639534498,
+      "reference": "lcdm",
+      "ratio": 0.006416324006503059,
+      "cosine": 0.06895625608314172
+    },
+    "4": {
+      "pairs": 6094848,
+      "q_rms": 0.00020921810795222008,
+      "reference_rms": 0.01801391853201404,
+      "reference": "lcdm",
+      "ratio": 0.011614247482045679,
+      "cosine": 0.12501999730466815
+    },
+    "16": {
+      "pairs": 5505024,
+      "q_rms": 0.0008368751660747582,
+      "reference_rms": 0.039203799688352275,
+      "reference": "lcdm",
+      "ratio": 0.021346787115724387,
+      "cosine": 0.228058308856174
+    }
+  },
+  "scope": "Eulerian change relative to free redshifting includes advection, pressure and numerical effects."
+}
