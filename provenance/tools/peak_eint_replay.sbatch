@@ -21,11 +21,16 @@ cd "$out";mkdir claimed
 mode=${3:-baseline}
 case "$mode" in
     baseline) build=$base/builds/peak_eint_stage_1779808; marker=EINT_STAGE_BUILD_VERIFIED ;;
-    no_predictor|work_shadow)
+    no_predictor|work_shadow|coupled)
         test "$slope" = 1
         build=$base/builds/peak_predictor_1779894; marker=PREDICTOR_BUILD_VERIFIED
         if [[ "$mode" == work_shadow ]]; then
             build=$base/builds/peak_eint_stage_1779948; marker=EINT_STAGE_BUILD_VERIFIED
+        fi
+        if [[ "$mode" == coupled ]]; then
+            build=$base/builds/peak_eint_stage_1779989; marker=EINT_WORK_BUILD_VERIFIED
+            ln -s "$base/runs/peak_eint_replay_1779954" shadow
+            (cd shadow;sha256sum --strict --status -c artifacts.sha256)
         fi
         cmp effective.nml "$base/runs/peak_eint_replay_1779815/effective.nml"
         ln -s "$base/analysis/peak_eint_audit_1779825" control
