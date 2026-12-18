@@ -1,0 +1,22 @@
+{
+  "a": 0.010075961922927113,
+  "dx_kpc": 0.09113069121061172,
+  "mode": "nzoom",
+  "interface_exclusion_cells": 2,
+  "8": {
+    "n": 343,
+    "excluded": 0,
+    "positive": 343,
+    "alternative_l2": 0.0004585482569019593,
+    "median_abs_gas": 1.142844181063062e-15,
+    "median_abs_total": 1.142322398321547e-15
+  },
+  "16": {
+    "n": 343,
+    "excluded": 0,
+    "positive": 343,
+    "alternative_l2": 2.5279974939662923e-05,
+    "median_abs_gas": 2.28567044664448e-15,
+    "median_abs_total": 2.285616348997072e-15
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "a": 0.010075961922927113,
+  "units": "signed weighted peculiar-gravity monopoles, m/s^2",
+  "radii": {
+    "8": {
+      "radius_kpc": 0.7290455296848938,
+      "count": 343,
+      "q_over_newton_total_ratio_p10_p50_p90": [
+        8.640520878527015,
+        8.717204161430884,
+        8.797876223596921
+      ],
+      "relative_gas_q_minus_newton_p10_p50_p90": [
+        0.0003247423223596974,
+        0.0003280020895033302,
+        0.0003314325579405622
+      ],
+      "max_abs_relative_gas_difference": 0.00033431895150507434,
+      "newton_flux_over_gas_p10_p50_p90": [
+        0.9995409056248498,
+        0.999541841899899,
+        0.999543163730335
+      ],
+      "median_q_total_ms2": 9.958987557258871e-15,
+      "median_newton_total_ms2": 1.142322398321547e-15,
+      "max_log_discrepancy_between_window_derivatives_dex": 1.9572319523694134e-08
+    },
+    "16": {
+      "radius_kpc": 1.4580910593697876,
+      "count": 343,
+      "q_over_newton_total_ratio_p10_p50_p90": [
+        8.640522583533103,
+        8.717205489745801,
+        8.79787835350269
+      ],
+      "relative_gas_q_minus_newton_p10_p50_p90": [
+        0.0003247423628330578,
+        0.00032801003099444757,
+        0.0003314325189257803
+      ],
+      "max_abs_relative_gas_difference": 0.0003343075284868288,
+      "newton_flux_over_gas_p10_p50_p90": [
+        0.9999741152684548,
+        0.999974922408501,
+        0.9999761256273787
+      ],
+      "median_q_total_ms2": 1.9926451058258465e-14,
+      "median_newton_total_ms2": 2.285616348997072e-15,
+      "max_log_discrepancy_between_window_derivatives_dex": 1.6532429771916848e-08
+    }
+  }
+}

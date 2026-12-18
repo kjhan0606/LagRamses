@@ -1,0 +1,3 @@
+Short L14 Newtonian baryon-only control from z=99.
+Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/peak_dual_newton_1777551/effective.nml, noutput=1 aout=1.1 tout=1e100 foutput=8 fbackup=1e9.
+One step-8 checkpoint estimated 12-16 GiB, storage budget 32 GiB, free bytes 182315556798464.
