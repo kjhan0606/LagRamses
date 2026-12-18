@@ -75,11 +75,12 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 env -u LD_LIBRARY_PATH "$py" -B validate.py "$file" > checkpoint.json
 cmp checkpoint.json "$gate/checkpoint.json"
 number=$((10#$checkpoint))
-sed -e "s/^  nrestart=0$/  nrestart=$number/" -e '/^  outformat=/a\  informat="hdf5"' "$original/effective.nml" > effective.nml
+sed -e 's/^  ngridmax=2000000$/  ngridmax=3200000/' -e 's/^  ngridtot=64000000$/  ngridtot=76800000/' \
+    -e 's/^  npartmax=6000000$/  npartmax=8000000/' -e "s/^  nrestart=0$/  nrestart=$number/" -e '/^  outformat=/a\  informat="hdf5"' "$original/effective.nml" > effective.nml
 cmp effective.nml <(sed -e 's/^  nstepmax=.*$/  nstepmax=10000/' -e 's/^  aout=1.1$/  aout=1.0/' "$gate/effective.nml")
 for line in cosmo=.true. pic=.true. poisson=.true. hydro=.false. use_mond=.false. use_fftw=.true. levelmin=9 levelmax=11 \
     "nrestart=$number" nstepmax=10000 noutput=1 aout=1.0 match_aout=.true. tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
-    ngridtot=64000000 nparttot=192000000 nremap=10 "nsubcycle=1,10*2" "m_refine=11*8." maxiter_fine=100 \
+    ngridmax=3200000 ngridtot=76800000 npartmax=8000000 nparttot=192000000 nremap=10 "nsubcycle=1,10*2" "m_refine=11*8." maxiter_fine=100 \
     abort_on_mg_nonconvergence=.true. ngridmax_auto=.true. npartmax_auto=.true.; do grep -Fxq "  $line" effective.nml; done
 printf '%s\n' "Continue the original one-fluid LCDM parent from verified checkpoint $file to redshift zero." \
     "effective_namelist=$root/effective.nml noutput=1 aout=1.0 z=0 tout=1e100 foutput=fbackup=1e9" \

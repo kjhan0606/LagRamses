@@ -62,11 +62,12 @@ import sys,json
 d=json.load(open("checkpoint.json"))
 assert d["output_counter"]==int(sys.argv[1])+1 and d["schedule_counter"]==1 and d["aexp"]<1
 PYCOUNT
-sed -e "s/^  nrestart=0$/  nrestart=$number/" -e "s/^  nstepmax=10000$/  nstepmax=$target/" \
+sed -e 's/^  ngridmax=2000000$/  ngridmax=3200000/' -e 's/^  ngridtot=64000000$/  ngridtot=76800000/' \
+    -e 's/^  npartmax=6000000$/  npartmax=8000000/' -e "s/^  nrestart=0$/  nrestart=$number/" -e "s/^  nstepmax=10000$/  nstepmax=$target/" \
     -e 's/^  aout=1.0$/  aout=1.1/' -e '/^  outformat=/a\  informat="hdf5"' "$parent/effective.nml" > effective.nml
 for line in cosmo=.true. pic=.true. poisson=.true. hydro=.false. use_mond=.false. use_fftw=.true. levelmin=9 levelmax=11 \
     "nrestart=$number" "nstepmax=$target" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
-    abort_on_mg_nonconvergence=.true. ngridmax_auto=.true. npartmax_auto=.true. ngridtot=64000000 nparttot=192000000; do
+    abort_on_mg_nonconvergence=.true. ngridmax_auto=.true. npartmax_auto=.true. ngridmax=3200000 ngridtot=76800000 npartmax=8000000 nparttot=192000000; do
     grep -Fxq "  $line" effective.nml
 done
 printf '%s\n' "Read and verify the runtime DMO parent checkpoint $file. Advance one coarse interval with the patched Hilbert extent and distributed 32 to 24 rank restore." \
