@@ -33,7 +33,7 @@ if [[ $mode == replay ]];then
     sha256sum expected.json > inputs.sha256
 elif [[ $mode == pilot || $mode == compact ]];then
     if [[ $mode == compact ]];then
-        level=14; seed=1775743; qid=1775794; nid=1775795
+        level=14; seed=1775743; qid=${3:?QUMOND job ID}; nid=${4:?Newtonian job ID}
     else
         level=13; seed=1775518; qid=1775560; nid=1775642
     fi
@@ -43,7 +43,7 @@ elif [[ $mode == pilot || $mode == compact ]];then
         grep -Fxq "${!id}" "$dir/jobid.txt"
         (cd "$dir";grep -Fxq "L${level}_FIRST_STEP_VERIFIED $key" COMPLETE
          sha256sum --strict --status -c artifacts.sha256 inputs.sha256
-         test -z "$(find . -maxdepth 1 \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
+         test -z "$(find . -maxdepth 1 ! -name output_policy.txt \( -name 'output_*' -o -name 'backup_*' \) -print -quit)")
         cp "$dir/summary.json" "$key.json"
         cp "$dir/effective.nml" "$key.nml"
         grep -E '  (ramses_final3d|ic[0-9]+/ic_.*|ssp/.*|registration.json)$' "$dir/inputs.sha256" > "$key.sha256"
