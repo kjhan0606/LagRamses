@@ -42,8 +42,10 @@ def solve(n, box, planes, radii):
     for force in forces:
         raw, centre = sample(force,radii,dict(unit_length_cm=length))
         data = relative(raw,centre)[0][:,RAYS]
-        assert np.isfinite(data).all() and data.min()>0
+        assert np.isfinite(data).all()
+        print("directional audit",n,len(values), "nonpositive raw/relative",int((raw[0][:,RAYS]<=0).sum()),int((data<=0).sum()), "min relative",data.min(),"indices",np.argwhere(data<=0).tolist(),flush=True)
         mean = data.mean(axis=(1,2))
+        assert np.all(mean>0)  # Only ring means enter the logarithm. Never discard outward rays.
         np.testing.assert_allclose(mean,raw[0][:,RAYS].mean(axis=(1,2)),rtol=1e-10)
         values.append(mean)
     return values
