@@ -356,6 +356,7 @@ subroutine sub_userflag_fine(ilevel,skip_loc,scale,xc,igrid,ngrid,iflag)
   real(dp),dimension(1:3)::skip_loc
   real(dp),dimension(1:twotondim,1:3),intent(in)::xc
   real(dp),dimension(1:nvector,1:ndim)::xx
+  real(dp)::disc_pos(3),disc_box_kpc
 
   iflag = 0
 
@@ -426,11 +427,11 @@ subroutine sub_userflag_fine(ilevel,skip_loc,scale,xc,igrid,ngrid,iflag)
      ! The caller has already applied the cooling holdback.
      if(ilevel<rar_disc_level.and..not.init.and.aexp>=rar_disc_start_a)then
         dx_loc=scale*0.5_dp**ilevel
-        scale_l=1000._dp*aexp*boxlen_ini/(h0/100._dp)
+        disc_box_kpc=1000._dp*aexp*boxlen_ini/(h0/100._dp)
         do i=1,ngrid
            if(ok(i).or.flag1(ind_cell(i))/=0)cycle
-           xx(i,:)=(xg(ind_grid(i),1:3)+xc(ind,:)-skip_loc)*scale
-           ok(i)=rar_disc_intersects(xx(i,:),dx_loc,scale_l)
+           disc_pos=(xg(ind_grid(i),1:3)+xc(ind,:)-skip_loc)*scale
+           ok(i)=rar_disc_intersects(disc_pos,dx_loc,disc_box_kpc)
         enddo
      endif
 #endif
