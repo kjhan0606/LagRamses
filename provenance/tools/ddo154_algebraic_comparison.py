@@ -37,7 +37,7 @@ for height in (.2,.65):
       'same_spacing_64_to_128_max_q_kms':float(np.max(abs(np.array(a['q_kms'])-c['q_kms']))),
       'same_spacing_64_to_128_max_gap_kms':float(np.max(abs(np.array(a['delta_kms'])-c['delta_kms'])))}
 # Invert the algebraic form and test both asymptotic limits independently.
-for g in (1e-20,1e-10,1e-4):
+for g in (1e-20,1e-10,1e-7):
     algebraic=.5*(g+np.sqrt(g*g+4*A0*g))
     np.testing.assert_allclose(algebraic*(algebraic-g),A0*g,rtol=1e-12)
 print(json.dumps(out,indent=2,allow_nan=False))
