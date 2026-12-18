@@ -1,0 +1,1 @@
+Compile and compare only. No simulation outputs. Budget 1 GiB.
