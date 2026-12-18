@@ -52,8 +52,19 @@ no regrid event through that output, which supports unchanged pilot topology;
 it does not establish equality with the calibrated initial topology. For the
 current headers and initialization, the per-level physical-to-code velocity
 conversion is common across the included levels. The stored velocity residual
-of at most 3.40e-7 km/s in job 1782422 therefore applies to the proxy leaves;
-the actual initialized leaves still need an independent comparison.
+of at most 3.40e-7 km/s in job 1782422 therefore applies to the proxy leaves.
+
+Subsequent Grammar reader job 1782424 independently initialized the original
+and swapped inputs with the QUMOND executable before the first force solve.
+Its signed owner-cell keys agree for the two inputs, reproduce the pilot leaf
+hashes, and cover the verified parent/child hierarchy. The mass-weighted bulk
+velocity difference is at most 3.40e-7 km/s; the total mass, tracer moments
+and reconstructed thermal energy agree at the precision recorded in
+`analysis/astra_velocity_reader_1782424/summary.json`. This closes the
+initial-leaf proxy question for that QUMOND initialization. The check does
+not compare every initialized velocity with its source file independently,
+and it does not independently probe the Newtonian initialization. Nor does
+it validate the adopted velocity field as a MOND cosmological growing mode.
 
 ## Compare birth decisions at the same resolved state
 
