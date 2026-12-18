@@ -1,0 +1,203 @@
+{
+  "epoch": 0.01007596192292711,
+  "inner_pc": {
+    "365": {
+      "13": {
+        "full": {
+          "alpha": 6.414671036620651,
+          "residual": 0.34825027345808357,
+          "angular_share": 0.9652106943383796,
+          "amplitude_share": 0.034789305661620265,
+          "local_nonnegative_residual": 0.34784408663066885,
+          "magnitude_only_residual": 0.01790741043708138,
+          "angle_degrees_p10_p50_p90": [
+            19.62399057690949,
+            20.31719975747646,
+            21.125411059164204
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 0.9978405225093113
+        },
+        "centred": {
+          "alpha": 7.386246477893904,
+          "residual": 0.2812965395888635,
+          "angular_share": 0.7534426596908148,
+          "amplitude_share": 0.24655734030918533,
+          "local_nonnegative_residual": 0.23749189064178242,
+          "magnitude_only_residual": 0.13617852152267867,
+          "angle_degrees_p10_p50_p90": [
+            6.851738331686895,
+            15.137265364747018,
+            29.632235505583647
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 1.613241874099007e-28
+        }
+      },
+      "14": {
+        "full": {
+          "alpha": 6.414735360211652,
+          "residual": 0.34849316930061386,
+          "angular_share": 0.9651370807923013,
+          "amplitude_share": 0.03486291920769871,
+          "local_nonnegative_residual": 0.3480826200602197,
+          "magnitude_only_residual": 0.01801273529666708,
+          "angle_degrees_p10_p50_p90": [
+            19.637768306559945,
+            20.33060420148607,
+            21.14392372015488
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 0.9978413102262556
+        },
+        "centred": {
+          "alpha": 7.385507498287735,
+          "residual": 0.27906645601154967,
+          "angular_share": 0.7498554479113093,
+          "amplitude_share": 0.25014455208869074,
+          "local_nonnegative_residual": 0.23492480381960412,
+          "magnitude_only_residual": 0.13622119673286914,
+          "angle_degrees_p10_p50_p90": [
+            6.74168025055154,
+            15.05769473866061,
+            29.11567770713262
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 3.123509959332399e-28
+        }
+      }
+    },
+    "729": {
+      "13": {
+        "full": {
+          "alpha": 6.414665640256117,
+          "residual": 0.34825088455777786,
+          "angular_share": 0.9652103930356608,
+          "amplitude_share": 0.03478960696433926,
+          "local_nonnegative_residual": 0.3478446042494177,
+          "magnitude_only_residual": 0.01790809535176979,
+          "angle_degrees_p10_p50_p90": [
+            19.62376957068796,
+            20.316819881675542,
+            21.12553389564631
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 0.9978405038454933
+        },
+        "centred": {
+          "alpha": 7.386371209556476,
+          "residual": 0.2813417580096315,
+          "angular_share": 0.7535269312428392,
+          "amplitude_share": 0.2464730687571607,
+          "local_nonnegative_residual": 0.2375342544176254,
+          "magnitude_only_residual": 0.13617389209520697,
+          "angle_degrees_p10_p50_p90": [
+            6.862088185209475,
+            15.119911529749434,
+            29.639841070233498
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 7.435318760200905e-29
+        }
+      },
+      "14": {
+        "full": {
+          "alpha": 6.414726206548217,
+          "residual": 0.34849343059468607,
+          "angular_share": 0.9651372258184273,
+          "amplitude_share": 0.034862774181572714,
+          "local_nonnegative_residual": 0.3480829631897868,
+          "magnitude_only_residual": 0.018012042036268484,
+          "angle_degrees_p10_p50_p90": [
+            19.637904331280993,
+            20.32944876301181,
+            21.143280491463045
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 0.9978416566350744
+        },
+        "centred": {
+          "alpha": 7.385889540814013,
+          "residual": 0.2791328517632855,
+          "angular_share": 0.7498566982540127,
+          "amplitude_share": 0.25014330174598715,
+          "local_nonnegative_residual": 0.23497966425833836,
+          "magnitude_only_residual": 0.13625148586708585,
+          "angle_degrees_p10_p50_p90": [
+            6.7418481274444035,
+            15.032479729511897,
+            29.119210997464677
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 9.004765161624976e-29
+        }
+      }
+    },
+    "1000": {
+      "13": {
+        "full": {
+          "alpha": 6.414660172758214,
+          "residual": 0.3482509594526445,
+          "angular_share": 0.9652102313691832,
+          "amplitude_share": 0.03478976863081684,
+          "local_nonnegative_residual": 0.34784460292976704,
+          "magnitude_only_residual": 0.017908629804085623,
+          "angle_degrees_p10_p50_p90": [
+            19.62367061893626,
+            20.31637980353821,
+            21.125774509065895
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 0.9978404479144668
+        },
+        "centred": {
+          "alpha": 7.386532903677203,
+          "residual": 0.2813718314622632,
+          "angular_share": 0.7536137673065897,
+          "amplitude_share": 0.24638623269341026,
+          "local_nonnegative_residual": 0.237571357628711,
+          "magnitude_only_residual": 0.1361615642807908,
+          "angle_degrees_p10_p50_p90": [
+            6.890026437159187,
+            15.109186524654602,
+            29.652417770908997
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 1.9554535282309881e-28
+        }
+      },
+      "14": {
+        "full": {
+          "alpha": 6.4147171335783755,
+          "residual": 0.3484930732831006,
+          "angular_share": 0.9651379950659451,
+          "amplitude_share": 0.034862004934054884,
+          "local_nonnegative_residual": 0.3480826891266921,
+          "magnitude_only_residual": 0.01800951034893697,
+          "angle_degrees_p10_p50_p90": [
+            19.637937178069496,
+            20.32993177927677,
+            21.143194436722464
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 0.9978422144730272
+        },
+        "centred": {
+          "alpha": 7.385626063054975,
+          "residual": 0.2791678058405491,
+          "angular_share": 0.7498317765941006,
+          "amplitude_share": 0.25016822340589917,
+          "local_nonnegative_residual": 0.23500645973059123,
+          "magnitude_only_residual": 0.13627497742810646,
+          "angle_degrees_p10_p50_p90": [
+            6.742853662168842,
+            15.056404270889983,
+            29.121484835882416
+          ],
+          "obtuse": 0,
+          "mean_vector_power_fraction": 1.4638287526242552e-29
+        }
+      }
+    }
+  }
+}
