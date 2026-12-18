@@ -49,7 +49,7 @@ def check():
         assert ans["magnitude"]>.5
 
 
-def snapshot(path, mask, stats):
+def snapshot(path, mask, stats, *, collect=None):
     reference = stats["regions"]["initial_zoom_mask"]
     native = np.zeros((7,7))
     coarse = np.zeros_like(native)
@@ -85,6 +85,8 @@ def snapshot(path, mask, stats):
                 assert mass.min()>0
                 vel = state[:,1:]/state[:,:1]*stats["unit_velocity_kms"]
                 box = stats["physical_box_kpc"]
+                if collect is not None:
+                    collect(base, ((leaf+.5)/2**lev-.5)*box, mass, vel, 8.**(-lev))
                 native += moments(mass, ((leaf+.5)/2**lev-.5)*box, vel)
                 coarse += moments(mass, ((base+.5)/N-.5)*box, vel)
     np.testing.assert_array_equal(coverage.reshape(mask.shape), mask*8**(last-LEVEL))
