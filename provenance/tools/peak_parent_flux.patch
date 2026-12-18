@@ -1,0 +1,72 @@
+--- a/patch/cuRamses/godunov_fine.kjhan.f90
++++ b/patch/cuRamses/godunov_fine.kjhan.f90
+@@ -904,6 +904,56 @@
+      call unsplit(uloc,gloc,flux,tmp,dx,dx,dx,dtnew(ilevel),ngrid,uouter)
+   end if
+ #else
++  ! Diagnostic CPU build only. This owner and index refer to the frozen
++  ! sixteen-rank parent without remapping. No trial flux enters unew.
++  if(myid==13.and.ilevel==8.and.(nstep_coarse<2.or.nstep_coarse>=300))then
++     block
++!$     use omp_lib, only: omp_get_max_threads,omp_get_num_threads
++       integer :: lane,s,x,y,z,d,jj,m,di,dj,dk
++       integer,parameter :: slopes(5)=[2,1,0,0,2]
++       real(dp),allocatable :: uc(:,:,:,:,:),gc(:,:,:,:,:),ft(:,:,:,:,:,:),tt(:,:,:,:,:,:)
++       real(dp) :: du(5,3),dt_test
++!$     if(omp_get_num_threads()/=1.or.omp_get_max_threads()/=1)error stop 'flux probe requires serial rank'
++       if(scheme/='muscl'.or.riemann/='hllc'.or.slope_type/=2.or.pressure_fix)error stop 'flux probe contract'
++       if(any(numbtot(1,9:nlevelmax)>0))error stop 'flux probe requires uniform mesh'
++       do lane=1,ngrid
++          do s=1,8
++             if(ICELL_OF(ind_grid(lane),s)/=397413)cycle
++             x=1+mod(s-1,2)
++             y=1+mod((s-1)/2,2)
++             z=1+(s-1)/4
++             allocate(uc,mold=uloc)
++             allocate(gc,mold=gloc)
++             allocate(ft,mold=flux)
++             allocate(tt,mold=tmp)
++             do m=1,5
++                slope_type=slopes(m)
++                riemann='hllc'
++                if(m==4)riemann='llf'
++                do jj=0,4
++                   uc(1:ngrid,:,:,:,:)=uloc(1:ngrid,:,:,:,:)
++                   gc=gloc
++                   if(m==5)gc=0.0_dp
++                   dt_test=dtnew(ilevel)/2**jj
++                   call unsplit(uc,gc,ft,tt,dx,dx,dx,dt_test,ngrid,uouter)
++                   do d=1,3
++                      di=merge(1,0,d==1)
++                      dj=merge(1,0,d==2)
++                      dk=merge(1,0,d==3)
++                      du(:,d)=ft(lane,x,y,z,1:5,d)-ft(lane,x+di,y+dj,z+dk,1:5,d)
++                   end do
++                   write(*,'(A,3(1X,I0),21(1X,ES25.16E3))') 'RAR_QUMOND_FLUX_V1', &
++                        nstep_coarse,m,jj,dt_test,unew(397413,1:5),du
++                end do
++             end do
++             slope_type=2
++             riemann='hllc'
++             deallocate(uc,gc,ft,tt)
++             flush(6)
++          end do
++       end do
++     end block
++  end if
+   call unsplit(uloc,gloc,flux,tmp,dx,dx,dx,dtnew(ilevel),ngrid,uouter)
+ #endif
+ 
+@@ -968,6 +1018,12 @@
+                    & -flux(i,i3+i0,j3+j0,k3+k0,ivar,idim))
+            end do
+         end do
++        if(idim==3.and.myid==13.and.ilevel==8.and.(nstep_coarse<2.or.nstep_coarse>=300))then
++           if(any(ind_cell(1:ngrid)==397413))then
++              write(*,'(A,1X,I0,5(1X,ES25.16E3))') 'RAR_QUMOND_FLUX_ACTUAL_V1',nstep_coarse,unew(397413,1:5)
++              flush(6)
++           end if
++        end if
+         if(pressure_fix)then
+         ! Update velocity divergence
+         do i=1,ngrid
