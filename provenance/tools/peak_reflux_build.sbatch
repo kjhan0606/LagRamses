@@ -40,11 +40,12 @@ ref, flux = map(Path,sys.argv[1:])
 src = (flux/"wrapper.f90").read_text().split("  ! Single thread,")[0]
 assert "call unsplit" not in src
 start = src.index("  use amr_commons, only:")
-src = src[:start]+"""  use amr_commons
+src = src[:start]+"""  use amr_commons, only: active,dtnew,ncoarse,nstep_coarse,myid,son
   use hydro_commons, only: uold
   use poisson_commons, only: f
-  use morton_hash
-  use peak_reflux, only: interface_flux, kick
+  use morton_hash, only: morton_nbor_grid,morton_nbor_cell
+  use peak_reflux, only: interface_flux
+  use peak_face_kernel, only: kick
 #include "amr_index.h"
 """+src[src.index("  implicit none",start):]
 Path("wrapper.f90").write_text(src+Path("body.inc").read_text())
