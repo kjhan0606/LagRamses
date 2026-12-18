@@ -57,8 +57,8 @@ for n in (64,128,256):
 with open("reference.csv") as f:
     rms={int(r["lower_mode"]):float(r["rms_full"])*float(r["rms_ratio"]) for r in csv.DictReader(f)
          if r["case"]=="reversed" and r["smoothing"]=="raw" and r["lower_mode"]!="all"}
-data={lev:density(Path(d),lev) for lev,d in enumerate(sys.argv[1:],6 if len(sys.argv)==4 else 8)}
-assert set(data) in ({8},{6,7,8})
+data={lev:density(Path(d),lev) for lev,d in zip([6,7][:len(sys.argv)-2]+[8],sys.argv[1:],strict=True)}
+assert set(data) in ({8},{6,8},{6,7,8})
 spectra={k:spectrum(v) for k,v in data.items()}
 with open("comparison.csv","x") as f:
     w=csv.writer(f,lineterminator="\n")
@@ -68,7 +68,7 @@ with open("comparison.csv","x") as f:
         np.testing.assert_allclose(norm(a),rms[lo],rtol=1.e-11,atol=0)
         w.writerow(["reference",8,8,lo,*report(a,a)])
     for low,high in ((6,7),(7,8),(6,8)):
-        if low not in data:
+        if low not in data or high not in data:
             continue
         n=2**low
         r=2**(high-low)

@@ -19,7 +19,7 @@ git -C "$repo" archive "$rev" provenance/tools/{peak_grid_long_compare,rar_zoom_
 git -C "$repo" show "$rev:provenance/results/peak_growth_bands_1779486/bands.csv" >reference.csv
 sha256sum provenance/tools/*.py reference.csv >inputs.sha256
 roots=()
-if [[ $# == 2 ]];then
+if [[ $# == 2 || $# == 1 ]];then
     level=6
     for id in "$@";do
         d=$base/runs/peak_grid_long_$id
