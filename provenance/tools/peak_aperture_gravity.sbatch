@@ -19,6 +19,7 @@ case "$mode" in
     l) run=$base/runs/peak_parent_lepoch_1775998; flag=LCDM100_EPOCH_VERIFIED ;;
     early) run=$base/runs/peak_zoom_lepoch_1776871; flag=LCDM_ZOOM_EARLY_VERIFIED ;;
     qzoom) run=$base/runs/peak_dual_series_1776625; flag=DUAL_SERIES_VERIFIED ;;
+    nzoom) run=$base/runs/peak_dual_newton_1777551; flag=DUAL_NEWTON_VERIFIED ;;
     *) exit 2 ;;
 esac
 args=()
@@ -43,7 +44,7 @@ echo "$mode" > mode.txt
 echo "$run" > source.txt
 echo "Read one snapshot on native leaves. Tables only, no snapshots or backups." > output_policy.txt
 (cd "$run";grep -Fxq "$flag" COMPLETE;sha256sum --strict --status -c artifacts.sha256)
-if [[ $mode == qzoom ]];then
+if [[ $mode == qzoom || $mode == nzoom ]];then
     (cd "$run";sha256sum --strict --status -c full.sha256)
 fi
 ln -s "$run" run

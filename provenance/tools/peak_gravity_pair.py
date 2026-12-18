@@ -16,7 +16,8 @@ def load(branch):
 
 lm,l=load('l')
 qm,q=load('q')
-assert (lm['mode'],qm['mode']) in [('l','q'),('early','qzoom')]
+assert (lm['mode'],qm['mode']) in [('l','q'),('early','qzoom'),('nzoom','qzoom')]
+first_label='newton' if lm['mode']=='nzoom' else 'lcdm'
 for name in ('a','dx_kpc'):
     np.testing.assert_allclose(lm[name],qm[name],rtol=1e-10,atol=0)
 result=dict(a=lm['a'],cell_kpc=lm['dx_kpc'])
@@ -32,7 +33,7 @@ for R in (8,16):
     matched[mask]=np.abs(np.log10(x[mask,0]/y[mask,0]))<=.1
     row=dict(common=len(keys),radius_kpc=R*lm['dx_kpc'],positive=int(mask.sum()),
              matched=int(matched.sum()),gas_sign_disagreement=int(sum(x[:,0]*y[:,0]<0)))
-    for k,t in [('lcdm',x),('qumond',y)]:
+    for k,t in [(first_label,x),('qumond',y)]:
         row[k]=dict(positive_gas=int(sum(t[:,0]>0)),positive_total=int(sum(t[:,1]>0)),
                     alternative_flips=int(sum(t[:,1]*t[:,2]<0)))
     if matched.any():
@@ -44,5 +45,5 @@ for R in (8,16):
                    direction_changes=int(sum(contrast*alt<0)))
     result[str(R)]=row
     all_rows.append(np.column_stack([keys,x,y,matched]))
-np.savetxt('paired.tsv',np.vstack(all_rows),delimiter='\t',header='x y z radius gbar_l gtot_l alt_l gbar_q gtot_q alt_q matched')
+np.savetxt('paired.tsv',np.vstack(all_rows),delimiter='\t',header=f'x y z radius gbar_{first_label} gtot_{first_label} alt_{first_label} gbar_q gtot_q alt_q matched')
 print(json.dumps(result,indent=2,allow_nan=False))

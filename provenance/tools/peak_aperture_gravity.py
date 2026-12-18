@@ -12,8 +12,9 @@ from ramses_snapshot_units import physical_units,M_PER_KPC
 model=sys.argv[1]
 fixed=sys.argv[2:]==["fixed"]
 if fixed: assert model=="l"
-assert model in ('q','l','qzoom','early')
-q=model in ('q','qzoom')
+assert model in ('q','l','qzoom','early','nzoom')
+# Both qzoom and nzoom contain baryonic gas only, with native gravity fields.
+q=model in ('q','qzoom','nzoom')
 parent=model in ('q','l')
 n=256 if parent else 16384
 target=json.loads(Path('target.json').read_text())
