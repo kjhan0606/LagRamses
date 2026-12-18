@@ -1,0 +1,5 @@
+ *** DIAG rank=  13 godunov+sync lev= 8 eint_min= -5.233E-14 neg=     1 d=  9.103E-01 v=  7.65E-06 -5.98E-07  7.36E-07
+ *** DIAG rank=  13 cooling lev= 8 eint_min= -5.233E-14 neg=     1 d=  9.103E-01 v=  7.65E-06 -5.98E-07  7.36E-07
+ QUMOND composite publication failed: 
+ nonpositive raw evolving gas internal energy
+Abort(1) on node 12 (rank 12 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 12
