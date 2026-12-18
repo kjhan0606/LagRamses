@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_long_retry_1778502/effective.nml Uniform minmod retry nstepmax=800 aout=0.020 one HDF5 dump near z49, 3.4 GiB noutput=1 tout=1e100 foutput=fbackup=1e9 no backups budget=8589934592 free=181732313661440
