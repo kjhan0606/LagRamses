@@ -1,6 +1,7 @@
 """Test a signed radial response by excluding the target Fourier pair from each fit."""
 import csv
 import numpy as np
+from scipy.fft import rfftn,irfftn
 from peak_uniform_force import forces
 
 
@@ -47,3 +48,25 @@ def measure(samples,root,modes,weights,total,edges,modes_of,grafic_density):
             scores=[project(x,y,modes,weights,total) for x in inputs]
             for i,(lo,hi) in enumerate(zip(edges,edges[1:])):
                 w.writerow([name,lo,hi,*[v[i] for v in scores],*([""]*(4-len(scores)))])
+
+    # Filter only the input density. Evaluate all output modes of the nonlinear solve.
+    k=np.rint(np.fft.fftfreq(256)*256).astype(int)
+    ksq=k[:,None,None]**2+k[None,:,None]**2+np.arange(129)**2
+    spec=rfftn(rhs)
+    del gn,gq
+    with open("filtered.csv","x",newline="") as stream:
+        w=csv.writer(stream,lineterminator="\n")
+        w.writerow("model cutoff lo hi long_score short_score full_score long_over_full short_over_full coupling_over_full".split())
+        for cutoff in (4,8):
+            long=irfftn(spec*((ksq>0)&(ksq<cutoff**2)))
+            short=irfftn(spec*(ksq>=cutoff**2))
+            np.testing.assert_allclose(long+short,rhs,atol=1e-18,rtol=1e-10)
+            gl=compression(forces(long,a0)[1])
+            gs=compression(forces(short,a0)[1])
+            relative=[np.sqrt(total(abs(z)**2)/total(abs(qforce)**2)) for z in (gl,gs,qforce-gl-gs)]
+            for name,(start,end) in samples.items():
+                change=end[0]-start[0]
+                scores=[project(z,change,modes,weights,total) for z in (gl,gs,qforce)]
+                for i,(lo,hi) in enumerate(zip(edges,edges[1:])):
+                    if lo>=cutoff:
+                        w.writerow([name,cutoff,lo,hi,*[z[i] for z in scores+relative]])

@@ -57,5 +57,5 @@ env -u LD_LIBRARY_PATH PYTHONPATH="$out/tests:$out/provenance/tools" /home/kjhan
 sha256sum --strict --status -c inputs.sha256
 sha256sum bands.csv summary.json inputs.sha256 job.sbatch revision.txt > artifacts.sha256
 if [[ -f cross.csv ]];then sha256sum cross.csv shells.csv >> artifacts.sha256;fi
-if [[ -f projection.csv ]];then sha256sum projection.csv >> artifacts.sha256;fi
+if [[ -f projection.csv ]];then sha256sum projection.csv filtered.csv >> artifacts.sha256;fi
 echo GAS_SPECTRA_VERIFIED > COMPLETE
