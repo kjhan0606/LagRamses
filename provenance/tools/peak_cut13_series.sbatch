@@ -29,12 +29,11 @@ test "$free" -gt 17179869184
 (cd "$build";grep -Fxq DUAL_BIRTH_BUILD_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 grep -Fxq QUMOND_CHEB8=1 "$build/build_options.txt"
 model=$2
-case "$model" in
-    q) gate=$base/runs/peak_cut13_step_1778111 ;;
-    n) gate=$base/runs/peak_cut13_step_1778112 ;;
-    *) exit 2 ;;
-esac
-(cd "$gate";grep -Fxq "CUT13_STEP_VERIFIED $model" COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256 full.sha256)
+[[ $model == q || $model == n ]]
+audit=$base/analysis/peak_cut13_reaudit_$3
+(cd "$audit";grep -Fxq CUT13_PAIR_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+gate=$audit/$model
+(cd "$gate";grep -Fxq "CUT13_STEP_VERIFIED $model" COMPLETE;sha256sum --strict --status -c full.sha256)
 cp "$gate/summary.json" baseline.json
 sed -e 's/^ nstepmax=1$/ nstepmax=9/' -e 's/^ foutput=1000000000$/ foutput=8/' "$gate/effective.nml" | cmp - effective.nml
 ref=$base/runs/peak_dual_series_1776625
@@ -53,7 +52,7 @@ cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,masks.json} 
 cp "$ref/summary.json" reference.json
 for name in ic{8..13} ssp;do ln -s "$prior/$name" .;done
 echo "From z=99, nine L13 hydro steps $model. $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=8 fbackup=1e9 one step-8 dump a=0.01007596192292711 estimated 4-6 GiB no backups. Budget 16 GiB free=$free" > output_policy.txt
-sha256sum job.sbatch revision.txt effective.nml output_policy.txt reference.json masks.json baseline.json ramses_final3d *.py ic*/ic_* ssp/* "$build/artifacts.sha256" "$prior/artifacts.sha256" "$check/artifacts.sha256" > inputs.sha256
+sha256sum job.sbatch revision.txt effective.nml output_policy.txt reference.json masks.json baseline.json ramses_final3d *.py ic*/ic_* ssp/* "$build/artifacts.sha256" "$prior/artifacts.sha256" "$check/artifacts.sha256" "$audit/artifacts.sha256" > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE
 py=/home/kjhan/miniconda3/bin/python
