@@ -16,6 +16,11 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_parent_lepoch.sbatch")
 mode=${2:-baseline}
+limit=0.025
+if [[ $mode == minmod_sixteenth ]];then
+    mode=minmod_quarter
+    limit=0.00625
+fi
 if [[ $mode == quarter || $mode == minmod_quarter ]]; then
     reference=$base/runs/peak_parent_lepoch_1773600
     if [[ $mode == minmod_quarter ]];then reference=$base/runs/peak_parent_lepoch_1774585;fi
@@ -68,7 +73,16 @@ if [[ $mode == quarter || $mode == minmod_quarter ]]; then
     sed -i '/^ nstepmax=64$/a\ aexp_step_limit=0.025' candidate.nml
     grep -Fxq ' aexp_step_limit=0.025' candidate.nml
     cmp <(sed '/^ aexp_step_limit=0.025$/d' candidate.nml) "$reference/effective.nml"
-    echo "LCDM time sensitivity only. Baseline $reference, limit 0.1 to 0.025." > variation.txt
+    if [[ $limit == 0.00625 ]];then
+        intermediate=$base/runs/peak_parent_lepoch_1775998
+        (cd "$intermediate";grep -Fxq LCDM100_EPOCH_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        cmp candidate.nml "$intermediate/effective.nml"
+        cmp ramses_final3d "$intermediate/ramses_final3d"
+        steps=128
+        sed -i 's/^ nstepmax=64$/ nstepmax=128/;s/^ aexp_step_limit=0.025$/ aexp_step_limit=0.00625/' candidate.nml
+        grep -Fxq " aexp_step_limit=$limit" candidate.nml
+    fi
+    echo "LCDM time sensitivity only. Baseline $reference, limit 0.1 to $limit." > variation.txt
 fi
 if [[ $mode == minmod_quarter ]];then
     cmp candidate.nml effective.nml
@@ -118,7 +132,11 @@ sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 effective.nml executable_revisions.txt summary.json lcdm_summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
 if [[ $mode == quarter || $mode == minmod_quarter ]];then
-    echo LCDM100_QUARTER_VERIFIED > COMPLETE
+    if [[ $limit == 0.00625 ]];then
+        echo LCDM100_SIXTEENTH_VERIFIED > COMPLETE
+    else
+        echo LCDM100_QUARTER_VERIFIED > COMPLETE
+    fi
 else
     echo LCDM100_EPOCH_VERIFIED > COMPLETE
 fi
