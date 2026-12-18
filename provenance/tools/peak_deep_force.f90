@@ -35,7 +35,7 @@ program deep_force
           do d=1,3
              pos(d)=xg(grid,d)+(ibits(c-1,d-1,1)-0.5d0)*dx
           enddo
-          if(lev>=levelmin.and.maxval(abs(pos-.5d0))>max(2*dx,4*sigma))cycle
+          if(lev>=levelmin.and.maxval(abs(pos-.5d0))>4*sigma+2*dx)cycle
           ng=ng+1
           if(ng>cap)error stop 2
           cell=ICELL_OF(grid,c)
@@ -46,7 +46,11 @@ program deep_force
     enddo
  enddo
  call composite_native_build(m,ierr)
- if(ierr/=0.or.maxval(m%level)/=nlevelmax)error stop 3
+ if(ierr/=0)then
+    print *, "GEOMETRY_FAILURE",nlevelmax,ierr
+    error stop 3
+ endif
+ if(maxval(m%level)/=nlevelmax)error stop 3
  print *, 'MESH',nlevelmax,m%n,count(m%level==nlevelmax)
  allocate(rho(m%n),pn(m%n),pq(m%n),ph(m%n),grad(3,m%n,2))
  mass=4*pi*5*sigma**2*(a0_mond*3.08d24/(1d12*h0*boxlen_ini))/(1.5d0*omega_m)
