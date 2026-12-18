@@ -42,7 +42,10 @@ del m
 means = [float(np.sum(x * weights) / count) for x in (q, l)]
 fields = [(x.astype(float) - mean) * weights for x, mean in zip((q, l), means)]
 del q, l
-width = float(dx) * float(a) * 1000
+# GRAFIC lengths are comoving Mpc. Check against the 100 Mpc/h parent.
+h = float(hq[40:44].view("<f4")[0]) / 100
+width = float(dx) * float(a) * 1e6
+np.testing.assert_allclose(width, 100 / h / 16384 * .01 * 1e6, rtol=1e-5)
 bands = []
 step = 1
 while True:
