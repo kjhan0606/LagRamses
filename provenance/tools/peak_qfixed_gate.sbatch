@@ -26,7 +26,11 @@ prefix=qfixed
 mond=.true.
 flag=T
 if [[ ${3:-Q} == N ]];then
-    test "$mode" = gate
+    if [[ "$mode" == target ]];then
+        pilot=$base/runs/peak_nfixed_gate_1780498
+        (cd "$pilot";grep -Fxq N_FIXED_GATE_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+        cmp "$build/ramses_final3d" "$pilot/ramses_final3d"
+    fi
     prefix=nfixed
     mond=.false.
     flag=F
@@ -52,7 +56,12 @@ test "$free" -gt $((2*budget))
 out=$base/runs/peak_${prefix}_${mode}_$SLURM_JOB_ID
 cd "$out";mkdir claimed
 if [[ "$mode" == target ]];then
-    cmp effective.nml "$prior/effective.nml"
+    cmp <(sed "s/^ use_mond=$mond$/ use_mond=.true./" effective.nml) "$prior/effective.nml"
+    if [[ "$flag" == F ]];then
+        partner=$base/runs/peak_qfixed_target_1780480
+        cmp <(sed 's/^ use_mond=.false.$/ use_mond=.true./' effective.nml) "$partner/effective.nml"
+        cmp "$build/ramses_final3d" "$partner/ramses_final3d"
+    fi
     cp "$prior/selection.json" .
     git -C "$repo" show "$rev:provenance/tools/peak_parent_epoch.py" > peak_parent_epoch.py
     steps=800
@@ -81,12 +90,15 @@ done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
 if [[ "$mode" == target ]];then
     sha256sum selection.json > selection.sha256
-    echo "Uniform baryon-only QUMOND through z~49. Cooling and stellar sources active. No AGN, RT or dust. $out/effective.nml noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9 one 3.4 GiB dump, no backups. Budget=$budget free=$free." > output_policy.txt
+    echo "Uniform baryon-only use_mond=$mond through z~49. Cooling and stellar sources active. No AGN, RT or dust. $out/effective.nml noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9 one 3.4 GiB dump, no backups. Budget=$budget free=$free." > output_policy.txt
 else
 echo "Two fixed L8 baryon-only steps with use_mond=$mond in 100 Mpc/h. Cooling and stellar channels active, no unresolved AGN, dust or RT. $out/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 no snapshots or backups. Budget=$budget free=$free." | tee output_policy.txt
 fi
 git -C "$repo" archive "$rev" provenance/tools/{g434_qumond_parent_target,g434_matched_density,g434_matched_thermal,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py tests/{check_grafic_zoom_reader,check_qumond_cosmo_step}.py | tar -xf -
 sha256sum job.sbatch revision.txt executable_revisions.txt ramses_final3d effective.nml output_policy.txt *.py provenance/tools/*.py tests/*.py ic8/ic_* ssp/* "$seed/artifacts.sha256" > inputs.sha256
+if [[ "$mode" == target && "$flag" == F ]];then
+    cmp <(grep -E '  (ic8|ssp)/' inputs.sha256) <(grep -E '  (ic8|ssp)/' "$partner/inputs.sha256")
+fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -138,7 +150,11 @@ test "$(du -sb .|cut -f1)" -lt "$budget"
 sha256sum inputs.sha256 job.sbatch check.py revision.txt effective.nml executable_revisions.txt summary.json timing.txt rank_*.log > artifacts.sha256
 if [[ "$mode" == target ]];then
     sha256sum transport.json selection.json output_00001/{COMPLETE,info_00001.txt,data_00001.h5} >> artifacts.sha256
-    echo Q_FIXED_TARGET_VERIFIED > COMPLETE
+    if [[ "$flag" == F ]];then
+        echo N_FIXED_TARGET_VERIFIED > COMPLETE
+    else
+        echo Q_FIXED_TARGET_VERIFIED > COMPLETE
+    fi
 else
     if [[ "$flag" == F ]];then
         cmp <(grep -E '  (ic8|ssp)/' inputs.sha256) <(grep -E '  (ic8|ssp)/' "$paired/inputs.sha256")
