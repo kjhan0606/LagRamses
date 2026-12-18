@@ -71,6 +71,13 @@ class DiscParticles(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.measure(annulus_edges_kpc=edges,disc_normal=normal,half_height_kpc=.5)
 
+    def test_unverified_mass_class_cannot_certify_target(self):
+        with patch.object(halo, "CDM_TARGET", 1):
+            result = self.measure()
+        self.assertEqual(result["apertures"][0]["finest_cdm_count"], 1)
+        self.assertFalse(result["finest_cdm_mass_class_checked_against_reader"])
+        self.assertIsNone(result["finest_cdm_target_met_inside_r200c"])
+
     def test_archived_group434_classes(self):
         reader = Path(__file__).resolve().parents[1]/"results/lcdm_g434_enclosing_z99_1746560/reader_1746923"
         om,levels,counts,mass = halo.initial_classes(reader)
@@ -87,6 +94,7 @@ class DiscParticles(unittest.TestCase):
         record.write_text(json.dumps(dict(levels=[dict(level=1,leaves=7),dict(level=2,leaves=8)])))
         unit = .8/64
         with h5py.File(self.path,"a") as f:
+            f["header"].attrs["omega_b"] = .063
             del f["particles"]
             p = f.create_group("particles")
             p["mass"] = np.r_[np.full(7,8.),np.ones(8),.1]*unit
@@ -100,6 +108,15 @@ class DiscParticles(unittest.TestCase):
         json.dumps(result,allow_nan=False)
         self.assertEqual(result["cdm_initial_classes"]["sphere_counts"],[[7,2],[7,8],[7,8],[3,0]])
         self.assertFalse(result["finest_cdm_target_met_inside_r200c"])
+        self.assertTrue(result["finest_cdm_mass_class_checked_against_reader"])
+        with patch.object(halo,"CDM_TARGET",1):
+            self.assertTrue(measure()["finest_cdm_target_met_inside_r200c"])
+        with h5py.File(self.path,"a") as f:
+            f["header"].attrs["omega_b"] = .0493
+        with self.assertRaisesRegex(ValueError,"baryon density"):
+            measure()
+        with h5py.File(self.path,"a") as f:
+            f["header"].attrs["omega_b"] = .063
         with self.assertRaisesRegex(ValueError,"finest mass"):
             measure(unit/8)
         for value,reason in [(2,"spectrum"),(1,"count by IC level")]:

@@ -28,7 +28,11 @@ total reaches the target. A total below the target rules out a qualifying
 subset. The archived example counts below are unchanged, and none has a
 positive aperture pass. For CDM zooms, the separate
 [halo particle census](../../tools/lcdm_zoom_halo_particles.py) uses the
-verified IC mass classes. QUMOND stellar origin and gas resolution also
+IC mass classes. That census requires an IC reader to qualify the
+million-particle target, checks the conserved mass spectrum and the
+snapshot matter and baryon densities, and leaves qualification unknown
+when no reader is supplied. The calling workflow must verify the reader
+files and their provenance. QUMOND stellar origin and gas resolution also
 require independent validation. Neither particle count replaces a force
 convergence test at the measured radii.
 

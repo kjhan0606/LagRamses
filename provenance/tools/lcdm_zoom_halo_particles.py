@@ -96,6 +96,12 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
             raise ValueError("Annuli require a periodic box and unambiguous minimum images")
         if ic_reader is not None:
             om, levels, expected, classes = initial_classes(ic_reader)
+            omega_b = float(np.asarray(attrs["omega_b"]).item())
+            reader_nml = (ic_reader/"effective.nml").read_text()
+            baryons = re.findall(r"^\s*omega_b\s*=\s*([0-9.+EeDd-]+)\s*$", reader_nml, re.M|re.I)
+            if len(baryons) != 1 or not np.isclose(omega_b, float(baryons[0].lower().replace("d", "e")),
+                                                   atol=0, rtol=1e-6):
+                raise ValueError("Snapshot baryon density disagrees with IC reader")
             if (not np.isclose(omega_m,om,atol=0,rtol=1e-6)
                     or not np.isclose(fine_mass_code,classes[-1],rtol=1e-5,atol=0)):
                 raise ValueError("Snapshot or finest mass disagrees with IC reader")
@@ -209,7 +215,10 @@ def inventory(snapshot, center_box, r200c_kpc, expected_a, fine_mass_code, *, sc
             float(nearest_coarse_box * units.box_kpc) if np.isfinite(nearest_coarse_box) else None
         ),
         "finest_cdm_target_inside_r200c": CDM_TARGET,
-        "finest_cdm_target_met_inside_r200c": apertures[0]["finest_cdm_count"] >= CDM_TARGET,
+        "finest_cdm_mass_class_checked_against_reader": ic_reader is not None,
+        "finest_cdm_target_met_inside_r200c": (
+            apertures[0]["finest_cdm_count"] >= CDM_TARGET if ic_reader is not None else None
+        ),
     }
 
     if ic_reader is not None:
@@ -275,7 +284,7 @@ def main():
     parser.add_argument("--r200c-kpc", type=float, required=True, help="Physical R200c from the halo catalogue")
     parser.add_argument("--aexp", type=float, required=True, help="Catalogue expansion factor")
     parser.add_argument("--finest-mass-code", type=float, required=True, help="Finest CDM particle mass from the ICs")
-    parser.add_argument("--ic-reader",type=Path,help="Verify conserved hydro CDM classes against this reader directory")
+    parser.add_argument("--ic-reader",type=Path,help="Check conserved hydro CDM classes against a provenance-verified reader directory; required to qualify the target")
     parser.add_argument("--science-radius-kpc", type=float, nargs="+", default=[],
                         help="Also count fine/coarse CDM and stars in spheres at these physical radii")
     parser.add_argument("--annulus-edges-kpc", type=float, nargs="+", help="Physical edges, [inner, outer)")
