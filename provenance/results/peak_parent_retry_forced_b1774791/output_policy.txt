@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_retry_forced_b1774791/effective.nml Forced retry from copied pre-transport state at step one. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 zero dumps and backups, budget=1073741824 free=185121982382080
