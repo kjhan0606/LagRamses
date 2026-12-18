@@ -24,13 +24,16 @@ echo "$rev" > revision.txt
 echo "$old" > base_revision.txt
 src=patch/lagRamses/restore_hdf5.f90
 git -C "$repo" archive "$old" "$src" patch/lagRamses/amr_index.h | tar xf -
-git -C "$repo" diff "$rev^" "$rev" -- "$src" > extent.patch
+git -C "$repo" diff 22a6671e94c46b6268d15dc2a157346859590a34^ 22a6671e94c46b6268d15dc2a157346859590a34 -- "$src" > extent.patch
 grep -q 'full periodic Hilbert extent' extent.patch
 patch --batch --fuzz=0 -p1 < extent.patch
 obj=/home/kjhan/BackUP/rar/build/qumond_fix_cpu_20261103/bin
 (cd "$obj"; sha256sum --strict --status -c "$ref/executable.sha256")
 module purge
-module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
+set +eu
+source /opt/ohpc/pub/intel/oneapi-2025.03/setvars.sh > intel.log 2>&1
+set -eu
+command -v mpiifx | cmp - "$ref/compiler_path.txt"
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 mpiifx --version > compiler.txt
 cmp compiler.txt "$ref/compiler.txt"
@@ -48,15 +51,15 @@ def run(args):
 link=command(' -o ramses_final3d ')
 assert link.count('restore_hdf5.o')==1
 for j,v in enumerate(link):
-    if v.endswith('.o'): link[j]=str(obj/v)
+    if v.endswith('.o') and not Path(v).exists(): Path(v).symlink_to(obj/v)
 run(link)
 for file,name in [(obj/'ramses_final3d','original'),('ramses_final3d','relinked')]:
     run(['objcopy','-O','binary','--only-section=.text',str(file),name])
 run(['cmp','original','relinked'])
+Path('restore_hdf5.o').unlink()  # local symlink only
 args=command(' -o restore_hdf5.o')
 args=[v.replace('../patch/','patch/') for v in args]
 run(args[:1]+['-I'+str(obj)]+args[1:])
-link[link.index(str(obj/'restore_hdf5.o'))]='restore_hdf5.o'
 run(link)
 PY
 sha256sum --strict --status -c inherited.sha256
