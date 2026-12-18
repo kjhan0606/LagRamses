@@ -1,0 +1,20 @@
+{
+  "q": {
+    "steps": 621,
+    "ranks": 16,
+    "alerts": [],
+    "scope": "godunov+sync diagnostic only; absence is not full-trajectory positivity"
+  },
+  "qfine": {
+    "steps": 1242,
+    "ranks": 16,
+    "alerts": [],
+    "scope": "godunov+sync diagnostic only; absence is not full-trajectory positivity"
+  },
+  "n": {
+    "steps": 621,
+    "ranks": 16,
+    "alerts": [],
+    "scope": "godunov+sync diagnostic only; absence is not full-trajectory positivity"
+  }
+}
