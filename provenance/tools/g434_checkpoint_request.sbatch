@@ -2,7 +2,7 @@
 #SBATCH --job-name=rar-g434-checkpoint
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=1G
 #SBATCH --time=00:05:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g434_checkpoint_request_%j.out
