@@ -4371,6 +4371,43 @@
         "path": "/gpfs/kjhan/LRD_JWST/.mode4-caseb-budget-bEz2bMWt/launch.sha256",
         "sha256": "eb201bde41d9bce93df29080d7fdf295d30628514d96cb241f585b7a64c15e58"
       }
+    },
+    "case_b_crossing_with_stale_topology_object": {
+      "job": 1767931,
+      "state": "FAILED",
+      "elapsed": "15:31:09",
+      "last_reported_coarse_step": 139,
+      "checkpoint_aexp": 0.0402888487788265,
+      "checkpoint_complete": true,
+      "accepted_previous_step_138": true,
+      "target_aexp": 0.041,
+      "target_reached": false,
+      "failure": {
+        "level": 8,
+        "rank": 4,
+        "unmapped_faces": 52,
+        "transaction_code": 1,
+        "scope": "Distinct from the earlier CHIMES material rejection; target Case-B crossing remains unverified."
+      },
+      "linked_topology_object": {
+        "sha256": "2e979a9eb41d76cd7be778236d2689a2f16c5159d5894cc767643ad3024a371f",
+        "finding": "The linked object predates 49eaf0c1 and references nbor, not morton_nbor_cell. Defrag immediately precedes the failure. Astra independently verified the link inventory, object relocations and executable disassembly. The stale fallback is the strongest supported root cause; the exact live neighbor identity was not recorded.",
+        "existing_fix": "49eaf0c1"
+      },
+      "log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.chimes-mode4-caseb-crossing-C9uPUefG/run.log",
+        "sha256": "88b9d8b775280c399653ff1cca78d07b64efa23065abfdcd8f36f2e542928e8e"
+      },
+      "link_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.chimes-mode4-caseb-crossing-C9uPUefG/link-inputs.sha256",
+        "sha256": "09ae0200390d1e8cc7d8a71579f58eef711b9231ea5a2b79aee84f05a12e00b5"
+      },
+      "continuation": {
+        "job": 1773039,
+        "status": "submitted",
+        "checkpoint": "output_00003",
+        "scope": "Updated topology object and candidate same-level neighbor fallback; additional fallback necessity has not been established. Preserve the failed run checkpoint until continuation evaluation."
+      }
     }
   },
   "snrt_compact_hdf5_exact_state_and_guard_validation": {
