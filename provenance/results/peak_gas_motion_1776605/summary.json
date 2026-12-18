@@ -1,0 +1,185 @@
+{
+  "qfine": {
+    "dx_kpc": 11.580931884708503,
+    "q_2": {
+      "internal_rms_kms": 0.8651783510156744,
+      "specific_j_kpc_kms": 0.000689080417448045,
+      "rotation_fraction": 3.3811937205874562e-09,
+      "inward_kms": 0.12812765754753383,
+      "homologous_fraction": 0.19372233071500672,
+      "remaining_fraction": 0.8062776681060901,
+      "inward_count": 31,
+      "count": 54
+    },
+    "l_2": {
+      "internal_rms_kms": 0.7964542357309632,
+      "specific_j_kpc_kms": 0.0005845030529308522,
+      "rotation_fraction": 3.0976639252278252e-09,
+      "inward_kms": 0.021542658972480647,
+      "homologous_fraction": 0.2122597072610428,
+      "remaining_fraction": 0.7877402899338366,
+      "inward_count": 7037,
+      "count": 13610
+    },
+    "random_2": {
+      "internal_rms_kms": 0.8027170038659528,
+      "specific_j_kpc_kms": 0.0005881098961908166,
+      "rotation_fraction": 3.118277287224498e-09,
+      "inward_kms": 0.01768287222038336,
+      "homologous_fraction": 0.2014198659314928,
+      "remaining_fraction": 0.7985801162072037,
+      "inward_count": 4189,
+      "count": 8192
+    },
+    "pilot_2": {
+      "internal_rms_kms": 0.6858001627319708,
+      "specific_j_kpc_kms": 0.0007529848148821868,
+      "rotation_fraction": 4.797410531046727e-09,
+      "inward_kms": 0.13872275050981858,
+      "homologous_fraction": 0.4151423658439194,
+      "remaining_fraction": 0.58485763004072,
+      "inward_count": 4,
+      "count": 6,
+      "by_site": {
+        "l_MP": {
+          "internal_rms_kms": 1.2870487449156913,
+          "specific_j_kpc_kms": 0.008305993389813898,
+          "rotation_fraction": 1.9707108949460703e-07,
+          "inward_kms": -1.1571221993741783,
+          "homologous_fraction": 0.8082923348596843,
+          "remaining_fraction": 0.19170746806922617
+        },
+        "l_PP": {
+          "internal_rms_kms": 0.7152132269834947,
+          "specific_j_kpc_kms": 0.000732019175536668,
+          "rotation_fraction": 4.9567585348333284e-09,
+          "inward_kms": 0.44766581828311525,
+          "homologous_fraction": 0.39177506795234923,
+          "remaining_fraction": 0.6082249270908923
+        },
+        "q_MM": {
+          "internal_rms_kms": 0.5779606896924955,
+          "specific_j_kpc_kms": 0.0008718681535597411,
+          "rotation_fraction": 1.076782990184936e-08,
+          "inward_kms": -0.40486281163296944,
+          "homologous_fraction": 0.4907035188319643,
+          "remaining_fraction": 0.5092964704002058
+        },
+        "q_MP": {
+          "internal_rms_kms": 0.6563870984804469,
+          "specific_j_kpc_kms": 0.00045341934918566713,
+          "rotation_fraction": 2.257893023026047e-09,
+          "inward_kms": 0.12808172550049973,
+          "homologous_fraction": 0.038076258528533434,
+          "remaining_fraction": 0.9619237392135737
+        },
+        "q_PM": {
+          "internal_rms_kms": 0.4281604573333822,
+          "specific_j_kpc_kms": 0.0004238995088498578,
+          "rotation_fraction": 4.638062527260125e-09,
+          "inward_kms": 0.1493637755191374,
+          "homologous_fraction": 0.12169632246478104,
+          "remaining_fraction": 0.8783036728971563
+        },
+        "q_PP": {
+          "internal_rms_kms": 0.9304419041338566,
+          "specific_j_kpc_kms": 0.0007739504542277056,
+          "rotation_fraction": 3.2739628521009393e-09,
+          "inward_kms": 0.6161392076230103,
+          "homologous_fraction": 0.43850966373548955,
+          "remaining_fraction": 0.5614903329905476
+        }
+      }
+    },
+    "q_4": {
+      "internal_rms_kms": 1.712893497559387,
+      "specific_j_kpc_kms": 0.007101313450824855,
+      "rotation_fraction": 2.3390394719026466e-08,
+      "inward_kms": 0.2534826483729812,
+      "homologous_fraction": 0.19396300463212512,
+      "remaining_fraction": 0.8060369846636617,
+      "inward_count": 31,
+      "count": 54
+    },
+    "l_4": {
+      "internal_rms_kms": 1.5802814071735773,
+      "specific_j_kpc_kms": 0.005910354746176637,
+      "rotation_fraction": 2.0804253743919967e-08,
+      "inward_kms": 0.04291811914482638,
+      "homologous_fraction": 0.21170184941358342,
+      "remaining_fraction": 0.7882980323260914,
+      "inward_count": 7033,
+      "count": 13610
+    },
+    "random_4": {
+      "internal_rms_kms": 1.5923565797191954,
+      "specific_j_kpc_kms": 0.0059723337960785475,
+      "rotation_fraction": 2.0652991444239737e-08,
+      "inward_kms": 0.0337124912185565,
+      "homologous_fraction": 0.20135091708527073,
+      "remaining_fraction": 0.7986490554634185,
+      "inward_count": 4189,
+      "count": 8192
+    },
+    "pilot_4": {
+      "internal_rms_kms": 1.3594742913656068,
+      "specific_j_kpc_kms": 0.006095486780352025,
+      "rotation_fraction": 3.1655157585586284e-08,
+      "inward_kms": 0.2738588797516396,
+      "homologous_fraction": 0.4143927731452217,
+      "remaining_fraction": 0.5856072048192318,
+      "inward_count": 4,
+      "count": 6,
+      "by_site": {
+        "l_MP": {
+          "internal_rms_kms": 2.582298525887948,
+          "specific_j_kpc_kms": 0.07770378749059181,
+          "rotation_fraction": 1.089916999951809e-06,
+          "inward_kms": -2.3096368376161114,
+          "homologous_fraction": 0.799971473876669,
+          "remaining_fraction": 0.2000274362063322
+        },
+        "l_PP": {
+          "internal_rms_kms": 1.4164382703294232,
+          "specific_j_kpc_kms": 0.005692297626791923,
+          "rotation_fraction": 1.943944625037256e-08,
+          "inward_kms": 0.8866552522260797,
+          "homologous_fraction": 0.391844971051508,
+          "remaining_fraction": 0.6081550095090461
+        },
+        "q_MM": {
+          "internal_rms_kms": 1.146410427737772,
+          "specific_j_kpc_kms": 0.006498675933912126,
+          "rotation_fraction": 3.867866703031863e-08,
+          "inward_kms": -0.8017222751041923,
+          "homologous_fraction": 0.48906619523507167,
+          "remaining_fraction": 0.5109337660862611
+        },
+        "q_MP": {
+          "internal_rms_kms": 1.3025103124017903,
+          "specific_j_kpc_kms": 0.004837884762166432,
+          "rotation_fraction": 1.66054484332589e-08,
+          "inward_kms": 0.25368099141444267,
+          "homologous_fraction": 0.03793267863577601,
+          "remaining_fraction": 0.9620673047587763
+        },
+        "q_PM": {
+          "internal_rms_kms": 0.8510039778140256,
+          "specific_j_kpc_kms": 0.005317953346086064,
+          "rotation_fraction": 4.700350874898371e-08,
+          "inward_kms": 0.29403676808883655,
+          "homologous_fraction": 0.11938234376807452,
+          "remaining_fraction": 0.8806176092284169
+        },
+        "q_PP": {
+          "internal_rms_kms": 1.8379490901501496,
+          "specific_j_kpc_kms": 0.008314275379911503,
+          "rotation_fraction": 2.4631648140853938e-08,
+          "inward_kms": 1.2149115633317742,
+          "homologous_fraction": 0.43694057523893537,
+          "remaining_fraction": 0.5630594001294174
+        }
+      }
+    }
+  }
+}
