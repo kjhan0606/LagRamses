@@ -1,0 +1,29 @@
+{
+  "l": {
+    "scale_factor": 0.01000222816632185,
+    "gas_fraction_code": 0.156513330720904,
+    "physical_years_table": 5733.513060524192,
+    "physical_years_continuous": 5753.131183029709,
+    "relative_clock_difference": -0.0034099904697784122,
+    "gas_specific_energy_kms2": 1238.8204425125496,
+    "bulk_speed_kms": 5.426249083955374e-05
+  },
+  "q": {
+    "scale_factor": 0.01000222816632185,
+    "gas_fraction_code": 1.00000002426295,
+    "physical_years_table": 14492.437019867199,
+    "physical_years_continuous": 14542.025053768297,
+    "relative_clock_difference": -0.0034099813277551627,
+    "gas_specific_energy_kms2": 3.666541428636685,
+    "bulk_speed_kms": 5.058853615787426e-06
+  },
+  "n": {
+    "scale_factor": 0.01000222816632185,
+    "gas_fraction_code": 1.00000002426295,
+    "physical_years_table": 14492.437019867199,
+    "physical_years_continuous": 14542.025053768297,
+    "relative_clock_difference": -0.0034099813277551627,
+    "gas_specific_energy_kms2": 3.6555079326521387,
+    "bulk_speed_kms": 5.058892338723117e-06
+  }
+}
