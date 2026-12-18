@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=24G
+#SBATCH --mem=4G
 #SBATCH --time=00:15:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_predictor_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_predictor_%j.err
@@ -34,23 +34,32 @@ flags,link=map(shlex.split,(ref/"build.log").read_text().splitlines()[:2])
 def run(cmd):
     print(shlex.join(cmd),flush=True)
     subprocess.run(cmd,check=True)
-idx,=[i for i,x in enumerate(link) if Path(x).name=="umuscl.kjhan.o"]
+idx,=[i for i,x in enumerate(link) if Path(x).name=="godunov_fine.kjhan.o"]
 assert Path(link[idx]).is_absolute() and link.count("instrumented.o")==1
 link[link.index("instrumented.o")]=str(ref/"instrumented.o")
 src=Path("umuscl.kjhan.f90").read_text()
-assert src.count("dtxhalf = dt*half")==1 and src.count("*dtxhalf")==3
-compile_cmd=flags[:flags.index("-c")]+["-c","umuscl.kjhan.f90","-o","umuscl.kjhan.o"]
-run(compile_cmd)
-for name,obj in [("reference",link[idx]),("control","umuscl.kjhan.o")]:
+assert src.count("*dtxhalf")==3
+decl=src[src.index("subroutine unsplit("):src.index("#ifndef _OPENMP",src.index("subroutine unsplit("))]
+assert decl.count("::gravin")==1
+decl=decl.replace("subroutine unsplit(","subroutine peak_unsplit(").replace("::gravin","::gravin,zero_accel")
+Path("wrapper.f90").write_text(decl+"""
+  logical,save::first=.true.
+  zero_accel=0.0_dp
+  if(first)then
+     write(*,'(A)') 'PEAK_ZERO_PREDICTOR'
+     first=.false.
+  end if
+  call unsplit(uin,zero_accel,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
+end subroutine peak_unsplit
+""")
+run(flags[:flags.index("-c")]+["-c","wrapper.f90","-o","wrapper.o"])
+run(["objcopy","--redefine-sym","unsplit_=peak_unsplit_",link[idx],"caller.o"])
+for name,obj in [("reference",link[idx]),("caller","caller.o")]:
     run(["objcopy","-O","binary","--only-section=.text",obj,name+".text"])
-assert Path("control.text").stat().st_size>0
-run(["cmp","reference.text","control.text"])
-Path("original.f90").write_text(src)
-Path("umuscl.kjhan.f90").write_text(src.replace("dtxhalf = dt*half","dtxhalf = 0.0_dp"))
-run(compile_cmd)
-run(["objcopy","-O","binary","--only-section=.text","umuscl.kjhan.o","modified.text"])
-assert Path("modified.text").read_bytes()!=Path("control.text").read_bytes()
-link[idx]="umuscl.kjhan.o"
+assert Path("caller.text").stat().st_size>0
+run(["cmp","reference.text","caller.text"])
+assert b" U peak_unsplit_" in subprocess.check_output(["nm","caller.o"])
+link[idx:idx+1]=["caller.o","wrapper.o"]
 run(link)
 PY
 sha256sum job.sbatch revision.txt compiler.txt build.log *.text *.f90 *.o ramses_final3d "$ref/artifacts.sha256" > artifacts.sha256
