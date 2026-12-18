@@ -1,0 +1,29 @@
+{
+  "extra_iterations": [
+    109,
+    97
+  ],
+  "original_residual": [
+    9.884808152777826e-10,
+    9.860816931065182e-10
+  ],
+  "tight_residual": [
+    9.802576710799727e-11,
+    9.92240057780239e-11
+  ],
+  "balance": 3.3378369319678687e-15,
+  "level14": {
+    "cells": 30114000,
+    "relative_l2": 4.520731987116054e-09,
+    "centred_relative_l2": 1.4469221839883749e-07,
+    "tight_rms_code": 7.415445287514412e-07,
+    "tight_centred_rms_code": 2.3168579384487437e-08
+  },
+  "sphere_1458_pc": {
+    "cells": 17592,
+    "relative_l2": 6.556937644151196e-09,
+    "centred_relative_l2": 9.200751276965339e-07,
+    "tight_rms_code": 7.417219009013212e-07,
+    "tight_centred_rms_code": 1.9388222880689483e-09
+  }
+}
