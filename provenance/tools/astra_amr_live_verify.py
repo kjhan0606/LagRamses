@@ -1,11 +1,14 @@
 """Check the paired *actual* update of one deliberately diffusive remote face."""
 import json
+import re
 from pathlib import Path
 import numpy as np
 
 rows = {}
 for rank in range(1, 9):
-    for line in Path(f'live.{rank:03}').read_text().splitlines():
+    # Intel list-directed output wraps long records onto continuation lines.
+    text = Path(f'live.{rank:03}').read_text().strip()
+    for line in re.split(r'\n[ \t]*(?=[a-z])',text):
         name, *values = line.split()
         n = 2 if name in ('old', 'new', 'minimum') else int(name in ('counts','local','kick','delta','scale'))
         key = (rank,name,*map(int,values[:n]))
