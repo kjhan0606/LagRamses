@@ -24,7 +24,7 @@ echo "$revision" > revision.txt
 cp "$0" job.sbatch
 sha256sum provenance/tools/*.py provenance/results/*/* > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-/home/kjhan/miniconda3/bin/python -IsB provenance/tools/ddo154_error_swap.py > report.txt
+/home/kjhan/miniconda3/bin/python -IsB provenance/tools/ddo154_error_swap.py
 sha256sum --strict --status -c inputs.sha256
-sha256sum revision.txt job.sbatch inputs.sha256 swap.csv report.txt > artifacts.sha256
-echo PILOT_ALGEBRAIC_COMPLETE > COMPLETE
+sha256sum revision.txt job.sbatch inputs.sha256 swap.csv > artifacts.sha256
+echo DDO154_ERROR_SWAP_COMPLETE > COMPLETE
