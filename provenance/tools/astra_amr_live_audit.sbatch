@@ -18,7 +18,7 @@ mkdir "$out";cd "$out"
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 (cd "$src";sha256sum --strict --status -c inputs.sha256)
-test -z "$(find "$src" -maxdepth 1 \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
+test -z "$(find "$src" -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
 test "$(du -sb "$src"|cut -f1)" -lt 8589934592
 cp "$src"/{live.???,summary.json,base_summary.json,tree_summary.json,run.log,inputs.sha256,output_policy.txt,effective.nml} .
 grep -Fq 'Run completed' run.log
