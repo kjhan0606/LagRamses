@@ -1,4 +1,4 @@
-"""Audit both branches of the nine-step compact L13 zoom."""
+"""Audit both branches of the compact L13 zoom."""
 from pathlib import Path
 import json
 import re
@@ -15,7 +15,9 @@ for level in range(8, 14):
     for field in (13, 14):
         assert f'Reading file ic{level}/ic_pvar_000{field}' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*', r'RAR_GLOBAL_INVENTORY_V\1', log)
-steps = np.arange(9)
+count=int(sys.argv[2]) if len(sys.argv)>2 else 9
+assert count in (9,161)
+steps = np.arange(count)
 end = records(log, 'RAR_QUMOND_EVOLVE_END_V1', 5)
 np.testing.assert_array_equal(end[:, 0], steps)
 np.testing.assert_allclose(end[:, 3], .0425, atol=1e-12, rtol=0)
@@ -48,10 +50,17 @@ heat = records(log, 'RAR_GLOBAL_INVENTORY_V2after_cooling', 36)
 assert np.isfinite(heat).all() and np.all(heat[:, 4] == 19)
 for step in steps:
     np.testing.assert_array_equal(np.sort(heat[heat[:, 0] == step, 3]), np.arange(8, 14))
-np.testing.assert_allclose(inv[:, 1], reference['aexp'], rtol=0, atol=1e-11)
-dump = check_dump(Path('output_00001/data_00001.h5'), inv[7, [3, 7, 20, 21]], inv[7, 1], inv[7, 22],finest=13)
-np.testing.assert_allclose(dump['rms'], last[7, 9], atol=0, rtol=1e-7)
-print(json.dumps({'steps':9,'checkpoint_step':8,'aexp':inv[:,1].tolist(),
+np.testing.assert_allclose(inv[:9, 1], reference['aexp'], rtol=0, atol=1e-11)
+if count==161:
+    prefix=json.loads(Path('prefix.json').read_text())
+    assert prefix['model']==model and prefix['steps']==9
+    np.testing.assert_allclose(last[:9,9],prefix['rms_force'],atol=0,rtol=1e-7)
+    np.testing.assert_allclose(inv[:9,3],prefix['gas_mass'],atol=0,rtol=1e-10)
+    assert np.all(np.diff(inv[:,1])>0)
+    assert 'FFTW3 CPU direct Poisson solver enabled' in log
+dump = check_dump(Path('output_00001/data_00001.h5'), inv[-2, [3, 7, 20, 21]], inv[-2, 1], inv[-2, 22],step=count-1,finest=13)
+np.testing.assert_allclose(dump['rms'], last[-2, 9], atol=0, rtol=1e-7)
+print(json.dumps({'steps':count,'checkpoint_step':count-1,'aexp':inv[:,1].tolist(),
   'gas_mass':inv[:,3].tolist(),'leaves':inv[:,22].tolist(),'rms_force':last[:,9].tolist(),
-  'q_reference_checkpoint_rms_force':reference['checkpoint']['rms'],
+  'q_reference_checkpoint_rms_force':reference['checkpoint']['rms'] if count==9 else None,
   'model':model,'checkpoint':dump,'max_residual':np.max(abs(pub[:,5:7])),'iterations':pub[:,3:5].tolist()},indent=2,allow_nan=False))

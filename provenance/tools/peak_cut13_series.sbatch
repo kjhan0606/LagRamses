@@ -35,7 +35,21 @@ audit=$base/analysis/peak_cut13_reaudit_$3
 gate=$audit/$model
 (cd "$gate";grep -Fxq "CUT13_STEP_VERIFIED $model" COMPLETE;sha256sum --strict --status -c full.sha256)
 cp "$gate/summary.json" baseline.json
-sed -e 's/^ nstepmax=1$/ nstepmax=9/' -e 's/^ foutput=1000000000$/ foutput=8/' "$gate/effective.nml" | cmp - effective.nml
+count=${4:-9}
+case $count in
+    9) marker=CUT13_SERIES_VERIFIED ;;
+    161)
+        marker=CUT13_EXTENDED_VERIFIED
+        prefix=$base/runs/peak_cut13_series_1778153
+        if [[ $model == n ]];then prefix=$base/runs/peak_cut13_series_1778154;fi
+        (cd "$prefix";grep -Fxq "CUT13_SERIES_VERIFIED $model" COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+        cmp "$prefix/ramses_final3d" "$build/source/bin/ramses_final3d"
+        cp "$prefix/summary.json" prefix.json
+        sed -e 's/^ nstepmax=9$/ nstepmax=161/' -e 's/^ foutput=8$/ foutput=160/' "$prefix/effective.nml" | cmp - effective.nml ;;
+    *) exit 2 ;;
+esac
+dump=$((count-1))
+sed -e "s/^ nstepmax=1$/ nstepmax=$count/" -e "s/^ foutput=1000000000$/ foutput=$dump/" "$gate/effective.nml" | cmp - effective.nml
 ref=$base/runs/peak_dual_series_1776625
 check=$base/analysis/peak_cut13_inputs_1778097
 (cd "$check";grep -Fxq CUT13_INPUTS_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
@@ -44,15 +58,16 @@ grep -Fxq GITHASH=458ee76b677dd8be276a1ee22f3b94fcb86e84bd "$build/build_options
 git -C "$repo" show "$rev:provenance/tools/peak_cut13_deck.py" > deck.py
 git -C "$repo" show "$rev:provenance/tools/peak_cut13_series.py" > audit.py
 git -C "$repo" show "$rev:provenance/tools/peak_dual_series.py" > peak_dual_series.py
-/home/kjhan/miniconda3/bin/python -IsB deck.py "$model" 9 "$ref/effective.nml" | cmp - effective.nml
+/home/kjhan/miniconda3/bin/python -IsB deck.py "$model" "$count" "$ref/effective.nml" | cmp - effective.nml
 sha256sum --strict --status -c approved.sha256
 cp "$build/source/bin/ramses_final3d" .
 cmp ramses_final3d "$ref/ramses_final3d"
 cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,masks.json} .
 cp "$ref/summary.json" reference.json
 for name in ic{8..13} ssp;do ln -s "$prior/$name" .;done
-echo "From z=99, nine L13 hydro steps $model. $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=8 fbackup=1e9 one step-8 dump a=0.01007596192292711 estimated 4-6 GiB no backups. Budget 16 GiB free=$free" > output_policy.txt
+echo "From z=99, $count L13 hydro steps $model. $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=$dump fbackup=1e9 one step-$dump dump estimated 4-6 GiB no backups. Budget 16 GiB free=$free" > output_policy.txt
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt reference.json masks.json baseline.json ramses_final3d *.py ic*/ic_* ssp/* "$build/artifacts.sha256" "$prior/artifacts.sha256" "$check/artifacts.sha256" "$audit/artifacts.sha256" > inputs.sha256
+if [[ $count == 161 ]];then sha256sum prefix.json "$prefix/artifacts.sha256" >> inputs.sha256;fi
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE
 py=/home/kjhan/miniconda3/bin/python
@@ -83,9 +98,9 @@ outputs=(output_[0-9]*); backups=(backup_[0-9]*)
 test "${#outputs[@]}" = 1
 test -f output_00001/COMPLETE
 test "${#backups[@]}" = 0
-env -u LD_LIBRARY_PATH "$py" -sB audit.py "$model" > summary.json
+env -u LD_LIBRARY_PATH "$py" -sB audit.py "$model" "$count" > summary.json
 sha256sum --strict --status -c inputs.sha256
 test "$(du -sb .|cut -f1)" -lt 17179869184
 sha256sum rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > full.sha256
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt inputs.sha256 timing.txt full.sha256 summary.json > artifacts.sha256
-echo "CUT13_SERIES_VERIFIED $model" > COMPLETE
+echo "$marker $model" > COMPLETE
