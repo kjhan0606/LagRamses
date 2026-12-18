@@ -1,0 +1,5 @@
+Provisional fixed-grid baryon-only QUMOND parent target, using the verified old-state-work replay.
+LLF slope zero, cooling and enrichment enabled; sinks and AGN disabled on this unresolved parent.
+effective_namelist=/gpfs/kjhan/RAR_QUMOND/runs/qumond_split_old_work_target_1778870/effective.nml nrestart=2 nstepmax=930; timestep cap=0.0425.
+noutput=1 aout=0.05 (z=19) tout=1e100 foutput=fbackup=1e9; one target snapshot, no backups.
+Estimated snapshot 4-6 GiB, budget_bytes=10737418240 free_bytes=181525165375488. No validated restart from this diagnostic output.
