@@ -9,6 +9,7 @@
 set -Eeuo pipefail
 umask 077
 module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
