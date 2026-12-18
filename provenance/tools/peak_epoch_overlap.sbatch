@@ -22,6 +22,12 @@ case "$2" in
         grep -Fxq Q100_EPOCH_VERIFIED q/COMPLETE
         grep -Fxq LCDM100_LIMITED_HALF_VERIFIED l/COMPLETE
         rates=peak_zoom_apertures_1774990;;
+    matched)
+        ln -s "$base/runs/peak_qfixed_target_1780480" q
+        ln -s "$base/runs/peak_limit_quarter_1780750" l
+        grep -Fxq Q_FIXED_TARGET_VERIFIED q/COMPLETE
+        grep -Fxq LCDM100_LIMITED_QUARTER_VERIFIED l/COMPLETE
+        rates=peak_zoom_apertures_1774990;;
     reference)
         ln -s "$base/runs/peak_reference_epoch_1781089" q
         ln -s "$base/runs/peak_reference_epoch_1781090" l
