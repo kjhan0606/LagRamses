@@ -1,0 +1,34 @@
+{
+  "mode": "parent",
+  "aexp": 0.020007157295233967,
+  "restriction_error": 0.0,
+  "poisson_residuals": [
+    1.271585863499583e-12,
+    1.1571423676756663e-12
+  ],
+  "box": {
+    "native_rms_ms2": 1.8568133510271646e-11,
+    "coarse_rms_ms2": 1.856813351027156e-11,
+    "relative_difference": 1.401442253504049e-14,
+    "cosine": 1.0000000000000002
+  },
+  "center": [
+    210,
+    232,
+    191
+  ],
+  "2": {
+    "native_rms_ms2": 3.9767310474906734e-13,
+    "coarse_rms_ms2": 3.976731047490388e-13,
+    "relative_difference": 3.5172369419286227e-13,
+    "cosine": 0.9999999999999999,
+    "coarse_q_over_n": 6.33861245102105
+  },
+  "4": {
+    "native_rms_ms2": 7.877882312070575e-13,
+    "coarse_rms_ms2": 7.87788231207073e-13,
+    "relative_difference": 1.691552912488613e-13,
+    "cosine": 1.0000000000000002,
+    "coarse_q_over_n": 6.342007952016952
+  }
+}
