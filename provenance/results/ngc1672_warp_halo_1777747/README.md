@@ -33,7 +33,7 @@ It does not bound mesh error or observational systematics. Other warp
 profiles, gas assumptions and halo shapes might match more closely.
 The equivalent speeds assume circular projection and omit pressure,
 streaming and beam convolution. The calculation is not a velocity-field
-fit or a detection. The author's kinematic exposure is documented in
+fit or a detection. The computational analyst's kinematic exposure is documented in
 [the exposure record](../../NGC1672_KINEMATIC_EXPOSURE_2026-12-18.md).
 
 Job 1777741 stopped at the baseline regression because its comparison
