@@ -20,6 +20,10 @@ out=$base/runs/peak_eint_replay_$SLURM_JOB_ID
 cd "$out";mkdir claimed
 mode=${3:-baseline}
 case "$mode" in
+    stencil)
+        test "$slope" = 1
+        build=$base/builds/peak_stencil_1780151; marker=STENCIL_BUILD_VERIFIED
+        ;;
     baseline) build=$base/builds/peak_eint_stage_1779808; marker=EINT_STAGE_BUILD_VERIFIED ;;
     no_predictor|work_shadow|coupled)
         test "$slope" = 1
@@ -39,18 +43,25 @@ case "$mode" in
     *) exit 1 ;;
 esac
 (cd "$build";grep -Fxq "$marker" COMPLETE;sha256sum --strict --status -c artifacts.sha256)
+steps=2
+if [[ "$mode" == stencil ]];then
+    steps=10
+    ln -s "$base/runs/peak_parent_lepoch_1780046" ref
+    (cd ref;sha256sum --strict --status -c inputs.sha256)
+else
 ln -s "$base/runs/peak_parent_lepoch_1774585" ref
 (cd ref;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-cmp effective.nml <(sed -e "s/^ slope_type=1$/ slope_type=$slope/" -e 's/^ nstepmax=64$/ nstepmax=2/;s/^ aout=.*/ aout=1.1/' ref/effective.nml)
+fi
+cmp effective.nml <(sed -e "s/^ slope_type=1$/ slope_type=$slope/" -e "s/^ nstepmax=64$/ nstepmax=$steps/;s/^ aout=.*/ aout=1.1/" ref/effective.nml)
 ln -s ref/{ic8,ssp} .
 cp "$build/ramses_final3d" .
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 git -C "$repo" show "$rev:provenance/tools/peak_eint_replay.py" > probe.py
+if [[ "$mode" == stencil ]]; then git -C "$repo" show "$rev:provenance/tools/peak_stencil_check.py" > stencil.py; fi
 budget=1073741824
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 2147483648
-steps=2
 target=1.1
 
 for field in "slope_type=$slope" cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.false. rt=.false. \
@@ -63,7 +74,7 @@ for field in "slope_type=$slope" cosmo=.true. hydro=.true. pic=.true. poisson=.t
     grep -Fxq "$field" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 test "$(grep -c '^ initfile(' effective.nml)" = 1
-echo "Two fixed L8 LCDM steps in 100 Mpc/h. Cooling and stellar channels active, no unresolved AGN, dust or RT. $out/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 no snapshots or backups. Budget=$budget free=$free." | tee output_policy.txt
+echo "$steps fixed L8 LCDM steps in 100 Mpc/h. Cooling and stellar channels active, no unresolved AGN, dust or RT. $out/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 no snapshots or backups. Budget=$budget free=$free." | tee output_policy.txt
 for name in peak_parent_lstep lcdm_g434_metal_pair; do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
@@ -87,6 +98,14 @@ done
 test -z "$(find . -maxdepth 1 -type d -name 'backup_*' -print -quit)"
 test -z "$(find . -maxdepth 1 -type d -name 'output_*' -print -quit)"
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
+if [[ "$mode" == stencil ]];then
+    /home/kjhan/miniconda3/bin/python -IsB stencil.py > probe.json
+    sha256sum --strict --status -c inputs.sha256
+    test "$(du -sb .|cut -f1)" -lt "$budget"
+    sha256sum inputs.sha256 effective.nml revision.txt stencil.py probe.json timing.txt rank_*.log > artifacts.sha256
+    echo STENCIL_REPLAY_VERIFIED > COMPLETE
+    exit 0
+fi
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB peak_parent_lstep.py > summary.json
 /home/kjhan/miniconda3/bin/python -IsB probe.py "$slope" "$mode" > probe.json
 sha256sum --strict --status -c inputs.sha256
