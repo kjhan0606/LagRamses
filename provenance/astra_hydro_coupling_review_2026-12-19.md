@@ -122,3 +122,37 @@ Nonnegative passive densities alone do not prove valid composition
 fractions or sums. A passing positivity check also does not establish
 thermal accuracy, since halving the high-order flux weight is diffusive.
 The wrapper does not establish AMR compatibility.
+
+## Review of the 2:1 adaptive interface candidate
+
+Astra 6.3 reviewed the isolated interface test 1780560, the shadow
+probe and the Godunov accumulation path. If a coarse step has duration
+T and a fine step has duration t, the existing fine-flux normalization
+and division by eight give the coarse contribution a weight t/(4T)
+per subface. The signs and geometric weights in the isolated example
+are consistent with the existing 2:1 discretization.
+
+The directional positivity argument additionally requires admissible
+receiving states, a common face flux, a valid wave-speed bound and the
+same coarse reference state and physical flux throughout the coarse
+step. The fine state can change between fine steps. The four subfaces
+and all fine substeps must cover the coarse interval, and all remaining
+faces need compatible positivity budgets. Nonnegative passive densities
+alone do not establish correct species sums or fraction limits.
+
+The current shadow probe computes a candidate but does not insert the
+limited flux into the evolution. It is restricted to the first coarse
+step with synchronized coarse and fine time steps. The offline balance
+in 1780560 reuses the same arrays on both sides and does not test the
+actual MPI reverse exchange or production accumulation. Those results
+therefore do not validate adaptive evolution or subcycling.
+
+The recommended next integrated test is one CPU MPI coarse step on the
+actual zoom initial conditions. Apply one shared limited face flux to
+both receiving cells, verify coarse and fine source states and their
+ownership, and compare the actual 18-component updates after reverse
+exchange against an independent face ledger. Check raw density, internal
+energy and passive minima before cooling and floors, record whether the
+limiter actually activated, and include the physical subcycling pattern
+before treating the scheme as zoom-ready. The force solver, thermal
+accuracy and longer-term QUMOND evolution still need separate checks.
