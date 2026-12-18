@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import h5py
 import numpy as np
-from peak_cut13_compare import read, physical_units
+from peak_cut13_compare import read, physical_units, M_PER_KPC
 
 centres=(np.indices((7,)*3).reshape(3,-1).T-3)*16
 j=np.indices((16,)*3).reshape(3,-1).T-8
@@ -41,7 +41,11 @@ for b in models:
             np.testing.assert_allclose(a,epoch,rtol=1e-10,atol=0)
             u=physical_units(file,a,attr('boxlen_ini'),attr('h0'),attr('omega_m'))
             dx=u.box_kpc*1000/16384
-            np.testing.assert_allclose(dx,1.e6*a*attr('boxlen_ini')/(attr('h0')/100)/16384,rtol=.001)
+            # Check the actual patch's cgs scales independently of the SI parsec.
+            mpc_cm=3.08e24  # patch/cuRamses/units.f90
+            np.testing.assert_allclose(u.box_kpc*M_PER_KPC*100,
+                a*attr('boxlen_ini')*mpc_cm/(attr('h0')/100),rtol=1e-12,atol=0)
+            np.testing.assert_allclose(u.time_seconds,a*a*mpc_cm/(attr('h0')*1e5),rtol=1e-12,atol=0)
         units[b+str(level)]=dx
         g=read(b,level,expected_epoch=epoch)
         if early and b=='l':
