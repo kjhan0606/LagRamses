@@ -51,7 +51,7 @@ cmp "$l/output_00001/info_00001.txt" l.info
 cmp "$q/output_00001/info_00001.txt" q.info
 ln -s "$l/output_00001/data_00001.h5" data.h5
 ln -s "$q/output_00001/data_00001.h5" q.h5
-git -C "$repo" archive "$1" provenance/tools/{peak_torque,peak_epoch_sites,peak_uniform_force,peak_lcdm_tidal,peak_l13_matter,lcdm_g434_trace_density,lcdm_g434_music_replay,g434_matched_density,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
+git -C "$repo" archive "$1" provenance/tools/{peak_torque,peak_fixed_source,peak_epoch_sites,peak_uniform_force,peak_lcdm_tidal,peak_l13_matter,lcdm_g434_trace_density,lcdm_g434_music_replay,g434_matched_density,lcdm_g434_mode_pairs,rar_zoom_source,analyze_qumond_spherical_reference,lcdm_g205_spatial_refinement_z49,ramses_snapshot_units}.py | tar -xf -
 sha256sum provenance/tools/*.py *.info l.json q.json q.tsv pilot.tsv *.h5 sites.npz clock.txt > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB provenance/tools/peak_torque.py > summary.json
@@ -60,5 +60,5 @@ if [[ $mode == baseline ]];then
 cmp groups.tsv <(git -C "$repo" show "$rev:provenance/results/peak_epoch_sites_1776276/groups.tsv")
 fi
 sha256sum --strict --status -c inputs.sha256
-sha256sum mode.txt job.sbatch revision.txt inputs.sha256 support.tsv groups.tsv torque.json torque_*.npz summary.json sites.tsv > artifacts.sha256
+sha256sum mode.txt job.sbatch revision.txt inputs.sha256 support.tsv groups.tsv cross.tsv residuals.txt torque.json torque_*.npz summary.json sites.tsv > artifacts.sha256
 echo GAS_TORQUE_VERIFIED > COMPLETE

@@ -47,7 +47,7 @@ def validate():
             np.testing.assert_allclose(actual,expected,atol=1e-13)
 
 validate()
-state=runpy.run_path(str(Path(__file__).with_name('peak_epoch_sites.py')))
+state=runpy.run_path(str(Path(__file__).with_name('peak_fixed_source.py')))
 sites=state['sites']
 coords=np.vstack(list(sites.values()))
 units=state['unit']*float(next(line.split('=')[1] for line in Path('l.info').read_text().splitlines()
@@ -59,7 +59,7 @@ for s in (1,2):
         rho,_=snapshot_density(Path(file))
         rho+=1.  # snapshot_density returns the contrast.
         assert rho.min()>0 and abs(rho.mean()-1)<1e-12
-        for key in (model,model+'b'):
+        for key in (model,model+'b','ql' if model=='l' else 'lq'):
             fields[key]=torque(rho,state[key],s,coords)*units
         del rho
     assert all(np.isfinite(v).all() for v in fields.values())
@@ -68,7 +68,19 @@ for s in (1,2):
     for sample,xyz in sites.items():
         sl=slice(start,start+len(xyz))
         start+=len(xyz)
-        for first,second in [('q','qb'),('l','lb'),('q','l')]:
+        l,ql,lq,q=(fields[k][sl] for k in ('l','ql','lq','q'))
+        gap=q-l
+        gravity=((ql-l)+(q-lq))*.5
+        gas=((lq-l)+(q-ql))*.5
+        np.testing.assert_allclose(gravity+gas,gap,atol=1e-12,rtol=1e-10)
+        norm=np.linalg.norm(gap)
+        out[f'{sample}_{s}_split']=dict(
+            gravity_share=np.vdot(gravity,gap)/norm**2,
+            gas_share=np.vdot(gas,gap)/norm**2,
+            gravity_at_l_gas=np.vdot(ql-l,gap)/norm**2,
+            gravity_at_q_gas=np.vdot(q-lq,gap)/norm**2,
+            interaction_over_gap=np.linalg.norm((ql-l)-(q-lq))/norm)
+        for first,second in [('q','qb'),('l','lb'),('q','l'),('ql','l'),('q','lq')]:
             a,b=fields[first][sl],fields[second][sl]
             u,v=[np.linalg.norm(x,axis=1) for x in (a,b)]
             assert min(u.min(),v.min())>0
