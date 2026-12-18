@@ -1,0 +1,5 @@
+CMB redshift, distance p16/50/84 Mpc 0.004719234322126731 [16.41799016225487, 20.865539093416096, 25.11405022050515]
+constant_sfr_broad log10 M200c [11.19, 11.31, 11.43] abundance extrapolation 0.0
+fraction outside R200 0.0
+broad_formed_mass log10 M200c [11.030000000000001, 11.15, 11.26] abundance extrapolation 0.0
+fraction outside R200 0.0
