@@ -1,0 +1,43 @@
+{
+  "a": 0.010075961922927115,
+  "units": "signed background-subtracted aperture monopoles",
+  "criterion": "absolute log10 ratio of positive gas monopoles",
+  "radii": {
+    "8": {
+      "radius_kpc": 0.7290455296848953,
+      "common": 343,
+      "both_positive": 304,
+      "gas_sign_disagreement": 39,
+      "log10_lcdm_over_qumond_p10_p50_p90": [
+        1.3924490113278893,
+        1.9814627927142567,
+        2.258857930687255
+      ],
+      "minimum_abs_log_difference_dex": 0.3592772311237399,
+      "counts_within_dex": {
+        "0.1": 0,
+        "0.3": 0,
+        "0.5": 3,
+        "1.0": 8
+      }
+    },
+    "16": {
+      "radius_kpc": 1.4580910593697907,
+      "common": 343,
+      "both_positive": 326,
+      "gas_sign_disagreement": 17,
+      "log10_lcdm_over_qumond_p10_p50_p90": [
+        1.4051845717892215,
+        1.9523695016450267,
+        2.2006348662775244
+      ],
+      "minimum_abs_log_difference_dex": 0.16274977916275166,
+      "counts_within_dex": {
+        "0.1": 0,
+        "0.3": 2,
+        "0.5": 2,
+        "1.0": 12
+      }
+    }
+  }
+}
