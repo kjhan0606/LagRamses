@@ -23,11 +23,14 @@ module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export I_MPI_FABRICS=shm:ofi I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so OMP_NUM_THREADS=1
 mpiicx -O2 -Wall -Wextra probe.c -o probe
-srun --mpi=pmi2 --ntasks=8 --cpu-bind=cores ./probe > placement.txt
-test "$(wc -l < placement.txt)" -eq 8
-awk '$1 !~ /^rank=[0-7]$/ || $2 != "size=8" || $4 != "sum=36" {exit 1}' placement.txt
+srun --mpi=pmi2 --ntasks="${SLURM_NTASKS:?}" --cpu-bind=cores ./probe > placement.txt
+test "$(wc -l < placement.txt)" -eq "$SLURM_NTASKS"
+awk -v count="$SLURM_NTASKS" 'BEGIN {expected=count*(count+1)/2}
+    $1 !~ /^rank=[0-9]+$/ || $2 != "size="count || $4 != "sum="expected {exit 1}
+    {split($1,a,"="); if (a[2] < 0 || a[2] >= count || seen[a[2]]++) exit 1}
+    END {if (NR != count) exit 1}' placement.txt
 awk '{print $1}' placement.txt | sort -u > ranks.txt
-test "$(wc -l < ranks.txt)" -eq 8
+test "$(wc -l < ranks.txt)" -eq "$SLURM_NTASKS"
 printf '%s\n' "allocated_nodes=${SLURM_JOB_NUM_NODES:?}" 'No simulation, snapshots, or backups.' > output_policy.txt
 sha256sum job.sbatch revision.txt probe.c placement.txt ranks.txt output_policy.txt > artifacts.sha256
 sha256sum --strict --status -c artifacts.sha256
