@@ -1,0 +1,120 @@
+{
+  "epoch": 0.01007596192292711,
+  "units": "m/s^2",
+  "inner_pc": {
+    "365": {
+      "full": {
+        "L13": {
+          "signed_projection": 6.798647749020978e-07,
+          "response_over_total": 2.8467754737218236e-05,
+          "cosine": 0.023881924696128376,
+          "perpendicular_over_total": 2.8459635339657078e-05
+        },
+        "L14": {
+          "signed_projection": 5.667695592078684e-07,
+          "response_over_total": 2.846074215206694e-05,
+          "cosine": 0.019914082218221676,
+          "perpendicular_over_total": 2.845509824465899e-05
+        },
+        "total_shift_over_response": 4801.525208622622,
+        "response_shift_over_response": 0.0005216456379401712,
+        "response_rms": 2.5257888406941637e-17,
+        "total_rms": 8.87464152269385e-13
+      },
+      "centred": {
+        "L13": {
+          "signed_projection": -2.7902743478154363e-08,
+          "response_over_total": 1.3446341927839025e-06,
+          "cosine": -0.02075117799911447,
+          "perpendicular_over_total": 1.3443446542126052e-06
+        },
+        "L14": {
+          "signed_projection": -3.1332625076117083e-08,
+          "response_over_total": 1.3429984436511918e-06,
+          "cosine": -0.02333035099499706,
+          "perpendicular_over_total": 1.3426328933313689e-06
+        },
+        "total_shift_over_response": 101837.34232381413,
+        "response_shift_over_response": 0.008234800999798111,
+        "response_rms": 1.1889361403641069e-18,
+        "total_rms": 8.852848236605266e-13
+      }
+    },
+    "729": {
+      "full": {
+        "L13": {
+          "signed_projection": 9.727009402718858e-07,
+          "response_over_total": 3.291230466661392e-05,
+          "cosine": 0.02955432474647055,
+          "perpendicular_over_total": 3.289792776678814e-05
+        },
+        "L14": {
+          "signed_projection": 9.329072269911536e-07,
+          "response_over_total": 3.2986050807740806e-05,
+          "cosine": 0.02828187079528263,
+          "perpendicular_over_total": 3.297285598786804e-05
+        },
+        "total_shift_over_response": 3466.6882353213687,
+        "response_shift_over_response": 0.0005177667367485849,
+        "response_rms": 2.0162240792187927e-17,
+        "total_rms": 6.11235364600132e-13
+      },
+      "centred": {
+        "L13": {
+          "signed_projection": -3.870216705580765e-08,
+          "response_over_total": 1.5551908169215014e-06,
+          "cosine": -0.024885799629667662,
+          "perpendicular_over_total": 1.5547091751521087e-06
+        },
+        "L14": {
+          "signed_projection": -4.401165581509432e-08,
+          "response_over_total": 1.5573436984286792e-06,
+          "cosine": -0.028260721033835357,
+          "perpendicular_over_total": 1.5567216736423796e-06
+        },
+        "total_shift_over_response": 73594.81491571946,
+        "response_shift_over_response": 0.008137746566239832,
+        "response_rms": 9.490111751280141e-19,
+        "total_rms": 6.093781199908168e-13
+      }
+    },
+    "1000": {
+      "full": {
+        "L13": {
+          "signed_projection": 1.3618218345053158e-06,
+          "response_over_total": 3.665841218199319e-05,
+          "cosine": 0.03714895854584368,
+          "perpendicular_over_total": 3.6633108317421974e-05
+        },
+        "L14": {
+          "signed_projection": 1.365290919429163e-06,
+          "response_over_total": 3.671667183470688e-05,
+          "cosine": 0.03718449552223863,
+          "perpendicular_over_total": 3.6691279227125374e-05
+        },
+        "total_shift_over_response": 2833.025990724704,
+        "response_shift_over_response": 0.0005143124588408678,
+        "response_rms": 1.422768454543553e-17,
+        "total_rms": 3.874992975803063e-13
+      },
+      "centred": {
+        "L13": {
+          "signed_projection": -4.065321356131338e-08,
+          "response_over_total": 1.7329269413708043e-06,
+          "cosine": -0.023459277244056984,
+          "perpendicular_over_total": 1.7324500282420584e-06
+        },
+        "L14": {
+          "signed_projection": -4.688467298270576e-08,
+          "response_over_total": 1.7341091283413137e-06,
+          "cosine": -0.027036748850720396,
+          "perpendicular_over_total": 1.733475207909238e-06
+        },
+        "total_shift_over_response": 60158.86353422188,
+        "response_shift_over_response": 0.008058003820649601,
+        "response_rms": 6.695915386530479e-19,
+        "total_rms": 3.8612998900104764e-13
+      }
+    }
+  }
+}
