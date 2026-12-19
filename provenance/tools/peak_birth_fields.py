@@ -106,14 +106,15 @@ def run(mode):
     return dict(endpoints=stats,relative_errors=by_region)
 
 
-results={m:run(m) for m in ("held","early")}
-for a,b in zip(results["held"]["endpoints"],results["early"]["endpoints"],strict=True):
-    np.testing.assert_allclose(a["epoch"],b["epoch"],rtol=1e-10,atol=1e-12)
-with open("comparison.csv","x") as stream:
-    writer=csv.writer(stream,lineterminator="\n")
-    writer.writerow(["mode","region","steps","finer_steps",*results["held"]["relative_errors"]["box"][0]])
-    for mode,result in results.items():
-        for region,pairs in result["relative_errors"].items():
-            for steps,pair in zip((40,80),pairs,strict=True):
-                writer.writerow([mode,region,steps,steps*2,*pair.values()])
-print(json.dumps(results,indent=2,allow_nan=False))
+if __name__ == "__main__":
+    results={m:run(m) for m in ("held","early")}
+    for a,b in zip(results["held"]["endpoints"],results["early"]["endpoints"],strict=True):
+        np.testing.assert_allclose(a["epoch"],b["epoch"],rtol=1e-10,atol=1e-12)
+    with open("comparison.csv","x") as stream:
+        writer=csv.writer(stream,lineterminator="\n")
+        writer.writerow(["mode","region","steps","finer_steps",*results["held"]["relative_errors"]["box"][0]])
+        for mode,result in results.items():
+            for region,pairs in result["relative_errors"].items():
+                for steps,pair in zip((40,80),pairs,strict=True):
+                    writer.writerow([mode,region,steps,steps*2,*pair.values()])
+    print(json.dumps(results,indent=2,allow_nan=False))
