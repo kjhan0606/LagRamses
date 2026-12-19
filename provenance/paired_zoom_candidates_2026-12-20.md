@@ -51,8 +51,13 @@ diagnostic at z = 99. It cannot show that gas will stay bound.
 The [measurements](results/peak_qpp_flux_1790451/) show inflow in
 both models at both sites. In ΛCDM the specific angular momentum of
 the gas at q_PP fell by 44% between the parent and the zoom. Most of
-this difference already appears on L8. Investigate the initial velocity
-field before interpreting a difference in spin.
+this difference already appears on L8. [Exchanging the fields](results/peak_qpp_moments_1790489/)
+attributes −45.24 percentage points to the velocity change and +1.52
+to the density change. The [fourth-order gradient and Laplacian](results/peak_qpp_operator_1790509/)
+predict the change well at the same position in a distant zoom. At the
+centre of the new patch the vector residual is still 43% of the change.
+The direction also depends on the aperture. Use the cold gas and stars
+of a formed galaxy to determine the disc axis.
 
 The [replay at l_PP](results/peak_qpp_replay_1790423/) tested the
 log readers. Grammar 1790426 (ΛCDM, eight MPI ranks) and 1790427
@@ -74,6 +79,43 @@ holes this early. Both start from the initial fields with nstepmax = 1.
 There is one dummy output epoch at a = 1.1, tout = 1e100, and both
 periodic intervals are 10⁹. Each job rejects snapshots and backups.
 The diagnostic budget is 8 GiB per job. About 159 TiB was free.
+The [ΛCDM step](results/peak_qpp_first_l_1790426/) passed after
+8 min 26 s. The reader counted 49,970,817 CDM particles across the box.
+
+## Compare the two fields at the same early epoch
+
+The second pair uses the same early epoch as l_PP, a = 0.01007596192292711.
+Both jobs start from z = 99 at q_PP. Revision 5a141a31 checks the first
+steps and their measured epochs before running. It uses the same binaries
+and physics as 1790426 and 1790427. The QUMOND step increases from 0.01
+to 0.0425 in code time with the secant initial guess. ΛCDM limits the
+fractional change of the scale factor to 0.0009. Its snapshot time must
+match the actual QUMOND header. Both jobs reject solver failures,
+negative internal energy alerts, additional dumps and backups.
+
+| Grammar job | Required success | Intended output | Estimated size |
+|---|---|---|---|
+| 1790529 | 1790427, plus the verified ΛCDM step | QUMOND step 8 of 9 | 12–16 GiB |
+| 1790530 | 1790529 | ΛCDM at the measured QUMOND epoch | 16–22 GiB |
+| 1790536 | 1790530 | Paired field statistics | Small tables only |
+
+The effective files were staged and checked before release. They
+match the early l_PP settings byte for byte. Both use noutput = 1,
+tout = 1e100 and fbackup = 1e9. At release 159 TiB was available.
+
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_early_q_1790529/effective.nml`
+  uses aout = 1.1, foutput = 8 and a budget of 32 GiB.
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_early_l_1790530/effective.nml`
+  uses match_aout, aout = 0.01007596192292711, foutput = 1e9 and
+  a budget of 40 GiB.
+
+Job 1790536 uses 1905ed02 and the [validated comparison](results/peak_calibrated_segment_compare_pilot_1782544/).
+It compares acceleration and velocity differences over 1, 4 and 16
+cells on L14, requiring coverage at every point along each segment in
+both models. Separate cuts at depths of 1, 3 and 6 cells measure the
+sensitivity to the edge of refinement. This comparison includes the
+different transfer functions and expansion histories. It cannot isolate
+the effect of gravity alone or establish a galactic RAR.
 
 ## Restart with sequential black hole creation
 
