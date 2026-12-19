@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=rar-internal-power
+#SBATCH --job-name=rar-power-gradient
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
@@ -13,7 +13,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_internal_power.sbatch")
-out=$base/analysis/peak_internal_power_$SLURM_JOB_ID
+out=$base/analysis/peak_power_gradient_$SLURM_JOB_ID
 mkdir "$out"; cd "$out"
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
@@ -48,4 +48,4 @@ unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 /home/kjhan/miniconda3/bin/python -sB peak_internal_power.py "$mode" >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum *.py inputs.sha256 sources.txt job.sbatch revision.txt summary.json >artifacts.sha256
-echo INTERNAL_POWER_VERIFIED >COMPLETE
+echo POWER_GRADIENT_VERIFIED >COMPLETE

@@ -60,7 +60,24 @@ def measure(cube, width):
     np.testing.assert_allclose(vg+bulk, dot(v,g), rtol=1e-10, atol=1e-12*np.sqrt(dot(v,v)*dot(g,g)))
     np.testing.assert_allclose(vv+np.sum(mass[:,None]*vm**2),dot(v,v),rtol=1e-10,atol=0)
     assert vv > 0 and gg > 0 and abs(vg) <= (1+1e-12)*np.sqrt(vv*gg)
-    return dict(internal_rms_kms=np.sqrt(vv)/1000, internal_rms_ms2=np.sqrt(gg),
+    # Project each three-component field onto the same mass-weighted
+    # Cartesian gradient basis. Form residuals explicitly to avoid subtracting
+    # nearly equal powers in smooth fields.
+    xyz = np.indices((width,)*3,dtype=float).reshape(3,-1).T / width
+    x = xyz[None,:,:] - (w @ xyz / mass[:,None])[:,None,:]
+    xtw = (x*w[:,:,None]).transpose(0,2,1)
+    gram = xtw @ x
+    def trend(y):
+        return x @ np.linalg.solve(gram, xtw @ y)
+    vt, gt = trend(dv), trend(dg)
+    vr, gr = dv-vt, dg-gt
+    rr, ss, rs = dot(vr,vr), dot(gr,gr), dot(vr,gr)
+    gradient = dot(vt,gt)
+    np.testing.assert_allclose([dot(vt,vt)+rr, dot(gt,gt)+ss], [vv,gg], rtol=1e-10, atol=0)
+    np.testing.assert_allclose(gradient+rs, vg, atol=1e-10*np.sqrt(vv*gg),rtol=0)
+    assert abs(rs) <= (1+1e-12)*np.sqrt(rr*ss)
+    return dict(gradient_W_kg=gradient, residual_W_kg=rs, residual_rms_kms=np.sqrt(rr)/1000,
+                residual_rms_ms2=np.sqrt(ss), internal_rms_kms=np.sqrt(vv)/1000, internal_rms_ms2=np.sqrt(gg),
                 internal_W_kg=vg, bulk_W_kg=bulk, total_W_kg=dot(v,g), alignment=vg/np.sqrt(vv*gg))
 
 
@@ -71,6 +88,14 @@ def control():
     test[...,4:] = -2*test[...,1:4]
     first = measure(test,4)
     np.testing.assert_allclose([first["alignment"],first["internal_W_kg"]],[-1,-2*(3*1.25-1/36)])
+    np.testing.assert_allclose(first["residual_W_kg"], 0, atol=1e-24)
+    # With uniform weights the centred quadratic is orthogonal to all linear terms.
+    curved = test.copy()
+    curved[...,0] = 1
+    q = (np.indices((8,8,8))[0] % 4 - 1.5)**2 - 1.25
+    curved[...,1] += q
+    curved[...,4] += 3*q
+    np.testing.assert_allclose(measure(curved,4)["residual_W_kg"],3,rtol=1e-12)
     test[...,1:4] += 12
     test[...,4:] -= 31
     second = measure(test,4)
