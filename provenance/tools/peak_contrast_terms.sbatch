@@ -70,6 +70,9 @@ case "$site-$mode" in
         stage l peak_qpp_lsegment_1790654 QPP_LCDM_SEGMENT_VERIFIED
         for m in q l initial;do cmp "$site/$m/site.json" "$site/summary.json";done ;;
     q_PP-early)
+        # The first archive predates the q_PP outputs and contains only its ICs.
+        ref=peak_paired_shells_1790607
+        git -C "$repo" show "$rev:provenance/results/$ref/COMPLETE" | grep -Fxq 'PAIRED_SHELLS_VERIFIED early'
         stage q peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
         stage n peak_qpp_early_n_1790597 'QPP_EARLY_VERIFIED n'
         stage l peak_qpp_early_l_1790530 'QPP_EARLY_VERIFIED l'
