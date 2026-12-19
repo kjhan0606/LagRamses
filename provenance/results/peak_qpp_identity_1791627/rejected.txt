@@ -1,0 +1,8 @@
+460e33503068cc10c8cb7e02dcf22d670063a12c
+Failure on line 98
+ RAR restored initial particle level           14
+ HDF5 AMR restore done.
+RAR_BIRTH_TRACER_RESTORED_V1  1.0842148978841074E-006  0.0000000000000000E+000  1.0000000000000000E+000
+ HDF5 hydro restore done.
+ HDF5 poisson restore done.
+ ERROR: stellar source restart identity mismatch or invalid source input

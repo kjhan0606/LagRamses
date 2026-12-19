@@ -14,7 +14,7 @@ ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?pinned revision}
-build=$base/builds/peak_morton_1791577
+build=$base/builds/peak_morton_1791622
 parent=$base/runs/peak_qpp_early_l_1790530
 root=$base/runs/peak_qpp_restart_$SLURM_JOB_ID
 cd "$root"
@@ -38,10 +38,12 @@ test "$free" -gt $((160*1024**3))
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 full.sha256)
 (cd "$build"
  grep -Fxq WIDE_BUILD_VERIFIED COMPLETE
- grep -Fxq cbbf3cd08498cce38d63a40c0a7f94f494c88c95 revision.txt
+ grep -Fxq f80d9e188551f839d92e4a7cdb507d4614c0bc45 revision.txt
+ grep -Fxq RAR_POPIII=1 build_options.txt
+ grep -F ' -o stellar_ramses_runtime.o' commands.txt | grep -Fq -- '-DRAR_POPIII'
  grep -Fq -- '-DNVAR=18 ' commands.txt
  grep -Fxq 'PHASE0_STELLAR_ENRICHMENT=1' build_options.txt
- cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_adaptive_restart_1791577/1791577_artifacts.sha256")
+ cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_qpp_pop_1791622/1791622_artifacts.sha256")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 cp "$build/source/bin/ramses_final3d" .
 cp "$parent/summary.json" parent.json

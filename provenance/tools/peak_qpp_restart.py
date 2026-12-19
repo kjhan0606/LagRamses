@@ -15,7 +15,8 @@ log = Path("rank_0.log").read_text()
 for marker in ("HDF5: streaming restore with saved Hilbert ownership", "HDF5 AMR restore done.",
                "HDF5 hydro restore done.", "HDF5 poisson restore done.", "HDF5 particle restore done.",
                "FFTW3 CPU direct Poisson solver enabled", "FFT direct solve DONE",
-               "RAR_SINK_TREE_APPEND_REBUILD_V1", "RAR_FRW_CLOCK", "Run completed"):
+               "STELLAR_SOURCE_RESTART_IDENTITY_PASS", "RAR_SINK_TREE_APPEND_REBUILD_V1",
+               "RAR_FRW_CLOCK", "Run completed"):
     assert marker in log, marker
 assert re.findall(r"RAR restored initial particle level\s+(\d+)", log) == ["14"]
 assert "RAR_QUMOND_PUBLICATION_V1" not in log and "RAR_EARLY_GAS_REFINE" not in log
