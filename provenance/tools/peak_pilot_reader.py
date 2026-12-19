@@ -8,9 +8,13 @@ from lcdm_g434_metal_layout import stage, uniform_files
 seed = Path(sys.argv[1])
 model = sys.argv[2]
 meta = json.loads((seed/"summary.json").read_text())
-assert meta["site"] == "l_PP" and meta["original_xyz"] == [210,232,191]
+assert len(sys.argv) in (3,4,5)
+site = sys.argv[4] if len(sys.argv)==5 else "l_PP"
+assert meta["site"] == site and meta["original_xyz"] == {"l_PP":[210,232,191],"q_PP":[244,168,81]}[site]
 last = int(sys.argv[3]) if len(sys.argv)>3 else 13
 assert last in (13,14)
+if site == "q_PP":
+    assert last == 14
 if last == 14:
     assert meta["radius_parent_cells"]==3 and meta["levels"]["14"]["inner_cells"]==33*64**3
 levels = range(8,last+1)
