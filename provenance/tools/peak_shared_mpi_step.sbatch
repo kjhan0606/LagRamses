@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=80
 #SBATCH --cpus-per-task=1
-#SBATCH --mem-per-cpu=8G
+#SBATCH --mem-per-cpu=16G
 #SBATCH --time=03:00:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_shared_mpi_step_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_shared_mpi_step_%j.err
@@ -16,16 +16,20 @@ rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_shared_mpi_step.sbatch")
 reference=$base/runs/peak_dual_series_1782177
 root=$base/runs/peak_shared_mpi_step_${SLURM_JOB_ID:?}
-mkdir "$root"; cd "$root"
+cd "$root"
+grep -Fxq "$SLURM_JOB_ID" AUDITED
+grep -Fxq "$rev" revision.txt
+sha256sum --strict --status -c approved.sha256
+mkdir claimed
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
-printf '%s\n' "$rev" > revision.txt
+
 test "$SLURM_NTASKS" = 80
 test "${SLURM_JOB_NUM_NODES:?}" -ge 2
 (cd "$reference"; grep -Fxq REFERENCE_SERIES_VERIFIED COMPLETE
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-sed -e 's/^ nstepmax=9$/ nstepmax=1/' -e 's/^ foutput=8$/ foutput=1000000000/' "$reference/effective.nml" > effective.nml
-for setting in nstepmax=1 nrestart=0 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+sed -e 's/^ ngridtot=40000000$/ ngridtot=200000000/' -e 's/^ nstepmax=9$/ nstepmax=1/' -e 's/^ foutput=8$/ foutput=1000000000/' "$reference/effective.nml" | cmp - effective.nml
+for setting in ngridtot=200000000 nstepmax=1 nrestart=0 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     hydro=.true. cosmo=.true. use_mond=.true. use_fftw=.true. cooling=.true. metal=.true. \
     rt=.false. dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.;do
     grep -Fxq "$setting" <(sed 's/^[[:space:]]*//' effective.nml)
