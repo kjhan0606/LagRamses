@@ -17,6 +17,21 @@ rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_segment.sbatch")
 root=$base/runs/peak_qpp_segment_$SLURM_JOB_ID
 prior=$base/runs/peak_qpp_early_q_1790529
+case ${2:-160} in
+    160)
+        restart=1; stop=160; maxstep=161
+        before=00001; after=00002
+        audit=(--native-cloud)
+        marker=QPP_SEGMENT_VERIFIED
+        deck=acf025917466b325faab355b6b035b5fff94a49e80fdc1c3be2250c32f51a626 ;;
+    320)
+        restart=2; stop=320; maxstep=321
+        before=00002; after=00003
+        audit=(continue --native-cloud)
+        marker=QPP_320_VERIFIED
+        deck=7fb66d9478e6a29ddb374ab032caf52ef184a7ce95bd48ec7e2e8a82fb93c7ea ;;
+    *) exit 2 ;;
+esac
 build=$base/builds/astra_sequential_seed_build_1782859
 cd "$root"
 grep -Fxq "$SLURM_JOB_ID" AUDITED
@@ -47,7 +62,24 @@ cmp site.json "$resume/site.json"
 cmp "$prior/ramses_final3d" "$resume/ramses_final3d"
 cp "$resume/summary.json" resume.json
 cp "$prior/summary.json" series.json
-sed -e 's/^ nstepmax=9$/ nstepmax=161/' -e 's/^ foutput=1000000000$/ foutput=160/' "$resume/effective.nml" | cmp - effective.nml
+source_run=$prior
+if [[ $stop == 160 ]];then
+    sed -e 's/^ nstepmax=9$/ nstepmax=161/' -e 's/^ foutput=1000000000$/ foutput=160/' "$resume/effective.nml" | cmp - effective.nml
+else
+    source_run=$base/runs/peak_qpp_segment_1790641
+    (cd "$source_run"
+     grep -Fxq QPP_SEGMENT_VERIFIED COMPLETE
+     grep -Fxq 84b15e84ec3431aa1fdf1b338d0cd3874d5c8e14 revision.txt
+     cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_qpp_segment.sbatch")
+     sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+    cmp site.json "$source_run/site.json"
+    cmp series.json "$source_run/series.json"
+    cmp "$prior/ramses_final3d" "$source_run/ramses_final3d"
+    test "$source_run/output_00001" -ef "$prior/output_00001"
+    sed -e 's/^ nrestart=1$/ nrestart=2/' -e 's/^ nstepmax=161$/ nstepmax=321/' -e 's/^ foutput=160$/ foutput=320/' "$source_run/effective.nml" | cmp - effective.nml
+    cp "$source_run/summary.json" parent.json
+    cp "$source_run/rank_0.log" parent.log
+fi
 (cd "$build"; grep -Fxq DUAL_BIRTH_BUILD_VERIFIED COMPLETE
  echo '51f981163672b9eb85ff803539399acee7913e3334a66914da555d0f2ba2cece  artifacts.sha256' | sha256sum --strict --status -c -
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 objects.sha256
@@ -57,8 +89,8 @@ sed -e 's/^ nstepmax=9$/ nstepmax=161/' -e 's/^ foutput=1000000000$/ foutput=160
 cp "$build/source/bin/ramses_final3d" .
 cmp "$prior/ramses_final3d" ramses_final3d
 cp "$build/build_options.txt" .
-echo "acf025917466b325faab355b6b035b5fff94a49e80fdc1c3be2250c32f51a626  effective.nml" | sha256sum --strict --status -c -
-for setting in nrestart=1 nstepmax=161 noutput=1 aout=1.1 tout=1.0d100 foutput=160 fbackup=1000000000 \
+echo "$deck  effective.nml" | sha256sum --strict --status -c -
+for setting in nrestart=$restart nstepmax=$maxstep noutput=1 aout=1.1 tout=1.0d100 foutput=$stop fbackup=1000000000 \
     hydro=.true. cosmo=.true. use_mond=.true. use_fftw=.true. cooling=.true. metal=.true. \
     pic=.true. poisson=.true. sink=.true. agn=.true. sink_AGN=.true. create_sinks=.true. smbh=.true. bondi=.true. \
     haardt_madau=.true. eps_star=0.01 rar_composite_birth=.true. rar_birth_level=14 rar_birth_cut=0.5 \
@@ -71,11 +103,13 @@ grep -Fq "feedback_mode='channel_resolved'" effective.nml
 grep -Fq "radiation_transport='none'" effective.nml
 cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
 cp "$prior/rank_0.log" reference.log
-ln -s "$prior/output_00001" .
+ln -s "$source_run/output_$before" .
+test -f "output_$before/COMPLETE"
+test ! -e "output_$after"
 for name in ic{8..14} ssp;do ln -s "$prior/$name" .;done
 git -C "$repo" show "$rev:provenance/tools/peak_dual_segment.py" > audit.py
 git -C "$repo" show "$rev:provenance/tools/peak_dual_series.py" > peak_dual_series.py
-echo "q_PP native source metadata, calibrated QUMOND zoom L14 restart 8 to 161. $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=160 fbackup=1e9. One step-160 checkpoint 12-16 GiB, no backups. Budget 32 GiB free=$free" > output_policy.txt
+echo "q_PP calibrated QUMOND zoom L14 restart=$restart nstepmax=$maxstep. $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=$stop fbackup=1e9. One step-$stop checkpoint 12-16 GiB, no backups. Budget 32 GiB free=$free" > output_policy.txt
 cat output_policy.txt
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE PYTHONPATH
@@ -99,23 +133,26 @@ export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0001220703125 RAR_NATIVE_SINK_CLOUD_WID
 export RAR_HDF5_PRESERVE_HILBERT=1
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt reference.log ramses_final3d build_options.txt \
     *.py ssp/* site.json resume.json series.json "$resume/artifacts.sha256" "$prior"/{artifacts,full}.sha256 "$build/artifacts.sha256" > inputs.sha256
+if [[ $stop == 320 ]];then
+    sha256sum parent.json parent.log "$source_run"/{artifacts,full}.sha256 >> inputs.sha256
+fi
 grep -Fxq '3ca75dc6d5ce5e2081f82a9b12ec4dfbac16447bd3d6a1366fd566f32d012e1f  ramses_final3d' inputs.sha256
 sha256sum --strict --status -c inputs.sha256
 TIMEFORMAT='elapsed_seconds=%R'
 { time srun --mpi=pmi2 --kill-on-bad-exit=1 --cpu-bind=cores --distribution=block:block --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null; } > launcher.log 2> timing.txt
 git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
 for f in rank_*.log; do if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=' "$f"; then exit 1; fi; done
-test -L output_00001
+test -L "output_$before"
 shopt -s nullglob
 outputs=(output_[0-9]*) backups=(backup_*)
 test "${#outputs[@]}" = 2
 test "${#backups[@]}" = 0
-test -f output_00002/COMPLETE
-test ! -L output_00002
-env -u LD_LIBRARY_PATH "$py" -sB audit.py --native-cloud > summary.json
+test -f "output_$after/COMPLETE"
+test ! -L "output_$after"
+env -u LD_LIBRARY_PATH "$py" -sB audit.py "${audit[@]}" > summary.json
 sha256sum --strict --status -c inputs.sha256
-(cd "$prior";sha256sum --strict --status -c full.sha256)
-"$py" -IsB -c 'from pathlib import Path; assert sum(f.stat().st_size for d in (".","output_00002") for f in Path(d).iterdir() if f.is_file() and not f.is_symlink()) < 2**35'
-sha256sum rank_*.log output_00002/{COMPLETE,info_00002.txt,data_00002.h5} > full.sha256
+(cd "$source_run";sha256sum --strict --status -c full.sha256)
+"$py" -IsB -c 'from pathlib import Path; import sys; assert sum(f.stat().st_size for d in (".",sys.argv[1]) for f in Path(d).iterdir() if f.is_file() and not f.is_symlink()) < 2**35' "output_$after"
+sha256sum rank_*.log "output_$after"/{COMPLETE,info_$after.txt,data_$after.h5} > full.sha256
 sha256sum job.sbatch revision.txt effective.nml output_policy.txt inputs.sha256 timing.txt full.sha256 resume.json series.json summary.json build_options.txt site.json > artifacts.sha256
-echo QPP_SEGMENT_VERIFIED > COMPLETE
+echo "$marker" > COMPLETE

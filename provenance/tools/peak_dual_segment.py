@@ -13,18 +13,20 @@ assert 'HDF5: streaming restore with saved Hilbert ownership' in log
 for label in ('AMR','hydro','poisson'):
     assert f'HDF5 {label} restore done.' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
-assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'])
-continuation = sys.argv[1:]==['continue']
-native = sys.argv[1:]==['--native-cloud']
+assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'], ['continue','--native-cloud'])
+continuation = 'continue' in sys.argv[1:]
+native = '--native-cloud' in sys.argv[1:]
 mode = 127 if native else 63
 if native:
     assert 'RAR_QUMOND_LEGACY_EMPTY_V1' not in log
     widths=re.findall(r'RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE\s+(\S+)\s+(\S+)',log)
     np.testing.assert_array_equal(np.asarray(widths,float), [[2**-13,2**-13]])
-    for num,expected in ((1,8),(2,160)):
+    pair = ((2,160),(3,320)) if continuation else ((1,8),(2,160))
+    for num,expected in pair:
         with h5py.File(f'output_{num:05d}/data_{num:05d}.h5') as f:
             h=f['header'].attrs
             assert h['qumond_source_mode'].item()==mode
+            assert h['qumond_birth_level'].item()==14
             assert h['nstep_coarse'].item()==h['qumond_source_generation'].item()==expected
             assert h['qumond_cloud_boxlen'].item()==1.
             for name in ('schema','units','kernel'):
@@ -39,7 +41,7 @@ if continuation:
     with h5py.File('output_00002/data_00002.h5') as f:
         attrs = f['header'].attrs
         assert attrs['nstep_coarse'].item() == attrs['qumond_source_generation'].item() == start
-        assert attrs['qumond_source_mode'].item() == 63
+        assert attrs['qumond_source_mode'].item() == mode
         np.testing.assert_allclose(attrs['aexp'].item(), parent['aexp'], atol=0, rtol=1e-12)
         clock = [start, attrs['time'].item(), attrs['qumond_proper_time'].item()]
     prior = Path('parent.log').read_text()
@@ -87,6 +89,14 @@ if continuation:
     np.testing.assert_allclose(inv[0,1],parent['epochs'][-1],rtol=1e-12,atol=0)
     assert inv[-2,1] > parent['aexp']
     np.testing.assert_allclose(inv[0,3],parent['gas_mass'],rtol=1e-8,atol=0)
+    if native:
+        # Compare the end of the overlapping step with uninterrupted step 160.
+        old = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',prior)
+        old_inv = records(old,'RAR_GLOBAL_INVENTORY_V1after_native_birth',34)[-1]
+        assert old_inv[0] == inv[0,0] == start
+        np.testing.assert_array_equal(old_inv[22:],inv[0,22:])
+        np.testing.assert_allclose(old_inv[[3,7,20,21]],inv[0,[3,7,20,21]],rtol=1e-8,atol=0)
+        np.testing.assert_allclose(inv[-2,1],.01387312356273937,rtol=1.e-11,atol=0)
 dump = check_dump(Path(f'output_{number:05d}/data_{number:05d}.h5'),inv[-2,[3,7,20,21]],inv[-2,1],inv[-2,22],step=stop,source_mode=mode)
 np.testing.assert_allclose(dump['rms'],last[-2,9],atol=0,rtol=1e-7)
 times = np.array(re.findall(r'Time elapsed since last coarse step:\s*([.0-9]+) s',log),float)
