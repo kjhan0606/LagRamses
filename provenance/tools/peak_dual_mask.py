@@ -43,7 +43,20 @@ def audit(cross=False):
         for k in (13,14):
             assert f"Reading file ic{lev}/ic_pvar_000{k}" in log
     assert log.count("IC/namelist omega_b consistent:")>=7
-    old=json.loads(Path("baseline.json").read_text())
+    registered=cross and sys.argv[1]=="registered"
+    if registered:
+        # A new site has its own AMR hierarchy. Count octs independently
+        # of the gravity publication and compare with the tagged IC mask.
+        initial=log.split("Initial mesh structure")[1].split("Starting time integration")[0]
+        grids={int(k):int(v) for k,v in re.findall(r"Level\s+(\d+) has\s+(\d+) grids",initial)}
+        assert set(grids)==set(range(1,15))
+        assert all(grids[k]==8**(k-1) for k in range(1,9))
+        reg=json.loads(Path("registration.json").read_text())
+        assert reg["finest_ic"]==14 and grids[14]*8==reg["levels"]["14"]["marked_cells"]
+        assert reg["physical_oct_estimate"]<=sum(grids.values())<20000000
+        old=dict(leaves=1+7*sum(grids.values()),final_scale_factor=.01000222816632185)
+    else:
+        old=json.loads(Path("baseline.json").read_text())
     expected=json.loads(Path("masks.json").read_text())["14"]["mass"]
     pub=records(log,"RAR_QUMOND_PUBLICATION_V1",10)
     assert pub.shape==(3,10) and np.all(pub[:,2]==old["leaves"])
@@ -84,9 +97,17 @@ def audit(cross=False):
     assert 8/128<=data[0,20]/data[0,3]<=14/128
     for j in (20,21):
         np.testing.assert_allclose(np.r_[data[:,j],heat[:,j+2]],data[0,j],rtol=1e-10,atol=0)
-    print(json.dumps(dict(mask_mass=data[-1,21],initial_mask_mass=expected,level_tag_mass=data[-1,20],
+    extra={}
+    if registered:
+        end=records(log,"RAR_QUMOND_EVOLVE_END_V1",5)
+        assert end.shape==(1,5) and end[0,0]==0 and np.isfinite(end).all()
+        np.testing.assert_allclose([end[0,2]-end[0,1],end[0,3]],.01,rtol=0,atol=1e-12)
+        extra=dict(final_a=float(data[-1,1]),initial_grids=grids,dt=float(end[0,3]),
+                   max_relative_residual=float(np.max(abs(pub[:,5:7]))))
+    print(json.dumps(dict(**extra,mask_mass=data[-1,21],initial_mask_mass=expected,level_tag_mass=data[-1,20],
                           leaves=int(data[-1,22]),gas_mass=data[-1,3],energy=data[-1,7],
                           rms_force=pub[:,-1].tolist(),iterations=pub[:,3:5].astype(int).tolist()),indent=2))
 
 if __name__=="__main__":
-    {"inputs":compare_masks,"audit":audit,"cross":lambda:audit(True)}[sys.argv[1]]()
+    {"inputs":compare_masks,"audit":audit,"cross":lambda:audit(True),
+     "registered":lambda:audit(True)}[sys.argv[1]]()
