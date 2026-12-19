@@ -40,10 +40,28 @@ if compgen -G 'source/bin/*.o' || compgen -G 'source/bin/*.mod';then exit 1;fi
 grep -Fq 'nstep_coarse>0.and.mod(nstep_coarse,foutput)==0' source/patch/lagRamses/amr_step.jaehyun.f90
 source source/provenance/tools/rar_uniform_cpu_build.sh
 args+=(MORTON128=1 PHASE0_STELLAR_ENRICHMENT=1 GITHASH="$rev" GITBRANCH=codex/rar-qumond-amr-history GITREPO=git@github.com:kjhan0606/LagRamses.git)
+case ${2:-standard} in
+    standard) ;;
+    pop18|pop19)
+        # Use the exact table from the legacy ΛCDM binary, only in this private build.
+        table=$base/builds/g434_sink_popiii_1772756/patch/lagRamses/rar_popiii_data.inc
+        echo "e8c8a899a64f96af25f8a7d624a754f16f805d1244a1615b9a7fd1e4915ec641  $table" | sha256sum --strict --status -c -
+        cp "$table" source/patch/lagRamses/
+        args+=(RAR_POPIII=1 "NVAR=${2#pop}")
+        if [[ $2 == pop19 ]];then args+=(QUMOND_CHEB8=1);fi ;;
+    *) exit 2 ;;
+esac
 printf '%s\n' "${args[@]}" > build_options.txt
 sha256sum source/utils/scripts/cr_write_makefile.sh source/bin/Makefile source/patch/cuRamses/morton*.f90 source/patch/lagRamses/{qumond_native_partition,qumond_composite,restore_hdf5,amr_step.jaehyun}.f90 source/tests/test_qumond_fixed_epoch.f90 source/provenance/results/peak_morton_1775060/probe.f90 > inputs.sha256
+if [[ ${2:-standard} != standard ]];then
+    sha256sum source/patch/lagRamses/{stellar_ramses_runtime.f90,rar_popiii*.inc} >>inputs.sha256
+fi
 make -C source/bin -j1 "${args[@]}" ramses > make.log 2>&1
 test -x "$exe"
+if [[ ${2:-standard} != standard ]];then
+    grep ' -o stellar_ramses_runtime.o' make.log |grep -F -- '-DRAR_POPIII'|grep -F -- "-DNVAR=${2#pop} " >>commands.txt
+    grep -aFq RAR_POPIII_V1 "$exe"
+fi
 for f in morton_keys morton_hash morton_init qumond_composite qumond_native_partition restore_hdf5 umuscl.kjhan;do
     grep -F -- " -o $f.o" make.log |grep -F -- '-DMORTON128'|grep -F -- '-DQUADHILBERT' >> commands.txt
 done
