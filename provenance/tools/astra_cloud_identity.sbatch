@@ -38,12 +38,38 @@ ln -s "$prior"/{ssp,ic3,ic4,ic5} .
 cp "$build/source/bin/ramses_final3d" .
 git -C "$repo" show "$rev:provenance/tools/astra_cloud_legacy.py" > astra_cloud_legacy.py
 modes='live resume particle sink rank denied nonempty empty missing accepted'
+replay=${3:-fresh}
+if [[ $replay == 1782874 ]];then
+    archive=$base/runs/astra_cloud_identity_1782874
+    (cd "$archive";echo '76a4e6679d143fc2f042f3d1d66dfb7a98c95e78adc29d300aca8c269614f3aa  inputs.sha256' |sha256sum --strict --status -c -
+     sha256sum --strict --status -c inputs.sha256
+     cmp empty/job.sbatch job.sbatch
+     cmp empty/ramses_final3d "$old/source/bin/ramses_final3d"
+     echo 'a62918c669ab14d5bfa33c532dad75f0c9c0b4eb2ce88cec73fc1d94d43bf048  empty/rank_0.log'|sha256sum --strict --status -c -
+     echo '84818fef4f96c35665f69dfaa63173ba8944cf691e1f5dae144d664c9d55040d  live/rank_0.log'|sha256sum --strict --status -c -
+     for d in live/output_00001 empty/output_0000{1,2};do grep -Fxq "${d##*_}" "$d/COMPLETE";done)
+    modes='resume particle sink rank denied nonempty missing accepted'
+    for d in live empty;do
+        mkdir -p "$d/output_00001"
+        ln -s "$archive/$d"/{rank_*.log,effective.nml} "$d/"
+        ln -s "$archive/$d"/output_00001/{COMPLETE,data_00001.h5} "$d/output_00001/"
+    done
+    ln -s "$archive"/empty/{job.sbatch,ramses_final3d,cloud.widths} empty/
+    # Actual restart requires the whole output directory under the original path.
+    for d in live empty;do
+        for f in "$archive/$d"/output_00001/*;do
+            if [[ ! -e "$d/output_00001/${f##*/}" ]];then ln -s "$f" "$d/output_00001/";fi
+        done
+    done
+else
+    test "$replay" = fresh
+fi
 for mode in $modes;do
     mkdir "$mode"
     template=resume;interval=1000000000;restart=1;steps=5
     case "$mode" in
         live) template=continuous;interval=4;restart=0;;
-        empty) template=continuous;interval=1;restart=0;steps=2;;
+        empty) template=continuous;interval=1;restart=0;steps=1;;
         missing|accepted) steps=2;;
     esac
     sed "s/^ nstepmax=8$/ nstepmax=$steps/;s/^ foutput=[48]$/ foutput=$interval/" "$prior/$template/effective.nml" > "$mode/effective.nml"
@@ -58,8 +84,16 @@ for mode in $modes;do
 done
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 8589934592
-echo "L3-5 IC cap 10, four ranks, one thread, noutput=1 aout=1.1 tout=1e100 fbackup=1e9. One live step 4 dump and one old-format empty step 1 dump ~52 MiB each. No resume dumps. 2 GiB budget incl logs, free $free." > policy.txt
+if [[ $replay == 1782874 ]];then
+    echo "Archive 1782874 only. L3-5 cap 10, noutput=1 aout=1.1 tout=1e100 fbackup=foutput=1e9. No new snapshots. 2 GiB budget incl logs, free $free." > policy.txt
+else
+    echo "L3-5 IC cap 10, four ranks, one thread, noutput=1 aout=1.1 tout=1e100 fbackup=1e9. One live step 4 dump and one old-format empty step 1 dump ~52 MiB each. No resume dumps. 2 GiB budget incl logs, free $free." > policy.txt
+fi
 sha256sum job.sbatch revision.txt policy.txt *.py */effective.nml ic*/* ssp/* ramses_final3d "$build/artifacts.sha256" "$old/artifacts.sha256" > inputs.sha256
+if [[ $replay == 1782874 ]];then
+    (cd empty;sha256sum effective.nml job.sbatch cloud.widths ramses_final3d rank_*.log output_00001/{COMPLETE,data_00001.h5} ../inputs.sha256 ../ic*/* ../ssp/* "$archive/inputs.sha256" > cloud_parent.sha256
+     sha256sum cloud_parent.sha256 |cut -d' ' -f1 > ../trusted.txt)
+fi
 py=/home/kjhan/miniconda3/bin/python
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 module purge
@@ -140,7 +174,16 @@ for mode in $modes;do
     )
 done
 env -u LD_LIBRARY_PATH "$py" -IsB - <<'PY'
+from pathlib import Path
 import h5py
+for writer,reader,step in [('live','resume',4),('empty','accepted',1)]:
+    def end(d):
+        data=Path(d,'rank_0.log').read_text().split('RAR_QUMOND_EVOLVE_END_V1')[1:]
+        return [list(map(float,line.split()[:5])) for line in data]
+    assert len(end(reader))==1 and end(reader)[0][0]==step
+    if len(end(writer))>step:
+        assert end(writer)[step]==end(reader)[0]
+    print(reader,end(reader))
 with h5py.File('live/output_00001/data_00001.h5') as f:
     a=f['header'].attrs
     for key,value in dict(qumond_cloud_schema=1,qumond_cloud_kernel=1,qumond_cloud_units=1,
@@ -153,6 +196,8 @@ PY
 sha256sum {live,empty}/output_00001/data*.h5 */rank_*.log > full.sha256
 sha256sum --strict --status -c inputs.sha256
 du -sb {live,empty}/output_00001 . > size.txt
+sha256sum --strict --status -c full.sha256
+(cd empty;sha256sum --strict --status -c cloud_parent.sha256)
 test "$(du -sb .|cut -f1)" -lt 2147483648
 sha256sum inputs.sha256 full.sha256 revision.txt policy.txt job.sbatch */effective.nml cases.txt size.txt trusted.txt empty/cloud_parent.sha256 accepted/*.txt accepted/bad*.log > artifacts.sha256
 echo CLOUD_IDENTITY_VERIFIED > COMPLETE
