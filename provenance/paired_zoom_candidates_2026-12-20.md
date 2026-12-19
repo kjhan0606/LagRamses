@@ -465,3 +465,19 @@ with the distance cut from the refinement boundary.
 The [replacement analysis](results/peak_contrast_terms_1790892/)
 supersedes 1790703. Job 1790895 replaces 1790721 and waits for
 1790705. The two step-160 mass analyses are 1790888 and 1790889.
+
+## Testing a common mesh limit at q_PP
+
+Grammar 1791224 (QUMOND, 16 ranks) and 1791225 (ΛCDM, eight ranks)
+start afresh from the registered q_PP fields with the same scale
+factor target as the previous first steps. Revision 5f137e8a sets
+the maximum level to 22. Both use L8 through L14 initial data.
+QUMOND assigns stars and sinks a width of two L22 cells. The
+ΛCDM executable uses wide Morton keys. No dump or backup is
+scheduled. These runs do not replace the L14 restart chains.
+
+The [timing and birth criteria](results/peak_qpp_cost_1791268/)
+rule out copying these settings into a long calculation. Under
+ordinary cooling refinement the common L22 minimum for star and
+sink formation would delay both to z <= 0.26. The first step only
+tests the initial mesh, mass inventories, field and clock.

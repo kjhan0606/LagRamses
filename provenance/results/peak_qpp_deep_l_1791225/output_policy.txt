@@ -1,0 +1,1 @@
+q_PP l deep z99 reader and one hydro step /gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_deep_l_1791225/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. budget=8589934592 free=166042361921536
