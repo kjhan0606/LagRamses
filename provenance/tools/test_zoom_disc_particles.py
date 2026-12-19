@@ -86,6 +86,30 @@ class DiscParticles(unittest.TestCase):
         self.assertEqual(counts[-1],56748992)
         self.assertAlmostEqual(counts@mass,1-.04930169880390167/om)
 
+    def test_calibrated_classes_distinguish_ic_level_from_amr_cap(self):
+        reader = self.path.parent
+        nml = ("hydro=.true.\nboxlen=1\nlevelmin=1\nlevelmax=3\n"
+               "omega_m=.315\nomega_b=.063\n")
+        (reader/"effective.nml").write_text(nml)
+        (reader/"COMPLETE").write_text("REFERENCE_LEDGER_VERIFIED l\n")
+        summary = reader/"summary.json"
+        summary.write_text(json.dumps(dict(particles_by_initial_level={"1":7,"2":8},total_cdm=15)))
+        om, levels, counts, masses = halo.initial_classes(reader)
+        np.testing.assert_array_equal(levels, [1, 2])
+        np.testing.assert_array_equal(counts, [7, 8])
+        self.assertAlmostEqual(counts @ masses, 1-.063/om)
+        summary.write_text(json.dumps(dict(particles_by_initial_level={"1":7,"2":8},total_cdm=16)))
+        with self.assertRaisesRegex(ValueError, "total CDM"):
+            halo.initial_classes(reader)
+        summary.write_text(json.dumps(dict(particles_by_initial_level={"1":7,"2":8},total_cdm=15)))
+        (reader/"effective.nml").write_text(nml.replace("levelmax=3", "levelmax=1"))
+        with self.assertRaisesRegex(ValueError, "AMR cap"):
+            halo.initial_classes(reader)
+        (reader/"effective.nml").write_text(nml)
+        (reader/"COMPLETE").write_text("WRONG_RUN\n")
+        with self.assertRaisesRegex(ValueError, "ledger marker"):
+            halo.initial_classes(reader)
+
     def test_conserved_classes(self):
         reader = self.path.parent
         (reader/"effective.nml").write_text(

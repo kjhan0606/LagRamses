@@ -17,7 +17,12 @@ CDM_TARGET = 1_000_000
 
 
 def initial_classes(reader):
-    """Hydro GRAFIC unit box, one conserved CDM particle per initial leaf."""
+    """Hydro GRAFIC unit box, one conserved CDM particle per initial leaf.
+
+    The legacy reader records initial leaves directly. The calibrated L14
+    ledger records initial particles by their GRAFIC level and may allow an
+    additional AMR level. In both cases the caller must verify provenance.
+    """
     nml = (reader/"effective.nml").read_text()
     def number(key):
         values = re.findall(r"^\s*"+key+r"\s*=\s*([0-9.+EeDd-]+)\s*$",nml,re.M|re.I)
@@ -28,12 +33,29 @@ def initial_classes(reader):
     if not 0 < ob < om < np.inf or number("boxlen")!=1 or not re.search(
             r"^\s*hydro\s*=\s*\.true\.\s*$",nml,re.M|re.I):
         raise ValueError("Require a cosmological hydro unit box")
-    rows = json.loads((reader/"reader_density_check.json").read_text())["levels"]
-    levels = [r["level"] for r in rows]
-    counts = [r["leaves"] for r in rows]
+    if (reader/"reader_density_check.json").is_file():
+        rows = json.loads((reader/"reader_density_check.json").read_text())["levels"]
+        levels = [r["level"] for r in rows]
+        counts = [r["leaves"] for r in rows]
+        if levels and levels[-1] != number("levelmax"):
+            raise ValueError("Legacy reader must cover its declared finest level")
+    else:
+        marker = (reader/"COMPLETE").read_text().strip()
+        if marker != "REFERENCE_LEDGER_VERIFIED l":
+            raise ValueError("Require the calibrated LCDM initial-ledger marker")
+        summary = json.loads((reader/"summary.json").read_text())
+        reported = summary["particles_by_initial_level"]
+        levels = sorted(int(key) for key in reported)
+        if set(reported) != {str(level) for level in levels}:
+            raise ValueError("Noncanonical initial-level labels")
+        counts = [reported[str(level)] for level in levels]
+        if type(summary["total_cdm"]) is not int or sum(counts) != summary["total_cdm"]:
+            raise ValueError("Initial mass-class count disagrees with total CDM")
+        if levels and levels[-1] > number("levelmax"):
+            raise ValueError("Initial finest level exceeds the AMR cap")
     if (not levels or any(type(i)!=int or not 1<=i<=22 for i in levels)
             or levels!=list(range(levels[0],levels[-1]+1))
-            or (levels[0],levels[-1])!=(number("levelmin"),number("levelmax"))
+            or levels[0]!=number("levelmin")
             or any(type(n)!=int or n<0 for n in counts) or not counts[-1]
             or sum(n*8**(levels[-1]-l) for n,l in zip(counts,levels))!=8**levels[-1]):
         raise ValueError("Initial leaf levels must tile the unit box")
