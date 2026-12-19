@@ -9,9 +9,10 @@ from peak_seed_force_audit import read
 from qumond_peak_zoom_registration import cube
 
 
-def seed13():
-    d,h = cube(Path("q13/ic13/ic_deltab"))
-    np.testing.assert_allclose([h[3], h[7], h[8], h[11]], [100/.6736/8192,.01,.0493017,.0493017],rtol=1e-6)
+def seed13(branch="q"):
+    assert branch in ("q", "l")
+    d,h = cube(Path(f"{branch}13/ic13/ic_deltab"))
+    np.testing.assert_allclose([h[3], h[7], h[8], h[11]], [100/.6736/8192,.01,.315 if branch=="l" else .0493017,.0493017],rtol=1e-6)
     offset = np.array(h[4:7])/h[3]
     np.testing.assert_allclose(offset,offset.round(),rtol=0,atol=.002)
     start = 4080-offset.round().astype(int)
