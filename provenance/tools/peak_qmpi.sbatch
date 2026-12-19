@@ -15,7 +15,10 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qmpi.sbatch")
-build=$base/builds/peak_morton_1791726
+build_id=1791726
+epoch=0.020304
+if [[ ${2:-original} == lowz ]];then build_id=1791767;epoch=0.020312;fi
+build=$base/builds/peak_morton_$build_id
 prior=$base/runs/peak_pop_fresh_1791712
 root=$base/runs/peak_qmpi_$SLURM_JOB_ID
 cd "$root"
@@ -32,17 +35,17 @@ git -C "$repo" show "$rev:provenance/results/peak_qpp_identity_1791627/summary.j
 git -C "$repo" show "$rev:provenance/results/peak_birth_release_1791564/early.nml" >base.nml
 
 
-for mode in continuous resume;do bash deck.sh "$mode" <base.nml |cmp - "$mode/effective.nml";done
+for mode in continuous resume;do bash deck.sh "$mode" "${2:-original}" <base.nml |cmp - "$mode/effective.nml";done
 cmp "$prior/inputs.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_pop_fresh_1791712/inputs.sha256")
 (cd "$prior";grep -Fxq QUMOND_PRIMORDIAL_MEASURED COMPLETE;sha256sum --strict --status -c inputs.sha256)
 (cd "$build";grep -Fxq WIDE_BUILD_VERIFIED COMPLETE;grep -Fxq QUMOND_CHEB8=1 build_options.txt
  grep -Fxq RAR_POPIII_Q_MPI=1 build_options.txt;grep -Fxq RAR_POPIII=1 build_options.txt;grep -Fxq NVAR=19 build_options.txt
- cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_qmpi_build_1791726/build.sha256")
+ cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_qmpi_build_$build_id/build.sha256")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 ln -s "$prior/ssp" .
 case ${2:-original} in
     original) ln -s "$prior"/{ic3,ic4,ic5} . ;;
-    centered)
+    centered|lowz)
         git -C "$repo" show "$rev:provenance/tools/peak_qmpi_center.py" >center.py
         OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -IsB center.py "$prior" >center.txt ;;
     *) exit 2 ;;
@@ -51,7 +54,8 @@ cp "$build/source/bin/ramses_final3d" .
 for mode in continuous resume;do cp "$mode/effective.nml" "$mode.nml";done
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 4294967296
-echo "z49 $root/{continuous,resume}/effective.nml continuous noutput=2 aout=0.020304,1.1 resume noutput=1 aout=1.1 tout=1e100 foutput=200 fbackup=1e9. Steps=200 dt=.0025 three dumps (~64 MiB each), no backups. Budget 2 GiB free=$free." >policy.txt
+echo "z49 $root/{continuous,resume}/effective.nml continuous noutput=2 aout=$epoch,1.1 resume noutput=1 aout=1.1 tout=1e100 foutput=200 fbackup=1e9. Steps=200 dt=.0025 three dumps (~64 MiB each), no backups. Budget 2 GiB free=$free." >policy.txt
+echo "case=${2:-original} build=$build_id" >>policy.txt
 sha256sum job.sbatch revision.txt policy.txt *.sh *.nml */effective.nml sources.json ic*/* ssp/* ramses_final3d "$build/artifacts.sha256" >inputs.sha256
 dt=0.0025
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
@@ -71,6 +75,11 @@ export RAR_AGN_COMMIT_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1
 export RAR_QUMOND_SEQUENTIAL_SEED=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.03125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.03125
 export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
+if [[ ${2:-original} == lowz ]];then
+    export RAR_STELLAR_LOWZ_TABLE_FLOOR=1
+    cmp center.txt "$base/runs/peak_qmpi_1791755/center.txt"
+    grep '  ic[345]/ic_' "$base/runs/peak_qmpi_1791755/inputs.sha256" |sha256sum --strict --status -c -
+fi
 export RAR_SINK_SITE_LEDGER=1
 for mode in continuous resume;do
     (
