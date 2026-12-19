@@ -2,10 +2,14 @@
 from pathlib import Path
 import json
 import re
+import argparse
 import numpy as np
 from check_qumond_cosmo_step import records
 from peak_dual_series import check_dump
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--source-mode', type=int, choices=(63,127), default=63)
+mode = parser.parse_args().source_mode
 log = Path('rank_0.log').read_text()
 assert 'Run completed' in log and 'RAR_QUMOND_FRESH_V1' in log
 assert log.count('IC/namelist omega_b consistent:') >= 7
@@ -53,7 +57,8 @@ if extended:
     np.testing.assert_allclose(last[:9,9],prefix['rms_force'],rtol=1e-7,atol=0)
     np.testing.assert_allclose(inv[:9,3],prefix['gas_mass'],rtol=1e-10,atol=0)
     assert 'FFTW3 CPU direct Poisson solver enabled' in log
-dump = check_dump(Path('output_00001/data_00001.h5'), inv[-2, [3, 7, 20, 21]], inv[-2, 1], inv[-2, 22],step=count-1)
+dump = check_dump(Path('output_00001/data_00001.h5'), inv[-2, [3, 7, 20, 21]], inv[-2, 1], inv[-2, 22],
+                  step=count-1, source_mode=mode)
 np.testing.assert_allclose(dump['rms'], last[-2, 9], atol=0, rtol=1e-7)
 print(json.dumps({'steps':count,'checkpoint_step':count-1,'aexp':inv[:,1].tolist(),
   'gas_mass':inv[:,3].tolist(),'leaves':inv[:,22].tolist(),'rms_force':last[:,9].tolist(),

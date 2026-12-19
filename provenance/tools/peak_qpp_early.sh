@@ -50,6 +50,25 @@ case "$model" in
        extra=(parent.log)
        policy="nstepmax=9 aout=1.1 foutput=8 one step-8 checkpoint 12-16 GiB"
        sed 's/^ nstepmax=1$/ nstepmax=9/;s/^ foutput=1000000000$/ foutput=8/' "$q/effective.nml" | cmp - effective.nml ;;
+    n) test "$SLURM_NTASKS" = 16
+       budget=$((32*1024**3))
+       prior=$q
+       partner=$base/runs/peak_qpp_early_q_1790529
+       (cd "$partner";grep -Fxq 'QPP_EARLY_VERIFIED q' COMPLETE
+        grep -Fxq 5a141a311a4a8621474941bea49ddac3d6a94ed8 revision.txt
+        sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+       cmp site.json "$partner/site.json"
+       cmp "$partner/ramses_final3d" "$prior/ramses_final3d"
+       for item in ic{8..14} ssp;do test "$partner/$item" -ef "$prior/$item";done
+       deck=14e968e6c9c16be4bed78d15bcb8ef41069b3f0fc94cca638d9beb0dbe2559d2
+       exe=3ca75dc6d5ce5e2081f82a9b12ec4dfbac16447bd3d6a1366fd566f32d012e1f
+       sed 's/^ use_mond=\.true\.$/ use_mond=.false./' "$partner/effective.nml" | cmp - effective.nml
+       cp "$partner"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py,baseline.json} .
+       cp "$partner/summary.json" qumond.json
+       git -C "$repo" show "$rev:provenance/tools/peak_dual_newton.py" > audit.py
+       git -C "$repo" show "$rev:provenance/tools/peak_dual_series.py" > peak_dual_series.py
+       extra=("$partner"/{artifacts,full}.sha256)
+       policy="Newtonian baryon control nstepmax=9 aout=1.1 foutput=8 one step-8 checkpoint 12-16 GiB" ;;
     l) test "$SLURM_NTASKS" = 8
        budget=$((40*1024**3))
        prior=$l
@@ -101,7 +120,7 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.d
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 mpi=(srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1)
 TIMEFORMAT='elapsed_seconds=%R'
-if [[ $model == q ]]; then
+if [[ $model == q || $model == n ]]; then
     export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
     export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_SEQUENTIAL_SEED=1
@@ -127,8 +146,13 @@ for f in "${logs[@]}";do
     if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
 unset LD_LIBRARY_PATH
-if [[ $model == q ]]; then
-    "$py" -sB -c 'import audit; audit.main(127)' > summary.json
+if [[ $model == q || $model == n ]]; then
+    if [[ $model == q ]];then
+        "$py" -sB -c 'import audit; audit.main(127)' > summary.json
+    else
+        "$py" -sB audit.py --source-mode 127 > summary.json
+        grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
+    fi
     "$py" -IsB - "$target" <<'PY'
 import json,math,sys
 assert math.isclose(json.load(open("summary.json"))["aexp"][7],float(sys.argv[1]),rel_tol=1.e-11)
