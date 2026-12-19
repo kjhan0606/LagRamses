@@ -643,6 +643,10 @@ subroutine backup_header_hdf5()
   integer :: generation
 
   call hdf5_create_group('/header', grp_id)
+  if(rar_early_gas_refine)then
+     call hdf5_write_attr_int(grp_id,'rar_early_gas_level',rar_birth_level)
+     call hdf5_write_attr_dp(grp_id,'rar_early_gas_cut',rar_birth_cut)
+  endif
   if(qh_evolve)then
      call qumond_check_checkpoint(generation)
      if(pic)call qumond_cloud_hdf5_identity(grp_id,.true.)

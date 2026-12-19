@@ -53,7 +53,8 @@ subroutine restore_amr_hdf5()
   character(len=128) :: ordering_file
   character(len=8) :: preserve_env
   logical :: preserve_hilbert, qh_schema_exists, checkpoint_complete, qh_requested
-  logical :: extend_qumond_level
+  logical :: extend_qumond_level, saved_early_gas
+  real(dp) :: saved_early_cut
   integer :: qh_schema, qh_gas_only, qh_mond_flag, qh_mond_type, qh_mu_type
   integer :: saved_sinks,saved_birth_level
   real(dp) :: qh_acceleration_file(ndim+1), requested_cosmology(4)
@@ -189,6 +190,18 @@ subroutine restore_amr_hdf5()
   call hdf5_restore_header_dp_checked(grp_id, 'epot_tot_old', epot_tot_old)
   call hdf5_restore_header_dp_checked(grp_id, 'mass_sph', mass_sph)
   call hdf5_restore_header_string_checked(grp_id, 'ordering', ordering_file)
+  ! Check both gravity branches. Legacy checkpoints used ordinary holdback.
+  call h5aexists_f(grp_id,'rar_early_gas_level',saved_early_gas,hdf5_attr_status)
+  if(hdf5_attr_status/=0)call hdf5_restart_abort
+  if(saved_early_gas.neqv.rar_early_gas_refine)then
+     if(myid==1)write(*,*) 'ERROR: RAR early gas refinement changed on restart'
+     call hdf5_restart_abort
+  endif
+  if(saved_early_gas)then
+     call hdf5_restore_header_int_checked(grp_id,'rar_early_gas_level',saved_birth_level)
+     call hdf5_restore_header_dp_checked(grp_id,'rar_early_gas_cut',saved_early_cut)
+     if(saved_birth_level/=rar_birth_level.or.saved_early_cut/=rar_birth_cut)call hdf5_restart_abort
+  endif
   qh_requested = qumond_pic_switch('RAR_QUMOND_COMPOSITE_EVOLVE')
   extend_qumond_level = qh_requested.and.nlevelmax>nlevelmax_header
   call h5aexists_f(grp_id,'qumond_sync_schema',qh_schema_exists,hdf5_attr_status)

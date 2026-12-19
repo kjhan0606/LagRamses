@@ -77,6 +77,7 @@ subroutine read_hydro_params(nml_ok)
        & ,void_web_jump_compression_gate,void_web_jump_pressure_min &
        & ,floor_d,floor_u,floor_p,ivar_refine,var_cut_refine &
        & ,ic_refmap_fixed,rar_birth_level,rar_birth_cut,rar_adaptive_birth,rar_composite_birth &
+       & ,rar_early_gas_refine &
        & ,interpol_var,interpol_type,sink_refine,d_jeans_thre &
        & ,q_refine_holdback,m_refine_effective,ref_fall_rate & !(ONS)
        & ,dr_proper
@@ -940,7 +941,7 @@ subroutine read_hydro_params(nml_ok)
      if(myid==1)write(*,*)'ERROR: invalid RAR disc level, centre, unit normal, proper sizes, start epoch or mesh'
      nml_ok=.false.
   endif
-  if(rar_birth_level/=0.or.rar_birth_cut/=-1.0_dp.or.rar_adaptive_birth.or.rar_composite_birth)then
+  if(rar_birth_level/=0.or.rar_birth_cut/=-1.0_dp.or.rar_adaptive_birth.or.rar_composite_birth.or.rar_early_gas_refine)then
      ! The adaptive path requires an explicit slot-18 mask and mass window.
      if(.not.rar_birth_map_valid().or..not.hydro.or..not.pic.or..not.cosmo.or. &
         rar_birth_level<levelmin.or.rar_birth_level>nlevelmax.or..not.ieee_is_finite(rar_birth_cut).or. &
@@ -960,6 +961,7 @@ subroutine read_hydro_params(nml_ok)
      nml_ok=.false.
 #endif
      if(myid==1.and.nml_ok)then
+        if(rar_early_gas_refine)write(*,*)'RAR_EARLY_GAS_REFINE up to level ',rar_birth_level
         if(rar_composite_birth)then
            write(*,*)'RAR_BIRTH_MASK slot=19 min_level=',rar_birth_level,' cut=',rar_birth_cut
         else

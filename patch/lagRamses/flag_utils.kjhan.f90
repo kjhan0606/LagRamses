@@ -543,6 +543,10 @@ subroutine userflag_fine(ilevel)
   end if
 
   if(prevent_refine) then
+     if(rar_early_gas_refine.and..not.init.and.ilevel<rar_birth_level)then
+        call compute_fpr_m_refine_eff(ilevel)
+        call rar_flag_early_gas(ilevel,m_refine_eff(ilevel)*(mass_sph/dx_loc**3))
+     endif
      call make_virtual_fine_int(flag1(1),ilevel)
      if(simple_boundary)call make_boundary_flag(ilevel)
      return
@@ -590,6 +594,33 @@ subroutine userflag_fine(ilevel)
   if(simple_boundary)call make_boundary_flag(ilevel)
 
 end subroutine userflag_fine
+
+subroutine rar_flag_early_gas(ilevel,threshold)
+  use amr_commons
+  use hydro_commons
+#include "amr_index.h"
+  implicit none
+  integer,intent(in)::ilevel
+  real(dp),intent(in)::threshold
+  integer::i,ind,ind_grid,icell,nnew
+
+  ! The target density is the last scalar in both validated layouts.
+  ! Leave existing flags, mesh buffering and proper nesting to the caller.
+  nnew=0
+!$omp parallel do private(ind,ind_grid,icell) reduction(+:nnew)
+  do i=1,active(ilevel)%ngrid
+     ind_grid=active(ilevel)%igrid(i)
+     do ind=1,twotondim
+        icell=ICELL_OF(ind_grid,ind)
+        if(flag1(icell)/=0)cycle
+        if(.not.rar_early_gas_cell(ilevel,uold(icell,1),uold(icell,nvar),threshold))cycle
+        flag1(icell)=1
+        nnew=nnew+1
+     enddo
+  enddo
+!$omp end parallel do
+  nflag=nflag+nnew
+end subroutine rar_flag_early_gas
 !#####################################################################
 !#####################################################################
 !#####################################################################

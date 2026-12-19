@@ -30,6 +30,7 @@ program test_rar_birth_mask
   block
     use amr_parameters, only: rar_adaptive_birth,initfile,poisson,filetype,gpu_particle, &
          var_cut_refine,m_refine,mass_cut_refine,omega_b,omega_m,void_web_refine,nrestart,informat
+    use amr_parameters, only: rar_early_gas_refine,rar_early_gas_cell,cooling,q_refine_holdback,nlevel_collapse
     real(dp)::gas(5,18),mass
     logical::stars(5),seeds(5)
     if(rar_adaptive_birth)error stop 101
@@ -44,6 +45,29 @@ program test_rar_birth_mask
     mass_cut_refine=2*mass
     call check_birth(ok,7)
     if(.not.ok)error stop 103
+    if(rar_early_gas_refine.or.rar_early_gas_cell(11,8._dp,6._dp,8._dp))error stop 401
+    rar_early_gas_refine=.true.; cooling=.true.
+    call check_birth(ok,7)
+    if(ok)error stop 402
+    rar_birth_level=14;nlevelmax=14
+    call check_birth(ok,7)
+    if(.not.ok)error stop 403
+    if(.not.rar_early_gas_cell(13,8._dp,4.1_dp,8._dp))error stop 404
+    if(rar_early_gas_cell(13,8._dp,4._dp,8._dp))error stop 405
+    if(rar_early_gas_cell(14,8._dp,6._dp,8._dp))error stop 406
+    if(rar_early_gas_cell(13,7.9_dp,6._dp,8._dp))error stop 407
+    if(rar_early_gas_cell(13,8._dp,6._dp,0._dp))error stop 408
+    if(rar_early_gas_cell(13,8._dp,6._dp,ieee_value(0._dp,ieee_quiet_nan)))error stop 409
+    nlevel_collapse=1
+    call check_birth(ok,7)
+    if(ok)error stop 410
+    nlevel_collapse=0;q_refine_holdback=.false.
+    call check_birth(ok,7)
+    if(ok)error stop 411
+    q_refine_holdback=.true.;cooling=.false.
+    call check_birth(ok,7)
+    if(ok)error stop 412
+    rar_early_gas_refine=.false.;rar_birth_level=12;nlevelmax=13
     rar_adaptive_birth=.false.
     call check_birth(ok,7)
     if(ok)error stop 104

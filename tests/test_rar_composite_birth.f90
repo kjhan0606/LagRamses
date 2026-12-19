@@ -15,6 +15,16 @@ program test_rar_composite_birth
   use_mond=.true.
   call check_birth(ok,7)
   if(.not.ok)error stop 301
+  rar_early_gas_refine=.true.;cooling=.true.;rar_birth_level=16;nlevelmax=17
+  call check_birth(ok,7)
+  if(.not.ok)error stop 413
+  r_refine(1)=1._dp
+  call check_birth(ok,7)
+  if(ok)error stop 414
+  r_refine(1)=-1._dp
+  if(.not.rar_early_gas_cell(15,8._dp,5._dp,8._dp))error stop 415
+  if(rar_early_gas_cell(16,8._dp,5._dp,8._dp))error stop 416
+  rar_early_gas_refine=.false.;cooling=.false.;rar_birth_level=14;nlevelmax=14
   use_mond=.false. ! Same selection for the baryon-only Newtonian control.
   call check_birth(ok,7)
   if(.not.ok)error stop 302

@@ -686,6 +686,8 @@ module amr_parameters
   ! Fixed support remains the default for the opt-in zoom birth selector.
   logical::rar_adaptive_birth=.false.
   logical::rar_composite_birth=.false.
+  ! Allow only tagged, massive gas cells to refine during cooling holdback.
+  logical::rar_early_gas_refine=.false.
   integer::rar_birth_level=0
   real(dp)::rar_birth_cut=-1.0_dp
   ! Optional late-time disc refinement. Centre is fractional, sizes are proper.
@@ -856,6 +858,14 @@ contains
     implicit none
     integer :: ninput,finest,parents
     real(dp) :: dm_mass
+    if(rar_early_gas_refine)then
+       rar_birth_map_valid=.false.
+       if(.not.(rar_adaptive_birth.or.rar_composite_birth))return
+       if(.not.cooling.or..not.q_refine_holdback.or.nlevel_collapse/=0)return
+       if(void_refine.or.void_web_refine.or.any(r_refine>-1._dp))return
+       ! The first parent gated by cooling is one level above the ICs.
+       if(rar_birth_level<levelmin+count(initfile/=' ')+1)return
+    endif
     if(rar_composite_birth)then
        ! Composite gas regrids on mass and the level tag in slot 18.
        ! A distinct final scalar carries the target fraction for births.
@@ -907,6 +917,19 @@ contains
     if(normalization<=0.0_dp)return
     rar_birth_allowed=tracer>rar_birth_cut*normalization
   end function rar_birth_allowed
+
+  pure logical function rar_early_gas_cell(level,density,target,threshold)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    implicit none
+    integer,intent(in)::level
+    real(dp),intent(in)::density,target,threshold
+    rar_early_gas_cell=.false.
+    if(.not.rar_early_gas_refine.or.level>=rar_birth_level)return
+    if(.not.ieee_is_finite(threshold))return
+    if(threshold<=0._dp.or.density<threshold)return
+    ! Test the same mass fraction as a birth at the requested level.
+    rar_early_gas_cell=rar_birth_allowed(rar_birth_level,target,density)
+  end function rar_early_gas_cell
 
   pure subroutine rar_seed_densities(scalars,old_density,new_density)
     ! Total metal is already primitive during sink creation. The eleven
