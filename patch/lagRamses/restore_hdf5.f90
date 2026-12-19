@@ -288,6 +288,11 @@ subroutine restore_amr_hdf5()
 
   iout=restart_output_index(cosmo,noutput,aout,tout,aexp,t)
   nstep_coarse_old = nstep_coarse
+  ! dump_all precedes the first update_time of this coarse step. Keep
+  ! the normal replay guards for output and sinks, but account for the
+  ! restored endpoint once the level totals have been recomputed.
+  ! Synchronized QUMOND restores its own previous step in adaptive_loop.
+  restart_totals_pending = cosmo.and.nstep_coarse>0.and..not.qh_requested
 
   if(myid==1) write(*,*) 'Restarting at t=', t, ' nstep_coarse=', nstep_coarse
 

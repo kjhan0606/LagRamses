@@ -53,6 +53,7 @@ case ${2:-standard} in
 esac
 printf '%s\n' "${args[@]}" > build_options.txt
 sha256sum source/utils/scripts/cr_write_makefile.sh source/bin/Makefile source/patch/cuRamses/morton*.f90 source/patch/lagRamses/{qumond_native_partition,qumond_composite,restore_hdf5,amr_step.jaehyun}.f90 source/tests/test_qumond_fixed_epoch.f90 source/provenance/results/peak_morton_1775060/probe.f90 > inputs.sha256
+sha256sum source/patch/cuRamses/{amr_commons.kjhan,update_time}.f90 >> inputs.sha256
 if [[ ${2:-standard} != standard ]];then
     sha256sum source/patch/lagRamses/{stellar_ramses_runtime.f90,rar_popiii*.inc} >>inputs.sha256
 fi

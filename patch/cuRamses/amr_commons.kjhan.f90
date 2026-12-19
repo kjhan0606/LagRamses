@@ -12,6 +12,7 @@ module amr_commons
   integer::nstep=0                              ! Time step
   integer::nstep_coarse=0                       ! Coarse step
   integer::nstep_coarse_old=0                   ! Old coarse step
+  logical::restart_totals_pending=.false.       ! Snapshot preceded coarse mass/energy accounting
   integer::nflag,ncreate,nkill                  ! Refinements
   integer::ncoarse                              ! nx.ny.nz
   integer::ngrid_current                        ! Actual number of octs

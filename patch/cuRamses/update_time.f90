@@ -234,7 +234,10 @@ subroutine update_time_with_fdm(ilevel,advance_fdm,fdm_clock_log,fdm_child_cycle
   ! At this point, IF nstep_coarse has JUST changed, all levels
   ! are synchronised, and all new refinements have been done.
   !-------------------------------------------------------------
-  if(nstep_coarse .ne. nstep_coarse_old)then
+  ! A cosmological HDF5 restart can still owe this endpoint's totals
+  ! even when the coarse step is marked as seen to suppress replay.
+  if(nstep_coarse /= nstep_coarse_old .or. restart_totals_pending)then
+     restart_totals_pending=.false.
 
      !--------------------------
      ! Check mass conservation
@@ -263,6 +266,9 @@ subroutine update_time_with_fdm(ilevel,advance_fdm,fdm_clock_log,fdm_child_cycle
              &(-(epot_tot-epot_tot_int-const)+ekin_tot)
      end if
 
+  end if
+
+  if(nstep_coarse /= nstep_coarse_old)then
      if(mod(nstep_coarse,ncontrol)==0.or.output_done)then
         if(myid==1)then
            
