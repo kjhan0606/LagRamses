@@ -476,6 +476,12 @@ Each row records Grammar submissions at a target expansion factor of
 | l_PP | 1791908 | 1791919 | 1789313 | 1789434 | 1791924 | 1791925 |
 | q_PP | 1791909 | 1791920 | 1790730 | 1790736 | 1791926 | 1791927 |
 
+Both short restart tests passed. The largest relative differences in
+volume RMS acceleration were 5.73 × 10⁻¹⁴ at [l_PP](results/peak_n_restart_1791908/)
+and 1.84 × 10⁻¹³ at [q_PP](results/peak_n_restart_1791909/). These
+figures cover loading and one overlapping interval. The step-320
+measurements are pending.
+
 Revision 08ac4276 uses the binaries from 1782256 and 1790597. Both
 controls require mode 63, gravity with MOND disabled, zero iterations
 for the second Poisson solve and no births. Revision 5e83fe1b requires

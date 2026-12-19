@@ -1,0 +1,39 @@
+{
+  "source_mode": 63,
+  "restart_clock": [
+    [
+      8.0,
+      -76.5064181093035,
+      -1.49125496370006
+    ]
+  ],
+  "end": [
+    [
+      8.0,
+      -76.5064181093035,
+      -76.4639181093035,
+      0.0425,
+      1.00000002426076
+    ]
+  ],
+  "force_rms": [
+    7.027891145424458e-08,
+    7.041075741273299e-08
+  ],
+  "force_relative_change": [
+    -5.728750807065808e-14,
+    2.1094237467877974e-14
+  ],
+  "max_residual": 9.726092582117009e-10,
+  "inventory_relative_errors": {
+    "before_native_return": 1.748304000624116e-11,
+    "after_native_return": 1.748304000624116e-11,
+    "before_native_seed": 1.748304000624116e-11,
+    "after_native_seed": 3.1646515454335265e-11,
+    "before_native_birth": 3.1646515454335265e-11,
+    "after_native_birth": 2.5449994945816623e-11,
+    "before_cooling": 3.1646515454335265e-11,
+    "after_cooling": 3.1646515454335265e-11
+  },
+  "leaves": 47607589
+}
