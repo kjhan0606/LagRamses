@@ -1,0 +1,102 @@
+#!/bin/bash
+#SBATCH --job-name=rar-l14-cal-segment
+#SBATCH --partition=normal
+#SBATCH --ntasks=8
+#SBATCH --cpus-per-task=1
+#SBATCH --mem-per-cpu=32G
+#SBATCH --time=12:00:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_calibrated_lsegment_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_calibrated_lsegment_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=${1:?pinned revision}
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_calibrated_lsegment.sbatch")
+root=$base/runs/peak_calibrated_lsegment_$SLURM_JOB_ID
+prior=$base/runs/peak_pilot_l14_1775743_l
+calibrated=$base/runs/peak_ledger_run_1781289
+early=$base/runs/peak_zoom_lepoch_1782345
+partner=$base/runs/peak_calibrated_segment_1782466
+mkdir "$root"; cd "$root"
+trap 'touch FAILED' ERR
+test "$SLURM_NTASKS" = 8
+cp "$0" job.sbatch
+echo "$rev" > revision.txt
+(cd "$prior";grep -Fxq 'L14_FIRST_STEP_VERIFIED l' COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+(cd "$calibrated";grep -Fxq 'REFERENCE_LEDGER_VERIFIED l' COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 calibrated.sha256)
+(cd "$early";grep -Fxq LCDM_REFERENCE_EARLY_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+(cd "$partner";grep -Fxq REFERENCE_DUAL_L14_SEGMENT_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+cmp "$prior/effective.nml" <(git -C "$repo" show "$rev:provenance/results/peak_pilot_l14_1775743_l/effective.nml")
+cmp "$prior/ramses_final3d" "$early/ramses_final3d"
+/home/kjhan/miniconda3/bin/python -IsB - "$partner" <<'PY'
+import json, math, sys
+from pathlib import Path
+import h5py
+root=Path(sys.argv[1])
+report=json.loads((root/'summary.json').read_text())
+assert report['checkpoint_step']==160
+with h5py.File(root/'output_00002/data_00002.h5') as f:
+    h=f['header'].attrs
+    assert h['nstep_coarse'].item()==h['qumond_source_generation'].item()==160
+    assert h['qumond_source_mode'].item()==63 and h['qumond_birth_level'].item()==14
+    a=float(h['aexp'].item())
+assert math.isclose(a,report['aexp'],rel_tol=1e-11) and .01007596192292711<a<.02
+Path('epoch.txt').write_text(repr(a)+'\n')
+PY
+target=$(cat epoch.txt)
+sed -e 's/^  nstepmax=1$/  nstepmax=160\n  aexp_step_limit=0.0025/' \
+    -e 's/^  slope_type=2$/  slope_type=1/' \
+    -e "s/^  aout=1.1$/  match_aout=.true.\n  aout=$target/" "$prior/effective.nml" > effective.nml
+for setting in nrestart=0 nstepmax=160 noutput=1 "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+    hydro=.true. cosmo=.true. use_mond=.false. use_fftw=.true. cooling=.true. metal=.true. \
+    rt=.false. dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.;do
+    grep -Fxq "$setting" <(sed 's/^[[:space:]]*//' effective.nml)
+done
+budget=$((40*1024**3))
+free=$(df -B1 --output=avail . | tail -1)
+((free > budget))
+cp "$prior/ramses_final3d" .
+echo '3f5f12d6c106e59f00040a0de168cb1a3ddf026f849f2afdc40a61765942e8a7  ramses_final3d' | sha256sum --strict --status -c -
+cp "$calibrated"/{calibrated.sha256,matched.json,summary.json} .
+mv summary.json first_step.json
+for name in ic{8..14} ssp;do ln -s "$calibrated/$name" .;done
+sha256sum --strict --status -c calibrated.sha256
+for name in peak_zoom_lepoch peak_eint_gate lcdm_g434_metal_pair;do
+    git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
+done
+echo "Calibrated LCDM L14 zoom $root/effective.nml nstepmax=160 noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9. One 16-22 GiB dump, no backups, budget=$budget free=$free" > output_policy.txt
+sha256sum job.sbatch revision.txt ramses_final3d effective.nml output_policy.txt epoch.txt *.json *.py ic*/ic_* ssp/* \
+    "$prior/inputs.sha256" "$early/artifacts.sha256" "$partner"/{summary.json,artifacts.sha256,full.sha256} > inputs.sha256
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
+unset PYTHONOPTIMIZE PYTHONPATH
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export I_MPI_FABRICS=shm:ofi I_MPI_OFI_PROVIDER=tcp I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+while IFS= read -r key;do unset "$key";done < <(compgen -e RAR_ || true)
+export RAR_COOLING_FRW_INTEGRAL=1 RAR_GLOBAL_INVENTORY=1
+export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
+export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
+export RAR_COOLING_LEVEL_SUMMARY=1 RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
+export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
+export RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
+TIMEFORMAT='elapsed_seconds=%R'
+{ time srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --output=rank_%t.log --error=rank_%t.log \
+    ./ramses_final3d effective.nml </dev/null; } > launcher.log 2> timing.txt
+git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
+for f in rank_*.log;do
+    if grep -Eqi 'FATAL:|failed to converge|did not converge|ERROR:|NaN/Inf detected|MPI_ABORT' "$f";then exit 1;fi
+done
+shopt -s nullglob
+outputs=(output_[0-9]*); backups=(backup_[0-9]*)
+test "${#outputs[@]}" = 1 && test "${outputs[0]}" = output_00001 && test "${#backups[@]}" = 0
+test -f output_00001/COMPLETE && test -s output_00001/data_00001.h5
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB peak_zoom_lepoch.py "$target" > summary.json
+sha256sum --strict --status -c inputs.sha256
+bytes=0
+for f in ./* output_00001/*;do if [[ -f $f && ! -L $f ]];then bytes=$((bytes + $(stat -c %s "$f")));fi;done
+test "$bytes" -lt "$budget"
+sha256sum inputs.sha256 effective.nml epoch.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
+echo LCDM_REFERENCE_SEGMENT_VERIFIED > COMPLETE
