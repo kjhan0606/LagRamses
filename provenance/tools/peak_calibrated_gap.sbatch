@@ -19,7 +19,7 @@ site=$2
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_calibrated_gap.sbatch")
 case $site in
     l_PP) first=1790688; last=1790704 ;;
-    q_PP) first=1790703; last=1790705 ;;
+    q_PP) first=1790892; last=1790705 ;;
     *) exit 2 ;;
 esac
 out=$base/peak_calibrated_gap_$SLURM_JOB_ID
@@ -39,7 +39,12 @@ sha256sum *.py revision.txt job.sbatch sources.txt >inputs.sha256
 for epoch in early late;do
     (cd "$epoch"
      grep -Fxq "CONTRAST_TERMS_VERIFIED $site $epoch" COMPLETE
-     grep -Fxq 2c09359575ac4ddfe04d3240b7f504eaa3d979ff revision.txt
+     expected_rev=2c09359575ac4ddfe04d3240b7f504eaa3d979ff
+     if [[ $site == q_PP && $epoch == early ]];then
+         expected_rev=a51c1efd879c359a05ed38de4ee79510fb4133ac
+         cmp reference.json <(git -C "$repo" show "$rev:provenance/results/peak_paired_shells_1790607/summary.json")
+     fi
+     grep -Fxq "$expected_rev" revision.txt
      sha256sum --strict --status -c inputs.sha256 artifacts.sha256
      for m in q n l;do
          (cd "$site/$m";sha256sum --strict --status -c artifacts.sha256
