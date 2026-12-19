@@ -48,7 +48,7 @@ def measure(job, mode, birth):
         rows.extend(dict(job=job,mode=mode,level=level,**g) for g in groups)
         summary[level] = dict(occupied=len(groups),stars=len(m),max_count=max(g["count"] for g in groups),
                               max_nh=max(g["nh"] for g in groups),max_sigma_kms=max(g["max_sigma_kms"] for g in groups),
-                              dense=sum(g["nh"]>.1 for g in groups),both=sum(g["both"] for g in groups))
+                              dense=sum(1 for g in groups if g["nh"]>.1),both=sum(g["both"] for g in groups))
     return rows, summary
 
 
