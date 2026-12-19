@@ -906,6 +906,27 @@ contains
     rar_birth_map_valid=.true.
   end function rar_birth_map_valid
 
+  pure integer function rar_adaptive_restart_level(gas_mass,header_max) result(finest)
+    ! Restart skips init_cosmo. Use the shifted GRAFIC paths and verify
+    ! the level against the initial gas mass in the HDF5 header.
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    implicit none
+    integer,intent(in)::header_max
+    real(dp),intent(in)::gas_mass
+    integer::last
+    real(dp)::expected
+    finest=-1
+    if(.not.rar_adaptive_birth.or.levelmin<1.or.nlevelmax>MAXLEVEL)return
+    if(.not.all(ieee_is_finite([omega_b,omega_m,gas_mass])))return
+    if(omega_b<=0._dp.or.omega_m<=omega_b.or.gas_mass<=0._dp)return
+    last=levelmin-1+count(initfile(levelmin:nlevelmax)/=' ')
+    if(last<=levelmin.or.last>header_max.or.last>rar_birth_level)return
+    if(any(initfile(levelmin:last)==' '))return
+    expected=(omega_b/omega_m)*0.5_dp**(ndim*last)
+    if(abs(gas_mass-expected)>1.e-7_dp*expected)return
+    finest=last
+  end function rar_adaptive_restart_level
+
   pure logical function rar_birth_allowed(level,tracer,normalization)
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     implicit none

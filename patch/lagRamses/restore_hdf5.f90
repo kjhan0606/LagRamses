@@ -189,6 +189,14 @@ subroutine restore_amr_hdf5()
   call hdf5_restore_header_dp_checked(grp_id, 'epot_tot_int', epot_tot_int)
   call hdf5_restore_header_dp_checked(grp_id, 'epot_tot_old', epot_tot_old)
   call hdf5_restore_header_dp_checked(grp_id, 'mass_sph', mass_sph)
+  if(rar_adaptive_birth)then
+     nlevelmax_part=rar_adaptive_restart_level(mass_sph,nlevelmax_header)
+     if(nlevelmax_part<0)then
+        if(myid==1)write(*,*) 'ERROR: RAR restart initial gas mass disagrees with the GRAFIC levels'
+        call hdf5_restart_abort
+     endif
+     if(myid==1)write(*,*) 'RAR restored initial particle level ',nlevelmax_part
+  endif
   call hdf5_restore_header_string_checked(grp_id, 'ordering', ordering_file)
   ! Check both gravity branches. Legacy checkpoints used ordinary holdback.
   call h5aexists_f(grp_id,'rar_early_gas_level',saved_early_gas,hdf5_attr_status)

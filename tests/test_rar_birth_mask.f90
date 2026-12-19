@@ -31,6 +31,7 @@ program test_rar_birth_mask
     use amr_parameters, only: rar_adaptive_birth,initfile,poisson,filetype,gpu_particle, &
          var_cut_refine,m_refine,mass_cut_refine,omega_b,omega_m,void_web_refine,nrestart,informat
     use amr_parameters, only: rar_early_gas_refine,rar_early_gas_cell,cooling,q_refine_holdback,nlevel_collapse
+    use amr_parameters, only: rar_adaptive_restart_level
     real(dp)::gas(5,18),mass
     logical::stars(5),seeds(5)
     if(rar_adaptive_birth)error stop 101
@@ -45,6 +46,18 @@ program test_rar_birth_mask
     mass_cut_refine=2*mass
     call check_birth(ok,7)
     if(.not.ok)error stop 103
+    ! read_params shifts the raw GRAFIC paths to their actual mesh levels.
+    initfile=' ';initfile(8:12)='ic'
+    block
+      real(dp)::gas_mass
+      gas_mass=(omega_b/omega_m)*0.5_dp**36
+      if(rar_adaptive_restart_level(gas_mass,13)/=12)error stop 420
+      if(rar_adaptive_restart_level(8*gas_mass,13)/=-1)error stop 421
+      if(rar_adaptive_restart_level(gas_mass,11)/=-1)error stop 422
+      initfile(10)=' ';initfile(13)='ic'
+      if(rar_adaptive_restart_level(gas_mass,13)/=-1)error stop 423
+    end block
+    initfile=' ';initfile(:5)='ic'
     if(rar_early_gas_refine.or.rar_early_gas_cell(11,8._dp,6._dp,8._dp))error stop 401
     rar_early_gas_refine=.true.; cooling=.true.
     call check_birth(ok,7)
