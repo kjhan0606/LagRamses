@@ -478,6 +478,10 @@ contains
          p3_imf_lo,p3_imf_hi,p3_number_exponent,p3_mass_exponent,p3_midpoint_exponent,p3_event_energy, &
          p3_dispatch_metallicity,p3_gyr_to_myr,p3_narrow_limit,p3_ledger_tolerance, &
          p3_mass,p3_life_mass,p3_life_myr,reshape(p3_grid,[size(p3_grid)])]
+#ifdef RAR_POPIII_Q_MPI
+    ! Pin experimental restart admission separately from the yield table.
+    values=[values,15d0,1d0]
+#endif
 #endif
   end subroutine phase0_source_identity
 
@@ -734,6 +738,28 @@ contains
     end do
   end subroutine phase0_feedback
 
+#ifdef RAR_POPIII_Q_MPI
+  ! This experiment only extends the synchronized QUMOND route. The
+  ! reader has already checked schema, COMPLETE, ranks, Hilbert layout,
+  ! stellar source identity, cloud widths, clocks and generation.
+  logical function primordial_mpi_endpoint() result(ok)
+    use poisson_commons, only: qh_mpi,qh_evolve,qh_stellar_pic,qh_cloud_ready,qh_cloud_recorded, &
+         qh_checkpoint_restored,qh_checkpoint_step,qh_checkpoint_generation,qh_checkpoint_previous, &
+         qh_checkpoint_sources,qumond_checkpoint_source_mode
+    ok=ncpu>1.and.qh_mpi.and.qh_evolve.and.qh_stellar_pic.and.qh_cloud_ready.and. &
+         cosmo.and.use_mond.and.rar_composite_birth.and.rar_early_gas_refine.and. &
+         .not.rar_adaptive_birth.and..not.ic_refmap_fixed.and.sink.and. &
+         qumond_checkpoint_source_mode()==127.and..not.lowz_table_floor_enabled
+    if(nrestart==0)then
+       ok=ok.and..not.qh_checkpoint_restored
+    else
+       ok=ok.and.nrestart>0.and.qh_checkpoint_restored.and.qh_cloud_recorded.and. &
+            qh_checkpoint_sources==127.and.qh_checkpoint_step>0.and. &
+            qh_checkpoint_previous==qh_checkpoint_step-1.and.qh_checkpoint_generation==qh_checkpoint_step
+    endif
+  end function primordial_mpi_endpoint
+#endif
+
   subroutine deposit_one_star(ilevel, parent_grid, ipart, ierr)
 #ifdef RAR_POPIII
     use poisson_commons, only: qh_stellar_pic,qh_stellar_sources,qh_evolve,qh_regrid,qh_sink_sources
@@ -776,11 +802,21 @@ contains
     integer :: accounting_status
     character(len=8) :: accounting_switch
     logical :: located, should_deposit
+#ifdef RAR_POPIII
+    logical :: primordial_allowed
+#endif
+#ifdef RAR_POPIII_Q_MPI
+    real(stellar_dp) :: previous_code
+    integer :: receiver_grid,receiver_owner
+#endif
     type(stellar_progress_t) :: progress
     type(snia_event_budget_t) :: snia_budget
 
     ierr = 0
     age_code = texp - tpp(ipart)
+#ifdef RAR_POPIII_Q_MPI
+    previous_code=indtab(ipart)
+#endif
     call progress_initialize(progress, indtab(ipart), progress_ierr)
     if (progress_ierr /= progress_ok) then
        ierr = 40
@@ -869,10 +905,13 @@ contains
     if(population%birth_metallicity==p3_dispatch_metallicity)then
        apply_ia=.false.
        source_ierr=5
-       ! The composite cosmological PIC path admits only a fresh baryon mesh.
-       if(enable_snii.and.all(active_element).and.nrestart==0.and..not.cr_enabled.and. &
+       primordial_allowed=nrestart==0.and. &
             (rar_adaptive_birth.or.(qh_evolve.and.qh_stellar_pic.and.qh_stellar_sources.and. &
-             (ic_refmap_fixed.neqv.qh_regrid).and.(sink.eqv.qh_sink_sources).and.ncpu==1))) &
+             (ic_refmap_fixed.neqv.qh_regrid).and.(sink.eqv.qh_sink_sources).and.ncpu==1))
+#ifdef RAR_POPIII_Q_MPI
+       if(.not.primordial_allowed)primordial_allowed=primordial_mpi_endpoint()
+#endif
+       if(enable_snii.and.all(active_element).and..not.cr_enabled.and.primordial_allowed) &
             call p3_source(population%initial_mass,previous_age_gyr,age_gyr,source,population_ledger,source_ierr)
     else
 #endif
@@ -1364,6 +1403,14 @@ contains
     call get_environment_variable('RAR_STELLAR_COMMIT_LEDGER', accounting_switch, status=accounting_status)
     if (accounting_status == 0 .and. trim(accounting_switch) == '1') then
 !$omp critical(rar_stellar_commit_output)
+#ifdef RAR_POPIII_Q_MPI
+       if(population%birth_metallicity==p3_dispatch_metallicity)then
+          receiver_grid=IGRID_OF(target_cell)
+          receiver_owner=cpu_map(father(receiver_grid))
+          write(*,'(A,1X,8(I0,1X),2(Z16.16,1X))') 'RAR_POPIII_ID_V1',myid,ilevel,ipart,target_cell, &
+               idp(ipart),nstep_coarse,receiver_owner,nstep,transfer(previous_code,0_i8b),transfer(next_indtab,0_i8b)
+       endif
+#endif
 #ifdef RAR_POPIII
        if(population%birth_metallicity==p3_dispatch_metallicity)write(*,*) 'RAR_POPIII_V1',myid,ilevel,ipart,target_cell, &
             age_code,previous_age_gyr,age_gyr,population%initial_mass,source%returned_mass,source%energy, &
