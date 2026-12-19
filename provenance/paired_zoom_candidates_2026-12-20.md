@@ -564,3 +564,23 @@ the 128³ cube. This requires fourth order for ΛCDM and second order
 for the baryon runs. Repeat the split at the next matched epoch with
 1791411 and 1791412. Both read existing outputs after the corresponding
 gas contrast job succeeds.
+
+## The surrounding gas changes the monopole at fixed local density
+
+In the [calibrated parents at z = 48.982](results/peak_parent_exchange_1791420/)
+we solved for the field of each gas map with QUMOND and compared
+it with Newtonian gravity including the same CDM particles. Four of
+24 combinations of site and radius changed their ordering when we
+used the other gas map at all three smoothing widths. This selection
+was exploratory. Grammar 1791427 awaits both parent boxes near z = 9.
+
+The [exterior exchange](results/peak_parent_exterior_1791436/) held
+the gas fixed inside 324 or 510 proper kpc at q_PP. At 46.32 proper
+kpc the Newtonian gas monopole stayed fixed. For a smoothing width
+of 1.5 cells the QUMOND monopole decreased by 52.5% or 36.6% when
+we replaced the exterior of the QUMOND gas distribution. Its
+difference from gas plus CDM changed sign. At a width of two cells
+it decreased without changing the ordering. This experiment covers
+two selected regions of one early box. For a future disc we need to
+check how the inferred radial force depends on the matter outside
+the measured region, even when the inner density is well resolved.
