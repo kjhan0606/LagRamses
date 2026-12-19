@@ -1,0 +1,1 @@
+z49 /gpfs/kjhan/RAR_QUMOND/runs/peak_qmpi_1791735/{continuous,resume}/effective.nml continuous noutput=2 aout=0.020304,1.1 resume noutput=1 aout=1.1 tout=1e100 foutput=200 fbackup=1e9. Steps=200 dt=.0025 three dumps (~64 MiB each), no backups. Budget 2 GiB free=153376922796032.
