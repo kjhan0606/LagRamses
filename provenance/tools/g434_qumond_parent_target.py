@@ -52,6 +52,16 @@ def audit(log, mode):
         np.testing.assert_allclose(endpoint[[23,71],1], [.01046884562391525,.01151114804179476],
                                    rtol=1e-11,atol=0)
         np.testing.assert_allclose(endpoint[:,3],1.,rtol=3e-6,atol=0)
+    elif mode=="parent9":
+        if len(ends)!=1448 or not endpoint[-2,1] < .1 <= endpoint[-1,1]:
+            raise ValueError("Expected the first crossing of a=0.1 at interval 1448")
+        np.testing.assert_allclose(endpoint[[620,1171,1447],1],
+                                   [.02000715729523397,.05006953549842184,.10003091600664463],
+                                   rtol=1.e-10,atol=0)
+        np.testing.assert_allclose(ends[:,3],.0425,rtol=1.e-12,atol=0)
+        np.testing.assert_allclose(endpoint[:,3],1.,rtol=3e-6,atol=0)
+        if np.any(endpoint[:,24]):
+            raise ValueError("Parent survey assumes no stellar sources")
     elif not np.r_[.01,endpoint[:,1]][-2] < .020 <= endpoint[-1,1]:
         raise ValueError("Parent snapshot is outside the requested z=49 crossing")
     return dict(mode=mode,steps=len(ends),aexp=float(endpoint[-1,1]),leaves=N**3,

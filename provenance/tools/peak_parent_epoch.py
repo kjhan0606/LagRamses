@@ -11,7 +11,7 @@ from g434_qumond_parent_target import audit
 
 branch = sys.argv[1]
 if branch == "q":
-    report = audit(Path("rank_0.log"),"target")
+    report = audit(Path("rank_0.log"),sys.argv[2] if len(sys.argv)>2 else "target")
 else:
     assert branch=="l"
     report = json.loads(Path("lcdm_summary.json").read_text())

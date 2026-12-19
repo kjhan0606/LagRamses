@@ -26,7 +26,7 @@ def average(pair, points, offsets):
     return np.vstack(out)
 
 
-def main():
+def main(epoch=.02000715729523397):
     catalog = rows("catalog.tsv")
     pilot = rows("pilot.tsv")
     assert len(pilot) == 6 and all(r in catalog for r in pilot)
@@ -51,7 +51,7 @@ def main():
         info = json.loads((root/"summary.json").read_text())
         assert info["saved"] == meta and x.shape == y.shape == (256,)*3
         assert x.min() > -1 and y.min() > -1 and abs(y.mean()) < 1.e-12
-        np.testing.assert_allclose(meta["aexp"], .02000715729523397, rtol=1.e-10, atol=0)
+        np.testing.assert_allclose(meta["aexp"], epoch, rtol=1.e-10, atol=0)
         np.testing.assert_allclose([meta[k] for k in ("h0","omega_b","omega_m","boxlen_ini")],
                                    [67.36,.0493017,.0493017 if model=="q" else .315,100],rtol=1.e-6)
         np.testing.assert_array_equal(raw["origin_mpc"], [0.,0.,0.])

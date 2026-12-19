@@ -8,8 +8,7 @@ import numpy as np
 from g434_qumond_parent_target import audit
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "gate"
-assert mode in ("gate", "target")
-steps = 2 if mode == "gate" else 621
+steps = {"gate": 2, "target": 621, "parent9": 1448}[mode]
 summary = audit(Path("rank_0.log"), mode)
 assert summary["steps"] == steps and math.isclose(summary["min_dt"], .0425)
 report = []

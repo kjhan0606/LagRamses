@@ -45,7 +45,7 @@ for i,block in enumerate(parts[2::2]):
 if not .01 < rows[3][1] < rows[7][1] or not re.search(r"Main step=\s*2 ",log):
     raise ValueError("Missing endpoint")
 if target is not None:
-    if not .020<=target<.021 or not math.isclose(r[1],target,rel_tol=1.e-10):
+    if not (.020<=target<.021 or target==.10003091600664463) or not math.isclose(r[1],target,rel_tol=1.e-10):
         raise ValueError("Did not land at the QUMOND epoch")
     if not all(rows[i][1]>rows[i-4][1] for i in range(7,len(rows),4)):
         raise ValueError("Invalid coarse epochs")
