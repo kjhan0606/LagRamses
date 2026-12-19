@@ -13,8 +13,24 @@ assert 'HDF5: streaming restore with saved Hilbert ownership' in log
 for label in ('AMR','hydro','poisson'):
     assert f'HDF5 {label} restore done.' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
-assert sys.argv[1:] in ([], ['continue'])
-continuation = bool(sys.argv[1:])
+assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'])
+continuation = sys.argv[1:]==['continue']
+native = sys.argv[1:]==['--native-cloud']
+mode = 127 if native else 63
+if native:
+    assert 'RAR_QUMOND_LEGACY_EMPTY_V1' not in log
+    widths=re.findall(r'RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE\s+(\S+)\s+(\S+)',log)
+    np.testing.assert_array_equal(np.asarray(widths,float), [[2**-13,2**-13]])
+    for num,expected in ((1,8),(2,160)):
+        with h5py.File(f'output_{num:05d}/data_{num:05d}.h5') as f:
+            h=f['header'].attrs
+            assert h['qumond_source_mode'].item()==mode
+            assert h['nstep_coarse'].item()==h['qumond_source_generation'].item()==expected
+            assert h['qumond_cloud_boxlen'].item()==1.
+            for name in ('schema','units','kernel'):
+                assert h['qumond_cloud_'+name].item()==1
+            for name in ('particle','sink'):
+                assert h[f'qumond_{name}_cloud_width'].item()==2**-13
 if continuation:
     parent = json.loads(Path('parent.json').read_text())
     start = int(parent['checkpoint_step'])
@@ -34,6 +50,8 @@ if continuation:
 else:
     start, stop, number = 8, 160, 2
     resume = json.loads(Path('resume.json').read_text())
+    if native:
+        assert resume['source_mode']==mode
 steps = np.arange(start,stop+1)
 end = records(log,'RAR_QUMOND_EVOLVE_END_V1',5)
 np.testing.assert_array_equal(end[:,0],steps)
@@ -69,7 +87,7 @@ if continuation:
     np.testing.assert_allclose(inv[0,1],parent['epochs'][-1],rtol=1e-12,atol=0)
     assert inv[-2,1] > parent['aexp']
     np.testing.assert_allclose(inv[0,3],parent['gas_mass'],rtol=1e-8,atol=0)
-dump = check_dump(Path(f'output_{number:05d}/data_{number:05d}.h5'),inv[-2,[3,7,20,21]],inv[-2,1],inv[-2,22],step=stop)
+dump = check_dump(Path(f'output_{number:05d}/data_{number:05d}.h5'),inv[-2,[3,7,20,21]],inv[-2,1],inv[-2,22],step=stop,source_mode=mode)
 np.testing.assert_allclose(dump['rms'],last[-2,9],atol=0,rtol=1e-7)
 times = np.array(re.findall(r'Time elapsed since last coarse step:\s*([.0-9]+) s',log),float)
 assert len(times)==len(steps) and (times>0).all()

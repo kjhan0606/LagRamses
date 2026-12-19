@@ -50,8 +50,9 @@ for axis,values in ((a,early),(b,late)):
     for i,(r,y) in enumerate(zip(x,values)):
         offset=8 if (i==1 or (axis is a and i>1)) else -15
         if axis is b and i==0: offset=-1
-        axis.annotate(f"{y:.2f}",(r,y),xytext=(9 if offset==-1 else 0,offset),
-                      textcoords="offset points",ha="left" if offset==-1 else "center",color=blue)
+        shift=axis is b and i<2
+        axis.annotate(f"{y:.2f}",(r,y),xytext=(9 if shift else 0,offset),
+                      textcoords="offset points",ha="left" if shift else "center",color=blue)
 a.set_ylabel("Ratio of gas density responses")
 fig.text(.55,.046,r"Comoving radius $R$ ($h^{-1}$ kpc)",ha="center")
 fig.savefig("shells.pdf",metadata={"CreationDate":None,"ModDate":None})
