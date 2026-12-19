@@ -12,7 +12,7 @@ def load(model, lev):
     mask, h = cube(root / "ic_refmap")
     dx = h[3]
     np.testing.assert_allclose([dx, h[7], h[8], h[10], h[11]],
-                               [100/2**lev, .01, .0493017 if model == "q" else .315, 67.36, .0493017], rtol=2e-6)
+                               [100/(.6736*2**lev), .01, .0493017 if model == "q" else .315, 67.36, .0493017], rtol=2e-6)
     origin = np.array(h[4:7])/dx
     np.testing.assert_allclose(origin, np.rint(origin), atol=.002, rtol=0)
     centre = 128*n+n//2-np.rint(origin).astype(int)
