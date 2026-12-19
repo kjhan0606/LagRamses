@@ -129,10 +129,11 @@ def ring_speeds(phi, radii, unit_length, unit_time, *, dx=DX):
     return np.sqrt(accel_cgs * radii * KPC_CM) / 1.e5
 
 
-def solve_disc(stars, gas, contract, ml, n, radii, unit_time, workers, *, dx=DX, sample_field=None):
+def solve_disc(stars, gas, contract, ml, n, radii, unit_time, workers, *, dx=DX, sample_field=None,
+               source_builder=disc_source):
     unit_length = contract['unit_length_cm']
     a0 = 1.2e-8 / (unit_length / unit_time**2)
-    make_rhs, masses = disc_source(stars, gas, contract, ml, n, dx=dx)
+    make_rhs, masses = source_builder(stars, gas, contract, ml, n, dx=dx)
     phi = poisson(make_rhs(), workers, dx=dx)
     vb = ring_speeds(phi, radii, unit_length, unit_time, dx=dx)
     if sample_field is not None:
