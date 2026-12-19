@@ -32,31 +32,32 @@ def compare(x,y,count):
             for name,a,b in zip(("centered","detrended"),project(x),project(y))}
 
 
-seed={13:seed13(),14:read("q",root="seed").astype(float)}
-ref=json.loads(Path("pilot.json").read_text())["rows"]
-result={}
-for step in ([8,160] if sys.argv[1]=="pilot" else [160]):
-    epochs=[]
-    delta={}
-    row=result[step]={}
-    for level in ([13] if step==160 and sys.argv[1]=="pilot" else [13,14]):
-        fields={}
-        for m in "qn":
-            label=f"{m}{level}" if step==8 else f"{m}{level}long"
-            dump=2 if label=="q14long" else 1
-            a,fields[m]=snapshot(m,dump,step,level,label)
-            epochs.append(a)
-        delta[level]=fields["q"]-fields["n"]
-        row[level]=analyse({"q":seed[level]},fields)
-        if step==8 and level==14:
-            for size,stats in row[level].items():
-                for method in ("centered","detrended"):
-                    for model,values in stats[method].items():
-                        for key,value in values.items():
-                            np.testing.assert_allclose(value,ref[str(size)][method][model][key],rtol=1e-9,atol=1e-15)
-    np.testing.assert_allclose(epochs,.01007596192292711 if step==8 else .0116998777905789,rtol=1e-10,atol=0)
-    row["a"]=a
-    if 14 in delta:
-        for key,values in (("seed",seed),("difference",delta)):
-            row[key]={count:compare(values[13],values[14],count) for count in (32,16,8)}
-print(json.dumps(result,indent=2,allow_nan=False))
+if __name__ == "__main__":
+    seed={13:seed13(),14:read("q",root="seed").astype(float)}
+    ref=json.loads(Path("pilot.json").read_text())["rows"]
+    result={}
+    for step in ([8,160] if sys.argv[1]=="pilot" else [160]):
+        epochs=[]
+        delta={}
+        row=result[step]={}
+        for level in ([13] if step==160 and sys.argv[1]=="pilot" else [13,14]):
+            fields={}
+            for m in "qn":
+                label=f"{m}{level}" if step==8 else f"{m}{level}long"
+                dump=2 if label=="q14long" else 1
+                a,fields[m]=snapshot(m,dump,step,level,label)
+                epochs.append(a)
+            delta[level]=fields["q"]-fields["n"]
+            row[level]=analyse({"q":seed[level]},fields)
+            if step==8 and level==14:
+                for size,stats in row[level].items():
+                    for method in ("centered","detrended"):
+                        for model,values in stats[method].items():
+                            for key,value in values.items():
+                                np.testing.assert_allclose(value,ref[str(size)][method][model][key],rtol=1e-9,atol=1e-15)
+        np.testing.assert_allclose(epochs,.01007596192292711 if step==8 else .0116998777905789,rtol=1e-10,atol=0)
+        row["a"]=a
+        if 14 in delta:
+            for key,values in (("seed",seed),("difference",delta)):
+                row[key]={count:compare(values[13],values[14],count) for count in (32,16,8)}
+    print(json.dumps(result,indent=2,allow_nan=False))
