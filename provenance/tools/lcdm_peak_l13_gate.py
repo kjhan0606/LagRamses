@@ -112,6 +112,10 @@ def audit():
     last = max(expected)
     if grids.get(last+1)==0:
         del grids[last+1]
+    if sys.argv[1:]==["audit-deep"]:
+        if any(level>22 or count!=0 for level,count in grids.items() if level>last):
+            raise ValueError("Unexpected occupied level above the initial hierarchy")
+        grids={level:count for level,count in grids.items() if level<=last}
     if grids != expected:
         raise ValueError(f"Unexpected seeding hierarchy {grids}")
     particles = {l:8*grids[l]-grids.get(l+1,0) for l in sorted(expected)}

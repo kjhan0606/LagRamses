@@ -34,21 +34,25 @@ def compare_masks():
             levels[level]=dict(marked=marked,mass=tagged_mass)
     print(json.dumps(levels,indent=2,allow_nan=False))
 
-def audit(cross=False):
+def audit(cross=False, deep=False):
     from check_qumond_cosmo_step import records
     log=Path("rank_0.log").read_text()
     assert "Run completed" in log and "RAR_QUMOND_FRESH_V1" in log
-    assert re.search(r"RAR_BIRTH_MASK slot=19 min_level=\s*14\s+cut=\s*0\.500",log)
+    birth_level = 22 if deep else 14
+    assert re.search(rf"RAR_BIRTH_MASK slot=19 min_level=\s*{birth_level}\s+cut=\s*0\.500",log)
     for lev in range(8,15):
         for k in (13,14):
             assert f"Reading file ic{lev}/ic_pvar_000{k}" in log
     assert log.count("IC/namelist omega_b consistent:")>=7
-    registered=cross and sys.argv[1]=="registered"
+    registered=cross and sys.argv[1] in ("registered","deep")
     if registered:
         # A new site has its own AMR hierarchy. Count octs independently
         # of the gravity publication and compare with the tagged IC mask.
         initial=log.split("Initial mesh structure")[1].split("Starting time integration")[0]
         grids={int(k):int(v) for k,v in re.findall(r"Level\s+(\d+) has\s+(\d+) grids",initial)}
+        if deep:
+            assert all(lev<=22 and count==0 for lev,count in grids.items() if lev>14)
+            grids={lev:count for lev,count in grids.items() if lev<=14}
         assert set(grids)==set(range(1,15))
         assert all(grids[k]==8**(k-1) for k in range(1,9))
         reg=json.loads(Path("registration.json").read_text())
@@ -110,4 +114,4 @@ def audit(cross=False):
 
 if __name__=="__main__":
     {"inputs":compare_masks,"audit":audit,"cross":lambda:audit(True),
-     "registered":lambda:audit(True)}[sys.argv[1]]()
+     "registered":lambda:audit(True),"deep":lambda:audit(True,True)}[sys.argv[1]]()

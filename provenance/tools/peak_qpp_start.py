@@ -40,19 +40,21 @@ def preflight(model):
     return result
 
 
-def check(model):
+def check(model, deep=False):
     q = model=="q"
     log = Path("rank_0.log" if q else "run.log").read_text()
     report, tagged = read("summary"), read("tag_mass")
     assert log.count("IC/namelist omega_b consistent:")>=7
     assert "FFTW3 CPU direct Poisson solver enabled" in log and "Run completed" in log
     slot=19 if q else 18
-    assert re.search(rf"RAR_BIRTH_MASK slot={slot} min_level=\s*14\s+cut=\s*0\.500",log)
+    birth_level = 22 if deep else 14
+    assert re.search(rf"RAR_BIRTH_MASK slot={slot} min_level=\s*{birth_level}\s+cut=\s*0\.500",log)
     np.testing.assert_allclose(report["final_a"],TARGET,rtol=1.e-12,atol=0.)
     assert np.isfinite(report["gas_mass"]) and report["gas_mass"]>0
     if q:
         widths=re.findall(r"RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE\s+(\S+)\s+(\S+)",log)
-        np.testing.assert_array_equal(np.asarray(widths,float), [[2**-13,2**-13]])
+        width = 2.**(1-birth_level)
+        np.testing.assert_array_equal(np.asarray(widths,float), [[width,width]])
         assert "RAR_QUMOND_FFT_PRECOND_V1" in log
         ref = tagged["q_fraction_of_cosmic_gas"]
         measured=report["mask_mass"]
@@ -66,6 +68,11 @@ def check(model):
         ref = tagged["lcdm_fraction_of_total"]
         measured=report["tag_mass"]
     np.testing.assert_allclose(measured,ref,rtol=1.e-5,atol=0.)
+    if deep:
+        old = read("baseline")
+        assert report["initial_grids"]==old["initial_grids"]
+        for key in ("gas_mass","mask_mass","level_tag_mass","rms_force","energy") if q else ("gas_mass","tag_mass","cdm_mass"):
+            np.testing.assert_allclose(report[key],old[key],rtol=1.e-7,atol=0)
     return dict(model=model,aexp=report["final_a"],gas_fraction=report["gas_mass"],
                 tagged_gas=measured,expected=ref,tag_error=measured/ref-1,
                 site=read("site")["site"],target=TARGET)
@@ -74,4 +81,4 @@ def check(model):
 if __name__=="__main__":
     mode, model=sys.argv[1:]
     assert model in ("q","l")
-    print(json.dumps({"preflight":preflight,"check":check}[mode](model),indent=2,allow_nan=False))
+    print(json.dumps({"preflight":preflight,"check":check,"deep":lambda m:check(m,True)}[mode](model),indent=2,allow_nan=False))
