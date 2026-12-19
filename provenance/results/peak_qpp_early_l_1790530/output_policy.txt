@@ -1,0 +1,1 @@
+q_PP l /gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_early_l_1790530/effective.nml noutput=1 tout=1e100 fbackup=1e9 no backups nstepmax=16 aout=0.01007596192292711 match_aout=T foutput=1e9 one matched snapshot 16-22 GiB budget=42949672960 free=171064520867840
