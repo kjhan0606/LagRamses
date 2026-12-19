@@ -12,7 +12,7 @@ use mpi, only: mpi_init,mpi_finalize
  integer,parameter::cap=320000
  real(dp),parameter::pi=acos(-1d0)
  character(8)::arg
- integer::lev,g,j,c,cell,grid,ng,d,ierr,it(2),i,n,ix,iy
+ integer::lev,g,c,cell,grid,ng,d,ierr,it(2),i,n,ix,iy
  real(dp)::pos(3),dx,p,a0,ext(3),res(2),balance,hs,hg,ms,mg,ml,vs,vg
  real(dp)::masses(2),contrib(2),halfwidth(3)
  real(dp),allocatable::stars(:,:),gas(:,:)
@@ -25,6 +25,8 @@ call mpi_init(ierr)
  call get_command_argument(2,arg)
  read(arg,*)ml
  if(ml/=0.5d0.and.ml/=0.7d0)error stop 1
+ call get_command_argument(3,arg)
+ if(trim(arg)/=''.and.(nlevelmax/=10.or.(arg/='near'.and.arg/='wide')))error stop 1
  open(12,file='source.txt',status='old')
  read(12,*)units_length,units_time,units_density,hs,hg,ms,mg
  close(12)
@@ -42,6 +44,9 @@ call mpi_init(ierr)
     ! Buffer the coarser surroundings of the three rings.
     if(lev<=7)halfwidth=[7d0,7d0,1d0]/64
     if(lev==8)halfwidth=[4d0,4d0,.625d0]/64
+    ! On L10 vary only the x,y boundary. Two parent cells add 0.25 kpc.
+    if(lev==9.and.arg=='near')halfwidth(1:2)=2.5d0/64
+    if(lev==9.and.arg=='wide')halfwidth(1:2)=3.75d0/64
     do g=1,active(lev)%ngrid
        grid=active(lev)%igrid(g)
        do c=1,8
@@ -65,6 +70,7 @@ call mpi_init(ierr)
  endif
  if(maxval(m%level)/=nlevelmax)error stop 3
  print *, 'MESH',nlevelmax,m%n,count(m%level==nlevelmax)
+ print *, 'FINE_EDGE_KPC',64*maxval(abs(m%center(1,:)-.5d0)+m%width/2,mask=m%level==nlevelmax)
  allocate(rho(m%n),pn(m%n),pq(m%n),ph(m%n),grad(3,m%n,2))
  open(12,file='surface.bin',access='stream',form='unformatted',status='old')
  masses=0;rho=-1

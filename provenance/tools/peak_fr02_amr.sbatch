@@ -24,7 +24,7 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 ml=$2
 case "$ml" in 0.5|0.7) ;; *) exit 1;; esac
-case "$3" in coarse) levels="9 10";; fine) levels=11;; *) exit 1;; esac
+case "$3" in coarse) levels="9 10";; fine) levels=11;; edge) levels="10near 10wide";; *) exit 1;; esac
 test "$#" -eq 3
 echo "ML=$ml levels=$levels static periodic force only no namelist hydro snapshots or backups" > policy.txt
 test "$(df -Pk . | awk 'NR==2 {print $4}')" -gt 1048576
@@ -69,12 +69,14 @@ restart=200
 py=(env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB)
 "${py[@]}" curves.py prepare
 sha256sum source.txt surface.bin deep >> inputs.sha256
-for l in $levels; do
-    mkdir "L$l"
+for label in $levels; do
+    l=${label%%[a-z]*}
+    edge=${label#"$l"}
+    mkdir "L$label"
     (
-        cd "L$l"
+        cd "L$label"
         ln -s ../{source.txt,surface.bin,source_contract.json,units.json,uniform.csv,uniform.json} .
-        srun --mpi=pmi2 -n1 ../deep "$l" "$ml" > solve.log 2>&1
+        srun --mpi=pmi2 -n1 ../deep "$l" "$ml" "$edge" > solve.log 2>&1
         grep -q SOLVE solve.log
         grep -q RAR_QUMOND_FFT_PRECOND_V1 solve.log
         if grep -Ei 'nan|nonconvergence|failed to converge|error stop' solve.log; then exit 2; fi
