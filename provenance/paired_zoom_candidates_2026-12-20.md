@@ -81,6 +81,10 @@ periodic intervals are 10⁹. Each job rejects snapshots and backups.
 The diagnostic budget is 8 GiB per job. About 159 TiB was free.
 The [ΛCDM step](results/peak_qpp_first_l_1790426/) passed after
 8 min 26 s. The reader counted 49,970,817 CDM particles across the box.
+The [QUMOND step](results/peak_qpp_first_q_1790427/) passed in 19 min
+38 s. Both logs give the same expansion factor. The QUMOND gravity
+residual reached at most 9.95 × 10⁻¹⁰. This does not quantify the
+error in the force near a refinement boundary.
 
 ## Compare the two fields at the same early epoch
 
@@ -116,6 +120,47 @@ both models. Separate cuts at depths of 1, 3 and 6 cells measure the
 sensitivity to the edge of refinement. This comparison includes the
 different transfer functions and expansion histories. It cannot isolate
 the effect of gravity alone or establish a galactic RAR.
+
+## Isolate the effect of changing the force law
+
+The [first measurement](results/peak_paired_shells_1790573/) compares
+the central gas density contrast with the contrast in a concentric shell
+from R to 2R. Grammar 1790573 reproduced the earlier block statistics
+at l_PP and measured the initial conditions at both registered centres.
+The z coordinates differ by 64 L14 cells. Use each site's translation
+for the GRAFIC and RAMSES data.
+
+At l_PP the QUMOND excess at step eight exceeds that of the Newtonian
+baryon control by 0.029–0.032% of their shared initial excess, over
+24.4–195.3 comoving kpc/h. At the smallest radius both excesses decline.
+The radii overlap and the simulations begin with very smooth gas.
+The relative difference does not establish a measurable disc signal.
+At q_PP the ΛCDM initial gas density inside the smallest radius lies
+3.06% below the cosmic mean. The location selected at the parent scale
+need not coincide with a future galaxy centre.
+
+Grammar 1790597 (a4625593) waits for 1790529 and uses the same executable,
+initial fields, time step, cooling and feedback. The effective file at
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_early_n_1790597/effective.nml`
+changes only use_mond to false. This Newtonian control has no CDM.
+It writes one step-eight checkpoint of 12–16 GiB. The run uses
+noutput = 1, aout = 1.1, tout = 1e100, foutput = 8, fbackup = 1e9
+and nstepmax = 9. The budget is 32 GiB and 158 TiB was free at release.
+
+The executable requires use_mond for sequential black hole seeding.
+The Newtonian job therefore sets RAR_QUMOND_SEQUENTIAL_SEED to zero
+(source mode 63). QUMOND uses mode 127. The comparison requires both
+inventories to show no stars or sinks. Neither checkpoint can be used
+as a restart for the other mode. At l_PP the two QUMOND modes agree
+to 1.78 × 10⁻¹⁵ in cell contrast over the central 128³ cube. This check
+does not establish agreement after a source forms.
+
+Grammar 1790607 (f0a3446c) requires both 1790530 and 1790597 to succeed.
+It checks all 70 baryon input files, the stellar tables, the executable
+and the namelist difference before comparing the two sites. It
+produces small tables only. The superseded jobs 1790578 and 1790593
+were held and cancelled before execution because the first Newtonian
+runner requested the incompatible sequential option.
 
 ## Restart with sequential black hole creation
 
