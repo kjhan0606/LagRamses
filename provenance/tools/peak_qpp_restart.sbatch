@@ -15,6 +15,19 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?pinned revision}
 build=$base/builds/peak_morton_1791622
+build_rev=f80d9e188551f839d92e4a7cdb507d4614c0bc45
+manifest=peak_qpp_pop_1791622/1791622_artifacts.sha256
+modes=(continuous split)
+case ${2:-original} in
+    original) ;;
+    repair)
+        build=$base/builds/peak_morton_1791684
+        build_rev=7089b7ce7b2c34a79a75c72d45deb4ad13def8a9
+        manifest=peak_energy_build_1791684/1791684_artifacts.sha256
+        prior=$base/runs/peak_qpp_restart_1791636
+        modes=(split) ;;
+    *) exit 2 ;;
+esac
 parent=$base/runs/peak_qpp_early_l_1790530
 root=$base/runs/peak_qpp_restart_$SLURM_JOB_ID
 cd "$root"
@@ -38,24 +51,35 @@ test "$free" -gt $((160*1024**3))
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 full.sha256)
 (cd "$build"
  grep -Fxq WIDE_BUILD_VERIFIED COMPLETE
- grep -Fxq f80d9e188551f839d92e4a7cdb507d4614c0bc45 revision.txt
+ grep -Fxq "$build_rev" revision.txt
  grep -Fxq RAR_POPIII=1 build_options.txt
  grep -F ' -o stellar_ramses_runtime.o' commands.txt | grep -Fq -- '-DRAR_POPIII'
  grep -Fq -- '-DNVAR=18 ' commands.txt
  grep -Fxq 'PHASE0_STELLAR_ENRICHMENT=1' build_options.txt
- cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_qpp_pop_1791622/1791622_artifacts.sha256")
+ cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/$manifest")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 cp "$build/source/bin/ramses_final3d" .
 cp "$parent/summary.json" parent.json
 ln -s "$parent/ssp" .
-for mode in continuous split;do
+for mode in "${modes[@]}";do
     cmp "$mode/effective.nml" <(bash deck.sh "$mode" <"$parent/effective.nml")
     cp "$mode/effective.nml" "$mode.nml"
     for f in ic{8..14} ssp;do ln -s "$parent/$f" "$mode/$f";done
 done
+if [[ -n ${prior:-} && ${2:-original} == repair ]];then
+    git -C "$repo" show "$rev:provenance/tools/peak_energy_check.py" >energy.py
+    (cd "$prior"
+     grep -Fxq QPP_LCDM_RESTART_EVOLVED COMPLETE
+     cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_qpp_restart_1791636/artifacts.sha256")
+     sha256sum --strict --status -c artifacts.sha256 full.sha256)
+    cmp split.nml "$prior/split.nml"
+    echo "LCDM restart $root/split/effective.nml noutput=1 aout=0.010084 tout=1e100 foutput=fbackup=1e9 nstepmax=11. One dump at 16-22 GiB. No backup. Budget 30 GiB. Available $free bytes." >policy.txt
+    sha256sum "$prior"/{artifacts.sha256,full.sha256} >prior.sha256
+else
 printf '%s\n' "LCDM q_PP restart with eight ranks, $root/{continuous,split}/effective.nml" \
     "continuous noutput=2 aout=0.010080,0.010084 split noutput=1 aout=0.010084" \
     "tout=1e100 foutput=fbackup=1e9 nstepmax=11, 3 dumps at 16-22 GiB each. No backup. Budget 80 GiB, available $free bytes." >policy.txt
+fi
 sha256sum revision.txt job.sbatch *.sh *.py *.nml policy.txt parent.json AUDITED staged.sha256 ramses_final3d \
     "$parent"/{full.sha256,artifacts.sha256} "$build/artifacts.sha256" >inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
@@ -73,9 +97,11 @@ export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
 export RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
 export RAR_HDF5_PRESERVE_HILBERT=1
 TIMEFORMAT='elapsed_seconds=%R'
-for mode in continuous split;do
+for mode in "${modes[@]}";do
     if [[ $mode == continuous ]];then
         num=00001; src=$parent
+    elif [[ ${2:-original} == repair ]];then
+        num=00002; src=$prior/continuous
     else
         num=00002; src=$root/continuous
     fi
@@ -107,5 +133,13 @@ for mode in continuous split;do
 done
 sha256sum --strict --status -c inputs.sha256 staged.sha256 full.sha256
 (cd "$parent";sha256sum --strict --status -c full.sha256)
-sha256sum job.sbatch revision.txt *.sh *.py *.nml policy.txt AUDITED staged.sha256 inputs.sha256 full.sha256 *.json continuous.txt split.txt >artifacts.sha256
-echo QPP_LCDM_RESTART_EVOLVED >COMPLETE
+extra=(continuous.txt)
+marker=QPP_LCDM_RESTART_EVOLVED
+if [[ ${2:-original} == repair ]];then
+    sha256sum --strict --status -c prior.sha256
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB energy.py "$prior" >energy.json
+    extra=(prior.sha256)
+    marker=QPP_LCDM_ENERGY_CHECKED
+fi
+sha256sum job.sbatch revision.txt *.sh *.py *.nml policy.txt AUDITED staged.sha256 inputs.sha256 full.sha256 *.json "${extra[@]}" split.txt >artifacts.sha256
+echo "$marker" >COMPLETE

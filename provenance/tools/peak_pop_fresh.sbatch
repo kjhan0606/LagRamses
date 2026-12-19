@@ -16,6 +16,16 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_pop_fresh.sbatch")
 build=$base/builds/peak_morton_1791623
+manifest=peak_qpp_pop_1791622/1791623_artifacts.sha256
+steps=160
+case ${2:-short} in
+    short) ;;
+    returns)
+        build=$base/builds/peak_morton_1791685
+        manifest=peak_energy_build_1791684/1791685_artifacts.sha256
+        steps=182 ;;
+    *) exit 2 ;;
+esac
 prior=$base/runs/peak_dual_restart_1776598
 root=$base/runs/peak_pop_fresh_$SLURM_JOB_ID
 cd "$root"
@@ -29,19 +39,20 @@ sha256sum --strict --status -c staged.sha256
 git -C "$repo" show "$rev:provenance/tools/lcdm_g434_metal_layout.py" >layout.py
 git -C "$repo" show "$rev:provenance/tools/peak_pop_fresh.py" >measure.py
 git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" >cooling.sh
-git -C "$repo" show "$rev:provenance/results/peak_birth_release_1791564/early.nml" >effective.nml
+git -C "$repo" show "$rev:provenance/results/peak_birth_release_1791564/early.nml" |
+    sed -e "s/^ nstepmax=160$/ nstepmax=$steps/" -e "s/^ foutput=160$/ foutput=$steps/" >effective.nml
 cmp effective.nml fresh/effective.nml
 cmp "$prior/inputs.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_dual_restart_1776598/inputs.sha256")
 (cd "$prior";grep -Fxq DUAL_BIRTH_RESTART_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256)
 (cd "$build";grep -Fxq WIDE_BUILD_VERIFIED COMPLETE;grep -Fxq QUMOND_CHEB8=1 build_options.txt
  grep -Fxq RAR_POPIII=1 build_options.txt;grep -Fxq NVAR=19 build_options.txt
- cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_qpp_pop_1791622/1791623_artifacts.sha256")
+ cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/$manifest")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 cp "$build/source/bin/ramses_final3d" .
 ln -s "$prior/ssp" .
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 4294967296
-echo "z49 $root/fresh/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=160 fbackup=1e9. One 64 MiB dump. Zero backups. Budget 2 GiB free=$free." >policy.txt
+echo "z49 $root/fresh/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=$steps fbackup=1e9. One 64 MiB dump. Zero backups. Budget 2 GiB free=$free." >policy.txt
 unset PYTHONPATH PYTHONOPTIMIZE LD_LIBRARY_PATH
 py=/home/kjhan/miniconda3/bin/python
 export OPENBLAS_NUM_THREADS=1
@@ -96,6 +107,6 @@ export RAR_STELLAR_COMMIT_LEDGER=1
 )
 sha256sum --strict --status -c inputs.sha256
 sha256sum fresh/rank_0.log fresh/launcher.log fresh/output_00001/{COMPLETE,data_00001.h5} >logs.sha256
-env -u LD_LIBRARY_PATH "$py" -IsB measure.py >summary.json
+env -u LD_LIBRARY_PATH "$py" -IsB measure.py "$steps" >summary.json
 sha256sum job.sbatch *.sh *.py *.nml revision.txt AUDITED staged.sha256 policy.txt inputs.sha256 logs.sha256 summary.json >artifacts.sha256
 echo QUMOND_PRIMORDIAL_MEASURED >COMPLETE
