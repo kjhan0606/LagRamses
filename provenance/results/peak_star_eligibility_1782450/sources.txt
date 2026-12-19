@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_dual_series_1782177
+/gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_lepoch_1782345

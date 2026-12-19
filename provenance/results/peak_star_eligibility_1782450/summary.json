@@ -1,0 +1,162 @@
+{
+  "q": {
+    "a": 0.0100759619229271,
+    "threshold_nH": 37.63213550117348,
+    "refined_octets": 0,
+    "native": {
+      "cells": 30114000,
+      "max_nH": 0.18831540891985663,
+      "max_T_over_mu": 131.57526732579777,
+      "tagged": {
+        "count": 30114000,
+        "mass_msun": 138541192541.27313
+      },
+      "dense": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "cool": {
+        "count": 30114000,
+        "mass_msun": 138541192541.27313
+      },
+      "eligible": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "sink_density": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "sink_jeans": {
+        "count": 30114000,
+        "mass_msun": 138541192541.27313
+      },
+      "sink_both_gas": {
+        "count": 0,
+        "mass_msun": 0.0
+      }
+    },
+    "L14": {
+      "cells": 30114000,
+      "max_nH": 0.18831540891985663,
+      "max_T_over_mu": 131.57526732579777,
+      "tagged": {
+        "count": 30114000,
+        "mass_msun": 138541192541.27313
+      },
+      "dense": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "cool": {
+        "count": 30114000,
+        "mass_msun": 138541192541.27313
+      },
+      "eligible": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "sink_density": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "sink_jeans": {
+        "count": 30114000,
+        "mass_msun": 138541192541.27313
+      },
+      "sink_both_gas": {
+        "count": 0,
+        "mass_msun": 0.0
+      }
+    },
+    "scaled_conservation_error": {
+      "mass": 0.0,
+      "px": 0.0,
+      "py": 0.0,
+      "pz": 0.0,
+      "total_energy": 0.0,
+      "metals": 0.0,
+      "tracer": 0.0
+    }
+  },
+  "l": {
+    "a": 0.0100759619229271,
+    "threshold_nH": 37.632134588188066,
+    "refined_octets": 0,
+    "native": {
+      "cells": 32561744,
+      "max_nH": 0.29051584881042797,
+      "max_T_over_mu": 136.76502589944118,
+      "tagged": {
+        "count": 30108232,
+        "mass_msun": 143107569659.07925
+      },
+      "dense": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "cool": {
+        "count": 30108232,
+        "mass_msun": 143107569659.07925
+      },
+      "eligible": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "sink_density": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "sink_jeans": {
+        "count": 21286382,
+        "mass_msun": 105540708314.36665
+      },
+      "sink_both_gas": {
+        "count": 0,
+        "mass_msun": 0.0
+      }
+    },
+    "L14": {
+      "cells": 32561744,
+      "max_nH": 0.29051584881042797,
+      "max_T_over_mu": 136.76502589944118,
+      "tagged": {
+        "count": 30108232,
+        "mass_msun": 143107569659.07925
+      },
+      "dense": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "cool": {
+        "count": 30108232,
+        "mass_msun": 143107569659.07925
+      },
+      "eligible": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "sink_density": {
+        "count": 0,
+        "mass_msun": 0.0
+      },
+      "sink_jeans": {
+        "count": 21286382,
+        "mass_msun": 105540708314.36665
+      },
+      "sink_both_gas": {
+        "count": 0,
+        "mass_msun": 0.0
+      }
+    },
+    "scaled_conservation_error": {
+      "mass": 0.0,
+      "px": 0.0,
+      "py": 0.0,
+      "pz": 0.0,
+      "total_energy": 0.0,
+      "metals": 0.0,
+      "tracer": 0.0
+    }
+  }
+}

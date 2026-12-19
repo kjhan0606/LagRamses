@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=rar-density-exchange
+#SBATCH --job-name=rar-flux-exchange
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
@@ -21,7 +21,8 @@ trap 'echo "Failed at line $LINENO" >&2' ERR
 test "$(df -B1 --output=avail . | tail -1)" -gt 1073741824
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
-for file in peak_density_exchange peak_density_growth peak_seed_force_audit peak_eint_gate lcdm_g205_spatial_refinement_z49; do
+for file in peak_density_exchange peak_density_growth peak_seed_force_audit peak_eint_gate lcdm_g205_spatial_refinement_z49 \
+            peak_exchange_continuity qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra; do
     git -C "$repo" show "$rev:provenance/tools/$file.py" > "$file.py"
 done
 git -C "$repo" show "$rev:provenance/results/peak_density_growth_1782601/summary.json" >reference.json
@@ -64,4 +65,4 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u PYTHONPATH -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_density_exchange.py >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 revision.txt sources.txt job.sbatch summary.json >artifacts.sha256
-echo DENSITY_EXCHANGE_VERIFIED >COMPLETE
+echo DENSITY_FLUX_EXCHANGE_VERIFIED >COMPLETE

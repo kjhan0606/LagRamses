@@ -1,0 +1,760 @@
+{
+  "a": 0.01007596192292711,
+  "cells_per_axis": 128,
+  "rows": {
+    "32": {
+      "comoving_kpc_h": 24.4140625,
+      "centered": {
+        "gap_rms": 0.06895218085827651,
+        "gap_terms": {
+          "initial": {
+            "rms": 0.06830132793746152,
+            "relative_amplitude": 0.9905608073201814,
+            "projection": 0.9904440433581109,
+            "cosine": 0.9998821233777799,
+            "relative_distance": 0.017961800649957876
+          },
+          "relative_newtonian_change": {
+            "rms": 0.0012385047944657418,
+            "relative_amplitude": 0.0179617929273528,
+            "projection": 0.009555942127644337,
+            "cosine": 0.5320149367211688,
+            "relative_distance": 0.9905608218327012
+          },
+          "gravity": {
+            "rms": 3.762429073994926e-09,
+            "relative_amplitude": 5.4565773368766664e-08,
+            "projection": 1.4514245190135238e-08,
+            "cosine": 0.2659954087344277,
+            "relative_distance": 0.9999999854857563
+          }
+        },
+        "lcdm_change_rms": 0.001238486280204601,
+        "final_vs_lcdm": {
+          "q": {
+            "rms": 1.510660430974287e-05,
+            "relative_amplitude": 0.00021910190668994546,
+            "projection": -6.286349897432022e-05,
+            "cosine": -0.2869144313895878,
+            "relative_distance": 1.0000628855245024
+          },
+          "n": {
+            "rms": 1.5103164093063284e-05,
+            "relative_amplitude": 0.00021905201076241146,
+            "projection": -6.284899383613778e-05,
+            "cosine": -0.2869135673185176,
+            "relative_distance": 1.000062871009346
+          },
+          "qs": {
+            "rms": 0.0016730771202624428,
+            "relative_amplitude": 0.024265836290714618,
+            "projection": 0.024218520087298086,
+            "cosine": 0.9980500897290469,
+            "relative_distance": 0.9757826554291134
+          },
+          "ns": {
+            "rms": 0.0016729563346291748,
+            "relative_amplitude": 0.024264084450128398,
+            "projection": 0.02421688340462589,
+            "cosine": 0.9980546949710992,
+            "relative_distance": 0.9757842891668996
+          }
+        },
+        "change_vs_lcdm_change": {
+          "q": {
+            "rms": 1.1592485299297979e-07,
+            "relative_amplitude": 9.360204860228947e-05,
+            "projection": -1.537479499431629e-05,
+            "cosine": -0.16425703522412252,
+            "relative_distance": 1.000015379057408
+          },
+          "n": {
+            "rms": 1.1247628210176063e-07,
+            "relative_amplitude": 9.081754388363451e-05,
+            "projection": -1.4945092580069885e-05,
+            "cosine": -0.16456173489143455,
+            "relative_distance": 1.0000149491047552
+          },
+          "qs": {
+            "rms": 0.0016773130204264543,
+            "relative_amplitude": 1.354325071852518,
+            "projection": 0.7788123783509281,
+            "cosine": 0.5750557192931731,
+            "relative_distance": 1.1298547001922292
+          },
+          "ns": {
+            "rms": 0.001677192299602434,
+            "relative_amplitude": 1.354227597358089,
+            "projection": 0.7786629653471994,
+            "cosine": 0.5749867798191849,
+            "relative_distance": 1.1298701052562914
+          }
+        },
+        "effects_vs_lcdm_change": {
+          "gravity": {
+            "rms": 3.762429073994926e-09,
+            "relative_amplitude": 3.03792551773231e-06,
+            "projection": -4.297024142464098e-07,
+            "cosine": -0.14144600048231779,
+            "relative_distance": 1.000000429706936
+          },
+          "gravity_exchanged": {
+            "rms": 1.3142677332908222e-06,
+            "relative_amplitude": 0.0010611887707578816,
+            "projection": 0.00014941300372858495,
+            "cosine": 0.1407977617609701,
+            "relative_distance": 0.9998511389772725
+          },
+          "interaction": {
+            "rms": 1.3143388373177204e-06,
+            "relative_amplitude": 0.001061246182800336,
+            "projection": 0.00014984270614283138,
+            "cosine": 0.14119504839813682,
+            "relative_distance": 0.9998507092717263
+          },
+          "velocity_q": {
+            "rms": 0.001677346254330414,
+            "relative_amplitude": 1.354351906145712,
+            "projection": 0.7788277531459226,
+            "cosine": 0.5750556776357725,
+            "relative_distance": 1.129873258108483
+          },
+          "velocity_n": {
+            "rms": 0.0016772245360938333,
+            "relative_amplitude": 1.3542536263031928,
+            "projection": 0.7786779104397795,
+            "cosine": 0.5749867641598234,
+            "relative_distance": 1.1298880756410292
+          }
+        }
+      },
+      "detrended": {
+        "gap_rms": 0.06602206028847978,
+        "gap_terms": {
+          "initial": {
+            "rms": 0.06540364504276144,
+            "relative_amplitude": 0.9906332028564968,
+            "projection": 0.9905060098242237,
+            "cosine": 0.9998716043113572,
+            "relative_distance": 0.01849656598596482
+          },
+          "relative_newtonian_change": {
+            "rms": 0.0012211813941974234,
+            "relative_amplitude": 0.018496565979030922,
+            "projection": 0.009493990171689093,
+            "cosine": 0.5132839351073157,
+            "relative_distance": 0.990633202860493
+          },
+          "gravity": {
+            "rms": 1.375247731603828e-10,
+            "relative_amplitude": 2.083012444014559e-09,
+            "projection": 4.086791622688225e-12,
+            "cosine": 0.001961962173788944,
+            "relative_distance": 0.9999999999959134
+          }
+        },
+        "lcdm_change_rms": 0.0012211813825587189,
+        "final_vs_lcdm": {
+          "q": {
+            "rms": 3.927228938591568e-07,
+            "relative_amplitude": 5.948358771371553e-06,
+            "projection": -1.923721724895233e-08,
+            "cosine": -0.003234037822590293,
+            "relative_distance": 1.0000000192549083
+          },
+          "n": {
+            "rms": 3.9262641162714467e-07,
+            "relative_amplitude": 5.946897407799312e-06,
+            "projection": -1.923313915098861e-08,
+            "cosine": -0.003234146788166295,
+            "relative_distance": 1.0000000192508216
+          },
+          "qs": {
+            "rms": 0.0016062605815948833,
+            "relative_amplitude": 0.024329150067489806,
+            "projection": 0.024278591458669934,
+            "cosine": 0.9979218916945466,
+            "relative_distance": 0.975722667885535
+          },
+          "ns": {
+            "rms": 0.001606142785561594,
+            "relative_amplitude": 0.024327365875432744,
+            "projection": 0.02427693167120676,
+            "cosine": 0.9979268530557631,
+            "relative_distance": 0.975724324483111
+          }
+        },
+        "change_vs_lcdm_change": {
+          "q": {
+            "rms": 3.070560513368102e-09,
+            "relative_amplitude": 2.514418052242504e-06,
+            "projection": -9.902406784709947e-09,
+            "cosine": -0.003938249956437596,
+            "relative_distance": 1.000000009905568
+          },
+          "n": {
+            "rms": 2.9742804648521668e-09,
+            "relative_amplitude": 2.435576325787257e-06,
+            "projection": -9.527726685091138e-09,
+            "cosine": -0.003911898216538736,
+            "relative_distance": 1.000000009530693
+          },
+          "qs": {
+            "rms": 0.0016062617528726523,
+            "relative_amplitude": 1.315334294981702,
+            "projection": 0.7350895604116855,
+            "cosine": 0.5588613960847965,
+            "relative_distance": 1.122463891059147
+          },
+          "ns": {
+            "rms": 0.0016061439544962472,
+            "relative_amplitude": 1.3152378323447116,
+            "projection": 0.7349397219095986,
+            "cosine": 0.5587884592700628,
+            "relative_distance": 1.122484348136587
+          }
+        },
+        "effects_vs_lcdm_change": {
+          "gravity": {
+            "rms": 1.375247731603828e-10,
+            "relative_amplitude": 1.1261617244133683e-07,
+            "projection": -3.7468009961888633e-10,
+            "cosine": -0.003327054112179686,
+            "relative_distance": 1.0000000003746865
+          },
+          "gravity_exchanged": {
+            "rms": 1.3139393026318352e-06,
+            "relative_amplitude": 0.0010759575288306169,
+            "projection": 0.00014983850208650858,
+            "cosine": 0.13926061026717065,
+            "relative_distance": 0.9998507291993297
+          },
+          "interaction": {
+            "rms": 1.3139396882369414e-06,
+            "relative_amplitude": 0.0010759578445946071,
+            "projection": 0.0001498388767666084,
+            "cosine": 0.1392609176273665,
+            "relative_distance": 0.9998507288249332
+          },
+          "velocity_q": {
+            "rms": 0.001606261759385583,
+            "relative_amplitude": 1.315334300315005,
+            "projection": 0.7350895703140918,
+            "cosine": 0.5588614013472071,
+            "relative_distance": 1.122463888486833
+          },
+          "velocity_n": {
+            "rms": 0.0016061439607386702,
+            "relative_amplitude": 1.3152378374565017,
+            "projection": 0.7349397314373253,
+            "cosine": 0.5587884643423906,
+            "relative_distance": 1.1224843456381044
+          }
+        }
+      }
+    },
+    "16": {
+      "comoving_kpc_h": 48.828125,
+      "centered": {
+        "gap_rms": 0.05738425823875418,
+        "gap_terms": {
+          "initial": {
+            "rms": 0.05678936768773484,
+            "relative_amplitude": 0.9896332100600792,
+            "projection": 0.9895960660780728,
+            "cosine": 0.999962466920442,
+            "relative_distance": 0.013481776502798226
+          },
+          "relative_newtonian_change": {
+            "rms": 0.0007736408945498938,
+            "relative_amplitude": 0.013481761693791823,
+            "projection": 0.010403913036072006,
+            "cosine": 0.7717027842780275,
+            "relative_distance": 0.9896332309629786
+          },
+          "gravity": {
+            "rms": 3.756113816385302e-09,
+            "relative_amplitude": 6.545547388201019e-08,
+            "projection": 2.0885855402053905e-08,
+            "cosine": 0.3190849315322761,
+            "relative_distance": 0.9999999791141465
+          }
+        },
+        "lcdm_change_rms": 0.0007736113259204698,
+        "final_vs_lcdm": {
+          "q": {
+            "rms": 1.5084401280772882e-05,
+            "relative_amplitude": 0.0002628903530326962,
+            "projection": -9.056818118470059e-05,
+            "cosine": -0.3445093368391363,
+            "relative_distance": 1.0000905986327975
+          },
+          "n": {
+            "rms": 1.508096608563111e-05,
+            "relative_amplitude": 0.00026283048458669377,
+            "projection": -9.054730728385461e-05,
+            "cosine": -0.3445083907456248,
+            "relative_distance": 1.0000905777450517
+          },
+          "qs": {
+            "rms": 0.001393002586365122,
+            "relative_amplitude": 0.024277194360492534,
+            "projection": 0.02426459018921089,
+            "cosine": 0.9994808225738738,
+            "relative_distance": 0.9757357233327042
+          },
+          "ns": {
+            "rms": 0.0013928972098327889,
+            "relative_amplitude": 0.024275357862426034,
+            "projection": 0.024262781802836638,
+            "cosine": 0.9994819413307656,
+            "relative_distance": 0.9757375309957467
+          }
+        },
+        "change_vs_lcdm_change": {
+          "q": {
+            "rms": 1.157548830849311e-07,
+            "relative_amplitude": 0.00014962925077034245,
+            "projection": -3.9309625029593084e-05,
+            "cosine": -0.2627135057297535,
+            "relative_distance": 1.000039320046453
+          },
+          "n": {
+            "rms": 1.1231133781270017e-07,
+            "relative_amplitude": 0.00014517799061313926,
+            "projection": -3.821174916398585e-05,
+            "cosine": -0.2632062133013674,
+            "relative_distance": 1.0000382215570447
+          },
+          "qs": {
+            "rms": 0.0013980757023502046,
+            "relative_amplitude": 1.8072068692721444,
+            "projection": 1.4243818860223916,
+            "cosine": 0.7881675917910071,
+            "relative_distance": 1.190475911683912
+          },
+          "ns": {
+            "rms": 0.0013979704181816693,
+            "relative_amplitude": 1.807070774873048,
+            "projection": 1.4242229051569277,
+            "cosine": 0.7881389732823185,
+            "relative_distance": 1.1904028625160568
+          }
+        },
+        "effects_vs_lcdm_change": {
+          "gravity": {
+            "rms": 3.756113816385302e-09,
+            "relative_amplitude": 4.8552983785703324e-06,
+            "projection": -1.0978758656072389e-06,
+            "cosine": -0.2261191341922253,
+            "relative_distance": 1.00000109788705
+          },
+          "gravity_exchanged": {
+            "rms": 5.725570393555765e-07,
+            "relative_amplitude": 0.0007401094324392526,
+            "projection": 0.00015898086546398224,
+            "cosine": 0.21480724132918172,
+            "relative_distance": 0.9998412804195692
+          },
+          "interaction": {
+            "rms": 5.727209463049942e-07,
+            "relative_amplitude": 0.0007403213049182686,
+            "projection": 0.00016007874132958948,
+            "cosine": 0.216228737800896,
+            "relative_distance": 0.9998401825256753
+          },
+          "velocity_q": {
+            "rms": 0.0013981154819951167,
+            "relative_amplitude": 1.807258289983785,
+            "projection": 1.4244211956474213,
+            "cosine": 0.7881669175578668,
+            "relative_distance": 1.1905209512731274
+          },
+          "velocity_n": {
+            "rms": 0.0013980090053993637,
+            "relative_amplitude": 1.8071206542070253,
+            "projection": 1.4242611169060924,
+            "cosine": 0.7881383645250107,
+            "relative_distance": 1.1904464813881572
+          }
+        }
+      },
+      "detrended": {
+        "gap_rms": 0.05383478079091851,
+        "gap_terms": {
+          "initial": {
+            "rms": 0.05327573246998009,
+            "relative_amplitude": 0.9896154806850679,
+            "projection": 0.989573475286027,
+            "cosine": 0.9999575538177599,
+            "relative_distance": 0.01385095807097408
+          },
+          "relative_newtonian_change": {
+            "rms": 0.0007456632912044186,
+            "relative_amplitude": 0.013850958065574697,
+            "projection": 0.010426524718200693,
+            "cosine": 0.7527655970683268,
+            "relative_distance": 0.9896154806807202
+          },
+          "gravity": {
+            "rms": 1.1252653001930695e-10,
+            "relative_amplitude": 2.0902198981051528e-09,
+            "projection": -4.227716270764138e-12,
+            "cosine": -0.002022617943019627,
+            "relative_distance": 1.0000000000042277
+          }
+        },
+        "lcdm_change_rms": 0.0007456632672914359,
+        "final_vs_lcdm": {
+          "q": {
+            "rms": 3.907845209995382e-07,
+            "relative_amplitude": 7.258960260404299e-06,
+            "projection": -3.4236311383925994e-08,
+            "cosine": -0.004716420831048764,
+            "relative_distance": 1.0000000342626572
+          },
+          "n": {
+            "rms": 3.9068851774760275e-07,
+            "relative_amplitude": 7.257176966150764e-06,
+            "projection": -3.424055204594315e-08,
+            "cosine": -0.004718164129888165,
+            "relative_distance": 1.0000000342668849
+          },
+          "qs": {
+            "rms": 0.0013121663310971894,
+            "relative_amplitude": 0.024373952243840955,
+            "projection": 0.024361322213393922,
+            "cosine": 0.9994818226309512,
+            "relative_distance": 0.9756389932353038
+          },
+          "ns": {
+            "rms": 0.0013120643349571995,
+            "relative_amplitude": 0.024372057629578836,
+            "projection": 0.024359457350824735,
+            "cosine": 0.9994830030789518,
+            "relative_distance": 0.9756408573299141
+          }
+        },
+        "change_vs_lcdm_change": {
+          "q": {
+            "rms": 3.0545787753611066e-09,
+            "relative_amplitude": 4.0964586957013825e-06,
+            "projection": -3.245084267564483e-08,
+            "cosine": -0.007921681893118345,
+            "relative_distance": 1.0000000324592326
+          },
+          "n": {
+            "rms": 2.9583270162178176e-09,
+            "relative_amplitude": 3.967376624255224e-06,
+            "projection": -3.206154268611999e-08,
+            "cosine": -0.008081295456071995,
+            "relative_distance": 1.0000000320694122
+          },
+          "qs": {
+            "rms": 0.0013121680718276836,
+            "relative_amplitude": 1.759732749869834,
+            "projection": 1.3566251648701355,
+            "cosine": 0.7709268154329024,
+            "relative_distance": 1.1761840932541883
+          },
+          "ns": {
+            "rms": 0.0013120660730045494,
+            "relative_amplitude": 1.7595959604802955,
+            "projection": 1.3564643983030216,
+            "cosine": 0.7708953809673239,
+            "relative_distance": 1.1761161284212247
+          }
+        },
+        "effects_vs_lcdm_change": {
+          "gravity": {
+            "rms": 1.1252653001930695e-10,
+            "relative_amplitude": 1.509079700654303e-07,
+            "projection": -3.892999895247027e-10,
+            "cosine": -0.002579717886046118,
+            "relative_distance": 1.0000000003893117
+          },
+          "gravity_exchanged": {
+            "rms": 5.717957969581853e-07,
+            "relative_amplitude": 0.0007668284358906257,
+            "projection": 0.00016076656711396209,
+            "cosine": 0.20965128520206905,
+            "relative_distance": 0.999839514568024
+          },
+          "interaction": {
+            "rms": 5.717963743173233e-07,
+            "relative_amplitude": 0.0007668292101799909,
+            "projection": 0.0001607669564139516,
+            "cosine": 0.2096515811861369,
+            "relative_distance": 0.9998395141792555
+          },
+          "velocity_q": {
+            "rms": 0.0013121680823160518,
+            "relative_amplitude": 1.7597327639356581,
+            "projection": 1.3566251973209784,
+            "cosine": 0.7709268277115406,
+            "relative_distance": 1.1761840867086553
+          },
+          "velocity_n": {
+            "rms": 0.0013120660837195508,
+            "relative_amplitude": 1.7595959748500545,
+            "projection": 1.3564644303645643,
+            "cosine": 0.7708953928927671,
+            "relative_distance": 1.1761161226594015
+          }
+        }
+      }
+    },
+    "8": {
+      "comoving_kpc_h": 97.65625,
+      "centered": {
+        "gap_rms": 0.0455081682030731,
+        "gap_terms": {
+          "initial": {
+            "rms": 0.045021924380033405,
+            "relative_amplitude": 0.989315240708659,
+            "projection": 0.9893036250908098,
+            "cosine": 0.9999882589316619,
+            "relative_distance": 0.011721574843509467
+          },
+          "relative_newtonian_change": {
+            "rms": 0.0005334261792108311,
+            "relative_amplitude": 0.0117215480269498,
+            "projection": 0.010696342263525904,
+            "cosine": 0.9125366580363978,
+            "relative_distance": 0.989315273389174
+          },
+          "gravity": {
+            "rms": 3.734236996100114e-09,
+            "relative_amplitude": 8.205641192668234e-08,
+            "projection": 3.2645664223236564e-08,
+            "cosine": 0.3978441593620443,
+            "relative_distance": 0.9999999673543386
+          }
+        },
+        "lcdm_change_rms": 0.0005333838670983018,
+        "final_vs_lcdm": {
+          "q": {
+            "rms": 1.4995261937684782e-05,
+            "relative_amplitude": 0.00032955371043720495,
+            "projection": -0.0001415837184625971,
+            "cosine": -0.4296225895158758,
+            "relative_distance": 1.0001416279920425
+          },
+          "n": {
+            "rms": 1.4991846329447529e-05,
+            "relative_amplitude": 0.0003294786449683479,
+            "projection": -0.00014155108828929324,
+            "cosine": -0.42962143510967654,
+            "relative_distance": 1.0001415953417576
+          },
+          "qs": {
+            "rms": 0.001102598566681805,
+            "relative_amplitude": 0.024232017438758736,
+            "projection": 0.024227005402434117,
+            "cosine": 0.999793164711222,
+            "relative_distance": 0.9757731190519057
+          },
+          "ns": {
+            "rms": 0.0011025220614525953,
+            "relative_amplitude": 0.024230336068852783,
+            "projection": 0.024225331429252168,
+            "cosine": 0.9997934556257745,
+            "relative_distance": 0.9757747928326009
+          }
+        },
+        "change_vs_lcdm_change": {
+          "q": {
+            "rms": 1.1507246317928132e-07,
+            "relative_amplitude": 0.00021574042688110335,
+            "projection": -8.159573488660449e-05,
+            "cosine": -0.37821254025594697,
+            "relative_distance": 1.0000816156762933
+          },
+          "n": {
+            "rms": 1.1164855224181012e-07,
+            "relative_amplitude": 0.00020932120210008802,
+            "projection": -7.930893338809034e-05,
+            "cosine": -0.37888628859568824,
+            "relative_distance": 1.0000793276946294
+          },
+          "qs": {
+            "rms": 0.0011088935697675718,
+            "relative_amplitude": 2.078978458422711,
+            "projection": 1.9086460983219222,
+            "cosine": 0.9180692039348896,
+            "relative_distance": 1.2267270413347173
+          },
+          "ns": {
+            "rms": 0.0011088171496454115,
+            "relative_amplitude": 2.078835184269003,
+            "projection": 1.9084995138792722,
+            "cosine": 0.918061964854791,
+            "relative_distance": 1.2266037239451848
+          }
+        },
+        "effects_vs_lcdm_change": {
+          "gravity": {
+            "rms": 3.734236996100114e-09,
+            "relative_amplitude": 7.00103101433306e-06,
+            "projection": -2.286801498514142e-06,
+            "cosine": -0.32663781860591995,
+            "relative_distance": 1.0000022868233909
+          },
+          "gravity_exchanged": {
+            "rms": 2.472061251212737e-07,
+            "relative_amplitude": 0.0004634675706749751,
+            "projection": 0.0001465844426499142,
+            "cosine": 0.3162776684384512,
+            "relative_distance": 0.999853512229111
+          },
+          "interaction": {
+            "rms": 2.475707678518338e-07,
+            "relative_amplitude": 0.0004641512110192993,
+            "projection": 0.00014887124414842833,
+            "cosine": 0.32073867441065085,
+            "relative_distance": 0.999851225407085
+          },
+          "velocity_q": {
+            "rms": 0.0011089428851925164,
+            "relative_amplitude": 2.0790709160840444,
+            "projection": 1.9087276940568083,
+            "cosine": 0.9180676230380445,
+            "relative_distance": 1.226817217841733
+          },
+          "velocity_n": {
+            "rms": 0.0011088649865508037,
+            "relative_amplitude": 2.0789248699688203,
+            "projection": 1.9085788228126601,
+            "cosine": 0.9180605082863263,
+            "relative_distance": 1.2266910651625191
+          }
+        }
+      },
+      "detrended": {
+        "gap_rms": 0.04105962363245337,
+        "gap_terms": {
+          "initial": {
+            "rms": 0.04061708442886601,
+            "relative_amplitude": 0.9892220345819834,
+            "projection": 0.9892080907288152,
+            "cosine": 0.9999859042230351,
+            "relative_distance": 0.0120021766729359
+          },
+          "relative_newtonian_change": {
+            "rms": 0.0004928048559253383,
+            "relative_amplitude": 0.012002176647713528,
+            "projection": 0.010791909266148,
+            "cosine": 0.8991626754805271,
+            "relative_distance": 0.9892220345867693
+          },
+          "gravity": {
+            "rms": 1.011488383072528e-10,
+            "relative_amplitude": 2.4634623836957226e-09,
+            "projection": 5.036886683421276e-12,
+            "cosine": 0.0020446371402939242,
+            "relative_distance": 0.9999999999949631
+          }
+        },
+        "lcdm_change_rms": 0.0004928047945006394,
+        "final_vs_lcdm": {
+          "q": {
+            "rms": 3.830163082462722e-07,
+            "relative_amplitude": 9.32829674099122e-06,
+            "projection": -1.1762947381656578e-07,
+            "cosine": -0.012609962684791965,
+            "relative_distance": 1.0000001176729754
+          },
+          "n": {
+            "rms": 3.829225154951152e-07,
+            "relative_amplitude": 9.326012434563245e-06,
+            "projection": -1.1762445823781056e-07,
+            "cosine": -0.012612513554226152,
+            "relative_distance": 1.0000001176679385
+          },
+          "qs": {
+            "rms": 0.0010012094439384395,
+            "relative_amplitude": 0.024384284929547712,
+            "projection": 0.024380820701092046,
+            "cosine": 0.9998579319235452,
+            "relative_distance": 0.9756192658764694
+          },
+          "ns": {
+            "rms": 0.0010011373979887418,
+            "relative_amplitude": 0.024382530262753385,
+            "projection": 0.024379072270625284,
+            "cosine": 0.9998581774700642,
+            "relative_distance": 0.9756210141447157
+          }
+        },
+        "change_vs_lcdm_change": {
+          "q": {
+            "rms": 2.9942389112484303e-09,
+            "relative_amplitude": 6.075912703492468e-06,
+            "projection": -1.267260958648477e-07,
+            "cosine": -0.020857129134196555,
+            "relative_distance": 1.000000126744546
+          },
+          "n": {
+            "rms": 2.900102353124027e-09,
+            "relative_amplitude": 5.8848907021343205e-06,
+            "projection": -1.246257545818326e-07,
+            "cosine": -0.021177242006658437,
+            "relative_distance": 1.0000001246430628
+          },
+          "qs": {
+            "rms": 0.0010012141493280285,
+            "relative_amplitude": 2.031664789995726,
+            "projection": 1.8400570841124324,
+            "cosine": 0.9056893111369536,
+            "relative_distance": 1.203140744336885
+          },
+          "ns": {
+            "rms": 0.0010011420990491205,
+            "relative_amplitude": 2.0315185854950557,
+            "projection": 1.8399077785053324,
+            "cosine": 0.9056809972806474,
+            "relative_distance": 1.2030179575555664
+          }
+        },
+        "effects_vs_lcdm_change": {
+          "gravity": {
+            "rms": 1.011488383072528e-10,
+            "relative_amplitude": 2.0525132757636263e-07,
+            "projection": -2.1003412830151723e-09,
+            "cosine": -0.010233021670633297,
+            "relative_distance": 1.0000000021003623
+          },
+          "gravity_exchanged": {
+            "rms": 2.455754421524253e-07,
+            "relative_amplitude": 0.0004983219418578663,
+            "projection": 0.00014930560709971752,
+            "cosine": 0.2996167628964313,
+            "relative_distance": 0.999850807426067
+          },
+          "interaction": {
+            "rms": 2.455778825649335e-07,
+            "relative_amplitude": 0.0004983268939454583,
+            "projection": 0.00014930770744100055,
+            "cosine": 0.29961800026257907,
+            "relative_distance": 0.9998508053278805
+          },
+          "velocity_q": {
+            "rms": 0.001001214181574918,
+            "relative_amplitude": 2.031664855431148,
+            "projection": 1.840057210838528,
+            "cosine": 0.9056893443422006,
+            "relative_distance": 1.2031407495039843
+          },
+          "velocity_n": {
+            "rms": 0.0010011421310783567,
+            "relative_amplitude": 2.031518650488815,
+            "projection": 1.839907903131087,
+            "cosine": 0.9056810296515745,
+            "relative_distance": 1.203017963715306
+          }
+        }
+      }
+    }
+  },
+  "scope": "Fixed volume at matched expansion factor. Velocity exchange is artificial."
+}

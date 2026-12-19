@@ -7,6 +7,7 @@ import numpy as np
 
 from peak_density_growth import snapshot
 from peak_eint_gate import reject_negative_internal_energy
+from peak_exchange_continuity import compare, predictions
 from peak_seed_force_audit import read
 
 
@@ -71,6 +72,7 @@ def run():
                 assert h["header"].attrs["nstep_coarse"].item() == 9
         a, data[name] = snapshot(name[0], 1, 8, root=root)
         np.testing.assert_allclose(a, target, atol=0, rtol=1e-10)
+    clocks = predictions(data)
     rows = {}
     for count in (32, 16, 8):
         side = 128 // count
@@ -91,7 +93,8 @@ def run():
                     [np.std(seed), np.std(block[name]), np.std(block[name] - seed)],
                     [ref[name][k] for k in ("initial_rms", "final_rms", "change_rms")], rtol=1e-8, atol=1e-17)
             rows[count][method] = measure(block)
-    print(json.dumps(dict(a=target, cells_per_axis=128, rows=rows,
+            rows[count][method]["continuity"] = compare(block, describe)
+    print(json.dumps(dict(a=target, cells_per_axis=128, rows=rows, delta_tau=clocks,
                           scope="Fixed volume at matched expansion factor. Velocity exchange is artificial."),
                      indent=2, allow_nan=False))
 
