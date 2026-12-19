@@ -13,16 +13,23 @@ assert 'HDF5: streaming restore with saved Hilbert ownership' in log
 for label in ('AMR','hydro','poisson'):
     assert f'HDF5 {label} restore done.' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
-assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'], ['continue','--native-cloud'])
-continuation = 'continue' in sys.argv[1:]
+assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'], ['continue','--native-cloud'],
+                       ['z49'], ['z49','--native-cloud'])
+z49 = 'z49' in sys.argv[1:]
+continuation = z49 or 'continue' in sys.argv[1:]
 native = '--native-cloud' in sys.argv[1:]
 mode = 127 if native else 63
+if z49:
+    start,stop,number = 320,621,4
+elif continuation:
+    start,stop,number = 160,320,3
+else:
+    start,stop,number = 8,160,2
 if native:
     assert 'RAR_QUMOND_LEGACY_EMPTY_V1' not in log
     widths=re.findall(r'RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE\s+(\S+)\s+(\S+)',log)
     np.testing.assert_array_equal(np.asarray(widths,float), [[2**-13,2**-13]])
-    pair = ((2,160),(3,320)) if continuation else ((1,8),(2,160))
-    for num,expected in pair:
+    for num,expected in ((number-1,start),(number,stop)):
         with h5py.File(f'output_{num:05d}/data_{num:05d}.h5') as f:
             h=f['header'].attrs
             assert h['qumond_source_mode'].item()==mode
@@ -35,10 +42,8 @@ if native:
                 assert h[f'qumond_{name}_cloud_width'].item()==2**-13
 if continuation:
     parent = json.loads(Path('parent.json').read_text())
-    start = int(parent['checkpoint_step'])
-    assert start == 160
-    stop, number = 320, 3
-    with h5py.File('output_00002/data_00002.h5') as f:
+    assert parent['checkpoint_step'] == start
+    with h5py.File(f'output_{number-1:05d}/data_{number-1:05d}.h5') as f:
         attrs = f['header'].attrs
         assert attrs['nstep_coarse'].item() == attrs['qumond_source_generation'].item() == start
         assert attrs['qumond_source_mode'].item() == mode
@@ -50,7 +55,6 @@ if continuation:
     np.testing.assert_allclose(clock[1], previous[1], rtol=0, atol=1e-11)
     resume = dict(end=[previous], restart_clock=[clock], force_rms=parent['rms_force'][-2:])
 else:
-    start, stop, number = 8, 160, 2
     resume = json.loads(Path('resume.json').read_text())
     if native:
         assert resume['source_mode']==mode
@@ -89,14 +93,20 @@ if continuation:
     np.testing.assert_allclose(inv[0,1],parent['epochs'][-1],rtol=1e-12,atol=0)
     assert inv[-2,1] > parent['aexp']
     np.testing.assert_allclose(inv[0,3],parent['gas_mass'],rtol=1e-8,atol=0)
-    if native:
-        # Compare the end of the overlapping step with uninterrupted step 160.
+    if native or z49:
+        # The first restored interval overlaps the last interval of the parent.
         old = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',prior)
         old_inv = records(old,'RAR_GLOBAL_INVENTORY_V1after_native_birth',34)[-1]
         assert old_inv[0] == inv[0,0] == start
         np.testing.assert_array_equal(old_inv[22:],inv[0,22:])
         np.testing.assert_allclose(old_inv[[3,7,20,21]],inv[0,[3,7,20,21]],rtol=1e-8,atol=0)
-        np.testing.assert_allclose(inv[-2,1],.01387312356273937,rtol=1.e-11,atol=0)
+        clock_table=json.loads(Path('clock.json').read_text())['scale_factors'] if z49 else None
+        expected=float(clock_table[str(stop)]) if z49 else .01387312356273937
+        if z49:
+            for k in (480,619,620,621):
+                np.testing.assert_allclose(inv[k-start-1,1],clock_table[str(k)],rtol=1.e-11,atol=0)
+            assert inv[-3,1] < .02 <= inv[-2,1]
+        np.testing.assert_allclose(inv[-2,1],expected,rtol=1.e-11,atol=0)
 dump = check_dump(Path(f'output_{number:05d}/data_{number:05d}.h5'),inv[-2,[3,7,20,21]],inv[-2,1],inv[-2,22],step=stop,source_mode=mode)
 np.testing.assert_allclose(dump['rms'],last[-2,9],atol=0,rtol=1e-7)
 times = np.array(re.findall(r'Time elapsed since last coarse step:\s*([.0-9]+) s',log),float)
