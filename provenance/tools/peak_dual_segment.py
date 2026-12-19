@@ -1,7 +1,9 @@
-"""Verify the first extended L14 restart segment, including its step-160 state."""
+"""Verify the L14 restart segment and the synchronized output before its last step."""
 import json
 from pathlib import Path
 import re
+import sys
+import h5py
 import numpy as np
 from peak_dual_series import check_dump, records
 
@@ -11,8 +13,28 @@ assert 'HDF5: streaming restore with saved Hilbert ownership' in log
 for label in ('AMR','hydro','poisson'):
     assert f'HDF5 {label} restore done.' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
-resume = json.loads(Path('resume.json').read_text())
-steps = np.arange(8,161)
+assert sys.argv[1:] in ([], ['continue'])
+continuation = bool(sys.argv[1:])
+if continuation:
+    parent = json.loads(Path('parent.json').read_text())
+    start = int(parent['checkpoint_step'])
+    assert start == 160
+    stop, number = 320, 3
+    with h5py.File('output_00002/data_00002.h5') as f:
+        attrs = f['header'].attrs
+        assert attrs['nstep_coarse'].item() == attrs['qumond_source_generation'].item() == start
+        assert attrs['qumond_source_mode'].item() == 63
+        np.testing.assert_allclose(attrs['aexp'].item(), parent['aexp'], atol=0, rtol=1e-12)
+        clock = [start, attrs['time'].item(), attrs['qumond_proper_time'].item()]
+    prior = Path('parent.log').read_text()
+    previous = records(prior,'RAR_QUMOND_EVOLVE_END_V1',5)[-1]
+    assert previous[0] == start
+    np.testing.assert_allclose(clock[1], previous[1], rtol=0, atol=1e-11)
+    resume = dict(end=[previous], restart_clock=[clock], force_rms=parent['rms_force'][-2:])
+else:
+    start, stop, number = 8, 160, 2
+    resume = json.loads(Path('resume.json').read_text())
+steps = np.arange(start,stop+1)
 end = records(log,'RAR_QUMOND_EVOLVE_END_V1',5)
 np.testing.assert_array_equal(end[:,0],steps)
 np.testing.assert_allclose(end[:1],resume['end'],atol=1e-12,rtol=1e-10)
@@ -43,11 +65,15 @@ for tag in ('before_cooling','after_cooling'):
     assert np.isfinite(heat).all() and (heat[:,4]==19).all()
     for i in steps:
         np.testing.assert_array_equal(np.sort(heat[heat[:,0]==i,3]),np.arange(8,15))
-dump = check_dump(Path('output_00002/data_00002.h5'),inv[-2,[3,7,20,21]],inv[-2,1],inv[-2,22],step=160)
+if continuation:
+    np.testing.assert_allclose(inv[0,1],parent['epochs'][-1],rtol=1e-12,atol=0)
+    assert inv[-2,1] > parent['aexp']
+    np.testing.assert_allclose(inv[0,3],parent['gas_mass'],rtol=1e-8,atol=0)
+dump = check_dump(Path(f'output_{number:05d}/data_{number:05d}.h5'),inv[-2,[3,7,20,21]],inv[-2,1],inv[-2,22],step=stop)
 np.testing.assert_allclose(dump['rms'],last[-2,9],atol=0,rtol=1e-7)
 times = np.array(re.findall(r'Time elapsed since last coarse step:\s*([.0-9]+) s',log),float)
 assert len(times)==len(steps) and (times>0).all()
-print(json.dumps(dict(checkpoint=dump,checkpoint_step=160,aexp=inv[-2,1],time=end[-2,2],
+print(json.dumps(dict(checkpoint=dump,checkpoint_step=stop,aexp=inv[-2,1],time=end[-2,2],
     gas_mass=inv[-2,3],mask_mass=inv[-2,21],min_dt=end[:,3].min(),max_residual=abs(pub[:,5:7]).max(),
     median_seconds=np.median(times[1:-1]),step_seconds=times.tolist(),epochs=inv[:,1].tolist(),
     rms_force=last[:,9].tolist(),iterations=pub[:,3:5].tolist()),indent=2,allow_nan=False))
