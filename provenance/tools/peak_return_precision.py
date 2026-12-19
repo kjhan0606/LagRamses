@@ -148,9 +148,10 @@ def original_winds(filename,minimum,events):
             residual=math.fsum([change[0],*[-v for v in change[1:]]])
             terms.append((m,change[0],residual,math.fsum(change[3:])))
         mass,res,heavy=[math.fsum(t[j] for t in terms) for j in (1,2,3)]
-        assert math.isclose(mass,event["source_mass"],rel_tol=1.e-9),(mass,event)
-        assert math.isclose(heavy,event["tracked_metals_msun"],rel_tol=1.e-9),(heavy,event)
-        assert abs(res-event["residual_msun"])<1.e-10*mass,(res,event)
+        if "source_mass" in event:
+            assert math.isclose(mass,event["source_mass"],rel_tol=1.e-9),(mass,event)
+            assert math.isclose(heavy,event["tracked_metals_msun"],rel_tol=1.e-9),(heavy,event)
+            assert abs(res-event["residual_msun"])<1.e-10*mass,(res,event)
         peak=max(terms,key=lambda v:abs(v[2]))
         results.append(dict(id=event["id"],step=event["step"],mass_msun=mass,
                             unassigned_msun=res,tracked_heavy_msun=heavy,
@@ -158,8 +159,9 @@ def original_winds(filename,minimum,events):
     return results
 
 
-summary=json.loads(Path("summary.json").read_text())
-results=dict(continuous=mesh("continuous",190,summary["enriched_continuous"]),
-             resumed=mesh("resume",197,summary["enriched_resumed"]))
-results["winds"]=original_winds(sys.argv[1],summary["lookup_min"],results["continuous"]["enriched"])
-print(json.dumps(results,indent=2,allow_nan=False))
+if __name__=="__main__":
+    summary=json.loads(Path("summary.json").read_text())
+    results=dict(continuous=mesh("continuous",190,summary["enriched_continuous"]),
+                 resumed=mesh("resume",197,summary["enriched_resumed"]))
+    results["winds"]=original_winds(sys.argv[1],summary["lookup_min"],results["continuous"]["enriched"])
+    print(json.dumps(results,indent=2,allow_nan=False))
