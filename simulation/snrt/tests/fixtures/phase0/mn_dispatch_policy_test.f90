@@ -184,6 +184,16 @@ program mn_dispatch_policy_test
   call mn_dispatch_closure(b,input(:,1:64),projected(:,1:64),cache(:,1:64),warm(:,1:64),status)
   if(status/=mn_no_closure.or.mn_cpu_closures/=0.or.mn_gpu_closures/=64.or.stream_held)stop 34
   closure_failure_status=0
+  ! An isolated numerical failure must retain all other GPU results.
+  test_choice=0;partial_failure_index=7;warm=0
+  call mn_dispatch_initialize(status)
+  if(status/=mn_ok)stop 35
+  call mn_dispatch_closure(b,input(:,1:64),projected(:,1:64),cache(:,1:64),warm(:,1:64), &
+       status,angular_out=angular(:,1:64))
+  if(status/=mn_ok.or.mn_cpu_closures/=1.or.mn_gpu_closures/=64.or.stream_held)stop 36
+  if(maxval(abs(projected(:,1:64)-input(:,1:64)))>2d-12.or.any(angular(:,7)<=0d0))stop 37
+  if(any(angular(:,1:6)/=0d0).or.any(angular(:,8:64)/=0d0).or.cache(b%nm+1,7)<=0d0)stop 38
+  partial_failure_index=0
   print '(A)','MN_DISPATCH_POLICY_PASS'
 end program
 
@@ -228,6 +238,29 @@ function test_closure(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache,angular,f
   projected(1:nm*nc)=input(1:nm*nc)
   cache(1:(nm+1)*nc)=0
   if(full_angular/=0)angular(1:nq*nc)=0
+  status=0
+end function
+
+function test_closure_partial(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache,angular,full_angular,failed_cells) &
+    bind(C,name='snrt_mn_cuda_closure_partial_c') result(status)
+  use iso_c_binding, only: c_int,c_double
+  use snrt_runtime_backend, only: stream_held,closure_failure_status,partial_failure_index
+  integer(c_int),value :: slot,nc,nm,nq,full_angular
+  real(c_double) :: y(*),w(*),dir(*),input(*),warm(*),projected(*),cache(*),angular(*)
+  integer(c_int) :: status,failed_cells(*)
+  if(slot/=0.or..not.stream_held)stop 39
+  if(closure_failure_status/=0)then
+    status=closure_failure_status
+    return
+  endif
+  failed_cells(1:nc)=0
+  projected(1:nm*nc)=input(1:nm*nc)
+  cache(1:(nm+1)*nc)=0
+  if(full_angular/=0)angular(1:nq*nc)=0
+  if(partial_failure_index>0)then
+    failed_cells(partial_failure_index)=1
+    projected((partial_failure_index-1)*nm+1:partial_failure_index*nm)=-1d0
+  endif
   status=0
 end function
 

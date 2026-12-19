@@ -31,6 +31,15 @@ module snrt_moment_dispatch
        real(c_double),intent(out)::projected(*),cache(*),angular(*)
        integer(c_int)::ierr
      end function
+     function gpu_closure_partial(slot,nc,nm,nq,y,w,dir,input,warm,projected,cache,angular,full_angular,failed_cells) &
+          bind(C,name='snrt_mn_cuda_closure_partial_c') result(ierr)
+       import c_int,c_double
+       integer(c_int),value::slot,nc,nm,nq,full_angular
+       real(c_double),intent(in)::y(*),w(*),dir(*),input(*),warm(*)
+       real(c_double),intent(out)::projected(*),cache(*),angular(*)
+       integer(c_int),intent(out)::failed_cells(*)
+       integer(c_int)::ierr
+     end function
      function gpu_project(slot,nc,nm,nq,y,w,angular,moments) bind(C,name='snrt_mn_cuda_project_c') result(ierr)
        import c_int,c_double
        integer(c_int),value::slot,nc,nm,nq
@@ -77,6 +86,7 @@ contains
     real(mn_dp),optional,intent(out)::angular_out(:,:)
     type(mn_angular_replay),optional,intent(out)::replay
     integer::first,last,i,q,status,slot,cpu,gpu,local_error,nc,next_column,batch_size,diagnostic(2)
+    integer(c_int)::retry_cells(256)
     logical::gpu_supported,explicit_replay
     real(mn_dp)::angular(b%nq)
     real(mn_dp)::target(b%nm-1),closure_residual
@@ -101,10 +111,10 @@ contains
     next_column=1
 !$omp parallel num_threads(threads) &
 !$omp private(first,last,i,q,status,slot,angular,gpu_angular,target,local_error,batch_size,diagnostic, &
-!$omp         explicit_replay,closure_residual) &
+!$omp         explicit_replay,closure_residual,retry_cells) &
 !$omp reduction(max:ierr) reduction(+:cpu,gpu)
     do
-       slot=-1;local_error=0;batch_size=256
+       slot=-1;local_error=0;batch_size=256;retry_cells=1
 #ifdef HYDRO_CUDA
        ! The smallest live closure call that beats four CPU workers on A100
        ! for every M1--M5 order is 64 cells. The auto path needs a lease
@@ -150,9 +160,16 @@ contains
 #ifdef HYDRO_CUDA
        if(slot>=0)then
           if(.not.allocated(gpu_angular))allocate(gpu_angular(b%nq,256))
-          status=gpu_closure(slot,last-first+1,b%nm,b%nq,b%harmonic,b%weight,b%direction,input(:,first:last), &
-               warm(:,first:last),projected(:,first:last),cache(:,first:last),gpu_angular, &
-               merge(1_c_int,0_c_int,present(angular_out)))
+          if(choice==0)then
+             status=gpu_closure_partial(slot,last-first+1,b%nm,b%nq,b%harmonic,b%weight,b%direction, &
+                  input(:,first:last),warm(:,first:last),projected(:,first:last),cache(:,first:last),gpu_angular, &
+                  merge(1_c_int,0_c_int,present(angular_out)),retry_cells)
+          else
+             status=gpu_closure(slot,last-first+1,b%nm,b%nq,b%harmonic,b%weight,b%direction,input(:,first:last), &
+                  warm(:,first:last),projected(:,first:last),cache(:,first:last),gpu_angular, &
+                  merge(1_c_int,0_c_int,present(angular_out)))
+             retry_cells=0
+          endif
           call release(slot)
           gpu=gpu+last-first+1;local_error=status
           if(status==mn_no_closure.and.choice==0)then
@@ -160,15 +177,16 @@ contains
              ! Recompute the original targets with the same entropy closure,
              ! including the extended-precision CPU retry if necessary.
              write(*,*)'M_N GPU numerical closure CPU retry first/last=',first,last
-             slot=-1;local_error=0
+             slot=-1;local_error=0;retry_cells=1
           else if(status/=0)then
              write(*,*)'M_N GPU closure rejected first/last/status/M0minmax=', &
                   first,last,status,minval(input(1,first:last)),maxval(input(1,first:last))
           endif
           if(status==0)then
-             warm(:,first:last)=cache(1:b%nm-1,first:last)
-             if(present(angular_out))angular_out(:,first:last)=gpu_angular(:,1:last-first+1)
              do i=first,last
+                if(retry_cells(i-first+1)/=0)cycle
+                warm(:,i)=cache(1:b%nm-1,i)
+                if(present(angular_out))angular_out(:,i)=gpu_angular(:,i-first+1)
                 if(cache(b%nm+1,i)>=0)cycle
                 if(present(replay))then
                    call mn_replay_store(replay,i,gpu_angular(:,i-first+1))
@@ -176,6 +194,13 @@ contains
                    local_error=mn_no_closure
                 endif
              enddo
+             ! A converged cell owns its validated GPU result. Only marked
+             ! numerical failures are sent to the CPU closure below.
+             if(any(retry_cells(1:last-first+1)/=0))then
+                write(*,*)'M_N GPU numerical closure CPU retry cells/batch=', &
+                     count(retry_cells(1:last-first+1)/=0),last-first+1
+                slot=-1
+             endif
           endif
        endif
        if(slot<0)then
@@ -196,6 +221,7 @@ contains
                 if(present(angular_out))angular_out(:,first:last)=0d0
              else
                 do i=first,last
+                   if(retry_cells(i-first+1)==0)cycle
                    if(all(input(:,i)==0d0))then
                       projected(:,i)=0d0
                       cache(:,i)=0d0
@@ -241,7 +267,7 @@ contains
                    local_error=max(local_error,status)
                 enddo
              endif
-             cpu=cpu+last-first+1
+             cpu=cpu+count(retry_cells(1:last-first+1)/=0)
           endif
 #ifdef HYDRO_CUDA
        endif

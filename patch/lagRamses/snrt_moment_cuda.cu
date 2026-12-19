@@ -806,9 +806,10 @@ struct LiveBuffers {
   }
   ~LiveBuffers(){for(void *p:pointers)cudaFreeAsync(p,stream);cudaStreamSynchronize(stream);}
 };
-__global__ void live_project(Basis b,int nc,const double *angular,double *moments){
+__global__ void live_project(Basis b,int nc,const double *angular,double *moments,const int *excluded){
   int c=blockIdx.x,j=threadIdx.x;
   if(c>=nc||j>=b.nm)return;
+  if(excluded&&excluded[c]){moments[c*b.nm+j]=0;return;}
   double v=0;for(int q=0;q<b.nq;++q)v+=b.y[j+b.nm*q]*b.w[q]*angular[c*b.nq+q];
   moments[c*b.nm+j]=v;
 }
@@ -829,34 +830,37 @@ __global__ void live_face_flux(int nf,int nm,int nq,const double *y,const double
 }
 static int snrt_mn_cuda_closure_impl(int slot,int nc,int nm,int nq,const double *y,const double *w,
     const double *direction,const double *input,const double *warm_host,double *projected,double *cache,
-    double *angular_host,bool full_angular){
+    double *angular_host,bool full_angular,int *failed_cells=nullptr){
   if(slot<0||nc<1||nc>256||nm<4||nm>36||nq!=384||(full_angular&&!angular_host))return 7;
   LiveBuffers mem(slot);double *dy=nullptr,*dw=nullptr,*dd=nullptr,*du=nullptr,*da=nullptr,*dp=nullptr,*dc=nullptr,*dh=nullptr;
-  int *failure=nullptr;unsigned long long *stats=nullptr;int failed=0;
+  int *failure=nullptr,*retry_mask=nullptr;unsigned long long *stats=nullptr;int failed=0;
   if(!mem.alloc(dy,nm*nq)||!mem.alloc(dw,nq)||!mem.alloc(dd,3*nq)||!mem.alloc(du,nm*nc)||
      !mem.alloc(da,nq*nc)||!mem.alloc(dp,nm*nc)||!mem.alloc(dc,(nm+1)*nc)||!mem.alloc(failure,1)||!mem.alloc(stats,8)||
-     (warm_host&&!mem.alloc(dh,(nm-1)*nc)))return 7;
+     (warm_host&&!mem.alloc(dh,(nm-1)*nc))||(failed_cells&&!mem.alloc(retry_mask,nc)))return 7;
   auto copy=[&](double *d,const double *h,size_t n){return cudaMemcpyAsync(d,h,8*n,cudaMemcpyHostToDevice,mem.stream)==cudaSuccess;};
   if(!copy(dy,y,nm*nq)||!copy(dw,w,nq)||!copy(dd,direction,3*nq)||!copy(du,input,nm*nc)||
      (warm_host&&!copy(dh,warm_host,(nm-1)*nc)))return 7;
   if(cudaMemsetAsync(failure,0,sizeof(int),mem.stream)!=cudaSuccess||
      cudaMemsetAsync(stats,0,8*sizeof(unsigned long long),mem.stream)!=cudaSuccess||
-     cudaMemsetAsync(dc,0,8*(nm+1)*nc,mem.stream)!=cudaSuccess)return 7;
+     cudaMemsetAsync(dc,0,8*(nm+1)*nc,mem.stream)!=cudaSuccess||
+     (retry_mask&&cudaMemsetAsync(da,0,8*nq*nc,mem.stream)!=cudaSuccess))return 7;
   if(cudaFuncSetAttribute(reconstruct<double,false>,cudaFuncAttributeMaxDynamicSharedMemorySize,sizeof(Workspace<double,false>))!=cudaSuccess)return 7;
   Basis b{nm,nq,3,dy,dw,dd};
   reconstruct<double,false><<<nc,THREADS,sizeof(Workspace<double,false>),mem.stream>>>(b,1,du,da,0,0,0,0,0,0,
-      0,nc,0,failure,2e-12,nullptr,0,stats,dh,nullptr,nullptr,nullptr,nullptr,nullptr,0,nullptr,dc);
+      0,nc,0,failure,2e-12,retry_mask,0,stats,dh,nullptr,nullptr,nullptr,nullptr,nullptr,0,nullptr,dc);
   if(cudaGetLastError()!=cudaSuccess)return 7;
-  if(cudaMemcpyAsync(&failed,failure,sizeof(int),cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess||cudaStreamSynchronize(mem.stream)!=cudaSuccess)return 7;
+  if(cudaMemcpyAsync(&failed,failure,sizeof(int),cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess||
+     (retry_mask&&cudaMemcpyAsync(failed_cells,retry_mask,nc*sizeof(int),cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess)||
+     cudaStreamSynchronize(mem.stream)!=cudaSuccess)return 7;
   if(failed)return 2;
-  live_project<<<nc,64,0,mem.stream>>>(b,nc,da,dp);
+  live_project<<<nc,64,0,mem.stream>>>(b,nc,da,dp,retry_mask);
   if(cudaGetLastError()!=cudaSuccess)return 7;
   if(cudaMemcpyAsync(projected,dp,8*nm*nc,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess||
      (full_angular&&cudaMemcpyAsync(angular_host,da,8*nq*nc,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess)||
      cudaMemcpyAsync(cache,dc,8*(nm+1)*nc,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess||cudaStreamSynchronize(mem.stream)!=cudaSuccess)return 7;
   if(!full_angular){
     bool copied=false;
-    for(int i=0;i<nc;++i)if(cache[i*(nm+1)+nm]<0){
+    for(int i=0;i<nc;++i)if((!failed_cells||!failed_cells[i])&&cache[i*(nm+1)+nm]<0){
       if(!angular_host)return 2;
       if(cudaMemcpyAsync(angular_host+i*nq,da+i*nq,8*nq,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess)return 7;
       copied=true;
@@ -882,6 +886,14 @@ extern "C" int snrt_mn_cuda_closure_replay_c(int slot,int nc,int nm,int nq,const
     double *angular,int full_angular){
   return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,warm,projected,cache,angular,full_angular!=0);
 }
+// Auto dispatch accepts independently converged cells and retries the marked
+// numerical failures on CPU. Device/input failures still reject the batch.
+extern "C" int snrt_mn_cuda_closure_partial_c(int slot,int nc,int nm,int nq,const double *y,const double *w,
+    const double *direction,const double *input,const double *warm,double *projected,double *cache,
+    double *angular,int full_angular,int *failed_cells){
+  if(!failed_cells)return 7;
+  return snrt_mn_cuda_closure_impl(slot,nc,nm,nq,y,w,direction,input,warm,projected,cache,angular,full_angular!=0,failed_cells);
+}
 extern "C" int snrt_mn_cuda_project_c(int slot,int nc,int nm,int nq,const double *y,const double *w,
     const double *angular,double *moments){
   if(slot<0||nc<1||nc>256||nm<1||nm>36||nq!=384)return 7;
@@ -891,7 +903,7 @@ extern "C" int snrt_mn_cuda_project_c(int slot,int nc,int nm,int nq,const double
      cudaMemcpyAsync(dw,w,8*nq,cudaMemcpyHostToDevice,mem.stream)!=cudaSuccess||
      cudaMemcpyAsync(da,angular,8*nq*nc,cudaMemcpyHostToDevice,mem.stream)!=cudaSuccess)return 7;
   Basis b{nm,nq,3,dy,dw,nullptr};
-  live_project<<<nc,64,0,mem.stream>>>(b,nc,da,dm);
+  live_project<<<nc,64,0,mem.stream>>>(b,nc,da,dm,nullptr);
   if(cudaGetLastError()!=cudaSuccess||
      cudaMemcpyAsync(moments,dm,8*nm*nc,cudaMemcpyDeviceToHost,mem.stream)!=cudaSuccess||
      cudaStreamSynchronize(mem.stream)!=cudaSuccess)return 7;
