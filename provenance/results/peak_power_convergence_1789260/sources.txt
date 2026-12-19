@@ -1,0 +1,7 @@
+q13 peak_cut13_series_1778153
+n13 peak_cut13_series_1778154
+qlong peak_cut13_series_1778781
+nlong peak_cut13_series_1778798
+qfine peak_dual_segment_1777535
+nfine peak_dual_newton_1778799
+qfine_parent /gpfs/kjhan/RAR_QUMOND/runs/peak_dual_series_1776625
