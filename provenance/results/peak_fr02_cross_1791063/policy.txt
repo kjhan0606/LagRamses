@@ -1,0 +1,1 @@
+ML=0.7 levels=11cross static periodic force only no namelist hydro snapshots or backups

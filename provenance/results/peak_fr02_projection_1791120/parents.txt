@@ -1,0 +1,12 @@
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_amr_1789408/L10
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_amr_1789416/L11
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_amr_1789408/L9
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_amr_1789409/L10
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_amr_1789417/L11
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_amr_1789409/L9
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_cross_1791064/L10cross
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_cross_1791062/L11cross
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_cross_1791064/L9cross
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_cross_1791065/L10cross
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_cross_1791063/L11cross
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_fr02_cross_1791065/L9cross
