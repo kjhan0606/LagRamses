@@ -14,7 +14,8 @@ for label in ('AMR','hydro','poisson'):
     assert f'HDF5 {label} restore done.' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
 assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'], ['continue','--native-cloud'],
-                       ['z49'], ['z49','--native-cloud'])
+                       ['z49'], ['z49','--native-cloud'], ['continue','--newtonian'])
+newton = '--newtonian' in sys.argv[1:]
 z49 = 'z49' in sys.argv[1:]
 continuation = z49 or 'continue' in sys.argv[1:]
 native = '--native-cloud' in sys.argv[1:]
@@ -22,7 +23,7 @@ mode = 127 if native else 63
 if z49:
     start,stop,number = 320,621,4
 elif continuation:
-    start,stop,number = 160,320,3
+    start,stop,number = 160,320,2 if newton else 3
 else:
     start,stop,number = 8,160,2
 if native:
@@ -43,6 +44,21 @@ if native:
 if continuation:
     parent = json.loads(Path('parent.json').read_text())
     assert parent['checkpoint_step'] == start
+    if newton:
+        # The Newtonian parent evolved continuously from z=99. It
+        # saved its first dump at 160 and one overlapping interval.
+        assert parent['steps']==161 and len(parent['aexp'])==161
+        parent['epochs']=parent['aexp']
+        parent['aexp']=parent['epochs'][-2]
+        parent['gas_mass']=parent['gas_mass'][-2]
+        np.testing.assert_allclose(parent['aexp'],.011699877790578905,rtol=1e-11,atol=0)
+        for num, step in ((1,start),(2,stop)):
+            with h5py.File(f'output_{num:05d}/data_{num:05d}.h5') as f:
+                h=f['header'].attrs
+                assert h['ncpu'].item()==16 and h['qumond_force_enabled'].item()==0
+                assert h['qumond_sync_schema'].item()==2 and h['qumond_previous_step'].item()==step-1
+                assert h['nstep_coarse'].item()==h['qumond_source_generation'].item()==step
+                assert h['qumond_source_mode'].item()==63 and h['qumond_birth_level'].item()==14
     with h5py.File(f'output_{number-1:05d}/data_{number-1:05d}.h5') as f:
         attrs = f['header'].attrs
         assert attrs['nstep_coarse'].item() == attrs['qumond_source_generation'].item() == start
@@ -67,6 +83,10 @@ np.testing.assert_allclose(end[:,2]-end[:,1],end[:,3],atol=1e-11,rtol=0)
 np.testing.assert_allclose(end[1:,1],end[:-1,2],atol=1e-11,rtol=0)
 assert np.isfinite(end).all() and np.all((end[:,3]>0)&(end[:,3]<=.0425+1e-14))
 pub = records(log,'RAR_QUMOND_PUBLICATION_V1',10)
+if newton:
+    assert re.search(r'RAR_COMPOSITE_MODEL_V1\s+F\s+0\b',log)
+    assert np.all(pub[:,4]==0)
+    np.testing.assert_allclose(end[:,3],.0425,rtol=0,atol=1e-12)
 assert np.isfinite(pub).all() and (pub[:,9]>0).all()
 assert abs(pub[:,5:7]).max()<=1e-9 and abs(pub[:,7]).max()<=1e-12
 last = pub[np.r_[np.diff(pub[:,0])!=0,True]]
@@ -76,13 +96,17 @@ np.testing.assert_allclose([pub[0,9],last[0,9]],resume['force_rms'],rtol=1e-7,at
 guess = records(log,'RAR_QUMOND_SECANT_GUESS_V1',4)
 assert np.isfinite(guess).all() and np.any(guess[:,2:]>0)
 base = json.loads(Path('series.json').read_text())
+if newton:
+    gas,mask,tag=base['gas_mass'],base['mask_mass'],base['level_tag_mass']
+else:
+    gas,mask,tag=base['gas_mass'][7],base['mask_mass'][7],None
 for label in ('before_native_return','after_native_return','before_native_seed','after_native_seed',
               'before_native_birth','after_native_birth'):
     inv = records(log,'RAR_GLOBAL_INVENTORY_V1'+label,34)
     np.testing.assert_array_equal(inv[:,0],steps)
     assert np.isfinite(inv).all() and (inv[:,2]==19).all() and not inv[:,23:].any()
     assert (np.diff(inv[:,1])>0).all() and (inv[:,7]>0).all()
-    for col,ref in [(3,base['gas_mass'][7]),(21,base['mask_mass'][7]),(20,inv[0,20])]:
+    for col,ref in [(3,gas),(21,mask),(20,inv[0,20] if tag is None else tag)]:
         np.testing.assert_allclose(inv[:,col],ref,rtol=1e-5 if col==21 else 1e-8,atol=0)
 for tag in ('before_cooling','after_cooling'):
     heat = records(log,'RAR_GLOBAL_INVENTORY_V2'+tag,36)
@@ -93,7 +117,7 @@ if continuation:
     np.testing.assert_allclose(inv[0,1],parent['epochs'][-1],rtol=1e-12,atol=0)
     assert inv[-2,1] > parent['aexp']
     np.testing.assert_allclose(inv[0,3],parent['gas_mass'],rtol=1e-8,atol=0)
-    if native or z49:
+    if native or z49 or newton:
         # The first restored interval overlaps the last interval of the parent.
         old = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',prior)
         old_inv = records(old,'RAR_GLOBAL_INVENTORY_V1after_native_birth',34)[-1]
