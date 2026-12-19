@@ -752,6 +752,13 @@ integral. The [four-rank QUMOND test](results/peak_pop_restart_1791699/)
 also reproduced the saved clock and the stellar population with
 enriched gas.
 
+The [comparison between builds](results/peak_energy_state_1791717/)
+found no changes in any of the 18 gas variables, the gravitational
+potential or acceleration on the 14 occupied levels. All 49,970,817
+CDM particles matched in periodic position, velocity, level and mass.
+Both paths here restarted at step 10. The earlier comparison against
+an uninterrupted step still measures a small effect of restarting.
+
 ## First returns from pristine stars
 
 The [182-step box](results/peak_pop_fresh_1791697/) stopped before
