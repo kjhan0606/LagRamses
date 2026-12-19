@@ -3472,6 +3472,54 @@
                       "sha256": "42a10501f9e7efc056774713d2a2b35505c573542b6645c9377936c1463c1f2c"
                     }
                   },
+                  "exact_amr_prolongation_owner_validation": {
+                    "status": "M5_EXACT_PROLONGATION_AND_OWNER_VALIDATION_PASS",
+                    "job": 1790183,
+                    "slurm_state": "COMPLETED",
+                    "exit_code": "0:0",
+                    "elapsed": "00:00:34",
+                    "baseline_commit": "32f898f50edbe42194280b4f3899af88044f5842",
+                    "observed_live_hii_job": 499030,
+                    "finding": "At 00:05 KST rank 0 waited in snrt_regrid_upload MPI_Allreduce while the other three ranks were reconstructing already admitted primary M5 payloads through snrt_regrid_refine -> validate_restore. All four ranks were subsequently detached, and the live level-7 transaction completed. Exact prolongation now uses the private, validated parent moments and checked packing contract. Changed-state restriction remains admitted before coarsen publication; owner-side upload retains its complete validation and collective status before any publish.",
+                    "verification": "Same Intel oneAPI 2025.3 native S_N and M5 regrid fixture on both builds, with six OpenMP threads. Exact child photon/IR copies, invalid publicly mutable parent chemistry rejection, density-weighted ions, restriction, retained child state, coarse-fine transfer, HDF5 current and legacy SN restart and M5 restart all passed. HDF5 datasets and attributes compared exactly between variants. Fixed spectrum used for legacy S_N, and the CHIMES spectral model for M5.",
+                    "sn_file_values_bitwise_equal": 14144,
+                    "m5_file_values_bitwise_equal": 11584,
+                    "baseline_moment_fixture_wall_seconds": 1.597,
+                    "candidate_moment_fixture_wall_seconds": 1.597,
+                    "qualification": "The small reference fixture establishes parity, not a live high-resolution speedup. Job 499030 uses the earlier executable and was left undisturbed.",
+                    "failed_attempts": [
+                      {
+                        "job": 1790111,
+                        "cause": "Intel compiler ran out of the 24 GiB allocation compiling umuscl.kjhan.f90 before linking; retry allocated 48 GiB."
+                      },
+                      {
+                        "job": 1790150,
+                        "cause": "Baseline legacy number-only S_N HDF5 fixture rejected the non-fixed spectral model as designed. Re-run used fixed for S_N and unmodified transition spectrum for M5."
+                      }
+                    ],
+                    "source_sha256": "93f29ca2a5ce7c6bbafa2b6643cbf6f05ea51f396333459b093d698d28c51d96",
+                    "fixture_sha256": "61bdd467c8a1e61930c053737a3b77a8d5da113ed3ef00bde5de69c2d93b10ba",
+                    "run_log": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-regrid-exact-copy-tVrgYJQn/slurm-1790183.out",
+                      "sha256": "049bd703562f194f84455995f978308dba9b4d34fea3ce6df7757829b7526413"
+                    },
+                    "baseline_result": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-regrid-exact-copy-tVrgYJQn/baseline-retest/result.txt",
+                      "sha256": "54b5cf511d4a99fd6474ff20b2e73c6a723b1a48c80f1ca109c19e2b52c4255c"
+                    },
+                    "candidate_result": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-regrid-exact-copy-tVrgYJQn/candidate-retest/result.txt",
+                      "sha256": "4b581e6054aa1716381abecc630f4868a4d46e7d6ce9cb2a8f0c60288124576d"
+                    },
+                    "checkpoint_comparison": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-regrid-exact-copy-tVrgYJQn/checkpoint-comparison.json",
+                      "sha256": "eec25bfe47ddde7d1792b289c8e947f54cfb2122540b6d557c251c37aa08fbfc"
+                    },
+                    "cleanup_inventory": {
+                      "path": "/gpfs/kjhan/LRD_JWST/.m5-regrid-exact-copy-tVrgYJQn/cleanup.sha256",
+                      "sha256": "55591bbe148aab25240cf0157d297e2df94f029c0dc853c00fa58dee074be209"
+                    }
+                  },
                   "ir_restart_band_validation_openmp": {
                     "status": "NATIVE_IR_BAND_VALIDATION_OPENMP_PASS",
                     "job": 1781011,

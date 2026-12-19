@@ -300,10 +300,14 @@ contains
     if(ierr/=0)return
     call pack(parent,payload,ierr)
     if(ierr/=0)return
-    ! All children receive the same payload, and cell_ids constructs each from
-    ! this valid grid. Run the expensive M_N realizability check only once.
-    call validate_restore(children(1),payload,ierr)
-    if(ierr/=0)return
+    ! M_N prolongation is an exact copy of already admitted private photon
+    ! and IR slabs. PACK checks their shape, finiteness and the public ion
+    ! fractions; cell_ids checks the destination. No new closure is needed.
+    ! S_N retains its existing exposed-storage validation.
+    if(.not.snrt_state_is_moment())then
+       call validate_restore(children(1),payload,ierr)
+       if(ierr/=0)return
+    endif
     ! First-order, positivity-preserving prolongation of density variables.
     ! Each child has 1/8 the parent volume, so integrated photons/IR are kept.
     do j=1,twotondim
@@ -326,6 +330,10 @@ contains
     call cell_ids(parent,grid,children,ierr)
     if(ierr/=0)return
     call restricted_payload(parent,grid,merged,ierr)
+    if(ierr/=0)return
+    ! Unlike prolongation, restriction creates new moments. Admit the
+    ! aggregate before retiring any child or replacing the parent.
+    call validate_restore(parent,merged,ierr)
     if(ierr/=0)return
     if(merged(1)==0)then
        call clear(parent,ierr)
@@ -387,9 +395,10 @@ contains
     end do
     norm=max(1.0_dp,sum(merged(3:4)))
     merged(3:4)=merged(3:4)/norm
-    ! Number and signed correction densities use the same volume weights.
-    ! Validate the eventual stored FP32 number as well as the FP64 average.
-    call validate_restore(parent,merged,ierr)
+    ! The aggregate is staged only. The coarsen caller validates it before
+    ! mutation; upload validates the received aggregate on the owner rank.
+    ! Avoid solving the same nonlinear closure both before and after transfer.
+    ierr=0
   end subroutine
 
   subroutine snrt_regrid_upload(ilevel,ierr)

@@ -266,6 +266,12 @@ contains
     write(*,'(A)')'SNRT_M5_RESERVED_PUBLICATION_PASS'
     call snrt_regrid_refine(1,1,status)
     if(status/=0)stop 108
+    ! Exact prolongation still checks publicly mutable chemistry before
+    ! touching any child, even when the private moments need no new solve.
+    snrt_hydrogen_ii(moment_slot)=-1d0
+    call snrt_regrid_refine(1,1,status)
+    if(status==0)stop 169
+    snrt_hydrogen_ii(moment_slot)=p(2)
     expected_ions=0
     do k=1,8
        call snrt_state_pack_cell(k+1,q,status)
