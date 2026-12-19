@@ -616,3 +616,57 @@ cloud for an entire run. Count the support outside the marker,
 including cells needed to resolve moving particles. A lower birth
 threshold alone does not ensure a resolved source. The two early
 zoom restart chains are unchanged.
+
+## Early refinement of gas in the target region
+
+The new option `rar_early_gas_refine` in REFINE_PARAMS defaults to false.
+During the cooling restriction it permits an extra refinement request
+only below the birth level. A parent must exceed the target mass
+fraction cut and meet the gas mass threshold. The test uses the effective
+mass factor after any adjustment for proper resolution. It never applies
+during initialization. The ordinary mesh buffers and nesting rules still
+apply. The option requires an adaptive birth mask and excludes a global
+release or a separate spatial cut. It leaves the birth and feedback
+prescriptions unchanged.
+
+Both q_PP input decks specify a factor of eight at the affected levels.
+In init_cosmo, the initial gas mass in code units equals the baryon
+fraction times 8 to the power minus the finest initial level. Converting
+to solar masses cancels the factor of total matter density. Thus, at
+fixed Hubble constant, box size, baryon density and initial resolution,
+the nominal threshold in both models is about 36,950 solar masses.
+At z = 9 an L21 parent still needs roughly 3230 hydrogen nuclei per
+cubic centimetre to meet it. The new option removes a time restriction
+for these cells. It cannot guarantee an early star.
+
+The [compiled flag test](results/peak_early_gas_1791570/) selected the
+same three new cells in the two layouts. The [short QUMOND calculation](results/peak_birth_release_1791564/)
+formed 69 star particles and no black holes. All 512 final L7 leaves
+were inside the target. Of the 1520 L6 leaves, 1068 were outside it.
+The result reproduces the globally released case on this small fixture.
+No difference in cost or in the expected number of stars in a galaxy
+can be inferred from this agreement.
+
+An HDF5 checkpoint made with this option records the level and fraction.
+A continuation must match both and may not switch the option on or off.
+Older checkpoints without these fields use the default. In particular,
+the existing l_PP and q_PP chains do not acquire early gas refinement.
+Test the option in a fresh paired calculation before adopting it.
+
+For an adaptive ΛCDM restart the code now recovers the initial level
+from the contiguous GRAFIC list, checked against the stored initial gas
+mass and the saved mesh limit. A restart skips init_cosmo. The level
+matters because the cooling restriction starts above the original
+particle mesh. The highest occupied level can change during evolution.
+QUMOND already reads its original particle level from the checkpoint.
+The [restart tests](results/peak_adaptive_restart_1791577/) exercise
+the level calculation and input checks. A live ΛCDM continuation
+with the new reader is still needed.
+
+At [31.25 pc spacing](results/peak_disc_cloud_1791484/) a 70.79 pc
+source reduces the QUMOND minus NFW contrast by 1.39% and 2.07%
+for stellar M/L of 0.5 and 0.7. A 283.16 pc source reduces it by
+16.40% and 23.17%. Prefer the compact source for the next pilot.
+The change in the zero-width contrast between 62.5 and 31.25 pc
+exceeds the effect of the compact source at 31.25 pc. Check the
+force on the actual adaptive mesh before interpreting this contrast.

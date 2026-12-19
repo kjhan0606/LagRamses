@@ -1,0 +1,1 @@
+Static disc in a periodic 64 kpc box. 2048 cells per side. No snapshots or backup. free=160531298123776
