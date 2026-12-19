@@ -13,6 +13,15 @@ ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?revision}
+steps=${2:-8}
+interval=$steps
+case "$steps" in
+    8) dt=0.05; interval=1000000000 ;;
+    40) dt=0.01 ;;
+    80) dt=0.005 ;;
+    160) dt=0.0025 ;;
+    *) exit 2 ;;
+esac
 build=$base/builds/astra_sequential_seed_build_1782859
 prior=$base/runs/peak_dual_restart_1776598
 root=$base/runs/peak_birth_release_$SLURM_JOB_ID
@@ -37,8 +46,8 @@ cp "$build/source/bin/ramses_final3d" .
 echo '3ca75dc6d5ce5e2081f82a9b12ec4dfbac16447bd3d6a1366fd566f32d012e1f  ramses_final3d'|sha256sum --strict -c -
 sha256sum --strict -c staged.sha256
 for mode in held early;do
-    cmp "$mode/effective.nml" <(bash deck.sh "$mode" < "$prior/continuous/effective.nml")
-    for key in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nrestart=0 nstepmax=8 \
+    cmp "$mode/effective.nml" <(bash deck.sh "$mode" "$steps" < "$prior/continuous/effective.nml")
+    for key in noutput=1 aout=1.1 tout=1.0d100 foutput=$interval fbackup=1000000000 nrestart=0 nstepmax=$steps \
         levelmin=3 levelmax=10 nsubcycle=10*1 ngridtot=120000 nparttot=65536 rar_birth_level=7 rar_birth_cut=0.5 \
         q_refine_holdback=.true. rar_composite_birth=.true. m_refine=60.,7.02,8.,8.,6*1.d9 \
         hydro=.true. pic=.true. cosmo=.true. poisson=.true. use_mond=.true. use_fftw=.true. maxiter_fine=100 \
@@ -52,7 +61,7 @@ done
 cmp early.nml <(sed 's/^ nlevel_collapse=0$/ nlevel_collapse=1/' held.nml)
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 4294967296
-echo "z49 held and early $root/{held,early}/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. Budget 2 GiB free=$free." >policy.txt
+echo "z49 $root/{held,early}/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=$interval fbackup=1e9. Steps=$steps dt=$dt dumps per run=$((steps/interval)) (~64 MiB each), no backups. Budget 2 GiB free=$free." >policy.txt
 sha256sum job.sbatch revision.txt policy.txt *.py *.sh *.nml */effective.nml ic*/* ssp/* ramses_final3d "$build/artifacts.sha256" >inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 module purge
@@ -65,7 +74,7 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.d
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
-export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.05
+export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=$dt
 export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1 RAR_QUMOND_FFT_PRECOND=1
 export RAR_AGN_COMMIT_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1
 export RAR_QUMOND_SEQUENTIAL_SEED=1
@@ -79,11 +88,20 @@ for mode in held early;do
     bash ../cooling.sh . 4
     grep -Fq 'Run completed' rank_0.log
     if grep -Eiq 'failed to converge|NaN/Inf detected|ERROR:|FATAL:|did not converge' rank_*.log;then exit 1;fi
-    if compgen -G 'output_*' || compgen -G 'backup_*';then exit 1;fi
+    shopt -s nullglob
+    dumps=(output_*) backups=(backup_*)
+    test "${#backups[@]}" = 0 && test "${#dumps[@]}" = "$((steps/interval))" || exit 1
+    if ((steps==interval));then
+        grep -Fxq 00001 output_00001/COMPLETE
+        test -s output_00001/data_00001.h5
+    fi
     )
 done
 sha256sum --strict --status -c inputs.sha256
 sha256sum */rank_*.log */launcher.log >logs.sha256
-env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB measure.py >summary.json
+if ((steps==interval));then
+    sha256sum {held,early}/output_00001/{COMPLETE,data_00001.h5} >>logs.sha256
+fi
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB measure.py "$steps" >summary.json
 sha256sum job.sbatch *.sh *.py *.nml revision.txt AUDITED staged.sha256 policy.txt inputs.sha256 logs.sha256 summary.json >artifacts.sha256
 echo BIRTH_RELEASE_MEASURED > COMPLETE

@@ -2,7 +2,11 @@
 import json
 import math
 import re
+import sys
 from pathlib import Path
+
+steps = int(sys.argv[1]) if len(sys.argv)>1 else 8
+assert steps in (8,40,80,160)
 
 
 def rows(log, tag, size):
@@ -34,7 +38,7 @@ def audit(folder):
         pattern = "RAR_GLOBAL_INVENTORY_V1"
         s = re.sub(pattern+r"\s*"+phase,"RAR_SELECTED_V1",log)
         x = rows(s,"SELECTED",34)
-        assert [r[0] for r in x]==list(range(8))
+        assert [r[0] for r in x]==list(range(steps))
         assert all(r[2]==19 and r[3]>0 and .02<=r[1]<.03 for r in x)
         return x
     start = inventory("before_native_return")
@@ -56,13 +60,24 @@ def audit(folder):
     pub = rows(log,"QUMOND_PUBLICATION",10)
     residual = max(abs(x) for r in pub for x in r[5:7])
     remap = max(abs(x) for r in regrid for x in r[2:])
-    assert pub[-1][0]>=7 and max(abs(r[7]) for r in pub)<1e-12
+    assert pub[-1][0]==steps-1 and max(abs(r[7]) for r in pub)<1e-12
     evolution=rows(log,"QUMOND_EVOLVE_END",5)
-    assert [r[0] for r in evolution]==list(range(8))
-    assert all(math.isclose(r[3],.05,rel_tol=1e-10) for r in evolution)
+    assert [r[0] for r in evolution]==list(range(steps))
+    assert all(math.isclose(r[3],.4/steps,rel_tol=1e-10) for r in evolution)
     assert math.isclose(evolution[-1][2]-evolution[0][1],.4,abs_tol=1e-10)
     assert residual<=1e-9 and remap<1e-11 and max(drift)<2e-11
+    if steps>8:
+        import h5py
+        dump=Path(folder)/"output_00001/data_00001.h5"
+        with h5py.File(dump) as f:
+            hdr=f["header"].attrs
+            assert hdr["nstep_coarse"].item()==hdr["qumond_source_generation"].item()==steps
+            assert hdr["qumond_source_mode"].item()==127
+            assert math.isclose(hdr["aexp"].item(),end[-1][1],rel_tol=1e-12)
+            assert (f["particles/identity"][:]>0).sum()==end[-1][25]
+            assert f["sinks"].attrs["nsink"].item()==end[-1][33]
     return dict(finest=finest,stars=[int(r[25]) for r in end],sinks=[int(r[33]) for r in end],
+                final_force=pub[-1][-1],dump_bytes=dump.stat().st_size if steps>8 else 0,
                 seeds=seeds,a=[r[1] for r in end],gas=[r[3] for r in end],star_mass=end[-1][26],
                 initial_force=pub[0][-1],initial_leaves=pub[0][2],final_leaves=pub[-1][2],
                 residual=residual,remap=remap,mass_error=max(drift),regrids=len(regrid))
