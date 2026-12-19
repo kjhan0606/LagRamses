@@ -213,7 +213,12 @@ contains
 #endif
 
   subroutine phase0_prepare_sources(ierr)
+#ifdef RAR_POPIII_Q_MPI
+    use poisson_commons, only: qh_checkpoint_restored,qh_checkpoint_sources,qh_cloud_recorded, &
+         qh_checkpoint_previous,qh_checkpoint_generation,qh_checkpoint_step
+#endif
     integer,intent(out)::ierr
+    logical::lookup_history_allowed
     character(len=1024)::filename
     integer::status,table_ierr,audit_ierr,coverage_ierr,assignment_ierr,lowz_status
     character(len=16)::lowz_env
@@ -338,7 +343,8 @@ contains
 #endif
     ! Explicit sensitivity-only extrapolation. Preserve the actual gas and
     ! star metallicities; use the minimum enriched node only for source lookup.
-    ! Until a checkpoint contract is validated, refuse this mode on restart.
+    ! Only the experimental synchronized MPI reader can restore this
+    ! diagnostic. The source vector also binds the lookup threshold.
     lowz_env=''
     call get_environment_variable('RAR_STELLAR_LOWZ_TABLE_FLOOR',lowz_env,status=lowz_status)
     if(lowz_status<0.or.(lowz_status==0.and.len_trim(lowz_env)>0.and. &
@@ -354,9 +360,20 @@ contains
        if(myid==1)write(*,*) 'ERROR: low-Z floor requires the RAR_POPIII build'
        return
 #endif
-       if(nrestart/=0.or..not.yield_table%high_mass_ready.or..not.allocated(yield_table%hm_z))then
+       lookup_history_allowed=nrestart==0
+#ifdef RAR_POPIII_Q_MPI
+       ! During HDF5 identity comparison the runtime is not configured
+       ! yet. Require the validated header here, then the live endpoint
+       ! in deposit_one_star before using any restored sources.
+       if(nrestart>0)lookup_history_allowed=ncpu>1.and.cosmo.and.use_mond.and.sink.and. &
+            rar_composite_birth.and.rar_early_gas_refine.and..not.rar_adaptive_birth.and. &
+            qh_checkpoint_restored.and.qh_cloud_recorded.and.qh_checkpoint_sources==127.and. &
+            qh_checkpoint_step>0.and.qh_checkpoint_previous==qh_checkpoint_step-1.and. &
+            qh_checkpoint_generation==qh_checkpoint_step
+#endif
+       if(.not.lookup_history_allowed.or..not.yield_table%high_mass_ready.or..not.allocated(yield_table%hm_z))then
           ierr=192;initialization_ierr=ierr;lowz_table_floor_enabled=.false.
-          if(myid==1)write(*,*) 'ERROR: low-Z diagnostic requires a fresh run and high-mass grid'
+          if(myid==1)write(*,*) 'ERROR: inadmissible low-Z diagnostic history or missing high-mass grid'
           return
        endif
        if(size(yield_table%hm_z)==0)then
@@ -749,7 +766,7 @@ contains
     ok=ncpu>1.and.qh_mpi.and.qh_evolve.and.qh_stellar_pic.and.qh_cloud_ready.and. &
          cosmo.and.use_mond.and.rar_composite_birth.and.rar_early_gas_refine.and. &
          .not.rar_adaptive_birth.and..not.ic_refmap_fixed.and.sink.and. &
-         qumond_checkpoint_source_mode()==127.and..not.lowz_table_floor_enabled
+         qumond_checkpoint_source_mode()==127
     if(nrestart==0)then
        ok=ok.and..not.qh_checkpoint_restored
     else
@@ -816,6 +833,12 @@ contains
     age_code = texp - tpp(ipart)
 #ifdef RAR_POPIII_Q_MPI
     previous_code=indtab(ipart)
+    if(nrestart/=0.and.lowz_table_floor_enabled)then
+       if(.not.primordial_mpi_endpoint())then
+          ierr=192
+          return
+       endif
+    endif
 #endif
     call progress_initialize(progress, indtab(ipart), progress_ierr)
     if (progress_ierr /= progress_ok) then
@@ -1404,9 +1427,14 @@ contains
     if (accounting_status == 0 .and. trim(accounting_switch) == '1') then
 !$omp critical(rar_stellar_commit_output)
 #ifdef RAR_POPIII_Q_MPI
+       receiver_grid=IGRID_OF(target_cell)
+       receiver_owner=cpu_map(father(receiver_grid))
+       if(lowz_table_floor_enabled)then
+          write(*,'(A,1X,8(I0,1X),4(Z16.16,1X))') 'RAR_MPI_SSP_ID_V1',myid,ilevel,ipart,target_cell, &
+               idp(ipart),nstep_coarse,receiver_owner,nstep,transfer(previous_code,0_i8b),transfer(next_indtab,0_i8b), &
+               transfer(zp(ipart),0_i8b),transfer(population%birth_metallicity,0_i8b)
+       endif
        if(population%birth_metallicity==p3_dispatch_metallicity)then
-          receiver_grid=IGRID_OF(target_cell)
-          receiver_owner=cpu_map(father(receiver_grid))
           write(*,'(A,1X,8(I0,1X),2(Z16.16,1X))') 'RAR_POPIII_ID_V1',myid,ilevel,ipart,target_cell, &
                idp(ipart),nstep_coarse,receiver_owner,nstep,transfer(previous_code,0_i8b),transfer(next_indtab,0_i8b)
        endif
