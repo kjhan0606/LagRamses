@@ -1,0 +1,133 @@
+{
+  "aexp": 0.010075961922927113,
+  "mode_old": 63,
+  "mode_new": 127,
+  "leaves_by_level": {
+    "8": 16775965,
+    "9": 6408,
+    "10": 13017,
+    "11": 41575,
+    "12": 142746,
+    "13": 513878,
+    "14": 30114000
+  },
+  "total_leaves": 47607589,
+  "fields": {
+    "hydro/uold_1": {
+      "max_absolute_difference": 2.4424906541753444e-15,
+      "max_difference_over_peak": 2.4358543277839958e-15,
+      "rms_difference_over_reference_rms": 1.7929375209634152e-16
+    },
+    "hydro/uold_2": {
+      "max_absolute_difference": 5.293955920339377e-20,
+      "max_difference_over_peak": 1.3311705050936401e-14,
+      "rms_difference_over_reference_rms": 4.792561056373417e-15
+    },
+    "hydro/uold_3": {
+      "max_absolute_difference": 5.2727800966580196e-20,
+      "max_difference_over_peak": 2.4852078352143142e-14,
+      "rms_difference_over_reference_rms": 1.2166060645894979e-14
+    },
+    "hydro/uold_4": {
+      "max_absolute_difference": 5.421010862427522e-20,
+      "max_difference_over_peak": 1.6294138135535305e-14,
+      "rms_difference_over_reference_rms": 3.587966517074799e-15
+    },
+    "hydro/uold_5": {
+      "max_absolute_difference": 1.6236650695620953e-25,
+      "max_difference_over_peak": 1.4762623522103286e-14,
+      "rms_difference_over_reference_rms": 3.829821439205316e-15
+    },
+    "hydro/uold_6": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_7": {
+      "max_absolute_difference": 1.3322676295501878e-15,
+      "max_difference_over_peak": 1.7482208313516318e-15,
+      "rms_difference_over_reference_rms": 1.5357466658129619e-16
+    },
+    "hydro/uold_8": {
+      "max_absolute_difference": 4.440892098500626e-16,
+      "max_difference_over_peak": 1.8453442289618067e-15,
+      "rms_difference_over_reference_rms": 1.419094338559539e-16
+    },
+    "hydro/uold_9": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_10": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_11": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_12": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_13": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_14": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_15": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_16": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_17": {
+      "max_absolute_difference": 0.0,
+      "max_difference_over_peak": 0.0,
+      "rms_difference_over_reference_rms": null
+    },
+    "hydro/uold_18": {
+      "max_absolute_difference": 1.6653345369377348e-16,
+      "max_difference_over_peak": 1.5213432413009415e-15,
+      "rms_difference_over_reference_rms": 1.761541833066122e-16
+    },
+    "hydro/uold_19": {
+      "max_absolute_difference": 2.4424906541753444e-15,
+      "max_difference_over_peak": 2.440488116253592e-15,
+      "rms_difference_over_reference_rms": 2.2454202255974066e-16
+    },
+    "gravity/phi": {
+      "max_absolute_difference": 1.5881867761018131e-22,
+      "max_difference_over_peak": 6.25155431742323e-16,
+      "rms_difference_over_reference_rms": 1.4377740700779218e-16
+    },
+    "gravity/f_1": {
+      "max_absolute_difference": 4.308750723564219e-19,
+      "max_difference_over_peak": 4.2818152760573406e-13,
+      "rms_difference_over_reference_rms": 1.3926303011891418e-13
+    },
+    "gravity/f_2": {
+      "max_absolute_difference": 4.224576824430823e-19,
+      "max_difference_over_peak": 7.270066692537951e-13,
+      "rms_difference_over_reference_rms": 3.783231344895861e-13
+    },
+    "gravity/f_3": {
+      "max_absolute_difference": 4.337867481126086e-19,
+      "max_difference_over_peak": 5.054630616551516e-13,
+      "rms_difference_over_reference_rms": 1.0929291440136699e-13
+    }
+  },
+  "scope": "No-birth early checkpoint; mode and executable both differ. Potential has gauge freedom. Not a galaxy or a feedback validation."
+}

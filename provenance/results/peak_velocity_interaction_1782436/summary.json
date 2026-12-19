@@ -1,0 +1,128 @@
+{
+  "mode": "calibrated",
+  "a": 0.010075961922927113,
+  "dx_kpc": 0.09113069121061172,
+  "units": "m/s",
+  "width": 128,
+  "centre": [
+    8224.0,
+    8224.0,
+    8224.0
+  ],
+  "rows": {
+    "1": {
+      "increment": {
+        "samples": 6242304,
+        "original": 0.04629766358197275,
+        "swapped": 0.10794353783360153,
+        "interaction": 0.09156785567842261,
+        "full_contrast": 233.85383898202414,
+        "response_cosine": 0.5413279081437736,
+        "interaction_over_original": 1.977807271338786,
+        "interaction_over_full": 0.0003915601987849395,
+        "original_over_full": 0.00019797692346428214,
+        "signed_projection_on_original": 0.26211227548541427
+      },
+      "varying_increment": {
+        "samples": 6242304,
+        "original": 0.001133066847548835,
+        "swapped": 0.08847916502290401,
+        "interaction": 0.08851403465889811,
+        "full_contrast": 213.52691329396518,
+        "response_cosine": -0.02437761113241553,
+        "interaction_over_original": 78.11898728692013,
+        "interaction_over_full": 0.00041453338735356385,
+        "original_over_full": 5.306435755894282e-06,
+        "signed_projection_on_original": -2.9036040838325095
+      },
+      "second_difference": {
+        "samples": 6193152,
+        "original": 2.8238641635857628e-05,
+        "swapped": 0.09436602877466184,
+        "interaction": 0.09436605091455313,
+        "full_contrast": 137.55410437027354,
+        "response_cosine": -0.0006344053633406878,
+        "interaction_over_original": 3341.734780710077,
+        "interaction_over_full": 0.0006860286092266277,
+        "original_over_full": 2.052911599049327e-07,
+        "signed_projection_on_original": -3.1200139703528915
+      }
+    },
+    "4": {
+      "increment": {
+        "samples": 6094848,
+        "original": 0.1851908703122113,
+        "swapped": 0.34060052780443734,
+        "interaction": 0.25212626053846393,
+        "full_contrast": 820.3935231580209,
+        "response_cosine": 0.687556106797104,
+        "interaction_over_original": 1.3614400111269362,
+        "interaction_over_full": 0.0003073235629261549,
+        "original_over_full": 0.00022573419351159429,
+        "signed_projection_on_original": 0.26454383240086543
+      },
+      "varying_increment": {
+        "samples": 6094848,
+        "original": 0.004443405495701069,
+        "swapped": 0.2338643368444265,
+        "interaction": 0.2340686319831684,
+        "full_contrast": 726.6024618940434,
+        "response_cosine": -0.03649727209834239,
+        "interaction_over_original": 52.67775633118032,
+        "interaction_over_full": 0.0003221412591598147,
+        "original_over_full": 6.115318525233717e-06,
+        "signed_projection_on_original": -2.920916365649564
+      },
+      "second_difference": {
+        "samples": 5898240,
+        "original": 0.00045109335749834203,
+        "swapped": 0.29561668258378426,
+        "interaction": 0.29561718164195644,
+        "full_contrast": 746.109501412474,
+        "response_cosine": -0.000343360999411004,
+        "interaction_over_original": 655.3348142419565,
+        "interaction_over_full": 0.00039621152268174846,
+        "original_over_full": 6.045940396742954e-07,
+        "signed_projection_on_original": -1.2250160368963467
+      }
+    },
+    "16": {
+      "increment": {
+        "samples": 5505024,
+        "original": 0.7407642762077808,
+        "swapped": 1.1329077496518962,
+        "interaction": 0.6652968037197816,
+        "full_contrast": 2522.5824078593655,
+        "response_cosine": 0.8279091519299531,
+        "interaction_over_original": 0.8981221490939839,
+        "interaction_over_full": 0.0002637364003042996,
+        "original_over_full": 0.0002936531523806134,
+        "signed_projection_on_original": 0.26618510686129737
+      },
+      "varying_increment": {
+        "samples": 5505024,
+        "original": 0.016367773835627986,
+        "swapped": 0.5504315052264992,
+        "interaction": 0.5519100868927604,
+        "full_contrast": 2016.6582698095044,
+        "response_cosine": -0.07558812805334973,
+        "interaction_over_original": 33.71931286656767,
+        "interaction_over_full": 0.000273675562763985,
+        "original_over_full": 8.11628528276836e-06,
+        "signed_projection_on_original": -3.5419514907454146
+      },
+      "second_difference": {
+        "samples": 4718592,
+        "original": 0.007216998761230927,
+        "swapped": 0.7418114523084299,
+        "interaction": 0.7419732999602822,
+        "full_contrast": 2549.5843826512637,
+        "response_cosine": -0.01756389799075321,
+        "interaction_over_original": 102.80912114688124,
+        "interaction_over_full": 0.00029101735365539004,
+        "original_over_full": 2.830656953478084e-06,
+        "signed_projection_on_original": -2.805335030221838
+      }
+    }
+  }
+}

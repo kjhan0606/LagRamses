@@ -1,0 +1,4 @@
+q peak_dual_series_1782177
+n peak_dual_newton_1782256
+qs astra_velocity_q_1782431
+ns astra_velocity_n_1782432

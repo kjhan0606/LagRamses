@@ -1,0 +1,231 @@
+{
+  "mode": "early",
+  "a": 0.010075961922927113,
+  "cell_kpc": 0.09113069121061172,
+  "width_units": "L14 cells",
+  "scope": "Instantaneous peculiar velocity and gravity covariance, not integrated work or binding.",
+  "branches": {
+    "q": {
+      "4": {
+        "gradient_W_kg": 7.915911462212528e-15,
+        "residual_W_kg": 8.829069444999131e-22,
+        "residual_rms_kms": 7.321744618074022e-07,
+        "residual_rms_ms2": 2.2556751175617772e-18,
+        "internal_rms_kms": 0.0012164247877358176,
+        "internal_rms_ms2": 6.5443523941073095e-15,
+        "internal_W_kg": 7.91591234511946e-15,
+        "bulk_W_kg": 4.419204417593623e-08,
+        "total_W_kg": 4.4192052091848586e-08,
+        "alignment": 0.9943723470846085
+      },
+      "8": {
+        "gradient_W_kg": 3.3242982228996165e-14,
+        "residual_W_kg": 1.7263596310453583e-20,
+        "residual_rms_kms": 1.9481560012964185e-06,
+        "residual_rms_ms2": 1.0010452781236516e-17,
+        "internal_rms_kms": 0.0024926642427102134,
+        "internal_rms_ms2": 1.3411927135996646e-14,
+        "internal_W_kg": 3.3242999492592506e-14,
+        "bulk_W_kg": 4.419201884884909e-08,
+        "total_W_kg": 4.419205209184857e-08,
+        "alignment": 0.9943636363030158
+      },
+      "16": {
+        "gradient_W_kg": 1.3455083772313616e-13,
+        "residual_W_kg": 2.894631690008985e-19,
+        "residual_rms_kms": 7.536116717437506e-06,
+        "residual_rms_ms2": 4.101246061550445e-17,
+        "internal_rms_kms": 0.005014786543656292,
+        "internal_rms_ms2": 2.6983013632974915e-14,
+        "internal_W_kg": 1.3455112718630521e-13,
+        "bulk_W_kg": 4.419191754072139e-08,
+        "total_W_kg": 4.419205209184857e-08,
+        "alignment": 0.9943618089406286
+      },
+      "32": {
+        "gradient_W_kg": 5.397754222197267e-13,
+        "residual_W_kg": 4.6865861389683025e-18,
+        "residual_rms_kms": 3.0212999859110974e-05,
+        "residual_rms_ms2": 1.6501106495945736e-16,
+        "internal_rms_kms": 0.010044221157031276,
+        "internal_rms_ms2": 5.4045057390244795e-14,
+        "internal_W_kg": 5.397801088058655e-13,
+        "bulk_W_kg": 4.4191512311739736e-08,
+        "total_W_kg": 4.4192052091848567e-08,
+        "alignment": 0.9943622481812204
+      },
+      "64": {
+        "gradient_W_kg": 2.1605642176806155e-12,
+        "residual_W_kg": 7.519686105988889e-17,
+        "residual_rms_kms": 0.00012100396758847182,
+        "residual_rms_ms2": 6.609102843547253e-16,
+        "internal_rms_kms": 0.020095543320044523,
+        "internal_rms_ms2": 1.0812753804918206e-13,
+        "internal_W_kg": 2.160639414541675e-12,
+        "bulk_W_kg": 4.4189891452434115e-08,
+        "total_W_kg": 4.4192052091848547e-08,
+        "alignment": 0.994365910100755
+      },
+      "128": {
+        "gradient_W_kg": 8.641982433853153e-12,
+        "residual_W_kg": 1.2023748073775972e-15,
+        "residual_rms_kms": 0.00048381554788611204,
+        "residual_rms_ms2": 2.642969313932991e-15,
+        "internal_rms_kms": 0.040192937479643934,
+        "internal_rms_ms2": 2.1625751301636397e-13,
+        "internal_W_kg": 8.643184808660465e-12,
+        "bulk_W_kg": 4.418340890703713e-08,
+        "total_W_kg": 4.419205209184854e-08,
+        "alignment": 0.9943810684858523
+      }
+    },
+    "n": {
+      "4": {
+        "gradient_W_kg": 9.182821661072274e-16,
+        "residual_W_kg": 1.1073121656074237e-22,
+        "residual_rms_kms": 7.166626257184504e-07,
+        "residual_rms_ms2": 2.8560275765055424e-19,
+        "internal_rms_kms": 0.0011274890133228137,
+        "internal_rms_ms2": 8.144955560340769e-16,
+        "internal_W_kg": 9.182822768384429e-16,
+        "bulk_W_kg": 4.633302483342723e-09,
+        "total_W_kg": 4.6333034016250045e-09,
+        "alignment": 0.9999428160723525
+      },
+      "8": {
+        "gradient_W_kg": 3.856339870726626e-15,
+        "residual_W_kg": 2.155287922112507e-21,
+        "residual_rms_kms": 1.829682151816066e-06,
+        "residual_rms_ms2": 1.2627114888077125e-18,
+        "internal_rms_kms": 0.002310402019729141,
+        "internal_rms_ms2": 1.6692187901112209e-15,
+        "internal_W_kg": 3.856342026014552e-15,
+        "bulk_W_kg": 4.633299545282974e-09,
+        "total_W_kg": 4.633303401625002e-09,
+        "alignment": 0.9999418036664638
+      },
+      "16": {
+        "gradient_W_kg": 1.5608520716231098e-14,
+        "residual_W_kg": 3.610671955398466e-20,
+        "residual_rms_kms": 7.019943776671481e-06,
+        "residual_rms_ms2": 5.169281311568503e-18,
+        "internal_rms_kms": 0.004648099968002123,
+        "internal_rms_ms2": 3.358247238957543e-15,
+        "internal_W_kg": 1.560855682295065e-14,
+        "bulk_W_kg": 4.633287793068177e-09,
+        "total_W_kg": 4.633303401625004e-09,
+        "alignment": 0.9999415700176665
+      },
+      "32": {
+        "gradient_W_kg": 6.261644981733914e-14,
+        "residual_W_kg": 5.844692843878591e-19,
+        "residual_rms_kms": 2.8127631286607407e-05,
+        "residual_rms_ms2": 2.0794277331913815e-17,
+        "internal_rms_kms": 0.009309773687962646,
+        "internal_rms_ms2": 6.726339253081152e-15,
+        "internal_W_kg": 6.261703428662344e-14,
+        "bulk_W_kg": 4.633240784590712e-09,
+        "total_W_kg": 4.633303401625003e-09,
+        "alignment": 0.9999415224000321
+      },
+      "64": {
+        "gradient_W_kg": 2.506353926679387e-13,
+        "residual_W_kg": 9.377572346781343e-18,
+        "residual_rms_kms": 0.00011264932622871914,
+        "residual_rms_ms2": 8.32829938616545e-17,
+        "internal_rms_kms": 0.01862613393566634,
+        "internal_rms_ms2": 1.3457404662393201e-14,
+        "internal_W_kg": 2.5064477024028574e-13,
+        "bulk_W_kg": 4.63305275685476e-09,
+        "total_W_kg": 4.633303401624997e-09,
+        "alignment": 0.9999415484651917
+      },
+      "128": {
+        "gradient_W_kg": 1.0025089252255092e-12,
+        "residual_W_kg": 1.4994230383397065e-16,
+        "residual_rms_kms": 0.00045040462242087933,
+        "residual_rms_ms2": 3.3303959315554727e-16,
+        "internal_rms_kms": 0.03725403800391534,
+        "internal_rms_ms2": 2.6915668080018874e-14,
+        "internal_W_kg": 1.0026588675293476e-12,
+        "bulk_W_kg": 4.632300742757251e-09,
+        "total_W_kg": 4.633303401625e-09,
+        "alignment": 0.9999417043834888
+      }
+    },
+    "l": {
+      "4": {
+        "gradient_W_kg": 1.9988895850135262e-10,
+        "residual_W_kg": 4.471456022119881e-12,
+        "residual_rms_kms": 0.12823811894657647,
+        "residual_rms_ms2": 2.6152894823621667e-13,
+        "internal_rms_kms": 0.4176915943120693,
+        "internal_rms_ms2": 8.427327318964934e-13,
+        "internal_W_kg": 2.0436041452347285e-10,
+        "bulk_W_kg": 1.6242912380149019e-06,
+        "total_W_kg": 1.6244955984294252e-06,
+        "alignment": 0.5805654367246225
+      },
+      "8": {
+        "gradient_W_kg": 7.839169739466474e-10,
+        "residual_W_kg": 2.5460241042527386e-11,
+        "residual_rms_kms": 0.28233457867901435,
+        "residual_rms_ms2": 5.643621598575394e-13,
+        "internal_rms_kms": 0.7667368278524539,
+        "internal_rms_ms2": 1.5568965326738302e-12,
+        "internal_W_kg": 8.093772149891744e-10,
+        "bulk_W_kg": 1.6236862212144362e-06,
+        "total_W_kg": 1.6244955984294266e-06,
+        "alignment": 0.6780237380766325
+      },
+      "16": {
+        "gradient_W_kg": 2.8470187316660438e-09,
+        "residual_W_kg": 1.9046802818306904e-10,
+        "residual_rms_kms": 0.5499767431467021,
+        "residual_rms_ms2": 1.0924826278469086e-12,
+        "internal_rms_kms": 1.3585535405068967,
+        "internal_rms_ms2": 2.777730089824549e-12,
+        "internal_W_kg": 3.037486759849111e-09,
+        "bulk_W_kg": 1.6214581116695764e-06,
+        "total_W_kg": 1.6244955984294266e-06,
+        "alignment": 0.8049104978356632
+      },
+      "32": {
+        "gradient_W_kg": 8.962051799748447e-09,
+        "residual_W_kg": 1.268237857197533e-09,
+        "residual_rms_kms": 1.0107003319008385,
+        "residual_rms_ms2": 2.0386137062871123e-12,
+        "internal_rms_kms": 2.350890163525136,
+        "internal_rms_ms2": 4.812925387391468e-12,
+        "internal_W_kg": 1.0230289656945988e-08,
+        "bulk_W_kg": 1.6142653087724804e-06,
+        "total_W_kg": 1.6244955984294243e-06,
+        "alignment": 0.9041624410643614
+      },
+      "64": {
+        "gradient_W_kg": 2.409429102134365e-08,
+        "residual_W_kg": 5.33172140817005e-09,
+        "residual_rms_kms": 1.7689133833240513,
+        "residual_rms_ms2": 3.651348289895203e-12,
+        "internal_rms_kms": 3.8824439625602736,
+        "internal_rms_ms2": 7.920565051711946e-12,
+        "internal_W_kg": 2.9426012429513724e-08,
+        "bulk_W_kg": 1.595069585999903e-06,
+        "total_W_kg": 1.6244955984294275e-06,
+        "alignment": 0.9569077079369134
+      },
+      "128": {
+        "gradient_W_kg": 8.004209201817326e-08,
+        "residual_W_kg": 1.48299426963358e-08,
+        "residual_rms_kms": 2.8500072955569657,
+        "residual_rms_ms2": 5.6823654747003154e-12,
+        "internal_rms_kms": 6.84693005558684,
+        "internal_rms_ms2": 1.4085870187597931e-11,
+        "internal_W_kg": 9.487203471450871e-08,
+        "bulk_W_kg": 1.5296235637148786e-06,
+        "total_W_kg": 1.6244955984294252e-06,
+        "alignment": 0.9836908729865327
+      }
+    }
+  }
+}

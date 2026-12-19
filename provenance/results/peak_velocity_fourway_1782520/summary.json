@@ -1,0 +1,113 @@
+{
+  "mode": "calibrated",
+  "epoch": 0.010075961922927113,
+  "dx_m": 2.81199930854397e+18,
+  "density_normalization": "baryon mean",
+  "rho_code_to_baryon_mean": 0.9999999757392073,
+  "interior_side": 96,
+  "units": {
+    "delta": "dimensionless",
+    "v": "m/s",
+    "g": "m/s^2",
+    "div_v": "1/s",
+    "div_g": "1/s^2"
+  },
+  "summary": {
+    "delta": {
+      "original_rms": 2.3940091572172186e-07,
+      "swapped_rms": 6.695702387066319e-06,
+      "interaction_rms": 6.687040543781894e-06,
+      "interaction_centered_rms": 6.685921590311711e-06,
+      "subtraction_roundoff_bound_per_component": 1.8765911190982332e-16,
+      "interaction_projection_on_original": 0.511285656266923,
+      "response_centered_correlation": 0.001490718514428249
+    },
+    "v": {
+      "original_rms": 223.7851139899931,
+      "swapped_rms": 224.21579813383926,
+      "interaction_rms": 6.658702706276612,
+      "interaction_centered_rms": 1.2860387330520564,
+      "subtraction_roundoff_bound_per_component": 4.4253649718528566e-10,
+      "interaction_projection_on_original": 0.0014837183363173576,
+      "response_centered_correlation": 0.9258865464784436
+    },
+    "g": {
+      "original_rms": 1.4315972535598401e-11,
+      "swapped_rms": 1.4373671433364901e-11,
+      "interaction_rms": 8.370238536542762e-13,
+      "interaction_centered_rms": 1.6058781271988825e-13,
+      "subtraction_roundoff_bound_per_component": 1.8868916522286126e-25,
+      "interaction_projection_on_original": 0.0023292645862496037,
+      "response_centered_correlation": 0.8352947469572573
+    },
+    "derivatives": {
+      "1": {
+        "v": {
+          "original_rms": 3.044375225587732e-20,
+          "swapped_rms": 7.000267206305085e-20,
+          "interaction_rms": 5.027992554678648e-20,
+          "interaction_centered_rms": 4.430522620413635e-20,
+          "subtraction_roundoff_bound_per_component": 8.767351898767329e-30,
+          "interaction_projection_on_original": 0.7798051035520132,
+          "response_centered_correlation": -0.050135344618094206
+        },
+        "g": {
+          "original_rms": 1.9476206203016755e-33,
+          "swapped_rms": 6.213372550917628e-33,
+          "interaction_rms": 4.8314829578332756e-33,
+          "interaction_centered_rms": 3.827134806089243e-33,
+          "subtraction_roundoff_bound_per_component": 3.737952882598703e-46,
+          "interaction_projection_on_original": 1.5118456638565732,
+          "response_centered_correlation": -0.08805706556966278
+        },
+        "corr_delta_minus_div_v": 0.24351217162937372,
+        "corr_delta_minus_div_g": 0.015270158553232268
+      },
+      "4": {
+        "v": {
+          "original_rms": 3.044372723536122e-20,
+          "swapped_rms": 5.964933541541063e-20,
+          "interaction_rms": 3.4375584310922927e-20,
+          "interaction_centered_rms": 2.4766291708625475e-20,
+          "subtraction_roundoff_bound_per_component": 6.0172688279796704e-30,
+          "interaction_projection_on_original": 0.7819970787436615,
+          "response_centered_correlation": -0.09102094288189608
+        },
+        "g": {
+          "original_rms": 1.9476190343657646e-33,
+          "swapped_rms": 5.6817801791938235e-33,
+          "interaction_rms": 4.1220383808908375e-33,
+          "interaction_centered_rms": 2.872569053149974e-33,
+          "subtraction_roundoff_bound_per_component": 2.597255717703548e-46,
+          "interaction_projection_on_original": 1.5156260356739135,
+          "response_centered_correlation": -0.11643249591059529
+        },
+        "corr_delta_minus_div_v": 0.04601366828575635,
+        "corr_delta_minus_div_g": 0.01893027865366445
+      },
+      "16": {
+        "v": {
+          "original_rms": 3.0443328873466596e-20,
+          "swapped_rms": 5.594598390077513e-20,
+          "interaction_rms": 2.7132809466025815e-20,
+          "interaction_centered_rms": 1.2406475636973943e-20,
+          "subtraction_roundoff_bound_per_component": 3.751215943336595e-30,
+          "interaction_projection_on_original": 0.7914185323711714,
+          "response_centered_correlation": -0.2131526772078066
+        },
+        "g": {
+          "original_rms": 1.9475937461677298e-33,
+          "swapped_rms": 5.184900853537423e-33,
+          "interaction_rms": 3.3786343799078147e-33,
+          "interaction_centered_rms": 1.5502376243731664e-33,
+          "subtraction_roundoff_bound_per_component": 1.6724653364707137e-46,
+          "interaction_projection_on_original": 1.5389574912449062,
+          "response_centered_correlation": -0.2333851084952052
+        },
+        "corr_delta_minus_div_v": 0.010506267248355773,
+        "corr_delta_minus_div_g": 0.009120342646179143
+      }
+    },
+    "corr_v_g": 0.9944113048773118
+  }
+}
