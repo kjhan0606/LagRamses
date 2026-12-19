@@ -16,11 +16,12 @@ for level in range(8, 14):
         assert f'Reading file ic{level}/ic_pvar_000{field}' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*', r'RAR_GLOBAL_INVENTORY_V\1', log)
 count=int(sys.argv[2]) if len(sys.argv)>2 else 9
-assert count in (9,161)
+assert count in (9,17,161)
+stride = 2 if count == 17 else 1
 steps = np.arange(count)
 end = records(log, 'RAR_QUMOND_EVOLVE_END_V1', 5)
 np.testing.assert_array_equal(end[:, 0], steps)
-np.testing.assert_allclose(end[:, 3], .0425, atol=1e-12, rtol=0)
+np.testing.assert_allclose(end[:, 3], .0425/stride, atol=1e-12, rtol=0)
 np.testing.assert_allclose(end[:, 2]-end[:, 1], end[:, 3], atol=1e-11, rtol=0)
 np.testing.assert_allclose(end[1:, 1], end[:-1, 2], atol=1e-11, rtol=0)
 pub = records(log, 'RAR_QUMOND_PUBLICATION_V1', 10)
@@ -36,7 +37,11 @@ old = json.loads(Path('baseline.json').read_text())
 reference = json.loads(Path('reference.json').read_text())
 assert old['model']==model and pub[0,2]==old['leaves']
 np.testing.assert_allclose(pub[0,9],old['rms_force'][0],rtol=5e-8,atol=0)
-np.testing.assert_allclose(last[0,9],old['rms_force'][-1],rtol=5e-8,atol=0)
+if stride == 1:
+    np.testing.assert_allclose(last[0,9],old['rms_force'][-1],rtol=5e-8,atol=0)
+else:
+    assert 'FFTW3 CPU direct Poisson solver enabled' in log
+    assert np.all(np.diff(end[:,2])>0)
 for label in ('before_native_return','after_native_return','before_native_seed','after_native_seed',
               'before_native_birth','after_native_birth'):
     inv = records(log, 'RAR_GLOBAL_INVENTORY_V1'+label, 34)
@@ -50,7 +55,9 @@ heat = records(log, 'RAR_GLOBAL_INVENTORY_V2after_cooling', 36)
 assert np.isfinite(heat).all() and np.all(heat[:, 4] == 19)
 for step in steps:
     np.testing.assert_array_equal(np.sort(heat[heat[:, 0] == step, 3]), np.arange(8, 14))
-np.testing.assert_allclose(inv[:9, 1], reference['aexp'], rtol=0, atol=1e-11)
+matched = inv[stride-1:9*stride:stride, 1]
+np.testing.assert_allclose(matched, reference['aexp'][:len(matched)], rtol=0, atol=1e-11)
+assert len(matched) == (8 if count==17 else 9)
 if count==161:
     prefix=json.loads(Path('prefix.json').read_text())
     assert prefix['model']==model and prefix['steps']==9

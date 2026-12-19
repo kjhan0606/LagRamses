@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 model,steps=sys.argv[1:3]
-assert model in ('q','n') and steps in ('1','9','161')
+assert model in ('q','n') and steps in ('1','9','17','161')
 s=Path(sys.argv[3]).read_text()
 for old,new in [
     (' levelmax=14',' levelmax=13'),(' nsubcycle=7*1',' nsubcycle=6*1'),
