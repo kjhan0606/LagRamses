@@ -1,0 +1,72 @@
+"""Compare the two z=49 cooling refinement schedules on the same 19-field fixture."""
+import json
+import math
+import re
+from pathlib import Path
+
+
+def rows(log, tag, size):
+    data = []
+    for tail in log.split("RAR_"+tag+"_V1")[1:]:
+        row = [float(v) for v in tail.split(None,size)[:size]]
+        assert len(row)==size and all(map(math.isfinite,row))
+        data.append(row)
+    return data
+
+
+def audit(folder):
+    logs = [(Path(folder)/f"rank_{i}.log").read_text() for i in range(4)]
+    log = logs[0]
+    assert re.search(r"RAR_BIRTH_MASK slot=19 min_level=\s*7\s+cut=\s*0\.500",log)
+    assert "RAR_QUMOND_FFT_PRECOND_V1" in log and "FFTW3 CPU direct Poisson solver enabled" in log
+    assert log.count("IC/namelist omega_b consistent:") >= 3
+    assert "Run completed" in log
+    initial, rest = log.split("Initial mesh structure",1)[1].split("Starting time integration",1)
+    def levels(s):
+        return {int(k) for k,v in re.findall(r"Level\s+(\d+) has\s+(\d+) grids",s) if int(v)}
+    assert max(levels(initial))==5
+    finest = max(levels(rest))
+    assert finest <= 7
+    for model in ("PARTICLE","SINK"):
+        widths = re.findall("RAR_NATIVE_"+model+r"_MODEL_V1\s+\d+\s+(?:baryon\s+)?(\S+)",log)
+        assert widths and all(float(w)==1/64 for w in widths)
+    def inventory(phase):
+        pattern = "RAR_GLOBAL_INVENTORY_V1"
+        s = re.sub(pattern+r"\s*"+phase,"RAR_SELECTED_V1",log)
+        x = rows(s,"SELECTED",34)
+        assert [r[0] for r in x]==list(range(8))
+        assert all(r[2]==19 and r[3]>0 and .02<=r[1]<.03 for r in x)
+        return x
+    start = inventory("before_native_return")
+    end = inventory("after_native_birth")
+    stars = [r for s in logs for r in rows(s,"STELLAR_BIRTH",13)]
+    seeds = rows(log,"SEQUENTIAL_SITE",7)
+    assert all(r[1]==7 for r in stars+seeds)
+    assert all(math.isclose(r[6],r[5]*(r[7]-r[8]),rel_tol=1e-9) and r[6]>0 for r in stars)
+    accretion = [r for s in logs for r in rows(s,"NATIVE_SINK_ACCRETION",52)]
+    drift = []
+    def mass(r):
+        return r[3]+r[26]+r[29]
+    for i,r in enumerate(end):
+        radiated = sum(a[7]-a[8] for a in accretion if a[0]<=i)
+        drift.append(abs(mass(r)+radiated-mass(start[0])))
+        assert sum(b[0]<=i for b in seeds)==r[33]
+        assert sum(b[0]<=i for b in stars)==r[25]
+    regrid = rows(log,"QUMOND_REGRID_INVENTORY",21)
+    pub = rows(log,"QUMOND_PUBLICATION",10)
+    residual = max(abs(x) for r in pub for x in r[5:7])
+    remap = max(abs(x) for r in regrid for x in r[2:])
+    assert pub[-1][0]>=7 and max(abs(r[7]) for r in pub)<1e-12
+    assert residual<=1e-9 and remap<1e-11 and max(drift)<2e-11
+    return dict(finest=finest,stars=[int(r[25]) for r in end],sinks=[int(r[33]) for r in end],
+                seeds=seeds,a=[r[1] for r in end],gas=[r[3] for r in end],star_mass=end[-1][26],
+                initial_force=pub[0][-1],initial_leaves=pub[0][2],final_leaves=pub[-1][2],
+                residual=residual,remap=remap,mass_error=max(drift),regrids=len(regrid))
+
+
+held,early = map(audit,("held","early"))
+assert held["finest"]==6 and not any(held["stars"]+held["sinks"])
+assert early["finest"]==7
+assert held["initial_leaves"]==early["initial_leaves"]
+assert math.isclose(held["initial_force"],early["initial_force"],rel_tol=1e-9)
+print(json.dumps(dict(held=held,early=early),indent=2,allow_nan=False))
