@@ -1,0 +1,109 @@
+#!/bin/bash
+#SBATCH --job-name=rar-zoom-dir
+#SBATCH --no-requeue
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+#SBATCH --time=00:20:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_zoom_dirichlet_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_zoom_dirichlet_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+module purge
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+site=$2
+mode=$3
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_zoom_dirichlet.sbatch")
+analysis=peak_zoom_dirichlet
+out=$base/analysis/${analysis}_$SLURM_JOB_ID
+mkdir "$out";cd "$out"
+trap 'touch FAILED' ERR
+test "$(df -B1 --output=avail .|tail -1)" -gt 134217728
+cp "$0" job.sbatch
+echo "$rev" >revision.txt
+for name in peak_zoom_dirichlet peak_density_growth peak_seed_force_audit peak_mass_weights peak_eint_gate ramses_snapshot_units peak_paired_shells lcdm_g205_spatial_refinement_z49;do
+    git -C "$repo" show "$rev:provenance/tools/$name.py" >"$name.py"
+done
+stage(){
+    local d=$site/$1
+    ln -s "$base/runs/$2" "$d"
+    grep -Fxq "$3" "$d/COMPLETE"
+    (cd "$d";sha256sum --strict --status -c artifacts.sha256
+     if [[ -f full.sha256 ]];then grep -q "data_0000[12].h5$" full.sha256;sha256sum --strict --status -c full.sha256
+     else grep -q 'output_00001/data_00001.h5$' artifacts.sha256;fi)
+    sha256sum "$d"/{artifacts.sha256,inputs.sha256,COMPLETE} >>inputs.sha256
+    echo "$1 $2" >>sources.txt
+}
+case $site in
+    l_PP) meta=peak_reference_zoom_1781057 ;;
+    q_PP) meta=peak_qpp_zoom_1790373 ;;
+    *) exit 2 ;;
+esac
+mkdir "$site"
+git -C "$repo" show "$rev:provenance/results/$meta/summary.json" >"$site/summary.json"
+case "$site-$mode" in
+    l_PP-early)
+        stage q peak_dual_series_1782177 REFERENCE_SERIES_VERIFIED
+        stage n peak_dual_newton_1782256 REFERENCE_NEWTON_VERIFIED
+        stage l peak_zoom_lepoch_1782345 LCDM_REFERENCE_EARLY_VERIFIED ;;
+    l_PP-late)
+        stage initial peak_dual_series_1782177 REFERENCE_SERIES_VERIFIED
+        stage q peak_calibrated_segment_1789254 REFERENCE_DUAL_L14_SEGMENT_VERIFIED
+        stage n peak_n160_1790673 'NEWTON_STEP160_VERIFIED l_PP'
+        stage l peak_calibrated_lsegment_1782492 LCDM_REFERENCE_SEGMENT_VERIFIED ;;
+    q_PP-late)
+        stage initial peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
+        stage q peak_qpp_segment_1790641 QPP_SEGMENT_VERIFIED
+        stage n peak_n160_1790674 'NEWTON_STEP160_VERIFIED q_PP'
+        stage l peak_qpp_lsegment_1790654 QPP_LCDM_SEGMENT_VERIFIED
+        for m in q l initial;do cmp "$site/$m/site.json" "$site/summary.json";done ;;
+    q_PP-early)
+        # The first archive predates the q_PP outputs and contains only its ICs.
+        ref=peak_paired_shells_1790607
+        git -C "$repo" show "$rev:provenance/results/$ref/COMPLETE" | grep -Fxq 'PAIRED_SHELLS_VERIFIED early'
+        stage q peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
+        stage n peak_qpp_early_n_1790597 'QPP_EARLY_VERIFIED n'
+        stage l peak_qpp_early_l_1790530 'QPP_EARLY_VERIFIED l'
+        for m in q l n;do cmp "$site/$m/site.json" "$site/summary.json";done ;;
+    *) exit 2 ;;
+esac
+start=$site/q
+if [[ $mode != early ]];then
+    start=$site/initial
+    test "$site/q/output_00001" -ef "$start/output_00001"
+    cmp "$site/q/ramses_final3d" "$start/ramses_final3d"
+    test "$site/q/ic14/ic_deltab" -ef "$start/ic14/ic_deltab"
+fi
+cmp "$site/q/ramses_final3d" "$site/n/ramses_final3d"
+test "$(grep -c '  ic[0-9]' "$start/inputs.sha256")" = 70
+cmp <(grep '  ic[0-9]' "$start/inputs.sha256"|sort) <(grep '  ic[0-9]' "$site/n/inputs.sha256"|sort)
+for dir in "$start" "$site/l" "$site/n";do
+    (cd "$dir";grep '  ic14/ic_deltab$' inputs.sha256|sha256sum --strict --status -c -)
+    sha256sum "$dir/ic14/ic_deltab" >>inputs.sha256
+done
+{
+    if [[ $site == l_PP ]];then id=1790840;else id=1790843;fi
+    volume=$base/analysis/peak_common_volume_$id
+    (cd "$volume"; grep -Fxq "COMMON_VOLUME_VERIFIED $site early" COMPLETE
+     grep -Fxq a1dfaf36afae97eb7a7e31f3b2e9c4ab9f72b378 revision.txt
+     sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+    if [[ $mode == early ]];then
+        test "$volume/q" -ef "$site/q"
+        test "$volume/run" -ef "$site/l"
+        grep -Fxq ' use_mond=.true.' "$site/q/effective.nml"
+        sed 's/^ use_mond=\.true\.$/ use_mond=.false./' "$site/q/effective.nml" | cmp - "$site/n/effective.nml"
+    fi
+    cp "$volume/summary.json" reference.json
+    echo "volume $id" >>sources.txt
+}
+sha256sum *.py "$site/summary.json" reference.json sources.txt revision.txt job.sbatch >>inputs.sha256
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
+/home/kjhan/miniconda3/bin/python -sB "$analysis.py" "$site" "$mode" >summary.json
+sha256sum --strict --status -c inputs.sha256
+sha256sum inputs.sha256 sources.txt revision.txt job.sbatch summary.json >artifacts.sha256
+echo "ZOOM_DIRICHLET_VERIFIED $site $mode" >COMPLETE
