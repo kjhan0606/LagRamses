@@ -65,7 +65,9 @@ def measure(data,r,steps):
     np.testing.assert_allclose((w-shell).sum((1,2))@line,0,atol=1.e-12)
     row={}
     for key,a in data.items():
-        block=a[(slice(64-n,64+n),)*3]
+        mid=len(a)//2
+        assert mid>=n and a.shape==(2*mid,)*3
+        block=a[(slice(mid-n,mid+n),)*3]
         inside=np.sum(block*w)
         around=np.sum(block*shell)
         row[key]=dict(inner=inside,shell=around,excess=inside-around)
@@ -79,13 +81,14 @@ def measure(data,r,steps):
         row["source_mode_difference"]=row["seq"]["excess"]-row["q"]["excess"]
     return row
 
-report={}
-for site in sites:
-    if not Path(site).exists():
-        continue
-    data,report[site]=fields(site)
-    rows=report[site]["radii"]={}
-    for r in radii:
-        rows[r]=dict(comoving_kpc_h=r*dx,coarse=measure(data,r,8),fine=measure(data,r,16))
-assert report
-print(json.dumps(report,indent=2,allow_nan=False))
+if __name__=="__main__":
+    report={}
+    for site in sites:
+        if not Path(site).exists():
+            continue
+        data,report[site]=fields(site)
+        rows=report[site]["radii"]={}
+        for r in radii:
+            rows[r]=dict(comoving_kpc_h=r*dx,coarse=measure(data,r,8),fine=measure(data,r,16))
+    assert report
+    print(json.dumps(report,indent=2,allow_nan=False))
