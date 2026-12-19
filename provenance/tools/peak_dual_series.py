@@ -9,11 +9,12 @@ from check_qumond_cosmo_step import records
 def read(name):
     return json.loads(Path(name).read_text())
 
-def check_dump(path,expected,epoch,nleaf,step=8,finest=14):
+def check_dump(path,expected,epoch,nleaf,step=8,finest=14,source_mode=63):
     with h5py.File(path) as f:
         def attr(k):
             return np.asarray(f['header'].attrs[k]).item()
-        assert attr('qumond_source_mode')==63 and attr('qumond_birth_level')==finest
+        assert source_mode in (63,127)
+        assert attr('qumond_source_mode')==source_mode and attr('qumond_birth_level')==finest
         assert attr('qumond_source_generation')==attr('nstep_coarse')==step
         np.testing.assert_allclose(attr('aexp'),epoch,atol=0,rtol=1e-11)
         total=np.zeros(5)
@@ -48,7 +49,7 @@ def check_dump(path,expected,epoch,nleaf,step=8,finest=14):
         return dict(minimum=minimum.tolist(),maximum=maximum.tolist(),rms=float(np.sqrt(total[4])),
                     leaves=count,bytes=path.stat().st_size)
 
-def main():
+def main(source_mode=63):
     log=Path('rank_0.log').read_text()
     assert 'Run completed' in log and 'RAR_QUMOND_FRESH_V1' in log
     assert log.count('IC/namelist omega_b consistent:')>=7
@@ -86,7 +87,7 @@ def main():
     for i in steps:
         np.testing.assert_array_equal(np.sort(heat[heat[:,0]==i,3]),np.arange(8,15))
     assert np.all(np.diff(inv[:,1])>0)
-    dump=check_dump(Path('output_00001/data_00001.h5'),inv[7,[3,7,20,21]],inv[7,1],inv[7,22])
+    dump=check_dump(Path('output_00001/data_00001.h5'),inv[7,[3,7,20,21]],inv[7,1],inv[7,22],source_mode=source_mode)
     np.testing.assert_allclose(dump['rms'],last[7,9],atol=0,rtol=1e-7)
     ref=Path('parent.log').read_text()
     base=records(ref,'RAR_QUMOND_PUBLICATION_V1',10)
