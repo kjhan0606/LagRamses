@@ -106,99 +106,100 @@ def final(root,summary):
 def corr(x,y):
     return total((x*y.conj()).real)/np.sqrt(total(abs(x)**2)*total(abs(y)**2))
 
-rows=[]
-reports={}
-samples={}
-for arg in sys.argv[1:]:
-    model,folder=arg.split("=",1)
-    root=Path(folder)
-    info=json.loads((root/"summary.json").read_text())
-    start,meta,bound,transverse=initial(root/"ic8")
-    end,speed=final(root,info)
-    for key in ("omega_m","omega_b","h0"):
-        np.testing.assert_allclose(meta[key],info["saved"][key],rtol=2e-6)
-    if model!="old_n":
-        samples[model] = (start[:2],end[:2])
-    if model=="old_n":
-        expected=json.loads(Path("energy.json").read_text())["rms_speed_kms"]
-        np.testing.assert_allclose(speed,expected,rtol=1e-10)
-    reports[model]=dict(a=info["aexp"],rms_speed_kms=speed,
-                        ic_velocity_rounding_bound_sq=bound,ic_transverse_power=transverse)
-    columns=dict(ic_velocity_relative_rms_bound=np.sqrt(bound/start[2]))
-    for label,(d,t,p,v) in (("ic",start),("end",end)):
-        columns.update({label+"_Pdelta":L**3*total(abs(d)**2)/counts,
-                        label+"_Pvelocity":L**3*p/counts,
-                        label+"_Pcompression":L**3*total(abs(t)**2)/counts,
-                        label+"_transverse_fraction":v,label+"_density_compression_r":corr(d,t)})
-    for j,field in enumerate(("density","compression")):
-        columns[field+"_epoch_r"]=corr(start[j],end[j])
-    assert np.isfinite(list(columns.values())).all()
-    for i,count in enumerate(counts):
-        rows.append(dict(model=model,lo=edges[i],hi=edges[i+1],modes=int(count),
-                         k_h_mpc=(total(np.sqrt(k2))/counts)[i],**{key:value[i] for key,value in columns.items()}))
-np.testing.assert_allclose([x["a"] for x in reports.values()],next(iter(reports.values()))["a"],rtol=1e-10,atol=0)
-with open("bands.csv","x",newline="") as stream:
-    writer=csv.DictWriter(stream,fieldnames=rows[0],lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
-print(json.dumps(reports,indent=2,allow_nan=False))
+if __name__ == "__main__":
+    rows=[]
+    reports={}
+    samples={}
+    for arg in sys.argv[1:]:
+        model,folder=arg.split("=",1)
+        root=Path(folder)
+        info=json.loads((root/"summary.json").read_text())
+        start,meta,bound,transverse=initial(root/"ic8")
+        end,speed=final(root,info)
+        for key in ("omega_m","omega_b","h0"):
+            np.testing.assert_allclose(meta[key],info["saved"][key],rtol=2e-6)
+        if model!="old_n":
+            samples[model] = (start[:2],end[:2])
+        if model=="old_n":
+            expected=json.loads(Path("energy.json").read_text())["rms_speed_kms"]
+            np.testing.assert_allclose(speed,expected,rtol=1e-10)
+        reports[model]=dict(a=info["aexp"],rms_speed_kms=speed,
+                            ic_velocity_rounding_bound_sq=bound,ic_transverse_power=transverse)
+        columns=dict(ic_velocity_relative_rms_bound=np.sqrt(bound/start[2]))
+        for label,(d,t,p,v) in (("ic",start),("end",end)):
+            columns.update({label+"_Pdelta":L**3*total(abs(d)**2)/counts,
+                            label+"_Pvelocity":L**3*p/counts,
+                            label+"_Pcompression":L**3*total(abs(t)**2)/counts,
+                            label+"_transverse_fraction":v,label+"_density_compression_r":corr(d,t)})
+        for j,field in enumerate(("density","compression")):
+            columns[field+"_epoch_r"]=corr(start[j],end[j])
+        assert np.isfinite(list(columns.values())).all()
+        for i,count in enumerate(counts):
+            rows.append(dict(model=model,lo=edges[i],hi=edges[i+1],modes=int(count),
+                             k_h_mpc=(total(np.sqrt(k2))/counts)[i],**{key:value[i] for key,value in columns.items()}))
+    np.testing.assert_allclose([x["a"] for x in reports.values()],next(iter(reports.values()))["a"],rtol=1e-10,atol=0)
+    with open("bands.csv","x",newline="") as stream:
+        writer=csv.DictWriter(stream,fieldnames=rows[0],lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    print(json.dumps(reports,indent=2,allow_nan=False))
 
-# Resolve changes in mode amplitude separately from pattern alignment.
-cross=[]
-shells=[]
-for left,right in (("q","l"),("q","n"),("qfine","fine"),("qfine","q"),("fine","l")):
-    if not {left,right}.issubset(samples):
-        continue
-    for j,name in enumerate(("density","compression")):
-        x,y = samples[left],samples[right]
-        for tag,u,v in (("initial",x[0][j],y[0][j]),("final",x[1][j],y[1][j]),
-                        ("change",x[1][j]-x[0][j],y[1][j]-y[0][j])):
-            p,r=total(abs(u)**2),total(abs(v)**2)
-            c=corr(u,v)
-            diff=total(abs(u-v)**2)
-            amplitude=(np.sqrt(p)-np.sqrt(r))**2
-            pattern=2*np.sqrt(p*r)*(1-c)
-            np.testing.assert_allclose(diff,amplitude+pattern,atol=2e-13*(p+r).max(),rtol=1e-9)
-            assert np.isfinite(c).all() and max(abs(c))<=1+1e-12
-            if name=="density" and tag!="change":
-                # A common isotropic transfer can reverse the sign between exact radii.
-                # Split r into radial weight overlap, within-radius coherence and cancellation.
-                def shell_sum(z):
-                    return np.bincount(modes,weights=weights*z)
-                sx,sy,sc = (shell_sum(z) for z in (abs(u)**2,abs(v)**2,(u*v.conj()).real))
-                shell_bins = np.searchsorted(np.square(edges[1:]),np.arange(len(sx)),side="right").clip(max=len(edges)-2)
-                def aggregate(z):
-                    return np.bincount(shell_bins,weights=z)
-                overlap = aggregate(np.sqrt(sx*sy))
-                coherent = aggregate(abs(sc))
-                aligned = coherent/overlap
-                support = overlap/np.sqrt(p*r)
-                signed = aggregate(sc)/coherent
-                np.testing.assert_allclose(aligned*support*signed,c,atol=1e-12)
-                assert max(aligned)<=1+1e-10 and max(support)<=1+1e-10
+    # Resolve changes in mode amplitude separately from pattern alignment.
+    cross=[]
+    shells=[]
+    for left,right in (("q","l"),("q","n"),("qfine","fine"),("qfine","q"),("fine","l")):
+        if not {left,right}.issubset(samples):
+            continue
+        for j,name in enumerate(("density","compression")):
+            x,y = samples[left],samples[right]
+            for tag,u,v in (("initial",x[0][j],y[0][j]),("final",x[1][j],y[1][j]),
+                            ("change",x[1][j]-x[0][j],y[1][j]-y[0][j])):
+                p,r=total(abs(u)**2),total(abs(v)**2)
+                c=corr(u,v)
+                diff=total(abs(u-v)**2)
+                amplitude=(np.sqrt(p)-np.sqrt(r))**2
+                pattern=2*np.sqrt(p*r)*(1-c)
+                np.testing.assert_allclose(diff,amplitude+pattern,atol=2e-13*(p+r).max(),rtol=1e-9)
+                assert np.isfinite(c).all() and max(abs(c))<=1+1e-12
+                if name=="density" and tag!="change":
+                    # A common isotropic transfer can reverse the sign between exact radii.
+                    # Split r into radial weight overlap, within-radius coherence and cancellation.
+                    def shell_sum(z):
+                        return np.bincount(modes,weights=weights*z)
+                    sx,sy,sc = (shell_sum(z) for z in (abs(u)**2,abs(v)**2,(u*v.conj()).real))
+                    shell_bins = np.searchsorted(np.square(edges[1:]),np.arange(len(sx)),side="right").clip(max=len(edges)-2)
+                    def aggregate(z):
+                        return np.bincount(shell_bins,weights=z)
+                    overlap = aggregate(np.sqrt(sx*sy))
+                    coherent = aggregate(abs(sc))
+                    aligned = coherent/overlap
+                    support = overlap/np.sqrt(p*r)
+                    signed = aggregate(sc)/coherent
+                    np.testing.assert_allclose(aligned*support*signed,c,atol=1e-12)
+                    assert max(aligned)<=1+1e-10 and max(support)<=1+1e-10
+                    for i in range(len(counts)):
+                        shells.append(dict(left=left,right=right,epoch=tag,lo=edges[i],hi=edges[i+1],
+                            correlation=c[i],radial_overlap=support[i],absolute_shell_correlation=aligned[i],
+                            signed_fraction=signed[i],negative_weight_fraction=(1-signed[i])/2))
                 for i in range(len(counts)):
-                    shells.append(dict(left=left,right=right,epoch=tag,lo=edges[i],hi=edges[i+1],
-                        correlation=c[i],radial_overlap=support[i],absolute_shell_correlation=aligned[i],
-                        signed_fraction=signed[i],negative_weight_fraction=(1-signed[i])/2))
-            for i in range(len(counts)):
-                cross.append(dict(left=left,right=right,field=name,epoch=tag,lo=edges[i],hi=edges[i+1],
-                    rms_ratio=np.sqrt(p[i]/r[i]),correlation=c[i],
-                    rms_difference_over_right=np.sqrt(diff[i]/r[i]),
-                    difference_variance=diff[i],amplitude_variance=amplitude[i],
-                    pattern_variance=max(0.,pattern[i])))
-if cross:
-    with open("cross.csv","x",newline="") as stream:
-        writer=csv.DictWriter(stream,fieldnames=cross[0],lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(cross)
+                    cross.append(dict(left=left,right=right,field=name,epoch=tag,lo=edges[i],hi=edges[i+1],
+                        rms_ratio=np.sqrt(p[i]/r[i]),correlation=c[i],
+                        rms_difference_over_right=np.sqrt(diff[i]/r[i]),
+                        difference_variance=diff[i],amplitude_variance=amplitude[i],
+                        pattern_variance=max(0.,pattern[i])))
+    if cross:
+        with open("cross.csv","x",newline="") as stream:
+            writer=csv.DictWriter(stream,fieldnames=cross[0],lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(cross)
 
-if shells:
-    with open("shells.csv","x",newline="") as stream:
-        writer=csv.DictWriter(stream,fieldnames=shells[0],lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(shells)
+    if shells:
+        with open("shells.csv","x",newline="") as stream:
+            writer=csv.DictWriter(stream,fieldnames=shells[0],lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(shells)
 
-if "q" in samples and "l" in samples:
-    from peak_growth_projection import measure
-    measure(samples,Path(dict(arg.split("=",1) for arg in sys.argv[1:])["q"]),
-            modes,weights,total,edges,modes_of,grafic_density)
+    if "q" in samples and "l" in samples:
+        from peak_growth_projection import measure
+        measure(samples,Path(dict(arg.split("=",1) for arg in sys.argv[1:])["q"]),
+                modes,weights,total,edges,modes_of,grafic_density)
