@@ -527,6 +527,14 @@ neighbours. The global rms amplitude can conceal this effect. For
 later rotation curves, compare force vectors and local AMR coverage
 in each ring before interpreting the dependence on gravity.
 
+The [common-grid solves](results/peak_birth_uniform_1791389/) reduce
+the full-box change between 80 and 160 steps from 1.412% to 0.026%
+at 128³. The difference in how the two adaptive meshes average the
+field accounts for 75.5% of the signed projection along the observed
+vector difference. The native field and the common solution averaged
+over the same leaves still differ by about 4.1% at each endpoint.
+These numbers apply only to the synthetic gas test.
+
 For a paired zoom, both c457998a and e50c782e read nlevel_collapse
 in AMR_PARAMS and apply the same cooling restriction in
 flag_utils.kjhan.f90. With L14 initial data and L22 as the maximum,

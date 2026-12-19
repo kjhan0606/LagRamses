@@ -1,0 +1,221 @@
+{
+  "utc": "2026-12-19T19:41:39.979642+00:00",
+  "runs": {
+    "peak_qpp_segment_1790641": {
+      "prefix_bytes": 657009,
+      "sha256": "bc285ad200667aa6b34524a141039a36994cd232e65a58e9489f2211d0c95b94",
+      "completed": 22,
+      "next_step": 30,
+      "stop": 161,
+      "first_s": 1058.62,
+      "median_s": 233.41,
+      "median_iters": 34,
+      "remaining_h": 8.493530555555555,
+      "z": 96.18880077663488,
+      "tau0": -76.8464181093035
+    },
+    "peak_calibrated_segment_1789254": {
+      "prefix_bytes": 2365662,
+      "sha256": "924137f640b501b7ff9698ea9893353393976484ac41ff31c81ab5d036ecba35",
+      "completed": 85,
+      "next_step": 93,
+      "stop": 161,
+      "first_s": 1208.07,
+      "median_s": 248.915,
+      "median_iters": 32.0,
+      "remaining_h": 4.701727777777778,
+      "z": 90.41597510775051,
+      "tau0": -76.8464181093035
+    }
+  },
+  "mean_mass_msun": 4618.705603094489,
+  "mean_h_cm3": 1.9254374080369127e-07,
+  "star_msun": 461.8705603094489,
+  "cost": [
+    {
+      "cap_level": 14,
+      "held": true,
+      "wave_kms": 0,
+      "steps": 1809,
+      "days_at_pilot": 4.887021875,
+      "seconds_for_30d": 1432.8358208955224
+    },
+    {
+      "cap_level": 14,
+      "held": true,
+      "wave_kms": 100,
+      "steps": 2617,
+      "days_at_pilot": 7.069837615740741,
+      "seconds_for_30d": 990.4470768055024
+    },
+    {
+      "cap_level": 14,
+      "held": true,
+      "wave_kms": 200,
+      "steps": 3549,
+      "days_at_pilot": 9.587639930555556,
+      "seconds_for_30d": 730.3465765004227
+    },
+    {
+      "cap_level": 18,
+      "held": true,
+      "wave_kms": 100,
+      "steps": 8489,
+      "days_at_pilot": 22.933072800925927,
+      "seconds_for_30d": 305.3363175874661
+    },
+    {
+      "cap_level": 18,
+      "held": false,
+      "wave_kms": 100,
+      "steps": 16605,
+      "days_at_pilot": 44.858484374999996,
+      "seconds_for_30d": 156.09756097560975
+    },
+    {
+      "cap_level": 18,
+      "held": true,
+      "wave_kms": 200,
+      "steps": 15294,
+      "days_at_pilot": 41.31681180555555,
+      "seconds_for_30d": 169.47822675559044
+    },
+    {
+      "cap_level": 18,
+      "held": false,
+      "wave_kms": 200,
+      "steps": 31526,
+      "days_at_pilot": 85.16763495370371,
+      "seconds_for_30d": 82.21785193173888
+    },
+    {
+      "cap_level": 19,
+      "held": true,
+      "wave_kms": 100,
+      "steps": 15294,
+      "days_at_pilot": 41.31681180555555,
+      "seconds_for_30d": 169.47822675559044
+    },
+    {
+      "cap_level": 19,
+      "held": false,
+      "wave_kms": 100,
+      "steps": 31526,
+      "days_at_pilot": 85.16763495370371,
+      "seconds_for_30d": 82.21785193173888
+    },
+    {
+      "cap_level": 19,
+      "held": true,
+      "wave_kms": 200,
+      "steps": 28904,
+      "days_at_pilot": 78.08428981481481,
+      "seconds_for_30d": 89.67616938831996
+    },
+    {
+      "cap_level": 19,
+      "held": false,
+      "wave_kms": 200,
+      "steps": 61368,
+      "days_at_pilot": 165.7859361111111,
+      "seconds_for_30d": 42.23699648025029
+    },
+    {
+      "cap_level": 20,
+      "held": true,
+      "wave_kms": 100,
+      "steps": 28904,
+      "days_at_pilot": 78.08428981481481,
+      "seconds_for_30d": 89.67616938831996
+    },
+    {
+      "cap_level": 20,
+      "held": false,
+      "wave_kms": 100,
+      "steps": 61368,
+      "days_at_pilot": 165.7859361111111,
+      "seconds_for_30d": 42.23699648025029
+    },
+    {
+      "cap_level": 20,
+      "held": true,
+      "wave_kms": 200,
+      "steps": 56123,
+      "days_at_pilot": 151.6165443287037,
+      "seconds_for_30d": 46.184273827129694
+    },
+    {
+      "cap_level": 20,
+      "held": false,
+      "wave_kms": 200,
+      "steps": 121051,
+      "days_at_pilot": 327.0198369212963,
+      "seconds_for_30d": 21.412462515799128
+    },
+    {
+      "cap_level": 21,
+      "held": true,
+      "wave_kms": 100,
+      "steps": 56123,
+      "days_at_pilot": 151.6165443287037,
+      "seconds_for_30d": 46.184273827129694
+    },
+    {
+      "cap_level": 21,
+      "held": false,
+      "wave_kms": 100,
+      "steps": 121051,
+      "days_at_pilot": 327.0198369212963,
+      "seconds_for_30d": 21.412462515799128
+    },
+    {
+      "cap_level": 21,
+      "held": true,
+      "wave_kms": 200,
+      "steps": 110562,
+      "days_at_pilot": 298.6837548611111,
+      "seconds_for_30d": 23.44385955391545
+    },
+    {
+      "cap_level": 21,
+      "held": false,
+      "wave_kms": 200,
+      "steps": 240417,
+      "days_at_pilot": 649.4876385416667,
+      "seconds_for_30d": 10.781267547635982
+    },
+    {
+      "cap_level": 22,
+      "held": true,
+      "wave_kms": 100,
+      "steps": 110562,
+      "days_at_pilot": 298.6837548611111,
+      "seconds_for_30d": 23.44385955391545
+    },
+    {
+      "cap_level": 22,
+      "held": false,
+      "wave_kms": 100,
+      "steps": 240417,
+      "days_at_pilot": 649.4876385416667,
+      "seconds_for_30d": 10.781267547635982
+    },
+    {
+      "cap_level": 22,
+      "held": true,
+      "wave_kms": 200,
+      "steps": 219441,
+      "days_at_pilot": 592.8208774305556,
+      "seconds_for_30d": 11.811830970511435
+    },
+    {
+      "cap_level": 22,
+      "held": false,
+      "wave_kms": 200,
+      "steps": 479151,
+      "days_at_pilot": 1294.4286447916666,
+      "seconds_for_30d": 5.409568173707244
+    }
+  ],
+  "ordinary_release_z22": 0.2599210498948732
+}

@@ -1,0 +1,136 @@
+{
+  "64": [
+    {
+      "steps": 40,
+      "source_mass": 1.0000000242480604,
+      "a0_code": 0.0004229782390776144,
+      "max_residual": 1.3086188775295888e-14,
+      "native_vs_uniform": 0.12552513604638127,
+      "omit_stars": 0.001150403607331362
+    },
+    {
+      "steps": 80,
+      "source_mass": 1.0000000242480602,
+      "a0_code": 0.00042297823907762566,
+      "max_residual": 1.325981295325022e-14,
+      "native_vs_uniform": 0.1256720883394967,
+      "omit_stars": 0.001179465306619422,
+      "box": {
+        "native": 0.00561711462582243,
+        "common_qumond": 0.00025858189511371966,
+        "common_newton": 0.00032204740239526875,
+        "gas_qumond": 0.0004352115211740852
+      },
+      "centre": {
+        "native": 0.00041259204962458974,
+        "common_qumond": 0.0004429497795877923,
+        "common_newton": 0.0004518024537258745,
+        "gas_qumond": 0.0007623365074270354
+      }
+    },
+    {
+      "steps": 160,
+      "source_mass": 1.0000000242480602,
+      "a0_code": 0.0004229782390776031,
+      "max_residual": 1.3030335019407891e-14,
+      "native_vs_uniform": 0.12495791915728552,
+      "omit_stars": 0.001364647452199412,
+      "box": {
+        "native": 0.014172212669688211,
+        "common_qumond": 0.00014864789347640716,
+        "common_newton": 0.00018692702832438026,
+        "gas_qumond": 0.00033308049626369244
+      },
+      "centre": {
+        "native": 0.0003711582655610018,
+        "common_qumond": 0.0002529370611490959,
+        "common_newton": 0.0002605197832545353,
+        "gas_qumond": 0.0005115318862855738
+      }
+    }
+  ],
+  "128": [
+    {
+      "steps": 40,
+      "source_mass": 1.0000000242480602,
+      "a0_code": 0.0004229782390776144,
+      "max_residual": 5.6573974785133244e-14,
+      "native_vs_uniform": 0.16004396190970957,
+      "omit_stars": 0.0011891429998140113,
+      "native_vs_cell_mean": 0.04143534452847306,
+      "unresolved_fraction": 0.15472000940449818
+    },
+    {
+      "steps": 80,
+      "source_mass": 1.0000000242480602,
+      "a0_code": 0.00042297823907762566,
+      "max_residual": 5.656316963726067e-14,
+      "native_vs_uniform": 0.1601467163614982,
+      "omit_stars": 0.0012156919527353644,
+      "native_vs_cell_mean": 0.04148716993970783,
+      "unresolved_fraction": 0.15481291032454128,
+      "decomposition": {
+        "geometry": {
+          "relative_norm": 0.005569928026303744,
+          "signed_projection": 0.7737867127788747
+        },
+        "source": {
+          "relative_norm": 0.0003325713907244115,
+          "signed_projection": 0.003427076109315807
+        },
+        "remainder": {
+          "relative_norm": 0.003706006026279411,
+          "signed_projection": 0.22278621111179525
+        }
+      },
+      "box": {
+        "native": 0.005601785329179642,
+        "common_qumond": 0.00034093144728851855,
+        "common_newton": 0.00042581270967864465,
+        "gas_qumond": 0.0004978529272627588
+      },
+      "centre": {
+        "native": 0.0005904922958157678,
+        "common_qumond": 0.0006054500923506108,
+        "common_newton": 0.0006205690569597918,
+        "gas_qumond": 0.0008918887934332885
+      }
+    },
+    {
+      "steps": 160,
+      "source_mass": 1.0000000242480602,
+      "a0_code": 0.0004229782390776031,
+      "max_residual": 5.599731164361569e-14,
+      "native_vs_uniform": 0.15956406023039668,
+      "omit_stars": 0.0013981145782088577,
+      "native_vs_cell_mean": 0.04110705039837961,
+      "unresolved_fraction": 0.15430857245715196,
+      "decomposition": {
+        "geometry": {
+          "relative_norm": 0.013327096235160698,
+          "signed_projection": 0.7547540369351933
+        },
+        "source": {
+          "relative_norm": 0.00025360489575592434,
+          "signed_projection": 0.000360170215772478
+        },
+        "remainder": {
+          "relative_norm": 0.008712919642189398,
+          "signed_projection": 0.2448857928489332
+        }
+      },
+      "box": {
+        "native": 0.014122980982746468,
+        "common_qumond": 0.00026327455540662816,
+        "common_newton": 0.00033141194357131666,
+        "gas_qumond": 0.00046568114532786835
+      },
+      "centre": {
+        "native": 0.0005267969938199682,
+        "common_qumond": 0.00047137639321409813,
+        "common_newton": 0.0004871106010073058,
+        "gas_qumond": 0.0007725390175985594
+      }
+    }
+  ]
+}

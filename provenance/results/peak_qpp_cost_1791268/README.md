@@ -1,5 +1,9 @@
 # What limits a q_PP zoom at low redshift?
 
+The [updated density calculation](../peak_qpp_cost_1791391/) uses
+the constants linked into the executable and supersedes the hydrogen
+densities quoted below. The time and level conditions are unchanged.
+
 Grammar 1791268 sampled completed steps in two running 16-rank QUMOND
 calculations. The byte counts and digests in summary.json identify the
 log prefixes. After excluding the first interval of each restart, the
@@ -69,4 +73,6 @@ models. See the [disc coverage estimate](../peak_disc_budget_1781455/).
 The relevant sources at c457998a are init_time.kjhan.f90,
 flag_utils.kjhan.f90, amr_parameters.jaehyun.f90, star_formation.kjhan.f90
 and qumond_composite_runtime.f90 in patch/lagRamses, together with
-amr/units.f90, amr/constants.f90 and hydro/courant_fine.f90.
+hydro/courant_fine.f90. The original estimate used amr/units.f90 and
+amr/constants.f90. The build uses patch/cuRamses/units.f90 and
+patch/cuRamses/cooling_module.f90 for the density conversion.

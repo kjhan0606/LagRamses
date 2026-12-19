@@ -1,0 +1,5 @@
+mpiifx -qopenmp -fpp -I../patch/lagRamses -O3 -DNVECTOR=32 -DNDIM=3 -DNPRE=8 -DNENER=0 -DNVAR=19 -DSOLVER=hydro -DQUMOND_CHEB8 -DLONGINT -DQUADHILBERT -DOUTPUT_PARTICLE_POTENTIAL -DMORTON128 -DHDF5 -I/home/kjhan/local/hdf5/include -DUSE_FFTW -I/home/kjhan/local/include -DPHASE0_STELLAR_ENRICHMENT -c ../patch/cuRamses/units.f90 -o units.o
+mpiifx -qopenmp -fpp -I../patch/lagRamses -O3 -DNVECTOR=32 -DNDIM=3 -DNPRE=8 -DNENER=0 -DNVAR=19 -DSOLVER=hydro -DQUMOND_CHEB8 -DLONGINT -DQUADHILBERT -DOUTPUT_PARTICLE_POTENTIAL -DMORTON128 -DHDF5 -I/home/kjhan/local/hdf5/include -DUSE_FFTW -I/home/kjhan/local/include -DPHASE0_STELLAR_ENRICHMENT -c ../patch/cuRamses/cooling_module.f90 -o cooling_module.o
+  real(kind=8)           ::X       = 0.76
+  real(kind=8),parameter ::rhoc    = 1.8800000d-29
+  real(kind=8),parameter ::mH      = 1.6600000d-24
