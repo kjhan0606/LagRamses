@@ -14,4 +14,6 @@ do not imply equal proper ages in the two backgrounds.
 
 The original source extracts, clock table, input log extracts and full
 manifests are at /gpfs/kjhan/RAR_QUMOND/analysis/peak_parent_clock_1790852.
-The compact copy includes the exact script and predicted epochs.
+This directory also contains the original Fortran extracts, including
+whitespace covered by the checksums. Run `sha256sum --strict -c artifacts.sha256`
+to verify the archived copy.
