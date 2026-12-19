@@ -19,6 +19,11 @@ build_id=1791726
 epoch=0.020304
 mode_arg=${2:-original}
 if [[ $mode_arg == lowz ]];then build_id=1791767;epoch=0.020312;fi
+if [[ $mode_arg == precision ]];then
+    build_id=1791791
+    mode_arg=lowz
+    epoch=0.020312
+fi
 if [[ $mode_arg == recover ]];then
     build_id=1791780
     mode_arg=lowz
@@ -69,7 +74,7 @@ ln -s "$prior/ssp" .
 case ${2:-original} in
     original) ln -s "$prior"/{ic3,ic4,ic5} . ;;
     recover) ln -s "$old"/{ic3,ic4,ic5} .;cp "$old"/{center.txt,center.py} . ;;
-    centered|lowz)
+    centered|lowz|precision)
         git -C "$repo" show "$rev:provenance/tools/peak_qmpi_center.py" >center.py
         OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -IsB center.py "$prior" >center.txt ;;
     *) exit 2 ;;
@@ -103,6 +108,7 @@ export RAR_AGN_COMMIT_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1
 export RAR_QUMOND_SEQUENTIAL_SEED=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.03125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.03125
 export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
+if [[ ${2:-original} == precision ]];then export RAR_RETURN_AUDIT_FROM=190;fi
 if [[ $mode_arg == lowz ]];then
     export RAR_STELLAR_LOWZ_TABLE_FLOOR=1
     cmp center.txt "$base/runs/peak_qmpi_1791755/center.txt"
@@ -132,6 +138,12 @@ done
 sha256sum --strict --status -c inputs.sha256 initial.sha256
 sha256sum */rank_*.log */launcher.log */output_00002/{COMPLETE,data_00002.h5} >logs.sha256
 grep -Fq RAR_QUMOND_RESTART_CLOCK_V1 resume/rank_0.log
+if [[ ${2:-original} == precision ]];then
+    for mode in continuous resume;do
+        grep -Fq RAR_RETURN_WIDE_V1 "$mode/rank_0.log"
+        grep -Fq RAR_RETURN_SSP_V1 "$mode"/rank_*.log
+    done
+fi
 for mode in continuous resume;do grep -Fq RAR_POPIII_ID_V1 "$mode"/rank_*.log;done
 sha256sum job.sbatch *.sh *.nml revision.txt AUDITED staged.sha256 policy.txt inputs.sha256 logs.sha256 initial.sha256 sources.json >artifacts.sha256
 if [[ -f center.py ]];then sha256sum center.py center.txt >>artifacts.sha256;fi

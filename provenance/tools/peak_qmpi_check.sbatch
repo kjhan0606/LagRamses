@@ -42,8 +42,13 @@ mode=--primordial-mpi
 if grep -q '^case=lowz ' "$src/policy.txt"; then mode=--lowz-mpi; fi
 "$py" -IsB fields.py "$mode" >fields.json
 "$py" -IsB ledger.py >summary.json
+if grep -Fxq 'case=lowz build=1791791' "$src/policy.txt";then
+    git -C "$repo" show "$rev:provenance/tools/peak_return_precision.py" >precision.py
+    "$py" -IsB precision.py "$src/ssp/phase0_yields.dat" >precision.json
+fi
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch *.py fields.json summary.json revision.txt inputs.sha256 >artifacts.sha256
+if [[ -s precision.json ]];then sha256sum precision.json >>artifacts.sha256;fi
 if grep -q '"conservation_pass": false' summary.json;then
     echo QUMOND_MPI_POP_MEASURED_CONSERVATION_FAILED >COMPLETE
 else
