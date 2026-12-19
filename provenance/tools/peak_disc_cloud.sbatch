@@ -3,8 +3,9 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=12G
-#SBATCH --time=00:30:00
+#SBATCH --mem=48G
+#SBATCH --time=01:30:00
+#SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_disc_cloud_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_disc_cloud_%j.err
 set -Eeuo pipefail
@@ -36,10 +37,16 @@ for f in peak_disc_cloud ngc2403_fr02_periodic_boxes ngc2403_radial_contrast;do
 done
 cp "$0" job.sbatch
 echo "$revision" > revision.txt
-echo "Static disc in a periodic 64 kpc box. 512 and 1024 cells per side. No snapshots or backup. free=$free" > output_policy.txt
+mode=${2:-standard}
+case "$mode" in
+    standard) sizes="512 and 1024" ;;
+    fine) test "$SLURM_MEM_PER_NODE" -ge 49152; sizes=2048 ;;
+    *) exit 2 ;;
+esac
+echo "Static disc in a periodic 64 kpc box. $sizes cells per side. No snapshots or backup. free=$free" > output_policy.txt
 sha256sum inputs/* *.py job.sbatch revision.txt output_policy.txt > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_disc_cloud.py
+env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_disc_cloud.py "$mode"
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt output_policy.txt inputs.sha256 curves.csv summary.json > artifacts.sha256
 echo DISC_CLOUD_VERIFIED > COMPLETE

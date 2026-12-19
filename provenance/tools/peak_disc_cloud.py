@@ -1,6 +1,7 @@
 """Test finite stellar deposition widths on the measured NGC 2403 mass model."""
 import csv
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -79,7 +80,7 @@ def main():
     with open("curves.csv","x") as stream:
         writer = csv.writer(stream,lineterminator="\n")
         writer.writerow("ml dx_pc width_pc radius_kpc baryon_kms qumond_kms nfw_kms".split())
-        for n in (256,512):
+        for n in {"standard": (256,512), "fine": (1024,)}[sys.argv[1] if len(sys.argv)>1 else "standard"]:
             dx = .5/n
             for ml in (.5,.7):
                 previous = base[(base["ml"]==ml)&(base["dx_pc"]==64000*dx)]
