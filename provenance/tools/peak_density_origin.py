@@ -67,6 +67,23 @@ for model in "ql":
             truth = actual[key]
             row[key]["cuts"][cut] = dict(relative_error=np.linalg.norm(v-truth)/np.linalg.norm(truth),
                                          sigma_ratio=np.std(v)/np.std(truth), r=np.corrcoef(v,truth)[0,1])
+    if model == "q":
+        row["alternative"] = {}
+        for case in ("coarse_fixed", "fine", "fine_tighter"):
+            with np.load(Path("prior",case,"samples.npz"),allow_pickle=False) as f:
+                assert f["redshift"].item()==99
+                alt = np.column_stack((f["q_Mpc_inv"].astype(float)/.6736, f["transfer"][:,0]))
+            coef = np.zeros_like(w)
+            coef[valid] = w[valid]*np.sqrt(p*dk**3*k**ns)*spline(alt,1,k)
+            trial = np.einsum("ai,bj,ck,ijk->abc",*phase,coef,optimize=True)
+            assert abs(trial.imag).max() < 1e-13
+            row["alternative"][case] = {}
+            for key, v in project(trial.real.ravel()).items():
+                truth = actual[key]
+                baseline = project(wave.real.ravel())[key]
+                row["alternative"][case][key] = dict(
+                    relative_error=np.linalg.norm(v-truth)/np.linalg.norm(truth),
+                    change_over_zoom_norm=np.linalg.norm(v-baseline)/np.linalg.norm(truth))
     # Unwindowed continuum power per ln k. This is not a patch variance.
     row["bands"] = []
     for left,right in zip([dk,8*dk,64*dk,32,128],[8*dk,64*dk,32,128,16384*dk/2]):

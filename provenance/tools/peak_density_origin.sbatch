@@ -30,8 +30,15 @@ extract peak_reference_zoom_1781057/inputs.sha256 | grep -E '  (parent/wnoise_00
 for m in q l;do extract peak_ic_overlap_1782509/$m.sha256 | grep '/ic14/ic_deltab$' >>inputs.sha256;done
 test "$(wc -l <inputs.sha256)" -eq 7
 sha256sum --strict --status -c inputs.sha256
+ln -s "$base/analysis/qumond_z99_initial_1758428" prior
+for case in coarse_fixed fine fine_tighter;do
+    (cd prior;sha256sum --strict --status -c "$case.sha256")
+    grep -E '/(samples.npz|settings.json)$' "prior/$case.sha256" | sed 's|  |  prior/|' >>inputs.sha256
+    cp "prior/$case/settings.json" "$case.json"
+done
+test "$(wc -l <inputs.sha256)" -eq 13
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB peak_density_origin.py >summary.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum *.py inputs.sha256 job.sbatch revision.txt target.json overlap.json summary.json >artifacts.sha256
+sha256sum *.py inputs.sha256 job.sbatch revision.txt coarse_fixed.json fine.json fine_tighter.json target.json overlap.json summary.json >artifacts.sha256
 echo DENSITY_ORIGIN_VERIFIED >COMPLETE
