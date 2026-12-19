@@ -4491,6 +4491,42 @@
     }
   },
   "hii_cloud_material_closure_optimization": {
+    "gpu_partial_closure_retry": {
+      "status": "M5_PARTIAL_GPU_PASS",
+      "source_commit": "fc2683f9e714473c1dbf02c59446317195035ada",
+      "observed_live_job": 499030,
+      "finding": "A numerical failure of a single GPU closure previously discarded all independently converged cells in its batch (up to 256). Auto dispatch now preserves every admitted GPU result and retries only marked cells on the existing CPU entropy closure; forced CUDA and invalid input remain explicit failures.",
+      "cpu_policy_job": 1791027,
+      "cpu_policy_state": "COMPLETED 0:0",
+      "cpu_policy_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.mn-partial-retry-n3PZHPFC/policy-1791027.out",
+        "sha256": "10268d1790087f45863a088d6546d7f49357bec2dbf27d7d3760f3598c286009"
+      },
+      "gpu_job": 499609,
+      "gpu_device": "NVIDIA H100 NVL",
+      "gpu_slurm_state": "COMPLETED 0:0",
+      "gpu_test_batch_cells": 256,
+      "source_bearing_captured_targets": 6,
+      "cpu_retry_cells": 5,
+      "gpu_converged_cells": 251,
+      "max_relative_moment_residual_full_angular": 1.99259e-12,
+      "max_relative_moment_residual_compact_replay": 1.99259e-12,
+      "forced_cuda_numerical_failure_remains_explicit": true,
+      "invalid_negative_m0_rejected": true,
+      "target_inventory": {
+        "path": "/gpfs/kjhan/LRD_JWST/.mn-partial-retry-n3PZHPFC/fail_input.dat",
+        "sha256": "0dd3411d08572d471046c8545f436203543bfd47141ea58ef0028d2d3beb70c8"
+      },
+      "source_patch": {
+        "path": "/gpfs/kjhan/LRD_JWST/.mn-partial-retry-n3PZHPFC/source.patch",
+        "sha256": "379f1c89d7ce03f62ce8040452b7b0f93073764507978eb76bc073e63478b392"
+      },
+      "gpu_log": {
+        "path": "/gpfs/kjhan/LRD_JWST/.mn-partial-retry-n3PZHPFC/slurm-499609.out",
+        "sha256": "b31c3e3320b76238a0bb464199fed0c8e8c9156f86f8c5054508ec5a02768355"
+      },
+      "qualification": "The isolated test used six difficult moment vectors captured before the successful level-7 live transaction and 250 isotropic targets. It establishes selective recovery at the existing tolerance. The live H II calculation uses its earlier frozen executable; no live wall-time speedup is claimed."
+    },
     "status": "SCALAR_SPECTRAL_COMPARISON_PASS_INTEGRATED_TIMING_PENDING",
     "scope": "Actual 48 pc stellar-source cloud exposed a material-stage runtime bottleneck. Changes preserve the M5 moment constraints, nonnegative spectral distribution, existing physical data and collective final admission. Whole-level timing and ionization morphology are still running.",
     "live_stack_observations": [
