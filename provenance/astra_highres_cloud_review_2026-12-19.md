@@ -63,8 +63,12 @@ current source-mode restart check does not compare them. The existing
 sink sources, so this specific restart preserved the reported values.
 Future continuation must also verify its parent manifest, actual logged
 values, binary, inputs, output scale and environment before launch. A
-schema-backed automatic restart guard is under separate implementation;
-it has not yet been validated or enabled in these runs.
+schema-backed restart guard has since passed a small four-rank one-node
+test, including changed-width rejection and a verified empty legacy import;
+see [1782902](results/astra_cloud_identity_1782902/README.md). The running
+jobs still use earlier pinned binaries and do not contain this guard.
+The Fortran check trusts a fixed launcher to verify legacy snapshot hashes
+and logs. Multi-node, threaded and malformed-metadata cases remain untested.
 
 Before running a fine galaxy zoom, select the target from evolved, qualified
 objects and specify a common kernel policy and width history in physical
