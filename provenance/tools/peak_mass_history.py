@@ -52,7 +52,8 @@ def measure(site, mode):
         if step == 8:
             for k in "ql":
                 entry = reference["gas"][k]
-                value = entry["contrast"] + (entry["quadrature_shift"] if order == 8 else 0.)
+                # The reference stores d16 and d16 - d8.
+                value = entry["contrast"] - (entry["quadrature_shift"] if order == 8 else 0.)
                 np.testing.assert_allclose(d[k],value,atol=1e-15,rtol=0)
         seed = {m: scale[m]*(1+d[m+"_ic"]) for m in "ql"}
         final = {m: scale[m]*(1+d[m]) for m in "qnl"}
