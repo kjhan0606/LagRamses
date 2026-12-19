@@ -1,0 +1,1 @@
+z49 /gpfs/kjhan/RAR_QUMOND/runs/peak_birth_release_1791358/{held,early}/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=40 fbackup=1e9. Steps=40 dt=0.01 dumps per run=1 (~64 MiB each), no backups. Budget 2 GiB free=164212974288896.
