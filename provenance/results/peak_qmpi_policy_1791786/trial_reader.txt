@@ -1,0 +1,1 @@
+ ERROR: stellar source restart identity mismatch or invalid source input
