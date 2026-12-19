@@ -504,3 +504,20 @@ of 0.05 the [HLLC](results/peak_birth_release_1791325/) and
 failed in the control at L6. The [sound speed limit](results/peak_birth_release_1791334/)
 allowed that control to finish, but failed with stars on L7. The
 successful eight shorter steps stop earlier than that failure.
+
+With the [q_PP star formation thresholds](results/peak_birth_release_1791347/),
+both small boxes reached the end of the intended interval in 40
+steps of 0.01. The L7 case made 57 stellar particles, while the L6
+control made none. Neither formed a black hole. These are synthetic
+gas concentrations and an early test of the code.
+
+For a paired zoom, both c457998a and e50c782e read nlevel_collapse
+in AMR_PARAMS and apply the same cooling restriction in
+flag_utils.kjhan.f90. With L14 initial data and L22 as the maximum,
+exempting parents up to L21 requires nlevel_collapse = 7. The effect
+would be global. Measure how much refinement occurs outside the
+marked material before using this choice in a long calculation.
+The CDM particle criterion can produce a different mesh from the
+gas mass criterion. A common maximum does not ensure equal spatial
+resolution. Preserve the current restart chains and measure forces
+at common physical radii on independently evolved meshes.
