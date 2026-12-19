@@ -836,6 +836,7 @@ contains
 #ifdef RAR_POPIII_Q_MPI
     real(stellar_dp) :: previous_code
     integer :: receiver_grid,receiver_owner
+    integer :: audit_from
 #endif
     type(stellar_progress_t) :: progress
     type(snia_event_budget_t) :: snia_budget
@@ -1440,6 +1441,20 @@ contains
 #ifdef RAR_POPIII_Q_MPI
        receiver_grid=IGRID_OF(target_cell)
        receiver_owner=cpu_map(father(receiver_grid))
+       call get_environment_variable('RAR_RETURN_AUDIT_FROM',accounting_switch,status=accounting_status)
+       if(accounting_status==0.and.len_trim(accounting_switch)>0)then
+          read(accounting_switch,*,iostat=accounting_status)audit_from
+          if(accounting_status==0)then
+             if(nstep_coarse>=audit_from.and.any(staged_delta/=0d0))then
+                ! Exact binary64 operands, including the state under the lock.
+                write(*,'(A,4(1X,I0),*(1X,Z16.16))') 'RAR_RETURN_ROW_V1',myid,idp(ipart),nstep_coarse,target_cell, &
+                     transfer([volume,scale_mass,current_row,staged_delta,proposed_row],[0_i8b])
+                if(zp(ipart)>0d0)write(*,'(A,3(1X,I0),*(1X,Z16.16))') 'RAR_RETURN_SSP_V1',myid,idp(ipart), &
+                     nstep_coarse,transfer([previous_age_gyr,age_gyr,population%initial_mass,source%returned_mass, &
+                     source%ejected_mass,metal_ejecta_msun,snia_returned_code],[0_i8b])
+             endif
+          endif
+       endif
        if(lowz_table_floor_enabled)then
           write(*,'(A,1X,8(I0,1X),4(Z16.16,1X))') 'RAR_MPI_SSP_ID_V1',myid,ilevel,ipart,target_cell, &
                idp(ipart),nstep_coarse,receiver_owner,nstep,transfer(previous_code,0_i8b),transfer(next_indtab,0_i8b), &

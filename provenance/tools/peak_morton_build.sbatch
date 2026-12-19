@@ -57,6 +57,7 @@ sha256sum source/utils/scripts/cr_write_makefile.sh source/bin/Makefile source/p
 sha256sum source/patch/cuRamses/{amr_commons.kjhan,update_time}.f90 >> inputs.sha256
 if [[ ${2:-standard} != standard ]];then
     sha256sum source/patch/lagRamses/{stellar_ramses_runtime.f90,rar_popiii*.inc} >>inputs.sha256
+    sha256sum source/patch/cuRamses/diag_eint.f90 source/patch/lagRamses/{stellar_source_increment,backup_hdf5}.f90 >>inputs.sha256
 fi
 make -C source/bin -j1 "${args[@]}" ramses > make.log 2>&1
 test -x "$exe"

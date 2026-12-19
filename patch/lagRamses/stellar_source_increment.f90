@@ -84,6 +84,10 @@ contains
 
     type(stellar_cumulative_t) :: previous, current
     integer :: ssp_ierr
+#ifdef RAR_POPIII_Q_MPI
+    character(len=8)::audit_switch
+    integer::audit_status
+#endif
 
     call clear_source(source)
     if (present(current_cumulative)) call clear_cumulative(current_cumulative)
@@ -118,6 +122,18 @@ contains
     end if
 
     call cumulative_difference(current, previous, source)
+#ifdef RAR_POPIII_Q_MPI
+    ! Trace the provider before conversion to mesh units. The enclosing
+    ! stellar call logs the same age bounds, mass and final sum by ID.
+    if(source%returned_mass>0d0)then
+       call get_environment_variable('RAR_RETURN_AUDIT_FROM',audit_switch,status=audit_status)
+       if(audit_status==0.and.len_trim(audit_switch)>0)then
+          write(*,'(A,1X,I0,*(1X,Z16.16))') 'RAR_RETURN_CHANNEL_V1',channel_id, &
+               transfer([previous_age_gyr,current_age_gyr,population%initial_mass,previous%returned_mass, &
+               previous%ejected_mass,current%returned_mass,current%ejected_mass],[0_8])
+       endif
+    endif
+#endif
     if (.not. source_values_finite(source)) then
        call clear_source(source)
        ierr = source_increment_err_nonfinite

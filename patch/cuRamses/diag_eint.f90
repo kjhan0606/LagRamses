@@ -309,10 +309,29 @@ subroutine diag_rar_inventory_core(label,call_level)
   logical::merged
   real(dp)::local(nvar+12),total(nvar+12),volume
   logical,allocatable::seen(:)
+#ifdef RAR_POPIII_Q_MPI
+  integer,parameter::audit_kind=selected_real_kind(30)
+  real(audit_kind)::wide(nvar)
+  logical::audit_return
+  integer::audit_from
+#endif
   enabled=''
   call get_environment_variable('RAR_GLOBAL_INVENTORY',enabled,status=status)
   if(status/=0.or.trim(enabled)/='1')return
   if(.not.hydro)return
+#ifdef RAR_POPIII_Q_MPI
+  ! Independent sum over the same owned leaves. Do not downcast or
+  ! allreduce the rank totals before taking the before/after difference.
+  audit_return=.false.
+  if(label=='before_native_return'.or.label=='after_native_return')then
+     call get_environment_variable('RAR_RETURN_AUDIT_FROM',enabled,status=status)
+     if(status==0.and.len_trim(enabled)>0)then
+        read(enabled,*,iostat=status)audit_from
+        if(status==0)audit_return=nstep_coarse>=audit_from
+     endif
+  endif
+  wide=0
+#endif
   ! Only use this path at the native coarse AGN boundary after a merge.
   ! At startup and at source calls during recursion the live tree differs.
   merged=.false.
@@ -333,6 +352,9 @@ subroutine diag_rar_inventory_core(label,call_level)
            cell=ICELL_OF(grid,child)
            if(son(cell)/=0)cycle
            local(1:nvar)=local(1:nvar)+uold(cell,1:nvar)*volume
+#ifdef RAR_POPIII_Q_MPI
+           if(audit_return)wide=wide+real(uold(cell,1:nvar),audit_kind)*real(volume,audit_kind)
+#endif
            local(nvar+1)=local(nvar+1)+1d0
         enddo
         if(pic.and..not.merged)call count_list(grid)
@@ -356,6 +378,10 @@ subroutine diag_rar_inventory_core(label,call_level)
      if(myid==1)write(*,*) 'RAR_MERGED_AGN_INVENTORY_V1 ',trim(label),nstep_coarse
   endif
   if(allocated(seen))deallocate(seen)
+#ifdef RAR_POPIII_Q_MPI
+  if(audit_return)write(*,'(A,1X,A,2(1X,I0),*(1X,ES45.35E4))') &
+       'RAR_RETURN_WIDE_V1',trim(label),myid,nstep_coarse,wide
+#endif
   if(myid==1.and.nsink>0)then
      local(nvar+8)=sum(msink(1:nsink))
      local(nvar+12)=real(nsink,dp)
