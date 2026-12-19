@@ -31,6 +31,16 @@ particle and interpolation support in clearance.json. The 8,650,752
 possible L14 CDM tracers in the inner region are an initial coverage test.
 The number of particles bound to any future galaxy remains unknown.
 
+Grammar 1790387 depends on successful completion of 1790373. It uses
+708ff817 to stage the primordial chemistry, refinement tracer and common
+target mask under
+`/gpfs/kjhan/RAR_QUMOND/initial_conditions/peak_qpp_fields_1790387`.
+The job links the density, velocity and displacement files in place. It
+has a 6 GiB budget for extra fields and diagnostics. QUMOND uses separate
+fields for the refinement level and target selection. The script checks
+each target plane against the ΛCDM selection. No hydro run is scheduled
+at q_PP by this dependency.
+
 ## Restart with sequential black hole creation
 
 The running l_PP chain from 1789254 uses source mode 63. Its ΛCDM
@@ -54,5 +64,6 @@ The namelist enables metal enrichment, cooling, heating, stellar feedback
 and AGN feedback. It disables dust and radiation transport. This single
 step tests the restore of a pre-stellar state, the clock, force RMS,
 inventory and solver residuals. Read the final manifest and summary
-before using the result. The test does not verify feedback after actual
+before using the result. [The single step passed](results/peak_sequential_cloud_resume_1790266/)
+on grammar004 in 21 min 27 s. The test does not verify feedback after actual
 births, evolution to a disc, or an interchange of source modes.
