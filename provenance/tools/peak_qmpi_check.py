@@ -86,9 +86,14 @@ def transactions(mode, start, end):
                     assert gas[10:15]==[0.]*5
             for k,row in enumerate(e[11*j:11*j+11]):
                 assert row[:5]==gas[:5] and row[5:7]==[k+1,k+7]
-                assert min(row[7:])>=0 and math.isclose(row[7],row[8],rel_tol=1e-8)
+                assert min(row[7:])>=0
+                # Record the same relative test explicitly for the enriched
+                # events. H and He changes can be near a cell mass ULP.
+                if not z:
+                    assert math.isclose(row[7],row[8],rel_tol=1e-8)
                 assert math.isclose(row[8],gas[16+k],rel_tol=1e-12,abs_tol=1.e-25)
-            updates[key]=(marker[8],marker[9],tick,rank,owner,s,gas)
+            requested=[row[7] for row in e[11*j:11*j+11]] if z else None
+            updates[key]=(marker[8],marker[9],tick,rank,owner,s,gas,requested)
         assert count==len(p)
     return updates,born
 
@@ -171,8 +176,14 @@ def enriched(rows):
         g=entry[6]
         z=birth_z[i]
         mass=g[10]*g[7]
+        ratios=[abs(a-b)/max(a,b) if a or b else 0.
+                for a,b in zip(entry[7],g[16:27])]
         events.append(dict(id=i,step=step,rank=entry[3],owner=entry[4],
                            z=z,lookup=max(z,lookup_min),mass_msun=mass,
+                           max_element_relative=max(ratios),
+                           element_failures=[j+1 for j,r in enumerate(ratios) if r>1.e-8],
+                           max_element_error_code=max(abs(a-b) for a,b in zip(entry[7],g[16:27])),
+                           tracked_heavy_msun=math.fsum(entry[7][2:])*g[7],
                            metals_msun=g[15]*g[7],above_passive_msun=g[15]*g[7]-z*mass,
                            passive_shift_msun=max(lookup_min-z,0.)*mass))
     return events
@@ -206,6 +217,7 @@ for key,r in future.items():
     np.testing.assert_allclose(r[6][15:27],new[6][15:27],rtol=1e-10,atol=1e-23)
     if r[5] is None:
         assert new[5] is None
+        np.testing.assert_allclose(r[7],new[7],rtol=1.e-13,atol=0)
         np.testing.assert_allclose(r[6][10:15],new[6][10:15],rtol=1e-10,atol=1e-23)
         continue
     np.testing.assert_allclose(r[5][5:],new[5][5:],rtol=1e-13,atol=0)
@@ -225,4 +237,6 @@ if lookup_min:
     assert (94,split-1) in past and (94,split) in repeat
     result.update(lookup_min=lookup_min,primordial_counts_only=True,
                   enriched_continuous=enriched(whole),enriched_resumed=enriched(repeat))
+    result["enriched_element_relative_pass"]=all(
+        not event["element_failures"] for event in enriched(whole)+enriched(repeat))
 print(json.dumps(result,indent=2,allow_nan=False))

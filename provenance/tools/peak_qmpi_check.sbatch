@@ -30,7 +30,10 @@ echo "$rev" >revision.txt
 git -C "$repo" show "$rev:provenance/tools/peak_dual_restart.py" >fields.py
 git -C "$repo" show "$rev:provenance/tools/peak_qmpi_check.py" >ledger.py
 (cd "$src";grep -Fxq QUMOND_MPI_POP_EVOLVED COMPLETE
- cmp job.sbatch <(git -C "$repo" show "$rev:provenance/tools/peak_qmpi.sbatch")
+ run_rev=$(cat revision.txt)
+ [[ $run_rev =~ ^[0-9a-f]{40}$ ]]
+ git -C "$repo" merge-base --is-ancestor "$run_rev" "$rev"
+ cmp job.sbatch <(git -C "$repo" show "$run_rev:provenance/tools/peak_qmpi.sbatch")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 initial.sha256 logs.sha256)
 ln -s "$src"/{continuous,resume,sources.json} .
 sha256sum "$src"/{artifacts.sha256,initial.sha256,logs.sha256} >inputs.sha256
