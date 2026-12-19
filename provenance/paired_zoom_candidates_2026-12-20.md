@@ -88,6 +88,11 @@ error in the force near a refinement boundary.
 
 ## Compare the two fields at the same early epoch
 
+The [q_PP QUMOND checkpoint](results/peak_qpp_early_q_1790529/)
+passed after 55 min 4 s. It contains 47,607,589 leaf cells. The
+step-8 scale factor matches l_PP to the logged precision. Grammar
+started the ΛCDM, Newtonian control and restart jobs after this check.
+
 The second pair uses the same early epoch as l_PP, a = 0.01007596192292711.
 Both jobs start from z = 99 at q_PP. Revision 5a141a31 checks the first
 steps and their measured epochs before running. It uses the same binaries
@@ -363,3 +368,52 @@ is 28–38 GiB with no new backups. Cooling, heating, metal enrichment,
 stellar and AGN feedback remain enabled. Dust and radiation transport
 are off. Both jobs test evolution before stellar and black hole births.
 They cannot establish a mass or force resolution for a formed galaxy.
+
+## Compare with the parent calculation near redshift 49
+
+In the [uniform run](results/peak_clock_replay_1790754/), the expansion
+factor first exceeded 0.02 at step 621. We use that exact value,
+0.02000715729523397, as the next common epoch. These submissions
+require their predecessors to finish successfully.
+
+| Position | QUMOND | Previous QUMOND | ΛCDM | Previous ΛCDM | Common fields |
+|---|---|---|---|---|---|
+| l_PP | 1790789 | 1789313 | 1790795 | 1789434 | 1790799 |
+| q_PP | 1790790 | 1790730 | 1790796 | 1790736 | 1790800 |
+
+QUMOND jobs (a2d109f8) use 16 ranks and 20 GiB per rank. They read
+checkpoint 3 at step 320 and write checkpoint 4 at step 621. The first
+site uses the mode-63 executable and the second uses mode 127. Each
+job checks the overlap with the preceding interval and checks the
+clock at steps 480, 619, 620 and 621. No output is scheduled for 480.
+At the pilot median of 265 seconds per interval, 302 intervals require
+about 22 hours plus startup and I/O. The 40-hour limit provides room
+for slower steps. Any departure from the reference clock or any
+stellar or black hole birth requires review before using these fields.
+
+The ΛCDM jobs (46f93b2f) require both the corresponding QUMOND run
+and the earlier ΛCDM result. They verify the measured scale factors
+and start from their own calibrated initial fields at z = 99. They
+use eight ranks, 32 GiB per rank and a 40-hour limit. The ΛCDM
+calculation can reach the required scale factor in fewer steps.
+The two analyses (19b6fb03) read each pair with one CPU, 32 GiB and
+a 45-minute limit. Each checks the centre and computes increments
+of the velocity and gravitational acceleration on common L14 cells.
+
+The four effective namelists checked before release were
+
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_q49_1790789/effective.nml`
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_q49_1790790/effective.nml`
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_l49_1790795/effective.nml`
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_l49_1790796/effective.nml`
+
+All four use noutput = 1, tout = 1e100 and fbackup = 1e9. The
+QUMOND runs set aout = 1.1, foutput = 621 and nstepmax = 622.
+Each writes one 12–16 GiB output. The ΛCDM runs set match_aout,
+aout = 0.02000715729523397, foutput = 1e9 and nstepmax = 621. Each
+writes one 16–22 GiB output. The combined estimate is 56–76 GiB
+with no backups and 156 TiB free at staging. Each job checks for
+32 GiB free for QUMOND or 40 GiB for ΛCDM. Both branches use
+cooling, heating, metals, stellar and AGN feedback. Dust and
+radiation transport remain disabled. Comparing these early fields
+does not establish the existence of matched galaxies.

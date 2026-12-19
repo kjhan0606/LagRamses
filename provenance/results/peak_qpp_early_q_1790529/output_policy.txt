@@ -1,0 +1,1 @@
+q_PP q /gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_early_q_1790529/effective.nml noutput=1 tout=1e100 fbackup=1e9 no backups nstepmax=9 aout=1.1 foutput=8 one step-8 checkpoint 12-16 GiB budget=34359738368 free=173714750570496
