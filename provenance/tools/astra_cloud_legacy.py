@@ -26,16 +26,20 @@ def digest(p):
     return h.hexdigest()
 
 
-def issue(source, index, trusted):
+def issue(source, index, trusted, *, calibrated=False):
     root = Path(source).resolve(strict=True)
-    manifest = root / 'cloud_parent.sha256'
+    manifest = root / ('artifacts.sha256' if calibrated else 'cloud_parent.sha256')
     require(digest(manifest) == trusted, 'untrusted manifest')
     number = f'{int(index):05d}'
     out = Path('output_' + number)
     data = out / f'data_{number}.h5'
     require(out.is_symlink() and out.resolve(strict=True) == root / out, 'wrong parent')
-    covered = {line[66:] for line in manifest.read_text().splitlines()}
-    subprocess.run(['sha256sum', '--strict', '--status', '-c', manifest], cwd=root, check=True)
+    covered = set()
+    for item in ([manifest, root / 'inputs.sha256', root / 'full.sha256'] if calibrated else [manifest]):
+        if item != manifest:
+            require(item.name in covered, 'unbound child manifest')
+        subprocess.run(['sha256sum', '--strict', '--status', '-c', item], cwd=root, check=True)
+        covered.update(line[66:] for line in item.read_text().splitlines())
     require((out / 'COMPLETE').read_text().strip() == number, 'incomplete')
     with h5py.File(data, 'r') as f:
         hdr = f['header'].attrs
@@ -51,10 +55,20 @@ def issue(source, index, trusted):
         a, t = (hdr[k].item() for k in ('aexp', 'time'))
         require(a > 0 and math.isfinite(a) and math.isfinite(t), 'clock')
     require({str(data), str(out / 'COMPLETE'), 'effective.nml', 'ramses_final3d', 'job.sbatch',
-             'cloud.widths', *(f'rank_{i}.log' for i in range(ranks))} <= covered, 'manifest coverage')
+             *(f'rank_{i}.log' for i in range(ranks))} <= covered, 'manifest coverage')
     log = (root / 'rank_0.log').read_text().splitlines()
     require(any('Run completed' in line for line in log), 'writer failed')
-    widths = (root / 'cloud.widths').read_text().split()
+    if calibrated:
+        # The archived writer predates cloud.widths. Its pinned script assigns
+        # both widths literally, and the writer log must confirm every record.
+        require((mode, step, ranks) == (127, 8, 16), 'wrong calibrated checkpoint')
+        declaration = ('export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0001220703125 '
+                       'RAR_NATIVE_SINK_CLOUD_WIDTH=0.0001220703125')
+        require(declaration in (root / 'job.sbatch').read_text().splitlines(), 'width declaration')
+        widths = [v.split('=')[1] for v in declaration.split()[1:]]
+    else:
+        require('cloud.widths' in covered, 'missing cloud widths')
+        widths = (root / 'cloud.widths').read_text().split()
     require(len(widths) == 2, 'widths')
     for species, width in zip(('PARTICLE', 'SINK'), widths):
         expected = float(width)

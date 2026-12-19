@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import json
+import sys
 import h5py
 import numpy as np
 from check_qumond_cosmo_step import records
@@ -13,6 +14,15 @@ def log(path):
 
 ref=log('reference.log')
 new=log('rank_0.log')
+assert sys.argv[1:] in ([], ['--sequential-cloud'])
+mode=127 if sys.argv[1:] else 63
+if mode == 127:
+    receipt=Path('verified_empty_cloud.txt').read_text().split()
+    assert receipt[:3] == ['127', '8', '16'] and len(receipt) == 8
+    assert re.findall(r'RAR_QUMOND_LEGACY_EMPTY_V1\s+([0-9a-f]{64})',new)==[receipt[-1]]
+    widths=re.findall(r'RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE\s+(\S+)\s+(\S+)',new)
+    np.testing.assert_array_equal(np.asarray(widths,float), [[2**-13,2**-13]])
+    np.testing.assert_array_equal(np.asarray(receipt[5:7],float), [2**-13,2**-13])
 assert 'HDF5: streaming restore with saved Hilbert ownership' in new
 for name in ('AMR','hydro','poisson'):
     assert f'HDF5 {name} restore done.' in new
@@ -20,7 +30,7 @@ clock=records(new,'RAR_QUMOND_RESTART_CLOCK_V1',3)
 with h5py.File('output_00001/data_00001.h5') as h:
     def attr(k):
         return np.asarray(h['header'].attrs[k]).item()
-    assert attr('qumond_source_mode')==63 and attr('qumond_birth_level')==14
+    assert attr('qumond_source_mode')==mode and attr('qumond_birth_level')==14
     assert attr('nstep_coarse')==attr('qumond_source_generation')==8
     np.testing.assert_allclose(clock,[[8,attr('time'),attr('qumond_proper_time')]],atol=1e-12,rtol=1e-13)
 
@@ -61,6 +71,6 @@ for label in ('before_native_return','after_native_return','before_native_seed',
     residual=abs(x-y)/scale
     errors[label]=float(residual.max())
     np.testing.assert_allclose(x,y,rtol=1e-7,atol=1e-25)
-print(json.dumps(dict(restart_clock=clock.tolist(),end=b.tolist(),force_rms=rms.tolist(),
+print(json.dumps(dict(source_mode=mode,restart_clock=clock.tolist(),end=b.tolist(),force_rms=rms.tolist(),
     force_relative_change=(rms/expected[:,9]-1).tolist(),max_residual=float(abs(p[:,5:7]).max()),
     inventory_relative_errors=errors,leaves=int(p[-1,2])),indent=2,allow_nan=False))
