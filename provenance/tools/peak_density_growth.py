@@ -9,25 +9,27 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from peak_seed_force_audit import read
 
 
-def snapshot(label, number, step):
-    path = Path(label, f"output_{number:05d}")
+def snapshot(label, number, step, level=14, root=None):
+    assert level in (13,14)
+    width = 2**(level-7)
+    path = Path(root or label, f"output_{number:05d}")
     info = dict(tuple(s.strip() for s in line.split("="))
                 for line in (path/f"info_{number:05d}.txt").read_text().splitlines() if line.count("=")==1)
     ob = float(info["omega_b"])
-    rho = np.full((128,)*3, np.nan)
+    rho = np.full((width,)*3, np.nan)
     with h5py.File(path/f"data_{number:05d}.h5") as f:
         attr = f["header"].attrs
         a, om = [float(np.asarray(attr[k]).item()) for k in ("aexp","omega_m")]
         np.testing.assert_allclose([float(info["aexp"]),ob,om],[a,.0493017,.315 if label=="l" else .0493017],rtol=1e-7)
         if label!="l":
             assert attr["nstep_coarse"].item()==attr["qumond_source_generation"].item()==step
-        g,u = f["amr/level_14"],f["hydro/level_14"]
-        parents = grid_parent_coordinates(np.column_stack([g[f"xg_{j}"][:] for j in (1,2,3)]),14)
+        g,u = f[f"amr/level_{level}"],f[f"hydro/level_{level}"]
+        parents = grid_parent_coordinates(np.column_stack([g[f"xg_{j}"][:] for j in (1,2,3)]),level)
         for start in range(0,len(parents),65536):
             sl = slice(start*8,(start+65536)*8)
             i = np.flatnonzero(g["son_flag"][sl]==0)
-            xyz = 2*parents[start+i//8]+CHILD_BITS[i%8]-(8224-64)
-            keep = np.all((xyz>=0)&(xyz<128),axis=1)
+            xyz = 2*parents[start+i//8]+CHILD_BITS[i%8]-(8160*width//128)
+            keep = np.all((xyz>=0)&(xyz<width),axis=1)
             if not keep.any():
                 continue
             i,pos = i[keep],tuple(xyz[keep].T)
@@ -52,7 +54,7 @@ def fit(x,y):
 def analyse(inputs, outputs):
     result = {}
     for count in (32,16,8):
-        w=128//count
+        w=len(inputs["q"])//count
         xyz=np.indices((count,)*3).reshape(3,-1).T
         basis=np.linalg.qr(np.column_stack((np.ones(len(xyz)),xyz-xyz.mean(0))),mode="reduced")[0]
         def project(x):
