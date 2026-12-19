@@ -1,5 +1,6 @@
 """Lagrangian coverage of the registered gas apertures at initial CDM displacement."""
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -68,7 +69,10 @@ def check(radius,meta,last,box,mask,origin,arrays,distance):
 
 meta=json.loads(Path("zoom/summary.json").read_text())
 last=max(map(int,meta["levels"]))
-assert meta["site"]=="l_PP" and last in (13,14)
+assert sys.argv[1:] in ([], ["q_PP"])
+assert meta["site"] == (sys.argv[1] if sys.argv[1:] else "l_PP") and last in (13,14)
+if meta["site"] == "q_PP":
+    assert last == 14 and meta["original_xyz"] == [244, 168, 81]
 box=256*float(np.fromfile("zoom/l/ics/level_008/ic_deltab","<f4",count=1,offset=16)[0])
 box*=float(np.fromfile("zoom/l/ics/level_008/ic_deltab","<f4",count=1,offset=44)[0])/100
 np.testing.assert_allclose(box,100.,rtol=1e-6)
