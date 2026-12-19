@@ -1,0 +1,2 @@
+z49 /gpfs/kjhan/RAR_QUMOND/runs/peak_qmpi_1791784/resume/effective.nml from 1791776 step 197 to 200. noutput=1 aout=1.1 tout=1e100 foutput=200 fbackup=1e9. One dump (~43 MiB), no backups. Budget 2 GiB free=152070178996224.
+case=lowz build=1791780
