@@ -390,6 +390,15 @@ ifeq ($(RAR_POPIII_Q_MPI),1)
   endif
   FFLAGS += -DRAR_POPIII_Q_MPI
 endif
+ifeq ($(RAR_POPIII_L_MPI),1)
+  ifneq ($(RAR_POPIII)$(HDF5)$(PHASE0_STELLAR_ENRICHMENT):$(NVAR),111:18)
+    $(error RAR_POPIII_L_MPI requires RAR_POPIII=1 HDF5=1 PHASE0_STELLAR_ENRICHMENT=1 NVAR=18)
+  endif
+  ifeq ($(RAR_POPIII_Q_MPI),1)
+    $(error Choose only one experimental primordial restart implementation)
+  endif
+  FFLAGS += -DRAR_POPIII_L_MPI
+endif
 ifeq ($(RADIOACTIVE),1)
   ifneq ($(PHASE0_STELLAR_ENRICHMENT),1)
     $(error RADIOACTIVE=1 requires PHASE0_STELLAR_ENRICHMENT=1)

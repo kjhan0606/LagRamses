@@ -509,6 +509,13 @@ contains
 #ifdef RAR_POPIII_Q_MPI
     ! Pin experimental restart admission separately from the yield table.
     values=[values,15d0,1d0]
+#elif defined(RAR_POPIII_L_MPI)
+    ! Separate native HDF5 admission from the composite and fresh-only builds.
+    values=[values,16d0,1d0,real(ncpu,stellar_dp),real(levelmin,stellar_dp),real(nlevelmax,stellar_dp), &
+         merge(1d0,0d0,rar_adaptive_birth),real(ivar_refine,stellar_dp),real(rar_birth_level,stellar_dp), &
+         rar_birth_cut,var_cut_refine,mass_cut_refine,merge(1d0,0d0,sink_AGN),eAGN_T,eAGN_K, &
+         merge(1d0,0d0,use_mond),merge(1d0,0d0,sink),merge(1d0,0d0,cosmo), &
+         merge(1d0,0d0,pic),merge(1d0,0d0,hydro),merge(1d0,0d0,poisson)]
 #endif
 #endif
   end subroutine phase0_source_identity
@@ -833,7 +840,7 @@ contains
 #ifdef RAR_POPIII
     logical :: primordial_allowed
 #endif
-#ifdef RAR_POPIII_Q_MPI
+#if defined(RAR_POPIII_Q_MPI) || defined(RAR_POPIII_L_MPI)
     real(stellar_dp) :: previous_code
     integer :: receiver_grid,receiver_owner
     integer :: audit_from
@@ -843,8 +850,10 @@ contains
 
     ierr = 0
     age_code = texp - tpp(ipart)
-#ifdef RAR_POPIII_Q_MPI
+#if defined(RAR_POPIII_Q_MPI) || defined(RAR_POPIII_L_MPI)
     previous_code=indtab(ipart)
+#endif
+#ifdef RAR_POPIII_Q_MPI
     if(nrestart/=0.and.lowz_table_floor_enabled)then
        if(.not.primordial_mpi_endpoint())then
           ierr=192
@@ -945,6 +954,10 @@ contains
              (ic_refmap_fixed.neqv.qh_regrid).and.(sink.eqv.qh_sink_sources).and.ncpu==1))
 #ifdef RAR_POPIII_Q_MPI
        if(.not.primordial_allowed)primordial_allowed=primordial_mpi_endpoint()
+#elif defined(RAR_POPIII_L_MPI)
+       if(nrestart>0)primordial_allowed=rar_lmpi_header_ok.and.rar_lmpi_source_ok.and. &
+            rar_adaptive_birth.and..not.ic_refmap_fixed.and..not.qh_evolve.and..not.use_mond.and. &
+            ncpu>1.and..not.lowz_table_floor_enabled.and.trim(informat)=='hdf5'
 #endif
        if(enable_snii.and.all(active_element).and..not.cr_enabled.and.primordial_allowed) &
             call p3_source(population%initial_mass,previous_age_gyr,age_gyr,source,population_ledger,source_ierr)
@@ -1438,7 +1451,7 @@ contains
     call get_environment_variable('RAR_STELLAR_COMMIT_LEDGER', accounting_switch, status=accounting_status)
     if (accounting_status == 0 .and. trim(accounting_switch) == '1') then
 !$omp critical(rar_stellar_commit_output)
-#ifdef RAR_POPIII_Q_MPI
+#if defined(RAR_POPIII_Q_MPI) || defined(RAR_POPIII_L_MPI)
        receiver_grid=IGRID_OF(target_cell)
        receiver_owner=cpu_map(father(receiver_grid))
        call get_environment_variable('RAR_RETURN_AUDIT_FROM',accounting_switch,status=accounting_status)

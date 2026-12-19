@@ -91,6 +91,11 @@ subroutine stellar_feedback_hdf5_identity(grp,writing)
           0_i8b,int(size(saved),i8b),status)
      call require_ok(status)
      call require_ok(merge(0,1,all(saved==values)))
+#ifdef RAR_POPIII_L_MPI
+     call require_ok(merge(0,1,rar_lmpi_header_ok))
+     rar_lmpi_source_ok=.true.
+     if(myid==1)write(*,*) 'RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1',ncpu,nstep_coarse
+#endif
      if(myid==1)write(*,*) 'STELLAR_SOURCE_RESTART_IDENTITY_PASS'
   endif
 contains

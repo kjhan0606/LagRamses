@@ -42,13 +42,14 @@ source source/provenance/tools/rar_uniform_cpu_build.sh
 args+=(MORTON128=1 PHASE0_STELLAR_ENRICHMENT=1 GITHASH="$rev" GITBRANCH=codex/rar-qumond-amr-history GITREPO=git@github.com:kjhan0606/LagRamses.git)
 case ${2:-standard} in
     standard) ;;
-    pop18|pop19|qmpi19)
+    pop18|pop19|qmpi19|lmpi18)
         # Use the exact table from the legacy ΛCDM binary, only in this private build.
         table=$base/builds/g434_sink_popiii_1772756/patch/lagRamses/rar_popiii_data.inc
         echo "e8c8a899a64f96af25f8a7d624a754f16f805d1244a1615b9a7fd1e4915ec641  $table" | sha256sum --strict --status -c -
         cp "$table" source/patch/lagRamses/
         args+=(RAR_POPIII=1 "NVAR=${2: -2}")
-        if [[ $2 != pop18 ]];then args+=(QUMOND_CHEB8=1);fi
+        if [[ $2 == *19 ]];then args+=(QUMOND_CHEB8=1);fi
+        if [[ $2 == lmpi18 ]];then args+=(RAR_POPIII_L_MPI=1);fi
         if [[ $2 == qmpi19 ]];then args+=(RAR_POPIII_Q_MPI=1);fi ;;
     *) exit 2 ;;
 esac
@@ -64,7 +65,11 @@ test -x "$exe"
 if [[ ${2:-standard} != standard ]];then
     grep ' -o stellar_ramses_runtime.o' make.log |grep -F -- '-DRAR_POPIII'|grep -F -- "-DNVAR=${2: -2} " >>commands.txt
     grep -aFq RAR_POPIII_V1 "$exe"
-    if [[ $2 == qmpi19 ]];then grep -aFq RAR_POPIII_ID_V1 "$exe";fi
+    if [[ $2 == lmpi18 ]];then
+        grep -aFq RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1 "$exe"
+        sha256sum source/patch/lagRamses/amr_parameters.jaehyun.f90 >>inputs.sha256
+    fi
+    if [[ $2 == qmpi19 || $2 == lmpi18 ]];then grep -aFq RAR_POPIII_ID_V1 "$exe";fi
 fi
 for f in morton_keys morton_hash morton_init qumond_composite qumond_native_partition restore_hdf5 umuscl.kjhan;do
     grep -F -- " -o $f.o" make.log |grep -F -- '-DMORTON128'|grep -F -- '-DQUADHILBERT' >> commands.txt

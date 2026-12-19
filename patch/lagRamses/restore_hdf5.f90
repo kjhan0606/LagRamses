@@ -218,6 +218,30 @@ subroutine restore_amr_hdf5()
      if(myid==1)write(*,*) 'ERROR: QUMOND restart mode does not match the HDF5 checkpoint'
      call hdf5_restart_abort
   endif
+#ifdef RAR_POPIII_L_MPI
+  ! Restrict this test build to native CDM+gas with unchanged Hilbert owners.
+  block
+    integer :: unit_marker, ios_marker
+    character(len=32) :: marker_text
+    rar_lmpi_header_ok=.false.
+    rar_lmpi_source_ok=.false.
+    if(.not.rar_adaptive_birth.or.qh_requested.or.use_mond.or.rar_composite_birth.or. &
+         .not.cosmo.or..not.pic.or..not.hydro.or..not.sink.or..not.poisson.or. &
+         ncpu<=1.or.ncpu_file/=ncpu.or.nlevelmax_header/=nlevelmax.or.nstep_coarse<=0.or. &
+         nstepmax<=nstep_coarse.or.nrestart<=0.or.omega_m<=omega_b)call hdf5_restart_abort
+    open(newunit=unit_marker,file='output_'//trim(nchar)//'/COMPLETE',status='old', &
+         action='read',iostat=ios_marker)
+    marker_text=''
+    if(ios_marker==0)then
+       read(unit_marker,'(A)',iostat=ios_marker)marker_text
+       close(unit_marker)
+    endif
+    if(ios_marker/=0.or.trim(marker_text)/=trim(nchar))then
+       if(myid==1)write(*,*) 'ERROR: missing or mismatched native primordial completion marker'
+       call hdf5_restart_abort
+    endif
+  end block
+#endif
   if(qh_requested)then
      inquire(file='output_'//trim(nchar)//'/COMPLETE',exist=checkpoint_complete)
      call hdf5_restore_header_int_checked(grp_id,'qumond_sync_schema',qh_schema)
@@ -301,6 +325,9 @@ subroutine restore_amr_hdf5()
   !=====================================================
   call get_environment_variable('RAR_HDF5_PRESERVE_HILBERT', preserve_env, status=hdf5_attr_status)
   preserve_hilbert = qh_checkpoint_restored.or.(hdf5_attr_status == 0 .and. trim(preserve_env) == '1')
+#ifdef RAR_POPIII_L_MPI
+  preserve_hilbert=.true.
+#endif
   if(preserve_hilbert) then
      if(ncpu_file /= ncpu .or. trim(ordering_file) /= 'hilbert' .or. &
           trim(ordering) /= 'hilbert' .or. bimond_twin_matter) then
@@ -308,6 +335,9 @@ subroutine restore_amr_hdf5()
         call hdf5_restart_abort
      end if
   end if
+#ifdef RAR_POPIII_L_MPI
+  rar_lmpi_header_ok=.true.
+#endif
   if(preserve_hilbert .or. ncpu_file /= ncpu .or. trim(ordering_file) /= trim(ordering)) then
      if(bimond_twin_matter)then
         if(myid==1)write(*,'(A)') 'ERROR: twin BIMOND restart requires unchanged MPI size and ordering'

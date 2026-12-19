@@ -685,6 +685,9 @@ module amr_parameters
   integer::ivar_refine=-1 ! Variable index for refinement
   ! Fixed support remains the default for the opt-in zoom birth selector.
   logical::rar_adaptive_birth=.false.
+#ifdef RAR_POPIII_L_MPI
+  logical::rar_lmpi_header_ok=.false.,rar_lmpi_source_ok=.false.
+#endif
   logical::rar_composite_birth=.false.
   ! Allow only tagged, massive gas cells to refine during cooling holdback.
   logical::rar_early_gas_refine=.false.
