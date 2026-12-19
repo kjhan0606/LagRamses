@@ -1,0 +1,3 @@
+LCDM q_PP restart with eight ranks, /gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_restart_1791636/{continuous,split}/effective.nml
+continuous noutput=2 aout=0.010080,0.010084 split noutput=1 aout=0.010084
+tout=1e100 foutput=fbackup=1e9 nstepmax=11, 3 dumps at 16-22 GiB each. No backup. Budget 80 GiB, available 158002703237120 bytes.

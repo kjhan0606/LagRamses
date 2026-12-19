@@ -1,0 +1,1 @@
+Read stellar metallicities, energy histories and source records only. No new dumps or backups.

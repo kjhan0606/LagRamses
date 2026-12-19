@@ -1,0 +1,18 @@
+{
+  "a": 0.02025365478161459,
+  "stars": 69,
+  "zero_metal": 69,
+  "max_birth_Z": 0.0,
+  "p3_intervals": 5255,
+  "stellar_commits": 5255,
+  "positive_p3_returns": 0,
+  "p3_mass_msun": 0.0,
+  "p3_energy_erg": 0.0,
+  "max_age_gyr": 0.002319083787998102,
+  "initial_star_mass": 0.00021057129417112653,
+  "final_star_mass": 0.00021057129417112653,
+  "final_gas_metal_mass": 0.0,
+  "mass_drift": 7.993605777301127e-15,
+  "residual": 9.891796405278044e-10,
+  "bytes": 44501332
+}

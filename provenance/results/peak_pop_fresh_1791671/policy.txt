@@ -1,0 +1,1 @@
+z49 /gpfs/kjhan/RAR_QUMOND/runs/peak_pop_fresh_1791671/fresh/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=160 fbackup=1e9. One 64 MiB dump. Zero backups. Budget 2 GiB free=156447455313920.

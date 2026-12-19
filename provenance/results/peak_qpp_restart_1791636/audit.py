@@ -1,0 +1,87 @@
+"""Check the q_PP restart at every saved epoch using the native and disk inventories."""
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+import h5py
+import numpy as np
+
+parent = json.loads(Path("../parent.json").read_text())
+start = {"continuous": 9, "split": 10}[sys.argv[1]]
+expected = {9: parent["epochs"][-1], 10: .010080, 11: .010084}
+log = Path("rank_0.log").read_text()
+for marker in ("HDF5: streaming restore with saved Hilbert ownership", "HDF5 AMR restore done.",
+               "HDF5 hydro restore done.", "HDF5 poisson restore done.", "HDF5 particle restore done.",
+               "FFTW3 CPU direct Poisson solver enabled", "FFT direct solve DONE",
+               "STELLAR_SOURCE_RESTART_IDENTITY_PASS", "RAR_SINK_TREE_APPEND_REBUILD_V1",
+               "RAR_FRW_CLOCK", "Run completed"):
+    assert marker in log, marker
+assert re.findall(r"RAR restored initial particle level\s+(\d+)", log) == ["14"]
+assert "RAR_QUMOND_PUBLICATION_V1" not in log and "RAR_EARLY_GAS_REFINE" not in log
+phases = ["before_agn", "after_agn", "before_stellar_transport", "after_stellar_transport",
+          "before_cooling", "after_cooling"]
+parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+", log)
+assert parts[1::2] == phases * (11-start) + phases[:2], parts[1::2]
+gas_errors = []
+epochs = {}
+for i, block in enumerate(parts[2::2]):
+    r = list(map(float, block.split()[:33]))
+    step = start + i//6
+    assert len(r)==33 and all(map(math.isfinite,r)) and r[0]==step and r[2]==18
+    assert r[22]==parent["total_cdm"] and not any(r[24:29]+r[30:])
+    assert math.isclose(r[23],parent["cdm_mass"],rel_tol=1.e-8)
+    gas_errors.append(abs(r[3]/parent["gas_mass"]-1))
+    assert gas_errors[-1]<1.e-5 and r[7]>0 and r[8]==0 and 0<r[20]<r[3]
+    np.testing.assert_allclose(np.array(r[9:11])/r[3],[.76,.24],rtol=1.e-5)
+    if i%6==0:
+        assert math.isclose(r[1],expected[step],rel_tol=1.e-10)
+        epochs[step] = dict(a=r[1],gas=r[3],tagged=r[20],leaves=int(r[21]),cdm=int(r[22]))
+calls = re.findall(r"\[RAR_COOLING_LEVEL\] level=\s*(\d+) step=\s*(\d+).*?nonfinite_cells=\s*(\d+)",log)
+assert {int(s) for lev,s,n in calls if lev=="8"} == set(range(start,11)) and not any(int(n) for l,s,n in calls)
+restored = [float(x) for x in log.split("RAR_BIRTH_TRACER_RESTORED_V1")[1].split()[:3]]
+for step, record in epochs.items():
+    num = f"{step-8:05d}"
+    path = Path("output_"+num)/f"data_{num}.h5"
+    assert (path.parent/"COMPLETE").read_text().strip()==num
+    assert path.is_symlink() == (step==start)
+    with h5py.File(path) as f:
+        h = f["header"].attrs
+        assert h["nstep_coarse"].item()==step and h["ncpu"].item()==8
+        assert h["nlevelmax"].item()==15 and "rar_early_gas_level" not in h
+        assert math.isclose(h["aexp"].item(),record["a"],rel_tol=1.e-10)
+        assert math.isclose(h["mass_sph"].item(),h["omega_b"].item()/h["omega_m"].item()/8**14,rel_tol=1.e-7)
+        masses = f["particles/mass"]
+        assert masses.shape==(parent["total_cdm"],)
+        total = 0.
+        for pos in range(0,len(masses),524288):
+            m = masses[pos:pos+524288]
+            assert np.all(np.isfinite(m)&(m>0))
+            total += m.sum(dtype=float)
+        np.testing.assert_allclose(total,parent["cdm_mass"],rtol=1.e-7)
+        record.update(cdm_mass=total,bytes=path.stat().st_size)
+        if step==start:
+            total,lo,hi = 0.,np.inf,-np.inf
+            for lev in range(8,16):
+                name = f"level_{lev}"
+                if name not in f["hydro"]:
+                    continue
+                group=f["hydro"][name]
+                flags=f["amr"][name]["son_flag"]
+                for pos in range(0,len(flags),524288):
+                    sl=slice(pos,pos+524288)
+                    leaf=flags[sl]==0
+                    if not leaf.any():
+                        continue
+                    gas=group["uold_1"][sl][leaf]
+                    tagged=group["uold_18"][sl][leaf]
+                    assert (gas>0).all() and np.isfinite(gas).all() and np.isfinite(tagged).all()
+                    frac=tagged/gas
+                    lo=min(lo,frac.min())
+                    hi=max(hi,frac.max())
+                    total+=tagged.sum(dtype=float)/8**lev
+            np.testing.assert_allclose(restored,[total,lo,hi],rtol=1.e-8,atol=1.e-12)
+            record.update(native_restore=restored,disk=[total,lo,hi])
+print(json.dumps(dict(epochs=epochs,initial_level=14,cooling_calls=len(calls),
+                      max_gas_mass_drift=max(gas_errors)),indent=2,allow_nan=False))

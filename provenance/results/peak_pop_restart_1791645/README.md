@@ -4,7 +4,8 @@ Grammar 1791645 ran the 19-field binary from [1791623](../peak_qpp_pop_1791622/)
 with four MPI ranks. All three snapshots contain exactly the stored
 stellar source record from the q_PP ΛCDM snapshot of
 [1790530](../peak_qpp_identity_1791627/). The driver at 06f346ae
-also checked the source mode (127), the initial target tracers,
+also checked the source mode (127), the range and variation of the
+target tracers in the three saved states,
 the minimum birth level (7), the early gas refinement level and
 fraction (7 and 0.5), and the prescribed source width (two L7 cells).
 
