@@ -1,4 +1,4 @@
-"""Compare fixed-volume gas contrast with its own initial pattern in the l_PP zoom."""
+"""Compare fixed-volume gas contrast with its own initial pattern at a zoom site."""
 import json
 from pathlib import Path
 import sys
@@ -9,9 +9,14 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from peak_seed_force_audit import read
 
 
-def snapshot(label, number, step, level=14, root=None):
+def snapshot(label, number, step, level=14, root=None, centre=(8224,8224,8224)):
     assert level in (13,14)
     width = 2**(level-7)
+    # Centre is a mesh vertex in L14 coordinates, even for an L13 read.
+    centre = np.asarray(centre)
+    assert centre.shape==(3,) and np.issubdtype(centre.dtype,np.integer)
+    assert np.all(centre % (2**(14-level))==0)
+    first = centre//(2**(14-level))-width//2
     path = Path(root or label, f"output_{number:05d}")
     info = dict(tuple(s.strip() for s in line.split("="))
                 for line in (path/f"info_{number:05d}.txt").read_text().splitlines() if line.count("=")==1)
@@ -28,7 +33,7 @@ def snapshot(label, number, step, level=14, root=None):
         for start in range(0,len(parents),65536):
             sl = slice(start*8,(start+65536)*8)
             i = np.flatnonzero(g["son_flag"][sl]==0)
-            xyz = 2*parents[start+i//8]+CHILD_BITS[i%8]-(8160*width//128)
+            xyz = 2*parents[start+i//8]+CHILD_BITS[i%8]-first
             keep = np.all((xyz>=0)&(xyz<width),axis=1)
             if not keep.any():
                 continue

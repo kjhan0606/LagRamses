@@ -18,7 +18,7 @@ assert outer < 16
 norm = np.linalg.norm
 
 
-def read(model, root="."):
+def read(model, root=".", centre=(8224,8224,8224)):
     path = Path(root, model, "ic14/ic_deltab")
     with path.open("rb") as f:
         marker, nx, ny, nz, cell, x, y, z, ai, om, ol, hub, ob, end = struct.unpack("<4i9fi", f.read(56))
@@ -28,7 +28,9 @@ def read(model, root="."):
                                rtol=1e-6)
     offset = np.array([x,y,z])/cell
     np.testing.assert_allclose(offset, offset.round(), atol=.002, rtol=0)
-    start = 8224-offset.round().astype(int)
+    centre = np.asarray(centre)
+    assert centre.shape==(3,) and np.issubdtype(centre.dtype,np.integer)
+    start = centre-offset.round().astype(int)
     assert np.all(start>=64) and np.all(start+64 <= [nx,ny,nz])
     planes = np.memmap(path, mode="r", dtype="<f4", offset=56, shape=(nz, nx*ny+2))
     assert np.all(planes[:, [0,-1]].view("<i4") == nx*ny*4)
