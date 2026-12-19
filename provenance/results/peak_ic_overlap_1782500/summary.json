@@ -1,0 +1,298 @@
+[
+  {
+    "field": "contrast",
+    "blocks": 32768,
+    "comoving_kpc_h": 24.4140625,
+    "L14": {
+      "k": 3277,
+      "shared": 111,
+      "fraction": 0.03387244430881904,
+      "pearson": -0.2866637558736783,
+      "rms_ratio": 0.0002194925397148645,
+      "same_sign": 0.817230224609375
+    },
+    "L13": {
+      "k": 3277,
+      "shared": 111,
+      "fraction": 0.03387244430881904,
+      "pearson": -0.2866637563763126,
+      "rms_ratio": 0.00021949254076596508,
+      "same_sign": 0.817230224609375
+    },
+    "q_resolution": {
+      "k": 3277,
+      "shared": 3277,
+      "fraction": 1.0,
+      "pearson": 0.9999999999999113,
+      "rms_ratio": 0.9999999951635763,
+      "same_sign": 1.0
+    },
+    "l_resolution": {
+      "k": 3277,
+      "shared": 3277,
+      "fraction": 1.0,
+      "pearson": 1.0,
+      "rms_ratio": 0.9999999999523522,
+      "same_sign": 1.0
+    }
+  },
+  {
+    "field": "convergence",
+    "blocks": 32768,
+    "comoving_kpc_h": 24.4140625,
+    "L14": {
+      "k": 3277,
+      "shared": 111,
+      "fraction": 0.03387244430881904,
+      "pearson": -0.2920206911903301,
+      "rms_ratio": 6.785823337099667e-05,
+      "same_sign": 0.82171630859375
+    },
+    "L13": {
+      "k": 3277,
+      "shared": 102,
+      "fraction": 0.03112602990540128,
+      "pearson": -0.30341041938476654,
+      "rms_ratio": 7.05139257479726e-05,
+      "same_sign": 0.831451416015625
+    },
+    "q_resolution": {
+      "k": 3277,
+      "shared": 3275,
+      "fraction": 0.9993896856881294,
+      "pearson": 0.9999998540609609,
+      "rms_ratio": 0.9999980521723737,
+      "same_sign": 1.0
+    },
+    "l_resolution": {
+      "k": 3277,
+      "shared": 3094,
+      "fraction": 0.9441562404638388,
+      "pearson": 0.9971825260198115,
+      "rms_ratio": 1.0391338662397058,
+      "same_sign": 0.983306884765625
+    }
+  },
+  {
+    "field": "contrast",
+    "blocks": 4096,
+    "comoving_kpc_h": 48.828125,
+    "L14": {
+      "k": 410,
+      "shared": 11,
+      "fraction": 0.026829268292682926,
+      "pearson": -0.3445318562902059,
+      "rms_ratio": 0.00026360594974584727,
+      "same_sign": 0.861083984375
+    },
+    "L13": {
+      "k": 410,
+      "shared": 11,
+      "fraction": 0.026829268292682926,
+      "pearson": -0.3445318577811745,
+      "rms_ratio": 0.00026360595098499614,
+      "same_sign": 0.861083984375
+    },
+    "q_resolution": {
+      "k": 410,
+      "shared": 410,
+      "fraction": 1.0,
+      "pearson": 0.9999999999999888,
+      "rms_ratio": 0.9999999951886991,
+      "same_sign": 1.0
+    },
+    "l_resolution": {
+      "k": 410,
+      "shared": 410,
+      "fraction": 1.0,
+      "pearson": 0.9999999999999998,
+      "rms_ratio": 0.9999999998894612,
+      "same_sign": 1.0
+    }
+  },
+  {
+    "field": "convergence",
+    "blocks": 4096,
+    "comoving_kpc_h": 48.828125,
+    "L14": {
+      "k": 410,
+      "shared": 11,
+      "fraction": 0.026829268292682926,
+      "pearson": -0.3466299202251183,
+      "rms_ratio": 8.049640030685943e-05,
+      "same_sign": 0.861572265625
+    },
+    "L13": {
+      "k": 410,
+      "shared": 10,
+      "fraction": 0.024390243902439025,
+      "pearson": -0.3514913444232166,
+      "rms_ratio": 8.165347254270474e-05,
+      "same_sign": 0.86474609375
+    },
+    "q_resolution": {
+      "k": 410,
+      "shared": 410,
+      "fraction": 1.0,
+      "pearson": 0.9999999906483368,
+      "rms_ratio": 0.999999005124684,
+      "same_sign": 1.0
+    },
+    "l_resolution": {
+      "k": 410,
+      "shared": 402,
+      "fraction": 0.9804878048780488,
+      "pearson": 0.9995607622331372,
+      "rms_ratio": 1.0143732017383444,
+      "same_sign": 0.995361328125
+    }
+  },
+  {
+    "field": "contrast",
+    "blocks": 512,
+    "comoving_kpc_h": 97.65625,
+    "L14": {
+      "k": 51,
+      "shared": 1,
+      "fraction": 0.0196078431372549,
+      "pearson": -0.4297727531053624,
+      "rms_ratio": 0.00033055701432772205,
+      "same_sign": 0.90625
+    },
+    "L13": {
+      "k": 51,
+      "shared": 1,
+      "fraction": 0.0196078431372549,
+      "pearson": -0.42977275518405944,
+      "rms_ratio": 0.0003305570160922801,
+      "same_sign": 0.90625
+    },
+    "q_resolution": {
+      "k": 51,
+      "shared": 51,
+      "fraction": 1.0,
+      "pearson": 0.999999999999998,
+      "rms_ratio": 0.9999999946596183,
+      "same_sign": 1.0
+    },
+    "l_resolution": {
+      "k": 51,
+      "shared": 51,
+      "fraction": 1.0,
+      "pearson": 1.0,
+      "rms_ratio": 0.9999999999977537,
+      "same_sign": 1.0
+    }
+  },
+  {
+    "field": "convergence",
+    "blocks": 512,
+    "comoving_kpc_h": 97.65625,
+    "L14": {
+      "k": 51,
+      "shared": 1,
+      "fraction": 0.0196078431372549,
+      "pearson": -0.4306690292545854,
+      "rms_ratio": 0.0001005320469174191,
+      "same_sign": 0.904296875
+    },
+    "L13": {
+      "k": 51,
+      "shared": 1,
+      "fraction": 0.0196078431372549,
+      "pearson": -0.432720907253258,
+      "rms_ratio": 0.00010101723768388248,
+      "same_sign": 0.904296875
+    },
+    "q_resolution": {
+      "k": 51,
+      "shared": 51,
+      "fraction": 1.0,
+      "pearson": 0.9999999994438944,
+      "rms_ratio": 0.9999997716384067,
+      "same_sign": 1.0
+    },
+    "l_resolution": {
+      "k": 51,
+      "shared": 51,
+      "fraction": 1.0,
+      "pearson": 0.9999327755294861,
+      "rms_ratio": 1.0048260003937306,
+      "same_sign": 1.0
+    }
+  },
+  {
+    "field": "contrast",
+    "blocks": 64,
+    "comoving_kpc_h": 195.3125,
+    "L14": {
+      "k": 6,
+      "shared": 0,
+      "fraction": 0.0,
+      "pearson": -0.5542285753470327,
+      "rms_ratio": 0.0004265345566101993,
+      "same_sign": 0.96875
+    },
+    "L13": {
+      "k": 6,
+      "shared": 0,
+      "fraction": 0.0,
+      "pearson": -0.5542285787210086,
+      "rms_ratio": 0.00042653455896897414,
+      "same_sign": 0.96875
+    },
+    "q_resolution": {
+      "k": 6,
+      "shared": 6,
+      "fraction": 1.0,
+      "pearson": 0.9999999999999999,
+      "rms_ratio": 0.9999999946301211,
+      "same_sign": 1.0
+    },
+    "l_resolution": {
+      "k": 6,
+      "shared": 6,
+      "fraction": 1.0,
+      "pearson": 0.9999999999999998,
+      "rms_ratio": 1.0000000001602118,
+      "same_sign": 1.0
+    }
+  },
+  {
+    "field": "convergence",
+    "blocks": 64,
+    "comoving_kpc_h": 195.3125,
+    "L14": {
+      "k": 6,
+      "shared": 0,
+      "fraction": 0.0,
+      "pearson": -0.5546509173181049,
+      "rms_ratio": 0.0001295399221626964,
+      "same_sign": 0.96875
+    },
+    "L13": {
+      "k": 6,
+      "shared": 0,
+      "fraction": 0.0,
+      "pearson": -0.5556684296025255,
+      "rms_ratio": 0.00012975695293686572,
+      "same_sign": 0.96875
+    },
+    "q_resolution": {
+      "k": 6,
+      "shared": 6,
+      "fraction": 1.0,
+      "pearson": 0.9999999999575969,
+      "rms_ratio": 0.9999999163512218,
+      "same_sign": 1.0
+    },
+    "l_resolution": {
+      "k": 6,
+      "shared": 6,
+      "fraction": 1.0,
+      "pearson": 0.9999922615698688,
+      "rms_ratio": 1.0016753130350518,
+      "same_sign": 1.0
+    }
+  }
+]
