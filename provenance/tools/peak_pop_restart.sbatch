@@ -15,7 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_pop_restart.sbatch")
-build=$base/builds/peak_morton_1791623
+build=$base/builds/peak_morton_1791685
 prior=$base/runs/peak_dual_restart_1776598
 root=$base/runs/peak_pop_restart_$SLURM_JOB_ID
 cd "$root"
@@ -36,7 +36,7 @@ cmp "$prior/inputs.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_d
 (cd "$prior";grep -Fxq DUAL_BIRTH_RESTART_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256)
 (cd "$build";grep -Fxq WIDE_BUILD_VERIFIED COMPLETE;grep -Fxq QUMOND_CHEB8=1 build_options.txt
  grep -Fxq RAR_POPIII=1 build_options.txt;grep -Fxq NVAR=19 build_options.txt
- cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_qpp_pop_1791622/1791623_artifacts.sha256")
+ cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_energy_build_1791684/1791685_artifacts.sha256")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 ln -s "$prior"/{ssp,ic3,ic4,ic5} .
 cp "$build/source/bin/ramses_final3d" .

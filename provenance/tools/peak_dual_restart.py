@@ -50,6 +50,11 @@ with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
     results=[check(s,k) for s,k in ((c,half),(a,2*half),(b,2*half))]
     if dense:
         import hashlib
+        for s, step in ((c,half),(a,2*half),(b,2*half)):
+            assert attr(s["header"],"qumond_previous_step")==step-1
+        for key in ("aexp_old","epot_tot_old","epot_tot_int","const","mass_tot_0"):
+            left, right = (attr(s["header"],key) for s in (a,b))
+            assert np.isfinite([left,right]).all() and left==right, (key,left,right)
         for s in (c,a,b):
             record=s["particles/stellar_source_model_values"][:]
             assert hashlib.sha256(record.astype("<f8").tobytes()).hexdigest()==json.loads(
@@ -86,6 +91,10 @@ with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
             continue
         if x.dtype.kind in "iu": np.testing.assert_array_equal(x,y)
         else: errors["sink_"+key]=error(x,y)
-    print(json.dumps(dict(steps=results,relative_errors=errors),indent=2,allow_nan=False),flush=True)
+    report=dict(steps=results,relative_errors=errors)
+    if dense:
+        report["endpoint_history"]={key:attr(a["header"],key) for key in
+                                     ("aexp_old","epot_tot_old","epot_tot_int","const","mass_tot_0")}
+    print(json.dumps(report,indent=2,allow_nan=False),flush=True)
     for key,val in errors.items():
         assert val <= (1e-6 if key in ("phi","f_1","f_2","f_3") else 5e-8),(key,val)
