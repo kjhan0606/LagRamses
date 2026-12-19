@@ -12,5 +12,5 @@ sed -e "s/^ levelmax=10$/ levelmax=10\n nlevel_collapse=$n/" \
     -e 's/^ rar_birth_level=5$/ rar_birth_level=7/' \
     -e 's/^ m_refine=60.,7.02,8\*1.d9$/ m_refine=60.,7.02,8.,8.,6*1.d9\n q_refine_holdback=.true./' \
     -e 's/^ r_gal=4000\.$/ r_gal=800./' -e 's/^ nsinkmax=8$/ nsinkmax=16/' \
-    -e '/^ riemann=.llf.$/i\ slope_type=1' \
+    -e '/^ riemann=.llf.$/i\ slope_type=9' \
     -e '/^ abort_on_mg_nonconvergence=/a\ maxiter_fine=100'
