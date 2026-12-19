@@ -1,0 +1,1 @@
+z49 controlled cooling replay /gpfs/kjhan/RAR_QUMOND/runs/peak_wind_cooling_1791850/run/effective.nml 200 steps noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No snapshots or backups. Budget 2 GiB free=150510602551296.
