@@ -1,0 +1,66 @@
+{
+  "40": {
+    "partitions": {
+      "different": {
+        "volume": 0.0001220703125,
+        "gas_fraction": 0.00010688509007054995,
+        "norm_fraction": 0.7059161620993141,
+        "force_difference": 0.11440182664308819
+      },
+      "neighbour": {
+        "volume": 0.00051116943359375,
+        "gas_fraction": 0.00044759370081777456,
+        "norm_fraction": 0.28730237297897177,
+        "force_difference": 0.03890036527024679
+      },
+      "other": {
+        "volume": 0.9993667602539062,
+        "gas_fraction": 0.9994455212091116,
+        "norm_fraction": 0.006781464921713976,
+        "force_difference": 0.0004630798208691864
+      }
+    },
+    "transitions": {
+      "6 to 5": {
+        "volume": 0.0001220703125,
+        "norm_fraction": 0.7059161620993141
+      }
+    },
+    "rms_amplitude_change": -6.656698139240191e-05,
+    "vector_difference": 0.005601785329179642
+  },
+  "80": {
+    "partitions": {
+      "different": {
+        "volume": 0.000396728515625,
+        "gas_fraction": 0.00034740850133293784,
+        "norm_fraction": 0.7359929826521594,
+        "force_difference": 0.14318892345457931
+      },
+      "neighbour": {
+        "volume": 0.0014495849609375,
+        "gas_fraction": 0.0012694457357359155,
+        "norm_fraction": 0.25636018326823073,
+        "force_difference": 0.04751427002403063
+      },
+      "other": {
+        "volume": 0.9981536865234375,
+        "gas_fraction": 0.9983831457629312,
+        "norm_fraction": 0.007646834079609884,
+        "force_difference": 0.0012538299482209006
+      }
+    },
+    "transitions": {
+      "5 to 6": {
+        "volume": 0.0003662109375,
+        "norm_fraction": 0.7034157040204055
+      },
+      "6 to 5": {
+        "volume": 3.0517578125e-05,
+        "norm_fraction": 0.03257727863175381
+      }
+    },
+    "rms_amplitude_change": -9.484888195609997e-05,
+    "vector_difference": 0.014122980982746468
+  }
+}

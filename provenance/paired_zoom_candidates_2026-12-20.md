@@ -513,9 +513,19 @@ gas concentrations and an early test of the code.
 
 The [longer interval](results/peak_birth_release_1791350/) at the same
 star formation thresholds failed on L7 at index 4. Eight cells had
-negative internal energy. Only the 0.01 interval has completed the
-full 0.4 span on both meshes at these thresholds. This does not
-justify a global time step change in the active early zooms.
+negative internal energy. The [time resolution experiment](results/peak_birth_fields_1791367/)
+completed the 0.4 span with intervals of 0.01, 0.005 and 0.0025 on
+both meshes. The control showed smaller changes in the acceleration
+field as the step decreased. The runs with stars did not show the
+same trend. They produced 57, 59 and 69 star particles. These tests
+do not justify a global time step change in the active early zooms.
+
+The [spatial comparison](results/peak_birth_map_1791373/) attributes
+over 99 per cent of the squared acceleration difference in each pair
+to regions that changed between L5 and L6 and their immediate face
+neighbours. The global rms amplitude can conceal this effect. For
+later rotation curves, compare force vectors and local AMR coverage
+in each ring before interpreting the dependence on gravity.
 
 For a paired zoom, both c457998a and e50c782e read nlevel_collapse
 in AMR_PARAMS and apply the same cooling restriction in
