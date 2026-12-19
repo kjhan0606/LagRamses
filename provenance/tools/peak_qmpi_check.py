@@ -122,10 +122,16 @@ def budget(mode,start,end,updates):
     # Global subtraction of two nearly equal, volume-weighted totals.
     scale=np.maximum(abs(after[:,3:22]),abs(before[:,3:22]))
     limit=2.e-12*scale+1.e-8*abs(predicted)+1.e-21
-    assert np.all(abs(actual-predicted)<=limit), np.max(abs(actual-predicted)/limit,axis=0)
+    ratios=abs(actual-predicted)/limit
+    failures=[dict(step=int(j+start),field=int(k+1),before=before[j,k+3],after=after[j,k+3],
+                   measured=actual[j,k],predicted=predicted[j,k],limit=limit[j,k],ratio=ratios[j,k])
+              for j,k in zip(*np.where(ratios>1))]
+    if not lookup_min:
+        assert not failures,failures
     np.testing.assert_allclose(before[:,26]-after[:,26],predicted[:,0],rtol=1.e-8,atol=1.e-17)
     assert np.sum(predicted[:,4])>0
     return dict(max_drift=drift,max_gas_discrepancy=np.max(abs(actual-predicted),axis=0).tolist(),
+                inventory_failures=failures,inventory_pass=not failures,
                 total_energy_deposited_code=predicted[:,4].sum(),
                 total_energy_measured_code=actual[:,4].sum())
 
@@ -254,4 +260,6 @@ if lookup_min:
                   enriched_continuous=enriched(whole),enriched_resumed=enriched(repeat,"resume"))
     result["enriched_element_relative_pass"]=all(
         not event["element_failures"] for event in enriched(whole)+enriched(repeat,"resume"))
+result["conservation_pass"]=bool(result.get("enriched_element_relative_pass",True) and
+    result["continuous_budget"]["inventory_pass"] and result["restart_budget"]["inventory_pass"])
 print(json.dumps(result,indent=2,allow_nan=False))

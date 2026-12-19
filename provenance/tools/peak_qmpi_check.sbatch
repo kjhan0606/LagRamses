@@ -44,4 +44,9 @@ if grep -q '^case=lowz ' "$src/policy.txt"; then mode=--lowz-mpi; fi
 "$py" -IsB ledger.py >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch *.py fields.json summary.json revision.txt inputs.sha256 >artifacts.sha256
-echo QUMOND_MPI_POP_MEASURED >COMPLETE
+if grep -q '"conservation_pass": false' summary.json;then
+    echo QUMOND_MPI_POP_MEASURED_CONSERVATION_FAILED >COMPLETE
+else
+    grep -q '"conservation_pass": true' summary.json
+    echo QUMOND_MPI_POP_MEASURED >COMPLETE
+fi
