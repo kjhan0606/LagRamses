@@ -73,3 +73,13 @@ original LCDM chain. Neither the new checkpoint nor the actual resumed
 trajectory exists at the time of this record. The continuation and
 its two-output warning path have been tested on archived data and
 synthetic cases, not on a live warned run.
+
+## Read the verified epoch after recovery (20 December)
+
+Grammar 1791876 depends on `afterok:1781297`. It independently reads
+the step and scale factor from the final verified output, including
+when a warning produced an earlier dump. The script distinguishes a
+segment from the target. A skipped or incomplete audit yields a hold.
+The job neither changes the original dependencies nor starts LCDM.
+[An archived pair](results/g434_verified_epoch_1791873/) passed the
+snapshot checks but the LCDM trajectory failed before cooling.

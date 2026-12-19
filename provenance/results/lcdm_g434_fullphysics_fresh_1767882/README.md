@@ -1,5 +1,10 @@
 # Group 434 from the LCDM initial conditions to z = 65.5823
 
+**Thermal check failed.** [Grammar 1791873](../g434_verified_epoch_1791873/)
+found negative internal energy at L8 before cooling despite positive
+values at the saved endpoint. The checks below cover the original
+output, solver and particle tree only.
+
 Grammar 1767882 ran the preflight 1767663 executable (14dd979a)
 with runner 6fd84f73. This is a fresh start from z = 99. The HDF5
 output at step 16 has a = 0.015019007540725313 and 24,817,378,472

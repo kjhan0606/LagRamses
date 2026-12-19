@@ -1,0 +1,12 @@
+{
+  "file": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765639/output_00005/data_00005.h5",
+  "sha256": "09d5c4d099aef63ef7c408f7e43adb5a8ad17491ca96f5dcf4202f80defddff0",
+  "step": 195,
+  "aexp": 0.015019007540725183,
+  "redshift": 65.58229562029474,
+  "target_reached": false,
+  "lcdm_launch_allowed": false,
+  "restriction": "Group 434 pilot only. LCDM 1767882 failed the pre-cooling check.",
+  "status": "historical_control",
+  "rejected_selection_cases": 7
+}

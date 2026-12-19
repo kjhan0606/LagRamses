@@ -1,5 +1,9 @@
 # Matched gas fields in Group 434 at z = 65.5823
 
+**Use only for numerical diagnostics.** [The later check](../g434_verified_epoch_1791873/)
+found 78 reports of negative internal energy before cooling in LCDM
+1767882. The log cannot establish how this affected the mask.
+
 Grammar 1767891 compared LCDM 1767882 with QUMOND 1765639. Their
 scale factors are 0.015019007540725313 and 0.015019007540725183.
 The region comprises the same 15,116 initial parent cells in both runs.
