@@ -895,3 +895,19 @@ single-step responses at fixed mass. They leave the cumulative
 response in a resolved galaxy open. Prioritize the matched zooms
 and repeat the measurement where wind ejecta mix with much less
 gas. The result supplies no calibration of the primordial transition.
+
+## Native ΛCDM stellar returns with a loaded black hole
+
+The [eight-rank experiment](results/peak_l_p3_audit_1791961/) verified
+individual primordial mass and energy transfers with and without AGN
+heating. The common state before the first positive AGN event had 75
+stars. At that time the heated gas received 7.71e57 erg and the control
+received zero. The time steps differed after this event. Both fresh
+runs used the Population III build from 1791684 on the same small
+synthetic box. Their 4752 element records passed the local checks.
+
+The native ΛCDM source still rejects a primordial return after restart.
+Before using this path in a galaxy zoom, compare a continuous evolution
+with a restart through active ejection. Verify the stellar model and
+age progress by ID and compare at one expansion factor. The QUMOND
+checkpoint tests cannot establish those properties for ΛCDM.

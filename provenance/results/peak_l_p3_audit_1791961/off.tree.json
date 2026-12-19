@@ -1,0 +1,383 @@
+{
+  "records": [
+    {
+      "sequence": 1,
+      "stage": "after",
+      "count": 3069,
+      "fingerprint": [
+        2076674221,
+        1119356367
+      ],
+      "minimum_rank_count": 213,
+      "maximum_rank_count": 657,
+      "categories": {
+        "cdm": 960,
+        "star": 0,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.843486675482037,
+      "momentum": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "periodic_position_moment": [
+        0.42174333805352254,
+        0.42174333805352254,
+        0.4217433380535225
+      ],
+      "domain_mismatch_details": []
+    },
+    {
+      "sequence": 1,
+      "stage": "before",
+      "count": 3069,
+      "fingerprint": [
+        2076674221,
+        1119356367
+      ],
+      "minimum_rank_count": 120,
+      "maximum_rank_count": 2229,
+      "categories": {
+        "cdm": 960,
+        "star": 0,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8434866754820373,
+      "momentum": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "periodic_position_moment": [
+        0.4217433380535233,
+        0.42174333805352354,
+        0.42174333805352315
+      ]
+    },
+    {
+      "sequence": 2,
+      "stage": "after",
+      "count": 3107,
+      "fingerprint": [
+        1711392189,
+        39582021
+      ],
+      "minimum_rank_count": 213,
+      "maximum_rank_count": 668,
+      "categories": {
+        "cdm": 960,
+        "star": 38,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8436318782826151,
+      "momentum": [
+        2.254391662250865e-07,
+        2.3075761826841783e-07,
+        2.296774526830624e-07
+      ],
+      "periodic_position_moment": [
+        0.4218124033097762,
+        0.4218336622811424,
+        0.42182172126135803
+      ],
+      "domain_mismatch_details": []
+    },
+    {
+      "sequence": 2,
+      "stage": "before",
+      "count": 3107,
+      "fingerprint": [
+        1711392189,
+        39582021
+      ],
+      "minimum_rank_count": 120,
+      "maximum_rank_count": 2240,
+      "categories": {
+        "cdm": 960,
+        "star": 38,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8436318782826154,
+      "momentum": [
+        2.254391662250867e-07,
+        2.3075761826841778e-07,
+        2.296774526830625e-07
+      ],
+      "periodic_position_moment": [
+        0.4218124033097763,
+        0.42183366228114105,
+        0.4218217212613567
+      ]
+    },
+    {
+      "sequence": 3,
+      "stage": "after",
+      "count": 3144,
+      "fingerprint": [
+        334445824,
+        1713380884
+      ],
+      "minimum_rank_count": 224,
+      "maximum_rank_count": 668,
+      "categories": {
+        "cdm": 960,
+        "star": 75,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8436985757109098,
+      "momentum": [
+        2.2605717911342114e-07,
+        2.3338325164837712e-07,
+        2.2938238009924527e-07
+      ],
+      "periodic_position_moment": [
+        0.421852642414072,
+        0.4218402963555829,
+        0.42184499805309833
+      ],
+      "domain_mismatch_details": []
+    },
+    {
+      "sequence": 3,
+      "stage": "before",
+      "count": 3144,
+      "fingerprint": [
+        334445824,
+        1713380884
+      ],
+      "minimum_rank_count": 127,
+      "maximum_rank_count": 2240,
+      "categories": {
+        "cdm": 960,
+        "star": 75,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8436985757109102,
+      "momentum": [
+        2.2605717911342368e-07,
+        2.3338325164832207e-07,
+        2.293823800993609e-07
+      ],
+      "periodic_position_moment": [
+        0.4218526424140735,
+        0.42184029635558323,
+        0.42184499805309794
+      ]
+    },
+    {
+      "sequence": 4,
+      "stage": "after",
+      "count": 3184,
+      "fingerprint": [
+        577666370,
+        1585936141
+      ],
+      "minimum_rank_count": 224,
+      "maximum_rank_count": 680,
+      "categories": {
+        "cdm": 960,
+        "star": 115,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8437358192295535,
+      "momentum": [
+        2.210550767991421e-07,
+        2.3497493189246069e-07,
+        2.2854353593956544e-07
+      ],
+      "periodic_position_moment": [
+        0.42186465063765016,
+        0.42188420600503046,
+        0.4218738977974361
+      ],
+      "domain_mismatch_details": []
+    },
+    {
+      "sequence": 4,
+      "stage": "before",
+      "count": 3184,
+      "fingerprint": [
+        577666370,
+        1585936141
+      ],
+      "minimum_rank_count": 128,
+      "maximum_rank_count": 2252,
+      "categories": {
+        "cdm": 960,
+        "star": 115,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8437358192295539,
+      "momentum": [
+        2.21055076799126e-07,
+        2.3497493189245942e-07,
+        2.285435359398348e-07
+      ],
+      "periodic_position_moment": [
+        0.4218646506376492,
+        0.4218842060050298,
+        0.42187389779743745
+      ]
+    },
+    {
+      "sequence": 5,
+      "stage": "after",
+      "count": 3218,
+      "fingerprint": [
+        1119329990,
+        235995042
+      ],
+      "minimum_rank_count": 235,
+      "maximum_rank_count": 680,
+      "categories": {
+        "cdm": 960,
+        "star": 149,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8437944328824808,
+      "momentum": [
+        2.188598948823874e-07,
+        2.3053118880115024e-07,
+        2.2653417103717103e-07
+      ],
+      "periodic_position_moment": [
+        0.42189822873716615,
+        0.4218930239576519,
+        0.4218967392359166
+      ],
+      "domain_mismatch_details": []
+    },
+    {
+      "sequence": 5,
+      "stage": "before",
+      "count": 3218,
+      "fingerprint": [
+        1119329990,
+        235995042
+      ],
+      "minimum_rank_count": 133,
+      "maximum_rank_count": 2252,
+      "categories": {
+        "cdm": 960,
+        "star": 149,
+        "sink_cloud": 2109
+      },
+      "placement": {
+        "below_levelmin": 0,
+        "remote_list": 0,
+        "outside_grid": 0,
+        "refined_cell": 0,
+        "wrong_domain": 0,
+        "wrong_leaf_map": 0,
+        "wrong_leaf_centre": 0,
+        "wrong_grid_map": 0
+      },
+      "mass": 0.8437944328824813,
+      "momentum": [
+        2.1885989488237045e-07,
+        2.305311888011494e-07,
+        2.2653417103716764e-07
+      ],
+      "periodic_position_moment": [
+        0.4218982287371703,
+        0.42189302395765194,
+        0.4218967392359141
+      ]
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "exact_reference_checked": false,
+  "fingerprint_scope": "Two modular nonlinear aggregate hashes of non-position particle state; not an exact global identity enumeration"
+}
