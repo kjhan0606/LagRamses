@@ -69,6 +69,23 @@ case "$site-$mode" in
         stage n peak_n160_1790674 'NEWTON_STEP160_VERIFIED q_PP'
         stage l peak_qpp_lsegment_1790654 QPP_LCDM_SEGMENT_VERIFIED
         for m in q l initial;do cmp "$site/$m/site.json" "$site/summary.json";done ;;
+    l_PP-320)
+        stage initial peak_dual_series_1782177 REFERENCE_SERIES_VERIFIED
+        stage q peak_q320_1789313 Q320_VERIFIED
+        stage n peak_n320_12Wx2VMm 'NEWTON_STEP320_VERIFIED l_PP'
+        stage l peak_calibrated_lsegment_1789434 LCDM_REFERENCE_SEGMENT_VERIFIED
+        test "$site/q/output_00002" -ef "$base/runs/peak_calibrated_segment_1789254/output_00002"
+        grep -Fxq 1791919 "$site/n/jobid.txt"
+        nparent=$base/runs/peak_n160_1790673 ;;
+    q_PP-320)
+        stage initial peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
+        stage q peak_qpp_segment_1790730 QPP_320_VERIFIED
+        stage n peak_n320_Hw7fIEZA 'NEWTON_STEP320_VERIFIED q_PP'
+        stage l peak_qpp_lsegment_1790736 QPP_LCDM_320_VERIFIED
+        for m in q l initial;do cmp "$site/$m/site.json" "$site/summary.json";done
+        test "$site/q/output_00002" -ef "$base/runs/peak_qpp_segment_1790641/output_00002"
+        grep -Fxq 1791920 "$site/n/jobid.txt"
+        nparent=$base/runs/peak_n160_1790674 ;;
     q_PP-early)
         # The first archive predates the q_PP outputs and contains only its ICs.
         ref=peak_paired_shells_1790607
@@ -82,19 +99,33 @@ esac
 start=$site/q
 if [[ $mode != early ]];then
     start=$site/initial
-    test "$site/q/output_00001" -ef "$start/output_00001"
+    if [[ $mode == 320 ]];then
+        test "$site/n/output_00001" -ef "$nparent/output_00001"
+        grep -Fxq "NEWTON_STEP160_VERIFIED $site" "$nparent/COMPLETE"
+        grep -Fxq ' use_mond=.false.' "$site/n/effective.nml"
+        grep -Fxq ' use_mond=.true.' "$site/q/effective.nml"
+        (cd "$site/n";sha256sum --strict --status -c inputs.sha256)
+        (cd "$nparent";sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+        sha256sum "$nparent"/{inputs,artifacts}.sha256 >>inputs.sha256
+        for model in q n;do
+            (cd "$site/$model";grep '  ic[0-9]' "$out/$start/inputs.sha256" | sha256sum --strict --status -c -)
+        done
+    else
+        test "$site/q/output_00001" -ef "$start/output_00001"
+    fi
     cmp "$site/q/ramses_final3d" "$start/ramses_final3d"
     test "$site/q/ic14/ic_deltab" -ef "$start/ic14/ic_deltab"
 fi
 cmp "$site/q/ramses_final3d" "$site/n/ramses_final3d"
 test "$(grep -c '  ic[0-9]' "$start/inputs.sha256")" = 70
-cmp <(grep '  ic[0-9]' "$start/inputs.sha256"|sort) <(grep '  ic[0-9]' "$site/n/inputs.sha256"|sort)
-for dir in "$start" "$site/l" "$site/n";do
+nfields=${nparent:-$site/n}
+cmp <(grep '  ic[0-9]' "$start/inputs.sha256"|sort) <(grep '  ic[0-9]' "$nfields/inputs.sha256"|sort)
+for dir in "$start" "$site/l" "$nfields";do
     (cd "$dir";grep '  ic14/ic_deltab$' inputs.sha256|sha256sum --strict --status -c -)
     sha256sum "$dir/ic14/ic_deltab" >>inputs.sha256
 done
 if [[ $analysis == peak_mass_history ]];then
-    [[ $mode == early || $mode == late ]]
+    [[ $mode == early || $mode == late || $mode == 320 ]]
     if [[ $site == l_PP ]];then id=1790840;else id=1790843;fi
     volume=$base/analysis/peak_common_volume_$id
     (cd "$volume"; grep -Fxq "COMMON_VOLUME_VERIFIED $site early" COMPLETE

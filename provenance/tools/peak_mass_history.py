@@ -21,7 +21,8 @@ def measure(site, mode):
     centre = vertex(site)
     np.testing.assert_array_equal(centre, reference["centre_l14"])
     assert reference["volume_l14"] == VOLUME and reference["cdm"]["fixed_inside_clear"]
-    step, epoch = {"early": (8, target), "late": (160, .011699877790578905)}[mode]
+    step, epoch = {"early": (8, target), "late": (160, .011699877790578905),
+                   "320": (320, .01387312356273937)}[mode]
     data = {m+"_ic": read(m, site, centre).astype(float) for m in "ql"}
     scale = {}
     for m in "qnl":
@@ -29,6 +30,8 @@ def measure(site, mode):
         reject_negative_internal_energy((root/f"rank_{i}.log").read_text()
                                         for i in range(8 if m == "l" else 16))
         index = 2 if step == 160 and m == "q" else 1
+        if step == 320:
+            index = {"q": 3, "n": 2, "l": 1}[m]
         a, data[m] = snapshot(m, index, step, root=root, centre=centre)
         np.testing.assert_allclose(a, epoch, rtol=1e-10, atol=0)
         path = root/f"output_{index:05d}"/f"data_{index:05d}.h5"

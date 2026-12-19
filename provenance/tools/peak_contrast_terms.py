@@ -49,14 +49,15 @@ def spatial(x, count):
 
 
 def run(site,mode):
-    step=8 if mode=="early" else 160
-    epoch=.01007596192292711 if step==8 else .011699877790578905
+    step={"early":8,"pilot":160,"late":160,"320":320}[mode]
+    epoch={8:.01007596192292711,160:.011699877790578905,320:.01387312356273937}[step]
     centre=vertex(site)
     data={m+"_ic":read(m,root=site,centre=centre).astype(float) for m in "ql"}
     for m in "qnl":
         root=Path(site,m)
         reject_negative_internal_energy((root/f"rank_{i}.log").read_text() for i in range(8 if m=="l" else 16))
-        a,data[m]=snapshot(m,2 if m=="q" and step==160 else 1,step,root=root,centre=centre)
+        index={"q":3,"n":2,"l":1}[m] if step==320 else (2 if m=="q" and step==160 else 1)
+        a,data[m]=snapshot(m,index,step,root=root,centre=centre)
         np.testing.assert_allclose(a,epoch,rtol=1.e-10,atol=0)
     ref=json.loads(Path("reference.json").read_text())
     rows=[]
