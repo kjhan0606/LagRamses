@@ -6,12 +6,13 @@ The initial phases and primordial amplitude are paired; background expansion,
 transfer functions and the presence of CDM differ. Their first matched
 checkpoint is an early-universe state, not a formed galaxy.
 
-Grammar job 1782544 tests the new comparison against two existing pilot
-snapshots and the archived 1782171 measurement. It requires identical
+Grammar job 1782544 tested the new comparison against two existing pilot
+snapshots and the archived 1782171 measurement. It required identical
 tagged cell counts, common cells and physical grid spacing, and agreement of
 all acceleration and velocity increment statistics to relative tolerance
-1e-11. A small analytic coordinate-alignment control runs first. This job
-reads existing snapshots and writes only small diagnostic files.
+1e-11. A small analytic coordinate-alignment control ran first. This job
+read existing snapshots and wrote only small diagnostic files. It completed
+successfully in 2 minutes 41 seconds; see the [compact result](results/peak_calibrated_segment_compare_pilot_1782544/README.md).
 
 Grammar job 1782551 waits for both 1782544 and the calibrated ΛCDM job
 1782492, which itself waits for the QUMOND segment. It reads QUMOND
