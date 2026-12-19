@@ -39,7 +39,7 @@ case "$mode" in
         stage n peak_dual_newton_1782256 REFERENCE_NEWTON_VERIFIED
         stage l peak_zoom_lepoch_1782345 LCDM_REFERENCE_EARLY_VERIFIED ;;
     segment)
-        stage q peak_calibrated_segment_1782728 REFERENCE_DUAL_L14_SEGMENT_VERIFIED
+        stage q peak_calibrated_segment_1782466 REFERENCE_DUAL_L14_SEGMENT_VERIFIED
         stage l peak_calibrated_lsegment_1782492 LCDM_REFERENCE_SEGMENT_VERIFIED ;;
     *) exit 2 ;;
 esac

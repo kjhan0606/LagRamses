@@ -38,10 +38,25 @@ stage nlong peak_cut13_series_1778798 "CUT13_EXTENDED_VERIFIED n"
 if [[ $mode == late ]];then
     stage qfine peak_dual_segment_1777535 DUAL_L14_SEGMENT_VERIFIED
     stage nfine peak_dual_newton_1778799 DUAL_NEWTON_EXTENDED_VERIFIED
+    # This run restarted from step 8. Bind the parent manifest and checkpoint
+    # to the restart before using the parent's IC hashes for the comparison.
+    parent=$base/runs/peak_dual_series_1776625
+    test qfine/output_00001 -ef "$parent/output_00001"
+    grep -Fxq DUAL_SERIES_VERIFIED "$parent/COMPLETE"
+    (cd qfine; sha256sum --strict --status -c inputs.sha256)
+    for f in artifacts.sha256 full.sha256;do
+        grep -Fxq "$(sha256sum "$parent/$f")" qfine/inputs.sha256
+    done
+    (cd "$parent";sha256sum --strict --status -c artifacts.sha256 full.sha256)
+    sha256sum "$parent"/{artifacts.sha256,full.sha256,inputs.sha256} >> inputs.sha256
+    echo "qfine_parent $parent" >>sources.txt
 fi
+grep -E '  ic[0-9]' q13/inputs.sha256 >common_ic.txt
 for m in n13 qlong nlong qfine nfine;do
     if [[ -d $m ]];then
-        cmp <(grep -E '  ic[0-9]' q13/inputs.sha256) <(grep -E '  ic[0-9]' "$m/inputs.sha256"|grep -v '  ic14/')
+        input=$m/inputs.sha256
+        if [[ $m == qfine ]];then input=$parent/inputs.sha256;fi
+        grep -E '  ic[0-9]' "$input" | grep -v '  ic14/' | cmp common_ic.txt -
     fi
 done
 git -C "$repo" show "$rev:provenance/results/peak_power_convergence_1782829/summary.json" >reference.json
