@@ -36,13 +36,29 @@ def test():
     return dict(control=True)
 
 
-def run(mode):
+def mesh_distance2(h, centre):
+    mesh_min=np.full(6,np.inf)
+    for l in range(8,14):
+        g=h[f'amr/level_{l}']
+        for start in range(0,len(g['xg_1']),32768):
+            sl=slice(start,start+32768)
+            i=np.flatnonzero(g['son_flag'][start*8:sl.stop*8]==0)
+            if not len(i):continue
+            par=grid_parent_coordinates(np.column_stack([g[f'xg_{k}'][sl] for k in (1,2,3)]),l)
+            x=(2*par[i//8]+CHILD_BITS[i%8]+.5)/2**l
+            mesh_min[l-8]=min(mesh_min[l-8],distance2(x,centre,.5/2**l).min())
+    return mesh_min
+
+
+def run(mode, *, site='l_PP', common=None):
     target=json.loads(Path('target.json').read_text())
-    assert target['site']=='l_PP'
+    assert target['site']==site and site in ('l_PP','q_PP')
     centre=np.asarray(target['shifted_box'])
     np.testing.assert_array_equal(centre,((np.array(target['original_xyz'])+target['shift_xyz'])%256+.5)/256)
     first=json.loads(Path('first.json').read_text())
     expected=np.array([first['particles_by_initial_level'][str(l)] for l in range(8,15)])
+    assert (expected>0).all() and expected.sum()==first.get('total_cdm',expected.sum())
+    assert expected @ (8**np.arange(6,-1,-1))==8**14
     path=Path('run/output_00001/data_00001.h5')
     with h5py.File(path) as h:
         def attr(k):
@@ -73,16 +89,19 @@ def run(mode):
             for l in range(8,14):
                 particle_min[l-8]=min(particle_min[l-8],d[lev==l].min(initial=np.inf))
         np.testing.assert_array_equal(counts,expected)
-        mesh_min=np.full(6,np.inf)
-        for l in range(8,14):
-            g=h[f'amr/level_{l}']
-            for start in range(0,len(g['xg_1']),32768):
-                sl=slice(start,start+32768)
-                i=np.flatnonzero(g['son_flag'][start*8:sl.stop*8]==0)
-                if not len(i):continue
-                par=grid_parent_coordinates(np.column_stack([g[f'xg_{k}'][sl] for k in (1,2,3)]),l)
-                x=(2*par[i//8]+CHILD_BITS[i%8]+.5)/2**l
-                mesh_min[l-8]=min(mesh_min[l-8],distance2(x,centre,.5/2**l).min())
+        mesh_min=mesh_distance2(h, centre)
+        if common is not None:
+            # The fixed aperture is specified before inspecting the CDM distribution.
+            r, q_mesh2 = common
+            assert 0 < r < .5 and 0 < q_mesh2 < np.inf
+            result=radii(fine, particle_min.min(), min(mesh_min.min(), q_mesh2), 1_000_000)
+            result.update(r_coarse_leaf_l=float(np.sqrt(mesh_min.min())),
+                          r_coarse_leaf_q=float(np.sqrt(q_mesh2)),
+                          fixed_inside_clear=bool(r < result['r_clear']),
+                          fixed_fine_count=int(np.count_nonzero(fine<=r*r)),
+                          fine_particle_msun=dm*8.**(-14)*units.mass_msun,
+                          initial_class_counts=counts.tolist())
+            return result
         result=radii(fine,particle_min.min(),mesh_min.min(),1_000_000)
         lengths={k:v for k,v in result.items() if k.startswith('r_')}
         return dict(mode=mode,aexp=a,centre=centre.tolist(),total_fine=len(fine),
@@ -93,7 +112,8 @@ def run(mode):
                     limiting_leaf_level=int(mesh_min.argmin()+8))
 
 
-result=test()
-if sys.argv[1]!='test':
-    result=run(sys.argv[1])
-print(json.dumps(result,indent=2,allow_nan=False))
+if __name__ == '__main__':
+    result=test()
+    if sys.argv[1]!='test':
+        result=run(sys.argv[1])
+    print(json.dumps(result,indent=2,allow_nan=False))
