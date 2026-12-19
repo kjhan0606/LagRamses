@@ -7,7 +7,7 @@ case "$1" in
     *) exit 2 ;;
 esac
 sed -e "s/^ levelmax=10$/ levelmax=10\n nlevel_collapse=$n/" \
-    -e 's/^ nstepmax=9$/ nstepmax=40/' -e 's/^ foutput=4$/ foutput=1000000000/' \
+    -e 's/^ nstepmax=9$/ nstepmax=8/' -e 's/^ foutput=4$/ foutput=1000000000/' \
     -e 's/^ eps_star=0.3$/ eps_star=0.01/;s/^ n_star=0.01$/ n_star=1.0/;s/^ del_star=0.$/ del_star=200./' \
     -e 's/^ ngridtot=15000$/ ngridtot=120000/' \
     -e 's/^ rar_birth_level=5$/ rar_birth_level=7/' \

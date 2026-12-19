@@ -38,7 +38,7 @@ echo '3ca75dc6d5ce5e2081f82a9b12ec4dfbac16447bd3d6a1366fd566f32d012e1f  ramses_f
 sha256sum --strict -c staged.sha256
 for mode in held early;do
     cmp "$mode/effective.nml" <(bash deck.sh "$mode" < "$prior/continuous/effective.nml")
-    for key in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nrestart=0 nstepmax=40 \
+    for key in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nrestart=0 nstepmax=8 \
         levelmin=3 levelmax=10 nsubcycle=10*1 ngridtot=120000 nparttot=65536 rar_birth_level=7 rar_birth_cut=0.5 \
         q_refine_holdback=.true. rar_composite_birth=.true. m_refine=60.,7.02,8.,8.,6*1.d9 \
         hydro=.true. pic=.true. cosmo=.true. poisson=.true. use_mond=.true. use_fftw=.true. maxiter_fine=100 \
@@ -65,7 +65,7 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.d
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
-export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.01
+export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_EVOLVE_DT=0.05
 export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1 RAR_QUMOND_FFT_PRECOND=1
 export RAR_AGN_COMMIT_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1
 export RAR_QUMOND_SEQUENTIAL_SEED=1
