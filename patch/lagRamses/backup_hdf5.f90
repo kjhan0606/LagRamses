@@ -79,7 +79,7 @@ subroutine stellar_feedback_hdf5_identity(grp,writing)
      call require_ok(merge(0,1,enabled==stored))
   endif
   if(enabled==0)return
-  call phase0_source_identity(values,status)
+  call phase0_source_identity(values,status,reading_checkpoint=.not.writing)
   call require_ok(status)
   if(writing)then
      nlocal=0

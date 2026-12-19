@@ -213,10 +213,6 @@ contains
 #endif
 
   subroutine phase0_prepare_sources(ierr)
-#ifdef RAR_POPIII_Q_MPI
-    use poisson_commons, only: qh_checkpoint_restored,qh_checkpoint_sources,qh_cloud_recorded, &
-         qh_checkpoint_previous,qh_checkpoint_generation,qh_checkpoint_step
-#endif
     integer,intent(out)::ierr
     logical::lookup_history_allowed
     character(len=1024)::filename
@@ -362,14 +358,11 @@ contains
 #endif
        lookup_history_allowed=nrestart==0
 #ifdef RAR_POPIII_Q_MPI
-       ! During HDF5 identity comparison the runtime is not configured
-       ! yet. Require the validated header here, then the live endpoint
-       ! in deposit_one_star before using any restored sources.
+       ! Startup runs before the HDF5 header is available. Check the
+       ! actual history at HDF5 identity comparison and again at deposit.
        if(nrestart>0)lookup_history_allowed=ncpu>1.and.cosmo.and.use_mond.and.sink.and. &
             rar_composite_birth.and.rar_early_gas_refine.and..not.rar_adaptive_birth.and. &
-            qh_checkpoint_restored.and.qh_cloud_recorded.and.qh_checkpoint_sources==127.and. &
-            qh_checkpoint_step>0.and.qh_checkpoint_previous==qh_checkpoint_step-1.and. &
-            qh_checkpoint_generation==qh_checkpoint_step
+            pic.and.trim(informat)=='hdf5'.and..not.ic_refmap_fixed
 #endif
        if(.not.lookup_history_allowed.or..not.yield_table%high_mass_ready.or..not.allocated(yield_table%hm_z))then
           ierr=192;initialization_ierr=ierr;lowz_table_floor_enabled=.false.
@@ -416,7 +409,12 @@ contains
     endif
   end subroutine phase0_prepare_sources
 
-  subroutine phase0_source_identity(values,ierr)
+  subroutine phase0_source_identity(values,ierr,reading_checkpoint)
+#ifdef RAR_POPIII_Q_MPI
+    use poisson_commons, only: qh_checkpoint_restored,qh_checkpoint_sources,qh_cloud_recorded, &
+         qh_checkpoint_previous,qh_checkpoint_generation,qh_checkpoint_step
+#endif
+    logical,optional,intent(in)::reading_checkpoint
     real(stellar_dp),allocatable,intent(out)::values(:)
     integer,intent(out)::ierr
     real(stellar_dp)::labels(7*128)
@@ -428,6 +426,19 @@ contains
     integer::i,j,k
     call phase0_prepare_sources(ierr)
     if(ierr/=0)return
+#ifdef RAR_POPIII_Q_MPI
+    if(present(reading_checkpoint).and.lowz_table_floor_enabled)then
+       if(reading_checkpoint)then
+          if(.not.(nrestart>0.and.qh_checkpoint_restored.and.qh_cloud_recorded.and. &
+               qh_checkpoint_sources==127.and.qh_checkpoint_step>0.and. &
+               qh_checkpoint_previous==qh_checkpoint_step-1.and. &
+               qh_checkpoint_generation==qh_checkpoint_step))then
+             ierr=192
+             return
+          endif
+       endif
+    endif
+#endif
     if(.not.yield_table%high_mass_ready)then
        ierr=6
        return
