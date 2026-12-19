@@ -25,6 +25,19 @@ case "$steps" in
     *) exit 2 ;;
 esac
 build=$base/builds/astra_sequential_seed_build_1782859
+scheme=${4:-global}
+case $scheme in
+    global)
+        source_rev=c457998ace4241202918e62e8348244ed976f9fa
+        binary=3ca75dc6d5ce5e2081f82a9b12ec4dfbac16447bd3d6a1366fd566f32d012e1f ;;
+    tagged)
+        [[ $birth == 7 ]]
+        build=$base/builds/peak_dual_birth_1791551
+        source_rev=d7a1072f72438a16ad80f17bbeb17616b4fe2b9f
+        binary=${5:?audited binary sha256}
+        [[ $binary =~ ^[0-9a-f]{64}$ ]] ;;
+    *) exit 2 ;;
+esac
 prior=$base/runs/peak_dual_restart_1776598
 root=$base/runs/peak_birth_release_$SLURM_JOB_ID
 cd "$root"
@@ -41,14 +54,14 @@ git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" >cooling
 cmp "$prior/inputs.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_dual_restart_1776598/inputs.sha256")
 (cd "$prior";grep -Fxq DUAL_BIRTH_RESTART_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256)
 (cd "$build";grep -Fxq DUAL_BIRTH_BUILD_VERIFIED COMPLETE;grep -Fxq QUMOND_CHEB8=1 build_options.txt
- grep -Fxq c457998ace4241202918e62e8348244ed976f9fa revision.txt
+ grep -Fxq "$source_rev" revision.txt
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 ln -s "$prior"/{ssp,ic3,ic4,ic5} .
 cp "$build/source/bin/ramses_final3d" .
-echo '3ca75dc6d5ce5e2081f82a9b12ec4dfbac16447bd3d6a1366fd566f32d012e1f  ramses_final3d'|sha256sum --strict -c -
+echo "$binary  ramses_final3d"|sha256sum --strict -c -
 sha256sum --strict -c staged.sha256
 for mode in held early;do
-    cmp "$mode/effective.nml" <(bash deck.sh "$mode" "$steps" "$birth" < "$prior/continuous/effective.nml")
+    cmp "$mode/effective.nml" <(bash deck.sh "$mode" "$steps" "$birth" "$scheme" < "$prior/continuous/effective.nml")
     for key in noutput=1 aout=1.1 tout=1.0d100 foutput=$interval fbackup=1000000000 nrestart=0 nstepmax=$steps \
         levelmin=3 levelmax=10 nsubcycle=10*1 ngridtot=120000 nparttot=65536 rar_birth_level=$birth rar_birth_cut=0.5 \
         q_refine_holdback=.true. rar_composite_birth=.true. m_refine=60.,7.02,8.,8.,6*1.d9 \
@@ -60,7 +73,13 @@ for mode in held early;do
     done
     cp "$mode/effective.nml" "$mode.nml"
 done
-cmp early.nml <(sed 's/^ nlevel_collapse=0$/ nlevel_collapse=1/' held.nml)
+if [[ $scheme == tagged ]];then
+    grep -Fxq " nlevel_collapse=0" early.nml
+    grep -Fxq " rar_early_gas_refine=.true." early.nml
+    cmp held.nml <(sed '/^ rar_early_gas_refine=.true.$/d' early.nml)
+else
+    cmp early.nml <(sed 's/^ nlevel_collapse=0$/ nlevel_collapse=1/' held.nml)
+fi
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 4294967296
 echo "z49 $root/{held,early}/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=$interval fbackup=1e9. Steps=$steps dt=$dt dumps per run=$((steps/interval)) (~64 MiB each), no backups. Budget 2 GiB free=$free." >policy.txt
@@ -105,6 +124,6 @@ sha256sum */rank_*.log */launcher.log >logs.sha256
 if ((steps==interval));then
     sha256sum {held,early}/output_00001/{COMPLETE,data_00001.h5} >>logs.sha256
 fi
-env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB measure.py "$steps" "$birth" >summary.json
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB measure.py "$steps" "$birth" "$scheme" >summary.json
 sha256sum job.sbatch *.sh *.py *.nml revision.txt AUDITED staged.sha256 policy.txt inputs.sha256 logs.sha256 summary.json >artifacts.sha256
 echo BIRTH_RELEASE_MEASURED > COMPLETE

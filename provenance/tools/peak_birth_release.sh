@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stress test in the z=49 box. Vary just the last ungated parent.
+# Vary either the last ungated parent or the tagged gas exception at z=49.
 set -Eeuo pipefail
 case "$1" in
     held) n=0 ;;
@@ -13,7 +13,19 @@ case "${2:-8}" in
 esac
 birth=${3:-7}
 [[ $birth == 6 || $birth == 7 ]]
+extra=()
+case ${4:-global} in
+    global) ;;
+    tagged)
+        [[ $birth == 7 ]]
+        if [[ $n == 1 ]];then
+            extra=(-e '/^ rar_composite_birth=.true.$/a\ rar_early_gas_refine=.true.')
+        fi
+        n=0 ;;
+    *) exit 2 ;;
+esac
 sed -e "s/^ levelmax=10$/ levelmax=10\n nlevel_collapse=$n/" \
+    "${extra[@]}" \
     -e "s/^ nstepmax=9$/ nstepmax=$steps/" -e "s/^ foutput=4$/ foutput=$interval/" \
     -e 's/^ eps_star=0.3$/ eps_star=0.01/;s/^ n_star=0.01$/ n_star=1.0/;s/^ del_star=0.$/ del_star=200./' \
     -e 's/^ ngridtot=15000$/ ngridtot=120000/' \

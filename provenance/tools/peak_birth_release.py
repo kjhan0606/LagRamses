@@ -9,6 +9,8 @@ steps = int(sys.argv[1]) if len(sys.argv)>1 else 8
 assert steps in (8,40,80,160)
 minimum = int(sys.argv[2]) if len(sys.argv)>2 else 7
 assert minimum in (6,7)
+scheme = sys.argv[3] if len(sys.argv)>3 else "global"
+assert scheme in ("global", "tagged")
 
 
 def rows(log, tag, size):
@@ -23,6 +25,8 @@ def rows(log, tag, size):
 def audit(folder):
     logs = [(Path(folder)/f"rank_{i}.log").read_text() for i in range(4)]
     log = logs[0]
+    tagged = scheme == "tagged" and folder == "early"
+    assert ("RAR_EARLY_GAS_REFINE" in log) == tagged
     assert re.search(rf"RAR_BIRTH_MASK slot=19 min_level=\s*{minimum}\s+cut=\s*0\.500",log)
     assert "RAR_QUMOND_FFT_PRECOND_V1" in log and "FFTW3 CPU direct Poisson solver enabled" in log
     assert log.count("IC/namelist omega_b consistent:") >= 3
@@ -79,17 +83,28 @@ def audit(folder):
     assert all(math.isclose(r[3],.4/steps,rel_tol=1e-10) for r in evolution)
     assert math.isclose(evolution[-1][2]-evolution[0][1],.4,abs_tol=1e-10)
     assert residual<=1e-9 and remap<1e-11 and max(drift)<2e-11
+    mesh = {}
     if steps>8:
         import h5py
         dump=Path(folder)/"output_00001/data_00001.h5"
         with h5py.File(dump) as f:
             hdr=f["header"].attrs
+            for name, expected in (("rar_early_gas_level",minimum),("rar_early_gas_cut",.5)):
+                assert (name in hdr) == tagged
+                if tagged:
+                    assert hdr[name].item() == expected
+            for level in range(3,finest+1):
+                leaf = f[f"amr/level_{level}/son_flag"][:] == 0
+                fields = f[f"hydro/level_{level}"]
+                inside = fields["uold_19"][:] > .5*fields["uold_1"][:]
+                mesh[level] = dict(leaves=int(leaf.sum()),exterior=int((leaf & ~inside).sum()))
+            assert sum(v["leaves"] for v in mesh.values()) == pub[-1][2]
             assert hdr["nstep_coarse"].item()==hdr["qumond_source_generation"].item()==steps
             assert hdr["qumond_source_mode"].item()==127
             assert math.isclose(hdr["aexp"].item(),end[-1][1],rel_tol=1e-12)
             assert (f["particles/identity"][:]>0).sum()==end[-1][25]
             assert f["sinks"].attrs["nsink"].item()==end[-1][33]
-    return dict(finest=finest,selection=selection,stars=[int(r[25]) for r in end],sinks=[int(r[33]) for r in end],
+    return dict(finest=finest,selection=selection,mesh=mesh,stars=[int(r[25]) for r in end],sinks=[int(r[33]) for r in end],
                 final_force=pub[-1][-1],dump_bytes=dump.stat().st_size if steps>8 else 0,
                 seeds=seeds,a=[r[1] for r in end],gas=[r[3] for r in end],star_mass=end[-1][26],
                 initial_force=pub[0][-1],initial_leaves=pub[0][2],final_leaves=pub[-1][2],
