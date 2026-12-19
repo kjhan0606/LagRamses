@@ -1,0 +1,95 @@
+{
+  "utc": "2026-12-19T00:05:00.935111+00:00",
+  "runs": {
+    "peak_dual_segment_1777535": {
+      "prefix_bytes": 3182915,
+      "sha256": "b4cb929aa35cb77b213609a2026afe69dee7e9325ad1c8035c0f70856ec3f6ad",
+      "completed": 115,
+      "next_step": 123,
+      "stop": 161,
+      "first_s": 1283.91,
+      "median_s": 260.92,
+      "median_iters": 32.0,
+      "remaining_h": 2.7541555555555557,
+      "z": 87.72946371663636,
+      "tau0": -76.8464181093035
+    },
+    "peak_dual_newton_1778799": {
+      "prefix_bytes": 1296990,
+      "sha256": "5537c2689dde65c2f0db25f9eec6bbc82e5a68e399b162522a449d987ebb230c",
+      "completed": 45,
+      "next_step": 45,
+      "stop": 161,
+      "first_s": 612.15,
+      "median_s": 277.275,
+      "median_iters": 42.0,
+      "remaining_h": 8.934416666666666,
+      "z": 94.79821982691655,
+      "tau0": -76.8464181093036
+    },
+    "peak_reference_epoch_1781089": {
+      "prefix_bytes": 5276547,
+      "sha256": "2b893035ba76c6fde50e54e4a96b982f949017f9f5d43c0f44ced2777f3ee1fe",
+      "completed": 378,
+      "next_step": 378,
+      "stop": 621,
+      "first_s": 25.85,
+      "median_s": 20.78,
+      "median_iters": 2,
+      "remaining_h": 1.40265,
+      "z": 66.50954940714176,
+      "tau0": -76.8464181093036
+    },
+    "peak_dual_series_1782177": {
+      "prefix_bytes": 121136,
+      "sha256": "e8998aa8612b8f2caf2c0286d75728a32a2f9a01add4cecc29df23b12f618b2c",
+      "completed": 2,
+      "next_step": 2,
+      "stop": 9,
+      "first_s": 1211.9,
+      "median_s": 247.67,
+      "median_iters": 32,
+      "remaining_h": 0.4815805555555555,
+      "z": 98.81094718547617,
+      "tau0": -76.8464181093036
+    }
+  },
+  "scenarios": [
+    {
+      "z": 49,
+      "wave_kms": 0,
+      "steps": 621,
+      "pilot_days": 1.8753625
+    },
+    {
+      "z": 9,
+      "wave_kms": 0,
+      "steps": 1448,
+      "pilot_days": 4.372825925925926
+    },
+    {
+      "z": 3,
+      "wave_kms": 0,
+      "steps": 1684,
+      "pilot_days": 5.085524074074074
+    },
+    {
+      "z": 0,
+      "wave_kms": 0,
+      "steps": 1809,
+      "pilot_days": 5.4630125000000005
+    },
+    {
+      "z": 0,
+      "wave_kms": 100,
+      "steps": 2617,
+      "pilot_days": 7.903097685185186
+    },
+    {
+      "z": 0,
+      "wave_kms": 200,
+      "steps": 3549,
+      "pilot_days": 10.71765138888889
+    }
+  ]
+}
