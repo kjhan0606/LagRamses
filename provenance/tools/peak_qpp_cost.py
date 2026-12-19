@@ -16,7 +16,8 @@ with open("steps.tsv", "x") as stream:
 
 pilot = report["runs"]["peak_qpp_segment_1790641"]
 mass = json.loads(Path("mass.json").read_text())["q"]["mean_baryon_mass_msun"]["14"]
-nh0 = .0493017 * 1.88e-29 * .6736**2 * .76 / 1.660539e-24
+# The q_PP build links patch/cuRamses/cooling_module.f90 and units.f90.
+nh0 = .0493017 * 1.88e-29 * .6736**2 * .76 / 1.66e-24
 report.update(mean_mass_msun=mass, mean_h_cm3=nh0, star_msun=.1*mass)
 assert 4610 < mass < 4630
 assert math.ceil(quad(density, .01, .02, args=(0,))[0]) == 621
