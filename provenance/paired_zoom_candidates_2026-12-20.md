@@ -227,3 +227,69 @@ These runs enable stellar and AGN feedback, metals, cooling and heating.
 Dust and radiation transport are off. The checks cover the gas before
 stars form. A matched epoch at z ≈ 84.47 tests early evolution and
 does not provide a galactic rotation curve.
+
+## Separate the initial gas distribution from subsequent evolution
+
+The old step-160 control 1778799 uses the pilot normalization. It cannot
+isolate the force response of the calibrated runs. Grammar 1790673
+(l_PP) and 1790674 (q_PP) use ecb87548 to evolve Newtonian baryons
+from z = 99. Both use the local QUMOND initial conditions and background.
+They check the executable, 70 input files and stellar tables against
+the corresponding early pair. They repeat the first nine steps of the
+Newtonian runs 1782256 and 1790597 and check their gas mass and force
+RMS. Job 1790674 waits for 1790597. The composite solver disables the
+phantom density and sequential seeding in the control. Any birth invalidates
+this interpretation. The QUMOND segment restarts at step 8 whereas
+the Newtonian control evolves continuously. Restart agreement to the
+next step does not bound accumulated numerical differences.
+
+The two files checked at staging are
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_n160_1790673/effective.nml` and
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_n160_1790674/effective.nml`.
+Each job uses 16 ranks and 20 GiB per rank with a 22-hour limit.
+Both change only nstepmax to 161 and foutput to 160 from the respective
+Newtonian early runs. Each has noutput = 1, aout = 1.1, tout = 1e100
+and fbackup = 1e9. Each writes one 12–16 GiB checkpoint without a
+backup. The total estimate is 24–32 GiB with 157 TiB free at staging.
+Each job checks for 32 GiB free before launch.
+
+For a gas density contrast field or a linear measurement of it, write
+Q for QUMOND, N for the matched Newtonian control and L for ΛCDM.
+The subscript 0 denotes the initial state, with N₀ = Q₀. Then
+
+```
+Q − L = (Q₀ − L₀) + [(N − Q₀) − (L − L₀)] + (Q − N).
+```
+
+Only Q − N measures the response to the gravity switch on the adopted
+baryon-only background. The middle term includes the different initial
+velocities, CDM, expansion histories and hydrodynamic responses. It
+cannot identify any one of these effects. The code forms Q − N directly
+before projecting the spatial fields to avoid subtracting two much
+larger differences. It also measures all terms in the same inner sphere
+and neighbouring shell at four radii.
+
+The spatial calculation averages the central 128³ cells to 32³, 16³
+or 8³ blocks. It removes either the mean or the mean and a linear
+gradient. For each term T the signed projection onto D = Q − L is
+⟨T,D⟩/⟨D,D⟩. These coefficients sum to one but can have either sign.
+They are not probabilities or fractions of independent variance. The
+ratio rms(Q − N)/rms(Q − Q₀) instead uses the change within QUMOND
+as its reference. The three block sizes probe the same volume.
+
+Grammar [1790688](results/peak_contrast_terms_1790688/) and
+[1790689](results/peak_contrast_terms_1790689/) passed the spatial
+identity and reproduced the archived radial measurements in 52 and
+64 seconds, respectively. At l_PP the step-8 calibrated initial
+projection ranges from 0.9892 to 0.9905. The step-160 pilot used
+different amplitudes. Comparing these two outputs directly would
+confound elapsed time with the initial normalization.
+
+The remaining analyses use 2c093595 and read the snapshots without
+writing new ones. Slurm requires all listed predecessors to succeed.
+
+| Job | Position | Epoch | Predecessors |
+|---|---|---|---|
+| 1790703 | q_PP | step 8 | 1790607 |
+| 1790704 | l_PP | step 160 | 1782492 and 1790673 |
+| 1790705 | q_PP | step 160 | 1790654 and 1790674 |
