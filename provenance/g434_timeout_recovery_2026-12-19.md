@@ -83,3 +83,29 @@ segment from the target. A skipped or incomplete audit yields a hold.
 The job neither changes the original dependencies nor starts LCDM.
 [An archived pair](results/g434_verified_epoch_1791873/) passed the
 snapshot checks but the LCDM trajectory failed before cooling.
+
+## Isolate the ΛCDM reconstruction choice
+
+Grammar 1791896 uses runner 9c3863be and the binary from preflight
+1767663 (14dd979a). Both short tests start fresh at z = 99. They use
+the original matched Group 434 ICs and stellar tables. The first uses
+the monotonized central slope limiter (type 2). The second changes
+only the limiter to minmod (type 1). The two integrations share the
+HLLC flux, Courant factor 0.4, synchronized levels and eight MPI ranks.
+The diagnostic checks particle inventories at the native sink rebuilds.
+It measures rank-local negative internal energy reports in both runs.
+The step counts are equal but the adaptive time grids can differ.
+
+The effective files are under
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_slope_pair_W8MjlTtE/` in
+`moncen/effective.nml` and `minmod/effective.nml`. Both use eight steps,
+one unreachable aout of 1.1, tout of 1e100, and foutput and fbackup
+of 1e9. Expected snapshot and backup storage is zero. The binary and
+logs have a 4 GiB allowance. Available space was 136 TiB at staging.
+
+Read `result.json` after checking the manifests. The completion marker
+only reports that the experiment ran. An alert in minmod rules it out
+as a sufficient fix here. If the control fails to reproduce the problem,
+the experiment is inconclusive. Even a clean minmod log would still
+require tests through the target and checks on numerical diffusion.
+No production dependency or gravity-model parameter changes.
