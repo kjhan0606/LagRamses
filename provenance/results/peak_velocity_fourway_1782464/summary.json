@@ -1,0 +1,111 @@
+{
+  "mode": "pilot",
+  "epoch": 0.010075961922927113,
+  "dx_m": 2.81199930854397e+18,
+  "interior_side": 96,
+  "units": {
+    "delta": "dimensionless",
+    "v": "m/s",
+    "g": "m/s^2",
+    "div_v": "1/s",
+    "div_g": "1/s^2"
+  },
+  "summary": {
+    "delta": {
+      "original_rms": 2.3726141358023836e-07,
+      "swapped_rms": 2.3726141358023836e-07,
+      "interaction_rms": 0.0,
+      "interaction_centered_rms": 0.0,
+      "subtraction_roundoff_bound_per_component": 1.0696236193057302e-17,
+      "interaction_projection_on_original": 0.0,
+      "response_centered_correlation": 1.0000000000000002
+    },
+    "v": {
+      "original_rms": 221.781772077822,
+      "swapped_rms": 221.781772077822,
+      "interaction_rms": 0.0,
+      "interaction_centered_rms": 0.0,
+      "subtraction_roundoff_bound_per_component": 3.203001479058283e-11,
+      "interaction_projection_on_original": 0.0,
+      "response_centered_correlation": 1.0000000000000002
+    },
+    "g": {
+      "original_rms": 1.4187814986176822e-11,
+      "swapped_rms": 1.4187814986176822e-11,
+      "interaction_rms": 0.0,
+      "interaction_centered_rms": 0.0,
+      "subtraction_roundoff_bound_per_component": 1.8678263360731244e-25,
+      "interaction_projection_on_original": 0.0,
+      "response_centered_correlation": 1.0
+    },
+    "derivatives": {
+      "1": {
+        "v": {
+          "original_rms": 3.0171544794055894e-20,
+          "swapped_rms": 3.0171544794055894e-20,
+          "interaction_rms": 0.0,
+          "interaction_centered_rms": 0.0,
+          "subtraction_roundoff_bound_per_component": 5.5099722988066945e-33,
+          "interaction_projection_on_original": 0.0,
+          "response_centered_correlation": 0.9999999999999999
+        },
+        "g": {
+          "original_rms": 1.930206343010252e-33,
+          "swapped_rms": 1.930206343010252e-33,
+          "interaction_rms": 0.0,
+          "interaction_centered_rms": 0.0,
+          "subtraction_roundoff_bound_per_component": 3.206663762771457e-47,
+          "interaction_projection_on_original": 0.0,
+          "response_centered_correlation": 0.9999999999999999
+        },
+        "corr_delta_minus_div_v": null,
+        "corr_delta_minus_div_g": null
+      },
+      "4": {
+        "v": {
+          "original_rms": 3.0171519769648793e-20,
+          "swapped_rms": 3.0171519769648793e-20,
+          "interaction_rms": 0.0,
+          "interaction_centered_rms": 0.0,
+          "subtraction_roundoff_bound_per_component": 5.51015101239596e-33,
+          "interaction_projection_on_original": 0.0,
+          "response_centered_correlation": 0.9999999999999999
+        },
+        "g": {
+          "original_rms": 1.930204762081482e-33,
+          "swapped_rms": 1.930204762081482e-33,
+          "interaction_rms": 0.0,
+          "interaction_centered_rms": 0.0,
+          "subtraction_roundoff_bound_per_component": 3.206661854260084e-47,
+          "interaction_projection_on_original": 0.0,
+          "response_centered_correlation": 1.0000000000000002
+        },
+        "corr_delta_minus_div_v": null,
+        "corr_delta_minus_div_g": null
+      },
+      "16": {
+        "v": {
+          "original_rms": 3.0171122535572525e-20,
+          "swapped_rms": 3.0171122535572525e-20,
+          "interaction_rms": 0.0,
+          "interaction_centered_rms": 0.0,
+          "subtraction_roundoff_bound_per_component": 5.510085433337071e-33,
+          "interaction_projection_on_original": 0.0,
+          "response_centered_correlation": 0.9999999999999999
+        },
+        "g": {
+          "original_rms": 1.9301795220435548e-33,
+          "swapped_rms": 1.9301795220435548e-33,
+          "interaction_rms": 0.0,
+          "interaction_centered_rms": 0.0,
+          "subtraction_roundoff_bound_per_component": 3.206615955830157e-47,
+          "interaction_projection_on_original": 0.0,
+          "response_centered_correlation": 1.0
+        },
+        "corr_delta_minus_div_v": null,
+        "corr_delta_minus_div_g": null
+      }
+    },
+    "corr_v_g": null
+  }
+}
