@@ -1,0 +1,1 @@
+z49 /gpfs/kjhan/RAR_QUMOND/runs/peak_pop_restart_1791645/{continuous,resume}/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=80,160 fbackup=1e9. Steps=160 dt=.0025 three dumps (~64 MiB each), no backups. Budget 2 GiB free=157846910009344.

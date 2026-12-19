@@ -670,3 +670,42 @@ for stellar M/L of 0.5 and 0.7. A 283.16 pc source reduces it by
 The change in the zero-width contrast between 62.5 and 31.25 pc
 exceeds the effect of the compact source at 31.25 pc. Check the
 force on the actual adaptive mesh before interpreting this contrast.
+
+## Match the stellar prescription before evolving a galaxy
+
+At the first matched epoch, the two [q_PP source records](results/peak_qpp_identity_1791627/)
+agree up to entry 5,458,255. Only ΛCDM stores the additional 1,593
+values for Population III. Neither run had formed a star. The stored
+prescriptions would differ for a star born with zero metallicity.
+Keep the existing early trajectories for their stated purpose. Start
+a new pair from the initial conditions for the comparison with live
+stellar populations. The [paired builds](results/peak_qpp_pop_1791622/)
+use the same Population III data as the ΛCDM checkpoint.
+
+The restart experiment uses the q_PP ΛCDM state at step 9 from
+[1790530](results/peak_qpp_early_l_1790530/). Job 1791611 stopped at
+the stellar identity check after restoring the correct initial level.
+Job 1791636 uses the matching build. Both paths share the step at
+a = 0.010080. One continues through a = 0.010084. The other reads
+the intermediate HDF5 state before advancing to the same endpoint.
+Thus this test measures the effect of a second restart. Both paths
+have already read the original checkpoint. Eight MPI ranks use the
+saved Hilbert domains. The initial mesh extends through L14 with a
+cap of L15. The experiment tests the original adaptive mask and
+cannot establish the accuracy of the L22 calculation.
+
+Job 1791639 measures changes in the stored acceleration and gas
+velocity. It uses common tagged L14 coordinates at all three outputs
+and requires every cell along a segment to meet the same depth cut.
+Subtracting the two final fields directly avoids cancellation between
+two nearly equal squared norms. The change from the midpoint to the
+continuous endpoint gives a second scale for comparison. These
+outputs precede the next Poisson solve. The particle comparison
+matches IDs and wraps displacements across the periodic boundaries.
+
+The separate QUMOND calculation 1791645 uses the dense gas box at
+z = 49 with early gas refinement enabled. It compares 160 intervals
+of 0.0025 with a restart after 80 intervals. It uses the 19-field
+build and tests the full stored stellar model against the digest
+in the original ΛCDM zoom. The dense box and the ΛCDM zoom do not
+share initial conditions and cannot be compared as a pair of galaxies.

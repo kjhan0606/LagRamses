@@ -1,0 +1,60 @@
+{
+  "midpoint": {
+    "time": -50.26518669207661,
+    "aexp": 0.020126263577699456,
+    "nstep_coarse": 80,
+    "aexp_old": 0.020124679454270933,
+    "epot_tot_old": 0.0,
+    "epot_tot_int": 0.0,
+    "const": 2.3581660959876437e-07,
+    "mass_sph": 3.051757886538066e-05,
+    "stars": 33,
+    "primordial": 0,
+    "min_Z": 0.001953125,
+    "max_Z": 0.0019531250000414716,
+    "mass": 0.00010059731846210541,
+    "initial_mass": 0.00010070801025575618,
+    "progressed": 33
+  },
+  "continuous": {
+    "time": -50.06518669207679,
+    "aexp": 0.02025365478161459,
+    "nstep_coarse": 160,
+    "aexp_old": 0.020252051954408542,
+    "epot_tot_old": 0.0,
+    "epot_tot_int": 0.0,
+    "const": 2.3581660959876437e-07,
+    "mass_sph": 3.051757886538066e-05,
+    "stars": 69,
+    "primordial": 0,
+    "min_Z": 0.001953125,
+    "max_Z": 0.001953125056102967,
+    "mass": 0.00020956069931964323,
+    "initial_mass": 0.00021057129417112653,
+    "progressed": 69
+  },
+  "restarted": {
+    "time": -50.06518669207679,
+    "aexp": 0.02025365478161459,
+    "nstep_coarse": 160,
+    "aexp_old": 0.020252051954408542,
+    "epot_tot_old": 0.0,
+    "epot_tot_int": 0.0,
+    "const": 2.3581660959876437e-07,
+    "mass_sph": 3.051757886538066e-05,
+    "stars": 69,
+    "primordial": 0,
+    "min_Z": 0.001953125,
+    "max_Z": 0.0019531250561029656,
+    "mass": 0.00020956069931964323,
+    "initial_mass": 0.00021057129417112653,
+    "progressed": 69
+  },
+  "popiii_markers": {
+    "continuous": 0,
+    "resume": 0
+  },
+  "difference": {
+    "max_Z": -1.3010426069826053e-18
+  }
+}
