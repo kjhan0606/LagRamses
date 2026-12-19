@@ -1,0 +1,1 @@
+Integrated intensity and channel count only. No spectra, velocity data, simulation dumps or backups.

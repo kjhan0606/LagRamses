@@ -1,0 +1,439 @@
+{
+  "endpoint": "https://api.skymapper.nci.org.au/public/siap/dr4/query",
+  "field_size_deg": "0.10",
+  "selection": "Full requested field covered; optical metadata only",
+  "results": [
+    {
+      "name": "WALLABY J094524-480828",
+      "position": "146.352127,-48.142078",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=146.352127%2C-48.142078&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_0.csv",
+      "rows": 28,
+      "bands": {
+        "g": 6,
+        "r": 6,
+        "i": 7,
+        "z": 9
+      },
+      "image_types": {
+        "short": 18,
+        "main": 10
+      },
+      "usable_exposure_counts": {
+        "i": 2,
+        "z": 4,
+        "g": 2,
+        "r": 2
+      }
+    },
+    {
+      "name": "WALLABY J094924-454230",
+      "position": "147.354709,-45.710711",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=147.354709%2C-45.710711&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_1.csv",
+      "rows": 19,
+      "bands": {
+        "g": 4,
+        "r": 5,
+        "i": 5,
+        "z": 5
+      },
+      "image_types": {
+        "short": 11,
+        "main": 8
+      },
+      "usable_exposure_counts": {
+        "i": 2,
+        "z": 2,
+        "g": 2,
+        "r": 2
+      }
+    },
+    {
+      "name": "WALLABY J094944-471059",
+      "position": "147.431679,-47.18298",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=147.431679%2C-47.18298&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_2.csv",
+      "rows": 20,
+      "bands": {
+        "g": 4,
+        "r": 4,
+        "i": 6,
+        "z": 6
+      },
+      "image_types": {
+        "short": 12,
+        "main": 8
+      },
+      "usable_exposure_counts": {
+        "i": 3,
+        "z": 3,
+        "g": 1,
+        "r": 1
+      }
+    },
+    {
+      "name": "WALLABY J100123-434533",
+      "position": "150.348596,-43.759921",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=150.348596%2C-43.759921&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_3.csv",
+      "rows": 19,
+      "bands": {
+        "g": 5,
+        "r": 4,
+        "i": 5,
+        "z": 5
+      },
+      "image_types": {
+        "short": 13,
+        "main": 6
+      },
+      "usable_exposure_counts": {
+        "g": 1,
+        "r": 1,
+        "i": 2,
+        "z": 2
+      }
+    },
+    {
+      "name": "WALLABY J100509-444852",
+      "position": "151.291475,-44.814399",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=151.291475%2C-44.814399&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_4.csv",
+      "rows": 35,
+      "bands": {
+        "g": 8,
+        "r": 7,
+        "i": 10,
+        "z": 10
+      },
+      "image_types": {
+        "short": 21,
+        "main": 14
+      },
+      "usable_exposure_counts": {
+        "i": 5,
+        "z": 5,
+        "g": 2,
+        "r": 2
+      }
+    },
+    {
+      "name": "WALLABY J100550-441338",
+      "position": "151.457106,-44.227753",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=151.457106%2C-44.227753&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_5.csv",
+      "rows": 23,
+      "bands": {
+        "g": 5,
+        "r": 6,
+        "i": 5,
+        "z": 7
+      },
+      "image_types": {
+        "short": 12,
+        "main": 11
+      },
+      "usable_exposure_counts": {
+        "i": 3,
+        "z": 4,
+        "g": 2,
+        "r": 2
+      }
+    },
+    {
+      "name": "WALLABY J100916-431959",
+      "position": "152.319619,-43.332253",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=152.319619%2C-43.332253&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_6.csv",
+      "rows": 13,
+      "bands": {
+        "g": 3,
+        "r": 4,
+        "i": 2,
+        "z": 4
+      },
+      "image_types": {
+        "short": 9,
+        "main": 4
+      },
+      "usable_exposure_counts": {
+        "z": 2,
+        "g": 1,
+        "r": 1
+      }
+    },
+    {
+      "name": "WALLABY J101232-451408",
+      "position": "153.135502,-45.235543",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=153.135502%2C-45.235543&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_7.csv",
+      "rows": 28,
+      "bands": {
+        "g": 7,
+        "r": 7,
+        "i": 6,
+        "z": 8
+      },
+      "image_types": {
+        "short": 15,
+        "main": 13
+      },
+      "usable_exposure_counts": {
+        "i": 3,
+        "z": 4,
+        "g": 3,
+        "r": 3
+      }
+    },
+    {
+      "name": "WALLABY J100508-445144",
+      "position": "151.286987,-44.862884",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=151.286987%2C-44.862884&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_8.csv",
+      "rows": 25,
+      "bands": {
+        "g": 5,
+        "r": 4,
+        "i": 8,
+        "z": 8
+      },
+      "image_types": {
+        "short": 13,
+        "main": 12
+      },
+      "usable_exposure_counts": {
+        "i": 5,
+        "z": 5,
+        "g": 1,
+        "r": 1
+      }
+    },
+    {
+      "name": "WALLABY J130213-145817",
+      "position": "195.555745,-14.971833",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=195.555745%2C-14.971833&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_9.csv",
+      "rows": 23,
+      "bands": {
+        "g": 5,
+        "r": 5,
+        "i": 7,
+        "z": 6
+      },
+      "image_types": {
+        "short": 16,
+        "main": 7
+      },
+      "usable_exposure_counts": {
+        "i": 3,
+        "z": 2,
+        "r": 1,
+        "g": 1
+      }
+    },
+    {
+      "name": "WALLABY J130756-164123",
+      "position": "196.985348,-16.689715",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=196.985348%2C-16.689715&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_10.csv",
+      "rows": 27,
+      "bands": {
+        "i": 9,
+        "g": 6,
+        "r": 4,
+        "z": 8
+      },
+      "image_types": {
+        "short": 17,
+        "main": 10
+      },
+      "usable_exposure_counts": {
+        "i": 4,
+        "z": 4,
+        "g": 2
+      }
+    },
+    {
+      "name": "WALLABY J131713-130921",
+      "position": "199.304608,-13.155389",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=199.304608%2C-13.155389&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_11.csv",
+      "rows": 28,
+      "bands": {
+        "i": 10,
+        "g": 6,
+        "r": 4,
+        "z": 8
+      },
+      "image_types": {
+        "short": 17,
+        "main": 11
+      },
+      "usable_exposure_counts": {
+        "i": 5,
+        "z": 4,
+        "g": 2
+      }
+    },
+    {
+      "name": "WALLABY J131851-123625",
+      "position": "199.713604,-12.606965",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=199.713604%2C-12.606965&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_12.csv",
+      "rows": 27,
+      "bands": {
+        "i": 10,
+        "g": 6,
+        "r": 4,
+        "z": 7
+      },
+      "image_types": {
+        "short": 17,
+        "main": 8,
+        "nonsurvey": 2
+      },
+      "usable_exposure_counts": {
+        "i": 3,
+        "z": 3,
+        "g": 2
+      }
+    },
+    {
+      "name": "WALLABY J132014-142732",
+      "position": "200.060019,-14.457893",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=200.060019%2C-14.457893&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_13.csv",
+      "rows": 20,
+      "bands": {
+        "g": 4,
+        "r": 4,
+        "i": 7,
+        "z": 5
+      },
+      "image_types": {
+        "short": 8,
+        "main": 10,
+        "nonsurvey": 2
+      },
+      "usable_exposure_counts": {
+        "i": 3,
+        "z": 3,
+        "g": 2,
+        "r": 2
+      }
+    },
+    {
+      "name": "WALLABY J132019-123420",
+      "position": "200.082488,-12.573453",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=200.082488%2C-12.573453&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_14.csv",
+      "rows": 31,
+      "bands": {
+        "g": 8,
+        "r": 5,
+        "i": 10,
+        "z": 8
+      },
+      "image_types": {
+        "short": 19,
+        "main": 10,
+        "nonsurvey": 2
+      },
+      "usable_exposure_counts": {
+        "i": 3,
+        "z": 3,
+        "g": 4
+      }
+    },
+    {
+      "name": "WALLABY J132059-122814",
+      "position": "200.247747,-12.470683",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=200.247747%2C-12.470683&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_15.csv",
+      "rows": 38,
+      "bands": {
+        "g": 11,
+        "r": 8,
+        "i": 12,
+        "z": 7
+      },
+      "image_types": {
+        "short": 11,
+        "nonsurvey": 13,
+        "main": 11,
+        "smt": 3
+      },
+      "usable_exposure_counts": {
+        "i": 4,
+        "z": 4,
+        "g": 3
+      }
+    },
+    {
+      "name": "WALLABY J132119-130231",
+      "position": "200.3315,-13.041595",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=200.3315%2C-13.041595&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_16.csv",
+      "rows": 35,
+      "bands": {
+        "g": 12,
+        "r": 9,
+        "i": 10,
+        "z": 4
+      },
+      "image_types": {
+        "nonsurvey": 13,
+        "short": 15,
+        "main": 4,
+        "smt": 3
+      },
+      "usable_exposure_counts": {
+        "g": 2,
+        "i": 1,
+        "z": 1
+      }
+    },
+    {
+      "name": "documentation_control",
+      "position": "189.99763,-11.62305",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/query?POS=189.99763%2C-11.62305&SIZE=0.10&BAND=g%2Cr%2Ci%2Cz&FORMAT=image%2Ffits&INTERSECT=COVERS&RESPONSEFORMAT=CSV&VERB=2",
+      "status": "ok",
+      "file": "metadata_17.csv",
+      "rows": 26,
+      "bands": {
+        "g": 6,
+        "r": 4,
+        "i": 8,
+        "z": 8
+      },
+      "image_types": {
+        "short": 16,
+        "main": 10
+      },
+      "usable_exposure_counts": {
+        "g": 2,
+        "i": 4,
+        "z": 4
+      }
+    }
+  ],
+  "limitations": "Overlap metadata alone does not establish usable surface photometry, calibration, PSF or mask quality."
+}
