@@ -19,6 +19,12 @@ trap 'touch FAILED' ERR
 cmp "$0" <(git -C "$repo" show "$1:provenance/tools/peak_birth_uniform.sbatch")
 cp "$0" job.sbatch
 echo "$1" >revision.txt
+build=$base/builds/astra_sequential_seed_build_1782859
+grep -F -- '-c ../patch/cuRamses/units.f90 -o units.o' "$build/make.log" >unit_build.txt
+grep -Fxq c457998ace4241202918e62e8348244ed976f9fa "$build/revision.txt"
+git -C "$repo" show "c457998ace4241202918e62e8348244ed976f9fa:patch/cuRamses/units.f90" >units.f90
+cmp units.f90 "$build/source/patch/cuRamses/units.f90"
+echo '82b5e37ceea2fc42b95d7c81615666e3a9e87263e9d69b023459005600dffe26  units.f90' | sha256sum -c --strict -
 for file in peak_uniform_force peak_birth_uniform peak_birth_fields lcdm_g205_spatial_refinement_z49;do
     git -C "$repo" show "$1:provenance/tools/$file.py" >"$file.py"
 done
@@ -36,5 +42,5 @@ for job in 1791358 1791359 1791360; do
 done
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -EsB peak_birth_uniform.py >summary.json
-sha256sum job.sbatch revision.txt sources.sha256 *.py baseline.json reference.json summary.json >artifacts.sha256
+sha256sum job.sbatch revision.txt unit_build.txt units.f90 sources.sha256 *.py baseline.json reference.json summary.json >artifacts.sha256
 echo DENSE_FORCE_UNIFORM_VERIFIED >COMPLETE

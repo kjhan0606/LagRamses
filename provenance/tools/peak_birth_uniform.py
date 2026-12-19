@@ -86,7 +86,8 @@ def compare(n):
         native=restrict(fields[2:],n)
         del particles,fields
         np.testing.assert_allclose(density.mean(),1.00000002424806,rtol=1e-11)
-        mpc=3.0856776e24
+        # This executable links patch/cuRamses/units.f90.
+        mpc=3.08e24
         unit=a*box/(h0/100)*mpc/(a*a*mpc/(h0*1e5))**2
         def solve(rho):
             newton,qumond,rn,rq=forces(1.5*om*a*(rho-rho.mean()),1.2e-8/unit)
