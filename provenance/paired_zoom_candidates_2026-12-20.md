@@ -734,3 +734,32 @@ change over one step. For the difference in acceleration between
 adjacent cells those ratios are 1.64e-5 and 0.118 per cent.
 For a separation of 16 cells the latter reaches 1.03 per cent.
 These estimates apply only to the extra restart at step 10.
+
+## Restoring the missing interval
+
+The normal cosmological HDF5 reader now marks the mass and energy
+totals as pending after a positive coarse step. The first time
+update consumes that flag. The previous-step counter continues to
+suppress repeated outputs and sink events. Synchronized QUMOND uses
+its stored previous step. Both [CPU builds](results/peak_energy_build_1791684/)
+passed the [fine-step test](results/peak_restart_clock_1791705/).
+
+Using the same step 10 file and restarting once with the
+[repaired binary](results/peak_qpp_restart_1791696/) recovered the
+missing trapezoid. The residual relative to the continuous increment
+is 1.095e-12. This change cannot repair earlier gaps in a stored
+integral. The [four-rank QUMOND test](results/peak_pop_restart_1791699/)
+also reproduced the saved clock and the stellar population with
+enriched gas.
+
+## First returns from pristine stars
+
+The [182-step box](results/peak_pop_fresh_1791697/) stopped before
+the first expected ejecta. With the same seed, the [200-step box](results/peak_pop_fresh_1791712/)
+sampled the onset at 2.721–2.736 Myr. This interval brackets the
+2.731 Myr lifetime at the adopted upper mass limit. Eight stellar
+particle slots contributed 80 positive returns. The gas received the
+recorded mass and heat. This is a fresh serial calculation. Before
+launching a paired zoom through star formation, verify distributed
+primordial returns, checkpoint continuity and the first subsequent
+births from gas with a small positive metal fraction.
