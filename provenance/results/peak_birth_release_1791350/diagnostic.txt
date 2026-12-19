@@ -1,0 +1,9 @@
+early/rank_0.log: Morton [init] self-lookups=         0 mismatch=         0
+early/rank_0.log: Morton [init] self-lookups=       468 mismatch=         0
+early/rank_2.log: *** DIAG rank=   3 godunov+sync lev= 7 eint_min= -3.112E-07 neg=     8 d=  4.610E+02 v=  2.98E-03  1.12E-03  1.12E-03
+early/rank_2.log: *** DIAG rank=   3 cooling lev= 7 eint_min= -3.112E-07 neg=     8 d=  4.610E+02 v=  2.98E-03  1.12E-03  1.12E-03
+early/rank_2.log: QUMOND composite publication failed:
+early/rank_2.log: nonpositive raw evolving gas internal energy
+early/rank_2.log:Abort(1) on node 2 (rank 2 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 2
+held/rank_0.log: Morton [init] self-lookups=         0 mismatch=         0
+held/rank_0.log: Morton [init] self-lookups=       468 mismatch=         0

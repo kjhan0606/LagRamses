@@ -1,0 +1,1 @@
+z49 held and early /gpfs/kjhan/RAR_QUMOND/runs/peak_birth_release_1791350/{held,early}/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. Budget 2 GiB free=164495435497472.

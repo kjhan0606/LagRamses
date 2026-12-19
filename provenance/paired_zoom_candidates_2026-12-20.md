@@ -511,6 +511,12 @@ steps of 0.01. The L7 case made 57 stellar particles, while the L6
 control made none. Neither formed a black hole. These are synthetic
 gas concentrations and an early test of the code.
 
+The [longer interval](results/peak_birth_release_1791350/) at the same
+star formation thresholds failed on L7 at index 4. Eight cells had
+negative internal energy. Only the 0.01 interval has completed the
+full 0.4 span on both meshes at these thresholds. This does not
+justify a global time step change in the active early zooms.
+
 For a paired zoom, both c457998a and e50c782e read nlevel_collapse
 in AMR_PARAMS and apply the same cooling restriction in
 flag_utils.kjhan.f90. With L14 initial data and L22 as the maximum,
