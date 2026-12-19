@@ -1,5 +1,7 @@
 # Matched early zoom field comparison
 
+**Recovery on December 19.** See the [updated job dependencies](peak_segment_recovery_2026-12-19.md). The original schedule below predates the node failure.
+
 The calibrated QUMOND and ΛCDM zooms 1782728 and 1782492 are scheduled at
 the same expansion factor, not necessarily at the same cosmic proper time.
 The initial phases and primordial amplitude are paired; background expansion,

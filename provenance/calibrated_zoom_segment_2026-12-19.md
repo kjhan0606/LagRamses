@@ -1,5 +1,7 @@
 # Calibrated QUMOND zoom continuation
 
+**Recovery on December 19.** See the [updated job dependencies](peak_segment_recovery_2026-12-19.md). The original schedule below predates the node failure.
+
 Grammar job 1782728 replaces pending job 1782466 and waits for both the
 checkpoint restart comparison 1782448 and replacement shared-node QUMOND
 first-step comparison 1782719. The original MPI check 1782433 failed its

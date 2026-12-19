@@ -1,5 +1,7 @@
 # Calibrated baryon-only QUMOND zoom at the first checkpoint
 
+**Recovery on December 19.** See the [updated job dependencies](../../peak_segment_recovery_2026-12-19.md). The original schedule below predates the node failure.
+
 Grammar 1782177 completed all nine intervals in 54 min 33 s on 16 ranks.
 It wrote one 10,653,558,992-byte HDF5 snapshot at step 8, a =
 0.01007596192292711. The subsequent step provides a reference for the

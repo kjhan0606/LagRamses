@@ -1,5 +1,7 @@
 # Grammar QUMOND MPI restart chain
 
+**Recovery on December 19.** See the [updated job dependencies](peak_segment_recovery_2026-12-19.md). The original schedule below predates the node failure.
+
 Run 1782433 exhausted the fixed mesh allocation on ranks 22, 44, 59 and 62.
 The peak demand was 1,136,228 grids against 500,032 available per rank.
 The logs remain under /gpfs/kjhan/RAR_QUMOND/runs/peak_shared_mpi_step_1782433.
