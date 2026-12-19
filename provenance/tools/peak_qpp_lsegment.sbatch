@@ -18,7 +18,24 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_lsegment.sbatch")
 root=$base/runs/peak_qpp_lsegment_$SLURM_JOB_ID
 prior=$base/runs/peak_qpp_first_l_1790426
 early=$base/runs/peak_qpp_early_l_1790530
-partner=$base/runs/peak_qpp_segment_1790641
+step=${2:-160}
+case "$step" in
+    160)
+        partner=$base/runs/peak_qpp_segment_1790641
+        qflag=QPP_SEGMENT_VERIFIED
+        qrev=84b15e84ec3431aa1fdf1b338d0cd3874d5c8e14
+        target=0.011699877790578905
+        deck=561793aac0f6f6d70ec4a105fc2d2a9b23d74607c25280caa04be177663530c5
+        marker=QPP_LCDM_SEGMENT_VERIFIED ;;
+    320)
+        partner=$base/runs/peak_qpp_segment_1790730
+        qflag=QPP_320_VERIFIED
+        qrev=bef4d6ce61f190be113a4f08f130d8b6c11ff272
+        target=0.01387312356273937
+        deck=733d31236b1a3986192943c1fef3b69c14bb305d1e6aa675677077c2c7d9d626
+        marker=QPP_LCDM_320_VERIFIED ;;
+    *) exit 2 ;;
+esac
 cd "$root"
 mkdir claimed
 trap 'touch FAILED' ERR
@@ -33,31 +50,46 @@ unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 (cd "$early";grep -Fxq 'QPP_EARLY_VERIFIED l' COMPLETE
  grep -Fxq 5a141a311a4a8621474941bea49ddac3d6a94ed8 revision.txt
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
-(cd "$partner";grep -Fxq QPP_SEGMENT_VERIFIED COMPLETE
- grep -Fxq 84b15e84ec3431aa1fdf1b338d0cd3874d5c8e14 revision.txt
+(cd "$partner";grep -Fxq "$qflag" COMPLETE
+ grep -Fxq "$qrev" revision.txt
  cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_qpp_segment.sbatch")
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
 cmp "$partner/site.json" "$prior/site.json"
 cmp "$early/site.json" "$prior/site.json"
 cmp "$early/ramses_final3d" "$prior/ramses_final3d"
-target=0.011699877790578905
-step=160
-/home/kjhan/miniconda3/bin/python -IsB - "$partner" "$target" <<'PY'
+if [[ $step == 320 ]];then
+    first=$base/runs/peak_qpp_lsegment_1790654
+    (cd "$first";grep -Fxq QPP_LCDM_SEGMENT_VERIFIED COMPLETE
+     grep -Fxq f8207f2ebfd8f7aca4f111193fcc61ccc905f07a revision.txt
+     sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+    cmp "$first/ramses_final3d" "$prior/ramses_final3d"
+    cmp "$first/site.json" "$prior/site.json"
+    for name in ic{8..14} ssp;do test "$prior/$name" -ef "$first/$name";done
+    cp "$first/epoch.txt" first_epoch.txt
+fi
+/home/kjhan/miniconda3/bin/python -IsB - "$partner" "$target" "$step" <<'PY'
 from pathlib import Path
 import json, math, sys, h5py
 root=Path(sys.argv[1])
 report=json.loads((root/"summary.json").read_text())
-with h5py.File(root/"output_00002/data_00002.h5") as f:
+step=int(sys.argv[3])
+num={160:"00002",320:"00003"}[step]
+if step==320:
+    previous=float(Path("first_epoch.txt").read_text())
+    parent=json.loads((root/"parent.json").read_text())
+    assert parent["checkpoint_step"]==160 and math.isclose(parent["aexp"],previous,rel_tol=1e-11)
+    assert previous<float(sys.argv[2])
+with h5py.File(root/f"output_{num}/data_{num}.h5") as f:
     h=f["header"].attrs
-    assert h["nstep_coarse"].item()==h["qumond_source_generation"].item()==report["checkpoint_step"]==160
+    assert h["nstep_coarse"].item()==h["qumond_source_generation"].item()==report["checkpoint_step"]==step
     assert h["qumond_source_mode"].item()==127 and h["qumond_birth_level"].item()==14
     for epoch in (report["aexp"],h["aexp"].item()):
         assert math.isclose(epoch,float(sys.argv[2]),rel_tol=1.e-11)
 Path("epoch.txt").write_text(sys.argv[2]+"\n")
 PY
-sed -e 's/^  nstepmax=1$/  nstepmax=160/' -e 's/^  aexp_step_limit=.*/  aexp_step_limit=0.0025/' \
+sed -e "s/^  nstepmax=1$/  nstepmax=$step/" -e 's/^  aexp_step_limit=.*/  aexp_step_limit=0.0025/' \
     -e "s/^  aout=1.1$/  match_aout=.true.\\n  aout=$target/" "$prior/effective.nml" | cmp - effective.nml
-echo '561793aac0f6f6d70ec4a105fc2d2a9b23d74607c25280caa04be177663530c5  effective.nml' | sha256sum --strict --status -c -
+echo "$deck  effective.nml" | sha256sum --strict --status -c -
 for setting in nrestart=0 nstepmax=$step noutput=1 "aout=$target" tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     match_aout=.true. aexp_step_limit=0.0025 slope_type=1 hydro=.true. cosmo=.true. use_mond=.false. use_fftw=.true. cooling=.true. metal=.true. \
     pic=.true. poisson=.true. haardt_madau=.true. sink=.true. agn=.true. smbh=.true. sink_AGN=.true. \
@@ -115,4 +147,4 @@ for f in ./* output_00001/*;do if [[ -f $f && ! -L $f ]];then bytes=$((bytes + $
 test "$bytes" -lt "$budget"
 sha256sum rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > full.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 effective.nml output_policy.txt epoch.txt first_step.json site.json summary.json timing.txt full.sha256 > artifacts.sha256
-echo QPP_LCDM_SEGMENT_VERIFIED > COMPLETE
+echo "$marker" > COMPLETE
