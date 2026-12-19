@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 import numpy as np
 from peak_density_growth import snapshot
-from peak_density_resolution import seed13
 from peak_seed_force_audit import read
 from peak_eint_gate import reject_negative_internal_energy
 
@@ -77,6 +76,7 @@ def report(f):
 
 
 def load_run(level):
+    from peak_density_resolution import seed13
     raw={m+"0":seed13(m) if level==13 else read(m,root="seed").astype(float) for m in "ql"}
     epochs={}
     for label,suffix,step in (("early","",8),("late","long",160),("half","half",16)):
@@ -97,6 +97,51 @@ def load_run(level):
     return raw,epochs
 
 
+def calibrated(site):
+    """Pair two validated analyses. Use the position recorded for this site."""
+    from peak_paired_shells import vertex
+    refs={}
+    epochs={}
+    raw={}
+    for label,step in (("early",8),("late",160)):
+        root=Path(label)
+        ref=refs[label]=json.loads((root/"summary.json").read_text())
+        assert (ref["site"],ref["mode"],ref["step"])==(site,label,step)
+        centre=vertex(site)
+        np.testing.assert_array_equal(centre,ref["centre"])
+        fields={}
+        for m in "qnl":
+            src=root/site/m
+            if m!="n":
+                ic=read(m,root=root/site,centre=centre).astype(float)
+                if label=="early":
+                    raw[m+"0"]=ic
+                else:
+                    np.testing.assert_array_equal(raw[m+"0"],ic)
+            a,fields[m]=snapshot(m,2 if m=="q" and step==160 else 1,step,14,src,centre)
+            np.testing.assert_allclose(a,.011699877790578905 if step==160 else .01007596192292711,
+                                       rtol=1.e-10,atol=0)
+            epochs[label+"_"+m]=a
+        raw["g_"+label]=fields["q"]-fields["n"]
+        raw["n_"+label]=fields["n"]
+        raw["l_"+label]=fields["l"]
+    rows=[]
+    for count in (32,16,8):
+        for mode,f in blocks(raw,count):
+            measures=report(f)
+            for label,source in refs.items():
+                check_terms(measures[label],source["spatial"][str(count)][mode])
+            rows.append(dict(count=count,block_kpc_h=100000/128/count,mode=mode,**measures))
+    return dict(site=site,epochs=epochs,rows=rows)
+
+
+def check_terms(row,ref):
+    np.testing.assert_allclose([row["field"]["q_to_l_rms"],row["field"]["gravity_rms"],
+                                row["initial_projection"],row["gravity_over_change"]],
+                               [ref["gap_rms"],ref["term_rms"]["gravity"],
+                                ref["projection"]["seed"],ref["gravity_over_q_change"]],rtol=1.e-9,atol=0)
+
+
 def main():
     controls()
     refs={k:json.loads(Path(k+".json").read_text()) for k in ("early","late","terms")}
@@ -112,12 +157,7 @@ def main():
                     for m in "ql":
                         np.testing.assert_allclose(measures[label][m+"_rms"],ref[m]["final_rms"],rtol=1.e-10,atol=0)
                 if level==14:
-                    ref=refs["terms"]["spatial"][str(count)][mode]
-                    row=measures["late"]
-                    np.testing.assert_allclose([row["field"]["q_to_l_rms"],row["field"]["gravity_rms"],
-                                                row["initial_projection"],row["gravity_over_change"]],
-                                               [ref["gap_rms"],ref["term_rms"]["gravity"],
-                                                ref["projection"]["seed"],ref["gravity_over_q_change"]],rtol=1.e-9,atol=0)
+                    check_terms(measures["late"],refs["terms"]["spatial"][str(count)][mode])
                 rows.append(dict(count=count,block_kpc_h=100000/128/count,mode=mode,**measures))
         result[level]=dict(epochs=epochs,rows=rows)
     print(json.dumps(result,indent=2,allow_nan=False))
