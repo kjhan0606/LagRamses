@@ -1,0 +1,28 @@
+{
+  "case": "coarse_fixed",
+  "profile": "zoom99",
+  "camb_version": "1.6.5",
+  "camb_module": "/gpfs/kjhan/RAR_QUMOND/analysis/qumond_z99_full_1757420/source/camb/__init__.py",
+  "h": 0.6736,
+  "H_km_s_Mpc": 16295.440322474478,
+  "omega_b": 0.0493017,
+  "omega_cdm": 0.0,
+  "redshift": 99.0,
+  "requested_kmax_Mpc_inv": 638.7512199087843,
+  "last_k_h_Mpc": 949.3468854519824,
+  "k_per_logint": 256,
+  "integration_tolerance_boost": 1.0,
+  "cmb_or_nominal_maxq_Mpc_inv": 0.22220113167835295,
+  "init_vars_maxq_Mpc_inv": 641.2512214982416,
+  "init_vars_tau_start_Mpc": 1.5594512204804309e-06,
+  "transfer_fields": [
+    "delta_baryon",
+    "v_newtonian_baryon"
+  ],
+  "thermal_fields": [
+    "x_e",
+    "opacity",
+    "cs2b",
+    "T_b"
+  ]
+}
