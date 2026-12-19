@@ -1,0 +1,115 @@
+{
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_lepoch_1776871/output_00001/data_00001.h5",
+  "scale_factor": 0.010075961922927115,
+  "center_box": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_lepoch_1776871/output_00001/info_00001.txt",
+  "physical_box_kpc": 1493.0852447946656,
+  "mass_unit_msun": 1.2918122992356869e+17,
+  "r200c_physical_kpc": 1.0,
+  "finest_cdm_particle_mass_code": 1.9178666418137692e-13,
+  "finest_cdm_particle_mass_msun": 24775.23716188871,
+  "particle_rows": 49970817,
+  "domain_cdm_count": 49970817,
+  "apertures": [
+    {
+      "r200c_multiple": 1,
+      "radius_physical_kpc": 1.0,
+      "finest_cdm_count": 5936,
+      "coarser_cdm_count": 0,
+      "finest_cdm_mass_msun": 147065807.79297137,
+      "coarser_cdm_mass_msun": 0.0,
+      "coarser_fraction_of_cdm_mass": 0.0
+    },
+    {
+      "r200c_multiple": 2,
+      "radius_physical_kpc": 2.0,
+      "finest_cdm_count": 47537,
+      "coarser_cdm_count": 0,
+      "finest_cdm_mass_msun": 1177740448.964704,
+      "coarser_cdm_mass_msun": 0.0,
+      "coarser_fraction_of_cdm_mass": 0.0
+    },
+    {
+      "r200c_multiple": 3,
+      "radius_physical_kpc": 3.0,
+      "finest_cdm_count": 160910,
+      "coarser_cdm_count": 0,
+      "finest_cdm_mass_msun": 3986583411.719513,
+      "coarser_cdm_mass_msun": 0.0,
+      "coarser_fraction_of_cdm_mass": 0.0
+    }
+  ],
+  "nearest_coarser_cdm_distance_physical_kpc": 12.447039082056087,
+  "finest_cdm_target_inside_r200c": 1000000,
+  "finest_cdm_mass_class_checked_against_reader": true,
+  "finest_cdm_target_met_inside_r200c": false,
+  "cdm_initial_classes": {
+    "reader": "/gpfs/kjhan/RAR_QUMOND/runs/peak_ledger_run_1781289",
+    "levels": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "mass_code": [
+      5.027572329516287e-08,
+      6.284465411895359e-09,
+      7.855581764869199e-10,
+      9.819477206086498e-11,
+      1.2274346507608123e-11,
+      1.5342933134510154e-12,
+      1.9178666418137692e-13
+    ],
+    "domain_counts": [
+      16773993,
+      18376,
+      33322,
+      93585,
+      291780,
+      987033,
+      31772728
+    ],
+    "sphere_radii_kpc": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "sphere_counts": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5936
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        47537
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        160910
+      ]
+    ]
+  },
+  "scope": "Synthetic 1-kpc test sphere at the box centre; not a halo or galaxy."
+}

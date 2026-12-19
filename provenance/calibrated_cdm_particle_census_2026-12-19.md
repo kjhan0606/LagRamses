@@ -19,9 +19,9 @@ meets the million-particle target.
 
 Seven synthetic and archived-input unit tests passed, including tests for
 an AMR cap finer than the initial IC, an inconsistent total, an invalid
-cap and an incorrect completion marker. Grammar 1782615 is queued to check
+cap and an incorrect completion marker. Grammar 1782615 completed and checked
 the adapted code against a pilot HDF5 snapshot and the actual calibrated
-reader. The pilot and calibrated IC refinement maps match byte for byte at
+reader, reproducing all seven global mass-class counts. The pilot and calibrated IC refinement maps match byte for byte at
 all seven levels; the pilot has a different primordial amplitude. The
 one-kpc sphere in the job is only an arbitrary code-validation aperture,
 not a measured halo. No new simulation snapshot or backup is scheduled.
