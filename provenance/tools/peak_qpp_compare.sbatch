@@ -15,9 +15,33 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_compare.sbatch")
-q=$base/runs/peak_qpp_early_q_1790529
-l=$base/runs/peak_qpp_early_l_1790530
-target=0.01007596192292711
+case ${2:-early} in
+    early)
+        q=$base/runs/peak_qpp_early_q_1790529
+        l=$base/runs/peak_qpp_early_l_1790530
+        target=0.01007596192292711
+        step=8
+        qfile=$q/output_00001/data_00001.h5
+        qrev=5a141a311a4a8621474941bea49ddac3d6a94ed8
+        lrev=$qrev
+        qflag='QPP_EARLY_VERIFIED q'
+        lflag='QPP_EARLY_VERIFIED l'
+        result=QPP_EARLY_FIELDS_VERIFIED
+        ;;
+    late)
+        q=$base/runs/peak_qpp_segment_1790641
+        l=$base/runs/peak_qpp_lsegment_1790654
+        target=0.011699877790578905
+        step=160
+        qfile=$q/output_00002/data_00002.h5
+        qrev=84b15e84ec3431aa1fdf1b338d0cd3874d5c8e14
+        lrev=f8207f2ebfd8f7aca4f111193fcc61ccc905f07a
+        qflag=QPP_SEGMENT_VERIFIED
+        lflag=QPP_LCDM_SEGMENT_VERIFIED
+        result=QPP_SEGMENT_FIELDS_VERIFIED
+        ;;
+    *) exit 2 ;;
+esac
 pilot=$base/analysis/peak_calibrated_segment_compare_pilot_1782544
 out=$base/analysis/peak_qpp_compare_$SLURM_JOB_ID
 mkdir "$out"; cd "$out"
@@ -25,9 +49,11 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 for model in q l;do
+    flag=${model}flag
+    source_rev=${model}rev
     (cd "${!model}"
-     grep -Fxq "QPP_EARLY_VERIFIED $model" COMPLETE
-     grep -Fxq 5a141a311a4a8621474941bea49ddac3d6a94ed8 revision.txt
+     grep -Fxq "${!flag}" COMPLETE
+     grep -Fxq "${!source_rev}" revision.txt
      sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
 done
 cmp "$q/site.json" "$l/site.json"
@@ -38,9 +64,7 @@ for name in peak_calibrated_segment_compare peak_common_increment peak_zoom_curl
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
     cmp "$name.py" "$pilot/$name.py"
 done
-qfile=$q/output_00001/data_00001.h5
 lfile=$l/output_00001/data_00001.h5
-step=8
 sha256sum job.sbatch revision.txt site.json *.py "$q"/{summary.json,full.sha256,artifacts.sha256} \
     "$l"/{summary.json,full.sha256,artifacts.sha256} "$pilot"/{summary.json,artifacts.sha256} > inputs.sha256
 module purge
@@ -54,16 +78,17 @@ q,l=[json.loads(Path(path).read_text()) for path in sys.argv[3:]]
 assert q['checkpoint_step']==int(sys.argv[1])
 site=json.loads(Path('site.json').read_text())
 assert site['site']=='q_PP' and site['original_xyz']==[244,168,81]
-for a in (q['aexp'][7], l['epochs'][-1]):
+q_epoch = q['aexp'][7] if q['checkpoint_step'] == 8 else q['aexp']
+for a in (q_epoch, l['epochs'][-1]):
     assert math.isclose(a,float(sys.argv[2]),rel_tol=1e-10)
 PYTHON
 "$py" -sB peak_calibrated_segment_compare.py test > test.json
 "$py" -sB peak_calibrated_segment_compare.py "$qfile" "$lfile" "$target" > summary.json
-"$py" -IsB - <<'PY'
-import json
+"$py" -IsB - "$target" <<'PY'
+import json, sys
 from pathlib import Path
 r=json.loads(Path('summary.json').read_text())
-assert r['aexp']==.01007596192292711
+assert r['aexp']==float(sys.argv[1])
 assert r['q']['tagged'] > 0 and r['l']['tagged'] > 0
 for key in ('increments_ms2','increments_kms'):
     for sep in ('1','4','16'):
@@ -74,4 +99,4 @@ for key in ('increments_ms2','increments_kms'):
 PY
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 site.json test.json summary.json > artifacts.sha256
-echo QPP_EARLY_FIELDS_VERIFIED > COMPLETE
+echo "$result" > COMPLETE
