@@ -1,0 +1,1 @@
+Reuse live 1782874. L3-5 cap 10, noutput=1 aout=1.1 tout=1e100 fbackup=1e9. One old empty step 1 snapshot ~52 MiB with n_star=1.d9 and foutput=1, nstepmax=1. Resumes foutput=1e9. 2 GiB budget incl logs, free 178976756596736.

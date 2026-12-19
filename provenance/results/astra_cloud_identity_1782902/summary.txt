@@ -1,0 +1,26 @@
+empty 0
+missing 1 missing legacy receipt
+accepted 0
+resume 0
+particle 137 checkpoint width mismatch
+sink 137 checkpoint width mismatch
+rank 1 inconsistent rank settings
+denied 137 legacy checkpoint lacks cloud metadata
+nonempty 137 legacy nonempty roster
+nsink 0
+nindsink 0
+npart_total 0
+nstar_tot 0
+gas mass difference 9.992007221626409e-16
+resume [[4.0, -50.2651866920764, -50.2151866920764, 0.05, 0.996743610488489]]
+accepted [[1.0, -50.4151866920764, -50.3651866920764, 0.05, 1.00000002424806]]
+nstar [33] nsink [2]
+FATAL: QUMOND cloud CPU 1 legacy checkpoint lacks cloud metadata
+FATAL: QUMOND cloud CPU 1 missing legacy receipt
+FATAL: QUMOND cloud CPU 1 legacy nonempty roster
+FATAL: QUMOND cloud CPU 1 checkpoint width mismatch
+FATAL: QUMOND cloud CPU 1 inconsistent rank settings
+FATAL: QUMOND cloud CPU 1 checkpoint width mismatch
+ValueError: untrusted manifest
+ValueError: PARTICLE
+FATAL: QUMOND cloud CPU 1 legacy nonempty roster
