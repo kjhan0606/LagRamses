@@ -83,7 +83,15 @@ def audit(cross=False, deep=False):
         assert r[2]==19 and r[22]==old["leaves"] and not np.any(r[23:])
         data.append(r)
     heat=records(inv,"RAR_GLOBAL_INVENTORY_V2after_cooling",36)
-    np.testing.assert_array_equal(np.sort(heat[:,3]),np.arange(8,15))
+    np.testing.assert_array_equal(np.sort(heat[:,3]),np.arange(8,23 if deep else 15))
+    if deep:
+        # The cooling loop reports the global totals even on empty levels.
+        before=records(inv,"RAR_GLOBAL_INVENTORY_V2before_cooling",36)
+        np.testing.assert_array_equal(before[:,:5],heat[:,:5])
+        assert np.isfinite(before).all()
+        np.testing.assert_array_equal(heat[:,24],old["leaves"])
+        empty=heat[:,3]>14
+        np.testing.assert_allclose(before[empty,5:],heat[empty,5:],rtol=1e-12,atol=0)
     assert np.all(heat[:,4]==19)
     data=np.array(data)
     np.testing.assert_allclose(data[:,1],old["final_scale_factor"],rtol=1e-12)
