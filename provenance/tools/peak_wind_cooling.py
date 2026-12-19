@@ -83,12 +83,21 @@ def check():
     assert count==len(expected)
     rows=[]
     seen=set()
+    inputs={}
+    def number(h):
+        return struct.unpack(">d",bytes.fromhex(h))[0]
     for rank in range(4):
         with open(f"run/rank_{rank}.log") as stream:
             for line in stream:
                 if line.startswith("RAR_WIND_INPUT_V1 "):
                     _,r,k,c,x,y,a,b=line.split()
-                    assert x==y and a==b,(r,k,c,x,y,a,b)
+                    key=(r,k,c)
+                    assert key not in inputs and x==y
+                    # The seed search converts the passive metal density
+                    # to a fraction and back, even with no accepted seed.
+                    rho,actual,previous=map(number,(x,a,b))
+                    assert actual==(previous/rho)*rho,(key,x,a,b)
+                    inputs[key]=(rho,actual,previous)
                 if not line.startswith("RAR_WIND_COOL_V1 "):
                     continue
                 _,r,k,c,j,*fields=line.split()
@@ -97,26 +106,33 @@ def check():
                 seen.add(j)
                 target=expected[j-1]
                 assert target[:3]==list(map(int,[r,k,c]))
+                density,pre_cool,post_return=inputs[r,k,c]
+                assert density==target[3] and post_return==target[4]
                 values=list(map(float,fields))
                 assert all(map(math.isfinite,values))
                 nh,t,b,dt,z,lo,live,unit,volume,gas,full,omit,zero,solar,hot,hotomit,hotsolar=values
                 assert min(nh,t,dt,unit,gas)>0 and b==1 and volume==2**-21
                 assert 0<=lo<z and gas==target[6]
-                assert math.isclose(z,target[4]/target[3]/.02,rel_tol=1e-14)
-                assert math.isclose(lo,(target[4]-target[5])/target[3]/.02,rel_tol=1e-14)
+                assert math.isclose(z,pre_cool/density/.02,rel_tol=1e-14)
+                assert math.isclose(lo,(pre_cool-target[5])/density/.02,rel_tol=1e-14)
                 assert abs(full-live)<1.e-12*t and min(t+full,t+omit,t+zero,t+solar)>0
                 rows.append(dict(rank=int(r),step=int(k),cell=int(c),gas_msun=gas,nH=nh,
+                                 seed_ulp=(pre_cool-post_return)/math.ulp(post_return),
                                  T_over_mu_K=t,seconds=dt,z_full=z*.02,z_omit=lo*.02,
                                  live_delta_K=live,repeat_minus_live_K=full-live,
                                  delta_K=full,omit_delta_K=omit,zero_delta_K=zero,solar_delta_K=solar,
                                  change_K=omit-full,rel_thermal=abs(omit-full)/(t+full),
                                  hot_K=hot,hot_omit_K=hotomit,hot_solar_K=hotsolar))
-    assert len(rows)==count
+    assert len(rows)==len(inputs)==count
     with open("cool.csv","w",newline="") as stream:
         w=csv.DictWriter(stream,fieldnames=rows[0].keys(),lineterminator="\n")
         w.writeheader()
         w.writerows(sorted(rows,key=lambda e:(e["step"],e["cell"])))
     report=dict(cells=count,active=sum(row["change_K"]!=0 for row in rows),
+                seed_conversion_count=sum(row["seed_ulp"]!=0 for row in rows),
+                max_seed_ulp=max(abs(row["seed_ulp"]) for row in rows),
+                rel_to_actual_step=max(abs(row["change_K"]/row["delta_K"]) for row in rows if row["delta_K"]),
+                max_all_metal_change_K=max(abs(row["zero_delta_K"]-row["delta_K"]) for row in rows),
                 solar_change_K=max(abs(row["solar_delta_K"]-row["delta_K"]) for row in rows),
                 hot_change_K=max(abs(row["hot_omit_K"]-row["hot_K"]) for row in rows),
                 hot_solar_change_K=max(abs(row["hot_solar_K"]-row["hot_K"]) for row in rows))
