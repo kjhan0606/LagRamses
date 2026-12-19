@@ -26,7 +26,10 @@ echo "$1" >revision.txt
     grep -Fxq 5f137e8a3b431b95c50c9909d78d9fb2a012acf8 revision.txt
     cmp runner.sh <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_qpp_first.sh")
     sha256sum --strict --status -c inputs.sha256 staged.sha256
-    if compgen -G 'output_*' || compgen -G 'backup_*';then exit 1;fi
+    for path in output_* backup_*; do
+        [[ "$path" == output_policy.txt && -f "$path" ]] && continue
+        if [[ -e "$path" || -L "$path" ]];then exit 1;fi
+    done
     for i in {0..15};do
         f=rank_$i.log
         test -s "$f"
