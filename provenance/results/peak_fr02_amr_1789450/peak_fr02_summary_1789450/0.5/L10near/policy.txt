@@ -1,0 +1,1 @@
+ML=0.5 levels=10near 10wide static periodic force only no namelist hydro snapshots or backups
