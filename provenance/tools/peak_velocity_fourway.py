@@ -53,12 +53,18 @@ def read(case, centre):
         a = h["header"].attrs
         assert a["nstep_coarse"].item() == a["qumond_source_generation"].item() == 8
         epoch = a["aexp"].item()
+        omega_m = a["omega_m"].item()
         units = physical_units(path, epoch, *(a[k].item() for k in ("boxlen_ini", "h0", "omega_m")))
+    info = path.with_name("info_00001.txt")
+    baryon_values = [float(v.replace("D", "E")) for line in info.read_text().splitlines()
+                     for k, sep, v in [line.partition("=")] if sep and k.strip() == "omega_b"]
+    assert len(baryon_values) == 1 and baryon_values[0] > 0
+    density_factor = omega_m / baryon_values[0]
     length = units.box_kpc * M_PER_KPC
-    delta = read_density(path, centre) - 1.0
+    delta = read_density(path, centre) * density_factor - 1.0
     velocity = vector_crop(path, centre, "velocity") * (length / units.time_seconds)
     gravity = vector_crop(path, centre, "gravity") * (length / units.time_seconds**2)
-    return {"delta": delta, "v": velocity, "g": gravity}, (epoch, length / 16384, units.time_seconds)
+    return {"delta": delta, "v": velocity, "g": gravity}, (epoch, length / 16384, units.time_seconds, density_factor)
 
 
 def divergence(vector, step, dx, margin=16):
@@ -87,9 +93,16 @@ def dot(x, y):
 
 
 def correlation(x, y):
+    xraw, yraw = rms(x), rms(y)
     x, y = centre_field(x), centre_field(y)
     denom = rms(x) * rms(y)
-    return dot(x, y) / denom if denom > 0 else None
+    threshold = 64 * np.finfo(float).eps
+    if denom == 0 or rms(x) <= threshold * xraw or rms(y) <= threshold * yraw:
+        return None
+    value = dot(x, y) / denom
+    if abs(value) > 1 + 5e-12:
+        raise ArithmeticError("Correlation exceeds the roundoff allowance")
+    return float(np.clip(value, -1, 1))
 
 
 def response(fields):
@@ -122,7 +135,10 @@ def test():
     interaction, result = response((2 * original, original, 5 * original, 2 * original))
     np.testing.assert_allclose(interaction, 2 * original)
     np.testing.assert_allclose(result["interaction_projection_on_original"], 2.)
+    translated, _ = response((2 * original, original, 2 * original + 8, original + 8))
+    assert not translated.any()
     assert correlation(np.ones(10), np.ones(10)) is None
+    assert correlation(np.ones(10), np.ones(10) + 1e-15 * np.arange(10)) is None
 
 
 test()
@@ -135,7 +151,7 @@ for name in (("q", "n") if mode == "pilot" else ("q", "n", "qs", "ns")):
     fields[name], geometry[name] = read(name, centre.astype(int))
     np.testing.assert_allclose(geometry[name], geometry["q"], rtol=1e-10, atol=0)
 if mode == "pilot":
-    # A null control: an identical translation applied to both vector fields.
+    # Identical original and exchanged states test the zero interaction path.
     fields["qs"] = {k: v.copy() for k, v in fields["q"].items()}
     fields["ns"] = {k: v.copy() for k, v in fields["n"].items()}
 
@@ -161,6 +177,7 @@ if mode == "pilot":
     assert all(summary[k]["interaction_rms"] == 0 for k in ("delta", "v", "g"))
     assert all(summary["derivatives"][str(s)][k]["interaction_rms"] == 0 for s in (1, 4, 16) for k in ("v", "g"))
 print(json.dumps(dict(mode=mode, epoch=geometry["q"][0], dx_m=geometry["q"][1],
+                      density_normalization="baryon mean", rho_code_to_baryon_mean=geometry["q"][3],
                       interior_side=96, units=dict(delta="dimensionless", v="m/s", g="m/s^2",
                                                    div_v="1/s", div_g="1/s^2"),
                       summary=summary), indent=2, allow_nan=False))
