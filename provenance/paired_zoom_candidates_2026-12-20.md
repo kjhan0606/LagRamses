@@ -709,3 +709,28 @@ of 0.0025 with a restart after 80 intervals. It uses the 19-field
 build and tests the full stored stellar model against the digest
 in the original ΛCDM zoom. The dense box and the ΛCDM zoom do not
 share initial conditions and cannot be compared as a pair of galaxies.
+
+The [four-rank calculation](results/peak_pop_restart_1791645/)
+reproduced the mesh and all 69 stellar IDs after restarting.
+[Every star formed from enriched gas](results/peak_source_history_1791652/).
+In a [fresh one-rank box](results/peak_pop_fresh_1791671/) all 69
+stars formed at zero metallicity. Over 5,255 primordial source
+intervals the maximum stellar age reached 2.3191 Myr. No mass or
+energy returned to the gas. A longer fresh calculation must first
+measure a positive return. The current composite QUMOND path still
+excludes primordial returns after restart or with multiple ranks.
+
+The [ΛCDM zoom](results/peak_qpp_restart_1791636/) reached the
+requested endpoint on both paths. The extra restart skipped one
+update of the [energy integral](results/peak_source_history_1791653/).
+This discrepancy prevents use of that integral to test conservation
+across the restart.
+
+The [two endpoints](results/peak_l_restart_compare_1791639/) agree
+in CDM mass and mesh level for every matched particle. For tagged
+L14 gas at a depth of at least six cells, the rms acceleration
+difference is 2.50e-6 of the field rms and 0.636 per cent of its
+change over one step. For the difference in acceleration between
+adjacent cells those ratios are 1.64e-5 and 0.118 per cent.
+For a separation of 16 cells the latter reaches 1.03 per cent.
+These estimates apply only to the extra restart at step 10.
