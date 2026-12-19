@@ -39,7 +39,14 @@ cmp "$prior/inputs.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_p
  grep -Fxq RAR_POPIII_Q_MPI=1 build_options.txt;grep -Fxq RAR_POPIII=1 build_options.txt;grep -Fxq NVAR=19 build_options.txt
  cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_qmpi_build_1791726/build.sha256")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
-ln -s "$prior"/{ssp,ic3,ic4,ic5} .
+ln -s "$prior/ssp" .
+case ${2:-original} in
+    original) ln -s "$prior"/{ic3,ic4,ic5} . ;;
+    centered)
+        git -C "$repo" show "$rev:provenance/tools/peak_qmpi_center.py" >center.py
+        OPENBLAS_NUM_THREADS=1 /home/kjhan/miniconda3/bin/python -IsB center.py "$prior" >center.txt ;;
+    *) exit 2 ;;
+esac
 cp "$build/source/bin/ramses_final3d" .
 for mode in continuous resume;do cp "$mode/effective.nml" "$mode.nml";done
 free=$(df -B1 --output=avail .|tail -1)
@@ -90,4 +97,5 @@ sha256sum */rank_*.log */launcher.log */output_00002/{COMPLETE,data_00002.h5} >l
 grep -Fq RAR_QUMOND_RESTART_CLOCK_V1 resume/rank_0.log
 for mode in continuous resume;do grep -Fq RAR_POPIII_ID_V1 "$mode"/rank_*.log;done
 sha256sum job.sbatch *.sh *.nml revision.txt AUDITED staged.sha256 policy.txt inputs.sha256 logs.sha256 initial.sha256 sources.json >artifacts.sha256
+if [[ -f center.py ]];then sha256sum center.py center.txt >>artifacts.sha256;fi
 echo QUMOND_MPI_POP_EVOLVED >COMPLETE
