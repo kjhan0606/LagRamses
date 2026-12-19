@@ -293,3 +293,21 @@ writing new ones. Slurm requires all listed predecessors to succeed.
 | 1790703 | q_PP | step 8 | 1790607 |
 | 1790704 | l_PP | step 160 | 1782492 and 1790673 |
 | 1790705 | q_PP | step 160 | 1790654 and 1790674 |
+
+## Compare the same fields over time
+
+In [the pilot with matched normalization](results/peak_gap_history_1790715/),
+the ratio of QUMOND to ΛCDM gas fluctuations increases between
+steps 8 and 160. The RMS difference of their spatial distributions
+also increases. Removing the linear gradient makes the sign of
+the small gravity contribution sensitive to the mesh. The earlier
+pilot and calibrated fields must remain separate.
+
+Grammar 1790720 (l_PP) waits for 1790704. Grammar 1790721 (q_PP)
+waits for 1790703 and 1790705. Both use 823d7926 with one CPU,
+6 GiB and a 20-minute limit. Each reads six snapshots and writes
+compact tables only. The jobs check the executable and the initial
+fields between epochs, verify the QUMOND restart source, and use
+each site's recorded centre. They compare the new spatial results
+with the previous single-epoch measurements. These jobs have no
+second calibrated resolution or half-step counterpart.
