@@ -15,6 +15,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_compare.sbatch")
+site=q_PP
 case ${2:-early} in
     early)
         q=$base/runs/peak_qpp_early_q_1790529
@@ -52,6 +53,24 @@ case ${2:-early} in
         lflag=QPP_LCDM_320_VERIFIED
         result=QPP_320_FIELDS_VERIFIED
         ;;
+    l_PP|q_PP)
+        site=$2
+        if [[ $site == l_PP ]];then
+            q=$base/runs/peak_zoom_q49_1790789
+            l=$base/runs/peak_zoom_l49_1790795
+        else
+            q=$base/runs/peak_zoom_q49_1790790
+            l=$base/runs/peak_zoom_l49_1790796
+        fi
+        target=0.02000715729523397
+        step=621
+        qfile=$q/output_00004/data_00004.h5
+        qrev=a2d109f8a825745c8531336520167cceb1ff451d
+        lrev=46f93b2f94fbffde79f571046c837becab6e0359
+        qflag="ZOOM_Q49_VERIFIED $site"
+        lflag="ZOOM_L49_VERIFIED $site"
+        result="ZOOM_FIELDS49_VERIFIED $site"
+        ;;
     *) exit 2 ;;
 esac
 pilot=$base/analysis/peak_calibrated_segment_compare_pilot_1782544
@@ -83,13 +102,14 @@ module purge
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 py=/home/kjhan/miniconda3/bin/python
-"$py" -IsB - "$step" "$target" "$q/summary.json" "$l/summary.json" <<'PYTHON'
+"$py" -IsB - "$step" "$target" "$site" "$q/summary.json" "$l/summary.json" <<'PYTHON'
 import json, math, sys
 from pathlib import Path
-q,l=[json.loads(Path(path).read_text()) for path in sys.argv[3:]]
+q,l=[json.loads(Path(path).read_text()) for path in sys.argv[4:]]
 assert q['checkpoint_step']==int(sys.argv[1])
 site=json.loads(Path('site.json').read_text())
-assert site['site']=='q_PP' and site['original_xyz']==[244,168,81]
+assert site['site']==sys.argv[3]
+assert site['original_xyz']=={'q_PP':[244,168,81],'l_PP':[210,232,191]}[site['site']]
 q_epoch = q['aexp'][7] if q['checkpoint_step'] == 8 else q['aexp']
 for a in (q_epoch, l['epochs'][-1]):
     assert math.isclose(a,float(sys.argv[2]),rel_tol=1e-10)
