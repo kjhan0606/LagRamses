@@ -97,6 +97,84 @@ contains
     if(ierr/=0)call fail('QUMOND solve did not converge')
   end subroutine qumond_fixed_epoch_fields
 
+  ! Resolve once on the MPI thread before even an empty roster can publish.
+  subroutine configure_clouds()
+    use pm_parameters, only: nstar_tot
+#ifndef WITHOUTMPI
+    use mpi_mod
+#endif
+    implicit none
+    integer :: status,ios,unit,mode,step,ranks,info
+    real(dp) :: values(3),lo(3),hi(3),epoch,clock
+    character(128) :: flag,digest
+    logical :: allow
+    call get_environment_variable('RAR_QUMOND_LEGACY_EMPTY_CLOUD',flag,status=status)
+    allow=status==0.and.flag=='1'
+    if(status/=1.and..not.(status==0.and.(flag=='0'.or.allow)))call reject('invalid legacy opt-in')
+    call parse_width('RAR_NATIVE_PARTICLE_CLOUD_WIDTH',1)
+    if(qh_sink_sources)call parse_width('RAR_NATIVE_SINK_CLOUD_WIDTH',2)
+    values=[qh_cloud_width,merge(1d0,0d0,allow)]
+    lo=values;hi=values
+#ifndef WITHOUTMPI
+    if(ncpu>1)then
+       call MPI_Allreduce(values,lo,3,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
+       if(info/=MPI_SUCCESS)call reject('MPI minimum')
+       call MPI_Allreduce(values,hi,3,MPI_DOUBLE_PRECISION,MPI_MAX,MPI_COMM_WORLD,info)
+       if(info/=MPI_SUCCESS)call reject('MPI maximum')
+    endif
+#endif
+    if(any(lo/=hi))call reject('inconsistent rank settings')
+    if(qh_checkpoint_restored.and..not.qh_cloud_recorded)then
+       ! Absence of live bodies alone cannot authorize a silent width change.
+       if(.not.allow)call reject('legacy checkpoint lacks cloud metadata')
+       if(npart/=0.or.nstar_tot/=0.or.nsink/=0.or.nindsink/=0)call reject('legacy nonempty roster')
+       if(qh_checkpoint_sources/=63.and.qh_checkpoint_sources/=127)call reject('legacy source mode')
+       ! The launcher verifies SHA256 against the immutable run manifests.
+       open(newunit=unit,file='verified_empty_cloud.txt',status='old',action='read',iostat=ios)
+       if(ios/=0)call reject('missing legacy receipt')
+       mode=-1;step=-1;ranks=-1;epoch=-1;clock=huge(1d0);digest=''
+       read(unit,*,iostat=ios)mode,step,ranks,epoch,clock,qh_cloud_saved,digest
+       close(unit)
+       if(ios/=0.or.mode/=qh_checkpoint_sources.or.step/=nstep_coarse.or.ranks/=ncpu.or. &
+            epoch/=aexp.or.clock/=t.or.len_trim(digest)/=64.or.verify(trim(digest),'0123456789abcdef')/=0) &
+            call reject('legacy receipt mismatch')
+       if(myid==1)write(*,*)'RAR_QUMOND_LEGACY_EMPTY_V1 ',trim(digest)
+    else if(allow)then
+       call reject('legacy opt-in without legacy checkpoint')
+    endif
+    if(qh_checkpoint_restored)then
+       if(any(.not.ieee_is_finite(qh_cloud_saved)).or.any(qh_cloud_saved/=qh_cloud_width)) &
+            call reject('checkpoint width mismatch')
+    endif
+    qh_cloud_ready=.true.
+    if(myid==1)write(*,'(A,2(1X,ES26.17E3))')'RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE',qh_cloud_width
+  contains
+    subroutine parse_width(name,k)
+      character(*),intent(in)::name
+      integer,intent(in)::k
+      character(128)::text
+      integer::rc
+      qh_cloud_width(k)=boxlen*0.5d0**levelmin
+      call get_environment_variable(name,text,status=rc)
+      if(rc==1)return
+      text=adjustl(text)
+      if(rc/=0.or.len_trim(text)==0.or.verify(trim(text),'0123456789+-.dDeE')/=0)call reject('invalid '//name)
+      read(text,*,iostat=rc)qh_cloud_width(k)
+      if(rc/=0.or..not.ieee_is_finite(qh_cloud_width(k)).or.qh_cloud_width(k)<boxlen*0.5d0**nlevelmax &
+           .or.qh_cloud_width(k)>boxlen)call reject('invalid '//name)
+    end subroutine
+    subroutine reject(reason)
+      use iso_fortran_env, only: output_unit
+      character(*),intent(in)::reason
+      write(*,'(A,I0,1X,A)')'FATAL: QUMOND cloud CPU ',myid,trim(reason)
+      flush(output_unit)
+#ifndef WITHOUTMPI
+      call MPI_Abort(MPI_COMM_WORLD,94,info)
+#endif
+      error stop 94
+    end subroutine
+  end subroutine configure_clouds
+
   subroutine build_runtime_mesh()
     integer::ierr
     if(qh_mpi)then
@@ -120,6 +198,7 @@ contains
     character(len=80)::leaf_file
     logical :: same_time_refresh,have_q_guess,export_new_faces
     if(.not.qh_publish)call clean_stop
+    if(pic.and..not.qh_cloud_ready)call configure_clouds()
     if(.not.allocated(qh_composite_mesh%cell))call build_runtime_mesh()
     if(nstep_coarse==0)call continuum_check()
     associate(mesh=>qh_composite_mesh)

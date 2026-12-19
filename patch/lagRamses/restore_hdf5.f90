@@ -248,6 +248,7 @@ subroutine restore_amr_hdf5()
         if(myid==1)write(*,*) 'ERROR: QUMOND restart extension exceeds the Morton or Hilbert key precision'
         call hdf5_restart_abort
      end if
+     if(pic)call qumond_cloud_hdf5_identity(grp_id,.false.)
      qh_checkpoint_step=nstep_coarse
      qh_checkpoint_restored=.true.
   endif

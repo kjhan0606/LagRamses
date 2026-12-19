@@ -535,6 +535,95 @@ contains
   end subroutine require_identity
 end subroutine bimond_hdf5_identity
 
+! Keep cloud identity independent of source-mode bits and clock schema.
+! IDs 1 denote the full side of a cubical top-hat, in comoving code length.
+subroutine qumond_cloud_hdf5_identity(grp,writing)
+  use poisson_commons, only: qh_cloud_ready,qh_cloud_width,qh_cloud_recorded,qh_cloud_saved
+  use amr_commons, only: dp,myid,boxlen
+  use ramses_hdf5_io
+  use iso_fortran_env, only: output_unit
+  implicit none
+  include 'mpif.h'
+  integer(HID_T),intent(in)::grp
+  logical,intent(in)::writing
+  character(40),parameter::names(6)=[character(40)::'qumond_cloud_schema','qumond_cloud_kernel', &
+       'qumond_cloud_units','qumond_particle_cloud_width','qumond_sink_cloud_width','qumond_cloud_boxlen']
+  integer(HID_T)::attr,space,dtype,actual
+  integer(HSIZE_T)::dims(1)
+  integer::i,rc,exists_mask,mask_min,mask_max,tag
+  real(dp)::values(3),v
+  logical::exists,equal
+  dims=1
+  if(writing)then
+     if(.not.qh_cloud_ready)call abort_identity('uninitialized')
+     values=[qh_cloud_width,boxlen]
+     call h5screate_simple_f(1,dims,space,rc)
+     if(rc/=0)call abort_identity('dataspace')
+  else
+     exists_mask=0
+     do i=1,size(names)
+        call h5aexists_f(grp,trim(names(i)),exists,rc)
+        if(rc/=0)call abort_identity(names(i))
+        if(exists)exists_mask=ibset(exists_mask,i-1)
+     enddo
+     call MPI_Allreduce(exists_mask,mask_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,rc)
+     if(rc/=MPI_SUCCESS)call abort_identity('MPI minimum')
+     call MPI_Allreduce(exists_mask,mask_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,rc)
+     if(rc/=MPI_SUCCESS.or.mask_min/=mask_max)call abort_identity('inconsistent attribute presence')
+     qh_cloud_recorded=.false.
+     if(mask_min==0)return
+     if(mask_min/=63)call abort_identity('partial cloud metadata')
+  endif
+  do i=1,size(names)
+     dtype=H5T_NATIVE_INTEGER
+     if(i>3)dtype=H5T_NATIVE_DOUBLE
+     if(writing)then
+        call h5acreate_f(grp,trim(names(i)),dtype,space,attr,rc)
+        if(rc/=0)call abort_identity(names(i))
+        if(i<=3)then
+           call h5awrite_f(attr,dtype,1,dims,rc)
+        else
+           call h5awrite_f(attr,dtype,values(i-3),dims,rc)
+        endif
+        if(rc/=0)call abort_identity(names(i))
+     else
+        call h5aopen_f(grp,trim(names(i)),attr,rc)
+        if(rc/=0)call abort_identity(names(i))
+        call h5aget_type_f(attr,actual,rc)
+        if(rc/=0)call abort_identity(names(i))
+        call h5tequal_f(actual,dtype,equal,rc)
+        if(rc/=0.or..not.equal)call abort_identity(names(i))
+        call h5tclose_f(actual,rc)
+        if(rc/=0)call abort_identity(names(i))
+        if(i<=3)then
+           call hdf5_read_attr_int_checked(grp,trim(names(i)),tag,rc)
+           if(rc/=0.or.tag/=1)call abort_identity(names(i))
+        else
+           call hdf5_read_attr_dp_checked(grp,trim(names(i)),v,rc)
+           if(rc/=0)call abort_identity(names(i))
+           values(i-3)=v
+        endif
+     endif
+     call h5aclose_f(attr,rc)
+     if(rc/=0)call abort_identity(names(i))
+  enddo
+  if(writing)then
+     call h5sclose_f(space,rc)
+     if(rc/=0)call abort_identity('close dataspace')
+  else
+     if(values(3)/=boxlen)call abort_identity('box length')
+     qh_cloud_saved=values(1:2)
+     qh_cloud_recorded=.true.
+  endif
+contains
+  subroutine abort_identity(why)
+    character(*),intent(in)::why
+    write(*,*)'FATAL: QUMOND cloud HDF5 identity ',myid,trim(why)
+    flush(output_unit)
+    call hdf5_restart_abort
+  end subroutine
+end subroutine qumond_cloud_hdf5_identity
+
 subroutine backup_header_hdf5()
   use amr_commons
   use poisson_commons, only: qh_evolve,qumond_checkpoint_source_mode
@@ -556,6 +645,7 @@ subroutine backup_header_hdf5()
   call hdf5_create_group('/header', grp_id)
   if(qh_evolve)then
      call qumond_check_checkpoint(generation)
+     if(pic)call qumond_cloud_hdf5_identity(grp_id,.true.)
      call hdf5_write_attr_int(grp_id, 'qumond_sync_schema', 2)
      call hdf5_write_attr_int(grp_id, 'qumond_source_mode', qumond_checkpoint_source_mode())
      if(rar_composite_birth)call hdf5_write_attr_int(grp_id,'qumond_birth_level',rar_birth_level)

@@ -7,6 +7,7 @@ module qumond_composite_particles
   use qumond_composite, only: composite_mesh_t
   use qumond_composite_clouds, only: mark_cloud_children
   use qumond_composite_clouds, only: native_cloud_map,distributed_cloud_map_t,native_cloud_source_mpi,native_cloud_force_mpi
+  use poisson_commons, only: qh_cloud_width,qh_cloud_ready
   use poisson_commons, only: qh_sink_sources,qh_empty_pic,qh_stellar_pic,qh_fresh_sink,qh_mpi, &
        qh_checkpoint_restored,qumond_history_abort
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
@@ -52,8 +53,7 @@ contains
     type(composite_mesh_t),intent(in) :: mesh
     logical,intent(in) :: is_mond
     logical,intent(in),optional :: canonical
-    integer :: lev,g,grid,p,j,count,status,ios,last_level,total_live,global_live
-    character(len=128) :: width_env
+    integer :: lev,g,grid,p,j,count,status,last_level,total_live,global_live
     real(dp) :: finest_width
     integer(i8b),allocatable :: sorted(:)
     if(.not.allocated(idp).or..not.allocated(xp).or..not.allocated(vp).or..not.allocated(mp)) &
@@ -149,14 +149,8 @@ contains
     if(.not.initialized)then
        finest_width=minval(mesh%width)
        if(qh_mpi)finest_width=mesh%box*0.5d0**nlevelmax
-       cloud_width=mesh%box*0.5d0**levelmin
-       width_env=''
-       call get_environment_variable('RAR_NATIVE_PARTICLE_CLOUD_WIDTH',width_env,status=status)
-       if(status==-1)call fail('particle cloud width setting is truncated')
-       if(status==0.and.len_trim(width_env)>0)then
-          read(width_env,*,iostat=ios)cloud_width
-          if(ios/=0)call fail('invalid particle cloud width setting')
-       endif
+       if(.not.qh_cloud_ready)call fail('cloud configuration missing before source')
+       cloud_width=qh_cloud_width(1)
        if(.not.ieee_is_finite(cloud_width))call fail('nonfinite particle cloud width')
        if(cloud_width<finest_width.or.cloud_width>mesh%box) &
             call fail('particle cloud width must span at least a finest cell and at most the domain')

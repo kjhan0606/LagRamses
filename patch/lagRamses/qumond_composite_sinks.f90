@@ -6,6 +6,7 @@ module qumond_composite_sinks
   use qumond_composite, only: composite_mesh_t
   use qumond_composite_clouds, only: mark_cloud_children
   use qumond_composite_clouds, only: native_cloud_map,distributed_cloud_map_t,native_cloud_source_mpi,native_cloud_force_mpi
+  use poisson_commons, only: qh_cloud_width,qh_cloud_ready
   use poisson_commons, only: qh_mpi,qumond_history_abort
 #ifndef WITHOUTMPI
   use mpi_mod
@@ -41,8 +42,7 @@ contains
 
   subroutine initialize(mesh)
     type(composite_mesh_t),intent(in) :: mesh
-    integer :: i,j,status,ios
-    character(len=128) :: env
+    integer :: i,j
     real(dp) :: finest_width
     if(nsink<0.or.nsink>nsinkmax.or..not.allocated(msink).or..not.allocated(idsink)) &
          call fail('invalid physical sink table')
@@ -57,13 +57,8 @@ contains
        enddo
     enddo
     if(.not.initialized)then
-       cloud_width=mesh%box*0.5d0**levelmin
-       env='';call get_environment_variable('RAR_NATIVE_SINK_CLOUD_WIDTH',env,status=status)
-       if(status==-1)call fail('truncated physical cloud width')
-       if(status==0.and.len_trim(env)>0)then
-          read(env,*,iostat=ios)cloud_width
-          if(ios/=0)call fail('invalid physical cloud width')
-       endif
+       if(.not.qh_cloud_ready)call fail('cloud configuration missing before source')
+       cloud_width=qh_cloud_width(2)
        if(.not.ieee_is_finite(cloud_width))call fail('nonfinite physical cloud width')
        finest_width=minval(mesh%width)
        if(qh_mpi)finest_width=mesh%box*0.5d0**nlevelmax

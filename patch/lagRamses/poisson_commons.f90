@@ -19,6 +19,10 @@ module poisson_commons
   logical :: qh_checkpoint_restored=.false.
   integer :: qh_checkpoint_step=-1,qh_checkpoint_previous=-1
   integer :: qh_checkpoint_sources=0,qh_checkpoint_generation=0
+  ! Cubical top-hat side lengths in fixed comoving code coordinates.
+  ! Slot 1 is the particle cloud, slot 2 the physical sink cloud (zero if disabled).
+  logical :: qh_cloud_ready=.false.,qh_cloud_recorded=.false.
+  real(dp) :: qh_cloud_width(2)=0d0,qh_cloud_saved(2)=0d0
   real(dp) :: qh_checkpoint_proper_time=0d0
   integer :: qh_kick_unit=0
   integer :: qh_stage=0
