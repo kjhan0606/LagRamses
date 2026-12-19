@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_qepoch_minmod_1774530
+/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_qepoch_minmod_fine_1776009
+/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_lepoch_1780511
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_quarter_recover_1781200
