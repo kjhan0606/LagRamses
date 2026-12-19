@@ -1,0 +1,16 @@
+#!/bin/bash
+# Stress test in the z=49 box. Vary just the last ungated parent.
+set -Eeuo pipefail
+case "$1" in
+    held) n=0 ;;
+    early) n=1 ;;
+    *) exit 2 ;;
+esac
+sed -e "s/^ levelmax=10$/ levelmax=10\n nlevel_collapse=$n/" \
+    -e 's/^ nstepmax=9$/ nstepmax=8/' -e 's/^ foutput=4$/ foutput=1000000000/' \
+    -e 's/^ ngridtot=15000$/ ngridtot=120000/' \
+    -e 's/^ rar_birth_level=5$/ rar_birth_level=7/' \
+    -e 's/^ m_refine=60.,7.02,8\*1.d9$/ m_refine=60.,7.02,8.,8.,6*1.d9\n q_refine_holdback=.true./' \
+    -e 's/^ r_gal=4000\.$/ r_gal=800./' -e 's/^ nsinkmax=8$/ nsinkmax=16/' \
+    -e 's/^ riemann=.llf.$/ slope_type=1\n riemann=\x27hllc\x27/' \
+    -e '/^ abort_on_mg_nonconvergence=/a\ maxiter_fine=100'
