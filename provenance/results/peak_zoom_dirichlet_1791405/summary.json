@@ -1,0 +1,402 @@
+{
+  "site": "l_PP",
+  "aexp": 0.01007596192292711,
+  "centre": [
+    8224,
+    8224,
+    8224
+  ],
+  "models": {
+    "n": {
+      "48": {
+        "gradient_relative_errors": {
+          "2": 7.555537802348237e-12,
+          "4": 9.112937653184804e-08
+        },
+        "source_gas_relative_error": 2.1271000430671515e-07,
+        "apertures": {
+          "4": {
+            "cells": 280,
+            "rms_ms2": 1.3193287250869669e-15,
+            "native_rms_ms2": 1.3193287250851537e-15,
+            "boundary_rms_ms2": 1.0855473393439219e-15,
+            "gas_projection": 0.3229704857676224,
+            "residual_projection": 5.09006671214776e-08,
+            "boundary_projection": 0.6770294633258562,
+            "inward_ms2": 9.69961502547956e-16,
+            "gas_inward_ms2": 9.699615795458684e-16
+          },
+          "8": {
+            "cells": 2176,
+            "rms_ms2": 2.619690009905474e-15,
+            "native_rms_ms2": 2.6196900099041883e-15,
+            "boundary_rms_ms2": 2.155538288465272e-15,
+            "gas_projection": 0.32293778823685904,
+            "residual_projection": 7.530104336178738e-08,
+            "boundary_projection": 0.6770621364623031,
+            "inward_ms2": 1.921264125707467e-15,
+            "gas_inward_ms2": 1.921264118195053e-15
+          },
+          "16": {
+            "cells": 17256,
+            "rms_ms2": 5.2235742034838115e-15,
+            "native_rms_ms2": 5.223574203483503e-15,
+            "boundary_rms_ms2": 4.299542425335885e-15,
+            "gas_projection": 0.32300901832400786,
+            "residual_projection": 1.1622580423128453e-07,
+            "boundary_projection": 0.6769908654502915,
+            "inward_ms2": 3.8312744162132496e-15,
+            "gas_inward_ms2": 3.8312739332031615e-15
+          },
+          "32": {
+            "cells": 137376,
+            "rms_ms2": 1.0430023153142448e-14,
+            "native_rms_ms2": 1.0430023153142437e-14,
+            "boundary_rms_ms2": 8.630489001145203e-15,
+            "gas_projection": 0.322930567989531,
+            "residual_projection": 8.526543859517465e-08,
+            "boundary_projection": 0.6770693467450246,
+            "inward_ms2": 7.649795356681295e-15,
+            "gas_inward_ms2": 7.649794845753674e-15
+          },
+          "40": {
+            "cells": 268096,
+            "rms_ms2": 1.3033679848908504e-14,
+            "native_rms_ms2": 1.303367984890854e-14,
+            "boundary_rms_ms2": 1.087166513556024e-14,
+            "gas_projection": 0.32291945051828796,
+            "residual_projection": 4.735531460076699e-08,
+            "boundary_projection": 0.6770805021263954,
+            "inward_ms2": 9.55938911189855e-15,
+            "gas_inward_ms2": 9.559388956056085e-15
+          }
+        }
+      },
+      "64": {
+        "gradient_relative_errors": {
+          "2": 5.60924193295885e-12,
+          "4": 9.116997427894416e-08
+        },
+        "source_gas_relative_error": 2.2656368312081795e-07,
+        "apertures": {
+          "4": {
+            "cells": 280,
+            "rms_ms2": 1.3193287250869669e-15,
+            "native_rms_ms2": 1.3193287250851537e-15,
+            "boundary_rms_ms2": 1.0854039066696611e-15,
+            "gas_projection": 0.3230215598158803,
+            "residual_projection": 5.8913609278106644e-08,
+            "boundary_projection": 0.6769783812708021,
+            "inward_ms2": 9.69961502547956e-16,
+            "gas_inward_ms2": 9.699615795458684e-16
+          },
+          "8": {
+            "cells": 2176,
+            "rms_ms2": 2.619690009905474e-15,
+            "native_rms_ms2": 2.6196900099041883e-15,
+            "boundary_rms_ms2": 2.155222471335881e-15,
+            "gas_projection": 0.323002684623026,
+            "residual_projection": 8.331648008922076e-08,
+            "boundary_projection": 0.6769972320598973,
+            "inward_ms2": 1.921264125707467e-15,
+            "gas_inward_ms2": 1.921264118195053e-15
+          },
+          "16": {
+            "cells": 17256,
+            "rms_ms2": 5.2235742034838115e-15,
+            "native_rms_ms2": 5.223574203483503e-15,
+            "boundary_rms_ms2": 4.297929074726316e-15,
+            "gas_projection": 0.32304025201251824,
+            "residual_projection": 1.2423382803514823e-07,
+            "boundary_projection": 0.6769596237535409,
+            "inward_ms2": 3.8312744162132496e-15,
+            "gas_inward_ms2": 3.8312739332031615e-15
+          },
+          "32": {
+            "cells": 137376,
+            "rms_ms2": 1.0430023153142448e-14,
+            "native_rms_ms2": 1.0430023153142437e-14,
+            "boundary_rms_ms2": 8.596244456341503e-15,
+            "gas_projection": 0.32298690123435103,
+            "residual_projection": 9.327370867691811e-08,
+            "boundary_projection": 0.6770130054919453,
+            "inward_ms2": 7.649795356681295e-15,
+            "gas_inward_ms2": 7.649794845753674e-15
+          },
+          "40": {
+            "cells": 268096,
+            "rms_ms2": 1.3033679848908504e-14,
+            "native_rms_ms2": 1.303367984890854e-14,
+            "boundary_rms_ms2": 1.0769575793791207e-14,
+            "gas_projection": 0.3229749350102474,
+            "residual_projection": 5.5357805106675765e-08,
+            "boundary_projection": 0.6770250096319432,
+            "inward_ms2": 9.55938911189855e-15,
+            "gas_inward_ms2": 9.559388956056085e-15
+          }
+        }
+      }
+    },
+    "q": {
+      "48": {
+        "gradient_relative_errors": {
+          "2": 7.515350321344098e-12,
+          "4": 7.949448674652457e-08
+        },
+        "source_gas_relative_error": 7.6361711216381,
+        "apertures": {
+          "4": {
+            "cells": 280,
+            "rms_ms2": 1.0600269025935007e-14,
+            "native_rms_ms2": 1.0600269025937564e-14,
+            "boundary_rms_ms2": 8.391142019278101e-15,
+            "gas_projection": 0.043234808696665065,
+            "residual_projection": 0.3301431467562306,
+            "boundary_projection": 0.6266220445458072,
+            "inward_ms2": 8.379737289030567e-15,
+            "gas_inward_ms2": 9.702765134822954e-16
+          },
+          "8": {
+            "cells": 2176,
+            "rms_ms2": 2.1048146117722762e-14,
+            "native_rms_ms2": 2.1048146117719152e-14,
+            "boundary_rms_ms2": 1.666212454189305e-14,
+            "gas_projection": 0.04323043436223399,
+            "residual_projection": 0.33010997118504304,
+            "boundary_projection": 0.6266595944520642,
+            "inward_ms2": 1.659827720281889e-14,
+            "gas_inward_ms2": 1.921887928025291e-15
+          },
+          "16": {
+            "cells": 17256,
+            "rms_ms2": 4.1969328585887226e-14,
+            "native_rms_ms2": 4.196932858588702e-14,
+            "boundary_rms_ms2": 3.323786645704004e-14,
+            "gas_projection": 0.04323998657603746,
+            "residual_projection": 0.33018378204230925,
+            "boundary_projection": 0.6265762313816242,
+            "inward_ms2": 3.3099342398156777e-14,
+            "gas_inward_ms2": 3.832517899719451e-15
+          },
+          "32": {
+            "cells": 137376,
+            "rms_ms2": 8.380131061916867e-14,
+            "native_rms_ms2": 8.380131061916828e-14,
+            "boundary_rms_ms2": 6.680525289816806e-14,
+            "gas_projection": 0.04322960811338196,
+            "residual_projection": 0.3301080119729129,
+            "boundary_projection": 0.6266623799136982,
+            "inward_ms2": 6.608863461129485e-14,
+            "gas_inward_ms2": 7.652278645081134e-15
+          },
+          "40": {
+            "cells": 268096,
+            "rms_ms2": 1.0472095002848101e-13,
+            "native_rms_ms2": 1.0472095002848069e-13,
+            "boundary_rms_ms2": 8.431688189607317e-14,
+            "gas_projection": 0.0432282860224446,
+            "residual_projection": 0.330100572105615,
+            "boundary_projection": 0.6266711418719383,
+            "inward_ms2": 8.25862584142603e-14,
+            "gas_inward_ms2": 9.562492735293713e-15
+          }
+        }
+      },
+      "64": {
+        "gradient_relative_errors": {
+          "2": 5.579050745935908e-12,
+          "4": 7.954123966588496e-08
+        },
+        "source_gas_relative_error": 7.635957350523314,
+        "apertures": {
+          "4": {
+            "cells": 280,
+            "rms_ms2": 1.0600269025935007e-14,
+            "native_rms_ms2": 1.0600269025937564e-14,
+            "boundary_rms_ms2": 8.390104273246372e-15,
+            "gas_projection": 0.04324020754061722,
+            "residual_projection": 0.33017087596756794,
+            "boundary_projection": 0.6265889164921344,
+            "inward_ms2": 8.379737289030567e-15,
+            "gas_inward_ms2": 9.702765134822954e-16
+          },
+          "8": {
+            "cells": 2176,
+            "rms_ms2": 2.1048146117722762e-14,
+            "native_rms_ms2": 2.1048146117719152e-14,
+            "boundary_rms_ms2": 1.6659764547156432e-14,
+            "gas_projection": 0.04323768346339346,
+            "residual_projection": 0.3301518298158128,
+            "boundary_projection": 0.6266104867209414,
+            "inward_ms2": 1.659827720281889e-14,
+            "gas_inward_ms2": 1.921887928025291e-15
+          },
+          "16": {
+            "cells": 17256,
+            "rms_ms2": 4.1969328585887226e-14,
+            "native_rms_ms2": 4.196932858588702e-14,
+            "boundary_rms_ms2": 3.3223664963533976e-14,
+            "gas_projection": 0.04324272653383858,
+            "residual_projection": 0.3301912069713228,
+            "boundary_projection": 0.6265660664949056,
+            "inward_ms2": 3.3099342398156777e-14,
+            "gas_inward_ms2": 3.832517899719451e-15
+          },
+          "32": {
+            "cells": 137376,
+            "rms_ms2": 8.380131061916867e-14,
+            "native_rms_ms2": 8.380131061916828e-14,
+            "boundary_rms_ms2": 6.647767848959622e-14,
+            "gas_projection": 0.04323566552608322,
+            "residual_projection": 0.3301407710632314,
+            "boundary_projection": 0.6266235634106807,
+            "inward_ms2": 6.608863461129485e-14,
+            "gas_inward_ms2": 7.652278645081134e-15
+          },
+          "40": {
+            "cells": 268096,
+            "rms_ms2": 1.0472095002848101e-13,
+            "native_rms_ms2": 1.0472095002848069e-13,
+            "boundary_rms_ms2": 8.333684456717008e-14,
+            "gas_projection": 0.04323416433737302,
+            "residual_projection": 0.3301319639747125,
+            "boundary_projection": 0.626633871687912,
+            "inward_ms2": 8.25862584142603e-14,
+            "gas_inward_ms2": 9.562492735293713e-15
+          }
+        }
+      }
+    },
+    "l": {
+      "48": {
+        "gradient_relative_errors": {
+          "2": 0.004847878088188601,
+          "4": 3.898123347257774e-14
+        },
+        "source_gas_relative_error": 8.411409269235563,
+        "apertures": {
+          "4": {
+            "cells": 280,
+            "rms_ms2": 1.0782348397403812e-12,
+            "native_rms_ms2": 1.1043441931013148e-12,
+            "boundary_rms_ms2": 1.9614124585669043e-13,
+            "gas_projection": 0.0478949806478482,
+            "residual_projection": 0.9349349312382397,
+            "boundary_projection": 0.01717008811390035,
+            "inward_ms2": 1.1721685772691606e-12,
+            "gas_inward_ms2": 5.045456562502036e-14
+          },
+          "8": {
+            "cells": 2176,
+            "rms_ms2": 1.6811901660624358e-12,
+            "native_rms_ms2": 1.6969411994525075e-12,
+            "boundary_rms_ms2": 3.9281887304099336e-13,
+            "gas_projection": 0.06217571332193916,
+            "residual_projection": 0.8675739772148597,
+            "boundary_projection": 0.0702503094632042,
+            "inward_ms2": 1.55513104429255e-12,
+            "gas_inward_ms2": 8.483958689632458e-14
+          },
+          "16": {
+            "cells": 17256,
+            "rms_ms2": 3.0926303895082315e-12,
+            "native_rms_ms2": 3.1015784318019556e-12,
+            "boundary_rms_ms2": 8.146923521609507e-13,
+            "gas_projection": 0.07668797868272989,
+            "residual_projection": 0.8051559917892052,
+            "boundary_projection": 0.11815602952806412,
+            "inward_ms2": 3.0070191445781136e-12,
+            "gas_inward_ms2": 2.675497364087766e-13
+          },
+          "32": {
+            "cells": 137376,
+            "rms_ms2": 5.87768865491539e-12,
+            "native_rms_ms2": 5.884341746539125e-12,
+            "boundary_rms_ms2": 2.0023951032338445e-12,
+            "gas_projection": 0.08324613232639369,
+            "residual_projection": 0.7899603555714052,
+            "boundary_projection": 0.12679351210220124,
+            "inward_ms2": 6.2985192884194635e-12,
+            "gas_inward_ms2": 6.436752402130346e-13
+          },
+          "40": {
+            "cells": 268096,
+            "rms_ms2": 7.313509537480504e-12,
+            "native_rms_ms2": 7.319069805624695e-12,
+            "boundary_rms_ms2": 2.9713547011250906e-12,
+            "gas_projection": 0.08442679932364121,
+            "residual_projection": 0.7728785430150563,
+            "boundary_projection": 0.1426946576613024,
+            "inward_ms2": 8.223038147775691e-12,
+            "gas_inward_ms2": 8.508783932457194e-13
+          }
+        }
+      },
+      "64": {
+        "gradient_relative_errors": {
+          "2": 0.003803257171697996,
+          "4": 3.1723418344771746e-14
+        },
+        "source_gas_relative_error": 8.438406133794787,
+        "apertures": {
+          "4": {
+            "cells": 280,
+            "rms_ms2": 1.0782348397403812e-12,
+            "native_rms_ms2": 1.1043441931013148e-12,
+            "boundary_rms_ms2": 2.003109378796103e-13,
+            "gas_projection": 0.0481681224336022,
+            "residual_projection": 0.9369315230864561,
+            "boundary_projection": 0.014900354479939896,
+            "inward_ms2": 1.1721685772691606e-12,
+            "gas_inward_ms2": 5.045456562502036e-14
+          },
+          "8": {
+            "cells": 2176,
+            "rms_ms2": 1.6811901660624358e-12,
+            "native_rms_ms2": 1.6969411994525075e-12,
+            "boundary_rms_ms2": 3.9888788822585586e-13,
+            "gas_projection": 0.06375225919888718,
+            "residual_projection": 0.8741112276082224,
+            "boundary_projection": 0.062136513192888425,
+            "inward_ms2": 1.55513104429255e-12,
+            "gas_inward_ms2": 8.483958689632458e-14
+          },
+          "16": {
+            "cells": 17256,
+            "rms_ms2": 3.0926303895082315e-12,
+            "native_rms_ms2": 3.1015784318019556e-12,
+            "boundary_rms_ms2": 8.055527052878942e-13,
+            "gas_projection": 0.07922850117809835,
+            "residual_projection": 0.8137917880322397,
+            "boundary_projection": 0.10697971078966195,
+            "inward_ms2": 3.0070191445781136e-12,
+            "gas_inward_ms2": 2.675497364087766e-13
+          },
+          "32": {
+            "cells": 137376,
+            "rms_ms2": 5.87768865491539e-12,
+            "native_rms_ms2": 5.884341746539125e-12,
+            "boundary_rms_ms2": 1.72368717498631e-12,
+            "gas_projection": 0.08721925839085068,
+            "residual_projection": 0.8173439962603898,
+            "boundary_projection": 0.09543674534875946,
+            "inward_ms2": 6.2985192884194635e-12,
+            "gas_inward_ms2": 6.436752402130346e-13
+          },
+          "40": {
+            "cells": 268096,
+            "rms_ms2": 7.313509537480504e-12,
+            "native_rms_ms2": 7.319069805624695e-12,
+            "boundary_rms_ms2": 2.3016201541240096e-12,
+            "gas_projection": 0.0888931517344513,
+            "residual_projection": 0.8091843493792543,
+            "boundary_projection": 0.10192249888629429,
+            "inward_ms2": 8.223038147775691e-12,
+            "gas_inward_ms2": 8.508783932457194e-13
+          }
+        }
+      }
+    }
+  },
+  "cell_kpc": 0.09113069121061172
+}

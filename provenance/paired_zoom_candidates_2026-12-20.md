@@ -545,3 +545,22 @@ The CDM particle criterion can produce a different mesh from the
 gas mass criterion. A common maximum does not ensure equal spatial
 resolution. Preserve the current restart chains and measure forces
 at common physical radii on independently evolved meshes.
+
+## Peculiar accelerations on common L14 cells
+
+At z = 98.25, the [first](results/peak_zoom_dirichlet_1791405/) and
+[second](results/peak_zoom_dirichlet_1791406/) sites have QUMOND
+inward fluxes per unit area 8.64 and 12.94 times the Newtonian
+prediction from their own gas at 1.458 proper kpc. The ΛCDM gas
+prediction at that radius is about 70 and 36 times the corresponding
+QUMOND gas prediction. These points cannot test gravity at fixed
+baryonic acceleration. The closed-surface flux and the centred vector
+field address different questions. A harmonic tide changes the latter
+while contributing zero net flux.
+
+Across the two sites the native gradients match the saved potentials
+to within 1.6e−11 relative to the centred field on the interior of
+the 128³ cube. This requires fourth order for ΛCDM and second order
+for the baryon runs. Repeat the split at the next matched epoch with
+1791411 and 1791412. Both read existing outputs after the corresponding
+gas contrast job succeeds.
