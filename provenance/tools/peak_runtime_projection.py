@@ -58,16 +58,6 @@ def measure(name, start, stop, writer):
                 remaining_h=(stop-start-len(times))*typical/3600, z=1/a-1, tau0=origin)
 
 
-with open("steps.tsv", "w") as stream:
-    writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
-    writer.writerow("run step start end dt a leaves iter1 iter2 wall_s".split())
-    for name, limits in runs.items():
-        report["runs"][name] = measure(name, *limits, writer)
-
-pilot = report["runs"]["peak_dual_segment_1777535"]
-assert all(abs(row["tau0"]-pilot["tau0"]) < 1e-9 for row in report["runs"].values())
-
-
 def density(a, speed):
     # Flat baryon + Lambda clock. Assume L14 effective wave speed from z=3.
     clock = a**(-1.5) / math.sqrt(.0493017 + .9506983*a**3)
@@ -75,14 +65,24 @@ def density(a, speed):
     return clock * max(1/cap, inverse_cfl)
 
 
-scenarios = []
-for z in (49, 9, 3, 0):
-    for speed in ((0, 100, 200) if z == 0 else (0,)):
-        count = quad(density, .01, 1/(1+z), args=(speed,), points=[.25] if z == 0 else [])[0]
-        if z == 0 and speed == 0:
-            assert abs(count + pilot["tau0"]/cap) < .1
-        steps = math.ceil(count)
-        scenarios.append(dict(z=z, wave_kms=speed, steps=steps, pilot_days=steps*pilot["median_s"]/86400))
-assert scenarios[0]["steps"] == 621
-report["scenarios"] = scenarios
-print(json.dumps(report, indent=2, allow_nan=False))
+if __name__ == "__main__":
+    with open("steps.tsv", "w") as stream:
+        writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+        writer.writerow("run step start end dt a leaves iter1 iter2 wall_s".split())
+        for name, limits in runs.items():
+            report["runs"][name] = measure(name, *limits, writer)
+
+    pilot = report["runs"]["peak_dual_segment_1777535"]
+    assert all(abs(row["tau0"]-pilot["tau0"]) < 1e-9 for row in report["runs"].values())
+
+    scenarios = []
+    for z in (49, 9, 3, 0):
+        for speed in ((0, 100, 200) if z == 0 else (0,)):
+            count = quad(density, .01, 1/(1+z), args=(speed,), points=[.25] if z == 0 else [])[0]
+            if z == 0 and speed == 0:
+                assert abs(count + pilot["tau0"]/cap) < .1
+            steps = math.ceil(count)
+            scenarios.append(dict(z=z, wave_kms=speed, steps=steps, pilot_days=steps*pilot["median_s"]/86400))
+    assert scenarios[0]["steps"] == 621
+    report["scenarios"] = scenarios
+    print(json.dumps(report, indent=2, allow_nan=False))
