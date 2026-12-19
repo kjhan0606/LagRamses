@@ -1,0 +1,1 @@
+S4G and optical geometry, H I integrated intensity and channel counts only. No velocities, snapshots or backups.
