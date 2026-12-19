@@ -16,22 +16,25 @@ rev=$1
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_calibrated_segment.sbatch")
 root=$base/runs/peak_calibrated_segment_$SLURM_JOB_ID
 prior=$base/runs/peak_dual_series_1782177
-mkdir "$root"; cd "$root"
+cd "$root"
+grep -Fxq "$SLURM_JOB_ID" AUDITED
+grep -Fxq "$rev" revision.txt
+sha256sum --strict --status -c approved.sha256
 mkdir claimed
 trap 'touch FAILED' ERR
-echo "$rev" > revision.txt
+
 test "$SLURM_NTASKS" = 16
 cp "$0" job.sbatch
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 34359738368
 (cd "$prior";grep -Fxq REFERENCE_SERIES_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
 resume=$base/runs/peak_calibrated_resume_1782448
-mpi=$base/runs/peak_shared_mpi_step_1782433
+mpi=$base/runs/peak_shared_mpi_step_1782719
 (cd "$resume";grep -Fxq REFERENCE_DUAL_L14_RESUME_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 (cd "$mpi";grep -Fxq SHARED_MPI_FIRST_STEP_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256)
 cmp "$prior/ramses_final3d" "$resume/ramses_final3d"
 cmp "$prior/ramses_final3d" "$mpi/ramses_final3d"
-sed -e 's/^ nstepmax=9$/ nstepmax=161/' -e 's/^ foutput=1000000000$/ foutput=160/' "$resume/effective.nml" > effective.nml
+sed -e 's/^ nstepmax=9$/ nstepmax=161/' -e 's/^ foutput=1000000000$/ foutput=160/' "$resume/effective.nml" | cmp - effective.nml
 for setting in nrestart=1 nstepmax=161 noutput=1 aout=1.1 tout=1.0d100 foutput=160 fbackup=1000000000 \
     hydro=.true. cosmo=.true. use_mond=.true. use_fftw=.true. cooling=.true. metal=.true. \
     rt=.false. dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.;do
@@ -40,6 +43,7 @@ done
 cp "$resume/summary.json" resume.json
 cp "$prior/summary.json" series.json
 cp "$mpi/comparison.json" mpi.json
+printf 'job=%s\nmpi=%s\nresume=%s\nsupersedes=1782466\n' "$SLURM_JOB_ID" "$mpi" "$resume" > origin.txt
 git -C "$repo" show "$rev:provenance/tools/peak_dual_series.py" > peak_dual_series.py
 cp "$prior"/{ramses_final3d,check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
 test ! -e output_00002
@@ -84,5 +88,7 @@ sha256sum --strict --status -c inputs.sha256
 (cd "$prior";sha256sum --strict --status -c full.sha256)
 test "$(du -sb .|cut -f1)" -lt 34359738368
 sha256sum rank_*.log output_00002/{COMPLETE,info_00002.txt,data_00002.h5} > full.sha256
-sha256sum job.sbatch revision.txt effective.nml output_policy.txt inputs.sha256 timing.txt full.sha256 summary.json > artifacts.sha256
+sha256sum origin.txt job.sbatch revision.txt effective.nml output_policy.txt inputs.sha256 timing.txt full.sha256 summary.json > artifacts.sha256
 echo REFERENCE_DUAL_L14_SEGMENT_VERIFIED > COMPLETE
+# Existing pinned consumers refer to this unused path. Publish only verified data.
+ln -sT "$root" "$base/runs/peak_calibrated_segment_1782466"
