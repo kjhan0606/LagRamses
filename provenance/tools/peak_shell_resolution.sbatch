@@ -15,19 +15,31 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
+task=${2:-shell}
+case "$task" in
+    shell) program=peak_shell_resolution; marker=SHELL_RESOLUTION_VERIFIED ;;
+    history) program=peak_gap_history; marker=GAP_HISTORY_VERIFIED ;;
+    *) exit 2 ;;
+esac
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_shell_resolution.sbatch")
-out=$base/analysis/peak_shell_resolution_$SLURM_JOB_ID
+out=$base/analysis/${program}_$SLURM_JOB_ID
 mkdir "$out"; cd "$out"
 trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 test "$(df -B1 --output=avail .|tail -1)" -gt 134217728
-for name in peak_shell_resolution peak_paired_shells peak_mass_weights peak_eint_gate peak_density_resolution peak_density_growth peak_seed_force_audit lcdm_g205_spatial_refinement_z49 qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra;do
+for name in "$program" peak_paired_shells peak_mass_weights peak_eint_gate peak_density_resolution peak_density_growth peak_seed_force_audit lcdm_g205_spatial_refinement_z49 qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
-git -C "$repo" show "$rev:provenance/results/peak_density_growth_1782582/summary.json" >pilot.json
-git -C "$repo" show "$rev:provenance/results/peak_paired_shells_1790573/summary.json" >calibrated.json
-sha256sum *.py job.sbatch revision.txt pilot.json calibrated.json >inputs.sha256
+if [[ $task == history ]];then
+    git -C "$repo" show "$rev:provenance/results/peak_density_pair_1782648/summary.json" >early.json
+    git -C "$repo" show "$rev:provenance/results/peak_density_pair_1782654/summary.json" >late.json
+    git -C "$repo" show "$rev:provenance/results/peak_contrast_terms_1790689/summary.json" >terms.json
+else
+    git -C "$repo" show "$rev:provenance/results/peak_density_growth_1782582/summary.json" >pilot.json
+    git -C "$repo" show "$rev:provenance/results/peak_paired_shells_1790573/summary.json" >calibrated.json
+fi
+sha256sum *.py job.sbatch revision.txt *.json >inputs.sha256
 stage(){
     local folder=$1 run=$2 marker=$3
     ln -s "$base/runs/$run" "$folder"
@@ -74,7 +86,7 @@ for m in q n;do
 done
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
-/home/kjhan/miniconda3/bin/python -sB peak_shell_resolution.py >summary.json
+/home/kjhan/miniconda3/bin/python -sB "$program.py" >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 sources.txt job.sbatch revision.txt summary.json >artifacts.sha256
-echo SHELL_RESOLUTION_VERIFIED >COMPLETE
+echo "$marker" >COMPLETE
