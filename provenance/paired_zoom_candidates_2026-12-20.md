@@ -437,3 +437,31 @@ also subtract the local bulk flow. Neither measurement identifies a
 rotating disc. Grammar 1790843 applies the common sphere to q_PP
 at the same epoch. Jobs 1790844 and 1790845 await the matched
 snapshots near z = 49 at l_PP and q_PP, respectively.
+
+## Two early zooms at the same scale factor
+
+The [second ΛCDM checkpoint](results/peak_qpp_early_l_1790530/) and
+[baryon control](results/peak_qpp_early_n_1790597/) passed. The
+[restart check](results/peak_qpp_resume_1790621/) tested one QUMOND
+interval. The following results refer to z = 98.25 and the common
+378.632 comoving kpc/h sphere. The percentages in the final column
+use the change in the Newtonian gas mass as the denominator.
+
+| Site | Fine CDM count | Initial / final ΛCDM minus QUMOND gas mass gap | Extra QUMOND gain over Newtonian gas |
+|---|---:|---:|---:|
+| [l_PP](results/peak_mass_history_1790883/) | 1,103,277 | 98.9% | 4.4% |
+| [q_PP](results/peak_mass_history_1790887/) | 1,061,959 | 98.6% | 6.9% |
+
+The initial gas distribution dominates the early differences.
+[Both apertures](results/peak_common_volume_1790843/) contain more than
+a million fine CDM particles in ΛCDM. These are counts in fixed
+volumes before galaxy formation. The [radial velocities](results/peak_radial_velocity_1790832/)
+show mean outward motion in the innermost ΛCDM shell at q_PP even
+though gas accumulates inside the larger aperture. The central
+gas contrast there remains below that of the [neighbouring shell](results/peak_paired_shells_1790607/).
+The [early force increments](results/peak_qpp_compare_1790536/) vary
+with the distance cut from the refinement boundary.
+
+The [replacement analysis](results/peak_contrast_terms_1790892/)
+supersedes 1790703. Job 1790895 replaces 1790721 and waits for
+1790705. The two step-160 mass analyses are 1790888 and 1790889.
