@@ -66,7 +66,19 @@ case "$mode" in
         done ;;
     early)
         stage q_PP/q peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
-        stage q_PP/l peak_qpp_early_l_1790530 'QPP_EARLY_VERIFIED l' ;;
+        stage q_PP/l peak_qpp_early_l_1790530 'QPP_EARLY_VERIFIED l'
+        stage q_PP/n peak_qpp_early_n_1790578 'QPP_EARLY_VERIFIED n'
+        for m in q l n;do
+            cmp q_PP/summary.json "q_PP/$m/site.json"
+            (cd "q_PP/$m";sha256sum --strict --status -c inputs.sha256)
+        done
+        test "$(grep -c '  ic[0-9]' q_PP/q/inputs.sha256)" = 70
+        cmp <(grep -E '  (ic[0-9]|ssp/|ramses_final3d$)' q_PP/q/inputs.sha256) \
+            <(grep -E '  (ic[0-9]|ssp/|ramses_final3d$)' q_PP/n/inputs.sha256)
+        sed 's/^ use_mond=\.true\.$/ use_mond=.false./' q_PP/q/effective.nml | cmp - q_PP/n/effective.nml
+        grep -Fxq ' use_mond=.false.' q_PP/n/effective.nml
+        git -C "$repo" show "$rev:provenance/results/peak_paired_shells_1790573/summary.json" > first.json
+        sha256sum first.json >>inputs.sha256 ;;
     *) exit 2 ;;
 esac
 for site in *_PP;do
@@ -77,6 +89,34 @@ done
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 /home/kjhan/miniconda3/bin/python -sB peak_paired_shells.py >summary.json
+extras=()
+if [[ $mode == early ]];then
+    /home/kjhan/miniconda3/bin/python -IsB - <<'PY'
+import json, math
+from pathlib import Path
+first=json.loads(Path('first.json').read_text())
+second=json.loads(Path('summary.json').read_text())['q_PP']
+assert second["centre_l14"]==first["q_PP"]["centre_l14"]
+out=[]
+for site,result in (("l_PP",first["l_PP"]),("q_PP",second)):
+    for k in ("4","8","16","32"):
+        row=result["radii"][k]
+        f,c=row["fine"],row["coarse"]
+        if site=="q_PP":
+            for name in ("q_ic","l_ic"):
+                assert f[name]==first[site]["radii"][k]["fine"][name]
+        d=f["gravity_difference"]
+        assert math.isclose(d,f["q"]["change"]-f["n"]["change"],rel_tol=1.e-10,abs_tol=1.e-19)
+        out.append(dict(site=site,radius_kpc_h=row["comoving_kpc_h"],
+                        initial_excess=f["q_ic"]["excess"],q_minus_n=d,
+                        relative_to_initial=d/f["q_ic"]["excess"],
+                        quadrature_shift=d-c["gravity_difference"],
+                        lcdm_change=f["l"]["change"],q_change=f["q"]["change"],
+                        newton_change=f["n"]["change"]))
+Path("comparison.json").write_text(json.dumps(out,indent=2,allow_nan=False)+"\n")
+PY
+    extras=(comparison.json first.json)
+fi
 sha256sum --strict --status -c inputs.sha256
-sha256sum *.py inputs.sha256 sources.txt job.sbatch revision.txt reference.json mode.txt summary.json >artifacts.sha256
+sha256sum *.py inputs.sha256 sources.txt job.sbatch revision.txt reference.json mode.txt summary.json "${extras[@]}" >artifacts.sha256
 echo "PAIRED_SHELLS_VERIFIED $mode" >COMPLETE
