@@ -1,0 +1,1 @@
+LCDM restart /gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_restart_1791696/split/effective.nml noutput=1 aout=0.010084 tout=1e100 foutput=fbackup=1e9 nstepmax=11. One dump at 16-22 GiB. No backup. Budget 30 GiB. Available 155126752870400 bytes.
