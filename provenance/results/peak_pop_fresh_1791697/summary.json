@@ -1,0 +1,22 @@
+{
+  "a": 0.020288916980147616,
+  "stars": 73,
+  "zero_metal": 73,
+  "max_birth_Z": 0.0,
+  "p3_intervals": 6785,
+  "stellar_commits": 6785,
+  "positive_p3_returns": 0,
+  "p3_mass_msun": 0.0,
+  "p3_energy_erg": 0.0,
+  "max_age_gyr": 0.002646711024807533,
+  "initial_star_mass": 0.00022277832571727878,
+  "final_star_mass": 0.00022277832571727878,
+  "final_gas_metal_mass": 0.0,
+  "mass_drift": 7.993605777301127e-15,
+  "residual": 9.891796405278044e-10,
+  "bytes": 44501604,
+  "element_receipts": 74635,
+  "all_mass_return_code": 0.0,
+  "first_positive_end_myr": null,
+  "positive_particles": 0
+}

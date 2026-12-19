@@ -23,7 +23,7 @@ case ${2:-short} in
     returns)
         build=$base/builds/peak_morton_1791685
         manifest=peak_energy_build_1791684/1791685_artifacts.sha256
-        steps=182 ;;
+        steps=200 ;;
     *) exit 2 ;;
 esac
 prior=$base/runs/peak_dual_restart_1776598

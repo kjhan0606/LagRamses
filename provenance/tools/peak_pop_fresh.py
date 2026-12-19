@@ -14,7 +14,10 @@ steps = int(sys.argv[1]) if len(sys.argv)>1 else 160
 
 
 def rows(tag, n):
-    vals = [list(map(float,s.split(None,n)[:n])) for s in log.split("RAR_"+tag+"_V1")[1:]]
+    # Intel list-directed output can omit E for a three-digit exponent.
+    def number(x):
+        return float(re.sub(r"^([-+0-9.]+)([-+]\d{3})$", r"\1E\2", x.replace("D","E")))
+    vals = [[number(x) for x in s.split(None,n)[:n]] for s in log.split("RAR_"+tag+"_V1")[1:]]
     assert all(len(r)==n and all(map(math.isfinite,r)) for r in vals)
     return vals
 
@@ -80,13 +83,27 @@ for c in commits:
     assert min(c[6],c[10],c[15])>=0 and c[15]<=c[10]*(1+1e-8)
     assert math.isclose(c[6],c[10],rel_tol=1e-8,abs_tol=1e-18)
 assert len({tuple(s[:5]) for s in sources})==len(sources)
+thermal = []
 for s in sources:
     c = by_key[tuple(s[:5])]
     assert math.isclose(s[8]/c[7],c[10],rel_tol=1e-8,abs_tol=1e-18)
     assert (s[8]>0)==(s[9]>0)
+    if s[8]>0:
+        assert c[10]>0
+        heat = (c[14]-math.fsum(v*v for v in c[11:14])/(2*c[10]))*c[9]
+        assert math.isclose(heat,s[9],rel_tol=1e-7)
+        thermal.append(heat)
+    else:
+        assert c[10:15]==[0.]*5
 returned = math.fsum(c[6] for c in commits)
 assert math.isclose(initial-current,returned,rel_tol=1e-8,abs_tol=1e-17)
+onset = 2.521 * (3.012/2.521)**(math.log(100/120)/math.log(80/120))
+assert all(s[6]*1000>onset for s in positive)
 result.update(element_receipts=len(seen),all_mass_return_code=returned,
+              predicted_onset_myr=onset,measured_heat_erg=math.fsum(thermal),
+              first_positive_start_myr=min((s[5]*1000 for s in positive),default=None),
               first_positive_end_myr=min((s[6]*1000 for s in positive),default=None),
               positive_particles=len({s[2] for s in positive}))
 print(json.dumps(result,indent=2,allow_nan=False))
+if steps>=200:
+    assert positive and min(s[5]*1000 for s in positive)<=onset and after[-1,8]>0
