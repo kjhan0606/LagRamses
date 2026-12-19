@@ -42,6 +42,7 @@ assert all(0<=s[5]<=s[6] and min(s[7:])>=0 for s in sources)
 positive = [s for s in sources if s[8]>0]
 with h5py.File("fresh/output_00001/data_00001.h5") as f:
     h=f["header"].attrs
+    assert h["qumond_particle_cloud_width"].item()==h["qumond_sink_cloud_width"].item()==1/32
     assert h["nstep_coarse"].item()==160 and h["qumond_source_mode"].item()==127
     assert h["rar_early_gas_level"].item()==7
     p=f["particles"]
