@@ -5,7 +5,8 @@ import json
 import h5py
 import numpy as np
 
-primordial = sys.argv[1:] == ["--primordial-mpi"]
+lowz = sys.argv[1:] == ["--lowz-mpi"]
+primordial = lowz or sys.argv[1:] == ["--primordial-mpi"]
 dense = primordial or sys.argv[1:] == ["--dense-popiii"]
 
 def read(run,step):
@@ -48,6 +49,9 @@ def error(a,b):
 control = sys.argv[1] if len(sys.argv)==2 and not dense else "resume"
 with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
     split, end = (192,200) if primordial else ((80,160) if dense else (4,8))
+    if lowz:
+        split=197
+        limits=[]
     epochs = ((c,split),(a,end),(b,end))
     results=[check(s,k) for s,k in epochs]
     if dense:
@@ -63,6 +67,11 @@ with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
                 assert attr(s["header"],"ncpu")==4 and attr(s["header"],"qumond_sync_schema")==2
                 np.testing.assert_array_equal(record[-2:],[15.,1.])
                 record=record[:-2]
+            if lowz:
+                pos,=np.flatnonzero((record[:-2]==13)&(record[1:-1]==1)&
+                                    (record[2:]>0)&(record[2:]<1.e-10))
+                limits.append(float(record[pos+2]))
+                record=np.concatenate((record[:pos],record[pos+3:]))
             assert hashlib.sha256(record.astype("<f8").tobytes()).hexdigest()==json.loads(
                 Path("sources.json").read_text())["l"]["digest"]
     else:
@@ -100,6 +109,9 @@ with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
         if x.dtype.kind in "iu": np.testing.assert_array_equal(x,y)
         else: errors["sink_"+key]=error(x,y)
     report=dict(steps=results,relative_errors=errors)
+    if lowz:
+        assert len(set(limits))==1
+        report["lookup_min"]=limits[0]
     if dense:
         report["endpoint_history"]={key:attr(a["header"],key) for key in
                                      ("aexp_old","epot_tot_old","epot_tot_int","const","mass_tot_0")}

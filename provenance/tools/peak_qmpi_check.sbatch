@@ -35,7 +35,9 @@ git -C "$repo" show "$rev:provenance/tools/peak_qmpi_check.py" >ledger.py
 ln -s "$src"/{continuous,resume,sources.json} .
 sha256sum "$src"/{artifacts.sha256,initial.sha256,logs.sha256} >inputs.sha256
 py=/home/kjhan/miniconda3/bin/python
-"$py" -IsB fields.py --primordial-mpi >fields.json
+mode=--primordial-mpi
+if grep -q '^case=lowz ' "$src/policy.txt"; then mode=--lowz-mpi; fi
+"$py" -IsB fields.py "$mode" >fields.json
 "$py" -IsB ledger.py >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch *.py fields.json summary.json revision.txt inputs.sha256 >artifacts.sha256
