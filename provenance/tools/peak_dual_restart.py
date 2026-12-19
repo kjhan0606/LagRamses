@@ -5,6 +5,8 @@ import json
 import h5py
 import numpy as np
 
+dense = sys.argv[1:] == ["--dense-popiii"]
+
 def read(run,step):
     return h5py.File(f"{run}/output_{step:05}/data_{step:05}.h5")
 
@@ -13,9 +15,15 @@ def attr(group,key):
 
 def check(s,step):
     h=s["header"]
-    assert attr(h,"qumond_source_mode")==63 and attr(h,"qumond_birth_level")==5
+    assert attr(h,"qumond_source_mode")== (127 if dense else 63)
+    assert attr(h,"qumond_birth_level")== (7 if dense else 5)
+    if dense:
+        assert attr(h,"rar_early_gas_level")==7 and attr(h,"rar_early_gas_cut")==.5
+        assert attr(h,"qumond_particle_cloud_width")==attr(h,"qumond_sink_cloud_width")==1/64
+        assert attr(s["particles"],"stellar_source_model_enabled")==1
     assert attr(h,"nstep_coarse")==step and attr(h,"qumond_source_generation")==step
-    assert attr(s["sinks"],"nsink")==1
+    nsink=attr(s["sinks"],"nsink")
+    assert nsink==(0 if dense else 1)
     ids=s["particles/identity"][:]
     assert (ids>0).any()
     tags=[]
@@ -29,17 +37,25 @@ def check(s,step):
     tags=np.hstack(tags)
     assert np.isfinite(tags).all() and np.all(tags>=-1e-10) and np.all(tags<=1+1e-10)
     assert np.ptp(tags[0])>0 and tags[1].min()<.5<tags[1].max()
-    return dict(aexp=attr(h,"aexp"),stars=int((ids>0).sum()),sink=float(s["sinks/msink"][:].sum()),
+    return dict(aexp=attr(h,"aexp"),stars=int((ids>0).sum()),sink=float(s["sinks/msink"][:].sum()) if nsink else 0.,
                 tag_min=tags.min(1).tolist(),tag_max=tags.max(1).tolist())
 
 def error(a,b):
     assert a.shape==b.shape and a.size and np.isfinite([a,b]).all()
     return float(np.max(abs(a-b))/max(np.max(abs(a)),1e-30))
 
-control = sys.argv[1] if len(sys.argv)==2 else "resume"
+control = sys.argv[1] if len(sys.argv)==2 and not dense else "resume"
 with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
-    results=[check(s,k) for s,k in ((c,4),(a,8),(b,8))]
-    assert results[1]["sink"]>results[0]["sink"]
+    half = 80 if dense else 4
+    results=[check(s,k) for s,k in ((c,half),(a,2*half),(b,2*half))]
+    if dense:
+        import hashlib
+        for s in (c,a,b):
+            record=s["particles/stellar_source_model_values"][:]
+            assert hashlib.sha256(record.astype("<f8").tobytes()).hexdigest()==json.loads(
+                Path("sources.json").read_text())["l"]["digest"]
+    else:
+        assert results[1]["sink"]>results[0]["sink"]
     for key in ("time","aexp","qumond_proper_time"):
         np.testing.assert_allclose(attr(a["header"],key),attr(b["header"],key),rtol=1e-12)
     for cat in ("hydro","gravity","amr"):
@@ -66,6 +82,8 @@ with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
         errors["star_"+key]=error(*(t[key][:][o] for t,o in zip(p,idx)))
     for key in a["sinks"]:
         x,y=a["sinks"][key][:],b["sinks"][key][:]
+        if dense and not x.size and not y.size:
+            continue
         if x.dtype.kind in "iu": np.testing.assert_array_equal(x,y)
         else: errors["sink_"+key]=error(x,y)
     print(json.dumps(dict(steps=results,relative_errors=errors),indent=2,allow_nan=False),flush=True)
