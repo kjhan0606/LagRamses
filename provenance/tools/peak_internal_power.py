@@ -9,9 +9,11 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from ramses_snapshot_units import M_PER_KPC, physical_units
 
 
-def fields(label, number, step):
-    path = Path(label, f"output_{number:05d}", f"data_{number:05d}.h5")
-    cube = np.full((128, 128, 128, 7), np.nan)
+def fields(label, number, step, level=14, root=None):
+    assert level in (13, 14)
+    size = 2**(level-7)
+    path = Path(root or label, f"output_{number:05d}", f"data_{number:05d}.h5")
+    cube = np.full((size, size, size, 7), np.nan)
     with h5py.File(path) as h:
         attr = lambda k: np.asarray(h["header"].attrs[k]).item()
         a, om = attr("aexp"), attr("omega_m")
@@ -19,13 +21,13 @@ def fields(label, number, step):
         if label != "l":
             assert attr("nstep_coarse") == attr("qumond_source_generation") == step
         units = physical_units(path, a, attr("boxlen_ini"), attr("h0"), om)
-        amr, u, g = [h[k + "/level_14"] for k in ("amr", "hydro", "gravity")]
-        parent = grid_parent_coordinates(np.column_stack([amr[f"xg_{i}"][:] for i in (1,2,3)]), 14)
+        amr, u, g = [h[k + f"/level_{level}"] for k in ("amr", "hydro", "gravity")]
+        parent = grid_parent_coordinates(np.column_stack([amr[f"xg_{i}"][:] for i in (1,2,3)]), level)
         for start in range(0, len(parent), 65536):
             sl = slice(8*start, 8*(start+65536))
             i = np.flatnonzero(amr["son_flag"][sl] == 0)
-            xyz = 2*parent[start+i//8] + CHILD_BITS[i%8] - 8160
-            keep = np.all((xyz >= 0) & (xyz < 128), axis=1)
+            xyz = 2*parent[start+i//8] + CHILD_BITS[i%8] - 8160*size//128
+            keep = np.all((xyz >= 0) & (xyz < size), axis=1)
             if not keep.any():
                 continue
             i, pos = i[keep], tuple(xyz[keep].T)
@@ -39,7 +41,7 @@ def fields(label, number, step):
     velocity = units.box_kpc*M_PER_KPC/units.time_seconds
     cube[...,1:4] *= velocity
     cube[...,4:] *= velocity/units.time_seconds
-    return cube, a, units.box_kpc/16384
+    return cube, a, units.box_kpc/2**level
 
 
 def measure(cube, width):
