@@ -101,6 +101,7 @@ def main():
             writer=csv.DictWriter(stream,fieldnames=list(table[0]),lineterminator="\n")
             writer.writeheader()
             writer.writerows(table)
+    return samples, pilot, changes
 
 
 if __name__ == "__main__":
