@@ -76,6 +76,22 @@ def targets(folder):
     return result
 
 
+def mixtures():
+    with open("grid.csv") as stream:
+        rows=[r for r in csv.DictReader(stream) if int(r["age_yr"])==1000000]
+    assert len(rows)==11
+    triples=[]
+    for row in rows:
+        # At fixed total gas mass, replace the same fraction with winds from
+        # a coeval stellar population with birth mass 1% of the gas mass.
+        z=float(row["z"])
+        eject=0.01*float(row["wind_per_initial"])
+        assert 0<eject<1
+        base=z*(1-eject)
+        triples.append((z,base+eject*float(row["effective_z"]),base+eject*float(row["tracked_z"])))
+    return triples
+
+
 def check():
     with open("targets.txt") as stream:
         count=int(next(stream))
@@ -84,11 +100,17 @@ def check():
     rows=[]
     seen=set()
     inputs={}
+    mix={}
     def number(h):
         return struct.unpack(">d",bytes.fromhex(h))[0]
     for rank in range(4):
         with open(f"run/rank_{rank}.log") as stream:
             for line in stream:
+                if line.startswith("RAR_WIND_MIX_V1 "):
+                    _,j,l,*out=line.split()
+                    key=(int(j),int(l))
+                    assert key not in mix and len(out)==3
+                    mix[key]=list(map(float,out))
                 if line.startswith("RAR_WIND_INPUT_V1 "):
                     _,r,k,c,x,y,a,b=line.split()
                     key=(r,k,c)
@@ -110,20 +132,33 @@ def check():
                 assert density==target[3] and post_return==target[4]
                 values=list(map(float,fields))
                 assert all(map(math.isfinite,values))
-                nh,t,b,dt,z,lo,live,unit,volume,gas,full,omit,zero,solar,hot,hotomit,hotsolar=values
+                nh,t,b,dt,z,lo,live,unit,volume,gas,full,omit,zero,solar,hot,hotomit,hotsolar,zref=values
                 assert min(nh,t,dt,unit,gas)>0 and b==1 and volume==2**-21
                 assert 0<=lo<z and gas==target[6]
-                assert math.isclose(z,pre_cool/density/.02,rel_tol=1e-14)
-                assert math.isclose(lo,(pre_cool-target[5])/density/.02,rel_tol=1e-14)
+                assert math.isclose(zref,struct.unpack("f",struct.pack("f",.02))[0],rel_tol=1e-14),zref
+                assert math.isclose(z,pre_cool/density/zref,rel_tol=1e-14)
+                assert math.isclose(lo,(pre_cool-target[5])/density/zref,rel_tol=1e-14)
                 assert abs(full-live)<1.e-12*t and min(t+full,t+omit,t+zero,t+solar)>0
-                rows.append(dict(rank=int(r),step=int(k),cell=int(c),gas_msun=gas,nH=nh,
+                rows.append(dict(target=j,rank=int(r),step=int(k),cell=int(c),gas_msun=gas,nH=nh,
                                  seed_ulp=(pre_cool-post_return)/math.ulp(post_return),
-                                 T_over_mu_K=t,seconds=dt,z_full=z*.02,z_omit=lo*.02,
+                                 T_over_mu_K=t,seconds=dt,z_full=z*zref,z_omit=lo*zref,
                                  live_delta_K=live,repeat_minus_live_K=full-live,
                                  delta_K=full,omit_delta_K=omit,zero_delta_K=zero,solar_delta_K=solar,
                                  change_K=omit-full,rel_thermal=abs(omit-full)/(t+full),
                                  hot_K=hot,hot_omit_K=hotomit,hot_solar_K=hotsolar))
     assert len(rows)==len(inputs)==count
+    assert len(mix)==11*count
+    with open("mixtures.csv","w",newline="") as stream:
+        w=csv.writer(stream,lineterminator="\n")
+        w.writerow(["z","z_full","z_tracked","max_abs_change_K","max_rel_thermal","max_abs_full_vs_birth_K"])
+        for l,abundances in enumerate(mixtures(),1):
+            responses=[]
+            for row in rows:
+                a,b,c=mix[row["target"],l]
+                T=row["T_over_mu_K"]
+                assert all(math.isfinite(x) and T+x>0 for x in (a,b,c))
+                responses.append((abs(b-c),abs(b-c)/(T+b),abs(b-a)))
+            w.writerow([*abundances,*map(max,zip(*responses))])
     with open("cool.csv","w",newline="") as stream:
         w=csv.DictWriter(stream,fieldnames=rows[0].keys(),lineterminator="\n")
         w.writeheader()
@@ -148,6 +183,8 @@ if sys.argv[1]=="prepare":
         writer.write(struct.pack("<i",len(data)))
         for a in data:
             writer.write(struct.pack("<iii4d",*a))
+        for column in zip(*mixtures()):
+            writer.write(struct.pack("<11d",*column))
     with open("targets.txt","w") as writer:
         print(len(data),file=writer)
         for a in data:

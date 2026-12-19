@@ -38,6 +38,7 @@ sha256sum --strict --status -c staged.sha256
 git -C "$repo" show "$rev:provenance/tools/peak_wind_cooling.py" >replay.py
 git -C "$repo" show "$rev:provenance/tools/peak_wind_cooling.f90" >probe.f90
 git -C "$repo" show "$rev:provenance/results/peak_qmpi_check_1791798/precision.json" >precision.json
+git -C "$repo" show "$rev:provenance/results/peak_wind_inventory_1791805/grid.csv" >grid.csv
 ln -s "$prior"/{ic3,ic4,ic5,ssp} .
 sed -e 's/^ noutput=2$/ noutput=1/' -e 's/^ aout=.*/ aout=1.1/' -e 's/^ tout=.*/ tout=1.0d100/' -e 's/^ foutput=.*/ foutput=1000000000/' "$prior/continuous.nml" |cmp - run/effective.nml
 cp run/effective.nml effective.nml
@@ -85,5 +86,5 @@ sha256sum "$build"/{artifacts.sha256,objects.sha256} "$prior"/{inputs.sha256,log
 "$py" -IsB replay.py check >summary.json
 sha256sum --strict --status -c inputs.sha256 staged.sha256
 sha256sum run/rank_*.log run/launcher.log >logs.sha256
-sha256sum job.sbatch revision.txt policy.txt inputs.sha256 logs.sha256 commands.txt staged.sha256 AUDITED effective.nml replay.py probe.f90 targets.txt cool.csv summary.json >artifacts.sha256
+sha256sum job.sbatch revision.txt policy.txt inputs.sha256 logs.sha256 commands.txt staged.sha256 AUDITED effective.nml replay.py probe.f90 targets.txt grid.csv cool.csv mixtures.csv summary.json >artifacts.sha256
 echo WIND_COOLING_MEASURED >COMPLETE
