@@ -41,3 +41,13 @@ This comparison covers only the empty early state. It does not prove
 cellwise identity, multi-node restart accuracy, or equivalent physics once
 stars or black holes form. The later run and its checks must be examined
 before interpreting the mode-127 trajectory.
+
+Grammar 1782778 waits for the new startup to succeed. It independently
+matches octs by integer coordinates at levels 8–14, verifies the leaf
+topology and empty particle and sink inventories, and records cellwise
+differences in all 19 hydrodynamic variables, the potential and three
+gravity components. The comparison is insensitive to the order in which
+MPI ranks wrote octs; a synthetic permuted-order and injected-difference
+test passed. It requests one CPU, 24 GiB and at most one hour, and writes
+no new snapshot. A completion marker means differences were measured,
+not that an unselected scientific accuracy threshold was satisfied.
