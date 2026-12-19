@@ -311,3 +311,55 @@ fields between epochs, verify the QUMOND restart source, and use
 each site's recorded centre. They compare the new spatial results
 with the previous single-epoch measurements. These jobs have no
 second calibrated resolution or half-step counterpart.
+
+## Evolve both sites to a third common epoch
+
+The target scale factor is 0.01387312356273937 (z = 71.082). The
+[uniform baryon calculation](results/peak_runtime_projection_1782480/steps.tsv)
+reached this value after 320 intervals at a fixed code step of 0.0425.
+The log numbers its completed intervals from zero. The end of interval
+319 corresponds to the checkpoint with nstep_coarse = 320. A smaller
+step on the refined mesh could change the actual epoch. The q_PP
+comparison must then stop for review before ΛCDM is launched.
+The [clock replay](results/peak_clock_replay_1790754/) reproduced
+all 153 logged scale factors from the existing L14 pilot interval.
+
+| Site | QUMOND | ΛCDM | Acceleration and velocity comparison |
+|---|---:|---:|---:|
+| l_PP | 1789313 | 1789434 | 1789437 |
+| q_PP | 1790730 | 1790736 | 1790745 |
+
+The first row follows the [earlier restart](peak_segment_recovery_2026-12-19.md).
+The q_PP row is conditional on successful completion of its earlier
+segments. No job in this table establishes a result until its own
+checks pass.
+
+* Grammar 1790730 (bef4d6ce) waits for 1790641. It reads the native
+  mode-127 step-160 checkpoint. Both source widths must equal two
+  comoving L14 cells in both files. The first interval after restart
+  repeats the last interval of the previous run. The script checks
+  both clocks, force RMS, inventory, cooling coverage and solver
+  residuals. The run requests 16 MPI ranks, 20 GiB per rank and
+  30 hours. Its effective file is
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_segment_1790730/effective.nml`.
+  Only nrestart = 2, nstepmax = 321 and foutput = 320 change from the
+  previous run. With noutput = 1, aout = 1.1, tout = 1e100 and
+  fbackup = 1e9 the single new dump is 12–16 GiB (32 GiB budget).
+* Grammar 1790736 (0c7280be) waits for 1790730 and 1790654. It checks
+  both measured QUMOND epochs before starting from the same ΛCDM
+  initial fields at z = 99. It requests eight MPI ranks, 32 GiB per
+  rank and 22 hours. The file
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_lsegment_1790736/effective.nml`
+  sets noutput = 1, aout = 0.01387312356273937, match_aout = true,
+  tout = 1e100 and foutput = fbackup = 1e9. The single new dump is
+  16–22 GiB (40 GiB budget). The ΛCDM step count can differ.
+* Grammar 1790745 (64c1dba0) waits for 1790736. It checks the common
+  site and epoch before comparing velocity and acceleration increments
+  across 1, 4 and 16 cells on L14. It requests one CPU, 32 GiB and
+  45 minutes and writes compact diagnostics.
+
+The two simulations had 157 TiB free at staging. Their combined estimate
+is 28–38 GiB with no new backups. Cooling, heating, metal enrichment,
+stellar and AGN feedback remain enabled. Dust and radiation transport
+are off. Both jobs test evolution before stellar and black hole births.
+They cannot establish a mass or force resolution for a formed galaxy.
