@@ -830,3 +830,23 @@ mass lost in winds, the local gas mass and the age distribution.
 Measure the response of gas cooling before attributing differences
 in a matched zoom to gravity. These tests do not predict a change
 in the radial acceleration relation.
+
+## Effect of the wind residual on gas cooling
+
+We [replayed the cooling step](results/peak_wind_cooling_1791850/)
+at twelve deliveries from three young stellar particles and
+[rechecked the analysis](results/peak_wind_cooling_check_1791855/).
+Excluding the mass unassigned to individual elements from the
+current wind contribution to cooling changed the final T/μ by
+at most 3.79e-13 in relative terms. The cells contained 6.47 to
+6.77 billion solar masses of gas each. This large dilution matters.
+
+At the same densities, temperatures and time intervals, we also
+replaced part of the gas with one million years of winds from
+a hypothetical stellar population with an initial mass equal
+to 1 per cent of the gas mass. Across the eleven abundance knots
+the largest relative change in final T/μ was 8.66e-6. These are
+single-step responses at fixed mass. They leave the cumulative
+response in a resolved galaxy open. Prioritize the matched zooms
+and repeat the measurement where wind ejecta mix with much less
+gas. The result supplies no calibration of the primordial transition.
