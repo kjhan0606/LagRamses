@@ -42,7 +42,7 @@ for mode in held early;do
         levelmin=3 levelmax=10 nsubcycle=10*1 ngridtot=120000 nparttot=65536 rar_birth_level=7 rar_birth_cut=0.5 \
         q_refine_holdback=.true. rar_composite_birth=.true. m_refine=60.,7.02,8.,8.,6*1.d9 \
         hydro=.true. pic=.true. cosmo=.true. poisson=.true. use_mond=.true. use_fftw=.true. maxiter_fine=100 \
-        abort_on_mg_nonconvergence=.true. slope_type=1 "riemann='hllc'" cooling=.true. metal=.true. haardt_madau=.true. \
+        abort_on_mg_nonconvergence=.true. slope_type=1 "riemann='llf'" cooling=.true. metal=.true. haardt_madau=.true. \
         eps_star=0.3 n_star=0.01 m_star=0.1 sink=.true. agn=.true. sink_AGN=.true. nsinkmax=16 Mseed=1.d5 \
         rt=.false. dust_mass_enabled=.false. agn_coarse_dump=.false.;do
         grep -Fxq " $key" "$mode/effective.nml"
