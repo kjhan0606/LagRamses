@@ -26,7 +26,7 @@ call mpi_init(ierr)
  read(arg,*)ml
  if(ml/=0.5d0.and.ml/=0.7d0)error stop 1
  call get_command_argument(3,arg)
- if(trim(arg)/=''.and.(nlevelmax/=10.or.(arg/='near'.and.arg/='wide')))error stop 1
+ if(trim(arg)/=''.and.arg/='cross'.and.(nlevelmax/=10.or.(arg/='near'.and.arg/='wide')))error stop 1
  open(12,file='source.txt',status='old')
  read(12,*)units_length,units_time,units_density,hs,hg,ms,mg
  close(12)
@@ -47,6 +47,8 @@ call mpi_init(ierr)
     ! On L10 vary only the x,y boundary. Two parent cells add 0.25 kpc.
     if(lev==9.and.arg=='near')halfwidth(1:2)=2.5d0/64
     if(lev==9.and.arg=='wide')halfwidth(1:2)=3.75d0/64
+    ! Put only the last x refinement faces at +/-2 kpc after the two-cell buffer.
+    if(lev==nlevelmax-1.and.arg=='cross')halfwidth(1)=2d0/64-2*dx
     do g=1,active(lev)%ngrid
        grid=active(lev)%igrid(g)
        do c=1,8
@@ -109,7 +111,14 @@ call mpi_init(ierr)
  open(11,file='plane.txt',status='new')
  do i=1,m%n
     pos=m%center(:,i)-.5d0
-    if(m%level(i)/=nlevelmax.or.abs(pos(3))>m%width(i))cycle
+    if(abs(pos(3))>m%width(i))cycle
+    if(arg=='cross')then
+       ! Sample both sides of the interface. The reader infers the spacing from z.
+       if(maxval(abs(pos(1:2)))>2.95d0/64)cycle
+       if(m%level(i)<nlevelmax-1)error stop 8
+    else
+       if(m%level(i)/=nlevelmax)cycle
+    endif
     write(11,'(9(es25.16e3,1x))')pos,grad(1:2,i,1),grad(1:2,i,2),pn(i),pq(i)
  enddo
  close(11)
