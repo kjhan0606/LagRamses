@@ -64,5 +64,19 @@ for count in (32,16,8,4):
         for label, x, y in (("L14","q14","l14"), ("L13","q13","l13"),
                             ("q_resolution","q14","q13"), ("l_resolution","l14","l13")):
             row[label] = compare(data[x[0],int(x[1:])],data[y[0],int(y[1:])])
+        # Remove a different constant and linear trend from each field.
+        coord = np.indices((count,)*3).reshape(3,-1).T
+        design = np.column_stack((np.ones(len(coord)),coord-(count-1)/2))
+        basis = np.linalg.qr(design, mode="reduced")[0]
+        residual = {}
+        row["variance_after_affine"] = {}
+        for (model,lev), values in data.items():
+            centered = values-values.mean()
+            clean = centered-basis@(basis.T@centered)
+            assert np.max(abs(basis.T@clean)) < 1e-10*np.linalg.norm(centered)
+            row["variance_after_affine"][f"{model}{lev}"] = np.var(clean)/np.var(centered)
+            residual[model,lev] = clean
+        for lev in (13,14):
+            row[f"residual_L{lev}"] = compare(residual["q",lev],residual["l",lev])
         rows.append(row)
 print(json.dumps(rows,indent=2,allow_nan=False))
