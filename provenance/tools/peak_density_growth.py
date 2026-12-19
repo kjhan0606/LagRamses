@@ -76,7 +76,7 @@ if __name__=="__main__":
     assert mode in ("pilot","early","segment")
     test=fit(np.array([1.,0,-1,0]),np.array([2.,1,-2,-1]))
     np.testing.assert_allclose([test["projection"],test["orthogonal_rms"]],[2.,np.sqrt(.5)])
-    inputs={k:read("seed_"+k).astype(float) for k in "ql"}
+    inputs={k:read(k, root="seed").astype(float) for k in "ql"}
     outputs={}
     epochs=[]
     for k in ("ql" if mode=="segment" else "qnl"):

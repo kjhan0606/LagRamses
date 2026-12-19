@@ -44,15 +44,16 @@ case "$mode" in
         stage l peak_calibrated_lsegment_1782492 LCDM_REFERENCE_SEGMENT_VERIFIED ;;
     *) exit 2 ;;
 esac
+mkdir seed
 if [[ $mode != segment ]];then
     cmp <(grep '  ic[0-9]' q/inputs.sha256) <(grep '  ic[0-9]' n/inputs.sha256)
     test "$(grep -c '  ic[0-9]' n/inputs.sha256)" -ge 35
-    ln -s q seed_q
+    ln -s ../q seed/q
 else
-    ln -s "$base/runs/peak_dual_series_1782177" seed_q
+    ln -s "$base/runs/peak_dual_series_1782177" seed/q
 fi
-ln -s l seed_l
-for m in seed_q seed_l;do
+ln -s ../l seed/l
+for m in seed/q seed/l;do
     (cd "$m";grep '  ic14/ic_deltab$' inputs.sha256 |sha256sum --strict --status -c -)
     sha256sum "$m/ic14/ic_deltab" >>inputs.sha256
 done

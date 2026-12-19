@@ -18,8 +18,8 @@ assert outer < 16
 norm = np.linalg.norm
 
 
-def read(model):
-    path = Path(model, "ic14/ic_deltab")
+def read(model, root="."):
+    path = Path(root, model, "ic14/ic_deltab")
     with path.open("rb") as f:
         marker, nx, ny, nz, cell, x, y, z, ai, om, ol, hub, ob, end = struct.unpack("<4i9fi", f.read(56))
     assert marker == end == 48
