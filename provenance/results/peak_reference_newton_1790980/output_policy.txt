@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_reference_newton_1790980/effective.nml. Newtonian gas parent gate L8 100 Mpc/h 256^3 at z99, no CDM, same hydro and stellar enrichment, cooling and UV, unresolved AGN, dust and RT off. nstepmax=2 noutput=1 aout=1.1 dummy. No snapshots, no backup. Budget 1 GiB. tout=1e100 foutput=fbackup=1e9. Free bytes 167565397590016
