@@ -466,6 +466,45 @@ The [replacement analysis](results/peak_contrast_terms_1790892/)
 supersedes 1790703. Job 1790895 replaces 1790721 and waits for
 1790705. The two step-160 mass analyses are 1790888 and 1790889.
 
+## Newtonian baryon controls at step 320
+
+Each row records Grammar submissions at a target expansion factor of
+0.01387312356273937 (z ≈ 71.08). The two short tests start at step 8.
+
+| Site | Restart test | Newtonian 160 to 321 | QUMOND | ΛCDM | Aperture mass | Density contrast |
+|---|---:|---:|---:|---:|---:|---:|
+| l_PP | 1791908 | 1791919 | 1789313 | 1789434 | 1791924 | 1791925 |
+| q_PP | 1791909 | 1791920 | 1790730 | 1790736 | 1791926 | 1791927 |
+
+Revision 08ac4276 uses the binaries from 1782256 and 1790597. Both
+controls require mode 63, gravity with MOND disabled, zero iterations
+for the second Poisson solve and no births. Revision 5e83fe1b requires
+the short restart check and the step-160 run (1790673 or 1790674) to
+pass. The first interval overlaps the parent trajectory. One interval
+beyond the new output permits a subsequent overlap check.
+
+Both runs at each site request 16 ranks and 20 GiB per rank. The
+short check has a 50-minute limit and the extension has 20 hours.
+All four files have noutput = 1, aout = 1.1, tout = 1e100 and
+fbackup = 1e9. The short tests use foutput = 1e9 and write no
+new dump. Each extension sets foutput = 320 and requests one 12–16
+GiB checkpoint. We expected 24–32 GiB in total with no backups
+and measured 136 TiB free at staging.
+
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_n_restart_HoZPNxBn/effective.nml`
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_n_restart_9iOneJPp/effective.nml`
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_n320_12Wx2VMm/effective.nml`
+* `/gpfs/kjhan/RAR_QUMOND/runs/peak_n320_Hw7fIEZA/effective.nml`
+
+The analyses use 1d50c080. They wait for all three simulations and
+check the measured expansion factors in output 3 (QUMOND), 2
+(Newtonian gas) and 1 (ΛCDM). Both analyses compare all 70 input
+fields in QUMOND and Newtonian gas. The aperture has the volume of
+one million L14 cells. Only the direct QUMOND minus Newtonian term
+isolates the force switch on the adopted baryon-only background.
+The total gap with ΛCDM also depends on the initial perturbations,
+CDM and expansion. This test precedes the formation of a rotating disc.
+
 ## Testing a common mesh limit at q_PP
 
 Grammar 1791224 (QUMOND, 16 ranks) and 1791225 (ΛCDM, eight ranks)
