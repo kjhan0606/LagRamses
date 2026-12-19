@@ -1,4 +1,4 @@
-"""Initial gas specific angular momentum at the l_PP site, in physical kpc km/s."""
+"""Initial gas specific angular momentum in physical kpc km/s."""
 import json
 from pathlib import Path
 import numpy as np
@@ -20,7 +20,12 @@ def load(path):
     rows = json.loads(Path(path).read_text())
     assert len(rows)==16 and all(a["radius"]==2 for a in rows)
     return {(a["model"],a["level"]):a["j_kpc_kms"] for a in rows}
-ref, prior = load("reference.json"),load("pilot.json")
+ref = load("reference.json")
+if info["site"] == "l_PP":
+    prior = load("pilot.json")
+else:
+    assert info["site"] == "q_PP" and info["original_xyz"] == [244,168,81]
+    prior = None
 radius = (33*3/(4*np.pi))**(1/3)
 out = {}
 for lev in (12,13,14):
@@ -55,7 +60,8 @@ for lev in (12,13,14):
             uniform = spin(x,v,window)
             if name=="block":
                 np.testing.assert_allclose(j,ref[m,lev],rtol=1e-7,atol=1e-13)
-                entry["calibration_deg"] = angle(j,prior[m,lev])
+                if prior is not None:
+                    entry["calibration_deg"] = angle(j,prior[m,lev])
             item = entry[name] = dict(j=j.tolist(),norm=np.linalg.norm(j),
                 uniform=uniform.tolist(),uniform_to_mass=np.linalg.norm(uniform)/np.linalg.norm(j),
                 volume_in_parent_cells=window.sum()/n**3)
