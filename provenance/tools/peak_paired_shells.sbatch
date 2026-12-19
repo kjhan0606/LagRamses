@@ -67,7 +67,9 @@ case "$mode" in
     early)
         stage q_PP/q peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
         stage q_PP/l peak_qpp_early_l_1790530 'QPP_EARLY_VERIFIED l'
-        stage q_PP/n peak_qpp_early_n_1790578 'QPP_EARLY_VERIFIED n'
+        stage q_PP/n peak_qpp_early_n_1790597 'QPP_EARLY_VERIFIED n'
+        grep -Fxq a46255937056eefe02a3026010538e2385d858c3 q_PP/n/revision.txt
+        grep -Fxq 5a141a311a4a8621474941bea49ddac3d6a94ed8 q_PP/q/revision.txt
         for m in q l n;do
             cmp q_PP/summary.json "q_PP/$m/site.json"
             (cd "q_PP/$m";sha256sum --strict --status -c inputs.sha256)
