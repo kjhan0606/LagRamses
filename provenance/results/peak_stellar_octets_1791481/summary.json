@@ -1,0 +1,44 @@
+{
+  "6_held": {
+    "6": {
+      "occupied": 6,
+      "stars": 66,
+      "max_count": 18,
+      "max_nh": 0.041497694698287915,
+      "max_sigma_kms": 45.664821763863046,
+      "dense": 0,
+      "both": 0
+    }
+  },
+  "6_early": {
+    "6": {
+      "occupied": 8,
+      "stars": 69,
+      "max_count": 13,
+      "max_nh": 0.029924223879837248,
+      "max_sigma_kms": 63.40718940221893,
+      "dense": 0,
+      "both": 0
+    },
+    "7": {
+      "occupied": 29,
+      "stars": 69,
+      "max_count": 3,
+      "max_nh": 0.055537625953776676,
+      "max_sigma_kms": 28.665529959325355,
+      "dense": 0,
+      "both": 0
+    }
+  },
+  "7_early": {
+    "7": {
+      "occupied": 29,
+      "stars": 69,
+      "max_count": 3,
+      "max_nh": 0.055537625953776676,
+      "max_sigma_kms": 28.665529959325355,
+      "dense": 0,
+      "both": 0
+    }
+  }
+}

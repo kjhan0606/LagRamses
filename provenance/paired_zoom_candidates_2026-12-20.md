@@ -584,3 +584,35 @@ it decreased without changing the ordering. This experiment covers
 two selected regions of one early box. For a future disc we need to
 check how the inferred radial force depends on the matter outside
 the measured region, even when the inner density is well resolved.
+
+## Choosing a minimum birth level and a stellar source width
+
+The [four QUMOND runs](results/peak_birth_floor_1791459/) isolate
+the minimum birth level from the cooling restriction. With L6 as
+the minimum, the two meshes form 66 and 69 stellar particles.
+Their central acceleration fields still differ by 17.1% of the
+norm on the finer mesh. With L7 occupied the minimum level does
+not change the result. No black hole forms. The [stellar density
+check](results/peak_stellar_octets_1791481/) finds a maximum of
+0.05554 equivalent H nuclei per cm³ at the endpoint, below 0.1.
+This synthetic box does not test AGN feedback in a formed galaxy.
+
+For the 100 Mpc/h box with L14 initial data and a cap of L22,
+the [ordinary cooling restriction](results/peak_qpp_cost_1791391/eligibility.csv)
+permits L19 from a = 0.09921, L20 from 0.19843 and L21 from
+0.39685. The cap itself first becomes available at a = 0.79370.
+These are earliest permitted epochs. The mesh also needs a local
+refinement flag. Both executables accept a minimum level below the
+cap. They do not necessarily flag the same cells, since the ΛCDM
+calculation also uses particles.
+
+A fixed comoving cloud one L19 cell wide spans 283 pc today.
+The [NGC 2403 calculation](results/peak_disc_cloud_1791475/) shows
+that this choice decreases the three-ring acceleration contrast
+between QUMOND and baryons plus NFW by 15–21% at 62.5 pc spacing.
+The change is about 1–2% for a 71 pc cloud. Test earlier refinement
+of the marked region with compact sources before adopting a wide
+cloud for an entire run. Count the support outside the marker,
+including cells needed to resolve moving particles. A lower birth
+threshold alone does not ensure a resolved source. The two early
+zoom restart chains are unchanged.
