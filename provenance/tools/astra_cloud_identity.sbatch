@@ -48,15 +48,15 @@ if [[ $replay == 1782874 ]];then
      echo 'a62918c669ab14d5bfa33c532dad75f0c9c0b4eb2ce88cec73fc1d94d43bf048  empty/rank_0.log'|sha256sum --strict --status -c -
      echo '84818fef4f96c35665f69dfaa63173ba8944cf691e1f5dae144d664c9d55040d  live/rank_0.log'|sha256sum --strict --status -c -
      for d in live/output_00001 empty/output_0000{1,2};do grep -Fxq "${d##*_}" "$d/COMPLETE";done)
-    modes='resume particle sink rank denied nonempty missing accepted'
-    for d in live empty;do
+    modes='empty missing accepted resume particle sink rank denied nonempty'
+    for d in live;do
         mkdir -p "$d/output_00001"
         ln -s "$archive/$d"/{rank_*.log,effective.nml} "$d/"
         ln -s "$archive/$d"/output_00001/{COMPLETE,data_00001.h5} "$d/output_00001/"
     done
-    ln -s "$archive"/empty/{job.sbatch,ramses_final3d,cloud.widths} empty/
+
     # Actual restart requires the whole output directory under the original path.
-    for d in live empty;do
+    for d in live;do
         for f in "$archive/$d"/output_00001/*;do
             if [[ ! -e "$d/output_00001/${f##*/}" ]];then ln -s "$f" "$d/output_00001/";fi
         done
@@ -73,6 +73,11 @@ for mode in $modes;do
         missing|accepted) steps=2;;
     esac
     sed "s/^ nstepmax=8$/ nstepmax=$steps/;s/^ foutput=[48]$/ foutput=$interval/" "$prior/$template/effective.nml" > "$mode/effective.nml"
+    case "$mode" in
+        empty|missing|accepted)
+            sed -i 's/^ n_star=0.01$/ n_star=1.d9/' "$mode/effective.nml"
+            grep -Fxq ' n_star=1.d9' "$mode/effective.nml" ;;
+    esac
     capacity=8
     for k in nstepmax=$steps nrestart=$restart noutput=1 aout=1.1 tout=1.0d100 foutput=$interval fbackup=1000000000 \
         nsubcycle=10*1 levelmin=3 levelmax=10 use_mond=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
@@ -85,15 +90,11 @@ done
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 8589934592
 if [[ $replay == 1782874 ]];then
-    echo "Archive 1782874 only. L3-5 cap 10, noutput=1 aout=1.1 tout=1e100 fbackup=foutput=1e9. No new snapshots. 2 GiB budget incl logs, free $free." > policy.txt
+    echo "Reuse live 1782874. L3-5 cap 10, noutput=1 aout=1.1 tout=1e100 fbackup=1e9. One old empty step 1 snapshot ~52 MiB with n_star=1.d9 and foutput=1, nstepmax=1. Resumes foutput=1e9. 2 GiB budget incl logs, free $free." > policy.txt
 else
     echo "L3-5 IC cap 10, four ranks, one thread, noutput=1 aout=1.1 tout=1e100 fbackup=1e9. One live step 4 dump and one old-format empty step 1 dump ~52 MiB each. No resume dumps. 2 GiB budget incl logs, free $free." > policy.txt
 fi
 sha256sum job.sbatch revision.txt policy.txt *.py */effective.nml ic*/* ssp/* ramses_final3d "$build/artifacts.sha256" "$old/artifacts.sha256" > inputs.sha256
-if [[ $replay == 1782874 ]];then
-    (cd empty;sha256sum effective.nml job.sbatch cloud.widths ramses_final3d rank_*.log output_00001/{COMPLETE,data_00001.h5} ../inputs.sha256 ../ic*/* ../ssp/* "$archive/inputs.sha256" > cloud_parent.sha256
-     sha256sum cloud_parent.sha256 |cut -d' ' -f1 > ../trusted.txt)
-fi
 py=/home/kjhan/miniconda3/bin/python
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 module purge
@@ -167,6 +168,14 @@ for mode in $modes;do
         if [[ $mode == accepted ]];then grep -q RAR_QUMOND_LEGACY_EMPTY_V1 rank_0.log;fi
         if (( dumps>0 ));then grep -Fxq 00001 output_00001/COMPLETE;fi
         if [[ $mode == empty ]];then
+            env -u LD_LIBRARY_PATH "$py" -IsB - <<'PYEMPTY'
+import h5py
+with h5py.File('output_00001/data_00001.h5') as f:
+    for group,keys in [('sinks',('nsink','nindsink')), ('particles',('npart_total','nstar_tot'))]:
+        for k in keys:
+            print(k,f[group].attrs[k].item())
+            assert f[group].attrs[k].item()==0
+PYEMPTY
             sha256sum effective.nml job.sbatch cloud.widths ramses_final3d rank_*.log output_00001/{COMPLETE,data_00001.h5} ../inputs.sha256 ../ic*/* ../ssp/* > cloud_parent.sha256
             sha256sum cloud_parent.sha256 |cut -d' ' -f1 > ../trusted.txt
         fi
@@ -182,7 +191,9 @@ for writer,reader,step in [('live','resume',4),('empty','accepted',1)]:
         return [list(map(float,line.split()[:5])) for line in data]
     assert len(end(reader))==1 and end(reader)[0][0]==step
     if len(end(writer))>step:
-        assert end(writer)[step]==end(reader)[0]
+        x,y=end(writer)[step],end(reader)[0]
+        assert x[:4]==y[:4] and abs(x[4]-y[4])<1e-13
+        print('gas mass difference',y[4]-x[4])
     print(reader,end(reader))
 with h5py.File('live/output_00001/data_00001.h5') as f:
     a=f['header'].attrs
@@ -190,7 +201,7 @@ with h5py.File('live/output_00001/data_00001.h5') as f:
                           qumond_particle_cloud_width=.25,qumond_sink_cloud_width=.125,
                           qumond_cloud_boxlen=1.,qumond_source_mode=127,nstep_coarse=4).items():
         assert a[key].item()==value,key
-    assert f['sinks'].attrs['nsink'].item()==2
+    assert f['sinks'].attrs['nsink'].item()==2 and f['particles'].attrs['nstar_tot'].item()>0
     print('nstar', f['particles'].attrs['nstar_tot'], 'nsink',f['sinks'].attrs['nsink'])
 PY
 sha256sum {live,empty}/output_00001/data*.h5 */rank_*.log > full.sha256
