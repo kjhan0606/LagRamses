@@ -481,3 +481,26 @@ rule out copying these settings into a long calculation. Under
 ordinary cooling refinement the common L22 minimum for star and
 sink formation would delay both to z <= 0.26. The first step only
 tests the initial mesh, mass inventories, field and clock.
+
+Both initial steps reached a = 0.01000222816632185. The
+[ΛCDM check](results/peak_qpp_deep_l_1791225/) and the
+[QUMOND reanalysis](results/peak_qpp_deep_audit_1791343/) reproduce
+the lower ceiling results at the same site. The first QUMOND analysis
+incorrectly expected only seven cooling records. The eight extra
+records for empty levels have unchanged inventories.
+
+## Forming stars above the initial mesh
+
+The [small box](results/peak_birth_release_1791341/) isolates the
+cooling restriction with a minimum birth level two levels above the
+initial mesh. Changing only nlevel_collapse from zero to one led to
+372 stellar particles instead of zero. The two runs share their
+initial conditions, force, gas parameters and eight output times
+in the diagnostic log. No snapshot or backup was requested.
+
+The velocity slope, Riemann solver and time step matter. At a step
+of 0.05 the [HLLC](results/peak_birth_release_1791325/) and
+[LLF](results/peak_birth_release_1791330/) runs with minmod slopes
+failed in the control at L6. The [sound speed limit](results/peak_birth_release_1791334/)
+allowed that control to finish, but failed with stars on L7. The
+successful eight shorter steps stop earlier than that failure.
