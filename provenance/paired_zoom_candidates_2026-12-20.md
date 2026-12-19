@@ -188,3 +188,42 @@ inventory and solver residuals. Read the final manifest and summary
 before using the result. [The single step passed](results/peak_sequential_cloud_resume_1790266/)
 on grammar004 in 21 min 27 s. The test does not verify feedback after actual
 births, evolution to a disc, or an interchange of source modes.
+
+## Numerical sensitivity and the second site
+
+Grammar 1790617 compared [14 pilot snapshots](results/peak_shell_resolution_1790617/).
+The [figure](results/peak_shell_plot_1790640/shells.pdf) shows that the
+gas response to switching from Newtonian baryon gravity to QUMOND has
+the same sign at both resolutions. Its amplitude changes with resolution.
+At step 160 the L13/L14 ratios run from 3.446 at 24.4 comoving kpc/h to
+0.893 at 195.3 comoving kpc/h. L14 also adds short waves. These data
+cannot establish convergence or give an error bar for the calibrated
+zoom. The Newtonian baryon control isolates the force law. It cannot
+stand in for ΛCDM.
+
+For q_PP, each row below depends on the success of the preceding
+calculation and on the stated additional checks. Each simulation reads
+`/gpfs/kjhan/RAR_QUMOND/runs/<directory>/effective.nml`. These are
+submission records. The completion markers and digests must pass before
+interpreting any output.
+
+| Grammar job | Revision | Directory | Check |
+|---|---|---|---|
+| 1790621 | c8cdff95 | peak_qpp_resume_1790621 | After 1790529, read both source widths from the mode-127 checkpoint and compare step 9 with uninterrupted evolution. |
+| 1790641 | 84b15e84 | peak_qpp_segment_1790641 | Restart from step 8 and check the new checkpoint at step 160. |
+| 1790654 | f8207f2e | peak_qpp_lsegment_1790654 | Also require 1790530. Check the measured QUMOND epoch before evolving ΛCDM from its own initial state at z = 99. |
+| 1790659 | 2b75be1a | peak_qpp_compare_1790659 (analysis) | Check the common epoch, site and input manifests. Measure acceleration and velocity differences across 1, 4 and 16 cells. |
+
+All three simulations have noutput = 1, tout = 1e100 and fbackup = 1e9.
+The QUMOND runs use aout = 1.1. The restart test sets foutput = 1e9
+and writes no dump (2 GiB budget, 158 TiB free). The longer run sets
+foutput = 160 and writes one new 12–16 GiB dump (32 GiB budget).
+ΛCDM uses match_aout, aout = 0.011699877790578905 and foutput = 1e9
+for one 16–22 GiB dump (40 GiB budget). Both longer runs had 157 TiB
+free at staging. No backups are scheduled. The comparison writes small
+files only under /gpfs/kjhan/RAR_QUMOND/analysis.
+
+These runs enable stellar and AGN feedback, metals, cooling and heating.
+Dust and radiation transport are off. The checks cover the gas before
+stars form. A matched epoch at z ≈ 84.47 tests early evolution and
+does not provide a galactic rotation curve.
