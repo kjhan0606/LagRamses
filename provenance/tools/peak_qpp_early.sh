@@ -123,7 +123,14 @@ TIMEFORMAT='elapsed_seconds=%R'
 if [[ $model == q || $model == n ]]; then
     export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
-    export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_SEQUENTIAL_SEED=1
+    export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1
+    # poisson_commons requires use_mond for sequential seeding. Both
+    # audits reject any birth or sink activity in this early comparison.
+    if [[ $model == n ]];then
+        export RAR_QUMOND_SEQUENTIAL_SEED=0
+    else
+        export RAR_QUMOND_SEQUENTIAL_SEED=1
+    fi
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_QUMOND_SECANT_GUESS=1 RAR_QUMOND_MPI_FFT=1
     export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
     export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0001220703125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.0001220703125
@@ -150,7 +157,8 @@ if [[ $model == q || $model == n ]]; then
     if [[ $model == q ]];then
         "$py" -sB -c 'import audit; audit.main(127)' > summary.json
     else
-        "$py" -sB audit.py --source-mode 127 > summary.json
+        "$py" -sB audit.py > summary.json
+        grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+F[[:space:]]+0' rank_0.log
         grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
     fi
     "$py" -IsB - "$target" <<'PY'
