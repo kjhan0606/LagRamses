@@ -770,3 +770,44 @@ recorded mass and heat. This is a fresh serial calculation. Before
 launching a paired zoom through star formation, verify distributed
 primordial returns, checkpoint continuity and the first subsequent
 births from gas with a small positive metal fraction.
+
+## Experimental MPI continuation with pristine stars
+
+The [review](results/peak_primordial_fable_20261220/) recommended
+restarting while stars were returning mass. The [experimental build](results/peak_qmpi_build_1791726/)
+requires an explicit compile option and a matching stellar source
+record. The [two incompatible readers](results/peak_qmpi_negative_1791742/)
+rejected the other build’s checkpoint before time integration.
+The new branch is restricted to the synchronized QUMOND setup.
+The ordinary production guards remain in force.
+
+The [four-rank run](results/peak_qmpi_1791735/) saved a checkpoint
+after 192 steps. Of the 83 stellar particles at that time, six
+continued to return mass and two began returning mass in the
+following eight steps. The [comparison by ID](results/peak_qmpi_check_1791736/)
+verified exact continuity of the stored ages, including the first
+interval after restart. All positive returns took place on one rank.
+The code migrates particles to the owned leaf lists before evaluating
+stellar sources. Processing positive returns on several ranks and
+transferring a positive increment to a remote owner are separate
+tests. The latter requires direct evidence from the receiver log
+and the global inventory after communication.
+
+## First stars with trace metals on the centered mesh
+
+Moving the peak to the central domain boundaries produced positive
+returns on ranks 1 and 4. The [strict run](results/peak_qmpi_partial_1791765/)
+stopped after ID 94 formed with Z = 1.56e-19. The [sensitivity test](results/peak_qmpi_lowz_fable_20261220/)
+used Z = 1e-11 only when looking up enriched yields below the table.
+The gas and stars kept their actual abundances. A restart initially
+checked a flag before reading it. The [corrected reader](results/peak_qmpi_build_1791780/)
+resumed from step 197 and [rejected both changes of policy](results/peak_qmpi_policy_1791786/).
+
+The [comparison at step 200](results/peak_qmpi_check_1791789/) found
+the same stellar ages and masses. The first enriched returns failed
+the H and He checks. The first resumed step also exceeded the x
+momentum error limit by 2.66 per cent. Separate the precision of
+small increments from the physical assignment of untracked ejecta
+to the total metal field before using enriched histories in a zoom.
+The origin of the first trace abundance remains unresolved. The
+test produced no black holes and does not test AGN feedback.
