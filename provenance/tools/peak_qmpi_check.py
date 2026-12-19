@@ -10,6 +10,11 @@ import numpy as np
 
 lookup_min=None
 birth_z={}
+resumed_z={}
+
+
+def abundance(mode,i):
+    return (resumed_z if mode=="resume" else birth_z)[i] if lookup_min else 0.
 
 
 def records(log, name, n):
@@ -31,7 +36,7 @@ def stars(mode, num):
         ids=p["identity"][:][valid]
         assert len(ids)==len(set(ids))
         for i,z in zip(ids,p["metallicity"][:][valid]):
-            assert bitpattern(z)==bitpattern(birth_z[int(i)] if lookup_min else 0.)
+            assert bitpattern(z)==bitpattern(abundance(mode,int(i)))
         return {int(i): (bitpattern(age),m0,m) for i,age,m0,m in
                 zip(ids,p["indtab"][:][valid],p["mp0"][:][valid],p["mass"][:][valid])}
 
@@ -61,7 +66,7 @@ def transactions(mode, start, end):
             task,lev,slot,cell,identity,step,owner,tick=map(int,marker[:8])
             assert task==rank and 1<=owner<=4 and identity>0 and start<=step<end
             assert gas[:4]==[rank,lev,slot,cell]
-            z=birth_z[identity] if lookup_min else 0.
+            z=abundance(mode,identity)
             if lookup_min:
                 assert marker[10:]==[bitpattern(z),bitpattern(max(z,lookup_min) if z else 0.)]
             key=(identity,step)
@@ -168,13 +173,13 @@ def compositions(mode):
     return values
 
 
-def enriched(rows):
+def enriched(rows,mode="continuous"):
     events=[]
     for (i,step),entry in sorted(rows.items()):
         if entry[5] is not None:
             continue
         g=entry[6]
-        z=birth_z[i]
+        z=abundance(mode,i)
         mass=g[10]*g[7]
         ratios=[abs(a-b)/max(a,b) if a or b else 0.
                 for a,b in zip(entry[7],g[16:27])]
@@ -197,10 +202,19 @@ if lookup_min:
     birth_z=compositions("continuous")
     assert 0<birth_z[94]<lookup_min
 whole,births=transactions("continuous",0,200)
+if lookup_min:
+    # Only the pre-existing particles come from the file. Later births
+    # must match their own branch's gas exactly, including the low bits.
+    resumed_z={i:birth_z[i] for i,b in births.items() if b[0]<split}
+    resumed_births=compositions("resume")
+    assert not (resumed_z.keys() & resumed_births.keys())
+    resumed_z.update(resumed_births)
 repeat,new_births=transactions("resume",split,200)
 if lookup_min:
     assert births.keys()==birth_z.keys() and births[94][0]==193
-    assert compositions("resume")=={i:birth_z[i] for i in new_births}
+    assert resumed_births.keys()==new_births.keys()
+    for i,z in resumed_births.items():
+        assert math.isclose(z,birth_z[i],rel_tol=1.e-10,abs_tol=0)
 mid=stars("continuous",1)
 past={k:r for k,r in whole.items() if k[1]<split}
 future={k:r for k,r in whole.items() if k[1]>=split}
@@ -236,7 +250,8 @@ result=dict(before=summary(past),after=summary(future),resumed=summary(repeat),
 if lookup_min:
     assert (94,split-1) in past and (94,split) in repeat
     result.update(lookup_min=lookup_min,primordial_counts_only=True,
-                  enriched_continuous=enriched(whole),enriched_resumed=enriched(repeat))
+                  new_birth_z={i:[birth_z[i],resumed_z[i]] for i in new_births},
+                  enriched_continuous=enriched(whole),enriched_resumed=enriched(repeat,"resume"))
     result["enriched_element_relative_pass"]=all(
-        not event["element_failures"] for event in enriched(whole)+enriched(repeat))
+        not event["element_failures"] for event in enriched(whole)+enriched(repeat,"resume"))
 print(json.dumps(result,indent=2,allow_nan=False))
