@@ -56,6 +56,12 @@ subroutine sidm_scatter(ilevel)
   common /sidm_estimator_counts/ sidm_n_leaf_occupied, &
        & sidm_n_leaf_active,sidm_n_dm_leaf
   common /sidm_estimator_rate/ sidm_expected_rate
+  ! [MACRO] Eq. (5) closure diagnostics: mass-weighted log10(Kn) histogram,
+  ! 0.5 dex bins from -4, Kn min/max, mass total and mass with Kn<1, octs used/fallback
+  integer,parameter::macro_nbin=24
+  real(dp)::sidm_macro_hist(macro_nbin),sidm_macro_kn(2),sidm_macro_m(2)
+  integer::sidm_macro_noct(2)
+  common /sidm_macro_c/ sidm_macro_hist,sidm_macro_kn,sidm_macro_m,sidm_macro_noct
 
   if(.not.sidm) return
   ! [SIDM] 'finest_only': only the lightest DM macro particles collide.
@@ -130,6 +136,9 @@ subroutine sidm_scatter(ilevel)
   sidm_Pmax_level = 0.0d0
   sidm_dEdiss     = 0.0d0
   sidm_expected_rate = 0.0d0
+  sidm_macro_hist = 0.0d0
+  sidm_macro_kn(1) = huge(1.0d0); sidm_macro_kn(2) = 0.0d0
+  sidm_macro_m = 0.0d0; sidm_macro_noct = 0
 
 #if NDIM==3
   ! Only local grids: after virtual_tree_fine all particles sit on
@@ -222,6 +231,22 @@ subroutine sidm_scatter(ilevel)
      end if
   end if
 
+  ! [MACRO] Eq. (5) closure diagnostics
+  if(sidm_macro_eff) then
+     call MPI_ALLREDUCE(MPI_IN_PLACE,sidm_macro_hist,macro_nbin,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+     call MPI_ALLREDUCE(MPI_IN_PLACE,sidm_macro_m,2,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+     call MPI_ALLREDUCE(MPI_IN_PLACE,sidm_macro_noct,2,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+     call MPI_ALLREDUCE(MPI_IN_PLACE,sidm_macro_kn(1),1,MPI_DOUBLE_PRECISION,MPI_MIN,MPI_COMM_WORLD,info)
+     call MPI_ALLREDUCE(MPI_IN_PLACE,sidm_macro_kn(2),1,MPI_DOUBLE_PRECISION,MPI_MAX,MPI_COMM_WORLD,info)
+     if(myid==1 .and. sidm_macro_noct(1)+sidm_macro_noct(2)>0) then
+        write(*,'(A,I2,A,I0,A,I0,A,2ES10.3,A,ES10.3)') ' SIDM macro level ',ilevel, &
+             ': octs=',sidm_macro_noct(1),' fallback=',sidm_macro_noct(2), &
+             ' Kn_min,max=',sidm_macro_kn(1),sidm_macro_kn(2), &
+             ' mass_frac(Kn<1)=',sidm_macro_m(2)/max(sidm_macro_m(1),tiny(1.0d0))
+        write(*,'(A,24ES9.2)') '   mass(log10Kn bins -4..8 by 0.5)=',sidm_macro_hist
+     end if
+  end if
+
   ! Store P_max for timestep constraint in newdt_fine
   sidm_Pmax(ilevel) = sidm_Pmax_level
 
@@ -272,7 +297,7 @@ subroutine sidm_preflight_rate_gate(ilevel,dt_remaining_code,dt_sub_code, &
   use amr_commons
   use amr_parameters, only: sidm_estimator_diagnostics,sidm_rate_bound, &
        & sidm_courant,sidm_cross_section,sidm_npart_min,sidm_type,sidm_a_type, &
-       & sidm_inelastic,sidm_fdiss
+       & sidm_inelastic,sidm_fdiss,sidm_macro_eff
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
   implicit none
@@ -345,7 +370,9 @@ subroutine sidm_preflight_rate_gate(ilevel,dt_remaining_code,dt_sub_code, &
         invalid_reason_local=2 ! invalid unit, parameter, or interval
      end if
   end if
-  if(sidm_npart_min<2 .or. trim(sidm_type)/='constant' .or. &
+  ! [MACRO] macro_eff+yukawa_born keeps sigma_eff<=sigma0, so the constant-sigma bound stays conservative
+  if(sidm_npart_min<2 .or. .not.(trim(sidm_type)=='constant' .or. &
+       (sidm_macro_eff .and. trim(sidm_type)=='yukawa_born')) .or. &
        trim(sidm_a_type)/='none' .or. sidm_inelastic) then
      invalid_local=1
      if(invalid_reason_local==0) invalid_reason_local=2 ! unsupported mode/parameters
@@ -641,6 +668,8 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
   integer,dimension(IRandNumSize,0:nthreads_in-1)::thread_seeds
   external sidm_sample_rutherford_cosine,sidm_rotate_scattered_direction
   external sidm_pair_probability
+  external sidm_velocity_cross_section  ! [MACRO]
+  external sidm_transfer_cross_section,sidm_sigma_eff  ! [MACRO]
 
   ! External function
   integer,external::cell_index_from_part
@@ -693,6 +722,15 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
   integer(kind=8)::nsub_visits_loc
   real(dp)::dt_pair_phys,u2_sum,v_bound,P_bound,p_target,m_cell_max
   real(dp),dimension(1:3)::v_cell_cm
+  ! [MACRO] per-oct Eq. (5) closure and Knudsen diagnostics
+  integer,parameter::macro_nbin=24
+  real(dp),parameter::macro_lkn_min=-4.0d0,macro_dlkn=0.5d0,G_cgs=6.674d-8
+  logical::oct_ok
+  integer::n_oct,nleaf_oct,ibin
+  real(dp)::sigma_oct,v_oct(3),u2_oct,m_oct,v1d_oct,rho_oct,kn_oct
+  real(dp)::sidm_macro_hist(macro_nbin),sidm_macro_kn(2),sidm_macro_m(2)
+  integer::sidm_macro_noct(2)
+  common /sidm_macro_c/ sidm_macro_hist,sidm_macro_kn,sidm_macro_m,sidm_macro_noct
 
   ! Scattering counters (thread-local)
   integer::n_scatter_loc,n_pairs_loc,n_up_loc,n_down_loc
@@ -784,6 +822,67 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
      end if
      if(npart1>size(ind_dm)) then
         deallocate(ind_dm); allocate(ind_dm(npart1))
+     end if
+
+     ! [MACRO] Oct-level beta for the Eq. (5) closure: unbiased (N-1) dispersion of the
+     ! collision-eligible DM in the leaf children; below sidm_macro_nmin fall back to the
+     ! per-pair transfer cross section sigma_T(v_rel), also sampled isotropically.
+     oct_ok = .false.
+     if(sidm_macro_eff) then
+        n_oct = 0; m_oct = 0.0d0; v_oct = 0.0d0; u2_oct = 0.0d0
+        nleaf_oct = 0
+        do ind=1,twotondim
+           if(son(ICELL_OF(igrid,ind))==0) nleaf_oct = nleaf_oct+1
+        end do
+        ipart = headp(igrid)
+        do jp=1,npart1
+           ind = cell_index_from_part(ipart,igrid,ilevel)
+           if(son(ICELL_OF(igrid,ind))==0 .and. idp(ipart)>0 .and. &
+                & ptypep(ipart)/=PTYPE_STAR .and. ptypep(ipart)/=PTYPE_SINK .and. &
+                & mp(ipart)<=sidm_mass_cut) then
+              n_oct = n_oct+1
+              m_oct = m_oct+mp(ipart)
+              v_oct = v_oct+vp(ipart,1:3)
+           end if
+           ipart = nextp(ipart)
+        end do
+        if(n_oct>=max(2,sidm_macro_nmin) .and. nleaf_oct>0) then
+           v_oct = v_oct/dble(n_oct)
+           ipart = headp(igrid)
+           do jp=1,npart1
+              ind = cell_index_from_part(ipart,igrid,ilevel)
+              if(son(ICELL_OF(igrid,ind))==0 .and. idp(ipart)>0 .and. &
+                   & ptypep(ipart)/=PTYPE_STAR .and. ptypep(ipart)/=PTYPE_SINK .and. &
+                   & mp(ipart)<=sidm_mass_cut) then
+                 u2_oct = u2_oct+sum((vp(ipart,1:3)-v_oct)**2)
+              end if
+              ipart = nextp(ipart)
+           end do
+           v1d_oct = sqrt(u2_oct/(3.0d0*dble(n_oct-1)))*scale_v
+           if(v1d_oct>0.0d0) then
+              oct_ok = .true.
+              call sidm_sigma_eff(sidm_type,sidm_cross_section,sidm_v0,sidm_power, &
+                   & v1d_oct*1.0d-5,sigma_oct)
+              rho_oct = m_oct*scale_d*scale_l**3/(dble(nleaf_oct)*vol_phys)
+              kn_oct = sqrt(4.0d0*acos(-1.0d0)*G_cgs/(rho_oct*v1d_oct**2))/sigma_oct
+              m_oct = m_oct*scale_d*scale_l**3
+              ibin = int((log10(kn_oct)-macro_lkn_min)/macro_dlkn)+1
+              ibin = min(max(ibin,1),macro_nbin)
+              !$omp critical
+              sidm_macro_hist(ibin) = sidm_macro_hist(ibin)+m_oct
+              sidm_macro_kn(1) = min(sidm_macro_kn(1),kn_oct)
+              sidm_macro_kn(2) = max(sidm_macro_kn(2),kn_oct)
+              sidm_macro_m(1) = sidm_macro_m(1)+m_oct
+              if(kn_oct<1.0d0) sidm_macro_m(2) = sidm_macro_m(2)+m_oct
+              sidm_macro_noct(1) = sidm_macro_noct(1)+1
+              !$omp end critical
+           end if
+        end if
+        if(.not.oct_ok .and. n_oct>=2) then
+           !$omp critical
+           sidm_macro_noct(2) = sidm_macro_noct(2)+1
+           !$omp end critical
+        end if
      end if
 
      ! Loop over 8 subcells (twotondim=8 in 3D)
@@ -925,25 +1024,19 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
 
            ! --- Velocity-dependent cross-section ---
            v_rel_kms = v_rel_mag * 1.0d-5  ! cm/s -> km/s
-           select case(trim(sidm_type))
-           case('yukawa')
-              ! sigma(v) = sigma_0 / (1 + (v/v0)^2)^2
-              sigma_over_m = sidm_cross_section &
-                   / (1.0d0 + (v_rel_kms/sidm_v0)**2)**2
-           case('power_law')
-              ! sigma(v) = sigma_0 * (v/v0)^n, capped
-              if(v_rel_kms > 1.0d0) then
-                 sigma_over_m = sidm_cross_section &
-                      * (v_rel_kms/sidm_v0)**sidm_power
+           ! [MACRO] velocity law shared with the unit test; macro_eff uses the
+           ! oct sigma_eff (Eq. 5) or, below sidm_macro_nmin, the pair transfer cross section
+           if(sidm_macro_eff) then
+              if(oct_ok) then
+                 sigma_over_m = sigma_oct
               else
-                 sigma_over_m = sidm_cross_section &
-                      * (1.0d0/sidm_v0)**sidm_power
+                 call sidm_transfer_cross_section(sidm_type,sidm_cross_section, &
+                      sidm_v0,sidm_power,v_rel_kms,sigma_over_m)
               end if
-              sigma_over_m = min(sigma_over_m, &
-                   1.0d4*sidm_cross_section)
-           case default  ! 'constant'
-              sigma_over_m = sidm_cross_section
-           end select
+           else
+              call sidm_velocity_cross_section(sidm_type,sidm_cross_section, &
+                   sidm_v0,sidm_power,v_rel_kms,sigma_over_m)
+           end if
 
            ! --- Dark phase transition: sigma(v,a) = sigma(v) * g(a) ---
            select case(trim(sidm_a_type))

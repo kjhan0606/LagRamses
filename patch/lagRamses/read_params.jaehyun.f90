@@ -149,7 +149,7 @@ subroutine read_params
        & sidm_a_type,sidm_a_transition,sidm_sigma_ratio,sidm_a_width, &
        & sidm_fdiss, &
        & sidm_baryon,sidm_baryon_sigma,sidm_baryon_power, &
-       & sidm_vrel_max
+       & sidm_vrel_max,sidm_macro_eff,sidm_macro_nmin
 namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & adm_cross_section,adm_T_init,adm_T_floor,adm_adiabatic, &
        & adm_hpm,adm_hpm_gamma,adm_hpm_courant,adm_mol,adm_fH2
@@ -822,8 +822,40 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         if(myid==1) write(*,*) 'ERROR: sidm_mass_policy must be equal_only or finest_only'
         call clean_stop
      end if
+     ! [MACRO] Reject unknown velocity laws instead of silently using 'constant'.
+     select case(trim(sidm_type))
+     case('constant','yukawa','yukawa_born','power_law')
+     case default
+        if(myid==1) write(*,*) 'ERROR: sidm_type must be constant, yukawa, yukawa_born or power_law'
+        call clean_stop
+     end select
+     if(trim(sidm_type)/='constant' .and. sidm_v0<=0.0d0) then
+        if(myid==1) write(*,*) 'ERROR: velocity-dependent sidm_type needs sidm_v0>0'
+        call clean_stop
+     end if
+     ! [MACRO] yukawa_born is the total of the Born law that sidm_angular='yukawa' samples.
+     if(trim(sidm_type)=='yukawa_born' .and. .not.sidm_macro_eff .and. trim(sidm_angular)/='yukawa') then
+        if(myid==1) write(*,*) 'ERROR: sidm_type=yukawa_born requires sidm_angular=yukawa'
+        call clean_stop
+     end if
+     ! [MACRO] sigma_eff is a transfer cross section: isotropic sampling, elastic,
+     ! and a particle law with a defined differential cross section.
+     if(sidm_macro_eff) then
+        if(trim(sidm_type)=='yukawa' .or. trim(sidm_angular)/='isotropic' .or. &
+             sidm_inelastic .or. sidm_fdiss/=0.0d0 .or. sidm_macro_nmin<2) then
+           if(myid==1) write(*,*) 'ERROR: sidm_macro_eff needs sidm_type=constant, yukawa_born or '// &
+                'power_law, sidm_angular=isotropic, elastic scattering and sidm_macro_nmin>=2'
+           call clean_stop
+        end if
+     end if
+     if(trim(sidm_type)=='yukawa' .and. trim(sidm_angular)=='yukawa' .and. myid==1) then
+        write(*,*) 'WARNING: sidm_type=yukawa uses sigma0/(1+(v/v0)^2)^2, not the Born total'
+        write(*,*) '         sigma0/(1+(v/v0)^2) of the law sampled by sidm_angular=yukawa;'
+        write(*,*) '         use sidm_type=yukawa_born for the self-consistent Born model'
+     end if
      if(sidm_cell_subcycle) then
-        if(sidm_probability_guard .or. trim(sidm_type)/='constant' .or. &
+        if(sidm_probability_guard .or. .not.(trim(sidm_type)=='constant' .or. &
+             (sidm_macro_eff .and. trim(sidm_type)=='yukawa_born')) .or. &
              trim(sidm_a_type)/='none' .or. sidm_inelastic .or. sidm_fdiss/=0.0d0 .or. &
              sidm_courant<=0.0d0 .or. sidm_courant>1.0d0 .or. sidm_npart_min<2) then
            if(myid==1) write(*,*) 'ERROR: sidm_cell_subcycle needs elastic constant sigma, '// &
@@ -839,7 +871,9 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         end if
         if(sidm_cross_section<=0.0d0 .or. sidm_courant<=0.0d0 .or. &
              sidm_courant>1.0d0 .or. sidm_npart_min<2 .or. &
-             trim(sidm_type)/='constant' .or. trim(sidm_a_type)/='none' .or. &
+             .not.(trim(sidm_type)=='constant' .or. &
+             (sidm_macro_eff .and. trim(sidm_type)=='yukawa_born')) .or. &
+             trim(sidm_a_type)/='none' .or. &
              sidm_inelastic .or. sidm_fdiss/=0.0d0) then
            call sidm_probability_guard_abort('unsupported mode or parameters')
         end if
@@ -884,6 +918,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         write(*,'(A,F5.2)')      '   courant=', sidm_courant
         write(*,'(A,ES10.3,A)')  '   vrel_max=', sidm_vrel_max, ' cm/s'
         write(*,'(A,A)')         '   angular: ', trim(sidm_angular)
+        if(sidm_macro_eff) write(*,'(A,I0)') '   macro_eff: Eq.(5) oct closure, nmin=',sidm_macro_nmin
         if(trim(sidm_angular) == 'rutherford') &
              write(*,'(A,ES10.3)') '   epsilon=', sidm_epsilon
         if(sidm_inelastic) then
