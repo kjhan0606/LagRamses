@@ -14,6 +14,8 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?revision}
 steps=${2:-8}
+birth=${3:-7}
+[[ $birth == 6 || $birth == 7 ]]
 interval=$steps
 case "$steps" in
     8) dt=0.05; interval=1000000000 ;;
@@ -46,9 +48,9 @@ cp "$build/source/bin/ramses_final3d" .
 echo '3ca75dc6d5ce5e2081f82a9b12ec4dfbac16447bd3d6a1366fd566f32d012e1f  ramses_final3d'|sha256sum --strict -c -
 sha256sum --strict -c staged.sha256
 for mode in held early;do
-    cmp "$mode/effective.nml" <(bash deck.sh "$mode" "$steps" < "$prior/continuous/effective.nml")
+    cmp "$mode/effective.nml" <(bash deck.sh "$mode" "$steps" "$birth" < "$prior/continuous/effective.nml")
     for key in noutput=1 aout=1.1 tout=1.0d100 foutput=$interval fbackup=1000000000 nrestart=0 nstepmax=$steps \
-        levelmin=3 levelmax=10 nsubcycle=10*1 ngridtot=120000 nparttot=65536 rar_birth_level=7 rar_birth_cut=0.5 \
+        levelmin=3 levelmax=10 nsubcycle=10*1 ngridtot=120000 nparttot=65536 rar_birth_level=$birth rar_birth_cut=0.5 \
         q_refine_holdback=.true. rar_composite_birth=.true. m_refine=60.,7.02,8.,8.,6*1.d9 \
         hydro=.true. pic=.true. cosmo=.true. poisson=.true. use_mond=.true. use_fftw=.true. maxiter_fine=100 \
         abort_on_mg_nonconvergence=.true. slope_type=9 "riemann='llf'" cooling=.true. metal=.true. haardt_madau=.true. \
@@ -80,6 +82,7 @@ export RAR_AGN_COMMIT_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1
 export RAR_QUMOND_SEQUENTIAL_SEED=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.015625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.015625
 export RAR_STELLAR_BIRTH_LEDGER=1
+export RAR_SINK_SITE_LEDGER=1
 for mode in held early;do
     (
     cd "$mode"
@@ -102,6 +105,6 @@ sha256sum */rank_*.log */launcher.log >logs.sha256
 if ((steps==interval));then
     sha256sum {held,early}/output_00001/{COMPLETE,data_00001.h5} >>logs.sha256
 fi
-env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB measure.py "$steps" >summary.json
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB measure.py "$steps" "$birth" >summary.json
 sha256sum job.sbatch *.sh *.py *.nml revision.txt AUDITED staged.sha256 policy.txt inputs.sha256 logs.sha256 summary.json >artifacts.sha256
 echo BIRTH_RELEASE_MEASURED > COMPLETE

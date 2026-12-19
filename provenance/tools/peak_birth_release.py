@@ -7,6 +7,8 @@ from pathlib import Path
 
 steps = int(sys.argv[1]) if len(sys.argv)>1 else 8
 assert steps in (8,40,80,160)
+minimum = int(sys.argv[2]) if len(sys.argv)>2 else 7
+assert minimum in (6,7)
 
 
 def rows(log, tag, size):
@@ -21,7 +23,7 @@ def rows(log, tag, size):
 def audit(folder):
     logs = [(Path(folder)/f"rank_{i}.log").read_text() for i in range(4)]
     log = logs[0]
-    assert re.search(r"RAR_BIRTH_MASK slot=19 min_level=\s*7\s+cut=\s*0\.500",log)
+    assert re.search(rf"RAR_BIRTH_MASK slot=19 min_level=\s*{minimum}\s+cut=\s*0\.500",log)
     assert "RAR_QUMOND_FFT_PRECOND_V1" in log and "FFTW3 CPU direct Poisson solver enabled" in log
     assert log.count("IC/namelist omega_b consistent:") >= 3
     assert "Run completed" in log
@@ -45,7 +47,18 @@ def audit(folder):
     end = inventory("after_native_birth")
     stars = [r for s in logs for r in rows(s,"STELLAR_BIRTH",13)]
     seeds = rows(log,"SEQUENTIAL_SITE",7)
-    assert all(r[1]==7 for r in stars+seeds)
+    assert all(minimum <= r[1] <= finest for r in stars+seeds)
+    sites = [r for s in logs for r in rows(s,"SINK_SITE",17)]
+    assert all(r[7] > .1 and r[5] == int(max(r[8:11]) > 20.) for r in sites)
+    selection = {}
+    for level in range(minimum,finest+1):
+        cells = [r for r in sites if r[2]==level]
+        created = [r for r in stars if r[1]==level]
+        selection[level] = dict(stars=len(created), birth_mass=sum(r[6] for r in created),
+            first=min((int(r[0]) for r in created),default=None),
+            dense_oct_samples=len(cells), multiple=sum(r[4]>1 for r in cells),
+            max_component_kms=max((max(r[8:11]) for r in cells),default=None),
+            eligible_oct_samples=sum(int(r[5]) for r in cells))
     assert all(math.isclose(r[6],r[5]*(r[7]-r[8]),rel_tol=1e-9) and r[6]>0 for r in stars)
     accretion = [r for s in logs for r in rows(s,"NATIVE_SINK_ACCRETION",52)]
     drift = []
@@ -76,7 +89,7 @@ def audit(folder):
             assert math.isclose(hdr["aexp"].item(),end[-1][1],rel_tol=1e-12)
             assert (f["particles/identity"][:]>0).sum()==end[-1][25]
             assert f["sinks"].attrs["nsink"].item()==end[-1][33]
-    return dict(finest=finest,stars=[int(r[25]) for r in end],sinks=[int(r[33]) for r in end],
+    return dict(finest=finest,selection=selection,stars=[int(r[25]) for r in end],sinks=[int(r[33]) for r in end],
                 final_force=pub[-1][-1],dump_bytes=dump.stat().st_size if steps>8 else 0,
                 seeds=seeds,a=[r[1] for r in end],gas=[r[3] for r in end],star_mass=end[-1][26],
                 initial_force=pub[0][-1],initial_leaves=pub[0][2],final_leaves=pub[-1][2],
@@ -84,7 +97,9 @@ def audit(folder):
 
 
 held,early = map(audit,("held","early"))
-assert held["finest"]==6 and not any(held["stars"]+held["sinks"])
+assert held["finest"]==6
+if minimum==7:
+    assert not any(held["stars"]+held["sinks"])
 assert early["finest"]==7
 assert held["initial_leaves"]==early["initial_leaves"]
 assert held["a"]==early["a"]
