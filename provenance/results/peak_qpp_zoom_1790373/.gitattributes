@@ -1,0 +1,2 @@
+# ConfigParser emits a final blank line. Keep the provenance hashes valid.
+[ql]/work/music.conf whitespace=-blank-at-eof

@@ -23,12 +23,10 @@ The QUMOND seed is a baryon-only GR calculation on a Λ background.
 The run makes GRAFIC files with a 32 GiB budget. It launches no RAMSES
 evolution and writes no HDF5 snapshots or backups.
 
-Check for PAIRED_QPP_L14_VERIFIED and verify the input, product and
-artifact manifests. Inspect the actual coordinate shift in summary.json.
-The original cell is (244,168,81). Do not reuse the first zoom's translated
-centre. Inspect the parent discrepancy in comparison.json and the displaced
-particle and interpolation support in clearance.json. The 8,650,752
-possible L14 CDM tracers in the inner region are an initial coverage test.
+The [initial conditions](results/peak_qpp_zoom_1790373/) passed in
+20 min 27 s. The translation (−116, −40, +46) moves the original cell
+(244, 168, 81) to (128, 128, 127). All 8,650,752 initial CDM samples in
+the inner region have room for interpolation with five cells to spare.
 The number of particles bound to any future galaxy remains unknown.
 
 Grammar 1790387 depends on successful completion of 1790373. It uses
@@ -38,8 +36,44 @@ target mask under
 The job links the density, velocity and displacement files in place. It
 has a 6 GiB budget for extra fields and diagnostics. QUMOND uses separate
 fields for the refinement level and target selection. The script checks
-each target plane against the ΛCDM selection. No hydro run is scheduled
-at q_PP by this dependency.
+each target plane against the ΛCDM selection. The [fields](results/peak_qpp_fields_1790387/)
+passed in 35 s. The two masks select the same 30,114,000 L14 cells.
+
+## From the initial fields to the first step at q_PP
+
+Grammar 1790451 (e6ccc2b6) reads the original and refined gas fields
+after 1790373. It uses the same 33 parent cells as the first candidate,
+with a nominal comoving radius of 0.78125 Mpc/h about each centre. It
+subtracts the mass-weighted bulk velocity and compares the sum over
+boundary faces with the volume integral of the discrete divergence.
+A positive rate means net inflow in this frame. This is an instantaneous
+diagnostic at z = 99. It cannot show that gas will stay bound.
+The [measurements](results/peak_qpp_flux_1790451/) show inflow in
+both models at both sites. In ΛCDM the specific angular momentum of
+the gas at q_PP fell by 44% between the parent and the zoom. Most of
+this difference already appears on L8. Investigate the initial velocity
+field before interpreting a difference in spin.
+
+The [replay at l_PP](results/peak_qpp_replay_1790423/) tested the
+log readers. Grammar 1790426 (ΛCDM, eight MPI ranks) and 1790427
+(QUMOND, sixteen ranks) depend on 1790387. Both use 4c9a4054 with
+minmod reconstruction. They read L8–L14 fields and target the same
+scale factor, 0.01000222816632185, after one step. The expansion
+histories differ. Matching the scale factor does not match the cosmic age.
+ΛCDM permits refinement to L15. QUMOND stops at L14 and uses comoving
+cloud widths of two L14 cells. The QUMOND executable uses mode 127.
+Compare the tagged mass with the integral of the appropriate input
+density in each model. The ΛCDM mass unit includes CDM.
+
+The runs use `/gpfs/kjhan/RAR_QUMOND/runs/` with subdirectories
+`peak_qpp_first_l_1790426` and `peak_qpp_first_q_1790427`. Each job
+checks the digest of `effective.nml` before launching. The files enable
+cooling, UV heating, metals and stellar and AGN feedback. Dust and
+radiation transport are off. Neither run should produce stars or black
+holes this early. Both start from the initial fields with nstepmax = 1.
+There is one dummy output epoch at a = 1.1, tout = 1e100, and both
+periodic intervals are 10⁹. Each job rejects snapshots and backups.
+The diagnostic budget is 8 GiB per job. About 159 TiB was free.
 
 ## Restart with sequential black hole creation
 
