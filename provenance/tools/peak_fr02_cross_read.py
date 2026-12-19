@@ -68,44 +68,45 @@ def windows(v2):
     yield "sectors45",(s.sum(axis=-1)-.5*(s[...,0]+s[...,-1]))/(2*k)
 
 
-rows, curves = [], {}
-for folder in sorted(Path(".").glob("wide_*")):
-    _, mass, lev = folder.name.split("_")
-    restricted = Path("cross_"+mass+"_"+lev)
-    original = json.loads((folder/"measurement.json").read_text())
-    assert original["ml"]==float(mass) and original["dx_pc"]==64000/2**int(lev)
-    np.testing.assert_array_equal(original["radii_kpc"],r)
-    b,_,h = np.array(original["uniform_kms"])
-    halo = h*h-b*b
-    assert np.all(halo>0)
-    full = sample(folder/"plane.txt",int(lev),False)
-    cut = sample(restricted/"plane.txt",int(lev),True)
-    fw = dict(windows(full))
-    for label, values in windows(cut):
-        orig, reference = measure(fw[label],halo)
-        changed, gap = measure(values,halo)
-        if label in ("median64","median1024"):
-            entry, = [x for x in original["measurements"]
-                      if x["gradient"]=="native" and x["angles"]==int(label[6:])]
-            np.testing.assert_allclose(orig[:,:,0],entry["kms"],rtol=1.e-11)
-            np.testing.assert_allclose(reference[0],entry["gap_dex"],rtol=0,atol=1.e-13)
-        change = gap-reference
-        assert np.isfinite(change).all()
-        k = int(np.argmax(abs(change)))
-        key = f"ml{mass}_L{lev}_{label}"
-        curves[key] = np.array([reference,gap,change])
-        rows.append(dict(ml=mass,pc=original["dx_pc"],window=label,wide_mean_dex=reference.mean(),
-                         cross_mean_dex=gap.mean(),min_cross_dex=gap.min(),max_cross_dex=gap.max(),
-                         max_abs_shift_dex=abs(change[k]),shift_over_wide_median=abs(change[k])/abs(
-                             original["measurements"][0]["gap_dex"]),
-                         shift_over_min_sigma=abs(change[k])/sigma,
-                         sign_flips=np.mean(reference*gap<0),max_shift_angle_deg=k*360/n if len(gap)>1 else "",
-                         max_baryon_kms=abs(changed[0]-orig[0]).max(),
-                         max_qumond_kms=abs(changed[1]-orig[1]).max(),
-                         max_nfw_kms=abs(changed[2]-orig[2]).max()))
-assert len(rows)==6*int(Path("count.txt").read_text())
-with open("windows.csv","x",newline="") as stream:
-    writer=csv.DictWriter(stream,fieldnames=rows[0],lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
-np.savez_compressed("angles.npz",**curves)
+if __name__ == "__main__":
+    rows, curves = [], {}
+    for folder in sorted(Path(".").glob("wide_*")):
+        _, mass, lev = folder.name.split("_")
+        restricted = Path("cross_"+mass+"_"+lev)
+        original = json.loads((folder/"measurement.json").read_text())
+        assert original["ml"]==float(mass) and original["dx_pc"]==64000/2**int(lev)
+        np.testing.assert_array_equal(original["radii_kpc"],r)
+        b,_,h = np.array(original["uniform_kms"])
+        halo = h*h-b*b
+        assert np.all(halo>0)
+        full = sample(folder/"plane.txt",int(lev),False)
+        cut = sample(restricted/"plane.txt",int(lev),True)
+        fw = dict(windows(full))
+        for label, values in windows(cut):
+            orig, reference = measure(fw[label],halo)
+            changed, gap = measure(values,halo)
+            if label in ("median64","median1024"):
+                entry, = [x for x in original["measurements"]
+                          if x["gradient"]=="native" and x["angles"]==int(label[6:])]
+                np.testing.assert_allclose(orig[:,:,0],entry["kms"],rtol=1.e-11)
+                np.testing.assert_allclose(reference[0],entry["gap_dex"],rtol=0,atol=1.e-13)
+            change = gap-reference
+            assert np.isfinite(change).all()
+            k = int(np.argmax(abs(change)))
+            key = f"ml{mass}_L{lev}_{label}"
+            curves[key] = np.array([reference,gap,change])
+            rows.append(dict(ml=mass,pc=original["dx_pc"],window=label,wide_mean_dex=reference.mean(),
+                             cross_mean_dex=gap.mean(),min_cross_dex=gap.min(),max_cross_dex=gap.max(),
+                             max_abs_shift_dex=abs(change[k]),shift_over_wide_median=abs(change[k])/abs(
+                                 original["measurements"][0]["gap_dex"]),
+                             shift_over_min_sigma=abs(change[k])/sigma,
+                             sign_flips=np.mean(reference*gap<0),max_shift_angle_deg=k*360/n if len(gap)>1 else "",
+                             max_baryon_kms=abs(changed[0]-orig[0]).max(),
+                             max_qumond_kms=abs(changed[1]-orig[1]).max(),
+                             max_nfw_kms=abs(changed[2]-orig[2]).max()))
+    assert len(rows)==6*int(Path("count.txt").read_text())
+    with open("windows.csv","x",newline="") as stream:
+        writer=csv.DictWriter(stream,fieldnames=rows[0],lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    np.savez_compressed("angles.npz",**curves)
