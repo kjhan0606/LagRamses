@@ -25,3 +25,25 @@ audit inherits no-birth expectations from the earlier step-160 pilot; a
 failure of those expectations must be examined rather than interpreted as
 necessarily unphysical. This is an early-universe continuation, not a
 formed galaxy, a completed ΛCDM comparison, or a measured RAR.
+
+## Matched ΛCDM continuation
+
+Grammar job 1782492 waits for QUMOND segment 1782466 and calibrated early
+ΛCDM job 1782345. It reads the QUMOND step-160 checkpoint's actual expansion
+factor and starts the calibrated ΛCDM zoom from its original initial
+conditions, stopping at that same factor. The previously validated early
+ΛCDM executable and calibrated gas and CDM fields are reused. Running from
+the initial state avoids assuming that a ΛCDM restart at the early checkpoint
+has already been validated.
+
+The job requests eight MPI ranks, 32 GiB per rank and up to 12 hours; it
+does not request a node count or exclusive access. On start it creates
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_lsegment_1782492/effective.nml`
+with `nrestart=0`, `nstepmax=160`, `noutput=1`, `match_aout=.true.`,
+`aout` set to the QUMOND checkpoint's actual expansion factor, `tout=1e100`,
+and `foutput=fbackup=1e9`. It writes one full snapshot, estimated at 16–22
+GiB, and no backup. The output budget and minimum free-space check are 40 GiB.
+The job audits the prior calibration, checkpoint time, hydro and gravity
+settings, all rank logs, inventories and output snapshot. Its no-birth
+inventory assumptions can fail if a physical birth occurs and must then be
+examined. Completion of either job alone does not establish a matched pair.
