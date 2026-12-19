@@ -1,0 +1,1 @@
+Two synthetic grid blocks. No evolution, ICs, dumps or backup. Budget 1 GiB, free bytes 159439705341952

@@ -1,0 +1,5 @@
+intel/tbb/2022.3
+intel/compiler-rt/2025.3.0
+intel/umf/1.0.2
+intel/compiler/2025.3.0
+intel/mpi/2021.17
