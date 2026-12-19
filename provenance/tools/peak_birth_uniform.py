@@ -33,6 +33,38 @@ def gap(x,y):
     return norm(x-y)/norm(y)
 
 
+def project(x,depth):
+    """Orthogonal volume projection onto one native tree's constant leaf fields."""
+    out=np.empty_like(x)
+    for level in np.unique(depth):
+        n=2**int(level)
+        w=N//n
+        mask=depth==level
+        xyz=np.nonzero(mask)
+        out[:,mask]=restrict(x,n)[(slice(None),)+tuple(ax//w for ax in xyz)]
+    np.testing.assert_allclose(out.mean(axis=(1,2,3)),x.mean(axis=(1,2,3)),atol=1e-16)
+    np.testing.assert_allclose(norm(x)**2,norm(x-out)**2+norm(out)**2,rtol=1e-12)
+    return out
+
+
+def components(native0,native1,u0,u1,d0,d1):
+    # The projected difference splits symmetrically into changes in source
+    # fields at fixed geometry and changes in geometry at fixed source fields.
+    mid=(u0+u1)*.5
+    geometry=project(mid,d0)-project(mid,d1)
+    source=.5*(project(u0-u1,d0)+project(u0-u1,d1))
+    projected=project(u0,d0)-project(u1,d1)
+    np.testing.assert_allclose(geometry+source,projected,rtol=1e-10,atol=1e-16)
+    delta=native0-native1
+    terms=dict(geometry=geometry,source=source,remainder=delta-projected)
+    scale=norm(native1)
+    result={k:dict(relative_norm=norm(t)/scale,
+                   signed_projection=np.vdot(t,delta)/norm(delta)**2)
+            for k,t in terms.items()}
+    np.testing.assert_allclose(sum(t["signed_projection"] for t in result.values()),1.,atol=1e-12,rtol=0)
+    return result
+
+
 def compare(n):
     out=[]
     for i,steps in enumerate(RUNS):
@@ -52,7 +84,7 @@ def compare(n):
         gas=restrict(fields[0],n)
         density=gas+restrict(particles,n)
         native=restrict(fields[2:],n)
-        del particles,depth,fields
+        del particles,fields
         np.testing.assert_allclose(density.mean(),1.00000002424806,rtol=1e-11)
         mpc=3.0856776e24
         unit=a*box/(h0/100)*mpc/(a*a*mpc/(h0*1e5))**2
@@ -65,6 +97,14 @@ def compare(n):
                  max_residual=max(resid,gas_res),native_vs_uniform=gap(native,uniform),
                  omit_stars=gap(gas_field,uniform))
         now=[native,uniform,newton,gas_field]
+        if n==N:
+            averaged=project(uniform,depth)
+            np.testing.assert_allclose(project(native,depth),native,rtol=1e-11,atol=1e-15)
+            row["native_vs_cell_mean"]=gap(native,averaged)
+            row["unresolved_fraction"]=gap(averaged,uniform)
+            if i:
+                row["decomposition"]=components(prev[0],native,prev[1],uniform,old_depth,depth)
+            old_depth=depth
         if i:
             for label,sl in (("box",slice(None)),("centre",slice(n*7//16,n*9//16))):
                 row[label]={}
