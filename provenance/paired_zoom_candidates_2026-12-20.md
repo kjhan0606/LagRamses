@@ -417,3 +417,23 @@ with no backups and 156 TiB free at staging. Each job checks for
 cooling, heating, metals, stellar and AGN feedback. Dust and
 radiation transport remain disabled. Comparing these early fields
 does not establish the existence of matched galaxies.
+
+## Check the mass resolution in the same volume
+
+At l_PP the [common sphere](results/peak_common_volume_1790840/)
+contains 1,103,277 fine CDM particles at z = 98.25. Its comoving
+radius of 378.632 kpc/h is fixed by the volume of one million L14
+cells. The nearest heavier particle and the nearest coarser leaf
+in either model are outside the sphere. This establishes that the
+initial region can sample that many particles. The number bound
+to any eventual galaxy remains unknown.
+
+The mean gas overdensities in that sphere are 0.06730 in ΛCDM and
+0.000738 in QUMOND. These contrasts use the cosmic mean. The
+[shell measurements](results/peak_paired_shells_1790573/) subtract
+the local surroundings and therefore remove a spatially uniform
+overdensity. The [radial velocities](results/peak_radial_velocity_1790829/)
+also subtract the local bulk flow. Neither measurement identifies a
+rotating disc. Grammar 1790843 applies the common sphere to q_PP
+at the same epoch. Jobs 1790844 and 1790845 await the matched
+snapshots near z = 49 at l_PP and q_PP, respectively.

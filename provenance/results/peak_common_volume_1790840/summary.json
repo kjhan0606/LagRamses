@@ -1,0 +1,52 @@
+{
+  "site": "l_PP",
+  "mode": "early",
+  "aexp": 0.01007596192292711,
+  "centre_l14": [
+    8224,
+    8224,
+    8224
+  ],
+  "volume_l14": 1000000,
+  "radius_ckpc_h": 378.63189141809085,
+  "gas": {
+    "q": {
+      "mean_density_mass_msun": 4597173995.641407,
+      "contrast": 0.000737501918910729,
+      "gas_msun": 4600564420.284759,
+      "quadrature_shift": -8.866898101173026e-14,
+      "radius_proper_kpc": 5.653296902850462
+    },
+    "l": {
+      "mean_density_mass_msun": 4597173884.110337,
+      "contrast": 0.06730493353392214,
+      "gas_msun": 4906586366.824266,
+      "quadrature_shift": 1.500305368828947e-08,
+      "radius_proper_kpc": 5.6532969028504745,
+      "gas_fraction": 0.15218687471338904
+    }
+  },
+  "cdm": {
+    "fine_strictly_inside": 27389564,
+    "fits": true,
+    "fixed_inside_clear": true,
+    "fixed_fine_count": 1103277,
+    "fine_particle_msun": 24775.23716188871,
+    "initial_class_counts": [
+      16773993,
+      18376,
+      33322,
+      93585,
+      291780,
+      987033,
+      31772728
+    ],
+    "r_count_ckpc_h": 366.34655339913945,
+    "r_coarse_particle_ckpc_h": 1122.08037378582,
+    "r_coarse_leaf_ckpc_h": 1143.884156910901,
+    "r_clear_ckpc_h": 1122.08037378582,
+    "r_coarse_leaf_l_ckpc_h": 1143.884156910901,
+    "r_coarse_leaf_q_ckpc_h": 1162.2991326823867
+  },
+  "q_limiting_leaf_level": 13
+}
