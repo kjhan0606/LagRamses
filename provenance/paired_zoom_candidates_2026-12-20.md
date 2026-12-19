@@ -811,3 +811,22 @@ small increments from the physical assignment of untracked ejecta
 to the total metal field before using enriched histories in a zoom.
 The origin of the first trace abundance remains unresolved. The
 test produced no black holes and does not test AGN feedback.
+
+## Distinguishing roundoff from an uncertain stellar yield
+
+The [instrumented calculation](results/peak_qmpi_1791797/) reproduced
+the original comparison and the two failed tests. With independent
+[high precision sums](results/peak_qmpi_check_1791798/), the discrepancy
+in the change of x momentum at step 197 fell to 7.33e-40 in code units.
+The H and He changes followed binary64 rounding of the measured gas
+increments. The original criteria remain in the diagnostic record.
+
+The [common yield table](results/peak_wind_inventory_1791805/) explains
+a different effect. At Z = 1e-11, the mass unassigned to individual
+elements dominates the wind metal budget through the first million
+years sampled here. Both gravity models use that convention for
+enriched stars. The absolute contribution depends on the amount of
+mass lost in winds, the local gas mass and the age distribution.
+Measure the response of gas cooling before attributing differences
+in a matched zoom to gravity. These tests do not predict a change
+in the radial acceleration relation.
