@@ -1,0 +1,1 @@
+Analysis only: no simulation, snapshots or backups; small JSON and logs, 2 GiB free-space gate.
