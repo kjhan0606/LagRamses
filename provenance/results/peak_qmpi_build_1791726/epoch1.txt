@@ -1,0 +1,12 @@
+PASS weak contrast and direct compatibility guard    5.763E-11
+PASS weak contrast and direct compatibility guard    5.763E-11
+PASS weak contrast and direct compatibility guard    1.192E-10
+PASS weak contrast and direct compatibility guard    1.192E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
+PASS weak contrast and direct compatibility guard    5.763E-11
+PASS weak contrast and direct compatibility guard    5.763E-11
+PASS weak contrast and direct compatibility guard    1.192E-10
+PASS weak contrast and direct compatibility guard    1.192E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression

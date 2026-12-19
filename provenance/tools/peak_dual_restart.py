@@ -5,7 +5,8 @@ import json
 import h5py
 import numpy as np
 
-dense = sys.argv[1:] == ["--dense-popiii"]
+primordial = sys.argv[1:] == ["--primordial-mpi"]
+dense = primordial or sys.argv[1:] == ["--dense-popiii"]
 
 def read(run,step):
     return h5py.File(f"{run}/output_{step:05}/data_{step:05}.h5")
@@ -19,7 +20,7 @@ def check(s,step):
     assert attr(h,"qumond_birth_level")== (7 if dense else 5)
     if dense:
         assert attr(h,"rar_early_gas_level")==7 and attr(h,"rar_early_gas_cut")==.5
-        assert attr(h,"qumond_particle_cloud_width")==attr(h,"qumond_sink_cloud_width")==1/64
+        assert attr(h,"qumond_particle_cloud_width")==attr(h,"qumond_sink_cloud_width")== (1/32 if primordial else 1/64)
         assert attr(s["particles"],"stellar_source_model_enabled")==1
     assert attr(h,"nstep_coarse")==step and attr(h,"qumond_source_generation")==step
     nsink=attr(s["sinks"],"nsink")
@@ -46,23 +47,30 @@ def error(a,b):
 
 control = sys.argv[1] if len(sys.argv)==2 and not dense else "resume"
 with read("continuous",1) as c,read("continuous",2) as a,read(control,2) as b:
-    half = 80 if dense else 4
-    results=[check(s,k) for s,k in ((c,half),(a,2*half),(b,2*half))]
+    split, end = (192,200) if primordial else ((80,160) if dense else (4,8))
+    epochs = ((c,split),(a,end),(b,end))
+    results=[check(s,k) for s,k in epochs]
     if dense:
         import hashlib
-        for s, step in ((c,half),(a,2*half),(b,2*half)):
+        for s, step in epochs:
             assert attr(s["header"],"qumond_previous_step")==step-1
         for key in ("aexp_old","epot_tot_old","epot_tot_int","const","mass_tot_0"):
             left, right = (attr(s["header"],key) for s in (a,b))
             assert np.isfinite([left,right]).all() and left==right, (key,left,right)
         for s in (c,a,b):
             record=s["particles/stellar_source_model_values"][:]
+            if primordial:
+                assert attr(s["header"],"ncpu")==4 and attr(s["header"],"qumond_sync_schema")==2
+                np.testing.assert_array_equal(record[-2:],[15.,1.])
+                record=record[:-2]
             assert hashlib.sha256(record.astype("<f8").tobytes()).hexdigest()==json.loads(
                 Path("sources.json").read_text())["l"]["digest"]
     else:
         assert results[1]["sink"]>results[0]["sink"]
     for key in ("time","aexp","qumond_proper_time"):
         np.testing.assert_allclose(attr(a["header"],key),attr(b["header"],key),rtol=1e-12)
+    if primordial:
+        assert attr(a["header"],"nstep")==attr(b["header"],"nstep")
     for cat in ("hydro","gravity","amr"):
         assert set(a[cat])==set(b[cat])
     errors={}
