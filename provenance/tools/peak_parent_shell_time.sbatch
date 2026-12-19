@@ -33,7 +33,7 @@ for b in q l;do
         (cd "$b$level"; grep -Eq '_VERIFIED$' COMPLETE; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
     done
     (cd "$b"coarse; sha256sum ic8/ic_*) > "$b.init"
-    (cd "$b"fine; sha256sum --strict --status -c "../$b.init")
+    (cd "$b"fine; sha256sum --strict --status -c "$out/$b.init")
 done
 for name in peak_parent_shell_time peak_parent_shells peak_reference_aperture_evolution g434_matched_density lcdm_g434_mode_pairs rar_zoom_source \
     analyze_qumond_spherical_reference lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
@@ -43,7 +43,7 @@ for item in peak_reference_zoom_1781057/pilot.tsv peak_zoom_sites_1774962/catalo
     git -C "$repo" show "$rev:provenance/results/$item" > "${item##*/}"
 done
 readlink -f {q,l}{coarse,fine} > parents.txt
-sha256sum revision.txt job.sbatch *.tsv pilots.csv *.py parents.txt {q,l}{coarse,fine}/{inputs.sha256,artifacts.sha256,summary.json} > inputs.sha256
+sha256sum revision.txt job.sbatch *.tsv *.init pilots.csv *.py parents.txt {q,l}{coarse,fine}/{inputs.sha256,artifacts.sha256,summary.json} > inputs.sha256
 export MPLCONFIGDIR=$PWD/mpl
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_parent_shell_time.py
