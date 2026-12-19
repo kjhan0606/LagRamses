@@ -14,8 +14,9 @@ def log(path):
 
 ref=log('reference.log')
 new=log('rank_0.log')
-assert sys.argv[1:] in ([], ['--sequential-cloud'], ['--native-cloud'])
-mode=127 if sys.argv[1:] else 63
+assert sys.argv[1:] in ([], ['--sequential-cloud'], ['--native-cloud'], ['--newtonian'])
+newton=sys.argv[1:]==['--newtonian']
+mode=127 if sys.argv[1:] and not newton else 63
 native=sys.argv[1:]==['--native-cloud']
 if mode == 127 and not native:
     receipt=Path('verified_empty_cloud.txt').read_text().split()
@@ -37,6 +38,10 @@ with h5py.File('output_00001/data_00001.h5') as h:
     def attr(k):
         return np.asarray(h['header'].attrs[k]).item()
     assert attr('qumond_source_mode')==mode and attr('qumond_birth_level')==14
+    if newton:
+        assert attr('qumond_force_enabled')==0 and attr('qumond_previous_step')==7
+        assert attr('qumond_sync_schema')==2 and attr('ncpu')==16
+        np.testing.assert_allclose(attr('aexp'),.01007596192292711,atol=0,rtol=1e-11)
     if native:
         for key in ('schema','units','kernel'):
             assert attr('qumond_cloud_'+key)==1
@@ -59,6 +64,10 @@ np.testing.assert_allclose(a,b,rtol=1e-10,atol=1e-13)
 np.testing.assert_allclose(b[0,1:4],[clock[0,1],clock[0,1]+.0425,.0425],rtol=0,atol=1e-11)
 p=records(new,'RAR_QUMOND_PUBLICATION_V1',10)
 q=records(ref,'RAR_QUMOND_PUBLICATION_V1',10)
+if newton:
+    for text,fields in ((ref,q),(new,p)):
+        assert re.search(r'RAR_COMPOSITE_MODEL_V1\s+F\s+0\b',text)
+        assert np.all(fields[:,4]==0) and np.all(fields[:,9]>0)
 assert len(p)>=3 and np.isfinite(p).all() and (p[:,0]==8).all()
 assert abs(p[:,5:7]).max()<=1e-9 and abs(p[:,7]).max()<=1e-12
 np.testing.assert_allclose(p[[0,-1],1],b[0,1:3],rtol=0,atol=1e-11)
