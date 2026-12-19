@@ -32,6 +32,20 @@ stage(){
 stage q13 peak_cut13_series_1778153 "CUT13_SERIES_VERIFIED q"
 stage n13 peak_cut13_series_1778154 "CUT13_SERIES_VERIFIED n"
 case "$mode" in
+growth|late)
+stage qlong peak_cut13_series_1778781 "CUT13_EXTENDED_VERIFIED q"
+stage nlong peak_cut13_series_1778798 "CUT13_EXTENDED_VERIFIED n"
+if [[ $mode == late ]];then
+    stage qfine peak_dual_segment_1777535 DUAL_L14_SEGMENT_VERIFIED
+    stage nfine peak_dual_newton_1778799 DUAL_NEWTON_EXTENDED_VERIFIED
+fi
+for m in n13 qlong nlong qfine nfine;do
+    if [[ -d $m ]];then
+        cmp <(grep -E '  ic[0-9]' q13/inputs.sha256) <(grep -E '  ic[0-9]' "$m/inputs.sha256"|grep -v '  ic14/')
+    fi
+done
+git -C "$repo" show "$rev:provenance/results/peak_power_convergence_1782829/summary.json" >reference.json
+;;
 space)
 stage q14 peak_dual_series_1776625 DUAL_SERIES_VERIFIED
 stage n14 peak_dual_newton_1777551 DUAL_NEWTON_VERIFIED

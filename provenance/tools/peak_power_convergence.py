@@ -34,33 +34,44 @@ def ratio(x,y):
 
 control()
 mode = sys.argv[1]
-assert mode in ("space","time")
+assert mode in ("space","time","growth","late")
 reference = json.loads(Path("reference.json").read_text())
 series = {"13":(13,8),"14":(14,8)} if mode=="space" else {"13":(13,8),"half":(13,16)}
+if mode == "growth":
+    series = {"13":(13,8),"long":(13,160)}
+elif mode == "late":
+    series = {"long":(13,160),"fine":(14,160)}
+base, other = series
+epochs = {}
 result = {}
 for tag,(level,step) in series.items():
     for model in "qn":
-        cube,epoch,dx = fields(model,1,step,level,model+tag)
-        np.testing.assert_allclose(epoch,.01007596192292711,rtol=1e-10,atol=0)
-        if tag=="13" and model=="q":
+        cube,epoch,dx = fields(model,2 if model+tag=="qfine" else 1,step,level,model+tag)
+        np.testing.assert_allclose(epoch,.0116998777905789 if step==160 else .01007596192292711,rtol=1e-10,atol=0)
+        epochs[tag] = epoch
+        if tag==base and model=="q":
             scale = dx
-        np.testing.assert_allclose(dx*2**(level-13),scale,rtol=1e-10,atol=0)
-        if level==14:
+        np.testing.assert_allclose(dx*2**(level-13),scale*epoch/epochs[base],rtol=1e-10,atol=0)
+        if level==14 and mode=="space":
             for width in (4,8,16,32,64,128):
                 stats = measure(cube,width)
                 for key,value in reference["branches"][model][str(width)].items():
                     np.testing.assert_allclose(stats[key],value,rtol=1e-10,atol=0)
+        if level==14:
             cube = restrict(cube)
         for w in (4,8,16,32,64):
             result.setdefault(w,{}).setdefault(tag,{})[model] = components(measure(cube,w))
         del cube
-other = "14" if mode=="space" else "half"
+
 for w,row in result.items():
-    row["change"] = {m:ratio(row[other][m],row["13"][m]) for m in "qn"}
+    if mode=="growth":
+        for m in "qn":
+            np.testing.assert_allclose(row[base][m],reference["width_in_L13_cells"][str(w)][base][m],rtol=1e-10,atol=0)
+    row["change"] = {m:ratio(row[other][m],row[base][m]) for m in "qn"}
     for tag in series:
         branch = row[tag]
         branch["q_over_n"] = ratio(branch["q"],branch["n"])
         for m in "qn":
             branch[m] = branch[m].tolist()
-print(json.dumps(dict(mode=mode,cell_kpc=scale,fields=["v_m_s","g_m_s2","cosine","power_W_kg"],
-                      change=f"{other}/13",width_in_L13_cells=result),allow_nan=False,indent=2))
+print(json.dumps(dict(mode=mode,base_cell_kpc=scale,epochs=epochs,fields=["v_m_s","g_m_s2","cosine","power_W_kg"],
+                      change=f"{other}/{base}",width_in_L13_cells=result),allow_nan=False,indent=2))
