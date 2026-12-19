@@ -1,6 +1,6 @@
 # Matched early zoom field comparison
 
-The calibrated QUMOND and ΛCDM zooms 1782466 and 1782492 are scheduled at
+The calibrated QUMOND and ΛCDM zooms 1782728 and 1782492 are scheduled at
 the same expansion factor, not necessarily at the same cosmic proper time.
 The initial phases and primordial amplitude are paired; background expansion,
 transfer functions and the presence of CDM differ. Their first matched
@@ -15,7 +15,8 @@ read existing snapshots and wrote only small diagnostic files. It completed
 successfully in 2 minutes 41 seconds; see the [compact result](results/peak_calibrated_segment_compare_pilot_1782544/README.md).
 
 Grammar job 1782551 waits for both 1782544 and the calibrated ΛCDM job
-1782492, which itself waits for the QUMOND segment. It reads QUMOND
+1782492, which itself waits for QUMOND segment 1782728. The QUMOND output
+is published at the former 1782466 path only after its validation. It reads QUMOND
 `output_00002` and ΛCDM `output_00001`; verifies the actual recorded expansion
 factor, snapshot units and input hashes; and evaluates physical acceleration
 and peculiar velocity increments across common L14 leaf-cell segments. It

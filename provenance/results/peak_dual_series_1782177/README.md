@@ -19,9 +19,14 @@ A snapshot checksum alone cannot demonstrate reproducibility after restart.
 
 ## Continuation
 
-Jobs 1782448 and 1782433 check restart and MPI behavior before 1782466
-advances to step 160. The subsequent Grammar job 1782680 depends on
-successful completion of 1782466 and uses revision 91845fdc. Its staged
+Job 1782433 failed before the MPI physics comparison because its fixed
+per-rank grid capacity was too small. Replacement 1782719 checks MPI
+behavior with the reference per-rank capacity. Jobs 1782448 and 1782719
+must succeed before replacement segment 1782728 advances to step 160.
+After validation 1782728 publishes its result at the unused former 1782466
+path for pinned consumers, with its actual job ID in `origin.txt`.
+The subsequent Grammar job 1782680 depends on successful completion of
+1782728 and uses revision 91845fdc. Its staged
 /gpfs/kjhan/RAR_QUMOND/runs/peak_q320_1782680/effective.nml had SHA-256
 7fb66d9478e6a29ddb374ab032caf52ef184a7ce95bd48ec7e2e8a82fb93c7ea.
 The runner compares it to the preceding deck with only nrestart=2,

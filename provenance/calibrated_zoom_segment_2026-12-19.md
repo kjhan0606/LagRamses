@@ -1,7 +1,10 @@
 # Calibrated QUMOND zoom continuation
 
-Grammar job 1782466 waits for both the checkpoint restart comparison 1782448
-and the shared-node QUMOND first-step comparison 1782433. It then resumes
+Grammar job 1782728 replaces pending job 1782466 and waits for both the
+checkpoint restart comparison 1782448 and replacement shared-node QUMOND
+first-step comparison 1782719. The original MPI check 1782433 failed its
+fixed grid-capacity check. The replacement restores the reference's per-rank
+capacity; its scientific comparison is still pending. The new segment resumes
 the calibrated, matched-phase QUMOND hydro zoom at step eight and advances
 to step 161. The saved scientific checkpoint is at step 160. The earlier
 un-calibrated pilot reached step 122 in about nine hours on 16 CPU ranks;
@@ -10,7 +13,7 @@ this is a scheduling reference, not a guaranteed completion time.
 The request uses 16 MPI ranks, 20 GiB per rank and a 22-hour wall limit,
 without explicit node-count or exclusive-node directives. The effective
 namelist is generated at
-`/gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_segment_1782466/effective.nml`
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_segment_1782728/effective.nml`
 after its prerequisite checks. It sets `nrestart=1`, `nstepmax=161`,
 `noutput=1`, `aout=1.1`, `tout=1e100`, `foutput=160` and `fbackup=1e9`.
 It links the existing step-eight checkpoint and writes one new step-160
@@ -28,8 +31,11 @@ formed galaxy, a completed ΛCDM comparison, or a measured RAR.
 
 ## Matched ΛCDM continuation
 
-Grammar job 1782492 waits for QUMOND segment 1782466 and calibrated early
-ΛCDM job 1782345. It reads the QUMOND step-160 checkpoint's actual expansion
+Grammar job 1782492 waits for replacement QUMOND segment 1782728 and calibrated
+early ΛCDM job 1782345. After successful validation, 1782728 publishes its
+output under the unused former 1782466 path as a symbolic link for previously
+pinned consumers; `origin.txt` records the actual job. The ΛCDM job reads the
+QUMOND step-160 checkpoint's actual expansion
 factor and starts the calibrated ΛCDM zoom from its original initial
 conditions, stopping at that same factor. The previously validated early
 ΛCDM executable and calibrated gas and CDM fields are reused. Running from
