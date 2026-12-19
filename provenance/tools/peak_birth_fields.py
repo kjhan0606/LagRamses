@@ -34,7 +34,9 @@ def load(mode, steps):
         assert attr("qumond_source_mode")==127 and attr("qumond_birth_level")==7
         assert attr("nstep_coarse")==steps==attr("qumond_source_generation")
         assert attr("qumond_force_enabled")==1
-        for key in ("qumond_particle_width","qumond_sink_width"):
+        for key in ("qumond_cloud_schema","qumond_cloud_kernel","qumond_cloud_units"):
+            assert attr(key)==1
+        for key in ("qumond_particle_cloud_width","qumond_sink_cloud_width"):
             assert attr(key)==1/64
         epoch=[attr(k) for k in ("aexp","time","qumond_proper_time","boxlen_ini","h0","omega_m","omega_b")]
         np.testing.assert_allclose(epoch[0],report["a"][-1],rtol=1e-12)
