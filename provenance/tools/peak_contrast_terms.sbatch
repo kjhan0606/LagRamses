@@ -18,7 +18,9 @@ rev=$1
 site=$2
 mode=$3
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_contrast_terms.sbatch")
-out=$base/analysis/peak_contrast_terms_$SLURM_JOB_ID
+analysis=${4:-peak_contrast_terms}
+[[ $analysis == peak_contrast_terms || $analysis == peak_mass_history ]]
+out=$base/analysis/${analysis}_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
 trap 'touch FAILED' ERR
 test "$(df -B1 --output=avail .|tail -1)" -gt 134217728
@@ -88,11 +90,35 @@ for dir in "$start" "$site/l" "$site/n";do
     (cd "$dir";grep '  ic14/ic_deltab$' inputs.sha256|sha256sum --strict --status -c -)
     sha256sum "$dir/ic14/ic_deltab" >>inputs.sha256
 done
-git -C "$repo" show "$rev:provenance/results/$ref/summary.json" >reference.json
+if [[ $analysis == peak_mass_history ]];then
+    [[ $mode == early || $mode == late ]]
+    if [[ $site == l_PP ]];then id=1790840;else id=1790843;fi
+    volume=$base/analysis/peak_common_volume_$id
+    (cd "$volume"; grep -Fxq "COMMON_VOLUME_VERIFIED $site early" COMPLETE
+     grep -Fxq a1dfaf36afae97eb7a7e31f3b2e9c4ab9f72b378 revision.txt
+     sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+    if [[ $mode == early ]];then
+        test "$volume/q" -ef "$site/q"
+        test "$volume/run" -ef "$site/l"
+        grep -Fxq ' use_mond=.true.' "$site/q/effective.nml"
+        sed 's/^ use_mond=\.true\.$/ use_mond=.false./' "$site/q/effective.nml" | cmp - "$site/n/effective.nml"
+    fi
+    cp "$volume/summary.json" reference.json
+    echo "volume $id" >>sources.txt
+    for name in peak_mass_history peak_common_volume peak_zoom_clear_radius ramses_snapshot_units;do
+        git -C "$repo" show "$rev:provenance/tools/$name.py" >"$name.py"
+    done
+else
+    git -C "$repo" show "$rev:provenance/results/$ref/summary.json" >reference.json
+fi
 sha256sum *.py "$site/summary.json" reference.json sources.txt revision.txt job.sbatch >>inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
-/home/kjhan/miniconda3/bin/python -sB peak_contrast_terms.py "$site" "$mode" >summary.json
+/home/kjhan/miniconda3/bin/python -sB "$analysis.py" "$site" "$mode" >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 sources.txt revision.txt job.sbatch summary.json >artifacts.sha256
-echo "CONTRAST_TERMS_VERIFIED $site $mode" >COMPLETE
+if [[ $analysis == peak_mass_history ]];then
+    echo "MASS_HISTORY_VERIFIED $site $mode" >COMPLETE
+else
+    echo "CONTRAST_TERMS_VERIFIED $site $mode" >COMPLETE
+fi
