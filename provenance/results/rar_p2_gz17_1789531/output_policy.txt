@@ -1,0 +1,3 @@
+Seventeen priority centres; one main-survey g and z optical image and matching mask per band.
+No velocity or spectral data; no simulation snapshots or backups. Images remain in this analysis directory.
+Per-file budget 8 MiB, total 192 MiB, free_bytes=175036811968512.

@@ -1,0 +1,1 @@
+S4G photometry, integrated H I intensity and channel counts only. No velocities, simulation snapshots or backups.

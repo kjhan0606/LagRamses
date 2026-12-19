@@ -1,0 +1,1 @@
+SkyMapper imagery, XSC, integrated intensity and channel counts. No spectra, velocity data, simulation dumps or backups.

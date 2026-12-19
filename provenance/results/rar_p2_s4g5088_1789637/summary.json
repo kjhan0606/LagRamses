@@ -1,0 +1,18 @@
+{
+  "geometry": {
+    "variant": "s4g_P3",
+    "east_arcsec": 6.931445121765137,
+    "north_arcsec": 6.656374454498291,
+    "pa_deg": 1.3915209999999802,
+    "inclination_deg": 66.01341775931714
+  },
+  "axis_ratio": 0.44570200000000004,
+  "pixel_arcsec": 0.7499999999999934,
+  "p3_cat_offset_arcsec": 0.0010634037505409459,
+  "p3_hi_offset_arcsec": 9.610008239746094,
+  "p3_profile_last_arcsec": 124.0,
+  "minimum_available_fraction": 0.914887698767975,
+  "supported": 1,
+  "minimum_diameter_beams": 25.572152336613698,
+  "scope": "Fixed IRAC1 geometry. Coverage is not a detection. Raw pixel values have no sky correction here."
+}

@@ -1,0 +1,959 @@
+{
+  "selection": "One 90s-or-longer main-survey exposure with minimum positive metadata FWHM per target and band",
+  "results": [
+    {
+      "name": "WALLABY J094524-480828",
+      "band": "g",
+      "image_id": "20191106165512-15",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20191106165512-15&format=fits&pos=146.352127,-48.142078&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.756700038909912,
+      "shape": [
+        726,
+        727
+      ],
+      "masked_fraction": 0.006239082080022433,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.4198488251499,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate1_g_image.fits",
+        "bytes": 1071360,
+        "sha256": "7eafa30844dbeb84c45b19051671d223bb296f30a3ffedd65f8ee51437e3c446"
+      },
+      "mask": {
+        "file": "images/candidate1_g_mask.fits",
+        "bytes": 535680,
+        "sha256": "ccc35e11f64d817d5ff3c834328c23812ab315c362697085814abce1ddd45685"
+      }
+    },
+    {
+      "name": "WALLABY J094524-480828",
+      "band": "z",
+      "image_id": "20191214173548-11",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20191214173548-11&format=fits&pos=146.352127,-48.142078&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.462939977645874,
+      "shape": [
+        725,
+        726
+      ],
+      "masked_fraction": 0.0006649567778094424,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.3215034037894,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate1_z_image.fits",
+        "bytes": 1068480,
+        "sha256": "f4d7f21c9a94cd4ce0ca9c4c7a052a31a2b5a0408c96666e6b4fc8c32bc04fd8"
+      },
+      "mask": {
+        "file": "images/candidate1_z_mask.fits",
+        "bytes": 532800,
+        "sha256": "6af3f27ca7cad7d6fff2026ade16f7ab9c206ff28481ae02673081b55388aef1"
+      }
+    },
+    {
+      "name": "WALLABY J094924-454230",
+      "band": "g",
+      "image_id": "20190507112454-01",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20190507112454-01&format=fits&pos=147.354709,-45.710711&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 3.0950698852539062,
+      "shape": [
+        726,
+        728
+      ],
+      "masked_fraction": 0.02555966760512215,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.0525007890082,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate2_g_image.fits",
+        "bytes": 1074240,
+        "sha256": "2a1c6af3b171c1eadcfb8569176058f248a25301071bed754ffdb2e6c8bc02c2"
+      },
+      "mask": {
+        "file": "images/candidate2_g_mask.fits",
+        "bytes": 535680,
+        "sha256": "42ae271696fb935d47b1b9b94db79f1ded4e2c2efd3668e6675e4cfaae420542"
+      }
+    },
+    {
+      "name": "WALLABY J094924-454230",
+      "band": "z",
+      "image_id": "20161221154121-15",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20161221154121-15&format=fits&pos=147.354709,-45.710711&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.9555699825286865,
+      "shape": [
+        726,
+        727
+      ],
+      "masked_fraction": 0.0018946498876472617,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.2889669028844,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate2_z_image.fits",
+        "bytes": 1071360,
+        "sha256": "18a706216e01ad95fb35ee804a11ec6384c9d4eb4a37b052f25e1971fe52ada7"
+      },
+      "mask": {
+        "file": "images/candidate2_z_mask.fits",
+        "bytes": 535680,
+        "sha256": "b94c5dab87b9df807f3b79c247ec6d8215d16c0e7ac3927d75df2ecf92dbe1bf"
+      }
+    },
+    {
+      "name": "WALLABY J094944-471059",
+      "band": "g",
+      "image_id": "20190509093110-32",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20190509093110-32&format=fits&pos=147.431679,-47.18298&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.184459924697876,
+      "shape": [
+        727,
+        726
+      ],
+      "masked_fraction": 0.0011746829303413023,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.0762065718678,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate3_g_image.fits",
+        "bytes": 1071360,
+        "sha256": "5368719d581f0af4dd8487b7ae127e339a967d64fb912c31b91847c94672f49a"
+      },
+      "mask": {
+        "file": "images/candidate3_g_mask.fits",
+        "bytes": 535680,
+        "sha256": "df552f11819ed0d0ca76b00ff29859be5767f04856664a30ca3441318ea59796"
+      }
+    },
+    {
+      "name": "WALLABY J094944-471059",
+      "band": "z",
+      "image_id": "20190509094110-32",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20190509094110-32&format=fits&pos=147.431679,-47.18298&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.796339988708496,
+      "shape": [
+        727,
+        726
+      ],
+      "masked_fraction": 0.0002614616844953221,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.3561336892453,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate3_z_image.fits",
+        "bytes": 1071360,
+        "sha256": "86b32996084e57a5f616badfd37d4db9a4d5ca5b5e738e3e757babdcea821d49"
+      },
+      "mask": {
+        "file": "images/candidate3_z_mask.fits",
+        "bytes": 535680,
+        "sha256": "77e952c0e0dcc96daa9b46a9f1770cfb44ea4a48a7335804c10d32292e121376"
+      }
+    },
+    {
+      "name": "WALLABY J100123-434533",
+      "band": "g",
+      "image_id": "20151212162004-03",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20151212162004-03&format=fits&pos=150.348596,-43.759921&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 3.4533400535583496,
+      "shape": [
+        725,
+        725
+      ],
+      "masked_fraction": 0.0076956004756242565,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.0091093055238,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate4_g_image.fits",
+        "bytes": 1068480,
+        "sha256": "d203ece9460cebbaa31a8be5b96c3e8a8b9945bbd66d77bce47e4c1f7c7cbca6"
+      },
+      "mask": {
+        "file": "images/candidate4_g_mask.fits",
+        "bytes": 532800,
+        "sha256": "3b62fb4cfa2cd3a0e6d146b043a441019c06dafb10bb725e481aa7de802a2a26"
+      }
+    },
+    {
+      "name": "WALLABY J100123-434533",
+      "band": "z",
+      "image_id": "20170308105009-03",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20170308105009-03&format=fits&pos=150.348596,-43.759921&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.214319944381714,
+      "shape": [
+        725,
+        725
+      ],
+      "masked_fraction": 0.005317479191438763,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.1569474624732,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate4_z_image.fits",
+        "bytes": 1068480,
+        "sha256": "a8175e51c070cd3d3595e40e68717c98a102ff6ce0b43c01560553ad5ed6031e"
+      },
+      "mask": {
+        "file": "images/candidate4_z_mask.fits",
+        "bytes": 532800,
+        "sha256": "ee2b704b1c3304f4d7926a03bbd31666f919a9c4ef838d06e22998c5200d107f"
+      }
+    },
+    {
+      "name": "WALLABY J100509-444852",
+      "band": "g",
+      "image_id": "20151217170323-24",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20151217170323-24&format=fits&pos=151.291475,-44.814399&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.473069906234741,
+      "shape": [
+        727,
+        727
+      ],
+      "masked_fraction": 0.007991992870779088,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.05767646438,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate5_g_image.fits",
+        "bytes": 1074240,
+        "sha256": "8a62271e96c22a416dd441d0ea7cc33f6280da0e45bc3c04a09f00f0e49dfb74"
+      },
+      "mask": {
+        "file": "images/candidate5_g_mask.fits",
+        "bytes": 535680,
+        "sha256": "fc6da905965d87a051fb9bf9c45d3c692dcde93e2a4b6e750672e115c705d4a6"
+      }
+    },
+    {
+      "name": "WALLABY J100509-444852",
+      "band": "z",
+      "image_id": "20151127172620-24",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20151127172620-24&format=fits&pos=151.291475,-44.814399&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.234220027923584,
+      "shape": [
+        727,
+        727
+      ],
+      "masked_fraction": 0.001475794138070002,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.3040407277224,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate5_z_image.fits",
+        "bytes": 1074240,
+        "sha256": "d37d4a148753eb074b1a3445b6c398dee45ac73136c3d4edf236f92c41057038"
+      },
+      "mask": {
+        "file": "images/candidate5_z_mask.fits",
+        "bytes": 535680,
+        "sha256": "7cc4398099266daba6e69510adb521b5f31a69ec6f88802cb344743d88f688b0"
+      }
+    },
+    {
+      "name": "WALLABY J100550-441338",
+      "band": "g",
+      "image_id": "20170222134757-12",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20170222134757-12&format=fits&pos=151.457106,-44.227753&size=0.15,0.15",
+      "width_deg": 0.15,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.895859956741333,
+      "shape": [
+        1090,
+        1089
+      ],
+      "masked_fraction": 0.007078289146679472,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.9312950204517,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate6_g_image.fits",
+        "bytes": 2390400,
+        "sha256": "584d7cb8790871587b804747c00de52ac2c51f8bbf3a5c3dc277135dd3526ddf"
+      },
+      "mask": {
+        "file": "images/candidate6_g_mask.fits",
+        "bytes": 1195200,
+        "sha256": "5cbb40ac1ac407488696774cd67d4646473142366da4ea47a13326cbd46cdc40"
+      }
+    },
+    {
+      "name": "WALLABY J100550-441338",
+      "band": "z",
+      "image_id": "20170222135800-12",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20170222135800-12&format=fits&pos=151.457106,-44.227753&size=0.15,0.15",
+      "width_deg": 0.15,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.6321300268173218,
+      "shape": [
+        1090,
+        1090
+      ],
+      "masked_fraction": 0.006278932749768538,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.1508047151423,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate6_z_image.fits",
+        "bytes": 2393280,
+        "sha256": "40b6d453a7c7da6f19e79030b680f39c395dc97c4aa7226d34fefa666680adac"
+      },
+      "mask": {
+        "file": "images/candidate6_z_mask.fits",
+        "bytes": 1195200,
+        "sha256": "44afb9ee035ac423591b4258d48725253ed8f615799ffee586896ce160758c04"
+      }
+    },
+    {
+      "name": "WALLABY J100916-431959",
+      "band": "g",
+      "image_id": "20151229145921-05",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20151229145921-05&format=fits&pos=152.319619,-43.332253&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 3.189620018005371,
+      "shape": [
+        725,
+        726
+      ],
+      "masked_fraction": 0.0017953833000854944,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.0503510169778,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate7_g_image.fits",
+        "bytes": 1068480,
+        "sha256": "5ed049e7b0de5d9feef891a730a47b06f30450f22d4aa5852bfc755d281e8c51"
+      },
+      "mask": {
+        "file": "images/candidate7_g_mask.fits",
+        "bytes": 532800,
+        "sha256": "395a83bec70ab30e9015d928420ce758da52bfbb67f77c40eb0eb1a5a55391be"
+      }
+    },
+    {
+      "name": "WALLABY J100916-431959",
+      "band": "z",
+      "image_id": "20151127173822-05",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20151127173822-05&format=fits&pos=152.319619,-43.332253&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.298909902572632,
+      "shape": [
+        725,
+        726
+      ],
+      "masked_fraction": 0.002564833285836421,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.3206044002776,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate7_z_image.fits",
+        "bytes": 1068480,
+        "sha256": "293af234cedb3006a9fe5fcb57c00eba17c9b03d2b9c6da4036feb41e9bf86b4"
+      },
+      "mask": {
+        "file": "images/candidate7_z_mask.fits",
+        "bytes": 532800,
+        "sha256": "2a2b703c8a23b4527268b00643e44f93bc2572dfae065f40957f20b6ad740eec"
+      }
+    },
+    {
+      "name": "WALLABY J101232-451408",
+      "band": "g",
+      "image_id": "20170223141507-21",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20170223141507-21&format=fits&pos=153.135502,-45.235543&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.9655200242996216,
+      "shape": [
+        725,
+        725
+      ],
+      "masked_fraction": 0.0005707491082045184,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.9247198446432,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate8_g_image.fits",
+        "bytes": 1068480,
+        "sha256": "a2d0f9928cd95e9a90df17a8003e1d065b841c9d99ee8f7578110f4f7f40cd0d"
+      },
+      "mask": {
+        "file": "images/candidate8_g_mask.fits",
+        "bytes": 532800,
+        "sha256": "604416b4407424226453f087eb45c37f2ee61f6d0ad769f8bf7780a35034a634"
+      }
+    },
+    {
+      "name": "WALLABY J101232-451408",
+      "band": "z",
+      "image_id": "20170223142509-21",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20170223142509-21&format=fits&pos=153.135502,-45.235543&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.8660000562667847,
+      "shape": [
+        725,
+        725
+      ],
+      "masked_fraction": 9.702734839476813e-05,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.1404814861919,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate8_z_image.fits",
+        "bytes": 1068480,
+        "sha256": "d110a21d8bbe03c2a9c5f9c7b25ad211b612154ee2062fd62be8034aefac30f6"
+      },
+      "mask": {
+        "file": "images/candidate8_z_mask.fits",
+        "bytes": 532800,
+        "sha256": "93df4449d6e0c90c780eb36575913b659c5bc4f4b02c97f65cce20e218575b7d"
+      }
+    },
+    {
+      "name": "WALLABY J100508-445144",
+      "band": "g",
+      "image_id": "20151216162003-24",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20151216162003-24&format=fits&pos=151.286987,-44.862884&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.701970100402832,
+      "shape": [
+        727,
+        727
+      ],
+      "masked_fraction": 0.00916695204993482,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.0227672143207,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate9_g_image.fits",
+        "bytes": 1074240,
+        "sha256": "944c2f600338582250efd41e13199f41d719598b2bee4ba89c7096034de6a9d3"
+      },
+      "mask": {
+        "file": "images/candidate9_g_mask.fits",
+        "bytes": 535680,
+        "sha256": "da22aa7e5fdce69fc3cf314495fdf01bffe9f1c63968174eaa20cb12ebf86326"
+      }
+    },
+    {
+      "name": "WALLABY J100508-445144",
+      "band": "z",
+      "image_id": "20151216163009-24",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20151216163009-24&format=fits&pos=151.286987,-44.862884&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.48799991607666,
+      "shape": [
+        727,
+        727
+      ],
+      "masked_fraction": 0.007229499232776253,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.2863048545238,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate9_z_image.fits",
+        "bytes": 1074240,
+        "sha256": "52c57c2a4e96998ac1b5fd1091c6e11ba12ef12f572701ef3ddbd44375b0d5cf"
+      },
+      "mask": {
+        "file": "images/candidate9_z_mask.fits",
+        "bytes": 535680,
+        "sha256": "3b4cc885c53849e898c3b7c44673aeb08d37df9e449a6ada1f1c72e70a5fc297"
+      }
+    },
+    {
+      "name": "WALLABY J130213-145817",
+      "band": "g",
+      "image_id": "20180714084447-31",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20180714084447-31&format=fits&pos=195.555745,-14.971833&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.413360118865967,
+      "shape": [
+        725,
+        725
+      ],
+      "masked_fraction": 0.00033864447086801426,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.0678793103448,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate10_g_image.fits",
+        "bytes": 1068480,
+        "sha256": "bf7ff6665aaba4d38be17c4ef4a43ea18383d793a945d139b7d59f450adb4e59"
+      },
+      "mask": {
+        "file": "images/candidate10_g_mask.fits",
+        "bytes": 532800,
+        "sha256": "70921a5b806f4ac4f0e6b245446abd07bbf07c165733e0be2eccb19d1650c168"
+      }
+    },
+    {
+      "name": "WALLABY J130213-145817",
+      "band": "z",
+      "image_id": "20150708081747-17",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20150708081747-17&format=fits&pos=195.555745,-14.971833&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.7615000009536743,
+      "shape": [
+        725,
+        725
+      ],
+      "masked_fraction": 9.322235434007135e-05,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.4636350985222,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate10_z_image.fits",
+        "bytes": 1068480,
+        "sha256": "d892e6d2f5bfac76be4fd22d1145cc0dd477e7542d47f9c54a62e5180e848504"
+      },
+      "mask": {
+        "file": "images/candidate10_z_mask.fits",
+        "bytes": 532800,
+        "sha256": "86e0585766a3951e775431a2ce2f6627722db198a879ec80ad758ecc97f1368d"
+      }
+    },
+    {
+      "name": "WALLABY J130756-164123",
+      "band": "g",
+      "image_id": "20160402141856-16",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20160402141856-16&format=fits&pos=196.985348,-16.689715&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.1048500537872314,
+      "shape": [
+        728,
+        728
+      ],
+      "masked_fraction": 0.010766362758121,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.0650994517544,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate11_g_image.fits",
+        "bytes": 1077120,
+        "sha256": "1f8b84be1f2b4342171441f0a8b2f0a8bec86b168de3d8fdad91e29e985ab53a"
+      },
+      "mask": {
+        "file": "images/candidate11_g_mask.fits",
+        "bytes": 538560,
+        "sha256": "9b762f59bea8a6385ce4fff362f776b651980a3726d061af9d61dea4ce2b32b1"
+      }
+    },
+    {
+      "name": "WALLABY J130756-164123",
+      "band": "z",
+      "image_id": "20150330123020-20",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20150330123020-20&format=fits&pos=196.985348,-16.689715&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.7615000009536743,
+      "shape": [
+        728,
+        728
+      ],
+      "masked_fraction": 0.0005962444149257336,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.0066967779056,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate11_z_image.fits",
+        "bytes": 1077120,
+        "sha256": "479cb658b9300e99089ffa2a700300657e9648f5c92e7b924bf8712deb442201"
+      },
+      "mask": {
+        "file": "images/candidate11_z_mask.fits",
+        "bytes": 538560,
+        "sha256": "1bb62fdefe8075c5aa8e842a93c4727e8856264da85fb83bfa1ed861263e3a83"
+      }
+    },
+    {
+      "name": "WALLABY J131713-130921",
+      "band": "g",
+      "image_id": "20160303163102-27",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20160303163102-27&format=fits&pos=199.304608,-13.155389&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.5825400352478027,
+      "shape": [
+        725,
+        725
+      ],
+      "masked_fraction": 0.0005859690844233056,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.9823160733549,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate12_g_image.fits",
+        "bytes": 1068480,
+        "sha256": "6aa837c8b3bc10aadb4d91b2e69f680990c45c3ad084e5c72ad494975a64a97f"
+      },
+      "mask": {
+        "file": "images/candidate12_g_mask.fits",
+        "bytes": 532800,
+        "sha256": "0e292051d2c8e835cabc9ff0ade03df8f37bef57f959d0f23b34c5457a7e1047"
+      }
+    },
+    {
+      "name": "WALLABY J131713-130921",
+      "band": "z",
+      "image_id": "20170415151111-07",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20170415151111-07&format=fits&pos=199.304608,-13.155389&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 1.8162399530410767,
+      "shape": [
+        725,
+        725
+      ],
+      "masked_fraction": 0.003945778834720571,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 26.8973736320754,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate12_z_image.fits",
+        "bytes": 1068480,
+        "sha256": "708a01dffae9d9876a89822f1610fb725dffef0425aa3d0a0911226859bfdea0"
+      },
+      "mask": {
+        "file": "images/candidate12_z_mask.fits",
+        "bytes": 532800,
+        "sha256": "ca404626be2f7b94856b7117eb5d965b17bec8fb0c74e48f1c60a8419f401e24"
+      }
+    },
+    {
+      "name": "WALLABY J131851-123625",
+      "band": "g",
+      "image_id": "20160303163102-05",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20160303163102-05&format=fits&pos=199.713604,-12.606965&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.6920199394226074,
+      "shape": [
+        725,
+        726
+      ],
+      "masked_fraction": 0.01186472879262848,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.9823160733549,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate13_g_image.fits",
+        "bytes": 1068480,
+        "sha256": "f6af2c5b517701022f4acc72c6b66576a09d4c682439c8c1876525bf29695156"
+      },
+      "mask": {
+        "file": "images/candidate13_g_mask.fits",
+        "bytes": 532800,
+        "sha256": "f36489d942fd9e91db929e820398864afabbc2b7cc9c3e445461d9d17203056f"
+      }
+    },
+    {
+      "name": "WALLABY J131851-123625",
+      "band": "z",
+      "image_id": "20150607100713-05",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20150607100713-05&format=fits&pos=199.713604,-12.606965&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.2043700218200684,
+      "shape": [
+        726,
+        726
+      ],
+      "masked_fraction": 0.0026580606971290666,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.4655226102139,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate13_z_image.fits",
+        "bytes": 1071360,
+        "sha256": "db5ab7718055f1c4bb46c13ceb342dc01f774ec493fff4b13a7fdb6e0a23494f"
+      },
+      "mask": {
+        "file": "images/candidate13_z_mask.fits",
+        "bytes": 535680,
+        "sha256": "22b125a8dae78658b41e2401c3e4847e7b4dd18af6d26b8070ce6d1342ff9a5f"
+      }
+    },
+    {
+      "name": "WALLABY J132014-142732",
+      "band": "g",
+      "image_id": "20150612093438-04",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20150612093438-04&format=fits&pos=200.060019,-14.457893&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.552690029144287,
+      "shape": [
+        727,
+        726
+      ],
+      "masked_fraction": 9.662714427001035e-05,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.637351039261,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate14_g_image.fits",
+        "bytes": 1071360,
+        "sha256": "ec11ca831374e9bd04a2663a17296a2a4f2db348b8bdf3f1b1eeb1a987039a05"
+      },
+      "mask": {
+        "file": "images/candidate14_g_mask.fits",
+        "bytes": 535680,
+        "sha256": "743b37bc26a1ec9d2c369af814ebb285740fa9e51374e57604429e5a70cc5dae"
+      }
+    },
+    {
+      "name": "WALLABY J132014-142732",
+      "band": "z",
+      "image_id": "20150612094440-04",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20150612094440-04&format=fits&pos=200.060019,-14.457893&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.4009199142456055,
+      "shape": [
+        727,
+        726
+      ],
+      "masked_fraction": 5.873414651706511e-05,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.382010304054,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate14_z_image.fits",
+        "bytes": 1071360,
+        "sha256": "20ce296fb7ffff16bd5c14e4ee9d0a8faed715d531484111b4ef3baabbe4c8c0"
+      },
+      "mask": {
+        "file": "images/candidate14_z_mask.fits",
+        "bytes": 535680,
+        "sha256": "620e941290b0ee1f460ef58843d339ea719eb640ea5d5a1a21175c382d7ace9e"
+      }
+    },
+    {
+      "name": "WALLABY J132019-123420",
+      "band": "g",
+      "image_id": "20160303163102-01",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20160303163102-01&format=fits&pos=200.082488,-12.573453&size=0.15,0.15",
+      "width_deg": 0.15,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.756700038909912,
+      "shape": [
+        1088,
+        1005
+      ],
+      "masked_fraction": 0.003598734269827334,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.9823160733549,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate15_g_image.fits",
+        "bytes": 2203200,
+        "sha256": "b3c852f48999eecf92ef7b4ac10ca19ba50c7a5812f57a3fb7aefca88fe3da92"
+      },
+      "mask": {
+        "file": "images/candidate15_g_mask.fits",
+        "bytes": 1100160,
+        "sha256": "47b52f8c564aa9b001c984cc8b54e32576cfac2de1d1aac8a951d9bdfa470e29"
+      }
+    },
+    {
+      "name": "WALLABY J132019-123420",
+      "band": "z",
+      "image_id": "20150610095838-15",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20150610095838-15&format=fits&pos=200.082488,-12.573453&size=0.15,0.15",
+      "width_deg": 0.15,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.6820600032806396,
+      "shape": [
+        1088,
+        951
+      ],
+      "masked_fraction": 0.0029873739716706873,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.4518567945824,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate15_z_image.fits",
+        "bytes": 2085120,
+        "sha256": "33b25897465fb2839b4625eda1f65b959d9c5751549373ac9b0f49ed285d391c"
+      },
+      "mask": {
+        "file": "images/candidate15_z_mask.fits",
+        "bytes": 1042560,
+        "sha256": "36c5a3a886a09581c8d4b18e6b3dc21c48f7fcacaa52836f1e573d74ed4d4955"
+      }
+    },
+    {
+      "name": "WALLABY J132059-122814",
+      "band": "g",
+      "image_id": "20160330141929-15",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20160330141929-15&format=fits&pos=200.247747,-12.470683&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.1048500537872314,
+      "shape": [
+        726,
+        728
+      ],
+      "masked_fraction": 0.0019374564829110284,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 29.0447062821834,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate16_g_image.fits",
+        "bytes": 1074240,
+        "sha256": "19fda9381aca1efb97c41af6dfc0e1163d47aab5c44a0afd22814235bbcc7d3c"
+      },
+      "mask": {
+        "file": "images/candidate16_g_mask.fits",
+        "bytes": 535680,
+        "sha256": "7ba47f2327dd2bd2a7907253204b3e757b7c78c540c15938b955522de31e4f46"
+      }
+    },
+    {
+      "name": "WALLABY J132059-122814",
+      "band": "z",
+      "image_id": "20200607103352-25",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20200607103352-25&format=fits&pos=200.247747,-12.470683&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.5477099418640137,
+      "shape": [
+        726,
+        726
+      ],
+      "masked_fraction": 0.008917120111710645,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.235026135217,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate16_z_image.fits",
+        "bytes": 1071360,
+        "sha256": "86483f4e2b5d341c059f2bde23d9e2a559d336b1a62dad843928349f3ff1183d"
+      },
+      "mask": {
+        "file": "images/candidate16_z_mask.fits",
+        "bytes": 535680,
+        "sha256": "7e9dc6ca02ce177607e092b50f8d04a77024318858a0aa1829230890f9fba6b5"
+      }
+    },
+    {
+      "name": "WALLABY J132119-130231",
+      "band": "g",
+      "image_id": "20200229170540-01",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20200229170540-01&format=fits&pos=200.3315,-13.041595&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.2590999603271484,
+      "shape": [
+        726,
+        727
+      ],
+      "masked_fraction": 0.00032398513078768173,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 28.9425349223946,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate17_g_image.fits",
+        "bytes": 1071360,
+        "sha256": "c5fba0b01987ec0697396383be363a26875569cd0f806e2f947504facbb7b624"
+      },
+      "mask": {
+        "file": "images/candidate17_g_mask.fits",
+        "bytes": 535680,
+        "sha256": "94f4e23513fb048bcbdc02cc4570b9aee9c6a1bef91e9ba6255a8387a51c4e4a"
+      }
+    },
+    {
+      "name": "WALLABY J132119-130231",
+      "band": "z",
+      "image_id": "20200607105403-01",
+      "url": "https://api.skymapper.nci.org.au/public/siap/dr4/get_image?image=20200607105403-01&format=fits&pos=200.3315,-13.041595&size=0.1,0.1",
+      "width_deg": 0.1,
+      "status": "downloaded",
+      "exposure_s": 100.0,
+      "metadata_fwhm": 2.771630048751831,
+      "shape": [
+        726,
+        728
+      ],
+      "masked_fraction": 0.0002819150546423274,
+      "wcs_max_difference_arcsec": 0.0,
+      "zpapprox": 27.2312502053388,
+      "bunit": "Data Value",
+      "image": {
+        "file": "images/candidate17_z_image.fits",
+        "bytes": 1074240,
+        "sha256": "4337e0f20c40118bff1641b1f7376a7ad96270d8409b7c5473bf62a7f38665e7"
+      },
+      "mask": {
+        "file": "images/candidate17_z_mask.fits",
+        "bytes": 535680,
+        "sha256": "91681c1cd9a745f86becf468b115c1c96462529df05c8aafded059809ce4aaf2"
+      }
+    }
+  ],
+  "bytes_downloaded": 61784640,
+  "limitations": "Optical images and masks only. No sky subtraction, stellar masses, kinematics or target acceptance."
+}
