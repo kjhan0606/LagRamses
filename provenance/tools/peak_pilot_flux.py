@@ -58,7 +58,10 @@ def flux(data, centre, step, radius, h, marker):
 
 compact = max(map(int,registration["levels"])) == 14
 if compact:
-    assert registration["radius_parent_cells"] == 3 and registration["site"] == "l_PP"
+    assert registration["radius_parent_cells"] == 3
+    sites = {"l_PP": [210, 232, 191], "q_PP": [244, 168, 81]}
+    np.testing.assert_array_equal(target, sites[registration["site"]])
+    np.testing.assert_array_equal(((target+shift)%256+.5)/256, registration["shifted_box"])
     assert registration["levels"]["14"]["inner_cells"] == 33*64**3
 radii = (2,) if compact else (2,4)
 report = []
