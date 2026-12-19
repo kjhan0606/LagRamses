@@ -11,17 +11,17 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 RUNS = {40: 1791358, 80: 1791359, 160: 1791360}
 N = 128
 ROOT = Path("/gpfs/kjhan/RAR_QUMOND/runs")
-baseline = json.loads(Path("baseline.json").read_text())
 
 
 def norm(a):
     return np.linalg.norm(a.ravel())
 
 
-def load(mode, steps):
-    source = ROOT / f"peak_birth_release_{RUNS[steps]}"
+def load(mode, steps, *, job=None, birth_level=7):
+    source = ROOT / f"peak_birth_release_{RUNS[steps] if job is None else job}"
     report = json.loads((source / "summary.json").read_text())[mode]
     if steps == 40:
+        baseline = json.loads(Path("baseline.json").read_text())
         for key in ("a","gas","stars","sinks","star_mass","initial_force","final_leaves"):
             np.testing.assert_allclose(report[key],baseline[mode][key],rtol=1e-10,atol=1e-15)
     path = source/mode/"output_00001/data_00001.h5"
@@ -31,7 +31,7 @@ def load(mode, steps):
     with h5py.File(path) as f:
         def attr(k):
             return np.asarray(f["header"].attrs[k]).item()
-        assert attr("qumond_source_mode")==127 and attr("qumond_birth_level")==7
+        assert attr("qumond_source_mode")==127 and attr("qumond_birth_level")==birth_level
         assert attr("nstep_coarse")==steps==attr("qumond_source_generation")
         assert attr("qumond_force_enabled")==1
         for key in ("qumond_cloud_schema","qumond_cloud_kernel","qumond_cloud_units"):
