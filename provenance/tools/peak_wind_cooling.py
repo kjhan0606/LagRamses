@@ -86,6 +86,9 @@ def check():
     for rank in range(4):
         with open(f"run/rank_{rank}.log") as stream:
             for line in stream:
+                if line.startswith("RAR_WIND_INPUT_V1 "):
+                    _,r,k,c,x,y,a,b=line.split()
+                    assert x==y and a==b,(r,k,c,x,y,a,b)
                 if not line.startswith("RAR_WIND_COOL_V1 "):
                     continue
                 _,r,k,c,j,*fields=line.split()
@@ -125,6 +128,10 @@ def check():
 
 if sys.argv[1]=="prepare":
     data=targets(Path(sys.argv[2])/"continuous")
+    with open("targets.bin","wb") as writer:
+        writer.write(struct.pack("<i",len(data)))
+        for a in data:
+            writer.write(struct.pack("<iii4d",*a))
     with open("targets.txt","w") as writer:
         print(len(data),file=writer)
         for a in data:

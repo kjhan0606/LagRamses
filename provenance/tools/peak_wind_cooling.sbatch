@@ -66,7 +66,7 @@ export RAR_RETURN_AUDIT_FROM=190 RAR_STELLAR_LOWZ_TABLE_FLOOR=1 RAR_SINK_SITE_LE
 unset PYTHONPATH PYTHONOPTIMIZE
 py=/home/kjhan/miniconda3/bin/python
 "$py" -IsB replay.py prepare "$prior" "$build"
-sha256sum "$build"/{artifacts.sha256,objects.sha256} "$prior"/{inputs.sha256,logs.sha256} ic*/* ssp/* *.f90 replay.py precision.json targets.txt ramses_final3d run/effective.nml >inputs.sha256
+sha256sum "$build"/{artifacts.sha256,objects.sha256} "$prior"/{inputs.sha256,logs.sha256} ic*/* ssp/* *.f90 replay.py precision.json targets.txt targets.bin ramses_final3d run/effective.nml >inputs.sha256
 (
  cd run
  srun --mpi=pmi2 --kill-on-bad-exit=1 --cpu-bind=cores --output=rank_%t.log --error=rank_%t.log \

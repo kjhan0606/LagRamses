@@ -15,11 +15,11 @@ subroutine wind_cooling_replay(n,idx,den,temp,z,shield,dt,delta,unit_t,cellvol)
   logical::failed
 
   if(count_rows==0)then
-     open(newunit=unit,file='../targets.txt',action='read',status='old')
-     read(unit,*)count_rows
+     open(newunit=unit,file='../targets.bin',action='read',status='old',access='stream',form='unformatted')
+     read(unit)count_rows
      if(count_rows<1.or.count_rows>max_targets)error stop 'wind replay target count'
      do j=1,count_rows
-        read(unit,*)rank(j),step(j),cell(j),rho(j),met(j),remove(j),gas_mass(j)
+        read(unit)rank(j),step(j),cell(j),rho(j),met(j),remove(j),gas_mass(j)
      enddo
      close(unit)
   endif
@@ -27,8 +27,9 @@ subroutine wind_cooling_replay(n,idx,den,temp,z,shield,dt,delta,unit_t,cellvol)
      if(rank(j)/=myid.or.step(j)/=nstep_coarse)cycle
      do i=1,n
         if(idx(i)/=cell(j))cycle
-        if(uold(idx(i),1)/=rho(j).or.uold(idx(i),6)/=met(j))error stop 'wind receiver changed'
-        metal_without=(met(j)-remove(j))/rho(j)/0.02d0
+        write(*,'(A,3(1X,I0),4(1X,Z16.16))') 'RAR_WIND_INPUT_V1',myid,nstep_coarse,cell(j), &
+             uold(idx(i),1),rho(j),uold(idx(i),6),met(j)
+        metal_without=(uold(idx(i),6)-remove(j))/uold(idx(i),1)/0.02d0
         if(metal_without<0.or.metal_without>=z(i))error stop 'wind residual range'
         d=den(i)
         b=shield(i)
