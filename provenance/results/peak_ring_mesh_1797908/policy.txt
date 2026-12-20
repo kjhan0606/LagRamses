@@ -1,0 +1,1 @@
+Pilot ring averages at step 8. No simulation, snapshot or backup. 1 GiB allowance.
