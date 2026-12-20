@@ -10,9 +10,6 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from ramses_snapshot_units import M_PER_KPC, physical_units
 
 N = 256
-MODE = sys.argv[1]
-assert MODE in ("early", "sensitivity", "late", "timestep")
-TARGET = .02000715729523397 if MODE == "early" else .10003091600664463
 
 
 def read_rows(name, sep="\t"):
@@ -20,7 +17,7 @@ def read_rows(name, sep="\t"):
         return list(csv.DictReader(stream, delimiter=sep))
 
 
-def read_mesh(root):
+def read_mesh(root, target):
     path = Path(root)/"output_00001/data_00001.h5"
     with h5py.File(path, "r") as f:
         hdr = f["header"].attrs
@@ -29,7 +26,7 @@ def read_mesh(root):
         assert int(np.asarray(hdr["levelmin"]).item())==8 and int(np.asarray(hdr["nboundary"]).item())==0
         np.testing.assert_allclose([om,ob,h0,box],[.315 if root=="l" else .0493017,.0493017,67.36,100],
                                    rtol=1.e-6,atol=0.)
-        np.testing.assert_allclose(a,TARGET,rtol=1.e-10,atol=0.)
+        np.testing.assert_allclose(a,target,rtol=1.e-10,atol=0.)
         info = path.with_name("info_00001.txt").read_text().splitlines()
         pars = {k.strip():float(v) for k,v in (line.split("=",1) for line in info if "=" in line)
                 if k.strip() in ("omega_k","omega_l")}
@@ -123,82 +120,87 @@ def compare(reference, new):
         out[name] = dict(relative_l2=np.sqrt(num/den),rms=np.sqrt(num/N**3),max_component=maximum)
     return out
 
-controls()
-pilots = read_rows("pilot.tsv")
-catalog = read_rows("catalog.tsv")
-random = sorted((r for r in catalog if r["sample_signs"].startswith("random_")),
-                key=lambda r:int(r["source_index"]))
-assert [int(r["source_index"]) for r in random] == list(range(8192))
-names = [p["sample_signs"] for p in pilots]
-assert len(set(names))==len(pilots)==6
-peaks = {b:[r for r in catalog if r["sample_signs"].startswith(b+"_")] for b in ("q","l")}
-assert (len(peaks["q"]),len(peaks["l"]))==(54,13610)
-points = pilots + random + peaks["q"] + peaks["l"]
-populations = {"random":slice(6,8198),"q_peaks":slice(8198,8252),"l_peaks":slice(8252,None)}
-centres = np.array([[int(row["i"+k]) for k in "xyz"] for row in points])
-np.testing.assert_array_equal(centres[[names.index("l_PP"),names.index("q_PP")]],[[210,232,191],[244,168,81]])
-numerical = MODE in ("sensitivity","timestep")
-inputs = ("q",{"sensitivity":"failed","timestep":"fine"}.get(MODE,"l"))
-profiles = {}
-out = {"mode":MODE, "models":{}, "radii":{}}
-for root in inputs:
-    cube, meta = read_mesh(root)
-    out["models"][root] = meta
-    profiles[root] = {r:sample(cube,meta,centres,r) for r in (2,4)}
-    if numerical:
-        if root=="q":
-            good = cube
+
+if __name__ == "__main__":
+    MODE = sys.argv[1]
+    assert MODE in ("early", "sensitivity", "late", "timestep")
+    TARGET = .02000715729523397 if MODE == "early" else .10003091600664463
+    controls()
+    pilots = read_rows("pilot.tsv")
+    catalog = read_rows("catalog.tsv")
+    random = sorted((r for r in catalog if r["sample_signs"].startswith("random_")),
+                    key=lambda r:int(r["source_index"]))
+    assert [int(r["source_index"]) for r in random] == list(range(8192))
+    names = [p["sample_signs"] for p in pilots]
+    assert len(set(names))==len(pilots)==6
+    peaks = {b:[r for r in catalog if r["sample_signs"].startswith(b+"_")] for b in ("q","l")}
+    assert (len(peaks["q"]),len(peaks["l"]))==(54,13610)
+    points = pilots + random + peaks["q"] + peaks["l"]
+    populations = {"random":slice(6,8198),"q_peaks":slice(8198,8252),"l_peaks":slice(8252,None)}
+    centres = np.array([[int(row["i"+k]) for k in "xyz"] for row in points])
+    np.testing.assert_array_equal(centres[[names.index("l_PP"),names.index("q_PP")]],[[210,232,191],[244,168,81]])
+    numerical = MODE in ("sensitivity","timestep")
+    inputs = ("q",{"sensitivity":"failed","timestep":"fine"}.get(MODE,"l"))
+    profiles = {}
+    out = {"mode":MODE, "models":{}, "radii":{}}
+    for root in inputs:
+        cube, meta = read_mesh(root, TARGET)
+        out["models"][root] = meta
+        profiles[root] = {r:sample(cube,meta,centres,r) for r in (2,4)}
+        if numerical:
+            if root=="q":
+                good = cube
+            else:
+                np.testing.assert_allclose(list(meta.values()),list(out["models"]["q"].values()),rtol=1.e-10,atol=0)
+                out["numerical_difference_only"] = compare(cube,good)
+                if MODE=="timestep":
+                    extrema = {}
+                    for label,field in (("coarse",good),("fine",cube)):
+                        density = field[...,0]
+                        peak = np.unravel_index(density.argmax(),density.shape)
+                        extrema[label] = dict(peak_xyz=[int(i) for i in peak],peak_over_mean=density[peak],
+                                              opposite_over_mean=(cube if label=="coarse" else good)[peak][0],
+                                              above_100=int((density>100).sum()), rms_delta=float(density.std()))
+                    out["extrema"] = extrema
+        del cube
+
+    if not numerical:
+        rows = read_rows("apertures.csv",",")
+        for root in inputs:
+            for radius,y in profiles[root].items():
+                ref = {r["site"]:float(r["final_delta"]) for r in rows
+                       if r["model"]==root and int(r["radius_cells"])==radius}
+                np.testing.assert_allclose(y[:6,0],[ref[name] for name in names],atol=1.e-12,rtol=1.e-10)
+
+    for radius in (2,4):
+        entry = out["radii"][radius] = {}
+        for root in inputs:
+            y = profiles[root][radius]
+            assert np.isfinite(y).all()
+            c = y[populations["random"],1]
+            entry[root] = dict(random_contracting=int((c>1).sum()),random_inflow=int((c>0).sum()),
+                               random_count=len(c),random_quantiles=np.quantile(c,[.05,.5,.95]).tolist(),
+                               pilots={name:dict(delta=d,contraction=h,physical_rate_over_H=1-h,
+                                                 fraction_le=np.mean(c<=h))
+                                       for name,(d,h) in zip(names,y[:6],strict=True)})
+        q = profiles["q"][radius]
+        other = profiles[inputs[1]][radius]
+        if numerical:
+            change = np.abs(q-other)
+            entry["max_abs_change_delta_C"] = change.max(axis=0).tolist()
+            entry["sign_changes_physical"] = int(((q[:,1]>1)!=(other[:,1]>1)).sum())
+            for label,idx in populations.items():
+                u,v = q[idx,1],other[idx,1]
+                entry[label] = dict(n=len(u),reference_contracting=int((u>1).sum()),
+                                    comparison_contracting=int((v>1).sum()),
+                                    sign_changes=int(((u>1)!=(v>1)).sum()),
+                                    rms_C_difference=np.sqrt(np.mean((u-v)**2)))
         else:
-            np.testing.assert_allclose(list(meta.values()),list(out["models"]["q"].values()),rtol=1.e-10,atol=0)
-            out["numerical_difference_only"] = compare(cube,good)
-            if MODE=="timestep":
-                extrema = {}
-                for label,field in (("coarse",good),("fine",cube)):
-                    density = field[...,0]
-                    peak = np.unravel_index(density.argmax(),density.shape)
-                    extrema[label] = dict(peak_xyz=[int(i) for i in peak],peak_over_mean=density[peak],
-                                          opposite_over_mean=(cube if label=="coarse" else good)[peak][0],
-                                          above_100=int((density>100).sum()), rms_delta=float(density.std()))
-                out["extrema"] = extrema
-    del cube
-
-if not numerical:
-    rows = read_rows("apertures.csv",",")
-    for root in inputs:
-        for radius,y in profiles[root].items():
-            ref = {r["site"]:float(r["final_delta"]) for r in rows
-                   if r["model"]==root and int(r["radius_cells"])==radius}
-            np.testing.assert_allclose(y[:6,0],[ref[name] for name in names],atol=1.e-12,rtol=1.e-10)
-
-for radius in (2,4):
-    entry = out["radii"][radius] = {}
-    for root in inputs:
-        y = profiles[root][radius]
-        assert np.isfinite(y).all()
-        c = y[populations["random"],1]
-        entry[root] = dict(random_contracting=int((c>1).sum()),random_inflow=int((c>0).sum()),
-                           random_count=len(c),random_quantiles=np.quantile(c,[.05,.5,.95]).tolist(),
-                           pilots={name:dict(delta=d,contraction=h,physical_rate_over_H=1-h,
-                                             fraction_le=np.mean(c<=h))
-                                   for name,(d,h) in zip(names,y[:6],strict=True)})
-    q = profiles["q"][radius]
-    other = profiles[inputs[1]][radius]
-    if numerical:
-        change = np.abs(q-other)
-        entry["max_abs_change_delta_C"] = change.max(axis=0).tolist()
-        entry["sign_changes_physical"] = int(((q[:,1]>1)!=(other[:,1]>1)).sum())
-        for label,idx in populations.items():
-            u,v = q[idx,1],other[idx,1]
-            entry[label] = dict(n=len(u),reference_contracting=int((u>1).sum()),
-                                comparison_contracting=int((v>1).sum()),
-                                sign_changes=int(((u>1)!=(v>1)).sum()),
-                                rms_C_difference=np.sqrt(np.mean((u-v)**2)))
-    else:
-        for label,idx in populations.items():
-            u,v = q[idx,1],other[idx,1]
-            entry[label] = dict(n=len(u),q_contracting=int((u>1).sum()),l_contracting=int((v>1).sum()),
-                                both_contracting=int(((u>1)&(v>1)).sum()),
-                                both_inflow=int(((u>0)&(v>0)).sum()),
-                                correlation=np.corrcoef(u,v)[0,1],
-                                q_max=u.max(),l_max=v.max())
-print(json.dumps(out,indent=2,allow_nan=False))
+            for label,idx in populations.items():
+                u,v = q[idx,1],other[idx,1]
+                entry[label] = dict(n=len(u),q_contracting=int((u>1).sum()),l_contracting=int((v>1).sum()),
+                                    both_contracting=int(((u>1)&(v>1)).sum()),
+                                    both_inflow=int(((u>0)&(v>0)).sum()),
+                                    correlation=np.corrcoef(u,v)[0,1],
+                                    q_max=u.max(),l_max=v.max())
+    print(json.dumps(out,indent=2,allow_nan=False))
