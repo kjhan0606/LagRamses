@@ -1,0 +1,4 @@
+constant_sfr_broad NFW 4096 4096
+constant_sfr_broad m11i 3865 3865
+constant_sfr_broad m11e 2807 2807
+broad_formed_mass NFW 4096 4096
