@@ -1,0 +1,1 @@
+Static field and Iorio table analysis. No particle data, snapshots or backups.
