@@ -1245,3 +1245,67 @@ Omitting J124433 from the nominal spectral test gives detection rates
 of 42.09% and 41.21%. The two centrals alone give 32.91% and 25.00%.
 These are tests on synthetic data with fixed geometry. There is no
 observational claim of excess structure.
+
+## Marginalizing the radial brightness gradient
+
+[Grammar 1796425](results/rar_p2_tilt_1796425/rates.csv) repeats
+the physical versus smooth test with new noise and rotation signs.
+The template and injection draws are unchanged. We use a common
+gradient across spectral weights of a given annulus in one galaxy.
+The fractional brightness change runs from −α in the first annulus
+to +α in the last. The fitted distribution of α is Gaussian with
+mean zero and standard deviation 0.1, independently for each galaxy.
+This is an assumed sensitivity scale. No observational calibration
+sets it. The tests use no gradient, α = +0.1 or −0.1 in every field,
+or independent random gradients drawn from the fitted distribution.
+
+For each template let w be the whitened change in prediction for
+α = 0.1. Marginalization adds wwᵀ to the unit noise covariance.
+The log likelihood includes both the inverse correction and the
+log determinant ln(1 + wᵀw). The code checks the rank-one result
+against direct matrix solves for both signs. We compute upper-tail
+cuts separately under zero and random gradients, using the same
+split as before. Each test reuses its noise draws across methods.
+
+The fixed model below uses zero-gradient calibration. The model
+that integrates α uses calibration under random gradients. Within
+each cell the first percentage uses the constant-SFR assumption
+and the second uses formed mass. The percentages average the two
+gravity labels with equal weights.
+
+| Injection | Fixed false positive | Integrated false positive | Integrated detection |
+|---|---:|---:|---:|
+| Zero | 4.49 / 4.39 | 5.18 / 3.71 | 50.78 / 38.28 |
+| +0.1 | 28.13 / 30.08 | 5.37 / 4.10 | 47.85 / 35.84 |
+| −0.1 | 20.21 / 17.48 | 5.08 / 3.81 | 54.10 / 42.58 |
+| Random | 9.57 / 10.06 | 5.27 / 3.81 | 51.27 / 39.06 |
+
+With fixed brightness, positive gradients cause false detections
+in 56.25 / 60.16% of smooth QUMOND injections and none of the
+smooth NFW injections. Negative gradients reverse the affected
+label, with 40.43 / 34.96% for NFW and none for QUMOND. Integrating
+the gradient reduces this effect. The highest rate for a single
+label in the primary sample is still 8.01% (QUMOND, +0.1, constant
+SFR). Using zero-gradient calibration for the integrated likelihood
+also reduces the mean false-positive rates at +0.1 to 4.88 / 4.39%
+and at −0.1 to 4.59 / 3.91%. The change cannot be ascribed solely
+to switching the calibration sample.
+
+For random gradients with matched calibration the detection rates
+fall to 43.65 / 32.23% without the pilot, and to 30.18 / 23.44%
+for the two centrals alone. Transforming the projected signal by
+a single linear gradient tests only one error mode. Geometry,
+pressure, masks, real noise covariance, tides, and the response
+of the halo to baryons remain uncertain. The NFW comparison is
+conditional on the stellar prescription and unstripped haloes.
+Independent hydrodynamic predictions and tests of emission profiles
+are needed before using an observed likelihood ratio to argue for
+a gravity law. No target velocity maps or spectra entered these tests.
+
+![Gradient sensitivity under correlated noise](results/rar_p2_tiltfig_1796442/gradient.png)
+
+[Grammar 1796442](results/rar_p2_tiltfig_1796442/gradient.pdf)
+recomputed the thresholds and rates from the stored likelihood
+differences. The dashed line marks the nominal 5% false-positive
+rate. SFR denotes the constant-SFR prescription and mass denotes
+the formed-mass prescription.
