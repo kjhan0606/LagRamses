@@ -159,3 +159,52 @@ the local cell width. Test the actual acceleration across these radii
 at multiple resolutions, with final membership and contamination
 measurements. Job 1794441 follows screen 1779023 and reports the same
 geometry and cost for the fine parent without changing any mass rank.
+
+## Comparing two models at a common primordial amplitude
+
+The periodic test above established the noise registration. Its
+ΛCDM run used the older amplitude and velocity conversion. We now
+use [the normalization at z = 99](results/peak_reference_ic_1781020/)
+for both branches. We take only the transfer tables and background
+parameters from that calculation. The 25 h⁻¹ Mpc geometry and all
+four noise files come from 1794390. The initial spectrum has
+A_s = 2.1 × 10⁻⁹ at 0.05 Mpc⁻¹ and n_s = 0.965. The explicit MUSIC
+power normalization is 3.14114237836 × 10⁻¹¹. We use aH/h to convert
+the velocity divergence in each transfer table.
+
+| Initial model | Ω_m | Ω_b | aH/h in km s⁻¹ per h⁻¹ Mpc |
+|---|---:|---:|---:|
+| ΛCDM | 0.315 | 0.0493017 | 569.40428 |
+| Baryons for QUMOND | 0.0493017 | 0.0493017 | 241.91568 |
+
+Both backgrounds have a cosmological constant. The baryon-only
+initial conditions use GR before the proposed switch to QUMOND.
+The comparison includes different linear growth histories. A change
+in an initial field cannot be attributed to the subsequent force law.
+
+Jobs 1794488 and 1794489 stopped when the configuration reader tried
+to open a path string as a file object. Neither started MUSIC. We
+corrected the reader and checked both configurations. Grammar jobs
+1794492 and 1794493 use revision f6be735c and lagMUSIC fb3cd8c.
+The directories under /gpfs/kjhan/RAR_QUMOND/initial_conditions are
+g973_pair_q_1794492 and g973_pair_l_1794493. Each has its own noise
+copies and a 16 GiB budget. These runs generate initial conditions
+only. No RAMSES dump or backup is scheduled.
+
+### Independent check on the original ΛCDM calculation
+
+[Grammar 1794511](results/g973_audit_1794511/bands.json) used the
+translated 512³ noise to predict the large-scale modes of 1794390.
+We transposed the noise to GRAFIC order and accounted for the shift
+between the centres of level-9 and level-8 cells. The shift of the
+zoom itself is already present in the noise. We compared the gas
+contrast and the negative divergences of the gas velocity, CDM
+displacement and CDM velocity with their signed transfer functions.
+The seven spherical shells span 1 ≤ kL/(2π) < 64. We weighted each
+independent Fourier coefficient by its multiplicity in the full cube.
+
+In the outermost shell the correlation was 0.999989 for gas density
+and 0.999825 for each vector divergence. This tests the sign and
+registration of resolved long waves. The coarse output includes
+restriction and multilevel field solves, so the unigrid error bound
+does not apply here.
