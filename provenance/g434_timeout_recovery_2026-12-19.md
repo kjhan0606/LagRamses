@@ -874,3 +874,18 @@ global inventories after the first three completed steps. The LLF
 trial changes both flux and slope settings relative to the original
 trajectory. Only the local single-update comparison separates their
 effects. The outcome of the time evolution is pending.
+
+## Matched epoch after the ΛCDM time step reduction
+
+[Grammar 1793781](results/g434_work_match_1793781/) reached the
+expansion factor of QUMOND step 195 with 62 ΛCDM updates. The
+shorter time step eliminated the nonpositive energy reports in
+this interval. [1793789](results/g434_work_pair_1793789/thermal.json)
+and [1793790](results/g434_resolve_1793790/fields.json) completed
+the comparison of the gas and the reconstructed accelerations.
+[1795033](results/g434_align_1795033/) found close alignment of QUMOND
+with the ΛCDM acceleration when both use the ΛCDM gas distribution.
+Using the gas evolved with QUMOND gives a negative cosine in this
+region. Most translations of the region have a positive cosine.
+The matched epoch precedes the failure at update 279. These results
+do not validate a continuation through that failure.
