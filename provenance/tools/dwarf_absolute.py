@@ -90,9 +90,10 @@ for gal,ax in zip((47,133),axes):
                                   within05=sum(err<=.5),within1=sum(err<=1),within2=sum(err<=2),
                                   shape_pct=100*np.expm1(shape),q=iq,h=ih))
                 for kind,idx in (("q",iq),("h",ih)):
-                    examples.append(dict(**tag,model=kind,index=idx,
-                                         **{k:tab[idx][k] for k in tab.dtype.names[:11]},
-                                         **{f"ring{i}":val for i,val in enumerate(los[idx])}))
+                    meta = {k:tab[idx][k] for k in tab.dtype.names[1:11]}
+                    for angle, value in zip(a,los[idx],strict=True):
+                        examples.append(dict(**tag,model=kind,index=idx,**meta,
+                                             arcsec=angle,velocity=value))
                 if sample=="full":
                     x = np.sort(err)
                     pct = np.arange(1,len(x)+1)/len(x)*100.
