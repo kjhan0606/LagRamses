@@ -2018,3 +2018,36 @@ ring are −3.80% and +3.14% of the isolated gradient. These signs
 refer to the gradient convention, with the companion on the x axis.
 The two power fractions refer to the part of the vector difference
 that is even under a half turn.
+
+The [five-mesh fits](results/peak_ddo154_split_fit_1793562/difference.pdf)
+use the same plotting convention and include the 62.5 pc field.
+[1793562](results/peak_ddo154_split_fit_1793562/report.txt) gives
+minimum maximum errors of 0.06170 and 0.05394 km/s for separate
+nonincreasing density profiles. A shared profile gives 0.18583 km/s,
+or 0.16741 km/s if the density may increase. The small errors in the
+separate fits and their variation with spacing limit the usefulness
+of the azimuthal mean for this test.
+
+For a single companion, 1793507 and
+[1793527](results/peak_ddo154_companion_1793527/report.txt) produced
+identical summary files. At 62.5 pc the outer S₂/g₀ is 2.9532%.
+The rms bound after allowing a spatially linear tide is 0.3492%.
+[Allowing angular structure](results/peak_ddo154_companion_1793527/angular.txt)
+in the primary through orders 0, 1, 2 and 4 gives bounds of 1.751%,
+0.949%, 0.496% and 0.167%, respectively. With order two the isolated
+QUMOND disc gives 0.018% and the Newtonian disc plus companion gives
+0.0037%. This motivates measuring the angular structure of the host
+and the response of the gas in a live zoom before projecting the
+velocity field along a line of sight. These tests by themselves do
+not constrain a general ΛCDM halo.
+
+### QUMOND restart from the primordial checkpoint
+
+[Grammar 1793285](results/peak_qpp_p3_resume_q_1793285/summary.json)
+used 9c7b16bf to advance one interval from step 8 on 47,607,589
+leaves. The maximum solver residual was 9.77e−10. Both relative
+changes in the restart force diagnostic were below 4e−14 in
+absolute value. The largest relative inventory error was 2.33e−10.
+This job wrote no new snapshots or backups. It tests the QUMOND
+restart only. The ΛCDM restart and the paired fields have their
+own checks.
