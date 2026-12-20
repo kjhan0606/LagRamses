@@ -1,0 +1,6 @@
+hi_geometry ('hi_geometry', 'hi_ir') 1.9140489325573236 3.418256705675098
+hi_geometry ('inner_hi', 'inner_ir') 0.0644089990265118 0.10631155219727162
+hi_geometry ('ir_hi', 'infrared_geometry') 0.040991249098233526 0.05583344385501394
+infrared_geometry ('hi_geometry', 'hi_ir') 1.6469120358825542 3.859903799838417
+infrared_geometry ('inner_hi', 'inner_ir') 0.016313943814617402 0.08364580857304886
+infrared_geometry ('ir_hi', 'infrared_geometry') 0.01405457210299799 0.03620510732425541

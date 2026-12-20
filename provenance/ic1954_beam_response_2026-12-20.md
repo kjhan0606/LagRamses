@@ -216,3 +216,102 @@ cover only 55% and 86% of that sky annulus. Declining coverage,
 spiral structure and intrinsic asymmetry limit a geometric
 interpretation. The change in the brightness axis alone cannot
 establish a tilted orbital plane or a warp.
+
+## The same sky positions for all mass models
+
+We now use two fixed sets of 90 sky positions, both about the
+survey centre. The first follows the original H I geometry. The
+second follows the infrared geometry. Within each set we use the
+same H I pixels and the same weights for all models. Both positions
+of the physical centre remain possible. At each contributing
+pixel we evaluate the perturbations and the fitting functions in
+the coordinates of the trial disc. We keep the 25 Myr time and
+the two rotation senses from the previous experiment.
+
+[1793972](results/ic1954_sky_1793972/report.txt) at 432ef410
+recovered all 64 overlapping fits at the survey centre.
+[1793963](results/ic1954_cross_1793963/) at e3560b36 added the two
+crossed angle and axis-ratio combinations and both axis ratios at
+the inner H I angle. We use the angle inside 104 arcsec from r05
+as an exploratory alternative. It was chosen after inspecting the
+earlier predictions. These are 16 additional static solves including
+both centres and both meshes.
+
+[1793983](results/ic1954_sky_1793983/report.txt) used 432ef410 on
+all six geometries. The table gives the range over both axis ratios,
+both centres and both rotation senses on the 512 grid. The first and
+third harmonics each have a limit of 1 km/s at each radial node.
+The upper and lower rms bounds differ by at most 7.08 × 10⁻⁷ km/s.
+
+| Position angle | H I sky positions (km/s) | Infrared sky positions (km/s) |
+|---|---:|---:|
+| Global H I, 42.17° | 1.914–3.418 | 1.647–3.860 |
+| Inner H I, 58.70° | 0.064–0.106 | 0.016–0.084 |
+| Infrared, 60.70° | 0.041–0.056 | 0.014–0.036 |
+
+The ranges for the global angle stay well above those for the other
+two angles even at the same sky positions. Changing the mesh from
+256 to 512 changes the capped rms by at most 0.096 km/s for the
+global angle and 0.014 km/s for the other two. The small differences
+between the inner and infrared choices merit caution. Changing the
+position angle changes the deprojection of the stars and gas, the
+subsequent gravity solution and the velocity projection. This
+calculation does not separate those three effects.
+
+## Can artificial profiles distinguish the three orientations?
+
+[1793991](results/ic1954_mock_1793991/report.txt) used 9be342f1.
+At each of the two fixed footprints we constructed H I profiles
+for the three angles about the survey centre. The inner geometry
+used the H I axis ratio. We injected a flat speed of 120 km/s, a
+rising speed of 120 tanh(R/30″) km/s, and the latter plus radial
+and tangential streaming of amplitudes 6 and 4 km/s at a phase of
+37°. The line dispersion was 8 km/s. We integrated the Gaussian
+over 4 km/s channels centred from −180 to +180 km/s, then combined
+the profiles with the positive intensity and Gaussian beam weights.
+These are artificial spectra at specified positions. We did not
+simulate source finding in a full interferometric cube.
+
+At each signal-to-noise setting we generated 64 independent draws
+per footprint and geometry with a fixed random seed. The spatial
+noise covariance is the normalized overlap of Gaussian beams.
+Neighbouring channels share noise through a normalized [1,2,1]
+filter. The quoted signal-to-noise ratio uses the median peak of
+the unit-area profiles. This model does not account for measured
+variations in noise or integrated flux. The extraction searches
+all channels for a smoothed maximum and takes a centroid over the
+13 channels about it. It never uses the input velocity to centre
+the window. Each of the 12 candidate geometries fits both first-
+harmonic coefficients, with or without the third harmonic, without amplitude
+limits. We select the position angle with the lowest unweighted
+rms across the two centres and two axis ratios. Ties and failed
+spectra count against recovery. None occurred in these trials.
+
+| Input velocity | Peak S/N | First harmonic correct / 384 | First and third correct / 384 |
+|---|---:|---:|---:|
+| Flat | 20 | 312 | 141 |
+| Flat | 50 | 346 | 139 |
+| Rising | 20 | 294 | 146 |
+| Rising | 50 | 335 | 148 |
+| Rising with streaming | 20 | 278 | 129 |
+| Rising with streaming | 50 | 285 | 155 |
+
+Even without noise the windowed first and third fit recovered only
+three of six flat cases. Exact full-profile centroids reproduced the
+input flat field in a first-harmonic fit. A small error from finite
+windows can therefore matter when the model is flexible. In the
+streaming case at peak S/N 50, the first fit recovered all 128
+global and all 128 inner H I trials. It assigned 99 of 128 infrared
+trials to the inner H I direction. Adding the third harmonic reduced
+that specific confusion but increased others. These counts concern
+orientation recovery among discrete candidates. They do not measure
+gravity classification accuracy. No velocity data for IC 1954
+were opened. Neither a gravity preference nor an observational
+significance follows from these artificial tests.
+
+The [two-panel figure](results/ic1954_fig_1794015/orientation.pdf)
+from 1794015 shows the survey-centred brightness axes on the left
+and the 512-grid rms at 25 Myr on the right. Each point on the
+right represents one centre, rotation sense and axis ratio. The
+vertical lines span model choices at a fixed 1 km/s cap per harmonic.
+They do not represent statistical confidence intervals.
