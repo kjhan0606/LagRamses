@@ -171,3 +171,48 @@ pressure, shocks and the response of a live halo. This experiment
 cannot establish a preference between QUMOND and ΛCDM. The next
 observational test needs synthetic H I data with independent noise
 and a recovery of the geometry and velocities together.
+
+## Why do the two image orientations differ?
+
+[Grammar 1793956](results/ic1954_shape_1793956/shape.json) at e0427d7c
+replicated the original position angle of 42.17° and axis ratio of
+0.5822 in the lower resolution H I image (r05). The calculation uses
+the main connected component of the positive integrated intensity.
+With east and north offsets about its intensity centroid, let
+z = north + i east. The position angle east of north is half the
+argument of Σ I z², modulo 180°. We split this sum at a **projected**
+radius of 104 arcsec about the survey position. Both terms use the
+same centroid. The fractional contribution projects the complex
+moment on the global direction and divides by the full moment.
+These are circular sky apertures. The five kinematic test rings
+use deprojected disc radii.
+
+| H I image | Global PA | Inside 104″ | Outside 104″ | Outer flux | Outer share of global quadrupole |
+|---|---:|---:|---:|---:|---:|
+| r05 | 42.17° | 58.70° | 28.43° | 11.33% | 55.59% |
+| r00 | 45.94° | 58.78° | 30.65° | 8.25% | 44.86% |
+
+The outer gas carries a large weight because second moments scale
+with squared radius. Both resolutions give a similar inner angle.
+The two images share the same target. They do not count as two
+independent galaxies. The S4G catalogue angle of 60.7° comes from
+an outer isophote with a semimajor axis of 121.8 arcsec.
+
+For a comparison on the same sky annuli, we take antipodal means of
+the brightness at one-degree intervals. At each of 16 radii per
+annulus we fit a constant and both sine and cosine coefficients of
+orders two and four. We average the coefficients before evaluating
+the angle. We exclude masked stellar pixels and require at least
+70% of the opposite pairs at each radius. In H I we use the signed
+intensity of the selected source and set positions outside its mask
+to zero. We also repeat the measurement after clipping negative
+intensity. A masked synthetic field recovered the input phase and
+amplitude. Incomplete and constant fixtures gave no angle.
+
+At 56 and 72 arcsec the survey-centred stellar and H I angles
+all lie between 62° and 64°. At 104 arcsec the infrared angle is
+62.50°, compared with 52.27° (r00) and 51.37° (r05). The H I masks
+cover only 55% and 86% of that sky annulus. Declining coverage,
+spiral structure and intrinsic asymmetry limit a geometric
+interpretation. The change in the brightness axis alone cannot
+establish a tilted orbital plane or a warp.

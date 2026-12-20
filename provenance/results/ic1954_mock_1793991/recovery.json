@@ -1,0 +1,2171 @@
+{
+  "records": [
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "flat",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.03243562359287612,
+      "first": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.024301346785274763,
+          "inner": 0.5316438614110071,
+          "infrared": 0.6464956148677108
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.015435493379590803,
+          "inner": 0.02084883093769715,
+          "infrared": 0.0218933586128024
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "flat",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7582137508978299,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.38247323915707965,
+          "inner": 0.6707601947294335,
+          "infrared": 0.7694103608287506
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 40,
+          "inner": 17,
+          "infrared": 7
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 40,
+        "median_rms": {
+          "global": 0.25519239499194224,
+          "inner": 0.26466036622623956,
+          "infrared": 0.26607760770993133
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "flat",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.30955405180721135,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.15001068551151397,
+          "inner": 0.5585947064202215,
+          "infrared": 0.6700064283378927
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 42,
+          "inner": 13,
+          "infrared": 9
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 42,
+        "median_rms": {
+          "global": 0.09617281330015615,
+          "inner": 0.10115042810379218,
+          "infrared": 0.10313424461303713
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "rising",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.027006925726579038,
+      "first": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.03645431981905602,
+          "inner": 0.5406016596611053,
+          "infrared": 0.6526660553812926
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.013878476212826967,
+          "inner": 0.02944909414348182,
+          "infrared": 0.04125269367508253
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "rising",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7882083385608729,
+      "first": {
+        "assigned": {
+          "global": 63,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 63,
+        "median_rms": {
+          "global": 0.3815387616046881,
+          "inner": 0.6650173489379756,
+          "infrared": 0.7504746290743394
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 36,
+          "inner": 19,
+          "infrared": 9
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 36,
+        "median_rms": {
+          "global": 0.2440690259860121,
+          "inner": 0.24345758366334969,
+          "infrared": 0.25726139138921156
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "rising",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.3097573737373744,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.15347079218538262,
+          "inner": 0.5685127696664751,
+          "infrared": 0.6761678152287361
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 44,
+          "inner": 16,
+          "infrared": 4
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 44,
+        "median_rms": {
+          "global": 0.09929113399917652,
+          "inner": 0.10801888243485548,
+          "infrared": 0.11386992858930974
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "stream",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.029739869953450983,
+      "first": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.06418346110807291,
+          "inner": 0.5331932738942712,
+          "infrared": 0.6447117611853187
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.019040319810652136,
+          "inner": 0.034931734223107455,
+          "infrared": 0.04644964001795807
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "stream",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7929566321370856,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.38104177038758413,
+          "inner": 0.6417397767695984,
+          "infrared": 0.7253375799596641
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 37,
+          "inner": 15,
+          "infrared": 12
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 37,
+        "median_rms": {
+          "global": 0.25009298857578355,
+          "inner": 0.25115197186685123,
+          "infrared": 0.25653877507568457
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "global",
+      "scenario": "stream",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.31718821937970554,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.1716579208694024,
+          "inner": 0.5523734887087817,
+          "infrared": 0.6609906417047089
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 47,
+          "inner": 10,
+          "infrared": 7
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 47,
+        "median_rms": {
+          "global": 0.10253046265725951,
+          "inner": 0.10989405900105861,
+          "infrared": 0.11261438528716182
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "flat",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.042049468427659026,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 1.2153224398284157,
+          "inner": 0.1439276716491124,
+          "infrared": 0.022392982517055963
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.01727157857654402,
+          "inner": 0.01538548098253816,
+          "infrared": 0.014610160579987522
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "flat",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7488628578896384,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 13,
+          "infrared": 51
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 51,
+        "median_rms": {
+          "global": 1.2691779254077822,
+          "inner": 0.40342321080583554,
+          "infrared": 0.3779263114756649
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 39,
+          "inner": 13,
+          "infrared": 12
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 12,
+        "median_rms": {
+          "global": 0.24972315413810187,
+          "inner": 0.25067442012833197,
+          "infrared": 0.2517821500161197
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "flat",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.29961807143352276,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 63
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 63,
+        "median_rms": {
+          "global": 1.2294590383229203,
+          "inner": 0.20847689514009593,
+          "infrared": 0.14980825543078924
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 24,
+          "inner": 22,
+          "infrared": 18
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 18,
+        "median_rms": {
+          "global": 0.10221091834152381,
+          "inner": 0.09978146356596776,
+          "infrared": 0.10048000028231818
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "rising",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.03881896609100037,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 1.0098478475346209,
+          "inner": 0.14074330490209588,
+          "infrared": 0.08928658702612723
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.017363611109595372,
+          "inner": 0.020779654461401797,
+          "infrared": 0.02293909489965119
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "rising",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.757790163699894,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 23,
+          "infrared": 41
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 41,
+        "median_rms": {
+          "global": 1.095990274362593,
+          "inner": 0.4205327422997531,
+          "infrared": 0.406562011007768
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 30,
+          "inner": 18,
+          "infrared": 16
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 16,
+        "median_rms": {
+          "global": 0.2637432870170396,
+          "inner": 0.2697033439150255,
+          "infrared": 0.2687242588356437
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "rising",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.29900480828908166,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 8,
+          "infrared": 56
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 56,
+        "median_rms": {
+          "global": 1.0281470573207867,
+          "inner": 0.20372450481202484,
+          "infrared": 0.17302510144609767
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 36,
+          "inner": 17,
+          "infrared": 11
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 11,
+        "median_rms": {
+          "global": 0.10180264372832253,
+          "inner": 0.10261890276952643,
+          "infrared": 0.10443607867989246
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "stream",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.0383816376085029,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.9339094290558713,
+          "inner": 0.09809949749780351,
+          "infrared": 0.16072232672362985
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.02401514989026957,
+          "inner": 0.02680332286790924,
+          "infrared": 0.028789559267439407
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "stream",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7307984973114712,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 56,
+          "infrared": 8
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 8,
+        "median_rms": {
+          "global": 0.9806098347912475,
+          "inner": 0.3718838025968866,
+          "infrared": 0.40949849266428284
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 37,
+          "inner": 18,
+          "infrared": 9
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 9,
+        "median_rms": {
+          "global": 0.24234521095463746,
+          "inner": 0.24827236881453146,
+          "infrared": 0.2529616444816932
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "infrared",
+      "scenario": "stream",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.29251833070668576,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 58,
+          "infrared": 6
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 6,
+        "median_rms": {
+          "global": 0.9550202699756907,
+          "inner": 0.17230701198845247,
+          "infrared": 0.20469999587555116
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 38,
+          "inner": 9,
+          "infrared": 17
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 17,
+        "median_rms": {
+          "global": 0.10372673316642932,
+          "inner": 0.10699000142525592,
+          "infrared": 0.10893458471381959
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "flat",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.06006672378645252,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.9829604766088645,
+          "inner": 0.046431476624670814,
+          "infrared": 0.1544183906347637
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.02421323274364772,
+          "inner": 0.026643427425922222,
+          "infrared": 0.02575352368671789
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "flat",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7346036140395631,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 53,
+          "infrared": 11
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 53,
+        "median_rms": {
+          "global": 1.0417767899632384,
+          "inner": 0.3842696403626423,
+          "infrared": 0.4118091356202346
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 28,
+          "inner": 17,
+          "infrared": 19
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 17,
+        "median_rms": {
+          "global": 0.25184367595656765,
+          "inner": 0.25368508884735397,
+          "infrared": 0.257796668822072
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "flat",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.29840672495869197,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 64,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.9970023625204818,
+          "inner": 0.15735928593401777,
+          "infrared": 0.21627743969521718
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 36,
+          "inner": 10,
+          "infrared": 18
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 10,
+        "median_rms": {
+          "global": 0.1080679677307814,
+          "inner": 0.10726395849443132,
+          "infrared": 0.10827784038048466
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "rising",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.040654592283317845,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.8337661197537158,
+          "inner": 0.08459938409265724,
+          "infrared": 0.1494833678600547
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.01913537810225569,
+          "inner": 0.020345322497878467,
+          "infrared": 0.022015049848714274
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "rising",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.732709330450573,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 45,
+          "infrared": 19
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 45,
+        "median_rms": {
+          "global": 0.9129621524867488,
+          "inner": 0.3773616387381942,
+          "infrared": 0.40467142699806613
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 33,
+          "inner": 22,
+          "infrared": 9
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 22,
+        "median_rms": {
+          "global": 0.2520401437888076,
+          "inner": 0.2503017979391069,
+          "infrared": 0.2531762111832855
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "rising",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.3037517513108543,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 61,
+          "infrared": 3
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 61,
+        "median_rms": {
+          "global": 0.8448661761114534,
+          "inner": 0.16216230892621172,
+          "infrared": 0.21148292804324087
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 36,
+          "inner": 18,
+          "infrared": 10
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 18,
+        "median_rms": {
+          "global": 0.10322414521329856,
+          "inner": 0.10639819692934609,
+          "infrared": 0.10862595571039457
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "stream",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.049620618022497856,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.7675654737901664,
+          "inner": 0.14589799000220174,
+          "infrared": 0.25755426625025907
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.03577488124613693,
+          "inner": 0.034550386539391506,
+          "infrared": 0.03526874922264625
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "stream",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7606500149006052,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 61,
+          "infrared": 3
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 61,
+        "median_rms": {
+          "global": 0.864025119851573,
+          "inner": 0.4066293658044783,
+          "infrared": 0.4483920315504275
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 33,
+          "inner": 22,
+          "infrared": 9
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 22,
+        "median_rms": {
+          "global": 0.25369967913597835,
+          "inner": 0.2506948744735338,
+          "infrared": 0.25986808562385155
+        }
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "truth": "inner",
+      "scenario": "stream",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.29902377597374735,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 64,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.780742302860254,
+          "inner": 0.2128163814663565,
+          "infrared": 0.30345114805001816
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 38,
+          "inner": 19,
+          "infrared": 7
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 19,
+        "median_rms": {
+          "global": 0.10450764790789872,
+          "inner": 0.11069330733886171,
+          "infrared": 0.11301583622424838
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "flat",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.023519614544295936,
+      "first": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.017939542779724465,
+          "inner": 1.0395791974304966,
+          "infrared": 1.1198254052427892
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.012564435908417982,
+          "inner": 0.012052477642219134,
+          "infrared": 0.011878579578519066
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "flat",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7453642884643501,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.38369192443436184,
+          "inner": 1.1202425443230908,
+          "infrared": 1.1930474878368225
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 27,
+          "inner": 13,
+          "infrared": 24
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 27,
+        "median_rms": {
+          "global": 0.2624532756041257,
+          "inner": 0.2519535865486472,
+          "infrared": 0.25434507083272795
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "flat",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.2953507006122308,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.14875352862878208,
+          "inner": 1.0531285286494634,
+          "infrared": 1.1316914710491466
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 24,
+          "inner": 17,
+          "infrared": 23
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 24,
+        "median_rms": {
+          "global": 0.10408417639618413,
+          "inner": 0.10361555233855647,
+          "infrared": 0.10366569433071479
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "rising",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.028992900841342033,
+      "first": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.05425670858435034,
+          "inner": 0.8724384993831992,
+          "infrared": 0.9327492323724803
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.019753396333463156,
+          "inner": 0.015483973635477892,
+          "infrared": 0.0152971048764564
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "rising",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.737058194235004,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.38424511657544036,
+          "inner": 0.9405879238402658,
+          "infrared": 0.999911276957421
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 23,
+          "inner": 9,
+          "infrared": 32
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 23,
+        "median_rms": {
+          "global": 0.2596577913735775,
+          "inner": 0.24976560278996607,
+          "infrared": 0.2514261509615363
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "rising",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.30464086987023986,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.15856026796986367,
+          "inner": 0.8853549865446697,
+          "infrared": 0.9422061633262725
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 18,
+          "inner": 17,
+          "infrared": 29
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 18,
+        "median_rms": {
+          "global": 0.10335210284009311,
+          "inner": 0.09937734746817334,
+          "infrared": 0.09845073616348035
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "stream",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.028605655187147264,
+      "first": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.11133764012214732,
+          "inner": 0.9647650633596844,
+          "infrared": 1.0198612765518509
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 1,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.016780536363769992,
+          "inner": 0.0189177183783547,
+          "infrared": 0.019051760813035057
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "stream",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7526727231507655,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.40653977571956523,
+          "inner": 1.0491129278107325,
+          "infrared": 1.095029577317423
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 25,
+          "inner": 15,
+          "infrared": 24
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 25,
+        "median_rms": {
+          "global": 0.25908484991259406,
+          "inner": 0.2519609402857763,
+          "infrared": 0.25387933049413425
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "global",
+      "scenario": "stream",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.30667018021579817,
+      "first": {
+        "assigned": {
+          "global": 64,
+          "inner": 0,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.1828464662179376,
+          "inner": 0.9783470604465543,
+          "infrared": 1.031484745882936
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 29,
+          "inner": 10,
+          "infrared": 25
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 29,
+        "median_rms": {
+          "global": 0.10710770288745827,
+          "inner": 0.1051861452973803,
+          "infrared": 0.10502378523380969
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "flat",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.037595485450912125,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.7636277598364215,
+          "inner": 0.046684958493501384,
+          "infrared": 0.025372069339652234
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.023189794974816002,
+          "inner": 0.018293273639828606,
+          "infrared": 0.0183177562265031
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "flat",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7810995179080154,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 24,
+          "infrared": 40
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 40,
+        "median_rms": {
+          "global": 0.8794583727946632,
+          "inner": 0.372051824548573,
+          "infrared": 0.3704131585670385
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 28,
+          "inner": 10,
+          "infrared": 26
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 26,
+        "median_rms": {
+          "global": 0.2525459045401999,
+          "inner": 0.24338593740328224,
+          "infrared": 0.2428327607760816
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "flat",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.30486369518624706,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 21,
+          "infrared": 43
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 43,
+        "median_rms": {
+          "global": 0.779046012275187,
+          "inner": 0.15691959183058052,
+          "infrared": 0.1523525209463315
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 19,
+          "inner": 16,
+          "infrared": 29
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 29,
+        "median_rms": {
+          "global": 0.10697385447420245,
+          "inner": 0.10167406984943422,
+          "infrared": 0.10127799248328434
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "rising",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.028002273745570197,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.728064325354882,
+          "inner": 0.044795875325434754,
+          "infrared": 0.027740893776489466
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.02716263923091922,
+          "inner": 0.017873207914375085,
+          "infrared": 0.017862308090639333
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "rising",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7871489201122932,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 21,
+          "infrared": 43
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 43,
+        "median_rms": {
+          "global": 0.8158382435579019,
+          "inner": 0.36717155165821247,
+          "infrared": 0.365257522916806
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 19,
+          "inner": 15,
+          "infrared": 30
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 30,
+        "median_rms": {
+          "global": 0.254611177456215,
+          "inner": 0.24853453401528341,
+          "infrared": 0.24809118471799435
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "rising",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.31428511391507996,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 20,
+          "infrared": 44
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 44,
+        "median_rms": {
+          "global": 0.7381107958256687,
+          "inner": 0.15272552197742273,
+          "infrared": 0.14944853886679443
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 14,
+          "inner": 16,
+          "infrared": 34
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 34,
+        "median_rms": {
+          "global": 0.11042638625595971,
+          "inner": 0.10478580888923612,
+          "infrared": 0.1032408756702585
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "stream",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.027275640421911863,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.6688114156039744,
+          "inner": 0.050813917662435294,
+          "infrared": 0.05996109888033521
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.0252182780639842,
+          "inner": 0.01663145661968867,
+          "infrared": 0.016385012626613467
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "stream",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7731732716369337,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 36,
+          "infrared": 28
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 28,
+        "median_rms": {
+          "global": 0.7589964602537147,
+          "inner": 0.3882253620541817,
+          "infrared": 0.3817557399880607
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 21,
+          "inner": 20,
+          "infrared": 23
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 23,
+        "median_rms": {
+          "global": 0.2661013833317537,
+          "inner": 0.2518648786175421,
+          "infrared": 0.25291867042274463
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "infrared",
+      "scenario": "stream",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.304847800450073,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 41,
+          "infrared": 23
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 23,
+        "median_rms": {
+          "global": 0.6736921990656318,
+          "inner": 0.15326418387664537,
+          "infrared": 0.1599509643189666
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 20,
+          "inner": 23,
+          "infrared": 21
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 21,
+        "median_rms": {
+          "global": 0.10487354625161831,
+          "inner": 0.10001226760922982,
+          "infrared": 0.10041744007232323
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "flat",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.02499101345142261,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.6470625682972151,
+          "inner": 0.016921340929214584,
+          "infrared": 0.04186268310821117
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.023388276258033774,
+          "inner": 0.013761561374823917,
+          "infrared": 0.014009280969174493
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "flat",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.773272802173707,
+      "first": {
+        "assigned": {
+          "global": 1,
+          "inner": 40,
+          "infrared": 23
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 40,
+        "median_rms": {
+          "global": 0.7269108663740149,
+          "inner": 0.3780099930169202,
+          "infrared": 0.37768264651840106
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 23,
+          "inner": 19,
+          "infrared": 22
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 19,
+        "median_rms": {
+          "global": 0.26731562255981745,
+          "inner": 0.24975982825027748,
+          "infrared": 0.24994962257493414
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "flat",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.30862796567480155,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 48,
+          "infrared": 16
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 48,
+        "median_rms": {
+          "global": 0.6591567593932368,
+          "inner": 0.15134682585092524,
+          "infrared": 0.15858663086067298
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 21,
+          "inner": 16,
+          "infrared": 27
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 16,
+        "median_rms": {
+          "global": 0.10539654480793362,
+          "inner": 0.09683279468316616,
+          "infrared": 0.09631513383949258
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "rising",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.021765878479264655,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.6171011648395808,
+          "inner": 0.025834900486274154,
+          "infrared": 0.041899715231253326
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 0,
+          "infrared": 1
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 0,
+        "median_rms": {
+          "global": 0.02350244870196905,
+          "inner": 0.01438867275655996,
+          "infrared": 0.014337874976987386
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "rising",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.780730897412002,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 38,
+          "infrared": 26
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 38,
+        "median_rms": {
+          "global": 0.7108343873175726,
+          "inner": 0.36048438546937783,
+          "infrared": 0.36440272024773407
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 23,
+          "inner": 19,
+          "infrared": 22
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 19,
+        "median_rms": {
+          "global": 0.24938225885300813,
+          "inner": 0.23985090601414788,
+          "infrared": 0.23929724906907815
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "rising",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.31025703495266055,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 46,
+          "infrared": 18
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 46,
+        "median_rms": {
+          "global": 0.6326120760594703,
+          "inner": 0.15226623336073583,
+          "infrared": 0.15905619006179222
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 17,
+          "inner": 23,
+          "infrared": 24
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 23,
+        "median_rms": {
+          "global": 0.10519620367254756,
+          "inner": 0.09831654025452057,
+          "infrared": 0.09853701297845813
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "stream",
+      "snr": null,
+      "active": 1,
+      "median_centroid_rms_kms": 0.02402400405011243,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.5305672687747126,
+          "inner": 0.07974224969427558,
+          "infrared": 0.10242774939765562
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 0,
+          "inner": 1,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 1,
+        "correct": 1,
+        "median_rms": {
+          "global": 0.0270920386134669,
+          "inner": 0.017240579220306827,
+          "infrared": 0.0172679605940158
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "stream",
+      "snr": 20,
+      "active": 64,
+      "median_centroid_rms_kms": 0.7779265807122928,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 53,
+          "infrared": 11
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 53,
+        "median_rms": {
+          "global": 0.647658120958182,
+          "inner": 0.37244631237122283,
+          "infrared": 0.37877756856881367
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 20,
+          "inner": 13,
+          "infrared": 31
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 13,
+        "median_rms": {
+          "global": 0.2519898353627443,
+          "inner": 0.24825688095710427,
+          "infrared": 0.24897722402499367
+        }
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "truth": "inner",
+      "scenario": "stream",
+      "snr": 50,
+      "active": 64,
+      "median_centroid_rms_kms": 0.3052825028500049,
+      "first": {
+        "assigned": {
+          "global": 0,
+          "inner": 64,
+          "infrared": 0
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 64,
+        "median_rms": {
+          "global": 0.5441401101201229,
+          "inner": 0.17263188013888492,
+          "infrared": 0.18491762474668733
+        }
+      },
+      "first_third": {
+        "assigned": {
+          "global": 15,
+          "inner": 22,
+          "infrared": 27
+        },
+        "failures": 0,
+        "ties": 0,
+        "n": 64,
+        "correct": 22,
+        "median_rms": {
+          "global": 0.107457294291463,
+          "inner": 0.10056376769672343,
+          "infrared": 0.10013219913135818
+        }
+      }
+    }
+  ],
+  "order": [
+    "global",
+    "inner",
+    "infrared"
+  ],
+  "seed": 1954,
+  "scope": "Artificial spectra and equal-weight residual ranking on fixed footprints. No observed velocities."
+}
