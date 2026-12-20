@@ -1,0 +1,41 @@
+{'approx': {'constant_sfr_broad': {'median_mass': 807010705.0997732, 'n': 1605, 'offset': -0.3386775716648941}, 'broad_formed_mass': {'median_mass': 320697158.57453215, 'n': 3858, 'offset': 0.062106612036490934}}, 'parts': []}
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.0.hdf5
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4'] [35965573 34754140  2372681        0   266055        0] [128788874 129840464   8997544         0   1058548         0]
+0 Coordinates float64 (17562, 1) gzip
+0 Masses float32 (17562,) gzip
+1 Coordinates float64 (16970, 1) gzip
+1 Masses float32 (16970,) gzip
+2 Coordinates float64 (9269, 1) gzip
+2 Masses float32 (9269,) gzip
+4 Coordinates float64 (4158, 1) gzip
+4 Masses float32 (4158,) gzip
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.1.hdf5
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4'] [31174292 32253012  2080137        0   239010        0] [128788874 129840464   8997544         0   1058548         0]
+0 Coordinates float64 (15222, 1) gzip
+0 Masses float32 (15222,) gzip
+1 Coordinates float64 (15749, 1) gzip
+1 Masses float32 (15749,) gzip
+2 Coordinates float64 (8126, 1) gzip
+2 Masses float32 (8126,) gzip
+4 Coordinates float64 (3735, 1) gzip
+4 Masses float32 (3735,) gzip
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.2.hdf5
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4'] [32298171 30748366  2378186        0   268393        0] [128788874 129840464   8997544         0   1058548         0]
+0 Coordinates float64 (15771, 1) gzip
+0 Masses float32 (15771,) gzip
+1 Coordinates float64 (15014, 1) gzip
+1 Masses float32 (15014,) gzip
+2 Coordinates float64 (9290, 1) gzip
+2 Masses float32 (9290,) gzip
+4 Coordinates float64 (4194, 1) gzip
+4 Masses float32 (4194,) gzip
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.3.hdf5
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4'] [29350838 32084946  2166540        0   285090        0] [128788874 129840464   8997544         0   1058548         0]
+0 Coordinates float64 (14332, 1) gzip
+0 Masses float32 (14332,) gzip
+1 Coordinates float64 (15667, 1) gzip
+1 Masses float32 (15667,) gzip
+2 Coordinates float64 (8464, 1) gzip
+2 Masses float32 (8464,) gzip
+4 Coordinates float64 (4455, 1) gzip
+4 Masses float32 (4455,) gzip

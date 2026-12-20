@@ -1,0 +1,100 @@
+{
+  "approx": {
+    "constant_sfr_broad": {
+      "median_mass": 807010705.0997732,
+      "n": 1605,
+      "offset": -0.3386775716648941
+    },
+    "broad_formed_mass": {
+      "median_mass": 320697158.57453215,
+      "n": 3858,
+      "offset": 0.062106612036490934
+    }
+  },
+  "parts": [
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.0.hdf5",
+      "counts": [
+        35965573,
+        34754140,
+        2372681,
+        0,
+        266055,
+        0
+      ],
+      "size": 3211336247,
+      "etag": "\"5b238023-bf691a37\"",
+      "bytes_needed": 2054036572
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.1.hdf5",
+      "counts": [
+        31174292,
+        32253012,
+        2080137,
+        0,
+        239010,
+        0
+      ],
+      "size": 2845769726,
+      "etag": "\"5b238092-a99efffe\"",
+      "bytes_needed": 1840900628
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.2.hdf5",
+      "counts": [
+        32298171,
+        30748366,
+        2378186,
+        0,
+        268393,
+        0
+      ],
+      "size": 2871817959,
+      "etag": "\"5b238106-ab2c76e7\"",
+      "bytes_needed": 1839407248
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.3.hdf5",
+      "counts": [
+        29350838,
+        32084946,
+        2166540,
+        0,
+        285090,
+        0
+      ],
+      "size": 2727420661,
+      "etag": "\"5b23816c-a29122f5\"",
+      "bytes_needed": 1788847592
+    }
+  ],
+  "center": [
+    42515.8203125,
+    45157.5234375,
+    40609.328125
+  ],
+  "common": {
+    "NumPart_Total": [
+      128788874,
+      129840464,
+      8997544,
+      0,
+      1058548,
+      0
+    ],
+    "BoxSize": 60000.0,
+    "Time": 0.9999999999999996,
+    "Redshift": 4.440892098500626e-16,
+    "HubbleParam": 0.702,
+    "NumFilesPerSnapshot": 4,
+    "MassTable": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+}
