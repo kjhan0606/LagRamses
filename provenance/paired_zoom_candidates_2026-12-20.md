@@ -1603,3 +1603,35 @@ that owned their grid and the cell map agreed with its centre owner.
 No grid ownership error was recorded. The aggregate fingerprints
 agreed in all four records. The audit did not enumerate every particle
 ID. Neither stars nor sink clouds were present. No dump was written.
+
+## Restoring the first matched pair with early gas refinement
+
+Revision 9c7b16bf uses each checkpoint's own binary, original MPI size,
+Hilbert domains, birth threshold, shared stellar model and source files.
+It requires a successful stellar identity comparison inside lagRamses.
+The tests leave the pre-existing trajectories intact. Each job has
+a two-hour limit and an additional file budget of 2 GiB. At staging
+there were 135 TiB free. Each effective file has nrestart = 1,
+noutput = 1, aout = 1.1, tout = 1e100 and foutput = fbackup = 1e9.
+Neither job schedules a new dump or backup.
+
+* QUMOND 1793285 follows 1793174 and uses 16 ranks with 320 GiB.
+  The input is `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_resume_q_1793285/effective.nml`.
+  The run restores step 8 and executes step 9 again. Its reference
+  is the continuous ninth interval in the same integration. The checks
+  compare clocks, leaf counts, rms accelerations, solver residuals
+  and gas inventories including the cooling calls through L22.
+* ΛCDM 1793286 follows 1793175 and uses eight ranks with 256 GiB.
+  The input is `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_resume_l_1793286/effective.nml`.
+  The run restores step 9 and evolves through step 10. It checks the
+  saved gas tracer against an independent sum over the leaf cells,
+  the recovered initial particle level, CDM mass and counts, and the
+  stellar source and cooling sequence. There is no uninterrupted
+  tenth interval for this branch. The free step after the matched
+  output need not end at the QUMOND epoch.
+
+Both jobs report the extrema of hydrogen number density and T/μ
+over the input checkpoint's leaf cells. The calculation uses the
+specific internal energy, the adiabatic index and the snapshot units,
+with constants from the linked cooling module. These are box-wide
+ranges before the new interval. They do not describe a resolved ISM.
