@@ -38,7 +38,8 @@ fields = np.array([models[k] for k in keys])
 curves = np.sqrt(fields[:,1:]*nodes/SI)
 candidates = [t for t in read("intrinsic") if t["step"]=="0.125" and t["last"]=="14.75"]
 assert {t["host"] for t in candidates}=={"m11b"}
-a,b = np.array([[float(t[k]) for t in candidates] for k in ("a","b")]).T
+a,b = np.array([[float(t[k]) for t in candidates] for k in ("a","b")])
+assert a.shape==b.shape==(len(candidates),)
 ia,ib = np.searchsorted(nodes,[a,b])
 delta = np.log10(fields[:,:,ib]/fields[:,:,ia])
 np.testing.assert_allclose(delta[0].T,[[float(t[k]) for k in ("bar","total","Q")] for t in candidates],atol=1.e-12)
