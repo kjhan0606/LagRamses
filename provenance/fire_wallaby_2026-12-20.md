@@ -231,3 +231,27 @@ and one normalization there is a single shape constraint. The
 calculation cannot establish a local feature or favour either
 gravity model. A comparison with data requires correlated velocity
 errors, pressure support and noncircular motions.
+
+### Figures and table keys
+
+[Two or three offsets](results/rar_fire_jplot_1795489/offsets.pdf)
+uses the samples in the table. The [beam comparison](results/rar_fire_jplot_1795489/joint.pdf)
+uses all 4096 draws for each halo, including those outside the
+stellar mass window. The left panels use the predicted velocities.
+The right panels allow a single velocity factor per draw. Symbols
+show medians and bars span percentiles 16 to 84 across the draws.
+Dotted lines mark 5%. The plotted draws are correlated across
+models and offsets and do not represent independent galaxies.
+
+In [joint.csv](results/rar_fire_joint_1795479/joint.csv), `fine`
+uses the finer force mesh and original beam. The suffixes 16, 50
+and 84 denote percentiles. The columns `fixed` and `shape` give
+fractions, `scale` gives the multiplier on the halo prediction and
+`max_kms` gives a speed difference in km/s. The `raw` columns
+refer to the projected velocities before beam convolution.
+`hit5` and `shape5` count draws that meet the 5% condition.
+`max_kms5` counts draws that meet the 5 km/s condition without
+rescaling. The `half_beam` and `half_finer` cases both use the
+same original sky offsets. They differ in the radial quadrature.
+`within_stars` suppresses only H I emission outside the last
+measured stellar annulus. It leaves the input forces unchanged.
