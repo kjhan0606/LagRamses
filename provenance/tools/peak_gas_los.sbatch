@@ -26,12 +26,12 @@ test "$(df -B1 --output=avail .|tail -1)" -gt 134217728
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "Existing checkpoint analysis $site $mode. No simulation, dumps or backups." > policy.txt
-for name in peak_gas_los peak_spin_budget peak_gas_impulse ramses_snapshot_units lcdm_g205_spatial_refinement_z49;do
+for name in peak_gas_los peak_line_phase peak_spin_budget peak_gas_impulse ramses_snapshot_units lcdm_g205_spatial_refinement_z49;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 unset PYTHONHOME PYTHONPATH PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-/home/kjhan/miniconda3/bin/python -sB -c "from peak_gas_los import checks;print(checks())"
+/home/kjhan/miniconda3/bin/python -sB -c "from peak_gas_los import checks,verify;print(checks(),verify())"
 stage(){
     local d=$base/runs/$2
     grep -Fxq "$3" "$d/COMPLETE"
@@ -88,5 +88,5 @@ for key in n0 n1 q1;do cmp "$key/ramses_final3d" q0/ramses_final3d;done
 sha256sum q0/inputs.sha256 n0/inputs.sha256 n1/inputs.sha256 >>inputs.sha256
 /home/kjhan/miniconda3/bin/python -sB peak_gas_los.py "$site" "$mode" > report.txt
 sha256sum --strict --status -c inputs.sha256 tables.sha256
-sha256sum revision.txt policy.txt job.sbatch inputs.sha256 site.json tables.sha256 summary.json spectra.npz report.txt >artifacts.sha256
+sha256sum revision.txt policy.txt job.sbatch inputs.sha256 site.json tables.sha256 summary.json spectra.npz report.txt phase.txt >artifacts.sha256
 echo "GAS_LOS_VERIFIED $site $mode" > COMPLETE

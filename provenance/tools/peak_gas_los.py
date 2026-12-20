@@ -10,6 +10,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.special import ndtr
 
 from peak_gas_impulse import read
+from peak_line_phase import phase_error, verify
 from ramses_snapshot_units import M_PER_KPC, MSUN_G
 from peak_spin_budget import coords, window
 
@@ -196,13 +197,19 @@ def analyse(key, centre, prior, maps):
             assert np.max(abs(inferred-offdiag)) < R*dx*dv + 1.e-12
             error = np.linalg.norm(out["j"]-exact["j"])
             row["sampled"][dv] = dict(**out, error=error)
+        row["phase"] = {}
+        for dv in (.25,1.,2.,4.):
+            ph = phase_error(xyz,speed,thermal,mass,dv,split)
+            row["phase"][dv] = ph
+            if dv in row["sampled"]:
+                check(ph["bias_at_zero"], row["sampled"][dv]["j"]-exact["j"],atol=2.e-13,rtol=1.e-10)
         print(key,kind,*(f"{np.linalg.norm(exact[k]):.7g}" for k in ("j","symmetric")),
               *(f"{row['sampled'][dv]['error']:.7g}" for dv in (.25,4.)),flush=True)
     return result
 
 
 def main(site, models):
-    assert __debug__ and checks()
+    assert __debug__ and checks() and verify()
     prior = json.loads(Path("previous.json").read_text())
     meta = json.loads(Path("site.json").read_text())
     assert site==meta["site"]==prior["site"]
@@ -214,6 +221,13 @@ def main(site, models):
         for t in (0,1):
             key = f"{model}{t}"
             results[key] = analyse(key,centre,prior,maps)
+    with Path("phase.txt").open("w") as f:
+        print("state field dv shared_rms independent_rms envelope",file=f)
+        for key,data in results.items():
+            for kind in ("peculiar","expanding"):
+                for dv,stats in data[kind]["phase"].items():
+                    print(key,kind,dv,*(f"{stats[k]:.6g}" for k in
+                                        ("shared_rms","independent_rms","envelope")),file=f)
     np.savez_compressed("spectra.npz",**maps)
     Path("summary.json").write_text(json.dumps(dict(site=site,centre=centre,units="kpc km/s",
         radius_cells=R,states=results),default=lambda x:x.tolist(),indent=2,allow_nan=False)+"\n")
