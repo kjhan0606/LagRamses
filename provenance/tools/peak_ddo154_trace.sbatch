@@ -27,7 +27,7 @@ trap 'echo "$LINENO" > FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "Read static DDO 154 potential gradients only. No snapshots or backups." > policy.txt
-for name in peak_ddo154_rings peak_ddo154_split peak_ddo154_los peak_ddo154_trace;do
+for name in disc_linear_response peak_ddo154_rings peak_ddo154_split peak_ddo154_los peak_ddo154_trace;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 git -C "$repo" show "$rev:provenance/results/ddo154_force_grid_1753354/ring_fields.json" > rings.json

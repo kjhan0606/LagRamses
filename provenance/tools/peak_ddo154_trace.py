@@ -5,7 +5,8 @@ import sys
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
-from peak_ddo154_los import RATE, MYR, check, r, projected
+from peak_ddo154_los import check, r, projected
+from disc_linear_response import RATE, MYR
 
 FINE = '1792490'
 REF = json.loads(Path("response.json").read_text())["cases"][FINE]
