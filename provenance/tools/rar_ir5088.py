@@ -76,18 +76,28 @@ write("geometry.csv",geometry)
 def rebin(key,ml,variant):
     ref = annuli(beam,ml,20)
     sigma = np.array([p["sigma_star_p50"] for p in ref])
-    b = sky+scatter*{"main":0,"gas_only":0,"sky_hi":1,"sky_lo":-1}[variant]
-    assert np.min(raw[key])>b and np.min(raw["P3"])>b
-    ratio = cases[key]["q"]/orig["axis_ratio"]*(raw[key]-b)/(raw["P3"]-b)
-    normalization = (sigma*ratio@area)/(sigma@area)
-    new = sigma*ratio/normalization if variant!="gas_only" else sigma
+    b = sky+scatter*{"main":0,"gas_only":0,"direct":0,"sky_hi":1,"sky_lo":-1}[variant]
+    assert np.min(raw[key])>b
+    if variant in ("main","gas_only"):
+        assert np.min(raw["P3"])>b
+        ratio = cases[key]["q"]/orig["axis_ratio"]*(raw[key]-b)/(raw["P3"]-b)
+        normalization = (sigma*ratio@area)/(sigma@area)
+        new = sigma*ratio/normalization if variant=="main" else sigma
+    else:
+        # Use the new unmasked light per area directly, fixing the enclosed P3 flux.
+        # The old aperture has negative outer light under the high background.
+        # Its flux ratio is undefined there. Never clip a bin or divide by that flux.
+        intensity = raw[key]-b
+        normalization = (intensity@area)/(sigma@area)
+        new = intensity/normalization
+        ratio = [None]*len(sigma)
     np.testing.assert_allclose(new@area,sigma@area,rtol=1.e-12)
     if key=="P3":
         np.testing.assert_allclose(new,sigma,rtol=1.e-12)
     for j,p in enumerate(ref):
         p["sigma_star_p50"] = new[j]
         photometry.append(dict(key=key,ml=ml,variant=variant,outer=p["outer_arcsec"],sky=b,
-                               raw=raw[key][j],fraction=coverage[key][j],flux_ratio=ratio[j],
+                               raw=raw[key][j],old_raw=raw["P3"][j],fraction=coverage[key][j],flux_ratio=ratio[j],
                                norm=normalization,old=sigma[j],new=new[j]))
     return ref
 cat, = [r for r in read(Path("s4g.csv")) if r["object"]=="NGC5088"]
@@ -111,7 +121,7 @@ for ml in (.5,.7):
     for key,g in cases.items():
         variants = ["main"]
         if key.startswith("IR"):
-            variants += ["gas_only","sky_hi","sky_lo"]
+            variants += ["gas_only","direct","sky_hi","sky_lo"]
         for variant in variants:
             stars = rebin(key,ml,variant)
             for mesh,(n,dx0) in meshes.items():
@@ -148,7 +158,7 @@ for ml in (.5,.7):
                                       **stats("shift",diff[:,j]-base_diff[:,j]),
                                       fraction_gt_zero=np.mean(diff[:,j]>0)))
                 print(key,ml,variant,mesh,np.median(diff[:,1]),flush=True)
-assert len(gravity)==360 and len(local)==288
+assert len(gravity)==400 and len(local)==320
 write("gravity.csv",gravity)
 write("photometry.csv",photometry)
 write("contrasts.csv",local)
