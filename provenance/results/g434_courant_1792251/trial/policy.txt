@@ -1,0 +1,1 @@
+Group 434 minmod reduced Courant test /gpfs/kjhan/RAR_QUMOND/runs/g434_courant_bKdvT9yn/trial/effective.nml noutput=1 aout=1.1 (future), tout=1e100 foutput=fbackup=1e9 nstepmax=18. No dumps or backups. Total log and binary budget 4 GiB. Free bytes 145677556383744

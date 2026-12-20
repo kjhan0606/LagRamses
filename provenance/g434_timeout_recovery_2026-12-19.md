@@ -320,3 +320,34 @@ which reports an extra digit. Grammar 1792721 adds the shorter
 minmod steps after 1792251. Job 1792722 compares all four runs
 after 1792251 and 1792657. Both analyses use 1787dacf and write
 only diagnostics.
+
+### Shorter steps with minmod
+
+[Grammar 1792251](results/g434_courant_1792251/result.json) used the
+same executable and initial fields as 1791896. We reduced the Courant
+factor from 0.4 to 0.2 and kept pressure correction off. Both runs
+redistributed the load only at the start. The first step took 0.50527
+times the original code time. The 18 steps reached a = 0.01293464,
+past the eight-step endpoint at a = 0.01260485. Neither the local
+pre-cooling check nor the global diagnostic reported negative internal
+energy. The longer steps had produced 243 negative leaf visits on
+level 8. A cell can contribute more than once. The checks cover only
+the recorded stages over this short interval.
+
+[Grammar 1792721](results/g434_heat_1792721/budget.json) compared the
+same 2.25396658 × 10¹⁴ s of proper time as above. Linear weighting
+included 98.890% of the sixteenth short interval. Heating contributed
+6.6573 × 10⁵⁶ erg and cooling removed 4.2961 × 10⁵² erg. The recorded
+increment exceeded their difference by 1.83 × 10⁴² erg, or
+2.75 × 10⁻¹⁵ of the heating. The sum of absolute residuals across
+levels and steps was 8.99 × 10⁴² erg. The two level 8 inventories
+agreed within 4.52 × 10⁻¹⁴ of the gas energy before the update.
+
+The energy balance now closes to near roundoff. Heating decreased
+by 6.1% and cooling fell by a factor of 6.2 relative to the longer
+minmod steps. We therefore cannot infer convergence of either rate.
+Grammar 1792736 (49197ea7) tests 38 steps at a Courant factor of 0.1
+with the same initial redistribution. After success, 1792788
+(eff205e0) checks the inputs, executable and effective settings
+and compares all three minmod runs over the same physical interval.
+Neither job requests snapshots or backups.
