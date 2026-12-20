@@ -106,3 +106,42 @@ the prefix and following the latest 12-step median gives 51.66 h,
 above the 48-hour retry. The estimate assumes a similar partition
 and evolution. Slurm accounting, rather than this extrapolation,
 determines whether a retry is permitted.
+
+## Two restart intervals for l_PP
+
+The initial preflight 1796587 rejected the two-space indentation
+of cooling, metal and dust parameters. [Grammar 1796602](results/peak_q320_preflight_1796602/)
+checked the unchanged original namelist digest and each unique
+setting after trimming whitespace. It read and verified the step-160
+snapshot (10,653,558,992 bytes, 47,607,589 leaves), including the
+full checksum manifest, and rejected incorrect epoch, clock, step
+and residual reports. The archived segment validator from 91845fdc
+differs between the two stages only in the checkpoint indices,
+start and stop. The preflight compared the launch environment
+and MPI command with the archived runner, and tested the timeout
+guard with both positive and negative cases. It did not execute
+a new simulation.
+
+Both staged inputs use the original executable, MPI placement rule,
+16 ranks with 20 GiB per rank, TCP over OFI and a 42-hour
+allocation on shared nodes per stage. The source mode is 63 with baryons, cooling
+and heating, enrichment, stellar and AGN prescriptions, without
+dust or radiative transfer. The previous segment found no stellar
+birth. The two jobs preserve noutput=1, aout=1.1, tout=1e100 and
+fbackup=10⁹. Only the periodic output at the indicated stop is due.
+Each stage requests one 10–16 GiB synchronized dump, with separate
+32 GiB budgets. Space at staging was 102 TiB.
+
+| Job | Effective input | nrestart | nstepmax | foutput | Output |
+|---|---|---:|---:|---:|---|
+| 1796620 | /gpfs/kjhan/RAR_QUMOND/runs/peak_split_1796620/effective.nml | 2 | 241 | 240 | 00003 |
+| 1796621 | /gpfs/kjhan/RAR_QUMOND/runs/peak_split_1796621/effective.nml | 3 | 321 | 320 | 00004 |
+
+The staged namelists match the preflight files byte for byte.
+Their SHA-256 digests in order are
+`31779803af813d8c2a13887ae49a7a35d3531d86abfe4c59d31f8b1d9fa60391`
+and `972bb1de38fd6803dba6d9f5d4964498938029c2a375eb96a12b6aa365f269ad`.
+Step 240 is an overlap for the force and clock comparison.
+Downstream consumers must distinguish the split step-320 file
+00004 from the single-segment file 00003. Do not present the
+intermediate snapshot to the existing step-320 consumers.
