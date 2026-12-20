@@ -1,0 +1,4 @@
+Paired force diagnostic at z=49 with gas, star formation, cooling, UV heating, metals and stellar feedback. No CDM, sinks, dust or RT. Free bytes 93873976115200
+/gpfs/kjhan/RAR_QUMOND/runs/rar_annuli_hllc_L0BtbO2L/qumond/effective.nml nstepmax=8 noutput=1 future aout=1.1 tout=1e100 foutput=fbackup=1e9
+/gpfs/kjhan/RAR_QUMOND/runs/rar_annuli_hllc_L0BtbO2L/newton/effective.nml nstepmax=8 noutput=1 future aout=1.1 tout=1e100 foutput=fbackup=1e9
+No dumps or backups (0 bytes). No per-cell exports. Expect about 120 MiB including binary and logs.
