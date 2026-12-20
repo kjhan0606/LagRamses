@@ -19,6 +19,8 @@ summary = audit(Path("rank_0.log"), mode)
 assert summary["steps"] == steps and math.isclose(summary["min_dt"], .0425)
 report = []
 logs = []
+thermal_failures = []
+nonpositive = []
 limits = np.array([1e-11,1e-16,1e-16,1e-16,1e-21])
 for rank in range(16):
     rows = {name: [] for name in ("PEAK_LIMIT", "PEAK_EINT_STAGE", "PEAK_TOTAL", "PEAK_WORK")}
@@ -64,9 +66,13 @@ for step in range(steps):
             assert math.isfinite(float(row[5]))
             minima[stage] = min(minima[stage], float(row[5]))
             if stage != 1:
-                assert int(row[3]) == 0 and float(row[5]) > 0 and float(row[6]) == 0
+                if int(row[3]) != 0 or float(row[5]) <= 0 or float(row[6]) != 0:
+                    nonpositive.append([step,rank,stage,int(row[3]),float(row[5]),float(row[6])])
         for a, b in ((2, 3), (5, 6)):
-            assert math.isclose(float(energies[a][5]), float(energies[b][5]), rel_tol=1e-8, abs_tol=1e-22)
+            x, y = float(energies[a][5]),float(energies[b][5])
+            if not math.isclose(x,y,rel_tol=1e-8,abs_tol=1e-22):
+                thermal_failures.append([step,rank,a,b,x,y,abs(x-y),abs(x-y)/max(abs(x),abs(y),1.e-99),
+                                         int(energies[a][4]),int(energies[b][4])])
         kick, = records("PEAK_WORK", 1)
         budgets.append([math.fsum([float(y),-float(x),-float(k)]) for x,y,k in
                         zip(totals[0][1:], totals[3][1:], ["0", *kick], strict=True)])
@@ -83,7 +89,7 @@ for step in range(steps):
     measured = residual
     if wide:
         measured = np.array([float(sum(xs)/cells) for xs in zip(*precise,strict=True)])
-    if precision!="diagnose_failed_parent":
+    if precision=="original":
         assert np.all(np.abs(measured)<limits), (step,measured)
     report.append(dict(changed=changed, peak=peak, minima=minima.tolist(), residual=measured.tolist(),
                        binary64=residual.tolist(), energy_before=math.fsum(energies_before)/cells))
@@ -96,6 +102,12 @@ if precision!="original":
     if precision=="diagnose_failed_parent":
         assert bad.size and np.all(np.abs(base[bad[0],4]+1.08714312e-21)<1e-29)
     stats = dict(precision=precision, steps=steps, limits=limits.tolist(),
+                 nonpositive_count=len(nonpositive), nonpositive_first=nonpositive[:3],
+                 thermal_mismatches=len(thermal_failures), thermal_first=thermal_failures[:3],
+                 mismatches_by_pair={str(k):sum(r[2]==k for r in thermal_failures) for k in (2,5)},
+                 differing_cells=sum(r[8]!=r[9] for r in thermal_failures),
+                 max_abs_mismatch=max(thermal_failures,key=lambda r:r[6],default=None),
+                 max_rel_mismatch=max(thermal_failures,key=lambda r:r[7],default=None),
                  binary64_failed_steps=len(bad), first_failed=int(bad[0]) if bad.size else None,
                  binary64_exceedances=(np.abs(base)>=limits).sum(axis=0).tolist(),
                  binary64_max=np.abs(base).max(axis=0).tolist(),
@@ -108,5 +120,7 @@ if precision!="original":
     Path("precision.json").write_text(json.dumps(stats,indent=2,allow_nan=False)+"\n")
     if precision=="diagnose_failed_parent":
         raise SystemExit(3)
+    assert np.all(np.abs(values)<limits), stats
+assert not thermal_failures and not nonpositive, (thermal_failures[:1],nonpositive[:1])
 summary["transport"] = report
 print(json.dumps(summary, indent=2, allow_nan=False))
