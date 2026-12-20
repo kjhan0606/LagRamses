@@ -1,0 +1,92 @@
+{
+  "density": {
+    "real_space": 0.08275099002024415,
+    "file_modes": 0.08284480550452558,
+    "signed_prediction": 0.08284480464832605,
+    "common_sign": 0.14937766213977735,
+    "spectral_shape_loss": 0.8506223378602225,
+    "opposite_sign_loss": 0.06653285749145128,
+    "omitted_variance": [
+      4.4297898682543746e-14,
+      0.00226342214980757
+    ],
+    "rms": [
+      0.0008192897401131147,
+      0.043246064534924175
+    ],
+    "relative_field_errors": {
+      "q_ic_deltab": 1.3249476880894786e-07,
+      "l_ic_deltab": 2.528241128131106e-08
+    }
+  },
+  "velocity": {
+    "real_space": 0.6095584095478634,
+    "file_modes": 0.6095604614786709,
+    "signed_prediction": 0.6095604583135373,
+    "common_sign": 0.7580998705120627,
+    "spectral_shape_loss": 0.24190012948793685,
+    "opposite_sign_loss": 0.14853941219852565,
+    "omitted_variance": [
+      2.220446049250313e-16,
+      6.7324725435691235e-06
+    ],
+    "rms": [
+      2.0356726554553686,
+      51.46164422179181
+    ],
+    "relative_field_errors": {
+      "q_ic_velbx": 5.18820451408342e-08,
+      "l_ic_velbx": 2.565017709400297e-08,
+      "q_ic_velby": 2.558920613733299e-08,
+      "l_ic_velby": 2.5060470554689457e-08,
+      "q_ic_velbz": 2.5856779062648056e-08,
+      "l_ic_velbz": 2.5139179653998918e-08
+    }
+  },
+  "peaks": {
+    "qq": {
+      "count": 9,
+      "rms": 0.000819289735597406,
+      "max_contrast": 0.0026994482241724516,
+      "exact_vs_files": 9,
+      "file_count": 9
+    },
+    "ql": {
+      "count": 9,
+      "rms": 0.000819289735597406,
+      "max_contrast": 0.0029257523851631273
+    },
+    "lq": {
+      "count": 10122,
+      "rms": 0.0431970947570486,
+      "max_contrast": 0.13573700436733538
+    },
+    "ll": {
+      "count": 10110,
+      "rms": 0.0431970947570486,
+      "max_contrast": 0.15162716586163816,
+      "exact_vs_files": 9559,
+      "file_count": 10082
+    },
+    "qq_ql": {
+      "exact": 0,
+      "unique4": 0
+    },
+    "ll_lq": {
+      "exact": 1,
+      "unique4": 1076
+    },
+    "qq_ll": {
+      "exact": 0,
+      "unique4": 1
+    },
+    "ql_ll": {
+      "exact": 0,
+      "unique4": 1
+    },
+    "qq_lq": {
+      "exact": 0,
+      "unique4": 2
+    }
+  }
+}
