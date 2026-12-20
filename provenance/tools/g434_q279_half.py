@@ -14,7 +14,7 @@ result = json.loads(Path('summary.json').read_text())
 log = Path('rank_0.log').read_text()
 start = ref['final_coarse_step']
 mode = sys.argv[1] if len(sys.argv)>1 else 'half'
-steps, cap = {'minmod': (4,.085), 'half': (8,.0425)}[mode]
+steps, cap = {'sonic': (4,.085), 'minmod': (4,.085), 'half': (8,.0425)}[mode]
 assert start == 276 and result['final_coarse_step'] == start+steps
 assert result['completed_steps'] == steps
 clock, = records(log, 'RAR_QUMOND_RESTART_CLOCK_V1', 3)

@@ -29,6 +29,9 @@ case "$mode" in
   minmod)
     steps=4 cap=0.085 slope=1
     digest=69573b8398808eafb2ff0189cbc0d987934b553a51a8f05844210b19215397a4 ;;
+  sonic)
+    steps=4 cap=0.085 slope=9
+    digest=656661a17ecaa1623b33988aeb8df51c7ada2cb59af7316c7761aefe4928891a ;;
   *) exit 2 ;;
 esac
 [[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_${mode}_[A-Za-z0-9]{8}$ ]]
@@ -72,8 +75,23 @@ for lvl in 8 9 10 11 12; do
         test "$(realpath "ic$lvl/$field")" = "$(realpath "$stage/ic$lvl/$field")"
     done
 done
-cp "$ref/ramses_final3d" .
-cmp ramses_final3d "$ref/ramses_final3d"
+executable=$ref/ramses_final3d
+extras=()
+if [[ $mode == sonic ]];then
+    probe=$base/builds/g434_track_1794943
+    cmp "$probe/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_track_1794943/artifacts.sha256")
+    (cd "$probe";grep -Fxq G434_TRACK_FIXTURE_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    (cd "$ref";sha256sum --strict --status -c "$probe/original.sha256")
+    grep -Fxq " riemann='llf'" effective.nml
+    executable=$probe/ramses_final3d
+    git -C "$repo" show "$rev:provenance/tools/g434_qwork.py" >g434_qwork.py
+    git -C "$repo" show "$rev:provenance/tools/g434_track.py" >track.py
+    git -C "$repo" show "$rev:provenance/results/g434_cold_1794939/response.csv" >response.csv
+    extras=(g434_qwork.py track.py response.csv "$probe/artifacts.sha256")
+fi
+cp "$executable" .
+cmp ramses_final3d "$executable"
 nstep=$((276+steps))
 for key in "slope_type=$slope" "nstepmax=$nstep" "nrestart=$((10#$index))" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
         cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. sink_AGN=.true. agn=.true. create_sinks=.true. \
@@ -83,7 +101,7 @@ for key in "slope_type=$slope" "nstepmax=$nstep" "nrestart=$((10#$index))" noutp
 done
 printf 'Group 434 diagnostic only, %s/effective.nml. nrestart=%d nstepmax=%d. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9; zero new dumps or backups. Linked prior only, historical dump 15605397360 bytes. Log budget %d bytes, free %d.\n' \
     "$root" "$((10#$index))" "$nstep" "$budget" "$free" | tee dump_policy.txt
-sha256sum job.sbatch revision.txt verify.py check.py tests/*.py provenance/tools/*.py effective.nml dump_policy.txt \
+sha256sum "${extras[@]}" job.sbatch revision.txt verify.py check.py tests/*.py provenance/tools/*.py effective.nml dump_policy.txt \
     failure.json job_id reference.json ramses_final3d "$receipt/artifacts.sha256" "$ref/inputs.sha256" \
     "$stage/artifacts.sha256" "$build/artifacts.sha256" "$prior"/{COMPLETE,data_$index.h5} > inputs.sha256
 cmp "$prior/COMPLETE" "$ref/$prior/COMPLETE"
@@ -118,5 +136,11 @@ env -u LD_LIBRARY_PATH PYTHONPATH="$root/tests" "$py" -Bs provenance/tools/qumon
     --adaptive --expected-steps "$steps" --timestep-cap "$cap" --resume-from reference.json > summary.json
 env -u LD_LIBRARY_PATH "$py" -IsB verify.py "$mode"
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 summary.json recovery.json launcher.log placement.txt rank_*.log > artifacts.sha256
+products=()
+if [[ $mode == sonic ]];then
+    grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' rank_0.log
+    env -u LD_LIBRARY_PATH "$py" -IsB track.py
+    products=(tracked.json)
+fi
+sha256sum "${products[@]}" inputs.sha256 summary.json recovery.json launcher.log placement.txt rank_*.log > artifacts.sha256
 echo "G434_Q279_${mode^^}_DIAGNOSTIC_ONLY" > COMPLETE

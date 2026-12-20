@@ -1,0 +1,42 @@
+--- work.f90
++++ work.f90
+@@ -17,4 +17,6 @@
+      end subroutine
+   end interface
++  integer::target(3),xyz_idx(3),hits
++  real(dp)::tracked(10)
+   integer::j,k,i,g,d,idx,n,bad_old,bad_flux,bad_kick,post_idx
+   real(dp)::rho,e0,e1,e2,minimum,lo2,h(3),kick(3),q(5),pre(5),post(5),x(3)
+@@ -26,4 +28,8 @@
+      return
+   endif
++  ! Track the fixed coordinates even when the minimum moves to a different cell.
++  hits=0
++  target=[1920,2036,1914]
++  if(nstep_coarse==0.and.lev==8)target=127 ! two-cell build fixture
+   n=0;bad_old=0;bad_flux=0;bad_kick=0;idx=0;post_idx=0
+   minimum=huge(1d0);lo2=huge(1d0)
+@@ -41,4 +47,14 @@
+         if(e0<=0d0)bad_old=bad_old+1
+         if(e1<=0d0)bad_flux=bad_flux+1
++        if(lev==12.or.(nstep_coarse==0.and.lev==8))then
++           do d=1,3
++              xyz_idx(d)=nint(xg(g,d)*2**lev)+ibits(k-1,d-1,1)-1
++           enddo
++           if(all(xyz_idx==target))then
++              hits=hits+1
++              tracked(1:5)=uold(i,1:5)
++              tracked(6:10)=unew(i,1:5)
++           endif
++        endif
+         if(e1>=minimum)cycle
+         idx=i;minimum=e1;initial=e0
+@@ -65,4 +81,8 @@
+      enddo
+   enddo
++  if(hits>1)error stop 58
++  if(hits==1)then
++     write(*,'(A,6(1x,I0),11(1x,ES25.16E3))') 'G434_TRACK_V1',nstep_coarse,lev,myid,target,aexp,tracked
++  endif
+   post=uold(idx,1:5)
+   kick=q(1)*h
