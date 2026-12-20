@@ -176,3 +176,73 @@ The effective file is
 One unreachable output at a = 1.1, tout = 1e100 and intervals of
 1e9 for foutput and fbackup imply no snapshots or backups.
 The log and executable allowance is 4 GiB with 137 TiB free.
+
+## Repeat the comparison at the measured QUMOND epoch
+
+The older ΛCDM run 1767882 had a positive final state despite many
+negative cell updates earlier in the trajectory. We therefore test
+the time history before using the snapshot. Group 434 remains an
+early gas calculation. These trials cannot supply galaxy rotation
+curves or establish which model fits a RAR.
+
+[Job 1792599](results/g434_qhistory_1792599/history.json) checked
+the QUMOND logs for all sixteen ranks in each of five segments. The
+restart chain follows jobs 1764143, 1764313, 1764616, 1765622 and
+1765639. It spans steps 0 to 195. The checkpoint manifests link each
+segment to its predecessor. Each interval has a record after cooling
+on each of levels 8 through 13, giving 1,170 records. No segment
+logged a negative internal energy alert. The diagnostic after the
+Godunov update reports only failures, so these logs do not quantify
+the minimum at that stage. The endpoint has no stars or sinks.
+The history audit verifies the recorded manifests and logs. The
+matched job also verifies the target file against its recorded digest.
+
+### Which gas state supplies the gravitational work?
+
+The [passive diagnostic](tools/g434_work.f90) observes the existing
+update. Let h be the old acceleration times half the step, and let
+Δp = ρ₀ h be the impulse per volume. The code evaluates the change
+in kinetic energy using the transported momentum p and density ρ.
+The diagnostic compares (p + Δp/2) · Δp / ρ with the alternative
+(p₀ + Δp/2) · h using the old momentum p₀. Both estimates use the
+same transported state and the same final momentum. We check our
+reconstruction of the native impulse and work against the actual
+update. We count changes of sign in both directions. A single-step
+estimate cannot determine the trajectory with a different source.
+
+The [two-cell test](results/g434_work_1792551/test.log) at e667c663
+reproduced the native energy and momentum exactly. On one cell the
+alternative changed the internal energy density from −0.125 to
++0.875 in code units. On the second it changed +0.125 to −0.875.
+These manufactured inputs test the diagnostic only.
+
+### Conditional jobs
+
+Grammar 1792588 uses b11a1648 and waits for 1792251. The runner
+requires the 18-step test to cover the earlier eight-step interval
+without a recorded alert. It then starts fresh at z = 99 with the
+same minmod slopes, HLLC flux, Courant factor 0.2 and pressure_fix
+off. It checks that the scale factors over the first 18 intervals
+match the short trial. The wrapper leaves the hydro solver unchanged.
+The input includes cooling and heating, metals, stellar sources and
+AGN feedback. Dust and radiation transport are off.
+
+The effective input is
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_work_match_qYiBCYcK/trial/effective.nml`.
+Eight ranks use 32 GiB per rank for at most six hours. The single
+matched output has a = 0.0150190075407252 (z = 65.5823), with
+tout = 1e100, foutput = fbackup = 1e9 and nstepmax = 128. The
+previous output used 24,817,378,472 bytes. The budget is 64 GiB for
+one output and 4 GiB for logs and executable, with 135 TiB free at
+staging. No backup is scheduled. A recorded negative state prevents
+release of the snapshot for the comparison.
+
+Grammar 1792605 uses fd236236 after 1792588. It checks the two
+snapshot manifests and the earlier QUMOND history. It measures
+density, regional thermal and kinetic energies and a gas-only Newtonian Jeans length
+relative to the mesh. This common resolution diagnostic is not a
+QUMOND collapse criterion. The job writes compact tables. The two runs
+differ in their initial fields, expansion histories, time steps and
+slope limiters. QUMOND uses monotonized central slopes. The pair
+therefore compares two numerical realizations and cannot isolate
+the gravitational force law. Both jobs were pending at submission.
