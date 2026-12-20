@@ -81,8 +81,10 @@ def mesh_census(text, summary, cooling):
         if row:
             step = int(row.group(1))
             assert step not in grids and current[8] == 256**3//8
-            assert set(current) in (set(range(8, 13)), set(range(8, 14)))
-            grids[step] = dict(current)
+            assert set(current) in (set(range(1, 13)), set(range(1, 14)))
+            # The complete base tree is printed too. Levels below 8 have no leaves.
+            assert all(current[k+1] == 8*current[k] for k in range(1, 8))
+            grids[step] = {k: n for k, n in current.items() if k >= 8}
     assert sorted(grids) == list(range(276, summary["final_coarse_step"]+1))
     for step, _, initial, final in summary["regrids"]:
         step = int(step)
