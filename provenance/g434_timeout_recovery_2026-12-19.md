@@ -593,3 +593,17 @@ Jobs 1793789 and 1793790 (935d86b2) require successive successful
 exits. They check the matched fields and recompute gravity on fixed
 grids. Different slope limiters and initial conditions still limit
 what this comparison can tell us about the gravity law.
+
+## 2026-12-20 KST — QUMOND saved state at step 276
+
+The request from 1780974 produced output 00006 in the run directory
+for 1765640. [Grammar 1793793](results/g434_q276_1793793/summary.json)
+checked the completed 15,605,397,360-byte HDF5 file against the text
+metadata. At a = 0.01828420776105413 the previous step was 275 and
+the source generation was 276. All 72,814,792 leaf cells had positive
+internal energy. The minimum energy density was 7.292 × 10⁻¹³ in
+code units. The [file digests](results/g434_q276_1793793/checkpoint.sha256)
+identify this output separately from the earlier matched epoch.
+This check covers the saved state only. The parent has yet to reach
+a = 0.020 at this checkpoint. The independent audit (1781009) and
+one-step test (1781138) remain prerequisites for recovery.
