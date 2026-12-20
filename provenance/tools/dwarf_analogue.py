@@ -47,7 +47,7 @@ def index(t):
 
 
 def select(table,**kw):
-    return [t for t in table if all(t[k]==str(v) for k,v in kw.items())]
+    return [t for t in table if all(str(t[k])==str(v) for k,v in kw.items())]
 
 
 def interval(tab, f):
@@ -129,6 +129,8 @@ for gal,ax in zip((47,133),axes):
             ax.plot(float(aa[0]["gap0"]),y-.20,"s",mfc="white",mec="#135985",ms=5)
     for tag,s in (("all",select(matches,gal=gal)),("donors",select(matches,gal=gal,original=1)),
                   ("reference",select(matches,gal=gal,original=1,reference=1))):
+        expected = {47:{"all":128,"donors":32,"reference":4},133:{"all":1152,"donors":144,"reference":16}}
+        assert len(s)==expected[gal][tag]
         best = min(s,key=lambda t:t["maximum"])
         info[tag] = dict(n=len(s),minimum=best["maximum"],host=best["host"],shape=min(t["shape"] for t in s),
                          within03=sum(int(t["maximum"]<=.03) for t in s),
