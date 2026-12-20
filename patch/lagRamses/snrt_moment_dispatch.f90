@@ -10,6 +10,7 @@ module snrt_moment_dispatch
   private
   integer,save::choice=1,sharing=1,threads=1
   integer,public,save::mn_cpu_closures=0,mn_gpu_closures=0,mn_cpu_faces=0,mn_gpu_faces=0
+  public::mn_dispatch_cpu_faces,mn_dispatch_cpu_closure,mn_dispatch_flux_cells
   public::mn_dispatch_initialize,mn_dispatch_closure,mn_dispatch_closure_replay,mn_dispatch_project,mn_dispatch_flux
 #ifdef HYDRO_CUDA
   interface
@@ -338,6 +339,57 @@ contains
 #else
     ierr=7
 #endif
+  end subroutine
+
+  logical function mn_dispatch_cpu_closure()
+#ifdef HYDRO_CUDA
+    mn_dispatch_cpu_closure=choice==1
+#else
+    mn_dispatch_cpu_closure=choice/=2
+#endif
+  end function
+
+  logical function mn_dispatch_cpu_faces()
+    mn_dispatch_cpu_faces=choice/=2
+  end function
+
+  subroutine mn_dispatch_flux_cells(b,first,nq,donor,faces,width,area_distance,integrated,ierr)
+    type(mn_basis),intent(in) :: b
+    integer,intent(in) :: first,nq,faces(:,:)
+    real(mn_dp),intent(in) :: donor(:,:,:),width(:),area_distance
+    real(mn_dp),intent(inout) :: integrated(:,:)
+    integer,intent(out) :: ierr
+    integer :: f,i,r,a,k,q,bad_face
+    real(mn_dp) :: sign,mu,il,ir,flow,tile_flux(b%nm)
+    ! Faces are independent, including MPI-owned faces. Retain the same
+    ! quadrature order and per-angle-tile accumulation as the staged kernel.
+    bad_face=0
+!$omp parallel do schedule(static) num_threads(threads) &
+!$omp private(i,r,a,k,q,sign,mu,il,ir,flow,tile_flux) reduction(max:bad_face)
+    do f=1,size(faces,2)
+       i=faces(1,f);r=faces(2,f);a=(faces(3,f)+1)/2
+       sign=1d0
+       if(mod(faces(3,f),2)==1)sign=-1d0
+       tile_flux=0d0
+       do k=1,nq
+          q=first+k-1
+          mu=sign*b%direction(a,q)
+          il=donor(1,k,i)+sign*.5d0*width(i)*donor(a+1,k,i)
+          ir=0d0
+          if(r>0)ir=donor(1,k,r)-sign*.5d0*width(r)*donor(a+1,k,r)
+          flow=area_distance*(max(mu,0d0)*il+min(mu,0d0)*ir)
+          tile_flux=tile_flux+b%harmonic(:,q)*(b%weight(q)*flow)
+       enddo
+       if(any(.not.ieee_is_finite(tile_flux)))bad_face=max(bad_face,f)
+       integrated(:,f)=integrated(:,f)+tile_flux
+    enddo
+!$omp end parallel do
+    mn_cpu_faces=mn_cpu_faces+size(faces,2)
+    ierr=0
+    if(bad_face>0)then
+       ierr=3
+       write(*,*)'M_N CPU face flux rejected first/face/cells=',first,bad_face,faces(:,bad_face)
+    endif
   end subroutine
 
   subroutine mn_dispatch_flux(y,w,dir,left,right,geometry,flux,ierr)

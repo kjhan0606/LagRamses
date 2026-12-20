@@ -143,7 +143,7 @@ contains
     ! material/IR dispatch.  The backend still applies its own memory-aware
     ! GPU batch policy; this is only the caller-owned write-set bound.
     integer,parameter :: material_tile_width=256
-    integer,allocatable :: accepted(:),owners(:)
+    integer,allocatable :: accepted(:),owners(:),ir_active(:)
 #ifdef DUST_LIVE
     type(material_stage_packet),allocatable :: material_packet_work(:)
     integer(c_int),allocatable,target :: material_codes_work(:)
@@ -232,7 +232,10 @@ contains
     level_ir=status/=0
 #endif
     allocate(number(nm,ng,mesh%nowned),energy(nm,ng,mesh%nowned))
-    if(level_ir)allocate(infrared(nm,ni,mesh%nowned),source=0d0)
+    if(level_ir)then
+       allocate(infrared(nm,ni,mesh%nowned),source=0d0)
+       allocate(ir_active(ni))
+    endif
     allocate(rows(nvar_all,mesh%nleaf),fraction(3,mesh%nleaf),source_n(ng,mesh%nleaf),source_e(ng,mesh%nleaf))
     number=0;energy=0;source_n=0;source_e=0
     do i=1,mesh%nowned
@@ -443,9 +446,10 @@ contains
           call transport_primary(primary_distance)
           if(ierr/=0)return
           if(level_ir)then
+             call mn_amr_active_groups(infrared,ir_active)
              do g=1,ni
                 call mn_amr_advance(mn_live_basis,mesh,infrared(:,g,:),chat*subdt/sl, &
-                     escape(1:nm),projection(1:nm),ierr)
+                     escape(1:nm),projection(1:nm),ierr,ir_active(g))
                 if(ierr/=0)then
                    write(*,*)'M_N infrared transport rejected rank/level/group/substep/code=',myid,lev,g,k,ierr, &
                         ' M0_min/max/higher_max=',minval(infrared(1,g,:)),maxval(infrared(1,g,:)), &
@@ -663,17 +667,18 @@ contains
     subroutine transport_primary(distance)
       real(dp),intent(in) :: distance
       real(dp) :: lo,hi
-      integer :: g
+      integer :: g,primary_active(2*ng)
+      call mn_amr_active_groups(number,primary_active,energy)
       do g=1,ng
          call mn_amr_advance(mn_live_basis,mesh,number(:,g,:),distance, &
-              escape(1:nm),projection(1:nm),ierr)
+              escape(1:nm),projection(1:nm),ierr,primary_active(g))
          if(ierr/=0)then
             if(myid==1)write(*,*)'M_N number transport rejected level/group/substep=',lev,g,k
             return
          endif
          pair_escape=escape(1);pair_projection=projection(1)
          call mn_amr_advance(mn_live_basis,mesh,energy(:,g,:),distance, &
-              escape(1:nm),projection(1:nm),ierr)
+              escape(1:nm),projection(1:nm),ierr,primary_active(ng+g))
          if(ierr/=0)then
             if(myid==1)write(*,*)'M_N energy transport rejected level/group/substep=',lev,g,k
             return

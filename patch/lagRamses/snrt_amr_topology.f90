@@ -300,7 +300,7 @@ contains
     end if
   end subroutine snrt_amr_classify_faces
 
-  subroutine snrt_halo_tile_exchange(field,ilevel,ierr,reverse)
+  subroutine snrt_halo_tile_exchange(field,ilevel,ierr,reverse,cell_map)
     ! Reuse the established RAMSES grid maps, but keep SNRT packet buffers
     ! private. No mutation of generic hydro exchange/autotuning state. Each
     ! peer message carries a bounded tile, with the same per-grid ordering.
@@ -311,10 +311,11 @@ contains
     integer,intent(in)::ilevel
     integer,intent(out)::ierr
     logical,optional,intent(in)::reverse
+    integer,optional,intent(in)::cell_map(:)
 #ifndef WITHOUTMPI
     real(dp),allocatable::sendbuf(:),recvbuf(:)
     integer::sc(ncpu),rc(ncpu),so(ncpu),ro(ncpu),req(2*ncpu)
-    integer::cpu,i,j,col,grid,k,nreq,info,status,global_status,ns,nr,width
+    integer::cpu,i,j,col,grid,k,nreq,info,status,global_status,ns,nr,width,index
     integer(kind=8)::total_send,total_recv
     logical :: reverse_sum
     integer :: send_grids(ncpu),recv_grids(ncpu)
@@ -333,11 +334,10 @@ contains
        total_recv=total_recv+int(recv_grids(cpu),8)*width
     enddo
     if(max(total_send,total_recv)>huge(1))status=1
-    call MPI_ALLREDUCE(status,global_status,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
-    ierr=max(global_status,abs(info))
-    if(ierr/=0)return
-    ns=int(total_send);nr=int(total_recv)
-    allocate(sendbuf(max(1,ns)),recvbuf(max(1,nr)),stat=status)
+    if(status==0)then
+       ns=int(total_send);nr=int(total_recv)
+       allocate(sendbuf(max(1,ns)),recvbuf(max(1,nr)),stat=status)
+    endif
     call MPI_ALLREDUCE(abs(status),global_status,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
     ierr=max(global_status,abs(info))
     if(ierr/=0)return
@@ -347,21 +347,29 @@ contains
        sc(cpu)=send_grids(cpu)*width
        rc(cpu)=recv_grids(cpu)*width
        ns=ns+sc(cpu);nr=nr+rc(cpu)
-       k=so(cpu)
-       do i=1,send_grids(cpu)
-          if(reverse_sum)then
-             grid=reception(cpu,ilevel)%igrid(i)
-          else
-             grid=emission(cpu,ilevel)%igrid(i)
-          endif
-          do col=1,size(field,2)
+    enddo
+    ! Different columns own disjoint packet entries. Keep the original
+    ! peer/grid/column ordering on the wire and preserve reverse SUM order.
+!$omp parallel do schedule(static) private(cpu,i,j,grid,k,index) if(size(field,2)>1.and.ns>4096)
+    do col=1,size(field,2)
+       do cpu=1,ncpu
+          do i=1,send_grids(cpu)
+             if(reverse_sum)then
+                grid=reception(cpu,ilevel)%igrid(i)
+             else
+                grid=emission(cpu,ilevel)%igrid(i)
+             endif
+             k=so(cpu)+(i-1)*width+(col-1)*twotondim
              do j=1,twotondim
-                k=k+1
-                sendbuf(k)=field(ICELL_OF(grid,j),col)
+                index=ICELL_OF(grid,j)
+                if(present(cell_map))index=cell_map(index)
+                sendbuf(k+j)=0d0
+                if(index>0)sendbuf(k+j)=field(index,col)
              enddo
           enddo
        enddo
     enddo
+!$omp end parallel do
     nreq=0
     do cpu=1,ncpu
        if(rc(cpu)==0)cycle
@@ -380,26 +388,30 @@ contains
     call MPI_ALLREDUCE(status,global_status,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
     ierr=max(global_status,abs(info))
     if(ierr/=0)return
-    do cpu=1,ncpu
-       k=ro(cpu)
-       do i=1,recv_grids(cpu)
-          if(reverse_sum)then
-             grid=emission(cpu,ilevel)%igrid(i)
-          else
-             grid=reception(cpu,ilevel)%igrid(i)
-          endif
-          do col=1,size(field,2)
+!$omp parallel do schedule(static) private(cpu,i,j,grid,k,index) if(size(field,2)>1.and.nr>4096)
+    do col=1,size(field,2)
+       do cpu=1,ncpu
+          do i=1,recv_grids(cpu)
+             if(reverse_sum)then
+                grid=emission(cpu,ilevel)%igrid(i)
+             else
+                grid=reception(cpu,ilevel)%igrid(i)
+             endif
+             k=ro(cpu)+(i-1)*width+(col-1)*twotondim
              do j=1,twotondim
-                k=k+1
+                index=ICELL_OF(grid,j)
+                if(present(cell_map))index=cell_map(index)
+                if(index==0)cycle
                 if(reverse_sum)then
-                   field(ICELL_OF(grid,j),col)=field(ICELL_OF(grid,j),col)+recvbuf(k)
+                   field(index,col)=field(index,col)+recvbuf(k+j)
                 else
-                   field(ICELL_OF(grid,j),col)=recvbuf(k)
+                   field(index,col)=recvbuf(k+j)
                 endif
              enddo
           enddo
        enddo
     enddo
+!$omp end parallel do
 #else
     ierr=0
 #endif
@@ -425,8 +437,7 @@ contains
     integer :: ilocal, idir, igroup, ighost, nfield, islot, icell
     integer :: child_grid, child_cell, child, idim, inbor, bit, target_bit
     integer :: nchild
-    integer :: local_need_same, local_need_coarse, local_need_fine
-    integer :: global_need_same, global_need_coarse, global_need_fine, info
+    integer :: local_needs(3),global_needs(3),info
     integer :: local_error, global_error
     real(dp) :: face_average
     logical :: need_same, need_coarse, need_fine,energy_component
@@ -455,7 +466,6 @@ contains
     end if
 
     nfield = ICELL_OF(ngridmax, twotondim)
-    allocate(field(nfield,halo_tile))
     if(present(ghost_shift))ghost_shift=0.0_dp
     need_same = .false.
     need_coarse = .false.
@@ -482,38 +492,23 @@ contains
 #endif
     if (global_error /= 0) then
        ierr = global_error
-       deallocate(field)
        return
     end if
 
     ! make_virtual_fine_dp is collective.  A rank can have no local
     ! interface of a given kind even though another rank does, so exchange
     ! decisions must be global before entering the RAMSES communicator.
-    local_need_same = 0
-    local_need_coarse = 0
-    local_need_fine = 0
-    if (need_same) local_need_same = 1
-    if (need_coarse) local_need_coarse = 1
-    if (need_fine) local_need_fine = 1
+    local_needs=[merge(1,0,need_same),merge(1,0,need_coarse),merge(1,0,need_fine)]
 #ifndef WITHOUTMPI
-    call MPI_ALLREDUCE(local_need_same, global_need_same, 1, MPI_INTEGER, MPI_MAX, &
-         MPI_COMM_WORLD, info)
-    call MPI_ALLREDUCE(local_need_coarse, global_need_coarse, 1, MPI_INTEGER, MPI_MAX, &
-         MPI_COMM_WORLD, info)
-    call MPI_ALLREDUCE(local_need_fine, global_need_fine, 1, MPI_INTEGER, MPI_MAX, &
-         MPI_COMM_WORLD, info)
+    call MPI_ALLREDUCE(local_needs,global_needs,3,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
 #else
-    global_need_same = local_need_same
-    global_need_coarse = local_need_coarse
-    global_need_fine = local_need_fine
+    global_needs=local_needs
 #endif
-    need_same = global_need_same > 0
-    need_coarse = global_need_coarse > 0
-    need_fine = global_need_fine > 0
-    if (.not. need_same .and. .not. need_coarse .and. .not. need_fine) then
-       deallocate(field)
-       return
-    end if
+    need_same=global_needs(1)>0
+    need_coarse=global_needs(2)>0
+    need_fine=global_needs(3)>0
+    if(.not.need_same.and..not.need_coarse.and..not.need_fine)return
+    allocate(field(nfield,halo_tile))
 
     ! Exchange a bounded tile of angular/group components at once. The old
     ! path called the generic scalar halo routine 80*9 times per substep.
@@ -522,8 +517,9 @@ contains
     if(present(state_shift))total_components=2*number_components
     do first_component=1,total_components,halo_tile
        ncomponent=min(halo_tile,total_components-first_component+1)
-       field=0d0
+!$omp parallel do schedule(static) private(component,energy_component,idir,igroup,islot,icell,ilocal)
        do column=1,ncomponent
+          field(:,column)=0d0
           component=first_component+column-1
           energy_component=component>number_components
           if(energy_component)component=component-number_components
@@ -543,23 +539,26 @@ contains
              end if
           end do
        enddo
+!$omp end parallel do
        if(need_same)call snrt_halo_tile_exchange(field(:,1:ncomponent),ilevel,ierr)
        if(ierr/=0)return
        if(need_coarse)call snrt_halo_tile_exchange(field(:,1:ncomponent),ilevel-1,ierr)
        if(ierr/=0)return
        if(need_fine)call snrt_halo_tile_exchange(field(:,1:ncomponent),ilevel+1,ierr)
        if(ierr/=0)return
-       do column=1,ncomponent
-          component=first_component+column-1
-          energy_component=component>number_components
-          if(energy_component)component=component-number_components
-          idir=mod(component-1,size(state,2))+1
-          igroup=(component-1)/size(state,2)+1
-          do ighost = 1, size(ghost_cell)
+!$omp parallel do schedule(static) private(column,component,energy_component,idir,igroup,child_grid, &
+!$omp child_cell,child,idim,inbor,bit,target_bit,nchild,face_average) reduction(max:local_error)
+       do ighost=1,size(ghost_cell)
+          do column=1,ncomponent
+             component=first_component+column-1
+             energy_component=component>number_components
+             if(energy_component)component=component-number_components
+             idir=mod(component-1,size(state,2))+1
+             igroup=(component-1)/size(state,2)+1
              select case (ghost_kind(ighost))
              case (SNRT_FACE_MPI, SNRT_FACE_FINE_TO_COARSE)
                 if (ghost_cell(ighost) < 1 .or. ghost_cell(ighost) > nfield) then
-                   ierr = 3
+                   local_error=max(local_error,3)
                    cycle
                 end if
                 if(energy_component)then
@@ -570,7 +569,7 @@ contains
              case (SNRT_FACE_COARSE_TO_FINE)
                 child_grid = son(ghost_cell(ighost))
                 if (child_grid <= 0) then
-                   ierr = 4
+                   local_error=max(local_error,4)
                    cycle
                 end if
                 idim = (ghost_face(ighost)-1)/2 + 1
@@ -584,7 +583,7 @@ contains
                    if (bit /= target_bit) cycle
                    child_cell = ICELL_OF(child_grid, child)
                    if (child_cell < 1 .or. child_cell > nfield) then
-                      ierr = 5
+                      local_error=max(local_error,5)
                       cycle
                    end if
                    face_average = face_average + field(child_cell,column)
@@ -599,14 +598,16 @@ contains
                            (face_average/dble(nchild)-real(ghost_state(ighost,idir,igroup),dp))
                    endif
                 else
-                   ierr = 6
+                   local_error=max(local_error,6)
                 end if
              case default
-                ierr = 7
+                local_error=max(local_error,7)
              end select
           end do
        end do
+!$omp end parallel do
     end do
+    ierr=local_error
     deallocate(field)
   end subroutine snrt_amr_exchange_interface_state
 

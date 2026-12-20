@@ -15,11 +15,11 @@ module snrt_moment_amr
   private
   type,public :: mn_amr_mesh
      integer :: level=0,nleaf=0,nowned=0,nall=0,has_coarse=0,nfield=0
-     integer,allocatable :: cells(:),slots(:),kind(:,:),neighbor(:,:),owner(:,:)
+     integer,allocatable :: cells(:),slots(:),kind(:,:),neighbor(:,:),owner(:,:),cell_map(:)
      real(dp) :: dx=0
      real(dp),allocatable :: width(:),volume(:)
   end type
-  public :: mn_amr_prepare,mn_amr_advance,mn_collective_status
+  public :: mn_amr_prepare,mn_amr_advance,mn_collective_status,mn_amr_active_groups
 contains
   subroutine mn_collective_status(status)
     integer,intent(inout) :: status
@@ -28,6 +28,28 @@ contains
     call MPI_ALLREDUCE(status,global,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
     if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,info,ignored)
     status=global
+#endif
+  end subroutine
+
+  subroutine mn_amr_active_groups(state,active_groups,second_state)
+    real(dp),intent(in) :: state(:,:,:)
+    integer,intent(out) :: active_groups(:)
+    real(dp),optional,intent(in) :: second_state(:,:,:)
+    integer :: g,ng
+#ifndef WITHOUTMPI
+    integer :: global(size(active_groups)),info,ignored
+#endif
+    ng=size(state,2)
+!$omp parallel do schedule(static)
+    do g=1,ng
+       active_groups(g)=merge(1,0,any(state(:,g,:)/=0d0))
+       if(present(second_state))active_groups(ng+g)=merge(1,0,any(second_state(:,g,:)/=0d0))
+    enddo
+!$omp end parallel do
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(active_groups,global,size(active_groups),MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+    if(info/=0)call MPI_ABORT(MPI_COMM_WORLD,info,ignored)
+    active_groups=global
 #endif
   end subroutine
 
@@ -119,6 +141,7 @@ contains
     call mn_collective_status(ierr)
     if(ierr/=0)return
     mesh%nall=n;mesh%cells=allcells(1:n)
+    call move_alloc(map,mesh%cell_map)
     allocate(mesh%slots(mesh%nowned),mesh%width(n),mesh%volume(mesh%nowned))
     mesh%width=mesh%dx
     mesh%width(nc+1:mesh%nowned)=2*mesh%dx
@@ -136,13 +159,14 @@ contains
     call mn_collective_status(ierr)
   end subroutine
 
-  subroutine mn_amr_advance(b,mesh,u,cdt,escape,projection,ierr)
+  subroutine mn_amr_advance(b,mesh,u,cdt,escape,projection,ierr,active_known)
     type(mn_basis),intent(in) :: b
     type(mn_amr_mesh),intent(in) :: mesh
     real(dp),intent(inout) :: u(:,:)
     real(dp),intent(in) :: cdt
     real(dp),intent(out) :: escape(:),projection(:)
     integer,intent(out) :: ierr
+    integer,optional,intent(in) :: active_known
     real(dp),allocatable :: base(:,:),stage(:,:),candidate(:,:),second_base(:,:),warm(:,:),final_cache(:,:)
     type(mn_angular_replay) :: final_replay
     real(dp) :: e1(b%nm),e2(b%nm),p1(b%nm),p2(b%nm),check(b%nq),residual
@@ -151,12 +175,21 @@ contains
     if(any(shape(u)/=[b%nm,mesh%nowned]).or.size(escape)/=b%nm.or.size(projection)/=b%nm)return
     if(.not.ieee_is_finite(cdt).or.cdt<0.or.cdt/mesh%dx>1d0/12+epsilon(1d0))return
     ierr=0
-    active_group=0
-    if(any(u/=0))active_group=1
-    call mn_collective_status(active_group)
+    if(present(active_known))then
+       active_group=active_known
+    else
+       active_group=0
+       if(any(u/=0))active_group=1
+       call mn_collective_status(active_group)
+    endif
     if(active_group==0.or.cdt==0)return
     allocate(base(b%nm,mesh%nowned),stage(b%nm,mesh%nowned),candidate(b%nm,mesh%nowned),second_base(b%nm,mesh%nowned))
-    allocate(warm(b%nm-1,mesh%nall));warm=0
+    if(mn_dispatch_cpu_closure())then
+       allocate(warm(b%nm-1,mesh%nowned))
+    else
+       allocate(warm(b%nm-1,mesh%nall))
+    endif
+    warm=0
     call euler(u,stage,base,e1,p1,ierr)
     if(ierr/=0)then
        write(*,*)'M_N Euler stage 1 rejected level/code=',mesh%level,ierr
@@ -183,9 +216,86 @@ contains
       integer,intent(out) :: status
       status=0
       if(ncpu<=1)return
-      call snrt_halo_tile_exchange(values,mesh%level,status,reverse)
+      call snrt_halo_tile_exchange(values,mesh%level,status,reverse,mesh%cell_map)
       if(status/=0)return
-      if(mesh%has_coarse/=0)call snrt_halo_tile_exchange(values,mesh%level-1,status,reverse)
+      if(mesh%has_coarse/=0)call snrt_halo_tile_exchange(values,mesh%level-1,status,reverse,mesh%cell_map)
+    end subroutine
+
+    subroutine owner_closure(input,extended,cache,projected,replay,status)
+      real(dp),intent(in) :: input(:,:)
+      real(dp),intent(out) :: extended(:,:),cache(:,:),projected(:,:)
+      type(mn_angular_replay),intent(out) :: replay
+      integer,intent(out) :: status
+      real(dp),allocatable :: packet(:,:)
+      integer,allocatable :: slots(:)
+      real(dp) :: zero_angular(b%nq)
+      integer :: i,col,first,last,nq,slot,has_replay
+      integer,parameter :: replay_tile=32
+      ! The owner solves each physical cell once. Ghosts replay the owner's
+      ! accepted dual and, for exceptional closures, its angular samples.
+      ! Raw moments remain the exponent's reference, not projected moments.
+      call mn_dispatch_closure_replay(b,input,projected,cache(:,1:mesh%nowned),warm,status,replay=replay)
+      call mn_collective_status(status)
+      if(status/=0)return
+      extended(:,1:mesh%nowned)=input
+      if(ncpu<=1)return
+      allocate(packet(mesh%nall,2*b%nm+1))
+!$omp parallel do schedule(static) private(i)
+      do col=1,2*b%nm+1
+         if(col<=b%nm)then
+            do i=1,mesh%nowned
+               packet(i,col)=input(col,i)
+            enddo
+         else
+            do i=1,mesh%nowned
+               packet(i,col)=cache(col-b%nm,i)
+            enddo
+         endif
+         packet(mesh%nowned+1:,col)=0d0
+      enddo
+!$omp end parallel do
+      call exchange(packet,.false.,status)
+      if(status/=0)return
+!$omp parallel do schedule(static)
+      do i=mesh%nowned+1,mesh%nall
+         extended(:,i)=packet(i,1:b%nm)
+         cache(:,i)=packet(i,b%nm+1:2*b%nm+1)
+      enddo
+!$omp end parallel do
+      allocate(slots(mesh%nall),source=0)
+      slots(1:mesh%nowned)=replay%slot
+      call move_alloc(slots,replay%slot)
+      has_replay=merge(1,0,replay%count>0)
+      call mn_collective_status(has_replay)
+      if(has_replay==0)return
+      zero_angular=0d0
+      do i=mesh%nowned+1,mesh%nall
+         if(cache(b%nm+1,i)<0d0)call mn_replay_store(replay,i,zero_angular)
+      enddo
+      ! Explicit angular replay is rare and never changes the physical
+      ! closure. Keep its communication bounded by the angular tile.
+      deallocate(packet)
+      allocate(packet(mesh%nall,replay_tile))
+      do first=1,b%nq,replay_tile
+         last=min(b%nq,first+replay_tile-1);nq=last-first+1
+!$omp parallel do schedule(static) private(i,slot)
+         do col=1,nq
+            packet(:,col)=0d0
+            do i=1,mesh%nowned
+               slot=replay%slot(i)
+               if(slot>0)packet(i,col)=replay%angular(first+col-1,slot)
+            enddo
+         enddo
+!$omp end parallel do
+         call exchange(packet(:,1:nq),.false.,status)
+         if(status/=0)return
+!$omp parallel do schedule(static) private(slot)
+         do i=mesh%nowned+1,mesh%nall
+            slot=replay%slot(i)
+            if(slot>0)replay%angular(first:last,slot)=packet(i,1:nq)
+         enddo
+!$omp end parallel do
+      enddo
     end subroutine
 
     subroutine euler(input,output,projected_base,boundary,receipt,status)
@@ -204,12 +314,13 @@ contains
       integer,allocatable :: faces(:,:)
       real(dp) :: angular(b%nq),moments(b%nm),flux(b%nm),mu,il,ir,signface,flow,dl,dr
       integer :: first,last,col,j,i,q,f,a,r,k,nq,component,ncol,nface,ff,fl,fi,fs,opposite,reverse_tile
-      integer :: bad_component,bad_q,bad_right_cell,neighbor_left,neighbor_right
-      allocate(field(mesh%nfield,field_tile),extended(b%nm,mesh%nall),cache(b%nm+1,mesh%nall))
+      integer :: bad_component,bad_q,bad_right_cell,neighbor_left,neighbor_right,flux_error
+      allocate(extended(b%nm,mesh%nall),cache(b%nm+1,mesh%nall))
       allocate(theta(mesh%nowned))
       allocate(donor(4,angle_tile,mesh%nall))
-      allocate(all_projected(b%nm,mesh%nall),faces(3,6*mesh%nleaf))
-      allocate(left(4,angle_tile,256),right(4,angle_tile,256),geometry(5,256),face_flux(b%nm,256))
+      allocate(faces(3,6*mesh%nleaf))
+      if(.not.mn_dispatch_cpu_faces()) &
+           allocate(left(4,angle_tile,256),right(4,angle_tile,256),geometry(5,256),face_flux(b%nm,256))
       nface=0
       do i=1,mesh%nleaf
          do f=1,6
@@ -225,31 +336,45 @@ contains
             nface=nface+1;faces(:,nface)=[i,r,f]
          enddo
       enddo
-      extended=0
-      do first=1,b%nm,field_tile
-         last=min(b%nm,first+field_tile-1);ncol=last-first+1;field=0
-         do i=1,mesh%nowned
-            field(mesh%cells(i),1:ncol)=input(first:last,i)
+      status=0;receipt=0;boundary=0;theta=1
+      if(mn_dispatch_cpu_closure())then
+         call owner_closure(input,extended,cache,projected_base,replay,status)
+         if(status/=0)return
+      else
+         allocate(field(mesh%nall,field_tile),all_projected(b%nm,mesh%nall))
+         do first=1,b%nm,field_tile
+            last=min(b%nm,first+field_tile-1);ncol=last-first+1
+!$omp parallel do schedule(static) private(i)
+            do col=1,ncol
+               do i=1,mesh%nowned
+                  field(i,col)=input(first+col-1,i)
+               enddo
+               field(mesh%nowned+1:,col)=0d0
+            enddo
+!$omp end parallel do
+            call exchange(field(:,1:ncol),.false.,status)
+            if(status/=0)then
+               write(*,*)'M_N Euler moment halo rejected level/first/status=',mesh%level,first,status
+               return
+            endif
+!$omp parallel do schedule(static)
+            do i=1,mesh%nall
+               extended(first:last,i)=field(i,1:ncol)
+            enddo
+!$omp end parallel do
          enddo
-         call exchange(field(:,1:ncol),.false.,status)
+         status=0
+         call mn_dispatch_closure_replay(b,extended,all_projected,cache,warm,status,replay=replay)
+         call mn_collective_status(status)
          if(status/=0)then
-            write(*,*)'M_N Euler moment halo rejected level/first/status=',mesh%level,first,status
+            write(*,*)'M_N Euler moment closure rejected level/status/M0minmax=',mesh%level,status, &
+                 minval(input(1,:)),maxval(input(1,:))
             return
          endif
-         do i=1,mesh%nall
-            extended(first:last,i)=field(mesh%cells(i),1:ncol)
-         enddo
-      enddo
-      status=0;receipt=0;boundary=0;theta=1
-      call mn_dispatch_closure_replay(b,extended,all_projected,cache,warm,status,replay=replay)
-      call mn_collective_status(status)
-      if(status/=0)then
-         write(*,*)'M_N Euler moment closure rejected level/status/M0minmax=',mesh%level,status, &
-              minval(input(1,:)),maxval(input(1,:))
-         return
+         projected_base=all_projected(:,1:mesh%nowned)
+         deallocate(all_projected)
+         deallocate(field)
       endif
-      projected_base=all_projected(:,1:mesh%nowned)
-      deallocate(all_projected)
       ! Integrate each shared face in quadrature order before combining
       ! faces. Grouping partial cell sums by MPI owner made the otherwise
       ! identical restart transport depend on the new rank decomposition.
@@ -260,32 +385,41 @@ contains
       ! The same theta applies to all quadrature nodes of a cell. Coarse
       ! donors use conservative injection, as in the existing AMR interface.
       call sample_slopes_theta(b,mesh,extended,cache,replay,theta,donor)
-      ! The first exchange uses moment tiles (field_tile columns), whereas
-      ! the angular donor exchange needs four columns per angular node. Grow
-      ! the same work array only after the moment exchange has finished; this
-      ! prevents the old 32-column out-of-bounds condition at angle_tile=32
-      ! without carrying two mesh-indexed work arrays simultaneously.
-      deallocate(field)
-      allocate(field(mesh%nfield,4*angle_tile))
+      ! Four columns per angular node fit in the same bounded workspace
+      ! subsequently used to return conservative face fluxes.
+      allocate(field(mesh%nall,4*angle_tile))
+      flux_error=0
       do first=1,b%nq,angle_tile
-         nq=min(angle_tile,b%nq-first+1);donor=0;field=0
+         nq=min(angle_tile,b%nq-first+1)
          call sample_slopes_tile(b,mesh,extended,cache,replay,first,nq,theta,donor)
-         do k=1,nq
-            q=first+k-1
+!$omp parallel do schedule(static) private(i,k,component)
+         do col=1,4*nq
+            k=(col-1)/4+1;component=mod(col-1,4)+1
             do i=1,mesh%nowned
-               field(mesh%cells(i),4*(k-1)+1:4*k)=donor(:,k,i)
+               field(i,col)=donor(component,k,i)
             enddo
+            field(mesh%nowned+1:,col)=0d0
          enddo
+!$omp end parallel do
          call exchange(field(:,1:4*nq),.false.,status)
          if(status/=0)then
             write(*,*)'M_N Euler angular halo rejected level/first/status=',mesh%level,first,status
             return
          endif
+!$omp parallel do schedule(static) private(k)
          do i=mesh%nowned+1,mesh%nall
             do k=1,nq
-               donor(:,k,i)=field(mesh%cells(i),4*(k-1)+1:4*k)
+               donor(:,k,i)=field(i,4*(k-1)+1:4*k)
             enddo
          enddo
+!$omp end parallel do
+         ! A failed local flux cannot be published. Still participate in all
+         ! remaining halo exchanges so peers can finish this private stage.
+         if(flux_error/=0)cycle
+         if(mn_dispatch_cpu_faces())then
+            call mn_dispatch_flux_cells(b,first,nq,donor,faces(:,1:nface),mesh%width,cdt*mesh%dx**2, &
+                 integrated_flux,status)
+         else
          do fs=1,nface,256
             fl=min(nface,fs+255);right=0;geometry=0
             do fi=1,fl-fs+1
@@ -349,13 +483,17 @@ contains
                integrated_flux(:,ff)=integrated_flux(:,ff)+face_flux(:,fi)
             enddo
          enddo
-         call mn_collective_status(status)
-         if(status/=0)then
-            write(*,*)'M_N Euler collective flux rejected level/angle/status=',mesh%level,first,status
-            return
          endif
+         flux_error=max(flux_error,status)
       enddo
-      deallocate(donor,left,right,geometry,face_flux)
+      status=flux_error
+      call mn_collective_status(status)
+      if(status/=0)then
+         write(*,*)'M_N Euler collective flux rejected level/status=',mesh%level,status
+         return
+      endif
+      deallocate(donor)
+      if(allocated(left))deallocate(left,right,geometry,face_flux)
       do ff=1,nface
          if(faces(2,ff)==0)boundary=boundary+integrated_flux(:,ff)
       enddo
@@ -367,35 +505,40 @@ contains
       ! mesh-capacity-sized work array and no persistent angular state.
       reverse_tile=min(field_tile,size(field,2)/6)
       do first=1,b%nm,reverse_tile
-         last=min(b%nm,first+reverse_tile-1);ncol=last-first+1;field=0
-         do ff=1,nface
-            i=faces(1,ff);r=faces(2,ff);f=faces(3,ff)
-            opposite=f+1
-            if(mod(f,2)==0)opposite=f-1
-            do col=1,ncol
-               component=first+col-1
+         last=min(b%nm,first+reverse_tile-1);ncol=last-first+1
+!$omp parallel do schedule(static) private(ff,i,r,f,opposite,component,j)
+         do col=1,ncol
+            component=first+col-1
+            field(:,6*(col-1)+1:6*col)=0d0
+            do ff=1,nface
+               i=faces(1,ff);r=faces(2,ff);f=faces(3,ff)
+               opposite=f+1
+               if(mod(f,2)==0)opposite=f-1
                j=6*(col-1)+f
-               field(mesh%cells(i),j)=field(mesh%cells(i),j)-integrated_flux(component,ff)
+               field(i,j)=field(i,j)-integrated_flux(component,ff)
                if(r>0)then
                   j=6*(col-1)+opposite
-                  field(mesh%cells(r),j)=field(mesh%cells(r),j)+integrated_flux(component,ff)
+                  field(r,j)=field(r,j)+integrated_flux(component,ff)
                endif
             enddo
          enddo
+!$omp end parallel do
          call exchange(field(:,1:6*ncol),.true.,status)
          if(status/=0)then
             write(*,*)'M_N Euler reverse halo rejected level/first/status=',mesh%level,first,status
             return
          endif
+!$omp parallel do schedule(static) private(flux,f,col)
          do i=1,mesh%nowned
             flux(1:ncol)=0
             do f=1,6
                do col=1,ncol
-                  flux(col)=flux(col)+field(mesh%cells(i),6*(col-1)+f)
+                  flux(col)=flux(col)+field(i,6*(col-1)+f)
                enddo
             enddo
             output(first:last,i)=projected_base(first:last,i)+flux(1:ncol)/mesh%volume(i)
          enddo
+!$omp end parallel do
       enddo
       status=0
       if(any(.not.ieee_is_finite(output)))status=mn_bad_step
@@ -444,12 +587,15 @@ contains
         real(dp),intent(out) :: donor(:,:,:)
         integer :: i,a,l,r,k
         real(dp) :: low,high,slope(3)
-        donor=0
         call sample_angular_tile(b,mesh,extended,cache,replay,q_first,nq,donor)
 !$omp parallel do collapse(2) schedule(static) private(i,k,a,l,r,low,high,slope)
-        do i=1,mesh%nleaf
+        do i=1,mesh%nall
            do k=1,nq
               slope=0
+              if(i>mesh%nleaf)then
+                 donor(2:4,k,i)=0d0
+                 cycle
+              endif
               do a=1,3
                  l=mesh%neighbor(2*a-1,i);r=mesh%neighbor(2*a,i)
                  if(l==0.or.r==0)cycle
