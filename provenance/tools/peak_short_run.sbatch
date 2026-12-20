@@ -13,14 +13,26 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 branch=$2
 mode=$3
-[[ $rev =~ ^[0-9a-f]{40}$ && $branch =~ ^[ql]$ && ( $mode == gate || $mode == epoch ) ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && $branch =~ ^[qln]$ && ( $mode == gate || $mode == epoch ) ]]
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/peak_short_run.sbatch)
 seed=$base/initial_conditions/peak_short_ic_1794801
 cmp "$seed/artifacts.sha256" <(show results/peak_short_ic_1794801/artifacts.sha256)
 (cd "$seed";grep -Fxq PAIRED_SHORT_IC_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256 filtered.sha256 staged.sha256)
-src=$seed/$branch
-if [[ $branch == q ]];then
+# The Newtonian control uses the very same baryon-only executable and seed.
+source_key=$branch
+mond=T
+if [[ $branch == n ]];then source_key=q;mond=F;fi
+src=$seed/$source_key
+check_deck(){
+    if [[ $branch == n ]];then
+        grep -Fxq ' use_mond=.true.' "$1"
+        cmp effective.nml <(sed 's/^ use_mond=.true.$/ use_mond=.false./' "$1")
+    else
+        cmp effective.nml "$1"
+    fi
+}
+if [[ $source_key == q ]];then
     test "$SLURM_NTASKS" = 16
     size=3.4
     target=0.020
@@ -32,7 +44,7 @@ fi
 (cd "$src";sha256sum --strict --status -c inputs.sha256)
 out=$base/runs/peak_short_1794801_${branch}_$mode
 cd "$out"
-cmp effective.nml "$seed/${branch}_$mode.nml"
+check_deck "$seed/${source_key}_$mode.nml"
 if [[ $mode == gate ]];then
     target=1.1
     size=0
@@ -42,7 +54,7 @@ else
     gate=$base/runs/peak_short_1794801_${branch}_gate
     (cd "$gate";grep -Fxq "SHORT_GATE_VERIFIED $branch" COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     cmp "$0" "$gate/job.sbatch"
-    cmp effective.nml "$src/effective.nml"
+    check_deck "$src/effective.nml"
 fi
 free=$(df -B1 --output=avail . |tail -1)
 test "$free" -gt "$((2*budget))"
@@ -54,11 +66,17 @@ echo "$SLURM_JOB_ID" >jobid.txt
 echo "$out/effective.nml model=$branch stage=$mode start=z99 noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9 no backup expected_GiB=$size budget_bytes=$budget free_bytes=$free" >policy.txt
 cp "$src"/{ramses_final3d,executable_revisions.txt,selection.json,peak_parent_epoch.py,peak_eint_replay.py} .
 ln -s "$src/ssp" .
-ln -s "$seed/filtered_$branch" ic8
+ln -s "$seed/filtered_$source_key" ic8
 ln -s "$src/provenance" "$src/tests" .
 if [[ $mode == epoch ]];then ln -s "$gate" shadow;fi
 sha256sum job.sbatch revision.txt jobid.txt policy.txt ramses_final3d executable_revisions.txt effective.nml selection.json *.py provenance/tools/*.py tests/*.py ic8/ic_* ssp/* "$seed/artifacts.sha256" "$src/inputs.sha256" >inputs.sha256
 cmp <(grep -E '  (ssp/|ramses_final3d$|ic8/ic_pvar_)' inputs.sha256) <(grep -E '  (ssp/|ramses_final3d$|ic8/ic_pvar_)' "$src/inputs.sha256")
+if [[ $branch == n ]];then
+    paired=$base/runs/peak_short_1794801_q_gate
+    cmp "$paired/artifacts.sha256" <(show results/peak_short_1794801_q_gate/artifacts.sha256)
+    (cd "$paired";sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    cmp <(grep -E '  (ic8/|ssp/|ramses_final3d$)' inputs.sha256) <(grep -E '  (ic8/|ssp/|ramses_final3d$)' "$paired/inputs.sha256")
+fi
 if [[ $mode == epoch ]];then
     cmp <(grep '  ic8/' inputs.sha256) <(grep '  ic8/' "$gate/inputs.sha256")
 fi
@@ -68,7 +86,7 @@ module load intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm:ofi I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
-if [[ $branch == q ]];then
+if [[ $source_key == q ]];then
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_GLOBAL_INVENTORY=1
@@ -95,15 +113,15 @@ grep -Fq 'IC/namelist omega_b consistent:' rank_0.log
 unset LD_LIBRARY_PATH PYTHONOPTIMIZE
 export PYTHONPATH="$out/tests:$out/provenance/tools"
 py=/home/kjhan/miniconda3/bin/python
-if [[ $branch == q ]];then
+if [[ $source_key == q ]];then
     grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
-    awk '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!="T" || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
+    awk -v expected="$mond" '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!=expected || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
 else
     grep -Fq 'FFT direct solve DONE' rank_0.log
 fi
 if [[ $mode == gate ]];then
     test "${#outputs[@]}" = 0
-    if [[ $branch == q ]];then
+    if [[ $source_key == q ]];then
         "$py" -sB provenance/tools/peak_qfixed_check.py >summary.json
     else
         "$py" -sB provenance/tools/peak_parent_lstep.py >summary.json
@@ -112,7 +130,7 @@ if [[ $mode == gate ]];then
 else
     test "${#outputs[@]}" = 1
     test -f output_00001/COMPLETE
-    if [[ $branch == q ]];then
+    if [[ $source_key == q ]];then
         "$py" -sB provenance/tools/peak_qfixed_check.py target > transport.json
     else
         count=$(grep -c '^PEAK_WORK ' rank_0.log)
@@ -122,7 +140,7 @@ else
         "$py" -IsB provenance/tools/peak_limit_check.py "$count" > limit.json
         "$py" -sB provenance/tools/peak_parent_lstep.py "$target" > lcdm_summary.json
     fi
-    "$py" -sB peak_parent_epoch.py "$branch" > summary.json
+    "$py" -sB peak_parent_epoch.py "$source_key" > summary.json
     "$py" -IsB - <<'PY'
 import json, math
 s=json.load(open("summary.json"))

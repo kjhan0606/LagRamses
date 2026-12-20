@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_reference_epoch_1781089
+/gpfs/kjhan/RAR_QUMOND/runs/peak_reference_newton_1790987
+/gpfs/kjhan/RAR_QUMOND/runs/peak_reference_epoch_1781202
