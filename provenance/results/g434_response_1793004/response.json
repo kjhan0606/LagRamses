@@ -1,0 +1,255 @@
+{
+  "disjoint": 509,
+  "units": "flux in Myr^-1, compression in Myr^-2",
+  "scope": "Translated windows in one periodic box. No independent galaxy count.",
+  "Q": {
+    "length_m": 1.3158527098706098e+22,
+    "coeff": 3.0514568731116504e-09,
+    "aexp": 0.011511148041794756,
+    "omega_m": 0.04930169880390167,
+    "omega_b": 0.0493017,
+    "h0": 67.36000061035156,
+    "box_mpc_h": 24.99999983590096
+  },
+  "N": {
+    "length_m": 1.3158527098706098e+22,
+    "coeff": 3.0514568731116504e-09,
+    "aexp": 0.011511148041794756,
+    "omega_m": 0.04930169880390167,
+    "omega_b": 0.0493017,
+    "h0": 67.36000061035156,
+    "box_mpc_h": 24.99999983590096
+  },
+  "128": {
+    "all": {
+      "initial_contrast_Q": {
+        "target": -0.0007676414276313799,
+        "sign_agreement": 485,
+        "pearson": 0.9802248025795358,
+        "count": 509
+      },
+      "initial_contrast_N": {
+        "target": -0.0004375909999260533,
+        "sign_agreement": 483,
+        "pearson": 0.9653273303386031,
+        "count": 509
+      },
+      "flux_difference": {
+        "target": -6.286664557013396e-05,
+        "sign_agreement": 502,
+        "pearson": 0.9985937619164262,
+        "count": 509
+      },
+      "compression_difference": {
+        "target": -7.544369909755948e-06,
+        "sign_agreement": 504,
+        "pearson": 0.999710979857863,
+        "count": 509
+      },
+      "fixed_N": {
+        "target": -5.638913486412792e-06,
+        "sign_agreement": 500,
+        "pearson": 0.9971480297004274,
+        "count": 509
+      },
+      "density_under_Q": {
+        "target": -1.9054564233431566e-06,
+        "sign_agreement": 483,
+        "pearson": 0.9813795352090997,
+        "count": 509
+      },
+      "fixed_Q": {
+        "target": -7.468390498052324e-06,
+        "sign_agreement": 504,
+        "pearson": 0.9997211264158535,
+        "count": 509
+      },
+      "density_under_N": {
+        "target": -7.597941170362368e-08,
+        "sign_agreement": 501,
+        "pearson": 0.9979812892881677,
+        "count": 509
+      },
+      "target_Q_gain": -0.004049892560182959,
+      "target_N_gain": -0.00013257383986697114,
+      "target_difference": -0.003917318720315988,
+      "target_Q_compression": -7.645372606999446e-06,
+      "target_N_compression": -1.0100269724349797e-07,
+      "target_Q_flux": -6.824891194663315e-05,
+      "target_N_flux": -5.382266376499178e-06
+    },
+    "shorter": {
+      "initial_contrast_Q": {
+        "target": -0.00013262937431520735,
+        "sign_agreement": 439,
+        "pearson": 0.9122907350703463,
+        "count": 509
+      },
+      "initial_contrast_N": {
+        "target": -4.537024421214483e-06,
+        "sign_agreement": 286,
+        "pearson": 0.11915674861299794,
+        "count": 509
+      },
+      "flux_difference": {
+        "target": -2.4956438710960094e-05,
+        "sign_agreement": 497,
+        "pearson": 0.9977895375322275,
+        "count": 509
+      },
+      "compression_difference": {
+        "target": -3.2158939850058493e-06,
+        "sign_agreement": 503,
+        "pearson": 0.9995519530566037,
+        "count": 509
+      },
+      "fixed_N": {
+        "target": -2.0961802674580805e-06,
+        "sign_agreement": 494,
+        "pearson": 0.9948146388176373,
+        "count": 509
+      },
+      "density_under_Q": {
+        "target": -1.1197137175477687e-06,
+        "sign_agreement": 492,
+        "pearson": 0.994589810042978,
+        "count": 509
+      },
+      "fixed_Q": {
+        "target": -3.1865205562197686e-06,
+        "sign_agreement": 503,
+        "pearson": 0.9995658830282321,
+        "count": 509
+      },
+      "density_under_N": {
+        "target": -2.9373428786080505e-08,
+        "sign_agreement": 495,
+        "pearson": 0.9966078181745986,
+        "count": 509
+      },
+      "target_Q_gain": -0.0017472096722945855,
+      "target_N_gain": -1.522377004357337e-06,
+      "target_difference": -0.0017456872952902281,
+      "target_Q_compression": -3.216960560213499e-06,
+      "target_N_compression": -1.0665752076496914e-09,
+      "target_Q_flux": -2.50131713013521e-05,
+      "target_N_flux": -5.673259039200747e-08
+    }
+  },
+  "256": {
+    "all": {
+      "initial_contrast_Q": {
+        "target": -0.0007676414276313799,
+        "sign_agreement": 485,
+        "pearson": 0.9802248025795358,
+        "count": 509
+      },
+      "initial_contrast_N": {
+        "target": -0.0004375909999260533,
+        "sign_agreement": 483,
+        "pearson": 0.9653273303386031,
+        "count": 509
+      },
+      "flux_difference": {
+        "target": -6.304109020568946e-05,
+        "sign_agreement": 502,
+        "pearson": 0.9986450496779196,
+        "count": 509
+      },
+      "compression_difference": {
+        "target": -7.572598219046436e-06,
+        "sign_agreement": 505,
+        "pearson": 0.9997446893106519,
+        "count": 509
+      },
+      "fixed_N": {
+        "target": -5.6559681272373495e-06,
+        "sign_agreement": 500,
+        "pearson": 0.9972270735598839,
+        "count": 509
+      },
+      "density_under_Q": {
+        "target": -1.9166300918090863e-06,
+        "sign_agreement": 483,
+        "pearson": 0.9808457129784254,
+        "count": 509
+      },
+      "fixed_Q": {
+        "target": -7.496413581234458e-06,
+        "sign_agreement": 505,
+        "pearson": 0.9997542802537607,
+        "count": 509
+      },
+      "density_under_N": {
+        "target": -7.618463781197872e-08,
+        "sign_agreement": 501,
+        "pearson": 0.998056853295043,
+        "count": 509
+      },
+      "target_Q_gain": -0.004049892560182959,
+      "target_N_gain": -0.00013257383986697114,
+      "target_difference": -0.003917318720315988,
+      "target_Q_compression": -7.673648130355635e-06,
+      "target_N_compression": -1.0104991130919865e-07,
+      "target_Q_flux": -6.84242262082618e-05,
+      "target_N_flux": -5.383136002572343e-06
+    },
+    "shorter": {
+      "initial_contrast_Q": {
+        "target": -0.00013262937431520735,
+        "sign_agreement": 439,
+        "pearson": 0.9122907350703463,
+        "count": 509
+      },
+      "initial_contrast_N": {
+        "target": -4.537024421214483e-06,
+        "sign_agreement": 286,
+        "pearson": 0.11915674861299794,
+        "count": 509
+      },
+      "flux_difference": {
+        "target": -2.5113713049375643e-05,
+        "sign_agreement": 497,
+        "pearson": 0.9979064608882704,
+        "count": 509
+      },
+      "compression_difference": {
+        "target": -3.241778841376353e-06,
+        "sign_agreement": 503,
+        "pearson": 0.9996208327534862,
+        "count": 509
+      },
+      "fixed_N": {
+        "target": -2.111307808772414e-06,
+        "sign_agreement": 494,
+        "pearson": 0.9950310085090366,
+        "count": 509
+      },
+      "density_under_Q": {
+        "target": -1.1304710326039391e-06,
+        "sign_agreement": 492,
+        "pearson": 0.9943272145806845,
+        "count": 509
+      },
+      "fixed_Q": {
+        "target": -3.2122283170017606e-06,
+        "sign_agreement": 503,
+        "pearson": 0.9996336592508348,
+        "count": 509
+      },
+      "density_under_N": {
+        "target": -2.955052437459256e-08,
+        "sign_agreement": 495,
+        "pearson": 0.9967937410198082,
+        "count": 509
+      },
+      "target_Q_gain": -0.0017472096722945855,
+      "target_N_gain": -1.522377004357337e-06,
+      "target_difference": -0.0017456872952902281,
+      "target_Q_compression": -3.24283231561783e-06,
+      "target_N_compression": -1.0534742414770544e-09,
+      "target_Q_flux": -2.516890331138155e-05,
+      "target_N_flux": -5.519026200590577e-08
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Read four existing gas snapshots only. Zero snapshots or backups. Allowance 1 GiB, free bytes 147059764101120.

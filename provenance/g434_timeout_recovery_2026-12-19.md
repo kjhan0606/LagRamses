@@ -459,3 +459,32 @@ Newtonian change was −0.0039173. The six fundamental modes and the
 mean contributed −0.0021716. The remaining modes gave −0.0017457.
 Removing these long waves in analysis leaves their effects on the
 nonlinear evolution in place.
+
+### Does enhanced acceleration imply inflow?
+
+The [initial conditions](results/g434_initial_transport_1774599/fields.json)
+already give opposite signs for the two cosmologies at z = 99. In the
+registered window the gas in the baryon-only input flows out on
+balance. In the ΛCDM input gas flows in. The two baryon-only histories
+allow us to compare subsequent growth from the same starting flow.
+
+For each history we measure the change of gas mass from step 72 to
+195 divided by the mean mass of a window. We compare the difference
+between these changes with two quantities at step 72. The first is
+the negative divergence of the gas momentum density divided by the
+cosmic mean gas density. The second is minus the divergence of the
+peculiar gravitational acceleration. Positive signs indicate net
+inflow and gravitational convergence, respectively. Gravity can vary
+across a volume even if its mean vanishes. A uniform acceleration
+contributes nothing to the second quantity.
+
+The [calculation](tools/g434_response.py) uses physical cell widths,
+centred differences and periodic boundaries. For the coarser solve
+it averages the mass and momentum before taking derivatives. Each
+coarse cell contributes according to the fraction covered by the
+original window. The measured gas mass change uses the same 256³
+projection for both resolutions. We also subtract the mean and the
+six fundamental Fourier coefficients of each scalar field before
+computing the window averages. The derivative of the mass flux here
+uses the step 72 snapshot. Recovering the integrated flux of the
+hydrodynamic solver would require the interface fluxes at every step.
