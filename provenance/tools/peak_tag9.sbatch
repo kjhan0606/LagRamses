@@ -27,9 +27,10 @@ q) test "$SLURM_NTASKS" = 16
    ref=$base/runs/peak_z9_wide_gate_o6vz4oQS
    grep -Fxq Z9_KICK_GATE_VERIFIED "$ref/COMPLETE";;
 l) test "$SLURM_NTASKS" = 8
-   gate=peak_reference_gate_1781076
-   ref=$base/runs/$gate
-   grep -Fxq 'REFERENCE_GATE_VERIFIED l' "$ref/COMPLETE";;
+   gate=peak_lwide_gate_1798797
+   ref=/gpfs/kjhan/RAR_QUMOND/runs/peak_lwide_gate_40ZP9B19
+   grep -Fxq LCDM_WIDE_GATE_VERIFIED "$ref/COMPLETE"
+   grep -Fxq 6601b4aafa118d77449c9a7a6eff9d07590015bd "$ref/revision.txt";;
 *) exit 2;;
 esac
 cd "$out"
@@ -46,7 +47,7 @@ ln -s "$ref" reference
 (cd reference
  cmp artifacts.sha256 <(show results/$gate/artifacts.sha256)
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256
- if [[ $branch == q ]]; then sha256sum --strict --status -c logs.sha256;fi)
+ sha256sum --strict --status -c logs.sha256)
 for key in nstepmax=2 nrestart=0 noutput=1 tout=1.0d100 aout=1.1 foutput=1000000000 fbackup=1000000000 hydro=.true. metal=.true. cooling=.true. pic=.true. cosmo=.true. poisson=.true. sink=.false. rt=.false. abort_on_mg_nonconvergence=.true. dust_mass_enabled=.false.;do
  grep -Fxq "$key" <(sed 's/^[ ]*//' effective.nml)
 done
@@ -63,6 +64,16 @@ env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB task.py "
 if [[ $branch == q ]];then
  cp "$ref/audit.py" .
 else
+ # Compare the same tagged gas with the audited, earlier two-step logs.
+ prior=$base/analysis/peak_tag9_check_1798041
+ (cd "$prior"
+  grep -Fxq TAG9_CHECK_VERIFIED COMPLETE
+  cmp artifacts.sha256 <(show results/peak_tag9_check_1798041/artifacts.sha256)
+  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+ cmp origin.json "$prior/l/origin.json"
+ cmp ic8/ic_pvar_00013 "$prior/l/ic8/ic_pvar_00013"
+ cmp "$ref/peak_lwide.py" <(show tools/peak_lwide.py)
+ cp "$ref/peak_lwide.py" .
  # Check all previously empty species except the new passive slot.
  sed 's/any(r\[11:21\])/any(r[11:20])/' "$ref/provenance/tools/peak_parent_lstep.py" >check.py
  grep -Fq 'any(r[11:20])' check.py
@@ -103,11 +114,13 @@ if [[ $branch == q ]];then
  awk '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!="T" || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
  "$py" -sB audit.py gate wide >transport.json
 else
+ "$py" -IsB peak_lwide.py 2 "$prior/l" >precision.json
  "$py" -sB check.py >transport.json
  "$py" -IsB provenance/tools/peak_limit_check.py 2 --startup >limit.json
 fi
 "$py" -IsB task.py "$branch" audit >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum rank_*.log transport.json >logs.sha256
+if [[ $branch == l ]];then sha256sum precision.json limit.json >>logs.sha256;fi
 sha256sum job.sbatch revision.txt jobid.txt policy.txt staged.sha256 effective.nml origin.json summary.json inputs.sha256 logs.sha256 timing.txt >artifacts.sha256
 echo "Z9_TAG_GATE_VERIFIED $branch" >COMPLETE
