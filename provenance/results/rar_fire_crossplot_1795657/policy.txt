@@ -1,0 +1,1 @@
+Read only archived synthetic dipoles and off-source noise. No target velocity, simulations, snapshots or backups. 1 GiB disk allowance.

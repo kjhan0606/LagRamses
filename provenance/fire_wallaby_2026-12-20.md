@@ -428,3 +428,108 @@ these point estimates is an observational model preference.
 The archive named `observed.npz` in 1795544 contains only the
 off-source control dipoles, synthetic model pairs and draw indices.
 No target velocity information enters the file.
+
+## Which part of the radial signal separates the models?
+
+[Grammar 1795636](results/rar_fire_shape_1795636/rates.csv) separated
+the amplitude of the three dipoles from their relative values at
+different radii. We used the original split of 1024 reference and
+1024 test draws per label for each pair. The calculation reproduced
+the previous Gaussian scores for all three pairs with the pooled
+covariance. The simulated galaxy contributes its spherical dark
+matter profile only. The stellar prior assumes a constant SFR.
+
+For each of the three fields with at least 103 channels we estimated
+the covariance from the other five fields. We used the centred lag
+estimate through lag two. We transformed each synthetic vector by the
+inverse Cholesky factor of this covariance. Its length then measures
+the expected signal to noise ratio. We tested two changes to the
+noiseless reference and test vectors before adding noise.
+
+* For equal amplitude we set all lengths to the pooled median of the
+  two reference labels within the comparison. This preserves the ratios
+  of the three entries in the original velocity coordinates.
+* For equal profile we put all signals on the same axis, the normalized
+  mean of the reference unit vectors. Each signal kept its own length.
+
+For each test we added the same noise samples from the omitted
+field and marginalized over the sense of rotation. The noise
+samples use the [actual blank windows](results/rar_fire_shape_1795636/folds.csv).
+The scoring function assumes Gaussian noise. The ranges below
+span the three fields and use equal weights for the two labels.
+
+| Comparator | Original accuracy (%) | Equal amplitude (%) | Equal profile (%) |
+| --- | ---: | ---: | ---: |
+| NFW | 73.8–97.1 | 74.6–96.6 | 56.2–56.8 |
+| m11i | 86.6–89.7 | 69.0–75.2 | 81.0–87.5 |
+| m11e | 74.3–90.7 | 74.6–99.0 | 64.0–71.8 |
+
+As an independent geometric check, the squared distance between
+signals of lengths a and b and unit directions u and v equals
+(a − b)² + ab ‖u − v‖². The [second term](results/rar_fire_shape_1795636/geometry.csv)
+accounts for 62–63% of the summed squared separation for NFW,
+12% for m11i and 73–75% for m11e in the three tests. Relative
+dipole amplitudes distinguish QUMOND from NFW much better than
+the overall amplitude does. The reverse holds for m11i. With only
+three annuli these differences can come from a broad radial trend.
+They do not isolate a local feature in the rotation curve.
+
+We had just 76, 76 and 34 overlapping windows. Reusing each window
+with different synthetic signals does not create independent noise
+measurements. The ranges are sensitivity checks, not confidence
+intervals. Neither transformation is a fit to observed velocities.
+
+## Can the wrong halo make a mock galaxy appear to favour QUMOND?
+
+[Grammar 1795648](results/rar_fire_mixture_1795648/summary.csv)
+found 2804 common draws that passed all three halo cuts. We checked
+that the QUMOND predictions agreed at matching indices. We randomly
+selected 1024 reference and 1024 disjoint test indices with seed
+20261221. All four models used those same indices. Each of the three
+noise fields contributed equally. Within a field each model received
+the same noise samples and rotation signs. Each mixture averages the
+likelihoods of the indicated halo models with equal weights. This
+exercise tests a choice of alternatives. It provides no estimate
+of the abundance of these profiles in ΛCDM.
+
+The table gives the percentage of simulations with a likelihood
+ratio of at least ten in favour of QUMOND. The first column of
+rates is the recovery rate for genuine QUMOND mocks. The last
+three columns are false positive rates. All use three annuli.
+
+| Halo comparator | QUMOND input | NFW input | m11i input | m11e input |
+| --- | ---: | ---: | ---: | ---: |
+| NFW | 32.0 | 0.8 | 0.1 | 2.7 |
+| m11i | 64.2 | 28.6 | 0.1 | 64.4 |
+| m11e | 41.2 | 16.3 | 63.1 | 1.3 |
+| Both FIRE profiles | 32.0 | 1.3 | 0.3 | 2.8 |
+| All three | 30.7 | 0.9 | 0.2 | 2.5 |
+
+When m11i was the only halo alternative, m11e produced strong
+support for QUMOND as often as QUMOND itself. The false positive
+rate was 62.8–65.6% across the [three fields](results/rar_fire_mixture_1795648/cross.csv).
+With the roles reversed, it was 60.6–67.0%. The NFW comparator
+performed substantially better on both simulated haloes under
+these conditions. Its performance on other haloes is unknown.
+
+With all three alternatives the generating halo was always in the
+comparison set. The accuracy averaged over QUMOND and the equally
+weighted halo class was 86.0%. Omitting the half-beam annulus reduced
+this to 78.2%. The fraction of m11e signals that favoured QUMOND by
+at least ten to one rose from 2.5% to 7.5%. The half-beam aperture
+depends strongly on the assumed beam and inner mass distribution.
+
+For the independent galaxy test we should check how often a halo
+outside the reference set produces a false preference for QUMOND.
+This requires more simulated galaxies selected without using
+their rotation speeds. These two FIRE examples expose the risk of
+choosing a single analogue. They cannot calibrate the false positive
+rate for the halo population. The target velocity data remain blind.
+
+![False preference for QUMOND by at least ten to one](results/rar_fire_crossplot_1795657/confusion.png)
+
+[Grammar 1795657](results/rar_fire_crossplot_1795657/confusion.pdf)
+verified the counts and averages from all 120 field comparisons.
+Each column fixes the halo that produced the synthetic signal. Each
+row compares QUMOND with a different choice of halo predictions.
+Darker cells indicate more frequent false preferences for QUMOND.
