@@ -40,5 +40,9 @@ export MPLCONFIGDIR=$out/mpl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_TH
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB paired.py >progress.txt
 sha256sum --strict --status -c inputs.sha256
 cmp native.csv "$d/native.csv"
-sha256sum paired.py job.sbatch revision.txt policy.txt inputs.sha256 progress.txt distance.csv aggregate.csv support.csv >artifacts.sha256
+prev=$base/analysis/rar_fire_qdist_1795750
+cmp distance.csv "$prev/distance.csv"
+cmp support.csv "$prev/support.csv"
+sha256sum "$prev"/{distance.csv,support.csv} >prior.sha256
+sha256sum paired.py job.sbatch revision.txt policy.txt inputs.sha256 progress.txt distance.csv distance_summary.csv support.csv prior.sha256 >artifacts.sha256
 echo J124433_DISTANCE_MOCK_VERIFIED >COMPLETE

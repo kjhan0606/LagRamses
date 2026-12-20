@@ -116,7 +116,7 @@ def main():
                 means.append(result)
     write("distance.csv", rows)
     write("support.csv", support_rows)
-    write("aggregate.csv",means)
+    write("distance_summary.csv",means)
 
 
 if __name__=="__main__":
