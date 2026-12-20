@@ -798,3 +798,79 @@ foutput = fbackup = 10⁹. It requests no dump or backup. Each dump
 would cost about 15.6 GB. The diagnostic allowance is 4 GiB with
 118 TiB available at staging. The test cannot supply a science
 snapshot or establish convergence.
+
+### The velocity gradient limit in a region of expanding gas
+
+[Grammar 1794939](results/g434_cold_1794939/response.csv) applied the
+linked CPU MUSCL routine to the level-12 region around the failed
+cell at step 276. We examined a 32³ cube and required all cells of
+each 6³ stencil to be available at level 12. This left 2,208 of
+4,096 octs, or 17,664 cells. We checked the net balance of each oct.
+The two copies of each of 24,056 shared cell faces agreed exactly
+in mass, momentum and energy flux for every method and both steps.
+This comparison excludes interfaces with coarser or finer cells.
+
+The first two methods use HLLC. The next two use the local
+Lax–Friedrichs flux (LLF). The last method uses minmod for the
+scalar fields and caps the velocity change across a cell at the local
+sound speed. The parser admits type 9 only with LLF in the supported
+CPU ideal gas configuration. We used the native gravity predictor.
+The table shows fractional changes in internal energy density across
+transport alone. The last column sums over all included cells at
+the original step before forming the fractional change.
+
+| Method | Target, Δt = 0.085 | Target, Δt = 0.0425 | Region, Δt = 0.085 |
+|---|---:|---:|---:|
+| HLLC, monotonized central | −26.71% | −13.20% | −0.362% |
+| HLLC, minmod | −20.57% | −10.16% | −0.347% |
+| LLF, minmod | −21.91% | −10.81% | −0.343% |
+| LLF, sound speed limit | +9.20% | +4.58% | −0.313% |
+
+Only the sound speed limit reverses the local sign among these
+methods. Relative to LLF with minmod, the change in the velocity
+increment has 17.1% of the norm of that increment, or 0.0076% of
+the norm of the initial velocity. Every method left all sampled
+cells positive on this first update. The original method failed
+three updates later. The local rise in energy calls for a check
+of numerical heating before adopting the limiter for longer runs.
+Transport through the fixed volume can also change the local energy.
+
+### Fixed position during the restart
+
+The [original replay](results/g434_thermal_1794952/cell.csv) measured
+the same cell at the beginning of four successive updates. Temperature
+divided by the mean molecular weight fell from 3.466 K through 2.569
+and 1.666 K to 0.757 K. Peculiar speed rose from 1.641 to 1.687 km/s.
+These conversions use the nominal comoving box size 25 h⁻¹ Mpc and
+the scale factor at the start of each step. Across transport the ratio
+of final to initial P/ρ^(5/3) fell from 0.753 to 0.658 and 0.461.
+The last update gives a negative internal energy, so we leave the
+last ratio undefined. A fixed cell samples moving gas. The ratios
+alone cannot measure entropy production in a gas parcel.
+
+[Build 1794943](results/g434_track_1794943/) verified the original
+executable by relinking it before adding a read-only probe to
+`set_uold`. Two test cells checked the reported states and the native
+momentum and energy updates. The probe follows level-12 coordinates
+(1920, 2036, 1914) even when the location of the minimum changes.
+A missing or duplicated location fails the check.
+
+Grammar 1794949 (4edf200b) runs the LLF calculation with the sound speed
+limit from the same checkpoint. Its namelist differs from the minmod
+control 1794932 only in the Riemann solver and slope setting.
+The path is `/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_sonic_98w2xlzz/effective.nml`.
+The SHA-256 is `656661a17ecaa1623b33988aeb8df51c7ada2cb59af7316c7761aefe4928891a`.
+The four steps have a cap of 0.085 with 16 MPI ranks, 20 GiB per CPU
+and a five-hour limit. With noutput = 1, aout = 1.1, tout = 10¹⁰⁰,
+foutput = fbackup = 10⁹, we require zero new dumps and backups.
+A dump would use about 15.6 GB. We allowed 4 GiB for logs and had
+117 TiB available. The application log confirms the chosen limiter
+and restart at step 276. No output from this diagnostic can serve as
+a galaxy snapshot.
+
+Job 1794955 (cc49c8f3) depends on successful completion of 1794949.
+It compares the four starting states at the same coordinates and the
+global inventories after the first three completed steps. The LLF
+trial changes both flux and slope settings relative to the original
+trajectory. Only the local single-update comparison separates their
+effects. The outcome of the time evolution is pending.

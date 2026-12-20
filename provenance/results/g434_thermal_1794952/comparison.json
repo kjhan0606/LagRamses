@@ -1,0 +1,47 @@
+{
+  "original_vs_replay": [
+    {
+      "base": 276,
+      "trial": 276,
+      "time": -53.3014181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": 0.0,
+        "total_gas_energy": 0.0,
+        "rms_force": 0.0,
+        "a": 0.0
+      },
+      "leaf_change": 0,
+      "absolute_momentum_change": 1.2705504979431918e-21
+    },
+    {
+      "base": 277,
+      "trial": 277,
+      "time": -53.2164181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": 0.0,
+        "total_gas_energy": 2.220446049250313e-16,
+        "rms_force": 0.0,
+        "a": 0.0
+      },
+      "leaf_change": 0,
+      "absolute_momentum_change": 3.643226462091626e-21
+    },
+    {
+      "base": 278,
+      "trial": 278,
+      "time": -53.1314181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": -2.220446049250313e-16,
+        "total_gas_energy": 0.0,
+        "rms_force": 0.0,
+        "a": 0.0
+      },
+      "leaf_change": 0,
+      "absolute_momentum_change": 5.989381713389028e-22
+    }
+  ],
+  "scope": "Eulerian gas and K=P/rho^(5/3). The ratio across transport can include advection. No valid HLLC2 endpoint at 280."
+}
