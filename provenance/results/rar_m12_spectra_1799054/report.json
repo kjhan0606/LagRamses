@@ -1,0 +1,19 @@
+{
+  "dv": 3.946368811004821,
+  "channel": 18518.5185,
+  "rms": 0.002027,
+  "q": 0.7020248337694092,
+  "pa": 138.56512052943123,
+  "bmaj": 12.013730741088,
+  "bmin": 11.989686829032001,
+  "bpa": -83.0082441636,
+  "first_template_group_peak_jy": 0.020644061030822343,
+  "spatial_condition": 27946.212193962518,
+  "spectral_condition": 1.9972658255115252,
+  "max_projection_error": 1.7053025658242404e-13,
+  "max_moment_error": 1.7053025658242404e-13,
+  "n_source": 4409,
+  "n_templates": 1458,
+  "n_channels": 153,
+  "n_group": 51
+}

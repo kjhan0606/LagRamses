@@ -1,0 +1,1 @@
+Synthetic NGC 5105 spectra and noise from imaging and catalogue metadata only. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.
