@@ -10,13 +10,20 @@ build=$base/builds/astra_sequential_seed_build_1782859
 lcdm=$base/runs/peak_pilot_l14_1775743_l
 case ${2:-first} in
     first) variant=first;birth=14;width=0.0001220703125 ;;
-    deep) variant=deep;birth=22;width=0.000000476837158203125 ;;
+    deep|p3) variant=$2;birth=22;width=0.000000476837158203125 ;;
     *) exit 2 ;;
 esac
 root=$base/runs/peak_qpp_${variant}_${model}_$SLURM_JOB_ID
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_${variant}_$model.sbatch")
 if [[ $variant == first ]];then
     mkdir "$root"
+elif [[ $variant == p3 ]];then
+    root=${3:?audited run directory}
+    [[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_${model}_[A-Za-z0-9]+$ ]]
+    test "$(realpath "$root")" = "$root"
+    grep -Fxq "$rev $model" "$root/AUDITED"
+    mkdir "$root/claimed"
+    echo "$SLURM_JOB_ID" > "$root/claimed/jobid.txt"
 else
     grep -Fxq "$SLURM_JOB_ID $rev $model" "$root/AUDITED"
     mkdir "$root/claimed"
@@ -34,8 +41,10 @@ case "$model" in
        exe=$build/source/bin/ramses_final3d
        tags=(use_mond=.true. levelmax=14 rar_composite_birth=.true. nsubcycle=7*1)
        grep -Fxq SEQUENTIAL_CLOUD_L14_RESUME_VERIFIED "$base/runs/peak_sequential_cloud_resume_1790266/COMPLETE"
-       grep -Fxq DUAL_BIRTH_BUILD_VERIFIED "$build/COMPLETE"
-       grep -Fxq c457998ace4241202918e62e8348244ed976f9fa "$build/revision.txt" ;;
+       if [[ $variant != p3 ]];then
+           grep -Fxq DUAL_BIRTH_BUILD_VERIFIED "$build/COMPLETE"
+           grep -Fxq c457998ace4241202918e62e8348244ed976f9fa "$build/revision.txt"
+       fi ;;
     l) test "$SLURM_NTASKS" = 8
        donor=peak_ledger_run_1781289
        deck=cedf39dcd0193754577904993a17d631d4f422aab326124b366225d2e0bfbbd5
@@ -58,15 +67,42 @@ else
         build=$base/builds/peak_morton_1776452
         expected=aaaaf4bcdf8b8a2e1abcd55cedfd40aea2b58daa2a9cbdac60ded2f285f85581
         exe=$build/source/bin/ramses_final3d
-        grep -Fxq WIDE_BUILD_VERIFIED "$build/COMPLETE"
-        grep -Fxq e50c782e51da8ac00b5136493d57eae015caef33 "$build/revision.txt"
+        if [[ $variant != p3 ]];then
+            grep -Fxq WIDE_BUILD_VERIFIED "$build/COMPLETE"
+            grep -Fxq e50c782e51da8ac00b5136493d57eae015caef33 "$build/revision.txt"
+        fi
         tags=(use_mond=.false. rar_adaptive_birth=.true. ivar_refine=18 'm_refine=100*8.0d0' aexp_step_limit=2.22041998173770551e-04)
     fi
     tags+=(levelmax=22 'nsubcycle=15*1')
     git -C "$repo" show "$rev:provenance/results/$old/summary.json" >baseline.json
     git -C "$repo" show "$rev:provenance/tools/peak_qpp_deep_deck.sh" >deck.sh
     cmp original.nml <(git -C "$repo" show "$rev:provenance/results/$old/effective.nml")
-    cmp effective.nml <(bash deck.sh "$model" <original.nml)
+    if [[ $variant == p3 ]];then
+        cmp effective.nml <(bash deck.sh "$model" <original.nml | sed '/^ *rar_birth_level=22$/a\ rar_early_gas_refine=.true.')
+        tags+=(rar_early_gas_refine=.true.)
+        if [[ $model == q ]];then
+            id=1793072
+            options=(NVAR=19 QUMOND_CHEB8=1 RAR_POPIII_Q_MPI=1)
+        else
+            id=1791971
+            options=(NVAR=18 RAR_POPIII_L_MPI=1)
+        fi
+        build=$base/builds/peak_morton_$id
+        exe=$build/source/bin/ramses_final3d
+        receipt=provenance/results/peak_${model}mpi_build_${id}/${id}
+        cmp "$build/artifacts.sha256" <(git -C "$repo" show "$rev:${receipt}_artifacts.sha256")
+        grep -Fxq WIDE_BUILD_VERIFIED "$build/COMPLETE"
+        grep -Fxq 057190887c8c7136747de8c7921b309fee187268 "$build/revision.txt"
+        for opt in RAR_POPIII=1 PHASE0_STELLAR_ENRICHMENT=1 HDF5=1 USE_FFTW=1 SNRT=0 USE_CUDA=0 "${options[@]}";do
+            grep -Fxq "$opt" "$build/build_options.txt"
+        done
+        grep -Fxq 'e8c8a899a64f96af25f8a7d624a754f16f805d1244a1615b9a7fd1e4915ec641  source/patch/lagRamses/rar_popiii_data.inc' "$build/inputs.sha256"
+        (cd "$build";sha256sum --strict --status -c inputs.sha256)
+        expected=$(awk '$2=="source/bin/ramses_final3d" {print $1}' "$build/artifacts.sha256")
+        cp "$build/artifacts.sha256" claimed/build.txt
+    else
+        cmp effective.nml <(bash deck.sh "$model" <original.nml)
+    fi
     sha256sum --strict --status -c staged.sha256
     (cd "$build";sha256sum --strict --status -c artifacts.sha256)
     grep -Eq 'PASS +22 +1296' "$build/probe.txt"
@@ -116,7 +152,7 @@ py=/home/kjhan/miniconda3/bin/python
 "$py" -sB peak_qpp_start.py preflight "$model" > capacity.json
 sha256sum job.sbatch revision.txt runner.sh effective.nml output_policy.txt ramses_final3d *.py *.json \
     ssp/* ic*/ic_* "$fields"/{artifacts,fields}.sha256 "$zoom/artifacts.sha256" > inputs.sha256
-if [[ $variant == deep ]];then
+if [[ $variant != first ]];then
     cmp <(grep -E '  (ic[0-9]+/|ssp/)' inputs.sha256) <(git -C "$repo" show "$rev:provenance/results/$old/inputs.sha256" | grep -E '  (ic[0-9]+/|ssp/)')
     sha256sum original.nml deck.sh staged.sha256 AUDITED claimed/*.txt >>inputs.sha256
 fi
@@ -147,6 +183,9 @@ else
     { time "${mpi[@]}" ./ramses_final3d effective.nml </dev/null > run.log 2>&1; } 2> timing.txt
     logs=(run.log)
 fi
+if [[ $variant == p3 ]];then
+    grep -Eq 'RAR_EARLY_GAS_REFINE up to level +22' "${logs[0]}"
+fi
 shopt -s nullglob
 dumps=(output_[0-9]* backup_*)
 test "${#dumps[@]}" = 0
@@ -156,7 +195,7 @@ for f in "${logs[@]}"; do
 done
 unset LD_LIBRARY_PATH
 check=check;mask=registered;tree=audit
-if [[ $variant == deep ]];then check=deep;mask=deep;tree=audit-deep;fi
+if [[ $variant != first ]];then check=deep;mask=deep;tree=audit-deep;fi
 if [[ $model == q ]];then
     "$py" -sB peak_dual_mask.py "$mask" qumond > summary.json
 else
@@ -173,9 +212,9 @@ fi
 sha256sum --strict --status -c inputs.sha256
 sha256sum "${logs[@]}" *_tree_audit_rank*.txt > logs.sha256
 sha256sum job.sbatch runner.sh revision.txt effective.nml output_policy.txt timing.txt inputs.sha256 logs.sha256 *.json > artifacts.sha256
-if [[ $variant == deep ]];then
+if [[ $variant != first ]];then
     sha256sum original.nml deck.sh staged.sha256 AUDITED >>artifacts.sha256
-    echo "QPP_DEEP_VERIFIED $model" > COMPLETE
+    echo "QPP_${variant^^}_VERIFIED $model" > COMPLETE
 else
     echo "QPP_STEP_VERIFIED $model" > COMPLETE
 fi
