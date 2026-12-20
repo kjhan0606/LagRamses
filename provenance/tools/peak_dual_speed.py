@@ -1,6 +1,7 @@
 """Compare the first eight steps and match predicted endpoint samples to native leaves."""
 import json
 import re
+import sys
 from pathlib import Path
 import h5py
 import numpy as np
@@ -12,8 +13,19 @@ def log(folder):
     assert 'Run completed' in s
     return re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',s)
 
-ref,new=map(log,('ref','trial'))
-assert 'RAR_QUMOND_SECANT_GUESS_V1' not in ref
+quadratic=sys.argv[1:]==['--quadratic']
+trial_dir=Path('.') if quadratic else Path('trial')
+ref,new=map(log,('ref',trial_dir))
+if quadratic:
+    assert 'RAR_QUMOND_QUADRATIC_GUESS_V1' not in ref
+    used=records(new,'RAR_QUMOND_QUADRATIC_GUESS_V1',3)
+    np.testing.assert_array_equal(used[:,0],[0,0,1,2,3,4,5,6,7])
+    np.testing.assert_array_equal(used[:3,1:],0)
+    np.testing.assert_array_equal(used[3:,1:],1)
+    linear=records(ref,'RAR_QUMOND_SECANT_GUESS_V1',4)
+    np.testing.assert_allclose(linear[:9],records(new,'RAR_QUMOND_SECANT_GUESS_V1',4),rtol=0,atol=1e-11)
+else:
+    assert not sys.argv[1:] and 'RAR_QUMOND_SECANT_GUESS_V1' not in ref
 guesses=records(new,'RAR_QUMOND_SECANT_GUESS_V1',4)
 np.testing.assert_array_equal(guesses[:,0],[0,0,1,2,3,4,5,6,7])
 np.testing.assert_allclose(guesses[:2,2:],0,atol=0)
@@ -42,19 +54,35 @@ def costs(s):
     assert len(times)>=8 and np.all(times>0)
     return times[:8]
 x,y=costs(ref),costs(new)
-# Discard the startup interval. Each later count includes same-time refreshes.
+# The first two intervals in the quadratic trial still use the control guess.
+start=2 if quadratic else 1
 def counts(v):
     return np.stack([v[v[:,0]==i,3:5].sum(0) for i in range(8)])
 ij,kl=counts(p),counts(q)
 result=dict(reference_iterations=ij.tolist(),trial_iterations=kl.tolist(),
             reference_seconds=x.tolist(),trial_seconds=y.tolist(),
-            time_ratio=float(y[1:].sum()/x[1:].sum()),
-            iteration_ratio=float(kl[1:].sum()/ij[1:].sum()),
+            time_ratio=float(y[start:].sum()/x[start:].sum()),
+            iteration_ratio=float(kl[start:].sum()/ij[start:].sum()),
             max_force_rms_change=float(abs(q[:,9]/p[:,9]-1).max()),
             max_residual=float(abs(q[:,5:7]).max()),levels={})
+if quadratic:
+    assert np.all(b[:,7]>0) and not a[:,23:].any()
+    np.testing.assert_array_equal(ij[:2],kl[:2])
+    assert np.all(q[:,2]==47607589)
+    result.update(first_timed_step=start,quadratic=used.tolist())
+    for label in ('before_native_return','after_native_return','before_native_seed',
+                  'after_native_seed','before_native_birth'):
+        control,candidate=pair('RAR_GLOBAL_INVENTORY_V1'+label,34)
+        assert len(candidate)==8 and not candidate[:,23:].any() and np.all(candidate[:,7]>0)
+        np.testing.assert_allclose(control,candidate,rtol=1e-7,atol=1e-25)
+    for phase in ('before','after'):
+        rows=records(new,'RAR_GLOBAL_INVENTORY_V2'+phase+'_cooling',36)
+        assert np.isfinite(rows).all() and np.all(rows[:,4]==19)
+        for i in range(8):
+            np.testing.assert_array_equal(np.sort(rows[rows[:,0]==i,3]),np.arange(8,23))
 samples=[]
 for rank in range(16):
-    rows=records(Path(f'trial/rank_{rank}.log').read_text(),'RAR_QUMOND_GUESS_SAMPLE_V1',13)
+    rows=records((trial_dir/f'rank_{rank}.log').read_text(),'RAR_QUMOND_GUESS_SAMPLE_V1',13)
     block=rows[(rows[:,0]==7)&(rows[:,1]==8)]
     assert 0<len(block)<=256 and np.isfinite(block).all()
     samples.append(block)
