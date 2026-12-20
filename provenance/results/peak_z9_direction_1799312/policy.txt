@@ -1,0 +1,1 @@
+Static gravity at z near 9. Read one verified parent, no simulation, snapshots or backups. 512 MiB disk allowance.

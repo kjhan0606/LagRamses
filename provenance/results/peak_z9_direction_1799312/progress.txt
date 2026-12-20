@@ -1,0 +1,13 @@
+replay {'relative_l2': np.float64(1.3103815496883064e-14), 'max_component_over_global_rms': np.float64(9.016047228997359e-14)} 2903668
+1.5 256 density 2903668
+1.5 256 volume 3047676
+1.5 256 fourier 3047676
+1.5 512 density 3519292
+1.5 512 volume 21861272
+1.5 512 fourier 21861272
+2.5 256 density 21861272
+2.5 256 volume 21861272
+2.5 256 fourier 21861272
+2.5 512 density 21861272
+2.5 512 volume 21861596
+2.5 512 fourier 21861596
