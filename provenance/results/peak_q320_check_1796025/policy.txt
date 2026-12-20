@@ -1,0 +1,1 @@
+Read-only restart check with synthetic scheduler states. No evolution, output or backup. Budget 1 GiB.

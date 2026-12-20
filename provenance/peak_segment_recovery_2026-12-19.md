@@ -37,3 +37,47 @@ the same mode-63 executable and two-cell source widths as the parent.
 The restart changes only the three schedule entries above. Neither a
 successful launch nor the absence of stars at the first checkpoint proves
 that these runs will pass the no-birth and overlap tests.
+
+## Conditional recovery of 1789313, 20 December
+
+The l_PP QUMOND integration was at step 213 with about nine hours
+remaining on its allocation. Several recent steps took about 1,300 s.
+Slurm declined the increase in the time limit. The original job and
+dependencies have not been changed. No signal was sent to request
+a dump. A premature output would change the numbering of the file
+needed for the step-320 comparison.
+
+[Grammar 1796025](results/peak_q320_check_1796025/check.json)
+verified the step-160 state from 1789254, including all rank logs,
+the full snapshot digest, source mode 63, force generation, clock,
+and 47,607,589 leaves. It checked the executable and input digests
+of 1789313. It tested the decision to run again with artificial
+accounting records, partial outputs and a broken output link.
+The test ran no simulation.
+
+Grammar 1796032 uses wrapper 4f629dff and the original runner
+91845fdc. It depends on unsuccessful termination of 1789313.
+The wrapper additionally requires a single TIMEOUT record for
+that job, name and account owner with no newer output or backup.
+If accounting is unavailable or a partial snapshot exists, the
+wrapper stops. Only the branch with an unambiguous timeout starts
+the MPI calculation. The job disables automatic requeue. A successful
+1789313 makes the dependency invalid and Slurm cancels 1796032.
+
+The input at
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_q320_1796032/effective.nml`
+is byte identical to that of 1789313. It reads output 00002 and
+requests only the step-320 HDF5 file (10–16 GiB). The settings are
+nrestart=2, nstepmax=321, noutput=1, aout=1.1, tout=1e100,
+foutput=320 and fbackup=10⁹. No additional backup is due. The file
+budget is 32 GiB, with 113 TiB free at staging. The allocation is
+16 MPI ranks with 20 GiB per rank for up to 48 hours. The run uses
+the original CPU and MPI settings, cooling, UV heating, enrichment,
+stellar and AGN prescriptions. Dust and radiative transfer are off.
+
+This reservation is conditional. Do not attribute a completed step
+or snapshot to it before both the runner and wrapper pass. The
+downstream jobs including 1789434 and 1790789 still use the original
+producer. If the replacement is needed, verify its output and restore
+the consumers with the actual producing job ID and path. Keep the
+old directory intact.
