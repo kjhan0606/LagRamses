@@ -1,0 +1,24 @@
+m12z_res4200
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12z_res4200/output/snapdir_600/snapshot_600.0.hdf5
+species 0 30069756
+species 1 33726082
+species 2 3559277
+species 4 2139242
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12z_res4200/output/snapdir_600/snapshot_600.1.hdf5
+species 0 29616628
+species 1 31420075
+species 2 1670435
+species 4 2212203
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12z_res4200/output/snapdir_600/snapshot_600.2.hdf5
+species 0 29578293
+species 1 30669183
+species 2 1154785
+species 4 2181606
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12z_res4200/output/snapdir_600/snapshot_600.3.hdf5
+species 0 28809750
+species 1 30864980
+species 2 1293800
+species 4 2172280
+20235030719.080036 924186075759.3938 0.027733633091998406 [1.66805307e-02 4.20749711e-02 4.45423619e+02            inf
+ 7.80268207e-03            inf] 38633352 [8.23214723e+10 1.75065500e+11 2.31145298e+11]
+FIRE_M12_VERIFIED

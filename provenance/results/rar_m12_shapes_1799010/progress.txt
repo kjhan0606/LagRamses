@@ -1,0 +1,3 @@
+Ring quadrature and spherical derivative verified
+Matched 64 archived predictions
+M12_SHAPES_VERIFIED

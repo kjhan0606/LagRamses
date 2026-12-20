@@ -1,0 +1,1 @@
+Static QUMOND baryon grid with NGC 5105 mass and distance variations from imaging only. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.
