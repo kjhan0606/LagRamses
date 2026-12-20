@@ -99,3 +99,75 @@ intervals on the finer grid changed them by at most 0.000087 and
 box size, thickness or molecular mass. In the second fit the largest
 condition number was 124.3, compared with 5.93 in the first. The
 limited azimuthal range can make individual coefficients uncertain.
+
+## Velocity differences allowed in the comparison
+
+[Grammar 1793924](results/ic1954_cap_1793924/report.txt) bounded the
+third harmonic of the projected difference before beam averaging.
+At each radial knot the cosine and sine coefficients lie in a disc
+of radius L in km/s. Each harmonic keeps a separate limit. The
+piecewise linear interpolant then obeys the same bound everywhere
+between the knots. This is a sensitivity parameter, with no prior
+on its value from IC 1954.
+
+For the first calculation we project away the unconstrained first
+harmonic. For the joint calculation we work directly with all 45
+samples. Let y denote the target and A the corresponding design.
+Each pair of columns A_j refers to one knot and one harmonic.
+Any feasible coefficient vector gives an upper bound on the minimum
+residual norm. For any unit vector u the expression
+
+    uᵀ y − L Σ_j ||A_jᵀ u||₂
+
+gives a lower bound. We use the direction of the fitted residual
+and divide both bounds by √45 to obtain rms units. We also test
+the fit on an orthogonal design with an analytic solution.
+
+With the first harmonic free, the largest gap between the two
+bounds was 3.27 × 10⁻⁸ km/s or less across both grids. In the
+512 cases after 25 Myr, allowing at most 1 km/s in the third harmonic
+left 0.0122–0.2768 km/s rms. An unconstrained fit required peak
+third-harmonic differences of 0.888–3.333 km/s and peak first-harmonic
+differences of 1.415–6.457 km/s. We therefore also limit the first
+harmonic. These are differences between two allowed velocity fields,
+not the amplitudes of the motions of one galaxy.
+
+## Joint limits and interpretation
+
+[Grammar 1793932](results/ic1954_joint_1793932/joint.json) applies
+the same cap L separately to the first and third harmonics at every
+knot. The maximum gap in the rms bounds was 1.68 × 10⁻⁷ km/s or
+less. Where the unconstrained solution met the caps, the joint
+calculation recovered its residual. At 25 Myr the 512 mesh gave
+the following results. All velocities are in km/s.
+
+| L | Range of residual rms over the eight configurations |
+|---:|---:|
+| 0.25 | 0.142–4.436 |
+| 0.5 | 0.037–4.032 |
+| 1 | 0.014–3.237 |
+| 2 | 0.013–1.769 |
+| 3 | 0.012–0.664 |
+| 5 | 0.012–0.121 |
+| 7 | 0.012–0.019 |
+| 10 | 0.012–0.019 |
+
+The [figure](results/ic1954_joint_1793932/joint.pdf) separates the two
+choices of disc geometry. Four curves per geometry cover the two
+centres and both rotation senses. At L = 1 and 25 Myr, the H I
+geometry gives 1.985–3.237 km/s. The infrared geometry gives
+0.0143–0.0293 km/s. This sensitivity persists at both centres.
+Changing the geometry changes the deprojection of the mass map,
+the sampled sky locations, the projected velocity and the beam
+weights together. These runs do not isolate any one of those effects.
+
+A large residual at one orientation does not establish a robust
+discriminator. The choice of geometry must be supported independently
+of which force model benefits. The two times and caps test sensitivity.
+No observed velocity, fitted line width or spectral cube entered
+this analysis. The mass maps have finite resolution. In addition,
+a static perturbation of a cold flat rotation curve excludes warps,
+pressure, shocks and the response of a live halo. This experiment
+cannot establish a preference between QUMOND and ΛCDM. The next
+observational test needs synthetic H I data with independent noise
+and a recovery of the geometry and velocities together.
