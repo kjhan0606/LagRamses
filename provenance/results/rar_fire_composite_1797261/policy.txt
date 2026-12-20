@@ -1,0 +1,1 @@
+Static composite field only. No namelist, time stepping or RAMSES outputs. Two binary field tables. No observed target velocities, new snapshots or backups. 1 GiB budget.
