@@ -1,0 +1,99 @@
+{
+  "site": "l_PP",
+  "centre": [
+    8224,
+    8224,
+    8224
+  ],
+  "synthetic": "affine RK4 and boundary tests passed",
+  "method": "two stored Eulerian velocity fields, no particle IDs",
+  "branches": {
+    "q": {
+      "first": {
+        "step": 8,
+        "a": 0.010075961922927113,
+        "omega": [
+          0.0493016988039017,
+          0.95069831609726,
+          -1.49011611938477e-08
+        ],
+        "time": -76.5064181093035,
+        "vunit_ms": 992461068.3180649,
+        "dx_kpc": 0.09113069121061172,
+        "file": "/gpfs/kjhan/RAR_QUMOND/runs/peak_dual_series_1782177/output_00001/data_00001.h5"
+      },
+      "last": {
+        "step": 160,
+        "a": 0.011699877790578905,
+        "omega": [
+          0.0493016988039017,
+          0.95069831609726,
+          -1.49011611938477e-08
+        ],
+        "time": -70.0464181093029,
+        "vunit_ms": 854709776.7476419,
+        "dx_kpc": 0.1058179812796872,
+        "file": "/gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_segment_1789254/output_00002/data_00002.h5"
+      },
+      "background_volume_factor": 1.565613016311667
+    },
+    "n": {
+      "first": {
+        "step": 8,
+        "a": 0.010075961922927113,
+        "omega": [
+          0.0493016988039017,
+          0.95069831609726,
+          -1.49011611938477e-08
+        ],
+        "time": -76.5064181093035,
+        "vunit_ms": 992461068.3180649,
+        "dx_kpc": 0.09113069121061172,
+        "file": "/gpfs/kjhan/RAR_QUMOND/runs/peak_dual_newton_1782256/output_00001/data_00001.h5"
+      },
+      "last": {
+        "step": 160,
+        "a": 0.011699877790578905,
+        "omega": [
+          0.0493016988039017,
+          0.95069831609726,
+          -1.49011611938477e-08
+        ],
+        "time": -70.0464181093029,
+        "vunit_ms": 854709776.7476419,
+        "dx_kpc": 0.1058179812796872,
+        "file": "/gpfs/kjhan/RAR_QUMOND/runs/peak_n160_1790673/output_00001/data_00001.h5"
+      },
+      "background_volume_factor": 1.565613016311667
+    },
+    "l": {
+      "first": {
+        "step": 9,
+        "a": 0.010075961922927115,
+        "omega": [
+          0.314999997615814,
+          0.685000002384186,
+          0.0
+        ],
+        "time": -31.4445136576525,
+        "vunit_ms": 992461068.3180647,
+        "dx_kpc": 0.09113069121061192,
+        "file": "/gpfs/kjhan/RAR_QUMOND/runs/peak_zoom_lepoch_1782345/output_00001/data_00001.h5"
+      },
+      "last": {
+        "step": 63,
+        "a": 0.01169987779057893,
+        "omega": [
+          0.314999997615814,
+          0.685000002384186,
+          0.0
+        ],
+        "time": -28.8887954872073,
+        "vunit_ms": 854709776.7476408,
+        "dx_kpc": 0.10581798127968739,
+        "file": "/gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_lsegment_1782492/output_00001/data_00001.h5"
+      },
+      "background_volume_factor": 1.565613016311676
+    }
+  }
+}

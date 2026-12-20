@@ -8,7 +8,7 @@ import numpy as np
 from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from ramses_snapshot_units import physical_units, M_PER_KPC
 
-EPOCHS = (.01007596192292711, .011699877790578905)
+EPOCHS = (.01007596192292711, .011699877790578905, .01387312356273937)
 WIDTH = 84  # two stencil layers outside the sphere of radius 40 cells
 DX = 2.**-14
 
@@ -35,6 +35,8 @@ def hydro(rho, v, pressure, order, dx):
 def read(name, centre, index, *, primitives=False):
     branch = name[0]
     number = 2 if index == 1 and (branch == "q" or Path(name, "output_00002").is_dir()) else 1
+    if index == 2:
+        number = {'q': 3, 'n': 2, 'l': 1}[branch]
     sub = Path(name, f"output_{number:05d}")
     path = sub/f"data_{number:05d}.h5"
     info = dict(tuple(t.strip() for t in line.split("=")) for line in
@@ -54,7 +56,7 @@ def read(name, centre, index, *, primitives=False):
         step = int(info["nstep_coarse"])
         assert attr("nstep_coarse") == step
         if branch != "l":
-            assert step == (8,160)[index] == attr("qumond_source_generation")
+            assert step == (8,160,320)[index] == attr("qumond_source_generation")
         units = physical_units(path, a, attr("boxlen_ini"), attr("h0"), om)
         vunit = units.box_kpc*M_PER_KPC/units.time_seconds
         grid, gas, gravity = [f[k+"/level_14"] for k in ("amr","hydro","gravity")]
