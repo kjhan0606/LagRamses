@@ -1,0 +1,1 @@
+Project the FIRE m11b gas, two static forces and a constant acceleration control. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.

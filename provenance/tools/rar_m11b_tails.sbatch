@@ -33,11 +33,14 @@ use(){
     for h in inputs artifacts;do cmp "$src/$h.sha256" <(show results/$1/$h.sha256);done
     (cd "$src";sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 }
-d=rar_m11b_sign_1798495
+d=rar_m11b_sign_1798509
 use "$d"
 (cd "$base/$d";sha256sum --strict --status -c data.sha256)
 ln -s "$base/$d"/scores.npz .
 show results/$d/sign.csv >sign.csv
+# Only the image response changed. Verify every unaffected row.
+show results/rar_m11b_sign_1798495/sign.csv >before.csv
+cmp <(grep -v ',image,' before.csv) <(grep -v ',image,' sign.csv)
 sha256sum *.py *.npz *.txt job.sbatch *.csv >inputs.sha256
 export MPLCONFIGDIR="$out/.mpl"
 /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt

@@ -1,0 +1,19 @@
+outward 116 lost neutral mass 0.0004272883145138359
+verified all earlier local speed fits
+replayed 1 45 max lost fraction 1.3470289065286854e-06
+replayed 1 0 max lost fraction 3.744737176004926e-05
+replayed 1 90 max lost fraction 9.906767905938693e-06
+replayed 1 135 max lost fraction 2.66575857128576e-06
+replayed 1 180 max lost fraction 5.620319471124995e-06
+replayed 1 270 max lost fraction 2.9145065895927654e-05
+replayed 1 225 max lost fraction 2.3433986797457753e-05
+replayed 1 315 max lost fraction 5.798771847259828e-06
+replayed 2 0 max lost fraction 6.0759469508829586e-05
+replayed 2 45 max lost fraction 2.5440637785354342e-05
+replayed 2 135 max lost fraction 1.7314981170450233e-05
+replayed 2 90 max lost fraction 3.326973999858861e-05
+replayed 2 180 max lost fraction 4.990302737807999e-05
+replayed 2 315 max lost fraction 1.815928850707836e-05
+replayed 2 270 max lost fraction 3.0430880443084045e-05
+replayed 2 225 max lost fraction 7.981609869224143e-05
+M11B_SIGN_VERIFIED
