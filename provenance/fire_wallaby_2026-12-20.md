@@ -567,3 +567,147 @@ model. The profiles supply only spherical dark matter masses.
 The observable remains a mock of J124433 with the same gas map
 and three off-source noise fields. The split therefore tests a
 new halo profile, not an independent observed galaxy.
+
+## The fourth file completes the mass census
+
+[Grammar 1795685](results/rar_fire_qmass_1795685/host.json)
+read 4,595,456,567 bytes from the four snapshot files. It checked
+the particle counts across all files. Within 174 kpc the total
+mass is 1.6355 × 10¹¹ M☉. The volume contains 35,581,560
+high-resolution dark matter particles, 7,386,250 gas elements and
+764,334 star particles. The nearest low-resolution particle is
+463.6 kpc from the centre. We exported the spherical profiles
+through 50 kpc. The position of the stellar centroid within 2 kpc
+differs from the adopted centre by 50 pc.
+
+Ninety per cent of the stellar mass inside 20 kpc is 3.7298 ×
+10⁸ M☉. Using this mass gives 1648 eligible distances under the
+constant SFR prior and 3850 under the formed mass prior. The
+median offsets are −0.335 and +0.066 dex, respectively. The
+first comparison therefore samples a restricted part of the
+distance distribution. Particle counts and contamination checks
+cannot establish force convergence.
+
+## How often does m11q mimic QUMOND?
+
+[Grammar 1795691](results/rar_fire_qtest_1795691/aggregate.csv)
+held m11q out of the halo alternatives. The frozen reference uses
+the same 1024 draws as 1795648. Of the 1648 mass matches, 133 had
+already entered that reference. We tested the remaining 1515.
+Only 227 of these also satisfy the original common cuts on the
+other hosts. Each table entry averages the rates from the three
+control fields with equal weights.
+
+The input for every row below is m11q. We report the percentage
+that favours QUMOND under forced choice, and the percentage for
+which the likelihood ratio reaches ten in either direction.
+
+| Alternative to QUMOND | Select Q | ≥10 for Q | ≥10 for halo | ≥10 for Q, outer two only |
+| --- | ---: | ---: | ---: | ---: |
+| NFW | 29.4 | 3.4 | 12.8 | 5.4 |
+| m11i | 54.1 | 19.2 | 8.4 | 19.4 |
+| m11e | 59.3 | 21.3 | 9.0 | 25.4 |
+| m11i and m11e | 39.5 | 6.6 | 9.5 | 6.6 |
+| All three | 33.8 | 5.4 | 11.4 | 6.1 |
+
+Averaging over more profiles did not guarantee fewer false positives.
+For the three alternatives together the [field rates](results/rar_fire_qtest_1795691/scores.csv)
+of strong false support for QUMOND range from 0 to 11.5%.
+In the same test, the NFW comparison recovered only 12.6% of
+genuine QUMOND mocks at ten to one. A low false positive rate
+alone can reflect low sensitivity.
+
+When the NFW and QUMOND reference draws also come from the m11q
+selection, 4.3% of m11q mocks and 19.6% of QUMOND mocks favour
+QUMOND by at least ten to one under the constant SFR prior (824
+tests per input per field). Under the formed mass prior these rates
+are 8.6% and 46.7% (1024 tests). These trials change the reference,
+the test signals and the noise assignments. The next comparison
+holds the latter two fixed.
+
+## Identical synthetic observations with two reference distributions
+
+[Grammar 1795739](results/rar_fire_qpair_1795739/paired.json) found
+754 test indices absent from both reference sets and present in
+both test sets. We reproduced all 54 original NFW rates for the
+constant SFR prior before taking the intersection. Each mock has
+the same distance, pressure correction, sense of rotation and noise
+in both evaluations. The median distances are 30.04 Mpc for the
+original reference, 24.51 Mpc for the reference selected using
+m11q and 24.41 Mpc for the common tests. Only 110 test draws pass
+the original joint selection on the simulated hosts. Both reference
+sets use the same QUMOND and NFW models. Their sizes and joint
+distributions differ.
+
+![Effect of reference selection on the same test signals](results/rar_fire_qpair_1795739/paired.png)
+
+Each row contains [one pair per control field](results/rar_fire_qpair_1795739/paired.csv).
+The table averages over fields for three annuli. All rates refer
+to a likelihood ratio of at least ten in the indicated direction.
+
+| Input | Original, Q (%) | Matched, Q (%) | Original, NFW (%) | Matched, NFW (%) |
+| --- | ---: | ---: | ---: | ---: |
+| QUMOND | 12.6 | 18.4 | 7.0 | 0.6 |
+| NFW | 0.2 | 0.9 | 45.2 | 18.9 |
+| m11q | 3.4 | 5.0 | 12.4 | 11.2 |
+
+Matching improved the recovery of QUMOND and reduced the recovery
+of NFW. For m11q the new reference moved 2.39% of the mocks above
+the ten-to-one threshold for QUMOND and 0.75% below it. Only a
+single simulated halo supplied these test profiles. These fractions
+describe the combination of our distance draws and three noise
+fields, not the fraction of galaxies that would give a false
+preference. The comparison cannot separate distance from the
+other properties selected along with distance.
+
+## Would a separate distance measurement help?
+
+We simulated an independent measurement of ln D by adding a normal
+deviate with standard deviation 0.20, 0.10 or 0.05 to the log of
+the true test distance. The draw of the standard normal variable
+was fixed across precision settings and input labels. The two
+gravity hypotheses use the same weights for the reference draws,
+proportional to the likelihood of that synthetic measurement. A
+common normalization cancels from the likelihood ratio. The zero
+entry in the log_error column denotes no external measurement.
+All dipoles and noise realizations are the same as in 1795739.
+
+We report effective sample sizes from the distance weights alone,
+1 / Σ wᵢ² for normalized weights. They indicate when reweighting
+leaves little support. They cannot show that the selected prior
+covers the true distance or that a simulation is a good analogue.
+No observed distance constraint was added to the galaxy data.
+
+The initial attempt 1795750 wrote the rates and weight diagnostics,
+then stopped because the requested output name aggregate.csv was
+already used for a read-only input. We preserved the original file.
+
+[Grammar 1795761](results/rar_fire_qdist_1795761/distance_summary.csv)
+wrote a distinct summary and reproduced both individual tables
+from 1795750 byte for byte. It also reproduced the rates with
+no external measurement for every field, input and aperture set
+from 1795739.
+
+| Reference | σ(ln D) | Q recovered (%) | NFW recovered (%) | m11q favours Q (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Original | None | 12.6 | 45.2 | 3.4 |
+| Original | 0.20 | 13.5 | 41.8 | 4.3 |
+| Original | 0.10 | 15.3 | 38.0 | 5.2 |
+| Original | 0.05 | 16.6 | 34.1 | 5.8 |
+| Matched | None | 18.4 | 18.9 | 5.0 |
+| Matched | 0.20 | 18.5 | 20.0 | 5.0 |
+| Matched | 0.10 | 18.9 | 21.2 | 5.2 |
+| Matched | 0.05 | 19.6 | 22.9 | 5.0 |
+
+Here recovery requires a likelihood ratio of at least ten for the
+generating model against the other reference model. The last column
+uses the same threshold for QUMOND against NFW with m11q as input.
+All rows use three annuli. At σ(ln D) = 0.05 the [median effective
+sample size](results/rar_fire_qdist_1795761/support.csv) is 165 for
+the original selection and 423 for the matched selection. In 1.3%
+of the matched trials fewer than 20 draws contribute effectively.
+The minimum is 1.13. The tails are poorly sampled. Even the most
+precise distance scenario cannot resolve the ambiguity between
+these halo profiles on its own. This is a forecast with a single
+set of simulated distance errors for one target and three control
+fields. It does not calibrate the evidence for the real galaxy.

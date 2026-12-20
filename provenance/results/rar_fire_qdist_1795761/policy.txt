@@ -1,0 +1,1 @@
+Blind m11q tests using archived mock signals and control apertures. No target spectra, simulations or snapshots. 1 GiB disk allowance.
