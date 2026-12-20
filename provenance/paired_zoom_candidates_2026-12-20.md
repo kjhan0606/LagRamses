@@ -617,7 +617,9 @@ we solved for the field of each gas map with QUMOND and compared
 it with Newtonian gravity including the same CDM particles. Four of
 24 combinations of site and radius changed their ordering when we
 used the other gas map at all three smoothing widths. This selection
-was exploratory. Grammar 1791427 awaits both parent boxes near z = 9.
+was exploratory. The failure of the first QUMOND parent blocked
+1791427. [Job 1795177](peak_z9_recovery_2026-12-20.md) now awaits
+the new pair near z = 9.
 
 The [exterior exchange](results/peak_parent_exterior_1791436/) held
 the gas fixed inside 324 or 510 proper kpc at q_PP. At 46.32 proper
@@ -1271,9 +1273,10 @@ field and its derivatives. Inferring those terms from incomplete mass
 maps is a separate problem. The sites precede disc formation and cannot
 support a claim about the observed radial acceleration relation.
 
-Grammar 1792295 will use the same sites, widths and radii in grid units
-near z = 9 after 1791427 succeeds. Job 1792296 will render the comparison.
-Both use a6f6a614. The physical scales change with the scale factor.
+Jobs 1792295 and 1792296 could not proceed after the parent failed.
+[Jobs 1795178 and 1795179](peak_z9_recovery_2026-12-20.md) repeat
+the analysis and plot after 1795177 succeeds. They use the same sites,
+widths and radii in grid units. The physical scales change with the scale factor.
 The analysis jobs read existing files and write no snapshots.
 
 ## What if only part of the surrounding mass is known?
