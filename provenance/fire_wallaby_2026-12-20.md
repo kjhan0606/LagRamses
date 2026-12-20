@@ -711,3 +711,62 @@ precise distance scenario cannot resolve the ambiguity between
 these halo profiles on its own. This is a forecast with a single
 set of simulated distance errors for one target and three control
 fields. It does not calibrate the evidence for the real galaxy.
+
+## A radial contrast that accounts for the beam
+
+There are only three entries in a mock velocity vector
+for WALLABY J124433. A difference between the inner and outer dipoles
+can come from a change in amplitude or a smooth radial gradient.
+We therefore ask how much information would survive if each model
+could change its offset and linear trend in rotation speed.
+
+We pass two profiles through the spatial response. The first has
+unit rotation speed. The second rises linearly with angular radius
+in beam units. Each includes the line-of-sight projection, H I
+brightness, beam convolution and fixed aperture weights. We verify
+the response by both direct convolution and the adjoint method.
+The unique contrast perpendicular to both columns has its middle
+coefficient set to one. In the limit of full spectral coverage it
+annuls both profiles. We measure the change from channel sampling
+and the finite velocity window separately. The contrast acts on the
+mean azimuthal streaming speed after pressure support. It does not
+measure a second derivative of the gravitational potential.
+
+For each pair of predictions and each of three control fields, we
+divide the absolute contrast difference by its noise standard
+deviation from the other five fields. We check this separation
+against a least-squares fit of both nuisance profiles after whitening.
+We also measure the separation with neither profile removed. In
+Gaussian noise with equal odds and a known signal pair, a separation
+d gives a probability Φ(d/2) of choosing the correct input. We
+also apply the same midpoint rule directly to all the noise windows
+from the omitted field. These calculations assume known rotation
+sense and exact nuisance draws, including gas dispersion, stellar
+mass and distance. Their success rates cannot be interpreted as
+evidence from the target or as a survey completeness estimate.
+
+[Grammar 1796144](results/rar_fire_qcontrast_1796144/design.json)
+gives weights (−0.903, 1, −0.379) from the inside out. The usual
+(−0.5, 1, −0.5) has a response of 0.109 to a unit constant speed
+and −0.0286 to a unit linear rise per beam. This matters because
+the inner dipole responds least to a constant speed. The [radial
+response](results/rar_fire_qcontrast_1796144/kernel.csv) changes
+sign twice and spans several beam widths.
+
+| Alternative | Simple difference | After projection | Gaussian accuracy before | Gaussian accuracy after |
+|---|---:|---:|---:|---:|
+| NFW | 2.83 | 0.083 | 81.5–82.4% | 50.43–50.44% |
+| m11q monopole | 3.19 | 0.766 | 78.1–78.8% | 53.37–53.43% |
+
+The [first two columns](results/rar_fire_qcontrast_1796144/contrast.csv)
+give median absolute differences in km/s over 754 paired draws with
+pressure support. The [accuracy ranges](results/rar_fire_qcontrast_1796144/separation.csv)
+span the three covariance estimates. The projected noise ranges
+from 4.44 to 4.51 km/s. The withheld windows have rms values of
+4.96–6.33 km/s. They give 50.0–51.3% accuracy for NFW and
+50.0–52.2% for m11q after projection. Windows overlap and the fields
+are few. The finite bandwidth changes the differences by less than
+1e−10 km/s. Without pressure support the projected medians are
+0.080 and 0.749 km/s. With this beam the three dipoles mainly
+distinguish smooth velocity trends. These data cannot establish a
+distinct local response to a gas ring.
