@@ -1211,3 +1211,37 @@ above 19 to 1 for the wrong label in 23.54–30.37% of cases. In
 reject both fits. The smooth control therefore needs a direct test.
 The relative preference between two rigid physical templates cannot
 by itself establish the presence of small-scale structure.
+
+## Do the spectra require more than a smooth contrast?
+
+[Grammar 1796407](results/rar_p2_increment_1796407/rates.csv)
+compares full and smooth libraries on the same observations. The score
+is the log predictive density under the full library minus its value
+under the smooth one. Each density averages over QUMOND and NFW with
+equal probabilities after multiplying the field likelihoods for each
+gravity law. The smooth case keeps the geometric mean curve of each
+pair and the quadratic part of its log speed ratio. Features common
+to both curves can therefore survive in the control. We test the
+remaining *contrast*, not the existence of structure in either curve.
+
+For each stellar assumption and feature set we calibrate a threshold
+on the first 512 smooth injections per label. We take the larger of
+the two order statistics at rank ceil(0.95 × 513). The last 512
+per label measure the detection and false-positive rates. The same
+nominal line threshold applies to the tilt stress test. The table
+shows rates in per cent for constant SFR then formed mass.
+
+| Six-field measurement | Detection | False positive |
+|---|---:|---:|
+| First moment | 4.88 / 4.39 | 4.30 / 3.81 |
+| Add line shape | 52.93 / 43.07 | 5.27 / 4.49 |
+| Add line shape, omit first annulus | 21.00 / 19.53 | 5.08 / 5.37 |
+| Add line shape, coherent brightness tilt | 53.03 / 49.61 | 29.88 / 31.54 |
+
+For the tilted smooth injections the false-positive rates for
+QUMOND alone reach 59.77% and 63.09%. Neither NFW series gives
+a false positive. Averaging across gravity laws masks this asymmetry.
+Omitting J124433 from the nominal spectral test gives detection rates
+of 42.09% and 41.21%. The two centrals alone give 32.91% and 25.00%.
+These are tests on synthetic data with fixed geometry. There is no
+observational claim of excess structure.
