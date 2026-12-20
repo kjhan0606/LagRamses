@@ -137,3 +137,27 @@ the original absolute and relative tolerances. The replay still
 showed negative internal energy at the intermediate flux stage before
 the gravity term. The complete updates had positive minima. No change
 to the tolerances was required.
+
+## Full QUMOND calculation at z = 8.99691
+
+[Grammar 1795165](results/peak_z9_wide_1795165/summary.json) completed
+1,448 updates in 8 h 51 min 16 s including the checks. The HDF5 header
+gives a = 0.10003091600665112. The file contains 16,777,216 leaves and
+occupies 3,629,329,768 bytes. No stars or sinks were present. The
+maximum relative residual of the gravity solves was 6.16 × 10⁻¹³.
+
+[The complete reduction](results/peak_z9_budget_1797637/budget.json)
+agrees with the [run report](results/peak_z9_wide_1795165/precision.json).
+In this same evolution, the binary64 sums exceeded the energy threshold
+in 387 intervals. Two momentum components each exceeded their limit once.
+With binary128 accumulation the largest absolute residuals for mass,
+any momentum component and energy were 7.39 × 10⁻²⁰, 3.08 × 10⁻²² and
+1.79 × 10⁻²⁴. All passed the original limits. The completed updates
+had positive thermal minima and there were no thermal mismatches.
+
+The rms gas density contrast grew from 0.000819 at z = 99 to 1.565.
+The largest single-cell density reached 887.49 times the box mean.
+The peak depends on the 256³ grid and warrants a test with a smaller
+time step. There is no evidence here for a resolved galaxy at the peak.
+The [gas expansion measurements](peak_gas_expansion_2026-12-21.md)
+use the original positions, irrespective of the final density maxima.

@@ -45,20 +45,36 @@ early)
     done
     show results/peak_reference_aperture_evolution_1790291/apertures.csv >apertures.csv
     ;;
-sensitivity)
+sensitivity|timestep)
     roots=(q failed)
     ln -s "$base/runs/peak_z9_wide_parent9_82MvtRxJ" q
-    ln -s "$base/runs/peak_parent_z9_1790857" failed
     (cd q;grep -Fxq 'PARENT_Z9_VERIFIED q' COMPLETE
      grep -Fxq 1795165 jobid.txt
      grep -Fxq 26dbffe2848686cdc0557f095e95118d4e11593f revision.txt
      sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
-    test -f failed/FAILED && test ! -e failed/COMPLETE || exit 1
-    cmp failed/effective.nml q/effective.nml
-    cmp failed/selection.json q/selection.json
-    test failed/ic8 -ef q/ic8
-    show results/peak_z9_log_1795130/sources.sha256 >reference.sha256
-    (cd failed;sha256sum --strict --status -c "$out/reference.sha256" inputs.sha256)
+    if [[ $mode == timestep ]];then
+        roots=(q fine)
+        [[ ${3:-} =~ ^[0-9]+$ ]]
+        ln -s "/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_half_crUBsdBa" fine
+        (cd fine
+         grep -Fxq "$3" jobid.txt
+         grep -Fxq d43fb470c5f1e86c12a7c6ba7ea6266b9bed6aac revision.txt
+         grep -Fxq Z9_HALF_PARENT_VERIFIED COMPLETE
+         cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_z9_wide.sbatch")
+         sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
+        sed 's/^ nstepmax=1500$/ nstepmax=3000/' q/effective.nml |cmp - fine/effective.nml
+        test q/ic8 -ef fine/ic8
+        cmp q/ramses_final3d fine/ramses_final3d
+        cmp q/selection.json fine/selection.json
+    else
+        ln -s "$base/runs/peak_parent_z9_1790857" failed
+        test -f failed/FAILED && test ! -e failed/COMPLETE || exit 1
+        cmp failed/effective.nml q/effective.nml
+        cmp failed/selection.json q/selection.json
+        test failed/ic8 -ef q/ic8
+        show results/peak_z9_log_1795130/sources.sha256 >reference.sha256
+        (cd failed;sha256sum --strict --status -c "$out/reference.sha256" inputs.sha256)
+    fi
     ;;
 late)
     show tools/peak_z9_pair.sh >pair.sh
@@ -72,7 +88,7 @@ late)
 esac
 readlink -f "${roots[@]}" >parents.txt
 sha256sum job.sbatch revision.txt policy.txt parents.txt *.py *.tsv >inputs.sha256
-if [[ $mode != sensitivity ]];then sha256sum apertures.csv >>inputs.sha256;fi
+if [[ $mode == early || $mode == late ]];then sha256sum apertures.csv >>inputs.sha256;fi
 for b in "${roots[@]}";do
     sha256sum "$b/inputs.sha256" "$b"/output_00001/{info_00001.txt,data_00001.h5} >>inputs.sha256
     if [[ $b != failed ]];then sha256sum "$b/summary.json" >>inputs.sha256;fi

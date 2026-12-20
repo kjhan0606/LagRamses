@@ -80,3 +80,23 @@ cannot serve as the QUMOND input to the science comparison. Job
 1797660 requires the matched growth measurement 1795175 and checks
 the 24 density contrasts again before comparing expansion. Both use
 711bac14 and read existing outputs only.
+
+[Grammar 1797659](results/peak_z9_flow_1797659/summary.json) read the
+verified QUMOND output at a = 0.10003091600665112. At two cells
+the density contrasts were 0.208 at l_PP and 0.901 at q_PP.
+The physical expansion rates divided by H were 0.840 and 0.356.
+At four cells they were 0.840 and 0.337. Thus q_PP was expanding
+more slowly relative to the background at both radii. The mean
+density contrast there was slightly larger in the wider sphere
+(0.924). Slower expansion alone does not establish central collapse.
+
+The difference between the failed and verified QUMOND endpoints
+had relative L2 norms of 7.79 × 10⁻⁶ in density contrast, 1.48 × 10⁻⁵
+in peculiar velocity and 7.45 × 10⁻⁶ in thermal energy density.
+The vector rms velocity difference was 0.0118 km/s, with a maximum
+component difference of 2.57 km/s. Across all recorded centres the
+maximum change in C was 0.00127 for the smaller sphere and 0.000165
+for the larger. No position crossed the C = 1 boundary between the
+two calculations. These differences describe two numerical realizations
+of QUMOND. They do not measure the difference between gravity models or
+bound the time-step error.

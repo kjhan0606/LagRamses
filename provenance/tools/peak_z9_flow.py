@@ -11,7 +11,7 @@ from ramses_snapshot_units import M_PER_KPC, physical_units
 
 N = 256
 MODE = sys.argv[1]
-assert MODE in ("early", "sensitivity", "late")
+assert MODE in ("early", "sensitivity", "late", "timestep")
 TARGET = .02000715729523397 if MODE == "early" else .10003091600664463
 
 
@@ -137,22 +137,32 @@ points = pilots + random + peaks["q"] + peaks["l"]
 populations = {"random":slice(6,8198),"q_peaks":slice(8198,8252),"l_peaks":slice(8252,None)}
 centres = np.array([[int(row["i"+k]) for k in "xyz"] for row in points])
 np.testing.assert_array_equal(centres[[names.index("l_PP"),names.index("q_PP")]],[[210,232,191],[244,168,81]])
-inputs = ("q","failed") if MODE=="sensitivity" else ("q","l")
+numerical = MODE in ("sensitivity","timestep")
+inputs = ("q",{"sensitivity":"failed","timestep":"fine"}.get(MODE,"l"))
 profiles = {}
 out = {"mode":MODE, "models":{}, "radii":{}}
 for root in inputs:
     cube, meta = read_mesh(root)
     out["models"][root] = meta
     profiles[root] = {r:sample(cube,meta,centres,r) for r in (2,4)}
-    if MODE=="sensitivity":
+    if numerical:
         if root=="q":
             good = cube
         else:
-            assert meta==out["models"]["q"]
+            np.testing.assert_allclose(list(meta.values()),list(out["models"]["q"].values()),rtol=1.e-10,atol=0)
             out["numerical_difference_only"] = compare(cube,good)
+            if MODE=="timestep":
+                extrema = {}
+                for label,field in (("coarse",good),("fine",cube)):
+                    density = field[...,0]
+                    peak = np.unravel_index(density.argmax(),density.shape)
+                    extrema[label] = dict(peak_xyz=[int(i) for i in peak],peak_over_mean=density[peak],
+                                          opposite_over_mean=(cube if label=="coarse" else good)[peak][0],
+                                          above_100=int((density>100).sum()), rms_delta=float(density.std()))
+                out["extrema"] = extrema
     del cube
 
-if MODE!="sensitivity":
+if not numerical:
     rows = read_rows("apertures.csv",",")
     for root in inputs:
         for radius,y in profiles[root].items():
@@ -173,10 +183,16 @@ for radius in (2,4):
                                    for name,(d,h) in zip(names,y[:6],strict=True)})
     q = profiles["q"][radius]
     other = profiles[inputs[1]][radius]
-    if MODE=="sensitivity":
+    if numerical:
         change = np.abs(q-other)
         entry["max_abs_change_delta_C"] = change.max(axis=0).tolist()
         entry["sign_changes_physical"] = int(((q[:,1]>1)!=(other[:,1]>1)).sum())
+        for label,idx in populations.items():
+            u,v = q[idx,1],other[idx,1]
+            entry[label] = dict(n=len(u),reference_contracting=int((u>1).sum()),
+                                comparison_contracting=int((v>1).sum()),
+                                sign_changes=int(((u>1)!=(v>1)).sum()),
+                                rms_C_difference=np.sqrt(np.mean((u-v)**2)))
     else:
         for label,idx in populations.items():
             u,v = q[idx,1],other[idx,1]
