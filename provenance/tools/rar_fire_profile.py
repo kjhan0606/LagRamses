@@ -23,7 +23,7 @@ def read_host(run,ledger,remote):
     url=BASE+run+'/track/host_coordinates.hdf5'
     with Remote(url,ledger,16*1024**2) as stream,h5py.File(stream,'r') as f:
         assert (stream.etag,stream.size)==remote[url]
-        assert np.asarray(f['snapshot.index'][:]).reshape(-1)[-1]==600
+        assert np.asarray(f['snapshot.index'][()]).reshape(-1)[-1]==600
         center=f['host.position'][600,0].astype(float)
         assert center.shape==(3,) and np.isfinite(center).all()
         return center
