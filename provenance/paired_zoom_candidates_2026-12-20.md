@@ -2154,3 +2154,75 @@ the higher refinement ceiling. It has no Newtonian baryon control.
 | 1793614 | l_PP | QUMOND, Newtonian baryons and ΛCDM | 1782492 |
 | 1793615 | q_PP | QUMOND, Newtonian baryons and ΛCDM | 1790654 |
 | 1793616 | q_PP | QUMOND and ΛCDM with shared stellar tables | 1793486 |
+
+## First calibrated comparison at z = 84.47
+
+[Grammar 1782492](results/peak_calibrated_lsegment_1782492/summary.json)
+completed the ΛCDM trajectory at l_PP in 13,120.113 seconds.
+It reached a = 0.011699877790578905 in 63 steps and wrote one
+16,441,489,008 byte HDF5 file. QUMOND and Newtonian baryons reached
+this epoch at step 160. The ΛCDM calculation recorded 50,538,895
+leaves, 49,970,817 CDM particles across the full box, 441 cooling
+calls and a maximum relative gas mass drift of 2.09e−9. The compact
+manifest checks the archived inputs and results. The original
+manifest also covers the logs and snapshot on Grammar.
+
+[Figure](results/peak_early_gas_plot_1793659/gas.pdf) and
+[derived values](results/peak_early_gas_plot_1793659/summary.json)
+from 1793659 compare two distinct measurements at this site.
+
+* Left panel. Net change in gas mass since z = 99 inside a fixed
+  comoving sphere of radius 378.632 kpc/h. Both measurements use the
+  registered centre. The changes include gas crossing the boundary.
+  The ordinate is logarithmic and starts at 10⁴ solar masses.
+* Right panel. Rms of the difference between two vector velocity
+  changes at fixed comoving positions from z = 98.25 to z = 84.47.
+  We subtract the earlier velocity scaled by a₀/a₁ from the later
+  velocity. Solid lines exclude a bulk translation. Dashed lines
+  also exclude the best linear spatial gradient. Each point uses
+  all tagged cells inside the given radius, with equal weights.
+
+The [mass history](results/peak_mass_history_1790888/summary.json)
+gives the following gas masses in solar units, rounded independently.
+
+| Model | z = 99 | z = 84.47 | Change |
+|---|---:|---:|---:|
+| ΛCDM | 4,903,323,567 | 4,978,441,962 | 75,118,395 |
+| QUMOND | 4,600,538,121 | 4,601,609,829 | 1,071,708 |
+| Newtonian baryons | 4,600,538,121 | 4,601,103,041 | 564,920 |
+
+The initial mass difference accounts for 80.35% of the final
+ΛCDM minus QUMOND gap. QUMOND accumulated 506,789 solar masses
+more than the Newtonian control. This difference amounts to
+47.29% of the QUMOND gain, yet only 0.1345% of the final gap
+between cosmologies. Its sign reduces that gap. The
+[density comparison](results/peak_contrast_terms_1790704/summary.json)
+uses a separate 128³ cube and removes the mean. For 24.414 comoving
+kpc/h blocks the signed projection of the initial density difference
+on the final difference is 0.784. The corresponding projection for
+the gravity switch is 0.00000556. Removing the spatial gradient
+makes the latter projection small and negative. See also the
+[two epochs](results/peak_calibrated_gap_1790720/summary.json),
+[shell gradients](results/peak_shell_contraction_1792222/summary.json)
+and [boundary contribution](results/peak_zoom_dirichlet_1791411/summary.json).
+
+The [velocity comparison](results/peak_gas_impulse_1793614/summary.json)
+uses 268,096 cells within 244.14 comoving kpc/h at the largest
+radius. At z = 84.47 the centred QUMOND minus ΛCDM velocity has an
+rms amplitude of 3.842 km/s. The scaled field from z = 98.25 gives
+a signed projection of 0.763 on that final field. The rms of the
+change between epochs is 982.08 m/s. Integrating the physical
+acceleration alone leaves a relative rms discrepancy of 24.07%.
+Adding advection and pressure reduces this to 4.65%, or 8.73%
+after removing the linear spatial gradient. At the smallest radius
+the corresponding values for the combined estimate are 14.32% and
+26.92%. The estimate is less reliable on those scales.
+
+Let A = Q − N, B = N − L and C = Q − L denote differences in
+velocity change for QUMOND, Newtonian baryons and ΛCDM. Their
+squared norms give 2 A · C = |A|² + |C|² − |B|². At the largest
+radius |A|/|C| is 0.0300 and A · C/|C|² is −0.00921. After a linear
+fit the amplitudes are 0.203 and 522.43 m/s for A and C. The
+observed hierarchy in this early calculation depends on the chosen
+initial fields, baryon-only background, mesh and fixed aperture.
+A test using gas and stars in a bound disc requires later epochs.

@@ -1,0 +1,108 @@
+{
+  "mass": {
+    "early": {
+      "z": 98.24610748325415,
+      "initial_fraction": 0.9894239596381467,
+      "gravity_over_gain": 0.041844398889458116,
+      "gravity_over_gap": -3.5960623344931978e-06,
+      "gain_msun": {
+        "q": 26299.19474733471,
+        "n": 25198.720751855693,
+        "l": 3262799.6529611424
+      }
+    },
+    "late": {
+      "z": 84.47097823579236,
+      "initial_fraction": 0.8035021964113076,
+      "gravity_over_gain": 0.4728793619487159,
+      "gravity_over_gap": -0.0013448659274069225,
+      "gain_msun": {
+        "q": 1071708.2115003902,
+        "n": 564919.5162508863,
+        "l": 75118394.55451405
+      }
+    }
+  },
+  "velocity": {
+    "8": {
+      "centred": {
+        "qn_ms": 5.918113568848596,
+        "nl_ms": 317.9989084503181,
+        "ql_ms": 315.4897334543864,
+        "switch_over_gap": 0.01875849811038063,
+        "switch_projection": -0.007808956509685234,
+        "inherited_projection": 0.7582816267639415,
+        "endpoint_residual": 0.14324031791481312
+      },
+      "nonaffine": {
+        "qn_ms": 0.008193324140466616,
+        "nl_ms": 167.48854464452077,
+        "ql_ms": 167.4870219191283,
+        "switch_over_gap": 4.8919158311996207e-05,
+        "switch_projection": -9.090447079300992e-06,
+        "inherited_projection": 0.9315959146916155,
+        "endpoint_residual": 0.2692449564598523
+      }
+    },
+    "16": {
+      "centred": {
+        "qn_ms": 11.800535380968373,
+        "nl_ms": 471.2580074582805,
+        "ql_ms": 470.0800320568673,
+        "switch_over_gap": 0.02510324748178374,
+        "switch_projection": -0.0021939571937431455,
+        "inherited_projection": 0.7670891192563637,
+        "endpoint_residual": 0.09431072380180046
+      },
+      "nonaffine": {
+        "qn_ms": 0.032616248649893285,
+        "nl_ms": 246.05580703642266,
+        "ql_ms": 246.0560085347917,
+        "switch_over_gap": 0.00013255619663228598,
+        "switch_projection": 8.276978508302462e-07,
+        "inherited_projection": 0.8486590447734058,
+        "endpoint_residual": 0.18003678820345234
+      }
+    },
+    "32": {
+      "centred": {
+        "qn_ms": 23.562485769887072,
+        "nl_ms": 814.512081640018,
+        "ql_ms": 809.0329533791935,
+        "switch_over_gap": 0.029124259613246363,
+        "switch_projection": -0.0063712631240288465,
+        "inherited_projection": 0.7623682021976462,
+        "endpoint_residual": 0.05573691652004943
+      },
+      "nonaffine": {
+        "qn_ms": 0.1297887718672844,
+        "nl_ms": 452.4147464255415,
+        "ql_ms": 452.4492979240595,
+        "switch_over_gap": 0.0002868581572847717,
+        "switch_projection": 7.640368741876124e-05,
+        "inherited_projection": 0.7771444008129434,
+        "endpoint_residual": 0.09958403713696483
+      }
+    },
+    "40": {
+      "centred": {
+        "qn_ms": 29.44450802576234,
+        "nl_ms": 991.5151363878614,
+        "ql_ms": 982.0761993338376,
+        "switch_over_gap": 0.029981897581608383,
+        "switch_projection": -0.009207936954681,
+        "inherited_projection": 0.7631906325968436,
+        "endpoint_residual": 0.046508058417847366
+      },
+      "nonaffine": {
+        "qn_ms": 0.20267859656997178,
+        "nl_ms": 522.3722549587123,
+        "ql_ms": 522.432444857103,
+        "switch_over_gap": 0.0003879517793451916,
+        "switch_projection": 0.00011527949016027528,
+        "inherited_projection": 0.7780883334199825,
+        "endpoint_residual": 0.0873261102713995
+      }
+    }
+  }
+}
