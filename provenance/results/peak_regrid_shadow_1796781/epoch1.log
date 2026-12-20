@@ -1,0 +1,60 @@
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   5.36080732E-16   9.61357394E-16
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40        8   8.20825478E-12   6.05903007E-11
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.020  9.15071E-02  8.47675E-02  6.73660E-02  9.19258E-02  8.84090E-02  6.66885E-02; residuals, source error    5.258E-11   4.912E-10   1.112E-09
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+PASS weak contrast and direct compatibility guard    5.763E-11
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.050  9.15071E-02  8.47675E-02  6.73660E-02  9.23766E-02  8.62781E-02  6.77810E-02; residuals, source error    5.258E-11   5.401E-10   1.085E-09
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+PASS weak contrast and direct compatibility guard    5.763E-11
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109        8   9.85175317E-12   2.81975075E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.020  4.11975E-02  3.93078E-02  1.70077E-02  4.55126E-02  4.04010E-02  1.75691E-02; residuals, source error    1.513E-10   9.347E-11   1.341E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+PASS weak contrast and direct compatibility guard    1.192E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.050  4.11975E-02  3.93078E-02  1.70077E-02  4.16823E-02  4.00056E-02  1.71113E-02; residuals, source error    1.513E-10   7.434E-11   2.826E-11
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+PASS weak contrast and direct compatibility guard    1.192E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force    204800      407        9   7.81298451E-11   3.45056589E-10
+ RAR_QUMOND_FFT_PRECOND_V1      204800           9
+three levels: base, leaves, a, interface errors, N/phantom source residuals        5  204800  0.020  3.78913E-02  2.69861E-02  2.08347E-10  3.84829E-11
+ RAR_QUMOND_FFT_PRECOND_V1      204800           9
+three levels: base, leaves, a, interface errors, N/phantom source residuals        5  204800  0.050  3.78407E-02  2.68239E-02  1.25008E-10  1.28228E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   5.36080732E-16   9.61357394E-16
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40        8   8.20825478E-12   6.05903007E-11
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.020  9.15071E-02  8.47675E-02  6.73660E-02  9.19258E-02  8.84090E-02  6.66885E-02; residuals, source error    5.258E-11   4.912E-10   1.112E-09
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+PASS weak contrast and direct compatibility guard    5.763E-11
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.050  9.15071E-02  8.47675E-02  6.73660E-02  9.23766E-02  8.62781E-02  6.77810E-02; residuals, source error    5.258E-11   5.401E-10   1.085E-09
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+ RAR_QUMOND_FFT_PRECOND_V1        1408           7
+PASS weak contrast and direct compatibility guard    5.763E-11
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109        8   9.85175317E-12   2.81975075E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.020  4.11975E-02  3.93078E-02  1.70077E-02  4.55126E-02  4.04010E-02  1.75691E-02; residuals, source error    1.513E-10   9.347E-11   1.341E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+PASS weak contrast and direct compatibility guard    1.192E-10
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.050  4.11975E-02  3.93078E-02  1.70077E-02  4.16823E-02  4.00056E-02  1.71113E-02; residuals, source error    1.513E-10   7.434E-11   2.826E-11
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+ RAR_QUMOND_FFT_PRECOND_V1       11264           7
+PASS weak contrast and direct compatibility guard    1.192E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     25600      158       10   1.59155040E-11   3.02509055E-10
+ RAR_QUMOND_FFT_PRECOND_V1       25600           9
+three levels: base, leaves, a, interface errors, N/phantom source residuals        4   25600  0.020  1.12021E-01  5.13730E-02  2.12074E-10  3.59177E-11
+ RAR_QUMOND_FFT_PRECOND_V1       25600           9
+three levels: base, leaves, a, interface errors, N/phantom source residuals        4   25600  0.050  1.12053E-01  5.16648E-02  1.27244E-10  1.27987E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression

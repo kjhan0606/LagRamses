@@ -1,0 +1,32 @@
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   5.36080732E-16   9.61357394E-16
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40        8   8.20825478E-12   6.05903007E-11
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.020  9.15071E-02  8.47675E-02  6.73660E-02  9.19258E-02  8.84090E-02  6.66885E-02; residuals, source error    4.571E-10   7.677E-10   1.935E-09
+PASS weak contrast and direct compatibility guard    8.545E-10
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.050  9.15071E-02  8.47675E-02  6.73660E-02  9.23766E-02  8.62781E-02  6.77810E-02; residuals, source error    4.517E-10   6.510E-10   1.405E-09
+PASS weak contrast and direct compatibility guard    8.545E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109        8   9.85175317E-12   2.81975075E-10
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.020  4.11975E-02  3.93078E-02  1.70077E-02  4.55126E-02  4.04010E-02  1.75691E-02; residuals, source error    9.946E-10   9.152E-10   2.658E-09
+PASS weak contrast and direct compatibility guard    8.969E-10
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.050  4.11975E-02  3.93078E-02  1.70077E-02  4.16823E-02  4.00056E-02  1.71113E-02; residuals, source error    9.528E-10   8.403E-10   2.169E-09
+PASS weak contrast and direct compatibility guard    8.969E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force    204800      407        9   7.81298451E-11   3.45056589E-10
+three levels: base, leaves, a, interface errors, N/phantom source residuals        5  204800  0.020  3.78913E-02  2.69861E-02  9.77075E-10  1.48493E-09
+three levels: base, leaves, a, interface errors, N/phantom source residuals        5  204800  0.050  3.78407E-02  2.68239E-02  9.95377E-10  9.93440E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   5.36080732E-16   9.61357394E-16
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40        8   8.20825478E-12   6.05903007E-11
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.020  9.15071E-02  8.47675E-02  6.73660E-02  9.19258E-02  8.84090E-02  6.66885E-02; residuals, source error    4.571E-10   7.677E-10   1.935E-09
+PASS weak contrast and direct compatibility guard    8.545E-10
+level, leaves, a, N/Q coarse/fine/interior       3   1408  0.050  9.15071E-02  8.47675E-02  6.73660E-02  9.23766E-02  8.62781E-02  6.77810E-02; residuals, source error    4.517E-10   6.510E-10   1.405E-09
+PASS weak contrast and direct compatibility guard    8.545E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109        8   9.85175317E-12   2.81975075E-10
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.020  4.11975E-02  3.93078E-02  1.70077E-02  4.55126E-02  4.04010E-02  1.75691E-02; residuals, source error    9.946E-10   9.152E-10   2.658E-09
+PASS weak contrast and direct compatibility guard    8.969E-10
+level, leaves, a, N/Q coarse/fine/interior       4  11264  0.050  4.11975E-02  3.93078E-02  1.70077E-02  4.16823E-02  4.00056E-02  1.71113E-02; residuals, source error    9.528E-10   8.403E-10   2.169E-09
+PASS weak contrast and direct compatibility guard    8.969E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     25600      158       10   1.59155040E-11   3.02509055E-10
+three levels: base, leaves, a, interface errors, N/phantom source residuals        4   25600  0.020  1.12021E-01  5.13730E-02  9.56918E-10  1.43855E-09
+three levels: base, leaves, a, interface errors, N/phantom source residuals        4   25600  0.050  1.12053E-01  5.16648E-02  9.90552E-10  1.11947E-09
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
