@@ -1,0 +1,151 @@
+{
+  "common_seconds": 225396657875217.4,
+  "summary": {
+    "moncen_04": {
+      "common_erg": {
+        "heating": 7.241584876745931e+56,
+        "cooling": 8.778065286986887e+52,
+        "committed": 7.241481029712581e+56,
+        "residual": 7.739594953489668e+52,
+        "level8_residual": 7.73959495348942e+52,
+        "residual_abs_by_level": 7.739594953769317e+52,
+        "residual_per_heating": 0.00010687708678721614,
+        "residual_per_cooling": 0.8816971280634347
+      },
+      "partial": [],
+      "alerts_full_run": {
+        "8": {
+          "reports": 14,
+          "negative_leaf_visits_lower_bound": 2038,
+          "overflow_reports": 0,
+          "minimum_energy_density_code": -1.149e-12
+        }
+      },
+      "global_reports_full_run": 0,
+      "full_seconds": 225396657875217.4,
+      "a_final": 0.01260389021821135,
+      "max_level8_inventory_error": 5.924214289128763e-14
+    },
+    "minmod_04": {
+      "common_erg": {
+        "heating": 7.0915862979747e+56,
+        "cooling": 2.664283940464859e+53,
+        "committed": 7.0889995441797604e+56,
+        "residual": 7.753014552528982e+51,
+        "level8_residual": 7.753014552530416e+51,
+        "residual_abs_by_level": 7.753014556651327e+51,
+        "residual_per_heating": 1.0932694360277586e-05,
+        "residual_per_cooling": 0.02909980589822664
+      },
+      "partial": [
+        {
+          "step": 7,
+          "fraction": 0.9970635877686511,
+          "full_interval": {
+            "heating": 5.616876995466274e+55,
+            "cooling": 1.2481002015500724e+53,
+            "committed": 5.605059718856535e+55,
+            "residual": 6.637254057619366e+51,
+            "level8_residual": 6.637254057620479e+51,
+            "residual_abs_by_level": 6.637254057621591e+51
+          }
+        }
+      ],
+      "alerts_full_run": {
+        "8": {
+          "reports": 8,
+          "negative_leaf_visits_lower_bound": 243,
+          "overflow_reports": 0,
+          "minimum_energy_density_code": -8.964e-13
+        }
+      },
+      "global_reports_full_run": 0,
+      "full_seconds": 225484184647615.8,
+      "a_final": 0.012604848984378613,
+      "max_level8_inventory_error": 4.3150208165163415e-14
+    },
+    "minmod_02": {
+      "common_erg": {
+        "heating": 6.657269324972521e+56,
+        "cooling": 4.2961394108332237e+52,
+        "committed": 6.656839711031456e+56,
+        "residual": 1.829155223808958e+42,
+        "level8_residual": 1.8231911361221827e+42,
+        "residual_abs_by_level": 8.986212676289699e+42,
+        "residual_per_heating": 2.7476058643857074e-15,
+        "residual_per_cooling": 4.2576719442495896e-11
+      },
+      "partial": [
+        {
+          "step": 15,
+          "fraction": 0.9889000174031707,
+          "full_interval": {
+            "heating": 2.6104869666299717e+55,
+            "cooling": 1.3277671626474607e+52,
+            "committed": 2.609159199467293e+55,
+            "residual": -3.1865765977250996e+41,
+            "level8_residual": -3.1923232933269473e+41,
+            "residual_abs_by_level": 3.198069988928795e+41
+          }
+        }
+      ],
+      "alerts_full_run": {},
+      "global_reports_full_run": 0,
+      "full_seconds": 255846171320718.56,
+      "a_final": 0.012934638451856058,
+      "max_level8_inventory_error": 4.516081165657995e-14
+    },
+    "minmod_01": {
+      "common_erg": {
+        "heating": 6.444725017346258e+56,
+        "cooling": 1.3297757074829995e+52,
+        "committed": 6.444592039775517e+56,
+        "residual": 6.0458909587051646e+41,
+        "level8_residual": 6.052301186001633e+41,
+        "residual_abs_by_level": 1.6297781808199996e+43,
+        "residual_per_heating": 9.381146507310064e-16,
+        "residual_per_cooling": 4.546549410312835e-11
+      },
+      "partial": [
+        {
+          "step": 31,
+          "fraction": 0.9739096873466044,
+          "full_interval": {
+            "heating": 1.2575998905189565e+55,
+            "cooling": 2.4369636864639658e+51,
+            "committed": 1.2573561941502934e+55,
+            "residual": -1.6700310222116503e+41,
+            "level8_residual": -1.67039078005457e+41,
+            "residual_abs_by_level": 1.6712856126147715e+41
+          }
+        }
+      ],
+      "alerts_full_run": {},
+      "global_reports_full_run": 0,
+      "full_seconds": 271225441846027.38,
+      "a_final": 0.013100116300249012,
+      "max_level8_inventory_error": 5.759374957115992e-14
+    }
+  },
+  "scope": "Energy increments in erg, duration from z=99. RHS magnitudes by sign. Alert counts span entire runs. Partial intervals use linear weights.",
+  "sensitivity": {
+    "04_to_02": {
+      "first_dt_ratio": 0.4973623705421349,
+      "both_without_alerts": false,
+      "fractional_change": {
+        "heating": -0.0612439805077486,
+        "cooling": -0.8387506922372681,
+        "committed": -0.06096203426943614
+      }
+    },
+    "02_to_01": {
+      "first_dt_ratio": 0.498711308666008,
+      "both_without_alerts": true,
+      "fractional_change": {
+        "heating": -0.03192664998980499,
+        "cooling": -0.6904719376354937,
+        "committed": -0.03188414930649619
+      }
+    }
+  }
+}

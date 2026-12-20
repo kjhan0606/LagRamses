@@ -557,3 +557,39 @@ response or establish an independent predictor of the galaxy RAR.
 All windows share the same periodic realization and the same
 long-wavelength environment. Additional galaxy targets need separate
 initial conditions and checks on the signs of the initial flows.
+
+## 2026-12-20 KST — Thermal rejection and a shorter timestep
+
+[Job 1792588](results/g434_thermal_1792588/result.json) reached the
+step 195 QUMOND epoch in 31 ΛCDM steps. All 76,329,730 leaf cells at
+the endpoint had positive internal energy. During the run, however,
+15 alerts recorded 71 nonpositive leaf visits on level 8. The minimum
+energy density was −2.38 × 10⁻¹³ in code units. No such visit passed
+the material mask. We excluded the snapshot and the dependent jobs
+1792605 and 1792915 were cancelled. The passive estimate using the
+alternative work term changed all 71 signs back to positive in a
+single update. We have no trajectory with that alternative.
+
+[Job 1792736](results/g434_thermal_1792736/result.json) completed
+38 minmod steps at CFL 0.1 with no recorded alerts. Its endpoint
+was a = 0.0131001163, earlier than the comparison epoch. Over the
+[common interval](results/g434_heat_1792788/budget.json), reducing
+CFL from 0.2 to 0.1 changed heating from 6.657 to 6.445 × 10⁵⁶ erg
+and cooling from 4.296 to 1.330 × 10⁵² erg. The energy residual at
+0.1 was 9.38 × 10⁻¹⁶ of the heating. The budgets close but the
+integrated cooling still depends strongly on timestep. The compact
+manifests in the two thermal directories verify the small archived
+files. The original manifests also reference data on Grammar.
+
+Grammar 1793781 (dc047d58, build 1792551) starts from the z = 99
+initial conditions again. Only the CFL factor and the redistribution
+interval (20 to 40) changed in the effective input at
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_work_match_L461JoC1/trial/effective.nml`.
+The run checks all 38 pilot scale factors and enforces the original
+thermal veto. The target is a = 0.0150190075407252. The 128-step
+limit allows one HDF5 output (~23 GiB, 64 GiB check), no backups
+and 4 GiB for logs. The filesystem had 126 TiB free at submission.
+Jobs 1793789 and 1793790 (935d86b2) require successive successful
+exits. They check the matched fields and recompute gravity on fixed
+grids. Different slope limiters and initial conditions still limit
+what this comparison can tell us about the gravity law.
