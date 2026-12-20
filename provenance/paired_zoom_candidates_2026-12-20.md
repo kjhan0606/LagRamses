@@ -2476,3 +2476,18 @@ the peak force contrast as a forecast of detectability. A test on
 an independent galaxy needs its measured mass distribution and
 geometry, gas dynamics, the instrumental beam, velocity errors and
 a halo population constrained independently of these harmonics.
+
+## Separate the initial angular momentum from the response to gravity
+
+[Grammar 1794080](results/peak_seed_spin_1794080/) compared the gas
+at l_PP in four tapered spheres. At 60 cells the magnitude of the
+QUMOND minus ΛCDM difference in specific angular momentum was
+0.01368 kpc km/s initially and 0.01412 at a = 0.01007596.
+The initial contrast persisted even when the two gas velocity
+patterns matched, because the gas densities differed. The two
+baryon-only gravity comparisons gave much smaller differences.
+Changing the initial velocity changed that response, and the small
+volume moments were sensitive to derivative order. Use these values
+as initial conditions for interpreting later growth. A fixed sphere
+can exchange gas with its surroundings and cannot measure a torque
+from the difference between two epochs alone.
