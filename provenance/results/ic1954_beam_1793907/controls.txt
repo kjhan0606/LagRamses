@@ -1,0 +1,1 @@
+{'max_ode_error_kms': np.float64(9.894468551700069e-13), 'exact_resonance': True, 'direct_ring_fits': True}
