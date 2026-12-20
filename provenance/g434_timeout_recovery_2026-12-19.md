@@ -1286,3 +1286,84 @@ and 1.383 K with minmod. The drop in K = P/ρ^(5/3) at a fixed
 position can include advection. Minmod preserves positivity through
 these four transport stages but the minimum continues to fall. No
 claim of a successful 12-step continuation follows from this extract.
+
+## Can a local change of face flux preserve the cold gas?
+
+We tested the stored state at step 276 with the original MC slopes
+and HLLC flux. A second call to the existing CPU routine uses the
+LLF flux with the sound speed limit on the velocity slopes. The
+[diagnostic driver](tools/g434_exchange.patch) saves signed transfers
+for all 18 conserved and advected variables before adding any
+passive test labels. The check compares the native update with the
+sum over the six faces. Each interior face must give equal and
+opposite increments in its two adjacent cells.
+
+The trials use a diagnostic K = e / ρ^(5/3), where e denotes
+internal energy per unit volume. We compare K after transport with
+the minimum initial K in the cell and its six face neighbours.
+If the ratio is below a specified threshold, we substitute the
+second flux on all shared faces adjacent to that cell. We apply the
+same flux to both cells, then recompute the test from the original
+state and the current set of faces. A face can switch only once.
+The iteration ends when no additional interior face changes.
+The outer flux remains HLLC in every mixed case. Pure LLF uses
+its own outer flux.
+
+This experiment tests one possible conservative response to low
+internal energy. The thresholds are numerical probes. The LLF
+calculation carries no guarantee of satisfying a local bound on K.
+The diagnostic reports violations left after the iteration, including
+those away from the boundary. It cannot enforce an entropy inequality
+for the evolving AMR calculation. No change enters the zoom solver.
+
+Grammar 1795796 reproduced the earlier transport table byte for byte.
+Among 17,664 cells and 50,552 shared faces, only the target fell below
+90, 95 or 99 per cent of the initial local minimum at either time step.
+All states were positive. The original K ratios were 0.75261 and
+0.87958 for dt = 0.085 and 0.0425. Replacing the six adjacent fluxes
+raised these ratios to 1.12021 and 1.05907. The internal energy density
+then increased by 9.20 and 4.58 per cent. With a strict minimum at the
+full step, 19,904 faces changed and 3,459 cells still fell below the
+minimum, including 2,052 interior cells. The residual in each of the
+18 component budgets was below 4e-19 relative to the sum of absolute
+states and fluxes after accounting for the outer flux.
+
+The next test uses a single pass. Each cell below a chosen threshold
+requests a fraction of LLF9 on all six faces. Bisection seeks the
+initial local minimum of K if pure LLF9 reaches it. Otherwise the
+cell requests pure LLF9. Each interior face takes the larger request.
+The test measures remaining violations after this adjustment. Matching
+the target K by construction cannot establish accuracy. An independent
+adiabatic expansion test measures thermal error against the exact
+solution after subtracting the analytic kinetic energy of unresolved
+motion. It checks both unmixed limits against job 1795351.
+
+Grammar 1795819 reproduced the exchange table exactly. The LLF9
+fractions on the six faces were 0.67219 and 0.67048. The ratios
+of final to initial internal energy density were 0.97452 and
+0.98725. All three triggers selected only the target. The largest
+relative budget residual was below 4e-19.
+
+The expansion test shows why this is insufficient. With a trigger
+of 0.99 at the original resolution, the central thermal error in
+the static frame went from -21.47 to +1.88 per cent at the full
+step. At the half step the trigger did not fire and the error
+remained -10.61 per cent. In the moving frame, three cells on
+the outer boundary still violated the 0.99 threshold at the full
+step. The centre had an error of +1.91 per cent. At four times
+the linear resolution, the unmixed full-step error was about
+-0.33 per cent in either frame. A fixed fractional threshold
+depends on the time step. This result does not justify adopting
+that threshold in the AMR code.
+
+### Minmod follow-up at step 280
+
+Grammar 1795339 failed during the requested 12-step run from
+checkpoint 276. The level-12 cell at (1920, 2036, 1914) changed
+from 1.34990e-13 to -1.18662e-14 in internal energy density
+during transport. The value was already negative before the
+gravity kick. The rank 1 log excerpt in results/g434_follow_1795339
+records this failure. Minmod delayed the failure by one update.
+The conditional log check 1795424 stopped because the aborted run
+lacked its completion summaries. Neither job supplies a valid
+trajectory. The local refinement trials remain separate tests.
