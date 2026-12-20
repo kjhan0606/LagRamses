@@ -1635,3 +1635,31 @@ over the input checkpoint's leaf cells. The calculation uses the
 specific internal energy, the adiabatic index and the snapshot units,
 with constants from the linked cooling module. These are box-wide
 ranges before the new interval. They do not describe a resolved ISM.
+
+### First paired interval at q_PP
+
+[QUMOND 1793128](results/peak_qpp_p3_q_1793128/) passed in 1169.390 s
+of integration. It reached the same scale factor as
+[ΛCDM 1793127](results/peak_qpp_p3_l_1793127/), a = 0.01000222816632185.
+Both checks used the same registered site, input mask and solver source
+revision. The QUMOND grid had 47,607,589 leaves. Its largest relative
+Poisson residual was 9.94604 × 10⁻¹⁰, just below the 10⁻⁹ limit. This
+measures algebraic convergence. It gives no bound on the spatial error
+in the force. The QUMOND summary matched the [earlier L22 summary](results/peak_qpp_deep_audit_1791343/summary.json)
+byte for byte. Neither run wrote a snapshot or had a stellar population.
+
+The [initial mass integral](results/peak_qpp_p3_q_1793128/tag_mass.json)
+uses the L14 mask weighted by each model's own 1 + δ_b. Expressed as a
+fraction of all baryons in the box, the marked gas initially contributed
+6.8507234 × 10⁻⁶ in QUMOND and 6.9273007 × 10⁻⁶ in ΛCDM. The QUMOND
+value is about 1.1 per cent lower before either calculation evolves.
+The two runs share phases and the target mask but have different density
+transfer functions. The raw ΛCDM tracer in code units uses total matter
+as the denominator. Comparing it directly with the QUMOND number would
+confound the gas fraction with the density contrast.
+
+The relative discrepancies from the respective initial integrals were
+2.43 × 10⁻⁸ and 1.62 × 10⁻¹⁴. The tracer follows gas and does not measure
+accretion into a fixed aperture. Compare gas masses in the same spatial
+aperture to their own initial values, and use the matched Newtonian
+baryon control to identify the response to changing the force law.
