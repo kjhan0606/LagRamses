@@ -1,0 +1,8 @@
+GAUSSIAN_IDENTITY_VERIFIED
+all fixed verified
+all rigid verified
+all varying verified
+sparse fixed verified
+sparse rigid verified
+sparse varying verified
+M12_POWER_VERIFIED

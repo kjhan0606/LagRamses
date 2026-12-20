@@ -1,0 +1,1 @@
+Use synthetic spectra only. No particle or observational velocity reads. 1 GiB disk budget.
