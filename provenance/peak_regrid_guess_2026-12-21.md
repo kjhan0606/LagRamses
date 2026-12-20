@@ -1,0 +1,104 @@
+# Initial guesses after QUMOND mesh changes
+
+At l_PP [the measured work](peak_segment_recovery_2026-12-19.md)
+rose when refinement changed the mesh. The original implementation
+invalidates both time levels of the potential and starts the next
+Newtonian solve from zero. The second solve starts from the new
+Newtonian potential. A temporal extrapolation on the old mesh would
+be unsafe because grid addresses can be reused.
+
+## Design and reference
+
+Revision 59f6b7e1 adds an opt-in initial vector for each potential.
+With RAR_QUMOND_REGRID_GUESS=1 we compare the level and all three
+grid coordinates with their saved values before using the old
+solution. A match can include a parent whose children have just
+been removed. Its potential was restricted at publication. A new
+oct uses the parent and central differences across its neighbours.
+A missing neighbour pair gives zero slope in that direction. An
+unmatched base oct starts at zero. Ghosts are exchanged at each
+parent level before interpolating the next.
+
+The temporary array uses two double precision values per allocated
+cell. Both histories are discarded as before. The solver takes the
+initial vectors from the temporary array and frees it before solving.
+The operator, source, convergence criterion, force reconstruction
+and kick schedule are unchanged. The flag defaults to off. It does
+not change a checkpoint or resume the old extrapolation history.
+
+[Build 1796748](results/peak_regrid_build_1796748/) used the verified
+objects of Grammar 1793431 with the updated gravity runtime compiled
+in a private directory. Both fixed-epoch interface tests passed, with
+and without FFT preconditioning. The MPI comparison below tests mesh
+changes separately.
+
+## Adaptive MPI comparison
+
+[Grammar 1796760](results/peak_regrid_pair_1796760/comparison.json)
+started both runs from the verified L3–L5 drifting gas fixture of
+1763138. It used four MPI ranks, 4 GiB each. The two inputs were
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_regrid_pair_1796760/cold/effective.nml`
+and `/gpfs/kjhan/RAR_QUMOND/runs/peak_regrid_pair_1796760/warm/effective.nml`.
+They match the same digest. The test includes stellar feedback, metals,
+cooling and UV heating. Sinks, dust and radiation transport were off.
+Both runs used eight intervals and the secant predictor. Each had
+noutput=1, aout=1.1, tout=1e100 and foutput=fbackup=10⁹. Neither
+wrote a snapshot or backup. The diagnostics had an 8 GiB allowance
+and GPFS reported 109 TiB free.
+
+Seven changes of mesh occurred in eight steps. The coordinates and
+widths matched across all 24 field evaluations. The table gives the
+maximum of the volume-weighted relative L2 differences at each time.
+
+| Quantity | Maximum |
+|---|---:|
+| Source density | 3.81e-16 |
+| Newtonian potential | 9.02e-11 |
+| QUMOND potential | 1.31e-10 |
+| Phantom density | 5.68e-10 |
+| Acceleration | 2.11e-10 |
+
+Both residual maxima were below 9.55e-10. The initial vector did
+not reduce work. The sum of iterations changed from 338 to 339
+overall and from 102 to 103 after mesh changes. Total times in
+the rank-zero reports were 18.558 and 19.425 seconds. These include
+field exports. A single pair does not establish a timing difference.
+Do not enable this option for the production trajectory on this basis.
+
+## Paired solves in the original l_PP zoom
+
+The small fixture grew from 1016 to 6560 and then to 26825 leaves in
+two updates. In contrast, the original l_PP run at step 182 changed
+from 47607589 to 47607211 leaves. These are net changes. They do not
+count all new octs. The question is whether starting from the earlier
+solution saves iterations on a deep hierarchy with smaller changes.
+
+[Grammar 1796781](results/peak_regrid_shadow_1796781/) relinked
+the original l_PP build 1776581 (458ee76b) with only a private
+[diagnostic modification](tools/peak_regrid_shadow.py). This avoids
+using the later stellar and sink changes from the small comparison.
+The fixed-epoch tests passed at two base resolutions for both FFT
+settings. The diagnostic uses exactly the initial-vector construction
+from 59f6b7e1. At a mesh change the original solves run first.
+The additional solves use the same post-remap density and compare
+accelerations over every leaf. Only the first solution is published.
+The time ratio includes the preparation of the new initial vectors.
+It measures these two solves and force reconstruction, not a full step.
+The order is fixed and the second solve may benefit from warm caches.
+
+Grammar 1796797 uses 8e977f02 with 16 MPI ranks, 20 GiB per rank and
+a six-hour cap. Its input is
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_regrid_l14_1796797/effective.nml`
+(SHA-256 a487c0fd8e27c1e2b7d1f66baf9d66742f6bfde2bbc13e90fd20cfc5a11068b2).
+The job restores step 160 from 1789254 and runs through update 183.
+It preserves the stellar, AGN, metal, cooling and UV prescriptions
+with dust and radiation transport off. The settings are nrestart=2,
+nstepmax=184, noutput=1, aout=1.1, tout=1e100, foutput=fbackup=10⁹.
+No 10–16 GiB dump or backup is due. The budget for diagnostics is
+4 GiB with 108 TiB free. At 00:42 KST on 21 December the job had
+passed its input checks and was restoring the gas. No measurement
+from the L14 comparison is available yet.
+
+The archives use local.sha256 for the compact files and artifacts.sha256
+for the full products on Grammar. Executables and unmodified compiler
+transcripts remain on GPFS.
