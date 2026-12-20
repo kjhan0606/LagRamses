@@ -1,0 +1,1 @@
+Evolve a smooth gas test to the same time at four resolutions. No evolution or dumps. Allow 1 GiB.

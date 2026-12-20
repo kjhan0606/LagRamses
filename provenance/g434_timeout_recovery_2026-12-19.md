@@ -979,3 +979,75 @@ transport are off. The schedule has noutput = 1, aout = 1.1,
 tout = 10¹⁰⁰ and foutput = fbackup = 10⁹. It allows zero new
 snapshots and backups. The previous dump used 15.6 GB. The allowance
 for logs is 4 GiB and free space was 120 TiB at staging.
+
+## A smooth expansion with known cell averages
+
+[Grammar 1795351](results/g434_expand_1795351/expansion.csv) tested
+the same native flux routine against a smooth solution of the ideal
+gas equations. We set density and thermal energy to the starting
+values in the failing cell. We averaged the two measured outward
+velocity increments along each axis to prescribe three positive
+diagonal gradients Hᵢ. We imposed no transverse gradient, density or
+pressure variation, gravity, cooling or expansion of the cosmological
+background. The flow itself expands. One case starts at rest at the
+centre. The other has the original bulk velocity there.
+
+For initial velocity Vᵢ + Hᵢxᵢ the exact solution at time t divides
+each velocity component by sᵢ = 1 + Hᵢt at fixed position. The density
+falls as 1/J, where J is the product of the three stretch factors.
+The thermal energy density falls as J^(−5/3). Uniform pressure in
+space gives zero acceleration along each trajectory. The kinetic
+energy from velocity variation inside a cubic cell is
+
+    e_var = ρ Σᵢ (Hᵢ Δx / sᵢ)² / 24.
+
+We added this contribution to the initial cell average of total
+energy. At the endpoint we subtracted the exact contribution before
+comparing the inferred thermal energy to the exact heat content.
+A separate two-point Gauss rule along each axis checked the total
+energy integral. These definitions compare errors in the conserved
+cell averages after removing the motion of the cell mean.
+
+Refinement by a factor f divides Δx and Δt by f. The code takes
+one step at fixed Δt/Δx. Its dimensionless inputs change through
+the velocity increments and their kinetic energy. The rows with
+f = 0 instead check a uniform flow. Each row covers just one step,
+so errors at different f refer to different elapsed times.
+
+### Equal elapsed time
+
+[Grammar 1795359](results/g434_exact_1795359/fixed.csv) then evolved
+the same solution through 0.085 code time units in all cases. Each
+update discards a two-cell layer on every side after evaluating
+the full 6³ stencil for each surviving oct. This prevents boundary
+conditions from affecting the central cell. We checked positivity
+throughout the shrinking volume and reproduced the single-step
+thermal errors with the separate driver. The table gives the signed
+error as a percentage of the exact thermal energy at the centre,
+using the measured bulk velocity.
+
+| Cell width | Updates | HLLC, monotonized central | HLLC, minmod | LLF, minmod | LLF, sound speed limit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Δx | 1 | −21.44 | −21.44 | −21.40 | +26.07 |
+| Δx | 8 | −20.94 | −20.94 | −20.93 | +26.01 |
+| Δx/2 | 2 | −5.29 | −5.29 | −5.30 | +13.78 |
+| Δx/4 | 4 | −1.32 | −1.32 | −1.32 | +6.96 |
+| Δx/8 | 8 | −0.33 | −0.33 | −0.33 | +2.57 |
+
+The two HLLC slope choices give nearly identical results on a linear
+velocity profile. At the original spacing, the exact kinetic energy
+of variation within a cell is 12.88 times the initial thermal energy.
+This contribution falls quadratically with cell width. Splitting the
+time step at fixed cell width changes the error little. At the finest
+spacing the sound speed limit gives +0.49% for zero initial velocity
+at the centre and +2.57% for the measured bulk velocity. HLLC with
+minmod gives −0.33% in both cases to the precision shown.
+
+The test specifies the physical thermal energy before adding the
+kinetic variance to the conserved input. The actual AMR checkpoint
+only supplies conserved averages. The experiment therefore does not
+recover an unmeasured velocity distribution inside its cells.
+The observed diagonal gradients motivate a resolution test of expanding
+gas in the zoom. The experiment neither proves convergence of the zoom
+nor justifies changing its energy or selecting a solver by positivity
+alone.
