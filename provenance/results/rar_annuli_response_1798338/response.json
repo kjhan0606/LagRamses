@@ -1,0 +1,131 @@
+{
+  "llf": {
+    "newton": {
+      "rms_direct": 2.9662171758696015e-06,
+      "rms_moving": 2.9387806973702054e-06,
+      "relative_balance": 6.562573307417486e-11,
+      "relative_continuum": 517.8444800624995,
+      "relative_full_update": 1423.6465507392827,
+      "rms_steady": 0.00015152061864487473,
+      "rms_time": 0.0013728047921744264,
+      "rms_sources": 5.720252750376935e-05,
+      "rms_remap": 0.002804660898567304,
+      "nonpositive": 48
+    },
+    "qumond": {
+      "rms_direct": 1.3639784134882112e-05,
+      "rms_moving": 1.3477542941486332e-05,
+      "relative_balance": 1.5207151384702285e-11,
+      "relative_continuum": 112.91595841647568,
+      "relative_full_update": 310.4247643299554,
+      "rms_steady": 0.00015154818318088883,
+      "rms_time": 0.0013736420792254773,
+      "rms_sources": 5.718914311211726e-05,
+      "rms_remap": 0.0028046127093030834,
+      "nonpositive": 48
+    },
+    "difference": {
+      "rms_direct": 1.067504487046532e-05,
+      "rms_moving": 1.0540280164863984e-05,
+      "relative_balance": 2.6837796410579355e-11,
+      "relative_continuum": 0.0024455039632801322,
+      "relative_full_update": 0.02272285525583521,
+      "rms_steady": 2.0667987130574997e-07,
+      "rms_time": 1.0353483090795666e-05,
+      "rms_sources": 1.537556393164018e-08,
+      "rms_remap": 2.4364501447219774e-07,
+      "nonpositive": 48
+    }
+  },
+  "hllc": {
+    "newton": {
+      "rms_direct": 2.9661632797698623e-06,
+      "rms_moving": 2.9387266219511623e-06,
+      "relative_balance": 6.939388480916828e-11,
+      "relative_continuum": 517.8563572431399,
+      "relative_full_update": 1423.6740766010366,
+      "rms_steady": 0.00015152003633269078,
+      "rms_time": 0.0013728119676260958,
+      "rms_sources": 5.720244066046656e-05,
+      "rms_remap": 0.0028046587465632433,
+      "nonpositive": 48
+    },
+    "qumond": {
+      "rms_direct": 1.3639485152849067e-05,
+      "rms_moving": 1.3477242272459129e-05,
+      "relative_balance": 1.463790056764392e-11,
+      "relative_continuum": 112.91899391474054,
+      "relative_full_update": 310.43198301500064,
+      "rms_steady": 0.00015154759476356924,
+      "rms_time": 0.0013736493814543635,
+      "rms_sources": 5.718905559229819e-05,
+      "rms_remap": 0.002804610501157927,
+      "nonpositive": 48
+    },
+    "difference": {
+      "rms_direct": 1.0674800229677922e-05,
+      "rms_moving": 1.054003402737675e-05,
+      "relative_balance": 2.7595253276782808e-11,
+      "relative_continuum": 0.0023953383539952193,
+      "relative_full_update": 0.022718019606019678,
+      "rms_steady": 2.066871642804517e-07,
+      "rms_time": 1.0352964756554898e-05,
+      "rms_sources": 1.5377648621093044e-08,
+      "rms_remap": 2.436679165177505e-07,
+      "nonpositive": 48
+    }
+  },
+  "change": {
+    "newton": {
+      "relative_force": 2.226244469865358e-05,
+      "relative_moving": 2.2508635809130075e-05,
+      "relative_to_llf_gap": 6.185945505924132e-06,
+      "shifted_signs": 0,
+      "changed_counts": 0,
+      "relative_by_step": [
+        2.6006883506011145e-06,
+        9.196390066138814e-06,
+        1.4911820517470085e-05,
+        1.8873675986480347e-05,
+        2.275096244751092e-05,
+        2.674524698394283e-05,
+        3.0416530223090655e-05,
+        3.394388441281357e-05
+      ]
+    },
+    "qumond": {
+      "relative_force": 2.443475189280641e-05,
+      "relative_moving": 2.4853689108517838e-05,
+      "relative_to_llf_gap": 3.122092180889857e-05,
+      "shifted_signs": 0,
+      "changed_counts": 0,
+      "relative_by_step": [
+        2.957241886183021e-06,
+        1.1054518820369036e-05,
+        1.8250767818320016e-05,
+        2.2375191051334118e-05,
+        2.5913340516830198e-05,
+        2.9390552589188832e-05,
+        3.2328623911765763e-05,
+        3.4960784625018756e-05
+      ]
+    },
+    "difference": {
+      "relative_force": 2.5282632375635356e-05,
+      "relative_moving": 2.5757145370114395e-05,
+      "relative_to_llf_gap": 2.5282632375635356e-05,
+      "shifted_signs": 0,
+      "changed_counts": 0,
+      "relative_by_step": [
+        3.113439767943155e-06,
+        1.166443990057437e-05,
+        1.930159747417156e-05,
+        2.352151933821906e-05,
+        2.701894044103802e-05,
+        3.040569572412926e-05,
+        3.318772018845213e-05,
+        3.5619205856350337e-05
+      ]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Read archived compact tables only. No simulations, snapshots, backups or observed data. Under 10 MiB.
