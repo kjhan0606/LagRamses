@@ -5,6 +5,7 @@ program test_qumond_fixed_epoch
        t,nstep_coarse,mond_type,hydro,static,nsubcycle,nremap,use_fftw,filetype,sp
   use qumond_composite, only: composite_mesh_t,composite_native_build,composite_slopes,composite_apply,composite_solve
   use qumond_composite_runtime, only: qumond_fixed_epoch_fields,qumond_publish_fixed_source,qumond_restore_published
+  use qumond_composite_runtime, only: qumond_guess_difference
   use poisson_commons, only: phi,phi_old,rho,f,qh_publish,qh_current,qh_previous, &
        qh_valid,qh_epoch,qh_time,qh_old_time,qumond_history_enter,qumond_history_configure
   use hydro_commons, only: uold,smallr
@@ -18,6 +19,7 @@ program test_qumond_fixed_epoch
   real(dp),parameter :: epochs(2)=[0.02d0,0.05d0]
   real(dp) :: errors(3,2),previous(3,2,2)
 
+  call check_guess()
   ncpu=1;ncoarse=1;amr_block_size=8;boxlen=1d0
   omega_m=0.0493017d0;omega_l=1d0-omega_m;h0=67.36d0;boxlen_ini=25d0
   a0_mond=1.2d-8;g_ext_mond=[0d0,0.5d0*a0_mond,0d0]
@@ -92,6 +94,25 @@ program test_qumond_fixed_epoch
   endif
   print '(a)','PASS fixed-epoch QUMOND interface regression'
 contains
+  subroutine check_guess()
+    real(dp) :: guess(2),delta(2),finish,interval
+    logical :: used
+    ! Values of t**2 and -2*t**2 + 4 at consecutive integer times.
+    finish=0d0;interval=0d0
+    guess=[2d0,0d0]
+    call qumond_guess_difference(guess,[1d0,2d0],[0d0,4d0],delta,finish,interval,2d0,1d0,0d0,used)
+    if(used.or.any(guess/=[2d0,0d0]))error stop 'quadratic startup'
+    guess=[7d0,-10d0]
+    call qumond_guess_difference(guess,[4d0,-4d0],[1d0,2d0],delta,finish,interval,3d0,2d0,1d0,used)
+    if(.not.used.or.any(guess/=[9d0,-14d0]))error stop 'quadratic extrapolation'
+    guess=[19d0,-34d0]
+    call qumond_guess_difference(guess,[9d0,-14d0],[4d0,-4d0],delta,finish,interval,5d0,3d0,2d0,used)
+    if(used.or.any(guess/=[19d0,-34d0]))error stop 'variable-step fallback'
+    call qumond_guess_difference(guess,[25d0,-46d0],[16d0,-28d0],delta,finish,interval,6d0,5d0,4d0,used)
+    if(used.or.any(guess/=[19d0,-34d0]))error stop 'discontinuous history'
+    print '(a)','PASS quadratic initial guess and secant fallback'
+  end subroutine check_guess
+
   subroutine check_cloud_parents(m)
     use amr_commons, only: flag1,flag2
     use qumond_composite_clouds, only: distributed_cloud_map_t,mark_cloud_children,protect_cloud_parents

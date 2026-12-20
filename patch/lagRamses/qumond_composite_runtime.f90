@@ -23,6 +23,10 @@ module qumond_composite_runtime
   public :: qumond_stellar_endpoint,qumond_regrid_endpoint
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
   real(dp),allocatable :: saved_gas(:)
+  ! Optional initial guess only. This leaf-ordered difference is never checkpointed.
+  real(dp),allocatable :: earlier_delta(:,:)
+  real(dp) :: delta_end(2)=0d0,delta_dt(2)=0d0
+  public :: qumond_guess_difference
   type(composite_exchange_t),target :: distributed_exchange
   type(composite_exchange_t),pointer :: partition=>null()
   real(dp) :: saved_time=-huge(1d0),physical_rho_max=0d0,evolution_start=0d0,evolution_dt=0d0
@@ -175,8 +179,30 @@ contains
     end subroutine
   end subroutine configure_clouds
 
+  ! For three equal intervals the second difference corrects the linear
+  ! extrapolation exactly for a quadratic in time. On unequal intervals
+  ! leave the ordinary secant guess alone. Keep the preceding difference
+  ! even on a change of step so equal spacing can be recovered later.
+  subroutine qumond_guess_difference(guess,current,previous,delta,finish,interval,now,last,older,used)
+    real(dp),intent(inout) :: guess(:),delta(:),finish,interval
+    real(dp),intent(in) :: current(:),previous(:),now,last,older
+    logical,intent(out) :: used
+    real(dp) :: h
+    integer :: i
+    h=last-older
+    used=h>0d0.and.finish==older.and.interval==h.and.now-last==h
+    do i=1,size(guess)
+       if(used)guess(i)=guess(i)+((current(i)-previous(i))-delta(i))
+       delta(i)=current(i)-previous(i)
+    enddo
+    finish=last
+    interval=h
+  end subroutine qumond_guess_difference
+
   subroutine build_runtime_mesh()
     integer::ierr
+    if(allocated(earlier_delta))deallocate(earlier_delta)
+    delta_dt=0d0
     if(qh_mpi)then
        call build_qumond_native_partition(qh_composite_mesh,distributed_exchange,ierr)
        partition=>distributed_exchange
@@ -196,7 +222,7 @@ contains
     integer(i8b)::leaves
     character(len=8)::export_env,guess_env
     character(len=80)::leaf_file
-    logical :: same_time_refresh,have_q_guess,export_new_faces
+    logical :: same_time_refresh,have_q_guess,export_new_faces,used(2)
     if(.not.qh_publish)call clean_stop
     if(pic.and..not.qh_cloud_ready)call configure_clouds()
     if(.not.allocated(qh_composite_mesh%cell))call build_runtime_mesh()
@@ -260,9 +286,9 @@ contains
     call get_environment_variable('RAR_QUMOND_SECANT_GUESS',guess_env,status=guess_status)
     if(guess_status==1)guess_env='0'
     if(guess_status/=0.and.guess_status/=1)call fail('cannot read QUMOND secant predictor setting')
-    if(guess_env/='0'.and.guess_env/='1')call fail('RAR_QUMOND_SECANT_GUESS must be 0 or 1')
+    if(guess_env/='0'.and.guess_env/='1'.and.guess_env/='2')call fail('RAR_QUMOND_SECANT_GUESS must be 0, 1 or 2')
     guess_ratio=0d0
-    if(guess_env=='1'.and.qh_evolve.and..not.same_time_refresh)then
+    if(guess_env/='0'.and.qh_evolve.and..not.same_time_refresh)then
        do k=1,2
           if(.not.all(qh_valid(k,levelmin:nlevelmax)))cycle
           if(any(qh_time(k,levelmin:nlevelmax)/=qh_time(k,levelmin)))cycle
@@ -274,6 +300,26 @@ contains
        enddo
        if(guess_ratio(1)>0d0)pn=pn+guess_ratio(1)*(pn-qh_previous(mesh%cell,1))
        if(guess_ratio(2)>0d0)pq=pq+guess_ratio(2)*(pq-qh_previous(mesh%cell,2))
+       ! Same-time source replacement changes the latest solution only.
+       ! Advance the scratch history once per distinct time on this mesh.
+       if(guess_env=='2')then
+          if(.not.allocated(earlier_delta))allocate(earlier_delta(mesh%n,2))
+          used=.false.
+          do k=1,2
+             if(guess_ratio(k)<=0d0)then
+                delta_dt(k)=0d0
+                cycle
+             endif
+             if(k==1)then
+                call qumond_guess_difference(pn,qh_current(mesh%cell,k),qh_previous(mesh%cell,k), &
+                     earlier_delta(:,k),delta_end(k),delta_dt(k),t,qh_time(k,levelmin),qh_old_time(k,levelmin),used(k))
+             else
+                call qumond_guess_difference(pq,qh_current(mesh%cell,k),qh_previous(mesh%cell,k), &
+                     earlier_delta(:,k),delta_end(k),delta_dt(k),t,qh_time(k,levelmin),qh_old_time(k,levelmin),used(k))
+             endif
+          enddo
+          if(myid==1)write(*,'(A,I0,2(1X,I0))') 'RAR_QUMOND_QUADRATIC_GUESS_V1 ',nstep_coarse,merge(1,0,used)
+       endif
        if(myid==1)write(*,'(A,I0,3(1X,ES24.16E3))') 'RAR_QUMOND_SECANT_GUESS_V1 ',nstep_coarse,t,guess_ratio
     endif
     call qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
