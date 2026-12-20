@@ -1,4 +1,5 @@
 """Measure the unscaled m11b dark force at the DDO 154 ring centres."""
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -9,7 +10,12 @@ from scipy.special import ellipk, ellipe
 G = 4.30091727003628e-6
 ACC = 1.e18/3.0856775814913673e19  # (km/s)^2/kpc to 10^-12 m/s^2
 angle = np.arange(60, 391, 30)
-radius = angle * (4040*np.pi/648000)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--halo-only-mpc", type=float, help="write the dark profile at this distance and exit")
+distance = parser.parse_args().halo_only_mpc
+if distance is not None and not (0. < distance < 10.):
+    parser.error("expected a positive distance below 10 Mpc")
+radius = angle * ((4040 if distance is None else 1000*distance)*np.pi/648000)
 
 
 def write(name, rows):
@@ -91,6 +97,10 @@ for j, e in enumerate(eps):
 assert np.all(np.array(list(fields.values())) > 0)
 write("halo", [dict(angle=a, kpc=radius[i], count=counts[i], mass=mass[i],
                     **{key: acc[i]*ACC for key, acc in fields.items()}) for i, a in enumerate(angle)])
+
+if distance is not None:
+    print(json.dumps(dict(mpc=distance, particles=n, quadrature_max_abs=err), allow_nan=False))
+    raise SystemExit(0)
 
 data = np.genfromtxt("radial.csv", names=True, delimiter=",")
 groups = sorted(set(zip(data["mesh"], data["h"], data["ml"])))
