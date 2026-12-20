@@ -642,3 +642,62 @@ cost about 15.6 GB. The test requires zero new dumps and backups,
 with a 4 GiB allowance for diagnostics and 126 TiB free at staging.
 Even a clean test would establish neither timestep convergence nor a
 production endpoint. No comparison job depends on it.
+
+## 2026-12-20 KST — locating the first nonpositive state
+
+In the coupled QUMOND path, the label `godunov+sync` covers more
+than one operation. The code applies the fluxes, exchanges boundary
+updates and calls `set_uold`. This routine applies the first gravity
+kick. The synchronized QUMOND solve supplies the second kick later.
+The original message therefore cannot distinguish a loss of positive
+internal energy during transport from a loss during the first kick.
+
+The [passive diagnostic](tools/g434_qwork.f90) reads the old state,
+the state just before `set_uold` and the state on return. For every
+occupied level on each rank it counts nonpositive leaves at all three
+stages. It records the cell with the lowest internal energy density
+before the kick, including its position, tracer fraction and all three
+conserved states. It also records the minimum and cell index after the
+kick. For this cell the native momentum impulse is the old density
+times half the step times the acceleration. The expected energy change
+uses the midpoint momentum divided by the transported density. A
+second estimate uses the old momentum and density. Neither estimate
+writes to the evolving fields. A positive alternative estimate would
+only describe this update on the original trajectory.
+
+The first build (1794348) failed due to local names that collided with
+imported symbols. [Build 1794350](results/g434_qwork_1794350/test.log)
+relinked the original executable byte for byte before adding the
+wrapper. Two test cells gave one negative state before and after the
+kick. For that cell the internal energy densities were 2, −0.125 and
+−0.125 in code units. The passive estimate was +0.875. Both cells
+had the expected final momenta and energies. These are manufactured
+data, not measurements in Group 434.
+
+Job 1794357 (7bbf4588) uses `/gpfs/kjhan/RAR_QUMOND/runs/g434_qwork_CnHthPSQ/effective.nml`.
+It restarts from the same generation 276 as 1794328 and uses the
+original cap of 0.085 for four updates on 16 ranks (20 GiB per CPU,
+5 hours). It uses the same dummy schedule as the eight-update run.
+No new dumps or backups are requested (15.6 GB per dump, 4 GiB for
+diagnostics, 125 TiB free). The job preserves a nonzero exit if the
+solver refuses the state. The marker `DIAGNOSTIC_ONLY` requires
+agreement with the reported rank, level, step, density, velocities
+and thermal minimum. Even a match does not prove the identity of the
+cell in the original log, which lacks coordinates. A missing marker
+requires inspection of the rank logs and any `observed.json`.
+
+The replay runs on three nodes and the short-step test runs on one.
+The comparison uses the last three completed epochs before the failed
+interval. It reports differences in leaf count, gas mass, tracer,
+momentum, total gas energy, expansion factor and rms force. These
+measures cannot exclude local differences in the AMR hierarchy. The
+replay also tests the combined effects of restart, instrumentation
+and MPI placement. None of these comparisons provides a validated
+snapshot for the ΛCDM–QUMOND comparison at a = 0.020.
+
+[Job 1794365](results/g434_qepochs_1794365/epochs.json) checked the
+original data and rejected a deliberate shift of 0.0425 in code time.
+The number of leaves rose from 72,824,669 to 72,843,177 over these
+three epochs. Job 1794371 (fa59ac9b) waits for both simulations with
+`afterany:1794357:1794328` because an abort may provide diagnostic
+information. It requires the full three-epoch prefix from both runs.
