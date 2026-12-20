@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_short_1794801_n_epoch/effective.nml model=n stage=epoch start=z99 noutput=1 aout=0.020 tout=1e100 foutput=fbackup=1e9 no backup expected_GiB=3.4 budget_bytes=10737418240 free_bytes=131239403061248

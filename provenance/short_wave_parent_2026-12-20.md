@@ -182,3 +182,56 @@ between these two responses by the norm of the full response.
 It can exceed unity. Applying the same calculation to two copies
 of the full response gave zero in every interval. The filtered
 endpoints are pending.
+
+## Growth after removing the initial long waves
+
+All three filtered runs reached a = 0.020007157295234 to the quoted
+precision. [QUMOND 1794833](results/peak_short_1794801_q_epoch/summary.json)
+and [Newtonian baryons 1794872](results/peak_short_1794801_n_epoch/summary.json)
+each took 621 steps. [ΛCDM 1794834](results/peak_short_1794801_l_epoch/summary.json)
+took 111. The peak relative gravity residuals were 5.49 × 10⁻¹⁴
+and 5.17 × 10⁻¹⁴ in the two baryonic calculations. Small solver
+residuals alone do not establish convergence of the nonlinear response.
+
+[Job 1794848](results/peak_short_compare_1794848/stats.json) compared
+gas growth Δδ = δ(final) − δ(initial), using each run's own initial
+field. The correlation uses the real part of the Fourier inner product
+divided by the product of the two norms. It tests whether growth
+occurred at the same positions in the box. The two columns of rms
+amplitudes in each model refer to the same band before and after
+removing n < 4 from the initial conditions. The zero mode is unchanged.
+
+| n | Q full | Q filtered | Q correlation | ΛCDM full | ΛCDM filtered | ΛCDM correlation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [4,8) | 0.001303 | 0.003956 | 0.280 | 0.013046 | 0.013031 | 0.998 |
+| [8,16) | 0.000711 | 0.001671 | −0.008 | 0.017441 | 0.017421 | 0.992 |
+| [16,32) | 0.000419 | 0.001444 | 0.003 | 0.022286 | 0.022307 | 0.970 |
+| [32,64) | 0.000233 | 0.001083 | −0.002 | 0.026023 | 0.026268 | 0.875 |
+
+The two preselected [locations](results/peak_short_compare_1794848/sites.csv)
+respond differently. In the 0.78125 h⁻¹ Mpc sphere at l_PP the QUMOND
+increase in density contrast falls from 0.00402 to 0.00150. At q_PP
+it rises from 0.00490 to 0.02202. Neither fixed coordinate identifies
+a descendant halo.
+
+[Job 1794887](results/peak_short_law_1794887/interaction.csv) isolates
+the contribution of changing gravity within the baryonic initial
+conditions. For 4 ≤ n < 32 the rms change of the final density contrast
+under the filter is 0.004477 in Q and 0.000001584 in N. The difference
+of the two responses has rms 0.004477. Equivalently the Q − N signal
+has rms 0.001528 in the original run and 0.004476 in the filtered run,
+with correlation 0.170. The change in this signal has 2.93 times the
+original norm. These ratios compare fields, not powers. Despite the
+larger Q − N signal, [G](results/peak_short_law_1794887/gravity.csv)
+changes from −0.193% to −1.935% in this band. Removing long waves does
+not bring this prediction closer to the corresponding ΛCDM field.
+
+These calculations show a sensitivity of early gas growth to the long
+waves supplied by the parent volume. Filtering both density and velocity
+also changes bulk advection and the local gravitational environment.
+This does not isolate the MOND external field effect. One realization
+at one mesh spacing cannot distinguish physical mode coupling from
+sensitivity to numerical perturbations. Keep the parent long waves
+in zoom initial conditions. Test the sensitivity at fixed phases with
+changes in numerical resolution before extrapolating to other boxes.
+No disc or rotation curve has been measured at this epoch.
