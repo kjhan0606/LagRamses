@@ -90,9 +90,9 @@ for h in hosts:
             best_a=best["a"] if best else "",best_b=best["b"] if best else "",
             closest=closest["limit"] if closest else "",miss_a=miss.get("a",""),miss_b=miss.get("b",""),
             miss_limit=miss.get("limit","")))
-        for t in matched:
+        for t in test:
             t["chosen"] = int(t is best)
-            candidates.append(t)
+        candidates.extend(matched)
         if not (coarse or short):
             probes.extend(test)
     print(h,len(old),counts[-1]["matches"],counts[-1]["stable"],flush=True)
