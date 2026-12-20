@@ -701,3 +701,100 @@ The number of leaves rose from 72,824,669 to 72,843,177 over these
 three epochs. Job 1794371 (fa59ac9b) waits for both simulations with
 `afterany:1794357:1794328` because an abort may provide diagnostic
 information. It requires the full three-epoch prefix from both runs.
+
+## Where Group 434 first loses positive thermal energy
+
+The replay (1794357) reproduced the negative internal energy at step
+279, level 12, on RAMSES rank 2. It stopped at the positivity check.
+The archived parent log identifies the rank, level, density, velocity
+and energy to printed precision. Only the replay records the cell
+number and position. That distinction limits the comparison.
+
+The original job script also counted `output_policy.txt` as a dump.
+Its postprocessing therefore stopped before checking the 16 rank logs.
+The same pattern occurs in the submitted half-step script. New versions
+use `dump_policy.txt`. The check still rejects any unexpected output
+or backup. The separate [analysis 1794919](results/g434_recheck_1794919/)
+verified the inputs, checkpoint, MPI placement and all logs in a new
+directory. The failed application and its files remain unchanged.
+Job 1794921 waits for 1794328 with afterany and checks the full eight
+updates separately from the three-epoch comparison (1794371). Neither
+postprocessor can turn a partial evolution into a successful restart.
+
+### Four consecutive updates of one leaf
+
+The [history](results/g434_local_1794924/history.csv) tracks the
+minimum on this rank and level. Cell 6128182 remained at the same
+coordinates and supplied both minima at each update. Internal energy
+densities here use code units of 10⁻¹³.
+
+| Step | Before transport | After transport | After first gravity kick | Initial Mach number |
+|---|---:|---:|---:|---:|
+| 276 | 7.29205 | 5.34452 | 5.34452 | 7.52 |
+| 277 | 5.34831 | 3.42705 | 3.42705 | 8.81 |
+| 278 | 3.43080 | 1.53809 | 1.53809 | 11.04 |
+| 279 | 1.54179 | −0.31737 | −0.31737 | 16.53 |
+
+[At the last update](results/g434_recheck_1794919/balance.json)
+transport reduced total energy density by 8.348 × 10⁻¹³ and kinetic
+energy density by 6.489 × 10⁻¹³. Their difference exceeded the available
+internal energy by 20.58%. The deficit exceeds nine trillion floating
+point spacings of the total energy. The first kick changed internal
+energy by only 3.23 × 10⁻²⁷. The passive alternative also gives a
+negative value. The hydro predictor itself includes gravity.
+
+[Analysis 1794924](results/g434_local_1794924/mesh.json) found the
+same initial state at zero-based level-12 index (1920, 2036, 1914)
+in output 00006. All 343 cells in the surrounding cube were at
+level 12. The [six face neighbours](results/g434_local_1794924/faces.csv)
+each had a positive outward velocity difference relative to the
+central cell. Three regrids followed the checkpoint. The cube
+establishes the initial geometry only.
+
+### Local replay of the first flux update
+
+[Grammar 1794928](results/g434_flux_1794928/flux.txt) relinked the
+original executable and checked it byte for byte. We replaced only the
+main program for the local test. The driver calls the linked MUSCL
+routine with the 18 conserved fields and three gravity components in
+the 6³ stencil from step 276. With the original predictor and HLLC,
+the largest relative error among density, momentum components and
+total energy after transport was 1.44 × 10⁻¹⁶.
+
+Each row below uses the same starting state. Entries are the loss of
+internal energy density per unit code time in units of 10⁻¹². Negative
+values mean that the gas gains thermal energy.
+
+| Reconstruction | Δt = 0.085 | Δt = 0.0053125 | Δt = 0.085, predictor gravity off |
+|---|---:|---:|---:|
+| Monotonized central | 2.29121 | 2.24049 | 2.21750 |
+| Minmod | 1.76485 | 1.72334 | 1.70674 |
+| Piecewise constant | −0.48075 | −0.47695 | −0.47647 |
+
+At half the original step the first rate was 2.26407. Shortening
+the step reduces the loss per update but has little effect on the
+initial rate. Minmod reduces that rate by about 23% at fixed step.
+Piecewise constant reconstruction changes its sign and can introduce
+numerical heating. Only the first flux calculation is reproduced here.
+The shorter trials cover shorter physical intervals. No trial in this
+table predicts a stable integration through step 279.
+
+### Test over the full failed interval
+
+Grammar 1794932 (81c9cd69) starts from checkpoint 276 with the original
+executable and Δt capped at 0.085. Only `slope_type` changes from 2
+to 1 relative to the replay namelist. The run uses HLLC, adaptive
+levels 8–13, QUMOND, cooling and heating, metal enrichment and stellar
+and AGN source modules. The initial checkpoint has no stars or sinks.
+Dust and radiation transport are off. The run must complete four updates
+through the same time as the eight steps in the half-step test.
+
+The effective namelist is
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_minmod_SlWRncMP/effective.nml`
+with SHA-256 `69573b8398808eafb2ff0189cbc0d987934b553a51a8f05844210b19215397a4`.
+The job requests 16 ranks with 20 GiB per CPU and a five-hour limit.
+The dummy schedule has noutput = 1, aout = 1.1, tout = 10¹⁰⁰ and
+foutput = fbackup = 10⁹. It requests no dump or backup. Each dump
+would cost about 15.6 GB. The diagnostic allowance is 4 GiB with
+118 TiB available at staging. The test cannot supply a science
+snapshot or establish convergence.
