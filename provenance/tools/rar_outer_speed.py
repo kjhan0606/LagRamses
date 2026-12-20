@@ -84,49 +84,55 @@ def response(xy,weights,rad,phase,proj,q,pa,header,ray_mask):
     return w,np.abs(w[outside]).sum()/np.abs(w).sum()
 
 
-for p in read(light/"photometry.csv"):
-    galaxy = p["object"]
-    cached, = (t for t in old_phot if t["galaxy"]==galaxy)
-    D = float(cached["D"])
-    scale = D*1000*u.arcsec.to(u.rad)
-    t = targets[galaxy]
-    m, = (a for a in wafiles if a["name"]==t["id"])
-    row, = (a for a in survey if a["name"]==m["name"])
-    path = wa/"dr2_mom0"/m["file"]
-    assert path.name.endswith("_mom0.fits") and hashlib.sha256(path.read_bytes()).hexdigest()==m["sha256"]
-    image,hdr = fits.getdata(path,header=True)
-    image = image.squeeze()
-    assert image.ndim==2 and hdr["BUNIT"].lower().replace(" ","")=="jy/beam*hz"
-    wcs = WCS(hdr).celestial
-    hi = SkyCoord(float(row["ra"]),float(row["dec"]),unit="deg")
-    stellar = SkyCoord(float(p["ra"]),float(p["dec"]),unit="deg")
-    support,q0,pa0,share = geometry(image,wcs,hi)
-    np.testing.assert_allclose([q0,pa0],[float(t["q"]),float(t["pa"])],atol=1.e-8)
-    centre,sky,sm,audit = stars(light,p,D,restore_edges=True)
-    major,minor = [float(hdr[k])*3600 for k in ("BMAJ","BMIN")]
-    omega = np.pi*major*minor/(4*np.log(2))
-    pix = abs(np.linalg.det(wcs.pixel_scale_matrix))*3600**2
-    y,x = np.nonzero(support)
-    # Nearby approximation at z=0, omitting the WALLABY flux correction.
-    hm = HELIUM_FACTOR*2.12*image[y,x].astype(float)*pix/omega*(1000*scale)**2
-    gas = wcs.pixel_to_world(x,y)
-    np.testing.assert_allclose([hm.sum(),sm.sum()],[float(cached[k]) for k in ("gas","stars")],rtol=1.e-11)
-    frames = [(q0,pa0),(1-float(p["ellip1_25p5"]),float(p["pa1_25p5"])%180)]
-    pair_data = [t for t in prior if t["galaxy"]==galaxy and t["distance_pass"]==t["coverage"]=="1"]
-    pair_data.sort(key=lambda t:(-int(t["rays"]),int(t["a"])-int(t["b"]),int(t["a"])))
-    pairs = [(int(t["a"]),int(t["b"])) for t in pair_data]
-    assert pairs[0]==((40,68) if galaxy=="NGC5105" else (44,76))
-    masks = [common_rays([stellar,hi],frames,key,support,wcs) for key in pairs]
-    np.testing.assert_array_equal([mask.sum() for mask in masks],[int(t["rays"]) for t in pair_data])
-    r = angles*scale
-    sky_xy = positions(gas,centre,np.eye(2))
-    for frame,(q,pa) in zip(("HI","stars"),frames):
-        rot = axes(np.rad2deg(np.arccos(q)),pa)
-        sx,hx = [positions(z,centre,rot) for z in (sky,gas)]
-        phase = np.linalg.norm(hx,axis=0)
-        proj = np.sqrt(1-q*q)*hx[0]/np.maximum(phase,1.e-12)
-        window = [[response(sky_xy,hm,t,phase,proj,q,pa,hdr,mask) for t in key]
-                  for key,mask in zip(pairs,masks)]
+def geometries():
+    for p in read(light/"photometry.csv"):
+        galaxy = p["object"]
+        cached, = (t for t in old_phot if t["galaxy"]==galaxy)
+        D = float(cached["D"])
+        scale = D*1000*u.arcsec.to(u.rad)
+        t = targets[galaxy]
+        m, = (a for a in wafiles if a["name"]==t["id"])
+        row, = (a for a in survey if a["name"]==m["name"])
+        path = wa/"dr2_mom0"/m["file"]
+        assert path.name.endswith("_mom0.fits") and hashlib.sha256(path.read_bytes()).hexdigest()==m["sha256"]
+        image,hdr = fits.getdata(path,header=True)
+        image = image.squeeze()
+        assert image.ndim==2 and hdr["BUNIT"].lower().replace(" ","")=="jy/beam*hz"
+        wcs = WCS(hdr).celestial
+        hi = SkyCoord(float(row["ra"]),float(row["dec"]),unit="deg")
+        stellar = SkyCoord(float(p["ra"]),float(p["dec"]),unit="deg")
+        support,q0,pa0,share = geometry(image,wcs,hi)
+        np.testing.assert_allclose([q0,pa0],[float(t["q"]),float(t["pa"])],atol=1.e-8)
+        centre,sky,sm,audit = stars(light,p,D,restore_edges=True)
+        major,minor = [float(hdr[k])*3600 for k in ("BMAJ","BMIN")]
+        omega = np.pi*major*minor/(4*np.log(2))
+        pix = abs(np.linalg.det(wcs.pixel_scale_matrix))*3600**2
+        y,x = np.nonzero(support)
+        # Nearby approximation at z=0, omitting the WALLABY flux correction.
+        hm = HELIUM_FACTOR*2.12*image[y,x].astype(float)*pix/omega*(1000*scale)**2
+        gas = wcs.pixel_to_world(x,y)
+        np.testing.assert_allclose([hm.sum(),sm.sum()],[float(cached[k]) for k in ("gas","stars")],rtol=1.e-11)
+        frames = [(q0,pa0),(1-float(p["ellip1_25p5"]),float(p["pa1_25p5"])%180)]
+        pair_data = [t for t in prior if t["galaxy"]==galaxy and t["distance_pass"]==t["coverage"]=="1"]
+        pair_data.sort(key=lambda t:(-int(t["rays"]),int(t["a"])-int(t["b"]),int(t["a"])))
+        pairs = [(int(t["a"]),int(t["b"])) for t in pair_data]
+        assert pairs[0]==((40,68) if galaxy=="NGC5105" else (44,76))
+        masks = [common_rays([stellar,hi],frames,key,support,wcs) for key in pairs]
+        np.testing.assert_array_equal([mask.sum() for mask in masks],[int(t["rays"]) for t in pair_data])
+        r = angles*scale
+        sky_xy = positions(gas,centre,np.eye(2))
+        for frame,(q,pa) in zip(("HI","stars"),frames):
+            rot = axes(np.rad2deg(np.arccos(q)),pa)
+            sx,hx = [positions(z,centre,rot) for z in (sky,gas)]
+            phase = np.linalg.norm(hx,axis=0)
+            proj = np.sqrt(1-q*q)*hx[0]/np.maximum(phase,1.e-12)
+            window = [[response(sky_xy,hm,t,phase,proj,q,pa,hdr,mask) for t in key]
+                      for key,mask in zip(pairs,masks)]
+            yield galaxy,frame,D,sm,hm,r,phase,pairs,window,sx,hx,scale
+
+
+if __name__ == "__main__":
+    for galaxy,frame,D,sm,hm,r,phase,pairs,window,sx,hx,scale in geometries():
         for n,box in grids:
             planes = [deposit(xy*scale,mass,n,box) for xy,mass in [(sx,sm),(hx,hm)]]
             bar,Q = gravity(n,box,planes,r)
@@ -164,8 +170,8 @@ for p in read(light/"photometry.csv"):
                                         bracketed=int(delta[2:].min()<=0<=delta[2:].max()),tail=lost,
                                         dv=delta[6],dv_lo=delta[2:].min(),dv_hi=delta[2:].max(),dv_rar=delta[1]))
             print(galaxy,frame,n,box,flush=True)
-assert len(records)==48 and len(predictions)==528
-write("summary",records)
-write("predictions",predictions)
-write("fields",samples)
-print("WALL_SPEED_VERIFIED")
+    assert len(records)==48 and len(predictions)==528
+    write("summary",records)
+    write("predictions",predictions)
+    write("fields",samples)
+    print("WALL_SPEED_VERIFIED")
