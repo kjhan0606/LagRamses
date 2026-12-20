@@ -1,0 +1,20 @@
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   3.28099282E-16   9.61357394E-16
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40       20   4.31374772E-11   5.12261620E-11
+PASS weak contrast and direct compatibility guard    8.545E-10
+PASS weak contrast and direct compatibility guard    8.545E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109       22   6.89150501E-11   3.06876453E-10
+PASS weak contrast and direct compatibility guard    8.969E-10
+PASS weak contrast and direct compatibility guard    8.969E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      3200       67       34   9.25357104E-11   2.17630541E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force       512        2        1   3.28099282E-16   9.61357394E-16
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force      1408       40       20   4.31374772E-11   5.12261620E-11
+PASS weak contrast and direct compatibility guard    8.545E-10
+PASS weak contrast and direct compatibility guard    8.545E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     11264      109       22   6.89150501E-11   3.06876453E-10
+PASS weak contrast and direct compatibility guard    8.969E-10
+PASS weak contrast and direct compatibility guard    8.969E-10
+BASE_FFT_COMPARE leaves, Jacobi, FFT, residual, relative force     25600      158       40   9.42086978E-11   3.16673482E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
