@@ -1090,3 +1090,58 @@ The last column combines both sites and earlier epochs.
 |---|---|---|---|
 | 160 | 1792222 after 1782492 | 1792223 after 1790654 and 1790674 | 1792234 |
 | 320 | 1792224 after 1789434 and 1791919 | 1792225 after 1790736 and 1791920 | 1792235 |
+
+## Does the extra gas accumulate near the peak?
+
+[Grammar 1789254](results/peak_calibrated_segment_1789254/) recovered
+the l_PP QUMOND integration after the node failure. It verified the
+step 160 checkpoint at a = 0.01169987779 and finished step 161.
+The checkpoint contains 47,607,589 leaf cells. The minimum time step
+was 0.0425 and the maximum reported solver residual was 9.99993e-10.
+The original path for 1782466 now points to this verified run.
+The matched ΛCDM integration (1782492) and QUMOND continuation
+(1789313) started from the restored dependency chain.
+
+Here Q and N use the same baryonic initial fields, binary and
+Λ-like background at each site. N uses Newtonian gravity with
+baryons alone. The parent simulation determines the site label.
+Neither column below measures a difference from ΛCDM. At step 160
+Q continued from step 8 whereas N ran continuously from the start.
+The [analysis](tools/peak_compression_mass.sbatch) checked 70 input
+fields and the times of both outputs.
+
+At fixed comoving radius R, ΔM is the enclosed gas mass in Q minus
+that in N. We also subtract the mean Q minus N density in the shell
+from R to 2R, multiplied by the volume inside R. This measures the
+excess relative to the immediate surroundings. A uniform increase
+cancels. For R = 195.3125 comoving kpc/h we obtain
+
+| Site | Step | ΔM (solar masses) | After shell subtraction (solar masses) | Fraction of ΔM |
+|---|---:|---:|---:|---:|
+| [l_PP](results/peak_compression_mass_1792240/) | 8 | 151.071 | 0.0271 | 0.01795% |
+| [q_PP](results/peak_compression_mass_1792241/) | 8 | 170.153 | 0.0795 | 0.04672% |
+| [l_PP](results/peak_compression_mass_1792247/) | 160 | 69,570.034 | 11.329 | 0.01628% |
+
+At l_PP the gas mass inside R grew by 147,122 solar masses in Q and
+77,552 in N by step 160. The shell and the sphere show nearly the
+same increase in mean density relative to N. The small difference
+after subtraction needs a resolution test before assigning it a
+physical interpretation. These apertures measure gas in fixed
+volumes, well before a disc forms. They do not identify bound gas
+or constrain the radial acceleration relation.
+
+As a continuity check, we integrate the negative divergence of
+the difference in mass flux over each sphere. We use a centred
+fourth-order spatial derivative in supercomoving coordinates and
+a trapezoid in time. The initial flux difference vanishes. At R the
+two endpoints overestimate the measured increase in ΔM by about
+0.33% over steps 0 to 8 at both sites. Over steps 8 to 160 at l_PP
+they give 74,532 versus 69,419 solar masses (+7.37%). This check
+samples only the endpoints and uses reconstructed fluxes. It cannot
+measure the conservation error in the time-integrated solver fluxes.
+
+Grammar 1792248 will repeat the step 160 test at q_PP after 1790641
+and 1790674. Job 1792256 uses 1789313 and 1791919 for l_PP at step
+320. Job 1792257 waits for 1790730, 1791920 and 1792248 at q_PP.
+All four analyses use 3021b8df and read existing checkpoints. Each
+requests one CPU, 6 GiB and 15 minutes and writes no simulation dump.

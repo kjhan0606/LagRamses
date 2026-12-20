@@ -109,3 +109,37 @@ as a sufficient fix here. If the control fails to reproduce the problem,
 the experiment is inconclusive. Even a clean minmod log would still
 require tests through the target and checks on numerical diffusion.
 No production dependency or gravity-model parameter changes.
+
+## Outcome and time step test
+
+[Grammar 1791896](results/g434_slope_pair_1791896/result.json)
+finished both eight-step runs. We verified the input, staging and
+output manifests. The diagnostic returned minmod_failed. All alerts
+came from level 8. The final scale factors differed by 7.61e-5 in
+relative terms.
+
+| Limiter | Reports | Lower bound on negative leaf visits | Minimum internal energy density in code units |
+|---|---:|---:|---:|
+| Monotonized central | 14 | 2,038 | −1.149e-12 |
+| Minmod | 8 | 243 | −8.964e-13 |
+
+A cell can appear more than once. Both global histories stay positive
+while local cells fail before cooling. Changing the limiter alone
+does not solve the problem. The compact archive has its own digest.
+The original manifests also refer to logs and inputs on Grammar.
+
+Grammar 1792251 started after 1791896. Runner e92fd878 keeps minmod,
+HLLC, the original physics and the same executable. It halves the
+Courant factor from 0.4 to 0.2 and allows 18 steps to cover the
+previous interval. Remapping occurs at step zero in both tests
+(nremap 20 versus 10). Compare elapsed physical expansion as well
+as the actual time steps before judging the effect on the alerts.
+No pressure fix or production restart was enabled.
+
+The effective file is
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_courant_bKdvT9yn/trial/effective.nml`.
+This test uses eight MPI ranks with 32 GiB per rank for up to three
+hours. The single aout of 1.1 and tout of 1e100 are unreachable.
+Both foutput and fbackup are 1e9. No snapshots or backups are due.
+The allowance for logs and executable is 4 GiB, with 132 TiB free at
+staging.

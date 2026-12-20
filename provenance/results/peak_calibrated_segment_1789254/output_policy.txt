@@ -1,0 +1,1 @@
+Calibrated QUMOND zoom L14 restart 8 to 161. /gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_segment_1789254/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=160 fbackup=1e9. One step-160 checkpoint ~12-16 GiB. Budget 32 GiB free=175067363278848

@@ -1,0 +1,176 @@
+{
+  "site": "l_PP",
+  "step": 160,
+  "previous": 8,
+  "aexp": 0.011699877790578905,
+  "time": -70.04641810930293,
+  "dt": 6.460000000000001,
+  "centre": [
+    8224,
+    8224,
+    8224
+  ],
+  "cell_msun": 4597.173995641423,
+  "coarse": {
+    "4": {
+      "r_ckpc_h": 24.4140625,
+      "mean_msun": 1232422.2337690564,
+      "extra_msun": 135.88621993522472,
+      "change_q": 287.3612536646834,
+      "change_n": 151.47503372945866,
+      "compensated_msun": 0.0012625088843586745,
+      "compensated_over_total": 9.290926518969303e-06,
+      "rates_msun_per_code_time": {
+        "net": 43.3285079780011,
+        "velocity": 43.32890995287988,
+        "advection": -0.00040197487819525684,
+        "second_order": 43.328507085374575
+      },
+      "interval_msun": 135.59114507289743,
+      "endpoint_estimate_msun": 145.5762093296151,
+      "endpoint_fractional_residual": 0.07364097597486492
+    },
+    "8": {
+      "r_ckpc_h": 48.828125,
+      "mean_msun": 9859377.870152451,
+      "extra_msun": 1087.080922006513,
+      "change_q": 2298.881832100332,
+      "change_n": 1211.800910093819,
+      "compensated_msun": 0.011978762164878221,
+      "compensated_over_total": 1.1019200063568453e-05,
+      "rates_msun_per_code_time": {
+        "net": 346.62778580388493,
+        "velocity": 346.63087754998014,
+        "advection": -0.003091746095477166,
+        "second_order": 346.6277785926638
+      },
+      "interval_msun": 1084.7203283309245,
+      "endpoint_estimate_msun": 1164.6086788386021,
+      "endpoint_fractional_residual": 0.07364879999124108
+    },
+    "16": {
+      "r_ckpc_h": 97.65625,
+      "mean_msun": 78875022.96121961,
+      "extra_msun": 8696.563526550151,
+      "change_q": 18390.880982783296,
+      "change_n": 9694.317456233144,
+      "compensated_msun": 0.3533947059119302,
+      "compensated_over_total": 4.063613228754493e-05,
+      "rates_msun_per_code_time": {
+        "net": 2773.0008819067025,
+        "velocity": 2773.02469035042,
+        "advection": -0.023808443719800194,
+        "second_order": 2773.000707010637
+      },
+      "interval_msun": 8677.678943674306,
+      "endpoint_estimate_msun": 9316.797067848525,
+      "endpoint_fractional_residual": 0.07365081473083447
+    },
+    "32": {
+      "r_ckpc_h": 195.3125,
+      "mean_msun": 631000183.6897569,
+      "extra_msun": 69570.03444976828,
+      "change_q": 147121.53570781476,
+      "change_n": 77551.50125804645,
+      "compensated_msun": 11.328563863642572,
+      "compensated_over_total": 0.00016283682986849957,
+      "rates_msun_per_code_time": {
+        "net": 22183.202463919937,
+        "velocity": 22183.391281612163,
+        "advection": -0.1888176922280815,
+        "second_order": 22183.201448767388
+      },
+      "interval_msun": 69418.9632654312,
+      "endpoint_estimate_msun": 74531.67230416252,
+      "endpoint_fractional_residual": 0.07365003448960056
+    },
+    "aperture": {
+      "r_ckpc_h": 378.63189141809085,
+      "mean_msun": 4597173995.641423,
+      "extra_msun": 506788.695278385,
+      "change_q": 1071708.2116468335,
+      "change_n": 564919.5163684486
+    }
+  },
+  "fine": {
+    "4": {
+      "r_ckpc_h": 24.4140625,
+      "mean_msun": 1232422.2337690564,
+      "extra_msun": 135.88622000548028,
+      "change_q": 287.3612533037515,
+      "change_n": 151.47503329827117,
+      "compensated_msun": 0.0012626803404740864,
+      "compensated_over_total": 9.292188276509292e-06,
+      "rates_msun_per_code_time": {
+        "net": 43.32850807394515,
+        "velocity": 43.32891001225274,
+        "advection": -0.00040193830700722895,
+        "second_order": 43.32850716342653
+      },
+      "interval_msun": 135.59114514295982,
+      "endpoint_estimate_msun": 145.57620963823075,
+      "endpoint_fractional_residual": 0.07364097769617059
+    },
+    "8": {
+      "r_ckpc_h": 48.828125,
+      "mean_msun": 9859377.870152451,
+      "extra_msun": 1087.0809214746969,
+      "change_q": 2298.8818299226814,
+      "change_n": 1211.800908447985,
+      "compensated_msun": 0.011978242200247253,
+      "compensated_over_total": 1.1018721756240537e-05,
+      "rates_msun_per_code_time": {
+        "net": 346.6277859800993,
+        "velocity": 346.63087770138424,
+        "advection": -0.0030917212852167855,
+        "second_order": 346.6277788240758
+      },
+      "interval_msun": 1084.7203278040895,
+      "endpoint_estimate_msun": 1164.6086794361343,
+      "endpoint_fractional_residual": 0.07364880106356164
+    },
+    "16": {
+      "r_ckpc_h": 97.65625,
+      "mean_msun": 78875022.96121961,
+      "extra_msun": 8696.563524112626,
+      "change_q": 18390.880978796347,
+      "change_n": 9694.31745468372,
+      "compensated_msun": 0.35339397414481327,
+      "compensated_over_total": 4.0636048154535e-05,
+      "rates_msun_per_code_time": {
+        "net": 2773.0008803989067,
+        "velocity": 2773.024688737353,
+        "advection": -0.02380833844898979,
+        "second_order": 2773.000705740118
+      },
+      "interval_msun": 8677.678941220043,
+      "endpoint_estimate_msun": 9316.79706287172,
+      "endpoint_fractional_residual": 0.0736508144609714
+    },
+    "32": {
+      "r_ckpc_h": 195.3125,
+      "mean_msun": 631000183.6897569,
+      "extra_msun": 69570.03443504358,
+      "change_q": 147121.53566591372,
+      "change_n": 77551.50123087011,
+      "compensated_msun": 11.328545886667156,
+      "compensated_over_total": 0.00016283657150183584,
+      "rates_msun_per_code_time": {
+        "net": 22183.202459275457,
+        "velocity": 22183.391276747643,
+        "advection": -0.18881747218262313,
+        "second_order": 22183.201443707752
+      },
+      "interval_msun": 69418.96325086064,
+      "endpoint_estimate_msun": 74531.67228829312,
+      "endpoint_fractional_residual": 0.07365003448634894
+    },
+    "aperture": {
+      "r_ckpc_h": 378.63189141809085,
+      "mean_msun": 4597173995.641423,
+      "extra_msun": 506788.69524950394,
+      "change_q": 1071708.2115003902,
+      "change_n": 564919.5162508863
+    }
+  }
+}
