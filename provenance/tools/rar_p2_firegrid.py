@@ -38,7 +38,7 @@ def curves(halo, tag):
     return np.sqrt(radii*forces/SI)
 
 
-def project(case):
+def project_gas(case):
     label, gas, deg, inclination = case
     normal = frame(gas, 10.)
     pa, inc = np.deg2rad([deg, inclination])
@@ -128,7 +128,7 @@ for label in ("m11i", "m11e"):
     gas = np.load(label+"_native.npz", allow_pickle=False)["gas"]
     args = [(label, gas, deg, inc) for inc in (40, 60, 75) for deg in range(0, 360, 45)]
     with ThreadPoolExecutor(max_workers=2) as pool:
-        for records in pool.map(project, args):
+        for records in pool.map(project_gas, args):
             out.extend(records)
     for name in operators:
         for comparison in comparisons:
