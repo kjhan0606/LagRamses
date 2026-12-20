@@ -36,12 +36,19 @@ def read_mesh(root):
         ok, ol = pars["omega_k"], pars["omega_l"]
         assert abs(om+ok+ol-1)<1.e-10 and abs(ok)<1.e-6
         # These parents use the matter, curvature and constant Lambda terms of dadt.
-        hubble = h0*np.sqrt(om/a**3 + ok/a**2 + ol)
+        expansion = np.sqrt(om/a**3 + ok/a**2 + ol)
         units = physical_units(path,a,box,h0,om)
         speed = units.box_kpc*M_PER_KPC/units.time_seconds/1000
-        proper_mpc = a*box/(h0/100)/N
+        # patch/cuRamses/units.f90 uses the same rounded Mpc for length
+        # and time. Check the recorded units before converting both to SI.
+        code_mpc_cm = 3.08e24
+        np.testing.assert_allclose([units.box_kpc*M_PER_KPC*100,units.time_seconds],
+                                   [a*box*code_mpc_cm/(h0/100),a*a*code_mpc_cm/(h0*1.e5)],
+                                   rtol=1.e-11,atol=0.)
+        proper_mpc = units.box_kpc/1000/N
+        hubble = h0*1.e5/code_mpc_cm*expansion*M_PER_KPC
         np.testing.assert_allclose(speed,100*box/a,rtol=1.e-10)
-        np.testing.assert_allclose(units.box_kpc/1000/N,proper_mpc,rtol=5.e-4)
+        np.testing.assert_allclose(hubble*proper_mpc/speed,a*a*expansion/N,rtol=1.e-11,atol=0.)
         amr, gas = f["amr/level_8"], f["hydro/level_8"]
         assert amr["son_flag"].shape==(N**3,) and not amr["son_flag"][:].any()
         pos = np.column_stack([amr[f"xg_{i}"][:] for i in (1,2,3)])
@@ -118,12 +125,17 @@ def compare(reference, new):
 
 controls()
 pilots = read_rows("pilot.tsv")
-random = sorted((r for r in read_rows("catalog.tsv") if r["sample_signs"].startswith("random_")),
+catalog = read_rows("catalog.tsv")
+random = sorted((r for r in catalog if r["sample_signs"].startswith("random_")),
                 key=lambda r:int(r["source_index"]))
 assert [int(r["source_index"]) for r in random] == list(range(8192))
 names = [p["sample_signs"] for p in pilots]
 assert len(set(names))==len(pilots)==6
-centres = np.array([[int(row["i"+k]) for k in "xyz"] for row in pilots+random])
+peaks = {b:[r for r in catalog if r["sample_signs"].startswith(b+"_")] for b in ("q","l")}
+assert (len(peaks["q"]),len(peaks["l"]))==(54,13610)
+points = pilots + random + peaks["q"] + peaks["l"]
+populations = {"random":slice(6,8198),"q_peaks":slice(8198,8252),"l_peaks":slice(8252,None)}
+centres = np.array([[int(row["i"+k]) for k in "xyz"] for row in points])
 np.testing.assert_array_equal(centres[[names.index("l_PP"),names.index("q_PP")]],[[210,232,191],[244,168,81]])
 inputs = ("q","failed") if MODE=="sensitivity" else ("q","l")
 profiles = {}
@@ -153,7 +165,7 @@ for radius in (2,4):
     for root in inputs:
         y = profiles[root][radius]
         assert np.isfinite(y).all()
-        c = y[6:,1]
+        c = y[populations["random"],1]
         entry[root] = dict(random_contracting=int((c>1).sum()),random_inflow=int((c>0).sum()),
                            random_count=len(c),random_quantiles=np.quantile(c,[.05,.5,.95]).tolist(),
                            pilots={name:dict(delta=d,contraction=h,physical_rate_over_H=1-h,
@@ -166,7 +178,11 @@ for radius in (2,4):
         entry["max_abs_change_delta_C"] = change.max(axis=0).tolist()
         entry["sign_changes_physical"] = int(((q[:,1]>1)!=(other[:,1]>1)).sum())
     else:
-        entry["random_both_contracting"] = int(((q[6:,1]>1)&(other[6:,1]>1)).sum())
-        entry["random_both_inflow"] = int(((q[6:,1]>0)&(other[6:,1]>0)).sum())
-        entry["random_correlation"] = np.corrcoef(q[6:,1],other[6:,1])[0,1]
+        for label,idx in populations.items():
+            u,v = q[idx,1],other[idx,1]
+            entry[label] = dict(n=len(u),q_contracting=int((u>1).sum()),l_contracting=int((v>1).sum()),
+                                both_contracting=int(((u>1)&(v>1)).sum()),
+                                both_inflow=int(((u>0)&(v>0)).sum()),
+                                correlation=np.corrcoef(u,v)[0,1],
+                                q_max=u.max(),l_max=v.max())
 print(json.dumps(out,indent=2,allow_nan=False))
