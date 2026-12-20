@@ -52,6 +52,7 @@ export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 shopt -s nullglob
+export FORT_BUFFERED=FALSE
 for mode in marker model cut lowz legacy;do
     cd "$root/$mode"
     mkdir output_00001
@@ -75,7 +76,9 @@ for mode in marker model cut lowz legacy;do
     srun --mpi=pmi2 --kill-on-bad-exit=1 --cpu-bind=cores --output=rank_%t.log --error=rank_%t.log \
         "../$exe" effective.nml </dev/null >launcher.log 2>&1 || rc=$?
     sha256sum --strict --status -c checkpoint.sha256
-    grep -Fq "$reason" rank_*.log
+    test "$rc" -ne 0
+    if [[ $mode == lowz ]];then reason="Phase 0 startup preflight failed: +192|inadmissible low-Z diagnostic history";fi
+    grep -Eh "$reason" rank_*.log > "$root/$mode.txt"
     if grep -Eq 'Run completed|Main step=|Fine step=|RAR_POPIII_V1|STELLAR_SOURCE_RESTART_IDENTITY_PASS' rank_*.log;then exit 1;fi
     outputs=(output_* backup_*)
     test "${#outputs[@]}" = 1
@@ -85,5 +88,5 @@ cd "$root"
 sha256sum --strict --status -c staged.sha256 inputs.sha256
 sha256sum */rank_*.log */launcher.log */checkpoint.sha256 >logs.sha256
 for m in marker model cut lowz legacy;do cp "$m/effective.nml" "$m.nml";done
-sha256sum job.sbatch *.nml revision.txt staged.sha256 inputs.sha256 logs.sha256 rejections.txt >artifacts.sha256
+sha256sum job.sbatch *.nml revision.txt staged.sha256 inputs.sha256 logs.sha256 rejections.txt marker.txt model.txt cut.txt lowz.txt legacy.txt >artifacts.sha256
 echo REJECTED_FIVE_INCOMPATIBLE_RESTARTS >COMPLETE

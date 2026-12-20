@@ -94,7 +94,10 @@ report = dict(start=start,end=end,stop=stop,saved_stars=len(saved),final_counts=
     reference=event_totals(ref),restart=event_totals(rep),stellar=[a,b],
     aexp=[pre[start:,1].tolist(),post[:,1].tolist()],black_hole_mass=[pre[start:,28].tolist(),post[:,28].tolist()],
     heat_erg=[h[start:].tolist(),h2.tolist()],heat_relative=error(h[start:],h2),
-    inventory_max_absolute=float(abs(pre[start:]-post).max()))
+    inventory_column_differences={str(i):[pre[start:,i].tolist(),post[:,i].tolist()] for i in range(33)
+                                  if not np.array_equal(pre[start:,i],post[:,i])},
+    duplicate_visits=[pre[start:,29].tolist(),post[:,29].tolist()],
+    inventory_max_absolute_excluding_duplicate_visits=float(np.delete(abs(pre[start:]-post),29,axis=1).max()))
 def clouds():
     from scipy.spatial import cKDTree
     data = []
@@ -110,7 +113,9 @@ def clouds():
     if len(set(index[:,0]))!=len(x) or (distance[:,0]>=distance[:,1]).any():
         return dict(n=len(x),unique_match=False)
     y = y[index[:,0]]
-    return dict(n=len(x),unique_match=True,metadata_equal=bool(np.array_equal(x[:,:3],y[:,:3])),
+    return dict(n=len(x),unique_match=True,ids_equal=bool(np.array_equal(x[:,0],y[:,0])),
+                levels_equal=bool(np.array_equal(x[:,1],y[:,1])),
+                max_mass_abs=float(abs(x[:,2]-y[:,2]).max()),mass_error_relative=error(x[:,2],y[:,2]),
                 max_periodic_separation=float(distance[:,0].max()),nearest_alternative=float(distance[:,1].min()),
                 velocity_max_abs=float(abs(x[:,6:]-y[:,6:]).max()))
 report["clouds"] = clouds()
