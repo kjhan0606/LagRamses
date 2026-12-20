@@ -33,11 +33,11 @@ for d in rar_fire_donors_1797748 rar_fire_donorgas_1797763;do
     (cd "$base/$d"; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 done
 cp "$base/rar_fire_donors_1797748"/{curves,results,summary}.csv .
-cp "$base/rar_fire_donorgas_1797763"/{rates,angles}.csv .
+cp "$base/rar_fire_donorgas_1797763"/{rates,angles,rotation}.csv .
 export MPLCONFIGDIR="$out/mpl"
 sha256sum *.py *.csv revision.txt job.sbatch policy.txt >inputs.sha256
 /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
 sha256sum --strict --status -c inputs.sha256
 grep -Fxq FIRE_DONOR_TEST_VERIFIED progress.txt
-sha256sum task.py job.sbatch revision.txt policy.txt inputs.sha256 progress.txt deletions.csv forecasts.csv projected.csv galaxies.csv slopes.pdf slopes.png >artifacts.sha256
+sha256sum task.py job.sbatch revision.txt policy.txt inputs.sha256 progress.txt deletions.csv forecasts.csv projected.csv galaxies.csv slopes.pdf slopes.png speeds.csv speed_summary.csv sensitivity.csv projected.pdf projected.png >artifacts.sha256
 echo FIRE_DONOR_TEST_VERIFIED >COMPLETE

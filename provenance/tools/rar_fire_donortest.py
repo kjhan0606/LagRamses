@@ -137,6 +137,47 @@ for n in (512, 256, 384):
 save("projected", view_scores)
 save("galaxies", host_scores)
 
+# Resolve velocity offsets from radial changes, without fitting a scale.
+rotation = read("rotation")
+keys = ("gas", "total", "hybrid", "mean_total", "Q")
+lookup = {(r["host"],int(r["angle"]),int(r["beam"])):r for r in angles if int(r["n"])==512}
+tracks, offsets = {}, []
+for ident, row in lookup.items():
+    if not int(row["valid"]):
+        continue
+    h, angle, beam = ident
+    series = [r for r in rotation if (r["host"],int(r["angle"]),int(r["beam"])) == ident]
+    np.testing.assert_array_equal([float(r["r"]) for r in series], radii)
+    assert all(int(r["usable"]) for r in series)
+    tracks[ident] = v = {k:np.array([float(r[k]) for r in series]) for k in keys}
+    for k in keys:
+        np.testing.assert_allclose(slope(v[k]),float(row[k]),atol=2.e-13,rtol=0.)
+    for k in keys[1:]:
+        d = v[k]-v["gas"]
+        shape = d-d.mean()
+        np.testing.assert_allclose(rms(d)**2, d.mean()**2 + rms(shape)**2, rtol=1.e-13)
+        offsets.append(dict(host=h, angle=angle, beam=beam, regular=row["regular"], model=k,
+                            offset=d.mean(), speed_rms=rms(d), shape_rms=rms(shape),
+                            delta_beta=slope(v[k])-slope(v["gas"])))
+save("speeds", offsets)
+accepted = {key:v for key,v in tracks.items() if int(lookup[key]["regular"])}
+speed_summary = []
+for beam in (1,2):
+    for h in sorted({key[0] for key in accepted if key[2]==beam}):
+        for k in keys[1:]:
+            views = [t for t in offsets if t["host"]==h and t["beam"]==beam and t["model"]==k and int(t["regular"])]
+            speed_summary.append(dict(beam=beam,host=h,model=k,views=len(views),**{
+                col:np.median([t[col] for t in views]) for col in ("offset","speed_rms","shape_rms","delta_beta")}))
+save("speed_summary", speed_summary)
+counts = []
+for n in (512,256,384):
+    for pool in ("all","core"):
+        for count in (1,2):
+            rr = [t for t in subset(summary,n,pool) if t["excluded"]==count]
+            counts.append(dict(n=n,pool=pool,excluded=count,trials=len(rr),**{
+                "hybrid_beats_"+k:sum(t["hybrid"]<t[k] for t in rr) for k in models[1:]}))
+save("sensitivity",counts)
+
 fine = subset(results, 512, "all")
 deletes = subset(summary, 512, "all")
 f = {t["host"]: t for t in fine}
@@ -148,7 +189,7 @@ plt.rcParams.update({"font.size":10, "legend.fontsize":10, "axes.spines.top":Tru
                      "pdf.fonttype":42, "xtick.direction":"in", "ytick.direction":"in"})
 fig, (a,b) = plt.subplots(1, 2, figsize=(8.2, 5.65), sharey=True, gridspec_kw={"wspace":0})
 y = np.arange(8)
-for ax, title in zip((a,b), ("(a)  Circular speed in each galaxy", "(b)  Error after excluding each galaxy")):
+for ax, title in zip((a,b), ("(a)  Slope in each galaxy", "(b)  Error after excluding each galaxy")):
     ax.set_ylim(7.65, -3.65)
     ax.text(.045, .955, title, weight="bold", transform=ax.transAxes)
     ax.set_yticks(y, all_hosts)
@@ -167,10 +208,39 @@ for k, delta in zip(predictions, (-.19, 0, .19)):
 a.legend(loc="upper left", bbox_to_anchor=(.015,.925), frameon=False)
 b.legend(loc="upper left", bbox_to_anchor=(.015,.925), frameon=False)
 a.set_xlim(-.11,.62)
+a.set_xticks(np.arange(-.1,.55,.1))
 b.set_xlim(0.,.239)
 a.set_xlabel(r"$\beta = d\log V_{\rm c}/d\log R$")
 b.set_xlabel(r"RMS error in $\beta$")
 fig.subplots_adjust(left=.089, right=.975, top=.976, bottom=.11)
 fig.savefig("slopes.pdf")
 fig.savefig("slopes.png", dpi=145)
+
+# Unscaled velocities. Preserve all azimuths and use their median only
+# to draw lines. The gas band is the full range, not a confidence interval.
+chosen = sorted({h for h,angle,beam in accepted if beam == 2})
+assert len(chosen)==3
+fig, axes = plt.subplots(1,3,figsize=(9,4.3),sharey=True,gridspec_kw={"wspace":0})
+lines = {"gas":("#202020","-","Gas"),"total":("#767676","--","FIRE-2 circular"),
+         "hybrid":("#0072B2","-","Baryons + other haloes"),
+         "mean_total":("#00865b",":","Mean total field"),"Q":("#c34304","-.","QUMOND")}
+for ax, h in zip(axes,chosen):
+    vv = [v for (host,angle,beam),v in accepted.items() if host==h and beam==2]
+    for k,(color,ls,label) in lines.items():
+        values = np.stack([v[k] for v in vv])
+        ax.plot(radii,np.median(values,axis=0),color=color,ls=ls,lw=1.9,
+                marker="o" if k=="gas" else None,ms=3.4,label=label)
+        if k=="gas" and len(vv)>1:
+            ax.fill_between(radii,values.min(axis=0),values.max(axis=0),color=color,alpha=.15,lw=0)
+    ax.text(.06,.92,f"{h}   ({len(vv)} "+("views)" if len(vv)>1 else "view)"),transform=ax.transAxes)
+    ax.set_xlim(7.08,9.92)
+    ax.set_xticks([7.5,8.,8.5,9.,9.5])
+    ax.tick_params(top=True,right=True)
+    ax.set_xlabel(r"$R$ (kpc)")
+axes[0].set_ylabel(r"$V$ (km s$^{-1}$)")
+axes[0].set_ylim(39,134)
+axes[0].legend(loc="upper left",bbox_to_anchor=(.006,.88),frameon=False,handlelength=1.6)
+fig.subplots_adjust(left=.089,right=.984,top=.974,bottom=.14)
+fig.savefig("projected.pdf")
+fig.savefig("projected.png",dpi=140)
 print("FIRE_DONOR_TEST_VERIFIED")
