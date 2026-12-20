@@ -14,7 +14,7 @@ for label in ('AMR','hydro','poisson'):
     assert f'HDF5 {label} restore done.' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
 assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'], ['continue','--native-cloud'],
-                       ['z49'], ['z49','--native-cloud'], ['continue','--newtonian'], ['--native-p3'])
+                       ['z49'], ['z49','--native-cloud'], ['continue','--newtonian'], ['--native-p3'], ['continue','--native-p3'])
 newton = '--newtonian' in sys.argv[1:]
 z49 = 'z49' in sys.argv[1:]
 continuation = z49 or 'continue' in sys.argv[1:]
@@ -131,8 +131,8 @@ if deep:
     np.testing.assert_array_equal(before[:,:5],heat[:,:5])
     idle=heat[:,3]>14
     np.testing.assert_allclose(before[idle,5:],heat[idle,5:],rtol=1e-12,atol=0)
-    np.testing.assert_array_equal(inv[:,22],resume['leaves'])
-    np.testing.assert_allclose(inv[-2,1],.011699877790578905,rtol=1e-11,atol=0)
+    np.testing.assert_array_equal(inv[:,22],parent['checkpoint']['leaves'] if continuation else resume['leaves'])
+    np.testing.assert_allclose(inv[-2,1],.01387312356273937 if continuation else .011699877790578905,rtol=1e-11,atol=0)
     np.testing.assert_allclose(end[:,3],.0425,atol=1e-12,rtol=0)
 if continuation:
     np.testing.assert_allclose(inv[0,1],parent['epochs'][-1],rtol=1e-12,atol=0)

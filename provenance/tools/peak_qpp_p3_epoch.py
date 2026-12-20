@@ -34,12 +34,12 @@ def source(values, branch, ref):
                 restart_policy=values[common:].tolist())
 
 
-def check(branch, segment=False):
+def check(branch, segment=False, later=False):
     assert branch in ("q", "l")
     summary = read("summary")
     ref = read("reference")
-    num = "00002" if segment else "00001"
-    target = .011699877790578905 if segment else ref[branch]["epoch"]
+    num = "00003" if later else "00002" if segment else "00001"
+    target = .01387312356273937 if later else .011699877790578905 if segment else ref[branch]["epoch"]
     with h5py.File(f"output_{num}/data_{num}.h5") as f:
         h = f["header"].attrs
         assert h["nlevelmax"].item() == h["rar_early_gas_level"].item() == 22
@@ -57,7 +57,7 @@ def check(branch, segment=False):
             for first in range(0, p["birth_time"].size, 500000):
                 assert not np.any(p["birth_time"][first:first+500000])
         if branch == "q":
-            assert step == summary["checkpoint_step"] == (160 if segment else 8)
+            assert step == summary["checkpoint_step"] == (320 if later else 160 if segment else 8)
             assert h["qumond_source_mode"].item() == 127
             for kind in ("particle", "sink"):
                 assert h[f"qumond_{kind}_cloud_width"].item() == 2.**-21
@@ -76,5 +76,5 @@ def check(branch, segment=False):
 
 
 if __name__ == "__main__":
-    assert sys.argv[2:] in ([], ["160"])
-    print(json.dumps(check(sys.argv[1], len(sys.argv)==3), indent=2, allow_nan=False))
+    assert sys.argv[2:] in ([], ["160"], ["320"])
+    print(json.dumps(check(sys.argv[1], len(sys.argv)==3, sys.argv[2:]==["320"]), indent=2, allow_nan=False))

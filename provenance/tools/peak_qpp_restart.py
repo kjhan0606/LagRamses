@@ -8,10 +8,11 @@ import sys
 import h5py
 import numpy as np
 
-segment = sys.argv[1] == "p3-160"
+later = sys.argv[1] == "p3-320"
+segment = later or sys.argv[1] == "p3-160"
 deep = segment or sys.argv[1] == "p3"
 parent = json.loads(Path("parent.json" if deep else "../parent.json").read_text())
-start = {"continuous": 9, "split": 10, "p3": 9, "p3-160": 9}[sys.argv[1]]
+start = parent["steps"] if later else {"continuous": 9, "split": 10, "p3": 9, "p3-160": 9}[sys.argv[1]]
 stop = 10 if deep else 11
 cap = 22 if deep else 15
 expected = {9: parent["epochs"][-1], 10: .010080, 11: .010084}
@@ -26,7 +27,7 @@ assert re.findall(r"RAR restored initial particle level\s+(\d+)", log) == ["14"]
 assert "RAR_QUMOND_PUBLICATION_V1" not in log
 if deep:
     assert re.search(r"RAR_EARLY_GAS_REFINE up to level\s+22\b", log)
-    assert re.search(r"RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1\s+8\s+9\b", log)
+    assert re.search(rf"RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1\s+8\s+{start}\b", log)
     assert parent["steps"] == start
 else:
     assert "RAR_EARLY_GAS_REFINE" not in log
@@ -35,9 +36,14 @@ phases = ["before_agn", "after_agn", "before_stellar_transport", "after_stellar_
 parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+", log)
 if segment:
     stop = start + len(parts[1::2])//6
-    assert start+1 < stop <= 200
-    expected[stop] = .011699877790578905
-    probe = json.loads(Path("resume.json").read_text())["epochs"]["10"]
+    assert start+1 < stop <= (440 if later else 200)
+    expected[stop] = .01387312356273937 if later else .011699877790578905
+    if later:
+        assert 10 < start <= 200
+        expected[start] = .011699877790578905
+        assert math.isclose(parent["epochs"][-1],expected[start],rel_tol=1.e-10)
+    else:
+        probe = json.loads(Path("resume.json").read_text())["epochs"]["10"]
 assert parts[1::2] == phases * (stop-start) + phases[:2], parts[1::2]
 gas_errors = []
 epochs = {}
@@ -53,7 +59,7 @@ for i, block in enumerate(parts[2::2]):
     if i%6==0:
         if segment and step>start:
             assert epochs[step-1]["a"] < r[1] < epochs[step-1]["a"]*1.001
-            if step==start+1:
+            if step==start+1 and not later:
                 np.testing.assert_allclose([r[1],r[3],r[20]], [probe["a"],probe["gas"],probe["tagged"]],rtol=1e-8,atol=0)
             if step==stop:
                 assert math.isclose(r[1],expected[step],rel_tol=1e-10)
@@ -69,7 +75,10 @@ restored = [float(x) for x in log.split("RAR_BIRTH_TRACER_RESTORED_V1")[1].split
 for step, record in epochs.items():
     if deep and step != start and not (segment and step==stop):
         continue
-    num = "00002" if segment and step==stop else f"{step-8:05d}"
+    if later:
+        num = "00002" if step == start else "00003"
+    else:
+        num = "00002" if segment and step==stop else f"{step-8:05d}"
     path = Path("output_"+num)/f"data_{num}.h5"
     assert (path.parent/"COMPLETE").read_text().strip()==num
     assert path.is_symlink() == (step==start)

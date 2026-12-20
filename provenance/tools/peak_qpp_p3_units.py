@@ -17,7 +17,8 @@ def number(v):
 branch = sys.argv[1]
 assert branch in ("l","q")
 parent = json.loads(Path("parent.json").read_text())
-segment = sys.argv[2:]==["160"]
+later = sys.argv[2:]==["320"]
+segment = later or sys.argv[2:]==["160"]
 assert segment or not sys.argv[2:]
 if segment:
     data = json.loads(Path("summary.json").read_text())["checkpoint"]
@@ -26,9 +27,9 @@ elif branch == "l":
 else:
     data = parent["checkpoint"]
 cfg = fields("effective.nml")
-meta = fields("output_00002/info_00002.txt" if segment else "output_00001/info_00001.txt")
+meta = fields("output_00003/info_00003.txt" if later else "output_00002/info_00002.txt" if segment else "output_00001/info_00001.txt")
 a,h,ob,om,dens,length,time = [number(meta[k]) for k in ("aexp","H0","omega_b","omega_m","unit_d","unit_l","unit_t")]
-assert math.isclose(a, .011699877790578905 if segment else .01007596192292711, rel_tol=1.e-11)
+assert math.isclose(a, .01387312356273937 if later else .011699877790578905 if segment else .01007596192292711, rel_tol=1.e-11)
 for key,value in (("omega_b",ob),("omega_m",om),("h0",h)):
     assert math.isclose(number(cfg[key]),value,rel_tol=1.e-6)
 # Use the constants from patch/cuRamses/{cooling_module,units}.f90.
