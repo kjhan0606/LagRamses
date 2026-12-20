@@ -1,0 +1,16 @@
+{
+  "split_before": 280,
+  "reconstructed_centres": 18,
+  "without_history": 0,
+  "restored": 322,
+  "symmetric_difference": 0,
+  "rejected": [
+    "wrong_epoch",
+    "truncated",
+    "duplicate",
+    "outside",
+    "extra",
+    "overflow"
+  ],
+  "scope": "Local flag replay only, no HDF5 restart."
+}
