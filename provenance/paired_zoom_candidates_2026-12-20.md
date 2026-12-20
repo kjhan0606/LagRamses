@@ -2353,3 +2353,54 @@ before comparing gas velocities and accelerations on common
 comoving segments. It requests one CPU, 40 GiB and one hour.
 It writes only the compact measurements. Cell counts can differ
 from the previous comparison if the later mesh changes.
+
+## Projected motion in the prescribed DDO 154 disc
+
+[Grammar 1793825](results/peak_ddo154_los_1793825/report.txt) used
+cfcdfc11. The calculation starts a pressureless disc on the circular
+orbits of the azimuthally averaged isolated QUMOND field. At zero
+time the external field switches on and stays fixed. We compare the
+symmetric pair with a single companion. A common radial force brings
+the Newtonian control to the same initial circular speed. This
+idealisation tests whether the angular signal survives projection.
+It does not describe the actual surroundings or orbital history of
+DDO 154.
+
+Let u and v denote the Eulerian changes in radial and tangential
+velocity. Write Ω = V/R and S = Ω + dV/dR for the common rotation
+curve. For each Fourier order m and physical acceleration difference
+f (minus the corresponding potential gradient), the linear equations
+at fixed R are
+
+    (∂t + imΩ) u =  2Ω v + f_R
+    (∂t + imΩ) v = −S u + f_φ .
+
+Both perturbations vanish initially. The solution integrates the
+forcing over a finite time with κ² = 2ΩS. Direct integration of
+synthetic modes, including κ = 2Ω, agreed to 1.0 × 10⁻¹² km/s.
+For a line of nodes at angle α to the companion, we measure
+u sin(φ−α) + v cos(φ−α). This is the line-of-sight velocity
+difference divided by sin(i) for a nonzero inclination i. The third
+harmonic comes from orders two and four. A uniform acceleration
+drops out at this order. A fit for systemic velocity, circular speed
+and radial flow cannot absorb this harmonic with complete, uniform
+ring sampling and known geometry. We checked the projection against
+direct least-squares fits.
+
+| Time (Myr) | Minimum at 7.639 kpc | Maximum at 7.639 kpc | Largest change from 125 to 62.5 pc |
+|---|---:|---:|---:|
+| 10 | 0.0030 | 0.0321 | 0.00013 |
+| 25 | 0.0079 | 0.0792 | 0.00030 |
+| 50 | 0.0182 | 0.1508 | 0.00051 |
+| 100 | 0.0512 | 0.2521 | 0.00128 |
+
+The entries are third-harmonic amplitudes in km/s after dividing by
+sin(i). The extrema span viewing directions on the 62.5 pc mesh.
+The last column also checks the rms over directions at all radii.
+At 100 Myr, changing the slope estimate from the derivative of a
+shape-preserving cubic to finite differences changed the projected
+statistics by up to 0.0084 km/s. The Newtonian linear control gave
+less than 3 × 10⁻⁹ km/s on this mesh. The two arrangements have
+identical even Newtonian forces in polar coordinates by symmetry.
+Neither this cancellation nor the fitted first harmonic constrains
+how a live halo, pressure or an asymmetric gas distribution responds.
