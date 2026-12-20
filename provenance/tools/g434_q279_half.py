@@ -13,16 +13,18 @@ failure = json.loads(Path('failure.json').read_text())
 result = json.loads(Path('summary.json').read_text())
 log = Path('rank_0.log').read_text()
 start = ref['final_coarse_step']
-assert start == 276 and result['final_coarse_step'] == 284
-assert result['completed_steps'] == 8
+mode = sys.argv[1] if len(sys.argv)>1 else 'half'
+steps, cap = {'minmod': (4,.085), 'half': (8,.0425)}[mode]
+assert start == 276 and result['final_coarse_step'] == start+steps
+assert result['completed_steps'] == steps
 clock, = records(log, 'RAR_QUMOND_RESTART_CLOCK_V1', 3)
 close(clock, [start, ref['final_time'], ref['proper_time']])
 assert 'RAR_QUMOND_FFT_PRECOND_V1' in log and 'AGN checkpoint ledger restored' in log
 assert set(re.findall(r'RAR_COMPOSITE_MODEL_V1\s+([TF])', log)) == {'T'}
-close(result['timesteps'], [.0425]*8)
+close(result['timesteps'], [cap]*steps)
 ends = records(log, 'RAR_QUMOND_EVOLVE_END_V1', 5)
-close(ends[5, 2], failure['failed_start'])
-close(ends[7, 2], failure['failed_end'])
+close(ends[3*steps//4-1, 2], failure['failed_start'])
+close(ends[-1, 2], failure['failed_end'])
 for rank in range(16):
     text = Path(f'rank_{rank}.log').read_text()
     gen = re.findall(r'RAR_QUMOND_SOURCE_GENERATION_V1\s+(\d+)\s+(\S+)\s+(\d+)', text)
@@ -36,9 +38,9 @@ assert before[0, 24] == ref['stars'] and before[0, 32] == ref['sinks']
 close(before[0, [3, 25, 28]], [ref['gas_mass'], ref['star_mass'], ref['sink_mass']], rtol=1e-9)
 close(before[0, 20], ref['tracer'], rtol=1e-9)
 for ledger in (before, after):
-    close(ledger[:, [3, 25, 28]].sum(axis=1), np.full(8, ref['gas_mass']), rtol=1e-9)
+    close(ledger[:, [3, 25, 28]].sum(axis=1), np.full(steps, ref['gas_mass']), rtol=1e-9)
 assert after[-1, 24] == result['stars'] and after[-1, 32] == result['sinks']
-levels = {i: {} for i in range(start, start+8)}
+levels = {i: {} for i in range(start, start+steps)}
 for line in log.splitlines():
     if '[RAR_COOLING_LEVEL]' not in line:
         continue
@@ -51,6 +53,6 @@ for line in log.splitlines():
     levels[step][lev] = row
 for i, rows in levels.items():
     assert sum(v['leaf_updates'] for v in rows.values()) == before[i-start, 21]
-write('recovery.json', dict(status='short_test_only', endpoint=result['final_time'],
+write('recovery.json', dict(mode=mode, status='short_test_only', endpoint=result['final_time'],
       failed_interval=[failure['failed_start'], failure['failed_end']], cooling=levels,
       limits='No saved endpoint. This comparison cannot certify convergence or determine the cause of the original failure.'))

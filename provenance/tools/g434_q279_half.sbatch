@@ -21,12 +21,22 @@ receipt=$base/analysis/g434_q279_audit_1794323
 py=/home/kjhan/miniconda3/bin/python
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_q279_half.sbatch")
 root=${2:?preaudited directory}
-[[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_half_[A-Za-z0-9]{8}$ ]]
+mode=${3:-half}
+case "$mode" in
+  half)
+    steps=8 cap=0.0425 slope=2
+    digest=57b76746356f94055a3f9b9bf0ba6f35698dae32bab60e162a5631f5cbae02d3 ;;
+  minmod)
+    steps=4 cap=0.085 slope=1
+    digest=69573b8398808eafb2ff0189cbc0d987934b553a51a8f05844210b19215397a4 ;;
+  *) exit 2 ;;
+esac
+[[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_${mode}_[A-Za-z0-9]{8}$ ]]
 test "$(realpath "$root")" = "$root"
 cd "$root"
 mkdir .claimed
 trap 'touch FAILED' ERR
-echo "57b76746356f94055a3f9b9bf0ba6f35698dae32bab60e162a5631f5cbae02d3  effective.nml" | sha256sum --strict --status -c -
+echo "$digest  effective.nml" | sha256sum --strict --status -c -
 echo "$SLURM_JOB_ID" >job_id
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
@@ -64,8 +74,8 @@ for lvl in 8 9 10 11 12; do
 done
 cp "$ref/ramses_final3d" .
 cmp ramses_final3d "$ref/ramses_final3d"
-nstep=284
-for key in "nstepmax=$nstep" "nrestart=$((10#$index))" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+nstep=$((276+steps))
+for key in "slope_type=$slope" "nstepmax=$nstep" "nrestart=$((10#$index))" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
         cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. sink_AGN=.true. agn=.true. create_sinks=.true. \
         use_mond=.true. use_fftw=.true. nsubcycle=6*1 levelmin=8 levelmax=13 abort_on_mg_nonconvergence=.true. \
         pressure_fix=.false. cooling=.true. metal=.true. haardt_madau=.true. eps_star=0.01 rt=.false. dust_mass_enabled=.false.;do
@@ -86,7 +96,7 @@ while IFS= read -r key;do unset "$key";done < <(compgen -e RAR_ || true)
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_GLOBAL_INVENTORY=1
-export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_COOLING_FRW_INTEGRAL=1
+export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT="$cap" RAR_COOLING_FRW_INTEGRAL=1
 export RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.000244140625
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
@@ -105,8 +115,8 @@ test "$(awk '{print $2}' placement.txt|sort -u|wc -l)" -eq "$SLURM_JOB_NUM_NODES
 git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
 if grep -Eiq 'ERROR:|FATAL:|NaN/Inf detected|failed to converge|did not converge|composite .*failed|nonpositive raw|neg(_cells)?= *[1-9]' rank_*.log;then exit 1;fi
 env -u LD_LIBRARY_PATH PYTHONPATH="$root/tests" "$py" -Bs provenance/tools/qumond_g434_sources.py audit rank_0.log \
-    --adaptive --expected-steps 8 --timestep-cap 0.0425 --resume-from reference.json > summary.json
-env -u LD_LIBRARY_PATH "$py" -IsB verify.py
+    --adaptive --expected-steps "$steps" --timestep-cap "$cap" --resume-from reference.json > summary.json
+env -u LD_LIBRARY_PATH "$py" -IsB verify.py "$mode"
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 summary.json recovery.json launcher.log placement.txt rank_*.log > artifacts.sha256
-echo G434_Q279_HALF_DIAGNOSTIC_ONLY > COMPLETE
+echo "G434_Q279_${mode^^}_DIAGNOSTIC_ONLY" > COMPLETE
