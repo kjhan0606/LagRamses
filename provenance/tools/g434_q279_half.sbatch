@@ -22,6 +22,8 @@ py=/home/kjhan/miniconda3/bin/python
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_q279_half.sbatch")
 root=${2:?preaudited directory}
 mode=${3:-half}
+variant=${4:-original}
+[[ $variant == original || ( $variant == guess && $mode == expansion ) ]]
 case "$mode" in
   half)
     steps=8 cap=0.0425 slope=2
@@ -114,7 +116,26 @@ if [[ $mode == patch || $mode == patchmc || $mode == expansion ]];then
         (cd "$census";grep -Fxq EXPANSION_READER_CONTROL_VERIFIED COMPLETE
          sha256sum --strict --status -c artifacts.sha256)
         cmp "$census/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_exp_read_1796111/artifacts.sha256")
-        cmp "$census/audit.py" patch.py
+        # The census predates the independent check of every AMR level.
+        audited=$base/analysis/g434_patch_audit_1797421
+        cmp "$audited/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_patch_audit_1797421/artifacts.sha256")
+        (cd "$audited";grep -Fxq 'G434_POST_REGRID_AUDIT_VERIFIED expansion 1796115' COMPLETE
+         sha256sum --strict --status -c artifacts.sha256 sources.sha256 inputs.sha256)
+        cmp "$audited/audit.py" patch.py
+        cmp "$audited/centers_276.csv" "$census/centers_276.csv"
+        extras+=("$audited/artifacts.sha256")
+        if [[ $variant == guess ]];then
+            candidate=$base/builds/g434_guess_1797569
+            (cd "$candidate"
+             grep -Fxq G434_GUESS_LINK_FIXTURE_VERIFIED COMPLETE
+             echo 'f0c9f76eda385f3e63113e643d714a843f0914fccbb79ec5a179cb943faf3cbe  artifacts.sha256'|sha256sum --strict --status -c -
+             sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+            cmp "$candidate/reference" "$executable"
+            cmp "$audited/effective.nml" effective.nml
+            executable=$candidate/ramses_final3d
+            printf '%s\n' 'RAR_QUMOND_REGRID_GUESS=1' >gravity.env
+            extras+=(gravity.env "$candidate/artifacts.sha256")
+        fi
         cmp "$census/verify.py" verify.py
         cp "$census/centers_276.csv" .
         baseline=$base/runs/g434_q279_minmod_SlWRncMP
@@ -185,6 +206,7 @@ export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.000244140625 RAR_NATIVE_SINK_CLOUD_WIDT
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 export RAR_COOLING_LEVEL_SUMMARY=1
+if [[ $variant == guess ]];then export RAR_QUMOND_REGRID_GUESS=1;fi
 srun --mpi=pmi2 --ntasks=16 --cpu-bind=cores --output='rank_%t.log' --error='rank_%t.log' \
     bash -c 'printf "MPI rank %s on %s\n" "$SLURM_PROCID" "$(hostname -s)"; exec "$@"' _ \
     ./ramses_final3d effective.nml </dev/null > launcher.log 2>&1
@@ -205,6 +227,9 @@ products=()
 if [[ $mode == patch || $mode == patchmc || $mode == expansion ]];then
     env -u LD_LIBRARY_PATH "$py" -IsB patch.py "$mode"
     products=(patch.json)
+    if [[ $variant == guess ]];then
+        awk '/RAR_QUMOND_REGRID_GUESS_V1/{if ($2!=276+n)exit 1;n++}END{if(n!=8)exit 1}' rank_0.log
+    fi
 elif [[ $mode == sonic || $mode == follow ]];then
     if [[ $mode == sonic ]];then
         grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' rank_0.log
@@ -213,4 +238,8 @@ elif [[ $mode == sonic || $mode == follow ]];then
     products=(tracked.json)
 fi
 sha256sum "${products[@]}" inputs.sha256 summary.json recovery.json launcher.log placement.txt rank_*.log > artifacts.sha256
-echo "G434_Q279_${mode^^}_DIAGNOSTIC_ONLY" > COMPLETE
+if [[ $variant == guess ]];then
+    echo G434_EXPANSION_GUESS_DIAGNOSTIC_ONLY > COMPLETE
+else
+    echo "G434_Q279_${mode^^}_DIAGNOSTIC_ONLY" > COMPLETE
+fi
