@@ -1,0 +1,7 @@
+{'method': 'rotation', 'hosts': 5, 'median': np.float64(0.6420799506439727), 'minimum': np.float64(0.03272818565556197), 'maximum': np.float64(0.8619837599503828), 'nearer_total': 3, 'low': 0, 'nonpositive': 0, 'retrograde': 0}
+{'method': 'pressure', 'hosts': 5, 'median': np.float64(0.6560885602050911), 'minimum': np.float64(0.024907304315114336), 'maximum': np.float64(0.8272321086505253), 'nearer_total': 3, 'low': 0, 'nonpositive': 0, 'retrograde': 0}
+{'method': 'steady', 'hosts': 5, 'median': np.float64(0.350948164823372), 'minimum': np.float64(0.01571791831515199), 'maximum': np.float64(0.6860319628015451), 'nearer_total': 3, 'low': 0, 'nonpositive': 1, 'retrograde': 0}
+{'method': 'short', 'hosts': 5, 'median': np.float64(0.04981350229358354), 'minimum': np.float64(0.01056586160886358), 'maximum': np.float64(0.1796091139010643), 'nearer_total': 5, 'low': 0, 'nonpositive': 0, 'retrograde': 0}
+{'method': 'wide', 'hosts': 5, 'median': np.float64(0.08299064560064506), 'minimum': np.float64(0.00973046398473875), 'maximum': np.float64(0.35165247852842607), 'nearer_total': 5, 'low': 0, 'nonpositive': 0, 'retrograde': 0}
+{'method': 'quad', 'hosts': 5, 'median': np.float64(0.0286148335063644), 'minimum': np.float64(0.011485508836278578), 'maximum': np.float64(0.186217815556658), 'nearer_total': 5, 'low': 0, 'nonpositive': 0, 'retrograde': 0}
+FIRE_CORE_RECOVERY_VERIFIED
