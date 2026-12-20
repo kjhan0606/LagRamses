@@ -75,7 +75,8 @@ def templates(base, extra, footprint, window, previous, *, scenarios=("flat", "s
                     bank.append((filters, projected))
                 else:
                     for scenario in scenarios:
-                        background = sense*inject(xy, q, scenario)
+                        args = scenario if isinstance(scenario, tuple) else (scenario,)
+                        background = sense*inject(xy, q, *args)
                         for model in LABELS:
                             spec = profiles(w, background+sky[model], BAND)
                             injections[name, sense, scenario, model] = spec

@@ -1,0 +1,61 @@
+snr fit scenario truth newton qumond abstain fail new_null_errors lost_null_errors
+20 first flat newton 467 86 983 0 - -
+20 first flat qumond 24 782 730 0 - -
+20 first flat null 48 28 1460 0 0 0
+20 first rising newton 472 80 984 0 - -
+20 first rising qumond 33 726 777 0 - -
+20 first rising null 43 38 1455 0 50 45
+20 first flat_stream newton 455 67 1014 0 - -
+20 first flat_stream qumond 74 612 850 0 - -
+20 first flat_stream null 98 41 1397 0 101 38
+20 first stream newton 445 67 1024 0 - -
+20 first stream qumond 76 568 892 0 - -
+20 first stream null 105 45 1386 0 122 48
+20 first_third flat newton 24 66 1446 0 - -
+20 first_third flat qumond 27 112 1397 0 - -
+20 first_third flat null 26 60 1450 0 0 0
+20 first_third rising newton 27 72 1437 0 - -
+20 first_third rising qumond 30 90 1416 0 - -
+20 first_third rising null 25 67 1444 0 45 39
+20 first_third flat_stream newton 20 67 1449 0 - -
+20 first_third flat_stream qumond 32 105 1399 0 - -
+20 first_third flat_stream null 23 61 1452 0 32 34
+20 first_third stream newton 25 63 1448 0 - -
+20 first_third stream qumond 32 96 1408 0 - -
+20 first_third stream null 18 65 1453 0 39 42
+50 first flat newton 1178 75 283 0 - -
+50 first flat qumond 105 1185 246 0 - -
+50 first flat null 54 3 1479 0 0 0
+   hi_geometry 0 0 512 0
+   inner_hi 22 3 487 0
+   infrared_geometry 32 0 480 0
+50 first rising newton 1119 63 354 0 - -
+50 first rising qumond 113 1144 279 0 - -
+50 first rising null 100 6 1430 0 77 28
+   hi_geometry 0 0 512 0
+   inner_hi 50 6 456 0
+   infrared_geometry 50 0 462 0
+50 first flat_stream newton 1118 47 371 0 - -
+50 first flat_stream qumond 404 897 235 0 - -
+50 first flat_stream null 153 16 1367 0 141 29
+   hi_geometry 10 0 502 0
+   inner_hi 104 14 394 0
+   infrared_geometry 39 2 471 0
+50 first stream newton 1020 64 452 0 - -
+50 first stream qumond 386 862 288 0 - -
+50 first stream null 204 32 1300 0 207 28
+   hi_geometry 11 0 501 0
+   inner_hi 115 28 369 0
+   infrared_geometry 78 4 430 0
+50 first_third flat newton 32 102 1402 0 - -
+50 first_third flat qumond 19 240 1277 0 - -
+50 first_third flat null 34 42 1460 0 0 0
+50 first_third rising newton 35 142 1359 0 - -
+50 first_third rising qumond 28 215 1293 0 - -
+50 first_third rising null 28 54 1454 0 50 44
+50 first_third flat_stream newton 38 105 1393 0 - -
+50 first_third flat_stream qumond 22 233 1281 0 - -
+50 first_third flat_stream null 29 54 1453 0 39 32
+50 first_third stream newton 29 121 1386 0 - -
+50 first_third stream qumond 31 232 1273 0 - -
+50 first_third stream null 25 44 1467 0 45 52

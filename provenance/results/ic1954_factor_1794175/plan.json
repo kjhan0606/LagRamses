@@ -1,0 +1,46 @@
+{
+  "seed": 19542027,
+  "channels_kms": [
+    -256,
+    256,
+    4
+  ],
+  "spectra_per_cell": 128,
+  "snr": [
+    20,
+    50
+  ],
+  "sources": [
+    "hi_geometry",
+    "inner_hi",
+    "infrared_geometry"
+  ],
+  "injection_grid": 256,
+  "fit_grid": 512,
+  "duration_myr": 25,
+  "origin": "survey",
+  "senses": [
+    -1,
+    1
+  ],
+  "truth": [
+    "newton",
+    "qumond",
+    "null"
+  ],
+  "fits": [
+    "first",
+    "first_third"
+  ],
+  "scenarios": [
+    "flat",
+    "rising",
+    "flat_stream",
+    "stream"
+  ],
+  "calibration": "95th percentile (higher) of positive best-model margin, pooled flat nulls, separately for footprint, S/N and fit",
+  "rule": "Minimum equal-weight rms over orientations, centres and senses. Accept only above the calibrated margin against both alternatives.",
+  "units": "sky km/s",
+  "scope": "Synthetic spectra with normalized beam weights. Newtonian baryons plus a centred spherical halo share the same prescribed circular background with QUMOND. No measured kinematics.",
+  "noise": "matched across scenarios at fixed flat null scale"
+}
