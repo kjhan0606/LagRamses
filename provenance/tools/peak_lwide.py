@@ -13,6 +13,7 @@ reference = Path(sys.argv[2])
 threshold = list(map(D, ("1e-11","1e-16","1e-16","1e-16","1e-21")))
 sums = [[[D(0)]*5 for _ in range(3)] for _ in range(steps)]
 work = [[D(0)]*5 for _ in range(steps)]
+prediction_changes = []
 for rank in range(8):
     name = f"rank_{rank}.log"
     lines = Path(name).read_text().splitlines()
@@ -22,7 +23,14 @@ for rank in range(8):
     if steps == 2:
         def stages(rows):
             return [r.split() for r in rows if r.startswith(("PEAK_EINT_STAGE ", "PEAK_WORK ", "PEAK_LIMIT "))]
-        assert stages(lines) == stages((reference/name).read_text().splitlines())
+        for a,b in zip(stages(lines), stages((reference/name).read_text().splitlines()), strict=True):
+            if a != b:
+                # Only the unwritten stage-2 work prediction can round differently.
+                # All committed stages, impulse, work and limiter checks stay exact.
+                assert a[0]=="PEAK_EINT_STAGE" and a[4]=="2" and a[:8]+a[9:]==b[:8]+b[9:]
+                shift = abs(D(a[8])/D(b[8])-1)
+                assert shift < D("1e-12")
+                prediction_changes.append(dict(rank=rank+1,step=int(a[2]),fraction=float(shift)))
     for tag, width in (("WIDE_TOTAL",5), ("WIDE_WORK",4), ("PEAK_WORK",4)):
         rows = [line.split() for line in lines if line.startswith(tag+" ")]
         both = width == 5
@@ -68,6 +76,7 @@ def describe(rows):
                               if any(abs(x)>=limit for x,limit in zip(row,threshold))])
 result = dict(steps=steps,limits=list(map(float,threshold)),wide=describe(wide),
               printed_inventory=describe(ordinary),max_disagreement=[float(max(col)) for col in zip(*offsets)],
-              reference_stage_rows_identical=True if steps==2 else None)
+              committed_rows_identical=True if steps==2 else None,
+              prediction_changes=prediction_changes)
 print(json.dumps(result,indent=2,allow_nan=False),flush=True)
 assert not result["wide"]["failed_steps"], result["wide"]

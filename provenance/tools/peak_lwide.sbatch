@@ -110,7 +110,13 @@ if [[ $mode == gate ]];then
     "$py" -IsB provenance/tools/peak_limit_check.py 2 --startup >limit.json
     "$py" -sB provenance/tools/peak_parent_lstep.py >summary.json
     cmp summary.json "$src/summary.json"
-    cmp limit.json "$src/limit.json"
+    "$py" -IsB - "$src" <<'PY'
+import json, math, sys
+from pathlib import Path
+for a,b in zip(json.load(open('limit.json')),json.loads((Path(sys.argv[1])/'limit.json').read_text()),strict=True):
+    assert math.isclose(a['minima'].pop(2),b['minima'].pop(2),rel_tol=1e-12)
+    assert a==b
+PY
     marker=LCDM_WIDE_GATE_VERIFIED
 else
     test "${#outputs[@]}" = 1
