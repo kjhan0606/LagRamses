@@ -1,0 +1,1 @@
+Read only the 512-window tables. Zero snapshots or backups.

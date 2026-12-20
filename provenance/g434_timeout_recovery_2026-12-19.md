@@ -488,3 +488,72 @@ six fundamental Fourier coefficients of each scalar field before
 computing the window averages. The derivative of the mass flux here
 uses the step 72 snapshot. Recovering the integrated flux of the
 hydrodynamic solver would require the interface fluxes at every step.
+
+[Grammar 1793004](results/g434_response_1793004/response.json) recovered
+the measured fractional changes for both histories in all 512 windows.
+The 256³ projection at step 72 gave the following averages in the
+target window. Rates refer to the cosmic mean mass of a window.
+
+| Quantity | QUMOND | Newtonian gas |
+|---|---:|---:|
+| Gas density contrast | −0.000768 | −0.000438 |
+| Rate of change from mass flux (Myr⁻¹) | −6.842 × 10⁻⁵ | −5.383 × 10⁻⁶ |
+| Gravitational convergence (Myr⁻²) | −7.674 × 10⁻⁶ | −1.010 × 10⁻⁷ |
+
+Both runs show gravitational divergence and net outflow in the
+underdensity. Gravity points towards surrounding matter. The signs
+are consistent with faster evacuation in QUMOND. The divergence
+does not imply a repulsive interaction. Holding the Newtonian gas
+map fixed and switching to QUMOND changes the convergence by
+−5.656 × 10⁻⁶ Myr⁻². Changing to the evolved QUMOND density under
+QUMOND contributes another −1.917 × 10⁻⁶ Myr⁻². Reversing the order
+gives −7.618 × 10⁻⁸ Myr⁻² for the density term and −7.496 × 10⁻⁶
+Myr⁻² for the gravity term. The partition depends on the reference
+density. Both paths give the same total, −7.573 × 10⁻⁶ Myr⁻². On
+the 128³ grid the total is −7.544 × 10⁻⁶ Myr⁻².
+
+Of 511 translated windows, 509 avoid the original region. Within
+these 509 the sign of the difference in convergence agrees with
+the sign of the later difference in gas accumulation in 505 cases.
+The difference in mass flux already gives 502 agreements. Removing
+the mean and the fundamental modes gives 503 and 497, respectively.
+The raw counts alone say little about the additional information
+in the gravitational field.
+
+### Spatial prediction check
+
+[Grammar 1793032](results/g434_blocks_1793032/report.json) used
+[ordinary least squares](tools/g434_blocks.py) on the 509 translations
+that avoid Group 434. Each fit predicts the QUMOND minus Newtonian
+difference in accumulated mass in one octant. We excluded that octant
+and a strip one lattice interval wide around it, including across
+periodic boundaries. We estimated the mean and scale of each input on
+the training windows. Each prediction uses only earlier fields from
+the two simulations and coefficients fitted outside its test region.
+
+The baseline uses the gas density contrast and the convergence of
+mass flux from each run. One extension adds the difference in
+gravitational convergence from the two evolved gas distributions.
+Another evaluates both gravity laws on the Newtonian gas map.
+The table gives pooled prediction RMSE in units of the mean gas mass
+of a window. The fold count compares the first extension with the
+baseline. Both resolutions predict exactly the same mass changes.
+
+| Grid | Modes | Gas state | Add gravity | Add gravity on fixed Newtonian gas | Octants improved by adding gravity |
+|---|---|---:|---:|---:|---:|
+| 128³ | All | 3.188 × 10⁻⁶ | 1.939 × 10⁻⁶ | 1.665 × 10⁻⁶ | 8/8 |
+| 256³ | All | 1.498 × 10⁻⁶ | 1.493 × 10⁻⁶ | 1.596 × 10⁻⁶ | 4/8 |
+| 128³ | Shorter | 3.149 × 10⁻⁶ | 1.835 × 10⁻⁶ | 1.754 × 10⁻⁶ | 8/8 |
+| 256³ | Shorter | 1.491 × 10⁻⁶ | 1.451 × 10⁻⁶ | 1.603 × 10⁻⁶ | 6/8 |
+
+On the finer mesh the baseline alone recovers 509 of 509 signs for
+all modes. Adding gravity reduces the error by 0.37% over all modes
+and 2.67% for the shorter modes. The large improvement at 128³
+depends on the mesh. The standardised design matrices have condition
+numbers as high as 7.29 × 10⁴. Individual fit coefficients therefore
+give poor evidence for a physical partition. Earlier gas flows have
+already responded to gravity. These tests cannot rule out that
+response or establish an independent predictor of the galaxy RAR.
+All windows share the same periodic realization and the same
+long-wavelength environment. Additional galaxy targets need separate
+initial conditions and checks on the signs of the initial flows.
