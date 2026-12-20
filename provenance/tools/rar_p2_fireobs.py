@@ -95,10 +95,10 @@ def controls(gas, deg, beam, bright, moment, blur):
     xyz = gas[:, :3]
     u, v = xyz@X, xyz@Y
     R = np.hypot(u, v)
-    y = xyz@(c*Y-s*normal)
+    sky_y = xyz@(c*Y-s*normal)
     w = gas[:, 3]*gas[:, 7]
     native = gas[:, 4:7]@(s*Y+c*normal)
-    ix, iy = [np.floor(x/dx+n/2).astype(int) for x in (u, y)]
+    ix, iy = [np.floor(x/dx+n/2).astype(int) for x in (u, sky_y)]
     assert min(ix.min(), iy.min()) >= 0 and max(ix.max(), iy.max()) < n
     def plane(a):
         return np.bincount(ix*n+iy, weights=w*a, minlength=n*n).reshape(n, n)
