@@ -56,7 +56,8 @@ def read_case(path, n, ref):
         if step:
             assert abs(clock[step]["end"]-clock[step]["dt"]-clock[step-1]["end"]) < 1e-11
         a = trial["aexp"][step]
-        assert pre[step][1] == post[step][1] == a
+        # List-directed inventories print 16 significant digits, level summaries 17.
+        assert pre[step][1] == post[step][1] and math.isclose(pre[step][1], a, rel_tol=1e-15)
         assert all(math.isclose(x,y,rel_tol=1.e-10,abs_tol=1.e-19)
                    for i,(x,y) in enumerate(zip(pre[step],post[step],strict=True)) if i!=7)
         # The global inventories enclose level 8 cooling only. Finer levels
