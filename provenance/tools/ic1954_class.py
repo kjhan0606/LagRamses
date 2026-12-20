@@ -34,7 +34,7 @@ def plan():
                     "circular background with QUMOND. No measured kinematics.")
 
 
-def templates(base, extra, footprint, window, previous, *, scenarios=("flat", "stream")):
+def templates(base, extra, footprint, window, previous, *, scenarios=("flat", "stream"), annotate=None):
     w, keep, ref, _ = window
     bank, injections = [], {}
     verified = 0
@@ -50,7 +50,8 @@ def templates(base, extra, footprint, window, previous, *, scenarios=("flat", "s
             xy = p["xy_arcsec"][:, keep].T
             q = geometries[name]["q"]
             check(p["rotation"], np.diag([1.,1/q]) @ axes(geometries[name]["pa_deg"]), atol=1e-12)
-            filters = regress(opposing(w @ design(xy)))
+            d = opposing(w @ design(xy))
+            filters = regress(d)
             fields = np.load(folder/"maps"/f"{origin}_{name}_{n}.npy")
             # Reuse the signed force sampler for each model minus a zero field.
             modes = {}
@@ -72,6 +73,8 @@ def templates(base, extra, footprint, window, previous, *, scenarios=("flat", "s
                 check(projected["qumond"]-projected["newton"], previous[key], atol=2.e-11, rtol=0)
                 verified += 1
                 if n == 512:
+                    if annotate is not None:
+                        annotate(origin, name, sense, xy, q, d, filters)
                     bank.append((filters, projected))
                 else:
                     for scenario in scenarios:

@@ -14,13 +14,15 @@ CH = np.arange(-180.,181.,4.)
 FAMILIES = ("global","inner","infrared")
 
 
-def inject(xy, q, scenario, phase_deg=37.):
+def inject(xy, q, scenario, phase_deg=37., twist_deg=0.):
     # This is a diagnostic injection. No line width or channel data are read.
     r = np.linalg.norm(xy, axis=1)
     t = np.arctan2(xy[:, 1], xy[:, 0])
     assert scenario in ("flat", "flat_stream", "rising", "stream")
     v = np.full_like(r, 120.) if scenario in ("flat", "flat_stream") else 120.*np.tanh(r/30.)
     if scenario in ("stream", "flat_stream"):
+        if twist_deg:
+            phase_deg = phase_deg + twist_deg*np.clip((r-72.)/64., -.5, .5)
         phase = 2*(t-np.deg2rad(phase_deg))
         u = 6.*np.sin(phase)
         v += 4.*np.cos(phase)
