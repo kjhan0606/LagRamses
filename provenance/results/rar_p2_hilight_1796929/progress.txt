@@ -1,0 +1,57 @@
+0_constant_sfr_broad WALLABY J103523-281855
+m11q 0 [0 0 0]
+m11i 0 [0 0 0]
+m11e 0 [0 0 0]
+0_broad_formed_mass WALLABY J103523-281855
+m11q 0 [0 0 0]
+m11i 0 [0 0 0]
+m11e 0 [0 0 0]
+1_constant_sfr_broad WALLABY J104016-274630
+m11q 0 [0 0 0]
+m11i 0 [0 0 0]
+m11e 0 [0 0 0]
+1_broad_formed_mass WALLABY J104016-274630
+m11q 0 [0 0 0]
+m11i 0 [0 0 0]
+m11e 0 [0 0 0]
+2_constant_sfr_broad WALLABY J123636+063715
+m11q 790 [377 200 213]
+m11i 1975 [711 347 329]
+m11e 1427 [729 356 342]
+2_broad_formed_mass WALLABY J123636+063715
+m11q 1937 [972 483 482]
+m11i 191 [90 52 49]
+m11e 4 [1 2 1]
+3_constant_sfr_broad WALLABY J124350-003344
+m11q 0 [0 0 0]
+m11i 0 [0 0 0]
+m11e 0 [0 0 0]
+3_broad_formed_mass WALLABY J124350-003344
+m11q 0 [0 0 0]
+m11i 0 [0 0 0]
+m11e 0 [0 0 0]
+4_constant_sfr_broad WALLABY J124433-021916
+m11q 828 [399 224 205]
+m11i 1298 [634 338 326]
+m11e 766 [378 191 197]
+4_broad_formed_mass WALLABY J124433-021916
+m11q 1290 [632 333 325]
+m11i 0 [0 0 0]
+m11e 0 [0 0 0]
+5_constant_sfr_broad WALLABY J124531-003203
+m11q 58 [6 7 6]
+m11i 1779 [354 161 176]
+m11e 1999 [393 177 195]
+5_broad_formed_mass WALLABY J124531-003203
+m11q 1844 [905 453 433]
+m11i 1272 [39 20 22]
+m11e 310 [41 21 26]
+6_constant_sfr_broad WALLABY J130235-113803
+m11q 0 [0 0 0]
+m11i 0 [0 0 0]
+m11e 0 [0 0 0]
+6_broad_formed_mass WALLABY J130235-113803
+m11q 0 [0 0 0]
+m11i 85 [39 22 24]
+m11e 85 [39 22 24]
+HALO_LIGHT_VERIFIED
