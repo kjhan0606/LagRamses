@@ -28,6 +28,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 echo 'FIRE-2 z=0 post-processing. No observed target velocities, new snapshots or backups. 1 GiB budget.' >policy.txt
 show tools/rar_fire_compare.py >task.py
+export MPLCONFIGDIR=$out/mpl
 show results/rar_fire_nativefield_1797021/rings.csv >pilot.csv
 show results/rar_fire_morefield_1797072/rings.csv >new.csv
 for table in projected catalog;do
@@ -37,5 +38,5 @@ sha256sum *.py pilot.csv new.csv catalog.csv projected.csv revision.txt job.sbat
 /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
 sha256sum --strict --status -c inputs.sha256
 grep -Fxq FIRE_COMPARISON_VERIFIED progress.txt
-sha256sum task.py job.sbatch revision.txt policy.txt inputs.sha256 progress.txt force_checks.csv comparisons.csv summary.csv >artifacts.sha256
+sha256sum task.py job.sbatch revision.txt policy.txt inputs.sha256 progress.txt force_checks.csv comparisons.csv summary.csv kinematics.pdf kinematics.png >artifacts.sha256
 echo FIRE_COMPARISON_VERIFIED >COMPLETE
