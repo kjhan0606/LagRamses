@@ -95,8 +95,6 @@ def I(x):
 
 
 dm, checks, ref, disc = [read(t) for t in ("dense","checks","predictions","curves")]
-diag, rows = [], []
-verify = []
 cases = sorted(set((int(t["gal"]),int(t["task"]%4),str(t["gas"])) for t in checks))
 assert len(cases)==12
 
@@ -122,89 +120,103 @@ def accelerations(k):
     with np.load(f"planes{k['task']}.npz") as z:
         key = "_".join(k[j] for j in ("light","gas","mesh"))+"_"
         return z["radii"],z[key+"g_mean"][1],z[key+"q_mean"][1]
-for gal,i,gas in cases:
-    group = checks[(checks["gal"]==gal)&(checks["task"]%4==i)&(checks["gas"]==gas)]
-    inc = float(group["inc"][0])
-    scale = (5200 if gal==47 else 3500)*np.pi/648000
-    a = np.arange(120,211,15) if gal==47 else np.arange(66,166,11)
-    image,pa,beam = surface(gal,i,gas)
-    iy,ix = np.nonzero(image>0)
-    assert image.shape==(512,512) and image.min()>=0
-    mass = image[iy,ix]
-    dx,dy = ix-255.5,iy-255.5
-    rad = np.hypot(dx,dy)*.0625/scale
-    theta = np.arctan2(dy,dx)
-    sample = [(1.,256),(.5,256),(1.,128)]
-    kernels = {pair:projected_matrix(rad,theta,mass,a,inc,pa,beam,pair[1],pair[0]) for pair in sample}
-    footprint = np.any(np.concatenate([t[1] for t in kernels.values()])>0,axis=0)
-    z = rad[footprint]
-    kernels = {key:(v[:,footprint],w[:,footprint]) for key,(v,w) in kernels.items()}
-    assert min(z)>=2 and max(z)<(302 if gal==47 else 250)
-    # Evaluate the slope on the footprint and native ring centres only.
-    x = np.r_[a,z]
-    r = x*scale
-    widths = [beam[0]/np.cos(np.deg2rad(inc))*j for j in (1.,2.)]
-    slopes = {j:slope(rad,mass,x,width,.125) for j,width in enumerate(widths,1)}
-    slope_err = [max(abs(slopes[j]-slope(rad,mass,x,width,.25))) for j,width in enumerate(widths,1)]
-    diag.append(dict(gal=gal,i=i,gas=gas,pixels=len(z),rmin=min(z),rmax=max(z),
-                     beam_major=beam[0],beam_minor=beam[1],beam_pa=beam[2],
-                     w1=widths[0],w2=widths[1],slope_test1=slope_err[0],slope_test2=slope_err[1]))
-    for t in group:
-        key = {k:t[k].item() for k in ("gal","task","inc","gas","light","ml","mesh","host")}
-        old = select(ref,key)
-        np.testing.assert_array_equal(old["angle"],a)
-        aa,bb,qq = accelerations(key)
-        assert aa[0]<=min(x) and aa[-1]>=max(x)
-        b,q = [np.interp(x,aa,g)*r*K for g in (bb,qq)]
-        tab = select(dm,{"gal":gal,"host":key["host"]})
-        assert tab["angle"][0]<=min(x) and tab["angle"][-1]>=max(x)
-        fire = np.interp(x,tab["angle"],tab["dark"])*r*K
-        c = t["fixed_core"]
-        core = G*t["mass"]*I(r/c)/I(t["aperture"]/c)/r
-        for law,v2 in (("vq",q),("fire",b+fire),("core_fixed",b+core)):
-            # For DDO 47 the two QUMOND columns correspond to the same disc.
-            if law=="vq" and key["host"]=="m11q":
-                continue
-            n = len(a)
-            np.testing.assert_allclose(np.sqrt(v2[:n]),old[law],atol=1.e-8,rtol=1.e-9)
-            circ = score(old[law],a)
-            verify.append(abs(circ-score(np.sqrt(v2[:n]),a)))
-            for mult,sig in [(1,0)]+[(m,s) for m in (1,2) for s in (6,8,10)]:
-                support = slopes[mult]*sig**2
-                total = v2+support
-                # With no physical stationary solution, bound the affected
-                # pixels by the fraction of flux and the absolute leverage.
-                invalid = total[n:]<=0
-                centers_ok = min(total[:n])>0
-                intrinsic = score(np.sqrt(total[:n]),a) if centers_ok else None
-                speed = np.zeros_like(total[n:])
-                speed[~invalid] = np.sqrt(total[n:][~invalid])
-                for (factor,nphi),(T,W) in kernels.items():
-                    mixed = T@speed
-                    bad_flux = max(W@invalid)
-                    missing_weight = max(np.abs(T)@invalid)
-                    valid = bool(centers_ok and min(mixed)>0 and missing_weight<=1.e-6 and bad_flux<=1.e-6)
-                    corrected = mixed**2-support[:n]
-                    ok = valid and min(corrected)>0
-                    rows.append(dict(**key,law=law,width=mult,sigma=sig,response=factor,azimuths=nphi,
-                        circular=circ,intrinsic=intrinsic,beam=score(mixed,a) if valid else None,
-                        corrected=score(np.sqrt(corrected),a) if ok else None,valid=int(valid),
-                        correction_ok=int(ok),bad_flux=bad_flux,missing_weight=missing_weight,
-                        bad_centers=int(np.sum(total[:n]<=0)),invalid_pixels=int(invalid.sum()),
-                        min_v2=min(total[:n])))
-assert len(verify)==512 and len(rows)==512*21
-write("contrasts",rows)
-write("response",diag)
-report = {"replay":max(verify)}
-for gal in (47,133):
-    for law in ("vq","fire","core_fixed"):
-        for tag in ("cold","supported"):
-            rec = [x for x in rows if x["gal"]==gal and x["law"]==law and x["response"]==1
-                   and x["azimuths"]==256 and (x["sigma"]==0)==(tag=="cold")]
-            stats = dict(n=len(rec),valid=sum(x["valid"] for x in rec),corrected_n=sum(x["correction_ok"] for x in rec),
-                         bad_flux=max(x["bad_flux"] for x in rec),bad_centers=sum(x["bad_centers"]>0 for x in rec))
-            for k in ("circular","intrinsic","beam","corrected"):
-                vals = [x[k] for x in rec if x[k] is not None]
-                stats[k] = [min(vals),max(vals),sum(int(a>0) for a in vals)] if vals else []
-            report[f"{gal}_{law}_{tag}"] = stats
-print(json.dumps(report,indent=2,allow_nan=False))
+
+
+def solutions(diag, verify):
+    for gal,i,gas in cases:
+        group = checks[(checks["gal"]==gal)&(checks["task"]%4==i)&(checks["gas"]==gas)]
+        inc = float(group["inc"][0])
+        scale = (5200 if gal==47 else 3500)*np.pi/648000
+        a = np.arange(120,211,15) if gal==47 else np.arange(66,166,11)
+        image,pa,beam = surface(gal,i,gas)
+        iy,ix = np.nonzero(image>0)
+        assert image.shape==(512,512) and image.min()>=0
+        mass = image[iy,ix]
+        dx,dy = ix-255.5,iy-255.5
+        rad = np.hypot(dx,dy)*.0625/scale
+        theta = np.arctan2(dy,dx)
+        sample = [(1.,256),(.5,256),(1.,128)]
+        kernels = {pair:projected_matrix(rad,theta,mass,a,inc,pa,beam,pair[1],pair[0]) for pair in sample}
+        footprint = np.any(np.concatenate([t[1] for t in kernels.values()])>0,axis=0)
+        z = rad[footprint]
+        kernels = {key:(v[:,footprint],w[:,footprint]) for key,(v,w) in kernels.items()}
+        assert min(z)>=2 and max(z)<(302 if gal==47 else 250)
+        # Evaluate the slope on the footprint and native ring centres only.
+        x = np.r_[a,z]
+        r = x*scale
+        widths = [beam[0]/np.cos(np.deg2rad(inc))*j for j in (1.,2.)]
+        slopes = {j:slope(rad,mass,x,width,.125) for j,width in enumerate(widths,1)}
+        slope_err = [max(abs(slopes[j]-slope(rad,mass,x,width,.25))) for j,width in enumerate(widths,1)]
+        diag.append(dict(gal=gal,i=i,gas=gas,pixels=len(z),rmin=min(z),rmax=max(z),
+                         beam_major=beam[0],beam_minor=beam[1],beam_pa=beam[2],
+                         w1=widths[0],w2=widths[1],slope_test1=slope_err[0],slope_test2=slope_err[1]))
+        for t in group:
+            key = {k:t[k].item() for k in ("gal","task","inc","gas","light","ml","mesh","host")}
+            old = select(ref,key)
+            np.testing.assert_array_equal(old["angle"],a)
+            aa,bb,qq = accelerations(key)
+            assert aa[0]<=min(x) and aa[-1]>=max(x)
+            b,q = [np.interp(x,aa,g)*r*K for g in (bb,qq)]
+            tab = select(dm,{"gal":gal,"host":key["host"]})
+            assert tab["angle"][0]<=min(x) and tab["angle"][-1]>=max(x)
+            fire = np.interp(x,tab["angle"],tab["dark"])*r*K
+            c = t["fixed_core"]
+            core = G*t["mass"]*I(r/c)/I(t["aperture"]/c)/r
+            for law,v2 in (("vq",q),("fire",b+fire),("core_fixed",b+core)):
+                # For DDO 47 the two QUMOND columns correspond to the same disc.
+                if law=="vq" and key["host"]=="m11q":
+                    continue
+                n = len(a)
+                np.testing.assert_allclose(np.sqrt(v2[:n]),old[law],atol=1.e-8,rtol=1.e-9)
+                circ = score(old[law],a)
+                verify.append(abs(circ-score(np.sqrt(v2[:n]),a)))
+                yield key, law, v2, a, x, slopes, kernels, circ
+
+
+def main():
+    diag, rows, verify = [], [], []
+    for key, law, v2, a, x, slopes, kernels, circ in solutions(diag, verify):
+        n = len(a)
+        for mult,sig in [(1,0)]+[(m,s) for m in (1,2) for s in (6,8,10)]:
+            support = slopes[mult]*sig**2
+            total = v2+support
+            # With no physical stationary solution, bound the affected
+            # pixels by the fraction of flux and the absolute leverage.
+            invalid = total[n:]<=0
+            centers_ok = min(total[:n])>0
+            intrinsic = score(np.sqrt(total[:n]),a) if centers_ok else None
+            speed = np.zeros_like(total[n:])
+            speed[~invalid] = np.sqrt(total[n:][~invalid])
+            for (factor,nphi),(T,W) in kernels.items():
+                mixed = T@speed
+                bad_flux = max(W@invalid)
+                missing_weight = max(np.abs(T)@invalid)
+                valid = bool(centers_ok and min(mixed)>0 and missing_weight<=1.e-6 and bad_flux<=1.e-6)
+                corrected = mixed**2-support[:n]
+                ok = valid and min(corrected)>0
+                rows.append(dict(**key,law=law,width=mult,sigma=sig,response=factor,azimuths=nphi,
+                    circular=circ,intrinsic=intrinsic,beam=score(mixed,a) if valid else None,
+                    corrected=score(np.sqrt(corrected),a) if ok else None,valid=int(valid),
+                    correction_ok=int(ok),bad_flux=bad_flux,missing_weight=missing_weight,
+                    bad_centers=int(np.sum(total[:n]<=0)),invalid_pixels=int(invalid.sum()),
+                    min_v2=min(total[:n])))
+    assert len(verify)==512 and len(rows)==512*21
+    write("contrasts",rows)
+    write("response",diag)
+    report = {"replay":max(verify)}
+    for gal in (47,133):
+        for law in ("vq","fire","core_fixed"):
+            for tag in ("cold","supported"):
+                rec = [x for x in rows if x["gal"]==gal and x["law"]==law and x["response"]==1
+                       and x["azimuths"]==256 and (x["sigma"]==0)==(tag=="cold")]
+                stats = dict(n=len(rec),valid=sum(x["valid"] for x in rec),corrected_n=sum(x["correction_ok"] for x in rec),
+                             bad_flux=max(x["bad_flux"] for x in rec),bad_centers=sum(x["bad_centers"]>0 for x in rec))
+                for k in ("circular","intrinsic","beam","corrected"):
+                    vals = [x[k] for x in rec if x[k] is not None]
+                    stats[k] = [min(vals),max(vals),sum(int(a>0) for a in vals)] if vals else []
+                report[f"{gal}_{law}_{tag}"] = stats
+    print(json.dumps(report,indent=2,allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
