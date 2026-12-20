@@ -1,0 +1,1 @@
+Test an exact expanding flow with the checkpoint velocity gradients. No evolution or dumps. Allow 1 GiB.
