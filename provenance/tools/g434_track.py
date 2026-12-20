@@ -47,7 +47,23 @@ def main():
     log = Path('rank_0.log').read_text()
     from check import records
     begins = records(log,'RAR_QUMOND_EVOLVE_BEGIN_V1',5)
-    assert begins.shape==(stop-276,5)
+    ends = records(log,'RAR_QUMOND_EVOLVE_END_V1',5)
+    # A normal nstepmax stop logs one last synchronized begin without
+    # transporting the gas. It must coincide with the audited endpoint.
+    result = json.loads(Path('summary.json').read_text())
+    assert 'Run completed' in log and result['final_coarse_step']==stop
+    assert result['completed_steps']==stop-276
+    np.testing.assert_array_equal(ends[:,0],np.arange(276,stop))
+    assert all(276<=i<stop for i,_,_ in stages)
+    if len(begins)==len(ends)+1:
+        last=begins[-1]
+        assert last[0]==stop and last[4]==result['final_leaves']
+        np.testing.assert_allclose(last[[1,3]],ends[-1,2],rtol=0,atol=1e-11)
+        assert last[2]>0 and last[2]<=.085+1.e-12
+        begins=begins[:-1]
+    np.testing.assert_array_equal(begins[:,0],ends[:,0])
+    np.testing.assert_allclose(begins[:,1:3],ends[:,[1,3]],rtol=0,atol=1e-11)
+    np.testing.assert_array_equal(begins[:,4],[result['leaves']]+[r[3] for r in result['regrids'][:-1]])
     for step,_,dt,_,leaves in begins:
         rows = [r for (i,_,_),r in stages.items() if i==step]
         assert sum(r['leaves'] for r in rows)==leaves
