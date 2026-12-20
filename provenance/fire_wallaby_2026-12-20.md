@@ -1094,3 +1094,55 @@ it to 58.39–62.57%. The result calls for a blind injection and
 recovery test that fits the nuisance parameters without supplying
 the correct model pair. No observed preference or detection of
 localized structure follows from this calculation.
+
+## Blind recovery in simulated spectra
+
+We split the 4096 raw indices before rejecting invalid pairs. The
+split is shared across the two stellar priors. In each half we draw
+1024 valid indices without replacement, shuffling separately for
+each object. The first half supplies templates and the second half
+supplies injections. A test draw never appears in the library,
+including when we change the stellar assumption. These are new
+draws relative to the library, not new galaxies. All objects entered
+the earlier exploration.
+
+The physical experiment predicts the streaming speeds of QUMOND
+and Newtonian baryons plus NFW at every emitting subpixel. We also
+construct two synthetic controls. For speeds u and v let m = √(uv).
+We fit a quadratic in radius to ln(u/v), weighting by H I brightness
+times m². We keep m fixed, and replace the log ratio by either the
+quadratic or its residual before generating both spectra. In each
+case the speeds are m exp(±contrast/2). The controls isolate smooth
+and remaining fractional differences. Neither is a new gravity law.
+A residual can include unresolved central structure, pressure
+support and departures from a low-order fit, so it need not trace
+a resolved feature in the baryon distribution.
+
+We marginalize over the template library and both rotation senses
+with equal weights. The classifier sees noisy dipoles, the appropriate
+covariance and the two libraries. It gets no index, halo, velocity
+dispersion, systemic offset, distance or rotation sense for the
+injection. Both signs are equivalent under reversal of all odd
+weights and the symmetric prior on systemic velocity. We hold
+geometry and gas emissivity fixed. Gaussian noise is shared between
+the two truth labels and the three experiments for each draw. We
+use paired scores for the Monte Carlo standard errors. These errors
+do not include sample variance, uncertainty in the template library
+or uncertainty in the noise model.
+
+[Grammar 1796357](results/rar_p2_bank_1796357/checks.csv) integrated
+the finite channels for every case. Two smooth controls, one each
+for J103523 and J104016 with constant SFR, exceeded the conservative
+six-sigma plus two-channel margin. We used the actual finite-window
+response throughout. Every physical and residual pair met the margin.
+Physical first moments agreed with the earlier full moments to
+better than 7e-11 km/s. The 32 MiB array is on Grammar in
+`/gpfs/kjhan/RAR_QUMOND/analysis/rar_p2_bank_1796357/bank.npz`.
+The archive includes its checksum and generation code. The smaller
+local manifest covers the files stored in Git.
+
+The primary set uses one target per group. We omit J103523 rather
+than J104016 as in the earlier bound. We also replace J104016 with
+J103523, restrict the sample to the two centrals, drop the pilot,
+drop J124350 and use the four fields with full support under both
+stellar priors as separate sensitivity checks.
