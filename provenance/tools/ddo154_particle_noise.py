@@ -61,7 +61,7 @@ def check_kernel():
         np.testing.assert_allclose(kernel(1.,s,mu,eps),direct,rtol=2e-9,atol=1e-12)
 
 
-def mesh(knots, order):
+def quadrature_nodes(knots, order):
     x,w = np.polynomial.legendre.leggauss(order)
     v = np.unique(knots)
     size = np.diff(v)[:,None]*.5
@@ -71,8 +71,8 @@ def mesh(knots, order):
 def integrate(eps, order):
     # Split at the ring radii, around the softening scale, and at each truncation.
     radii = R[:,None] + eps*np.array([-16,-4,-1,0,1,4,16])
-    s,ws = mesh(np.r_[0, radii[(radii>0)&(radii<r200.min())], 12,20,35,r200],order)
-    mu,wm = mesh(np.r_[0,eps/R.max()*np.array([.25,1,4,16]),1.],order)
+    s,ws = quadrature_nodes(np.r_[0, radii[(radii>0)&(radii<r200.min())], 12,20,35,r200],order)
+    mu,wm = quadrature_nodes(np.r_[0,eps/R.max()*np.array([.25,1,4,16]),1.],order)
     a = kernel(R[None,:,None],s[:,None,None],mu[None,None,:],eps)
     mean = a@wm
     # Independent derivative of the softened potential of a spherical shell.
