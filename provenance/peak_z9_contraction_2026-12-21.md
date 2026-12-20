@@ -175,3 +175,127 @@ on 1797726 for the shorter QUMOND step. Both use the analysis from
 63fd5b5c and require the original QUMOND catalogue and the archived
 gas flow measurements to agree. Neither job evolves the system or
 writes another snapshot.
+
+## Gravity at fixed comoving positions
+
+[The analysis](tools/peak_z9_gravity.py) uses the mass-weighted
+moment of the peculiar gravitational acceleration. For each gas cell,
+let **r** denote its proper displacement from the centre of mass.
+Let **g** be its acceleration after subtracting the mean acceleration
+of the gas. We report
+
+A = −⟨**r** · **g**⟩ / √⟨|**r**|²⟩.
+
+The brackets denote mass averages over the aperture. A uniform external
+acceleration cancels. A tidal gradient can contribute. Positive A
+indicates inward gravitational forcing in this projection. The moment
+does not include background acceleration, pressure forces or fluxes
+through the aperture. A need not equal the acceleration inferred
+from a circular orbit. No rotation speed or disc RAR follows from
+this measurement.
+
+For each evolved density field, solve the periodic Poisson equation
+for the gas contrast. Use the Newtonian potential to evaluate the
+QUMOND source at cell faces and solve a second Poisson equation.
+We use a₀ = 1.2 × 10⁻¹⁰ m s⁻² and the same conversion to physical
+units as the simulation. We check the global rms of the reconstructed
+QUMOND acceleration against the final solver log. Agreement in this
+norm alone cannot validate individual cells or refined boundaries.
+
+In ΛCDM deposit the dark matter particles by cloud in cell and solve
+for their gravity together with that of the gas. Reconstruct the
+potential at the density epoch because the dump precedes the last
+force evaluation. Check the native fourth-order gradient against
+the gravitational energy in the log. The comparison uses the same
+two-point centred gradient for every model. For the gas evolved in
+ΛCDM the second QUMOND solve is a diagnostic with the gas distribution
+held fixed. It isolates how the prescription for gravity changes A
+for the same gas. Each native calculation uses its own evolved gas,
+mass weights and background.
+
+### Matched test at z ≃ 49
+
+[Grammar 1797823](results/peak_z9_gravity_1797823/summary.json) checked
+both calculations at a = 0.0200071573. The fractional difference in
+the QUMOND rms was −4.4 × 10⁻¹⁵. The reconstructed ΛCDM energy was
+−1.700063 × 10⁻⁸ in code units. The executable printed −1.70 × 10⁻⁸.
+The difference lies within its rounding interval.
+
+The table gives A inside two cells in units of 10⁻¹² m s⁻². Each
+column specifies which gravity law and which gas distribution enter
+the measurement. The last column includes the evolved dark matter.
+
+| Position | QUMOND on QUMOND gas | QUMOND on ΛCDM gas | ΛCDM on ΛCDM gas |
+|---|---:|---:|---:|
+| Rank 2 | 3.692 | 3.491 | 3.468 |
+| Rank 4 | 3.839 | 1.145 | 1.598 |
+| l_PP | 0.255 | 6.233 | 8.832 |
+| q_PP | 0.408 | 2.131 | 5.312 |
+
+For rank 4 the ΛCDM value crosses zero under the centre and deletion
+tests. The native models give different orderings at the original
+pilots and the later QUMOND peaks. Selection at z ≃ 9 therefore
+conditions this earlier comparison. These positions neither sample
+the volume fairly nor track a fixed collection of particles.
+
+### QUMOND at z ≃ 9
+
+[Grammar 1797822](results/peak_z9_gravity_1797822/summary.json) found
+a fractional rms difference of −6.0 × 10⁻¹⁵. The table gives A for the
+same gas in units of 10⁻¹¹ m s⁻². The last column divides the two
+projections. The two apertures overlap.
+
+| Rank | Radius in cells | Newtonian gas | QUMOND | Ratio |
+|---|---:|---:|---:|---:|
+| 2 | 2 | 2.943 | 5.389 | 1.831 |
+| 2 | 4 | 2.147 | 4.480 | 2.087 |
+| 4 | 2 | 2.071 | 4.307 | 2.080 |
+| 4 | 4 | 1.808 | 4.028 | 2.228 |
+
+The ratio increases with aperture in both regions even though the
+absolute inward projection decreases. The two ranges from the
+displacements and mass deletion do not overlap at either site.
+For rank 2 they are 1.830–1.957 and 2.087–2.131. For rank 4 they
+are 2.077–2.137 and 2.218–2.252. These ranges describe sensitivity
+to the centre and weights. They have no statistical confidence level.
+
+We also test whether one scalar can reproduce all the internal
+acceleration vectors. Subtract the mass-weighted mean separately
+from each field. For these centred Newtonian and QUMOND vectors
+**x** and **y**, the least-squares coefficient is
+α = ⟨**x** · **y**⟩ / ⟨|**x**|²⟩. We report the rms of
+**y** − α**x** divided by the rms of **y**. We then allow a different
+signed coefficient for each cell. The remaining transverse component
+sets a lower bound on the error for any rescaling of these centred
+vectors. The test applies to the order of operations specified here.
+It does not constrain a nonlinear transformation applied before
+subtracting the mean or a prediction for one projected velocity.
+
+[Grammar 1797836](results/peak_z9_gravity_1797836/summary.json) also
+compared all three components of the reconstructed QUMOND field
+with the accelerations in the snapshot, using the Cartesian address
+of each of 256³ cells. The relative L2 error was 1.31 × 10⁻¹⁴.
+The largest absolute component difference divided by the global
+rms field was 9.02 × 10⁻¹⁴. This checks the implementation of the
+same discrete equations on a uniform mesh. It leaves the spatial
+discretization error and AMR interfaces untested.
+
+| Rank | Radius in cells | α | Relative rms error for one scale | Transverse fraction |
+|---|---:|---:|---:|---:|
+| 2 | 2 | 1.849 | 6.15% | 2.78% |
+| 2 | 4 | 1.973 | 11.12% | 2.73% |
+| 4 | 2 | 2.055 | 4.58% | 2.88% |
+| 4 | 4 | 2.126 | 7.91% | 3.15% |
+
+The fitted coefficient describes the whole vector field and differs
+from the ratio of inward projections. In both regions one common
+coefficient works less well in the larger aperture. Even independent
+scales leave a transverse component. Its magnitude could depend on
+resolution and the anisotropy of the discrete gradient. These results
+concern infall around two QUMOND peaks. They give no direct estimate
+of a difference in observed rotation curves.
+
+Grammar 1797850 depends on 1797725 and compares both models at the
+same scale factor near z = 9. Grammar 1797851 depends on 1797726 and
+repeats the QUMOND measurement with half the integration step. Both
+use revision bcf9dcd0. The original pilot positions remain controls.
