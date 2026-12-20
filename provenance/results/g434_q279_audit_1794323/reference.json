@@ -1,0 +1,24 @@
+{
+  "final_coarse_step": 276,
+  "completed_steps": 81,
+  "final_time": -53.38641810930441,
+  "proper_time": -1.4868686536650884,
+  "final_scale_factor": 0.01828420776105413,
+  "leaves": 72814792,
+  "final_leaves": 72814792,
+  "rms_force": [
+    1.014107345188342e-05
+  ],
+  "gas_mass": 1.0000000242607918,
+  "stars": 0,
+  "sinks": 0,
+  "star_mass": 0.0,
+  "sink_mass": 0.0,
+  "tracer": 0.06253352800005105,
+  "min_eint": 7.292045482795014e-13,
+  "checkpoint_T_over_mu_K": [
+    3.4655011880546773,
+    101.37802660174209
+  ],
+  "index": 6
+}

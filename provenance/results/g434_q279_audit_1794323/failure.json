@@ -1,0 +1,18 @@
+{
+  "parent": 1765640,
+  "failed_step": 279,
+  "failed_start": -53.1314181093044,
+  "failed_end": -53.0464181093044,
+  "previous_cap": 0.085,
+  "ranks": 16,
+  "records_per_rank": 247,
+  "events": [
+    "*** DIAG rank=   2 godunov+sync lev=12 eint_min= -3.174E-14 neg=     1 d=  2.981E-01 v= -5.74E-06 -5.10E-06 -9.82E-06",
+    "*** DIAG rank=   2 cooling lev=12 eint_min= -3.174E-14 neg=     1 d=  2.981E-01 v= -5.74E-06 -5.10E-06 -9.82E-06",
+    "QUMOND composite publication failed:",
+    "nonpositive raw evolving gas internal energy",
+    "Abort(1) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 1"
+  ],
+  "status": "failed_parent_do_not_promote",
+  "restart_test_from": 276
+}
