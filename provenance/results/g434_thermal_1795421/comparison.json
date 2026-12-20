@@ -1,0 +1,91 @@
+{
+  "original_vs_replay": [
+    {
+      "base": 276,
+      "trial": 276,
+      "time": -53.3014181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": 0.0,
+        "total_gas_energy": 0.0,
+        "rms_force": 0.0,
+        "a": 0.0
+      },
+      "leaf_change": 0,
+      "absolute_momentum_change": 1.2705504979431918e-21
+    },
+    {
+      "base": 277,
+      "trial": 277,
+      "time": -53.2164181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": 0.0,
+        "total_gas_energy": 2.220446049250313e-16,
+        "rms_force": 0.0,
+        "a": 0.0
+      },
+      "leaf_change": 0,
+      "absolute_momentum_change": 3.643226462091626e-21
+    },
+    {
+      "base": 278,
+      "trial": 278,
+      "time": -53.1314181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": -2.220446049250313e-16,
+        "total_gas_energy": 0.0,
+        "rms_force": 0.0,
+        "a": 0.0
+      },
+      "leaf_change": 0,
+      "absolute_momentum_change": 5.989381713389028e-22
+    }
+  ],
+  "scope": "Eulerian gas and K=P/rho^(5/3). The ratio across transport can include advection. No valid HLLC2 endpoint at 280.",
+  "sonic_vs_replay": [
+    {
+      "base": 276,
+      "trial": 276,
+      "time": -53.3014181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": -1.865174681370263e-14,
+        "total_gas_energy": -8.386373817614867e-10,
+        "rms_force": -6.564436438871724e-08,
+        "a": 0.0
+      },
+      "leaf_change": 329,
+      "absolute_momentum_change": 1.3519362477997942e-16
+    },
+    {
+      "base": 277,
+      "trial": 277,
+      "time": -53.2164181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": 3.1086244689504383e-15,
+        "total_gas_energy": -3.131247927612435e-09,
+        "rms_force": -1.3182033686831574e-07,
+        "a": 0.0
+      },
+      "leaf_change": 791,
+      "absolute_momentum_change": 5.459806597143026e-16
+    },
+    {
+      "base": 278,
+      "trial": 278,
+      "time": -53.1314181093044,
+      "relative": {
+        "mass": 0.0,
+        "tracer": -1.7763568394002505e-14,
+        "total_gas_energy": -6.875925495641866e-09,
+        "rms_force": -1.9855647992450542e-07,
+        "a": 0.0
+      },
+      "leaf_change": 707,
+      "absolute_momentum_change": 1.2340011854968139e-15
+    }
+  ]
+}

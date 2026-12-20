@@ -1137,3 +1137,58 @@ minmod. This confirms that the choice of flux matters even with
 conservative positive child states. The production settings were
 unchanged. This local exercise does not test coarse-fine boundaries
 or the cost of refining a large volume.
+
+## Recovering the sound speed comparison from the completed physics steps
+
+Grammar 1794949 reached its synchronized endpoint but the Slurm job
+failed in the tracking script. The application logged five starts
+(276 through 280) and four ends (276 through 279). The original
+check expected exactly four starts. Job 1794955 was cancelled
+because of this dependency.
+
+[Grammar 1795417](results/g434_retrack_1795417/) verified the
+original job, inputs and log checksums in a fresh directory.
+It repeated the cooling and field checks and reproduced both
+summary.json and recovery.json byte for byte. The extra start must
+have the requested stopping step, the final leaf count and the
+same clock as the last completed update. No transport or tracked
+state at step 280 is allowed. We did not change the failed job's
+files or rerun the simulation.
+
+The LLF trial reached the same scale factor 0.01847235637 as the
+HLLC trial with minmod. They finished with 72,851,927 and 72,850,947
+leaves respectively, both with zero stars and sinks. Gas mass agreed
+to the reported precision of about 10⁻¹⁴ in code units. The difference
+in total gas energy was about 9.2 × 10⁻⁹ of the HLLC value. Similar
+global inventories do not imply the same internal energy in a cold
+cell. Neither run saved a new checkpoint.
+
+[Grammar 1795421](results/g434_thermal_1795421/cell.csv) replaced
+the cancelled comparison. This table uses the scale factor at the
+start of each update to convert the original gas state. The raw
+tracker instead records the scale factor at the transport stage.
+The values below are T/μ in K at a fixed comoving position.
+
+| Update | HLLC, monotonized central | LLF, sound speed limit |
+| --- | ---: | ---: |
+| 276 | 3.466 | 3.466 |
+| 277 | 2.569 | 3.825 |
+| 278 | 1.666 | 4.200 |
+| 279 | 0.757 | 4.592 |
+
+At the start of update 279 the density differed by 0.167% and the
+velocity vectors by 0.0272 km/s. The temperature proxy differed
+by a factor of 6.07. The original HLLC calculation then lost
+positivity. In the LLF trial the ratio of final to initial K across
+transport was 1.120, 1.115, 1.110 and 1.106. The initial passive
+comparison above rules out advection of K as a sufficient explanation
+for the first increase in this numerical experiment. We cannot
+identify all four increases with physical heating. This comparison
+changes the flux and slope together. The HLLC minmod test at the
+same location is separate.
+
+The 12-step HLLC continuation 1795339 was already running with
+the earlier tracker. Grammar 1795424 depends on its unsuccessful
+exit. Recovery requires the specific start-count assertion, an
+application completion record and both prior summaries. It cannot
+admit an early stop caused by a physical or numerical failure.
