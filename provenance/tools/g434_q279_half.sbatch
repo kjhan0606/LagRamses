@@ -23,7 +23,7 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_q279_half.sbatch")
 root=${2:?preaudited directory}
 mode=${3:-half}
 variant=${4:-original}
-[[ $variant == original || ( $variant == guess && $mode == expansion ) ]]
+[[ $variant == original || ( ( $variant == guess || $variant == save280 ) && $mode == expansion ) ]]
 case "$mode" in
   half)
     steps=8 cap=0.0425 slope=2
@@ -45,6 +45,11 @@ case "$mode" in
     digest=656661a17ecaa1623b33988aeb8df51c7ada2cb59af7316c7761aefe4928891a ;;
   *) exit 2 ;;
 esac
+frequency=1000000000
+if [[ $variant == save280 ]];then
+    frequency=280
+    digest=845486845983fef34c9f8323b4944107727b5d06f1acfe3a4e76b82a5744c98e
+fi
 [[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_${mode}_[A-Za-z0-9]{8}$ ]]
 test "$(realpath "$root")" = "$root"
 cd "$root"
@@ -66,6 +71,11 @@ cmp "$receipt/audit.py" <(git -C "$repo" show "$rev:provenance/tools/g434_q279_a
 cp "$receipt"/{failure.json,reference.json,check.py} .
 git -C "$repo" show "$rev:provenance/tools/g434_q279_half.py" >verify.py
 budget=4294967296
+if [[ $variant == save280 ]];then
+    budget=$((budget+24*1024**3))
+    /usr/lpp/mmfs/bin/mmlsquota -u kjhan --block-size G scratch >quota.txt
+    awk '$1=="scratch" && $3=="USR"{found=1;if($6>0 && $6-$4<56)exit 1}END{if(!found)exit 1}' quota.txt
+fi
 free=$(df -B1 --output=avail . | tail -1)
 test "$free" -gt $((2*budget))
 (cd "$ref"
@@ -111,7 +121,7 @@ if [[ $mode == patch || $mode == patchmc || $mode == expansion ]];then
         git -C "$repo" show "$rev:provenance/results/g434_qepochs_1794365/epochs.json" >epochs.json
         extras+=(epochs.json)
     elif [[ $mode == expansion ]];then
-        cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/effective.nml" | sed 's/^ nstepmax=280$/ nstepmax=284/')
+        cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/effective.nml" | sed -e 's/^ nstepmax=280$/ nstepmax=284/' -e "s/^ foutput=1000000000$/ foutput=$frequency/")
         census=$base/analysis/g434_exp_read_1796111
         (cd "$census";grep -Fxq EXPANSION_READER_CONTROL_VERIFIED COMPLETE
          sha256sum --strict --status -c artifacts.sha256)
@@ -135,6 +145,18 @@ if [[ $mode == patch || $mode == patchmc || $mode == expansion ]];then
             executable=$candidate/ramses_final3d
             printf '%s\n' 'RAR_QUMOND_REGRID_GUESS=1' >gravity.env
             extras+=(gravity.env "$candidate/artifacts.sha256")
+        elif [[ $variant == save280 ]];then
+            cmp effective.nml <(sed 's/^ foutput=1000000000$/ foutput=280/' "$audited/effective.nml")
+            restore=$base/builds/g434_mask_replay_1798451
+            cmp "$restore/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_mask_replay_1798451/artifacts.sha256")
+            (cd "$restore";grep -Fxq G434_MASK_REPLAY_VERIFIED COMPLETE
+             sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+            mkdir split
+            cp "$restore"/{replay,replay.py} split/
+            for file in g434_save280.py g434_verified_epoch.py;do
+                git -C "$repo" show "$rev:provenance/tools/$file" >"$file"
+            done
+            extras+=(quota.txt "$restore/artifacts.sha256" split/replay split/replay.py g434_save280.py g434_verified_epoch.py)
         fi
         cmp "$census/verify.py" verify.py
         cp "$census/centers_276.csv" .
@@ -179,14 +201,18 @@ fi
 cp "$executable" .
 cmp ramses_final3d "$executable"
 nstep=$((276+steps))
-for key in "slope_type=$slope" "nstepmax=$nstep" "nrestart=$((10#$index))" noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+for key in "slope_type=$slope" "nstepmax=$nstep" "nrestart=$((10#$index))" noutput=1 aout=1.1 tout=1.0d100 "foutput=$frequency" fbackup=1000000000 \
         cosmo=.true. hydro=.true. pic=.true. poisson=.true. sink=.true. sink_AGN=.true. agn=.true. create_sinks=.true. \
         use_mond=.true. use_fftw=.true. nsubcycle=6*1 levelmin=8 levelmax=13 abort_on_mg_nonconvergence=.true. \
         pressure_fix=.false. cooling=.true. metal=.true. haardt_madau=.true. eps_star=0.01 rt=.false. dust_mass_enabled=.false.;do
     grep -Fxq "$key" <(sed 's/^[[:space:]]*//' effective.nml)
 done
-printf 'Group 434 diagnostic only, %s/effective.nml. nrestart=%d nstepmax=%d. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9; zero new dumps or backups. Linked prior only, historical dump 15605397360 bytes. Log budget %d bytes, free %d.\n' \
-    "$root" "$((10#$index))" "$nstep" "$budget" "$free" | tee dump_policy.txt
+if [[ $variant == save280 ]];then
+    echo "Short QUMOND evolution $root/effective.nml. nrestart=6 nstepmax=284 noutput=1 aout=1.1 tout=1e100 foutput=280 fbackup=1e9. One HDF5 dump at step 280 (prior 15605397360 bytes), no backup. Budget $budget bytes with logs, free $free." | tee dump_policy.txt
+else
+    printf 'Group 434 diagnostic only, %s/effective.nml. nrestart=%d nstepmax=%d. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9; zero new dumps or backups. Linked prior only, historical dump 15605397360 bytes. Log budget %d bytes, free %d.\n' \
+        "$root" "$((10#$index))" "$nstep" "$budget" "$free" | tee dump_policy.txt
+fi
 sha256sum "${extras[@]}" job.sbatch revision.txt verify.py check.py tests/*.py provenance/tools/*.py effective.nml dump_policy.txt \
     failure.json job_id reference.json ramses_final3d "$receipt/artifacts.sha256" "$ref/inputs.sha256" \
     "$stage/artifacts.sha256" "$build/artifacts.sha256" "$prior"/{COMPLETE,data_$index.h5} > inputs.sha256
@@ -212,7 +238,13 @@ srun --mpi=pmi2 --ntasks=16 --cpu-bind=cores --output='rank_%t.log' --error='ran
     ./ramses_final3d effective.nml </dev/null > launcher.log 2>&1
 shopt -s nullglob
 outputs=(output_* backup_*)
-test "${outputs[*]}" = "$prior"
+if [[ $variant == save280 ]];then
+    test "${outputs[*]}" = "$prior output_00007"
+    grep -Fxq 00007 output_00007/COMPLETE
+    sha256sum output_00007/{COMPLETE,info_00007.txt,data_00007.h5} >checkpoint.sha256
+else
+    test "${outputs[*]}" = "$prior"
+fi
 test "$(stat -c %s -- * "tests"/* "provenance/tools"/* "$prior"/* | awk '{s+=$1}END{print s+0}')" -lt "$budget"
 awk '/^MPI rank / {print $3,$5}' rank_*.log|sort -n > placement.txt
 diff -u <(seq 0 15) <(cut -d ' ' -f1 placement.txt)
@@ -237,9 +269,19 @@ elif [[ $mode == sonic || $mode == follow ]];then
     env -u LD_LIBRARY_PATH "$py" -IsB track.py "$mode"
     products=(tracked.json)
 fi
+if [[ $variant == save280 ]];then
+    (cd split; "$py" -IsB replay.py .. >flags.json)
+    cmp split/centres.txt "$restore/centres.txt"
+    env -u LD_LIBRARY_PATH "$py" -IsB g434_save280.py
+    sha256sum --strict --status -c checkpoint.sha256 inputs.sha256
+    sha256sum checkpoint.sha256 split/{centres.txt,reference.json,candidate.json,flags.json} job_id revision.txt effective.nml inputs.sha256 >split.sha256
+    products+=(split.sha256)
+fi
 sha256sum "${products[@]}" inputs.sha256 summary.json recovery.json launcher.log placement.txt rank_*.log > artifacts.sha256
 if [[ $variant == guess ]];then
     echo G434_EXPANSION_GUESS_DIAGNOSTIC_ONLY > COMPLETE
+elif [[ $variant == save280 ]];then
+    echo G434_SAVE280_DIAGNOSTIC_ONLY > COMPLETE
 else
     echo "G434_Q279_${mode^^}_DIAGNOSTIC_ONLY" > COMPLETE
 fi
