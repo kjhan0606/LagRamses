@@ -1,0 +1,1 @@
+Static DDO 154 fields with both pairs constrained to equality. No dumps or backups. 256 MiB budget.

@@ -66,8 +66,8 @@ Each requested no snapshots or backups. The time limit was 25 minutes.
 
 ## Evolution to a common scale factor
 
-Both [runs](tools/peak_origin9.sbatch) use a6b8a5fb and 16 GiB per rank
-on shared Grammar nodes for up to 18 hours. Each uses noutput = 1,
+The original [runs](tools/peak_origin9.sbatch) requested 16 GiB per rank
+on shared Grammar nodes for up to 18 hours at revision a6b8a5fb. Each uses noutput = 1,
 tout = 10¹⁰⁰, foutput = fbackup = 10⁹ and nrestart = 0. The total
 expected snapshot size is 8.6 GiB. The allowance for all products is
 20 GiB, with 96 TiB free at staging.
@@ -75,10 +75,23 @@ expected snapshot size is 8.6 GiB. The allowance for all products is
 * QUMOND 1798055 uses 16 ranks and
   `/gpfs/kjhan/RAR_QUMOND/runs/peak_origin9_q_oSa72QFt/effective.nml`.
   The output is due at the first crossing of a = 0.1 (about 3.4 GiB).
-* ΛCDM 1798056 uses eight ranks and
-  `/gpfs/kjhan/RAR_QUMOND/runs/peak_origin9_l_zbRJpFB9/effective.nml`.
-  It requires successful completion of untagged 1795166. Its output
-  is due at a = 0.10003091600664463 (about 5.2 GiB).
+* Slurm cancelled ΛCDM 1798056 before launch after the untagged
+  run 1795166 failed the [energy check](peak_lwide_2026-12-21.md).
+  Job 1798873 at revision 55f965a0 depends on the replacement
+  1798809. It uses eight ranks and 32 GiB per rank with
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_origin9_l_qmLCDOe5/effective.nml`.
+  It requests one output at a = 0.10003091600664463 (about 5.2 GiB)
+  and no backups. Available space was 89.4 TB when staged.
+
+[Job 1798849](results/peak_tag9_l_1798849/summary.json) used the new
+ΛCDM binary on the same mask for two steps. Its input was
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_l_ZtGjSYj6/effective.nml`.
+The gas mass and energy matched the unmarked run in all eight printed
+inventories. The largest relative change in the marked mass was
+4.22 × 10⁻¹⁵. The [wide sums](results/peak_tag9_l_1798849/precision.json)
+gave a maximum absolute energy residual of 1.43 × 10⁻²⁹. The committed
+diagnostic rows also agreed with the earlier marked run. These checks
+apply only to the first two steps.
 
 The [endpoint analysis](tools/peak_origin9.py) checks mass through
 all reported phases and compares density, momentum and energy on the
@@ -108,15 +121,14 @@ and 9.270 in ΛCDM. Initially the two-cell aperture contains 0.4614%
 and 0.4666% of the respective tagged masses. The corresponding
 fractions within four cells are 3.5930% and 3.5735%.
 
-[Grammar 1798067](tools/peak_origin_overlap.sbatch) requires success
-of 1798055 and 1798056. It repeats the initial measurement before
+Slurm cancelled comparison 1798067 with its original dependency.
+[Grammar 1798876](tools/peak_origin_overlap.sbatch) requires success
+of 1798055 and 1798873. It checks both initial density fields and the
+marker files byte for byte and repeats the initial measurement before
 reading the two evolved fields. The comparisons use fixed blocks
 aligned with the origin and periodic distances from the centre.
 The overlap must increase or remain constant as cells are combined.
 The implementation requires nonnegative masses and checks the enclosed
-fractions against the separate runs. Both analysis jobs use revision
-7765a961, one CPU, 8 GiB, 15 minutes and no snapshots.
-
-The last three jobs on the evolution and comparison path were
-submitted. No final spatial overlap or galaxy rotation curve is
-inferred from the startup results.
+fractions against the separate runs. The initial analysis used 7765a961.
+The follow-up uses 350b0168 with the same measurement code, one CPU,
+8 GiB, 15 minutes and no new snapshots. Final overlap is pending.

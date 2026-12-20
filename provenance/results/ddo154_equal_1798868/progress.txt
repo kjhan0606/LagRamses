@@ -1,0 +1,7 @@
+{'h': 0.2, 'ml': 0.5, 'iterations': 1, 'max_width': np.float64(0.173797802021705), 'norm_width': np.float64(0.40549169497433063), 'mass_moved': np.float64(0.01539872595153633)}
+{'h': 0.2, 'ml': 0.3, 'iterations': 1, 'max_width': np.float64(0.1027639765492617), 'norm_width': np.float64(0.25162926957256465), 'mass_moved': np.float64(0.009773323368691637)}
+{'h': 0.2, 'ml': 0.7, 'iterations': 2, 'max_width': np.float64(0.2747250379733958), 'norm_width': np.float64(0.6395569599808913), 'mass_moved': np.float64(0.02278241099471453)}
+{'h': 0.65, 'ml': 0.5, 'iterations': 1, 'max_width': np.float64(0.26072824479232265), 'norm_width': np.float64(0.6083882761463522), 'mass_moved': np.float64(0.02289982541933017)}
+{'h': 0.65, 'ml': 0.3, 'iterations': 2, 'max_width': np.float64(0.1484493578195817), 'norm_width': np.float64(0.35856956775873605), 'mass_moved': np.float64(0.013801055709083965)}
+{'h': 0.65, 'ml': 0.7, 'iterations': 2, 'max_width': np.float64(0.4212057186787926), 'norm_width': np.float64(0.9818336481896319), 'mass_moved': np.float64(0.03442480314354789)}
+DDO154_EQUAL_VERIFIED
