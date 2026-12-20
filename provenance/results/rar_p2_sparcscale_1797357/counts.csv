@@ -1,0 +1,13 @@
+sample,selection,size,eligible,intervals,joint,joint_robust
+all,outer,175,105,1,0,0
+all,window,175,50,0,0,0
+all,distance,175,89,1,0,0
+all,minor30,175,34,0,0,0
+near_nonpilot,outer,45,15,0,0,0
+near_nonpilot,window,45,12,0,0,0
+near_nonpilot,distance,45,10,0,0,0
+near_nonpilot,minor30,45,7,0,0,0
+outside99,outer,76,40,0,0,0
+outside99,window,76,21,0,0,0
+outside99,distance,76,35,0,0,0
+outside99,minor30,76,7,0,0,0
