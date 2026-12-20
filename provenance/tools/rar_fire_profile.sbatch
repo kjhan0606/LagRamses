@@ -37,5 +37,5 @@ cmp remote.py <(show results/rar_fire_probe_1795236/remote.py)
 sha256sum *.py name.txt policy.txt revision.txt job.sbatch probe.tsv >inputs.sha256
 env -u LD_LIBRARY_PATH "$py" -IsB task.py "$name" >progress.txt
 sha256sum --strict --status -c inputs.sha256
-sha256sum *.py name.txt policy.txt revision.txt job.sbatch inputs.sha256 ranges.tsv host.json progress.txt enclosed.npz >artifacts.sha256
-echo "FIRE_CORE_PROFILE_VERIFIED $name" >COMPLETE
+sha256sum *.py name.txt policy.txt revision.txt job.sbatch inputs.sha256 ranges.tsv host.json progress.txt coverage.txt enclosed.npz >artifacts.sha256
+echo "FIRE_CORE_CLEAN_RADII $name $(cat coverage.txt)" >COMPLETE

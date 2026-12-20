@@ -101,9 +101,16 @@ def main(run):
     np.testing.assert_allclose(result['particles']['dm']['particle_mass_range'],mp,rtol=.06)
     assert abs(mass90/mstar-1)<.1 and abs(actual/m200-1)<.1
     assert result['particles']['star']['centroid_offset_2kpc'] < 0.5
-    assert result['particles']['coarse']['closest_kpc']>50
     assert result['particles']['dm']['n_inside']>=1000000
-    np.savez_compressed('enclosed.npz',**data)
+    # Never use an enclosed mass that contains a low-resolution particle.
+    # Record failure of the original 50 kpc test even on a truncated export.
+    nearest=result['particles']['coarse']['closest_kpc']
+    keep=(grid<=50.) & (grid<nearest)
+    assert keep.any() and not data['coarse_count'][keep].any()
+    result.update(clean_to_50_kpc=bool(nearest>50.),last_clean_kpc=grid[keep][-1])
+    Path('host.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+    np.savez_compressed('enclosed.npz',**{key:v[keep] for key,v in data.items()})
+    Path("coverage.txt").write_text(("FULL_50" if nearest>50 else "PARTIAL_ONLY")+"\n")
 
 
 if __name__=='__main__':
