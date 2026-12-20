@@ -802,3 +802,67 @@ These forecasts cannot include small-scale gas structure absent
 from the input profile. They give little support for making this
 particular galaxy a decisive test of localized features solely by
 narrowing the beam.
+
+![Mock rotation profiles and radial contrast](results/rar_fire_qfigure_1796160/contrast.png)
+
+[Grammar 1796160](results/rar_fire_qfigure_1796160/contrast.pdf)
+shows the response in bins one eighth of a beam wide. Each line
+connects the results for the same control field with all dipoles
+and with just the scalar contrast. The dashed line gives chance
+performance. The m11q comparison here uses the spherical profile.
+
+## How much does the spherical halo assumption matter?
+
+We use the same m11q host as in the test with an unseen halo. We
+choose the three principal axes of the stellar second moment about
+the adopted centre within 5 kpc. The short axis is the normal to
+the flattest plane by this definition. The other two orientations
+test sensitivity to alignment. No measured rotation or angular
+momentum sets these axes. None of the three planes necessarily
+supports circular orbits.
+
+For each normal we compute the azimuthal mean of the inward radial
+acceleration in that plane. Let μ be the cosine of the angle between
+a particle position and the normal. A particle of mass m at radius
+r contributes the following term to R² g / G for even order ℓ.
+
+* For r ≤ R the term is m (ℓ + 1) (r/R)^ℓ Pℓ(0) Pℓ(μ).
+* For r > R it is −m ℓ (R/r)^(ℓ+1) Pℓ(0) Pℓ(μ).
+
+Averaging over azimuth removes the other spherical harmonics.
+Differentiating the interior and exterior expansions of the
+Newtonian potential gives the opposite signs above. We accumulate
+the two radial moments separately on the same 10 pc grid as the
+original mass census. The monopole recovers the enclosed mass.
+The higher terms change the force and are never used for mass
+selection. We include high-resolution dark matter within 174 kpc
+and omit tides from more distant material.
+
+An independent calculation sums the azimuthal integral for each
+particle at five radii. It uses complete elliptic integrals and
+Plummer lengths of 20 and 40 pc to regularize near encounters.
+These tests do not duplicate the native force kernel. We check the
+integrals against direct angular quadrature for isolated particles,
+including one exterior to the test ring. The three quadrupole
+corrections must sum to zero at each radius.
+
+[Grammar 1796134](results/rar_fire_qring_1796134/forces.csv) used
+454,538 stars to define the axes and 35,581,560 high-resolution
+dark matter particles for the field. The table gives the change in
+the mean inward dark matter acceleration relative to the monopole,
+using all even orders through 32. Each row describes one orientation
+of the same system.
+
+| Stellar axis normal to the plane | 1 kpc | 3 kpc | 6 kpc | 12 kpc | 20 kpc |
+|---|---:|---:|---:|---:|---:|
+| Short | −16.26% | −8.19% | −2.18% | +1.03% | +2.44% |
+| Middle | −3.23% | −1.10% | +0.29% | +1.06% | +1.26% |
+| Long | +18.99% | +6.89% | +1.41% | −1.67% | −2.12% |
+
+Across the 15 samples, raising the highest order from 16 to 32
+changed the inferred force by less than 0.15%. The order-32
+expansion and the direct sum at 20 pc differ by less than 0.51%.
+Doubling the regularization length changes the direct sum by less
+than 0.42%. These checks do not establish convergence at smaller
+radii. The orbital response to nonaxisymmetric forces and changes
+in the host in response to the new baryons are outside this test.

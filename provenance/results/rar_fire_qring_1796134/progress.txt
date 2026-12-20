@@ -1,0 +1,10 @@
+RING_KERNEL_VERIFIED
+4 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.0.hdf5 266055
+4 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.1.hdf5 239010
+4 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.2.hdf5 268393
+4 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.3.hdf5 285090
+1 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.0.hdf5 34754140
+1 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.1.hdf5 32253012
+1 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.2.hdf5 30748366
+1 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.3.hdf5 32084946
+M11Q_RING_FORCE_VERIFIED
