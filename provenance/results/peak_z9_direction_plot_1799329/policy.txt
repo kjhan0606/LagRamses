@@ -1,0 +1,1 @@
+Compare force directions across two solvers and grids. No observed speeds, snapshots or backups. 512 MiB allowance.
