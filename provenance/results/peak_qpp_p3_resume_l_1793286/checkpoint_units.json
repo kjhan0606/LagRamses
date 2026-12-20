@@ -1,0 +1,14 @@
+{
+  "model": "l",
+  "epoch": 0.0100759619229271,
+  "leaves": 52235093,
+  "nH_cm3": [
+    0.10036694987314076,
+    0.28247942392912
+  ],
+  "T_over_mu_K": [
+    127.80585764605691,
+    172.01043187992846
+  ],
+  "scope": "Global leaf extrema before the restart interval."
+}

@@ -1,0 +1,1 @@
+Short q_PP QUMOND trial, z=99, 8 steps, /gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_quadratic_1793447/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. Budget 4 GiB, free bytes 142278928629760.

@@ -70,6 +70,41 @@ case "$2" in
         sha256sum job.sbatch revision.txt *.py "$l"/{artifacts,full}.sha256 "$q"/{artifacts,full}.sha256 > inputs.sha256
         "$py" -sB peak_qpp_p3_pair.py "$q" "$l" > summary.json
         marker=QPP_P3_PAIR_MEASURED ;;
+    z71)
+        [[ $3 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ ]]
+        q=$base/runs/peak_qpp_p3_z71_q_$3
+        l=$base/runs/peak_qpp_p3_z71_l_$4
+        early=$base/analysis/peak_qpp_p3_pair_1793486
+        (cd "$early"
+         grep -Fxq QPP_P3_PAIR_MEASURED COMPLETE
+         sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        for m in q l;do
+            (cd "${!m}"
+             grep -Fxq "QPP_P3_Z71_VERIFIED $m" COMPLETE
+             grep -Fxq 9ac04683a10ace14c1d4c8fbdc33d258a7bbb1b2 revision.txt
+             sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256
+             if [[ $m == q ]];then prior=1793478;else prior=1793479;fi
+             parent="$base/runs/peak_qpp_p3_z84_${m}_$prior"
+             for f in data_00002.h5 info_00002.txt;do test "output_00002/$f" -ef "$parent/output_00002/$f";done
+             cmp initial_stellar.json "$parent/stellar.json"
+             (cd "$parent";sha256sum --strict --status -c artifacts.sha256 full.sha256))
+        done
+        sha256sum job.sbatch revision.txt *.py "$l"/{artifacts,full}.sha256 "$q"/{artifacts,full}.sha256 "$early"/artifacts.sha256 > inputs.sha256
+        "$py" -sB peak_qpp_p3_pair.py "$q" "$l" 2 > summary.json
+        "$py" -IsB - "$early" <<'PYTHON'
+import json,sys
+from pathlib import Path
+earlier = json.loads((Path(sys.argv[1])/"summary.json").read_text())
+later = json.loads(Path("summary.json").read_text())
+assert earlier["a"][1] == later["a"][0]
+for field in ("velocity","gravity"):
+    assert earlier[field]["units"] == later[field]["units"]
+    for a,b in zip(earlier[field]["grids"][2:],later[field]["grids"][:2]):
+        # Same epoch and grid. Paths to the linked data may use different names.
+        for k in ("aexp","dx_kpc","tagged","origin"):
+            assert a[k]==b[k], k
+PYTHON
+        marker=QPP_P3_Z71_PAIR_MEASURED ;;
     *) exit 2 ;;
 esac
 sha256sum --strict --status -c inputs.sha256

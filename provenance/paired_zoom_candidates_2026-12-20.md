@@ -2286,3 +2286,23 @@ The largest absolute changes in the cosines were 1.42e−13 and
 statistics with the updated settings at fixed L14 initial resolution.
 It does not measure convergence in spatial resolution or the effect
 of a change in the stellar table after stars form.
+
+## Restoring ΛCDM and testing a third potential
+
+[1793286](results/peak_qpp_p3_resume_l_1793286/summary.json)
+restored the nine-step ΛCDM output. The native tagged mass was
+1.0842148978841074e−6 in box units. Summing the saved leaves gave
+1.0842148978843569e−6. Step ten reached a = 0.01008502365984492
+with 52,235,331 leaves. The largest reported relative gas mass drift
+was 9.98e−11. The 468.872 s integration wrote no new snapshot.
+
+[1793447](results/peak_qpp_quadratic_1793447/summary.json) used
+a quadratic prediction instead of the secant prediction for the
+two QUMOND potentials. For the six intervals after startup the
+ratio of iteration counts was 0.6293. The ratio of measured times
+was 0.9326. The largest relative change in rms force was 1.26e−12.
+The L14 sample of 1,515 leaves gave a relative L2 force difference
+of 9.36e−9. The largest solver residual was 9.995e−10. With one
+placement per run, extra sample output in the trial and no change
+in mesh topology, this test cannot establish an end-to-end speedup.
+Use the original secant prediction for the matched integration.

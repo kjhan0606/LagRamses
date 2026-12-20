@@ -59,21 +59,25 @@ def test():
     return {"shifted_origins": True, "signed_projection": True, "four_masks": True}
 
 
-def run(q, l):
-    epochs = [.01007596192292711, .011699877790578905]
+def run(q, l, start="1"):
+    assert start in ("1", "2")
+    first = int(start)
+    times = [.01007596192292711, .011699877790578905, .01387312356273937]
+    epochs = times[first-1:first+1]
     for name, epoch in zip(("initial_stellar","stellar"), epochs):
         a,b = (read(d,name) for d in (q,l))
         assert (a["model"],b["model"]) == ("q","l")
         for key in ("shared_count","shared_digest","primordial_count","primordial_digest"):
             assert a[key] == b[key]
         np.testing.assert_allclose([a["epoch"],b["epoch"]],epoch,rtol=1e-11,atol=0)
-    assert read(q,"stellar")["step"] == 160
+    assert read(q,"stellar")["step"] == 160*first
+    assert read(q,"initial_stellar")["step"] == (8 if first == 1 else 160)
     assert read(q,"site") == read(l,"site") and read(q,"site")["site"]=="q_PP"
     result = dict(a=epochs, redshift=[1/a-1 for a in epochs],
                   scope="Fixed comoving segments at equal scale factors. The velocity change includes advection and pressure. The projections are signed and do not identify a gravity law.")
     for field,units,scale in (("gravity","m/s^2",1.),("velocity","km/s",epochs[0]/epochs[1])):
         data, meta = [], []
-        for number, epoch in enumerate(epochs,1):
+        for number, epoch in enumerate(epochs,first):
             for branch,d in (("q",q),("l",l)):
                 path = d/f"output_{number:05d}"/f"data_{number:05d}.h5"
                 grids, record = load(branch,path,field,epoch)
@@ -91,5 +95,5 @@ def run(q, l):
 
 
 if __name__ == "__main__":
-    assert len(sys.argv) in (1,3)
-    print(json.dumps(test() if len(sys.argv)==1 else run(*map(Path,sys.argv[1:])), indent=2, allow_nan=False))
+    assert len(sys.argv) in (1,3,4)
+    print(json.dumps(test() if len(sys.argv)==1 else run(*map(Path,sys.argv[1:3]),*sys.argv[3:]), indent=2, allow_nan=False))
