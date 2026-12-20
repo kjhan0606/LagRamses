@@ -21,7 +21,7 @@ def axes(pa):
     return np.array([[np.sin(a), np.cos(a)], [np.cos(a), -np.sin(a)]])
 
 
-def weights(xy, intensity, rot, beam):
+def weights(xy, intensity, rot, beam, *, return_mask=False):
     # Gaussian in sky coordinates. Trim beyond five restoring-beam sigmas.
     transform = (np.diag(np.sqrt(8*np.log(2))/beam[:2]) @ axes(beam[2]) @ np.linalg.inv(rot))
     offset = (xy[None]-TARGET[:, None])@transform.T
@@ -32,6 +32,8 @@ def weights(xy, intensity, rot, beam):
     keep = w.max(axis=0) > 0
     matrix = csr_matrix(w[:, keep])
     check(matrix@np.ones(keep.sum()), 1., atol=1.e-13)
+    if return_mask:
+        return matrix, xy[keep], keep
     return matrix, xy[keep]
 
 
@@ -60,8 +62,8 @@ def regress(d):
     return result
 
 
-def polar_grid(fields, scale, step, angles, ref):
-    radius = np.arange(step, 160.+step, step)
+def polar_grid(fields, scale, step, angles, ref, *, extent=160.):
+    radius = np.arange(step, extent+step, step)
     phi = np.arange(angles)*2*np.pi/angles
     c, s = np.cos(phi), np.sin(phi)
     n = fields.shape[2]
@@ -95,21 +97,23 @@ def sample_los(velocity, xy, step):
     return map_coordinates(velocity, [radius, angle], order=1, mode="grid-wrap")
 
 
-def archive(path):
+def archive(path, *, count=8, require_coverage=True):
     records = {}
     with open(path) as f:
         for row in csv.DictReader(f):
             radius, pair = int(row["radius_arcsec"]), int(row["pair"])
             if radius > 104 or not 1 <= pair <= 9:
                 continue
-            assert radius in RINGS and int(row["covered"]) == 1
+            assert radius in RINGS
+            if require_coverage:
+                assert int(row["covered"]) == 1
             label = (row["origin"], row["geometry"], int(row["mesh"]))
             case = records.setdefault(label, {m:np.full((5,18), np.nan) for m in ("newton","qumond")})
             a = case[row["model"]]
             i = (radius-40)//16
             assert np.isnan(a[i, pair-1])
             a[i, pair-1], a[i, pair+8] = float(row["plus_ms2"]), float(row["minus_ms2"])
-    assert len(records) == 8
+    assert len(records) == count
     return records
 
 def rms(x):
