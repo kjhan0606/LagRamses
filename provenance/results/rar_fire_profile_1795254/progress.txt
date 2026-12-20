@@ -1,0 +1,4 @@
+star {'snapshot_n': 194680, 'particle_mass_range': [3802.071128521835, 27560.615227925795], 'closest_kpc': 0.05494548142112384, 'n_inside': 194372, 'mass_inside': 1035729162.699998, 'centroid_offset_2kpc': 0.049689642398920646}
+dm {'snapshot_n': 4592104, 'particle_mass_range': [38899.00814529563, 38899.00814529563], 'closest_kpc': 0.05921696983230441, 'n_inside': 1892043, 'mass_inside': 73598596068.27322}
+coarse {'snapshot_n': 3248534, 'particle_mass_range': [368204.3290395728, 12065319453.968721], 'closest_kpc': 27.260984309727007, 'n_inside': 17, 'mass_inside': 6259473.5936727375}
+gas {'snapshot_n': 4397417, 'particle_mass_range': [7126.535492448858, 44368.60896984238], 'closest_kpc': 0.08783174632535436, 'n_inside': 406319, 'mass_inside': 3150865302.2206116}
