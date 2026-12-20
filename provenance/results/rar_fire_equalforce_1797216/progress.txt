@@ -1,0 +1,10 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+wide constructing spherical control
+shell factor range 0.9474793319874009 1.0261988361467422
+disc mass fraction 0.0
+disc mass fraction 0.25
+disc mass fraction 0.5
+disc mass fraction 0.75
+disc mass fraction 1.0
+FIRE_EQUALFORCE_VERIFIED
