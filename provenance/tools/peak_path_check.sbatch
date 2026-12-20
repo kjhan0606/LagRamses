@@ -67,10 +67,12 @@ case "$site-$mode" in
     l_PP-ql)
         stage q0 peak_dual_series_1782177 REFERENCE_SERIES_VERIFIED
         stage q1 peak_calibrated_segment_1789254 REFERENCE_DUAL_L14_SEGMENT_VERIFIED
-        stage q2 peak_q320_1789313 Q320_VERIFIED
+        git -C "$repo" show "$rev:provenance/tools/peak_q320_stage.sh" >peak_q320_stage.sh
+        source ./peak_q320_stage.sh "${4:-1789313}" "${5:-1789434}" ql
+        stage q2 "$route_dir" Q320_VERIFIED
         stage l0 peak_zoom_lepoch_1782345 LCDM_REFERENCE_EARLY_VERIFIED
         stage l1 peak_calibrated_lsegment_1782492 LCDM_REFERENCE_SEGMENT_VERIFIED
-        stage l2 peak_calibrated_lsegment_1789434 LCDM_REFERENCE_SEGMENT_VERIFIED ;;
+        stage l2 "$route_l_dir" LCDM_REFERENCE_SEGMENT_VERIFIED ;;
     q_PP-ql)
         stage q0 peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
         stage q1 peak_qpp_segment_1790641 QPP_SEGMENT_VERIFIED
@@ -85,7 +87,7 @@ if [[ $mode == n ]];then
     cmp n0/ramses_final3d n1/ramses_final3d
     cmp n1/ramses_final3d n2/ramses_final3d
 else
-    test q2/output_00002 -ef q1/output_00002
+    if [[ $site == q_PP ]];then test q2/output_00002 -ef q1/output_00002;fi
     test q1/output_00001 -ef q0/output_00001
     cmp q0/ramses_final3d q1/ramses_final3d
     cmp q1/ramses_final3d q2/ramses_final3d

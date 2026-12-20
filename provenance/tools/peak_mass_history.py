@@ -32,6 +32,8 @@ def measure(site, mode):
         index = 2 if step == 160 and m == "q" else 1
         if step == 320:
             index = {"q": 3, "n": 2, "l": 1}[m]
+        from peak_density_growth import snapshot_number
+        index = snapshot_number(site, m, step, index)
         a, data[m] = snapshot(m, index, step, root=root, centre=centre)
         np.testing.assert_allclose(a, epoch, rtol=1e-10, atol=0)
         path = root/f"output_{index:05d}"/f"data_{index:05d}.h5"

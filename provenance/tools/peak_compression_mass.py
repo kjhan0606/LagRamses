@@ -38,6 +38,8 @@ def load(site,step,m,centre):
     num = {8:1,160:2 if m=='q' else 1,320:3 if m=='q' else 2}[step]
     root = Path(site,m)
     reject_negative_internal_energy((root/f'rank_{i}.log').read_text() for i in range(16))
+    from peak_density_growth import snapshot_number
+    num = snapshot_number(site, m, step, num)
     a,d,v = snapshot(m,num,step,root=root,centre=centre,velocity=True)
     np.testing.assert_allclose(a,EPOCH[step],rtol=1e-11,atol=0)
     path = root/f'output_{num:05d}'/f'data_{num:05d}.h5'

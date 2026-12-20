@@ -9,6 +9,13 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from peak_seed_force_audit import read
 
 
+def snapshot_number(site, model, step, default):
+    if site == "l_PP" and model == "q" and step == 320:
+        from peak_q320_route import routed_number
+        return routed_number(Path(site, model))
+    return default
+
+
 def snapshot(label, number, step, level=14, root=None, centre=(8224,8224,8224), *, velocity=False, padding=0):
     assert level in (13,14)
     assert isinstance(padding, int) and padding >= 0

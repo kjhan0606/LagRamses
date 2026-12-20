@@ -36,7 +36,7 @@ case "$site" in
           first=peak_dual_series_1782177; second=peak_dual_newton_1782256
           first_marker=REFERENCE_SERIES_VERIFIED; second_marker=REFERENCE_NEWTON_VERIFIED
           q=peak_calibrated_segment_1789254; n=peak_n160_1790673; tag=REFERENCE_DUAL_L14_SEGMENT_VERIFIED
-          q320=peak_q320_1789313; n320=peak_n320_12Wx2VMm; tag320=Q320_VERIFIED ;;
+          n320=peak_n320_12Wx2VMm; tag320=Q320_VERIFIED ;;
     q_PP) meta=peak_qpp_zoom_1790373; ref=1790887
           first=peak_qpp_early_q_1790529; second=peak_qpp_early_n_1790597
           first_marker='QPP_EARLY_VERIFIED q'; second_marker='QPP_EARLY_VERIFIED n'
@@ -62,8 +62,14 @@ case "$step" in
     160) stage q "$q" "$tag"; stage n "$n" "NEWTON_STEP160_VERIFIED $site"
          test "$site/q/output_00001" -ef "$base/runs/$first/output_00001"
          origin=$n; previous=8 ;;
-    320) stage q "$q320" "$tag320"; stage n "$n320" "NEWTON_STEP320_VERIFIED $site"
-         test "$site/q/output_00002" -ef "$base/runs/$q/output_00002"
+    320)
+         if [[ $site == l_PP ]];then
+             git -C "$repo" show "$rev:provenance/tools/peak_q320_stage.sh" >peak_q320_stage.sh
+             source ./peak_q320_stage.sh "${5:-1789313}" "0" q
+             q320=$route_dir
+         fi
+         stage q "$q320" "$tag320"; stage n "$n320" "NEWTON_STEP320_VERIFIED $site"
+         if [[ $site == q_PP ]];then test "$site/q/output_00002" -ef "$base/runs/$q/output_00002";fi
          test "$site/n/output_00001" -ef "$base/runs/$n/output_00001"
          origin=$n; previous=160 ;;
     *) exit 2 ;;
@@ -72,7 +78,11 @@ if [[ $step != 8 ]];then
     [[ $4 =~ ^[0-9]+$ ]]
     prior=$base/analysis/peak_compression_mass_$4
     (cd "$prior";grep -Fxq "GAS_EXCESS_MEASURED $site $previous" COMPLETE
-     cmp peak_compression_mass.py "$out/peak_compression_mass.py"
+     if ! cmp -s peak_compression_mass.py "$out/peak_compression_mass.py";then
+         # The old 8/160 script differs only by the endpoint lookup.
+         cmp peak_compression_mass.py <(sed -e '/^    from peak_density_growth import snapshot_number$/d' \
+             -e '/^    num = snapshot_number(site, m, step, num)$/d' "$out/peak_compression_mass.py")
+     fi
      sha256sum --strict --status -c artifacts.sha256)
     sha256sum "$prior"/{summary.json,artifacts.sha256} >>inputs.sha256
     cp "$prior/summary.json" prior.json

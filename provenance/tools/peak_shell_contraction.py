@@ -60,6 +60,8 @@ def analyse(site, mode):
         reject_negative_internal_energy((root/f'rank_{i}.log').read_text()
                                         for i in range(8 if m=='l' else 16))
         index = 1 if m=='l' else {'early':1,'late':2,'320':3}[mode] - int(m=='n' and mode!='early')
+        from peak_density_growth import snapshot_number
+        index = snapshot_number(site, m, step, index)
         a, d, v = snapshot(m,index,step,root=root,centre=centre,velocity=True)
         np.testing.assert_allclose(a,epoch,rtol=1.e-10,atol=0)
         data[m] = d,v

@@ -72,10 +72,11 @@ case "$site-$mode" in
         for m in q l initial;do cmp "$site/$m/site.json" "$site/summary.json";done ;;
     l_PP-320)
         stage initial peak_dual_series_1782177 REFERENCE_SERIES_VERIFIED
-        stage q peak_q320_1789313 Q320_VERIFIED
+        git -C "$repo" show "$rev:provenance/tools/peak_q320_stage.sh" >peak_q320_stage.sh
+        source ./peak_q320_stage.sh "${5:-1789313}" "${6:-1789434}" ql
+        stage q "$route_dir" Q320_VERIFIED
         stage n peak_n320_12Wx2VMm 'NEWTON_STEP320_VERIFIED l_PP'
-        stage l peak_calibrated_lsegment_1789434 LCDM_REFERENCE_SEGMENT_VERIFIED
-        test "$site/q/output_00002" -ef "$base/runs/peak_calibrated_segment_1789254/output_00002"
+        stage l "$route_l_dir" LCDM_REFERENCE_SEGMENT_VERIFIED
         grep -Fxq 1791919 "$site/n/jobid.txt"
         nparent=$base/runs/peak_n160_1790673 ;;
     q_PP-320)

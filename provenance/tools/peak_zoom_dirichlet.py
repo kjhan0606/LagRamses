@@ -139,6 +139,8 @@ def main(site, mode):
         reject_negative_internal_energy((root/f"rank_{i}.log").read_text()
                                         for i in range(8 if m == "l" else 16))
         k = {8: 1, 160: 2 if m == "q" else 1, 320: {"q": 3, "n": 2, "l": 1}[m]}[step]
+        from peak_density_growth import snapshot_number
+        k = snapshot_number(site, m, step, k)
         a, delta = snapshot(m, k, step, root=root, centre=centre)
         np.testing.assert_allclose(a, epoch, rtol=1e-10, atol=0)
         p, native, factor, dx = gravity(root/f"output_{k:05d}"/f"data_{k:05d}.h5", centre)

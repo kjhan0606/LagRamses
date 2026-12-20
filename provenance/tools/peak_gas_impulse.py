@@ -37,6 +37,9 @@ def read(name, centre, index, *, primitives=False):
     number = 2 if index == 1 and (branch == "q" or Path(name, "output_00002").is_dir()) else 1
     if index == 2:
         number = {'q': 3, 'n': 2, 'l': 1}[branch]
+        if branch == "q" and Path("q_route.json").is_file():
+            from peak_q320_route import routed_number
+            number = routed_number(Path(name))
     sub = Path(name, f"output_{number:05d}")
     path = sub/f"data_{number:05d}.h5"
     info = dict(tuple(t.strip() for t in line.split("=")) for line in

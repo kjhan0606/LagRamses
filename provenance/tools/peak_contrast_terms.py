@@ -57,6 +57,8 @@ def run(site,mode):
         root=Path(site,m)
         reject_negative_internal_energy((root/f"rank_{i}.log").read_text() for i in range(8 if m=="l" else 16))
         index={"q":3,"n":2,"l":1}[m] if step==320 else (2 if m=="q" and step==160 else 1)
+        from peak_density_growth import snapshot_number
+        index = snapshot_number(site, m, step, index)
         a,data[m]=snapshot(m,index,step,root=root,centre=centre)
         np.testing.assert_allclose(a,epoch,rtol=1.e-10,atol=0)
     ref=json.loads(Path("reference.json").read_text())

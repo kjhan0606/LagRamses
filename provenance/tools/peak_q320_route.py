@@ -98,6 +98,23 @@ def verify(producer, step):
     return dict(root=str(root),number=f"{number:05d}",aexp=epoch,first=trail[0]["aexp"],trail=trail)
 
 
+def routed_number(root):
+    """Read only the endpoint certified by the staged l_PP chain."""
+    if not __debug__:
+        raise RuntimeError("Assertions must be enabled")
+    result = json.loads(Path("q_route.json").read_text())
+    assert Path(root).resolve()==Path(result["root"])
+    endpoint = result["trail"][-1]
+    order = chain(endpoint["job"],320)
+    assert [t["job"] for t in result["trail"]]==order
+    for item in result["trail"]:
+        assert (item["step"],item["number"])==SEGMENTS[item["job"]][1:3]
+    assert Path(result["root"])==RUNS/SEGMENTS[order[-1]][0]
+    assert sha(Path(root)/"artifacts.sha256")==endpoint["manifest"]
+    assert endpoint["number"]==int(result["number"])
+    return endpoint["number"]
+
+
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
