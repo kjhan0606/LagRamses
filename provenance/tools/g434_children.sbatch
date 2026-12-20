@@ -36,9 +36,15 @@ show results/g434_cold_1794939/response.csv >cold.csv
 cp "$base/runs/g434_qwork_CnHthPSQ/rank_1.log" .
 for f in g434_local g434_qwork lcdm_g205_spatial_refinement_z49 g434_children;do show "tools/$f.py" >"$f.py";done
 sha256sum *.py rank_1.log observed.json cold.csv >inputs.sha256
-env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB g434_local.py "$base/runs/qumond_g434_sources_1765640/output_00006/data_00006.h5" --capture
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB -c '
+import runpy,sys,numpy as np
+sys.path.insert(0,".")
+s=runpy.run_path("g434_local.py")["stencil"]
+np.savetxt("region.dat",[s[i,j,k] for k in range(-3,4) for j in range(-3,4) for i in range(-3,4)])
+' "$base/runs/qumond_g434_sources_1765640/output_00006/data_00006.h5" --capture
 for f in mesh.json history.csv faces.csv;do cmp "$f" <(show results/g434_local_1794924/"$f");done
-sha256sum stencil.dat target.dat >>inputs.sha256
+git -C "$repo" show "$rev:patch/lagRamses/qumond_child_limit.inc" >qumond_child_limit.inc
+sha256sum region.dat qumond_child_limit.inc stencil.dat target.dat >>inputs.sha256
 show tools/g434_children.f90 >driver.f90
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -72,5 +78,6 @@ sha256sum driver "$build"/{artifacts.sha256,reference_objects.sha256,build.log} 
 unset RAR_SLOPE_COUNTS
 /home/kjhan/miniconda3/bin/python -IsB g434_children.py
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt policy.txt inputs.sha256 driver.f90 g434_children.py transport.csv budgets.txt cases.txt checkpoint.sha256 sources.sha256 >artifacts.sha256
-echo G434_LOCAL_CHILDREN_ONLY >COMPLETE
+cmp transport.csv <(show results/g434_children_1795390/transport.csv)
+sha256sum job.sbatch revision.txt policy.txt inputs.sha256 driver.f90 g434_children.py transport.csv refinement.csv limited.csv budgets.txt cases.txt checkpoint.sha256 sources.sha256 >artifacts.sha256
+echo G434_LOCAL_PROLONGATION_ONLY >COMPLETE
