@@ -1,0 +1,7 @@
+m11b 0.1
+m11c 0.1
+m11h 0.1
+m11b 0.05
+m11c 0.05
+m11h 0.05
+FIRE_GRADIENT_VERIFIED
