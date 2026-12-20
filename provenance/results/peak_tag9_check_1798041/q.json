@@ -1,0 +1,24 @@
+{
+  "receipt": {
+    "branch": "q",
+    "centre": [
+      15,
+      226,
+      88
+    ],
+    "radius": 12,
+    "count": 7153,
+    "mask_sha256": "e0d516af3a8207a1d049dc47fe0a73dbf739ed34a26d3d5640f2531d74ac1481",
+    "slot": 18,
+    "predicted_mass": 0.0004269096533542002,
+    "mean_density": 1.0013079081236602
+  },
+  "measured_mass": 0.0004269096637113672,
+  "max_mass_drift": 2.220446049250313e-15,
+  "max_initial_error": 2.4260793596297958e-08,
+  "max_energy_change": 0.0,
+  "max_gas_mass_change": 0.0,
+  "steps": 2,
+  "epoch": 0.01001894109011635,
+  "force_rms_change": 2.220446049250313e-16
+}
