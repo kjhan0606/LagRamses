@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --partition=normal
 #SBATCH --ntasks=16
-#SBATCH --job-name=rar-z9-wide-gate
+#SBATCH --job-name=rar-z9-kick-gate
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=16G
 #SBATCH --time=00:30:00
@@ -23,7 +23,7 @@ test "$(realpath "$out")" = "$out"
 test "$SLURM_NTASKS" = 16
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/peak_z9_wide.sbatch)
-build=$base/builds/peak_z9_build_1795115
+build=$base/builds/peak_z9_kick_1795150
 orig=$base/runs/peak_parent_z9_1790857
 gate=$base/runs/peak_reference_gate_1781075
 cd "$out"
@@ -36,9 +36,9 @@ sha256sum --strict --status -c staged.sha256
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 21474836480
 (cd "$build"
- grep -Fxq Z9_BINARY128_SUMS_BUILT COMPLETE
- cmp artifacts.sha256 <(show results/peak_z9_build_1795115/artifacts.sha256)
- sha256sum --strict --status -c products.sha256 artifacts.sha256)
+ grep -Fxq Z9_BINARY128_KICK_BUILT COMPLETE
+ cmp artifacts.sha256 <(show results/peak_z9_kick_1795150/artifacts.sha256)
+ sha256sum --strict --status -c products.sha256 source.sha256 artifacts.sha256)
 (cd "$orig"
  grep -Fxq 5619937c8578cc11f13f83371b2a4cd5aeb7cacb revision.txt
  sha256sum --strict --status -c staged.sha256 inputs.sha256)
@@ -50,9 +50,9 @@ if [[ $mode == gate ]];then
     cmp effective.nml "$gate/effective.nml"
     echo "Two updates, noutput=1 aout=1.1 (unreachable), no snapshots or backups, 2 GiB budget." >policy.txt
 else
-    g=/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_FFFtDOwR
+    g=/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_o6vz4oQS
     (cd "$g"
-     grep -Fxq Z9_WIDE_GATE_VERIFIED COMPLETE
+     grep -Fxq Z9_KICK_GATE_VERIFIED COMPLETE
      cmp artifacts.sha256 <(show results/peak_z9_gate_$(cat jobid.txt)/artifacts.sha256)
      sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
     cmp effective.nml "$orig/effective.nml"
@@ -94,7 +94,7 @@ for f in rank_*.log; do
 done
 shopt -s nullglob
 files=(output_* backup_*)
-test -z "$(printf '%s' "${files[@]}")" || [[ $mode == parent9 && ${files[*]} == output_00001 ]]
+if [[ $mode == gate ]];then test "${#files[@]}" -eq 0;else test "${files[*]}" = output_00001;fi
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
 awk '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!="T" || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
@@ -116,7 +116,7 @@ for x,y in zip(new["transport"],old["transport"],strict=True):
     assert x["changed"]==y["changed"]
     np.testing.assert_allclose(x["minima"],y["minima"],rtol=1e-10,atol=1e-22)
 PY
-    marker=Z9_WIDE_GATE_VERIFIED
+    marker=Z9_KICK_GATE_VERIFIED
     sha256sum rank_*.log transport.json baseline.json >logs.sha256
 else
     test -f output_00001/COMPLETE
@@ -132,7 +132,7 @@ PY
     marker='PARENT_Z9_VERIFIED q'
     sha256sum rank_*.log transport.json summary.json output_00001/{COMPLETE,info_00001.txt,data_00001.h5} >logs.sha256
 fi
-bytes=$(stat -c %s * output_00001/* 2>/dev/null |awk '{s+=$1}END{print s+0}' || true)
+bytes=$(stat -c %s * output_00001/* |awk '{s+=$1}END{print s+0}')
 test -n "$bytes"
 awk -v x="$bytes" -v mode="$mode" 'BEGIN{exit !(x>0 && x<((mode=="gate"?2:10)*1073741824))}'
 sha256sum --strict --status -c inputs.sha256
