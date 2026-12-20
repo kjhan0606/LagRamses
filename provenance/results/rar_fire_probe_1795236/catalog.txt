@@ -1,0 +1,110 @@
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11i_res7100/track/host_coordinates.hdf5
+['host.axis.ratios', 'host.position', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id']
+host.position (601, 1, 3) [[48158.684 38568.77  42326.562]]
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11i_res7100/output/snapshot_600.hdf5
+Time 1.0
+HubbleParam 0.68
+BoxSize 58480.0
+NumPart_ThisFile [4397417 4592104 3248534       0  194680       0]
+NumFilesPerSnapshot 1
+MassTable [0. 0. 0. 0. 0. 0.]
+Redshift 0.0
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4']
+PartType0 Coordinates (4397417, 3) float64 None [33131.36366848 26406.37927279 28468.18828639]
+PartType0 Masses (4397417,) float32 None 4.846044e-07
+PartType1 Coordinates (4592104, 3) float64 None [33131.5913321  26401.98950025 28464.65629422]
+PartType1 Masses (4592104,) float32 None 2.6451326e-06
+PartType2 Coordinates (3248534, 3) float64 None [33196.18508995 26752.50818892 28279.31771998]
+PartType2 Masses (3248534,) float32 None 2.5037894e-05
+PartType4 Coordinates (194680, 3) float64 None [32749.0952383  26221.94851397 28782.31322645]
+PartType4 Masses (194680,) float32 None 3.2271663e-07
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11e_res7100/track/host_coordinates.hdf5
+['host.axis.ratios', 'host.position', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id']
+host.position (601, 1, 3) [[44675.387 39964.527 40615.547]]
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11e_res7100/output/snapshot_600.hdf5
+Time 0.9999999999999996
+HubbleParam 0.68
+BoxSize 58480.0
+NumPart_ThisFile [10886907 11213040  3946497        0   326376        0]
+NumFilesPerSnapshot 1
+MassTable [0. 0. 0. 0. 0. 0.]
+Redshift 4.440892098500626e-16
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4']
+PartType0 Coordinates (10886907, 3) float64 None [31124.74010651 27979.75644943 27072.43610129]
+PartType0 Masses (10886907,) float32 None 4.846044e-07
+PartType1 Coordinates (11213040, 3) float64 None [31126.25314946 27954.91436191 27073.90186259]
+PartType1 Masses (11213040,) float32 None 2.6451326e-06
+PartType2 Coordinates (3946497, 3) float64 None [12908.15527081 24625.30023245  4078.91448669]
+PartType2 Masses (3946497,) float32 None 0.8204417
+PartType4 Coordinates (326376, 3) float64 None [31439.26014476 27740.85219713 26862.03005374]
+PartType4 Masses (326376,) float32 None 4.3157317e-07
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11h_res7100/track/host_coordinates.hdf5
+['host.axis.ratios', 'host.position', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id']
+host.position (601, 1, 3) [[39874.227 42037.49  46218.984]]
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11h_res7100/output/snapshot_600.hdf5
+Time 0.999999999715342
+HubbleParam 0.68
+BoxSize 58480.0
+NumPart_ThisFile [15054933 15799600  4341648        0   744667        0]
+NumFilesPerSnapshot 1
+MassTable [0. 0. 0. 0. 0. 0.]
+Redshift 2.846580748894212e-10
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4']
+PartType0 Coordinates (15054933, 3) float64 None [27298.47337572 28813.40042465 32017.51943873]
+PartType0 Masses (15054933,) float32 None 4.846044e-07
+PartType1 Coordinates (15799600, 3) float64 None [27302.28484285 28811.84681894 32014.41401719]
+PartType1 Masses (15799600,) float32 None 2.6451326e-06
+PartType2 Coordinates (4341648, 3) float64 None [15287.19096852 14264.18794632 24890.64099197]
+PartType2 Masses (4341648,) float32 None 0.8204417
+PartType4 Coordinates (744667, 3) float64 None [27081.96823937 28556.25228653 31461.4144927 ]
+PartType4 Masses (744667,) float32 None 3.436927e-07
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11d_res7100/track/host_coordinates.hdf5
+['host.axis.ratios', 'host.position', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id']
+host.position (601, 1, 3) [[42837.33 41809.45 39224.52]]
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11d_res7100/output/snapshot_600.hdf5
+Time 0.9999999990740428
+HubbleParam 0.68
+BoxSize 58480.0
+NumPart_ThisFile [15125120 16077408  4172214        0   952466        0]
+NumFilesPerSnapshot 1
+MassTable [0. 0. 0. 0. 0. 0.]
+Redshift 9.25957310826675e-10
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4']
+PartType0 Coordinates (15125120, 3) float64 None [29060.49472854 28230.77501324 26114.42608104]
+PartType0 Masses (15125120,) float32 None 4.846044e-07
+PartType1 Coordinates (16077408, 3) float64 None [29060.52919854 28228.74363852 26116.25031773]
+PartType1 Masses (16077408,) float32 None 2.6451326e-06
+PartType2 Coordinates (4172214, 3) float64 None [28938.03921206 28478.46325372 27195.4040705 ]
+PartType2 Masses (4172214,) float32 None 2.5037894e-05
+PartType4 Coordinates (952466, 3) float64 None [29117.69084075 28486.97284826 26748.02855023]
+PartType4 Masses (952466,) float32 None 3.2735164e-07
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11b_res2100/track/host_coordinates.hdf5
+['host.axis.ratios', 'host.position', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id']
+host.position (601, 1, 3) [[23348.855 20506.416 22598.102]]
+done
+https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11b_res2100/output/snapshot_600.hdf5
+Time 0.9999999999999996
+HubbleParam 0.702
+BoxSize 40000.0
+NumPart_ThisFile [22336883 22374200 19623813        0    37213        0]
+NumFilesPerSnapshot 1
+MassTable [0. 0. 0. 0. 0. 0.]
+Redshift 4.440892098500626e-16
+['Header', 'PartType0', 'PartType1', 'PartType2', 'PartType4']
+PartType0 Coordinates (22336883, 3) float64 (10907, 1) [16390.83368742 14394.92413992 15863.75065646]
+PartType0 Masses (22336883,) float32 (21814,) 1.5445059e-07
+PartType1 Coordinates (22374200, 3) float64 (10925, 1) [16390.86426412 14394.92931357 15863.71638668]
+PartType1 Masses (22374200,) float32 (21850,) 7.31766e-07
+PartType2 Coordinates (19623813, 3) float64 (19164, 1) [17175.84559984 15624.01257948 16204.01902292]
+PartType2 Masses (19623813,) float32 (19164,) 7.0301226e-06
+PartType4 Coordinates (37213, 3) float64 (2326, 1) [16390.82230377 14394.92777869 15863.76286379]
+PartType4 Masses (37213,) float32 (2326,) 9.468832e-08
+done
