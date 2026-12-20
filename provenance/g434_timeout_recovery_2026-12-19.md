@@ -246,3 +246,46 @@ differ in their initial fields, expansion histories, time steps and
 slope limiters. QUMOND uses monotonized central slopes. The pair
 therefore compares two numerical realizations and cannot isolate
 the gravitational force law. Both jobs were pending at submission.
+
+## Distinguishing slope reconstruction from time resolution
+
+The QUMOND run uses monotonized central slopes. To complete the
+two-by-two comparison on the Group 434 ΛCDM input, Grammar 1792657
+uses 321bcb1a with the same slope setting at Courant factor 0.2.
+The 18-step minmod run 1792251 differs only in slope_type. The
+eight-step reference 1791896 used both slope settings at Courant
+factor 0.4. All four trials start at redshift 99 with HLLC and
+pressure_fix off. The number of steps and nremap change together
+when the Courant factor changes. Each run remaps only at step zero.
+
+The effective file is
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_courant_HaC4DhqJ/trial/effective.nml`.
+The job requests eight ranks at 32 GiB each for up to three hours.
+The one unreachable output has aout = 1.1 and tout = 1e100. Both
+foutput and fbackup are 1e9. No snapshots or backups are due.
+The 4 GiB allowance covers the executable and logs. The filesystem
+had 138 TiB free at staging.
+
+### Accounting for the thermal update
+
+For each level and time interval we read the accepted energy change
+and the positive and negative contributions to the source term. We
+convert each increment to erg with its own recorded energy unit.
+The residual is the accepted change minus heating plus the magnitude
+of cooling. In the native cooling routine the thermal state is
+bounded before adding the effective source term. The accepted
+change uses the original conserved energy as its baseline. Their
+difference can therefore include the effect of bounding the input
+temperature and floating-point roundoff. The log does not separate
+those terms by cell.
+
+The global inventories immediately before and after level 8 cooling
+provide an independent check of that level only. Finer levels have
+already completed cooling. The leaf volumes across all levels must
+cover the box exactly at each synchronized step. The comparison
+uses the shortest total elapsed proper time since initialization.
+When this cuts through a step, we weight the step by its fractional
+duration and report its entire contribution as well. This is a
+constant-rate interpolation within that step. The counts of thermal
+alerts cover each full run because rank-local messages alone cannot
+assign every event an exact time.
