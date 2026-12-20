@@ -1,0 +1,1 @@
+Integrated H I and channel counts only with stellar photometry. No test velocities, snapshots or backups. Allow 1 GiB.

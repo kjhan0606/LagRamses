@@ -46,6 +46,7 @@ done
 test "$(wc -l <inputs.sha256)" = 7
 sha256sum --strict --status -c inputs.sha256
 get j125_1794969 predicted baseline
+get j125_cv_1794973 summary prior_run
 frozen=$base/rar_p2_dr2h_hi_1773203
 cmp "$frozen/inputs.sha256" <(show results/rar_p2_dr2h_hi_1773203/inputs.sha256)
 (cd "$frozen";sha256sum --strict --status -c inputs.sha256)

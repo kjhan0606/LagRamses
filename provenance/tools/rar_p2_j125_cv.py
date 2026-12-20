@@ -46,7 +46,8 @@ def main():
     history,train,force=[],[],[]
     ref={.3:'weaker_smoothing',1.:'nominal',3.:'stronger_smoothing'}
     r45=np.array([3.5,4.5])
-    for strength in (.3,1.,3.,5.,7.,10.,15.,20.,30.):
+    strengths=(.3,1.,3.,5.,7.,10.,15.,20.,30.,40.,60.,100.,150.,200.,300.,500.,1000.)
+    for strength in strengths:
         fit,profile=fit_profile(src,data,meta,meta,geo,prep,True,strength,'nominal')
         yfull=np.array([float(t['sigma_hi_msun_pc2']) for t in profile])
         if strength in ref:
@@ -95,10 +96,13 @@ def main():
                     np.testing.assert_allclose(q,[float(t['g_qumond_m_s2'])*1e10 for t in old],rtol=1e-7,atol=1e-10)
                 gap=np.diff((q[3:]-b[3:])/r45).item()*1e-10
                 limit=solve(r45,b[3:],q[3:],True,True)[0] if min(q[3:])>0 else ''
+                outer=solve(np.array([2.5,3.5,4.5]),b[2:],q[2:],True,True)[0] if min(q[2:])>0 else ''
+                all5=solve(np.arange(5)+.5,b,q,True,True)[0] if min(q)>0 else ''
                 history.append(dict(**key,prior=prior,gap_per_beam=gap,min_speed_fraction=limit,
+                                    outer_three=outer,all_five=all5,
                                     noninward=' '.join(str(i+1) for i in np.flatnonzero(q<=0))))
         print(strength,flush=True)
-    assert len(force)==450 and len(history)==90 and len(train)==45
+    assert len(force)==50*len(strengths) and len(history)==10*len(strengths) and len(train)==5*len(strengths)
     write('cross',train)
     write('fields',force)
     write('pairs',history)
@@ -113,9 +117,14 @@ def main():
                           mean_heldout_rms=np.mean([row['rms_test'] for row in folds]),
                           mean_heldout_rms_pair=np.mean([row['rms_test_pair'] for row in folds]),
                           full_support5=block[0]["full_mask_support5"],full_constant=full[0]['min_speed_fraction'],full_formed=full[1]['min_speed_fraction'],
+                          triple_constant=full[0]['outer_three'],triple_formed=full[1]['outer_three'],
+                          five_constant=full[0]['all_five'],five_formed=full[1]['all_five'],
                           positive_half=sum(row['gap_per_beam']>0 for row in half),
                           half_with_circular_pair=sum(row['min_speed_fraction']!='' for row in half),
                           half_exact=sum(row['min_speed_fraction']==0 for row in half)))
+    for row,original in zip(table,read('prior_run')):
+        for k,v in original.items():
+            np.testing.assert_allclose(float(row[k]),float(v),atol=1e-10,rtol=1e-8)
     write('summary',table)
 
 if __name__=='__main__':
