@@ -99,3 +99,72 @@ as few as 1235 across the draws. The smallest inner radius exceeds
 binning is 0.251 km/s or less. These checks cannot establish force
 convergence in the galaxy. We have no repeat at higher mass resolution.
 The convolved line profiles and pressure support are outside this test.
+
+## Combined comparison
+
+| Job | Host | Approximate R200m (kpc) | High-resolution DM particles within R200m | M★,90 (10⁹ M☉) | Last exported radius (kpc) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [1795254](results/rar_fire_profile_1795254/) | m11i | 133 | 1,892,043 | 0.919 | 27.26 |
+| [1795255](results/rar_fire_profile_1795255/) | m11e | 171 | 4,072,233 | 1.373 | 50 |
+| [1795256](results/rar_fire_profile_1795256/) | m11h | 184 | 4,962,803 | 3.589 | 50 |
+| [1795257](results/rar_fire_profile_1795257/) | m11d | 213 | 7,654,298 | 3.851 | 50 |
+| [1795258](results/rar_fire_profile_1795258/) | m11b | 114 | 4,272,461 | 0.0445 | 50 |
+
+The profiles use 10,424 M☉ per high-resolution dark particle for m11b
+and 38,899 M☉ for the other four hosts. The counts do not imply a
+million stellar particles within the luminous discs. m11b has only
+34,614 star particles inside the tabulated halo radius. Its low mass
+makes it a useful control for the dependence on the donor.
+
+[Figure (PDF)](results/rar_fire_figure_1795292/j124433.pdf) · [Velocity differences](results/rar_fire_suite_1795288/rings.csv) · [Joint statistics](results/rar_fire_suite_1795288/joint.csv) · [Native spherical RAR](results/rar_fire_suite_1795288/native.csv)
+
+![J124433 predictions for the two stellar priors](results/rar_fire_figure_1795292/j124433.png)
+
+Positive values indicate that QUMOND predicts a higher circular
+speed. Horizontal offsets separate markers at each radius. The
+actual positions are 0.5, 1.5 and 2.5 beam widths. Filled blue points
+are hosts within 0.3 dex of the stellar mass proxy at the median
+distance. Open symbols are controls outside this window. The NFW
+diamonds include the halo mass and concentration draws. Intervals
+for fixed simulated hosts reflect distance variation only. The
+[calculation](results/rar_fire_suite_1795288/) repeats all entries
+for m11i and NFW from job 1795267 before drawing the figure.
+
+## What can these haloes reproduce?
+
+With the constant SFR prior, m11i and m11e fall within the stellar
+mass window at the median distance. The same 4096 distances give
+the following median paired differences for J124433−021916, in km/s.
+
+| Halo | 0.5 beam | 1.5 beams | 2.5 beams | Median maximum fractional difference at the outer two radii |
+| --- | ---: | ---: | ---: | ---: |
+| m11i | −2.91 | +6.00 | +18.31 | 20.22% |
+| m11e | −18.56 | −14.06 | +2.37 | 21.21% |
+| Conditional NFW | −19.77 | −4.51 | +10.85 | 15.47% |
+
+The middle ring changes sign between m11i and m11e. This persists
+when restricting the distance draws separately to the stellar
+mass window (+6.07 and −13.17 km/s, with 3868 and 2807 draws).
+Under the formed mass prior **none** of the five hosts falls inside
+the window at the median distance. The conclusion thus depends on
+which stellar population model we adopt.
+
+None of the five unscaled profiles or the NFW draws matches all
+three radii to within 5% in any sampled distance draw under either
+prior. This statement includes the unresolved half-beam ring. If
+we drop the first ring and remove one overall velocity normalization,
+the median maximum discrepancy falls to 6.55% for m11i and 10.90%
+for m11e under the constant SFR prior. m11d comes closer in shape
+(2.85%) but differs from the stellar proxy by +0.68 dex. We do not
+choose an analogue by minimizing a velocity difference.
+
+The [free spherical fit](results/rar_p2_map_rar_1795199/README.md)
+admits an exact match. The five examples show why this freedom
+matters. They do not determine its probability in ΛCDM. Their
+baryonic assembly histories differ from the history of J124433.
+All of these predictions concern intrinsic circular speeds. The
+two outer radii provide only one shape constraint after rescaling.
+A population test needs more mass-matched haloes, resolved profiles
+through the beam, independent distance and stellar mass information,
+and a model of noncircular motions. We did not inspect the observed
+rotation speeds.
