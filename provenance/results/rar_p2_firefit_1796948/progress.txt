@@ -1,0 +1,9 @@
+2_constant_sfr_broad_m11q_m11i 56
+2_constant_sfr_broad_m11q_m11e 43
+2_constant_sfr_broad_m11i_m11e 285
+2_broad_formed_mass_m11q_m11i 48
+4_constant_sfr_broad_m11q_m11i 176
+4_constant_sfr_broad_m11q_m11e 47
+4_constant_sfr_broad_m11i_m11e 197
+5_constant_sfr_broad_m11i_m11e 173
+HALO_SCORES_VERIFIED
