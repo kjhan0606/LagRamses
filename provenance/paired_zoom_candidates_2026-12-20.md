@@ -2404,3 +2404,75 @@ less than 3 × 10⁻⁹ km/s on this mesh. The two arrangements have
 identical even Newtonian forces in polar coordinates by symmetry.
 Neither this cancellation nor the fitted first harmonic constrains
 how a live halo, pressure or an asymmetric gas distribution responds.
+
+### Direct integration at fixed positions
+
+[Grammar 1793839](results/peak_ddo154_trace_1793839/trajectories.json)
+used 7517f644. In the disc plane we added the difference between
+the perturbed and isolated acceleration grids to the circular force.
+We subtracted the perturbing acceleration at the origin, fixing
+the accelerating frame. The individual trajectories feel both odd
+and even forcing. We integrated the polar equations of motion with
+a fourth-order Runge–Kutta scheme and adjusted the initial coordinates
+of circular orbits until they arrived at the same sampling positions
+to within 10⁻⁹ kpc. This compares velocities at fixed positions.
+The local inverse map had positive sampled Jacobians. This diagnostic
+cannot exclude unresolved crossings.
+
+| Time (Myr) | QUMOND range at 7.639 kpc (km/s) | Newtonian maximum (km/s) | Change on doubling samples and steps (km/s) |
+|---|---:|---:|---:|
+| 50 | 0.01472–0.14460 | 0.0000151 | 0.0000053 |
+| 100 | 0.04858–0.20331 | 0.0000996 | 0.0000163 |
+
+All amplitudes use the same projection convention as the linear test.
+The last column rounds up the largest QUMOND change between 64 angles
+and 32 time steps and 128 angles and 64 time steps. Only the 62.5 pc
+field entered this orbit test. In the full calculation, the two
+Newtonian perturbations need not cancel because each orbit samples
+a different field along its path.
+
+After 100 Myr, the largest departure from the linear prediction was
+0.04882 km/s. The calculation extrapolates the circular speed near
+the first and last ring. Excluding those rings reduced the departure
+to 0.04439 km/s. In the single-companion case, a tracer moved by
+as much as 0.522 kpc in radius. On reducing both perturbations to
+one per cent and scaling the velocities back up, the largest departure
+fell to 0.00056 km/s. This supports a dynamical origin of the discrepancy
+within the prescribed model. The result depends on the accelerating
+frame and the sudden application of a static perturbation. It does
+not test the evolution of a self-gravitating gas disc.
+
+### One viewing angle for the entire disc
+
+[Grammar 1793857](results/peak_ddo154_view_1793857/common.json)
+repeated the integrations with 0f48548d. For each ring it reproduced
+the third-harmonic extrema from the complex coefficients by fitting
+sines and cosines directly to the projected velocities. The
+[figure](results/peak_ddo154_view_1793857/third.pdf) shows the range
+over directions and the rms of the amplitude over those directions.
+These ring amplitudes need not peak at the same viewing angle.
+
+To assess the whole field we projected along two perpendicular
+directions and accumulated a 2 × 2 matrix of their mean products.
+We gave each ring and each azimuth equal weight. The square roots
+of the two eigenvalues bound the spatial rms over single viewing
+angles for the entire disc. For one sinusoid the rms over azimuth
+equals its amplitude divided by √2. A synthetic pair of rings with
+perpendicular principal axes tested the common-angle constraint.
+
+| Time (Myr) | Third harmonic | Third harmonic, interior ten rings | All odd orders above one | Third-order fraction of odd residual power |
+|---|---:|---:|---:|---:|
+| 50 | 0.0198–0.0363 | 0.0212–0.0232 | 0.0294–0.0373 | 44.3–96.3% |
+| 100 | 0.0450–0.0602 | 0.0448–0.0509 | 0.0526–0.0628 | 73.3–92.2% |
+
+These are QUMOND spatial rms differences in km/s divided by sin(i).
+Each power ratio compares the two projections at the same angle.
+The Newtonian control at 100 Myr gave a third-harmonic spatial rms
+of 0.0000074–0.0000297 km/s. Only the prescribed companion was split.
+A real galaxy supplies one configuration. The split experiment
+cannot measure the difference between the two configurations
+observationally. The small velocity scale cautions against using
+the peak force contrast as a forecast of detectability. A test on
+an independent galaxy needs its measured mass distribution and
+geometry, gas dynamics, the instrumental beam, velocity errors and
+a halo population constrained independently of these harmonics.
