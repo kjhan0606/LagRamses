@@ -1,0 +1,1 @@
+full fields, three existing snapshots, no evolution, dumps or backups, 1 GiB for tables.
