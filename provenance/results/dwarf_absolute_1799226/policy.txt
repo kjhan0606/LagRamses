@@ -1,0 +1,1 @@
+Compare mock projected rotation speeds without rescaling. No observed speeds, snapshots or backups. 512 MiB allowance.
