@@ -1,0 +1,1 @@
+Compare paired mock acceleration changes only. No observed speeds, snapshots or backups. 512 MiB allowance.
