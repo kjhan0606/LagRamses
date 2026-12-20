@@ -7,7 +7,7 @@ import numpy as np
 
 from ic1954_beam import (RATE, archive, axes, check, design, opposing, polar_grid,
                          regress, response, sample_los)
-from ic1954_mock import CH, N, beams, extract, inject, noise, profiles
+from ic1954_mock import N, beams, extract, inject, noise, profiles
 from ic1954_sky import get, windows
 
 LABELS = ("newton", "qumond", "null")
@@ -15,12 +15,13 @@ FITS = ("first", "first_third")
 SOURCES = ("hi_geometry", "inner_hi", "infrared_geometry")
 SEED = 19542026
 REPEATS = 2
+BAND = np.arange(-256.,257.,4.)
 
 
 def plan():
     # The calibration uses flat nulls only, with the truth labels hidden from
     # the ranking. Leave each streamed null for the out-of-family stress test.
-    return dict(seed=SEED, spectra_per_cell=REPEATS*N, snr=[20, 50], sources=SOURCES,
+    return dict(seed=SEED, channels_kms=[-256, 256, 4], spectra_per_cell=REPEATS*N, snr=[20, 50], sources=SOURCES,
                 injection_grid=256, fit_grid=512, duration_myr=25,
                 origin="survey", senses=[-1, 1], truth=LABELS, fits=FITS,
                 scenarios=["flat", "stream"],
@@ -76,7 +77,7 @@ def templates(base, extra, footprint, window, previous):
                     for scenario in ("flat", "stream"):
                         background = sense*inject(xy, q, scenario)
                         for model in LABELS:
-                            spec = profiles(w, background+sky[model])
+                            spec = profiles(w, background+sky[model], BAND)
                             injections[name, sense, scenario, model] = spec
     assert len(bank) == 24 and len(injections) == 36 and verified == 30
     return bank, injections, verified
@@ -111,8 +112,8 @@ def counts(pred, margin, valid, threshold):
 def simulate(signal, snr, chol, seed):
     rng = np.random.default_rng(seed)
     sigma = np.median(signal.max(axis=1))/snr
-    samples = np.concatenate([noise(rng, chol) for _ in range(REPEATS)])
-    return extract(signal[None] + sigma*samples)
+    samples = np.concatenate([noise(rng, chol, BAND) for _ in range(REPEATS)])
+    return extract(signal[None] + sigma*samples, BAND)
 
 
 def tests():

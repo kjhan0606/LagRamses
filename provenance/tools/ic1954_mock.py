@@ -38,30 +38,31 @@ def beams(ref):
     return np.linalg.cholesky(cov+1.e-12*np.eye(len(pos)))
 
 
-def profiles(w, los):
-    hi = (CH[None, :]+2-los[:,None])/8.
+def profiles(w, los, channels=CH):
+    check(np.diff(channels), 4., rtol=0., atol=0.)
+    hi = (channels[None, :]+2-los[:,None])/8.
     lines = ndtr(hi)-ndtr(hi-.5)
     signal = w@lines
     check(signal.sum(axis=1), 1., atol=1.e-12, rtol=0.)
-    check(signal@CH, w@los, atol=1.e-10, rtol=0.)
+    check(signal@channels, w@los, atol=1.e-10, rtol=0.)
     return signal
 
 
-def noise(rng, chol):
-    z = rng.standard_normal((N, len(CH)+2, 90))@chol.T
+def noise(rng, chol, channels=CH):
+    z = rng.standard_normal((N, len(channels)+2, 90))@chol.T
     return ((z[:,:-2]+2*z[:,1:-1]+z[:,2:])/np.sqrt(6.)).transpose(0,2,1)
 
 
-def extract(lines):
+def extract(lines, channels=CH):
     # Same search band and window for every geometry. No injected velocity enters.
     score = convolve1d(lines, np.exp(-.5*(np.arange(-6,7)/2)**2), axis=2, mode="constant")
     centre = np.argmax(score, axis=2)
-    inside = abs(np.arange(len(CH))-centre[...,None]) <= 6
+    inside = abs(np.arange(len(channels))-centre[...,None]) <= 6
     part = np.where(inside, lines, 0.)
     total = part.sum(axis=2)
-    valid = (centre>=6)&(centre<len(CH)-6)&(total>0.)
-    v = (part@CH)/np.where(valid, total, 1.)
-    valid &= (abs(v-CH[centre])<=24.)
+    valid = (centre>=6)&(centre<len(channels)-6)&(total>0.)
+    v = (part@channels)/np.where(valid, total, 1.)
+    valid &= (abs(v-channels[centre])<=24.)
     return v, np.all(valid, axis=1)
 
 
