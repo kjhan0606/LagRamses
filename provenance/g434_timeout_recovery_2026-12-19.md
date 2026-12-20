@@ -607,3 +607,38 @@ identify this output separately from the earlier matched epoch.
 This check covers the saved state only. The parent has yet to reach
 a = 0.020 at this checkpoint. The independent audit (1781009) and
 one-step test (1781138) remain prerequisites for recovery.
+
+## 2026-12-20 KST — failure during update 279
+
+Job 1765640 stopped at 15:15:43 KST before its time limit. The last
+completed update was 278. During update 279, MPI rank 1 reported one
+level-12 cell with internal energy density −3.174 × 10⁻¹⁴ in code units
+after Godunov evolution and synchronization. The same value appeared
+after cooling. The solver rejected the state. These messages locate
+the first recorded failure but do not isolate the underlying mechanism.
+The automatic checks 1781009 and 1781138 failed. Their downstream jobs
+cannot supply a verified pair at a = 0.020.
+
+[Audit 1794323](results/g434_q279_audit_1794323/failure.json) matched
+247 source records on each of 16 ranks and checked the saved file
+against the hash from 1793793. The [restart state](results/g434_q279_audit_1794323/reference.json)
+at generation 276 has no stellar or sink particles. T/μ ranges from
+3.47 to 101.38 K. The audit authorizes a diagnostic restart only.
+
+Grammar job 1794328 (a1786854) uses
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_half_p6G6pWrj/effective.nml`.
+The test halves the timestep cap from 0.085 to 0.0425. It requests
+eight updates from step 276 with the same executable, physics and
+mesh rules. The final two updates must cover the original failed
+interval from −53.1314181093044 to −53.0464181093044 in code time.
+A shorter adaptive step would prevent this comparison. The test also
+checks the restart clock, gravitational field, source generations,
+gas and particle masses, cooling coverage and signs of invalid cells.
+
+The job requests 16 MPI ranks and 20 GiB per CPU for at most 8 hours.
+The only scheduled output (noutput=1) lies beyond the test at aout=1.1
+and tout=1e100. Both periodic intervals are 10⁹ steps. A dump would
+cost about 15.6 GB. The test requires zero new dumps and backups,
+with a 4 GiB allowance for diagnostics and 126 TiB free at staging.
+Even a clean test would establish neither timestep convergence nor a
+production endpoint. No comparison job depends on it.
