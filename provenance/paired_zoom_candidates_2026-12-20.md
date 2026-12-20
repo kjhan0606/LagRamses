@@ -2306,3 +2306,50 @@ of 9.36e−9. The largest solver residual was 9.995e−10. With one
 placement per run, extra sample output in the trial and no change
 in mesh topology, this test cannot establish an end-to-end speedup.
 Use the original secant prediction for the matched integration.
+
+## Extend the matched q_PP zooms to z = 71.08
+
+Grammar [1793722](results/peak_qpp_p3_z71_check_1793722/) checked
+9ac04683. It replayed the first two stellar records, the ΛCDM
+one-step restore and unit conversion, and the earlier L14 QUMOND
+segment reader. Each summary matched the original byte for byte.
+The new check rejected both early files when linked under the
+third output number. No actual step-320 field entered this test.
+
+Jobs 1793734 and 1793735 depend on successful completion of 1793486.
+This requires both z = 84.47 outputs and their paired analysis.
+Each job uses the parent binary and MPI size, restores output 00002
+with saved Hilbert ownership and writes output 00003. Neither
+changes the initial realization, star formation, supernova and AGN
+feedback, metals, heating, cooling, refinement or force prescription.
+Radiation transport and dust remain disabled. No stellar or sink
+population is expected at these early times. The analysis will
+stop if either forms.
+
+Both jobs use 9ac04683. Their effective inputs passed the schedule
+and physics checks in their own directories. With noutput = 1,
+tout = 1e100 and fbackup = 1e9 each schedules one new checkpoint,
+no backup. At staging 137,892,458,397,696 bytes were available.
+The total output estimate is 28–38 GiB with a 72 GiB budget.
+The wall time limit is 40 hours per job.
+
+* QUMOND 1793734 uses 16 ranks and 320 GiB. The file is
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z71_q_1793734/effective.nml`.
+  With aout = 1.1 and foutput = 320, the expected dump is 12–16 GiB.
+  The last interval overlaps a future restart. The check compares
+  the restored clock, rms force, source generation and gas inventories
+  with the preceding run and requires the measured step-320 epoch.
+* ΛCDM 1793735 uses eight ranks and 256 GiB. The file is
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z71_l_1793735/effective.nml`.
+  With match_aout, aout = 0.01387312356273937 and foutput = 1e9,
+  the expected dump is 16–22 GiB. The step limit of 440 is a guard.
+  Start from the step in the parent's inventory. Compare the restored
+  tracer and mass with the input leaves and verify the matched epoch
+  of the new file. No continuous overlap step exists for this branch.
+
+Job 1793742 uses dec979c5 after both continuations succeed. It
+checks that the shared checkpoint is the same file for each model
+before comparing gas velocities and accelerations on common
+comoving segments. It requests one CPU, 40 GiB and one hour.
+It writes only the compact measurements. Cell counts can differ
+from the previous comparison if the later mesh changes.
