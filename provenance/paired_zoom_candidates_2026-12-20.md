@@ -1332,3 +1332,51 @@ field in the QUMOND calculation.
 Jobs 1792302 and 1792303 use 32f29574 and wait for the density
 checks in 1791925 and 1791927 respectively. They request one CPU,
 8 GiB and 20 minutes each and write only tables and diagnostic files.
+
+## Does the field at the centre determine the radial force?
+
+The parent calculation used high-redshift gas. We ask a related
+numerical question with the fixed DDO 154 disc. We use its stellar
+light and gas column densities, with a stellar mass-to-light ratio
+of 0.5 and an exponential gas scale height of 200 pc. We integrate
+the vertical profiles over each cell. Every mesh uses the same
+15.625 pc quadrature for the projected mass. We read no observed
+velocities. The companions below are artificial sources. This test
+does not constrain the actual environment of DDO 154.
+
+The [driver](tools/peak_ddo154_tide.f90) solves six problems on one
+symmetric octree in a periodic 256 kpc cube. It uses the fixed-epoch
+lagRamses solver with a GMRES restart length of 200. The first
+three sources are the disc, a Gaussian at x = 32 kpc with dispersion
+3.2 kpc, and two Gaussians at ±32 kpc with half the mass each. We
+set the mass so that an isolated point source would produce a
+Newtonian acceleration of 0.003 a₀ at the origin. We measure the
+actual field there by averaging over the eight central cells.
+We then solve for the disc in a uniform field of this strength,
+the disc plus one Gaussian, and the disc plus both Gaussians.
+Symmetry cancels the central field of the pair. The tide persists.
+
+The [ring analysis](tools/peak_ddo154_rings.py) averages the forces
+on the two planes next to the mid-plane. We sample the inward
+acceleration at 512 azimuths per ring. A constant acceleration
+drops out of both the mean and the cosine coefficient at m = 2.
+We report the square root of radius times the mean inward
+acceleration as a velocity scale. Non-axisymmetric forces can
+drive non-circular motion, so this scale alone does not predict
+the observed velocity field.
+
+For the single companion we compare the combined field with the
+uniform-field solution. For the pair we compare it with the
+isolated disc. These differences include direct tidal forces.
+We also subtract the companion-only acceleration before converting
+to velocity units. This second diagnostic is a finite difference
+between solutions of a nonlinear equation. Newtonian superposition
+provides a separate check with the same sources and geometry.
+
+Grammar 1792330 (250 pc) and 1792331 (125 pc) use c734f86e.
+Jobs 1792344 and 1792345 use 3540477a for the first measurement
+and the comparison across resolutions. The finest region changes
+with the cell size. A difference between these two runs therefore
+includes a shift of the refinement boundary. Neither run by itself
+tests convergence in box size or describes a galaxy forming in a
+cosmological simulation.
