@@ -1,0 +1,5 @@
+star 980 new particles
+gas 511142 new particles
+dm 2746183 new particles
+bytes read 797168063
+FIRE_SHELL_VERIFIED
