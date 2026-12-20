@@ -1903,3 +1903,45 @@ cosmological comparison has to measure the shape of the primary
 halo and identify other perturbers. The static test uses a prescribed
 DDO 154 mass profile with an artificial perturber. The 62.5 pc
 extensions are 1793507 and 1793527.
+
+## Splitting the external mass at fixed host
+
+Grammar 1793543 uses 405fc41a to check the single-companion and
+two-companion configurations together on the first four static
+meshes. Job 1793541 adds the 62.5 pc case after 1792491 succeeds.
+Both read the two planes on either side of the DDO 154 mid-plane.
+They request one CPU, 3 GiB and five minutes each. They have no
+simulation outputs.
+
+Each external source in the symmetric configuration has half the
+original mass and the same shape. Its position is either the original
+one or its rotation by π about the disc centre. In polar components
+define E f(φ) = [f(φ) + f(φ+π)]/2. For any fixed host H, the linear
+prediction for a single source is H + C. For the pair it is H + E C.
+The even part of their difference therefore vanishes. A constant
+acceleration drops out in either frame. The identity permits a
+non-axisymmetric host. It requires the full companion density,
+including any associated dark matter, to split in the prescribed way.
+
+We measure the projected difference of the two QUMOND solutions,
+using the gradient of the potential. We divide by the isolated
+QUMOND disc mean at each radius. Half the rms of the projected
+difference bounds the joint rms vector error from below for any
+prediction satisfying this identity. This follows from the triangle
+inequality and the orthogonality of the projection. All rings have
+equal weight. The square of the mean radial difference, summed
+over rings, gives the power that survives azimuthal averaging.
+We compare that power with the total for the projected vector.
+The Newtonian solutions on the same meshes test the numerical
+cancellation independently.
+
+We also remove the requirement of a shared halo. For each geometry
+we subtract the mean Newtonian field of the prescribed baryons
+from the mean QUMOND field. Multiplying the difference by R²/G
+gives the enclosed mass needed in a spherical host halo in isolation.
+The finite differences in mass divided by the corresponding volumes
+give the densities of constant-density shells. This construction
+matches the radial means at the sampled radii if the shell masses
+are nonnegative. It imposes no relation between the two inferred
+haloes. It does not constrain the angular field or provide a
+dynamical model of a galaxy in equilibrium.
