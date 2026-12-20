@@ -70,7 +70,7 @@ def main(run):
     assert np.all(np.diff(grid)>0)
     pins={}
     with open('probe.tsv') as stream:
-        for url,tag,size,*_ in csv.reader(stream,delimiter='\t'):
+        for url,tag,size,*_ in csv.reader(stream,delimiter='\t',quoting=csv.QUOTE_NONE):
             assert pins.setdefault(url,(tag,int(size)))==(tag,int(size))
     data=dict(radius=grid)
     result=dict(run=run,r200m_approx_kpc=radius,reference_M200m=m200,reference_Mstar90=mstar,
