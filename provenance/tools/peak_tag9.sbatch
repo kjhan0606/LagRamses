@@ -61,7 +61,7 @@ show results/peak_z9_supply_1797755/summary.json >supply.json
 py=/home/kjhan/miniconda3/bin/python
 env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB task.py "$branch" prepare >origin.json
 if [[ $branch == q ]];then
- cp "$ref"/{audit.py,g434_qumond_parent_target.py} .
+ cp "$ref/audit.py" .
 else
  # Check all previously empty species except the new passive slot.
  sed 's/any(r\[11:21\])/any(r[11:20])/' "$ref/provenance/tools/peak_parent_lstep.py" >check.py
@@ -104,7 +104,7 @@ if [[ $branch == q ]];then
  "$py" -sB audit.py gate wide >transport.json
 else
  "$py" -sB check.py >transport.json
- "$py" -IsB provenance/tools/peak_limit_check.py 2 >limit.json
+ "$py" -IsB provenance/tools/peak_limit_check.py 2 --startup >limit.json
 fi
 "$py" -IsB task.py "$branch" audit >summary.json
 sha256sum --strict --status -c inputs.sha256
