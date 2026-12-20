@@ -1,0 +1,5 @@
+replay 64 max gap 3.439044837932892e-07
+hi_geometry hi_geometry cap1 1.955334-3.238678 free 0.013345-0.016326 fixed 0.012888-0.016326 max_mesh_shift 0.0946816439669389
+hi_geometry infrared_geometry cap1 0.040991-0.051677 free 0.030886-0.045070 fixed 0.013430-0.018283 max_mesh_shift 0.008311746101305861
+infrared_geometry hi_geometry cap1 1.646912-3.726438 free 0.029656-0.129569 fixed 0.012350-0.014055 max_mesh_shift 0.09524358028135538
+infrared_geometry infrared_geometry cap1 0.014055-0.029284 free 0.013418-0.018540 fixed 0.013418-0.018540 max_mesh_shift 0.005660286505424883
