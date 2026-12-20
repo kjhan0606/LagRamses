@@ -80,7 +80,11 @@ grep -q ' T __wrap_set_uold_$' symbols.txt
 grep -q ' T __wrap_flag_fine_$' symbols.txt
 files=()
 if [[ $mode == expansion ]];then
-    grep -q ' T collect_expansion_ patch.f90 work.f90 work.o compiler.txt original.sha256 ramses_final3d "$build"/{artifacts.sha256,build.log} >> inputs.sha256
+    grep -q ' T collect_expansion_$' symbols.txt
+    sha256sum expansion.f90 expansion.o >inputs.sha256
+    files=(expansion.f90)
+fi
+sha256sum patch.o patch.f90 work.f90 work.o compiler.txt original.sha256 ramses_final3d "$build"/{artifacts.sha256,build.log} >> inputs.sha256
 test -s original.sha256
 main=0
 for i in "${!args[@]}";do
@@ -116,38 +120,3 @@ if [[ $mode == expansion ]];then
 else
     echo G434_PATCH_FIXTURE_VERIFIED > COMPLETE
 fi
- symbols.txt
-    sha256sum expansion.f90 expansion.o >inputs.sha256
-    files=(expansion.f90)
-fi
-sha256sum patch.o patch.f90 work.f90 work.o compiler.txt original.sha256 ramses_final3d "$build"/{artifacts.sha256,build.log} >> inputs.sha256
-test -s original.sha256
-main=0
-for i in "${!args[@]}";do
-  case "${args[i]}" in
-    */ramses.o) args[i]=fixture.o;main=$((main+1));;
-    ramses_final3d) args[i]=fixture;;
-  esac
-done
-test "$main" = 1
-"${args[@]}" "${object[@]}" work.o patch.o -Wl,--wrap=set_uold_ -Wl,--wrap=flag_fine_
-./fixture > test.log
-grep -q PATCH_FLAGS_VERIFIED test.log
-awk '/^G434_CELL_V1/{
- if(NF!=18 || $3!=13 || int($5/2)!=1920 || int($6/2)!=2036 || int($7/2)!=1914 || seen[$5,$6,$7]++) exit 1
- n++
-}END{if(n!=8)exit 1}' test.log
-grep -q NATIVE_VALUES_UNCHANGED test.log
-awk '/G434_QWORK_V1/{
- if(NF!=39 || $2!=0 || $3!=8 || $4!=1 || $5!=2 || $6!=0 || $7!=1 || $8!=1 || $9!=$10)exit 1
- if($11!=1 || $12!=.498046875 || $16!=2 || $17!=-.125 || $18!=-.125 || $19!=-.125 || $20!=.875 || $21!=0)exit 1
- n++
-}END{if(n!=1)exit 1}' test.log
-awk '/^G434_TRACK_V1/{
- if(NF!=18 || $2!=0 || $3!=8 || $4!=1 || $5!=127 || $6!=127 || $7!=127)exit 1
- if($9!=1 || $10!=2 || $13!=4 || $14!=1 || $15!=1 || $18!=.375)exit 1
- n++
-}END{if(n!=1)exit 1}' test.log
-sha256sum --strict --status -c inputs.sha256
-sha256sum revision.txt job.sbatch executable_revision.txt policy.txt inputs.sha256 test.log fixture.f90 track.patch work.f90 patch.f90 original.sha256 compiler.txt > artifacts.sha256
-echo G434_PATCH_FIXTURE_VERIFIED > COMPLETE

@@ -46,7 +46,7 @@ contains
   end subroutine
 
   subroutine sample_expansion()
-    use mpi, only: MPI_Allgather,MPI_COMM_WORLD,MPI_INTEGER,MPI_SUCCESS
+    use mpi
     integer::j,g,k,d,xyz(3),packet(1+3*capacity),allpack(1+3*capacity,ncpu),err,r,ntest,offset
     logical::valid
     real(dp)::score
