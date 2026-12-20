@@ -1,0 +1,57 @@
+{
+  "complete": [
+    53372438,
+    53372438
+  ],
+  "common": 53372438,
+  "rows": "Newtonian_baryons",
+  "columns": "QUMOND",
+  "axes": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      53372438
+    ]
+  ],
+  "divergence_nonpositive_positive": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      53372438
+    ]
+  ],
+  "Newtonian_baryons": {
+    "positive_divergence_mass_fraction": 1.0,
+    "three_expanding_axes_mass_fraction": 1.0,
+    "mean_score": 6.78838639536455e-09,
+    "mean_div_times_dx": 3.777294225464493e-09
+  },
+  "QUMOND": {
+    "positive_divergence_mass_fraction": 0.9999999999999999,
+    "three_expanding_axes_mass_fraction": 0.9999999999999999,
+    "mean_score": 2.4915433997322307e-05,
+    "mean_div_times_dx": 1.9713516628292424e-07
+  }
+}

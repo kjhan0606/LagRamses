@@ -1367,3 +1367,103 @@ records this failure. Minmod delayed the failure by one update.
 The conditional log check 1795424 stopped because the aborted run
 lacked its completion summaries. Neither job supplies a valid
 trajectory. The local refinement trials remain separate tests.
+
+## Locating strongly expanding gas without specifying a position
+
+[Grammar 1795849](results/g434_risk_1795849/) read checkpoints
+195 and 276. For each axis we took the smaller of the two one-sided
+increments in the normal peculiar velocity, setting negative results
+to zero. The increments use the same orientation on both sides of
+a cell. We divided ρ times the sum of their squares by 24 times the
+internal energy density. For uniform gas with a diagonal linear
+expansion the numerator divided by 24 gives the kinetic energy of
+relative motion inside a cell. The saved averages cannot resolve
+this energy separately. We use the ratio to locate strong gradients
+in cold gas. It has no explicit time step dependence.
+
+Both runs through the data reproduced the independent leaf counts,
+box volume and minimum internal energy. We excluded cells without
+six leaf neighbours at the same level from the gradient estimate.
+The sign of a diagonal derivative depends on the coordinate axes.
+
+| QUMOND step | Level 12 leaves | Complete neighbourhoods | Ratio above 1 | Maximum ratio |
+| --- | ---: | ---: | ---: | ---: |
+| 195 | 54,186,424 | 53,372,438 | 0 | 0.1151 |
+| 276 | 54,973,584 | 54,151,489 | 18 | 10.6187 |
+
+At both epochs the maximum on level 12 occurred in the same cell
+that later failed. It also had the smallest internal energy density
+in the box. At step 276 all 18 candidates expanded along all three
+axes. The base mesh had 22 additional candidates, two of which
+expanded along all three axes. This diagnostic was designed after
+the failure. It cannot establish a prospective failure rate or
+accuracy at a coarse-fine boundary.
+
+### The same comoving cells at z = 65.58
+
+[Grammar 1795871](results/g434_meshpair_1795871/comparison.json)
+matched ΛCDM step 62 with QUMOND step 195 at a = 0.01501900754.
+Of 56,611,148 complete level-12 neighbourhoods in ΛCDM and
+53,372,438 in QUMOND, 53,372,430 coincided. We matched integer
+parent coordinates and the index within each oct. The cell width
+was 136 physical pc. Each model supplies its own gas mass weights.
+The divergence uses centred differences of peculiar velocity. It
+excludes the homogeneous Hubble flow.
+
+The fraction of the gas mass at positive divergence was 43.47%
+in ΛCDM and 100% in QUMOND. Of the common cells, 25,797,048 had
+positive divergence in both models. In the other 27,575,382 cells
+only QUMOND had positive divergence. Every common QUMOND cell had
+positive increments on both faces along each of the three axes.
+The corresponding ΛCDM count was 8,109,126. The average expansion
+score was 0.001577 in ΛCDM and 0.00002492 in QUMOND. The fraction
+with positive divergence does not measure the strength of a
+velocity gradient relative to the thermal energy.
+
+At the later QUMOND epoch, the [buffer count](results/g434_meshpair_1795871/buffers_276.csv)
+included the two layers of neighbours used by the transport stencil.
+The union of 18 cubes of side five contained 322 distinct existing
+leaves at level 12. Splitting each once would add 2,254 leaves
+before any additional nesting or redistribution. A threshold of
+0.25 would pick 161 centres and 1,111 existing leaves in their
+buffers. Six more positions lack a level-12 oct in that case.
+The estimate excludes the work to provide those positions.
+
+The matched volume is selected by the Group 434 zoom and by
+the availability of neighbours. This selection favours a particular
+environment. Its millions of cells are correlated samples of a
+single realization. In particular, a local increase in the divergence
+of the peculiar velocity need not imply a net loss of gas mass from
+the larger window. The latter depends on the flux of mass through
+its surface. The two models differ in their initial baryon fields
+as well as in their gravitational dynamics. We therefore also use
+the identical baryon initial conditions verified in 1792991.
+
+### The sign and magnitude of the velocity divergence
+
+[Grammar 1795898](results/g434_meshctrl_1795898/comparison.json)
+compared the two baryon-only runs at step 195. All 53,372,438
+complete neighbourhoods at level 12 coincided. To check indexing,
+we sampled every 4,093rd complete cell in each file. For these
+13,040 cells we addressed the neighbours by Cartesian coordinates
+and took the difference between opposite faces' neighbouring
+velocities directly. The signs on all three axes agreed in every
+case. The absolute tolerance on the difference in the summed
+increments was 1e-18 in code units with relative tolerance 1e-10.
+
+Both baryon-only calculations had positive divergence in every
+common cell. The volume mean of Δx ∇·v was 3.77729e-9 in the
+Newtonian control and 1.97135e-7 in QUMOND, in code units. Their
+ratio is 52.2. The two runs share the same length and velocity
+units. The ratio compares volume means at one time. It is neither
+a force ratio nor a growth factor. The ratio uses a small positive
+denominator. At this site, the direction of expansion alone cannot
+distinguish the two gravity laws. The ΛCDM comparison also changes
+the matter content and the initial perturbations.
+
+Group 434 samples an expanding underdensity in both baryon-only
+runs. Use it for the thermal and mesh tests. A matched phase does
+not ensure that both models form a galaxy there. The RAR comparison
+requires a collapsed descendant in each run and a resolved rotation
+curve. These high-redshift measurements do not satisfy either
+requirement.
