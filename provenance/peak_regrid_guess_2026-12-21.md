@@ -121,3 +121,34 @@ work after two mesh changes. It cannot be extrapolated to a full
 evolution or to other machines. Neither solve fed the remapped result
 into the next update. A test that advances the remapped solution must
 check accumulated differences before any production change.
+
+## Propagation through ten changes of mesh
+
+[Build 1797546](results/peak_warm_build_1797546/) passed the two
+fixed-epoch tests with and without FFT preconditioning. It used the
+objects and gas physics of 1776581. The [build script](tools/peak_warm_build.sbatch)
+moves the declaration of the temporary array next to saved_gas in
+the older runtime and applies the other three hunks of 59f6b7e1
+without fuzz. There is no second diagnostic solve. Both potentials
+start from the remapped values after each change of mesh.
+
+Grammar 1797554 uses 0ba51fc7 and restarts from output 2 of 1789254
+for updates 160–191. The reference consists of the first 14780 lines
+of the rank-zero log of 1789313, cut before the next update
+(SHA-256 0c10cc2e094f1d2525f79e4ffb9cdc64ae294d854a86a31ac6c683d0deb8fe2e).
+At launch the reference included ten mesh changes and 75 published
+fields. The [comparison](tools/peak_warm_l14.py) checks the sequence
+of leaf counts and epochs, all 19 volume integrals of the gas variables,
+the particle and sink inventory, both residuals and the flux balance.
+It counts the work in the first solve on each new mesh separately from
+the work across all solves. Equal global integrals and leaf counts
+cannot establish agreement in every cell.
+
+The audited input is
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_warm_l14_1797554/effective.nml`
+(SHA-256 8fbec66886fbe6544326b88d67522f8d9e4c0f60dcc7478acbe243a4a8c8b4a6).
+Only nstepmax changes from 184 to 192 relative to 1796797.
+No dump or backup is due. The allowance for logs is 4 GiB with
+102 TiB free at launch. The cap is eight hours for 16 MPI ranks at
+20 GiB each. The production trajectory and recovery jobs are unchanged.
+The job was released at 03:18 KST on 21 December and was queued at 03:19.
