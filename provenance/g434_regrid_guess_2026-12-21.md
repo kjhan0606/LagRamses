@@ -50,3 +50,33 @@ transport in this interval. The RMS comparison cannot establish
 pointwise agreement of the fields. Timing also depends on rank placement.
 Check the measured differences before extending to a saved restart.
 Neither job authorizes a change to the production default.
+
+## Outcome of the eight regrids
+
+[Grammar 1797601](results/g434_guess_compare_1797601/comparison.json)
+verified the run identity and compared the finished 1797575 with
+1796115. The input checkpoints, namelists, time steps and final scale
+factors agree. The largest relative solver residual was below 1e−9 in
+both calculations.
+
+| Quantity | Fresh solve | Remapped initial guess |
+|---|---:|---:|
+| Iterations after mesh changes | 2,789 | 1,488 |
+| Total iterations | 5,210 | 3,909 |
+| Sum of reported step times in seconds | 14,658.11 | 10,265.43 |
+
+The change saved 1,301 iterations, about 47 per cent after regridding
+and 25 per cent overall. The recorded step times fell by 30 per cent
+in this pair. Rank placement and communication can affect these times.
+
+All eight leaf counts, level 13 cooling counts and selected centres
+agreed. The gas mass agreed to the precision of the log. Gas energy
+differed by 1.17e−13 in relative terms. The largest fractional change
+in the rms force was 2.18e−12 or less. Across the 57 samples, the
+largest relative changes in density and thermal energy were 7.01e−11
+and 2.81e−10, respectively. Neither run produced stars or sinks.
+
+This supports testing remapping across a saved restart. The interval
+contains only seven transport updates after a remap and does not test
+the local force error at a disc radius. Leave the production default
+unchanged pending a comparison of the fields and a restart check.

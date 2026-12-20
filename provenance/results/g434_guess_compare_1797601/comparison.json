@@ -1,0 +1,238 @@
+{
+  "steps": [
+    {
+      "step": 276,
+      "leaf_delta": 0.0,
+      "level13_cooling_delta": 0,
+      "regrid_iterations": [
+        [
+          172,
+          176
+        ],
+        [
+          110,
+          114
+        ]
+      ],
+      "seconds": [
+        2653.32,
+        2077.51
+      ],
+      "max_density_fraction": 0.0,
+      "max_thermal_fraction": 0.0,
+      "min_thermal": [
+        5.791919595799406e-13,
+        5.791919595799406e-13
+      ]
+    },
+    {
+      "step": 277,
+      "leaf_delta": 0.0,
+      "level13_cooling_delta": 0,
+      "regrid_iterations": [
+        [
+          172,
+          176
+        ],
+        [
+          94,
+          95
+        ]
+      ],
+      "seconds": [
+        1701.69,
+        1187.09
+      ],
+      "max_density_fraction": 7.05152326295817e-12,
+      "max_thermal_fraction": 5.173682806239042e-12,
+      "min_thermal": [
+        5.794206508164753e-13,
+        5.794206508189083e-13
+      ]
+    },
+    {
+      "step": 278,
+      "leaf_delta": 0.0,
+      "level13_cooling_delta": 0,
+      "regrid_iterations": [
+        [
+          172,
+          176
+        ],
+        [
+          90,
+          91
+        ]
+      ],
+      "seconds": [
+        1715.16,
+        1172.6
+      ],
+      "max_density_fraction": 1.3889614608241897e-11,
+      "max_thermal_fraction": 8.201767041340687e-11,
+      "min_thermal": [
+        5.795510835397542e-13,
+        5.795510835481262e-13
+      ]
+    },
+    {
+      "step": 279,
+      "leaf_delta": 0.0,
+      "level13_cooling_delta": 0,
+      "regrid_iterations": [
+        [
+          173,
+          176
+        ],
+        [
+          89,
+          91
+        ]
+      ],
+      "seconds": [
+        1735.89,
+        1167.94
+      ],
+      "max_density_fraction": 2.038430399348504e-11,
+      "max_thermal_fraction": 1.3927634024002154e-10,
+      "min_thermal": [
+        5.79579623198189e-13,
+        5.795796232149911e-13
+      ]
+    },
+    {
+      "step": 280,
+      "leaf_delta": 0.0,
+      "level13_cooling_delta": 0,
+      "regrid_iterations": [
+        [
+          173,
+          176
+        ],
+        [
+          90,
+          92
+        ]
+      ],
+      "seconds": [
+        1727.2,
+        1171.57
+      ],
+      "max_density_fraction": 3.00126214360704e-11,
+      "max_thermal_fraction": 1.7676094940496363e-10,
+      "min_thermal": [
+        5.794995573654713e-13,
+        5.794995573900347e-13
+      ]
+    },
+    {
+      "step": 281,
+      "leaf_delta": 0.0,
+      "level13_cooling_delta": 0,
+      "regrid_iterations": [
+        [
+          173,
+          176
+        ],
+        [
+          89,
+          91
+        ]
+      ],
+      "seconds": [
+        1724.35,
+        1168.82
+      ],
+      "max_density_fraction": 4.1742954464320565e-11,
+      "max_thermal_fraction": 2.1076910127993193e-10,
+      "min_thermal": [
+        5.793010632048027e-13,
+        5.793010632387914e-13
+      ]
+    },
+    {
+      "step": 282,
+      "leaf_delta": 0.0,
+      "level13_cooling_delta": 0,
+      "regrid_iterations": [
+        [
+          173,
+          176
+        ],
+        [
+          87,
+          89
+        ]
+      ],
+      "seconds": [
+        1707.3,
+        1159.95
+      ],
+      "max_density_fraction": 5.510373958898059e-11,
+      "max_thermal_fraction": 2.3320419072444616e-10,
+      "min_thermal": [
+        5.789710561269059e-13,
+        5.789710561678449e-13
+      ]
+    },
+    {
+      "step": 283,
+      "leaf_delta": 0.0,
+      "level13_cooling_delta": 0,
+      "regrid_iterations": [
+        [
+          173,
+          176
+        ],
+        [
+          87,
+          89
+        ]
+      ],
+      "seconds": [
+        1693.2,
+        1159.95
+      ],
+      "max_density_fraction": 7.010419495743514e-11,
+      "max_thermal_fraction": 2.809715997086924e-10,
+      "min_thermal": [
+        5.784935112354124e-13,
+        5.784935112907495e-13
+      ]
+    }
+  ],
+  "changed_center_events": [],
+  "max_common_score_fraction": 0.0,
+  "identical_selection": true,
+  "iterations_all": [
+    5210,
+    3909
+  ],
+  "iterations_regrid": [
+    2789,
+    1488
+  ],
+  "max_relative_residual": [
+    9.998064685116304e-10,
+    9.99806473656616e-10
+  ],
+  "seconds_total": [
+    14658.11,
+    10265.43
+  ],
+  "max_force_rms_fraction": 2.1740935396718714e-12,
+  "gas_mass_fraction": 0.0,
+  "gas_energy_fraction": 1.1660631752471276e-13,
+  "stars_sinks": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "limits": "Pairs list cold then candidate. RMS amplitudes do not measure pointwise force errors. The 57 transport samples precede each regrid. Only seven updates use remapped solutions. Elapsed times include communication and depend on placement.",
+  "scope": "Group 434 diagnostic 1796115 versus 1797575"
+}
