@@ -1,0 +1,109 @@
+"""Check exact coverage of the target volume through a single extra AMR level."""
+import csv
+import itertools
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+sys.path.insert(0, ".")
+from check import records
+from g434_qwork import parse
+
+target = (1920, 2036, 1914)
+steps = range(276, 280)
+
+
+def describe(states):
+    def internal(u):
+        assert min(u[:, 0]) > 0
+        return u[:, 4] - .5 * (u[:, 1:4]**2).sum(axis=1) / u[:, 0]
+
+    thermal = internal(states)
+    assert min(thermal) > 0
+    mean = states.mean(axis=0)
+    # Restrict conserved variables before subtracting the bulk kinetic energy.
+    bulk = internal(mean[None, :])[0]
+    variance = .5 * np.mean(states[:, 0] * np.sum(
+        (states[:, 1:4] / states[:, :1] - mean[1:4] / mean[0])**2, axis=1))
+    np.testing.assert_allclose(bulk, thermal.mean()+variance, rtol=1e-9, atol=1e-14*abs(mean[4]))
+    return dict(conserved_mean=mean.tolist(), thermal_mean=thermal.mean(),
+                thermal_min=thermal.min(), restricted_internal=bulk, unresolved_kinetic=variance)
+
+
+def main():
+    flags, stages, cells = {}, {}, {i: {} for i in steps}
+    for rank in range(1, 17):
+        for line in Path(f"rank_{rank-1}.log").read_text().splitlines():
+            if line.startswith("G434_QWORK_V1"):
+                row = parse(line)
+                key = (row["step"], row["level"], rank)
+                assert key not in stages and row["rank"] == rank and not any(row["bad"])
+                assert row["step"] in steps and abs(row["dt"] - .085) < 1e-12
+                stages[key] = row
+            elif line.startswith("G434_PATCH_V1"):
+                step, lev, owner, hits, added, prev = map(int, line.split()[1:])
+                assert lev == 12 and owner == rank and 0 <= added <= hits <= 125
+                assert prev in (-1, 0, 1) and (step, rank) not in flags
+                flags[step, rank] = hits, added, prev
+            elif line.startswith("G434_CELL_V1"):
+                words = line.split()
+                step, lev, owner, x, y, z = map(int, words[1:7])
+                assert len(words) == 18 and owner == rank and lev == (12 if step == 276 else 13)
+                values = np.asarray(words[7:], float)
+                assert np.isfinite(values).all() and .018 < values[0] < .020
+                assert (x, y, z) not in cells[step]
+                cells[step][x, y, z] = values
+    assert sorted(flags) == list(itertools.product(steps, range(1, 17)))
+    result = json.loads(Path("summary.json").read_text())
+    prior = json.loads(Path("minmod.json").read_text())
+    cooling = json.loads(Path("recovery.json").read_text())["cooling"]
+    log = Path("rank_0.log").read_text()
+    assert "Run completed" in log and result["final_coarse_step"] == 280
+    for key in ("final_time", "final_scale_factor", "gas_mass"):
+        np.testing.assert_allclose(result[key], prior[key], atol=0, rtol=1e-10)
+    begins = records(log, "RAR_QUMOND_EVOLVE_BEGIN_V1", 5)
+    ends = records(log, "RAR_QUMOND_EVOLVE_END_V1", 5)
+    np.testing.assert_array_equal(ends[:, 0], list(steps))
+    if len(begins) == len(ends)+1:
+        last = begins[-1]
+        assert last[0] == 280 and last[4] == result["final_leaves"] and 0 < last[2] <= .085+1e-12
+        np.testing.assert_allclose(last[[1, 3]], ends[-1, 2], rtol=0, atol=1e-11)
+        begins = begins[:-1]
+    np.testing.assert_array_equal(begins[:, 0], ends[:, 0])
+    np.testing.assert_allclose(begins[:, 1:3], ends[:, [1, 3]], rtol=0, atol=1e-11)
+    np.testing.assert_array_equal(begins[:, 4], [result["leaves"]]+[r[3] for r in result["regrids"][:-1]])
+    history = {}
+    for i, step in enumerate(steps):
+        counts = np.asarray([flags[step, r] for r in range(1, 17)])
+        assert counts[:, 0].sum() == 125 and (counts[:, 2] >= 0).sum() == 1
+        factor = 1 if step == 276 else 2
+        coords = list(itertools.product(*(range(t*factor, (t+1)*factor) for t in target)))
+        assert sorted(cells[step]) == coords
+        sample = np.array([cells[step][xyz] for xyz in coords])
+        assert np.ptp(sample[:, 0]) == 0
+        rows = [v for (s, _, _), v in stages.items() if s == step]
+        assert sum(r["leaves"] for r in rows) == begins[i, 4]
+        fine = sum(r["leaves"] for r in rows if r["level"] == 13)
+        assert fine == cooling[str(step)].get("13", {}).get("leaf_updates", 0)
+        if step == 276:
+            assert fine == 0 and counts[:, 1].sum() == 125
+            assert result["regrids"][0][3] - prior["regrids"][0][3] == 875
+        else:
+            assert fine >= 1000
+        history[step] = dict(a=sample[0, 0], child_count=len(coords), level13_leaves=fine,
+                             target_native_flag=int(counts[:, 2].max()), added_flags=int(counts[:, 1].sum()), before=describe(sample[:, 1:6]),
+                             transported=describe(sample[:, 6:]), minimum_after_transport=min(r["internal"][1] for r in rows),
+                             minimum_after_kick=min(r["post_min"] for r in rows))
+    with open("response.csv") as f:
+        ref, = [r for r in csv.DictReader(f) if r["method"] == "HLLC1" and float(r["dt"]) == .085]
+    np.testing.assert_allclose(history[276]["transported"]["thermal_mean"],
+                               float(ref["target_internal"]), rtol=1e-9, atol=0)
+    report = dict(target=target, history=history, final_leaf_difference=result["final_leaves"]-prior["final_leaves"],
+                  scope="Fixed comoving volume, HLLC/minmod. Four updates, only three after refinement. No convergence claim.")
+    Path("patch.json").write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
+
+
+if __name__ == "__main__":
+    main()

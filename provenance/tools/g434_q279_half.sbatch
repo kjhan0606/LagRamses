@@ -26,7 +26,7 @@ case "$mode" in
   half)
     steps=8 cap=0.0425 slope=2
     digest=57b76746356f94055a3f9b9bf0ba6f35698dae32bab60e162a5631f5cbae02d3 ;;
-  minmod)
+  minmod|patch)
     steps=4 cap=0.085 slope=1
     digest=69573b8398808eafb2ff0189cbc0d987934b553a51a8f05844210b19215397a4 ;;
   follow)
@@ -80,7 +80,20 @@ for lvl in 8 9 10 11 12; do
 done
 executable=$ref/ramses_final3d
 extras=()
-if [[ $mode == sonic || $mode == follow ]];then
+if [[ $mode == patch ]];then
+    probe=$base/builds/g434_patch_1795463
+    cmp "$probe/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_patch_1795463/artifacts.sha256")
+    (cd "$probe";grep -Fxq G434_PATCH_FIXTURE_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    (cd "$ref";sha256sum --strict --status -c "$probe/original.sha256")
+    executable=$probe/ramses_final3d
+    git -C "$repo" show "$rev:provenance/tools/g434_qwork.py" >g434_qwork.py
+    git -C "$repo" show "$rev:provenance/tools/g434_patch.py" >patch.py
+    git -C "$repo" show "$rev:provenance/results/g434_cold_1794939/response.csv" >response.csv
+    git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/summary.json" >minmod.json
+    cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/effective.nml")
+    extras=(g434_qwork.py patch.py response.csv minmod.json "$probe/artifacts.sha256")
+elif [[ $mode == sonic || $mode == follow ]];then
     probe=$base/builds/g434_track_1794943
     cmp "$probe/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_track_1794943/artifacts.sha256")
     (cd "$probe";grep -Fxq G434_TRACK_FIXTURE_VERIFIED COMPLETE
@@ -152,7 +165,10 @@ env -u LD_LIBRARY_PATH PYTHONPATH="$root/tests" "$py" -Bs provenance/tools/qumon
 env -u LD_LIBRARY_PATH "$py" -IsB verify.py "$mode"
 sha256sum --strict --status -c inputs.sha256
 products=()
-if [[ $mode == sonic || $mode == follow ]];then
+if [[ $mode == patch ]];then
+    env -u LD_LIBRARY_PATH "$py" -IsB patch.py
+    products=(patch.json)
+elif [[ $mode == sonic || $mode == follow ]];then
     if [[ $mode == sonic ]];then
         grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' rank_0.log
     fi
