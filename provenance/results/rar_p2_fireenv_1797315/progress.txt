@@ -1,0 +1,23 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+external relative error 1.5144663057319552e-15
+256 none 0.0
+256 normal 0.003
+256 normal -0.003
+256 x 0.003
+256 x -0.003
+256 y 0.003
+256 y -0.003
+256 normal 0.03
+256 normal -0.03
+256 x 0.03
+256 x -0.03
+256 y 0.03
+256 y -0.03
+256 normal 0.1
+256 normal -0.1
+256 x 0.1
+256 x -0.1
+256 y 0.1
+256 y -0.1
+FIRE_ENV_VERIFIED
