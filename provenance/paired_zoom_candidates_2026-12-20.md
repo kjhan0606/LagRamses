@@ -1869,3 +1869,37 @@ projections must sum to one and either may be negative. This comparison
 fixes comoving positions. It does not track gas parcels. Pressure,
 advection, the different initial fields and elapsed proper times all
 affect the interpretation. Neither epoch gives a galaxy rotation curve.
+
+## First q_PP checkpoint with the full QUMOND stellar table
+
+[Grammar 1793174](results/peak_qpp_p3_epoch_q_1793174/) completed nine
+intervals in 2917.224 s. The step-eight checkpoint at a = 0.010075961922927113
+contains 47,607,589 leaves and occupies 10,653,572,624 bytes for the
+HDF5 file. The gas was positive in density and specific thermal energy.
+The largest reported Poisson residual was 9.96324e−10. The median time
+after startup and before writing the checkpoint was 233.25 s.
+The 5,459,848 shared entries matched the reference, including all
+1,593 primordial entries. No stellar or sink particle was present.
+The metadata describe the feedback prescription before its first use.
+Jobs 1793175, 1793285 and 1793447 began after this check passed.
+
+## Dependence of the environmental force test on halo symmetry
+
+[Grammar 1793503](results/peak_ddo154_companion_1793503/) eliminates
+the contribution from a single ideal spherical companion at its
+specified centre. The angular projection also rejects an arbitrary
+central radial force. A spatially linear tide can absorb part of the
+remaining signal. The lower bound from one harmonic is 0.350% on
+the 125 pc mesh after fitting that tide.
+
+[Grammar 1793519](results/peak_ddo154_companion_1793519/) uses the
+full angular dependence and allows the primary to have independent
+radial and azimuthal harmonics on each ring. The lower bound falls
+from 1.743% for a primary with no angular dependence to 0.496% for
+order two and 0.169% for order four. These figures refer to the
+sampled force vectors. They do not measure a speed discrepancy or
+distinguish QUMOND from a live ΛCDM simulation. In particular, a
+cosmological comparison has to measure the shape of the primary
+halo and identify other perturbers. The static test uses a prescribed
+DDO 154 mass profile with an artificial perturber. The 62.5 pc
+extensions are 1793507 and 1793527.
