@@ -1,0 +1,1 @@
+Static FIRE controls and gas. Fixed geometry and tracer. No observed targets, new snapshots or backups. 1 GiB budget.
