@@ -36,7 +36,8 @@ cmp "$prev/artifacts.sha256" <(show results/rar_p2_firebank_1796931/artifacts.sh
 (cd "$prev";grep -Fxq FIRE_BANK_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 for f in "$prev"/{pairs.csv,spectra.npz};do ln -s "$f" .; done
 show tools/rar_p2_firecore.py >task.py
-show tools/rar_p2_hitransfer.py >predict.py
+show tools/rar_p2_hitransfer.py |sed '/^def score(row)/,$d' >predict.py
+cmp predict.py "$src/predict.py"
 show results/rar_p2_firefit_1796948/transfer.csv >baseline.csv
 sha256sum task.py predict.py *.npz *.csv revision.txt job.sbatch policy.txt "$src/artifacts.sha256" >inputs.sha256
 export MPLCONFIGDIR=$out/mpl
