@@ -1,0 +1,1 @@
+Existing static FIRE fields. No observed rotation, new simulation, snapshots or backups. 1 GiB budget.
