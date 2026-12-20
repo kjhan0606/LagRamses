@@ -13,10 +13,18 @@ bits = grid['CHILD_BITS']
 keys = grid['cell_keys']
 step = int(sys.argv[1])
 assert step in (62, 195, 276)
-paired = len(sys.argv) == 5 and sys.argv[3] == '--paired'
+paired = len(sys.argv) == 5 and sys.argv[3] in ('--paired', '--newton')
+control = paired and sys.argv[3] == '--newton'
+label = 'newton195' if control else str(step)
 ref = (json.loads(Path('lcdm.json').read_text())['lcdm'] if step == 62 else
        json.loads(Path('early.json').read_text())['qumond_endpoint'] if step == 195
        else json.loads(Path('late.json').read_text())['gas'])
+if control:
+    assert step == 195
+    ref = runpy.run_path('epoch.py')['endpoint'](sys.argv[2])
+    assert ref['nonpositive'] == 0
+    np.testing.assert_allclose(ref['aexp'], .015019007540725183, atol=0, rtol=1e-12)
+    Path('newton.json').write_text(json.dumps(dict(gas=ref), allow_nan=False, indent=2)+'\n')
 target = np.array([1920, 2036, 1914])
 rows, peaks, sites = [], [], []
 total = 0
@@ -25,7 +33,7 @@ minimum = np.inf
 
 
 def write(name, data):
-    with open(f'{name}_{step}.csv', 'x') as out:
+    with open(f'{name}_{label}.csv', 'x') as out:
         w = csv.DictWriter(out, fieldnames=list(data[0]), lineterminator='\n')
         w.writeheader()
         w.writerows(data)
@@ -92,6 +100,40 @@ def measure(h, level):
             sites.append(dict(leaf=int(leaf[i,j]), valid=int(valid[i,j]), axes=int(axes[i,j]),
                               score=float(score[i,j]), heat=float(e[i,j]), rho=float(rho[i,j])))
     if divergence is not None:
+        # Independent check on a sparse sample. Address individual cells
+        # by Cartesian tuples without forming one-sided sibling slopes.
+        subset = np.flatnonzero(valid)[::4093]
+        assert len(subset) > 1000
+        parent, child = np.divmod(subset, 8)
+        centre = 2*xyz[parent]+bits[child]
+        wanted = set()
+        for delta in np.vstack((np.eye(3, dtype=int), -np.eye(3, dtype=int))):
+            wanted.update(map(tuple, ((centre+delta) % (2*n))//2))
+        # Resolve sampled parents via linear membership in the original
+        # oct ordering. Only the sampled octs enter the dictionary.
+        lookup = {}
+        need = keys(np.asarray(list(wanted)), n)
+        for start in range(0, len(key), 65536):
+            found = np.flatnonzero(np.isin(key[start:start+65536], need, kind='sort'))+start
+            lookup.update((tuple(xyz[i]), int(i)) for i in found)
+        assert len(lookup) == len(wanted)
+        def sample(p, vel):
+            p = p % (2*n)
+            i = np.array([lookup[tuple(q)] for q in p//2])
+            j = (p % 2) @ np.array([1, 2, 4])
+            assert leaf[i, j].all()
+            return vel[i,j]
+        direct = np.zeros(len(subset))
+        triple = np.ones(len(subset), bool)
+        for delta, vel in zip(np.eye(3, dtype=int), (vx, vy, vz)):
+            left, right = sample(centre-delta, vel), sample(centre+delta, vel)
+            direct += (right-left)/2
+            triple &= (left < vel[parent,child]) & (vel[parent,child] < right)
+        np.testing.assert_allclose(direct, divergence[parent,child], atol=1.e-18, rtol=1.e-10)
+        np.testing.assert_array_equal(triple, axes[parent,child] == 3)
+        write('direct', [dict(sample=len(subset), expanding=int((direct>0).sum()),
+                              triple=int(triple.sum()), min_div_dx=direct.min(),
+                              max_div_dx=direct.max())])
         # Write only to private node-local scratch. Sort by parent key,
         # then by child index so the two snapshots can be intersected.
         if step in (62, 195):
@@ -99,8 +141,8 @@ def measure(h, level):
                              ('score','f8'), ('div','f8'), ('rho','f8')])
             field['valid'], field['axes'], field['score'] = valid, axes, score
             field['div'], field['rho'] = divergence, rho
-            np.save(f'{sys.argv[4]}/keys{step}', ordered)
-            disk = np.lib.format.open_memmap(f'{sys.argv[4]}/data{step}.npy', mode='w+',
+            np.save(f'{sys.argv[4]}/keys{label}', ordered)
+            disk = np.lib.format.open_memmap(f'{sys.argv[4]}/data{label}.npy', mode='w+',
                                              dtype=field.dtype, shape=field.shape)
             for a in range(0, len(key), 65536):
                 sl = slice(a, a+65536)
@@ -160,5 +202,5 @@ if step == 276:
     np.testing.assert_allclose(site['score'], float(check['subcell_over_thermal']), rtol=1.e-10, atol=0)
 write('census', rows)
 write('peaks', peaks)
-Path(f'site_{step}.json').write_text(json.dumps(dict(step=step, leaves=total, site=sites,
+Path(f'site_{label}.json').write_text(json.dumps(dict(step=step, leaves=total, site=sites,
     minimum=minimum), allow_nan=False, indent=2)+'\n')

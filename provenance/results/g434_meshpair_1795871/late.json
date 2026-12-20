@@ -1,0 +1,20 @@
+{
+  "file": "/gpfs/kjhan/RAR_QUMOND/runs/qumond_g434_sources_1765640/output_00006/data_00006.h5",
+  "size": 15605397360,
+  "header": {
+    "aexp": 0.01828420776105413,
+    "time": -53.38641810930441,
+    "nstep_coarse": 276,
+    "ncpu": 16,
+    "qumond_previous_step": 275,
+    "qumond_source_generation": 276,
+    "qumond_sync_schema": 2
+  },
+  "gas": {
+    "aexp": 0.01828420776105413,
+    "leaves": 72814792,
+    "nonpositive": 0,
+    "min_energy_density_code": 7.292045482795014e-13
+  },
+  "scope": "Saved state only. No restart or intermediate thermal certification."
+}

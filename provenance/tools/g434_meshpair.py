@@ -8,12 +8,15 @@ import numpy as np
 
 root = Path(sys.argv[1])
 data, keys, counts = [], [], []
-for step, file, model in [(62, 'lcdm', 'lcdm'), (195, 'early', 'qumond_endpoint')]:
+control = len(sys.argv) == 3 and sys.argv[2] == '--newton'
+first = ('newton195', 'newton', 'gas') if control else (62, 'lcdm', 'lcdm')
+row = 'Newtonian_baryons' if control else 'LCDM'
+for step, file, model in [first, (195, 'early', 'qumond_endpoint')]:
     data.append(np.load(root/f'data{step}.npy', mmap_mode='r'))
     keys.append(np.load(root/f'keys{step}.npy'))
     with open(f'census_{step}.csv') as f:
-        row = next(r for r in csv.DictReader(f) if r['level']=='12' and r['min_axes']=='3')
-    counts.append(int(row['complete']))
+        entry = next(r for r in csv.DictReader(f) if r['level']=='12' and r['min_axes']=='3')
+    counts.append(int(entry['complete']))
     assert len(data[-1]) == len(keys[-1]) and np.all(np.diff(keys[-1])>0)
     assert data[-1]['valid'].sum() == counts[-1]
     epoch = json.loads(Path(file+'.json').read_text())[model]['aexp']
@@ -42,9 +45,9 @@ for start in range(0, len(keys[0]), 65536):
                       p['rho'][p['axes']==3].sum(), p['score'].sum(), p['div'].sum()]
 n = int(tab.sum())
 assert n == sign.sum() and 0 < n <= min(counts)
-out = dict(complete=counts, common=n, rows='LCDM', columns='QUMOND',
+out = dict(complete=counts, common=n, rows=row, columns='QUMOND',
            axes=tab.tolist(), divergence_nonpositive_positive=sign.tolist())
-for model, (size, mass, out_mass, axial_mass, score, div) in zip(('LCDM','QUMOND'), totals):
+for model, (size, mass, out_mass, axial_mass, score, div) in zip((row,'QUMOND'), totals):
     assert size == n
     out[model] = dict(positive_divergence_mass_fraction=out_mass/mass,
                       three_expanding_axes_mass_fraction=axial_mass/mass,
@@ -52,7 +55,7 @@ for model, (size, mass, out_mass, axial_mass, score, div) in zip(('LCDM','QUMOND
 Path('comparison.json').write_text(json.dumps(out, indent=2, allow_nan=False)+'\n')
 # Remove only the four unarchived temporary arrays created in this job.
 assert root.parent == Path('/tmp') and root.name.startswith('g434_meshpair_')
-for step in (62, 195):
+for step in (first[0], 195):
     for name in ('data', 'keys'):
         (root/f'{name}{step}.npy').unlink()
 root.rmdir()

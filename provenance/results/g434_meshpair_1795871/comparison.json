@@ -1,0 +1,57 @@
+{
+  "complete": [
+    56611148,
+    53372438
+  ],
+  "common": 53372430,
+  "rows": "LCDM",
+  "columns": "QUMOND",
+  "axes": [
+    [
+      0,
+      0,
+      0,
+      14531821
+    ],
+    [
+      0,
+      0,
+      0,
+      16959215
+    ],
+    [
+      0,
+      0,
+      0,
+      13772268
+    ],
+    [
+      0,
+      0,
+      0,
+      8109126
+    ]
+  ],
+  "divergence_nonpositive_positive": [
+    [
+      0,
+      27575382
+    ],
+    [
+      0,
+      25797048
+    ]
+  ],
+  "LCDM": {
+    "positive_divergence_mass_fraction": 0.43471885567083607,
+    "three_expanding_axes_mass_fraction": 0.1265524594479216,
+    "mean_score": 0.001576775110677156,
+    "mean_div_times_dx": -1.8223821223629066e-07
+  },
+  "QUMOND": {
+    "positive_divergence_mass_fraction": 0.9999999999999999,
+    "three_expanding_axes_mass_fraction": 0.9999999999999999,
+    "mean_score": 2.49154362188798e-05,
+    "mean_div_times_dx": 1.9713517345991085e-07
+  }
+}
