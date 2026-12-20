@@ -1,0 +1,14 @@
+constant_sfr_broad
+constant_sfr_broad m11q 399 224 205
+constant_sfr_broad m11q_m11i 335 196 176
+constant_sfr_broad m11q_m11e 79 49 47
+constant_sfr_broad m11i_m11e 378 191 197
+constant_sfr_broad m11q_m11i_m11e 79 49 47
+broad_formed_mass
+broad_formed_mass m11q 632 333 325
+broad_formed_mass m11q_m11i 0 0 0
+broad_formed_mass m11q_m11e 0 0 0
+broad_formed_mass m11i_m11e 0 0 0
+broad_formed_mass m11q_m11i_m11e 0 0 0
+HALO_CONTRAST_VERIFIED
+HALO_TRANSFER_VERIFIED
