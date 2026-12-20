@@ -1,0 +1,1 @@
+Unscaled FIRE-2 halo and ring integrals on existing particles. DDO 154 input-profile fields only. No measured rotation, no snapshots or backups. 512 MiB allowance.
