@@ -76,6 +76,24 @@ case ${2:-early} in
         lflag=QPP_LCDM_320_VERIFIED
         result=QPP_320_FIELDS_VERIFIED
         ;;
+    l_split)
+        site=l_PP
+        [[ $# == 3 && $3 =~ ^[0-9]+$ ]]
+        q=$base/runs/peak_z49_leg_1799209
+        l=$base/runs/peak_zoom_l49_$3
+        target=0.02000715729523397
+        step=621
+        qfile=$q/output_00008/data_00008.h5
+        qrev=fd1f22a118fd2f894eecfac143cca9e6a059064e
+        lrev=$rev
+        qflag="Z49_LEG_VERIFIED l_PP 1796621 621"
+        lflag="ZOOM_L49_VERIFIED l_PP"
+        result="ZOOM_FIELDS49_VERIFIED l_PP"
+        grep -Fxq "$3" "$l/AUDITED"
+        grep -Fq "  $q/artifacts.sha256" "$l/inputs.sha256"
+        grep -Fq "  chain.json" "$l/inputs.sha256"
+        cmp "$l/job.sbatch" <(git -C "$repo" show "$rev:provenance/tools/peak_zoom_l49.sbatch")
+        ;;
     l_PP|q_PP)
         site=$2
         if [[ $site == l_PP ]];then
