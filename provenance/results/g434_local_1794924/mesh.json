@@ -1,0 +1,31 @@
+{
+  "step": 276,
+  "cell_xyz": [
+    1920,
+    2036,
+    1914
+  ],
+  "density": 0.3178901930802443,
+  "internal": 7.292045482795014e-13,
+  "tracer": 0.09375000000000001,
+  "face_levels": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+  ],
+  "shells": {
+    "1": {
+      "12": 216
+    },
+    "2": {
+      "12": 1000
+    },
+    "3": {
+      "12": 2744
+    }
+  },
+  "scope": "Coverage counts use level-13 volume units. The neighborhood is measured at step 276 only. Later regrids can change it."
+}

@@ -31,6 +31,8 @@ high = 2*(center+4)
 shape = tuple(high-low)
 owner = np.full(shape,-1,int)
 cells = []
+capture = len(sys.argv) == 3 and sys.argv[2] == "--capture"
+stencil = {}
 with h5py.File(sys.argv[1],"r") as h:
     header = h["header"].attrs
     assert header["nstep_coarse"].item()==276 and header["boxlen"].item()==1
@@ -58,6 +60,12 @@ with h5py.File(sys.argv[1],"r") as h:
             if not len(ids):
                 continue
             states = np.column_stack([hydro["uold_"+str(i)][ids] for i in (1,2,3,4,5,18)])
+            if capture and lev == 12:
+                grav = h["gravity"][key]
+                saved = np.column_stack([hydro[f"uold_{i}"][ids] for i in range(1,19)] +
+                                        [grav[f"f_{i}"][ids] for i in range(1,4)])
+                for xyz, value in zip(corners, saved, strict=True):
+                    stencil[tuple(xyz//2-center)] = value
             for xyz,u in zip(corners,states,strict=True):
                 patch = tuple(slice(i,j) for i,j in zip(np.maximum(xyz-low,0),np.minimum(xyz+dx,high)-low))
                 assert np.all(owner[patch]==-1)
@@ -107,3 +115,9 @@ report = dict(step=276,cell_xyz=center.tolist(),density=initial[0],internal=ther
               shells=shells,
               scope="Coverage counts use level-13 volume units. The neighborhood is measured at step 276 only. Later regrids can change it.")
 Path("mesh.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+if capture:
+    assert len(stencil) == 343 and np.all(center%2 == 0)
+    np.testing.assert_allclose(stencil[0,0,0][18:]*.0425,rows[0]["half_dt_force"],rtol=1e-8,atol=1e-16)
+    np.savetxt("stencil.dat", [stencil[i,j,k] for k in range(-2,4)
+                              for j in range(-2,4) for i in range(-2,4)])
+    np.savetxt("target.dat", [rows[0]["old"],rows[0]["transported"]])
