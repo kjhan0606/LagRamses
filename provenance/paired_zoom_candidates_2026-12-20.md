@@ -990,3 +990,103 @@ control at step 160 (a = 0.01169987779057891), with 47,607,589 leaves
 and an RMS acceleration of 9.4517e-8 in code units. The extra interval
 provides overlap with the continuation 1791919. The direct force
 comparison requires the QUMOND output at the matching epoch.
+
+## How much of the radial inflow comes from coherent contraction?
+
+The [mean inflow](results/peak_radial_velocity_1790832/) grows
+approximately in proportion to radius in both baryon-only calculations.
+To distinguish this behaviour from enhanced inflow at a particular
+scale, we fit all three components of peculiar velocity in each shell
+from R to 2R. We use comoving coordinates relative to the registered
+centre and fit an intercept and the full velocity gradient G. This
+allows translation, shear and rotation. We define the contraction
+coefficient C = −tr(G)/3. A homogeneous contraction v = −C x gives
+the same C in every shell. We exclude the Hubble velocity throughout.
+
+The four radii are 24.41, 48.83, 97.66 and 195.31 comoving kpc/h.
+The [ΛCDM peak](results/peak_shell_contraction_1792212/) and the
+[QUMOND peak](results/peak_shell_contraction_1792213/) use separate
+field translations. The analysis checked each shell against the
+previous radial velocities and density contrasts. The wrapper in
+077b2ef8 wrote its generic CONTRAST_TERMS_VERIFIED marker. The input
+digests identify peak_shell_contraction.py and both result files contain
+the gradient fits. Revision f70c1a52 gives subsequent fits a distinct
+completion marker.
+
+We fit the difference of the two baryon velocity fields directly
+with cell volume weights. The resulting ΔC agrees with C(QUMOND)
+minus C(Newtonian baryons) calculated separately. Both runs use the
+same input fields and background. The stellar and sink inventories
+are empty here. For the mass-weighted check on ΔC, we use a single
+weight per cell from the common initial gas mass. For the two
+individual velocities we also fit with each model's own gas mass.
+
+At a = 0.01007596192292711 (z ≈ 98.25), C is positive for both
+baryon-only runs. The [figure](results/peak_contraction_fig_1792229/contraction.pdf)
+shows C in km/s per comoving Mpc/h. In its last row ΔC₁ denotes
+the response in the innermost shell. The following percentages
+use two different denominators. Column two compares C with its
+Newtonian value at the same radius. Column three measures the
+range of ΔC across the four radii relative to ΔC₁.
+
+| Centre | ΔC / C(Newtonian baryons) | Range of ΔC / ΔC₁ | Largest change of ΔC under recentring |
+|---|---:|---:|---:|
+| l_PP | 8.71% | 0.0142% | 0.0305% |
+| q_PP | 13.85% | 0.0392% | 0.0587% |
+
+The velocity difference after removing the fitted bulk motion and
+linear gradient has an RMS amplitude of at most 1.15% of the
+difference after removing bulk motion alone. Thus the monopole of
+the velocity gradient changes appreciably under the gravity switch,
+but varies little with scale at these early times. This statement
+allows shear in the response.
+
+For ΛCDM at q_PP the innermost C was −1.697 in the initial fields
+and −1.171 at the first output. The initial outward motion weakened.
+The other three shells were contracting. The ΛCDM and QUMOND runs
+start with different transfer functions and have different expansion
+histories. The ratio of their contraction coefficients cannot be
+attributed to gravity alone. These velocities precede the formation
+of a rotating disc and do not measure a radial acceleration relation.
+
+The [pilot comparison](results/peak_contraction_resolution_1792216/)
+used a different normalization. We reproduced all 14 snapshots'
+shell density contrasts and fitted the velocities at the same
+comoving radii. The largest absolute fractional difference in ΔC
+between L13 and L14 was 1.89e-5 across the two epochs. Halving the
+early time step on L13 changed ΔC by at most 1.70e-6 in relative
+terms. Shorter waves enter at L14, and these numbers do not bound
+errors at later times or at the calibrated normalization.
+
+A shift of the centre can move the fitted gradients together. To
+measure the radial variation we therefore compute ΔC(R) − ΔC(2R)
+using the same centre for both shells. [Grammar 1792232](results/peak_shell_offset_1792232/)
+checked the first two shell pairs for six axial offsets of one L14
+cell each. The last shell reaches the limit of the sampled cube,
+so no offset is available for the outermost pair.
+
+| Site | Inner radius (comoving kpc/h) | ΔC(R) − ΔC(2R) | Range with shifted centres |
+|---|---:|---:|---:|
+| l_PP | 24.41 | 3.101e-8 | 3.075e-8 to 3.126e-8 |
+| l_PP | 48.83 | 1.245e-7 | 1.243e-7 to 1.247e-7 |
+| q_PP | 24.41 | 9.815e-8 | 9.774e-8 to 9.850e-8 |
+| q_PP | 48.83 | 3.921e-7 | 3.914e-7 to 3.927e-7 |
+
+The sign survives the shifts. The innermost difference in the
+pilot differs by +16.0% between L13 and L14 at the first epoch
+and by −17.0% at the later epoch, relative to L14. On L13 the
+full step gives a value 13.7% above the half step at the first
+epoch. At 97.66 comoving kpc/h the corresponding differences
+are +0.61%, −1.99% and −1.03%. A stable bulk contraction can
+therefore coexist with much less certain radial structure.
+The peak locations are two selected regions. These tests provide
+no independent estimate of galaxy-to-galaxy scatter.
+
+Grammar will read the existing outputs once the predecessor jobs
+succeed. These analyses write small tables and no simulation dumps.
+The last column combines both sites and earlier epochs.
+
+| Target | l_PP analysis and dependencies | q_PP analysis and dependencies | Paired offsets |
+|---|---|---|---|
+| 160 | 1792222 after 1782492 | 1792223 after 1790654 and 1790674 | 1792234 |
+| 320 | 1792224 after 1789434 and 1791919 | 1792225 after 1790736 and 1791920 | 1792235 |
