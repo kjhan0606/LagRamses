@@ -906,8 +906,87 @@ received zero. The time steps differed after this event. Both fresh
 runs used the Population III build from 1791684 on the same small
 synthetic box. Their 4752 element records passed the local checks.
 
-The native ΛCDM source still rejects a primordial return after restart.
-Before using this path in a galaxy zoom, compare a continuous evolution
-with a restart through active ejection. Verify the stellar model and
-age progress by ID and compare at one expansion factor. The QUMOND
-checkpoint tests cannot establish those properties for ΛCDM.
+## Continuing stellar mass loss through the first AGN heating episode
+
+The native ΛCDM code now has an experimental MPI restart option.
+The [isolated build](results/peak_lmpi_build_1791971/) uses 18 gas
+fields and `RAR_POPIII_L_MPI=1`. Ordinary builds keep the previous
+restriction on primordial feedback. QUMOND uses its own checkpoint
+format. The new option requires the native adaptive birth map, a
+complete HDF5 output, fixed MPI size and saved Hilbert ownership.
+The reader compares the stellar model, yield tables, birth thresholds
+and AGN efficiencies before allowing further primordial ejecta.
+The tests use identical namelists apart from the restart number.
+This check of selected fields cannot detect every possible change
+of subgrid physics.
+
+Grammar 1792182 used the same synthetic gas and CDM box as 1791957.
+The source has no metallicity floor. Stellar feedback, enrichment,
+cooling and AGN heating were active. The calculation began at z = 49
+with one prescribed black hole and no further seeding. The large star
+formation efficiency (0.3) makes the short experiment possible.
+The two trajectories used eight ranks, one thread per rank and the
+same executable. The output thresholds were 0.024, 0.027 and 1.1,
+with no adjustment of the time step. The last threshold lies beyond
+the test. Two dumps, a protected copy and one resumed dump used
+about 177 MB.
+
+At the first output (step 2, a = 0.02455482946161398), the gas had
+yet to receive its first AGN heating pulse. At the second output
+(step 4, a = 0.02802057902504448), both trajectories contained
+960 CDM particles and 126 stars, up from 75 stars at restart.
+The 51 new stellar IDs and their birth records agreed. The code
+draws the number of stars from a Poisson distribution using the
+cell position, level and step to initialize the random number
+generator. The restart reproduced all 153 positive primordial
+returns in the overlapping logs. Per star, each interval began
+at the preceding stored age, bit for bit. The energy and mass
+records, including the measured changes in the gas, agreed.
+The common output precedes the source calls at step 4. The logs
+also include the calls at that final boundary.
+
+At the three common boundaries the black hole masses and the total
+energy deposited by the AGN agreed. The first pulse delivered
+7.706784229564329e57 erg. The stored time steps, all 18 gas fields
+at matching grid positions and the measured stellar and CDM
+particle fields agreed exactly. The maximum absolute difference
+in any black hole coordinate was 1.11e-16 in box units. Its largest
+velocity difference was 1.70e-21 in code units.
+
+The [paired snapshots](results/peak_l_p3r_1792182/) and
+[per-star comparison](results/peak_l_p3r_audit_1792203/) use two
+different methods for matching particles. Each black hole cloud
+particle has ID −1. The 2109 nearest neighbours across the periodic
+box formed a bijection with a maximum separation of 2.23e-16.
+All levels agreed and the largest relative mass difference was
+9.74e-16 or less. The two sums over cloud masses differed by at most
+9.93e-24 in code units. The other discrepancy involved the number of
+repeated visits to particle slots in the tree before AGN heating
+(2696 and 0 at restart). The inventory counts each slot only once.
+The counts of repeated visits agreed at both subsequent boundaries.
+
+Jobs 1792184 and 1792199 exposed a JSON type issue and a difference
+in the combined cloud fields, respectively. The final analysis
+1792203 splits those fields. The [five rejection tests](results/peak_l_p3neg_Z2pHNRKn/)
+in 1792202 found the expected errors before integration for an
+incorrect completion marker, a changed thermal efficiency, a changed
+birth cut, enabling a low-metallicity floor and an incompatible
+reader. Job 1792186 stopped at the fourth case because rank 6
+reported code 192 before rank 0 printed its explanation. The
+replacement requires a nonzero exit and the specific error, including
+the explicit startup code for the floor test.
+
+This short restart reproduced the local stellar and AGN sources.
+No positive stellar return crossed an MPI ownership boundary.
+The test cannot establish remote deposition, changes in rank
+count or the fidelity of an evolving galaxy. Keep this build
+experimental. The next useful check is an active return at a
+domain boundary with a measured gas budget after exchange.
+
+## Newtonian control at the ΛCDM peak
+
+[Grammar 1790673](results/peak_n160_1790673/) wrote the l_PP baryon
+control at step 160 (a = 0.01169987779057891), with 47,607,589 leaves
+and an RMS acceleration of 9.4517e-8 in code units. The extra interval
+provides overlap with the continuation 1791919. The direct force
+comparison requires the QUMOND output at the matching epoch.

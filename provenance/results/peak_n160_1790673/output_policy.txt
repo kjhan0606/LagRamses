@@ -1,0 +1,1 @@
+l_PP Newtonian baryons /gpfs/kjhan/RAR_QUMOND/runs/peak_n160_1790673/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=160 fbackup=1e9 nstepmax=161. One step-160 dump 12-16 GiB, no backup, budget=34359738368 free=171974819053568

@@ -1,0 +1,11 @@
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Fine step=      0 t=-2.11419E+01 dt= 1.260E+00 a= 2.000E-02 mem= 5.2%  8.0%
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-8.20E-08 ekin= 1.46E-09 eint= 2.70E-11
+ Fine step=      1 t=-1.98820E+01 dt= 1.197E+00 a= 2.216E-02 mem= 5.2%  8.2%
+ Main step=      2 mcons=-4.27E-04 econs= 2.77E-01 epot=-9.38E-08 ekin= 7.57E-09 eint= 1.34E-09
+ Fine step=      2 t=-1.86851E+01 dt= 3.323E-01 a= 2.455E-02 mem= 5.2%  8.2%
+ Main step=      3 mcons=-6.74E-04 econs= 2.52E-01 epot=-9.79E-08 ekin= 9.30E-09 eint= 9.78E-10
+ Fine step=      3 t=-1.83528E+01 dt= 1.120E+00 a= 2.529E-02 mem= 5.2%  8.2%
+ Main step=      4 mcons=-7.45E-04 econs= 2.41E-01 epot=-1.15E-07 ekin= 1.89E-08 eint= 3.14E-10
+ Fine step=      4 t=-1.72324E+01 dt= 1.064E+00 a= 2.802E-02 mem= 5.2%  8.2%
+ Run completed

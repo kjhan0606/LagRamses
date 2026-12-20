@@ -1,0 +1,265 @@
+{
+  "start": 2,
+  "end": 4,
+  "stop": 4,
+  "saved_stars": 75,
+  "final_counts": [
+    126,
+    126
+  ],
+  "same_progress": true,
+  "continuous_gaps": [],
+  "restart_gaps": [],
+  "matched_updates": 153,
+  "different_update_keys": 0,
+  "different_ages": 0,
+  "different_owners_or_ticks": 0,
+  "source_relative_max": 0.0,
+  "same_birth_ids": true,
+  "birth_counts": [
+    51,
+    51
+  ],
+  "birth_error": 0.0,
+  "reference": {
+    "positive": 153,
+    "nonlocal_positive": 0,
+    "ejecta_msun": 22874343570.72565,
+    "heat_erg": 1.7109263687156803e+60
+  },
+  "restart": {
+    "positive": 153,
+    "nonlocal_positive": 0,
+    "ejecta_msun": 22874343570.72565,
+    "heat_erg": 1.7109263687156803e+60
+  },
+  "stellar": [
+    {
+      "ranks": {
+        "1": {
+          "primordial": 22,
+          "positive": 22,
+          "all_commits": 22,
+          "elements": 242,
+          "return_msun": 4686267223.138108
+        },
+        "2": {
+          "primordial": 17,
+          "positive": 17,
+          "all_commits": 20,
+          "elements": 220,
+          "return_msun": 3131447265.519661
+        },
+        "3": {
+          "primordial": 30,
+          "positive": 30,
+          "all_commits": 32,
+          "elements": 352,
+          "return_msun": 4757833644.898132
+        },
+        "4": {
+          "primordial": 28,
+          "positive": 28,
+          "all_commits": 31,
+          "elements": 341,
+          "return_msun": 4652034508.438763
+        },
+        "5": {
+          "primordial": 23,
+          "positive": 23,
+          "all_commits": 24,
+          "elements": 264,
+          "return_msun": 4396958157.54762
+        },
+        "6": {
+          "primordial": 33,
+          "positive": 33,
+          "all_commits": 37,
+          "elements": 407,
+          "return_msun": 5233617009.387945
+        },
+        "7": {
+          "primordial": 16,
+          "positive": 16,
+          "all_commits": 16,
+          "elements": 176,
+          "return_msun": 3408194344.1004424
+        },
+        "8": {
+          "primordial": 22,
+          "positive": 22,
+          "all_commits": 22,
+          "elements": 242,
+          "return_msun": 4686267223.138108
+        }
+      },
+      "primordial": 191,
+      "positive": 191,
+      "all_commits": 204,
+      "elements": 2244,
+      "return_msun": 34952619376.16878,
+      "primordial_metal_msun": 2583492007.6417594,
+      "injected_erg": 2.316288917961013e+60,
+      "measured_erg": 2.3162889179610125e+60,
+      "max_mass_error_code": 3.414601568618898e-21,
+      "max_element_relative_error": 2.0805579481475434e-13
+    },
+    {
+      "ranks": {
+        "1": {
+          "primordial": 22,
+          "positive": 22,
+          "all_commits": 22,
+          "elements": 242,
+          "return_msun": 4686267223.138108
+        },
+        "2": {
+          "primordial": 14,
+          "positive": 14,
+          "all_commits": 17,
+          "elements": 187,
+          "return_msun": 2177899175.6162558
+        },
+        "3": {
+          "primordial": 20,
+          "positive": 20,
+          "all_commits": 22,
+          "elements": 242,
+          "return_msun": 1579340011.886782
+        },
+        "4": {
+          "primordial": 19,
+          "positive": 19,
+          "all_commits": 22,
+          "elements": 242,
+          "return_msun": 1791390238.7285478
+        },
+        "5": {
+          "primordial": 18,
+          "positive": 18,
+          "all_commits": 19,
+          "elements": 209,
+          "return_msun": 2807711341.041945
+        },
+        "6": {
+          "primordial": 22,
+          "positive": 22,
+          "all_commits": 26,
+          "elements": 286,
+          "return_msun": 1737274013.0754602
+        },
+        "7": {
+          "primordial": 16,
+          "positive": 16,
+          "all_commits": 16,
+          "elements": 176,
+          "return_msun": 3408194344.1004424
+        },
+        "8": {
+          "primordial": 22,
+          "positive": 22,
+          "all_commits": 22,
+          "elements": 242,
+          "return_msun": 4686267223.138108
+        }
+      },
+      "primordial": 153,
+      "positive": 153,
+      "all_commits": 166,
+      "elements": 1826,
+      "return_msun": 22874343570.72565,
+      "primordial_metal_msun": 1529741254.836318,
+      "injected_erg": 1.7109263687156824e+60,
+      "measured_erg": 1.7109263687156824e+60,
+      "max_mass_error_code": 3.414601568618898e-21,
+      "max_element_relative_error": 2.0805579481475434e-13
+    }
+  ],
+  "aexp": [
+    [
+      0.02455482946161398,
+      0.02528852900920218,
+      0.02802057902504448
+    ],
+    [
+      0.02455482946161398,
+      0.02528852900920218,
+      0.02802057902504448
+    ]
+  ],
+  "black_hole_mass": [
+    [
+      1.177523057596058e-08,
+      1.177537252637838e-08,
+      1.17802478448122e-08
+    ],
+    [
+      1.177523057596058e-08,
+      1.177537252637838e-08,
+      1.17802478448122e-08
+    ]
+  ],
+  "heat_erg": [
+    [
+      7.706784229564329e+57,
+      6.1624740813140536e+53,
+      2.1165153264414675e+55
+    ],
+    [
+      7.706784229564329e+57,
+      6.1624740813140536e+53,
+      2.1165153264414675e+55
+    ]
+  ],
+  "heat_relative": 0.0,
+  "inventory_column_differences": {
+    "27": [
+      [
+        1.177523057596057e-08,
+        1.177537252637836e-08,
+        1.178024784481224e-08
+      ],
+      [
+        1.177523057596058e-08,
+        1.177537252637836e-08,
+        1.178024784481224e-08
+      ]
+    ],
+    "29": [
+      [
+        2696.0,
+        2712.0,
+        2747.0
+      ],
+      [
+        0.0,
+        2712.0,
+        2747.0
+      ]
+    ]
+  },
+  "duplicate_visits": [
+    [
+      2696.0,
+      2712.0,
+      2747.0
+    ],
+    [
+      0.0,
+      2712.0,
+      2747.0
+    ]
+  ],
+  "inventory_max_absolute_excluding_duplicate_visits": 9.926167350636332e-24,
+  "clouds": {
+    "n": 2109,
+    "unique_match": true,
+    "ids_equal": true,
+    "levels_equal": true,
+    "max_mass_abs": 9.693522803355793e-27,
+    "mass_error_relative": 9.732530678475674e-16,
+    "max_periodic_separation": 2.220446049250313e-16,
+    "nearest_alternative": 0.019306893290162403,
+    "velocity_max_abs": 8.986490174776093e-20
+  }
+}
