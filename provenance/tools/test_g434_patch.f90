@@ -1,11 +1,19 @@
 ! Two manufactured cold states in a single oct. No cosmological evolution.
 program check_work
+#ifdef EXPANSION_MASK_TEST
+  use expansion_mask,only:expansion_score,ncenter,centers,sample_step
+#endif
   use amr_commons
   use hydro_commons
   use poisson_commons,only:f
 #include "amr_index.h"
   implicit none
   integer::i,j,n,hits,added,previous
+#ifdef EXPANSION_MASK_TEST
+  logical::valid
+  real(dp)::score
+  integer::d,k,idx
+#endif
   ncpu=16;myid=1;levelmin=8;nlevelmax=8;ncoarse=1;amr_block_size=8
   nstep_coarse=0;dtnew(8)=1d0;boxlen=1d0
   poisson=.true.;pressure_fix=.false.;use_mond=.true.;rar_birth_cut=.5d0
@@ -45,4 +53,50 @@ program check_work
   active(13)%igrid=1;active(13)%ngrid=1;son=0;aexp=1d0
   call patch_observe(13)
   print *, "PATCH_FLAGS_VERIFIED"
+#ifdef EXPANSION_MASK_TEST
+  allocate(nbor(1,6))
+  nbor=64;son=0;son(64)=2
+  uold=0;uold(:,1)=1;uold(:,5)=1
+  ! Child 1 has a positive increment of four across each face.
+  do d=1,3
+     k=2**(d-1)+1
+     idx=ICELL_OF(1,k)
+     uold(idx,d+1)=4
+     idx=ICELL_OF(2,k)
+     uold(idx,d+1)=-4
+  enddo
+  call expansion_score(1,1,valid,score)
+  if(.not.valid.or.abs(score-2.d0)>1.d-12)error stop 101
+  ! Change one face to a compression and limit one of the other two.
+  uold(ICELL_OF(2,2),2)=4
+  uold(ICELL_OF(1,3),3)=1
+  call expansion_score(1,1,valid,score)
+  if(.not.valid.or.abs(score-17.d0/24)>1.d-12)error stop 102
+  son(ICELL_OF(2,2))=1
+  call expansion_score(1,1,valid,score)
+  if(valid)error stop 103
+  son=0
+  call expansion_score(1,1,valid,score)
+  if(valid)error stop 104
+  son(64)=2;uold=0;uold(:,1)=1;uold(:,5)=1
+  do d=1,3
+     k=8-2**(d-1)
+     uold(ICELL_OF(1,k),d+1)=-4
+     uold(ICELL_OF(2,k),d+1)=4
+  enddo
+  call expansion_score(1,8,valid,score)
+  if(.not.valid.or.abs(score-2.d0)>1.d-12)error stop 105
+  sample_step=nstep_coarse
+  ncenter=0;flag1=0
+  call mark_union(hits,added,previous)
+  if(hits/=0.or.added/=0)error stop 106
+  ncenter=2;centers(:,1)=4095;centers(:,2)=0
+  xg=1.d0/4096;flag1(i)=1
+  call mark_union(hits,added,previous)
+  if(hits/=8.or.added/=7.or.previous/=-1)error stop 107
+  ncenter=1;centers(:,1)=4095;flag1=0
+  call mark_union(hits,added,previous)
+  if(hits/=8.or.added/=8)error stop 108
+  print *, "EXPANSION_MASK_VERIFIED"
+#endif
 end program
