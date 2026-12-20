@@ -50,14 +50,19 @@ qumond)
     show results/g434_fullphysics_pair_1767891/thermal.json >thermal.json
     ;;
 pair)
-    p=$base/analysis/g434_work_pair_1792605
-    l=$base/runs/g434_work_match_qYiBCYcK
+    pair_id=${3:?Pass the dependent pair job ID}
+    [[ $pair_id =~ ^[0-9]+$ ]]
+    p=$base/analysis/g434_work_pair_$pair_id
+    l=$base/runs/g434_work_match_L461JoC1
     (cd "$p"
      grep -Fxq G434_WORK_PAIR_DIAGNOSTICS_VERIFIED COMPLETE
-     grep -Fxq fd236236750ea8c0f8fb6b10eb7ebe550b7650ae revision.txt
+     grep -Fxq "$rev" revision.txt
+     cmp job.sbatch <(show tools/g434_work_pair.sbatch)
+     grep -Fqx "$(sha256sum "$l/checkpoint.sha256")" inputs.sha256
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     (cd "$l"
-     grep -Fxq 1792588 jobid.txt
+     grep -Fxq 1793781 jobid.txt
+     grep -Fxq dc047d58e89f45f165a88b6df7bb17b5f0555734 revision.txt
      grep -Fxq G434_WORK_MATCHED_THERMAL_CHECKS COMPLETE
      grep -Fxq matched_thermal_checks_passed thermal.txt
      test ! -e HOLD

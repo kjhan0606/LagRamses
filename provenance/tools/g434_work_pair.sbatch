@@ -15,7 +15,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 rev=${1:?Pass the analysis revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g434_work_pair.sbatch")
-run=/gpfs/kjhan/RAR_QUMOND/runs/g434_work_match_qYiBCYcK
+run=/gpfs/kjhan/RAR_QUMOND/runs/g434_work_match_L461JoC1
 lcdm=$run/trial
 lcdm_output=00001
 qumond=$base/runs/qumond_g434_sources_1765639
@@ -23,8 +23,8 @@ snapshot_number=00005
 history=$base/analysis/g434_qhistory_1792599
 mode=joint
 (cd "$run"
- grep -Fxq 1792588 jobid.txt
- grep -Fxq b11a1648694ded572627195da32dc45dc5019997 revision.txt
+ grep -Fxq 1793781 jobid.txt
+ grep -Fxq dc047d58e89f45f165a88b6df7bb17b5f0555734 revision.txt
  grep -Fxq G434_WORK_MATCHED_THERMAL_CHECKS COMPLETE
  grep -Fxq matched_thermal_checks_passed thermal.txt
  test ! -e HOLD
