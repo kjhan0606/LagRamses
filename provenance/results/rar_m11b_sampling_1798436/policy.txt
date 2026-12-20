@@ -1,0 +1,1 @@
+Compare static fields in the existing m11b gas layer. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.

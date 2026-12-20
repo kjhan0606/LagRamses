@@ -1,0 +1,47 @@
+maximum interpolation change in percentage points 0.0006057755165600476
+fixed fine 48 bar -5.17585 to 0.29216 Q 3.89376 to 7.72970 total -20.87008 to -15.96122 rotation -20.13878 to -14.71883 steady -19.10926 to -12.34676 short -20.22876 to -13.85554 wide -20.36642 to -13.88777 quad -20.09118 to -13.82335 sep 2.00000 to 2.50000 eff_sep 1.89608 to 2.49614 overlap 0.00000 to 0.15286 neff 13397.92668 to 64587.47138
+opposite, centre and effective cuts 48 48 16
+7.75 9.75 16 bar -4.92488 to -3.34375 Q 3.89376 to 5.51518 total -17.40527 to -16.83615 rotation -16.42309 to -14.71883 steady -17.26253 to -15.10411 short -17.81336 to -15.53592 wide -18.10481 to -15.55350 quad -17.52155 to -15.51837 sep 2.00000 to 2.00000 eff_sep 1.93520 to 1.99680 overlap 0.00000 to 0.15040 neff 13397.92668 to 62590.44542
+opposite, centre and effective cuts 16 16 0
+7.75 10.25 16 bar -5.17585 to -3.02451 Q 5.29375 to 7.52390 total -20.87008 to -20.10746 rotation -20.13878 to -18.42542 steady -19.10926 to -17.58493 short -20.22876 to -18.00131 wide -20.36642 to -18.01394 quad -20.09118 to -17.98871 sep 2.50000 to 2.50000 eff_sep 2.40010 to 2.49614 overlap 0.00000 to 0.05909 neff 13397.92668 to 62590.44542
+opposite, centre and effective cuts 16 16 16
+8.25 10.25 16 bar -2.39424 to 0.29216 Q 5.23931 to 7.72970 total -16.82454 to -15.96122 rotation -15.91431 to -14.84973 steady -14.86054 to -12.34676 short -16.18175 to -13.85554 wide -16.35049 to -13.88777 quad -16.01302 to -13.82335 sep 2.00000 to 2.00000 eff_sep 1.89608 to 1.99506 overlap 0.00000 to 0.15286 neff 14277.99716 to 64587.47138
+opposite, centre and effective cuts 16 16 0
+fixed five_grids 240 bar -5.17772 to 0.53675 Q 3.88378 to 7.72970 total -20.87068 to -15.39748 rotation -20.13878 to -14.71883 steady -19.10926 to -12.34676 short -20.22876 to -13.85554 wide -20.36642 to -13.88777 quad -20.09118 to -13.82335 sep 2.00000 to 2.50000 eff_sep 1.89608 to 2.49614 overlap 0.00000 to 0.15286 neff 13397.92668 to 64587.47138
+opposite, centre and effective cuts 240 240 80
+7.75 9.75 80 bar -4.92488 to -3.02395 Q 3.88378 to 5.58641 total -17.41015 to -16.28903 rotation -16.42309 to -14.71883 steady -17.26253 to -15.10411 short -17.81336 to -15.53592 wide -18.10481 to -15.55350 quad -17.52155 to -15.51837 sep 2.00000 to 2.00000 eff_sep 1.93520 to 1.99680 overlap 0.00000 to 0.15040 neff 13397.92668 to 62590.44542
+opposite, centre and effective cuts 80 80 0
+7.75 10.25 80 bar -5.17772 to -2.64478 Q 5.27597 to 7.57810 total -20.87068 to -19.44336 rotation -20.13878 to -18.42542 steady -19.10926 to -17.58493 short -20.22876 to -18.00131 wide -20.36642 to -18.01394 quad -20.09118 to -17.98871 sep 2.50000 to 2.50000 eff_sep 2.40010 to 2.49614 overlap 0.00000 to 0.05909 neff 13397.92668 to 62590.44542
+opposite, centre and effective cuts 80 80 80
+8.25 10.25 80 bar -2.41961 to 0.53675 Q 5.21179 to 7.72970 total -16.82454 to -15.39748 rotation -15.91431 to -14.84973 steady -14.86054 to -12.34676 short -16.18175 to -13.85554 wide -16.35049 to -13.88777 quad -16.01302 to -13.82335 sep 2.00000 to 2.00000 eff_sep 1.89608 to 1.99506 overlap 0.00000 to 0.15286 neff 14277.99716 to 64587.47138
+opposite, centre and effective cuts 80 80 0
+equal fine 12 bar -0.00000 to 0.00000 Q 4.41013 to 7.81719 total -17.26043 to -10.48070 rotation -16.44105 to -10.63909 steady -13.57492 to -8.18204 short -15.64659 to -8.81551 wide -15.99205 to -8.83566 quad -15.48579 to -8.79539 sep 1.32009 to 2.06860 eff_sep 1.24488 to 2.06161 overlap 0.00000 to 0.36660 neff 14209.35658 to 54812.53042
+opposite, centre and effective cuts 12 2 2
+equal five_grids 62 bar -0.00000 to 0.00000 Q 4.25720 to 7.83933 total -17.26043 to -10.12596 rotation -16.92802 to -10.27467 steady -14.09407 to -7.88891 short -16.10595 to -8.49423 wide -16.51372 to -8.51262 quad -15.94060 to -8.47586 sep 1.27644 to 2.12341 eff_sep 1.20332 to 2.11627 overlap 0.00000 to 0.38369 neff 14096.18198 to 61344.74484
+opposite, centre and effective cuts 62 11 8
+256 count, primary roots and minimum (%) 12 0 0.22891501540673875
+384 count, primary roots and minimum (%) 14 0 0.04321872161237028
+512 count, primary roots and minimum (%) 12 0 0.21342897114018378
+amr8 count, primary roots and minimum (%) 12 0 0.24670174876144646
+amr9 count, primary roots and minimum (%) 12 0 0.20014330056834506
+cell8 count, primary roots and minimum (%) 12 0 0.22791467027276635
+cell9 count, primary roots and minimum (%) 12 0 0.22072924769716007
+8 mesh bar 0.0385377405890841
+8 mesh Q 0.019120037552045055
+8 mesh total 0.014388068134305598
+8 sampling bar 0.03201293402577132
+8 sampling Q 0.02628628723899684
+8 sampling total 0.009643952346152673
+8 joint bar 0.07055067461485542
+8 joint Q 0.0454063247910419
+8 joint total 0.020146457252923966
+9 mesh bar 0.1564082838627856
+9 mesh Q 0.1908681304737314
+9 mesh total 0.037353901348591734
+9 sampling bar 0.015328426532700945
+9 sampling Q 0.011305152789620188
+9 sampling total 0.016792142141898836
+9 joint bar 0.14337026467868874
+9 joint Q 0.18731098409967561
+9 joint total 0.020561759206692898
+M11B_SAMPLING_VERIFIED
