@@ -22,14 +22,8 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 case "$2" in
 late)
-    ln -s "$base/runs/peak_parent_z9_1790857" q
-    ln -s "$base/runs/peak_parent_z9_1790858" l
-    for b in q l;do
-        (cd "$b";grep -Fxq 5619937c8578cc11f13f83371b2a4cd5aeb7cacb revision.txt
-         grep -Fxq "PARENT_Z9_VERIFIED $b" COMPLETE
-         sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-    done
-    cmp l/q_parent.sha256 q/artifacts.sha256 ;;
+    git -C "$repo" show "$rev:provenance/tools/peak_z9_pair.sh" > pair.sh
+    bash pair.sh "$repo" "$base" ;;
 replay)
 ln -s "$base/runs/peak_reference_epoch_1781089" q
 ln -s "$base/runs/peak_reference_epoch_1781202" l
@@ -40,6 +34,8 @@ for b in q l;do
 done ;;
 *) exit 2 ;;
 esac
+extra=()
+if [[ $2 == late ]]; then extra=(pair.sh q/logs.sha256); fi
 echo "$2" >mode.txt
 git -C "$repo" show "$rev:provenance/results/peak_reference_aperture_evolution_1790291/apertures.csv" > earlier.csv
 for name in peak_parent_growth peak_reference_aperture_evolution g434_matched_density lcdm_g434_mode_pairs rar_zoom_source \
@@ -50,7 +46,7 @@ for item in peak_reference_zoom_1781057/pilot.tsv peak_zoom_sites_1774962/catalo
     git -C "$repo" show "$rev:provenance/results/$item" > "${item##*/}"
 done
 readlink -f q l > parents.txt
-sha256sum revision.txt job.sbatch *.tsv *.npz *.py earlier.csv mode.txt parents.txt {q,l}/{inputs.sha256,artifacts.sha256,summary.json} > inputs.sha256
+sha256sum revision.txt job.sbatch "${extra[@]}" *.tsv *.npz *.py earlier.csv mode.txt parents.txt {q,l}/{inputs.sha256,artifacts.sha256,summary.json} > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_parent_growth.py
 sha256sum --strict --status -c inputs.sha256

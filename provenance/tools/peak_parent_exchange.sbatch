@@ -23,15 +23,10 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 case "$2" in
 late)
-    growth=1790865
-    ln -s "$base/runs/peak_parent_z9_1790857" q
-    ln -s "$base/runs/peak_parent_z9_1790858" l
-    for b in q l;do
-        (cd "$b";grep -Fxq 5619937c8578cc11f13f83371b2a4cd5aeb7cacb revision.txt
-         grep -Fxq "PARENT_Z9_VERIFIED $b" COMPLETE
-         sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-    done
-    cmp l/q_parent.sha256 q/artifacts.sha256 ;;
+    git -C "$repo" show "$rev:provenance/tools/peak_z9_pair.sh" > pair.sh
+    bash pair.sh "$repo" "$base"
+    growth=$3
+    [[ $growth =~ ^[0-9]+$ ]] ;;
 replay)
 growth=1790861
 ln -s "$base/runs/peak_reference_epoch_1781089" q
@@ -43,10 +38,14 @@ for b in q l;do
 done ;;
 *) exit 2 ;;
 esac
+extra=()
+if [[ $2 == late ]]; then extra=(pair.sh q/logs.sha256); fi
 echo "$2" >mode.txt
+growth_rev=c49f6813802456712834ecf7a9b17bffaa8e214b
+if [[ $2 == late ]]; then growth_rev=$rev; fi
 g=$base/analysis/peak_parent_growth_$growth
 (cd "$g";grep -Fxq "PARENT_GROWTH_VERIFIED $2" COMPLETE
- grep -Fxq c49f6813802456712834ecf7a9b17bffaa8e214b revision.txt
+ grep -Fxq "$growth_rev" revision.txt
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 test "$g/q" -ef q; test "$g/l" -ef l
 cp "$g"/{apertures.csv,pilot.tsv,parents.txt} .
@@ -57,7 +56,7 @@ for name in peak_parent_exchange peak_uniform_force peak_reference_aperture_evol
     lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
-sha256sum revision.txt job.sbatch pilot.tsv apertures.csv *.py mode.txt parents.txt "$g/artifacts.sha256" \
+sha256sum revision.txt job.sbatch "${extra[@]}" pilot.tsv apertures.csv *.py mode.txt parents.txt "$g/artifacts.sha256" \
     {q,l}/{inputs.sha256,artifacts.sha256,summary.json} > inputs.sha256
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB peak_parent_exchange.py

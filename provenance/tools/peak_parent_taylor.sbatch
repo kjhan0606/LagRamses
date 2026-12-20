@@ -20,7 +20,7 @@ show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/peak_parent_taylor.sbatch)
 case "$2" in
     replay) src=$base/analysis/peak_parent_exchange_1791420; marker=REFERENCE_EPOCH_VERIFIED ;;
-    late) src=$base/analysis/peak_parent_exchange_1791427; marker=PARENT_Z9_VERIFIED ;;
+    late) [[ $3 =~ ^[0-9]+$ ]]; src=$base/analysis/peak_parent_exchange_$3; marker=PARENT_Z9_VERIFIED ;;
     *) exit 2 ;;
 esac
 out=$base/analysis/peak_parent_taylor_$SLURM_JOB_ID
@@ -31,13 +31,17 @@ echo "$rev" > revision.txt
 test "$(df -B1 --output=avail .|tail -1)" -gt 134217728
 (cd "$src"
  grep -Fxq "PARENT_EXCHANGE_VERIFIED $2" COMPLETE
- cmp job.sbatch <(show tools/peak_parent_exchange.sbatch)
+ exchange_rev=$rev
+ if [[ $2 == replay ]]; then exchange_rev=150a99ef213f1d848cfa4b8d1c6c33136bd0724a; fi
+ grep -Fxq "$exchange_rev" revision.txt
+ cmp job.sbatch <(git -C "$repo" show "$exchange_rev:provenance/tools/peak_parent_exchange.sbatch")
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 for b in q l;do
     ln -s "$(realpath "$src/$b")" "$b"
     (cd "$b";grep -Fxq "$marker $b" COMPLETE
      sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 done
+if [[ $2 == late ]]; then (cd q; sha256sum --strict --status -c logs.sha256); fi
 cp "$src"/{pilot.tsv,exchange.csv,summary.json,parents.txt,mode.txt} .
 cmp pilot.tsv <(show results/peak_parent_exchange_1791420/pilot.tsv)
 if [[ $2 == replay ]];then
