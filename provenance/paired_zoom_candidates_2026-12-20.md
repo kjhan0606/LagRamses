@@ -1818,3 +1818,54 @@ force on up to 256 leaves per rank against the existing checkpoint.
 Node placement and the extra sample output can affect timings. A speed
 gain in this pre-stellar test would still need confirmation after the
 first changes in topology. Production runs continue with mode 1.
+
+## Follow the q_PP fields from z = 98.25 to z = 84.47
+
+Grammar 1793478 and 1793479 use 155509fb. Both require the early
+comparison (1793200) and the two restart checks (1793285 and 1793286)
+to succeed. They use the original executables from 1793072 and
+1791971. Each job reads its own first checkpoint, verifies its inputs
+against the one-step restart, and writes one new checkpoint. The
+early gas refinement and the full primordial yields distinguish these
+runs from the original L14 trajectories. The QUMOND solver uses the
+two-epoch predictor, independently of the timing experiment.
+
+Both files use noutput = 1, tout = 1e100 and fbackup = 1e9.
+There were 131 TiB free at release. The aggregate estimate is 28–38 GiB
+with a 72 GiB budget and no backups. Neither job requests an exclusive
+node. Each has a 30 h time limit.
+
+* QUMOND 1793478 uses 16 ranks and 320 GiB. The effective file is
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_q_1793478/effective.nml`.
+  With aout = 1.1 and foutput = 160, the job writes 12–16 GiB at step
+  160. The final interval provides an overlap for a later restart.
+  The comparison requires the original cap of 0.0425 throughout and
+  checks the actual epoch, force residuals and leaf inventories.
+* ΛCDM 1793479 uses eight ranks and 256 GiB. The effective file is
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_l_1793479/effective.nml`.
+  With match_aout, aout = 0.011699877790578905 and foutput = 1e9,
+  the job writes 16–22 GiB. The expansion limit stays at 0.0009.
+  Step 200 is a safety limit. The job must reach the specified epoch
+  and reproduce the initial restart interval.
+
+Both checks compare the stellar tables before and after the segment.
+They require positive density and specific thermal energy on every
+saved leaf and report extrema in physical units. This early comparison
+assumes that neither stars nor sinks have formed.
+
+Grammar 1793486 uses 1a09c677 and waits for 1793478, 1793479 and the
+reader test 1793484. It compares increments across 1, 4 and 16 L14
+cells. For a given depth cut every cell along a segment must belong
+to the target in all four snapshots. The cuts are 1, 3 and 6 cells
+from the edge of the available L14 grid. The analysis reads the
+saved accelerations and peculiar gas velocities in physical units.
+
+Let D be the difference between the QUMOND and ΛCDM vector increments.
+The analysis projects both c D₀ and D₁ − c D₀ onto D₁, dividing each
+dot product by the squared norm of D₁ over the common segments.
+For velocities, c = a₀/a₁ gives the decay of a freely moving peculiar
+velocity. For accelerations, c = 1 gives the ordinary change. The two
+projections must sum to one and either may be negative. This comparison
+fixes comoving positions. It does not track gas parcels. Pressure,
+advection, the different initial fields and elapsed proper times all
+affect the interpretation. Neither epoch gives a galaxy rotation curve.
