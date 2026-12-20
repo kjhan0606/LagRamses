@@ -12,6 +12,9 @@ from g434_verified_epoch import endpoint
 from g434_slope_pair import check_start, measure
 
 
+REFERENCE_STEPS = 38  # CFL 0.1 pilot, job 1792736
+
+
 def load(name):
     return json.loads(Path(name).read_text())
 
@@ -19,7 +22,7 @@ def load(name):
 def gate(previous, matched, target):
     assert previous["covers_reference"] and previous["status"] == "no_recorded_alert_over_reference_span"
     ref = previous["trial"]
-    assert len(ref["aexp"]) == 18 and not ref["levels"] and not ref["nonpositive_global_reports"]
+    assert len(ref["aexp"]) == REFERENCE_STEPS and not ref["levels"] and not ref["nonpositive_global_reports"]
     assert ref["aexp"][-1] >= previous["reference"]["aexp"][-1]
     assert ref["aexp"][-1] < matched["aexp"]
     assert matched["file"] == str(target)
@@ -88,7 +91,7 @@ def run():
         h = f["header"].attrs
         a = h["aexp"].item()
         steps = h["nstep_coarse"].item()
-        assert 18 < steps <= 128 and math.isclose(a, matched["aexp"], rel_tol=1e-12)
+        assert REFERENCE_STEPS < steps <= 128 and math.isclose(a, matched["aexp"], rel_tol=1e-12)
         assert h["levelmin"].item() == 8 and h["ncpu"].item() == 8
         assert h["omega_m"].item() > h["omega_b"].item() > 0
     logs = [Path(f"trial/rank_{i}.log").read_text() for i in range(8)]
@@ -96,7 +99,7 @@ def run():
     check_start(trial, ref)
     assert math.isclose(a, trial["aexp"][-1], rel_tol=1e-12)
     assert all(math.isclose(x, y, rel_tol=1e-9)
-               for x, y in zip(ref["aexp"], trial["aexp"][:18], strict=True))
+               for x, y in zip(ref["aexp"], trial["aexp"][:REFERENCE_STEPS], strict=True))
     rows = budget(logs, steps)
     state = endpoint(path)
     counts = {k: sum(r[k] for r in rows) for k in ("nonpositive_transport", "nonpositive_alternate",

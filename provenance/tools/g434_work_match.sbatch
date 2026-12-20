@@ -4,7 +4,7 @@
 #SBATCH --ntasks=8
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=32G
-#SBATCH --time=06:00:00
+#SBATCH --time=12:00:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g434_work_match_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g434_work_match_%j.err
@@ -14,7 +14,7 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 gate=$base/runs/lcdm_g434_fullphysics_preflight_1767663
-prior=$base/runs/g434_courant_bKdvT9yn
+prior=$base/runs/g434_courant_giOlc6Lh
 rev=$1
 root=$2
 py=/home/kjhan/miniconda3/bin/python
@@ -34,9 +34,9 @@ build=$base/builds/g434_work_$3
 q=$base/runs/qumond_g434_sources_1765639
 target=$q/output_00005/data_00005.h5
 (cd "$prior"
- grep -Fxq 1792251 jobid.txt
+ grep -Fxq 1792736 jobid.txt
  grep -Fxq G434_COURANT_DIAGNOSTIC_ONLY COMPLETE
- grep -Fxq e92fd878c1203a48a10c65789e4096aeaa289e0f revision.txt
+ grep -Fxq 49197ea7e510548762dbb67f36363f647395a2f1 revision.txt
  sha256sum --strict --status -c staged.sha256 inputs.sha256 artifacts.sha256)
 if ! grep -Fq '"status": "no_recorded_alert_over_reference_span"' "$prior/result.json"; then
     cp "$prior/result.json" reference.json
@@ -60,7 +60,7 @@ cp "$build/ramses_final3d" .
 cp "$prior/result.json" reference.json
 show results/g434_verified_epoch_1791873/epoch.json > epoch.json
 show tools/g434_work.py > audit.py
-cmp trial/effective.nml <(sed -e 's/^  nstepmax=18$/  nstepmax=128/' \
+cmp trial/effective.nml <(sed -e 's/^  nstepmax=38$/  nstepmax=128/' \
  -e 's/^  aout=1.1$/  aout=0.0150190075407252/' -e '/^  noutput=1$/a\  match_aout=.true.' "$prior/trial/effective.nml")
 sha256sum revision.txt jobid.txt job.sbatch staged.sha256 fields.sha256 *.py cooling.sh reference.json epoch.json \
  executable_revision.txt ramses_final3d "$prior"/{inputs.sha256,artifacts.sha256} "$build"/{inputs.sha256,artifacts.sha256} "$q/checkpoint.sha256" > inputs.sha256
@@ -86,10 +86,10 @@ export PHASE0_YIELD_TABLE="$PWD/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$PWD/ssp/snia_effective_ssp_runtime.nml"
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 137438953472
-for key in pressure_fix=.false. courant_factor=0.2 slope_type=1 nstepmax=128 noutput=1 match_aout=.true. aout=0.0150190075407252 tout=1.0d100 foutput=1000000000 fbackup=1000000000;do
+for key in pressure_fix=.false. courant_factor=0.1 nremap=40 slope_type=1 nstepmax=128 noutput=1 match_aout=.true. aout=0.0150190075407252 tout=1.0d100 foutput=1000000000 fbackup=1000000000;do
   grep -Fxq "  $key" effective.nml
 done
-echo "Group 434 minmod z=65.5823 match $PWD/effective.nml noutput=1 aout=0.0150190075407252 tout=1e100 foutput=fbackup=1e9 nstepmax=128. One dump (~23 GiB, max 64 GiB), zero backups, 4 GiB log allowance. Free bytes $free" |tee policy.txt
+echo "Group 434 minmod CFL=0.1 nremap=40 z=65.5823 match $PWD/effective.nml noutput=1 aout=0.0150190075407252 tout=1e100 foutput=fbackup=1e9 nstepmax=128. One dump (~23 GiB, max 64 GiB), zero backups, 4 GiB log allowance. Free bytes $free" |tee policy.txt
 srun --mpi=pmi2 --cpu-bind=cores --kill-on-bad-exit=1 --output=rank_%t.log \
   bash -c 'echo "MPI rank $SLURM_PROCID on $HOSTNAME"; exec ../ramses_final3d effective.nml 2>&1' </dev/null
 dumps=(output_* backup_*)
