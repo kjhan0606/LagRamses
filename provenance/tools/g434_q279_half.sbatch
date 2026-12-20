@@ -26,6 +26,9 @@ case "$mode" in
   half)
     steps=8 cap=0.0425 slope=2
     digest=57b76746356f94055a3f9b9bf0ba6f35698dae32bab60e162a5631f5cbae02d3 ;;
+  expansion)
+    steps=8 cap=0.085 slope=1
+    digest=fe8362c7d625d92e6b3ae43cd22b7ede3abc1e98f2781889cba1ba28032d52d2 ;;
   patchmc)
     steps=4 cap=0.085 slope=2
     digest=6ec50f76390b62db81666777779f7fe68ee378fd40174b0f221504bf490ed1b2 ;;
@@ -83,10 +86,16 @@ for lvl in 8 9 10 11 12; do
 done
 executable=$ref/ramses_final3d
 extras=()
-if [[ $mode == patch || $mode == patchmc ]];then
-    probe=$base/builds/g434_patch_1795463
-    cmp "$probe/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_patch_1795463/artifacts.sha256")
-    (cd "$probe";grep -Fxq G434_PATCH_FIXTURE_VERIFIED COMPLETE
+if [[ $mode == patch || $mode == patchmc || $mode == expansion ]];then
+    fixture=g434_patch_1795463
+    marker=G434_PATCH_FIXTURE_VERIFIED
+    if [[ $mode == expansion ]];then
+        fixture=g434_expansion_1796094
+        marker=G434_EXPANSION_FIXTURE_VERIFIED
+    fi
+    probe=$base/builds/$fixture
+    cmp "$probe/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/$fixture/artifacts.sha256")
+    (cd "$probe";grep -Fxq "$marker" COMPLETE
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     (cd "$ref";sha256sum --strict --status -c "$probe/original.sha256")
     executable=$probe/ramses_final3d
@@ -99,6 +108,18 @@ if [[ $mode == patch || $mode == patchmc ]];then
         cmp effective.nml <(sed -e 's/^ nrestart=5$/ nrestart=6/' -e 's/^ nstepmax=355$/ nstepmax=280/' -e 's/^ aout=0.020$/ aout=1.1/' "$ref/effective.nml")
         git -C "$repo" show "$rev:provenance/results/g434_qepochs_1794365/epochs.json" >epochs.json
         extras+=(epochs.json)
+    elif [[ $mode == expansion ]];then
+        cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/effective.nml" | sed 's/^ nstepmax=280$/ nstepmax=284/')
+        census=$base/analysis/g434_exp_read_1796111
+        (cd "$census";grep -Fxq EXPANSION_READER_CONTROL_VERIFIED COMPLETE
+         sha256sum --strict --status -c artifacts.sha256)
+        cmp "$census/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_exp_read_1796111/artifacts.sha256")
+        cmp "$census/audit.py" patch.py
+        cmp "$census/verify.py" verify.py
+        cp "$census/centers_276.csv" .
+        extras+=(centers_276.csv "$census/artifacts.sha256")
+        cmp "$probe/expansion.f90" <(git -C "$repo" show "$rev:provenance/tools/g434_expansion.f90")
+        cmp "$probe/patch.f90" <(git -C "$repo" show "$rev:provenance/tools/g434_patch.f90")
     else
         cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/effective.nml")
     fi
@@ -174,7 +195,7 @@ env -u LD_LIBRARY_PATH PYTHONPATH="$root/tests" "$py" -Bs provenance/tools/qumon
 env -u LD_LIBRARY_PATH "$py" -IsB verify.py "$mode"
 sha256sum --strict --status -c inputs.sha256
 products=()
-if [[ $mode == patch || $mode == patchmc ]];then
+if [[ $mode == patch || $mode == patchmc || $mode == expansion ]];then
     env -u LD_LIBRARY_PATH "$py" -IsB patch.py "$mode"
     products=(patch.json)
 elif [[ $mode == sonic || $mode == follow ]];then
