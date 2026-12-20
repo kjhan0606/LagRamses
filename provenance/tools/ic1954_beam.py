@@ -62,7 +62,7 @@ def regress(d):
     return result
 
 
-def polar_grid(fields, scale, step, angles, ref, *, extent=160.):
+def polar_grid(fields, scale, step, angles, ref, *, extent=160., recenter=False):
     radius = np.arange(step, extent+step, step)
     phi = np.arange(angles)*2*np.pi/angles
     c, s = np.cos(phi), np.sin(phi)
@@ -84,6 +84,10 @@ def polar_grid(fields, scale, step, angles, ref, *, extent=160.):
     # A centred spherical halo contributes only m=0 here. Prescribe the
     # same circular background for the two linearized velocity fields.
     diff -= diff.mean(axis=1, keepdims=True)
+    if recenter:
+        # A single-model monopole can exceed the contrast by orders of
+        # magnitude. Remove roundoff in its mean before the same FFT test.
+        diff -= diff.mean(axis=1, keepdims=True)
     f = np.fft.rfft(diff*MYR/1000, axis=1, norm="forward")
     check(f[:, 0], 0., atol=1.e-14)
     return radius, phi, f

@@ -56,7 +56,7 @@ def templates(base, extra, footprint, window, previous):
             for k, model in enumerate(LABELS[:2]):
                 pair = np.stack([np.zeros_like(fields[k]), fields[k]])
                 test = dict(newton=np.zeros_like(samples[model]), qumond=samples[model])
-                r, phi, modes[model] = polar_grid(pair, p["scale"], .5, 512, test, extent=200.)
+                r, phi, modes[model] = polar_grid(pair, p["scale"], .5, 512, test, extent=200., recenter=True)
             for sense in (-1, 1):
                 omega = sense*120*RATE/(r*p["scale"])
                 sky = {}
