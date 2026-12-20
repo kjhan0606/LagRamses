@@ -1380,3 +1380,30 @@ with the cell size. A difference between these two runs therefore
 includes a shift of the refinement boundary. Neither run by itself
 tests convergence in box size or describes a galaxy forming in a
 cosmological simulation.
+
+### First measurement at 250 pc
+
+The [central field](results/peak_ddo154_tide_1792330/checks.txt)
+from the single companion is 0.00300984 a₀. For the pair each
+component is below 10⁻¹⁵ a₀. Across all 12 rings, the largest
+Newtonian superposition error is 1.22 × 10⁻⁹ or less relative to
+the mean radial field of the disc. Reducing the azimuthal sampling
+from 512 to 256 changes the QUMOND means by at most 1.11 × 10⁻⁵
+in units of the isolated disc field.
+
+The [outermost ring](results/peak_ddo154_rings_1792344/measurement.json)
+lies at 7.639 kpc. The uniform field alone lowers the velocity scale
+by 0.960 km/s relative to the isolated disc. The following values
+give the additional changes for the indicated comparisons.
+
+| External mass and reference | Combined solution minus reference (km/s) | After subtracting the companion-only force (km/s) |
+|---|---:|---:|
+| One Gaussian versus uniform field | −0.895 | −0.804 |
+| Symmetric pair versus isolated disc | −1.512 | −0.230 |
+
+The pair changes the total radial force despite the cancellation at
+the centre. Subtracting its own force removes most of the difference.
+For the single companion much of the difference survives subtraction.
+The two columns therefore answer different questions. These values
+are provisional pending checks of spatial resolution, refinement
+boundaries and periodic images.
