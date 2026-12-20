@@ -51,7 +51,7 @@ echo '305fff303be25db65c6ee500b0acdf4165353a2e42a1c7b56168d642022e50b9  fixture.
 ln -s "$ref"/ic{3,4,5} "$ref"/ranks_4/ssp .
 echo "Paired adaptive MPI transport check. Gas cooling and heating, no particles, stars, metals, sinks, RT or dust. No dump or backup. 8 GiB diagnostic budget. Available bytes $free" >policy.txt
 for case in control candidate;do
-    echo "3ffbf8fcc1431df5a74dee8e3e52903527befc3cafa53285cbb7004a68acea99  $case/effective.nml" |sha256sum --strict --status -c -
+    echo "724f4b401bedbc04a7120df35439306d9f4815044834341d81d20ad8a1afdca9  $case/effective.nml" |sha256sum --strict --status -c -
     echo "$root/$case/effective.nml nstepmax=8 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9" >>policy.txt
 done
 sha256sum job.sbatch revision.txt ramses_final3d task.py staged.sha256 fixture.sha256 policy.txt {control,candidate}/effective.nml "$build/artifacts.sha256" >inputs.sha256
@@ -62,8 +62,6 @@ export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_SECANT_GUESS=1 RAR_QUMOND_MPI_FF
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1 RAR_COOLING_COMMIT_LEDGER=1
 
 export RAR_COOLING_FRW_INTEGRAL=1
-
-
 for case in control candidate;do
     cd "$root/$case"
     export RAR_QUMOND_REGRID_GUESS=1
