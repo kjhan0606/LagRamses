@@ -17,6 +17,7 @@ mode=planes
 options=(--extension --planes)
 module purge
 module load python/3.11
+unset PYTHONHOME PYTHONPATH PYTHONOPTIMIZE LD_LIBRARY_PATH
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/ic1954_planes.sbatch")
 free=$(df -B1 --output=avail "$base" | tail -1)
 test "$free" -gt 2147483648
