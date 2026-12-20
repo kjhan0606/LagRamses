@@ -85,6 +85,7 @@ def main():
     np.testing.assert_array_equal(begins[:, 0], ends[:, 0])
     np.testing.assert_allclose(begins[:, 1:3], ends[:, [1, 3]], rtol=0, atol=1e-11)
     np.testing.assert_array_equal(begins[:, 4], [result["leaves"]]+[r[3] for r in result["regrids"][:-1]])
+    np.testing.assert_array_equal([r[0] for r in result["regrids"]], list(steps))
     history = {}
     for i, step in enumerate(steps):
         counts = np.asarray([flags[step, r] for r in range(1, 17)])
@@ -97,13 +98,29 @@ def main():
         rows = [v for (s, _, _), v in stages.items() if s == step]
         assert sum(r["leaves"] for r in rows) == begins[i, 4]
         fine = sum(r["leaves"] for r in rows if r["level"] == 13)
-        assert fine == cooling[str(step)].get("13", {}).get("leaf_updates", 0)
+        # Transport uses the input leaves. Cooling follows the regrid,
+        # so its counts describe the input to the next transport.
+        _, time, old_count, new_count = result["regrids"][i]
+        assert old_count == begins[i, 4]
+        assert new_count == (begins[i+1, 4] if i+1 < len(steps) else result["final_leaves"])
+        end_rows = cooling[str(step)]
+        assert sum(r["leaf_updates"] for r in end_rows.values()) == new_count
+        post_fine = end_rows["13"]["leaf_updates"]
+        assert post_fine >= 8 * counts[:, 0].sum()
+        for entry in end_rows.values():
+            assert entry["step"] == step
+            np.testing.assert_allclose(entry["time_code"], time, atol=1.e-11, rtol=0)
+        if i:
+            for level in range(8, 14):
+                transport = sum(r["leaves"] for r in rows if r["level"] == level)
+                assert transport == cooling[str(step-1)][str(level)]["leaf_updates"]
         if step == 276:
             assert fine == 0 and counts[:, 1].sum() == 125
             assert result["regrids"][0][3] - baseline == 875
         else:
             assert fine >= 1000
         history[step] = dict(a=sample[0, 0], child_count=len(coords), level13_leaves=fine,
+                             level13_cooling_leaves=int(post_fine),
                              target_native_flag=int(counts[:, 2].max()), added_flags=int(counts[:, 1].sum()), before=describe(sample[:, 1:6]),
                              transported=describe(sample[:, 6:]), minimum_after_transport=min(r["internal"][1] for r in rows),
                              minimum_after_kick=min(r["post_min"] for r in rows))
