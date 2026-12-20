@@ -49,21 +49,21 @@ show provenance/tools/peak_delta_pair.py >task.py
  sha256sum ic{3,4,5}/* ranks_4/ssp/*) >fixture.sha256
 echo '305fff303be25db65c6ee500b0acdf4165353a2e42a1c7b56168d642022e50b9  fixture.sha256' |sha256sum --strict --status -c -
 ln -s "$ref"/ic{3,4,5} "$ref"/ranks_4/ssp .
-echo "Paired adaptive MPI transport check. Stellar cooling and feedback, no sinks, RT or dust. No dump or backup. 8 GiB diagnostic budget. Available bytes $free" >policy.txt
+echo "Paired adaptive MPI transport check. Gas cooling and heating, no particles, stars, metals, sinks, RT or dust. No dump or backup. 8 GiB diagnostic budget. Available bytes $free" >policy.txt
 for case in control candidate;do
-    echo "527584c171b2b8375055d780b8f45c813e5b6d34f42210608f8d2a1b24b7d938  $case/effective.nml" |sha256sum --strict --status -c -
+    echo "3ffbf8fcc1431df5a74dee8e3e52903527befc3cafa53285cbb7004a68acea99  $case/effective.nml" |sha256sum --strict --status -c -
     echo "$root/$case/effective.nml nstepmax=8 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9" >>policy.txt
 done
 sha256sum job.sbatch revision.txt ramses_final3d task.py staged.sha256 fixture.sha256 policy.txt {control,candidate}/effective.nml "$build/artifacts.sha256" >inputs.sha256
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
-export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
+
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.02 RAR_GLOBAL_INVENTORY=1
 export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_SECANT_GUESS=1 RAR_QUMOND_MPI_FFT=1
 export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1 RAR_COOLING_COMMIT_LEDGER=1
-export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1 PHASE0_STELLAR_ENRICHMENT=1
+
 export RAR_COOLING_FRW_INTEGRAL=1
-export PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
-export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
+
+
 for case in control candidate;do
     cd "$root/$case"
     export RAR_QUMOND_REGRID_GUESS=1
@@ -76,10 +76,15 @@ for case in control candidate;do
     test "${#files[@]}" = 0
     cd "$root"
 done
+ln -s /gpfs/kjhan/RAR_QUMOND/runs/peak_delta_pair_WVjaSYou stellar
+(cd stellar;grep -Fxq 1798158 jobid.txt;sha256sum --strict --status -c inputs.sha256
+ cmp ramses_final3d "$root/ramses_final3d"
+ sha256sum {control,candidate}/{rank_*.log,*_leaf.tsv}) >stellar.sha256
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
+grep -Fxq STELLAR_GUARD_VERIFIED progress.txt
 grep -Fxq DELTA_PAIR_VERIFIED progress.txt
 sha256sum --strict --status -c inputs.sha256
 (cd "$ref";sha256sum --strict --status -c "$root/fixture.sha256")
 sha256sum {control,candidate}/{rank_*.log,*.tsv} >fields.sha256
-sha256sum revision.txt inputs.sha256 fixture.sha256 fields.sha256 policy.txt job.sbatch task.py comparison.json progress.txt >artifacts.sha256
+sha256sum revision.txt inputs.sha256 fixture.sha256 fields.sha256 policy.txt job.sbatch task.py stellar.sha256 stellar_guard.json comparison.json progress.txt >artifacts.sha256
 echo DELTA_PAIR_VERIFIED >COMPLETE

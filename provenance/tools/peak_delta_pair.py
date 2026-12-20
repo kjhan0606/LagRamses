@@ -22,8 +22,8 @@ def relative(a,b,vol):
     return float(np.sqrt(np.sum(vol[:,None]*(a-b)**2)/np.sum(vol[:,None]*a*a)))
 
 
-def audit():
-    control,candidate = map(Path,("control","candidate"))
+def audit(root=Path("."), stellar=False):
+    control,candidate = root/"control",root/"candidate"
     logs = [(d/"rank_0.log").read_text() for d in (control,candidate)]
     assert "RAR_QUMOND_REGRID_SECANT_V1" not in logs[0]
     pubs = [records(log,"RAR_QUMOND_PUBLICATION_V1",10) for log in logs]
@@ -47,7 +47,15 @@ def audit():
     updates = records(logs[1],key,4)
     follow = [logs[1][:m.start()].count("RAR_QUMOND_PUBLICATION_V1")
               for m in re.finditer(key,logs[1])]
-    assert len(follow)>=2 and len(set(follow))==len(follow)
+    if stellar:
+        assert not follow
+        for log in logs:
+            flags = [s.split()[3] for s in log.split("RAR_QUMOND_SOURCE_GENERATION_V1")[1:]]
+            assert len(flags)==len(pubs[0])
+            assert all(flags[i+1]=="T" and pubs[0][i+1,1]==pubs[0][i,1] for i in ids)
+    else:
+        assert len(follow)>=2
+        assert follow==[i+1 for i in ids if i+1<len(pubs[0])]
     for idx,(step,t,previous,ratio) in zip(follow,updates,strict=True):
         np.testing.assert_allclose(pubs[1][idx,:2],[step,t],rtol=0.,atol=1.e-11)
         assert 0.<ratio<=2. and t>previous
@@ -71,10 +79,13 @@ def audit():
                   predictor_iterations=[int(p[follow,3:5].sum()) for p in pubs],
                   total_iterations=[int(p[:,3:5].sum()) for p in pubs],
                   regrid_iterations=[int(p[ids,3:5].sum()) for p in pubs])
-    Path("comparison.json").write_text(json.dumps(result,indent=2)+"\n")
+    Path("stellar_guard.json" if stellar else "comparison.json").write_text(json.dumps(result,indent=2)+"\n")
     assert peak["force"]<1.e-6 and peak["density"]<1.e-7
-    print("DELTA_PAIR_VERIFIED")
+    if stellar:
+        assert max(peak.values())==0.
+    print("STELLAR_GUARD_VERIFIED" if stellar else "DELTA_PAIR_VERIFIED")
 
 
 if __name__=="__main__":
+    audit(Path("stellar"),stellar=True)
     audit()
