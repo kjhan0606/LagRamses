@@ -351,3 +351,24 @@ with the same initial redistribution. After success, 1792788
 (eff205e0) checks the inputs, executable and effective settings
 and compares all three minmod runs over the same physical interval.
 Neither job requests snapshots or backups.
+
+### How much energy did pressure correction add?
+
+[Grammar 1792392](results/g434_dual_1792392/result.json) completed the
+eight-step minmod trial at Courant factor 0.4. Of 610,857,528 leaf
+visits, 238 had nonpositive internal energy before correction. The
+update raised the energy in exactly those 238 cases. No nonpositive
+value remained at that stage. The counts on steps 5, 6 and 7 were
+3, 41 and 194 with steps numbered from zero. All occurred on level 8.
+None of the 433,267,650 visits that passed the advected material cut
+needed a correction. The check after the gravity kick also found no
+negative internal energy.
+
+The sum of the absolute changes was 9.6103 × 10⁻¹⁸ in code units,
+or 1.8811 × 10⁻⁶ of the final thermal energy at the measured stage.
+This ratio describes the magnitude of the intervention. The 243
+negative visits in 1791896 came from a different trajectory and a
+later stage of the update. We cannot attribute their difference to
+five specific cells. The uncorrected short-step trial remains the
+basis for the matched comparison. This control alone cannot bound
+the effect of pressure correction over the full zoom.

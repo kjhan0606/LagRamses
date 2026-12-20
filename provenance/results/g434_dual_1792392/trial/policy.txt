@@ -1,0 +1,1 @@
+Group 434 minmod pressure_fix beta=0 diagnostic /gpfs/kjhan/RAR_QUMOND/runs/g434_dual_EsRQsrTO/trial/effective.nml noutput=1 aout=1.1 (future), tout=1e100 foutput=fbackup=1e9 nstepmax=8. No dumps or backups. Total log and binary budget 4 GiB. Free bytes 149709725368320
