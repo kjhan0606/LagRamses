@@ -4,21 +4,23 @@ import numpy as np
 from scipy.optimize import brentq
 
 data = np.load("discs.npz",allow_pickle=False)
-A,B = data["response"][[0,-1]]
+def bounds(row):
+    return data[row.get("frame","response")][[0,-1]]
 ind = np.searchsorted(data["angles"],[40.,68.])
 with open("grid.csv") as f:
     rows = list(csv.DictReader(f))
 assert len(rows)==36
-print("Response minima",A.min(),B.min(),flush=True)
+
 # At any possible crossing index, v-v0 is nonnegative to the left and nonpositive to the right.
 # For lambda >= 0, A.(v-v0) <= 0 makes (B-lambda*A).(v-v0) an upper bound.
-positive = np.maximum(A,0.)
-negative = np.minimum(A,0.)
-ratios = B[A>0]/A[A>0]
-lam = np.unique(np.r_[0.,ratios[(ratios>=0)&(ratios<=1.e6)],np.geomspace(1.e-6,1.e6,61)])
-dual = B[None,:]-lam[:,None]*A
 gap = []
 for item in rows:
+    A,B = bounds(item)
+    positive = np.maximum(A,0.)
+    negative = np.minimum(A,0.)
+    ratios = B[A>0]/A[A>0]
+    lam = np.unique(np.r_[0.,ratios[(ratios>=0)&(ratios<=1.e25)],np.geomspace(1.e-6,1.e6,61)])
+    dual = B[None,:]-lam[:,None]*A
     key = item["case"]
     r,b,q,t = [data[name+key] for name in ("radius","vb2","vq2","target")]
     t1,t2 = t[0],t[-1]
@@ -34,10 +36,10 @@ for item in rows:
         vmax = np.sqrt(b+r*((t1+e-negative@vbar)/lower)**2)
         def inner(c):
             return A@np.sqrt(b+r*c)
-        c = brentq(lambda x:inner(x)-t1-e,0.,1.e7)
+        c = brentq(lambda x:inner(x)-t1-e-1.e-9,0.,1.e7)
         v0 = np.sqrt(b+r*c)
         slack = t1+e-A@v0
-        assert abs(slack)<1.e-7 and np.all(vmax+1.e-8>=v0)
+        assert -1.e-7<slack<0. and np.all(vmax+1.e-8>=v0)
         # At cut k sum possible positive terms before k and negative terms from k on.
         add = np.maximum(dual,0.)*np.maximum(0.,vmax-v0)
         sub = np.maximum(-dual,0.)*(v0-vbar)
