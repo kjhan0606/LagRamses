@@ -533,3 +533,37 @@ verified the counts and averages from all 120 field comparisons.
 Each column fixes the halo that produced the synthetic signal. Each
 row compares QUMOND with a different choice of halo predictions.
 Darker cells indicate more frequent false preferences for QUMOND.
+
+## Test on a halo outside the previous comparison set
+
+We selected the remaining m11 host from the same FIRE-2 Core
+release by file availability. The [four parts of m11q](https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/)
+require a joint mass census. We did not use the galaxy's rotation
+curve to choose it. Job 1795670 hit the limit on metadata reads
+while querying the compressed storage size. [1795679](results/rar_fire_qprobe_1795679/metadata.json)
+omitted that query and verified all four headers and the total
+particle counts. The 129,840,464 high-resolution dark matter
+particles span the full volume. Wetzel et al. (2023), Table 1,
+give 3.7 × 10⁸ M☉ for the stellar mass. This provisional value
+falls within 0.3 dex of 1605 of 4096 photometric draws under
+the constant SFR prior and 3858 under the formed mass prior.
+The median offset under the first prior is −0.339 dex. This
+galaxy would fail a cut on that median alone.
+
+Job 1795685 (a77de7ca) measures the star, gas and dark matter
+profiles across the chunks and applies the original mass, centring,
+particle count and contamination checks. It must use measured
+stellar mass for selection. Job 1795691 (fd7312e0) depends on its
+success. It uses the unchanged 1024 reference draws of 1795648
+for the constant SFR comparison. No m11q signal enters that
+reference set. We drop those indices from the m11q test sample.
+The host and distance distribution can both differ in this test.
+
+For a second comparison we split the draws inside the m11q mass
+window for each prior and use just QUMOND and conditional NFW
+as reference models. The three inputs for testing are QUMOND,
+NFW and m11q. No weight is assigned to m11q in either reference
+model. The profiles supply only spherical dark matter masses.
+The observable remains a mock of J124433 with the same gas map
+and three off-source noise fields. The split therefore tests a
+new halo profile, not an independent observed galaxy.
