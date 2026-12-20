@@ -1,0 +1,1 @@
+Recompute static fields from DDO 47 images beyond the velocity apertures. No observed velocities or snapshots. 512 MiB budget.
