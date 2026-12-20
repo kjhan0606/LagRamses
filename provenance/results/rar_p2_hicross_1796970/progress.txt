@@ -1,0 +1,6 @@
+0_strict 682
+100_strict 682
+200_strict 682
+100_expanded 1745
+200_expanded 1745
+CENTRE_CROSS_VERIFIED
