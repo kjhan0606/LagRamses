@@ -2,7 +2,7 @@
 import sys
 import numpy as np
 sys.path.insert(0, ".")
-from halo import cover, limits, linear_check, read, write
+from halo import SI, cover, limits, linear_check, read, write
 
 HOSTS = sorted({t['host'] for t in read('radii')})
 assert len(HOSTS) == 8 and 'm11c' in HOSTS
