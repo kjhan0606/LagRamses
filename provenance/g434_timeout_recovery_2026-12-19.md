@@ -1504,3 +1504,57 @@ minmod failure at update 280 and does not establish convergence.
 Audit 1796072 depends on an unsuccessful exit from 1795701. It
 requires completed evolution and the original assertion failure
 for the MC test. It cannot certify an aborted simulation.
+
+## Selecting the refined region from gas motion
+
+The fixed cube tested a cell that was known to fail. For a second
+test we score every level-12 leaf with six unrefined neighbours on
+the same level, including neighbours owned by other ranks. We use the
+input to transport, while it is still available in uold. We take the
+smaller of the two positive outward increments of each normal velocity
+component, or zero when either increment is negative. We flag centres
+when ρ Σ (Δv)² / (24 e) exceeds one, where e is the internal energy
+density. The rule uses neither the failed position nor its temperature
+as a threshold. It was designed after inspecting this failure.
+
+Each of the 16 ranks shares its centres before the next regrid. We add
+two layers on each side, account for periodicity and count each cell
+only once. The first regrid follows transport at 276. Each later step
+can add centres. During this short trial we keep the union to avoid
+immediately removing a patch when its children exclude it from the
+next census. The test stops if more than 128 centres are needed.
+Incomplete stencils do not initiate refinement. The procedure cannot
+correct a failure on the first transport or at the highest level.
+
+The first build 1796091 failed on the Intel MPI import. A shell
+quoting error was also corrected. Grammar 1796094 rebuilt the
+reference executable byte for byte before linking the wrappers.
+Manufactured states checked the two face orientations, compression,
+missing or refined neighbours, overlapping flags and periodic edges.
+They did not test communication in a distributed mesh.
+
+Grammar 1796111 recovered the original four-step result byte for byte
+and rejected a missing sample. It reproduced the independent
+checkpoint census, peak scores and target state. The [18 centres](results/g434_exp_read_1796111/centers_276.csv)
+occupy a single region. They are not 18 independent sites. The maximum
+of 10.618685 is at the site that failed during unrefined transport.
+
+Grammar 1796115 uses 844c184a and
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_expansion_zhyAOKBn/effective.nml`
+(SHA-256 fe8362c7d625d92e6b3ae43cd22b7ede3abc1e98f2781889cba1ba28032d52d2).
+Relative to 1795469 only nstepmax in the namelist changes, from 280
+to 284. The diagnostic binary selects the patches at run time.
+The original hydro, enrichment, stellar and AGN prescriptions remain
+in force. Dust and radiative transfer are off. The shared allocation
+requests 16 MPI ranks at 20 GiB per rank for eight hours. Output
+00006 is a read-only input (15,605,397,360 bytes). The schedule
+has noutput=1, aout=1.1, tout=1e100, foutput=fbackup=10⁹. No dump
+or backup is due. Allow 4 GiB for the run including logs, with
+112 TiB free at staging.
+
+At 276 the new run must reproduce all 18 coordinates and scores,
+54,151,489 complete neighbourhoods and 322 flags. The excess over
+the minmod regrid should be 2,254 leaves. Later counts may change.
+All eight updates must pass the checks on gravity, thermal energy,
+time, mesh inventory and sources. Even a pass would test only short
+term stability, not convergence, galaxy formation or the RAR.
