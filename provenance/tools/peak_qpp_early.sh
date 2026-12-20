@@ -4,8 +4,16 @@ set -Eeuo pipefail
 umask 077
 ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
-root=$base/runs/peak_qpp_early_${model}_$SLURM_JOB_ID
-cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_early_$model.sbatch")
+profile=early
+width=0.0001220703125
+birth=14
+if [[ ${2:-} == p3 ]];then
+    profile=p3_epoch
+    birth=22
+    width=0.000000476837158203125
+fi
+root=$base/runs/peak_qpp_${profile}_${model}_$SLURM_JOB_ID
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_${profile}_$model.sbatch")
 cd "$root"
 mkdir claimed
 trap 'touch FAILED' ERR
@@ -19,10 +27,24 @@ py=/home/kjhan/miniconda3/bin/python
 target=0.01007596192292711
 q=$base/runs/peak_qpp_first_q_1790427
 l=$base/runs/peak_qpp_first_l_1790426
+if [[ $profile == p3_epoch ]];then
+    q=/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_q_Eflk1yDJ
+    l=/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_l_oL93S4Ah
+    git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_epoch.py" > stellar_check.py
+    git -C "$repo" show "$rev:provenance/results/peak_qpp_identity_1791627/summary.json" > reference.json
+fi
 for b in q l;do
     (cd "${!b}"
-     grep -Fxq "QPP_STEP_VERIFIED $b" COMPLETE
-     grep -Fxq 4c9a4054f681c1cd45d8e741ee0e6869df3c70e0 revision.txt
+     if [[ $profile == p3_epoch ]];then
+         grep -Fxq "QPP_P3_VERIFIED $b" COMPLETE
+         grep -Fxq 8c6ef8f43820e62557c2f5c786e91bb8e7098492 revision.txt
+         if [[ $b == q ]];then id=1793128;else id=1793127;fi
+         grep -Fxq "$id" claimed/jobid.txt
+         sha256sum --strict --status -c inputs.sha256
+     else
+         grep -Fxq "QPP_STEP_VERIFIED $b" COMPLETE
+         grep -Fxq 4c9a4054f681c1cd45d8e741ee0e6869df3c70e0 revision.txt
+     fi
      sha256sum --strict --status -c artifacts.sha256 logs.sha256)
     cp "${!b}/checked.json" "$b.json"
 done
@@ -74,9 +96,11 @@ case "$model" in
        prior=$l
        deck=b7dd016eea66f0c0ce2f73b5267b264b3ea97aad75260deab3ae6d16293ce9d6
        exe=3f5f12d6c106e59f00040a0de168cb1a3ddf026f849f2afdc40a61765942e8a7
-       [[ $2 =~ ^[0-9]+$ ]]
-       partner=$base/runs/peak_qpp_early_q_$2
-       (cd "$partner";grep -Fxq 'QPP_EARLY_VERIFIED q' COMPLETE
+       partner_id=$2
+       if [[ $profile == p3_epoch ]];then partner_id=$3;fi
+       [[ $partner_id =~ ^[0-9]+$ ]]
+       partner=$base/runs/peak_qpp_${profile}_q_$partner_id
+       (cd "$partner";grep -Fxq "QPP_${profile^^}_VERIFIED q" COMPLETE
         grep -Fxq "$rev" revision.txt
         sha256sum --strict --status -c artifacts.sha256 full.sha256)
        cmp site.json "$partner/site.json"
@@ -103,11 +127,22 @@ PY
     *) exit 1 ;;
 esac
 ((free > budget))
-(cd "$prior";sha256sum --strict --status -c inputs.sha256)
+if [[ $profile == p3_epoch ]];then
+    case "$model" in
+        q) exe=4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9;deck=aa5e174659133e93bb36f723d24e27536316abfb6b2540812f32b677763ee88f ;;
+        l) exe=7aadcfd06a9c0c3928763db5bfb29e25ab0ff6dd71f44849476b85be247e2104;deck=36425cf81131322742b4fcc591442658d66facfeda98fc7f958fef8bb9e4e39c ;;
+        *) exit 2 ;;
+    esac
+else
+    (cd "$prior";sha256sum --strict --status -c inputs.sha256)
+fi
 cp "$prior/ramses_final3d" .
 printf '%s  effective.nml\n%s  ramses_final3d\n' "$deck" "$exe" | sha256sum --strict --status -c -
 for name in ic{8..14} ssp;do ln -s "$prior/$name" .;done
 echo "q_PP $model $root/effective.nml noutput=1 tout=1e100 fbackup=1e9 no backups $policy budget=$budget free=$free" > output_policy.txt
+if [[ $profile == p3_epoch && $model == l ]];then
+    cp "$partner/stellar.json" partner.json
+fi
 sha256sum job.sbatch runner.sh revision.txt effective.nml output_policy.txt ramses_final3d *.py *.json \
     ssp/* ic*/ic_* "$prior/inputs.sha256" "$q/artifacts.sha256" "$l/artifacts.sha256" "${extra[@]}" > inputs.sha256
 module purge
@@ -133,7 +168,7 @@ if [[ $model == q || $model == n ]]; then
     fi
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_QUMOND_SECANT_GUESS=1 RAR_QUMOND_MPI_FFT=1
     export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
-    export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0001220703125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.0001220703125
+    export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=$width RAR_NATIVE_SINK_CLOUD_WIDTH=$width
     { time "${mpi[@]}" --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null; } > launcher.log 2> timing.txt
     git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
 else
@@ -155,7 +190,7 @@ done
 unset LD_LIBRARY_PATH
 if [[ $model == q || $model == n ]]; then
     if [[ $model == q ]];then
-        "$py" -sB -c 'import audit; audit.main(127)' > summary.json
+        "$py" -sB -c 'import audit,sys; audit.main(127,int(sys.argv[1]))' "$birth" > summary.json
     else
         "$py" -sB audit.py > summary.json
         grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+F[[:space:]]+0' rank_0.log
@@ -168,6 +203,10 @@ PY
 else
     "$py" -sB peak_zoom_lepoch.py "$target" > summary.json
 fi
+if [[ $profile == p3_epoch ]];then
+    grep -Eq 'RAR_EARLY_GAS_REFINE up to level +22' rank_0.log
+    "$py" -IsB stellar_check.py "$model" > stellar.json
+fi
 "$py" -IsB - "$budget" <<'PY'
 from pathlib import Path
 import sys
@@ -177,4 +216,4 @@ PY
 sha256sum --strict --status -c inputs.sha256
 sha256sum rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > full.sha256
 sha256sum job.sbatch runner.sh revision.txt effective.nml output_policy.txt inputs.sha256 timing.txt full.sha256 *.json > artifacts.sha256
-echo "QPP_EARLY_VERIFIED $model" > COMPLETE
+echo "QPP_${profile^^}_VERIFIED $model" > COMPLETE
