@@ -63,6 +63,55 @@ def expansion_coverage(samples, points):
     return report
 
 
+
+def mesh_census(text, summary, cooling):
+    """Compare grid counts at each reported fine step to the per-level cooling ledger."""
+    import re
+    grids = {}
+    current = {}
+    for line in text.splitlines():
+        if line.strip() in ("Initial mesh structure", "Mesh structure"):
+            current = {}
+        row = re.match(r"\s*Level\s+(\d+) has\s+(\d+) grids", line)
+        if row:
+            lev, count = map(int, row.groups())
+            assert lev not in current
+            current[lev] = count
+        row = re.match(r"\s*Fine step=\s*(\d+)", line)
+        if row:
+            step = int(row.group(1))
+            assert step not in grids and current[8] == 256**3//8
+            assert set(current) in (set(range(8, 13)), set(range(8, 14)))
+            grids[step] = dict(current)
+    assert sorted(grids) == list(range(276, summary["final_coarse_step"]+1))
+    for step, _, initial, final in summary["regrids"]:
+        step = int(step)
+        before, after = grids[step], grids[step+1]
+        assert initial == 256**3 + 7*sum(n for k,n in before.items() if k > 8)
+        assert final == 256**3 + 7*sum(n for k,n in after.items() if k > 8)
+        counts = cooling[str(step)]
+        assert set(map(int, counts)) == set(after)
+        for lev, count in after.items():
+            # Each grid covers eight cells. Each finer grid replaces one leaf.
+            assert 8*count-after.get(lev+1, 0) == counts[str(lev)]["leaf_updates"]
+    return grids
+
+
+def first_refinement(text, summary, prior, cooling, marked):
+    old = mesh_census(Path("minmod.log").read_text(), prior,
+                      json.loads(Path("minmod_recovery.json").read_text())["cooling"])
+    new = mesh_census(text, summary, cooling)
+    assert old[276] == new[276] and not new[276].get(13, 0)
+    delta = {k: new[277].get(k, 0)-old[277].get(k, 0) for k in range(8, 14)}
+    assert not old[277].get(13, 0) and delta[13] == marked and delta[8] == 0
+    assert all(n >= 0 for n in delta.values())
+    extra = sum(delta[k] for k in range(9, 13))
+    change = summary["regrids"][0][3]-prior["regrids"][0][3]
+    assert change == 7*(marked+extra)
+    return dict(grid_difference=delta, direct_leaf_excess=7*marked,
+                lower_level_leaf_excess=7*extra, total_leaf_excess=int(change),
+                scope="Level counts only. The locations of the extra coarser grids are unknown.")
+
 def main():
     mode = sys.argv[1] if len(sys.argv) == 2 else "patch"
     global steps
@@ -174,7 +223,10 @@ def main():
                 assert transport == cooling[str(step-1)][str(level)]["leaf_updates"]
         if step == 276:
             assert fine == 0 and counts[:, 1].sum() == marked == (322 if adaptive else 125)
-            assert result["regrids"][0][3] - baseline == 7*marked
+            if adaptive:
+                selection[step]["census"] = first_refinement(log, result, prior, cooling, marked)
+            else:
+                assert result["regrids"][0][3] - baseline == 7*marked
         else:
             assert fine >= 1000
         history[step] = dict(a=sample[0, 0], child_count=len(coords), level13_leaves=fine,

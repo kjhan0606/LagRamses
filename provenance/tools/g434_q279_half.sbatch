@@ -117,6 +117,13 @@ if [[ $mode == patch || $mode == patchmc || $mode == expansion ]];then
         cmp "$census/audit.py" patch.py
         cmp "$census/verify.py" verify.py
         cp "$census/centers_276.csv" .
+        baseline=$base/runs/g434_q279_minmod_SlWRncMP
+        cmp "$baseline/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/artifacts.sha256")
+        (cd "$baseline"; grep -Fxq G434_Q279_MINMOD_DIAGNOSTIC_ONLY COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+        cmp minmod.json "$baseline/summary.json"
+        cp "$baseline/rank_0.log" minmod.log
+        cp "$baseline/recovery.json" minmod_recovery.json
+        extras+=(minmod.log minmod_recovery.json)
         extras+=(centers_276.csv "$census/artifacts.sha256")
         cmp "$probe/expansion.f90" <(git -C "$repo" show "$rev:provenance/tools/g434_expansion.f90")
         cmp "$probe/patch.f90" <(git -C "$repo" show "$rev:provenance/tools/g434_patch.f90")
