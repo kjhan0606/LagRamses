@@ -19,7 +19,7 @@ site=$2
 mode=$3
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_contrast_terms.sbatch")
 analysis=${4:-peak_contrast_terms}
-[[ $analysis == peak_contrast_terms || $analysis == peak_mass_history || $analysis == peak_shell_contraction ]]
+[[ $analysis == peak_contrast_terms || $analysis == peak_mass_history || $analysis == peak_shell_contraction || $analysis == peak_zoom_dirichlet ]]
 out=$base/analysis/${analysis}_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
 trap 'touch FAILED' ERR
@@ -139,7 +139,7 @@ if [[ $analysis == peak_shell_contraction ]];then
     done
     grep -Fxq ' use_mond=.true.' "$site/q/effective.nml"
     grep -Fxq ' use_mond=.false.' "$site/n/effective.nml"
-elif [[ $analysis == peak_mass_history ]];then
+elif [[ $analysis == peak_mass_history || $analysis == peak_zoom_dirichlet ]];then
     [[ $mode == early || $mode == late || $mode == 320 ]]
     if [[ $site == l_PP ]];then id=1790840;else id=1790843;fi
     volume=$base/analysis/peak_common_volume_$id
@@ -154,7 +154,12 @@ elif [[ $analysis == peak_mass_history ]];then
     fi
     cp "$volume/summary.json" reference.json
     echo "volume $id" >>sources.txt
-    for name in peak_mass_history peak_common_volume peak_zoom_clear_radius ramses_snapshot_units;do
+    if [[ $analysis == peak_zoom_dirichlet ]];then
+        extra=(peak_zoom_dirichlet)
+    else
+        extra=(peak_mass_history peak_common_volume peak_zoom_clear_radius)
+    fi
+    for name in "${extra[@]}" ramses_snapshot_units;do
         git -C "$repo" show "$rev:provenance/tools/$name.py" >"$name.py"
     done
 else
@@ -170,6 +175,8 @@ if [[ $analysis == peak_shell_contraction ]];then
     echo "SHELL_CONTRACTION_MEASURED $site $mode" >COMPLETE
 elif [[ $analysis == peak_mass_history ]];then
     echo "MASS_HISTORY_VERIFIED $site $mode" >COMPLETE
+elif [[ $analysis == peak_zoom_dirichlet ]];then
+    echo "ZOOM_DIRICHLET_VERIFIED $site $mode" >COMPLETE
 else
     echo "CONTRAST_TERMS_VERIFIED $site $mode" >COMPLETE
 fi

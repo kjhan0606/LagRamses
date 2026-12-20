@@ -131,13 +131,14 @@ def main(site, mode):
     centre = vertex(site)
     np.testing.assert_array_equal(centre, reference["centre_l14"])
     assert reference["site"] == site and reference["cdm"]["fixed_inside_clear"]
-    step, epoch = {"early": (8, target), "late": (160, .011699877790578905)}[mode]
+    step, epoch = {"early": (8, target), "late": (160, .011699877790578905),
+                   "320": (320, .01387312356273937)}[mode]
     result = dict(site=site, aexp=epoch, centre=centre.tolist(), models={})
     for m in "nql":
         root = Path(site, m)
         reject_negative_internal_energy((root/f"rank_{i}.log").read_text()
                                         for i in range(8 if m == "l" else 16))
-        k = 2 if step == 160 and m == "q" else 1
+        k = {8: 1, 160: 2 if m == "q" else 1, 320: {"q": 3, "n": 2, "l": 1}[m]}[step]
         a, delta = snapshot(m, k, step, root=root, centre=centre)
         np.testing.assert_allclose(a, epoch, rtol=1e-10, atol=0)
         p, native, factor, dx = gravity(root/f"output_{k:05d}"/f"data_{k:05d}.h5", centre)
