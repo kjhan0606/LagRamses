@@ -1,0 +1,1 @@
+SkyMapper and IRAC stellar shapes in fixed annuli. No velocities, spectra, simulations, snapshots or backups. 1 GiB disk budget.
