@@ -255,3 +255,112 @@ rescaling. The `half_beam` and `half_finer` cases both use the
 same original sky offsets. They differ in the radial quadrature.
 `within_stars` suppresses only H I emission outside the last
 measured stellar annulus. It leaves the input forces unchanged.
+
+## Pressure and noise in the annular velocities
+
+We used the [dense field solutions](results/rar_fire_beam_1795303/profile.csv)
+at the same fixed sky position and inclination. Here the measured quantity
+changes. The earlier calculation sampled the major axis. In this test we
+use pixels within three elliptical annuli, each one beam wide. We use the
+integrated brightness and channel count maps to fix the spatial support.
+We use no observed H I velocities. The test measures how well an idealized
+observation could separate the predictions for this particular target.
+
+We reconstructed the selected H I profile and checked it against the one
+that generated both fields. Within each annulus the weight is proportional
+to cos θ minus its brightness-weighted mean. We normalize with the beam-convolved brightness times the
+squared centred cosine. A velocity field proportional to the cosine
+on the final sky pixels would give unit response at unit amplitude. A constant
+velocity cancels. The calculation convolves the line emission with the
+measured beam and averages over pixels. Direct convolution and the
+equivalent weighted sum on the source grid agree. The first trial 1795499
+stopped because the spectral response table included one extra positive
+velocity. The corrected table samples −500 to +500 km/s at 0.5 km/s
+intervals. It passes the odd-symmetry check. This table describes the line
+centres. The separate, fixed integration window extends to the first
+channel centre at or above 200 km/s on each side.
+
+Both models use the same dispersion (7, 10 or 13 km/s) and a shared
+systemic offset with standard deviation 5 km/s for each draw. We add
+σ² d ln Σ_HI / d ln R to the squared circular speed. We smooth the density
+with a Gaussian of one profile interval before differentiation, excluding
+the artificial outer taper from the pressure gradient. A control keeps
+the spectral broadening but removes this correction. Where the corrected
+squared speed is negative, the projected rotation is set to zero. We drop
+a draw for both models if such cells contain more than 0.1% of the
+emission in either run. For FIRE we require the entire emitting area to
+fall inside the clean outer radius. We interpolate the innermost 10 pc
+mass bin at constant density.
+
+We integrate the Gaussian profile over channels, apply Hanning smoothing
+and use the same spectral response in both noise scenarios. The first
+noise model uses independent channels and a spatial correlation width
+equal to the beam. The second uses Hanning correlations between channels
+and the spatial autocorrelation of the beam. The two scenarios thus
+change both correlations. We propagate the catalogue rms through the
+fixed weights, including covariance across annuli. These are conditional
+noise assumptions. Neither model measures the covariance of a real cube.
+
+For each comparison we average the Gaussian likelihood over a reference
+set of draws and both possible receding sides, with one sign per galaxy.
+We use disjoint draws to generate mock observations. The two gravity
+labels have equal weight. The forced choice selects the higher likelihood.
+We separately record correct and wrong decisions with a likelihood ratio
+of at least ten. The same random variates serve both labels, noise scales
+and ring selections. These fractions describe the assumed predictive
+distributions. They do not measure a real detection significance.
+
+### What the noise allows
+
+[Job 1795507](results/rar_fire_cube_1795507/forecast.json) used 38,
+108 and 185 pixels in the three annuli. The catalogue rms after flux
+correction is 2.119 mJy per beam. The integration extends to ±200.39
+km/s with a channel spacing of 3.929 km/s. The predicted errors on the
+dipoles are 4.55, 4.79 and 6.33 km/s for independent channels and
+7.36, 9.36 and 12.73 km/s for the broader, correlated model.
+
+Under the constant SFR prior, the [median QUMOND minus NFW dipoles](results/rar_fire_cube_1795507/velocities.csv)
+are −5.29, −1.95 and +7.74 km/s after pressure support. The median
+changes from pressure alone are −0.18, −0.43 and −0.84 km/s in
+QUMOND and −0.16, −0.43 and −0.97 km/s in the NFW model. No draw
+failed the negative streaming speed cut. Three m11i draws in the
+stellar mass window exceeded the clean halo radius somewhere in
+the full emitting area. We used 3865 draws for m11i, 2807 for m11e
+and 4096 for NFW. These hosts are separate examples. We assign no
+relative abundance to them.
+
+For each test we used 1024 reference draws and 1024 independent test
+indices per input label. The [table](results/rar_fire_cube_1795507/test.csv)
+gives the results for each input label separately. The following
+percentages average the two correct classification rates for the
+constant SFR prior and the broader, correlated noise model.
+
+| Halo | Three rings | Outer two | Three, half rms | Three, quarter rms |
+| --- | ---: | ---: | ---: | ---: |
+| NFW | 70.7 | 68.1 | 85.3 | 97.6 |
+| m11i | 71.8 | 71.8 | 85.1 | 95.5 |
+| m11e | 73.2 | 71.0 | 88.1 | 98.7 |
+
+For NFW, dropping the pressure correction changes 70.7% to 70.8%.
+With independent channels and a narrower spatial correlation the
+rate reaches 82.0%. The alternative stellar prior gives 72.9% in the
+correlated case. Small differences among these finite trials should
+not be used to select a model.
+
+The [forced decisions](results/rar_fire_cplot_1795520/forecast.pdf)
+hide the limited evidence in each spectrum. In the correlated case
+with the nominal rms, only 39 of 1024 QUMOND examples and 38 of 1024
+NFW examples favour the input by a [factor of ten or more](results/rar_fire_cplot_1795520/decisions.pdf).
+Two and one examples respectively favour the wrong input that
+strongly. The threshold is illustrative. Both labels use the same
+idealized instrument model in training and testing. Reducing noise
+at fixed beam and spatial mask is a sensitivity test. It does not
+improve angular resolution, remove noncircular motions, or establish
+how the actual cube noise behaves.
+
+For this target the next observational priority is an independent
+estimate of the noise covariance from emission-free data. A close
+match or mismatch in fractional speed alone is insufficient. The
+estimated gain from the inner annulus depends on the halo and is
+much smaller in this experiment than the change in the fraction
+of draws inside the earlier 5% tolerance.
