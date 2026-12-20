@@ -58,6 +58,41 @@ def particles(root, info, rhs):
     return g, dict(native_energy=energy,logged=float(val),tolerance=tol,residual=err)
 
 
+def native(root, expected):
+    """Check each stored QUMOND acceleration at its actual Cartesian cell."""
+    from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
+
+    out = np.full_like(expected,np.nan)
+    with h5py.File(root/"output_00001/data_00001.h5") as f:
+        a = f["amr/level_8"]
+        g = f["gravity/level_8"]
+        for i in range(0,N**3//8,65536):
+            sl = slice(i,i+65536)
+            centre = np.column_stack([a[f"xg_{k}"][sl] for k in (1,2,3)])
+            index = (2*grid_parent_coordinates(centre,8)[:,None,:]+CHILD_BITS).reshape(-1,3)
+            for k in range(3):
+                out[k][tuple(index.T)] = g[f"f_{k+1}"][8*i:8*(i+65536)]
+    assert np.isfinite(out).all()
+    delta = out-expected
+    error = rms(delta)/rms(expected)
+    peak = np.abs(delta).max()/rms(expected)
+    assert error < 1.e-7,(error,peak)
+    return dict(relative_l2=error,max_component_over_global_rms=peak)
+
+
+def alignment(m, x, y):
+    """A common scaling and the lower limit for independent signed cell scalings."""
+    w = m/m.sum()
+    x,y = x-w@x,y-w@y
+    xx,xy,yy = (np.sum(a*b,axis=1) for a,b in ((x,x),(x,y),(y,y)))
+    alpha = (w@xy)/(w@xx)
+    local = np.divide(xy,xx,out=np.zeros_like(xy),where=xx>0)
+    err = [np.sqrt((w@np.sum((y-k*x)**2,axis=1))/(w@yy)) for k in (alpha,local[:,None])]
+    assert err[1]<=err[0]+1.e-12 and err[0]<=1+1.e-12
+    np.testing.assert_allclose(err[0]**2,1-(w@xy)**2/((w@xx)*(w@yy)),atol=1.e-12)
+    return dict(scale=alpha,residual=err[0],transverse=err[1])
+
+
 def fields(name, epoch):
     root = Path(name)
     info = json.loads((root/"summary.json").read_text())
@@ -78,6 +113,7 @@ def fields(name, epoch):
         result["lcdm"] = rms(gl)
     else:
         assert info["stars"]==info["sinks"]==0
+        result["native"] = native(root,gq)
         result["logged"] = info["final_rms_force"]
         result["fractional_error"] = rms(gq)/result["logged"]-1
         assert abs(result["fractional_error"])<1.e-6, result
@@ -110,12 +146,17 @@ def test():
     b = internal(w,x+[1,2,3],f+[70.,30.,-40.])
     np.testing.assert_allclose([a["rms"],a["inward"]],[b["inward"]]*2)
     np.testing.assert_allclose(internal(w,x,np.cross(x,[2.,3.,4.]))["inward"],0,atol=1.e-13)
+    scaled = alignment(w,x,f)
+    np.testing.assert_allclose(list(scaled.values()),[-2,0,0],atol=1.e-13)
+    rotated = alignment(np.ones(len(x)),x,np.cross(x,[2.,3.,4.]))
+    np.testing.assert_allclose(list(rotated.values()),[0,1,1],atol=1.e-13)
     np.testing.assert_allclose(internal(w,x,-f)["inward"],-a["inward"])
 
 
 def measure(density, fields, p, radius):
     dx = sphere(radius)
     samples = []
+    comparisons = []
     for offset in np.vstack((np.zeros(3,dtype=int),SHIFTS)):
         idx = tuple(((p+dx+offset)%N).T)
         mass = density[idx]
@@ -127,11 +168,17 @@ def measure(density, fields, p, radius):
         else:
             weights = [mass]
         for m in weights:
+            comparisons.append({k:alignment(m,local["gas"],g) for k,g in local.items() if k!="gas"})
             samples.append({k:internal(m,dx,g) for k,g in local.items()})
     result = {}
     for k in fields:
         v = np.array([s[k]["inward"] for s in samples])
         result[k] = dict(**samples[0][k],inward_range=[v.min(),v.max()])
+        if k!="gas":
+            result[k].update(comparisons[0][k])
+            for key in ("residual","transverse"):
+                values = [c[k][key] for c in comparisons]
+                result[k][key+"_range"] = [min(values),max(values)]
         # Avoid ratios if the gas term vanishes or changes sign.
         if k!="gas" and all(s["gas"]["inward"]>0 for s in samples):
             ratio = v/np.array([s["gas"]["inward"] for s in samples])
