@@ -16,15 +16,17 @@ def intervals(log,n):
     return rows
 
 
-limiter = sys.argv[2] if len(sys.argv) == 3 else "minmod"
+limiter = sys.argv[2] if len(sys.argv) >= 3 else "minmod"
+steps = int(sys.argv[3]) if len(sys.argv) == 4 else 18
+assert steps in (18, 38)
 assert limiter in ("moncen", "minmod") and Path(sys.argv[1]).parent.name == limiter
 ref = json.loads(Path('reference.json').read_text())[limiter]
 assert ref['levels']
 logs = [Path(f'trial/rank_{i}.log').read_text() for i in range(8)]
-trial = measure('\n'.join(logs),18)
+trial = measure('\n'.join(logs),steps)
 check_start(trial,ref)
 old = intervals(Path(sys.argv[1]).read_text(),8)
-new = intervals(logs[0],18)
+new = intervals(logs[0],steps)
 assert abs(old[0][0]-old[0][1]-new[0][0]+new[0][1])<1.e-11
 first_ratio = new[0][1]/old[0][1]
 assert 0<first_ratio<1

@@ -4,7 +4,7 @@
 #SBATCH --ntasks=8
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=32G
-#SBATCH --time=03:00:00
+#SBATCH --time=05:00:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g434_courant_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g434_courant_%j.err
@@ -21,6 +21,12 @@ limiter=${3:-minmod}
 case "$limiter" in
   minmod) slope=1 ;;
   moncen) slope=2 ;;
+  *) exit 2 ;;
+esac
+factor=${4:-0.2}
+case "$factor" in
+  0.2) steps=18; remap=20 ;;
+  0.1) steps=38; remap=40 ;;
   *) exit 2 ;;
 esac
 py=/home/kjhan/miniconda3/bin/python
@@ -46,8 +52,8 @@ cp "$prior"/{ramses_final3d,executable_revision.txt,analyze_tree.py,cooling.sh,f
 cp "$prior/audit.py" g434_slope_pair.py
 cp "$prior/result.json" reference.json
 show tools/g434_courant.py > audit.py
-cmp trial/effective.nml <(sed -e 's/^  nstepmax=8$/  nstepmax=18/' -e 's/^  nremap=10$/  nremap=20/' \
-    -e 's/^  courant_factor=0.4$/  courant_factor=0.2/' "$prior/$limiter/effective.nml")
+cmp trial/effective.nml <(sed -e "s/^  nstepmax=8$/  nstepmax=$steps/" -e "s/^  nremap=10$/  nremap=$remap/" \
+    -e "s/^  courant_factor=0.4$/  courant_factor=$factor/" "$prior/$limiter/effective.nml")
 sha256sum revision.txt jobid.txt job.sbatch staged.sha256 fields.sha256 *.py cooling.sh reference.json \
     executable_revision.txt ramses_final3d "$prior"/{inputs.sha256,artifacts.sha256} >inputs.sha256
 module purge
@@ -71,10 +77,10 @@ export PHASE0_YIELD_TABLE="$PWD/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$PWD/ssp/snia_effective_ssp_runtime.nml"
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 8589934592
-for key in slope_type=$slope pressure_fix=.false. courant_factor=0.2 nstepmax=18 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000;do
+for key in slope_type=$slope pressure_fix=.false. courant_factor=$factor nstepmax=$steps noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000;do
   grep -Fxq "  $key" effective.nml
 done
-echo "Group 434 $limiter reduced Courant test $PWD/effective.nml noutput=1 aout=1.1 (future), tout=1e100 foutput=fbackup=1e9 nstepmax=18. No dumps or backups. Total log and binary budget 4 GiB. Free bytes $free" |tee policy.txt
+echo "Group 434 $limiter Courant=$factor test $PWD/effective.nml noutput=1 aout=1.1 (future), tout=1e100 foutput=fbackup=1e9 nstepmax=$steps. No dumps or backups. Total log and binary budget 4 GiB. Free bytes $free" |tee policy.txt
 srun --mpi=pmi2 --cpu-bind=cores --kill-on-bad-exit=1 --output=rank_%t.log \
   bash -c 'echo "MPI rank $SLURM_PROCID on $HOSTNAME"; exec ../ramses_final3d effective.nml 2>&1' </dev/null
 dumps=(output_* backup_*)
@@ -86,6 +92,6 @@ env -u LD_LIBRARY_PATH "$py" -IsB ../analyze_tree.py . --ranks 8 --expected-cdm 
 sha256sum --strict --status -c ../fields.sha256
 cd "$root"
 sha256sum --strict --status -c inputs.sha256 staged.sha256
-env -u LD_LIBRARY_PATH "$py" -IsB audit.py "$prior/$limiter/rank_0.log" "$limiter" >result.json
+env -u LD_LIBRARY_PATH "$py" -IsB audit.py "$prior/$limiter/rank_0.log" "$limiter" "$steps" >result.json
 sha256sum inputs.sha256 result.json trial/{rank_*.log,policy.txt,tree.json,placement.txt,sink_tree_audit_rank*.txt} >artifacts.sha256
 echo G434_COURANT_DIAGNOSTIC_ONLY >COMPLETE
