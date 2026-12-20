@@ -1206,3 +1206,72 @@ original logs with the shared analysis. On each branch it rejected a
 missing sender, a repeated sender, a changed mass increment, a wrong
 child cell, a wrong sending rank and a missing receiver. All changes
 were made in memory. The original logs were preserved.
+
+## External field and tidal response at fixed gas density
+
+At each of the six existing parent sites, we kept the inner gas
+density fixed and replaced the outer density with that from the
+other model. A cosine taper over eight cells and a compensating
+shell conserve the total mass. The inner boundary lies at 28 or
+44 cells. The gas has the same mean density in physical units in
+the two models. We kept the original cosmology of the inner map
+for each force calculation. We held the CDM contribution fixed at
+its value from the direct sum over the ΛCDM particles.
+
+[The calculation](tools/peak_parent_taylor.py) solves the periodic
+Newtonian problem for each gas map and each exchange. Inside the
+fixed region the difference between the two potentials is harmonic
+up to numerical precision. Its linear part produces a uniform
+acceleration. Its quadratic part gives the local tidal tensor.
+We evaluate the nonlinear QUMOND source four times, using the
+original potential with either term, both terms or neither. The
+full exchanged potential gives the reference. A term can change
+the QUMOND monopole even if it contributes no Newtonian monopole.
+The tidal response includes the local geometry of the gas, and
+the two responses need not add linearly.
+
+We measure the inward flux per unit area from the enclosed source
+of the second Poisson equation. This gives a spherical mean. We
+do not reconstruct the full acceleration vector from the local
+expansion. We use the same Gaussian weights as in the direct
+particle comparison, with widths of 1, 1.5 and 2 cells and radii
+of 2, 4, 6 and 8 cells. The six sites were selected in one box.
+Different radii, widths and choices of boundary are correlated.
+
+At z = 48.98, [Grammar 1792290](results/peak_parent_taylor_1792290/)
+reproduced all 96 previous exterior exchanges at the two PP sites.
+The largest relative residual of the Newtonian solves was 1.28e-12.
+One cell spans 11.58 proper kpc. We compare the acceleration change
+after each exchange with the approximation on the same map. Each
+entry below is the Euclidean norm of the error divided by the norm
+of the 144 full changes. The two gas maps were evolved separately.
+Each row describes a QUMOND calculation on that particular gas map.
+
+| Inner gas map | Uniform only | Tide only | Uniform and tide | Cases improved over uniform |
+|---|---:|---:|---:|---:|
+| QUMOND | 69.28% | 92.79% | 1.31% | 143 of 144 |
+| ΛCDM | 28.07% | 91.99% | 2.35% | 143 of 144 |
+
+The [figure](results/peak_taylor_plot_1792294/response.pdf) shows
+both cuts. At q_PP and a radius of 46.32 proper kpc, a Gaussian width
+of 1.5 cells gives an inward QUMOND acceleration of 1.043e-12 m/s²
+on the original QUMOND gas. Exchanging the gas beyond 28 cells
+reduces this to 4.955e-13 m/s². The uniform field predicts 5.550e-13
+and including the tide gives 4.959e-13. For this site alone the
+relative error of the combined prediction across both cuts is
+0.185% on the QUMOND gas and 10.54% on the ΛCDM gas.
+
+The [independent tabulation](results/peak_taylor_plot_1792294/audit.json)
+finds 15 reversals of the ordering between QUMOND and Newtonian gas
+plus CDM in 288 comparisons. No site and radius gives the same reversal
+across both cuts and all three widths. The combined approximation gets
+the final ordering right in 287 cases, including cases with no reversal.
+These tests use the exact exterior potential to determine the external
+field and its derivatives. Inferring those terms from incomplete mass
+maps is a separate problem. The sites precede disc formation and cannot
+support a claim about the observed radial acceleration relation.
+
+Grammar 1792295 will use the same sites, widths and radii in grid units
+near z = 9 after 1791427 succeeds. Job 1792296 will render the comparison.
+Both use a6f6a614. The physical scales change with the scale factor.
+The analysis jobs read existing files and write no snapshots.
