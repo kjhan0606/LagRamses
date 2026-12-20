@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_short_1794801_q_gate/effective.nml model=q stage=gate start=z99 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 no backup expected_GiB=0 budget_bytes=1073741824 free_bytes=132299689558016
