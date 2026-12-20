@@ -1,0 +1,48 @@
+{
+  "run": "m11v_res7100",
+  "parts": [
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/mhd/m11v_res7100/output/snapshot_600.hdf5",
+      "counts": [
+        31201707,
+        32999072,
+        12814879,
+        0,
+        1798334,
+        0
+      ],
+      "size": 4895000271,
+      "etag": "\"5bd6f122-123c3c6cf\""
+    }
+  ],
+  "center": [
+    42844.99609375,
+    44129.20703125,
+    43510.46875
+  ],
+  "velocity": [
+    25.682373046875,
+    85.86985778808594,
+    52.529273986816406
+  ],
+  "track": {
+    "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/mhd/m11v_res7100/track/host_coordinates.hdf5",
+    "size": 50409988,
+    "etag": "\"68961571-3013204\""
+  },
+  "header": {
+    "NumPart_Total": [
+      31201707,
+      32999072,
+      12814879,
+      0,
+      1798334,
+      0
+    ],
+    "BoxSize": 60000.0,
+    "Time": 0.9999999999999996,
+    "HubbleParam": 0.702,
+    "NumFilesPerSnapshot": 1,
+    "Redshift": 4.440892098500626e-16
+  }
+}

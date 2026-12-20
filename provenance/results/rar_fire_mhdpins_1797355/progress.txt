@@ -1,0 +1,15 @@
+m11a_res2100 ['host.axis.ratios', 'host.height.90', 'host.mass.90', 'host.position', 'host.radius.90', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id'] (601, 1, 3) [600]
+m11a 0 [3116180 2975371 4795750       0   15596       0] 555407015
+m11a 1 [3040503 3035836 4740238       0   16282       0] 546115148
+m11a 2 [2936139 3077050 4789623       0   15646       0] 541612977
+m11a 3 [2982316 3051127 4744219       0   16753       0] 538833625
+m11c_res2100 ['host.axis.ratios', 'host.height.90', 'host.mass.90', 'host.position', 'host.radius.90', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id'] (601, 1, 3) [600]
+m11c 0 [16792191 16881137  6103243        0   274089        0] 2433034885
+m11c 1 [17204069 17203214  5226776        0   285057        0] 2438255277
+m11c 2 [16421014 17142815  5936604        0   285553        0] 2419543804
+m11c 3 [16876740 17189138  5476828        0   281135        0] 2428078328
+m11v_res7100 ['host.axis.ratios', 'host.height.90', 'host.mass.90', 'host.position', 'host.radius.90', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id'] (601, 1, 3) [600]
+m11v 0 [31201707 32999072 12814879        0  1798334        0] 4895000271
+m11b_res2100 ['host.axis.ratios', 'host.height.90', 'host.mass.90', 'host.position', 'host.radius.90', 'host.rotation', 'host.velocity', 'snapshot.index', 'star.form.host.distance', 'star.form.host.velocity', 'star.id'] (601, 1, 3) [600]
+m11b 0 [12715149 12771424 19289221        0    56276        0] 2124331997
+FIRE_MHD_PINS_VERIFIED

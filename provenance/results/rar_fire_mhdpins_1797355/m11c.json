@@ -1,0 +1,87 @@
+{
+  "run": "m11c_res2100",
+  "parts": [
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/mhd/m11c_res2100/output/snapdir_600/snapshot_600.0.hdf5",
+      "counts": [
+        16792191,
+        16881137,
+        6103243,
+        0,
+        274089,
+        0
+      ],
+      "size": 2433034885,
+      "etag": "\"5bdc4504-91052a85\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/mhd/m11c_res2100/output/snapdir_600/snapshot_600.1.hdf5",
+      "counts": [
+        17204069,
+        17203214,
+        5226776,
+        0,
+        285057,
+        0
+      ],
+      "size": 2438255277,
+      "etag": "\"5bdc44a2-9154d2ad\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/mhd/m11c_res2100/output/snapdir_600/snapshot_600.2.hdf5",
+      "counts": [
+        16421014,
+        17142815,
+        5936604,
+        0,
+        285553,
+        0
+      ],
+      "size": 2419543804,
+      "etag": "\"5bdc45ed-90374efc\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/mhd/m11c_res2100/output/snapdir_600/snapshot_600.3.hdf5",
+      "counts": [
+        16876740,
+        17189138,
+        5476828,
+        0,
+        281135,
+        0
+      ],
+      "size": 2428078328,
+      "etag": "\"5bdc454c-90b988f8\""
+    }
+  ],
+  "center": [
+    27441.48828125,
+    26993.798828125,
+    26712.869140625
+  ],
+  "velocity": [
+    -0.24773761630058289,
+    -79.50386047363281,
+    -55.499664306640625
+  ],
+  "track": {
+    "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/mhd/m11c_res2100/track/host_coordinates.hdf5",
+    "size": 31579988,
+    "etag": "\"68961bd2-1e1df54\""
+  },
+  "header": {
+    "NumPart_Total": [
+      67294014,
+      68416304,
+      22743451,
+      0,
+      1125834,
+      0
+    ],
+    "BoxSize": 40000.0,
+    "Time": 1.0,
+    "HubbleParam": 0.702,
+    "NumFilesPerSnapshot": 4,
+    "Redshift": 0.0
+  }
+}
