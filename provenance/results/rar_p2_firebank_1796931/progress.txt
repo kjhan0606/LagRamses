@@ -1,0 +1,15 @@
+0_constant_sfr_broad [] 0
+0_broad_formed_mass [] 0
+1_constant_sfr_broad [] 0
+1_broad_formed_mass [] 0
+2_constant_sfr_broad [2, 3, 4] 2047
+2_broad_formed_mass [2, 3] 1939
+3_constant_sfr_broad [] 0
+3_broad_formed_mass [] 0
+4_constant_sfr_broad [2, 3, 4] 1419
+4_broad_formed_mass [2] 1290
+5_constant_sfr_broad [3, 4, 5, 6] 2048
+5_broad_formed_mass [2, 3, 4] 2046
+6_constant_sfr_broad [] 0
+6_broad_formed_mass [] 0
+FIRE_BANK_VERIFIED
