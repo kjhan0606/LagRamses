@@ -57,7 +57,7 @@ if [[ $mode == all ]]; then
     half "$mc" moncen
 fi
 sha256sum job.sbatch revision.txt mode.txt *.py baseline.json >>inputs.sha256
-python3 -IsB audit.py "${args[@]}" > report.txt
+env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB audit.py "${args[@]}" > report.txt
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt mode.txt policy.txt inputs.sha256 budget.json series.json report.txt > artifacts.sha256
 echo G434_HEAT_BUDGET_MEASURED > COMPLETE
