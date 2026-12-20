@@ -19,12 +19,10 @@ prior=$base/runs/peak_pilot_l14_1775743_l
 calibrated=$base/runs/peak_ledger_run_1781289
 early=$base/runs/peak_zoom_lepoch_1782345
 step=${2:-160}
-test "$#" -le 2
+test "$#" -le 3
 case "$step" in
-    160) partner=$base/runs/peak_calibrated_segment_1782466
-         marker=REFERENCE_DUAL_L14_SEGMENT_VERIFIED ;;
-    320) partner=$base/runs/peak_q320_1789313
-         marker=Q320_VERIFIED ;;
+    160) producer=${3:-1789254} ;;
+    320) producer=${3:-1789313} ;;
     *) exit 1 ;;
 esac
 mkdir "$root"; cd "$root"
@@ -35,7 +33,10 @@ echo "$rev" > revision.txt
 (cd "$prior";grep -Fxq 'L14_FIRST_STEP_VERIFIED l' COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 (cd "$calibrated";grep -Fxq 'REFERENCE_LEDGER_VERIFIED l' COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 calibrated.sha256)
 (cd "$early";grep -Fxq LCDM_REFERENCE_EARLY_VERIFIED COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-(cd "$partner";grep -Fxq "$marker" COMPLETE;sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256)
+git -C "$repo" show "$rev:provenance/tools/peak_q320_route.py" >peak_q320_route.py
+env -u LD_LIBRARY_PATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB peak_q320_route.py "$producer" "$step" >q_route.txt
+read -r q num measured first_a <q_route.txt
+partner=$q
 if [[ $step = 320 ]]; then
     first=$base/runs/peak_calibrated_lsegment_1782492
     (cd "$first"; grep -Fxq LCDM_REFERENCE_SEGMENT_VERIFIED COMPLETE; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
@@ -45,27 +46,14 @@ if [[ $step = 320 ]]; then
 fi
 cmp "$prior/effective.nml" <(git -C "$repo" show "$rev:provenance/results/peak_pilot_l14_1775743_l/effective.nml")
 cmp "$prior/ramses_final3d" "$early/ramses_final3d"
-/home/kjhan/miniconda3/bin/python -IsB - "$partner" "$step" <<'PY'
-import json, math, sys
+/home/kjhan/miniconda3/bin/python -IsB - "$measured" "$first_a" "$step" <<'PY'
+import math,sys
 from pathlib import Path
-import h5py
-root=Path(sys.argv[1])
-report=json.loads((root/'summary.json').read_text())
-step=int(sys.argv[2])
-assert report['checkpoint_step']==step
-number={160:"00002",320:"00003"}[step]
-with h5py.File(root/f'output_{number}/data_{number}.h5') as f:
-    h=f['header'].attrs
-    assert h['nstep_coarse'].item()==h['qumond_source_generation'].item()==step
-    assert h['qumond_source_mode'].item()==63 and h['qumond_birth_level'].item()==14
-    a=float(h['aexp'].item())
-assert math.isclose(a,report['aexp'],rel_tol=1e-11) and .01007596192292711<a<.02
-if step==320:
-    previous=float(Path('first_epoch.txt').read_text())
-    parent=json.loads((root/'parent.json').read_text())
-    assert parent['checkpoint_step']==160 and math.isclose(previous,parent['aexp'],rel_tol=1e-11)
-    assert .01007596192292711 < previous < a
-Path('epoch.txt').write_text(repr(a)+'\n')
+a,first=map(float,sys.argv[1:3])
+if sys.argv[3]=="320":
+    previous=float(Path("first_epoch.txt").read_text())
+    assert math.isclose(previous,first,rel_tol=1e-11) and first<a
+Path("epoch.txt").write_text(repr(a)+"\n")
 PY
 target=$(cat epoch.txt)
 sed -e 's/^  nstepmax=1$/  nstepmax='"$step"'\n  aexp_step_limit=0.0025/' \
@@ -96,7 +84,7 @@ for name in peak_zoom_lepoch peak_eint_gate lcdm_g434_metal_pair;do
 done
 echo "Calibrated LCDM L14 zoom $root/effective.nml nstepmax=$step noutput=1 aout=$target tout=1e100 foutput=fbackup=1e9. One 16-22 GiB dump, no backups, budget=$budget free=$free" > output_policy.txt
 cat output_policy.txt
-sha256sum job.sbatch revision.txt ramses_final3d effective.nml output_policy.txt *epoch.txt *.json *.py ic*/ic_* ssp/* \
+sha256sum job.sbatch revision.txt ramses_final3d effective.nml output_policy.txt q_route.txt *epoch.txt *.json *.py ic*/ic_* ssp/* \
     "$prior/inputs.sha256" "$early/artifacts.sha256" "$partner"/{summary.json,artifacts.sha256,full.sha256} > inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
 unset PYTHONOPTIMIZE PYTHONPATH
@@ -127,5 +115,5 @@ sha256sum --strict --status -c inputs.sha256
 bytes=0
 for f in ./* output_00001/*;do if [[ -f $f && ! -L $f ]];then bytes=$((bytes + $(stat -c %s "$f")));fi;done
 test "$bytes" -lt "$budget"
-sha256sum inputs.sha256 effective.nml epoch.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
+sha256sum inputs.sha256 q_route.json effective.nml epoch.txt summary.json timing.txt rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} > artifacts.sha256
 echo LCDM_REFERENCE_SEGMENT_VERIFIED > COMPLETE
