@@ -1,0 +1,1 @@
+Reconstruct 3D static FIRE fields at the gas positions. No observed rotation, new simulation, snapshots or backups. 1 GiB budget.

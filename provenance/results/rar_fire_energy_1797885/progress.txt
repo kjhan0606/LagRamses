@@ -1,0 +1,2 @@
+cells 492325 specific thermal energy (km/s)^2 0.1015312597155571 1206697.25
+FIRE_ENERGY_VERIFIED

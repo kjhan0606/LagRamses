@@ -1,0 +1,12 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+m11h 256 outward cells 146
+m11h 384 outward cells 142
+m11h 512 outward cells 165
+m11c 256 outward cells 3218
+m11c 384 outward cells 3209
+m11c 512 outward cells 3884
+m11b 256 outward cells 82
+m11b 384 outward cells 82
+m11b 512 outward cells 138
+FIRE_LOCAL_FORCE_VERIFIED
