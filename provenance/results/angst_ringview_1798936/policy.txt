@@ -1,0 +1,1 @@
+Projection and pressure tests. VLA-ANGST integrated gas maps and S4G only. No measured rotation, no snapshots or backups. 512 MiB allowance.
