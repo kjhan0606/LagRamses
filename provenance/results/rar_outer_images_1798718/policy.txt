@@ -1,0 +1,1 @@
+Test annular support in registered H I images. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.
