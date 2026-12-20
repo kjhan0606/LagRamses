@@ -1945,3 +1945,48 @@ matches the radial means at the sampled radii if the shell masses
 are nonnegative. It imposes no relation between the two inferred
 haloes. It does not constrain the angular field or provide a
 dynamical model of a galaxy in equilibrium.
+
+### How closely can a declining halo match both radial means?
+
+[Grammar 1793547](results/peak_ddo154_split_fit_1793547/report.txt)
+used 0fb51cf3. Job 1793562 repeats this measurement on the five
+meshes after 1793541. Both read only the ring summaries.
+The [figure](results/peak_ddo154_split_fit_1793547/difference.pdf)
+shows the 125 pc case. Shading spans the four meshes, including
+changes to the refined region and the box. It is a numerical range.
+The plotted speed is sqrt(R times the mean radial gradient).
+A gas velocity field would require a dynamical response model.
+
+We use the mean Newtonian force of the entire prescribed baryon
+distribution in each configuration, including the external source.
+We add a spherical halo centred on the target disc. Write B for
+R times the baryonic gradient and V for the QUMOND speed scale.
+An error tolerance t in km/s imposes the following bounds at each
+radius on halo mass M in solar masses, with G in consistent units.
+
+    R [max(0,V−t)² − B] / G ≤ M(R) ≤ R [(V+t)² − B] / G
+
+For a shared halo we intersect the two intervals at each radius.
+The mass must increase or stay constant. To make the shell density
+nonincreasing we require a concave mass profile as a function of R³,
+including the origin. We take the cumulative maximum of the lower
+limits and zero, then construct its least concave majorant. Its
+slopes are nonnegative. If it violates any upper limit, no other
+admissible mass can satisfy all limits. Bisection brackets the
+minimum feasible t to better than 1e−9 km/s. This numerical tolerance
+says nothing about the accuracy of the gravity calculation.
+
+| Cell width | Single | Pair | Shared | Shared, density may rise |
+|---|---:|---:|---:|---:|
+| 250 pc | 0.0089 | 0.0075 | 0.1716 | 0.1716 |
+| 125 pc | 0.0552 | 0.0473 | 0.1766 | 0.1665 |
+| 250 pc, wider refined region | 0.0089 | 0.0075 | 0.1736 | 0.1736 |
+| 250 pc, larger box | 0.0089 | 0.0074 | 0.1797 | 0.1797 |
+
+Entries are minimum possible maximum errors over the 12 rings in
+km/s. The bottom panel shows the larger absolute error of the two
+configurations at each radius for one admissible solution at the
+optimum. The optimum specifies a maximum over all radii. The radial
+pattern of the errors need not be unique. The separate fits show
+considerable sensitivity to resolution. The test uses no measured
+rotation speeds, no companion dark halo and no evolving host.
