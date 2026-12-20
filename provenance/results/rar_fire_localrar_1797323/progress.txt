@@ -1,0 +1,17 @@
+replayed 1 0
+replayed 1 135
+replayed 1 45
+replayed 1 90
+replayed 1 180
+replayed 1 270
+replayed 1 315
+replayed 1 225
+replayed 2 0
+replayed 2 45
+replayed 2 135
+replayed 2 90
+replayed 2 180
+replayed 2 225
+replayed 2 270
+replayed 2 315
+FIRE_LOCAL_VERIFIED
