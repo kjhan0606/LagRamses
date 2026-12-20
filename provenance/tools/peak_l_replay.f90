@@ -19,7 +19,8 @@ subroutine replay_feedback(lev) bind(C,name='__wrap_thermal_feedback_')
   integer :: touched,remote,visited
   real(dp),allocatable :: delta(:,:),trial(:,:)
   real(dp) :: row(nvar)
-  if(ncpu/=8.or.ndim/=3.or.nvar/=18.or.lev>10)error stop 'unsupported replay layout'
+  if(ndim/=3.or.lev>10)error stop 'unsupported replay mesh'
+  if(.not.((ncpu==8.and.nvar==18).or.(ncpu==4.and.nvar==19)))error stop 'unsupported replay layout'
   if(numbtot(1,lev)==0)then
      call original(lev)
      return

@@ -1,4 +1,4 @@
-"""Check native eight-rank returns against a virtual-cell replay and the reference."""
+"""Check native MPI returns against a virtual-cell replay and the reference."""
 import json
 import sys
 from collections import Counter
@@ -7,17 +7,31 @@ import numpy as np
 from peak_l_p3_audit import records, stellar
 
 
-def logs(root):
-    return [(root/f"rank_{i}.log").read_text() for i in range(8)]
+def logs(root,n):
+    return [(root/f"rank_{i}.log").read_text() for i in range(n)]
 
 
-def summarize(texts, original):
-    audit = stellar(texts)
+def summarize(texts, original,nvar):
+    if nvar == 19:
+        assert len(texts)==4
+        tags = ("RAR_RETURN_ROW_V1", "RAR_MPI_SSP_ID_V1", "RAR_POPIII_ID_V1")
+        for text, ref in zip(texts, original):
+            for tag in tags:
+                actual, previous = [[l.split() for l in t.splitlines() if l.startswith(tag)] for t in (text,ref)]
+                assert actual == previous
+        rows = [line for t in texts for line in t.splitlines() if line.startswith(tags[0])]
+        ids = [line.split() for t in texts for line in t.splitlines() if line.startswith(tags[1])]
+        assert rows and ids and all(v[1]==v[7] for v in ids)
+        assert len({(v[5],v[6]) for v in ids}) == len(ids)
+        audit = dict(commits=len(ids), positive_rows=len(rows), original_job=1791797)
+    else:
+        assert len(texts)==8 and nvar==18
+        audit = stellar(texts)
     send, owner, counts = {}, {}, {}
     pairs = Counter()
     committed = []
     for rank, (text, ref) in enumerate(zip(texts, original), 1):
-        for tag, width in (("RAR_POPIII_V1", 12), ("RAR_STELLAR_COMMIT_V1", 28),
+        for tag, width in (("RAR_POPIII_V1", 12), ("RAR_STELLAR_COMMIT_V1", 10+nvar),
                            ("RAR_STELLAR_ELEMENT_V1", 9), ("RAR_STELLAR_BIRTH_V1", 13)):
             rows = records(text, tag, width)
             np.testing.assert_array_equal(rows, records(ref, tag, width))
@@ -33,13 +47,13 @@ def summarize(texts, original):
                 assert task == rank and k not in counts and 0 <= remote <= nonzero <= cells
                 counts[k] = (cells, nonzero, remote)
                 continue
-            assert len(r) == 27
+            assert len(r) == 9+nvar
             step, tick, lev, dest, src, x, y, z, child = map(int, r[:9])
-            assert 1 <= child <= 8 and 1 <= dest <= 8
+            assert 1 <= child <= 8 and 1 <= dest <= len(texts)
             assert all(0 <= a < 2**lev and a%2 for a in (x,y,z))
             k = (step, tick, lev, dest, x, y, z, child)
             row = np.frombuffer(bytes.fromhex("".join(r[9:])), dtype=">f8")
-            assert row.shape == (18,) and np.isfinite(row).all() and np.any(row)
+            assert row.shape == (nvar,) and np.isfinite(row).all() and np.any(row)
             if tag == "RAR_REPLAY_SEND":
                 assert src == rank and dest != rank and k not in send
                 pairs[src,dest] += 1
@@ -51,7 +65,7 @@ def summarize(texts, original):
     for k, row in send.items():
         np.testing.assert_array_equal(row, owner[k])
     assert {k[:4] for k in owner} <= counts.keys()
-    assert all(sum(kk[:3] == k for kk in counts) == 8 for k in {kk[:3] for kk in counts})
+    assert all(sum(kk[:3] == k for kk in counts) == len(texts) for k in {kk[:3] for kk in counts})
     for j, group in enumerate((owner,send),1):
         counter = Counter(k[:4] for k in group)
         assert all(counter[k] == v[j] for k,v in counts.items())
@@ -72,5 +86,6 @@ def summarize(texts, original):
 
 if __name__ == "__main__":
     assert sys.flags.optimize == 0
-    print(json.dumps(summarize(logs(Path("trial")), logs(Path(sys.argv[1]))),
+    n = 4 if len(sys.argv)>2 and sys.argv[2]=="q" else 8
+    print(json.dumps(summarize(logs(Path("trial"),n), logs(Path(sys.argv[1]),n),19 if n==4 else 18),
                      indent=2, allow_nan=False))
