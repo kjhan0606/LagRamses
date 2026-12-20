@@ -1,0 +1,1 @@
+Baryonic SPARC columns and existing simulated fields only. No observed speed or error columns. No new dumps or backups. 1 GiB budget.
