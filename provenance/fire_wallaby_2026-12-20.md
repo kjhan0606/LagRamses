@@ -1309,3 +1309,52 @@ recomputed the thresholds and rates from the stored likelihood
 differences. The dashed line marks the nominal 5% false-positive
 rate. SFR denotes the constant-SFR prescription and mass denotes
 the formed-mass prescription.
+
+## Measured H I intensity and the response of the velocity dipoles
+
+[Grammar 1796469](results/rar_p2_gain_1796469/sites.csv) uses
+the integrated intensity and channel counts for the same seven
+WALLABY targets. The velocity maps and spectra remain blinded.
+We keep the field solution, beam, geometry, mask, extraction weights
+and noise covariance unchanged. At each selected image pixel we
+multiply the simulated spectrum after convolution by the ratio of
+the measured integrated intensity to its prediction. We apply the
+catalogue flux correction to the measured image, as in the original
+radial fit. The shape of the line at a given pixel stays fixed.
+This is a test of the projected intensity response. It does not
+change the gas mass distribution or recompute the gravitational or
+pressure terms.
+
+Write W for the original weights, B for beam convolution and pixel
+averaging, I for the intrinsic brightness and u for the line-of-sight
+projection of a unit circular speed. The ring gain is the ratio
+of W times the modified B(Iu) to W times B(Iu). We use a constant
+speed as a probe for this ratio. The denominator includes the
+original beam response. We verified the adjoint by direct
+convolution of a constant, u, radius times u and a sinusoidal
+test field. The original weights cancel a spatially uniform
+systemic velocity for the original brightness. After changing
+the brightness, a residual monopole contributes to the dipole.
+For J130235 the largest absolute coefficient is 0.458. A uniform
+5 km/s offset alone can contribute 2.29 km/s to that dipole.
+
+![Radial response for the seven targets](results/rar_p2_gplot_1796481/gain.png)
+
+The [figure](results/rar_p2_gplot_1796481/gain.pdf) shows the
+[25 measured responses](results/rar_p2_gain_1796469/response.csv)
+and straight lines fitted over radius. J104016 and J130235 depart
+from their lines by up to 0.199 and 0.193 in gain. The outermost
+gain in J130235 reaches 1.444. Only this galaxy contains negative
+pixels in the tested support. [Grammar 1796481](results/rar_p2_gplot_1796481/negative.csv)
+checked all 24 negative values among 2132 pixels. Using signed
+intensity in place of the nonnegative values in the simulation
+reduces the outer gain to 1.435. In each of the six annuli the
+removed negative flux is below 0.46% of the positive flux.
+This check applies to the unit probe.
+
+The deviations include intrinsic asymmetry, fit residuals, noise
+and mask selection. They provide neither a measurement of a random
+calibration uncertainty nor independent measurements of the underlying
+rotation curve. The axisymmetric prediction was fitted to these same
+images. We use the image as an alternative weighting of the local
+line profiles to assess sensitivity.
