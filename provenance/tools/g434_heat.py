@@ -113,13 +113,27 @@ def main():
     for arg in sys.argv[1:]:
         label, path = arg.split("=")
         limiter, code = label.split("_")
-        assert code in ("02","04") and limiter in ("minmod","moncen") and label not in cases
-        cases[label] = read_case(Path(path), 8 if code=="04" else 18, ref[limiter])
+        assert code in ("01","02","04") and limiter in ("minmod","moncen") and label not in cases
+        cases[label] = read_case(Path(path), {"01":38, "02":18, "04":8}[code], ref[limiter])
     duration = min(rows[-1]["end_seconds"] for _,rows in cases.values())
     summary = {key:compare(trial,rows,duration) for key,(trial,rows) in cases.items()}
     result = dict(common_seconds=duration, summary=summary,
                   scope="Energy increments in erg, duration from z=99. RHS magnitudes by sign. "
                         "Alert counts span entire runs. Partial intervals use linear weights.")
+    if "minmod_01" in cases:
+        assert all(x["full_seconds"] >= summary["moncen_04"]["full_seconds"]
+                   for x in summary.values())
+        # The comparison between the two smaller steps is useful even
+        # though the coarse run failed. A signed difference is no error bar.
+        diff = {}
+        for first, last in [("04","02"),("02","01")]:
+            a, b = [summary["minmod_"+level] for level in (first,last)]
+            diff[first+"_to_"+last] = dict(
+                first_dt_ratio=cases["minmod_"+last][1][0]["seconds"]/cases["minmod_"+first][1][0]["seconds"],
+                both_without_alerts=all(not c["alerts_full_run"] and not c["global_reports_full_run"] for c in (a,b)),
+                fractional_change={k:b["common_erg"][k]/a["common_erg"][k]-1 if a["common_erg"][k] else None
+                                   for k in ("heating","cooling","committed")})
+        result["sensitivity"] = diff
     for name, data in [("budget",result), ("series",{k:v[1] for k,v in cases.items()})]:
         Path(name+".json").write_text(json.dumps(data,allow_nan=False,indent=2)+"\n")
     for key, row in summary.items():

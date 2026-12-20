@@ -14,7 +14,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 mode=$2
-case "$mode" in baseline|half|all) ;; *) exit 2;;esac
+case "$mode" in baseline|half|all|spacing) ;; *) exit 2;;esac
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g434_heat.sbatch)
 d=$base/analysis/g434_heat_$SLURM_JOB_ID
@@ -50,6 +50,15 @@ if [[ $mode != baseline ]];then
     mm=$base/runs/g434_courant_bKdvT9yn
     check "$mm" 1792251 G434_COURANT_DIAGNOSTIC_ONLY e92fd878c1203a48a10c65789e4096aeaa289e0f
     half "$mm" minmod
+fi
+if [[ $mode == spacing ]]; then
+    fine=/gpfs/kjhan/RAR_QUMOND/runs/g434_courant_giOlc6Lh
+    check "$fine" 1792736 G434_COURANT_DIAGNOSTIC_ONLY 49197ea7e510548762dbb67f36363f647395a2f1
+    cmp "$prior/ramses_final3d" "$fine/ramses_final3d"
+    cmp "$prior/fields.sha256" "$fine/fields.sha256"
+    cmp "$fine/trial/effective.nml" <(sed -e 's/^  nstepmax=8$/  nstepmax=38/' -e 's/^  nremap=10$/  nremap=40/' \
+        -e 's/^  courant_factor=0.4$/  courant_factor=0.1/' "$prior/minmod/effective.nml")
+    args+=("minmod_01=$fine/trial")
 fi
 if [[ $mode == all ]]; then
     mc=/gpfs/kjhan/RAR_QUMOND/runs/g434_courant_HaC4DhqJ
