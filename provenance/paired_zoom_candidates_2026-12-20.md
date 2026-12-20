@@ -2226,3 +2226,25 @@ fit the amplitudes are 0.203 and 522.43 m/s for A and C. The
 observed hierarchy in this early calculation depends on the chosen
 initial fields, baryon-only background, mesh and fixed aperture.
 A test using gas and stars in a bound disc requires later epochs.
+
+## Two separate integrations at q_PP
+
+[Grammar 1790641](results/peak_qpp_segment_1790641/summary.json)
+completed the L14 QUMOND continuation. The step 160 checkpoint at
+a = 0.01169987779057891 contains 47,607,589 leaves and occupies
+10,653,559,552 bytes. The maximum solver residual was 9.9934e−10,
+the median interval took 237.79 s and the job recorded 37,397.202 s
+of integration. This output releases the Newtonian comparison
+1793613 and the matching ΛCDM integration 1790654.
+
+In the new sequence with early refinement through L22, the
+[ΛCDM checkpoint](results/peak_qpp_p3_epoch_l_1793175/stellar.json)
+at step 9 and [QUMOND checkpoint](results/peak_qpp_p3_epoch_q_1793174/stellar.json)
+at step 8 differ by 1.73e−18 in scale factor near z = 98.25.
+Both record the same digest for the 5,459,848 shared stellar
+entries and for the 1,593 primordial entries. Neither contains
+a sink. The ΛCDM run took 2508.873 s and recorded 52,235,093
+leaves, 49,970,817 CDM particles and a maximum relative gas mass
+drift of 1.30e−10. The ceiling of L22 does not specify the level
+achieved in a galaxy. These runs have yet to test stellar production
+or AGN feedback at this location.

@@ -1,0 +1,1 @@
+q_PP native source metadata, calibrated QUMOND zoom L14 restart 8 to 161. /gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_segment_1790641/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=160 fbackup=1e9. One step-160 checkpoint 12-16 GiB, no backups. Budget 32 GiB free=169403962359808
