@@ -2051,3 +2051,43 @@ absolute value. The largest relative inventory error was 2.33e−10.
 This job wrote no new snapshots or backups. It tests the QUMOND
 restart only. The ΛCDM restart and the paired fields have their
 own checks.
+
+## From acceleration to gas motion between the first two epochs
+
+The [velocity analysis](tools/peak_gas_impulse.py) tests whether
+the measured acceleration is consistent with the evolution of the
+peculiar velocity. We read the 84³ leaf cells around each registered
+mesh vertex at a = 0.01007596192292711 and 0.011699877790578905.
+Every cell, including the two layers used for derivatives, must have
+the L14 target flag. The four concentric spheres have radii of 8, 16,
+32 and 40 cells. Each cell has equal weight. In one measurement we
+remove the mean vector. In the other we also fit and subtract a
+linear spatial gradient for every component. The latter suppresses
+coherent contraction, shear and rotation. It can also remove a real
+tidal response. We apply the same projection to each term.
+
+In RAMSES supercomoving coordinates, let u be the gas velocity in
+code units and τ the code time. For smooth flow in the absence of
+stellar or sink sources we estimate
+
+    u₁ − u₀ ≈ Δτ [F₀ + F₁]/2
+    F = f − (u · ∇)u − ∇P/ρ.
+
+Here f is the saved acceleration. The derivatives use comoving box
+coordinates. Pressure follows from total gas energy after removing
+the kinetic term, with γ = 5/3. Both sides use the final velocity
+unit in m/s. The contribution from u₀ therefore equals the initial
+physical peculiar velocity times a₀/a₁. We use each model's own
+interval in code time before subtracting fields. A shared expansion
+factor does not imply a shared time interval.
+
+For a measured change D and a predicted contribution C we report
+Σ(C · D)/Σ|D|². The sum includes the signed projection of the
+residual. We also report the rms residual divided by the rms of D.
+The difference between second and fourth order spatial derivatives
+tests the sensitivity of the gas terms. Half the difference between
+the two endpoint estimates of the gravity impulse measures temporal
+variation. It gives no bound on the quadrature error. A residual can
+include the use of two snapshots, the timing of the force, numerical
+transport, and differences between the reconstructed pressure force
+and the fluxes used by the code. No fluid element is followed.

@@ -82,15 +82,30 @@ def read(name, centre, index):
     result = dict(velocity=core(v), gravity=core(buf[5:8]))
     for order in (2, 4):
         result[f"adv{order}"], result[f"p{order}"] = hydro(rho,v,pressure,order,DX)
-    return result, dict(step=step, a=a, time=float(info["time"]), vunit_ms=vunit,
+    density = [float(info[k]) for k in ("omega_m","omega_l","omega_k")]
+    np.testing.assert_allclose(sum(density), 1., atol=1.e-10, rtol=0)
+    return result, dict(step=step, a=a, omega=density, time=float(info["time"]), vunit_ms=vunit,
                         dx_kpc=units.box_kpc*DX, file=str(path.resolve()))
 
 
-def integrate(x, y, dt, unit):
+def physical_weights(a0, a1, omega):
+    """Weights for a gravitational acceleration linear in a in physical units."""
+    # d tau / da from patch/cuRamses/init_time.f90 with Lambda and curvature.
+    # At fixed physical force, the code acceleration varies as a^3.
+    om, ol, ok = omega
+    nodes, weights = np.polynomial.legendre.leggauss(16)
+    fraction = .5*(nodes+1.)
+    a = a0 + (a1-a0)*fraction
+    w = .5*(a1-a0)*weights/np.sqrt(a**3*(om+ok*a+ol*a**3))
+    return w.sum(), np.array([w@((1-fraction)*(a/a0)**3), w@(fraction*(a/a1)**3)])
+
+
+def integrate(x, y, dt, unit, weights):
     # In supercomoving code time, du/dtau = f - (u.grad)u - grad(P)/rho.
     # Convert both endpoints using the FINAL velocity unit to include Hubble drag.
     assert dt > 0 and unit > 0
     out = {k: .5*dt*unit*(x[k]+y[k]) for k in x if k != "velocity"}
+    out["physical_g"] = unit*(weights[0]*x["gravity"]+weights[1]*y["gravity"])
     out["start"] = x["velocity"]*unit
     out["end"] = y["velocity"]*unit
     out["change"] = out["end"]-out["start"]
@@ -112,7 +127,11 @@ def project(data, mask, basis):
     weights = {k:dot(d[k],change) for k in ("gravity","adv4","p4")}
     weights["residual"] = dot(residual, change)
     np.testing.assert_allclose(sum(weights.values()), 1., atol=1.e-11, rtol=0)
-    return dict(cells=int(mask.sum()), rms_ms={k:rms(v) for k,v in d.items()},
+    physical_pred = d["physical_g"] + d["adv4"] + d["p4"]
+    return dict(physical_g_projection=dot(d["physical_g"],change),
+                physical_g_only_error=rms(change-d["physical_g"])/rms(change),
+                physical_endpoint_error=rms(change-physical_pred)/rms(change),
+                cells=int(mask.sum()), rms_ms={k:rms(v) for k,v in d.items()},
                 projected_on_change=weights, inherited_projection=dot(d["start"],final),
                 gravity_only_error=rms(change-d["gravity"])/rms(change),
                 endpoint_error=rms(residual)/rms(change),
@@ -141,10 +160,18 @@ def test():
         np.testing.assert_allclose(p, np.broadcast_to(np.array([-1.5,-2,.5])[:,None,None,None],p.shape))
     a = dict(velocity=x, gravity=2*y)
     b = dict(velocity=x+12*y, gravity=6*y)
-    r = integrate(a,b,3.,.5)
+    # In Einstein-de Sitter, d tau = a^(-3/2) da. Integrate a^3 times
+    # a physical acceleration equal to 2+3a, with no fitted coefficients.
+    lo,hi = .01,.012
+    dt,w = physical_weights(lo,hi,[1.,0.,0.])
+    np.testing.assert_allclose(dt, 2*(lo**(-.5)-hi**(-.5)),rtol=1.e-13)
+    endpoints = [v**3*(2+3*v) for v in (lo,hi)]
+    exact = .8*(hi**2.5-lo**2.5)+6/7*(hi**3.5-lo**3.5)
+    np.testing.assert_allclose(w@endpoints, exact, rtol=1.e-13,atol=0.)
+    r = integrate(a,b,3.,.5,np.array([1.5,1.5]))
     np.testing.assert_allclose(r["change"], r["gravity"])
     np.testing.assert_allclose(r["start"], .5*x)
-    return dict(rotation=True, pressure_gradient=True, linear_force=True, final_units=True)
+    return dict(eds_quadrature=True, rotation=True, pressure_gradient=True, linear_force=True, final_units=True)
 
 
 def run(site, branches):
@@ -163,7 +190,13 @@ def run(site, branches):
         if branch != "l":
             np.testing.assert_allclose(dt,152*.0425,rtol=1.e-10)
         report["inputs"][branch] = [first,last]
-        fields[branch] = integrate(x,y,dt,last["vunit_ms"])
+        assert first["omega"] == last["omega"]
+        integral,weights = physical_weights(first["a"], last["a"], first["omega"])
+        # The code uses a tabulated scale factor. Normalize to the stored interval.
+        np.testing.assert_allclose(integral,dt,rtol=5.e-4,atol=0)
+        weights *= dt/integral
+        report["inputs"][branch].append(dict(integrated_dt=integral, recorded_dt=dt, weights=weights.tolist()))
+        fields[branch] = integrate(x,y,dt,last["vunit_ms"],weights)
         del x,y
         report["fields"][branch] = measure(fields[branch])
     for left,right in ("qn","ql","nl"):
