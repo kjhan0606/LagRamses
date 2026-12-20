@@ -18,7 +18,7 @@ with open("probe.tsv") as f:
 def read(label):
     ref = json.loads(Path(label+"_host.json").read_text())
     run = ref["run"]
-    assert run==label+"_res7100" and ref["last_clean_kpc"]>=20.
+    assert run==label+("_res2100" if label=="m11b" else "_res7100") and ref["last_clean_kpc"]>=20.
     old = np.load(label+"_enclosed.npz",allow_pickle=False)
     assert not old["coarse_count"][:2000].any() and old["radius"][1999]==20
     centre = np.array(ref["center_ckpc"])
@@ -78,6 +78,11 @@ def read(label):
     Path(label+"_summary.json").write_text(json.dumps(info,allow_nan=False,indent=2)+"\n")
     return label
 
-with ThreadPoolExecutor(max_workers=2) as pool:
-    assert list(pool.map(read,("m11i","m11e")))==["m11i","m11e"]
-print("NATIVE_APERTURES_VERIFIED")
+if __name__=="__main__":
+    if len(sys.argv)==1:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert list(pool.map(read,("m11i","m11e")))==["m11i","m11e"]
+    else:
+        assert len(sys.argv)==2 and sys.argv[1] in ("m11h","m11d","m11b")
+        read(sys.argv[1])
+    print("NATIVE_APERTURES_VERIFIED")
