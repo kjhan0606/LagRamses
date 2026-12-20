@@ -84,7 +84,7 @@ def response(xy,weights,rad,phase,proj,q,pa,header,ray_mask):
     return w,np.abs(w[outside]).sum()/np.abs(w).sum()
 
 
-def geometries():
+def geometries(intermediate=False):
     for p in read(light/"photometry.csv"):
         galaxy = p["object"]
         cached, = (t for t in old_phot if t["galaxy"]==galaxy)
@@ -119,6 +119,11 @@ def geometries():
         assert pairs[0]==((40,68) if galaxy=="NGC5105" else (44,76))
         masks = [common_rays([stellar,hi],frames,key,support,wcs) for key in pairs]
         np.testing.assert_array_equal([mask.sum() for mask in masks],[int(t["rays"]) for t in pair_data])
+        if intermediate and galaxy=="NGC5105":
+            assert pairs==[(40,68)]
+            pairs += [(44,48),(52,56),(60,64)]
+            masks += [common_rays([stellar,hi],frames,key,support,wcs) for key in pairs[1:]]
+            assert all(np.array_equal(mask,masks[0]) for mask in masks)
         r = angles*scale
         sky_xy = positions(gas,centre,np.eye(2))
         for frame,(q,pa) in zip(("HI","stars"),frames):
