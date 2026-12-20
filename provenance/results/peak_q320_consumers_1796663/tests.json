@@ -1,0 +1,15 @@
+{
+  "fixture_outputs": {
+    "1789313": 3,
+    "1796032": 3,
+    "1796621": 4
+  },
+  "static_reader_checks": [
+    "contrast_terms",
+    "mass_history",
+    "compression_mass",
+    "shell_contraction",
+    "zoom_dirichlet"
+  ],
+  "bad_receipts_rejected": 12
+}

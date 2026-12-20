@@ -167,3 +167,36 @@ No new segment was running or verified at this check. No existing
 consumer has been redirected. If 1796621 succeeds, downstream
 validation must first verify its actual directory, overlap, and
 output number before submission.
+
+### Selecting the checkpoint for a matched comparison on 21 December
+
+For l_PP use the actual producer and check its ancestry before launching
+the matched ΛCDM continuation. Job 1789313 or replay 1796032 writes
+step 320 to output 3. The split run writes step 240 to output 3 and
+1796621 writes step 320 to output 4. The verifier checks each generation,
+executable, parent links, manifests, HDF5 header and measured epoch.
+
+[Grammar 1796640](results/peak_q320_routecheck_1796640/tests.json)
+checked the real step-160 data and rejected 13 invalid cases. Later
+headers in that test were fixtures. [Grammar 1796642](results/peak_calibrated_segment_compare_1796642/summary.json)
+repeated the actual field comparison at z = 84.471. Its summary matched
+1782551 byte for byte. For the first separation and first mask the
+QUMOND and ΛCDM rms acceleration increments were 3.298e-15 and
+4.085e-13 m s⁻². The corresponding velocity increments were 0.001615
+and 0.21809 km s⁻¹. This compares early gas fields at equal scale
+factor. No galaxy rotation curve or RAR can be inferred at this epoch.
+
+For the next l_PP comparison, pass the producer ID after the step to
+peak_calibrated_lsegment.sbatch. Pass the same ID and the matching
+ΛCDM ID after the step to peak_calibrated_segment_compare.sbatch,
+after the analysis name to peak_contrast_terms.sbatch and after ql to
+peak_path_check.sbatch. For peak_compression_mass.sbatch pass only
+the QUMOND ID after the prior analysis ID. The gas comparisons still
+require the registered common epoch. No queued job was redirected.
+
+[Grammar 1796663](results/peak_q320_consumers_1796663/tests.json)
+checked the file selection for the three possible producers in synthetic
+directories. It rejected 12 inconsistent directory, index, ancestry or
+manifest cases and checked the five density readers statically. The
+trajectory reader selected the expected info file in each fixture. Real
+step-320 fields still require validation once a producer completes.

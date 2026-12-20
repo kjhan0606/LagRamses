@@ -1,0 +1,27 @@
+{
+  "real_step": 160,
+  "fixture_steps": [
+    240,
+    320
+  ],
+  "rejected": [
+    "intermediate as final",
+    "other site",
+    "incomplete route",
+    "old state as 320",
+    "wrong index",
+    "dump 3 instead of 4",
+    "qumond_source_generation",
+    "qumond_source_mode",
+    "nstep_coarse",
+    "qumond_force_enabled",
+    "qumond_previous_step",
+    "aexp",
+    "time"
+  ],
+  "split": [
+    1789254,
+    1796620,
+    1796621
+  ]
+}

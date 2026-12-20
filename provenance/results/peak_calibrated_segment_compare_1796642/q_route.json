@@ -1,0 +1,15 @@
+{
+  "root": "/gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_segment_1789254",
+  "number": "00002",
+  "aexp": 0.011699877790578905,
+  "first": 0.011699877790578905,
+  "trail": [
+    {
+      "job": 1789254,
+      "step": 160,
+      "number": 2,
+      "aexp": 0.011699877790578905,
+      "manifest": "b709cda2090f3bdfc90e044d3c3cfa84c9ff1db5e4711777b655ea2f3d66b9b4"
+    }
+  ]
+}
