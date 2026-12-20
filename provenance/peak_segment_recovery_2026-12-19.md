@@ -81,3 +81,28 @@ downstream jobs including 1789434 and 1790789 still use the original
 producer. If the replacement is needed, verify its output and restore
 the consumers with the actual producing job ID and path. Keep the
 old directory intact.
+
+## Cost of regridding on the l_PP QUMOND trajectory
+
+[Grammar 1796542](results/peak_q320_timing_1796542/forecast.json)
+used a copy of the log of 1789313 through the end of update 216.
+The previous segment timings match its complete summary. Among
+the 56 subsequent updates after restart initialization, 22 had
+unchanged leaf counts and a median elapsed time of 272.09 s.
+The other 34 had changes in the leaf count and a median of
+1293.95 s. Equal counts alone do not rule out changes to the grid.
+
+In the first and last twelve updates used for comparison, the
+median sums of the two iteration counts were 34 and 246.
+The median numbers of publications with nonzero iterations were
+one and two. Seconds per summed iteration fell from 7.98 to 5.28.
+This is a ratio of whole step cost to reported work. It is not
+a profile of the solver in isolation.
+
+The measured prefix already takes 14.22 hours. With 104 updates
+left, including the overlap, the 22-hour allocation would allow
+at most 269.26 s per remaining update before other costs. Repeating
+the prefix and following the latest 12-step median gives 51.66 h,
+above the 48-hour retry. The estimate assumes a similar partition
+and evolution. Slurm accounting, rather than this extrapolation,
+determines whether a retry is permitted.

@@ -1,0 +1,49 @@
+{
+  "parent": {
+    "n": 151,
+    "changed": 0,
+    "seconds": 253.55,
+    "iterations": 33,
+    "sec_per_iteration": 7.6872727272727275,
+    "solves": 1
+  },
+  "early": {
+    "n": 12,
+    "changed": 0,
+    "seconds": 272.02,
+    "iterations": 34.0,
+    "sec_per_iteration": 7.976323529411765,
+    "solves": 1.0,
+    "replay_hours": 22.079591666666666
+  },
+  "tail": {
+    "n": 12,
+    "changed": 11,
+    "seconds": 1295.825,
+    "iterations": 246.0,
+    "sec_per_iteration": 5.276036585365853,
+    "solves": 2.0,
+    "replay_hours": 51.65618055555556
+  },
+  "all": {
+    "n": 56,
+    "changed": 34,
+    "seconds": 1291.6100000000001,
+    "iterations": 245.0,
+    "sec_per_iteration": 5.297813671810188,
+    "solves": 2.0
+  },
+  "change0": {
+    "n": 22,
+    "median": 272.09000000000003
+  },
+  "change1": {
+    "n": 34,
+    "median": 1293.9499999999998
+  },
+  "last": 216,
+  "remaining": 104,
+  "measured_hours": 14.22123611111111,
+  "seconds_available_per_step": 269.26490384615386,
+  "replay_budget": 1073.2919254658384
+}
