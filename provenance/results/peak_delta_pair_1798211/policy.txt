@@ -1,0 +1,3 @@
+Paired adaptive MPI transport check. Gas cooling and heating, no particles, stars, metals, sinks, RT or dust. No dump or backup. 8 GiB diagnostic budget. Available bytes 98174932877312
+/gpfs/kjhan/RAR_QUMOND/runs/peak_delta_pair_KarUjvIf/control/effective.nml nstepmax=8 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9
+/gpfs/kjhan/RAR_QUMOND/runs/peak_delta_pair_KarUjvIf/candidate/effective.nml nstepmax=8 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9

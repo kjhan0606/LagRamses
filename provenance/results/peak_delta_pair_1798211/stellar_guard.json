@@ -1,0 +1,555 @@
+{
+  "epochs": [
+    {
+      "epoch": 0,
+      "step": 0,
+      "leaves": 1016,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 1,
+      "step": 0,
+      "leaves": 1016,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 2,
+      "step": 0,
+      "leaves": 6560,
+      "rebuild": true,
+      "predicted": false,
+      "iterations": [
+        [
+          9,
+          9
+        ],
+        [
+          9,
+          9
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 3,
+      "step": 0,
+      "leaves": 6560,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 4,
+      "step": 1,
+      "leaves": 6560,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 5,
+      "step": 1,
+      "leaves": 26825,
+      "rebuild": true,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 6,
+      "step": 1,
+      "leaves": 26825,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 7,
+      "step": 2,
+      "leaves": 26825,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 8,
+      "step": 2,
+      "leaves": 29968,
+      "rebuild": true,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 9,
+      "step": 2,
+      "leaves": 29968,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 10,
+      "step": 3,
+      "leaves": 29968,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 11,
+      "step": 3,
+      "leaves": 29968,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 12,
+      "step": 4,
+      "leaves": 29968,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 13,
+      "step": 4,
+      "leaves": 30073,
+      "rebuild": true,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 14,
+      "step": 4,
+      "leaves": 30073,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 15,
+      "step": 5,
+      "leaves": 30073,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 16,
+      "step": 5,
+      "leaves": 30136,
+      "rebuild": true,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 17,
+      "step": 5,
+      "leaves": 30136,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 18,
+      "step": 6,
+      "leaves": 30136,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 19,
+      "step": 6,
+      "leaves": 30108,
+      "rebuild": true,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 20,
+      "step": 6,
+      "leaves": 30108,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 21,
+      "step": 7,
+      "leaves": 30108,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 22,
+      "step": 7,
+      "leaves": 29933,
+      "rebuild": true,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 23,
+      "step": 7,
+      "leaves": 29933,
+      "rebuild": false,
+      "predicted": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    }
+  ],
+  "maximum_relative_l2": {
+    "density": 0.0,
+    "newtonian": 0.0,
+    "qumond": 0.0,
+    "phantom": 0.0,
+    "force": 0.0
+  },
+  "peak_residual": [
+    9.543362794375124e-10,
+    9.543362794375124e-10
+  ],
+  "predictor_iterations": [
+    0,
+    0
+  ],
+  "total_iterations": [
+    339,
+    339
+  ],
+  "regrid_iterations": [
+    103,
+    103
+  ]
+}

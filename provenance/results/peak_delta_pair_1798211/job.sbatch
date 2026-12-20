@@ -1,0 +1,88 @@
+#!/bin/bash
+#SBATCH --job-name=rar-delta-pair
+#SBATCH --partition=normal
+#SBATCH --ntasks=4
+#SBATCH --cpus-per-task=1
+#SBATCH --mem-per-cpu=4G
+#SBATCH --time=00:15:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_delta_pair_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_delta_pair_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+show(){ git -C "$repo" show "$rev:$1"; }
+cmp "$0" <(show provenance/tools/peak_delta_pair.sbatch)
+root=$2
+[[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_delta_pair_[a-zA-Z0-9]{8}$ ]]
+cd "$root"
+test "$(realpath .)" = "$root"
+grep -Fxq "$rev" revision.txt
+mkdir claimed
+echo "$SLURM_JOB_ID" >jobid.txt
+trap 'echo "$LINENO" >FAILED' ERR
+cp "$0" job.sbatch
+sha256sum --strict --status -c staged.sha256
+free=$(df -B1 --output=avail .|tail -1)
+test "$free" -gt 8589934592
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_DYNAMIC=FALSE
+export I_MPI_FABRICS=shm:ofi I_MPI_OFI_PROVIDER=tcp I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+unset PYTHONPATH PYTHONOPTIMIZE
+for key in ${!RAR_@};do unset "$key";done
+build=$base/builds/peak_delta_build_1798137
+ref=$base/runs/qumond_mpi_stellar_1763138
+(cd "$build";grep -Fxq DELTA_BUILD_VERIFIED COMPLETE
+ grep -Fxq 3f207cf5ac1b9de13d1678d0b584fa9b4088bb31 revision.txt
+ sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+cmp "$build/qumond_composite_runtime.f90" <(show patch/lagRamses/qumond_composite_runtime.f90)
+cp "$build/ramses_final3d" .
+show provenance/tools/peak_delta_pair.py >task.py
+(cd "$ref";grep -Fxq RAR_QUMOND_MPI_STELLAR_VERIFIED COMPLETE
+ sha256sum --strict --status -c artifacts.sha256
+ sha256sum ic{3,4,5}/* ranks_4/ssp/*) >fixture.sha256
+echo '305fff303be25db65c6ee500b0acdf4165353a2e42a1c7b56168d642022e50b9  fixture.sha256' |sha256sum --strict --status -c -
+ln -s "$ref"/ic{3,4,5} "$ref"/ranks_4/ssp .
+echo "Paired adaptive MPI transport check. Gas cooling and heating, no particles, stars, metals, sinks, RT or dust. No dump or backup. 8 GiB diagnostic budget. Available bytes $free" >policy.txt
+for case in control candidate;do
+    echo "eed9abaeb479eec3e9ac511a96e9b3fc92983fe7adbc55599933f0c2416fa3f1  $case/effective.nml" |sha256sum --strict --status -c -
+    echo "$root/$case/effective.nml nstepmax=8 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9" >>policy.txt
+done
+sha256sum job.sbatch revision.txt ramses_final3d task.py staged.sha256 fixture.sha256 policy.txt {control,candidate}/effective.nml "$build/artifacts.sha256" >inputs.sha256
+export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
+
+export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.02 RAR_GLOBAL_INVENTORY=1
+export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_SECANT_GUESS=1 RAR_QUMOND_MPI_FFT=1
+export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_GRAVITY_KICKS=1 RAR_COOLING_COMMIT_LEDGER=1
+
+export RAR_COOLING_FRW_INTEGRAL=1
+for case in control candidate;do
+    cd "$root/$case"
+    export RAR_QUMOND_REGRID_GUESS=1
+    if [[ $case == candidate ]];then export RAR_QUMOND_REGRID_SECANT=1;fi
+    srun --mpi=pmi2 --kill-on-bad-exit=1 --cpu-bind=cores --distribution=block:block --output=rank_%t.log --error=rank_%t.log ../ramses_final3d effective.nml </dev/null >launcher.log 2>&1
+    grep -q 'Run completed' rank_0.log
+    if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=' rank_*.log;then exit 1;fi
+    shopt -s nullglob
+    files=(output_* backup_*)
+    test "${#files[@]}" = 0
+    cd "$root"
+done
+ln -s /gpfs/kjhan/RAR_QUMOND/runs/peak_delta_pair_WVjaSYou stellar
+(cd stellar;grep -Fxq 1798158 jobid.txt;sha256sum --strict --status -c inputs.sha256
+ cmp ramses_final3d "$root/ramses_final3d"
+ sha256sum {control,candidate}/{rank_*.log,*_leaf.tsv}) >stellar.sha256
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
+grep -Fxq STELLAR_GUARD_VERIFIED progress.txt
+grep -Fxq DELTA_PAIR_VERIFIED progress.txt
+sha256sum --strict --status -c inputs.sha256
+(cd "$ref";sha256sum --strict --status -c "$root/fixture.sha256")
+sha256sum {control,candidate}/{rank_*.log,*.tsv} >fields.sha256
+sha256sum revision.txt inputs.sha256 fixture.sha256 fields.sha256 policy.txt job.sbatch task.py stellar.sha256 stellar_guard.json comparison.json progress.txt >artifacts.sha256
+echo DELTA_PAIR_VERIFIED >COMPLETE
