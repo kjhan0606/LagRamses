@@ -1,0 +1,1 @@
+Archived static forces only. No observed speeds or snapshots. Disk budget 64 MiB.

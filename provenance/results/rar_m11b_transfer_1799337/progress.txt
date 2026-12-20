@@ -1,0 +1,13 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+FACE_TESTS_PASSED
+256 base
+256 fixed_minus
+256 fixed_plus
+384 base
+384 fixed_minus
+384 fixed_plus
+512 base
+512 fixed_minus
+512 fixed_plus
+M11B_TRANSFER_VERIFIED
