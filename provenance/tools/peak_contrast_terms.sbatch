@@ -166,7 +166,9 @@ unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 /home/kjhan/miniconda3/bin/python -sB "$analysis.py" "$site" "$mode" >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 sources.txt revision.txt job.sbatch summary.json >artifacts.sha256
-if [[ $analysis == peak_mass_history ]];then
+if [[ $analysis == peak_shell_contraction ]];then
+    echo "SHELL_CONTRACTION_MEASURED $site $mode" >COMPLETE
+elif [[ $analysis == peak_mass_history ]];then
     echo "MASS_HISTORY_VERIFIED $site $mode" >COMPLETE
 else
     echo "CONTRAST_TERMS_VERIFIED $site $mode" >COMPLETE
