@@ -2491,3 +2491,21 @@ volume moments were sensitive to derivative order. Use these values
 as initial conditions for interpreting later growth. A fixed sphere
 can exchange gas with its surroundings and cannot measure a torque
 from the difference between two epochs alone.
+
+## Angular momentum between z = 98.25 and 84.47
+
+[1794099](results/peak_spin_budget_1794099/) found that the difference
+between QUMOND and ΛCDM increased at l_PP in all three tapered spheres.
+At radius 40 cells the magnitude rose from 0.00780 to 0.01020 kpc km/s.
+The transport term projects onto the vector change with coefficient
+0.980, the gravity term with 0.098. The residual norm is 8.1% of
+the change. These coefficients describe the two endpoint estimates
+and allow cancellations. The ΛCDM gas dominates the measured moment.
+
+The much smaller QUMOND minus Newtonian baryon response has a
+relative residual of 79–124% at l_PP. At [q_PP](results/peak_spin_budget_1794101/)
+the corresponding residual is 6.9–7.4% at the larger two radii.
+The difference between sites precludes a general torque interpretation.
+Job 1794113 will compare q_PP with ΛCDM after job 1790654 succeeds.
+All three analyses read existing data with one CPU and 10 GiB each.
+They write compact summaries without snapshots or backups.
