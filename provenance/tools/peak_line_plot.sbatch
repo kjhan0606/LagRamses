@@ -36,9 +36,13 @@ grep -Fxq db5ce64fa88cd72fb0025dc2a4c269d0a1c13b6f parent_revision.txt
 grep -E '  (spectra.npz|summary.json|revision.txt)$' parent.sha256 | sed 's/  /  parent_/' >subset.sha256
 test "$(wc -l <subset.sha256)" = 3
 sha256sum --strict --status -c subset.sha256
-ln -s parent_spectra.npz spectra.npz
-ln -s parent_summary.json summary.json
-sha256sum *.py parent* job.sbatch revision.txt policy.txt subset.sha256 >inputs.sha256
+ln -s parent_spectra.npz centre.npz
+root=$base/peak_gas_los_1794280
+(cd "$root";sha256sum --strict --status -c artifacts.sha256;grep -Fxq 'GAS_LOS_VERIFIED l_PP qnl' COMPLETE
+grep -Fxq 6bb9f6f3224426bc234044eb957e29f54356ced6 revision.txt)
+ln -s "$root/spectra.npz" spectra.npz
+ln -s "$root/summary.json" summary.json
+sha256sum *.py spectra.npz summary.json parent* job.sbatch revision.txt policy.txt subset.sha256 >inputs.sha256
 /home/kjhan/miniconda3/bin/python -sB peak_line_plot.py >report.txt
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt policy.txt inputs.sha256 report.txt profiles.pdf preview.png >artifacts.sha256
