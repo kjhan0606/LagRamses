@@ -145,3 +145,25 @@ Step 240 is an overlap for the force and clock comparison.
 Downstream consumers must distinguish the split step-320 file
 00004 from the single-segment file 00003. Do not present the
 intermediate snapshot to the existing step-320 consumers.
+
+### Verified dependencies at 23:59 KST on 20 December
+
+Both jobs use df8c15ba and preflight 1796602. They were staged under
+a user hold and released after checking both inputs and extending
+the pending fallback dependency. Slurm confirmed the following.
+
+* 1789313 continued to run without intervention.
+* 1796620 waits on afternotok:1789313. The script independently
+  requires a unique TIMEOUT record for 1789313, with no new dump
+  or backup and matching inputs, before starting the simulation.
+* 1796621 waits on afterok:1796620 and requires the verified
+  step-240 manifest and checkpoint. Both new stages disable requeue.
+* 1796032 keeps its original afternotok:1789313 and now also requires
+  afternotok:1796620. Thus it cannot repeat the old trajectory while
+  the first split stage runs or after that stage succeeds. Its own
+  timeout guard remains in force.
+
+No new segment was running or verified at this check. No existing
+consumer has been redirected. If 1796621 succeeds, downstream
+validation must first verify its actual directory, overlap, and
+output number before submission.
