@@ -1,0 +1,51 @@
+--- before.f90
++++ after.f90
+@@ -1969,6 +1969,8 @@
+   integer,intent(in)::ilevel,stage
+   integer::i,j,c,n,bad,worst
+   real(dp)::totals(5),state(5),e,low,deficit,h(3)
++  real(16)::wide(5)
++  wide=0.0_16
+   totals=0d0; n=0; bad=0; low=huge(1d0); deficit=0d0; worst=0
+   do i=1,active(ilevel)%ngrid
+      do j=1,twotondim
+@@ -1990,6 +1992,7 @@
+         e=state(5)-0.5d0*sum(state(2:4)**2)/state(1)
+         if(.not.ieee_is_finite(e))error stop "nonfinite eint"
+         totals=totals+state
++        if(stage==0.or.stage==3)wide=wide+real(state,16)
+         n=n+1
+         if(e<low)then
+            low=e; worst=c
+@@ -2001,6 +2004,10 @@
+   enddo
+   write(*,'(A,7(1X,I0),2(1X,ES25.16E3))') 'PEAK_EINT_STAGE',myid,nstep_coarse,ilevel,stage,n,bad,worst,low,deficit
+   write(*,'(A,3(1X,I0),5(1X,ES25.16E3))') 'PEAK_TOTAL',myid,nstep_coarse,stage,totals
++  if(stage==0.or.stage==3)then
++     if(digits(wide(1))<113)error stop 'binary128 required'
++     write(*,'(A,3(1X,I0),5(1X,ES45.35E3))') 'WIDE_TOTAL',myid,nstep_coarse,stage,wide
++  endif
+ end subroutine peak_eint_stage
+ 
+ ! Diagnostic only. In this fixed-grid build set_uold applies one half kick,
+@@ -2015,6 +2022,8 @@
+   integer,intent(in)::ilevel
+   integer::i,j,c
+   real(dp)::h(3),impulse(3),work,total(4)
++  real(16)::wide(4)
++  wide=0.0_16
+   if(ilevel/=8.or.levelmin/=8.or.nlevelmax/=9.or.ndim/=3.or.nener/=0.or.nvar/=18)error stop 'wrong mesh'
+   if(pressure_fix.or.eeos_poly_coeff>0d0.or..not.poisson)error stop 'wrong source'
+   total=0d0
+@@ -2029,8 +2038,11 @@
+         unew(c,2:4)=unew(c,2:4)+impulse
+         total(1:3)=total(1:3)+impulse
+         total(4)=total(4)+work
++        wide(1:3)=wide(1:3)+real(impulse,16)
++        wide(4)=wide(4)+real(work,16)
+      enddo
+   enddo
+   if(.not.all(ieee_is_finite(total)))error stop 'invalid work sum'
+   write(*,'(A,2(1X,I0),4(1X,ES25.16E3))') 'PEAK_WORK',myid,nstep_coarse,total
++  write(*,'(A,2(1X,I0),4(1X,ES45.35E3))') 'WIDE_WORK',myid,nstep_coarse,wide
+ end subroutine peak_work_kick

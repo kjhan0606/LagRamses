@@ -1,0 +1,2 @@
+compiler.txt whitespace=-blank-at-eof
+wide.patch whitespace=-blank-at-eol
