@@ -1040,3 +1040,57 @@ individual spectral windows. For each galaxy it shows mean accuracy
 with the correct pair supplied. The last row gives the combined
 upper bound. The endpoints are the two noise prescriptions, not
 confidence intervals.
+
+## What the H I line shape adds at fixed nuisance parameters
+
+[Grammar 1796327](results/rar_p2_lines_1796327/comparison.csv)
+uses the finer mesh. A fixed permutation selects 512 admissible
+pairs per galaxy and stellar assumption from the previous experiment.
+Both statistics use exactly those pairs and the same spectral
+windows. Six odd weights supplement the first moment. Each subtracts
+Gaussian weights at opposite velocities with dispersion 15 km/s
+and centres from 15 to 115 km/s in steps of 20 km/s. The response
+integrates the emission in channel bins and applies Hanning smoothing.
+The spectral covariance propagates the weights jointly, including
+their correlations with the first moment.
+
+For each subpixel the response to a velocity difference is the
+secant between the two model velocities. This gives the exact
+difference for the tabulated profiles. The same response maps a
+constant, a linear term and optionally a quadratic in intrinsic
+streaming speed versus radius into the observables. We project out
+these columns after whitening. This uses knowledge of both input
+velocity fields. It does not refit nonlinear rotation curves to data.
+Omitting the innermost measured annulus leaves light from the centre
+in the beam. The [checks](results/rar_p2_lines_1796327/checks.csv)
+give a maximum first-moment truncation error below 8e-10 km/s.
+The statistic with the extra weights has at least the separation
+of the first moment in all matched comparisons with all annuli.
+The target velocity data remain unopened.
+
+[Grammar 1796340](results/rar_p2_linesfig_1796340/joint.csv)
+recomputed the moments from the saved pairs before applying the
+same joint bound to each statistic. The ranges span both stellar
+assumptions and both noise prescriptions.
+
+| Statistic | Smooth terms removed through | Annuli | Conditional upper bound |
+|---|---|---|---:|
+| First moment | Linear | All | 53.77–55.79% |
+| First moment and line shape | Linear | All | 93.56–99.48% |
+| First moment and line shape | Linear | Omit first | 73.03–89.22% |
+| First moment and line shape | Quadratic | All | 88.65–97.37% |
+| First moment and line shape | Quadratic | Omit first | 62.92–78.74% |
+
+![Conditional comparison for the same pairs](results/rar_p2_linesfig_1796340/seven.png)
+
+The [figure](results/rar_p2_linesfig_1796340/seven.pdf) shows why
+velocity compression matters. A high ceiling does not establish
+achievable classification accuracy. The extra weights respond to
+unresolved velocity gradients, including those in the central beam.
+With Hanning correlations, a quadratic removed and the innermost
+annulus omitted, the bound falls to 62.92–67.14%. Dropping the
+largest remaining contributor within each scenario further reduces
+it to 58.39–62.57%. The result calls for a blind injection and
+recovery test that fits the nuisance parameters without supplying
+the correct model pair. No observed preference or detection of
+localized structure follows from this calculation.
