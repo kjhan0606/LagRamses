@@ -1,0 +1,4 @@
+mode,parents,invalid_parents,invalid_children,target_invalid,min_target_ratio,target_mean_ratio,max_abs_energy_change,target_energy_change,limited_parents,target_theta
+conserved,125,94,358,5,-50.81951777689496,-11.874162354932018,3.970209673204284e-15,0.0,,
+limited,125,0,0,0,0.3815795457985479,0.9968568939563123,5.169301860349177e-15,0.0,94,0.015625
+primitive,125,0,0,0,0.9999999999999911,1.0000000000000027,7.999604309803505,7.999604309803505,,

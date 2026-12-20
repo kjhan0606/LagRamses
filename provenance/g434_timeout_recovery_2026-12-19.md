@@ -1051,3 +1051,89 @@ The observed diagonal gradients motivate a resolution test of expanding
 gas in the zoom. The experiment neither proves convergence of the zoom
 nor justifies changing its energy or selecting a solver by positivity
 alone.
+
+## Refining the saved gas state at a fixed physical location
+
+We next used the actual checkpoint from Group 434 at step 276.
+The calculation reads the 18 gas fields and three gravity components
+from the saved level-12 mesh around cell (1920, 2036, 1914). It
+checks the six neighbouring cells and the target against the
+earlier replay. The linked interpolation routine with interpol_var
+and interpol_type both zero must copy every parent state exactly
+to all eight children. We repeated this constant interpolation
+to subdivide the stencil by factors of 2, 4 and 8 in each direction.
+Only factor 2 is within the current zoom's level cap of 13.
+The higher factors use local arrays in the test driver.
+
+Each experiment covers 0.085 in code time with as many updates as
+the linear subdivision factor. Every update discards two layers of
+cells on each face. At the end the volume matches the original
+single cell. We test transport alone and transport with the initial
+gravitational field held fixed. The latter includes the force predictor
+and the two momentum kicks with the original and transported densities.
+We do not update the gravitational field, run cooling, change the
+mesh during the integration or impose boundary values.
+
+[Grammar 1795390](results/g434_children_1795390/transport.csv)
+reproduced the step 276 internal energy and density changes for
+all four methods before subdivision. The table shows changes in
+the volume mean of thermal energy density, in percent of its
+initial value, with the stored field. A positive value means an
+increase. These are changes from the checkpoint, not errors against
+the analytic flow above.
+
+| Method | Original cell | 2³ cells | 4³ cells | 8³ cells |
+| --- | ---: | ---: | ---: | ---: |
+| HLLC, monotonized central | −26.71 | +5.62 | +5.62 | +5.60 |
+| HLLC, minmod | −20.57 | +5.62 | +5.63 | +5.62 |
+| LLF, minmod | −21.91 | +13.73 | +13.68 | +13.56 |
+| LLF, sound speed limit | +9.20 | +13.73 | +13.68 | +13.56 |
+
+Each method with minmod also changes sign when gravity is off.
+Thermal energy averaged over the 8³ cells differs from the value
+inferred after averaging conserved variables by less than 0.08%
+of the initial thermal energy. We verified this difference against
+the density-weighted kinetic energy of motions relative to the
+mean flow. For mass, each momentum component and total energy, we
+checked the change against the integrated flux across the parent
+boundary plus the kicks. All normalized residuals were below 2 × 10⁻¹⁶.
+
+Constant interpolation inserts no new information inside the parent.
+Its sharp jumps at the original faces remain as the mesh becomes
+finer. The agreement of the finer mean values within a solver family
+does not establish physical convergence. With HLLC and minmod the
+largest internal energy density reaches 1.11 times the
+initial value with 2³ cells and 1.44 times with 8³ cells. The
+difference between HLLC and LLF persists at the finest spacing.
+
+## Checking the interpolation before evolving the children
+
+The original test job 1795401 stopped at link time because the
+driver and refine_utils.o both defined the child limiter. The
+replacement [1795408](results/g434_children_1795408/refinement.csv)
+uses the existing object. It also reproduces the full constant
+interpolation table from 1795390 byte for byte.
+
+We tested all 125 parents in the central 5³ cube using six face
+neighbours from the surrounding 7³ cube. Conservative minmod
+interpolation alone gives nonpositive internal energy in 358 of
+1000 children. These come from 94 distinct parents, including five
+invalid children in the target oct. The existing QUMOND child
+limiter reduces the momentum and energy slopes in those 94 parents.
+It preserves child densities and passive variables. All children then
+have positive internal energy. The largest change in total energy
+averaged over an oct is below 6 × 10⁻¹⁵ of the corresponding initial
+thermal energy. The target requires a limiter coefficient of 1/64.
+Its least energetic child has 38.16% of the parent's original
+internal energy density. In contrast, minmod interpolation of
+primitive variables produces positive states but adds total energy
+equal to 8.00 times the initial thermal energy at the target.
+
+[Two local updates](results/g434_children_1795408/limited.csv) with
+the limited conservative interpolation stay positive in all eight
+test cases. With the stored force, the mean target thermal energy
+increases by 5.92% with HLLC and minmod, and 13.34% with LLF and
+minmod. This confirms that the choice of flux matters even with
+conservative positive child states. The production settings were
+unchanged. This local exercise does not test coarse-fine boundaries
+or the cost of refining a large volume.
