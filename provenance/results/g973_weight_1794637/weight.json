@@ -1,0 +1,170 @@
+{
+  "q": {
+    "velocity_rms_all": 0.1430460791034584,
+    "velocity_rms_outside_band": 2.6987427579089317e-05,
+    "velocity_rms_predicted_in_band": 0.14310594949993977,
+    "velocity_rms_error_in_band": 8.379804728418746e-05,
+    "velocity_fractional_error": 0.0005855664811770996,
+    "convergence_rms_predicted_in_band": 0.03598104319232351,
+    "convergence_rms_error_in_band": 0.0002466533975963208,
+    "convergence_fractional_error": 0.006855093007668656,
+    "trace_convergence_in_band_measured": -0.07698698310783736,
+    "trace_convergence_in_band_predicted": -0.07700316587174513,
+    "shells": [
+      {
+        "bounds": [
+          1,
+          2
+        ],
+        "predicted_div_rms": 0.035980759730508294,
+        "measured_div_rms": 0.03596573240175165,
+        "fraction_of_predicted_div_power": 0.9999842438865859,
+        "velocity_diff_rms": 6.95702044326104e-05
+      },
+      {
+        "bounds": [
+          2,
+          4
+        ],
+        "predicted_div_rms": 0.00014273197280275396,
+        "measured_div_rms": 0.00014981125406816098,
+        "fraction_of_predicted_div_power": 1.573602496201606e-05,
+        "velocity_diff_rms": 3.303564759002991e-05
+      },
+      {
+        "bounds": [
+          4,
+          8
+        ],
+        "predicted_div_rms": 4.678004107329636e-06,
+        "measured_div_rms": 2.638083960559672e-05,
+        "fraction_of_predicted_div_power": 1.6903385507878106e-08,
+        "velocity_diff_rms": 1.989902971116564e-05
+      },
+      {
+        "bounds": [
+          8,
+          16
+        ],
+        "predicted_div_rms": 1.701817539236942e-06,
+        "measured_div_rms": 3.917948577470958e-05,
+        "fraction_of_predicted_div_power": 2.2370644136813054e-09,
+        "velocity_diff_rms": 1.4439186057566228e-05
+      },
+      {
+        "bounds": [
+          16,
+          32
+        ],
+        "predicted_div_rms": 9.864746078890863e-07,
+        "measured_div_rms": 6.433576526311908e-05,
+        "fraction_of_predicted_div_power": 7.516649861334003e-10,
+        "velocity_diff_rms": 1.1664054397928354e-05
+      },
+      {
+        "bounds": [
+          32,
+          48
+        ],
+        "predicted_div_rms": 4.262875224458169e-07,
+        "measured_div_rms": 0.00011995139095780989,
+        "fraction_of_predicted_div_power": 1.4036464789905898e-10,
+        "velocity_diff_rms": 1.2090187179263174e-05
+      },
+      {
+        "bounds": [
+          48,
+          64
+        ],
+        "predicted_div_rms": 2.695378659595884e-07,
+        "measured_div_rms": 0.00019827509247104531,
+        "fraction_of_predicted_div_power": 5.611669301050578e-11,
+        "velocity_diff_rms": 1.4284995753471923e-05
+      }
+    ]
+  },
+  "l": {
+    "velocity_rms_all": 32.06463372283017,
+    "velocity_rms_outside_band": 0.9302767654938903,
+    "velocity_rms_predicted_in_band": 32.0619869429706,
+    "velocity_rms_error_in_band": 0.043041435573833865,
+    "velocity_fractional_error": 0.0013424444233725338,
+    "convergence_rms_predicted_in_band": 35.64452612205438,
+    "convergence_rms_error_in_band": 0.49613505510694883,
+    "convergence_fractional_error": 0.013918969027897236,
+    "trace_convergence_in_band_measured": 10.11675678777023,
+    "trace_convergence_in_band_predicted": 10.180152015858015,
+    "shells": [
+      {
+        "bounds": [
+          1,
+          2
+        ],
+        "predicted_div_rms": 7.682808535479968,
+        "measured_div_rms": 7.680191188839878,
+        "fraction_of_predicted_div_power": 0.04645733891671144,
+        "velocity_diff_rms": 0.010150752000207078
+      },
+      {
+        "bounds": [
+          2,
+          4
+        ],
+        "predicted_div_rms": 9.911086773487122,
+        "measured_div_rms": 9.90916820534188,
+        "fraction_of_predicted_div_power": 0.07731377272327208,
+        "velocity_diff_rms": 0.005585511901261046
+      },
+      {
+        "bounds": [
+          4,
+          8
+        ],
+        "predicted_div_rms": 12.296856459374137,
+        "measured_div_rms": 12.294663953404433,
+        "fraction_of_predicted_div_power": 0.11901522348538097,
+        "velocity_diff_rms": 0.004136380702028614
+      },
+      {
+        "bounds": [
+          8,
+          16
+        ],
+        "predicted_div_rms": 15.031357773245592,
+        "measured_div_rms": 15.028276421280555,
+        "fraction_of_predicted_div_power": 0.17783233589476544,
+        "velocity_diff_rms": 0.0034122581381665065
+      },
+      {
+        "bounds": [
+          16,
+          32
+        ],
+        "predicted_div_rms": 17.846578284104528,
+        "measured_div_rms": 17.82287443394722,
+        "fraction_of_predicted_div_power": 0.2506826240257657,
+        "velocity_diff_rms": 0.006153747768348547
+      },
+      {
+        "bounds": [
+          32,
+          48
+        ],
+        "predicted_div_rms": 15.187309475898955,
+        "measured_div_rms": 15.059632828019732,
+        "fraction_of_predicted_div_power": 0.18154153149949348,
+        "velocity_diff_rms": 0.017131474279129474
+      },
+      {
+        "bounds": [
+          48,
+          64
+        ],
+        "predicted_div_rms": 13.673621816629941,
+        "measured_div_rms": 13.279916026650188,
+        "fraction_of_predicted_div_power": 0.14715717345461116,
+        "velocity_diff_rms": 0.03685404039452296
+      }
+    ]
+  }
+}

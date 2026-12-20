@@ -208,3 +208,78 @@ and 0.999825 for each vector divergence. This tests the sign and
 registration of resolved long waves. The coarse output includes
 restriction and multilevel field solves, so the unigrid error bound
 does not apply here.
+
+### Group 973 is underdense in the baryon-only initial conditions
+
+The [baryon-only run](results/g973_pair_q_1794492/) took 6 min 24 s
+and the [ΛCDM run](results/g973_pair_l_1794493/) took 11 min 6 s.
+All four noise digests match between the two runs and the periodic
+control. Both logs report the expected power and velocity factors.
+The two initial conditions have the same origin and the same
+refinement tags at each level. In the baryon-only branch the gas-only
+writer uses the single-fluid path. It wrote gas density and three
+velocity components, with no CDM displacement or velocity files.
+The passive field in these raw files copies the mask. It must not
+be interpreted as an initial metallicity.
+
+[Grammar 1794517](results/g973_audit_1794517/grids.json) found
+14,863,032 marked level-12 cells. All 4,050,944 children of the 989
+traced cells lie in that mask. Both periodic gas contrasts average
+to zero within the output rounding bound. Across all levels the minimum
+density in units of the mean was 0.999599 for the baryon-only gas and
+0.505687 for ΛCDM. In the trace, the [centred rms](results/g973_audit_1794517/locations.json)
+of the ΛCDM contrast grew by a factor 1.01932243 relative to 1794390.
+The gas velocity rms grew by 1.03413448. These changes agree with
+the calibration on the uniform mesh.
+
+[Grammar 1794547](results/g973_ranks_1794547/ranks.json) moved the same
+989-cell aperture to every integer translation of the periodic 256³
+grid. A direct average at three translations checked the orientation
+of the FFT correlation. The velocity diagnostic uses a centred
+difference in comoving coordinates. Positive convergence means inflow.
+
+| Model | Mean gas contrast | Density percentile | Mean −∇·v (km s⁻¹ per h⁻¹ Mpc) | Convergence percentile |
+|---|---:|---:|---:|---:|
+| ΛCDM | +0.013142 | 68.49 | +9.6425 | 68.83 |
+| Baryons for QUMOND | −0.00035087 | 1.13 | −0.07698 | 1.13 |
+
+The level-12 means of the contrast agree with the level-8 aperture
+values to within 2 × 10⁻¹⁰. Overlapping translations share most of
+their cells. The ranks describe this volume and do not yield independent
+trials or a probability of forming a galaxy. The two ranks in the
+baryon-only model probe nearly the same large-scale fluctuation.
+Group 973 samples an initial gas deficit there. Keep it as a technical
+control. For a paired galaxy search, check the two gas fields at the
+target before allocating time to evolution and report the selection
+rule, including any bias from conditioning on both models.
+
+### The large-scale gas flow and the weak short waves
+
+[The signed comparison](results/g973_audit_1794517/bands.json)
+finds a correlation of at least 0.99924 for the baryon-only gas
+contrast in each of the seven shells. The velocity divergence behaves
+differently. Its correlation drops from 0.99999995 in the first shell
+to 0.179 for 4 ≤ kL/(2π) < 8 and 0.00133 for 48 ≤ kL/(2π) < 64.
+The last shell has 5.41 × 10⁵ times the predicted divergence power.
+This discrepancy precludes a claim of accurate short-wave velocities.
+
+[Grammar 1794637](results/g973_weight_1794637/weight.json) reconstructed
+each velocity component from the signed gas transfer and computed
+the rms of the difference relative to the predicted rms. We checked
+the total velocity variance by adding the Fourier power inside the
+band to the real-space variance outside it. Here the divergence uses
+the Fourier derivative, restricted to 1 ≤ kL/(2π) < 64.
+
+| Model | Predicted velocity rms (km/s) | Velocity difference rms (km/s) | Relative velocity error | Relative divergence error |
+|---|---:|---:|---:|---:|
+| ΛCDM | 32.0620 | 0.04304 | 0.134% | 1.392% |
+| Baryons for QUMOND | 0.143106 | 0.0000838 | 0.0586% | 0.686% |
+
+The first shell alone contributes 99.9984% of the predicted divergence
+power for the baryon-only seed in this band. The measured mean convergence
+in the trace is −0.076987 versus −0.077003 predicted, in km s⁻¹ per
+h⁻¹ Mpc. The independent transfer prediction thus reproduces the outflow.
+The result depends heavily on the few longest waves in this small box.
+It cannot establish the abundance of QUMOND galaxies. Resolving the
+weak modes would require a comparison against a uniform calculation
+at the same box size and a test of the multilevel solver.

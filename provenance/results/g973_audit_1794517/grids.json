@@ -1,0 +1,126 @@
+[
+  {
+    "level": 8,
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "size_xyz": [
+      256,
+      256,
+      256
+    ],
+    "marked": 4446,
+    "q": {
+      "min_density_ratio": 0.999598924361635,
+      "max_density_ratio": 1.0003897595743183,
+      "zero_mode": {
+        "cells": 16777216,
+        "mean_delta": 7.649111971938646e-16,
+        "half_step_bound": 5.850120297203832e-12,
+        "tolerance": 6.8501202972038315e-12,
+        "consistent_with_zero": true
+      }
+    },
+    "l": {
+      "min_density_ratio": 0.6756449341773987,
+      "max_density_ratio": 1.3229875266551971,
+      "zero_mode": {
+        "cells": 16777216,
+        "mean_delta": 6.183555119223909e-13,
+        "half_step_bound": 2.1087446054179244e-09,
+        "tolerance": 2.1097446054179243e-09,
+        "consistent_with_zero": true
+      }
+    }
+  },
+  {
+    "level": 9,
+    "offset": [
+      222,
+      216,
+      220
+    ],
+    "size_xyz": [
+      68,
+      76,
+      72
+    ],
+    "marked": 31795,
+    "q": {
+      "min_density_ratio": 0.9996022279956378,
+      "max_density_ratio": 0.9997583701915573
+    },
+    "l": {
+      "min_density_ratio": 0.6938699185848236,
+      "max_density_ratio": 1.3224313855171204
+    }
+  },
+  {
+    "level": 10,
+    "offset": [
+      460,
+      450,
+      456
+    ],
+    "size_xyz": [
+      104,
+      118,
+      112
+    ],
+    "marked": 239498,
+    "q": {
+      "min_density_ratio": 0.9996063978178427,
+      "max_density_ratio": 0.9997300058603287
+    },
+    "l": {
+      "min_density_ratio": 0.6113888323307037,
+      "max_density_ratio": 1.3697059750556946
+    }
+  },
+  {
+    "level": 11,
+    "offset": [
+      938,
+      916,
+      928
+    ],
+    "size_xyz": [
+      172,
+      202,
+      192
+    ],
+    "marked": 1857879,
+    "q": {
+      "min_density_ratio": 0.9996095987735316,
+      "max_density_ratio": 0.999715654499596
+    },
+    "l": {
+      "min_density_ratio": 0.5619515478610992,
+      "max_density_ratio": 1.4229003489017487
+    }
+  },
+  {
+    "level": 12,
+    "offset": [
+      1894,
+      1848,
+      1872
+    ],
+    "size_xyz": [
+      308,
+      372,
+      350
+    ],
+    "marked": 14863032,
+    "q": {
+      "min_density_ratio": 0.9996116213442292,
+      "max_density_ratio": 0.9997090580873191
+    },
+    "l": {
+      "min_density_ratio": 0.5056868195533752,
+      "max_density_ratio": 1.476055234670639
+    }
+  }
+]

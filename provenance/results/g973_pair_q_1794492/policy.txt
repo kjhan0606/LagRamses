@@ -1,0 +1,1 @@
+G973 q common As, z99 L8-12 IC only. Estimate <=8 GiB including private noise copies, budget 16 GiB. No evolution, snapshots or backups. free_bytes=135757977092096 config=/gpfs/kjhan/RAR_QUMOND/initial_conditions/g973_pair_q_1794492/work/music.conf
