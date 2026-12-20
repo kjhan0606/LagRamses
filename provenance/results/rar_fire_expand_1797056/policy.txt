@@ -1,0 +1,1 @@
+FIRE-2 public z=0 gas and stellar velocity analysis. One derived 20 kpc aperture. No target spectra, observed velocity maps, new snapshots or backups. 1 GiB budget.

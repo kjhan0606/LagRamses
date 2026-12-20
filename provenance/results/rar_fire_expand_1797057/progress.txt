@@ -1,0 +1,7 @@
+m11b star 37213 ['Acceleration', 'Coordinates', 'Masses', 'Metallicity', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'Potential', 'StellarFormationTime', 'Velocities']
+m11b star {'count': 33634, 'mass_Msun': np.float64(49484365.79458571)}
+m11b gas 22336883 ['Acceleration', 'Coordinates', 'Density', 'ElectronAbundance', 'InternalEnergy', 'Masses', 'Metallicity', 'NeutralHydrogenAbundance', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'PhotonEnergy', 'Potential', 'SmoothingLength', 'StarFormationRate', 'Velocities']
+m11b gas {'count': 379455, 'mass_Msun': np.float64(801512354.1238512)}
+m11b dm 22374200 ['Acceleration', 'Coordinates', 'Masses', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'Potential', 'Velocities']
+m11b dm {'count': 1526278, 'mass_Msun': np.float64(15909948440.535286)}
+NATIVE_APERTURES_VERIFIED
