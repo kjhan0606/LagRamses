@@ -253,3 +253,65 @@ At 03:27 KST Slurm reported 1790730 running. The original ΛCDM job
 1790736 was pending on afterok:1790730. The replay waited on
 afternotok:1790730. The two new consumers waited on afterok:1797577
 and afterok:1797593, respectively. No replay was running.
+
+## Bounded continuation from step 320 to z ≃ 49
+
+At 04:13 KST on 21 December, 1789313 and 1790730 had reached steps
+232 and 259. Their last reported intervals took 1,335 and 1,302 s.
+The l_PP and q_PP allocations had about 3.3 and 19 hours left.
+At 1,300 s per update a continuous 302-update run including the
+overlap would take about 109 hours before other overheads. The
+original z ≃ 49 jobs request 40 hours and use output 00003 as the
+step-320 restart. A successful split recovery at l_PP would put
+step 240 in that file and step 320 in output 00004.
+
+The [alternative runner](tools/peak_z49_leg.sbatch) uses at most
+81 updates per allocation, about 29.3 hours at the same rate.
+Each leg includes an overlap. We compare the restored clock, the gas
+inventory and the acceleration norm across that overlap. The rate
+is an estimate and can change as the mesh evolves. No assumption
+about a speedup from remapping enters the schedule.
+
+[Grammar 1797878](results/peak_z49_plan_1797878/summary.json) ran
+the [preflight](tools/peak_z49_plan.sbatch) at fd1f22a1. The revised
+validator reproduced the two step-160 summaries for 1789254 and
+1790641, including their hashes. It read both real snapshots and
+checked the expansion factors of 153 updates in each case against
+the uniform calculation. It tested 20 schedules and rejected 80
+invalid inputs. The 320–621 boundaries use the reference clock.
+No step-320 snapshot was available for this test.
+
+| Interval | Final scale factor | First dump at step 320 is 00003 | First dump at step 320 is 00004 |
+|---|---:|---|---|
+| 320–400 | 0.01519421272347606 | 00003 → 00004 | 00004 → 00005 |
+| 400–480 | 0.01671340772891731 | 00004 → 00005 | 00005 → 00006 |
+| 480–560 | 0.01847235636963006 | 00005 → 00006 | 00006 → 00007 |
+| 560–621 | 0.02000715729523397 | 00006 → 00007 | 00007 → 00008 |
+
+The original l_PP run and the full retry use 00003. Only the split
+recovery 1796621 uses 00004. Both q_PP paths use 00003. Apply the
+[route checks](tools/peak_z49_leg.py) to the actual producer before
+launch. Never use a different target as a substitute for a missing
+checkpoint. Never run the continuous and segmented paths together.
+
+Each proposed interval uses 16 ranks with 20 GiB per rank, a 42-hour
+cap and the original MPI and physics settings. Across the four legs
+per site, noutput = 1, aout = 1.1, tout = 1e100 and fbackup = 10⁹.
+The foutput period equals the stopping checkpoint step. The single
+periodic output per leg is a restart for the next leg or the final
+comparison. At 12–16 GiB per dump, this amounts to 48–64 GiB per
+site or 96–128 GiB for both, excluding logs. The read-only preflight
+did not launch the legs or produce any new snapshots.
+
+For a verified recovery, use the pinned runner at fd1f22a1 with its
+full revision, site, step-320 producer ID, requested stopping step,
+immediate predecessor ID and receipt 1797878, in that order.
+For the first leg the immediate predecessor is the step-320 producer.
+Stage an isolated directory named peak_z49_leg_JOBID in the RAR_QUMOND
+runs directory. The file route.txt stores the last five arguments.
+Copy the matching PRODUCER_STOP.nml from the preflight as effective.nml.
+The runner verifies the staged manifest approved.sha256, site.txt,
+revision.txt and AUDITED. Audit the actual path, available space and
+output policy for each job. The old comparison scripts assume the
+continuous output numbering. Match the final pair using its verified
+producer, step 621 and measured scale factor before analysis.

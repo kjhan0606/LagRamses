@@ -1,0 +1,206 @@
+{
+  "real_replays": 2,
+  "rejected": 80,
+  "schedules": [
+    {
+      "site": "l_PP",
+      "producer": 1789313,
+      "start": 320,
+      "stop": 400,
+      "restart": 3,
+      "output": 4,
+      "epoch": 0.01519421272347606,
+      "deck": "1789313_400.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1789313,
+      "start": 400,
+      "stop": 480,
+      "restart": 4,
+      "output": 5,
+      "epoch": 0.01671340772891731,
+      "deck": "1789313_480.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1789313,
+      "start": 480,
+      "stop": 560,
+      "restart": 5,
+      "output": 6,
+      "epoch": 0.01847235636963006,
+      "deck": "1789313_560.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1789313,
+      "start": 560,
+      "stop": 621,
+      "restart": 6,
+      "output": 7,
+      "epoch": 0.02000715729523397,
+      "deck": "1789313_621.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1796032,
+      "start": 320,
+      "stop": 400,
+      "restart": 3,
+      "output": 4,
+      "epoch": 0.01519421272347606,
+      "deck": "1796032_400.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1796032,
+      "start": 400,
+      "stop": 480,
+      "restart": 4,
+      "output": 5,
+      "epoch": 0.01671340772891731,
+      "deck": "1796032_480.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1796032,
+      "start": 480,
+      "stop": 560,
+      "restart": 5,
+      "output": 6,
+      "epoch": 0.01847235636963006,
+      "deck": "1796032_560.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1796032,
+      "start": 560,
+      "stop": 621,
+      "restart": 6,
+      "output": 7,
+      "epoch": 0.02000715729523397,
+      "deck": "1796032_621.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1796621,
+      "start": 320,
+      "stop": 400,
+      "restart": 4,
+      "output": 5,
+      "epoch": 0.01519421272347606,
+      "deck": "1796621_400.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1796621,
+      "start": 400,
+      "stop": 480,
+      "restart": 5,
+      "output": 6,
+      "epoch": 0.01671340772891731,
+      "deck": "1796621_480.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1796621,
+      "start": 480,
+      "stop": 560,
+      "restart": 6,
+      "output": 7,
+      "epoch": 0.01847235636963006,
+      "deck": "1796621_560.nml"
+    },
+    {
+      "site": "l_PP",
+      "producer": 1796621,
+      "start": 560,
+      "stop": 621,
+      "restart": 7,
+      "output": 8,
+      "epoch": 0.02000715729523397,
+      "deck": "1796621_621.nml"
+    },
+    {
+      "site": "q_PP",
+      "producer": 1790730,
+      "start": 320,
+      "stop": 400,
+      "restart": 3,
+      "output": 4,
+      "epoch": 0.01519421272347606,
+      "deck": "1790730_400.nml"
+    },
+    {
+      "site": "q_PP",
+      "producer": 1790730,
+      "start": 400,
+      "stop": 480,
+      "restart": 4,
+      "output": 5,
+      "epoch": 0.01671340772891731,
+      "deck": "1790730_480.nml"
+    },
+    {
+      "site": "q_PP",
+      "producer": 1790730,
+      "start": 480,
+      "stop": 560,
+      "restart": 5,
+      "output": 6,
+      "epoch": 0.01847235636963006,
+      "deck": "1790730_560.nml"
+    },
+    {
+      "site": "q_PP",
+      "producer": 1790730,
+      "start": 560,
+      "stop": 621,
+      "restart": 6,
+      "output": 7,
+      "epoch": 0.02000715729523397,
+      "deck": "1790730_621.nml"
+    },
+    {
+      "site": "q_PP",
+      "producer": 1797577,
+      "start": 320,
+      "stop": 400,
+      "restart": 3,
+      "output": 4,
+      "epoch": 0.01519421272347606,
+      "deck": "1797577_400.nml"
+    },
+    {
+      "site": "q_PP",
+      "producer": 1797577,
+      "start": 400,
+      "stop": 480,
+      "restart": 4,
+      "output": 5,
+      "epoch": 0.01671340772891731,
+      "deck": "1797577_480.nml"
+    },
+    {
+      "site": "q_PP",
+      "producer": 1797577,
+      "start": 480,
+      "stop": 560,
+      "restart": 5,
+      "output": 6,
+      "epoch": 0.01847235636963006,
+      "deck": "1797577_560.nml"
+    },
+    {
+      "site": "q_PP",
+      "producer": 1797577,
+      "start": 560,
+      "stop": 621,
+      "restart": 6,
+      "output": 7,
+      "epoch": 0.02000715729523397,
+      "deck": "1797577_621.nml"
+    }
+  ]
+}
