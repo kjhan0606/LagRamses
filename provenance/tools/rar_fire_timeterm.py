@@ -33,7 +33,9 @@ def rms(y):
 
 mom = read("moments")
 lookup = {(int(t["j"]),key(t)):t for t in mom}
-assert len(lookup)==len(mom)==162
+expected = {(j,(t,b,H,r)) for j in (600,599,598) for t in ("all","neutral_proxy")
+            for b in (1.,1.5,2.) for H in (3.,6.,10.) for r in np.arange(7.25,10.,.5)}
+assert set(lookup)==expected and len(lookup)==len(mom)
 balance = read("budget")
 result,summary = [],[]
 for row in balance:
