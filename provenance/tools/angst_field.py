@@ -54,7 +54,7 @@ def solve(sources,n,dx,unit,planes=None):
     return samples
 
 
-def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=True, planes=None):
+def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=True, planes=None, field_solver=solve):
     hashes = {r['file']:r['sha256'] for r in read_csv(meta/'s4g_inputs.csv')}
     stars = {r['object']:r for r in read_csv(meta/'s4g_geometry.csv')}
     profiles = read_csv(Path('profiles.csv'))
@@ -144,7 +144,7 @@ def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=T
             m *= ml/.5
             print(name,mode,ml,shift,m.sum(),gm.sum(),max(abs(gx)),max(abs(gy)),flush=True)
             layers = [] if planes is not None else None
-            bar,q = solve([(gx,gy,gm,.1),(x,y,m,.2)],ncell,dx,unit,layers)
+            bar,q = field_solver([(gx,gy,gm,.1),(x,y,m,.2)],ncell,dx,unit,layers)
             if planes is not None:
                 planes[f'{iso}_{thickness}_{name}_{ml}_{shift}'] = np.stack(layers)
             mass,r200,c = halo_parameters(m.sum(),0.,0.)
