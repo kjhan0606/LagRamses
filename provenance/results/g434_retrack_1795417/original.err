@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_sonic_98w2xlzz/track.py", line 69, in <module>
+    main()
+    ~~~~^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_sonic_98w2xlzz/track.py", line 47, in main
+    assert begins.shape==(4,5)
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError

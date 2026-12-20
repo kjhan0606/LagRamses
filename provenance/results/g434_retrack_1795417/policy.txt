@@ -1,0 +1,1 @@
+Read logs for sonic. Allow 1 GiB. No evolution, dump or backup.
