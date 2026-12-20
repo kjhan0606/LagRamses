@@ -1,4 +1,4 @@
-"""Compare time coverage and thermal alerts with the minmod reference."""
+"""Compare time coverage and thermal alerts with the same-limiter reference."""
 import json
 from pathlib import Path
 import re
@@ -16,7 +16,9 @@ def intervals(log,n):
     return rows
 
 
-ref = json.loads(Path('reference.json').read_text())['minmod']
+limiter = sys.argv[2] if len(sys.argv) == 3 else "minmod"
+assert limiter in ("moncen", "minmod") and Path(sys.argv[1]).parent.name == limiter
+ref = json.loads(Path('reference.json').read_text())[limiter]
 assert ref['levels']
 logs = [Path(f'trial/rank_{i}.log').read_text() for i in range(8)]
 trial = measure('\n'.join(logs),18)
@@ -33,7 +35,7 @@ elif reached:
     status = 'no_recorded_alert_over_reference_span'
 else:
     status = 'incomplete_time_coverage'
-print(json.dumps(dict(status=status,first_dt_ratio=first_ratio,ref_dt=[d for _,d in old],
+print(json.dumps(dict(status=status,limiter=limiter,first_dt_ratio=first_ratio,ref_dt=[d for _,d in old],
                       trial_dt=[d for _,d in new],covers_reference=reached,reference=ref,trial=trial,
                       scope='Whole-run alerts, no claim of matching epochs for individual alerts.'),
                  indent=2,allow_nan=False))
