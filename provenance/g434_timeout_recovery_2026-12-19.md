@@ -143,3 +143,36 @@ hours. The single aout of 1.1 and tout of 1e100 are unreachable.
 Both foutput and fbackup are 1e9. No snapshots or backups are due.
 The allowance for logs and executable is 4 GiB, with 132 TiB free at
 staging.
+
+## Measuring the cost of the native pressure correction
+
+The minmod run at Courant factor 0.4 produced 243 negative leaf
+visits in eight steps. Grammar 1792392 repeats this run using
+a4d50079. It enables pressure_fix with beta_fix = 0, so the native
+dual energy method can replace total energy only if the thermal
+energy inferred by subtraction is negative. The test does not change
+the runs in the production queue.
+
+We first require the linker to reproduce the executable from
+1767659 byte for byte. We then add a [passive wrapper](tools/g434_dual.f90)
+around set_uold. After this routine returns, unew includes the source
+terms and uold includes the pressure correction. We measure both
+states on owned leaves before the final gravity kick. The wrapper
+checks density, momentum and the passive fields for equality. The
+mask selects cells where field 18 exceeds half the gas density,
+regardless of level. It traces the selected material and does not
+establish membership of a future galaxy.
+
+The [analysis](tools/g434_dual.py) checks the volume of the leaves at
+every step, counts cells with nonpositive thermal energy and sums
+both signed and absolute corrections in code units. The sum of
+absolute corrections relative to the last thermal energy measures
+their scale. It is not a conserved physical energy across epochs.
+The usual diagnostic after the gravity kick runs separately.
+
+The eight MPI ranks use 32 GiB each for at most two hours.
+The effective file is
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_dual_EsRQsrTO/trial/effective.nml`.
+One unreachable output at a = 1.1, tout = 1e100 and intervals of
+1e9 for foutput and fbackup imply no snapshots or backups.
+The log and executable allowance is 4 GiB with 137 TiB free.
