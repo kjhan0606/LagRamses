@@ -372,3 +372,59 @@ later stage of the update. We cannot attribute their difference to
 five specific cells. The uncorrected short-step trial remains the
 basis for the matched comparison. This control alone cannot bound
 the effect of pressure correction over the full zoom.
+
+## Recompute the force at the density epoch
+
+The [fixed-source calculation](tools/g434_resolve.py) reads the gas
+and particle masses at the same expansion factor. It does not use the
+stored acceleration arrays, whose time within a gravity update may
+differ between integrators. We sum leaf masses on a periodic 256³ mesh
+and deposit CDM by cloud in cell when present. For the 128³ calculation
+we average the density over each group of eight cells before solving.
+Both solves subtract the box mean. In unit-box coordinates we use
+the Poisson factor 1.5 Ωₘ a and multiply by the snapshot length unit
+divided by the squared time unit to obtain accelerations in m s⁻².
+Each source uses its own Ωₘ. The [periodic solver](tools/qumond_remap_fft.py)
+computes the Newtonian gradient, evaluates the simple QUMOND function
+on faces with a₀ = 1.2 × 10⁻¹⁰ m s⁻² and zero external field, then
+solves a second Poisson equation. We change the sign of the gradients
+to obtain the acceleration.
+
+[Grammar 1792903](results/g434_resolve_1792903/fields.json) read only
+the QUMOND snapshot at step 195, z = 65.5823. The earlier thermal table
+provided a regional gas mass cross-check. Its failed ΛCDM control was
+excluded. The analytic plane wave, homogeneous source, Newtonian limit,
+periodic particle assignment and equal-gas cancellation checks passed.
+The zoom mask contains 15,116 parent cells. The comparison uses the
+1,625 coarse cells whose eight children all lie inside the mask.
+We average the finer vectors over those children. Each common cell
+spans 4.3468 physical kpc and receives equal weight.
+
+| Acceleration on the same QUMOND gas | Fine RMS (m s⁻²) | RMS after subtracting the vector mean (m s⁻²) | RMS of coarse minus fine / fine RMS |
+|---|---:|---:|---:|
+| Newtonian gas | 2.1751 × 10⁻¹³ | 1.4333 × 10⁻¹³ | 0.431% |
+| QUMOND gas | 5.2268 × 10⁻¹² | 3.3980 × 10⁻¹² | 0.682% |
+| QUMOND minus Newtonian gas | 5.0098 × 10⁻¹² | 3.2554 × 10⁻¹² | 0.693% |
+
+The ratio of the two RMS amplitudes is about 24. The Newtonian gas
+calculation omits CDM. The mesh test probes the sensitivity of a
+smoothed force estimate to the resolution of the source and the
+operator. It cannot validate the native AMR forces, the time evolution
+or the RAR of a formed galaxy.
+
+Grammar 1792915 depends on successful completion of 1792605 and checks
+the thermal decision from 1792588. Both force jobs use f97ea580,
+two CPUs, 16 GiB of RAM and a 45-minute limit with no new snapshots.
+For a successful pair, let L and Q denote gas from the ΛCDM and
+QUMOND snapshots and D the CDM from ΛCDM. The comparison resolves
+the vector difference into two terms at each location.
+
+- `fixed_gas` equals g_Q(L) − g_N(L + D). Both predictions use L.
+  The prescription changes gravity and removes CDM.
+- `changed_gas` equals g_Q(Q) − g_Q(L). This term includes differences
+  in the ICs, background expansion, numerical settings and gas history.
+- `endpoint_difference` equals g_Q(Q) − g_N(L + D). We check the
+  vector sum before taking any RMS. The amplitudes need not add.
+
+This decomposition depends on the choice of L as the fixed distribution.
+It does not isolate a causal change of gravity during galaxy formation.
