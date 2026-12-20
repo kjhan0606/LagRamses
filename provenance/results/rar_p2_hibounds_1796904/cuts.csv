@@ -1,0 +1,9 @@
+prior,fit,calibration,cut,max_per_assignment,max_any_assignment
+constant_sfr_broad,two,fixed,3.364138930935397,0.046875,0.046875
+constant_sfr_broad,two,simultaneous,3.364138930935397,0.046875,0.046875
+constant_sfr_broad,three,fixed,2.5705095116027508,0.046875,0.05078125
+constant_sfr_broad,three,simultaneous,2.601692468576516,0.046875,0.046875
+broad_formed_mass,two,fixed,3.0454831470899535,0.046875,0.048828125
+broad_formed_mass,two,simultaneous,3.065828851376196,0.04296875,0.046875
+broad_formed_mass,three,fixed,2.2775469859215036,0.046875,0.048828125
+broad_formed_mass,three,simultaneous,2.294749324380689,0.044921875,0.046875
