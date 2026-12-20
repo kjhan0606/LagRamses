@@ -19,7 +19,8 @@ site=$2
 mode=$3
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_contrast_terms.sbatch")
 analysis=${4:-peak_contrast_terms}
-[[ $analysis == peak_contrast_terms || $analysis == peak_mass_history || $analysis == peak_shell_contraction || $analysis == peak_zoom_dirichlet ]]
+[[ $analysis == peak_contrast_terms || $analysis == peak_mass_history || $analysis == peak_shell_contraction || $analysis == peak_zoom_dirichlet || $analysis == peak_gas_translation ]]
+if [[ $analysis == peak_gas_translation ]];then [[ $mode == early ]];fi
 out=$base/analysis/${analysis}_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
 trap 'touch FAILED' ERR
@@ -124,8 +125,14 @@ for dir in "$start" "$site/l" "$nfields";do
     (cd "$dir";grep '  ic14/ic_deltab$' inputs.sha256|sha256sum --strict --status -c -)
     sha256sum "$dir/ic14/ic_deltab" >>inputs.sha256
 done
-if [[ $analysis == peak_shell_contraction ]];then
+if [[ $analysis == peak_shell_contraction || $analysis == peak_gas_translation ]];then
     [[ $mode == early || $mode == late || $mode == 320 ]]
+    if [[ $analysis == peak_gas_translation ]];then
+        git -C "$repo" show "$rev:provenance/tools/peak_gas_translation.py" >peak_gas_translation.py
+        if [[ $site == l_PP ]];then id=1790883;else id=1790887;fi
+        git -C "$repo" show "$rev:provenance/results/peak_mass_history_$id/summary.json" >mass.json
+        sha256sum mass.json >>inputs.sha256
+    fi
     for name in peak_shell_contraction peak_radial_velocity ramses_snapshot_units;do
         git -C "$repo" show "$rev:provenance/tools/$name.py" >"$name.py"
     done
@@ -173,6 +180,8 @@ sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 sources.txt revision.txt job.sbatch summary.json >artifacts.sha256
 if [[ $analysis == peak_shell_contraction ]];then
     echo "SHELL_CONTRACTION_MEASURED $site $mode" >COMPLETE
+elif [[ $analysis == peak_gas_translation ]];then
+    echo "GAS_TRANSLATION_MEASURED $site $mode" >COMPLETE
 elif [[ $analysis == peak_mass_history ]];then
     echo "MASS_HISTORY_VERIFIED $site $mode" >COMPLETE
 elif [[ $analysis == peak_zoom_dirichlet ]];then

@@ -18,7 +18,7 @@ assert outer < 16
 norm = np.linalg.norm
 
 
-def read(model, root=".", centre=(8224,8224,8224), *, field="ic_deltab"):
+def read(model, root=".", centre=(8224,8224,8224), *, field="ic_deltab", padding=0):
     assert field in ("ic_deltab", "ic_velbx", "ic_velby", "ic_velbz")
     path = Path(root, model, "ic14", field)
     with path.open("rb") as f:
@@ -32,11 +32,13 @@ def read(model, root=".", centre=(8224,8224,8224), *, field="ic_deltab"):
     centre = np.asarray(centre)
     assert centre.shape==(3,) and np.issubdtype(centre.dtype,np.integer)
     start = centre-offset.round().astype(int)
-    assert np.all(start>=64) and np.all(start+64 <= [nx,ny,nz])
+    assert isinstance(padding, int) and padding >= 0
+    radius = 64 + padding
+    assert np.all(start>=radius) and np.all(start+radius <= [nx,ny,nz])
     planes = np.memmap(path, mode="r", dtype="<f4", offset=56, shape=(nz, nx*ny+2))
     assert np.all(planes[:, [0,-1]].view("<i4") == nx*ny*4)
     grid = planes[:,1:-1].reshape(nz,ny,nx).transpose(2,1,0)
-    return grid[tuple(slice(i-64,i+64) for i in start)].copy()
+    return grid[tuple(slice(i-radius,i+radius) for i in start)].copy()
 
 
 def weights(order):

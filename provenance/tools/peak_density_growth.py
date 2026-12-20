@@ -9,9 +9,10 @@ from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from peak_seed_force_audit import read
 
 
-def snapshot(label, number, step, level=14, root=None, centre=(8224,8224,8224), *, velocity=False):
+def snapshot(label, number, step, level=14, root=None, centre=(8224,8224,8224), *, velocity=False, padding=0):
     assert level in (13,14)
-    width = 2**(level-7)
+    assert isinstance(padding, int) and padding >= 0
+    width = 2**(level-7) + 2*padding
     # Centre is a mesh vertex in L14 coordinates, even for an L13 read.
     centre = np.asarray(centre)
     assert centre.shape==(3,) and np.issubdtype(centre.dtype,np.integer)
