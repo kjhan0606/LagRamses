@@ -1,0 +1,1 @@
+q_PP LCDM L14 zoom /gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_lsegment_1790654/effective.nml nstepmax=160 noutput=1 aout=0.011699877790578905 tout=1e100 foutput=fbackup=1e9. One 16-22 GiB dump, no backups, budget=42949672960 free=140073160933376

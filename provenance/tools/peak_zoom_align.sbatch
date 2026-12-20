@@ -27,16 +27,16 @@ echo "Read existing $site zooms for both epochs. No simulation, snapshots or bac
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 case "$site" in
-    l_PP) id=1793614 ;;
-    q_PP) id=1793615 ;;
+    l_PP) id=1793614 input_rev=79856165d75d895a4913544671d8bb8f11fd0373 ;;
+    q_PP) id=$3 input_rev=$rev; [[ $id =~ ^[0-9]+$ ]] ;;
     *) exit 2 ;;
 esac
 prior=$base/analysis/peak_gas_impulse_$id
 (cd "$prior"
  grep -Fxq "GAS_IMPULSE_VERIFIED $site qnl" COMPLETE
  cmp job.sbatch <(show tools/peak_gas_impulse.sbatch)
- grep -Fxq 79856165d75d895a4913544671d8bb8f11fd0373 revision.txt
- cmp peak_gas_impulse.py <(git -C "$repo" show 79856165d75d895a4913544671d8bb8f11fd0373:provenance/tools/peak_gas_impulse.py)
+ grep -Fxq "$input_rev" revision.txt
+ cmp peak_gas_impulse.py <(git -C "$repo" show "$input_rev:provenance/tools/peak_gas_impulse.py")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 if [[ $site == l_PP ]];then
     cmp "$prior/artifacts.sha256" <(show results/peak_gas_impulse_1793614/artifacts.sha256)

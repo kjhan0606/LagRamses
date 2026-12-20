@@ -118,9 +118,14 @@ def integrate(x, y, dt, unit, weights):
 
 
 def project(data, mask, basis):
+    # The 40-cell sphere has 268096 samples. Rounding of three independent
+    # bulk projections can otherwise exceed the local velocity tolerance.
+    if np.finfo(np.longdouble).nmant <= np.finfo(float).nmant:
+        raise RuntimeError("Need extended precision for the projection sums")
+    basis = basis.astype(np.longdouble)
     def subtract(v):
-        a = v[:,mask]
-        return a - (a@basis)@basis.T
+        a = v[:,mask].astype(np.longdouble)
+        return (a - (a@basis)@basis.T).astype(float)
     d = {k: subtract(v) for k,v in data.items()}
     change, final = d["change"], d["end"]
     rms = lambda a: np.sqrt(np.sum(a*a)/a.shape[1])
