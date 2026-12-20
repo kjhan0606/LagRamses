@@ -1,0 +1,1 @@
+Test the FIRE Core radial momentum budget. No observed rotation, new simulation, snapshots or backups. 1 GiB budget.
