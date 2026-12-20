@@ -1,0 +1,4 @@
+analytic shell controls passed
+insufficient fixed m11i [7.75, 8.25, 9.75]
+HALO_BOUNDS_VERIFIED
+POPULATION_VERIFIED
