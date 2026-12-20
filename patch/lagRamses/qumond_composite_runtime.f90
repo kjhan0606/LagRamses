@@ -24,6 +24,7 @@ module qumond_composite_runtime
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
   real(dp),allocatable :: saved_gas(:)
   ! Optional initial guess only. This leaf-ordered difference is never checkpointed.
+  real(dp),allocatable :: regrid_guess(:,:)
   real(dp),allocatable :: earlier_delta(:,:)
   real(dp) :: delta_end(2)=0d0,delta_dt(2)=0d0
   public :: qumond_guess_difference
@@ -321,6 +322,15 @@ contains
           if(myid==1)write(*,'(A,I0,2(1X,I0))') 'RAR_QUMOND_QUADRATIC_GUESS_V1 ',nstep_coarse,merge(1,0,used)
        endif
        if(myid==1)write(*,'(A,I0,3(1X,ES24.16E3))') 'RAR_QUMOND_SECANT_GUESS_V1 ',nstep_coarse,t,guess_ratio
+    endif
+    if(allocated(regrid_guess))then
+       if(.not.present(regridded))call fail('unexpected regrid guess')
+       if(.not.regridded.or.any(qh_valid(:,levelmin:nlevelmax)))call fail('regrid guess outside fresh mesh')
+       pn=regrid_guess(mesh%cell,1);pq=regrid_guess(mesh%cell,2)
+       deallocate(regrid_guess)
+       if(.not.all(ieee_is_finite(pn)).or..not.all(ieee_is_finite(pq)))call fail('nonfinite regrid guess')
+       have_q_guess=.true.
+       if(myid==1)write(*,*) 'RAR_QUMOND_REGRID_GUESS_V1',nstep_coarse,t
     endif
     call qumond_fixed_epoch_fields(mesh,density,pn,pq,have_q_guess,phantom, &
          fourpi,a0,external,iterations,residual,balance,partition)
@@ -701,6 +711,62 @@ contains
     enddo
   end subroutine regrid_gas_inventory
 
+  ! Initial vectors for a single solve, never a time level. The old active
+  ! cell addresses alone are unsafe because refine_fine can recycle octs.
+  ! Copy only spatially identical octs (including previously restricted
+  ! parents). Prolong other octs from the new, synchronized parent level.
+  subroutine prepare_regrid_guess()
+    integer :: lev,j,grid,k,d,cell,parent,lo,hi
+    real(dp) :: slope(2,ndim),selected
+    logical :: enabled,matched
+    enabled=qumond_pic_switch('RAR_QUMOND_REGRID_GUESS')
+    selected=composite_global_sum(partition,merge(1d0,0d0,enabled))
+    if(selected==0d0)return
+    if(selected/=real(ncpu,dp))call fail('inconsistent regrid guess across ranks')
+    if(allocated(regrid_guess))call fail('unused regrid guess')
+    if(.not.all(qh_valid(:,levelmin:nlevelmax)).or.any(qh_time(:,levelmin:nlevelmax)/=t)) &
+         call fail('regrid guess requires current potentials')
+    allocate(regrid_guess(size(phi),2))
+    regrid_guess=0d0
+    do lev=levelmin,nlevelmax
+       if(numbtot(1,lev)==0)exit
+       do j=1,active(lev)%ngrid
+          grid=active(lev)%igrid(j)
+          matched=grid<=size(qh_grid_level)
+          if(matched)matched=qh_grid_level(grid)==lev
+          if(matched)matched=all(qh_xg(grid,:)==xg(grid,:))
+          if(matched)then
+             do k=1,twotondim
+                cell=ICELL_OF(grid,k)
+                regrid_guess(cell,:)=qh_current(cell,:)
+             enddo
+          else if(lev>levelmin)then
+             parent=father(grid)
+             if(parent<=0.or.parent>size(phi))call fail('invalid regrid parent')
+             slope=0d0
+             do d=1,ndim
+                lo=nbor(grid,2*d-1);hi=nbor(grid,2*d)
+                if(min(lo,hi)<=0.or.max(lo,hi)>size(phi))cycle
+                ! A child centre lies one quarter parent width off centre.
+                slope(:,d)=0.125d0*(regrid_guess(hi,:)-regrid_guess(lo,:))
+             enddo
+             do k=1,twotondim
+                cell=ICELL_OF(grid,k)
+                regrid_guess(cell,:)=regrid_guess(parent,:)
+                do d=1,ndim
+                   regrid_guess(cell,:)=regrid_guess(cell,:)+merge(1d0,-1d0,btest(k-1,d-1))*slope(:,d)
+                enddo
+             enddo
+          endif
+       enddo
+       if(qh_mpi.and.lev<nlevelmax)then
+          do k=1,2
+             call make_virtual_fine_dp(regrid_guess(1,k),lev)
+          enddo
+       endif
+    enddo
+  end subroutine prepare_regrid_guess
+
   subroutine qumond_regrid_endpoint()
     real(dp),allocatable :: bh_velocity(:,:)
     logical :: marked
@@ -769,8 +835,9 @@ contains
     endif
     previous_leaves=global_leaves()
     if(export_remap)call export_regrid_gas('before',qh_composite_mesh,before_cells)
-    ! Cell addresses may be reused. Never use an old potential as a guess on
-    ! the new topology and do not change the epoch or apply another kick.
+    ! Keep the optional Krylov seed separate from both gravity time levels.
+    ! Do not advance the epoch or apply a second kick on a change of mesh.
+    call prepare_regrid_guess()
     call qumond_discard_cell_history()
     deallocate(saved_phi,saved_force,saved_rho,saved_gas)
     published_epoch=-1
