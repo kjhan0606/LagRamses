@@ -1,0 +1,97 @@
+{
+  "run": "m12r_res7100",
+  "header": {
+    "NumPart_Total": [
+      55906137,
+      60327928,
+      6226512,
+      0,
+      4446657,
+      0
+    ],
+    "BoxSize": 116960.0,
+    "Time": 0.9999999999999996,
+    "Redshift": 4.440892098500626e-16,
+    "HubbleParam": 0.68,
+    "NumFilesPerSnapshot": 4
+  },
+  "center": [
+    91306.9140625,
+    95634.1328125,
+    91086.28125
+  ],
+  "r200m_kpc": 321.0,
+  "M200m": 1102958535291.6223,
+  "Mstar90": 16934900456.254522,
+  "expected_Mstar90": 17000000000.0,
+  "expected_M200m": 1100000000000.0,
+  "stellar_offset_kpc": 0.0050134677196569145,
+  "min_coarse_kpc": 1395.5542723816775,
+  "n_dm": 25665031,
+  "dm_first_kpc": 0.02177992390511506,
+  "short_axis": [
+    0.9681665828910562,
+    -0.1302733189547602,
+    0.2137342512129648
+  ],
+  "stellar_axes": [
+    0.5080508723948174,
+    0.9513417536964943,
+    1.0
+  ],
+  "received": 2323644416,
+  "files": [
+    {
+      "file": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12r_res7100/output/snapdir_600/snapshot_600.0.hdf5",
+      "size": 1492956735,
+      "etag": "\"5b237cbb-58fcb63f\"",
+      "counts": [
+        12742719,
+        13998683,
+        1330743,
+        0,
+        1057307,
+        0
+      ]
+    },
+    {
+      "file": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12r_res7100/output/snapdir_600/snapshot_600.1.hdf5",
+      "size": 1639479808,
+      "etag": "\"5b237cff-61b87a00\"",
+      "counts": [
+        13778708,
+        15489959,
+        1774544,
+        0,
+        1127278,
+        0
+      ]
+    },
+    {
+      "file": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12r_res7100/output/snapdir_600/snapshot_600.2.hdf5",
+      "size": 1719012526,
+      "etag": "\"5b237d41-66760cae\"",
+      "counts": [
+        14884450,
+        15334402,
+        1636101,
+        0,
+        1099614,
+        0
+      ]
+    },
+    {
+      "file": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12r_res7100/output/snapdir_600/snapshot_600.3.hdf5",
+      "size": 1701319289,
+      "etag": "\"5b237d7d-65681279\"",
+      "counts": [
+        14500260,
+        15504884,
+        1485124,
+        0,
+        1162458,
+        0
+      ]
+    }
+  ]
+}
