@@ -1,0 +1,14 @@
+PASS quadratic initial guess and secant fallback
+PASS weak contrast and direct compatibility guard    8.545E-10
+PASS weak contrast and direct compatibility guard    8.545E-10
+PASS weak contrast and direct compatibility guard    8.969E-10
+PASS weak contrast and direct compatibility guard    8.969E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
+PASS quadratic initial guess and secant fallback
+PASS weak contrast and direct compatibility guard    8.545E-10
+PASS weak contrast and direct compatibility guard    8.545E-10
+PASS weak contrast and direct compatibility guard    8.969E-10
+PASS weak contrast and direct compatibility guard    8.969E-10
+PASS three-level frozen publication
+PASS fixed-epoch QUMOND interface regression
