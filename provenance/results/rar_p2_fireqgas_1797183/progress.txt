@@ -1,0 +1,17 @@
+0 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.0.hdf5
+0 star 168989
+0 gas 137701
+0 dm 1744081
+1 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.1.hdf5
+1 star 323290
+1 gas 281581
+1 dm 3566555
+2 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.2.hdf5
+2 star 502079
+2 gas 396572
+2 dm 5052455
+3 https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m11q_res880/output/snapdir_600/snapshot_600.3.hdf5
+3 star 663610
+3 gas 547414
+3 dm 6871398
+FIRE_Q_APERTURE_VERIFIED

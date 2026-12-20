@@ -1,0 +1,27 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+mesh 256 64.0
+256 full
+256 neutral
+256 same_mass
+256 same_shape
+256 half_missing
+256 neutral_hi_star
+256 neutral_lo_star
+mesh 384 96.0
+384 full
+384 neutral
+384 same_mass
+384 same_shape
+384 half_missing
+384 neutral_hi_star
+384 neutral_lo_star
+mesh 512 64.0
+512 full
+512 neutral
+512 same_mass
+512 same_shape
+512 half_missing
+512 neutral_hi_star
+512 neutral_lo_star
+NEUTRAL_PROXY_VERIFIED

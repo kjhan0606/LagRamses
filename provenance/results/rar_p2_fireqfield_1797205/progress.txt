@@ -1,0 +1,8 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+grid 512 64
+grid 256 64
+grid 384 96
+eligible 20 pairs 0
+regular views [0, 0]
+FIRE_Q_COMPARISON_VERIFIED
