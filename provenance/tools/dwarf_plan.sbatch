@@ -17,7 +17,8 @@ rev=$1
 n=$2
 case "$n" in
   256) id=1779022 ;;
-  512) id=1779023 ;;
+  512) id=${3:-1779023}; regions_id=${4:-1774175}; aperture_id=${5:-1774176}
+       [[ $id =~ ^[0-9]+$ && $regions_id =~ ^[0-9]+$ && $aperture_id =~ ^[0-9]+$ ]] ;;
   *) exit 1 ;;
 esac
 screen=$base/analysis/dwarf_zoom_screen_$id
@@ -37,8 +38,8 @@ if [[ $n == 256 ]];then
     cmp "$screen/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/dwarf_zoom_screen_1779022/artifacts.sha256")
     ln -s "$base/initial_conditions/g973_tf9_1794390/g973" cache
 else
-    test "$(realpath "$screen/regions")" = "$base/analysis/dwarf_zoom_regions_1774175/products"
-    test "$(realpath "$screen/aperture")" = "$base/analysis/dwarf_aperture_1774176/products"
+    test "$(realpath "$screen/regions")" = "$base/analysis/dwarf_zoom_regions_$regions_id/products"
+    test "$(realpath "$screen/aperture")" = "$base/analysis/dwarf_aperture_$aperture_id/products"
 fi
 for name in regions aperture; do
     root=$(dirname "$(realpath "$screen/$name")")
