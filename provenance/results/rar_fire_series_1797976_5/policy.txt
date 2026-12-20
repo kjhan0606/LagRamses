@@ -1,0 +1,1 @@
+Read pinned public gas energies and momenta from snapshots 598 to 600. No observed rotation, new simulation, snapshots or backups. 1 GiB budget.
