@@ -1,0 +1,6 @@
+target shape, channels (3, 14, 30) 103
+fields 69 usable empty pixel counts 82041
+minimum margin 0.5 fixed 21 either 23
+minimum margin 1.0 fixed 14 either 16
+minimum margin 1.5 fixed 10 either 12
+minimum margin 2.0 fixed 9 either 10
