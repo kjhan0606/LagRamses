@@ -1,0 +1,177 @@
+"""Eulerian peculiar velocity changes on fixed comoving L14 cells."""
+import json
+from pathlib import Path
+import sys
+
+import h5py
+import numpy as np
+from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
+from ramses_snapshot_units import physical_units, M_PER_KPC
+
+EPOCHS = (.01007596192292711, .011699877790578905)
+WIDTH = 84  # two stencil layers outside the sphere of radius 40 cells
+DX = 2.**-14
+
+
+def core(x):
+    return x[..., 2:-2, 2:-2, 2:-2]
+
+
+def grad(x, axis, order, dx):
+    y = np.moveaxis(x, axis, 0)
+    def diff(j):
+        return y[2+j:len(y)-2+j, 2:-2, 2:-2] - y[2-j:len(y)-2-j, 2:-2, 2:-2]
+    assert order in (2, 4)
+    derivative = diff(1)/2 if order == 2 else (8*diff(1)-diff(2))/12
+    return np.moveaxis(derivative/dx, 0, axis)
+
+
+def hydro(rho, v, pressure, order, dx):
+    adv = np.array([-sum(core(v[j])*grad(u, j, order, dx) for j in range(3)) for u in v])
+    p = np.array([-grad(pressure, j, order, dx)/core(rho) for j in range(3)])
+    return adv, p
+
+
+def read(name, centre, index):
+    branch = name[0]
+    number = 2 if index == 1 and (branch == "q" or Path(name, "output_00002").is_dir()) else 1
+    sub = Path(name, f"output_{number:05d}")
+    path = sub/f"data_{number:05d}.h5"
+    info = dict(tuple(t.strip() for t in line.split("=")) for line in
+                (sub/f"info_{number:05d}.txt").read_text().splitlines() if line.count("=") == 1)
+    cfg = dict(tuple(t.strip().lower() for t in line.split("!")[0].split("=")) for line in
+               Path(name, "effective.nml").read_text().splitlines() if line.split("!")[0].count("=") == 1)
+    assert cfg["use_mond"] == (".true." if branch == "q" else ".false.")
+    gamma = float(cfg["gamma"].replace("d", "e"))
+    np.testing.assert_allclose(gamma, 5/3, rtol=1.e-12)
+    buf = np.full((8, WIDTH, WIDTH, WIDTH), np.nan)
+    with h5py.File(path) as f:
+        attr = lambda k: f["header"].attrs[k].item()
+        a, om = attr("aexp"), attr("omega_m")
+        np.testing.assert_allclose(a, EPOCHS[index], rtol=1.e-11)
+        np.testing.assert_allclose([om, attr("omega_b"), attr("h0"), attr("boxlen_ini")],
+                                   [.315 if branch == "l" else .0493017, .0493017, 67.36, 100.], rtol=1.e-6)
+        step = int(info["nstep_coarse"])
+        assert attr("nstep_coarse") == step
+        if branch != "l":
+            assert step == (8,160)[index] == attr("qumond_source_generation")
+        units = physical_units(path, a, attr("boxlen_ini"), attr("h0"), om)
+        vunit = units.box_kpc*M_PER_KPC/units.time_seconds
+        grid, gas, gravity = [f[k+"/level_14"] for k in ("amr","hydro","gravity")]
+        parent = grid_parent_coordinates(np.column_stack([grid[f"xg_{i}"][:] for i in (1,2,3)]),14)
+        for offset in range(0, len(parent), 65536):
+            sl = slice(offset*8, (offset+65536)*8)
+            ids = np.flatnonzero(grid["son_flag"][sl] == 0)
+            pos = 2*parent[offset+ids//8]+CHILD_BITS[ids%8]-centre+WIDTH//2
+            keep = np.all((pos >= 0) & (pos < WIDTH), axis=1)
+            if not keep.any():
+                continue
+            idx, ijk = ids[keep], tuple(pos[keep].T)
+            assert np.unique(np.ravel_multi_index(ijk, buf.shape[1:])).size == len(idx)
+            assert np.isnan(buf[0][ijk]).all()
+            for i in range(5):
+                buf[i][ijk] = gas[f"uold_{i+1}"][sl][idx]
+            assert (gas["uold_18" if branch == "l" else "uold_19"][sl][idx] > .5*buf[0][ijk]).all()
+            for i in range(3):
+                buf[5+i][ijk] = gravity[f"f_{i+1}"][sl][idx]
+    assert np.isfinite(buf).all() and buf[0].min() > 0
+    rho = buf[0]
+    v = buf[1:4]/rho
+    pressure = (gamma-1)*(buf[4]-.5*rho*np.sum(v*v, axis=0))
+    assert pressure.min() > 0
+    result = dict(velocity=core(v), gravity=core(buf[5:8]))
+    for order in (2, 4):
+        result[f"adv{order}"], result[f"p{order}"] = hydro(rho,v,pressure,order,DX)
+    return result, dict(step=step, a=a, time=float(info["time"]), vunit_ms=vunit,
+                        dx_kpc=units.box_kpc*DX, file=str(path.resolve()))
+
+
+def integrate(x, y, dt, unit):
+    # In supercomoving code time, du/dtau = f - (u.grad)u - grad(P)/rho.
+    # Convert both endpoints using the FINAL velocity unit to include Hubble drag.
+    assert dt > 0 and unit > 0
+    out = {k: .5*dt*unit*(x[k]+y[k]) for k in x if k != "velocity"}
+    out["start"] = x["velocity"]*unit
+    out["end"] = y["velocity"]*unit
+    out["change"] = out["end"]-out["start"]
+    out["half_swing"] = .5*dt*unit*(y["gravity"]-x["gravity"])
+    return out
+
+
+def project(data, mask, basis):
+    def subtract(v):
+        a = v[:,mask]
+        return a - (a@basis)@basis.T
+    d = {k: subtract(v) for k,v in data.items()}
+    change, final = d["change"], d["end"]
+    rms = lambda a: np.sqrt(np.sum(a*a)/a.shape[1])
+    dot = lambda a,b: np.sum(a*b)/np.sum(b*b)
+    np.testing.assert_allclose(d["start"]+change, final, atol=1.e-9, rtol=1.e-10)
+    pred = d["gravity"]+d["adv4"]+d["p4"]
+    residual = change-pred
+    weights = {k:dot(d[k],change) for k in ("gravity","adv4","p4")}
+    weights["residual"] = dot(residual, change)
+    np.testing.assert_allclose(sum(weights.values()), 1., atol=1.e-11, rtol=0)
+    return dict(cells=int(mask.sum()), rms_ms={k:rms(v) for k,v in d.items()},
+                projected_on_change=weights, inherited_projection=dot(d["start"],final),
+                gravity_only_error=rms(change-d["gravity"])/rms(change),
+                endpoint_error=rms(residual)/rms(change),
+                stencil_shift=rms(d["adv4"]+d["p4"]-d["adv2"]-d["p2"])/rms(change),
+                gravity_half_swing=rms(d["half_swing"])/rms(change))
+
+
+def measure(data):
+    xyz = np.indices((WIDTH-4,)*3,dtype=float)-(WIDTH-5)*.5
+    rows = {}
+    for radius in (8,16,32,40):
+        inside = (xyz**2).sum(axis=0) < radius**2
+        x = xyz[:,inside].T
+        basis = np.linalg.qr(np.column_stack((np.ones(len(x)),x)),mode="reduced")[0]
+        rows[radius] = dict(centred=project(data, inside, basis[:,:1]),
+                            nonaffine=project(data, inside, basis))
+    return rows
+
+
+def test():
+    x,y,z = np.indices((12,)*3,dtype=float)
+    v = np.stack([y, -x, 2*z])
+    for order in (2,4):
+        adv,p = hydro(np.full_like(x,2.),v,3*x+4*y-z,order,1.)
+        np.testing.assert_allclose(adv, core(np.stack([x,y,-4*z])), atol=1.e-13)
+        np.testing.assert_allclose(p, np.broadcast_to(np.array([-1.5,-2,.5])[:,None,None,None],p.shape))
+    a = dict(velocity=x, gravity=2*y)
+    b = dict(velocity=x+12*y, gravity=6*y)
+    r = integrate(a,b,3.,.5)
+    np.testing.assert_allclose(r["change"], r["gravity"])
+    np.testing.assert_allclose(r["start"], .5*x)
+    return dict(rotation=True, pressure_gradient=True, linear_force=True, final_units=True)
+
+
+def run(site, branches):
+    assert branches in ("qn","qnl","ql")
+    meta = json.loads(Path("site.json").read_text())
+    assert meta["site"] == site
+    centre = ((np.asarray(meta["original_xyz"])+meta["shift_xyz"])%256)*64+32
+    np.testing.assert_array_equal(centre, np.array(meta["shifted_box"])*16384)
+    report = dict(site=site, centre=centre.tolist(), inputs={}, fields={}, tests=test())
+    fields = {}
+    for branch in branches:
+        x,first = read(branch+"0",centre,0)
+        y,last = read(branch+"1",centre,1)
+        np.testing.assert_allclose(first["vunit_ms"]*first["a"],last["vunit_ms"]*last["a"],rtol=1.e-12)
+        dt = last["time"]-first["time"]
+        if branch != "l":
+            np.testing.assert_allclose(dt,152*.0425,rtol=1.e-10)
+        report["inputs"][branch] = [first,last]
+        fields[branch] = integrate(x,y,dt,last["vunit_ms"])
+        del x,y
+        report["fields"][branch] = measure(fields[branch])
+    for left,right in ("qn","ql","nl"):
+        if right in fields and left in fields:
+            delta = {k:fields[left][k]-fields[right][k] for k in fields[left]}
+            report["fields"][left+"-"+right] = measure(delta)
+    return report
+
+
+if __name__ == "__main__":
+    print(json.dumps(run(*sys.argv[1:]),indent=2,allow_nan=False))
