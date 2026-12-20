@@ -79,7 +79,7 @@ def record(key, model, radial, radii, index, offsets=(0., 0.)):
                 **pair_bends, **odd_bends)
 
 
-def force_fields(path, mesh, masses, radii, box_scale, frame=None):
+def force_fields(path, mesh, masses, radii, box_scale, frame=None, plane=None):
     source = dict(box_kpc=BOX_KPC, pixels_per_axis=SIZE, step_kpc=PITCH,
                   unit_density_g_cm3=UNIT_DENSITY, unit_length_cm=UNIT_LENGTH_CM,
                   exponential_heights_kpc=[.30, .20])
@@ -87,6 +87,9 @@ def force_fields(path, mesh, masses, radii, box_scale, frame=None):
     density = density_reference(path, source, mesh, masses, box_scale=box_scale)
     fields = discrete_reference(density, 1 / mesh,
                                 A0_CGS * UNITS_TIME_S**2 / geometry["unit_length_cm"])
+    if plane is not None:
+        from ngc1744_forces import midplane
+        np.save(plane, np.stack([midplane(field, geometry) for field in fields]), allow_pickle=False)
     if frame is not None:
         # The first column of the packed map is stellar. Restrict the
         # vertical profiles to that component in the same mass integrator.
@@ -136,7 +139,7 @@ def save_case(directory, number, key, tables):
         stage.rename(dest)
 
 
-def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_frame=False):
+def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_frame=False, planes=False):
     result, = json.loads(parent.read_text())
     target, = (r for r in read(inputs / "targets.csv") if r["id"] == "J0331-51")
     photo, = (r for r in read(inputs / "photometry.csv") if r["object"] == "IC1954")
@@ -186,7 +189,12 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_fr
     if spatial and extension:
         # Fixed transfer test with a finer mesh and a larger box at 125 pc.
         setups = [(768,alpha,box) for alpha in (1.,.5,2.) for box in (1.,1.5)]
-    out.mkdir()
+    if planes:
+        assert extension and not spatial and not stellar_frame
+        setups = [(n, 1., 1.) for n in (256, 512)]
+        (out / "maps").mkdir(parents=True)
+    else:
+        out.mkdir()
     completed=0
     for (name, origin), (geometry, g) in product(centres.items(), geometries.items()):
         rot = axes(np.rad2deg(np.arccos(g["q"])), g["pa_deg"])
@@ -194,6 +202,13 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_fr
         hxy, cxy = (positions(sky, origin, rot) for sky in (hi_sky, co_sky))
         hi_grid = deposit(*(hxy * scale), mass_weights(hxy, hi_flux))
         co_grid = deposit(*(cxy * scale), mass_weights(cxy, co_mass))
+        if planes:
+            # Use the observed positive H I intensity as a spatial tracer only.
+            y, x = np.nonzero(support)
+            tracer = positions(wcs.pixel_to_world(x, y), origin, rot)
+            np.savez(out / "maps" / f"{name}_{geometry}.npz", xy_arcsec=tracer,
+                     intensity=image[y, x], rotation=rot, scale=scale,
+                     beam=np.array([header["BMAJ"]*3600, header["BMIN"]*3600, header["BPA"]]))
         for mesh, alpha, box in setups:
             partial={"predictions.csv":rows,"matching.csv":matched}
             if spatial:
@@ -212,7 +227,8 @@ def run(root, inputs, parent, co_file, out, spatial, extension=False, stellar_fr
                 write_map(packed, stellar_grid, gas, size=SIZE, pitch=PITCH)
                 frame={} if stellar_frame else None
                 samples = force_fields(packed, mesh, (star_mass.sum(), gas.sum()),
-                                       angular * scale if extension else radii, box,frame)
+                                       angular * scale if extension else radii, box, frame,
+                                       out/"maps"/f"{name}_{geometry}_{mesh}.npy" if planes else None)
             if stellar_frame:
                 for model,(field,centre_force) in zip(("newton","qumond"),samples,strict=True):
                     for label,vec in zip(("origin","stellar","total","gas","raw"),
@@ -290,4 +306,5 @@ if __name__ == "__main__":
     parser.add_argument("--stellar-frame",action="store_true")
     parser.add_argument("--spatial", action="store_true")
     parser.add_argument("--extension", action="store_true")
+    parser.add_argument("--planes", action="store_true")
     run(**vars(parser.parse_args()))
