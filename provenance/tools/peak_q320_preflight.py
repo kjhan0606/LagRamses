@@ -25,7 +25,9 @@ for start,stop,src in ((160,240,2),(240,320,3)):
                  " use_mond=.true."," abort_on_mg_nonconvergence=.true."," use_fftw=.true.",
                  " sink_AGN=.true."," metal=.true."," cooling=.true."," hydro=.true.",
                  " rt=.false."," dust_mass_enabled=.false."," levelmax=14"):
-        assert deck.splitlines().count(item)==1
+        name = item.strip().split("=")[0]
+        found = [line.strip() for line in deck.splitlines() if line.strip().split("=")[0]==name]
+        assert found==[item.strip()],(item,found)
     assert [n for n in range(start,stop+1) if n%stop==0]==[stop]
     Path(f"step{stop}.nml").write_text(deck)
     code = exactly(orig,"assert start == 160",f"assert start == {start}")
