@@ -109,3 +109,31 @@ These are submissions. A successful short run does not validate the
 z ≃ 9 comparison. Even a successful parent comparison would concern
 the growth of perturbations before disc formation. It cannot establish
 the radial acceleration relation of a galaxy.
+
+## Independent energy sums on 21 December
+
+The [independent calculation](tools/peak_z9_budget.py) reads the rank
+records in their original order. For every interval it sums the state
+after flux transport and the first gravity update, subtracts the
+initial state and the logged impulse and work, and divides by 256³.
+It converts the logged binary64 totals back to the exact values of the
+doubles and the binary128 totals directly to decimals. The arithmetic
+across ranks uses 60 significant digits. This changes how we reduce
+the same diagnostic records. It does not provide a second measurement
+of the forces or check a conserved total energy for an expanding universe.
+
+[Grammar 1797632](results/peak_z9_budget_1797632/budget.json) checked
+intervals 0–1399 in both runs. Each rank had to provide a subsequent
+record for interval 1400. The archived record hashes cover only the
+selected diagnostic lines. In the old run 342 energy residuals reached
+or exceeded 10⁻²¹. In the replay 339 exceeded the same limit with
+binary64 rank totals. Both first exceeded it at interval 933.
+When the replay accumulated the very same states and work in binary128,
+no interval exceeded the threshold. The maximum absolute error fell
+from 2.90 × 10⁻¹⁹ to 5.77 × 10⁻²⁵ in code units.
+
+The number of inconsistent thermal minima fell from 12 to zero using
+the original absolute and relative tolerances. The replay still
+showed negative internal energy at the intermediate flux stage before
+the gravity term. The complete updates had positive minima. No change
+to the tolerances was required.

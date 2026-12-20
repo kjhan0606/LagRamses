@@ -1,0 +1,273 @@
+{
+  "mode": "early",
+  "models": {
+    "q": {
+      "a": 0.020007157295233967,
+      "hubble_kms_mpc": 5295.272374529168,
+      "proper_cell_mpc": 0.011580931884709237
+    },
+    "l": {
+      "a": 0.020007157295234064,
+      "hubble_kms_mpc": 13383.90632388253,
+      "proper_cell_mpc": 0.011580931884709288
+    }
+  },
+  "radii": {
+    "2": {
+      "q": {
+        "random_contracting": 0,
+        "random_inflow": 4188,
+        "random_count": 8192,
+        "random_quantiles": [
+          -0.01044623255274041,
+          0.00018610660162047838,
+          0.009744590337464437
+        ],
+        "pilots": {
+          "l_MP": {
+            "delta": -0.011649141130985252,
+            "contraction": -0.012367600778909171,
+            "physical_rate_over_H": 1.012367600778909,
+            "fraction_le": 0.03173828125
+          },
+          "l_PP": {
+            "delta": 0.004752440374947264,
+            "contraction": 0.004786102330927274,
+            "physical_rate_over_H": 0.9952138976690728,
+            "fraction_le": 0.811767578125
+          },
+          "q_MM": {
+            "delta": -0.004804125587742125,
+            "contraction": -0.004332550870255297,
+            "physical_rate_over_H": 1.0043325508702552,
+            "fraction_le": 0.2139892578125
+          },
+          "q_MP": {
+            "delta": 0.0006588806215248599,
+            "contraction": 0.0013631148381981339,
+            "physical_rate_over_H": 0.9986368851618018,
+            "fraction_le": 0.593017578125
+          },
+          "q_PM": {
+            "delta": 0.0019094439388138706,
+            "contraction": 0.001599001455191089,
+            "physical_rate_over_H": 0.9984009985448089,
+            "fraction_le": 0.61572265625
+          },
+          "q_PP": {
+            "delta": 0.005423731214809546,
+            "contraction": 0.006575232502020488,
+            "physical_rate_over_H": 0.9934247674979795,
+            "fraction_le": 0.881103515625
+          }
+        }
+      },
+      "l": {
+        "random_contracting": 0,
+        "random_inflow": 4001,
+        "random_count": 8192,
+        "random_quantiles": [
+          -0.036731824279613745,
+          -0.0007523057440867029,
+          0.04142690074080506
+        ],
+        "pilots": {
+          "l_MP": {
+            "delta": 0.12456660748671022,
+            "contraction": 0.052102180415945,
+            "physical_rate_over_H": 0.9478978195840551,
+            "fraction_le": 0.979736328125
+          },
+          "l_PP": {
+            "delta": 0.1278641816440882,
+            "contraction": 0.058149562661210644,
+            "physical_rate_over_H": 0.9418504373387894,
+            "fraction_le": 0.9873046875
+          },
+          "q_MM": {
+            "delta": -0.004675291244025548,
+            "contraction": -0.00016538090512414503,
+            "physical_rate_over_H": 1.000165380905124,
+            "fraction_le": 0.5089111328125
+          },
+          "q_MP": {
+            "delta": -3.145262788206704e-05,
+            "contraction": -0.001989829555803053,
+            "physical_rate_over_H": 1.001989829555803,
+            "fraction_le": 0.4822998046875
+          },
+          "q_PM": {
+            "delta": -0.01946786263487632,
+            "contraction": -0.008876303556738503,
+            "physical_rate_over_H": 1.0088763035567385,
+            "fraction_le": 0.3681640625
+          },
+          "q_PP": {
+            "delta": 0.06952468021742764,
+            "contraction": 0.03545776713406096,
+            "physical_rate_over_H": 0.964542232865939,
+            "fraction_le": 0.927001953125
+          }
+        }
+      },
+      "random": {
+        "n": 8192,
+        "q_contracting": 0,
+        "l_contracting": 0,
+        "both_contracting": 0,
+        "both_inflow": 2227,
+        "correlation": 0.1336035412458073,
+        "q_max": 0.05283317362435735,
+        "l_max": 0.13351293425488503
+      },
+      "q_peaks": {
+        "n": 54,
+        "q_contracting": 0,
+        "l_contracting": 0,
+        "both_contracting": 0,
+        "both_inflow": 15,
+        "correlation": 0.2203381945157452,
+        "q_max": 0.02154873470004912,
+        "l_max": 0.09026422414904509
+      },
+      "l_peaks": {
+        "n": 13610,
+        "q_contracting": 0,
+        "l_contracting": 0,
+        "both_contracting": 0,
+        "both_inflow": 7037,
+        "correlation": 0.2533047902569168,
+        "q_max": 0.07203370454640227,
+        "l_max": 0.1714510660991119
+      }
+    },
+    "4": {
+      "q": {
+        "random_contracting": 0,
+        "random_inflow": 4189,
+        "random_count": 8192,
+        "random_quantiles": [
+          -0.0104718398579105,
+          0.0001805705292594308,
+          0.009747252623961292
+        ],
+        "pilots": {
+          "l_MP": {
+            "delta": -0.011725499868864064,
+            "contraction": -0.012450329290941019,
+            "physical_rate_over_H": 1.012450329290941,
+            "fraction_le": 0.030517578125
+          },
+          "l_PP": {
+            "delta": 0.0047463472931978945,
+            "contraction": 0.004781026395974473,
+            "physical_rate_over_H": 0.9952189736040256,
+            "fraction_le": 0.8114013671875
+          },
+          "q_MM": {
+            "delta": -0.004793543710158277,
+            "contraction": -0.004327095225126012,
+            "physical_rate_over_H": 1.004327095225126,
+            "fraction_le": 0.213623046875
+          },
+          "q_MP": {
+            "delta": 0.0006585281243021157,
+            "contraction": 0.0013616758795968497,
+            "physical_rate_over_H": 0.9986383241204031,
+            "fraction_le": 0.5933837890625
+          },
+          "q_PM": {
+            "delta": 0.001890950545025083,
+            "contraction": 0.00158762523590626,
+            "physical_rate_over_H": 0.9984123747640937,
+            "fraction_le": 0.6148681640625
+          },
+          "q_PP": {
+            "delta": 0.00538639283263076,
+            "contraction": 0.006539159183105386,
+            "physical_rate_over_H": 0.9934608408168946,
+            "fraction_le": 0.8800048828125
+          }
+        }
+      },
+      "l": {
+        "random_contracting": 0,
+        "random_inflow": 3975,
+        "random_count": 8192,
+        "random_quantiles": [
+          -0.028530201941801486,
+          -0.000563925675727813,
+          0.03147824936801759
+        ],
+        "pilots": {
+          "l_MP": {
+            "delta": 0.07839727849303668,
+            "contraction": 0.034144969156643175,
+            "physical_rate_over_H": 0.9658550308433568,
+            "fraction_le": 0.9605712890625
+          },
+          "l_PP": {
+            "delta": 0.050059094230545886,
+            "contraction": 0.02788073758498538,
+            "physical_rate_over_H": 0.9721192624150147,
+            "fraction_le": 0.928466796875
+          },
+          "q_MM": {
+            "delta": 0.004459161810059564,
+            "contraction": 0.0029802528857968223,
+            "physical_rate_over_H": 0.9970197471142032,
+            "fraction_le": 0.572998046875
+          },
+          "q_MP": {
+            "delta": 0.011208621772675453,
+            "contraction": 0.00396249423365759,
+            "physical_rate_over_H": 0.9960375057663424,
+            "fraction_le": 0.5936279296875
+          },
+          "q_PM": {
+            "delta": -0.01952736639758923,
+            "contraction": -0.007322233217945635,
+            "physical_rate_over_H": 1.0073222332179457,
+            "fraction_le": 0.3536376953125
+          },
+          "q_PP": {
+            "delta": 0.008753032695845153,
+            "contraction": 0.009818842152955797,
+            "physical_rate_over_H": 0.9901811578470442,
+            "fraction_le": 0.71142578125
+          }
+        }
+      },
+      "random": {
+        "n": 8192,
+        "q_contracting": 0,
+        "l_contracting": 0,
+        "both_contracting": 0,
+        "both_inflow": 2211,
+        "correlation": 0.1665260549247112,
+        "q_max": 0.04588490517668404,
+        "l_max": 0.08507754855580461
+      },
+      "q_peaks": {
+        "n": 54,
+        "q_contracting": 0,
+        "l_contracting": 0,
+        "both_contracting": 0,
+        "both_inflow": 15,
+        "correlation": 0.30478380904506663,
+        "q_max": 0.021529552809741042,
+        "l_max": 0.06032019871127377
+      },
+      "l_peaks": {
+        "n": 13610,
+        "q_contracting": 0,
+        "l_contracting": 0,
+        "both_contracting": 0,
+        "both_inflow": 7035,
+        "correlation": 0.2849458703235667,
+        "q_max": 0.051409005612177226,
+        "l_max": 0.11348554889159918
+      }
+    }
+  }
+}
