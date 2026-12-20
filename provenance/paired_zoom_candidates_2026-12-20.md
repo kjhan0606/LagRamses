@@ -2509,3 +2509,20 @@ The difference between sites precludes a general torque interpretation.
 Job 1794113 will compare q_PP with ΛCDM after job 1790654 succeeds.
 All three analyses read existing data with one CPU and 10 GiB each.
 They write compact summaries without snapshots or backups.
+
+## Spectral moments of the pre-stellar gas
+
+[Projection tests](results/peak_gas_los_1794235/) use both epochs
+at l_PP and the baryon runs at q_PP. A potential flow and a rotating
+flow produced identical spectra along one axis in the synthetic
+control. Three orthogonal views at 0.25 km/s recovered the direct
+neutral-mass angular momentum in the zoom data. Wider channels can
+lose the very small antisymmetric moment even in the absence of
+noise. Single-view gradients can also contain large symmetric terms.
+
+The [l_PP profiles](results/peak_line_plot_1794286/profiles.pdf)
+include the velocity range of Hubble expansion within each cell
+in the right panel. Use this version in place of the earlier
+cell-centre approximation. The spectra measure thermal and
+kinematic contributions to a mass distribution in velocity.
+They do not predict 21 cm brightness or imply a rotating disc.
