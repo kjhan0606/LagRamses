@@ -1,0 +1,1 @@
+Read-only log comparison, no simulations, dumps or backups. Budget 32 MiB.
