@@ -42,21 +42,31 @@ initial)
  ;;
 final)
  ln -s /gpfs/kjhan/RAR_QUMOND/runs/peak_origin9_q_oSa72QFt q
- ln -s /gpfs/kjhan/RAR_QUMOND/runs/peak_origin9_l_zbRJpFB9 l
+ ln -s /gpfs/kjhan/RAR_QUMOND/runs/peak_origin9_l_qmLCDOe5 l
  grep -Fxq 1798055 q/jobid.txt
- grep -Fxq 1798056 l/jobid.txt
+ grep -Fxq 1798873 l/jobid.txt
+ grep -Fxq a6b8a5fba754bc72ab410bccee0ed031030ec1b1 q/revision.txt
+ grep -Fxq 55f965a0be8bedb0756b039a8309d3c6d5918e65 l/revision.txt
  for b in q l;do
   (cd "$b"
-   grep -Fxq a6b8a5fba754bc72ab410bccee0ed031030ec1b1 revision.txt
+   test ! -e FAILED
+   cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_origin9.sbatch")
    grep -Fxq "Z9_ORIGIN_VERIFIED $b" COMPLETE
    sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
   sha256sum "$b"/{summary.json,logs.sha256,artifacts.sha256} >>inputs.sha256
  done
- [[ $3 =~ ^[0-9]+$ ]]
+ test "$3" = 1798064
  prev=$base/analysis/peak_origin_overlap_$3
  (cd "$prev"
   grep -Fxq "Z9_OVERLAP_VERIFIED initial" COMPLETE
-  grep -Fxq "$rev" revision.txt
+  grep -Fxq 7765a9612f0b5c4865580a8105456c34a631a56b revision.txt
+  cmp artifacts.sha256 <(show results/peak_origin_overlap_1798064/artifacts.sha256)
+  cmp task.py "$out/task.py"
+  cmp lcdm_g205_spatial_refinement_z49.py "$out/lcdm_g205_spatial_refinement_z49.py"
+  for b in q l;do
+   cmp "$b/ic8/ic_pvar_00013" "$out/$b/ic8/ic_pvar_00013"
+   cmp "$b/ic8/ic_deltab" "$out/$b/ic8/ic_deltab"
+  done
   sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
  cp "$prev/summary.json" initial.json
  sha256sum initial.json >>inputs.sha256
