@@ -81,7 +81,16 @@ def fit(bright,ims,lost,geom,blur,norm,noise,error,check):
     cov = error**2*(adjoint@adjoint.T)
     src = np.maximum(bright,0.)
     projected = blur(src*f*np.sqrt(radius/9.))
-    thin = (flat@projected.ravel())/(flat@blur(src).ravel())
+    # The numerator weights in flat already include a single factor
+    # of f. The normal equation for a velocity fit needs f squared.
+    light = blur(src)
+    thin = (flat@projected.ravel())/(flat@(light*f).ravel())
+    assert np.all(thin[ok]>0)
+    if check:
+        for a,r in zip(thin,nodes,strict=True):
+            sel = np.abs(radius-r)<.25
+            exact = (projected[sel]@f[sel])/(light[sel]@(f[sel]**2))
+            np.testing.assert_allclose(a,exact,rtol=1.e-11,atol=1.e-12)
     if check:
         np.testing.assert_allclose(cov,cov.T,atol=1.e-12)
         assert np.linalg.eigvalsh(cov).min()>0
@@ -134,6 +143,7 @@ def experiment(view):
             np.testing.assert_allclose(geom,[float(ref[key]) for key in ("inc","pa")],atol=1.e-10)
             scores[k,j],saved[k,j],frac = fit(bright,images,lost,geom,blur,norm,t,noise*obs.line_scale,j==0)
             loss = max(loss,frac)
+    np.testing.assert_array_equal(np.isfinite(scores[:,:,:,0,0,0]),np.isfinite(scores[:,:,:,1,0,0]))
     np.testing.assert_allclose(saved,archive[bi,ai,:,:,:3,:],rtol=0.,atol=1.e-9)
     print("replayed",beam,angle,"max lost fraction",loss,flush=True)
     return scores
