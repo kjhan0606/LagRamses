@@ -1,0 +1,527 @@
+{
+  "epochs": [
+    {
+      "epoch": 0,
+      "step": 0,
+      "leaves": 1016,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 1,
+      "step": 0,
+      "leaves": 1016,
+      "rebuild": false,
+      "iterations": [
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 0.0,
+      "qumond": 0.0,
+      "phantom": 0.0,
+      "force": 0.0
+    },
+    {
+      "epoch": 2,
+      "step": 0,
+      "leaves": 6560,
+      "rebuild": true,
+      "iterations": [
+        [
+          9,
+          9
+        ],
+        [
+          9,
+          9
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 2.8311148411164028e-11,
+      "qumond": 3.251020212175759e-11,
+      "phantom": 1.8803149996683875e-10,
+      "force": 6.027571229658506e-11
+    },
+    {
+      "epoch": 3,
+      "step": 0,
+      "leaves": 6560,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 9.081048653082483e-17,
+      "qumond": 1.0695621452062112e-16,
+      "phantom": 3.0164614359155305e-15,
+      "force": 3.172032231080318e-16
+    },
+    {
+      "epoch": 4,
+      "step": 1,
+      "leaves": 6560,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 9.582467667729375e-17,
+      "qumond": 1.060018830711127e-16,
+      "phantom": 4.979932263201292e-15,
+      "force": 3.3335755777754134e-16
+    },
+    {
+      "epoch": 5,
+      "step": 1,
+      "leaves": 26825,
+      "rebuild": true,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 6.777417593883573e-11,
+      "qumond": 1.310581769460782e-10,
+      "phantom": 5.68271930890366e-10,
+      "force": 1.958557908885574e-10
+    },
+    {
+      "epoch": 6,
+      "step": 1,
+      "leaves": 26825,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 9.764898720824676e-17,
+      "qumond": 1.1553074152160226e-16,
+      "phantom": 1.2234574485098189e-14,
+      "force": 5.83374998349057e-16
+    },
+    {
+      "epoch": 7,
+      "step": 2,
+      "leaves": 26825,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 2.877378893777231e-17,
+      "qumond": 5.591880775901748e-17,
+      "phantom": 4.088405381384449e-15,
+      "force": 2.96017762955848e-16
+    },
+    {
+      "epoch": 8,
+      "step": 2,
+      "leaves": 29968,
+      "rebuild": true,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 9.017787089301582e-11,
+      "qumond": 1.081406695152949e-10,
+      "phantom": 4.418303165625524e-10,
+      "force": 1.9990642707103248e-10
+    },
+    {
+      "epoch": 9,
+      "step": 2,
+      "leaves": 29968,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 1.3770628173042364e-16,
+      "qumond": 1.4914650303525108e-16,
+      "phantom": 1.2641792950562546e-14,
+      "force": 6.63501339190058e-16
+    },
+    {
+      "epoch": 10,
+      "step": 3,
+      "leaves": 29968,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 6.184248537943974e-17,
+      "qumond": 1.0870315314614668e-16,
+      "phantom": 1.090258798510912e-14,
+      "force": 5.272737819543445e-16
+    },
+    {
+      "epoch": 11,
+      "step": 3,
+      "leaves": 29968,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 0.0,
+      "newtonian": 2.6882430767995062e-17,
+      "qumond": 9.494056775336508e-17,
+      "phantom": 4.773238038707248e-15,
+      "force": 4.413002849983504e-16
+    },
+    {
+      "epoch": 12,
+      "step": 4,
+      "leaves": 29968,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 3.377730978266933e-17,
+      "newtonian": 1.360207015090162e-16,
+      "qumond": 1.4304321818125117e-16,
+      "phantom": 1.274239455114535e-14,
+      "force": 5.988969054700795e-16
+    },
+    {
+      "epoch": 13,
+      "step": 4,
+      "leaves": 30073,
+      "rebuild": true,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 3.3777311604006e-17,
+      "newtonian": 7.611107027690215e-11,
+      "qumond": 1.0768296039478755e-10,
+      "phantom": 4.813044800469751e-10,
+      "force": 2.07675850064545e-10
+    },
+    {
+      "epoch": 14,
+      "step": 4,
+      "leaves": 30073,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 3.3777119189130126e-17,
+      "newtonian": 1.2277198151596486e-16,
+      "qumond": 1.2397928494909907e-16,
+      "phantom": 1.442701180203592e-14,
+      "force": 6.504849045568772e-16
+    },
+    {
+      "epoch": 15,
+      "step": 5,
+      "leaves": 30073,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 7.508223800469187e-17,
+      "newtonian": 5.861161640466254e-17,
+      "qumond": 8.161196168128221e-17,
+      "phantom": 8.9761768863277e-15,
+      "force": 4.3057988527994313e-16
+    },
+    {
+      "epoch": 16,
+      "step": 5,
+      "leaves": 30136,
+      "rebuild": true,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 7.508223825335141e-17,
+      "newtonian": 8.166573687350902e-11,
+      "qumond": 1.08882501599529e-10,
+      "phantom": 4.992079486124198e-10,
+      "force": 2.1101258000239734e-10
+    },
+    {
+      "epoch": 17,
+      "step": 5,
+      "leaves": 30136,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 7.50818918782791e-17,
+      "newtonian": 1.3827519066057428e-16,
+      "qumond": 1.268111033549311e-16,
+      "phantom": 1.2856025610276015e-14,
+      "force": 6.007617540081094e-16
+    },
+    {
+      "epoch": 18,
+      "step": 6,
+      "leaves": 30136,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 2.2137175268278394e-16,
+      "newtonian": 9.479236474537736e-17,
+      "qumond": 1.0620765849431495e-16,
+      "phantom": 1.185686424636392e-14,
+      "force": 5.775105603488066e-16
+    },
+    {
+      "epoch": 19,
+      "step": 6,
+      "leaves": 30108,
+      "rebuild": true,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 2.213717592447607e-16,
+      "newtonian": 7.163426247826972e-11,
+      "qumond": 9.997402564660359e-11,
+      "phantom": 4.667465551827259e-10,
+      "force": 2.0295724630514172e-10
+    },
+    {
+      "epoch": 20,
+      "step": 6,
+      "leaves": 30108,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 2.2136052531603742e-16,
+      "newtonian": 1.3707461873403948e-16,
+      "qumond": 1.5016449889419114e-16,
+      "phantom": 1.3573136175857733e-14,
+      "force": 6.62697428506769e-16
+    },
+    {
+      "epoch": 21,
+      "step": 7,
+      "leaves": 30108,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 3.806066260346756e-16,
+      "newtonian": 6.295145773567752e-17,
+      "qumond": 9.937962274676291e-17,
+      "phantom": 8.47910323325489e-15,
+      "force": 5.597125523724338e-16
+    },
+    {
+      "epoch": 22,
+      "step": 7,
+      "leaves": 29933,
+      "rebuild": true,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 3.806066630068134e-16,
+      "newtonian": 7.515589837848188e-11,
+      "qumond": 1.049303758595595e-10,
+      "phantom": 4.757353751881671e-10,
+      "force": 2.0535482633354492e-10
+    },
+    {
+      "epoch": 23,
+      "step": 7,
+      "leaves": 29933,
+      "rebuild": false,
+      "iterations": [
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "density": 3.8060453340970077e-16,
+      "newtonian": 1.0993261721813867e-16,
+      "qumond": 1.5503936837869347e-16,
+      "phantom": 1.2891393156179672e-14,
+      "force": 7.278203955830911e-16
+    }
+  ],
+  "maximum_relative_l2": {
+    "density": 3.806066630068134e-16,
+    "newtonian": 9.017787089301582e-11,
+    "qumond": 1.310581769460782e-10,
+    "phantom": 5.68271930890366e-10,
+    "force": 2.1101258000239734e-10
+  },
+  "peak_residual": [
+    9.543362444438728e-10,
+    9.543362794375124e-10
+  ],
+  "total_iterations": [
+    338,
+    339
+  ],
+  "regrid_iterations": [
+    102,
+    103
+  ]
+}

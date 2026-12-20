@@ -1,0 +1,3 @@
+Paired adaptive MPI transport check. Stellar cooling and feedback, no sinks, RT or dust. No dump or backup. 8 GiB diagnostic budget. Available bytes 119061476278272
+/gpfs/kjhan/RAR_QUMOND/runs/peak_regrid_pair_1796760/cold/effective.nml nstepmax=8 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9
+/gpfs/kjhan/RAR_QUMOND/runs/peak_regrid_pair_1796760/warm/effective.nml nstepmax=8 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9
