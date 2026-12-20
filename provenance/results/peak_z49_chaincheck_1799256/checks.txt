@@ -1,0 +1,3 @@
+Rejected q_PP 160
+Rejected l_PP 320
+Rejected incomplete route /gpfs/kjhan/RAR_QUMOND/runs/peak_split_1796620/COMPLETE

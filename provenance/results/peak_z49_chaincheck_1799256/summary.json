@@ -1,0 +1,19 @@
+{
+  "preflight": true,
+  "verified": [
+    {
+      "job": 1789254,
+      "step": 160,
+      "number": 2,
+      "aexp": 0.011699877790578905,
+      "manifest": "b709cda2090f3bdfc90e044d3c3cfa84c9ff1db5e4711777b655ea2f3d66b9b4"
+    }
+  ],
+  "planned": [
+    1799206,
+    1799207,
+    1799208,
+    1799209
+  ],
+  "target": 0.02000715729523397
+}
