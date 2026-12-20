@@ -21,7 +21,7 @@ a.bar(edges[:-1],delta/1e7/np.diff(edges),width=np.diff(edges),align="edge",
       color=np.where(delta>0,"#147273","#b54c20"), edgecolor="white",linewidth=.6)
 a.axhline(0,c=".4",lw=.7)
 for r in [8.255745212713983,10.25]:
-    a.axvline(r,ls=":",color=".2",lw=1.)
+    a.axvline(r,ymax=.885,ls=":",color=".2",lw=1.)
 a.set(xlim=(-.2,20.2),ylim=(-1.35,1.85),xlabel="Cylindrical radius (kpc)",
       ylabel=r"$\Delta M_{\rm gas}/\Delta R$ ($10^7\ M_\odot$ kpc$^{-1}$)")
 a.set_xticks(np.arange(0,21,4))
