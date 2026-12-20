@@ -1192,3 +1192,38 @@ the earlier tracker. Grammar 1795424 depends on its unsuccessful
 exit. Recovery requires the specific start-count assertion, an
 application completion record and both prior summaries. It cannot
 admit an early stop caused by a physical or numerical failure.
+
+## Local refinement at fixed transport settings
+
+The failed level-12 cell already existed when the gas lost internal
+energy. A limiter applied at child creation does not act on that
+existing cell during transport. The offline test on 125 parents
+therefore cannot establish recovery in the evolving zoom.
+
+[Grammar 1795463](results/g434_patch_1795463/test.log) reproduced the
+original executable byte for byte before relinking two diagnostic
+wrappers. The fixture checked existing flags, repeated marking,
+partial overlap and a disjoint oct. The observer resolved the eight
+distinct level-13 children. Only the diagnostic executable changes the
+flag map. It adds a cube of five level-12 cells on a side, centred at
+zero-based index (1920, 2036, 1914), after native flagging and before
+coarser nesting. It exchanges flags across ranks. No production
+refinement threshold or gravity equation changes.
+
+Grammar 1795469 uses b552c0e9 and the same namelist as 1794932 at
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_patch_h8jv7AnT/effective.nml`.
+The restart reads output 00006, at step 276. The HLLC flux, minmod
+slopes, constant interpolation to new children, timestep cap 0.085
+and all sources stay fixed. No child limiter is enabled. The first
+update must reproduce the earlier transport. The first regrid must
+add 875 leaves relative to the unmodified run. Three subsequent
+updates sample the same comoving volume at twice the linear
+resolution. We measure the mean of the eight thermal energy densities
+and the kinetic energy of the relative motions separately. Treating
+all energy above the bulk kinetic energy as heat would mix the two.
+
+The job requests 16 ranks with 20 GiB each for up to six hours. It
+writes no new checkpoint or backup. The local intervention tests
+sensitivity to resolution with minmod. It does not test the original
+monotonized central slopes, establish convergence, or justify using
+a fixed patch for galaxy formation. The result is pending.
