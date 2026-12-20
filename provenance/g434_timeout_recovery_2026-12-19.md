@@ -428,3 +428,34 @@ the vector difference into two terms at each location.
 
 This decomposition depends on the choice of L as the fixed distribution.
 It does not isolate a causal change of gravity during galaxy formation.
+
+## Gas response in the two baryon-only runs
+
+[Grammar 1792991](results/g434_history_1792991/) compared 45 archived
+input fields across levels 8 to 12. The two sets have identical
+digests. Both runs used the same executable and recorded 195 time
+intervals of 0.085. They used different restart schedules. The audit
+checked the chain of parent manifests, effective parameters and all
+16 rank logs for five QUMOND segments and three Newtonian segments.
+Each history contained 1,170 cooling records spanning levels 8 to 13.
+Neither run reported a negative internal energy alert, a star or a sink.
+The checks concern the archived inputs and logged states. They cannot
+exclude an unreported transient.
+
+[Grammar 1775005](results/g434_growth_modes_1775005/summary.json)
+compared the mass inside the fixed comoving window between steps 72
+and 195, from z = 85.87 to 65.58. The fractional changes relative
+to each starting mass were −0.40530% in QUMOND and −0.01326% under
+Newtonian gravity. The periodic box conserved the total gas mass
+to the precision shown. The same comoving region can lose mass when
+gas flows across its boundary.
+
+Among 16,777,216 translations by integer parent cells, only 11,069
+yielded a more negative fractional change under QUMOND. The windows
+overlap. This rank describes a region selected in a separate ΛCDM
+run and has no interpretation as a detection significance. On the
+common scale of the mean gas mass in a window, the QUMOND minus
+Newtonian change was −0.0039173. The six fundamental modes and the
+mean contributed −0.0021716. The remaining modes gave −0.0017457.
+Removing these long waves in analysis leaves their effects on the
+nonlinear evolution in place.
