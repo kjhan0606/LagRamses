@@ -1574,3 +1574,32 @@ scheduled backups. Available space was 136 TiB.
   It requests eight ranks, 256 GiB and six hours. With match_aout,
   aout = 0.01007596192292711, foutput = 1e9 and nstepmax = 16, the
   single matched dump uses an estimated 16–22 GiB. The budget is 40 GiB.
+
+Grammar 1793200 follows 1793175. It reads the two verified snapshots
+and repeats the measurement from [1790536](results/peak_qpp_compare_1790536/)
+using f21c940d. It compares velocity and acceleration increments at
+separations of 1, 4 and 16 L14 cells, with three cuts on distance
+from the mesh boundary. It checks sample sizes and reports changes
+in both rms amplitudes, their ratio and the cosine between the vector
+increments. The job requests one CPU, 32 GiB and 45 minutes and writes
+small tables only. Agreement would test sensitivity to this change
+in the setup before stars form. The two calculations share the same
+initial resolution, so this test cannot establish force convergence.
+
+### Native first interval
+
+[Grammar 1793127](results/peak_qpp_p3_l_1793127/) passed. The integration
+took 538.329 s and reached a = 0.01000222816632185. The gas mass in box
+units was 0.156513330720875. The relative error in the mass of tagged
+gas was 1.62 × 10⁻¹⁴. As in the [previous L22 test](results/peak_qpp_deep_l_1791225/),
+the initial grids extended through L14 and the full box contained
+49,970,817 CDM particles. This count includes material outside the
+target and gives no measure of the bound population of a galaxy.
+
+Both tree audits reported eight point and leaf ownership discrepancies
+after movement. The particle IDs and grid and cell owners matched the
+previous test in both records. All eight particles were on the rank
+that owned their grid and the cell map agreed with its centre owner.
+No grid ownership error was recorded. The aggregate fingerprints
+agreed in all four records. The audit did not enumerate every particle
+ID. Neither stars nor sink clouds were present. No dump was written.
