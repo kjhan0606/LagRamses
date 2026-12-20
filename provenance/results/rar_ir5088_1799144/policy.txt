@@ -1,0 +1,1 @@
+NGC 5088 static force and projection from IRAC, integrated H I and detection channel counts. No observed velocities, spectra, snapshots or backups. 1 GiB disk budget.
