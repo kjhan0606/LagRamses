@@ -9,14 +9,15 @@ import numpy as np
 from g434_qumond_parent_target import audit
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "gate"
-steps = {"gate": 2, "target": 621, "parent9": 1448}[mode]
+steps = {"gate": 2, "target": 621, "parent9": 1448, "parent9_half": 2896, "gate_half": 2}[mode]
 precision = sys.argv[2] if len(sys.argv)>2 else "original"
 assert precision in ("original", "wide", "diagnose_failed_parent")
 wide = precision=="wide"
 getcontext().prec = 60
 assert precision!="diagnose_failed_parent" or mode=="parent9"
 summary = audit(Path("rank_0.log"), mode)
-assert summary["steps"] == steps and math.isclose(summary["min_dt"], .0425)
+dt = .02125 if mode.endswith("_half") else .0425
+assert summary["steps"] == steps and math.isclose(summary["min_dt"], dt)
 report = []
 logs = []
 thermal_failures = []

@@ -17,7 +17,12 @@ rev=$1
 mode=$2
 out=$3
 branch=q
-[[ $rev =~ ^[0-9a-f]{40}$ && ( $mode == gate || $mode == parent9 ) ]]
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+case "$mode" in
+    gate|parent9) dt=0.0425 ;;
+    gate_half|parent9_half) dt=0.02125 ;;
+    *) exit 2 ;;
+esac
 [[ $out =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_${mode}_[a-zA-Z0-9]{8}$ ]]
 test "$(realpath "$out")" = "$out"
 test "$SLURM_NTASKS" = 16
@@ -46,7 +51,7 @@ test "$free" -gt 21474836480
  grep -Fxq 'REFERENCE_GATE_VERIFIED q' COMPLETE
  cmp artifacts.sha256 <(show results/peak_reference_gate_1781075/artifacts.sha256)
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
-if [[ $mode == gate ]];then
+if [[ $mode == gate* ]];then
     cmp effective.nml "$gate/effective.nml"
     echo "Two updates, noutput=1 aout=1.1 (unreachable), no snapshots or backups, 2 GiB budget." >policy.txt
 else
@@ -55,9 +60,20 @@ else
      grep -Fxq Z9_KICK_GATE_VERIFIED COMPLETE
      cmp artifacts.sha256 <(show results/peak_z9_gate_$(cat jobid.txt)/artifacts.sha256)
      sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
-    cmp effective.nml "$orig/effective.nml"
+    if [[ $mode == parent9_half ]];then
+        half_gate=${4:?verified half-step gate}
+        [[ $half_gate =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_half_[a-zA-Z0-9]{8}$ ]]
+        (cd "$half_gate"
+         grep -Fxq Z9_HALF_GATE_VERIFIED COMPLETE
+         grep -Fxq "$rev" revision.txt
+         sha256sum --strict --status -c inputs.sha256 logs.sha256 artifacts.sha256)
+        g=$half_gate
+        sed 's/^ nstepmax=1500$/ nstepmax=3000/' "$orig/effective.nml" |cmp - effective.nml
+    else
+        cmp effective.nml "$orig/effective.nml"
+    fi
     cmp "$build/ramses_final3d" "$g/ramses_final3d"
-    cmp "$g/audit.py" <(show tools/peak_z9_audit.py)
+    cmp "$g/audit.py" <(git -C "$repo" show "$(cat "$g/revision.txt"):provenance/tools/peak_z9_audit.py")
     echo "Uniform QUMOND parent, noutput=1 aout=0.1 (z=9), first crossing, 3.4 GiB, 10 GiB budget. Zero backups." >policy.txt
 fi
 echo "$out/effective.nml tout=1e100 foutput=fbackup=1e9, free bytes $free" >>policy.txt
@@ -66,6 +82,18 @@ cp "$build/ramses_final3d" .
 ln -s "$orig"/{ssp,ic8,tests,provenance} .
 cp "$orig"/{clock.json,selection.json,peak_parent_epoch.py} .
 show tools/peak_z9_audit.py >audit.py
+show tools/g434_qumond_parent_target.py >g434_qumond_parent_target.py
+if [[ $mode == *_half ]];then
+    coarse=$base/runs/peak_z9_wide_parent9_82MvtRxJ
+    (cd "$coarse"
+     grep -Fxq 'PARENT_Z9_VERIFIED q' COMPLETE
+     grep -Fxq 1795165 jobid.txt
+     cmp artifacts.sha256 <(show results/peak_z9_wide_1795165/artifacts.sha256)
+     sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
+    cmp ramses_final3d "$coarse/ramses_final3d"
+    test ic8 -ef "$coarse/ic8"
+    echo "Half step dt=$dt. Coarse clock.json supplies the comparison epochs." >>policy.txt
+fi
 sha256sum *.py *.json *.txt *.sbatch staged.sha256 effective.nml ramses_final3d ic8/ic_* ssp/* "$orig/inputs.sha256" "$build/products.sha256" >inputs.sha256
 cmp <(grep -E '  (ic8/|ssp/)' inputs.sha256) <(grep -E '  (ic8/|ssp/)' "$gate/inputs.sha256")
 module purge
@@ -78,7 +106,7 @@ if [[ $branch == q ]];then
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_GLOBAL_INVENTORY=1
-export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_COOLING_FRW_INTEGRAL=1
+export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT="$dt" RAR_COOLING_FRW_INTEGRAL=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.00390625
 else
     export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_FRW_INTEGRAL=1 RAR_COOLING_LEVEL_SUMMARY=1
@@ -94,15 +122,31 @@ for f in rank_*.log; do
 done
 shopt -s nullglob
 files=(output_* backup_*)
-if [[ $mode == gate ]];then test "${#files[@]}" -eq 0;else test "${files[*]}" = output_00001;fi
+if [[ $mode == gate* ]];then test "${#files[@]}" -eq 0;else test "${files[*]}" = output_00001;fi
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
 awk '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!="T" || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
 unset LD_LIBRARY_PATH PYTHONOPTIMIZE
-export PYTHONPATH="$out/tests:$out/provenance/tools"
+export PYTHONPATH="$out:$out/tests:$out/provenance/tools"
 py=/home/kjhan/miniconda3/bin/python
 "$py" -sB audit.py "$mode" wide >transport.json
-if [[ $mode == gate ]];then
+if [[ $mode == gate_half ]];then
+    "$py" -sB - "$coarse" <<'PY'
+from pathlib import Path
+import sys
+import numpy as np
+from check_qumond_cosmo_step import records
+def read(path):
+    return records(path.read_text(),"RAR_QUMOND_EVOLVE_END_V1",5)
+new = read(Path("rank_0.log"))
+old = read(Path(sys.argv[1])/"rank_0.log")
+assert new.shape==(2,5) and old.shape==(1448,5)
+np.testing.assert_allclose(new[0,1],old[0,1],rtol=1e-12)
+np.testing.assert_allclose(new[-1,[2,4]],old[0,[2,4]],rtol=1e-10)
+PY
+    marker=Z9_HALF_GATE_VERIFIED
+    sha256sum rank_*.log transport.json >logs.sha256
+elif [[ $mode == gate ]];then
     test "${#files[@]}" -eq 0
     "$py" -sB audit.py gate original >baseline.json
     "$py" -IsB - "$gate/summary.json" <<'PY'
@@ -120,21 +164,23 @@ PY
     sha256sum rank_*.log transport.json baseline.json >logs.sha256
 else
     test -f output_00001/COMPLETE
-    "$py" -sB peak_parent_epoch.py q parent9 >summary.json
+    "$py" -sB peak_parent_epoch.py q "$mode" >summary.json
     "$py" -IsB - <<'PY'
 import json,math
 s=json.load(open("summary.json"))
 clock=json.load(open("clock.json"))[-1]
 assert clock["step"]==1448 and clock["threshold"]==.1
+assert s["steps"]==clock["step"]*(2 if s["mode"]=="parent9_half" else 1)
 assert math.isclose(s["aexp"],clock["aexp"],rel_tol=1e-10)
 assert s["leaves"]==256**3 and len(s["sites_xyz"])==54
 PY
     marker='PARENT_Z9_VERIFIED q'
+    if [[ $mode == parent9_half ]];then marker=Z9_HALF_PARENT_VERIFIED;fi
     sha256sum rank_*.log transport.json summary.json output_00001/{COMPLETE,info_00001.txt,data_00001.h5} >logs.sha256
 fi
 bytes=$(stat -c %s * output_00001/* |awk '{s+=$1}END{print s+0}')
 test -n "$bytes"
-awk -v x="$bytes" -v mode="$mode" 'BEGIN{exit !(x>0 && x<((mode=="gate"?2:10)*1073741824))}'
+awk -v x="$bytes" -v mode="$mode" 'BEGIN{exit !(x>0 && x<((mode~/^gate/?2:10)*1073741824))}'
 sha256sum --strict --status -c inputs.sha256
 sha256sum logs.sha256 inputs.sha256 jobid.txt revision.txt staged.sha256 job.sbatch policy.txt timing.txt effective.nml precision.json >artifacts.sha256
 echo "$marker" >COMPLETE

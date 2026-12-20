@@ -42,7 +42,9 @@ def audit(log, mode):
         raise ValueError("Outside registered time step limit")
     if np.any(endpoint[:,3]<=0) or np.any(endpoint[:,7]<=0) or np.any(np.diff(endpoint[:,1])<=0):
         raise ValueError("Invalid gas mass, energy or epoch")
-    if mode=="gate":
+    if mode in ("gate","gate_half"):
+        if mode=="gate_half":
+            np.testing.assert_allclose(ends[:,3],.02125,rtol=1.e-12,atol=0)
         if len(ends)!=2 or np.any(endpoint[:,24]):
             raise ValueError("Unexpected reader gate step or source inventory")
         np.testing.assert_allclose(endpoint[:,3],1.,rtol=3e-6,atol=0)
@@ -52,13 +54,14 @@ def audit(log, mode):
         np.testing.assert_allclose(endpoint[[23,71],1], [.01046884562391525,.01151114804179476],
                                    rtol=1e-11,atol=0)
         np.testing.assert_allclose(endpoint[:,3],1.,rtol=3e-6,atol=0)
-    elif mode=="parent9":
-        if len(ends)!=1448 or not endpoint[-2,1] < .1 <= endpoint[-1,1]:
-            raise ValueError("Expected the first crossing of a=0.1 at interval 1448")
-        np.testing.assert_allclose(endpoint[[620,1171,1447],1],
+    elif mode in ("parent9","parent9_half"):
+        factor = 2 if mode=="parent9_half" else 1
+        if len(ends)!=1448*factor or not endpoint[-2,1] < .1 <= endpoint[-1,1]:
+            raise ValueError("Expected the first crossing of a=0.1 at the specified endpoint")
+        np.testing.assert_allclose(endpoint[np.array([621,1172,1448])*factor-1,1],
                                    [.02000715729523397,.05006953549842184,.10003091600664463],
                                    rtol=1.e-10,atol=0)
-        np.testing.assert_allclose(ends[:,3],.0425,rtol=1.e-12,atol=0)
+        np.testing.assert_allclose(ends[:,3],.0425/factor,rtol=1.e-12,atol=0)
         np.testing.assert_allclose(endpoint[:,3],1.,rtol=3e-6,atol=0)
         if np.any(endpoint[:,24]):
             raise ValueError("Parent survey assumes no stellar sources")

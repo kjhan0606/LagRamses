@@ -1,0 +1,2 @@
+Uniform QUMOND parent, noutput=1 aout=0.1 (z=9), first crossing, 3.4 GiB, 10 GiB budget. Zero backups.
+/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_82MvtRxJ/effective.nml tout=1e100 foutput=fbackup=1e9, free bytes 129946332692480

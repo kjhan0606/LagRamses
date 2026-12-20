@@ -1,0 +1,240 @@
+{
+  "mode": "sensitivity",
+  "models": {
+    "q": {
+      "a": 0.10003091600665112,
+      "hubble_kms_mpc": 478.17045538813915,
+      "proper_cell_mpc": 0.05790184020365852
+    },
+    "failed": {
+      "a": 0.10003091600665112,
+      "hubble_kms_mpc": 478.17045538813915,
+      "proper_cell_mpc": 0.05790184020365852
+    }
+  },
+  "radii": {
+    "2": {
+      "q": {
+        "random_contracting": 175,
+        "random_inflow": 3596,
+        "random_count": 8192,
+        "random_quantiles": [
+          -0.5138559925184448,
+          -0.03881913758763786,
+          0.5803802433043862
+        ],
+        "pilots": {
+          "l_MP": {
+            "delta": -0.7594108668679875,
+            "contraction": -0.7586568049727856,
+            "physical_rate_over_H": 1.7586568049727855,
+            "fraction_le": 0.01318359375
+          },
+          "l_PP": {
+            "delta": 0.2078106097549257,
+            "contraction": 0.1599526474815556,
+            "physical_rate_over_H": 0.8400473525184444,
+            "fraction_le": 0.7801513671875
+          },
+          "q_MM": {
+            "delta": -0.2831817015821497,
+            "contraction": -0.2095659125836407,
+            "physical_rate_over_H": 1.2095659125836407,
+            "fraction_le": 0.2449951171875
+          },
+          "q_MP": {
+            "delta": 0.12297109967679165,
+            "contraction": 0.14080223173966266,
+            "physical_rate_over_H": 0.8591977682603373,
+            "fraction_le": 0.76025390625
+          },
+          "q_PM": {
+            "delta": -0.042130605451596304,
+            "contraction": -0.01998869029205595,
+            "physical_rate_over_H": 1.0199886902920559,
+            "fraction_le": 0.5308837890625
+          },
+          "q_PP": {
+            "delta": 0.9013432556233916,
+            "contraction": 0.6436202466917509,
+            "physical_rate_over_H": 0.3563797533082491,
+            "fraction_le": 0.9571533203125
+          }
+        }
+      },
+      "failed": {
+        "random_contracting": 175,
+        "random_inflow": 3596,
+        "random_count": 8192,
+        "random_quantiles": [
+          -0.5138559925164408,
+          -0.03881913758806027,
+          0.5803802433040264
+        ],
+        "pilots": {
+          "l_MP": {
+            "delta": -0.7594108669298252,
+            "contraction": -0.7586568023801282,
+            "physical_rate_over_H": 1.7586568023801283,
+            "fraction_le": 0.01318359375
+          },
+          "l_PP": {
+            "delta": 0.20781060975589094,
+            "contraction": 0.15995264748787438,
+            "physical_rate_over_H": 0.8400473525121256,
+            "fraction_le": 0.7801513671875
+          },
+          "q_MM": {
+            "delta": -0.28318170158252076,
+            "contraction": -0.2095659125881036,
+            "physical_rate_over_H": 1.2095659125881035,
+            "fraction_le": 0.2449951171875
+          },
+          "q_MP": {
+            "delta": 0.12297109967497022,
+            "contraction": 0.14080223173676087,
+            "physical_rate_over_H": 0.8591977682632391,
+            "fraction_le": 0.76025390625
+          },
+          "q_PM": {
+            "delta": -0.04213060545071645,
+            "contraction": -0.019988690290937115,
+            "physical_rate_over_H": 1.0199886902909372,
+            "fraction_le": 0.5308837890625
+          },
+          "q_PP": {
+            "delta": 0.9013432556241956,
+            "contraction": 0.6436202466962412,
+            "physical_rate_over_H": 0.3563797533037588,
+            "fraction_le": 0.9571533203125
+          }
+        }
+      },
+      "max_abs_change_delta_C": [
+        6.0274389809045203e-05,
+        0.0012677269104955924
+      ],
+      "sign_changes_physical": 0
+    },
+    "4": {
+      "q": {
+        "random_contracting": 177,
+        "random_inflow": 3616,
+        "random_count": 8192,
+        "random_quantiles": [
+          -0.5131624142522544,
+          -0.03775164149217472,
+          0.6042239641646417
+        ],
+        "pilots": {
+          "l_MP": {
+            "delta": -0.7559416274436062,
+            "contraction": -0.75143286134535,
+            "physical_rate_over_H": 1.75143286134535,
+            "fraction_le": 0.01416015625
+          },
+          "l_PP": {
+            "delta": 0.20866851529467256,
+            "contraction": 0.1600002322729565,
+            "physical_rate_over_H": 0.8399997677270434,
+            "fraction_le": 0.7755126953125
+          },
+          "q_MM": {
+            "delta": -0.2829916922410287,
+            "contraction": -0.20913803860607688,
+            "physical_rate_over_H": 1.2091380386060768,
+            "fraction_le": 0.2442626953125
+          },
+          "q_MP": {
+            "delta": 0.13166504060008832,
+            "contraction": 0.1499187704215518,
+            "physical_rate_over_H": 0.8500812295784482,
+            "fraction_le": 0.7642822265625
+          },
+          "q_PM": {
+            "delta": -0.04263807655330054,
+            "contraction": -0.020001169116698927,
+            "physical_rate_over_H": 1.020001169116699,
+            "fraction_le": 0.5284423828125
+          },
+          "q_PP": {
+            "delta": 0.9244987249811139,
+            "contraction": 0.6629871313200049,
+            "physical_rate_over_H": 0.33701286867999514,
+            "fraction_le": 0.9552001953125
+          }
+        }
+      },
+      "failed": {
+        "random_contracting": 177,
+        "random_inflow": 3616,
+        "random_count": 8192,
+        "random_quantiles": [
+          -0.5131612749996902,
+          -0.037751643508651345,
+          0.6042239641700318
+        ],
+        "pilots": {
+          "l_MP": {
+            "delta": -0.7559416288038707,
+            "contraction": -0.7514329783199231,
+            "physical_rate_over_H": 1.7514329783199232,
+            "fraction_le": 0.01416015625
+          },
+          "l_PP": {
+            "delta": 0.20866851529564623,
+            "contraction": 0.16000023227929797,
+            "physical_rate_over_H": 0.8399997677207021,
+            "fraction_le": 0.7755126953125
+          },
+          "q_MM": {
+            "delta": -0.28299169224140575,
+            "contraction": -0.20913803861071242,
+            "physical_rate_over_H": 1.2091380386107125,
+            "fraction_le": 0.2442626953125
+          },
+          "q_MP": {
+            "delta": 0.13166504059869677,
+            "contraction": 0.1499187704189095,
+            "physical_rate_over_H": 0.8500812295810904,
+            "fraction_le": 0.7642822265625
+          },
+          "q_PM": {
+            "delta": -0.042638076552448556,
+            "contraction": -0.020001169115683823,
+            "physical_rate_over_H": 1.0200011691156838,
+            "fraction_le": 0.5284423828125
+          },
+          "q_PP": {
+            "delta": 0.9244987249816554,
+            "contraction": 0.662987131324711,
+            "physical_rate_over_H": 0.337012868675289,
+            "fraction_le": 0.9552001953125
+          }
+        }
+      },
+      "max_abs_change_delta_C": [
+        6.440943337837624e-05,
+        0.00016539997347564395
+      ],
+      "sign_changes_physical": 0
+    }
+  },
+  "numerical_difference_only": {
+    "contrast": {
+      "relative_l2": 7.78509208409172e-06,
+      "rms": 1.2182930017362248e-05,
+      "max_component": 0.019181430189531667
+    },
+    "velocity_kms": {
+      "relative_l2": 1.4828620198511406e-05,
+      "rms": 0.01176347110712962,
+      "max_component": 2.5661042459875034
+    },
+    "thermal_code": {
+      "relative_l2": 7.454043551893462e-06,
+      "rms": 8.26512777596189e-11,
+      "max_component": 2.4627425425469314e-07
+    }
+  }
+}
