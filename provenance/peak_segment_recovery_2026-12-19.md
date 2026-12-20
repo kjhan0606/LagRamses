@@ -200,3 +200,56 @@ directories. It rejected 12 inconsistent directory, index, ancestry or
 manifest cases and checked the five density readers statically. The
 trajectory reader selected the expected info file in each fixture. Real
 step-320 fields still require validation once a producer completes.
+
+## Second zoom at q_PP on 21 December
+
+At 03:21 KST job 1790730 was at update 256 of the segment through 320.
+The previous three updates took 1293, 1299 and 1274 seconds. At that
+rate another 64 updates alone would take about 23 hours. The allocation
+had less than 20 hours left. This is an estimate. Slurm still listed
+1790730 as running. Neither the running job nor its consumers were changed.
+
+[Grammar 1797573](results/peak_q320_check_1797573/check.json) checked the
+step-160 restart from 1790641 at a = 0.01169987779057891. It verified
+the digests of the rank logs and the 10,653,559,552-byte HDF5 checkpoint
+with 47,607,589 leaves. The q_PP and l_PP decks have the same digest
+but the builds, sites and particle treatment differ. The check requires
+source mode 127 at q_PP and 63 at l_PP and tests both Slurm identities.
+It rejects incomplete writes, conflicting records and a different exit
+state. The full files remain on GPFS. The archived manifests refer to
+the original directories.
+
+| Job | Required outcome | Purpose |
+|---|---|---|
+| 1797577 | 1790730 ends in TIMEOUT without any new output | Repeat the q_PP segment from 160 to 320 |
+| 1797593 | 1797577 completes and its recovery record and HDF5 epoch pass | Evolve ΛCDM from the same initial realization to the measured scale factor |
+| 1797594 | 1797593 succeeds with 1797577 in its input manifest | Compare velocity and gravitational acceleration increments |
+
+The wrapper at 807cf0b0 runs the original QUMOND script at bef4d6ce
+with step argument 320. It verifies a unique accounting record before
+starting MPI. The other jobs use 6ad8607c. Both branches preserve the
+stellar and AGN prescriptions, cooling, heating and enrichment. Dust
+and radiation transport are off. The original branch depends on
+success of 1790730, so at most one branch can produce a matched pair.
+The replay does not provide replacement inputs to later z = 49 jobs.
+
+* QUMOND uses 16 ranks at 20 GiB each for up to 48 hours.
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_segment_1797577/effective.nml`
+  matches 1790730. With nrestart=2, nstepmax=321, aout=1.1 and
+  foutput=320 it writes one 12–16 GiB dump.
+* ΛCDM uses eight ranks at 32 GiB each for up to 22 hours.
+  `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_lsegment_1797593/effective.nml`
+  matches 1790736. It uses nrestart=0, nstepmax=320, foutput=10⁹
+  and aout=0.01387312356273937. The measured QUMOND scale factor
+  must match to relative tolerance 10⁻¹¹. One 16–22 GiB dump is due.
+
+Both decks use noutput=1, tout=1e100 and fbackup=10⁹. Together the
+two dumps would use 28–38 GiB with a 72 GiB budget and 100 TiB free
+at the second audit. The comparison uses one CPU and 32 GiB for up
+to 45 minutes without any further snapshot. These jobs concern gas
+perturbations at z ≈ 71.08, before a disc rotation curve can be measured.
+
+At 03:27 KST Slurm reported 1790730 running. The original ΛCDM job
+1790736 was pending on afterok:1790730. The replay waited on
+afternotok:1790730. The two new consumers waited on afterok:1797577
+and afterok:1797593, respectively. No replay was running.
