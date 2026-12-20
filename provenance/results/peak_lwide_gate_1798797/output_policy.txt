@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_lwide_gate_40ZP9B19/effective.nml LCDM gate L8 noutput=1 nstepmax=2 aout=1.1 no dumps tout=1e100 foutput=fbackup=1e9 budget=10GiB free=90896355819520
