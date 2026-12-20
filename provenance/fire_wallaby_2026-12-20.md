@@ -770,3 +770,35 @@ are few. The finite bandwidth changes the differences by less than
 0.080 and 0.749 km/s. With this beam the three dipoles mainly
 distinguish smooth velocity trends. These data cannot establish a
 distinct local response to a gas ring.
+
+### Would a narrower beam be sufficient?
+
+[Grammar 1796153](results/rar_fire_qresol_1796153/sampling.csv)
+kept the brightness model, taper, sky footprint, pixels, velocity
+profiles and trial indices fixed. We changed the beam along both
+axes, preserving its orientation and axis ratio. We fitted the
+two smooth profiles in each new set of annuli. Six annuli thus
+give four independent combinations after projection. We used the
+full spectral moment and verified the original spatial response,
+noise covariances and median differences at the native beam.
+
+For the narrower beams we lack measurements of the noise. We used
+the two analytic prescriptions for correlated sky noise and
+spectral sampling defined above. The table gives the accuracy
+expected for QUMOND against NFW with the correct pair of profiles
+and equal prior probabilities. Ranges span those two prescriptions.
+
+| FWHM (arcsec) | Annuli | Fixed rms in Jy/beam | Fixed brightness sensitivity |
+|---|---:|---:|---:|
+| 30.13 | 3 | 50.33–50.43% | 50.33–50.43% |
+| 22.59 | 4 | 50.45–50.64% | 50.81–51.13% |
+| 15.06 | 6 | 50.56–50.87% | 52.26–53.49% |
+
+At half the beam width, keeping the same brightness sensitivity
+requires one quarter of the original rms in Jy/beam. In this more
+favourable case QUMOND against the m11q monopole gives 55.9–60.9%.
+The narrowest beam spans only 2.5 pixels along its minor axis.
+These forecasts cannot include small-scale gas structure absent
+from the input profile. They give little support for making this
+particular galaxy a decisive test of localized features solely by
+narrowing the beam.
