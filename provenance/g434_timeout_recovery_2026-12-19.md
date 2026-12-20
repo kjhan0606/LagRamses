@@ -911,3 +911,71 @@ These small global differences did not predict the subsequent local
 loss of positivity. The minimum alone cannot establish that the same
 cell failed in both runs. This comparison is independent of the
 fixed-mesh z ≃ 9 calculation.
+
+## Can gas advection explain the thermal change at step 276?
+
+[Grammar 1795317](results/g434_advect_1795317/transport.csv) used
+the original CPU flux routine with the same gravity predictor, mesh
+and 17,664 leaves as [1794939](results/g434_cold_1794939/). We tagged
+gas in a scratch copy with K = e/ρ^(5/3), its logarithm and a spatial
+constant. Here e is internal energy per unit volume. The passive
+quantities were advected with the same method and time step as the gas.
+The control scalar stayed constant. In a separate call without the
+new labels we obtained identical fluxes of mass, momentum and energy
+on every cell face used in the comparison. The full table of original
+gas updates also matched byte for byte.
+
+For each cell, e₀(ρ₁/ρ₀)^(5/3) gives the contribution from an adiabatic
+density change at fixed K. Replacing the initial K with its advected
+value gives the passive prediction eₚ. The first three columns after
+the method below give changes as percentages of e₀. They sum to the
+total change during transport. The last column counts cells where
+|e₁/eₚ − 1| exceeds 1%. The step is 0.085.
+
+| Method | Density change alone | Advection of K | Remaining change | Total | Count |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HLLC, monotonized central | −2.62 | 0.00 | −24.09 | −26.71 | 50 |
+| HLLC, minmod | −2.48 | 0.00 | −18.09 | −20.57 | 20 |
+| LLF, minmod | −2.94 | +0.32 | −19.29 | −21.91 | 18 |
+| LLF, sound speed limit | −2.52 | +0.33 | +11.39 | +9.20 | 246 |
+
+At the failing site, the sound speed limit gives 11.65% more energy
+than the passive prediction. Transporting log K gives 11.78% more.
+HLLC with minmod gives 18.55% less with either label. Halving the
+time step leaves differences of +5.73% and −9.02%, respectively,
+over half the interval. For the full step the corresponding regional
+differences are only +0.026% and −0.0076%. Global energy totals
+can conceal large local differences.
+
+The passive calculation tests an adiabatic prediction using the
+numerical mass transport. It cannot measure physical entropy generation
+in shocks or distinguish every numerical contribution to the difference.
+The result applies to the first transport update before source kicks
+and cooling. No passive label entered the evolving simulation.
+
+## Following the HLLC solution beyond the original failure
+
+[Grammar 1794932](results/g434_q279_minmod_1794932/summary.json)
+completed all four updates with minmod, reaching a = 0.01847235637
+at step 280 with 72,850,947 leaves. The original solver failed
+during the last of those updates. The test wrote no new snapshot
+or backup. The archived manifests also cover the full logs and
+checkpoint in the run directory specified in dump_policy.txt.
+
+Grammar 1795339 uses revision 32b5f924 and
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_follow_wB3Cd9fk/effective.nml`
+(SHA-256 a4c7f30dce2e3503e1c47952278d7fab845c1007bc51857e9470f7baec66669c).
+Only nstepmax changes from 280 to 288. The read-only probe from
+1794943 now measures the original cell under HLLC with minmod.
+It must reproduce the local first update, match the previous
+four-step endpoint in scale factor, leaf count and global gas
+energy, and report all twelve updates for a successful comparison.
+We restart from 276 because neither short test wrote an endpoint.
+The calculation requests 16 MPI ranks at 20 GiB per rank for up to
+10 hours, with the same 0.085 step cap. Stellar and AGN modules
+are enabled but the starting state contains no stars or sinks.
+Cooling, heating and enrichment are enabled. Dust and radiation
+transport are off. The schedule has noutput = 1, aout = 1.1,
+tout = 10¹⁰⁰ and foutput = fbackup = 10⁹. It allows zero new
+snapshots and backups. The previous dump used 15.6 GB. The allowance
+for logs is 4 GiB and free space was 120 TiB at staging.
