@@ -1,0 +1,47 @@
+--- a/driver.f90
++++ b/driver.f90
+@@ -10,6 +10,7 @@
+   real(dp),dimension(nvector,if1:if2,jf1:jf2,kf1:kf2,2,ndim)::tmp
+   real(dp)::dt,dx,cube(-1:4,-1:4,-1:4,21),du(5,2,2,2),boundary(5,2,2,2,3)
+   real(dp)::delta(3,2,2,2),rho,e,q(-1:4,-1:4,-1:4,3),reference(3,3,3,5,3)
++  real(dp)::exchange(nvar,2,3,2,2,2)
+   integer::n,i,j,k,id,method,split
+   if(nvar/=18.or.ndim/=3.or.iu1/=-1.or.iu2/=4)error stop 'layout'
+   gamma=5.d0/3.d0
+@@ -24,6 +25,7 @@
+   open(21,file='stencils.bin',access='stream',form='unformatted',status='old')
+   open(22,file='increments.bin',access='stream',form='unformatted',status='new')
+   open(23,file='passive.bin',access='stream',form='unformatted',status='new')
++  open(24,file='exchanges.bin',access='stream',form='unformatted',status='new')
+   read(21)n
+   if(n<1.or.n>4096)error stop 'invalid block count'
+   do id=1,n
+@@ -54,6 +56,22 @@
+            uin(1,:,:,:,:)=cube(:,:,:,1:18)
+            gravin(1,:,:,:,:)=cube(:,:,:,19:21)
+            call unsplit(uin,gravin,flux,tmp,dx,dx,dx,dt,1,uouter)
++           ! Signed contributions to each cell from the original physical and passive fields.
++           if(method==1.or.method==4)then
++              do k=1,2
++                 do j=1,2
++                    do i=1,2
++                       exchange(:,1,1,i,j,k)= flux(1,i,j,k,:,1)
++                       exchange(:,2,1,i,j,k)=-flux(1,i+1,j,k,:,1)
++                       exchange(:,1,2,i,j,k)= flux(1,i,j,k,:,2)
++                       exchange(:,2,2,i,j,k)=-flux(1,i,j+1,k,:,2)
++                       exchange(:,1,3,i,j,k)= flux(1,i,j,k,:,3)
++                       exchange(:,2,3,i,j,k)=-flux(1,i,j,k+1,:,3)
++                    enddo
++                 enddo
++              enddo
++              write(24)exchange
++           endif
+            reference(:,:2,:2,:,1)=flux(1,1:3,1:2,1:2,1:5,1)
+            reference(:2,:,:2,:,2)=flux(1,1:2,1:3,1:2,1:5,2)
+            reference(:2,:2,:,:,3)=flux(1,1:2,1:2,1:3,1:5,3)
+@@ -90,4 +108,5 @@
+   close(21)
+   close(22)
+   close(23)
++  close(24)
+ end program

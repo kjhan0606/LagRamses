@@ -1,0 +1,8 @@
+{
+  "full_oct_count": 4096,
+  "usable_oct_count": 2208,
+  "matched_faces_per_method": 24056,
+  "target_initial_energy": 7.292045482795014e-13,
+  "minimum_initial_energy": 7.292045482795014e-13,
+  "scope": "Single updates only. No boundary interpolation, source kicks or cooling."
+}
