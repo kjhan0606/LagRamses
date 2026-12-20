@@ -1,0 +1,14 @@
+constant_sfr_broad fine verified
+constant_sfr_broad baseline verified
+constant_sfr_broad half_beam verified
+constant_sfr_broad half_finer verified
+constant_sfr_broad within_stars verified
+constant_sfr_broad g_outer verified
+constant_sfr_broad z_outer verified
+broad_formed_mass fine verified
+broad_formed_mass baseline verified
+broad_formed_mass half_beam verified
+broad_formed_mass half_finer verified
+broad_formed_mass within_stars verified
+broad_formed_mass g_outer verified
+broad_formed_mass z_outer verified
