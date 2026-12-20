@@ -1,0 +1,1 @@
+Gas mass and velocity-gradient sensitivity. Mode q. No simulation, snapshots or backups. 1 GiB allowance.

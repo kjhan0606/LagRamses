@@ -48,3 +48,83 @@ the smallest C across six displacements and the largest fraction
 of the mass in a single cell. The catalogue order follows decreasing
 inner density. The additional selections are exploratory and do not
 replace the fixed centres.
+
+## What the parent resolves
+
+[Grammar 1797720](results/peak_z9_peaks_1797720/summary.json) analysed the
+QUMOND gas at z = 8.997. The parent spans 100 comoving Mpc/h and has
+256 cells per side. Each cell is about 58 physical kpc across. The two
+apertures probe the flow on scales much larger than a galactic disc.
+
+The density selection found 56 maxima. At 47 of them the gas contracted
+within two cells. At 44 it contracted at both radii. Of these, 43 passed
+the displacement and deletion tests on C. Only four also had negative
+principal rates along all three axes at both original apertures.
+The largest mean density within two cells occurred at (6, 110, 159).
+The densest individual cell was at (14, 226, 89). Neither of the two
+[original pilot regions](peak_gas_expansion_2026-12-21.md) had C > 1.
+
+## Can the existing zoom cover the gas?
+
+We used the [q_PP initial conditions](results/peak_qpp_fields_1790387/summary.json)
+to define two reference volumes. The mask marks 30,114,000 cells at
+level 14. The entire stored cube contains 408³ cells, including the
+buffer. Divide each count by 64³ to express these volumes in units
+of one level 8 cell.
+
+For each aperture we sum the final gas density in units of the mean
+over the parent. This gives the gas mass M in units of the mean mass
+of a parent cell. In this periodic calculation the gas conserves mass.
+The initial field has a maximum density D in units of its own mean.
+Any region supplying all the gas must therefore occupy at least M/D
+parent cell volumes. A region of volume V can supply at most DV/M of
+the mass, capped at unity. The argument uses only the resolved initial
+field and allows the patch to lie anywhere. Refinement can add new
+modes and change the flow. The estimate does not locate the initial
+material or prescribe the resolution needed for a smaller galaxy.
+
+[Grammar 1797755](results/peak_z9_supply_1797755/summary.json) measured
+D = 1.002703 at z = 99. The mask and the full cube could initially
+supply at most 115.19 and 259.78 mean cell masses. For the smaller
+aperture, seven of the 56 maxima passed the mass condition for the
+mask. Only one of the 43 sites with stable C passed. None of the four
+sites with three negative principal rates passed even for the full
+cube. For the larger aperture the whole cube was too small for every
+site.
+
+| Rank by inner density | Centre | Minimum inner source volume in parent cells | Maximum fraction from the mask | Maximum fraction from the cube | Three negative rates in every test |
+|---|---|---:|---:|---:|---|
+| 1 | (6, 110, 159) | 3408 | 3.37% | 7.60% | No |
+| 2 | (15, 226, 88) | 3149 | 3.65% | 8.23% | Yes |
+| 3 | (5, 101, 158) | 2982 | 3.85% | 8.69% | No |
+| 4 | (251, 230, 115) | 2911 | 3.95% | 8.90% | Yes |
+
+The last column checks six shifts, excision of the most massive cell
+and a fit with equal cell weights, separately at both radii. At rank 1
+the largest outer rate changed from −0.064 H to +0.100 H for one
+of the shifts. At rank 3 removing the most massive cell changed
+the sign at both radii. At ranks 2 and 4 all the rates stayed negative.
+The test was exploratory. The initial mass constraint rules out simply
+moving the same mask to cover either entire inner aperture. Future
+zooms need to trace which gas supplies the smaller object of interest.
+
+## Kinematic comparison
+
+Use all 56 QUMOND positions and the six pilots in each run. Keep the
+original QUMOND ranks fixed. A sample selected on QUMOND density can
+favour that model. The independent peak lists in jobs 1797725 and
+1797726 allow the selection to be checked in both directions.
+
+For [each aperture](tools/peak_z9_spin.py) subtract the position and
+peculiar velocity of the centre of mass and add the local Hubble flow.
+Project these physical velocities onto the radial direction and the
+azimuthal direction around the net angular momentum. Divide the kinetic
+energy of each component by the total kinetic energy in the same
+frame. Thermal energy is excluded. The inward fraction includes only
+negative radial velocities. The corotating fraction includes only
+positive azimuthal velocities. The rotation axis is fitted separately
+at each radius. We also report the contribution of a rigid rotation
+with the same projected angular momentum and moment of inertia.
+The reported ranges include the original measurement, the six shifts
+and the deletion test. These fractions describe resolved gas motion.
+They do not measure the force balance of a rotationally supported disc.
