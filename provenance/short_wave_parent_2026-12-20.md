@@ -235,3 +235,11 @@ sensitivity to numerical perturbations. Keep the parent long waves
 in zoom initial conditions. Test the sensitivity at fixed phases with
 changes in numerical resolution before extrapolating to other boxes.
 No disc or rotation curve has been measured at this epoch.
+
+The [growth comparison from 1795553](results/peak_short_plot_1795553/growth.pdf)
+shows the ratio of the rms growth amplitudes and their correlation.
+Horizontal bars delimit the Fourier bands. Each symbol denotes one
+band in a single realization. We verified that the two norms and
+their correlation reproduce the norm of the difference in every
+band. The bands nearest the grid scale are particularly susceptible
+to discretization.

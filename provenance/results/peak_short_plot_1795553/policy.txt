@@ -1,0 +1,1 @@
+Read archived growth statistics only. No snapshots or backups. 1 GiB allowance.
