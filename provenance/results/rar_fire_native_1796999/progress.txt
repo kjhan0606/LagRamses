@@ -1,0 +1,13 @@
+m11e star 326376 ['Coordinates', 'Masses', 'Metallicity', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'StellarFormationTime', 'Velocities']
+m11i star 194680 ['Coordinates', 'Masses', 'Metallicity', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'StellarFormationTime', 'Velocities']
+m11e star {'count': 288576, 'mass_Msun': np.float64(1525993105.266152)}
+m11i star {'count': 191543, 'mass_Msun': np.float64(1021263572.9787928)}
+m11i gas 4397417 ['Coordinates', 'Density', 'ElectronAbundance', 'InternalEnergy', 'Masses', 'Metallicity', 'NeutralHydrogenAbundance', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'SmoothingLength', 'StarFormationRate', 'Velocities']
+m11e gas 10886907 ['Coordinates', 'Density', 'ElectronAbundance', 'InternalEnergy', 'Masses', 'Metallicity', 'NeutralHydrogenAbundance', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'SmoothingLength', 'StarFormationRate', 'Velocities']
+m11i gas {'count': 200583, 'mass_Msun': np.float64(1614795852.6067257)}
+m11i dm 4592104 ['Coordinates', 'Masses', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'Velocities']
+m11i dm {'count': 467022, 'mass_Msun': np.float64(18166692582.032272)}
+m11e gas {'count': 272647, 'mass_Msun': np.float64(2170792272.7734876)}
+m11e dm 11213040 ['Coordinates', 'Masses', 'ParticleChildIDsNumber', 'ParticleIDGenerationNumber', 'ParticleIDs', 'Velocities']
+m11e dm {'count': 813767, 'mass_Msun': np.float64(31654729161.37269)}
+NATIVE_APERTURES_VERIFIED
