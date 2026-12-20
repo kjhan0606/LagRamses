@@ -1,0 +1,22 @@
+measured NGC5105
+measured NGC4897
+measured NGC4713
+measured NGC4765
+measured UGC08053
+measured NGC5054
+measured UGC08155
+nine prior pairs verified
+homology verified
+28
+30
+32
+34
+36
+38
+40
+45
+50
+60
+70
+80
+WALL_DISTANCE_VERIFIED
