@@ -44,7 +44,7 @@ def projector(d):
     return p, s[0]/s[-1]
 
 
-def prepare(base, extra, view, window, previous):
+def prepare(base, extra, view, window, previous, *, positions=None):
     keys, correction = [], {}
     w = window[0]
 
@@ -53,6 +53,8 @@ def prepare(base, extra, view, window, previous):
         filters["shared"] = projector(d)
         if origin != "survey":
             return
+        if positions is not None:
+            positions[name] = xy, q
         for case in CASES:
             args = case if isinstance(case, tuple) else (case,)
             radial = "flat" if args[0] in ("flat", "flat_stream") else "rising"

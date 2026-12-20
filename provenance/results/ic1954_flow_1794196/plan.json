@@ -1,0 +1,68 @@
+{
+  "seed": 19542029,
+  "train": [
+    "flat",
+    "rising",
+    "flat_stream",
+    "stream"
+  ],
+  "test": [
+    [
+      "stream",
+      7.0,
+      0.0
+    ],
+    [
+      "stream",
+      67.0,
+      0.0
+    ],
+    [
+      "stream",
+      7.0,
+      45.0
+    ],
+    [
+      "stream",
+      67.0,
+      45.0
+    ],
+    [
+      "stream",
+      7.0,
+      -45.0
+    ],
+    [
+      "stream",
+      67.0,
+      -45.0
+    ]
+  ],
+  "snr": 50,
+  "per_train": 256,
+  "per_test": 128,
+  "methods": [
+    "free",
+    "geometry",
+    "sense",
+    "shared",
+    "shared_geometry",
+    "flow",
+    "flow_geometry",
+    "flow_sense"
+  ],
+  "order": [
+    "newton",
+    "qumond",
+    "abstain",
+    "fail"
+  ],
+  "units": "km/s",
+  "reference": "first harmonic",
+  "geometry": "Exact centre, axis ratio and position angle. Sense also known in sense arms.",
+  "shared": "Fit one third-harmonic sine and cosine pair across the five rings.",
+  "flow": "Subtract the injected streaming field in projected, intensity-weighted velocity. No subtraction of the rising circular profile or the injected force response.",
+  "test_description": "Rising circular profile. Phase at 72 arcsec and signed change between 40 and 104 arcsec. Fixed phase outside the two endpoint radii.",
+  "calibration": "Maximum 245th of 256 wrong margins per training cell, by method and footprint.",
+  "scope": "Conditional sensitivities with ideal external information, no measured velocities."
+}
