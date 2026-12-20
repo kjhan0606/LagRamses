@@ -1,0 +1,18 @@
+{
+  "calibration": [
+    "flat",
+    "rising",
+    "flat_stream",
+    "stream"
+  ],
+  "additional_phases_deg": [
+    82,
+    127
+  ],
+  "default_phase_deg": 37,
+  "seed": 19542028,
+  "nominal_snr": 50,
+  "calibration_per_cell": 256,
+  "tests_per_cell": 128,
+  "rule": "Maximum 245th order statistic across simulated cells at fixed footprint and fit. Errors include assignments on nulls and choosing the opposite model. No observed velocities. Independent noise for all inputs, with one fixed noise amplitude per footprint, input geometry and rotation sense."
+}

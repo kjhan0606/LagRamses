@@ -315,3 +315,169 @@ and the 512-grid rms at 25 Myr on the right. Each point on the
 right represents one centre, rotation sense and axis ratio. The
 vertical lines span model choices at a fixed 1 km/s cap per harmonic.
 They do not represent statistical confidence intervals.
+
+## Can the angular velocity predictions be distinguished in synthetic spectra?
+
+The previous experiment classified the orientation. Here the
+[classifier](tools/ic1954_class.py) has to select the force law or
+abstain. The two angular velocity fields use the measured distributions
+of stellar light, H I and CO, the common imposed circular speed of
+120 km/s and the same 25 Myr perturbation calculation as above. We
+use the 256³ calculations to make spectra and the 512³ calculations
+to fit them. The code reproduces 60 projected QUMOND minus Newtonian
+velocity vectors from [1793983](results/ic1954_sky_1793983/) after
+calculating the two responses separately.
+
+A centred spherical halo contributes only to the imposed background.
+The Newtonian template therefore describes the angular response to
+the baryons. It cannot represent the full range of ΛCDM haloes. The
+third input, called the null, has zero angular gravitational response.
+The tests use three input geometries at the survey centre, two
+rotation senses and two separate sky footprints. Each fit searches
+six geometries, both centres and both rotation senses. We subtract
+the trial response and fit either the first harmonic alone or the
+first and third harmonics on the five radial nodes. For each template
+we minimize the rms of the residuals at 45 opposing pairs. Noise
+includes the beam and channel correlations described above. The
+residuals enter the ranking with equal weight.
+
+An assignment requires a smaller rms than both the competing model
+and the null. For each footprint, noise level and harmonic fit we
+set the minimum required advantage from the upper 95th percentile
+of 768 flat null trials, with a floor of zero. We then generate
+fresh independent noise for each test case. Both fits see the same
+spectra. Each row covers 1536 mock spectra per input, comprising
+128 noise realizations for each combination of footprint, sense and
+input geometry. These counts describe a balanced set of scenarios
+for one galaxy. They do not estimate population frequencies.
+
+The streaming stress test changes the projected background to
+120 tanh(R/30″) km/s and adds radial and azimuthal streaming with
+amplitudes 6 and 4 km/s at phase 37°. We superpose these on the
+same perturbations computed at fixed circular speed. This tests a
+mismatch in the projected kinematics. It is not a dynamical solution
+for a rising rotation curve. The null in this case includes streaming.
+
+Two input checks stopped earlier attempts before classification.
+In 1794147 the absolute zero mode of one force transform reached
+1.065 × 10⁻¹⁴. We recentered the angular force a second time and
+kept the 10⁻¹⁴ check. In 1794153 the finite synthetic band changed
+the full centroid by up to 1.414 × 10⁻¹⁰ km/s in the failing case.
+We extended the band from ±180 to ±256 km/s for every spectrum,
+including the nulls, at 4 km/s spacing. Each spectrum must integrate
+to unity within 10⁻¹² and match the expected intensity-weighted
+velocity to 10⁻¹⁰ km/s before noise. The extraction then uses the
+same search and 13-channel window as the orientation tests.
+
+[1794158](results/ic1954_class_1794158/report.txt) gives the
+following counts. The two recovery columns count correct assignments
+when that model was injected. The last two columns count all assignments
+to a gravity model among the nulls and all abstentions among the
+3072 spectra that contain a gravity signal. No velocity extraction
+failed. See the [full records](results/ic1954_class_1794158/recovery.json)
+for both misclassification directions and both sky footprints.
+
+| Background | S/N | Harmonics | Newtonian / 1536 | QUMOND / 1536 | Null errors / 1536 | Abstain / 3072 |
+|---|---:|---|---:|---:|---:|---:|
+| Flat | 20 | 1 | 438 | 769 | 77 | 1708 |
+| Flat | 20 | 1, 3 | 21 | 105 | 88 | 2841 |
+| Flat | 50 | 1 | 1199 | 1206 | 59 | 456 |
+| Flat | 50 | 1, 3 | 38 | 258 | 93 | 2658 |
+| Rising with streaming | 20 | 1 | 448 | 591 | 138 | 1873 |
+| Rising with streaming | 20 | 1, 3 | 29 | 94 | 78 | 2860 |
+| Rising with streaming | 50 | 1 | 1039 | 872 | 263 | 690 |
+| Rising with streaming | 50 | 1, 3 | 34 | 234 | 100 | 2663 |
+
+At S/N 50 the first-harmonic fit misclassified 136 QUMOND injections
+as Newtonian on a flat background, rising to 414 with the changed
+flow. The reverse errors were 75 and 57. On the latter background
+223 nulls were assigned to the Newtonian model and 40 to QUMOND.
+Fitting the third harmonic as well removed much of the power to
+identify either input. The noise amplitude here scales with the
+median spectrum peak in each input case.
+
+### Vary the radial profile and streaming separately
+
+[1794175](results/ic1954_factor_1794175/report.txt) used a new seed.
+We fixed the noise scale to the median peak of the flat null spectra
+at each orientation, rotation sense and footprint. We used the same
+noise realization for four different backgrounds at fixed input model.
+The [figure](results/ic1954_factor_1794175/classification.pdf) shows
+the fraction recovered for each model and the fraction of nulls
+assigned to either model at S/N 50. The table gives counts for
+the first harmonic fit. Each column uses 1536 trials per row.
+
+| Profile | Streaming | Newtonian recovered | QUMOND recovered | QUMOND called Newtonian | Null errors |
+|---|---|---:|---:|---:|---:|
+| Flat | No | 1178 | 1185 | 105 | 57 |
+| Rising | No | 1119 | 1144 | 113 | 106 |
+| Flat | Yes | 1118 | 897 | 404 | 169 |
+| Rising | Yes | 1020 | 862 | 386 | 236 |
+
+At fixed flat rotation speed, streaming alone caused 141 new null
+errors and removed 29. Changing only the radial profile caused 77
+new errors and removed 28. Changing both caused 207 new errors and
+removed 28. The joint case also shows strong geometry dependence.
+The null error counts out of 512 were 11 for the global H I angle,
+143 for the inner H I angle and 82 for the infrared angle. Adding
+a third harmonic reduced the joint null count to 69 of 1536, but
+the fit abstained on 1386 Newtonian and 1273 QUMOND inputs.
+[Transition tables](results/ic1954_factor_1794175/factor.json)
+give paired changes for all classes. They include every failure.
+
+### Calibrate on both types of wrong assignment
+
+The [next test](tools/ic1954_robust.py) uses new noise at nominal
+S/N 50. We set the score to zero for correct decisions, abstentions
+and failed extractions. Otherwise it equals the positive margin of
+the wrong model against its nearest competitor. This includes either
+assignment to a null. We calibrate each footprint and harmonic fit
+separately. We simulate 256 spectra per combination of geometry,
+sense, background and input class. The threshold is the largest
+245th smallest score across the 72 combinations. The test demands
+strict exceedance. For a fresh exchangeable trial within one such
+combination, the probability of exceeding its own order statistic
+is at most 12/257, averaged over calibration and test noise.
+This marginal rank bound does not constrain new physical scenarios
+or guarantee an empirical rate below 5% in every finite test set.
+
+The test uses independent noise across input models and scenarios.
+It repeats the four calibration scenarios and adds streaming at
+82° and 127° with each radial profile. These phases respectively
+shift the twofold velocity pattern by a quarter cycle and reverse
+its sign relative to 37°. The phases were fixed before this job.
+All scenarios share the same mass maps and force templates.
+
+[1794183](results/ic1954_robust_1794183/report.txt) gave first
+harmonic thresholds of 0.05052 and 0.04970 km/s for the H I and
+infrared footprints. With the third harmonic they were 0.01138 and
+0.01016 km/s. The table pools only the two new phases, both radial
+profiles and the two footprints. Each row represents 6144 simulated
+spectra. The same spectra enter both fits.
+
+| Harmonics | Input | Assigned Newtonian | Assigned QUMOND | Abstained | Failed |
+|---|---|---:|---:|---:|---:|
+| 1 | Newtonian | 1856 | 19 | 4269 | 0 |
+| 1 | QUMOND | 9 | 2442 | 3693 | 0 |
+| 1 | Null | 7 | 0 | 6137 | 0 |
+| 1, 3 | Newtonian | 61 | 56 | 6027 | 0 |
+| 1, 3 | QUMOND | 49 | 200 | 5895 | 0 |
+| 1, 3 | Null | 35 | 25 | 6084 | 0 |
+
+With the first harmonic, the test recovered 4298 of 12,288 injected
+models, chose the wrong one in 28 and abstained in 7962. The small
+pooled error count hides sensitivity to individual conditions. At
+127° on a rising profile, one combination of footprint, geometry
+and rotation sense yielded nine incorrect QUMOND assignments in
+128 Newtonian trials. With both harmonics the test abstained on
+11,922 of the 12,288 injections. The [full results](results/ic1954_robust_1794183/robust.json)
+give the per-combination calibration and test counts.
+
+The simulated sky orientations, artificial flow phases and noise
+levels are sensitivity tests. No observed IC 1954 velocities entered
+these calculations. An observing programme would need independent
+constraints on the disc orientation and noncircular motions, realistic
+line profiles and a halo population before using a classification
+as a test of gravity. These results do not justify opening the
+validation velocity data or selecting a preferred orientation from
+the model contrast.
