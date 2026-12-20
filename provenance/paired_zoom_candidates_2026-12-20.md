@@ -1455,3 +1455,56 @@ either curve.
 | Pair minus isolated disc | −1.4979 | 0.0140 |
 | Single minus uniform after force subtraction | −0.7911 | 0.0131 |
 | Pair minus isolated disc after force subtraction | −0.2227 | 0.0070 |
+
+### A change in the RAR at fixed baryonic acceleration
+
+The numerator and denominator in the upper panel use the same
+prescribed disc. We take the logarithm of the ratio of the mean
+inward accelerations. For a RAR constructed with only the local
+disc on the baryonic axis, this gives the vertical shift at
+fixed baryonic acceleration. It does not include the companion
+on the baryonic axis. We use the uniform-field control for one
+companion and the disc alone for the symmetric pair.
+
+The lower panel gives the change in the coefficient of cos(2φ)
+for the inward radial acceleration. We take φ = 0 along the axis
+of the companions. We normalize twice the angular mean of
+g_R cos(2φ) by the mean radial field of the disc alone. Subtracting
+the control coefficient matters because the refinement patches
+around the two possible companions break the rotational symmetry
+of the mesh even for an isolated disc.
+
+Lines show the 125 pc calculation. Solid lines include the direct
+companion force. For dashed lines we subtract the companion-only
+solution before computing each statistic. Shading spans the four
+mesh configurations and does not describe statistical uncertainty.
+
+[Grammar 1792433, figure](results/peak_ddo154_effects_1792433/effects.pdf)
+and [table](results/peak_ddo154_effects_1792433/effects.csv)
+use the same 2.645 × 10⁹ solar masses in external material. The table
+below quotes the last ring. The range is the maximum minus the minimum
+across all four numerical configurations.
+
+| Comparison | Shift at 125 pc (dex) | Range (dex) | Change in cos(2φ) at 125 pc (%) |
+|---|---:|---:|---:|
+| Single versus uniform | −0.01370 | 0.00029 | −7.90 |
+| Pair versus isolated disc | −0.02301 | 0.00035 | −13.57 |
+| Single after subtraction | −0.01228 | 0.00037 | +4.08 |
+| Pair after subtraction | −0.00338 | 0.00054 | +6.09 |
+
+For the pair, the small residual in the azimuthal mean coexists
+with a larger angular modulation. Its coefficient changes sign
+when we subtract the field of the companions. The subtraction
+isolates a response to adding the disc in this numerical experiment.
+It is not an observational correction. The uniform field at the
+origin does not suffice to reproduce the combined field elsewhere
+in these tests. The size of the effect in a zoom depends on the
+actual distribution of the surrounding mass and on the disc
+response.
+
+Grammar 1792490 uses c734f86e to halve the cell size again to
+62.5 pc at the original box size. It requests one CPU, 24 GiB
+and six hours. It writes diagnostic planes only. Job 1792491
+uses 3540477a and compares all three spacings after a successful
+solve. A failure to reach the fixed tolerance would leave the
+third spacing unmeasured.
