@@ -72,6 +72,6 @@ right.set_ylim(lo,hi+.53*(hi-lo))
 right.set_ylabel('H I prediction error (rms in σ)')
 right.legend(loc='upper left',frameon=False,handlelength=1.6,borderpad=.2)
 for ax in (left,right):
-    ax.axvline(s[np.argmin(arr(summary,'mean_heldout_rms'))],color='#777777',ls=':',lw=1,zorder=0)
+    ax.axvline(s[np.argmin(arr(summary,'mean_heldout_rms'))],ymax=.60 if ax is left else 1, color='#777777',ls=':',lw=1,zorder=0)
 for ext in ('pdf','png'):
     fig.savefig('smoothing.'+ext,dpi=160)
