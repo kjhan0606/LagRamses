@@ -1176,3 +1176,38 @@ control changes the entire underlying velocity field before applying
 the nonlinear response and uses a library specific to that control.
 Its accuracy cannot be interpreted as recovery of residuals from
 the physical experiment.
+
+## A confident relative choice can mask a poor fit
+
+[Grammar 1796402](results/rar_p2_stress_1796402/stress.csv) always
+uses the physical templates. It reproduced every nominal six-field
+log likelihood ratio from 1796384 field by field with a second
+implementation. It keeps the norm of the observation in each
+likelihood. For each gravity model, the first 512 injections from
+that model calibrate the lower 5% tail of the joint log predictive
+density. We assess the remaining 512 per label. The empirical
+cut has finite calibration error. At nominal noise, both models
+fall below their cuts in 6.45–7.62% of the physical injections.
+
+| Injected data | Balanced accuracy for the gravity label | Both fits fail |
+|---|---:|---:|
+| Physical | 100% | 6.45–7.62% |
+| Smooth difference only | 100% | 8.50–10.25% |
+| Residual difference only | 60.74–68.26% | 38.38–53.91% |
+| Projected brightness tilt | 100% | 64.55–65.04% |
+| Twice the assumed noise | 99.02–99.71% | 100% |
+
+The tilt multiplies the projected signal by 0.9 at the first
+annulus and 1.1 at the last, interpolating between them. It does
+not change the baryonic potential or the noise. This deliberately
+coherent stress test does not estimate the actual brightness error.
+When the fit knows that the rms has increased by a factor of two,
+four or eight, the corresponding accuracies are 99.61–99.90%,
+92.19–95.70% and 75.10–78.91%.
+
+For residual-only injections the physical classifier gives odds
+above 19 to 1 for the wrong label in 23.54–30.37% of cases. In
+12.79–13.28% of all cases it does so even when the check does not
+reject both fits. The smooth control therefore needs a direct test.
+The relative preference between two rigid physical templates cannot
+by itself establish the presence of small-scale structure.
