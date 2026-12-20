@@ -1663,3 +1663,46 @@ The relative discrepancies from the respective initial integrals were
 accretion into a fixed aperture. Compare gas masses in the same spatial
 aperture to their own initial values, and use the matched Newtonian
 baryon control to identify the response to changing the force law.
+
+## Gas passing through a fixed sphere
+
+A region may gain mass from compression or because a density gradient
+passes across its boundary. We compare the two effects with the same
+initial fields and first outputs used for the mass histories. The
+calculation uses the earlier calibrated runs at both sites. No
+Population III star has formed at these epochs.
+
+[The analysis](tools/peak_gas_translation.py) integrates the continuity
+equation over a sphere at a fixed comoving position. Let ρ = 1 + δ_b,
+u be the peculiar velocity in supercomoving units and U the instantaneous
+mass-weighted mean of u within the sphere. Then
+
+```
+−∇·(ρ u) = −ρ ∇·u − U·∇ρ − (u − U)·∇ρ .
+```
+
+We measure each term on the L14 grid. From left to right on the
+right-hand side these are compression, bulk translation and advection
+relative to the bulk. The choice of U redistributes the last two terms.
+We repeat the split with U measured inside twice the radius for the
+four inner spheres. No sphere follows a fluid element.
+
+For each model we integrate the source at the two endpoints with the
+trapezoid rule and the model's own elapsed supercomoving time. We
+measure the mass change independently from the two density fields.
+The difference from the flux estimate includes temporal sampling
+and differences between the reconstructed and solver fluxes. A
+separate remainder measures the failure of the discrete derivative
+to obey the product rule. The two spatial estimates use second- and
+fourth-order centred differences with a two-cell margin. Synthetic
+tests cover uniform translation across a linear density gradient,
+uniform contraction and a shift of the velocity origin.
+
+The first analyses (1793350 and 1793351) stopped when the checkpoint
+box length differed from the nominal 100 Mpc/h by 6.56 × 10⁻⁹ in
+relative terms. Revision de0732d0 derives the length from the initial
+cell spacing and Hubble constant, following init_time.kjhan.f90. It
+requires the L8 and L14 inputs to imply the same size and the checkpoint
+to agree to one part in 10¹³. The nominal size is checked at the precision
+of the single-precision GRAFIC header. These changes affect the analysis
+of existing outputs only.

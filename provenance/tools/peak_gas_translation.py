@@ -49,13 +49,59 @@ def average(f, w):
     return np.sum(f[(slice(k-n, k+n),)*3]*w)
 
 
+def bulk(d, v, w):
+    rho = 1+d[CORE]
+    return np.array([average(u[CORE]*rho,w) for u in v])/average(rho,w)
+
+
+def translated(f, offset, width, cubic):
+    """Sample the final cell averages at x + offset, without wrapping the zoom."""
+    centre = len(f)//2
+    assert centre >= width+2 and max(abs(offset)) < 1
+    region = (slice(centre-width-2,centre+width+2),)*3
+    g = f[region]
+    for axis, delta in enumerate(offset):
+        nodes = np.array([-1,0,1,2] if cubic else [0,1])
+        if delta < 0:
+            nodes = -nodes
+        x = np.moveaxis(g,axis,0)
+        y = np.zeros_like(x[2:-2])
+        for i in nodes:
+            other = nodes[nodes!=i]
+            weight = np.prod((delta-other)/(i-other))
+            y += weight*x[2+i:len(x)-2+i]
+        g = np.moveaxis(y,0,axis)
+    return g
+
+
+def after_shift(d, w, displacement, scale, fixed):
+    mid, size = len(d)//2, len(w)//2
+    central = d[(slice(mid-size,mid+size),)*3]
+    record = dict(offset_l14=displacement.tolist())
+    for key,cubic in (("linear",False),("cubic",True)):
+        moved = translated(d,displacement,size,cubic)
+        assert np.isfinite(moved).all() and moved.min()>-1
+        record[key+"_change_msun"] = fixed+scale*np.sum(w*(moved-central))
+    return record
+
+
+def shift_control():
+    x,y,z = np.indices((20,)*3)-9.5
+    delta = np.array([-.35,.05,.67])
+    for cubic in (False, True):
+        # Advect an affine field and recover it in the translating window.
+        f = 3*x+2*y-4*z
+        g = f-delta@np.array([3,2,-4])
+        np.testing.assert_allclose(translated(g,delta,8,cubic),f[CORE],atol=1.e-13,rtol=0.)
+    f = (x-delta[0])**3+(y-delta[1])*(z-delta[2])
+    np.testing.assert_allclose(translated(f,delta,8,True),(x**3+y*z)[CORE],atol=1.e-12,rtol=0.)
+
+
 def terms(d, v, parts, w, bulk_weight):
     net, comp, adv, grad = parts
-    rho = 1+d[CORE]
-    mass = average(rho, bulk_weight)
-    bulk = np.array([average(u[CORE]*rho, bulk_weight) for u in v])/mass
+    velocity = bulk(d,v,bulk_weight)
     net, comp, adv = [average(t,w) for t in (net,comp,adv)]
-    translation = -sum(speed*average(g,w) for speed,g in zip(bulk,grad))
+    translation = -sum(speed*average(g,w) for speed,g in zip(velocity,grad))
     return dict(net=net, compression=comp, translation=translation,
                 relative_advection=adv-translation, stencil_remainder=net-comp-adv)
 
@@ -101,6 +147,7 @@ def run(site, mode):
         np.testing.assert_allclose(w.sum(),1,rtol=1e-12)
     rows = {r:dict(comoving_kpc_h=r*dx,models={}) for r in windows}
     elapsed = {}
+    offsets = {}
     for m in "qnl":
         root = Path(site,m)
         logs = [(root/f"rank_{i}.log").read_text() for i in range(8 if m=="l" else 16)]
@@ -148,7 +195,7 @@ def run(site, mode):
         for order in (4,2):
             first = evaluate(d0,v0,windows,order)
             last = evaluate(d,v,windows,order)
-            for r,(w,_) in windows.items():
+            for r,(w,outer) in windows.items():
                 scale = cell*(4*np.pi*r**3/3)
                 ml = rows[r]["models"].setdefault(m,{})
                 pred = {k:.5*dt*scale*(first[r][k]+last[r][k]) for k in first[r]}
@@ -156,6 +203,17 @@ def run(site, mode):
                     change = scale*average((d-d0)[CORE],w)
                     ml.update(mean_msun=scale,initial_msun=scale*(1+average(d0[CORE],w)),
                               change_msun=change,endpoint_msun=pred,unexplained_msun=change-pred["net"])
+                    # Estimate the drift from the two bulk velocities at fixed coordinates.
+                    # Apply the same QUMOND displacement to both baryon-only endpoints.
+                    for key,weight in (("R",w),("2R",outer)):
+                        if weight is None:
+                            continue
+                        offset = .5*dt*N*(bulk(d0,v0,weight)+bulk(d,v,weight))
+                        if m=="q":
+                            offsets[r,key] = offset
+                        ml["move_"+key] = after_shift(d,w,offset,scale,change)
+                        if m=="n":
+                            ml["move_q_"+key] = after_shift(d,w,offsets[r,key],scale,change)
                     if r==AP:
                         old = ref["fine"]
                         np.testing.assert_allclose([ml["initial_msun"],change],
@@ -166,6 +224,12 @@ def run(site, mode):
         q,n,l = [row["models"][m] for m in "qnl"]
         delta = q["change_msun"]-n["change_msun"]
         row["gravity_msun"] = delta
+        for key in ("R","2R"):
+            if "move_"+key in q:
+                row["gravity_move_"+key] = {
+                    method:q["move_"+key][method]-n["move_q_"+key][method]
+                    for method in ("linear_change_msun","cubic_change_msun")
+                }
         row["initial_L_minus_Q_msun"] = l["initial_msun"]-q["initial_msun"]
         row["growth_L_minus_Q_msun"] = l["change_msun"]-q["change_msun"]
         for k in ("endpoint_msun","second_order_msun"):
@@ -178,4 +242,5 @@ def run(site, mode):
 if __name__=="__main__":
     assert not sys.flags.optimize
     control()
+    shift_control()
     print(json.dumps(run(*sys.argv[1:]),indent=2,allow_nan=False))
