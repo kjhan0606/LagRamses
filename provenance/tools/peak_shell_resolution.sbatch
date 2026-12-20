@@ -18,6 +18,7 @@ rev=$1
 task=${2:-shell}
 case "$task" in
     shell) program=peak_shell_resolution; marker=SHELL_RESOLUTION_VERIFIED ;;
+    contraction) program=peak_contraction_resolution; marker=CONTRACTION_PILOT_MEASURED ;;
     history) program=peak_gap_history; marker=GAP_HISTORY_VERIFIED ;;
     *) exit 2 ;;
 esac
@@ -31,7 +32,12 @@ test "$(df -B1 --output=avail .|tail -1)" -gt 134217728
 for name in "$program" peak_paired_shells peak_mass_weights peak_eint_gate peak_density_resolution peak_density_growth peak_seed_force_audit lcdm_g205_spatial_refinement_z49 qumond_peak_zoom_registration lcdm_g434_music_replay qumond_parent_spectra;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
-if [[ $task == history ]];then
+if [[ $task == contraction ]];then
+    for name in peak_shell_contraction peak_radial_velocity ramses_snapshot_units;do
+        git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
+    done
+    git -C "$repo" show "$rev:provenance/results/peak_shell_resolution_1790617/summary.json" >shells.json
+elif [[ $task == history ]];then
     git -C "$repo" show "$rev:provenance/results/peak_density_pair_1782648/summary.json" >early.json
     git -C "$repo" show "$rev:provenance/results/peak_density_pair_1782654/summary.json" >late.json
     git -C "$repo" show "$rev:provenance/results/peak_contrast_terms_1790689/summary.json" >terms.json
