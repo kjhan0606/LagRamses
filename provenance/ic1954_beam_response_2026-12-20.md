@@ -65,3 +65,37 @@ opposing-ray subtraction as the signal. We compare residuals from
 the two designs separately. The rms over the 45 entries is a
 model difference. Beam overlap and the shared mass map preclude
 treating those entries as independent measurements.
+
+## Numerical results
+
+Grammar 1793892 failed during Python startup because two installations
+supplied different parts of the standard library. After clearing the
+module paths, [1793898](results/ic1954_planes_1793898/) at cfe87cdb
+reproduced the 1,232 radial records, 160 predictions and 72 matching
+records for the baseline molecular mass from 1775038. Each of the
+eight cases supplied a Newtonian and QUMOND midplane. The manifests
+identify the separate arrays kept on Grammar.
+
+[1793907](results/ic1954_beam_1793907/report.txt) at 6b3c09b4 checked
+the frame and inward acceleration against both rays of every sampled
+pair. The common response integrator passed the resonance test and
+the direct ring fits. Its largest discrepancy against direct time
+integration of synthetic modes was below 10⁻¹² km/s.
+
+| Myr | Terms fitted | Point rms | Beam rms | Beam / point |
+|---|---|---:|---:|---:|
+| 10 | First | 0.0447–0.2522 | 0.0268–0.2357 | 0.543–0.934 |
+| 10 | First and third | 0.0242–0.0374 | 0.0130–0.0192 | 0.464–0.589 |
+| 25 | First | 0.1074–0.4553 | 0.0879–0.4345 | 0.788–0.954 |
+| 25 | First and third | 0.0227–0.0301 | 0.0120–0.0185 | 0.412–0.711 |
+
+The ranges span the eight geometry and rotation combinations on the
+512 mesh. Units are km/s except for the ratio, which compares each
+case with itself. The rms of the change in the beam residual vector
+from 256 to 512 was at most 0.0138 km/s for the first fit and
+0.00343 km/s for the second. Halving the angular and radial sampling
+intervals on the finer grid changed them by at most 0.000087 and
+0.000036 km/s. These comparisons do not establish convergence in
+box size, thickness or molecular mass. In the second fit the largest
+condition number was 124.3, compared with 5.93 in the first. The
+limited azimuthal range can make individual coefficients uncertain.
