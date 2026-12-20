@@ -105,6 +105,68 @@ def metrics(values, labels, tilt):
     return distance
 
 
+
+def spatial(values, regions, labels):
+    """Separate the 7.5-10.5 kpc source annulus from inner and outer emitters."""
+    # Each region supplies its own amplitude and tilt and, outside the target,
+    # its own difference of circular velocities. These nuisance columns have
+    # no free gas velocity information.
+    total, q, gas, systemic, gradient = values.T
+    middle = (total + q)/2
+    np.testing.assert_allclose(regions.sum(axis=0), np.stack([middle, gradient, q-total, gas-total]),
+                               rtol=1.e-8, atol=1.e-9)
+    for tilt in (0, 1):
+        nuisance = [systemic, middle]
+        if tilt:
+            nuisance.append(gradient)
+        excess = []
+        pieces = regions[:, 2]
+        for z in (0, 2):
+            excess.extend([regions[z, 0], regions[z, 2]])
+            if tilt:
+                excess.append(regions[z, 1])
+        records = []
+        for kind, terms in (("all", nuisance), ("annulus", nuisance+excess)):
+            matrix = np.stack(terms, axis=1)
+            matrix /= np.linalg.norm(matrix, axis=0)
+            cond = np.linalg.cond(matrix)
+            assert cond < 1.e8
+            basis = np.linalg.qr(matrix, mode="complete")[0][:, len(terms):]
+            signal = (q-total) @ basis
+            distance = np.linalg.norm(signal)
+            direction = signal/distance
+            offset = (gas-middle) @ basis
+            along = offset @ direction
+            across = np.linalg.norm(offset - along * direction)
+            fractions = pieces @ basis @ direction/distance
+            gas_shifts = regions[:, 3] @ basis @ direction/distance
+            np.testing.assert_allclose(fractions.sum(), 1., atol=1.e-7)
+            np.testing.assert_allclose(gas_shifts.sum(), .5+along/distance, atol=1.e-7)
+            nd = len(direction)-1
+            if kind == "annulus":
+                np.testing.assert_allclose(fractions, [0., 1., 0.], rtol=0, atol=1.e-7)
+                assert distance <= records[0]["gap100"]/100 + 1.e-9
+                # Inject large changes in the other zones and independently fit them away.
+                disturbed = q-total+13*regions[0, 0]-7*regions[2, 2]
+                fit = np.linalg.lstsq(matrix, disturbed, rcond=None)[0]
+                np.testing.assert_allclose(disturbed-matrix@fit, basis@signal, atol=1.e-8)
+            info = dict(**labels, tilt=tilt, fit=kind, condition=cond, gap100=100*distance,
+                        inner=fractions[0], annulus=fractions[1], outer=fractions[2],
+                        inner_gas=gas_shifts[0], annulus_gas=gas_shifts[1], outer_gas=gas_shifts[2],
+                        gas_shift=sum(gas_shifts), lack100=100*across, dof=nd,
+                        accuracy=ndtr(50*distance), gas_Q=ndtr(100*along),
+                        gas_flag=ncx2.sf(chi2.ppf(.95, nd), nd, (100*across)**2))
+            if kind == "all":
+                ref = next(t for t in reversed(results) if t["modes"] == 28 and t["tilt"] == tilt and t["snr"] == 100)
+                for field in ("accuracy", "gas_Q", "gas_flag", "gap100"):
+                    np.testing.assert_allclose(info[field], ref[field], atol=1.e-9, rtol=0)
+            records.append(info)
+        for entry in records:
+            entry["relative_information"] = (entry["gap100"]/records[0]["gap100"])**2
+            spatial_rows.append(entry)
+
+
+spatial_rows = []
 operators = {b: geometry(b) for b in (1, 2)}
 for host in ("m11b", "m11q", "m11c", "m11v"):
     with np.load(host+".npz", allow_pickle=False) as dat:
@@ -137,6 +199,10 @@ for host in ("m11b", "m11q", "m11c", "m11v"):
             a, b = [s*u*np.interp(R, rr, v)/np.maximum(R, 1.e-12) for v in velocities]
             images = np.stack([plane(a), plane(b), native, flux,
                                plane(.5*(a+b)*np.log(np.maximum(R, 1.e-12)/9.))])
+            zones = np.where(R < 7.5, 0, np.where(R < 10.5, 1, 2))
+            signals = [.5*(a+b), .5*(a+b)*np.log(np.maximum(R, 1.e-12)/9.), b-a,
+                       gas[:, 4:7] @ (s*Y+c*normal) - a]
+            zonal_images = np.stack([plane(v*(zones == j)) for j in range(3) for v in signals])
             for beam, (k, transform) in operators.items():
                 raw = k @ images.T
                 if grid == 512:
@@ -159,6 +225,8 @@ for host in ("m11b", "m11q", "m11c", "m11v"):
                                       regular=regular[angle, beam], modes=count)
                         gaps.append(metrics(whitened[:count], labels, tilt))
                     assert gaps[1]+1.e-10 >= gaps[0]
+                zone_raw = transform @ (k @ zonal_images.T) * sigma1 / (peak * channel)
+                spatial(whitened, zone_raw.T.reshape(3, 4, 28), labels)
     print(host, flush=True)
 assert len(results) == 3072 and len(nulls) == 192 and len(regressions) == 32
 write("angles", results)
@@ -177,4 +245,22 @@ for host in ("m11b", "m11q", "m11c", "m11v"):
                 summary.append(dict(host=host, beam=beam, tilt=tilt, modes=count,
                                     regular=sum(t["regular"] for t in rows), **vals))
 write("summary", summary)
+assert len(spatial_rows) == 768
+write("regions", spatial_rows)
+aggregate = []
+for host in ("m11b", "m11q", "m11c", "m11v"):
+    for beam in (1, 2):
+        for tilt in (0, 1):
+            data = [v for v in spatial_rows if v["host"] == host and v["beam"] == beam and v["tilt"] == tilt]
+            def med(key, fit="annulus", grid=512):
+                a = [v[key] for v in data if v["fit"] == fit and v["n"] == grid]
+                assert len(a) == 8
+                return np.median(a)
+            aggregate.append(dict(host=host, beam=beam, tilt=tilt,
+                                  all_acc=med("accuracy", "all"), inner=med("inner", "all"),
+                                  annulus=med("annulus", "all"), outer=med("outer", "all"),
+                                  rel_info=med("relative_information"), local_acc=med("accuracy"),
+                                  mid_acc=med("accuracy", grid=256), wide_acc=med("accuracy", grid=384),
+                                  flag=med("gas_flag"), vote_Q=med("gas_Q")))
+write("spatial", aggregate)
 print("FIRE_HARMONICS_VERIFIED")

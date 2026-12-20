@@ -1,13 +1,13 @@
 #!/bin/bash
-#SBATCH --job-name=rar-fire-harm
+#SBATCH --job-name=rar-fire-zones
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=5G
 #SBATCH --time=00:12:00
 #SBATCH --no-requeue
-#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/rar_fire_harm_%j.out
-#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/rar_fire_harm_%j.err
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/rar_fire_zones_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/rar_fire_zones_%j.err
 set -Eeuo pipefail
 umask 077
 module purge && module load python/3.11
@@ -20,7 +20,7 @@ rev=$1
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/rar_fire_harm.sbatch)
-out=$base/rar_fire_harm_$SLURM_JOB_ID
+out=$base/rar_fire_zones_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 test "$(df -B1 --output=avail .|tail -1)" -gt 2147483648
@@ -51,5 +51,10 @@ sha256sum *.py *.csv *.npz revision.txt job.sbatch policy.txt >inputs.sha256
 /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
 sha256sum --strict --status -c inputs.sha256
 grep -Fxq FIRE_HARMONICS_VERIFIED progress.txt
-sha256sum task.py job.sbatch revision.txt policy.txt inputs.sha256 progress.txt angles.csv controls.csv speeds.csv summary.csv >artifacts.sha256
-echo FIRE_HARMONICS_VERIFIED >COMPLETE
+for t in angles controls speeds summary;do
+    cmp "$t.csv" "$base/rar_fire_harm_1797638/$t.csv"
+done
+cmp "$base/rar_fire_harm_1797638/artifacts.sha256" <(show results/rar_fire_harm_1797638/artifacts.sha256)
+(cd "$base/rar_fire_harm_1797638";sha256sum --strict --status -c artifacts.sha256)
+sha256sum spatial.csv regions.csv task.py job.sbatch revision.txt policy.txt inputs.sha256 progress.txt angles.csv controls.csv speeds.csv summary.csv >artifacts.sha256
+echo FIRE_ZONES_VERIFIED >COMPLETE
