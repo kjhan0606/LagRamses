@@ -36,7 +36,7 @@ cmp "$prev/artifacts.sha256" <(show results/rar_p2_firebank_1796931/artifacts.sh
 (cd "$prev";grep -Fxq FIRE_BANK_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 for f in "$prev"/{pairs.csv,spectra.npz};do ln -s "$f" .; done
 show tools/rar_p2_fireomit.py >task.py
-sha256sum task.py *.npz *.json *.csv revision.txt job.sbatch policy.txt "$src/artifacts.sha256" >inputs.sha256
+sha256sum task.py *.npz *.csv revision.txt job.sbatch policy.txt "$src/artifacts.sha256" >inputs.sha256
 export MPLCONFIGDIR=$out/mpl
 /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
 sha256sum --strict --status -c inputs.sha256
