@@ -1,0 +1,1 @@
+Only integrated emission, channel counts, optical profiles and model accelerations. No measured rotation data, snapshots or backups. Allow 1 GiB.
