@@ -41,7 +41,8 @@ def setup():
     rms = float(quality["rms"])*float(flux["f_sum_corr"])/float(flux["f_sum"])
     v, edges, grid, tables = ins.channel_response(dv, WINDOW)
     # Extend the table (not the observed window) for fast outliers in the halo prior.
-    grid = np.arange(-500.,501.,.5)
+    grid = np.linspace(-500.,500.,2001)
+    np.testing.assert_array_equal(grid,-grid[::-1])
     for s in ins.SIGMAS:
         p = np.diff(ndtr((edges[None, :]-grid[:, None])/s),axis=1)
         p = .25*p[:, :-2]+.5*p[:, 1:-1]+.25*p[:, 2:]
