@@ -1,0 +1,1 @@
+Imaging cross-validation tables only. No rotation data, snapshots or backups.
