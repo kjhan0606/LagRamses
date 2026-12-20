@@ -32,14 +32,16 @@ for name in peak_z9_spin peak_z9_peaks peak_z9_flow lcdm_g205_spatial_refinement
 done
 case "$mode" in
     q) id=1797720;label=q ;;
-    l) id=1797725;label=pair ;;
+    l) id=1798823;label=pair ;;
     fine) id=1797726;label=fine ;;
     *) exit 2 ;;
 esac
 src=$base/analysis/peak_z9_peaks_$id
 (cd "$src"
  grep -Fxq "Z9_PEAKS_VERIFIED $label" COMPLETE
- grep -Fxq 79b34f88bd7db9f19bf063af48f6ddb8ac81a698 revision.txt
+ source_rev=79b34f88bd7db9f19bf063af48f6ddb8ac81a698
+ if [[ $id == 1798823 ]];then source_rev=be5b5fd6ce7f63e382ef53b9decae81c407cc986;fi
+ grep -Fxq "$source_rev" revision.txt
  cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_z9_peaks.sbatch")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 for f in peak_z9_peaks peak_z9_flow ramses_snapshot_units lcdm_g205_spatial_refinement_z49;do

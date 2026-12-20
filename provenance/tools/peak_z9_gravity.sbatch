@@ -47,13 +47,15 @@ early)
 q|pair|fine)
     case "$mode" in
         q) id=1797720;roots=(q) ;;
-        pair) id=1797725 ;;
+        pair) id=1798823 ;;
         fine) id=1797726;roots=(fine) ;;
     esac
     src=$base/analysis/peak_z9_peaks_$id
     (cd "$src"
      grep -Fxq "Z9_PEAKS_VERIFIED $mode" COMPLETE
-     grep -Fxq 79b34f88bd7db9f19bf063af48f6ddb8ac81a698 revision.txt
+     source_rev=79b34f88bd7db9f19bf063af48f6ddb8ac81a698
+     if [[ $id == 1798823 ]];then source_rev=be5b5fd6ce7f63e382ef53b9decae81c407cc986;fi
+     grep -Fxq "$source_rev" revision.txt
      cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_z9_peaks.sbatch")
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     cmp pilot.tsv "$src/pilot.tsv"

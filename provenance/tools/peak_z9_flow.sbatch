@@ -79,8 +79,10 @@ sensitivity|timestep)
 late)
     show tools/peak_z9_pair.sh >pair.sh
     bash pair.sh "$repo" "$base"
-    paired=$base/analysis/peak_parent_growth_1795175
+    paired=$base/analysis/peak_parent_growth_1798821
     (cd "$paired";grep -Fxq 'PARENT_GROWTH_VERIFIED late' COMPLETE
+     grep -Fxq be5b5fd6ce7f63e382ef53b9decae81c407cc986 revision.txt
+     cmp pair.sh "$out/pair.sh"
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     cp "$paired/apertures.csv" .
     ;;
