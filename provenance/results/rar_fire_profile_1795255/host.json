@@ -1,0 +1,63 @@
+{
+  "run": "m11e_res7100",
+  "r200m_approx_kpc": 171,
+  "reference_M200m": 168000000000.0,
+  "reference_Mstar90": 1400000000.0,
+  "softening_dm_pc": 40.0,
+  "particles": {
+    "star": {
+      "snapshot_n": 326376,
+      "particle_mass_range": [
+        3759.556012910787,
+        16227.84980902318
+      ],
+      "closest_kpc": 0.046485635905931404,
+      "n_inside": 316279,
+      "mass_inside": 1666315229.1350927,
+      "centroid_offset_2kpc": 0.07500062760934455
+    },
+    "dm": {
+      "snapshot_n": 11213040,
+      "particle_mass_range": [
+        38899.00814529563,
+        38899.00814529563
+      ],
+      "closest_kpc": 0.04568209830151785,
+      "n_inside": 4072233,
+      "mass_inside": 158405824636.60718
+    },
+    "coarse": {
+      "snapshot_n": 3946497,
+      "particle_mass_range": [
+        368204.3290395728,
+        12065319453.968721
+      ],
+      "closest_kpc": 232.11890557243316,
+      "n_inside": 0,
+      "mass_inside": 0.0
+    },
+    "gas": {
+      "snapshot_n": 10886907,
+      "particle_mass_range": [
+        7126.535492448858,
+        21440.508349127518
+      ],
+      "closest_kpc": 0.30207095526429645,
+      "n_inside": 983971,
+      "mass_inside": 7378483298.429783
+    }
+  },
+  "center_ckpc": [
+    44675.38671875,
+    39964.52734375,
+    40615.546875
+  ],
+  "h": 0.68,
+  "scale_factor": 0.9999999999999996,
+  "box_ckpc": 86000.0,
+  "bytes_read": 771751936,
+  "Mstar90": 1373393794.7395368,
+  "approx_M200m": 167450623164.17206,
+  "clean_to_50_kpc": true,
+  "last_clean_kpc": 50.0
+}

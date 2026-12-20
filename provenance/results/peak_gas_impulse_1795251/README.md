@@ -28,3 +28,11 @@ gravity alone gave a relative rms error of 36.8% after mean removal.
 Including advection and pressure reduced it to 8.17%. The calculation
 follows fixed comoving cells using two epochs. These results concern
 prestellar gas with different initial transfer functions.
+
+[Job 1795252](../peak_zoom_align_1795252/zoom.csv) restored the
+comparison that 1795090 could no longer run. At radius 40 the
+direction cosines between the mean-subtracted QUMOND and ΛCDM
+vectors rose from 0.664 to 0.686 for acceleration and from 0.479
+to 0.572 for peculiar velocity. In the second output the respective
+QUMOND to ΛCDM rms ratios were only 0.0148 and 0.0115. These are
+correlations across all components and positions at this one site.
