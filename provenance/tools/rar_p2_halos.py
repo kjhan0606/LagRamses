@@ -24,6 +24,12 @@ def density(obs, library):
     return np.array(values).T
 
 
+contrast = None
+if sys.argv[1:]==["contrast"]:
+    import contrast
+elif len(sys.argv)!=1:
+    raise ValueError("expected no arguments or contrast")
+
 name = "WALLABY J124433-021916"
 draw = load("DR1-draws")
 order = json.loads(Path("DR1-contract.json").read_text())["candidate_order"]
@@ -79,7 +85,9 @@ for prior in PRIORS:
     base = screen[key][0].reshape(2,Ntot,-1)
     signal = np.full((len(truths),Ntot,len(C)),np.nan)
     signal[:2] = base
-    error,peak,minimum,maximum = 0.,0.,np.inf,0.
+    error = 0.
+    if contrast:
+        smooth = np.full((len(truths),2,Ntot,len(C)),np.nan)
     # Check support separately. A failure in a third halo must never
     # change which realizations of a pair enter training or testing.
     valid = np.zeros((len(truths),Ntot),bool)
@@ -88,7 +96,6 @@ for prior in PRIORS:
         s = sigmas[idx]
         r = d[t]*radius*1.e3/ARCSEC
         assert r.min()>=rgrid[0] and r.max()<=20., (r.min(),rgrid[0],r.max())
-        minimum,maximum = min(minimum,r.min()),max(maximum,r.max())
         all_v2 = [r*q,r*b+nfw(h[t:t+1],c[t:t+1],r[None])[0]]
         all_v2 += [r*b+G*np.interp(r,rgrid,v)/r for v in profiles.values()]
         v2 = np.stack(all_v2)+s**2*slope
@@ -105,6 +112,9 @@ for prior in PRIORS:
         flat = (adj@z).reshape(len(truths),-1)
         error = max(error,abs(flat[:2]-base[:,t]).max())
         signal[2:,t] = flat[2:]
+        if contrast:
+            contrast.build(smooth,t,v2,valid[:,t],intensity,radial,view,offset[idx],
+                           s,half,dv,grid,table,adj,screen[key][1,:,t])
     assert error<1.e-8
     for donors in sets:
         sample = "_".join(truths[j] for j in donors)
@@ -141,6 +151,9 @@ for prior in PRIORS:
                 continue
             storage[prefix+"_"+feature+"_cal_scores"] = ref
             storage[prefix+"_"+feature+"_scores"] = obs
+            if contrast:
+                contrast.compare(prefix,group,feature,inv,cols,train,cal,test,signal,smooth,
+                                 sign,noise,density,ref,obs,truths)
             bad = []
             for g in range(len(group)):
                 rank = np.searchsorted(np.sort(ref[g,:,g]),obs[:,:,g],side="right")
@@ -173,4 +186,6 @@ write("limits",limits)
 write("rates",rates)
 write("replay",checks)
 np.savez_compressed("scores.npz",truths=truths,**storage)
+if contrast:
+    contrast.save(write)
 print("HALO_TRANSFER_VERIFIED")

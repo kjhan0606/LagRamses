@@ -1,0 +1,11 @@
+prior,sample,proposed,supported,train,cal,test,score,max_error
+constant_sfr_broad,m11q,828,828,399,224,205,1,2.842170943040401e-14
+constant_sfr_broad,m11q_m11i,707,707,335,196,176,1,2.842170943040401e-14
+constant_sfr_broad,m11q_m11e,175,175,79,49,47,1,2.842170943040401e-14
+constant_sfr_broad,m11i_m11e,766,766,378,191,197,1,2.842170943040401e-14
+constant_sfr_broad,m11q_m11i_m11e,175,175,79,49,47,1,2.842170943040401e-14
+broad_formed_mass,m11q,1290,1290,632,333,325,1,5.684341886080802e-14
+broad_formed_mass,m11q_m11i,0,0,0,0,0,0,5.684341886080802e-14
+broad_formed_mass,m11q_m11e,0,0,0,0,0,0,5.684341886080802e-14
+broad_formed_mass,m11i_m11e,0,0,0,0,0,0,5.684341886080802e-14
+broad_formed_mass,m11q_m11i_m11e,0,0,0,0,0,0,5.684341886080802e-14
