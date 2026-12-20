@@ -61,7 +61,7 @@ def main():
                         d = g[ds]
                         assert d.shape == shape
                         total += d.nbytes
-                        print(j, ds, d.dtype, d.chunks, d.id.get_storage_size(), flush=True)
+                        print(j, ds, d.dtype, d.chunks, d.compression, flush=True)
                 result["parts"].append(dict(url=url, counts=n.tolist(), size=s.size, etag=s.etag, bytes_needed=total))
     np.testing.assert_array_equal(np.sum([p["counts"] for p in result["parts"]],axis=0), common["NumPart_Total"])
     Path("metadata.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
