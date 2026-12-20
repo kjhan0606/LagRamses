@@ -2535,3 +2535,100 @@ in the right panel. Use this version in place of the earlier
 cell-centre approximation. The spectra measure thermal and
 kinematic contributions to a mass distribution in velocity.
 They do not predict 21 cm brightness or imply a rotating disc.
+
+## Does gas occupying the same initial volume contract in physical space?
+
+We compare l_PP and q_PP between the outputs at z = 98.25 and
+z = 84.47. We use the same phases within each site, with separate
+density and velocity transfer functions for ΛCDM and QUMOND.
+The Newtonian baryon calculation shares all 70 initial files with
+QUMOND. It isolates the change of the force law in the adopted
+phenomenological baryon cosmology. Each branch uses the elapsed
+supercomoving time recorded in its own output.
+
+We seed paths at the centres of all L14 cells initially within
+8, 16 and 32 cell widths of the registered position. The earlier
+impulse analyses supply the cell counts, snapshot identities and
+units. We solve dx/dτ = v in box units by fourth-order Runge–Kutta
+integration. We use trilinear spatial interpolation. For the cubic
+Hermite interpolation in time we estimate the derivatives at the two
+epochs from the gravitational field, advection and pressure gradient.
+A linear interpolation uses just the two velocity fields. Neither
+interpolation recovers the actual intermediate states.
+
+Let J be the determinant of the derivative of the final comoving
+position with respect to the initial position. Its volume mean over
+the initial sphere estimates the ratio of final to initial comoving
+volume. For the physical volume we multiply this ratio by (a₁/a₀)³.
+We check the mass residual ρ₁(x₁) J / ρ₀(x₀) − 1 with comoving gas
+densities and weights proportional to the initial gas mass.
+Interpolation across the cell averages can affect both this residual
+and the spatial derivatives. No trajectory leaves the measured cube
+in an accepted calculation. The checks include a time-dependent
+linear velocity field with translation and anisotropic expansion.
+A negative comoving volume change alone cannot establish turnaround.
+
+Grammar jobs [1795964](results/peak_path_1795964/volume.csv)
+and [1795965](results/peak_path_1795965/volume.csv) completed.
+The table uses an initial radius of 32 cells (195.31 comoving kpc/h)
+and 137,376 starting positions per model. It gives percentage changes
+with four integration steps and Hermite interpolation. The last two
+columns describe the signed mean and the rms of the mass residual,
+also in per cent.
+
+| Site | Model | Comoving volume | Physical volume | Mean residual | RMS residual |
+|---|---|---:|---:|---:|---:|
+| l_PP | ΛCDM | −1.3064 | +54.516 | +0.00401 | 2.815 |
+| l_PP | QUMOND | −0.02274 | +56.526 | +0.00000716 | 0.00000834 |
+| l_PP | Newtonian baryons | −0.01174 | +56.543 | +0.00000017 | 0.00000591 |
+| q_PP | ΛCDM | −0.6815 | +55.494 | +0.00118 | 3.546 |
+| q_PP | QUMOND | −0.02083 | +56.529 | +0.00001253 | 0.00001259 |
+| q_PP | Newtonian baryons | −0.00833 | +56.548 | +0.00000013 | 0.00000268 |
+
+All six reconstructed volumes expanded physically. Both sites
+exhibit compression relative to the background. Both show stronger
+comoving compression under QUMOND than for the same initial baryons
+in Newtonian gravity. The ΛCDM calculation has substantially larger
+local mass residuals. Cancellations lower the mean error, so the
+small signed mean cannot certify individual ΛCDM paths. Changing
+the interpolation in time shifts the comoving volume change by up
+to 0.0151 percentage points at this radius. Doubling the number of
+steps from two to four changes it by less than 0.000008 percentage
+points. We keep both sites for the later comparison. A field
+selected by inflow at the start need not host a galaxy at late times.
+
+### Checking a prediction against a withheld output
+
+The Newtonian baryon run at each site also has a checkpoint at
+z = 71.08 (step 320). We predicted the Eulerian velocity field at
+step 160 from steps 8 and 320, using the actual time stamps. At
+each site we compared the prediction with the stored velocity
+field inside 16 cells of the same centre. We subtracted the volume
+mean from both fields. The error is the rms norm of the resulting
+difference. We also integrated trajectories with and without the
+intermediate output, passing the displaced positions from the
+first interval to the second when the output was included.
+
+| Site | Measured rms (m/s) | Linear error (m/s) | Hermite error (m/s) | Comoving volume change through step 320 (%) |
+| --- | ---: | ---: | ---: | ---: |
+| [l_PP](results/peak_path_check_1795995/check.csv) | 7.795 | 0.30272 | 0.00486 | −0.02750 |
+| [q_PP](results/peak_path_check_1795996/check.csv) | 5.736 | 0.22419 | 0.00360 | −0.01953 |
+
+With Hermite interpolation, including step 160 changed the volume
+ratio by −8.46e-8 and −6.07e-8, respectively. The rms differences
+in final position were 0.000217 and 0.000118 cell widths.
+These are differences between reconstructions. Only the velocity
+comparison uses a direct measurement at the withheld time. The
+smooth Newtonian control gives no error bound on the ΛCDM and
+QUMOND trajectories.
+
+Jobs 1796006 and 1796007 use revision c5c88da3 for the corresponding
+three-epoch ΛCDM and QUMOND tests. They require success of 1789434
+and 1790736, respectively. Each reads the existing checkpoints,
+requests one CPU and 10 GiB for up to 25 minutes and writes no new
+snapshot. The l_PP QUMOND parent 1789313 was still running at step
+212 at 22:13 KST on 20 December. It had about 9.3 hours remaining
+to finish through step 320. Several recent steps took about 1,295 s,
+well above the roughly 310 s per step available. Slurm denied an
+increase of the time limit. Do not infer a timeout until accounting
+confirms the final state. The verified restart at step 160 is intact.
