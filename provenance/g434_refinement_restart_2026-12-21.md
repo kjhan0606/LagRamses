@@ -29,3 +29,56 @@ epoch in one verified manifest. Restore the list on every rank before
 the first new sample. Compare the first regrid and the transported gas
 state with a continuous integration. The existing diagnostic stops at step 284.
 No production solver, output schedule or live job changed during the test.
+
+## Testing a saved split at step 280
+
+Grammar job 1798477 (03e6ba94) starts from the verified step 276
+checkpoint and evolves through step 284. This repeats the zero-start
+QUMOND calculation with one change to the namelist. Setting foutput to
+280 requests output 00007 before transport at 280. The comparison then
+has four continuous updates. The run uses the expansion diagnostic from
+1796094, a step cap of 0.085, HLLC with minmod slopes, AMR levels 8 to
+13 and the original cooling, stellar, enrichment and sink settings.
+This is a baryon-only zoom in the adopted Lambda background. Enabling
+the source modules does not establish that stars or sinks formed.
+
+The [save audit](tools/g434_save280.py) checks the header, time and
+source generation against the log and the preceding checkpoint.
+The existing reader checks all 18 fields and the leaf energy. The
+centre list comes from the new rank logs through step 279. The replay
+must also show that no new centre appeared at 280. The run records
+the checkpoint manifest and the centre file together in split.sha256.
+
+[Build 1798488](results/g434_resume280_1798488/test.log) reproduced
+the original executable before adding the [diagnostic resume
+routine](tools/g434_resume280.f90). In an MPI fixture all 16 ranks
+restored 18 centres exactly once. Each rank sampled four times without
+adding a centre. This fixture used empty local grid lists. It exercises
+the distributed calling sequence separately from the earlier marker
+test. In [control 1798499](results/g434_r280_check_1798499/control.json),
+the [comparison](tools/g434_resume_compare.py) measured zero differences
+against the same four archived steps. It detected a 0.1 percent
+perturbation to one total energy density and rejected missing flags.
+
+[Job 1798507](tools/g434_resume280.sbatch) depends on success of 1798477.
+It checks the parent manifests and loads output 00007. The comparison
+checks level counts, the first and subsequent refinement decisions,
+source clocks and mass. It measures changes in global energy, 13
+force RMS values including the initial field, and density, momentum
+and internal energy in the same eight children at four successive
+steps. These diagnostics cannot establish pointwise field agreement
+or convergence at other locations. Interpret the differences before
+using the method beyond this interval. Neither submission certifies
+a successful restart or releases a later production calculation.
+
+Both jobs use 16 shared CPU ranks with 20 GiB each. The output clocks
+are noutput = 1, aout = 1.1, tout = 1e100 and fbackup = 1e9.
+The target scale is outside this short interval. The effective inputs are
+
+- `/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_expansion_T7GKETnq/effective.nml`
+  (nrestart = 6, nstepmax = 284, foutput = 280, eight hours maximum).
+  One HDF5 dump is expected, about 15.6 GB based on output 00006.
+  Budget 28 GiB including logs. Staging free space was 102.2 TB.
+- `/gpfs/kjhan/RAR_QUMOND/runs/g434_resume280_vY9YJOIw/effective.nml`
+  (nrestart = 7, nstepmax = 284, foutput = 1e9, six hours maximum).
+  No new dump or backup. Budget 4 GiB. Staging free space was 101.5 TB.
