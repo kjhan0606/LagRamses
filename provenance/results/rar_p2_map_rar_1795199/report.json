@@ -1,0 +1,78 @@
+{
+  "0.0": {
+    "common_rings": 25,
+    "effects": {
+      "delta_smoothing_sfr": {
+        "median_abs": 0.0027113589062012916,
+        "max_abs": 0.040989272781537966,
+        "worst": {
+          "name": "WALLABY J123636+063715",
+          "r_beams": 0.5,
+          "delta_smoothing_sfr": 0.040989272781537966,
+          "delta_smoothing_mass": 0.08195798746563177,
+          "delta_stellar": -0.03033391861533663
+        }
+      },
+      "delta_smoothing_mass": {
+        "median_abs": 0.0030350446760726985,
+        "max_abs": 0.08195798746563177,
+        "worst": {
+          "name": "WALLABY J123636+063715",
+          "r_beams": 0.5,
+          "delta_smoothing_sfr": 0.040989272781537966,
+          "delta_smoothing_mass": 0.08195798746563177,
+          "delta_stellar": -0.03033391861533663
+        }
+      },
+      "delta_stellar": {
+        "median_abs": 0.010191674815264276,
+        "max_abs": 0.03033391861533663,
+        "worst": {
+          "name": "WALLABY J123636+063715",
+          "r_beams": 0.5,
+          "delta_smoothing_sfr": 0.040989272781537966,
+          "delta_smoothing_mass": 0.08195798746563177,
+          "delta_stellar": -0.03033391861533663
+        }
+      }
+    }
+  },
+  "1.0": {
+    "common_rings": 18,
+    "effects": {
+      "delta_smoothing_sfr": {
+        "median_abs": 0.0018951384734465669,
+        "max_abs": 0.011181634427872247,
+        "worst": {
+          "name": "WALLABY J123636+063715",
+          "r_beams": 1.5,
+          "delta_smoothing_sfr": 0.011181634427872247,
+          "delta_smoothing_mass": 0.015355720546298718,
+          "delta_stellar": -0.010928458790637627
+        }
+      },
+      "delta_smoothing_mass": {
+        "median_abs": 0.0024330221243144042,
+        "max_abs": 0.015355720546298718,
+        "worst": {
+          "name": "WALLABY J123636+063715",
+          "r_beams": 1.5,
+          "delta_smoothing_sfr": 0.011181634427872247,
+          "delta_smoothing_mass": 0.015355720546298718,
+          "delta_stellar": -0.010928458790637627
+        }
+      },
+      "delta_stellar": {
+        "median_abs": 0.008539183568496167,
+        "max_abs": 0.01669191470719778,
+        "worst": {
+          "name": "WALLABY J130235-113803",
+          "r_beams": 5.5,
+          "delta_smoothing_sfr": 1.4287201109859649e-06,
+          "delta_smoothing_mass": -0.00015497642310302985,
+          "delta_stellar": 0.01669191470719778
+        }
+      }
+    }
+  }
+}
