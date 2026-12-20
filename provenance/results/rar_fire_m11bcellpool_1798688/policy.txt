@@ -1,0 +1,1 @@
+Test acceleration signs in noisy mock m11b maps at overlapping pairs. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.
