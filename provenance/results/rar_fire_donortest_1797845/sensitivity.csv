@@ -1,0 +1,13 @@
+n,pool,excluded,trials,hybrid_beats_mean_total,hybrid_beats_Q,hybrid_beats_empirical,hybrid_beats_flat
+512,all,1,8,7,8,7,8
+512,all,2,28,21,27,23,28
+512,core,1,6,4,5,5,6
+512,core,2,15,8,11,11,14
+256,all,1,8,7,8,7,8
+256,all,2,28,21,27,23,28
+256,core,1,6,4,5,5,6
+256,core,2,15,8,11,11,14
+384,all,1,8,7,8,7,8
+384,all,2,28,21,27,23,28
+384,core,1,6,4,5,5,6
+384,core,2,15,8,11,11,15
