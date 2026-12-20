@@ -168,3 +168,66 @@ A population test needs more mass-matched haloes, resolved profiles
 through the beam, independent distance and stellar mass information,
 and a model of noncircular motions. We did not inspect the observed
 rotation speeds.
+
+## Can the same halo reproduce all three velocities?
+
+[Grammar 1795479](results/rar_fire_joint_1795479/joint.csv) compared
+the first moments along the line of sight at 0.5, 1.5 and 2.5 original
+beam widths in J124433−021916. We used the same distance and the same
+halo at every offset within a draw. We checked the 16th, 50th and 84th
+percentiles of the two predictions and their paired differences against
+[1795303](results/rar_fire_beam_1795303/README.md). The calculation
+uses photometry and H I surface densities. No observed velocities enter
+the comparison. Gas pressure is omitted in this test.
+
+Write x = v_halo / v_Q at each offset, including the baryonic force in
+v_halo. The fixed prediction has maximum fractional error max |x − 1|.
+For a shape comparison we multiply all halo velocities by one factor
+2 / (max x + min x). The extreme errors then have equal magnitude and
+opposite sign. The minimum maximum error is (max x − min x) / (max x + min x).
+This adjustment diagnoses shape. It does not describe a new halo mass
+or a self-consistent change in inclination.
+
+For the constant star formation rate prior and the 30 arcsec beam,
+the [individual counts](results/rar_fire_joint_1795479/comparison.csv)
+for the 4096 conditional NFW draws are 258, 1686 and 527 within 5%
+of QUMOND at the three offsets. No draw meets this tolerance at both
+outer offsets or at all three. The smallest maximum error at three
+offsets is 13.68%. In contrast, 18 draws agree to 5 km/s at all three.
+The inner velocity is small, so even a modest difference can be large
+in fractional units. These tolerances illustrate sensitivity to the
+choice of statistic. Neither is a likelihood or a detection threshold.
+
+| Model and offsets | Draws | Median fixed error | Median shape error | Draws within 5% after rescaling |
+| --- | ---: | ---: | ---: | ---: |
+| NFW, all three | 4096 | 24.46% | 17.04% | 0 |
+| NFW, outer two | 4096 | 14.04% | 7.51% | 5 |
+| m11i, all three | 3868 | 20.91% | 9.25% | 0 |
+| m11i, outer two | 3868 | 20.91% | 5.12% | 1715 |
+| m11e, all three | 2807 | 32.32% | 16.26% | 0 |
+| m11e, outer two | 2807 | 12.77% | 8.36% | 0 |
+
+The table imposes the ±0.3 dex stellar mass window independently for
+each FIRE host. The broader comparison uses all five hosts with no
+mass cut. None of the unscaled profiles meets the 5% criterion at
+all three offsets under either stellar prior. With a free scale,
+m11d reaches a median error of 2.04% for the constant SFR prior.
+Its stellar mass is too high by 0.68 dex at the median distance.
+The small set of simulated profiles does not give a population rate.
+
+Halving the beam axes at the same sky positions raises the median
+maximum NFW error from 24.46% to 44.86% and the median maximum
+absolute difference from 10.14 to 13.76 km/s. Doubling the radial
+sampling shifts the latter median by less than 0.001 km/s. This
+experiment keeps the input map fixed. It cannot supply missing
+structure below the original resolution. Masking emission beyond
+three original beam widths, while holding gravity fixed, reduces
+the 30 arcsec median to 9.50 km/s. The test does not constrain
+the unmeasured stellar profile.
+
+The large change for m11i on dropping the inner offset makes the
+central beam response a priority. With only two outer velocities
+and one normalization there is a single shape constraint. The
+calculation cannot establish a local feature or favour either
+gravity model. A comparison with data requires correlated velocity
+errors, pressure support and noncircular motions.

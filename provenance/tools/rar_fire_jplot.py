@@ -24,7 +24,7 @@ for ax, metric, title in zip(axes, ("fixed", "shape"), ("Fixed velocities", "One
         lo, mid, hi = np.array(points).T
         ax.errorbar(mid, np.arange(5,-1,-1)+offset, xerr=[mid-lo,hi-mid],
                     fmt=symbol, color=color, ms=4, capsize=2, lw=1, label=label)
-    ax.axvline(5, color=".55", ls=":", lw=.9, zorder=0)
+    ax.axvline(5, ymin=.105, ymax=.885, color=".55", ls=":", lw=.9, zorder=0)
     ax.set_yticks(range(6), haloes[::-1])
     ax.set_ylim(-1.45,6.22)
     ax.set_xlim(-1, 95)
@@ -37,3 +37,31 @@ fig.supxlabel("Largest fractional velocity difference at three offsets (%)",font
 fig.subplots_adjust(left=.095,right=.988,top=.984,bottom=.15)
 for suffix in ("pdf","png"):
     fig.savefig("joint."+suffix, dpi=155)
+
+fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.05), sharex=True, sharey=True,
+                         gridspec_kw={"wspace": 0})
+for ax, metric, title in zip(axes, ("fixed", "shape"), ("Fixed velocities", "One velocity scale")):
+    for rings, offset, color, symbol, label in [("3", .115, "#005981", "o", "All three"),
+                                                 ("2", -.115, "#963d1c", "s", "Outer two")]:
+        points = []
+        for halo in ("m11i", "m11e", "NFW"):
+            selection = "aperture" if halo == "NFW" else "mass_window"
+            r, = [t for t in table if t["prior"]=="constant_sfr_broad" and t["halo"]==halo
+                  and t["selection"]==selection and t["rings"]==rings and t["case"]=="fine"]
+            points.append([100*float(r[metric+p]) for p in ("16","50","84")])
+        lo, mid, hi = np.array(points).T
+        ax.errorbar(mid, np.arange(2,-1,-1)+offset, xerr=[mid-lo,hi-mid], fmt=symbol,
+                    color=color, ms=5, capsize=2, lw=1, label=label)
+    ax.axvline(5, ymin=.16, ymax=.85, color=".5", ls=":", lw=1, zorder=0)
+    ax.set_yticks(range(3), ["NFW", "m11e", "m11i"])
+    ax.set_ylim(-.93,2.88)
+    ax.set_xlim(0,42)
+    ax.set_xticks([5,15,25,35])
+    ax.text(.05,.94,title,va="top",transform=ax.transAxes,fontsize=11)
+    ax.tick_params(direction="in", top=True)
+axes[0].legend(loc="lower center", ncol=2, frameon=False, fontsize=10,
+               columnspacing=1, handletextpad=.3, handlelength=1.6)
+fig.supxlabel("Largest fractional velocity difference (%)",fontsize=11)
+fig.subplots_adjust(left=.10,right=.988,top=.98,bottom=.19)
+for suffix in ("pdf","png"):
+    fig.savefig("offsets."+suffix, dpi=155)

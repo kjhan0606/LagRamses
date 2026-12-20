@@ -37,5 +37,5 @@ sha256sum joint.csv plot.py policy.txt revision.txt job.sbatch "$src/artifacts.s
 export MPLCONFIGDIR=$out/mpl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB plot.py
 sha256sum --strict --status -c inputs.sha256
-sha256sum plot.py policy.txt job.sbatch revision.txt inputs.sha256 joint.pdf joint.png >artifacts.sha256
+sha256sum plot.py policy.txt job.sbatch revision.txt inputs.sha256 joint.pdf joint.png offsets.pdf offsets.png >artifacts.sha256
 echo J124433_FIGURE_VERIFIED >COMPLETE
