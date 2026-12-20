@@ -1,0 +1,1 @@
+Read-only compare prefix analysis. No evolution, snapshots or backups. Allow 1 GiB.

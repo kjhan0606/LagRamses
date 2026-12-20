@@ -1,0 +1,27 @@
+Read-only excerpts from the rejected run 1794328, copied by postprocessor 1794921.
+rank_0.log
+ RAR_QUMOND_EVOLVE_BEGIN_V1         281  -53.1739181093044
+  4.250000000000000E-002  -53.1739181093044                   72838732
+--
+ RAR_QUMOND_EVOLVE_END_V1         281  -53.1739181093044
+  -53.1314181093044       4.250000000000000E-002   1.00000002426080
+--
+ RAR_QUMOND_EVOLVE_BEGIN_V1         282  -53.1314181093044
+  4.250000000000000E-002  -53.1314181093044                   72843156
+--
+ RAR_QUMOND_EVOLVE_END_V1         282  -53.1314181093044
+  -53.0889181093044       4.250000000000000E-002   1.00000002426079
+--
+ RAR_QUMOND_EVOLVE_BEGIN_V1         283  -53.0889181093044
+  4.250000000000000E-002  -53.0889181093044                   72847048
+rank_1.log
+           0  0.000000000000000E+000  0.000000000000000E+000
+ RAR_QUMOND_SOURCE_GENERATION_V1         282  -53.0889181093044              283
+ T
+ RAR_NATIVE_STELLAR_ENDPOINT_V1         282  -53.0889181093044              283
+  6.230972207052711E-002
+ *** DIAG rank=   2 godunov+sync lev=12 eint_min= -1.991E-14 neg=     1 d=  2.981E-01 v= -5.76E-06 -5.12E-06 -9.87E-06
+ *** DIAG rank=   2 cooling lev=12 eint_min= -1.991E-14 neg=     1 d=  2.981E-01 v= -5.76E-06 -5.12E-06 -9.87E-06
+ QUMOND composite publication failed:
+ nonpositive raw evolving gas internal energy
+Abort(1) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 1

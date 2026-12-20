@@ -889,3 +889,25 @@ Using the gas evolved with QUMOND gives a negative cosine in this
 region. Most translations of the region have a positive cosine.
 The matched epoch precedes the failure at update 279. These results
 do not validate a continuation through that failure.
+
+## The shorter time step also failed in the fourth interval
+
+Grammar 1794328 completed seven of eight updates starting at step
+276 with Δt = 0.0425. The last interval began at code time
+−53.0889181093044. The [diagnostics](results/g434_qepochs_1794371/half_failure.txt)
+report one negative internal energy density on level 12 after
+transport and synchronization. Its value was −1.991 × 10⁻¹⁴, also
+reported at cooling. Publication stopped. The full-run check 1794921
+rejected the logs. [The source digests](results/g434_qepochs_1794371/half_sources.sha256)
+refer to the original files. No snapshot from this restart enters an
+analysis. Halving the step alone did not solve the problem.
+
+[Grammar 1794371](results/g434_qepochs_1794371/epochs.json) compared
+the three preceding matched epochs. The last corresponds to original
+step 278 and shorter step 281 at code time −53.1314181093044.
+The fractional changes in total gas energy and rms force were
+−4.94 × 10⁻⁷ and +2.94 × 10⁻⁷. There were 21 fewer leaves.
+These small global differences did not predict the subsequent local
+loss of positivity. The minimum alone cannot establish that the same
+cell failed in both runs. This comparison is independent of the
+fixed-mesh z ≃ 9 calculation.
