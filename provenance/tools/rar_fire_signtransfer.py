@@ -26,8 +26,6 @@ if number==0:
     np.testing.assert_array_equal(eligible,obs.valid)
     with np.load("scores.npz",allow_pickle=False) as prev:
         old = prev["scores"][:,:,1:,:,1,1,:4,:]
-    source = obs.read("trials")
-    trial = {(int(t["beam"]),int(t["angle"]),int(t["snr"]),int(t["trial"])):t for t in source}
 special = host in ("m11q","m11c","m11v")
 profile = [t for t in obs.read(host if special else "core") if t.get("halo",host)==host and t["n"]=="512"]
 np.testing.assert_array_equal([float(t.get("R",t.get("radius"))) for t in profile],obs.radii[1:])
@@ -155,7 +153,7 @@ def run(key):
 with ThreadPoolExecutor(max_workers=4) as pool:
     out = list(pool.map(run,np.ndindex(2,8)))
 scores = np.array([a for a,_ in out]).reshape(2,8,2,128,2,6,6)
-geom = np.array([a for _,a in out]).reshape(2,8,2,128,2,2)
+geom = np.array([a for _,a in out]).reshape(2,8,2,128,2)
 assert np.isfinite(scores).all(axis=(-2,-1)).any()
 assert np.array_equal(np.isnan(scores).all(axis=(-2,-1)),~np.isfinite(scores).all(axis=(-2,-1)))
 np.savez_compressed("trials_out.npz",host=host,scores=scores,geom=geom)
