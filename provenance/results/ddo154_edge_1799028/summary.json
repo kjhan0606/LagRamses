@@ -1,0 +1,13 @@
+{
+  "max_homology_error_kms": 3.907985046680551e-13,
+  "edges": {
+    "natural": {
+      "end_arcsec": 547.5,
+      "added_HI": 26992676.563904148
+    },
+    "robust": {
+      "end_arcsec": 547.5,
+      "added_HI": 32027204.36527027
+    }
+  }
+}

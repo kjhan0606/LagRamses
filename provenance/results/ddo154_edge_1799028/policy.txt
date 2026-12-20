@@ -1,0 +1,1 @@
+Static DDO 154 fields with outer HI sensitivity and two distances. No dumps or backups. 256 MiB budget.
