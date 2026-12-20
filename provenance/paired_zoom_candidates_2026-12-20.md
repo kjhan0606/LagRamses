@@ -1706,3 +1706,84 @@ requires the L8 and L14 inputs to imply the same size and the checkpoint
 to agree to one part in 10¹³. The nominal size is checked at the precision
 of the single-precision GRAFIC header. These changes affect the analysis
 of existing outputs only.
+
+### When more gas in a sphere need not imply contraction
+
+[Grammar 1793366](results/peak_gas_translation_1793366/) and
+[1793369](results/peak_gas_translation_1793369/) reproduced the earlier
+mass changes in the 378.63 comoving kpc/h sphere. The interval from
+z = 99 to z ≈ 98.25 spans 0.134511 in ΛCDM and 0.340000 in the two
+baryon-only models in their respective supercomoving time units.
+
+The table gives ΛCDM gas masses in solar masses. The measured column
+comes directly from the density fields. The next three columns use
+the two endpoint velocities. The residual is measured minus estimated
+net change. The net estimate includes the small discrete product-rule
+remainder, below 11 solar masses for these entries.
+
+| Centre | R (comoving kpc/h) | Measured change | Compression | Translation | Relative advection | Residual |
+|---|---:|---:|---:|---:|---:|---:|
+| q_PP | 24.41 | 1,156 | −300 | 1,115 | −24 | 363 |
+| q_PP | 48.83 | 6,356 | 409 | 5,731 | −403 | 617 |
+| q_PP | 97.66 | 46,224 | 21,130 | 29,445 | −5,184 | 832 |
+| q_PP | 195.31 | 363,682 | 236,294 | 175,991 | −48,800 | 207 |
+| l_PP | 24.41 | 1,618 | 512 | 1,250 | −43 | −101 |
+| l_PP | 195.31 | 433,092 | 437,870 | 29,068 | −35,368 | 1,520 |
+
+In the innermost sphere at q_PP the translation estimate changes
+from 1,115 to 1,122 solar masses when the bulk velocity uses the
+sphere of twice the radius. The second-order net estimate is 845
+solar masses, compared with 792 at fourth order. The residual of
+363 solar masses exceeds the magnitude of the compression term.
+These estimates alone cannot determine the sign of the gas mass
+change in a frame that follows the mean flow.
+
+### Measuring the mass after shifting the sphere
+
+[Grammar 1793384](results/peak_gas_translation_1793384/) and
+[1793386](results/peak_gas_translation_1793386/) used 9ec4acb2. All
+fixed-sphere entries in the preceding two analyses were reproduced
+exactly. We estimated one displacement per radius by integrating the
+mass-weighted bulk velocity at the two endpoints. We measured the
+initial mass at the original centre and the final mass at the displaced
+centre. To apply a subcell displacement we interpolated cell averages
+with either linear or cubic polynomials along each axis. Translating a
+linear density gradient with a known displacement recovered the original
+field in both tests. A separate test recovered a cubic polynomial.
+
+The entries below are changes in ΛCDM gas mass in solar masses. R is in
+comoving kpc/h. The two shifted columns use the same displacement
+estimated from the velocity inside R.
+
+| Site | R | Fixed | Shifted, linear | Shifted, cubic |
+|---|---:|---:|---:|---:|
+| q_PP | 24.41 | 1,156 | 558 | 122 |
+| q_PP | 48.83 | 6,356 | 1,359 | 800 |
+| q_PP | 97.66 | 46,224 | 17,691 | 16,612 |
+| q_PP | 195.31 | 363,682 | 184,511 | 186,635 |
+| q_PP | 378.63 | 1,771,414 | 1,290,807 | 1,308,192 |
+| l_PP | 24.41 | 1,618 | 174 | 323 |
+| l_PP | 48.83 | 7,765 | 3,934 | 3,529 |
+| l_PP | 97.66 | 44,409 | 41,212 | 41,295 |
+| l_PP | 195.31 | 433,092 | 405,008 | 403,898 |
+| l_PP | 378.63 | 3,262,800 | 3,175,675 | 3,180,721 |
+
+At q_PP the innermost displacement is 0.104 L14 cells. Estimating
+the velocity inside 2R instead gives changes of 554 and 116 solar
+masses. The interpolation choice matters more here than the bulk
+velocity aperture. Gas can move across the boundary of a fixed sphere
+even when the nearby flow expands. The small positive change after
+shifting depends strongly on the interpolation. It cannot establish a
+bound inflow rate.
+
+For the gravity comparison we applied the **same QUMOND displacement**
+to both the QUMOND and Newtonian baryon-only fields. Their initial
+fields coincide. At 195.31 comoving kpc/h the QUMOND excess changed
+from 170.15326 to 170.15315 solar masses at q_PP and from 151.07118
+to 151.07210 at l_PP with cubic interpolation. The extra digits show
+the numerical sensitivity to the centre. The relative change stayed
+below 10⁻⁵ across both sites, all five radii and both interpolations.
+This diagnostic tests the prescribed displacement at z ≈ 98.25. It
+cannot establish spatial convergence or predict a disc rotation curve.
+The existing controls use the earlier, pre-stellar configurations.
+Their results do not validate the later stellar feedback calculation.

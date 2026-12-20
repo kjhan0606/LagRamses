@@ -1,0 +1,815 @@
+{
+  "site": "l_PP",
+  "aexp": 0.01007596192292711,
+  "elapsed_code": {
+    "q": 0.34000000000006025,
+    "n": 0.34000000000006025,
+    "l": 0.13451114003891895
+  },
+  "box_mpc_h": 99.99999934360386,
+  "rows": [
+    {
+      "comoving_kpc_h": 24.4140625,
+      "models": {
+        "q": {
+          "mean_msun": 1232422.233769052,
+          "initial_msun": 1233324.2749476186,
+          "change_msun": 7.051753583300012,
+          "endpoint_msun": {
+            "net": 7.0528698921048285,
+            "compression": 7.059657937320972,
+            "translation": -0.00678803264291281,
+            "relative_advection": -1.2560457471338858e-08,
+            "stencil_remainder": -1.2772638417539366e-11,
+            "translation_2R": -0.006788025075433016
+          },
+          "unexplained_msun": -0.0011163088048169456,
+          "move_R": {
+            "offset_l14": [
+              0.00770055357800657,
+              -0.0026856750410018324,
+              -0.01217672055871617
+            ],
+            "linear_change_msun": 7.058565097320766,
+            "cubic_change_msun": 7.058566884934281
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.007700550306947634,
+              -0.0026856689656295117,
+              -0.012176707155356925
+            ],
+            "linear_change_msun": 7.058565089725384,
+            "cubic_change_msun": 7.058566877338517
+          },
+          "second_order_msun": {
+            "net": 7.052869710057603,
+            "compression": 7.059657710047709,
+            "translation": -0.006787986820342079,
+            "relative_advection": -1.2557732569659827e-08,
+            "stencil_remainder": -6.120326418877062e-10,
+            "translation_2R": -0.006787979252891512
+          }
+        },
+        "n": {
+          "mean_msun": 1232422.233769052,
+          "initial_msun": 1233324.2749476186,
+          "change_msun": 6.756678720779545,
+          "endpoint_msun": {
+            "net": 6.756810494242257,
+            "compression": 6.763311648867137,
+            "translation": -0.0065011425246562305,
+            "relative_advection": -1.2089616714139752e-08,
+            "stencil_remainder": -1.0608577863927254e-11,
+            "translation_2R": -0.006501135183817271
+          },
+          "unexplained_msun": -0.0001317734627113154,
+          "move_R": {
+            "offset_l14": [
+              0.007348712108960745,
+              -0.002586211639324235,
+              -0.011666077670753443
+            ],
+            "linear_change_msun": 6.76320257054323,
+            "cubic_change_msun": 6.763204274306998
+          },
+          "move_q_R": {
+            "offset_l14": [
+              0.00770055357800657,
+              -0.0026856750410018324,
+              -0.01217672055871617
+            ],
+            "linear_change_msun": 6.76348844659328,
+            "cubic_change_msun": 6.763490233184476
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.007348709121813393,
+              -0.002586205752499182,
+              -0.011666064619233469
+            ],
+            "linear_change_msun": 6.763202563175104,
+            "cubic_change_msun": 6.7632042669385415
+          },
+          "move_q_2R": {
+            "offset_l14": [
+              0.007700550306947634,
+              -0.0026856689656295117,
+              -0.012176707155356925
+            ],
+            "linear_change_msun": 6.7634884389996275,
+            "cubic_change_msun": 6.763490225590445
+          },
+          "second_order_msun": {
+            "net": 6.756810323072696,
+            "compression": 6.763311435784324,
+            "translation": -0.006501100039592888,
+            "relative_advection": -1.2087497925464953e-08,
+            "stencil_remainder": -5.845364054375621e-10,
+            "translation_2R": -0.006501092698781359
+          }
+        },
+        "l": {
+          "mean_msun": 1232422.2038695158,
+          "initial_msun": 1277118.2748032766,
+          "change_msun": 1617.9780103966862,
+          "endpoint_msun": {
+            "net": 1719.2094080939028,
+            "compression": 511.9596020866919,
+            "translation": 1250.3574252181654,
+            "relative_advection": -43.31427136020436,
+            "stencil_remainder": 0.20665214924982253,
+            "translation_2R": 1265.3120165470243
+          },
+          "unexplained_msun": -101.23139769721661,
+          "move_R": {
+            "offset_l14": [
+              0.04846730891677183,
+              -0.031943463488948755,
+              -0.0059032238770208145
+            ],
+            "linear_change_msun": 173.6781562540607,
+            "cubic_change_msun": 323.286691644797
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.04897376988658387,
+              -0.03238553319263725,
+              -0.005733927483157629
+            ],
+            "linear_change_msun": 156.44512705859438,
+            "cubic_change_msun": 307.8161269341306
+          },
+          "second_order_msun": {
+            "net": 1703.0508115583784,
+            "compression": 501.50699584763913,
+            "translation": 1238.7091492449917,
+            "relative_advection": -37.48283895410902,
+            "stencil_remainder": 0.31750541985644765,
+            "translation_2R": 1253.5661525437656
+          }
+        }
+      },
+      "gravity_msun": 0.2950748625204662,
+      "gravity_move_R": {
+        "linear_change_msun": 0.295076650727486,
+        "cubic_change_msun": 0.29507665174980513
+      },
+      "gravity_move_2R": {
+        "linear_change_msun": 0.29507665072575673,
+        "cubic_change_msun": 0.2950766517480723
+      },
+      "initial_L_minus_Q_msun": 43793.99985565804,
+      "growth_L_minus_Q_msun": 1610.926256813386,
+      "gravity_endpoint_msun": {
+        "net": 0.29605939786257185,
+        "compression": 0.2963462884538348,
+        "translation": -0.0002868901182565796,
+        "relative_advection": -4.708407571991061e-10,
+        "stencil_remainder": -2.1640605536121122e-12,
+        "translation_2R": -0.000286889891615745
+      },
+      "gravity_second_order_msun": {
+        "net": 0.29605938698490686,
+        "compression": 0.2963462742633851,
+        "translation": -0.0002868867807491911,
+        "relative_advection": -4.702346441948743e-10,
+        "stencil_remainder": -2.749623645014402e-11,
+        "translation_2R": -0.0002868865541101528
+      }
+    },
+    {
+      "comoving_kpc_h": 48.828125,
+      "models": {
+        "q": {
+          "mean_msun": 9859377.870152416,
+          "initial_msun": 9866594.181520544,
+          "change_msun": 56.41410785361534,
+          "endpoint_msun": {
+            "net": 56.42282146450823,
+            "compression": 56.477121201418285,
+            "translation": -0.05429934451226229,
+            "relative_advection": -3.9239092573468875e-07,
+            "stencil_remainder": -6.870023380371421e-12,
+            "translation_2R": -0.05429910274740985
+          },
+          "unexplained_msun": -0.008713610892890244,
+          "move_R": {
+            "offset_l14": [
+              0.007700550306947634,
+              -0.0026856689656295117,
+              -0.012176707155356925
+            ],
+            "linear_change_msun": 56.46859358533972,
+            "cubic_change_msun": 56.46860778218911
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.007700537259676808,
+              -0.0026856447373245895,
+              -0.012176653605587638
+            ],
+            "linear_change_msun": 56.46859334268966,
+            "cubic_change_msun": 56.46860753952205
+          },
+          "second_order_msun": {
+            "net": 56.4228154602567,
+            "compression": 56.47711511795367,
+            "translation": -0.05429926063040234,
+            "relative_advection": -3.922324181053748e-07,
+            "stencil_remainder": -4.834155041216472e-09,
+            "translation_2R": -0.054299018865843075
+          }
+        },
+        "n": {
+          "mean_msun": 9859377.870152416,
+          "initial_msun": 9866594.181520544,
+          "change_msun": 54.05351418300804,
+          "endpoint_msun": {
+            "net": 54.05435142659132,
+            "compression": 54.106356270602916,
+            "translation": -0.052004466405778396,
+            "relative_advection": -3.776009104292987e-07,
+            "stencil_remainder": -4.918735873982385e-12,
+            "translation_2R": -0.05200423189115948
+          },
+          "unexplained_msun": -0.0008372435832768588,
+          "move_R": {
+            "offset_l14": [
+              0.007348709121813393,
+              -0.002586205752499182,
+              -0.011666064619233469
+            ],
+            "linear_change_msun": 54.10569887981811,
+            "cubic_change_msun": 54.1057124183559
+          },
+          "move_q_R": {
+            "offset_l14": [
+              0.007700550306947634,
+              -0.0026856689656295117,
+              -0.012176707155356925
+            ],
+            "linear_change_msun": 54.10798562060461,
+            "cubic_change_msun": 54.10799981348915
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.007348697209982533,
+              -0.0025861822782685543,
+              -0.011666012476502783
+            ],
+            "linear_change_msun": 54.105698644443336,
+            "cubic_change_msun": 54.10571218296648
+          },
+          "move_q_2R": {
+            "offset_l14": [
+              0.007700537259676808,
+              -0.0026856447373245895,
+              -0.012176653605587638
+            ],
+            "linear_change_msun": 54.10798537801006,
+            "cubic_change_msun": 54.10799957087762
+          },
+          "second_order_msun": {
+            "net": 54.054345539387256,
+            "compression": 54.1063503084794,
+            "translation": -0.052004387020999195,
+            "relative_advection": -3.7745116101154846e-07,
+            "stencil_remainder": -4.619979134880835e-09,
+            "translation_2R": -0.05200415250665816
+          }
+        },
+        "l": {
+          "mean_msun": 9859377.630956126,
+          "initial_msun": 10172402.169920854,
+          "change_msun": 7764.908295477521,
+          "endpoint_msun": {
+            "net": 7527.647806215737,
+            "compression": 3689.078585714988,
+            "translation": 4222.189468708163,
+            "relative_advection": -382.36668946276416,
+            "stencil_remainder": -1.2535587446506262,
+            "translation_2R": 4315.394892219039
+          },
+          "unexplained_msun": 237.26048926178464,
+          "move_R": {
+            "offset_l14": [
+              0.04897376988658387,
+              -0.03238553319263725,
+              -0.005733927483157629
+            ],
+            "linear_change_msun": 3933.6440580975636,
+            "cubic_change_msun": 3528.987640365681
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.04993587719860123,
+              -0.032642611818300214,
+              -0.005449933968058707
+            ],
+            "linear_change_msun": 3846.939058689291,
+            "cubic_change_msun": 3436.2472100236937
+          },
+          "second_order_msun": {
+            "net": 7579.375240532065,
+            "compression": 3675.222138746333,
+            "translation": 4240.998382110883,
+            "relative_advection": -337.0334429573663,
+            "stencil_remainder": 0.1881626322155726,
+            "translation_2R": 4334.280444048048
+          }
+        }
+      },
+      "gravity_msun": 2.360593670607301,
+      "gravity_move_R": {
+        "linear_change_msun": 2.3606079647351095,
+        "cubic_change_msun": 2.3606079686999593
+      },
+      "gravity_move_2R": {
+        "linear_change_msun": 2.3606079646795948,
+        "cubic_change_msun": 2.3606079686444303
+      },
+      "initial_L_minus_Q_msun": 305807.9884003103,
+      "growth_L_minus_Q_msun": 7708.494187623906,
+      "gravity_endpoint_msun": {
+        "net": 2.3684700379169144,
+        "compression": 2.370764930815369,
+        "translation": -0.0022948781064838913,
+        "relative_advection": -1.4790015305390043e-08,
+        "stencil_remainder": -1.951287506389036e-12,
+        "translation_2R": -0.0022948708562503736
+      },
+      "gravity_second_order_msun": {
+        "net": 2.368469920869444,
+        "compression": 2.3707648094742737,
+        "translation": -0.002294873609403149,
+        "relative_advection": -1.4781257093826353e-08,
+        "stencil_remainder": -2.14175906335637e-10,
+        "translation_2R": -0.0022948663591849175
+      }
+    },
+    {
+      "comoving_kpc_h": 97.65625,
+      "models": {
+        "q": {
+          "mean_msun": 78875022.96121933,
+          "initial_msun": 78932752.88384128,
+          "change_msun": 451.3086560842965,
+          "endpoint_msun": {
+            "net": 451.37803563667796,
+            "compression": 451.8124052893318,
+            "translation": -0.43435734018696637,
+            "relative_advection": -1.2312543797074499e-05,
+            "stencil_remainder": 7.691884023093506e-11,
+            "translation_2R": -0.43434960936591066
+          },
+          "unexplained_msun": -0.06937955238146287,
+          "move_R": {
+            "offset_l14": [
+              0.007700537259676808,
+              -0.0026856447373245895,
+              -0.012176653605587638
+            ],
+            "linear_change_msun": 451.7445009933455,
+            "cubic_change_msun": 451.7446137473727
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.007700485124363462,
+              -0.0026855478889233446,
+              -0.012176439551426665
+            ],
+            "linear_change_msun": 451.74449323429445,
+            "cubic_change_msun": 451.7446059878071
+          },
+          "second_order_msun": {
+            "net": 451.37801217802684,
+            "compression": 451.8123821047665,
+            "translation": -0.43435757557375265,
+            "relative_advection": -1.2312988721282755e-05,
+            "stencil_remainder": -3.8177241051485904e-08,
+            "translation_2R": -0.43434984474896643
+          }
+        },
+        "n": {
+          "mean_msun": 78875022.96121933,
+          "initial_msun": 78932752.88384128,
+          "change_msun": 432.4240731917139,
+          "endpoint_msun": {
+            "net": 432.43044515334566,
+            "compression": 432.8464571188972,
+            "translation": -0.41600011737695164,
+            "relative_advection": -1.1848244923832696e-05,
+            "stencil_remainder": 7.029182522120163e-11,
+            "translation_2R": -0.4159926185417204
+          },
+          "unexplained_msun": -0.006371961631771228,
+          "move_R": {
+            "offset_l14": [
+              0.007348697209982533,
+              -0.0025861822782685543,
+              -0.011666012476502783
+            ],
+            "linear_change_msun": 432.8415116134759,
+            "cubic_change_msun": 432.84161914770016
+          },
+          "move_q_R": {
+            "offset_l14": [
+              0.007700537259676808,
+              -0.0026856447373245895,
+              -0.012176653605587638
+            ],
+            "linear_change_msun": 432.85980373785355,
+            "cubic_change_msun": 432.8599164651149
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.0073486496155851155,
+              -0.002586088446459555,
+              -0.011665804050684918
+            ],
+            "linear_change_msun": 432.8415040872043,
+            "cubic_change_msun": 432.84161162097365
+          },
+          "move_q_2R": {
+            "offset_l14": [
+              0.007700485124363462,
+              -0.0026855478889233446,
+              -0.012176439551426665
+            ],
+            "linear_change_msun": 432.8597959805786,
+            "cubic_change_msun": 432.85990870732536
+          },
+          "second_order_msun": {
+            "net": 432.4304227068919,
+            "compression": 432.8464349293131,
+            "translation": -0.4160003372771465,
+            "relative_advection": -1.184865740023721e-05,
+            "stencil_remainder": -3.648665377250495e-08,
+            "translation_2R": -0.4159928384384094
+          }
+        },
+        "l": {
+          "mean_msun": 78875021.04764901,
+          "initial_msun": 82894403.59857595,
+          "change_msun": 44408.81731263206,
+          "endpoint_msun": {
+            "net": 44197.581865553366,
+            "compression": 45163.35154479378,
+            "translation": 3099.8400602002807,
+            "relative_advection": -4063.681711275843,
+            "stencil_remainder": -1.9280281648552104,
+            "translation_2R": 3292.991436755791
+          },
+          "unexplained_msun": 211.23544707869587,
+          "move_R": {
+            "offset_l14": [
+              0.04993587719860123,
+              -0.032642611818300214,
+              -0.005449933968058707
+            ],
+            "linear_change_msun": 41212.45685437763,
+            "cubic_change_msun": 41294.63844821385
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.04998729013145344,
+              -0.03377903692725157,
+              -0.00590021119654548
+            ],
+            "linear_change_msun": 41008.93330041853,
+            "cubic_change_msun": 41100.796059979795
+          },
+          "second_order_msun": {
+            "net": 44155.607378532,
+            "compression": 44789.780170917016,
+            "translation": 3109.630777420903,
+            "relative_advection": -3739.5111497649864,
+            "stencil_remainder": -4.292420040938709,
+            "translation_2R": 3300.596791141847
+          }
+        }
+      },
+      "gravity_msun": 18.884582892582614,
+      "gravity_move_R": {
+        "linear_change_msun": 18.88469725549197,
+        "cubic_change_msun": 18.884697282257775
+      },
+      "gravity_move_2R": {
+        "linear_change_msun": 18.884697253715842,
+        "cubic_change_msun": 18.88469728048176
+      },
+      "initial_L_minus_Q_msun": 3961650.7147346735,
+      "growth_L_minus_Q_msun": 43957.50865654777,
+      "gravity_endpoint_msun": {
+        "net": 18.947590483332306,
+        "compression": 18.965948170434615,
+        "translation": -0.01835722281001473,
+        "relative_advection": -4.642988732418029e-07,
+        "stencil_remainder": 6.627015009733431e-12,
+        "translation_2R": -0.018356990824190234
+      },
+      "gravity_second_order_msun": {
+        "net": 18.94758947113496,
+        "compression": 18.965947175453437,
+        "translation": -0.018357238296606126,
+        "relative_advection": -4.643313210455462e-07,
+        "stencil_remainder": -1.690587278980951e-09,
+        "translation_2R": -0.018357006310557034
+      }
+    },
+    {
+      "comoving_kpc_h": 195.3125,
+      "models": {
+        "q": {
+          "mean_msun": 631000183.6897546,
+          "initial_msun": 631462004.989271,
+          "change_msun": 3610.3284409075477,
+          "endpoint_msun": {
+            "net": 3610.8840042857664,
+            "compression": 3614.359194798269,
+            "translation": -3.474799319439198,
+            "relative_advection": -0.00039119303141509103,
+            "stencil_remainder": -3.177588301911545e-11,
+            "translation_2R": -3.474551912722926
+          },
+          "unexplained_msun": -0.5555633782187215,
+          "move_R": {
+            "offset_l14": [
+              0.007700485124363462,
+              -0.0026855478889233446,
+              -0.012176439551426665
+            ],
+            "linear_change_msun": 3613.8151409978686,
+            "cubic_change_msun": 3613.8160460235667
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.007700276530721544,
+              -0.0026851603730032466,
+              -0.012175583318219814
+            ],
+            "linear_change_msun": 3613.8148926881954,
+            "cubic_change_msun": 3613.815797696869
+          },
+          "second_order_msun": {
+            "net": 3610.8837042528908,
+            "compression": 3614.358894806268,
+            "translation": -3.4747990517949603,
+            "relative_advection": -0.00039119640772440167,
+            "stencil_remainder": -3.0517490970400735e-07,
+            "translation_2R": -3.4745516450801572
+          }
+        },
+        "n": {
+          "mean_msun": 631000183.6897546,
+          "initial_msun": 631462004.989271,
+          "change_msun": 3459.25725672462,
+          "endpoint_msun": {
+            "net": 3459.308828241877,
+            "compression": 3462.6371477543444,
+            "translation": -3.327943091735956,
+            "relative_advection": -0.0003764207019201163,
+            "stencil_remainder": -2.8598578658612354e-11,
+            "translation_2R": -3.3277031095637684
+          },
+          "unexplained_msun": -0.05157151725688891,
+          "move_R": {
+            "offset_l14": [
+              0.0073486496155851155,
+              -0.002586088446459555,
+              -0.011665804050684918
+            ],
+            "linear_change_msun": 3462.596706616032,
+            "cubic_change_msun": 3462.5975697701065
+          },
+          "move_q_R": {
+            "offset_l14": [
+              0.007700485124363462,
+              -0.0026855478889233446,
+              -0.012176439551426665
+            ],
+            "linear_change_msun": 3462.7430418950585,
+            "cubic_change_msun": 3462.74394671164
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.007348459182398178,
+              -0.002585713001519221,
+              -0.011664970332791541
+            ],
+            "linear_change_msun": 3462.5964657561253,
+            "cubic_change_msun": 3462.5973288954287
+          },
+          "move_q_2R": {
+            "offset_l14": [
+              0.007700276530721544,
+              -0.0026851603730032466,
+              -0.012175583318219814
+            ],
+            "linear_change_msun": 3462.7427936422296,
+            "cubic_change_msun": 3462.74369844179
+          },
+          "second_order_msun": {
+            "net": 3459.30853632021,
+            "compression": 3462.6368558791974,
+            "translation": -3.327942843469484,
+            "relative_advection": -0.00037642389613354256,
+            "stencil_remainder": -2.9162145424123916e-07,
+            "translation_2R": -3.3277028612980604
+          }
+        },
+        "l": {
+          "mean_msun": 631000168.3811921,
+          "initial_msun": 669704879.7434665,
+          "change_msun": 433092.0404486731,
+          "endpoint_msun": {
+            "net": 431571.89904693596,
+            "compression": 437869.59517360595,
+            "translation": 29068.431229842143,
+            "relative_advection": -35367.890804385934,
+            "stencil_remainder": 1.763447873793066,
+            "translation_2R": 30279.073619580762
+          },
+          "unexplained_msun": 1520.1414017371717,
+          "move_R": {
+            "offset_l14": [
+              0.04998729013145344,
+              -0.03377903692725157,
+              -0.00590021119654548
+            ],
+            "linear_change_msun": 405008.28632968693,
+            "cubic_change_msun": 403897.8609028656
+          },
+          "move_2R": {
+            "offset_l14": [
+              0.05094245005451168,
+              -0.035429038262077085,
+              -0.006017069196691133
+            ],
+            "linear_change_msun": 403795.2007929986,
+            "cubic_change_msun": 402684.40131465835
+          },
+          "second_order_msun": {
+            "net": 431475.97619806195,
+            "compression": 435304.7844505719,
+            "translation": 28981.69411146379,
+            "relative_advection": -32821.44099669209,
+            "stencil_remainder": 10.93863271831807,
+            "translation_2R": 30194.999723339784
+          }
+        }
+      },
+      "gravity_msun": 151.07118418292748,
+      "gravity_move_R": {
+        "linear_change_msun": 151.07209910281017,
+        "cubic_change_msun": 151.07209931192665
+      },
+      "gravity_move_2R": {
+        "linear_change_msun": 151.07209904596584,
+        "cubic_change_msun": 151.07209925507914
+      },
+      "initial_L_minus_Q_msun": 38242874.75419545,
+      "growth_L_minus_Q_msun": 429481.7120077656,
+      "gravity_endpoint_msun": {
+        "net": 151.57517604388931,
+        "compression": 151.7220470439247,
+        "translation": -0.14685622770324214,
+        "relative_advection": -1.4772329494974735e-05,
+        "stencil_remainder": -3.1773043605030987e-12,
+        "translation_2R": -0.14684880315915771
+      },
+      "gravity_second_order_msun": {
+        "net": 151.57516793268087,
+        "compression": 151.72203892707057,
+        "translation": -0.14685620832547608,
+        "relative_advection": -1.4772511590859113e-05,
+        "stencil_remainder": -1.355345546276819e-08,
+        "translation_2R": -0.14684878378209687
+      }
+    },
+    {
+      "comoving_kpc_h": 378.63189141809085,
+      "models": {
+        "q": {
+          "mean_msun": 4597173995.641407,
+          "initial_msun": 4600538121.090012,
+          "change_msun": 26299.19474733471,
+          "endpoint_msun": {
+            "net": 26303.385138332163,
+            "compression": 26328.713895847377,
+            "translation": -25.318040031588374,
+            "relative_advection": -0.01071748287762976,
+            "stencil_remainder": -7.485619820529296e-10
+          },
+          "unexplained_msun": -4.190390997453505,
+          "move_R": {
+            "offset_l14": [
+              0.0077002933495097054,
+              -0.0026851916201635242,
+              -0.012175652350047618
+            ],
+            "linear_change_msun": 26324.599493172685,
+            "cubic_change_msun": 26324.606118273296
+          },
+          "second_order_msun": {
+            "net": 26303.38268687551,
+            "compression": 26328.711447946458,
+            "translation": -25.318041374394113,
+            "relative_advection": -0.010717477483337267,
+            "stencil_remainder": -2.2190685822729185e-06
+          }
+        },
+        "n": {
+          "mean_msun": 4597173995.641407,
+          "initial_msun": 4600538121.090012,
+          "change_msun": 25198.720751855693,
+          "endpoint_msun": {
+            "net": 25199.23023490573,
+            "compression": 25223.488544807147,
+            "translation": -24.247997418814542,
+            "relative_advection": -0.010312481905513373,
+            "stencil_remainder": -6.912651303974823e-10
+          },
+          "unexplained_msun": -0.5094830500383978,
+          "move_R": {
+            "offset_l14": [
+              0.00734847453734636,
+              -0.0025857432753385017,
+              -0.011665037549313929
+            ],
+            "linear_change_msun": 25223.052587731443,
+            "cubic_change_msun": 25223.05890626011
+          },
+          "move_q_R": {
+            "offset_l14": [
+              0.0077002933495097054,
+              -0.0026851916201635242,
+              -0.012175652350047618
+            ],
+            "linear_change_msun": 25224.11883445111,
+            "cubic_change_msun": 25224.12545765002
+          },
+          "second_order_msun": {
+            "net": 25199.22784367768,
+            "compression": 25223.486157032126,
+            "translation": -24.24799875688973,
+            "relative_advection": -0.010312477329535663,
+            "stencil_remainder": -2.1202277068234845e-06
+          }
+        },
+        "l": {
+          "mean_msun": 4597173884.110337,
+          "initial_msun": 4903323567.171305,
+          "change_msun": 3262799.6529611424,
+          "endpoint_msun": {
+            "net": 3261306.3261179402,
+            "compression": 3489369.318895622,
+            "translation": 81728.14543361768,
+            "relative_advection": -309782.9345914057,
+            "stencil_remainder": -8.203619893676732
+          },
+          "unexplained_msun": 1493.326843202114,
+          "move_R": {
+            "offset_l14": [
+              0.0508732900904828,
+              -0.03534810193208493,
+              -0.005961210201697736
+            ],
+            "linear_change_msun": 3175674.9879935416,
+            "cubic_change_msun": 3180721.455871513
+          },
+          "second_order_msun": {
+            "net": 3261227.56156561,
+            "compression": 3470213.5062451684,
+            "translation": 82046.5946625537,
+            "relative_advection": -290994.2501942677,
+            "stencil_remainder": -38.28914784430778
+          }
+        }
+      },
+      "gravity_msun": 1100.4739954790166,
+      "gravity_move_R": {
+        "linear_change_msun": 1100.4806587215753,
+        "cubic_change_msun": 1100.4806606232742
+      },
+      "initial_L_minus_Q_msun": 302785446.0812931,
+      "growth_L_minus_Q_msun": 3236500.4582138075,
+      "gravity_endpoint_msun": {
+        "net": 1104.1549034264317,
+        "compression": 1105.2253510402297,
+        "translation": -1.0700426127738325,
+        "relative_advection": -0.0004050009721163865,
+        "stencil_remainder": -5.729685165544734e-11
+      },
+      "gravity_second_order_msun": {
+        "net": 1104.15484319783,
+        "compression": 1105.2252909143317,
+        "translation": -1.0700426175043845,
+        "relative_advection": -0.00040500015380160424,
+        "stencil_remainder": -9.884087544943394e-08
+      }
+    }
+  ],
+  "scope": "Two endpoint estimates in fixed comoving spheres. The discrete product rule and time integration have separate residuals."
+}
