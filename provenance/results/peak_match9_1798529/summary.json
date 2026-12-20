@@ -1,0 +1,455 @@
+{
+  "mode": "early",
+  "shifts": 511,
+  "primary_radius_cells": 4,
+  "scope": "Eulerian peaks only. Shifts describe chance proximity, not galaxy identity.",
+  "z9q_z49q": {
+    "left": 56,
+    "right": 20,
+    "left_selected": 4,
+    "right_selected": 0,
+    "radii": {
+      "2": {
+        "near": {
+          "count": 2,
+          "mean_shifted": 0.0019569471624266144,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "reciprocal": {
+          "count": 2,
+          "mean_shifted": 0.0019569471624266144,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "unique": {
+          "count": 2,
+          "mean_shifted": 0.0019569471624266144,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "unique_left_selected": {
+          "count": 1,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      },
+      "4": {
+        "near": {
+          "count": 4,
+          "mean_shifted": 0.015655577299412915,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "reciprocal": {
+          "count": 3,
+          "mean_shifted": 0.015655577299412915,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "unique": {
+          "count": 2,
+          "mean_shifted": 0.015655577299412915,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "unique_left_selected": {
+          "count": 1,
+          "mean_shifted": 0.0019569471624266144,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 1
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      },
+      "8": {
+        "near": {
+          "count": 11,
+          "mean_shifted": 0.11350293542074363,
+          "central_95_shifted": [
+            0.0,
+            1.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "reciprocal": {
+          "count": 7,
+          "mean_shifted": 0.09001956947162426,
+          "central_95_shifted": [
+            0.0,
+            1.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "unique": {
+          "count": 4,
+          "mean_shifted": 0.06262230919765166,
+          "central_95_shifted": [
+            0.0,
+            1.0
+          ],
+          "shifts_at_least_as_large": 0
+        },
+        "unique_left_selected": {
+          "count": 1,
+          "mean_shifted": 0.0136986301369863,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 7
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      }
+    }
+  },
+  "z9q_z49l": {
+    "left": 56,
+    "right": 9419,
+    "left_selected": 4,
+    "right_selected": 0,
+    "radii": {
+      "2": {
+        "near": {
+          "count": 0,
+          "mean_shifted": 1.0626223091976517,
+          "central_95_shifted": [
+            0.0,
+            3.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "reciprocal": {
+          "count": 0,
+          "mean_shifted": 1.0626223091976517,
+          "central_95_shifted": [
+            0.0,
+            3.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique": {
+          "count": 0,
+          "mean_shifted": 1.0626223091976517,
+          "central_95_shifted": [
+            0.0,
+            3.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique_left_selected": {
+          "count": 0,
+          "mean_shifted": 0.08610567514677103,
+          "central_95_shifted": [
+            0.0,
+            1.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      },
+      "4": {
+        "near": {
+          "count": 6,
+          "mean_shifted": 8.015655577299412,
+          "central_95_shifted": [
+            3.0,
+            13.0
+          ],
+          "shifts_at_least_as_large": 434
+        },
+        "reciprocal": {
+          "count": 6,
+          "mean_shifted": 7.841487279843444,
+          "central_95_shifted": [
+            3.0,
+            13.0
+          ],
+          "shifts_at_least_as_large": 426
+        },
+        "unique": {
+          "count": 6,
+          "mean_shifted": 7.637964774951076,
+          "central_95_shifted": [
+            3.0,
+            12.0
+          ],
+          "shifts_at_least_as_large": 414
+        },
+        "unique_left_selected": {
+          "count": 0,
+          "mean_shifted": 0.5655577299412916,
+          "central_95_shifted": [
+            0.0,
+            2.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      },
+      "8": {
+        "near": {
+          "count": 40,
+          "mean_shifted": 43.23679060665362,
+          "central_95_shifted": [
+            36.0,
+            50.0
+          ],
+          "shifts_at_least_as_large": 442
+        },
+        "reciprocal": {
+          "count": 33,
+          "mean_shifted": 36.974559686888455,
+          "central_95_shifted": [
+            31.0,
+            43.0
+          ],
+          "shifts_at_least_as_large": 470
+        },
+        "unique": {
+          "count": 12,
+          "mean_shifted": 17.17221135029354,
+          "central_95_shifted": [
+            11.0,
+            24.0
+          ],
+          "shifts_at_least_as_large": 489
+        },
+        "unique_left_selected": {
+          "count": 1,
+          "mean_shifted": 1.5068493150684932,
+          "central_95_shifted": [
+            0.0,
+            3.0
+          ],
+          "shifts_at_least_as_large": 440
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      }
+    }
+  },
+  "z49q_z49l": {
+    "left": 20,
+    "right": 9419,
+    "left_selected": 0,
+    "right_selected": 0,
+    "radii": {
+      "2": {
+        "near": {
+          "count": 2,
+          "mean_shifted": 0.3835616438356164,
+          "central_95_shifted": [
+            0.0,
+            2.0
+          ],
+          "shifts_at_least_as_large": 30
+        },
+        "reciprocal": {
+          "count": 2,
+          "mean_shifted": 0.3835616438356164,
+          "central_95_shifted": [
+            0.0,
+            2.0
+          ],
+          "shifts_at_least_as_large": 30
+        },
+        "unique": {
+          "count": 2,
+          "mean_shifted": 0.3835616438356164,
+          "central_95_shifted": [
+            0.0,
+            2.0
+          ],
+          "shifts_at_least_as_large": 30
+        },
+        "unique_left_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      },
+      "4": {
+        "near": {
+          "count": 7,
+          "mean_shifted": 2.808219178082192,
+          "central_95_shifted": [
+            0.0,
+            6.25
+          ],
+          "shifts_at_least_as_large": 13
+        },
+        "reciprocal": {
+          "count": 6,
+          "mean_shifted": 2.767123287671233,
+          "central_95_shifted": [
+            0.0,
+            6.0
+          ],
+          "shifts_at_least_as_large": 33
+        },
+        "unique": {
+          "count": 5,
+          "mean_shifted": 2.7142857142857144,
+          "central_95_shifted": [
+            0.0,
+            6.0
+          ],
+          "shifts_at_least_as_large": 64
+        },
+        "unique_left_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      },
+      "8": {
+        "near": {
+          "count": 18,
+          "mean_shifted": 15.371819960861057,
+          "central_95_shifted": [
+            11.0,
+            19.0
+          ],
+          "shifts_at_least_as_large": 72
+        },
+        "reciprocal": {
+          "count": 17,
+          "mean_shifted": 14.027397260273972,
+          "central_95_shifted": [
+            10.0,
+            18.0
+          ],
+          "shifts_at_least_as_large": 51
+        },
+        "unique": {
+          "count": 10,
+          "mean_shifted": 7.295499021526418,
+          "central_95_shifted": [
+            3.0,
+            12.0
+          ],
+          "shifts_at_least_as_large": 78
+        },
+        "unique_left_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      }
+    }
+  },
+  "closed_ranks": [],
+  "selected_closed_ranks": []
+}
