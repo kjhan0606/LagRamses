@@ -43,8 +43,7 @@ s=runpy.run_path("g434_local.py")["stencil"]
 np.savetxt("region.dat",[s[i,j,k] for k in range(-3,4) for j in range(-3,4) for i in range(-3,4)])
 ' "$base/runs/qumond_g434_sources_1765640/output_00006/data_00006.h5" --capture
 for f in mesh.json history.csv faces.csv;do cmp "$f" <(show results/g434_local_1794924/"$f");done
-git -C "$repo" show "$rev:patch/lagRamses/qumond_child_limit.inc" >qumond_child_limit.inc
-sha256sum region.dat qumond_child_limit.inc stencil.dat target.dat >>inputs.sha256
+sha256sum region.dat stencil.dat target.dat >>inputs.sha256
 show tools/g434_children.f90 >driver.f90
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
