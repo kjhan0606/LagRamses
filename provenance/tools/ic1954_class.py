@@ -34,7 +34,7 @@ def plan():
                     "circular background with QUMOND. No measured kinematics.")
 
 
-def templates(base, extra, footprint, window, previous):
+def templates(base, extra, footprint, window, previous, *, scenarios=("flat", "stream")):
     w, keep, ref, _ = window
     bank, injections = [], {}
     verified = 0
@@ -74,12 +74,12 @@ def templates(base, extra, footprint, window, previous):
                 if n == 512:
                     bank.append((filters, projected))
                 else:
-                    for scenario in ("flat", "stream"):
+                    for scenario in scenarios:
                         background = sense*inject(xy, q, scenario)
                         for model in LABELS:
                             spec = profiles(w, background+sky[model], BAND)
                             injections[name, sense, scenario, model] = spec
-    assert len(bank) == 24 and len(injections) == 36 and verified == 30
+    assert len(bank) == 24 and len(injections) == 18*len(scenarios) and verified == 30
     return bank, injections, verified
 
 

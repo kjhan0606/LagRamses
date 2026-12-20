@@ -1,0 +1,9034 @@
+{
+  "plan": {
+    "seed": 19542026,
+    "channels_kms": [
+      -256,
+      256,
+      4
+    ],
+    "spectra_per_cell": 128,
+    "snr": [
+      20,
+      50
+    ],
+    "sources": [
+      "hi_geometry",
+      "inner_hi",
+      "infrared_geometry"
+    ],
+    "injection_grid": 256,
+    "fit_grid": 512,
+    "duration_myr": 25,
+    "origin": "survey",
+    "senses": [
+      -1,
+      1
+    ],
+    "truth": [
+      "newton",
+      "qumond",
+      "null"
+    ],
+    "fits": [
+      "first",
+      "first_third"
+    ],
+    "scenarios": [
+      "flat",
+      "stream"
+    ],
+    "calibration": "95th percentile (higher) of positive best-model margin, pooled flat nulls, separately for footprint, S/N and fit",
+    "rule": "Minimum equal-weight rms over orientations, centres and senses. Accept only above the calibrated margin against both alternatives.",
+    "units": "sky km/s",
+    "scope": "Synthetic spectra with normalized beam weights. Newtonian baryons plus a centred spherical halo share the same prescribed circular background with QUMOND. No measured kinematics."
+  },
+  "records": [
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        0
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 104,
+        "qumond": 4,
+        "abstain": 20,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 118,
+        "qumond": 9,
+        "abstain": 1,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        0
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 9,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 16,
+        "qumond": 103,
+        "abstain": 9,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        1
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 120,
+        "abstain": 5,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 4,
+        "qumond": 124,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        1
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 14,
+        "abstain": 114,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 14,
+        "qumond": 106,
+        "abstain": 8,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        2
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 0,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 8,
+        "qumond": 2,
+        "abstain": 118,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        2
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 6,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 27,
+        "qumond": 89,
+        "abstain": 12,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        3
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 99,
+        "qumond": 10,
+        "abstain": 19,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 109,
+        "qumond": 13,
+        "abstain": 6,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        3
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 8,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 21,
+        "qumond": 97,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        4
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 126,
+        "abstain": 2,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        4
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 8,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 13,
+        "qumond": 104,
+        "abstain": 11,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        5
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 0,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 10,
+        "qumond": 1,
+        "abstain": 117,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        5
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 8,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 23,
+        "qumond": 88,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        6
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 88,
+        "qumond": 14,
+        "abstain": 26,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 103,
+        "qumond": 21,
+        "abstain": 4,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        6
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 4,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 25,
+        "qumond": 89,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        7
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 111,
+        "abstain": 10,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 10,
+        "qumond": 118,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        7
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 6,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 23,
+        "qumond": 100,
+        "abstain": 5,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        8
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 8,
+        "qumond": 1,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 11,
+        "qumond": 1,
+        "abstain": 116,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        8
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 11,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 23,
+        "qumond": 93,
+        "abstain": 12,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        9
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 98,
+        "qumond": 6,
+        "abstain": 24,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 106,
+        "qumond": 13,
+        "abstain": 9,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        9
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 4,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 19,
+        "qumond": 97,
+        "abstain": 12,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        10
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 111,
+        "abstain": 13,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 7,
+        "qumond": 121,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        10
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 7,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 13,
+        "qumond": 106,
+        "abstain": 9,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        11
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 8,
+        "qumond": 3,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 11,
+        "qumond": 4,
+        "abstain": 113,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        11
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 6,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 23,
+        "qumond": 90,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        12
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 17,
+        "abstain": 106,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 59,
+        "qumond": 53,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        12
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 13,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 17,
+        "qumond": 98,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        13
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 50,
+        "abstain": 76,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 44,
+        "qumond": 77,
+        "abstain": 7,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        13
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 11,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 20,
+        "qumond": 93,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        14
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 3,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 64,
+        "qumond": 25,
+        "abstain": 39,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        14
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 6,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 24,
+        "qumond": 88,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        15
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 8,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 56,
+        "qumond": 26,
+        "abstain": 46,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        15
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 11,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 25,
+        "qumond": 87,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        16
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 10,
+        "qumond": 20,
+        "abstain": 98,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 66,
+        "qumond": 43,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        16
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 9,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 19,
+        "qumond": 94,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        17
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 9,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 39,
+        "qumond": 41,
+        "abstain": 48,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        17
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 7,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 21,
+        "qumond": 95,
+        "abstain": 12,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        18
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 13,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 43,
+        "qumond": 51,
+        "abstain": 34,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        18
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 5,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 24,
+        "qumond": 95,
+        "abstain": 9,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        19
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 31,
+        "abstain": 96,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 30,
+        "qumond": 79,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        19
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 10,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 20,
+        "qumond": 100,
+        "abstain": 8,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        20
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 3,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 36,
+        "qumond": 33,
+        "abstain": 59,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        20
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 10,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 15,
+        "qumond": 97,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        21
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 4,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 58,
+        "qumond": 21,
+        "abstain": 49,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        21
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 8,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 14,
+        "qumond": 104,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        22
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 8,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 49,
+        "qumond": 34,
+        "abstain": 45,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        22
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 12,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 22,
+        "qumond": 95,
+        "abstain": 11,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        23
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 2,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 56,
+        "qumond": 21,
+        "abstain": 51,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        23
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 6,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 20,
+        "qumond": 87,
+        "abstain": 21,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        24
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 11,
+        "qumond": 8,
+        "abstain": 109,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 75,
+        "qumond": 34,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        24
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 19,
+        "abstain": 109,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 20,
+        "qumond": 97,
+        "abstain": 11,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        25
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 62,
+        "abstain": 63,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 28,
+        "qumond": 98,
+        "abstain": 2,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        25
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 19,
+        "abstain": 109,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 18,
+        "qumond": 103,
+        "abstain": 7,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        26
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 3,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 45,
+        "qumond": 30,
+        "abstain": 53,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        26
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 4,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 19,
+        "qumond": 93,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        27
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 9,
+        "qumond": 3,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 76,
+        "qumond": 16,
+        "abstain": 36,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        27
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 15,
+        "abstain": 113,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 10,
+        "qumond": 108,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        28
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 8,
+        "qumond": 28,
+        "abstain": 92,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 54,
+        "qumond": 64,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        28
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 14,
+        "abstain": 114,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 11,
+        "qumond": 110,
+        "abstain": 7,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        29
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 8,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 53,
+        "qumond": 36,
+        "abstain": 39,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        29
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 5,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 32,
+        "qumond": 84,
+        "abstain": 12,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        30
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 11,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 64,
+        "qumond": 40,
+        "abstain": 24,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        30
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 6,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 21,
+        "qumond": 97,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        31
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 35,
+        "abstain": 92,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 38,
+        "qumond": 73,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        31
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 9,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 21,
+        "qumond": 97,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        32
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 9,
+        "abstain": 112,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 47,
+        "qumond": 30,
+        "abstain": 51,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        32
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 5,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 19,
+        "qumond": 92,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        33
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 13,
+        "qumond": 7,
+        "abstain": 108,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 64,
+        "qumond": 31,
+        "abstain": 33,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        33
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 7,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 18,
+        "qumond": 105,
+        "abstain": 5,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        34
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 9,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 72,
+        "qumond": 41,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        34
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 5,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 22,
+        "qumond": 98,
+        "abstain": 8,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        35
+      ],
+      "limit": 0.01676544878868569,
+      "n": 128,
+      "counts": {
+        "newton": 14,
+        "qumond": 9,
+        "abstain": 105,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 66,
+        "qumond": 30,
+        "abstain": 32,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        20,
+        35
+      ],
+      "limit": 0.008760608967695649,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 9,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 26,
+        "qumond": 84,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        0
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        0
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 12,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 40,
+        "qumond": 70,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        1
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        1
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 35,
+        "abstain": 93,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 29,
+        "qumond": 88,
+        "abstain": 11,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        2
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        2
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 6,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 51,
+        "qumond": 41,
+        "abstain": 36,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        3
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        3
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 18,
+        "abstain": 110,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 45,
+        "qumond": 74,
+        "abstain": 9,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        4
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        4
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 27,
+        "abstain": 101,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 31,
+        "qumond": 89,
+        "abstain": 8,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        5
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        5
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 11,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 45,
+        "qumond": 53,
+        "abstain": 30,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        6
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 127,
+        "qumond": 0,
+        "abstain": 1,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 127,
+        "qumond": 1,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        6
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 14,
+        "abstain": 114,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 42,
+        "qumond": 75,
+        "abstain": 11,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        7
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        7
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 21,
+        "abstain": 107,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 44,
+        "qumond": 81,
+        "abstain": 3,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        8
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        8
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 6,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 47,
+        "qumond": 53,
+        "abstain": 28,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        9
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        9
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 15,
+        "abstain": 113,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 54,
+        "qumond": 58,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        10
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        10
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 24,
+        "abstain": 103,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 35,
+        "qumond": 89,
+        "abstain": 4,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        11
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        11
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 2,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 41,
+        "qumond": 53,
+        "abstain": 34,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        12
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 73,
+        "qumond": 7,
+        "abstain": 48,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 99,
+        "qumond": 16,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        12
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 8,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 49,
+        "qumond": 53,
+        "abstain": 26,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        13
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 20,
+        "qumond": 59,
+        "abstain": 49,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 39,
+        "qumond": 89,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        13
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 44,
+        "abstain": 84,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 35,
+        "qumond": 85,
+        "abstain": 8,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        14
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 18,
+        "qumond": 0,
+        "abstain": 110,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 49,
+        "qumond": 0,
+        "abstain": 79,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        14
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 5,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 55,
+        "qumond": 49,
+        "abstain": 24,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        15
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 30,
+        "qumond": 0,
+        "abstain": 98,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 58,
+        "qumond": 1,
+        "abstain": 69,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        15
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 12,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 45,
+        "qumond": 64,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        16
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 74,
+        "qumond": 2,
+        "abstain": 52,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 108,
+        "qumond": 6,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        16
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 36,
+        "abstain": 91,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 30,
+        "qumond": 90,
+        "abstain": 8,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        17
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 15,
+        "qumond": 3,
+        "abstain": 110,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 52,
+        "qumond": 8,
+        "abstain": 68,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        17
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 10,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 46,
+        "qumond": 59,
+        "abstain": 23,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        18
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 26,
+        "qumond": 14,
+        "abstain": 88,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 77,
+        "qumond": 37,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        18
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 15,
+        "abstain": 112,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 39,
+        "qumond": 73,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        19
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 14,
+        "qumond": 41,
+        "abstain": 73,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 48,
+        "qumond": 78,
+        "abstain": 2,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        19
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 25,
+        "abstain": 103,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 32,
+        "qumond": 89,
+        "abstain": 7,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        20
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 1,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 24,
+        "qumond": 3,
+        "abstain": 101,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        20
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 6,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 43,
+        "qumond": 67,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        21
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 21,
+        "qumond": 0,
+        "abstain": 107,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 54,
+        "qumond": 0,
+        "abstain": 74,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        21
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 16,
+        "abstain": 110,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 43,
+        "qumond": 68,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        22
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 42,
+        "qumond": 0,
+        "abstain": 86,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 91,
+        "qumond": 7,
+        "abstain": 30,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        22
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 41,
+        "abstain": 87,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 27,
+        "qumond": 98,
+        "abstain": 3,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        23
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 40,
+        "qumond": 5,
+        "abstain": 83,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 70,
+        "qumond": 8,
+        "abstain": 50,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        23
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 9,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 41,
+        "qumond": 63,
+        "abstain": 24,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        24
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 76,
+        "qumond": 3,
+        "abstain": 49,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 106,
+        "qumond": 7,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        24
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 14,
+        "abstain": 112,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 39,
+        "qumond": 60,
+        "abstain": 29,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        25
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 111,
+        "abstain": 14,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 7,
+        "qumond": 121,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        25
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 50,
+        "abstain": 78,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 17,
+        "qumond": 102,
+        "abstain": 9,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        26
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 0,
+        "abstain": 125,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 14,
+        "qumond": 0,
+        "abstain": 114,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        26
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 6,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 51,
+        "qumond": 52,
+        "abstain": 25,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        27
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 27,
+        "qumond": 0,
+        "abstain": 101,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 55,
+        "qumond": 1,
+        "abstain": 72,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        27
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 11,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 42,
+        "qumond": 63,
+        "abstain": 23,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        28
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 71,
+        "qumond": 13,
+        "abstain": 44,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 94,
+        "qumond": 34,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        28
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 35,
+        "abstain": 93,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 24,
+        "qumond": 87,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        29
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 53,
+        "qumond": 0,
+        "abstain": 75,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 87,
+        "qumond": 2,
+        "abstain": 39,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        29
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 7,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 47,
+        "qumond": 50,
+        "abstain": 31,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        30
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 57,
+        "qumond": 6,
+        "abstain": 65,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 96,
+        "qumond": 13,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        30
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 9,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 41,
+        "qumond": 73,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        31
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 26,
+        "qumond": 44,
+        "abstain": 58,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 49,
+        "qumond": 79,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        31
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 23,
+        "abstain": 105,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 38,
+        "qumond": 81,
+        "abstain": 9,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        32
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 8,
+        "qumond": 5,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 21,
+        "qumond": 7,
+        "abstain": 100,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        32
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 4,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 54,
+        "qumond": 58,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        33
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 21,
+        "qumond": 2,
+        "abstain": 105,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 48,
+        "qumond": 3,
+        "abstain": 77,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        33
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 12,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 44,
+        "qumond": 70,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        34
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 59,
+        "qumond": 2,
+        "abstain": 67,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 99,
+        "qumond": 6,
+        "abstain": 23,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        34
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 26,
+        "abstain": 102,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 24,
+        "qumond": 94,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        35
+      ],
+      "limit": 0.010826740086037179,
+      "n": 128,
+      "counts": {
+        "newton": 66,
+        "qumond": 8,
+        "abstain": 54,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 89,
+        "qumond": 17,
+        "abstain": 22,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        0,
+        50,
+        35
+      ],
+      "limit": 0.005489253160947602,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 5,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 56,
+        "qumond": 45,
+        "abstain": 27,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        0
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 85,
+        "qumond": 8,
+        "abstain": 35,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 96,
+        "qumond": 20,
+        "abstain": 12,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        0
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 2,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 36,
+        "qumond": 82,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        1
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 94,
+        "abstain": 30,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 16,
+        "qumond": 111,
+        "abstain": 1,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        1
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 8,
+        "qumond": 3,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 41,
+        "qumond": 73,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        2
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 0,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 7,
+        "qumond": 0,
+        "abstain": 121,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        2
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 3,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 40,
+        "qumond": 71,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        3
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 82,
+        "qumond": 0,
+        "abstain": 46,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 99,
+        "qumond": 0,
+        "abstain": 29,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        3
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 1,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 29,
+        "qumond": 73,
+        "abstain": 26,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        4
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 26,
+        "qumond": 56,
+        "abstain": 46,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 46,
+        "qumond": 79,
+        "abstain": 3,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        4
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 5,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 25,
+        "qumond": 87,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        5
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 0,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 12,
+        "qumond": 0,
+        "abstain": 116,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        5
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 2,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 27,
+        "qumond": 79,
+        "abstain": 22,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        6
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 116,
+        "qumond": 1,
+        "abstain": 11,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 118,
+        "qumond": 3,
+        "abstain": 7,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        6
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 5,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 27,
+        "qumond": 83,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        7
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 117,
+        "abstain": 5,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 9,
+        "qumond": 119,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        7
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 11,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 17,
+        "qumond": 98,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        8
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 0,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 9,
+        "qumond": 0,
+        "abstain": 119,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        8
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 2,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 31,
+        "qumond": 84,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        9
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 103,
+        "qumond": 0,
+        "abstain": 25,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 110,
+        "qumond": 0,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        9
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 5,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 33,
+        "qumond": 75,
+        "abstain": 20,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        10
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 10,
+        "qumond": 94,
+        "abstain": 24,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 16,
+        "qumond": 108,
+        "abstain": 4,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        10
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 10,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 21,
+        "qumond": 99,
+        "abstain": 8,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        11
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 17,
+        "qumond": 0,
+        "abstain": 111,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 27,
+        "qumond": 0,
+        "abstain": 101,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        11
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 1,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 36,
+        "qumond": 74,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        12
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 6,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 61,
+        "qumond": 44,
+        "abstain": 23,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        12
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 2,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 26,
+        "qumond": 83,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        13
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 36,
+        "abstain": 92,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 34,
+        "qumond": 90,
+        "abstain": 4,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        13
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 0,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 36,
+        "qumond": 80,
+        "abstain": 12,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        14
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 0,
+        "abstain": 126,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 52,
+        "qumond": 6,
+        "abstain": 70,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        14
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 2,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 39,
+        "qumond": 73,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        15
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 17,
+        "abstain": 110,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 48,
+        "qumond": 61,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        15
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 3,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 40,
+        "qumond": 69,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        16
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 40,
+        "abstain": 87,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 29,
+        "qumond": 95,
+        "abstain": 4,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        16
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 1,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 24,
+        "qumond": 91,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        17
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 4,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 37,
+        "qumond": 20,
+        "abstain": 71,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        17
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 2,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 35,
+        "qumond": 78,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        18
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 15,
+        "abstain": 108,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 60,
+        "qumond": 42,
+        "abstain": 26,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        18
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 5,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 28,
+        "qumond": 81,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        19
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 38,
+        "abstain": 89,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 38,
+        "qumond": 86,
+        "abstain": 4,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        19
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 7,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 38,
+        "qumond": 83,
+        "abstain": 7,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        20
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 0,
+        "abstain": 126,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 45,
+        "qumond": 3,
+        "abstain": 80,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        20
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 1,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 39,
+        "qumond": 71,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        21
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 14,
+        "abstain": 108,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 64,
+        "qumond": 45,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        21
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 5,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 34,
+        "qumond": 83,
+        "abstain": 11,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        22
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 39,
+        "abstain": 88,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 37,
+        "qumond": 87,
+        "abstain": 4,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        22
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 10,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 31,
+        "qumond": 80,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        23
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 1,
+        "abstain": 126,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 58,
+        "qumond": 6,
+        "abstain": 64,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        23
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 2,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 29,
+        "qumond": 86,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        24
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 15,
+        "abstain": 110,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 53,
+        "qumond": 48,
+        "abstain": 27,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        24
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 1,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 34,
+        "qumond": 75,
+        "abstain": 19,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        25
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 32,
+        "abstain": 95,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 50,
+        "qumond": 70,
+        "abstain": 8,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        25
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 4,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 30,
+        "qumond": 83,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        26
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 9,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 45,
+        "qumond": 20,
+        "abstain": 63,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        26
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 2,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 33,
+        "qumond": 75,
+        "abstain": 20,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        27
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 14,
+        "abstain": 111,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 50,
+        "qumond": 45,
+        "abstain": 33,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        27
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 1,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 35,
+        "qumond": 76,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        28
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 20,
+        "abstain": 104,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 42,
+        "qumond": 75,
+        "abstain": 11,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        28
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 3,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 38,
+        "qumond": 73,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        29
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 11,
+        "qumond": 17,
+        "abstain": 100,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 47,
+        "qumond": 42,
+        "abstain": 39,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        29
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 4,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 36,
+        "qumond": 72,
+        "abstain": 20,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        30
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 19,
+        "qumond": 12,
+        "abstain": 97,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 85,
+        "qumond": 22,
+        "abstain": 21,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        30
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 7,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 32,
+        "qumond": 82,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        31
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 43,
+        "abstain": 81,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 42,
+        "qumond": 83,
+        "abstain": 3,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        31
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 11,
+        "abstain": 112,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 27,
+        "qumond": 83,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        32
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 0,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 43,
+        "qumond": 6,
+        "abstain": 79,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        32
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 10,
+        "qumond": 6,
+        "abstain": 112,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 43,
+        "qumond": 65,
+        "abstain": 20,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        33
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 28,
+        "qumond": 5,
+        "abstain": 95,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 84,
+        "qumond": 22,
+        "abstain": 22,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        33
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 3,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 27,
+        "qumond": 87,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        34
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 40,
+        "abstain": 83,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 40,
+        "qumond": 85,
+        "abstain": 3,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        34
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 10,
+        "abstain": 111,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 36,
+        "qumond": 78,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        35
+      ],
+      "limit": 0.025617177868009433,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 1,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 47,
+        "qumond": 13,
+        "abstain": 68,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        20,
+        35
+      ],
+      "limit": 0.009924160574264762,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 2,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 34,
+        "qumond": 81,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        0
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        0
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 7,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 42,
+        "qumond": 64,
+        "abstain": 22,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        1
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        1
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 11,
+        "abstain": 113,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 39,
+        "qumond": 68,
+        "abstain": 21,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        2
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        2
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 5,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 40,
+        "qumond": 70,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        3
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 123,
+        "qumond": 0,
+        "abstain": 5,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 123,
+        "qumond": 0,
+        "abstain": 5,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        3
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 5,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 51,
+        "qumond": 60,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        4
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 24,
+        "qumond": 104,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 24,
+        "qumond": 104,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        4
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 8,
+        "abstain": 114,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 31,
+        "qumond": 76,
+        "abstain": 21,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        5
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        5
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 9,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 41,
+        "qumond": 64,
+        "abstain": 23,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        6
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        6
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 11,
+        "qumond": 0,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 63,
+        "qumond": 37,
+        "abstain": 28,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        7
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        7
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 22,
+        "abstain": 106,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 30,
+        "qumond": 88,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        8
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 0,
+        "abstain": 128,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        8
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 5,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 38,
+        "qumond": 65,
+        "abstain": 25,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        9
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 128,
+        "qumond": 0,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        9
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 8,
+        "qumond": 2,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 61,
+        "qumond": 54,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        10
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 0,
+        "qumond": 128,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        10
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 9,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 33,
+        "qumond": 69,
+        "abstain": 26,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        11
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 0,
+        "abstain": 122,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 6,
+        "qumond": 0,
+        "abstain": 122,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "hi_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        11
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 2,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 40,
+        "qumond": 50,
+        "abstain": 38,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        12
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 100,
+        "qumond": 23,
+        "abstain": 5,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 100,
+        "qumond": 23,
+        "abstain": 5,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        12
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 5,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 43,
+        "qumond": 64,
+        "abstain": 21,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        13
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 15,
+        "qumond": 113,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 15,
+        "qumond": 113,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        13
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 1,
+        "qumond": 7,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 24,
+        "qumond": 91,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        14
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 8,
+        "qumond": 0,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 8,
+        "qumond": 0,
+        "abstain": 120,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        14
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 4,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 47,
+        "qumond": 59,
+        "abstain": 22,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        15
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 112,
+        "qumond": 12,
+        "abstain": 4,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 112,
+        "qumond": 12,
+        "abstain": 4,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        15
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 10,
+        "abstain": 114,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 34,
+        "qumond": 78,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        16
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 19,
+        "qumond": 109,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 19,
+        "qumond": 109,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        16
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 5,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 29,
+        "qumond": 79,
+        "abstain": 20,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        17
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 9,
+        "qumond": 0,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 9,
+        "qumond": 0,
+        "abstain": 119,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        17
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 5,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 37,
+        "qumond": 66,
+        "abstain": 25,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        18
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 113,
+        "qumond": 13,
+        "abstain": 2,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 113,
+        "qumond": 13,
+        "abstain": 2,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        18
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 5,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 46,
+        "qumond": 68,
+        "abstain": 14,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        19
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 15,
+        "qumond": 113,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 15,
+        "qumond": 113,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        19
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 13,
+        "abstain": 110,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 39,
+        "qumond": 79,
+        "abstain": 10,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        20
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 0,
+        "abstain": 125,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 3,
+        "qumond": 0,
+        "abstain": 125,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        20
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 4,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 48,
+        "qumond": 55,
+        "abstain": 25,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        21
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 119,
+        "qumond": 6,
+        "abstain": 3,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 119,
+        "qumond": 6,
+        "abstain": 3,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        21
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 6,
+        "abstain": 118,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 38,
+        "qumond": 72,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        22
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 29,
+        "qumond": 99,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 29,
+        "qumond": 99,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        22
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 8,
+        "abstain": 116,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 31,
+        "qumond": 82,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        23
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 8,
+        "qumond": 0,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 8,
+        "qumond": 0,
+        "abstain": 120,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "infrared_geometry",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        23
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 4,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 47,
+        "qumond": 57,
+        "abstain": 24,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        24
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 118,
+        "qumond": 7,
+        "abstain": 3,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 118,
+        "qumond": 7,
+        "abstain": 3,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        24
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 3,
+        "abstain": 123,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 41,
+        "qumond": 63,
+        "abstain": 24,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        25
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 32,
+        "qumond": 96,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 32,
+        "qumond": 96,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        25
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 5,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 23,
+        "qumond": 87,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        26
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 0,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 4,
+        "qumond": 0,
+        "abstain": 124,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        26
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 7,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 32,
+        "qumond": 74,
+        "abstain": 22,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        27
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 76,
+        "qumond": 37,
+        "abstain": 15,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 76,
+        "qumond": 37,
+        "abstain": 15,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        27
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 4,
+        "abstain": 120,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 33,
+        "qumond": 77,
+        "abstain": 18,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        28
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 82,
+        "qumond": 45,
+        "abstain": 1,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 82,
+        "qumond": 45,
+        "abstain": 1,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        28
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 3,
+        "qumond": 8,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 37,
+        "qumond": 78,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        29
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 9,
+        "qumond": 24,
+        "abstain": 95,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 9,
+        "qumond": 24,
+        "abstain": 95,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": -1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        29
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 9,
+        "abstain": 117,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 40,
+        "qumond": 72,
+        "abstain": 16,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        30
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 125,
+        "qumond": 2,
+        "abstain": 1,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 125,
+        "qumond": 2,
+        "abstain": 1,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        30
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 7,
+        "abstain": 114,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 53,
+        "qumond": 55,
+        "abstain": 20,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        31
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 11,
+        "qumond": 117,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 11,
+        "qumond": 117,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        31
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 7,
+        "qumond": 2,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 55,
+        "qumond": 60,
+        "abstain": 13,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        32
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 0,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 4,
+        "qumond": 0,
+        "abstain": 124,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "flat",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        32
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 4,
+        "qumond": 3,
+        "abstain": 121,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 48,
+        "qumond": 51,
+        "abstain": 29,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        33
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 126,
+        "qumond": 0,
+        "abstain": 2,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 126,
+        "qumond": 0,
+        "abstain": 2,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "newton",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        33
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 5,
+        "qumond": 4,
+        "abstain": 119,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 34,
+        "qumond": 77,
+        "abstain": 17,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        34
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 14,
+        "qumond": 114,
+        "abstain": 0,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 14,
+        "qumond": 114,
+        "abstain": 0,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "qumond",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        34
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 6,
+        "qumond": 7,
+        "abstain": 115,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 43,
+        "qumond": 73,
+        "abstain": 12,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        35
+      ],
+      "limit": 0.0,
+      "n": 128,
+      "counts": {
+        "newton": 17,
+        "qumond": 0,
+        "abstain": 111,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 17,
+        "qumond": 0,
+        "abstain": 111,
+        "fail": 0
+      }
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "origin": "survey",
+      "scenario": "stream",
+      "truth": "null",
+      "geometry": "inner_hi",
+      "sense": 1,
+      "seed": [
+        19542026,
+        1,
+        1,
+        50,
+        35
+      ],
+      "limit": 0.007023530096233743,
+      "n": 128,
+      "counts": {
+        "newton": 2,
+        "qumond": 2,
+        "abstain": 124,
+        "fail": 0
+      },
+      "zero_limit": {
+        "newton": 47,
+        "qumond": 58,
+        "abstain": 23,
+        "fail": 0
+      }
+    }
+  ],
+  "verified": 60,
+  "calibration": [
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first",
+      "n": 768,
+      "limit": 0.01676544878868569
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "n": 768,
+      "limit": 0.008760608967695649
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first",
+      "n": 768,
+      "limit": 0.010826740086037179
+    },
+    {
+      "footprint": "hi_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "n": 768,
+      "limit": 0.005489253160947602
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first",
+      "n": 768,
+      "limit": 0.025617177868009433
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 20,
+      "fit": "first_third",
+      "n": 768,
+      "limit": 0.009924160574264762
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first",
+      "n": 768,
+      "limit": 0.0
+    },
+    {
+      "footprint": "infrared_geometry",
+      "snr": 50,
+      "fit": "first_third",
+      "n": 768,
+      "limit": 0.007023530096233743
+    }
+  ]
+}

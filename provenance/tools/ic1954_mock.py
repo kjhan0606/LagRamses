@@ -18,8 +18,9 @@ def inject(xy, q, scenario):
     # This is a diagnostic injection. No line width or channel data are read.
     r = np.linalg.norm(xy, axis=1)
     t = np.arctan2(xy[:, 1], xy[:, 0])
-    v = np.full_like(r, 120.) if scenario=="flat" else 120.*np.tanh(r/30.)
-    if scenario=="stream":
+    assert scenario in ("flat", "flat_stream", "rising", "stream")
+    v = np.full_like(r, 120.) if scenario in ("flat", "flat_stream") else 120.*np.tanh(r/30.)
+    if scenario in ("stream", "flat_stream"):
         phase = 2*(t-np.deg2rad(37.))
         u = 6.*np.sin(phase)
         v += 4.*np.cos(phase)

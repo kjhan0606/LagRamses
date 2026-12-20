@@ -1,0 +1,26 @@
+previous velocity vectors reproduced 60
+scenario snr fit truth newton qumond abstain failed total
+flat 20 first newton 438 124 974 0 1536
+flat 20 first qumond 33 769 734 0 1536
+flat 20 first null 49 28 1459 0 1536
+flat 20 first_third newton 21 78 1437 0 1536
+flat 20 first_third qumond 27 105 1404 0 1536
+flat 20 first_third null 30 58 1448 0 1536
+flat 50 first newton 1199 75 262 0 1536
+flat 50 first qumond 136 1206 194 0 1536
+flat 50 first null 53 6 1477 0 1536
+flat 50 first_third newton 38 99 1399 0 1536
+flat 50 first_third qumond 19 258 1259 0 1536
+flat 50 first_third null 32 61 1443 0 1536
+stream 20 first newton 448 88 1000 0 1536
+stream 20 first qumond 72 591 873 0 1536
+stream 20 first null 84 54 1398 0 1536
+stream 20 first_third newton 29 71 1436 0 1536
+stream 20 first_third qumond 18 94 1424 0 1536
+stream 20 first_third null 24 54 1458 0 1536
+stream 50 first newton 1039 57 440 0 1536
+stream 50 first qumond 414 872 250 0 1536
+stream 50 first null 223 40 1273 0 1536
+stream 50 first_third newton 34 115 1387 0 1536
+stream 50 first_third qumond 26 234 1276 0 1536
+stream 50 first_third null 25 75 1436 0 1536
