@@ -933,3 +933,32 @@ do not include satellite stripping. Five targets are classified as
 satellites in the prior tables. J103523 and J104016 share a group.
 QUMOND assumes isolation. A comparison with a halo from a matched
 hydrodynamic zoom would require a separate prediction.
+
+### Separating the models in the same observable
+
+[Grammar 1796188](results/rar_p2_radial_1796188/controls.csv)
+projected the two streaming speeds through the measured beam,
+inclination, brightness and sky mask for each galaxy. We assigned
+the same velocity dispersion, systemic offset and distance to each
+model in a pair. We used the full spectral first moment and added
+a margin of six line dispersions and two channels to the largest
+absolute line centroid. The [fixed-window tables](results/rar_p2_radial_1796188/rates.csv)
+show why a narrow common window is problematic. At ±200 km/s only
+62 and 17 draws out of 4,096 for J103523 meet this requirement for
+the two priors. Rows marked all include out-of-window signals and
+zero-filled negative squared speeds. They serve as diagnostics only.
+
+We excluded a pair if the pressure correction gave a negative
+squared speed anywhere on the emitting support in either model
+or on either mesh. For J124531 this leaves 3,584 draws assuming
+constant star formation and 2,705 assuming the formed mass proxy.
+For J123636 the corresponding counts are 4,096 and 4,084. The
+largest affected H I flux fractions were 0.0533% and 0.0242%.
+All other targets have 4,096 admissible pairs for both priors.
+
+The nominal width affects the noise covariance through the first
+moment weights. We use the archived angular and spectral noise
+prescriptions for this forecast. We recovered the previous
+J124433 three-ring contrast and its conditional accuracy for the
+original 754 draws. The analytic covariance for the full sample
+is not an empirical noise measurement at every location.
