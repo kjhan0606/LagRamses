@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/rar_fire_mhdgas_1797358_3/task.py", line 52, in <module>
+    assert r.min() > 20., "coarse particle within mass aperture"
+           ^^^^^^^^^^^^^
+AssertionError: coarse particle within mass aperture
