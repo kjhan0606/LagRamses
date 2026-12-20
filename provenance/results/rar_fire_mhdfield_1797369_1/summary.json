@@ -1,0 +1,18 @@
+{
+  "host": "mhd_m11c",
+  "eligible": 20,
+  "pairs": 2,
+  "outer_pairs": 0,
+  "1": {
+    "regular": 0,
+    "with_outer": 0,
+    "outer_valid": 0,
+    "outer_reversal": 0
+  },
+  "2": {
+    "regular": 1,
+    "with_outer": 0,
+    "outer_valid": 0,
+    "outer_reversal": 0
+  }
+}
