@@ -29,3 +29,17 @@ A separate 4^3 stellar-source, live dust and CHIMES integration with 2 MPI x 4 O
 Evidence directory: `/gpfs/kjhan/LRD_JWST/.rt-omp-mpi-IefR8Ruu/`, including `comparison.json`, `owner-comparison.json`, `integrated-comparison.json`, effective namelists, source patches, native benchmark driver and Slurm logs. Benchmark raw cell arrays were removed after comparison. The initial build OOM (1795579) occurred in the Intel compiler on `umuscl.kjhan.f90`, and the subsequent 48 GB build completed. S_N input was corrected to omit `snrt_moment_order` before the successful test. No large production simulation was launched.
 
 The mixed-AMR test (job 1795680) had one level-3 oct on one of two ranks, with the other rank having no level-3 fine grid. Both versions completed three hydro steps and six M5 level transactions (levels 2 and 3), including illuminated fine cells. All printed photon and energy ledger values were identical; maximum relative residuals were 4.568e-16 and 1.533e-16, respectively. Coupled RT time was 37.463 s versus 37.081 s. Evidence: `amr-comparison.json`, `amr-effective.nml` and `verify-amr-local.sbatch` in the same run directory. The earlier refinement trial was terminated when smoothing expanded the requested region over the whole grid; the final trial retained one fine oct. All completed comparisons retained the logs and no simulation snapshots.
+
+## Complete coarse-step timing (operator criterion, 2026-12-21)
+
+Use wall seconds from `Time elapsed since last coarse step` for application-level performance comparisons at identical physical timestep, effective namelist, mesh and MPI/OpenMP allocation. The primary comparison below excludes the first source-dark step and measures the source-active coarse steps in the existing run logs. Transport-only timings remain diagnostic. No new simulation was required.
+
+| Coupled test (2 MPI × 4 OMP) | Source-active steps | Baseline mean s/coarse step | Final mean s/coarse step | Time reduction |
+|---|---:|---:|---:|---:|
+| Uniform M5 (4³) | 3 | 12.913 | 12.707 | 1.60% |
+| Mixed-AMR M5 (levels 2–3) | 2 | 19.145 | 18.965 | 0.94% |
+| Uniform S_N (4³) | 3 | 2.753 | 2.777 | -0.85% |
+
+Source-active per-step values (s) are 11.56, 11.73, 15.45 versus 11.36, 11.34, 15.42 for uniform M5; 20.99, 17.30 versus 20.66, 17.27 for mixed AMR; 2.50, 2.27, 3.49 versus 2.51, 2.28, 3.54 for S_N. Logs in the evidence directory are `baseline` and `owner` under `integrated/`, `amr-local/`, and `integrated-sn-valid/` respectively. Small integrated tests establish little application-level speedup; production-scale acceleration remains unmeasured.
+
+The 48 pc dusty H II run 499030 reached its 48 h allocation limit before completing even one new coarse step after restart. Its level-8 radiation transaction completed in 87,304.800 s, but this is a level-local measurement. No complete new snapshot was written. The operator closeout is retained.

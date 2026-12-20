@@ -3333,7 +3333,32 @@
                     },
                     "ir_parallel_restart_successor": {
                       "job": 499030,
-                      "status": "OPERATOR_DUMP_STOP_REQUESTED",
+                      "status": "TIMEOUT_AFTER_LEVEL8_COMMIT",
+                      "terminal_result": {
+                        "scheduler_state": "TIMEOUT",
+                        "scheduler_elapsed": "2-00:00:11",
+                        "ended_at_kst": "2026-12-21T07:02:59+09:00",
+                        "last_committed_level": 8,
+                        "committed_radiation_substeps": 52,
+                        "level8_transport_wall_seconds": 87304.8,
+                        "max_xHII": 0.98138911930604,
+                        "photon_residual_code": 6.5225602696728e-16,
+                        "energy_residual_code": -1.1102230246252e-15,
+                        "accepted_stars": 1,
+                        "next_fine_step": 6,
+                        "next_fine_step_time_myr": 0.00809969,
+                        "completed_coarse_steps_since_restart": 0,
+                        "coarse_step_wall_seconds_lower_bound_from_job_duration": null,
+                        "coarse_step_timing_note": "No completed coarse-step timer after the restart from output_00003 at coarse step 3. The 48h allocation includes build and initialization, so it is not a measured coarse-step duration; the elapsed level-8 transport alone is 87304.800 s.",
+                        "last_complete_snapshot": "output_00003",
+                        "last_complete_snapshot_time_myr": 0.00626622937778149,
+                        "requested_dump_stop_completed": false,
+                        "run_log": {
+                          "path": "/gpfs/kjhan/LRD_JWST/.hii-local-level8-ir-omp-j_s7vl_g/evolution/run.log",
+                          "sha256": "d40899b8e6108d7752a796817ad2d2254a949f7a73674550bd9bb38901ead5b1"
+                        },
+                        "scope": "No spatially resolved H II map was written after the restart. Operator closeout remains in force."
+                      },
                       "operator_closeout": {
                         "status": "OPERATOR_DUMP_STOP_REQUESTED",
                         "observed_at_kst": "2026-12-20T09:02:56+09:00",
