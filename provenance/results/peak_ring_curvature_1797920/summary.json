@@ -1,0 +1,294 @@
+{
+  "8": {
+    "q": [
+      {
+        "radii": [
+          365.0,
+          729.0,
+          1458.0
+        ],
+        "signal": 1.5928144535792625e-19,
+        "acceleration": 1.858259491604204e-14,
+        "fraction": 8.571539447400927e-06,
+        "absolute_shift": 4.6381295120038835e-21,
+        "relative_shift": 0.029119082273402278,
+        "quadrature_shift": 4.504880330359098e-05,
+        "sampling_shift": 0.001246653859780229,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      },
+      {
+        "radii": [
+          729.0,
+          1458.0,
+          2916.0
+        ],
+        "signal": 1.2744892872947903e-18,
+        "acceleration": 3.7164693237638697e-14,
+        "fraction": 3.429301243374844e-05,
+        "absolute_shift": 1.9923197277807534e-20,
+        "relative_shift": 0.01563229873834105,
+        "quadrature_shift": 1.694090542977195e-05,
+        "sampling_shift": 0.00014421806473033442,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      }
+    ],
+    "n": [
+      {
+        "radii": [
+          365.0,
+          729.0,
+          1458.0
+        ],
+        "signal": 2.0072163026141173e-20,
+        "acceleration": 2.170687655675096e-15,
+        "fraction": 9.24691443914745e-06,
+        "absolute_shift": 3.390377434701425e-22,
+        "relative_shift": 0.016890942098696262,
+        "quadrature_shift": 3.7983146278169826e-05,
+        "sampling_shift": 0.0013220259468583733,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      },
+      {
+        "radii": [
+          729.0,
+          1458.0,
+          2916.0
+        ],
+        "signal": 1.6052529902973245e-19,
+        "acceleration": 4.341308928584745e-15,
+        "fraction": 3.697624418588964e-05,
+        "absolute_shift": 2.102183151040602e-21,
+        "relative_shift": 0.013095650117127246,
+        "quadrature_shift": 1.653758120702852e-05,
+        "sampling_shift": 0.0001474118796967461,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      }
+    ],
+    "l": [
+      {
+        "radii": [
+          365.0,
+          729.0,
+          1458.0
+        ],
+        "signal": 3.4416969531922015e-13,
+        "acceleration": 1.8919009191681983e-12,
+        "fraction": 0.18191739949602612,
+        "absolute_shift": 7.625282561651454e-14,
+        "relative_shift": 0.2215558971448356,
+        "quadrature_shift": 9.246771977621147e-05,
+        "sampling_shift": 0.1267646678846398,
+        "sign_changes": 62,
+        "shift_exceeds_signal": 114,
+        "small_fraction_count": 0
+      },
+      {
+        "radii": [
+          729.0,
+          1458.0,
+          2916.0
+        ],
+        "signal": 6.974957988855696e-13,
+        "acceleration": 3.458336146925714e-12,
+        "fraction": 0.20168536812293628,
+        "absolute_shift": 7.213981679445897e-14,
+        "relative_shift": 0.103426883588003,
+        "quadrature_shift": 0.00011948193367627967,
+        "sampling_shift": 0.04447502522551706,
+        "sign_changes": 26,
+        "shift_exceeds_signal": 60,
+        "small_fraction_count": 0
+      }
+    ],
+    "q-n": [
+      {
+        "radii": [
+          365.0,
+          729.0,
+          1458.0
+        ],
+        "signal": 1.3965984878508418e-19,
+        "acceleration": 1.6418057530847052e-14,
+        "fraction": 8.506478219039273e-06,
+        "absolute_shift": 4.357897881375965e-21,
+        "relative_shift": 0.031203656020579864,
+        "quadrature_shift": 4.595440114261793e-05,
+        "sampling_shift": 0.0013171833084228203,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      },
+      {
+        "radii": [
+          729.0,
+          1458.0,
+          2916.0
+        ],
+        "signal": 1.1175623656066815e-18,
+        "acceleration": 3.283568448380758e-14,
+        "fraction": 3.4034995255170954e-05,
+        "absolute_shift": 1.8230686317701743e-20,
+        "relative_shift": 0.01631290286677201,
+        "quadrature_shift": 1.6992285555539256e-05,
+        "sampling_shift": 0.0001467814704679367,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      }
+    ]
+  },
+  "160": {
+    "q": [
+      {
+        "radii": [
+          365.0,
+          729.0,
+          1458.0
+        ],
+        "signal": 9.161975176250703e-20,
+        "acceleration": 1.5679109223911698e-14,
+        "fraction": 5.843428376835384e-06,
+        "absolute_shift": 6.233587927800198e-21,
+        "relative_shift": 0.06803759896619944,
+        "quadrature_shift": 8.474244567796312e-05,
+        "sampling_shift": 0.01223521686589878,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      },
+      {
+        "radii": [
+          729.0,
+          1458.0,
+          2916.0
+        ],
+        "signal": 7.327879609224591e-19,
+        "acceleration": 3.135794120048969e-14,
+        "fraction": 2.3368497193017755e-05,
+        "absolute_shift": 1.9718778040497393e-20,
+        "relative_shift": 0.026909254916899432,
+        "quadrature_shift": 3.48711758404488e-05,
+        "sampling_shift": 0.0012709331974169536,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      }
+    ],
+    "n": [
+      {
+        "radii": [
+          365.0,
+          729.0,
+          1458.0
+        ],
+        "signal": 1.0768616140155951e-20,
+        "acceleration": 1.6073044197018002e-15,
+        "fraction": 6.6997987488604244e-06,
+        "absolute_shift": 1.171446099371908e-21,
+        "relative_shift": 0.10878334635809046,
+        "quadrature_shift": 6.29088420245951e-05,
+        "sampling_shift": 0.021565258215905835,
+        "sign_changes": 32,
+        "shift_exceeds_signal": 42,
+        "small_fraction_count": 1029
+      },
+      {
+        "radii": [
+          729.0,
+          1458.0,
+          2916.0
+        ],
+        "signal": 8.515630508973272e-20,
+        "acceleration": 3.214573540921462e-15,
+        "fraction": 2.649070055660402e-05,
+        "absolute_shift": 2.3771784858797564e-21,
+        "relative_shift": 0.027915472417160716,
+        "quadrature_shift": 2.6810821774004533e-05,
+        "sampling_shift": 0.0019385969681752309,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      }
+    ],
+    "l": [
+      {
+        "radii": [
+          365.0,
+          729.0,
+          1458.0
+        ],
+        "signal": 2.688094223632862e-13,
+        "acceleration": 1.44789345560102e-12,
+        "fraction": 0.1856555268783251,
+        "absolute_shift": 7.03969610839378e-14,
+        "relative_shift": 0.26188427647003704,
+        "quadrature_shift": 9.668578054741198e-05,
+        "sampling_shift": 0.14253834821538075,
+        "sign_changes": 84,
+        "shift_exceeds_signal": 139,
+        "small_fraction_count": 0
+      },
+      {
+        "radii": [
+          729.0,
+          1458.0,
+          2916.0
+        ],
+        "signal": 5.375016519647971e-13,
+        "acceleration": 2.636425394440939e-12,
+        "fraction": 0.20387516107914588,
+        "absolute_shift": 6.656279747065994e-14,
+        "relative_shift": 0.12383738213146808,
+        "quadrature_shift": 0.000131549537008532,
+        "sampling_shift": 0.053877636487205914,
+        "sign_changes": 43,
+        "shift_exceeds_signal": 76,
+        "small_fraction_count": 5
+      }
+    ],
+    "q-n": [
+      {
+        "radii": [
+          365.0,
+          729.0,
+          1458.0
+        ],
+        "signal": 8.129342640345074e-20,
+        "acceleration": 1.4077305527464665e-14,
+        "fraction": 5.774785966309261e-06,
+        "absolute_shift": 5.9600889586034415e-21,
+        "relative_shift": 0.07331575531118771,
+        "quadrature_shift": 8.801655088540652e-05,
+        "sampling_shift": 0.011981848482552925,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      },
+      {
+        "radii": [
+          729.0,
+          1458.0,
+          2916.0
+        ],
+        "signal": 6.501394963305475e-19,
+        "acceleration": 2.8154368871671476e-14,
+        "fraction": 2.3091957745311372e-05,
+        "absolute_shift": 1.944219305041404e-20,
+        "relative_shift": 0.02990464840260856,
+        "quadrature_shift": 3.6003961937150845e-05,
+        "sampling_shift": 0.0012469063606554238,
+        "sign_changes": 0,
+        "shift_exceeds_signal": 0,
+        "small_fraction_count": 1029
+      }
+    ]
+  }
+}
