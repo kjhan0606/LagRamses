@@ -1,5 +1,6 @@
 """Compare FIRE forces at matched gbar and bound spherical halo alternatives."""
 import csv
+import sys
 from itertools import combinations, product
 
 import numpy as np
@@ -7,7 +8,9 @@ from scipy.optimize import linprog
 
 SI = 1.e6/3.0856775814913673e19
 GRIDS = (512, 256, 384)
-HOSTS = sorted(["m11i", "m11e", "m11b", "m11d", "m11h", "m11q", "m11v"])
+assert sys.argv[1:] in ([], ["m11c"])
+EXTRA = ["m11q", "m11v"]+sys.argv[1:]
+HOSTS = sorted(["m11i", "m11e", "m11b", "m11d", "m11h"]+EXTRA)
 
 
 def read(name):
@@ -111,7 +114,7 @@ for m, signs in [([5, 26, 64, 101], (True, True)), ([1, 2, 30, 100], (True, Fals
 print("analytic shell controls passed")
 
 data, points, radii = {}, {}, []
-for label in ["core", "m11q", "m11v"]:
+for label in ["core"]+EXTRA:
     for row in read(label):
         host, n = row.get("halo", label), int(row["n"])
         r = float(row.get("radius", row.get("R")))
@@ -131,7 +134,7 @@ for label in ["core", "m11q", "m11v"]:
             points[host, r] = force
         radii.append(dict(host=host, r=r, eligible=int(ok), neff=row["neff"], bar=force[0, 0],
                           total=force[0, 1], Q=force[0, 2]))
-assert len(radii) == 140 and sorted(set(k[0] for k in points)) == HOSTS
+assert len(radii) == 20*len(HOSTS) and sorted(set(k[0] for k in points)) == HOSTS
 write("radii", radii)
 
 counts, pairs, bounds, shells = [], [], [], []
