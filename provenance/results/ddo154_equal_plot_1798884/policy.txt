@@ -1,0 +1,1 @@
+Read archived DDO 154 ring fields only. No dumps or backups. 128 MiB budget.
