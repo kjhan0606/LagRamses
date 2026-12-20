@@ -111,16 +111,23 @@ def run(site, mode):
         d0 = initial("ic_deltab")
         with Path(site,name,"ic14/ic_deltab").open("rb") as f:
             header = struct.unpack("<4i9fi",f.read(56))
+        with Path(site,name,"ic8/ic_deltab").open("rb") as f:
+            base = struct.unpack("<4i9fi",f.read(56))
+        assert base[0] == base[-1] == 48 and base[1:4] == (256,)*3
+        assert base[8:12] == header[8:12] and 256*base[4] == N*header[4]
+        # init_time.kjhan uses the stored GRAFIC cell spacing and H0.
+        box_ic = 256*base[4]*(base[11]/100)
+        np.testing.assert_allclose(box_ic,100.,rtol=np.finfo(np.float32).eps,atol=0)
         a0 = header[8]
         np.testing.assert_allclose(a0,.01,rtol=1e-7)
-        v0 = np.stack([initial("ic_velb"+k) for k in "xyz"])*a0/10000
+        v0 = np.stack([initial("ic_velb"+k) for k in "xyz"])*a0/(100*box_ic)
         a,d,v = snapshot(m,1,8,root=root,centre=centre,velocity=True,padding=2)
         np.testing.assert_allclose(a,target,atol=0,rtol=1e-11)
         file = root/"output_00001/data_00001.h5"
         with h5py.File(file) as f:
             attrs = f["header"].attrs
             end,box,h,om,ob = [attrs[k].item() for k in ("time","boxlen_ini","h0","omega_m","omega_b")]
-            np.testing.assert_allclose(box,100.,rtol=1e-9)
+            np.testing.assert_allclose(box,box_ic,rtol=1.e-13,atol=0)
             units = physical_units(file,a,box,h,om)
             cell = units.mass_msun*(ob/om)/N**3
             if m!="l":
@@ -164,7 +171,7 @@ def run(site, mode):
         for k in ("endpoint_msun","second_order_msun"):
             row["gravity_"+k] = {t:u-n[k][t] for t,u in q[k].items()}
     np.testing.assert_allclose(rows[AP]["gravity_msun"],ref["fine"]["q_minus_newton_msun"],atol=1e-6,rtol=1e-10)
-    return dict(site=site,aexp=target,elapsed_code=elapsed,rows=list(rows.values()),
+    return dict(site=site,aexp=target,elapsed_code=elapsed,box_mpc_h=box_ic,rows=list(rows.values()),
                 scope="Two endpoint estimates in fixed comoving spheres. The discrete product rule and time integration have separate residuals.")
 
 
