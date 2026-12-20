@@ -99,6 +99,11 @@ def measure(h, level):
             j, = np.flatnonzero((bits == target%2).all(axis=1))
             sites.append(dict(leaf=int(leaf[i,j]), valid=int(valid[i,j]), axes=int(axes[i,j]),
                               score=float(score[i,j]), heat=float(e[i,j]), rho=float(rho[i,j])))
+    if level == 12 and step == 276 and sys.argv[3:] == ['--centers']:
+        a, b = np.nonzero(valid & (score > 1.))
+        pts = 2*xyz[a]+bits[b]
+        write('centers', [dict(x=x, y=y, z=z, score=s)
+                          for (x, y, z), s in sorted(zip(pts.tolist(), score[a,b]))])
     if divergence is not None:
         # Independent check on a sparse sample. Address individual cells
         # by Cartesian tuples without forming one-sided sibling slopes.

@@ -14,7 +14,7 @@ result = json.loads(Path('summary.json').read_text())
 log = Path('rank_0.log').read_text()
 start = ref['final_coarse_step']
 mode = sys.argv[1] if len(sys.argv)>1 else 'half'
-steps, cap = {'patchmc': (4,.085), 'patch': (4,.085), 'follow': (12,.085), 'sonic': (4,.085), 'minmod': (4,.085), 'half': (8,.0425)}[mode]
+steps, cap = {'expansion': (8,.085), 'patchmc': (4,.085), 'patch': (4,.085), 'follow': (12,.085), 'sonic': (4,.085), 'minmod': (4,.085), 'half': (8,.0425)}[mode]
 assert start == 276 and result['final_coarse_step'] == start+steps
 assert result['completed_steps'] == steps
 clock, = records(log, 'RAR_QUMOND_RESTART_CLOCK_V1', 3)
@@ -38,6 +38,11 @@ after = inventory(log, 'after_native_birth')
 assert before[0, 24] == ref['stars'] and before[0, 32] == ref['sinks']
 close(before[0, [3, 25, 28]], [ref['gas_mass'], ref['star_mass'], ref['sink_mass']], rtol=1e-9)
 close(before[0, 20], ref['tracer'], rtol=1e-9)
+if mode=='expansion':
+    prior=json.loads(Path("minmod.json").read_text())
+    close(ends[match-1,2], prior['final_time'])
+    close(after[match-1,1], prior['final_scale_factor'])
+    assert ends[-1,2]>failure['failed_end']
 if mode=='follow':
     prior=json.loads(Path("minmod.json").read_text())
     close(ends[match-1,2], prior['final_time'])
