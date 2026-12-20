@@ -1407,3 +1407,33 @@ For the single companion much of the difference survives subtraction.
 The two columns therefore answer different questions. These values
 are provisional pending checks of spatial resolution, refinement
 boundaries and periodic images.
+
+### Boundaries and periodic box at 250 pc
+
+We moved the edge of the finest region in the plane from 10.5
+to 12.5 kpc ([1792364](results/peak_ddo154_tide_1792364/)). In a
+separate run we doubled the periodic box from 256 to 512 kpc at
+the original edge ([1792365](results/peak_ddo154_tide_1792365/)).
+Both used c734f86e with the original companion mass, distance and
+dispersion. The uniform control in each run uses the central field
+measured in its own periodic volume. The larger box also changes
+coarse sampling of the exterior.
+
+[Grammar 1792366](results/peak_ddo154_rings_1792366/report.txt)
+reports the maximum absolute changes in the velocity differences
+across the twelve rings, in km/s. Each column compares a single
+change with the baseline at the same cell size.
+
+| Difference | Wider refined region | Larger periodic box |
+|---|---:|---:|
+| Uniform minus isolated disc | 0.00107 | 0.01316 |
+| Single minus uniform | 0.00091 | 0.01757 |
+| Pair minus isolated disc | 0.00382 | 0.02055 |
+| Single minus uniform after force subtraction | 0.00059 | 0.00566 |
+| Pair minus isolated disc after force subtraction | 0.00061 | 0.02734 |
+
+The subtracted pair signal is sensitive to the outer boundary.
+At the last ring its magnitude changes from 0.230 to 0.257 km/s.
+The difference of the combined solutions at that ring changes
+from −1.512 to −1.491 km/s. A small shift in the combined result
+need not imply a comparably small fractional shift after subtraction.
