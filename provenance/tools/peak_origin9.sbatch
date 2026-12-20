@@ -27,8 +27,8 @@ q) test "$SLURM_NTASKS" = 16
    gate=/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_q_SPVcu8Qf
    size=3.4; target=0.1 ;;
 l) test "$SLURM_NTASKS" = 8
-   ref=$base/runs/peak_parent_z9_1795166
-   gate=/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_l_vySTOnAH
+   ref=/gpfs/kjhan/RAR_QUMOND/runs/peak_lwide_parent9_FCvRhcx3
+   gate=/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_l_ZtGjSYj6
    size=5.2; target=0.10003091600664463 ;;
 *) exit 2;;
 esac
@@ -48,8 +48,21 @@ check=$base/analysis/peak_tag9_check_1798041
  grep -Fxq TAG9_CHECK_VERIFIED COMPLETE
  cmp artifacts.sha256 <(show results/peak_tag9_check_1798041/artifacts.sha256)
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
-test "$gate" -ef "$check/$branch"
-parent_rev=26dbffe2848686cdc0557f095e95118d4e11593f
+if [[ $branch == q ]];then
+ test "$gate" -ef "$check/q"
+ parent_rev=26dbffe2848686cdc0557f095e95118d4e11593f
+else
+ parent_rev=6601b4aafa118d77449c9a7a6eff9d07590015bd
+ (cd "$gate"
+  grep -Fxq 1798849 jobid.txt
+  grep -Fxq f5cca07840679ec27160a8cb3d1ff13bf50d2896 revision.txt
+  grep -Fxq 'Z9_TAG_GATE_VERIFIED l' COMPLETE
+  test ! -e FAILED
+  cmp artifacts.sha256 <(show results/peak_tag9_l_1798849/artifacts.sha256)
+  sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
+ cmp "$gate/origin.json" "$check/l/origin.json"
+ cmp "$gate/ic8/ic_pvar_00013" "$check/l/ic8/ic_pvar_00013"
+fi
 (cd reference
  grep -Fxq "$parent_rev" revision.txt
  grep -Fxq "PARENT_Z9_VERIFIED $branch" COMPLETE
@@ -58,8 +71,10 @@ parent_rev=26dbffe2848686cdc0557f095e95118d4e11593f
    cmp artifacts.sha256 <(show results/peak_z9_wide_1795165/artifacts.sha256)
    sha256sum --strict --status -c logs.sha256
  else
-   grep -Fxq "1795166 $parent_rev l" AUDITED
-   cmp job.sbatch <(git -C "$repo" show "$parent_rev:provenance/tools/peak_parent_z9.sbatch")
+   grep -Fxq "1798809 $parent_rev l parent9" AUDITED
+   grep -Fxq 1798809 jobid.txt
+   sha256sum --strict --status -c logs.sha256
+   cmp job.sbatch <(git -C "$repo" show "$parent_rev:provenance/tools/peak_lwide.sbatch")
    cmp q_parent.sha256 <(show results/peak_z9_wide_1795165/artifacts.sha256)
  fi
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
@@ -83,13 +98,13 @@ cmp ic8/ic_pvar_00013 "$gate/ic8/ic_pvar_00013"
 if [[ $branch == q ]];then
  cp "$ref/audit.py" .
 else
- cp "$ref/peak_eint_replay.py" .
- ln -s "$ref/shadow" .
- (cd shadow;sha256sum --strict --status -c artifacts.sha256)
+ cmp "$ref/peak_lwide.py" "$gate/peak_lwide.py"
+ cp "$ref/peak_lwide.py" .
  sed 's/any(r\[11:21\])/any(r[11:20])/' "$ref/provenance/tools/peak_parent_lstep.py" >check.py
  grep -Fq 'any(r[11:20])' check.py
 fi
 sha256sum job.sbatch revision.txt effective.nml policy.txt staged.sha256 *.py *.json ic8/ic_* ramses_final3d ssp/* reference/artifacts.sha256 "$check/artifacts.sha256" >inputs.sha256
+if [[ $branch == l ]];then sha256sum "$gate/artifacts.sha256" >>inputs.sha256;fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -128,8 +143,7 @@ if [[ $branch == q ]];then
 else
  count=$(grep -c '^PEAK_WORK ' rank_0.log)
  ((count>=360 && count<=511))
- "$py" -IsB peak_eint_replay.py 1 work_epoch "$count" > probe.json
- grep -Fq '"positive_after_kicks": true' probe.json
+ "$py" -IsB peak_lwide.py "$count" reference >precision.json
  "$py" -IsB provenance/tools/peak_limit_check.py "$count" >limit.json
  "$py" -sB check.py "$target" >lcdm_summary.json
 fi

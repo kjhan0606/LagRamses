@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_l_ZtGjSYj6/effective.nml branch=l z99 two steps. 2 GiB budget including 67 MB tracer file. Free 89657727516672 bytes. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero snapshots and backups.
