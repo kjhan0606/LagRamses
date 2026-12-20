@@ -1,0 +1,3 @@
+constant_sfr_broad frozen 1024 1515
+constant_sfr_broad local 824 824
+broad_formed_mass local 1024 1024

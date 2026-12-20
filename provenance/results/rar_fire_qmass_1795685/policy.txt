@@ -1,0 +1,1 @@
+FIRE-2 m11q particle masses, positions and photometric mass matching. No target spectra or simulation outputs. 1 GiB disk allowance.
