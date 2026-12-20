@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_expansion_zhyAOKBn/patch.py", line 201, in <module>
+    main()
+    ~~~~^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_expansion_zhyAOKBn/patch.py", line 177, in main
+    assert result["regrids"][0][3] - baseline == 7*marked
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

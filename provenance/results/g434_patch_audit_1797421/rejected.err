@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g434_patch_audit_1797421/perturbed/../audit.py", line 255, in <module>
+    main()
+    ~~~~^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g434_patch_audit_1797421/perturbed/../audit.py", line 229, in main
+    selection[step]["census"] = first_refinement(log, result, prior, cooling, marked)
+                                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g434_patch_audit_1797421/perturbed/../audit.py", line 105, in first_refinement
+    new = mesh_census(text, summary, cooling)
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g434_patch_audit_1797421/perturbed/../audit.py", line 98, in mesh_census
+    assert 8*count-after.get(lev+1, 0) == counts[str(lev)]["leaf_updates"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
