@@ -34,7 +34,7 @@ def verify():
     return True
 
 
-def phase_error(xyz, velocity, sigma, mass, dv, split):
+def phase_error(xyz, velocity, sigma, mass, dv, split, span=0.):
     pos = mass>0
     w = mass[pos]
     w /= w.sum()
@@ -44,8 +44,9 @@ def phase_error(xyz, velocity, sigma, mass, dv, split):
     # For independent offsets the off-diagonal cross terms vanish.
     amp = []
     scatter = 0.
-    for term in coefficients(velocity[pos],sigma[pos,None],dv):
-        c = x.T@term
+    for k,term in enumerate(coefficients(velocity[pos],sigma[pos,None],dv),1):
+        # Fourier transform of the uniform velocity interval across the cell.
+        c = (x.T@term)*np.sinc(k*span/dv)
         amp.append(split(c)["j"])
         c[np.diag_indices(3)] = 0
         scatter += (abs(c)**2).sum()/2

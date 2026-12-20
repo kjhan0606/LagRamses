@@ -63,7 +63,32 @@ def split(c):
     return dict(j=a-b, symmetric=a+b, view_a=2*a, view_b=-2*b)
 
 
-def spectrum(mass, speed, width, dv):
+def cell_cdf(delta, width, span):
+    """CDF of a thermal Gaussian plus uniform expansion across one cell."""
+    if span == 0:
+        return ndtr(delta/width)
+    assert span>0
+    # Use the lower tail of the primitive for either sign of the argument.
+    def primitive(z):
+        return z*ndtr(z) + np.exp(-.5*z*z)/np.sqrt(2*np.pi)
+    d = -np.abs(delta)
+    left = width/span*(primitive((d+.5*span)/width)-primitive((d-.5*span)/width))
+    return np.where(delta > 0, 1.-left, left)
+
+
+def cell_test():
+    nodes, weights = np.polynomial.legendre.leggauss(32)
+    for span in (0.,1.253,3.167,3.42):
+        x = np.linspace(-16,16,961)
+        s = np.linspace(.8,1.2,len(x))
+        actual = cell_cdf(x,s,span)
+        reference = ndtr((x[:,None]-.5*span*nodes)/s[:,None]) @ (.5*weights)
+        check(actual,reference,atol=2.e-15,rtol=1.e-14)
+        assert np.min(np.diff(actual))>=-1.e-15
+    return True
+
+
+def spectrum(mass, speed, width, dv, span=0.):
     # The last index spans the line of sight. Integrate each local Gaussian
     # over channels within ten sigma. Accumulate without a 4D temporary.
     assert mass.shape==speed.shape==width.shape
@@ -71,18 +96,19 @@ def spectrum(mass, speed, width, dv):
     assert mass.shape==(size,)*3 and width.min()>0
     i,j,k = np.nonzero(mass>0)
     m,v,s = [a[i,j,k] for a in (mass,speed,width)]
-    half = int(np.ceil(np.max(np.abs(v)+10*s)/dv))+2
+    half = int(np.ceil(np.max(np.abs(v)+10*s+.5*span)/dv))+2
     assert half<2048
     channels = np.arange(-half,half+1)*dv
     nc = len(channels)
     cube = np.zeros((size*size,nc))
-    radius = int(np.ceil(10*s.max()/dv))+1
+    radius = int(np.ceil((10*s.max()+.5*span)/dv))+1
     offset = np.arange(-radius,radius+1)
     for start in range(0,len(v),2048):
         sl = slice(start,start+2048)
         idx = np.rint(v[sl,None]/dv).astype(int)+half+offset
-        edges = ((idx-half-.5)*dv-v[sl,None])/s[sl,None]
-        fraction = ndtr(edges+dv/s[sl,None])-ndtr(edges)
+        edges = (idx-half-.5)*dv-v[sl,None]
+        fraction = cell_cdf(edges+dv,s[sl,None],span)-cell_cdf(edges,s[sl,None],span)
+        assert fraction.min()>=-1.e-15
         valid = (idx>=0)&(idx<nc)
         pix = i[sl]*size+j[sl]
         np.add.at(cube,(np.broadcast_to(pix[:,None],idx.shape)[valid],idx[valid]),
@@ -92,9 +118,9 @@ def spectrum(mass, speed, width, dv):
     return cube, channels
 
 
-def view(mass, v, width, dx, axis, dv, store=None):
+def view(mass, v, width, dx, axis, dv, store=None, span=0.):
     order = [i for i in range(3) if i!=axis]+[axis]
-    cube, ch = spectrum(*(a.transpose(order) for a in (mass,v[...,axis],width)),dv)
+    cube, ch = spectrum(*(a.transpose(order) for a in (mass,v[...,axis],width)),dv,span)
     # A centred Gaussian beam with sigma = 2 pixels. Pad by its full support.
     pad = 10
     blurred = gaussian_filter(np.pad(cube,((pad,pad),(pad,pad),(0,0))),
@@ -107,6 +133,10 @@ def view(mass, v, width, dx, axis, dv, store=None):
     for j,component in enumerate(order[:2]):
         col[component] = np.sum(xy[j]*(first-zero*(first.sum()/zero.sum())))/zero.sum()
     if store is not None:
+        if dv==.25:
+            # Quantization adds dv^2/12 at fine sampling of these thermal profiles.
+            ref = np.average(width**2+v[...,axis]**2,weights=mass)+span**2/12+dv**2/12
+            check(np.sum(blurred @ (ch**2))/mass.sum(),ref,atol=1.e-10,rtol=1.e-11)
         store.update(velocity=ch, integrated=blurred.sum(axis=(0,1)),
                      mass=zero, momentum=first)
     return col
@@ -171,22 +201,23 @@ def analyse(key, centre, prior, maps):
     om,ol,ok = meta["omega"]
     a = meta["a"]
     h = float(info["H0"])*1.e5/3.08e24 * np.sqrt(om/a**3+ok/a**2+ol)*M_PER_KPC/1.e3
-    def span(x):
+    def extrema(x):
         return [x[weight>0].min(),x[weight>0].max()]
     result = dict(meta=meta, mass_hi_msun=mass.sum(), neutral_fraction=mass.sum()/mass_h.sum(),
-                  nh_cm3=span(nh), temperature_k=span(temp), thermal_kms=span(thermal),
+                  nh_cm3=extrema(nh), temperature_k=extrema(temp), thermal_kms=extrema(thermal),
                   bulk_kms=bulk, hubble_kms_kpc=h, gas_j=gas)
     for kind, speed in (("peculiar",vel),("expanding",vel+h*xyz)):
+        span = h*dx if kind=="expanding" else 0.
         c = covariance(xyz,speed,mass)
         exact = split(c)
         if kind=="expanding":
             check(exact["j"],result["peculiar"]["j"],rtol=1.e-10,atol=1.e-13)
-        result[kind] = row = dict(**exact, covariance=c, sampled={})
+        result[kind] = row = dict(**exact, covariance=c, sampled={},cell_velocity_span_kms=span)
         for dv in (.25, 4.):
             inferred = np.zeros((3,3))
             for axis in range(3):
                 archive = {}
-                inferred[:,axis] = view(mass,speed,thermal,dx,axis,dv,archive)
+                inferred[:,axis] = view(mass,speed,thermal,dx,axis,dv,archive,span)
                 if index and axis==2:
                     for field,array in archive.items():
                         maps[f"{key}_{kind}_{dv}_{field}"] = array
@@ -199,7 +230,7 @@ def analyse(key, centre, prior, maps):
             row["sampled"][dv] = dict(**out, error=error)
         row["phase"] = {}
         for dv in (.25,1.,2.,4.):
-            ph = phase_error(xyz,speed,thermal,mass,dv,split)
+            ph = phase_error(xyz,speed,thermal,mass,dv,split,span)
             row["phase"][dv] = ph
             if dv in row["sampled"]:
                 check(ph["bias_at_zero"], row["sampled"][dv]["j"]-exact["j"],atol=2.e-13,rtol=1.e-10)
@@ -209,7 +240,7 @@ def analyse(key, centre, prior, maps):
 
 
 def main(site, models):
-    assert __debug__ and checks() and verify()
+    assert __debug__ and checks() and verify() and cell_test()
     prior = json.loads(Path("previous.json").read_text())
     meta = json.loads(Path("site.json").read_text())
     assert site==meta["site"]==prior["site"]
