@@ -27,7 +27,7 @@ trap 'echo "$LINENO" > FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 echo "Read static DDO 154 potential gradients only. No snapshots or backups." > policy.txt
-for name in peak_ddo154_rings peak_ddo154_companion;do
+for name in peak_ddo154_rings peak_ddo154_companion peak_ddo154_angular_floor;do
     git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
 done
 git -C "$repo" show "$rev:provenance/results/ddo154_force_grid_1753354/ring_fields.json" > rings.json
@@ -53,6 +53,7 @@ done
 "$py" -sB peak_ddo154_rings.py "${dirs[0]}" "${dirs[1]}" > replay.txt
 cmp measurement.json expected.json
 "$py" -sB peak_ddo154_companion.py "${dirs[@]}" > report.txt
+"$py" -sB peak_ddo154_angular_floor.py "${dirs[@]}" > angular.txt
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt policy.txt inputs.sha256 report.txt summary.json rings.csv > artifacts.sha256
+sha256sum job.sbatch revision.txt policy.txt inputs.sha256 report.txt summary.json rings.csv angular.json angular.txt > artifacts.sha256
 echo DDO154_PROJECTION_VERIFIED > COMPLETE
