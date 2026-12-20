@@ -289,3 +289,34 @@ duration and report its entire contribution as well. This is a
 constant-rate interpolation within that step. The counts of thermal
 alerts cover each full run because rank-local messages alone cannot
 assign every event an exact time.
+
+### Comparison at Courant factor 0.4
+
+[Grammar 1792716](results/g434_heat_1792716/budget.json)
+integrated 2.25396658 × 10¹⁴ s of proper time from z = 99. This
+includes 99.706% of the last minmod interval. The source terms
+below give the magnitudes of the net heating and net cooling in
+cells of each sign. They do not resolve individual radiation processes.
+
+| Slopes | Heating (erg) | Cooling (erg) | Residual (erg) | Residual / heating | Residual / cooling |
+|---|---:|---:|---:|---:|---:|
+| Monotonized central | 7.242 × 10⁵⁶ | 8.778 × 10⁵² | 7.740 × 10⁵² | 0.01069% | 88.17% |
+| Minmod | 7.092 × 10⁵⁶ | 2.664 × 10⁵³ | 7.753 × 10⁵¹ | 0.00109% | 2.91% |
+
+Level 8 accounts for the residual to the precision shown. At each
+step the independent global energy difference and the recorded level 8
+increment agree to within 6 × 10⁻¹⁴ of the gas total energy just
+before this update. Heating dominates the energy exchange at this
+epoch. Normalizing by the much smaller cooling contribution illustrates
+the scale of the residual. Neither ratio measures the physical error
+in the cooling rate. Both runs failed the earlier local sign check.
+
+Job 1792669 lacked h5py in the default Python environment. The shared
+reader uses the verified environment in 1792709 and later. The
+second attempt stopped on the last digit of the scale factor. The
+successful reader checks equality of the two global records and
+allows a relative difference of 10⁻¹⁵ against the level record,
+which reports an extra digit. Grammar 1792721 adds the shorter
+minmod steps after 1792251. Job 1792722 compares all four runs
+after 1792251 and 1792657. Both analyses use 1787dacf and write
+only diagnostics.
