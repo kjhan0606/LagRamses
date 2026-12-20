@@ -76,11 +76,12 @@ for name, label, color, style in [("Q", "QUMOND", "#1864AB", "-"),
     p = curves[1024, .2, .5, name]
     ax.plot(a, p, color=color, ls=style, lw=1.8, label=label)
     bx.plot(a, p-vc, color=color, ls=style, lw=1.8)
-ax.set(xlim=(45, 405), ylim=(0, 70), ylabel=r"$V_{\rm c}$ (km s$^{-1}$)")
+ax.set(xlim=(45, 405), ylim=(-2, 70), ylabel=r"$V_{\rm c}$ (km s$^{-1}$)")
 ax.text(.035, .91, "DDO 154", transform=ax.transAxes)
 ax.legend(frameon=False, ncol=2, loc="lower right", fontsize=11, columnspacing=1.)
-bx.set(ylim=(-14, 15), ylabel=r"$V_{\rm model}-V_{\rm obs}$ (km s$^{-1}$)", xlabel="Radius (arcsec)", xticks=a)
+bx.set(ylim=(-14, 17), ylabel=r"$V_{\rm model}-V_{\rm obs}$ (km s$^{-1}$)", xlabel="Radius (arcsec)", xticks=a)
 bx.text(.035, .065, "Grey band shows the quoted errors", transform=bx.transAxes)
+ax.set_yticks(np.arange(10, 71, 10))
 for panel in (ax, bx):
     panel.tick_params(top=True, right=True)
 fig.savefig("speeds.png", dpi=150)
