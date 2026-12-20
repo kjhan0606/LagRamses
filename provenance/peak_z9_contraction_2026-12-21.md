@@ -128,3 +128,50 @@ with the same projected angular momentum and moment of inertia.
 The reported ranges include the original measurement, the six shifts
 and the deletion test. These fractions describe resolved gas motion.
 They do not measure the force balance of a rotationally supported disc.
+
+### Rotation and radial motion near z = 9
+
+[Grammar 1797776](results/peak_z9_spin_1797776/summary.json) checked
+pure expansion, contraction, rigid rotation about either orientation
+and a mixture of counterrotating streams. It recovered C and the largest
+principal rate at both radii for all 56 peaks. The mass conversion uses
+the length and density units written by the simulation.
+
+The table gives fractions of kinetic energy in the original apertures.
+The inward and azimuthal components are orthogonal. The latter includes
+both directions of rotation. Co-rotation counts only gas moving in
+the same sense as the net angular momentum. The two apertures overlap.
+
+| Rank | Radius in cells | Gas mass (10¹² M☉) | Inward | Azimuthal | Co-rotation |
+|---|---:|---:|---:|---:|---:|
+| 1 | 2 | 4.12 | 0.655 | 0.156 | 0.083 |
+| 1 | 4 | 9.01 | 0.521 | 0.224 | 0.112 |
+| 2 | 2 | 3.81 | 0.678 | 0.220 | 0.137 |
+| 2 | 4 | 8.51 | 0.593 | 0.233 | 0.128 |
+| 3 | 2 | 3.60 | 0.493 | 0.177 | 0.117 |
+| 3 | 4 | 8.06 | 0.497 | 0.284 | 0.161 |
+| 4 | 2 | 3.52 | 0.542 | 0.313 | 0.223 |
+| 4 | 4 | 8.52 | 0.552 | 0.248 | 0.125 |
+
+At ranks 2 and 4 the inward fraction exceeds one half for both radii
+and all centre shifts and deletions. Across those tests the smallest
+inward fraction was 0.536 and the largest azimuthal fraction was
+0.313. The axis changes with aperture. The inner and outer unit
+angular momenta have dot products of 0.720 and 0.658. At q_PP the
+inner sphere has 7.56 × 10¹⁰ M☉ of gas. Only 0.017 of its kinetic
+energy is in inward radial motion, despite substantial radial motion
+in total (0.584).
+
+The two robust peaks trace infall at physical radii of approximately
+116 and 232 kpc. A smaller rotating object could still form inside
+either region. Keep the original pilots as controls. Before changing
+the zoom footprint, compare the same comoving apertures at half the
+time step and in ΛCDM. For any proposed smaller target, measure the
+origin of its gas using tracers and test force convergence at the
+intended rotation curve radii.
+
+Grammar 1797790 depends on 1797725 for ΛCDM. Grammar 1797791 depends
+on 1797726 for the shorter QUMOND step. Both use the analysis from
+63fd5b5c and require the original QUMOND catalogue and the archived
+gas flow measurements to agree. Neither job evolves the system or
+writes another snapshot.
