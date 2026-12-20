@@ -1,0 +1,6 @@
+0 strict 682
+100 strict 682
+100 all 1745
+200 strict 682
+200 all 1745
+HALO_CORE_VERIFIED
