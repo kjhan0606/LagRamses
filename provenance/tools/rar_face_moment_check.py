@@ -94,7 +94,8 @@ for model in ("qumond","newton"):
                              coarse=coarse[j],bulk=bulk[j],weight_change=direct[j]-moving[j],
                              fluid=fluid[j],native_momentum=pnative[j]/factor[j],native_mass=mbulk[j]/factor[j],
                              coarse_momentum=pcoarse[j]/factor[j],coarse_mass=mcoarse[j]/factor[j]))
-    assert epoch==24
+    # The first publication is epoch zero. Count it alongside the 23 updates.
+    assert epoch+1==len(list(archive.glob("composite_epoch_*_rank00001_leaf.tsv")))==24
     measures = {k:np.array([row[k] for row in rows if row["model"]==model]) for k in rows[0] if k!="model"}
     series[model] = measures
     summary[model] = dict(identical_windows=same, max_archived_difference=np.max(diff,axis=(0,2)).tolist())
