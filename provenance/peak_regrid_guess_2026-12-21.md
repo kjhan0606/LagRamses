@@ -96,9 +96,28 @@ with dust and radiation transport off. The settings are nrestart=2,
 nstepmax=184, noutput=1, aout=1.1, tout=1e100, foutput=fbackup=10⁹.
 No 10–16 GiB dump or backup is due. The budget for diagnostics is
 4 GiB with 108 TiB free. At 00:42 KST on 21 December the job had
-passed its input checks and was restoring the gas. No measurement
-from the L14 comparison is available yet.
+passed its input checks and was restoring the gas.
 
 The archives use local.sha256 for the compact files and artifacts.sha256
 for the full products on Grammar. Executables and unmodified compiler
 transcripts remain on GPFS.
+
+## L14 result
+
+[Grammar 1796797](results/peak_regrid_l14_1796797/comparison.json)
+completed the 24 updates to a = 0.01199189 and verified both paired
+solves. No new snapshot or backup was written. The old solution drove
+the gas evolution in both cases.
+
+| Update | Leaves | Original iterations | Remapped iterations | Relative force L2 difference | Original seconds | Remap and solve seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| 182 | 47,607,211 | 78 + 76 | 8 + 7 | 1.88 × 10⁻¹¹ | 598.88 | 64.83 |
+| 183 | 47,604,901 | 78 + 76 | 22 + 21 | 1.67 × 10⁻¹¹ | 598.21 | 167.85 |
+
+The time for the two repeated calculations including remapping was
+19.44 per cent of the original solver time. All reported relative
+residuals were below 10⁻⁹. The reduction applies to the measured solver
+work after two mesh changes. It cannot be extrapolated to a full
+evolution or to other machines. Neither solve fed the remapped result
+into the next update. A test that advances the remapped solution must
+check accumulated differences before any production change.

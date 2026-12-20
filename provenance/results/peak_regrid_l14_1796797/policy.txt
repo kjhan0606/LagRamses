@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_regrid_l14_1796797/effective.nml. Paired L14 solves after mesh changes. Only the original solution advances the gas. Restart 2, nstepmax=184 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No snapshots or backups. 4 GiB allowance, free bytes 118261656059904
