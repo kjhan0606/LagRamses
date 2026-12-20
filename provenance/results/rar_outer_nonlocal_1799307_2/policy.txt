@@ -1,0 +1,1 @@
+Static QUMOND baryon grid with two disc masses and two gas heights per galaxy from imaging only. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.

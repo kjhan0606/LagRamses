@@ -1,0 +1,10 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+FACE_TESTS_PASSED
+{'galaxy': 'NGC5105', 'D': 47.2, 'inner': 40, 'outer': 68, 'hg': 0.2, 'ml': 0.5, 'gas': 1.0, 'n': 256, 'box': 128.0}
+{'galaxy': 'NGC5105', 'D': 47.2, 'inner': 40, 'outer': 68, 'hg': 0.2, 'ml': 0.5, 'gas': 1.0, 'n': 384, 'box': 192.0}
+{'galaxy': 'NGC5105', 'D': 47.2, 'inner': 40, 'outer': 68, 'hg': 0.2, 'ml': 0.5, 'gas': 1.0, 'n': 512, 'box': 128.0}
+{'galaxy': 'NGC5105', 'D': 47.2, 'inner': 40, 'outer': 68, 'hg': 0.2, 'ml': 0.3, 'gas': 1.2, 'n': 256, 'box': 128.0}
+{'galaxy': 'NGC5105', 'D': 47.2, 'inner': 40, 'outer': 68, 'hg': 0.2, 'ml': 0.3, 'gas': 1.2, 'n': 384, 'box': 192.0}
+{'galaxy': 'NGC5105', 'D': 47.2, 'inner': 40, 'outer': 68, 'hg': 0.2, 'ml': 0.3, 'gas': 1.2, 'n': 512, 'box': 128.0}
+OUTER_NONLOCAL_VERIFIED
