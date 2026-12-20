@@ -1787,3 +1787,34 @@ This diagnostic tests the prescribed displacement at z ≈ 98.25. It
 cannot establish spatial convergence or predict a disc rotation curve.
 The existing controls use the earlier, pre-stellar configurations.
 Their results do not validate the later stellar feedback calculation.
+
+## A third potential for the initial guess at q_PP
+
+The earlier [two-epoch test](results/peak_dual_speed_1777295/) reduced
+the measured wall time by a factor of 2.10. Grammar build 1793431 uses
+3cfd1e72 to test a third epoch. For each potential on an unchanged mesh,
+mode 2 adds the latest first difference minus the preceding first
+difference to the secant prediction. It does so only for consecutive,
+equal time intervals. The history advances once per distinct time and
+starts empty at launch, restart or a change in topology. This requires
+two extra double precision values per owned leaf. The prediction enters
+only the initial vector. Both Poisson solves still require the original
+relative residual of at most 1e−9. The default and mode 1 are unchanged.
+
+Grammar 1793447 uses d0cc997a after both 1793431 and 1793174 succeed.
+Its input is
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_quadratic_1793447/effective.nml`.
+It starts at z = 99 from the same q_PP fields as 1793174 with 16 MPI
+ranks, 20 GiB per rank and a three-hour limit. The only deck changes
+stop after eight intervals and turn off the checkpoint. The audited
+schedule has noutput = 1, aout = 1.1, tout = 1e100 and foutput = fbackup
+= 1e9. It requests zero dumps (12–16 GiB each) and allows 4 GiB for
+logs and diagnostics. Free space was 132 TiB.
+
+The comparison excludes the two startup intervals and measures elapsed
+time and summed iterations on intervals three through eight. It checks
+the gas inventories, the volume-weighted RMS force and the density and
+force on up to 256 leaves per rank against the existing checkpoint.
+Node placement and the extra sample output can affect timings. A speed
+gain in this pre-stellar test would still need confirmation after the
+first changes in topology. Production runs continue with mode 1.
