@@ -1,0 +1,57 @@
+[
+  {
+    "job": 1764143,
+    "start": 0,
+    "end": 4,
+    "scale": 0.0100759619229271,
+    "ranks": 16,
+    "after_cooling_entries": 24,
+    "min_create_sink": 2.657e-11,
+    "alerts": 0,
+    "sample": []
+  },
+  {
+    "job": 1764313,
+    "start": 4,
+    "end": 8,
+    "scale": 0.01015274613840406,
+    "ranks": 16,
+    "after_cooling_entries": 24,
+    "min_create_sink": 2.664e-11,
+    "alerts": 0,
+    "sample": []
+  },
+  {
+    "job": 1764616,
+    "start": 8,
+    "end": 24,
+    "scale": 0.01046884562391525,
+    "ranks": 16,
+    "after_cooling_entries": 96,
+    "min_create_sink": 2.671e-11,
+    "alerts": 0,
+    "sample": []
+  },
+  {
+    "job": 1765622,
+    "start": 24,
+    "end": 72,
+    "scale": 0.01151114804179476,
+    "ranks": 16,
+    "after_cooling_entries": 288,
+    "min_create_sink": 2.698e-11,
+    "alerts": 0,
+    "sample": []
+  },
+  {
+    "job": 1765639,
+    "start": 72,
+    "end": 195,
+    "scale": 0.01501900754072518,
+    "ranks": 16,
+    "after_cooling_entries": 738,
+    "min_create_sink": 1.823e-11,
+    "alerts": 0,
+    "sample": []
+  }
+]
