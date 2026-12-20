@@ -1,0 +1,52 @@
+#!/bin/bash
+#SBATCH --job-name=rar-ddo154-los
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=3G
+#SBATCH --time=00:05:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_ddo154_los_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_ddo154_los_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+module purge
+module load python/3.11
+unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND/analysis
+py=/home/kjhan/miniconda3/bin/python
+rev=$1
+test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_ddo154_los.sbatch")
+out=$base/peak_ddo154_los_$SLURM_JOB_ID
+mkdir "$out";cd "$out"
+trap 'echo "$LINENO" > FAILED' ERR
+cp "$0" job.sbatch
+echo "$rev" > revision.txt
+echo "Read static DDO 154 potential gradients only. No snapshots or backups." > policy.txt
+for name in peak_ddo154_rings peak_ddo154_split peak_ddo154_los;do
+    git -C "$repo" show "$rev:provenance/tools/$name.py" > "$name.py"
+done
+git -C "$repo" show "$rev:provenance/results/ddo154_force_grid_1753354/ring_fields.json" > rings.json
+git -C "$repo" show "$rev:provenance/results/peak_ddo154_split_1793541/summary.json" > split.json
+test "$(df -B1 --output=avail . | tail -1)" -gt 1073741824
+sha256sum job.sbatch revision.txt *.py rings.json split.json > inputs.sha256
+ids=(1792330 1792331 1792364 1792365 1792490)
+dirs=()
+for id in "${ids[@]}";do
+    d=$base/peak_ddo154_tide_$id
+    (cd "$d"
+     grep -Fxq DDO154_STATIC_FIELDS_SOLVED COMPLETE
+     grep -Fxq c734f86eda8f4375487a821a4a6045fac4f98877 revision.txt
+     cmp deep.f90 <(git -C "$repo" show "$rev:provenance/tools/peak_ddo154_tide.f90")
+     sha256sum --strict --status -c artifacts.sha256 planes.sha256)
+    sha256sum "$d"/{artifacts,planes}.sha256 >> inputs.sha256
+    dirs+=("$d")
+done
+"$py" -sB peak_ddo154_los.py "${dirs[@]}" >report.txt
+sha256sum --strict --status -c inputs.sha256
+sha256sum job.sbatch revision.txt policy.txt inputs.sha256 report.txt response.json >artifacts.sha256
+echo DDO154_FINITE_RESPONSE_MEASURED > COMPLETE
