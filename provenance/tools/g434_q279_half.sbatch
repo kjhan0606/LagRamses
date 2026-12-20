@@ -26,6 +26,9 @@ case "$mode" in
   half)
     steps=8 cap=0.0425 slope=2
     digest=57b76746356f94055a3f9b9bf0ba6f35698dae32bab60e162a5631f5cbae02d3 ;;
+  patchmc)
+    steps=4 cap=0.085 slope=2
+    digest=6ec50f76390b62db81666777779f7fe68ee378fd40174b0f221504bf490ed1b2 ;;
   minmod|patch)
     steps=4 cap=0.085 slope=1
     digest=69573b8398808eafb2ff0189cbc0d987934b553a51a8f05844210b19215397a4 ;;
@@ -80,7 +83,7 @@ for lvl in 8 9 10 11 12; do
 done
 executable=$ref/ramses_final3d
 extras=()
-if [[ $mode == patch ]];then
+if [[ $mode == patch || $mode == patchmc ]];then
     probe=$base/builds/g434_patch_1795463
     cmp "$probe/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_patch_1795463/artifacts.sha256")
     (cd "$probe";grep -Fxq G434_PATCH_FIXTURE_VERIFIED COMPLETE
@@ -91,8 +94,14 @@ if [[ $mode == patch ]];then
     git -C "$repo" show "$rev:provenance/tools/g434_patch.py" >patch.py
     git -C "$repo" show "$rev:provenance/results/g434_cold_1794939/response.csv" >response.csv
     git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/summary.json" >minmod.json
-    cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/effective.nml")
     extras=(g434_qwork.py patch.py response.csv minmod.json "$probe/artifacts.sha256")
+    if [[ $mode == patchmc ]];then
+        cmp effective.nml <(sed -e 's/^ nrestart=5$/ nrestart=6/' -e 's/^ nstepmax=355$/ nstepmax=280/' -e 's/^ aout=0.020$/ aout=1.1/' "$ref/effective.nml")
+        git -C "$repo" show "$rev:provenance/results/g434_qepochs_1794365/epochs.json" >epochs.json
+        extras+=(epochs.json)
+    else
+        cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/effective.nml")
+    fi
 elif [[ $mode == sonic || $mode == follow ]];then
     probe=$base/builds/g434_track_1794943
     cmp "$probe/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_track_1794943/artifacts.sha256")
@@ -165,8 +174,8 @@ env -u LD_LIBRARY_PATH PYTHONPATH="$root/tests" "$py" -Bs provenance/tools/qumon
 env -u LD_LIBRARY_PATH "$py" -IsB verify.py "$mode"
 sha256sum --strict --status -c inputs.sha256
 products=()
-if [[ $mode == patch ]];then
-    env -u LD_LIBRARY_PATH "$py" -IsB patch.py
+if [[ $mode == patch || $mode == patchmc ]];then
+    env -u LD_LIBRARY_PATH "$py" -IsB patch.py "$mode"
     products=(patch.json)
 elif [[ $mode == sonic || $mode == follow ]];then
     if [[ $mode == sonic ]];then

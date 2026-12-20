@@ -33,6 +33,9 @@ def describe(states):
 
 
 def main():
+    mode = sys.argv[1] if len(sys.argv) == 2 else "patch"
+    assert mode in ("patch", "patchmc")
+    method = "HLLC2" if mode == "patchmc" else "HLLC1"
     flags, stages, cells = {}, {}, {i: {} for i in steps}
     for rank in range(1, 17):
         for line in Path(f"rank_{rank-1}.log").read_text().splitlines():
@@ -58,6 +61,14 @@ def main():
     assert sorted(flags) == list(itertools.product(steps, range(1, 17)))
     result = json.loads(Path("summary.json").read_text())
     prior = json.loads(Path("minmod.json").read_text())
+    # The original MC run stopped during 279. Use its actual first regrid.
+    # Minmod supplies a common endpoint clock and mass, not an MC end state.
+    if mode == "patchmc":
+        first = json.loads(Path("epochs.json").read_text())["original"][0]
+        assert first["update"] == 276
+        baseline = first["leaves"]
+    else:
+        baseline = prior["regrids"][0][3]
     cooling = json.loads(Path("recovery.json").read_text())["cooling"]
     log = Path("rank_0.log").read_text()
     assert "Run completed" in log and result["final_coarse_step"] == 280
@@ -89,7 +100,7 @@ def main():
         assert fine == cooling[str(step)].get("13", {}).get("leaf_updates", 0)
         if step == 276:
             assert fine == 0 and counts[:, 1].sum() == 125
-            assert result["regrids"][0][3] - prior["regrids"][0][3] == 875
+            assert result["regrids"][0][3] - baseline == 875
         else:
             assert fine >= 1000
         history[step] = dict(a=sample[0, 0], child_count=len(coords), level13_leaves=fine,
@@ -97,11 +108,14 @@ def main():
                              transported=describe(sample[:, 6:]), minimum_after_transport=min(r["internal"][1] for r in rows),
                              minimum_after_kick=min(r["post_min"] for r in rows))
     with open("response.csv") as f:
-        ref, = [r for r in csv.DictReader(f) if r["method"] == "HLLC1" and float(r["dt"]) == .085]
+        ref, = [r for r in csv.DictReader(f) if r["method"] == method and float(r["dt"]) == .085]
     np.testing.assert_allclose(history[276]["transported"]["thermal_mean"],
                                float(ref["target_internal"]), rtol=1e-9, atol=0)
-    report = dict(target=target, history=history, final_leaf_difference=result["final_leaves"]-prior["final_leaves"],
-                  scope="Fixed comoving volume, HLLC/minmod. Four updates, only three after refinement. No convergence claim.")
+    report = dict(target=target, history=history, method=method, first_unpatched_leaves=baseline,
+                  final_leaf_difference_vs_minmod=result["final_leaves"]-prior["final_leaves"],
+                  scope="Fixed comoving volume. Four updates, only three after refinement. No convergence claim.")
+    if mode == "patch":
+        report["final_leaf_difference"] = report["final_leaf_difference_vs_minmod"]
     Path("patch.json").write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
 
 
