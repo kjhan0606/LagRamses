@@ -1,0 +1,64 @@
+{
+  "control": {
+    "force_rms_max_fraction": 0.0,
+    "mass_max_fraction": 0.0,
+    "energy_max_fraction": 0.0,
+    "steps": [
+      {
+        "step": 280,
+        "input": {
+          "rho_max_fraction": 0.0,
+          "thermal_max_fraction": 0.0,
+          "momentum_max_absolute": 0.0
+        },
+        "transported": {
+          "rho_max_fraction": 0.0,
+          "thermal_max_fraction": 0.0,
+          "momentum_max_absolute": 0.0
+        }
+      },
+      {
+        "step": 281,
+        "input": {
+          "rho_max_fraction": 0.0,
+          "thermal_max_fraction": 0.0,
+          "momentum_max_absolute": 0.0
+        },
+        "transported": {
+          "rho_max_fraction": 0.0,
+          "thermal_max_fraction": 0.0,
+          "momentum_max_absolute": 0.0
+        }
+      },
+      {
+        "step": 282,
+        "input": {
+          "rho_max_fraction": 0.0,
+          "thermal_max_fraction": 0.0,
+          "momentum_max_absolute": 0.0
+        },
+        "transported": {
+          "rho_max_fraction": 0.0,
+          "thermal_max_fraction": 0.0,
+          "momentum_max_absolute": 0.0
+        }
+      },
+      {
+        "step": 283,
+        "input": {
+          "rho_max_fraction": 0.0,
+          "thermal_max_fraction": 0.0,
+          "momentum_max_absolute": 0.0
+        },
+        "transported": {
+          "rho_max_fraction": 0.0,
+          "thermal_max_fraction": 0.0,
+          "momentum_max_absolute": 0.0
+        }
+      }
+    ],
+    "scope": "Four diagnostic steps. Local gas samples and global norms only."
+  },
+  "thermal_perturbation_detected": true,
+  "lost_flags_rejected": true
+}
