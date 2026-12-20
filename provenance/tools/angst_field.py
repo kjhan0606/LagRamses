@@ -54,7 +54,9 @@ def solve(sources,n,dx,unit,planes=None):
     return samples
 
 
-def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=True, planes=None, field_solver=solve):
+def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=True, planes=None, field_solver=solve,
+            gas_weighting="natural"):
+    suffix = {"natural": "nat", "robust": "rob"}[gas_weighting]
     hashes = {r['file']:r['sha256'] for r in read_csv(meta/'s4g_inputs.csv')}
     stars = {r['object']:r for r in read_csv(meta/'s4g_geometry.csv')}
     profiles = read_csv(Path('profiles.csv'))
@@ -97,7 +99,7 @@ def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=T
         x,y,r,valid,factor,image = [a[keep] for a in (x,y,r,valid,factor,image)]
         distance = float(obj['distance_mpc'])
         unit = distance*1000*np.deg2rad(1/3600)
-        p = maps/f'VLA-ANGST_HI_{name}-nat-Mom0.fits.gz'
+        p = maps/f'VLA-ANGST_HI_{name}-{suffix}-Mom0.fits.gz'
         rec, = [a for a in read_csv(hi/'maps.csv') if a['file']==p.name]
         assert sha256(p.read_bytes()).hexdigest()==rec['sha256']
         gasmap,gh = fits.getdata(p,header=True)
@@ -105,11 +107,21 @@ def measure(meta, images, maps, mode, iso='1_25p5', thickness='0.2', *, export=T
         iy,ix = np.where(np.isfinite(gasmap))
         ang = WCS(gh,naxis=2).pixel_to_world(ix,iy).transform_to(center.skyoffset_frame())
         gx,gy = rotate(ang.lon.arcsec,ang.lat.arcsec)
-        cal, = [a for a in read_csv(hi/'calibration.csv') if a['name']==name and a['weighting']=='natural']
+        cal, = [a for a in read_csv(hi/'calibration.csv') if a['name']==name and a['weighting']==gas_weighting]
         gm = gasmap[iy,ix].astype(float)*float(cal['pixel_area_arcsec2'])/float(cal['beam_area_arcsec2'])
         gm *= 235600*distance**2*1.33/1000
-        total, = [a for a in read_csv(gas/'masses.csv') if a['name']==name and a['image']=='natural']
+        total, = [a for a in read_csv(gas/'masses.csv') if a['name']==name and a['image']==gas_weighting]
         np.testing.assert_allclose(gm.sum(),float(total['HI_He_msun']),rtol=1e-10)
+        if gas_weighting=="robust":
+            # Only the robust DDO 190 image contains negative H I flux.
+            # Keep the measured integrated flux and redistribute the deficit
+            # in proportion to the positive part of the image.
+            signed = gm.sum()
+            nonnegative = np.maximum(gm,0.)
+            np.testing.assert_allclose(nonnegative.sum(),1.33*float(total['positive_HI']),rtol=1e-10)
+            assert signed>0
+            gm = nonnegative*(signed/nonnegative.sum())
+            np.testing.assert_allclose(gm.sum(),signed,rtol=1.e-12)
         assert gm.min()>=0
         configs = {'base':(192,8),'wide':(288,8),'fine':(384,4)}
         ncell,dx = configs[mode]
