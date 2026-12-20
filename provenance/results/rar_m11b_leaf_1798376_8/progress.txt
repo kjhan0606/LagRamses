@@ -1,0 +1,12 @@
+ SOLVE      632920           1           1          97  9.937260913334145E-010
+           0
+ BALANCE  2.627945103220822E-015
+ SOLVE      632920           1           2          94  9.433469305244129E-010
+           0
+ SOLVE      632920           2           1          98  9.531819030557264E-010
+           0
+ BALANCE  3.774615952826019E-015
+ SOLVE      632920           2           2          97  8.162851332868553E-010
+           0
+verified second map, gas cells, occupied leaves 204953 86499
+M11B_LEAF_VERIFIED
