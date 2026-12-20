@@ -22,6 +22,9 @@ def state(u, a):
                 velocity_kms=(unit*u[1:4]/u[0]).tolist())
 
 def main():
+    follow = sys.argv[1:]==['follow']
+    stop = 288 if follow else 280
+    method = 'HLLC1' if follow else 'LLF9'
     stages, cells = {}, {}
     for rank in range(16):
         for line in Path(f'rank_{rank}.log').read_text().splitlines():
@@ -40,11 +43,11 @@ def main():
             assert np.isfinite(values).all() and .018 < values[0] < .020
             a = values[0]
             cells[step] = dict(owner=owner,a=a,before=state(values[1:6],a),transported=state(values[6:],a))
-    assert sorted(cells)==list(range(276,280))
+    assert sorted(cells)==list(range(276,stop))
     log = Path('rank_0.log').read_text()
     from check import records
     begins = records(log,'RAR_QUMOND_EVOLVE_BEGIN_V1',5)
-    assert begins.shape==(4,5)
+    assert begins.shape==(stop-276,5)
     for step,_,dt,_,leaves in begins:
         rows = [r for (i,_,_),r in stages.items() if i==step]
         assert sum(r['leaves'] for r in rows)==leaves
@@ -55,13 +58,13 @@ def main():
         own = stages[int(step),12,item['owner']]
         assert item['transported']['internal'] >= own['internal'][1]*(1-1e-10)
     with open('response.csv') as f:
-        ref, = [r for r in csv.DictReader(f) if r['method']=='LLF9' and float(r['dt'])==.085]
+        ref, = [r for r in csv.DictReader(f) if r['method']==method and float(r['dt'])==.085]
     first = cells[276]
     np.testing.assert_allclose(first['transported']['internal'],float(ref['target_internal']),rtol=1e-9,atol=0)
     np.testing.assert_allclose(first['transported']['density']/first['before']['density']-1,
                                float(ref['target_density_fraction']),rtol=1e-9,atol=0)
-    assert all(cells[i]['a']<cells[i+1]['a'] for i in range(276,279))
-    out = dict(cell=[1920,2036,1914],level=12,history=cells,
+    assert all(cells[i]['a']<cells[i+1]['a'] for i in range(276,stop-1))
+    out = dict(method=method,cell=[1920,2036,1914],level=12,history=cells,
                scope='Fixed comoving location. Temperature per mean molecular weight and peculiar velocity at the transport stage only.')
     Path('tracked.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
 

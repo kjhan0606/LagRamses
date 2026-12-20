@@ -29,6 +29,9 @@ case "$mode" in
   minmod)
     steps=4 cap=0.085 slope=1
     digest=69573b8398808eafb2ff0189cbc0d987934b553a51a8f05844210b19215397a4 ;;
+  follow)
+    steps=12 cap=0.085 slope=1
+    digest=a4c7f30dce2e3503e1c47952278d7fab845c1007bc51857e9470f7baec66669c ;;
   sonic)
     steps=4 cap=0.085 slope=9
     digest=656661a17ecaa1623b33988aeb8df51c7ada2cb59af7316c7761aefe4928891a ;;
@@ -77,18 +80,30 @@ for lvl in 8 9 10 11 12; do
 done
 executable=$ref/ramses_final3d
 extras=()
-if [[ $mode == sonic ]];then
+if [[ $mode == sonic || $mode == follow ]];then
     probe=$base/builds/g434_track_1794943
     cmp "$probe/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_track_1794943/artifacts.sha256")
     (cd "$probe";grep -Fxq G434_TRACK_FIXTURE_VERIFIED COMPLETE
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     (cd "$ref";sha256sum --strict --status -c "$probe/original.sha256")
-    grep -Fxq " riemann='llf'" effective.nml
+    if [[ $mode == follow ]];then
+        prior_run=$base/runs/g434_q279_minmod_SlWRncMP
+        grep -Fxq G434_Q279_MINMOD_DIAGNOSTIC_ONLY "$prior_run/COMPLETE"
+        grep -Fxq 1794932 "$prior_run/job_id"
+        (cd "$prior_run"; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+        cmp "$prior_run/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/g434_q279_minmod_1794932/artifacts.sha256")
+        cmp effective.nml <(sed 's/^ nstepmax=280$/ nstepmax=288/' "$prior_run/effective.nml")
+        cp "$prior_run/summary.json" minmod.json
+        grep -Fxq " riemann='hllc'" effective.nml
+    else
+        grep -Fxq " riemann='llf'" effective.nml
+    fi
     executable=$probe/ramses_final3d
     git -C "$repo" show "$rev:provenance/tools/g434_qwork.py" >g434_qwork.py
     git -C "$repo" show "$rev:provenance/tools/g434_track.py" >track.py
     git -C "$repo" show "$rev:provenance/results/g434_cold_1794939/response.csv" >response.csv
     extras=(g434_qwork.py track.py response.csv "$probe/artifacts.sha256")
+    if [[ $mode == follow ]];then extras+=(minmod.json);fi
 fi
 cp "$executable" .
 cmp ramses_final3d "$executable"
@@ -137,9 +152,11 @@ env -u LD_LIBRARY_PATH PYTHONPATH="$root/tests" "$py" -Bs provenance/tools/qumon
 env -u LD_LIBRARY_PATH "$py" -IsB verify.py "$mode"
 sha256sum --strict --status -c inputs.sha256
 products=()
-if [[ $mode == sonic ]];then
-    grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' rank_0.log
-    env -u LD_LIBRARY_PATH "$py" -IsB track.py
+if [[ $mode == sonic || $mode == follow ]];then
+    if [[ $mode == sonic ]];then
+        grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' rank_0.log
+    fi
+    env -u LD_LIBRARY_PATH "$py" -IsB track.py "$mode"
     products=(tracked.json)
 fi
 sha256sum "${products[@]}" inputs.sha256 summary.json recovery.json launcher.log placement.txt rank_*.log > artifacts.sha256

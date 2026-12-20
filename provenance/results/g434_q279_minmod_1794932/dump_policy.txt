@@ -1,0 +1,1 @@
+Group 434 diagnostic only, /gpfs/kjhan/RAR_QUMOND/runs/g434_q279_minmod_SlWRncMP/effective.nml. nrestart=6 nstepmax=280. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9; zero new dumps or backups. Linked prior only, historical dump 15605397360 bytes. Log budget 4294967296 bytes, free 129145371623424.

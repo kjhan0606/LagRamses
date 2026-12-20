@@ -14,7 +14,7 @@ result = json.loads(Path('summary.json').read_text())
 log = Path('rank_0.log').read_text()
 start = ref['final_coarse_step']
 mode = sys.argv[1] if len(sys.argv)>1 else 'half'
-steps, cap = {'sonic': (4,.085), 'minmod': (4,.085), 'half': (8,.0425)}[mode]
+steps, cap = {'follow': (12,.085), 'sonic': (4,.085), 'minmod': (4,.085), 'half': (8,.0425)}[mode]
 assert start == 276 and result['final_coarse_step'] == start+steps
 assert result['completed_steps'] == steps
 clock, = records(log, 'RAR_QUMOND_RESTART_CLOCK_V1', 3)
@@ -23,8 +23,9 @@ assert 'RAR_QUMOND_FFT_PRECOND_V1' in log and 'AGN checkpoint ledger restored' i
 assert set(re.findall(r'RAR_COMPOSITE_MODEL_V1\s+([TF])', log)) == {'T'}
 close(result['timesteps'], [cap]*steps)
 ends = records(log, 'RAR_QUMOND_EVOLVE_END_V1', 5)
-close(ends[3*steps//4-1, 2], failure['failed_start'])
-close(ends[-1, 2], failure['failed_end'])
+match = 8 if mode=='half' else 4
+close(ends[3*match//4-1, 2], failure['failed_start'])
+close(ends[match-1, 2], failure['failed_end'])
 for rank in range(16):
     text = Path(f'rank_{rank}.log').read_text()
     gen = re.findall(r'RAR_QUMOND_SOURCE_GENERATION_V1\s+(\d+)\s+(\S+)\s+(\d+)', text)
@@ -37,6 +38,13 @@ after = inventory(log, 'after_native_birth')
 assert before[0, 24] == ref['stars'] and before[0, 32] == ref['sinks']
 close(before[0, [3, 25, 28]], [ref['gas_mass'], ref['star_mass'], ref['sink_mass']], rtol=1e-9)
 close(before[0, 20], ref['tracer'], rtol=1e-9)
+if mode=='follow':
+    prior=json.loads(Path("minmod.json").read_text())
+    close(ends[match-1,2], prior['final_time'])
+    close(after[match-1,1], prior['final_scale_factor'])
+    close(after[match-1,7], prior['final_gas_energy'], atol=0, rtol=1e-9)
+    assert after[match-1,21]==prior['final_leaves']
+    assert ends[-1,2]>failure['failed_end']
 for ledger in (before, after):
     close(ledger[:, [3, 25, 28]].sum(axis=1), np.full(steps, ref['gas_mass']), rtol=1e-9)
 assert after[-1, 24] == result['stars'] and after[-1, 32] == result['sinks']
