@@ -1,0 +1,13 @@
+2_constant_sfr_broad_m11q 377 200 213
+2_constant_sfr_broad_m11i 711 347 329
+2_constant_sfr_broad_m11e 729 356 342
+2_broad_formed_mass_m11i 90 52 49
+4_constant_sfr_broad_m11q 399 224 205
+4_constant_sfr_broad_m11i 634 338 326
+2_broad_formed_mass_m11q 972 483 482
+4_constant_sfr_broad_m11e 378 191 197
+5_constant_sfr_broad_m11i 354 161 176
+5_constant_sfr_broad_m11e 393 177 195
+4_broad_formed_mass_m11q 632 333 325
+5_broad_formed_mass_m11q 905 453 433
+HI_TRANSFER_VERIFIED
