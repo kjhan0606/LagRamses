@@ -1,0 +1,13 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+m11i 128 64.0 0.25
+m11i 256 64.0 0.25
+m11i 384 96.0 0.25
+m11i 512 64.0 0.25
+m11i 256 64.0 0.0
+m11e 128 64.0 0.25
+m11e 256 64.0 0.25
+m11e 384 96.0 0.25
+m11e 512 64.0 0.25
+m11e 256 64.0 0.0
+FIRE_NATIVE_FIELD_VERIFIED
