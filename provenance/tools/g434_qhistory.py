@@ -1,4 +1,4 @@
-"""Check archived Group 434 QUMOND MPI logs up to the matched expansion."""
+"""Check archived Group 434 baryon-only MPI logs up to the matched expansion."""
 from collections import Counter
 import hashlib
 import json
@@ -11,8 +11,11 @@ base = Path(sys.argv[1])
 previous = None
 scale = .01
 reports = []
-for index, (job, start, end) in enumerate(((1764143,0,4), (1764313,4,8), (1764616,8,24),
-                                         (1765622,24,72), (1765639,72,195))):
+assert sys.argv[2:] in ([], ["--newton"])
+mond = not sys.argv[2:]
+segments = ((1764143, 0, 4), (1764313, 4, 8), (1764616, 8, 24), (1765622, 24, 72),
+            (1765639, 72, 195)) if mond else ((1765503, 0, 24), (1766352, 24, 72), (1774968, 72, 195))
+for index, (job, start, end) in enumerate(segments):
     path = base/f"qumond_g434_sources_{job}"
     if previous:
         parent = previous/"checkpoint.sha256"
@@ -20,11 +23,12 @@ for index, (job, start, end) in enumerate(((1764143,0,4), (1764313,4,8), (176461
         assert f"{digest}  {parent}" in (path/"parents.sha256").read_text().splitlines()
     nml = (path/"effective.nml").read_text()
     for field, value in (("nrestart", str(index)), ("slope_type", "2"), ("pressure_fix", ".false."),
-                         ("riemann", "'hllc'"), ("use_mond", ".true.")):
+                         ("riemann", "'hllc'"), ("use_mond", ".true." if mond else ".false.")):
         assert re.search(rf"^\s*{field}\s*=\s*{re.escape(value)}\s*$", nml, re.M | re.I)
     info = json.loads((path/"summary.json").read_text())
     assert info["stars"] == info["sinks"] == 0 and not info["regrids"]
     assert info["completed_steps"] == end-start and info["initial_scale_factor"] == scale
+    assert info["timesteps"] == [.085]*(end-start)
     assert info["leaves"] == info["final_leaves"] == 72006460
     scale = info["final_scale_factor"]
     errors = []
