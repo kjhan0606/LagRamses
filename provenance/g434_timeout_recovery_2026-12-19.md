@@ -1579,3 +1579,44 @@ compares MC to *unrefined* minmod. The two refined runs agree on
 positivity here but give different thermal energies. The fixed cube
 used the known failure location and only three updates used its
 children. This cannot validate longer evolution or adaptive selection.
+
+## Eight updates with the adaptive expansion criterion
+
+Grammar 1796115 completed the MPI evolution from 276 through 283, but
+the batch exited with status 1 at the predicted first leaf excess.
+[Audit 1797421](results/g434_patch_audit_1797421/) reproduced that
+assertion using the original logs. The first audit attempt 1797412
+expected only active levels in the mesh printout. The log includes
+the complete tree down to level 1. We now check levels 1–8 for full
+coverage before comparing leaf counts at levels 8–13. The run directory,
+original status and logs are unchanged. No rerun or new dump was needed.
+
+The initial meshes agree. At the first regrid the [logged number of
+grids](results/g434_patch_audit_1797421/patch.json) differs from unpatched
+minmod by 0, 2, 3, 8, 6 and 322 on levels 8 through 13 respectively.
+The predicted 2,254 extra leaves describe only the level 13 contribution.
+The 19 additional grids on the coarser levels account for another
+133 leaves, giving 2,387 in total. The logs establish this count but
+do not locate the 19 grids. We cannot attribute each one to a specific
+neighbour rule without their coordinates.
+
+The [revised check](tools/g434_patch.py) verifies the octree identity
+at every step against a separate diagnostic. Eight times the number
+of grids at level L minus the grid count at L+1 must equal the cooling
+count at L after the regrid. Each following transport must use these
+same counts. Moving one update from level 12 to 13 while preserving
+the total [fails the check](results/g434_patch_audit_1797421/rejected.err).
+The original safety checks on all sixteen rank logs passed. The
+[summary](results/g434_patch_audit_1797421/summary.json) and
+[thermal audit](results/g434_patch_audit_1797421/recovery.json)
+were reproduced byte for byte from the archived logs.
+
+All 18 centres and their scores agree with the independent census.
+There were 322 marked parents on every step and no additional centre.
+The minimum internal energy density of the eight tracked children
+after transport at 283 was 5.785 × 10⁻¹³ in code units. At step 284
+the scale factor reached 0.01866339, gas mass was 1.00000002426079,
+and there were 72,881,439 leaves. The diagnostic crossed the previous
+failure interval. Seven updates used the refined cells. We have no
+saved endpoint, no long-term convergence test and no evidence yet for
+the criterion at a second independent site.
