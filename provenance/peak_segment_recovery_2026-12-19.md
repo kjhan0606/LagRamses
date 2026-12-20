@@ -315,3 +315,55 @@ revision.txt and AUDITED. Audit the actual path, available space and
 output policy for each job. The old comparison scripts assume the
 continuous output numbering. Match the final pair using its verified
 producer, step 621 and measured scale factor before analysis.
+
+## Restoring the comparison after the split at l_PP
+
+At 06:33 KST on 21 December, Slurm gave 1789313 about one hour
+to finish. The latest log showed step 238. Job 1790730 at q_PP
+had reached 265 and had about 16 h 40 min left. Its recent updates
+took about 1,300 s. Given the faster prefix, repeating the observed
+prefix and extrapolating that rate to 320 suggests about 34 hours
+for q_PP from 160. The existing 48-hour conditional replay at q_PP
+remains in place. Both original jobs were running at the check.
+
+[Grammar 1798650](results/peak_lsplit_check_1798650/) tested
+a8e27df4 against the real ΛCDM output of 1782492. The new check
+reproduced the earlier [summary](results/peak_lsplit_check_1798650/replay.json)
+byte for byte, including 49,970,817 CDM particles, 441 cooling calls
+and a peak fractional gas mass drift of 2.09e−9. It exercised the
+clock and deck checks from the submitted [runner](tools/peak_calibrated_lsegment.sbatch).
+The test rejected the scale factor at step 240 in place of 320 and
+a mismatched scale factor at step 160. No new evolution ran in this test.
+
+Only a verified split run can release this comparison. The original
+1789434 requires success of 1789313. The split path requires a clean
+timeout of 1789313 without a new output, followed by successful
+1796620 and 1796621. Its ΛCDM job 1798653 checks the complete
+QUMOND history and uses output 00004. The measured scale factor must
+agree with 0.01387312356273937 to relative tolerance 1e−11.
+The script checks the staged input byte for byte before launch.
+
+The effective [namelist](results/peak_lsplit_check_1798650/effective.nml)
+is at `/gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_lsegment_1798653/effective.nml`.
+Only nstepmax and aout differ from 1782492. The ΛCDM job evolves
+from the original initial conditions with active CDM, gas, gravity,
+cooling and heating, enrichment, stellar feedback and AGN prescriptions.
+Dust and radiative transfer are off. This does not imply that stars
+or sinks have formed. With nrestart = 0, nstepmax = 320, noutput = 1,
+match_aout enabled, tout = 1e100 and both periodic counters at 1e9,
+one HDF5 dump is expected at the target epoch, about 16–22 GiB.
+There are no scheduled backups. The budget is 40 GiB with 95.7 TB
+free at staging. The request is eight CPU ranks with 32 GiB each
+for up to 22 hours.
+
+After 1798653 succeeds, [1798655](tools/peak_calibrated_segment_compare.sbatch)
+compares acceleration and velocity increments on the common mesh.
+[1798656](tools/peak_path_check.sbatch) checks reconstructed velocities
+against the intermediate snapshot and integrates the gas paths.
+Both jobs take explicit QUMOND and ΛCDM producer IDs. They read the
+existing outputs and write no snapshots. These comparisons use the
+same expansion factor in the two backgrounds. They cannot establish
+that the same galaxy forms or that either field supports circular orbits.
+
+At 06:38 KST, 1798653 was waiting on 1796621 and 1798655 and
+1798656 were waiting on 1798653. Neither original zoom had stopped.

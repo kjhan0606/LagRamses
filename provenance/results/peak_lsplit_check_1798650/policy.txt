@@ -1,0 +1,1 @@
+Check the LCDM epoch, previous output and proposed namelist. No simulation, new snapshots or backups.
