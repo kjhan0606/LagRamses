@@ -904,3 +904,32 @@ long axis. The angular distribution of the halo matters even for
 an azimuthal mean. An assessment of independent galaxies requires
 physically selected orientations and a distribution of haloes.
 The three principal planes test sensitivity to this choice.
+
+## Comparing the other WALLABY profiles without opening the velocity data
+
+We selected the seven objects with catalogue quality flag 0 and
+inward QUMOND accelerations at all original ring centres. This is
+an eligibility screen for a circular-speed comparison. It excludes
+J125956, for which two inner rings fail that condition, and two
+objects with flag 4. J124433 is included as a calculation check.
+These data have already informed method development. They are not
+a fresh confirmation sample.
+
+[Grammar 1796178](results/rar_p2_seven_1796178/selection.csv)
+recovered each H I smoothing choice from the existing analysis with
+one galaxy omitted. The solver uses the observed stellar and gas
+profiles to compute Newtonian and QUMOND accelerations every 1/64
+of a beam. We changed the mesh from 256 to 512 cells per axis at
+fixed box size, scale heights and outer taper. The baseline results
+match the earlier ring centres. The fine mesh reproduces the
+J124433 radial profiles for both stellar priors. At the sampled ring
+centres the largest relative change in QUMOND acceleration was
+3.59%. This is a sensitivity across two meshes. It does not bound
+the error in differences between adjacent rings.
+
+The NFW calculation uses the previous 4,096 joint draws per prior
+for distance, halo mass and concentration. The conditional haloes
+do not include satellite stripping. Five targets are classified as
+satellites in the prior tables. J103523 and J104016 share a group.
+QUMOND assumes isolation. A comparison with a halo from a matched
+hydrodynamic zoom would require a separate prediction.
