@@ -13,7 +13,7 @@ assert len(r) == 12 and np.all(np.diff(r) > 0)
 names = ("disc", "one", "pair", "uniform", "disc_one", "disc_pair")
 
 
-def measure(path):
+def sample_planes(path, angles=512):
     options = Path(path, "policy.txt").read_text().split()
     level, box, edge = [float(v.split("=")[1]) for v in options[:3]]
     dx = 2.**-level
@@ -28,9 +28,9 @@ def measure(path):
     np.testing.assert_allclose(tests[4, 3:6], tests[1, 3:6], atol=1.e-8)
     np.testing.assert_allclose(tests[[0, 3], -1], ms+mg, rtol=1.e-9)
     np.testing.assert_allclose(tests[[4, 5], -1], ms+mg+tests[1, -1], rtol=1.e-9)
-    theta = np.arange(512)*2*np.pi/512
+    theta = np.arange(angles)*2*np.pi/angles
     direction = np.column_stack([np.cos(theta), np.sin(theta)])
-    radial = {}
+    vectors = {}
     for name in names:
         a = np.fromfile(path/(name+".bin"), dtype="<f8").reshape(-1, 9)
         x, y, z = [np.unique(a[:, j]) for j in range(3)]
@@ -44,7 +44,14 @@ def measure(path):
         grid = data.reshape(len(x), len(y), 2, 2, 2).mean(axis=2)
         sample = RegularGridInterpolator((x*box, y*box), grid)
         g = sample(r[:, None, None]*direction)
-        radial[name] = np.einsum("raij,aj->rai", g, direction)*length/time**2/100
+        vectors[name] = g
+    return vectors, theta, direction, length, time, density, tests, dx, box, edge, (x[-1]+dx/2)*box
+
+
+def measure(path):
+    vectors, theta, direction, length, time, density, tests, dx, box, edge, fine_edge = sample_planes(path)
+    radial = {name: np.einsum("raij,aj->rai", g, direction)*length/time**2/100
+              for name, g in vectors.items()}
     # Inward acceleration in m/s^2. A spatially constant acceleration
     # has zero azimuthal mean and zero m=2 coefficient on each ring.
     mean = {k: v.mean(axis=1).T for k, v in radial.items()}
@@ -72,7 +79,7 @@ def measure(path):
     for k, v in diff.items():
         print(k, "km/s min max last", v.min(), v.max(), v[-1])
     return dict(id=path.name, dx_pc=dx*box*1000, box_kpc=box, edge_parameter_kpc=edge,
-                fine_edge_kpc=(x[-1]+dx/2)*box, center_external_a0=tests[1, 3],
+                fine_edge_kpc=fine_edge, center_external_a0=tests[1, 3],
                 companion_msun=tests[1, -1]*density*length**3/1.98847e33,
                 max_newtonian_relative_error=maxerr, max_angular_relative_error=half,
                 q_m_s2=q, speed_kms=speed, delta_kms=diff, cos2_relative_to_disc=quad)
