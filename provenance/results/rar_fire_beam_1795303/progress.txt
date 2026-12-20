@@ -1,0 +1,14 @@
+constant_sfr_broad baseline verified
+constant_sfr_broad fine verified
+constant_sfr_broad quadrature verified
+constant_sfr_broad g_outer verified
+constant_sfr_broad z_outer verified
+constant_sfr_broad pressure8 verified
+constant_sfr_broad pressure12 verified
+broad_formed_mass baseline verified
+broad_formed_mass fine verified
+broad_formed_mass quadrature verified
+broad_formed_mass g_outer verified
+broad_formed_mass z_outer verified
+broad_formed_mass pressure8 verified
+broad_formed_mass pressure12 verified
