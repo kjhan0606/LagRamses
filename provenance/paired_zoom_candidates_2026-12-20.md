@@ -2509,7 +2509,13 @@ The much smaller QUMOND minus Newtonian baryon response has a
 relative residual of 79–124% at l_PP. At [q_PP](results/peak_spin_budget_1794101/)
 the corresponding residual is 6.9–7.4% at the larger two radii.
 The difference between sites precludes a general torque interpretation.
-Job 1794113 will compare q_PP with ΛCDM after job 1790654 succeeds.
+[Job 1794113](results/peak_spin_budget_1794113/report.txt) completed
+after the [matched ΛCDM run](results/peak_gas_impulse_1795251/README.md).
+At q_PP the QUMOND minus ΛCDM difference at radius 40 cells grew
+from 0.03090 to 0.04590 kpc km/s. The projections of transport and
+gravity on its vector change were 0.611 and 0.425. The residual norm
+was 3.9% of the change. The two sites have different relative
+contributions from gravity and transport even at the same radius.
 All three analyses read existing data with one CPU and 10 GiB each.
 They write compact summaries without snapshots or backups.
 

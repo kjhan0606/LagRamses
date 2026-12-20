@@ -1,0 +1,142 @@
+{
+  "q/ic_deltab": {
+    "full_rms": 0.0008192897401131146,
+    "removed_rms": 0.0008167919058054788,
+    "remaining_rms": 6.39269963729641e-05,
+    "minimum": -0.0002333703450858593,
+    "maximum": 0.0002354138414375484,
+    "leakage_over_remaining": 9.78348331473032e-11,
+    "rounding_over_remaining": 2.5413649080987612e-08,
+    "signed_transfer_error_4_to_64": 1.4586873453088215e-06
+  },
+  "q/ic_velbx": {
+    "full_rms": 1.4479880786445372,
+    "removed_rms": 1.447715973658281,
+    "remaining_rms": 0.02807018901528048,
+    "minimum": -0.11421505361795425,
+    "maximum": 0.13102954626083374,
+    "leakage_over_remaining": 9.892951727602236e-11,
+    "rounding_over_remaining": 2.5176150750299324e-08,
+    "signed_transfer_error_4_to_64": 9.913865520057366e-07
+  },
+  "q/ic_velby": {
+    "full_rms": 0.6646561652691304,
+    "removed_rms": 0.6639251075638573,
+    "remaining_rms": 0.031165198163755986,
+    "minimum": -0.11125373095273972,
+    "maximum": 0.10153628885746002,
+    "leakage_over_remaining": 9.881731579033794e-11,
+    "rounding_over_remaining": 2.54609132865006e-08,
+    "signed_transfer_error_4_to_64": 1.4217491104162408e-07
+  },
+  "q/ic_velbz": {
+    "full_rms": 1.267093471785625,
+    "removed_rms": 1.266799001819692,
+    "remaining_rms": 0.027315842113694075,
+    "minimum": -0.11025282740592957,
+    "maximum": 0.09920874238014221,
+    "leakage_over_remaining": 9.861293235211862e-11,
+    "rounding_over_remaining": 2.5217974484874335e-08,
+    "signed_transfer_error_4_to_64": 3.0842268968047754e-07
+  },
+  "l/ic_deltab": {
+    "full_rms": 0.043246064534924175,
+    "removed_rms": 0.007564301295968359,
+    "remaining_rms": 0.04257937815025765,
+    "minimum": -0.22814297676086426,
+    "maximum": 0.23541468381881714,
+    "leakage_over_remaining": 9.463082906185434e-11,
+    "rounding_over_remaining": 2.5285853037285343e-08,
+    "signed_transfer_error_4_to_64": 1.2734098254688965e-08
+  },
+  "l/ic_velbx": {
+    "full_rms": 33.36925974450081,
+    "removed_rms": 29.528446788729216,
+    "remaining_rms": 15.542790165898447,
+    "minimum": -72.58648681640625,
+    "maximum": 69.46343994140625,
+    "leakage_over_remaining": 9.292776033478244e-11,
+    "rounding_over_remaining": 2.5329813542281596e-08,
+    "signed_transfer_error_4_to_64": 1.6003096365790697e-08
+  },
+  "l/ic_velby": {
+    "full_rms": 25.42319007769155,
+    "removed_rms": 20.062400077176118,
+    "remaining_rms": 15.615335310833323,
+    "minimum": -74.34590148925781,
+    "maximum": 73.88630676269531,
+    "leakage_over_remaining": 9.289842131573942e-11,
+    "rounding_over_remaining": 2.5348139985434532e-08,
+    "signed_transfer_error_4_to_64": 1.2451108625036079e-08
+  },
+  "l/ic_velbz": {
+    "full_rms": 29.8069578519493,
+    "removed_rms": 25.602441713367664,
+    "remaining_rms": 15.263345462299323,
+    "minimum": -69.25595092773438,
+    "maximum": 73.96055603027344,
+    "leakage_over_remaining": 9.766164902738108e-11,
+    "rounding_over_remaining": 2.5321291515380038e-08,
+    "signed_transfer_error_4_to_64": 1.4304588136689881e-08
+  },
+  "l/ic_poscx": {
+    "full_rms": 0.06428434032097652,
+    "removed_rms": 0.0567764955759107,
+    "remaining_rms": 0.030148067278379882,
+    "minimum": -0.14083123207092285,
+    "maximum": 0.13478411734104156,
+    "leakage_over_remaining": 9.926957498315757e-11,
+    "rounding_over_remaining": 2.53291303107599e-08,
+    "signed_transfer_error_4_to_64": 1.581265736794388e-08
+  },
+  "l/ic_poscy": {
+    "full_rms": 0.04939364656911039,
+    "removed_rms": 0.039020892393164905,
+    "remaining_rms": 0.03028369657481128,
+    "minimum": -0.1441994607448578,
+    "maximum": 0.14317892491817474,
+    "leakage_over_remaining": 9.416306431903825e-11,
+    "rounding_over_remaining": 2.534046810168303e-08,
+    "signed_transfer_error_4_to_64": 1.2444908744157762e-08
+  },
+  "l/ic_poscz": {
+    "full_rms": 0.057586485264797135,
+    "removed_rms": 0.04939091906364665,
+    "remaining_rms": 0.029609802417459745,
+    "minimum": -0.1344100683927536,
+    "maximum": 0.14346975088119507,
+    "leakage_over_remaining": 9.550242483277895e-11,
+    "rounding_over_remaining": 2.5314331371178027e-08,
+    "signed_transfer_error_4_to_64": 1.4288033181138875e-08
+  },
+  "l/ic_velcx": {
+    "full_rms": 34.57063565444044,
+    "removed_rms": 30.551571790232398,
+    "remaining_rms": 16.178081180978936,
+    "minimum": -75.56513214111328,
+    "maximum": 72.31906127929688,
+    "leakage_over_remaining": 1.0197345169825789e-10,
+    "rounding_over_remaining": 2.5345515327100684e-08,
+    "signed_transfer_error_4_to_64": 1.5931473129361298e-08
+  },
+  "l/ic_velcy": {
+    "full_rms": 26.49818364661406,
+    "removed_rms": 20.929372503482742,
+    "remaining_rms": 16.251618478789904,
+    "minimum": -77.38274383544922,
+    "maximum": 76.85442352294922,
+    "leakage_over_remaining": 9.373604845056711e-11,
+    "rounding_over_remaining": 2.537047330489555e-08,
+    "signed_transfer_error_4_to_64": 1.2463536843403434e-08
+  },
+  "l/ic_velcz": {
+    "full_rms": 30.939648958378335,
+    "removed_rms": 26.548430961062266,
+    "remaining_rms": 15.888445209440478,
+    "minimum": -72.11360931396484,
+    "maximum": 76.98326110839844,
+    "leakage_over_remaining": 1.0614052960222798e-10,
+    "rounding_over_remaining": 2.53376829351822e-08,
+    "signed_transfer_error_4_to_64": 1.4260825951930028e-08
+  }
+}

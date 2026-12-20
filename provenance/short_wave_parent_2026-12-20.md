@@ -243,3 +243,81 @@ band in a single realization. We verified that the two norms and
 their correlation reproduce the norm of the difference in every
 band. The bands nearest the grid scale are particularly susceptible
 to discretization.
+
+## The first QUMOND solve already generates short waves
+
+We measured the additional source in the second Poisson solve at
+z = 99. We express it as a density contrast by dividing by the same
+factor 3 Ωₘ a / 2 as for the baryons. Let F, L and S denote this
+source for the full input, for the 250 long modes alone and for the
+remaining modes alone. All three calculations use the same periodic
+box. The nonlinear equation permits L to have power at n ≥ 4 even
+though the input for L has none there. Here n = kLbox/(2π).
+
+Grammar [1795576](results/peak_short_mixing_1795576/checks.json)
+reproduced the four initial rms accelerations from lagRamses to
+within 2.5 × 10⁻⁸ in relative units. In 4 ≤ n < 32 the relative
+change in S from rounding the filtered density to single precision
+was 2.3 × 10⁻⁹. Velocities do not enter this initial solve.
+
+| n | corr(F,L) | corr(F,S) | rms(F − L) / rms(S) |
+|---|---:|---:|---:|
+| 4–8 | 0.949 | 0.300 | 0.151 |
+| 8–16 | 0.985 | −0.008 | 0.148 |
+| 16–32 | 0.959 | 0.004 | 0.178 |
+| 4–32 | 0.955 | 0.258 | 0.152 |
+
+The [native calculation](results/peak_short_mixing_1795576/response.csv)
+uses all input modes on the 256³ mesh. Upper limits are exclusive.
+The increment F − L measures the effect of adding the short modes in
+the presence of the long modes. Its amplitude is about 15% of that
+obtained by solving for the short waves in isolation. F − S − L
+has a nonzero projection on both inputs, so the three contributions
+cannot be interpreted as independent fractions of the power.
+
+For a [resolution test](results/peak_short_mixing_1795576/convergence.csv)
+we limited the input to n < 32 and sampled it on 128³, 256³ and
+512³ meshes at a common origin. In the combined band, the norm of
+the change in F divided by the finer norm fell from 0.661% to
+0.163%. The amplitude ratio in the last column was 0.15152, 0.15163
+and 0.15166. This tests the initial periodic source at fixed
+bandwidth. The experiment does not test convergence of the evolving
+gas or of the forces at refinement boundaries.
+
+## How well does the initial source trace subsequent gas growth?
+
+Grammar [1795611](results/peak_short_projection_1795611/projection.csv)
+read four snapshots at a = 0.020007157295234 (z ≃ 48.98). Define D
+as the gas contrast in QUMOND minus that in Newtonian gravity for
+the same baryons, background, density and velocity at the start.
+Dfull and Dcut refer to the unfiltered and filtered runs. The
+Newtonian run in this difference contains no CDM. We checked the
+axis order of the initial and final fields and reproduced both
+norms and their cross-correlation from 1794887. S here uses the
+actual filtered file, including rounding.
+
+| n | corr(Dfull,F) | corr(Dfull,L) | corr(Dfull,S) | corr(Dcut,S) |
+|---|---:|---:|---:|---:|
+| 4–8 | 0.994 | 0.962 | 0.240 | 0.997 |
+| 8–16 | 0.986 | 0.972 | −0.010 | 0.989 |
+| 16–32 | 0.960 | 0.920 | 0.005 | 0.967 |
+| 4–32 | 0.983 | 0.956 | 0.193 | 0.967 |
+
+We used real inner products of Fourier coefficients with the
+negative-frequency partners included. In the combined band,
+corr(Dcut,L) is 0.00035. The difference Dfull − Dcut correlates
+with F − S at 0.956. The short waves in the initial QUMOND source
+therefore trace much of the subsequent spatial pattern, including
+its change when we remove the long waves. A single amplitude fitted
+to F still leaves 18.6% of the rms of Dfull in the residual. The
+fitted coefficient increases from 0.768 to 1.174 across the three
+bands. A constant rescaling would miss this dependence on scale.
+
+These correlations describe one baryon-only realization with a GR
+transfer at z = 99. L is an initial source calculation only. We did
+not evolve a long-only box. The correlations do not separate bulk
+motion from later changes in the gravitational field. For the paired
+zooms, carry the parent modes through the entire periodic volume
+and keep the random phases matched across gravity models. The
+initial mesh test does not by itself establish the accuracy of
+the zoom calculation.

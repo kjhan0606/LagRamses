@@ -1,0 +1,3 @@
+full {'mesh': 256, 'force_rms_code': [6.923429901403472e-08, 6.292813224990699e-07], 'poisson_residual': [np.float64(1.341203174282285e-12), np.float64(1.3094452532868293e-12)]}
+long {'mesh': 256, 'force_rms_code': [6.921423313088154e-08, 6.291718430182513e-07], 'poisson_residual': [np.float64(8.675420786134468e-13), np.float64(1.2568012236899133e-12)]}
+cut {'mesh': 256, 'force_rms_code': [1.666760951319363e-09, 9.218704917420627e-08], 'poisson_residual': [np.float64(1.176222449271756e-13), np.float64(1.1274048900279989e-13)]}

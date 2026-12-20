@@ -1,0 +1,1 @@
+Read archived density snapshots and recompute initial sources only. No evolution, snapshots or backups. 1 GiB disk allowance.
