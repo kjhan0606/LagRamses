@@ -1,4 +1,4 @@
-"""Characterize the failed m11a cleanliness cut without reading velocities."""
+"""Characterize the failed MHD+ cleanliness cut without reading velocities."""
 import csv
 import json
 import sys
@@ -14,8 +14,10 @@ class Source(Remote):
     block = 8*1024**2
 
 
-meta = json.loads(Path("m11a.json").read_text())
-assert meta["run"] == "m11a_res2100"
+host = Path("host.txt").read_text().strip()
+assert host in ("m11a", "m11b")
+meta = json.loads(Path("pin.json").read_text())
+assert meta["run"] == host+"_res2100"
 a, h, box = [meta["header"][k] for k in ("Time", "HubbleParam", "BoxSize")]
 centre = np.array(meta["center"])
 coarse = []
@@ -53,7 +55,7 @@ with open("census.csv", "x", newline="") as out:
     w = csv.DictWriter(out, list(rows[0]), lineterminator="\n")
     w.writeheader()
     w.writerows(rows)
-report = dict(host="m11a", nearest_kpc=float(lo[:, 4].min()), inner_offset_kpc=cen.tolist(),
+report = dict(host=host, nearest_kpc=float(lo[:, 4].min()), inner_offset_kpc=cen.tolist(),
               excluded=True, counted=int(len(lo)))
 Path("exclusion.json").write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
 print("FIRE_COARSE_VERIFIED")

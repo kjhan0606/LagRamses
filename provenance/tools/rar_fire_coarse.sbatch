@@ -28,10 +28,16 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 echo 'FIRE-2 z=0 post-processing. No observed target velocities, new snapshots or backups. 1 GiB budget.' >policy.txt
 show tools/rar_fire_coarse.py >task.py
-show results/rar_fire_mhdpins_1797355/m11a.json >m11a.json
+case "$2" in
+    m11a) task=0 ;;
+    m11b) task=3 ;;
+    *) exit 1 ;;
+esac
+echo "$2" >host.txt
+show "results/rar_fire_mhdpins_1797355/$2.json" >pin.json
 show results/rar_fire_mhdpins_1797355/remote.py >remote.py
-grep -Fq 'AssertionError: coarse particle within mass aperture' "$base/../logs/rar_fire_mhdgas_1797358_0.err"
-sha256sum *.py m11a.json revision.txt job.sbatch policy.txt >inputs.sha256
+grep -Fq 'AssertionError: coarse particle within mass aperture' "$base/../logs/rar_fire_mhdgas_1797358_${task}.err"
+sha256sum *.py pin.json host.txt revision.txt job.sbatch policy.txt >inputs.sha256
 /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
 sha256sum --strict --status -c inputs.sha256
 grep -Fxq FIRE_COARSE_VERIFIED progress.txt
