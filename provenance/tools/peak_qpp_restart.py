@@ -8,9 +8,10 @@ import sys
 import h5py
 import numpy as np
 
-deep = sys.argv[1] == "p3"
+segment = sys.argv[1] == "p3-160"
+deep = segment or sys.argv[1] == "p3"
 parent = json.loads(Path("parent.json" if deep else "../parent.json").read_text())
-start = {"continuous": 9, "split": 10, "p3": 9}[sys.argv[1]]
+start = {"continuous": 9, "split": 10, "p3": 9, "p3-160": 9}[sys.argv[1]]
 stop = 10 if deep else 11
 cap = 22 if deep else 15
 expected = {9: parent["epochs"][-1], 10: .010080, 11: .010084}
@@ -32,6 +33,11 @@ else:
 phases = ["before_agn", "after_agn", "before_stellar_transport", "after_stellar_transport",
           "before_cooling", "after_cooling"]
 parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+", log)
+if segment:
+    stop = start + len(parts[1::2])//6
+    assert start+1 < stop <= 200
+    expected[stop] = .011699877790578905
+    probe = json.loads(Path("resume.json").read_text())["epochs"]["10"]
 assert parts[1::2] == phases * (stop-start) + phases[:2], parts[1::2]
 gas_errors = []
 epochs = {}
@@ -45,7 +51,13 @@ for i, block in enumerate(parts[2::2]):
     assert gas_errors[-1]<1.e-5 and r[7]>0 and r[8]==0 and 0<r[20]<r[3]
     np.testing.assert_allclose(np.array(r[9:11])/r[3],[.76,.24],rtol=1.e-5)
     if i%6==0:
-        if deep and step == stop:
+        if segment and step>start:
+            assert epochs[step-1]["a"] < r[1] < epochs[step-1]["a"]*1.001
+            if step==start+1:
+                np.testing.assert_allclose([r[1],r[3],r[20]], [probe["a"],probe["gas"],probe["tagged"]],rtol=1e-8,atol=0)
+            if step==stop:
+                assert math.isclose(r[1],expected[step],rel_tol=1e-10)
+        elif deep and step == stop:
             # The free step has no matched output target.
             assert expected[start] < r[1] < expected[start]*1.001
         else:
@@ -55,9 +67,9 @@ calls = re.findall(r"\[RAR_COOLING_LEVEL\] level=\s*(\d+) step=\s*(\d+).*?nonfin
 assert {int(s) for lev,s,n in calls if lev=="8"} == set(range(start,stop)) and not any(int(n) for l,s,n in calls)
 restored = [float(x) for x in log.split("RAR_BIRTH_TRACER_RESTORED_V1")[1].split()[:3]]
 for step, record in epochs.items():
-    if deep and step != start:
+    if deep and step != start and not (segment and step==stop):
         continue
-    num = f"{step-8:05d}"
+    num = "00002" if segment and step==stop else f"{step-8:05d}"
     path = Path("output_"+num)/f"data_{num}.h5"
     assert (path.parent/"COMPLETE").read_text().strip()==num
     assert path.is_symlink() == (step==start)
@@ -67,8 +79,9 @@ for step, record in epochs.items():
         assert h["nlevelmax"].item()==cap
         if deep:
             assert h["rar_early_gas_level"].item()==22 and h["rar_early_gas_cut"].item()==.5
-            assert record["leaves"]==parent["leaves"]
-            np.testing.assert_allclose(record["tagged"],parent["tag_mass"],rtol=1.e-8,atol=0)
+            if step==start:
+                assert record["leaves"]==parent["leaves"]
+            np.testing.assert_allclose(record["tagged"],parent["tag_mass"],rtol=1.e-8 if step==start else 1.e-5,atol=0)
         else:
             assert "rar_early_gas_level" not in h
         assert math.isclose(h["aexp"].item(),record["a"],rel_tol=1.e-10)
@@ -82,7 +95,7 @@ for step, record in epochs.items():
             total += m.sum(dtype=float)
         np.testing.assert_allclose(total,parent["cdm_mass"],rtol=1.e-7)
         record.update(cdm_mass=total,bytes=path.stat().st_size)
-        if step==start:
+        if step==start or segment:
             total,lo,hi = 0.,np.inf,-np.inf
             if deep:
                 count = 0
@@ -114,11 +127,19 @@ for step, record in epochs.items():
                     lo=min(lo,frac.min())
                     hi=max(hi,frac.max())
                     total+=tagged.sum(dtype=float)/8**lev
-            np.testing.assert_allclose(restored,[total,lo,hi],rtol=1.e-8,atol=1.e-12)
-            record.update(native_restore=restored,disk=[total,lo,hi])
+            if step==start:
+                np.testing.assert_allclose(restored,[total,lo,hi],rtol=1.e-8,atol=1.e-12)
+                record.update(native_restore=restored)
+            if segment:
+                np.testing.assert_allclose(record["tagged"],total,rtol=1.e-8,atol=0)
+            record.update(disk=[total,lo,hi])
             if deep:
                 assert count == record["leaves"]
                 np.testing.assert_allclose(gas_mass,record["gas"],rtol=1e-8,atol=0)
                 record.update(minimum=extrema[0].tolist(),maximum=extrema[1].tolist())
-print(json.dumps(dict(epochs=epochs,initial_level=14,cooling_calls=len(calls),
-                      max_gas_mass_drift=max(gas_errors)),indent=2,allow_nan=False))
+report=dict(epochs=epochs,initial_level=14,cooling_calls=len(calls),max_gas_mass_drift=max(gas_errors))
+if segment:
+    report.update(steps=stop, checkpoint=epochs[stop], epochs=[row["a"] for row in epochs.values()],
+                  total_cdm=parent["total_cdm"], cdm_mass=epochs[stop]["cdm_mass"],
+                  gas_mass=epochs[stop]["gas"], tag_mass=epochs[stop]["tagged"], leaves=epochs[stop]["leaves"])
+print(json.dumps(report,indent=2,allow_nan=False))

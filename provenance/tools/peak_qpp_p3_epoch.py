@@ -34,11 +34,13 @@ def source(values, branch, ref):
                 restart_policy=values[common:].tolist())
 
 
-def check(branch):
+def check(branch, segment=False):
     assert branch in ("q", "l")
     summary = read("summary")
     ref = read("reference")
-    with h5py.File("output_00001/data_00001.h5") as f:
+    num = "00002" if segment else "00001"
+    target = .011699877790578905 if segment else ref[branch]["epoch"]
+    with h5py.File(f"output_{num}/data_{num}.h5") as f:
         h = f["header"].attrs
         assert h["nlevelmax"].item() == h["rar_early_gas_level"].item() == 22
         assert h["rar_early_gas_cut"].item() == .5
@@ -47,7 +49,7 @@ def check(branch):
         assert p.attrs["stellar_source_model_enabled"].item() == 1
         record = source(p["stellar_source_model_values"][:], branch, ref)
         epoch = h["aexp"].item()
-        np.testing.assert_allclose(epoch, ref[branch]["epoch"], rtol=1e-11, atol=0)
+        np.testing.assert_allclose(epoch, target, rtol=1e-11, atol=0)
         step = h["nstep_coarse"].item()
         n = p["identity"].size if "identity" in p else 0
         assert n == ref[branch]["particles"]
@@ -55,12 +57,13 @@ def check(branch):
             for first in range(0, p["birth_time"].size, 500000):
                 assert not np.any(p["birth_time"][first:first+500000])
         if branch == "q":
-            assert step == summary["checkpoint_step"] == 8
+            assert step == summary["checkpoint_step"] == (160 if segment else 8)
             assert h["qumond_source_mode"].item() == 127
             for kind in ("particle", "sink"):
                 assert h[f"qumond_{kind}_cloud_width"].item() == 2.**-21
         else:
             assert step == summary["steps"] and n == summary["total_cdm"]
+        if branch=="l" and not segment:
             partner = read("partner")
             assert partner["model"] == "q"
             np.testing.assert_allclose(epoch, partner["epoch"], rtol=1e-11, atol=0)
@@ -73,4 +76,5 @@ def check(branch):
 
 
 if __name__ == "__main__":
-    print(json.dumps(check(sys.argv[1]), indent=2, allow_nan=False))
+    assert sys.argv[2:] in ([], ["160"])
+    print(json.dumps(check(sys.argv[1], len(sys.argv)==3), indent=2, allow_nan=False))

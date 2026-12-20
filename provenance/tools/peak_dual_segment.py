@@ -14,11 +14,17 @@ for label in ('AMR','hydro','poisson'):
     assert f'HDF5 {label} restore done.' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
 assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'], ['continue','--native-cloud'],
-                       ['z49'], ['z49','--native-cloud'], ['continue','--newtonian'])
+                       ['z49'], ['z49','--native-cloud'], ['continue','--newtonian'], ['--native-p3'])
 newton = '--newtonian' in sys.argv[1:]
 z49 = 'z49' in sys.argv[1:]
 continuation = z49 or 'continue' in sys.argv[1:]
-native = '--native-cloud' in sys.argv[1:]
+deep = '--native-p3' in sys.argv[1:]
+native = deep or '--native-cloud' in sys.argv[1:]
+birth = 22 if deep else 14
+width = 2.**(1-birth)
+if deep:
+    assert 'STELLAR_SOURCE_RESTART_IDENTITY_PASS' in log
+    assert re.search(r'RAR_EARLY_GAS_REFINE up to level\s+22\b',log)
 mode = 127 if native else 63
 if z49:
     start,stop,number = 320,621,4
@@ -29,18 +35,24 @@ else:
 if native:
     assert 'RAR_QUMOND_LEGACY_EMPTY_V1' not in log
     widths=re.findall(r'RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE\s+(\S+)\s+(\S+)',log)
-    np.testing.assert_array_equal(np.asarray(widths,float), [[2**-13,2**-13]])
+    np.testing.assert_array_equal(np.asarray(widths,float), [[width,width]])
     for num,expected in ((number-1,start),(number,stop)):
         with h5py.File(f'output_{num:05d}/data_{num:05d}.h5') as f:
             h=f['header'].attrs
             assert h['qumond_source_mode'].item()==mode
-            assert h['qumond_birth_level'].item()==14
+            assert h['qumond_birth_level'].item()==birth
+            if deep:
+                assert h['rar_early_gas_level'].item()==h['nlevelmax'].item()==birth
+                assert h['rar_early_gas_cut'].item()==.5
+                assert h['qumond_force_enabled'].item()==1 and h['qumond_initial_particle_level'].item()==14
+                assert h['ncpu'].item()==16 and h['qumond_previous_step'].item()==expected-1
+                assert h['qumond_sync_schema'].item()==2
             assert h['nstep_coarse'].item()==h['qumond_source_generation'].item()==expected
             assert h['qumond_cloud_boxlen'].item()==1.
             for name in ('schema','units','kernel'):
                 assert h['qumond_cloud_'+name].item()==1
             for name in ('particle','sink'):
-                assert h[f'qumond_{name}_cloud_width'].item()==2**-13
+                assert h[f'qumond_{name}_cloud_width'].item()==width
 if continuation:
     parent = json.loads(Path('parent.json').read_text())
     assert parent['checkpoint_step'] == start
@@ -112,7 +124,16 @@ for tag in ('before_cooling','after_cooling'):
     heat = records(log,'RAR_GLOBAL_INVENTORY_V2'+tag,36)
     assert np.isfinite(heat).all() and (heat[:,4]==19).all()
     for i in steps:
-        np.testing.assert_array_equal(np.sort(heat[heat[:,0]==i,3]),np.arange(8,15))
+        np.testing.assert_array_equal(np.sort(heat[heat[:,0]==i,3]),np.arange(8,birth+1))
+    if deep and tag=='before_cooling':
+        before=heat
+if deep:
+    np.testing.assert_array_equal(before[:,:5],heat[:,:5])
+    idle=heat[:,3]>14
+    np.testing.assert_allclose(before[idle,5:],heat[idle,5:],rtol=1e-12,atol=0)
+    np.testing.assert_array_equal(inv[:,22],resume['leaves'])
+    np.testing.assert_allclose(inv[-2,1],.011699877790578905,rtol=1e-11,atol=0)
+    np.testing.assert_allclose(end[:,3],.0425,atol=1e-12,rtol=0)
 if continuation:
     np.testing.assert_allclose(inv[0,1],parent['epochs'][-1],rtol=1e-12,atol=0)
     assert inv[-2,1] > parent['aexp']
@@ -131,7 +152,7 @@ if continuation:
                 np.testing.assert_allclose(inv[k-start-1,1],clock_table[str(k)],rtol=1.e-11,atol=0)
             assert inv[-3,1] < .02 <= inv[-2,1]
         np.testing.assert_allclose(inv[-2,1],expected,rtol=1.e-11,atol=0)
-dump = check_dump(Path(f'output_{number:05d}/data_{number:05d}.h5'),inv[-2,[3,7,20,21]],inv[-2,1],inv[-2,22],step=stop,source_mode=mode)
+dump = check_dump(Path(f'output_{number:05d}/data_{number:05d}.h5'),inv[-2,[3,7,20,21]],inv[-2,1],inv[-2,22],step=stop,source_mode=mode,birth_level=birth)
 np.testing.assert_allclose(dump['rms'],last[-2,9],atol=0,rtol=1e-7)
 times = np.array(re.findall(r'Time elapsed since last coarse step:\s*([.0-9]+) s',log),float)
 assert len(times)==len(steps) and (times>0).all()

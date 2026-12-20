@@ -4,16 +4,31 @@ set -Eeuo pipefail
 umask 077
 ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
-root=$base/runs/peak_qpp_p3_resume_${model}_$SLURM_JOB_ID
+stage=${stage:-resume}
+[[ $stage == resume || $stage == z84 ]]
+root=$base/runs/peak_qpp_p3_${stage}_${model}_$SLURM_JOB_ID
 parent_rev=e797299bb97274b509d4762aff420380249af955
 case $model in
     q) ranks=16; id=1793174; build=1793072; step=9; check=peak_dual_resume; arg=--native-p3 ;;
     l) ranks=8; id=1793175; build=1791971; step=10; check=peak_qpp_restart; arg=p3 ;;
     *) exit 2 ;;
 esac
+output=1000000000
+aout=1.1
+budget=2147483648
+policy="zero new dumps or backups"
+if [[ $stage == z84 ]];then
+    if [[ $model == q ]];then
+        probe_id=1793285; step=161; output=160; check=peak_dual_segment
+        budget=34359738368; policy="one step-160 checkpoint 12-16 GiB, no backup"
+    else
+        probe_id=1793286; step=200; aout=0.011699877790578905; arg=p3-160
+        budget=42949672960; policy="one matched checkpoint 16-22 GiB, no backup"
+    fi
+fi
 test "$SLURM_NTASKS" = "$ranks"
 prior=$base/runs/peak_qpp_p3_epoch_${model}_$id
-cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_resume_$model.sbatch")
+cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_${stage}_$model.sbatch")
 cd "$root"
 grep -Fxq "$SLURM_JOB_ID $rev $model" AUDITED
 mkdir claimed
@@ -26,7 +41,7 @@ git -C "$repo" show "$rev:provenance/tools/$check.py" >audit.py
 git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_units.py" >units.py
 git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" >cooling.sh
 free=$(df -B1 --output=avail .|tail -1)
-(( free > 2147483648 ))
+(( free > budget ))
 (cd "$prior"
  grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE
  grep -Fxq "$parent_rev" revision.txt
@@ -34,9 +49,33 @@ free=$(df -B1 --output=avail .|tail -1)
  cmp runner.sh <(git -C "$repo" show "$parent_rev:provenance/tools/peak_qpp_early.sh")
  cmp site.json <(git -C "$repo" show "$rev:provenance/results/peak_qpp_zoom_1790373/summary.json")
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 full.sha256)
-cmp effective.nml <(bash deck.sh "$model" <"$prior/effective.nml")
+if [[ $stage == z84 ]];then
+    probe=$base/runs/peak_qpp_p3_resume_${model}_$probe_id
+    (cd "$probe"
+     grep -Fxq "QPP_P3_RESUME_VERIFIED $model" COMPLETE
+     grep -Fxq 9c7b16bfd99487560762a726718fb900d3dd2e18 revision.txt
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256)
+    cmp "$probe/ramses_final3d" "$prior/ramses_final3d"
+    cmp "$probe/parent.json" "$prior/summary.json"
+    cmp "$probe/effective.nml" <(bash deck.sh "$model" <"$prior/effective.nml")
+    git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_z84_deck.sh" > z84.sh
+    cmp effective.nml <(bash z84.sh "$model" <"$probe/effective.nml")
+    cp "$probe/summary.json" resume.json
+    cp "$probe/checkpoint_units.json" initial_units.json
+    git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_epoch.py" > stellar_check.py
+    git -C "$repo" show "$rev:provenance/results/peak_qpp_identity_1791627/summary.json" > reference.json
+    if [[ $model == q ]];then
+        git -C "$repo" show "$rev:provenance/tools/peak_dual_series.py" > peak_dual_series.py
+        cp "$prior/summary.json" series.json
+    else
+        grep -Fxq "  match_aout=.true." effective.nml
+        grep -Fxq "  aexp_step_limit=0.0009" effective.nml
+    fi
+else
+    cmp effective.nml <(bash deck.sh "$model" <"$prior/effective.nml")
+fi
 sha256sum --strict --status -c staged.sha256
-for key in nrestart=1 nstepmax=$step noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
+for key in nrestart=1 nstepmax=$step noutput=1 aout=$aout tout=1.0d100 foutput=$output fbackup=1000000000 \
     levelmin=8 levelmax=22 rar_birth_level=22 rar_early_gas_refine=.true. rar_birth_cut=0.5 'nsubcycle=15*1' \
     'informat="hdf5"' abort_on_mg_nonconvergence=.true. use_fftw=.true. maxiter_fine=100 \
     hydro=.true. cosmo=.true. pic=.true. poisson=.true. cooling=.true. metal=.true. haardt_madau=.true. \
@@ -44,7 +83,8 @@ for key in nrestart=1 nstepmax=$step noutput=1 aout=1.1 tout=1.0d100 foutput=100
     grep -Fxq "$key" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 cp "$prior/summary.json" parent.json
-cp "$prior"/{stellar.json,site.json,ramses_final3d} .
+cp "$prior"/{site.json,ramses_final3d} .
+if [[ $stage == z84 ]];then cp "$prior/stellar.json" initial_stellar.json;else cp "$prior/stellar.json" .;fi
 git -C "$repo" show "$rev:provenance/results/peak_${model}mpi_build_${build}/${build}_artifacts.sha256" |
     sed -n 's|  source/bin/ramses_final3d$|  ramses_final3d|p' | sha256sum --strict --status -c -
 mkdir output_00001
@@ -59,7 +99,7 @@ if [[ $model == q ]];then
     cp "$prior/rank_0.log" reference.log
     extra=(reference.log)
 fi
-echo "q_PP $model restart through step $step $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9 zero new dumps or backups budget=2147483648 free=$free" >output_policy.txt
+echo "q_PP $model restart through step $step $root/effective.nml noutput=1 aout=$aout tout=1e100 foutput=$output fbackup=1e9 $policy budget=$budget free=$free" >output_policy.txt
 sha256sum job.sbatch *.sh revision.txt AUDITED staged.sha256 effective.nml output_policy.txt ramses_final3d \
     *.py *.json ssp/* "${extra[@]}" "$prior"/{artifacts,full}.sha256 > inputs.sha256
 unset LD_LIBRARY_PATH PYTHONOPTIMIZE PYTHONPATH
@@ -95,16 +135,41 @@ for f in rank_*.log;do
 done
 shopt -s nullglob
 outputs=(output_[0-9]*) backups=(backup_*)
-test "${#outputs[@]}" = 1
+if [[ $stage == z84 ]];then
+    test "${#outputs[@]}" = 2
+    test -s output_00002/COMPLETE
+    test ! -L output_00002
+    test -s output_00002/data_00002.h5
+    test ! -L output_00002/data_00002.h5
+else
+    test "${#outputs[@]}" = 1
+fi
 test "${#backups[@]}" = 0
 test -L output_00001/data_00001.h5
 unset LD_LIBRARY_PATH
 py=/home/kjhan/miniconda3/bin/python
 "$py" -sB audit.py "$arg" > summary.json
-"$py" -IsB units.py "$model" > checkpoint_units.json
+if [[ $stage == z84 ]];then
+    "$py" -IsB units.py "$model" 160 > checkpoint_units.json
+    "$py" -IsB stellar_check.py "$model" 160 > stellar.json
+    "$py" -IsB - "$budget" <<'PYTHON'
+import json,sys
+from pathlib import Path
+a,b = [json.loads(Path(p+".json").read_text()) for p in ("initial_stellar","stellar")]
+for key in ("shared_digest","primordial_digest","restart_policy","particles","sinks"):
+    assert a[key] == b[key]
+assert a["epoch"] < b["epoch"]
+assert sum(f.stat().st_size for d in (".","output_00002") for f in Path(d).iterdir()
+           if f.is_file() and not f.is_symlink()) < int(sys.argv[1])
+PYTHON
+    sha256sum rank_*.log output_00002/{COMPLETE,info_00002.txt,data_00002.h5} > full.sha256
+else
+    "$py" -IsB units.py "$model" > checkpoint_units.json
+fi
 "$py" -IsB -c 'from pathlib import Path; assert sum(f.stat().st_size for f in Path(".").iterdir() if f.is_file()) < 2**31'
 sha256sum --strict --status -c inputs.sha256
 (cd "$prior";sha256sum --strict --status -c full.sha256)
 sha256sum rank_*.log > logs.sha256
 sha256sum job.sbatch revision.txt *.sh AUDITED staged.sha256 effective.nml output_policy.txt inputs.sha256 timing.txt logs.sha256 *.json > artifacts.sha256
-echo "QPP_P3_RESUME_VERIFIED $model" > COMPLETE
+if [[ $stage == z84 ]];then sha256sum full.sha256 >> artifacts.sha256;fi
+echo "QPP_P3_${stage^^}_VERIFIED $model" > COMPLETE
