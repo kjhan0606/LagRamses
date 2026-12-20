@@ -1,0 +1,35 @@
+{
+  "before": {
+    "total": 2.3562389896362726e-11,
+    "kinetic": 2.3408210461857362e-11,
+    "internal": 1.5417943450536398e-13
+  },
+  "transported": {
+    "total": 2.2727607949089173e-11,
+    "kinetic": 2.2759344614734514e-11,
+    "internal": -3.1736665645340664e-14
+  },
+  "committed": {
+    "total": 2.3131783231814462e-11,
+    "kinetic": 2.31635198974598e-11,
+    "internal": -3.173666564533743e-14
+  },
+  "transport_change": {
+    "total": -8.347819472735526e-13,
+    "kinetic": -6.48865847122848e-13,
+    "internal": -1.8591610015070464e-13
+  },
+  "kick_change": {
+    "total": 4.0417528272528905e-13,
+    "kinetic": 4.041752827252858e-13,
+    "internal": 3.2311742677852644e-27
+  },
+  "deficit_in_total_energy_ulps": 9822022278945.0,
+  "deficit_over_incoming_internal": 0.2058424052932723,
+  "fraction_at_zero": [
+    0.8299713711134302,
+    0.8299713711134586
+  ],
+  "passive_internal": -2.9342831901745543e-14,
+  "scope": "One replayed leaf. Linear interpolation in conserved states cannot predict a stable timestep."
+}

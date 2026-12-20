@@ -38,7 +38,7 @@ if [[ $mode == compare ]];then
         local dir=$1
         grep -Fxq "$2" "$dir/job_id"
         grep -Fxq "$3" "$dir/revision.txt"
-        cmp "$dir/job.sbatch" <(show "$4")
+        cmp "$dir/job.sbatch" <(git -C "$repo" show "$3:provenance/tools/$4")
         sha256sum "$dir"/{job.sbatch,job_id,rank_0.log,revision.txt,effective.nml} >>inputs.sha256
     }
     check_log /gpfs/kjhan/RAR_QUMOND/runs/g434_qwork_CnHthPSQ 1794357 7bbf4588f078b7253cfc67562abbb87ff8fcd96f g434_qwork.sbatch

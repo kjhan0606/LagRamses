@@ -87,8 +87,8 @@ for key in "nstepmax=$nstep" "nrestart=$((10#$index))" noutput=1 aout=1.1 tout=1
     grep -Fxq "$key" <(sed 's/^[[:space:]]*//' effective.nml)
 done
 printf 'Group 434 diagnostic only, %s/effective.nml. nrestart=%d nstepmax=%d. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9; zero new dumps or backups. Linked prior only, historical dump 15605397360 bytes. Log budget %d bytes, free %d.\n' \
-    "$root" "$((10#$index))" "$nstep" "$budget" "$free" | tee output_policy.txt
-sha256sum job.sbatch revision.txt verify.py check.py effective.nml output_policy.txt \
+    "$root" "$((10#$index))" "$nstep" "$budget" "$free" | tee dump_policy.txt
+sha256sum job.sbatch revision.txt verify.py check.py effective.nml dump_policy.txt \
     "$probe/artifacts.sha256" failure.json job_id reference.json ramses_final3d "$receipt/artifacts.sha256" "$ref/inputs.sha256" \
     "$stage/artifacts.sha256" "$build/artifacts.sha256" "$prior"/{COMPLETE,data_$index.h5} > inputs.sha256
 cmp "$prior/COMPLETE" "$ref/$prior/COMPLETE"
