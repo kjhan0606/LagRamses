@@ -1227,3 +1227,62 @@ writes no new checkpoint or backup. The local intervention tests
 sensitivity to resolution with minmod. It does not test the original
 monotonized central slopes, establish convergence, or justify using
 a fixed patch for galaxy formation. The result is pending.
+
+## Vary resolution at the original HLLC slope
+
+The unmodified run used the monotonized central slope (MC). The
+earlier local refinement test uses minmod. We need both slopes on
+the locally refined mesh to separate a slope change from a change
+in resolution.
+
+Grammar 1795701 uses c0b91383 and the binary from 1795463.
+The effective input at
+`/gpfs/kjhan/RAR_QUMOND/runs/g434_q279_patchmc_Jl2GXHBx/effective.nml`
+has SHA-256 6ec50f76390b62db81666777779f7fe68ee378fd40174b0f221504bf490ed1b2.
+We compared the file with both earlier namelists. Relative to the
+original 1765640 only the restart number, stopping step and output
+schedule change. Relative to 1795469 only slope_type changes from
+1 to 2. Both local tests impose the same 125 flags after the first
+transport. The reference for that first MC transport is the
+[unrefined MC calculation](results/g434_cold_1794939/response.csv).
+The first regrid must add 875 leaves to the original 72,824,669.
+The final clock and total gas mass can be compared with minmod.
+There is no valid unrefined MC final state at step 280.
+
+The job requests 16 MPI ranks with 20 GiB each for six hours.
+The restart uses the existing 15.6 GB checkpoint at step 276.
+The four updates use a cap of 0.085, noutput = 1, aout = 1.1,
+tout = 10¹⁰⁰ and foutput = fbackup = 10⁹. We expect zero new
+dumps or backups and allow 4 GiB for logs. Available space at
+staging was 111 TiB. The calculation uses the original cooling,
+enrichment, stellar and AGN settings. Dust and radiation transport
+remain off. The imposed refinement is a local diagnostic and
+cannot serve as an adaptive rule for production.
+
+## Transport at the failing location with minmod
+
+[Grammar 1795710](results/g434_transported_1795710/cell.csv) measured
+the first four transport stages of the active HLLC/minmod replay
+1795339. The extraction checked all 16 ranks against the leaf counts
+in 1794932 and verified that the records were unchanged after
+analysis. Both the first transported internal energy and the initial
+state agree with the earlier independent measurements. The location
+is the same level-12 cell in all four updates. The temperature proxy
+uses the scale factor at the start of each update.
+
+| Update | Initial T/μ (K) | Internal energy after transport (code units) | K after / K before |
+| --- | ---: | ---: | ---: |
+| 276 | 3.466 | 5.792 × 10⁻¹³ | 0.815 |
+| 277 | 2.782 | 4.302 × 10⁻¹³ | 0.761 |
+| 278 | 2.088 | 2.820 × 10⁻¹³ | 0.672 |
+| 279 | 1.383 | 1.346 × 10⁻¹³ | 0.489 |
+
+The fixed cell reached the lowest internal energy density in the
+volume after each transport step. The subsequent gravity impulse
+changed the global minimum by less than 3 × 10⁻¹⁴ of its value.
+At step 279 the initial gas density was 0.238% higher than in the
+failed MC calculation. The initial T/μ values were 0.757 K with MC
+and 1.383 K with minmod. The drop in K = P/ρ^(5/3) at a fixed
+position can include advection. Minmod preserves positivity through
+these four transport stages but the minimum continues to fall. No
+claim of a successful 12-step continuation follows from this extract.
