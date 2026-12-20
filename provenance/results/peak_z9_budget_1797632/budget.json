@@ -1,0 +1,72 @@
+{
+  "intervals": 1400,
+  "failed_reference": {
+    "thermal_mismatches": 12,
+    "worst_thermal_relative": 2.8323017901393527e-08,
+    "minima_by_stage": [
+      7.735926247096948e-16,
+      -2.0768856544230076e-11,
+      6.287066362287516e-16,
+      6.287066362287516e-16,
+      6.287066362287516e-16,
+      6.287066362287516e-16,
+      6.287066362287516e-16
+    ],
+    "binary64": {
+      "maxima": [
+        1.5711043577226746e-12,
+        5.842028588860272e-17,
+        2.7982879025382455e-17,
+        5.655935450348502e-17,
+        2.9655252140638595e-19
+      ],
+      "failed_energy": 342,
+      "first_failed": 933,
+      "worst_step": 1397,
+      "worst_fraction": 3.603209518907296e-14,
+      "cumulative_absolute": 8.705112812016566e-18
+    }
+  },
+  "replay": {
+    "thermal_mismatches": 0,
+    "worst_thermal_relative": 1.6523523929648256e-08,
+    "minima_by_stage": [
+      7.73592624657996e-16,
+      -2.0768856523901286e-11,
+      6.287066358151613e-16,
+      6.287066358151613e-16,
+      6.287066358151613e-16,
+      6.287066355558421e-16,
+      6.287066353702291e-16
+    ],
+    "binary64": {
+      "maxima": [
+        1.5711043577226746e-12,
+        5.316651109369872e-17,
+        1.9317511150059154e-17,
+        5.464977166345941e-17,
+        2.8991853289371067e-19
+      ],
+      "failed_energy": 339,
+      "first_failed": 933,
+      "worst_step": 1388,
+      "worst_fraction": 3.2993766772747844e-14,
+      "cumulative_absolute": 8.850213862558517e-18
+    },
+    "wide": {
+      "maxima": [
+        3.042080779755642e-20,
+        1.353874298189185e-22,
+        7.956664116638236e-23,
+        1.6696431046242828e-22,
+        5.771376702632534e-25
+      ],
+      "failed_energy": 0,
+      "first_failed": null,
+      "worst_step": 1377,
+      "worst_fraction": 5.454113124920546e-20,
+      "cumulative_absolute": 1.5697807901566615e-23
+    }
+  },
+  "scope": "Transport and first kick only. No certification of the failed reference."
+}

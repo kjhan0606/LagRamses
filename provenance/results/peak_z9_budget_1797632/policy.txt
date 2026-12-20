@@ -1,0 +1,1 @@
+Read 1400 transport intervals from completed steps. No snapshots or backups. 1 GiB limit.
