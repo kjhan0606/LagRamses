@@ -962,3 +962,81 @@ prescriptions for this forecast. We recovered the previous
 J124433 three-ring contrast and its conditional accuracy for the
 original 754 draws. The analytic covariance for the full sample
 is not an empirical noise measurement at every location.
+
+### What is the most that combining the galaxies could achieve?
+
+We choose a single half-width per galaxy by rounding the largest
+required velocity up to the next channel. This includes both
+stellar priors, all draws, both force resolutions and both gravity
+models. We also examine a common ±360 km/s window. We scale the
+noise from the squared first-moment weights and the prescribed
+channel correlations. The calculations starting from ±200 and
+±300 km/s must agree. Neither prescription uses target velocities.
+
+For each galaxy, we whiten the difference between its paired
+dipoles and project out the two beam responses to a constant and
+a linear rise. Let dᵢ be the remaining length. Given the true
+pair, known rotation sense, equal odds, Gaussian noise and
+independent measurement errors across galaxies, the best classifier
+has accuracy Φ(√Σdᵢ² / 2). We give this classifier the nuisance
+draw even though an observer would have to infer it. As the draw
+has the same law under both gravity hypotheses, concealing it
+cannot improve the optimal expected accuracy. Concavity in Σdᵢ²
+and Jensen's inequality give the upper bound Φ(√ΣE[dᵢ²] / 2).
+
+This statement allows arbitrary dependence among the galaxy
+parameters for the specified empirical marginal distributions.
+In particular, it requires no factorization of distances within
+a group. It assumes equal prior weights for the two model classes
+and independent fields for the measurement noise. We condition
+on the common valid draws within each galaxy. The bound does
+not apply to the full spectra, alternative compression schemes,
+different populations or the real survey without these assumptions.
+
+The first submission 1796206 stopped before analysis because the
+specified revision lacked the parent manifest. [Grammar 1796219](results/rar_p2_comb_1796219/joint.csv)
+used the revision containing that manifest and checked the result
+against the original projections before combining the targets.
+There are 25 annular dipoles, of which 11 combinations survive
+removing two smooth terms separately for each galaxy.
+
+| Stellar assumption | Noise prescription | Individual windows | Common ±360 km/s | Largest contribution with individual windows |
+|---|---|---:|---:|---|
+| Constant SFR | Independent channels | 55.76% | 53.78% | J130235 (24.0%) |
+| Constant SFR | Hanning correlations | 53.95% | 52.64% | J124350 (24.3%) |
+| Formed mass | Independent channels | 55.28% | 53.87% | J104016 (31.6%) |
+| Formed mass | Hanning correlations | 53.75% | 52.77% | J104016 (31.2%) |
+
+The spatial covariance also changes with the spectral prescription.
+[Contributions](results/rar_p2_comb_1796219/contributions.csv)
+refer to the fraction of the sum of mean squared separations. With
+individual windows the change in the upper bound between the two
+meshes was at most 0.41 percentage points. Removing the pilot J124433
+changes it by less than 0.02 percentage points. Keeping one galaxy
+per group by dropping J103523 gives 53.47–55.53%. Dropping any
+galaxy with an invalid draw for the respective prior leaves six or
+five objects and gives 53.30–55.26%. Two centrals alone give
+51.96–52.81%.
+
+Under a uniform rescaling of the assumed noise, the rms amplitude
+would have to fall by a factor of at least 5.8–8.9, depending on the
+scenario, even to raise the bound to 80%. This is a necessary
+condition for these dipoles and windows. It gives no guarantee of
+such accuracy and makes no prediction of observing time. No single
+target dominates in every scenario. These results motivate using
+the spectral line shapes and independently resolved structure before
+interpreting a preference from the overall normalization.
+
+The [earlier single-object spectral calculation](results/rar_p2_dr2h_power_1779685/)
+for J130235 used six projections per annulus and removed a quadratic
+in intrinsic speed. Its estimated sample sizes assume independent
+copies of that geometry. Neither its statistic nor its parent
+population is the one considered here.
+
+![Forecast for seven WALLABY galaxies](results/rar_p2_combfig_1796232/seven.png)
+
+The [figure](results/rar_p2_combfig_1796232/seven.pdf) uses the
+individual spectral windows. For each galaxy it shows mean accuracy
+with the correct pair supplied. The last row gives the combined
+upper bound. The endpoints are the two noise prescriptions, not
+confidence intervals.
