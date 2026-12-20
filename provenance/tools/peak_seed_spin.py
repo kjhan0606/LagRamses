@@ -9,6 +9,9 @@ import numpy as np
 from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from ramses_snapshot_units import physical_units, M_PER_KPC
 
+# The cuRamses patch uses the same rounded Mpc for length and time.
+# Initial GRAFIC lengths are in comoving Mpc. Velocities are already km/s.
+RUN_MPC_CM = 3.08e24
 CASES = ("q", "n", "qs", "ns", "l")
 
 
@@ -38,7 +41,7 @@ def initial(case, centre):
     assert data[0].min() > -1
     np.testing.assert_allclose([h[7], h[8], h[10]], [.01, .315 if case == "l" else .0493017, 67.36],
                                rtol=1e-6)
-    return (1 + data[0], np.stack(data[1:], axis=-1)), (h[7], h[3] * h[7] * 1000)
+    return (1 + data[0], np.stack(data[1:], axis=-1)), (h[7], h[3] * h[7] * RUN_MPC_CM / (100 * M_PER_KPC))
 
 
 def endpoint(case, centre):
@@ -52,6 +55,10 @@ def endpoint(case, centre):
             assert attrs["qumond_source_generation"].item() == 8
         epoch, box, h0, om = [attrs[k].item() for k in ("aexp", "boxlen_ini", "h0", "omega_m")]
         units = physical_units(path, epoch, box, h0, om)
+        np.testing.assert_allclose(units.box_kpc * 100 * M_PER_KPC,
+                                   epoch * box * RUN_MPC_CM / (h0 / 100), rtol=1e-12, atol=0)
+        np.testing.assert_allclose(units.time_seconds, epoch**2 * RUN_MPC_CM / (h0 * 1e5),
+                                   rtol=1e-12, atol=0)
         g, u = h["amr/level_14"], h["hydro/level_14"]
         parents = grid_parent_coordinates(np.column_stack([g[f"xg_{j}"][:] for j in (1, 2, 3)]), 14)
         for start in range(0, len(parents), 65536):
@@ -169,7 +176,7 @@ def main():
     controls()
     centre = np.asarray(json.loads(Path("target.json").read_text())["shifted_box"])*16384
     np.testing.assert_array_equal(centre, [8224]*3)
-    out = dict(centre_edge=centre.tolist(), units="kpc km/s")
+    out = dict(run_mpc_cm=RUN_MPC_CM, centre_edge=centre.tolist(), units="kpc km/s")
     print("epoch window R_cells contrast |mass| |volume| |mass-volume| |curl2| |curl4|")
     for name, reader in (("initial", initial), ("endpoint", endpoint)):
         states, geometry = {}, {}
