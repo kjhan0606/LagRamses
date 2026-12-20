@@ -1558,3 +1558,24 @@ the minmod regrid should be 2,254 leaves. Later counts may change.
 All eight updates must pass the checks on gravity, thermal energy,
 time, mesh inventory and sources. Even a pass would test only short
 term stability, not convergence, galaxy formation or the RAR.
+
+## Fixed refinement with the original MC slopes
+
+Grammar 1795701 completed the four transport steps. Its original
+postprocessor failed the obsolete equality between the level-13
+transport and cooling counts at 276. [Audit 1796072](results/g434_patch_audit_1796072/)
+reproduced the assertion and passed the staggered inventory checks.
+It rejected the deliberate transfer of one update from level 12
+to level 13. We used the original logs throughout.
+
+At 276 the target had internal energy density 5.34452e-13 after
+transport. After refinement the eight children averaged 5.74712e-13,
+6.14224e-13 and 6.52718e-13 for steps 277 through 279. Their minimum
+at 279 was 5.33682e-13. The refined MC run crossed the failed
+interval and reached step 280 at the same time and reported gas mass
+(1.00000002426081) as refined minmod. The final inventories differ
+by 77 leaves (72,851,899 and 72,851,822). The value 952 in patch.json
+compares MC to *unrefined* minmod. The two refined runs agree on
+positivity here but give different thermal energies. The fixed cube
+used the known failure location and only three updates used its
+children. This cannot validate longer evolution or adaptive selection.
