@@ -25,7 +25,7 @@ for v in basis[:,2:].T:
     np.testing.assert_allclose(W@u,0.,atol=1.e-12)
     directions.append(u)
 assert np.linalg.matrix_rank(directions)==6
-assert np.all(abs(directions)/err<1.000001)
+assert np.all(np.abs(directions)/err<1.000001)
 profiles, results = [], []
 # Scan on a 125 pc mesh. Use the same profiles for each thickness.
 dx=1/512
