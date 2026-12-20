@@ -13,20 +13,27 @@ assert 'HDF5: streaming restore with saved Hilbert ownership' in log
 for label in ('AMR','hydro','poisson'):
     assert f'HDF5 {label} restore done.' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
-assert sys.argv[1:] in ([], ['continue'], ['--native-cloud'], ['continue','--native-cloud'],
+leg = sys.argv[1:2]==["z49-leg"]
+if leg:
+    from peak_z49_leg import schedule, check_clock
+    site,origin,endpoint = sys.argv[2:]
+    assert site in ("l_PP","q_PP")
+assert leg or sys.argv[1:] in ([], ['continue'], ['--native-cloud'], ['continue','--native-cloud'],
                        ['z49'], ['z49','--native-cloud'], ['continue','--newtonian'], ['--native-p3'], ['continue','--native-p3'])
 newton = '--newtonian' in sys.argv[1:]
-z49 = 'z49' in sys.argv[1:]
+z49 = leg or 'z49' in sys.argv[1:]
 continuation = z49 or 'continue' in sys.argv[1:]
 deep = '--native-p3' in sys.argv[1:]
-native = deep or '--native-cloud' in sys.argv[1:]
+native = (leg and site=="q_PP") or deep or '--native-cloud' in sys.argv[1:]
 birth = 22 if deep else 14
 width = 2.**(1-birth)
 if deep:
     assert 'STELLAR_SOURCE_RESTART_IDENTITY_PASS' in log
     assert re.search(r'RAR_EARLY_GAS_REFINE up to level\s+22\b',log)
 mode = 127 if native else 63
-if z49:
+if leg:
+    start,stop,number = schedule(site,int(origin),int(endpoint))
+elif z49:
     start,stop,number = 320,621,4
 elif continuation:
     start,stop,number = 160,320,2 if newton else 3
@@ -147,7 +154,9 @@ if continuation:
         np.testing.assert_allclose(old_inv[[3,7,20,21]],inv[0,[3,7,20,21]],rtol=1e-8,atol=0)
         clock_table=json.loads(Path('clock.json').read_text())['scale_factors'] if z49 else None
         expected=float(clock_table[str(stop)]) if z49 else .01387312356273937
-        if z49:
+        if leg:
+            check_clock(start,stop,inv[:,1],dict(scale_factors=clock_table))
+        elif z49:
             for k in (480,619,620,621):
                 np.testing.assert_allclose(inv[k-start-1,1],clock_table[str(k)],rtol=1.e-11,atol=0)
             assert inv[-3,1] < .02 <= inv[-2,1]
