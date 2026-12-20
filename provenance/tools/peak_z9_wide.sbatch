@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH --partition=normal
 #SBATCH --ntasks=16
-#SBATCH --job-name=rar-z9-kick-gate
+#SBATCH --job-name=rar-z9-q-replay
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=16G
-#SBATCH --time=00:30:00
+#SBATCH --time=18:00:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_z9_wide_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_z9_wide_%j.err

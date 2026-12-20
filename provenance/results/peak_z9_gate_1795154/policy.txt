@@ -1,0 +1,2 @@
+Two updates, noutput=1 aout=1.1 (unreachable), no snapshots or backups, 2 GiB budget.
+/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_o6vz4oQS/effective.nml tout=1e100 foutput=fbackup=1e9, free bytes 130817791623168

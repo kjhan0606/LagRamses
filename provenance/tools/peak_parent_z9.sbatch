@@ -44,6 +44,16 @@ else
     qid=$3
     [[ $qid =~ ^[0-9]+$ ]]
     parent=$base/runs/peak_parent_z9_$qid
+    if [[ ${4:-} == wide ]];then
+        parent=/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_82MvtRxJ
+        (cd "$parent"
+         grep -Fxq "$qid" jobid.txt
+         grep -Fxq "$rev" revision.txt
+         cmp job.sbatch <(git -C "$repo" show "$rev:provenance/tools/peak_z9_wide.sbatch")
+         sha256sum --strict --status -c artifacts.sha256 logs.sha256)
+    else
+        test "$#" = 3
+    fi
     (cd "$parent";grep -Fxq 'PARENT_Z9_VERIFIED q' COMPLETE
      grep -Fxq "$rev" revision.txt;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     /home/kjhan/miniconda3/bin/python -IsB - "$parent" "$target" <<'PY'
