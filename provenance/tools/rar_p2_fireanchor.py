@@ -3,7 +3,10 @@ import json
 import sys
 import numpy as np
 sys.path.insert(0, ".")
-from halo import GRIDS, HOSTS, SI, cover, limits, linear_check, read, write
+from halo import GRIDS, cover, limits, linear_check, read, write
+
+HOSTS = sorted({t['host'] for t in read('radii')})
+assert len(HOSTS) == 8 and 'm11c' in HOSTS
 
 G = 4.30091727003628e-6
 
@@ -65,6 +68,7 @@ for h in HOSTS:
         vals = [solve(np.array(rings), f[:, :, 0], target, gm, w, int(t["decreasing"])) for w in (0., .15, .30)]
         assert max(np.diff(vals+[base])) < 1.e-6
         constraints.append(dict(**t, mass=gm/G, exact=vals[0], dex15=vals[1], dex30=vals[2]))
+assert len(constraints) == sum(t['mesh'] in ('range', 'fine') for t in read('bounds'))
 write("constraints", constraints)
 
 # In every view the regularity cut was fixed before comparing the models.
