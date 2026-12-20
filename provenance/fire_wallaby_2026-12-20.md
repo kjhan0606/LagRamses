@@ -364,3 +364,67 @@ match or mismatch in fractional speed alone is insufficient. The
 estimated gain from the inner annulus depends on the halo and is
 much smaller in this experiment than the change in the fraction
 of draws inside the earlier 5% tolerance.
+
+## Noise estimates from other WALLABY fields
+
+[Grammar 1795532](results/rar_fire_sky_1795532/placements.csv)
+registered placements from two-dimensional channel counts in the
+NGC 4636 TR1 release. The same optical centre, brightness weights and
+331 pixels reproduce the two analytic covariance matrices above.
+We excluded the target lists and required at least 0.25 degrees from
+their registered positions in this release. Nine of 69 cutouts fit
+the aperture at least two beam widths from any selected emission
+pixel without a rotation. Six have catalogue quality flag zero.
+We used all six. We never requested the J124433 spectral cube.
+
+[Grammar 1795536](results/rar_fire_off_1795536/fields.csv) fetched
+the six public control cubes from CADC, checked the grid against the
+channel count image and extracted only pixels outside those margins.
+The table lists the URLs and hashes. We used the most distant aperture
+and added disjoint copies in row order, giving 20 placements. The
+off-source rms ranges from 0.977 to 1.028 times the control catalogue
+rms. We divided each field by its own catalogue noise and applied the
+corrected J124433 rms once. We used equal weights per field. Adjacent
+placements and overlapping spectral windows are not independent.
+
+We estimated the covariance between the three weighted dipoles at
+each channel separation. Each term contributes the estimated matrix
+times the inner product of the overlapping velocity weights. Positive
+lags also contribute the transpose. A constant spectral baseline
+cancels exactly in the symmetric first moment. Truncating the sum over
+lags can break that cancellation. For the outer annulus the uncentred
+estimate rises from 9.52 to 16.30 km/s as the maximum lag increases
+from 2 to 12 channels.
+
+[Grammar 1795544](results/rar_fire_blank_1795544/summary.json)
+reproduced the control hashes and lag matrices. We subtracted the mean
+of each dipole across its channels before estimating lags. We verified
+on every available window that this leaves the direct first moment
+unchanged. The corresponding outer rms estimates are 6.05 and
+6.41 km/s. Subtracting a sample mean can itself bias the estimated
+correlation. We checked both methods against the direct moments below,
+using the same fields within each row. The entries are rms in km/s
+in order of increasing radius.
+
+| Channels | Fields | Direct | Centred, through lag 2 |
+| --- | ---: | --- | --- |
+| 51 | 6 | 1.68, 1.88, 2.24 | 1.59, 1.69, 2.10 |
+| 73 | 6 | 2.33, 3.16, 3.45 | 2.72, 2.89, 3.61 |
+| 103 | 3 | 3.46, 6.17, 5.09 | 4.41, 4.62, 5.30 |
+
+The [forecast](results/rar_fire_blank_1795544/sensitivity.csv) uses
+the constant SFR prior, Gaussian noise and the same held-out mock
+signals. It reproduces both analytic comparisons. For QUMOND versus
+NFW the six-field centred estimate through lag 2 gives 81.0% correct
+forced decisions with three annuli and 77.2% without the inner one.
+The three-annulus rates are 81.4% through lag 4, 81.5% through lag 12,
+75.0% without centring at lag 2 and 83.7% with the three-field direct
+matrix. With the centred lag-2 matrix, only 32.3% of QUMOND inputs
+and 27.5% of NFW inputs yield ten-to-one or stronger evidence in the
+correct direction. The wrong label reaches that threshold in 1.0%
+of each set. Noise in the actual target region may differ. None of
+these point estimates is an observational model preference.
+
+The archive named `observed.npz` in 1795544 contains only the
+off-source control dipoles, synthetic model pairs and draw indices.
+No target velocity information enters the file.
