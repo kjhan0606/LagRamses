@@ -1,0 +1,1 @@
+Independent LCDM inventory accumulation. Build only. No simulation or output dumps. Budget 2 GiB.
