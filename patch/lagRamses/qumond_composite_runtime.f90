@@ -23,8 +23,10 @@ module qumond_composite_runtime
   public :: qumond_stellar_endpoint,qumond_regrid_endpoint
   real(dp),allocatable :: saved_phi(:),saved_force(:,:),saved_rho(:)
   real(dp),allocatable :: saved_gas(:)
-  ! Optional initial guess only. This leaf-ordered difference is never checkpointed.
-  real(dp),allocatable :: regrid_guess(:,:)
+  ! Solver scratch only. Neither array may enter the physical time history.
+  ! Cell-indexed guesses during remapping, then one leaf-ordered increment.
+  real(dp),allocatable :: regrid_guess(:,:),remapped_delta(:,:)
+  real(dp) :: remap_time=0d0,remap_dt=0d0
   real(dp),allocatable :: earlier_delta(:,:)
   real(dp) :: delta_end(2)=0d0,delta_dt(2)=0d0
   public :: qumond_guess_difference
@@ -202,6 +204,7 @@ contains
 
   subroutine build_runtime_mesh()
     integer::ierr
+    if(allocated(remapped_delta))deallocate(remapped_delta)
     if(allocated(earlier_delta))deallocate(earlier_delta)
     delta_dt=0d0
     if(qh_mpi)then
@@ -218,7 +221,7 @@ contains
     logical,optional,intent(in)::regridded
     real(dp),allocatable :: density(:),pn(:),pq(:),phantom(:),gradient(:,:),draft_n(:)
     real(dp)::xx(nvector,3),dd(nvector),fourpi,a0,external(3),residual(2),balance,mean_phi,force_square
-    real(dp)::guess_ratio(2),previous_interval
+    real(dp)::guess_ratio(2),previous_interval,remap_ratio
     integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit,guess_status,sample_stride
     integer(i8b)::leaves
     character(len=8)::export_env,guess_env
@@ -323,10 +326,33 @@ contains
        endif
        if(myid==1)write(*,'(A,I0,3(1X,ES24.16E3))') 'RAR_QUMOND_SECANT_GUESS_V1 ',nstep_coarse,t,guess_ratio
     endif
+    ! Rebuilding a mesh resets both published times to the common endpoint.
+    ! Try the old time difference only once, on the next distinct solve.
+    ! A same-time change to the physical sources invalidates this predictor.
+    if(allocated(remapped_delta))then
+       if(guess_env/='0'.and.qh_evolve.and..not.same_time_refresh.and.t>remap_time.and. &
+            t-remap_time<=2d0*remap_dt.and.all(guess_ratio==0d0).and. &
+            all(qh_valid(:,levelmin:nlevelmax)).and.all(qh_time(:,levelmin:nlevelmax)==remap_time).and. &
+            all(qh_old_time(:,levelmin:nlevelmax)==remap_time))then
+          if(size(remapped_delta,1)/=mesh%n)call fail('stale regrid increment')
+          remap_ratio=(t-remap_time)/remap_dt
+          pn=pn+remap_ratio*remapped_delta(:,1)
+          pq=pq+remap_ratio*remapped_delta(:,2)
+          if(.not.all(ieee_is_finite(pn)).or..not.all(ieee_is_finite(pq)))call fail('nonfinite regrid secant')
+          if(myid==1)write(*,'(A,I0,3(1X,ES24.16E3))') 'RAR_QUMOND_REGRID_SECANT_V1 ', &
+               nstep_coarse,t,remap_time,remap_ratio
+       endif
+       deallocate(remapped_delta)
+    endif
     if(allocated(regrid_guess))then
        if(.not.present(regridded))call fail('unexpected regrid guess')
        if(.not.regridded.or.any(qh_valid(:,levelmin:nlevelmax)))call fail('regrid guess outside fresh mesh')
        pn=regrid_guess(mesh%cell,1);pq=regrid_guess(mesh%cell,2)
+       if(size(regrid_guess,2)==4)then
+          if(guess_env=='0')call fail('regrid secant requires a secant predictor')
+          allocate(remapped_delta(mesh%n,2))
+          remapped_delta=regrid_guess(mesh%cell,3:4)
+       endif
        deallocate(regrid_guess)
        if(.not.all(ieee_is_finite(pn)).or..not.all(ieee_is_finite(pq)))call fail('nonfinite regrid guess')
        have_q_guess=.true.
@@ -716,9 +742,9 @@ contains
   ! Copy only spatially identical octs (including previously restricted
   ! parents). Prolong other octs from the new, synchronized parent level.
   subroutine prepare_regrid_guess()
-    integer :: lev,j,grid,k,d,cell,parent,lo,hi
-    real(dp) :: slope(2,ndim),selected
-    logical :: enabled,matched
+    integer :: lev,j,grid,k,d,cell,parent,lo,hi,cols
+    real(dp) :: slope(4,ndim),selected
+    logical :: enabled,matched,carry
     enabled=qumond_pic_switch('RAR_QUMOND_REGRID_GUESS')
     selected=composite_global_sum(partition,merge(1d0,0d0,enabled))
     if(selected==0d0)return
@@ -726,7 +752,18 @@ contains
     if(allocated(regrid_guess))call fail('unused regrid guess')
     if(.not.all(qh_valid(:,levelmin:nlevelmax)).or.any(qh_time(:,levelmin:nlevelmax)/=t)) &
          call fail('regrid guess requires current potentials')
-    allocate(regrid_guess(size(phi),2))
+    cols=2
+    carry=qumond_pic_switch('RAR_QUMOND_REGRID_SECANT')
+    selected=composite_global_sum(partition,merge(1d0,0d0,carry))
+    if(selected/=0d0.and.selected/=real(ncpu,dp))call fail('inconsistent regrid secant across ranks')
+    if(carry)then
+       remap_time=t
+       remap_dt=t-qh_old_time(1,levelmin)
+       carry=remap_dt>0d0.and.all(qh_old_time(:,levelmin:nlevelmax)==qh_old_time(1,levelmin))
+       selected=composite_global_sum(partition,merge(1d0,0d0,carry))
+       if(selected==real(ncpu,dp))cols=4
+    endif
+    allocate(regrid_guess(size(phi),cols))
     regrid_guess=0d0
     do lev=levelmin,nlevelmax
        if(numbtot(1,lev)==0)exit
@@ -738,7 +775,8 @@ contains
           if(matched)then
              do k=1,twotondim
                 cell=ICELL_OF(grid,k)
-                regrid_guess(cell,:)=qh_current(cell,:)
+                regrid_guess(cell,1:2)=qh_current(cell,:)
+                if(cols==4)regrid_guess(cell,3:4)=qh_current(cell,:)-qh_previous(cell,:)
              enddo
           else if(lev>levelmin)then
              parent=father(grid)
@@ -748,19 +786,19 @@ contains
                 lo=nbor(grid,2*d-1);hi=nbor(grid,2*d)
                 if(min(lo,hi)<=0.or.max(lo,hi)>size(phi))cycle
                 ! A child centre lies one quarter parent width off centre.
-                slope(:,d)=0.125d0*(regrid_guess(hi,:)-regrid_guess(lo,:))
+                slope(1:cols,d)=0.125d0*(regrid_guess(hi,:)-regrid_guess(lo,:))
              enddo
              do k=1,twotondim
                 cell=ICELL_OF(grid,k)
                 regrid_guess(cell,:)=regrid_guess(parent,:)
                 do d=1,ndim
-                   regrid_guess(cell,:)=regrid_guess(cell,:)+merge(1d0,-1d0,btest(k-1,d-1))*slope(:,d)
+                   regrid_guess(cell,:)=regrid_guess(cell,:)+merge(1d0,-1d0,btest(k-1,d-1))*slope(1:cols,d)
                 enddo
              enddo
           endif
        enddo
        if(qh_mpi.and.lev<nlevelmax)then
-          do k=1,2
+          do k=1,cols
              call make_virtual_fine_dp(regrid_guess(1,k),lev)
           enddo
        endif
