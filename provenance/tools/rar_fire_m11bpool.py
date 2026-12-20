@@ -10,7 +10,10 @@ sys.path.insert(0, ".")
 import transfer as tr
 from transfer import obs, write
 
+cells = len(sys.argv)>2 and sys.argv[2]=="cells"
 models = ("gas", "total", "Q", "null55", "null40", "null70", "empirical", "simple")
+if cells:
+    models += ("total_cell", "Q_cell", "vector_cell", "radial_cell")
 methods = ("chosen", "original", "combined")
 rows = [t for t in obs.read("intrinsic") if t["host"] == "m11b" and float(t["step"]) == .125
         and float(t["last"]) == 14.75 and int(t["stable"])]
@@ -108,7 +111,7 @@ def sample(key):
     bi, ai = key
     beam, angle = bi+1, 45*ai
     blur, norm, _ = obs.kernel(beam)
-    flux, ims = project(angle, beam, blur)
+    flux, ims = (cell_maps[angle,beam] if cells else project(angle, beam, blur))
     out = np.full((2,128,3,len(models),2), np.nan)
     counts = np.zeros((2,128), int)
     rng = np.random.default_rng(401900+angle+1000*beam)
@@ -117,7 +120,9 @@ def sample(key):
         for k, snr in enumerate((30,100)):
             eps = flux.max()/snr
             light = flux+eps*z
-            geom = geometry[bi,ai,k,j]
+            geom = obs.inclination(light, beam/2.354820045) if cells else geometry[bi,ai,k,j]
+            if geom is None or not 20 <= geom[0] <= 80:
+                continue
             if not np.isfinite(geom).all():
                 continue
             result = measure(light, t, ims, geom, blur, norm, eps, j == 0)
@@ -130,6 +135,10 @@ def sample(key):
 def quantile(mu, p):
     return brentq(lambda x: ndtr(x-mu).mean()-p, mu.min()-10, mu.max()+10)
 
+
+if cells:
+    from cellfields import make_maps
+    cell_maps = make_maps(extra)
 
 with ThreadPoolExecutor(max_workers=4) as pool:
     items = list(pool.map(sample, np.ndindex(2, 8)))
@@ -149,7 +158,7 @@ for bi, k in np.ndindex(2,2):
                         **dict(zip(methods,valid.sum(axis=(0,1))))))
     for j, method in enumerate(methods):
         group = data[:,:,j]
-        for null in ("null55", "empirical", "simple"):
+        for null in (("null55", "empirical", "simple", "vector_cell", "radial_cell") if cells else ("null55", "empirical", "simple")):
             for subset in ("own","common"):
                 use = common if subset == "common" else valid[:,:,j]
                 meta = dict(beam=beam,snr=snr,method=method,null=null,subset=subset)
@@ -171,11 +180,14 @@ for bi, k in np.ndindex(2,2):
                     row = dict(**meta,model=name,n=n,
                                **{key:sum(t[key]*t["n"] for t in rows)/n for key in ("rise","fall")},
                                **{key:sum(t[key] for t in rows) for key in ("rises","falls")})
-                    if method=="chosen" and null=="null55" and subset=="own" and name in models[:6]:
+                    if not cells and method=="chosen" and null=="null55" and subset=="own" and name in models[:6]:
                         for key in ("n","rise","fall","rises","falls"):
                             np.testing.assert_allclose(row[key],float(old[beam,snr,name][key]),rtol=0,atol=1.e-9)
                     summary.append(row)
 write("support_joint", support)
 write("angles", angles)
 write("summary", summary)
+if cells:
+    from cellfields import figure
+    figure(summary)
 print("JOINT_VERIFIED")
