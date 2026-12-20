@@ -1,0 +1,121 @@
+{
+  "levels": [
+    {
+      "level": 8,
+      "marked": 4446,
+      "shape": [
+        256,
+        256,
+        256
+      ],
+      "min_density_ratio": 0.6817934513092041
+    },
+    {
+      "level": 9,
+      "marked": 31795,
+      "shape": [
+        68,
+        76,
+        72
+      ],
+      "min_density_ratio": 0.6996729671955109
+    },
+    {
+      "level": 10,
+      "marked": 239498,
+      "shape": [
+        104,
+        118,
+        112
+      ],
+      "min_density_ratio": 0.618755429983139
+    },
+    {
+      "level": 11,
+      "marked": 1857879,
+      "shape": [
+        172,
+        202,
+        192
+      ],
+      "min_density_ratio": 0.5702552497386932
+    },
+    {
+      "level": 12,
+      "marked": 14863032,
+      "shape": [
+        308,
+        372,
+        350
+      ],
+      "min_density_ratio": 0.5150571167469025
+    }
+  ],
+  "trace": {
+    "deltab": {
+      "n": 4050944,
+      "relative_rms": 0.04732623702274628,
+      "correlation": 0.9988583012735514,
+      "max_abs": 0.019807511940598488
+    },
+    "poscx": {
+      "n": 4050944,
+      "relative_rms": 0.00921703667467098,
+      "correlation": 0.9998591619553104,
+      "max_abs": 0.00047030486166477203
+    },
+    "poscy": {
+      "n": 4050944,
+      "relative_rms": 0.007717705830095618,
+      "correlation": 0.9999266656442486,
+      "max_abs": 0.0004014689475297928
+    },
+    "poscz": {
+      "n": 4050944,
+      "relative_rms": 0.002855732148217677,
+      "correlation": 0.9999141981542187,
+      "max_abs": 0.0003949664533138275
+    },
+    "velcx": {
+      "n": 4050944,
+      "relative_rms": 0.009217419747444548,
+      "correlation": 0.9998591783911003,
+      "max_abs": 0.24836397171020508
+    },
+    "velcy": {
+      "n": 4050944,
+      "relative_rms": 0.007711243468654557,
+      "correlation": 0.999926661538655,
+      "max_abs": 0.21404361724853516
+    },
+    "velcz": {
+      "n": 4050944,
+      "relative_rms": 0.0028591059958737023,
+      "correlation": 0.9999141725049704,
+      "max_abs": 0.21127700805664062
+    },
+    "velbx": {
+      "n": 4050944,
+      "relative_rms": 0.009186926766194248,
+      "correlation": 0.9998599964889812,
+      "max_abs": 0.23796892166137695
+    },
+    "velby": {
+      "n": 4050944,
+      "relative_rms": 0.00768205977708808,
+      "correlation": 0.9999270649934482,
+      "max_abs": 0.2032175064086914
+    },
+    "velbz": {
+      "n": 4050944,
+      "relative_rms": 0.0028434846486937795,
+      "correlation": 0.9999146152738488,
+      "max_abs": 0.1998729705810547
+    }
+  },
+  "children": 4050944,
+  "incomplete": 0,
+  "below_four": 8,
+  "minimum_layers": 3,
+  "scope": "IC coverage and response only, no evolved particle count."
+}

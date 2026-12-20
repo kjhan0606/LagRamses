@@ -85,3 +85,77 @@ at level 13 in the same box. For level 13 the separate
 tables extend beyond that limit. The latter encodes a GR baryon
 transfer for a diagnostic background. This noise check supplies no
 relativistic MOND transfer function.
+
+## Response of matter in the two-fluid initial conditions
+
+[Generation](results/g973_tf9_1794390/) took 12 min 3 s on Grammar.
+The metadata preserve the exact configuration, logs and file hashes.
+The full grids remain on Grammar. The initial power spectrum table
+and all five GRAFIC refinement masks match the original run byte for
+byte. The [comparison](results/g973_phase_1794397/fields.json) uses
+the same 4,050,944 Lagrangian sites in each run. Relative rms here
+uses the original zoom field as the denominator, separately for each
+Cartesian component.
+
+| Field | x | y | z |
+|---|---:|---:|---:|
+| CDM displacement | 0.922% | 0.772% | 0.286% |
+| CDM velocity | 0.922% | 0.771% | 0.286% |
+| Baryon velocity | 0.919% | 0.768% | 0.284% |
+
+The relative rms change of the baryon density contrast was 4.733%.
+The denominator is the rms of δb. The
+minimum gas density on the new level-12 rectangle was 0.515 times
+the cosmic mean. All traced particles had complete stencils after
+displacement. The count with fewer than four extra layers was again
+eight. The comparison changes both the realization of the inherited
+modes and the mesh for convolution. It cannot isolate their individual
+contributions to the gas response.
+
+[Grammar 1794420](results/g973_flow_1794420/flow.json) reproduced
+the original signed cross spectra. [Grammar 1794422](results/g973_flow_1794422/flow.json)
+compared linear density and negative velocity divergence with the
+one-fluid parent. We used minus the divergence of the CDM displacement
+as the linear CDM density contrast. In the zoom we combined the two
+species by cosmic mass fraction. We corrected for the domain shift
+and the cell-centre offset between the 256³ and 512³ meshes.
+The comparison includes seven shells from 1 to less than 64 box
+fundamentals. The least correlated shell spans 48 to 64 fundamentals.
+With the periodic transfer mesh the density correlation there was
+0.999863 and the flow correlation was 0.999825. The original values
+agree to five decimal places. A one-cell offset on the coarser grid
+gave about 0.716 in both cases. This large-scale agreement does not
+constrain the local difference in the level-12 gas field.
+
+For the next zoom from the 512³ catalogue, use a full periodic level 9
+for density convolution and check the registered field again. A paired
+QUMOND calculation still needs its own transfer, normalization and
+confirmation of matching noise and masks. The present experiment
+neither measures the redshift-zero RAR nor establishes a common
+nonlinear descendant.
+
+## Initial mass and evolved force resolution
+
+[Grammar 1794435](results/dwarf_plan_1794435/plan.json) recovered the
+observed radial intervals where available in the coarse sample. The
+forecast for 973 is 4.964 GiB of noise and 2.919 GiB of GRAFIC data.
+The noise estimate agrees with the measured file sizes. The same
+calculation predicts 293.1 GiB in total for the elongated region of
+1059. Both regions have over two million mass equivalents at level 12.
+They have different costs and neither count measures the final
+particle population.
+
+| Galaxy | Smallest sampled radial interval (kpc) | AMR level for 2 cells | For 4 cells | For 8 cells |
+|---|---:|---:|---:|---:|
+| DDO 47 | 0.378 | 18 | 19 | 20 |
+| DDO 52 | 1.798 | 16 | 17 | 18 |
+| DDO 133 | 0.187 | 19 | 20 | 21 |
+| DDO 154 | 0.588 | 17 | 18 | 19 |
+
+These levels use a 25 h⁻¹ Mpc box at z = 0. The sampling ratios
+are examples, not resolution requirements. Gas beams can correlate
+neighbouring measurements. An AMR ceiling alone does not determine
+the local cell width. Test the actual acceleration across these radii
+at multiple resolutions, with final membership and contamination
+measurements. Job 1794441 follows screen 1779023 and reports the same
+geometry and cost for the fine parent without changing any mass rank.

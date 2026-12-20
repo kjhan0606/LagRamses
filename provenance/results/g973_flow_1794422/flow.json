@@ -1,0 +1,626 @@
+{
+  "original": {
+    "zero": {
+      "cells": 16777216,
+      "mean_delta": -7.879737782949016e-14,
+      "half_step_bound": 2.0686249363163703e-09,
+      "tolerance": 2.06962493631637e-09,
+      "consistent_with_zero": true
+    },
+    "shells": [
+      {
+        "n": 26,
+        "limits": [
+          1,
+          2
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9979722774568515,
+            "correlation": 0.9999959590500591,
+            "power_ratio": 0.9959567157786151,
+            "relative_rms": 0.0034872431679620034
+          },
+          "gas_velocity": {
+            "gain": 0.9984647511142345,
+            "correlation": 0.9999980144657852,
+            "power_ratio": 0.9969358181140338,
+            "relative_rms": 0.0025131425675526562
+          },
+          "cdm_velocity": {
+            "gain": 0.9984354556170939,
+            "correlation": 0.9999967059161244,
+            "power_ratio": 0.9968799266346812,
+            "relative_rms": 0.0030025656517939105
+          }
+        },
+        "density": {
+          "gain": 0.4998824581737635,
+          "correlation": 0.9999999832227632,
+          "power_ratio": 0.24988248037451946,
+          "relative_rms": 0.5001175502089407,
+          "fraction_after_gain": 0.00018317880093019867,
+          "shifted_x_correlation": 0.999869211709078
+        },
+        "flow": {
+          "gain": 0.7001166850702782,
+          "correlation": 0.9999999978113374,
+          "power_ratio": 0.49016337485939965,
+          "relative_rms": 0.2998833185071206,
+          "fraction_after_gain": 6.61613574296341e-05,
+          "shifted_x_correlation": 0.999869165036791
+        }
+      },
+      {
+        "n": 224,
+        "limits": [
+          2,
+          4
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9999437977539045,
+            "correlation": 0.9999999017819861,
+            "power_ratio": 0.9998877950804788,
+            "relative_rms": 0.00044673556980667593
+          },
+          "gas_velocity": {
+            "gain": 0.9999078859080296,
+            "correlation": 0.9999999195319311,
+            "power_ratio": 0.9998159412075747,
+            "relative_rms": 0.00041157200535502916
+          },
+          "cdm_velocity": {
+            "gain": 1.000108815068922,
+            "correlation": 0.9999999708408088,
+            "power_ratio": 1.0002177003096404,
+            "relative_rms": 0.0002648995977658181
+          }
+        },
+        "density": {
+          "gain": 0.499951110401189,
+          "correlation": 0.9999999580321904,
+          "power_ratio": 0.2499511337711846,
+          "relative_rms": 0.5000489105765622,
+          "fraction_after_gain": 0.000289716443374685,
+          "shifted_x_correlation": 0.9991692734187254
+        },
+        "flow": {
+          "gain": 0.7001121041106944,
+          "correlation": 0.9999999940258105,
+          "power_ratio": 0.49015696417888477,
+          "relative_rms": 0.2998879056539227,
+          "fraction_after_gain": 0.00010930863939564294,
+          "shifted_x_correlation": 0.9991688096573638
+        }
+      },
+      {
+        "n": 1852,
+        "limits": [
+          4,
+          8
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.999818035475717,
+            "correlation": 0.9999999230384083,
+            "power_ratio": 0.9996362579297112,
+            "relative_rms": 0.000432409848767512
+          },
+          "gas_velocity": {
+            "gain": 0.9998177036741621,
+            "correlation": 0.9999999229485897,
+            "power_ratio": 0.9996355946269333,
+            "relative_rms": 0.00043275698590837606
+          },
+          "cdm_velocity": {
+            "gain": 0.9999864967856268,
+            "correlation": 0.999999989239636,
+            "power_ratio": 0.9999730152737375,
+            "relative_rms": 0.00014731762815901406
+          }
+        },
+        "density": {
+          "gain": 0.49996657072129663,
+          "correlation": 0.9999999306227055,
+          "power_ratio": 0.24996660652282585,
+          "relative_rms": 0.5000334639603959,
+          "fraction_after_gain": 0.0003724977638355301,
+          "shifted_x_correlation": 0.9964969900633368
+        },
+        "flow": {
+          "gain": 0.7001215471077832,
+          "correlation": 0.9999999763926056,
+          "power_ratio": 0.4901702038678782,
+          "relative_rms": 0.29987849147998547,
+          "fraction_after_gain": 0.00021728964065307073,
+          "shifted_x_correlation": 0.9964975662507471
+        }
+      },
+      {
+        "n": 14968,
+        "limits": [
+          8,
+          16
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9998024391103408,
+            "correlation": 0.9999998490205617,
+            "power_ratio": 0.9996052190906332,
+            "relative_rms": 0.0005838406898590883
+          },
+          "gas_velocity": {
+            "gain": 0.9998028406159959,
+            "correlation": 0.9999998489273256,
+            "power_ratio": 0.9996060221301016,
+            "relative_rms": 0.0005838648044314676
+          },
+          "cdm_velocity": {
+            "gain": 0.9999192639007884,
+            "correlation": 0.9999999341075291,
+            "power_ratio": 0.9998386660835706,
+            "relative_rms": 0.0003718628696913918
+          }
+        },
+        "density": {
+          "gain": 0.4999563710224422,
+          "correlation": 0.9999998567854262,
+          "power_ratio": 0.24995644452073615,
+          "relative_rms": 0.5000437005661122,
+          "fraction_after_gain": 0.0005351907392091378,
+          "shifted_x_correlation": 0.9856726556567117
+        },
+        "flow": {
+          "gain": 0.700070056027276,
+          "correlation": 0.9999999086355078,
+          "power_ratio": 0.49009817290117075,
+          "relative_rms": 0.2999300932661121,
+          "fraction_after_gain": 0.00042746809956822624,
+          "shifted_x_correlation": 0.9856739215923522
+        }
+      },
+      {
+        "n": 119988,
+        "limits": [
+          16,
+          32
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9987033096980236,
+            "correlation": 0.999998912472147,
+            "power_ratio": 0.9974104702239409,
+            "relative_rms": 0.0019623526426756654
+          },
+          "gas_velocity": {
+            "gain": 0.9987035793071106,
+            "correlation": 0.9999989123747155,
+            "power_ratio": 0.9974110089385188,
+            "relative_rms": 0.001962224323948668
+          },
+          "cdm_velocity": {
+            "gain": 0.9987687694712817,
+            "correlation": 0.999999002328336,
+            "power_ratio": 0.9975410453070543,
+            "relative_rms": 0.0018725289026058879
+          }
+        },
+        "density": {
+          "gain": 0.49946159774187215,
+          "correlation": 0.9999988961368449,
+          "power_ratio": 0.24946243836334828,
+          "relative_rms": 0.5005389524099035,
+          "fraction_after_gain": 0.0014858415430293297,
+          "shifted_x_correlation": 0.9436076819654544
+        },
+        "flow": {
+          "gain": 0.6992528938856024,
+          "correlation": 0.9999987792030596,
+          "power_ratio": 0.48895580343815853,
+          "relative_rms": 0.3007490908830043,
+          "fraction_after_gain": 0.001562559563756252,
+          "shifted_x_correlation": 0.9436116727768188
+        }
+      },
+      {
+        "n": 325692,
+        "limits": [
+          32,
+          48
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9916718170151191,
+            "correlation": 0.9999793419802904,
+            "power_ratio": 0.9834536246510982,
+            "relative_rms": 0.010487641339225978
+          },
+          "gas_velocity": {
+            "gain": 0.9916725294756192,
+            "correlation": 0.9999793420460019,
+            "power_ratio": 0.9834550376347357,
+            "relative_rms": 0.010487072208053312
+          },
+          "cdm_velocity": {
+            "gain": 0.9916864077731555,
+            "correlation": 0.9999793688892444,
+            "power_ratio": 0.9834825116166598,
+            "relative_rms": 0.010473589181771699
+          }
+        },
+        "density": {
+          "gain": 0.4963280821051734,
+          "correlation": 0.9999832457558196,
+          "power_ratio": 0.24634981982711848,
+          "relative_rms": 0.5036801123895721,
+          "fraction_after_gain": 0.0057886274414808,
+          "shifted_x_correlation": 0.8476333337988023
+        },
+        "flow": {
+          "gain": 0.6942573589939636,
+          "correlation": 0.999979040154292,
+          "power_ratio": 0.48201348616211576,
+          "relative_rms": 0.30577568277119194,
+          "fraction_after_gain": 0.006474507865546612,
+          "shifted_x_correlation": 0.8476435813113511
+        }
+      },
+      {
+        "n": 635160,
+        "limits": [
+          48,
+          64
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9711894264702214,
+            "correlation": 0.9998209899272407,
+            "power_ratio": 0.9435466805718578,
+            "relative_rms": 0.03417349311110969
+          },
+          "gas_velocity": {
+            "gain": 0.9711911549848985,
+            "correlation": 0.9998210016015946,
+            "power_ratio": 0.943550017172935,
+            "relative_rms": 0.03417173105269892
+          },
+          "cdm_velocity": {
+            "gain": 0.9711908451394476,
+            "correlation": 0.9998209424570148,
+            "power_ratio": 0.9435495267508532,
+            "relative_rms": 0.034173622458816895
+          }
+        },
+        "density": {
+          "gain": 0.48726237729790206,
+          "correlation": 0.9998630660255461,
+          "power_ratio": 0.23748966068311306,
+          "relative_rms": 0.5128010394756519,
+          "fraction_after_gain": 0.016548389589164797,
+          "shifted_x_correlation": 0.7156541744833931
+        },
+        "flow": {
+          "gain": 0.6798786585046326,
+          "correlation": 0.9998244467041714,
+          "power_ratio": 0.4623973267888546,
+          "relative_rms": 0.32037479579328526,
+          "fraction_after_gain": 0.018737016109762628,
+          "shifted_x_correlation": 0.7156544658322673
+        }
+      }
+    ]
+  },
+  "trial": {
+    "zero": {
+      "cells": 16777216,
+      "mean_delta": -4.961463640103247e-13,
+      "half_step_bound": 2.06840854749529e-09,
+      "tolerance": 2.06940854749529e-09,
+      "consistent_with_zero": true
+    },
+    "shells": [
+      {
+        "n": 26,
+        "limits": [
+          1,
+          2
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9979722810698862,
+            "correlation": 0.9999959590689175,
+            "power_ratio": 0.9959567229525261,
+            "relative_rms": 0.0034872356894913767
+          },
+          "gas_velocity": {
+            "gain": 0.9984647527911903,
+            "correlation": 0.9999980144730197,
+            "power_ratio": 0.9969358214483847,
+            "relative_rms": 0.0025131386758923085
+          },
+          "cdm_velocity": {
+            "gain": 0.9981170862293423,
+            "correlation": 0.9999966273730476,
+            "power_ratio": 0.996244437733304,
+            "relative_rms": 0.0032039467254780657
+          }
+        },
+        "density": {
+          "gain": 0.4998827733591507,
+          "correlation": 0.9999999830063717,
+          "power_ratio": 0.24988279559406668,
+          "relative_rms": 0.500117235131689,
+          "fraction_after_gain": 0.00018435632939320514,
+          "shifted_x_correlation": 0.9998692115574261
+        },
+        "flow": {
+          "gain": 0.6999276774813008,
+          "correlation": 0.9999999791245794,
+          "power_ratio": 0.4898987741580535,
+          "relative_rms": 0.30007235659995707,
+          "fraction_after_gain": 0.0002043302243114557,
+          "shifted_x_correlation": 0.9998692270094807
+        }
+      },
+      {
+        "n": 224,
+        "limits": [
+          2,
+          4
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9999437876510073,
+            "correlation": 0.9999999017785268,
+            "power_ratio": 0.9998877748827336,
+            "relative_rms": 0.0004467445790517719
+          },
+          "gas_velocity": {
+            "gain": 0.9999078783347755,
+            "correlation": 0.9999999195291582,
+            "power_ratio": 0.999815926068004,
+            "relative_rms": 0.0004115804332742182
+          },
+          "cdm_velocity": {
+            "gain": 0.9999309749233576,
+            "correlation": 0.9999999090772224,
+            "power_ratio": 0.9998621364316534,
+            "relative_rms": 0.00043195478683484795
+          }
+        },
+        "density": {
+          "gain": 0.49995055313540754,
+          "correlation": 0.9999999580724429,
+          "power_ratio": 0.24995057654003366,
+          "relative_rms": 0.5000494678221532,
+          "fraction_after_gain": 0.0002895774723930205,
+          "shifted_x_correlation": 0.9991693183277024
+        },
+        "flow": {
+          "gain": 0.7000056689661863,
+          "correlation": 0.9999999466444469,
+          "power_ratio": 0.4900079888740912,
+          "relative_rms": 0.29999441818426964,
+          "fraction_after_gain": 0.00032666665460081353,
+          "shifted_x_correlation": 0.9991694058834808
+        }
+      },
+      {
+        "n": 1852,
+        "limits": [
+          4,
+          8
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9998180430605811,
+            "correlation": 0.9999999230183323,
+            "power_ratio": 0.9996362731368191,
+            "relative_rms": 0.0004324530686124952
+          },
+          "gas_velocity": {
+            "gain": 0.9998177101739256,
+            "correlation": 0.9999999229293626,
+            "power_ratio": 0.9996356076625331,
+            "relative_rms": 0.00043279866175360257
+          },
+          "cdm_velocity": {
+            "gain": 0.999817550260627,
+            "correlation": 0.9999999229896838,
+            "power_ratio": 0.9996352877736151,
+            "relative_rms": 0.00043272665880448485
+          }
+        },
+        "density": {
+          "gain": 0.4999667978621714,
+          "correlation": 0.9999999307444849,
+          "power_ratio": 0.2499668335877158,
+          "relative_rms": 0.5000332367586908,
+          "fraction_after_gain": 0.00037217069394464297,
+          "shifted_x_correlation": 0.9964969399843353
+        },
+        "flow": {
+          "gain": 0.700021467614813,
+          "correlation": 0.9999999137036635,
+          "power_ratio": 0.4900301396972047,
+          "relative_rms": 0.29997867335458833,
+          "fraction_after_gain": 0.0004154427345350711,
+          "shifted_x_correlation": 0.9964968507613028
+        }
+      },
+      {
+        "n": 14968,
+        "limits": [
+          8,
+          16
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9998024528115876,
+            "correlation": 0.999999848943721,
+            "power_ratio": 0.9996052466413421,
+            "relative_rms": 0.0005839676080159983
+          },
+          "gas_velocity": {
+            "gain": 0.9998028533637097,
+            "correlation": 0.9999998488548294,
+            "power_ratio": 0.999606047765446,
+            "relative_rms": 0.0005839846115900856
+          },
+          "cdm_velocity": {
+            "gain": 0.999802551677172,
+            "correlation": 0.9999998489023524,
+            "power_ratio": 0.9996054444162238,
+            "relative_rms": 0.0005840050341850821
+          }
+        },
+        "density": {
+          "gain": 0.4999565745929918,
+          "correlation": 0.9999998576362211,
+          "power_ratio": 0.24995664764829847,
+          "relative_rms": 0.5000434965703634,
+          "fraction_after_gain": 0.0005335986671357588,
+          "shifted_x_correlation": 0.9856725606090033
+        },
+        "flow": {
+          "gain": 0.7000009805745895,
+          "correlation": 0.9999998269135162,
+          "power_ratio": 0.4900015424306603,
+          "relative_rms": 0.29999930213499076,
+          "fraction_after_gain": 0.0005883646301864174,
+          "shifted_x_correlation": 0.9856722871939195
+        }
+      },
+      {
+        "n": 119988,
+        "limits": [
+          16,
+          32
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9987033337748399,
+            "correlation": 0.9999989121009587,
+            "power_ratio": 0.9974105190556938,
+            "relative_rms": 0.001962525417454421
+          },
+          "gas_velocity": {
+            "gain": 0.998703604230367,
+            "correlation": 0.9999989120078508,
+            "power_ratio": 0.9974110594523491,
+            "relative_rms": 0.001962394357716126
+          },
+          "cdm_velocity": {
+            "gain": 0.9987036978423303,
+            "correlation": 0.9999989121585523,
+            "power_ratio": 0.9974112461333519,
+            "relative_rms": 0.0019622560207315847
+          }
+        },
+        "density": {
+          "gain": 0.4994614377197737,
+          "correlation": 0.9999989125132067,
+          "power_ratio": 0.24946227034265725,
+          "relative_rms": 0.5005391042696962,
+          "fraction_after_gain": 0.0014747787644304295,
+          "shifted_x_correlation": 0.9436078281293283
+        },
+        "flow": {
+          "gain": 0.6992139897357074,
+          "correlation": 0.9999987032614278,
+          "power_ratio": 0.48890147139609574,
+          "relative_rms": 0.3007881179911883,
+          "fraction_after_gain": 0.0016104271057461672,
+          "shifted_x_correlation": 0.9436097475184021
+        }
+      },
+      {
+        "n": 325692,
+        "limits": [
+          32,
+          48
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9916718250176269,
+            "correlation": 0.9999793403601499,
+            "power_ratio": 0.9834536437102089,
+            "relative_rms": 0.01048778694269382
+          },
+          "gas_velocity": {
+            "gain": 0.9916725374972468,
+            "correlation": 0.9999793404061422,
+            "power_ratio": 0.9834550567705719,
+            "relative_rms": 0.010487219654330205
+          },
+          "cdm_velocity": {
+            "gain": 0.9916717583788315,
+            "correlation": 0.9999793390642857,
+            "power_ratio": 0.9834535140860176,
+            "relative_rms": 0.010487961115228947
+          }
+        },
+        "density": {
+          "gain": 0.49632811011586137,
+          "correlation": 0.999983281183728,
+          "power_ratio": 0.24634983017742193,
+          "relative_rms": 0.5036800670521906,
+          "fraction_after_gain": 0.00578250404453522,
+          "shifted_x_correlation": 0.8476335952348647
+        },
+        "flow": {
+          "gain": 0.6942486840561781,
+          "correlation": 0.9999790269939126,
+          "power_ratio": 0.4820014531405402,
+          "relative_rms": 0.30578437669080477,
+          "fraction_after_gain": 0.006476540149480888,
+          "shifted_x_correlation": 0.8476422396885139
+        }
+      },
+      {
+        "n": 635160,
+        "limits": [
+          48,
+          64
+        ],
+        "signed": {
+          "cdm_density": {
+            "gain": 0.9711894928776537,
+            "correlation": 0.999820990493824,
+            "power_ratio": 0.9435468085370599,
+            "relative_rms": 0.03417342215454407
+          },
+          "gas_velocity": {
+            "gain": 0.9711912199137707,
+            "correlation": 0.999821002227687,
+            "power_ratio": 0.9435501421530823,
+            "relative_rms": 0.034171659683737955
+          },
+          "cdm_velocity": {
+            "gain": 0.971189263435846,
+            "correlation": 0.9998209900093907,
+            "power_ratio": 0.9435463636289024,
+            "relative_rms": 0.03417362663239418
+          }
+        },
+        "density": {
+          "gain": 0.4872628956623355,
+          "correlation": 0.999863201496373,
+          "power_ratio": 0.23749010162595183,
+          "relative_rms": 0.5128004585618864,
+          "fraction_after_gain": 0.016540202339254947,
+          "shifted_x_correlation": 0.7156541072148436
+        },
+        "flow": {
+          "gain": 0.679878385646874,
+          "correlation": 0.9998245721273346,
+          "power_ratio": 0.4623968396273713,
+          "relative_rms": 0.32037488717691875,
+          "fraction_after_gain": 0.018730322218063693,
+          "shifted_x_correlation": 0.7156548509961362
+        }
+      }
+    ]
+  }
+}

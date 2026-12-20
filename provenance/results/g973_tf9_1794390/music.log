@@ -1,0 +1,276 @@
+
+    __    __     __  __     ______     __     ______      
+   /\ "-./  \   /\ \/\ \   /\  ___\   /\ \   /\  ___\  
+   \ \ \-./\ \  \ \ \_\ \  \ \___  \  \ \ \  \ \ \____ 
+    \ \_\ \ \_\  \ \_____\  \/\_____\  \ \_\  \ \_____\ 
+     \/_/  \/_/   \/_____/   \/_____/   \/_/   \/_____/ 
+
+                            this is music! version 1.53
+
+ - Version built from git rev.: N/A, tag: N/A, branch: N/A
+ - Version was compiled for double precision.
+
+
+ - Opening log file 'music.conf_log.txt'.
+ - Using k-space sampled transfer functions...
+ - Selecting transfer function plug-in 'camb_file'...
+ - Reading tabulated transfer function data from file 
+    '../200/transfer_z99.dat'
+ - CAUTION: make sure that this transfer function 
+	 has been output for z=99.000000!
+ - Read CAMB transfer function table with 1748 rows
+ - starting at a=0.01
+ - DMO velocity growth-factor scale=1
+ - Selecting region generator plug-in 'ellipsoid'...
+ - Region center for ellipsoid determined at
+	 xc = ( 0.718813 0.141206 0.367157 )
+ - Ellipsoid matrix determined as
+	      ( 1026.964478 336.279602 79.987808 )
+	  A = ( 336.279602 713.823303 -164.559235 )
+	      ( 79.987808 -164.559235 696.580750 )
+ - Selecting random number generator plug-in 'MUSIC'...
+ - refinement region is 'ellipsoid', w/ bounding box
+        left = [0.681264,0.095747,0.324458]
+       right = [0.756361,0.186665,0.409856]
+-------------------------------------------------------------
+ - Domain will be shifted by (-56, 91, 34)
+
+ - Grid structure:
+     Level   8 :   offset = (    0,     0,     0)
+                     size = (  256,   256,   256)
+     Level   9 :   offset = (  111,   108,   110)
+                     size = (   68,    76,    72)
+     Level  10 :   offset = (    8,     9,     8)
+                     size = (  104,   118,   112)
+     Level  11 :   offset = (    9,     8,     8)
+                     size = (  172,   202,   192)
+     Level  12 :   offset = (    9,     8,     8)
+                     size = (  308,   372,   350)
+-------------------------------------------------------------
+ - Finest level :
+                   extent =  1879.88 x 2270.51 x 2136.23 h-3 kpc**3
+                 mtotgrid =  7.97088e+11 h-1 M_o
+            particle mass =  16765.7 h-1 M_o
+         baryon mass/cell =  3110.97 h-1 M_o
+                       dx =  6.10352 h-1 kpc
+-------------------------------------------------------------
+ - Will use levelmin = 9 to compute density field...
+ - Selecting output plug-in 'grafic2'...
+=============================================================
+   GENERATING WHITE NOISE
+-------------------------------------------------------------
+ - Found 0 density constraint(s) to be obeyed.
+ - Generating random numbers (2) with seed 20261103
+ - Generating random numbers w/ sample cube size of 32
+ - Generating random numbers w/ sample cube size of 32
+ - Generating a constrained random number set with seed 20261104
+    using coarse mode replacement...
+ - rng-ctor-profile nx=512  init=0.000s  fill_sub=4.494s  alloc_f=0.005s  copy_f=0.272s  alloc_c=0.002s  copy_c=0.593s  fft_fwd=4.129s  kembed=0.133s  fft_inv=3.834s  writeback=0.195s  free=0.004s
+ - Generating random numbers w/ sample cube size of 32
+ - Generating a constrained random number set with seed 20261105
+    using coarse mode replacement...
+ - rng-ctor-profile nx=256  init=0.000s  fill_sub=1.016s  alloc_f=0.002s  copy_f=0.038s  alloc_c=0.000s  copy_c=0.093s  fft_fwd=0.446s  kembed=0.017s  fft_inv=0.470s  writeback=0.030s  free=0.001s
+ - rng-profile L=10  nx=256  ctor=2.117s  store=0.076s  delete_prev=0.000s
+ - Generating random numbers w/ sample cube size of 32
+ - Generating a constrained random number set with seed 20261106
+    using coarse mode replacement...
+ - rng-ctor-profile nx=424  init=0.000s  fill_sub=3.215s  alloc_f=0.008s  copy_f=0.155s  alloc_c=0.003s  copy_c=0.330s  fft_fwd=4.098s  kembed=0.074s  fft_inv=3.806s  writeback=0.113s  free=0.002s
+ - rng-profile L=11  nx=424  ctor=11.804s  store=0.266s  delete_prev=0.011s
+ - Generating random numbers w/ sample cube size of 32
+ - Generating a constrained random number set with seed 20261107
+    using coarse mode replacement...
+ - rng-ctor-profile nx=760  init=0.000s  fill_sub=16.540s  alloc_f=0.011s  copy_f=0.905s  alloc_c=0.003s  copy_c=2.211s  fft_fwd=8.894s  kembed=0.434s  fft_inv=7.591s  writeback=0.637s  free=0.012s
+ - rng-profile L=12  nx=760  ctor=37.238s  store=1.387s  delete_prev=0.000s
+=============================================================
+   COMPUTING DARK MATTER DISPLACEMENTS
+-------------------------------------------------------------
+ - Using k-space transfer function kernel.
+ - Performing noise convolution on level   9
+   - Performing density convolution... (512, 512, 512)
+ - Performing noise convolution on level  10... (SPMD)
+   - Performing density convolution... (256, 256, 256)
+ - Performing noise convolution on level  11... (SPMD)
+   - Performing density convolution... (424, 424, 424)
+ - Performing noise convolution on level  12... (SPMD)
+   - Performing density convolution... (760, 760, 760)
+ - Density calculation took 82.5483s with 1 threads.
+ - density-profile per-level (s): L     pre       conv      interp    post
+ - density-profile  L=  9    0.0000   12.6124    0.0000    0.3255
+ - density-profile  L= 10    0.0629    1.5482    1.0844    0.0083
+ - density-profile  L= 11    0.2382    9.7852    8.2509    0.0325
+ - density-profile  L= 12    1.6124   28.3888   18.2704    0.1409
+ - density-profile  SUM      1.9135   52.3346   27.6058    0.5072 tail=0.1707
+ - density-profile  total=82.548s  rank-0 serial=2.591s (3.1%)  SPMD=79.940s (96.8%)  unaccounted=0.017s
+ - density-profile sub-phase (s): L  pre_alloc  pre_load  post_addp post_copy
+ - density-profile  L=  9    0.0000    0.0000    0.0000    0.0000
+ - density-profile  L= 10    0.0100    0.0525    0.0034    0.0049
+ - density-profile  L= 11    0.0298    0.2080    0.0123    0.0202
+ - density-profile  L= 12    0.5150    1.0963    0.0579    0.0830
+ - density-profile  SUM      0.5548    1.3569    0.0736    0.1081
+ - Top grid mean density is off by -6.57642e-08, correcting...
+ - 0.278507 of cells on level 11 are refined
+ - 0.174248 of cells on level 10 are refined
+ - 0.085448 of cells on level 9 are refined
+ - 0.000265 of cells on level 8 are refined
+-------------------------------------------------------------
+ - Invoking multi-grid Poisson solver...
+ - mg_profile [solve niter=3 wall=25.0028s] — per-level wall time (s), excluding recurse:
+ -   L    interp_cf smooth_locsmooth_distmake_period restrict_u  apply_loc apply_dist restrict_f prolong_cc      mg_be   SUBTOTAL
+ -   12      5.1515     8.6188     0.0000     0.0000     0.0949     0.7751     0.0000     0.1619     0.1693     0.0000    14.9715
+ -   11      1.4607     1.4398     0.0000     0.0000     0.0187     0.1304     0.0000     0.0307     0.0319     0.0000     3.1121
+ -   10      0.4727     0.2993     0.0000     0.0000     0.0026     0.0272     0.0000     0.0062     0.0056     0.0000     0.8136
+ -   9       0.1929     0.0811     0.0000     0.0000     0.0007     0.0077     0.0000     0.0026     0.0838     0.0000     0.3687
+ -   8       0.0000     3.6445     0.0000     0.0986     0.0412     0.3287     0.0000     0.0705     0.0752     0.0000     4.2586
+ -   7       0.0000     0.4564     0.0000     0.0257     0.0042     0.0414     0.0000     0.0096     0.0085     0.0000     0.5458
+ -   6       0.0000     0.0571     0.0000     0.0058     0.0004     0.0050     0.0000     0.0009     0.0008     0.0000     0.0701
+ -   5       0.0000     0.0071     0.0000     0.0016     0.0000     0.0006     0.0000     0.0001     0.0001     0.0000     0.0096
+ -   4       0.0000     0.0009     0.0000     0.0006     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0016
+ -   3       0.0000     0.0001     0.0000     0.0003     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0004
+ -   2       0.0000     0.0000     0.0000     0.0002     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0002
+ -   1       0.0000     0.0000     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0001     0.0000     0.0002
+ -   TOT     7.2777    14.6051     0.0000     0.1329     0.1628     1.3161     0.0000     0.2825     0.3755     0.0000    24.1525
+ - mg_profile [solve niter=3 wall=25.0028s] — phase fractions of accounted-for time (%):
+ -   pct      30.1%      60.5%       0.0%       0.6%       0.7%       5.4%       0.0%       1.2%       1.6%       0.0%
+ - Converged in 3 steps to 8.43261e-06
+ - Poisson solver took 25.0597s with 1 threads.
+   - Performing hybrid Poisson step... (744, 744, 744)
+ - max. x-displacement of HR particles is 6.318397 [mean dx]
+ - max. y-displacement of HR particles is 6.090715 [mean dx]
+ - max. z-displacement of HR particles is -8.595525 [mean dx]
+=============================================================
+   COMPUTING BARYON DENSITY
+-------------------------------------------------------------
+ - Using k-space transfer function kernel.
+ - Performing noise convolution on level   9
+   - Performing density convolution... (512, 512, 512)
+ - Performing noise convolution on level  10... (SPMD)
+   - Performing density convolution... (256, 256, 256)
+ - Performing noise convolution on level  11... (SPMD)
+   - Performing density convolution... (424, 424, 424)
+ - Performing noise convolution on level  12... (SPMD)
+   - Performing density convolution... (760, 760, 760)
+ - Density calculation took 82.4133s with 1 threads.
+ - density-profile per-level (s): L     pre       conv      interp    post
+ - density-profile  L=  9    0.0000   12.1715    0.0000    0.3123
+ - density-profile  L= 10    0.0791    1.5613    1.0871    0.0111
+ - density-profile  L= 11    0.2896    9.8113    8.3537    0.0314
+ - density-profile  L= 12    1.6332   28.6493   18.1080    0.1338
+ - density-profile  SUM      2.0019   52.1935   27.5487    0.4887 tail=0.1696
+ - density-profile  total=82.413s  rank-0 serial=2.660s (3.2%)  SPMD=79.742s (96.8%)  unaccounted=0.011s
+ - density-profile sub-phase (s): L  pre_alloc  pre_load  post_addp post_copy
+ - density-profile  L=  9    0.0000    0.0000    0.0000    0.0000
+ - density-profile  L= 10    0.0083    0.0705    0.0033    0.0043
+ - density-profile  L= 11    0.0296    0.2597    0.0111    0.0203
+ - density-profile  L= 12    0.4920    1.1394    0.0526    0.0812
+ - density-profile  SUM      0.5299    1.4695    0.0670    0.1058
+ - Top grid mean density is off by -4.68581e-08, correcting...
+ - Computing separate velocities for CDM and baryons:
+=============================================================
+   COMPUTING DARK MATTER VELOCITIES
+-------------------------------------------------------------
+ - Using k-space transfer function kernel.
+ - Performing noise convolution on level   9
+   - Performing density convolution... (512, 512, 512)
+ - Performing noise convolution on level  10... (SPMD)
+   - Performing density convolution... (256, 256, 256)
+ - Performing noise convolution on level  11... (SPMD)
+   - Performing density convolution... (424, 424, 424)
+ - Performing noise convolution on level  12... (SPMD)
+   - Performing density convolution... (760, 760, 760)
+ - Density calculation took 83.3148s with 1 threads.
+ - density-profile per-level (s): L     pre       conv      interp    post
+ - density-profile  L=  9    0.0000   12.6063    0.0000    0.5411
+ - density-profile  L= 10    0.1117    1.5930    1.0741    0.0075
+ - density-profile  L= 11    0.3191    9.6320    8.2616    0.0424
+ - density-profile  L= 12    1.6030   28.8551   18.3506    0.1382
+ - density-profile  SUM      2.0338   52.6865   27.6863    0.7292 tail=0.1675
+ - density-profile  total=83.315s  rank-0 serial=2.930s (3.5%)  SPMD=80.373s (96.5%)  unaccounted=0.012s
+ - density-profile sub-phase (s): L  pre_alloc  pre_load  post_addp post_copy
+ - density-profile  L=  9    0.0000    0.0000    0.0000    0.0000
+ - density-profile  L= 10    0.0112    0.1001    0.0031    0.0044
+ - density-profile  L= 11    0.0347    0.2841    0.0164    0.0260
+ - density-profile  L= 12    0.5000    1.1026    0.0629    0.0753
+ - density-profile  SUM      0.5459    1.4867    0.0824    0.1057
+ - Top grid mean density is off by -6.19601e-08, correcting...
+-------------------------------------------------------------
+ - Invoking multi-grid Poisson solver...
+ - mg_profile [solve niter=3 wall=24.8850s] — per-level wall time (s), excluding recurse:
+ -   L    interp_cf smooth_locsmooth_distmake_period restrict_u  apply_loc apply_dist restrict_f prolong_cc      mg_be   SUBTOTAL
+ -   12      5.1759     8.5525     0.0000     0.0000     0.0952     0.7921     0.0000     0.1367     0.1653     0.0000    14.9177
+ -   11      1.4621     1.4412     0.0000     0.0000     0.0182     0.1309     0.0000     0.0281     0.0285     0.0000     3.1088
+ -   10      0.4707     0.2991     0.0000     0.0000     0.0022     0.0271     0.0000     0.0067     0.0063     0.0000     0.8121
+ -   9       0.1934     0.0813     0.0000     0.0000     0.0008     0.0073     0.0000     0.0025     0.0881     0.0000     0.3733
+ -   8       0.0000     3.6270     0.0000     0.1071     0.0419     0.3264     0.0000     0.0693     0.0827     0.0000     4.2544
+ -   7       0.0000     0.4548     0.0000     0.0256     0.0039     0.0417     0.0000     0.0097     0.0084     0.0000     0.5442
+ -   6       0.0000     0.0572     0.0000     0.0059     0.0004     0.0050     0.0000     0.0009     0.0010     0.0000     0.0703
+ -   5       0.0000     0.0071     0.0000     0.0016     0.0001     0.0006     0.0000     0.0001     0.0001     0.0000     0.0096
+ -   4       0.0000     0.0009     0.0000     0.0006     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0016
+ -   3       0.0000     0.0001     0.0000     0.0003     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0004
+ -   2       0.0000     0.0000     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0002
+ -   1       0.0000     0.0000     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0001
+ -   TOT     7.3022    14.5212     0.0000     0.1413     0.1627     1.3311     0.0000     0.2539     0.3804     0.0000    24.0929
+ - mg_profile [solve niter=3 wall=24.8850s] — phase fractions of accounted-for time (%):
+ -   pct      30.3%      60.3%       0.0%       0.6%       0.7%       5.5%       0.0%       1.1%       1.6%       0.0%
+ - Converged in 3 steps to 8.57252e-06
+ - Poisson solver took 24.9333s with 1 threads.
+   - Performing hybrid Poisson step... (744, 744, 744)
+ - sigma of x-velocity of high-res DM is 0.163446
+ - sigma of y-velocity of high-res DM is 0.182669
+ - sigma of z-velocity of high-res DM is 0.154810
+=============================================================
+   COMPUTING BARYON VELOCITIES
+-------------------------------------------------------------
+ - Using k-space transfer function kernel.
+ - Performing noise convolution on level   9
+   - Performing density convolution... (512, 512, 512)
+ - Performing noise convolution on level  10... (SPMD)
+   - Performing density convolution... (256, 256, 256)
+ - Performing noise convolution on level  11... (SPMD)
+   - Performing density convolution... (424, 424, 424)
+ - Performing noise convolution on level  12... (SPMD)
+   - Performing density convolution... (760, 760, 760)
+ - Density calculation took 83.7311s with 1 threads.
+ - density-profile per-level (s): L     pre       conv      interp    post
+ - density-profile  L=  9    0.0000   12.5724    0.0000    0.4146
+ - density-profile  L= 10    0.0929    1.6226    1.1783    0.0115
+ - density-profile  L= 11    0.4040    9.8874    8.1806    0.0331
+ - density-profile  L= 12    1.5126   29.0104   18.4356    0.1441
+ - density-profile  SUM      2.0095   53.0927   27.7944    0.6033 tail=0.2197
+ - density-profile  total=83.731s  rank-0 serial=2.832s (3.4%)  SPMD=80.887s (96.6%)  unaccounted=0.012s
+ - density-profile sub-phase (s): L  pre_alloc  pre_load  post_addp post_copy
+ - density-profile  L=  9    0.0000    0.0000    0.0000    0.0000
+ - density-profile  L= 10    0.0095    0.0830    0.0044    0.0071
+ - density-profile  L= 11    0.0406    0.3630    0.0132    0.0199
+ - density-profile  L= 12    0.4807    1.0316    0.0600    0.0841
+ - density-profile  SUM      0.5307    1.4776    0.0776    0.1111
+ - Top grid mean density is off by -5.94142e-08, correcting...
+-------------------------------------------------------------
+ - Invoking multi-grid Poisson solver...
+ - mg_profile [solve niter=3 wall=24.7983s] — per-level wall time (s), excluding recurse:
+ -   L    interp_cf smooth_locsmooth_distmake_period restrict_u  apply_loc apply_dist restrict_f prolong_cc      mg_be   SUBTOTAL
+ -   12      5.1474     8.5507     0.0000     0.0000     0.0921     0.7763     0.0000     0.1401     0.1701     0.0000    14.8768
+ -   11      1.4423     1.4407     0.0000     0.0000     0.0178     0.1306     0.0000     0.0285     0.0268     0.0000     3.0867
+ -   10      0.4764     0.2989     0.0000     0.0000     0.0023     0.0275     0.0000     0.0062     0.0059     0.0000     0.8173
+ -   9       0.1927     0.0812     0.0000     0.0000     0.0008     0.0074     0.0000     0.0026     0.0757     0.0000     0.3602
+ -   8       0.0000     3.6151     0.0000     0.1075     0.0451     0.3260     0.0000     0.0721     0.0705     0.0000     4.2365
+ -   7       0.0000     0.4543     0.0000     0.0253     0.0042     0.0421     0.0000     0.0093     0.0083     0.0000     0.5434
+ -   6       0.0000     0.0571     0.0000     0.0058     0.0004     0.0050     0.0000     0.0009     0.0009     0.0000     0.0701
+ -   5       0.0000     0.0071     0.0000     0.0016     0.0000     0.0006     0.0000     0.0001     0.0001     0.0000     0.0096
+ -   4       0.0000     0.0009     0.0000     0.0006     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0016
+ -   3       0.0000     0.0001     0.0000     0.0003     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0004
+ -   2       0.0000     0.0000     0.0000     0.0002     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0002
+ -   1       0.0000     0.0000     0.0000     0.0001     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0001
+ -   TOT     7.2587    14.5062     0.0000     0.1414     0.1627     1.3157     0.0000     0.2598     0.3584     0.0000    24.0030
+ - mg_profile [solve niter=3 wall=24.7983s] — phase fractions of accounted-for time (%):
+ -   pct      30.2%      60.4%       0.0%       0.6%       0.7%       5.5%       0.0%       1.1%       1.5%       0.0%
+ - Converged in 3 steps to 8.46975e-06
+ - Poisson solver took 24.8465s with 1 threads.
+   - Performing hybrid Poisson step... (744, 744, 744)
+ - sigma of x-velocity of high-res baryons is 0.157049
+ - sigma of y-velocity of high-res baryons is 0.175400
+ - sigma of z-velocity of high-res baryons is 0.148633
+=============================================================
+ - Wrote output file '../ics'
+     using plugin 'grafic2'...
+ - Done!
+

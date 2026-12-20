@@ -1,0 +1,1 @@
+z=99 two-fluid pilot. L9 full periodic density grid, L8-12 GRAFIC. No evolution, dumps or backups. Estimate 8 GiB, budget 16 GiB. free_bytes=137888163430400 config=/gpfs/kjhan/RAR_QUMOND/initial_conditions/g973_tf9_1794390/g973/music.conf
