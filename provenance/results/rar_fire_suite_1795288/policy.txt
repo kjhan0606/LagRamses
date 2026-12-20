@@ -1,0 +1,1 @@
+FIRE-2 Core suite. Public data only. No target velocities, no new snapshots or backups. 1 GiB disk allowance.
