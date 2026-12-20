@@ -14,22 +14,29 @@ def log(path):
 
 ref=log('reference.log')
 new=log('rank_0.log')
-assert sys.argv[1:] in ([], ['--sequential-cloud'], ['--native-cloud'], ['--newtonian'])
+assert sys.argv[1:] in ([], ['--sequential-cloud'], ['--native-cloud'], ['--newtonian'], ['--native-p3'])
 newton=sys.argv[1:]==['--newtonian']
 mode=127 if sys.argv[1:] and not newton else 63
-native=sys.argv[1:]==['--native-cloud']
+deep=sys.argv[1:]==['--native-p3']
+native=deep or sys.argv[1:]==['--native-cloud']
+birth_level=22 if deep else 14
+width=2.**(1-birth_level)
+if deep:
+    assert 'STELLAR_SOURCE_RESTART_IDENTITY_PASS' in new
+    for text in (ref,new):
+        assert re.search(r'RAR_EARLY_GAS_REFINE up to level\s+22\b',text)
 if mode == 127 and not native:
     receipt=Path('verified_empty_cloud.txt').read_text().split()
     assert receipt[:3] == ['127', '8', '16'] and len(receipt) == 8
     assert re.findall(r'RAR_QUMOND_LEGACY_EMPTY_V1\s+([0-9a-f]{64})',new)==[receipt[-1]]
     widths=re.findall(r'RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE\s+(\S+)\s+(\S+)',new)
-    np.testing.assert_array_equal(np.asarray(widths,float), [[2**-13,2**-13]])
-    np.testing.assert_array_equal(np.asarray(receipt[5:7],float), [2**-13,2**-13])
+    np.testing.assert_array_equal(np.asarray(widths,float), [[width,width]])
+    np.testing.assert_array_equal(np.asarray(receipt[5:7],float), [width,width])
 if native:
     assert 'RAR_QUMOND_LEGACY_EMPTY_V1' not in new
     for text in (ref,new):
         widths=re.findall(r'RAR_QUMOND_CLOUD_V1 CUBE_TOPHAT COMOVING_CODE\s+(\S+)\s+(\S+)',text)
-        np.testing.assert_array_equal(np.asarray(widths,float), [[2**-13,2**-13]])
+        np.testing.assert_array_equal(np.asarray(widths,float), [[width,width]])
 assert 'HDF5: streaming restore with saved Hilbert ownership' in new
 for name in ('AMR','hydro','poisson'):
     assert f'HDF5 {name} restore done.' in new
@@ -37,7 +44,11 @@ clock=records(new,'RAR_QUMOND_RESTART_CLOCK_V1',3)
 with h5py.File('output_00001/data_00001.h5') as h:
     def attr(k):
         return np.asarray(h['header'].attrs[k]).item()
-    assert attr('qumond_source_mode')==mode and attr('qumond_birth_level')==14
+    assert attr('qumond_source_mode')==mode and attr('qumond_birth_level')==birth_level
+    if deep:
+        assert attr('rar_early_gas_level')==22 and attr('rar_early_gas_cut')==.5
+        assert attr('qumond_initial_particle_level')==14 and attr('qumond_force_enabled')==1
+        assert attr('qumond_sync_schema')==2 and attr('ncpu')==16 and attr('qumond_previous_step')==7
     if newton:
         assert attr('qumond_force_enabled')==0 and attr('qumond_previous_step')==7
         assert attr('qumond_sync_schema')==2 and attr('ncpu')==16
@@ -45,7 +56,7 @@ with h5py.File('output_00001/data_00001.h5') as h:
     if native:
         for key in ('schema','units','kernel'):
             assert attr('qumond_cloud_'+key)==1
-        assert attr('qumond_particle_cloud_width')==attr('qumond_sink_cloud_width')==2**-13
+        assert attr('qumond_particle_cloud_width')==attr('qumond_sink_cloud_width')==width
         assert attr('qumond_cloud_boxlen')==1.
         np.testing.assert_allclose(attr('aexp'),.01007596192292711,atol=0,rtol=1e-11)
     assert attr('nstep_coarse')==attr('qumond_source_generation')==8
@@ -81,7 +92,7 @@ for label in ('before_native_return','after_native_return','before_native_seed',
     heat=label.endswith('cooling')
     x,y=paired('RAR_GLOBAL_INVENTORY_V'+('2' if heat else '1')+label,36 if heat else 34)
     if heat:
-        np.testing.assert_array_equal(np.sort(y[:,3]),np.arange(8,15))
+        np.testing.assert_array_equal(np.sort(y[:,3]),np.arange(8,birth_level+1))
         np.testing.assert_array_equal(y[:,3],x[:,3])
     else:
         assert len(y)==1

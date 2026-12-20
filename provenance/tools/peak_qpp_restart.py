@@ -8,8 +8,11 @@ import sys
 import h5py
 import numpy as np
 
-parent = json.loads(Path("../parent.json").read_text())
-start = {"continuous": 9, "split": 10}[sys.argv[1]]
+deep = sys.argv[1] == "p3"
+parent = json.loads(Path("parent.json" if deep else "../parent.json").read_text())
+start = {"continuous": 9, "split": 10, "p3": 9}[sys.argv[1]]
+stop = 10 if deep else 11
+cap = 22 if deep else 15
 expected = {9: parent["epochs"][-1], 10: .010080, 11: .010084}
 log = Path("rank_0.log").read_text()
 for marker in ("HDF5: streaming restore with saved Hilbert ownership", "HDF5 AMR restore done.",
@@ -19,11 +22,17 @@ for marker in ("HDF5: streaming restore with saved Hilbert ownership", "HDF5 AMR
                "RAR_FRW_CLOCK", "Run completed"):
     assert marker in log, marker
 assert re.findall(r"RAR restored initial particle level\s+(\d+)", log) == ["14"]
-assert "RAR_QUMOND_PUBLICATION_V1" not in log and "RAR_EARLY_GAS_REFINE" not in log
+assert "RAR_QUMOND_PUBLICATION_V1" not in log
+if deep:
+    assert re.search(r"RAR_EARLY_GAS_REFINE up to level\s+22\b", log)
+    assert re.search(r"RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1\s+8\s+9\b", log)
+    assert parent["steps"] == start
+else:
+    assert "RAR_EARLY_GAS_REFINE" not in log
 phases = ["before_agn", "after_agn", "before_stellar_transport", "after_stellar_transport",
           "before_cooling", "after_cooling"]
 parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+", log)
-assert parts[1::2] == phases * (11-start) + phases[:2], parts[1::2]
+assert parts[1::2] == phases * (stop-start) + phases[:2], parts[1::2]
 gas_errors = []
 epochs = {}
 for i, block in enumerate(parts[2::2]):
@@ -36,12 +45,18 @@ for i, block in enumerate(parts[2::2]):
     assert gas_errors[-1]<1.e-5 and r[7]>0 and r[8]==0 and 0<r[20]<r[3]
     np.testing.assert_allclose(np.array(r[9:11])/r[3],[.76,.24],rtol=1.e-5)
     if i%6==0:
-        assert math.isclose(r[1],expected[step],rel_tol=1.e-10)
+        if deep and step == stop:
+            # The free step has no matched output target.
+            assert expected[start] < r[1] < expected[start]*1.001
+        else:
+            assert math.isclose(r[1],expected[step],rel_tol=1.e-10)
         epochs[step] = dict(a=r[1],gas=r[3],tagged=r[20],leaves=int(r[21]),cdm=int(r[22]))
 calls = re.findall(r"\[RAR_COOLING_LEVEL\] level=\s*(\d+) step=\s*(\d+).*?nonfinite_cells=\s*(\d+)",log)
-assert {int(s) for lev,s,n in calls if lev=="8"} == set(range(start,11)) and not any(int(n) for l,s,n in calls)
+assert {int(s) for lev,s,n in calls if lev=="8"} == set(range(start,stop)) and not any(int(n) for l,s,n in calls)
 restored = [float(x) for x in log.split("RAR_BIRTH_TRACER_RESTORED_V1")[1].split()[:3]]
 for step, record in epochs.items():
+    if deep and step != start:
+        continue
     num = f"{step-8:05d}"
     path = Path("output_"+num)/f"data_{num}.h5"
     assert (path.parent/"COMPLETE").read_text().strip()==num
@@ -49,7 +64,13 @@ for step, record in epochs.items():
     with h5py.File(path) as f:
         h = f["header"].attrs
         assert h["nstep_coarse"].item()==step and h["ncpu"].item()==8
-        assert h["nlevelmax"].item()==15 and "rar_early_gas_level" not in h
+        assert h["nlevelmax"].item()==cap
+        if deep:
+            assert h["rar_early_gas_level"].item()==22 and h["rar_early_gas_cut"].item()==.5
+            assert record["leaves"]==parent["leaves"]
+            np.testing.assert_allclose(record["tagged"],parent["tag_mass"],rtol=1.e-8,atol=0)
+        else:
+            assert "rar_early_gas_level" not in h
         assert math.isclose(h["aexp"].item(),record["a"],rel_tol=1.e-10)
         assert math.isclose(h["mass_sph"].item(),h["omega_b"].item()/h["omega_m"].item()/8**14,rel_tol=1.e-7)
         masses = f["particles/mass"]
@@ -63,7 +84,11 @@ for step, record in epochs.items():
         record.update(cdm_mass=total,bytes=path.stat().st_size)
         if step==start:
             total,lo,hi = 0.,np.inf,-np.inf
-            for lev in range(8,16):
+            if deep:
+                count = 0
+                gas_mass = 0.
+                extrema = np.array([[np.inf, np.inf], [-np.inf, -np.inf]])
+            for lev in range(8,cap+1):
                 name = f"level_{lev}"
                 if name not in f["hydro"]:
                     continue
@@ -77,11 +102,23 @@ for step, record in epochs.items():
                     gas=group["uold_1"][sl][leaf]
                     tagged=group["uold_18"][sl][leaf]
                     assert (gas>0).all() and np.isfinite(gas).all() and np.isfinite(tagged).all()
+                    if deep:
+                        px,py,pz,e = [group[f"uold_{j}"][sl][leaf] for j in (2,3,4,5)]
+                        thermal = (e-.5*(px*px+py*py+pz*pz)/gas)/gas
+                        assert np.isfinite(thermal).all() and np.all(thermal>0)
+                        count += gas.size
+                        gas_mass += gas.sum(dtype=float)/8**lev
+                        extrema[0] = np.minimum(extrema[0],[gas.min(),thermal.min()])
+                        extrema[1] = np.maximum(extrema[1],[gas.max(),thermal.max()])
                     frac=tagged/gas
                     lo=min(lo,frac.min())
                     hi=max(hi,frac.max())
                     total+=tagged.sum(dtype=float)/8**lev
             np.testing.assert_allclose(restored,[total,lo,hi],rtol=1.e-8,atol=1.e-12)
             record.update(native_restore=restored,disk=[total,lo,hi])
+            if deep:
+                assert count == record["leaves"]
+                np.testing.assert_allclose(gas_mass,record["gas"],rtol=1e-8,atol=0)
+                record.update(minimum=extrema[0].tolist(),maximum=extrema[1].tolist())
 print(json.dumps(dict(epochs=epochs,initial_level=14,cooling_calls=len(calls),
                       max_gas_mass_drift=max(gas_errors)),indent=2,allow_nan=False))
