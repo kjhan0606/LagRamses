@@ -2248,3 +2248,41 @@ leaves, 49,970,817 CDM particles and a maximum relative gas mass
 drift of 1.30e−10. The ceiling of L22 does not specify the level
 achieved in a galaxy. These runs have yet to test stellar production
 or AGN feedback at this location.
+
+### Does the baryon-only velocity response recur at the other site?
+
+[1793613](results/peak_gas_impulse_1793613/summary.json) repeated
+the estimate using the q_PP fields from steps 8 and 160. At radius
+40 cells the rms of the QUMOND minus Newtonian change was 32.857 m/s.
+After removing the linear spatial gradient it fell to 0.2368 m/s.
+The corresponding values at l_PP were 29.445 and 0.2027 m/s. For
+the q_PP centred change the relative rms discrepancy fell from
+3.721% to 1.408% when interpolating gravity in physical units.
+At l_PP the same comparison gave 2.713% and 0.832%.
+
+| Radius in cells | Centred change at q_PP (m/s) | After linear fit (m/s) |
+|---|---:|---:|
+| 8 | 6.604 | 0.00956 |
+| 16 | 13.169 | 0.03809 |
+| 32 | 26.294 | 0.15166 |
+| 40 | 32.857 | 0.23682 |
+
+The same hierarchy holds at both selected positions in one
+realization. The linear fit removes a combination of contraction,
+shear and rotation. This measurement alone cannot identify their
+individual contributions. Both sites use the same phenomenological
+baryon-only cosmology for the force switch. The two positions do
+not constitute a sample of independent galaxies.
+
+### Stability of the first matched checkpoint
+
+[1793200](results/peak_qpp_compare_1793200/stability.json) compared
+the new q_PP runs at z = 98.25 with 1790536. The common cell
+counts and pair counts match for every cut. Across nine measurements
+per field, the largest relative changes in the QUMOND to ΛCDM rms
+ratio were 6.91e−14 for acceleration and 1.89e−15 for velocity.
+The largest absolute changes in the cosines were 1.42e−13 and
+1.61e−15, respectively. This verifies the stability of the initial
+statistics with the updated settings at fixed L14 initial resolution.
+It does not measure convergence in spatial resolution or the effect
+of a change in the stellar table after stars form.

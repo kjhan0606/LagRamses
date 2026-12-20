@@ -1,0 +1,19 @@
+{
+  "previous": 1790536,
+  "max_changes": {
+    "increments_ms2": {
+      "q_rms_relative": 9.547918011776346e-15,
+      "lcdm_rms_relative": 6.59472476627343e-14,
+      "ratio_relative": 6.905587213168474e-14,
+      "cosine_absolute": 1.4183099139586375e-13
+    },
+    "increments_kms": {
+      "q_rms_relative": 1.887379141862766e-15,
+      "lcdm_rms_relative": 4.440892098500626e-16,
+      "ratio_relative": 1.887379141862766e-15,
+      "cosine_absolute": 1.609823385706477e-15
+    }
+  },
+  "comparisons_per_field": 9,
+  "scope": "Summary statistics at fixed initial resolution before stellar births."
+}
