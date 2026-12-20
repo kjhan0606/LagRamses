@@ -1,0 +1,35 @@
+[
+  {
+    "job": 1765503,
+    "start": 0,
+    "end": 24,
+    "scale": 0.01046884562391525,
+    "ranks": 16,
+    "after_cooling_entries": 144,
+    "min_create_sink": 2.657e-11,
+    "alerts": 0,
+    "sample": []
+  },
+  {
+    "job": 1766352,
+    "start": 24,
+    "end": 72,
+    "scale": 0.01151114804179476,
+    "ranks": 16,
+    "after_cooling_entries": 288,
+    "min_create_sink": 2.701e-11,
+    "alerts": 0,
+    "sample": []
+  },
+  {
+    "job": 1774968,
+    "start": 72,
+    "end": 195,
+    "scale": 0.01501900754072518,
+    "ranks": 16,
+    "after_cooling_entries": 738,
+    "min_create_sink": 2.786e-11,
+    "alerts": 0,
+    "sample": []
+  }
+]
