@@ -74,6 +74,7 @@ grep -Fq 'assert fine == cooling' reproduced.err
 mkdir perturbed
 (
  cd perturbed
+ ln -s ../tests tests
  for f in ../rank_*.log ../{minmod,summary,epochs}.json ../response.csv ../check.py ../g434_qwork.py;do
      if test -f "$f";then ln -s "$f" .;fi
  done
