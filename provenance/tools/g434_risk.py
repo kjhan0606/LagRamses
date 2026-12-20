@@ -12,8 +12,10 @@ grid = runpy.run_path('grid.py')
 bits = grid['CHILD_BITS']
 keys = grid['cell_keys']
 step = int(sys.argv[1])
-assert step in (195, 276)
-ref = (json.loads(Path('early.json').read_text())['qumond_endpoint'] if step == 195
+assert step in (62, 195, 276)
+paired = len(sys.argv) == 5 and sys.argv[3] == '--paired'
+ref = (json.loads(Path('lcdm.json').read_text())['lcdm'] if step == 62 else
+       json.loads(Path('early.json').read_text())['qumond_endpoint'] if step == 195
        else json.loads(Path('late.json').read_text())['gas'])
 target = np.array([1920, 2036, 1914])
 rows, peaks, sites = [], [], []
@@ -52,6 +54,7 @@ def measure(h, level):
     minimum = min(minimum, float(e.min(where=leaf, initial=np.inf)))
     valid = leaf.copy()
     score = np.zeros(leaf.shape)
+    divergence = np.zeros(leaf.shape) if paired and level == 12 else None
     axes = np.zeros(leaf.shape, dtype=np.int8)
     for d, v in enumerate((vx, vy, vz)):
         v /= rho
@@ -72,6 +75,8 @@ def measure(h, level):
                 central = v[sl, child]
                 inner = sign*(central-v[sl, sib])
                 outer = sign*(v[index[:, None], sib]-central)
+                if divergence is not None:
+                    divergence[sl, child] += .5*(inner+outer)
                 slope = np.maximum(0., np.minimum(inner, outer))
                 score[sl, child] += slope**2
                 axes[sl, child] += (slope > 0)
@@ -86,6 +91,39 @@ def measure(h, level):
             j, = np.flatnonzero((bits == target%2).all(axis=1))
             sites.append(dict(leaf=int(leaf[i,j]), valid=int(valid[i,j]), axes=int(axes[i,j]),
                               score=float(score[i,j]), heat=float(e[i,j]), rho=float(rho[i,j])))
+    if divergence is not None:
+        # Write only to private node-local scratch. Sort by parent key,
+        # then by child index so the two snapshots can be intersected.
+        if step in (62, 195):
+            field = np.empty((len(key), 8), dtype=[('valid','?'), ('axes','u1'),
+                             ('score','f8'), ('div','f8'), ('rho','f8')])
+            field['valid'], field['axes'], field['score'] = valid, axes, score
+            field['div'], field['rho'] = divergence, rho
+            np.save(f'{sys.argv[4]}/keys{step}', ordered)
+            disk = np.lib.format.open_memmap(f'{sys.argv[4]}/data{step}.npy', mode='w+',
+                                             dtype=field.dtype, shape=field.shape)
+            for a in range(0, len(key), 65536):
+                sl = slice(a, a+65536)
+                disk[sl] = field[order[sl]]
+            del disk, field
+        buffered = []
+        for cut in (.25, 1., 4.):
+            a, b = np.nonzero((axes == 3) & (score > cut))
+            pts = 2*xyz[a] + bits[b]
+            assert len(pts) < 100000
+            offsets = np.indices((5, 5, 5)).reshape(3, -1).T-2
+            cells = (pts[:, None]+offsets[None]).reshape(-1, 3) % (2*n)
+            unique = np.unique(keys(cells, 2*n))
+            coords = np.array(np.unravel_index(unique, (2*n,)*3)).T
+            wanted = keys(coords//2, n)
+            index = order[np.minimum(np.searchsorted(ordered, wanted), len(key)-1)]
+            covered = key[index] == wanted
+            existing = covered & leaf[index, (coords%2) @ [1, 2, 4]]
+            buffered.append(dict(cut=cut, centers=len(pts), distinct=len(coords),
+                                 leaves=int(existing.sum()), absent=int((~covered).sum()),
+                                 already_finer=int((covered & ~existing).sum()),
+                                 extra=7*int(existing.sum())))
+        write('buffers', buffered)
     for k in (1, 3):
         eligible = valid & (axes >= k)
         field = np.where(eligible, score, 0.)

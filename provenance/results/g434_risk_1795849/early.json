@@ -1,0 +1,27 @@
+{
+  "first_in_log": {
+    "preceding_fine_step_in_log": 4,
+    "report": "*** DIAG rank=   4 godunov+sync lev= 8 eint_min= -4.308E-13 neg=    12 d=  1.353E-01 v= -1.08E-04  2.57E-04 -1.75E-04"
+  },
+  "levels": {
+    "8": {
+      "reports": 78,
+      "negative_leaf_visits_lower_bound": 296684,
+      "overflow_reports": 0,
+      "minimum_energy_density_code": -1.619e-12
+    }
+  },
+  "scope": "Repeated leaf visits. MPI log order is not a step identifier.",
+  "lcdm_endpoint": {
+    "aexp": 0.015019007540725313,
+    "leaves": 76321036,
+    "nonpositive": 0,
+    "min_energy_density_code": 1.0153350768794735e-15
+  },
+  "qumond_endpoint": {
+    "aexp": 0.015019007540725183,
+    "leaves": 72006460,
+    "nonpositive": 0,
+    "min_energy_density_code": 1.8228925494505687e-11
+  }
+}
