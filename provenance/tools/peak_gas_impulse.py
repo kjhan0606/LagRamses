@@ -32,7 +32,7 @@ def hydro(rho, v, pressure, order, dx):
     return adv, p
 
 
-def read(name, centre, index):
+def read(name, centre, index, *, primitives=False):
     branch = name[0]
     number = 2 if index == 1 and (branch == "q" or Path(name, "output_00002").is_dir()) else 1
     sub = Path(name, f"output_{number:05d}")
@@ -79,9 +79,13 @@ def read(name, centre, index):
     v = buf[1:4]/rho
     pressure = (gamma-1)*(buf[4]-.5*rho*np.sum(v*v, axis=0))
     assert pressure.min() > 0
-    result = dict(velocity=core(v), gravity=core(buf[5:8]))
-    for order in (2, 4):
-        result[f"adv{order}"], result[f"p{order}"] = hydro(rho,v,pressure,order,DX)
+    if primitives:
+        # Include the two-cell margin for conservative flux derivatives.
+        result = (rho, v, buf[5:8], pressure)
+    else:
+        result = dict(velocity=core(v), gravity=core(buf[5:8]))
+        for order in (2, 4):
+            result[f"adv{order}"], result[f"p{order}"] = hydro(rho,v,pressure,order,DX)
     density = [float(info[k]) for k in ("omega_m","omega_l","omega_k")]
     np.testing.assert_allclose(sum(density), 1., atol=1.e-10, rtol=0)
     return result, dict(step=step, a=a, omega=density, time=float(info["time"]), vunit_ms=vunit,
