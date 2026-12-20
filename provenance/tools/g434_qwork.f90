@@ -16,16 +16,16 @@ subroutine observe_qwork(lev) bind(C,name="__wrap_set_uold_")
        integer(c_int),intent(in)::level
      end subroutine
   end interface
-  integer::j,k,i,g,d,idx,n,n0,n1,n2,post_idx
+  integer::j,k,i,g,d,idx,n,bad_old,bad_flux,bad_kick,post_idx
   real(dp)::rho,e0,e1,e2,minimum,lo2,h(3),kick(3),q(5),pre(5),post(5),x(3)
-  real(dp)::tracer,initial,alternate,final,delta,scale,err,energy
+  real(dp)::mask_fraction,initial,alternate,final,delta,scale,err,energy
   if(pressure_fix.or.eeos_poly_coeff>0d0.or..not.poisson.or..not.use_mond)error stop 51
   if(nvar/=18.or.nener/=0.or.ndim/=3.or.ncpu/=16.or.lev<8.or.lev>13)error stop 52
   if(numbtot(1,lev)==0)then
      call original(lev)
      return
   endif
-  n=0;n0=0;n1=0;n2=0;idx=0;post_idx=0
+  n=0;bad_old=0;bad_flux=0;bad_kick=0;idx=0;post_idx=0
   minimum=huge(1d0);lo2=huge(1d0)
   do j=1,active(lev)%ngrid
      g=active(lev)%igrid(j)
@@ -38,11 +38,11 @@ subroutine observe_qwork(lev) bind(C,name="__wrap_set_uold_")
         e1=unew(i,5)-.5d0*sum(unew(i,2:4)**2)/rho
         if(.not.all(ieee_is_finite([e0,e1,rho,unew(i,18)])))error stop 54
         n=n+1
-        if(e0<=0d0)n0=n0+1
-        if(e1<=0d0)n1=n1+1
+        if(e0<=0d0)bad_old=bad_old+1
+        if(e1<=0d0)bad_flux=bad_flux+1
         if(e1>=minimum)cycle
         idx=i;minimum=e1;initial=e0
-        q=uold(i,1:5);pre=unew(i,1:5);tracer=unew(i,18)/rho
+        q=uold(i,1:5);pre=unew(i,1:5);mask_fraction=unew(i,18)/rho
         h=.5d0*dtnew(lev)*f(i,1:3)
         do d=1,3
            x(d)=boxlen*(xg(g,d)+(real(ibits(k-1,d-1,1),dp)-.5d0)*.5d0**lev)
@@ -58,7 +58,7 @@ subroutine observe_qwork(lev) bind(C,name="__wrap_set_uold_")
         if(son(i)/=0)cycle
         e2=uold(i,5)-.5d0*sum(uold(i,2:4)**2)/uold(i,1)
         if(.not.ieee_is_finite(e2))error stop 55
-        if(e2<=0d0)n2=n2+1
+        if(e2<=0d0)bad_kick=bad_kick+1
         if(e2<lo2)then
            post_idx=i;lo2=e2
         endif
@@ -76,7 +76,7 @@ subroutine observe_qwork(lev) bind(C,name="__wrap_set_uold_")
   delta=dot_product(q(2:4)+.5d0*kick,h)-dot_product(pre(2:4)+.5d0*kick,kick)/pre(1)
   alternate=minimum+delta
   if(.not.all(ieee_is_finite([x,h,err,alternate])))error stop 57
-  write(*,'(A,9(1x,I0),29(1x,ES25.16E3))') 'G434_QWORK_V1',nstep_coarse,lev,myid,n,n0,n1,n2,idx,post_idx, &
-       dtnew(lev),x,tracer,initial,minimum,final,lo2,alternate,err,q,pre,post,h
+  write(*,'(A,9(1x,I0),29(1x,ES25.16E3))') 'G434_QWORK_V1',nstep_coarse,lev,myid,n,bad_old,bad_flux,bad_kick,idx,post_idx, &
+       dtnew(lev),x,mask_fraction,initial,minimum,final,lo2,alternate,err,q,pre,post,h
   flush(output_unit)
 end subroutine
