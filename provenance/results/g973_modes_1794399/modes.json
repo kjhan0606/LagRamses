@@ -1,0 +1,74 @@
+{
+  "10": {
+    "inherited_modes": 2048383,
+    "other_modes": 14728833,
+    "rms_change": 0.025691534745798078,
+    "rms_new_band_change": 3.170671362563983e-16,
+    "relative_inherited_error": 7.935885553639716e-15,
+    "relative_unexplained": 1.4024635783987283e-14,
+    "shape": [
+      256,
+      256,
+      256
+    ],
+    "start": [
+      384,
+      382,
+      384
+    ],
+    "trace": {
+      "n": 63296,
+      "relative_rms": 0.02344527381733335,
+      "correlation": 0.9997251699575765,
+      "max_abs": 0.10502031741577844
+    }
+  },
+  "11": {
+    "inherited_modes": 9393931,
+    "other_modes": 66831093,
+    "rms_change": 0.008603947604143507,
+    "rms_new_band_change": 5.08702718414461e-16,
+    "relative_inherited_error": 4.055069613127595e-14,
+    "relative_unexplained": 6.862390120742917e-14,
+    "shape": [
+      424,
+      424,
+      424
+    ],
+    "start": [
+      812,
+      806,
+      812
+    ],
+    "trace": {
+      "n": 506368,
+      "relative_rms": 0.008287018121703717,
+      "correlation": 0.9999656635573411,
+      "max_abs": 0.03850548149422517
+    }
+  },
+  "12": {
+    "inherited_modes": 54439939,
+    "other_modes": 384536061,
+    "rms_change": 0.002977595346047661,
+    "rms_new_band_change": 3.601454106156912e-16,
+    "relative_inherited_error": 8.194454024254396e-14,
+    "relative_unexplained": 1.3974966794822643e-13,
+    "shape": [
+      760,
+      760,
+      760
+    ],
+    "start": [
+      1668,
+      1654,
+      1668
+    ],
+    "trace": {
+      "n": 4050944,
+      "relative_rms": 0.0029300970172492628,
+      "correlation": 0.9999957073664806,
+      "max_abs": 0.01369527781531596
+    }
+  }
+}
