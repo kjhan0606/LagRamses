@@ -53,7 +53,7 @@ for i in 0 1; do
     show "$p/cyl.npz" >cyl$i.npz
     show "$p/enclosed.npz" >enclosed$i.npz
 done
-export PYTHONPATH="$out" MPLCONFIGDIR="$out/.mpl"
+export PYTHONPATH="$out:$out/provenance/tools" MPLCONFIGDIR="$out/.mpl"
 d=$base/rar_m12_spectra_1799054
 for f in artifacts.sha256 templates.sha256;do cmp "$d/$f" <(show results/rar_m12_spectra_1799054/$f);done
 (cd "$d";sha256sum --strict --status -c templates.sha256 artifacts.sha256)
