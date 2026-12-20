@@ -26,17 +26,17 @@ end = kernel.index('  ! Update total energy',mid)
 tail = kernel.index('end subroutine synchydrofine1',end)
 # Evaluate kinetic energy from the actual stored momenta. Round once when
 # writing the conserved energy, preserving the original momentum update.
-kernel = kernel[:start]+"""  real(16)::thermal(nvector),rho,kenergy
+kernel = kernel[:start]+"""  real(16)::thermal(nvector),rho_z9_diag,kenergy
   if(ndim/=3.or.nlevelmax/=9.or.levelmin/=8)error stop 'wrong mesh for parent'
   do i=1,ncell
-     rho=real(uold(ind_cell(i),1),16)
-     if(rho<=real(smallr,16))error stop 'invalid density for parent kick'
-     kenergy=sum(real(uold(ind_cell(i),2:4),16)**2)/(2.0_16*rho)
+     rho_z9_diag=real(uold(ind_cell(i),1),16)
+     if(rho_z9_diag<=real(smallr,16))error stop 'invalid density for parent kick'
+     kenergy=sum(real(uold(ind_cell(i),2:4),16)**2)/(2.0_16*rho_z9_diag)
      thermal(i)=real(uold(ind_cell(i),neul),16)-kenergy
   end do
 """+kernel[mid:end]+"""  do i=1,ncell
-     rho=real(uold(ind_cell(i),1),16)
-     kenergy=sum(real(uold(ind_cell(i),2:4),16)**2)/(2.0_16*rho)
+     rho_z9_diag=real(uold(ind_cell(i),1),16)
+     kenergy=sum(real(uold(ind_cell(i),2:4),16)**2)/(2.0_16*rho_z9_diag)
      uold(ind_cell(i),neul)=real(thermal(i)+kenergy,dp)
      if(abs((real(uold(ind_cell(i),neul),16)-kenergy)-thermal(i)) > &
           0.501_16*real(spacing(uold(ind_cell(i),neul)),16))error stop 'energy rounding'
