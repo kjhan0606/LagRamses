@@ -1358,3 +1358,71 @@ calibration uncertainty nor independent measurements of the underlying
 rotation curve. The axisymmetric prediction was fitted to these same
 images. We use the image as an alternative weighting of the local
 line profiles to assess sensitivity.
+
+[Grammar 1796478](results/rar_p2_screen_1796478/checks.csv) first
+reproduced the archived first moments and all six odd spectral
+projections exactly for the physical and smooth libraries. We then
+used the modified adjoint for both, holding every latent draw fixed.
+For example, under constant SFR, the median noise-weighted change
+for J104016 is 7.09 for QUMOND and 7.35 for NFW. Scaling each annulus
+by the measured unit-speed response reduces these discrepancies to
+0.76 and 0.75. For J124350 the corresponding residuals are 1.58
+and 1.55. A scalar response cannot reproduce an arbitrary change
+in angular weighting within a ring.
+
+## Sensitivity to the assumed brightness distribution
+
+[Grammar 1796509](results/rar_p2_maptest_1796509/rates.csv) compares
+five likelihoods with new rotation signs and noise realizations.
+The same disjoint split supplies 1024 templates per model, 512
+calibration surveys and 512 test surveys per gravity label. The
+primary six targets have different group identifiers. We evaluate
+each fit on the original angular weights, the image-based weights
+and their midpoint. Calibration uses the corresponding assumption
+of the fit. It is separate from the test injections.
+
+The gradient model uses the earlier 0.1 standard deviation. The ring
+model scales every spectral weight by the unit-speed response. The
+map model uses the full pixel-by-pixel change. The last model adds
+a Gaussian nuisance term along the difference between the two
+projected signals, independently for each galaxy. Its centre is the
+midpoint and its standard deviation is half the difference. This
+is a linear model in observable space. It permits extrapolation and
+does not impose a positivity constraint on a physical brightness map.
+
+The table gives percentages for image-weighted injections under the
+constant-SFR and formed-mass assumptions, respectively. The first
+column of rates measures rejection of both gravity labels in physical
+injections. The other two measure false positives under the smooth
+contrast and detections of the full contrast. The tests use separately
+calibrated 5% tails and no preselection on absolute fit.
+
+| Fit | Both rejected | False positives | Detections |
+|---|---:|---:|---:|
+| Axisymmetric | 100 / 100 | 9.38 / 5.86 | 50.00 / 39.26 |
+| Gradient | 99.71 / 99.71 | 6.35 / 6.45 | 45.70 / 39.75 |
+| Ring | 13.38 / 14.55 | 4.69 / 5.18 | 49.51 / 44.04 |
+| Map | 6.25 / 5.37 | 3.03 / 3.42 | 43.07 / 36.91 |
+| Gaussian nuisance | 7.52 / 7.32 | 4.30 / 4.00 | 49.51 / 37.89 |
+
+All five classifiers identify every gravity label in these particular
+physical injections. The absolute fits show why this is insufficient.
+For midpoint injections even the full map model rejects both gravity
+labels in 37.79 / 39.36% of cases. The Gaussian nuisance model gives
+3.22 / 3.13%. Omitting J130235 from the image-weighted test leaves
+the latter model with a false-positive rate of 4.79 / 4.59% and a
+detection rate of 45.51 / 40.04%. The two centrals alone give 28.61 /
+25.00% detection. Omitting the pilot gives 40.43 / 37.89%.
+
+These tests deliberately span one measured direction in the space
+of spectra. Successful interpolation along this direction is not a
+validation on independent sky structure. The mask and brightness
+can also correlate with the noise in the unseen channels. This
+experiment does not simulate that correlation. It establishes a
+failure of a simple radial gradient for these map-weighted injections,
+without testing whether the observed spectra prefer either gravity law.
+
+The larger arrays are in the corresponding job directories below
+`/gpfs/kjhan/RAR_QUMOND/analysis/`. The Git archives for 1796469,
+1796478 and 1796509 include the full checksum manifests and a
+separate local manifest for the smaller files.
