@@ -1,0 +1,42 @@
+{
+  "parent": 256,
+  "box_Mpc_h": 25,
+  "redshift": 99,
+  "fields": {
+    "q_delta": {
+      "rms": 0.0001639165961396935,
+      "first_shell_rms": 0.0001639153233194645,
+      "residual_rms": 6.459652201055303e-07
+    },
+    "q_convergence": {
+      "rms": 0.03598036472861051,
+      "first_shell_rms": 0.03598008130477934,
+      "residual_rms": 0.0001428121272105948
+    },
+    "l_delta": {
+      "rms": 0.05811296289604598,
+      "first_shell_rms": 0.010632359970351184,
+      "residual_rms": 0.05713203692825305
+    },
+    "l_convergence": {
+      "rms": 41.97026908845837,
+      "first_shell_rms": 7.682571045840505,
+      "residual_rms": 41.261140657333115
+    }
+  },
+  "rows": 24,
+  "control": {
+    "q": {
+      "zoom_delta": -0.0003508710013081003,
+      "predicted_l8_band_convergence": -0.07700316587174513,
+      "uniform_delta": -0.00035087316753667515,
+      "uniform_convergence": -0.07700169312577124
+    },
+    "l": {
+      "zoom_delta": 0.013141957905170108,
+      "predicted_l8_band_convergence": 10.180152015858015,
+      "uniform_delta": 0.013137078437562712,
+      "uniform_convergence": 9.545038331302349
+    }
+  }
+}
