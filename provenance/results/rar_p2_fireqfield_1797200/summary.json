@@ -1,0 +1,18 @@
+{
+  "host": "m11b",
+  "eligible": 19,
+  "pairs": 8,
+  "outer_pairs": 3,
+  "1": {
+    "regular": 8,
+    "with_outer": 8,
+    "outer_valid": 24,
+    "outer_reversal": 24
+  },
+  "2": {
+    "regular": 8,
+    "with_outer": 8,
+    "outer_valid": 24,
+    "outer_reversal": 24
+  }
+}

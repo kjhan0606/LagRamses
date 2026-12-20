@@ -1,0 +1,8 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+grid 512 64
+grid 256 64
+grid 384 96
+eligible 19 pairs 8
+regular views [8, 8]
+M11B_REPRODUCED
