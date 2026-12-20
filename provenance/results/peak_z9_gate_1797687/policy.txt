@@ -1,0 +1,3 @@
+Two updates, noutput=1 aout=1.1 (unreachable), no snapshots or backups, 2 GiB budget.
+/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_half_K1I4JPI5/effective.nml tout=1e100 foutput=fbackup=1e9, free bytes 107225368494080
+Half step dt=0.02125. Coarse clock.json supplies the comparison epochs.

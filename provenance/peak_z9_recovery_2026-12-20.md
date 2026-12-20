@@ -161,3 +161,45 @@ The peak depends on the 256³ grid and warrants a test with a smaller
 time step. There is no evidence here for a resolved galaxy at the peak.
 The [gas expansion measurements](peak_gas_expansion_2026-12-21.md)
 use the original positions, irrespective of the final density maxima.
+
+## Sensitivity to the time step at fixed resolution
+
+A change in summation precision cannot measure the integration error
+in the rapidly growing peaks. We therefore use the same executable
+from 1795150, the same calibrated phases and the same fixed mesh as
+1795165. The new step in supercomoving time is 0.02125 instead of
+0.0425. The only change to the parent namelist is the safety cap
+nstepmax, from 1500 to 3000. No physical prescription changes.
+This test has no black holes, AGN, dust or radiation transport.
+The stellar prescription, metals, UV heating and cooling remain active.
+
+[Grammar 1797687](results/peak_z9_gate_1797687/transport.json) passed
+the first two half steps. Their final clock and gas mass agreed with
+the first full step at relative tolerance 10⁻¹⁰. There were no thermal
+mismatches. The run used
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_half_K1I4JPI5/effective.nml`.
+It wrote no snapshot or backup with noutput=1, aout=1.1, tout=1e100
+and foutput=fbackup=10⁹.
+
+Job 1797701 uses d43fb470 on 16 MPI ranks at 16 GiB each for up to
+36 hours. Its audited input is
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_half_crUBsdBa/effective.nml`
+(SHA-256 eb445baa9945145d62da7e057931d814ca68fbbf98a67806eba4e94db3dfa848).
+The settings noutput=1, aout=0.1, tout=1e100, foutput=fbackup=10⁹
+schedule a single 3.4 GiB dump with no backup. The budget is 10 GiB
+with 98 TiB available. The code must reach the earlier comparison
+epochs at updates 1242 and 2344, then first cross a = 0.1 at update
+2896 within the existing epoch tolerances. It applies the same
+thermal and transport checks to every step.
+
+Job 1797702 uses 8ca74e7d after successful completion of 1797701.
+It checks both density maxima at both peak positions, counts cells
+above 100 times the mean density, compares density, peculiar velocity
+and thermal energy fields, and measures changes in C at fixed positions.
+It uses one CPU and 12 GiB for up to 15 minutes. Two time steps can
+reveal sensitivity at fixed spatial resolution. They cannot determine
+a formal convergence order or test spatial resolution.
+
+At 03:47 KST the matched ΛCDM parent 1795166 had started. Grammar
+listed 1797701 as pending on priority and 1797702 on afterok:1797701.
+No half-step endpoint or matched ΛCDM endpoint was available.
