@@ -1,0 +1,42 @@
+{
+  "assumed_errors": [
+    [
+      "ideal",
+      0.0,
+      0.0
+    ],
+    [
+      "phase5",
+      5.0,
+      0.0
+    ],
+    [
+      "phase10",
+      10.0,
+      0.0
+    ],
+    [
+      "phase20",
+      20.0,
+      0.0
+    ],
+    [
+      "scale25",
+      0.0,
+      0.25
+    ],
+    [
+      "scale50",
+      0.0,
+      0.5
+    ]
+  ],
+  "units": "phase degrees and fractional streaming amplitude",
+  "test": "Replay 1794196 with the same noise. Apply both bias signs separately to the projected streaming correction and keep both stipulated radial trends.",
+  "calibration": "Max of 245th order statistics across the 72 training cells and both signs for each bias size. Baseline uses the original ideal thresholds.",
+  "methods": [
+    "flow",
+    "flow_geometry"
+  ],
+  "observed_velocities": false
+}

@@ -1,0 +1,1 @@
+Intensity and static midplanes only. No measured velocity, new dump or backup.
