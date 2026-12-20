@@ -1,0 +1,176 @@
+{
+  "site": "l_PP",
+  "step": 8,
+  "previous": 0,
+  "aexp": 0.010075961922927113,
+  "time": -76.50641810930354,
+  "dt": 0.34,
+  "centre": [
+    8224,
+    8224,
+    8224
+  ],
+  "cell_msun": 4597.173995641407,
+  "coarse": {
+    "4": {
+      "r_ckpc_h": 24.4140625,
+      "mean_msun": 1232422.233769052,
+      "extra_msun": 0.2950748623272818,
+      "change_q": 7.0517536158463,
+      "change_n": 6.756678753519017,
+      "compensated_msun": 7.461544547785865e-07,
+      "compensated_over_total": 2.5286954262847053e-06,
+      "rates_msun_per_code_time": {
+        "net": 1.7415258701769445,
+        "velocity": 1.7415261698220357,
+        "advection": -2.9964506999083857e-07,
+        "second_order": 1.741525806204912
+      },
+      "interval_msun": 0.2950748623272818,
+      "endpoint_estimate_msun": 0.29605939793008057,
+      "endpoint_fractional_residual": 0.00333656210167699
+    },
+    "8": {
+      "r_ckpc_h": 48.828125,
+      "mean_msun": 9859377.870152416,
+      "extra_msun": 2.360593675588433,
+      "change_q": 56.414107961649236,
+      "change_n": 54.0535142860608,
+      "compensated_msun": 2.3790357595596005e-05,
+      "compensated_over_total": 1.0078124770738321e-05,
+      "rates_msun_per_code_time": {
+        "net": 13.932176684846338,
+        "velocity": 13.932179015107296,
+        "advection": -2.330260749614268e-06,
+        "second_order": 13.932175995861572
+      },
+      "interval_msun": 2.360593675588433,
+      "endpoint_estimate_msun": 2.3684700364238775,
+      "endpoint_fractional_residual": 0.003336601684947437
+    },
+    "16": {
+      "r_ckpc_h": 97.65625,
+      "mean_msun": 78875022.96121933,
+      "extra_msun": 18.884582875845116,
+      "change_q": 451.3086561838064,
+      "change_n": 432.4240733079613,
+      "compensated_msun": 0.0007826671949934294,
+      "compensated_over_total": 4.144477006132463e-05,
+      "rates_msun_per_code_time": {
+        "net": 111.45641464082772,
+        "velocity": 111.45643327600163,
+        "advection": -1.8635173621785687e-05,
+        "second_order": 111.4564086862865
+      },
+      "interval_msun": 18.884582875845116,
+      "endpoint_estimate_msun": 18.947590488940712,
+      "endpoint_fractional_residual": 0.003336457760800641
+    },
+    "32": {
+      "r_ckpc_h": 195.3125,
+      "mean_msun": 631000183.6897546,
+      "extra_msun": 151.07118433707907,
+      "change_q": 3610.3284425896145,
+      "change_n": 3459.257258252535,
+      "compensated_msun": 0.027114819823050265,
+      "compensated_over_total": 0.00017948373107706664,
+      "rates_msun_per_code_time": {
+        "net": 891.6186828796011,
+        "velocity": 891.618832316768,
+        "advection": -0.0001494371657935642,
+        "second_order": 891.6186351666539
+      },
+      "interval_msun": 151.07118433707907,
+      "endpoint_estimate_msun": 151.5751760895322,
+      "endpoint_fractional_residual": 0.003336121012519377
+    },
+    "aperture": {
+      "r_ckpc_h": 378.63189141809085,
+      "mean_msun": 4597173995.641407,
+      "extra_msun": 1100.4739954532756,
+      "change_q": 26299.19475329859,
+      "change_n": 25198.720757845316
+    }
+  },
+  "fine": {
+    "4": {
+      "r_ckpc_h": 24.4140625,
+      "mean_msun": 1232422.233769052,
+      "extra_msun": 0.2950748625204664,
+      "change_q": 7.051753583300011,
+      "change_n": 6.756678720779545,
+      "compensated_msun": 7.470958236329285e-07,
+      "compensated_over_total": 2.5318856958922075e-06,
+      "rates_msun_per_code_time": {
+        "net": 1.7415258697795328,
+        "velocity": 1.7415261693982438,
+        "advection": -2.996186885929303e-07,
+        "second_order": 1.7415258057932534
+      },
+      "interval_msun": 0.2950748625204664,
+      "endpoint_estimate_msun": 0.2960593978625206,
+      "endpoint_fractional_residual": 0.0033365612158370132
+    },
+    "8": {
+      "r_ckpc_h": 48.828125,
+      "mean_msun": 9859377.870152416,
+      "extra_msun": 2.360593670607299,
+      "change_q": 56.41410785361534,
+      "change_n": 54.05351418300803,
+      "compensated_msun": 2.378175665716902e-05,
+      "compensated_over_total": 1.0074481243123387e-05,
+      "rates_msun_per_code_time": {
+        "net": 13.932176693626438,
+        "velocity": 13.932179023862332,
+        "advection": -2.330235687810137e-06,
+        "second_order": 13.932176005111907
+      },
+      "interval_msun": 2.360593670607299,
+      "endpoint_estimate_msun": 2.3684700379164947,
+      "endpoint_fractional_residual": 0.0033366044344129674
+    },
+    "16": {
+      "r_ckpc_h": 97.65625,
+      "mean_msun": 78875022.96121933,
+      "extra_msun": 18.88458289258255,
+      "change_q": 451.3086560842965,
+      "change_n": 432.4240731917139,
+      "compensated_msun": 0.0007827082354571281,
+      "compensated_over_total": 4.144694325044154e-05,
+      "rates_msun_per_code_time": {
+        "net": 111.45641460781749,
+        "velocity": 111.45643324289615,
+        "advection": -1.863507834711528e-05,
+        "second_order": 111.45640865371526
+      },
+      "interval_msun": 18.88458289258255,
+      "endpoint_estimate_msun": 18.947590483328977,
+      "endpoint_fractional_residual": 0.0033364565743824134
+    },
+    "32": {
+      "r_ckpc_h": 195.3125,
+      "mean_msun": 631000183.6897546,
+      "extra_msun": 151.07118418292708,
+      "change_q": 3610.3284409075477,
+      "change_n": 3459.25725672462,
+      "compensated_msun": 0.027114672214271815,
+      "compensated_over_total": 0.00017948275417924544,
+      "rates_msun_per_code_time": {
+        "net": 891.618682610954,
+        "velocity": 891.6188320482288,
+        "advection": -0.0001494372737735261,
+        "second_order": 891.618634897963
+      },
+      "interval_msun": 151.07118418292708,
+      "endpoint_estimate_msun": 151.5751760438622,
+      "endpoint_fractional_residual": 0.003336121734008844
+    },
+    "aperture": {
+      "r_ckpc_h": 378.63189141809085,
+      "mean_msun": 4597173995.641407,
+      "extra_msun": 1100.4739954790152,
+      "change_q": 26299.19474733471,
+      "change_n": 25198.720751855693
+    }
+  }
+}
