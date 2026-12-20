@@ -1,0 +1,33 @@
+verified 1 90
+verified 1 0
+verified 1 45
+verified 1 135
+verified 1 180
+verified 1 225
+verified 1 315
+verified 1 270
+verified 2 0
+verified 2 45
+verified 2 90
+verified 2 135
+verified 2 180
+verified 2 225
+verified 2 270
+verified 2 315
+1 common fit 788 23.319
+1 common inclination_known 788 16.374
+1 common pa_known 788 8.838
+1 common both_known 788 8.632
+1 available fit 1024 25.244
+1 available inclination_known 816 16.949
+1 available pa_known 1021 8.0
+1 available both_known 900 8.025
+2 common fit 865 19.085
+2 common inclination_known 865 14.522
+2 common pa_known 865 6.983
+2 common both_known 865 7.179
+2 available fit 1021 22.818
+2 available inclination_known 884 14.793
+2 available pa_known 983 6.823
+2 available both_known 874 7.13
+M11D_ORIENTATION_VERIFIED
