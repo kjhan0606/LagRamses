@@ -2091,3 +2091,66 @@ variation. It gives no bound on the quadrature error. A residual can
 include the use of two snapshots, the timing of the force, numerical
 transport, and differences between the reconstructed pressure force
 and the fluxes used by the code. No fluid element is followed.
+
+### Sensitivity to the interpolation of gravity
+
+[1793592](results/peak_gas_impulse_1793592/summary.json) measured
+the effect of switching from Newtonian gravity to QUMOND in the
+baryon-only runs at l_PP. Both used the same 70 input fields and
+the same executable. This comparison isolates the response to the
+switch, including subsequent changes in the gas. The two-endpoint
+estimate missed the centred velocity change by 2.713% at all four
+radii. The half swing in the estimated gravity impulse reached
+22.2% of the change at radius 40. This prompted a second estimate.
+
+The velocity and acceleration units in patch/cuRamses/units.f90
+vary as a⁻¹ and a⁻³. In the second estimate we interpolate physical
+acceleration linearly in a. We integrate the corresponding code
+force using the expansion law in patch/cuRamses/init_time.f90,
+
+    dτ/da = [a³ (Ωm + Ωk a + ΩΛ a³)]^(−1/2).
+
+Let s = (a − a₀)/(a₁ − a₀). The two weights of the native gravity
+fields are the integrals of (1−s)(a/a₀)³ and s(a/a₁)³ against dτ.
+We use 16 Gauss–Legendre nodes and normalize the interval to the
+saved clock. An Einstein–de Sitter case with physical acceleration
+2 + 3a has an analytic integral. Pressure and advection keep the
+same quadrature in both comparisons. Two snapshots cannot determine
+which interpolation gives the true time history of the force.
+
+[1793606](results/peak_gas_impulse_1793606/summary.json) uses
+79856165. The measured velocity changes agree with the first
+analysis at l_PP. The table reports the QUMOND minus Newtonian
+baryon-only change in m/s. The errors are relative rms values for
+the sum of gravity, advection and pressure, in per cent. The last
+column applies the physical interpolation after removing the full
+linear flow.
+
+| Radius in cells | Centred rms | After linear fit | Native error | Physical error | Physical error after linear fit |
+|---|---:|---:|---:|---:|---:|
+| 8 | 5.918 | 0.00819 | 2.713 | 0.832 | 2.078 |
+| 16 | 11.801 | 0.03262 | 2.713 | 0.832 | 1.079 |
+| 32 | 23.562 | 0.12979 | 2.713 | 0.832 | 0.987 |
+| 40 | 29.445 | 0.20268 | 2.713 | 0.832 | 0.983 |
+
+The centred change grows nearly in proportion to radius. At 40 cells
+the linear fit removes most of the signal. The rms change left over
+is about 0.69% of the centred amplitude. This includes any departure
+from a linear spatial gradient and depends on the size of the sphere.
+The numerical experiment measures coherent peculiar motion in a
+pre-stellar region. It gives no evidence for circular motion or for
+a resolved feature in an observed rotation curve.
+
+The following Grammar jobs use 79856165, one CPU, 10 GiB and up to
+25 minutes each. They read existing outputs and write only summaries.
+Each row specifies an afterok dependency. The second and third rows
+include a Newtonian baryon control for the same input as QUMOND.
+The last row uses the new runs with the shared primordial table and
+the higher refinement ceiling. It has no Newtonian baryon control.
+
+| Job | Site | Models | Dependency |
+|---|---|---|---|
+| 1793613 | q_PP | QUMOND and Newtonian baryons | 1790641 |
+| 1793614 | l_PP | QUMOND, Newtonian baryons and ΛCDM | 1782492 |
+| 1793615 | q_PP | QUMOND, Newtonian baryons and ΛCDM | 1790654 |
+| 1793616 | q_PP | QUMOND and ΛCDM with shared stellar tables | 1793486 |
