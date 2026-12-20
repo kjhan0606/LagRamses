@@ -1,0 +1,1 @@
+Group 434 minmod CFL=0.1 nremap=40 z=65.5823 match /gpfs/kjhan/RAR_QUMOND/runs/g434_work_match_L461JoC1/trial/effective.nml noutput=1 aout=0.0150190075407252 tout=1e100 foutput=fbackup=1e9 nstepmax=128. One dump (~23 GiB, max 64 GiB), zero backups, 4 GiB log allowance. Free bytes 138063955099648
