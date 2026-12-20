@@ -1539,3 +1539,38 @@ recover the original grid counts and tagged mass, and reach the
 paired epoch. L22 sets a ceiling. Testing actual stellar births,
 mass return and convergence of the inner radial force will require
 later epochs. The pre-existing trajectories continue separately.
+
+## Compare stored stellar yields at a common scale factor
+
+The [reader test](results/peak_qpp_p3_check_1793171/) ran on Grammar
+using e797299b. It read two existing stellar arrays and appended
+synthetic MPI restart parameters to the complete one. Both valid test
+records passed. Seven negative controls failed as intended, including
+a one-step change in the floating-point representation of the final
+Population III entry. These tests establish how the reader treats its
+inputs. The new checkpoints must still pass independently.
+
+Each checkpoint must reproduce all 5,459,848 source values from the
+original ΛCDM checkpoint, including the final 1,593 Population III
+values. The reader also checks the original 5,458,255 common values
+against the earlier QUMOND file. It checks the MPI metadata separately.
+Version 15 records the QUMOND restart policy. Version 16 records the
+native policy and includes the domain count, birth thresholds and
+AGN efficiencies. The reader requires the stored early gas level
+and fraction to be 22 and 0.5 in both files. The QUMOND file must
+also record mode 127 and both comoving source widths of 2⁻²¹ box lengths.
+
+Grammar 1793174 requires 1793127, 1793128 and 1793171 to succeed.
+Grammar 1793175 requires 1793174 to succeed and checks its HDF5 epoch.
+Both integrations start at z = 99 with revision e797299b of the runner.
+Each has noutput = 1, tout = 1e100 and fbackup = 1e9. There are no
+scheduled backups. Available space was 136 TiB.
+
+* QUMOND uses `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_epoch_q_1793174/effective.nml`.
+  It requests 16 ranks, 320 GiB and five hours. With aout = 1.1,
+  foutput = 8 and nstepmax = 9 the step-eight dump uses an estimated
+  12–16 GiB. The job budget is 32 GiB.
+* ΛCDM uses `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_epoch_l_1793175/effective.nml`.
+  It requests eight ranks, 256 GiB and six hours. With match_aout,
+  aout = 0.01007596192292711, foutput = 1e9 and nstepmax = 16, the
+  single matched dump uses an estimated 16–22 GiB. The budget is 40 GiB.

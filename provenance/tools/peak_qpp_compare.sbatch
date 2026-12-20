@@ -29,6 +29,18 @@ case ${2:-early} in
         lflag='QPP_EARLY_VERIFIED l'
         result=QPP_EARLY_FIELDS_VERIFIED
         ;;
+    p3)
+        q=$base/runs/peak_qpp_p3_epoch_q_1793174
+        l=$base/runs/peak_qpp_p3_epoch_l_1793175
+        target=0.01007596192292711
+        step=8
+        qfile=$q/output_00001/data_00001.h5
+        qrev=e797299bb97274b509d4762aff420380249af955
+        lrev=$qrev
+        qflag='QPP_P3_EPOCH_VERIFIED q'
+        lflag='QPP_P3_EPOCH_VERIFIED l'
+        result=QPP_P3_FIELDS_MEASURED
+        ;;
     late)
         q=$base/runs/peak_qpp_segment_1790641
         l=$base/runs/peak_qpp_lsegment_1790654
@@ -98,6 +110,13 @@ done
 lfile=$l/output_00001/data_00001.h5
 sha256sum job.sbatch revision.txt site.json *.py "$q"/{summary.json,full.sha256,artifacts.sha256} \
     "$l"/{summary.json,full.sha256,artifacts.sha256} "$pilot"/{summary.json,artifacts.sha256} > inputs.sha256
+if [[ ${2:-early} == p3 ]];then
+    cmp "$q/stellar.json" "$l/partner.json"
+    ref=provenance/results/peak_qpp_compare_1790536
+    git -C "$repo" show "$rev:$ref/summary.json" > prior.json
+    cmp site.json <(git -C "$repo" show "$rev:$ref/site.json")
+    sha256sum prior.json "$l/stellar.json" "$q/stellar.json" >> inputs.sha256
+fi
 module purge
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
@@ -129,6 +148,36 @@ for key in ('increments_ms2','increments_kms'):
             assert row['reference']=='lcdm' and row['pairs']>0 and row['reference_rms']>0
             assert abs(row['cosine']) <= 1 + 1e-12
 PY
+extra=()
+if [[ ${2:-early} == p3 ]];then
+    "$py" -IsB - <<'PY' > stability.json
+import json, math
+from pathlib import Path
+
+old, new = [json.loads(Path(name + ".json").read_text()) for name in ("prior", "summary")]
+assert old["aexp"] == new["aexp"]
+assert old["common_cells"] == new["common_cells"]
+for branch in ("l", "q"):
+    for name in ("origin", "tagged"):
+        assert old[branch][name] == new[branch][name]
+    assert math.isclose(old[branch]["dx_kpc"], new[branch]["dx_kpc"], rel_tol=1e-11)
+report = {}
+for key in ("increments_ms2", "increments_kms"):
+    shifts = []
+    for sep in ("1", "4", "16"):
+        for cut in ("1", "3", "6"):
+            a, b = (r[key][sep][cut] for r in (old, new))
+            assert a["pairs"] == b["pairs"] and a["reference"] == b["reference"] == "lcdm"
+            shifts.append([abs(b[k]/a[k]-1) for k in ("q_rms", "reference_rms", "ratio")]
+                          + [abs(b["cosine"]-a["cosine"])])
+    report[key] = dict(zip(("q_rms_relative", "lcdm_rms_relative", "ratio_relative", "cosine_absolute"),
+                           map(max, zip(*shifts))))
+print(json.dumps(dict(previous=1790536, max_changes=report, comparisons_per_field=len(shifts),
+                      scope="Summary statistics at fixed initial resolution before stellar births."),
+                 indent=2, allow_nan=False))
+PY
+    extra=(prior.json stability.json)
+fi
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 site.json test.json summary.json > artifacts.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 site.json test.json summary.json "${extra[@]}" > artifacts.sha256
 echo "$result" > COMPLETE

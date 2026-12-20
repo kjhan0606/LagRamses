@@ -1,0 +1,17 @@
+{
+  "synthetic_restart_fields": true,
+  "common_digest": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4",
+  "rejected": [
+    "missing Pop III",
+    "missing MPI policy",
+    "wrong branch",
+    "shared table",
+    "last Pop III value",
+    "MPI size",
+    "AGN efficiency"
+  ],
+  "accepted": [
+    "q",
+    "l"
+  ]
+}

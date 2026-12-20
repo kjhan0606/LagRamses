@@ -1,0 +1,1 @@
+Test the reader on existing stellar model arrays. No snapshots, backups or new integrations.
