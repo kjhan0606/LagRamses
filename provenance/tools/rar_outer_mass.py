@@ -37,7 +37,7 @@ def deposit(xy, mass, n, box):
     return plane
 
 
-def kernels(n,box):
+def kernels(n,box,heights=(.30,.20)):
     # Average over the two midplane cells. Drop the in-plane constant.
     # Interpolate the vertical sum as a smooth function of log(-lambda_xy).
     lam = 4*np.sin(np.pi*np.arange(n)/n)**2
@@ -47,7 +47,7 @@ def kernels(n,box):
     mid = np.zeros(n)
     mid[n//2-1:n//2+1] = .5
     weights = []
-    for h in (.30,.20):
+    for h in heights:
         dz = box/n/h
         z = np.abs(np.arange(n)-(n-1)/2)-.5
         wt = .5*np.exp(-z*dz)*(-np.expm1(-dz))
