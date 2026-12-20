@@ -1437,3 +1437,21 @@ At the last ring its magnitude changes from 0.230 to 0.257 km/s.
 The difference of the combined solutions at that ring changes
 from −1.512 to −1.491 km/s. A small shift in the combined result
 need not imply a comparably small fractional shift after subtraction.
+
+### Halving the cell width
+
+The [125 pc solution](results/peak_ddo154_tide_1792331/checks.txt)
+had a maximum relative Newtonian superposition error of 4.62 × 10⁻⁹
+or less on the twelve rings. The [spacing comparison](results/peak_ddo154_rings_1792345/report.txt)
+gives a maximum shift of 0.396 km/s in the speed of the isolated disc
+across these rings. The changes in the differential velocities are
+smaller. This cancellation cannot establish the absolute accuracy of
+either curve.
+
+| Comparison | At 7.639 kpc, 125 pc mesh (km/s) | Maximum change from 250 pc (km/s) |
+|---|---:|---:|
+| Uniform minus isolated disc | −0.9491 | 0.0108 |
+| Single minus uniform | −0.8819 | 0.0134 |
+| Pair minus isolated disc | −1.4979 | 0.0140 |
+| Single minus uniform after force subtraction | −0.7911 | 0.0131 |
+| Pair minus isolated disc after force subtraction | −0.2227 | 0.0070 |
