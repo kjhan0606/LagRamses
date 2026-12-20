@@ -1,0 +1,32 @@
+{
+  "0.2_0.3": {
+    "max_mesh_shift_kms": 0.051221985290091254,
+    "stable_selection": true,
+    "stable_sign": true
+  },
+  "0.2_0.5": {
+    "max_mesh_shift_kms": 0.04997168195667001,
+    "stable_selection": true,
+    "stable_sign": true
+  },
+  "0.2_0.7": {
+    "max_mesh_shift_kms": 0.04842810805948261,
+    "stable_selection": true,
+    "stable_sign": true
+  },
+  "0.65_0.3": {
+    "max_mesh_shift_kms": 0.013097322004895773,
+    "stable_selection": true,
+    "stable_sign": true
+  },
+  "0.65_0.5": {
+    "max_mesh_shift_kms": 0.011014894666999453,
+    "stable_selection": true,
+    "stable_sign": true
+  },
+  "0.65_0.7": {
+    "max_mesh_shift_kms": 0.008701965728619143,
+    "stable_selection": true,
+    "stable_sign": true
+  }
+}
