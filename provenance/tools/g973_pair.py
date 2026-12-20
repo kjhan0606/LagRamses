@@ -10,7 +10,7 @@ import sys
 def config(path):
     c = ConfigParser(interpolation=None)
     c.optionxform = str
-    with path.open() as f:
+    with Path(path).open() as f:
         c.read_file(f)
     return c
 
