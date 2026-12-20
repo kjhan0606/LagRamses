@@ -91,17 +91,21 @@ def fit(bright,ims,lost,geom,blur,norm,noise,error,check):
         vi,vo = velocity[:3,i],velocity[:3,j]
         positive = (vi>0)&(vo>0)
         old[positive,k] = 2*np.log10(vo[positive]/vi[positive])+np.log10(nodes[i]/nodes[j])
-        assert min(thin[i],thin[j],mu[3,i],mu[3,j])>0.
-        ratio = np.array([np.sqrt(nodes[j]/nodes[i]),thin[j]/thin[i],mu[3,j]/mu[3,i]])[:,None]
+        # Near the minor axis a noisy fitted position angle can reverse
+        # the projected control. Only its own ratio then loses support.
+        def response(v):
+            return v[j]/v[i] if min(v[i],v[j])>0. else np.nan
+        ratio = np.array([np.sqrt(nodes[j]/nodes[i]),response(thin),response(mu[3])])[:,None]
         a,b = scale[:,j],ratio*scale[:,i]
         sigma = np.sqrt(a*a*cov[j,j]+b*b*cov[i,i]-2*a*b*cov[i,j])
-        if check:
+        if check and np.isfinite(ratio[1,0]):
             direct = error*np.linalg.norm(a[:,None]*adjoint[j]-b[1,:,None]*adjoint[i],axis=1)
             np.testing.assert_allclose(direct,sigma[1],rtol=1.e-10)
         result[k,:,:,0] = (velocity[:,j]-ratio*velocity[:,i])/sigma
         result[k,:,:,1] = (mu[:,j]-ratio*mu[:,i])/sigma
         result[k,:,:,2] = sigma
-        assert abs(result[k,2,3,1])<1.e-10
+        if np.isfinite(ratio[2,0]):
+            assert abs(result[k,2,3,1])<1.e-10
     return result,old,loss
 
 def experiment(view):
