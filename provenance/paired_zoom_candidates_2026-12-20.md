@@ -1990,3 +1990,31 @@ optimum. The optimum specifies a maximum over all radii. The radial
 pattern of the errors need not be unique. The separate fits show
 considerable sensitivity to resolution. The test uses no measured
 rotation speeds, no companion dark halo and no evolving host.
+
+### Resolution of the static response
+
+[1792490](results/peak_ddo154_tide_1792490/solve.log) completed all
+six pairs of field solves. [1792491](results/peak_ddo154_rings_1792491/report.txt)
+compares the ring means on three meshes. The maximum change in the
+isolated speed scale fell from 0.3961 to 0.0697 km/s between
+successive refinements. Differential quantities are more stable.
+For example, [1793541](results/peak_ddo154_split_1793541/summary.json)
+gives the following results in the 256 kpc periodic box.
+
+| Cell width | Pair minus single at 7.639 kpc (km/s) | Fixed host bound (%) | Mean power (%) | Second harmonic power (%) |
+|---|---:|---:|---:|---:|
+| 250 pc | 0.34321 | 1.0528 | 10.56 | 88.67 |
+| 125 pc | 0.33307 | 1.0457 | 10.46 | 88.76 |
+| 62.5 pc | 0.33483 | 1.0455 | 10.56 | 88.67 |
+
+The largest change in the speed difference over the 12 rings fell
+from 0.01015 to 0.00176 km/s. Doubling the box at 250 pc changed
+the difference by up to 0.01614 km/s. The box and the outer boundary
+of the refined region therefore remain relevant. At 62.5 pc the
+Newtonian control gives a dimensionless bound of 8.2e−11. For
+QUMOND the bound from the ring means alone is 0.340%. The radial
+cosine and azimuthal sine coefficients of order two at the outer
+ring are −3.80% and +3.14% of the isolated gradient. These signs
+refer to the gradient convention, with the companion on the x axis.
+The two power fractions refer to the part of the vector difference
+that is even under a half turn.
