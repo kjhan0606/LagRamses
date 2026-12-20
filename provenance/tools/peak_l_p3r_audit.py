@@ -81,7 +81,7 @@ def error(x,y):
 def body(d):
     return [d[k][5:] for k in common]
 def event_totals(d):
-    return dict(positive=sum(v[9]>0 for v in d.values()),nonlocal_positive=sum(v[9]>0 and v[2]!=v[3] for v in d.values()),
+    return dict(positive=sum(bool(v[9]>0) for v in d.values()),nonlocal_positive=sum(bool(v[9]>0 and v[2]!=v[3]) for v in d.values()),
                 ejecta_msun=sum(v[9] for v in d.values()),heat_erg=sum(v[10] for v in d.values()))
 report = dict(start=start,end=end,stop=stop,saved_stars=len(saved),final_counts=[len(last),len(resumed)],
     same_progress=last==resumed,continuous_gaps=gaps(ref),restart_gaps=gaps(rep),
@@ -95,4 +95,23 @@ report = dict(start=start,end=end,stop=stop,saved_stars=len(saved),final_counts=
     aexp=[pre[start:,1].tolist(),post[:,1].tolist()],black_hole_mass=[pre[start:,28].tolist(),post[:,28].tolist()],
     heat_erg=[h[start:].tolist(),h2.tolist()],heat_relative=error(h[start:],h2),
     inventory_max_absolute=float(abs(pre[start:]-post).max()))
+def clouds():
+    from scipy.spatial import cKDTree
+    data = []
+    for mode in ("continuous","resume"):
+        with h5py.File(root/mode/"output_00002/data_00002.h5") as f:
+            p = f["particles"]
+            mask = p["ptypep"][:]==2
+            names = ("identity","levelp","mass","x_1","x_2","x_3","v_1","v_2","v_3")
+            data.append(np.column_stack([p[k][:][mask] for k in names]))
+    x,y = data
+    assert x.shape==y.shape and len(x)>1
+    distance,index = cKDTree(y[:,3:6]%1,boxsize=1).query(x[:,3:6]%1,k=2)
+    if len(set(index[:,0]))!=len(x) or (distance[:,0]>=distance[:,1]).any():
+        return dict(n=len(x),unique_match=False)
+    y = y[index[:,0]]
+    return dict(n=len(x),unique_match=True,metadata_equal=bool(np.array_equal(x[:,:3],y[:,:3])),
+                max_periodic_separation=float(distance[:,0].max()),nearest_alternative=float(distance[:,1].min()),
+                velocity_max_abs=float(abs(x[:,6:]-y[:,6:]).max()))
+report["clouds"] = clouds()
 print(json.dumps(report,allow_nan=False,indent=2))
