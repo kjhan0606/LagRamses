@@ -1508,3 +1508,34 @@ and six hours. It writes diagnostic planes only. Job 1792491
 uses 3540477a and compares all three spacings after a successful
 solve. A failure to reach the fixed tolerance would leave the
 third spacing unmeasured.
+
+## Fresh q_PP initial conditions with a shared primordial population model
+
+Grammar build [1793072](results/peak_qmpi_build_1793072/) passed its
+coordinate tests through L24. It uses the same source (05719088) and
+primordial stellar table (SHA-256 starting e8c8a899a64f96af) as the
+[ΛCDM build](results/peak_lmpi_build_1791971/) from 1791971. Both
+builds passed their input and artifact checks. The QUMOND executable
+uses 19 variables, the Q MPI return path and the Chebyshev solver.
+The ΛCDM executable uses 18 variables and the L MPI return path.
+
+The one-step jobs start at z = 99 from the paired fields of 1790387.
+They use revision 8c6ef8f4. Each deck adds only rar_early_gas_refine
+to its verified L22 deck. The physics, stellar enrichment and sink
+blocks agree after removing leading spaces. The runs keep the original
+cosmologies, masks and refinement criteria, with no imposed metallicity
+floor. Neither job reads a stellar population from an older checkpoint.
+
+| Model | Grammar job | Effective input | Ranks | Total memory |
+|---|---:|---|---:|---:|
+| ΛCDM | 1793127 | `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_l_oL93S4Ah/effective.nml` | 8 | 256 GiB |
+| QUMOND | 1793128 | `/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_q_Eflk1yDJ/effective.nml` | 16 | 320 GiB |
+
+Both jobs have a three-hour limit. Each uses noutput = 1, aout = 1.1,
+tout = 1e100 and foutput = fbackup = 1e9. They expect zero dumps
+and allow 8 GiB each for diagnostics. There were 136 TiB free.
+The checks require the solver to acknowledge early gas refinement,
+recover the original grid counts and tagged mass, and reach the
+paired epoch. L22 sets a ceiling. Testing actual stellar births,
+mass return and convergence of the inner radial force will require
+later epochs. The pre-existing trajectories continue separately.
