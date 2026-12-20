@@ -33,6 +33,7 @@ cmp "$src/artifacts.sha256" <(show results/rar_p2_firebank_1796931/artifacts.sha
 for file in fixed.py selection.csv force.npz operator.npz DR{1,2H}-contract.json DR{1,2H}-draws.npz;do
    ln -s "$src/$file" .
 done
+show results/rar_p2_gain_1796469/response.csv >response.csv
 show tools/rar_p2_wallmatches.py >task.py
 sha256sum *.py *.npz *.csv *.json revision.txt job.sbatch policy.txt >inputs.sha256
 /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt

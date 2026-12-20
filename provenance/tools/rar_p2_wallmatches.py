@@ -33,11 +33,17 @@ for i in range(7):
     np.testing.assert_allclose(radius, radial*beam)
     centers = np.arange(n)+.5
     assert centers[-1] <= x[-1] and adj.shape == (n, len(radius))
-    np.testing.assert_allclose(adj.sum(axis=1), 0., atol=1.e-10)
-    # Linear response of the signed velocity dipole, with the adopted beam.
-    # Its common inclination factor cancels from each log ratio.
-    W = adj*view
-    assert W.sum(axis=1).min() > 0
+    nominal = op["ref"+str(i)]
+    previous = [v for v in read("response") if v["name"] == name]
+    np.testing.assert_array_equal([int(t["ring"]) for t in previous], np.arange(n))
+    np.testing.assert_allclose(nominal.sum(axis=1), 0., atol=1.e-10)
+    np.testing.assert_allclose(adj.sum(axis=1), [float(t["monopole"]) for t in previous], atol=1.e-10)
+    np.testing.assert_allclose((adj@view)/(nominal@view), [float(t["gain"]) for t in previous], atol=1.e-10)
+    # Assume a known systemic velocity. Normalize each dipole by its response to flat rotation.
+    assert min(adj@view) > 0 and min(nominal@view) > 0
+    W = adj*view/(adj@view)[:, None]
+    W0 = nominal*view/(nominal@view)[:, None]
+    np.testing.assert_allclose(W.sum(axis=1), 1., atol=1.e-10)
     grid = {}
     for prior in PRIORS:
         key = str(i)+"_"+prior
@@ -60,6 +66,7 @@ for i in range(7):
                 fitQ[sl] = np.sqrt(r*radial_q)@W.T
                 fitL[sl] = np.sqrt(r*radial_b+nfw(mass[sl], conc[sl], r))@W.T
             assert min(fitQ.min(), fitL.min()) > 0
+            altQ = np.sqrt(radial*radial_q)@W0.T
             for a, c in combinations(range(n), 2):
                 bar = np.log10(b[c]/b[a])
                 physical = R[:, c]-R[:, a] >= 2.
@@ -72,6 +79,7 @@ for i in range(7):
                               kpc_a=np.median(R[:, a]), kpc_b=np.median(R[:, c]),
                               separated=physical.mean(), external=outer.mean(), bar=bar,
                               Q=np.median(Dq), NFW=np.median(Dl), proj_Q=np.median(Pq),
+                              smooth_light_Q=contrast(altQ[None, :], a, c)[0],
                               proj_NFW=np.median(Pl), proj_NFW16=np.quantile(Pl, .16),
                               proj_NFW84=np.quantile(Pl, .84), Q_positive=int(Pq[0]>0),
                               opposite=np.mean(usable & outer & (Pq > 0) & (Pl < 0)))
