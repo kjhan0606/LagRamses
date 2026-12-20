@@ -11,8 +11,8 @@ import pairs
 from native import assign, field_at, frame, phantom, poisson, unit, write
 
 
-def circular(phi):
-    return -R*np.einsum("ij,ij->i",radial,field_at(phi,.125,p))
+def circular(phi,at):
+    return -R*np.einsum("ij,ij->i",radial,field_at(phi,.125,at))
 
 
 def signals(angle,beam,blur):
@@ -35,12 +35,16 @@ def signals(angle,beam,blur):
     images = np.stack([*controls,null,*extra])
     # Independently repeat the known-geometry local force fits before adding noise.
     radius,f = obs.disc(obs.x,obs.y,60.,0.)
+    # The earlier four-way comparison also required both midplane
+    # forces to point inwards. Reproduce that mask only for the audit.
+    audit_loss = project(~audit)
+    audit_images = [project(factor*np.sqrt(np.where(audit,v,0.))) for v in (L,Q)]
     ref = previous[angle,beam]
     for t in ref:
         mask = abs(radius-float(t["r"]))<.25
         a = f[mask]
-        den = (flux[mask]-lost[mask])@(a*a)
-        for name,image in zip(("total_cell","Q_cell"),extra,strict=True):
+        den = (flux[mask]-audit_loss[mask])@(a*a)
+        for name,image in zip(("total_cell","Q_cell"),audit_images,strict=True):
             np.testing.assert_allclose(image[mask]@a/den,float(t[name]),rtol=0.,atol=1.e-7)
     assert len(ref)==6
     return flux,images,lost
@@ -112,7 +116,7 @@ def experiment(view):
     bi,ai = view
     beam,angle = bi+1,45*ai
     blur,norm,_ = obs.kernel(beam)
-    flux,images,lost = signals(angle,beam,blur)
+    flux,images,lost = generated[bi,ai]
     rng = np.random.default_rng(401900+angle+1000*beam)
     scores = np.full((len(obs.snrs),obs.trials,3,3,6,3),np.nan)
     saved = np.full((len(obs.snrs),obs.trials,3,3),np.nan)
@@ -157,12 +161,18 @@ for t in obs.read("local"):
     if t["host"]=="m11b" and t["n"]=="512":
         previous.setdefault((int(t["angle"]),int(t["beam"])),[]).append(t)
 bar = poisson(assign([gas,stars],512,.125),.125,.25)
-L = circular(bar+poisson(assign([dm],512,.125),.125,.25))
-Q = circular(bar+poisson(phantom(bar,.125),.125))
+def both(phi):
+    return circular(phi,p),circular(phi,plane)
+L,Lmid = both(bar+poisson(assign([dm],512,.125),.125,.25))
+Q,Qmid = both(bar+poisson(phantom(bar,.125),.125))
 del bar
 assert np.isfinite([L,Q]).all()
 valid = (L>0)&(Q>0)
+audit = valid&(Lmid>0)&(Qmid>0)
+assert sum(~audit)==138
 print("outward",sum(~valid),"lost neutral mass",w[~valid].sum()/w.sum(),flush=True)
+generated = {(bi,ai):signals(ai*45,bi+1,obs.kernel(bi+1)[0]) for bi,ai in np.ndindex(2,8)}
+print("verified all earlier local speed fits",flush=True)
 with ThreadPoolExecutor(max_workers=4) as pool:
     data = list(pool.map(experiment,np.ndindex(2,8)))
 scores = np.array(data).reshape(2,8,3,128,3,3,6,3)
