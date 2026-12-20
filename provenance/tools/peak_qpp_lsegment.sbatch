@@ -28,7 +28,12 @@ case "$step" in
         deck=561793aac0f6f6d70ec4a105fc2d2a9b23d74607c25280caa04be177663530c5
         marker=QPP_LCDM_SEGMENT_VERIFIED ;;
     320)
-        partner=$base/runs/peak_qpp_segment_1790730
+        qid=${3:-1790730}
+        if [[ $qid != 1790730 ]];then
+            source <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_replay_source.sh")
+            check_qpp_replay "$qid"
+        fi
+        partner=$base/runs/peak_qpp_segment_$qid
         qflag=QPP_320_VERIFIED
         qrev=bef4d6ce61f190be113a4f08f130d8b6c11ff272
         target=0.01387312356273937

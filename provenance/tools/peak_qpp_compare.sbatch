@@ -54,13 +54,24 @@ case ${2:-early} in
         result=QPP_SEGMENT_FIELDS_VERIFIED
         ;;
     320)
-        q=$base/runs/peak_qpp_segment_1790730
-        l=$base/runs/peak_qpp_lsegment_1790736
+        qid=${3:-1790730}
+        lid=${4:-1790736}
+        q=$base/runs/peak_qpp_segment_$qid
+        l=$base/runs/peak_qpp_lsegment_$lid
         target=0.01387312356273937
         step=320
         qfile=$q/output_00003/data_00003.h5
         qrev=bef4d6ce61f190be113a4f08f130d8b6c11ff272
         lrev=0c7280beb5d9758c765de7411ad077c0f2684608
+        if [[ "$qid:$lid" != 1790730:1790736 ]];then
+            [[ $lid =~ ^[0-9]+$ && $lid != 1790736 ]]
+            source <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_replay_source.sh")
+            check_qpp_replay "$qid"
+            grep -Fxq "$lid" "$l/AUDITED"
+            grep -Fq "  $q/artifacts.sha256" "$l/inputs.sha256"
+            cmp "$l/job.sbatch" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_lsegment.sbatch")
+            lrev=$rev
+        fi
         qflag=QPP_320_VERIFIED
         lflag=QPP_LCDM_320_VERIFIED
         result=QPP_320_FIELDS_VERIFIED
