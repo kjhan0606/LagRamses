@@ -1145,3 +1145,64 @@ and 1790674. Job 1792256 uses 1789313 and 1791919 for l_PP at step
 320. Job 1792257 waits for 1790730, 1791920 and 1792248 at q_PP.
 All four analyses use 3021b8df and read existing checkpoints. Each
 requests one CPU, 6 GiB and 15 minutes and writes no simulation dump.
+
+## Stellar ejecta at MPI domain boundaries
+
+The previous restart runs placed the contributing stars and their
+gas cells on the same rank. To test transport between ranks we linked
+a [test wrapper](tools/peak_l_replay.f90) with the original objects.
+The wrapper calls the native stellar feedback routine once. It measures
+the change of each gas field on each occupied level and leaves the live
+solution untouched. It rejects natural deposits on virtual or covered
+cells in this fixture.
+
+For each changed cell we identify its oct by periodic coordinates
+and select the child by index. Where a neighbouring rank holds a
+virtual copy, we put the measured increments on one such copy in
+a separate array. Otherwise the increments stay local in the test.
+The original reverse exchange returns the arrays to their owners.
+Every owner must recover the same change in every field, including
+the untouched cells. The independent [log analysis](tools/peak_l_replay.py)
+matches the sending and receiving records, checks volume-weighted
+sums against the stellar ledger and compares individual source records
+to a run without the wrapper.
+
+The [ΛCDM test](results/peak_l_replay_1792267/) used eight ranks
+and the original 18-field build 1791971. It reproduced the source
+records from the fresh run in 1792182. In 4,096 checks of owner
+cells, 204 updates were nonzero. We replayed 182 of them from
+neighbours on level 4. They carried 88.68% of the returned mass,
+88.77% of the gas energy increment in code units and 88.79% of
+the metals. All 18 increments agreed exactly at each owner.
+
+The [QUMOND test](results/peak_q_replay_1792270/) used four ranks
+and the original 19-field build 1791791. We copied the step 197
+checkpoint of 1791797, including its low-metallicity lookup policy,
+and advanced three intervals. All 287 stellar commit records agreed
+with the original restart. The replay covered 24 of 29 nonzero updates
+on level 7. These carried 99.99991% of the returned mass. All 19 fields
+agreed exactly across 7,680 checks of owner cells.
+
+Both runs began with the established z = 49 synthetic boxes or their
+checkpoint. The effective files are under
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_l_replay_UY9JnHyo/trial/effective.nml`
+and
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_q_replay_SbHphePJ/trial/effective.nml`.
+Each specified one unreachable output at a = 1.1, tout = 1e100,
+and 1e9 for both output and backup intervals. Neither wrote a new
+snapshot or backup. The QUMOND input copy took 44,313,652 bytes.
+The budget was 2 GiB per test with 137 TiB free. Both jobs used
+16 GiB of RAM and had a 15-minute limit.
+
+These fractions describe the coverage of two different tests. The
+inputs and physics settings differ. In both cases each replayed cell
+has one sender. The test exercises the original MPI transport routine
+on measured increments. It cannot establish how often stars migrate,
+how the code handles multiple concurrent senders to a given cell, or
+how star formation affects the rotation curve of a resolved galaxy.
+
+[Grammar 1792272](results/peak_replay_check_1792272/) rechecked the
+original logs with the shared analysis. On each branch it rejected a
+missing sender, a repeated sender, a changed mass increment, a wrong
+child cell, a wrong sending rank and a missing receiver. All changes
+were made in memory. The original logs were preserved.

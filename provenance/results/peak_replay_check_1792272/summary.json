@@ -1,0 +1,18 @@
+{
+  "l": {
+    "omit": "rejected",
+    "repeat": "rejected",
+    "wrong_mass": "rejected",
+    "wrong_cell": "rejected",
+    "wrong_rank": "rejected",
+    "missing_owner": "rejected"
+  },
+  "q": {
+    "omit": "rejected",
+    "repeat": "rejected",
+    "wrong_mass": "rejected",
+    "wrong_cell": "rejected",
+    "wrong_rank": "rejected",
+    "missing_owner": "rejected"
+  }
+}
