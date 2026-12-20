@@ -1275,3 +1275,60 @@ Grammar 1792295 will use the same sites, widths and radii in grid units
 near z = 9 after 1791427 succeeds. Job 1792296 will render the comparison.
 Both use a6f6a614. The physical scales change with the scale factor.
 The analysis jobs read existing files and write no snapshots.
+
+## What if only part of the surrounding mass is known?
+
+[The finite aperture calculation](tools/peak_parent_reach.py) infers
+the change in the external field from the difference between gas
+density maps within 56, 72, 96 or 120 parent cells of each site.
+It uses derivatives of the periodic lattice Green function. For
+an incomplete aperture we remove the trace of the Hessian because
+the zero mode of the partial mass difference would otherwise add a
+spurious uniform source. We keep the original potential of the
+unmodified gas and change only the estimated linear and quadratic
+terms. Thus the test limits our knowledge of the perturbation.
+It assumes that we already know the original potential.
+
+We also use the full box to recover both terms independently of the
+previous potential differences. Combining the density sums over the
+whole box must reproduce the original Taylor predictions. For each
+partial map we also use one exact coefficient at a time. This
+isolates the cost of missing the uniform acceleration and missing
+the tidal tensor in the nonlinear response.
+
+[Grammar 1792298](results/peak_parent_reach_1792298/reach.json) verified
+the full-box recovery. The table gives relative errors in the change
+of inward acceleration. Each row combines 72 measurements with the
+same inner map and boundary. The first column of estimates limits
+both terms to 120 cells (1.39 proper Mpc). The next two restore
+one term from the whole periodic box.
+
+| Gas | Boundary in cells | Both limited | Full uniform field | Full tide | Both full |
+|---|---:|---:|---:|---:|---:|
+| QUMOND | 28 | 18.81% | 5.91% | 19.22% | 1.54% |
+| QUMOND | 44 | 15.52% | 7.46% | 11.95% | 0.72% |
+| ΛCDM | 28 | 19.68% | 2.50% | 20.59% | 2.44% |
+| ΛCDM | 44 | 35.34% | 3.96% | 37.11% | 1.92% |
+
+Knowing the full uniform field improves the result in all four
+cases. The tide matters even when the most distant gas mainly
+changes the uniform field. These results depend on the box, the
+constructed exchange and the chosen sites. They cannot set a
+minimum survey radius for an observed galaxy. Job 1792300 repeats
+the test after 1792295 at the later epoch with revision 90474688.
+
+## Force split at the third zoom epoch
+
+The two zooms use different output indices for the target
+a = 0.01387312356273937. [The reader](tools/peak_zoom_dirichlet.py)
+takes QUMOND output 3, Newtonian baryon output 2 and ΛCDM output 1.
+The analysis checks the stored scale factor, particle and gas input
+manifests available to the matched runs, and coverage of the central
+128³ cube on L14. The density check requires all selected cells to
+be marked leaves. The boundary contribution comes from the stored
+potential. This diagnostic does not isolate an external Newtonian
+field in the QUMOND calculation.
+
+Jobs 1792302 and 1792303 use 32f29574 and wait for the density
+checks in 1791925 and 1791927 respectively. They request one CPU,
+8 GiB and 20 minutes each and write only tables and diagnostic files.
