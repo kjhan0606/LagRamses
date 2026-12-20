@@ -1,0 +1,1 @@
+Static radial profiles and shape bounds only. No measured velocities, snapshots or backups. 512 MiB allowance.
