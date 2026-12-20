@@ -36,7 +36,10 @@ for b in q l;do
     if [[ $mode == paired ]];then
         short=$base/runs/peak_short_1794801_${b}_epoch
         (cd "$short"; grep -Fxq "SHORT_EPOCH_VERIFIED $b" COMPLETE;sha256sum --strict --status -c artifacts.sha256 products.sha256 inputs.sha256)
-        cmp "$short/job.sbatch" <(show tools/peak_short_run.sbatch)
+        # These two runs predate the Newtonian control. Verify the submitted script.
+        source_rev=b0b4b227ac9922b5ef65d4e50aac16027f602224
+        grep -Fxq "$source_rev" "$short/revision.txt"
+        cmp "$short/job.sbatch" <(git -C "$repo" show "$source_rev:provenance/tools/peak_short_run.sbatch")
         cmp "$short/effective.nml" "$b/effective.nml"
         cmp "$short/ramses_final3d" "$b/ramses_final3d"
         ln -s "$short" "${b}_short"

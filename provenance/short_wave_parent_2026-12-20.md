@@ -108,3 +108,77 @@ the upper edge.
 No result above uses the new endpoints. The contrast between the
 models does not establish a change to the RAR. That requires
 galaxies, resolved accelerations and a comparison with observations.
+
+## What changes when only gravity changes?
+
+For each set of initial conditions, we evolved a Newtonian gas control
+(N) alongside QUMOND (Q). They share the baryon-only transfer,
+background expansion, gas fields, executable and stellar tables.
+Only `use_mond` changes in the namelist. The ΛCDM run (L) has
+a separate transfer, background and live CDM. It provides a reference
+for the size of the difference between Q and N.
+
+The [initial accelerations](results/peak_short_law_1794877/initial_force.csv)
+come from the first force evaluation at z = 99 before the gas moves.
+Each value is the volume rms in code units on the uniform mesh.
+
+| Initial spectrum | Q | N | rms(Q) / rms(N) | Q and N jobs |
+|---|---:|---:|---:|---|
+| Full | 6.29281 × 10⁻⁷ | 6.92343 × 10⁻⁸ | 9.089 | 1781075, 1790980 |
+| λ ≤ 25 h⁻¹ Mpc | 9.21871 × 10⁻⁸ | 1.66676 × 10⁻⁹ | 55.309 | 1794825, 1794865 |
+
+Both accelerations fall when we remove long waves. The Newtonian
+value falls more sharply, so the ratio rises. This ratio of rms
+values cannot measure the mean local enhancement or isolate the
+external field effect. The filter changes both density and velocity.
+
+### Full spectrum at z = 48.982
+
+[Job 1794877](results/peak_short_law_1794877/gravity.csv) reproduced
+the [ten original measurements and six sites](results/peak_parent_gravity_gap_1791018/).
+Q and N took 621 steps to a = 0.02000715729523397.
+For each field X we measured the change in squared distance to L
+when switching from N to Q,
+
+G = 1 − ‖X_L − X_Q‖² / ‖X_L − X_N‖².
+
+Each norm includes the complex Fourier coefficients at the final
+epoch, with the multiplicity of each mode. Positive G means closer
+agreement with L. Compression is minus the comoving divergence of
+the peculiar velocity. The intervals use n = kL_box/(2π).
+
+| Interval | G for gas density contrast | G for compression |
+|---|---:|---:|
+| 1 ≤ n < 4 | +15.96% | +21.83% |
+| 4 ≤ n < 8 | −0.94% | −1.59% |
+| 4 ≤ n < 32 | −0.193% | −0.352% |
+| 1 ≤ n < 32 | +1.18% | +1.63% |
+
+The improvement over 1 ≤ n < 32 comes from wavelengths above
+25 h⁻¹ Mpc. For a local check, we subtracted the mean gas contrast
+in the shell at 2 < r ≤ 4 cells (224 cells) from the mean within
+2 cells (33 cells). Across 8,192 random centres, G for this difference
+was −0.00427%. These regions overlap and sample a single volume.
+The comparison measures early structure in gas. It cannot establish
+whether galaxies in either model follow the observed RAR.
+
+### Filtered control and paired analysis
+
+[Newtonian job 1794865](results/peak_short_1794801_n_gate/summary.json)
+passed two steps with a maximum relative gravity residual of
+5.17 × 10⁻¹⁴ and no snapshot. The two effective namelists are at
+`/gpfs/kjhan/RAR_QUMOND/runs/peak_short_1794801_n_{gate,epoch}/effective.nml`.
+Their SHA-256 values in that order are
+`7345782d2b8626655c35095f141096ccfbe151d962aa4eb464690a84b1fb6480`
+and `6d0aca84f0e4c208d638cb98f561baf5f8572c2c354ddd48acacf947dd0b5acd`.
+Job 1794872 uses the QUMOND output schedule with 16 ranks and
+one expected 3.4 GiB snapshot within a 10 GiB allowance.
+
+[Analysis 1794887](tools/peak_short_law.py) depends on successful
+completion of 1794833, 1794834 and 1794872. For each band and the
+local measurement it compares Q − N in the full and filtered runs.
+The statistic `difference_over_full` divides the norm of the difference
+between these two responses by the norm of the full response.
+It can exceed unity. Applying the same calculation to two copies
+of the full response gave zero in every interval. The filtered
+endpoints are pending.
