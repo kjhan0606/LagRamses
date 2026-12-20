@@ -1,0 +1,1 @@
+Static QUMOND and external NFW speed profiles in NGC 4897 and NGC 5105 from imaging only. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.

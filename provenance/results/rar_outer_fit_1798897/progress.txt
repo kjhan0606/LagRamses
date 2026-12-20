@@ -1,0 +1,10 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+Replayed 528 velocity pairs, maximum absolute error (km/s) 2.2737367544323206e-13
+NGC5105 nominal ('di', np.float64(13.3802), np.float64(13.7207)) ('do', np.float64(26.3452), np.float64(26.6898)) ('rms', np.float64(20.8938), np.float64(21.2203)) ('factor', 1.0, 1.0)
+NGC5105 absolute ('di', np.float64(0.527), np.float64(0.9046)) ('do', np.float64(11.7363), np.float64(12.0963)) ('rms', np.float64(8.3071), np.float64(8.5772)) ('factor', 1.0, 1.0)
+NGC5105 normalized ('di', np.float64(0.0), np.float64(0.0)) ('do', np.float64(9.9137), np.float64(10.0744)) ('rms', np.float64(7.0101), np.float64(7.1237)) ('factor', np.float64(1.1429), np.float64(1.1451))
+NGC4897 nominal ('di', np.float64(7.2526), np.float64(7.6759)) ('do', np.float64(11.0838), np.float64(12.2281)) ('rms', np.float64(9.3662), np.float64(10.209)) ('factor', 1.0, 1.0)
+NGC4897 absolute ('di', np.float64(-0.0), np.float64(0.0)) ('do', np.float64(-0.0), np.float64(0.0)) ('rms', np.float64(0.0), np.float64(0.0)) ('factor', 1.0, 1.0)
+NGC4897 normalized ('di', np.float64(0.0), np.float64(0.0)) ('do', np.float64(0.0), np.float64(0.0)) ('rms', np.float64(0.0), np.float64(0.0)) ('factor', np.float64(0.9617), np.float64(0.9737))
+WALL_FIT_VERIFIED
