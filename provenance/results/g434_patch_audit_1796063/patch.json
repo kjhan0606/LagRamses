@@ -1,0 +1,158 @@
+{
+  "target": [
+    1920,
+    2036,
+    1914
+  ],
+  "history": {
+    "276": {
+      "a": 0.018331032283067476,
+      "child_count": 1,
+      "level13_leaves": 0,
+      "level13_cooling_leaves": 1000,
+      "target_native_flag": 0,
+      "added_flags": 125,
+      "before": {
+        "conserved_mean": [
+          0.3178901930802443,
+          -1.736934402287024e-06,
+          -1.5605006911693797e-06,
+          -3.0173171384659135e-06,
+          2.362438432407398e-11
+        ],
+        "thermal_mean": 7.292045482795014e-13,
+        "thermal_min": 7.292045482795014e-13,
+        "restricted_internal": 7.292045482795014e-13,
+        "unresolved_kinetic": 0.0
+      },
+      "transported": {
+        "conserved_mean": [
+          0.31312669024210665,
+          -1.7053013326761853e-06,
+          -1.5316574701519937e-06,
+          -2.9540094314926704e-06,
+          2.290274245544771e-11
+        ],
+        "thermal_mean": 5.791919595799341e-13,
+        "thermal_min": 5.791919595799341e-13,
+        "restricted_internal": 5.791919595799341e-13,
+        "unresolved_kinetic": 0.0
+      },
+      "minimum_after_transport": 5.791919595799341e-13,
+      "minimum_after_kick": 5.791919595799373e-13
+    },
+    "277": {
+      "a": 0.018377924242164053,
+      "child_count": 8,
+      "level13_leaves": 1000,
+      "level13_cooling_leaves": 1000,
+      "target_native_flag": 0,
+      "added_flags": 125,
+      "before": {
+        "conserved_mean": [
+          0.31312669024210665,
+          -1.7362101726270408e-06,
+          -1.5548543722979244e-06,
+          -3.007554124832032e-06,
+          2.3697018759082992e-11
+        ],
+        "thermal_mean": 5.795711771026947e-13,
+        "thermal_min": 5.795711771026947e-13,
+        "restricted_internal": 5.79571177102698e-13,
+        "unresolved_kinetic": 1.1232869124489644e-43
+      },
+      "transported": {
+        "conserved_mean": [
+          0.310799278228933,
+          -1.7217971200442658e-06,
+          -1.5417505676661988e-06,
+          -2.982236262094608e-06,
+          2.3521445353888785e-11
+        ],
+        "thermal_mean": 6.202921984616578e-13,
+        "thermal_min": 5.794207011784137e-13,
+        "restricted_internal": 6.203090649586947e-13,
+        "unresolved_kinetic": 1.6866497041413474e-17
+      },
+      "minimum_after_transport": 5.794207011784137e-13,
+      "minimum_after_kick": 5.794207011784137e-13
+    },
+    "278": {
+      "a": 0.018425073363055502,
+      "child_count": 8,
+      "level13_leaves": 1000,
+      "level13_cooling_leaves": 1000,
+      "target_native_flag": 0,
+      "added_flags": 125,
+      "before": {
+        "conserved_mean": [
+          0.310799278228933,
+          -1.7538141534968969e-06,
+          -1.5675670626646125e-06,
+          -3.0438908722782183e-06,
+          2.4430592057366497e-11
+        ],
+        "thermal_mean": 6.206705210598636e-13,
+        "thermal_min": 5.798018105701774e-13,
+        "restricted_internal": 6.235833866526112e-13,
+        "unresolved_kinetic": 2.9128655927454303e-15
+      },
+      "transported": {
+        "conserved_mean": [
+          0.30838838178553624,
+          -1.7386508142571256e-06,
+          -1.5538273669650094e-06,
+          -3.0170706498978787e-06,
+          2.4238851813738473e-11
+        ],
+        "thermal_mean": 6.613579180264421e-13,
+        "thermal_min": 5.795512720811121e-13,
+        "restricted_internal": 6.646799163788655e-13,
+        "unresolved_kinetic": 3.3219983524222095e-15
+      },
+      "minimum_after_transport": 5.795512720811121e-13,
+      "minimum_after_kick": 5.795512720811121e-13
+    },
+    "279": {
+      "a": 0.018472356369629378,
+      "child_count": 8,
+      "level13_leaves": 1000,
+      "level13_cooling_leaves": 1000,
+      "target_native_flag": 0,
+      "added_flags": 125,
+      "before": {
+        "conserved_mean": [
+          0.30838838178553624,
+          -1.770875039899179e-06,
+          -1.5797033435620672e-06,
+          -3.0790057159591307e-06,
+          2.5174472775272873e-11
+        ],
+        "thermal_mean": 6.617352362205394e-13,
+        "thermal_min": 5.799341430902262e-13,
+        "restricted_internal": 6.733272197679501e-13,
+        "unresolved_kinetic": 1.159198354741006e-14
+      },
+      "transported": {
+        "conserved_mean": [
+          0.3058950617004901,
+          -1.754947048696621e-06,
+          -1.5653176604534792e-06,
+          -3.0506439918660807e-06,
+          2.4965563005745697e-11
+        ],
+        "thermal_mean": 7.023011228317591e-13,
+        "thermal_min": 5.795800006849179e-13,
+        "restricted_internal": 7.146202077675731e-13,
+        "unresolved_kinetic": 1.2319084935803267e-14
+      },
+      "minimum_after_transport": 5.795800006849179e-13,
+      "minimum_after_kick": 5.795800006849179e-13
+    }
+  },
+  "method": "HLLC1",
+  "first_unpatched_leaves": 72824585.0,
+  "final_leaf_difference_vs_minmod": 875,
+  "scope": "Fixed comoving volume. Four updates, only three after refinement. No convergence claim.",
+  "final_leaf_difference": 875
+}

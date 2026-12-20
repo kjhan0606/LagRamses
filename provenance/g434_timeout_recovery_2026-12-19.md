@@ -1467,3 +1467,40 @@ not ensure that both models form a galaxy there. The RAR comparison
 requires a collapsed descendant in each run and a resolved rotation
 curve. These high-redshift measurements do not satisfy either
 requirement.
+
+## What changes when the target volume is refined?
+
+The minmod run 1795469 reached the step-280 boundary. Its original
+checker compared transport before the regrid with cooling after it.
+At step 276 the former has no level-13 leaves. The latter has 1,000.
+Splitting 125 cells into eight adds 875 leaves relative to the
+unpatched run. The transport at step 277 sees those 1,000 leaves.
+
+Audit 1796063 reproduced the old assertion on the saved logs. It
+checked the leaf totals on each side of each regrid and the counts
+at levels 8 through 13 between cooling and the next transport.
+Moving one update from level 12 to 13 preserved the total but failed
+the corrected check. Two earlier attempts (1796038 and 1796053)
+lacked imports in the negative test. No evolution was repeated.
+
+The table gives thermal energy density after transport in code units.
+The reference is 1795710. The refined values average the eight
+children of the same comoving cell from step 277 onward.
+
+| Step | Original | Refined |
+| --- | ---: | ---: |
+| 276 | 5.79192e-13 | 5.79192e-13 |
+| 277 | 4.30233e-13 | 6.20292e-13 |
+| 278 | 2.82017e-13 | 6.61358e-13 |
+| 279 | 1.34622e-13 | 7.02301e-13 |
+
+At step 279, restricting conserved quantities first would give
+7.14620e-13 because it also counts velocity variance. Even after
+excluding this contribution the thermal means differ by a factor
+of 5.22. This sensitivity rules out treating the thermal evolution during transport
+as independent of resolution. The test stops before the unrefined
+minmod failure at update 280 and does not establish convergence.
+
+Audit 1796072 depends on an unsuccessful exit from 1795701. It
+requires completed evolution and the original assertion failure
+for the MC test. It cannot certify an aborted simulation.

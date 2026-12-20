@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g434_patch_audit_1796063/perturbed/../audit.py", line 140, in <module>
+    main()
+    ~~~~^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g434_patch_audit_1796063/perturbed/../audit.py", line 116, in main
+    assert transport == cooling[str(step-1)][str(level)]["leaf_updates"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

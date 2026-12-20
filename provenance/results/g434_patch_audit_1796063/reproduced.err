@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g434_patch_audit_1796063/old.py", line 109, in <module>
+    main()
+    ~~~~^^
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/g434_patch_audit_1796063/old.py", line 89, in main
+    assert fine == cooling[str(step)].get("13", {}).get("leaf_updates", 0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
