@@ -19,7 +19,7 @@ site=$2
 mode=$3
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_contrast_terms.sbatch")
 analysis=${4:-peak_contrast_terms}
-[[ $analysis == peak_contrast_terms || $analysis == peak_mass_history ]]
+[[ $analysis == peak_contrast_terms || $analysis == peak_mass_history || $analysis == peak_shell_contraction ]]
 out=$base/analysis/${analysis}_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
 trap 'touch FAILED' ERR
@@ -124,7 +124,22 @@ for dir in "$start" "$site/l" "$nfields";do
     (cd "$dir";grep '  ic14/ic_deltab$' inputs.sha256|sha256sum --strict --status -c -)
     sha256sum "$dir/ic14/ic_deltab" >>inputs.sha256
 done
-if [[ $analysis == peak_mass_history ]];then
+if [[ $analysis == peak_shell_contraction ]];then
+    [[ $mode == early || $mode == late || $mode == 320 ]]
+    for name in peak_shell_contraction peak_radial_velocity ramses_snapshot_units;do
+        git -C "$repo" show "$rev:provenance/tools/$name.py" >"$name.py"
+    done
+    git -C "$repo" show "$rev:provenance/results/peak_radial_velocity_1790832/summary.json" >reference.json
+    for dir in "$start" "$site/l" "$nfields";do
+        (cd "$dir";grep -E '  ic14/ic_velb[xyz]$' inputs.sha256|sha256sum --strict --status -c -)
+        sha256sum "$dir"/ic14/ic_velb{x,y,z} >>inputs.sha256
+    done
+    for key in ic_deltab ic_velbx ic_velby ic_velbz;do
+        test "$start/ic14/$key" -ef "$site/q/ic14/$key"
+    done
+    grep -Fxq ' use_mond=.true.' "$site/q/effective.nml"
+    grep -Fxq ' use_mond=.false.' "$site/n/effective.nml"
+elif [[ $analysis == peak_mass_history ]];then
     [[ $mode == early || $mode == late || $mode == 320 ]]
     if [[ $site == l_PP ]];then id=1790840;else id=1790843;fi
     volume=$base/analysis/peak_common_volume_$id
