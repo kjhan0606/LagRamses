@@ -1146,3 +1146,33 @@ than J104016 as in the earlier bound. We also replace J104016 with
 J103523, restrict the sample to the two centrals, drop the pilot,
 drop J124350 and use the four fields with full support under both
 stellar priors as separate sensitivity checks.
+
+[Grammar 1796384](results/rar_p2_recover_1796384/joint.csv)
+compares libraries and injections from the same experiment in each
+row. It checks the fast likelihood against an explicit mixture of
+signed templates, reversal of the signs and labels, and identical
+libraries. [Grammar 1796396](results/rar_p2_recoveryfig_1796396/paired.csv)
+independently sums the six likelihood ratios for each mock survey.
+With Hanning correlations and the same stellar prior in the library
+and injections, the balanced recovery fractions are as follows.
+Each entry gives constant SFR then formed mass, in per cent.
+
+| Contrast | First moment | With line shape | With line shape, omit first annulus |
+|---|---:|---:|---:|
+| Physical | 72.12 / 73.29 | 100 / 100 | 100 / 100 |
+| Smooth only | 71.63 / 73.19 | 100 / 100 | 100 / 100 |
+| Residual only | 53.52 / 52.93 | 95.80 / 93.41 | 81.10 / 80.52 |
+
+![Blind recovery under correlated noise](results/rar_p2_recoveryfig_1796396/recovery.png)
+
+The [figure](results/rar_p2_recoveryfig_1796396/recovery.pdf) labels
+the injection prior by colour. Bars are 1.96 paired Monte Carlo
+standard errors. Zero observed errors in 1024 pairs give zero sample
+variance, with no guarantee of perfect future recovery. The smooth
+control alone reproduces the high accuracy. The physical comparison
+keeps the overall normalization, whereas the earlier conditional
+bound projects smooth terms out of the measurements. The residual
+control changes the entire underlying velocity field before applying
+the nonlinear response and uses a library specific to that control.
+Its accuracy cannot be interpreted as recovery of residuals from
+the physical experiment.
