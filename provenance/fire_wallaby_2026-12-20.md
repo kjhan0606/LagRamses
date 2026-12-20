@@ -866,3 +866,41 @@ Doubling the regularization length changes the direct sum by less
 than 0.42%. These checks do not establish convergence at smaller
 radii. The orbital response to nonaxisymmetric forces and changes
 in the host in response to the new baryons are outside this test.
+
+### Does orientation change the preference for QUMOND?
+
+[Grammar 1796137](results/rar_fire_qplane_1796137/plane_means.csv)
+changed only the mean radial dark matter force supplying the m11q
+test signal. Neither hypothesis includes m11q in its reference
+draws. The same 754 indices enter all orientations and both
+reference sets. Each of three control fields supplies the same
+noise and rotation signs across orientations. We reproduced the
+original QUMOND, NFW and spherical m11q rates before interpreting
+the new rows. Reference selection has the meaning defined in
+the comparison of identical synthetic observations above.
+
+| Plane normal | Original reference | Matched reference | Matched range across fields |
+|---|---:|---:|---:|
+| Spherical monopole | 3.40% | 5.04% | 0–9.95% |
+| Short axis | 4.82% | 6.76% | 0–13.79% |
+| Middle axis | 3.98% | 5.35% | 0–10.61% |
+| Long axis | 2.48% | 3.49% | 0–7.03% |
+
+The table gives the fraction of m11q mock observations favouring
+QUMOND over NFW by a likelihood ratio of at least ten, with all
+three apertures. The fractions at orders 16 and 32 agree. With the
+matched reference, 39 of 2,262 paired trials crossed this threshold
+upward for the short axis and none crossed downward. For the long
+axis 35 crossed downward and none crossed upward. These repeated
+trials share one halo and one gas profile. The [field results](results/rar_fire_qplane_1796137/plane_scores.csv)
+show substantial variation between the three sets of noise windows.
+
+The [emission samples](results/rar_fire_qplane_1796137/response_delta.csv)
+span 0.146–17.785 kpc. Neither the circular speed nor the pressure
+correction required clipping in the m11q trials at order 32. The
+median shifts in the three dipoles are −0.92, −0.79 and −0.14 km/s
+for the short axis. They are +0.74, +0.53 and −0.10 km/s for the
+long axis. The angular distribution of the halo matters even for
+an azimuthal mean. An assessment of independent galaxies requires
+physically selected orientations and a distribution of haloes.
+The three principal planes test sensitivity to this choice.
