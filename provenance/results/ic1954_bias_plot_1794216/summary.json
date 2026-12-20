@@ -1,0 +1,1766 @@
+{
+  "flow": {
+    "phase20_-1_old": {
+      "counts": [
+        [
+          4045,
+          64,
+          5107,
+          0
+        ],
+        [
+          159,
+          4809,
+          4248,
+          0
+        ],
+        [
+          124,
+          3,
+          9089,
+          0
+        ]
+      ],
+      "correct_pct": 48.03602430555556,
+      "wrong_pct": 1.2098524305555556,
+      "null_pct": 1.3780381944444444,
+      "worst": 19,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase20_-1_new": {
+      "counts": [
+        [
+          3189,
+          7,
+          6020,
+          0
+        ],
+        [
+          36,
+          3648,
+          5532,
+          0
+        ],
+        [
+          27,
+          0,
+          9189,
+          0
+        ]
+      ],
+      "correct_pct": 37.093098958333336,
+      "wrong_pct": 0.23328993055555555,
+      "null_pct": 0.29296875,
+      "worst": 6,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase10_-1_old": {
+      "counts": [
+        [
+          4256,
+          41,
+          4919,
+          0
+        ],
+        [
+          79,
+          4846,
+          4291,
+          0
+        ],
+        [
+          83,
+          2,
+          9131,
+          0
+        ]
+      ],
+      "correct_pct": 49.381510416666664,
+      "wrong_pct": 0.6510416666666666,
+      "null_pct": 0.9223090277777778,
+      "worst": 10,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "infrared_geometry",
+          1,
+          [
+            "stream",
+            7.0,
+            45.0
+          ],
+          "null"
+        ],
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase10_-1_new": {
+      "counts": [
+        [
+          3700,
+          19,
+          5497,
+          0
+        ],
+        [
+          55,
+          4285,
+          4876,
+          0
+        ],
+        [
+          64,
+          1,
+          9151,
+          0
+        ]
+      ],
+      "correct_pct": 43.32139756944444,
+      "wrong_pct": 0.4014756944444444,
+      "null_pct": 0.7052951388888888,
+      "worst": 9,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "inner_hi",
+          1,
+          [
+            "stream",
+            67.0,
+            45.0
+          ],
+          "null"
+        ]
+      ]
+    },
+    "phase5_-1_old": {
+      "counts": [
+        [
+          4377,
+          38,
+          4801,
+          0
+        ],
+        [
+          71,
+          4836,
+          4309,
+          0
+        ],
+        [
+          79,
+          1,
+          9136,
+          0
+        ]
+      ],
+      "correct_pct": 49.983723958333336,
+      "wrong_pct": 0.5913628472222222,
+      "null_pct": 0.8680555555555556,
+      "worst": 8,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "infrared_geometry",
+          1,
+          [
+            "stream",
+            7.0,
+            45.0
+          ],
+          "null"
+        ],
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase5_-1_new": {
+      "counts": [
+        [
+          4330,
+          34,
+          4852,
+          0
+        ],
+        [
+          67,
+          4793,
+          4356,
+          0
+        ],
+        [
+          77,
+          1,
+          9138,
+          0
+        ]
+      ],
+      "correct_pct": 49.495442708333336,
+      "wrong_pct": 0.5479600694444444,
+      "null_pct": 0.8463541666666666,
+      "worst": 8,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "infrared_geometry",
+          1,
+          [
+            "stream",
+            7.0,
+            45.0
+          ],
+          "null"
+        ],
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "ideal_1_old": {
+      "counts": [
+        [
+          4486,
+          32,
+          4698,
+          0
+        ],
+        [
+          65,
+          4811,
+          4340,
+          0
+        ],
+        [
+          73,
+          0,
+          9143,
+          0
+        ]
+      ],
+      "correct_pct": 50.439453125,
+      "wrong_pct": 0.5262586805555556,
+      "null_pct": 0.7921006944444444,
+      "worst": 9,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "ideal_1_new": {
+      "counts": [
+        [
+          4486,
+          32,
+          4698,
+          0
+        ],
+        [
+          65,
+          4811,
+          4340,
+          0
+        ],
+        [
+          73,
+          0,
+          9143,
+          0
+        ]
+      ],
+      "correct_pct": 50.439453125,
+      "wrong_pct": 0.5262586805555556,
+      "null_pct": 0.7921006944444444,
+      "worst": 9,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase5_1_old": {
+      "counts": [
+        [
+          4568,
+          32,
+          4616,
+          0
+        ],
+        [
+          85,
+          4781,
+          4350,
+          0
+        ],
+        [
+          62,
+          2,
+          9152,
+          0
+        ]
+      ],
+      "correct_pct": 50.72157118055556,
+      "wrong_pct": 0.634765625,
+      "null_pct": 0.6944444444444444,
+      "worst": 12,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase5_1_new": {
+      "counts": [
+        [
+          4521,
+          29,
+          4666,
+          0
+        ],
+        [
+          81,
+          4728,
+          4407,
+          0
+        ],
+        [
+          60,
+          2,
+          9154,
+          0
+        ]
+      ],
+      "correct_pct": 50.179036458333336,
+      "wrong_pct": 0.5967881944444444,
+      "null_pct": 0.6727430555555556,
+      "worst": 12,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase10_1_old": {
+      "counts": [
+        [
+          4562,
+          42,
+          4612,
+          0
+        ],
+        [
+          113,
+          4760,
+          4343,
+          0
+        ],
+        [
+          78,
+          4,
+          9134,
+          0
+        ]
+      ],
+      "correct_pct": 50.57508680555556,
+      "wrong_pct": 0.8409288194444444,
+      "null_pct": 0.8897569444444444,
+      "worst": 17,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase10_1_new": {
+      "counts": [
+        [
+          4008,
+          23,
+          5185,
+          0
+        ],
+        [
+          57,
+          4265,
+          4894,
+          0
+        ],
+        [
+          63,
+          2,
+          9151,
+          0
+        ]
+      ],
+      "correct_pct": 44.88389756944444,
+      "wrong_pct": 0.4340277777777778,
+      "null_pct": 0.7052951388888888,
+      "worst": 12,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "infrared_geometry",
+          -1,
+          [
+            "stream",
+            67.0,
+            45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase20_1_old": {
+      "counts": [
+        [
+          4557,
+          78,
+          4581,
+          0
+        ],
+        [
+          216,
+          4699,
+          4301,
+          0
+        ],
+        [
+          159,
+          14,
+          9043,
+          0
+        ]
+      ],
+      "correct_pct": 50.217013888888886,
+      "wrong_pct": 1.5950520833333333,
+      "null_pct": 1.8771701388888888,
+      "worst": 24,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase20_1_new": {
+      "counts": [
+        [
+          3426,
+          18,
+          5772,
+          0
+        ],
+        [
+          27,
+          3698,
+          5491,
+          0
+        ],
+        [
+          26,
+          1,
+          9189,
+          0
+        ]
+      ],
+      "correct_pct": 38.650173611111114,
+      "wrong_pct": 0.244140625,
+      "null_pct": 0.29296875,
+      "worst": 5,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale50_-1_old": {
+      "counts": [
+        [
+          4493,
+          32,
+          4691,
+          0
+        ],
+        [
+          169,
+          4463,
+          4584,
+          0
+        ],
+        [
+          101,
+          6,
+          9109,
+          0
+        ]
+      ],
+      "correct_pct": 48.58940972222222,
+      "wrong_pct": 1.0904947916666667,
+      "null_pct": 1.1610243055555556,
+      "worst": 27,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale50_-1_new": {
+      "counts": [
+        [
+          4016,
+          22,
+          5178,
+          0
+        ],
+        [
+          81,
+          4001,
+          5134,
+          0
+        ],
+        [
+          45,
+          2,
+          9169,
+          0
+        ]
+      ],
+      "correct_pct": 43.49500868055556,
+      "wrong_pct": 0.5588107638888888,
+      "null_pct": 0.5099826388888888,
+      "worst": 19,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale25_-1_old": {
+      "counts": [
+        [
+          4521,
+          27,
+          4668,
+          0
+        ],
+        [
+          98,
+          4648,
+          4470,
+          0
+        ],
+        [
+          85,
+          2,
+          9129,
+          0
+        ]
+      ],
+      "correct_pct": 49.74500868055556,
+      "wrong_pct": 0.6781684027777778,
+      "null_pct": 0.9440104166666666,
+      "worst": 14,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale25_-1_new": {
+      "counts": [
+        [
+          4521,
+          27,
+          4668,
+          0
+        ],
+        [
+          98,
+          4648,
+          4470,
+          0
+        ],
+        [
+          85,
+          2,
+          9129,
+          0
+        ]
+      ],
+      "correct_pct": 49.74500868055556,
+      "wrong_pct": 0.6781684027777778,
+      "null_pct": 0.9440104166666666,
+      "worst": 14,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale25_1_old": {
+      "counts": [
+        [
+          4367,
+          40,
+          4809,
+          0
+        ],
+        [
+          50,
+          4987,
+          4179,
+          0
+        ],
+        [
+          84,
+          2,
+          9130,
+          0
+        ]
+      ],
+      "correct_pct": 50.748697916666664,
+      "wrong_pct": 0.48828125,
+      "null_pct": 0.9331597222222222,
+      "worst": 17,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "inner_hi",
+          1,
+          [
+            "stream",
+            67.0,
+            -45.0
+          ],
+          "null"
+        ]
+      ]
+    },
+    "scale25_1_new": {
+      "counts": [
+        [
+          4367,
+          40,
+          4809,
+          0
+        ],
+        [
+          50,
+          4987,
+          4179,
+          0
+        ],
+        [
+          84,
+          2,
+          9130,
+          0
+        ]
+      ],
+      "correct_pct": 50.748697916666664,
+      "wrong_pct": 0.48828125,
+      "null_pct": 0.9331597222222222,
+      "worst": 17,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "inner_hi",
+          1,
+          [
+            "stream",
+            67.0,
+            -45.0
+          ],
+          "null"
+        ]
+      ]
+    },
+    "scale50_1_old": {
+      "counts": [
+        [
+          4267,
+          59,
+          4890,
+          0
+        ],
+        [
+          80,
+          5155,
+          3981,
+          0
+        ],
+        [
+          99,
+          1,
+          9116,
+          0
+        ]
+      ],
+      "correct_pct": 51.11762152777778,
+      "wrong_pct": 0.7541232638888888,
+      "null_pct": 1.0850694444444444,
+      "worst": 25,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale50_1_new": {
+      "counts": [
+        [
+          3808,
+          26,
+          5382,
+          0
+        ],
+        [
+          42,
+          4528,
+          4646,
+          0
+        ],
+        [
+          34,
+          1,
+          9181,
+          0
+        ]
+      ],
+      "correct_pct": 45.22569444444444,
+      "wrong_pct": 0.3689236111111111,
+      "null_pct": 0.3797743055555556,
+      "worst": 16,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            45.0
+          ],
+          "qumond"
+        ]
+      ]
+    }
+  },
+  "flow_geometry": {
+    "phase20_-1_old": {
+      "counts": [
+        [
+          4764,
+          188,
+          4264,
+          0
+        ],
+        [
+          319,
+          5414,
+          3483,
+          0
+        ],
+        [
+          269,
+          0,
+          8947,
+          0
+        ]
+      ],
+      "correct_pct": 55.21918402777778,
+      "wrong_pct": 2.7506510416666665,
+      "null_pct": 2.9188368055555554,
+      "worst": 47,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase20_-1_new": {
+      "counts": [
+        [
+          3319,
+          12,
+          5885,
+          0
+        ],
+        [
+          38,
+          3859,
+          5319,
+          0
+        ],
+        [
+          22,
+          0,
+          9194,
+          0
+        ]
+      ],
+      "correct_pct": 38.943142361111114,
+      "wrong_pct": 0.2712673611111111,
+      "null_pct": 0.2387152777777778,
+      "worst": 10,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase10_-1_old": {
+      "counts": [
+        [
+          5229,
+          73,
+          3914,
+          0
+        ],
+        [
+          168,
+          5610,
+          3438,
+          0
+        ],
+        [
+          140,
+          0,
+          9076,
+          0
+        ]
+      ],
+      "correct_pct": 58.805338541666664,
+      "wrong_pct": 1.3075086805555556,
+      "null_pct": 1.5190972222222223,
+      "worst": 25,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase10_-1_new": {
+      "counts": [
+        [
+          4491,
+          31,
+          4694,
+          0
+        ],
+        [
+          67,
+          4935,
+          4214,
+          0
+        ],
+        [
+          53,
+          0,
+          9163,
+          0
+        ]
+      ],
+      "correct_pct": 51.139322916666664,
+      "wrong_pct": 0.5316840277777778,
+      "null_pct": 0.5750868055555556,
+      "worst": 13,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase5_-1_old": {
+      "counts": [
+        [
+          5441,
+          47,
+          3728,
+          0
+        ],
+        [
+          124,
+          5603,
+          3489,
+          0
+        ],
+        [
+          88,
+          0,
+          9128,
+          0
+        ]
+      ],
+      "correct_pct": 59.91753472222222,
+      "wrong_pct": 0.927734375,
+      "null_pct": 0.9548611111111112,
+      "worst": 12,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "infrared_geometry",
+          1,
+          [
+            "stream",
+            7.0,
+            45.0
+          ],
+          "null"
+        ]
+      ]
+    },
+    "phase5_-1_new": {
+      "counts": [
+        [
+          5201,
+          36,
+          3979,
+          0
+        ],
+        [
+          93,
+          5425,
+          3698,
+          0
+        ],
+        [
+          76,
+          0,
+          9140,
+          0
+        ]
+      ],
+      "correct_pct": 57.649739583333336,
+      "wrong_pct": 0.6998697916666666,
+      "null_pct": 0.8246527777777778,
+      "worst": 12,
+      "worst_groups": [
+        [
+          "hi_geometry",
+          "infrared_geometry",
+          1,
+          [
+            "stream",
+            7.0,
+            45.0
+          ],
+          "null"
+        ]
+      ]
+    },
+    "ideal_1_old": {
+      "counts": [
+        [
+          5566,
+          37,
+          3613,
+          0
+        ],
+        [
+          115,
+          5587,
+          3514,
+          0
+        ],
+        [
+          63,
+          0,
+          9153,
+          0
+        ]
+      ],
+      "correct_pct": 60.50889756944444,
+      "wrong_pct": 0.8246527777777778,
+      "null_pct": 0.68359375,
+      "worst": 9,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "ideal_1_new": {
+      "counts": [
+        [
+          5566,
+          37,
+          3613,
+          0
+        ],
+        [
+          115,
+          5587,
+          3514,
+          0
+        ],
+        [
+          63,
+          0,
+          9153,
+          0
+        ]
+      ],
+      "correct_pct": 60.50889756944444,
+      "wrong_pct": 0.8246527777777778,
+      "null_pct": 0.68359375,
+      "worst": 9,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase5_1_old": {
+      "counts": [
+        [
+          5637,
+          36,
+          3543,
+          0
+        ],
+        [
+          149,
+          5490,
+          3577,
+          0
+        ],
+        [
+          67,
+          0,
+          9149,
+          0
+        ]
+      ],
+      "correct_pct": 60.367838541666664,
+      "wrong_pct": 1.0036892361111112,
+      "null_pct": 0.7269965277777778,
+      "worst": 13,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "infrared_geometry",
+          -1,
+          [
+            "stream",
+            67.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase5_1_new": {
+      "counts": [
+        [
+          5422,
+          26,
+          3768,
+          0
+        ],
+        [
+          110,
+          5281,
+          3825,
+          0
+        ],
+        [
+          59,
+          0,
+          9157,
+          0
+        ]
+      ],
+      "correct_pct": 58.06749131944444,
+      "wrong_pct": 0.7378472222222222,
+      "null_pct": 0.6401909722222222,
+      "worst": 10,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase10_1_old": {
+      "counts": [
+        [
+          5593,
+          40,
+          3583,
+          0
+        ],
+        [
+          220,
+          5366,
+          3630,
+          0
+        ],
+        [
+          118,
+          0,
+          9098,
+          0
+        ]
+      ],
+      "correct_pct": 59.456380208333336,
+      "wrong_pct": 1.4105902777777777,
+      "null_pct": 1.2803819444444444,
+      "worst": 19,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "infrared_geometry",
+          -1,
+          [
+            "stream",
+            67.0,
+            -45.0
+          ],
+          "qumond"
+        ],
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase10_1_new": {
+      "counts": [
+        [
+          4864,
+          20,
+          4332,
+          0
+        ],
+        [
+          82,
+          4692,
+          4442,
+          0
+        ],
+        [
+          34,
+          0,
+          9182,
+          0
+        ]
+      ],
+      "correct_pct": 51.84461805555556,
+      "wrong_pct": 0.5533854166666666,
+      "null_pct": 0.3689236111111111,
+      "worst": 10,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            0.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase20_1_old": {
+      "counts": [
+        [
+          5303,
+          86,
+          3827,
+          0
+        ],
+        [
+          440,
+          5189,
+          3587,
+          0
+        ],
+        [
+          269,
+          0,
+          8947,
+          0
+        ]
+      ],
+      "correct_pct": 56.92274305555556,
+      "wrong_pct": 2.853732638888889,
+      "null_pct": 2.9188368055555554,
+      "worst": 41,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "infrared_geometry",
+          -1,
+          [
+            "stream",
+            67.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "phase20_1_new": {
+      "counts": [
+        [
+          3608,
+          8,
+          5600,
+          0
+        ],
+        [
+          37,
+          3641,
+          5538,
+          0
+        ],
+        [
+          16,
+          0,
+          9200,
+          0
+        ]
+      ],
+      "correct_pct": 39.328342013888886,
+      "wrong_pct": 0.244140625,
+      "null_pct": 0.1736111111111111,
+      "worst": 7,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          1,
+          [
+            "stream",
+            67.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale50_-1_old": {
+      "counts": [
+        [
+          5293,
+          53,
+          3870,
+          0
+        ],
+        [
+          325,
+          4932,
+          3959,
+          0
+        ],
+        [
+          171,
+          0,
+          9045,
+          0
+        ]
+      ],
+      "correct_pct": 55.47417534722222,
+      "wrong_pct": 2.05078125,
+      "null_pct": 1.85546875,
+      "worst": 34,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale50_-1_new": {
+      "counts": [
+        [
+          4496,
+          24,
+          4696,
+          0
+        ],
+        [
+          125,
+          4240,
+          4851,
+          0
+        ],
+        [
+          28,
+          0,
+          9188,
+          0
+        ]
+      ],
+      "correct_pct": 47.395833333333336,
+      "wrong_pct": 0.8083767361111112,
+      "null_pct": 0.3038194444444444,
+      "worst": 21,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale25_-1_old": {
+      "counts": [
+        [
+          5524,
+          37,
+          3655,
+          0
+        ],
+        [
+          189,
+          5289,
+          3738,
+          0
+        ],
+        [
+          104,
+          0,
+          9112,
+          0
+        ]
+      ],
+      "correct_pct": 58.664279513888886,
+      "wrong_pct": 1.2261284722222223,
+      "null_pct": 1.1284722222222223,
+      "worst": 18,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale25_-1_new": {
+      "counts": [
+        [
+          5212,
+          23,
+          3981,
+          0
+        ],
+        [
+          121,
+          4952,
+          4143,
+          0
+        ],
+        [
+          51,
+          0,
+          9165,
+          0
+        ]
+      ],
+      "correct_pct": 55.143229166666664,
+      "wrong_pct": 0.78125,
+      "null_pct": 0.5533854166666666,
+      "worst": 15,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            7.0,
+            -45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale25_1_old": {
+      "counts": [
+        [
+          5512,
+          61,
+          3643,
+          0
+        ],
+        [
+          129,
+          5823,
+          3264,
+          0
+        ],
+        [
+          60,
+          0,
+          9156,
+          0
+        ]
+      ],
+      "correct_pct": 61.496310763888886,
+      "wrong_pct": 1.0308159722222223,
+      "null_pct": 0.6510416666666666,
+      "worst": 16,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale25_1_new": {
+      "counts": [
+        [
+          5182,
+          44,
+          3990,
+          0
+        ],
+        [
+          85,
+          5415,
+          3716,
+          0
+        ],
+        [
+          22,
+          0,
+          9194,
+          0
+        ]
+      ],
+      "correct_pct": 57.492404513888886,
+      "wrong_pct": 0.6998697916666666,
+      "null_pct": 0.2387152777777778,
+      "worst": 12,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale50_1_old": {
+      "counts": [
+        [
+          5279,
+          116,
+          3821,
+          0
+        ],
+        [
+          179,
+          5977,
+          3060,
+          0
+        ],
+        [
+          58,
+          0,
+          9158,
+          0
+        ]
+      ],
+      "correct_pct": 61.067708333333336,
+      "wrong_pct": 1.6004774305555556,
+      "null_pct": 0.6293402777777778,
+      "worst": 30,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            45.0
+          ],
+          "qumond"
+        ]
+      ]
+    },
+    "scale50_1_new": {
+      "counts": [
+        [
+          4318,
+          46,
+          4852,
+          0
+        ],
+        [
+          85,
+          4793,
+          4338,
+          0
+        ],
+        [
+          15,
+          0,
+          9201,
+          0
+        ]
+      ],
+      "correct_pct": 49.430338541666664,
+      "wrong_pct": 0.7107204861111112,
+      "null_pct": 0.16276041666666666,
+      "worst": 16,
+      "worst_groups": [
+        [
+          "infrared_geometry",
+          "inner_hi",
+          -1,
+          [
+            "stream",
+            67.0,
+            45.0
+          ],
+          "qumond"
+        ]
+      ]
+    }
+  }
+}

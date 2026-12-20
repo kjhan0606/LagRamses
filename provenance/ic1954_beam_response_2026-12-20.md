@@ -481,3 +481,120 @@ line profiles and a halo population before using a classification
 as a test of gravity. These results do not justify opening the
 validation velocity data or selecting a preferred orientation from
 the model contrast.
+
+## Which independent observations would improve the test?
+
+[1794196](results/ic1954_flow_1794196/report.txt) tested external
+constraints on the **same** spectra. The [experiment](tools/ic1954_flow.py)
+holds the mass maps and the force calculation fixed. Each fit uses
+a separate threshold from the same calibration trials and the same
+order statistic as in 1794183. Both the threshold and the residuals
+can change when we supply more information.
+
+The test uses a rising circular profile, S/N 50 and a twofold streaming
+pattern with phase 7° or 67° at 72 arcsec. In one set the phase stays
+constant. In the other it changes by +45° or −45° from 40 to 104 arcsec.
+It stays fixed outside that interval. This changes the direction of
+the noncircular motions in the model plane. It leaves the disc plane
+unchanged. All streaming amplitudes are the same as before.
+
+* The reference fit searches all 24 combinations of centre,
+  orientation and rotation sense. It fits the first harmonic.
+* With known geometry we fix the true centre, position angle and
+  axis ratio. The two senses remain possible unless specified.
+* One fit allows a single additional third harmonic shared across
+  all five radii. For the imposed constant phase α the projected
+  streaming is proportional to 5 cos(φ − 2α) − cos(3φ − 2α).
+  The code checks that the common third harmonic and the fitted
+  first harmonics remove this velocity pattern after beam averaging.
+  A phase gradient breaks that identity.
+* With an external velocity map we subtract only the intensity-weighted
+  projection of the streaming term from each extracted centroid. We
+  leave the circular profile and gravitational perturbations in place.
+  Here the external map is exact. Even with this ideal information
+  a finite window can bias an extracted centroid.
+
+The table covers the cases with a radial phase gradient. Each row
+uses the same 12,288 gravity injections and 6144 nulls. All extractions
+succeeded. For the [paired counts](results/ic1954_flow_1794196/comparison.json)
+the rows of each transition matrix give the reference decisions.
+The columns give the alternative decisions.
+
+| Information or fit | Correct | Opposite model | Abstain | False assignment on null |
+|---|---:|---:|---:|---:|
+| Reference | 4187 | 48 | 8053 | 17 |
+| Geometry | 4051 | 42 | 8195 | 10 |
+| Geometry and sense | 4071 | 42 | 8175 | 1 |
+| Shared third harmonic | 3930 | 157 | 8201 | 106 |
+| Shared third harmonic and geometry | 5204 | 310 | 6774 | 88 |
+| Streaming map | 6181 | 66 | 6041 | 56 |
+| Streaming map and geometry | 7418 | 107 | 4763 | 45 |
+| Streaming map, geometry and sense | 7638 | 131 | 4519 | 12 |
+
+With the external map and geometry, 3251 previously missed models
+were recovered and 20 previous successes were lost. The gain comes
+with additional wrong assignments. Geometry alone lowered the number
+of false assignments on nulls but did not raise the recovery count.
+For constant phase the same three recovery counts were 2046
+(reference), 1974 (geometry) and 3735 (map and geometry) out of 6144.
+Fitting a single third harmonic with known geometry led to 74 wrong
+assignments out of 6144 at constant phase and 310 out of 12,288
+with a phase gradient. In one trial group with a gradient the fit
+assigned 34 of 128 QUMOND injections to the Newtonian model.
+
+### Sensitivity to a biased external map
+
+[1794203](results/ic1954_bias_1794203/report.txt) replayed the
+exact-map calculation with and without known geometry. It reproduced
+all 432 sets of counts with the original thresholds. The code also
+checks the rotation of the twofold flow against direct evaluation at
+three phase offsets. We offset the phase at every radius by the
+same angle or multiply both velocity amplitudes by the same factor.
+Each sign uses the same noise and model inputs. The signs are
+sensitivity limits and do not double the sample size.
+
+Two rules show the consequence of a biased correction. The first
+uses the thresholds for an exact map. The second calibrates again
+at the specified error magnitude and takes the larger threshold
+over the two possible signs within each footprint. Neither rule
+uses the test phases to set a threshold. The second rule presumes
+that we know the magnitude of the error. It gives no guarantee for
+an unknown mixture of errors.
+
+The [figure](results/ic1954_bias_plot_1794216/bias.pdf) uses known
+geometry and both rotation senses. The denominator includes all
+18,432 gravity injections per point across both fixed and varying
+phases, including abstentions. The top row gives the percentage
+assigned to the correct model. The bottom row gives the percentage
+assigned to the opposite model. The remainder abstained. Separate
+nulls and the highest error counts among groups of 128 trials
+appear in the [tables](results/ic1954_bias_plot_1794216/summary.json).
+
+| Assumed correction error | Correct with new threshold | Wrong with new threshold | Wrong with exact-map threshold | Null errors with new threshold / 9216 |
+|---|---:|---:|---:|---:|
+| None | 11,153 | 152 | 152 | 63 |
+| Phase ±5° | 10,626–10,703 | 129–136 | 171–185 | 59–76 |
+| Phase ±10° | 9426–9556 | 98–102 | 241–260 | 34–53 |
+| Phase ±20° | 7178–7249 | 45–50 | 507–526 | 16–22 |
+| Amplitude ±25% | 10,164–10,597 | 129–144 | 190–226 | 22–51 |
+| Amplitude ±50% | 8736–9111 | 131–149 | 295–378 | 15–28 |
+
+With a −20° error the exact-map threshold produced up to 47 wrong
+decisions among 128 trials in a single group. These were QUMOND
+inputs assigned to the Newtonian template with the inner H I
+geometry, the H I footprint and a constant phase of 7°. Allowing
+for the error reduced the maximum across groups to 10. Even with recalibration the
+maximum reached 21 of 128 with a −50% amplitude error. Across the
+tested phases, a 10° bias still allowed recovery of just over half
+the injected models in this ideal geometry experiment. At 20° the
+recovery rate fell below 40%. These figures describe the imposed
+flow, sky sampling and simulated noise. They cannot set a universal
+observational tolerance.
+
+This comparison motivates independent constraints on noncircular
+motion and tests of their uncertainties before interpreting a
+rotation curve. The assumed streaming map is synthetic and supplies
+information about the actual flow in sky coordinates. It can encode
+orientation even in fits that search over geometry. We do not have
+such a map from independent observations here. No measured
+velocities were accessed.
