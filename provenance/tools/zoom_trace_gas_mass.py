@@ -41,6 +41,14 @@ def measure():
             assert (folder/"COMPLETE").read_text().strip() == f"{group.upper()}_INITIAL_STEP_VERIFIED {model}"
             summary = checked(folder, "summary.json")
             assert summary["model"] == model
+            if group == "g451" and mask == "original":
+                # The first G451 runs predate the in-run mass inventory.
+                audit = BASE/"analysis/zoom_first_mass_1801836"
+                assert (audit/"COMPLETE").read_text().strip() == "ZOOM_TAGGED_GAS_MASS_VERIFIED"
+                assert (audit/"sample.txt").read_text().strip() == "g451"
+                assert str(folder/"rank_0.log") in (audit/"sources.sha256").read_text()
+                summary = checked(audit, f"{model}.json")
+                assert summary["model"] == model
             tag = summary["tagged_gas"]
             assert tag["floored_cells"] == 0 and n < tag["cells"]
             seed = Path(report["seed"])
