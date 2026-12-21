@@ -1,5 +1,6 @@
 """Check every local force and count Krylov iterations with three initial guesses."""
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -7,13 +8,31 @@ import numpy as np
 from peak_delta_pair import fields, records, relative
 
 
+def failed_transport():
+    # The failed invocation can leave a partial MPI log. Restrict this
+    # measurement to the first (finest) level and require its complete octs.
+    data = np.loadtxt("failed_kick.tsv")
+    leaf = data[(data[:,0] == 0) & (data[:,2] == 6)]
+    assert len(leaf) == len(np.unique(leaf[:,1])) == 64
+    thermal = [leaf[:,i+3]-0.5*np.sum(leaf[:,i:i+3]**2, axis=1)/leaf[:,4] for i in (9,13)]
+    before, after = thermal
+    np.testing.assert_array_equal(before < 0, after < 0)
+    assert int(np.sum(before < 0)) == 4
+    np.testing.assert_allclose(before, after, atol=1.e-16, rtol=0.)
+    return dict(cells=leaf[before<0,1].astype(int).tolist(), minimum_before=before.min(),
+                minimum_after=after.min(), max_abs_change=np.abs(before-after).max())
+
+
 def compare():
+    steps = int(re.search(r"nstepmax=(\d+)", Path("effective.nml").read_text())[1])
+    bad = failed_transport()
+    Path("transport.json").write_text(json.dumps(bad, indent=2, allow_nan=False))
     paths = [Path(mode) for mode in ("original", "remap", "history")]
     logs = [(path/"rank_0.log").read_text() for path in paths]
     pubs = [records(log, "RAR_QUMOND_PUBLICATION_V1", 10) for log in logs]
     events = [records(log, "RAR_QUMOND_MPI_REGRID_V1", 4) for log in logs]
     for ledger, regrids in zip(pubs, events):
-        assert np.isfinite(ledger).all() and ledger[-1,0] == 31
+        assert np.isfinite(ledger).all() and ledger[-1,0] == steps-1
         np.testing.assert_array_equal(ledger[:,:3], pubs[0][:,:3])
         np.testing.assert_array_equal(regrids, events[0])
         assert np.max(np.abs(ledger[:,5:7])) <= 1.e-9
@@ -43,7 +62,7 @@ def compare():
                                   max_force_error_over_rms=float(diff.max()/scale),
                                   density_l2=relative(reference[:,6:7], values[:,6:7], volume))
         rows.append(row)
-    report = dict(order=[p.name for p in paths], iterations=[int(p[:,3:5].sum()) for p in pubs],
+    report = dict(failed_transport=bad, steps=steps, order=[p.name for p in paths], iterations=[int(p[:,3:5].sum()) for p in pubs],
                   max_residual=[float(p[:,5:7].max()) for p in pubs],
                   regrids=len(events[0]), saved=saved.tolist(), used=used.tolist(),
                   maxima={p.name:{k:max(row[p.name][k] for row in rows) for k in rows[0][p.name]}

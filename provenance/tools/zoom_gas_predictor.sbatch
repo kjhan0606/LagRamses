@@ -42,19 +42,35 @@ for setting in "riemann='hllc'" slope_type=1 pressure_fix=.false. courant_factor
     grep -Fxq " $setting" "$prod/effective.nml"
     grep -Fxq " $setting" effective.nml
 done
-for setting in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nstepmax=32 interpol_type=0 hydro=.true. metal=.true. cooling=.true. agn=.true. sink=.true. rt=.false. dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.; do
+case ${2:?comparison} in
+    pre_failure)
+        steps=5
+        cap=0.0425
+        sed -i 's/^ nstepmax=32$/ nstepmax=5/' effective.nml ;;
+    constant)
+        steps=32
+        cap=0.010625
+        sed -i 's/^ slope_type=1$/ slope_type=0/' effective.nml
+        grep -Fxq ' slope_type=0' effective.nml ;;
+    *) exit 2 ;;
+esac
+for setting in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nstepmax=$steps interpol_type=0 hydro=.true. metal=.true. cooling=.true. agn=.true. sink=.true. rt=.false. dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.; do
     grep -Fxq " $setting" effective.nml
 done
 for mode in original remap history; do
     mkdir "$mode"
     cp effective.nml "$mode/"
-    echo "Dense gas evolution $out/$mode/effective.nml, 32 steps at dt <= 0.010625. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free $free bytes." >>policy.txt
+    echo "Dense gas evolution $out/$mode/effective.nml, $steps steps at dt <= $cap. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free $free bytes." >>policy.txt
 done
 sha256sum job.sbatch revision.txt *.py runtime.sh ramses_final3d effective.nml */effective.nml "$build/artifacts.sha256" "$fixture/inputs.sha256" >inputs.sha256
+failed=$base/runs/zoom_gas_predictor_1805007/original
+grep -q 'godunov+sync lev= 6' "$failed/rank_1.log"
+ln -s "$failed/gravity_kicks_00025_rank00002.tsv" failed_kick.tsv
+sha256sum failed_kick.tsv >>inputs.sha256
 model=q
 source runtime.sh
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.001953125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.001953125
-export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_EVOLVE_DT=0.010625
+export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_EVOLVE_DT=$cap
 export RAR_QUMOND_GRAVITY_KICKS=1
 for mode in original remap history; do
     cd "$out/$mode"
