@@ -144,9 +144,11 @@ if __name__=='__main__':
     elif mode=='z39':
         result = prepare(model, parent, Path(extra[0]) if extra else None, 4, 1/40)
     elif mode=='compare':
-        policy = json.loads((parent / 'policy.json').read_text())
+        # Initial epochs use policy.txt, later ones policy.json. Read the executed deck.
+        deck = (parent / 'effective.nml').read_text()
+        requested, = re.findall(r'(?m)^\s*aout=(\S+)$', deck)
         result = overlap(model, (parent/'rank_0.log').read_text(), Path('rank_0.log').read_text(),
-                         Path(extra[0]), stopped_at_output=model=='q' and policy['scheduled_aout'] <= 1)
+                         Path(extra[0]), stopped_at_output=model=='q' and float(requested) <= 1)
     else:
         raise ValueError(mode)
     print(json.dumps(result,indent=2,allow_nan=False))
