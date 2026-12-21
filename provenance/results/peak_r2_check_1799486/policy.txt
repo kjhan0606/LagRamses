@@ -1,0 +1,1 @@
+compact GRAFIC coverage only. No evolution, snapshots or backups. 512 MiB allowance.
