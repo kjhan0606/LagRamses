@@ -17,6 +17,11 @@ out=$base/runs/zoom_q_aout_${SLURM_JOB_ID:?}
 fixture=$base/runs/qumond_mpi_stellar_1763716
 smooth=$base/runs/qumond_cosmo_stellar_1751171
 solver=$base/runs/g451_first_q_1801737/ramses_final3d
+case ${2:-smooth} in
+    smooth) gas=$smooth ;;
+    dense) gas=$fixture/ranks_1 ;;
+    *) exit 2 ;;
+esac
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
@@ -29,7 +34,7 @@ ln -s "$fixture/ranks_1/ssp" .
 git -C "$repo" show "$rev:provenance/tools/lcdm_g434_metal_layout.py" >lcdm_g434_metal_layout.py
 for lev in 3 4 5; do
     mkdir "ic$lev"
-    for file in "$smooth/ic$lev"/ic_*; do ln -s "$file" "ic$lev/"; done
+    for file in "$gas/ic$lev"/ic_*; do ln -s "$file" "ic$lev/"; done
     ln -s ic_refmap "ic$lev/ic_pvar_00014"
     /usr/bin/python3 -B - "$lev" <<'TRACER'
 from pathlib import Path
@@ -46,8 +51,9 @@ for mode in fresh restart; do
     if [[ $mode == fresh ]]; then epoch=.020003; else epoch=.020009; fi
     sed -e "s/^ aout=1.1$/ aout=$epoch\n match_aout=.true./" "$fixture/ranks_1/run/effective.nml" >"$mode/effective.nml"
     sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./' -e 's/^ m_refine=.*$/ m_refine=3*64.,7*8./' \
-        -e '/^ ivar_refine=/a\ rar_composite_birth=.true.\n rar_birth_level=10\n rar_birth_cut=0.5' \
+        -e '/^ ivar_refine=/a\ rar_composite_birth=.true.\n rar_birth_level=10\n rar_birth_cut=0.5\n interpol_type=0' \
         -e '/^ ngridtot=/a\ ngridmax_auto=.false.' "$mode/effective.nml"
+    grep -Fxq ' interpol_type=0' "$mode/effective.nml"
     if [[ $mode == restart ]]; then
         sed -i -e 's/^ nrestart=0$/ nrestart=1/' -e '/^ outformat=/a\ informat="hdf5"' "$mode/effective.nml"
     fi
@@ -57,7 +63,7 @@ for mode in fresh restart; do
 done
 free=$(df -B1 --output=avail . | tail -1)
 test "$free" -gt 1073741824
-echo "Small QUMOND output-clock test. $out/{fresh,restart}/effective.nml. Each noutput=1, aout=.020003 then .020009. Two new HDF5 dumps; 128 MiB budget each. No periodic dumps or backups. Available bytes $free." | tee policy.txt
+echo "Small QUMOND output-clock test using $gas and interpol_type=0. $out/{fresh,restart}/effective.nml. Each noutput=1, aout=.020003 then .020009. Two new HDF5 dumps; 128 MiB budget each. No periodic dumps or backups. Available bytes $free." | tee policy.txt
 git -C "$repo" show "$rev:provenance/tools/zoom_hydro_runtime.sh" >runtime.sh
 model=q
 source runtime.sh
