@@ -1,0 +1,157 @@
+{
+  "mode": "pair",
+  "shifts": 511,
+  "primary_radius_cells": 4,
+  "scope": "Eulerian peaks only. Shifts describe chance proximity, not galaxy identity.",
+  "z9q_l": {
+    "left": 56,
+    "right": 7649,
+    "left_selected": 4,
+    "right_selected": 0,
+    "radii": {
+      "2": {
+        "near": {
+          "count": 3,
+          "mean_shifted": 0.8258317025440313,
+          "central_95_shifted": [
+            0.0,
+            3.0
+          ],
+          "shifts_at_least_as_large": 28
+        },
+        "reciprocal": {
+          "count": 3,
+          "mean_shifted": 0.8258317025440313,
+          "central_95_shifted": [
+            0.0,
+            3.0
+          ],
+          "shifts_at_least_as_large": 28
+        },
+        "unique": {
+          "count": 3,
+          "mean_shifted": 0.8258317025440313,
+          "central_95_shifted": [
+            0.0,
+            3.0
+          ],
+          "shifts_at_least_as_large": 28
+        },
+        "unique_left_selected": {
+          "count": 0,
+          "mean_shifted": 0.05283757338551859,
+          "central_95_shifted": [
+            0.0,
+            1.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      },
+      "4": {
+        "near": {
+          "count": 7,
+          "mean_shifted": 6.385518590998043,
+          "central_95_shifted": [
+            2.0,
+            12.0
+          ],
+          "shifts_at_least_as_large": 229
+        },
+        "reciprocal": {
+          "count": 7,
+          "mean_shifted": 6.217221135029354,
+          "central_95_shifted": [
+            2.0,
+            11.0
+          ],
+          "shifts_at_least_as_large": 219
+        },
+        "unique": {
+          "count": 7,
+          "mean_shifted": 6.052837573385519,
+          "central_95_shifted": [
+            2.0,
+            11.0
+          ],
+          "shifts_at_least_as_large": 196
+        },
+        "unique_left_selected": {
+          "count": 0,
+          "mean_shifted": 0.4344422700587084,
+          "central_95_shifted": [
+            0.0,
+            2.0
+          ],
+          "shifts_at_least_as_large": 511
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      },
+      "8": {
+        "near": {
+          "count": 30,
+          "mean_shifted": 38.551859099804304,
+          "central_95_shifted": [
+            31.0,
+            46.0
+          ],
+          "shifts_at_least_as_large": 504
+        },
+        "reciprocal": {
+          "count": 25,
+          "mean_shifted": 32.79256360078278,
+          "central_95_shifted": [
+            26.0,
+            40.0
+          ],
+          "shifts_at_least_as_large": 506
+        },
+        "unique": {
+          "count": 11,
+          "mean_shifted": 17.814090019569473,
+          "central_95_shifted": [
+            11.0,
+            25.0
+          ],
+          "shifts_at_least_as_large": 507
+        },
+        "unique_left_selected": {
+          "count": 1,
+          "mean_shifted": 1.5772994129158513,
+          "central_95_shifted": [
+            0.0,
+            3.0
+          ],
+          "shifts_at_least_as_large": 446
+        },
+        "unique_both_selected": {
+          "count": 0,
+          "mean_shifted": 0.0,
+          "central_95_shifted": [
+            0.0,
+            0.0
+          ],
+          "shifts_at_least_as_large": 511
+        }
+      }
+    }
+  },
+  "selected_ranks": [],
+  "selected_pairs": []
+}

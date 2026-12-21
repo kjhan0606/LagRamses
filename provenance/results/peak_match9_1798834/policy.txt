@@ -1,0 +1,1 @@
+Read-only periodic peak matching. Mode pair. No simulations, snapshots or backups. 1 GiB budget.

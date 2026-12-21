@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_82MvtRxJ
+/gpfs/kjhan/RAR_QUMOND/runs/peak_lwide_parent9_FCvRhcx3
+/gpfs/kjhan/RAR_QUMOND/analysis/peak_linear_epochs_1790915
+/gpfs/kjhan/RAR_QUMOND/initial_conditions/peak_reference_ic_1781020

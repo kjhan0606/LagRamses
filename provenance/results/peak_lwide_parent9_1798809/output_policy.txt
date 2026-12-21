@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_lwide_parent9_FCvRhcx3/effective.nml LCDM parent9 L8 noutput=1 nstepmax=512 match_aout=T aout=0.10003091600664463 one dump about 5.2 GiB tout=1e100 foutput=fbackup=1e9 budget=10GiB free=89637594857472
