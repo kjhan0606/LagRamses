@@ -4,9 +4,16 @@ import numpy as np
 from ngc2403_external_halo import halo_structure, dm_v2, M_PER_KPC
 
 
-def refine(b, projection, R, q, lo, hi):
+def refine(b, projection, R, q, lo, hi, *, response=None):
     factor=R*M_PER_KPC/1.e6
-    N=512
+    if response is not None:
+        assert response.shape == (len(q),len(R)) and np.all(response>=0)
+        assert np.all(response.sum(axis=1)>0)
+    def observe(circular):
+        projected = circular*projection
+        return projected if response is None else projected @ response.T
+
+    N=512 if response is None else 128
     dm=np.log(hi/lo)/N
     m=np.geomspace(lo,hi,N+1)[:,None,None]
     dc=np.linspace(-.11,.11,N+1)[None,:,None]
@@ -18,11 +25,11 @@ def refine(b, projection, R, q, lo, hi):
     def evaluate(x,y):
         mass=lo*np.exp(x*dm)
         radius,con=halo_structure(mass,-.11+.22*y/N)
-        vel=np.sqrt(b*factor+dm_v2(R,mass[:,None],radius[:,None],con[:,None]))*projection
+        vel=observe(np.sqrt(b*factor+dm_v2(R,mass[:,None],radius[:,None],con[:,None])))
         return vel,mass,con
     def lower_distance(low,high):
         return np.maximum(0,np.maximum(low-q,q-high)).max(axis=-1)
-    grid=np.sqrt(b*factor+dark)*projection
+    grid=observe(np.sqrt(b*factor+dark))
     assert (np.diff(grid,axis=0)>0).all() and (np.diff(grid,axis=1)>0).all()
     bound=lower_distance(grid[:-1,:-1],grid[1:,1:])
     errors=np.max(abs(grid-q),axis=2)

@@ -8,10 +8,10 @@ from eso444_mhongoose_hi import load_maps
 from eso_pair_sources import axes, positions, stars
 from ic1954_beam import weights
 from ic1954_blind import read
-from ngc1672_warp import I0, tilt, warped_positions
+from ngc1672_warp import I0, tilt, intrinsic_positions
 from ngc2403_external_halo import dm_v2, halo_structure, M_PER_KPC
 
-data, catalog, light = map(Path, sys.argv[1:])
+data, catalog, light = map(Path, sys.argv[1:4])
 phot, = json.loads(light.read_text())
 prior = json.loads(Path("comparison.json").read_text())
 fit = json.loads(Path("fit.json").read_text())["warped_five"]
@@ -42,7 +42,7 @@ r200, _ = halo_structure(mass,0.)
 n_speed = np.sqrt(hroot["newton_ms2"]*r*M_PER_KPC/1.e6 + dm_v2(r,mass,r200,conc))
 
 def project(points, amplitude, speed):
-    x,y = warped_positions(points.T, amplitude)
+    x,y = intrinsic_positions(points.T, amplitude)
     radius = np.hypot(x,y)
     assert radius.min() >= grid.min() and radius.max() <= grid.max()
     return np.interp(radius,grid,speed)*(x/radius)*np.sin(I0+tilt(radius,amplitude))
@@ -69,4 +69,25 @@ for label, flux in (("positive_hi",np.maximum(intensity,0)),("signed_hi",intensi
     out["cases"][label] = dict(qumond_folded_kms=folded(mean_q).tolist(),
         nfw_folded_kms=folded(mean_h).tolist(), folded_difference_kms=folded(diff).tolist(),
         plus_difference_kms=diff[:len(angles)].tolist(), minus_difference_kms=(-diff[len(angles):]).tolist())
+if "--fit" in sys.argv[4:]:
+    from ngc1672_halo_bounds import refine
+    limits = json.loads(Path("witness.json").read_text())["halo_mass_range_msun"]
+    flux = np.maximum(intensity,0.)
+    norm = kernel @ flux
+    measured = out["cases"]["positive_hi"]
+    q_beam = np.array(measured["qumond_folded_kms"])
+    out["profiled_positive_hi"] = {}
+    for name, amp, bar in (("flat",0.,qroot),("warped",.6175,hroot)):
+        # Each column is the folded beam response to unit circular speed at one radial knot.
+        response = np.column_stack([folded((kernel @ (flux*project(pixels,amp,basis)))/norm)
+                                    for basis in np.eye(len(grid))])
+        assert response.min()>=0
+        if name=="warped":
+            np.testing.assert_allclose(response@n_speed,measured["nfw_folded_kms"],rtol=0,atol=1.e-10)
+        else:
+            np.testing.assert_allclose(response@q_speed,q_beam,rtol=0,atol=1.e-10)
+        lower,upper,(v,m,c) = refine(bar["newton_ms2"],1.,r,q_beam,*limits,response=response)
+        np.testing.assert_allclose(upper,np.max(np.abs(v-q_beam)),rtol=0,atol=1.e-9)
+        out["profiled_positive_hi"][name] = dict(lower_kms=lower, upper_kms=upper,
+                        m200_msun=m, c200=c, nfw_minus_qumond_kms=(v-q_beam).tolist())
 print(json.dumps(out,indent=2,allow_nan=False))

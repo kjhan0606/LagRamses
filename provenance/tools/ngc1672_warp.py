@@ -9,8 +9,8 @@ def tilt(r_arcsec, amplitude_deg):
     u=(np.asarray(r_arcsec)-152.)/32.
     return np.deg2rad(amplitude_deg)*np.where(abs(u)<1.,.5*(1.+np.cos(np.pi*u)),0.)
 
-def warped_positions(flat, amplitude_deg):
-    """Return Cartesian (x,y) on the warped surface in the reference frame."""
+def intrinsic_positions(flat, amplitude_deg):
+    """Invert the sky projection to local tilted-ring coordinates."""
     flat=np.asarray(flat)
     if amplitude_deg==0:
         return flat.copy()
@@ -22,7 +22,12 @@ def warped_positions(flat, amplitude_deg):
     r=np.hypot(flat[0],intrinsic_y)
     alpha=tilt(r,amplitude_deg)
     np.testing.assert_allclose(intrinsic_y*np.cos(I0+alpha),sky_y,atol=1e-9,rtol=1e-12)
-    return np.stack((flat[0],intrinsic_y*np.cos(alpha)))
+    return np.stack((flat[0],intrinsic_y))
+
+def warped_positions(flat, amplitude_deg):
+    """Return Cartesian (x,y) on the warped surface in the reference frame."""
+    x,y = intrinsic_positions(flat,amplitude_deg)
+    return np.stack((x,y*np.cos(tilt(np.hypot(x,y),amplitude_deg))))
 
 def midplane_height(n, box_kpc, kpc_per_arcsec, amplitude_deg):
     axis=(np.arange(n)-(n-1)/2)*(box_kpc/n)
