@@ -1,0 +1,30 @@
+{
+  "early": {
+    "0.03": {
+      "sites": 767,
+      "components": 533,
+      "isolated": 425,
+      "largest": 19
+    },
+    "0.01": {
+      "sites": 88,
+      "components": 85,
+      "isolated": 83,
+      "largest": 3
+    }
+  },
+  "late": {
+    "0.03": {
+      "sites": 11137,
+      "components": 495,
+      "isolated": 278,
+      "largest": 8783
+    },
+    "0.01": {
+      "sites": 1248,
+      "components": 692,
+      "isolated": 472,
+      "largest": 31
+    }
+  }
+}

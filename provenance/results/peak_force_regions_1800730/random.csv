@@ -1,0 +1,17 @@
+epoch,radius,selection,n,opposite,q_greater_on_l,q_greater_on_q
+early,2,all,8192,946,4201,4295
+early,2,gas,2185,180,267,183
+early,2,inward,1991,144,183,73
+early,2,matched_inward,8,2,3,3
+early,4,all,8192,867,4224,4255
+early,4,gas,2189,183,215,162
+early,4,inward,2036,149,162,81
+early,4,matched_inward,13,4,4,6
+late,2,all,8192,5334,3758,4380
+late,2,gas,1488,843,1064,611
+late,2,inward,1367,776,1021,507
+late,2,matched_inward,46,29,31,2
+late,4,all,8192,5416,3973,4245
+late,4,gas,1601,933,1245,724
+late,4,inward,1519,867,1232,649
+late,4,matched_inward,51,40,42,6
