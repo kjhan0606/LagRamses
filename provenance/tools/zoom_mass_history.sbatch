@@ -15,6 +15,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 sample=$2
+target=${sample%_z39}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/zoom_mass_history.sbatch")
 out=$base/analysis/zoom_mass_history_$SLURM_JOB_ID
 mkdir "$out"
@@ -31,9 +32,10 @@ stage_pair(){
     for m in q l; do
         id=$qid
         if [[ $m == l ]]; then id=$lid; fi
-        path=$base/runs/g451_${phase}_${m}_$id
+        [[ $id =~ ^[0-9]+$ ]]
+        path=$base/runs/${target}_${phase}_${m}_$id
         (cd "$path"
-         grep -Fxq "G451_${marker}_VERIFIED $m" COMPLETE
+         grep -Fxq "${target^^}_${marker}_VERIFIED $m" COMPLETE
          sha256sum --strict --status -c artifacts.sha256
          awk -v name="output_$index/info_$index.txt" '$2==name{print; n++} END{if(n!=1)exit 1}' checkpoint.sha256 | sha256sum --strict --status -c -)
         mkdir -p "$phase/$m"
@@ -62,6 +64,10 @@ case $sample in
             cp "$src/$m.json" "control/$m/summary.json"
         done
         phases=(control) ;;
+    g434_z39)
+        test "$#" = 6
+        stage_pair step621 STEP621 00004 "$3" "$4"
+        stage_pair z39 Z39 00005 "$5" "$6" ;;
     g451_z39)
         stage_pair step621 STEP621 00004 1804835 1804836
         stage_pair z39 Z39 00005 1804893 1804895 ;;

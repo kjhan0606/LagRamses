@@ -52,6 +52,9 @@ if __name__ == "__main__":
     outputs = {}
     for directory in sys.argv[2:]:
         entry = inventory(Path(directory), 100 if sample=="control" else 25)
+        if directory == "z39":
+            for row in entry["models"].values():
+                np.testing.assert_allclose(row["aexp"], .025, rtol=1e-11, atol=0)
         if outputs:
             assert entry["redshift"] < previous["redshift"]
             for m in ("q", "l"):
