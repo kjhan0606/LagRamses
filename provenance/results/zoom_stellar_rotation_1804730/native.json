@@ -1,0 +1,153 @@
+{
+  "native": [
+    {
+      "link_proper_kpc": 20.0,
+      "positive_mass_stars": 115,
+      "groups": 0,
+      "undefined_axes": 0,
+      "tested_groups": []
+    },
+    {
+      "link_proper_kpc": 50.0,
+      "positive_mass_stars": 115,
+      "groups": 5,
+      "undefined_axes": 0,
+      "tested_groups": [
+        {
+          "first_star_id": 1,
+          "stars": 78,
+          "stellar_mass_msun": 30738695649.119164,
+          "centre_box": [
+            0.4683550628641857,
+            0.6210106150636017,
+            0.5437197312540749
+          ],
+          "half_mass_radius_kpc": 89.26367932837935,
+          "kinematics": {
+            "specific_j_kpc_kms": 30.631355581201344,
+            "rms_speed_kms": 6.092075727971564,
+            "spin_axis": [
+              0.39656351023756253,
+              0.7307616583229043,
+              -0.5556300757457443
+            ],
+            "kappa_co": 0.04983153013079555
+          }
+        },
+        {
+          "first_star_id": 43,
+          "stars": 16,
+          "stellar_mass_msun": 4130735053.443944,
+          "centre_box": [
+            0.5000054131760927,
+            0.38278235413942513,
+            0.390593135793245
+          ],
+          "half_mass_radius_kpc": 77.80423342788075,
+          "kinematics": {
+            "specific_j_kpc_kms": 62.90419641749351,
+            "rms_speed_kms": 5.621021860377938,
+            "spin_axis": [
+              -0.07750269732715044,
+              -0.21020715614139324,
+              -0.9745800549026047
+            ],
+            "kappa_co": 0.08305946522622523
+          }
+        },
+        {
+          "first_star_id": 40,
+          "stars": 11,
+          "stellar_mass_msun": 2839880349.242712,
+          "centre_box": [
+            0.5653984389555727,
+            0.3266429832605406,
+            0.5255702919935616
+          ],
+          "half_mass_radius_kpc": 56.8508606144952,
+          "kinematics": {
+            "specific_j_kpc_kms": 61.15557070583744,
+            "rms_speed_kms": 4.681217404981381,
+            "spin_axis": [
+              -0.2415769596381586,
+              -0.9612350294330996,
+              0.13292024211056702
+            ],
+            "kappa_co": 0.11147892369214614
+          }
+        },
+        {
+          "first_star_id": 39,
+          "stars": 4,
+          "stellar_mass_msun": 1032683763.360986,
+          "centre_box": [
+            0.6720543250424962,
+            0.29673152344403325,
+            0.6719818607005884
+          ],
+          "half_mass_radius_kpc": 35.338420742700755,
+          "kinematics": {
+            "specific_j_kpc_kms": 7.78827341975758,
+            "rms_speed_kms": 4.783380956278053,
+            "spin_axis": [
+              0.25673991422179016,
+              -0.7365109937718197,
+              -0.6258084151708367
+            ],
+            "kappa_co": 0.0820261786097852
+          }
+        },
+        {
+          "first_star_id": 56,
+          "stars": 4,
+          "stellar_mass_msun": 1032683763.360986,
+          "centre_box": [
+            0.37490398742399056,
+            0.4374951194613076,
+            0.3124343433216252
+          ],
+          "half_mass_radius_kpc": 23.55340037318662,
+          "kinematics": {
+            "specific_j_kpc_kms": 26.074260236162665,
+            "rms_speed_kms": 3.3637763017666016,
+            "spin_axis": [
+              0.21574939767752718,
+              0.0754482153410701,
+              -0.973529539461249
+            ],
+            "kappa_co": 0.07235846891923792
+          }
+        }
+      ]
+    }
+  ],
+  "injected_rigid_rotation": {
+    "link_proper_kpc": 20.0,
+    "positive_mass_stars": 115,
+    "groups": 1,
+    "undefined_axes": 0,
+    "tested_groups": [
+      {
+        "first_star_id": 1,
+        "stars": 115,
+        "stellar_mass_msun": 40291020460.20827,
+        "centre_box": [
+          0.9993571355727514,
+          0.4986047196833434,
+          0.5
+        ],
+        "half_mass_radius_kpc": 1.4148790681185952,
+        "kinematics": {
+          "specific_j_kpc_kms": 1198.471210903423,
+          "rms_speed_kms": 739.1117154250405,
+          "spin_axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "kappa_co": 1.0
+        }
+      }
+    ]
+  }
+}
