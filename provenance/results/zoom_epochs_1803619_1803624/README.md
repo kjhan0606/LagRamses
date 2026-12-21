@@ -1,0 +1,15 @@
+# First matched hydrodynamic epochs for the remaining three regions
+
+All six regions in the [parent selection](../target_overlap_1801612/) now have a scheduled first comparison at the same scale factor within each pair. The epoch can differ between groups. Each simulation uses its model-specific transfer functions with common random phases. QUMOND uses a phenomenological baryon-only cosmology. The new jobs use source revision 5247ff16. No matched galaxy or checkpoint is claimed by submission.
+
+| Region | IC mask | QUMOND first step | ΛCDM first step | QUMOND epoch | ΛCDM epoch | QUMOND / ΛCDM dump estimate (GiB) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| G1059 | full box | 1802510 | 1802511 | 1803619 | 1803620 | 20.0 / 30.0 |
+| G487 | compact trace | 1802685 | 1802683 | 1803621 | 1803622 | 8.4 / 12.7 |
+| G503 | compact trace | 1802694 | 1802686 | 1803623 | 1803624 | 15.7 / 23.6 |
+
+Slurm releases QUMOND only after success of both first hydro steps. ΛCDM requires a verified QUMOND checkpoint and uses the measured scale factor as its output time. An invalid dependency prevents a job from running. Each epoch job checks the initial mass inventory, the staged fields, effective namelist, binary, and donor stellar tables. The decks include metal enrichment, stellar and AGN feedback, cooling and UV heating. Dust and radiation transport are disabled. Intermediate solver and thermal failures invalidate the run. The checkpoint analysis measures the epoch, leaf thermal states, tracer mass, active stars and sinks.
+
+Each job allows 46 h. QUMOND requests 16 MPI ranks with 20 GiB per rank. ΛCDM requests eight with 32 GiB per rank. Each uses one CPU per rank. QUMOND uses one periodic output at coarse step 160, with nstepmax=161, noutput=1, aout=1.1 and tout=1e100. ΛCDM instead uses one scheduled output at the QUMOND scale factor with match_aout enabled, nstepmax=512 and periodic output interval 10^9. Both use backup interval 10^9. Each run expects one new checkpoint and zero backups. The two checkpoints need about 110 GiB across the three groups. This provisional estimate scales the measured reference dump sizes (10,653,572,624 and 16,803,991,208 bytes) by the [initial cell counts](../zoom_trace_mask_capacity_1802588/) relative to the [native reader counts](../zoom_first_mass_1801833/). The QUMOND projection uses the ΛCDM initial leaf counts as a proxy. Before launching the binary, the runner recalculates each estimate from the measured inventory of the correct model and requires twice the estimate plus 4 GiB free. Grammar reported 58 TiB available on the shared scratch filesystem at submission.
+
+Effective namelists will be in /gpfs/kjhan/RAR_QUMOND/runs/ under g1059_epoch_q_1803619, g1059_epoch_l_1803620, g487_epoch_q_1803621, g487_epoch_l_1803622, g503_epoch_q_1803623, and g503_epoch_l_1803624, each named effective.nml. Output policies and measured redshifts are recorded separately by each run. Initial conditions and refined regions occupy additional storage. The planned snapshots are for early gas evolution. Identifying a resolved galaxy requires subsequent evolution and halo analysis.
