@@ -55,19 +55,29 @@ def prepare(target_root, lcdm, qumond):
         cells = np.floor(np.loadtxt(target_root/row["anchor"]/f"points_g{gid}.txt")*256).astype(int)
         assert len(cells)==int(row["traced"])
         patches = {}
-        if gid != 434:
-            shape, _, _ = geometry(cells,256,12)
-            cf = ConfigParser()
-            cf.read_string(shape)
-            patches = dict(cf["setup"])
+        shape, _, _ = geometry(cells,256,12)
+        cf = ConfigParser()
+        cf.read_string(shape)
+        patches = dict(cf["setup"])
         for model, src, tf in (("l",lcdm/"g434/music.conf",lcdm/"200/transfer_z99.dat"),
                                ("q",qumond/"zoom/g434/music.conf",qumond/"transfer_z99.dat")):
             cfg = config(src)
+            if gid==434 and model=="q":
+                folder = Path("historical")
+                folder.mkdir()
+                cfg["cosmology"]["transfer_file"] = str(tf.resolve(strict=True))
+                with (folder/"music.conf").open("x") as stream:
+                    cfg.write(stream)
+                setup = cfg["setup"]
+                c = np.fromstring(setup["region_ellipsoid_center"],sep=",",dtype=np.float32).astype(float)
+                m = np.stack([np.fromstring(setup[f"region_ellipsoid_matrix[{i}]"],sep=",",dtype=np.float32) for i in range(3)]).astype(float)
+                counts = {str(b):int((~covered(cells,b,c,m)).sum()) for b in (0,4)}
+                Path("historical_counts.json").write_text(json.dumps(counts)+"\n")
             cfg["setup"].update(patches)
             cfg["cosmology"]["transfer_file"] = str(tf.resolve(strict=True))
             cfg["setup"]["require_transfer_k_coverage"] = "yes"
             cfg["output"]["filename"] = "ics"
-            cfg["random"]["restart"] = "yes" if model=="q" or gid==434 else "no"
+            cfg["random"]["restart"] = "yes" if model=="q" else "no"
             assert [cfg["random"].getint(f"seed[{i}]") for i in range(8,13)] == list(range(20261103,20261108))
             assert cfg["setup"].getint("zstart")==99 and cfg["setup"].getint("levelmax")==12
             p = Path(f"g{gid}",model)
@@ -77,8 +87,7 @@ def prepare(target_root, lcdm, qumond):
             center = np.fromstring(cfg["setup"]["region_ellipsoid_center"],sep=",",dtype=np.float32)
             matrix = np.stack([np.fromstring(cfg["setup"][f"region_ellipsoid_matrix[{i}]"],sep=",",dtype=np.float32) for i in range(3)])
             assert covered(cells,0,center.astype(float),matrix.astype(float)).all()
-            if gid!=434:
-                assert covered(cells,4,center.astype(float),matrix.astype(float)).all()
+            assert covered(cells,4,center.astype(float),matrix.astype(float)).all()
 
 
 def grids(path):
@@ -104,8 +113,7 @@ def report(reference):
             assert "RAR_GEOMETRY_COMPLETE" in log.read_text() and "GENERATING WHITE NOISE" not in (directory/model/"stdout.txt").read_text()
             pair.append(grids(log))
         assert pair[0]==pair[1]
-        if directory.name=="g434":
-            assert pair[0]==grids(reference)
+        assert grids(Path("historical/music.conf_log.txt")) == grids(reference)
         out[directory.name] = pair[0]
     assert len(out)==6
     print(json.dumps(out,indent=2))

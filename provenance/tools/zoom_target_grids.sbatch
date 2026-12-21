@@ -43,12 +43,12 @@ py=/home/kjhan/miniconda3/bin/python
 "$py" -sB zoom_target_grids.py prepare "$targets" "$lcdm" "$qumond"
 "$py" -sB zoom_target_grids.py build "$parent" >build.log 2>&1
 export I_MPI_FABRICS=shm:ofi I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
-for d in g*/{l,q}; do
+for d in historical g*/{l,q}; do
     (cd "$d"; srun --ntasks=1 --mpi=pmi2 "$out/native_geometry" music.conf >stdout.txt 2>&1; grep -Fq RAR_GEOMETRY_COMPLETE music.conf_log.txt
      test ! -e ics; ! compgen -G 'wnoise_*.bin' >/dev/null)
 done
 "$py" -sB zoom_target_grids.py report "$qumond/zoom/g434/music.conf_log.txt" >summary.json
 sha256sum "$targets"/{inputs,artifacts}.sha256 "$audit"/generation.sha256 "$lcdm"/artifacts.sha256 "$qumond"/inputs.sha256 geometry.cc geometry.o native_geometry >inputs.sha256
 for d in g*/{l,q}; do name=${d/\//_}; cp "$d/music.conf" "$name.conf"; done
-sha256sum *.conf revision.txt job.sbatch *.py inputs.sha256 summary.json >artifacts.sha256
+sha256sum *.conf revision.txt job.sbatch *.py inputs.sha256 summary.json historical_counts.json >artifacts.sha256
 echo SIX_PAIRED_NATIVE_GRIDS_VERIFIED >COMPLETE
