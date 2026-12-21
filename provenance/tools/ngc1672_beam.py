@@ -55,8 +55,9 @@ q, h = project(pixels,0.,q_speed), project(pixels,.6175,n_speed)
 point_q = folded(project(targets,0.,q_speed))
 point_h = folded(project(targets,.6175,n_speed))
 np.testing.assert_allclose(point_q,prior["qumond_kms"],atol=1.e-6,rtol=0)
-np.testing.assert_allclose(point_h-point_q,fit["residual_kms"],atol=1.e-6,rtol=0)
-out = dict(radii_arcsec=angles.tolist(), beam_major_minor_arcsec_pa_deg=beam.tolist(),
+if prior.get("mesh",768)==768:
+    np.testing.assert_allclose(point_h-point_q,fit["residual_kms"],atol=1.e-6,rtol=0)
+out = dict(mesh=prior.get("mesh",768), radii_arcsec=angles.tolist(), beam_major_minor_arcsec_pa_deg=beam.tolist(),
            sample_radii_arcsec=[int(grid.min()),int(grid.max())], grid_increment_arcsec=2,
            point_nfw_minus_qumond_kms=(point_h-point_q).tolist(), cases={})
 for label, flux in (("positive_hi",np.maximum(intensity,0)),("signed_hi",intensity),

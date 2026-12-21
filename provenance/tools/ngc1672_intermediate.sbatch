@@ -17,8 +17,9 @@ project=/home/kjhan/BackUP/rar
 repo=$project/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND/analysis
 mode=${2:-intermediate}
-case $mode in
-    intermediate|beam) ;;
+mesh=${3:-768}
+case "$mode:$mesh" in
+    intermediate:768|beam:768|beam:512) ;;
     *) exit 2 ;;
 esac
 out=$base/ngc1672_${mode}_$SLURM_JOB_ID
@@ -47,8 +48,14 @@ for case in flat warped; do
     if [[ $case == warped ]]; then amplitude=0.6175; fi
     mkdir "$case"
     (cd "$case"; ln -s ../provenance provenance
-     RAR_WARP_AMPLITUDE_DEG=$amplitude "$py" -sB provenance/tools/ngc1672_warp_field.py "$project/data" "$catalog" "$phot/light.json" phangs_geometry 768 "--${mode}-rings" >solve.log)
+     RAR_WARP_AMPLITUDE_DEG=$amplitude "$py" -sB provenance/tools/ngc1672_warp_field.py "$project/data" "$catalog" "$phot/light.json" phangs_geometry "$mesh" "--${mode}-rings" >solve.log)
 done
+if [[ $mesh == 512 ]]; then
+    prior=provenance/results/ngc1672_grid_check_1777329/phangs_geometry
+    git -C "$repo" show "$rev:$prior/forces_512_192.csv" >flat_reference.csv
+    git -C "$repo" show "$rev:$prior/artifacts.sha256" | grep '  forces_512_192.csv$' | sed 's/  forces_512_192.csv$/  flat_reference.csv/' | sha256sum --strict --status -c -
+    sha256sum flat_reference.csv >>inputs.sha256
+fi
 "$py" -sB provenance/tools/ngc1672_intermediate.py >comparison.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum revision.txt job.sbatch inputs.sha256 {flat,warped}/{ring_fields.csv,solve.log,forces.csv} comparison.json >artifacts.sha256
@@ -56,7 +63,7 @@ if [[ $mode == beam ]]; then
     fit=provenance/results/ngc1672_five_rings_1802107
     git -C "$repo" show "$rev:$fit/fit.json" >fit.json
     git -C "$repo" show "$rev:$fit/artifacts.sha256" | grep '  fit.json$' | sha256sum --strict --status -c -
-    "$py" -sB provenance/tools/ngc1672_beam.py "$project/data" "$catalog" "$phot/light.json" >beam.json
+    "$py" -sB provenance/tools/ngc1672_beam.py "$project/data" "$catalog" "$phot/light.json" --fit >beam.json
     sha256sum fit.json beam.json {flat,warped}/dense_fields.csv >>artifacts.sha256
     echo NGC1672_BEAM_VERIFIED >COMPLETE
 else

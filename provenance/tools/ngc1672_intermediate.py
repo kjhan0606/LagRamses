@@ -30,10 +30,22 @@ q = np.sqrt(flat_q*v2_unit)*np.sin(I0)
 r200, _ = halo_structure(mass,0.)
 halo = np.sqrt(warped_b*v2_unit + dm_v2(r,mass,r200,concentration))
 h = halo*np.sin(I0 + tilt(arcsec,.6175))
-np.testing.assert_allclose(q[::2], reference["reference_q_los_kms"], atol=1.e-6, rtol=0)
-np.testing.assert_allclose(h[::2], fitted["witness_los_kms"], atol=1.e-6, rtol=0)
+with Path("flat/forces.csv").open() as stream:
+    mesh = int(next(csv.DictReader(stream))["mesh"])
+if mesh==512:
+    with Path("flat_reference.csv").open() as stream:
+        row, = (t for t in csv.DictReader(stream) if t["case"]=="measured"
+                and float(t["stellar_offset"])==0 and float(t["concentration_offset"])==0)
+    assert int(row["mesh"])==mesh
+    for field,prefix in [(flat_b,"b"),(flat_q,"q")]:
+        np.testing.assert_allclose(field[::2],[float(row[f"{prefix}_{a}_ms2"]) for a in arcsec[::2]],
+                                   atol=0,rtol=1.e-10)
+else:
+    assert mesh==768
+    np.testing.assert_allclose(q[::2], reference["reference_q_los_kms"], atol=1.e-6, rtol=0)
+    np.testing.assert_allclose(h[::2], fitted["witness_los_kms"], atol=1.e-6, rtol=0)
 assert np.isfinite([q,h]).all()
-print(json.dumps(dict(mass_msun=mass, c200=concentration, distance_mpc=19.4,
+print(json.dumps(dict(mesh=mesh,mass_msun=mass, c200=concentration, distance_mpc=19.4,
     angles_arcsec=arcsec.tolist(), original_rings_arcsec=arcsec[::2].tolist(),
     intermediate_rings_arcsec=arcsec[1::2].tolist(), qumond_kms=q.tolist(),
     warped_nfw_kms=h.tolist(), nfw_minus_qumond_kms=(h-q).tolist(),
