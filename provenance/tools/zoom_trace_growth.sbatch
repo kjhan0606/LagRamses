@@ -23,7 +23,7 @@ show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show zoom_trace_growth.sbatch)
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
-for script in zoom_trace_growth lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density;do show "$script.py" >"$script.py";done
+for script in zoom_trace_growth zoom_density_memory lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density;do show "$script.py" >"$script.py";done
 output=00001
 target=${kind%_resume}
 case $kind in
@@ -108,6 +108,7 @@ if [[ $kind == control_z* || $kind == *_resume ]]; then
     sha256sum earlier.csv earlier.json >>inputs.sha256
 fi
 /home/kjhan/miniconda3/bin/python -sB zoom_trace_growth.py "$kind" "$output" >growth.json
+/home/kjhan/miniconda3/bin/python -sB zoom_density_memory.py . >density_memory.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 growth.json cells.csv >artifacts.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 growth.json cells.csv density_memory.json >artifacts.sha256
 echo "$kind TRACE_GROWTH_VERIFIED" >COMPLETE
