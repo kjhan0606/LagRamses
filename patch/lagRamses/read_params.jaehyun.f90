@@ -829,8 +829,9 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         if(myid==1) write(*,*) 'ERROR: sidm_type must be constant, yukawa, yukawa_born or power_law'
         call clean_stop
      end select
-     if(trim(sidm_type)/='constant' .and. sidm_v0<=0.0d0) then
-        if(myid==1) write(*,*) 'ERROR: velocity-dependent sidm_type needs sidm_v0>0'
+     if(.not.ieee_is_finite(sidm_v0).or. &
+          ((trim(sidm_type)/='constant'.or.trim(sidm_angular)=='yukawa').and.sidm_v0<=0.0d0)) then
+        if(myid==1) write(*,*) 'ERROR: velocity-dependent SIDM needs a finite sidm_v0>0'
         call clean_stop
      end if
      ! [MACRO] yukawa_born is the total of the Born law that sidm_angular='yukawa' samples.
@@ -858,7 +859,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
              (sidm_macro_eff .and. trim(sidm_type)=='yukawa_born')) .or. &
              trim(sidm_a_type)/='none' .or. sidm_inelastic .or. sidm_fdiss/=0.0d0 .or. &
              sidm_courant<=0.0d0 .or. sidm_courant>1.0d0 .or. sidm_npart_min<2) then
-           if(myid==1) write(*,*) 'ERROR: sidm_cell_subcycle needs elastic constant sigma, '// &
+           if(myid==1) write(*,*) 'ERROR: sidm_cell_subcycle needs elastic constant or macro Born sigma, '// &
                 'sidm_a_type=none, 0<sidm_courant<=1 and sidm_probability_guard=F'
            call clean_stop
         end if
@@ -881,8 +882,8 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         call sidm_probability_guard_abort('guard requires 3D')
 #endif
      end if
-     if(sidm_cross_section <= 0.0d0) then
-        if(myid==1) write(*,*) 'ERROR: sidm=T but sidm_cross_section<=0'
+     if(.not.ieee_is_finite(sidm_cross_section).or.sidm_cross_section <= 0.0d0) then
+        if(myid==1) write(*,*) 'ERROR: sidm=T requires finite sidm_cross_section>0'
         call clean_stop
      end if
      if(sidm_inelastic .and. sidm_delta <= 0.0d0 &

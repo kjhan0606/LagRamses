@@ -50,6 +50,8 @@ module amr_commons
   real(dp) :: sidm_a_transition,sidm_sigma_ratio,sidm_a_width
   real(dp) :: sidm_epsilon,sidm_fdiss,sidm_mchi,sidm_energy(0:9)
   logical :: sidm_inelastic,sidm_excited_init,sidm_probability_guard=.false.
+  logical :: sidm_cell_subcycle=.false.,sidm_macro_eff=.false.
+  integer :: sidm_macro_nmin=32
   real(dp) :: sidm_courant=0.1d0
   character(len=32) :: sidm_type,sidm_a_type,sidm_angular
 end module amr_commons
@@ -115,6 +117,8 @@ program test_sidm_production_pairing
        sidm_n_leaf_active,sidm_n_dm_leaf
   common /sidm_estimator_rate/ sidm_expected_rate
   common /sidm_diag_config/ sidm_diag_enabled
+  real(dp) :: sidm_mass_cut
+  common /sidm_mass_cut_c/ sidm_mass_cut
 
   integer,parameter :: MAX_FIXTURE_PART=128
   integer :: grid_of(MAX_FIXTURE_PART),expected_child(MAX_FIXTURE_PART)
@@ -131,6 +135,8 @@ program test_sidm_production_pairing
   velocity_fixture(3,:)=(/ 0.03d0,-0.12d0, 0.08d0 /)
   velocity_fixture(4,:)=(/ 0.22d0, 0.05d0,-0.03d0 /)
 
+  ! Direct scatter calls bypass the wrapper's equal-mass policy initialization.
+  sidm_mass_cut=huge(1.0d0)
   production_calls=0
   call get_command_argument(1,requested_case)
   if(len_trim(requested_case)>0) then

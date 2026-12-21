@@ -43,6 +43,15 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds,thread_id,nth
   enddo
 end subroutine sub_sidm_scatter
 
+subroutine sidm_compute_mass_cut(mass_cut)
+  real(kind(1d0)),intent(out) :: mass_cut
+  error stop 'Unexpected finest-only policy in equal-mass RNG test'
+end subroutine sidm_compute_mass_cut
+
+subroutine sidm_check_inelastic_masses()
+  error stop 'unexpected inelastic mass check in elastic RNG test'
+end subroutine sidm_check_inelastic_masses
+
 subroutine sidm_init_excited()
   error stop 'unexpected excited-state initialization'
 end subroutine sidm_init_excited

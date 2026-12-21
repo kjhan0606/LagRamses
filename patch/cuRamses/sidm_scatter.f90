@@ -1006,7 +1006,11 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
               write(*,'(A,2ES14.6)') '   mp1, mp2=',mp(ind_dm(ipair)),mp(ind_dm(ipair+1))
               write(*,'(A,2I4)')     '   ptypep=',ptypep(ind_dm(ipair)),ptypep(ind_dm(ipair+1))
               write(*,'(A,3ES14.6)') '   aexp,scale_v,scale_d=',aexp,scale_v,scale_d
-              stop 'SIDM_PRE_NAN'
+              flush(6)
+#ifndef WITHOUTMPI
+              call MPI_ABORT(MPI_COMM_WORLD,1,mpi_abort_ierr)
+#endif
+              error stop 'SIDM_PRE_NAN'
            end if
 
            ! Relative velocity
@@ -1277,7 +1281,11 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
               write(*,'(A,3ES14.6)') '   v1_new=', v1_new(1:3)
               write(*,'(A,3ES14.6)') '   v2_new=', v2_new(1:3)
               write(*,'(A,3ES14.6)') '   aexp,scale_v,sigma_over_m=', aexp,scale_v,sigma_over_m
-              stop 'SIDM_POST_NAN'
+              flush(6)
+#ifndef WITHOUTMPI
+              call MPI_ABORT(MPI_COMM_WORLD,1,mpi_abort_ierr)
+#endif
+              error stop 'SIDM_POST_NAN'
            end if
 
            ! Apply state transitions (multi-state iSIDM)

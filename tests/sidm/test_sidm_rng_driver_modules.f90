@@ -12,7 +12,9 @@ module amr_commons
   implicit none
   integer,parameter :: dp=kind(1.0d0)
   integer,parameter :: MPI_IN_PLACE=0,MPI_INTEGER=1,MPI_DOUBLE_PRECISION=2
-  integer,parameter :: MPI_SUM=1,MPI_MAX=2,MPI_COMM_WORLD=0,MPI_INTEGER8=3
+  integer,parameter :: MPI_SUM=1,MPI_MAX=2,MPI_COMM_WORLD=0,MPI_INTEGER8=3,MPI_MIN=4
+  logical :: sidm_cell_subcycle=.false.,sidm_macro_eff=.false.
+  character(len=16) :: sidm_mass_policy='equal_only'
   integer :: ncpu=1,myid=1,numbtot(1,1)=2,headl(1,1)=1,numbl(1,1)=2,next(2)=(/2,0/)
   logical :: sidm=.true.,verbose=.false.,sidm_inelastic=.false.
   real(dp) :: sidm_Pmax(1)=0.0d0,sidm_fdiss=0.0d0,sidm_vrel_max=0.0d0,dtnew(1)=1.0d0
