@@ -47,7 +47,10 @@ cmp zoom/original/artifacts.sha256 <(show results/peak_tier_ic_1800013/artifacts
 audit=$base/analysis/peak_ellipsoid_check_$3
 test "$audit/zoom" -ef zoom
 grep -Fxq 'TIER_COVERAGE_VERIFIED ellipsoid' "$audit/COMPLETE"
-grep -Fxq 2e8e664e8a3062f16ef223b23f129b9c8d82d0be "$audit/revision.txt"
+grep -Fxq "$rev" "$audit/revision.txt"
+cmp "$audit/job.sbatch" <(show tools/peak_ellipsoid_check.sbatch)
+cmp "$audit/task.py" <(show tools/peak_tier_check.py)
+test ! -e "$audit/FAILED"
 (cd "$audit";sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
 (cd zoom;test ! -e FAILED;sha256sum --strict --status -c artifacts.sha256 inputs.sha256 products.sha256)
 sha256sum job.sbatch revision.txt plan.md policy.txt *.py "$audit/artifacts.sha256" previous.json cost.json zoom/original/products.sha256 zoom/{inputs,artifacts,products}.sha256 >inputs.sha256

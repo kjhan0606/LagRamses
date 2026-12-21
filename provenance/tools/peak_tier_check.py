@@ -105,12 +105,12 @@ def check(i,r):
         assert inside.all()
         holes += int((~marked).sum())
         ix = tuple((xyz-off).T[::-1])
-        moved,delta = targets(xyz,np.stack([a[ix] for a in disp],axis=1),box,2**i)
+        moved,displacement = targets(xyz,np.stack([a[ix] for a in disp],axis=1),box,2**i)
         escaped += int((~membership(mask,off,moved,2**i)[1]).sum())
-        gap = stencil_margin(dist,off,xyz,delta,2**i)
+        gap = stencil_margin(dist,off,xyz,displacement,2**i)
         misses += int((gap<0).sum())
         least = min(least,int(gap.min()))
-        peak = max(peak,float(np.abs(delta).max()))
+        peak = max(peak,float(np.abs(displacement).max()))
     coarse = {str(j):incoming(j,points) for j in range(8,i)}
     result = dict(radius_parent=r,particles=len(points)*f**3,centre_misses=escaped,
                   cic_misses=misses,min_spare_layers=least,peak_axis_displacement_cells=peak,
