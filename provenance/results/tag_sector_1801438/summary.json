@@ -1,0 +1,107 @@
+{
+  "0": {
+    "configurations": 1,
+    "min_cells": 7153,
+    "max_cells": 7153,
+    "q90": {
+      "largest_gas_ceiling": 0.6733304782161086,
+      "feasible_gas_budget": 0,
+      "also_covers_90pct_cdm": 0
+    },
+    "l90": {
+      "largest_gas_ceiling": 0.20509747558075384,
+      "feasible_gas_budget": 0,
+      "also_covers_90pct_cdm": 0
+    }
+  },
+  "1": {
+    "configurations": 6,
+    "min_cells": 15965,
+    "max_cells": 15965,
+    "q90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 6,
+      "also_covers_90pct_cdm": 6
+    },
+    "l90": {
+      "largest_gas_ceiling": 0.4789647540933817,
+      "feasible_gas_budget": 0,
+      "also_covers_90pct_cdm": 0
+    }
+  },
+  "2": {
+    "configurations": 15,
+    "min_cells": 24585,
+    "max_cells": 24777,
+    "q90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 15,
+      "also_covers_90pct_cdm": 15
+    },
+    "l90": {
+      "largest_gas_ceiling": 0.7527319274271753,
+      "feasible_gas_budget": 0,
+      "also_covers_90pct_cdm": 0
+    }
+  },
+  "3": {
+    "configurations": 20,
+    "min_cells": 33020,
+    "max_cells": 33205,
+    "q90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 20,
+      "also_covers_90pct_cdm": 20
+    },
+    "l90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 20,
+      "also_covers_90pct_cdm": 20
+    }
+  },
+  "4": {
+    "configurations": 15,
+    "min_cells": 41455,
+    "max_cells": 41633,
+    "q90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 15,
+      "also_covers_90pct_cdm": 15
+    },
+    "l90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 15,
+      "also_covers_90pct_cdm": 15
+    }
+  },
+  "5": {
+    "configurations": 6,
+    "min_cells": 49705,
+    "max_cells": 49705,
+    "q90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 6,
+      "also_covers_90pct_cdm": 6
+    },
+    "l90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 6,
+      "also_covers_90pct_cdm": 6
+    }
+  },
+  "6": {
+    "configurations": 1,
+    "min_cells": 57777,
+    "max_cells": 57777,
+    "q90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 1,
+      "also_covers_90pct_cdm": 1
+    },
+    "l90": {
+      "largest_gas_ceiling": 1.0,
+      "feasible_gas_budget": 1,
+      "also_covers_90pct_cdm": 1
+    }
+  }
+}
