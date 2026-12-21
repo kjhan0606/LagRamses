@@ -1,0 +1,5 @@
+# Archived three-ring comparison for J125956−192430
+
+Grammar 1804787 completed the calculation before further observational work was deferred for Paper IV. The [shape table](shape.csv) uses log circular speed at 3.5 beams minus the linear interpolation in log radius between 2.5 and 4.5 beams. The gap is QUMOND minus the photometrically assigned NFW model including the Newtonian baryon field. The 4096 distance and halo draws are paired within each setting. The original optical-centre draws were reproduced. Across the four stellar centres the median gap ranges from −0.136 to −0.076 dex. At the H I catalogue centre the median ranges from +0.011 to +0.020 dex. The local contrast therefore changes sign with the adopted centre.
+
+The [mixing table](mixing.csv) partitions aperture flux by intrinsic radius in the beam-convolved fitted H I intensity model. It neither supplies a velocity correction nor measures detection power. No observed rotation speeds entered the calculation. Job 1804784 stopped during input staging because the original draw archive is on Grammar. Job 1804787 verified the archive against its registered digest.
