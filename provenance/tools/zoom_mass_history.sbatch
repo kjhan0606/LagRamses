@@ -64,7 +64,7 @@ case $sample in
             cp "$src/$m.json" "control/$m/summary.json"
         done
         phases=(control) ;;
-    g434_z39)
+    g434_z39|g470_z39)
         test "$#" = 6
         stage_pair step621 STEP621 00004 "$3" "$4"
         stage_pair z39 Z39 00005 "$5" "$6" ;;
