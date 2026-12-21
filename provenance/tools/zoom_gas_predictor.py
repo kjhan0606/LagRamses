@@ -13,7 +13,7 @@ def compare():
     pubs = [records(log, "RAR_QUMOND_PUBLICATION_V1", 10) for log in logs]
     events = [records(log, "RAR_QUMOND_MPI_REGRID_V1", 4) for log in logs]
     for ledger, regrids in zip(pubs, events):
-        assert np.isfinite(ledger).all() and ledger[-1,0] == 7
+        assert np.isfinite(ledger).all() and ledger[-1,0] == 31
         np.testing.assert_array_equal(ledger[:,:3], pubs[0][:,:3])
         np.testing.assert_array_equal(regrids, events[0])
         assert np.max(np.abs(ledger[:,5:7])) <= 1.e-9

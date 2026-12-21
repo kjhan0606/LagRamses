@@ -33,7 +33,7 @@ cp "$fixture/runtime.sh" .
 cp "$build/ramses_final3d" .
 free=$(df -B1 --output=avail . | tail -1)
 test "$free" -gt 2147483648
-sed -e 's/^ aout=.020003$/ aout=1.1/' -e 's/^ match_aout=.true.$/ match_aout=.false./' "$fixture/fresh/effective.nml" >effective.nml
+sed -e 's/^ nstepmax=8$/ nstepmax=32/' -e 's/^ aout=.020003$/ aout=1.1/' -e 's/^ match_aout=.true.$/ match_aout=.false./' "$fixture/fresh/effective.nml" >effective.nml
 # Match the hydro solver and slope limiter of the actual G451 zoom.
 prod=$base/runs/g451_first_q_1801737
 (cd "$prod"; grep '  effective.nml$' inputs.sha256 | sha256sum --strict --status -c -)
@@ -42,19 +42,20 @@ for setting in "riemann='hllc'" slope_type=1 pressure_fix=.false. courant_factor
     grep -Fxq " $setting" "$prod/effective.nml"
     grep -Fxq " $setting" effective.nml
 done
-for setting in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nstepmax=8 interpol_type=0 hydro=.true. metal=.true. cooling=.true. agn=.true. sink=.true. rt=.false. dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.; do
+for setting in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nstepmax=32 interpol_type=0 hydro=.true. metal=.true. cooling=.true. agn=.true. sink=.true. rt=.false. dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.; do
     grep -Fxq " $setting" effective.nml
 done
 for mode in original remap history; do
     mkdir "$mode"
     cp effective.nml "$mode/"
-    echo "Dense gas evolution $out/$mode/effective.nml, 8 steps. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free $free bytes." >>policy.txt
+    echo "Dense gas evolution $out/$mode/effective.nml, 32 steps at dt <= 0.010625. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free $free bytes." >>policy.txt
 done
 sha256sum job.sbatch revision.txt *.py runtime.sh ramses_final3d effective.nml */effective.nml "$build/artifacts.sha256" "$fixture/inputs.sha256" >inputs.sha256
 model=q
 source runtime.sh
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.001953125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.001953125
-export RAR_QUMOND_COMPOSITE_EXPORT=1
+export RAR_QUMOND_COMPOSITE_EXPORT=1 RAR_QUMOND_EVOLVE_DT=0.010625
+export RAR_QUMOND_GRAVITY_KICKS=1
 for mode in original remap history; do
     cd "$out/$mode"
     if [[ $mode == remap ]]; then export RAR_QUMOND_REGRID_GUESS=1 RAR_QUMOND_REGRID_SECANT=1; fi
