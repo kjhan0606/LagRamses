@@ -22,6 +22,8 @@ the [verified binaries](results/peak_ellipsoid_build_1800431/).
 The two gas runs use the same binary. Each job checks its new
 input hashes and the corresponding namelist before MPI launch.
 
+The [initial gas mass budget](peak_initial_mass_capacity_2026-12-21.md) compares this mask with the gas that reaches the target aperture in each coarse parent.
+
 ## Numerics and output policy
 
 The periodic mesh starts at L8 with FFTW. Abort on multigrid
