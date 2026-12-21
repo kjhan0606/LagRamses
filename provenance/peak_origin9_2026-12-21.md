@@ -132,3 +132,11 @@ The implementation requires nonnegative masses and checks the enclosed
 fractions against the separate runs. The initial analysis used 7765a961.
 The follow-up uses 350b0168 with the same measurement code, one CPU,
 8 GiB, 15 minutes and no new snapshots. Final overlap is pending.
+
+## QUMOND gas from the marked sphere at z ≃ 9
+
+[Grammar 1798055](results/peak_origin9_q_1798055/summary.json) finished 1,448 steps in 9 h 32 min and saved its planned endpoint. The [epoch record](results/peak_origin9_q_1798055/epoch.json) reports scale factor 0.100030916, zero stars and zero sinks. The maximum relative drift of total tagged mass was 1.09 × 10⁻¹⁴. The diagnostic found zero negative tagged mass and zero mass in excess of the gas density. The normalized difference of the tagged and untagged density fields was 7.55 × 10⁻⁶. These checks do not measure scalar mixing between cells.
+
+At the selected position (15, 226, 88), the initial sphere of radius 12 parent cells contains 7,153 cell centres. Its gas accounts for 82.46% of the final central cell, 70.54% of the gas within two cell intervals and 49.20% within four. Conversely, the two- and four-cell apertures capture 31.10% and 48.50% of the initial tag. The denominator of the first statistic is final aperture gas mass. The denominator of the second is total tagged mass.
+
+Thus 29.46% and 50.80% of the gas in the respective apertures carries the complementary label from outside the centred initial sphere. For a target of 90% initial-origin coverage, uniformly increasing the resolution only inside that sphere cannot suffice if these parent transport fractions persist. A revised initial region would need gas sources outside it. The binary label gives their combined contribution without locating the incoming directions. The [initial fine-mass budget](peak_initial_mass_capacity_2026-12-21.md) further limits how much of the marked gas could have started on L14. The paired overlap awaits the independently evolved ΛCDM parent.

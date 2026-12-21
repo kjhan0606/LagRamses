@@ -1,0 +1,191 @@
+{
+  "branch": "q",
+  "steps": 1448,
+  "a": 0.100030916006651,
+  "initial_mass": 0.0004269096533542002,
+  "final_mass": 0.000426909663711367,
+  "max_mass_drift": 1.0880185641326534e-14,
+  "energy_shift": 2.8701840903977427e-10,
+  "relative_field_shifts": [
+    7.549156045175712e-06,
+    9.900763550151257e-06,
+    1.2836779057519376e-05,
+    6.759500876364766e-06,
+    1.1725466095621112e-05
+  ],
+  "min_fraction": 0.0,
+  "max_fraction": 0.9597115967053244,
+  "excess_mass_ratio": 0.0,
+  "negative_mass_ratio": 0.0,
+  "affected_cells": 0,
+  "sites": [
+    {
+      "rank": 1,
+      "xyz": [
+        6,
+        110,
+        159
+      ],
+      "radii": [
+        {
+          "radius_cells": 0,
+          "cells": 1,
+          "gas_mass": 3.59007334917513e-05,
+          "origin_fraction": 0.0,
+          "captured_fraction": 0.0,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 2,
+          "cells": 33,
+          "gas_mass": 0.00020367092447512138,
+          "origin_fraction": 0.0,
+          "captured_fraction": 0.0,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 4,
+          "cells": 257,
+          "gas_mass": 0.000445596677842801,
+          "origin_fraction": 0.0,
+          "captured_fraction": 0.0,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 12,
+          "cells": 7153,
+          "gas_mass": 0.0025118779388149316,
+          "origin_fraction": 0.0,
+          "captured_fraction": 0.0,
+          "outside_bounds_mass": 0.0
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "xyz": [
+        15,
+        226,
+        88
+      ],
+      "radii": [
+        {
+          "radius_cells": 0,
+          "cells": 1,
+          "gas_mass": 4.38433648864344e-05,
+          "origin_fraction": 0.8245735262630152,
+          "captured_fraction": 0.08468320363927306,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 2,
+          "cells": 33,
+          "gas_mass": 0.00018822058349431142,
+          "origin_fraction": 0.70536732241799,
+          "captured_fraction": 0.31099002971527057,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 4,
+          "cells": 257,
+          "gas_mass": 0.0004208332433873991,
+          "origin_fraction": 0.49197745161036344,
+          "captured_fraction": 0.4849748886795784,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 12,
+          "cells": 7153,
+          "gas_mass": 0.0022970240229161884,
+          "origin_fraction": 0.17449641666924678,
+          "captured_fraction": 0.9388929206180916,
+          "outside_bounds_mass": 0.0
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "xyz": [
+        5,
+        101,
+        158
+      ],
+      "radii": [
+        {
+          "radius_cells": 0,
+          "cells": 1,
+          "gas_mass": 1.7469531633850307e-05,
+          "origin_fraction": 0.0,
+          "captured_fraction": 0.0,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 2,
+          "cells": 33,
+          "gas_mass": 0.00017822677316010728,
+          "origin_fraction": 0.0,
+          "captured_fraction": 0.0,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 4,
+          "cells": 257,
+          "gas_mass": 0.0003986550064428108,
+          "origin_fraction": 0.0,
+          "captured_fraction": 0.0,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 12,
+          "cells": 7153,
+          "gas_mass": 0.0024321473772277555,
+          "origin_fraction": 0.0,
+          "captured_fraction": 0.0,
+          "outside_bounds_mass": 0.0
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "xyz": [
+        251,
+        230,
+        115
+      ],
+      "radii": [
+        {
+          "radius_cells": 0,
+          "cells": 1,
+          "gas_mass": 1.9935741960334434e-05,
+          "origin_fraction": 8.348577830223198e-30,
+          "captured_fraction": 3.8986021518506764e-31,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 2,
+          "cells": 33,
+          "gas_mass": 0.0001739666691622059,
+          "origin_fraction": 1.1299059116439547e-26,
+          "captured_fraction": 4.6043925594591946e-27,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 4,
+          "cells": 257,
+          "gas_mass": 0.0004212293904286634,
+          "origin_fraction": 1.0978465721556051e-21,
+          "captured_fraction": 1.0832391057934957e-21,
+          "outside_bounds_mass": 0.0
+        },
+        {
+          "radius_cells": 12,
+          "cells": 7153,
+          "gas_mass": 0.002550622601887352,
+          "origin_fraction": 1.5263424932906448e-10,
+          "captured_fraction": 9.119314910239061e-10,
+          "outside_bounds_mass": 0.0
+        }
+      ]
+    }
+  ]
+}
