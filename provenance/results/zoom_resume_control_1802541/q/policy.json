@@ -1,0 +1,12 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/zoom_resume_control_1802541/q/effective.nml",
+  "start_step": 160,
+  "start_aexp": 0.011699877790578905,
+  "noutput": 1,
+  "scheduled_aout": 1.1,
+  "periodic_steps": 320,
+  "expected_new_dumps": 1,
+  "expected_backups": 0,
+  "estimated_dump_bytes": 10653572624,
+  "free_bytes": 63819556585472
+}
