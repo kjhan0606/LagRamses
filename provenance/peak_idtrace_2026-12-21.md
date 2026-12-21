@@ -58,3 +58,32 @@ initial lattice coordinates of particles arriving within 12 parent
 intervals. This facilitates later checks of coarser contamination in
 the zoom. The table alone cannot establish a galaxy-scale mass
 resolution or the fraction of gas from the same starting region.
+
+Grammar 1799921 at b533ec1c requires success of 1798809. It uses one
+CPU, 16 GiB and 30 minutes and writes no simulation dumps. A failure
+of the parent cancels the dependent measurement. No new startup data
+from a failed job enter the ID map.
+
+## Comparing the two gas tracers and CDM
+
+The [joint analysis](tools/peak_supply3.py) compares two fractions.
+Of all mass now inside radius R, the origin fraction comes from the
+selected region. Of all the mass initially selected, the captured
+fraction lies inside R now. For gas we use the measured conserved
+tracer total and record any excursion of the tracer outside its
+physical bounds. For CDM we count equal-mass particles by their
+initial lattice sites. The particle labels and the advected gas
+fraction measure different components. A difference can reflect
+displacement, pressure and numerical mixing in addition to gravity.
+Neither quantity is a gravitationally bound fraction.
+
+[Grammar 1799933](results/peak_supply3_1799933/summary.json) at
+13dea6a5 read both gas masks and density fields and reproduced the
+independently measured initial gas fractions. All origin fractions
+equal one at this epoch. The table gives the initial captured fractions.
+
+| Parent radius | QUMOND gas | ΛCDM gas | ΛCDM dark matter |
+|---|---:|---:|---:|
+| 2 | 0.46135% | 0.46662% | 0.46134% |
+| 4 | 3.59296% | 3.57347% | 3.59290% |
+| 12 | 100% | 100% | 100% |

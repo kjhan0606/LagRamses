@@ -1,0 +1,1 @@
+Gas and CDM at the original centre, initial. Analysis only. No snapshots or backups. 512 MiB.

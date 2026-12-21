@@ -1,0 +1,82 @@
+{
+  "initial": {
+    "cdm": {
+      "0": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.0001398014818957081,
+        "aperture_over_origin": 0.0001398014818957081,
+        "particles": 1,
+        "partial": 0,
+        "outside": 0
+      },
+      "2": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.0046134489025583675,
+        "aperture_over_origin": 0.0046134489025583675,
+        "particles": 33,
+        "partial": 0,
+        "outside": 0
+      },
+      "4": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.03592898084719698,
+        "aperture_over_origin": 0.03592898084719698,
+        "particles": 257,
+        "partial": 0,
+        "outside": 0
+      },
+      "12": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 1.0,
+        "aperture_over_origin": 1.0,
+        "particles": 7153,
+        "partial": 0,
+        "outside": 0
+      }
+    },
+    "q": {
+      "0": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.0001398042449200491,
+        "aperture_over_origin": 0.0001398042449200491
+      },
+      "2": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.00461353748601594,
+        "aperture_over_origin": 0.00461353748601594
+      },
+      "4": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.035929611275902856,
+        "aperture_over_origin": 0.035929611275902856
+      },
+      "12": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 1.0,
+        "aperture_over_origin": 1.0
+      }
+    },
+    "l": {
+      "0": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.00014149848276193562,
+        "aperture_over_origin": 0.00014149848276193562
+      },
+      "2": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.004666188466274919,
+        "aperture_over_origin": 0.004666188466274919
+      },
+      "4": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 0.035734725076156194,
+        "aperture_over_origin": 0.035734725076156194
+      },
+      "12": {
+        "origin_fraction": 1.0,
+        "captured_fraction": 1.0,
+        "aperture_over_origin": 1.0
+      }
+    }
+  }
+}
