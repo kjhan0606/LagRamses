@@ -63,5 +63,5 @@ for count in range(7):
         upper=[r[name+'_gas_ceiling'] for r in subset]
         summary[count][name]=dict(largest_gas_ceiling=max(upper),
             feasible_gas_budget=sum(v>=.9 for v in upper),
-            also_covers_90pct_cdm=sum(r[name+'_gas_ceiling']>=.9 and r[name+'_cdm_fraction']>=.9 for r in subset))
+            also_covers_90pct_cdm=sum(int(r[name+'_gas_ceiling']>=.9 and r[name+'_cdm_fraction']>=.9) for r in subset))
 print(json.dumps(summary,indent=2,allow_nan=False))
