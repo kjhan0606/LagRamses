@@ -1,5 +1,5 @@
 #!/bin/bash
-# Loaded by the nested L14 one-step Slurm jobs from a pinned git object.
+# Loaded by the L14 and L11 one-step Slurm jobs from a pinned git object.
 set -Eeuo pipefail
 umask 077
 ulimit -c 0
@@ -8,6 +8,10 @@ fields=$base/initial_conditions/peak_tier_fields_1800054
 zoom=$base/initial_conditions/peak_tier_ic_1800013
 build=$base/builds/astra_sequential_seed_build_1782859
 lcdm=$base/runs/peak_pilot_l14_1775743_l
+last=${3:-14}
+[[ $last == 11 || $last == 14 ]]
+width=0.0001220703125
+audit=registered
 root=$2
 [[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_tier_first_${model}_[A-Za-z0-9]+$ ]]
 test "$(realpath "$root")" = "$root"
@@ -17,7 +21,7 @@ cd "$root"
 mkdir claimed
 echo "$SLURM_JOB_ID" >jobid.txt
 sha256sum --strict --status -c staged.sha256
-trap 'touch FAILED' ERR
+trap 'touch "$root/FAILED"' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" show "$rev:provenance/tools/peak_tier_first.sh" > runner.sh
@@ -40,11 +44,24 @@ case "$model" in
        grep -Fxq 'L14_FIRST_STEP_VERIFIED l' "$lcdm/COMPLETE" ;;
     *) exit 2 ;;
 esac
+if [[ $last == 11 ]];then
+    width=0.0009765625
+    audit=wide
+    if [[ $model == q ]];then
+        donor=peak_r2_first_q_1799630
+        deck=ee8eaca4b05e520edd6678fac0fa0c8c937677281c434b54b9aee6970e36f334
+        tags=(use_mond=.true. levelmax=11 rar_composite_birth=.true. 'nsubcycle=4*1' 'm_refine=4096.,512.,64.')
+    else
+        donor=peak_r2_first_l_1799631
+        deck=43d333e605ca0113f9e901209f440aa2342c12fd87f31dcc333acd3c6d27b7aa
+        tags=(use_mond=.false. levelmax=12 rar_adaptive_birth=.true. ivar_refine=18 'nsubcycle=5*1' aexp_step_limit=2.22041998173770551e-04)
+    fi
+fi
 cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
 echo "$deck  effective.nml" |sha256sum --strict --status -c -
 for key in nstepmax=1 nrestart=0 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     hydro=.true. pic=.true. cosmo=.true. poisson=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
-    maxiter_fine=100 levelmin=8 slope_type=1 pressure_fix=.false. jeans_ncells=0. rar_birth_level=14 rar_birth_cut=0.5 \
+    maxiter_fine=100 levelmin=8 slope_type=1 pressure_fix=.false. jeans_ncells=0. rar_birth_level=$last rar_birth_cut=0.5 \
     metal=.true. cooling=.true. haardt_madau=.true. eps_star=0.01 n_star=1.0 sink=.true. sink_AGN=.true. \
     agn=.true. smbh=.true. bondi=.true. create_sinks=.true. agn_coarse_dump=.false. Mseed=1.d5 nsinkmax=8 \
     rt=.false. "radiation_transport='none'" dust_mass_enabled=.false. "${tags[@]}";do
@@ -55,7 +72,7 @@ grep -Fq 'use_snii=.true.,use_snia=.true.' effective.nml
 free=$(df -B1 --output=avail .|tail -1)
 budget=$((8*1024**3))
 ((free > 2*budget))
-echo "Nested L14 $model z99 reader and one hydro step $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. budget=$budget free=$free" | tee output_policy.txt
+echo "Nested L$last $model z99 reader and one hydro step $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. budget=$budget free=$free" | tee output_policy.txt
 (cd "$fields"
  grep -Fxq "TIER_FIELDS_STAGED pilot" COMPLETE
  grep -Fxq 8c7273f051d249057ed77cff56c4c0527a9727e5 revision.txt
@@ -66,9 +83,19 @@ cmp "$zoom/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak
 cp "$fields/summary.json" fields.json
 cp "$fields/coverage.json" .
 cmp coverage.json <(git -C "$repo" show "$rev:provenance/results/peak_tier_check_1800032/summary.json")
+if [[ $last == 11 ]];then
+    fields=$base/initial_conditions/peak_tier_cut_1800105
+    proof=$base/analysis/peak_tier_pairs_1800122
+    cmp "$fields/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_tier_cut_1800105/artifacts.sha256")
+    cmp "$proof/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_tier_pairs_1800122/artifacts.sha256")
+    (cd "$proof";test ! -e FAILED;grep -Fxq TIER_PAIRS_VERIFIED COMPLETE;sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    (cd "$fields";test ! -e FAILED;sha256sum --strict --status -c artifacts.sha256 inputs.sha256 "$proof/fields.sha256")
+    cp "$fields/summary.json" cut.json
+    cp "$proof/summary.json" pairs.json
+fi
 cp "$fields/$model/registration.json" .
 cp "$fields/l/matched.json" .
-for lev in {8..14};do ln -s "$fields/$model/ic$lev" .;done
+for ((lev=8;lev<=last;lev++));do ln -s "$fields/$model/ic$lev" .;done
 ln -s "$lcdm/ssp" .
 git -C "$repo" show "$rev:provenance/results/peak_pilot_l14_1775743_l/inputs.sha256" | grep '  ssp/' | sha256sum --strict --status -c -
 cp "$exe" ramses_final3d
@@ -85,7 +112,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE MKL_NUM_THREAD
 py=/home/kjhan/miniconda3/bin/python
 "$py" -sB peak_tier_audit.py pre "$model" > masks.json
 sha256sum job.sbatch revision.txt runner.sh jobid.txt staged.sha256 AUDITED effective.nml output_policy.txt ramses_final3d *.py *.json \
-    ssp/* ic*/ic_* "$fields"/{artifacts,fields}.sha256 "$zoom/artifacts.sha256" > inputs.sha256
+    ssp/* ic*/ic_* "$base/initial_conditions/peak_tier_fields_1800054"/{artifacts,fields}.sha256 "$zoom/artifacts.sha256" > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -102,7 +129,7 @@ if [[ $model == q ]]; then
     export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_SEQUENTIAL_SEED=1
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01 RAR_QUMOND_MPI_FFT=1
     export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
-    export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0001220703125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.0001220703125
+    export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=$width RAR_NATIVE_SINK_CLOUD_WIDTH=$width
     { time "${mpi[@]}" --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null; } > launcher.log 2> timing.txt
     git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
     logs=(rank_*.log)
@@ -122,7 +149,7 @@ for f in "${logs[@]}"; do
 done
 unset LD_LIBRARY_PATH
 if [[ $model == q ]];then
-    "$py" -sB peak_dual_mask.py registered qumond > summary.json
+    "$py" -sB peak_dual_mask.py "$audit" qumond > summary.json
 else
     grep -Eq 'Main step=[[:space:]]*1 ' run.log
     grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 run.log
