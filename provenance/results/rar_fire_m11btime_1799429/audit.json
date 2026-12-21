@@ -1,0 +1,33 @@
+{
+  "interval_Myr": 4.4370770000004,
+  "centre_difference_pc": 34.49768651388735,
+  "track_nearest_coarse_kpc": 226.64532107647887,
+  "bulk_nearest_coarse_kpc": 226.64003603741358,
+  "track_star": {
+    "count": 33637,
+    "mass": 49489869.61620721
+  },
+  "bulk_star": {
+    "count": 33638,
+    "mass": 49491337.91198025
+  },
+  "track_gas": {
+    "count": 379380,
+    "mass": 801354056.2025757
+  },
+  "bulk_gas": {
+    "count": 379357,
+    "mass": 801305890.6700826
+  },
+  "track_dm": {
+    "count": 1526188,
+    "mass": 15909010278.968624
+  },
+  "bulk_dm": {
+    "count": 1526298,
+    "mass": 15910156920.88344
+  },
+  "snapshot_bytes_read": 1208142301,
+  "verified_blocks": 30,
+  "max_window_error": 0.0
+}

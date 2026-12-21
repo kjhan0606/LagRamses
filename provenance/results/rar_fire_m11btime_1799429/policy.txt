@@ -1,0 +1,1 @@
+Read public snapshot 598 in memory, compare to the archived 600 aperture. No new simulation, snapshots, observed velocities or backups. 1 GiB budget.

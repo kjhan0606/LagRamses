@@ -1,0 +1,13 @@
+coarse 19623813 436207616
+star 37213 436390365
+gas 22336883 839043549
+dm 22374200 1208142301
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+256 track
+256 bulk
+384 track
+384 bulk
+512 track
+512 bulk
+M11B_TIME_VERIFIED
