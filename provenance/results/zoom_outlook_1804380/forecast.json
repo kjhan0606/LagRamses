@@ -1,0 +1,101 @@
+[
+  {
+    "run": "peak_split_1796620",
+    "prefix_end": 1022310,
+    "prefix_sha256": "4e81cd18834e01e00d30692f4402a6b620d60b84537ab3b66796d9c9919ad44a",
+    "restart_info": "/gpfs/kjhan/RAR_QUMOND/runs/peak_calibrated_segment_1789254/output_00002/info_00002.txt",
+    "restart_a": 0.0116998777905789,
+    "target_step": 240,
+    "target_a": null,
+    "last_complete": {
+      "step": 194,
+      "a": 0.0121293514139836,
+      "run_s": 21480.02,
+      "seconds": 1234.03,
+      "iterations": 246,
+      "leaves": 47593015
+    },
+    "elapsed_at_scheduler_check_s": 22546,
+    "wall_limit_minutes": 2520,
+    "horizon": {
+      "4": {
+        "median_seconds": 1173.7350000000006,
+        "steps_to_output": 45,
+        "hours_to_output": 14.671687500000008,
+        "median_iterations": 246.0
+      },
+      "12": {
+        "median_seconds": 1158.1750000000002,
+        "steps_to_output": 45,
+        "hours_to_output": 14.477187500000001,
+        "median_iterations": 245.0
+      }
+    }
+  },
+  {
+    "run": "peak_qpp_p3_z71_q_1793734",
+    "prefix_end": 4263264,
+    "prefix_sha256": "f52e2c656dd0cad2e85630ccb69d86cb951e2286eb5822635343595c7dadca38",
+    "restart_info": "/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_q_1793478/output_00002/info_00002.txt",
+    "restart_a": 0.0116998777905789,
+    "target_step": 320,
+    "target_a": null,
+    "last_complete": {
+      "step": 252,
+      "a": 0.0128949552786195,
+      "run_s": 31302.85,
+      "seconds": 1252.07,
+      "iterations": 250,
+      "leaves": 47602724
+    },
+    "elapsed_at_scheduler_check_s": 32392,
+    "wall_limit_minutes": 2400,
+    "horizon": {
+      "4": {
+        "median_seconds": 1242.17,
+        "steps_to_output": 67,
+        "hours_to_output": 23.118163888888887,
+        "median_iterations": 250.0
+      },
+      "12": {
+        "median_seconds": 290.6349999999984,
+        "steps_to_output": 67,
+        "hours_to_output": 5.409040277777748,
+        "median_iterations": 39.0
+      }
+    }
+  },
+  {
+    "run": "peak_qpp_p3_z71_l_1793735",
+    "prefix_end": 3590864,
+    "prefix_sha256": "8169b52a2baa0549dc11bc0142ca0c5fa595175b90aff4e6de800cc71646eb89",
+    "restart_info": "/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_l_1793479/output_00002/info_00002.txt",
+    "restart_a": 0.0116998777905789,
+    "target_step": null,
+    "target_a": 0.01387312356273937,
+    "last_complete": {
+      "step": 301,
+      "a": 0.01311694448186952,
+      "run_s": 31691.77,
+      "seconds": 250.09,
+      "iterations": 0,
+      "leaves": null
+    },
+    "elapsed_at_scheduler_check_s": 31909,
+    "wall_limit_minutes": 2400,
+    "horizon": {
+      "4": {
+        "median_seconds": 247.85999999999876,
+        "steps_to_output": 65,
+        "hours_to_output": 4.475249999999978,
+        "median_iterations": null
+      },
+      "12": {
+        "median_seconds": 249.25499999999738,
+        "steps_to_output": 65,
+        "hours_to_output": 4.500437499999952,
+        "median_iterations": null
+      }
+    }
+  }
+]
