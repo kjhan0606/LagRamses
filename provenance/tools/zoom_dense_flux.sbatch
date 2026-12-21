@@ -71,9 +71,9 @@ if grep -Eiq 'failed to converge|did not converge|NaN/Inf detected|ERROR in solv
 shopt -s nullglob
 outputs=(output_* backup_*)
 test "${#outputs[@]}" = 0
-cmp gravity_kicks_00025_rank00002.tsv <(show "$ref/gravity_kicks_00025_rank00002.tsv")
+show "$ref/gravity_kicks_00025_rank00002.tsv" >"$out/reference.tsv"
 cd "$out"
 env -u LD_LIBRARY_PATH "$python_bin" -IsB zoom_dense_flux.py analyse >result.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 policy.txt result.json revision.txt run/{step_exit.txt,faces.tsv,rank_*.log,gravity_kicks_00025_rank00002.tsv,composite_epoch_00051_rank00002_leaf.tsv} >artifacts.sha256
+sha256sum inputs.sha256 reference.tsv policy.txt result.json revision.txt run/{step_exit.txt,faces.tsv,rank_*.log,gravity_kicks_00025_rank00002.tsv,composite_epoch_00051_rank00002_leaf.tsv} >artifacts.sha256
 echo EXPECTED_DENSE_FAILURE_REPRODUCED >COMPLETE

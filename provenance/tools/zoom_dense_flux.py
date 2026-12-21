@@ -71,6 +71,13 @@ def analyse():
     run = Path("run")
     faces = np.loadtxt(run / "faces.tsv")
     kicks = np.loadtxt(run / "gravity_kicks_00025_rank00002.tsv")
+    reference = np.loadtxt("reference.tsv")
+    np.testing.assert_array_equal(kicks[:, :3], reference[:, :3])
+    np.testing.assert_array_equal(kicks[np.isin(kicks[:, 1], [1046, 1241, 1306, 1501])],
+                                  reference[np.isin(reference[:, 1], [1046, 1241, 1306, 1501])])
+    # Compiling with the additional write changed one momentum by 1.2e-18.
+    np.testing.assert_allclose(kicks, reference, rtol=0, atol=2e-17)
+    delta = np.abs(kicks-reference)
     leaves = np.loadtxt(run / "composite_epoch_00051_rank00002_leaf.tsv")
     assert faces.shape == (192, 32) and np.isfinite(faces).all()
     faces = faces[np.lexsort((faces[:, 1], faces[:, 0]))].reshape(64, 3, 32)
@@ -139,7 +146,7 @@ def analyse():
         results[key] = dict(nfaces=int(mask.sum()//2), minimum=float(e.min()),
                             nonpositive=int((e <= 0).sum()), affected=e[bad].tolist())
     all_low = thermal(initial + low.sum(axis=1))
-    print(json.dumps(dict(cells=len(ids), bad=ids[bad].tolist(), coordinates=xyz[bad].tolist(),
+    print(json.dumps(dict(changed_entries=int((delta != 0).sum()), max_kick_change=float(delta.max()), cells=len(ids), bad=ids[bad].tolist(), coordinates=xyz[bad].tolist(),
                           internal_neighbors=np.where(internal, ids[neighbor], -1)[bad].tolist(),
                           initial=e0[bad].tolist(), final=e1[bad].tolist(),
                           face_linear=linear[bad].tolist(), velocity_remainder=recoil[bad].tolist(),
