@@ -1,0 +1,3 @@
+JobID|State|ExitCode|ReqTRES|SubmitLine
+1804886|COMPLETED|0:0|billing=1,cpu=1,mem=2G,node=1|sbatch --parsable --job-name=rar-zoom-z39-check --mem=2G --time=00:10:00 provenance/tools/zoom_extension_control.sbatch 0f94734c98e34b804c43d216366280fd8039a6d2
+1804899|PENDING|0:0|billing=1,cpu=1,mem=1G,node=1|sbatch --parsable --job-name=rar-g451-z39-mass --kill-on-invalid-dep=yes --dependency=afterok:1804893:1804895 provenance/tools/zoom_mass_history.sbatch 373f3af0b58b53e12c1d1f1798fe1d5dcd369a7c g451_z39
