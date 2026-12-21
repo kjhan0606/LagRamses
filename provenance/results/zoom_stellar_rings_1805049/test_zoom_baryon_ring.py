@@ -1,0 +1,31 @@
+"""Check the units, inward sign, and source selection of the baryon ring field."""
+import unittest
+
+import numpy as np
+
+from rar_zoom_source import point_forces
+from ramses_snapshot_units import M_PER_KPC
+
+
+class BaryonRingTests(unittest.TestCase):
+    def test_periodic_cosine(self):
+        n, dx, amplitude, mass = 32, 1.5, .25, 1.e7
+        theta = 2*np.pi/n
+        x = np.arange(n)[:,None,None]
+        baryons = np.broadcast_to(mass*(1+amplitude*np.cos(theta*x)), (n,n,n))
+        # A quarter-period sample lies on the x axis. The central force vanishes.
+        points = np.array([[n//4,n//2,n//2]])
+        meta = dict(cell_kpc=dx,center_grid=[0,n//2,n//2])
+        radial = np.array([[1.,0,0]])
+        # Physical Fourier-mode force with the Poisson and gradient grid symbols.
+        density = amplitude*mass/(dx*M_PER_KPC)**3 * 1.98847e30
+        k2 = (2*np.sin(theta/2)/(dx*M_PER_KPC))**2
+        k_grad = (8*np.sin(theta)-np.sin(2*theta))/(6*dx*M_PER_KPC)
+        expected = 4*np.pi*6.67430e-11*density*k_grad/k2
+        dark = 2*baryons
+        for source in (dark, np.zeros_like(dark)):
+            got = point_forces(baryons,source,meta,points,radial,baryons_only=True)
+            self.assertEqual(set(got), {"baryon"})
+            np.testing.assert_allclose(got["baryon"], expected,rtol=1.e-4,atol=0)
+        fields=point_forces(baryons,dark,meta,points,radial)
+        np.testing.assert_allclose(fields["halo"],3*fields["baryon"],rtol=1.e-12,atol=0)

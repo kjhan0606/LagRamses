@@ -1,0 +1,8 @@
+test_degenerate_axis (test_zoom_stellar_rotation.RotationTests.test_degenerate_axis) ... ok
+test_tilted_periodic_counterrotating_disc (test_zoom_stellar_rotation.RotationTests.test_tilted_periodic_counterrotating_disc) ... ok
+test_periodic_cosine (test_zoom_baryon_ring.BaryonRingTests.test_periodic_cosine) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.019s
+
+OK
