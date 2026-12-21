@@ -11,7 +11,7 @@ from qumond_peak_zoom_registration import shift, white
 zoom = Path("zoom")
 mode = sys.argv[1]
 prior = json.loads(Path("previous.json").read_text())
-last = {"replay":11,"pilot":14}[mode]
+last = {"replay":11,"pilot":14,"ellipsoid":14}[mode]
 centre = np.array(prior["original_xyz"])
 delta = shift(zoom/"q/music.log")
 np.testing.assert_array_equal(delta,shift(zoom/"l/music.log"))
@@ -60,7 +60,7 @@ def active(i):
     return mask,lower
 
 
-def incoming(i,points,r):
+def incoming(i,points):
     # Use a conservative superset of unsplit samples at lower levels.
     flags,off = read(i,"refmap")
     disp,box = shifts(i,off)
@@ -74,16 +74,24 @@ def incoming(i,points,r):
     ix = tuple((xyz-off).T[::-1])
     raw = np.stack([v[ix] for v in disp],axis=1)
     ends,_ = targets(xyz,raw,box,2**i)
-    d = (ends//f-base+128)%256-128
-    return dict(candidates=len(xyz),possible_incoming=int(((d*d).sum(1)<=r*r).sum()),
+    # The traced region need not be spherical. Test the actual parent addresses.
+    assert np.all(points.min(0)*f>=pad) and np.all((points.max(0)+1)*f+pad<=2**i)
+    occupied = np.ravel_multi_index(points.T,(256,)*3)
+    arrived = np.ravel_multi_index(((ends//f)%256).T,(256,)*3)
+    return dict(candidates=len(xyz),possible_incoming=int(np.isin(arrived,occupied).sum()),
                 guard_cells=pad.tolist())
 
 
 def check(i,r):
     f = 2**(i-8)
-    offsets = np.indices((2*r+1,)*3).reshape(3,-1).T-r
-    points = base+offsets[(offsets**2).sum(1)<=r*r]
-    assert len(points)=={1:7,12:7153}[r]
+    if r is None:
+        original = np.loadtxt("source.csv",skiprows=1,delimiter=",",dtype=int)
+        assert original.shape==(50,3) and len(np.unique(original,axis=0))==50
+        points = (original+delta)%256
+    else:
+        offsets = np.indices((2*r+1,)*3).reshape(3,-1).T-r
+        points = base+offsets[(offsets**2).sum(1)<=r*r]
+        assert len(points)=={1:7,12:7153}[r]
     mask, off = active(i)
     disp,box = shifts(i,off)
     dist = clearance(mask)
@@ -103,7 +111,7 @@ def check(i,r):
         misses += int((gap<0).sum())
         least = min(least,int(gap.min()))
         peak = max(peak,float(np.abs(delta).max()))
-    coarse = {str(j):incoming(j,points,r) for j in range(8,i)}
+    coarse = {str(j):incoming(j,points) for j in range(8,i)}
     result = dict(radius_parent=r,particles=len(points)*f**3,centre_misses=escaped,
                   cic_misses=misses,min_spare_layers=least,peak_axis_displacement_cells=peak,
                   coarse=coarse,possible_incoming=sum(v["possible_incoming"] for v in coarse.values()))
@@ -130,8 +138,24 @@ if mode=="replay":
     assert json.loads(json.dumps(report["budget"]))==json.loads(Path("cost.json").read_text())["wide"]
 else:
     report["central"] = check(14,1)
+if mode=="ellipsoid":
+    report["source"] = check(14,None)
+    assert report["source"]["clearance"]["particles"]==50*64**3
+    # Compare masks in the original (unshifted) coordinate system.
+    oldshift = shift(zoom/"original/l/music.log")
+    overlap = {}
+    for i in (10,13):
+        path = zoom/f"original/l/ics/level_{i:03d}/ic_refmap"
+        original,off = grid(path,99,i,box_mpc_h=100.)
+        current,start = read(i,"refmap")
+        xyz = np.argwhere(original.T)+off+(delta-oldshift)*2**(i-8)
+        covered = membership(current,start,xyz,2**i)[1]
+        overlap[i+1] = dict(old=int(len(xyz)),new=int(np.count_nonzero(current)),missing=int((~covered).sum()))
+    report["previous_grids"] = overlap
 print(json.dumps(report,indent=2,allow_nan=False),flush=True)
-for name in ("wide","central") if mode=="pilot" else ("wide",):
+if mode=="ellipsoid":
+    assert all(d["missing"]==0 for d in overlap.values())
+for name in (("wide","central","source") if mode=="ellipsoid" else ("wide","central") if mode=="pilot" else ("wide",)):
     item = report[name]
     s = item["clearance"]
     assert item["holes"]==s["centre_misses"]==s["cic_misses"]==s["possible_incoming"]==0
