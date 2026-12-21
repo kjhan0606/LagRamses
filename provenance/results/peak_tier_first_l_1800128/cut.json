@@ -1,0 +1,114 @@
+{
+  "apertures": {
+    "1": {
+      "q": {
+        "relative_delta": 2.1592798847007636e-06,
+        "relative_speed": 1.2175592151159366e-07,
+        "volume_rms_kms": 6.015168555470971e-09,
+        "mass_rms_kms": 6.108075263199684e-09
+      },
+      "l": {
+        "relative_delta": 3.1319962571839863e-08,
+        "relative_speed": 6.435663625100964e-08,
+        "volume_rms_kms": 5.283702716533319e-07,
+        "mass_rms_kms": 0.013840719932350372
+      },
+      "velocity_kms": {
+        "reference_shift": 5.243253099588889e-07
+      },
+      "density": {
+        "reference_shift": 1.7839611904661682e-09
+      }
+    },
+    "2": {
+      "q": {
+        "relative_delta": 1.3141635687248675e-06,
+        "relative_speed": 7.257945419459173e-08,
+        "volume_rms_kms": 5.51644234915043e-09,
+        "mass_rms_kms": 5.604675275791724e-09
+      },
+      "l": {
+        "relative_delta": 2.544473718709017e-08,
+        "relative_speed": 4.4933288534332856e-08,
+        "volume_rms_kms": 5.10475947833598e-07,
+        "mass_rms_kms": 0.01334155777876373
+      },
+      "velocity_kms": {
+        "reference_shift": 5.066104754865264e-07,
+        "over_gravity": 2.4297944641800127e-05,
+        "over_residual": 3.838867409274196e-06
+      },
+      "density": {
+        "reference_shift": 1.5592247191588819e-09,
+        "over_gravity": 0.025029104033598273,
+        "over_residual": 2.203404822823738e-06
+      }
+    },
+    "4": {
+      "q": {
+        "relative_delta": 2.831860051674771e-07,
+        "relative_speed": 1.5526909108050135e-08,
+        "volume_rms_kms": 2.254164696763382e-09,
+        "mass_rms_kms": 2.2903525873181347e-09
+      },
+      "l": {
+        "relative_delta": 9.499482283214035e-09,
+        "relative_speed": 1.4002075149694302e-08,
+        "volume_rms_kms": 2.1130773243894503e-07,
+        "mass_rms_kms": 0.005407720017179679
+      },
+      "velocity_kms": {
+        "reference_shift": 2.0972242229559843e-07,
+        "over_gravity": 5.684614889734218e-06,
+        "over_residual": 1.1932692896248898e-06
+      },
+      "density": {
+        "reference_shift": 6.42254186989404e-10,
+        "over_gravity": 0.005101252154629503,
+        "over_residual": 8.757085931383921e-07
+      }
+    },
+    "12": {
+      "q": {
+        "relative_delta": 1.785716539018424e-08,
+        "relative_speed": 1.0025440322301589e-09,
+        "volume_rms_kms": 4.272756003007944e-10,
+        "mass_rms_kms": 4.341349937970207e-10
+      },
+      "l": {
+        "relative_delta": 1.7154744526596314e-09,
+        "relative_speed": 1.6261408961503345e-09,
+        "volume_rms_kms": 4.0053257135863675e-08,
+        "mass_rms_kms": 0.001025030167457019
+      },
+      "velocity_kms": {
+        "reference_shift": 3.975291249169769e-08,
+        "over_gravity": 5.06059501579089e-07,
+        "over_residual": 1.4774858892601207e-07
+      },
+      "density": {
+        "reference_shift": 1.2173913777202152e-10,
+        "over_gravity": 0.0005507574227719208,
+        "over_residual": 1.4899051752736397e-07
+      }
+    }
+  },
+  "forecast": {
+    "finest": 11,
+    "grids": {
+      "8": 2097152,
+      "11": 851393,
+      "10": 151754,
+      "9": 33296
+    },
+    "cdm_by_level": {
+      "8": 16743920,
+      "11": 6811144,
+      "10": 362639,
+      "9": 114614
+    },
+    "cdm": 24032317,
+    "octs": 3433188,
+    "raw_marked": 6226176
+  }
+}

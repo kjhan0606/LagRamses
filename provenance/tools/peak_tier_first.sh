@@ -57,6 +57,16 @@ if [[ $last == 11 ]];then
         tags=(use_mond=.false. levelmax=12 rar_adaptive_birth=.true. ivar_refine=18 'nsubcycle=5*1' aexp_step_limit=2.22041998173770551e-04)
     fi
 fi
+if [[ $last == 14 && $model == l ]];then
+    fixed=$base/builds/peak_tier_mapbuild_1800178
+    cmp "$fixed/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_tier_mapbuild_1800178/artifacts.sha256")
+    cmp "$fixed/init_refine.f90" <(git -C "$repo" show "$rev:patch/cuRamses/init_refine.f90")
+    (cd "$fixed";test ! -e FAILED;grep -Fxq TIER_MAP_LINK_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 products.sha256)
+    cmp "$exe" "$fixed/original"
+    exe=$fixed/ramses_final3d
+    expected=7462884d2492c325a0e6d9e21b954da827e372c6607acc822427ed73ef632f1d
+fi
 cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
 echo "$deck  effective.nml" |sha256sum --strict --status -c -
 for key in nstepmax=1 nrestart=0 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
@@ -134,6 +144,7 @@ if [[ $model == q ]]; then
     git -C "$repo" show "$rev:provenance/tools/astra_check_cooling_logs.sh" | bash -s -- . "$SLURM_NTASKS"
     logs=(rank_*.log)
 else
+    if [[ $last == 14 ]];then export RAR_GRAFIC_INIT_REFMAP=1;fi
     export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
     export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
     export RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
@@ -153,6 +164,9 @@ if [[ $model == q ]];then
 else
     grep -Eq 'Main step=[[:space:]]*1 ' run.log
     grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 run.log
+    if [[ $last == 14 ]];then
+        awk '/RAR_GRAFIC_INIT_REFMAP_V1/{if ($2!=9+n || $3!=18) exit 1; n++} END{if(n!=6) exit 1}' run.log
+    fi
     total=$("$py" -sB lcdm_peak_l13_gate.py audit)
     "$py" -sB g434_sink_tree_summary.py . --ranks 8 --expected-cdm "$total" > tree_summary.json
     mkdir base

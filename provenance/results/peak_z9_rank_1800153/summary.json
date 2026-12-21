@@ -1,0 +1,163 @@
+{
+  "rows": {
+    "28": {
+      "forward": {
+        "real": 30.444530757240685,
+        "median": 48.49720782150378,
+        "interval": [
+          36.66689631109387,
+          58.40574659753619
+        ],
+        "translations_at_most": 8
+      },
+      "n_close": 0,
+      "translations_any_rank_at_least": 18,
+      "score": 3.2098645624601714
+    },
+    "56": {
+      "forward": {
+        "real": 25.099800796022265,
+        "median": 38.47723913483386,
+        "interval": [
+          29.87873495289486,
+          46.743722512408546
+        ],
+        "translations_at_most": 3
+      },
+      "n_close": 0,
+      "reverse": {
+        "real": 34.76948779252477,
+        "median": 46.47495838002411,
+        "interval": [
+          38.693117566345066,
+          55.40177906880477
+        ],
+        "translations_at_most": 5
+      },
+      "symmetric": {
+        "real": 28.00829992311524,
+        "median": 41.94620763428911,
+        "interval": [
+          34.49550368254189,
+          48.88404623389874
+        ],
+        "translations_at_most": 0
+      },
+      "smallest": 7.0710678118654755,
+      "leave_one_out": [
+        25.099800796022265,
+        25.099800796022265
+      ],
+      "random_subsets": {
+        "real": 25.099800796022265,
+        "median": 36.79272366298633,
+        "interval": [
+          29.743355911758893,
+          44.62250226104031
+        ],
+        "translations_at_most": 0
+      },
+      "translations_any_rank_at_least": 34,
+      "score": 3.0326010956334812
+    },
+    "112": {
+      "forward": {
+        "real": 21.656407827707714,
+        "median": 30.95403674627648,
+        "interval": [
+          24.709983200815135,
+          36.79174653412236
+        ],
+        "translations_at_most": 7
+      },
+      "n_close": 0,
+      "translations_any_rank_at_least": 40,
+      "score": 3.0096751559325017
+    },
+    "224": {
+      "forward": {
+        "real": 16.324648138064326,
+        "median": 25.504899606155035,
+        "interval": [
+          20.028531505271708,
+          30.82987763957007
+        ],
+        "translations_at_most": 5
+      },
+      "n_close": 1,
+      "translations_any_rank_at_least": 13,
+      "score": 3.35167136994803
+    },
+    "448": {
+      "forward": {
+        "real": 15.426703863441201,
+        "median": 20.17369291370118,
+        "interval": [
+          16.020384177291497,
+          24.687993563777447
+        ],
+        "translations_at_most": 57
+      },
+      "n_close": 1,
+      "translations_any_rank_at_least": 303,
+      "score": 2.186638966429065
+    },
+    "896": {
+      "forward": {
+        "real": 11.356451241084873,
+        "median": 16.153596593721797,
+        "interval": [
+          12.74156611072767,
+          19.89910547107598
+        ],
+        "translations_at_most": 12
+      },
+      "n_close": 1,
+      "translations_any_rank_at_least": 95,
+      "score": 2.678113576870271
+    },
+    "1792": {
+      "forward": {
+        "real": 10.65361203238298,
+        "median": 12.409673645990857,
+        "interval": [
+          9.99702795177413,
+          15.149248419262328
+        ],
+        "translations_at_most": 325
+      },
+      "n_close": 2,
+      "translations_any_rank_at_least": 1539,
+      "score": 1.3859927657236297
+    },
+    "3584": {
+      "forward": {
+        "real": 9.0,
+        "median": 9.326762794674746,
+        "interval": [
+          7.8195900363229995,
+          11.080484984976989
+        ],
+        "translations_at_most": 1431
+      },
+      "n_close": 4,
+      "translations_any_rank_at_least": 3564,
+      "score": 0.4121116645642992
+    },
+    "7649": {
+      "forward": {
+        "real": 7.310451123568113,
+        "median": 6.745266957812319,
+        "interval": [
+          5.916079783099616,
+          7.680042055588702
+        ],
+        "translations_at_most": 3597
+      },
+      "n_close": 7,
+      "translations_any_rank_at_least": 4095,
+      "score": -1.1934895481464767
+    }
+  },
+  "shifts": 4095
+}

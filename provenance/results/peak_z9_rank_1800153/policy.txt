@@ -1,0 +1,1 @@
+Read archived centres only. No evolution or snapshots. 512 MiB allowance.
