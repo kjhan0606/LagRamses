@@ -7,8 +7,8 @@ from peak_r2_response import split,verify
 from peak_r2_gas import (A_INITIAL,TARGET,CHILD_BITS,grid_parent_coordinates,
                          centred,data,grid,physical_units,M_PER_KPC)
 
-site = data(Path("q/site.json"))
-assert site["site"]=="q_PP" and site["original_xyz"]==[244,168,81]
+site = data(Path("site.json") if Path("site.json").is_file() else Path("q/site.json"))
+assert site["original_xyz"] == {"q_PP":[244,168,81], "l_PP":[210,232,191]}[site["site"]]
 centre = (np.array(site["original_xyz"])+site["shift_xyz"])%256
 off = np.indices((5,5,5)).reshape(3,-1).T-2
 points = centre+off[np.sum(off**2,axis=1)<=4]

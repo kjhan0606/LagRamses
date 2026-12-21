@@ -75,12 +75,12 @@ def compare(fields, ref, width, stats, prior):
 
 def main():
     test()
-    baseline = data(Path("previous.json"))
+    baseline = data(Path("previous.json")) if site["site"] == "q_PP" else None
     initial, eq = inputs("q")
     lcdm, el = inputs("l")
     initial -= lcdm
     del lcdm
-    report = dict(original_xyz=site["original_xyz"], samples=size, ic_error=dict(q=eq, l=el))
+    report = dict(site=site["site"], original_xyz=site["original_xyz"], samples=size, ic_error=dict(q=eq, l=el))
     prior = {}
     for epoch, target, steps, indices in [
         ("early", TARGET, (8, 8, 9), (1, 1, 1)),
@@ -97,7 +97,7 @@ def main():
             if width == 8:
                 fields, ref = [reduce(v) for v in fields], reduce(ref)
             stats = measure(fields, ref, width**3)
-            if epoch == "early":
+            if epoch == "early" and baseline is not None:
                 for mode in stats:
                     for field, row in stats[mode].items():
                         for key, value in row.items():

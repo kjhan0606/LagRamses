@@ -21,3 +21,9 @@ Report how the rms and spatial alignment of each component of G change
 at fixed comoving locations. Repeat after averaging the velocities to
 L11. The fit measures velocity patterns in cubic volumes. Rotation here
 means the antisymmetric part of a local fit. It does not identify a disc.
+
+Apply the same analysis to l_PP at (210, 232, 191), chosen in the
+ΛCDM parent. It has the same mask geometry and epochs. The earlier
+reference 1799782 is specific to q_PP. For l_PP check the L14 to L11
+initial averages and the same closure identities. The two sites share
+one realization. Their differences do not measure population variance.
