@@ -23,7 +23,15 @@ git -C "$repo" archive "$rev" provenance/tools/{wallaby_dr2h_centre_force,rar_pa
 (cd provenance/results/wallaby_dr1_paper2_sps_templates && sha256sum --strict --status -c inputs.sha256)
 sha256sum provenance/results/*/* provenance/tools/*.py >inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
-srun env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB provenance/tools/wallaby_dr2h_centre_force.py >run.log
+args=()
+if [[ ${2:-} == --optical-variants ]]; then
+    baseline=/gpfs/kjhan/RAR_QUMOND/analysis/dr2h_centre_force_1804743
+    (cd "$baseline"; grep -Fxq DR2H_CENTRE_FORCES_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+    args=(--optical-variants)
+elif [[ $# != 1 ]]; then
+    exit 2
+fi
+srun env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB provenance/tools/wallaby_dr2h_centre_force.py "${args[@]}" >run.log
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 run.log */*.csv central_forces.csv >artifacts.sha256
 echo DR2H_CENTRE_FORCES_VERIFIED >COMPLETE

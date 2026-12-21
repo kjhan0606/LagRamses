@@ -1,4 +1,5 @@
 """Refit starlight and H I about the same four centres and solve both fields."""
+import argparse
 import os
 from pathlib import Path
 
@@ -43,7 +44,7 @@ def replay(rows, path, keys, values, **selection):
                                    [float(expected[k][c]) for c in values], rtol=1.e-7, atol=0.)
 
 
-def main():
+def main(optical_variants=False):
     site = one(ROOT/"rar_p2_dr2h_select_1773332/candidates.csv", name=NAME)
     source = one(MAP/"merged_audit.csv", name=NAME)
     original = one(OPT/"geometry_fits.csv", name=NAME, variant="r_outer")
@@ -61,14 +62,20 @@ def main():
     meta = one(ROOT/"wallaby_dr2h_paper2_frame/source_metadata.csv",name=NAME,team_release=site["team_release"])
     start = Path.cwd()
     summary = []
-    for method in ("optical", "HI_catalogue", "group_catalogue", "SIMBAD"):
-        centre = one(ROOT/"dr2h_centre_1804734/annuli.csv", target=NAME, centre=method,
-                     subpixels_per_axis="8",inner_beams="0")
-        xy = tangent(source, centre["ra_deg"], centre["dec_deg"])
-        if method == "optical":
-            fixed = [float(original[k]) for k in ("east_arcsec", "north_arcsec")]
-            np.testing.assert_allclose(fixed, xy, rtol=0, atol=1.e-6)
-            xy = fixed
+    catalogue_methods = ("optical", "HI_catalogue", "group_catalogue", "SIMBAD")
+    methods = ("g_outer", "z_outer", "r_full_excluding_psf") if optical_variants else catalogue_methods
+    for method in methods:
+        if optical_variants:
+            fit_centre = one(OPT/"geometry_fits.csv", name=NAME, variant=method)
+            xy = [float(fit_centre[k]) for k in ("east_arcsec","north_arcsec")]
+        else:
+            centre = one(ROOT/"dr2h_centre_1804734/annuli.csv", target=NAME, centre=method,
+                         subpixels_per_axis="8",inner_beams="0")
+            xy = tangent(source, centre["ra_deg"], centre["dec_deg"])
+            if method == "optical":
+                fixed = [float(original[k]) for k in ("east_arcsec", "north_arcsec")]
+                np.testing.assert_allclose(fixed, xy, rtol=0, atol=1.e-6)
+                xy = fixed
         geometry = dict(original, q=float(original["q"]), pa_deg=float(original["pa_deg"]),
                         east_arcsec=xy[0], north_arcsec=xy[1])
         out = start/method
@@ -100,9 +107,11 @@ def main():
             if float(row["radius_beams"]) <= 1.5:
                 summary.append(dict(centre=method, **row))
         os.chdir(start)
-    assert len(summary) == 64
+    assert len(summary) == 16 * len(methods)
     write("central_forces.csv", summary)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--optical-variants", action="store_true")
+    main(parser.parse_args().optical_variants)
