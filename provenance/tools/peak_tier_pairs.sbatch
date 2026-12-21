@@ -21,7 +21,7 @@ show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/peak_tier_pairs.sbatch)
 out=$base/analysis/peak_tier_pairs_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
-trap 'echo "$LINENO" >FAILED' ERR
+trap 'echo "$LINENO" >"$out/FAILED"' ERR
 test "$(df -B1 --output=avail .|tail -1)" -gt 536870912
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
