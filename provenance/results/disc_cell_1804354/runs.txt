@@ -1,0 +1,6 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g434_first_l_1802013
+/gpfs/kjhan/RAR_QUMOND/runs/g434_first_q_1802014
+/gpfs/kjhan/RAR_QUMOND/runs/g451_first_l_1801736
+/gpfs/kjhan/RAR_QUMOND/runs/g451_first_q_1801737
+/gpfs/kjhan/RAR_QUMOND/runs/g470_first_l_1801837
+/gpfs/kjhan/RAR_QUMOND/runs/g470_first_q_1801838
