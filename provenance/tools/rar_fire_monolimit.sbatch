@@ -1,0 +1,63 @@
+#!/bin/bash
+#SBATCH --job-name=rar-monolimit
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=6G
+#SBATCH --time=00:10:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/rar_fire_monolimit_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/rar_fire_monolimit_%j.err
+set -Eeuo pipefail
+umask 077
+module purge && module load python/3.11
+ulimit -c 0
+unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND/analysis
+rev=$1
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+show(){ git -C "$repo" show "$rev:provenance/$1"; }
+cmp "$0" <(show tools/rar_fire_monolimit.sbatch)
+out=$base/rar_fire_monolimit_$SLURM_JOB_ID
+mkdir "$out";cd "$out"
+trap 'echo "$LINENO" >FAILED' ERR
+test "$(df -B1 --output=avail .|tail -1)" -gt 2147483648
+cp "$0" job.sbatch
+echo "$rev" >revision.txt
+echo 'Archived static forces only. No observed speeds or snapshots. Disk budget 64 MiB.' >policy.txt
+show tools/rar_fire_monolimit.py >task.py
+show tools/rar_fire_losscore.py |sed '/^fits,views = /,$d' >previous.py
+show tools/rar_fire_monocommon.py >common.py
+for j in {0..7};do
+    u=$base/rar_fire_monofield_1799795_$j
+    grep -Fxq SPHERICAL_FIELDS_VERIFIED "$u/COMPLETE"
+    grep -Fxq bb724b4b40cb8a255b28a7ff4ae820c3f1c44b13 "$u/revision.txt"
+    cmp "$u/task.py" <(show tools/rar_fire_monofield.py)
+    (cd "$u";sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    cp "$u/shells.csv" "shells$j.csv"
+    d=$base/rar_fire_splitlos_1799756_$j
+    grep -Fxq LOS_FIELDS_VERIFIED "$d/COMPLETE"
+    grep -Fxq 6483c31d38d36659c3feff17133232752d8d62d8 "$d/revision.txt"
+    cmp "$d/job.sbatch" <(show tools/rar_fire_splitlos.sbatch)
+    cmp "$d/original.py" <(show tools/rar_fire_losfields.py)
+    cmp "$d/split.py" <(show tools/rar_fire_splitlos.py)
+    cp "$d/resolved.csv" "resolved$j.csv"
+    (cd "$d";sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    cp "$d/tensors.csv" "tensors$j.csv"
+    show results/rar_fire_radtransfer_1799386_$j/profiles.csv >"profiles$j.csv"
+done
+d=$base/rar_fire_donorgas_1797763
+cmp "$d/inputs.sha256" <(show results/rar_fire_donorgas_1797763/inputs.sha256)
+(cd "$d";sha256sum --strict --status -c inputs.sha256)
+ln -s "$d"/{m11b,m11c,m11h}.npz .
+cp "$d"/{native,stencil,reference}.py .
+show results/rar_fire_donorgas_1797763/rotation.csv >rotation.csv
+export MPLCONFIGDIR="$out/.mpl" MPLBACKEND=Agg
+sha256sum *.py *.npz job.sbatch *.csv *.txt "$base"/rar_fire_{monofield_1799795,splitlos_1799756}_?/artifacts.sha256 >inputs.sha256
+/home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
+sha256sum --strict --status -c inputs.sha256
+grep -Fxq EXTERIOR_LIMITS_VERIFIED progress.txt
+sha256sum job.sbatch revision.txt policy.txt inputs.sha256 progress.txt limits.csv census.csv accuracy.csv >artifacts.sha256
+echo EXTERIOR_LIMITS_VERIFIED >COMPLETE
