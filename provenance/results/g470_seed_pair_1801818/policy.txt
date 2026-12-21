@@ -1,0 +1,1 @@
+One z=99 IC pair, no evolution, snapshots or backups. G470 shared L8-L12 noise and two GRAFIC field sets. Working budget 64 GiB. Free bytes 66456431624192. Inputs /gpfs/kjhan/RAR_QUMOND/initial_conditions/g470_seed_pair_1801818/{l,q}/music.conf.
