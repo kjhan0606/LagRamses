@@ -38,3 +38,51 @@ if __name__ == "__main__":
     if [p["mesh"] for p in profiles] != [768, 512]:
         raise ValueError("Expected 250 and 375 pc force grids in order")
     print(json.dumps(profiles, indent=2, allow_nan=False))
+
+
+def halo_ranges(bar, radii, response, qumond, mass_limits):
+    """Enclose signed NFW minus QUMOND shape differences throughout the halo range."""
+    import numpy as np
+    from ngc2403_external_halo import dm_v2, halo_structure, M_PER_KPC
+
+    triples = [(0, 1, 2), (1, 2, 3), (2, 3, 4), (0, 2, 4)]
+    coeff = np.zeros((len(triples), len(qumond)))
+    for row, (i, j, k) in zip(coeff, triples):
+        row[[i, j, k]] = [-0.5, 1., -0.5]
+    weights = coeff @ response
+    plus = np.maximum(weights, 0.).T
+    minus = np.minimum(weights, 0.).T
+    target = coeff @ qumond
+    n = 1024
+    masses = np.geomspace(*mass_limits, n+1)
+    offsets = np.linspace(-.11, .11, n+1)[:, None]
+    baryon_v2 = bar * radii * M_PER_KPC / 1.e6
+    low = np.full(len(triples), np.inf)
+    high = -low.copy()
+    sampled_low = low.copy()
+    sampled_high = high.copy()
+    previous = None
+    for mass in masses:
+        r200, concentration = halo_structure(mass, offsets)
+        if radii.max() >= r200:
+            raise ValueError("The concentration bound requires all knots inside r200")
+        speed = np.sqrt(baryon_v2 + dm_v2(radii, mass, r200, concentration))
+        points = speed @ weights.T - target
+        sampled_low = np.minimum(sampled_low, points.min(axis=0))
+        sampled_high = np.maximum(sampled_high, points.max(axis=0))
+        if previous is not None:
+            # At every knot the circular speed increases with halo mass and
+            # concentration offset. A signed velocity contrast need not do so.
+            if np.any(speed < previous) or np.any(np.diff(speed, axis=0) < 0):
+                raise ValueError("Corner ordering failed")
+            left, right = previous[:-1], speed[1:]
+            low = np.minimum(low, (left @ plus + right @ minus - target).min(axis=0))
+            high = np.maximum(high, (right @ plus + left @ minus - target).max(axis=0))
+        previous = speed
+    pad = 1.e-8
+    low -= pad
+    high += pad
+    if not np.all((low <= sampled_low) & (sampled_high <= high)):
+        raise ValueError("Parameter enclosure misses a sampled contrast")
+    return [dict(indices=t, lower_kms=a, sampled_min_kms=b, sampled_max_kms=c, upper_kms=d)
+            for t, a, b, c, d in zip(triples, low, sampled_low, sampled_high, high)]

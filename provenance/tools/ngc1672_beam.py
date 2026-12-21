@@ -115,4 +115,8 @@ if "--fit" in sys.argv[4:]:
             qumond_folded_kms=same_q.tolist(), nominal_nfw_minus_qumond_kms=nominal_delta.tolist(),
             nominal_max_kms=float(np.max(np.abs(nominal_delta))), lower_kms=lower, upper_kms=upper,
             profiled_m200_msun=m, profiled_c200=c, profiled_nfw_minus_qumond_kms=residual.tolist())
+        if "--shape-range" in sys.argv[4:]:
+            from ngc1672_beam_shape import halo_ranges
+            out["matched_source_positive_hi"][name]["shape_range"] = halo_ranges(
+                bar["newton_ms2"], r, response, same_q, limits)
 print(json.dumps(out,indent=2,allow_nan=False))
