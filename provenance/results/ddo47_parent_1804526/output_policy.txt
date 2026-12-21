@@ -1,0 +1,2 @@
+Photometric candidate screen. No measured speed values, dumps, or backups.
+free_bytes=62788261117952

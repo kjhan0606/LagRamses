@@ -1,0 +1,4 @@
+distance_mpc,ml,group_id,group_mass_msun,target_mass_msun,group_log_offset_dex,mass_in_range,eligible,rank,shortlist
+5.2,0.5,1059,61715707630.01082,31864132968.77424,0.2870936072485303,False,False,,False
+5.2,1.0,1059,61715707630.01082,42765001846.9712,0.15930721783919255,False,False,,False
+5.2,2.0,1059,61715707630.01082,57496477304.18352,0.030754475823037263,True,True,12,True
