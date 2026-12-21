@@ -1,0 +1,14 @@
+{
+  "sample": "control_z84",
+  "cells": 33,
+  "redshift": 84.47097823579236,
+  "initial_mean_gap": 0.020405966886234046,
+  "final_mean_gap": 0.026003769012426212,
+  "initial_rms_centered": 0.040168822424237784,
+  "final_rms_centered": 0.04878357418851819,
+  "change_rms_centered": 0.00893078346949299,
+  "twice_covariance": 0.000686543922277741,
+  "fitted_initial_amplitude": 1.2127453765397151,
+  "residual_rms": 0.0025941030725385172,
+  "residual_variance_fraction": 0.002827660229753436
+}
