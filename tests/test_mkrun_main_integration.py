@@ -15,6 +15,23 @@ class MainMergeTest(unittest.TestCase):
         return subprocess.run([sys.executable, str(ROOT / 'mkrun.py'), *args],
                               cwd=ROOT, text=True, capture_output=True, check=True)
 
+    def test_adaptive_balance_explicit_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for order in ('hilbert', 'ksection'):
+                out = Path(tmp) / order
+                self.run_generator('--mode', 'text', '--outdir', str(out),
+                                   '--name', order, '--ic', 'none',
+                                   '--adaptive-balance', order)
+                vals, _ = rng.parse_namelist((out / (order + '.nml')).read_text())
+                self.assertEqual(vals['ordering'].strip("'\""), order)
+                self.assertEqual(vals['memory_balance'].lower(), '.false.')
+                self.assertEqual(vals['cost_weighting'].lower(), '.true.')
+                self.assertEqual(int(vals['nremap']), 0)
+                self.assertEqual(int(vals['lb_timing_interval']), 1)
+                self.assertAlmostEqual(float(vals['time_balance_alpha']), 0.3)
+                self.assertAlmostEqual(float(vals['lb_timing_ema_alpha']), 0.25)
+                self.assertAlmostEqual(float(vals['remap_thresh']), 0.05)
+
     def test_template_preserves_schedule_and_explicit_override(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)

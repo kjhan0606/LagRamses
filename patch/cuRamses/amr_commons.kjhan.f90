@@ -183,7 +183,12 @@ module amr_commons
   integer(kind=8),dimension(1:MAXLEVEL) :: level_ncells_loc = 0_8
   real(dp),dimension(1:MAXLEVEL) :: level_cell_time_ema = 0d0
   real(dp),dimension(1:MAXLEVEL) :: level_mesh_scale_ema = 1d0
-  real(dp),dimension(1:MAXLEVEL) :: level_rank_scale_ema = 1d0
+  ! A sample is a rank x level observation. Its EMA follows the AMR oct
+  ! (one scalar per grid), including on ranks receiving someone else's grids.
+  real(dp),allocatable :: lb_grid_ratio(:)
+  real(dp),dimension(1:MAXLEVEL) :: lb_work_loc=0d0
+  integer,bind(C,name='lb_clock_on'),volatile :: lb_clock_on=0
+  real(kind=8),bind(C,name='lb_mpi_seconds'),volatile :: lb_mpi_seconds=0d0
   real(dp)::lb_step_time_ema=0d0
   real(dp)::lb_remap_time_ema=0d0
   real(dp)::lb_imbalance_ema=0d0
@@ -195,5 +200,65 @@ module amr_commons
   real(dp)::units_density=1.0  ! [g/cm^3]
   real(dp)::units_time=1.0     ! [seconds]
   real(dp)::units_length=1.0   ! [cm]
+
+contains
+
+  logical function lb_spatial_enabled()
+    lb_spatial_enabled=.not.memory_balance.and.time_balance_alpha>0d0.and. &
+         lb_timing_interval>0.and.(ordering=='hilbert'.or.ordering=='ksection')
+  end function
+
+  ! Only call at a serial safe point. New slots have the neutral prior.
+  subroutine lb_reserve_grids(capacity)
+    integer,intent(in)::capacity
+    real(dp),allocatable::tmp(:)
+    if(allocated(lb_grid_ratio))then
+       if(size(lb_grid_ratio)>=capacity)return
+    endif
+    allocate(tmp(capacity))
+    tmp=1d0
+    if(allocated(lb_grid_ratio))tmp(1:size(lb_grid_ratio))=lb_grid_ratio
+    call move_alloc(tmp,lb_grid_ratio)
+  end subroutine
+
+  subroutine lb_observe_grids(lev,ratio,alpha)
+    integer,intent(in)::lev
+    real(dp),intent(in)::ratio,alpha
+    integer::g,j
+    real(dp)::target
+    ! Samples estimate a relative cost, not an absolute multiplier to
+    ! compound at every update. Keep updates bounded even for tiny ranks.
+    target=max(0.5d0,min(2d0,ratio))
+    g=headl(myid,lev)
+    do j=1,numbl(myid,lev)
+       lb_grid_ratio(g)=lb_grid_ratio(g)+alpha*(target-lb_grid_ratio(g))
+       g=next(g)
+    enddo
+  end subroutine
+
+  ! The integer cut algorithms would erase small timing corrections if
+  ! each leaf rounded independently. Carry the residual in child order
+  ! within this oct only, independent of OpenMP scheduling and rank ID.
+  integer(kind=8) function lb_leaf_cost(g,lev,npart,npair,niter,residual) result(cost)
+    integer,intent(in)::g,lev,npart,npair
+    integer(kind=8),intent(in)::niter
+    real(dp),intent(inout)::residual
+    real(dp)::factor,mesh,estimate
+    cost=domain_leaf_cost(npart,npair,niter,level_mesh_scale_ema(lev))
+    if(.not.allocated(lb_grid_ratio).or.memory_balance.or.time_balance_alpha<=0d0)return
+    if(cost==huge(cost))return
+    factor=1d0+min(time_balance_alpha,1d0)*(lb_grid_ratio(g)-1d0)
+    ! Undo the integer mesh ceiling before blending the measured work.
+    mesh=dble(max(0,work_weight_grid))*level_mesh_scale_ema(lev)/dble(twotondim)
+    estimate=dble(cost)+(mesh-dble(ceiling(mesh,kind=8)))* &
+         merge(dble(max(1_8,niter)),1d0,cost_weighting)
+    estimate=max(1d0,estimate*factor)+residual
+    if(estimate>=dble(huge(cost)))then
+       cost=huge(cost)
+    else
+       cost=max(1_8,nint(estimate,kind=8))
+       residual=estimate-dble(cost)
+    endif
+  end function
 
 end module amr_commons

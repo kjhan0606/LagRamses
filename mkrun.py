@@ -1519,6 +1519,7 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
     ui = ui or ConsoleUI()
     simple_options = dict(DEFAULT_SIMPLE_OPTIONS if simple_options is None else simple_options)
     forced_mode = simple_options.pop('run_mode', None)
+    adaptive_balance = simple_options.pop('adaptive_balance', None)
     explicit_mode = forced_mode
     if simple_options.get('dmo') and simple_options.get('hydro_entropy_limit'):
         raise ValueError('--hydro-entropy-limit requires a hydro run.')
@@ -1564,6 +1565,8 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
     else:
         mode = ask_choice('\n=== Run mode ===', run_modes, 'dmo')
     if mode in ('comparison', 'comparison_parallel', 'comparison_ccsn'):
+        if adaptive_balance:
+            raise ValueError('--adaptive-balance applies to the DMO and hydro setup modes.')
         if any(simple_options.get(key) for key in
                ('no_dust', 'no_ray', 'no_uvb', 'no_agn', 'nspecies', 'grackle_data_file', 'hydro_entropy_limit')):
             raise ValueError('Simple physics switches apply to cosmological DMO/hydro runs, not fixed comparison profiles.')
@@ -1777,6 +1780,8 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
     values.setdefault('use_fftw', True)
     values.setdefault('nrestart', 0)
     values.setdefault('nremap', 10)
+    if adaptive_balance:
+        values = rng.apply_adaptive_balance(values, adaptive_balance)
     values.setdefault('ncontrol', 1)
     values['noutput'] = len(aout)
     values['aout'] = ','.join('{:.6f}'.format(a) for a in aout)
@@ -1858,6 +1863,8 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
 
     nml_path = os.path.join(outdir, '{}.nml'.format(name))
     quick = []
+    if adaptive_balance:
+        quick.append('--adaptive-balance ' + adaptive_balance)
     if explicit_mode == 'dmo':
         quick.append('--dmo')
     elif explicit_mode == 'hydro':
@@ -2207,6 +2214,8 @@ def main(argv=None):
                         help='Disable the whole sink module, including non-AGN sinks, accretion, jets and sink IR feedback')
     parser.add_argument('--nspecies', choices=('basic',),
                         help='Select the basic nine-species Grackle non-equilibrium network')
+    parser.add_argument('--adaptive-balance', choices=('hilbert', 'ksection'),
+                        help='Sample rank/level work each step and rebalance when worthwhile')
     parser.add_argument('--hydro-entropy-limit', action='store_true',
                         help='Use conservative entropy limiting with CPU gas hydro')
     parser.add_argument('--grackle-data-file',
@@ -2227,6 +2236,7 @@ def main(argv=None):
         'run_mode': 'dmo' if args.dmo else ('hydro' if args.hydro else None),
         'dmo': args.dmo,
         'hydro_entropy_limit': args.hydro_entropy_limit,
+        'adaptive_balance': args.adaptive_balance,
         'no_dust': args.no_dust,
         'no_ray': args.no_ray,
         'no_uvb': args.no_uvb,

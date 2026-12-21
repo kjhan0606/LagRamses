@@ -271,7 +271,8 @@ module pm_commons
   subroutine grow_grid_capacity(new_ngridmax)
     use amr_commons, only: myid, ncoarse, ngridmax, twotondim, amr_block_size, &
          xg, nbor, father, next, prev, son, flag1, flag2, cpu_map, cpu_map2, &
-         varcpu_grid_file_idx, hilbert_key, headf, tailf, numbf, used_mem
+         varcpu_grid_file_idx, hilbert_key, headf, tailf, numbf, used_mem, &
+         lb_grid_ratio, lb_reserve_grids
     use hydro_commons, only: uold, unew, divu, enew
     use poisson_commons, only: lookup_mg, rho, rho_star, phi, phi_old, f, &
          scalar_gr, scalar_gr_old, psi_re, psi_im, rho_top
@@ -317,6 +318,7 @@ module pm_commons
     nnew=target_ngridmax-old_ngridmax
 
     ! Grid-indexed AMR arrays.
+    if(allocated(lb_grid_ratio))call lb_reserve_grids(target_ngridmax)
     if(allocated(xg))then
        allocate(new_xg(target_ngridmax,size(xg,2)))
        new_xg=0.0d0

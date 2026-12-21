@@ -480,6 +480,15 @@ else
 endif
 # All objects
 AMRLIB = $(AMROBJ) $(HYDROOBJ) $(PMOBJ) $(POISSONOBJ) $(SIDM_OBJ) $(ADM_OBJ) $(PBH_OBJ) $(FDM_OBJ)
+# Only wrap application mpif.h symbols in full RAMSES links. Standalone
+# module tests and MPI calls internal to other libraries are unaffected.
+LB_MPI_CALLS = barrier wait waitall bcast send recv allreduce reduce allgather allgatherv gather scatter alltoall alltoallv
+LB_MPI_FLAGS = $(foreach op,$(LB_MPI_CALLS),-Wl,--wrap=mpi_$(op)_)
+AMRLIB += lb_mpi_clock.o
+LIBS += $(if $(filter lb_mpi_clock.o,$^),$(LB_MPI_FLAGS))
+lb_mpi_clock.o: $(PATCH)/lb_mpi_clock.c
+	$(CC) -O2 -c $< -o $@
+load_balance.kjhan.o: dynamic_exchange.o
 # ATON objects
 ATON_MODOBJ = rad_step.o
 ATON_OBJ = observe.o init_radiation.o rad_init.o rad_boundary.o rad_stars.o rad_backup.o ../aton/atonlib/libaton.a

@@ -205,6 +205,7 @@ subroutine make_grid_coarse(ind_cell,ibound,boundary_region)
   ! Get one new grid from free memory
   igrid=headf
   ind_grid_son=igrid
+  if(allocated(lb_grid_ratio))lb_grid_ratio(igrid)=1d0
   headf=next(headf)
   numbf=numbf-1
   used_mem=ngridmax-numbf
@@ -763,6 +764,14 @@ subroutine make_grid_fine(ind_grid,ind_cell,ind,ilevel,nn,ibound,boundary_region
         xg(ind_grid_son(i),idim)=xg(ind_grid(i),idim)+xc(idim)
      end do
   end do
+
+  ! A reused free slot may belong to an unrelated region. Children
+  ! start at the parent estimate, then acquire their own level samples.
+  if(allocated(lb_grid_ratio))then
+     do i=1,nn
+        lb_grid_ratio(ind_grid_son(i))=lb_grid_ratio(ind_grid(i))
+     enddo
+  endif
 
   ! Insert new grids into Morton hash table
   if(allocated(mort_table))then

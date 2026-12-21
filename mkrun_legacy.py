@@ -463,6 +463,8 @@ def build_argparser():
     ap.add_argument('--slope-type', type=int, default=None)
     ap.add_argument('--riemann', default=None)
     ap.add_argument('--scheme', default=None)
+    ap.add_argument('--adaptive-balance', choices=('hilbert', 'ksection'),
+                    help='Adapt domain costs using the previous coarse step')
     ap.add_argument('--advanced', action='store_true',
                      help='ui mode only: open the full parameter editor before writing')
     ap.add_argument('--set', action='append', default=[], metavar='NAME=VALUE',
@@ -638,6 +640,8 @@ def main(argv=None):
     values.setdefault('use_fftw', True)
     values.setdefault('nrestart', 0)
     values.setdefault('nremap', 10)
+    if args.adaptive_balance:
+        values = rng.apply_adaptive_balance(values, args.adaptive_balance)
     values.setdefault('ncontrol', 1)
     if not preserve_schedule:
         values['noutput'] = len(aout)

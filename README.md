@@ -130,6 +130,38 @@ The quick switches override conflicting values
 from the advanced editor and are recorded in the generated namelist comment.
 `mkrun.py` continues to ask for cosmology, resolution, IC and output choices.
 
+### Adaptive MPI domain decomposition
+
+Use `python3 mkrun.py --adaptive-balance hilbert` or
+`python3 mkrun.py --adaptive-balance ksection` with a DMO or hydro setup.
+The same switch works with `--mode text`. It preserves your physics options.
+For an existing namelist, the equivalent entries in `&RUN_PARAMS` are
+
+```fortran
+ordering='hilbert'  ! or 'ksection'
+memory_balance=.false., cost_weighting=.true., nremap=0
+time_balance_alpha=0.3, lb_timing_interval=1, lb_timing_ema_alpha=0.25
+remap_thresh=0.05
+```
+
+Each coarse step measures elapsed work by MPI rank and AMR level, including
+radiation, chemistry and hydro. The sample excludes child-level time, the
+output block and the blocking application MPI calls wrapped by the build.
+It estimates a common cost per unit of work for the rank's region at that
+level. It does not time individual cells. Grid history follows ownership
+changes and compaction. A restart begins with neutral spatial weights.
+
+The newest observation contributes 25% to the moving average. The spatial
+ratio is limited to 0.5–2 before blending 30% into the work model.
+The integer weights carry rounding residuals between leaves of the same
+AMR grid. Automatic remapping checks the imbalance, the minimum interval
+(8 coarse steps by default), estimated savings and grid capacity.
+Sampling every step does not require moving grids every step.
+Compare total elapsed time including migration
+on the intended workload. To use analytic work weights alone, set
+`time_balance_alpha=0`. The default memory-based mode remains available
+with `memory_balance=.true.`.
+
 ### Conservative gas entropy limiter
 
 For periodic 3-D gas runs, `hydro_entropy_limit=.true.` in

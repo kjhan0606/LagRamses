@@ -60,6 +60,9 @@ recursive subroutine amr_step(ilevel,icount)
   character(len=64)::agn_entry_stage
   logical::agn_trace_negative_sync,agn_trace_level_entry
   integer(kind=8)::nleaf_lb
+  integer::lb_np(twotondim),lb_dm(twotondim)
+  logical::spatial_sample
+  real(kind=8)::lb_work_start,lb_child_start,lb_child_time,lb_io_start,lb_io_time
   logical::ok_defrag,output_now_all,lb_timing_sample
   logical::trace_agn_restart
   character(len=8)::agn_trace_env
@@ -347,9 +350,19 @@ recursive subroutine amr_step(ilevel,icount)
   lb_timing_sample=(.not.memory_balance).and.lb_timing_interval>0
   if(lb_timing_sample) lb_timing_sample= &
        mod(nstep_coarse,lb_timing_interval)==0
+  spatial_sample=lb_timing_sample.and.lb_spatial_enabled()
+  if(spatial_sample)then
+     if(ilevel==levelmin)then
+        call lb_reserve_grids(ngridmax)
+        lb_mpi_seconds=0d0
+        lb_clock_on=1
+     endif
+     lb_child_time=0d0
+     lb_work_start=omp_get_wtime()-lb_mpi_seconds
+  endif
   if(lb_timing_sample)then
      t_lb_level_start=omp_get_wtime()
-     call cpu_time(t_lb_cpu_level_start)
+     if(.not.spatial_sample)call cpu_time(t_lb_cpu_level_start)
   endif
   t_lb_cpu_child_time=0d0
 
@@ -366,10 +379,8 @@ recursive subroutine amr_step(ilevel,icount)
   !------------------------
   ! Output results to files
   !------------------------
-   if(ilevel==levelmin) then
-   endif
-
-
+  lb_io_time=0d0
+  if(spatial_sample)lb_io_start=omp_get_wtime()-lb_mpi_seconds
   if(ilevel==levelmin)then
      ! check if any of the processes received a signal for output
      call MPI_BARRIER(MPI_COMM_WORLD,mpi_err)
@@ -427,6 +438,7 @@ recursive subroutine amr_step(ilevel,icount)
   end if
 
   !-----------------------------------------------------------
+  if(spatial_sample)lb_io_time=omp_get_wtime()-lb_mpi_seconds-lb_io_start
   ! Put here all stuffs that are done only at coarse time step
   !-----------------------------------------------------------
   if(ilevel==levelmin)then
@@ -954,7 +966,11 @@ recursive subroutine amr_step(ilevel,icount)
   if(snrt_transport_selected())call snrt_state_sync_level(ilevel,snrt_sync_leaves,snrt_sync_new)
 #endif
   if(lb_timing_sample)then
-     call cpu_time(t_lb_cpu_child_start)
+     if(spatial_sample)then
+        lb_child_start=omp_get_wtime()-lb_mpi_seconds
+     else
+        call cpu_time(t_lb_cpu_child_start)
+     endif
   endif
   if(ilevel<nlevelmax)then
      if(numbtot(1,ilevel+1)>0)then
@@ -986,8 +1002,12 @@ recursive subroutine amr_step(ilevel,icount)
      call update_time(ilevel)
   end if
   if(lb_timing_sample)then
-     call cpu_time(t_lb_cpu_level_end)
-     t_lb_cpu_child_time=t_lb_cpu_level_end-t_lb_cpu_child_start
+     if(spatial_sample)then
+        lb_child_time=omp_get_wtime()-lb_mpi_seconds-lb_child_start
+     else
+        call cpu_time(t_lb_cpu_level_end)
+        t_lb_cpu_child_time=t_lb_cpu_level_end-t_lb_cpu_child_start
+     endif
   endif
 
   ! Thermal feedback from stars (also call if no feedback, for bookkeeping)
@@ -1266,22 +1286,38 @@ recursive subroutine amr_step(ilevel,icount)
   ! Count actual leaf cells, not all children of every AMR grid.
   if(lb_timing_sample)then
      t_lb_level_end=omp_get_wtime()
-     call cpu_time(t_lb_cpu_level_end)
-     level_time_loc(ilevel)=level_time_loc(ilevel)+ &
-          max(0d0,t_lb_cpu_level_end-t_lb_cpu_level_start- &
-          t_lb_cpu_child_time)
+     if(spatial_sample)then
+        ! Exclude the same (non-MPI) child interval we added to the parent.
+        ! Communication overlapped by useful work is never subtracted twice.
+        level_time_loc(ilevel)=level_time_loc(ilevel)+ &
+             max(0d0,t_lb_level_end-lb_mpi_seconds-lb_work_start-lb_child_time-lb_io_time)
+        if(ilevel==levelmin)lb_clock_on=0
+     else
+        call cpu_time(t_lb_cpu_level_end)
+        level_time_loc(ilevel)=level_time_loc(ilevel)+ &
+             max(0d0,t_lb_cpu_level_end-t_lb_cpu_level_start-t_lb_cpu_child_time)
+     endif
      nleaf_lb=0_8
      igrid_lb=headl(myid,ilevel)
      do jgrid=1,numbl(myid,ilevel)
+        if(spatial_sample)then
+           lb_np=0; lb_dm=0
+           if(pic)call count_particles_by_leaf(igrid_lb,lb_np,lb_dm,sidm)
+        endif
         do ind_lb=1,twotondim
-           if(cpu_map(ICELL_OF(igrid_lb,ind_lb))==myid.and. &
-                son(ICELL_OF(igrid_lb,ind_lb))==0)nleaf_lb=nleaf_lb+1_8
+           if(cpu_map(ICELL_OF(igrid_lb,ind_lb))/=myid.or. &
+                son(ICELL_OF(igrid_lb,ind_lb))/=0)cycle
+           nleaf_lb=nleaf_lb+1_8
+           ! Each actual substep contributes one observation. Multiplying
+           ! again by niter here would penalize deeply refined regions twice.
+           if(spatial_sample)lb_work_loc(ilevel)=lb_work_loc(ilevel)+ &
+                dble(domain_leaf_cost(lb_np(ind_lb),domain_sidm_pair_count(lb_dm(ind_lb)),1_8,1d0))
         end do
         igrid_lb=next(igrid_lb)
      end do
      level_ncells_loc(ilevel)=level_ncells_loc(ilevel)+nleaf_lb
      if(ilevel==levelmin)call update_work_timing_ema( &
-          max(0d0,t_lb_level_end-t_lb_level_start))
+          max(0d0,t_lb_level_end-t_lb_level_start-lb_io_time))
   end if
 
   !----------------------------
@@ -1528,10 +1564,9 @@ end subroutine rt_step
 !###########################################################
 !###########################################################
 subroutine update_work_timing_ema(local_wall_time)
-  ! Build the level cost model from process CPU time rather than elapsed wall
-  ! time.  Process CPU time excludes ranks sleeping in MPI and counts work by
-  ! all OpenMP threads, so a lightly loaded rank waiting in a collective is not
-  ! misclassified as an intrinsically slow rank.
+  ! Standard work mode samples process CPU time. Spatial timing uses
+  ! exclusive elapsed work, including GPU completion but excluding MPI
+  ! blocking calls, so that a waiting rank does not acquire extra weight.
   use amr_commons
   use omp_lib, only: omp_get_max_threads
   implicit none
@@ -1545,7 +1580,9 @@ subroutine update_work_timing_ema(local_wall_time)
   real(dp)::local_step_cpu,global_cpu_sum,global_cpu_max,global_cpu_min
   real(dp)::global_wall_sum,global_wall_max,cpu_mean,compute_imbalance
   real(dp)::omp_active,nrank,denom,cpc_average,cpc_slope,cpc_sample
-  real(dp),dimension(1:MAXLEVEL,1:4)::stats_loc,stats_glob
+  real(dp),dimension(1:MAXLEVEL,1:5)::stats_loc,stats_glob
+  real(dp)::unit_cost
+  logical::spatial
   integer(kind=8),dimension(1:3)::fdm_work_loc,fdm_work_min,fdm_work_max
 
   alpha=max(0d0,min(1d0,lb_timing_ema_alpha))
@@ -1553,14 +1590,20 @@ subroutine update_work_timing_ema(local_wall_time)
   stats_loc=0d0
   stats_loc(:,1)=dble(level_ncells_loc)
   stats_loc(:,2)=level_time_loc
+  spatial=lb_spatial_enabled()
+  if(spatial)then
+     stats_loc(:,5)=lb_work_loc
+     ! There is no local leaf to which a fixed overhead could be charged.
+     where(lb_work_loc<=0d0)stats_loc(:,2)=0d0
+  endif
   stats_loc(:,3)=stats_loc(:,1)*stats_loc(:,1)
   stats_loc(:,4)=stats_loc(:,1)*stats_loc(:,2)
-  local_step_cpu=sum(level_time_loc(levelmin:nlevelmax))
+  local_step_cpu=sum(stats_loc(levelmin:nlevelmax,2))
   fdm_work_loc(1)=sum(lb_cn_matvec_loc(levelmin:nlevelmax))
   fdm_work_loc(2)=sum(lb_cn_iter_loc(levelmin:nlevelmax))
   fdm_work_loc(3)=sum(lb_hjm_subcycle_loc(levelmin:nlevelmax))
 #ifndef WITHOUTMPI
-  call MPI_ALLREDUCE(stats_loc,stats_glob,4*MAXLEVEL, &
+  call MPI_ALLREDUCE(stats_loc,stats_glob,size(stats_loc), &
        MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(local_step_cpu,global_cpu_sum,1, &
        MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
@@ -1587,9 +1630,8 @@ subroutine update_work_timing_ema(local_wall_time)
   fdm_work_max=fdm_work_loc
 #endif
 
-  ! Fit T_cpu(level)=intercept+slope*N_leaf across ranks.  The intercept
-  ! removes rank-independent setup/collective CPU overhead.  If the leaf-count
-  ! variance is too small for a stable slope, use the global CPU/leaf average.
+  ! Fit time = intercept + slope*N_leaf per level. Fall back to
+  ! mean time per leaf if the ranks have too little leaf-count variance.
   do ilevel=levelmin,nlevelmax
      if(stats_glob(ilevel,1)>0d0.and.stats_glob(ilevel,2)>0d0)then
         cpc_average=stats_glob(ilevel,2)/stats_glob(ilevel,1)
@@ -1609,9 +1651,16 @@ subroutine update_work_timing_ema(local_wall_time)
         end if
      end if
   end do
-  ! The old rank multiplier was derived from wall-time/leaf and could amplify
-  ! collective wait imbalance.  Keep it neutral for all decomposition backends.
-  level_rank_scale_ema=1d0
+  ! Normalize to this level's global seconds per unit of *prior* work.
+  ! Unlike a rank EMA, these observations are blended into the spatial
+  ! history that arrived with each grid. Empty ranks still join reductions.
+  if(spatial)then
+     do ilevel=levelmin,nlevelmax
+        if(lb_work_loc(ilevel)<=0d0.or.stats_glob(ilevel,2)<=0d0)cycle
+        unit_cost=stats_glob(ilevel,2)/stats_glob(ilevel,5)
+        call lb_observe_grids(ilevel,(level_time_loc(ilevel)/lb_work_loc(ilevel))/unit_cost,alpha)
+     enddo
+  endif
 
   iref=0
   do ilevel=levelmin,nlevelmax
@@ -1645,7 +1694,7 @@ subroutine update_work_timing_ema(local_wall_time)
      end if
   endif
 
-  ! Remap economics needs elapsed time, whereas the cost model needs CPU work.
+  ! Remap economics uses the slowest elapsed step, including communication.
   if(global_wall_max>0d0)then
      if(lb_step_time_ema<=0d0)then
         lb_step_time_ema=global_wall_max
@@ -1656,19 +1705,25 @@ subroutine update_work_timing_ema(local_wall_time)
   end if
 
   if(myid==1.and.iref>0)then
-     nthreads=max(1,omp_get_max_threads())
-     omp_active=0d0
-     if(global_wall_sum>0d0)omp_active=max(0d0,min(1d0, &
-          global_cpu_sum/(dble(nthreads)*global_wall_sum)))
-     scale_min=minval(level_mesh_scale_ema(levelmin:nlevelmax))
-     scale_max=maxval(level_mesh_scale_ema(levelmin:nlevelmax))
-     write(*,'(A,I8,A,F8.2,A,F6.2,A,F6.2,A,2F7.3)') &
-          ' LB process timing step=',nstep_coarse,' wall-max=', &
-          global_wall_max,' s, compute-balance=', &
-          100d0/(1d0+compute_imbalance),'%, OMP-active=', &
-          100d0*omp_active,'%, level-scale=',scale_min,scale_max
-     write(*,'(A,3F10.3,A)') ' LB rank process-CPU min/mean/max=', &
-          global_cpu_min,cpu_mean,global_cpu_max,' s'
+     if(spatial)then
+        write(*,'(A,I0,A,3ES12.4,A,ES12.4)') &
+             ' LB spatial step=',nstep_coarse,' work min/mean/max=', &
+             global_cpu_min,cpu_mean,global_cpu_max,' wall-max=',global_wall_max
+     else
+        nthreads=max(1,omp_get_max_threads())
+        omp_active=0d0
+        if(global_wall_sum>0d0)omp_active=max(0d0,min(1d0, &
+             global_cpu_sum/(dble(nthreads)*global_wall_sum)))
+        scale_min=minval(level_mesh_scale_ema(levelmin:nlevelmax))
+        scale_max=maxval(level_mesh_scale_ema(levelmin:nlevelmax))
+        write(*,'(A,I8,A,F8.2,A,F6.2,A,F6.2,A,2F7.3)') &
+             ' LB process timing step=',nstep_coarse,' wall-max=', &
+             global_wall_max,' s, compute-balance=', &
+             100d0/(1d0+compute_imbalance),'%, OMP-active=', &
+             100d0*omp_active,'%, level-scale=',scale_min,scale_max
+        write(*,'(A,3F10.3,A)') ' LB rank process-CPU min/mean/max=', &
+             global_cpu_min,cpu_mean,global_cpu_max,' s'
+     endif
      if(maxval(fdm_work_max)>0_8)write(*,'(A,I0,A,I0,A,I0,A,I0,A,I0,A,I0)') &
           ' LB FDM work ranges: CN-matvec=',fdm_work_min(1),'..', &
           fdm_work_max(1),', CN-iter=',fdm_work_min(2),'..', &
@@ -1677,6 +1732,7 @@ subroutine update_work_timing_ema(local_wall_time)
 
   level_time_loc=0d0
   level_ncells_loc=0_8
+  lb_work_loc=0d0
   lb_cn_matvec_loc=0_8
   lb_cn_iter_loc=0_8
   lb_hjm_subcycle_loc=0_8
@@ -1688,7 +1744,7 @@ subroutine check_load_imbalance(did_remap)
   ! max/avg - 1 > remap_thresh.
   ! Called every coarse step when nremap==0 and remap_thresh>0.
   !
-  ! The trigger and both decomposition algorithms use domain_leaf_cost, so
+  ! The proxy and both decomposition algorithms use lb_leaf_cost, so
   ! remapping is judged with the same cost that the new domain cut balances.
   use amr_commons
   use pm_commons, only: count_particles_by_leaf
@@ -1701,7 +1757,7 @@ subroutine check_load_imbalance(did_remap)
 
   real(dp)::my_cost,max_cost,sum_cost,imbalance,effective_imbalance
   real(dp)::predicted_saving,required_saving
-  real(dp)::alpha
+  real(dp)::alpha,cost_residual
   integer::ilevel,info,jgrid,igrid,ind,npair_cell,steps_since
   integer,dimension(1:twotondim)::npart_leaf,ndm_leaf
   integer(kind=8)::my_cost_i8
@@ -1745,14 +1801,14 @@ subroutine check_load_imbalance(did_remap)
      do jgrid=1,numbl(myid,ilevel)
         npart_leaf=0
         ndm_leaf=0
+        cost_residual=0d0
         if(pic)call count_particles_by_leaf(igrid,npart_leaf,ndm_leaf)
         do ind=1,twotondim
            if(cpu_map(ICELL_OF(igrid,ind))/=myid.or. &
                 son(ICELL_OF(igrid,ind))/=0)cycle
            npair_cell=domain_sidm_pair_count(ndm_leaf(ind))
-           cell_cost_i8=domain_leaf_cost(npart_leaf(ind),npair_cell, &
-                niter_cost(max(levelmin,ilevel)), &
-                level_mesh_scale_ema(max(levelmin,ilevel)))
+           cell_cost_i8=lb_leaf_cost(igrid,max(levelmin,ilevel),npart_leaf(ind),npair_cell, &
+                niter_cost(max(levelmin,ilevel)),cost_residual)
            my_cost_i8=my_cost_i8+cell_cost_i8
         end do
         igrid=next(igrid)
@@ -1776,7 +1832,7 @@ subroutine check_load_imbalance(did_remap)
      imbalance=0d0
   end if
 
-  ! Timed mode uses the process-CPU imbalance measured by
+  ! Timed mode uses the observed work imbalance measured by
   ! update_work_timing_ema.  Replacing it here with the model imbalance would
   ! make the adaptive trigger circular: the same proxy would choose the cut
   ! and then declare that cut balanced.  Analytic work and memory modes retain
@@ -1785,7 +1841,7 @@ subroutine check_load_imbalance(did_remap)
      if(lb_imbalance_ema_valid)then
         effective_imbalance=lb_imbalance_ema
      else
-        ! No process-CPU sample exists yet (notably just after a remap).
+        ! No timing sample exists yet (notably just after a remap).
         ! Use the current proxy once, but do not seed the measured EMA with it.
         effective_imbalance=imbalance
      endif

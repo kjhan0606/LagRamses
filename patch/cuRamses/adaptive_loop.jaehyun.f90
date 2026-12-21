@@ -533,7 +533,8 @@ subroutine check_jobcontrol
     level_ncells_loc=0_8
     level_cell_time_ema=0d0
     level_mesh_scale_ema=1d0
-    level_rank_scale_ema=1d0
+    lb_work_loc=0d0
+    if(allocated(lb_grid_ratio))deallocate(lb_grid_ratio)
     lb_step_time_ema=0d0
     lb_imbalance_ema=0d0
     lb_imbalance_ema_valid=.false.

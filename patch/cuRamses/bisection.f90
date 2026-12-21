@@ -471,10 +471,10 @@ contains
       integer::icell_tmp,igrid_tmp,isubcell_tmp
       integer::isink
       integer::npair_cell
+      real(dp)::cost_residual
       integer,allocatable::sink_per_grid(:),sink_coarse(:)
       integer(kind=8),dimension(1:MAXLEVEL)::niter_cost
       integer,dimension(1:twotondim)::npart_leaf,ndm_leaf
-      real(dp),dimension(0:MAXLEVEL)::rank_scale
       integer::guard_iter
       integer::nthreads,tid,slot,cell_count
       integer,allocatable::thread_count(:,:),thread_offset(:,:)
@@ -513,15 +513,6 @@ contains
             end if
             niter_cost(ilevel)=int(max(1,nsubcycle(ilevel-1)),kind=8)* &
                  niter_cost(ilevel-1)
-         end do
-      end if
-
-      rank_scale=1d0
-      if((.not.memory_balance).and.time_balance_alpha>0d0)then
-         do ilevel=levelmin,nlevelmax
-            rank_scale(ilevel)=1d0+time_balance_alpha* &
-                 (level_rank_scale_ema(ilevel)-1d0)
-            rank_scale(ilevel)=max(0.5d0,min(2d0,rank_scale(ilevel)))
          end do
       end if
 
@@ -609,8 +600,6 @@ contains
             bisec_cell_level(slot)=0
             bisec_cell_cost(slot)=domain_leaf_cost(0,0,1_8, &
                  level_mesh_scale_ema(levelmin))
-            bisec_cell_cost(slot)=max(1_8,nint( &
-                 dble(bisec_cell_cost(slot))*rank_scale(levelmin),kind=8))
          end if
       end do
       !$OMP END DO
@@ -620,12 +609,13 @@ contains
          ncache=active(ilevel)%ngrid
          !$OMP PARALLEL DEFAULT(SHARED) NUM_THREADS(nthreads) &
          !$OMP PRIVATE(tid,slot,igrid,igrid_tmp,ind,icell_tmp, &
-         !$OMP         npart_leaf,ndm_leaf,npair_cell)
+         !$OMP         npart_leaf,ndm_leaf,npair_cell,cost_residual)
          tid=omp_get_thread_num()
          slot=thread_offset(tid,ilevel)
          !$OMP DO SCHEDULE(STATIC)
          do igrid=1,ncache
             igrid_tmp=active(ilevel)%igrid(igrid)
+            cost_residual=0d0
             npart_leaf=0
             ndm_leaf=0
             if(pic) call count_particles_by_leaf(igrid_tmp,npart_leaf,ndm_leaf)
@@ -637,11 +627,8 @@ contains
                   flag1(slot)=icell_tmp
                   bisec_ind_cell(slot)=icell_tmp
                   npair_cell=domain_sidm_pair_count(ndm_leaf(ind))
-                  bisec_cell_cost(slot)=domain_leaf_cost( &
-                       npart_leaf(ind),npair_cell,niter_cost(ilevel), &
-                       level_mesh_scale_ema(ilevel))
-                  bisec_cell_cost(slot)=max(1_8,nint( &
-                       dble(bisec_cell_cost(slot))*rank_scale(ilevel),kind=8))
+                  bisec_cell_cost(slot)=lb_leaf_cost(igrid_tmp,ilevel, &
+                       npart_leaf(ind),npair_cell,niter_cost(ilevel),cost_residual)
                end if
             end do
          end do

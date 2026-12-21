@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bounded setup-only tests: python3 -B -m unittest discover -s patch/cuRamses/aux -p test_ramses_run_gui.py -v."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -45,7 +46,8 @@ def comparison_workspace():
         root = Path(directory)
         config = root / 'simulation/snrt/config'
         config.mkdir(parents=True)
-        for name in ('kl16_lc18_snia_agn_dl01_dust_smoke.nml',
+        for name in ('snrt_group_profiles_v1.json', 'p0_photon_group_edges_ev.txt',
+                     'kl16_lc18_snia_agn_dl01_dust_smoke.nml',
                      'kl16_lc18_snia_agn_dust_smoke.ic_sink',
                      'snrt_agn_driver_faithful_smoke_yields.dat',
                      'snrt_group_contract_reference_control_v1.nml',
@@ -101,7 +103,34 @@ def comparison_workspace():
             yield root
 
 
+def setup_chimes_groups(data):
+    """Supply the comparison wizard with a matching setup-only group manifest."""
+    profile = 'snrt_agn9_v1'
+    count, edges, edge_hash, _, _ = mkrun.snrt_group_profile_details(profile)
+    groups = []
+    for index in range(1, count+1):
+        table = data / f'group_{index:02d}.hdf5'
+        table.write_text(f'group {index} setup fixture only\n')
+        groups.append(dict(index=index, path=table.name,
+                           sha256=hashlib.sha256(table.read_bytes()).hexdigest()))
+    (data / 'manifest.json').write_text(json.dumps(dict(
+        group_set_id=profile, group_edges_sha256=edge_hash, edges_ev=edges, groups=groups)))
+
+
 class WizardTests(unittest.TestCase):
+    def test_adaptive_domain_selection(self):
+        for mode in ('dmo', 'hydro'):
+            for order in ('hilbert', 'ksection'):
+                with self.subTest(mode=mode, order=order), mock.patch.dict(
+                        mkrun.DEFAULT_SIMPLE_OPTIONS, {'adaptive_balance': order}, clear=True):
+                    _, files, _ = collect({'Run mode': mode})
+                    nml = next(text for path, text in files.items() if path.endswith('.nml'))
+                    values, _ = mkrun.rng.parse_namelist(nml)
+                    self.assertEqual(values['ordering'].strip("'"), order)
+                    self.assertEqual(values['memory_balance'].lower(), '.false.')
+                    self.assertEqual(int(values['nremap']), 0)
+                    self.assertAlmostEqual(float(values['time_balance_alpha']), 0.3)
+
     def test_grackle_cpu_hydro_gpu_poisson_contract(self):
         rng = mkrun.rng
         values = dict(cooling_method='grackle_neq', cooling=True, hydro=True,
@@ -157,8 +186,7 @@ class WizardTests(unittest.TestCase):
             data=root/'relative chimes';data.mkdir()
             (data/'main.hdf5').touch()
             (data/'PAHneu_30.dat').touch()
-            for i in range(1,10):
-                (data/f'group_{i:02d}.hdf5').touch()
+            setup_chimes_groups(data)
             settings={'Run mode':'comparison_parallel','Output directory':str(root/'fresh'),
                 'Use the fixed reference-only RT/feedback/dust comparison?':True,
                 'Evolve dust mass (condensation, cold growth, thermal sputtering)?':True,
@@ -292,8 +320,7 @@ class WizardTests(unittest.TestCase):
             (data/'main.hdf5').touch()
             (data/'PAHneu_30.dat').touch()
             (data/'PAHion_30.dat').touch()
-            for i in range(1,10):
-                (data/f'group_{i:02d}.hdf5').touch()
+            setup_chimes_groups(data)
             with mock.patch.dict(os.environ,{'SNRT_CHIMES_BINARY':str(binary),
                     'SNRT_CHIMES_MAIN_DATA':str(data/'main.hdf5'),'SNRT_CHIMES_GROUP_DIR':str(data),
                     'SNRT_DUST_PAH_BINARY':str(binary),'SNRT_DUST_PAH_CONTRACT':str(contract),
@@ -386,8 +413,8 @@ class WizardTests(unittest.TestCase):
             binary.write_text('not executable: atomization frontend test only\n')
             contract=root/'simulation/snrt/config/dust_dl01_bulk_030_scattering_exchange_reference_v4.nml'
             data=root/'atomization chimes';data.mkdir()
-            for name in ['main.hdf5','PAHneu_30.dat','PAHion_30.dat']+[
-                    f'group_{i:02d}.hdf5' for i in range(1,10)]:
+            setup_chimes_groups(data)
+            for name in ['main.hdf5','PAHneu_30.dat','PAHion_30.dat']:
                 (data/name).touch()
             settings={'Run mode':'comparison_ccsn','CCSN physical input':'agb7_pulses',
                 'Output directory':str(root/'fresh'),'Use the fixed reference-only RT/feedback/dust comparison?':True,
@@ -487,8 +514,7 @@ class WizardTests(unittest.TestCase):
             contract=root/'simulation/snrt/config/dust_dl01_bulk_030_scattering_exchange_reference_v4.nml'
             data=root/'fe-chimes';data.mkdir()
             (data/'main.hdf5').touch()
-            for i in range(1,10):
-                (data/f'group_{i:02d}.hdf5').touch()
+            setup_chimes_groups(data)
             with mock.patch.dict(os.environ,{'SNRT_CHIMES_BINARY':str(binary),
                     'SNRT_CHIMES_MAIN_DATA':str(data/'main.hdf5'),'SNRT_CHIMES_GROUP_DIR':str(data),
                     'SNRT_DUST_IRON_BINARY':str(binary),'SNRT_DUST_IRON_CONTRACT':str(contract)}):
@@ -527,8 +553,7 @@ class WizardTests(unittest.TestCase):
             contract=root/'simulation/snrt/config/dust_dl01_bulk_030_scattering_exchange_reference_v4.nml'
             data=root/'fe photon chimes';data.mkdir()
             (data/'main.hdf5').touch()
-            for i in range(1,10):
-                (data/f'group_{i:02d}.hdf5').touch()
+            setup_chimes_groups(data)
             settings={'Run mode':'comparison_ccsn','CCSN physical input':'agb7_pulses',
                 'Output directory':str(root/'fresh'),'Use the fixed reference-only RT/feedback/dust comparison?':True,
                 'Evolve dust mass (condensation, cold growth, thermal sputtering)?':True,
@@ -695,7 +720,8 @@ class WizardTests(unittest.TestCase):
     def test_chimes_cold_spectral_profile(self):
         with comparison_workspace() as root:
             data=root/'chemistry';data.mkdir()
-            for name in ['main.hdf5','atomic.h5','molecular.h5']+[f'group_{i:02d}.hdf5' for i in range(1,10)]:
+            setup_chimes_groups(data)
+            for name in ['main.hdf5','atomic.h5','molecular.h5']:
                 (data/name).write_text('setup fixture, not a physical table\n')
             model='chimes_cold_d03_maxent128_fs2010_v1'
             choices={'Run mode':'comparison_ccsn','CCSN physical input':'agb7_pulses',
@@ -843,8 +869,8 @@ class WizardTests(unittest.TestCase):
         with comparison_workspace() as root:
             data=root/'chemistry'
             data.mkdir()
-            for name in ['main.hdf5']+[f'group_{i:02d}.hdf5' for i in range(1,10)]:
-                (data/name).write_text('setup fixture, not a physical table\n')
+            setup_chimes_groups(data)
+            (data/'main.hdf5').write_text('setup fixture, not a physical table\n')
             binary=root/'.cosmic-ray.kyySgK/ramses_dust_atomic3d'
             with mock.patch.dict(os.environ,{'SNRT_CHIMES_BINARY':str(binary),
                     'SNRT_CHIMES_MAIN_DATA':str(data/'main.hdf5'),'SNRT_CHIMES_GROUP_DIR':str(data)}):
@@ -1536,6 +1562,10 @@ class WizardTests(unittest.TestCase):
                 # byte-comparison test focused on unrelated generator output.
                 for path in preview:
                     if path.endswith('.nml'):
+                        # The historical wizard omitted the explicit AGN-off default.
+                        if overrides.get('Run mode') == 'hydro':
+                            self.assertIn('\nagn=.false.\n', preview[path])
+                            preview[path] = preview[path].replace('\nagn=.false.\n', '\n', 1)
                         # Local transport is now an explicit operator choice;
                         # the pre-selector CLI baseline emitted `none` while
                         # the new wizard defaults to SNRT_S_N. Normalize only

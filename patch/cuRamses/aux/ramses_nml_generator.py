@@ -90,10 +90,18 @@ PARAMS = [
     ParamDef('nsubcycle',  'int_arr','1,1,2','RUN_PARAMS',S_TIME, 'Subcycling per level (csv)'),
 
     # Domain decomposition
-    ParamDef('nremap',     'int',  0,      'RUN_PARAMS', S_DOMAIN, 'Steps between load rebalancing'),
+    ParamDef('nremap',     'int',  5,      'RUN_PARAMS', S_DOMAIN, 'Remap interval (0 for automatic)'),
     ParamDef('ordering',   'str',  'hilbert','RUN_PARAMS',S_DOMAIN,'Domain ordering',
              choices=['hilbert','morton','ksection']),
-    ParamDef('memory_balance','bool',False,'RUN_PARAMS', S_DOMAIN, 'Memory-based load balancing'),
+    ParamDef('memory_balance','bool',True,'RUN_PARAMS', S_DOMAIN, 'Memory-based load balancing'),
+    ParamDef('time_balance_alpha','real',0.0,'RUN_PARAMS', S_DOMAIN, 'Measured work fraction (0 to 1)',
+             visible_when='memory_balance==False'),
+    ParamDef('lb_timing_interval','int',4,'RUN_PARAMS', S_DOMAIN, 'Coarse steps between work samples',
+             visible_when='memory_balance==False'),
+    ParamDef('lb_timing_ema_alpha','real',0.25,'RUN_PARAMS', S_DOMAIN, 'Weight of newest timing sample',
+             visible_when='memory_balance==False'),
+    ParamDef('remap_thresh','real',0.05,'RUN_PARAMS', S_DOMAIN, 'Automatic remap threshold when nremap=0'),
+    ParamDef('ksec_level_balance_alpha','real',0.0,'RUN_PARAMS', S_DOMAIN, 'K-section level imbalance weight'),
     ParamDef('mem_weight_grid','int',270,  'RUN_PARAMS', S_DOMAIN, 'Memory weight per grid cell (bytes)',
              visible_when='memory_balance==True'),
     ParamDef('mem_weight_part','int',12,   'RUN_PARAMS', S_DOMAIN, 'Memory weight per particle (bytes)',
@@ -103,7 +111,7 @@ PARAMS = [
     ParamDef('exchange_method','str','auto','RUN_PARAMS', S_DOMAIN,'MPI exchange method',
              choices=['auto','alltoall','ksection','p2p']),
     ParamDef('overload',   'real', 1.0,    'RUN_PARAMS', S_DOMAIN, 'Load imbalance tolerance factor'),
-    ParamDef('cost_weighting','bool',False,'RUN_PARAMS', S_DOMAIN, 'Cost-based weighting'),
+    ParamDef('cost_weighting','bool',True,'RUN_PARAMS', S_DOMAIN, 'AMR subcycle weighting'),
     ParamDef('bisec_tol',  'real', 0.05,   'RUN_PARAMS', S_DOMAIN, 'Bisection tolerance'),
 
     # GPU & FFTW
@@ -1456,6 +1464,15 @@ def _normalize_values(values):
     return OrderedDict((k.lower(), v) for k, v in values.items())
 
 
+def apply_adaptive_balance(values, ordering):
+    """Select measured spatial load balancing for the next coarse step."""
+    if ordering not in ('hilbert', 'ksection'):
+        raise ValueError('Adaptive balance requires hilbert or ksection.')
+    return dict(values, ordering=ordering, memory_balance=False, cost_weighting=True,
+                nremap=0, remap_thresh=0.05, time_balance_alpha=0.3,
+                lb_timing_interval=1, lb_timing_ema_alpha=0.25)
+
+
 def format_namelist(values, emit_defaults=False):
     """Generate complete Fortran namelist string from values dict."""
     values = _normalize_values(values)
@@ -1486,6 +1503,9 @@ def format_namelist(values, emit_defaults=False):
         # backend/interpolation choices must not depend on hidden build defaults.
         if not emit_defaults:
             explicit_run_choice = (p.name.lower() in ('radiation_transport','gpu_hydro') or
+                                   (p.name.lower() in ('ordering','memory_balance','cost_weighting','nremap',
+                                                       'lb_timing_interval','lb_timing_ema_alpha','remap_thresh')
+                                    and p.name.lower() in values and values.get('time_balance_alpha')) or
                                    (values.get('delayed_cooling',False) and
                                     p.name.lower() in ('delayed_cooling_model','t_diss')) or
                                    (p.name.lower() in ('interpol_var','interpol_type') and

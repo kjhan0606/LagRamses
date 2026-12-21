@@ -266,6 +266,9 @@ recursive subroutine load_balance
   !--------------------------------------
   tt0 = MPI_WTIME()
   do ilevel=nlevelmax,1,-1
+     ! The old owner is still authoritative, and build_comm already
+     ! includes all prospective owners (including previously empty ranks).
+     if(allocated(lb_grid_ratio))call exchange_grid_work(ilevel)
      if(hydro)then
 #ifdef SOLVERmhd
         call make_virtual_fine_dp_bulk(uold,nvar+3,ilevel)
@@ -589,6 +592,41 @@ recursive subroutine load_balance
 999 format(' Level ',I2,' has ',I10,' grids (',3(I8,','),')')
 
 end subroutine load_balance
+
+! One scalar per oct in the same peer order as make_virtual_fine_dp.
+! No rank number or local slot is used as a persistent spatial identity.
+subroutine exchange_grid_work(lev)
+  use amr_commons
+  use dynamic_exchange, only: choose_exchange_backend,exchange_dp_sorted
+  implicit none
+  integer,intent(in)::lev
+  integer::peer,i,backend
+  integer,dimension(ncpu)::ns,nr,sd,rd
+  real(dp),allocatable::outgoing(:),incoming(:)
+
+  if(ncpu<=1.or.numbtot(1,lev)==0)return
+  ns=emission(:,lev)%ngrid
+  nr=reception(:,lev)%ngrid
+  sd(1)=0
+  rd(1)=0
+  do peer=2,ncpu
+     sd(peer)=sd(peer-1)+ns(peer-1)
+     rd(peer)=rd(peer-1)+nr(peer-1)
+  enddo
+  allocate(outgoing(max(1,sum(ns))),incoming(max(1,sum(nr))))
+  do peer=1,ncpu
+     do i=1,ns(peer)
+        outgoing(sd(peer)+i)=lb_grid_ratio(emission(peer,lev)%igrid(i))
+     enddo
+  enddo
+  call choose_exchange_backend(ns,nr,storage_size(1.0_dp)/8,backend)
+  call exchange_dp_sorted(outgoing,incoming,ns,nr,sd,rd,backend,719)
+  do peer=1,ncpu
+     do i=1,nr(peer)
+        lb_grid_ratio(reception(peer,lev)%igrid(i))=incoming(rd(peer)+i)
+     enddo
+  enddo
+end subroutine exchange_grid_work
 !#########################################################################
 !#########################################################################
 !#########################################################################
@@ -675,6 +713,7 @@ subroutine cmp_new_cpu_map
   integer(kind=8)::particle_conservation_error,particle_conservation_tol
   integer(kind=8)::fast_grid_tot,fast_fallback_tot,exact_particle_visits_tot
   integer(kind=8)::particle_assigned_tot,particle_expected_tot
+  real(dp)::cost_residual(nvector)
   real(dp)::tpart_work_loc,tkey_work_loc,tcost_work_loc,tt_work
   real(dp)::tpart_work_max,tkey_work_max,tcost_work_max
 #ifndef WITHOUTMPI
@@ -880,7 +919,7 @@ subroutine cmp_new_cpu_map
   !$OMP PRIVATE(igrid,ngrid,ind,idim,ilevel,ncell_loc,batch_size,my_base,my_idx, &
   !$OMP         ind_grid,ind_cell,xx,order_min,order_max,dom,isub,wflag, &
   !$OMP         ncell_sub_t,npart_sub_t,npart_leaf,ndm_leaf,npair_cell,i, &
-  !$OMP         tt_work) &
+  !$OMP         tt_work,cost_residual) &
   !$OMP REDUCTION(+:fast_grid_loc,fast_fallback_loc,exact_particle_visits_loc, &
   !$OMP             particle_assigned_loc,tpart_work_loc,tkey_work_loc,tcost_work_loc)
   ncell_sub_t=0
@@ -914,6 +953,7 @@ subroutine cmp_new_cpu_map
         do i=1,ngrid
            ind_grid(i)=active(ilevel)%igrid(igrid+i-1)
         end do
+        cost_residual(1:ngrid)=0d0
         npart_leaf(1:ngrid,:)=0
         ndm_leaf(1:ngrid,:)=0
         tt_work=omp_get_wtime()
@@ -981,8 +1021,8 @@ subroutine cmp_new_cpu_map
                  particle_assigned_loc=particle_assigned_loc+ &
                       int(npart_leaf(i,ind),kind=8)
                  npair_cell=domain_sidm_pair_count(ndm_leaf(i,ind))
-                 wflag=domain_leaf_cost(npart_leaf(i,ind),npair_cell, &
-                      niter_cost(ilevel),level_mesh_scale_ema(ilevel))
+                 wflag=lb_leaf_cost(ind_grid(i),ilevel,npart_leaf(i,ind), &
+                      npair_cell,niter_cost(ilevel),cost_residual(i))
                  if(allocated(sink_per_grid))then
                     wflag=wflag+int(sink_per_grid(ind_grid(i)),kind=8)* &
                          int(mem_weight_sink,kind=8)/int(twotondim,kind=8)
@@ -2050,6 +2090,13 @@ subroutine defrag
 
   ! Allocate local scratch for defrag (replaces hilbert_key usage)
   allocate(defrag_dp(1:igridmax))
+  if(allocated(lb_grid_ratio))then
+     defrag_dp=1d0
+     do igrid=1,igridmax
+        if(defrag_map(igrid)>0)defrag_dp(defrag_map(igrid))=lb_grid_ratio(igrid)
+     enddo
+     lb_grid_ratio(1:igridmax)=defrag_dp
+  endif
 
   do idim=1,ndim
   ngrid2=0
