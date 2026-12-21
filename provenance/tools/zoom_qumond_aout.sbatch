@@ -23,11 +23,29 @@ echo "$rev" >revision.txt
 echo "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9  $solver" | sha256sum --strict -c -
 grep -Fxq RAR_QUMOND_MPI_SINK_VERIFIED "$fixture/COMPLETE"
 (cd "$fixture"; grep '  ranks_1/run/effective.nml$' artifacts.sha256 | sha256sum --strict -c -)
-for name in ic3 ic4 ic5 ssp; do ln -s "$fixture/ranks_1/$name" .; done
+ln -s "$fixture/ranks_1/ssp" .
+git -C "$repo" show "$rev:provenance/tools/lcdm_g434_metal_layout.py" >lcdm_g434_metal_layout.py
+for lev in 3 4 5; do
+    mkdir "ic$lev"
+    for file in "$fixture/ranks_1/ic$lev"/ic_*; do ln -s "$file" "ic$lev/"; done
+    ln -s ic_refmap "ic$lev/ic_pvar_00014"
+    /usr/bin/python3 -B - "$lev" <<'TRACER'
+from pathlib import Path
+import sys
+from lcdm_g434_metal_layout import uniform_files
+level=int(sys.argv[1])
+values={13:level/128.}
+uniform_files(Path(f"ic{level}"),values)
+uniform_files(Path(f"ic{level}"),values,check=True)
+TRACER
+done
 mkdir fresh restart
 for mode in fresh restart; do
     if [[ $mode == fresh ]]; then epoch=.020003; else epoch=.020009; fi
     sed -e "s/^ aout=1.1$/ aout=$epoch\n match_aout=.true./" "$fixture/ranks_1/run/effective.nml" >"$mode/effective.nml"
+    sed -i -e 's/^ ic_refmap_fixed=.true.$/ ic_refmap_fixed=.false./' -e 's/^ m_refine=.*$/ m_refine=3*64.,7*8./' \
+        -e '/^ ivar_refine=/a\ rar_composite_birth=.true.\n rar_birth_level=10\n rar_birth_cut=0.5' \
+        -e '/^ ngridtot=/a\ ngridmax_auto=.false.' "$mode/effective.nml"
     if [[ $mode == restart ]]; then
         sed -i -e 's/^ nrestart=0$/ nrestart=1/' -e '/^ outformat=/a\ informat="hdf5"' "$mode/effective.nml"
     fi
@@ -41,8 +59,6 @@ echo "Small QUMOND output-clock test. $out/{fresh,restart}/effective.nml. Each n
 git -C "$repo" show "$rev:provenance/tools/zoom_hydro_runtime.sh" >runtime.sh
 model=q
 source runtime.sh
-# The fixture has a fixed refinement map and no separate birth-mask tracer.
-unset RAR_QUMOND_ZOOM_TRACER RAR_QUMOND_COMPOSITE_REGRID RAR_QUMOND_SEQUENTIAL_SEED
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.001953125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.001953125
 export RAR_HDF5_PRESERVE_HILBERT=1
 sha256sum "$solver" ic{3,4,5}/* ssp/* fresh/effective.nml restart/effective.nml >inputs.sha256
