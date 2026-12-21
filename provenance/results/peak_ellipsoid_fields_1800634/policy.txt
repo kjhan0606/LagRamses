@@ -1,0 +1,1 @@
+GRAFIC staging ellipsoid. New composition fields only. No evolution, snapshots or backups. Budget=17179869184 free=79814098681856

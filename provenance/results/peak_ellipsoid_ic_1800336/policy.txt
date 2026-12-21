@@ -1,0 +1,1 @@
+z=99 ellipsoid paired initial fields only, budget=85899345920 free=79627166941184. No simulation dumps or backups.

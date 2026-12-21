@@ -1,0 +1,1 @@
+Compare ellipsoid gas fields on the previous mask. Analysis only, no new snapshots or backups.
