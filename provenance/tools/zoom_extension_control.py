@@ -22,7 +22,7 @@ def clock(omega, cap):
     def elapsed(a):
         return quad(lambda u: 1/math.sqrt(u**3*(omega+(1-omega)*u**3)),
                     .01,a,epsabs=1e-12,epsrel=1e-12)[0]
-    ceiling = {str(n):brentq(lambda a: elapsed(a)-n*cap,.01,1) for n in (160,320,480)}
+    ceiling = {str(n):brentq(lambda a: elapsed(a)-n*cap,.01,1) for n in (160,320,480,620,621)}
     floors = {str(z):math.ceil(elapsed(1/(1+z))/cap) for z in (49,9,0)}
     return ceiling,floors
 
@@ -43,6 +43,9 @@ def verify(base):
     np.testing.assert_allclose(reference["aexp"],amax["160"],rtol=3e-5)
     result=dict(cap=cap,omega_m=omega,cap_saturated_scale_factors=amax,
                 minimum_steps_continuum=nmin,steps_160_native_control_a=reference['aexp'],branches={})
+    assert amax["620"] < .02 <= amax["621"]
+    q_later = out/"partner621.json"
+    q_later.write_text(json.dumps(dict(model="q",step=621,aexp=amax["621"])))
     q_example=out/"partner480.json"
     q_example.write_text(json.dumps(dict(model="q",step=480,aexp=amax["480"])))
     for m in ("q","l"):
@@ -82,6 +85,37 @@ def verify(base):
         else:
             assert after["match_aout"]==".true." and abs(float(after["aout"])-amax["480"])<1e-14
         result["branches"][m]=dict(changed=sorted(changed),dry_run_policy=policy)
+        # Reuse a control file only to check storage and schedule arithmetic.
+        # The illustrative LCDM step count is independent of the QUMOND count.
+        continuation = work/"step621"
+        continuation.mkdir()
+        directory = work/"output_00003"
+        directory.mkdir()
+        (directory/"data_00003.h5").symlink_to(actual)
+        (work/"policy.json").write_text(json.dumps(policy))
+        info.update(step=480 if m=="q" else 527,aexp=amax["480"])
+        (work/"summary.json").write_text(json.dumps(info))
+        os.chdir(continuation)
+        if m == "l":
+            try:
+                prepare(m,work,q_example,3)
+            except AssertionError:
+                assert not Path("effective.nml").exists()
+            else:
+                raise AssertionError("Accepted the previous QUMOND output")
+        upcoming = prepare(m,work,q_later if m=="l" else None,3)
+        final = assignments(Path("effective.nml").read_text())
+        assert after.keys()==final.keys()
+        assert {k for k in after if after[k]!=final[k]}==changed
+        assert final["nrestart"]=="3" and final["noutput"]=="1"
+        assert final["fbackup"]=="1000000000" and final["tout"]=="1.0d100"
+        if m=="q":
+            assert final["nstepmax"]=="622" and final["aout"]=="1.1"
+            assert [i for i in range(480,622) if i%int(final["foutput"])==0]==[621]
+        else:
+            assert final["match_aout"]==".true." and float(final["aout"])==amax["621"]
+            assert final["nstepmax"]=="1039" and final["foutput"]=="1000000000"
+        result["branches"][m]["step621_dry_run_policy"]=upcoming
         os.chdir(out)
     result["first_step_runtime_scenarios"]=[]
     for group,refq in [(434,1802014),(451,1801737),(470,1801838)]:

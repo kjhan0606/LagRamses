@@ -10,20 +10,23 @@ import numpy as np
 from check_qumond_cosmo_step import records
 
 
+Q_STEPS = (0, 160, 320, 480, 621)
+
+
 def prepare(model, parent, partner, restart=1):
     info = json.loads((parent / 'summary.json').read_text())
     step = info['step']
     assert info['model'] == model and step > 0
-    if restart not in (1, 2):
+    if not 1 <= restart < len(Q_STEPS)-1:
         raise ValueError("Unexpected restart output number")
-    q_end = 160 * (restart+1)
+    q_end = Q_STEPS[restart+1]
     snapshot = parent / f'output_{restart:05}/data_{restart:05}.h5'
     assert snapshot.stat().st_size == info['checkpoint_bytes']
     text = (parent / 'effective.nml').read_text()
     target = 1.1
     changes = {'nrestart': (str(restart-1), str(restart))}
     if model == 'q':
-        assert step == 160*restart
+        assert step == Q_STEPS[restart]
         changes.update(nstepmax=(str(step+1),str(q_end+1)), foutput=(str(step),str(q_end)))
     else:
         q = json.loads(partner.read_text())
@@ -54,6 +57,13 @@ def prepare(model, parent, partner, restart=1):
         assert 'foutput=1000000000' in settings
     else:
         assert 'aout=1.1' in settings
+    if restart == 3:
+        required = {'cosmo=.true.', 'poisson=.true.', 'use_fftw=.true.',
+                    'abort_on_mg_nonconvergence=.true.', 'rt=.false.', 'sink=.true.',
+                    'eps_star=0.01', 'haardt_madau=.true.', 'sink_AGN=.true.',
+                    'use_mond=.true.' if model == 'q' else 'use_mond=.false.'}
+        assert required <= settings, required - settings
+        assert "feedback_mode='channel_resolved'" in text and 'use_snii=.true.' in text
     deck=Path('effective.nml')
     free=shutil.disk_usage('.').free
     assert free > 2*snapshot.stat().st_size + 4*1024**3
@@ -97,8 +107,9 @@ def overlap(model, oldlog, newlog, path):
 if __name__=='__main__':
     mode,model,base,*extra=sys.argv[1:]
     parent=Path(base)
-    if mode in ('prepare','extend'):
-        result=prepare(model,parent,Path(extra[0]) if extra else None, 2 if mode=='extend' else 1)
+    restarts = {'prepare': 1, 'extend': 2, 'step621': 3}
+    if mode in restarts:
+        result=prepare(model,parent,Path(extra[0]) if extra else None, restarts[mode])
     elif mode=='compare':
         result=overlap(model,(parent/'rank_0.log').read_text(),Path('rank_0.log').read_text(),Path(extra[0]))
     else:

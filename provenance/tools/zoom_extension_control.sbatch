@@ -30,5 +30,5 @@ sha256sum "$src/artifacts.sha256" "$base/runs"/{g434_first_q_1802014,g451_first_
 /home/kjhan/miniconda3/bin/python -sB zoom_extension_control.py "$base" >result.json
 bash -n g451_resume.sbatch
 sha256sum --strict --status -c parents.sha256
-sha256sum job.sbatch revision.txt result.json parents.sha256 *.py *.sh g451_resume.sbatch {q,l}/effective.nml >artifacts.sha256
+sha256sum job.sbatch revision.txt result.json parents.sha256 *.py *.sh g451_resume.sbatch {q,l}/{effective.nml,step621/effective.nml} >artifacts.sha256
 echo ZOOM_EXTENSION_CONTROL_VERIFIED >COMPLETE

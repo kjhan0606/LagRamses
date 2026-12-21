@@ -19,12 +19,18 @@ case ${1:?zoom region or model} in
 esac
 phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320
-if [[ ${1:-} == --from-resume ]]; then
+if [[ ${1:-} == --from-resume || ${1:-} == --from-extend ]]; then
+    source_phase=$1
     parent_id=${2:?completed restart job}
     [[ $parent_id =~ ^[0-9]+$ ]]
     shift 2
-    phase=extend; previous=resume; marker=RESUMED; end_marker=EXTENDED; prepare=extend
-    readout=00002; writeout=00003; end_step=480
+    if [[ $source_phase == --from-extend ]]; then
+        phase=step621; previous=extend; marker=EXTENDED; end_marker=STEP621; prepare=step621
+        readout=00003; writeout=00004; end_step=621
+    else
+        phase=extend; previous=resume; marker=RESUMED; end_marker=EXTENDED; prepare=extend
+        readout=00002; writeout=00003; end_step=480
+    fi
 fi
 model=${1:?gravity model}
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
@@ -58,7 +64,7 @@ mkdir "output_$readout"
 for file in COMPLETE "info_$readout.txt" "data_$readout.h5"; do ln -s "$prior/output_$readout/$file" "output_$readout/"; done
 for script in zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py zoom_hydro_runtime.sh; do show "$script" >"$script"; done
 # Check the environment used to generate the linked checkpoint.
-if [[ $previous == resume ]]; then
+if [[ $previous != epoch ]]; then
     cmp zoom_hydro_runtime.sh "$prior/zoom_hydro_runtime.sh"
 elif grep -Fxq 'source runtime.sh'  "$prior/job.sbatch"; then
     grep -E '^[0-9a-f]{64}  runtime[.]sh$' "$prior/inputs.sha256" | (cd "$prior"; sha256sum --strict --status -c -)
