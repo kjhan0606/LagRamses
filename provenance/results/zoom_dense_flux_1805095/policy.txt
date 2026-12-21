@@ -1,0 +1,1 @@
+Dense gas failure replay /gpfs/kjhan/RAR_QUMOND/runs/zoom_dense_flux_1805095/run/effective.nml. At most 32 updates at dt <= 0.010625. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. 2 GiB budget. Free 62522828783616 bytes.
