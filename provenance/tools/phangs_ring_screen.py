@@ -97,20 +97,19 @@ def common_weights(fields, pairs):
     return weights, discrepancy
 
 
-def scan(host, profile, prior, *, nominal_beam=False):
+def annular_profile(profile):
     r = np.array([float(row["r_gal"]) for row in profile])
     np.testing.assert_allclose(r, .25 + .5*np.arange(len(r)), atol=1e-6, rtol=0)
     sigma = np.array([[float(row[k] or "nan") for k in FIELDS] for row in profile])
     bad = np.flatnonzero(~np.all(np.isfinite(sigma) & (sigma >= 0), axis=1))
     n = bad[0] if len(bad) else len(r)
     r, sigma = r[:n], sigma[:n]
-    row = dict(galaxy=host["galaxy"], prior_name=prior[0], prior_arcsec=prior[1],
-               n_profile=len(profile), n_contiguous=int(n), n_eligible=0, n_geometric=0,
-               n_nominal=0, n_robust=0, n_possible=None if nominal_beam else 0)
     targets = np.flatnonzero((r > 7.) & (r <= .5*n - 2.))
-    row["n_eligible"] = len(targets)
-    if len(targets) < 4:
-        return row, []
+    return r, sigma, targets
+
+
+def force_pairs(r, sigma, targets):
+    n = len(r)
     widths = np.array(list(product((.6, 1.4), (.8, 1.2), (.5, 2.))))
     variants, components = [], []
     for end, epsilon in product((n, n-2), (.25, .5)):
@@ -123,9 +122,6 @@ def scan(host, profile, prior, *, nominal_beam=False):
         components.append(field)
     # At a fixed geometry every pair inequality is linear in the three mass weights.
     g = np.array(variants)
-    inc = float(host["INCL_DEG"])
-    d = float(host["DIST_MPC"])
-    selected = []
     pairs = []
     for i, j in combinations(range(len(targets)), 2):
         if r[targets[j]] - r[targets[i]] < 2 - 1e-6:
@@ -135,7 +131,27 @@ def scan(host, profile, prior, *, nominal_beam=False):
         np.divide(g[:, i], g[:, j], out=ratios, where=both_positive)
         discrepancy = np.max(np.abs(np.log10(ratios)), axis=0)
         pairs.append((i, j, discrepancy[0], np.max(discrepancy)))
-    size = np.rad2deg(1/(1000*d)) * 3600 * np.cos(np.deg2rad(inc))/2
+    return components, pairs
+
+
+def projected_half_gap(host):
+    inc = float(host["INCL_DEG"])
+    d = float(host["DIST_MPC"])
+    return np.rad2deg(1/(1000*d)) * 3600 * np.cos(np.deg2rad(inc))/2
+
+
+def scan(host, profile, prior, *, nominal_beam=False):
+    r, sigma, targets = annular_profile(profile)
+    n = len(r)
+    row = dict(galaxy=host["galaxy"], prior_name=prior[0], prior_arcsec=prior[1],
+               n_profile=len(profile), n_contiguous=int(n), n_eligible=0, n_geometric=0,
+               n_nominal=0, n_robust=0, n_possible=None if nominal_beam else 0)
+    row["n_eligible"] = len(targets)
+    if len(targets) < 4:
+        return row, []
+    components, pairs = force_pairs(r, sigma, targets)
+    size = projected_half_gap(host)
+    selected = []
     # Four distinct rings specify at most three admissible pairings.
     length = len(targets)
     # For each three gaps in units of one bin, translate the configuration across
