@@ -13,10 +13,10 @@ case "$geometry" in
         staged_by=8c7273f051d249057ed77cff56c4c0527a9727e5
         writer=peak_tier_fields.sbatch ;;
     ellipsoid)
-        inputs=peak_ellipsoid_fields_1800374
+        inputs=peak_ellipsoid_fields_1800634
         generation=peak_ellipsoid_ic_1800336
-        check=peak_ellipsoid_check_1800350
-        staged_by=d087d98e1f5fe3da258f47905e9a1bbb5bc4cfae
+        check=peak_ellipsoid_check_1800633
+        staged_by=e11ce2213abf5e308687d32ba7cc3ea1add25bb6
         writer=peak_ellipsoid_fields.sbatch
         [[ $3 == 14 && $5 == sample ]]
         [[ $model != l || $4 == floor ]] ;;
