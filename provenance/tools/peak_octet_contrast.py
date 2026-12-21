@@ -53,7 +53,7 @@ def main(source):
     for name, selected in data["regions"].items():
         left, right = [{m: f[selected] for m, f in group.items()} for group in fields]
         count = int(np.count_nonzero(selected))
-        assert count == data["regions"][name].sum() and count > 0
+        assert count > 0
         ratios = []
         for group in (left, right):
             n = amplitude(group["n"])

@@ -22,7 +22,7 @@ source_dir=$base/analysis/peak_ellipsoid_overlap_$parent
 out=$base/analysis/peak_octet_contrast_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
-trap 'echo "$LINENO" >FAILED' ERR
+trap 'echo "$LINENO" >"$out/FAILED"' ERR
 test "$(df -B1 --output=avail .|tail -1)" -gt 268435456
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show peak_octet_contrast.sbatch)
