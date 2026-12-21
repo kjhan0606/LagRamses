@@ -1,0 +1,255 @@
+{
+  "max_residual": 9.428741759054587e-10,
+  "steps_with_level6": 31,
+  "min_heat": 3.144823716933268e-08,
+  "updates": [
+    {
+      "step": 2,
+      "flagged": 0,
+      "changed": 0,
+      "before": 5.3453743008839314e-06,
+      "after": 5.3453743008839314e-06,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 3,
+      "flagged": 0,
+      "changed": 0,
+      "before": 3.3781874641341213e-06,
+      "after": 3.3781874641341213e-06,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 4,
+      "flagged": 0,
+      "changed": 0,
+      "before": 2.4307108576313192e-06,
+      "after": 2.4307108576313192e-06,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 5,
+      "flagged": 0,
+      "changed": 0,
+      "before": 1.892304608043082e-06,
+      "after": 1.892304608043082e-06,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 6,
+      "flagged": 0,
+      "changed": 0,
+      "before": 1.5395588778312208e-06,
+      "after": 1.5395588778312208e-06,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 7,
+      "flagged": 0,
+      "changed": 0,
+      "before": 1.2891846224675086e-06,
+      "after": 1.2891846224675086e-06,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 8,
+      "flagged": 0,
+      "changed": 0,
+      "before": 1.1025058692412486e-06,
+      "after": 1.1025058692412486e-06,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 9,
+      "flagged": 0,
+      "changed": 0,
+      "before": 9.585187284966937e-07,
+      "after": 9.585187284966937e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 10,
+      "flagged": 0,
+      "changed": 0,
+      "before": 8.440468628162067e-07,
+      "after": 8.440468628162067e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 11,
+      "flagged": 0,
+      "changed": 0,
+      "before": 7.505446006415926e-07,
+      "after": 7.505446006415926e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 12,
+      "flagged": 0,
+      "changed": 0,
+      "before": 6.722268823618118e-07,
+      "after": 6.722268823618118e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 13,
+      "flagged": 0,
+      "changed": 0,
+      "before": 6.050323354154716e-07,
+      "after": 6.050323354154716e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 14,
+      "flagged": 0,
+      "changed": 0,
+      "before": 5.460228262768162e-07,
+      "after": 5.460228262768162e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 15,
+      "flagged": 0,
+      "changed": 0,
+      "before": 4.930046014050421e-07,
+      "after": 4.930046014050421e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 16,
+      "flagged": 0,
+      "changed": 0,
+      "before": 4.442882040262344e-07,
+      "after": 4.442882040262344e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 17,
+      "flagged": 0,
+      "changed": 0,
+      "before": 3.9853052881833745e-07,
+      "after": 3.9853052881833745e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 18,
+      "flagged": 0,
+      "changed": 0,
+      "before": 3.546260715077236e-07,
+      "after": 3.546260715077236e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 19,
+      "flagged": 0,
+      "changed": 0,
+      "before": 3.1163776486632655e-07,
+      "after": 3.1163776486632655e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 20,
+      "flagged": 0,
+      "changed": 0,
+      "before": 2.6884425067923157e-07,
+      "after": 2.6884425067923157e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 21,
+      "flagged": 0,
+      "changed": 0,
+      "before": 2.2551110252138143e-07,
+      "after": 2.2551110252138143e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 22,
+      "flagged": 0,
+      "changed": 0,
+      "before": 1.808927315031031e-07,
+      "after": 1.808927315031031e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 23,
+      "flagged": 0,
+      "changed": 0,
+      "before": 1.3423162632331467e-07,
+      "after": 1.3423162632331467e-07,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 24,
+      "flagged": 0,
+      "changed": 0,
+      "before": 8.471829962813232e-08,
+      "after": 8.471829962813232e-08,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 25,
+      "flagged": 0,
+      "changed": 0,
+      "before": 3.144823716933268e-08,
+      "after": 3.144823716933268e-08,
+      "max_oct_defect": 0.0
+    },
+    {
+      "step": 26,
+      "flagged": 4,
+      "changed": 16,
+      "before": -2.6593993848657987e-08,
+      "after": 3.961256593056073e-08,
+      "max_oct_defect": 5.684341886080802e-14
+    },
+    {
+      "step": 27,
+      "flagged": 4,
+      "changed": 16,
+      "before": -2.415519808956698e-08,
+      "after": 4.8457835464307125e-08,
+      "max_oct_defect": 1.1368683772161603e-13
+    },
+    {
+      "step": 28,
+      "flagged": 4,
+      "changed": 16,
+      "before": -2.1389187282016414e-08,
+      "after": 5.800050227773579e-08,
+      "max_oct_defect": 1.1368683772161603e-13
+    },
+    {
+      "step": 29,
+      "flagged": 4,
+      "changed": 16,
+      "before": -1.8292123944458477e-08,
+      "after": 6.825100693635955e-08,
+      "max_oct_defect": 5.684341886080802e-14
+    },
+    {
+      "step": 30,
+      "flagged": 4,
+      "changed": 16,
+      "before": -1.4866153644904623e-08,
+      "after": 7.921348331094147e-08,
+      "max_oct_defect": 5.684341886080802e-14
+    },
+    {
+      "step": 31,
+      "flagged": 4,
+      "changed": 16,
+      "before": -1.1119594431861779e-08,
+      "after": 9.08855707906428e-08,
+      "max_oct_defect": 1.1368683772161603e-13
+    },
+    {
+      "step": 32,
+      "flagged": 4,
+      "changed": 16,
+      "before": -7.066910085763711e-09,
+      "after": 1.0325838348951288e-07,
+      "max_oct_defect": 5.684341886080802e-14
+    }
+  ]
+}
