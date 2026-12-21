@@ -1,4 +1,6 @@
 """Fix the dark amplitude from exterior gravity and withhold the gas and stellar velocities."""
+import sys
+sys.path.insert(0,".")
 from common import (hosts,grids,target,radii,nodes,angles,fields,read,write,obs,response,frame,
                     unit,shells,stellar,sphere,np)
 import matplotlib.pyplot as plt

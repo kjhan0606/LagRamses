@@ -1,5 +1,7 @@
 """Bound the exterior acceleration compatible with the intrinsic speeds."""
 from scipy.optimize import linprog
+import sys
+sys.path.insert(0,".")
 from common import hosts, grids, target, angles, shells, write, np, sample
 
 
