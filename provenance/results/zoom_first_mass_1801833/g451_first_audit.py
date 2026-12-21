@@ -1,0 +1,91 @@
+"""Check the first zoom hydro step and the model-specific gravity records."""
+import json
+from pathlib import Path
+import re
+import sys
+
+import numpy as np
+from check_qumond_cosmo_step import records
+from lcdm_g434_trace_density import grid
+
+
+def tagged_gas(root, model, finest, box):
+    """Integrate the tagged gas at the common IC epoch, including the GRAFIC density floor."""
+    folder = root / f"ic{finest}"
+    omega_m = .315 if model == "l" else .0493017
+    options = dict(box_mpc_h=box, omega_m=omega_m)
+    mask, origin = grid(folder / "ic_refmap", 99, finest, **options)
+    density, gas_origin = grid(folder / "ic_deltab", 99, finest, **options)
+    np.testing.assert_array_equal(origin, gas_origin)
+    if density.shape != mask.shape:
+        raise ValueError("Mismatched density and mask extents")
+    marked = floored = 0
+    raw_mass = correction = 0.
+    for tag, delta in zip(mask, density, strict=True):
+        if not np.all((tag == 0) | (tag == 1)):
+            raise ValueError("Nonbinary GRAFIC mask")
+        rho = 1. + delta[tag == 1].astype(float)
+        if not np.isfinite(rho).all():
+            raise ValueError("Nonfinite density in tagged cells")
+        marked += rho.size
+        raw_mass += rho.sum()
+        floored += np.count_nonzero(rho < .1)
+        correction += np.maximum(.1 - rho, 0).sum()
+    if marked == 0:
+        raise ValueError("No tagged cells")
+    unit = (.0493017 / omega_m) / 8**finest
+    return dict(cells=marked, floored_cells=int(floored), raw_mass_box=raw_mass*unit,
+                floor_added_mass_box=correction*unit, expected_mass_box=(raw_mass+correction)*unit)
+
+
+
+def audit(model, control=None, *, run=Path(".")):
+    root = run if control is None else control
+    level = 20 if control is None else 22
+    log = (root/"rank_0.log").read_text()
+    assert "Run completed" in log and "FFTW3 CPU direct Poisson solver enabled" in log
+    assert log.count("IC/namelist omega_b consistent:")>=5
+    slot = 19 if model=="q" else 18
+    assert re.search(rf"RAR_BIRTH_MASK slot={slot} min_level=\s*{level}\s+cut=\s*0\.500",log)
+    assert re.search(r"Main step=\s*1\b",log)
+    prefix = "before_native_return" if model=="q" else "before_agn"
+    size = 34 if model=="q" else 33
+    normalized = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1",log)
+    begin = records(normalized,"RAR_GLOBAL_INVENTORY_V1"+prefix,size)
+    assert len(begin) and np.isfinite(begin).all() and begin[0,0]==0
+    assert np.all(begin[:,2]==slot) and np.all(begin[:,3]>0) and np.all(begin[:,7]>0)
+    np.testing.assert_allclose(begin[:,9]/begin[:,3],.76,atol=1e-6,rtol=0)
+    np.testing.assert_allclose(begin[:,10]/begin[:,3],.24,atol=1e-6,rtol=0)
+    assert np.all(begin[:,8]==0) and np.all(begin[:,slot+2]>0)
+    result=dict(model=model,initial_gas_mass_box=float(begin[0,3]),
+                inventory_epoch=float(begin[0,1]),inventory_leaves=int(begin[0,slot+3]),
+                hydrogen_fraction=float(begin[0,9]/begin[0,3]),helium_fraction=float(begin[0,10]/begin[0,3]))
+    budget = tagged_gas(root, model, 12 if control is None else 14, 25 if control is None else 100)
+    budget["measured_mass_box"] = float(begin[0,slot+2])
+    budget["relative_difference"] = budget["measured_mass_box"]/budget["expected_mass_box"] - 1
+    np.testing.assert_allclose(budget["measured_mass_box"], budget["expected_mass_box"], rtol=1e-5, atol=0)
+    result["tagged_gas"] = budget
+    if model=="l":
+        if control is None:
+            expected=json.loads((root/"capacity.json").read_text())["initial_lcdm_hierarchy"]["cdm"]
+        else:
+            expected=json.loads((control/"summary.json").read_text())["total_cdm"]
+        assert int(begin[0,22])==expected
+        assert "FFT direct solve DONE" in log
+        np.testing.assert_allclose(begin[0,23],1-.0493017/.315,rtol=1e-7)
+        result.update(initial_cdm=expected,cdm_mass_box=float(begin[0,23]))
+    else:
+        if np.any(begin[0,slot+4:slot+6] != 0):
+            raise ValueError("Collisionless dark matter found in the baryon-only QUMOND run")
+        result["initial_cdm"] = 0
+        pub=records(log,"RAR_QUMOND_PUBLICATION_V1",10)
+        end=records(log,"RAR_QUMOND_EVOLVE_END_V1",5)
+        assert len(pub)>=2 and len(end)>=1 and np.isfinite(pub).all() and np.isfinite(end).all()
+        assert np.max(abs(pub[:,5:7]))<=1e-9 and np.max(abs(pub[:,7]))<=1e-12
+        assert np.all(pub[:,9]>0) and end[0,0]==0 and end[0,2]>end[0,1]
+        result.update(force_rms_code=pub[:,9].tolist(),max_relative_solver_residual=float(np.max(abs(pub[:,5:7]))))
+    return result
+
+
+if __name__=="__main__":
+    print(json.dumps(audit(sys.argv[1],Path(sys.argv[2]) if len(sys.argv)==3 else None),indent=2,allow_nan=False))
