@@ -68,4 +68,4 @@ def measure(image_file, stars):
 
 
 if __name__ == "__main__":
-    measure(*sys.argv[1:])
+    measure(Path(sys.argv[1]), Path(sys.argv[2]))
