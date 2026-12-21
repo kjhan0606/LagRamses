@@ -1,0 +1,9 @@
+# Stellar mass in the optical aperture of NGC 2566
+
+We tested the stellar normalization required by the [four selected radii](ngc2566_annular_constraints_2026-12-21.md) using optical light measured independently of the PHANGS mass profile. Grammar job 1801270 completed with exit code 0. We used no observed rotation speeds. The [input record](results/ngc2566_cgs_photometry/inputs.json) identifies the Carnegie-Irvine Galaxy Survey tables.
+
+At the adopted distance of 23.44 Mpc, the B-band 25 mag per square arcsecond isophote has a semimajor axis of 16.09 kpc. We used the outer I-band ellipse to approximate its shape and applied the foreground-extinction-corrected integrated B−V colour of 0.599 within it. We estimate a B luminosity of 3.19 × 10¹⁰ solar B luminosities and a PHANGS mass of 3.12 × 10¹⁰ solar masses in this aperture. The annular matching condition would require a B-band mass-to-light ratio of 0.586–0.631 in solar units under the adopted gas-mass ranges.
+
+Four [published colour calibrations](https://doi.org/10.1088/0004-6256/148/5/77) imply central stellar masses of 1.05–1.41 times the PHANGS value. All exceed the required scale of 0.600–0.646. The ranges for the Zibetti and Into–Portinari prescriptions overlap that interval when we vary the photometric zero points, ellipse and radial cutoff. These ranges quantify sensitivity to chosen perturbations and have no probability interpretation. All prescriptions share the same photometry. Internal attenuation and radial colour gradients remain uncertain. The aperture measurement alone cannot determine the mass profile at the four radii. We continue to exclude this quartet from the independent gravity test.
+
+[Calculation and sensitivity ranges](results/ngc2566_opt_1801270/summary.json) · [Solar photometry](https://doi.org/10.3847/1538-4365/aabfdf)
