@@ -35,3 +35,20 @@ gas to isolate the choice of gravity at fixed initial conditions
 within each geometry. The [analysis](tools/peak_octet_contrast.py)
 keeps the central seven parent cells and the original distance
 bands identifiable. The calculation uses existing force samples.
+
+## Execution
+
+The two archived jobs completed without snapshots or backups. Grammar
+1800694 recorded the enlarged QUMOND initial solution on 75,596,823
+leaf cells. The two Poisson solves used 86 and 91 iterations with
+relative residuals of 9.12 × 10⁻¹⁰ and 9.40 × 10⁻¹⁰. The full-box,
+volume-weighted rms acceleration in code units was 6.29281524 × 10⁻⁷,
+compared with 6.29281482 × 10⁻⁷ in the original sphere. This statistic
+weights the large unrefined volume as well as the zoom. It cannot test
+force changes near the target on its own.
+
+Grammar 1800787 performs the match at fixed positions after all three
+runs pass their checks. Conditional on its success, 1801086 measures
+the local contrasts at revision 91c6f171 with one CPU, 16 GiB and a
+20-minute limit. It replaces 1801075, which was cancelled before
+execution to confine error logs to the new analysis directory.
