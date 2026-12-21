@@ -40,6 +40,9 @@ def tagged_gas(root, model, finest, box):
 
 
 def audit(model, control=None, *, run=Path(".")):
+    label = model
+    if model == "newton":
+        model = "q"  # Same baryon-only reader, inventory and composite Poisson diagnostics.
     root = run if control is None else control
     level = 20 if control is None else 22
     log = (root/"rank_0.log").read_text()
@@ -57,7 +60,7 @@ def audit(model, control=None, *, run=Path(".")):
     np.testing.assert_allclose(begin[:,9]/begin[:,3],.76,atol=1e-6,rtol=0)
     np.testing.assert_allclose(begin[:,10]/begin[:,3],.24,atol=1e-6,rtol=0)
     assert np.all(begin[:,8]==0) and np.all(begin[:,slot+2]>0)
-    result=dict(model=model,initial_gas_mass_box=float(begin[0,3]),
+    result=dict(model=label,initial_gas_mass_box=float(begin[0,3]),
                 inventory_epoch=float(begin[0,1]),inventory_leaves=int(begin[0,slot+3]),
                 hydrogen_fraction=float(begin[0,9]/begin[0,3]),helium_fraction=float(begin[0,10]/begin[0,3]))
     budget = tagged_gas(root, model, 12 if control is None else 14, 25 if control is None else 100)

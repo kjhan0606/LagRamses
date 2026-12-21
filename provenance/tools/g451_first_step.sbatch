@@ -23,6 +23,7 @@ esac
 phase=${5:-first}
 case "$phase" in
  first) ;;
+ newton) test "$model" = q ;;
  epoch) test "$target" = g451 ;;
  *) exit 2 ;;
 esac
@@ -58,9 +59,24 @@ show tools/g451_first_audit.py >check.py
 show tools/lcdm_g434_trace_density.py >lcdm_g434_trace_density.py
 py=/home/kjhan/miniconda3/bin/python
 clean_py(){ env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE "$py" -sB "$@"; }
-if [[ $phase == first ]]; then
+if [[ $phase != epoch ]]; then
+    if [[ $phase == newton ]]; then
+        partner_id=${6:?verified QUMOND first step}
+        [[ $partner_id =~ ^[0-9]+$ ]]
+        partner=$base/runs/${target}_first_q_$partner_id
+        (cd "$partner"; grep -Fxq "${target^^}_INITIAL_STEP_VERIFIED q" COMPLETE
+         sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256)
+        for level in {8..12}; do [[ ic$level -ef "$partner/ic$level" ]]; done
+        [[ ssp -ef "$partner/ssp" ]]
+        cmp ramses_final3d "$partner/ramses_final3d"
+        cmp effective.nml "$partner/effective.nml"
+        cmp <(sed -n '/^module purge/,/^srun/p' job.sbatch) <(sed -n '/^module purge/,/^srun/p' "$partner/job.sbatch")
+        grep -Fxq ' use_mond=.true.' effective.nml
+        sed -i 's/^ use_mond=\.true\.$/ use_mond=.false./' effective.nml
+        show tools/zoom_gravity_control.py >zoom_gravity_control.py
+    fi
     clean_py check.py "$model" "$donor" >control.json
-    echo "${target^^} $model reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes $free." >policy.txt
+    echo "${target^^} $model $phase reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes $free." >policy.txt
 else
     budget=$base/analysis/zoom_first_mass_1801836
     baseline=$base/analysis/zoom_first_mass_1801833
@@ -108,7 +124,7 @@ srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1
 shopt -s nullglob
 outputs=(output_[0-9]* backup_*); logs=(rank_*.log)
 test "${#logs[@]}" = "$ranks"
-if [[ $phase == first ]]; then
+if [[ $phase != epoch ]]; then
     test "${#outputs[@]}" = 0
 else
     test "${#outputs[@]}" = 1
@@ -118,9 +134,15 @@ fi
 for f in "${logs[@]}";do
  if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
-if [[ $phase == first ]]; then
-    clean_py check.py "$model" >summary.json
+if [[ $phase != epoch ]]; then
+    audit_model=$model
+    if [[ $phase == newton ]]; then audit_model=newton; fi
+    clean_py check.py "$audit_model" >summary.json
     marker=INITIAL_STEP
+    if [[ $phase == newton ]]; then
+        clean_py zoom_gravity_control.py "$partner" "$out" >gravity.json
+        marker=NEWTON_CONTROL
+    fi
 else
     grep -q 'Run completed' rank_0.log
     options=()
@@ -134,5 +156,6 @@ else
 fi
 sha256sum rank_*.log >logs.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 logs.sha256 policy.txt effective.nml control.json summary.json >artifacts.sha256
+if [[ $phase == newton ]]; then sha256sum gravity.json >>artifacts.sha256; fi
 if [[ $phase == epoch ]]; then sha256sum checkpoint.sha256 >>artifacts.sha256; fi
 echo "${target^^}_${marker}_VERIFIED $model" >COMPLETE
