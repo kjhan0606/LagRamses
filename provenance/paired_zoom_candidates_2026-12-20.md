@@ -2656,3 +2656,32 @@ free at submission. The runner recalculates each estimate from the native
 first-step inventory before starting. The matched epoch supports a
 comparison of early gas evolution. Galaxy identification and resolved
 rotation curves require later outputs.
+
+## Second matched checkpoint for Group 434
+
+The registered continuation uses the revised G434 trace. It waits for both
+first-epoch runs. It restores the executable, input views, physics settings
+and parent checkpoint separately for each cosmology. The script verifies the
+runtime configuration from the actual parent job, including the checksum of
+the separately sourced file in the new G434 launch format. We compared the
+batch scripts held by Slurm for G451, G470 and G434 with the expected
+environment before submission. The existing G451 and G470 restart jobs keep
+their previously submitted scripts.
+
+| Model | Parent | Continuation | Output |
+| --- | --- | --- | --- |
+| Baryon-only QUMOND | 1803416, after matched ΛCDM 1803417 | 1803525 | One checkpoint at step 320 |
+| ΛCDM | 1803417, after QUMOND 1803525 | 1803527 | One checkpoint at the QUMOND expansion factor |
+
+The 25 Mpc/h runs use code revision 10101d3a for the continuation runner.
+The restart reads output 00001 in place and writes output 00002 in a new
+directory under /gpfs/kjhan/RAR_QUMOND/runs. The effective namelist is
+effective.nml in g434_resume_q_1803525 or g434_resume_l_1803527. QUMOND
+requests one unreachable scheduled output at a=1.1 and a periodic output at
+step 320. ΛCDM schedules one matched output and disables periodic outputs.
+Both suppress backups. The available space at submission was 58 TiB. The
+previous planning estimates were 37 GiB and 56 GiB, respectively. The job
+checks the measured parent size before starting and records the estimate
+and currently available bytes in policy.json. Restart checks include the
+saved gravity clock for QUMOND and overlapping gas and tracer inventories
+in both models. This schedule alone establishes no later galaxy properties.
