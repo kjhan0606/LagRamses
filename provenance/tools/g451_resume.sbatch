@@ -1,0 +1,82 @@
+#!/bin/bash
+#SBATCH --job-name=rar-g451-resume
+#SBATCH --partition=normal
+#SBATCH --cpus-per-task=1
+#SBATCH --time=40:00:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_resume_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_resume_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+model=$2
+show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
+cmp "$0" <(show g451_resume.sbatch)
+case $model in
+ q) id=1801899; ranks=16; mem=20480 ;;
+ l) id=1801900; ranks=8; mem=32768 ;;
+ *) exit 2 ;;
+esac
+test "$SLURM_NTASKS" = "$ranks"
+test "$SLURM_MEM_PER_CPU" = "$mem"
+prior=$base/runs/g451_epoch_${model}_$id
+(cd "$prior"
+ grep -Fxq "G451_EPOCH_VERIFIED $model" COMPLETE
+ sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256 checkpoint.sha256)
+out=$base/runs/g451_resume_${model}_$SLURM_JOB_ID
+mkdir "$out"; cd "$out"
+trap 'echo "$LINENO" >FAILED' ERR
+cp "$0" job.sbatch; echo "$rev" >revision.txt
+cp "$prior"/{ramses_final3d,check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
+for dir in ic{8..12} ssp; do ln -s "$prior/$dir" .; done
+mkdir output_00001
+for file in COMPLETE info_00001.txt data_00001.h5; do ln -s "$prior/output_00001/$file" output_00001/; done
+for script in zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py zoom_hydro_runtime.sh; do show "$script" >"$script"; done
+# Check the environment used to generate the linked checkpoint.
+cmp <(tail -n +2 zoom_hydro_runtime.sh) <(sed -n '/^module purge$/,/^fi$/p' "$prior/job.sbatch")
+py(){ env -u PYTHONPATH -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
+options=()
+if [[ $model == l ]]; then
+    qid=${3:?QUMOND continuation job}
+    [[ $qid =~ ^[0-9]+$ ]]
+    partner=$base/runs/g451_resume_q_$qid
+    (cd "$partner"; grep -Fxq 'G451_RESUMED_VERIFIED q' COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+    cp "$partner/summary.json" partner.json
+    cp "$partner/overlap.json" q_start.json
+    py -c 'import json,numpy as np,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; np.testing.assert_allclose(a["aexp"],b["saved_aexp"],rtol=1e-11,atol=0)' "$prior/summary.json" q_start.json
+    options=(partner.json)
+fi
+py zoom_resume.py prepare "$model" "$prior" "${options[@]}" >policy.json
+cat policy.json
+sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
+source zoom_hydro_runtime.sh
+export RAR_HDF5_PRESERVE_HILBERT=1
+srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null
+shopt -s nullglob
+logs=(rank_*.log); outputs=(output_[0-9]*); backups=(backup_*)
+test "${#logs[@]}" = "$ranks"
+test "${outputs[*]}" = 'output_00001 output_00002'
+test "${#backups[@]}" = 0
+test -L output_00001/data_00001.h5
+test ! -L output_00002/data_00002.h5
+grep -q 'Run completed' rank_0.log
+for f in "${logs[@]}"; do
+ if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
+done
+py zoom_resume.py compare "$model" "$prior" output_00001/data_00001.h5 >overlap.json
+options=()
+if [[ $model == l ]]; then
+    epoch=$(py -c 'import json; print(json.load(open("partner.json"))["aexp"])')
+    options=(--target "$epoch")
+fi
+py zoom_epoch.py measure "$model" output_00002/data_00002.h5 --cap 20 --qumond-step 320 "${options[@]}" >summary.json
+py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.json")]; assert a["saved_aexp"]<b["aexp"] and a["step"]<b["step"]'
+(cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)
+sha256sum --strict --status -c inputs.sha256
+sha256sum rank_*.log >logs.sha256
+sha256sum output_00002/{COMPLETE,data_00002.h5,info_00002.txt} >checkpoint.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 policy.json overlap.json summary.json logs.sha256 checkpoint.sha256 >artifacts.sha256
+echo "G451_RESUMED_VERIFIED $model" >COMPLETE

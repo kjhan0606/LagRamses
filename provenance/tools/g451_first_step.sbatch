@@ -116,26 +116,9 @@ else
 fi
 cat policy.txt
 sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d *.json *.py ssp/* "$staged"/{artifacts,views}.sha256 >inputs.sha256
-module purge
-module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
-export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
-export I_MPI_FABRICS=shm:ofi I_MPI_OFI_PROVIDER=tcp I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
-while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
-export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_FRW_INTEGRAL=1
-export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
-export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
-if [[ $model == q ]]; then
- export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
- export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
- export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_SEQUENTIAL_SEED=1
- export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_QUMOND_SECANT_GUESS=1 RAR_QUMOND_MPI_FFT=1
- export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
- export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0000019073486328125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.0000019073486328125
-else
- export RAR_COOLING_LEVEL_SUMMARY=1 RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
- export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
-fi
+show tools/zoom_hydro_runtime.sh >runtime.sh
+sha256sum runtime.sh >>inputs.sha256
+source runtime.sh
 # Sequential sink insertion is available only with use_mond. Both arms of
 # this short force comparison use the supported fresh-sink path instead.
 if [[ $phase == force_ref || $phase == newton ]]; then unset RAR_QUMOND_SEQUENTIAL_SEED; fi

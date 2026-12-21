@@ -60,7 +60,7 @@ def prepare(model, reference, partner):
                 reference_bytes=reference.stat().st_size, free_bytes=free)
 
 
-def measure(path, model, cap, target=None):
+def measure(path, model, cap, target=None, qumond_step=160):
     info = path.with_name('info_'+path.stem.split('_')[-1]+'.txt')
     meta = dict(line.strip().split('=',1) for line in info.read_text().splitlines() if '=' in line)
     meta = {key.strip():value.strip() for key,value in meta.items()}
@@ -76,7 +76,7 @@ def measure(path, model, cap, target=None):
             np.testing.assert_allclose(epoch,target,rtol=1e-11,atol=0)
         assert epoch > .01 and h['nlevelmax'].item() == cap and step > 0
         if model == 'q':
-            assert step == h['qumond_source_generation'].item() == 160
+            assert step == h['qumond_source_generation'].item() == qumond_step
             assert h['qumond_source_mode'].item()==127 and h['qumond_force_enabled'].item()==1
             assert h['qumond_particle_cloud_width'].item()==h['qumond_sink_cloud_width'].item()==2.**(1-cap)
         inv = particle_inventory(f)
@@ -132,7 +132,8 @@ if __name__ == '__main__':
     p.add_argument('snapshot',type=Path)
     p.add_argument('--cap',type=int,required=True)
     p.add_argument('--target',type=float)
+    p.add_argument('--qumond-step',type=int,default=160)
     args=parser.parse_args()
     record=(prepare(args.model,args.reference,args.partner) if args.mode=='prepare'
-            else measure(args.snapshot,args.model,args.cap,args.target))
+            else measure(args.snapshot,args.model,args.cap,args.target,args.qumond_step))
     print(json.dumps(record,indent=2,allow_nan=False))
