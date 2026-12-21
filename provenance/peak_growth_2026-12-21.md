@@ -143,3 +143,14 @@ measure the response again before relating it to galaxy structure.
 figure and checked the total and internal powers from the five terms.
 The geometric check used the original Q and N snapshots. All four
 jobs completed on Grammar and produced only compact diagnostics.
+
+## Follow-up near z = 71
+
+Grammar 1799881 at 91965a8e is pending success of QUMOND 1790730.
+Newtonian control 1791920 has completed. This [analysis](tools/peak_affine320.py)
+uses the original q_PP branch only. It checks the step-160 result again
+and fits the same field at step 320. It projects the new residual onto
+the old one and measures the part orthogonal to the earlier pattern.
+This tests whether the spatial form changes as the amplitude grows.
+The job requests one CPU and 12 GiB for up to 30 minutes with no
+new snapshots or backups. No step-320 measurement is available yet.
