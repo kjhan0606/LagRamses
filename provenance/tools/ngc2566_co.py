@@ -10,9 +10,14 @@ from astropy.wcs import WCS
 from vla_angst_metadata import read_csv, write_csv
 
 
-def probe(root, results, out):
+def probe(root, results, out, candidates=None):
     host, = [t for t in read_csv(results/"phangs_v4_annuli/sources.csv") if t["galaxy"]=="NGC2566"]
     match, = read_csv(results/"phangs_rings_1800866/matches.csv")
+    quartet = [float(match[k]) for k in "abcd"]
+    choices = [match] if candidates is None else read_csv(candidates)
+    if not choices or any(row["galaxy"] != "NGC2566" for row in choices):
+        raise ValueError("Expected only NGC 2566 ring configurations")
+    radii = sorted(set(quartet + [float(row[k]) for row in choices for k in "abcd"]))
     center=SkyCoord(float(host["RA_DEG"]), float(host["DEC_DEG"]), unit="deg")
     pa=float(host["PA_DEG"])*u.deg
     cosi=np.cos(np.deg2rad(float(host["INCL_DEG"])))
@@ -36,7 +41,7 @@ def probe(root, results, out):
         assert a.separation(b).arcsec.max()<.01
         for phase0 in (0.,.25):
             phase=np.deg2rad(np.arange(720)*.5 + phase0)
-            for r in [float(match[k]) for k in "abcd"]:
+            for r in radii:
                 angle=np.rad2deg(r/(1000*float(host["DIST_MPC"])))*3600
                 dx=angle*np.cos(phase)
                 dy=angle*cosi*np.sin(phase)
@@ -53,6 +58,29 @@ def probe(root, results, out):
                                     above_3sigma=detected.mean(),axis_plus=detected[np.cos(phase)>.8].mean(),
                                     axis_minus=detected[np.cos(phase)<-.8].mean()))
     write_csv(out/"co_rings.csv",records)
+    if candidates is None:
+        return
+    # Reproduce the earlier CO coverage at the original four radii.
+    original = read_csv(results/"ngc2566_co_1800951/co_rings.csv")
+    for row in original:
+        same, = (x for x in records if x["mask"]==row["mask"] and x["phase_deg"]==float(row["phase_deg"])
+                 and abs(x["r_kpc"]-float(row["r_kpc"]))<1.e-8)
+        for key in ("finite_positive_error", "above_3sigma", "image_fraction"):
+            np.testing.assert_allclose(same[key],float(row[key]),atol=1.e-10,rtol=0)
+    reference_gap = min(np.diff(sorted(quartet)))
+    psf = read_csv(results/"ngc2566_mass_1800941/psf.csv")
+    original_beams = np.array([float(row["gap_beams"]) for row in psf])
+    summaries = []
+    for row in choices:
+        selected = [float(row[k]) for k in "abcd"]
+        beams = original_beams * min(np.diff(sorted(selected))) / reference_gap
+        broad = [x for x in records if x["mask"]=="broad" and x["r_kpc"] in selected]
+        assert len(broad)==8
+        summaries.append(dict(**{k: row[k] for k in "abcd"}, min_gap_w1_beams=beams.min(),
+                              max_gap_w1_beams=beams.max(), two_beam_fits=int(sum(beams>=2)),
+                              total_w1_fits=len(beams), min_co_valid_fraction=min(x["finite_positive_error"] for x in broad),
+                              min_co_detected_fraction=min(x["above_3sigma"] for x in broad)))
+    write_csv(out/"quartets.csv",summaries)
 
 
 if __name__ == "__main__":
