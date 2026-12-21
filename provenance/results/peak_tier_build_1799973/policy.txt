@@ -1,0 +1,1 @@
+Build and parse tests. No generation, simulation or dumps. 2 GiB allowance.
