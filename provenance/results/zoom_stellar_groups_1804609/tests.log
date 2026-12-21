@@ -1,0 +1,8 @@
+test_families_and_current_mass (test_zoom_stellar_groups.StellarAssociations.test_families_and_current_mass) ... ok
+test_periodic_all_pairs (test_zoom_stellar_groups.StellarAssociations.test_periodic_all_pairs) ... ok
+test_periodic_chain (test_zoom_stellar_groups.StellarAssociations.test_periodic_chain) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.218s
+
+OK
