@@ -29,6 +29,13 @@ trap 'touch "$root/FAILED"' ERR
 cp "$0" job.sbatch
 echo "$rev" > revision.txt
 git -C "$repo" show "$rev:provenance/tools/peak_tier_first.sh" > runner.sh
+label=$model
+gravity=qumond
+if [[ $label == n ]];then
+    [[ $sample == sample && $last == 14 ]]
+    model=q
+    gravity=newton
+fi
 case "$model" in
     q) test "$SLURM_NTASKS" = 16
        donor=peak_qpp_first_q_1790427
@@ -96,7 +103,13 @@ if [[ $sample == sample ]];then
     expected=$(awk -v path="$model/ramses_final3d" '$2==path{print $1}' "$p/products.sha256")
     git -C "$repo" show "$rev:provenance/tools/peak_ellipsoid_sample.py" >sample.py
 fi
-cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
+if [[ $label == n ]];then
+    deck=c818c5c0a2fec9bae944974cb0c6bb52c6dba535370cca799f60f6d611c27be8
+    tags[0]=use_mond=.false.
+    git -C "$repo" show "$rev:provenance/results/$donor/effective.nml" | sed 's/^ use_mond=\.true\.$/ use_mond=.false./' |cmp effective.nml -
+else
+    cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
+fi
 echo "$deck  effective.nml" |sha256sum --strict --status -c -
 for key in nstepmax=1 nrestart=0 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
     hydro=.true. pic=.true. cosmo=.true. poisson=.true. use_fftw=.true. abort_on_mg_nonconvergence=.true. \
@@ -111,7 +124,7 @@ grep -Fq 'use_snii=.true.,use_snia=.true.' effective.nml
 free=$(df -B1 --output=avail .|tail -1)
 budget=$((8*1024**3))
 ((free > 2*budget))
-echo "Nested L$last $model z99 reader and one hydro step $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. budget=$budget free=$free" | tee output_policy.txt
+echo "Nested L$last $label z99 reader and one hydro step $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. budget=$budget free=$free" | tee output_policy.txt
 (cd "$fields"
  grep -Fxq "TIER_FIELDS_STAGED pilot" COMPLETE
  grep -Fxq 8c7273f051d249057ed77cff56c4c0527a9727e5 revision.txt
@@ -166,6 +179,7 @@ if [[ $model == q ]]; then
     export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
     export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_SEQUENTIAL_SEED=1
+    if [[ $label == n ]];then export RAR_QUMOND_SEQUENTIAL_SEED=0;fi
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.01 RAR_QUMOND_MPI_FFT=1
     export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
     export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=$width RAR_NATIVE_SINK_CLOUD_WIDTH=$width
@@ -192,7 +206,7 @@ for f in "${logs[@]}"; do
 done
 unset LD_LIBRARY_PATH
 if [[ $model == q ]];then
-    "$py" -sB peak_dual_mask.py "$audit" qumond > summary.json
+    "$py" -sB peak_dual_mask.py "$audit" "$gravity" > summary.json
 else
     grep -Eq 'Main step=[[:space:]]*1 ' run.log
     grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 run.log
@@ -233,12 +247,23 @@ PY
     "$py" -sB lcdm_peak_base_tree.py merged > base_summary.json
 fi
 "$py" -sB peak_tier_audit.py post "$model" > checked.json
+if [[ $label == n ]];then
+    "$py" -IB - <<'PY'
+import json
+from pathlib import Path
+p=Path("checked.json")
+d=json.loads(p.read_text())
+assert d["model"]=="q"
+d["model"]="n"
+p.write_text(json.dumps(d,indent=2)+"\n")
+PY
+fi
 "$py" -IsB -c 'from pathlib import Path; assert sum(p.stat().st_size for p in Path(".").iterdir() if p.is_file()) < 8*1024**3'
 sha256sum --strict --status -c inputs.sha256
 sha256sum "${logs[@]}" *_tree_audit_rank*.txt > logs.sha256
 if [[ $sample == sample ]];then
-    "$py" -sB sample.py "$model" "$SLURM_NTASKS" > sample.json
+    "$py" -sB sample.py "$label" "$SLURM_NTASKS" > sample.json
     sha256sum initial_force_*.bin >>logs.sha256
 fi
 sha256sum job.sbatch runner.sh revision.txt jobid.txt staged.sha256 AUDITED effective.nml output_policy.txt timing.txt inputs.sha256 logs.sha256 *.json > artifacts.sha256
-echo "TIER_STEP_VERIFIED $model" > COMPLETE
+echo "TIER_STEP_VERIFIED $label" > COMPLETE
