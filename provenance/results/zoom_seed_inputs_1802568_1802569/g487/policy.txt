@@ -1,0 +1,1 @@
+Mode inputs, writer precision single. One planned z=99 IC pair, no evolution, snapshots or backups. G487 shared L8-L12 noise and two GRAFIC field sets. Working budget 220 GiB. Free bytes 63715051307008. Inputs /gpfs/kjhan/RAR_QUMOND/analysis/g487_seed_inputs_1802568/{l,q}/music.conf.

@@ -1,0 +1,1 @@
+Mode inputs, writer precision single. One planned z=99 IC pair, no evolution, snapshots or backups. G503 shared L8-L12 noise and two GRAFIC field sets. Working budget 275 GiB. Free bytes 63715051307008. Inputs /gpfs/kjhan/RAR_QUMOND/analysis/g503_seed_inputs_1802569/{l,q}/music.conf.

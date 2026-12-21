@@ -1,0 +1,7 @@
+# Initial-condition inputs for G487 and G503
+
+Grammar jobs 1802568 and 1802569 staged the registered MUSIC configurations for the final two regions of the 25 comoving Mpc/h sample. The trace comes from the NGC 7793 mass selection in the parent calculation. G487 contains 2,563 traced parent cells and G503 contains 4,296. In each region the box encloses every corner of every traced cell plus four level-12 cells at each face, including across periodic boundaries. The pair shares the refinement geometry and level-8 through level-12 random seeds. The QUMOND configuration reads the ΛCDM noise caches and writes baryons only.
+
+Both jobs checked the coordinates against the archived trace checksums and verified the single-precision executable and both redshift-99 transfer tables. The jobs wrote configuration files, scripts and manifests only. The two field sets for each region still require generation. Disk estimates are [188 and 241 GiB](../zoom_precision_registration_1802502/) for G487 and G503 respectively.
+
+The normalization check uses the baryon-only velocity factors from the [two-precision G451 runs](../zoom_ic_precision_1802438/). The single-precision executable reports 241.915688485 and the double-precision run reports 241.915681768. Using a precision-specific reference preserves the original relative tolerance of 10⁻⁹. The remaining numerical question concerns the small-scale perturbations generated on the full five-level mesh.
