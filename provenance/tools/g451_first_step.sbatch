@@ -20,6 +20,12 @@ case "$target" in
  *) exit 2 ;;
 esac
 [[ $stage_job =~ ^[0-9]+$ ]]
+phase=${5:-first}
+case "$phase" in
+ first) ;;
+ epoch) test "$target" = g451 ;;
+ *) exit 2 ;;
+esac
 staged=$base/initial_conditions/${target}_reader_inputs_$stage_job
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_first_step.sbatch)
@@ -35,7 +41,7 @@ test "$SLURM_MEM_PER_CPU" = "$mem"
  grep "^.*  $model/ic" views.sha256|sha256sum --strict --status -c -
  cmp "$nml" "$model/effective.nml")
 (cd "$donor"; grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE; grep '  ssp/' inputs.sha256|sha256sum --strict --status -c -)
-out=$base/runs/${target}_first_${model}_$SLURM_JOB_ID
+out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
 ((free > 4*1024**3))
 mkdir "$out"; cd "$out"
@@ -50,10 +56,34 @@ for level in {8..12}; do ln -s "$staged/$model/ic$level" .;done
 for s in check_qumond_cosmo_step check_grafic_zoom_reader; do git -C "$repo" show "$rev:tests/$s.py" >"$s.py"; done
 show tools/g451_first_audit.py >check.py
 show tools/lcdm_g434_trace_density.py >lcdm_g434_trace_density.py
-echo "${target^^} $model reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups, zero dump bytes; 4 GiB diagnostics allowance; free bytes $free." >policy.txt
+py=/home/kjhan/miniconda3/bin/python
+clean_py(){ env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE "$py" -sB "$@"; }
+if [[ $phase == first ]]; then
+    clean_py check.py "$model" "$donor" >control.json
+    echo "${target^^} $model reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes $free." >policy.txt
+else
+    budget=$base/analysis/zoom_first_mass_1801836
+    baseline=$base/analysis/zoom_first_mass_1801833
+    for checked in "$budget" "$baseline"; do
+        (cd "$checked"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+    done
+    cp "$budget/$model.json" initial.json
+    cp "$baseline/$model.json" control.json
+    show tools/zoom_epoch.py >zoom_epoch.py
+    show tools/peak_qpp_p3_epoch.py >peak_qpp_p3_epoch.py
+    options=()
+    if [[ $model == l ]]; then
+        partner_id=${6:?QUMOND checkpoint job}
+        [[ $partner_id =~ ^[0-9]+$ ]]
+        partner=$base/runs/g451_epoch_q_$partner_id
+        (cd "$partner"; grep -Fxq 'G451_EPOCH_VERIFIED q' COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+        cp "$partner/summary.json" partner.json
+        options=(--partner partner.json)
+    fi
+    clean_py zoom_epoch.py prepare "$model" "$donor/output_00001/data_00001.h5" "${options[@]}" >policy.txt
+fi
 cat policy.txt
-sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d capacity.json *.py ssp/* "$staged"/{artifacts,views}.sha256 >inputs.sha256
-env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB check.py "$model" "$donor" >control.json
+sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d *.json *.py ssp/* "$staged"/{artifacts,views}.sha256 >inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -77,11 +107,32 @@ fi
 srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null
 shopt -s nullglob
 outputs=(output_[0-9]* backup_*); logs=(rank_*.log)
-test "${#outputs[@]}" = 0; test "${#logs[@]}" = "$ranks"
+test "${#logs[@]}" = "$ranks"
+if [[ $phase == first ]]; then
+    test "${#outputs[@]}" = 0
+else
+    test "${#outputs[@]}" = 1
+    test "${outputs[0]}" = output_00001
+    test -s output_00001/COMPLETE
+fi
 for f in "${logs[@]}";do
  if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
-env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB check.py "$model" >summary.json
+if [[ $phase == first ]]; then
+    clean_py check.py "$model" >summary.json
+    marker=INITIAL_STEP
+else
+    grep -q 'Run completed' rank_0.log
+    options=()
+    if [[ $model == l ]]; then
+        epoch=$(clean_py -c 'import json; print(json.load(open("partner.json"))["aexp"])')
+        options=(--target "$epoch")
+    fi
+    clean_py zoom_epoch.py measure "$model" output_00001/data_00001.h5 --cap 20 "${options[@]}" >summary.json
+    sha256sum output_00001/{COMPLETE,data_00001.h5,info_00001.txt} >checkpoint.sha256
+    marker=EPOCH
+fi
 sha256sum rank_*.log >logs.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 logs.sha256 policy.txt effective.nml control.json summary.json >artifacts.sha256
-echo "${target^^}_INITIAL_STEP_VERIFIED $model" >COMPLETE
+if [[ $phase == epoch ]]; then sha256sum checkpoint.sha256 >>artifacts.sha256; fi
+echo "${target^^}_${marker}_VERIFIED $model" >COMPLETE

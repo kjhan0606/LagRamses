@@ -1,0 +1,138 @@
+"""Set the first restart epoch and measure the tagged gas at the saved epoch."""
+import argparse
+import json
+import math
+from pathlib import Path
+import re
+import shutil
+
+import h5py
+import numpy as np
+
+from peak_qpp_p3_epoch import particle_inventory
+
+
+def prepare(model, reference, partner):
+    # Size the one planned dump using the measured leaves and particles at the
+    # first step and the corresponding measured 100 Mpc/h checkpoint size.
+    first = json.loads(Path('initial.json').read_text())
+    baseline = json.loads(Path('control.json').read_text())
+    ratio = first['inventory_leaves'] / baseline['inventory_leaves']
+    if model == 'l':
+        ratio = max(ratio, first['initial_cdm'] / baseline['initial_cdm'])
+    projected = math.ceil(reference.stat().st_size * ratio)
+    free = shutil.disk_usage('.').free
+    if free < 2 * projected + 4 * 1024**3:
+        raise ValueError('Insufficient free space for checkpoint and growth allowance')
+    deck = Path('effective.nml')
+    text = deck.read_text()
+    def change(key, old, new):
+        nonlocal text
+        text, count = re.subn(rf'(?m)^([ \t]*{key}=){re.escape(old)}$', rf'\g<1>{new}', text)
+        if count != 1:
+            raise ValueError(f'Unexpected initial setting for {key}')
+    epoch = None
+    if model == 'q':
+        change('nstepmax', '1', '161')
+        change('foutput', '1000000000', '160')
+    else:
+        epoch = json.loads(partner.read_text())['aexp']
+        if not .01 < epoch < 1.:
+            raise ValueError('Invalid QUMOND epoch')
+        change('nstepmax', '1', '512')
+        change('match_aout', '.false.', '.true.')
+        change('aout', '1.1', format(epoch, '.17g'))
+    deck.write_text(text)
+    assignments = {line.strip() for line in deck.read_text().splitlines()}
+    required = {'noutput=1', 'fbackup=1000000000', 'tout=1.0d100', 'nrestart=0',
+                'hydro=.true.', 'cosmo=.true.', 'use_fftw=.true.', 'metal=.true.',
+                'cooling=.true.', 'agn=.true.', "radiation_transport='none'", 'dust_mass_enabled=.false.'}
+    if model == 'q':
+        required.update(('foutput=160', 'nstepmax=161', 'aout=1.1'))
+    else:
+        required.update(('foutput=1000000000', 'match_aout=.true.', 'aout='+format(epoch,'.17g')))
+    if not required <= assignments:
+        raise ValueError(f'Missing effective settings {required-assignments}')
+    return dict(namelist=str(deck.resolve()), model=model, matched_aexp=epoch,
+                scheduled_aout=epoch if model=='l' else 1.1,
+                periodic_steps=160 if model=='q' else 1000000000,
+                expected_dumps=1, expected_backups=0, estimated_bytes=projected,
+                reference_bytes=reference.stat().st_size, free_bytes=free)
+
+
+def measure(path, model, cap, target=None):
+    info = path.with_name('info_'+path.stem.split('_')[-1]+'.txt')
+    meta = dict(line.strip().split('=',1) for line in info.read_text().splitlines() if '=' in line)
+    meta = {key.strip():value.strip() for key,value in meta.items()}
+    if not (path.parent/'COMPLETE').is_file():
+        raise ValueError('Incomplete checkpoint')
+    slot = 19 if model=='q' else 18
+    with h5py.File(path) as f:
+        h = f['header'].attrs
+        epoch = h['aexp'].item()
+        step = h['nstep_coarse'].item()
+        np.testing.assert_allclose(epoch,float(meta['aexp']),rtol=1e-12,atol=0)
+        if target is not None:
+            np.testing.assert_allclose(epoch,target,rtol=1e-11,atol=0)
+        assert epoch > .01 and h['nlevelmax'].item() == cap and step > 0
+        if model == 'q':
+            assert step == h['qumond_source_generation'].item() == 160
+            assert h['qumond_source_mode'].item()==127 and h['qumond_force_enabled'].item()==1
+            assert h['qumond_particle_cloud_width'].item()==h['qumond_sink_cloud_width'].item()==2.**(1-cap)
+        inv = particle_inventory(f)
+        max_h = mass = gas_mass = volume = 0.
+        selected = leaves = 0
+        unit_d = float(meta['unit_d'])
+        assert unit_d > 0
+        for level in range(8,cap+1):
+            key=f'level_{level}'
+            if key not in f['hydro']:
+                continue
+            gas=f['hydro'][key]
+            flags=f['amr'][key]['son_flag']
+            for pos in range(0,len(flags),262144):
+                sl=slice(pos,pos+262144)
+                leaf=flags[sl]==0
+                if not leaf.any():
+                    continue
+                density,px,py,pz,energy,hydrogen,tracer=[gas[f'uold_{i}'][sl][leaf] for i in (1,2,3,4,5,7,slot)]
+                if not np.all(np.isfinite(density) & (density>0)):
+                    raise ValueError('Invalid leaf density')
+                thermal=energy-.5*(px**2+py**2+pz**2)/density
+                if not np.all(np.isfinite(thermal) & (thermal>0)):
+                    raise ValueError('Invalid leaf internal energy')
+                fraction=tracer/density
+                if not np.all(np.isfinite(fraction)&(fraction>=-1e-7)&(fraction<=1+1e-7)):
+                    raise ValueError('Invalid gas tracer')
+                if not np.all(np.isfinite(hydrogen)&(hydrogen>=0)&(hydrogen <= density*(1+1e-7))):
+                    raise ValueError('Invalid hydrogen density')
+                tagged=fraction>.5
+                if tagged.any():
+                    max_h=max(max_h,float(hydrogen[tagged].max())*unit_d/1.66e-24)
+                selected+=int(tagged.sum())
+                leaves+=density.size
+                volume+=density.size/8**level
+                mass+=tracer.sum(dtype=float)/8**level
+                gas_mass+=density.sum(dtype=float)/8**level
+        assert volume==1. and selected>0 and max_h>0
+    return dict(model=model,aexp=epoch,redshift=1/epoch-1,step=step,leaves=leaves,
+                tagged_leaves=selected,tagged_mass_box=mass,gas_mass_box=gas_mass,
+                peak_tagged_hydrogen_cm3=max_h,checkpoint_bytes=path.stat().st_size,**inv)
+
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest='mode',required=True)
+    p=sub.add_parser('prepare')
+    p.add_argument('model',choices=('q','l'))
+    p.add_argument('reference',type=Path)
+    p.add_argument('--partner',type=Path)
+    p=sub.add_parser('measure')
+    p.add_argument('model',choices=('q','l'))
+    p.add_argument('snapshot',type=Path)
+    p.add_argument('--cap',type=int,required=True)
+    p.add_argument('--target',type=float)
+    args=parser.parse_args()
+    record=(prepare(args.model,args.reference,args.partner) if args.mode=='prepare'
+            else measure(args.snapshot,args.model,args.cap,args.target))
+    print(json.dumps(record,indent=2,allow_nan=False))
