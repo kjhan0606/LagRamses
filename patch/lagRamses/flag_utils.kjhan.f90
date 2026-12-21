@@ -528,6 +528,9 @@ subroutine userflag_fine(ilevel)
      endif
   endif
 
+#if NDIM==3
+  if(.not.init)call rar_grafic_floor(ilevel,skip_loc,xc)
+#endif
   ! The void floor is independent of density and remains active during the
   ! cooling holdback.  It is evaluated first so the early return below only
   ! suppresses the ordinary high-level criteria.
@@ -1848,3 +1851,147 @@ subroutine compute_fpr_m_refine_eff(ilevel)
   end if
 
 end subroutine compute_fpr_m_refine_eff
+
+#if NDIM==3
+! Optional comoving floor for the intermediate shell of a nested GRAFIC zoom.
+! Do not advect the floor or overwrite the passive stellar birth tracer.
+subroutine rar_grafic_floor(ilevel,skip_loc,xc)
+  use amr_commons
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+#include "amr_index.h"
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
+  integer,intent(in)::ilevel
+  real(dp),intent(in)::skip_loc(3),xc(twotondim,3)
+  type shell_map
+     integer::offset(3),marked
+     integer,allocatable::key(:,:,:)
+  end type
+  type(shell_map),allocatable,save::maps(:)
+  integer,save::limit=-1
+  logical,save::audit=.false.
+  character(len=32)::env
+  integer::ios,i,ig,ind,cell,p(3),k,nnew,info,dims(3)
+  integer,allocatable::hits(:),total(:)
+  real(dp)::inv_dx
+
+  if(limit<0)then
+     limit=0
+     call get_environment_variable('RAR_GRAFIC_FLOOR_LEVEL',env,status=ios)
+     if(ios==1)return
+     if(ios/=0.or.len_trim(env)==0.or.verify(trim(env),'0123456789')/=0)call fail_floor()
+     read(env,*,iostat=ios)limit
+     if(ios/=0.or.limit<=levelmin.or.limit>nlevelmax)call fail_floor()
+     if(.not.hydro.or..not.poisson.or.filetype/='grafic'.or.ivar_refine/=18.or.nrestart/=0)call fail_floor()
+     if(multiple.or.simple_boundary.or.icoarse_max/=icoarse_min.or.jcoarse_max/=jcoarse_min.or. &
+          kcoarse_max/=kcoarse_min)call fail_floor()
+     call get_environment_variable('RAR_GRAFIC_FLOOR_AUDIT',env,status=ios)
+     audit=ios==0.and.trim(env)=='1'
+     allocate(maps(levelmin:limit-1))
+  endif
+  if(ilevel<levelmin.or.ilevel>=limit)return
+
+  associate(m=>maps(ilevel))
+    if(.not.allocated(m%key))call load_map(m)
+    dims=shape(m%key)
+    if(audit)then
+       allocate(hits(m%marked),total(m%marked))
+       hits=0
+    endif
+    inv_dx=2.0_dp**ilevel
+    nnew=0
+    do i=1,active(ilevel)%ngrid
+       ig=active(ilevel)%igrid(i)
+       do ind=1,twotondim
+          p=floor((xg(ig,1:3)+xc(ind,:)-skip_loc)*inv_dx)-m%offset+1
+          if(any(p<1).or.any(p>dims))cycle
+          k=m%key(p(1),p(2),p(3))
+          if(k==0)cycle
+          cell=ICELL_OF(ig,ind)
+          ! Count realized children before requesting the next regrid.
+          if(audit.and.son(cell)>0)hits(k)=hits(k)+1
+          if(flag1(cell)==0)then
+             flag1(cell)=1
+             nnew=nnew+1
+          endif
+       enddo
+    enddo
+    nflag=nflag+nnew
+    if(audit)then
+#ifndef WITHOUTMPI
+       call MPI_ALLREDUCE(hits,total,m%marked,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+       total=hits
+#endif
+       if(myid==1)write(*,'(A,6(1X,I0))')'RAR_GRAFIC_FLOOR_V1',nstep_coarse,ilevel,m%marked, &
+            count(total==1),count(total==0),count(total>1)
+       if(any(total/=1))call fail_floor()
+       deallocate(hits,total)
+    endif
+  end associate
+contains
+  subroutine load_map(mask)
+    type(shell_map),intent(inout)::mask
+    integer::u,ix,iy,iz,n(3),header(3),status
+    real(4)::spacing,origin(3),cosmology(5)
+    real(4),allocatable::plane(:,:)
+    real(dp)::offset(3)
+    n=[n1(ilevel),n2(ilevel),n3(ilevel)]
+    if(any(n<=0).or.product(real(n,dp))>huge(1).or.dxini(ilevel)<=0)call fail_floor()
+    offset=[xoff1(ilevel),xoff2(ilevel),xoff3(ilevel)]/dxini(ilevel)
+    mask%offset=nint(offset)
+    if(any(abs(offset-mask%offset)>1.d-3).or.any(mask%offset<0).or. &
+         any(mask%offset+n>2.0_dp**ilevel))call fail_floor()
+    allocate(mask%key(n(1),n(2),n(3)))
+    status=0
+    if(myid==1)then
+       open(newunit=u,file=trim(initfile(ilevel))//'/ic_refmap',form='unformatted', &
+            status='old',action='read',iostat=status)
+       if(status==0)then
+          read(u,iostat=status)header,spacing,origin,cosmology
+          if(status==0)then
+             if(any(header/=n).or..not.all(ieee_is_finite([spacing,origin])).or.spacing<=0)status=1
+             if(abs(spacing/dxini(ilevel)-1)>1.d-6.or.any(abs(origin/dxini(ilevel)-offset)>1.d-3))status=1
+          endif
+          allocate(plane(n(1),n(2)))
+          mask%marked=0
+          do iz=1,n(3)
+             if(status/=0)exit
+             read(u,iostat=status)plane
+             if(status/=0)exit
+             if(any(plane/=0.and.plane/=1))then
+                status=1
+                exit
+             endif
+             do iy=1,n(2)
+                do ix=1,n(1)
+                   mask%key(ix,iy,iz)=0
+                   if(plane(ix,iy)==0)cycle
+                   mask%marked=mask%marked+1
+                   mask%key(ix,iy,iz)=mask%marked
+                enddo
+             enddo
+          enddo
+          close(u)
+          deallocate(plane)
+       endif
+    endif
+#ifndef WITHOUTMPI
+    call MPI_BCAST(status,1,MPI_INTEGER,0,MPI_COMM_WORLD,info)
+#endif
+    if(status/=0)call fail_floor()
+#ifndef WITHOUTMPI
+    call MPI_BCAST(mask%key,size(mask%key),MPI_INTEGER,0,MPI_COMM_WORLD,info)
+#endif
+    mask%marked=maxval(mask%key)
+    if(mask%marked==0)call fail_floor()
+  end subroutine load_map
+
+  subroutine fail_floor()
+    if(myid==1)write(*,*)'ERROR: invalid GRAFIC floor or missing child at level',ilevel
+    call clean_stop
+  end subroutine fail_floor
+end subroutine rar_grafic_floor
+#endif
