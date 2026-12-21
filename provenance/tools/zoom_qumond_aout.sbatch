@@ -41,7 +41,8 @@ echo "Small QUMOND output-clock test. $out/{fresh,restart}/effective.nml. Each n
 git -C "$repo" show "$rev:provenance/tools/zoom_hydro_runtime.sh" >runtime.sh
 model=q
 source runtime.sh
-unset RAR_QUMOND_ZOOM_TRACER
+# The fixture has a fixed refinement map and no separate birth-mask tracer.
+unset RAR_QUMOND_ZOOM_TRACER RAR_QUMOND_COMPOSITE_REGRID RAR_QUMOND_SEQUENTIAL_SEED
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.001953125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.001953125
 export RAR_HDF5_PRESERVE_HILBERT=1
 sha256sum "$solver" ic{3,4,5}/* ssp/* fresh/effective.nml restart/effective.nml >inputs.sha256
