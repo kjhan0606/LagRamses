@@ -38,7 +38,7 @@ def deck(source, model, target="g451"):
 
 
 def run(seed, target="g451"):
-    if target not in ("g434", "g451", "g470"):
+    if target not in ("g434", "g451", "g470", "g1059"):
         raise ValueError(f"Unsupported target {target}")
     levels = range(8,13)
     parent = {model:json.loads((seed/(model+".json")).read_text()) for model in "lq"}
