@@ -1,0 +1,104 @@
+{
+  "seed": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g434_seed_pair_1802010",
+  "target": "g434",
+  "mode": "species",
+  "z": 99,
+  "shift_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "weighting": "equal volume within the traced parent cells",
+  "left": "LCDM baryons",
+  "right": "LCDM CDM",
+  "level_8": {
+    "cells": 2196,
+    "peculiar_velocity_kms": {
+      "mean_left": [
+        2.000420464610268,
+        1.6079359861190283,
+        -8.19260652663902
+      ],
+      "mean_right": [
+        2.0973760957566925,
+        1.6713105058115152,
+        -8.535982565462373
+      ],
+      "about_trace_mean": {
+        "rms_left": 7.692190481276388,
+        "rms_right": 8.012260987527076,
+        "right_over_left": 1.0416097998391711,
+        "correlation": 0.9999997809383624,
+        "difference_rms": 0.32011268533779247
+      },
+      "about_parent_cell_means": {
+        "rms_left": 0.0,
+        "rms_right": 0.0,
+        "right_over_left": null,
+        "correlation": null,
+        "difference_rms": 0.0
+      }
+    },
+    "baryon_minus_cdm": {
+      "mean_vector_kms": [
+        -0.09695563114642436,
+        -0.06337451969248686,
+        0.34337603882335266
+      ],
+      "bulk_speed_kms": 0.3623862969198359,
+      "rms_speed_kms": 0.4835245180023921,
+      "rms_about_bulk_kms": 0.32011268533779247,
+      "bulk_fraction_of_mean_square": 0.5617027277580726,
+      "speed_p10_p50_p90_kms": [
+        0.3696678899552732,
+        0.4673821455079179,
+        0.5947873497803389
+      ]
+    }
+  },
+  "level_12": {
+    "cells": 8994816,
+    "peculiar_velocity_kms": {
+      "mean_left": [
+        2.0004204674583264,
+        1.607935981381167,
+        -8.192606530258487
+      ],
+      "mean_right": [
+        2.0973760948596754,
+        1.6713105116000857,
+        -8.535982563529371
+      ],
+      "about_trace_mean": {
+        "rms_left": 7.781917655775936,
+        "rms_right": 8.10663095944496,
+        "right_over_left": 1.0417266434871635,
+        "correlation": 0.999991183050863,
+        "difference_rms": 0.3264217615687723
+      },
+      "about_parent_cell_means": {
+        "rms_left": 1.1783242342533273,
+        "rms_right": 1.23334477988903,
+        "right_over_left": 1.0466938929339493,
+        "correlation": 0.9996381381333199,
+        "difference_rms": 0.06386731324104171
+      }
+    },
+    "baryon_minus_cdm": {
+      "mean_vector_kms": [
+        -0.096955627401349,
+        -0.06337453021891881,
+        0.34337603327088395
+      ],
+      "bulk_speed_kms": 0.36238629249752957,
+      "rms_speed_kms": 0.48772429857018723,
+      "rms_about_bulk_kms": 0.3264217615687723,
+      "bulk_fraction_of_mean_square": 0.5520707503066788,
+      "speed_p10_p50_p90_kms": [
+        0.36297776894904854,
+        0.47186068311973584,
+        0.6046072845764441
+      ]
+    }
+  }
+}
