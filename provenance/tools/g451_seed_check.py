@@ -1,5 +1,6 @@
-"""Validate the parent phases, gas fields and realized refinement of the G451 pair."""
+"""Validate the parent phases, gas fields and realized refinement of a candidate zoom pair."""
 from contextlib import ExitStack
+import csv
 import json
 from pathlib import Path
 import re
@@ -13,11 +14,11 @@ from lcdm_g434_music_replay import open_field, read_plane
 from zoom_target_grids import grids
 
 
-def check(model):
+def check(model, target="g451"):
     root = Path(model)
     log = (root/"music.conf_log.txt").read_text()
     geo = grids(root/"music.conf_log.txt")
-    expected = json.loads(Path("regions.json").read_text())["g451"]
+    expected = json.loads(Path("regions.json").read_text())[target]
     assert json.loads(json.dumps(geo))==expected
     assert "Input transfer table covers the nonzero Fourier modes" in log
     if model=="l":
@@ -33,8 +34,18 @@ def check(model):
         for key,v in (("pnorm",3.02318319258e-11),("vfact",241.91568174695)):
             actual, = re.findall(rf"cosmology/{key}\s*=\s*(\S+)",log)
             np.testing.assert_allclose(float(actual),v,rtol=1.e-9,atol=0)
-    cells = (np.floor(np.loadtxt("points.txt")*256).astype(int)+geo["shift"])%256
-    assert cells.shape==(2015,3)
+    if target == "g451" and not Path("targets.csv").exists():
+        expected_cells = 2015  # Historic G451 run directories predate the staged catalogue.
+    else:
+        with Path("targets.csv").open() as stream:
+            entry, = (row for row in csv.DictReader(stream) if f"g{row['group']}" == target)
+        assert entry["engineering_shortlist"] == "True"
+        expected_cells = int(entry["traced"])
+    points = np.loadtxt("points.txt")
+    assert points.shape == (expected_cells, 3)
+    assert np.all((points >= 0) & (points < 1))
+    cells = (np.floor(points*256).astype(int)+geo["shift"])%256
+    assert len(np.unique(cells, axis=0)) == len(cells)
     rows = []
     for lev,_,dims in geo["poisson"]:
         folder=root/f"ics/level_{lev:03}"
@@ -86,4 +97,4 @@ def check(model):
 
 
 if __name__=="__main__":
-    print(json.dumps(check(sys.argv[1]),indent=2))
+    print(json.dumps(check(*sys.argv[1:]),indent=2))
