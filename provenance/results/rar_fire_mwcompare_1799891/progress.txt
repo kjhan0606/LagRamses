@@ -1,0 +1,4 @@
+m12i fixed radius 6.25
+m12f fixed radius 9.75
+m12m fixed radius 3.75
+MW_COMPARISON_VERIFIED
