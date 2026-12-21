@@ -76,9 +76,28 @@ def measure(seed, target, mode):
             row["density_contrast"] = summarize([moments(sample("l", "ic_deltab"),
                                                          sample("q", "ic_deltab"))])
         right, species = ("q", "b") if mode == "models" else ("l", "c")
-        row["peculiar_velocity_kms"] = summarize([
-            moments(sample("l", "ic_velb"+axis), sample(right, "ic_vel"+species+axis))
-            for axis in "xyz"])
+        components = []
+        speed_squared = np.zeros((len(cells), width**3)) if mode == "species" else None
+        for axis in "xyz":
+            baryons = sample("l", "ic_velb"+axis)
+            partner = sample(right, "ic_vel"+species+axis)
+            components.append(moments(baryons, partner))
+            if speed_squared is not None:
+                speed_squared += (baryons - partner)**2
+        velocities = summarize(components)
+        row["peculiar_velocity_kms"] = velocities
+        if speed_squared is not None:
+            # The regional baryon-CDM drift disappears if each species is centred first.
+            bulk = np.array(velocities["mean_left"]) - velocities["mean_right"]
+            centred = velocities["about_trace_mean"]["difference_rms"]
+            mean_square = float(speed_squared.mean())
+            np.testing.assert_allclose(mean_square, bulk @ bulk + centred**2, rtol=1.e-10, atol=1.e-13)
+            quantiles = np.quantile(np.sqrt(speed_squared), [.1, .5, .9])
+            row["baryon_minus_cdm"] = dict(
+                mean_vector_kms=bulk.tolist(), bulk_speed_kms=float(np.linalg.norm(bulk)),
+                rms_speed_kms=np.sqrt(mean_square), rms_about_bulk_kms=centred,
+                bulk_fraction_of_mean_square=float(bulk @ bulk / mean_square) if mean_square else None,
+                speed_p10_p50_p90_kms=quantiles.tolist())
         report[f"level_{level}"] = row
     return report
 

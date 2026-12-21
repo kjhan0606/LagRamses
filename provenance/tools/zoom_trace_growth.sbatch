@@ -44,8 +44,10 @@ control_z84|control_z71)
      sha256sum --strict --status -c artifacts.sha256 selection.sha256)
     cp "$ref/cells.csv" earlier.csv
     cp "$ref/growth.json" earlier.json ;;
-g451|g470|g451_resume|g470_resume)
-    if [[ $target == g451 ]]; then
+g434|g451|g470|g451_resume|g470_resume)
+    if [[ $target == g434 ]]; then
+        seed_id=1802010; q_id=1803416; l_id=1803417
+    elif [[ $target == g451 ]]; then
         seed_id=1801685; q_id=1801899; l_id=1801900
     else
         seed_id=1801818; q_id=1802164; l_id=1802165
@@ -84,7 +86,7 @@ for b in l q;do
 done
 case $kind in
  control|control_z84|control_z71) cmp {l,q}/site.json; sha256sum q/site.json >selection.sha256 ;;
- g451|g470|g451_resume|g470_resume)
+ g434|g451|g470|g451_resume|g470_resume)
     for b in l q; do
         for field in ic_deltab ic_refmap; do
             [[ "$b/ic$finest/$field" -ef "$seed/$b/ics/level_012/$field" ]]
