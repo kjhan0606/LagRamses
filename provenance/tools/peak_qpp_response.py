@@ -46,12 +46,14 @@ def inputs(b):
     return original,error.tolist()
 
 
-def output(b):
-    path = Path(b,"output_00001/data_00001.h5")
+def output(b, *, directory=None, index=1, target=TARGET, step=None):
+    path = Path(directory or b, f"output_{index:05d}/data_{index:05d}.h5")
+    if step is None:
+        step = 9 if b=="l" else 8
     with h5py.File(path) as h:
         attr = lambda k: np.asarray(h["header"].attrs[k]).item()
-        np.testing.assert_allclose(attr("aexp"),TARGET,rtol=1.e-10,atol=0)
-        assert attr("nstep_coarse")== (9 if b=="l" else 8)
+        np.testing.assert_allclose(attr("aexp"),target,rtol=1.e-10,atol=0)
+        assert attr("nstep_coarse")== step
         om = attr("omega_m")
         np.testing.assert_allclose(om,.315 if b=="l" else .0493017,rtol=1.e-6,atol=0)
         fb = .04930169880390167/om if b=="l" else 1.
@@ -97,18 +99,19 @@ def measure(arrays,ref,per):
     return result
 
 
-verify()
-x = np.arange(33*8**3,dtype=float).reshape(1,-1)
-np.testing.assert_array_equal(reduce(np.repeat(x.reshape(1,33,8,8,8),8,axis=2)
-    .repeat(8,axis=3).repeat(8,axis=4)),x)
-ref,eq = inputs("q")
-l0,el = inputs("l")
-ref -= l0
-del l0
-ref[1:] *= A_INITIAL/TARGET
-fields,dx = zip(*(output(b) for b in "qnl"))
-np.testing.assert_allclose(dx,dx[0],rtol=1.e-7,atol=0)
-report = dict(dx_kpc=dx[0],original_xyz=site["original_xyz"],samples=size,
-              ic_error=dict(q=eq,l=el),l14=measure(fields,ref,64**3),
-              l11=measure([reduce(x) for x in fields],reduce(ref),8**3))
-print(json.dumps(report,indent=2,allow_nan=False))
+if __name__ == "__main__":
+    verify()
+    x = np.arange(33*8**3,dtype=float).reshape(1,-1)
+    np.testing.assert_array_equal(reduce(np.repeat(x.reshape(1,33,8,8,8),8,axis=2)
+        .repeat(8,axis=3).repeat(8,axis=4)),x)
+    ref,eq = inputs("q")
+    l0,el = inputs("l")
+    ref -= l0
+    del l0
+    ref[1:] *= A_INITIAL/TARGET
+    fields,dx = zip(*(output(b) for b in "qnl"))
+    np.testing.assert_allclose(dx,dx[0],rtol=1.e-7,atol=0)
+    report = dict(dx_kpc=dx[0],original_xyz=site["original_xyz"],samples=size,
+                  ic_error=dict(q=eq,l=el),l14=measure(fields,ref,64**3),
+                  l11=measure([reduce(x) for x in fields],reduce(ref),8**3))
+    print(json.dumps(report,indent=2,allow_nan=False))
