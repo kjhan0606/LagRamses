@@ -1,0 +1,38 @@
+{
+  "1": {
+    "source": "https://cgs.obs.carnegiescience.edu/CGS/database_tables/sample1.html",
+    "sha256": "c3b9cfd3082dab73fbf1484a51ef7d4fba71142bc5eaeda88c03db0cfc9c4acb",
+    "values": {
+      "ra_hms": "08 18 45.56",
+      "dec_dms": "−25 29 58.2",
+      "B_extinction": "0.621"
+    }
+  },
+  "2": {
+    "source": "https://cgs.obs.carnegiescience.edu/CGS/database_tables/sample2.html",
+    "sha256": "5417c3a47251471f6a43999bc8e8c5e6b92aceccf65599335fe3f95d4a6af6f5",
+    "values": {
+      "B_D25_arcmin": "4.72",
+      "outer_I_ellipticity": "0.316±0.052",
+      "outer_I_inclination": "48.1±4.1",
+      "outer_I_pa": "134.3± 9.9"
+    }
+  },
+  "3": {
+    "source": "https://cgs.obs.carnegiescience.edu/CGS/database_tables/sample3.html",
+    "sha256": "eff2e2f18f58bf863f12e3f5ad04f8a2430e4218bf1b76b6fa721343ca5cf26d",
+    "values": {
+      "B25": "11.65±0.12",
+      "Btot": "11.55±0.12",
+      "Vtot": "10.80±0.05"
+    }
+  },
+  "7": {
+    "source": "https://cgs.obs.carnegiescience.edu/CGS/database_tables/sample7.html",
+    "sha256": "22d6f97f5b3fa7f38e5628c7f975adc04cbdb24c05878a8b05284cb60e0d69cc",
+    "values": {
+      "B_minus_I": "1.78±0.18",
+      "V_minus_I": "1.18±0.11"
+    }
+  }
+}
