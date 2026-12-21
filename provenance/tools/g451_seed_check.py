@@ -14,9 +14,19 @@ from lcdm_g434_music_replay import open_field, read_plane
 from zoom_target_grids import grids
 
 
+def check_normalization(log, precision):
+    # The z=99 velocity conversion uses the floating-point type of the writer.
+    # Both values come from the paired G451 run with the same transfer table.
+    velocity = {"double": 241.91568174695, "single": 241.915688485}[precision]
+    for key, expected in (("pnorm", 3.02318319258e-11), ("vfact", velocity)):
+        actual, = re.findall(rf"cosmology/{key}\s*=\s*(\S+)", log)
+        np.testing.assert_allclose(float(actual), expected, rtol=1.e-9, atol=0)
+
+
 def check(model, target="g451", noise_precision="double"):
     root = Path(model)
     log = (root/"music.conf_log.txt").read_text()
+    assert f"Code was compiled for {noise_precision} precision." in log
     geo = grids(root/"music.conf_log.txt")
     expected = json.loads(Path("regions.json").read_text())[target]
     assert json.loads(json.dumps(geo))==expected
@@ -32,9 +42,7 @@ def check(model, target="g451", noise_precision="double"):
         assert not re.search(r"Storing white noise field|Generating random numbers",log)
         for lev in range(8,13):
             assert log.count(f"Loading white noise from file 'wnoise_{lev:04d}.bin'")==2
-        for key,v in (("pnorm",3.02318319258e-11),("vfact",241.91568174695)):
-            actual, = re.findall(rf"cosmology/{key}\s*=\s*(\S+)",log)
-            np.testing.assert_allclose(float(actual),v,rtol=1.e-9,atol=0)
+        check_normalization(log, noise_precision)
     if target == "g451" and not Path("targets.csv").exists():
         expected_cells = 2015  # Historic G451 run directories predate the staged catalogue.
     else:
