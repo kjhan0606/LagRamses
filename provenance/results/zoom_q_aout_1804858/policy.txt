@@ -1,0 +1,1 @@
+Small QUMOND output-clock test. /gpfs/kjhan/RAR_QUMOND/runs/zoom_q_aout_1804858/{fresh,restart}/effective.nml. Each noutput=1, aout=.020003 then .020009. Two new HDF5 dumps; 128 MiB budget each. No periodic dumps or backups. Available bytes 62558681694208.

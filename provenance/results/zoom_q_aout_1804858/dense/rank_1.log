@@ -1,0 +1,14 @@
+ RAR_EMPTY_PIC_GRAFIC_V1
+ RAR_QUMOND_FRESH_V1  1.999999955296516E-002   100000.000000000     
+  0.195312504365575     
+ RAR_NATIVE_PARTICLE_MODEL_V1           0 baryon  1.953125000000000E-003
+           0           0
+ RAR_QUMOND_SOURCE_GENERATION_V1           0  -50.4651866920764                0
+ F
+ RAR_QUMOND_SOURCE_GENERATION_V1           0  -50.4604235456216                0
+ F
+ RAR_NATIVE_PARTICLE_END_V1           0  -50.4604235456216                0
+  0.000000000000000E+000
+ QUMOND composite publication failed: 
+ nonpositive raw evolving gas internal energy
+Abort(1) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 1

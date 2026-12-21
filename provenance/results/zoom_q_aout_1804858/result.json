@@ -1,0 +1,18 @@
+[
+  {
+    "mode": "fresh",
+    "requested": 0.020003,
+    "aexp": 0.020003,
+    "step": 1,
+    "proper_time_code": -1.4857977835324703,
+    "bytes": 44389600
+  },
+  {
+    "mode": "restart",
+    "requested": 0.020009,
+    "aexp": 0.020009000000000006,
+    "step": 2,
+    "proper_time_code": -1.4857939585693876,
+    "bytes": 44389600
+  }
+]

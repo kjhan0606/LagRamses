@@ -1,0 +1,20 @@
+HDF5 stellar release local count rank=2 : 0
+HDF5 stellar release local state rank=2 : 0 EMPTY
+ RAR_NATIVE_PARTICLE_MODEL_V1           0 baryon  1.953125000000000E-003
+           0           0
+ RAR_QUMOND_SOURCE_GENERATION_V1           1  -50.4604235456216                1
+ F
+ RAR_QUMOND_SOURCE_GENERATION_V1           1  -50.4508986720286                1
+ F
+ RAR_NATIVE_PARTICLE_END_V1           1  -50.4508986720286                0
+  0.000000000000000E+000
+ RAR_NATIVE_PARTICLE_MODEL_V1           0 baryon  1.953125000000000E-003
+           0           0
+ RAR_NATIVE_PARTICLE_MODEL_V1           0 baryon  1.953125000000000E-003
+           0           0
+ RAR_NATIVE_STELLAR_ROSTER_V1           1  -50.4508986720286                0
+           0  0.000000000000000E+000  0.000000000000000E+000
+ RAR_QUMOND_SOURCE_GENERATION_V1           1  -50.4508986720286                2
+ T
+ RAR_NATIVE_STELLAR_ENDPOINT_V1           1  -50.4508986720286                2
+  0.500000012183375     
