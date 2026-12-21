@@ -10,16 +10,17 @@ subroutine bimond_rational_grid(n,a,b,a0,ordinary,d,iterations,relative,status)
   real(8),intent(out)::ordinary(n,n,n),d(n,n,n),relative
   integer,intent(out)::iterations,status
   type(c_ptr)::forward,inverse
-  integer::i,j,k,line
+  integer::i,j,k,line,alloc_status
   real(8),allocatable::rhs(:,:,:),res(:,:,:),trial(:,:,:),work(:,:,:),green(:,:,:)
   complex(8),allocatable::spectrum(:,:,:)
   real(8)::wave(n),fourpi,magnitude,slope,ratio,peak,lo,hi,step
   status=1
   iterations=0
   relative=huge(1d0)
-  if(n<4.or.n>128.or.a0<=0.or..not.ieee_is_finite(a0))return
+  if(n<4.or.n>256.or.a0<=0.or..not.ieee_is_finite(a0))return
   if(.not.all(ieee_is_finite(a)).or..not.all(ieee_is_finite(b)).or.minval(a)<0.or.minval(b)<0)return
-  allocate(rhs(n,n,n),res(n,n,n),trial(n,n,n),work(n,n,n),green(n/2+1,n,n),spectrum(n/2+1,n,n))
+  allocate(rhs(n,n,n),res(n,n,n),trial(n,n,n),work(n,n,n),green(n/2+1,n,n),spectrum(n/2+1,n,n),stat=alloc_status)
+  if(alloc_status/=0)return
   forward=fftw_plan_dft_r2c_3d(n,n,n,work,spectrum,FFTW_ESTIMATE)
   if(.not.c_associated(forward))return
   inverse=fftw_plan_dft_c2r_3d(n,n,n,spectrum,work,FFTW_ESTIMATE)

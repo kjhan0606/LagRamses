@@ -34,9 +34,9 @@ files=(patch/lagRamses/bimond_rational.f90 provenance/tools/{bimond_ddo154_disc,
        "$source"/{source_contract.json,star_profile_code.dat,hi_profile_code.dat})
 git -C "$repo" archive "$rev" "${files[@]}" |tar xf -
 if (( SLURM_ARRAY_TASK_ID >= 3 )); then
-    # Reuse the exact historic source profiles, force kernel, and ring interpolation.
+    # Reuse the exact historic source profiles and ring interpolation.
     legacy=75bb499e8e1985d58e37c993eefb001c0040db31
-    git -C "$repo" archive "$legacy" patch/lagRamses/bimond_rational.f90 "$source" \
+    git -C "$repo" archive "$legacy" "$source" \
         provenance/tools/{ngc2403_fr02_periodic_boxes,analyze_qumond_spherical_reference}.py | tar xf -
 fi
 module purge

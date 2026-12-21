@@ -11,4 +11,4 @@ Grammar job 1801765 compared three periodic field solutions from array 1768618. 
 
 At both unequal sector mass ratios the smaller speed excess of each pair of grids exceeded the change between grids at all 13 radii. When both sectors had equal masses, both branches reproduced the Newtonian baryonic circular speed to roundoff. The comparison tests the difference between two local field laws on a prescribed disc. It uses no observed rotation speeds. Neither an isolated boundary limit nor a model for cosmological initial conditions follows from the measurement.
 
-The 40 and 80 kpc domains at 256³ in Grammar array 1801766 extend the resolution and domain comparison. Job 1801767 combines all five field solutions after both array tasks succeed.
+The first 256³ attempts in array 1801766 returned status 1 at entry because the native kernel limited the side length to 128 cells. No nonlinear iteration ran. Slurm cancelled dependent job 1801767. The two attempts supply no circular speeds.
