@@ -1,0 +1,75 @@
+{
+  "cap": 0.0425,
+  "omega_m": 0.0493017,
+  "cap_saturated_scale_factors": {
+    "160": 0.011699868554070196,
+    "320": 0.013873113106632806,
+    "480": 0.01671334195812987
+  },
+  "minimum_steps_continuum": {
+    "49": 621,
+    "9": 1448,
+    "0": 1809
+  },
+  "steps_160_native_control_a": 0.011699877790578905,
+  "branches": {
+    "q": {
+      "changed": [
+        "foutput",
+        "nrestart",
+        "nstepmax"
+      ],
+      "dry_run_policy": {
+        "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/zoom_extend_control_1804754/q/effective.nml",
+        "start_step": 320,
+        "start_aexp": 0.01387312356273937,
+        "noutput": 1,
+        "scheduled_aout": 1.1,
+        "periodic_steps": 480,
+        "expected_new_dumps": 1,
+        "expected_backups": 0,
+        "estimated_dump_bytes": 10653572624,
+        "free_bytes": 62597336399872
+      }
+    },
+    "l": {
+      "changed": [
+        "aout",
+        "nrestart",
+        "nstepmax"
+      ],
+      "dry_run_policy": {
+        "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/zoom_extend_control_1804754/l/effective.nml",
+        "start_step": 355,
+        "start_aexp": 0.01387312356273937,
+        "noutput": 1,
+        "scheduled_aout": 0.01671334195812987,
+        "periodic_steps": 1000000000,
+        "expected_new_dumps": 1,
+        "expected_backups": 0,
+        "estimated_dump_bytes": 16764764592,
+        "free_bytes": 62597336399872
+      }
+    }
+  },
+  "first_step_runtime_scenarios": [
+    {
+      "group": 434,
+      "seconds": 596.05,
+      "hours_for_160_at_first_step_rate": 26.49111111111111,
+      "limit_seconds_per_update_before_overhead": 1035.0
+    },
+    {
+      "group": 451,
+      "seconds": 396.74,
+      "hours_for_160_at_first_step_rate": 17.63288888888889,
+      "limit_seconds_per_update_before_overhead": 1035.0
+    },
+    {
+      "group": 470,
+      "seconds": 594.1,
+      "hours_for_160_at_first_step_rate": 26.404444444444444,
+      "limit_seconds_per_update_before_overhead": 1035.0
+    }
+  ]
+}
