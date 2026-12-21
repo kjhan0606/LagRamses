@@ -16,7 +16,8 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-[[ $rev =~ ^[0-9a-f]{40}$ ]]
+simulation_rev=$2
+[[ $rev =~ ^[0-9a-f]{40}$ && $simulation_rev =~ ^[0-9a-f]{40}$ ]]
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/peak_ellipsoid_overlap.sbatch)
 out=$base/analysis/peak_ellipsoid_overlap_$SLURM_JOB_ID
@@ -43,8 +44,9 @@ done
 cmp pair.py sphere/task.py
 cmp sample.py sphere/sample.py
 cp shift/summary.json shift.json
-sha256sum job.sbatch revision.txt policy.txt plan.md *.py source.csv shift.json sphere/artifacts.sha256 shift/artifacts.sha256 >inputs.sha256
-shift
+echo "$simulation_rev" >simulation_revision.txt
+sha256sum job.sbatch revision.txt policy.txt plan.md simulation_revision.txt *.py source.csv shift.json sphere/artifacts.sha256 shift/artifacts.sha256 >inputs.sha256
+shift 2
 [[ $# == 6 ]]
 for b in l q n;do
     root=$1
@@ -53,7 +55,7 @@ for b in l q n;do
     [[ $root =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_tier_first_${b}_[A-Za-z0-9]+$ && $id =~ ^[0-9]+$ ]]
     ln -s "$root" "$b"
     grep -Fxq "$id" "$b/jobid.txt"
-    grep -Fxq "$rev" "$b/revision.txt"
+    grep -Fxq "$simulation_rev" "$b/revision.txt"
     grep -Fxq "TIER_STEP_VERIFIED $b" "$b/COMPLETE"
     test ! -e "$b/FAILED"
     cmp "$b/coverage.json" <(show results/peak_ellipsoid_check_1800633/summary.json)

@@ -38,8 +38,11 @@ def channels(data, selection):
 def compare(use):
     a = channels(old, use)
     b = channels(new, take[use])
+    expanded_mask = np.zeros(len(new["depth"]), dtype=bool)
+    expanded_mask[take[use]] = True
     result = dict(octets=int(use.sum()),
-                  old=old["report"](use), new=new["report"](take[use]))
+                  old=old["report"](use), new=new["report"](expanded_mask))
+    assert result["old"]["octets"] == result["new"]["octets"] == result["octets"]
     for key, func in (("bulk_removed", old["centre"]), ("within_octet", old["internal"])):
         result[key] = {k: change(func(a[k]), func(b[k])) for k in a}
     return result
