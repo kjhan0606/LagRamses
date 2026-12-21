@@ -9,6 +9,8 @@ zoom=$base/initial_conditions/peak_tier_ic_1800013
 build=$base/builds/astra_sequential_seed_build_1782859
 lcdm=$base/runs/peak_pilot_l14_1775743_l
 last=${3:-14}
+floor_mode=${4:-off}
+[[ $floor_mode == off || ( $floor_mode == floor && $model == l && $last == 14 ) ]]
 [[ $last == 11 || $last == 14 ]]
 width=0.0001220703125
 audit=registered
@@ -66,6 +68,16 @@ if [[ $last == 14 && $model == l ]];then
     cmp "$exe" "$fixed/original"
     exe=$fixed/ramses_final3d
     expected=7462884d2492c325a0e6d9e21b954da827e372c6607acc822427ed73ef632f1d
+fi
+if [[ $floor_mode == floor ]];then
+    shell=$base/builds/peak_tier_floorbuild_1800268
+    cmp "$shell/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_tier_floorbuild_1800268/artifacts.sha256")
+    cmp "$shell/floor.patch" <(git -C "$repo" diff --no-ext-diff -U2 20eac218b802384fed4f73dd33260eaf7b61978b "$rev" -- patch/lagRamses/flag_utils.kjhan.f90)
+    (cd "$shell";test ! -e FAILED;grep -Fxq TIER_FLOOR_LINK_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 products.sha256)
+    cmp "$exe" "$shell/original"
+    exe=$shell/ramses_final3d
+    expected=b93e67c664305b3309c55c5d2d0b00ee2387fa772eb1a74e864cc5a157a6de51
 fi
 cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
 echo "$deck  effective.nml" |sha256sum --strict --status -c -
@@ -145,6 +157,9 @@ if [[ $model == q ]]; then
     logs=(rank_*.log)
 else
     if [[ $last == 14 ]];then export RAR_GRAFIC_INIT_REFMAP=1;fi
+    if [[ $floor_mode == floor ]];then
+        export RAR_GRAFIC_FLOOR_LEVEL=11 RAR_GRAFIC_FLOOR_AUDIT=1
+    fi
     export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
     export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary
     export RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
@@ -166,6 +181,33 @@ else
     grep -Fq RAR_SINK_TREE_APPEND_REBUILD_V1 run.log
     if [[ $last == 14 ]];then
         awk '/RAR_GRAFIC_INIT_REFMAP_V1/{if ($2!=9+n || $3!=18) exit 1; n++} END{if(n!=6) exit 1}' run.log
+    fi
+    if [[ $floor_mode == floor ]];then
+        "$py" -IB - > floor.json <<'PY'
+import json, re
+from pathlib import Path
+lines = Path("run.log").read_text().splitlines()
+start, = [i for i,s in enumerate(lines) if "Starting time integration" in s]
+fine, = [i for i,s in enumerate(lines) if re.search(r"Fine step=\s+0\s",s)]
+stop, = [i for i,s in enumerate(lines) if re.search(r"Main step=\s+1\s",s)]
+assert start < fine < stop
+masks = json.loads(Path("masks.json").read_text())
+counts = {int(k):v["marked"] for k,v in masks.items() if int(k)<11}
+assert counts == {8:13637,9:101197,10:778272}
+records = []
+for i,s in enumerate(lines):
+    if 'RAR_GRAFIC_FLOOR_V1' not in s:
+        continue
+    step,level,required,once,missing,duplicate=map(int,s.split('RAR_GRAFIC_FLOOR_V1')[1].split())
+    assert required==counts[level]==once and missing==duplicate==0
+    records.append(dict(line=i+1,step=step,level=level,required=required,once=once,missing=missing,duplicate=duplicate))
+for lev in counts:
+    assert any(r['level']==lev and r['line']<=fine for r in records)
+    assert any(r['level']==lev and fine<r['line']<=stop for r in records)
+grids = [int(m[1]) for s in lines if (m:=re.search(r'Level\s+11 has\s+(\d+) grids',s))]
+assert len(grids)==2 and grids[0]==851393 and grids[-1]>=counts[10]
+print(json.dumps(dict(records=records,first_fine_step_line=fine+1,L11_grids=grids),indent=2))
+PY
     fi
     total=$("$py" -sB lcdm_peak_l13_gate.py audit)
     "$py" -sB g434_sink_tree_summary.py . --ranks 8 --expected-cdm "$total" > tree_summary.json
