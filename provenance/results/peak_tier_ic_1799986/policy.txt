@@ -1,0 +1,1 @@
+z=99 trial paired initial fields only, budget=4294967296 free=85447904591872. No simulation dumps or backups.
