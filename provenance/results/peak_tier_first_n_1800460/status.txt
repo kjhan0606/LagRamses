@@ -1,0 +1,7 @@
+Slurm job 1800460 exited 1 after the MPI step completed with exit 0.
+The original footer tested q because the runner selected the q input tree.
+The runner wrote TIER_STEP_VERIFIED n, and the failed footer triggered
+touch FAILED. The initial recovery 1800598 refused this marker at line 44.
+Its inherited ERR handler wrote 44 into that file and 47 in the analysis
+directory. The marker remains in place. 1800490 was cancelled by dependency.
+Use these files only with the independent replay. Job 1800460 remains failed.

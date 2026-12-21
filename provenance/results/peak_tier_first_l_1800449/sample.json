@@ -1,0 +1,10 @@
+{
+  "a": 0.009999999776482582,
+  "length_cm": 4.572446382172856e+24,
+  "time_s": 45724463099840.77,
+  "raw_cells": 152120,
+  "sampled_cells": 140544,
+  "excluded_buffer_cells": 11576,
+  "max_density_discrepancy": 2.220446049250313e-16,
+  "rms_peculiar_ms2": 4.255411472698139e-11
+}

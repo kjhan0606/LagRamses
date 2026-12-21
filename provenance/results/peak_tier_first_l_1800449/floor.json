@@ -1,0 +1,63 @@
+{
+  "records": [
+    {
+      "line": 1580,
+      "step": 0,
+      "level": 8,
+      "required": 13637,
+      "once": 13637,
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "line": 1581,
+      "step": 0,
+      "level": 9,
+      "required": 101197,
+      "once": 101197,
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "line": 1582,
+      "step": 0,
+      "level": 10,
+      "required": 778272,
+      "once": 778272,
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "line": 1932,
+      "step": 1,
+      "level": 8,
+      "required": 13637,
+      "once": 13637,
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "line": 1933,
+      "step": 1,
+      "level": 9,
+      "required": 101197,
+      "once": 101197,
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "line": 1934,
+      "step": 1,
+      "level": 10,
+      "required": 778272,
+      "once": 778272,
+      "missing": 0,
+      "duplicate": 0
+    }
+  ],
+  "first_fine_step_line": 1844,
+  "L11_grids": [
+    851393,
+    851393
+  ]
+}

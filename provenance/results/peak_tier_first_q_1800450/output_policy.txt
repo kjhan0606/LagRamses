@@ -1,0 +1,1 @@
+Nested L14 q z99 reader and one hydro step /gpfs/kjhan/RAR_QUMOND/runs/peak_tier_first_q_pJ5YQh2Z/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. budget=8589934592 free=81993140273152
