@@ -187,3 +187,47 @@ errors to 87% and 194%. Agreement in this scalar projection
 cannot establish accuracy of a three-dimensional vector field.
 The mean includes contributions from the gas within the aperture.
 This experiment cannot identify an external field in isolation.
+
+## Is the mean field contrast specific to the selected sites?
+
+[Job 1800755](results/peak_force_bulk_1800755/summary.json)
+and [job 1800756](results/peak_force_bulk_1800756/summary.json)
+at f6c9a60e used an [independent Fourier reconstruction](tools/peak_force_bulk.py)
+of the same discrete Newtonian gas field. We compared both the
+inward projections and the norms of the vector means. The grid
+calculation reproduced both sets of original match coordinates
+exactly. At the late epoch we also checked the mean field norms
+against direct sums at all matched positions.
+
+Write R for the ratio of the norm of the Newtonian vector mean
+from the QUMOND gas to that from the ΛCDM gas. Both fields use
+Newtonian gravity here, excluding CDM. The first two numeric
+columns give the medians at the two comoving radii. The third
+counts the locations with R > 1 at both radii. The last counts
+the locations with |log₁₀ R| ≤ 0.10 at both radii.
+
+| Epoch and selection | R at 2 cells | R at 4 cells | Q gas larger / sites | Similar norms |
+|---|---:|---:|---:|---:|
+| z ≃ 49, all | 0.421 | 0.428 | 1,092,643 / 16,777,216 | 1,295,661 |
+| z ≃ 49, radial matches | 0.322 | 0.322 | 14 / 767 | 26 |
+| z ≃ 9, all | 5.753 | 5.844 | 16,766,382 / 16,777,216 | 17,807 |
+| z ≃ 9, radial matches | 5.710 | 5.874 | 11,137 / 11,137 | 0 |
+
+The large change extends across the box. Even before the final
+inward cuts, the smallest R among the 11,137 late matches exceeds
+2.08 at each radius. The sample therefore has no overlap near
+equal mean field strength. The largest discrepancy in the
+independent inward projections was below 7.7 × 10⁻²⁶ m s⁻².
+
+## Consequences for the zoom comparison
+
+For this realization we cannot control the gravitational environment
+by matching two radial baryonic accelerations. In the zooms, report
+the vector mean and the internal acceleration separately. Test the
+two gravity prescriptions on an identical gas field and report the
+evolved comparisons separately. Check the contribution from modes
+comparable to the box size and repeat with independent phases before
+interpreting the change with epoch. The baryon-only transfer based on
+GR and the adopted Λ background remain assumptions. The result
+does not determine a relativistic MOND transfer or predict the RAR
+of present-day galaxies.
