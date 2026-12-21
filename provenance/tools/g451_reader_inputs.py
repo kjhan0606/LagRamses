@@ -1,4 +1,4 @@
-"""Stage the gas composition and model-specific tracer slots in verified G451 ICs."""
+"""Stage the gas composition and model-specific tracer slots in verified paired zoom ICs."""
 import json
 from pathlib import Path
 import re
@@ -9,11 +9,11 @@ from lcdm_g434_metal_layout import stage, uniform_files
 from peak_r2_capacity import hierarchy
 
 
-def deck(source, model):
+def deck(source, model, target="g451"):
     text = source.read_text()
     # The box is four times smaller than q_PP. Drop two IC and AMR levels
     # to preserve the physical cell widths and the stellar birth resolution.
-    text = re.sub(r"^! L8-14 q_PP.*$", "! G451 z=99 paired reader and first step.", text, flags=re.M)
+    text = re.sub(r"^! L8-14 q_PP.*$", f"! {target.upper()} z=99 paired reader and first step.", text, flags=re.M)
     for index in (6, 7):
         text, n = re.subn(rf"(?m)^\s*initfile\({index}\)=['\"]ic{index+7}['\"]\s*\n", "\n",text)
         assert n == 1
@@ -37,10 +37,14 @@ def deck(source, model):
     return text
 
 
-def run(seed):
+def run(seed, target="g451"):
+    if target not in ("g451", "g470"):
+        raise ValueError(f"Unsupported target {target}")
     levels = range(8,13)
     parent = {model:json.loads((seed/(model+".json")).read_text()) for model in "lq"}
-    assert parent["l"][-1]["fully_refined_trace_cells"] == parent["q"][-1]["fully_refined_trace_cells"] == 2015
+    count = sum(1 for line in (seed/"points.txt").read_text().splitlines() if line.strip() and not line.lstrip().startswith("#"))
+    assert count > 0
+    assert parent["l"][-1]["fully_refined_trace_cells"] == parent["q"][-1]["fully_refined_trace_cells"] == count
     marked={r["level"]:dict(marked_cells=r["marked"]) for r in parent["l"]}
     assert {r["level"]:dict(marked_cells=r["marked"]) for r in parent["q"]}==marked
     rows=[s.replace("  l/","  ") for s in (seed/"fields.sha256").read_text().splitlines() if "  l/ics/" in s]
@@ -70,12 +74,12 @@ def run(seed):
     result=hierarchy(Path("."))
     assert result["octs"]<40000000 and result["cdm"]<256000000
     for b in "lq":
-        Path(b,"effective.nml").write_text(deck(Path(f"donor_{b}.nml"),b))
-    return dict(initial_lcdm_hierarchy=result, chemistry_bytes=budget,initial_ic_levels=[8,12],
+        Path(b,"effective.nml").write_text(deck(Path(f"donor_{b}.nml"),b,target))
+    return dict(target=target, fully_refined_trace_cells=count, initial_lcdm_hierarchy=result, chemistry_bytes=budget,initial_ic_levels=[8,12],
                 comoving_birth_cell_pc=25e6/.6736/2**20,initial_cdm_mass_msun=2.77536627e11*(.315-.0493017)*25**3/(.6736*8**12),
                 tracer_slots={"l":{"mask":13},"q":{"mask":14,"initial_level_over_128":13}},
                 scope="Predicted LCDM initial hierarchy. Confirmation requires the lagRamses reader.")
 
 
 if __name__=="__main__":
-    print(json.dumps(run(Path(sys.argv[1])),indent=2))
+    print(json.dumps(run(Path(sys.argv[1]), *sys.argv[2:]),indent=2))

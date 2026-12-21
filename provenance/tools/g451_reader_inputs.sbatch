@@ -16,12 +16,19 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-seed=$base/initial_conditions/g451_seed_pair_1801685
+target=${2:-g451}
+case "$target" in
+    g451) seed_job=${3:-1801685} ;;
+    g470) seed_job=${3:?G470 paired IC job} ;;
+    *) exit 2 ;;
+esac
+[[ $seed_job =~ ^[0-9]+$ ]]
+seed=$base/initial_conditions/${target}_seed_pair_$seed_job
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_reader_inputs.sbatch)
-(cd "$seed"; grep -Fxq G451_SHARED_NOISE_Z99_PAIR_VERIFIED COMPLETE
+(cd "$seed"; grep -Fxq "${target^^}_SHARED_NOISE_Z99_PAIR_VERIFIED" COMPLETE
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256 fields.sha256)
-out=$base/initial_conditions/g451_reader_inputs_$SLURM_JOB_ID
+out=$base/initial_conditions/${target}_reader_inputs_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
 ((free > 8*1024**3))
 mkdir "$out"; cd "$out"; mkdir q l
@@ -41,10 +48,10 @@ for b in q l;do
     echo "$digest  $donor/effective.nml"|sha256sum --strict --status -c -
     cp "$donor/effective.nml" "donor_$b.nml"
 done
-/home/kjhan/miniconda3/bin/python -sB g451_reader_inputs.py "$seed" >capacity.json
+/home/kjhan/miniconda3/bin/python -sB g451_reader_inputs.py "$seed" "$target" >capacity.json
 sha256sum "$seed"/{artifacts,inputs,fields}.sha256 *.py donor_{l,q}.nml >inputs.sha256
 sha256sum {l,q}/ic*/ic_* >views.sha256
 cp l/effective.nml lcdm.nml
 cp q/effective.nml qumond.nml
 sha256sum revision.txt job.sbatch inputs.sha256 views.sha256 capacity.json {lcdm,qumond}.nml >artifacts.sha256
-echo G451_PAIRED_READER_INPUTS_VERIFIED >COMPLETE
+echo "${target^^}_PAIRED_READER_INPUTS_VERIFIED" >COMPLETE
