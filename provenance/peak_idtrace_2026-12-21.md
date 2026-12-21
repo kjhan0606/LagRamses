@@ -87,3 +87,10 @@ equal one at this epoch. The table gives the initial captured fractions.
 | 2 | 0.46135% | 0.46662% | 0.46134% |
 | 4 | 3.59296% | 3.57347% | 3.59290% |
 | 12 | 100% | 100% | 100% |
+
+The joint analysis 1799944 at 5bcc46c4 requires both the original gas
+overlap job 1798876 and dark matter trace 1799921 to succeed. It uses
+one CPU and 4 GiB for up to ten minutes with no simulation dumps.
+It checks the initial fractions again and reconstructs the CDM
+counts from the coordinates in the arrival table. All z ≃ 9 entries
+remain pending until the producers and this analysis pass.
