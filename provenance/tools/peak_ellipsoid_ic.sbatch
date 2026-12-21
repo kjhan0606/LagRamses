@@ -27,7 +27,7 @@ targets=(q l)
 budget=$((80*1024**3))
 out=$base/initial_conditions/peak_ellipsoid_ic_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
-trap 'echo "$LINENO" >FAILED' ERR
+trap 'echo "$LINENO" >"$out/FAILED"' ERR
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt $((2*budget))
 cp "$0" job.sbatch

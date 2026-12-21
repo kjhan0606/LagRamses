@@ -4,8 +4,26 @@ set -Eeuo pipefail
 umask 077
 ulimit -c 0
 base=/gpfs/kjhan/RAR_QUMOND
-fields=$base/initial_conditions/peak_tier_fields_1800054
-zoom=$base/initial_conditions/peak_tier_ic_1800013
+geometry=${6:-pilot}
+case "$geometry" in
+    pilot)
+        inputs=peak_tier_fields_1800054
+        generation=peak_tier_ic_1800013
+        check=peak_tier_check_1800032
+        staged_by=8c7273f051d249057ed77cff56c4c0527a9727e5
+        writer=peak_tier_fields.sbatch ;;
+    ellipsoid)
+        inputs=peak_ellipsoid_fields_1800374
+        generation=peak_ellipsoid_ic_1800336
+        check=peak_ellipsoid_check_1800350
+        staged_by=d087d98e1f5fe3da258f47905e9a1bbb5bc4cfae
+        writer=peak_ellipsoid_fields.sbatch
+        [[ $3 == 14 && $5 == sample ]]
+        [[ $model != l || $4 == floor ]] ;;
+    *) exit 2 ;;
+esac
+fields=$base/initial_conditions/$inputs
+zoom=$base/initial_conditions/$generation
 build=$base/builds/astra_sequential_seed_build_1782859
 lcdm=$base/runs/peak_pilot_l14_1775743_l
 last=${3:-14}
@@ -124,17 +142,21 @@ grep -Fq 'use_snii=.true.,use_snia=.true.' effective.nml
 free=$(df -B1 --output=avail .|tail -1)
 budget=$((8*1024**3))
 ((free > 2*budget))
-echo "Nested L$last $label z99 reader and one hydro step $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. budget=$budget free=$free" | tee output_policy.txt
+echo "Nested $geometry L$last $label z99 reader and one hydro step $root/effective.nml noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No dumps or backups. budget=$budget free=$free" | tee output_policy.txt
 (cd "$fields"
- grep -Fxq "TIER_FIELDS_STAGED pilot" COMPLETE
- grep -Fxq 8c7273f051d249057ed77cff56c4c0527a9727e5 revision.txt
- cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_tier_fields.sbatch")
+ grep -Fxq "TIER_FIELDS_STAGED $geometry" COMPLETE
+ grep -Fxq "$staged_by" revision.txt
+ cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/$writer")
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256 fields.sha256)
-cmp "$fields/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_tier_fields_1800054/artifacts.sha256")
-cmp "$zoom/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_tier_ic_1800013/artifacts.sha256")
+cmp "$fields/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/$inputs/artifacts.sha256")
+cmp "$zoom/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/$generation/artifacts.sha256")
+if [[ $geometry == ellipsoid ]];then
+    test "$fields/zoom" -ef "$zoom"
+    cmp "$fields/source.csv" <(git -C "$repo" show "$rev:provenance/results/peak_tier_source_1800306/source.csv")
+fi
 cp "$fields/summary.json" fields.json
 cp "$fields/coverage.json" .
-cmp coverage.json <(git -C "$repo" show "$rev:provenance/results/peak_tier_check_1800032/summary.json")
+cmp coverage.json <(git -C "$repo" show "$rev:provenance/results/$check/summary.json")
 if [[ $last == 11 ]];then
     fields=$base/initial_conditions/peak_tier_cut_1800105
     proof=$base/analysis/peak_tier_pairs_1800122
@@ -162,9 +184,9 @@ done
 unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE MKL_NUM_THREADS=1
 py=/home/kjhan/miniconda3/bin/python
-"$py" -sB peak_tier_audit.py pre "$model" > masks.json
+"$py" -sB peak_tier_audit.py pre "$model" "$geometry" > masks.json
 sha256sum job.sbatch revision.txt runner.sh jobid.txt staged.sha256 AUDITED effective.nml output_policy.txt ramses_final3d *.py *.json \
-    ssp/* ic*/ic_* "$base/initial_conditions/peak_tier_fields_1800054"/{artifacts,fields}.sha256 "$zoom/artifacts.sha256" > inputs.sha256
+    ssp/* ic*/ic_* "$base/initial_conditions/$inputs"/{artifacts,fields}.sha256 "$zoom/artifacts.sha256" > inputs.sha256
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -224,7 +246,14 @@ stop, = [i for i,s in enumerate(lines) if re.search(r"Main step=\s+1\s",s)]
 assert start < fine < stop
 masks = json.loads(Path("masks.json").read_text())
 counts = {int(k):v["marked"] for k,v in masks.items() if int(k)<11}
-assert counts == {8:13637,9:101197,10:778272}
+coverage = json.loads(Path("coverage.json").read_text())
+expected = coverage["budget"]["grids"]["11"]
+if coverage["mode"]=="pilot":
+    assert counts == {8:13637,9:101197,10:778272} and expected==851393
+else:
+    assert coverage["mode"]=="ellipsoid"
+    assert counts[10]==coverage["previous_grids"]["11"]["new"]
+    assert counts[10]>=778272 and expected>=counts[10]
 records = []
 for i,s in enumerate(lines):
     if 'RAR_GRAFIC_FLOOR_V2' not in s:
@@ -236,7 +265,7 @@ assert len(records)==6
 for step,lo,hi in ((0,start,fine),(1,fine,stop)):
     assert {r['level'] for r in records if r['step']==step and lo<r['line']<=hi}==set(counts)
 grids = [int(m[1]) for s in lines if (m:=re.search(r'Level\s+11 has\s+(\d+) grids',s))]
-assert len(grids)==2 and grids[0]==851393 and grids[-1]>=counts[10]
+assert len(grids)==2 and grids[0]==expected and grids[-1]>=counts[10]
 print(json.dumps(dict(records=records,first_fine_step_line=fine+1,L11_grids=grids),indent=2))
 PY
     fi
@@ -246,7 +275,7 @@ PY
     for f in base_tree_audit_rank*.txt;do ln -s "../$f" "base/${f/base_tree/sink_tree}";done
     "$py" -sB lcdm_peak_base_tree.py merged > base_summary.json
 fi
-"$py" -sB peak_tier_audit.py post "$model" > checked.json
+"$py" -sB peak_tier_audit.py post "$model" "$geometry" > checked.json
 if [[ $label == n ]];then
     "$py" -IB - <<'PY'
 import json

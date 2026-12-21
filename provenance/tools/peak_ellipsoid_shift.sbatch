@@ -21,7 +21,7 @@ show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/peak_ellipsoid_shift.sbatch)
 out=$base/analysis/peak_ellipsoid_shift_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
-trap 'echo "$LINENO" >FAILED' ERR
+trap 'echo "$LINENO" >"$out/FAILED"' ERR
 test "$(df -B1 --output=avail .|tail -1)" -gt 536870912
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
@@ -39,7 +39,7 @@ ln -s "$base/initial_conditions/peak_ellipsoid_ic_$2" zoom
 grep -Fxq 'TIER_VERIFIED ellipsoid' zoom/COMPLETE
 grep -Fxq ef9d947397b946aaae49a30d841b0c9bcd08da64 zoom/revision.txt
 grep -Fxq b5ad9feea4e263802f7f2bc92b6ea70fcef80965 zoom/music_revision.txt
-cmp zoom/job.sbatch <(show tools/peak_ellipsoid_ic.sbatch)
+cmp zoom/job.sbatch <(git -C "$repo" show "$(cat zoom/revision.txt):provenance/tools/peak_ellipsoid_ic.sbatch")
 cmp zoom/task.py <(show tools/peak_ellipsoid_ic.py)
 cmp zoom/design.json <(show results/peak_tier_source_1800306/summary.json)
 cmp zoom/original/artifacts.sha256 <(show results/peak_tier_ic_1800013/artifacts.sha256)

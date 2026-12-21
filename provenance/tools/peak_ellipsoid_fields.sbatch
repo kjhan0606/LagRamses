@@ -22,7 +22,7 @@ cmp "$0" <(show tools/peak_ellipsoid_fields.sbatch)
 mode=ellipsoid
 out=$base/initial_conditions/peak_ellipsoid_fields_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
-trap 'echo "$LINENO" >FAILED' ERR
+trap 'echo "$LINENO" >"$out/FAILED"' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 show peak_tier_source_2026-12-21.md >plan.md
@@ -35,8 +35,8 @@ test "$audit/zoom" -ef zoom
 grep -Fxq 'TIER_COVERAGE_VERIFIED ellipsoid' "$audit/COMPLETE"
 grep -Fxq 2e8e664e8a3062f16ef223b23f129b9c8d82d0be "$audit/revision.txt"
 grep -Fxq ef9d947397b946aaae49a30d841b0c9bcd08da64 zoom/revision.txt
-cmp zoom/job.sbatch <(show tools/peak_ellipsoid_ic.sbatch)
-cmp "$audit/job.sbatch" <(show tools/peak_ellipsoid_check.sbatch)
+cmp zoom/job.sbatch <(git -C "$repo" show "$(cat zoom/revision.txt):provenance/tools/peak_ellipsoid_ic.sbatch")
+cmp "$audit/job.sbatch" <(git -C "$repo" show "$(cat "$audit/revision.txt"):provenance/tools/peak_ellipsoid_check.sbatch")
 cmp "$audit/task.py" <(show tools/peak_tier_check.py)
 (cd "$audit";test ! -e FAILED;sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 cp "$audit/summary.json" coverage.json

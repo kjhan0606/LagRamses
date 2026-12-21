@@ -8,13 +8,15 @@ import numpy as np
 def read(name):
     return json.loads(Path(name+".json").read_text())
 
-mode,b = sys.argv[1:]
+mode,b = sys.argv[1:3]
+geometry = sys.argv[3] if len(sys.argv)>3 else "pilot"
+assert geometry in ("pilot","ellipsoid")
 q = b=="q"
 assert b in ("q","l")
 profile = read("fields")
 reg = read("registration")
 coverage = read("coverage")
-assert coverage["mode"]==profile["mode"]=="pilot"
+assert coverage["mode"]==profile["mode"]==geometry
 last = reg["finest_ic"]
 assert last in (11,14)
 if last==14:
@@ -24,7 +26,18 @@ else:
     cap = read("cut")["forecast"]
     assert reg["physical_oct_estimate"]==3289851
 assert cap["finest"]==last
-for name,sites in (("central",1835008),("wide",3662336)):
+regions = [("central",1835008),("wide",3662336)]
+if geometry=="ellipsoid":
+    assert last==14 and profile["regions"]["source"]["cells"]==13107200
+    prior = coverage["previous_grids"]
+    assert set(prior)=={"11","14"}
+    for level,previous in ((11,778272),(14,1124135)):
+        entry = prior[str(level)]
+        assert entry["missing"]==0 and entry["old"]==previous
+        assert entry["new"]==reg["levels"][str(level-1)]["marked_cells"]>=previous
+    assert coverage["source"]["pre_split_samples"]==cap["raw_marked"]
+    regions.append(("source",13107200))
+for name,sites in regions:
     c = coverage[name]["clearance"]
     assert c["min_spare_layers"]>=1 and c["particles"]==sites and coverage[name]["holes"]==0
     assert not any(c[k] for k in ("centre_misses","cic_misses","possible_incoming"))
