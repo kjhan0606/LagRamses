@@ -1,0 +1,224 @@
+{
+  "mode": "ellipsoid",
+  "shift": [
+    112,
+    -98,
+    39
+  ],
+  "wide": {
+    "pre_split_samples": 8489440,
+    "holes": 0,
+    "clearance": {
+      "radius_parent": 12,
+      "particles": 3662336,
+      "centre_misses": 0,
+      "cic_misses": 0,
+      "min_spare_layers": 13,
+      "peak_axis_displacement_cells": 2.757672071456909,
+      "coarse": {
+        "8": {
+          "candidates": 6970,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "9": {
+          "candidates": 34393,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "10": {
+          "candidates": 250086,
+          "possible_incoming": 0,
+          "guard_cells": [
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      "possible_incoming": 0
+    }
+  },
+  "budget": {
+    "finest": 14,
+    "grids": {
+      "8": 2097152,
+      "14": 6450496,
+      "13": 976465,
+      "12": 170918,
+      "11": 1150935,
+      "10": 199231,
+      "9": 42167
+    },
+    "cdm_by_level": {
+      "8": 16735049,
+      "14": 51603968,
+      "13": 1361224,
+      "12": 390879,
+      "11": 9036562,
+      "10": 442913,
+      "9": 138105
+    },
+    "cdm": 79708700,
+    "octs": 11386957,
+    "raw_marked": 49293632
+  },
+  "central": {
+    "pre_split_samples": 49293632,
+    "holes": 0,
+    "clearance": {
+      "radius_parent": 1,
+      "particles": 1835008,
+      "centre_misses": 0,
+      "cic_misses": 0,
+      "min_spare_layers": 64,
+      "peak_axis_displacement_cells": 9.801886558532715,
+      "coarse": {
+        "8": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "9": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "10": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            3,
+            3,
+            3
+          ]
+        },
+        "11": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            4,
+            4,
+            5
+          ]
+        },
+        "12": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            4,
+            5,
+            4
+          ]
+        },
+        "13": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            7,
+            8,
+            6
+          ]
+        }
+      },
+      "possible_incoming": 0
+    }
+  },
+  "source": {
+    "pre_split_samples": 49293632,
+    "holes": 0,
+    "clearance": {
+      "radius_parent": null,
+      "particles": 13107200,
+      "centre_misses": 0,
+      "cic_misses": 0,
+      "min_spare_layers": 11,
+      "peak_axis_displacement_cells": 11.039631843566895,
+      "coarse": {
+        "8": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "9": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "10": {
+          "candidates": 0,
+          "possible_incoming": 0,
+          "guard_cells": [
+            3,
+            3,
+            3
+          ]
+        },
+        "11": {
+          "candidates": 42971,
+          "possible_incoming": 0,
+          "guard_cells": [
+            4,
+            4,
+            5
+          ]
+        },
+        "12": {
+          "candidates": 171162,
+          "possible_incoming": 0,
+          "guard_cells": [
+            4,
+            5,
+            4
+          ]
+        },
+        "13": {
+          "candidates": 1206260,
+          "possible_incoming": 0,
+          "guard_cells": [
+            7,
+            8,
+            6
+          ]
+        }
+      },
+      "possible_incoming": 0
+    }
+  },
+  "previous_grids": {
+    "11": {
+      "old": 778272,
+      "new": 1061180,
+      "missing": 0
+    },
+    "14": {
+      "old": 1124135,
+      "new": 6161704,
+      "missing": 0
+    }
+  }
+}
