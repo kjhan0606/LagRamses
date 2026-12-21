@@ -74,7 +74,7 @@ before comparing them. Use the radius-12 run's final gas mass as the
 common weight, and report the larger sphere's own-weight result,
 the gas mass difference, and the mass with a negative shell estimate.
 
-The finite directional candidate contains the whole radius-12 sphere
+The fractionally tagged directional candidate contains the whole radius-12 sphere
 and the part of the outer −z sector within radius 24. Within a final
 cell let A, B and C denote the mass fractions tagged by radius 12,
 radius 24 and the exterior −z sector. The mass fraction of the
@@ -89,6 +89,26 @@ to show sensitivity. The allowances represent assumed numerical
 tolerances and carry no statistical confidence level. The separate
 parents and tracer diffusion still limit the inference. A lower
 bound above 90% supports the candidate under those assumptions;
-an upper bound below 90% rules it out. An interval that straddles
+an upper bound below 90% rules out that fractional selection. An interval that straddles
 90% calls for a direct tag of the intersection if it affects the
 choice of zoom.
+
+The −z tracer divides ties among axes. A physical zoom includes or
+excludes whole parent cells. For an inclusive cone, the split-tag
+lower bound still applies. Raise its upper bound by at most the
+initial gas mass in the unassigned portion of the tied shell cells
+divided by the final aperture gas mass. For a strict cone, subtract
+the assigned portion from the lower bound and keep the split upper
+bound. Cap results at the physical endpoints. This conservative
+conversion lets all of the relevant tie mass arrive in the same
+aperture and assumes conservative transport on the measured parent
+flow. [The mask calculation](tools/peak_hard_cone.py) reads the three
+actual IC labels and checks the two complete spheres independently.
+
+[Job 1801222](results/peak_radial_capture_1801222/summary.json)
+reproduced the radius-12 measurement directly from the saved scalar
+and gas density. To reach 90%, the additional region must supply
+19.46% or 40.80% of the **total final aperture gas**, at final
+radii two and four respectively. Jobs 1801223 and 1801224 measure
+the radial shell and the joint directional bounds after their
+parent calculations succeed.
