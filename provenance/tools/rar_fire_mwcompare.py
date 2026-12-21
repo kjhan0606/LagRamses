@@ -30,6 +30,48 @@ def contrast(y,step):
     return out
 
 
+# Exploratory decomposition at the already selected centre.
+def interpolate(v,i,k):
+    left,right = i-k,i+k
+    t = np.log(r[i]/r[left])/np.log(r[right]/r[left])
+    assert v[left]>0 and v[right]>0
+    return v[left]**(1-t)*v[right]**t
+
+
+def contributions(t,i,k,key):
+    b = t["bar"]
+    u = t[key]
+    d = u-b
+    if min(d[[i-k,i,i+k]])<=0 or min(b[[i-k,i,i+k]])<=0:
+        return [np.nan]*3
+    b0,d0,u0 = [interpolate(v,i,k) for v in (b,d,u)]
+    z = np.log10([(b0+d0)/u0,(b[i]+d0)/(b0+d0),u[i]/(b[i]+d0)])
+    np.testing.assert_allclose(sum(z),contrast(u,k*.5)[i],atol=1.e-12)
+    return z
+
+
+def analyse_feature(h,t,i,step,cs):
+    k = 2*step
+    local = t["bar"]
+    with np.errstate(invalid="ignore",divide="ignore"):
+        alg = local*(.5+np.sqrt(.25+1.2e-10/local))
+    ca = contrast(alg,step)[i]
+    row = dict(alg=ca,Q_minus_alg=cs["Q"]-ca)
+    for key in ("native","Q"):
+        slope,bar,excess = contributions(t,i,k,key)
+        row.update({key+"_mix":slope,key+"_bar":bar,key+"_extra":excess})
+        c = contrast(t[key],step)
+        # Look for an extremum with the same sign in the immediate neighbourhood.
+        candidates = np.arange(i-2,i+3)
+        region = candidates[np.isfinite(c[candidates])]
+        if len(region) and cs["bar"]!=0:
+            j = region[np.argmax(c[region]*np.sign(cs["bar"]))]
+            row[key+"_offset"] = r[j]-r[i] if c[j]*cs["bar"]>0 else np.nan
+        else:
+            row[key+"_offset"] = np.nan
+    return row
+
+
 for step in (1.,2.):
     np.testing.assert_allclose(contrast(r**-1.7,step)[window],0.,atol=2.e-14)
     test = r**2
@@ -87,7 +129,7 @@ for h in hosts:
                     np.testing.assert_allclose(cs[k],2*contrast(t["V"+k],step)[i],atol=1.e-12)
             features.append(dict(**tag,step=step,r=r[i],**cs,gap=cs["native"]-cs["Q"],
                                  gas_bias=cs["gas"]-cs["native"],force_change=max(spread[pos]),
-                                 min_neff=min(t["neff"][pos]),stream_ok=int(np.isfinite(cs["gas"]))))
+                                 min_neff=min(t["neff"][pos]),stream_ok=int(np.isfinite(cs["gas"])),**analyse_feature(h,t,i,step,cs)))
     print(h,"fixed radius",r[i],flush=True)
 write("curves",curves)
 write("features",features)
@@ -109,7 +151,7 @@ for k,h in enumerate(hosts):
         ax.set_xticks([3,6,9,12,15])
         ax.tick_params(top=True,right=True,labelbottom=ax is low and k//cols==blocks-1)
         ax.axvspan(7.25,9.75,color="#e6edf3",alpha=.8,lw=0)
-        ax.axvline(r[selection[h]],color=".45",ls=":",lw=1.)
+        ax.axvline(r[selection[h]],ymax=.71 if ax is top else 1.,color=".45",ls=":",lw=1.)
     for v,label in (("bar","Baryons"),("native","Native"),("Q","QUMOND"),("gas","Gas")):
         style = dict(color=colors[v],lw=1.4) if v!="gas" else dict(color=colors[v],ls="none",marker=".",ms=4)
         top.plot(r,ref["V"+v],label=label,**style)
@@ -132,7 +174,12 @@ for j,line in enumerate(axes):
         lo,hi = 0,hi*1.48
     for col,ax in enumerate(line):
         ax.set_ylim(lo,hi)
-        ax.yaxis.set_major_locator(plt.MaxNLocator(5,prune="both"))
+        if j%3==2 and max(abs(lo),abs(hi))>100:
+            ax.set_yscale("symlog",linthresh=20.)
+            ticks = [q for q in (-300,-100,-20,0,20,100,300) if lo<q<hi]
+            ax.set_yticks(ticks,[str(q) for q in ticks])
+        else:
+            ax.yaxis.set_major_locator(plt.MaxNLocator(5,prune="both"))
         ax.tick_params(labelleft=col==0)
 fig.subplots_adjust(left=.09,bottom=.075/blocks,right=.99,top=.99)
 for ext in ("pdf","png"):
