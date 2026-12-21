@@ -1,0 +1,23 @@
+ Level  9 has      33296 grids (    2280,    5813,    4162,)
+ Level 10 has     151754 grids (   10479,   27883,   18969,)
+ Level 11 has     851393 grids (   70043,  159117,  106424,)
+ Level 12 has      44360 grids (    2719,    8104,    5545,)
+ Level 13 has     209574 grids (    8997,   42757,   26196,)
+ Level 14 has    1217353 grids (   31958,  273385,  152169,)
+ Starting time integration
+RAR_GRAFIC_FLOOR_V2 0 8 13637 13637 0 0
+RAR_GRAFIC_FLOOR_V2 0 9 101197 101197 0 0
+RAR_GRAFIC_FLOOR_V2 0 10 778272 778272 0 0
+ Fine step=      0 t=-3.15790E+01 dt= 3.956E-03 a= 1.000E-02 mem=14.1% 13.8%
+RAR_GRAFIC_FLOOR_V2 1 8 13637 13637 0 0
+RAR_GRAFIC_FLOOR_V2 1 9 101197 101197 0 0
+RAR_GRAFIC_FLOOR_V2 1 10 778272 778272 0 0
+ Level  9 has      33296 grids (    2280,    5792,    4162,)
+ Level 10 has     151754 grids (   10481,   27714,   18969,)
+ Level 11 has     851393 grids (   70051,  157763,  106424,)
+ Level 12 has      45495 grids (    2606,    8154,    5686,)
+ Level 13 has     216544 grids (    8100,   43173,   27068,)
+ Level 14 has    1257949 grids (   27007,  276441,  157243,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-2.13E-09 ekin= 1.41E-09 eint= 2.59E-13
+ Fine step=      1 t=-3.15751E+01 dt= 3.956E-03 a= 1.000E-02 mem=14.1% 13.8%
+ Run completed

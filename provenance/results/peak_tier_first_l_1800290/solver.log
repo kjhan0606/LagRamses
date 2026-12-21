@@ -1,0 +1,15 @@
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   ==> Level=    9 Step=    4 Error= 4.499E-05
+   ==> Level=   10 Step=    4 Error= 5.770E-05
+   ==> Level=   11 Step=    4 Error= 5.834E-05
+   ==> Level=   12 Step=    4 Error= 4.397E-05
+   ==> Level=   13 Step=    4 Error= 5.375E-05
+   ==> Level=   14 Step=    4 Error= 5.542E-05
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   ==> Level=    9 Step=    4 Error= 4.499E-05
+   ==> Level=   10 Step=    4 Error= 5.770E-05
+   ==> Level=   11 Step=    4 Error= 5.833E-05
+   ==> Level=   12 Step=    4 Error= 4.382E-05
+   ==> Level=   13 Step=    4 Error= 5.222E-05
+   ==> Level=   14 Step=    4 Error= 7.183E-05
