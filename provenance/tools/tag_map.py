@@ -35,9 +35,15 @@ for ax,b,name in zip(axes,('l','q'),(r'$\Lambda$CDM','QUMOND')):
         ax.contour(coord,coord,fields[key],levels=[limits[key]['contour']],
                    colors=[color],linewidths=.9,linestyles=[style])
     ax.set(xlim=(-20.5*cell,20.5*cell),ylim=(-20.5*cell,20.5*cell),
-           xlabel=r'$\Delta x$  [comoving Mpc/$h$]')
+           xticks=[],yticks=[])
     ax.text(.04,.95,name,transform=ax.transAxes,ha='left',va='top',color='white',fontsize=11)
-axes[0].set_ylabel(r'$\Delta y$  [comoving Mpc/$h$]')
+# Positions use the comoving image coordinates in Mpc/h.
+length = 4.
+x_end, y_bar = 7., -6.9
+axes[1].plot([x_end-length,x_end],[y_bar,y_bar],color='white',lw=2,
+             solid_capstyle='butt')
+axes[1].text(x_end-length/2,y_bar+.38,'4 cMpc/h',color='white',
+             ha='center',va='bottom',fontsize=10)
 handles = [Line2D([0],[0],color=color,ls=style,lw=1.2,label=name)
            for (color,style),name in zip(styles.values(),('QUMOND 90%',r'$\Lambda$CDM 90%'))]
 axes[0].legend(handles=handles,loc='lower left',fontsize=9,framealpha=.85,
