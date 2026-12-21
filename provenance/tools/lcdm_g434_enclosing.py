@@ -77,7 +77,7 @@ def compare_noise(path, shift, reference_path, reference_shift, candidate_precis
         exact_count += int(np.count_nonzero(diff == 0))
     count = GRID_SIZE**3
     reference_rms = (reference_sum_squared / count)**0.5
-    tolerance = 8 * np.finfo(first.dtype).eps * reference_rms
+    tolerance = 8 * float(np.finfo(first.dtype).eps) * reference_rms
     return {
         'candidate_precision': candidate_precision,
         'relative_rms_difference': (sum_squared / reference_sum_squared)**0.5 if reference_sum_squared else None,
