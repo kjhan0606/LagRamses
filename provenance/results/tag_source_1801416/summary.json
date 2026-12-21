@@ -1,0 +1,14 @@
+{
+  "q90": {
+    "cells": 64,
+    "endpoint_gas_in_box": 0.0005710982908090072,
+    "r12": 0.6733304782161086,
+    "required_additional_fraction": 0.22666952178389144
+  },
+  "l90": {
+    "cells": 5389,
+    "endpoint_gas_in_box": 0.0019207607585996697,
+    "r12": 0.20509747558075384,
+    "required_additional_fraction": 0.6949025244192462
+  }
+}

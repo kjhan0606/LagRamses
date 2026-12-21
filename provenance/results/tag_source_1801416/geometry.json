@@ -1,0 +1,69 @@
+{
+  "shapes": {
+    "inside": {
+      "parent_cells": 7153,
+      "initial_gas_mass": 0.0004269096533542002,
+      "unbuffered_sites": {
+        "11": 3662336,
+        "12": 29298688,
+        "13": 234389504,
+        "14": 1875116032
+      }
+    },
+    "sphere24": {
+      "parent_cells": 57777,
+      "initial_gas_mass": 0.0034481056695692576,
+      "unbuffered_sites": {
+        "11": 29581824,
+        "12": 236654592,
+        "13": 1893236736,
+        "14": 15145893888
+      }
+    },
+    "strict_cone_union": {
+      "parent_cells": 15225,
+      "initial_gas_mass": 0.0009087723216980939,
+      "unbuffered_sites": {
+        "11": 7795200,
+        "12": 62361600,
+        "13": 498892800,
+        "14": 3991142400
+      }
+    },
+    "inclusive_cone_union": {
+      "parent_cells": 15965,
+      "initial_gas_mass": 0.0009529431749857424,
+      "unbuffered_sites": {
+        "11": 8174080,
+        "12": 65392640,
+        "13": 523141120,
+        "14": 4185128960
+      }
+    }
+  },
+  "tie_cells": 740,
+  "unassigned_tie_mass": 2.236397062635737e-05,
+  "assigned_tie_mass": 2.1806882661291128e-05,
+  "apertures": {
+    "0": {
+      "aperture_mass": 4.38433648864344e-05,
+      "maximum_extra_inclusive_fraction": 0.5100879160230016,
+      "maximum_lost_strict_fraction": 0.4973815928083204
+    },
+    "2": {
+      "aperture_mass": 0.00018822058349431142,
+      "maximum_extra_inclusive_fraction": 0.11881787959196968,
+      "maximum_lost_strict_fraction": 0.11585811847167181
+    },
+    "4": {
+      "aperture_mass": 0.0004208332433873991,
+      "maximum_extra_inclusive_fraction": 0.053142119777287083,
+      "maximum_lost_strict_fraction": 0.05181834611201745
+    },
+    "12": {
+      "aperture_mass": 0.0022970240229161884,
+      "maximum_extra_inclusive_fraction": 0.00973606301163763,
+      "maximum_lost_strict_fraction": 0.009493537047821635
+    }
+  }
+}
