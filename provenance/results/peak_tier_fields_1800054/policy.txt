@@ -1,0 +1,1 @@
+GRAFIC staging pilot. New composition fields only. No evolution, snapshots or backups. Budget=8589934592 free=81155302883328

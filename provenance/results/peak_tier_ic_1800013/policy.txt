@@ -1,0 +1,1 @@
+z=99 pilot paired initial fields only, budget=34359738368 free=84707962257408. No simulation dumps or backups.

@@ -1,0 +1,1 @@
+Verify pilot masks, positions and capacities. Analysis only, no new snapshots or backups.
