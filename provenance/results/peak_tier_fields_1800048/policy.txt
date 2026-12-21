@@ -1,0 +1,1 @@
+GRAFIC staging trial. New composition fields only. No evolution, snapshots or backups. Budget=536870912 free=82503721287680

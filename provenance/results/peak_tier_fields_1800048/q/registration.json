@@ -1,0 +1,18 @@
+{
+  "levels": {
+    "6": {
+      "marked_cells": 1773
+    },
+    "7": {
+      "marked_cells": 12067
+    },
+    "8": {
+      "marked_cells": 2584
+    },
+    "9": {
+      "marked_cells": 20672
+    }
+  },
+  "finest_ic": 9,
+  "physical_oct_estimate": 53873
+}
