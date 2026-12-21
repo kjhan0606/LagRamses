@@ -60,3 +60,23 @@ onto isotropic expansion or compression, symmetric traceless shear
 and the antisymmetric part of the linear gradient. Keep the
 remaining dependence on position in a fourth term. [The projection](tools/peak_zoom_shear.py)
 checks the sum of squared amplitudes for every octet.
+
+[Grammar 1801190](results/peak_zoom_shear_1801190/summary.json)
+reproduced the original rms force differences and the mean and variance
+of the compression change. The table partitions the **mean square**
+of the relative acceleration change over the eight cell centres.
+Each row sums to unity before rounding.
+
+| Region | Isotropic | Symmetric traceless shear | Antisymmetric | Remaining spatial variation |
+|---|---:|---:|---:|---:|
+| Seven central parents | 27.89% | 60.63% | 1.20% | 10.29% |
+| Interior | 28.72% | 60.21% | 1.19% | 9.88% |
+| Old edge | 17.39% | 46.42% | 10.12% | 26.07% |
+
+The strong central density correlation applies to the isotropic part.
+The largest part is shear. Poisson gravity couples the shear to the
+surrounding mass distribution, so local density alone cannot assign
+its origin. The antisymmetric estimate uses differences across a finite
+octet and does not identify physical vorticity. These measurements
+provide an initial force uncertainty from changing the zoom geometry
+and its input fields together. They do not measure a rotation curve.
