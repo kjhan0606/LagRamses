@@ -30,6 +30,7 @@ cd "$root"
 trap 'touch FAILED' ERR
 echo "$rev" > revision.txt
 git -C "$repo" show "$rev:provenance/tools/qpp_birth_census.py" > census.py
+git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_epoch.py" > reader.py
 parents=()
 for model in q l; do
     id=$qid
@@ -38,9 +39,11 @@ for model in q l; do
     (cd "$dir"
      grep -Fxq "QPP_P3_${stage^^}_VERIFIED $model" COMPLETE
      sha256sum --strict --status -c artifacts.sha256 full.sha256)
+    tag=$(printf '%05d' "$num")
+    /home/kjhan/miniconda3/bin/python -IsB reader.py --particles "$dir/output_$tag/data_$tag.h5" > "particles_$model.json"
     parents+=("$dir")
     sha256sum "$dir"/{artifacts,full}.sha256 >> parents.sha256
 done
 /home/kjhan/miniconda3/bin/python -IsB census.py "${parents[@]}" "$num" > census.json
-sha256sum revision.txt parents.sha256 census.py census.json > artifacts.sha256
+sha256sum revision.txt parents.sha256 census.py census.json reader.py particles_{q,l}.json > artifacts.sha256
 echo "QPP_BIRTH_CENSUS $stage" > COMPLETE
