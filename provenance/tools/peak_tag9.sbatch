@@ -18,6 +18,11 @@ branch=$2
 out=$3
 dt=0.0425
 [[ $rev =~ ^[0-9a-f]{40}$ && $out =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_${branch}_[a-zA-Z0-9]{8}$ ]]
+sector=${4:-sphere}
+if [[ $sector != sphere ]]; then
+ case "$sector" in +x|-x|+y|-y|+z|-z) ;; *) exit 2;; esac
+ test "$branch" = q
+fi
 test "$(realpath "$out")" = "$out"
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/peak_tag9.sbatch)
@@ -60,7 +65,13 @@ cp "$ref/ramses_final3d" .
 show tools/peak_tag9.py >task.py
 show results/peak_z9_supply_1797755/summary.json >supply.json
 py=/home/kjhan/miniconda3/bin/python
-env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB task.py "$branch" prepare >origin.json
+if [[ $sector == sphere ]]; then
+ env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB task.py "$branch" prepare >origin.json
+else
+ show tools/peak_initial_sector.py >sector.py
+ show results/peak_origin9_q_1798055/origin.json >sphere.json
+ env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB sector.py "$sector" >origin.json
+fi
 if [[ $branch == q ]];then
  cp "$ref/audit.py" .
 else
@@ -123,4 +134,8 @@ sha256sum --strict --status -c inputs.sha256
 sha256sum rank_*.log transport.json >logs.sha256
 if [[ $branch == l ]];then sha256sum precision.json limit.json >>logs.sha256;fi
 sha256sum job.sbatch revision.txt jobid.txt policy.txt staged.sha256 effective.nml origin.json summary.json inputs.sha256 logs.sha256 timing.txt >artifacts.sha256
-echo "Z9_TAG_GATE_VERIFIED $branch" >COMPLETE
+if [[ $sector == sphere ]]; then
+ echo "Z9_TAG_GATE_VERIFIED $branch" >COMPLETE
+else
+ echo "Z9_SECTOR_GATE_VERIFIED $branch $sector" >COMPLETE
+fi
