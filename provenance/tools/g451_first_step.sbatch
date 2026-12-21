@@ -24,7 +24,7 @@ phase=${5:-first}
 case "$phase" in
  first) ;;
  force_ref|newton) test "$model" = q ;;
- epoch) test "$target" = g451 ;;
+ epoch) [[ $target == g451 || $target == g470 ]] ;;
  *) exit 2 ;;
 esac
 staged=$base/initial_conditions/${target}_reader_inputs_$stage_job
@@ -78,12 +78,27 @@ if [[ $phase != epoch ]]; then
     clean_py check.py "$model" "$donor" >control.json
     echo "${target^^} $model $phase reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes $free." >policy.txt
 else
-    budget=$base/analysis/zoom_first_mass_1801836
     baseline=$base/analysis/zoom_first_mass_1801833
-    for checked in "$budget" "$baseline"; do
-        (cd "$checked"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
-    done
-    cp "$budget/$model.json" initial.json
+    (cd "$baseline"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+    if [[ $target == g451 ]]; then
+        budget=$base/analysis/zoom_first_mass_1801836
+        (cd "$budget"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+        cp "$budget/$model.json" initial.json
+    else
+        if [[ $model == q ]]; then
+            first_id=${6:?verified QUMOND first hydro step}
+        else
+            first_id=${7:?verified LCDM first hydro step}
+        fi
+        [[ $first_id =~ ^[0-9]+$ ]]
+        first=$base/runs/${target}_first_${model}_$first_id
+        (cd "$first"; grep -Fxq "${target^^}_INITIAL_STEP_VERIFIED $model" COMPLETE
+         sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256)
+        for level in {8..12}; do [[ ic$level -ef "$first/ic$level" ]]; done
+        cmp effective.nml "$first/effective.nml"
+        cmp ramses_final3d "$first/ramses_final3d"
+        cp "$first/summary.json" initial.json
+    fi
     cp "$baseline/$model.json" control.json
     show tools/zoom_epoch.py >zoom_epoch.py
     show tools/peak_qpp_p3_epoch.py >peak_qpp_p3_epoch.py
@@ -91,8 +106,9 @@ else
     if [[ $model == l ]]; then
         partner_id=${6:?QUMOND checkpoint job}
         [[ $partner_id =~ ^[0-9]+$ ]]
-        partner=$base/runs/g451_epoch_q_$partner_id
-        (cd "$partner"; grep -Fxq 'G451_EPOCH_VERIFIED q' COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+        partner=$base/runs/${target}_epoch_q_$partner_id
+        (cd "$partner"; grep -Fxq "${target^^}_EPOCH_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
+        for level in {8..12}; do [[ "$partner/ic$level" -ef "$staged/q/ic$level" ]]; done
         cp "$partner/summary.json" partner.json
         options=(--partner partner.json)
     fi
