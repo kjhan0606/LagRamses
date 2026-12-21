@@ -77,7 +77,7 @@ for i,(branch,model) in enumerate([('l',r'$\Lambda$CDM'),('q','QUMOND'),('b','BI
             ax.text(.05,.95,f'Region {j}',transform=ax.transAxes,ha='left',va='top',
                     fontsize=8,color='white',path_effects=outline)
         if (i,j)==(1,1):
-            left,y=-half+.85,-half+1.0
+            left,y=-2.,-half+1.0
             ax.plot([left,left+4],[y,y],color='white',lw=2,solid_capstyle='butt',path_effects=outline)
             ax.text(left+2,y+.42,'4 cMpc/h',ha='center',va='bottom',fontsize=7.2,
                     color='white',path_effects=outline)
