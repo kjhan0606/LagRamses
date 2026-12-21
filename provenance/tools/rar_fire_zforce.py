@@ -69,7 +69,9 @@ idx = np.searchsorted(nodes, s)
 np.testing.assert_array_equal(nodes[idx], s)
 prior = [x for x in read("archive") if x["host"]==name and x["sign"]=="0"]
 window = {float(x["r"]): int(x["eligible"]) for x in read("windows") if x["host"]==name}
-assert len(prior)==480 and len(window)==20
+assert len(prior)==480
+np.testing.assert_array_equal(sorted(window), np.arange(6,119)/8)
+assert set(s).issubset(window)
 with np.load("particles.npz", allow_pickle=False) as src:
     gas = src["gas"]
     axes = {cut: frame(gas, cut) for cut in (10, 5)}
