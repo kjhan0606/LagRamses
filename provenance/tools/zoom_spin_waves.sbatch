@@ -26,7 +26,7 @@ echo "$rev" >revision.txt
 cp "$0" job.sbatch
 mode=${2:-waves}
 case "$mode" in
-  waves|omitted) ;;
+  waves|omitted|lattice) ;;
   *) exit 2 ;;
 esac
 for code in zoom_spin_"$mode" zoom_inner_spin lcdm_g434_trace_density qumond_parent_spectra lcdm_g434_music_replay;do
