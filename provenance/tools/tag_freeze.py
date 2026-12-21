@@ -5,6 +5,7 @@ import runpy
 from pathlib import Path
 
 import numpy as np
+from scipy.io import FortranFile
 from lcdm_g434_trace_density import grid
 
 state = runpy.run_path('region_analysis.py')
@@ -28,12 +29,17 @@ for model,num in [('q',64),('l',5389)]:
 frozen = {}
 rows = []
 for b,om in [('q',.0493017),('l',.315)]:
-    delta,off = grid(Path(b+'/ic8/ic_deltab'),99,8,box_mpc_h=100.,omega_m=om)
+    path = Path(b,'ic8/ic_deltab')
+    delta,off = grid(path,99,8,box_mpc_h=100.,omega_m=om)
+    with FortranFile(path,'r') as stream:
+        header = stream.read_record(np.uint8)[12:].view('<f4').astype(float)
+    baryon_fraction = header[8]/header[5]
+    np.testing.assert_allclose(baryon_fraction,.0493017/om,rtol=1.e-7)
     assert not off.any()
     initial = 1.+delta.T.astype(float)
     assert initial.min()>0
     src = json.loads(Path(b+'/origin.json').read_text())
-    np.testing.assert_allclose(initial[sphere].sum()*(.0493017/om)/n**3,src['predicted_mass'],rtol=1.e-11)
+    np.testing.assert_allclose(initial[sphere].sum()*baryon_fraction/n**3,src['predicted_mass'],rtol=1.e-11)
     # A best-case mass budget allows every atom of every added cell to arrive.
     # Sort once over the full exterior; shell sums independently bound a concentric expansion.
     exterior_masses = np.sort(initial[~sphere])[::-1].cumsum()
@@ -42,8 +48,8 @@ for b,om in [('q',.0493017),('l',.315)]:
     for owner,idx in cell_sets.items():
         name=owner+'90'
         frac,tag,gas = fields[b]
-        gas_mass = gas[idx].sum()/(.0493017/om)
-        tagged = tag[idx].sum()/(.0493017/om)
+        gas_mass = gas[idx].sum()/baryon_fraction
+        tagged = tag[idx].sum()/baryon_fraction
         needed = max(0.,.9*gas_mass-tagged)
         cells = int(np.searchsorted(exterior_masses,needed)+1) if needed>0 else 0
         rr = int(np.searchsorted(shell,needed)) if needed>0 else 144
