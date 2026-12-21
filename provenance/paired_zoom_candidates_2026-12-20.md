@@ -2632,3 +2632,27 @@ to finish through step 320. Several recent steps took about 1,295 s,
 well above the roughly 310 s per step available. Slurm denied an
 increase of the time limit. Do not infer a timeout until accounting
 confirms the final state. The verified restart at step 160 is intact.
+
+## Group 434 at the first common expansion factor
+
+The revised 25 Mpc/h initial region includes 2,196 traced parent cells in
+the design. Job 1802010 tests coverage of every one of their level-12
+descendants in both initial fields. Job 1802011 stages the native inputs.
+Jobs 1802012, 1802013, and 1802014 check the initial field moments and
+the first hydrodynamic step in ΛCDM and baryon-only QUMOND, respectively.
+
+Grammar accepted QUMOND job 1803416 after all three checks. It saves one
+checkpoint at coarse step 160. The scheduled scale factor 1.1 is out of
+reach. ΛCDM job 1803417 waits for that checkpoint and sets its single
+output to the measured QUMOND expansion factor. Both runs disable backup
+dumps. Each checks its effective namelist, input identity, binary,
+available storage, and actual number of outputs. The runners use
+revision 955ddc79. The run directories under /gpfs/kjhan/RAR_QUMOND/runs
+are g434_epoch_q_1803416 and g434_epoch_l_1803417.
+
+Scaling a measured checkpoint by the full initial grid extents gave
+planning estimates of 37 GiB for QUMOND and 56 GiB for ΛCDM, with 58 TiB
+free at submission. The runner recalculates each estimate from the native
+first-step inventory before starting. The matched epoch supports a
+comparison of early gas evolution. Galaxy identification and resolved
+rotation curves require later outputs.
