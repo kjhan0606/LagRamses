@@ -1,0 +1,40 @@
+{
+  "sample": "control",
+  "outputs": {
+    "control": {
+      "models": {
+        "q": {
+          "aexp": 0.011699877790578905,
+          "step": 160,
+          "elapsed_myr": 11.572530039086246,
+          "stars": 0,
+          "sinks": 0,
+          "peak_tagged_hydrogen_cm3": 0.12035363790758602,
+          "native_box_cmpc_h": 99.99999934360385,
+          "box_gas_msun": 2.0218585052468812e+16,
+          "tracer_gas_msun": 138511934018.78,
+          "box_stellar_msun": 0.0,
+          "box_stellar_birth_msun": 0.0
+        },
+        "l": {
+          "aexp": 0.011699877790578917,
+          "step": 175,
+          "elapsed_myr": 4.578347698433571,
+          "stars": 0,
+          "sinks": 0,
+          "peak_tagged_hydrogen_cm3": 0.18080339189677117,
+          "native_box_cmpc_h": 99.99999934360385,
+          "box_gas_msun": 2.021858456195578e+16,
+          "tracer_gas_msun": 140060214010.15738,
+          "box_stellar_msun": 0.0,
+          "box_stellar_birth_msun": 0.0
+        }
+      },
+      "proper_time_ratio": 2.527665175592857,
+      "redshift": 84.47097823579236,
+      "box_cmpc_h": 100,
+      "box_gas_q_over_l": 1.000000024260503,
+      "tracer_gas_q_over_l": 0.9889456116976582
+    }
+  }
+}

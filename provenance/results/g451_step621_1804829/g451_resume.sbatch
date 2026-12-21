@@ -1,0 +1,117 @@
+#!/bin/bash
+#SBATCH --job-name=rar-g451-resume
+#SBATCH --partition=normal
+#SBATCH --cpus-per-task=1
+#SBATCH --time=40:00:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_resume_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_resume_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+shift
+target=g451
+case ${1:?zoom region or model} in
+ g434|g451|g470|g1059|g487|g503) target=$1; shift ;;
+esac
+phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
+readout=00001; writeout=00002; end_step=320
+if [[ ${1:-} == --from-resume || ${1:-} == --from-extend ]]; then
+    source_phase=$1
+    parent_id=${2:?completed restart job}
+    [[ $parent_id =~ ^[0-9]+$ ]]
+    shift 2
+    if [[ $source_phase == --from-extend ]]; then
+        phase=step621; previous=extend; marker=EXTENDED; end_marker=STEP621; prepare=step621
+        readout=00003; writeout=00004; end_step=621
+    else
+        phase=extend; previous=resume; marker=RESUMED; end_marker=EXTENDED; prepare=extend
+        readout=00002; writeout=00003; end_step=480
+    fi
+fi
+model=${1:?gravity model}
+show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
+cmp "$0" <(show g451_resume.sbatch)
+case $target in
+ g434) q_parent=1803416; l_parent=1803417 ;;
+ g451) q_parent=1801899; l_parent=1801900 ;;
+ g470) q_parent=1802164; l_parent=1802165 ;;
+ g1059) q_parent=1803619; l_parent=1803620 ;;
+ g487)  q_parent=1803621; l_parent=1803622 ;;
+ g503)  q_parent=1803623; l_parent=1803624 ;;
+esac
+case $model in
+ q) id=$q_parent; ranks=16; mem=20480 ;;
+ l) id=$l_parent; ranks=8; mem=32768 ;;
+ *) exit 2 ;;
+esac
+test "$SLURM_NTASKS" = "$ranks"
+test "$SLURM_MEM_PER_CPU" = "$mem"
+prior=$base/runs/${target}_${previous}_${model}_${parent_id:-$id}
+(cd "$prior"
+ grep -Fxq "${target^^}_${marker}_VERIFIED $model" COMPLETE
+ sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256 checkpoint.sha256)
+out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
+mkdir "$out"; cd "$out"
+trap 'echo "$LINENO" >FAILED' ERR
+cp "$0" job.sbatch; echo "$rev" >revision.txt
+cp "$prior"/{ramses_final3d,check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
+for dir in ic{8..12} ssp; do ln -s "$prior/$dir" .; done
+mkdir "output_$readout"
+for file in COMPLETE "info_$readout.txt" "data_$readout.h5"; do ln -s "$prior/output_$readout/$file" "output_$readout/"; done
+for script in zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py zoom_hydro_runtime.sh; do show "$script" >"$script"; done
+# Check the environment used to generate the linked checkpoint.
+if [[ $previous != epoch ]]; then
+    cmp zoom_hydro_runtime.sh "$prior/zoom_hydro_runtime.sh"
+elif grep -Fxq 'source runtime.sh'  "$prior/job.sbatch"; then
+    grep -E '^[0-9a-f]{64}  runtime[.]sh$' "$prior/inputs.sha256" | (cd "$prior"; sha256sum --strict --status -c -)
+    cmp zoom_hydro_runtime.sh "$prior/runtime.sh"
+else
+    cmp <(tail -n +2 zoom_hydro_runtime.sh) <(sed -n '/^module purge$/,/^fi$/p' "$prior/job.sbatch")
+fi
+py(){ env -u PYTHONPATH -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
+options=()
+if [[ $model == l ]]; then
+    qid=${2:?QUMOND continuation job}
+    [[ $qid =~ ^[0-9]+$ ]]
+    partner=$base/runs/${target}_${phase}_q_$qid
+    (cd "$partner"; grep -Fxq "${target^^}_${end_marker}_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+    cp "$partner/summary.json" partner.json
+    cp "$partner/overlap.json" q_start.json
+    py -c 'import json,numpy as np,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; np.testing.assert_allclose(a["aexp"],b["saved_aexp"],rtol=1e-11,atol=0)' "$prior/summary.json" q_start.json
+    options=(partner.json)
+fi
+py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
+cat policy.json
+sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
+source zoom_hydro_runtime.sh
+export RAR_HDF5_PRESERVE_HILBERT=1
+srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null
+shopt -s nullglob
+logs=(rank_*.log); outputs=(output_[0-9]*); backups=(backup_*)
+test "${#logs[@]}" = "$ranks"
+test "${outputs[*]}" = "output_$readout output_$writeout"
+test "${#backups[@]}" = 0
+test -L "output_$readout/data_$readout.h5"
+test ! -L "output_$writeout/data_$writeout.h5"
+grep -q 'Run completed' rank_0.log
+for f in "${logs[@]}"; do
+ if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
+done
+py zoom_resume.py compare "$model" "$prior" "output_$readout/data_$readout.h5" >overlap.json
+options=()
+if [[ $model == l ]]; then
+    epoch=$(py -c 'import json; print(json.load(open("partner.json"))["aexp"])')
+    options=(--target "$epoch")
+fi
+py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 --qumond-step "$end_step" "${options[@]}" >summary.json
+py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.json")]; assert a["saved_aexp"]<b["aexp"] and a["step"]<b["step"]'
+(cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)
+sha256sum --strict --status -c inputs.sha256
+sha256sum rank_*.log >logs.sha256
+sha256sum "output_$writeout"/{COMPLETE,"data_$writeout.h5","info_$writeout.txt"} >checkpoint.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 policy.json overlap.json summary.json logs.sha256 checkpoint.sha256 >artifacts.sha256
+echo "${target^^}_${end_marker}_VERIFIED $model" >COMPLETE
