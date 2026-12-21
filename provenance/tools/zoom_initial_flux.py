@@ -54,6 +54,15 @@ def face_divergence(root, cells, box, omega, level):
     return np.asarray(divergence)
 
 
+def predict(root, cells, box, cosmology):
+    om, ol, ok, h0, a = cosmology
+    # Integral(dt/a) in Mpc/(km/s), with the background of the actual checkpoint.
+    start_a = float(np.float32(.01))
+    distance = quad(lambda u: 1/(h0*np.sqrt(om*u+ok*u*u+ol*u**4)), start_a, a)[0]
+    dx = (box/256) / (h0/100)
+    return -distance/dx * face_divergence(root, cells, box, om, 14), distance, dx
+
+
 def measure(parent, output):
     tab = np.genfromtxt(parent/"cells.csv", names=True, delimiter=",")
     cells = np.column_stack([tab[k] for k in ("ix", "iy", "iz")]).astype(int)
@@ -68,11 +77,7 @@ def measure(parent, output):
         om, ol, ok, h0, a = [float(vals[k]) for k in ("omega_m","omega_l","omega_k","H0","aexp")]
         np.testing.assert_allclose(a, meta["aexp"], rtol=1e-12, atol=0)
         box = 256 * meta["parent_cell_cmpc_h"]
-        # Integral(dt/a) in Mpc/(km/s), with the background of the actual checkpoint.
-        start_a = float(np.float32(.01))
-        distance = quad(lambda u: 1/(h0*np.sqrt(om*u+ok*u*u+ol*u**4)), start_a, a)[0]
-        dx = meta["parent_cell_cmpc_h"] / (h0/100)
-        pred = -distance/dx * face_divergence(parent/model, cells, box, om, 14)
+        pred, distance, dx = predict(parent/model, cells, box, (om,ol,ok,h0,a))
         measured = tab[f"{model}_final"] - tab[f"{model}_initial"]
         rms = lambda x: np.sqrt(np.mean(x**2))
         result[model] = dict(flux_time_mpc_per_kms=distance, cell_comoving_mpc=dx,
