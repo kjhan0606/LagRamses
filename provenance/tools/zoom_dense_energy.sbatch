@@ -18,9 +18,15 @@ mkdir "$out"; cd "$out"
 cp "$0" job.sbatch; echo "$rev" >revision.txt
 trap 'echo "$LINENO" >"$out/FAILED"' ERR
 solver=$base/runs/g451_first_q_1801737/ramses_final3d
-for mode in dense smooth; do
+modes=(dense smooth)
+case ${2:-original} in
+    original) ;;
+    --regrid) modes=(dense injection) ;;
+    *) exit 2 ;;
+esac
+for mode in "${modes[@]}"; do
     id=1804851
-    [[ $mode == dense ]] || id=1804858
+    [[ $mode != smooth ]] || id=1804858
     parent=$base/runs/zoom_q_aout_$id
     prefix=provenance/results/zoom_q_aout_1804858
     [[ $mode == smooth ]] || prefix+=/dense
@@ -30,6 +36,11 @@ for mode in dense smooth; do
     dir=$out/$mode; mkdir -p "$dir/run"
     for name in ic3 ic4 ic5 ssp; do ln -s "$parent/$name" "$dir/$name"; done
     cp "$parent/fresh/effective.nml" "$dir/run/"
+    if [[ $mode == injection ]]; then
+        prod=$base/runs/g451_first_q_1801737/effective.nml
+        grep -Fxq ' interpol_var=0' "$prod"; grep -Fxq ' interpol_type=0' "$prod"
+        sed -i '/^ ivar_refine=/a\ interpol_type=0' "$dir/run/effective.nml"
+    fi
     free=$(df -B1 --output=avail "$dir" | tail -1)
     test "$free" -gt 1073741824
     for param in noutput=1 aout=.020003 tout=1.0d100 foutput=1000000000 fbackup=1000000000; do grep -Fxq " $param" "$dir/run/effective.nml"; done
@@ -41,6 +52,7 @@ for mode in dense smooth; do
         export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.001953125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.001953125 RAR_HDF5_PRESERVE_HILBERT=1
         export RAR_QUMOND_GRAVITY_KICKS=1 RAR_COOLING_COMMIT_LEDGER=1 RAR_COOLING_LEVEL_SUMMARY=1
         export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1 RAR_SINK_SITE_LEDGER=1
+        if [[ ${2:-original} == --regrid ]]; then export RAR_QUMOND_COMPOSITE_EXPORT=1; fi
         export FORT_BUFFERED=FALSE
         code=0
         srun --mpi=pmi2 --cpu-bind=cores --kill-on-bad-exit=1 --output=rank_%t.log --error=rank_%t.log "$solver" effective.nml </dev/null || code=$?
@@ -57,10 +69,18 @@ for mode in dense smooth; do
             grep -Fq 'Run completed' rank_0.log
             test "${dumps[*]}" = output_00001
             test -s output_00001/COMPLETE
-            cmp output_00001/info_00001.txt "$parent/fresh/output_00001/info_00001.txt" ||                 diff <(grep -E '^(aexp |nstep_coarse)' output_00001/info_00001.txt) <(grep -E '^(aexp |nstep_coarse)' "$parent/fresh/output_00001/info_00001.txt")
+            if [[ $mode == injection ]]; then
+                target=$base/runs/zoom_q_aout_1804858
+            else
+                target=$parent
+            fi
+            cmp output_00001/info_00001.txt "$target/fresh/output_00001/info_00001.txt" ||                 diff <(grep -E '^(aexp |nstep_coarse)' output_00001/info_00001.txt) <(grep -E '^(aexp |nstep_coarse)' "$target/fresh/output_00001/info_00001.txt")
+        fi
+        if [[ ${2:-original} == --regrid ]]; then
+            sha256sum gas_regrid_00000_{before,after}_rank0000{1,2}.tsv >remap.sha256
         fi
         sha256sum rank_*.log gravity_kicks_*rank*.tsv effective.nml exit_code >records.sha256
     )
 done
-sha256sum {dense,smooth}/run/records.sha256 job.sbatch revision.txt policy.txt >artifacts.sha256
+sha256sum */run/records.sha256 job.sbatch revision.txt policy.txt >artifacts.sha256
 echo DENSE_AND_SMOOTH_REPLAY_VERIFIED >COMPLETE
