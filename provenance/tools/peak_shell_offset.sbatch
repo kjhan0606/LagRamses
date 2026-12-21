@@ -25,9 +25,11 @@ cp "$0" job.sbatch
 echo "$rev" > revision.txt
 show tools/peak_shell_offset.py >audit.py
 # Only the l_PP split branch reads step 320 from the fourth checkpoint.
+q320=1792225
 case "$2-${3:-original}" in
     8-original|160-original|320-original) l320=1792224 ;;
     320-split) l320=1798970 ;;
+    320-both-recovered) l320=1798970; q320=1804276 ;;
     *) exit 2 ;;
 esac
 legacy=f70c1a52cd3db6d01c80358def8da8bcb4c38b25
@@ -56,6 +58,14 @@ epoch(){
              expected=077b2ef8bd9e9395e0a13290b5e28a4b73111db6
          else
              grep -Fxq "SHELL_CONTRACTION_MEASURED $site $mode" COMPLETE
+             if [[ $id == 1804276 ]];then
+                 [[ $k == 320 && $site == q_PP ]]
+                 expected=fc8b7cf427b65a3dc8eec48df539e73946e168d1
+                 grep -Fxq "q peak_qpp_segment_1797577" sources.txt
+                 grep -Fxq "l peak_qpp_lsegment_1797593" sources.txt
+                 grep -Fxq "n peak_n320_Hw7fIEZA" sources.txt
+                 sha256sum --strict --status -c inputs.sha256 qpp_route.sha256
+             fi
              if [[ $id == 1798970 ]];then
                  [[ $k == 320 && $site == l_PP ]]
                  expected=$split
@@ -78,7 +88,7 @@ epoch(){
 }
 epoch 8 early 1792212 1792213
 if [[ $2 != 8 ]];then epoch 160 late 1792222 1792223;fi
-if [[ $2 == 320 ]];then epoch 320 320 "$l320" 1792225;fi
+if [[ $2 == 320 ]];then epoch 320 320 "$l320" "$q320";fi
 test "$(tail -1 epochs.txt)" = "$2"
 /home/kjhan/miniconda3/bin/python -IsB audit.py >summary.json
 sha256sum --strict --status -c inputs.sha256

@@ -64,6 +64,7 @@ stage(){
     sha256sum "$folder"/{artifacts.sha256,inputs.sha256,COMPLETE} >> inputs.sha256
     echo "$model $run" >>sources.txt
 }
+qindex=()
 case "$site/$mode" in
     l_PP/early)
         stage q q peak_dual_series_1782177 REFERENCE_SERIES_VERIFIED 00001
@@ -71,6 +72,12 @@ case "$site/$mode" in
     q_PP/early)
         stage q q peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q' 00001
         stage l run peak_qpp_early_l_1790530 'QPP_EARLY_VERIFIED l' 00001 ;;
+    q_PP/zoom-split)
+        source <(git -C "$repo" show "$rev:provenance/tools/peak_q49_outputs.sh")
+        mode=zoom
+        qindex=(7)
+        stage q q "${q##*/}" "$qflag" 00007
+        stage l run "${l##*/}" "$lflag" 00001 ;;
     l_PP/zoom|q_PP/zoom)
         if [[ $site == l_PP ]];then qid=1790789;lid=1790795;else qid=1790790;lid=1790796;fi
         stage q q "peak_zoom_q49_$qid" "ZOOM_Q49_VERIFIED $site" 00004
@@ -79,7 +86,7 @@ case "$site/$mode" in
 esac
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
-/home/kjhan/miniconda3/bin/python -sB peak_common_volume.py "$site" "$mode" >summary.json
+/home/kjhan/miniconda3/bin/python -sB peak_common_volume.py "$site" "$mode" "${qindex[@]}" >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum *.py inputs.sha256 sources.txt job.sbatch revision.txt products.sha256 target.json first.json mode.txt site.txt summary.json >artifacts.sha256
 echo "COMMON_VOLUME_VERIFIED $site $mode" >COMPLETE

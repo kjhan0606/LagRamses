@@ -76,6 +76,12 @@ case ${2:-early} in
         lflag=QPP_LCDM_320_VERIFIED
         result=QPP_320_FIELDS_VERIFIED
         ;;
+    q_split)
+        source <(git -C "$repo" show "$rev:provenance/tools/peak_q49_outputs.sh")
+        target=0.02000715729523397
+        step=621
+        result="ZOOM_FIELDS49_VERIFIED q_PP"
+        ;;
     l_split)
         site=l_PP
         [[ $# == 3 && $3 =~ ^[0-9]+$ ]]

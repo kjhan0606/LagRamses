@@ -17,9 +17,12 @@ R = np.cbrt(3*VOLUME/(4*np.pi))
 R_BOX = R/2**14
 
 
-def measure(site, mode):
+def measure(site, mode, qindex=None):
     assert site in sites and mode in ('early', 'zoom')
     step, epoch, number = (8, target, 1) if mode == 'early' else (621, .02000715729523397, 4)
+    if qindex is not None:
+        assert (site, mode, int(qindex)) == ('q_PP', 'zoom', 7)
+        number = int(qindex)
     info = json.loads(Path('target.json').read_text())
     assert info['site'] == site and info['original_xyz'] == sites[site]
     centre = ((np.array(sites[site])+info['shift_xyz'])%256)*64+32
