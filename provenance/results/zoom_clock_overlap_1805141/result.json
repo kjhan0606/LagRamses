@@ -1,0 +1,30 @@
+{
+  "lcdm_scheduled_a": 0.01387312356273937,
+  "reference_step320_a": 0.01387312356273937,
+  "comparisons": [
+    {
+      "run": "peak_split_1796620",
+      "first_update": 161,
+      "last_update": 202,
+      "measured": 42,
+      "largest_abs_fractional_difference": 0.0,
+      "update_at_largest": 161,
+      "latest_measured_a": 0.01221810674774896,
+      "latest_reference_a": 0.01221810674774896,
+      "target_update": 240,
+      "reference_target_a": 0.01271717365816185
+    },
+    {
+      "run": "peak_qpp_p3_z71_q_1793734",
+      "first_update": 161,
+      "last_update": 260,
+      "measured": 100,
+      "largest_abs_fractional_difference": 0.0,
+      "update_at_largest": 161,
+      "latest_measured_a": 0.01299223361612832,
+      "latest_reference_a": 0.01299223361612832,
+      "target_update": 320,
+      "reference_target_a": 0.01387312356273937
+    }
+  ]
+}
