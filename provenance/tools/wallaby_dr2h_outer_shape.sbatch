@@ -19,7 +19,12 @@ trap 'touch FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 git -C "$repo" archive "$rev" provenance/tools/{wallaby_dr2h_outer_shape,wallaby_dr2h_centre_force,ngc2403_radial_contrast,rar_paper2_wallaby_mock_velocity,rar_paper2_wallaby_nfw,rar_paper2_wallaby_force,rar_paper2_wallaby_hi_radial,rar_paper2_wallaby_optical_geometry,rar_paper2_wallaby_sps,ngc2403_fr02_periodic_boxes}.py \
- provenance/results/{dr2h_centre_force_1804743,dr2h_centre_force_1804753,dr2h_centre_1804734/annuli.csv,rar_p2_dr2h_select_1773332/candidates.csv,rar_p2_dr2h_groups_1773311/associations.csv,rar_p2_dr2h_predict_1773349/{hmf.csv,draws.npz},rar_p2_dr2h_profiles_1773173/geometry_fits.csv,rar_p2_dr2h_optical_1769304/merged_manifest.csv,rar_p2_dr2h_chancount_1773200/manifest.csv} | tar xf -
+ provenance/results/{dr2h_centre_force_1804743,dr2h_centre_force_1804753,dr2h_centre_1804734/annuli.csv,rar_p2_dr2h_select_1773332/candidates.csv,rar_p2_dr2h_groups_1773311/associations.csv,rar_p2_dr2h_predict_1773349/{hmf.csv,artifacts.sha256},rar_p2_dr2h_profiles_1773173/geometry_fits.csv,rar_p2_dr2h_optical_1769304/merged_manifest.csv,rar_p2_dr2h_chancount_1773200/manifest.csv} | tar xf -
+parent=rar_p2_dr2h_predict_1773349
+live=/gpfs/kjhan/RAR_QUMOND/analysis/$parent
+cmp "provenance/results/$parent/artifacts.sha256" "$live/artifacts.sha256"
+(cd "$live"; grep -Fxq DR2H_PREDICTIONS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+ln -s "$live/draws.npz" "provenance/results/$parent/draws.npz"
 for id in 1804743 1804753; do
  (cd "provenance/results/dr2h_centre_force_$id"; grep -Fxq DR2H_CENTRE_FORCES_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
 done
