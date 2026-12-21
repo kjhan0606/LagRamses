@@ -30,6 +30,7 @@ show peak_force_bulk_plan_2026-12-21.md >plan.md
 mode=${2:-early}
 echo "Newtonian fields at $mode force matches in the two parent boxes. No evolution, dumps or backups. 512 MiB allowance." >policy.txt
 show tools/peak_force_bulk.py >task.py
+show tools/peak_gas_gravity.py >peak_gas_gravity.py
 for name in peak_l13_matter lcdm_g434_trace_density lcdm_g434_music_replay peak_uniform_force peak_z9_gravity peak_z9_peaks peak_z9_flow lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
     show tools/$name.py >"$name.py"
 done
