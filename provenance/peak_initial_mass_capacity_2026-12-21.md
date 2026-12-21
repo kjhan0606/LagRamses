@@ -26,3 +26,5 @@ Use the expanded L14 calculations to compare forces and sensitivities at fixed i
 Grammar job 1800993 depends on verified final overlap job 1798876. It compares the two parent aperture masses to the untagged catalogue before bounding contributions using the transported scalar. Both tasks use small saved tables and diagnostics. They generate no simulation snapshots. The [parent overlap job](peak_origin9_2026-12-21.md) separately reads the two final gas fields.
 
 [The completed QUMOND tracer run](peak_origin9_2026-12-21.md) shows that the centred initial sphere of radius 12 supplies 70.54% of the radius-two aperture and 49.20% of the radius-four aperture. For L14 the total available mass imposes the tighter ceiling. For an enlarged finest region restricted to that sphere, the tracer fractions impose an additional limit even if the entire sphere could be resolved at the finest level.
+
+The [exterior gas current measurement](peak_exterior_directions_2026-12-21.md) motivates a −z initial label. This targets one possible extension of the original volume without changing the hydrodynamic zoom mask.
