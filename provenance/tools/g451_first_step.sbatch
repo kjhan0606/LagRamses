@@ -23,7 +23,7 @@ esac
 phase=${5:-first}
 case "$phase" in
  first) ;;
- newton) test "$model" = q ;;
+ force_ref|newton) test "$model" = q ;;
  epoch) test "$target" = g451 ;;
  *) exit 2 ;;
 esac
@@ -63,8 +63,8 @@ if [[ $phase != epoch ]]; then
     if [[ $phase == newton ]]; then
         partner_id=${6:?verified QUMOND first step}
         [[ $partner_id =~ ^[0-9]+$ ]]
-        partner=$base/runs/${target}_first_q_$partner_id
-        (cd "$partner"; grep -Fxq "${target^^}_INITIAL_STEP_VERIFIED q" COMPLETE
+        partner=$base/runs/${target}_force_ref_q_$partner_id
+        (cd "$partner"; grep -Fxq "${target^^}_FORCE_REFERENCE_VERIFIED q" COMPLETE
          sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256)
         for level in {8..12}; do [[ ic$level -ef "$partner/ic$level" ]]; done
         [[ ssp -ef "$partner/ssp" ]]
@@ -120,6 +120,9 @@ else
  export RAR_COOLING_LEVEL_SUMMARY=1 RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
  export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
 fi
+# Sequential sink insertion is available only with use_mond. Both arms of
+# this short force comparison use the supported fresh-sink path instead.
+if [[ $phase == force_ref || $phase == newton ]]; then unset RAR_QUMOND_SEQUENTIAL_SEED; fi
 srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null
 shopt -s nullglob
 outputs=(output_[0-9]* backup_*); logs=(rank_*.log)
@@ -139,6 +142,7 @@ if [[ $phase != epoch ]]; then
     if [[ $phase == newton ]]; then audit_model=newton; fi
     clean_py check.py "$audit_model" >summary.json
     marker=INITIAL_STEP
+    if [[ $phase == force_ref ]]; then marker=FORCE_REFERENCE; fi
     if [[ $phase == newton ]]; then
         clean_py zoom_gravity_control.py "$partner" "$out" >gravity.json
         marker=NEWTON_CONTROL
