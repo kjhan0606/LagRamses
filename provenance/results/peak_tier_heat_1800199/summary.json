@@ -1,0 +1,34 @@
+{
+  "level": 14,
+  "q": {
+    "a": 0.01000222816632185,
+    "integrated_a": 0.010002220566230617,
+    "dt": 0.01,
+    "integrated_seconds": 457346177298.6953,
+    "logged_seconds": 457346530498.39484,
+    "starting_T_over_mu": 133.178695024561,
+    "energy_change_per_gram": 1320091.56408072,
+    "mean_delta_T_over_mu": 0.010581487526734342,
+    "rate_erg_g_s": 2.8864165256126345e-06,
+    "updates": 32484656,
+    "relative_mismatch_to_committed": 1.6951842152224117e-09,
+    "max_relative_source_error": 1.0813572259849025e-13,
+    "committed_vs_rhs": 1.7985612998927536e-14
+  },
+  "l": {
+    "a": 0.01000222816632185,
+    "integrated_a": 0.010002220566240562,
+    "dt": 0.003956210437667806,
+    "integrated_seconds": 180935772025.875,
+    "logged_seconds": 180935911758.7983,
+    "starting_T_over_mu": 132.699283580732,
+    "energy_change_per_gram": 1324898.8634143,
+    "mean_delta_T_over_mu": 0.010620021503709626,
+    "rate_erg_g_s": 7.322481610904618e-06,
+    "updates": 34331326,
+    "relative_mismatch_to_committed": -0.002002709505990574,
+    "max_relative_source_error": 1.2585488207150775e-12,
+    "committed_vs_rhs": -9.516831767086842e-13
+  },
+  "proper_ratio": 2.5276714061500045
+}

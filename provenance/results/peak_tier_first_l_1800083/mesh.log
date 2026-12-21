@@ -1,0 +1,40 @@
+ npart=     3526216 /    32000000  for PE=           3
+ npart=     3607162 /    32000000  for PE=           2
+ npart=     3572456 /    32000000  for PE=           1
+ npart=     3635867 /    32000000  for PE=           7
+ npart=     3452092 /    32000000  for PE=           6
+ npart=     3414874 /    32000000  for PE=           5
+ npart=     3565877 /    32000000  for PE=           4
+ npart=     3680506 /    32000000  for PE=           8
+ Initial mesh structure
+ Level  1 has          1 grids (       0,       1,       0,)
+ Level  2 has          8 grids (       0,       2,       1,)
+ Level  3 has         64 grids (       5,      11,       8,)
+ Level  4 has        512 grids (      39,      84,      64,)
+ Level  5 has       4096 grids (     310,     668,     512,)
+ Level  6 has      32768 grids (    2473,    5342,    4096,)
+ Level  7 has     262144 grids (   19785,   42746,   32768,)
+ Level  8 has    2097152 grids (  158287,  341968,  262144,)
+ Level  9 has      33296 grids (    2279,    7787,    4162,)
+ Level 10 has     151754 grids (   10468,   35069,   18969,)
+ Level 11 has      11925 grids (    1100,    1969,    1490,)
+ Level 12 has      44360 grids (    3757,    7852,    5545,)
+ Level 13 has     209574 grids (   15633,   40744,   26196,)
+ Level 14 has    1217353 grids (   78628,  257281,  152169,)
+ Starting time integration
+ Level  1 has          1 grids (       0,       1,       0,)
+ Level  2 has          8 grids (       0,       2,       1,)
+ Level  3 has         64 grids (       5,      11,       8,)
+ Level  4 has        512 grids (      39,      84,      64,)
+ Level  5 has       4096 grids (     310,     672,     512,)
+ Level  6 has      32768 grids (    2472,    5378,    4096,)
+ Level  7 has     262144 grids (   19784,   43027,   32768,)
+ Level  8 has    2097152 grids (  158281,  344214,  262144,)
+ Level  9 has      33296 grids (    2279,    7787,    4162,)
+ Level 10 has     151754 grids (   10468,   35069,   18969,)
+ Level 11 has     851393 grids (   69948,  194273,  106424,)
+ Level 12 has      45495 grids (    3687,    7902,    5686,)
+ Level 13 has     216544 grids (   15065,   41159,   27068,)
+ Level 14 has    1257949 grids (   73556,  260337,  157243,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-2.13E-09 ekin= 1.41E-09 eint= 2.59E-13
+ Run completed

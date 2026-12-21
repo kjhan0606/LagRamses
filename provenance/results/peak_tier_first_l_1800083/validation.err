@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/peak_tier_first_l_WfxEKGB3/lcdm_peak_l13_gate.py", line 157, in <module>
+    audit()
+    ~~~~~^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/peak_tier_first_l_WfxEKGB3/lcdm_peak_l13_gate.py", line 120, in audit
+    raise ValueError(f"Unexpected seeding hierarchy {grids}")
+ValueError: Unexpected seeding hierarchy {8: 2097152, 9: 33296, 10: 151754, 11: 11925, 12: 44360, 13: 209574, 14: 1217353}
