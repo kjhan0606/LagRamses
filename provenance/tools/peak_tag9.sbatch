@@ -20,7 +20,7 @@ dt=0.0425
 [[ $rev =~ ^[0-9a-f]{40}$ && $out =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_${branch}_[a-zA-Z0-9]{8}$ ]]
 sector=${4:-sphere}
 if [[ $sector != sphere ]]; then
- case "$sector" in +x|-x|+y|-y|+z|-z) ;; *) exit 2;; esac
+ case "$sector" in +x|-x|+y|-y|+z|-z|r24) ;; *) exit 2;; esac
  test "$branch" = q
 fi
 test "$(realpath "$out")" = "$out"
@@ -40,7 +40,7 @@ l) test "$SLURM_NTASKS" = 8
 esac
 cd "$out"
 mkdir claimed
-trap 'touch FAILED' ERR
+trap 'touch "$out/FAILED"' ERR
 echo "$rev" >revision.txt
 echo "$SLURM_JOB_ID" >jobid.txt
 cp "$0" job.sbatch
@@ -67,6 +67,9 @@ show results/peak_z9_supply_1797755/summary.json >supply.json
 py=/home/kjhan/miniconda3/bin/python
 if [[ $sector == sphere ]]; then
  env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB task.py "$branch" prepare >origin.json
+elif [[ $sector == r24 ]];then
+ env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB task.py "$branch" prepare 24 >origin.json
+ echo 'Cumulative initial sphere, radius 24 parent cells.' >>policy.txt
 else
  show tools/peak_initial_sector.py >sector.py
  show results/peak_origin9_q_1798055/origin.json >sphere.json
@@ -136,6 +139,8 @@ if [[ $branch == l ]];then sha256sum precision.json limit.json >>logs.sha256;fi
 sha256sum job.sbatch revision.txt jobid.txt policy.txt staged.sha256 effective.nml origin.json summary.json inputs.sha256 logs.sha256 timing.txt >artifacts.sha256
 if [[ $sector == sphere ]]; then
  echo "Z9_TAG_GATE_VERIFIED $branch" >COMPLETE
+elif [[ $sector == r24 ]];then
+ echo "Z9_RADIAL_GATE_VERIFIED $branch $sector" >COMPLETE
 else
  echo "Z9_SECTOR_GATE_VERIFIED $branch $sector" >COMPLETE
 fi

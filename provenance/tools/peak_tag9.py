@@ -9,7 +9,10 @@ import numpy as np
 from scipy.io import FortranFile
 
 N = 256
-branch, action = sys.argv[1:]
+branch, action, *options = sys.argv[1:]
+assert options in ([], ["24"])
+radius = int(options[0]) if options else 12
+assert not options or (action == "prepare" and branch == "q")
 assert branch in ("q", "l")
 
 
@@ -19,8 +22,13 @@ def prepare():
     assert region["xyz"] == [15, 226, 88]
     x = np.arange(N)
     squared = [((x-u+N//2) % N-N//2)**2 for u in region["xyz"]]
-    mask = squared[0][:, None, None]+squared[1][None, :, None]+squared[2][None, None, :] <= 12**2
-    assert mask.sum() == 7153
+    mask = squared[0][:, None, None]+squared[1][None, :, None]+squared[2][None, None, :] <= radius**2
+    from math import isqrt
+    expected_cells = sum(2*isqrt(radius**2-i*i-j*j)+1
+                         for i in range(-radius, radius+1)
+                         for j in range(-isqrt(radius**2-i*i), isqrt(radius**2-i*i)+1))
+    assert mask.sum() == expected_cells and (radius != 12 or expected_cells == 7153)
+    assert not Path("ic8/ic_pvar_00013").exists()
     mass = 0.
     with FortranFile("ic8/ic_deltab", "r") as source, FortranFile("ic8/ic_pvar_00013", "w") as target:
         header = source.read_record(np.uint8)
@@ -41,7 +49,7 @@ def prepare():
         np.testing.assert_array_equal(check.read_record(np.uint8), header)
         for k in range(N):
             np.testing.assert_array_equal(check.read_reals("<f4").reshape(N,N).T, mask[:,:,k])
-    return dict(branch=branch, centre=region["xyz"], radius=12, count=int(mask.sum()),
+    return dict(branch=branch, centre=region["xyz"], radius=radius, count=int(mask.sum()),
                 mask_sha256=hashlib.sha256(mask.tobytes()).hexdigest(), slot=18,
                 predicted_mass=mass*ob/om/N**3, mean_density=mass/mask.sum())
 

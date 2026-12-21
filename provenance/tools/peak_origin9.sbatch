@@ -34,7 +34,7 @@ l) test "$SLURM_NTASKS" = 8
 esac
 cd "$out"
 mkdir claimed
-trap 'touch FAILED' ERR
+trap 'touch "$out/FAILED"' ERR
 echo "$rev" >revision.txt
 echo "$SLURM_JOB_ID" >jobid.txt
 cp "$0" job.sbatch
@@ -81,14 +81,19 @@ fi
 sector=${4:-sphere}
 if [[ $sector != sphere ]];then
  test "$branch" = q
- case "$sector" in +x|-x|+y|-y|+z|-z) ;; *) exit 2;; esac
+ case "$sector" in +x|-x|+y|-y|+z|-z|r24) ;; *) exit 2;; esac
  gate=${5:?Supply verified sector gate directory}
  [[ $gate =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_q_[a-zA-Z0-9]{8}$ ]]
  (cd "$gate"
-  grep -Fxq "Z9_SECTOR_GATE_VERIFIED q $sector" COMPLETE
+  if [[ $sector == r24 ]];then
+   grep -Fxq 'Z9_RADIAL_GATE_VERIFIED q r24' COMPLETE
+   cmp task.py <(show tools/peak_tag9.py)
+  else
+   grep -Fxq "Z9_SECTOR_GATE_VERIFIED q $sector" COMPLETE
+   cmp sector.py <(show tools/peak_initial_sector.py)
+  fi
   test ! -e FAILED
-  cmp job.sbatch <(show tools/peak_tag9.sbatch)
-  cmp sector.py <(show tools/peak_initial_sector.py)
+  cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_tag9.sbatch")
   sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256)
 fi
 cmp "$gate/ramses_final3d" reference/ramses_final3d
@@ -107,6 +112,9 @@ show results/peak_z9_supply_1797755/summary.json >supply.json
 py=/home/kjhan/miniconda3/bin/python
 if [[ $sector == sphere ]];then
  env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB tag.py "$branch" prepare >origin.json
+elif [[ $sector == r24 ]];then
+ env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB tag.py "$branch" prepare 24 >origin.json
+ echo 'Cumulative initial sphere, radius 24 parent cells.' >>policy.txt
 else
  show tools/peak_initial_sector.py >sector.py
  show results/peak_origin9_q_1798055/origin.json >sphere.json
@@ -176,6 +184,8 @@ awk -v x="$bytes" 'BEGIN{exit !(x>0 && x<10*1073741824)}'
 sha256sum job.sbatch revision.txt jobid.txt policy.txt staged.sha256 effective.nml *.json inputs.sha256 logs.sha256 timing.txt >artifacts.sha256
 if [[ $sector == sphere ]];then
  echo "Z9_ORIGIN_VERIFIED $branch" >COMPLETE
+elif [[ $sector == r24 ]];then
+ echo "Z9_RADIAL_ORIGIN_VERIFIED $branch $sector" >COMPLETE
 else
  echo "Z9_SECTOR_ORIGIN_VERIFIED $branch $sector" >COMPLETE
 fi
