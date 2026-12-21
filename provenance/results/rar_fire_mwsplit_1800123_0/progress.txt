@@ -1,0 +1,13 @@
+m12i part 0
+m12i part 1
+m12i part 2
+m12i part 3
+m12i verified azimuth 0
+m12i verified azimuth 45
+m12i verified azimuth 90
+m12i verified azimuth 135
+m12i verified azimuth 180
+m12i verified azimuth 225
+m12i verified azimuth 270
+m12i verified azimuth 315
+MW_SPLIT_VERIFIED

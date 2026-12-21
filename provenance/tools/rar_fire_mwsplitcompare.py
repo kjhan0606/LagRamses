@@ -104,7 +104,8 @@ def report(rows):
             sep = "true_gap" if field in (*keys[3:],"motion_total") else "thin_gap"
             summary.append(dict(**info,term=field,n=len(x),mean=x.mean(),rms=rms(x),
                                 median_abs=np.median(abs(x)),max_abs=abs(x).max(),
-                                above_gap=int((abs(x)>abs(profile(block,sep))).sum())))
+                                comparison="" if field.endswith("_gap") else sep,
+                                above_gap="" if field.endswith("_gap") else int((abs(x)>abs(profile(block,sep))).sum())))
         for model, case in product(("thin","ideal"), ("gas","no_phi","no_R","no_z","only_phi")):
             labs = [z[model+"_"+case] for z in block]
             decisions.append(dict(**info,model=model,case=case,**{s:labs.count(s) for s in ("native","Q","tie","failed")}))
