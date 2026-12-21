@@ -1,0 +1,7 @@
+# Group 434 matched zoom initial conditions at redshift 99
+
+Grammar job 1802010 completed both GRAFIC datasets in 1 h 45 min 58 s. The two models share the same realized random noise at levels 8 through 12. The shifted level-8 realization agrees exactly with all 16,777,216 samples in the parent. The numerical field checks compare refinement flags independently from the cosmological headers. All 2,196 traced parent cells contain the full set of 4,096 level-12 children. The trace contains 8,994,816 finest cells. The mask including padding contains 57,732,488 finest cells.
+
+The input density fields differ. On the full level-12 rectangular grid the minimum baryon density contrast is −0.61361 in ΛCDM and −0.00039349 in baryon-only QUMOND. Each minimum can occur in a different cell. The larger initial contrast in the ΛCDM realization cannot be attributed to subsequent gravitational growth. The QUMOND simulation uses the project's phenomenological baryon-only GR transfer spectrum.
+
+The input checksums and summary digests refer to the generation directory in policy.txt. The field manifest lists 90 files. The phase comparison and trace coverage validate the initial geometry. The number of cells in the trace does not establish the number of particles in an evolved halo. The [initial gas and CDM velocities](../g434_trace_ic_species_1803498/) were measured in the ΛCDM fields. Jobs 1802011 and 1802012 stage native reader inputs and compare the two sets of initial fields. The first-step jobs remain 1802013 and 1802014.

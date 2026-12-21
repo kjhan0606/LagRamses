@@ -1,0 +1,1 @@
+One z=99 IC pair, no evolution, snapshots or backups. G434 shared L8-L12 noise and two GRAFIC field sets. Working budget 64 GiB. Free bytes 63656968585216. Inputs /gpfs/kjhan/RAR_QUMOND/initial_conditions/g434_seed_pair_1802010/{l,q}/music.conf.

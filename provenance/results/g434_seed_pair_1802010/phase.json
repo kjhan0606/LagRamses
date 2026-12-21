@@ -1,0 +1,9 @@
+{
+  "exactly_equal_samples": 16777216,
+  "total_samples": 16777216,
+  "rms_difference": 0.0,
+  "max_absolute_difference": 0.0,
+  "reference_rms": 1.0001424328725788,
+  "max_absolute_difference_limit": 1.776609851007611e-15,
+  "agrees_to_roundoff": true
+}
