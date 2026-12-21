@@ -217,8 +217,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--center-box", type=float, nargs=3, required=True)
-    parser.add_argument("--normal", type=float, nargs=3, required=True)
+    frame = parser.add_mutually_exclusive_group(required=True)
+    frame.add_argument("--center-box", type=float, nargs=3)
+    frame.add_argument("--stellar-group-id", type=int, help="First star ID in a spatial stellar association from this snapshot")
+    parser.add_argument("--normal", type=float, nargs=3)
+    parser.add_argument("--link-kpc", type=float, help="Stellar linking length in proper kpc")
+    parser.add_argument("--min-stars", type=int, help="Minimum number of positive-mass stars per association")
+    parser.add_argument("--stellar-gas-kinematics", action="store_true",
+                        help="Measure ideal Euler gas velocities relative to the selected stellar association")
     parser.add_argument("--radius-kpc", type=float, nargs="+", required=True)
     parser.add_argument("--height-kpc", type=float, nargs="+", default=(0.,))
     parser.add_argument("--azimuths", type=int, default=64)
@@ -228,8 +234,29 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    result = measure(args.snapshot, args.radius_kpc, args.height_kpc, args.center_box, args.normal, args.azimuths,
-                     ideal_gas_systemic_kms=args.ideal_gas_systemic_kms)
+    center, normal, systemic = args.center_box, args.normal, args.ideal_gas_systemic_kms
+    association = None
+    if args.stellar_group_id is None:
+        if normal is None or args.link_kpc is not None or args.min_stars is not None or args.stellar_gas_kinematics:
+            parser.error("--center-box requires --normal and a manually specified frame")
+    else:
+        if normal is not None or systemic is not None or args.link_kpc is None or args.min_stars is None:
+            parser.error("--stellar-group-id requires --link-kpc and --min-stars and defines its own frame")
+        from zoom_stellar_groups import measure as stellar_catalogue
+        catalogue = stellar_catalogue(args.snapshot, args.link_kpc, args.min_stars, kinematics=True)
+        association = next((g for g in catalogue["groups"] if g["first_star_id"] == args.stellar_group_id), None)
+        if association is None:
+            parser.error("The snapshot has no qualifying association with the selected first star ID")
+        center, motion = association["centre_box"], association["kinematics"]
+        if center is None or motion is None or motion["spin_axis"] is None:
+            parser.error("The selected stars do not define a periodic centroid and a spin axis")
+        normal = motion["spin_axis"]
+        if args.stellar_gas_kinematics:
+            systemic = motion["bulk_velocity_kms"]
+    result = measure(args.snapshot, args.radius_kpc, args.height_kpc, center, normal, args.azimuths,
+                     ideal_gas_systemic_kms=systemic)
+    if association is not None:
+        result["stellar_frame"] = dict(link_proper_kpc=args.link_kpc, min_stars=args.min_stars, group=association)
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")

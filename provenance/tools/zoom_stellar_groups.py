@@ -16,7 +16,8 @@ def stellar_kinematics(r_kpc, velocity_kms, mass):
     """Use all member stars, in the mass-centroid and bulk-velocity frame."""
     # Subtract a reference velocity before summing to preserve small dispersions.
     v = velocity_kms - velocity_kms[0]
-    v -= np.average(v, axis=0, weights=mass)
+    mean_offset = np.average(v, axis=0, weights=mass)
+    v -= mean_offset
     v2 = np.einsum("ij,ij->i", v, v)
     weights = mass / mass.sum()
     mean_v2 = weights @ v2
@@ -24,7 +25,8 @@ def stellar_kinematics(r_kpc, velocity_kms, mass):
     spin = np.linalg.norm(j)
     radius = np.linalg.norm(r_kpc, axis=1)
     eps = 64 * np.finfo(float).eps
-    row = dict(specific_j_kpc_kms=float(spin), rms_speed_kms=float(np.sqrt(mean_v2)),
+    row = dict(bulk_velocity_kms=(velocity_kms[0] + mean_offset).tolist(),
+               specific_j_kpc_kms=float(spin), rms_speed_kms=float(np.sqrt(mean_v2)),
                spin_axis=None, kappa_co=None)
     if spin <= eps * (weights @ (radius*np.sqrt(v2))) or mean_v2 == 0:
         return row

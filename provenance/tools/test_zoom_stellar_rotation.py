@@ -26,6 +26,7 @@ class RotationTests(unittest.TestCase):
         mass=np.repeat([3.,1.],16)
         group,=groups(pos,mass,np.arange(1,33),100.,.45,2,vel)
         got=group["kinematics"]
+        np.testing.assert_allclose(got["bulk_velocity_kms"], [123.,-42.,56.], atol=1e-12)
         np.testing.assert_allclose(got["spin_axis"],rotation[:,2],atol=1e-12)
         np.testing.assert_allclose([got["kappa_co"],got["specific_j_kpc_kms"],got["rms_speed_kms"]],
                                    [.75,25.,50.],atol=1e-12)
