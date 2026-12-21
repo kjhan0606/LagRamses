@@ -12,21 +12,30 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-model=$2
+shift
+target=g451
+case ${1:?zoom region or model} in
+ g451|g470) target=$1; shift ;;
+esac
+model=${1:?gravity model}
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_resume.sbatch)
+case $target in
+ g451) q_parent=1801899; l_parent=1801900 ;;
+ g470) q_parent=1802164; l_parent=1802165 ;;
+esac
 case $model in
- q) id=1801899; ranks=16; mem=20480 ;;
- l) id=1801900; ranks=8; mem=32768 ;;
+ q) id=$q_parent; ranks=16; mem=20480 ;;
+ l) id=$l_parent; ranks=8; mem=32768 ;;
  *) exit 2 ;;
 esac
 test "$SLURM_NTASKS" = "$ranks"
 test "$SLURM_MEM_PER_CPU" = "$mem"
-prior=$base/runs/g451_epoch_${model}_$id
+prior=$base/runs/${target}_epoch_${model}_$id
 (cd "$prior"
- grep -Fxq "G451_EPOCH_VERIFIED $model" COMPLETE
+ grep -Fxq "${target^^}_EPOCH_VERIFIED $model" COMPLETE
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256 checkpoint.sha256)
-out=$base/runs/g451_resume_${model}_$SLURM_JOB_ID
+out=$base/runs/${target}_resume_${model}_$SLURM_JOB_ID
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch; echo "$rev" >revision.txt
@@ -40,10 +49,10 @@ cmp <(tail -n +2 zoom_hydro_runtime.sh) <(sed -n '/^module purge$/,/^fi$/p' "$pr
 py(){ env -u PYTHONPATH -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
 options=()
 if [[ $model == l ]]; then
-    qid=${3:?QUMOND continuation job}
+    qid=${2:?QUMOND continuation job}
     [[ $qid =~ ^[0-9]+$ ]]
-    partner=$base/runs/g451_resume_q_$qid
-    (cd "$partner"; grep -Fxq 'G451_RESUMED_VERIFIED q' COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+    partner=$base/runs/${target}_resume_q_$qid
+    (cd "$partner"; grep -Fxq "${target^^}_RESUMED_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
     cp "$partner/summary.json" partner.json
     cp "$partner/overlap.json" q_start.json
     py -c 'import json,numpy as np,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; np.testing.assert_allclose(a["aexp"],b["saved_aexp"],rtol=1e-11,atol=0)' "$prior/summary.json" q_start.json
@@ -79,4 +88,4 @@ sha256sum --strict --status -c inputs.sha256
 sha256sum rank_*.log >logs.sha256
 sha256sum output_00002/{COMPLETE,data_00002.h5,info_00002.txt} >checkpoint.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 policy.json overlap.json summary.json logs.sha256 checkpoint.sha256 >artifacts.sha256
-echo "G451_RESUMED_VERIFIED $model" >COMPLETE
+echo "${target^^}_RESUMED_VERIFIED $model" >COMPLETE
