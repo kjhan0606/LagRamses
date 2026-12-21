@@ -59,7 +59,14 @@ def main():
         changes.append(delta)
     ref,delta = np.asarray(refs),np.asarray(changes)
     st = np.array([k[0] for k in keys])
-    assert (st==276).any() and (delta[st==276]==0).all()
+    assert set(st) == set(range(276,284))
+    # Both solves at restart precede the first remap. Measure their numerical baseline.
+    for name in ("cold", "warm"):
+        lines = (Path(name)/"rank_0.log").read_text().splitlines()
+        first, = [i for i,line in enumerate(lines) if line.split()[:2] ==
+                  ["RAR_QUMOND_MPI_REGRID_V1", "276"]]
+        kicks = [i for i,line in enumerate(lines) if line.startswith("G434_QWORK_V1 276 ")]
+        assert kicks and max(kicks) < first
     summaries = []
     for s in range(276,284):
         selected = st==s
