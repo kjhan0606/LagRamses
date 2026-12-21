@@ -1,0 +1,1 @@
+SELECT obs_id, obs_publisher_did, target_name, dataproduct_type, calib_level, t_min, t_exptime, em_min, em_max, s_resolution, s_region FROM ivoa.ObsCore WHERE obs_collection='CFHT' AND instrument_name='MOS' AND (UPPER(target_name) LIKE '%4654%' OR UPPER(target_name) LIKE '%1987%') ORDER BY t_min,obs_id

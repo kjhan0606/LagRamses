@@ -1,0 +1,1 @@
+SELECT observationID, target_name, instrument_name, type, proposal_id FROM caom2.Observation WHERE collection='CFHT' AND instrument_name='MOS' AND (UPPER(target_name) LIKE '%4654%' OR UPPER(target_name) LIKE '%1987%')

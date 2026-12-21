@@ -1,0 +1,1 @@
+SELECT obs_id, obs_publisher_did, instrument_name, target_name, dataproduct_type, calib_level, t_min, t_exptime, em_min, em_max, s_resolution, s_region FROM ivoa.ObsCore WHERE obs_collection='CFHT' AND t_min BETWEEN 52317 AND 52320 ORDER BY t_min,obs_id
