@@ -41,7 +41,7 @@ def coefficients(seed, b, cells):
     bmat = x[:,:,None]*t[:,None,1:4]+s
     r2 = np.trace(s, axis1=1,axis2=2)
     bound = .5*(np.linalg.norm(x,axis=1)+np.linalg.norm(child,axis=1).max()) @ r2
-    r = np.sqrt(np.trace(bmat)+np.sum(x*a))*PROPER
+    r = np.sqrt(np.trace(bmat.sum(axis=0))+np.sum(x*a))*PROPER
     # Direct evaluation at three oblique/axial k includes every child, without expansion.
     exact = np.zeros(TEST.shape,complex)
     h = np.exp(1j*child@TEST.T)
