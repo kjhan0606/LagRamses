@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 
+import h5py
 import numpy as np
 
 from ramses_snapshot_units import physical_units
@@ -18,8 +19,16 @@ def inventory(root, box):
         row = result["models"][model]
         omega = 0.0493017 if model == "q" else 0.315
         np.testing.assert_allclose([header["omega_m"], header["H0"]], [omega, 67.36], rtol=1e-6)
-        units = physical_units(info.with_name("data_00001.h5"), row["aexp"], box,
-                               header["H0"], header["omega_m"])
+        snapshot = info.with_name("data_00001.h5")
+        with h5py.File(snapshot, "r") as stream:
+            attrs = stream["header"].attrs
+            width = attrs["boxlen_ini"].item()
+            np.testing.assert_allclose(width, box, rtol=2e-6)
+            np.testing.assert_allclose(
+                [attrs[k].item() for k in ("aexp", "h0", "omega_m", "nstep_coarse")],
+                [row["aexp"], header["H0"], header["omega_m"], row["step"]], rtol=1e-12)
+        row["native_box_cmpc_h"] = width
+        units = physical_units(snapshot, row["aexp"], width, header["H0"], header["omega_m"])
         if units.mass_msun is None or not info.is_file():
             raise ValueError("Missing mass scale from the native checkpoint")
         for key, field in (("box_gas_msun", "gas_mass_box"),

@@ -38,6 +38,7 @@ stage_pair(){
          awk -v name="output_$index/info_$index.txt" '$2==name{print; n++} END{if(n!=1)exit 1}' checkpoint.sha256 | sha256sum --strict --status -c -)
         mkdir -p "$phase/$m"
         cp "$path/output_$index/info_$index.txt" "$phase/$m/info_00001.txt"
+        ln -s "$path/output_$index/data_$index.h5" "$phase/$m/data_00001.h5"
         cp "$path/summary.json" "$phase/$m/"
         sha256sum "$path"/{artifacts,checkpoint}.sha256 >>parents.sha256
     done
@@ -55,6 +56,9 @@ case $sample in
         for m in q l; do
             mkdir -p "control/$m"
             cp "$ref/$m/control_info.txt" "control/$m/info_00001.txt"
+            id=1793478
+            if [[ $m == l ]]; then id=1793479; fi
+            ln -s "$base/runs/peak_qpp_p3_z84_${m}_$id/output_00002/data_00002.h5" "control/$m/data_00001.h5"
             cp "$src/$m.json" "control/$m/summary.json"
         done
         phases=(control) ;;
