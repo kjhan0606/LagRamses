@@ -137,3 +137,67 @@ acceleration fields in the same region have rms amplitudes of
 The initial fields differ substantially and the durations differ
 as well. This comparison cannot isolate a change in the force law.
 The gas is far from a galaxy in rotational equilibrium.
+
+## Effect of replacing the three refinement seeds
+
+[Grammar 1799725](results/peak_r2_draw_1799725/summary.json)
+completed both independent initializations in 7 min 11 s. We
+verified the parent noise byte for byte across the two draws.
+The noise on each finer level changed between draws but was
+identical between the two models for a given draw. The input
+transfer files, force normalization and velocity conversion
+factors were unchanged. In the baryon-only table the total and
+baryon density columns agree, as do the two velocity columns.
+The second pair occupies 5,496,004,954 bytes. It has no evolution.
+
+| Field | Original rms | Repeat rms | Rms of change | Cosine between draws |
+|---|---:|---:|---:|---:|
+| QUMOND δb | 0.00013769 | 0.00013769 | 2.38 × 10⁻⁹ | 0.99999999985 |
+| ΛCDM δb | 0.071101 | 0.071027 | 0.080735 | 0.35465 |
+| QUMOND velocity (km/s) | 0.42619 | 0.42619 | 4.76 × 10⁻⁸ | >0.99999999 |
+| ΛCDM velocity (km/s) | 24.634 | 24.634 | 2.682 | 0.99407 |
+
+After removing the mean separately in every parent cell, the
+density cosines are 0.99999996 and 0.11528 respectively. The
+small variations within QUMOND parent cells are highly reproducible
+when the refinement noise changes. They need not represent new
+independent seeds for collapse. In ΛCDM the density variance
+changes little but the locations of the fluctuations change.
+
+The very small QUMOND changes are measurements of stored fields.
+In particular, the velocity change is near single-precision
+resolution. It cannot calibrate a physical lower limit on power.
+The comparison applies to this one repeat and to the baryon-only
+GR prescription. It does not establish that a relativistic MOND
+transfer would behave the same way. Matching two galaxies will
+require evidence that matter from the chosen region reaches
+each target, even if the random phases agree at every level.
+
+![Baryon contrast in the two realizations](results/peak_r2_slice_1799732/gas_draw.png)
+
+[PDF](results/peak_r2_slice_1799732/gas_draw.pdf) ·
+[Slice statistics](results/peak_r2_slice_1799732/summary.json) ·
+[Three-dimensional statistics](results/peak_r2_draw_1799725/summary.json)
+
+[Grammar 1799732](tools/peak_r2_slice.py) at ec93b33f averaged
+the eight central L11 planes across one parent cell in the
+z direction. Each map shows δb minus the mean over the full
+three-dimensional selection in that run. Distances are comoving.
+A is the original draw and B is the repeat. The two columns share
+the same scale within each row. The limits are ±0.0003 for QUMOND
+and ±0.12 for ΛCDM. At most 0.16 and 2.55 per cent of pixels reach
+those limits, respectively. The correlations between the slices
+are 0.99999999991 and 0.6633. Averaging along the line of sight
+changes the correlations relative to the three-dimensional fields.
+
+## Consequences for the zoom
+
+The current baryon-only input generates very little new structure
+from fine phases in this patch. A finer mesh alone cannot ensure
+that the two models will produce a galaxy from the same material.
+Before decreasing the volume, measure both the fraction of gas
+supplied by the initial sphere and the fraction of its gas captured
+by the peak using the [parent tracers](peak_origin9_2026-12-21.md).
+For a test of the force law, compare QUMOND with Newtonian evolution
+of the same baryons at fixed background and transfer. This control
+has no CDM and cannot replace the cosmological ΛCDM comparison.

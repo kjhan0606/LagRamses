@@ -1,0 +1,98 @@
+{
+  "q": {
+    "density": {
+      "full": {
+        "original_rms": 0.00013768770593717376,
+        "repeat_rms": 0.0001376877061191059,
+        "change_rms": 2.382868214154098e-09,
+        "cosine": 0.9999999998502456,
+        "normalized_change": 1.4975444566104648e-10
+      },
+      "parent": {
+        "original_rms": 0.00013744857483824352,
+        "repeat_rms": 0.0001374485750329345,
+        "change_rms": 7.669507810795323e-10,
+        "cosine": 0.9999999999844322,
+        "normalized_change": 1.5567701998086866e-11
+      },
+      "within": {
+        "original_rms": 8.111327954005614e-06,
+        "repeat_rms": 8.111327743170926e-06,
+        "change_rms": 2.2560690205378083e-09,
+        "cosine": 0.9999999613196092,
+        "normalized_change": 3.8680391194663956e-08
+      }
+    },
+    "velocity": {
+      "full": {
+        "original_rms": 0.4261873647230814,
+        "repeat_rms": 0.42618736460649725,
+        "change_rms": 4.7598258046998334e-08,
+        "cosine": 0.9999999999999938,
+        "normalized_change": 6.2366444091194225e-15
+      },
+      "parent": {
+        "original_rms": 0.42557844929659133,
+        "repeat_rms": 0.4255784491775408,
+        "change_rms": 1.865168670893743e-08,
+        "cosine": 0.9999999999999989,
+        "normalized_change": 9.60388548512608e-16
+      },
+      "within": {
+        "original_rms": 0.022773961972248638,
+        "repeat_rms": 0.022773962015223748,
+        "change_rms": 4.379165161999924e-08,
+        "cosine": 0.9999999999981513,
+        "normalized_change": 1.848738440129206e-12
+      }
+    }
+  },
+  "l": {
+    "density": {
+      "full": {
+        "original_rms": 0.07110079982448006,
+        "repeat_rms": 0.07102666148884061,
+        "change_rms": 0.08073486824753244,
+        "cosine": 0.35464893375192524,
+        "normalized_change": 0.6453512592484721
+      },
+      "parent": {
+        "original_rms": 0.038158965368231365,
+        "repeat_rms": 0.03810741971488352,
+        "change_rms": 0.012463632512353225,
+        "cosine": 0.946587154773125,
+        "normalized_change": 0.05341371001193374
+      },
+      "within": {
+        "original_rms": 0.05999347545947727,
+        "repeat_rms": 0.05993839508131713,
+        "change_rms": 0.07976701583702021,
+        "cosine": 0.11527692290942348,
+        "normalized_change": 0.8847231257197504
+      }
+    },
+    "velocity": {
+      "full": {
+        "original_rms": 24.633724671160092,
+        "repeat_rms": 24.633556407784873,
+        "change_rms": 2.6819586403533084,
+        "cosine": 0.9940732452657214,
+        "normalized_change": 0.005926754757468995
+      },
+      "parent": {
+        "original_rms": 24.332112248434814,
+        "repeat_rms": 24.333149428945816,
+        "change_rms": 0.823065432817746,
+        "cosine": 0.9994279158633455,
+        "normalized_change": 0.0005720850445838743
+      },
+      "within": {
+        "original_rms": 3.8430072474678005,
+        "repeat_rms": 3.8353539815918816,
+        "change_rms": 2.552540977509725,
+        "cosine": 0.7789783131380087,
+        "normalized_change": 0.22102323464991558
+      }
+    }
+  }
+}
