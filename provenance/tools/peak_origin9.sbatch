@@ -78,6 +78,19 @@ fi
    cmp q_parent.sha256 <(show results/peak_z9_wide_1795165/artifacts.sha256)
  fi
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
+sector=${4:-sphere}
+if [[ $sector != sphere ]];then
+ test "$branch" = q
+ case "$sector" in +x|-x|+y|-y|+z|-z) ;; *) exit 2;; esac
+ gate=${5:?Supply verified sector gate directory}
+ [[ $gate =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_tag9_q_[a-zA-Z0-9]{8}$ ]]
+ (cd "$gate"
+  grep -Fxq "Z9_SECTOR_GATE_VERIFIED q $sector" COMPLETE
+  test ! -e FAILED
+  cmp job.sbatch <(show tools/peak_tag9.sbatch)
+  cmp sector.py <(show tools/peak_initial_sector.py)
+  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256)
+fi
 cmp "$gate/ramses_final3d" reference/ramses_final3d
 for key in nrestart=0 noutput=1 tout=1.0d100 "aout=$target" foutput=1000000000 fbackup=1000000000 hydro=.true. metal=.true. cooling=.true. pic=.true. cosmo=.true. poisson=.true. sink=.false. rt=.false. abort_on_mg_nonconvergence=.true. dust_mass_enabled=.false.;do
  grep -Fxq "$key" <(sed 's/^[ ]*//' effective.nml)
@@ -92,7 +105,14 @@ show tools/peak_tag9.py >tag.py
 show tools/peak_origin9.py >task.py
 show results/peak_z9_supply_1797755/summary.json >supply.json
 py=/home/kjhan/miniconda3/bin/python
-env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB tag.py "$branch" prepare >origin.json
+if [[ $sector == sphere ]];then
+ env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB tag.py "$branch" prepare >origin.json
+else
+ show tools/peak_initial_sector.py >sector.py
+ show results/peak_origin9_q_1798055/origin.json >sphere.json
+ env -u LD_LIBRARY_PATH -u PYTHONPATH OPENBLAS_NUM_THREADS=1 "$py" -IsB sector.py "$sector" >origin.json
+ printf 'Exterior sector %s, same gravity and physics as the verified spherical parent.\n' "$sector" >> policy.txt
+fi
 cmp origin.json "$gate/origin.json"
 cmp ic8/ic_pvar_00013 "$gate/ic8/ic_pvar_00013"
 if [[ $branch == q ]];then
@@ -104,7 +124,7 @@ else
  grep -Fq 'any(r[11:20])' check.py
 fi
 sha256sum job.sbatch revision.txt effective.nml policy.txt staged.sha256 *.py *.json ic8/ic_* ramses_final3d ssp/* reference/artifacts.sha256 "$check/artifacts.sha256" >inputs.sha256
-if [[ $branch == l ]];then sha256sum "$gate/artifacts.sha256" >>inputs.sha256;fi
+if [[ $branch == l || $sector != sphere ]];then sha256sum "$gate/artifacts.sha256" >>inputs.sha256;fi
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
 module load intel/compiler/2025.3.0 intel/mpi/2021.17
@@ -154,4 +174,8 @@ sha256sum rank_*.log output_00001/{COMPLETE,info_00001.txt,data_00001.h5} >logs.
 bytes=$(stat -c %s * ic8/ic_pvar_00013 output_00001/* |awk '{s+=$1}END{print s+0}')
 awk -v x="$bytes" 'BEGIN{exit !(x>0 && x<10*1073741824)}'
 sha256sum job.sbatch revision.txt jobid.txt policy.txt staged.sha256 effective.nml *.json inputs.sha256 logs.sha256 timing.txt >artifacts.sha256
-echo "Z9_ORIGIN_VERIFIED $branch" >COMPLETE
+if [[ $sector == sphere ]];then
+ echo "Z9_ORIGIN_VERIFIED $branch" >COMPLETE
+else
+ echo "Z9_SECTOR_ORIGIN_VERIFIED $branch $sector" >COMPLETE
+fi
