@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 from scipy.special import ellipk
+from scipy.optimize import linprog
 
 from vla_angst_metadata import ROOT, position, read_csv, write_csv
 
@@ -66,6 +67,36 @@ def membership(hosts):
     return [(names[k][i], separations[k][i]) for i, k in enumerate(near)]
 
 
+def common_weights(fields, pairs):
+    """Find one mass vector that works in both pairs on all four disc models."""
+    ratio = 10**.03
+    constraints, positive = [], []
+    for i, j in pairs:
+        a, b = fields[:, i], fields[:, j]
+        constraints.extend((a-ratio*b, b-ratio*a))
+        positive.extend((a, b))
+    H, A = np.vstack(constraints), np.vstack(positive)
+    scale = np.max(np.abs(A), axis=1)
+    if np.any(scale == 0):
+        return None
+    # Maximize the smallest inward force, in units of its largest component.
+    cut = H / np.maximum(np.max(np.abs(H), axis=1)[:,None], 1e-30)
+    upper = np.vstack((np.column_stack((cut, np.zeros(len(cut)))),
+                       np.column_stack((-A/scale[:,None], np.ones(len(A))))))
+    result = linprog([0.,0.,0.,-1.], A_ub=upper, b_ub=np.zeros(len(upper)),
+                     bounds=((.6,1.4),(.8,1.2),(.5,2.),(0,None)), method="highs")
+    if result.status == 2:
+        return None
+    if not result.success or result.x[3] <= 1e-9:
+        raise RuntimeError("Unresolved mass feasibility: " + result.message)
+    weights = result.x[:3]
+    g = fields @ weights
+    discrepancy = max(np.max(np.abs(np.log10(g[:,i]/g[:,j]))) for i,j in pairs)
+    if not np.isfinite(discrepancy) or discrepancy > .0300001:
+        raise ValueError("Mass solution fails the log-space recheck")
+    return weights, discrepancy
+
+
 def scan(host, profile, prior):
     r = np.array([float(row["r_gal"]) for row in profile])
     np.testing.assert_allclose(r, .25 + .5*np.arange(len(r)), atol=1e-6, rtol=0)
@@ -75,13 +106,13 @@ def scan(host, profile, prior):
     r, sigma = r[:n], sigma[:n]
     row = dict(galaxy=host["galaxy"], prior_name=prior[0], prior_arcsec=prior[1],
                n_profile=len(profile), n_contiguous=int(n), n_eligible=0, n_geometric=0,
-               n_nominal=0, n_robust=0)
+               n_nominal=0, n_robust=0, n_possible=0)
     targets = np.flatnonzero((r > 7.) & (r <= .5*n - 2.))
     row["n_eligible"] = len(targets)
     if len(targets) < 4:
         return row, []
     widths = np.array(list(product((.6, 1.4), (.8, 1.2), (.5, 2.))))
-    variants = []
+    variants, components = [], []
     for end, epsilon in product((n, n-2), (.25, .5)):
         field = forces(r[:end], sigma[:end], epsilon)[targets]
         if not variants:
@@ -89,6 +120,7 @@ def scan(host, profile, prior):
                                        rtol=2e-4, atol=.0003)
         weights = np.vstack((np.ones(3), widths))
         variants.append(field @ weights.T)
+        components.append(field)
     # At a fixed geometry every pair inequality is linear in the three mass weights.
     g = np.array(variants)
     inc = float(host["INCL_DEG"])
@@ -102,8 +134,7 @@ def scan(host, profile, prior):
         ratios = np.full_like(g[:, i], np.inf)
         np.divide(g[:, i], g[:, j], out=ratios, where=both_positive)
         discrepancy = np.max(np.abs(np.log10(ratios)), axis=0)
-        if discrepancy[0] <= .03:
-            pairs.append((i, j, discrepancy[0], np.max(discrepancy)))
+        pairs.append((i, j, discrepancy[0], np.max(discrepancy)))
     size = np.rad2deg(1/(1000*d)) * 3600 * np.cos(np.deg2rad(inc))/2
     # Four distinct rings specify at most three admissible pairings.
     length = len(targets)
@@ -115,6 +146,10 @@ def scan(host, profile, prior):
             for t in range(min_bins, length-p-q):
                 assignments = int(min(p,t) >= 4) + int(min(p+q,q+t) >= 4) + int(q >= 4)
                 row["n_geometric"] += (length-p-q-t) * assignments
+    if not row["n_geometric"]:
+        return row, selected
+    components = np.array(components)
+    inspected = 0
     for (a, b, nom1, rob1), (c, d2, nom2, rob2) in combinations(pairs, 2):
         quartet = [a,b,c,d2]
         if len(set(quartet)) < 4:
@@ -124,18 +159,31 @@ def scan(host, profile, prior):
         beam_limit = gap * size
         if beam_limit < 6:
             continue
-        row["n_nominal"] += 1
+        inspected += 1
+        solution = common_weights(components, ((a,b),(c,d2)))
+        if solution is None:
+            assert max(nom1, nom2) > .03
+            continue
+        coefficients, deviation = solution
+        row["n_possible"] += 1
+        row["n_nominal"] += int(max(nom1,nom2) <= .03)
         robust = max(rob1, rob2) <= .03
         row["n_robust"] += int(robust)
         selected.append(dict(galaxy=host["galaxy"], a=radii[0], b=radii[1], c=radii[2], d=radii[3],
                              circular_beam_limit_arcsec=beam_limit, nominal_dex=max(nom1,nom2),
-                             mass_box_dex=max(rob1,rob2), robust=int(robust)))
-    assert row["n_robust"] <= row["n_nominal"] <= row["n_geometric"]
+                             mass_box_dex=max(rob1,rob2), robust=int(robust),
+                             star_scale=coefficients[0], atom_scale=coefficients[1],
+                             mol_scale=coefficients[2], witness_dex=deviation))
+    assert row["n_robust"] <= row["n_nominal"] <= row["n_possible"] <= inspected == row["n_geometric"]
     return row, selected
 
 
 def main(inputs, output):
     check_kernel()
+    synthetic = np.eye(3)[[0,1,0,1]][None,:,:]
+    assert common_weights(synthetic, ((0,1),(2,3))) is not None
+    synthetic[:,3] *= 2
+    assert common_weights(synthetic, ((0,1),(2,3))) is None
     hosts = read_csv(inputs/"sources.csv")
     profiles = read_csv(inputs/"annuli.csv")
     counts, matches = [], []
@@ -149,7 +197,7 @@ def main(inputs, output):
     if matches:
         write_csv(output/"matches.csv", matches)
     else:
-        (output/"matches.csv").write_text("galaxy,a,b,c,d,circular_beam_limit_arcsec,nominal_dex,mass_box_dex,robust\n")
+        (output/"matches.csv").write_text("galaxy,a,b,c,d,circular_beam_limit_arcsec,nominal_dex,mass_box_dex,robust,star_scale,atom_scale,mol_scale,witness_dex\n")
 
 
 if __name__ == "__main__":
