@@ -1,0 +1,3 @@
+host,n,L,cut,target,status,factor,error_dex
+m12i,256,64,20,gravity,matched,1.0426071586513619,-2.164469020016213e-06
+m12i,256,64,20,motion,matched,1.0537738421641107,4.964540174512422e-07
