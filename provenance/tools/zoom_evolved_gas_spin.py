@@ -26,7 +26,7 @@ def measure(root, model, base_cells, recorded, reference):
                                    .315 if model=="l" else .0493017,.0493017],rtol=2.e-6)
         units=physical_units(root,a,box,h0,om)
         speed_unit=units.box_kpc*M_PER_KPC/(1000*units.time_seconds)
-        for level in range(8,int(h["nlevelmax"])+1):
+        for level in range(8,int(np.asarray(h["nlevelmax"]).item())+1):
             key=f"level_{level}"
             if key not in f["amr"]:
                 continue
