@@ -15,12 +15,13 @@ rev=$1
 shift
 target=g451
 case ${1:?zoom region or model} in
- g451|g470) target=$1; shift ;;
+ g434|g451|g470) target=$1; shift ;;
 esac
 model=${1:?gravity model}
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_resume.sbatch)
 case $target in
+ g434) q_parent=1803416; l_parent=1803417 ;;
  g451) q_parent=1801899; l_parent=1801900 ;;
  g470) q_parent=1802164; l_parent=1802165 ;;
 esac
@@ -45,7 +46,12 @@ mkdir output_00001
 for file in COMPLETE info_00001.txt data_00001.h5; do ln -s "$prior/output_00001/$file" output_00001/; done
 for script in zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py zoom_hydro_runtime.sh; do show "$script" >"$script"; done
 # Check the environment used to generate the linked checkpoint.
-cmp <(tail -n +2 zoom_hydro_runtime.sh) <(sed -n '/^module purge$/,/^fi$/p' "$prior/job.sbatch")
+if grep -Fxq 'source runtime.sh' "$prior/job.sbatch"; then
+    grep -E '^[0-9a-f]{64}  runtime[.]sh$' "$prior/inputs.sha256" | (cd "$prior"; sha256sum --strict --status -c -)
+    cmp zoom_hydro_runtime.sh "$prior/runtime.sh"
+else
+    cmp <(tail -n +2 zoom_hydro_runtime.sh) <(sed -n '/^module purge$/,/^fi$/p' "$prior/job.sbatch")
+fi
 py(){ env -u PYTHONPATH -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
 options=()
 if [[ $model == l ]]; then
