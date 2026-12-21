@@ -1,0 +1,355 @@
+{
+  "mode": "geometry",
+  "reference": {
+    "0": {
+      "cells": 1,
+      "max_radius": 0.0,
+      "farthest": [
+        15,
+        226,
+        88
+      ],
+      "parents_in_seven": 1,
+      "raw": {
+        "11": {
+          "full": 1,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 1,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "13": {
+          "full": 1,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "14": {
+          "full": 1,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        }
+      },
+      "buffered": {
+        "11": {
+          "full": 1,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 1,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "13": {
+          "full": 1,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "14": {
+          "full": 1,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        }
+      }
+    },
+    "1": {
+      "cells": 7,
+      "max_radius": 1.0,
+      "farthest": [
+        14,
+        226,
+        88
+      ],
+      "parents_in_seven": 7,
+      "raw": {
+        "11": {
+          "full": 7,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 7,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "13": {
+          "full": 7,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "14": {
+          "full": 7,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        }
+      },
+      "buffered": {
+        "11": {
+          "full": 7,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 7,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "13": {
+          "full": 7,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "14": {
+          "full": 7,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        }
+      }
+    },
+    "2": {
+      "cells": 33,
+      "max_radius": 2.0,
+      "farthest": [
+        13,
+        226,
+        88
+      ],
+      "parents_in_seven": 7,
+      "raw": {
+        "11": {
+          "full": 33,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 16,
+          "partial": 17,
+          "outside": 0,
+          "fraction_of_volume": 0.8784919507575758,
+          "missing_sites": 16424
+        },
+        "13": {
+          "full": 7,
+          "partial": 26,
+          "outside": 0,
+          "fraction_of_volume": 0.8579249526515151,
+          "missing_sites": 153632
+        },
+        "14": {
+          "full": 7,
+          "partial": 26,
+          "outside": 0,
+          "fraction_of_volume": 0.8456827799479166,
+          "missing_sites": 1334960
+        }
+      },
+      "buffered": {
+        "11": {
+          "full": 33,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 33,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "13": {
+          "full": 19,
+          "partial": 14,
+          "outside": 0,
+          "fraction_of_volume": 0.9375665838068182,
+          "missing_sites": 67512
+        },
+        "14": {
+          "full": 7,
+          "partial": 26,
+          "outside": 0,
+          "fraction_of_volume": 0.8719796845407197,
+          "missing_sites": 1107472
+        }
+      }
+    },
+    "4": {
+      "cells": 257,
+      "max_radius": 4.0,
+      "farthest": [
+        11,
+        226,
+        88
+      ],
+      "parents_in_seven": 7,
+      "raw": {
+        "11": {
+          "full": 257,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 16,
+          "partial": 65,
+          "outside": 176,
+          "fraction_of_volume": 0.14789032101167315,
+          "missing_sites": 896992
+        },
+        "13": {
+          "full": 7,
+          "partial": 74,
+          "outside": 176,
+          "fraction_of_volume": 0.13815889469844359,
+          "missing_sites": 7257888
+        },
+        "14": {
+          "full": 7,
+          "partial": 74,
+          "outside": 176,
+          "fraction_of_volume": 0.13348590539123298,
+          "missing_sites": 58377928
+        }
+      },
+      "buffered": {
+        "11": {
+          "full": 257,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 33,
+          "partial": 92,
+          "outside": 132,
+          "fraction_of_volume": 0.3371230544747082,
+          "missing_sites": 697792
+        },
+        "13": {
+          "full": 19,
+          "partial": 98,
+          "outside": 140,
+          "fraction_of_volume": 0.19908765503404668,
+          "missing_sites": 6744784
+        },
+        "14": {
+          "full": 7,
+          "partial": 74,
+          "outside": 176,
+          "fraction_of_volume": 0.1445551178334752,
+          "missing_sites": 57632184
+        }
+      }
+    },
+    "12": {
+      "cells": 7153,
+      "max_radius": 12.0,
+      "farthest": [
+        3,
+        226,
+        88
+      ],
+      "parents_in_seven": 7,
+      "raw": {
+        "11": {
+          "full": 7153,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 16,
+          "partial": 65,
+          "outside": 7072,
+          "fraction_of_volume": 0.005313548511114218,
+          "missing_sites": 29143008
+        },
+        "13": {
+          "full": 7,
+          "partial": 74,
+          "outside": 7072,
+          "fraction_of_volume": 0.004963908281490284,
+          "missing_sites": 233226016
+        },
+        "14": {
+          "full": 7,
+          "partial": 74,
+          "outside": 7072,
+          "fraction_of_volume": 0.004796012538172358,
+          "missing_sites": 1866122952
+        }
+      },
+      "buffered": {
+        "11": {
+          "full": 7153,
+          "partial": 0,
+          "outside": 0,
+          "fraction_of_volume": 1.0,
+          "missing_sites": 0
+        },
+        "12": {
+          "full": 33,
+          "partial": 92,
+          "outside": 7028,
+          "fraction_of_volume": 0.012112487767370334,
+          "missing_sites": 28943808
+        },
+        "13": {
+          "full": 19,
+          "partial": 98,
+          "outside": 7036,
+          "fraction_of_volume": 0.007153016544631623,
+          "missing_sites": 232712912
+        },
+        "14": {
+          "full": 7,
+          "partial": 74,
+          "outside": 7072,
+          "fraction_of_volume": 0.005193718060003233,
+          "missing_sites": 1865377208
+        }
+      }
+    }
+  }
+}

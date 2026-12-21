@@ -1,0 +1,1 @@
+Map geometry source cells to the raw and buffered masks. No simulations, snapshots or backups.
