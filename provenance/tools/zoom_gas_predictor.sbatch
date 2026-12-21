@@ -34,6 +34,14 @@ cp "$build/ramses_final3d" .
 free=$(df -B1 --output=avail . | tail -1)
 test "$free" -gt 2147483648
 sed -e 's/^ aout=.020003$/ aout=1.1/' -e 's/^ match_aout=.true.$/ match_aout=.false./' "$fixture/fresh/effective.nml" >effective.nml
+# Match the hydro solver and slope limiter of the actual G451 zoom.
+prod=$base/runs/g451_first_q_1801737
+(cd "$prod"; grep '  effective.nml$' inputs.sha256 | sha256sum --strict --status -c -)
+sed -i "/^ riemann='llf'$/c\ slope_type=1\n riemann='hllc'" effective.nml
+for setting in "riemann='hllc'" slope_type=1 pressure_fix=.false. courant_factor=0.4 gamma=1.6666666666666667; do
+    grep -Fxq " $setting" "$prod/effective.nml"
+    grep -Fxq " $setting" effective.nml
+done
 for setting in noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 nstepmax=8 interpol_type=0 hydro=.true. metal=.true. cooling=.true. agn=.true. sink=.true. rt=.false. dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true.; do
     grep -Fxq " $setting" effective.nml
 done
