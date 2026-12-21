@@ -203,17 +203,24 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
 
     if baryon_grid is not None:
         from rar_zoom_source import extract, point_forces
-        baryons, dark, meta = extract(snapshot, center, *baryon_grid)
+        (gas_stars, sinks), _, meta = extract(snapshot, center, *baryon_grid, split_sinks=True)
         at = meta["center_grid"] + displacement / meta["cell_kpc"]
         directions = np.broadcast_to(radial, displacement.shape)
-        field = point_forces(baryons, dark, meta, at.reshape(-1,3), directions.reshape(-1,3),
-                             baryons_only=True)["baryon"].reshape(shape)
-        if not np.isfinite(field).all():
-            raise ValueError("The baryon grid must enclose the centre and all sampled rings")
+        def project(mass):
+            values = point_forces(mass, None, meta, at.reshape(-1,3), directions.reshape(-1,3),
+                                  baryons_only=True)["baryon"]
+            if not np.isfinite(values).all():
+                raise ValueError("The baryon grid must enclose the centre and all sampled rings")
+            return values.reshape(-1, azimuths)
+
+        gas_stars_force = project(gas_stars)
+        sink_force = np.zeros_like(gas_stars_force) if sinks is None else project(sinks)
         result["baryon_source"] = meta
         result["baryon_boundary"] = "Periodic source grid with mean density removed"
-        for ring, values in zip(rings, field.reshape(-1, azimuths), strict=True):
-            ring["newtonian_baryon_inward_median_m_s2"] = float(np.median(values))
+        for ring, gs, bh in zip(rings, gas_stars_force, sink_force, strict=True):
+            ring["newtonian_gas_stars_inward_median_m_s2"] = float(np.median(gs))
+            ring["newtonian_sink_inward_median_m_s2"] = float(np.median(bh))
+            ring["newtonian_baryon_inward_median_m_s2"] = float(np.median(gs+bh))
             if ideal_gas_systemic_kms is not None:
                 speed = ring["gas"]["mean_vphi_km_s"]
                 ring["gas_rotation_acceleration_m_s2"] = (1000*speed)**2 / (ring["radius_physical_kpc"]*M_PER_KPC)

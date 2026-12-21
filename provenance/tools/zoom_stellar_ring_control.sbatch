@@ -51,6 +51,19 @@ fine=json.loads(Path("finer.json").read_text())
 import numpy as np
 for k in ("gas","stars","black_holes","cdm"):
     np.testing.assert_allclose(auto["baryon_source"]["mass_msun"][k],fine["baryon_source"]["mass_msun"][k],rtol=1e-11)
+# Compare both grids with the previous single Poisson solve of the combined mass.
+parent=Path("/gpfs/kjhan/RAR_QUMOND/analysis/zoom_stellar_rings_1805025")
+run(["sha256sum","--strict","--status","-c","artifacts.sha256"],cwd=parent,check=True)
+for filename,current in (("automatic.json",auto),("finer.json",fine)):
+    original=json.loads((parent/filename).read_text())
+    assert current["snapshot"]==original["snapshot"] and current["baryon_source"]==original["baryon_source"]
+    for new,old in zip(current["rings"],original["rings"],strict=True):
+        for key in old:
+            if key=="newtonian_baryon_inward_median_m_s2":
+                np.testing.assert_allclose(new[key],old[key],rtol=1.e-10,atol=0)
+            else:
+                assert new[key]==old[key]
+        assert new["newtonian_sink_inward_median_m_s2"]!=0
 from ramses_snapshot_units import M_PER_KPC
 for a,b in zip(auto["rings"],fine["rings"],strict=True):
     assert a["inward_force_median_m_s2"]==b["inward_force_median_m_s2"] and a["gas"]==b["gas"]

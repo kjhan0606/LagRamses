@@ -144,7 +144,8 @@ def deposit(grid, xyz, mass, start, level):
     return float(m.sum())
 
 
-def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_reader=None):
+def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_reader=None, split_sinks=False):
+    """With split_sinks the first result is (gas plus stars, physical sinks or None)."""
     center = np.asarray(center,float)
     if (center.shape!=(3,) or not np.all((0<=center)&(center<1))
             or not 1<=level<=22 or not 8<=n<=2**level or n%2):
@@ -212,6 +213,7 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_read
         nsink = int(np.asarray(sinks.attrs["nsink"]).item()) if sinks is not None else 0
         if nsink<0 or (proxies and not nsink):
             raise ValueError("Sink clouds without physical bodies")
+        sink_mass = np.zeros_like(baryons) if split_sinks and nsink else None
         if nsink:
             ids = sinks["idsink"][:]
             xyz = np.column_stack([sinks[f"xsink_{d}"][:] for d in (1,2,3)])
@@ -219,13 +221,15 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_read
             if (len(np.unique(ids))!=nsink or ids.shape!=(nsink,) or np.any(ids<=0)
                     or mass.shape!=(nsink,) or np.any(mass<=0)):
                 raise ValueError("Invalid physical sink inventory")
-            budget["black_holes"] = deposit(baryons,xyz,mass,start,level)
+            budget["black_holes"] = deposit(sink_mass if split_sinks else baryons,xyz,mass,start,level)
         if fdm:
             budget["fdm"] = float(dark.sum())
             if budget["fdm"]<=0:
                 raise ValueError("Empty FDM cutout")
+    if sink_mass is not None:
+        np.testing.assert_allclose(sink_mass.sum(), budget["black_holes"], rtol=1.e-11, atol=0)
     np.testing.assert_allclose([baryons.sum(),dark.sum()],
-        [budget["gas"]+budget["stars"]+budget["black_holes"],budget["fdm" if fdm else "cdm"]],rtol=1e-11,atol=0)
+        [budget["gas"]+budget["stars"]+(0 if split_sinks else budget["black_holes"]),budget["fdm" if fdm else "cdm"]],rtol=1e-11,atol=0)
     meta = dict(
         dark_component="fdm" if fdm else "cdm",wave=wave,
         field_epoch="Recomputed from stored sources. Gas and wave clock alignment requires separate verification." if fdm
@@ -237,7 +241,10 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_read
         mass_msun={key:val*units.mass_msun for key,val in budget.items()})
 
 
-    pair = baryons*units.mass_msun,dark*units.mass_msun
+    source = baryons*units.mass_msun
+    if split_sinks:
+        source = (source, sink_mass*units.mass_msun if budget["black_holes"] else None)
+    pair = source,dark*units.mass_msun
     if ic_reader is None:
         return (*pair,meta)
     meta["cdm_initial_classes"] = dict(reader=str(ic_reader.resolve()),levels=levels.tolist(),
