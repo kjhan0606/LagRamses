@@ -13,7 +13,14 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 model=$2
-staged=$base/initial_conditions/g451_reader_inputs_1801722
+target=${3:-g451}
+case "$target" in
+ g451) stage_job=${4:-1801722} ;;
+ g470) stage_job=${4:?G470 reader input job} ;;
+ *) exit 2 ;;
+esac
+[[ $stage_job =~ ^[0-9]+$ ]]
+staged=$base/initial_conditions/${target}_reader_inputs_$stage_job
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_first_step.sbatch)
 case "$model" in
@@ -23,12 +30,12 @@ case "$model" in
 esac
 test "$SLURM_NTASKS" = "$ranks"
 test "$SLURM_MEM_PER_CPU" = "$mem"
-(cd "$staged"; grep -Fxq G451_PAIRED_READER_INPUTS_VERIFIED COMPLETE
+(cd "$staged"; grep -Fxq "${target^^}_PAIRED_READER_INPUTS_VERIFIED" COMPLETE
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256
  grep "^.*  $model/ic" views.sha256|sha256sum --strict --status -c -
  cmp "$nml" "$model/effective.nml")
 (cd "$donor"; grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE; grep '  ssp/' inputs.sha256|sha256sum --strict --status -c -)
-out=$base/runs/g451_first_${model}_$SLURM_JOB_ID
+out=$base/runs/${target}_first_${model}_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
 ((free > 4*1024**3))
 mkdir "$out"; cd "$out"
@@ -42,7 +49,8 @@ ln -s "$donor/ssp" ssp
 for level in {8..12}; do ln -s "$staged/$model/ic$level" .;done
 for s in check_qumond_cosmo_step check_grafic_zoom_reader; do git -C "$repo" show "$rev:tests/$s.py" >"$s.py"; done
 show tools/g451_first_audit.py >check.py
-echo "G451 $model reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups, zero dump bytes; 4 GiB diagnostics allowance; free bytes $free." >policy.txt
+show tools/lcdm_g434_trace_density.py >lcdm_g434_trace_density.py
+echo "${target^^} $model reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups, zero dump bytes; 4 GiB diagnostics allowance; free bytes $free." >policy.txt
 cat policy.txt
 sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d capacity.json *.py ssp/* "$staged"/{artifacts,views}.sha256 >inputs.sha256
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB check.py "$model" "$donor" >control.json
@@ -76,4 +84,4 @@ done
 env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB check.py "$model" >summary.json
 sha256sum rank_*.log >logs.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 logs.sha256 policy.txt effective.nml control.json summary.json >artifacts.sha256
-echo "G451_INITIAL_STEP_VERIFIED $model" >COMPLETE
+echo "${target^^}_INITIAL_STEP_VERIFIED $model" >COMPLETE

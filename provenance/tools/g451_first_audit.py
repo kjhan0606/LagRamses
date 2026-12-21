@@ -1,4 +1,4 @@
-"""Check the first G451 hydro step and the model-specific gravity records."""
+"""Check the first zoom hydro step and the model-specific gravity records."""
 import json
 from pathlib import Path
 import re
@@ -6,10 +6,41 @@ import sys
 
 import numpy as np
 from check_qumond_cosmo_step import records
+from lcdm_g434_trace_density import grid
 
 
-def audit(model, control=None):
-    root = Path(".") if control is None else control
+def tagged_gas(root, model, finest, box):
+    """Integrate the tagged gas at the common IC epoch, including the GRAFIC density floor."""
+    folder = root / f"ic{finest}"
+    omega_m = .315 if model == "l" else .0493017
+    options = dict(box_mpc_h=box, omega_m=omega_m)
+    mask, origin = grid(folder / "ic_refmap", 99, finest, **options)
+    density, gas_origin = grid(folder / "ic_deltab", 99, finest, **options)
+    np.testing.assert_array_equal(origin, gas_origin)
+    if density.shape != mask.shape:
+        raise ValueError("Mismatched density and mask extents")
+    marked = floored = 0
+    raw_mass = correction = 0.
+    for tag, delta in zip(mask, density, strict=True):
+        if not np.all((tag == 0) | (tag == 1)):
+            raise ValueError("Nonbinary GRAFIC mask")
+        rho = 1. + delta[tag == 1].astype(float)
+        if not np.isfinite(rho).all():
+            raise ValueError("Nonfinite density in tagged cells")
+        marked += rho.size
+        raw_mass += rho.sum()
+        floored += np.count_nonzero(rho < .1)
+        correction += np.maximum(.1 - rho, 0).sum()
+    if marked == 0:
+        raise ValueError("No tagged cells")
+    unit = (.0493017 / omega_m) / 8**finest
+    return dict(cells=marked, floored_cells=int(floored), raw_mass_box=raw_mass*unit,
+                floor_added_mass_box=correction*unit, expected_mass_box=(raw_mass+correction)*unit)
+
+
+
+def audit(model, control=None, *, run=Path(".")):
+    root = run if control is None else control
     level = 20 if control is None else 22
     log = (root/"rank_0.log").read_text()
     assert "Run completed" in log and "FFTW3 CPU direct Poisson solver enabled" in log
@@ -29,15 +60,24 @@ def audit(model, control=None):
     result=dict(model=model,initial_gas_mass_box=float(begin[0,3]),
                 inventory_epoch=float(begin[0,1]),inventory_leaves=int(begin[0,slot+3]),
                 hydrogen_fraction=float(begin[0,9]/begin[0,3]),helium_fraction=float(begin[0,10]/begin[0,3]))
+    budget = tagged_gas(root, model, 12 if control is None else 14, 25 if control is None else 100)
+    budget["measured_mass_box"] = float(begin[0,slot+2])
+    budget["relative_difference"] = budget["measured_mass_box"]/budget["expected_mass_box"] - 1
+    np.testing.assert_allclose(budget["measured_mass_box"], budget["expected_mass_box"], rtol=1e-5, atol=0)
+    result["tagged_gas"] = budget
     if model=="l":
-        expected=json.loads(Path("capacity.json").read_text())["initial_lcdm_hierarchy"]["cdm"]
-        if control is not None:
+        if control is None:
+            expected=json.loads((root/"capacity.json").read_text())["initial_lcdm_hierarchy"]["cdm"]
+        else:
             expected=json.loads((control/"summary.json").read_text())["total_cdm"]
         assert int(begin[0,22])==expected
         assert "FFT direct solve DONE" in log
         np.testing.assert_allclose(begin[0,23],1-.0493017/.315,rtol=1e-7)
         result.update(initial_cdm=expected,cdm_mass_box=float(begin[0,23]))
     else:
+        if np.any(begin[0,slot+4:slot+6] != 0):
+            raise ValueError("Collisionless dark matter found in the baryon-only QUMOND run")
+        result["initial_cdm"] = 0
         pub=records(log,"RAR_QUMOND_PUBLICATION_V1",10)
         end=records(log,"RAR_QUMOND_EVOLVE_END_V1",5)
         assert len(pub)>=2 and len(end)>=1 and np.isfinite(pub).all() and np.isfinite(end).all()
