@@ -1,0 +1,154 @@
+[
+  {
+    "model": "q",
+    "a": 0.011699877790578905,
+    "mean_nH": 0.12022241198184044,
+    "threshold_nH": 24.04448239636809,
+    "masked_peak_nH": 0.12035363941782526,
+    "masked_peak_to_threshold": 0.005005457694360875,
+    "deepest_masked_level": 14,
+    "required_level": 22,
+    "joint_cells": 0,
+    "levels": [
+      {
+        "level": 8,
+        "leaves": 16775965,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.12075577328035506,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 9,
+        "leaves": 6408,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.12038659623788936,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 10,
+        "leaves": 13017,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.12037531469009438,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 11,
+        "leaves": 41575,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.12037184545557623,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 12,
+        "leaves": 142746,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.12038192304932151,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 13,
+        "leaves": 513878,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.12035984536998533,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 14,
+        "leaves": 30114000,
+        "masked": 30114000,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.12035363941782526,
+        "masked_peak_nH": 0.12035363941782526
+      }
+    ]
+  },
+  {
+    "model": "l",
+    "a": 0.011699877790578917,
+    "mean_nH": 0.12022240906514906,
+    "threshold_nH": 24.04448181302981,
+    "masked_peak_nH": 0.18080339416555483,
+    "masked_peak_to_threshold": 0.007519537978463594,
+    "deepest_masked_level": 14,
+    "required_level": 22,
+    "joint_cells": 0,
+    "levels": [
+      {
+        "level": 8,
+        "leaves": 16773967,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.1569526475851868,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 9,
+        "leaves": 17762,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.1451643571479075,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 10,
+        "leaves": 38118,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.15086304261106104,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 11,
+        "leaves": 100937,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.1527511644247607,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 12,
+        "leaves": 303869,
+        "masked": 0,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.16412630424136204,
+        "masked_peak_nH": null
+      },
+      {
+        "level": 13,
+        "leaves": 1086437,
+        "masked": 12597,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.16747406639719886,
+        "masked_peak_nH": 0.11922052040336646
+      },
+      {
+        "level": 14,
+        "leaves": 33730456,
+        "masked": 29927173,
+        "dense": 0,
+        "joint": 0,
+        "peak_nH": 0.18080339416555483,
+        "masked_peak_nH": 0.18080339416555483
+      }
+    ]
+  }
+]
