@@ -25,7 +25,7 @@ def report_live():
     with (Path("runs") / run / "rank_0.log").open("rb") as f:
         data = f.read(forecast["prefix_end"])
     assert hashlib.sha256(data).hexdigest() == forecast["prefix_sha256"]
-    text = data.decode("ascii")
+    text = data.decode("latin1")
     pubs = records(text, "RAR_QUMOND_PUBLICATION_V1", 10)
     regrids = records(text, "RAR_QUMOND_MPI_REGRID_V1", 4)
     guess = records(text, "RAR_QUMOND_SECANT_GUESS_V1", 4)
