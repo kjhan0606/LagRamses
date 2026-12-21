@@ -46,13 +46,19 @@ def compare():
     for step, time, prior, ratio in used:
         assert 0 < ratio <= 2 and time > prior
         assert np.any((saved[:,0] == step-1) & (np.abs(saved[:,1]-prior) < 1.e-11))
-    roster = records(logs[2], "RAR_NATIVE_STELLAR_ROSTER_V1", 6)
-    assert len(roster) == steps
+    live = np.zeros(steps, dtype=int)
+    for rank in range(ranks):
+        log = (paths[2]/f"rank_{rank}.log").read_text()
+        roster = records(log, "RAR_NATIVE_STELLAR_ROSTER_V1", 6)
+        np.testing.assert_array_equal(roster[:,0], np.arange(steps))
+        live += roster[:,3].astype(int)
     if sample in ("early", "stars"):
         assert len(events[0]) > 1
-        assert (roster[-1,2] > 0) == (sample == "stars")
+        assert (live[-1] > 0) == (sample == "stars")
     for step, _ in saved:
-        assert roster[int(step),2] == 0
+        assert live[int(step)] == 0
+    if sample == "stars":
+        assert live[0] > 0 and len(used) == len(saved) == 0
     rows = []
     for i, publication in enumerate(pubs[0]):
         reference = fields(paths[0], i, ranks=ranks)
@@ -71,7 +77,7 @@ def compare():
                                   max_force_error_over_rms=float(diff.max()/scale),
                                   density_l2=relative(reference[:,6:7], values[:,6:7], volume))
         rows.append(row)
-    report = dict(sample=sample, final_rank0_stars=int(roster[-1,2]), failed_transport=bad, steps=steps, order=[p.name for p in paths], iterations=[int(p[:,3:5].sum()) for p in pubs],
+    report = dict(sample=sample, live_particles_by_step=live.tolist(), failed_transport=bad, steps=steps, order=[p.name for p in paths], iterations=[int(p[:,3:5].sum()) for p in pubs],
                   max_residual=[float(p[:,5:7].max()) for p in pubs],
                   regrids=len(events[0]), saved=saved.tolist(), used=used.tolist(),
                   maxima={p.name:{k:max(row[p.name][k] for row in rows) for k in rows[0][p.name]}
