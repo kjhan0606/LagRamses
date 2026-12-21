@@ -44,6 +44,13 @@ git -C "$repo" diff --no-ext-diff -U2 20eac218b802384fed4f73dd33260eaf7b61978b "
 patch --fuzz=0 flag_utils.kjhan.f90 <floor.patch
 mkdir -p patch/lagRamses
 cp "$ref/patch/lagRamses/amr_index.h" patch/lagRamses/
+src=patch/lagRamses/amr_step.jaehyun.f90
+git -C "$repo" show "dc1f2173e99278085301d8cc63d55900778cd057:$src" >amr_step.jaehyun.f90
+cmp amr_step.jaehyun.f90 "$base/runs/rar_hilbert_restore_1763964/$src"
+git -C "$repo" diff --no-ext-diff -U4 20eac218b802384fed4f73dd33260eaf7b61978b "$rev" -- "$src" >step.patch
+patch --fuzz=0 amr_step.jaehyun.f90 <step.patch
+git -C "$repo" show dc1f2173e99278085301d8cc63d55900778cd057:patch/lagRamses/bimond_rational.f90 >bimond_rational.f90
+cmp bimond_rational.f90 "$base/runs/rar_hilbert_restore_1763964/patch/lagRamses/bimond_rational.f90"
 export OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -IB - "$ref" "$old" >build.log 2>&1 <<'PY'
 from pathlib import Path
@@ -69,11 +76,14 @@ run(["cmp","ramses_final3d",str(old/"ramses_final3d")])
 Path("ramses_final3d").rename("original")
 run(compile[:compile.index("-c")]+["-c","flag_utils.kjhan.f90","-o","flag_utils.kjhan.o"])
 link[idx] = "flag_utils.kjhan.o"
+idx, = [i for i,a in enumerate(link) if Path(a).name=="amr_step.jaehyun.o"]
+run(compile[:compile.index("-c")]+["-c","amr_step.jaehyun.f90","-o","amr_step.jaehyun.o"])
+link[idx]="amr_step.jaehyun.o"
 run(link)
 PY
 grep -aFq RAR_GRAFIC_INIT_REFMAP_V1 ramses_final3d
 sha256sum --strict --status -c objects.sha256
-grep -aFq RAR_GRAFIC_FLOOR_V1 ramses_final3d
-sha256sum original flag_utils.kjhan.o ramses_final3d >products.sha256
-sha256sum job.sbatch revision.txt compiler.txt policy.txt floor.patch flag_utils.kjhan.f90 build.log objects.sha256 products.sha256 >artifacts.sha256
+grep -aFq RAR_GRAFIC_FLOOR_V2 ramses_final3d
+sha256sum original amr_step.jaehyun.o flag_utils.kjhan.o ramses_final3d >products.sha256
+sha256sum job.sbatch revision.txt compiler.txt policy.txt step.patch amr_step.jaehyun.f90 bimond_rational.f90 floor.patch flag_utils.kjhan.f90 build.log objects.sha256 products.sha256 >artifacts.sha256
 echo TIER_FLOOR_LINK_VERIFIED >COMPLETE

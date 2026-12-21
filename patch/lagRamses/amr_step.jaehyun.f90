@@ -228,6 +228,15 @@ recursive subroutine amr_step(ilevel,icount)
            if(use_fdm .and. i>=levelmin) call fdm_mass_check('post-refine',i)
 #endif
         end do
+#if NDIM==3
+        ! Check the realized mesh after regridding, including the last step
+        ! when update_time exits before the next flagging pass.
+        if(ilevel==levelmin)then
+           do i=levelmin,nlevelmax-1
+              call rar_grafic_floor(i,.true.)
+           enddo
+        endif
+#endif
      end if
   end if
 

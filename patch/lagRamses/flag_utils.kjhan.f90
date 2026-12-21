@@ -529,7 +529,7 @@ subroutine userflag_fine(ilevel)
   endif
 
 #if NDIM==3
-  if(.not.init)call rar_grafic_floor(ilevel,skip_loc,xc)
+  if(.not.init)call rar_grafic_floor(ilevel,.false.)
 #endif
   ! The void floor is independent of density and remains active during the
   ! cooling holdback.  It is evaluated first so the early return below only
@@ -1855,7 +1855,7 @@ end subroutine compute_fpr_m_refine_eff
 #if NDIM==3
 ! Optional comoving floor for the intermediate shell of a nested GRAFIC zoom.
 ! Do not advect the floor or overwrite the passive stellar birth tracer.
-subroutine rar_grafic_floor(ilevel,skip_loc,xc)
+subroutine rar_grafic_floor(ilevel,check_mesh)
   use amr_commons
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 #include "amr_index.h"
@@ -1864,7 +1864,8 @@ subroutine rar_grafic_floor(ilevel,skip_loc,xc)
   include 'mpif.h'
 #endif
   integer,intent(in)::ilevel
-  real(dp),intent(in)::skip_loc(3),xc(twotondim,3)
+  logical,intent(in)::check_mesh
+  real(dp)::skip_loc(3),xc(twotondim,3)
   type shell_map
      integer::offset(3),marked
      integer,allocatable::key(:,:,:)
@@ -1873,7 +1874,7 @@ subroutine rar_grafic_floor(ilevel,skip_loc,xc)
   integer,save::limit=-1
   logical,save::audit=.false.
   character(len=32)::env
-  integer::ios,i,ig,ind,cell,p(3),k,nnew,info,dims(3)
+  integer::ios,i,ig,ind,axis,cell,p(3),k,nnew,info,dims(3)
   integer,allocatable::hits(:),total(:)
   real(dp)::inv_dx
 
@@ -1893,14 +1894,39 @@ subroutine rar_grafic_floor(ilevel,skip_loc,xc)
   endif
   if(ilevel<levelmin.or.ilevel>=limit)return
 
+  if(check_mesh.and..not.audit)return
+  skip_loc=[icoarse_min,jcoarse_min,kcoarse_min]
+  inv_dx=2.0_dp**ilevel
   associate(m=>maps(ilevel))
     if(.not.allocated(m%key))call load_map(m)
     dims=shape(m%key)
-    if(audit)then
+    if(check_mesh)then
+       ! Use the new child grids themselves, independent of the parent flags.
        allocate(hits(m%marked),total(m%marked))
        hits=0
+       do i=1,active(ilevel+1)%ngrid
+          ig=active(ilevel+1)%igrid(i)
+          p=floor((xg(ig,1:3)-skip_loc)*inv_dx)-m%offset+1
+          if(any(p<1).or.any(p>dims))cycle
+          k=m%key(p(1),p(2),p(3))
+          if(k>0)hits(k)=hits(k)+1
+       enddo
+#ifndef WITHOUTMPI
+       call MPI_ALLREDUCE(hits,total,m%marked,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+       total=hits
+#endif
+       if(myid==1)write(*,'(A,6(1X,I0))')'RAR_GRAFIC_FLOOR_V2',nstep_coarse,ilevel,m%marked, &
+            count(total==1),count(total==0),count(total>1)
+       if(any(total/=1))call fail_floor()
+       deallocate(hits,total)
+       return
     endif
-    inv_dx=2.0_dp**ilevel
+    do ind=1,twotondim
+       do axis=1,3
+          xc(ind,axis)=(ibits(ind-1,axis-1,1)-0.5_dp)/inv_dx
+       enddo
+    enddo
     nnew=0
     do i=1,active(ilevel)%ngrid
        ig=active(ilevel)%igrid(i)
@@ -1910,8 +1936,6 @@ subroutine rar_grafic_floor(ilevel,skip_loc,xc)
           k=m%key(p(1),p(2),p(3))
           if(k==0)cycle
           cell=ICELL_OF(ig,ind)
-          ! Count realized children before requesting the next regrid.
-          if(audit.and.son(cell)>0)hits(k)=hits(k)+1
           if(flag1(cell)==0)then
              flag1(cell)=1
              nnew=nnew+1
@@ -1919,17 +1943,6 @@ subroutine rar_grafic_floor(ilevel,skip_loc,xc)
        enddo
     enddo
     nflag=nflag+nnew
-    if(audit)then
-#ifndef WITHOUTMPI
-       call MPI_ALLREDUCE(hits,total,m%marked,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
-#else
-       total=hits
-#endif
-       if(myid==1)write(*,'(A,6(1X,I0))')'RAR_GRAFIC_FLOOR_V1',nstep_coarse,ilevel,m%marked, &
-            count(total==1),count(total==0),count(total>1)
-       if(any(total/=1))call fail_floor()
-       deallocate(hits,total)
-    endif
   end associate
 contains
   subroutine load_map(mask)
