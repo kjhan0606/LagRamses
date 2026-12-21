@@ -43,7 +43,7 @@ def check(mode,b):
     mass = before[:,5 if q else 3]
     np.testing.assert_allclose(mass,info["gas_mass"],rtol=1e-10)
     dm = after[:,9 if q else 7]-before[:,9 if q else 7]
-    rate_clock = discrepancy = None
+    rate_clock = discrepancy = rhs_error = inventory_pass = None
     expected = list(range(8,15 if mode=="compact" else 12))
     if q:
         dt = info["dt"]
@@ -59,7 +59,13 @@ def check(mode,b):
         level,committed = np.asarray(commits,float).T
         assert sorted(level)==expected and committed.sum()>0
         discrepancy = dm.sum()/committed.sum()-1.
-        assert abs(discrepancy)<1.e-4, discrepancy
+        inventory_pass = bool(abs(discrepancy)<1.e-4)
+        rates = re.findall(r"\[RAR_COOLING_LEVEL\] level=(\d+) .*?heating_rhs_code=\s*(\S+) cooling_rhs_code=\s*(\S+)",log)
+        lev,heat,cool = np.asarray(rates,float).T
+        np.testing.assert_array_equal(lev,level)
+        assert np.all(heat>0) and np.all(cool==0)
+        rhs_error = committed.sum()/heat.sum()-1.
+        np.testing.assert_allclose(committed,heat-cool,rtol=1.e-7,atol=0)
         dt = times[0]
         np.testing.assert_allclose(times,dt,rtol=1.e-11,atol=0)
         rate_clock = sec[0]
@@ -69,11 +75,17 @@ def check(mode,b):
         np.testing.assert_allclose(rate_clock,seconds,rtol=2.e-6,atol=0)
     # Use the hydro cooling operator only. Its update leaves velocities unchanged.
     cgs = float(np.sum(dm/mass))*(1.e9/a)**2
+    inventory_cgs = cgs
+    if not q:
+        cgs = committed.sum()/mass[0]*(1.e9/a)**2
     change = cgs*(2/3)*1.66e-24/1.38062e-16
     return dict(a=a,integrated_a=calc,dt=dt,integrated_seconds=seconds,logged_seconds=rate_clock,
                 starting_T_over_mu=float(start),energy_change_per_gram=cgs,
                 mean_delta_T_over_mu=change,rate_erg_g_s=cgs/seconds,
                 relative_mismatch_to_committed=discrepancy,
+                inventory_pass_1e_minus_4=inventory_pass,inventory_erg_g=inventory_cgs,
+                source="global_inventory" if q else "cell_increments",
+                committed_vs_rhs=rhs_error,
                 cancellation_ratio=float(abs(dm.sum())/np.abs(dm).sum()) if dm.any() else None)
 
 

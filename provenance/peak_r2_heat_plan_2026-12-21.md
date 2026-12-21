@@ -14,3 +14,13 @@ to two parts per million. Compare the ΛCDM global energy difference
 with the sum of committed increments to one part in ten thousand.
 The QUMOND clock and local increments have no such independent log.
 The ratio of durations refers only to these background prescriptions.
+
+## Addendum after Grammar 1799652
+
+The compact ΛCDM inventory missed the relative tolerance above
+by yielding −1.9210 × 10⁻⁴. Keep this criterion and report the
+outcome for each pair. For ΛCDM use the recorded sum of local
+changes for the estimate and compare each level with its source
+term at 10⁻⁷ relative tolerance. Preserve both estimates.
+A completed measurement does not certify that both estimators
+agree. QUMOND supplies only the global estimate.

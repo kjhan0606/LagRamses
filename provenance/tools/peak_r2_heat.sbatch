@@ -50,4 +50,4 @@ sha256sum job.sbatch revision.txt plan.md policy.txt *.py {compact,wide}/{q,l}/{
 /home/kjhan/miniconda3/bin/python -sB task.py >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt plan.md policy.txt inputs.sha256 summary.json >artifacts.sha256
-echo R2_COOLING_VERIFIED >COMPLETE
+echo R2_COOLING_MEASURED >COMPLETE
