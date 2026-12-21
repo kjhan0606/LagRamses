@@ -1,0 +1,3 @@
+# Parent sampling at the revised DDO 47 distance
+
+At 8.04 Mpc the outer 210 arcsec aperture corresponds to 8.19 proper kpc. Grammar 1804507 recounted the same Group 1059 parent at z = 0 and the same five centre estimates. The aperture encloses 10 to 22 equal-mass parent particles, compared with [4 to 13](../zoom_disc_radii_1804345/) at 5.2 Mpc. Particle membership and the zoom target were held fixed. This diagnoses the radial sampling of that existing collisionless parent. The ACS distance increases the photometric mass of DDO 47. This count does not establish photometric selection of Group 1059 at the new distance or measure the stellar mass of the descendant. See the [distance comparison](../ddo47_trgb_distance_1804504/) for sources and conditional assumptions.
