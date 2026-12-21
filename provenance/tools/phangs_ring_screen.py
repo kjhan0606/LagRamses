@@ -97,7 +97,7 @@ def common_weights(fields, pairs):
     return weights, discrepancy
 
 
-def scan(host, profile, prior):
+def scan(host, profile, prior, *, nominal_beam=False):
     r = np.array([float(row["r_gal"]) for row in profile])
     np.testing.assert_allclose(r, .25 + .5*np.arange(len(r)), atol=1e-6, rtol=0)
     sigma = np.array([[float(row[k] or "nan") for k in FIELDS] for row in profile])
@@ -106,7 +106,7 @@ def scan(host, profile, prior):
     r, sigma = r[:n], sigma[:n]
     row = dict(galaxy=host["galaxy"], prior_name=prior[0], prior_arcsec=prior[1],
                n_profile=len(profile), n_contiguous=int(n), n_eligible=0, n_geometric=0,
-               n_nominal=0, n_robust=0, n_possible=0)
+               n_nominal=0, n_robust=0, n_possible=None if nominal_beam else 0)
     targets = np.flatnonzero((r > 7.) & (r <= .5*n - 2.))
     row["n_eligible"] = len(targets)
     if len(targets) < 4:
@@ -140,7 +140,8 @@ def scan(host, profile, prior):
     length = len(targets)
     # For each three gaps in units of one bin, translate the configuration across
     # the contiguous eligible annuli and count all legal two-pair assignments.
-    min_bins = max(1, int(np.ceil(6 / (.5 * size))))
+    beam_cut = 0. if nominal_beam else 6.
+    min_bins = max(1, int(np.ceil(beam_cut / (.5 * size))))
     for p in range(min_bins, length):
         for q in range(min_bins, length-p):
             for t in range(min_bins, length-p-q):
@@ -150,6 +151,8 @@ def scan(host, profile, prior):
         return row, selected
     components = np.array(components)
     inspected = 0
+    if nominal_beam:
+        pairs = [pair for pair in pairs if pair[2] <= .03]
     for (a, b, nom1, rob1), (c, d2, nom2, rob2) in combinations(pairs, 2):
         quartet = [a,b,c,d2]
         if len(set(quartet)) < 4:
@@ -157,15 +160,18 @@ def scan(host, profile, prior):
         radii = r[targets[quartet]]
         gap = min(np.diff(sorted(radii)))
         beam_limit = gap * size
-        if beam_limit < 6:
+        if beam_limit < beam_cut:
             continue
         inspected += 1
-        solution = common_weights(components, ((a,b),(c,d2)))
-        if solution is None:
-            assert max(nom1, nom2) > .03
-            continue
-        coefficients, deviation = solution
-        row["n_possible"] += 1
+        if nominal_beam:
+            coefficients, deviation = np.ones(3), max(nom1, nom2)
+        else:
+            solution = common_weights(components, ((a,b),(c,d2)))
+            if solution is None:
+                assert max(nom1, nom2) > .03
+                continue
+            coefficients, deviation = solution
+            row["n_possible"] += 1
         row["n_nominal"] += int(max(nom1,nom2) <= .03)
         robust = max(rob1, rob2) <= .03
         row["n_robust"] += int(robust)
@@ -174,11 +180,14 @@ def scan(host, profile, prior):
                              mass_box_dex=max(rob1,rob2), robust=int(robust),
                              star_scale=coefficients[0], atom_scale=coefficients[1],
                              mol_scale=coefficients[2], witness_dex=deviation))
-    assert row["n_robust"] <= row["n_nominal"] <= row["n_possible"] <= inspected == row["n_geometric"]
+    if nominal_beam:
+        assert row["n_robust"] <= row["n_nominal"] == inspected <= row["n_geometric"]
+    else:
+        assert row["n_robust"] <= row["n_nominal"] <= row["n_possible"] <= inspected == row["n_geometric"]
     return row, selected
 
 
-def main(inputs, output):
+def main(inputs, output, nominal_beam=False):
     check_kernel()
     synthetic = np.eye(3)[[0,1,0,1]][None,:,:]
     assert common_weights(synthetic, ((0,1),(2,3))) is not None
@@ -190,7 +199,7 @@ def main(inputs, output):
     for host, prior in zip(hosts, membership(hosts)):
         profile = [r for r in profiles if r["galaxy"] == host["galaxy"]]
         assert len(profile) == int(host["n_annuli"])
-        row, candidates = scan(host, profile, prior)
+        row, candidates = scan(host, profile, prior, nominal_beam=nominal_beam)
         counts.append(row)
         matches.extend(candidates)
     write_csv(output/"counts.csv", counts)
@@ -204,5 +213,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("inputs", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--nominal-beam", action="store_true", help="Find all nominal matches at any beam width")
     args = parser.parse_args()
-    main(args.inputs, args.output)
+    main(args.inputs, args.output, args.nominal_beam)
