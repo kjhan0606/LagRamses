@@ -1,0 +1,131 @@
+{
+  "update": 26,
+  "level": 6,
+  "cells": 64,
+  "failures": [
+    {
+      "rank": 2,
+      "cell": 1046,
+      "center": [
+        0.5078125,
+        0.5078125,
+        0.5078125
+      ],
+      "internal_energy": -2.6430113592504356e-08,
+      "coarse_faces": [
+        "x-",
+        "y-",
+        "z-"
+      ],
+      "mpi_faces": [
+        "x-"
+      ]
+    },
+    {
+      "rank": 2,
+      "cell": 1306,
+      "center": [
+        0.5078125,
+        0.5078125,
+        0.5546875
+      ],
+      "internal_energy": -2.6593993848657987e-08,
+      "coarse_faces": [
+        "x-",
+        "y-",
+        "z+"
+      ],
+      "mpi_faces": [
+        "x-"
+      ]
+    },
+    {
+      "rank": 2,
+      "cell": 1241,
+      "center": [
+        0.5546875,
+        0.5546875,
+        0.5078125
+      ],
+      "internal_energy": -2.3599264251106256e-08,
+      "coarse_faces": [
+        "x+",
+        "y+",
+        "z-"
+      ],
+      "mpi_faces": []
+    },
+    {
+      "rank": 2,
+      "cell": 1501,
+      "center": [
+        0.5546875,
+        0.5546875,
+        0.5546875
+      ],
+      "internal_energy": -2.204787107962583e-08,
+      "coarse_faces": [
+        "x+",
+        "y+",
+        "z+"
+      ],
+      "mpi_faces": []
+    }
+  ],
+  "counts": [
+    {
+      "coarse_faces": 0,
+      "mpi_faces": 0,
+      "negative": false,
+      "cells": 8
+    },
+    {
+      "coarse_faces": 1,
+      "mpi_faces": 0,
+      "negative": false,
+      "cells": 20
+    },
+    {
+      "coarse_faces": 1,
+      "mpi_faces": 1,
+      "negative": false,
+      "cells": 4
+    },
+    {
+      "coarse_faces": 2,
+      "mpi_faces": 0,
+      "negative": false,
+      "cells": 16
+    },
+    {
+      "coarse_faces": 2,
+      "mpi_faces": 1,
+      "negative": false,
+      "cells": 8
+    },
+    {
+      "coarse_faces": 3,
+      "mpi_faces": 0,
+      "negative": false,
+      "cells": 2
+    },
+    {
+      "coarse_faces": 3,
+      "mpi_faces": 0,
+      "negative": true,
+      "cells": 2
+    },
+    {
+      "coarse_faces": 3,
+      "mpi_faces": 1,
+      "negative": false,
+      "cells": 2
+    },
+    {
+      "coarse_faces": 3,
+      "mpi_faces": 1,
+      "negative": true,
+      "cells": 2
+    }
+  ]
+}
