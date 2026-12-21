@@ -1,0 +1,1 @@
+Transfer the azimuthally averaged dark field to the other stellar tracers in fixed FIRE-2 fields. No observed velocities, new simulations, snapshots or backups. 1 GiB disk budget.

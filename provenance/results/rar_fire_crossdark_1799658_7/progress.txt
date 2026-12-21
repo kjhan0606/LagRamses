@@ -1,0 +1,14 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+potential checked 256
+potential checked 384
+potential checked 512
+moments m11b
+moments m11c
+moments m11d
+moments m11e
+moments m11h
+moments m11i
+moments m11q
+moments m11v
+CROSS_DARK_VERIFIED
