@@ -1,0 +1,30 @@
+{
+  "control": {
+    "l": {
+      "scale_factor": 0.011699877790578917,
+      "physical_box_kpc": 1733.721805286395,
+      "link_proper_kpc": 1.0,
+      "min_stars": 1,
+      "particle_records": 49970817,
+      "positive_mass_stars": 0,
+      "zero_mass_stars": 0,
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_l_1793479/output_00002/data_00002.h5",
+      "total_stellar_msun": 0.0,
+      "isolated_stars": 0,
+      "groups": []
+    },
+    "q": {
+      "scale_factor": 0.011699877790578905,
+      "physical_box_kpc": 1733.721805286395,
+      "link_proper_kpc": 1.0,
+      "min_stars": 1,
+      "particle_records": 0,
+      "positive_mass_stars": 0,
+      "zero_mass_stars": 0,
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_q_1793478/output_00002/data_00002.h5",
+      "total_stellar_msun": 0.0,
+      "isolated_stars": 0,
+      "groups": []
+    }
+  }
+}

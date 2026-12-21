@@ -1,0 +1,7 @@
+# Stellar associations in the G434 and G451 zooms
+
+Grammar job 1805153 tested the catalogue on existing matched 100 comoving Mpc/h control snapshots at redshift 84.47. The catalogue counted no stellar particles in either model, agreeing with the independent mass inventory. The ΛCDM file had 49,970,817 particle records. The QUMOND file had none.
+
+Jobs 1805155 (G434) and 1805156 (G451) use the same script for the 25 comoving Mpc/h zooms. Each reads two previously scheduled outputs in each model, the step-621 matched pair and the redshift-39 pair. The jobs depend on successful mass inventories 1804929 and 1804899, respectively. The controller copies of the two scripts matched the verified control script. Each job requests one CPU, 4 GiB and 30 minutes, and writes a catalogue with no new simulation dump.
+
+The catalogue uses spatial friends-of-friends with a fixed linking length of 1 proper kpc in both models. The count and current stellar mass summed over all components, including isolated stars, are checked against the independent whole-box inventory. For groups of at least two positive-mass stars, the output records stellar mass and, where a periodic centre is defined, half-mass radius and kinematics. The linking length is a diagnostic choice. The search covers the box and does not establish membership of the selected target, gravitational binding, a resolved disc, or a correspondence across runs. Empty catalogues are valid measurements. Target outputs are pending.
