@@ -1,0 +1,24 @@
+{
+  "sample": "control",
+  "cells": 33,
+  "parent_cell_cmpc_h": 0.390625,
+  "aexp": 0.010075961922927113,
+  "redshift": 98.24610748325411,
+  "models": {
+    "l": {
+      "initial_density_over_mean": 1.0209318195376047,
+      "final_density_over_mean": 1.0211760144684918,
+      "fractional_gas_mass_change": 0.00023918828487290433,
+      "rms_parent_density_change": 0.00046767420521025917,
+      "final_mass_from_initial_refined_mask": 1.0
+    },
+    "q": {
+      "initial_density_over_mean": 1.0005258526513703,
+      "final_density_over_mean": 1.0005299982431577,
+      "fractional_gas_mass_change": 4.143412962731574e-06,
+      "rms_parent_density_change": 4.1503452230926994e-06,
+      "final_mass_from_initial_refined_mask": 1.0
+    }
+  },
+  "scope": "Fixed Eulerian cells. The initial tracer covers the padded refined region."
+}

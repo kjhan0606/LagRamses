@@ -1,0 +1,5 @@
+# Gas growth in the 33-cell control region
+
+The two archived q_PP zoom checkpoints reach the same scale factor, 0.0100759619229271. The 33 fixed parent cells surround the previously selected q_PP position. Each parent spans 0.390625 comoving Mpc/h. Job 1802154 integrated the gas density in all the initial refined children of each parent and summed the actual AMR leaf masses in the same space at the target epoch. The leaves cover each parent volume exactly. All gas in this aperture carries the padded refinement tracer at the target epoch.
+
+From redshift 99 to 98.2461 the gas mass in the fixed aperture grows by 0.02392 per cent in LCDM and 0.0004143 per cent in QUMOND. The two initial fields and cosmological backgrounds differ. These measurements describe mass transport through an Eulerian aperture in a high-redshift test volume. They do not measure the growth of a bound galaxy and do not isolate a force law. The G451 branch uses 2,015 traced parent cells in the smaller box and waits for the paired checkpoints.
