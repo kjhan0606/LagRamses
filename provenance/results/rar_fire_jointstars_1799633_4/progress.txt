@@ -1,0 +1,7 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+Cartesian orbit verified
+256 fields checked
+384 fields checked
+512 fields checked
+JOINT_STELLAR_VERIFIED
