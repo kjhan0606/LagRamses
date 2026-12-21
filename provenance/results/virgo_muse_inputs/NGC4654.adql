@@ -1,0 +1,1 @@
+SELECT dp_id,obs_collection,instrument_name,em_min,em_max,s_region FROM ivoa.ObsCore WHERE instrument_name='MUSE' AND dataproduct_type='cube' AND em_min < 6.56e-7 AND em_max > 6.64e-7 AND INTERSECTS(s_region,CIRCLE('ICRS',190.98750000,13.12583333,0.05))=1
