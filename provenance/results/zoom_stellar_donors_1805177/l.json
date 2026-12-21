@@ -1,0 +1,9 @@
+{
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/peak_l_p3r_AddKbgNh/continuous/output_00002/data_00002.h5",
+  "positive_mass_stars": 126,
+  "matched": 126,
+  "birth_mask": "slot=18 min_level= 4 cut= 0.500000000000000",
+  "birth_levels": [
+    4
+  ]
+}

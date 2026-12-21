@@ -1,0 +1,9 @@
+{
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/peak_birth_release_1791360/early/output_00001/data_00001.h5",
+  "positive_mass_stars": 69,
+  "matched": 69,
+  "birth_mask": "slot=19 min_level= 7 cut= 0.500000000000000",
+  "birth_levels": [
+    7
+  ]
+}
