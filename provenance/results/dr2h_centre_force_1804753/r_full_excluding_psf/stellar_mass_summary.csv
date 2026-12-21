@@ -1,0 +1,5 @@
+name,prior,template_lines,measured_annuli,enclosed_stellar_mass_per_DA_Mpc2
+WALLABY J125956-192430,constant_sfr_broad,1,9,495641.5217931777
+WALLABY J125956-192430,broad_formed_mass,1,9,125580.14431841242
+WALLABY J125956-192430,constant_sfr_broad,0,9,508376.39478166646
+WALLABY J125956-192430,broad_formed_mass,0,9,141379.5321661173

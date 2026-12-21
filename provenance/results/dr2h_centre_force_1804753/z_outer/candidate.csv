@@ -1,0 +1,2 @@
+name,team_release,ra,dec,redshift,inclination_r_deg,qflag,beam_major_arcsec,diameter_min_beams,diameter_max_beams,supported_radius_arcsec,full_stellar_annuli,review,hold
+WALLABY J125956-192430,NGC 5044 High-Res TR1,194.983786,-19.407575,0.002757325640663666,65.25020282180317,0.0,12.015992636496001,10.736082975648571,13.448475261507985,64.50234699010166,5,,0

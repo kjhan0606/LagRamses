@@ -1,0 +1,2 @@
+name,variant,geometry,inclination_deg,gas_axis_ratio,flux_scale,curvature_strength,selected_pixels,beam_count_approx,weighted_rms_sigma,peak_faceon_sigma,observed_radius_max_arcsec,diameter_arcsec,diameter_beams,coverage_at_crossing,count_crossings,supported_crossing
+WALLABY J125956-192430,nominal,r_outer,65.25020282180317,0.41865652279128246,1.0,1.0,4246,104.09255480026751,1.248074920411584,3.151172023492917,185.773386964157,156.6064969049634,13.033171843773001,0.8290871673312975,2,1
