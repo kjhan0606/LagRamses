@@ -31,3 +31,32 @@ least-squares slope with a fitted intercept, and the centred rms
 of each quantity. Examine the old edge and central region separately.
 The trace measures local compression. It does not determine the
 tidal shear or assign a causal fraction of the full vector force.
+
+## Density changes and acceleration convergence at z = 99
+
+[Grammar 1801169](results/peak_source_compression_1801169/summary.json)
+reproduced both parent analyses and checked 12,608,216 additional fine
+particle candidates in a guarded rectangle. In the seven central
+parent cells, no newly included raw L14 particle contributed to the
+sampled mass. The signed change in CDM density correlates with the
+change in gravitational compression at r = 0.9889 over 3,584 octets.
+Gas alone gives r = 0.1831. Adding gas and CDM gives r = 0.9942,
+with a slope of 1.087 in density-contrast units. The centred rms
+changes are 0.00589 for CDM, 0.000688 for gas and 0.00655 for the
+measured compression. These are spatial descriptors of one realization.
+
+The raw-source comparison breaks down at the old edge. Extra fine
+particles in the expanded geometry contribute to 1,286 of 2,349
+edge octets. The correlation of total raw density with compression
+in this band is 0.166 for the sphere and 0.997 for the ellipsoid;
+their signed changes have r = −0.012. The old reconstruction omits
+buffer and coarse particles that can contribute at this boundary.
+It cannot diagnose the native Poisson residual there.
+
+A high central correlation characterizes the trace of the local
+force gradient. To relate that result to the quoted 5.53% change
+in the eight relative acceleration vectors, project those vectors
+onto isotropic expansion or compression, symmetric traceless shear
+and the antisymmetric part of the linear gradient. Keep the
+remaining dependence on position in a fourth term. [The projection](tools/peak_zoom_shear.py)
+checks the sum of squared amplitudes for every octet.

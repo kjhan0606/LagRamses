@@ -1,0 +1,344 @@
+{
+  "coefficient_ms2_per_contrast": 6.307151284254671e-12,
+  "omega_b_fraction": 0.15651333072082074,
+  "expanded_search": {
+    "guard": [
+      13,
+      15,
+      11
+    ],
+    "candidates": 12608216
+  },
+  "regions": {
+    "all": {
+      "octets": 17568,
+      "added_cdm_octets": 1478,
+      "added_mean": 0.05244493471071543,
+      "sphere": {
+        "mean_source": -0.017514451580445144,
+        "mean_compression": 0.03511434905369641,
+        "rms_source": 0.2270804580128936,
+        "rms_compression": 0.11769908731323547,
+        "correlation": 0.4871375843514147,
+        "fitted_slope": 0.25249045900233413
+      },
+      "ellipsoid": {
+        "mean_source": 0.03493672414201726,
+        "mean_compression": 0.03493282426005638,
+        "rms_source": 0.10961300223909555,
+        "rms_compression": 0.11394435929571577,
+        "correlation": 0.9976245178596145,
+        "fitted_slope": 1.0370456440674631
+      },
+      "change": {
+        "common_cdm": {
+          "mean_source": -1.222874613576539e-05,
+          "mean_compression": -0.00018152479364002812,
+          "rms_source": 0.00585370105157708,
+          "rms_compression": 0.031290873015221536,
+          "correlation": 0.2013149215917723,
+          "fitted_slope": 1.0761259572523423
+        },
+        "all_raw_cdm": {
+          "mean_source": 0.052432705964579655,
+          "mean_compression": -0.00018152479364002812,
+          "rms_source": 0.19511616236732243,
+          "rms_compression": 0.031290873015221536,
+          "correlation": -0.0137298195321076,
+          "fitted_slope": -0.00220185777686779
+        },
+        "gas": {
+          "mean_source": 1.8469757882748498e-05,
+          "mean_compression": -0.00018152479364002812,
+          "rms_source": 0.0006920570262723593,
+          "rms_compression": 0.031290873015221536,
+          "correlation": 0.047622910523582765,
+          "fitted_slope": 2.1532364953148115
+        },
+        "total_raw": {
+          "mean_source": 0.0524511757224624,
+          "mean_compression": -0.00018152479364002812,
+          "rms_source": 0.19511340692975093,
+          "rms_compression": 0.031290873015221536,
+          "correlation": -0.01356109746068866,
+          "fitted_slope": -0.002174830449976366
+        }
+      }
+    },
+    "edge": {
+      "octets": 2349,
+      "added_cdm_octets": 1286,
+      "added_mean": 0.3598861036662818,
+      "sphere": {
+        "mean_source": -0.34441577134983953,
+        "mean_compression": 0.016911179961129768,
+        "rms_source": 0.40311461933774534,
+        "rms_compression": 0.1371903624705118,
+        "correlation": 0.16598784983549641,
+        "fitted_slope": 0.05648997131893501
+      },
+      "ellipsoid": {
+        "mean_source": 0.015385949509123678,
+        "mean_compression": 0.015606514773330367,
+        "rms_source": 0.1060471459234063,
+        "rms_compression": 0.11044781014032273,
+        "correlation": 0.9974759929175196,
+        "fitted_slope": 1.0388684968933994
+      },
+      "change": {
+        "common_cdm": {
+          "mean_source": -8.398822575228466e-05,
+          "mean_compression": -0.0013046651877994006,
+          "rms_source": 0.005117217549133509,
+          "rms_compression": 0.08374897843885783,
+          "correlation": 0.05141273307157465,
+          "fitted_slope": 0.8414267777658089
+        },
+        "all_raw_cdm": {
+          "mean_source": 0.3598021154405295,
+          "mean_compression": -0.0013046651877994006,
+          "rms_source": 0.393389993728628,
+          "rms_compression": 0.08374897843885783,
+          "correlation": -0.011674117107925172,
+          "fitted_slope": -0.002485308212081189
+        },
+        "gas": {
+          "mean_source": -3.9458156627811e-07,
+          "mean_compression": -0.0013046651877994006,
+          "rms_source": 0.000696160242137138,
+          "rms_compression": 0.08374897843885783,
+          "correlation": 0.038723175137656024,
+          "fitted_slope": 4.658448103459519
+        },
+        "total_raw": {
+          "mean_source": 0.35980172085896317,
+          "mean_compression": -0.0013046651877994006,
+          "rms_source": 0.3933959914279386,
+          "rms_compression": 0.08374897843885783,
+          "correlation": -0.011605413935007277,
+          "fitted_slope": -0.0024706442937789384
+        }
+      }
+    },
+    "near": {
+      "octets": 5940,
+      "added_cdm_octets": 192,
+      "added_mean": 0.012791271967298417,
+      "sphere": {
+        "mean_source": 0.014637531279324009,
+        "mean_compression": 0.027602171784838623,
+        "rms_source": 0.14156819793698946,
+        "rms_compression": 0.11315649825717393,
+        "correlation": 0.7663448744475251,
+        "fitted_slope": 0.6125450751899261
+      },
+      "ellipsoid": {
+        "mean_source": 0.027422509507864002,
+        "mean_compression": 0.027526289803813307,
+        "rms_source": 0.10864227617123451,
+        "rms_compression": 0.11299467561189667,
+        "correlation": 0.9976572147997393,
+        "fitted_slope": 1.037625106275274
+      },
+      "change": {
+        "common_cdm": {
+          "mean_source": -1.0049423027125463e-05,
+          "mean_compression": -7.588198102532066e-05,
+          "rms_source": 0.005942247078418567,
+          "rms_compression": 0.007201868446107844,
+          "correlation": 0.9039340002481111,
+          "fitted_slope": 1.0955474701471763
+        },
+        "all_raw_cdm": {
+          "mean_source": 0.01278122254427129,
+          "mean_compression": -7.588198102532066e-05,
+          "rms_source": 0.09007953785884289,
+          "rms_compression": 0.007201868446107844,
+          "correlation": 0.0015555224009289174,
+          "fitted_slope": 0.00012436417817794285
+        },
+        "gas": {
+          "mean_source": 3.7556842686988234e-06,
+          "mean_compression": -7.588198102532066e-05,
+          "rms_source": 0.0007039393026366208,
+          "rms_compression": 0.007201868446107844,
+          "correlation": 0.16128787899910457,
+          "fitted_slope": 1.6501054595937588
+        },
+        "total_raw": {
+          "mean_source": 0.01278497822853999,
+          "mean_compression": -7.588198102532066e-05,
+          "rms_source": 0.09007317174974022,
+          "rms_compression": 0.007201868446107844,
+          "correlation": 0.002816128389215479,
+          "fitted_slope": 0.00022516567133695902
+        }
+      }
+    },
+    "middle": {
+      "octets": 5364,
+      "added_cdm_octets": 0,
+      "added_mean": 0.0,
+      "sphere": {
+        "mean_source": 0.03842463448574864,
+        "mean_compression": 0.03816133487409253,
+        "rms_source": 0.11069134729614145,
+        "rms_compression": 0.11493099645894003,
+        "correlation": 0.9976528459690106,
+        "fitted_slope": 1.0358644872263898
+      },
+      "ellipsoid": {
+        "mean_source": 0.03856876148353416,
+        "mean_compression": 0.038307756479352716,
+        "rms_source": 0.11096075953003415,
+        "rms_compression": 0.11522317525690731,
+        "correlation": 0.997653214232026,
+        "fitted_slope": 1.0359767870727215
+      },
+      "change": {
+        "common_cdm": {
+          "mean_source": 0.00010065575406457196,
+          "mean_compression": 0.00014642160526018774,
+          "rms_source": 0.006039276582160478,
+          "rms_compression": 0.006771446932536568,
+          "correlation": 0.9895248866781036,
+          "fitted_slope": 1.1094897157646009
+        },
+        "all_raw_cdm": {
+          "mean_source": 0.00010065575406457304,
+          "mean_compression": 0.00014642160526018774,
+          "rms_source": 0.006039276582160481,
+          "rms_compression": 0.006771446932536568,
+          "correlation": 0.9895248866781036,
+          "fitted_slope": 1.1094897157646004
+        },
+        "gas": {
+          "mean_source": 4.347124372094934e-05,
+          "mean_compression": 0.00014642160526018774,
+          "rms_source": 0.0006818316869530448,
+          "rms_compression": 0.006771446932536568,
+          "correlation": 0.19540098457139857,
+          "fitted_slope": 1.940577745078812
+        },
+        "total_raw": {
+          "mean_source": 0.0001441269977855224,
+          "mean_compression": 0.00014642160526018774,
+          "rms_source": 0.006144595419332231,
+          "rms_compression": 0.006771446932536568,
+          "correlation": 0.9942469180805079,
+          "fitted_slope": 1.0956767344581084
+        }
+      }
+    },
+    "interior": {
+      "octets": 3915,
+      "added_cdm_octets": 0,
+      "added_mean": 0.0,
+      "sphere": {
+        "mean_source": 0.053201043768779696,
+        "mean_compression": 0.05325931590806411,
+        "rms_source": 0.10826645998868106,
+        "rms_compression": 0.11277936268506812,
+        "correlation": 0.997557682367963,
+        "fitted_slope": 1.0391391726561896
+      },
+      "ellipsoid": {
+        "mean_source": 0.053091757664275444,
+        "mean_compression": 0.05314206544271227,
+        "rms_source": 0.10829531289785167,
+        "rms_compression": 0.11280525327263641,
+        "correlation": 0.9975541482307204,
+        "fitted_slope": 1.0390971255651436
+      },
+      "change": {
+        "common_cdm": {
+          "mean_source": -0.00012714435806953988,
+          "mean_compression": -0.0001172504653518422,
+          "rms_source": 0.005871231009096319,
+          "rms_compression": 0.006548031380392314,
+          "correlation": 0.9889333708538974,
+          "fitted_slope": 1.102931691060333
+        },
+        "all_raw_cdm": {
+          "mean_source": -0.0001271443580695422,
+          "mean_compression": -0.0001172504653518422,
+          "rms_source": 0.005871231009096319,
+          "rms_compression": 0.006548031380392314,
+          "correlation": 0.9889333708538974,
+          "fitted_slope": 1.1029316910603333
+        },
+        "gas": {
+          "mean_source": 1.7858253565279593e-05,
+          "mean_compression": -0.0001172504653518422,
+          "rms_source": 0.0006842565641690714,
+          "rms_compression": 0.006548031380392314,
+          "correlation": 0.17294338256356262,
+          "fitted_slope": 1.6549913517199217
+        },
+        "total_raw": {
+          "mean_source": -0.00010928610450426262,
+          "mean_compression": -0.0001172504653518422,
+          "rms_source": 0.005958529101254,
+          "rms_compression": 0.006548031380392314,
+          "correlation": 0.9943047716909558,
+          "fitted_slope": 1.092675513716293
+        }
+      }
+    },
+    "central": {
+      "octets": 3584,
+      "added_cdm_octets": 0,
+      "added_mean": 0.0,
+      "sphere": {
+        "mean_source": 0.05638405490553717,
+        "mean_compression": 0.0564246499017698,
+        "rms_source": 0.10824807908150565,
+        "rms_compression": 0.1128194195213057,
+        "correlation": 0.9975588503705162,
+        "fitted_slope": 1.0396859823480324
+      },
+      "ellipsoid": {
+        "mean_source": 0.056253880215135506,
+        "mean_compression": 0.05628148430259133,
+        "rms_source": 0.10845131813462054,
+        "rms_compression": 0.11304664080730739,
+        "correlation": 0.9975627889747057,
+        "fitted_slope": 1.039831734898571
+      },
+      "change": {
+        "common_cdm": {
+          "mean_source": -0.0001619257337681893,
+          "mean_compression": -0.0001431655991784662,
+          "rms_source": 0.005890765060789423,
+          "rms_compression": 0.006545356104202065,
+          "correlation": 0.9888907932680153,
+          "fitted_slope": 1.0987778876448053
+        },
+        "all_raw_cdm": {
+          "mean_source": -0.00016192573376819092,
+          "mean_compression": -0.0001431655991784662,
+          "rms_source": 0.005890765060789421,
+          "rms_compression": 0.006545356104202065,
+          "correlation": 0.9888907932680151,
+          "fitted_slope": 1.0987778876448053
+        },
+        "gas": {
+          "mean_source": 3.1751043366519985e-05,
+          "mean_compression": -0.0001431655991784662,
+          "rms_source": 0.0006878530262703559,
+          "rms_compression": 0.006545356104202065,
+          "correlation": 0.1830636282682939,
+          "fitted_slope": 1.7419660755731037
+        },
+        "total_raw": {
+          "mean_source": -0.00013017469040167088,
+          "mean_compression": -0.0001431655991784662,
+          "rms_source": 0.005985739575994888,
+          "rms_compression": 0.006545356104202065,
+          "correlation": 0.9942370744779323,
+          "fitted_slope": 1.0871899156047906
+        }
+      }
+    }
+  }
+}
