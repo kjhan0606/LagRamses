@@ -1,0 +1,13 @@
+m12f part 0
+m12f part 1
+m12f part 2
+m12f part 3
+m12f azimuth 0
+m12f azimuth 45
+m12f azimuth 90
+m12f azimuth 135
+m12f azimuth 180
+m12f azimuth 225
+m12f azimuth 270
+m12f azimuth 315
+MW_SKY_VERIFIED

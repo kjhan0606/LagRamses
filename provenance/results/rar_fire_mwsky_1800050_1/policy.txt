@@ -1,0 +1,1 @@
+Public FIRE-2 snapshot 600 in-memory projected gas and circular velocity injections. No new snapshots, observed velocities or backups. 1 GiB disk budget per host.
