@@ -1,0 +1,76 @@
+{
+  "compact": {
+    "q": {
+      "a": 0.01000222816632185,
+      "integrated_a": 0.010002220566230617,
+      "dt": 0.01,
+      "integrated_seconds": 457346177298.6953,
+      "logged_seconds": null,
+      "starting_T_over_mu": 133.178695024561,
+      "energy_change_per_gram": 1320091.5653107134,
+      "mean_delta_T_over_mu": 0.010581487536593628,
+      "rate_erg_g_s": 2.886416528302049e-06,
+      "relative_mismatch_to_committed": null,
+      "inventory_pass_1e_minus_4": null,
+      "inventory_erg_g": 1320091.5653107134,
+      "source": "global_inventory",
+      "committed_vs_rhs": null,
+      "cancellation_ratio": 1.0
+    },
+    "l": {
+      "a": 0.01000222816632185,
+      "integrated_a": 0.010002220566240562,
+      "dt": 0.003956210437667806,
+      "integrated_seconds": 180935772025.875,
+      "logged_seconds": 180935911758.7983,
+      "starting_T_over_mu": 132.699283580732,
+      "energy_change_per_gram": 1324899.0731162052,
+      "mean_delta_T_over_mu": 0.010620023184621886,
+      "rate_erg_g_s": 7.322482769889947e-06,
+      "relative_mismatch_to_committed": -0.0001921009384084904,
+      "inventory_pass_1e_minus_4": false,
+      "inventory_erg_g": 1324644.558760963,
+      "source": "cell_increments",
+      "committed_vs_rhs": -9.7577501634305e-13,
+      "cancellation_ratio": 1.0
+    },
+    "proper_ratio": 2.527671406145667
+  },
+  "wide": {
+    "q": {
+      "a": 0.01000222816632185,
+      "integrated_a": 0.010002220566230617,
+      "dt": 0.01,
+      "integrated_seconds": 457346177298.6953,
+      "logged_seconds": null,
+      "starting_T_over_mu": 133.178695024561,
+      "energy_change_per_gram": 1320091.5628103751,
+      "mean_delta_T_over_mu": 0.010581487516551611,
+      "rate_erg_g_s": 2.8864165228349903e-06,
+      "relative_mismatch_to_committed": null,
+      "inventory_pass_1e_minus_4": null,
+      "inventory_erg_g": 1320091.5628103751,
+      "source": "global_inventory",
+      "committed_vs_rhs": null,
+      "cancellation_ratio": 1.0
+    },
+    "l": {
+      "a": 0.01000222816632185,
+      "integrated_a": 0.010002220566240562,
+      "dt": 0.003956210437667806,
+      "integrated_seconds": 180935772025.875,
+      "logged_seconds": 180935911758.7983,
+      "starting_T_over_mu": 132.699283580732,
+      "energy_change_per_gram": 1324898.8393198752,
+      "mean_delta_T_over_mu": 0.010620021310575408,
+      "rate_erg_g_s": 7.322481477738996e-06,
+      "relative_mismatch_to_committed": -0.0019652386781313647,
+      "inventory_pass_1e_minus_4": false,
+      "inventory_erg_g": 1322295.0968762327,
+      "source": "cell_increments",
+      "committed_vs_rhs": -1.251998504869789e-12,
+      "cancellation_ratio": 1.0
+    },
+    "proper_ratio": 2.527671406145667
+  }
+}

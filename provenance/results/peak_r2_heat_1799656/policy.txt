@@ -1,0 +1,1 @@
+Two pairs of existing cooling logs. No evolution, snapshots or backups. 512 MiB allowance.
