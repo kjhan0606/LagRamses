@@ -62,13 +62,14 @@ done
 "$py" -sB zoom_paired_ages.py --q q/control_info.txt "$control/q.json" --l l/control_info.txt "$control/l.json" >control_ages.json
 "$py" -sB - <<'PY' >planned_ages.json
 from zoom_paired_ages import elapsed_myr,read_info
+from pathlib import Path
 import json
 x=json.load(open('/gpfs/kjhan/RAR_QUMOND/analysis/zoom_extend_control_1804754/result.json'))
 out={}
 for n,a in x['cap_saturated_scale_factors'].items():
     out[n]={}
     for m in 'lq':
-        h=read_info(m+'/control_info.txt')
+        h=read_info(Path(m)/'control_info.txt')
         out[n][m]=elapsed_myr(a,h['H0'],h['omega_m'],h['omega_l'],h['omega_k'])
 print(json.dumps(out,indent=2))
 PY
