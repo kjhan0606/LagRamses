@@ -25,6 +25,9 @@ module amr_commons
   logical::sidm_inelastic=.false.
   logical::sidm_probability_guard=.false.,sidm_cell_subcycle=.false.
   real(dp)::sidm_courant=0.8d0
+  ! [MACRO] Eq. (5) closure switches
+  logical::sidm_macro_eff=.false.
+  integer::sidm_macro_nmin=32
   character(16)::sidm_type='power_law',sidm_a_type='none',sidm_angular='isotropic'
 contains
   integer function ICELL_OF(grid,subcell)
@@ -116,6 +119,10 @@ program homogeneous_relaxation
     call get_command_argument(16,arg); read(arg,*)mode_m
     call get_command_argument(17,arg); read(arg,*)nout
     if(command_argument_count()>=18)call get_command_argument(18,sidm_type)
+    if(command_argument_count()>=19)then  ! [MACRO] macro flag and v0 [km/s]
+      call get_command_argument(19,arg); read(arg,*)i; sidm_macro_eff=i==1
+      call get_command_argument(20,arg); read(arg,*)sidm_v0
+    endif
   endif
   sidm_cell_subcycle=cellsub_flag==1
   if(npart<2.or.level<1.or.level>7.or.dt<=0d0.or.tend<=0d0)error stop 1
@@ -154,6 +161,8 @@ program homogeneous_relaxation
     vp(:,2:3)=0.5d0*vp(:,2:3)
   else if(trim(init_mode)=='shear')then
     vp(:,2)=vp(:,2)+amplitude*sin(twopi_k*xp(:,1))
+  else if(trim(init_mode)=='drift')then  ! [MACRO] two streams at +-amplitude/2 along x
+    vp(:,1)=vp(:,1)+amplitude*(0.5d0-dble(mod(idp,2)))
   else
     error stop 8
   endif
@@ -169,8 +178,8 @@ program homogeneous_relaxation
     rank_seeds(:,irank)=seed_bank((seed_id-1)*nranks+irank,:)
   enddo
   rank_seeds(:,1)=thread_seeds(:,0)
-  if(trim(init_mode)=='shear')then
-    write(*,'(A)') '# step time Q/Q0 E/E0 momentum_error ledger_error P_peak pair_density_peak lowN_mass_peak Q0 events pairs sin_amp/U cos_amp/U'
+  if(trim(init_mode)=='shear'.or.trim(init_mode)=='drift')then
+    write(*,'(A)') '# step time Q/Q0 E/E0 momentum_error ledger_error P_peak pair_density_peak lowN_mass_peak Q0 events pairs sin_amp/U cos_amp/U (drift: du/U, v1D)'
   else
     write(*,'(A)') '# step time Q/Q0 E/E0 momentum_error ledger_error P_peak pair_density_peak lowN_mass_peak Q0 events pairs'
   endif
@@ -228,7 +237,13 @@ contains
     enddo
     ledger_error=abs(e+energy_ledger-e0)/e0
     if(.not.all(ieee_is_finite(vp)).or.ledger_error>2d-11)error stop 4
-    if(trim(init_mode)=='shear')then
+    if(trim(init_mode)=='drift')then  ! [MACRO] stream velocity difference / U and 1D dispersion
+      sin_amp=(sum(vp(:,1),mask=mod(idp,2)==0)-sum(vp(:,1),mask=mod(idp,2)==1))/(0.5d0*npart)/amplitude
+      cos_amp=sqrt(2d0*e/3d0)
+      write(*,'(I8,9ES24.15,2I14,2ES24.15)')index,index*dt,q/q0,e/e0, &
+        maxval(abs(momentum))/sqrt(2d0*e0),ledger_error,p_peak,pair_density_peak, &
+        low_occupancy_peak,q0,total_scatter,total_pairs,sin_amp,cos_amp
+    else if(trim(init_mode)=='shear')then
       sin_amp=2d0*sum(mp*vp(:,2)*sin(twopi_k*xp(:,1)))/amplitude
       cos_amp=2d0*sum(mp*vp(:,2)*cos(twopi_k*xp(:,1)))/amplitude
       write(*,'(I8,9ES24.15,2I14,2ES24.15)')index,index*dt,q/q0,e/e0, &

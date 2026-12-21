@@ -216,3 +216,110 @@ subroutine sidm_collision_schedule_agrees(dt_min,dt_max,scale_t_min, &
        courant_max>courant_min) return
   consistent=1
 end subroutine sidm_collision_schedule_agrees
+
+! [MACRO] Velocity law of the total cross section per unit mass [cm^2/g].
+! 'yukawa' keeps the historical phenomenological law sigma0/(1+(v/v0)^2)^2.
+! 'yukawa_born' is the total of the Born Yukawa differential law
+! dsigma/dcos = (sigma0/2)/[1+(v/v0)^2 (1-cos)/2]^2, i.e. sigma0/(1+(v/v0)^2);
+! it pairs with sidm_angular='yukawa', which samples that differential law.
+subroutine sidm_velocity_cross_section(sidm_type_in,sigma0,v0,power, &
+     & v_rel_kms,sigma_over_m)
+  implicit none
+
+  character(len=*),intent(in)::sidm_type_in
+  real(kind(1.0d0)),intent(in)::sigma0,v0,power,v_rel_kms
+  real(kind(1.0d0)),intent(out)::sigma_over_m
+
+  select case(trim(sidm_type_in))
+  case('yukawa')
+     sigma_over_m = sigma0/(1.0d0 + (v_rel_kms/v0)**2)**2
+  case('yukawa_born')
+     sigma_over_m = sigma0/(1.0d0 + (v_rel_kms/v0)**2)
+  case('power_law')
+     if(v_rel_kms > 1.0d0) then
+        sigma_over_m = sigma0*(v_rel_kms/v0)**power
+     else
+        sigma_over_m = sigma0*(1.0d0/v0)**power
+     end if
+     sigma_over_m = min(sigma_over_m, 1.0d4*sigma0)
+  case default  ! 'constant'
+     sigma_over_m = sigma0
+  end select
+end subroutine sidm_velocity_cross_section
+
+! [MACRO] Momentum-transfer cross section per unit mass [cm^2/g] of the particle law.
+! constant and power_law are isotropic laws (transfer = total); yukawa_born is the
+! transfer integral of the Born law, 2 sigma0/R^4 [ln(1+R^2)-R^2/(1+R^2)], R=v/v0.
+subroutine sidm_transfer_cross_section(sidm_type_in,sigma0,v0,power, &
+     & v_rel_kms,sigma_t)
+  implicit none
+
+  character(len=*),intent(in)::sidm_type_in
+  real(kind(1.0d0)),intent(in)::sigma0,v0,power,v_rel_kms
+  real(kind(1.0d0)),intent(out)::sigma_t
+  real(kind(1.0d0))::x
+
+  select case(trim(sidm_type_in))
+  case('yukawa_born')
+     x = (v_rel_kms/v0)**2
+     if(x < 1.0d-3) then
+        sigma_t = sigma0*(1.0d0 - 4.0d0*x/3.0d0 + 1.5d0*x*x)
+     else
+        sigma_t = 2.0d0*sigma0/x**2*(log(1.0d0+x) - x/(1.0d0+x))
+     end if
+  case default
+     call sidm_velocity_cross_section(sidm_type_in,sigma0,v0,power, &
+          & v_rel_kms,sigma_t)
+  end select
+end subroutine sidm_transfer_cross_section
+
+! [MACRO] Effective macroparticle cross section, Ramos, Cohen & Lisanti Eq. (5):
+! sigma_eff(v1D) = (1/8) Int_0^inf x^5 exp(-x^2/2) sigma_T(sqrt(2) v1D x) dx,
+! x = v_rel beta^1/2, beta = 1/(2 v1D^2).  Tabulated once in log v1D [km/s].
+subroutine sidm_sigma_eff(sidm_type_in,sigma0,v0,power,v1d_kms,sigma_eff)
+  implicit none
+
+  character(len=*),intent(in)::sidm_type_in
+  real(kind(1.0d0)),intent(in)::sigma0,v0,power,v1d_kms
+  real(kind(1.0d0)),intent(out)::sigma_eff
+  integer,parameter::ntab=701,nq=1400
+  real(kind(1.0d0)),parameter::lv_min=-2.0d0,dlv=0.01d0,xmax=14.0d0
+  real(kind(1.0d0)),save::ltab(ntab),key(3)=(/-1.0d0,-1.0d0,-1.0d0/)
+  character(len=32),save::key_type=''
+  real(kind(1.0d0))::v,x,h,w,st,acc,t
+  integer::i,k
+
+  if(trim(sidm_type_in)=='constant') then
+     sigma_eff = sigma0
+     return
+  end if
+  if(trim(key_type)/=trim(sidm_type_in) .or. key(1)/=sigma0 .or. &
+       & key(2)/=v0 .or. key(3)/=power) then
+     h = xmax/dble(nq)
+     do i=1,ntab
+        v = 10.0d0**(lv_min+dlv*dble(i-1))
+        acc = 0.0d0
+        do k=0,nq
+           x = h*dble(k)
+           if(k==0 .or. k==nq) then
+              w = 1.0d0
+           else if(mod(k,2)==1) then
+              w = 4.0d0
+           else
+              w = 2.0d0
+           end if
+           call sidm_transfer_cross_section(sidm_type_in,sigma0,v0,power, &
+                & sqrt(2.0d0)*v*x,st)
+           acc = acc + w*x**5*exp(-0.5d0*x*x)*st
+        end do
+        ltab(i) = log(max(acc*h/3.0d0/8.0d0, tiny(1.0d0)))
+     end do
+     key_type = sidm_type_in
+     key = (/sigma0,v0,power/)
+  end if
+  t = (log10(max(v1d_kms,1.0d-300))-lv_min)/dlv
+  t = min(max(t,0.0d0),dble(ntab-1))
+  i = min(int(t)+1,ntab-1)
+  t = t-dble(i-1)
+  sigma_eff = exp((1.0d0-t)*ltab(i)+t*ltab(i+1))
+end subroutine sidm_sigma_eff

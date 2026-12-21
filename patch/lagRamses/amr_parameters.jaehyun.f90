@@ -410,6 +410,10 @@ module amr_parameters
   character(len=16)::sidm_mass_policy='equal_only'
   ! [SIDM] Per-cell collision subcycling that leaves the gravity step free.
   logical::sidm_cell_subcycle=.false.
+  ! [MACRO] Ramos, Cohen & Lisanti (arXiv:2512.17998) Eq. (5) closure: per-oct effective
+  ! transfer cross section with isotropic sampling, and local Knudsen-number diagnostics
+  logical::sidm_macro_eff=.false.
+  integer::sidm_macro_nmin=32          ! min DM particles per oct for the oct estimate
   logical::sidm_estimator_diagnostics=.false. ! Emit AMR estimator diagnostics
   ! Angular distribution: 'isotropic' or 'rutherford'
   character(len=16)::sidm_angular='isotropic'
