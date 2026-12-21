@@ -1,0 +1,1 @@
+Static late decomposition in the two parent boxes. No evolution, dumps or backups. 512 MiB allowance.
