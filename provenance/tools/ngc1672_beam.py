@@ -9,7 +9,7 @@ from eso_pair_sources import axes, positions, stars
 from ic1954_beam import weights
 from ic1954_blind import read
 from ngc1672_warp import I0, tilt, intrinsic_positions
-from ngc2403_external_halo import dm_v2, halo_structure, M_PER_KPC
+from ngc2403_external_halo import dm_v2, halo_parameters, halo_structure, M_PER_KPC
 
 data, catalog, light = map(Path, sys.argv[1:4])
 phot, = json.loads(light.read_text())
@@ -78,6 +78,13 @@ if "--fit" in sys.argv[4:]:
     measured = out["cases"]["positive_hi"]
     q_beam = np.array(measured["qumond_folded_kms"])
     out["profiled_positive_hi"] = {}
+    stellar_mass = phot["stellar"]["star_mass_msun"]
+    nominal_mass, nominal_radius, nominal_c = halo_parameters(stellar_mass, 0., 0.)
+    np.testing.assert_allclose(limits, [halo_parameters(stellar_mass, offset, 0.)[0]
+                                        for offset in (.15, -.15)])
+    out["photometric_halo"] = dict(stellar_mass_msun=stellar_mass, m200_msun=nominal_mass,
+                                   c200=nominal_c)
+    out["matched_source_positive_hi"] = {}
     for name, amp, bar in (("flat",0.,qroot),("warped",.6175,hroot)):
         # Each column is the folded beam response to unit circular speed at one radial knot.
         response = np.column_stack([folded((kernel @ (flux*project(pixels,amp,basis)))/norm)
@@ -91,4 +98,21 @@ if "--fit" in sys.argv[4:]:
         np.testing.assert_allclose(upper,np.max(np.abs(v-q_beam)),rtol=0,atol=1.e-9)
         out["profiled_positive_hi"][name] = dict(lower_kms=lower, upper_kms=upper,
                         m200_msun=m, c200=c, nfw_minus_qumond_kms=(v-q_beam).tolist())
+        # Both gravity models now use the same 3D source and tilted-ring projection.
+        same_q_speed = np.sqrt(bar["qumond_ms2"]*r*M_PER_KPC/1.e6)
+        same_q = response @ same_q_speed
+        explicit_q = folded((kernel @ (flux*project(pixels,amp,same_q_speed)))/norm)
+        np.testing.assert_allclose(same_q, explicit_q, atol=1.e-10, rtol=0)
+        nominal_speed = np.sqrt(bar["newton_ms2"]*r*M_PER_KPC/1.e6
+                                + dm_v2(r,nominal_mass,nominal_radius,nominal_c))
+        nominal_delta = response @ nominal_speed - same_q
+        if name == "warped":
+            lower,upper,(v,m,c) = refine(bar["newton_ms2"],1.,r,same_q,*limits,response=response)
+        residual = v-same_q
+        np.testing.assert_allclose(upper,np.max(np.abs(residual)),rtol=0,atol=1.e-9)
+        assert lower <= np.max(np.abs(nominal_delta)) + 1.e-9
+        out["matched_source_positive_hi"][name] = dict(
+            qumond_folded_kms=same_q.tolist(), nominal_nfw_minus_qumond_kms=nominal_delta.tolist(),
+            nominal_max_kms=float(np.max(np.abs(nominal_delta))), lower_kms=lower, upper_kms=upper,
+            profiled_m200_msun=m, profiled_c200=c, profiled_nfw_minus_qumond_kms=residual.tolist())
 print(json.dumps(out,indent=2,allow_nan=False))
