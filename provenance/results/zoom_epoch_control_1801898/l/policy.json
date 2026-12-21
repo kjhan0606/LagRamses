@@ -1,0 +1,12 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/zoom_epoch_control_1801898/l/effective.nml",
+  "model": "l",
+  "matched_aexp": 0.011699877790578905,
+  "scheduled_aout": 0.011699877790578905,
+  "periodic_steps": 1000000000,
+  "expected_dumps": 1,
+  "expected_backups": 0,
+  "estimated_bytes": 16803991208,
+  "reference_bytes": 16803991208,
+  "free_bytes": 66899132022784
+}

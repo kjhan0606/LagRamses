@@ -1,0 +1,7 @@
+# First matched checkpoints for the G451 evolution
+
+The G451 runs start from the two phase-matched initial fields at redshift 99 after the first hydro steps and the gas mass check succeed. Grammar job 1801899 requests one QUMOND checkpoint at coarse step 160. Job 1801900 reads the measured scale factor of that checkpoint and uses it as the only scheduled ΛCDM output. The prescribed stellar and AGN feedback, metal enrichment, and cooling and heating settings are inherited from the verified first-step inputs. Each branch writes one new snapshot. The restart from the G451 snapshots still requires verification after the files exist.
+
+Grammar control job 1801898 tested the output settings and the checkpoint analysis on the earlier 100 Mpc/h q_PP runs. The control files reached a common scale factor of 0.011699877790578905 at QUMOND step 160 and ΛCDM step 175. Both had zero stars and sinks. The analysis sums only AMR leaves and reports the maximum physical hydrogen density among cells with a passive tracer fraction above 0.5. The counts of tagged cells and the density maxima agree with the prior independent census to the tested tolerances.
+
+The two policy files use the control runs to test generation of the output schedules. The G451 batch jobs estimate storage again from their own first-step leaf and particle counts. The control epoch is not a measured G451 output epoch. The full input and code fingerprints from the control job are available in the execution manifest. The committed source revision identifies the scripts used to produce the measurements.
