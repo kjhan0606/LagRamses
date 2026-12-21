@@ -26,13 +26,18 @@ echo "$rev" >revision.txt
 cp "$0" job.sbatch
 mode=${2:-waves}
 case "$mode" in
-  waves|omitted|lattice) ;;
+  waves|omitted|lattice|pairs) ;;
   *) exit 2 ;;
 esac
 for code in zoom_spin_"$mode" zoom_inner_spin lcdm_g434_trace_density qumond_parent_spectra lcdm_g434_music_replay;do
     show tools/"$code".py >"$code".py
 done
 show results/peak_reference_ic_1781020/normalization.json >normalization.json
+if [[ $mode == pairs ]];then
+    control=results/zoom_spin_lattice_1805300
+    show "$control"/lattice.csv >lattice.csv
+    show "$control"/artifacts.sha256 | grep "  lattice.csv$" | sha256sum --strict --status -c -
+fi
 spin=results/zoom_inner_spin_1805225
 show "$spin"/inner.csv >inner.csv
 show "$spin"/artifacts.sha256 | grep '  inner.csv$' | sha256sum --strict --status -c -
