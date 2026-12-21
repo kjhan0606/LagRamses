@@ -1,0 +1,89 @@
+"""Validate the parent phases, gas fields and realized refinement of the G451 pair."""
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import re
+import struct
+import sys
+
+import numpy as np
+from audit_trace_coverage import coverage
+from lcdm_g434_enclosing import compare_noise
+from lcdm_g434_music_replay import open_field, read_plane
+from zoom_target_grids import grids
+
+
+def check(model):
+    root = Path(model)
+    log = (root/"music.conf_log.txt").read_text()
+    geo = grids(root/"music.conf_log.txt")
+    expected = json.loads(Path("regions.json").read_text())["g451"]
+    assert json.loads(json.dumps(geo))==expected
+    assert "Input transfer table covers the nonzero Fourier modes" in log
+    if model=="l":
+        archived = Path("/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_enclosing_z99_1746560")
+        phase = compare_noise(root/"wnoise_0008.bin",np.array(geo["shift"]),
+                              archived/"g434/wnoise_0008.bin",np.array([-50,119,10]))
+        Path("phase.json").write_text(json.dumps(phase,indent=2))
+        assert phase["agrees_to_roundoff"]
+    else:
+        assert not re.search(r"Storing white noise field|Generating random numbers",log)
+        for lev in range(8,13):
+            assert log.count(f"Loading white noise from file 'wnoise_{lev:04d}.bin'")==2
+        for key,v in (("pnorm",3.02318319258e-11),("vfact",241.91568174695)):
+            actual, = re.findall(rf"cosmology/{key}\s*=\s*(\S+)",log)
+            np.testing.assert_allclose(float(actual),v,rtol=1.e-9,atol=0)
+    cells = (np.floor(np.loadtxt("points.txt")*256).astype(int)+geo["shift"])%256
+    assert cells.shape==(2015,3)
+    rows = []
+    for lev,_,dims in geo["poisson"]:
+        folder=root/f"ics/level_{lev:03}"
+        names={"ic_refmap","ic_deltab","ic_pvar_00001",*("ic_velb"+c for c in "xyz")}
+        if model=="l":
+            names.update(prefix+c for prefix in ("ic_posc","ic_velc") for c in "xyz")
+        assert {p.name for p in folder.iterdir()}==names
+        with ExitStack() as stack:
+            streams={}
+            for name in sorted(names):
+                stream,h,shape=open_field(stack,folder/name)
+                assert tuple(shape)==tuple(dims)
+                if streams:
+                    assert h==header
+                header=h
+                streams[name]=stream
+            nx,ny,nz=shape
+            _,_,_,dx,*values=struct.unpack("<3i9f",header)
+            offset=np.rint(np.array(values[:3])/dx).astype(int)
+            np.testing.assert_allclose(np.array(values[:3])/dx,offset,rtol=0,atol=.001)
+            om=.315 if model=="l" else .0493017
+            np.testing.assert_allclose(values[3:],[.01,om,1-om,67.36,.0493017],rtol=1.e-6)
+            reference=None
+            if model=="q":
+                reference,lh,_=open_field(stack,Path("l")/f"ics/level_{lev:03}/ic_refmap")
+                assert header[:32]==lh[:32]
+            marked=0
+            low=np.inf
+            for _ in range(nz):
+                plane={k:read_plane(s,nx*ny,folder/k) for k,s in streams.items()}
+                mask=plane["ic_refmap"]
+                assert np.all((mask==1)|(mask==0))
+                np.testing.assert_array_equal(mask,plane["ic_pvar_00001"])
+                if reference is not None:
+                    np.testing.assert_array_equal(mask,read_plane(reference,nx*ny,"lcdm mask"))
+                low=min(low,float(plane["ic_deltab"].min()))
+                marked+=int(mask.sum(dtype=np.float64))
+            assert low > -1. and marked>0
+            row=dict(level=lev,shape=shape,marked=marked,min_delta=low)
+            if lev==12:
+                path=folder/"ic_refmap"
+                buffer=np.memmap(path,mode="r",dtype="u1")
+                mask=np.ndarray((nz,ny,nx),dtype="<f4",buffer=buffer,offset=60,strides=(4*nx*ny+8,4*nx,4))
+                counts=coverage(mask,offset,cells)
+                row["fully_refined_trace_cells"]=int((counts==4096).sum())
+                assert row["fully_refined_trace_cells"]==len(cells)
+            rows.append(row)
+    return rows
+
+
+if __name__=="__main__":
+    print(json.dumps(check(sys.argv[1]),indent=2))
