@@ -1,0 +1,11 @@
+# How much does the predicted rotation speed rise across the outer disc of DDO 47?
+
+Grammar 1804487 read static model tables. For each rotation curve we subtracted the projected circular speed at 120 arcsec from the speed at 210 arcsec (3.03 and 5.29 kpc). Each curve uses a single inclination, gas map, stellar mass and halo at both radii. The maps use two weightings of the same H I observations. No resolved gas velocities enter.
+
+At 37.4 degrees on the 62.5 pc mesh, the QUMOND speed rises by 10.42 to 13.27 km/s. The Newtonian baryons plus the photometrically assigned NFW halo give 4.94 to 5.63 km/s. These ranges span the two gas maps and V-band stellar mass-to-light ratios 0.5, 1 and 2. Even allowing the two models to use distinct sampled inputs leaves a 4.79 km/s gap between the intervals. The gap is 4.78 km/s on the 125 pc mesh. Allowing each model a separate inclination from 30, 37.4 and 55 degrees reduces the coarse-grid gap to 1.53 km/s. The two non-nominal inclinations have fine-grid coverage only at unit stellar mass-to-light ratio.
+
+The [wide halo fits](../ddo47_wide_1756630/) minimized the largest absolute speed difference across all seven rings and both gas maps at unit stellar mass-to-light ratio. For the halo with a freely fitted core radius, the range of endpoint speed increments overlaps the QUMOND range. With natural weighting the two predicted increments differ by 0.0106 km/s on the same map. This halo is a constructed example, near the upper limit of the searched mass range. The fit provides neither a population probability nor an empirical halo mass. The small difference in the endpoint increment need not hold in an individual ring.
+
+The interval gap measures separation of sampled envelopes. An overlapping interval is not proof that a sampled pair coincides exactly. The table also reports the closest discrete pair. The model speeds assume circular motion, before beam convolution, pressure support and kinematic measurement errors. These are forecasts for a feasibility candidate with prior global kinematic exposure.
+
+[Predicted ranges](ranges.csv) · [Individual curves' increments](increments.csv) · [Central halo and stellar masses](../ddo47_ml_mesh_1804462/) · [Input maps and geometry](../ddo47_inputs/)
