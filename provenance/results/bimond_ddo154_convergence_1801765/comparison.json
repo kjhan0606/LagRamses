@@ -1,0 +1,95 @@
+{
+  "comparisons": [
+    {
+      "first": [
+        20,
+        64
+      ],
+      "second": [
+        20,
+        128
+      ],
+      "twin_fraction": 0.0,
+      "min_excess_percent": 1.497915237362224,
+      "max_excess_percent": 1.955324789065216,
+      "max_change_pp": 0.22055798780888924,
+      "rings_with_excess_above_change": 13
+    },
+    {
+      "first": [
+        20,
+        64
+      ],
+      "second": [
+        20,
+        128
+      ],
+      "twin_fraction": 0.25,
+      "min_excess_percent": 1.3034682036077383,
+      "max_excess_percent": 1.6757758630654207,
+      "max_change_pp": 0.21945030708814262,
+      "rings_with_excess_above_change": 13
+    },
+    {
+      "first": [
+        20,
+        64
+      ],
+      "second": [
+        20,
+        128
+      ],
+      "twin_fraction": 1.0,
+      "min_excess_percent": -2.6645352591003757e-13,
+      "max_excess_percent": 1.7763568394002505e-13,
+      "max_change_pp": 2.886579864025407e-13,
+      "rings_with_excess_above_change": null
+    },
+    {
+      "first": [
+        20,
+        64
+      ],
+      "second": [
+        40,
+        128
+      ],
+      "twin_fraction": 0.0,
+      "min_excess_percent": 1.425825550640658,
+      "max_excess_percent": 2.4030664651521816,
+      "max_change_pp": 0.27618214023732435,
+      "rings_with_excess_above_change": 13
+    },
+    {
+      "first": [
+        20,
+        64
+      ],
+      "second": [
+        40,
+        128
+      ],
+      "twin_fraction": 0.25,
+      "min_excess_percent": 1.2343459101356924,
+      "max_excess_percent": 2.1185282816977624,
+      "max_change_pp": 0.27579533529842326,
+      "rings_with_excess_above_change": 13
+    },
+    {
+      "first": [
+        20,
+        64
+      ],
+      "second": [
+        40,
+        128
+      ],
+      "twin_fraction": 1.0,
+      "min_excess_percent": -1.4432899320127035e-13,
+      "max_excess_percent": 2.220446049250313e-14,
+      "max_change_pp": 1.1102230246251565e-13,
+      "rings_with_excess_above_change": null
+    }
+  ],
+  "interaction_max_pp_by_fraction": null
+}
