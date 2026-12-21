@@ -24,7 +24,7 @@ phase=${5:-first}
 case "$phase" in
  first) ;;
  force_ref|newton) test "$model" = q ;;
- epoch) [[ $target == g451 || $target == g470 ]] ;;
+ epoch) [[ $target == g451 || $target == g470 || $target == g434 ]] ;;
  *) exit 2 ;;
 esac
 staged=$base/initial_conditions/${target}_reader_inputs_$stage_job
