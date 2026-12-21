@@ -6,8 +6,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'patch' / 'cuRamses' / 'aux'))
+sys.path.insert(0, str(ROOT))
+import mkrun
 import ramses_nml_generator as rng
+from ramses_run_gui import ReplayUI
 
 
 class MainMergeTest(unittest.TestCase):
@@ -49,6 +51,63 @@ class MainMergeTest(unittest.TestCase):
             self.assertEqual(derived['aout'], original['aout'])
             self.assertEqual(float(derived['boxlen']), 50.0)
             self.assertEqual(float(derived['courant_factor']), 0.6)
+
+    def test_sidm_macro_text_is_opt_in_and_grouped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            common = ('--mode', 'text', '--outdir', tmp, '--ic', 'none')
+            self.run_generator(*common, '--name', 'cdm')
+            self.run_generator(*common, '--name', 'macro', '--dm', 'sidm',
+                               '--set', 'sidm_type=yukawa_born', '--set', 'sidm_v0=75.5',
+                               '--set', 'sidm_angular=isotropic', '--set', 'sidm_macro_eff=.true.',
+                               '--set', 'sidm_macro_nmin=48')
+            base, groups = rng.parse_namelist((Path(tmp) / 'cdm.nml').read_text())
+            self.assertNotIn('sidm', base)
+            self.assertNotIn('SIDM_PARAMS', groups)
+            text = (Path(tmp) / 'macro.nml').read_text()
+            self.assertEqual(text.count('&SIDM_PARAMS'), 1)
+            self.assertIn('sidm=.true.', text.split('&RUN_PARAMS\n')[1].split('\n/')[0])
+            block = text.split('&SIDM_PARAMS\n')[1].split('\n/')[0].splitlines()
+            self.assertCountEqual(block, ['sidm_cross_section=1.', "sidm_type='yukawa_born'",
+                                          'sidm_v0=75.5', "sidm_angular='isotropic'",
+                                          'sidm_macro_eff=.true.', 'sidm_macro_nmin=48'])
+
+    def test_sidm_macro_rejects_fractional_threshold_before_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(subprocess.CalledProcessError) as error:
+                self.run_generator('--mode', 'text', '--outdir', tmp, '--name', 'bad', '--ic', 'none',
+                                   '--dm', 'sidm', '--set', 'sidm_macro_eff=.true.',
+                                   '--set', 'sidm_macro_nmin=3.5')
+            self.assertIn('sidm_macro_nmin', error.exception.stderr)
+            self.assertFalse((Path(tmp) / 'bad.nml').exists())
+
+    def test_sidm_born_wizard_selects_matching_angles(self):
+        for macro, angle in ((False, 'yukawa'), (True, 'isotropic')):
+            values = {'pic': True}
+            ui = ReplayUI(['sidm', 1.0, 'yukawa_born', macro, 100.0] + ([32] if macro else []))
+            mkrun.collect_dm_sector(values, ui)
+            self.assertEqual(values['sidm_angular'], angle)
+            self.assertEqual(values.get('sidm_macro_eff', False), macro)
+            self.assertEqual('sidm_macro_nmin' in values, macro)
+            self.assertFalse([m for m in rng.validate_params(values) if m.level == 'ERROR'])
+
+    def test_sidm_explicit_values_and_fixed_profile_parameters(self):
+        text = rng.format_namelist(dict(pic=True, sidm=True, sidm_type='power_law',
+                                        sidm_power=0.0, sidm_npart_min=3, poisson=True,
+                                        gravity_type=-5, gravity_params='1, 1, 2, 3'))
+        raw, _ = rng.parse_namelist(text)
+        self.assertEqual(float(raw['sidm_power']), 0.0)
+        self.assertEqual(int(raw['sidm_npart_min']), 3)
+        self.assertEqual(int(raw['gravity_type']), -5)
+        self.assertEqual([float(x) for x in raw['gravity_params'].split(',')], [1, 1, 2, 3])
+
+    def test_sidm_rejects_incompatible_models(self):
+        for override in (dict(sidm_macro_eff=False), dict(sidm_angular='yukawa'),
+                         dict(sidm_type='yukawa'), dict(sidm_v0=0), dict(sidm_macro_nmin=1)):
+            with self.subTest(override=override):
+                values = dict(pic=True, sidm=True, sidm_type='yukawa_born', sidm_macro_eff=True)
+                values.update(override)
+                with self.assertRaisesRegex(ValueError, 'sidm_'):
+                    rng.format_namelist(values)
 
     def test_ccsn_remnant_option_uses_one_stellar_group_and_is_opt_in(self):
         with tempfile.TemporaryDirectory() as tmp:

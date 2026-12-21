@@ -528,6 +528,47 @@ the previous full-result transfer for comparison; paired rate verification
 and flux callbacks automatically use full results. Compact results do not
 change the chemical network, CVODE tolerances, or thermal formulas.
 
+### Optional SIDM and fixed galaxy density sources
+
+Enable SIDM with `pic=.true.` and `sidm=.true.` in `&RUN_PARAMS`. The
+default model uses a constant cross section and isotropic scattering.
+The following example selects a Born Yukawa cross section with a local
+effective transfer cross section per oct.
+
+```fortran
+&SIDM_PARAMS
+  sidm_type='yukawa_born'
+  sidm_v0=100.0
+  sidm_cross_section=1.0
+  sidm_angular='isotropic'
+  sidm_macro_eff=.true.
+  sidm_macro_nmin=32
+/
+```
+
+`sidm_v0` is in km/s and `sidm_cross_section` is in cm^2/g. With fewer
+than `sidm_macro_nmin` eligible particles or zero velocity dispersion, the
+effective model uses the pair transfer cross section. It requires elastic
+isotropic scattering. To sample the Born angular law for individual pairs,
+set `sidm_macro_eff=.false.` (the default) and `sidm_angular='yukawa'`.
+The older `sidm_type='yukawa'` has a different velocity dependence.
+
+For controlled 3D Poisson tests, set `gravity_type` and `gravity_params`
+in `&POISSON_PARAMS`. Coordinates and parameters use code units. The fixed
+sources are centred on the box.
+
+- `-2` uses stellar and gas discs. Entries 1-6 give the mass, radial scale
+  and vertical scale of each disc, stars first.
+- `-3` adds a truncated NFW halo. Entries 7-9 give the mass inside the
+  truncation radius, the scale radius and the truncation radius.
+  For both analytic modes, entry 10 optionally tapers the discs from
+  80 percent of that radius to zero at that radius.
+- `-5` reads `star_profile_code.dat` and `hi_profile_code.dat` from the
+  run directory. Supply each profile locally as a row count (2-4096),
+  then rows of strictly increasing nonnegative radius and nonnegative
+  surface density. Entries 1-4 give stellar and gas exponential scale
+  heights and the start and end radii of the linear gas taper.
+
 ### DMO startup and binary particle restart
 
 When hydro, star formation, and sinks are all disabled, the run skips stellar

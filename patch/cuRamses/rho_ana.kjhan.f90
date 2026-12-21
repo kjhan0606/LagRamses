@@ -29,6 +29,7 @@ subroutine rho_ana(x,d,dx,ncell)
   logical,save::profiles_loaded=.false.
   real(dp)::star_sigma,gas_sigma,gas_taper,star_average,gas_average
 
+#if NDIM==3
   if(gravity_type==-5)then
      ! Fixed tabulated surface density, normalized to code units.
      ! Parameters: star/gas exponential heights, gas taper start/end.
@@ -71,6 +72,10 @@ subroutine rho_ana(x,d,dx,ncell)
      ! Fixed, cell-centred mass model for the controlled disc force pilot.
      ! gravity_params(1:6) = Mstar,Rstar,hstar,Mgas,Rgas,hgas.
      ! gravity_params(7:9) = Mhalo,rs,rt for gravity_type=-3.
+     if(any(.not.ieee_is_finite(gravity_params)))then
+        write(*,'(A)') 'ERROR: nonfinite analytic disc parameters'
+        call clean_stop
+     end if
      if(gravity_params(1)<0d0.or.gravity_params(4)<0d0.or. &
           gravity_params(2)<=0d0.or.gravity_params(3)<=0d0.or. &
           gravity_params(5)<=0d0.or.gravity_params(6)<=0d0)then
@@ -131,6 +136,13 @@ subroutine rho_ana(x,d,dx,ncell)
      end do
      return
   end if
+
+#else
+  if(gravity_type==-2.or.gravity_type==-3.or.gravity_type==-5)then
+     write(*,'(A)') 'ERROR: fixed disc sources require NDIM=3'
+     call clean_stop
+  end if
+#endif
 
   emass=gravity_params(1) ! Softening length
   xmass=gravity_params(2) ! Point mass coordinates

@@ -264,7 +264,10 @@ PARAMS = [
     # ====== POISSON_PARAMS ======
     ParamDef('epsilon',   'real', 1e-4,    'POISSON_PARAMS', S_POISSON, 'Poisson solver tolerance',
              visible_when='poisson==True'),
-    ParamDef('gravity_type','int',0,       'POISSON_PARAMS', S_POISSON, 'Gravity type (0=self,1-3=ext)',
+    ParamDef('gravity_type','int',0,       'POISSON_PARAMS', S_POISSON, 'Gravity type (0=self, 1-3=external, -2=disc, -3=disc+halo, -5=profiles)',
+             visible_when='poisson==True'),
+    ParamDef('gravity_params','real_arr','', 'POISSON_PARAMS', S_POISSON,
+             'Gravity parameters in code units (up to ten values, see README)',
              visible_when='poisson==True'),
     ParamDef('cg_levelmin','int', 0,       'POISSON_PARAMS', S_POISSON, 'CG solver min level',
              visible_when='poisson==True'),
@@ -616,19 +619,23 @@ PARAMS = [
     # ====== SIDM_PARAMS ======
     ParamDef('sidm_cross_section','real',1.0,'SIDM_PARAMS',S_SIDM,'SIDM cross section [cm^2/g]',
              visible_when='sidm==True'),
-    ParamDef('sidm_npart_min','int',3,    'SIDM_PARAMS', S_SIDM, 'Min particles per cell for scattering',
+    ParamDef('sidm_npart_min','int',2,    'SIDM_PARAMS', S_SIDM, 'Min particles per cell for scattering',
              visible_when='sidm==True'),
-    ParamDef('sidm_type',  'int',  0,     'SIDM_PARAMS', S_SIDM, 'SIDM type (0=const,1=vel-dep,2=yukawa)',
+    ParamDef('sidm_type', 'str', 'constant', 'SIDM_PARAMS', S_SIDM, 'Cross-section model',
+             visible_when='sidm==True', choices=['constant', 'yukawa', 'yukawa_born', 'power_law']),
+    ParamDef('sidm_v0',    'real', 100.0, 'SIDM_PARAMS', S_SIDM, 'SIDM velocity scale [km/s]',
              visible_when='sidm==True'),
-    ParamDef('sidm_v0',    'real', 0.0,   'SIDM_PARAMS', S_SIDM, 'SIDM velocity scale [km/s]',
-             visible_when='sidm==True'),
-    ParamDef('sidm_power', 'real', 0.0,   'SIDM_PARAMS', S_SIDM, 'SIDM velocity power-law index',
+    ParamDef('sidm_power', 'real', -4.0,   'SIDM_PARAMS', S_SIDM, 'SIDM velocity power-law index',
              visible_when='sidm==True'),
     ParamDef('sidm_courant','real',0.1,   'SIDM_PARAMS', S_SIDM, 'SIDM timestep Courant factor',
              visible_when='sidm==True'),
-    ParamDef('sidm_angular','bool',False, 'SIDM_PARAMS', S_SIDM, 'Anisotropic scattering',
+    ParamDef('sidm_angular', 'str', 'isotropic', 'SIDM_PARAMS', S_SIDM, 'Scattering angle distribution',
+             visible_when='sidm==True', choices=['isotropic', 'rutherford', 'yukawa']),
+    ParamDef('sidm_macro_eff', 'bool', False, 'SIDM_PARAMS', S_SIDM, 'Use effective transfer cross section per oct',
              visible_when='sidm==True'),
-    ParamDef('sidm_epsilon','real',0.0,   'SIDM_PARAMS', S_SIDM, 'Anisotropy parameter',
+    ParamDef('sidm_macro_nmin', 'int', 32, 'SIDM_PARAMS', S_SIDM, 'Minimum DM particles per oct for macro estimate',
+             visible_when='sidm_macro_eff==True'),
+    ParamDef('sidm_epsilon','real',0.01,   'SIDM_PARAMS', S_SIDM, 'Anisotropy parameter',
              visible_when='sidm==True'),
     ParamDef('sidm_inelastic','bool',False,'SIDM_PARAMS',S_SIDM, 'Inelastic scattering (iSIDM)',
              visible_when='sidm==True'),
@@ -855,6 +862,47 @@ def apply_simple_physics_options(values, *, dmo=False, hydro=False,
             set_value(name, value)
 
     return result
+
+
+def check_sidm_macro_input(name, raw):
+    """Check before the general parser truncates floats or treats unknown booleans as false."""
+    if name == 'sidm_macro_nmin' and not re.fullmatch(r'[+-]?[0-9]+', raw.strip()):
+        raise ValueError('sidm_macro_nmin must be an integer')
+    if name == 'sidm_macro_eff' and raw.strip().lower() not in (
+            '.true.', 'true', '1', 't', 'yes', '.false.', 'false', '0', 'f', 'no'):
+        raise ValueError('sidm_macro_eff must be a logical value')
+
+
+def _sidm_model_error(values):
+    """Mirror the SIDM model restrictions in read_params.jaehyun.f90."""
+    if not values.get('sidm'):
+        return None
+
+    def setting(name):
+        return values.get(name, PARAM_BY_NAME[name].default)
+
+    model = setting('sidm_type')
+    angular = setting('sidm_angular')
+    for name, value in (('sidm_type', model), ('sidm_angular', angular)):
+        choices = PARAM_BY_NAME[name].choices
+        if value not in choices:
+            return '{} must be one of {}'.format(name, ', '.join(choices))
+    v0 = setting('sidm_v0')
+    if type(v0) not in (int, float) or not math.isfinite(v0):
+        return 'sidm_v0 must be a finite velocity in km/s'
+    if (model != 'constant' or angular == 'yukawa') and v0 <= 0:
+        return 'Velocity-dependent sidm_type requires sidm_v0 > 0'
+    if setting('sidm_macro_eff'):
+        nmin = setting('sidm_macro_nmin')
+        if type(nmin) is not int or nmin < 2:
+            return 'sidm_macro_eff requires integer sidm_macro_nmin >= 2'
+        if model == 'yukawa' or angular != 'isotropic':
+            return 'sidm_macro_eff requires constant, yukawa_born or power_law and sidm_angular=isotropic'
+        if values.get('sidm_inelastic') or _parse_value(str(values.get('sidm_fdiss', 0)), 'real') != 0:
+            return 'sidm_macro_eff requires elastic scattering (sidm_inelastic=False, sidm_fdiss=0)'
+    elif model == 'yukawa_born' and angular != 'yukawa':
+        return 'sidm_type=yukawa_born requires sidm_angular=yukawa without sidm_macro_eff'
+    return None
 
 
 def validate_params(values):
@@ -1330,6 +1378,9 @@ def validate_params(values):
 
     if values.get('sidm') and not values.get('pic'):
         msgs.append(ValidationMsg('ERROR', 'sidm=True requires pic=True'))
+    sidm_error = _sidm_model_error(values)
+    if sidm_error:
+        msgs.append(ValidationMsg('ERROR', sidm_error))
 
     if values.get('use_neutrino') and not values.get('use_fftw'):
         msgs.append(ValidationMsg('WARNING', 'use_neutrino=True typically requires use_fftw=True'))
@@ -1476,6 +1527,10 @@ def apply_adaptive_balance(values, ordering):
 def format_namelist(values, emit_defaults=False):
     """Generate complete Fortran namelist string from values dict."""
     values = _normalize_values(values)
+    # The text/template writer treats validation messages as advisory.
+    sidm_error = _sidm_model_error(values)
+    if sidm_error:
+        raise ValueError(sidm_error)
     # Collect parameters by group
     group_params = OrderedDict()
     for g in GROUP_ORDER:
@@ -1648,6 +1703,7 @@ def import_to_values(raw_parsed):
             # Unknown parameter - keep as string
             values[name] = raw
             continue
+        check_sidm_macro_input(name, raw)
         values[name] = _parse_value(raw, pdef.ftype)
     return values
 
@@ -1823,6 +1879,11 @@ def interactive_edit(values):
                     continue
 
             # Parse and set
+            try:
+                check_sidm_macro_input(pname, pval)
+            except ValueError as exc:
+                print('  {}'.format(exc))
+                continue
             typed_val = _parse_value(pval, pdef.ftype)
             values[pname] = typed_val
             print('  {} = {}'.format(pname, _fmt_display(typed_val, pdef.ftype)))
@@ -1949,7 +2010,11 @@ def main():
         with open(path, 'r') as f:
             text = f.read()
         raw_parsed, _ = parse_namelist(text)
-        values = import_to_values(raw_parsed)
+        try:
+            values = import_to_values(raw_parsed)
+        except ValueError as exc:
+            print('Invalid namelist: {}'.format(exc), file=sys.stderr)
+            return 1
         print('Imported {} parameters from {}'.format(len(values), path))
 
     # --- Apply preset ---
@@ -2048,7 +2113,11 @@ def main():
         print('Applied simple physics options: {}'.format(', '.join(chosen)))
 
     # --- Generate output ---
-    output = show_review(values)
+    try:
+        output = show_review(values)
+    except ValueError as exc:
+        print('Invalid namelist: {}'.format(exc), file=sys.stderr)
+        return 1
     if any(msg.level == 'ERROR' for msg in validate_params(values)):
         print('Refusing to write an invalid namelist.', file=sys.stderr)
         return 1

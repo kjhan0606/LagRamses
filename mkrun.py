@@ -277,7 +277,35 @@ def collect_dm_sector(values, ui=None):
     if choice == 'sidm':
         values['sidm'] = True
         cs = ask('sidm_cross_section [cm^2/g]', default_of('sidm_cross_section'), float)
-        record(values, extra, 'SIDM_PARAMS', [('sidm_cross_section', cs)])
+
+        def sidm_choice(name):
+            param = rng.PARAM_BY_NAME[name]
+            options = OrderedDict((key, (key,)) for key in param.choices)
+            return ask_choice('{} ({})'.format(name, param.desc), options, param.default)
+
+        model = sidm_choice('sidm_type')
+        macro = model != 'yukawa' and ask_bool(
+            'sidm_macro_eff (use effective transfer cross section per oct)?',
+            default_of('sidm_macro_eff'))
+        # The Born law uses Yukawa angles for pairs and isotropic sampling
+        # for the effective transfer cross section.
+        if macro:
+            angular = 'isotropic'
+        elif model == 'yukawa_born':
+            angular = 'yukawa'
+        else:
+            angular = sidm_choice('sidm_angular')
+        pairs = [('sidm_cross_section', cs), ('sidm_type', model), ('sidm_angular', angular)]
+        if model != 'constant' or angular == 'yukawa':
+            pairs.append(('sidm_v0', ask('sidm_v0 [km/s]', default_of('sidm_v0'), float)))
+        if model == 'power_law':
+            pairs.append(('sidm_power', ask('sidm_power', default_of('sidm_power'), float)))
+        if angular == 'rutherford':
+            pairs.append(('sidm_epsilon', ask('sidm_epsilon', default_of('sidm_epsilon'), float)))
+        if macro:
+            nmin = ask('sidm_macro_nmin (minimum DM particles per oct)', default_of('sidm_macro_nmin'), int)
+            pairs.extend([('sidm_macro_eff', True), ('sidm_macro_nmin', nmin)])
+        record(values, extra, 'SIDM_PARAMS', pairs)
     elif choice == 'fdm':
         values['use_fdm'] = True
         m = ask('m_axion [eV]', default_of('m_axion'), float)
@@ -1808,6 +1836,8 @@ def generate_run(ui=None, write_text=save_text, simple_options=None):
     nml_text = merge_into_group(nml_text, 'REFINE_PARAMS',
                                 refine_extra['REFINE_PARAMS'], values)
     for group, names in extra_dm.items():
+        if group == 'SIDM_PARAMS' and not values.get('sidm'):
+            continue  # Disabled again in the advanced editor.
         nml_text = merge_into_group(nml_text, group, names, values)
     for group, names in extra_grav.items():
         nml_text = merge_into_group(nml_text, group, names, values)
@@ -2191,7 +2221,12 @@ def _legacy_command_line(argv):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if _legacy_command_line(argv):
-        from mkrun_legacy import main as legacy_main
+        from mkrun_legacy import build_argparser, main as legacy_main
+        # Preserve the raw macro inputs for checks before legacy type conversion.
+        if any('sidm_macro_' in arg.lower() for arg in argv):
+            for item in build_argparser().parse_args(argv).set_overrides:
+                name, _, raw = item.partition('=')
+                rng.check_sidm_macro_input(name.strip().lower(), raw)
         return legacy_main(argv)
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
