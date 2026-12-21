@@ -6,6 +6,8 @@ shares neither radius. All four positions must pass the mass cuts with
 the same gas scale and stellar mass-to-light ratios. We did not read
 the SPARC columns for observed speed or speed error.
 
+A [subsequent VLA-ANGST check and sample-history audit](ngc247_four_rings_2026-12-21.md) resolves the four NGC 247 rings. All three candidates at the 6 arcsec cut contributed observed velocities to a previous project analysis.
+
 ## Cancelling the radial slope
 
 At radii (a,b) and (c,d) write D₁ and D₂ for the two outer minus inner
