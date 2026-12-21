@@ -1,0 +1,12 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g470_extend_check_1805182/q/effective.nml",
+  "model": "q",
+  "matched_aexp": null,
+  "scheduled_aout": 1.1,
+  "periodic_steps": 160,
+  "expected_dumps": 1,
+  "expected_backups": 0,
+  "estimated_bytes": 11813661996,
+  "reference_bytes": 10653572624,
+  "free_bytes": 62427500642304
+}
