@@ -78,7 +78,8 @@ def solve(n, box, planes, radii, diagnostics=None):
 
 root, inputs, parent = map(Path,sys.argv[1:4])
 geometry = sys.argv[4]
-intermediate_rings = sys.argv[-1] == "--intermediate-rings"
+beam_rings = sys.argv[-1] == "--beam-rings"
+intermediate_rings = beam_rings or sys.argv[-1] == "--intermediate-rings"
 if intermediate_rings:
     sys.argv.pop()
 frames=sys.argv[5:]==['frames']
@@ -139,7 +140,16 @@ for n,box in grids:
         if intermediate_rings:
             assert diagnostics is None and name == 'measured' and len(grids) == 1
             sampled_angles = np.array([120,136,152,168,184])
-            b,q = solve(n,box,planes,scale*sampled_angles)
+            if beam_rings:
+                dense = np.arange(80,225,2)
+                b,q = solve(n,box,planes,scale*dense)
+                write_csv(Path('dense_fields.csv'), [dict(radius_arcsec=int(a), newton_ms2=ba,
+                          qumond_ms2=qa) for a,ba,qa in zip(dense,b,q,strict=True)])
+                selected = np.searchsorted(dense,sampled_angles)
+                np.testing.assert_array_equal(dense[selected],sampled_angles)
+                b,q = b[selected],q[selected]
+            else:
+                b,q = solve(n,box,planes,scale*sampled_angles)
             write_csv(Path('ring_fields.csv'), [dict(radius_arcsec=int(a), newton_ms2=ba,
                       qumond_ms2=qa) for a,ba,qa in zip(sampled_angles,b,q,strict=True)])
             np.testing.assert_array_equal(sampled_angles[::2],angles)

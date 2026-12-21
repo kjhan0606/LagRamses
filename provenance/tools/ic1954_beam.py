@@ -21,10 +21,10 @@ def axes(pa):
     return np.array([[np.sin(a), np.cos(a)], [np.cos(a), -np.sin(a)]])
 
 
-def weights(xy, intensity, rot, beam, *, return_mask=False):
+def weights(xy, intensity, rot, beam, *, return_mask=False, targets=TARGET):
     # Gaussian in sky coordinates. Trim beyond five restoring-beam sigmas.
     transform = (np.diag(np.sqrt(8*np.log(2))/beam[:2]) @ axes(beam[2]) @ np.linalg.inv(rot))
-    offset = (xy[None]-TARGET[:, None])@transform.T
+    offset = (xy[None]-targets[:, None])@transform.T
     radius2 = (offset**2).sum(axis=-1)
     w = np.where(radius2 <= 25., np.exp(-.5*radius2), 0.)*intensity
     assert np.min(w.sum(axis=1)) > 0
