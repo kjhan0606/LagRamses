@@ -25,6 +25,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 for script in zoom_trace_growth lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density;do show "$script.py" >"$script.py";done
 output=00001
+target=${kind%_resume}
 case $kind in
 control)
     l=peak_qpp_p3_epoch_l_1793175; q=peak_qpp_p3_epoch_q_1793174
@@ -43,16 +44,32 @@ control_z84|control_z71)
      sha256sum --strict --status -c artifacts.sha256 selection.sha256)
     cp "$ref/cells.csv" earlier.csv
     cp "$ref/growth.json" earlier.json ;;
-g451|g470)
-    if [[ $kind == g451 ]]; then
+g451|g470|g451_resume|g470_resume)
+    if [[ $target == g451 ]]; then
         seed_id=1801685; q_id=1801899; l_id=1801900
     else
         seed_id=1801818; q_id=1802164; l_id=1802165
     fi
-    l=${kind}_epoch_l_$l_id; q=${kind}_epoch_q_$q_id
-    marker=${kind^^}_EPOCH_VERIFIED; hashes=checkpoint.sha256; finest=12
-    seed=$base/initial_conditions/${kind}_seed_pair_$seed_id
-    (cd "$seed"; grep -Fxq "${kind^^}_SHARED_NOISE_Z99_PAIR_VERIFIED" COMPLETE
+    hashes=checkpoint.sha256; finest=12
+    if [[ $kind == *_resume ]]; then
+        if [[ $target == g451 ]]; then
+            l_id=1802556; q_id=1802555; first_growth=1802155
+        else
+            l_id=1802777; q_id=1802776; first_growth=1802169
+        fi
+        l=${target}_resume_l_$l_id; q=${target}_resume_q_$q_id
+        output=00002; marker=${target^^}_RESUMED_VERIFIED
+        ref=$base/analysis/zoom_trace_growth_${target}_$first_growth
+        (cd "$ref"; grep -Fxq "$target TRACE_GROWTH_VERIFIED" COMPLETE
+         sha256sum --strict --status -c artifacts.sha256 selection.sha256)
+        cp "$ref/cells.csv" earlier.csv
+        cp "$ref/growth.json" earlier.json
+    else
+        l=${target}_epoch_l_$l_id; q=${target}_epoch_q_$q_id
+        marker=${target^^}_EPOCH_VERIFIED
+    fi
+    seed=$base/initial_conditions/${target}_seed_pair_$seed_id
+    (cd "$seed"; grep -Fxq "${target^^}_SHARED_NOISE_Z99_PAIR_VERIFIED" COMPLETE
      sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     cp "$seed"/{points.txt,regions.json} . ;;
 *) exit 2 ;;
@@ -67,7 +84,7 @@ for b in l q;do
 done
 case $kind in
  control|control_z84|control_z71) cmp {l,q}/site.json; sha256sum q/site.json >selection.sha256 ;;
- g451|g470)
+ g451|g470|g451_resume|g470_resume)
     for b in l q; do
         for field in ic_deltab ic_refmap; do
             [[ "$b/ic$finest/$field" -ef "$seed/$b/ics/level_012/$field" ]]
@@ -76,7 +93,7 @@ case $kind in
     sha256sum points.txt regions.json >selection.sha256 ;;
 esac
 sha256sum *.py selection.sha256 {l,q}-snapshot.sha256 {l,q}/ic$finest/ic_{refmap,deltab} >inputs.sha256
-if [[ $kind == control_z* ]]; then
+if [[ $kind == control_z* || $kind == *_resume ]]; then
     cmp selection.sha256 "$ref/selection.sha256"
     sha256sum earlier.csv earlier.json >>inputs.sha256
 fi

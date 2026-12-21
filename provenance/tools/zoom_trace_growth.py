@@ -85,14 +85,16 @@ def select(kind):
 
 
 def main(kind, output="00001"):
-    cells,level,box=select(kind)
+    target = kind.removesuffix("_resume")
+    cells,level,box=select(target)
     assert np.unique(cells,axis=0).shape==cells.shape
     reference = None
-    if kind in ("control_z84", "control_z71"):
+    if kind in ("control_z84", "control_z71", "g451_resume", "g470_resume"):
         reference = np.genfromtxt("earlier.csv", delimiter=",", names=True)
         np.testing.assert_array_equal(cells, np.column_stack([reference[k] for k in ("ix", "iy", "iz")]))
         earlier = json.loads(Path("earlier.json").read_text())
-        assert earlier["sample"] == "control" and earlier["cells"] == len(cells)
+        expected_sample = target if kind.endswith("_resume") else "control"
+        assert earlier["sample"] == expected_sample and earlier["cells"] == len(cells)
     rows=[cells]
     results={}
     for model,om,slot in (("l",.315,18),("q",.0493017,19)):
