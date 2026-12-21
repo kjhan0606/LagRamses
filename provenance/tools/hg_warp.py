@@ -8,7 +8,7 @@ from astropy import units as u
 from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.wcs import WCS
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import label, map_coordinates
 from scipy.optimize import nnls
 from scipy.signal import fftconvolve
 
@@ -22,6 +22,14 @@ centre = SkyCoord(float(star['ra'])*u.deg,float(star['dec'])*u.deg)
 path = Path('/home/kjhan/BackUP/rar/data/halogas/dr1v2/NGC4244-HR_coldens.fits')
 assert hashlib.sha256(path.read_bytes()).hexdigest() == dict(s.split()[::-1] for s in Path('maps.sha256').read_text().splitlines())[path.name]
 img, hdr = fits.getdata(path,header=True)
+# Fit the same positive connected emission used for the strip measurements.
+img = np.asarray(img,dtype=np.float64)
+valid = np.isfinite(img) & (img>0)
+components, _ = label(valid)
+flux = np.bincount(components[valid],weights=img[valid])
+target = components == np.argmax(flux)
+img = np.where(target,img/img[target].max(),0.0)
+np.seterr(over='raise',invalid='raise',divide='raise')
 pa = np.deg2rad(float(row['pa']))
 radius95 = float(row['r95'])
 phi = 2*np.pi*(np.arange(1024)+0.5)/1024
@@ -67,7 +75,7 @@ for pixel, rings in ((8,18),(6,24)):
                    (X*np.cos(pa)-Y*np.sin(pa))*u.arcsec,frame=centre.skyoffset_frame())
     px,py = WCS(hdr).celestial.world_to_pixel(sky)
     assert px.min()>=0 and py.min()>=0 and px.max()<img.shape[1]-1 and py.max()<img.shape[0]-1
-    obs = map_coordinates(np.where(np.isfinite(img),img,0), [py,px], order=1)
+    obs = map_coordinates(img, [py,px], order=1)
     region = (abs(X)<=0.95*radius95)&(abs(X)>25)&(abs(Y)<=120)
     edges = np.linspace(0,1.32*radius95,rings+1)
     for incl in (78,82,86,90):
@@ -82,6 +90,8 @@ for pixel, rings in ((8,18),(6,24)):
                     A,b = model[train],obs[train]
                     amplitudes,res = nnls(A,b,maxiter=10*rings)
                     pred = model[test] @ amplitudes
+                    assert np.all(np.isfinite(pred)) and np.linalg.norm(obs[test])>0
+                    assert np.isfinite(res) and res>0
                     output.append(dict(pixel=pixel,rings=rings,train_side=sign,inner_i=incl,
                                        outer_minus_inner_i=warp,gaussian_z_sigma_arcsec=height,
                                        train_error=res/np.linalg.norm(b),
