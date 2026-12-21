@@ -1,0 +1,10 @@
+# Signed Fourier modes of the Group 434 gas at redshift 99
+
+Grammar job 1804473 read eight periodic level-8 GRAFIC fields from the revised [Group 434 zoom inputs](../g434_seed_pair_1802010/). Each mode has a wave vector of the form (2π/L)n with L = 25 Mpc/h. We use one representative of each conjugate pair for 0 < |n|² ≤ 25 and compare the two models on each occupied shell. The 22 shells cover k = 0.2513 to 1.2566 h/Mpc. The normalized real cross-power is the real part of the complex inner product divided by the product of the norms. The velocity statistic uses the component parallel to the wave vector. Each row also reports the ratio of the rms amplitudes.
+
+The last column multiplies the signs of the two model transfer functions. We use column 3 for baryon density and column 12 for baryon velocity (one-based, counting k as column 1). A zero in the output means at least one model changes sign or touches zero between the tabulated endpoints bracketing the shell. The transfer sign is left undecided for such a shell.
+
+* At k = 0.2513 h/Mpc both fields correlate positively across the models. At 0.5620 and 0.6156 h/Mpc both correlations change sign. The longitudinal velocity correlations are −0.848 and −0.923, respectively. The corresponding density correlations are below −0.9999.
+* Of 22 shells, 16 density shells and 14 velocity shells have a definite tabulated sign product. Every such shell has the same measured sign as the tabulated product. Agreement in sign can coexist with weak correlation. At k = 0.7948 h/Mpc the velocity cross-correlation is only −0.028.
+
+The calculation tests a periodic base grid before gravity and hydrodynamics advance the gas. It shows a scale-dependent change of sign in the generated fields. It does not reconstruct the finer-grid velocity correlation in the [traced volume](../g434_trace_ic_models_1802012/) or demonstrate convergence of the weak velocity modes. The QUMOND branch uses phenomenological baryon-only GR transfers. No snapshots were written.
