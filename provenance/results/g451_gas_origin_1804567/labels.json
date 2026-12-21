@@ -1,0 +1,73 @@
+{
+  "group": "g451",
+  "seed": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_seed_pair_1801685",
+  "max_logical_bytes": 941934128,
+  "l": [
+    {
+      "level": 8,
+      "marked_cells": 2015,
+      "bytes": 67110968,
+      "allocated_bytes": 16777216
+    },
+    {
+      "level": 9,
+      "marked_cells": 16120,
+      "bytes": 2444520,
+      "allocated_bytes": 0
+    },
+    {
+      "level": 10,
+      "marked_cells": 128960,
+      "bytes": 9971576,
+      "allocated_bytes": 0
+    },
+    {
+      "level": 11,
+      "marked_cells": 1031680,
+      "bytes": 52865944,
+      "allocated_bytes": 16777216
+    },
+    {
+      "level": 12,
+      "marked_cells": 8253440,
+      "bytes": 338574056,
+      "allocated_bytes": 16777216,
+      "gas_mass_over_box_baryons": 0.00012198585098410244,
+      "max_relative_parent_mass_error": 2.220446049250313e-16
+    }
+  ],
+  "q": [
+    {
+      "level": 8,
+      "marked_cells": 2015,
+      "bytes": 67110968,
+      "allocated_bytes": 16777216
+    },
+    {
+      "level": 9,
+      "marked_cells": 16120,
+      "bytes": 2444520,
+      "allocated_bytes": 0
+    },
+    {
+      "level": 10,
+      "marked_cells": 128960,
+      "bytes": 9971576,
+      "allocated_bytes": 0
+    },
+    {
+      "level": 11,
+      "marked_cells": 1031680,
+      "bytes": 52865944,
+      "allocated_bytes": 16777216
+    },
+    {
+      "level": 12,
+      "marked_cells": 8253440,
+      "bytes": 338574056,
+      "allocated_bytes": 16777216,
+      "gas_mass_over_box_baryons": 0.00012008030928663394,
+      "max_relative_parent_mass_error": 0.0
+    }
+  ]
+}
