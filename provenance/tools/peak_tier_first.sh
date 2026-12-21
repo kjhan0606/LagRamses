@@ -70,14 +70,15 @@ if [[ $last == 14 && $model == l ]];then
     expected=7462884d2492c325a0e6d9e21b954da827e372c6607acc822427ed73ef632f1d
 fi
 if [[ $floor_mode == floor ]];then
-    shell=$base/builds/peak_tier_floorbuild_1800268
-    cmp "$shell/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_tier_floorbuild_1800268/artifacts.sha256")
+    shell=$base/builds/peak_tier_floorbuild_1800279
+    cmp "$shell/artifacts.sha256" <(git -C "$repo" show "$rev:provenance/results/peak_tier_floorbuild_1800279/artifacts.sha256")
     cmp "$shell/floor.patch" <(git -C "$repo" diff --no-ext-diff -U2 20eac218b802384fed4f73dd33260eaf7b61978b "$rev" -- patch/lagRamses/flag_utils.kjhan.f90)
+    cmp "$shell/step.patch" <(git -C "$repo" diff --no-ext-diff -U4 20eac218b802384fed4f73dd33260eaf7b61978b "$rev" -- patch/lagRamses/amr_step.jaehyun.f90)
     (cd "$shell";test ! -e FAILED;grep -Fxq TIER_FLOOR_LINK_VERIFIED COMPLETE
      sha256sum --strict --status -c artifacts.sha256 products.sha256)
     cmp "$exe" "$shell/original"
     exe=$shell/ramses_final3d
-    expected=b93e67c664305b3309c55c5d2d0b00ee2387fa772eb1a74e864cc5a157a6de51
+    expected=754468d5c750e1386b027dbad32219c8b4135a15ffc753559fe25c856bbfe56d
 fi
 cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
 echo "$deck  effective.nml" |sha256sum --strict --status -c -
@@ -196,14 +197,14 @@ counts = {int(k):v["marked"] for k,v in masks.items() if int(k)<11}
 assert counts == {8:13637,9:101197,10:778272}
 records = []
 for i,s in enumerate(lines):
-    if 'RAR_GRAFIC_FLOOR_V1' not in s:
+    if 'RAR_GRAFIC_FLOOR_V2' not in s:
         continue
-    step,level,required,once,missing,duplicate=map(int,s.split('RAR_GRAFIC_FLOOR_V1')[1].split())
+    step,level,required,once,missing,duplicate=map(int,s.split('RAR_GRAFIC_FLOOR_V2')[1].split())
     assert required==counts[level]==once and missing==duplicate==0
     records.append(dict(line=i+1,step=step,level=level,required=required,once=once,missing=missing,duplicate=duplicate))
-for lev in counts:
-    assert any(r['level']==lev and r['line']<=fine for r in records)
-    assert any(r['level']==lev and fine<r['line']<=stop for r in records)
+assert len(records)==6
+for step,lo,hi in ((0,start,fine),(1,fine,stop)):
+    assert {r['level'] for r in records if r['step']==step and lo<r['line']<=hi}==set(counts)
 grids = [int(m[1]) for s in lines if (m:=re.search(r'Level\s+11 has\s+(\d+) grids',s))]
 assert len(grids)==2 and grids[0]==851393 and grids[-1]>=counts[10]
 print(json.dumps(dict(records=records,first_fine_step_line=fine+1,L11_grids=grids),indent=2))
