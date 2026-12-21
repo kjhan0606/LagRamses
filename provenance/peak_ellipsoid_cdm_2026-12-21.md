@@ -67,3 +67,17 @@ the ratios. The sample is truncated at the old mask and excludes
 incoming contributions from unselected particles. The different
 ratios do not demonstrate a larger numerical error in the centre.
 Measure the full acceleration separately in job 1800696.
+
+## Updated post-processing job
+
+Grammar job 1800787 supersedes pending job 1800696. It requires
+successful completion of all three original simulations (1800693,
+1800694 and 1800695) at revision 174aead2. The [updated comparison](tools/peak_ellipsoid_overlap.py)
+at f03a7db1 gathers vectors in the common coordinate order. It uses
+a Boolean selection on the expanded mesh when reporting the regional
+sample size. The earlier code passed integer indices to a function
+that summed the selection. This would have reported the sum of the
+indices for the size of the expanded subset. The earlier job was
+cancelled before execution. A regression check using three octets at
+expanded indices 8, 9 and 4 returned three in each summary and zero
+acceleration difference for identical vectors.
