@@ -18,11 +18,12 @@ def smooth(x):
 def hierarchy(root):
     cfg = json.loads((root/"l/matched.json").read_text())
     last = cfg["finest_ic"]
-    assert last in (11,14) and cfg["box_mpc_h"]==100
+    box = cfg["box_mpc_h"]
+    assert (last,box) in ((11,100),(14,100),(12,25))
     raw,actual = {8:128**3},{8:128**3}
     nested = None
     for i in range(last-1,7,-1):
-        tag,off = grid(root/f"l/ic{i}/ic_pvar_00013",99,i,box_mpc_h=100.)
+        tag,off = grid(root/f"l/ic{i}/ic_pvar_00013",99,i,box_mpc_h=box)
         f = np.zeros_like(tag,dtype=bool)
         if nested is not None:
             p = (np.argwhere(nested)+prev[::-1])//2-off[::-1]
