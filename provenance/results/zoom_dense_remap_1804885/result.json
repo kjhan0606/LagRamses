@@ -1,0 +1,95 @@
+{
+  "dense": {
+    "before_leaves": 1016,
+    "after_leaves": 1205,
+    "before_min_internal": 1.8456553115167243e-08,
+    "after_min_internal": -1.1180196830928683e-06,
+    "nonpositive_before": 0,
+    "nonpositive_after": 4,
+    "nonpositive_new_leaves": 4,
+    "conserved_box_change": [
+      0.0,
+      -3.0122609186731056e-20,
+      -1.0587911840678754e-22,
+      1.5881867761018131e-22,
+      -5.293955920339377e-23
+    ],
+    "worst": {
+      "child": {
+        "level_ijk": [
+          6,
+          35,
+          32,
+          32
+        ],
+        "mpi_rank_zero_based": 1,
+        "density": 511.98481499560137,
+        "momentum": [
+          0.9295396032392196,
+          0.008385648894000581,
+          0.00838672293206539
+        ],
+        "total_energy": 0.0008428372158119901,
+        "internal_energy": -1.1180196830928683e-06
+      },
+      "parent": {
+        "level_ijk": [
+          5,
+          17,
+          16,
+          16
+        ],
+        "mpi_rank_zero_based": 1,
+        "density": 511.98481499560137,
+        "momentum": [
+          0.9362321015771912,
+          0.00889614322990713,
+          0.00889681539150329
+        ],
+        "total_energy": 0.0008670113854385708,
+        "internal_energy": 1.0844545100099586e-05
+      },
+      "sibling_internal_energies": [
+        -6.786393266961259e-07,
+        -6.878174256020079e-07,
+        2.2727788613738603e-05,
+        2.271861051483272e-05,
+        -1.1180196830928683e-06,
+        -1.099998670318382e-06,
+        2.228840825734186e-05,
+        2.2306429270116347e-05
+      ],
+      "siblings_mean_minus_parent_conserved": [
+        5.684341886080802e-14,
+        -1.1102230246251565e-16,
+        -1.734723475976807e-18,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "injection": {
+    "before_leaves": 1016,
+    "after_leaves": 1205,
+    "before_min_internal": 1.8456553115167243e-08,
+    "after_min_internal": 1.8456553115167243e-08,
+    "nonpositive_before": 0,
+    "nonpositive_after": 0,
+    "nonpositive_new_leaves": 0,
+    "conserved_box_change": [
+      1.5543122344752192e-15,
+      -5.2145465815342865e-20,
+      -2.117582368135751e-22,
+      -1.0587911840678754e-22,
+      -1.5881867761018131e-22
+    ],
+    "worst": null
+  },
+  "pre_remap_max_abs_delta_rho_momentum_energy": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ]
+}

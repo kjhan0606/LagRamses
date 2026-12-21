@@ -1,0 +1,2 @@
+/gpfs/kjhan/RAR_QUMOND/runs/zoom_dense_energy_1804880/dense/run/effective.nml: one possible dump at a=.020003, no backups, budget 128 MiB, available 62468168613888 bytes.
+/gpfs/kjhan/RAR_QUMOND/runs/zoom_dense_energy_1804880/injection/run/effective.nml: one possible dump at a=.020003, no backups, budget 128 MiB, available 62467950510080 bytes.
