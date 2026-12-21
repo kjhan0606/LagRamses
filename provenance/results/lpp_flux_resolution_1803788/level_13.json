@@ -1,0 +1,23 @@
+{
+  "n": {
+    "mean": 0.00012046740965833035,
+    "rms": 0.00012052755618664753,
+    "predicted_mean": 0.00011558183725353221,
+    "prediction_error_rms": 4.888024993041571e-06,
+    "tagged_fraction": 1.0
+  },
+  "q": {
+    "mean": 0.0002296555429080118,
+    "rms": 0.0002297424066186238,
+    "predicted_mean": 0.00011558183725353221,
+    "prediction_error_rms": 0.00011410791573625772,
+    "tagged_fraction": 1.0
+  },
+  "step": 160,
+  "aexp": 0.011699877790578905,
+  "cells": 33,
+  "mean_force_difference": 0.00010918813324968146,
+  "rms_force_difference": 0.0001092203334357507,
+  "higher_with_qumond": 33,
+  "qumond_mean_gain_over_newton": 1.9063707234957639
+}
