@@ -19,7 +19,11 @@ rev=$1
 stage=$2
 case "$stage" in
     z84) qid=1793478; lid=1793479; num=2 ;;
-    z71) qid=1793734; lid=1793735; num=3 ;;
+    z71) qid=1793734; lid=1793735; num=3
+        if [[ $# == 3 ]];then
+            [[ $3 =~ ^[0-9]+$ && $3 != 1793735 ]]
+            lid=$3
+        fi ;;
     *) exit 2 ;;
 esac
 test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
@@ -37,7 +41,13 @@ for model in q l; do
     if [[ $model == l ]]; then id=$lid; fi
     dir=$base/runs/peak_qpp_p3_${stage}_${model}_$id
     (cd "$dir"
-     grep -Fxq "QPP_P3_${stage^^}_VERIFIED $model" COMPLETE
+     if [[ $stage == z71 && $model == l && $lid != 1793735 ]];then
+         git -C "$repo" show "$rev:provenance/tools/peak_qpp_half_check.sh" >"$root/half_check.sh"
+         bash "$root/half_check.sh" "$rev"
+         sha256sum "$root/half_check.sh" >>"$root/parents.sha256"
+     else
+         grep -Fxq "QPP_P3_${stage^^}_VERIFIED $model" COMPLETE
+     fi
      sha256sum --strict --status -c artifacts.sha256 full.sha256)
     tag=$(printf '%05d' "$num")
     /home/kjhan/miniconda3/bin/python -IsB reader.py --particles "$dir/output_$tag/data_$tag.h5" > "particles_$model.json"

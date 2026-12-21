@@ -70,7 +70,13 @@ case "$2" in
         sha256sum job.sbatch revision.txt *.py "$l"/{artifacts,full}.sha256 "$q"/{artifacts,full}.sha256 > inputs.sha256
         "$py" -sB peak_qpp_p3_pair.py "$q" "$l" > summary.json
         marker=QPP_P3_PAIR_MEASURED ;;
-    z71)
+    z71|z71_half)
+        if [[ $2 == z71_half ]];then
+            test "$3" = 1793734
+            test "$4" != 1793735
+            git -C "$repo" show "$rev:provenance/tools/peak_qpp_half_check.sh" >half_check.sh
+            sha256sum half_check.sh >half_check.sha256
+        fi
         [[ $3 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ ]]
         q=$base/runs/peak_qpp_p3_z71_q_$3
         l=$base/runs/peak_qpp_p3_z71_l_$4
@@ -80,8 +86,12 @@ case "$2" in
          sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
         for m in q l;do
             (cd "${!m}"
-             grep -Fxq "QPP_P3_Z71_VERIFIED $m" COMPLETE
-             grep -Fxq 9ac04683a10ace14c1d4c8fbdc33d258a7bbb1b2 revision.txt
+             if [[ $2 == z71_half && $m == l ]];then
+                 bash "$root/half_check.sh" "$rev"
+             else
+                 grep -Fxq "QPP_P3_Z71_VERIFIED $m" COMPLETE
+                 grep -Fxq 9ac04683a10ace14c1d4c8fbdc33d258a7bbb1b2 revision.txt
+             fi
              sha256sum --strict --status -c inputs.sha256 artifacts.sha256 full.sha256
              if [[ $m == q ]];then prior=1793478;else prior=1793479;fi
              parent="$base/runs/peak_qpp_p3_z84_${m}_$prior"
@@ -104,7 +114,11 @@ for field in ("velocity","gravity"):
         for k in ("aexp","dx_kpc","tagged","origin"):
             assert a[k]==b[k], k
 PYTHON
-        marker=QPP_P3_Z71_PAIR_MEASURED ;;
+        marker=QPP_P3_Z71_PAIR_MEASURED
+        if [[ $2 == z71_half ]];then
+            cat half_check.sha256 >>inputs.sha256
+            marker=QPP_P3_Z71_HALF_PAIR_MEASURED
+        fi ;;
     *) exit 2 ;;
 esac
 sha256sum --strict --status -c inputs.sha256

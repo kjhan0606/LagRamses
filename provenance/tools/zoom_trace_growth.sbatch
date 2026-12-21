@@ -37,6 +37,11 @@ control_z84|control_z71)
     else
         l=peak_qpp_p3_z71_l_1793735; q=peak_qpp_p3_z71_q_1793734
         output=00003; marker=QPP_P3_Z71_VERIFIED
+        if [[ $# == 3 ]];then
+            [[ $3 =~ ^[0-9]+$ && $3 != 1793735 ]]
+            l=peak_qpp_p3_z71_l_$3
+            show peak_qpp_half_check.sh >half_check.sh
+        fi
     fi
     hashes=full.sha256; finest=14
     ref=$base/analysis/zoom_trace_growth_control_1802154
@@ -80,7 +85,13 @@ esac
 ln -s "$base/runs/$l" l
 ln -s "$base/runs/$q" q
 for b in l q;do
-    (cd "$b"; grep -Fxq "$marker $b" COMPLETE; sha256sum --strict --status -c artifacts.sha256
+    (cd "$b"
+     if [[ $kind == control_z71 && $b == l && $# == 3 ]];then
+         bash "$out/half_check.sh" "$rev"
+     else
+         grep -Fxq "$marker $b" COMPLETE
+     fi
+     sha256sum --strict --status -c artifacts.sha256
      awk -v path="output_$output/data_$output.h5" '$2 == path' "$hashes" >"$out/$b-snapshot.sha256"
      test "$(wc -l <"$out/$b-snapshot.sha256")" = 1
      sha256sum --strict --status -c "$out/$b-snapshot.sha256")

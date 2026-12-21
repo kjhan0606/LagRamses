@@ -8,7 +8,12 @@ import sys
 import h5py
 import numpy as np
 
-later = sys.argv[1] == "p3-320"
+half = sys.argv[1] == "p3-320-half"
+later = half or sys.argv[1] == "p3-320"
+if half:
+    deck = Path("effective.nml").read_text()
+    assert re.findall(r"(?m)^ *aexp_step_limit=(\S+) *$", deck) == ["0.00045"]
+    assert "  nstepmax=620" in deck.splitlines()
 segment = later or sys.argv[1] == "p3-160"
 deep = segment or sys.argv[1] == "p3"
 parent = json.loads(Path("parent.json" if deep else "../parent.json").read_text())
@@ -36,7 +41,7 @@ phases = ["before_agn", "after_agn", "before_stellar_transport", "after_stellar_
 parts = re.split(r"RAR_GLOBAL_INVENTORY_V1\s*(\w+)\s+", log)
 if segment:
     stop = start + len(parts[1::2])//6
-    assert start+1 < stop <= (440 if later else 200)
+    assert start+1 < stop <= (620 if half else 440 if later else 200)
     expected[stop] = .01387312356273937 if later else .011699877790578905
     if later:
         assert 10 < start <= 200
@@ -58,7 +63,9 @@ for i, block in enumerate(parts[2::2]):
     np.testing.assert_allclose(np.array(r[9:11])/r[3],[.76,.24],rtol=1.e-5)
     if i%6==0:
         if segment and step>start:
-            assert epochs[step-1]["a"] < r[1] < epochs[step-1]["a"]*1.001
+            # The Friedmann integration interpolates the endpoint in the time table.
+            bound = 1.00046 if half else 1.001
+            assert epochs[step-1]["a"] < r[1] < epochs[step-1]["a"]*bound
             if step==start+1 and not later:
                 np.testing.assert_allclose([r[1],r[3],r[20]], [probe["a"],probe["gas"],probe["tagged"]],rtol=1e-8,atol=0)
             if step==stop:
@@ -151,4 +158,9 @@ if segment:
     report.update(steps=stop, checkpoint=epochs[stop], epochs=[row["a"] for row in epochs.values()],
                   total_cdm=parent["total_cdm"], cdm_mass=epochs[stop]["cdm_mass"],
                   gas_mass=epochs[stop]["gas"], tag_mass=epochs[stop]["tagged"], leaves=epochs[stop]["leaves"])
+if half:
+    growth = np.diff(report["epochs"])/np.array(report["epochs"][:-1])
+    assert 0.00044 < np.median(growth) < 0.00046
+    report.update(aexp_step_limit=0.00045, median_fractional_growth=float(np.median(growth)),
+                  maximum_fractional_growth=float(growth.max()))
 print(json.dumps(report,indent=2,allow_nan=False))

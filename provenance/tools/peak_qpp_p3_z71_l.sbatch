@@ -15,5 +15,10 @@ model=l
 rev=${1:?full commit}
 test "$(git -C "$repo" rev-parse --verify "$rev^{commit}")" = "$rev"
 stage=z71
+case ${2:-standard} in
+    standard) cadence=standard ;;
+    half) cadence=half ;;
+    *) exit 2 ;;
+esac
 source <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_resume.sh")
-grep -Fxq "QPP_P3_Z71_VERIFIED $model" "$root/COMPLETE"
+grep -Fxq "$marker" "$root/COMPLETE"

@@ -7,6 +7,9 @@ base=/gpfs/kjhan/RAR_QUMOND
 stage=${stage:-resume}
 extra=()
 [[ $stage == resume || $stage == z84 || $stage == z71 ]]
+marker="QPP_P3_${stage^^}_VERIFIED $model"
+deck_model=$model
+cap=0.0009
 restart=1
 old=00001
 new=00002
@@ -45,6 +48,13 @@ if [[ $stage == z71 ]];then
     fi
     prior=$base/runs/peak_qpp_p3_z84_${model}_$id
 fi
+if [[ $stage == z71 && $model == l && ${cadence:-standard} == half ]];then
+    step=620
+    cap=0.00045
+    arg=p3-320-half
+    deck_model=l_half
+    marker="QPP_P3_Z71_HALF_VERIFIED l"
+fi
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_${stage}_$model.sbatch")
 cd "$root"
 grep -Fxq "$SLURM_JOB_ID $rev $model" AUDITED
@@ -74,7 +84,14 @@ free=$(df -B1 --output=avail .|tail -1)
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 full.sha256)
 if [[ $stage == z71 ]];then
     git -C "$repo" show "$rev:provenance/tools/peak_qpp_p3_z71_deck.sh" > z71.sh
-    cmp effective.nml <(bash z71.sh "$model" <"$prior/effective.nml")
+    cmp effective.nml <(bash z71.sh "$deck_model" <"$prior/effective.nml")
+    if [[ $deck_model == l_half ]];then
+        original=$base/runs/peak_qpp_p3_z71_l_1793735
+        grep -Fq 'godunov+sync lev=' "$original/rank_0.log"
+        cmp "$original/ramses_final3d" "$prior/ramses_final3d"
+        cmp "$original/effective.nml" <(bash z71.sh l <"$prior/effective.nml")
+        cmp effective.nml <(sed 's/  aexp_step_limit=0.0009$/  aexp_step_limit=0.00045/;s/  nstepmax=440$/  nstepmax=620/' "$original/effective.nml")
+    fi
     cp "$prior/checkpoint_units.json" initial_units.json
 elif [[ $stage == z84 ]];then
     probe=$base/runs/peak_qpp_p3_resume_${model}_$probe_id
@@ -104,7 +121,7 @@ if [[ $stage != resume ]];then
         fi
     else
         grep -Fxq "  match_aout=.true." effective.nml
-        grep -Fxq "  aexp_step_limit=0.0009" effective.nml
+        grep -Fxq "  aexp_step_limit=$cap" effective.nml
     fi
 fi
 sha256sum --strict --status -c staged.sha256
@@ -211,4 +228,4 @@ sha256sum --strict --status -c inputs.sha256
 sha256sum rank_*.log > logs.sha256
 sha256sum job.sbatch revision.txt *.sh AUDITED staged.sha256 effective.nml output_policy.txt inputs.sha256 timing.txt logs.sha256 *.json > artifacts.sha256
 if [[ $stage != resume ]];then sha256sum full.sha256 >> artifacts.sha256;fi
-echo "QPP_P3_${stage^^}_VERIFIED $model" > COMPLETE
+echo "$marker" > COMPLETE
