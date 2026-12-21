@@ -24,10 +24,15 @@ for tool in zoom_stellar_groups ramses_snapshot_units test_zoom_stellar_groups t
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 py(){ env -u LD_LIBRARY_PATH -u PYTHONPATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
 py -m unittest -v test_zoom_stellar_groups test_zoom_stellar_rotation >tests.log 2>&1
-prior=$base/analysis/zoom_stellar_rotation_1804635
-# This job passed both pre-stellar reads before encountering a zero-axis fixture.
-for name in zoom_stellar_groups.py ramses_snapshot_units.py; do cmp "$name" "$prior/$name"; done
-cp "$prior"/{l.json,q.json,parents.sha256} .
+for model in l q; do
+    if [[ $model == l ]]; then id=1793479; else id=1793478; fi
+    run=$base/runs/peak_qpp_p3_z84_${model}_$id
+    grep -Fxq "QPP_P3_Z84_VERIFIED $model" "$run/COMPLETE"
+    path=output_00002/data_00002.h5
+    (cd "$run"; grep -F "  $path" full.sha256 | sha256sum --strict --status -c -)
+    sha256sum "$run/full.sha256" "$run/output_00002/info_00002.txt" >>parents.sha256
+    py zoom_stellar_groups.py "$run/$path" --link-kpc 1 --min-stars 2 --kinematics >"$model.json"
+done
 py -c 'import json; a,b=(json.load(open(s+".json")) for s in ("l","q")); assert abs(a["scale_factor"]-b["scale_factor"])<1e-12 and a["particle_records"]>0 and all(r["positive_mass_stars"]==r["zero_mass_stars"]==0 and r["groups"]==[] for r in (a,b))'
 src=$base/runs/g434_popiii_restart_energy_experiment_1767122
 path=continuous/output_00001/data_00001.h5
