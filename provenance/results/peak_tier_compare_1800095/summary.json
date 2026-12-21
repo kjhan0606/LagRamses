@@ -1,0 +1,354 @@
+{
+  "1": {
+    "cells": 3584,
+    "q": {
+      "density": {
+        "rms_wide": 1.5578559788844367e-05,
+        "rms_nested": 1.5578480973853483e-05,
+        "rms_difference": 4.808485673370354e-10,
+        "relative_difference": 3.0866047558604596e-05,
+        "mean_offset": [
+          -9.269412539124135e-10
+        ],
+        "cosine": 0.9999999995364389
+      },
+      "velocity_kms": {
+        "rms_wide": 0.049404026867946475,
+        "rms_nested": 0.04940349913246688,
+        "rms_difference": 1.5942804539605172e-05,
+        "relative_difference": 0.00032270253156122637,
+        "mean_offset": [
+          -1.1631122053553814e-05,
+          6.99503325684343e-07,
+          1.1923424255298545e-05
+        ],
+        "cosine": 0.9999999479880355
+      },
+      "mass_weighted_velocity_kms": {
+        "rms_wide": 0.049404026867946475,
+        "rms_nested": 0.04940349902724998,
+        "rms_difference": 1.594279589668221e-05,
+        "relative_difference": 0.0003227023566175323,
+        "mean_offset": [
+          -1.1631194668831278e-05,
+          7.005133761853566e-07,
+          1.1923136490378284e-05
+        ],
+        "cosine": 0.9999999479881143
+      },
+      "rms_density_restriction": 3.3638302199686546e-11,
+      "rms_velocity_restriction_kms": 6.015168555470971e-09
+    },
+    "l": {
+      "density": {
+        "rms_wide": 0.0626773440555841,
+        "rms_nested": 0.05697078337403945,
+        "rms_difference": 0.017068914991750842,
+        "relative_difference": 0.2723299024383297,
+        "mean_offset": [
+          -2.6756261505303217e-05
+        ],
+        "cosine": 0.9637637696400476
+      },
+      "velocity_kms": {
+        "rms_wide": 8.233068859025542,
+        "rms_nested": 8.21003555345235,
+        "rms_difference": 0.1781580917021054,
+        "relative_difference": 0.02163932972658169,
+        "mean_offset": [
+          0.0012910104686488868,
+          -0.0027188234500128733,
+          -0.001751628425232627
+        ],
+        "cosine": 0.9997691372730007
+      },
+      "mass_weighted_velocity_kms": {
+        "rms_wide": 8.233068859025542,
+        "rms_nested": 8.209258589768963,
+        "rms_difference": 0.18031154844981526,
+        "relative_difference": 0.021900891579711233,
+        "mean_offset": [
+          0.0015250196430258392,
+          -0.0025708540416476094,
+          -0.0016694068009921528
+        ],
+        "cosine": 0.9997636739265197
+      },
+      "rms_density_restriction": 1.7843228027106495e-09,
+      "rms_velocity_restriction_kms": 5.283702716533319e-07
+    },
+    "velocity_kms": {
+      "reference_shift": 0.17681471879072336
+    },
+    "density": {
+      "reference_shift": 0.017068915050205226
+    }
+  },
+  "2": {
+    "cells": 16896,
+    "q": {
+      "density": {
+        "rms_wide": 2.3958615517998868e-05,
+        "rms_nested": 2.395850495511406e-05,
+        "rms_difference": 4.872182729778268e-10,
+        "relative_difference": 2.0335827527755306e-05,
+        "mean_offset": [
+          -9.15195690275754e-10
+        ],
+        "cosine": 0.9999999998038742
+      },
+      "velocity_kms": {
+        "rms_wide": 0.07595021745673267,
+        "rms_nested": 0.0760055639901962,
+        "rms_difference": 0.0003398817917927523,
+        "relative_difference": 0.004475060153532493,
+        "mean_offset": [
+          -3.4649672236562104e-05,
+          2.1679768504394804e-06,
+          3.293361457549922e-05
+        ],
+        "cosine": 0.9999902595336878
+      },
+      "mass_weighted_velocity_kms": {
+        "rms_wide": 0.07595021745673267,
+        "rms_nested": 0.0760055638671243,
+        "rms_difference": 0.0003398817980379917,
+        "relative_difference": 0.004475060235760557,
+        "mean_offset": [
+          -3.464973544213246e-05,
+          2.1688561755300944e-06,
+          3.293336565476734e-05
+        ],
+        "cosine": 0.9999902595321243
+      },
+      "rms_density_restriction": 3.148539445081197e-11,
+      "rms_velocity_restriction_kms": 5.51644234915043e-09
+    },
+    "l": {
+      "density": {
+        "rms_wide": 0.06685315485323504,
+        "rms_nested": 0.06128777597678872,
+        "rms_difference": 0.017338722241375438,
+        "relative_difference": 0.25935533303461467,
+        "mean_offset": [
+          3.3253388360299406e-05
+        ],
+        "cosine": 0.9670930752356031
+      },
+      "velocity_kms": {
+        "rms_wide": 11.381042465047475,
+        "rms_nested": 11.360752005029624,
+        "rms_difference": 0.18260988128617744,
+        "relative_difference": 0.01604509269225503,
+        "mean_offset": [
+          0.0029363801756578977,
+          -0.004369774423571868,
+          -0.0012112256323786957
+        ],
+        "cosine": 0.9998726396792822
+      },
+      "mass_weighted_velocity_kms": {
+        "rms_wide": 11.381042465047475,
+        "rms_nested": 11.360361590838181,
+        "rms_difference": 0.1838354752833607,
+        "relative_difference": 0.016152780015358095,
+        "mean_offset": [
+          0.0030087255024323803,
+          -0.004294071212750027,
+          -0.0012527064977100907
+        ],
+        "cosine": 0.9998709603538033
+      },
+      "rms_density_restriction": 1.5594513517908053e-09,
+      "rms_velocity_restriction_kms": 5.10475947833598e-07
+    },
+    "velocity_kms": {
+      "reference_shift": 0.1812115812161151,
+      "over_gravity": 8.691231590925392,
+      "over_residual": 1.3731402467458245
+    },
+    "density": {
+      "reference_shift": 0.017338722299920988,
+      "over_gravity": 278325.9391170361,
+      "over_residual": 24.502064306584707
+    }
+  },
+  "4": {
+    "cells": 131584,
+    "q": {
+      "density": {
+        "rms_wide": 4.5805202015048874e-05,
+        "rms_nested": 4.580505741673464e-05,
+        "rms_difference": 5.879983752509929e-10,
+        "relative_difference": 1.2836934439407373e-05,
+        "mean_offset": [
+          -6.044792491890001e-10
+        ],
+        "cosine": 0.9999999999225891
+      },
+      "velocity_kms": {
+        "rms_wide": 0.14491728739104942,
+        "rms_nested": 0.1451779411525583,
+        "rms_difference": 0.0012465506113662301,
+        "relative_difference": 0.008601807512463977,
+        "mean_offset": [
+          -0.00015956991026257363,
+          1.0738658178328065e-05,
+          0.00014669399829733235
+        ],
+        "cosine": 0.9999646855213227
+      },
+      "mass_weighted_velocity_kms": {
+        "rms_wide": 0.14491728739104942,
+        "rms_nested": 0.14517794113898413,
+        "rms_difference": 0.0012465506133486814,
+        "relative_difference": 0.008601807526143859,
+        "mean_offset": [
+          -0.00015956992077043706,
+          1.0738804507638067e-05,
+          0.00014669395695470663
+        ],
+        "cosine": 0.9999646855210339
+      },
+      "rms_density_restriction": 1.2971351227102469e-11,
+      "rms_velocity_restriction_kms": 2.254164696763382e-09
+    },
+    "l": {
+      "density": {
+        "rms_wide": 0.07090592257168163,
+        "rms_nested": 0.06761548085877826,
+        "rms_difference": 0.014902533213816547,
+        "relative_difference": 0.21017332083580156,
+        "mean_offset": [
+          7.785296643301227e-06
+        ],
+        "cosine": 0.9779679188971246
+      },
+      "velocity_kms": {
+        "rms_wide": 15.096036740760562,
+        "rms_nested": 15.091172571369109,
+        "rms_difference": 0.1986273140110518,
+        "relative_difference": 0.013157580192868864,
+        "mean_offset": [
+          0.0021251621063180107,
+          -0.01722182794689052,
+          0.006404594396727745
+        ],
+        "cosine": 0.9999134630694886
+      },
+      "mass_weighted_velocity_kms": {
+        "rms_wide": 15.096036740760562,
+        "rms_nested": 15.091123211865876,
+        "rms_difference": 0.19880056523901807,
+        "relative_difference": 0.013169056796360327,
+        "mean_offset": [
+          0.0021352287136146984,
+          -0.01721447934567094,
+          0.0064007573821315425
+        ],
+        "cosine": 0.9999133127263092
+      },
+      "rms_density_restriction": 6.423120624365006e-10,
+      "rms_velocity_restriction_kms": 2.1130773243894503e-07
+    },
+    "velocity_kms": {
+      "reference_shift": 0.19695445830233482,
+      "over_gravity": 5.3385338296680915,
+      "over_residual": 1.1206226972508821
+    },
+    "density": {
+      "reference_shift": 0.014902533261701137,
+      "over_gravity": 118366.8109149205,
+      "over_residual": 20.31948829789054
+    }
+  },
+  "12": {
+    "cells": 3662336,
+    "q": {
+      "density": {
+        "rms_wide": 0.00013768770593717376,
+        "rms_nested": 0.00013768770055320442,
+        "rms_difference": 1.682079438648846e-10,
+        "relative_difference": 1.221662767347123e-06,
+        "mean_offset": [
+          -2.4407613882999692e-11
+        ],
+        "cosine": 0.9999999999992545
+      },
+      "velocity_kms": {
+        "rms_wide": 0.4261873647230814,
+        "rms_nested": 0.4261913557555467,
+        "rms_difference": 0.00030191122156733526,
+        "relative_difference": 0.0007084002168001965,
+        "mean_offset": [
+          -7.972201694650223e-06,
+          5.406009170853312e-07,
+          7.3178363108744305e-06
+        ],
+        "cosine": 0.9999997491307626
+      },
+      "mass_weighted_velocity_kms": {
+        "rms_wide": 0.4261873647230814,
+        "rms_nested": 0.4261913557552304,
+        "rms_difference": 0.0003019112215428563,
+        "relative_difference": 0.0007084002167427594,
+        "mean_offset": [
+          -7.972202072187013e-06,
+          5.406061745483067e-07,
+          7.317834825476013e-06
+        ],
+        "cosine": 0.9999997491307626
+      },
+      "rms_density_restriction": 2.458712040974897e-12,
+      "rms_velocity_restriction_kms": 4.272756003007944e-10
+    },
+    "l": {
+      "density": {
+        "rms_wide": 0.07110079982448006,
+        "rms_nested": 0.07097154708295074,
+        "rms_difference": 0.003038644989019066,
+        "relative_difference": 0.04273714214917816,
+        "mean_offset": [
+          -2.065104845196231e-07
+        ],
+        "cosine": 0.9990867605247791
+      },
+      "velocity_kms": {
+        "rms_wide": 24.633724671160092,
+        "rms_nested": 24.630865154847402,
+        "rms_difference": 0.18274749149339325,
+        "relative_difference": 0.007418589512260998,
+        "mean_offset": [
+          7.605796277479428e-05,
+          -0.0008656896210004853,
+          0.00033861542493672097
+        ],
+        "cosine": 0.9999724858083807
+      },
+      "mass_weighted_velocity_kms": {
+        "rms_wide": 24.633724671160092,
+        "rms_nested": 24.63086414501554,
+        "rms_difference": 0.18275423582244835,
+        "relative_difference": 0.007418863296641765,
+        "mean_offset": [
+          7.641964571555399e-05,
+          -0.0008654255932480143,
+          0.0003384775649127849
+        ],
+        "cosine": 0.9999724837806454
+      },
+      "rms_density_restriction": 1.2174987588620078e-10,
+      "rms_velocity_restriction_kms": 4.0053257135863675e-08
+    },
+    "velocity_kms": {
+      "reference_shift": 0.18135874603628463,
+      "over_gravity": 2.3087193081839845,
+      "over_residual": 0.6740512112627778
+    },
+    "density": {
+      "reference_shift": 0.003038644998744055,
+      "over_gravity": 13747.068681898323,
+      "over_residual": 3.7188475229110804
+    }
+  }
+}
