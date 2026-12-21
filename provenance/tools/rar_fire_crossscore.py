@@ -208,7 +208,7 @@ for j,ax in enumerate(axes):
               loc="upper right",handlelength=1.15,borderaxespad=.6,frameon=False)
     ax.set_xlabel(("Median absolute error / native vertical moment",
                    "Fraction with error below half the model difference")[j])
-    ax.xaxis.set_major_locator(plt.MaxNLocator(5,prune=None if j else "upper"))
+    ax.set_xticks([0.,.25,.5,.75,1.])
 fig.subplots_adjust(left=.105,right=.99,bottom=.14,top=.98)
 for ext in ["png","pdf"]:
     fig.savefig("dark."+ext,dpi=170)
