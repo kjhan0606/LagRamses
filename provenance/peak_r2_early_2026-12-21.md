@@ -71,3 +71,69 @@ velocity difference. A smooth gradient also contributes to this
 within-cell variance. [Grammar 1799725](peak_r2_draw_plan_2026-12-21.md)
 at a1f0fd1a changes just the three refinement seeds and repeats
 the two initial fields with the same new draw.
+
+## Snapshot checks
+
+[Grammar 1799678](results/peak_r2_early_q_1799678/summary.json)
+finished in 10 min 45 s. The output contains 23,033,137 leaf cells
+and occupies 5,176,926,800 bytes. Its expansion factor was
+0.01007596192292711. The maximum relative residual of the two
+Poisson solves was 9.985 × 10⁻¹⁰ or less. At the snapshot the rms
+of the peculiar force over the box differed from that of the parent
+by 1.41 parts per million. The refinement mask covers only a small
+part of the box. Neither test measures force convergence in the
+central region or at a refinement boundary.
+
+[Grammar 1799679](results/peak_r2_early_l_1799679/summary.json)
+finished in 14 min 21 s. The ΛCDM output occupies 7,837,960,432
+bytes. Both runs wrote one HDF5 snapshot and no backup. The
+[paired measurement](results/peak_r2_gas_1799703/summary.json)
+found one L11 leaf from each model at every selected coordinate.
+The physical cell width there was 0.729 kpc at this early epoch.
+The code checked all leaves in the box for positive density and
+thermal energy. The ranges below cover the entire box.
+
+| Property | QUMOND | ΛCDM |
+|---|---:|---:|
+| Steps up to output | 8 | 9 |
+| Leaf cells | 23,033,137 | 23,978,795 |
+| Proper time elapsed (s) | 1.56645 × 10¹³ | 6.19721 × 10¹² |
+| Gas density relative to the mean | 0.99739–1.00272 | 0.66734–1.40367 |
+| T/μ (K) | 131.533–131.536 | 127.806–185.148 |
+| Largest relative error of summed heating per step | 3.06 × 10⁻¹³ or less | 2.08 × 10⁻¹³ or less |
+
+The time ratio of 2.52767 agrees with the independent integration
+in the startup test. We now have the local thermal sums on both
+meshes. For each level the applied increment agreed with the
+heating term within 10⁻⁷. The last row compares the sum across all
+levels at each step. It does not use the difference of global
+energies that missed the tolerance in the previous test.
+
+## How much did the difference change?
+
+[Grammar 1799703](tools/peak_r2_gas.py) compared the two gas fields
+at fixed positions. We centre each field by subtracting its volume
+mean inside the aperture. Let D be the QUMOND field minus the ΛCDM
+field after centring. We compare the rms of D at the output with
+the rms of the residual D(final) − s D(initial). For density contrast
+we use s = 1. For peculiar velocity we set s = a(initial)/a(final)
+= 0.992461, the decay factor for freely moving particles. The last
+two columns give the rms residual divided by the final rms difference.
+This ratio is an amplitude. The covariance between the reference
+and residual is nonzero, so it cannot be read as a variance fraction.
+
+| Radius in L8 cells | L11 positions | Initial rms velocity difference (km/s) | Final rms velocity difference (km/s) | Density residual | Velocity residual |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 16,896 | 11.360 | 11.403 | 1.052% | 1.157% |
+| 4 | 131,584 | 15.061 | 15.118 | 1.028% | 1.163% |
+| 12 | 3,662,336 | 24.419 | 24.494 | 1.143% | 1.098% |
+
+The velocity columns give the rms norm of a vector difference.
+For the widest selection, the residual is 0.2691 km/s. Internal
+peculiar velocities in QUMOND grew from 0.426 to 0.506 km/s rms.
+In ΛCDM they grew from 24.634 to 24.748 km/s. The QUMOND and ΛCDM
+acceleration fields in the same region have rms amplitudes of
+5.34 × 10⁻¹² and 4.81 × 10⁻¹¹ m s⁻² after subtracting their means.
+The initial fields differ substantially and the durations differ
+as well. This comparison cannot isolate a change in the force law.
+The gas is far from a galaxy in rotational equilibrium.
