@@ -1,0 +1,87 @@
+{
+  "pscz": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=VII%2F221&-c=191.383333%20-0.537778&-c.rs=45&-out.all=1",
+    "rows": [
+      {
+        "recno": "9984",
+        "CNAME": "Q12429-0015",
+        "Oname": "NGC  4668",
+        "PGC": "PGC42999",
+        "Hvel": "1623",
+        "e_Hvel": "7"
+      }
+    ]
+  },
+  "qso": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FMNRAS%2F392%2F19&-c=191.381455%20-0.539965&-c.rs=4&-out.all=1",
+    "rows": [
+      {
+        "recno": "11807",
+        "Name": "J124531.54-003224.0",
+        "RAJ2000": "191.381409",
+        "DEJ2000": "-00.539998",
+        "z2S": "0.0048",
+        "q_z2S": "1",
+        "ID2S": "LINER",
+        "q_ID2S": "1"
+      }
+    ]
+  },
+  "leda_desi": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=V%2F161&-c=191.142083%20-2.318333&-c.rs=6&-out.all=1",
+    "rows": [
+      {
+        "_r": "2.494",
+        "TargetID": "2305843036652839053",
+        "RAICRS": "191.142735008752",
+        "DEICRS": "-02.318568995712",
+        "OType": "STAR",
+        "SubType": "G",
+        "ZWARN": "0",
+        "pmRA": "-5.611",
+        "pmDE": "-8.635"
+      }
+    ]
+  },
+  "leda_sdss": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=V%2F154%2Fsdss16&-c=191.142083%20-2.318333&-c.rs=6&-out=SDSS16%2CRA_ICRS%2CDE_ICRS%2Cclass%2Czsp%2Ce_zsp%2Czph%2Ce_zph",
+    "rows": [
+      {
+        "SDSS16": "SDSS J124434.26-021906.6",
+        "RA_ICRS": "191.142775",
+        "DE_ICRS": "-02.318527",
+        "zsp": null
+      },
+      {
+        "SDSS16": "SDSS J124434.26-021906.6",
+        "RA_ICRS": "191.142773",
+        "DE_ICRS": "-02.318527",
+        "zsp": null
+      },
+      {
+        "SDSS16": "SDSS J124434.26-021906.7",
+        "RA_ICRS": "191.142777",
+        "DE_ICRS": "-02.318532",
+        "zsp": null
+      },
+      {
+        "SDSS16": "SDSS J124434.26-021906.7",
+        "RA_ICRS": "191.142770",
+        "DE_ICRS": "-02.318530",
+        "zsp": null
+      },
+      {
+        "SDSS16": "SDSS J124434.26-021906.7",
+        "RA_ICRS": "191.142772",
+        "DE_ICRS": "-02.318532",
+        "zsp": null
+      },
+      {
+        "SDSS16": "SDSS J124433.89-021908.9",
+        "RA_ICRS": "191.141248",
+        "DE_ICRS": "-02.319140",
+        "zsp": null
+      }
+    ]
+  }
+}
