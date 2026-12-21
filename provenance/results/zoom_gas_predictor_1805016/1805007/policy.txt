@@ -1,0 +1,3 @@
+Dense gas evolution /gpfs/kjhan/RAR_QUMOND/runs/zoom_gas_predictor_1805007/original/effective.nml, 32 steps at dt <= 0.010625. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free 62456156127232 bytes.
+Dense gas evolution /gpfs/kjhan/RAR_QUMOND/runs/zoom_gas_predictor_1805007/remap/effective.nml, 32 steps at dt <= 0.010625. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free 62456156127232 bytes.
+Dense gas evolution /gpfs/kjhan/RAR_QUMOND/runs/zoom_gas_predictor_1805007/history/effective.nml, 32 steps at dt <= 0.010625. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free 62456156127232 bytes.

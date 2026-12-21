@@ -1,0 +1,3 @@
+Gas evolution early /gpfs/kjhan/RAR_QUMOND/runs/zoom_gas_predictor_1805043/original/effective.nml, 8 steps at dt <= 0.02. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free 62487529521152 bytes.
+Gas evolution early /gpfs/kjhan/RAR_QUMOND/runs/zoom_gas_predictor_1805043/remap/effective.nml, 8 steps at dt <= 0.02. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free 62487529521152 bytes.
+Gas evolution early /gpfs/kjhan/RAR_QUMOND/runs/zoom_gas_predictor_1805043/history/effective.nml, 8 steps at dt <= 0.02. noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. Zero dumps or backups. 2 GiB total diagnostic budget. Free 62487529521152 bytes.

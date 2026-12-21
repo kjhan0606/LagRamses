@@ -1,0 +1,527 @@
+{
+  "sample": "stars",
+  "live_particles_by_step": [
+    33,
+    80,
+    123,
+    168,
+    211,
+    252,
+    291,
+    335
+  ],
+  "failed_transport": null,
+  "steps": 8,
+  "order": [
+    "original",
+    "remap",
+    "history"
+  ],
+  "iterations": [
+    338,
+    339,
+    339
+  ],
+  "max_residual": [
+    9.543362444438728e-10,
+    9.543362794375124e-10,
+    9.543362794375124e-10
+  ],
+  "regrids": 7,
+  "saved": [],
+  "used": [],
+  "maxima": {
+    "remap": {
+      "force_l2": 2.1101258000239734e-10,
+      "max_force_error_over_rms": 6.160402391638621e-10,
+      "density_l2": 3.806066630068134e-16
+    },
+    "history": {
+      "force_l2": 2.1101258000239734e-10,
+      "max_force_error_over_rms": 6.160402391638621e-10,
+      "density_l2": 3.806066630068134e-16
+    }
+  },
+  "publications": [
+    {
+      "step": 0,
+      "time": -50.4651866920764,
+      "leaves": 1016,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 0.0,
+        "max_force_error_over_rms": 0.0,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 0.0,
+        "max_force_error_over_rms": 0.0,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 0,
+      "time": -50.4451866920764,
+      "leaves": 1016,
+      "iterations": [
+        12,
+        12,
+        12
+      ],
+      "remap": {
+        "force_l2": 0.0,
+        "max_force_error_over_rms": 0.0,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 0.0,
+        "max_force_error_over_rms": 0.0,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 0,
+      "time": -50.4451866920764,
+      "leaves": 6560,
+      "iterations": [
+        18,
+        18,
+        18
+      ],
+      "remap": {
+        "force_l2": 6.027571229658506e-11,
+        "max_force_error_over_rms": 3.8417536757960693e-10,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 6.027571229658506e-11,
+        "max_force_error_over_rms": 3.8417536757960693e-10,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 0,
+      "time": -50.4451866920764,
+      "leaves": 6560,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 3.172032231080318e-16,
+        "max_force_error_over_rms": 1.941608572172083e-15,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 3.172032231080318e-16,
+        "max_force_error_over_rms": 1.941608572172083e-15,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 1,
+      "time": -50.4251866920764,
+      "leaves": 6560,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 3.3335755777754134e-16,
+        "max_force_error_over_rms": 1.9680798226818548e-15,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 3.3335755777754134e-16,
+        "max_force_error_over_rms": 1.9680798226818548e-15,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 1,
+      "time": -50.4251866920764,
+      "leaves": 26825,
+      "iterations": [
+        14,
+        15,
+        15
+      ],
+      "remap": {
+        "force_l2": 1.958557908885574e-10,
+        "max_force_error_over_rms": 5.338056857054917e-10,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 1.958557908885574e-10,
+        "max_force_error_over_rms": 5.338056857054917e-10,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 1,
+      "time": -50.4251866920764,
+      "leaves": 26825,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 5.83374998349057e-16,
+        "max_force_error_over_rms": 3.269784262634011e-15,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 5.83374998349057e-16,
+        "max_force_error_over_rms": 3.269784262634011e-15,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 2,
+      "time": -50.4051866920764,
+      "leaves": 26825,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 2.96017762955848e-16,
+        "max_force_error_over_rms": 2.020379207733926e-15,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 2.96017762955848e-16,
+        "max_force_error_over_rms": 2.020379207733926e-15,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 2,
+      "time": -50.4051866920764,
+      "leaves": 29968,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 1.9990642707103248e-10,
+        "max_force_error_over_rms": 5.071962825586866e-10,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 1.9990642707103248e-10,
+        "max_force_error_over_rms": 5.071962825586866e-10,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 2,
+      "time": -50.4051866920764,
+      "leaves": 29968,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 6.63501339190058e-16,
+        "max_force_error_over_rms": 3.31078174790202e-15,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 6.63501339190058e-16,
+        "max_force_error_over_rms": 3.31078174790202e-15,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 3,
+      "time": -50.3851866920764,
+      "leaves": 29968,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 5.272737819543445e-16,
+        "max_force_error_over_rms": 6.943817044932969e-15,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 5.272737819543445e-16,
+        "max_force_error_over_rms": 6.943817044932969e-15,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 3,
+      "time": -50.3851866920764,
+      "leaves": 29968,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 4.413002849983504e-16,
+        "max_force_error_over_rms": 5.817004483682064e-15,
+        "density_l2": 0.0
+      },
+      "history": {
+        "force_l2": 4.413002849983504e-16,
+        "max_force_error_over_rms": 5.817004483682064e-15,
+        "density_l2": 0.0
+      }
+    },
+    {
+      "step": 4,
+      "time": -50.3651866920764,
+      "leaves": 29968,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 5.988969054700795e-16,
+        "max_force_error_over_rms": 3.0078203549358632e-15,
+        "density_l2": 3.377730978266933e-17
+      },
+      "history": {
+        "force_l2": 5.988969054700795e-16,
+        "max_force_error_over_rms": 3.0078203549358632e-15,
+        "density_l2": 3.377730978266933e-17
+      }
+    },
+    {
+      "step": 4,
+      "time": -50.3651866920764,
+      "leaves": 30073,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 2.07675850064545e-10,
+        "max_force_error_over_rms": 6.160402391638621e-10,
+        "density_l2": 3.3777311604006e-17
+      },
+      "history": {
+        "force_l2": 2.07675850064545e-10,
+        "max_force_error_over_rms": 6.160402391638621e-10,
+        "density_l2": 3.3777311604006e-17
+      }
+    },
+    {
+      "step": 4,
+      "time": -50.3651866920764,
+      "leaves": 30073,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 6.504849045568772e-16,
+        "max_force_error_over_rms": 3.007605836463552e-15,
+        "density_l2": 3.3777119189130126e-17
+      },
+      "history": {
+        "force_l2": 6.504849045568772e-16,
+        "max_force_error_over_rms": 3.007605836463552e-15,
+        "density_l2": 3.3777119189130126e-17
+      }
+    },
+    {
+      "step": 5,
+      "time": -50.3451866920764,
+      "leaves": 30073,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 4.3057988527994313e-16,
+        "max_force_error_over_rms": 2.89910917240959e-15,
+        "density_l2": 7.508223800469187e-17
+      },
+      "history": {
+        "force_l2": 4.3057988527994313e-16,
+        "max_force_error_over_rms": 2.89910917240959e-15,
+        "density_l2": 7.508223800469187e-17
+      }
+    },
+    {
+      "step": 5,
+      "time": -50.3451866920764,
+      "leaves": 30136,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 2.1101258000239734e-10,
+        "max_force_error_over_rms": 6.06530948774953e-10,
+        "density_l2": 7.508223825335141e-17
+      },
+      "history": {
+        "force_l2": 2.1101258000239734e-10,
+        "max_force_error_over_rms": 6.06530948774953e-10,
+        "density_l2": 7.508223825335141e-17
+      }
+    },
+    {
+      "step": 5,
+      "time": -50.3451866920764,
+      "leaves": 30136,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 6.007617540081094e-16,
+        "max_force_error_over_rms": 3.0556714253662854e-15,
+        "density_l2": 7.50818918782791e-17
+      },
+      "history": {
+        "force_l2": 6.007617540081094e-16,
+        "max_force_error_over_rms": 3.0556714253662854e-15,
+        "density_l2": 7.50818918782791e-17
+      }
+    },
+    {
+      "step": 6,
+      "time": -50.3251866920764,
+      "leaves": 30136,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 5.775105603488066e-16,
+        "max_force_error_over_rms": 5.982954466611675e-15,
+        "density_l2": 2.2137175268278394e-16
+      },
+      "history": {
+        "force_l2": 5.775105603488066e-16,
+        "max_force_error_over_rms": 5.982954466611675e-15,
+        "density_l2": 2.2137175268278394e-16
+      }
+    },
+    {
+      "step": 6,
+      "time": -50.3251866920764,
+      "leaves": 30108,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 2.0295724630514172e-10,
+        "max_force_error_over_rms": 5.883437258427314e-10,
+        "density_l2": 2.213717592447607e-16
+      },
+      "history": {
+        "force_l2": 2.0295724630514172e-10,
+        "max_force_error_over_rms": 5.883437258427314e-10,
+        "density_l2": 2.213717592447607e-16
+      }
+    },
+    {
+      "step": 6,
+      "time": -50.3251866920764,
+      "leaves": 30108,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 6.62697428506769e-16,
+        "max_force_error_over_rms": 6.193446242645216e-15,
+        "density_l2": 2.2136052531603742e-16
+      },
+      "history": {
+        "force_l2": 6.62697428506769e-16,
+        "max_force_error_over_rms": 6.193446242645216e-15,
+        "density_l2": 2.2136052531603742e-16
+      }
+    },
+    {
+      "step": 7,
+      "time": -50.3051866920764,
+      "leaves": 30108,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 5.597125523724338e-16,
+        "max_force_error_over_rms": 9.34602408302631e-15,
+        "density_l2": 3.806066260346756e-16
+      },
+      "history": {
+        "force_l2": 5.597125523724338e-16,
+        "max_force_error_over_rms": 9.34602408302631e-15,
+        "density_l2": 3.806066260346756e-16
+      }
+    },
+    {
+      "step": 7,
+      "time": -50.3051866920764,
+      "leaves": 29933,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 2.0535482633354492e-10,
+        "max_force_error_over_rms": 5.934521499581113e-10,
+        "density_l2": 3.806066630068134e-16
+      },
+      "history": {
+        "force_l2": 2.0535482633354492e-10,
+        "max_force_error_over_rms": 5.934521499581113e-10,
+        "density_l2": 3.806066630068134e-16
+      }
+    },
+    {
+      "step": 7,
+      "time": -50.3051866920764,
+      "leaves": 29933,
+      "iterations": [
+        14,
+        14,
+        14
+      ],
+      "remap": {
+        "force_l2": 7.278203955830911e-16,
+        "max_force_error_over_rms": 9.645987312066293e-15,
+        "density_l2": 3.8060453340970077e-16
+      },
+      "history": {
+        "force_l2": 7.278203955830911e-16,
+        "max_force_error_over_rms": 9.645987312066293e-15,
+        "density_l2": 3.8060453340970077e-16
+      }
+    }
+  ]
+}
