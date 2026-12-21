@@ -1,0 +1,35 @@
+{
+  "box_kpc": 80.0,
+  "mesh": 256,
+  "stellar_mass_msun": 25362782.282828216,
+  "gas_mass_msun": 320342968.7499999,
+  "results": [
+    {
+      "iterations": 288,
+      "status": 0,
+      "residual": 7.593051947866595e-10,
+      "fraction": 0.0,
+      "sum_potential_relative_l2": 5.891310930012353e-15,
+      "min_rational_over_qumond": 1.0145434418722117,
+      "max_rational_over_qumond": 1.02435318914381
+    },
+    {
+      "iterations": 247,
+      "status": 0,
+      "residual": 8.429857475455635e-10,
+      "fraction": 0.25,
+      "sum_potential_relative_l2": 5.357728469664836e-15,
+      "min_rational_over_qumond": 1.0126147949739954,
+      "max_rational_over_qumond": 1.0215046057485517
+    },
+    {
+      "iterations": 0,
+      "status": 0,
+      "residual": 0.0,
+      "fraction": 1.0,
+      "sum_potential_relative_l2": 4.820384954444278e-15,
+      "min_rational_over_qumond": 0.9999999999999991,
+      "max_rational_over_qumond": 1.0000000000000009
+    }
+  ]
+}
