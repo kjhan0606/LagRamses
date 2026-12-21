@@ -77,3 +77,61 @@ change in velocity in this interval. The response partly cancels B
 in this pilot. The rms velocity response changes by less than 0.1
 per cent under averaging. This test uses one evolved mesh at one
 site. It tests spatial averaging and does not measure convergence.
+
+## Wide zoom at (15, 226, 88)
+
+[The Newtonian control](results/peak_r2_early_n_1799762/summary.json)
+completed in 9 min 22 s. It wrote a single snapshot of 5,176,926,800
+bytes. The [audit](tools/peak_dual_newton.py) found no iteration of
+the phantom-density solve, a maximum relative Poisson residual of
+9.95 × 10⁻¹⁰ or less, and positive density and internal energy.
+Both Q and N reached a = 0.01007596192292711 at step eight with
+23,033,137 leaf cells. Their rms accelerations over the entire box
+were 6.4122 × 10⁻⁷ and 7.0279 × 10⁻⁸ in code units. The ratios
+below refer instead to the fields after removing the local means.
+
+[Grammar 1799776](results/peak_r2_response_1799776/summary.json)
+ran at 67e83340. The radii are in L8 cell widths. Within each
+aperture we compare the same L11 positions across all three runs.
+The table gives rms peculiar velocity differences in km/s and the
+dimensionless signed projection. The last column removes a separate
+mean from each parent cell before taking the rms of G.
+
+| Radius | Positions | Q − L | D | G | B | Projection | G within parents |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 16,896 | 11.40301 | 0.131969 | 0.020850 | 0.136719 | −0.02416 | 0.006346 |
+| 4 | 131,584 | 15.11790 | 0.175754 | 0.036893 | 0.180700 | −0.00650 | 0.005761 |
+| 12 | 3,662,336 | 24.49442 | 0.269058 | 0.078554 | 0.298550 | −0.07300 | 0.004043 |
+
+![Velocity differences over each aperture and within parent cells](results/peak_r2_flow_plot_1799794/velocities.png)
+
+[Figure PDF](results/peak_r2_flow_plot_1799794/velocities.pdf)
+from Grammar 1799794 at 1bd26c5f. The left panel removes the mean
+of each aperture. The right panel measures variations within L8 cells.
+
+The rms acceleration ratios Q/N decrease from 24.96 to 23.22 and
+17.07 as the radius increases. The rms differences in acceleration
+are 1.334, 2.361 and 5.026 × 10⁻¹² m/s², respectively. Multiplying
+the final acceleration difference by the elapsed proper time of
+1.56645 × 10¹³ s reproduces the Q − N velocity response to a relative
+rms error of 0.22 to 0.25 per cent. This check covers eight steps.
+
+## Interpretation
+
+The initial velocity fields account for most of the difference between
+Q and L at this epoch. At radius 12 the rms drops from 24.494 to
+0.269 km/s after subtracting the freely decaying initial velocity
+difference. Changing the force law on the same baryons partly cancels
+the remaining difference, reducing it from 0.299 to 0.269 km/s. The
+rms change in density contrast between Q and N is only 2.21 × 10⁻⁷.
+
+Removing the mean of each parent cell reduces the velocity response
+from 78.55 to 4.04 m/s at radius 12. Most of the response therefore
+reflects coherent motion across cells at this time. At radius two the
+two sites give 20.85 and 5.25 m/s at common sampling. They share a
+box and differ in location and mesh history. These measurements
+cannot establish resolution convergence or population scatter.
+
+A later comparison at the same expansion factor can test whether
+the response grows within the parent cells. No rotation curve or
+radial acceleration relation can yet be inferred from these gas flows.

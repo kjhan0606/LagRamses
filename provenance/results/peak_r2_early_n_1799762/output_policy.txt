@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_r2_early_n_NQWUuNKu/effective.nml z99 L11 short evolution. noutput=1 tout=1e100 fbackup=1e9 one dump no backups model=n dt=0.0425 nstepmax=9 foutput=8 aout=1.1 checkpoint at step 8 about 5-7 GiB budget=21474836480 free=86638399062016
