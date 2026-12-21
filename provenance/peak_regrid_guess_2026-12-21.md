@@ -152,3 +152,15 @@ No dump or backup is due. The allowance for logs is 4 GiB with
 102 TiB free at launch. The cap is eight hours for 16 MPI ranks at
 20 GiB each. The production trajectory and recovery jobs are unchanged.
 The job was released at 03:18 KST on 21 December and was queued at 03:19.
+
+Grammar 1797554 completed in 4 h 1 min with no new dump. Across ten
+successive mesh changes the remapped initial guess reduced the number
+of post-remesh iterations from 1540 to 395. Across all 32 updates the
+iteration count fell by 34.0%. The measured time for the ten updates
+with mesh changes fell from 3.52 h to 2.04 h. The maximum relative
+difference in the integrated gas energy was below 4.45 × 10⁻¹⁶.
+The full-physics parent run 1793734 independently shows the same
+cost mechanism when its mesh begins to change at step 249. Both
+Poisson solves there reach their 1e−9 relative residual tolerance.
+See the [evolved comparison](results/peak_warm_l14_1797554/) and the
+[per-solve breakdown and matched timings](results/q_regrid_work_1804414/).
