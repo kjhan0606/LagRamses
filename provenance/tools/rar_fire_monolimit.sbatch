@@ -31,11 +31,15 @@ show tools/rar_fire_monolimit.py >task.py
 show tools/rar_fire_losscore.py |sed '/^fits,views = /,$d' >previous.py
 show tools/rar_fire_monocommon.py >common.py
 for j in {0..7};do
-    u=$base/rar_fire_monofield_1799795_$j
+    run=1799795
+    pin=bb724b4b40cb8a255b28a7ff4ae820c3f1c44b13
+    if [[ $j == 6 ]];then run=1799814;pin=ff7ec30a46951f416e218e13aa3d659867b488d9;fi
+    u=$base/rar_fire_monofield_${run}_$j
     grep -Fxq SPHERICAL_FIELDS_VERIFIED "$u/COMPLETE"
-    grep -Fxq bb724b4b40cb8a255b28a7ff4ae820c3f1c44b13 "$u/revision.txt"
-    cmp "$u/task.py" <(show tools/rar_fire_monofield.py)
+    grep -Fxq "$pin" "$u/revision.txt"
+    cmp "$u/task.py" <(git -C "$repo" show "$pin:provenance/tools/rar_fire_monofield.py")
     (cd "$u";sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    cp "$u/artifacts.sha256" "source$j.sha256"
     cp "$u/shells.csv" "shells$j.csv"
     d=$base/rar_fire_splitlos_1799756_$j
     grep -Fxq LOS_FIELDS_VERIFIED "$d/COMPLETE"
@@ -55,7 +59,7 @@ ln -s "$d"/{m11b,m11c,m11h}.npz .
 cp "$d"/{native,stencil,reference}.py .
 show results/rar_fire_donorgas_1797763/rotation.csv >rotation.csv
 export MPLCONFIGDIR="$out/.mpl" MPLBACKEND=Agg
-sha256sum *.py *.npz job.sbatch *.csv *.txt "$base"/rar_fire_{monofield_1799795,splitlos_1799756}_?/artifacts.sha256 >inputs.sha256
+sha256sum *.py *.npz job.sbatch *.csv *.txt source?.sha256 "$base"/rar_fire_splitlos_1799756_?/artifacts.sha256 >inputs.sha256
 /home/kjhan/miniconda3/bin/python -IsB task.py >progress.txt
 sha256sum --strict --status -c inputs.sha256
 grep -Fxq EXTERIOR_LIMITS_VERIFIED progress.txt
