@@ -1,0 +1,151 @@
+{
+  "base_deg": 42.6,
+  "peak_increment_deg": 0.6175,
+  "thin_circular_ring_axis_ratio_change": 0.007337576712940219,
+  "profiles": {
+    "NGC1672.1fr2a_noclean_fin.dat": {
+      "rows": [
+        {
+          "radius_arcsec": 120.0,
+          "q": 0.47643040000000003,
+          "sigma_q": 0.02495653,
+          "pa_image_deg": 80.95691,
+          "sigma_pa_deg": 1.720512,
+          "stop": 0,
+          "ndata": 105,
+          "nflag": 8
+        },
+        {
+          "radius_arcsec": 152.0,
+          "q": 0.8589131999999999,
+          "sigma_q": 0.01978426,
+          "pa_image_deg": -3.229266,
+          "sigma_pa_deg": 4.187638,
+          "stop": 0,
+          "ndata": 114,
+          "nflag": 12
+        },
+        {
+          "radius_arcsec": 184.0001,
+          "q": 0.8647441,
+          "sigma_q": 0.0150865,
+          "pa_image_deg": -23.44162,
+          "sigma_pa_deg": 3.393248,
+          "stop": 0,
+          "ndata": 106,
+          "nflag": 20
+        }
+      ],
+      "acute_pa_change_deg": 84.18617599999999,
+      "middle_formal_error_over_trial_q_change": 2.6962934459151033
+    },
+    "NGC1672.1fr6a_noclean_fin.dat": {
+      "rows": [
+        {
+          "radius_arcsec": 120.0,
+          "q": 0.4793402,
+          "sigma_q": 0.02547121,
+          "pa_image_deg": 81.83985,
+          "sigma_pa_deg": 1.767039,
+          "stop": 0,
+          "ndata": 101,
+          "nflag": 6
+        },
+        {
+          "radius_arcsec": 150.0,
+          "q": 0.95206124,
+          "sigma_q": 0.03088759,
+          "pa_image_deg": -25.26327,
+          "sigma_pa_deg": 18.30806,
+          "stop": 2,
+          "ndata": 120,
+          "nflag": 6
+        },
+        {
+          "radius_arcsec": 186.0,
+          "q": 0.8505626,
+          "sigma_q": 0.01244588,
+          "pa_image_deg": -25.72893,
+          "sigma_pa_deg": 2.537823,
+          "stop": 0,
+          "ndata": 118,
+          "nflag": 8
+        }
+      ],
+      "acute_pa_change_deg": 72.89688000000001,
+      "middle_formal_error_over_trial_q_change": 4.209508289777474
+    },
+    "NGC1672.2fr2a_noclean_fin.dat": {
+      "rows": [
+        {
+          "radius_arcsec": 120.0,
+          "q": 0.4551471,
+          "sigma_q": 0.03720286,
+          "pa_image_deg": 83.67744,
+          "sigma_pa_deg": 2.493583,
+          "stop": 0,
+          "ndata": 99,
+          "nflag": 10
+        },
+        {
+          "radius_arcsec": 152.0001,
+          "q": 0.8556616,
+          "sigma_q": 0.02665583,
+          "pa_image_deg": -14.15345,
+          "sigma_pa_deg": 5.533667,
+          "stop": 0,
+          "ndata": 111,
+          "nflag": 15
+        },
+        {
+          "radius_arcsec": 184.0001,
+          "q": 0.8250828,
+          "sigma_q": 0.01594065,
+          "pa_image_deg": -29.42443,
+          "sigma_pa_deg": 2.761825,
+          "stop": 0,
+          "ndata": 110,
+          "nflag": 16
+        }
+      ],
+      "acute_pa_change_deg": 82.16910999999999,
+      "middle_formal_error_over_trial_q_change": 3.6327838253453595
+    },
+    "NGC1672.2fr6a_noclean_fin.dat": {
+      "rows": [
+        {
+          "radius_arcsec": 120.0,
+          "q": 0.47055480000000005,
+          "sigma_q": 0.02757702,
+          "pa_image_deg": 82.27801,
+          "sigma_pa_deg": 1.884075,
+          "stop": 0,
+          "ndata": 100,
+          "nflag": 6
+        },
+        {
+          "radius_arcsec": 150.0,
+          "q": 0.8891655,
+          "sigma_q": 0.02838963,
+          "pa_image_deg": -8.295182,
+          "sigma_pa_deg": 7.609237,
+          "stop": 0,
+          "ndata": 121,
+          "nflag": 5
+        },
+        {
+          "radius_arcsec": 186.0,
+          "q": 0.8497437,
+          "sigma_q": 0.013891,
+          "pa_image_deg": -25.18417,
+          "sigma_pa_deg": 2.809843,
+          "stop": 0,
+          "ndata": 119,
+          "nflag": 7
+        }
+      ],
+      "acute_pa_change_deg": 89.426808,
+      "middle_formal_error_over_trial_q_change": 3.8690743702799493
+    }
+  }
+}
