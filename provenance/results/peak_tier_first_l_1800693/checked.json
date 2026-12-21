@@ -1,0 +1,10 @@
+{
+  "model": "l",
+  "epoch": 0.01000222816632185,
+  "mass": 0.156513330720835,
+  "mask_mass": 1.76796488969583e-06,
+  "expected_mask": 1.7679648896957466e-06,
+  "relative_error": 4.729550084903167e-14,
+  "finite_checks": 30,
+  "min_logged_internal_energy": 1.304e-13
+}
