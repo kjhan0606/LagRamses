@@ -44,21 +44,22 @@ control_z84|control_z71)
      sha256sum --strict --status -c artifacts.sha256 selection.sha256)
     cp "$ref/cells.csv" earlier.csv
     cp "$ref/growth.json" earlier.json ;;
-g434|g451|g470|g451_resume|g470_resume)
-    if [[ $target == g434 ]]; then
-        seed_id=1802010; q_id=1803416; l_id=1803417
-    elif [[ $target == g451 ]]; then
-        seed_id=1801685; q_id=1801899; l_id=1801900
-    else
-        seed_id=1801818; q_id=1802164; l_id=1802165
-    fi
+g434|g451|g470|g1059|g487|g503|g434_resume|g451_resume|g470_resume)
+    case $target in
+        g434) seed_id=1802010; q_id=1803416; l_id=1803417 ;;
+        g451) seed_id=1801685; q_id=1801899; l_id=1801900 ;;
+        g470) seed_id=1801818; q_id=1802164; l_id=1802165 ;;
+        g1059) seed_id=1802278; q_id=1803619; l_id=1803620 ;;
+        g487) seed_id=1802632; q_id=1803621; l_id=1803622; stage_id=1802634 ;;
+        g503) seed_id=1802633; q_id=1803623; l_id=1803624; stage_id=1802635 ;;
+    esac
     hashes=checkpoint.sha256; finest=12
     if [[ $kind == *_resume ]]; then
-        if [[ $target == g451 ]]; then
-            l_id=1802556; q_id=1802555; first_growth=1802155
-        else
-            l_id=1802777; q_id=1802776; first_growth=1802169
-        fi
+        case $target in
+            g434) l_id=1803527; q_id=1803525; first_growth=1803499 ;;
+            g451) l_id=1802556; q_id=1802555; first_growth=1802155 ;;
+            g470) l_id=1802777; q_id=1802776; first_growth=1802169 ;;
+        esac
         l=${target}_resume_l_$l_id; q=${target}_resume_q_$q_id
         output=00002; marker=${target^^}_RESUMED_VERIFIED
         ref=$base/analysis/zoom_trace_growth_${target}_$first_growth
@@ -86,11 +87,18 @@ for b in l q;do
 done
 case $kind in
  control|control_z84|control_z71) cmp {l,q}/site.json; sha256sum q/site.json >selection.sha256 ;;
- g434|g451|g470|g451_resume|g470_resume)
+ g434|g451|g470|g1059|g487|g503|g434_resume|g451_resume|g470_resume)
     for b in l q; do
-        for field in ic_deltab ic_refmap; do
-            [[ "$b/ic$finest/$field" -ef "$seed/$b/ics/level_012/$field" ]]
-        done
+        [[ "$b/ic$finest/ic_deltab" -ef "$seed/$b/ics/level_012/ic_deltab" ]]
+        mask=$seed/$b/ics/level_012/ic_refmap
+        if [[ $target == g487 || $target == g503 ]]; then
+            stage=$base/initial_conditions/${target}_reader_inputs_$stage_id
+            (cd "$stage"; grep -Fxq "${target^^}_PAIRED_READER_INPUTS_VERIFIED" COMPLETE
+             sha256sum --strict --status -c artifacts.sha256
+             grep -E "  $b/ic12/ic_refmap$" views.sha256 | sha256sum --strict --status -c -)
+            mask=$stage/compact/$b/mask_012
+        fi
+        [[ "$b/ic$finest/ic_refmap" -ef "$mask" ]]
     done
     sha256sum points.txt regions.json >selection.sha256 ;;
 esac

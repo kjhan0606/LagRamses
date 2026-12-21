@@ -67,12 +67,14 @@ def evolved(root, cells, box, omega, slot, output):
 
 
 def select(kind):
-    if kind in ("g434", "g451", "g470"):
+    trace_sizes = {"g434": 2196, "g451": 2015, "g470": 2334,
+                   "g1059": 770, "g487": 2563, "g503": 4296}
+    if kind in trace_sizes:
         points=np.loadtxt("points.txt")
         cells=np.floor(points*256).astype(int)
         np.testing.assert_allclose(points*256,cells+.5,rtol=0,atol=1.e-8)
         shift=json.loads(Path("regions.json").read_text())[kind]["shift"]
-        expected = {"g434": 2196, "g451": 2015, "g470": 2334}[kind]
+        expected = trace_sizes[kind]
         if cells.shape != (expected, 3) or np.any((cells < 0) | (cells >= 256)):
             raise ValueError(f"Invalid parent coordinates for {kind}")
         return (cells+shift)%256,12,25.
@@ -89,7 +91,7 @@ def main(kind, output="00001"):
     cells,level,box=select(target)
     assert np.unique(cells,axis=0).shape==cells.shape
     reference = None
-    if kind in ("control_z84", "control_z71", "g451_resume", "g470_resume"):
+    if kind in ("control_z84", "control_z71") or kind.endswith("_resume"):
         reference = np.genfromtxt("earlier.csv", delimiter=",", names=True)
         np.testing.assert_array_equal(cells, np.column_stack([reference[k] for k in ("ix", "iy", "iz")]))
         earlier = json.loads(Path("earlier.json").read_text())
