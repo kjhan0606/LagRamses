@@ -14,7 +14,7 @@ from lcdm_g434_music_replay import open_field, read_plane
 from zoom_target_grids import grids
 
 
-def check(model, target="g451"):
+def check(model, target="g451", noise_precision="double"):
     root = Path(model)
     log = (root/"music.conf_log.txt").read_text()
     geo = grids(root/"music.conf_log.txt")
@@ -24,7 +24,8 @@ def check(model, target="g451"):
     if model=="l":
         archived = Path("/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_enclosing_z99_1746560")
         phase = compare_noise(root/"wnoise_0008.bin",np.array(geo["shift"]),
-                              archived/"g434/wnoise_0008.bin",np.array([-50,119,10]))
+                              archived/"g434/wnoise_0008.bin",np.array([-50,119,10]),
+                              candidate_precision=noise_precision)
         Path("phase.json").write_text(json.dumps(phase,indent=2))
         assert phase["agrees_to_roundoff"]
     else:

@@ -49,10 +49,20 @@ def noise_digests(path, shift):
         return sha256(data).hexdigest(), registered_hash(data, shift, GRID_SIZE)
 
 
-def compare_noise(path, shift, reference_path, reference_shift):
+def open_base_noise(path, precision):
+    dtype = np.dtype({"single": "<f4", "double": "<f8"}[precision])
     shape = (GRID_SIZE,) * 3
-    first, second = [np.memmap(file, dtype='<f8', mode='r', offset=HEADER.size, shape=shape)
-                     for file in (path, reference_path)]
+    with Path(path).open("rb") as stream:
+        if stream.read(HEADER.size) != HEADER.pack(*shape):
+            raise ValueError(f"unexpected base noise header in {path}")
+        if stream.seek(0, 2) != HEADER.size + GRID_SIZE**3 * dtype.itemsize:
+            raise ValueError(f"unexpected {precision}-precision base noise length in {path}")
+        return np.memmap(stream, dtype=dtype, mode="r", offset=HEADER.size, shape=shape)
+
+
+def compare_noise(path, shift, reference_path, reference_shift, candidate_precision="double"):
+    first = open_base_noise(path, candidate_precision)
+    second = open_base_noise(reference_path, "double")
     dx, dy, dz = np.asarray(shift) - reference_shift
     sum_squared, reference_sum_squared, max_abs, exact_count = 0.0, 0.0, 0.0, 0
     for x in range(GRID_SIZE):
@@ -67,8 +77,10 @@ def compare_noise(path, shift, reference_path, reference_shift):
         exact_count += int(np.count_nonzero(diff == 0))
     count = GRID_SIZE**3
     reference_rms = (reference_sum_squared / count)**0.5
-    tolerance = 8 * np.finfo(float).eps * reference_rms
+    tolerance = 8 * np.finfo(first.dtype).eps * reference_rms
     return {
+        'candidate_precision': candidate_precision,
+        'relative_rms_difference': (sum_squared / reference_sum_squared)**0.5 if reference_sum_squared else None,
         'exactly_equal_samples': exact_count,
         'total_samples': count,
         'rms_difference': (sum_squared / count)**0.5,
