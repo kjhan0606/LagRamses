@@ -1,0 +1,68 @@
+{
+  "mode": "replay",
+  "shift": [
+    112,
+    -98,
+    39
+  ],
+  "wide": {
+    "pre_split_samples": 6044968,
+    "holes": 0,
+    "clearance": {
+      "radius_parent": 12,
+      "particles": 3662336,
+      "centre_misses": 0,
+      "cic_misses": 0,
+      "min_spare_layers": 5,
+      "peak_axis_displacement_cells": 2.7546210289001465,
+      "coarse": {
+        "8": {
+          "candidates": 11103,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "9": {
+          "candidates": 60453,
+          "possible_incoming": 0,
+          "guard_cells": [
+            2,
+            2,
+            2
+          ]
+        },
+        "10": {
+          "candidates": 448217,
+          "possible_incoming": 0,
+          "guard_cells": [
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      "possible_incoming": 0
+    }
+  },
+  "budget": {
+    "finest": 11,
+    "grids": {
+      "8": 2097152,
+      "11": 827362,
+      "10": 148208,
+      "9": 32675
+    },
+    "cdm_by_level": {
+      "8": 16744541,
+      "11": 6618896,
+      "10": 358302,
+      "9": 113192
+    },
+    "cdm": 23834931,
+    "octs": 3404990,
+    "raw_marked": 6044968
+  }
+}
