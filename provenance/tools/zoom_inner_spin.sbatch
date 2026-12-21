@@ -11,6 +11,7 @@ set -Eeuo pipefail
 umask 077
 module purge
 module load python/3.11
+unset PYTHONHOME PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?revision}
@@ -35,14 +36,13 @@ for g in g434 g451 g470;do
     show "$src/origins.csv.gz" >"$g.csv.gz"
     show "$src/summary.json" >"$g.json"
     show "$src/artifacts.sha256" | sed -n -e "s/  origins.csv.gz$/  $g.csv.gz/p" -e "s/  summary.json$/  $g.json/p" |sha256sum --strict --status -c -
-    seed=$(/usr/bin/python3 -c 'import json,sys; a,b=[json.load(open(f)) for f in sys.argv[1:]]; assert a["seed"]==b["seed"]; print(a["seed"])' "$g.json" "$ref/$g.json")
+    seed=$(/home/kjhan/miniconda3/bin/python -IsB -c 'import json,sys; a,b=[json.load(open(f)) for f in sys.argv[1:]]; assert a["seed"]==b["seed"]; print(a["seed"])' "$g.json" "$ref/$g.json")
     grep 'level_012/' "$ref/$g-fields.sha256" >"$g-fields.sha256"
     test "$(wc -l <"$g-fields.sha256")" = 10
     (cd "$seed";sha256sum --strict --status -c "$out/$g-fields.sha256")
 done
 sha256sum *.py *.csv.gz membership.csv history.csv *.json *-fields.sha256 "$ref/artifacts.sha256" >inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 /home/kjhan/miniconda3/bin/python -sB zoom_inner_spin.py >summary.txt
 sha256sum --strict --status -c inputs.sha256
 sha256sum inputs.sha256 job.sbatch revision.txt inner.csv summary.txt >artifacts.sha256
