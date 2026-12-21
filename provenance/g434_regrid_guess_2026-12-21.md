@@ -80,3 +80,15 @@ This supports testing remapping across a saved restart. The interval
 contains only seven transport updates after a remap and does not test
 the local force error at a disc radius. Leave the production default
 unchanged pending a comparison of the fields and a restart check.
+
+## Position-matched force measurements
+
+The gravity-work logs also contain the vector used in the gas momentum
+update at the minimum of the transported internal energy density on each
+occupied level of each rank. [Grammar 1804429](results/g434_local_force_1804429/)
+paired the accelerations by cell position, level and time. Across 343
+measurements after the first regrid, the median relative vector
+difference was 8.05 × 10⁻¹¹ and the largest was 7.26 × 10⁻⁸.
+The local comparison samples seven subsequent updates and contains
+seven measurements at level 13. It measures solver sensitivity in
+expanding gas before a disc forms.
