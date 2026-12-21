@@ -43,3 +43,18 @@ At the initial epoch, the radii 0, 2, 4 and 12 contain 1, 33, 257 and
 7,153 particles respectively, all from the selected region. The
 archived z ≃ 49 run 1780511 has different GRAFIC displacement hashes.
 It cannot serve as a later output of this realization.
+
+## Endpoint analysis
+
+Job 1799915 at b0548b31 exercised the endpoint reader on the earlier
+output 1795166. That run failed its energy test. Its data are excluded
+from the scientific comparison. This test only verifies that the
+initial mapping can be reproduced and the ID join and aperture counts
+can be computed for an evolved snapshot of the same format.
+
+The [endpoint job](tools/peak_idtrace.sbatch) requires the successful
+wide ΛCDM parent and repeats the initial measurement. It will save the
+initial lattice coordinates of particles arriving within 12 parent
+intervals. This facilitates later checks of coarser contamination in
+the zoom. The table alone cannot establish a galaxy-scale mass
+resolution or the fraction of gas from the same starting region.

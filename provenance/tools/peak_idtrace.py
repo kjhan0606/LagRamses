@@ -133,6 +133,15 @@ def main(mode):
                       rms_motion_cells=float(np.sqrt(np.mean(dr**2))),
                       aperture=measure(y,original2,count))
         assert dr.max()<N/4
+        final_voxel = np.floor(y).astype(np.int32)
+        d = d2(final_voxel)
+        ii = np.flatnonzero(d<=144)
+        table = np.column_stack((ii+1, cells[ii], final_voxel[ii], d[ii], original2[ii], count[ii]))
+        assert len(table)==report["aperture"][12]["particles"]
+        np.savetxt("origins.csv", table, fmt="%d", delimiter=",", comments="",
+                   header="particle_id,ix,iy,iz,fx,fy,fz,final_r2,initial_r2,children_L11")
+        readback = np.loadtxt("origins.csv",skiprows=1,delimiter=",",ndmin=2,dtype=np.int64)
+        np.testing.assert_array_equal(readback,table)
     print(json.dumps(report,indent=2,allow_nan=False))
 
 

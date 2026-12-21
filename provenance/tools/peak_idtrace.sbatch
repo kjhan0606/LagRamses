@@ -67,4 +67,5 @@ fi
 /home/kjhan/miniconda3/bin/python -sB task.py "$mode" >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt policy.txt plan.md inputs.sha256 summary.json >artifacts.sha256
+if [[ $mode != initial ]];then sha256sum origins.csv >>artifacts.sha256;fi
 echo "$marker" >COMPLETE

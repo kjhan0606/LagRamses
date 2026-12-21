@@ -29,3 +29,10 @@ The final comparison requires successful parent 1798809, its wide
 energy check and matching initial files. Also reject displacements of
 a quarter box or more as a gross mismatch. This last check alone cannot
 detect a permutation among neighbouring particles.
+
+Record each arriving ID and its initial lattice site and final voxel
+within 12 grid intervals. This allows a subsequent lagMUSIC selection
+to include individual sites outside the original sphere. Radius columns
+are squared distances in periodic parent indices. The last column gives
+the number of marked L11 children of the initial site. Use the CSV only
+from the successful parent analysis.
