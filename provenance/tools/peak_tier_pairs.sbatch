@@ -41,6 +41,6 @@ cmp cut/q/registration.json cut/l/registration.json
 sha256sum job.sbatch revision.txt policy.txt plan.md *.py cut/artifacts.sha256 tier/{artifacts,fields}.sha256 >inputs.sha256
 /home/kjhan/miniconda3/bin/python -sB task.py >summary.json
 sha256sum --strict --status -c inputs.sha256
-(cd cut;sha256sum --strict --status -c ../fields.sha256)
+(cd cut;sha256sum --strict --status -c "$out/fields.sha256")
 sha256sum job.sbatch revision.txt policy.txt plan.md inputs.sha256 summary.json fields.sha256 >artifacts.sha256
 echo TIER_PAIRS_VERIFIED >COMPLETE
