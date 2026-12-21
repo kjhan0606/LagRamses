@@ -19,7 +19,13 @@ case ${1:?zoom region or model} in
 esac
 phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320
-if [[ ${1:-} == --from-resume || ${1:-} == --from-extend ]]; then
+if [[ ${1:-} == --from-621 ]]; then
+    phase=z39; previous=step621; marker=STEP621; end_marker=Z39; prepare=z39
+    readout=00004; writeout=00005
+    parent_id=${2:?step 621 job}
+    [[ $parent_id =~ ^[0-9]+$ ]]
+    shift 2
+elif [[ ${1:-} == --from-resume || ${1:-} == --from-extend ]]; then
     source_phase=$1
     parent_id=${2:?completed restart job}
     [[ $parent_id =~ ^[0-9]+$ ]]
@@ -77,11 +83,17 @@ options=()
 if [[ $model == l ]]; then
     qid=${2:?QUMOND continuation job}
     [[ $qid =~ ^[0-9]+$ ]]
-    partner=$base/runs/${target}_${phase}_q_$qid
-    (cd "$partner"; grep -Fxq "${target^^}_${end_marker}_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
-    cp "$partner/summary.json" partner.json
-    cp "$partner/overlap.json" q_start.json
-    py -c 'import json,numpy as np,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; np.testing.assert_allclose(a["aexp"],b["saved_aexp"],rtol=1e-11,atol=0)' "$prior/summary.json" q_start.json
+    if [[ $phase == z39 ]]; then
+        partner=$base/runs/${target}_step621_q_$qid
+        (cd "$partner"; grep -Fxq "${target^^}_STEP621_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+        cp "$partner/summary.json" partner.json
+    else
+        partner=$base/runs/${target}_${phase}_q_$qid
+        (cd "$partner"; grep -Fxq "${target^^}_${end_marker}_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+        cp "$partner/summary.json" partner.json
+        cp "$partner/overlap.json" q_start.json
+        py -c 'import json,numpy as np,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; np.testing.assert_allclose(a["aexp"],b["saved_aexp"],rtol=1e-11,atol=0)' "$prior/summary.json" q_start.json
+    fi
     options=(partner.json)
 fi
 py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
@@ -102,12 +114,15 @@ for f in "${logs[@]}"; do
  if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
 py zoom_resume.py compare "$model" "$prior" "output_$readout/data_$readout.h5" >overlap.json
-options=()
-if [[ $model == l ]]; then
+if [[ $phase == z39 ]]; then
+    options=(--fixed-epoch --target 0.025)
+elif [[ $model == l ]]; then
     epoch=$(py -c 'import json; print(json.load(open("partner.json"))["aexp"])')
     options=(--target "$epoch")
+else
+    options=(--qumond-step "$end_step")
 fi
-py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 --qumond-step "$end_step" "${options[@]}" >summary.json
+py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 "${options[@]}" >summary.json
 py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.json")]; assert a["saved_aexp"]<b["aexp"] and a["step"]<b["step"]'
 (cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)
 sha256sum --strict --status -c inputs.sha256

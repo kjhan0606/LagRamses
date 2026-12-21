@@ -76,7 +76,11 @@ def measure(path, model, cap, target=None, qumond_step=160):
             np.testing.assert_allclose(epoch,target,rtol=1e-11,atol=0)
         assert epoch > .01 and h['nlevelmax'].item() == cap and step > 0
         if model == 'q':
-            assert step == h['qumond_source_generation'].item() == qumond_step
+            assert step == h['qumond_source_generation'].item()
+            if qumond_step is None:
+                assert target is not None
+            else:
+                assert step == qumond_step
             assert h['qumond_source_mode'].item()==127 and h['qumond_force_enabled'].item()==1
             assert h['qumond_particle_cloud_width'].item()==h['qumond_sink_cloud_width'].item()==2.**(1-cap)
         inv = particle_inventory(f)
@@ -132,8 +136,15 @@ if __name__ == '__main__':
     p.add_argument('snapshot',type=Path)
     p.add_argument('--cap',type=int,required=True)
     p.add_argument('--target',type=float)
-    p.add_argument('--qumond-step',type=int,default=160)
+    p.add_argument('--qumond-step',type=int)
+    p.add_argument('--fixed-epoch',action='store_true')
     args=parser.parse_args()
+    if args.mode == 'measure':
+        if args.fixed_epoch:
+            if args.target is None or args.qumond_step is not None:
+                parser.error("A fixed epoch requires a target and no prescribed step")
+        elif args.qumond_step is None:
+            args.qumond_step = 160
     record=(prepare(args.model,args.reference,args.partner) if args.mode=='prepare'
             else measure(args.snapshot,args.model,args.cap,args.target,args.qumond_step))
     print(json.dumps(record,indent=2,allow_nan=False))

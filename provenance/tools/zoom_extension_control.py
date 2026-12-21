@@ -10,7 +10,7 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
-from zoom_resume import prepare
+from zoom_resume import prepare, overlap
 
 
 def read(path):
@@ -23,7 +23,7 @@ def clock(omega, cap):
         return quad(lambda u: 1/math.sqrt(u**3*(omega+(1-omega)*u**3)),
                     .01,a,epsabs=1e-12,epsrel=1e-12)[0]
     ceiling = {str(n):brentq(lambda a: elapsed(a)-n*cap,.01,1) for n in (160,320,480,620,621)}
-    floors = {str(z):math.ceil(elapsed(1/(1+z))/cap) for z in (49,9,0)}
+    floors = {str(z):math.ceil(elapsed(1/(1+z))/cap) for z in (49,39,9,0)}
     return ceiling,floors
 
 
@@ -117,6 +117,37 @@ def verify(base):
             assert final["nstepmax"]=="1039" and final["foutput"]=="1000000000"
         result["branches"][m]["step621_dry_run_policy"]=upcoming
         os.chdir(out)
+        directory = continuation/"output_00004"
+        directory.mkdir()
+        (directory/"data_00004.h5").symlink_to(actual)
+        (continuation/"policy.json").write_text(json.dumps(upcoming))
+        info.update(step=621 if m=="q" else 690,aexp=amax["621"])
+        (continuation/"summary.json").write_text(json.dumps(info))
+        fixed = work/"z39"
+        fixed.mkdir()
+        os.chdir(fixed)
+        if m == "l":
+            try:
+                prepare(m, continuation, q_example, 4, .025)
+            except AssertionError:
+                assert not Path("effective.nml").exists()
+            else:
+                raise AssertionError("Accepted an unmatched starting epoch")
+        plan = prepare(m, continuation, q_later if m=="l" else None, 4, .025)
+        new = assignments(Path("effective.nml").read_text())
+        assert new["nrestart"] == "4" and new["noutput"] == "1"
+        assert new["foutput"] == new["fbackup"] == "1000000000"
+        assert new["match_aout"] == ".true." and float(new["aout"]) == .025
+        assert int(new["nstepmax"]) == info["step"] + 512
+        allowed = {"nrestart","nstepmax","foutput","match_aout","aout"}
+        assert {k:v for k,v in final.items() if k not in allowed} == {
+            k:v for k,v in new.items() if k not in allowed}
+        result["branches"][m]["z39_dry_run_policy"] = plan
+        os.chdir(out)
+    fixture = base/"runs/zoom_q_aout_1804858"
+    result["scheduled_restart"] = overlap(
+        "q", (fixture/"fresh/rank_0.log").read_text(), (fixture/"restart/rank_0.log").read_text(),
+        fixture/"fresh/output_00001/data_00001.h5", stopped_at_output=True)
     result["first_step_runtime_scenarios"]=[]
     for group,refq in [(434,1802014),(451,1801737),(470,1801838)]:
         log=(base/f"runs/g{group}_first_q_{refq}/rank_0.log").read_text()

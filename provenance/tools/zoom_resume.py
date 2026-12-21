@@ -13,25 +13,40 @@ from check_qumond_cosmo_step import records
 Q_STEPS = (0, 160, 320, 480, 621)
 
 
-def prepare(model, parent, partner, restart=1):
+def prepare(model, parent, partner, restart=1, target_epoch=None):
     info = json.loads((parent / 'summary.json').read_text())
     step = info['step']
     assert info['model'] == model and step > 0
-    if not 1 <= restart < len(Q_STEPS)-1:
-        raise ValueError("Unexpected restart output number")
-    q_end = Q_STEPS[restart+1]
+    if target_epoch is None:
+        if not 1 <= restart < len(Q_STEPS)-1:
+            raise ValueError("Unexpected restart output number")
+        q_end = Q_STEPS[restart+1]
+    elif restart != 4 or not info["aexp"] < target_epoch < 1:
+        raise ValueError("Invalid fixed-epoch continuation")
     snapshot = parent / f'output_{restart:05}/data_{restart:05}.h5'
     assert snapshot.stat().st_size == info['checkpoint_bytes']
     text = (parent / 'effective.nml').read_text()
-    target = 1.1
+    target = 1.1 if target_epoch is None else target_epoch
+    periodic = 10**9
     changes = {'nrestart': (str(restart-1), str(restart))}
     if model == 'q':
         assert step == Q_STEPS[restart]
-        changes.update(nstepmax=(str(step+1),str(q_end+1)), foutput=(str(step),str(q_end)))
+        if target_epoch is None:
+            periodic = q_end
+            limit = q_end + 1
+        else:
+            limit = step + 512
+            assert not re.search(r'(?im)^\s*match_aout\s*=', text)
+            changes['aout'] = '1.1', format(target,'.17g') + '\n match_aout=.true.'
+        changes.update(nstepmax=(str(step+1),str(limit)), foutput=(str(step),str(periodic)))
     else:
         q = json.loads(partner.read_text())
-        target = q['aexp']
-        assert q['model'] == 'q' and q['step'] == q_end and info['aexp'] < target < 1
+        if target_epoch is None:
+            target = q['aexp']
+            assert q['model'] == 'q' and q['step'] == q_end and info['aexp'] < target < 1
+        else:
+            assert q['model'] == 'q' and q['step'] == Q_STEPS[restart]
+            np.testing.assert_allclose(q['aexp'], info['aexp'], rtol=1e-11, atol=0)
         previous_start = 0 if restart==1 else json.loads((parent/'policy.json').read_text())['start_step']
         assert 0 <= previous_start < step < previous_start+512
         changes['nstepmax'] = str(previous_start+512), str(step+512)
@@ -52,12 +67,12 @@ def prepare(model, parent, partner, restart=1):
     assert {'noutput=1','tout=1.0d100','fbackup=1000000000','levelmax=20','rar_birth_level=20',
             'hydro=.true.','metal=.true.','cooling=.true.','agn=.true.',
             'dust_mass_enabled=.false.',"radiation_transport='none'"} <= settings
-    assert (f'foutput={q_end}' if model=='q' else 'match_aout=.true.') in settings
-    if model=='l':
-        assert 'foutput=1000000000' in settings
+    assert f'foutput={periodic}' in settings
+    if periodic == 10**9:
+        assert 'match_aout=.true.' in settings and f'aout={target:.17g}' in settings
     else:
         assert 'aout=1.1' in settings
-    if restart == 3:
+    if restart >= 3:
         required = {'cosmo=.true.', 'poisson=.true.', 'use_fftw=.true.',
                     'abort_on_mg_nonconvergence=.true.', 'rt=.false.', 'sink=.true.',
                     'eps_star=0.01', 'haardt_madau=.true.', 'sink_AGN=.true.',
@@ -69,12 +84,13 @@ def prepare(model, parent, partner, restart=1):
     assert free > 2*snapshot.stat().st_size + 4*1024**3
     deck.write_text(text)
     return dict(namelist=str(deck.resolve()),start_step=step,start_aexp=info['aexp'],
-                noutput=1,scheduled_aout=target,periodic_steps=q_end if model=='q' else 10**9,
+                noutput=1,scheduled_aout=target,periodic_steps=periodic,
                 expected_new_dumps=1,expected_backups=0,estimated_dump_bytes=info['checkpoint_bytes'],
                 free_bytes=free)
 
 
-def overlap(model, oldlog, newlog, path):
+def overlap(model, oldlog, newlog, path, *, stopped_at_output=False):
+    """Check the replayed update, or the gravity solve at a scheduled stop."""
     markers=['HDF5: streaming restore with saved Hilbert ownership','STELLAR_SOURCE_RESTART_IDENTITY_PASS']
     markers.extend(f'HDF5 {field} restore done.' for field in ('AMR','hydro','poisson','particle'))
     assert all(marker in newlog for marker in markers)
@@ -85,6 +101,21 @@ def overlap(model, oldlog, newlog, path):
         if model=='q':
             clock=records(newlog,'RAR_QUMOND_RESTART_CLOCK_V1',3)
             np.testing.assert_allclose(clock, [[step,attrs['time'].item(),attrs['qumond_proper_time'].item()]],rtol=1e-13,atol=1e-12)
+            if stopped_at_output:
+                # At the final aout the solver exits before the next gas update.
+                # Compare the last published field with the restored predictor.
+                time = attrs['time'].item()
+                assert attrs["qumond_source_generation"].item() == step
+                before = records(oldlog, "RAR_QUMOND_PUBLICATION_V1", 10)[-1]
+                after = records(newlog, "RAR_QUMOND_PUBLICATION_V1", 10)[0]
+                assert before[0] == step - 1 and after[0] == step
+                np.testing.assert_allclose([before[1], after[1]], time, rtol=1e-13, atol=1e-12)
+                assert before[2] == after[2] > 0
+                for row in (before, after):
+                    assert np.isfinite(row).all() and np.max(np.abs(row[5:7])) <= 1e-9
+                np.testing.assert_allclose(after[-1], before[-1], rtol=1e-7, atol=1e-25)
+                return dict(model=model, step=step, saved_aexp=epoch, leaves=int(after[2]),
+                            rms_force_before=before[-1], rms_force_restored=after[-1])
     phase,width=('before_native_return',34) if model=='q' else ('before_agn',33)
     rows=[]
     for log in (oldlog,newlog):
@@ -110,8 +141,12 @@ if __name__=='__main__':
     restarts = {'prepare': 1, 'extend': 2, 'step621': 3}
     if mode in restarts:
         result=prepare(model,parent,Path(extra[0]) if extra else None, restarts[mode])
+    elif mode=='z39':
+        result = prepare(model, parent, Path(extra[0]) if extra else None, 4, 1/40)
     elif mode=='compare':
-        result=overlap(model,(parent/'rank_0.log').read_text(),Path('rank_0.log').read_text(),Path(extra[0]))
+        policy = json.loads((parent / 'policy.json').read_text())
+        result = overlap(model, (parent/'rank_0.log').read_text(), Path('rank_0.log').read_text(),
+                         Path(extra[0]), stopped_at_output=model=='q' and policy['scheduled_aout'] <= 1)
     else:
         raise ValueError(mode)
     print(json.dumps(result,indent=2,allow_nan=False))
