@@ -1,0 +1,3 @@
+PASS: warped projection, bounded tilt, mass conservation and analytic force sampling
+PASS: zero-warp samples reproduce the established planar interpolator
+PASS: planar vertical stencil agrees within the exponential-tail bound
