@@ -54,13 +54,13 @@ def face_divergence(root, cells, box, omega, level):
     return np.asarray(divergence)
 
 
-def predict(root, cells, box, cosmology):
+def predict(root, cells, box, cosmology, level=14):
     om, ol, ok, h0, a = cosmology
     # Integral(dt/a) in Mpc/(km/s), with the background of the actual checkpoint.
     start_a = float(np.float32(.01))
     distance = quad(lambda u: 1/(h0*np.sqrt(om*u+ok*u*u+ol*u**4)), start_a, a)[0]
     dx = (box/256) / (h0/100)
-    return -distance/dx * face_divergence(root, cells, box, om, 14), distance, dx
+    return -distance/dx * face_divergence(root, cells, box, om, level), distance, dx
 
 
 def measure(parent, output):

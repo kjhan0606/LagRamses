@@ -8,10 +8,10 @@ import numpy as np
 from zoom_trace_growth import evolved, initial
 
 
-def compare_sites(first, second, expected_a, sites, pred, step, output):
+def compare_sites(first, second, expected_a, sites, pred, step, output, level=14):
     assert len(np.unique(sites, axis=0)) == 33
     paths = {"n": first, "q": second}
-    base, _ = initial(first, sites, 14, 100., .0493017)
+    base, _ = initial(first, sites, level, 100., .0493017)
     values = {}
     report = {}
     for key, root in paths.items():

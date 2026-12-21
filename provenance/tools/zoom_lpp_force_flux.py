@@ -9,7 +9,7 @@ from zoom_force_flux import compare_sites
 from zoom_initial_flux import predict
 
 
-def run(n, q, step, output):
+def run(n, q, step, output, level=14):
     site = json.loads(Path("site.json").read_text())
     if site["site"] != "l_PP" or site["original_xyz"] != [210, 232, 191]:
         raise ValueError("Unexpected parent site")
@@ -23,10 +23,11 @@ def run(n, q, step, output):
     cosmo = tuple(h[k] for k in ("omega_m","omega_l","omega_k","H0","aexp"))
     ref = json.loads(Path(f"first_site_{step}.json").read_text())
     np.testing.assert_allclose(h["aexp"],ref["aexp"],rtol=1e-12,atol=0)
-    pred, _, _ = predict(n,cells,100.,cosmo)
-    return compare_sites(n,q,ref["aexp"],cells,pred,step,output)
+    pred, _, _ = predict(n,cells,100.,cosmo,level)
+    return compare_sites(n,q,ref["aexp"],cells,pred,step,output,level)
 
 
 if __name__ == "__main__":
-    n,q,step,output = sys.argv[1:]
-    print(json.dumps(run(Path(n),Path(q),int(step),output),indent=2,allow_nan=False))
+    n,q,step,output,*levels = sys.argv[1:]
+    level = int(levels[0]) if levels else 14
+    print(json.dumps(run(Path(n),Path(q),int(step),output,level),indent=2,allow_nan=False))
