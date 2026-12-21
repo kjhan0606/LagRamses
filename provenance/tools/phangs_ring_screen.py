@@ -29,19 +29,19 @@ def forces(r, sigma, epsilon, order=16, step=.001):
 
 def check_kernel():
     # Compare two signed ring forces to a direct angular and radial quadrature.
-    r = np.array([.25, .75, 1.25])
-    sigma = np.array([[0.], [1.], [0.]])
+    r = np.array([.25, .75, 1.25, 1.75])
+    sigma = np.array([[0.], [0.], [1.], [0.]])
     u, w = leggauss(64)
-    s = .75 + .25 * u[:, None]
+    s = 1.25 + .25 * u[:, None]
     theta = np.pi * (u + 1)
     for e in (.25, .5):
         analytic = forces(r, sigma, e)[:, 0]
-        for j in (0, 2):
+        for j in (0, 3):
             x = r[j] - s * np.cos(theta)
             d2 = (r[j]-s)**2 + 2*r[j]*s*(1-np.cos(theta)) + e**2
             direct = G*1e6*np.pi*.25*np.sum(w[:,None]*w*s*x/d2**1.5)
             np.testing.assert_allclose(analytic[j], direct, rtol=3e-5)
-        assert analytic[0] < 0 < analytic[2]
+        assert analytic[0] < 0 < analytic[3]
 
 
 def membership(hosts):
