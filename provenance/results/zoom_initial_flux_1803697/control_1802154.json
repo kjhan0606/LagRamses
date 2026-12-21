@@ -1,0 +1,28 @@
+{
+  "z": 98.24610748325411,
+  "cells": 33,
+  "l": {
+    "flux_time_mpc_per_kms": 2.0054737810009473e-05,
+    "cell_comoving_mpc": 0.5799064674295302,
+    "predicted_mean": 0.00024282922950521498,
+    "measured_mean": 0.0002441949308874502,
+    "predicted_rms": 0.00046752313769432845,
+    "measured_rms": 0.00046767420521025917,
+    "prediction_error_rms": 4.182679865420555e-06,
+    "relative_rms_error": 0.008943576145150204,
+    "cell_correlation": 0.9999523088585249,
+    "matching_signs": 33
+  },
+  "q": {
+    "flux_time_mpc_per_kms": 5.06917827291242e-05,
+    "cell_comoving_mpc": 0.5799064674295302,
+    "predicted_mean": 3.8704679681586945e-06,
+    "measured_mean": 4.1455917875692965e-06,
+    "predicted_rms": 3.875059708878229e-06,
+    "measured_rms": 4.1503452230926994e-06,
+    "prediction_error_rms": 2.753138635997348e-07,
+    "relative_rms_error": 0.06633517184736262,
+    "cell_correlation": 0.9999364589424873,
+    "matching_signs": 33
+  }
+}
