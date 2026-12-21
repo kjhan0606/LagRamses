@@ -17,7 +17,7 @@ rev=${1:?pinned revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/peak_zoom_l49.sbatch")
 root=$base/runs/peak_zoom_l49_$SLURM_JOB_ID
 site=$2
-test "$#" -eq 2 || [[ $# == 3 && $site == l_PP && $3 == split ]]
+test "$#" -eq 2 || [[ $# == 3 && $3 == split ]]
 case $site in
     l_PP)
         prior=$base/runs/peak_calibrated_lsegment_1789434
@@ -34,6 +34,10 @@ case $site in
         flag=QPP_LCDM_320_VERIFIED
         script=peak_qpp_lsegment.sbatch
         partner=$base/runs/peak_zoom_q49_1790790
+        if [[ ${3:-} == split ]];then
+            prior=$base/runs/peak_qpp_lsegment_1797593
+            partner=$base/runs/peak_z49_leg_1803889
+        fi
         mode=127 ;;
     *) exit 2 ;;
 esac
@@ -59,8 +63,15 @@ if [[ ${3:-} == split ]];then
     for name in peak_z49_chain peak_z49_leg peak_q320_route;do
         git -C "$repo" show "$rev:provenance/tools/$name.py" >"$name.py"
     done
-    /home/kjhan/miniconda3/bin/python -sB peak_z49_chain.py complete >chain.json
-    git -C "$repo" show "$rev:provenance/results/peak_reference_zoom_1781057/summary.json" >site.json
+    /home/kjhan/miniconda3/bin/python -sB peak_z49_chain.py complete "$site" >chain.json
+    meta=peak_reference_zoom_1781057
+    if [[ $site == q_PP ]];then
+        source <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_replay_source.sh")
+        check_qpp_replay 1797577
+        meta=peak_qpp_zoom_1790373
+    fi
+    git -C "$repo" show "$rev:provenance/results/$meta/summary.json" >site.json
+    if [[ $site == q_PP ]];then cmp "$prior/site.json" site.json;fi
     cmp "$partner/site.json" site.json
     echo "$target" >epoch.txt
 else
