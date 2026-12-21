@@ -1,0 +1,15 @@
+{
+  "rows": 8,
+  "joint03": {
+    "random": 0,
+    "l_initial": 0,
+    "q_initial": 0,
+    "q_late": 0
+  },
+  "joint10": {
+    "random": 6,
+    "l_initial": 0,
+    "q_initial": 0,
+    "q_late": 0
+  }
+}
