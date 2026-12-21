@@ -31,3 +31,39 @@ The time limit is three hours and the request is 32 GiB per MPI rank.
 Grammar jobs 1800693 (ΛCDM), 1800694 (QUMOND) and 1800695 (Newtonian
 gas) must all succeed before 1800696 compares the accelerations.
 The CDM analysis only reads initial conditions and can run separately.
+
+## Measurement
+
+[Grammar 1800708](results/peak_ellipsoid_cdm_1800708/summary.json)
+finished in 77 seconds with revision c3750194. No snapshots or
+backups were written. We verified the two product manifests, the
+domain shifts and the membership of every common site.
+
+The rms shift between particle centres is 0.02656 L14 cells. The
+99th percentile is 0.05280 and the largest shift is 0.07795.
+The cell that contains the centre changes for 3.600% of particles.
+The CIC stencil changes for 3.565%. With the mean vector removed,
+the velocity difference is 0.08623 km s⁻¹ rms, or 0.7473% of the
+old velocity dispersion in three dimensions.
+
+Both CIC sums agree with the total particle count to a relative
+tolerance of 10⁻¹³. Total variation over the padded grid is
+0.0035813. Moving 0.3581% of the common mass among cells would
+suffice to match the two distributions. This metric uses all of
+the common mass including contributions outside the old mask.
+
+| Region | Old rms | RMS change | Ratio |
+|---|---:|---:|---:|
+| Common volume | 0.27391 | 0.00974 | 3.56% |
+| Edge | 0.49241 | 0.00911 | 1.85% |
+| Interior | 0.13414 | 0.00967 | 7.21% |
+| Seven central parents | 0.13381 | 0.00997 | 7.45% |
+
+The first two columns give mass per cell in units of one L14
+particle after subtracting each regional mean. The absolute rms
+change is similar at the edge and in the centre. The smaller
+denominator in the centre explains much of the difference between
+the ratios. The sample is truncated at the old mask and excludes
+incoming contributions from unselected particles. The different
+ratios do not demonstrate a larger numerical error in the centre.
+Measure the full acceleration separately in job 1800696.
