@@ -95,16 +95,17 @@ def load(branch):
 def tally(x,y,axis):
     diff = x-y
     norm = lambda a: np.sum(a*a)
-    return np.array([len(x),norm(x),norm(y),norm(diff),norm(diff[:,axis]),np.sum(x*y)])
+    return np.array([len(x),norm(x),norm(y),norm(diff),norm(diff[:,axis]),sum(norm(diff[:,j]) for j in range(3) if j!=axis),np.sum(x*y)])
 
 
 def report(v):
-    count,s0,s1,sd,sn,dot = v
+    count,s0,s1,sd,sn,st,dot = v
+    np.testing.assert_allclose(sn+st,sd,atol=0.,rtol=1.e-12)
     assert count>0 and min(s0,s1)>0 and sn<=sd*(1.+1.e-12)
     np.testing.assert_allclose(s0+s1-2*dot,sd,atol=s1*1.e-12,rtol=1.e-8)
     return dict(count=int(count),coarse_rms=np.sqrt(s0/count),fine_rms=np.sqrt(s1/count),
                 delta_rms=np.sqrt(sd/count),relative_l2=np.sqrt(sd/s1),
-                normal=np.sqrt(sn/count),transverse=np.sqrt(max(0.,sd-sn)/count),
+                normal=np.sqrt(sn/count),transverse=np.sqrt(st/count),
                 cosine=dot/np.sqrt(s0*s1))
 
 
@@ -136,7 +137,7 @@ def segments(a,b,mask,valid,sep):
                     continue
                 def jump(F):
                     return F[sep:][sl][select]-F[sl][select]
-                stats.setdefault(label,np.zeros(6))
+                stats.setdefault(label,np.zeros(7))
                 stats[label] += tally(jump(A),jump(B),axis)
     return {label:report(value) for label,value in stats.items()}, int(lost)
 
@@ -163,7 +164,7 @@ def run(branch):
     meta["missing_segments"] = {}
     for sep in seps:
         former = benchmark[str(sep)+"_full"]
-        for_test = np.zeros(6)
+        for_test = np.zeros(7)
         for axis in range(3):
             def diff(f):
                 x = np.moveaxis(f[sl],axis,0)
