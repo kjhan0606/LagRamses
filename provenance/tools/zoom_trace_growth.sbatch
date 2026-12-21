@@ -24,10 +24,25 @@ cmp "$0" <(show zoom_trace_growth.sbatch)
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 for script in zoom_trace_growth lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density;do show "$script.py" >"$script.py";done
+output=00001
 case $kind in
 control)
     l=peak_qpp_p3_epoch_l_1793175; q=peak_qpp_p3_epoch_q_1793174
     marker=QPP_P3_EPOCH_VERIFIED; hashes=full.sha256; finest=14 ;;
+control_z84|control_z71)
+    if [[ $kind == control_z84 ]]; then
+        l=peak_qpp_p3_z84_l_1793479; q=peak_qpp_p3_z84_q_1793478
+        output=00002; marker=QPP_P3_Z84_VERIFIED
+    else
+        l=peak_qpp_p3_z71_l_1793735; q=peak_qpp_p3_z71_q_1793734
+        output=00003; marker=QPP_P3_Z71_VERIFIED
+    fi
+    hashes=full.sha256; finest=14
+    ref=$base/analysis/zoom_trace_growth_control_1802154
+    (cd "$ref"; grep -Fxq 'control TRACE_GROWTH_VERIFIED' COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 selection.sha256)
+    cp "$ref/cells.csv" earlier.csv
+    cp "$ref/growth.json" earlier.json ;;
 g451|g470)
     if [[ $kind == g451 ]]; then
         seed_id=1801685; q_id=1801899; l_id=1801900
@@ -46,12 +61,12 @@ ln -s "$base/runs/$l" l
 ln -s "$base/runs/$q" q
 for b in l q;do
     (cd "$b"; grep -Fxq "$marker $b" COMPLETE; sha256sum --strict --status -c artifacts.sha256
-     grep '  output_00001/data_00001.h5$' "$hashes" >"$out/$b-snapshot.sha256"
+     awk -v path="output_$output/data_$output.h5" '$2 == path' "$hashes" >"$out/$b-snapshot.sha256"
      test "$(wc -l <"$out/$b-snapshot.sha256")" = 1
      sha256sum --strict --status -c "$out/$b-snapshot.sha256")
 done
 case $kind in
- control) cmp {l,q}/site.json; sha256sum q/site.json >selection.sha256 ;;
+ control|control_z84|control_z71) cmp {l,q}/site.json; sha256sum q/site.json >selection.sha256 ;;
  g451|g470)
     for b in l q; do
         for field in ic_deltab ic_refmap; do
@@ -61,7 +76,11 @@ case $kind in
     sha256sum points.txt regions.json >selection.sha256 ;;
 esac
 sha256sum *.py selection.sha256 {l,q}-snapshot.sha256 {l,q}/ic$finest/ic_{refmap,deltab} >inputs.sha256
-/home/kjhan/miniconda3/bin/python -sB zoom_trace_growth.py "$kind" >growth.json
+if [[ $kind == control_z* ]]; then
+    cmp selection.sha256 "$ref/selection.sha256"
+    sha256sum earlier.csv earlier.json >>inputs.sha256
+fi
+/home/kjhan/miniconda3/bin/python -sB zoom_trace_growth.py "$kind" "$output" >growth.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 growth.json cells.csv >artifacts.sha256
 echo "$kind TRACE_GROWTH_VERIFIED" >COMPLETE

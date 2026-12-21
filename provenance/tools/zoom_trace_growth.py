@@ -20,11 +20,11 @@ def initial(root, cells, level, box, omega):
     return np.maximum(1.+delta,.1).mean(axis=1), origin
 
 
-def evolved(root, cells, box, omega, slot):
+def evolved(root, cells, box, omega, slot, output):
     lookup = np.full((256,)*3,-1,dtype=np.int32)
     lookup[tuple(cells.T)] = np.arange(len(cells))
     columns = np.zeros((len(cells),3))
-    with h5py.File(root/"output_00001/data_00001.h5","r") as snap:
+    with h5py.File(root/f"output_{output}/data_{output}.h5","r") as snap:
         hdr = snap["header"].attrs
         attr = lambda key: np.asarray(hdr[key]).item()
         np.testing.assert_allclose([attr("boxlen_ini"),attr("omega_m"),attr("omega_b")],
@@ -76,7 +76,7 @@ def select(kind):
         if cells.shape != (expected, 3) or np.any((cells < 0) | (cells >= 256)):
             raise ValueError(f"Invalid parent coordinates for {kind}")
         return (cells+shift)%256,12,25.
-    assert kind=="control"
+    assert kind in ("control", "control_z84", "control_z71")
     site=json.loads(Path("q/site.json").read_text())
     assert site["original_xyz"]==[244,168,81]
     offsets=np.indices((5,)*3).reshape(3,-1).T-2
@@ -84,14 +84,20 @@ def select(kind):
     return (site["original_xyz"]+np.array(site["shift_xyz"])+offsets)%256,14,100.
 
 
-def main(kind):
+def main(kind, output="00001"):
     cells,level,box=select(kind)
     assert np.unique(cells,axis=0).shape==cells.shape
+    reference = None
+    if kind in ("control_z84", "control_z71"):
+        reference = np.genfromtxt("earlier.csv", delimiter=",", names=True)
+        np.testing.assert_array_equal(cells, np.column_stack([reference[k] for k in ("ix", "iy", "iz")]))
+        earlier = json.loads(Path("earlier.json").read_text())
+        assert earlier["sample"] == "control" and earlier["cells"] == len(cells)
     rows=[cells]
     results={}
     for model,om,slot in (("l",.315,18),("q",.0493017,19)):
         start,origin=initial(Path(model),cells,level,box,om)
-        epoch,final,tag=evolved(Path(model),cells,box,om,slot)
+        epoch,final,tag=evolved(Path(model),cells,box,om,slot,output)
         if model=="l":
             ref_epoch,ref_origin=epoch,origin
         else:
@@ -102,6 +108,13 @@ def main(kind):
             final_density_over_mean=float(final.mean()), fractional_gas_mass_change=final.sum()/start.sum()-1,
             rms_parent_density_change=np.sqrt(np.mean((final-start)**2)),
             final_mass_from_initial_refined_mask=tag.sum()/final.sum())
+        if reference is not None:
+            np.testing.assert_allclose(start, reference[f"{model}_initial"], atol=1.e-13, rtol=0)
+            assert .01 < earlier["aexp"] < epoch
+            previous = reference[f"{model}_final"]
+            results[model].update(earlier_aexp=earlier["aexp"],
+                mass_change_since_earlier=final.sum()/previous.sum()-1,
+                parent_cells_gaining_gas=int(np.count_nonzero(final > previous)))
     np.savetxt("cells.csv",np.column_stack(rows),delimiter=",",comments="",
                header="ix,iy,iz,l_initial,l_final,l_final_tagged,q_initial,q_final,q_final_tagged",
                fmt=["%i"]*3+["%.16e"]*6)
@@ -112,4 +125,4 @@ def main(kind):
 
 
 if __name__=="__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])
