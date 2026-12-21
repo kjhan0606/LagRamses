@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_origin9_l_qmLCDOe5/effective.nml branch=l z99 -> z9. 10 GiB budget including tag and one 5.2 GiB snapshot. Free 84448418725888 bytes. noutput=1 aout=0.10003091600664463 tout=1e100 foutput=fbackup=1e9. Zero backups.

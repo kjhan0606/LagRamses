@@ -1,0 +1,268 @@
+{
+  "initial_max_over_mean": 1.0027029502671219,
+  "initial_volumes": {
+    "tag": 114.87579345703125,
+    "box": 259.083984375
+  },
+  "max_initial_mass_parent_cells": {
+    "tag": 115.18629701364176,
+    "box": 259.7842754997734
+  },
+  "centres": [
+    {
+      "central_cell_mass": 602.3143459200735,
+      "rank": 1,
+      "xyz": [
+        6,
+        110,
+        159
+      ],
+      "distance_to_highest_cells": 135.72030061858837,
+      "radii": [
+        {
+          "radius": 2,
+          "C": 5.138250481324503,
+          "principal_max": -0.6002635273418863,
+          "principal_max_excised": -0.5992311108051415,
+          "principal_max_uniform": -0.016979151529053382,
+          "shifted_max": -0.01882825824588198,
+          "negative_all_axes_shifts": 6,
+          "fixed_position_initial_over_mean": 1.0017442561361494,
+          "gas_mass_parent_cells": 3417.0310101685927,
+          "min_volume_parent_cells": 3407.819842614694,
+          "min_spherical_radius_mpc_h": 3.646610465544136,
+          "l14_equivalent_cells": 893339525,
+          "max_initial_fraction": {
+            "tag": 0.033709467859923986,
+            "box": 0.0760263148700415
+          }
+        },
+        {
+          "radius": 4,
+          "C": 4.520886342754901,
+          "principal_max": -0.06396787677181139,
+          "principal_max_excised": -0.06592926287146285,
+          "principal_max_uniform": 0.5308026152838689,
+          "shifted_max": 0.09975116916599094,
+          "negative_all_axes_shifts": 5,
+          "fixed_position_initial_over_mean": 1.001739712909919,
+          "gas_mass_parent_cells": 7475.871532004986,
+          "min_volume_parent_cells": 7455.7190940880355,
+          "min_spherical_radius_mpc_h": 4.733986450452316,
+          "l14_equivalent_cells": 1954472027,
+          "max_initial_fraction": {
+            "tag": 0.01540774162858701,
+            "box": 0.034749697662354126
+          }
+        }
+      ],
+      "negative_all_perturbations": false
+    },
+    {
+      "central_cell_mass": 735.569584019502,
+      "rank": 2,
+      "xyz": [
+        15,
+        226,
+        88
+      ],
+      "distance_to_highest_cells": 1.4142135623730951,
+      "radii": [
+        {
+          "radius": 2,
+          "C": 9.104979568750066,
+          "principal_max": -3.427945273970981,
+          "principal_max_excised": -2.6930072392740905,
+          "principal_max_uniform": -1.826510367363035,
+          "shifted_max": -1.613692694218812,
+          "negative_all_axes_shifts": 6,
+          "fixed_position_initial_over_mean": 1.0013271343724979,
+          "gas_mass_parent_cells": 3157.817308163643,
+          "min_volume_parent_cells": 3149.3048936600762,
+          "min_spherical_radius_mpc_h": 3.5519654624427957,
+          "l14_equivalent_cells": 825571383,
+          "max_initial_fraction": {
+            "tag": 0.036476555092614195,
+            "box": 0.08226703768713113
+          }
+        },
+        {
+          "radius": 4,
+          "C": 5.674409260025148,
+          "principal_max": -1.4925701486832887,
+          "principal_max_excised": -1.3128034137947235,
+          "principal_max_uniform": -0.6060378198840495,
+          "shifted_max": -1.3107477820098723,
+          "negative_all_axes_shifts": 6,
+          "fixed_position_initial_over_mean": 1.0013254775963765,
+          "gas_mass_parent_cells": 7060.410052999567,
+          "min_volume_parent_cells": 7041.377559643822,
+          "min_spherical_radius_mpc_h": 4.644614876600893,
+          "l14_equivalent_cells": 1845854879,
+          "max_initial_fraction": {
+            "tag": 0.01631439196151301,
+            "box": 0.036794502521763
+          }
+        }
+      ],
+      "negative_all_perturbations": true
+    },
+    {
+      "central_cell_mass": 293.090098593193,
+      "rank": 3,
+      "xyz": [
+        5,
+        101,
+        158
+      ],
+      "distance_to_highest_cells": 143.06292321912062,
+      "radii": [
+        {
+          "radius": 2,
+          "C": 5.9491644768022685,
+          "principal_max": -0.4344335349282918,
+          "principal_max_excised": 0.3161808787577128,
+          "principal_max_uniform": 0.07508484293873785,
+          "shifted_max": 1.3760960174874288,
+          "negative_all_axes_shifts": 2,
+          "fixed_position_initial_over_mean": 1.0017511173553602,
+          "gas_mass_parent_cells": 2990.148998308191,
+          "min_volume_parent_cells": 2982.08856123502,
+          "min_spherical_radius_mpc_h": 3.4879534257110505,
+          "l14_equivalent_cells": 781736624,
+          "max_initial_fraction": {
+            "tag": 0.038521925522378146,
+            "box": 0.08688004365225875
+          }
+        },
+        {
+          "radius": 4,
+          "C": 5.289199860023877,
+          "principal_max": -0.018354392186596003,
+          "principal_max_excised": 0.06890428472516184,
+          "principal_max_uniform": 0.5636540756526197,
+          "shifted_max": 0.20939052740005853,
+          "negative_all_axes_shifts": 2,
+          "fixed_position_initial_over_mean": 1.0017470599692102,
+          "gas_mass_parent_cells": 6688.320990315622,
+          "min_volume_parent_cells": 6670.291524058886,
+          "min_spherical_radius_mpc_h": 4.561546467513788,
+          "l14_equivalent_cells": 1748576902,
+          "max_initial_fraction": {
+            "tag": 0.017222004921777254,
+            "box": 0.03884147843321649
+          }
+        }
+      ],
+      "negative_all_perturbations": false
+    },
+    {
+      "central_cell_mass": 334.4662400548153,
+      "rank": 4,
+      "xyz": [
+        251,
+        230,
+        115
+      ],
+      "distance_to_highest_cells": 32.449961479175904,
+      "radii": [
+        {
+          "radius": 2,
+          "C": 6.880057623213814,
+          "principal_max": -1.1746652978712258,
+          "principal_max_excised": -1.9784941035507349,
+          "principal_max_uniform": -1.0753545729134495,
+          "shifted_max": -0.5921715017042211,
+          "negative_all_axes_shifts": 6,
+          "fixed_position_initial_over_mean": 1.0014800668277812,
+          "gas_mass_parent_cells": 2918.6763122684138,
+          "min_volume_parent_cells": 2910.808541543508,
+          "min_spherical_radius_mpc_h": 3.459938493182843,
+          "l14_equivalent_cells": 763050995,
+          "max_initial_fraction": {
+            "tag": 0.03946525228901394,
+            "box": 0.08900756634361671
+          }
+        },
+        {
+          "radius": 4,
+          "C": 5.347910441447438,
+          "principal_max": -1.2151426325856869,
+          "principal_max_excised": -1.3254025495355113,
+          "principal_max_uniform": -0.9108244419316597,
+          "shifted_max": -0.8646106396357292,
+          "negative_all_axes_shifts": 6,
+          "fixed_position_initial_over_mean": 1.0014770166325144,
+          "gas_mass_parent_cells": 7067.056296536943,
+          "min_volume_parent_cells": 7048.005887141617,
+          "min_spherical_radius_mpc_h": 4.6460718061697355,
+          "l14_equivalent_cells": 1847592456,
+          "max_initial_fraction": {
+            "tag": 0.01629904902131405,
+            "box": 0.03675989897336392
+          }
+        }
+      ],
+      "negative_all_perturbations": true
+    }
+  ],
+  "capacity_counts": {
+    "all": {
+      "count": 56,
+      "2": {
+        "min_mass": 51.73366792270387,
+        "max_mass": 3417.0310101685927,
+        "fits_by_mass": {
+          "tag": 7,
+          "box": 20
+        }
+      },
+      "4": {
+        "min_mass": 354.0875643391242,
+        "max_mass": 7475.871532004986,
+        "fits_by_mass": {
+          "tag": 0,
+          "box": 0
+        }
+      }
+    },
+    "stable": {
+      "count": 43,
+      "2": {
+        "min_mass": 110.30017251008678,
+        "max_mass": 3417.0310101685927,
+        "fits_by_mass": {
+          "tag": 1,
+          "box": 7
+        }
+      },
+      "4": {
+        "min_mass": 629.1161282869762,
+        "max_mass": 7475.871532004986,
+        "fits_by_mass": {
+          "tag": 0,
+          "box": 0
+        }
+      }
+    },
+    "three_axes": {
+      "count": 4,
+      "2": {
+        "min_mass": 2918.6763122684138,
+        "max_mass": 3417.0310101685927,
+        "fits_by_mass": {
+          "tag": 0,
+          "box": 0
+        }
+      },
+      "4": {
+        "min_mass": 6688.320990315622,
+        "max_mass": 7475.871532004986,
+        "fits_by_mass": {
+          "tag": 0,
+          "box": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "branch": "l",
+  "centre": [
+    15,
+    226,
+    88
+  ],
+  "radius": 12,
+  "count": 7153,
+  "mask_sha256": "e0d516af3a8207a1d049dc47fe0a73dbf739ed34a26d3d5640f2531d74ac1481",
+  "slot": 18,
+  "predicted_mass": 6.766183666602745e-05,
+  "mean_density": 1.0139676975247798
+}
