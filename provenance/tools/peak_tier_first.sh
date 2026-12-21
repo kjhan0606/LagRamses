@@ -9,6 +9,8 @@ zoom=$base/initial_conditions/peak_tier_ic_1800013
 build=$base/builds/astra_sequential_seed_build_1782859
 lcdm=$base/runs/peak_pilot_l14_1775743_l
 last=${3:-14}
+sample=${5:-off}
+[[ $sample == off || ( $sample == sample && $last == 14 ) ]]
 floor_mode=${4:-off}
 [[ $floor_mode == off || ( $floor_mode == floor && $model == l && $last == 14 ) ]]
 [[ $last == 11 || $last == 14 ]]
@@ -79,6 +81,20 @@ if [[ $floor_mode == floor ]];then
     cmp "$exe" "$shell/original"
     exe=$shell/ramses_final3d
     expected=754468d5c750e1386b027dbad32219c8b4135a15ffc753559fe25c856bbfe56d
+fi
+if [[ $sample == sample ]];then
+    p=$base/builds/peak_ellipsoid_build_1800431
+    (cd "$p";test ! -e FAILED;grep -Fxq TIER_SAMPLE_LINK_VERIFIED COMPLETE
+     cmp artifacts.sha256 <(git -C "$repo" show "$rev:provenance/results/peak_ellipsoid_build_1800431/artifacts.sha256")
+     sha256sum --strict --status -c artifacts.sha256 products.sha256)
+    echo "$expected  $exe" |sha256sum --strict --status -c -
+    if [[ $model == l ]];then
+        test "$floor_mode" = floor
+        cmp "$p/l/original" "$exe"
+    fi
+    exe=$p/$model/ramses_final3d
+    expected=$(awk -v path="$model/ramses_final3d" '$2==path{print $1}' "$p/products.sha256")
+    git -C "$repo" show "$rev:provenance/tools/peak_ellipsoid_sample.py" >sample.py
 fi
 cmp effective.nml <(git -C "$repo" show "$rev:provenance/results/$donor/effective.nml")
 echo "$deck  effective.nml" |sha256sum --strict --status -c -
@@ -220,5 +236,9 @@ fi
 "$py" -IsB -c 'from pathlib import Path; assert sum(p.stat().st_size for p in Path(".").iterdir() if p.is_file()) < 8*1024**3'
 sha256sum --strict --status -c inputs.sha256
 sha256sum "${logs[@]}" *_tree_audit_rank*.txt > logs.sha256
+if [[ $sample == sample ]];then
+    "$py" -sB sample.py "$model" "$SLURM_NTASKS" > sample.json
+    sha256sum initial_force_*.bin >>logs.sha256
+fi
 sha256sum job.sbatch runner.sh revision.txt jobid.txt staged.sha256 AUDITED effective.nml output_policy.txt timing.txt inputs.sha256 logs.sha256 *.json > artifacts.sha256
 echo "TIER_STEP_VERIFIED $model" > COMPLETE

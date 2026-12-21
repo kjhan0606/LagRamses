@@ -1,0 +1,1 @@
+Two isolated L14 CPU diagnostics. No simulation. Allowance 2 GiB.
