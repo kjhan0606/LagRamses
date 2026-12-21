@@ -1,0 +1,110 @@
+[
+  {
+    "target": "g434",
+    "target_z": 29,
+    "continuum_min_steps": 180,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 920.0,
+    "measured_first_step_seconds": 596.05,
+    "hours_if_first_step_cost_persists": 29.802499999999995
+  },
+  {
+    "target": "g434",
+    "target_z": 19,
+    "continuum_min_steps": 393,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 421.37404580152673,
+    "measured_first_step_seconds": 596.05,
+    "hours_if_first_step_cost_persists": 65.06879166666667
+  },
+  {
+    "target": "g434",
+    "target_z": 9,
+    "continuum_min_steps": 669,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 247.53363228699553,
+    "measured_first_step_seconds": 596.05,
+    "hours_if_first_step_cost_persists": 110.76595833333332
+  },
+  {
+    "target": "g434",
+    "target_z": 0,
+    "continuum_min_steps": 1030,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 160.7766990291262,
+    "measured_first_step_seconds": 596.05,
+    "hours_if_first_step_cost_persists": 170.5365277777778
+  },
+  {
+    "target": "g451",
+    "target_z": 29,
+    "continuum_min_steps": 180,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 920.0,
+    "measured_first_step_seconds": 396.74,
+    "hours_if_first_step_cost_persists": 19.837
+  },
+  {
+    "target": "g451",
+    "target_z": 19,
+    "continuum_min_steps": 393,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 421.37404580152673,
+    "measured_first_step_seconds": 396.74,
+    "hours_if_first_step_cost_persists": 43.31078333333333
+  },
+  {
+    "target": "g451",
+    "target_z": 9,
+    "continuum_min_steps": 669,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 247.53363228699553,
+    "measured_first_step_seconds": 396.74,
+    "hours_if_first_step_cost_persists": 73.72751666666666
+  },
+  {
+    "target": "g451",
+    "target_z": 0,
+    "continuum_min_steps": 1030,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 160.7766990291262,
+    "measured_first_step_seconds": 396.74,
+    "hours_if_first_step_cost_persists": 113.51172222222223
+  },
+  {
+    "target": "g470",
+    "target_z": 29,
+    "continuum_min_steps": 180,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 920.0,
+    "measured_first_step_seconds": 594.1,
+    "hours_if_first_step_cost_persists": 29.705
+  },
+  {
+    "target": "g470",
+    "target_z": 19,
+    "continuum_min_steps": 393,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 421.37404580152673,
+    "measured_first_step_seconds": 594.1,
+    "hours_if_first_step_cost_persists": 64.85591666666667
+  },
+  {
+    "target": "g470",
+    "target_z": 9,
+    "continuum_min_steps": 669,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 247.53363228699553,
+    "measured_first_step_seconds": 594.1,
+    "hours_if_first_step_cost_persists": 110.40358333333334
+  },
+  {
+    "target": "g470",
+    "target_z": 0,
+    "continuum_min_steps": 1030,
+    "wall_limit_hours": 46.0,
+    "maximum_mean_seconds_per_step": 160.7766990291262,
+    "measured_first_step_seconds": 594.1,
+    "hours_if_first_step_cost_persists": 169.97861111111112
+  }
+]
