@@ -61,8 +61,8 @@ def thermal(b,nstep):
     lev,t,dt,seconds = np.array(times,float).T
     level,step,a,cells,heat,cool,applied = np.array(changes,float).T
     np.testing.assert_array_equal(level,lev)
-    # QUMOND advances once after the requested output to commit it.
-    total = nstep+int(b=="q")
+    # The composite solver advances once after the requested output to commit it.
+    total = nstep+int(b in ("q","n"))
     np.testing.assert_array_equal(np.unique(step),np.arange(total))
     diff = []
     duration = 0.
@@ -86,7 +86,8 @@ def thermal(b,nstep):
 
 def snapshot(b,index,offset,n):
     path = Path(b,"output_00001/data_00001.h5")
-    q = b=="q"
+    assert b in ("q","l","n")
+    q = b in ("q","n")
     run = data(Path(b,"summary.json"))
     gas_mass = run["gas_mass"][7] if q else run["gas_mass"]
     nstep = run["checkpoint_step"] if q else run["steps"]
@@ -151,7 +152,10 @@ def snapshot(b,index,offset,n):
                 selected[7,dest] = temp[chosen]
     assert np.all(seen==1) and np.isfinite(selected).all()
     np.testing.assert_allclose(mass,gas_mass,rtol=1.e-8,atol=0)
-    assert leaves==(run["checkpoint"]["leaves"] if q else run["leaves"])
+    if b=="n":
+        assert leaves==run["newton_checkpoint"]["leaves"]==run["leaves"][7]
+    else:
+        assert leaves==(run["checkpoint"]["leaves"] if q else run["leaves"])
     meta.update(gas_mass=mass,leaves=leaves,box_density_over_mean=[lo[0],hi[0]],
                 box_T_over_mu_K=[lo[1],hi[1]])
     return selected,meta
