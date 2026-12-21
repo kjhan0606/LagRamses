@@ -1,0 +1,5 @@
+# Intermediate radii in NGC 1672
+
+A halo fitted to the projected circular-speed predictions at 120, 152 and 184 arcsec underpredicts the flat QUMOND model by 0.928 and 0.614 km/s at 136 and 168 arcsec. These radii bisect the fitted intervals and were fixed before the new field calculation. The largest residual at the original three radii is 0.194 km/s. The halo mass and concentration and the 0.6175-degree warp were held at the values from Grammar job 1777837. Both field calculations recover the original three projected speeds within 0.000001 km/s.
+
+The comparison uses the measured gas map, the fixed stellar mass model and the same 22 angular samples per radius. The calculation predicts projected equivalent circular speeds from mean radial forces on a periodic 768-cubed mesh with a 192 kpc box. The intermediate radii are within one galaxy already used for method development. Observed velocities and their covariance were not used. See the [exposure record](../../NGC1672_KINEMATIC_EXPOSURE_2026-12-18.md). A halo fit to all five radii answers a separate question.
