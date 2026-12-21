@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 from dwarf_zoom_regions import geometry
-from dwarf_enclosure import covered
+from dwarf_enclosure import corners, covered
 
 
 def config(path):
@@ -54,11 +54,23 @@ def prepare(target_root, lcdm, qumond):
         gid = int(row["group"])
         cells = np.floor(np.loadtxt(target_root/row["anchor"]/f"points_g{gid}.txt")*256).astype(int)
         assert len(cells)==int(row["traced"])
-        patches = {}
-        shape, _, _ = geometry(cells,256,12)
-        cf = ConfigParser()
-        cf.read_string(shape)
-        patches = dict(cf["setup"])
+        if gid == 503:
+            # The fitted ellipsoid for this trace exceeds MUSIC's L9 half-box limit.
+            unwrapped = (cells-cells[0]+128)%256-128+cells[0]
+            pts = corners(unwrapped,4)
+            lo, hi = pts.min(axis=0), pts.max(axis=0)
+            center = (hi+lo)/2 % 1
+            extent = hi-lo + 2./4096  # One extra fine cell at each face.
+            assert np.all(extent < .5)
+            delta = (pts-center+.5)%1-.5
+            assert np.all(abs(delta) < extent/2)
+            triple = lambda v: ", ".join(format(x,".17g") for x in v)
+            patches = dict(region="box",ref_center=triple(center),ref_extent=triple(extent))
+        else:
+            shape, _, _ = geometry(cells,256,12)
+            cf = ConfigParser()
+            cf.read_string(shape)
+            patches = dict(cf["setup"])
         for model, src, tf in (("l",lcdm/"g434/music.conf",lcdm/"200/transfer_z99.dat"),
                                ("q",qumond/"zoom/g434/music.conf",qumond/"transfer_z99.dat")):
             cfg = config(src)
@@ -73,6 +85,10 @@ def prepare(target_root, lcdm, qumond):
                 m = np.stack([np.fromstring(setup[f"region_ellipsoid_matrix[{i}]"],sep=",",dtype=np.float32) for i in range(3)]).astype(float)
                 counts = {str(b):int((~covered(cells,b,c,m)).sum()) for b in (0,4)}
                 Path("historical_counts.json").write_text(json.dumps(counts)+"\n")
+            if gid == 503:
+                for key in list(cfg["setup"]):
+                    if key.startswith("region_ellipsoid_"):
+                        del cfg["setup"][key]
             cfg["setup"].update(patches)
             cfg["cosmology"]["transfer_file"] = str(tf.resolve(strict=True))
             cfg["setup"]["require_transfer_k_coverage"] = "yes"
@@ -84,6 +100,8 @@ def prepare(target_root, lcdm, qumond):
             p.mkdir(parents=True)
             with (p/"music.conf").open("x") as stream:
                 cfg.write(stream)
+            if gid == 503:
+                continue
             center = np.fromstring(cfg["setup"]["region_ellipsoid_center"],sep=",",dtype=np.float32)
             matrix = np.stack([np.fromstring(cfg["setup"][f"region_ellipsoid_matrix[{i}]"],sep=",",dtype=np.float32) for i in range(3)])
             assert covered(cells,0,center.astype(float),matrix.astype(float)).all()
