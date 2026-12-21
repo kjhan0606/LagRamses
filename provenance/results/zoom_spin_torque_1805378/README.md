@@ -58,3 +58,5 @@ RAR yet. Recovering the accumulated torques requires time-resolved data.
 Grammar job 1805378 used revision 6a0c1b656. The full vector archive is at
 `/gpfs/kjhan/RAR_QUMOND/analysis/zoom_spin_torque_1805378/rates.npz`.
 Verify the local subset with `sha256sum --strict --ignore-missing -c artifacts.sha256`.
+
+[The original lagRamses flux solver](../zoom_spin_faces_1805403/) gives a second estimate of gas transport at 512 positions.
