@@ -82,3 +82,15 @@ The target scale is outside this short interval. The effective inputs are
 - `/gpfs/kjhan/RAR_QUMOND/runs/g434_resume280_vY9YJOIw/effective.nml`
   (nrestart = 7, nstepmax = 284, foutput = 1e9, six hours maximum).
   No new dump or backup. Budget 4 GiB. Staging free space was 101.5 TB.
+
+## Measured overlap after loading the saved split
+
+Grammar jobs 1798477 and 1798507 completed. The second run loaded the
+step-280 checkpoint and reproduced the refinement decisions across steps
+280–283. The reported total mass and force RMS agreed at the precision
+of the logs. The largest fractional difference in total energy was
+2.22 × 10⁻¹⁶. In the eight sampled child cells, the largest fractional
+differences after transport were 3.77 × 10⁻¹⁵ in density and
+5.55 × 10⁻¹⁴ in thermal energy. The comparison covers four updates in
+one zoom region. Galaxy formation and rotation curves require later
+outputs. See the [per-step measurements](results/g434_resume280_1798507/comparison.json).

@@ -1,0 +1,60 @@
+{
+  "force_rms_max_fraction": 0.0,
+  "mass_max_fraction": 0.0,
+  "energy_max_fraction": 2.220446049250313e-16,
+  "steps": [
+    {
+      "step": 280,
+      "input": {
+        "rho_max_fraction": 0.0,
+        "thermal_max_fraction": 0.0,
+        "momentum_max_absolute": 0.0
+      },
+      "transported": {
+        "rho_max_fraction": 8.881784197001252e-16,
+        "thermal_max_fraction": 2.042810365310288e-14,
+        "momentum_max_absolute": 4.235164736271502e-21
+      }
+    },
+    {
+      "step": 281,
+      "input": {
+        "rho_max_fraction": 8.881784197001252e-16,
+        "thermal_max_fraction": 3.341771304121721e-14,
+        "momentum_max_absolute": 3.068376851428703e-19
+      },
+      "transported": {
+        "rho_max_fraction": 1.7763568394002505e-15,
+        "thermal_max_fraction": 4.463096558993129e-14,
+        "momentum_max_absolute": 3.026025204065988e-19
+      }
+    },
+    {
+      "step": 282,
+      "input": {
+        "rho_max_fraction": 1.7763568394002505e-15,
+        "thermal_max_fraction": 3.397282455352979e-14,
+        "momentum_max_absolute": 2.591920818598159e-19
+      },
+      "transported": {
+        "rho_max_fraction": 2.6645352591003757e-15,
+        "thermal_max_fraction": 4.463096558993129e-14,
+        "momentum_max_absolute": 2.541098841762901e-19
+      }
+    },
+    {
+      "step": 283,
+      "input": {
+        "rho_max_fraction": 2.6645352591003757e-15,
+        "thermal_max_fraction": 5.029310301551959e-14,
+        "momentum_max_absolute": 2.574980159653073e-19
+      },
+      "transported": {
+        "rho_max_fraction": 3.774758283725532e-15,
+        "thermal_max_fraction": 5.551115123125783e-14,
+        "momentum_max_absolute": 2.55168675360358e-19
+      }
+    }
+  ],
+  "scope": "Four diagnostic steps. Local gas samples and global norms only."
+}
