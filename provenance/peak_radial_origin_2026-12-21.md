@@ -112,3 +112,16 @@ and gas density. To reach 90%, the additional region must supply
 radii two and four respectively. Jobs 1801223 and 1801224 measure
 the radial shell and the joint directional bounds after their
 parent calculations succeed.
+
+[Grammar 1801234](results/peak_hard_cone_1801234/summary.json)
+counted 15,225 parent cells in the strict directional candidate and
+15,965 in the inclusive one. The inclusive choice uses 27.63% of the
+57,777 cells in the full radius-24 sphere. At L12 it would need
+65,392,640 initial fine sites before mesh buffers, compared with
+236,654,592 for the sphere. At L14 the counts would be 4,185,128,960
+and 15,145,893,888. No high-resolution realization was generated.
+If all of the unassigned share of the 740 boundary cells reached
+the measured final aperture, including them could add at most
+11.88 percentage points at radius two or 5.31 points at radius
+four to the split-tag estimate. These are mass-budget ceilings.
+Job 1801235 combines them with the final marginal measurements.
