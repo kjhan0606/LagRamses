@@ -1,0 +1,72 @@
+{
+  "seed": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_seed_pair_1801685",
+  "target": "g451",
+  "mode": "species",
+  "z": 99,
+  "shift_xyz": [
+    -110,
+    98,
+    56
+  ],
+  "weighting": "equal volume within the traced parent cells",
+  "left": "LCDM baryons",
+  "right": "LCDM CDM",
+  "level_8": {
+    "cells": 2015,
+    "peculiar_velocity_kms": {
+      "mean_left": [
+        7.721302181173569,
+        15.92378048671978,
+        -22.32938577259149
+      ],
+      "mean_right": [
+        8.018844692578115,
+        16.5704317944813,
+        -23.212491143370976
+      ],
+      "about_trace_mean": {
+        "rms_left": 9.997442972724585,
+        "rms_right": 10.412461974760143,
+        "right_over_left": 1.0415125150668856,
+        "correlation": 0.9999999074924932,
+        "difference_rms": 0.4150422047725945
+      },
+      "about_parent_cell_means": {
+        "rms_left": 0.0,
+        "rms_right": 0.0,
+        "right_over_left": null,
+        "correlation": null,
+        "difference_rms": 0.0
+      }
+    }
+  },
+  "level_12": {
+    "cells": 8253440,
+    "peculiar_velocity_kms": {
+      "mean_left": [
+        7.721302172209306,
+        15.923780486693145,
+        -22.32938575958423
+      ],
+      "mean_right": [
+        8.018844699077489,
+        16.570431806427823,
+        -23.21249114346295
+      ],
+      "about_trace_mean": {
+        "rms_left": 10.079062991560454,
+        "rms_right": 10.49818869575987,
+        "right_over_left": 1.0415837964848882,
+        "correlation": 0.9999947792436007,
+        "difference_rms": 0.4204416633525317
+      },
+      "about_parent_cell_means": {
+        "rms_left": 1.280095735335156,
+        "rms_right": 1.338880591308773,
+        "right_over_left": 1.045922234057147,
+        "correlation": 0.999692082170152,
+        "difference_rms": 0.06716499948748546
+      }
+    }
+  }
+}
