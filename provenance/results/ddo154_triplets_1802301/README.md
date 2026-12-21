@@ -1,0 +1,15 @@
+# Does the DDO 154 acceleration contrast survive a change of kinematic reduction?
+
+At 13 radii from 120 to 300 arcsec, we compare the central log radial acceleration with the line through the two outer radii in log acceleration versus log radius. A positive contrast puts the middle ring above that line. A power-law rotation curve has zero contrast. We use three spacings from the existing NGC 2403 diagnostic. The first and last ring span 30, 60, or 120 arcsec (0.59, 1.18, or 2.35 kpc at 4.04 Mpc). The [signed contrasts](triplets.csv) use the [40 kpc, 256³ fixed-source fields](../bimond_ddo154_disc_1801790/3/README.md) with zero twin mass. For each [photometric NFW assignment](../ddo154_speed_scale_1801968/README.md), we add the original halo acceleration to the Newtonian baryon acceleration on the finer mesh.
+
+We compare [Iorio et al. circular speeds](../ddo154_observed_1778230/README.md) with [de Blok et al. THINGS rotation speeds](../ddo154_things_feature_20261203/README.md). We interpolate the THINGS speeds in angle and add the tabulated Iorio pressure-support term in quadrature at each common radius. In a second THINGS calculation we first project the native speeds to the [67.9° inclination used by Iorio et al.](../ddo154_things_inclination_20261203/README.md). Both THINGS comparisons assume the Iorio pressure term, held fixed. We propagate the published THINGS rotation-speed bounds through the same transformations. Each target ring samples distinct native THINGS rings. The endpoints of each contrast interval are attainable when each input speed can vary within its quoted error. The intervals carry no joint confidence level. The reductions share VLA observations, and overlapping triplets share rings.
+
+| Outer-ring separation | Number of triplets | Iorio intervals containing QUMOND / NFW | THINGS intervals containing QUMOND / NFW | THINGS at 67.9° containing QUMOND / NFW |
+| --- | ---: | ---: | ---: | ---: |
+| 30 arcsec | 11 | 11 / 11 | 11 / 11 | 11 / 11 |
+| 60 arcsec | 9 | 9 / 9 | 9 / 9 | 9 / 9 |
+| 120 arcsec | 5 | 3 / 5 | 5 / 5 | 5 / 5 |
+
+Both photometric NFW assignments give the listed counts. The rational BIMOND branch gives the same counts as QUMOND. At 30 arcsec the largest contrast difference between QUMOND and the nominal SPARC-based NFW model is 0.00374 dex, while the narrowest observed interval has a half-width of 0.04962 dex. At 120 arcsec the QUMOND prediction falls below the lower Iorio bound at central radii of 180 and 195 arcsec by 0.00607 and 0.00543 dex. Both predictions lie inside the corresponding THINGS intervals with either inclination treatment. The contrast at 240 arcsec has a positive lower bound only for THINGS after the inclination change. None of the three spacings yields a model distinction common to both reductions under these assumptions. These counts describe one pilot galaxy with fixed baryon mass profiles and halo assignments.
+
+Grammar job 1802301 read existing tables and wrote no simulation snapshots. The revision, input checksums, and numerical output are archived here.
