@@ -18,13 +18,18 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?revision}
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/zoom_spin_waves.sbatch)
-out=$base/analysis/zoom_spin_waves_${SLURM_JOB_ID:?}
+out=$base/analysis/zoom_spin_${2:-waves}_${SLURM_JOB_ID:?}
 mkdir "$out"
 cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 echo "$rev" >revision.txt
 cp "$0" job.sbatch
-for code in zoom_spin_waves zoom_inner_spin lcdm_g434_trace_density qumond_parent_spectra lcdm_g434_music_replay;do
+mode=${2:-waves}
+case "$mode" in
+  waves|omitted) ;;
+  *) exit 2 ;;
+esac
+for code in zoom_spin_"$mode" zoom_inner_spin lcdm_g434_trace_density qumond_parent_spectra lcdm_g434_music_replay;do
     show tools/"$code".py >"$code".py
 done
 show results/peak_reference_ic_1781020/normalization.json >normalization.json
@@ -57,7 +62,7 @@ show "$spin"/inputs.sha256 | grep -E '  (g[0-9]+(\.json|\.csv.gz|-fields.sha256)
 test "$(wc -l <baseline.sha256)" = 11
 sha256sum --strict --status -c baseline.sha256 logs.sha256
 sha256sum *.py *.csv.gz *.csv *.json *-*.sha256 baseline.sha256 logs.sha256 >inputs.sha256
-/home/kjhan/miniconda3/bin/python -sB zoom_spin_waves.py >summary.txt
+/home/kjhan/miniconda3/bin/python -sB zoom_spin_"$mode".py >summary.txt
 sha256sum --strict --status -c inputs.sha256 logs.sha256
-sha256sum inputs.sha256 job.sbatch revision.txt waves.csv summary.txt >artifacts.sha256
-echo ZOOM_SPIN_WAVES_VERIFIED >COMPLETE
+sha256sum inputs.sha256 job.sbatch revision.txt "$mode".csv summary.txt >artifacts.sha256
+echo "ZOOM_SPIN_${mode^^}_VERIFIED" >COMPLETE
