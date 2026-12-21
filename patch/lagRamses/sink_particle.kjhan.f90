@@ -2239,6 +2239,9 @@ contains
     character(len=*),intent(in)::operation,uid,message
     integer,intent(in)::status
     integer::log_ios
+#ifndef WITHOUTMPI
+    integer::mpi_ios
+#endif
 
     if(len_trim(uid) > 0) then
        write(error_unit,'(A,1X,A,1X,A,1X,A,I0,1X,A)') &
@@ -2250,7 +2253,11 @@ contains
             & 'file='//trim(smbh_capture_ledger_file),'iostat=',status,trim(message)
     endif
     flush(error_unit,iostat=log_ios)
-    call clean_stop
+#ifndef WITHOUTMPI
+    ! Only the writer enters this handler. Other ranks cannot finalize here.
+    call MPI_ABORT(MPI_COMM_WORLD,1,mpi_ios)
+#endif
+    error stop 1
   end subroutine ledger_io_fatal
 
   subroutine ledger_group_fatal(group_index,sink_index,message)
@@ -2605,11 +2612,14 @@ subroutine kjhan_kill_sink(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   ! Particle-based arrays
 #ifndef _OPENMP
   logical ,dimension(1:nvector),save::ok
+  integer ,dimension(1:nvector),save::ind_parent_grid
 #else
   logical ,dimension(1:nvector)::ok
+  integer ,dimension(1:nvector)::ind_parent_grid
 #endif
 
   do j=1,np
+     ind_parent_grid(j)=ind_grid(ind_grid_part(j))
      ksink=-idp(ind_part(j))
      ok(j)=(oksink_all(ksink)==0)
      if(.not. ok(j))then
@@ -2630,7 +2640,7 @@ subroutine kjhan_kill_sink(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   end do
 
   ! Remove particles from parent linked list
-  call remove_list(ind_part,ind_grid_part,ok,np)
+  call remove_list(ind_part,ind_parent_grid,ok,np)
   call add_free_cond(ind_part,ok,np)
 end subroutine kjhan_kill_sink
 !################################################################
@@ -2830,9 +2840,11 @@ subroutine kjhan_mk_cloud(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   ! Particle-based arrays
 #ifndef _OPENMP
   integer ,dimension(1:nvector),save::ind_cloud
+  integer ,dimension(1:nvector),save::ind_cloud_grid
   logical ,dimension(1:nvector),save::ok_true=.true.
 #else
   integer ,dimension(1:nvector)::ind_cloud
+  integer ,dimension(1:nvector)::ind_cloud_grid
   logical ,dimension(1:nvector)::ok_true=.true.
 #endif
   real(dp)::vol_min,dx
@@ -2867,6 +2879,11 @@ subroutine kjhan_mk_cloud(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   end do
 #endif
 
+  ! Convert vector slots once for all cloud offsets of the same parents.
+  do j=1,np
+     ind_cloud_grid(j)=ind_grid(ind_grid_part(j))
+  enddo
+
   if(nsinkmax>0)then
      if(.not.allocated(canonical_sink_part))allocate(canonical_sink_part(nsinkmax))
      do j=1,np
@@ -2891,7 +2908,7 @@ subroutine kjhan_mk_cloud(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
       if(rr>0.and.rr<=rmax)then
 !$omp critical
          call remove_free(ind_cloud,np)
-         call add_list(ind_cloud,ind_grid_part,ok_true,np)
+         call add_list(ind_cloud,ind_cloud_grid,ok_true,np)
 !$omp end critical
          do j=1,np
        ksink=-idp(ind_part(j))
@@ -3079,8 +3096,10 @@ subroutine kjhan_rm_cloud(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   ! Particle-based arrays
 #ifndef _OPENMP
   logical,dimension(1:nvector),save::ok
+  integer,dimension(1:nvector),save::ind_parent_grid
 #else
   logical,dimension(1:nvector)::ok
+  integer,dimension(1:nvector)::ind_parent_grid
 #endif
   integer::i
   real(dp)::dx
@@ -3093,6 +3112,7 @@ subroutine kjhan_rm_cloud(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   r2_eps=(1d-15*dx_min)**2
 
   do j=1,np
+     ind_parent_grid(j)=ind_grid(ind_grid_part(j))
      ksink=-idp(ind_part(j))
      if(ksink>=1 .and. ksink<=nsink)then
         r2=0d0
@@ -3108,7 +3128,7 @@ subroutine kjhan_rm_cloud(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
 
   ! Remove particles from parent linked list
 !$omp critical
-  call remove_list(ind_part,ind_grid_part,ok,np)
+  call remove_list(ind_part,ind_parent_grid,ok,np)
   call add_free_cond(ind_part,ok,np)
 !$omp end critical
 
@@ -6579,30 +6599,37 @@ subroutine kjhan_quenching(ilevel)
          ave_u=ave_u+mp(ipart)*vp(ipart,1)
          ave_v=ave_v+mp(ipart)*vp(ipart,2)
          ave_w=ave_w+mp(ipart)*vp(ipart,3)
-         sig_u=sig_u+mp(ipart)*vp(ipart,1)**2
-         sig_v=sig_v+mp(ipart)*vp(ipart,2)**2
-         sig_w=sig_w+mp(ipart)*vp(ipart,3)**2
       endif
       ipart=next_part  ! Go to next particle
    end do
      endif
 
-     ! Normalize velocity moments
-     if(npart2.gt.0)then
-       ave_u=ave_u/tot_m
-       ave_v=ave_v/tot_m
-       ave_w=ave_w/tot_m
-       sig_u=sqrt(sig_u/tot_m-ave_u**2)*scale_v/1d5
-       sig_v=sqrt(sig_v/tot_m-ave_v**2)*scale_v/1d5
-       sig_w=sqrt(sig_w/tot_m-ave_w**2)*scale_v/1d5
-       str_d=tot_m/(2**ndim*vol_loc)*scale_nH
+     ! A single star has zero dispersion. Use centred moments so that a
+     ! shared bulk velocity cannot make the computed variance negative.
+     str_d=tot_m/(2**ndim*vol_loc)*scale_nH
+     if(npart2>1.and.str_d>0.1)then
+        ave_u=ave_u/tot_m
+        ave_v=ave_v/tot_m
+        ave_w=ave_w/tot_m
+        ipart=headp(igrid)
+        do jpart=1,npart1
+           if(ptypep(ipart)==PTYPE_STAR)then
+              sig_u=sig_u+mp(ipart)*(vp(ipart,1)-ave_u)**2
+              sig_v=sig_v+mp(ipart)*(vp(ipart,2)-ave_v)**2
+              sig_w=sig_w+mp(ipart)*(vp(ipart,3)-ave_w)**2
+           endif
+           ipart=nextp(ipart)
+        enddo
+        sig_u=sqrt(sig_u/tot_m)*scale_v/1d5
+        sig_v=sqrt(sig_v/tot_m)*scale_v/1d5
+        sig_w=sqrt(sig_w/tot_m)*scale_v/1d5
      endif
 
      ! Loop over cells
      do ind=1,twotondim
        ind_cell=ICELL_OF(igrid,ind)
        ! AGN formation sites
-       ! if n_star>0.1 H/cc and v_disp>75 km/s
+       ! Stellar density above 0.1 H/cc and largest component dispersion above 20 km/s.
        if(str_d>0.1.and.MAX(sig_u,sig_v,sig_w)>20.)then
           flag2(ind_cell)=0
        else
