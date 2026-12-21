@@ -1,14 +1,16 @@
 """Count collisionless parent particles at the radii used for the four zoom anchors."""
 import csv
 from pathlib import Path
-import sys
+import argparse
 
 import numpy as np
 
 from zoom_aperture_counts import collect_distances
 
 
-def ring_radii(inputs):
+def ring_radii(inputs, ddo47_distance_mpc=5.2):
+    if not np.isfinite(ddo47_distance_mpc) or ddo47_distance_mpc <= 0:
+        raise ValueError("Invalid DDO 47 distance")
     radii = {"NGC2403": [], "NGC7793": []}
     for line in (inputs / "sparc.mrt").read_text().splitlines():
         name = line[:11].strip()
@@ -17,7 +19,7 @@ def ring_radii(inputs):
     for name, n in (("NGC2403", 73), ("NGC7793", 46)):
         assert len(radii[name]) == n and np.all(np.diff(radii[name]) > 0)
     for name, column, scale, n in (
-        ("DDO47", "r", 1., 7),
+        ("DDO47", "r", ddo47_distance_mpc / 5.2, 7),
         ("NGC1744", "arcsec", 9300 * np.deg2rad(1/3600), 6),
     ):
         with (inputs / (name + ".csv")).open() as stream:
@@ -26,8 +28,8 @@ def ring_radii(inputs):
     return radii
 
 
-def measure(inputs):
-    radii = ring_radii(inputs)
+def measure(inputs, ddo47_distance_mpc=5.2):
+    radii = ring_radii(inputs, ddo47_distance_mpc)
     with open("targets.csv") as stream:
         names = {int(row["group"]): row["anchor"] for row in csv.DictReader(stream)
                  if row["engineering_shortlist"] == "True"}
@@ -59,4 +61,8 @@ def measure(inputs):
 
 
 if __name__ == "__main__":
-    measure(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("inputs", type=Path)
+    parser.add_argument("--ddo47-distance-mpc", type=float, default=5.2)
+    args = parser.parse_args()
+    measure(args.inputs, args.ddo47_distance_mpc)
