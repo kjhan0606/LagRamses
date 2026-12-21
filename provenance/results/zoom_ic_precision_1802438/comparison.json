@@ -1,0 +1,606 @@
+{
+  "l": {
+    "8": {
+      "ic_deltab": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 15549847,
+          "rms_change": 1.8728915584462472e-08,
+          "relative_l2": 3.105952360912644e-07,
+          "max_abs_change": 1.4901161193847656e-07,
+          "newly_nonpositive_density": 0,
+          "no_longer_nonpositive_density": 0
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8118,
+          "rms_change": 2.7272606234069275e-08,
+          "relative_l2": 5.06793906495223e-07,
+          "max_abs_change": 1.1920928955078125e-07,
+          "newly_nonpositive_density": 0,
+          "no_longer_nonpositive_density": 0
+        }
+      },
+      "ic_poscx": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776237,
+          "rms_change": 1.1456410817468616e-05,
+          "relative_l2": 0.00036485058016984,
+          "max_abs_change": 8.210539817810059e-05
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8418,
+          "rms_change": 1.4366759772634272e-06,
+          "relative_l2": 7.13475158641384e-05,
+          "max_abs_change": 3.2605603337287903e-06
+        }
+      },
+      "ic_poscy": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776611,
+          "rms_change": 1.4750122236281345e-05,
+          "relative_l2": 0.00041624563082697755,
+          "max_abs_change": 0.00012799352407455444
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8420,
+          "rms_change": 4.402495906569051e-06,
+          "relative_l2": 0.00012953675016756075,
+          "max_abs_change": 7.5623393058776855e-06
+        }
+      },
+      "ic_poscz": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776442,
+          "rms_change": 1.387496108584332e-05,
+          "relative_l2": 0.0003607420327561773,
+          "max_abs_change": 0.00014480948448181152
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8420,
+          "rms_change": 3.2928603286466007e-06,
+          "relative_l2": 6.915450621222635e-05,
+          "max_abs_change": 5.7443976402282715e-06
+        }
+      },
+      "ic_pvar_00001": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        }
+      },
+      "ic_refmap": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        }
+      },
+      "ic_velbx": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776231,
+          "rms_change": 0.00579521426971202,
+          "relative_l2": 0.0003630916837836053,
+          "max_abs_change": 0.041675567626953125
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8415,
+          "rms_change": 0.000729541643789303,
+          "relative_l2": 7.119169412266808e-05,
+          "max_abs_change": 0.0018949508666992188
+        }
+      },
+      "ic_velby": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776583,
+          "rms_change": 0.0074610414611270175,
+          "relative_l2": 0.0004142253878064051,
+          "max_abs_change": 0.064849853515625
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8420,
+          "rms_change": 0.002137407108262723,
+          "relative_l2": 0.00012369829120213168,
+          "max_abs_change": 0.0036144256591796875
+        }
+      },
+      "ic_velbz": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776364,
+          "rms_change": 0.007021252311983057,
+          "relative_l2": 0.0003589014887563268,
+          "max_abs_change": 0.07366943359375
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8420,
+          "rms_change": 0.0015830747934241845,
+          "relative_l2": 6.53307420422715e-05,
+          "max_abs_change": 0.002811431884765625
+        }
+      },
+      "ic_velcx": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16659694,
+          "rms_change": 8.845163077768772e-05,
+          "relative_l2": 5.326125667394436e-06,
+          "max_abs_change": 0.0008945465087890625
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8401,
+          "rms_change": 0.00010578288570043426,
+          "relative_l2": 9.929332090138135e-06,
+          "max_abs_change": 0.0005017518997192383
+        }
+      },
+      "ic_velcy": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16663624,
+          "rms_change": 8.92771209117665e-05,
+          "relative_l2": 4.763680718218232e-06,
+          "max_abs_change": 0.0009315013885498047
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8365,
+          "rms_change": 0.00010137787117923432,
+          "relative_l2": 5.639422052294161e-06,
+          "max_abs_change": 0.00043392181396484375
+        }
+      },
+      "ic_velcz": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16661250,
+          "rms_change": 9.039686115113977e-05,
+          "relative_l2": 4.443103991742036e-06,
+          "max_abs_change": 0.000934600830078125
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8390,
+          "rms_change": 0.0001442495055354542,
+          "relative_l2": 5.725943158516848e-06,
+          "max_abs_change": 0.0005054473876953125
+        }
+      }
+    },
+    "9": {
+      "ic_deltab": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 427105,
+          "rms_change": 4.327844101097595e-08,
+          "relative_l2": 6.192239066207088e-07,
+          "max_abs_change": 2.5331974029541016e-07,
+          "newly_nonpositive_density": 0,
+          "no_longer_nonpositive_density": 0
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 65237,
+          "rms_change": 4.2391168903984974e-08,
+          "relative_l2": 6.288001098662063e-07,
+          "max_abs_change": 2.5331974029541016e-07,
+          "newly_nonpositive_density": 0,
+          "no_longer_nonpositive_density": 0
+        }
+      },
+      "ic_poscx": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441241,
+          "rms_change": 3.0856023306713875e-06,
+          "relative_l2": 0.00015729488706699035,
+          "max_abs_change": 0.00010909326374530792
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67332,
+          "rms_change": 1.4554010515946817e-06,
+          "relative_l2": 7.214215680681192e-05,
+          "max_abs_change": 3.7569552659988403e-06
+        }
+      },
+      "ic_poscy": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441399,
+          "rms_change": 1.0429016809022327e-05,
+          "relative_l2": 0.00029798317799723656,
+          "max_abs_change": 0.00014047324657440186
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67360,
+          "rms_change": 4.408738142879389e-06,
+          "relative_l2": 0.00012963231596913765,
+          "max_abs_change": 7.871538400650024e-06
+        }
+      },
+      "ic_poscz": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441351,
+          "rms_change": 9.310410945813896e-06,
+          "relative_l2": 0.0002077865020863672,
+          "max_abs_change": 0.0001239962875843048
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67352,
+          "rms_change": 3.3009475446771894e-06,
+          "relative_l2": 6.930112689304206e-05,
+          "max_abs_change": 6.109476089477539e-06
+        }
+      },
+      "ic_pvar_00001": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        }
+      },
+      "ic_refmap": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        }
+      },
+      "ic_velbx": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441235,
+          "rms_change": 0.0015456804298871142,
+          "relative_l2": 0.0001548142403989776,
+          "max_abs_change": 0.05514717102050781
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67333,
+          "rms_change": 0.0007386587722954131,
+          "relative_l2": 7.194742139442273e-05,
+          "max_abs_change": 0.00208282470703125
+        }
+      },
+      "ic_velby": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441403,
+          "rms_change": 0.005244653896895252,
+          "relative_l2": 0.00029474472025675164,
+          "max_abs_change": 0.07140350341796875
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67360,
+          "rms_change": 0.002140582807880027,
+          "relative_l2": 0.00012379835082144207,
+          "max_abs_change": 0.0037841796875
+        }
+      },
+      "ic_velbz": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441346,
+          "rms_change": 0.004702439931530012,
+          "relative_l2": 0.00020619898902359484,
+          "max_abs_change": 0.0630645751953125
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67357,
+          "rms_change": 0.0015871841079430386,
+          "relative_l2": 6.547853821881642e-05,
+          "max_abs_change": 0.002918243408203125
+        }
+      },
+      "ic_velcx": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 440322,
+          "rms_change": 0.00015842008379357358,
+          "relative_l2": 1.526368609609405e-05,
+          "max_abs_change": 0.0010524094104766846
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67211,
+          "rms_change": 0.00015259278506533227,
+          "relative_l2": 1.4296374029737729e-05,
+          "max_abs_change": 0.0008169412612915039
+        }
+      },
+      "ic_velcy": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 439451,
+          "rms_change": 0.00015733043799729264,
+          "relative_l2": 8.49898499513586e-06,
+          "max_abs_change": 0.0012140274047851562
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67078,
+          "rms_change": 0.00014860705118047108,
+          "relative_l2": 8.261063059327448e-06,
+          "max_abs_change": 0.0007162094116210938
+        }
+      },
+      "ic_velcz": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 439527,
+          "rms_change": 0.00017236298832174211,
+          "relative_l2": 7.2705946688781775e-06,
+          "max_abs_change": 0.0010366439819335938
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67101,
+          "rms_change": 0.00017977944030115171,
+          "relative_l2": 7.133905941870442e-06,
+          "max_abs_change": 0.0010318756103515625
+        }
+      }
+    }
+  },
+  "q": {
+    "8": {
+      "ic_deltab": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16756578,
+          "rms_change": 3.2367367559004097e-10,
+          "relative_l2": 2.0127254761495436e-06,
+          "max_abs_change": 8.731149137020111e-10,
+          "newly_nonpositive_density": 0,
+          "no_longer_nonpositive_density": 0
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8420,
+          "rms_change": 3.816812319626454e-10,
+          "relative_l2": 2.0257112615232707e-06,
+          "max_abs_change": 5.238689482212067e-10,
+          "newly_nonpositive_density": 0,
+          "no_longer_nonpositive_density": 0
+        }
+      },
+      "ic_pvar_00001": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        }
+      },
+      "ic_refmap": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        }
+      },
+      "ic_velbx": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776224,
+          "rms_change": 2.152877166903951e-05,
+          "relative_l2": 0.0003310135471078264,
+          "max_abs_change": 0.00017995387315750122
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8420,
+          "rms_change": 5.03076002184745e-06,
+          "relative_l2": 5.4685150894977295e-05,
+          "max_abs_change": 9.47713851928711e-06
+        }
+      },
+      "ic_velby": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776845,
+          "rms_change": 3.7014890151830306e-05,
+          "relative_l2": 0.0004918821477967785,
+          "max_abs_change": 0.00016666948795318604
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8419,
+          "rms_change": 3.3573910881965804e-06,
+          "relative_l2": 6.219457319711048e-05,
+          "max_abs_change": 8.13603401184082e-06
+        }
+      },
+      "ic_velbz": {
+        "all_cells": {
+          "cells": 16777216,
+          "float32_bits_changed": 16776538,
+          "rms_change": 3.9180811844607586e-05,
+          "relative_l2": 0.00039567693642160635,
+          "max_abs_change": 0.00024125725030899048
+        },
+        "marked_cells": {
+          "cells": 8420,
+          "float32_bits_changed": 8420,
+          "rms_change": 5.670189789422653e-06,
+          "relative_l2": 5.090428973796519e-05,
+          "max_abs_change": 1.1175870895385742e-05
+        }
+      }
+    },
+    "9": {
+      "ic_deltab": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441408,
+          "rms_change": 3.834324572820208e-10,
+          "relative_l2": 2.034059980179096e-06,
+          "max_abs_change": 6.984919309616089e-10,
+          "newly_nonpositive_density": 0,
+          "no_longer_nonpositive_density": 0
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67360,
+          "rms_change": 3.8236424615534555e-10,
+          "relative_l2": 2.029302429207179e-06,
+          "max_abs_change": 5.820766091346741e-10,
+          "newly_nonpositive_density": 0,
+          "no_longer_nonpositive_density": 0
+        }
+      },
+      "ic_pvar_00001": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        }
+      },
+      "ic_refmap": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 0,
+          "rms_change": 0.0,
+          "relative_l2": 0.0,
+          "max_abs_change": 0.0
+        }
+      },
+      "ic_velbx": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441380,
+          "rms_change": 1.531847334352496e-05,
+          "relative_l2": 0.00017164351522132353,
+          "max_abs_change": 0.0002715885639190674
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67359,
+          "rms_change": 5.106743206658628e-06,
+          "relative_l2": 5.551105826187506e-05,
+          "max_abs_change": 1.1391937732696533e-05
+        }
+      },
+      "ic_velby": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441311,
+          "rms_change": 1.4959832110561387e-05,
+          "relative_l2": 0.00026963680981459696,
+          "max_abs_change": 0.00028155744075775146
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67342,
+          "rms_change": 3.462066279518785e-06,
+          "relative_l2": 6.41302648274071e-05,
+          "max_abs_change": 9.573996067047119e-06
+        }
+      },
+      "ic_velbz": {
+        "all_cells": {
+          "cells": 441408,
+          "float32_bits_changed": 441358,
+          "rms_change": 2.2522228268414576e-05,
+          "relative_l2": 0.00020147825334842007,
+          "max_abs_change": 0.0003214627504348755
+        },
+        "marked_cells": {
+          "cells": 67360,
+          "float32_bits_changed": 67358,
+          "rms_change": 5.732184162709023e-06,
+          "relative_l2": 5.146028500696278e-05,
+          "max_abs_change": 1.2159347534179688e-05
+        }
+      }
+    }
+  }
+}

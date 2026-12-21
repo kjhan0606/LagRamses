@@ -1,0 +1,1 @@
+Two precisions, two models, L8-L9 at z=99, 25 comoving Mpc/h. Initial fields only. No RAMSES restart, evolution, snapshots or backups. Working budget 12 GiB; free 63932517580800 bytes.
