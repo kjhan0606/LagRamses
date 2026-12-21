@@ -1,0 +1,396 @@
+[
+  {
+    "mesh": 768,
+    "rows": [
+      {
+        "disc": "flat",
+        "halo": "nominal",
+        "radii_arcsec": [
+          120,
+          136,
+          152
+        ],
+        "q_kms": 2.289420181834231,
+        "nfw_kms": 1.6487908764092083,
+        "nfw_minus_q_kms": -0.6406293054250227
+      },
+      {
+        "disc": "flat",
+        "halo": "nominal",
+        "radii_arcsec": [
+          136,
+          152,
+          168
+        ],
+        "q_kms": 1.092755741724801,
+        "nfw_kms": 0.7642240256807895,
+        "nfw_minus_q_kms": -0.32853171604399733
+      },
+      {
+        "disc": "flat",
+        "halo": "nominal",
+        "radii_arcsec": [
+          152,
+          168,
+          184
+        ],
+        "q_kms": 0.6695905871896173,
+        "nfw_kms": 0.3634854448846738,
+        "nfw_minus_q_kms": -0.30610514230494346
+      },
+      {
+        "disc": "flat",
+        "halo": "nominal",
+        "radii_arcsec": [
+          120,
+          152,
+          184
+        ],
+        "q_kms": 5.14452225247345,
+        "nfw_kms": 3.5407243726554896,
+        "nfw_minus_q_kms": -1.6037978798179608
+      },
+      {
+        "disc": "flat",
+        "halo": "profiled",
+        "radii_arcsec": [
+          120,
+          136,
+          152
+        ],
+        "q_kms": 2.289420181834231,
+        "nfw_kms": 1.6664169554822763,
+        "nfw_minus_q_kms": -0.6230032263519405
+      },
+      {
+        "disc": "flat",
+        "halo": "profiled",
+        "radii_arcsec": [
+          136,
+          152,
+          168
+        ],
+        "q_kms": 1.092755741724801,
+        "nfw_kms": 0.7560903126131961,
+        "nfw_minus_q_kms": -0.3366654291116049
+      },
+      {
+        "disc": "flat",
+        "halo": "profiled",
+        "radii_arcsec": [
+          152,
+          168,
+          184
+        ],
+        "q_kms": 0.6695905871896173,
+        "nfw_kms": 0.3512916936954582,
+        "nfw_minus_q_kms": -0.3182988934941733
+      },
+      {
+        "disc": "flat",
+        "halo": "profiled",
+        "radii_arcsec": [
+          120,
+          152,
+          184
+        ],
+        "q_kms": 5.14452225247345,
+        "nfw_kms": 3.529889274404127,
+        "nfw_minus_q_kms": -1.6146329780693236
+      },
+      {
+        "disc": "warped",
+        "halo": "nominal",
+        "radii_arcsec": [
+          120,
+          136,
+          152
+        ],
+        "q_kms": 2.3388973013887835,
+        "nfw_kms": 1.6828768453476073,
+        "nfw_minus_q_kms": -0.6560204560411762
+      },
+      {
+        "disc": "warped",
+        "halo": "nominal",
+        "radii_arcsec": [
+          136,
+          152,
+          168
+        ],
+        "q_kms": 1.789896495573089,
+        "nfw_kms": 1.509833002438171,
+        "nfw_minus_q_kms": -0.28006349313491796
+      },
+      {
+        "disc": "warped",
+        "halo": "nominal",
+        "radii_arcsec": [
+          152,
+          168,
+          184
+        ],
+        "q_kms": 0.6716778447132015,
+        "nfw_kms": 0.37761076412985517,
+        "nfw_minus_q_kms": -0.2940670805833463
+      },
+      {
+        "disc": "warped",
+        "halo": "nominal",
+        "radii_arcsec": [
+          120,
+          152,
+          184
+        ],
+        "q_kms": 6.590368137248106,
+        "nfw_kms": 5.080153614353748,
+        "nfw_minus_q_kms": -1.5102145228943584
+      },
+      {
+        "disc": "warped",
+        "halo": "profiled",
+        "radii_arcsec": [
+          120,
+          136,
+          152
+        ],
+        "q_kms": 2.3388973013887835,
+        "nfw_kms": 1.7019535727661719,
+        "nfw_minus_q_kms": -0.6369437286226258
+      },
+      {
+        "disc": "warped",
+        "halo": "profiled",
+        "radii_arcsec": [
+          136,
+          152,
+          168
+        ],
+        "q_kms": 1.789896495573089,
+        "nfw_kms": 1.4831737592450907,
+        "nfw_minus_q_kms": -0.3067227363279841
+      },
+      {
+        "disc": "warped",
+        "halo": "profiled",
+        "radii_arcsec": [
+          152,
+          168,
+          184
+        ],
+        "q_kms": 0.6716778447132015,
+        "nfw_kms": 0.36562134979314465,
+        "nfw_minus_q_kms": -0.3060564949200426
+      },
+      {
+        "disc": "warped",
+        "halo": "profiled",
+        "radii_arcsec": [
+          120,
+          152,
+          184
+        ],
+        "q_kms": 6.590368137248106,
+        "nfw_kms": 5.033922441049498,
+        "nfw_minus_q_kms": -1.5564456961986366
+      }
+    ]
+  },
+  {
+    "mesh": 512,
+    "rows": [
+      {
+        "disc": "flat",
+        "halo": "nominal",
+        "radii_arcsec": [
+          120,
+          136,
+          152
+        ],
+        "q_kms": 2.0331270168082654,
+        "nfw_kms": 1.5086752214727426,
+        "nfw_minus_q_kms": -0.524451795335537
+      },
+      {
+        "disc": "flat",
+        "halo": "nominal",
+        "radii_arcsec": [
+          136,
+          152,
+          168
+        ],
+        "q_kms": 1.1339109142887764,
+        "nfw_kms": 0.7894556192791811,
+        "nfw_minus_q_kms": -0.3444552950096096
+      },
+      {
+        "disc": "flat",
+        "halo": "nominal",
+        "radii_arcsec": [
+          152,
+          168,
+          184
+        ],
+        "q_kms": 0.6147726929779367,
+        "nfw_kms": 0.3358549749823112,
+        "nfw_minus_q_kms": -0.27891771799561127
+      },
+      {
+        "disc": "flat",
+        "halo": "nominal",
+        "radii_arcsec": [
+          120,
+          152,
+          184
+        ],
+        "q_kms": 4.915721538363755,
+        "nfw_kms": 3.4234414350133875,
+        "nfw_minus_q_kms": -1.4922801033503674
+      },
+      {
+        "disc": "flat",
+        "halo": "profiled",
+        "radii_arcsec": [
+          120,
+          136,
+          152
+        ],
+        "q_kms": 2.0331270168082654,
+        "nfw_kms": 1.5265125765923528,
+        "nfw_minus_q_kms": -0.5066144402158983
+      },
+      {
+        "disc": "flat",
+        "halo": "profiled",
+        "radii_arcsec": [
+          136,
+          152,
+          168
+        ],
+        "q_kms": 1.1339109142887764,
+        "nfw_kms": 0.7832487161983295,
+        "nfw_minus_q_kms": -0.3506621980904612
+      },
+      {
+        "disc": "flat",
+        "halo": "profiled",
+        "radii_arcsec": [
+          152,
+          168,
+          184
+        ],
+        "q_kms": 0.6147726929779367,
+        "nfw_kms": 0.32555063409157015,
+        "nfw_minus_q_kms": -0.28922205888635233
+      },
+      {
+        "disc": "flat",
+        "halo": "profiled",
+        "radii_arcsec": [
+          120,
+          152,
+          184
+        ],
+        "q_kms": 4.915721538363755,
+        "nfw_kms": 3.418560643080582,
+        "nfw_minus_q_kms": -1.497160895283173
+      },
+      {
+        "disc": "warped",
+        "halo": "nominal",
+        "radii_arcsec": [
+          120,
+          136,
+          152
+        ],
+        "q_kms": 2.0763102632292316,
+        "nfw_kms": 1.5381780391129496,
+        "nfw_minus_q_kms": -0.538132224116282
+      },
+      {
+        "disc": "warped",
+        "halo": "nominal",
+        "radii_arcsec": [
+          136,
+          152,
+          168
+        ],
+        "q_kms": 1.8381289663944926,
+        "nfw_kms": 1.5392832047574814,
+        "nfw_minus_q_kms": -0.2988457616370397
+      },
+      {
+        "disc": "warped",
+        "halo": "nominal",
+        "radii_arcsec": [
+          152,
+          168,
+          184
+        ],
+        "q_kms": 0.6182002751472453,
+        "nfw_kms": 0.3515433683674303,
+        "nfw_minus_q_kms": -0.26665690677982923
+      },
+      {
+        "disc": "warped",
+        "halo": "nominal",
+        "radii_arcsec": [
+          120,
+          152,
+          184
+        ],
+        "q_kms": 6.370768471165491,
+        "nfw_kms": 4.968287816995314,
+        "nfw_minus_q_kms": -1.4024806541701906
+      },
+      {
+        "disc": "warped",
+        "halo": "profiled",
+        "radii_arcsec": [
+          120,
+          136,
+          152
+        ],
+        "q_kms": 2.0763102632292316,
+        "nfw_kms": 1.5575023267657855,
+        "nfw_minus_q_kms": -0.5188079364634604
+      },
+      {
+        "disc": "warped",
+        "halo": "profiled",
+        "radii_arcsec": [
+          136,
+          152,
+          168
+        ],
+        "q_kms": 1.8381289663944926,
+        "nfw_kms": 1.5146395568731634,
+        "nfw_minus_q_kms": -0.3234894095213434
+      },
+      {
+        "disc": "warped",
+        "halo": "profiled",
+        "radii_arcsec": [
+          152,
+          168,
+          184
+        ],
+        "q_kms": 0.6182002751472453,
+        "nfw_kms": 0.34124628311488436,
+        "nfw_minus_q_kms": -0.27695399203238935
+      },
+      {
+        "disc": "warped",
+        "halo": "profiled",
+        "radii_arcsec": [
+          120,
+          152,
+          184
+        ],
+        "q_kms": 6.370768471165491,
+        "nfw_kms": 4.928027723626968,
+        "nfw_minus_q_kms": -1.4427407475385365
+      }
+    ]
+  }
+]
