@@ -35,7 +35,7 @@ def read_targets():
     return records
 
 
-def measure():
+def collect_distances():
     targets = read_targets()
     path = Path(json.loads(Path("summary.json").read_text())["parent"])
     with h5py.File(path) as h:
@@ -63,8 +63,12 @@ def measure():
                 inside = r2 <= radius**2
                 t["distances"].append(size*np.sqrt(r2[inside]))
                 t["missing"] += int(np.count_nonzero(~np.isin(ids[near][inside], t["trace"])))
+    return targets
+
+
+def measure():
     rows = []
-    for t in targets:
+    for t in collect_distances():
         d = np.sort(np.concatenate(t["distances"]))
         center = t["center"]
         r200 = 1000*center["r200c_mpc"]
