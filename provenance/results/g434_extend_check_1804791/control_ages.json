@@ -1,0 +1,21 @@
+{
+  "models": {
+    "q": {
+      "aexp": 0.011699877790578905,
+      "step": 160,
+      "elapsed_myr": 11.572530039086246,
+      "stars": 0,
+      "sinks": 0,
+      "peak_tagged_hydrogen_cm3": 0.12035363790758602
+    },
+    "l": {
+      "aexp": 0.011699877790578917,
+      "step": 175,
+      "elapsed_myr": 4.578347698433571,
+      "stars": 0,
+      "sinks": 0,
+      "peak_tagged_hydrogen_cm3": 0.18080339189677117
+    }
+  },
+  "proper_time_ratio": 2.527665175592857
+}

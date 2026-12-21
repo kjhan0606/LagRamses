@@ -1,0 +1,48 @@
+ncpu        =          8
+ndim        =          3
+levelmin    =          8
+levelmax    =         22
+ngridmax    =    5000000
+nstep_coarse=        175
+ 
+boxlen      =  0.100000000000000E+01
+time        = -0.288887954872074E+02
+aexp        =  0.116998777905789E-01
+H0          =  0.673600006103516E+02
+omega_m     =  0.314999997615814E+00
+omega_l     =  0.685000002384186E+00
+omega_k     =  0.000000000000000E+00
+omega_b     =  0.493016988039017E-01
+unit_l      =  0.534970650711497E+25
+unit_d      =  0.167775518014843E-23
+unit_t      =  0.625909127595543E+14
+feedback_mode=channel_resolved
+stellar_imf_id=          1
+stellar_population_model_id=          2
+stellar_yield_source_basis=per_star_cumulative
+stellar_imf_mass_support=   0.800000000000000E-01   0.600000000000000E+03
+stellar_binary_fraction=  0.000000000000000E+00
+stellar_terminal_fate_policy=user_selected_model_v1
+stellar_fate_map_sha256=
+stellar_fate_approval_id=
+stellar_channel_enabled= T T T T T
+stellar_active_elements= T T T T T T T T T T T
+stellar_channel_mass_window= 1   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 2   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 3   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 4   0.300000000000000E+01   0.800000000000000E+01
+stellar_channel_mass_window= 5   0.200000000000000E+01   0.600000000000000E+03
+phase0_yield_table_loaded=T
+phase0_yield_table_rows=     170200
+phase0_yield_table=/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_l_1793479/ssp/phase0_yields.dat
+ 
+ordering type=hilbert                                                                         
+   DOMAIN   ind_min                 ind_max
+       1   0.000000000000000E+00   0.132970151188625E+21
+       2   0.132970151188625E+21   0.191954851039459E+21
+       3   0.191954851039459E+21   0.265867599959908E+21
+       4   0.265867599959908E+21   0.324428714479513E+21
+       5   0.324428714479513E+21   0.407348264127104E+21
+       6   0.407348264127104E+21   0.429839218474230E+21
+       7   0.429839218474230E+21   0.533455949830407E+21
+       8   0.533455949830407E+21   0.590295810358706E+21

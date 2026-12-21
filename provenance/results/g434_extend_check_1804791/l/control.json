@@ -1,0 +1,19 @@
+{
+  "model": "l",
+  "initial_gas_mass_box": 0.156513330720876,
+  "inventory_epoch": 0.009999999776482582,
+  "inventory_leaves": 49970817,
+  "hydrogen_fraction": 0.7599999904632037,
+  "helium_fraction": 0.2399999946355797,
+  "tagged_gas": {
+    "cells": 30114000,
+    "floored_cells": 0,
+    "raw_mass_box": 1.0842149159820175e-06,
+    "floor_added_mass_box": 0.0,
+    "expected_mass_box": 1.0842149159820175e-06,
+    "measured_mass_box": 1.08421489788434e-06,
+    "relative_difference": -1.669196514342275e-08
+  },
+  "initial_cdm": 49970817,
+  "cdm_mass_box": 0.843486669322026
+}
