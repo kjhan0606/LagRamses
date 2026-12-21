@@ -7,6 +7,23 @@ from lcdm_g434_trace_density import grid
 from peak_r2_capacity import smooth
 
 
+def restrict_mask(mask,offset,parent_dims):
+    nx,ny,nz=mask.shape
+    reduced=mask.reshape(nx//2,2,ny//2,2,nz//2,2).any(axis=(1,3,5))
+    parent=np.zeros(parent_dims,dtype=bool)
+    parent[tuple(slice(o,o+n) for o,n in zip(offset,reduced.shape))]=reduced
+    return parent
+
+
+def buffered_mask(cells,shape,padding):
+    mask=np.zeros(shape,dtype=bool)
+    for cell in cells:
+        left,right=cell-padding//2,cell+8+padding//2
+        assert np.all(left>=0) and np.all(right<=shape)
+        mask[tuple(slice(l,h) for l,h in zip(left,right))]=True
+    return mask
+
+
 def hierarchy(finest_parents, geometry):
     # All arrays in this calculation use xyz axis order. Level 11 cells each
     # carry one decision to refine eight level 12 children.
@@ -27,13 +44,7 @@ def hierarchy(finest_parents, geometry):
         if level > 8:
             offset = geometry[level][0]
             parent_dims = geometry[level-1][1]
-            def restrict(mask):
-                nx,ny,nz = dims
-                reduced = mask.reshape(nx//2,2,ny//2,2,nz//2,2).any(axis=(1,3,5))
-                parent = np.zeros(parent_dims,dtype=bool)
-                parent[tuple(slice(o,o+n) for o,n in zip(offset,reduced.shape))] = reduced
-                return parent
-            raw,child = restrict(raw),restrict(active)
+            raw,child = (restrict_mask(mask,offset,parent_dims) for mask in (raw,active))
     cdm = {i:8*n-counts.get(i+1,0) for i,n in counts.items()}
     octs = (8**8-1)//7 + sum(n for i,n in counts.items() if i>8)
     assert 1+7*octs == sum(cdm.values()) and sum(n*8**(12-i) for i,n in cdm.items())==8**12
@@ -84,12 +95,7 @@ def main():
         cells=((np.floor(points*256).astype(int)+selected[target]['shift'])%256)*8-origin
         assert len(np.unique(cells,axis=0))==len(cells)
         for padding in (4,8):
-            half=padding//2
-            mask=np.zeros_like(native)
-            for cell in cells:
-                left,right=cell-half,cell+8+half
-                assert np.all(left>=0) and np.all(right<=mask.shape)
-                mask[tuple(slice(l,h) for l,h in zip(left,right))]=True
+            mask=buffered_mask(cells,native.shape,padding)
             assert all(mask[tuple(slice(l,l+8) for l in cell)].all() for cell in cells)
             res=hierarchy(mask,geom)
             res['outside_native_fine_cells']=8*int(np.count_nonzero(mask & ~native))

@@ -40,7 +40,7 @@ def uniform_files(folder, fractions, *, check=False):
                 out.write(plane)
 
 
-def stage(root, source, primordial=False, *, levels=LEVELS):
+def stage(root, source, primordial=False, *, levels=LEVELS, mask_dir=None):
     # selected_inputs.sha256 has already been checked against the initial fields.
     rows = [line.split() for line in (root/"selected_inputs.sha256").read_text().splitlines()]
     manifest = {path:digest for digest,path in rows}
@@ -58,6 +58,8 @@ def stage(root, source, primordial=False, *, levels=LEVELS):
             original = source/f"ics/level_{level:03d}/ic_{field}"
             if not original.is_file():
                 raise FileNotFoundError(original)
+            if mask_dir is not None and field in ("refmap","pvar_00001"):
+                original = mask_dir/f"mask_{level:03}"
             name = "pvar_00013" if field=="pvar_00001" else field
             (dest/f"ic_{name}").symlink_to(original.resolve(strict=True))
         if primordial:

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import shutil
 
 import numpy as np
 from lcdm_g434_metal_layout import stage, uniform_files
@@ -37,8 +38,8 @@ def deck(source, model, target="g451"):
     return text
 
 
-def run(seed, target="g451"):
-    if target not in ("g434", "g451", "g470", "g1059"):
+def run(seed, target="g451", mask_mode="native"):
+    if target not in ("g434", "g451", "g470", "g1059", "g487", "g503"):
         raise ValueError(f"Unsupported target {target}")
     levels = range(8,13)
     parent = {model:json.loads((seed/(model+".json")).read_text()) for model in "lq"}
@@ -49,20 +50,35 @@ def run(seed, target="g451"):
     assert {r["level"]:dict(marked_cells=r["marked"]) for r in parent["q"]}==marked
     rows=[s.replace("  l/","  ") for s in (seed/"fields.sha256").read_text().splitlines() if "  l/ics/" in s]
     Path("l/selected_inputs.sha256").write_text("\n".join(rows)+"\n")
+    if mask_mode not in ("native","compact"):
+        raise ValueError(mask_mode)
+    if target in ("g487","g503") and mask_mode != "compact":
+        raise ValueError("Full rectangular mask exceeds reader capacity")
+    file_bytes=sum((seed/"l/ics"/f"level_{i:03}"/"ic_refmap").stat().st_size for i in levels)
+    expected_bytes=7*file_bytes
+    planned=expected_bytes + (2*file_bytes if mask_mode=="compact" else 0)
+    if shutil.disk_usage(".").free < planned + 2*1024**3:
+        raise ValueError(f"Insufficient space for {planned} bytes of reader fields")
+    mask_dir=None
+    mask_info={}
+    if mask_mode=="compact":
+        from zoom_compact_mask import compact_masks
+        counts,mask_info=compact_masks(seed,target)
+        marked={i:dict(marked_cells=counts[i]) for i in levels}
+        mask_dir=Path("compact/l")
+        assert mask_info["trace_parent_cells"]==count
     Path("l/matched.json").write_text(json.dumps(dict(marked,box_mpc_h=25,finest_ic=12))+"\n")
-    # Three LCDM and four QUMOND uniform fields use the same plane layout.
-    expected_bytes = 7 * sum((seed/"l/ics"/f"level_{i:03}"/"ic_refmap").stat().st_size
-                             for i in levels)
-    if expected_bytes >= 6*1024**3:
-        raise ValueError(f"Composition fields exceed the staging budget: {expected_bytes} bytes")
-    stage(Path("l"),seed/"l",primordial=True,levels=levels)
+    stage(Path("l"),seed/"l",primordial=True,levels=levels,mask_dir=mask_dir)
     budget=0
     for i in levels:
         q,l=[Path(m,f"ic{i}") for m in "ql"]
         q.mkdir()
         native=seed/"q/ics"/f"level_{i:03}"
         for field in ("refmap","deltab","velbx","velby","velbz"):
-            (q/("ic_"+field)).symlink_to((native/("ic_"+field)).resolve(strict=True))
+            source=native/("ic_"+field)
+            if field=="refmap" and mask_mode=="compact":
+                source=Path("compact/q",f"mask_{i:03}")
+            (q/("ic_"+field)).symlink_to(source.resolve(strict=True))
         (q/"ic_pvar_00014").symlink_to("ic_refmap")
         uniform_files(l,{1:0.})
         uniform_files(q,{1:0.,2:.76,3:.24,13:i/128.})
@@ -76,11 +92,17 @@ def run(seed, target="g451"):
                 if not field.is_symlink():
                     budget+=field.stat().st_size
     assert budget == expected_bytes
+    if mask_mode=="compact":
+        assert sum(f.stat().st_size for f in Path("compact").glob("*/*"))==2*file_bytes
     result=hierarchy(Path("."))
     assert result["octs"]<40000000 and result["cdm"]<256000000
     for b in "lq":
         Path(b,"effective.nml").write_text(deck(Path(f"donor_{b}.nml"),b,target))
-    return dict(target=target, fully_refined_trace_cells=count, initial_lcdm_hierarchy=result, chemistry_bytes=budget,initial_ic_levels=[8,12],
+    if target in ("g487","g503"):
+        baseline=json.loads(Path("mask_capacity.json").read_text())[target]["trace_pad_4"]
+        for key in ("cdm","octs"):
+            assert result[key]==baseline[key]
+    return dict(target=target,mask_mode=mask_mode,mask_geometry=mask_info,planned_reader_bytes=planned, fully_refined_trace_cells=count, initial_lcdm_hierarchy=result, chemistry_bytes=budget,initial_ic_levels=[8,12],
                 comoving_birth_cell_pc=25e6/.6736/2**20,initial_cdm_mass_msun=2.77536627e11*(.315-.0493017)*25**3/(.6736*8**12),
                 tracer_slots={"l":{"mask":13},"q":{"mask":14,"initial_level_over_128":13}},
                 scope="Predicted LCDM initial hierarchy. Confirmation requires the lagRamses reader.")
