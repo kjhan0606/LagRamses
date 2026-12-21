@@ -1,0 +1,76 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-21T12:15:02 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-21T12:15:02	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/A%2bA/671/A3/table1&-out=Galaxy,RAJ2000,DEJ2000,i,PA&-out.max=100	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_36710003
+#Name: J/A+A/671/A3
+#Title: VERTICO III. Virgo cluster galaxies (Jimenez-Donaire+, 2023)
+#INFO	ivoid=ivo://cds.vizier/j/a+a/671/a3	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/j/a+a/671/a3	    IVOID of underlying data collection
+#INFO	creator=Jimenez-Donaire M.	    First author or institution
+#INFO	cites=bibcode:2023A&A...671A...3J	    Article or Data origin sources
+#INFO	journal=A&A	    Journal name
+#INFO	original_date=2023	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/671/A3	    Dataset landing page
+#INFO	citation=doi:10.26093/cds/vizier.36710003	    Dataset identifier that can be used for citation
+#INFO	publication_date=2024-11-06	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Table	J_A_A_671_A3_table1:
+#Name: J/A+A/671/A3/table1
+#Title: VERTICO sublow-inclination (i<=80{deg}) galaxies
+#Column	Galaxy	(A7)	Galaxy name	[ucd=meta.id;meta.main]
+#Column	RAJ2000	(A8)	Right ascension (J2000) (1)	[ucd=pos.eq.ra;meta.main]
+#Column	DEJ2000	(A9)	Declination (J2000) (1)	[ucd=pos.eq.dec;meta.main]
+#Column	i	(I2)	Optical inclination (2)	[ucd=spect.dopplerVeloc.opt]
+#Column	PA	(I3)	Position angle (2)	[ucd=pos.posAng]
+Galaxy	RAJ2000	DEJ2000	i	PA
+ 	"h:m:s"	"d:m:s"	deg	deg
+-------	--------	---------	--	---
+IC3392 	12 28 43	+14 59 57	68	219
+NGC4064	12 04 11	+18 26 39	70	150
+NGC4189	12 13 47	+13 25 35	42	 70
+NGC4254	12 18 50	+14 25 06	39	243
+NGC4293	12 21 13	+18 23 03	67	239
+NGC4294	12 21 18	+11 30 39	74	151
+NGC4298	12 21 33	+14 36 20	52	132
+NGC4299	12 21 41	+11 30 06	14	128
+NGC4321	12 22 55	+15 49 33	32	280
+NGC4351	12 24 01	+12 12 15	48	251
+NGC4380	12 25 22	+10 01 00	61	158
+NGC4383	12 25 25	+16 28 12	56	 17
+NGC4394	12 25 56	+18 12 52	32	312
+NGC4405	12 26 07	+16 10 52	46	 18
+NGC4419	12 26 56	+15 02 51	74	131
+NGC4424	12 27 12	+09 25 14	61	274
+NGC4450	12 28 29	+17 05 05	51	170
+NGC4457	12 28 59	+03 34 14	37	256
+NGC4501	12 31 59	+14 25 11	65	320
+NGC4532	12 34 19	+06 28 06	64	159
+NGC4535	12 34 20	+08 11 54	48	 12
+NGC4536	12 34 27	+02 11 16	74	118
+NGC4548	12 35 27	+14 29 44	37	318
+NGC4561	12 36 08	+19 19 22	28	 60
+NGC4567	12 36 33	+11 15 29	49	251
+NGC4568	12 36 34	+11 14 22	70	211
+NGC4569	12 36 50	+13 09 55	69	203
+NGC4579	12 37 43	+11 49 06	40	273
+NGC4580	12 37 48	+05 22 06	46	337
+NGC4606	12 40 58	+11 54 44	69	 38
+NGC4651	12 43 43	+16 23 38	53	 75
+NGC4654	12 43 57	+13 07 33	61	300
+NGC4694	12 48 15	+10 59 01	62	323
+NGC4698	12 48 23	+08 29 15	66	347
+NGC4713	12 49 58	+05 18 40	45	 89
+NGC4772	12 53 29	+02 10 06	60	325
+NGC4808	12 55 49	+04 18 15	72	127
+
