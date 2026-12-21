@@ -6,6 +6,11 @@ from ddo168_field import (SkyCoord,plane,match,volume,KPC_CM,UNITS_TIME_S,A0_CGS
                           M_PER_KPC,discrete_reference,halo_parameters,write_table)
 from rar_apertures import measure
 
+cases = ((.5,256),(1.,256),(2.,256),(1.,512))
+if sys.argv[4:] == ['--fine-stellar-masses']:
+    cases = ((.5,512),(1.,512),(2.,512))
+elif sys.argv[4:]:
+    raise SystemExit("Unknown field calculation option")
 src,out = map(Path,sys.argv[1:3])
 out.mkdir()
 i = int(sys.argv[3])
@@ -27,7 +32,7 @@ star *= 10**(.4*(4.83+15.5))/star.sum()
 angles = np.arange(120,211,15)
 r = angles*scale
 rows,summary = [],[]
-for ml,cells in ((.5,256),(1.,256),(2.,256),(1.,512)):
+for ml,cells in cases:
     print(inc,name,ml,cells,flush=True)
     halo = halo_parameters(star.sum()*ml,0.,0.)
     g,q = discrete_reference(volume(star*ml,gas,32,cells),1/cells,A0_CGS*UNITS_TIME_S**2/(32*KPC_CM))
@@ -49,6 +54,6 @@ for ml,cells in ((.5,256),(1.,256),(2.,256),(1.,512)):
                             captured=flux.ravel()[mask].sum()/flux.sum(),beam=18/np.cos(np.deg2rad(inc)),
                             spacing=np.diff(angles[idx]).min(),bar=b[0],q=b[1],nfw=b[2],gap=gap,
                             sigma_q=sigma[0],sigma_h=sigma[1],max_sep=abs(gap)/sigma.min()))
-assert len(rows)==28 and len(summary)==8
+assert len(rows)==7*len(cases) and len(summary)==2*len(cases)
 write_table(out/'rings.csv',rows)
 write_table(out/'summary.csv',summary)
