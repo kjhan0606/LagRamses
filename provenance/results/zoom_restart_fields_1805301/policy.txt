@@ -1,0 +1,1 @@
+Dense gas continuous QUMOND control, /gpfs/kjhan/RAR_QUMOND/runs/zoom_restart_fields_1805301/continuous/effective.nml. noutput=2 at a=.020003,.020009. Each reference dump was 44044728 bytes; allow 128 MiB each. foutput=fbackup=1e9, zero backups. Available bytes 62389147926528.

@@ -1,0 +1,56 @@
+{
+  "fresh": {
+    "epoch": 0.020003,
+    "leaves_per_level": {
+      "level_3": 448,
+      "level_4": 485,
+      "level_5": 208,
+      "level_6": 64
+    },
+    "errors": {
+      "acceleration": {
+        "volume_relative_l2": 0.0,
+        "peak_error_over_peak_reference": 0.0
+      },
+      "density": {
+        "volume_relative_l2": 0.0,
+        "peak_error_over_peak_reference": 0.0
+      },
+      "momentum": {
+        "volume_relative_l2": 0.0,
+        "peak_error_over_peak_reference": 0.0
+      },
+      "total_energy": {
+        "volume_relative_l2": 0.0,
+        "peak_error_over_peak_reference": 0.0
+      }
+    }
+  },
+  "restart": {
+    "epoch": 0.020009,
+    "leaves_per_level": {
+      "level_3": 448,
+      "level_4": 485,
+      "level_5": 208,
+      "level_6": 64
+    },
+    "errors": {
+      "acceleration": {
+        "volume_relative_l2": 1.0927797337055938e-16,
+        "peak_error_over_peak_reference": 2.0466729976147094e-16
+      },
+      "density": {
+        "volume_relative_l2": 0.0,
+        "peak_error_over_peak_reference": 0.0
+      },
+      "momentum": {
+        "volume_relative_l2": 2.6589444697964943e-18,
+        "peak_error_over_peak_reference": 1.4376946784549224e-17
+      },
+      "total_energy": {
+        "volume_relative_l2": 4.737339338573949e-21,
+        "peak_error_over_peak_reference": 6.802604267870887e-21
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Does restarting a QUMOND gas calculation change the next force field?
+
+Grammar job 1805301 evolved the dense periodic gas fixture through a = 0.020003 and 0.020009 in one invocation of the 25 cMpc/h zoom executable. The earlier job 1804892 stopped at the first output and restarted with the same executable and two MPI ranks. The two paths took the same coarse steps. At both outputs, sorting octs by their three coordinates gave identical meshes and refinement flags. The comparison used all 1,205 leaf cells, covering the full box at levels 3 through 6.
+
+At the first output the saved acceleration vector, gas density, momentum density and total energy density agreed exactly. At the next output the volume-weighted relative L2 differences were respectively 1.09e-16, zero, 2.66e-18 and 4.74e-21. The largest acceleration-vector difference, divided by the largest reference acceleration magnitude, was 2.05e-16. The uninterrupted run supplies the reference at each epoch. The comparison uses the three gravity components on each leaf, so a change in direction contributes even when the force magnitude is unchanged.
+
+This measures the effect of one restart and one subsequent update on the small dense gas control. It does not establish spatial convergence or long-term restart accuracy in a galaxy zoom. The two new HDF5 snapshots remain under /gpfs/kjhan/RAR_QUMOND/runs/zoom_restart_fields_1805301/continuous. The checksum lists refer to the original run directories.
