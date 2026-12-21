@@ -7,20 +7,24 @@ from lcdm_g434_metal_layout import stage, uniform_files
 from lcdm_g434_trace_density import grid
 
 mode = sys.argv[1]
-assert mode in ("pilot","trial")
-pilot = mode=="pilot"
+assert mode in ("pilot","trial","ellipsoid")
+pilot = mode in ("pilot","ellipsoid")
+traced = mode=="ellipsoid"
 lo,hi,branch = (8,14,"l") if pilot else (6,9,"tier")
 source = Path("zoom")
 levels = range(lo,hi+1)
 report = json.loads((source/"summary.json").read_text())
 if pilot:
     check = json.loads(Path("coverage.json").read_text())
-    assert check["mode"]=="pilot"
+    assert check["mode"]==mode
     centre = (np.array([15,226,88])+check["shift"])%256
-    for name in ("wide","central"):
+    for name in (("wide","central","source") if traced else ("wide","central")):
         s = check[name]["clearance"]
         assert not (check[name]["holes"] or s["cic_misses"] or s["possible_incoming"] or s["centre_misses"])
         assert s["min_spare_layers"]>=1
+if traced:
+    parents = (np.loadtxt("source.csv",skiprows=1,delimiter=",",dtype=int)+check["shift"])%256
+    assert len(np.unique(parents,axis=0))==len(parents)==50
 marked = {i:dict(marked_cells=report["q"][str(i)]["count"]) for i in levels}
 octs = (8**lo-1)//7+sum(marked[i]["marked_cells"] for i in range(lo,hi))
 reg = dict(levels=marked,finest_ic=hi,physical_oct_estimate=octs)
@@ -82,6 +86,16 @@ for i in levels:
                 dist = [((np.arange(n)+a)//2**(i-lo)-c)**2 for n,a,c in zip(flag.shape[::-1],off,centre)]
                 r2 = dist[0][None,None,:]+dist[1][None,:,None]+dist[2][:,None,None]
                 masks.update(central=leaf & (r2<=1),wide=leaf & (r2<=144))
+                if traced:
+                    selected = np.zeros_like(leaf)
+                    for c in parents:
+                        lo_idx = c*2**(i-lo)-off
+                        hi_idx = lo_idx+2**(i-lo)
+                        assert np.all(lo_idx>=0) and np.all(hi_idx<=flag.shape[::-1])
+                        selected[tuple(slice(a,z) for a,z in zip(lo_idx[::-1],hi_idx[::-1]))] = True
+                    masks["source"] = leaf & selected
+                    if i<hi:
+                        assert not masks["source"].any()
             previous,previous_off = flag,off
         else:
             np.testing.assert_array_equal(common,flag)
@@ -96,6 +110,8 @@ regions = {}
 volumes = dict(box=8**lo)
 if pilot:
     volumes.update(central=7,wide=7153)
+if traced:
+    volumes["source"] = 50
 for name,expected in volumes.items():
     count = sum(summary[i][name]["cells"] for i in levels)
     volume = sum(summary[i][name]["cells"]/8**(i-lo) for i in levels)
@@ -109,4 +125,7 @@ assert regions["box"]["cells"]==1+7*octs
 if pilot:
     assert regions["central"]["cells"]==7*64**3
     assert all(summary[i]["wide"]["cells"]==0 for i in range(8,11))
+if traced:
+    assert regions["source"]["cells"]==check["source"]["clearance"]["particles"]==50*64**3
+    assert check["budget"]["cdm"]==1+7*check["budget"]["octs"]
 print(json.dumps(dict(mode=mode,levels=summary,regions=regions),indent=2,allow_nan=False))
