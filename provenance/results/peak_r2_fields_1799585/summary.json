@@ -1,0 +1,106 @@
+{
+  "8": {
+    "tagged": 7153,
+    "refined": 13286,
+    "start_xyz": [
+      0,
+      0,
+      0
+    ],
+    "shape_zyx": [
+      256,
+      256,
+      256
+    ],
+    "q": {
+      "mean_density_over_cosmic": 1.001307855728514,
+      "origin_gas_fraction": 0.00042690963101542356,
+      "refinement_gas_fraction": 0.0007929348951525098,
+      "refinement_total_mass_in_gas": 0.0007929348951525098
+    },
+    "l": {
+      "mean_density_over_cosmic": 1.0140001033432886,
+      "origin_gas_fraction": 0.0004323209964760866,
+      "refinement_gas_fraction": 0.0008053509394131382,
+      "refinement_total_mass_in_gas": 0.00012604816003068163
+    }
+  },
+  "9": {
+    "tagged": 57224,
+    "refined": 98235,
+    "start_xyz": [
+      212,
+      214,
+      212
+    ],
+    "shape_zyx": [
+      86,
+      86,
+      86
+    ],
+    "q": {
+      "mean_density_over_cosmic": 1.001307855728404,
+      "origin_gas_fraction": 0.0004269096310153767,
+      "refinement_gas_fraction": 0.0007328586084245541,
+      "refinement_total_mass_in_gas": 0.0007328586084245541
+    },
+    "l": {
+      "mean_density_over_cosmic": 1.0140001033478825,
+      "origin_gas_fraction": 0.0004323209964780452,
+      "refinement_gas_fraction": 0.000744142606079581,
+      "refinement_total_mass_in_gas": 0.0001164682397528688
+    }
+  },
+  "10": {
+    "tagged": 457792,
+    "refined": 755621,
+    "start_xyz": [
+      440,
+      444,
+      440
+    ],
+    "shape_zyx": [
+      140,
+      140,
+      140
+    ],
+    "q": {
+      "mean_density_over_cosmic": 1.0013078557283004,
+      "origin_gas_fraction": 0.0004269096310153325,
+      "refinement_gas_fraction": 0.0007046416009634638,
+      "refinement_total_mass_in_gas": 0.0007046416009634639
+    },
+    "l": {
+      "mean_density_over_cosmic": 1.014000103340072,
+      "origin_gas_fraction": 0.0004323209964747152,
+      "refinement_gas_fraction": 0.000715378289867799,
+      "refinement_total_mass_in_gas": 0.00011196624074150876
+    }
+  },
+  "11": {
+    "tagged": 3662336,
+    "refined": 6044968,
+    "start_xyz": [
+      896,
+      904,
+      896
+    ],
+    "shape_zyx": [
+      248,
+      248,
+      248
+    ],
+    "q": {
+      "mean_density_over_cosmic": 1.0013078557284059,
+      "origin_gas_fraction": 0.0004269096310153775,
+      "refinement_gas_fraction": 0.0007046416009634917,
+      "refinement_total_mass_in_gas": 0.0007046416009634917
+    },
+    "l": {
+      "mean_density_over_cosmic": 1.0140001033389057,
+      "origin_gas_fraction": 0.0004323209964742179,
+      "refinement_gas_fraction": 0.0007153782898678472,
+      "refinement_total_mass_in_gas": 0.00011196624074151633
+    }
+  }
+}
