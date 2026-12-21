@@ -1,0 +1,15 @@
+{
+  "parent": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5",
+  "traced_candidates": 8,
+  "pairs": 28,
+  "feasible_six_sets": 6,
+  "suggested_groups": [
+    434,
+    451,
+    470,
+    487,
+    503,
+    1059
+  ],
+  "scope": "Mass-selected z=0 collisionless parent. The one-cell collar tests planning geometry only."
+}
