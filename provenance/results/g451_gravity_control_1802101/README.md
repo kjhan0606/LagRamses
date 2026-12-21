@@ -1,0 +1,5 @@
+# Group 451 acceleration with identical baryon initial conditions
+
+The QUMOND and Newtonian runs start from the same baryon-only zoom, gas velocities and background at redshift 99. Jobs 1802100 and 1802101 use the same binary, hydro parameters, fresh-sink prescription and timestep. The gravity switch is the only namelist difference. Both runs have 48,444,026 leaf cells at the two recorded times and write no snapshots. The Newtonian run reports zero second Poisson iterations.
+
+The volume-weighted RMS acceleration across the whole box is 33.96265 times larger with QUMOND before the first gas step and 33.97910 times larger at the end of the step. The repeat publication at the final time gives the same result. The RMS ratio concerns the full periodic volume. It cannot be interpreted as the force ratio at a ring of an observed galaxy or used to infer a rotation speed. The box and parent phases are shared with other zooms, so agreement with a second zoom in the same box does not provide independent large-scale evidence.

@@ -1,0 +1,34 @@
+{
+  "qumond": "/gpfs/kjhan/RAR_QUMOND/runs/g451_force_ref_q_1802100",
+  "newton": "/gpfs/kjhan/RAR_QUMOND/runs/g451_newton_q_1802101",
+  "scope": "Volume-weighted RMS acceleration over the whole AMR domain, in code units",
+  "records": [
+    {
+      "step": 0,
+      "code_time": -76.8464181093036,
+      "qumond_leaves": 48444026,
+      "newton_leaves": 48444026,
+      "qumond_rms": 6.425256401179582e-07,
+      "newton_rms": 1.891859508084901e-08,
+      "qumond_over_newton": 33.96265089305582
+    },
+    {
+      "step": 0,
+      "code_time": -76.8039181093036,
+      "qumond_leaves": 48444026,
+      "newton_leaves": 48444026,
+      "qumond_rms": 6.440462522422458e-07,
+      "newton_rms": 1.895418636604475e-08,
+      "qumond_over_newton": 33.979103075403685
+    },
+    {
+      "step": 0,
+      "code_time": -76.8039181093036,
+      "qumond_leaves": 48444026,
+      "newton_leaves": 48444026,
+      "qumond_rms": 6.440462522422458e-07,
+      "newton_rms": 1.895418636604475e-08,
+      "qumond_over_newton": 33.979103075403685
+    }
+  ]
+}
