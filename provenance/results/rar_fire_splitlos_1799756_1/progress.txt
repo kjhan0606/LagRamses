@@ -1,0 +1,6 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+256 verified
+384 verified
+512 verified
+LOS_FIELDS_VERIFIED
