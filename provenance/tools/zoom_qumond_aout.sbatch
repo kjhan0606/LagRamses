@@ -15,6 +15,7 @@ rev=${1:?source revision}
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/zoom_qumond_aout.sbatch")
 out=$base/runs/zoom_q_aout_${SLURM_JOB_ID:?}
 fixture=$base/runs/qumond_mpi_stellar_1763716
+smooth=$base/runs/qumond_cosmo_stellar_1751171
 solver=$base/runs/g451_first_q_1801737/ramses_final3d
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
@@ -22,12 +23,13 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 echo "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9  $solver" | sha256sum --strict -c -
 grep -Fxq RAR_QUMOND_MPI_SINK_VERIFIED "$fixture/COMPLETE"
+test -s "$smooth/COMPLETE"
 (cd "$fixture"; grep '  ranks_1/run/effective.nml$' artifacts.sha256 | sha256sum --strict -c -)
 ln -s "$fixture/ranks_1/ssp" .
 git -C "$repo" show "$rev:provenance/tools/lcdm_g434_metal_layout.py" >lcdm_g434_metal_layout.py
 for lev in 3 4 5; do
     mkdir "ic$lev"
-    for file in "$fixture/ranks_1/ic$lev"/ic_*; do ln -s "$file" "ic$lev/"; done
+    for file in "$smooth/ic$lev"/ic_*; do ln -s "$file" "ic$lev/"; done
     ln -s ic_refmap "ic$lev/ic_pvar_00014"
     /usr/bin/python3 -B - "$lev" <<'TRACER'
 from pathlib import Path
