@@ -1,18 +1,26 @@
 """Smooth halo forecasts for DDO 47 using both HI reductions."""
 from pathlib import Path
-import sys
+import argparse
 import numpy as np
 from ddo47_bounds import read, write_table, M_PER_KPC, G, DARK_FRACTION
 from ngc2403_external_halo import halo_structure, nfw_f, halo_parameters
 
-base,out = map(Path,sys.argv[1:3])
-wide = sys.argv[3:] == ["wide"]
-assert wide or len(sys.argv)==3
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("base", type=Path)
+parser.add_argument("out", type=Path)
+parser.add_argument("mode", nargs="?", choices=["wide"])
+parser.add_argument("--distance-mpc", type=float, default=5.2)
+args = parser.parse_args()
+base, out = args.base, args.out
+wide = args.mode == "wide"
+scale = args.distance_mpc / 5.2
+if not np.isfinite(scale) or scale <= 0:
+    parser.error("distance must be positive and finite")
 out.mkdir()
 data = [d for i in range(6) for d in read(base/f'ddo47_outer_1756508_{i}/products/rings.csv')]
 stars = read(base/'ddo47_outer_1756508_0/products/summary.csv')
-rc0 = 1.75*1.67834699*1.37
-results, rings = [], []
+rc0 = 1.75*1.67834699*1.37*scale
+results, rings, central = [], [], []
 
 
 def solve(key, size):
@@ -21,11 +29,14 @@ def solve(key, size):
                          for name in ('NA','R')])
     r = values('r')[0]
     assert len(r)==7 and np.all(values('r')==r) and np.all(np.diff(r)>0)
-    q = values('vq')
+    # Homologous 3D baryons at fixed angular coordinates. Mass scales as
+    # distance squared, so both baryonic and QUMOND accelerations are invariant.
+    r = r*scale
+    q = values('vq')*np.sqrt(scale)
     b = values('bar')*r*M_PER_KPC/1e6
     sin = np.sin(np.deg2rad(float(key['inc'])))
     ms = next(float(t['stars']) for t in stars if t['ml']==key['ml'])
-    m0 = halo_parameters(ms,0.,0.)[0]
+    m0 = halo_parameters(ms*scale**2,0.,0.)[0]
     dm,dc = np.meshgrid(np.linspace(-.2,.2,size),np.linspace(-.1,.1,size))
     dm,dc = dm.ravel(),dc.ravel()
     if wide:
@@ -34,7 +45,15 @@ def solve(key, size):
     radius,c = halo_structure(mass,dc)
     h = G*DARK_FRACTION*mass[:,None]*nfw_f(r*(c/radius)[:,None])/nfw_f(c)[:,None]/r
     zero = len(mass)//2
-    np.testing.assert_allclose(np.sqrt(b+h[zero]),values('vhalo'),rtol=1e-11)
+    if scale == 1.:
+        np.testing.assert_allclose(np.sqrt(b+h[zero]),values('vhalo'),rtol=1e-11)
+    else:
+        from ngc2403_external_halo import dm_v2
+        np.testing.assert_allclose(h[zero], dm_v2(r,*halo_parameters(ms*scale**2,0.,0.)),rtol=1e-11)
+        for name, qmap, hmap in zip(('NA','R'),q,np.sqrt(b+h[zero])):
+            central.append(dict(**key,map=name,distance_mpc=args.distance_mpc,rlo=r[0],rhi=r[-1],
+                                m200=m0, q_increment=sin*(qmap[-1]-qmap[0]),
+                                nfw_increment=sin*(hmap[-1]-hmap[0])))
     for kind in ('NFW','size','free'):
         for fit,index in [('all',np.arange(7)),('ends',np.array([0,6]))]:
             def prediction(x,idx):
@@ -88,3 +107,6 @@ for ref in read(base/'ddo47_separate_1756563/products/summary.csv'):
 assert len(results)==(18 if wide else 90) and len(rings)==14*len(results)
 write_table(out/'summary.csv',results)
 write_table(out/'rings.csv',rings)
+
+if central:
+    write_table(out/'photometric_halo.csv',central)
