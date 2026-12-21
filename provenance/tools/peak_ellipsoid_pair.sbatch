@@ -21,7 +21,7 @@ show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/peak_ellipsoid_pair.sbatch)
 out=$base/analysis/peak_ellipsoid_pair_$SLURM_JOB_ID
 mkdir "$out";cd "$out"
-trap 'echo "$LINENO" >FAILED' ERR
+trap 'echo "$LINENO" >"$out/FAILED"' ERR
 test "$(df -B1 --output=avail .|tail -1)" -gt 536870912
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
@@ -41,7 +41,16 @@ ln -s /gpfs/kjhan/RAR_QUMOND/runs/peak_tier_first_n_sMjQF80t n
 grep -Fxq 1800460 n/jobid.txt
 grep -Fxq 5820ec6f9d398d9d5d17f62801f0b8c8de403aa9 n/revision.txt
 for b in q n l;do
-    (cd "$b";test ! -e FAILED
+    (cd "$b"
+     if [[ $b == n ]];then
+        # Only the identified footer failure of 1800460 is eligible.
+        grep -Fxq 1800460 jobid.txt
+        grep -Fxq 44 FAILED
+        grep -Fxq 47 "$base/analysis/peak_ellipsoid_pair_1800598/FAILED"
+        grep -Fxq 'grep -Fxq "TIER_STEP_VERIFIED $model" "$root/COMPLETE"' job.sbatch
+     else
+        test ! -e FAILED
+     fi
      grep -Fxq "TIER_STEP_VERIFIED $b" COMPLETE
      sha256sum --strict --status -c artifacts.sha256 logs.sha256
      cmp runner.sh <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_tier_first.sh"))
