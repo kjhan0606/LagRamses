@@ -1,0 +1,1 @@
+G470 q reader and first hydro step at z=99. /gpfs/kjhan/RAR_QUMOND/runs/g470_first_q_1801838/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups, zero dump bytes; 4 GiB diagnostics allowance; free bytes 63643060273152.
