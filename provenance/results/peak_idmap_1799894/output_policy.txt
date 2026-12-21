@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_idmap_tEkUg3xX/effective.nml L8 initial CDM identity snapshot only. nstepmax=2 noutput=1 aout=0.009999999776482582 tout=1e100 foutput=fbackup=1e9 ~5.2GiB budget=10GiB free=84385940373504
