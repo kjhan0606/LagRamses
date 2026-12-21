@@ -1,0 +1,22 @@
+{
+  "group": "g470",
+  "seed": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g470_seed_pair_1801818",
+  "shift_xyz": [
+    -67,
+    -16,
+    14
+  ],
+  "epoch_redshift": 99,
+  "r3_cells": 2334,
+  "r2_cells": 1873,
+  "full_trace_box_baryon_fractions": [
+    0.00014082085045833803,
+    0.000139099196232002
+  ],
+  "r2_fraction_of_r3_gas": [
+    0.8060202232602802,
+    0.8024849612942466
+  ],
+  "common_normalized_weight_level8": 0.9811284263142319,
+  "common_normalized_weight_level12": 0.9645763980663588
+}

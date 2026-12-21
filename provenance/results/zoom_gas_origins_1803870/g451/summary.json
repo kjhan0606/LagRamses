@@ -1,0 +1,22 @@
+{
+  "group": "g451",
+  "seed": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_seed_pair_1801685",
+  "shift_xyz": [
+    -110,
+    98,
+    56
+  ],
+  "epoch_redshift": 99,
+  "r3_cells": 2015,
+  "r2_cells": 1814,
+  "full_trace_box_baryon_fractions": [
+    0.00012198585098410244,
+    0.00012008030928663394
+  ],
+  "r2_fraction_of_r3_gas": [
+    0.9039783766160481,
+    0.9002491939528976
+  ],
+  "common_normalized_weight_level8": 0.9787692500980594,
+  "common_normalized_weight_level12": 0.9634986745409653
+}

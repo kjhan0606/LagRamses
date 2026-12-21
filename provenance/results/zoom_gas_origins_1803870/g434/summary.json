@@ -1,0 +1,22 @@
+{
+  "group": "g434",
+  "seed": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g434_seed_pair_1802010",
+  "shift_xyz": [
+    -50,
+    119,
+    10
+  ],
+  "epoch_redshift": 99,
+  "r3_cells": 2196,
+  "r2_cells": 1907,
+  "full_trace_box_baryon_fractions": [
+    0.000132658098310972,
+    0.00013084194722586047
+  ],
+  "r2_fraction_of_r3_gas": [
+    0.8712913784866374,
+    0.8683970009774701
+  ],
+  "common_normalized_weight_level8": 0.9812726376295839,
+  "common_normalized_weight_level12": 0.9645953379803758
+}
