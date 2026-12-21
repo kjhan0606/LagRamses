@@ -15,7 +15,7 @@ rev=$1
 shift
 target=g451
 case ${1:?zoom region or model} in
- g434|g451|g470) target=$1; shift ;;
+ g434|g451|g470|g1059|g487|g503) target=$1; shift ;;
 esac
 model=${1:?gravity model}
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
@@ -24,6 +24,9 @@ case $target in
  g434) q_parent=1803416; l_parent=1803417 ;;
  g451) q_parent=1801899; l_parent=1801900 ;;
  g470) q_parent=1802164; l_parent=1802165 ;;
+ g1059) q_parent=1803619; l_parent=1803620 ;;
+ g487)  q_parent=1803621; l_parent=1803622 ;;
+ g503)  q_parent=1803623; l_parent=1803624 ;;
 esac
 case $model in
  q) id=$q_parent; ranks=16; mem=20480 ;;
