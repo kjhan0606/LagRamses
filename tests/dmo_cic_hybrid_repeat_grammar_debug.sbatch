@@ -79,7 +79,7 @@ elapsed_re = re.compile(r"Time elapsed since last coarse step:\s+([0-9.]+) s")
 rho_re = re.compile(r"^\s*([0-9.]+)\s+[0-9.]+\s+[0-9.]+.*\brho\s*$", re.M)
 total_re = re.compile(r"^\s*([0-9.]+)\s+100\.0\s+TOTAL\s*$", re.M)
 state_re = re.compile(
-    r"Mtot=\s*([^ ]+)\s+Ekin_tot=\s*([^ ]+)\s+Epop_tot=\s*([^ ]+)\s+Eint_tot=\s*([^ ]+)"
+    r"Mtot=\s*([^ ]+)\s+(?:Epot_tot(?==\s*\S+\s+Ekin_tot=)|Ekin_tot(?==\s*\S+\s+Epop_tot=))=\s*(\S+)\s+(?:Ekin_tot|Epop_tot)=\s*([^ ]+)\s+Eint_tot=\s*(\S+)"
 )
 configs = ((8, 8), (16, 4), (32, 2))
 variants = ("atomic", "colored")
