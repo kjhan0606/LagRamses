@@ -55,7 +55,8 @@ def analyze():
                 res = np.log10(z[key]/z["Q"])
                 both = np.log10(z["native"]/z["Q"])
                 assert abs(res[fit].mean()) < 1.e-4
-                np.testing.assert_allclose(res[fit].mean(), float(match["error_dex"]), atol=5.e-14)
+                # The field solver logs prediction minus target. Here the target is in the numerator.
+                np.testing.assert_allclose(res[fit].mean(), -float(match["error_dex"]), atol=5.e-14, rtol=0.)
                 for region, sel in masks.items():
                     summary.append(dict(**info, target=kind, factor=f, region=region,
                                         mean_start=initial[sel].mean(), mean_scaled=scaled[sel].mean(),
