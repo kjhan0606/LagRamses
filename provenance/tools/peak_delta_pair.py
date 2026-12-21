@@ -10,9 +10,9 @@ def records(log, key, width):
                        for part in log.split(key)[1:]]).reshape(-1,width)
 
 
-def fields(path, epoch):
+def fields(path, epoch, ranks=4):
     paths = sorted(path.glob(f"composite_epoch_{epoch:05d}_rank*_leaf.tsv"))
-    assert len(paths)==4
+    assert len(paths)==ranks
     values = np.vstack([np.loadtxt(f,ndmin=2) for f in paths])
     assert np.isfinite(values).all() and values.shape[1]==13
     return values[np.lexsort(values[:,1:5].T)]
