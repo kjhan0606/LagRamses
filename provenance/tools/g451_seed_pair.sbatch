@@ -16,10 +16,15 @@ base=/gpfs/kjhan/RAR_QUMOND
 initial=$base/initial_conditions
 rev=${1:?source revision}
 target=${2:-g451}
+templates=results/zoom_target_grids_1801667
 case "$target" in
     g434) points=results/lcdm_photometric_zoom_1578501/points_g434.txt; budget=64 ;;
     g451) points=results/lcdm_photometric_zoom_1578501/points_g451.txt; budget=40 ;;
     g470) points=results/ngc1744_parent_1758264/products/points_g470.txt; budget=64 ;;
+    g1059)
+        points=results/ddo47_trace_1756700/products/points_g1059.txt
+        templates=results/zoom_target_grids_1802267
+        budget=160 ;;
     *) exit 2 ;;
 esac
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -32,7 +37,6 @@ trap 'echo "$LINENO" >FAILED' ERR
 echo "$rev" >revision.txt
 cp "$0" job.sbatch
 echo "One z=99 IC pair, no evolution, snapshots or backups. ${target^^} shared L8-L12 noise and two GRAFIC field sets. Working budget $budget GiB. Free bytes $free. Inputs $out/{l,q}/music.conf." >policy.txt
-templates=results/zoom_target_grids_1801667
 show "$templates/summary.json" >regions.json
 show "$points" >points.txt
 show results/target_overlap_1801612/targets.csv >targets.csv
