@@ -42,7 +42,7 @@ def main():
     parser.add_argument('--mesh',type=int,required=True)
     args=parser.parse_args()
     box,n=args.box,args.mesh
-    assert (box,n) in ((20.,64),(20.,128),(40.,128))
+    assert (box,n) in ((20.,64),(20.,128),(40.,128),(40.,256),(80.,256))
     contract=json.loads((args.source/'source_contract.json').read_text())
     stars,gas=(np.loadtxt(args.source/p,skiprows=1) for p in ('star_profile_code.dat','hi_profile_code.dat'))
     length=contract['unit_length_cm']; rho_unit=contract['unit_density_g_cm3']
@@ -106,7 +106,7 @@ def main():
         writer.writeheader(); writer.writerows(rows)
     Path('summary.json').write_text(json.dumps(dict(box_kpc=box,mesh=n,stellar_mass_msun=masses[0],
                                                   gas_mass_msun=masses[1],results=summary),indent=2,allow_nan=False)+'\n')
-    if any(item['status']!=0 for item in summary):
+    if len(rows)!=len(FRACTIONS)*len(RADII) or any(item['status']!=0 for item in summary):
         raise RuntimeError('At least one native rational disc field failed to converge')
 
 
