@@ -35,7 +35,7 @@ for key,parts in (("bar",[gas,star]),("dm",[dm])):
     m = np.zeros(len(shells)+1)
     for p in parts:
         ix = np.searchsorted(shells,np.linalg.norm(p[:,:3],axis=1))
-        m += np.bincount(ix,p[:,3],minlength=len(m))
+        m += [p[ix==i,3].sum() for i in range(len(m))]
     enclosed[key] = m.cumsum()
     if key=="dm":
         np.testing.assert_allclose(enclosed[key][:-1],[masses[r] for r in shells],rtol=1.e-10)
