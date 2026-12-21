@@ -1,0 +1,803 @@
+{
+  "status": "PRELIMINARY_Z0_LAGRANGIAN_TRACE_NO_TARGET_APPROVAL",
+  "parent_snapshot": "/gpfs/kjhan/RAR_QUMOND/analysis/../runs/lcdm_z0_parent_direct_1271100/output_00003/data_00003.h5",
+  "parent_scale_factor": 1.000000000000001,
+  "parent_IC": "same 256^3 one-fluid GRAFIC input used by the verified ID-to-cell mapping",
+  "particle_mass_msun": 120872887.07707731,
+  "parent_IC_grid": [
+    256,
+    256,
+    256
+  ],
+  "reference": {
+    "source": "DDO47_ml1.0 common photometric mass interval",
+    "parent_h0": 67.36000061035156,
+    "nominal_targets_min_max_msun": [
+      62074977525.98927,
+      62074977525.98927
+    ],
+    "comparison_m200c_msun": 62074977525.98927
+  },
+  "eligible_parent_candidates": 830,
+  "candidate_selection": "Top 12 resolved provisional M200c candidates by absolute log-mass distance to DDO47_ml1.0 common photometric mass interval",
+  "trace_definition": "Union of HOP members and every z=0 parent particle within 2 or 3 provisional R200c from the HOP circular-mean center; IDs are mapped to inferred initial grid cells.",
+  "candidates": [
+    {
+      "rank_by_M200c_proximity": 1,
+      "group_id": 989,
+      "hop_particles": 639,
+      "hop_mass_msun": 77237774842.25241,
+      "center_box": [
+        0.7616629778818387,
+        0.08445670971148032,
+        0.8628434891553747
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62004512117.40677,
+      "provisional_R200c_mpc": 0.08376451398194312,
+      "equivalent_particles_inside_M200c": 512.9728727160144,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0004932763906485255,
+      "nearest_HOP_neighbor": {
+        "group_id": 665,
+        "hop_mass_msun": 117004954690.61084,
+        "center_distance_mpc_h": 2.1364248179799956,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 769,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 769,
+          "unique_parent_IC_cells": 769,
+          "parent_IC_cell_fraction": 4.583597183227539e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.669921875,
+            0.083984375,
+            0.763671875
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.04296875,
+            0.046875,
+            0.05859375
+          ],
+          "bbox_volume_fraction": 0.00011801719665527344,
+          "saved_array_prefix": "g989_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 865,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 865,
+          "unique_parent_IC_cells": 865,
+          "parent_IC_cell_fraction": 5.155801773071289e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.669921875,
+            0.083984375,
+            0.763671875
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.04296875,
+            0.046875,
+            0.05859375
+          ],
+          "bbox_volume_fraction": 0.00011801719665527344,
+          "saved_array_prefix": "g989_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 2,
+      "group_id": 1063,
+      "hop_particles": 596,
+      "hop_mass_msun": 72040240697.93808,
+      "center_box": [
+        0.6602811073091449,
+        0.6615629524418005,
+        0.8326554404160736
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62145803325.07272,
+      "provisional_R200c_mpc": 0.08382809113456821,
+      "equivalent_particles_inside_M200c": 514.1417966251113,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0004952352873762534,
+      "nearest_HOP_neighbor": {
+        "group_id": 14,
+        "hop_mass_msun": 6637371975176.47,
+        "center_distance_mpc_h": 0.7898400679816261,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 778,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 778,
+          "unique_parent_IC_cells": 778,
+          "parent_IC_cell_fraction": 4.6372413635253906e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.544921875,
+            0.599609375,
+            0.681640625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.17578125,
+            0.29296875,
+            0.203125
+          ],
+          "bbox_volume_fraction": 0.010460615158081055,
+          "saved_array_prefix": "g1063_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 1187,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 1187,
+          "unique_parent_IC_cells": 1187,
+          "parent_IC_cell_fraction": 7.075071334838867e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.544921875,
+            0.595703125,
+            0.650390625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.1796875,
+            0.30078125,
+            0.234375
+          ],
+          "bbox_volume_fraction": 0.012667179107666016,
+          "saved_array_prefix": "g1063_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 3,
+      "group_id": 902,
+      "hop_particles": 719,
+      "hop_mass_msun": 86907605808.4186,
+      "center_box": [
+        0.5933464130663497,
+        0.4603497463348175,
+        0.1601435867058173
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62150819156.69141,
+      "provisional_R200c_mpc": 0.08383034634868286,
+      "equivalent_particles_inside_M200c": 514.1832933721483,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0005302860868563554,
+      "nearest_HOP_neighbor": {
+        "group_id": 970,
+        "hop_mass_msun": 79050868148.40857,
+        "center_distance_mpc_h": 0.6693143531650303,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 837,
+          "HOP_members_outside_sphere": 4,
+          "union_particle_count": 841,
+          "unique_parent_IC_cells": 841,
+          "parent_IC_cell_fraction": 5.0127506256103516e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.685546875,
+            0.353515625,
+            0.232421875
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.04296875,
+            0.25390625,
+            0.046875
+          ],
+          "bbox_volume_fraction": 0.0005114078521728516,
+          "saved_array_prefix": "g902_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 953,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 953,
+          "unique_parent_IC_cells": 953,
+          "parent_IC_cell_fraction": 5.6803226470947266e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.681640625,
+            0.353515625,
+            0.232421875
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.046875,
+            0.25390625,
+            0.046875
+          ],
+          "bbox_volume_fraction": 0.0005578994750976562,
+          "saved_array_prefix": "g902_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 4,
+      "group_id": 926,
+      "hop_particles": 705,
+      "hop_mass_msun": 85215385389.33951,
+      "center_box": [
+        0.8204153685230788,
+        0.9017900937321217,
+        0.10483656578534391
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62197151879.65661,
+      "provisional_R200c_mpc": 0.0838511726948979,
+      "equivalent_particles_inside_M200c": 514.5666111209472,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0008539270225121483,
+      "nearest_HOP_neighbor": {
+        "group_id": 336,
+        "hop_mass_msun": 246459816750.16064,
+        "center_distance_mpc_h": 1.5979533875451233,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 835,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 835,
+          "unique_parent_IC_cells": 835,
+          "parent_IC_cell_fraction": 4.976987838745117e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.720703125,
+            0.869140625,
+            0.181640625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0546875,
+            0.05859375,
+            0.0546875
+          ],
+          "bbox_volume_fraction": 0.00017523765563964844,
+          "saved_array_prefix": "g926_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 907,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 907,
+          "unique_parent_IC_cells": 907,
+          "parent_IC_cell_fraction": 5.40614128112793e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.720703125,
+            0.869140625,
+            0.181640625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0546875,
+            0.05859375,
+            0.0546875
+          ],
+          "bbox_volume_fraction": 0.00017523765563964844,
+          "saved_array_prefix": "g926_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 5,
+      "group_id": 1057,
+      "hop_particles": 599,
+      "hop_mass_msun": 72402859359.16931,
+      "center_box": [
+        0.6857107438865675,
+        0.45068993660460566,
+        0.009969785049994507
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62213265754.13689,
+      "provisional_R200c_mpc": 0.08385841338337624,
+      "equivalent_particles_inside_M200c": 514.699923684831,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0009664283216975255,
+      "nearest_HOP_neighbor": {
+        "group_id": 143,
+        "hop_mass_msun": 651383988458.3696,
+        "center_distance_mpc_h": 1.0077814202724558,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 717,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 717,
+          "unique_parent_IC_cells": 717,
+          "parent_IC_cell_fraction": 4.273653030395508e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.681640625,
+            0.298828125,
+            0.994140625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0625,
+            0.16015625,
+            0.1640625
+          ],
+          "bbox_volume_fraction": 0.0016422271728515625,
+          "saved_array_prefix": "g1057_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 818,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 818,
+          "unique_parent_IC_cells": 818,
+          "parent_IC_cell_fraction": 4.875659942626953e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.681640625,
+            0.287109375,
+            0.994140625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0703125,
+            0.19140625,
+            0.1640625
+          ],
+          "bbox_volume_fraction": 0.0022079944610595703,
+          "saved_array_prefix": "g1057_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 6,
+      "group_id": 907,
+      "hop_particles": 716,
+      "hop_mass_msun": 86544987147.18736,
+      "center_box": [
+        0.42070702781966396,
+        0.9873285258462532,
+        0.9376555419210634
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 61933965016.68781,
+      "provisional_R200c_mpc": 0.08373273357335909,
+      "equivalent_particles_inside_M200c": 512.3892256928904,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0009876865298388457,
+      "nearest_HOP_neighbor": {
+        "group_id": 109,
+        "hop_mass_msun": 871010024277.4191,
+        "center_distance_mpc_h": 1.1309582917597867,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 856,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 856,
+          "unique_parent_IC_cells": 856,
+          "parent_IC_cell_fraction": 5.1021575927734375e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.455078125,
+            0.017578125,
+            0.826171875
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0625,
+            0.05859375,
+            0.171875
+          ],
+          "bbox_volume_fraction": 0.000629425048828125,
+          "saved_array_prefix": "g907_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 1026,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 1026,
+          "unique_parent_IC_cells": 1026,
+          "parent_IC_cell_fraction": 6.115436553955078e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.455078125,
+            0.017578125,
+            0.822265625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.06640625,
+            0.05859375,
+            0.17578125
+          ],
+          "bbox_volume_fraction": 0.0006839632987976074,
+          "saved_array_prefix": "g907_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 7,
+      "group_id": 945,
+      "hop_particles": 682,
+      "hop_mass_msun": 82435308986.56673,
+      "center_box": [
+        0.11232319136000496,
+        0.9508210727475886,
+        0.4995387633674328
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62241663765.71364,
+      "provisional_R200c_mpc": 0.083871170844428,
+      "equivalent_particles_inside_M200c": 514.9348648057346,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0011646221575935466,
+      "nearest_HOP_neighbor": {
+        "group_id": 360,
+        "hop_mass_msun": 228812375236.90735,
+        "center_distance_mpc_h": 0.39171736043083216,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 802,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 802,
+          "unique_parent_IC_cells": 802,
+          "parent_IC_cell_fraction": 4.780292510986328e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.001953125,
+            0.904296875,
+            0.349609375
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.28125,
+            0.18359375,
+            0.08984375
+          ],
+          "bbox_volume_fraction": 0.004639148712158203,
+          "saved_array_prefix": "g945_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 1111,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 1111,
+          "unique_parent_IC_cells": 1111,
+          "parent_IC_cell_fraction": 6.622076034545898e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.001953125,
+            0.904296875,
+            0.330078125
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.28125,
+            0.1875,
+            0.109375
+          ],
+          "bbox_volume_fraction": 0.005767822265625,
+          "saved_array_prefix": "g945_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 8,
+      "group_id": 976,
+      "hop_particles": 647,
+      "hop_mass_msun": 78204757938.86902,
+      "center_box": [
+        0.5243913602101908,
+        0.939802626152777,
+        0.13116142772875164
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 61873868237.7288,
+      "provisional_R200c_mpc": 0.08370564183644648,
+      "equivalent_particles_inside_M200c": 511.89203579023916,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0014093028499995934,
+      "nearest_HOP_neighbor": {
+        "group_id": 631,
+        "hop_mass_msun": 125103438124.77502,
+        "center_distance_mpc_h": 0.4619546479389914,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 765,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 765,
+          "unique_parent_IC_cells": 765,
+          "parent_IC_cell_fraction": 4.559755325317383e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.525390625,
+            0.908203125,
+            0.236328125
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0546875,
+            0.04296875,
+            0.0546875
+          ],
+          "bbox_volume_fraction": 0.0001285076141357422,
+          "saved_array_prefix": "g976_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 900,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 900,
+          "unique_parent_IC_cells": 900,
+          "parent_IC_cell_fraction": 5.364418029785156e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.517578125,
+            0.908203125,
+            0.232421875
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0625,
+            0.04296875,
+            0.05859375
+          ],
+          "bbox_volume_fraction": 0.00015735626220703125,
+          "saved_array_prefix": "g976_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 9,
+      "group_id": 896,
+      "hop_particles": 726,
+      "hop_mass_msun": 87753716017.95813,
+      "center_box": [
+        0.018737240945100687,
+        0.29016195161268016,
+        0.07253803530227679
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62367060269.31185,
+      "provisional_R200c_mpc": 0.08392745734646392,
+      "equivalent_particles_inside_M200c": 515.9722893815061,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.00203870265825934,
+      "nearest_HOP_neighbor": {
+        "group_id": 688,
+        "hop_mass_msun": 112532657868.75897,
+        "center_distance_mpc_h": 1.1122208986853965,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 841,
+          "HOP_members_outside_sphere": 10,
+          "union_particle_count": 851,
+          "unique_parent_IC_cells": 851,
+          "parent_IC_cell_fraction": 5.072355270385742e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.943359375,
+            0.099609375,
+            0.173828125
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.109375,
+            0.0546875,
+            0.08984375
+          ],
+          "bbox_volume_fraction": 0.0005373954772949219,
+          "saved_array_prefix": "g896_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 1000,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 1000,
+          "unique_parent_IC_cells": 1000,
+          "parent_IC_cell_fraction": 5.9604644775390625e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.943359375,
+            0.099609375,
+            0.173828125
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.109375,
+            0.0546875,
+            0.08984375
+          ],
+          "bbox_volume_fraction": 0.0005373954772949219,
+          "saved_array_prefix": "g896_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 10,
+      "group_id": 985,
+      "hop_particles": 640,
+      "hop_mass_msun": 77358647729.32948,
+      "center_box": [
+        0.11968689815336733,
+        0.4582859692161695,
+        0.47271032401378804
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62392756040.068504,
+      "provisional_R200c_mpc": 0.08393898204441592,
+      "equivalent_particles_inside_M200c": 516.184874448166,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.002217598907641238,
+      "nearest_HOP_neighbor": {
+        "group_id": 740,
+        "hop_mass_msun": 105038538869.98018,
+        "center_distance_mpc_h": 0.7330311443497481,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 760,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 760,
+          "unique_parent_IC_cells": 760,
+          "parent_IC_cell_fraction": 4.5299530029296875e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.095703125,
+            0.314453125,
+            0.462890625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.07421875,
+            0.07421875,
+            0.0625
+          ],
+          "bbox_volume_fraction": 0.00034427642822265625,
+          "saved_array_prefix": "g985_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 845,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 845,
+          "unique_parent_IC_cells": 845,
+          "parent_IC_cell_fraction": 5.036592483520508e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.087890625,
+            0.314453125,
+            0.462890625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.08203125,
+            0.07421875,
+            0.0625
+          ],
+          "bbox_volume_fraction": 0.00038051605224609375,
+          "saved_array_prefix": "g985_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 11,
+      "group_id": 990,
+      "hop_particles": 638,
+      "hop_mass_msun": 77116901955.17532,
+      "center_box": [
+        0.11455047464830344,
+        0.40361332272090816,
+        0.9937087911796105
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 62423175986.26949,
+      "provisional_R200c_mpc": 0.083952621472101,
+      "equivalent_particles_inside_M200c": 516.4365433454399,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.002429290072735042,
+      "nearest_HOP_neighbor": {
+        "group_id": 875,
+        "hop_mass_msun": 90171173759.49968,
+        "center_distance_mpc_h": 0.4498978670669787,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 772,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 772,
+          "unique_parent_IC_cells": 772,
+          "parent_IC_cell_fraction": 4.601478576660156e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.080078125,
+            0.431640625,
+            0.970703125
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0546875,
+            0.05859375,
+            0.046875
+          ],
+          "bbox_volume_fraction": 0.00015020370483398438,
+          "saved_array_prefix": "g990_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 933,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 933,
+          "unique_parent_IC_cells": 933,
+          "parent_IC_cell_fraction": 5.561113357543945e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.080078125,
+            0.431640625,
+            0.962890625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.0546875,
+            0.05859375,
+            0.05859375
+          ],
+          "bbox_volume_fraction": 0.00018775463104248047,
+          "saved_array_prefix": "g990_r3"
+        }
+      ]
+    },
+    {
+      "rank_by_M200c_proximity": 12,
+      "group_id": 1059,
+      "hop_particles": 597,
+      "hop_mass_msun": 72161113585.01515,
+      "center_box": [
+        0.6611541982000692,
+        0.9203632600039992,
+        0.9345786281631144
+      ],
+      "center_definition": "HOP periodic circular mean",
+      "provisional_M200c_msun": 61715707630.01082,
+      "provisional_R200c_mpc": 0.083634258811789,
+      "equivalent_particles_inside_M200c": 510.5835487379102,
+      "absolute_log10_mass_offset_from_shared_anchor_midpoint_dex": 0.0025208580309436625,
+      "nearest_HOP_neighbor": {
+        "group_id": 1216,
+        "hop_mass_msun": 63337392828.38851,
+        "center_distance_mpc_h": 1.0251411804537558,
+        "definition": "nearest listed HOP center with >=500 members and >=half this candidate's HOP mass; not an isolation criterion"
+      },
+      "traces": [
+        {
+          "radius_multiple_R200c": 2.0,
+          "sphere_particle_count": 702,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 702,
+          "unique_parent_IC_cells": 702,
+          "parent_IC_cell_fraction": 4.184246063232422e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.650390625,
+            0.962890625,
+            0.826171875
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.04296875,
+            0.07421875,
+            0.26171875
+          ],
+          "bbox_volume_fraction": 0.0008346438407897949,
+          "saved_array_prefix": "g1059_r2"
+        },
+        {
+          "radius_multiple_R200c": 3.0,
+          "sphere_particle_count": 770,
+          "HOP_members_outside_sphere": 0,
+          "union_particle_count": 770,
+          "unique_parent_IC_cells": 770,
+          "parent_IC_cell_fraction": 4.589557647705078e-05,
+          "periodic_minimum_bbox_start_xyz": [
+            0.650390625,
+            0.962890625,
+            0.822265625
+          ],
+          "periodic_minimum_bbox_width_xyz": [
+            0.04296875,
+            0.07421875,
+            0.265625
+          ],
+          "bbox_volume_fraction": 0.0008471012115478516,
+          "saved_array_prefix": "g1059_r3"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Parent is a 256^3, 25 Mpc/h one-fluid DMO screening run; centers and M200c values are provisional.",
+    "HOP circular-mean centers are not potential minima; members are not unbound-cleaned.",
+    "The ID-to-cell map is inferred from the same IC's early output, not directly recorded particle provenance.",
+    "A 2-3 R200c z=0 trace is a feasibility region only; it does not include a validated dynamical buffer or prove low-resolution contamination control.",
+    "No high-resolution IC, rerun, galaxy counterpart, gas, or RAR prediction is produced by this analysis."
+  ],
+  "hop_groups_in_tag_file": 7501,
+  "saved_arrays": "candidate_traces.npz stores particle IDs and inferred initial-cell coordinates for each candidate and radius."
+}
