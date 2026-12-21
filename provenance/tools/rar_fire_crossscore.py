@@ -112,6 +112,18 @@ def score(key):
     raw["gap_positive"] = int(pz>alpha*pr)
     raw["gap_all_positive"] = int(all(pz>ar*pr))
     raw["gap_cross"] = int(min(pz-ar*pr)<=0<=max(pz-ar*pr))
+    # A positive combination of donors has a moment ratio inside their convex hull.
+    assert all(t["grid512_r"]>0 for t in donors)
+    raw["interval_half"] = int(raw["all_half"] and not raw["gap_cross"])
+    # The margin is piecewise linear with at most two interior breakpoints.
+    probes = [ar.min(),ar.max()]
+    for numerator,denominator in [(T-bz,proxy),(pz,pr)]:
+        if denominator and ar.min()<numerator/denominator<ar.max():
+            probes.append(numerator/denominator)
+    q = np.array(probes)
+    margin = abs(pz-q*pr)-2*abs(T-bz-q*proxy)
+    assert bool(raw["interval_half"])==bool(min(margin)>1.e-10)
+    raw["interval_possible"] = int(max(margin)>0)
     # Signed error of the gravitational prediction if T_R were exact.
     raw["geometry"] = abs(orig["dz"]-alpha*orig["dr"])/native
     raw["true_r_loss"] = abs(T-bz-alpha*orig["dr"])/native
@@ -139,7 +151,7 @@ write("accuracy",details)
 
 hosts, stats = [], []
 summed = ["negative_amp","nonpositive_r","closer","all_closer","outside","width_q","all_half",
-          "gap_positive","gap_all_positive","gap_cross"]
+          "gap_positive","gap_all_positive","gap_cross","interval_half","interval_possible"]
 medians = ["signed","q_loss","missing","halo_spread","geometry","true_r_loss"]
 for k in ("full","core","sphere","own","oracle"):
     summed.extend([k+"_half",k+"_closer"])
@@ -196,7 +208,7 @@ for j,ax in enumerate(axes):
               loc="upper right",handlelength=1.15,borderaxespad=.6,frameon=False)
     ax.set_xlabel(("Median absolute error / native vertical moment",
                    "Fraction with error below half the model difference")[j])
-    ax.xaxis.set_major_locator(plt.MaxNLocator(5))
+    ax.xaxis.set_major_locator(plt.MaxNLocator(5,prune=None if j else "upper"))
 fig.subplots_adjust(left=.105,right=.99,bottom=.14,top=.98)
 for ext in ["png","pdf"]:
     fig.savefig("dark."+ext,dpi=170)
