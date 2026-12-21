@@ -76,10 +76,11 @@ case "$site-$mode" in
     q_PP-ql)
         stage q0 peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
         stage q1 peak_qpp_segment_1790641 QPP_SEGMENT_VERIFIED
-        stage q2 peak_qpp_segment_1790730 QPP_320_VERIFIED
+        source <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_320_source.sh") "${4:-original}" ql
+        stage q2 "$q_run" QPP_320_VERIFIED
         stage l0 peak_qpp_early_l_1790530 'QPP_EARLY_VERIFIED l'
         stage l1 peak_qpp_lsegment_1790654 QPP_LCDM_SEGMENT_VERIFIED
-        stage l2 peak_qpp_lsegment_1790736 QPP_LCDM_320_VERIFIED ;;
+        stage l2 "$l_run" QPP_LCDM_320_VERIFIED ;;
     *) exit 2 ;;
 esac
 if [[ $mode == n ]];then
@@ -94,6 +95,7 @@ else
     cmp l1/ramses_final3d l2/ramses_final3d
     cmp l1/ic14/ic_deltab l2/ic14/ic_deltab
 fi
+if [[ -f qpp_route.sha256 ]]; then sha256sum --strict --status -c qpp_route.sha256; sha256sum qpp_route.sha256 >>inputs.sha256; fi
 unset PYTHONPATH PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -sB peak_path_check.py "$site" "$mode"

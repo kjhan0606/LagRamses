@@ -28,7 +28,8 @@ echo "$rev" >revision.txt
 show peak_growth_affine_plan_2026-12-21.md >plan.md
 show results/peak_growth_affine_1799864/summary.json >prior.json
 echo 'q_PP steps 160 and 320, Q and N. No additional evolution or dumps. 512 MiB allowance.' >policy.txt
-ln -s "$base/runs/peak_qpp_segment_1790730" q
+source <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_320_source.sh") "${2:-original}" q
+ln -s "$base/runs/$q_run" q
 ln -s "$base/runs/peak_n320_Hw7fIEZA" n
 grep -Fxq QPP_320_VERIFIED q/COMPLETE
 grep -Fxq 'NEWTON_STEP320_VERIFIED q_PP' n/COMPLETE
@@ -50,6 +51,7 @@ for f in peak_affine320 peak_growth_affine peak_qpp_response peak_r2_response pe
     show "tools/$f.py" > "$f.py"
 done
 sha256sum job.sbatch revision.txt plan.md policy.txt prior.json *.py {q,n}/{artifacts,inputs,full}.sha256 "$base"/runs/{peak_qpp_segment_1790641,peak_n160_1790674}/full.sha256 >inputs.sha256
+if [[ -f qpp_route.sha256 ]]; then sha256sum --strict --status -c qpp_route.sha256; sha256sum qpp_route.sha256 >>inputs.sha256; fi
 /home/kjhan/miniconda3/bin/python -sB peak_affine320.py >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt policy.txt plan.md inputs.sha256 summary.json >artifacts.sha256

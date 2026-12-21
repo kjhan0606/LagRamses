@@ -81,9 +81,10 @@ case "$site-$mode" in
         nparent=$base/runs/peak_n160_1790673 ;;
     q_PP-320)
         stage initial peak_qpp_early_q_1790529 'QPP_EARLY_VERIFIED q'
-        stage q peak_qpp_segment_1790730 QPP_320_VERIFIED
+        source <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_320_source.sh") "${5:-original}" ql
+        stage q "$q_run" QPP_320_VERIFIED
         stage n peak_n320_Hw7fIEZA 'NEWTON_STEP320_VERIFIED q_PP'
-        stage l peak_qpp_lsegment_1790736 QPP_LCDM_320_VERIFIED
+        stage l "$l_run" QPP_LCDM_320_VERIFIED
         for m in q l initial;do cmp "$site/$m/site.json" "$site/summary.json";done
         test "$site/q/output_00002" -ef "$base/runs/peak_qpp_segment_1790641/output_00002"
         grep -Fxq 1791920 "$site/n/jobid.txt"
@@ -174,6 +175,7 @@ else
     git -C "$repo" show "$rev:provenance/results/$ref/summary.json" >reference.json
 fi
 sha256sum *.py "$site/summary.json" reference.json sources.txt revision.txt job.sbatch >>inputs.sha256
+if [[ -f qpp_route.sha256 ]]; then sha256sum --strict --status -c qpp_route.sha256; sha256sum qpp_route.sha256 >>inputs.sha256; fi
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 /home/kjhan/miniconda3/bin/python -sB "$analysis.py" "$site" "$mode" >summary.json

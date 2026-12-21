@@ -41,7 +41,7 @@ case "$site" in
           first=peak_qpp_early_q_1790529; second=peak_qpp_early_n_1790597
           first_marker='QPP_EARLY_VERIFIED q'; second_marker='QPP_EARLY_VERIFIED n'
           q=peak_qpp_segment_1790641; n=peak_n160_1790674; tag=QPP_SEGMENT_VERIFIED
-          q320=peak_qpp_segment_1790730; n320=peak_n320_Hw7fIEZA; tag320=QPP_320_VERIFIED ;;
+          n320=peak_n320_Hw7fIEZA; tag320=QPP_320_VERIFIED ;;
     *) exit 2 ;;
 esac
 mkdir "$site"
@@ -67,6 +67,9 @@ case "$step" in
              git -C "$repo" show "$rev:provenance/tools/peak_q320_stage.sh" >peak_q320_stage.sh
              source ./peak_q320_stage.sh "${5:-1789313}" "0" q
              q320=$route_dir
+         else
+             source <(git -C "$repo" show "$rev:provenance/tools/peak_qpp_320_source.sh") "${5:-original}" q
+             q320=$q_run
          fi
          stage q "$q320" "$tag320"; stage n "$n320" "NEWTON_STEP320_VERIFIED $site"
          if [[ $site == q_PP ]];then test "$site/q/output_00002" -ef "$base/runs/$q/output_00002";fi
@@ -97,6 +100,7 @@ for m in q n;do
     (cd "$site/$m";grep '  ic[0-9]' "$base/runs/$first/inputs.sha256"|sha256sum --strict --status -c -)
 done
 sha256sum job.sbatch *.py *.json revision.txt sources.txt "$site/summary.json" >> inputs.sha256
+if [[ -f qpp_route.sha256 ]]; then sha256sum --strict --status -c qpp_route.sha256; sha256sum qpp_route.sha256 >>inputs.sha256; fi
 /home/kjhan/miniconda3/bin/python -sB peak_compression_mass.py "$site" "$step" >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch inputs.sha256 revision.txt sources.txt summary.json >artifacts.sha256
