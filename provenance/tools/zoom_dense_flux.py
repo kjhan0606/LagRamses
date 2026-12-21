@@ -32,15 +32,26 @@ TRACE = """        if(trace_faces)then
 """
 
 
-def build(base, delta):
+def build(base, delta, oct_trial=False):
     path = Path(SOURCE)
     before, start, rest = path.read_text().partition("\nsubroutine godfine1(")
     body, end, after = rest.partition("\nend subroutine godfine1")
     assert start and end
+    fields, extra, trace = FIELDS, EXTRA, TRACE
+    if oct_trial:
+        fields += """  integer :: pass
+  logical :: flagged(2,2,2)
+  real(dp) :: trial(nvar),first_state(nvar,8),heat,first_heat(8)
+"""
+        extra = EXTRA.replace("myid==2 .and. ilevel==6 .and. nstep_coarse==25", "ilevel==6")
+        trace = ""
+        anchor = "  ! Conservative update at level ilevel\n"
+        assert body.count(anchor) == 1
+        body = body.replace(anchor, Path("zoom_dense_oct.inc").read_text() + anchor)
     for anchor, addition in [
-        ("  logical::outer_complete", FIELDS),
-        ("  call unsplit(uloc,gloc,flux,tmp,dx,dx,dx,dtnew(ilevel),ngrid,uouter)\n#endif", EXTRA),
-        ("        ! Update conservative variables new state vector", TRACE),
+        ("  logical::outer_complete", fields),
+        ("  call unsplit(uloc,gloc,flux,tmp,dx,dx,dx,dtnew(ilevel),ngrid,uouter)\n#endif", extra),
+        ("        ! Update conservative variables new state vector", trace),
     ]:
         assert body.count("\n" + anchor) == 1
         body = body.replace("\n" + anchor, "\n" + addition + anchor)
@@ -157,9 +168,9 @@ def analyse():
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "build":
-        build(*map(Path, sys.argv[2:]))
+    if sys.argv[1] in ("build", "oct"):
+        build(*map(Path, sys.argv[2:]), oct_trial=sys.argv[1] == "oct")
     elif sys.argv[1] == "analyse":
         analyse()
     else:
-        raise SystemExit("expected build or analyse")
+        raise SystemExit("expected build, oct or analyse")
