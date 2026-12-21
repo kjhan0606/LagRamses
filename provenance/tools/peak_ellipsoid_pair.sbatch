@@ -48,10 +48,30 @@ for b in q n l;do
     cmp sample.py "$b/sample.py"
     sha256sum "$b"/{artifacts,logs}.sha256 "$b"/ic13/ic_refmap "$b"/ic14/ic_deltab >>inputs.sha256
 done
+# 1800460 finished its MPI step and internal checks. Replay the checks against
+# the unchanged files because the old batch footer expected the input label q.
+py=/home/kjhan/miniconda3/bin/python
+(cd n
+ grep -Fxq "TIER_STEP_VERIFIED n" COMPLETE
+ cmp job.sbatch <(git -C "$repo" show "$(cat revision.txt):provenance/tools/peak_tier_first_n.sbatch")
+ sha256sum --strict --status -c inputs.sha256
+ git -C "$repo" show "$(cat revision.txt):provenance/tools/astra_check_cooling_logs.sh" |bash -s -- . 16
+ "$py" -sB peak_dual_mask.py registered newton >"$out/replayed.json"
+ cmp "$out/replayed.json" summary.json
+ "$py" -sB peak_tier_audit.py post q >"$out/replayed_control.json"
+ "$py" -IB - "$out/replayed_control.json" <<'PY'
+import json,sys
+from pathlib import Path
+data=json.loads(Path(sys.argv[1]).read_text())
+assert data["model"]=="q"
+data["model"]="n"
+assert data==json.loads(Path("checked.json").read_text())
+PY
+ sha256sum --strict --status -c artifacts.sha256 logs.sha256)
 cmp q/ramses_final3d n/ramses_final3d
 sed 's/^ use_mond=\.true\.$/ use_mond=.false./' q/effective.nml |cmp n/effective.nml -
 for item in ic{8..14} ssp;do test q/"$item" -ef n/"$item";done
 /home/kjhan/miniconda3/bin/python -sB task.py >summary.json
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt plan.md policy.txt inputs.sha256 summary.json >artifacts.sha256
+sha256sum job.sbatch revision.txt plan.md policy.txt inputs.sha256 summary.json replayed*.json >artifacts.sha256
 echo INITIAL_FORCE_PAIR_VERIFIED >COMPLETE

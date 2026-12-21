@@ -15,4 +15,5 @@ rev=$1
 model=n
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 source <(git -C "$repo" show "$rev:provenance/tools/peak_tier_first.sh")
-grep -Fxq "TIER_STEP_VERIFIED $model" "$root/COMPLETE"
+# The sourced runner uses the q input tree for both gas-only branches.
+grep -Fxq "TIER_STEP_VERIFIED n" "$root/COMPLETE"
