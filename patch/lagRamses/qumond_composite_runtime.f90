@@ -226,7 +226,7 @@ contains
     integer(i8b)::leaves
     character(len=8)::export_env,guess_env
     character(len=80)::leaf_file
-    logical :: same_time_refresh,have_q_guess,export_new_faces,used(2)
+    logical :: same_time_refresh,have_q_guess,export_new_faces,used(2),carry_gas_delta
     if(.not.qh_publish)call clean_stop
     if(pic.and..not.qh_cloud_ready)call configure_clouds()
     if(.not.allocated(qh_composite_mesh%cell))call build_runtime_mesh()
@@ -328,8 +328,18 @@ contains
     endif
     ! Rebuilding a mesh resets both published times to the common endpoint.
     ! Try the old time difference only once, on the next distinct solve.
-    ! A same-time change to the physical sources invalidates this predictor.
+    ! A stellar endpoint advances the generation even before any stars exist.
+    ! Preserve only solver scratch across a refresh with unchanged gas and
+    ! no particle or sink sources. All ranks must agree before the next solve.
     if(allocated(remapped_delta))then
+       carry_gas_delta=.false.
+       if(same_time_refresh)then
+          carry_gas_delta=qumond_pic_switch('RAR_QUMOND_REGRID_GAS_HISTORY').and. &
+               gravity_type==0.and.t==remap_time.and.npart==0.and.nsink==0
+          if(carry_gas_delta)carry_gas_delta=all(density==saved_gas)
+          carry_gas_delta=composite_global_sum(partition,merge(1d0,0d0,carry_gas_delta))==real(ncpu,dp)
+          if(carry_gas_delta.and.myid==1)write(*,*) 'RAR_QUMOND_REGRID_GAS_HISTORY_V1',nstep_coarse,t
+       endif
        if(guess_env/='0'.and.qh_evolve.and..not.same_time_refresh.and.t>remap_time.and. &
             t-remap_time<=2d0*remap_dt.and.all(guess_ratio==0d0).and. &
             all(qh_valid(:,levelmin:nlevelmax)).and.all(qh_time(:,levelmin:nlevelmax)==remap_time).and. &
@@ -342,7 +352,7 @@ contains
           if(myid==1)write(*,'(A,I0,3(1X,ES24.16E3))') 'RAR_QUMOND_REGRID_SECANT_V1 ', &
                nstep_coarse,t,remap_time,remap_ratio
        endif
-       deallocate(remapped_delta)
+       if(.not.carry_gas_delta)deallocate(remapped_delta)
     endif
     if(allocated(regrid_guess))then
        if(.not.present(regridded))call fail('unexpected regrid guess')
