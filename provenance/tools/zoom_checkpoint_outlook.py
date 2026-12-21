@@ -29,7 +29,11 @@ def measure(path, clock):
     for match in CLOCK.finditer(log):
         block = log[offset:match.start()]
         offset = match.end()
-        token, = STEP.findall(block)
+        steps = STEP.findall(block)
+        if not rows and not q and not steps:
+            # On restart LCDM prints the mesh step before the first mass-conservation report.
+            steps = re.findall(rb"Fine step=\s*(\d+)", block)
+        token, = steps
         step = int(token)
         seconds, = WALL.findall(block)
         a = inventory(block, stage, step)
