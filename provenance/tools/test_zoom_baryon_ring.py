@@ -4,10 +4,27 @@ import unittest
 import numpy as np
 
 from rar_zoom_source import point_forces
+from rar_zoom_ring_forces import midplane_rar
 from ramses_snapshot_units import M_PER_KPC
 
 
 class BaryonRingTests(unittest.TestCase):
+    def test_same_galaxy_rar(self):
+        gbar = 1.2e-10
+        empirical = gbar/(1-np.exp(-1.))
+        ring = dict(newtonian_gas_stars_inward_median_m_s2=gbar,
+                    newtonian_baryon_inward_median_m_s2=100*gbar,
+                    inward_force_median_m_s2=2*empirical, azimuths_in_center_leaf=0,
+                    gas_rotation_acceleration_m_s2=empirical/2)
+        report = midplane_rar(ring)
+        self.assertEqual(report["flags"], [])
+        self.assertAlmostEqual(report["gravity_residual_dex"], np.log10(2.))
+        self.assertAlmostEqual(report["gas_rotation_residual_dex"], -np.log10(2.))
+        ring["azimuths_in_center_leaf"] = 1
+        self.assertIsNone(midplane_rar(ring)["gravity_residual_dex"])
+        ring.update(azimuths_in_center_leaf=0, newtonian_gas_stars_inward_median_m_s2=-gbar)
+        self.assertIsNone(midplane_rar(ring)["gas_rotation_residual_dex"])
+
     def test_periodic_cosine(self):
         n, dx, amplitude, mass = 32, 1.5, .25, 1.e7
         theta = 2*np.pi/n

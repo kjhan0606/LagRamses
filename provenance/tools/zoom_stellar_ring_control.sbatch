@@ -17,7 +17,7 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/zoom_stellar_ring_control.
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch; echo "$rev" >revision.txt
-for f in test_zoom_baryon_ring analyze_qumond_spherical_reference rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups test_zoom_stellar_rotation ramses_snapshot_units ngc2403_radial_contrast lcdm_g205_spatial_refinement_z49; do
+for f in rar_zoom_matched_rar rar_zoom_force_convergence test_zoom_baryon_ring analyze_qumond_spherical_reference rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups test_zoom_stellar_rotation ramses_snapshot_units ngc2403_radial_contrast lcdm_g205_spatial_refinement_z49; do
     git -C "$repo" show "$rev:provenance/tools/$f.py" >"$f.py"
 done
 unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE
@@ -69,6 +69,11 @@ for a,b in zip(auto["rings"],fine["rings"],strict=True):
     assert a["inward_force_median_m_s2"]==b["inward_force_median_m_s2"] and a["gas"]==b["gas"]
     expected=(1000*a["gas"]["mean_vphi_km_s"])**2/(a["radius_physical_kpc"]*M_PER_KPC)
     assert a["gas_rotation_acceleration_m_s2"]==b["gas_rotation_acceleration_m_s2"]==expected
+    for ring in (a,b):
+        assert ring["newtonian_gas_stars_inward_median_m_s2"] < 0
+        rar=ring["rar_gas_stars"]
+        assert "nonpositive_stellar_and_gas_acceleration" in rar["flags"]
+        assert rar["gravity_residual_dex"] is None and rar["gas_rotation_residual_dex"] is None
 
 bad=run([sys.executable,"-sB","rar_zoom_ring_forces.py",sys.argv[1],"missing.json",
          "--stellar-group-id","0","--min-stars","2","--link-kpc","50","--radius-kpc","10"],capture_output=True,text=True)

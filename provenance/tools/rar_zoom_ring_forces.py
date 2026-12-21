@@ -110,6 +110,33 @@ def radial_support(addresses, radii, heights):
     return results
 
 
+def midplane_rar(ring):
+    """Use this snapshot's Newtonian gas and stellar field for the SPARC comparison."""
+    from rar_zoom_matched_rar import empirical_log_g
+
+    gbar = ring["newtonian_gas_stars_inward_median_m_s2"]
+    result = dict(gravity_residual_dex=None, gas_rotation_residual_dex=None, flags=[])
+    if ring["azimuths_in_center_leaf"]:
+        result["flags"].append("ring_overlaps_centre_cell")
+    if gbar <= 0:
+        result["flags"].append("nonpositive_stellar_and_gas_acceleration")
+    native = ring["inward_force_median_m_s2"]
+    rotation = ring.get("gas_rotation_acceleration_m_s2")
+    if native <= 0:
+        result["flags"].append("nonpositive_total_radial_acceleration")
+    if rotation is None:
+        result["flags"].append("gas_rotation_unmeasured")
+    elif rotation <= 0:
+        result["flags"].append("zero_gas_rotation")
+    if gbar > 0 and not ring["azimuths_in_center_leaf"]:
+        reference = empirical_log_g(gbar)
+        if native > 0:
+            result["gravity_residual_dex"] = float(np.log10(native) - reference)
+        if rotation is not None and rotation > 0:
+            result["gas_rotation_residual_dex"] = float(np.log10(rotation) - reference)
+    return result
+
+
 def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None, baryon_grid=None):
     radii, heights, center, normal = map(np.asarray, (radii, heights, center, normal))
     if not (radii.ndim == heights.ndim == 1 and radii.size and heights.size
@@ -197,6 +224,8 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
                     heights_kpc=heights[plane_ids].tolist(),
                     azimuths_with_three_distinct_leaves=int(distinct.sum()))
             ring["gas"] = diagnostic
+            speed = diagnostic["mean_vphi_km_s"]
+            ring["gas_rotation_acceleration_m_s2"] = (1000*speed)**2 / (ring["radius_physical_kpc"]*M_PER_KPC)
     result = {"snapshot": str(snapshot.resolve()), "scale_factor": epoch, "center_box": center.tolist(),
             "unit_source": units.source, "physical_box_kpc": physical_box_kpc, "time_unit_seconds": seconds,
             "disc_normal": normal.tolist(), "azimuths_per_ring": azimuths, "rings": rings}
@@ -221,9 +250,8 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
             ring["newtonian_gas_stars_inward_median_m_s2"] = float(np.median(gs))
             ring["newtonian_sink_inward_median_m_s2"] = float(np.median(bh))
             ring["newtonian_baryon_inward_median_m_s2"] = float(np.median(gs+bh))
-            if ideal_gas_systemic_kms is not None:
-                speed = ring["gas"]["mean_vphi_km_s"]
-                ring["gas_rotation_acceleration_m_s2"] = (1000*speed)**2 / (ring["radius_physical_kpc"]*M_PER_KPC)
+            if ring["height_physical_kpc"] == 0:
+                ring["rar_gas_stars"] = midplane_rar(ring)
 
     support = radial_support(leaf_addresses, radii, heights)
     result["radial_support"] = support
