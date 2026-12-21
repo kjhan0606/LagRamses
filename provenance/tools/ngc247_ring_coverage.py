@@ -16,6 +16,15 @@ def rows(path):
         return list(csv.DictReader(stream))
 
 
+def gap_in_beams(gap, cosi, pa, beam):
+    major, minor, bpa = beam
+    angle = np.deg2rad(bpa - pa)
+    rotation = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+    stretch = np.diag([1., 1 / cosi])
+    width = np.linalg.svd(stretch @ rotation @ np.diag([major, minor]), compute_uv=False)[0]
+    return gap / width
+
+
 def measure(directory, tables, output):
     galaxy, = [row for row in rows(tables / "hosts.csv")
                if row["name"] == "NGC0247" and row["subset"] == "outer"]
@@ -43,22 +52,21 @@ def measure(directory, tables, output):
             wcs = WCS(hdu.header, naxis=2)
             history = "\n".join(hdu.header["HISTORY"])
             matches = re.findall(r"CLEAN\s+BMAJ=\s*([\d.E+-]+)\s+BMIN=\s*([\d.E+-]+)\s+BPA=\s*([\d.E+-]+)", history)
-            major, minor, bpa = map(float, matches[-1])
+            entry, = matches
+            major, minor, bpa = map(float, entry)
             major *= 3600
             minor *= 3600
-            reference = (9.0, 6.2, 10.5) if weight == "nat" else (6.5, 4.8, 12.7)
-            np.testing.assert_allclose([major, minor, bpa], reference, atol=.055, rtol=0)
+            # The natural integrated image and the published cube have distinct beams.
+            recorded = (8.98344, 5.93676, 9.51) if weight == "nat" else (6.54228, 4.7862, 12.69)
+            published = (9.0, 6.2, 10.5) if weight == "nat" else (6.5, 4.8, 12.7)
+            np.testing.assert_allclose([major, minor, bpa], recorded, atol=1e-5, rtol=0)
             for isophote in ("25p5", "26p5"):
                 pa = float(phot["pa1_" + isophote])
                 assert np.isfinite(pa) and abs(pa) <= 360
                 for inc in (inclination - uncertainty, inclination, inclination + uncertainty):
                     cosi = np.cos(np.deg2rad(inc))
-                    angle = np.deg2rad(bpa - pa)
-                    rotation = np.array([[np.cos(angle), -np.sin(angle)],
-                                         [np.sin(angle), np.cos(angle)]])
-                    stretch = np.diag([1., 1 / cosi])
-                    beam = np.linalg.svd(stretch @ rotation @ np.diag([major, minor]),
-                                         compute_uv=False)[0]
+                    map_gap = gap_in_beams(gap, cosi, pa, (major, minor, bpa))
+                    published_gap = gap_in_beams(gap, cosi, pa, published)
                     for radius, size in zip(radii, angular):
                         x = size * np.cos(phase)
                         y = size * cosi * np.sin(phase)
@@ -69,7 +77,8 @@ def measure(directory, tables, output):
                         samples = np.full(len(ix), np.nan)
                         samples[inside] = data[iy[inside], ix[inside]]
                         records.append(dict(weight=weight, isophote=isophote, pa_deg=pa, inc_deg=inc,
-                                            r_kpc=radius, gap_beams=gap / beam,
+                                            r_kpc=radius, gap_beams=map_gap,
+                                            published_gap_beams=published_gap,
                                             in_image=inside.mean(), finite=np.isfinite(samples).mean(),
                                             positive=(np.isfinite(samples) & (samples > 0)).mean()))
     with output.open("x", newline="") as stream:
