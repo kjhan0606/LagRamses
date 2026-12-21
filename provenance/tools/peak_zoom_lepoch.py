@@ -1,4 +1,4 @@
-"""Audit the compact LCDM zoom at the uniform QUMOND endpoint."""
+"""Audit the LCDM zoom at the uniform QUMOND endpoint."""
 import json
 import math
 from pathlib import Path
@@ -15,7 +15,7 @@ target = float(sys.argv[1])
 prior = json.loads(Path("first_step.json").read_text())
 count = prior["total_cdm"]
 nlevels=len(prior["particles_by_initial_level"])
-assert nlevels in (6,7) and set(map(int,prior["particles_by_initial_level"]))==set(range(8,8+nlevels))
+assert nlevels in (4,6,7) and set(map(int,prior["particles_by_initial_level"]))==set(range(8,8+nlevels))
 logs = [Path(f"rank_{i}.log").read_text() for i in range(8)]
 reject_negative_internal_energy(logs)
 ranks = initial_particles("".join(s.split("Initial mesh structure")[0] for s in logs), count)

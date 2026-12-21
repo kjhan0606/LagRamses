@@ -1,4 +1,4 @@
-"""Check a nine-step compact QUMOND zoom, with one synchronized dump at step eight."""
+"""Check a nine-step QUMOND zoom, with one synchronized dump at step eight."""
 from pathlib import Path
 import json
 import re
@@ -50,12 +50,13 @@ def check_dump(path,expected,epoch,nleaf,step=8,finest=14,source_mode=63,birth_l
                     leaves=count,bytes=path.stat().st_size)
 
 def main(source_mode=63, birth_level=14):
-    assert birth_level in (14,22)
+    assert birth_level in (11,14,22)
+    finest=min(birth_level,14)
     log=Path('rank_0.log').read_text()
     assert 'Run completed' in log and 'RAR_QUMOND_FRESH_V1' in log
-    assert log.count('IC/namelist omega_b consistent:')>=7
+    assert log.count('IC/namelist omega_b consistent:')>=finest-7
     assert re.search(rf'RAR_BIRTH_MASK slot=19 min_level=\s*{birth_level}\s+cut=\s*0\.500',log)
-    for lev in range(8,15):
+    for lev in range(8,finest+1):
         for k in (13,14):
             assert f'Reading file ic{lev}/ic_pvar_000{k}' in log
     log=re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*',r'RAR_GLOBAL_INVENTORY_V\1',log)
@@ -96,7 +97,7 @@ def main(source_mode=63, birth_level=14):
         np.testing.assert_allclose(before[idle,5:],heat[idle,5:],rtol=1e-12,atol=0)
         np.testing.assert_array_equal(inv[:,22],old['leaves'])
     assert np.all(np.diff(inv[:,1])>0)
-    dump=check_dump(Path('output_00001/data_00001.h5'),inv[7,[3,7,20,21]],inv[7,1],inv[7,22],source_mode=source_mode,birth_level=birth_level)
+    dump=check_dump(Path('output_00001/data_00001.h5'),inv[7,[3,7,20,21]],inv[7,1],inv[7,22],finest=finest,source_mode=source_mode,birth_level=birth_level)
     np.testing.assert_allclose(dump['rms'],last[7,9],atol=0,rtol=1e-7)
     ref=Path('parent.log').read_text()
     base=records(ref,'RAR_QUMOND_PUBLICATION_V1',10)
