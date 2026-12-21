@@ -9,7 +9,9 @@ subroutine init_refine
   !-------------------------------------------
   ! This routine builds the initial AMR grid
   !-------------------------------------------
-  integer::ilevel
+  integer::ilevel,saved_ivar,env_status
+  character(len=16)::map_mode
+  logical::read_level_maps
 
   if(myid==1)write(*,*)'Building initial AMR grid'
   init=.true.
@@ -20,6 +22,21 @@ subroutine init_refine
      call refine
   end do
 
+  ! In a nested GRAFIC zoom the parent mask requests children, whereas
+  ! the children's passive tracer requests grandchildren. Restricting
+  ! that tracer during init_flow can erase a broad intermediate shell.
+  ! Use the per-level map for flagging only. Keep the hydro state and
+  ! the subsequent adaptive refinement and stellar birth rules intact.
+  saved_ivar=ivar_refine
+  call get_environment_variable('RAR_GRAFIC_INIT_REFMAP',map_mode,status=env_status)
+  read_level_maps=env_status==0.and.trim(map_mode)=='1'
+  if(read_level_maps)then
+     if(filetype/='grafic'.or..not.hydro.or..not.poisson.or.saved_ivar/=18.or.nrestart/=0)then
+        if(myid==1)write(*,*)'ERROR: RAR_GRAFIC_INIT_REFMAP requires fresh GRAFIC hydro with ivar_refine=18'
+        call clean_stop
+     endif
+  endif
+
   ! Further refinements if necessary
   do ilevel=levelmin+1,nlevelmax
      if(initfile(levelmin).ne.' '.and.initfile(ilevel).eq.' ')exit
@@ -28,8 +45,13 @@ subroutine init_refine
      if(rt)call rt_init_flow
 #endif
      if(myid==1)write(*,*)'DEBUG init_refine: ilevel=',ilevel,' ivar_refine=',ivar_refine,' initfile=',TRIM(initfile(ilevel))
+     if(read_level_maps)ivar_refine=0
      if(ivar_refine==0)call init_refmap
      call flag
+     if(read_level_maps)then
+        ivar_refine=saved_ivar
+        if(myid==1)write(*,*)'RAR_GRAFIC_INIT_REFMAP_V1',ilevel,ivar_refine
+     endif
      call refine
      if(nremap>0)call load_balance
      if(numbtot(1,ilevel)==0)exit
