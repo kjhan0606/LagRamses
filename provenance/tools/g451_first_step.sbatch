@@ -1,0 +1,79 @@
+#!/bin/bash
+#SBATCH --job-name=rar-g451-first
+#SBATCH --partition=normal
+#SBATCH --cpus-per-task=1
+#SBATCH --time=02:00:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_first_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_first_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+model=$2
+staged=$base/initial_conditions/g451_reader_inputs_1801722
+show(){ git -C "$repo" show "$rev:provenance/$1"; }
+cmp "$0" <(show tools/g451_first_step.sbatch)
+case "$model" in
+ l) donor=$base/runs/peak_qpp_p3_epoch_l_1793175; ranks=8; mem=32768; nml=lcdm.nml; exe=7aadcfd06a9c0c3928763db5bfb29e25ab0ff6dd71f44849476b85be247e2104 ;;
+ q) donor=$base/runs/peak_qpp_p3_epoch_q_1793174; ranks=16; mem=20480; nml=qumond.nml; exe=4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9 ;;
+ *) exit 2;;
+esac
+test "$SLURM_NTASKS" = "$ranks"
+test "$SLURM_MEM_PER_CPU" = "$mem"
+(cd "$staged"; grep -Fxq G451_PAIRED_READER_INPUTS_VERIFIED COMPLETE
+ sha256sum --strict --status -c artifacts.sha256 inputs.sha256
+ grep "^.*  $model/ic" views.sha256|sha256sum --strict --status -c -
+ cmp "$nml" "$model/effective.nml")
+(cd "$donor"; grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE; grep '  ssp/' inputs.sha256|sha256sum --strict --status -c -)
+out=$base/runs/g451_first_${model}_$SLURM_JOB_ID
+free=$(df -B1 --output=avail "$base"|tail -1)
+((free > 4*1024**3))
+mkdir "$out"; cd "$out"
+trap 'echo "$LINENO" >FAILED' ERR
+cp "$0" job.sbatch; echo "$rev" > revision.txt
+cp "$donor/ramses_final3d" .
+echo "$exe  ramses_final3d"|sha256sum --strict --status -c -
+cp "$staged"/{capacity.json,"$nml"} .
+mv "$nml" effective.nml
+ln -s "$donor/ssp" ssp
+for level in {8..12}; do ln -s "$staged/$model/ic$level" .;done
+for s in check_qumond_cosmo_step check_grafic_zoom_reader; do git -C "$repo" show "$rev:tests/$s.py" >"$s.py"; done
+show tools/g451_first_audit.py >check.py
+echo "G451 $model reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups, zero dump bytes; 4 GiB diagnostics allowance; free bytes $free." >policy.txt
+cat policy.txt
+sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d capacity.json *.py ssp/* "$staged"/{artifacts,views}.sha256 >inputs.sha256
+env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB check.py "$model" "$donor" >control.json
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export I_MPI_FABRICS=shm:ofi I_MPI_OFI_PROVIDER=tcp I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE
+while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
+export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_FRW_INTEGRAL=1
+export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
+export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
+if [[ $model == q ]]; then
+ export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
+ export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
+ export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_SEQUENTIAL_SEED=1
+ export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_QUMOND_SECANT_GUESS=1 RAR_QUMOND_MPI_FFT=1
+ export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
+ export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0000019073486328125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.0000019073486328125
+else
+ export RAR_COOLING_LEVEL_SUMMARY=1 RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
+ export RAR_SINK_TREE_APPEND_REBUILD=1 RAR_SINK_TREE_AUDIT=summary RAR_BASE_TREE_AUDIT=1 RAR_MERGED_AGN_INVENTORY=1
+fi
+srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null
+shopt -s nullglob
+outputs=(output_[0-9]* backup_*); logs=(rank_*.log)
+test "${#outputs[@]}" = 0; test "${#logs[@]}" = "$ranks"
+for f in "${logs[@]}";do
+ if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
+done
+env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -sB check.py "$model" >summary.json
+sha256sum rank_*.log >logs.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 logs.sha256 policy.txt effective.nml control.json summary.json >artifacts.sha256
+echo "G451_INITIAL_STEP_VERIFIED $model" >COMPLETE
