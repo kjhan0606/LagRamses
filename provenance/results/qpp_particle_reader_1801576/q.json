@@ -1,0 +1,17 @@
+{
+  "shared_count": 5459848,
+  "shared_digest": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4",
+  "primordial_count": 1593,
+  "primordial_digest": "593717259e0c44f22e2f9f772b4e730073ca8541e55098302820ef4d8179ebc2",
+  "restart_policy": [
+    15.0,
+    1.0
+  ],
+  "epoch": 0.011699877790578905,
+  "model": "q",
+  "step": 160,
+  "particles": 0,
+  "sinks": 0,
+  "early_gas_level": 22,
+  "early_gas_cut": 0.5
+}
