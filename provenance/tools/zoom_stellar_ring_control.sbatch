@@ -17,7 +17,7 @@ cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/zoom_stellar_ring_control.
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch; echo "$rev" >revision.txt
-for f in analyze_qumond_spherical_reference rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups test_zoom_stellar_rotation ramses_snapshot_units ngc2403_radial_contrast lcdm_g205_spatial_refinement_z49; do
+for f in test_zoom_baryon_ring analyze_qumond_spherical_reference rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups test_zoom_stellar_rotation ramses_snapshot_units ngc2403_radial_contrast lcdm_g205_spatial_refinement_z49; do
     git -C "$repo" show "$rev:provenance/tools/$f.py" >"$f.py"
 done
 unset LD_LIBRARY_PATH PYTHONPATH PYTHONOPTIMIZE
@@ -27,7 +27,7 @@ src=$base/runs/g434_popiii_restart_energy_experiment_1767122/continuous/output_0
 file=$src/data_00001.h5
 echo "0b28982aced668f3f641730a8cb0b2d71cfb4e5120d68b51ab21164154f2193b  $file" | sha256sum --strict -c -
 sha256sum "$src/info_00001.txt" >parent_info.sha256
-"$py" -sB -m unittest -v test_zoom_stellar_rotation >unit_tests.txt 2>&1
+"$py" -sB -m unittest -v test_zoom_stellar_rotation test_zoom_baryon_ring >unit_tests.txt 2>&1
 "$py" -sB rar_zoom_ring_forces.py "$file" automatic.json --stellar-group-id 1 --link-kpc 50 --min-stars 2 --stellar-gas-kinematics --baryon-grid 5 32 --radius-kpc 10 20 40 --azimuths 32
 "$py" -sB - "$file" <<'PY' >verification.json
 import json
