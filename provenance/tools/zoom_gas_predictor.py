@@ -1,5 +1,6 @@
 """Check every local force and count Krylov iterations with three initial guesses."""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -25,8 +26,9 @@ def failed_transport():
 
 def compare():
     steps = int(re.search(r"nstepmax=(\d+)", Path("effective.nml").read_text())[1])
-    bad = failed_transport()
-    Path("transport.json").write_text(json.dumps(bad, indent=2, allow_nan=False))
+    sample = Path("sample.txt").read_text().strip()
+    ranks = int(os.environ["SLURM_NTASKS"])
+    bad = failed_transport() if Path("failed_kick.tsv").exists() else None
     paths = [Path(mode) for mode in ("original", "remap", "history")]
     logs = [(path/"rank_0.log").read_text() for path in paths]
     pubs = [records(log, "RAR_QUMOND_PUBLICATION_V1", 10) for log in logs]
@@ -44,9 +46,16 @@ def compare():
     for step, time, prior, ratio in used:
         assert 0 < ratio <= 2 and time > prior
         assert np.any((saved[:,0] == step-1) & (np.abs(saved[:,1]-prior) < 1.e-11))
+    roster = records(logs[2], "RAR_NATIVE_STELLAR_ROSTER_V1", 6)
+    assert len(roster) == steps
+    if sample in ("early", "stars"):
+        assert len(events[0]) > 1
+        assert (roster[-1,2] > 0) == (sample == "stars")
+    for step, _ in saved:
+        assert roster[int(step),2] == 0
     rows = []
     for i, publication in enumerate(pubs[0]):
-        reference = fields(paths[0], i, ranks=2)
+        reference = fields(paths[0], i, ranks=ranks)
         assert len(reference) == publication[2]
         volume = reference[:,5]**3
         np.testing.assert_allclose(volume.sum(), 1., rtol=1.e-12, atol=0)
@@ -55,20 +64,21 @@ def compare():
         ref_force = reference[:,10:13]
         scale = np.sqrt(np.sum(volume[:,None]*ref_force**2))
         for path in paths[1:]:
-            values = fields(path, i, ranks=2)
+            values = fields(path, i, ranks=ranks)
             np.testing.assert_array_equal(reference[:,1:6], values[:,1:6])
             diff = np.linalg.norm(values[:,10:13]-ref_force, axis=1)
             row[path.name] = dict(force_l2=relative(ref_force, values[:,10:13], volume),
                                   max_force_error_over_rms=float(diff.max()/scale),
                                   density_l2=relative(reference[:,6:7], values[:,6:7], volume))
         rows.append(row)
-    report = dict(failed_transport=bad, steps=steps, order=[p.name for p in paths], iterations=[int(p[:,3:5].sum()) for p in pubs],
+    report = dict(sample=sample, final_rank0_stars=int(roster[-1,2]), failed_transport=bad, steps=steps, order=[p.name for p in paths], iterations=[int(p[:,3:5].sum()) for p in pubs],
                   max_residual=[float(p[:,5:7].max()) for p in pubs],
                   regrids=len(events[0]), saved=saved.tolist(), used=used.tolist(),
                   maxima={p.name:{k:max(row[p.name][k] for row in rows) for k in rows[0][p.name]}
                           for p in paths[1:]}, publications=rows)
     print(json.dumps(report, indent=2, allow_nan=False))
-    assert len(used)>0
+    if sample != "stars":
+        assert len(used)>0
     for peak in report["maxima"].values():
         assert peak["force_l2"] < 1.e-6 and peak["density_l2"] < 1.e-7
 
