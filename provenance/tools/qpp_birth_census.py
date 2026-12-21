@@ -21,8 +21,9 @@ def measure(root, model, number):
     cap = int(scalar("rar_birth_level"))
     cut = scalar("rar_birth_cut")
     slot = 19 if model == "q" else 18
-    marker = rf"RAR_BIRTH_MASK slot={slot} min_level=\s*{cap}\s+cut=\s*{cut:.3f}\b"
-    assert re.search(marker, (root / "rank_0.log").read_text())
+    marker = rf"RAR_BIRTH_MASK slot={slot} min_level=\s*{cap}\s+cut=\s*([0-9.]+)"
+    logged = re.findall(marker, (root / "rank_0.log").read_text())
+    assert logged and all(float(value) == cut for value in logged)
     ref = read(root, "checkpoint_units")
     assert ref["model"] == model
     tag = f"{number:05}"
