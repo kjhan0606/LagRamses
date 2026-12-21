@@ -42,4 +42,5 @@ export MPLCONFIGDIR=$PWD/mpl
 /home/kjhan/miniconda3/bin/python -IsB task.py >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum revision.txt job.sbatch inputs.sha256 policy.txt plan.md summary.json regions.pdf regions.png >artifacts.sha256
+cmp summary.json <(show results/peak_force_choice_1800731/summary.json)
 echo FORCE_CHOICE_VERIFIED >COMPLETE

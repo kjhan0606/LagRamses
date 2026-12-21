@@ -1,0 +1,8 @@
+revision.txt
+job.sbatch
+inputs.sha256
+policy.txt
+plan.md
+summary.json
+regions.pdf
+regions.png

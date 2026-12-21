@@ -116,7 +116,7 @@ summary["native_weights"] = {str(t):weights("late", t).tolist() for t in (.03, .
 
 plt.rcParams.update({"font.size":10, "mathtext.fontset":"dejavusans", "pdf.fonttype":42})
 fig,(left,right) = plt.subplots(1,2,figsize=(10.35,4.2))
-fig.subplots_adjust(left=.13,right=.985,top=.97,bottom=.18,wspace=.29)
+fig.subplots_adjust(left=.157,right=.985,top=.97,bottom=.18,wspace=.32)
 blue, red, gray = "#21618c", "#af3c23", "#c9ced2"
 labels = [r"Evolved gas", r"Fixed $\Lambda$CDM gas", "Fixed QUMOND gas"]
 for j, category in enumerate(("all","isolated")):
@@ -142,12 +142,12 @@ left.text(.035,.024,"All sites above, isolated sites below",transform=left.trans
 for m,c,label in (("l",blue,r"$\Lambda$CDM"),("q",red,"QUMOND")):
     x = np.sort(k[m])
     right.step(x,np.arange(len(x),0,-1),where="pre",label=label,color=c,lw=1.8)
-    right.axvline(h[m],color=c,lw=1.,ls="--")
+    right.axvline(h[m],ymax=.87,color=c,lw=1.,ls="--")
     right.text(h[m]-22,1.8e4,r"$H_{"+("L" if m=="l" else "Q")+"}$",ha="right",color=c)
 right.set(yscale="log",xlim=(0,1270),ylim=(.8,1.e5),xlabel=r"Convergence threshold (km s$^{-1}$ Mpc$^{-1}$)",
           ylabel="Sites above threshold at both radii")
-right.legend(frameon=False,loc="center right",bbox_to_anchor=(.96,.65))
-right.text(.04,.95,r"Convergence at $z\simeq 9$",va="top",transform=right.transAxes,fontweight="bold")
+right.legend(frameon=False,loc="center right",bbox_to_anchor=(.965,.65))
+right.text(.04,.95,r"Peculiar infall at $z\simeq 9$",va="top",transform=right.transAxes,fontweight="bold")
 for ax in (left,right):
     ax.tick_params(axis="x", direction="in",top=True)
 right.tick_params(axis="y",direction="in",right=True)
