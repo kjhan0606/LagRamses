@@ -1,0 +1,1 @@
+Analysis of force and velocity tables only. No snapshots or backups. 128 MiB allowance.

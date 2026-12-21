@@ -90,7 +90,7 @@ These matches alone supply no evidence of a shared collapsing
 object. They cannot establish identities for a zoom comparison
 or measure the RAR of rotating galaxies. Keep the independently
 selected overdensities and tagged gas in the zoom programme.
-For the later epoch near z = 9, Grammar job 1799446 follows
-1799366 using 0772ffe1. Job 1799455 uses be079632 after 1799446
-to check contraction at the later matches. Neither late result
-enters this table.
+For the [later epoch near z = 9](peak_force_regions_2026-12-21.md),
+Grammar 1799446 repeated the match with 0772ffe1 and 1799455
+measured gas contraction with be079632. The two epochs differ
+both in physical scale and in the locations that pass the cut.

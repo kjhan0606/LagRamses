@@ -95,6 +95,7 @@ no usable two-radius control for this realization. The identical-gas
 force tests above remain possible at every position.
 
 These are accelerations on a cosmological grid. They cannot establish
-a galaxy RAR or a difference in rotation curves. For a later comparison,
-Grammar 1799366 uses the same code at 6ef60144 after the paired
-gravity checks in 1798833. The table above uses only the early epoch.
+a galaxy RAR or a difference in rotation curves.
+[Grammar 1799366](peak_force_regions_2026-12-21.md) used the same
+code at 6ef60144 after the paired gravity checks in 1798833.
+The table above uses only the early epoch.
