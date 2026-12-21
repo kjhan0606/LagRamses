@@ -1,0 +1,6 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+m11e 256 verified
+m11e 384 verified
+m11e 512 verified
+SPHERICAL_FIELDS_VERIFIED
