@@ -1,0 +1,7 @@
+# Angular resolution for PHANGS pairs with matched baryonic accelerations
+
+We used the [archived photometric profiles](../phangs_v4_annuli/) of 80 galaxies and kept the radii, pair spacing, outer-disc cuts, two softenings, two disc truncations and 0.03 dex tolerance of the [6 arcsec screen](../phangs_rings_1800866/). For this planning calculation we remove the instrumental beam cut. We keep all mass coefficients at the published values and ask which four-radius configurations would be resolved by two beams per radial gap. The largest permitted circular beam is measured along the projected minor axis at the adopted distance and inclination.
+
+Eighteen galaxies have at least one geometrically eligible configuration even with arbitrarily fine angular resolution. Of 17,946 configurations in these galaxies, 22 match at nominal masses in all four force calculations. All occur in NGC 2566. The widest allowable circular beam is 5.831 arcsec. No configuration matches throughout the assumed independent stellar, atomic and molecular mass ranges. Filtering the result at 6 arcsec recovers the earlier zero nominal matches. The separate 6 arcsec candidate in the earlier screen requires a change in the mass coefficients.
+
+The 22 entries are alternative arrangements of radii in one galaxy. The screen uses no measured rotation velocities. A nominal match alone does not establish angular coverage, a prediction that distinguishes gravity models, or a galaxy with unaudited velocity data suitable for independent confirmation.
