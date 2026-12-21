@@ -38,7 +38,7 @@ def deck(source, model, target="g451"):
 
 
 def run(seed, target="g451"):
-    if target not in ("g451", "g470"):
+    if target not in ("g434", "g451", "g470"):
         raise ValueError(f"Unsupported target {target}")
     levels = range(8,13)
     parent = {model:json.loads((seed/(model+".json")).read_text()) for model in "lq"}
@@ -50,6 +50,11 @@ def run(seed, target="g451"):
     rows=[s.replace("  l/","  ") for s in (seed/"fields.sha256").read_text().splitlines() if "  l/ics/" in s]
     Path("l/selected_inputs.sha256").write_text("\n".join(rows)+"\n")
     Path("l/matched.json").write_text(json.dumps(dict(marked,box_mpc_h=25,finest_ic=12))+"\n")
+    # Three LCDM and four QUMOND uniform fields use the same plane layout.
+    expected_bytes = 7 * sum((seed/"l/ics"/f"level_{i:03}"/"ic_refmap").stat().st_size
+                             for i in levels)
+    if expected_bytes >= 6*1024**3:
+        raise ValueError(f"Composition fields exceed the staging budget: {expected_bytes} bytes")
     stage(Path("l"),seed/"l",primordial=True,levels=levels)
     budget=0
     for i in levels:
@@ -70,7 +75,7 @@ def run(seed, target="g451"):
                     assert stream.read(56)==hdr
                 if not field.is_symlink():
                     budget+=field.stat().st_size
-    assert budget < 4*1024**3
+    assert budget == expected_bytes
     result=hierarchy(Path("."))
     assert result["octs"]<40000000 and result["cdm"]<256000000
     for b in "lq":

@@ -19,7 +19,7 @@ rev=$1
 target=${2:-g451}
 case "$target" in
     g451) seed_job=${3:-1801685} ;;
-    g470) seed_job=${3:?G470 paired IC job} ;;
+    g434|g470) seed_job=${3:?paired IC job} ;;
     *) exit 2 ;;
 esac
 [[ $seed_job =~ ^[0-9]+$ ]]

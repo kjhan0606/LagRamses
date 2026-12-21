@@ -16,7 +16,7 @@ model=$2
 target=${3:-g451}
 case "$target" in
  g451) stage_job=${4:-1801722} ;;
- g470) stage_job=${4:?G470 reader input job} ;;
+ g434|g470) stage_job=${4:?paired reader input job} ;;
  *) exit 2 ;;
 esac
 [[ $stage_job =~ ^[0-9]+$ ]]

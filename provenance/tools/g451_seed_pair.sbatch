@@ -17,6 +17,7 @@ initial=$base/initial_conditions
 rev=${1:?source revision}
 target=${2:-g451}
 case "$target" in
+    g434) points=results/lcdm_photometric_zoom_1578501/points_g434.txt; budget=64 ;;
     g451) points=results/lcdm_photometric_zoom_1578501/points_g451.txt; budget=40 ;;
     g470) points=results/ngc1744_parent_1758264/products/points_g470.txt; budget=64 ;;
     *) exit 2 ;;
