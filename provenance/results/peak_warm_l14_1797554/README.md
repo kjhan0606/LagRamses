@@ -1,0 +1,7 @@
+# Advancing QUMOND gas with the previous potentials interpolated onto the new mesh
+
+Grammar job 1797554 advanced 32 coarse updates from the level-14 checkpoint of job 1789254. Both Poisson solves used the remapped potentials as their initial guesses after a change of mesh. The original integration supplied the reference trajectory. Ten mesh changes occurred on steps 182 through 191. In contrast to the earlier [fixed-source comparison](../peak_regrid_l14_1796797/), the new solutions here entered the subsequent gas updates.
+
+The 10 post-remesh solves took 395 summed iterations for the two potentials, compared with 1540 using the original guesses. Across all field solves in the 32 updates, the count was 66.01 percent of the reference count. Every published relative residual was at most 9.991 × 10⁻¹⁰. Both histories had the same sampled epochs, leaf counts and gas mass integrals. The maximum relative difference in integrated gas energy was 4.45 × 10⁻¹⁶ and the maximum absolute momentum difference was 4.24 × 10⁻²² in code units. The interval ended at a = 0.01209163 and formed no stars or black holes.
+
+Agreement of integrated quantities cannot measure the local force error in a disc or demonstrate convergence of a late galaxy. The calculations used the selected level-14 run's physics and layout. The input manifest and full MPI logs are available in the Grammar run directory. The archived output manifest can be checked locally.

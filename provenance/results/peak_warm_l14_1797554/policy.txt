@@ -1,0 +1,1 @@
+/gpfs/kjhan/RAR_QUMOND/runs/peak_warm_l14_1797554/effective.nml. L14 gas evolution using remapped initial guesses after mesh changes. Cold reference 1789313. Restart 2, nstepmax=192 noutput=1 aout=1.1 tout=1e100 foutput=fbackup=1e9. No snapshots or backups. 4 GiB allowance, free bytes 110773951004672
