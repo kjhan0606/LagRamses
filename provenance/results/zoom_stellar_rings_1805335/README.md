@@ -1,0 +1,7 @@
+# RAR measurements in the plane of an evolved stellar association
+
+Grammar job 1805335 used the simulation's stellar centroid and angular momentum to select the same proper rings for the native gravity, gas streaming velocity and Newtonian acceleration from gas and stars. Each model will supply its own stellar and gas distribution. The Newtonian source for the empirical comparison excludes sinks. The ring output also gives the field including sinks.
+
+Two signed logarithmic residuals use the same empirical reference acceleration at each radius. The gravity estimate uses the median inward total acceleration. The kinematic estimate uses the square of the density-weighted azimuthal gas velocity divided by the radius. It measures simulated gas streaming. Projection, H I selection and pressure support matter for a comparison to observations.
+
+The previously saved restart control contains a 78-star association. At radii of 10, 20 and 40 proper kpc the gas-and-stars acceleration points outward in the azimuthal median on both source grids. The innermost two rings also sample the centre cell. The code gives no logarithmic residual for any of the three rings. A separate analytic test with inward accelerations returned opposite residuals of plus and minus log10(2) for gravity and gas rotation. The four control tests passed. This control does not measure the RAR of the six requested zoom galaxies.

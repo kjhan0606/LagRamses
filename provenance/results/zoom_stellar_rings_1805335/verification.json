@@ -1,0 +1,15 @@
+{
+  "stars": 78,
+  "radii_kpc": [
+    10.0,
+    20.0,
+    40.0
+  ],
+  "distinct_cells": [
+    3,
+    7,
+    12
+  ],
+  "identical_manual_rings": true,
+  "unmatched_id_rejected": true
+}
