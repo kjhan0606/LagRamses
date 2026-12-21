@@ -39,7 +39,24 @@ def tagged_gas(root, model, finest, box):
 
 
 
+def check_reader_deck(path):
+    # Check the effective reader deck after staging, before the MPI run.
+    text = path.read_text().lower()
+    entries = [row.strip() for row in text.splitlines()]
+    for line in ("hydro=.true.", "sink=.true.", "smbh=.true.", "agn=.true.", "create_sinks=.true.",
+                 "eps_star=0.01", "metal=.true.", "cooling=.true.", "haardt_madau=.true.",
+                 "rt=.false.", "radiation_transport='none'", "dust_mass_enabled=.false.",
+                 "nstepmax=1", "noutput=1", "aout=1.1", "tout=1.0d100",
+                 "foutput=1000000000", "fbackup=1000000000"):
+        assert entries.count(line) == 1, line
+    assert re.findall(r"\bfeedback_mode\s*=\s*'([^']+)'", text) == ["channel_resolved"]
+    for channel in ("use_wind","use_agb","use_snii","use_snia","use_pisn"):
+        assert re.findall(r"\b"+channel+r"\s*=\s*([.a-z]+)", text) == [".true."], channel
+
+
 def audit(model, control=None, *, run=Path(".")):
+    if control is not None:
+        check_reader_deck(run/"effective.nml")
     label = model
     if model == "newton":
         model = "q"  # Same baryon-only reader, inventory and composite Poisson diagnostics.
