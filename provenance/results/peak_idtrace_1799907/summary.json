@@ -1,0 +1,64 @@
+{
+  "mode": "initial",
+  "initial": {
+    "step": 0,
+    "a": 0.009999999776482582,
+    "box": 99.99999934360385,
+    "particles": 16777216,
+    "particle_mass_box": 5.0275723068835834e-08
+  },
+  "mapping": {
+    "max_error_cells": 1.4210854715202004e-14,
+    "iterations": 2,
+    "displaced_out_of_cell": 32438,
+    "id_order_mismatches": 16777212
+  },
+  "initial_apertures": {
+    "0": {
+      "particles": 1,
+      "from_tag": 1,
+      "complete": 1,
+      "partial": 0,
+      "outside": 0,
+      "purity": 1.0,
+      "capture": 0.0001398014818957081,
+      "max_origin_radius": 0.0,
+      "radius_99": 0.0
+    },
+    "2": {
+      "particles": 33,
+      "from_tag": 33,
+      "complete": 33,
+      "partial": 0,
+      "outside": 0,
+      "purity": 1.0,
+      "capture": 0.0046134489025583675,
+      "max_origin_radius": 2.0,
+      "radius_99": 2.0
+    },
+    "4": {
+      "particles": 257,
+      "from_tag": 257,
+      "complete": 257,
+      "partial": 0,
+      "outside": 0,
+      "purity": 1.0,
+      "capture": 0.03592898084719698,
+      "max_origin_radius": 4.0,
+      "radius_99": 4.0
+    },
+    "12": {
+      "particles": 7153,
+      "from_tag": 7153,
+      "complete": 7153,
+      "partial": 0,
+      "outside": 0,
+      "purity": 1.0,
+      "capture": 1.0,
+      "max_origin_radius": 12.0,
+      "radius_99": 11.916375287812984
+    }
+  },
+  "covered_parents": 10455,
+  "partial_parents": 2831
+}
