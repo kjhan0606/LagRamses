@@ -1,4 +1,4 @@
-"""Verify the common GRAFIC mask and audit both passive densities in the L14 step."""
+"""Verify the common GRAFIC mask and audit both passive densities in an initial step."""
 import json
 from pathlib import Path
 import re
@@ -34,17 +34,18 @@ def compare_masks():
             levels[level]=dict(marked=marked,mass=tagged_mass)
     print(json.dumps(levels,indent=2,allow_nan=False))
 
-def audit(cross=False, deep=False):
+def audit(cross=False, deep=False, finest=14):
+    assert finest in (11,14) and (not deep or finest==14)
     from check_qumond_cosmo_step import records
     log=Path("rank_0.log").read_text()
     assert "Run completed" in log and "RAR_QUMOND_FRESH_V1" in log
-    birth_level = 22 if deep else 14
+    birth_level = 22 if deep else finest
     assert re.search(rf"RAR_BIRTH_MASK slot=19 min_level=\s*{birth_level}\s+cut=\s*0\.500",log)
-    for lev in range(8,15):
+    for lev in range(8,finest+1):
         for k in (13,14):
             assert f"Reading file ic{lev}/ic_pvar_000{k}" in log
-    assert log.count("IC/namelist omega_b consistent:")>=7
-    registered=cross and sys.argv[1] in ("registered","deep")
+    assert log.count("IC/namelist omega_b consistent:")>=finest-7
+    registered=cross and sys.argv[1] in ("registered","deep","wide")
     if registered:
         # A new site has its own AMR hierarchy. Count octs independently
         # of the gravity publication and compare with the tagged IC mask.
@@ -53,15 +54,15 @@ def audit(cross=False, deep=False):
         if deep:
             assert all(lev<=22 and count==0 for lev,count in grids.items() if lev>14)
             grids={lev:count for lev,count in grids.items() if lev<=14}
-        assert set(grids)==set(range(1,15))
+        assert set(grids)==set(range(1,finest+1))
         assert all(grids[k]==8**(k-1) for k in range(1,9))
         reg=json.loads(Path("registration.json").read_text())
-        assert reg["finest_ic"]==14 and grids[14]*8==reg["levels"]["14"]["marked_cells"]
+        assert reg["finest_ic"]==finest and grids[finest]*8==reg["levels"][str(finest)]["marked_cells"]
         assert reg["physical_oct_estimate"]<=sum(grids.values())<20000000
         old=dict(leaves=1+7*sum(grids.values()),final_scale_factor=.01000222816632185)
     else:
         old=json.loads(Path("baseline.json").read_text())
-    expected=json.loads(Path("masks.json").read_text())["14"]["mass"]
+    expected=json.loads(Path("masks.json").read_text())[str(finest)]["mass"]
     pub=records(log,"RAR_QUMOND_PUBLICATION_V1",10)
     assert pub.shape==(3,10) and np.all(pub[:,2]==old["leaves"])
     assert np.max(abs(pub[:,5:7]))<=1e-9 and np.max(abs(pub[:,7]))<=1e-12
@@ -70,7 +71,7 @@ def audit(cross=False, deep=False):
         assert mode in ("qumond","newton")
         assert np.all(pub[:,4]==0) if mode=="newton" else pub[0,4]>0
         assert np.isfinite(pub).all() and np.all(pub[:,-1]>0)
-        for lev in range(8,15):
+        for lev in range(8,finest+1):
             for field in ("deltab","velbx","velby","velbz"):
                 assert f"Reading file ic{lev}/ic_{field}" in log
     else:
@@ -83,7 +84,7 @@ def audit(cross=False, deep=False):
         assert r[2]==19 and r[22]==old["leaves"] and not np.any(r[23:])
         data.append(r)
     heat=records(inv,"RAR_GLOBAL_INVENTORY_V2after_cooling",36)
-    np.testing.assert_array_equal(np.sort(heat[:,3]),np.arange(8,23 if deep else 15))
+    np.testing.assert_array_equal(np.sort(heat[:,3]),np.arange(8,23 if deep else finest+1))
     if deep:
         # The cooling loop reports the global totals even on empty levels.
         before=records(inv,"RAR_GLOBAL_INVENTORY_V2before_cooling",36)
@@ -106,7 +107,7 @@ def audit(cross=False, deep=False):
         np.testing.assert_allclose(data[:,3],old["gas_mass"],rtol=1e-8)
         np.testing.assert_allclose(data[-1,7],old["final_gas_energy"],rtol=1e-6,atol=0)
     np.testing.assert_allclose(data[:,21],expected,rtol=1e-5,atol=0)
-    assert 8/128<=data[0,20]/data[0,3]<=14/128
+    assert 8/128<=data[0,20]/data[0,3]<=finest/128
     for j in (20,21):
         np.testing.assert_allclose(np.r_[data[:,j],heat[:,j+2]],data[0,j],rtol=1e-10,atol=0)
     extra={}
@@ -122,4 +123,4 @@ def audit(cross=False, deep=False):
 
 if __name__=="__main__":
     {"inputs":compare_masks,"audit":audit,"cross":lambda:audit(True),
-     "registered":lambda:audit(True),"deep":lambda:audit(True,True)}[sys.argv[1]]()
+     "wide":lambda:audit(True,finest=11),"registered":lambda:audit(True),"deep":lambda:audit(True,True)}[sys.argv[1]]()

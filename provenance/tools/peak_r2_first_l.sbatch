@@ -1,0 +1,18 @@
+#!/bin/bash
+#SBATCH --job-name=rar-r2-step-l
+#SBATCH --partition=normal
+#SBATCH --ntasks=8
+#SBATCH --cpus-per-task=1
+#SBATCH --mem-per-cpu=32G
+#SBATCH --time=02:00:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/peak_r2_first_l_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/peak_r2_first_l_%j.err
+set -Eeuo pipefail
+module purge
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+rev=$1
+model=l
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+source <(git -C "$repo" show "$rev:provenance/tools/peak_r2_first.sh")
+grep -Fxq "R2_STEP_VERIFIED $model" "$root/COMPLETE"

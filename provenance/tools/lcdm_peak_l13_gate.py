@@ -58,7 +58,7 @@ def buffered_grids():
     if box not in (25., 100.):
         raise ValueError("Unexpected registered box")
     last = marked.get("finest_ic",13)
-    if last not in (13,14) or {int(k) for k in marked if k.isdigit()} != set(range(8,last+1)):
+    if last not in (11,13,14) or (last==11 and box!=100.) or {int(k) for k in marked if k.isdigit()} != set(range(8,last+1)):
         raise ValueError("Unexpected mask hierarchy")
     expected = {8: 128**3}
     child = None
