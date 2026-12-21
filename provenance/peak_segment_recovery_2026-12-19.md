@@ -367,3 +367,41 @@ that the same galaxy forms or that either field supports circular orbits.
 
 At 06:38 KST, 1798653 was waiting on 1796621 and 1798655 and
 1798656 were waiting on 1798653. Neither original zoom had stopped.
+
+## Matched gas measurements on the q_PP recovery branch
+
+The q_PP parents occupy the 100 comoving Mpc/h volume. The independent
+six-target galaxy sample uses a different 25 comoving Mpc/h parent.
+The original step-320 analyses referred directly to 1790730 and its
+LCDM partner 1790736. For the conditional replay the same analyses
+now check the timeout, step-160 checkpoint, executable revision and
+QUMOND output manifest. A matched LCDM analysis also verifies that its
+input manifest identifies that specific QUMOND calculation. These
+read-only jobs write small tables and summaries and no new snapshots.
+
+| Grammar job | Successful predecessor | Measurement |
+| --- | --- | --- |
+| 1804272 | 1797577 | Velocity gradient and residual relative to Newtonian baryons |
+| 1804273 | 1797577 | Change in enclosed gas excess |
+| 1804274 | 1797593 | Enclosed gas mass in the three gravity calculations |
+| 1804275 | 1797593 | Contributions to the difference in gas density |
+| 1804276 | 1797593 | Radial gas motion in shells |
+| 1804277 | 1797593 | Gas displacements from the three saved epochs |
+| 1804292 | 1804275 | Contribution of the gravitational boundary field |
+| 1804293 | 1798970 and 1804276 | Compare the two sites at the recovered step |
+| 1804294 | 1803898 | Matched velocity and acceleration differences near redshift 49 |
+| 1804295 | 1803898 | Gas and CDM sampling in the same comoving aperture near redshift 49 |
+
+The step-621 comparisons read QUMOND output 00007 from the four-leg
+continuation and LCDM output 00001 from the matched rerun. They require the
+completed chain, the numbered HDF5 output and the original site coordinates.
+The final gas and force measurements are pending.
+
+Slurm recorded TIMEOUT for 1790730 at 23:13:14 KST on December 21
+after 30 hours and 2 seconds. Its last completed timing record is step
+317 (1267.72 s). The log begins step 318. The run directory contains
+only the pre-existing link to step 160, with no new checkpoint or
+backup. The registered timeout guard accepts this state. The original
+LCDM consumer 1790736 was cancelled by its dependency policy.
+At 23:14 KST the replay 1797577 was eligible and waiting on scheduler
+priority. Its LCDM partner 1797593 was waiting for replay success.
