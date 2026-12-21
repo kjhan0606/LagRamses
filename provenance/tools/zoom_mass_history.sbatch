@@ -62,6 +62,9 @@ case $sample in
             cp "$src/$m.json" "control/$m/summary.json"
         done
         phases=(control) ;;
+    g451_z39)
+        stage_pair step621 STEP621 00004 1804835 1804836
+        stage_pair z39 Z39 00005 1804893 1804895 ;;
     g451)
         stage_pair epoch EPOCH 00001 1801899 1801900
         stage_pair resume RESUMED 00002 1802555 1802556
