@@ -40,7 +40,7 @@ for step in np.unique(data[:, 0]).astype(int):
         eth = k[:, p+3] - 0.5 * (k[:, p:p+3]**2).sum(axis=1) / k[:, 4]
         assert min(eth) > 0
         np.testing.assert_allclose(rows[:, 4], eth, atol=1e-16, rtol=0)
-    entries.append(dict(step=step+1, flagged=len(affected), changed=int(np.any(rows[:, 5:]!=0, axis=1).sum()),
+    entries.append(dict(step=int(step)+1, flagged=len(affected), changed=int(np.any(rows[:, 5:]!=0, axis=1).sum()),
                         before=min(rows[:, 3]), after=min(rows[:, 4]), max_oct_defect=max(defects)))
 assert [r["step"] for r in entries if r["flagged"]][0] == 26 and entries[-1]["step"] == 32
 print(json.dumps(dict(max_residual=abs(pub[:, 5:7]).max(), steps_with_level6=len(entries),
