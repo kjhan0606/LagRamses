@@ -67,12 +67,14 @@ def evolved(root, cells, box, omega, slot):
 
 
 def select(kind):
-    if kind=="g451":
+    if kind in ("g451", "g470"):
         points=np.loadtxt("points.txt")
         cells=np.floor(points*256).astype(int)
         np.testing.assert_allclose(points*256,cells+.5,rtol=0,atol=1.e-8)
         shift=json.loads(Path("regions.json").read_text())[kind]["shift"]
-        assert len(cells)==2015
+        expected = {"g451": 2015, "g470": 2334}[kind]
+        if cells.shape != (expected, 3) or np.any((cells < 0) | (cells >= 256)):
+            raise ValueError(f"Invalid parent coordinates for {kind}")
         return (cells+shift)%256,12,25.
     assert kind=="control"
     site=json.loads(Path("q/site.json").read_text())

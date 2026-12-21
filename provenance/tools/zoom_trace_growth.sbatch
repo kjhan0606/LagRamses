@@ -28,11 +28,17 @@ case $kind in
 control)
     l=peak_qpp_p3_epoch_l_1793175; q=peak_qpp_p3_epoch_q_1793174
     marker=QPP_P3_EPOCH_VERIFIED; hashes=full.sha256; finest=14 ;;
-g451)
-    l=g451_epoch_l_1801900; q=g451_epoch_q_1801899
-    marker=G451_EPOCH_VERIFIED; hashes=checkpoint.sha256; finest=12
-    seed=$base/initial_conditions/g451_seed_pair_1801685
-    (cd "$seed"; grep -Fxq G451_SHARED_NOISE_Z99_PAIR_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+g451|g470)
+    if [[ $kind == g451 ]]; then
+        seed_id=1801685; q_id=1801899; l_id=1801900
+    else
+        seed_id=1801818; q_id=1802164; l_id=1802165
+    fi
+    l=${kind}_epoch_l_$l_id; q=${kind}_epoch_q_$q_id
+    marker=${kind^^}_EPOCH_VERIFIED; hashes=checkpoint.sha256; finest=12
+    seed=$base/initial_conditions/${kind}_seed_pair_$seed_id
+    (cd "$seed"; grep -Fxq "${kind^^}_SHARED_NOISE_Z99_PAIR_VERIFIED" COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
     cp "$seed"/{points.txt,regions.json} . ;;
 *) exit 2 ;;
 esac
@@ -46,7 +52,13 @@ for b in l q;do
 done
 case $kind in
  control) cmp {l,q}/site.json; sha256sum q/site.json >selection.sha256 ;;
- g451) sha256sum points.txt regions.json >selection.sha256 ;;
+ g451|g470)
+    for b in l q; do
+        for field in ic_deltab ic_refmap; do
+            [[ "$b/ic$finest/$field" -ef "$seed/$b/ics/level_012/$field" ]]
+        done
+    done
+    sha256sum points.txt regions.json >selection.sha256 ;;
 esac
 sha256sum *.py selection.sha256 {l,q}-snapshot.sha256 {l,q}/ic$finest/ic_{refmap,deltab} >inputs.sha256
 /home/kjhan/miniconda3/bin/python -sB zoom_trace_growth.py "$kind" >growth.json
