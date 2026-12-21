@@ -33,8 +33,16 @@ for parent in dwarf_so_1755149 ddo47_outer_1756508_0; do
   sha256sum "$base/$parent"/artifacts.sha256 >> parents.sha256
 done
 sha256sum "$base"/dwarf_so_1755149/products/{summary.json,candidate_m200c.csv} "$base"/ddo47_outer_1756508_0/products/summary.csv >> parents.sha256
-srun --ntasks=1 env -u LD_LIBRARY_PATH "$py" -B provenance/tools/ddo47_parent.py "$base" products
+for distance in "${@:2}"; do
+  case "$distance" in 5.2|7.2|8.04|8.8) ;; *) exit 2 ;; esac
+  srun --ntasks=1 env -u PYTHONPATH -u PYTHONHOME -u LD_LIBRARY_PATH "$py" -B provenance/tools/ddo47_parent.py "$base" "d$distance" --distance-mpc "$distance"
+done
+srun --ntasks=1 env -u PYTHONPATH -u PYTHONHOME -u LD_LIBRARY_PATH "$py" -B provenance/tools/ddo47_parent.py "$base" products
+for name in summary scenarios shortlist; do
+    cmp "products/$name.csv" <(git -C "$repo" show "$rev:provenance/results/ddo47_parent_1756650/products/$name.csv")
+done
 sha256sum -c --status parents.sha256
-sha256sum revision.txt output_policy.txt job.sbatch parents.sha256 products/* > artifacts.sha256
+shopt -s nullglob
+sha256sum revision.txt output_policy.txt job.sbatch parents.sha256 products/* d*/*.csv > artifacts.sha256
 sha256sum -c --status artifacts.sha256
 echo DDO47_PARENT_COMPLETE > COMPLETE
