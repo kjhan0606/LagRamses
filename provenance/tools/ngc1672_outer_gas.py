@@ -78,6 +78,9 @@ def solve(n, box, planes, radii, diagnostics=None):
 
 root, inputs, parent = map(Path,sys.argv[1:4])
 geometry = sys.argv[4]
+intermediate_rings = sys.argv[-1] == "--intermediate-rings"
+if intermediate_rings:
+    sys.argv.pop()
 frames=sys.argv[5:]==['frames']
 resolution=frames or sys.argv[5:]==['resolution']
 grids=[(384,192.),(512,192.),(512,256.),(768,192.),(768,288.)] if resolution else [
@@ -132,7 +135,17 @@ for n,box in grids:
     st = project(sx*scale,sm,n,box)
     gas = project(hx*scale,hm,n,box)+project(cx*scale,cm,n,box)
     for name,m in cases.items():
-        b,q = solve(n,box,[st,gas+project(hx*scale,m,n,box)],radii,diagnostics)
+        planes = [st, gas+project(hx*scale,m,n,box)]
+        if intermediate_rings:
+            assert diagnostics is None and name == 'measured' and len(grids) == 1
+            sampled_angles = np.array([120,136,152,168,184])
+            b,q = solve(n,box,planes,scale*sampled_angles)
+            write_csv(Path('ring_fields.csv'), [dict(radius_arcsec=int(a), newton_ms2=ba,
+                      qumond_ms2=qa) for a,ba,qa in zip(sampled_angles,b,q,strict=True)])
+            np.testing.assert_array_equal(sampled_angles[::2],angles)
+            b,q = b[::2],q[::2]
+        else:
+            b,q = solve(n,box,planes,radii,diagnostics)
         for ds,dc in product((-.15,0.,.15),(-.11,0.,.11)):
             halo = halo_parameters(sm.sum(),ds,dc)
             h = b+dm_v2(radii,*halo)*1e6/(radii*M_PER_KPC)
