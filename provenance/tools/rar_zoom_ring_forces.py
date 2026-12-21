@@ -110,7 +110,7 @@ def radial_support(addresses, radii, heights):
     return results
 
 
-def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None):
+def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None, baryon_grid=None):
     radii, heights, center, normal = map(np.asarray, (radii, heights, center, normal))
     if not (radii.ndim == heights.ndim == 1 and radii.size and heights.size
             and center.shape == normal.shape == (3,)
@@ -201,6 +201,23 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
             "unit_source": units.source, "physical_box_kpc": physical_box_kpc, "time_unit_seconds": seconds,
             "disc_normal": normal.tolist(), "azimuths_per_ring": azimuths, "rings": rings}
 
+    if baryon_grid is not None:
+        from rar_zoom_source import extract, point_forces
+        baryons, dark, meta = extract(snapshot, center, *baryon_grid)
+        at = meta["center_grid"] + displacement / meta["cell_kpc"]
+        directions = np.broadcast_to(radial, displacement.shape)
+        field = point_forces(baryons, dark, meta, at.reshape(-1,3), directions.reshape(-1,3),
+                             baryons_only=True)["baryon"].reshape(shape)
+        if not np.isfinite(field).all():
+            raise ValueError("The baryon grid must enclose the centre and all sampled rings")
+        result["baryon_source"] = meta
+        result["baryon_boundary"] = "Periodic source grid with mean density removed"
+        for ring, values in zip(rings, field.reshape(-1, azimuths), strict=True):
+            ring["newtonian_baryon_inward_median_m_s2"] = float(np.median(values))
+            if ideal_gas_systemic_kms is not None:
+                speed = ring["gas"]["mean_vphi_km_s"]
+                ring["gas_rotation_acceleration_m_s2"] = (1000*speed)**2 / (ring["radius_physical_kpc"]*M_PER_KPC)
+
     support = radial_support(leaf_addresses, radii, heights)
     result["radial_support"] = support
     if ideal_gas_systemic_kms is not None:
@@ -225,6 +242,8 @@ def main():
     parser.add_argument("--min-stars", type=int, help="Minimum number of positive-mass stars per association")
     parser.add_argument("--stellar-gas-kinematics", action="store_true",
                         help="Measure ideal Euler gas velocities relative to the selected stellar association")
+    parser.add_argument("--baryon-grid", type=int, nargs=2, metavar=("LEVEL","CELLS"),
+                        help="Solve for the Newtonian field of gas, stars and physical sinks on a periodic source grid")
     parser.add_argument("--radius-kpc", type=float, nargs="+", required=True)
     parser.add_argument("--height-kpc", type=float, nargs="+", default=(0.,))
     parser.add_argument("--azimuths", type=int, default=64)
@@ -254,7 +273,7 @@ def main():
         if args.stellar_gas_kinematics:
             systemic = motion["bulk_velocity_kms"]
     result = measure(args.snapshot, args.radius_kpc, args.height_kpc, center, normal, args.azimuths,
-                     ideal_gas_systemic_kms=systemic)
+                     ideal_gas_systemic_kms=systemic, baryon_grid=args.baryon_grid)
     if association is not None:
         result["stellar_frame"] = dict(link_proper_kpc=args.link_kpc, min_stars=args.min_stars, group=association)
     with args.output.open("x") as stream:

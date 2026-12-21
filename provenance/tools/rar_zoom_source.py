@@ -245,7 +245,7 @@ def extract(snapshot, center, level, n, *, anchor_level=None, fdm=False, ic_read
     return (*pair,meta,coarse*units.mass_msun)
 
 
-def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None, coarse=None, split=None):
+def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None, coarse=None, split=None, baryons_only=False):
     """Project centre-subtracted fields at arbitrary grid points, leaving exterior samples missing."""
     dx = meta["cell_kpc"]
     points = np.vstack([meta["center_grid"],at])
@@ -260,6 +260,9 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None
 
     # Physical length in kpc, velocity in km/s, mass in solar masses.
     factor = G_CGS*MSUN_G*1.e-12/M_PER_KPC/dx**3
+    if baryons_only:
+        newton = fourth_order_force(periodic_poisson(baryons*factor,dx),dx)
+        return {"baryon": sample(newton,"baryon")}
     a0 = A0_CGS*M_PER_KPC*1.e-8
     newton,qumond = discrete_reference(baryons*factor,dx,a0)
     result = dict(baryon=sample(newton,"baryon"),qumond=sample(qumond,"qumond"))
