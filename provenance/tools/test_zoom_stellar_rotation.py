@@ -86,6 +86,8 @@ def verify_native(path, link):
         ref=[corot/kinetic,norm*units.box_kpc*speed_unit]
         got=obj["kinematics"]
         np.testing.assert_allclose([got["kappa_co"],got["specific_j_kpc_kms"]],ref,rtol=3e-9,atol=1e-12)
+        np.testing.assert_allclose(got["bulk_velocity_kms"], np.average(vel[ix],axis=0,weights=mass[ix])*speed_unit,
+                                   rtol=3e-9,atol=1e-12)
         checked.append(obj)
     assert len(rows["groups"])==sum(np.count_nonzero(labels==i)>=2 for i in np.unique(labels))
     return dict(link_proper_kpc=link,positive_mass_stars=int(sel.sum()),groups=len(rows["groups"]),
