@@ -18,10 +18,16 @@ case ${1:?zoom region or model} in
  g434|g451|g470|g1059|g487|g503) target=$1; shift ;;
 esac
 phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
-readout=00001; writeout=00002; end_step=320
-if [[ ${1:-} == --from-621 ]]; then
+readout=00001; writeout=00002; end_step=320; fixed_epoch=
+if [[ ${1:-} == --from-z39 ]]; then
+    phase=z29; previous=z39; marker=Z39; end_marker=Z29; prepare=z29
+    readout=00005; writeout=00006; fixed_epoch=0.033333333333333333
+    parent_id=${2:?redshift 39 job}
+    [[ $parent_id =~ ^[0-9]+$ ]]
+    shift 2
+elif [[ ${1:-} == --from-621 ]]; then
     phase=z39; previous=step621; marker=STEP621; end_marker=Z39; prepare=z39
-    readout=00004; writeout=00005
+    readout=00004; writeout=00005; fixed_epoch=0.025
     parent_id=${2:?step 621 job}
     [[ $parent_id =~ ^[0-9]+$ ]]
     shift 2
@@ -83,9 +89,9 @@ options=()
 if [[ $model == l ]]; then
     qid=${2:?QUMOND continuation job}
     [[ $qid =~ ^[0-9]+$ ]]
-    if [[ $phase == z39 ]]; then
-        partner=$base/runs/${target}_step621_q_$qid
-        (cd "$partner"; grep -Fxq "${target^^}_STEP621_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+    if [[ -n ${fixed_epoch:-} ]]; then
+        partner=$base/runs/${target}_${previous}_q_$qid
+        (cd "$partner"; grep -Fxq "${target^^}_${marker}_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
         cp "$partner/summary.json" partner.json
     else
         partner=$base/runs/${target}_${phase}_q_$qid
@@ -114,8 +120,8 @@ for f in "${logs[@]}"; do
  if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
 py zoom_resume.py compare "$model" "$prior" "output_$readout/data_$readout.h5" >overlap.json
-if [[ $phase == z39 ]]; then
-    options=(--fixed-epoch --target 0.025)
+if [[ -n ${fixed_epoch:-} ]]; then
+    options=(--fixed-epoch --target "$fixed_epoch")
 elif [[ $model == l ]]; then
     epoch=$(py -c 'import json; print(json.load(open("partner.json"))["aexp"])')
     options=(--target "$epoch")
