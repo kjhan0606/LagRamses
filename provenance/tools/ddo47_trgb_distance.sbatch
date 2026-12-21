@@ -8,7 +8,7 @@
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/ddo47_trgb_%j.err
 set -Eeuo pipefail
 module purge
-module load python/3.11
+unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND/analysis
 rev=$1
