@@ -2,15 +2,18 @@
 from pathlib import Path
 import json
 import re
+import sys
 import numpy as np
 from check_qumond_cosmo_step import records
 from peak_dual_series import check_dump
 
+finest = int(sys.argv[1]) if len(sys.argv)>1 else 14
+assert finest in (11,14)
 log = Path('rank_0.log').read_text()
 assert 'Run completed' in log and 'RAR_QUMOND_FRESH_V1' in log
-assert log.count('IC/namelist omega_b consistent:') >= 7
-assert re.search(r'RAR_BIRTH_MASK slot=19 min_level=\s*14\s+cut=\s*0\.500', log)
-for level in range(8, 15):
+assert log.count('IC/namelist omega_b consistent:') >= finest-7
+assert re.search(rf'RAR_BIRTH_MASK slot=19 min_level=\s*{finest}\s+cut=\s*0\.500', log)
+for level in range(8, finest+1):
     for field in (13, 14):
         assert f'Reading file ic{level}/ic_pvar_000{field}' in log
 log = re.sub(r'RAR_GLOBAL_INVENTORY_V([12])\s*', r'RAR_GLOBAL_INVENTORY_V\1', log)
@@ -44,7 +47,7 @@ for label in ('before_native_return','after_native_return','before_native_seed',
 heat = records(log, 'RAR_GLOBAL_INVENTORY_V2after_cooling', 36)
 assert np.isfinite(heat).all() and np.all(heat[:, 4] == 19)
 for step in steps:
-    np.testing.assert_array_equal(np.sort(heat[heat[:, 0] == step, 3]), np.arange(8, 15))
+    np.testing.assert_array_equal(np.sort(heat[heat[:, 0] == step, 3]), np.arange(8, finest+1))
 np.testing.assert_allclose(inv[:9, 1], reference['aexp'], rtol=0, atol=1e-11)
 if extended:
     prefix=json.loads(Path('prefix.json').read_text())
@@ -53,9 +56,9 @@ if extended:
     np.testing.assert_allclose(last[:9,9],prefix['rms_force'],rtol=1e-7,atol=0)
     np.testing.assert_allclose(inv[:9,3],prefix['gas_mass'],rtol=1e-10,atol=0)
     assert 'FFTW3 CPU direct Poisson solver enabled' in log
-dump = check_dump(Path('output_00001/data_00001.h5'), inv[-2, [3, 7, 20, 21]], inv[-2, 1], inv[-2, 22],step=count-1)
+dump = check_dump(Path('output_00001/data_00001.h5'), inv[-2, [3, 7, 20, 21]], inv[-2, 1], inv[-2, 22],step=count-1,finest=finest)
 np.testing.assert_allclose(dump['rms'], last[-2, 9], atol=0, rtol=1e-7)
 print(json.dumps({'steps':count,'checkpoint_step':count-1,'aexp':inv[:,1].tolist(),
   'gas_mass':inv[:,3].tolist(),'leaves':inv[:,22].tolist(),'rms_force':last[:,9].tolist(),
   'q_reference_checkpoint_rms_force':None if extended else reference['checkpoint']['rms'],
-  'newton_checkpoint':dump,'iterations':pub[:,3:5].tolist()},indent=2,allow_nan=False))
+  'newton_checkpoint':dump,'max_residual':float(np.max(abs(pub[:,5:7]))),'iterations':pub[:,3:5].tolist()},indent=2,allow_nan=False))

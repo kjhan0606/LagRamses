@@ -19,12 +19,16 @@ sha256sum --strict --status -c staged.sha256
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 show tools/peak_r2_early.sh >runner.sh
+source_model=$model
 case "$model" in
-q) first=/gpfs/kjhan/RAR_QUMOND/runs/peak_r2_first_q_rAVryROG
+q|n) first=/gpfs/kjhan/RAR_QUMOND/runs/peak_r2_first_q_rAVryROG
+   source_model=q
    id=1799630
+   mond=.true.
+   if [[ $model == n ]];then mond=.false.;fi
    test "$SLURM_NTASKS" = 16
-   tags=(nstepmax=9 foutput=8 aout=1.1 use_mond=.true. levelmax=11 'm_refine=4096.,512.,64.' 'nsubcycle=4*1')
-   policy="QUMOND dt=0.0425 nstepmax=9 foutput=8 aout=1.1 checkpoint at step 8 about 5-7 GiB" ;;
+   tags=(nstepmax=9 foutput=8 aout=1.1 use_mond=$mond levelmax=11 'm_refine=4096.,512.,64.' 'nsubcycle=4*1')
+   policy="model=$model dt=0.0425 nstepmax=9 foutput=8 aout=1.1 checkpoint at step 8 about 5-7 GiB" ;;
 l) first=/gpfs/kjhan/RAR_QUMOND/runs/peak_r2_first_l_z563P2xL
    id=1799631
    test "$SLURM_NTASKS" = 8
@@ -34,10 +38,10 @@ l) first=/gpfs/kjhan/RAR_QUMOND/runs/peak_r2_first_l_z563P2xL
 esac
 (cd "$first"
  test ! -e FAILED
- grep -Fxq "R2_STEP_VERIFIED $model" COMPLETE
+ grep -Fxq "R2_STEP_VERIFIED $source_model" COMPLETE
  grep -Fxq "$id" jobid.txt
  grep -Fxq f360919b1396f3574a8d8e84d19f6724a8f9b7ab revision.txt
- cmp artifacts.sha256 <(show results/peak_r2_first_${model}_$id/artifacts.sha256)
+ cmp artifacts.sha256 <(show results/peak_r2_first_${source_model}_$id/artifacts.sha256)
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256)
 cmp original.nml "$first/effective.nml"
 cmp deck.sh <(show tools/peak_r2_early_deck.sh)
@@ -66,6 +70,22 @@ if [[ $model == q ]];then
     show results/peak_dual_series_1782177/inputs.sha256 | grep '  parent.log$' |sha256sum --strict --status -c -
     show tools/peak_dual_series.py >audit.py
     extra=(parent.log)
+elif [[ $model == n ]];then
+    partner=/gpfs/kjhan/RAR_QUMOND/runs/peak_r2_early_q_F4oFS9K6
+    (cd "$partner"
+     test ! -e FAILED
+     grep -Fxq "R2_EARLY_VERIFIED q" COMPLETE
+     grep -Fxq 1799678 jobid.txt
+     cmp artifacts.sha256 <(show results/peak_r2_early_q_1799678/artifacts.sha256)
+     sha256sum --strict --status -c artifacts.sha256 inputs.sha256 full.sha256)
+    cmp "$partner/ramses_final3d" ramses_final3d
+    sed 's/^ use_mond=\.true\.$/ use_mond=.false./' "$partner/effective.nml" | cmp - effective.nml
+    for item in ic{8..11} ssp;do test "$partner/$item" -ef "$item";done
+    cp "$partner/baseline.json" .
+    cp "$partner/summary.json" qumond.json
+    show tools/peak_dual_newton.py >audit.py
+    show tools/peak_dual_series.py >peak_dual_series.py
+    extra=("$partner"/{artifacts,full}.sha256)
 else
     cp "$first/summary.json" first_step.json
     for name in peak_zoom_lepoch peak_eint_gate lcdm_g434_metal_pair; do show "tools/$name.py" >"$name.py"; done
@@ -83,10 +103,16 @@ export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.d
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 mpi=(srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1)
 TIMEFORMAT='elapsed_seconds=%R'
-if [[ $model == q ]]; then
+if [[ $source_model == q ]]; then
     export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
     export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
-    export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1 RAR_QUMOND_SEQUENTIAL_SEED=1
+    export RAR_QUMOND_SINK_SOURCES=1 RAR_QUMOND_FRESH_SINK=1
+    # Sequential seeding requires use_mond. Both audits require zero births and sinks.
+    if [[ $model == n ]];then
+        export RAR_QUMOND_SEQUENTIAL_SEED=0
+    else
+        export RAR_QUMOND_SEQUENTIAL_SEED=1
+    fi
     export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_EVOLVE_DT=0.0425 RAR_QUMOND_SECANT_GUESS=1 RAR_QUMOND_MPI_FFT=1
     export RAR_QUMOND_COMPOSITE_REGRID=1 RAR_QUMOND_ZOOM_TRACER=1
     export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.0009765625 RAR_NATIVE_SINK_CLOUD_WIDTH=0.0009765625
@@ -118,6 +144,9 @@ unset LD_LIBRARY_PATH
 if [[ $model == q ]];then
     "$py" -sB -c 'import audit; audit.main(127,11)' >summary.json
     "$py" -IsB -c 'import json,math; assert math.isclose(json.load(open("summary.json"))["aexp"][7],.01007596192292711,rel_tol=1.e-11)'
+elif [[ $model == n ]];then
+    grep -Eq 'RAR_COMPOSITE_MODEL_V1[[:space:]]+F[[:space:]]+0' rank_0.log
+    "$py" -sB audit.py 11 >summary.json
 else
     "$py" -sB peak_zoom_lepoch.py "$target" >summary.json
 fi
