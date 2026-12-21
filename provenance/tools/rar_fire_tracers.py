@@ -42,7 +42,7 @@ def evaluate(gas, normal, speed, change, host, eligible):
         for beam,*args in maps(gas,normal,pa,inc,dx):
             if not beam:
                 continue
-            info, _, _, use, fit, _ = measure(*args)
+            info, orig_share, orig_side, use, fit, _ = measure(*args)
             regular = info["regular"]
             k0, k1, k2, kside, allflux = weights[beam]
             applied = {}
@@ -57,6 +57,8 @@ def evaluate(gas, normal, speed, change, host, eligible):
                 side = (kside@flux)/bright
                 ok = (frac>=.01)&(side>=.2)&(side<=.8)
                 if sign==0:
+                    np.testing.assert_allclose(frac,orig_share[indices],atol=1.e-10,rtol=0)
+                    np.testing.assert_allclose(side,orig_side[indices],atol=1.e-10,rtol=0)
                     np.testing.assert_array_equal(use[indices],ok)
                     native = k1@image(gas[:,4:7]@(s*Y+c*normal))/den
                     np.testing.assert_allclose(native,fit[indices],rtol=0,atol=1.e-7)
@@ -108,7 +110,8 @@ width = {beam:beam/(2.354820045*dx) for beam in (1,2)}
 weights = {}
 for beam, sigma in width.items():
     def smooth(x):
-        return gaussian_filter(x,(0.,sigma,sigma),mode="constant",truncate=4.).reshape(len(x),-1)
+        # Boolean masks must not quantize fractional beam weights.
+        return gaussian_filter(x.astype(float),(0.,sigma,sigma),mode="constant",truncate=4.).reshape(len(x),-1)
     weights[beam] = [smooth(t) for t in weightbank]+[smooth(aperture[None,:,:].astype(float))[0]]
 previous = {(t["host"],int(t["angle"]),float(t["beam"])):t
             for t in read("rotation") if float(t["r"])==8.25}
