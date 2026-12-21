@@ -1,0 +1,49 @@
+{
+  "target": "g451",
+  "mask_mode": "compact",
+  "mask_geometry": {
+    "padding_fine_cells": 4,
+    "padding_clipped_fine_cells": 0,
+    "trace_parent_cells": 2015,
+    "trace_fine_cells": 8253440
+  },
+  "planned_reader_bytes": 4238703576,
+  "fully_refined_trace_cells": 2015,
+  "initial_lcdm_hierarchy": {
+    "finest": 12,
+    "grids": {
+      "8": 2097152,
+      "12": 1408816,
+      "11": 272182,
+      "10": 60233,
+      "9": 16319
+    },
+    "cdm_by_level": {
+      "8": 16760897,
+      "12": 11270528,
+      "11": 768640,
+      "10": 209682,
+      "9": 70319
+    },
+    "cdm": 29080066,
+    "octs": 4154295,
+    "raw_marked": 10128384
+  },
+  "chemistry_bytes": 3296769448,
+  "initial_ic_levels": [
+    8,
+    12
+  ],
+  "comoving_birth_cell_pc": 35.394682170659514,
+  "initial_cdm_mass_msun": 24891.27742045755,
+  "tracer_slots": {
+    "l": {
+      "mask": 13
+    },
+    "q": {
+      "mask": 14,
+      "initial_level_over_128": 13
+    }
+  },
+  "scope": "Predicted LCDM initial hierarchy. Confirmation requires the lagRamses reader."
+}

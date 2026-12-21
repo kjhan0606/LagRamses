@@ -1,0 +1,1 @@
+G451 l first reader and first hydro step at z=99. /gpfs/kjhan/RAR_QUMOND/runs/g451_first_l_1802605/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes 63629235847168.

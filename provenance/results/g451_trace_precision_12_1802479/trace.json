@@ -1,0 +1,145 @@
+{
+  "level": 12,
+  "total_trace_cells": 2015,
+  "cells_per_parent": 4096,
+  "l": {
+    "density": {
+      "trace_centered": {
+        "reference_rms": 0.09298979197506217,
+        "error_rms": 6.836999664661503e-08,
+        "relative_rms": 7.352419571489134e-07,
+        "response_slope": 0.9999995774412177
+      },
+      "parent_centered": {
+        "reference_rms": 0.07554662555913608,
+        "error_rms": 6.223753361219926e-08,
+        "relative_rms": 8.238294318451221e-07,
+        "response_slope": 0.9999995682180354
+      }
+    },
+    "baryon_velocity": {
+      "trace_centered": {
+        "reference_rms": 10.079062991560454,
+        "error_rms": 0.0021366265699004103,
+        "relative_rms": 0.00021198662729754556,
+        "response_slope": 1.0000159647068951
+      },
+      "parent_centered": {
+        "reference_rms": 1.280095735335156,
+        "error_rms": 0.0018646674232200488,
+        "relative_rms": 0.0014566624758982104,
+        "response_slope": 1.0000478524745493
+      }
+    },
+    "cdm_velocity": {
+      "trace_centered": {
+        "reference_rms": 10.49818869575987,
+        "error_rms": 0.0023371413913969115,
+        "relative_rms": 0.0002226232980876847,
+        "response_slope": 0.9999767408000372
+      },
+      "parent_centered": {
+        "reference_rms": 1.338880591308773,
+        "error_rms": 0.001975044157498394,
+        "relative_rms": 0.0014751458571580034,
+        "response_slope": 0.9999960189170976
+      }
+    },
+    "cdm_minus_baryon_velocity": {
+      "trace_centered": {
+        "reference_rms": 0.4204416633525378,
+        "error_rms": 0.002944662853552029,
+        "relative_rms": 0.007003737046589855,
+        "response_slope": 0.9990345853056968
+      },
+      "parent_centered": {
+        "reference_rms": 0.06716499948748372,
+        "error_rms": 0.0027111948413428406,
+        "relative_rms": 0.040366185692416706,
+        "response_slope": 0.999176258687367
+      }
+    }
+  },
+  "q": {
+    "density": {
+      "trace_centered": {
+        "reference_rms": 1.7692205317579876e-05,
+        "error_rms": 5.618509934271313e-11,
+        "relative_rms": 3.1756979039173118e-06,
+        "response_slope": 0.9999980432924298
+      },
+      "parent_centered": {
+        "reference_rms": 1.2584675558238095e-06,
+        "error_rms": 3.955846980882969e-11,
+        "relative_rms": 3.1433841600258175e-05,
+        "response_slope": 0.9999964271850982
+      }
+    },
+    "baryon_velocity": {
+      "trace_centered": {
+        "reference_rms": 0.01121281801937975,
+        "error_rms": 3.586542616263542e-05,
+        "relative_rms": 0.003198609493228836,
+        "response_slope": 1.0010993871276443
+      },
+      "parent_centered": {
+        "reference_rms": 0.0008734170741046169,
+        "error_rms": 1.6031322882960104e-05,
+        "relative_rms": 0.018354716616222105,
+        "response_slope": 1.0008517247159743
+      }
+    }
+  },
+  "noise_by_level": {
+    "8": {
+      "shape": [
+        256,
+        256,
+        256
+      ],
+      "rms_reference": 1.0001424328725788,
+      "relative_l2": 3.55842372996389e-08,
+      "max_absolute_error": 2.7621680231959544e-07
+    },
+    "9": {
+      "shape": [
+        208,
+        208,
+        208
+      ],
+      "rms_reference": 1.00017419328365,
+      "relative_l2": 2.7791587152627554e-07,
+      "max_absolute_error": 1.5580860448505263e-06
+    },
+    "10": {
+      "shape": [
+        336,
+        336,
+        336
+      ],
+      "rms_reference": 1.0000549024304768,
+      "relative_l2": 3.136856313180953e-07,
+      "max_absolute_error": 1.9023469466361576e-06
+    },
+    "11": {
+      "shape": [
+        576,
+        576,
+        576
+      ],
+      "rms_reference": 0.9998973446636704,
+      "relative_l2": 3.523328988495588e-07,
+      "max_absolute_error": 2.340551951363068e-06
+    },
+    "12": {
+      "shape": [
+        1072,
+        1072,
+        1072
+      ],
+      "rms_reference": 0.9999945112549206,
+      "relative_l2": 3.3503860880411177e-07,
+      "max_absolute_error": 2.2752072093013e-06
+    }
+  }
+}
