@@ -46,7 +46,7 @@ def build(parent):
     subprocess.run(link, cwd=builddir, check=True)
 
 
-def prepare(target_root, lcdm, qumond):
+def prepare(target_root, lcdm, qumond, *, boxed=False):
     with (target_root/"targets.csv").open() as f:
         rows = [r for r in csv.DictReader(f) if r["engineering_shortlist"]=="True"]
     assert len(rows)==6
@@ -54,7 +54,8 @@ def prepare(target_root, lcdm, qumond):
         gid = int(row["group"])
         cells = np.floor(np.loadtxt(target_root/row["anchor"]/f"points_g{gid}.txt")*256).astype(int)
         assert len(cells)==int(row["traced"])
-        if gid == 503:
+        use_box = gid == 503 or (boxed and gid in (487, 1059))
+        if use_box:
             # The fitted ellipsoid for this trace exceeds MUSIC's L9 half-box limit.
             unwrapped = (cells-cells[0]+128)%256-128+cells[0]
             pts = corners(unwrapped,4)
@@ -85,7 +86,7 @@ def prepare(target_root, lcdm, qumond):
                 m = np.stack([np.fromstring(setup[f"region_ellipsoid_matrix[{i}]"],sep=",",dtype=np.float32) for i in range(3)]).astype(float)
                 counts = {str(b):int((~covered(cells,b,c,m)).sum()) for b in (0,4)}
                 Path("historical_counts.json").write_text(json.dumps(counts)+"\n")
-            if gid == 503:
+            if use_box:
                 for key in list(cfg["setup"]):
                     if key.startswith("region_ellipsoid_"):
                         del cfg["setup"][key]
@@ -100,7 +101,7 @@ def prepare(target_root, lcdm, qumond):
             p.mkdir(parents=True)
             with (p/"music.conf").open("x") as stream:
                 cfg.write(stream)
-            if gid == 503:
+            if use_box:
                 continue
             center = np.fromstring(cfg["setup"]["region_ellipsoid_center"],sep=",",dtype=np.float32)
             matrix = np.stack([np.fromstring(cfg["setup"][f"region_ellipsoid_matrix[{i}]"],sep=",",dtype=np.float32) for i in range(3)])
@@ -139,4 +140,8 @@ def report(reference):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
-    {"build":build,"prepare":prepare,"report":report}[mode](*map(Path,sys.argv[2:]))
+    paths = list(map(Path, sys.argv[2:]))
+    if mode == "prepare-boxes":
+        prepare(*paths, boxed=True)
+    else:
+        {"build":build,"prepare":prepare,"report":report}[mode](*paths)

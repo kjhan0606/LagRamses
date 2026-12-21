@@ -15,6 +15,12 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 initial=$base/initial_conditions
 rev=$1
+prepare=prepare
+case ${2:-reference} in
+ reference) ;;
+ boxes) prepare=prepare-boxes ;;
+ *) exit 2 ;;
+esac
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/zoom_target_grids.sbatch)
 out=$base/analysis/zoom_target_grids_$SLURM_JOB_ID
@@ -40,7 +46,7 @@ module load intel/compiler/2025.3.0 intel/mpi/2021.17
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 unset PYTHONPATH PYTHONOPTIMIZE
 py=/home/kjhan/miniconda3/bin/python
-"$py" -sB zoom_target_grids.py prepare "$targets" "$lcdm" "$qumond"
+"$py" -sB zoom_target_grids.py "$prepare" "$targets" "$lcdm" "$qumond"
 "$py" -sB zoom_target_grids.py build "$parent" >build.log 2>&1
 export I_MPI_FABRICS=shm:ofi I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 for d in historical g*/{l,q}; do
@@ -48,6 +54,25 @@ for d in historical g*/{l,q}; do
      test ! -e ics; ! compgen -G 'wnoise_*.bin' >/dev/null)
 done
 "$py" -sB zoom_target_grids.py report "$qumond/zoom/g434/music.conf_log.txt" >summary.json
+if [[ $prepare == prepare-boxes ]]; then
+    show results/zoom_target_grids_1801667/summary.json >reference.json
+    "$py" -sB - <<'PYTHON'
+import json, math
+from pathlib import Path
+old, new = (json.loads(Path(f).read_text()) for f in ("reference.json","summary.json"))
+assert new.keys() == old.keys()
+for target in new:
+    if target not in ("g487","g1059"):
+        assert new[target] == old[target]
+        continue
+    for model in ("l", "q"):
+        from zoom_target_grids import config
+        assert config(Path(target)/model/"music.conf")["setup"]["region"]=="box"
+    for geometry in ("poisson","convolution"):
+        before, after = [grid[target][geometry][-1][2] for grid in (old,new)]
+        print(target, geometry, before, after, "volume ratio", math.prod(after)/math.prod(before))
+PYTHON
+fi
 sha256sum "$targets"/{inputs,artifacts}.sha256 "$audit"/generation.sha256 "$lcdm"/artifacts.sha256 "$qumond"/inputs.sha256 geometry.cc geometry.o native_geometry >inputs.sha256
 for d in g*/{l,q}; do name=${d/\//_}; cp "$d/music.conf" "$name.conf"; done
 sha256sum *.conf revision.txt job.sbatch *.py inputs.sha256 summary.json historical_counts.json >artifacts.sha256
