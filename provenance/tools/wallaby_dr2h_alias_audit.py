@@ -62,7 +62,7 @@ def main():
         names.add(normalize(name))
         xsc_file = {"44681":"xsc0.tsv", "963477":"xsc1.tsv"}[group["pgc"]]
         xsc = [s.split() for s in (prefix / xsc_file).read_text().splitlines()
-               if s and s[0].isdigit()]
+               if s[:8].isdigit()]
         assert len(xsc) <= 1
         if xsc:
             assert normalize("2MASX J" + xsc[0][0]) in names
