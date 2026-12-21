@@ -1,0 +1,1 @@
+Two existing Q/N pairs per site. No simulation or snapshots. 512 MiB allowance.
