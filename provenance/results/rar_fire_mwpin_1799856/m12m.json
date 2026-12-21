@@ -1,0 +1,139 @@
+{
+  "run": "m12m_res7100",
+  "parts": [
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/output/snapdir_600/snapshot_600.0.hdf5",
+      "counts": [
+        12287337,
+        15681167,
+        1156375,
+        0,
+        2907365,
+        0
+      ],
+      "size": 1872140500,
+      "etag": "\"5b23b9f7-6f9698d4\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/output/snapdir_600/snapshot_600.1.hdf5",
+      "counts": [
+        14741989,
+        17800579,
+        1588673,
+        0,
+        3193033,
+        0
+      ],
+      "size": 2184513613,
+      "etag": "\"5b23ba4a-8235084d\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/output/snapdir_600/snapshot_600.2.hdf5",
+      "counts": [
+        14118831,
+        16456414,
+        1331368,
+        0,
+        3348735,
+        0
+      ],
+      "size": 2091325066,
+      "etag": "\"5b23ba9c-7ca7168a\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/output/snapdir_600/snapshot_600.3.hdf5",
+      "counts": [
+        14317044,
+        17033374,
+        1289004,
+        0,
+        3050448,
+        0
+      ],
+      "size": 2102453066,
+      "etag": "\"5b23baee-7d50e34a\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/output/snapdir_600/snapshot_600.4.hdf5",
+      "counts": [
+        15092446,
+        18672699,
+        1029809,
+        0,
+        3080910,
+        0
+      ],
+      "size": 2219523839,
+      "etag": "\"5b23bb41-844b3eff\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/output/snapdir_600/snapshot_600.5.hdf5",
+      "counts": [
+        15190980,
+        18399375,
+        1327928,
+        0,
+        3195972,
+        0
+      ],
+      "size": 2245250229,
+      "etag": "\"5b23bb94-85d3ccb5\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/output/snapdir_600/snapshot_600.6.hdf5",
+      "counts": [
+        16053753,
+        18381080,
+        1213413,
+        0,
+        3321051,
+        0
+      ],
+      "size": 2322135600,
+      "etag": "\"5b23bbe9-8a68fa30\""
+    },
+    {
+      "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/output/snapdir_600/snapshot_600.7.hdf5",
+      "counts": [
+        14950578,
+        18451768,
+        1127114,
+        0,
+        3247465,
+        0
+      ],
+      "size": 2217783941,
+      "etag": "\"5b23bc3a-8430b285\""
+    }
+  ],
+  "center": [
+    37552.71875,
+    41583.9140625,
+    46757.04296875
+  ],
+  "velocity": [
+    -183.7476348876953,
+    -13.801406860351562,
+    138.33291625976562
+  ],
+  "track": {
+    "url": "https://users.flatironinstitute.org/~mgrudic/fire2_public_release/core/m12m_res7100/track/host_coordinates.hdf5",
+    "size": 709706788,
+    "etag": "\"5efb4e19-2a4d4424\""
+  },
+  "header": {
+    "NumPart_Total": [
+      116752958,
+      140876456,
+      10063684,
+      0,
+      25344979,
+      0
+    ],
+    "BoxSize": 60000.0,
+    "Time": 1.0,
+    "HubbleParam": 0.702,
+    "NumFilesPerSnapshot": 8,
+    "Redshift": 0.0
+  }
+}
