@@ -1,0 +1,18 @@
+{
+  "control": {
+    "l": {
+      "scale_factor": 0.011699877790578917,
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_l_1793479/output_00002/data_00002.h5",
+      "stars_in_volume": 0,
+      "associations_with_axis": 0,
+      "status": "no_stars"
+    },
+    "q": {
+      "scale_factor": 0.011699877790578905,
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/peak_qpp_p3_z84_q_1793478/output_00002/data_00002.h5",
+      "stars_in_volume": 0,
+      "associations_with_axis": 0,
+      "status": "no_stars"
+    }
+  }
+}
