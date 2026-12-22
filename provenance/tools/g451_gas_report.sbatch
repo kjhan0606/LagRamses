@@ -61,7 +61,7 @@ else
     git -C "$repo" show "$parent:status.json" |grep -Fxq '{"sample":"waiting_for_g451_first_common_snapshot"}'
     parents=(-p "$parent")
 fi
-blob=$(git -C "$repo" hash-object -w public.json)
+blob=$(git -C "$repo" hash-object -w "$out/public.json")
 tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" |git -C "$repo" mktree)
 commit=$(git -C "$repo" commit-tree "$tree" "${parents[@]}" -m "G451 first common output status ($sample)")
 git -C "$repo" push origin "$commit:$ref"
