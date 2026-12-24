@@ -132,7 +132,8 @@ subroutine pbh_evap_fine(ilevel)
   ! update_time having already run)
   call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
   dt_phys=dtnew(ilevel)*scale_t
-  call pbh_step(ilevel,nlevelmax,aexp,dt_phys,ratio,dQ,wbeg,dQcr)
+  call pbh_step(ilevel,nlevelmax,aexp,dt_phys,ratio,dQ,wbeg,dQcr, &
+       & merge(3d0*(gamma-1d0),0d0,cosmo))
   do_heat=hydro .and. trim(pbh_energy_sink)=='local_heat' .and. dQ>0.0d0
   do_cr=hydro .and. trim(pbh_energy_sink)/='uniform_heat' .and. &
        & pbh_cr_ivar>ndim+2 .and. pbh_cr_ivar<=nvar .and. dQcr>0.0d0

@@ -605,7 +605,7 @@ PARAMS = [
              visible_when='use_sgs==True'),
     ParamDef('sgs_C_diss','real', 0.5,    'SGS_PARAMS', S_SGS, 'SGS dissipation coefficient',
              visible_when='use_sgs==True'),
-    ParamDef('sgs_C_smag','real', 0.18,   'SGS_PARAMS', S_SGS, 'SGS Smagorinsky coefficient',
+    ParamDef('sgs_C_smag','real', 0.0,    'SGS_PARAMS', S_SGS, 'Prescribed SGS shear driving coefficient',
              visible_when='use_sgs==True'),
     ParamDef('sgs_floor', 'real', 1e-30,  'SGS_PARAMS', S_SGS, 'SGS energy floor',
              visible_when='use_sgs==True'),

@@ -1055,6 +1055,10 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         if(myid==1) write(*,*) 'ERROR: FDM and SIDM are mutually exclusive'
         call clean_stop
      end if
+     if(fdm_use_hjm .and. fdm_kinetic /= 1) then
+        fdm_kinetic = 1
+        if(myid==1) write(*,'(A)') '   HJM: forcing fdm_kinetic=1 (Crank-Nicolson) for wave levels'
+     end if
      if(myid==1) then
         write(*,'(A)')         ' Fuzzy Dark Matter (FDM) enabled:'
         write(*,'(A,ES10.3,A)') '   m_axion  =', m_axion, ' eV'
@@ -1084,10 +1088,6 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         write(*,'(A,L1)')      '   match aout=', fdm_match_aout
         write(*,'(A,ES10.3)')  '   CN tolerance=', fdm_cn_tol
         if(fdm_use_hjm) then
-           if(fdm_kinetic /= 1) then
-              fdm_kinetic = 1
-              write(*,'(A)')      '   HJM: forcing fdm_kinetic=1 (Crank-Nicolson) for wave levels'
-           end if
            write(*,'(A)')         '   HJM hybrid mode:'
            write(*,'(A,I3)')      '     first_wave_level=', fdm_first_wave_level
            write(*,'(A,ES10.3)')  '     C1 thresh  =', fdm_hjm_C1
@@ -1103,6 +1103,10 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   ! MOND (Modified Newtonian Dynamics)
   !-------------------------------------------------
   if(use_mond) then
+     if(use_neutrino) then
+        if(myid==1) write(*,*) 'ERROR: use_mond is incompatible with the Newtonian neutrino response'
+        call clean_stop
+     end if
      if(.not. poisson) then
         if(myid==1) write(*,*) 'ERROR: use_mond=T requires poisson=T'
         call clean_stop
@@ -1544,6 +1548,8 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      end if
      if(myid==1) then
         write(*,'(A)') ' SGS turbulence model enabled'
+        if(sgs_C_prod>0d0.or.sgs_C_smag>0d0) &
+             write(*,*) ' SGS production is prescribed external driving; no resolved energy donor is used.'
         write(*,'(A,F6.3,A,F6.3,A,F6.3)') &
              '   C_prod=', sgs_C_prod, '  C_diss=', sgs_C_diss, '  C_smag=', sgs_C_smag
         write(*,'(A,ES10.3,A,F6.2,A,ES10.3,A,L1)') '   floor=', sgs_floor, &

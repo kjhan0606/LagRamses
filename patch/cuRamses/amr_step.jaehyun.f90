@@ -650,8 +650,6 @@ recursive subroutine amr_step(ilevel,icount)
         ! DM-baryon drag force (after DM-DM scatter)
         if(sidm_baryon) call sidm_baryon_drag(ilevel)
 
-        ! Atomic Dark Matter: dark-sector cooling
-        if(use_adm) call dark_cooling_fine(ilevel)
 
      end if
 !############################################################
@@ -729,6 +727,8 @@ recursive subroutine amr_step(ilevel,icount)
   if(ilevel>levelmin)then
      dtnew(ilevel)=MIN(dtnew(ilevel-1)/real(nsubcycle(ilevel-1)),dtnew(ilevel))
   end if
+  ! Use the accepted level timestep for dark-sector cooling.
+  if(pic.and.poisson.and.use_adm) call dark_cooling_fine(ilevel)
   if(sidm .and. sidm_estimator_diagnostics .and. myid==1)then
      sidm_dt_parent=0.0d0 ! no parent bound at the base level
      if(ilevel>levelmin) &

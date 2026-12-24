@@ -2654,8 +2654,7 @@ subroutine make_fine_bc_rhs(ilevel,icount)
    use pm_commons
    use poisson_commons
    use morton_hash
-   use dark_energy_commons, only: de_table_loaded, get_de_ratio, f_de_val
-   use scalar_de_commons, only: sde_dmcorr_of_a, horndeski_mu_of_a
+   use dark_energy_commons, only: cosmo_poisson_fourpi
 #ifdef FDMDEBUG
    use mg_omp_profile_m
 #endif
@@ -2680,7 +2679,6 @@ subroutine make_fine_bc_rhs(ilevel,icount)
 
    integer  :: nx_loc
    real(dp) :: scale, fourpi
-   real(dp) :: omega_de_a_mg, omega_cb_mg
 #ifdef FDMDEBUG
    real(kind=8) :: mgp_wall_start,mgp_cpu_start
 
@@ -2690,31 +2688,7 @@ subroutine make_fine_bc_rhs(ilevel,icount)
    ! Set constants
    nx_loc = icoarse_max-icoarse_min+1
    scale  = boxlen/dble(nx_loc)
-   fourpi = 4.D0*ACOS(-1.0D0)*scale
-   if(cosmo) then
-      if(use_neutrino .and. omega_nu > 0.0d0) then
-         fourpi = 1.5D0*(omega_m - omega_nu)*aexp*scale
-      else
-         fourpi = 1.5D0*omega_m*aexp*scale
-      end if
-      ! DE perturbation boost (table-based, cs2_de~0 only)
-      ! For cs2_de~0, R_DE is k-independent so MG boost is valid
-      if(de_perturb .and. de_table_loaded .and. cs2_de < 1.0d-4) then
-         omega_de_a_mg = omega_l * f_de_val(aexp) * aexp**3
-         if(use_neutrino .and. omega_nu > 0.0d0) then
-            omega_cb_mg = omega_m - omega_nu
-         else
-            omega_cb_mg = omega_m
-         end if
-         fourpi = fourpi * (1.0d0 + (omega_de_a_mg / omega_cb_mg) * get_de_ratio(1.0d-3, aexp))
-      end if
-      ! Coupled quintessence: DM mass evolution rho_dm*a^3/rho_dm0
-      if(use_coupled_de .and. cde_vary_mass .and. use_quintessence) then
-         fourpi = fourpi * sde_dmcorr_of_a(aexp)
-      end if
-      ! Horndeski quasi-static mu(a) (scale-independent limit)
-      if(use_horndeski) fourpi = fourpi * horndeski_mu_of_a(aexp)
-   end if
+   fourpi = cosmo_poisson_fourpi(aexp,scale)
 
    dx  = 0.5d0**ilevel
    oneoverdx2 = 1.0d0/(dx*dx)
@@ -3580,9 +3554,9 @@ subroutine fft_poisson_solve_uniform(ilevel, icount)
    use poisson_parameters
    use poisson_cuda_interface
    use neutrino_commons, only: nu_table_loaded, get_nu_ratio
-   use dark_energy_commons, only: de_table_loaded, get_de_ratio, &
+   use dark_energy_commons, only: cosmo_poisson_fourpi, de_table_loaded, get_de_ratio, &
         f_de_val, compute_de_kspace_params, de_helmholtz_on
-   use scalar_de_commons, only: sde_dmcorr_of_a, horndeski_mu_of_a
+   use scalar_de_commons, only: horndeski_mu_of_a
    use iso_c_binding
 
 #include "amr_index.h"
@@ -3899,22 +3873,7 @@ subroutine fft_poisson_solve_uniform(ilevel, icount)
    ! Compute fourpi for FFT RHS (NO DE boost — corrections go in Green's function)
    nx_loc_fft = icoarse_max - icoarse_min + 1
    scale_fft  = boxlen / dble(nx_loc_fft)
-   if(cosmo) then
-      if(use_neutrino .and. omega_nu > 0.0d0) then
-         fourpi_fft = 1.5D0 * (omega_m - omega_nu) * aexp * scale_fft
-      else
-         fourpi_fft = 1.5D0 * omega_m * aexp * scale_fft
-      end if
-      ! Coupled quintessence: DM mass evolution rho_dm*a^3/rho_dm0
-      if(use_coupled_de .and. cde_vary_mass .and. use_quintessence) &
-           & fourpi_fft = fourpi_fft * sde_dmcorr_of_a(aexp)
-      ! Horndeski scale-independent mu(a); k-dependent case (hs_mass>0)
-      ! is applied in the Green's-function correction instead
-      if(use_horndeski .and. hs_mass == 0.0d0) &
-           & fourpi_fft = fourpi_fft * horndeski_mu_of_a(aexp)
-   else
-      fourpi_fft = 4.D0 * ACOS(-1.0D0) * scale_fft
-   end if
+   fourpi_fft = cosmo_poisson_fourpi(aexp,scale_fft,spectral=.true.)
 
    ngrid_loc = active(ilevel)%ngrid
    do igrid = 1, ngrid_loc
@@ -4088,9 +4047,9 @@ subroutine fftw_uniform_solve_engine(ilevel,icount,solve_mode,m2,step_frac,relax
    use poisson_commons
    use poisson_parameters
    use neutrino_commons, only: nu_table_loaded, read_neutrino_table, get_nu_ratio
-   use dark_energy_commons, only: compute_de_kspace_params, de_table_loaded, &
+   use dark_energy_commons, only: cosmo_poisson_fourpi, compute_de_kspace_params, de_table_loaded, &
         read_de_table, get_de_ratio, f_de_val, de_helmholtz_on
-   use scalar_de_commons, only: sde_dmcorr_of_a, horndeski_mu_of_a
+   use scalar_de_commons, only: horndeski_mu_of_a
    use iso_c_binding
    use omp_lib
 #ifdef FDMDEBUG
@@ -4444,22 +4403,7 @@ subroutine fftw_uniform_solve_engine(ilevel,icount,solve_mode,m2,step_frac,relax
    ! Compute FFT RHS fourpi (NO DE boost — corrections go in Green's function)
    nx_loc_fft = icoarse_max - icoarse_min + 1
    scale_fft  = boxlen / dble(nx_loc_fft)
-   if(cosmo) then
-      if(use_neutrino .and. omega_nu > 0.0d0) then
-         fourpi_fft = 1.5D0 * (omega_m - omega_nu) * aexp * scale_fft
-      else
-         fourpi_fft = 1.5D0 * omega_m * aexp * scale_fft
-      end if
-      ! Coupled quintessence: DM mass evolution rho_dm*a^3/rho_dm0
-      if(use_coupled_de .and. cde_vary_mass .and. use_quintessence) &
-           & fourpi_fft = fourpi_fft * sde_dmcorr_of_a(aexp)
-      ! Horndeski scale-independent mu(a); k-dependent case (hs_mass>0)
-      ! is applied in the Green's-function correction instead
-      if(use_horndeski .and. hs_mass == 0.0d0) &
-           & fourpi_fft = fourpi_fft * horndeski_mu_of_a(aexp)
-   else
-      fourpi_fft = 4.D0 * ACOS(-1.0D0) * scale_fft
-   end if
+   fourpi_fft = cosmo_poisson_fourpi(aexp,scale_fft,spectral=.true.)
 #ifdef FDMDEBUG
    call fftp_stop(fftp_path,FFTP_SETUP,fftp_phase_wall,fftp_phase_cpu,N_total)
 #endif

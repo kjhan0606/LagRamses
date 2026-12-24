@@ -7,7 +7,7 @@
 !
 ! where:
 !   P_turb = (2/3)*rho*e_sgs        (turbulent pressure)
-!   Production ~ C_prod * rho * e_sgs * sqrt(factG*rho)  (gravitational stirring)
+!   Nonzero production coefficients prescribe external driving (no resolved stress/work donor).
 !   Dissipation = C_diss * rho * (2*e_sgs/3)^(3/2) / dx  (cascade to thermal)
 !
 ! The advection of rho*e_sgs and P_turb in momentum/energy fluxes
@@ -61,11 +61,10 @@ subroutine sgs_source(ilevel,istart,ngrid)
   real(dp)::dx,dx_loc,scale,dt_loc
   real(dp)::pi,factG_loc
   real(dp)::rho,esgs,sigma,sigma_new,esgs_new
-  real(dp)::eint_cell,esgs_cap,esgs_dissipated_cap
+  real(dp)::eint_cell,eint_floor,esgs_cap,cap_ratio,floor_transfer,pdv_transfer
   real(dp)::prod_rate,pdv_rate,shear_prod
   real(dp)::esgs_dissipated,pturb
   real(dp)::inv2dx
-  real(dp)::gradPx,gradPy,gradPz  ! grad(P_turb) for source term
   real(dp)::dvx_dx,dvx_dy,dvx_dz
   real(dp)::dvy_dx,dvy_dy,dvy_dz
   real(dp)::dvz_dx,dvz_dy,dvz_dz
@@ -112,10 +111,25 @@ subroutine sgs_source(ilevel,istart,ngrid)
 
         rho  = max(uold(ind_cell(i),1), smallr)
         esgs = uold(ind_cell(i),isgs) / rho  ! specific SGS energy
-        esgs = max(esgs, sgs_floor)
+        floor_transfer = 0d0
+        pdv_transfer = 0d0
+        eint_cell = uold(ind_cell(i),ndim+2)/rho &
+             & - 0.5d0*sum(uold(ind_cell(i),2:ndim+1)**2)/rho**2
+#if NENER>0
+        eint_cell = eint_cell - sum(uold(ind_cell(i),ndim+3:ndim+2+nener))/rho
+#endif
+        if(sgs_hydro) then
+           eint_floor = smallc**2/(gamma*(gamma-1d0))
+           if(eeos_poly_coeff > 0d0) eint_floor = max(eint_floor,eeos_poly_coeff*rho**(eeos_poly_alpha-1d0))
+           floor_transfer = min(max(sgs_floor-esgs,0d0),max(eint_cell-eint_floor,0d0))
+           esgs = esgs + floor_transfer
+           eint_cell = eint_cell - floor_transfer
+        else
+           esgs = max(esgs, sgs_floor)
+        end if
 
         ! Turbulent velocity dispersion: sigma^2 = 2*e_sgs/3
-        sigma = sqrt(2d0*esgs/3d0)
+        sigma = sqrt(2d0*max(esgs,0d0)/3d0)
 
         ! Check all 6 face neighbors exist (needed for PdV and shear)
         ok_nbor = .true.
@@ -200,53 +214,32 @@ subroutine sgs_source(ilevel,istart,ngrid)
         ! 3. Dissipation: D = C_diss * rho * sigma^3 / dx
         !    Implicit: sigma_new = sigma / (1 + C_diss*sigma*dt/(3*dx))
         ! =============================================
-        ! First apply production + PdV explicitly
-        esgs = esgs + (prod_rate/rho + pdv_rate/rho) * dt_loc
-        esgs = max(esgs, sgs_floor)
-        sigma = sqrt(2d0*esgs/3d0)
-
-        ! Then apply dissipation analytically (implicit, stable)
+        ! E_h excludes SGS energy. Apply opposite, limited PdV increments.
+        if(sgs_hydro) then
+           pdv_transfer = min(max(pdv_rate*dt_loc/rho,-max(esgs-sgs_floor,0d0)), &
+                & max(eint_cell-eint_floor,0d0))
+        end if
+        esgs = esgs + pdv_transfer + prod_rate*dt_loc/rho
+        sigma = sqrt(2d0*max(esgs,0d0)/3d0)
         sigma_new = sigma / (1d0 + sgs_C_diss*sigma*dt_loc/(3d0*dx_loc))
-        esgs_new = 1.5d0 * sigma_new**2
+        esgs_new = max(min(esgs,sgs_floor),1.5d0*sigma_new**2)
 
-        ! =============================================
-        ! Cap: P_turb <= sgs_cap * P_thermal
-        !   (2/3)*rho*esgs <= sgs_cap * (gamma-1)*rho*e_int
-        !   => esgs <= sgs_cap * (3/2)*(gamma-1)*e_int
-        ! =============================================
         if(sgs_cap > 0d0) then
-           eint_cell = uold(ind_cell(i),ndim+2)/rho &
-                & - 0.5d0*(uold(ind_cell(i),2)**2+uold(ind_cell(i),3)**2 &
-                &         +uold(ind_cell(i),4)**2)/rho**2
-           eint_cell = max(eint_cell, smallc**2)
-           esgs_cap = sgs_cap * 1.5d0 * (gamma-1d0) * eint_cell
-           if(esgs_new > esgs_cap) then
-              esgs_new = esgs_cap
-              ! NOTE: Do NOT transfer excess to thermal.
-              ! For gamma=5/3, gamma*(gamma-1)=10/9 > 2/3, so transferring
-              ! SGS to thermal INCREASES c_eff, making the cap counterproductive.
-              ! The excess energy is simply removed (non-conservative but stable).
+           cap_ratio = sgs_cap*1.5d0*(gamma-1d0)
+           if(sgs_hydro) then
+              ! Cap K after returning dissipation and cap losses to thermal energy.
+              esgs_cap = cap_ratio/(1d0+cap_ratio)*(eint_cell-pdv_transfer+esgs)
+           else
+              esgs_cap = cap_ratio*max(eint_cell,smallc**2)
            end if
+           esgs_new = max(min(esgs,sgs_floor),min(esgs_new,esgs_cap))
         end if
 
-        ! Safety floor
-        esgs_new = max(esgs_new, sgs_floor)
-
-        ! Dissipated energy (to be added to thermal energy)
         esgs_dissipated = esgs - esgs_new
-        esgs_dissipated = max(esgs_dissipated, 0d0)
-
-        ! =============================================
-        ! Update conserved variables
-        ! =============================================
-        ! Update SGS energy (rho*e_sgs)
-        uold(ind_cell(i),isgs) = rho * esgs_new
-
-        ! Add dissipated SGS energy to thermal energy
-        ! (only when sgs_hydro=T; when F, energy simply removed)
+        uold(ind_cell(i),isgs) = rho*esgs_new
         if(sgs_hydro) then
            uold(ind_cell(i),ndim+2) = uold(ind_cell(i),ndim+2) &
-                & + rho * esgs_dissipated
+                & + rho*(esgs_dissipated-pdv_transfer-floor_transfer)
         end if
 
         ! =============================================

@@ -695,6 +695,10 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
   ! MOND (Modified Newtonian Dynamics)
   !-------------------------------------------------
   if(use_mond) then
+     if(use_neutrino) then
+        if(myid==1) write(*,*) 'ERROR: use_mond is incompatible with the Newtonian neutrino response'
+        call clean_stop
+     end if
      if(.not. poisson) then
         if(myid==1) write(*,*) 'ERROR: use_mond=T requires poisson=T'
         call clean_stop
@@ -1078,6 +1082,8 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      end if
      if(myid==1) then
         write(*,'(A)') ' SGS turbulence model enabled'
+        if(sgs_C_prod>0d0.or.sgs_C_smag>0d0) &
+             write(*,*) ' SGS production is prescribed external driving; no resolved energy donor is used.'
         write(*,'(A,F6.3,A,F6.3,A,F6.3)') &
              '   C_prod=', sgs_C_prod, '  C_diss=', sgs_C_diss, '  C_smag=', sgs_C_smag
         write(*,'(A,ES10.3,A,F6.2,A,ES10.3,A,L1)') '   floor=', sgs_floor, &

@@ -753,6 +753,8 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
   integer::istate_1,istate_2,new_state_1,new_state_2
   integer::n_channels,ichan,j1,j2
   real(dp)::R_inel,Ei_1,Ei_2,dE
+  real(dp),external::sidm_reciprocal_acceptance
+  real(dp)::reverse_speed,phase_accept,sigma_forward,sigma_reverse,angle_speed_kms
   ! Multi-state channel arrays (max N*(N+1)/2 = 55 for N=10)
   integer::chan_j1(55),chan_j2(55)
   real(dp)::chan_dE(55)
@@ -1042,6 +1044,10 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
                    sidm_v0,sidm_power,v_rel_kms,sigma_over_m)
            end if
 
+           ! Save the unscaled rate for the reverse-state comparison. The
+           ! common cosmological multiplier cancels in the acceptance ratio.
+           sigma_forward = sigma_over_m
+
            ! --- Dark phase transition: sigma(v,a) = sigma(v) * g(a) ---
            select case(trim(sidm_a_type))
            case('step')
@@ -1136,6 +1142,7 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
            ! --- Inelastic energy change (multi-state iSIDM) ---
            delta_KE = 0.0d0
            do_transition = .false.
+           angle_speed_kms = v_rel_kms
            new_state_1 = 0
            new_state_2 = 0
            if(sidm_inelastic) then
@@ -1161,7 +1168,8 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
               ! exothermic); mixed pairs have no open channel and
               ! scatter elastically. N>2 states: phenomenological
               ! uniform branching over all open pair channels.
-              ! The elastic channel always competes with equal weight.
+              ! Propose the elastic channel with the same weight. A two-state
+              ! inelastic proposal must also pass microscopic reciprocity.
               n_channels = 0
               do j1=0,sidm_nstates-1
                  do j2=j1,sidm_nstates-1
@@ -1185,6 +1193,35 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
                  ! ichan = 0 selects the elastic channel
                  call ranf(seed_loc, R_inel)
                  ichan = min(int(R_inel*dble(n_channels+1)), n_channels)
+                 if(ichan >= 1 .and. sidm_nstates == 2) then
+                    ! Equal microscopic masses and non-degenerate states:
+                    ! v_in**2 sigma_forward(inelastic) = v_out**2 sigma_reverse(inelastic).
+                    ! Use a symmetric kernel bounded by both total cross-sections;
+                    ! rejected inelastic proposals remain elastic scattering.
+                    reverse_speed = sqrt(max(0d0,2d0*(KE_cm-chan_dE(ichan))/mu_chi))
+                    phase_accept = 0d0
+                    if(reverse_speed > 0d0) then
+                       if(sidm_vrel_max <= 0d0 .or. reverse_speed <= sidm_vrel_max) then
+                          if(sidm_macro_eff .and. oct_ok) then
+                             sigma_reverse = sigma_oct
+                          else if(sidm_macro_eff) then
+                             call sidm_transfer_cross_section(sidm_type,sidm_cross_section, &
+                                  sidm_v0,sidm_power,reverse_speed*1d-5,sigma_reverse)
+                          else
+                             call sidm_velocity_cross_section(sidm_type,sidm_cross_section, &
+                                  sidm_v0,sidm_power,reverse_speed*1d-5,sigma_reverse)
+                          end if
+                          phase_accept = sidm_reciprocal_acceptance(v_rel_mag,reverse_speed, &
+                               & sigma_forward,sigma_reverse)
+                       end if
+                    end if
+                    call ranf(seed_loc, R_inel)
+                    if(R_inel >= phase_accept) then
+                       ichan = 0
+                    else
+                       angle_speed_kms = min(v_rel_kms,reverse_speed*1d-5)
+                    end if
+                 end if
                  if(ichan >= 1) then
                     new_state_1 = chan_j1(ichan)
                     new_state_2 = chan_j2(ichan)
@@ -1224,7 +1261,7 @@ subroutine sub_sidm_scatter(ilevel,icpu,kgrid,subnump,thread_seeds, &
               ! Yukawa Born: dsigma/dOmega ~ 1/(1+R^2*sin^2(theta/2))^2
               ! equivalent to Rutherford with eps = v0^2/v_rel^2
               ! R = v_rel/v0 (physical km/s)
-              eps2 = 2.0d0*sidm_v0**2/max(v_rel_kms**2, 1.0d0)
+              eps2 = 2.0d0*sidm_v0**2/max(angle_speed_kms**2, 1.0d0)
            end if
 
            select case(trim(sidm_angular))

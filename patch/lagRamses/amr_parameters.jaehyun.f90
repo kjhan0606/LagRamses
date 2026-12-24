@@ -600,9 +600,9 @@ module amr_parameters
   ! SGS (Sub-Grid Scale) Turbulence model parameters
   logical ::use_sgs=.false.              ! Enable SGS turbulence model
   integer ::isgs=0                       ! Variable index for ρ·e_sgs (set at runtime)
-  real(dp)::sgs_C_prod =0.0d0           ! Production coefficient (gravitational)
+  real(dp)::sgs_C_prod =0.0d0           ! Prescribed gravitationally scaled external driving
   real(dp)::sgs_C_diss =2.76d0          ! Dissipation coefficient (C_eps=1.5)
-  real(dp)::sgs_C_smag =0.10d0          ! Smagorinsky coefficient (shear production)
+  real(dp)::sgs_C_smag =0.0d0           ! Prescribed shear-scaled external driving
   real(dp)::sgs_floor  =1.0d-30         ! Floor value for e_sgs (positivity)
   real(dp)::sgs_cap    =1.0d0           ! Max ratio P_turb/P_thermal (cap)
   real(dp)::sgs_e_init =0.01d0          ! Initial e_sgs/e_thermal at restart from non-SGS

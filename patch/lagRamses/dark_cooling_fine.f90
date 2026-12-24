@@ -11,7 +11,6 @@ subroutine dark_cooling_fine(ilevel)
   use amr_commons
   use pm_commons
   use amr_parameters, only: adm_adiabatic
-  use dark_cooling_mod, only: dark_cool_implicit
   implicit none
 #ifndef WITHOUTMPI
   include 'mpif.h'
@@ -42,15 +41,15 @@ end subroutine dark_cooling_fine
 subroutine sub_dark_cooling_fine(ilevel, igrid_start, ngrid, aexp_next)
   use amr_commons
   use pm_commons
-  use amr_parameters, only: adm_mol, adm_adiabatic
-  use dark_cooling_mod, only: dark_cool_implicit, dark_adiabatic_expand, dark_h2_chem
+  use amr_parameters, only: adm_mol
+  use dark_cooling_mod, only: dark_cool_implicit, dark_h2_chem
 #include "amr_index.h"
   implicit none
 
   integer,intent(in)::ilevel, igrid_start, ngrid
   real(dp),intent(in)::aexp_next
 
-  real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
+  real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v,expansion
   real(dp)::dx,dx_loc,scale,vol_phys,dt_phys
   real(dp)::rho_D,n_D,mp_D_g
   real(dp),dimension(1:twotondim)::dm_mass_cell
@@ -65,6 +64,15 @@ subroutine sub_dark_cooling_fine(ilevel, igrid_start, ngrid, aexp_next)
 
   ! Unit conversions
   call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+  if(cosmo .and. aexp_next > aexp) then
+     expansion = aexp_next/aexp
+     scale_t = scale_t*(0.5d0*(1d0+expansion))**2
+     scale_l = scale_l*expansion
+     scale_d = scale_d/expansion**3
+     ! edp is supercomoving: u_phys = edp * scale_v(a)**2, with scale_v proportional to 1/a.
+     ! Both conversions must use the same epoch to avoid a second adiabatic loss.
+     scale_v = scale_v/expansion
+  end if
 
   ! Cell size at this level
   dx = 0.5D0**ilevel
@@ -123,9 +131,6 @@ subroutine sub_dark_cooling_fine(ilevel, igrid_start, ngrid, aexp_next)
 
            if(n_D > 0.0d0) then
               edp_phys = edp(ipart) * scale_v**2
-              if(cosmo .and. adm_adiabatic) then
-                 edp_phys = dark_adiabatic_expand(edp_phys,aexp,aexp_next)
-              end if
               if(adm_mol) then
                  ! Phase 2: advance non-equilibrium dark-H2 fraction, then
                  ! cool with the tracked fraction (operator split).
@@ -135,12 +140,12 @@ subroutine sub_dark_cooling_fine(ilevel, igrid_start, ngrid, aexp_next)
                       dark_h2_chem(xh2p(ipart), T_D, n_D, dt_phys)
                  edp_new = dark_cool_implicit( &
                       edp_phys, &                 ! physical [erg/g]
-                      rho_D, n_D, dt_phys, aexp, xh2p(ipart))
+                      rho_D, n_D, dt_phys, aexp_next, xh2p(ipart))
               else
                  ! Apply dark cooling (edp in code energy/mass units)
                  edp_new = dark_cool_implicit( &
                       edp_phys, &                 ! physical [erg/g]
-                      rho_D, n_D, dt_phys, aexp)
+                      rho_D, n_D, dt_phys, aexp_next)
               end if
               edp(ipart) = edp_new / scale_v**2  ! back to code units
            end if

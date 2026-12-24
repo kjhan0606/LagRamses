@@ -283,6 +283,40 @@ contains
     v = arr(j)*(1.0d0-w) + arr(j+1)*w
   end function pbh_interp_la
 
+  function pbh_heat_at_step_end(a0, a1, expansion_power) result(heat)
+    ! The table defines Q as piecewise linear in ln(a). Integrate dQ against
+    ! the remaining adiabatic factor (a/a1)**expansion_power on each segment.
+    real(dp), intent(in) :: a0, a1, expansion_power
+    real(dp) :: heat, lo, hi, la_end, width, x, mean_weight
+    integer :: j
+
+    heat = 0.0d0
+    if(a1 <= a0) return
+    if(expansion_power == 0.0d0) then
+       heat = pbh_interp_la(tab_qc,a1) - pbh_interp_la(tab_qc,a0)
+       return
+    end if
+    la_end = log(max(a1,1.0d-30))
+    lo = max(tab_la(1),log(max(a0,1.0d-30)))
+    if(lo >= min(la_end,tab_la(pbh_n))) return
+    j = pbh_bisect(tab_la,lo)
+    do while(j < pbh_n)
+       hi = min(la_end,tab_la(j+1))
+       width = hi - lo
+       x = expansion_power*width
+       if(abs(x) < 1.0d-5) then
+          mean_weight = 1.0d0 - x/2.0d0 + x*x/6.0d0
+       else
+          mean_weight = (1.0d0-exp(-x))/x
+       end if
+       heat = heat + (tab_qc(j+1)-tab_qc(j)) * (width/(tab_la(j+1)-tab_la(j))) &
+            & * exp(expansion_power*(hi-la_end)) * mean_weight
+       if(hi >= la_end) exit
+       lo = hi
+       j = j+1
+    end do
+  end function pbh_heat_at_step_end
+
   function pbh_t_of_a(a) result(t)
     real(dp), intent(in) :: a
     real(dp) :: t
@@ -425,18 +459,18 @@ contains
   end subroutine pbh_mark_level
 
   !=====================================================================
-  subroutine pbh_step(ilevel, nlev, a_end, dtsec, ratio, dQ, w0, dQcr)
+  subroutine pbh_step(ilevel, nlev, a_end, dtsec, ratio, dQ, w0, dQcr, heat_expansion_power)
     ! Step-global factors for the level step that ENDS at a_end (aexp is
     ! already advanced when pbh_evap_fine runs). The step start a0 was
     ! recorded by pbh_mark_level at step entry, so the interval is exact
     ! for every step; if the mark is missing (pathological) fall back to
     ! the table time map a0 = a(t(a_end)-dtsec).
     !   ratio = w(a1)/w(a0) with w = 1-f+f*g   (exact mixed-mass update)
-    !   dQ    = boost * [Qtilde(a1)-Qtilde(a0)]/g_norm   [erg per gram of
-    !           initial PBH-share mass]
+    !   dQ    = thermal energy surviving to a1 per gram of initial PBH-share mass.
+    !           With zero expansion power this is boost * (Qtilde(a1)-Qtilde(a0))/g_norm.
     !   w0    = w(a0), needed for m_initial = mp/w0
     integer,  intent(in)  :: ilevel, nlev
-    real(dp), intent(in)  :: a_end, dtsec
+    real(dp), intent(in)  :: a_end, dtsec, heat_expansion_power
     real(dp), intent(out) :: ratio, dQ, w0, dQcr
     real(dp) :: a0, a1, g0, g1, w1, f
     if(.not.allocated(pbh_aold)) then
@@ -461,8 +495,7 @@ contains
        w0    = 1.0d0
     else
        ratio = w1/w0
-       dQ    = pbh_boost * (pbh_interp_la(tab_qc, a1) - pbh_interp_la(tab_qc, a0)) &
-             &           / pbh_gnorm
+       dQ    = pbh_boost * pbh_heat_at_step_end(a0,a1,heat_expansion_power) / pbh_gnorm
        dQcr  = pbh_boost * (pbh_interp_la(tab_qcr, a1) - pbh_interp_la(tab_qcr, a0)) &
              &           / pbh_gnorm
     end if

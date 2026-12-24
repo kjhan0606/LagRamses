@@ -17,6 +17,18 @@ subroutine sidm_pair_probability(sigma_over_m,mass_one,mass_two, &
        /dble(2*n_pairs)
 end subroutine sidm_pair_probability
 
+! Conditional acceptance after proposing either elastic or inelastic with
+! equal probability. The paired channels both carry min(v^2 sigma) / 2.
+pure function sidm_reciprocal_acceptance(v_in,v_out,sigma_in,sigma_out) result(acceptance)
+  implicit none
+  real(kind(1.0d0)),intent(in)::v_in,v_out,sigma_in,sigma_out
+  real(kind(1.0d0))::acceptance
+
+  acceptance = 0d0
+  if(v_in <= 0d0 .or. v_out <= 0d0 .or. sigma_in <= 0d0 .or. sigma_out <= 0d0) return
+  acceptance = min(1d0,(v_out/v_in)**2*sigma_out/sigma_in)
+end function sidm_reciprocal_acceptance
+
 ! Conservative upper bound on the per-sampled-pair probability rate for a
 ! cell, using the largest particle mass and the diameter of its velocity box.
 subroutine sidm_probability_rate_bound(sigma_over_m,mass_max,v_min,v_max, &

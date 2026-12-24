@@ -37,6 +37,14 @@ module dark_energy_commons
 
 contains
 
+  ! Flat cubic Galileon tracker: E^4 - Omega_m a^-3 E^2 = 1 - Omega_m.
+  pure function galileon_tracker_e2(a, omega_m) result(e2)
+    real(dp), intent(in) :: a, omega_m
+    real(dp) :: e2, matter
+    matter = omega_m/a**3
+    e2 = 0.5d0*(matter + sqrt(matter**2 + 4d0*(1d0-omega_m)))
+  end function galileon_tracker_e2
+
   !--------------------------------------------------------------
   ! f_de: DE density ratio rho_de(a)/rho_de(1)
   ! CPL: f_de = a^{-3(1+w0+wa)} * exp(-3*wa*(1-a))
@@ -53,7 +61,7 @@ contains
        fde = sde_fde_of_a(a)
     else if (use_galileon .and. galileon_tracker) then
        ! Cubic Galileon tracker: rho_de ∝ 1/E^2
-       e2g = 0.5d0*(omega_m/a**3 + sqrt((omega_m/a**3)**2 + 4d0*(1d0-omega_m)))
+       e2g = galileon_tracker_e2(a, omega_m)
        fde = 1.0d0/e2g
     else if (use_chaplygin) then
        ! Generalized Chaplygin gas: [A_s + (1-A_s) a^{-3(1+alpha)}]^{1/(1+alpha)}
@@ -85,7 +93,7 @@ contains
        w_a = sde_w_of_a(a)
     else if (use_galileon .and. galileon_tracker) then
        ! tracker: w = -1 + (2/3) Hdot/H^2
-       e2g = 0.5d0*(omega_m/a**3 + sqrt((omega_m/a**3)**2 + 4d0*(1d0-omega_m)))
+       e2g = galileon_tracker_e2(a, omega_m)
        w_a = -1.0d0 - (omega_m/a**3)/(2.0d0*e2g - omega_m/a**3)
     else if (use_chaplygin) then
        w_a = -chaplygin_As / (chaplygin_As &
@@ -136,13 +144,24 @@ contains
   ! Non-cosmo: 4*pi*scale. LCDM with all flags off reproduces
   ! 1.5*omega_m*aexp*scale bit-wise.
   !--------------------------------------------------------------
-  function cosmo_poisson_fourpi(aexp_val, scale_in) result(fourpi)
+  function cosmo_poisson_fourpi(aexp_val, scale_in, spectral) result(fourpi)
     use amr_parameters, only: cosmo, omega_m, omega_l, omega_nu, &
          use_neutrino, de_perturb, cs2_de, use_coupled_de, cde_vary_mass, &
-         use_quintessence, use_horndeski, use_rvm, rvm_nu
+         use_quintessence, use_horndeski, hs_mass, use_rvm, rvm_nu
     use scalar_de_commons, only: sde_dmcorr_of_a, horndeski_mu_of_a
     real(dp), intent(in) :: aexp_val, scale_in
+    logical, optional, intent(in) :: spectral
     real(dp) :: fourpi, omega_de_a, omega_cb
+    logical :: apply_mode_independent_de, apply_horndeski_mu
+    apply_mode_independent_de = .true.
+    apply_horndeski_mu = use_horndeski
+    if(present(spectral)) then
+       if(spectral) then
+          ! The FFT Green's function supplies the k-dependent terms.
+          apply_mode_independent_de = .false.
+          apply_horndeski_mu = use_horndeski .and. hs_mass == 0.0d0
+       end if
+    end if
     fourpi = 4.0d0*ACOS(-1.0d0)*scale_in
     if(.not. cosmo) return
     if(use_neutrino .and. omega_nu > 0.0d0) then
@@ -152,7 +171,7 @@ contains
     end if
     fourpi = 1.5d0*omega_cb*aexp_val*scale_in
     ! DE perturbation boost (table-based, cs2_de~0 only)
-    if(de_perturb .and. de_table_loaded .and. cs2_de < 1.0d-4) then
+    if(apply_mode_independent_de .and. de_perturb .and. de_table_loaded .and. cs2_de < 1.0d-4) then
        omega_de_a = omega_l * f_de_val(aexp_val) * aexp_val**3
        fourpi = fourpi * (1.0d0 + (omega_de_a/omega_cb) * get_de_ratio(1.0d-3, aexp_val))
     end if
@@ -166,7 +185,7 @@ contains
        fourpi = fourpi * aexp_val**(3.0d0*rvm_nu)
     end if
     ! Horndeski quasi-static mu(a) (scale-independent limit)
-    if(use_horndeski) then
+    if(apply_horndeski_mu) then
        fourpi = fourpi * horndeski_mu_of_a(aexp_val)
     end if
   end function cosmo_poisson_fourpi

@@ -886,12 +886,15 @@ function f_de(a, w0_in, wa_in)
   ! Running vacuum: rho_Lambda(a)/rho_Lambda0 with vacuum-CDM exchange,
   !   f_de = 1 + nu/(1-nu) * (Om/Ol) * (a^{-3(1-nu)} - 1).
   use amr_parameters, only: dp, omega_m, omega_l, &
-       & use_chaplygin, chaplygin_As, chaplygin_alpha, use_rvm, rvm_nu
+       & use_chaplygin, chaplygin_As, chaplygin_alpha, use_rvm, rvm_nu, use_galileon, galileon_tracker
   use scalar_de_commons, only: sde_active, sde_fde_of_a
+  use dark_energy_commons, only: galileon_tracker_e2
   real(kind=8) :: f_de, a, w0_in, wa_in
   real(kind=8) :: opa
   if (sde_active()) then
      f_de = sde_fde_of_a(a)
+  else if (use_galileon .and. galileon_tracker) then
+     f_de = 1.0d0/galileon_tracker_e2(real(a,dp),omega_m)
   else if (use_chaplygin) then
      opa = 1.0d0 + chaplygin_alpha
      f_de = (chaplygin_As + (1.0d0-chaplygin_As)*a**(-3.0d0*opa))**(1.0d0/opa)

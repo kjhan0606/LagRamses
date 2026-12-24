@@ -823,7 +823,7 @@ read_hydro_params.o backup_hdf5.o: dust_mass_physics.o
 stellar_yield_tables.o stellar_source_increment.o: dust_mass_physics.o
 cooling_fine.kjhan.o backup_hdf5.o: dust_mass_physics.o dust_element_cooling.o
 dust_element_cooling.o: ../patch/lagRamses/dust_wss09_cie_data.inc
-init_time.kjhan.o: dust_mass_physics.o
+init_time.kjhan.o: dust_mass_physics.o dark_energy_commons.o
 umuscl.kjhan.o interpol_hydro.kjhan.o: dust_mass_physics.o
 dust_composition_material.o: dust_mass_physics.o ../patch/lagRamses/dust_dl01_composition_data.inc
 dust_iron_material.o: dust_composition_material.o ../patch/lagRamses/dust_iron_janaf_data.inc

@@ -981,7 +981,8 @@ subroutine aqual_iterate(ilevel, icount)
   integer, allocatable :: ind_cell_list(:)
 
   ncache = active(ilevel)%ngrid
-  if(ncache == 0) return
+  if(numbtot(1,ilevel)==0) return
+  ! Empty ranks must still enter Poisson, halo, and MPI convergence collectives.
 
   ncell_active = ncache * twotondim
   allocate(rho_bary(1:ncell_active))
@@ -1081,12 +1082,18 @@ subroutine aqual_iterate(ilevel, icount)
      end if
   end do
 
-  if(.not. converged .and. myid == 1) then
-     write(*,'(A,I3,A,ES12.4)') &
+  if(.not. converged) then
+     if(myid==1) write(*,'(A,I3,A,ES12.4)') &
           ' WARNING: AQUAL did NOT converge after ', n_iter_mond, &
           ' iters, rel_change=', rel_change
+     if(scalar_solver_strict) call scalar_solver_abort
   end if
 
+  ! Restore the physical matter density for later consumers.
+  do idx=1,ncell_active
+     rho(ind_cell_list(idx)) = rho_bary(idx)
+  end do
+  call make_virtual_fine_dp(rho(1),ilevel)
   deallocate(rho_bary, f_old, ind_cell_list)
 end subroutine aqual_iterate
 !#########################################################
@@ -3899,8 +3906,7 @@ subroutine symmetron_gauss_seidel(ilevel, res_max, src_max)
   real(dp),intent(out)::res_max, src_max
 
   integer::igrid,ngrid,ncache,i,ind,idim
-  integer::ig_left,ig_right,ih_left,ih_right
-  integer::ind_nb_left,ind_nb_right
+  integer::ig_left,ig_right
   real(dp)::dx,scale,dx_loc,dx2,dx2_inv
   integer::nx_loc
   real(dp)::u_c,lapl,residual,jacobian,delta_u,u_nb_l,u_nb_r
@@ -3946,8 +3952,7 @@ subroutine symmetron_gauss_seidel(ilevel, res_max, src_max)
 
 !$omp parallel do private(igrid,ngrid,i,ind,idim, &
 !$omp&  ind_grid_w,ind_cell_w,igridn_w, &
-!$omp&  ig_left,ig_right,ih_left,ih_right, &
-!$omp&  ind_nb_left,ind_nb_right, &
+!$omp&  ig_left,ig_right, &
 !$omp&  u_c,lapl,residual,jacobian,delta_u,u_nb_l,u_nb_r, &
 !$omp&  rho_ratio,mass_term) &
 !$omp& reduction(max:res_max,src_max) schedule(static)
@@ -3985,15 +3990,13 @@ subroutine symmetron_gauss_seidel(ilevel, res_max, src_max)
               do idim=1,ndim
                  ig_left =ggg(idim,1,ind)
                  ig_right=ggg(idim,2,ind)
-                 ih_left = ICELL_OF(1,hhh(idim,1,ind))-1
-                 ih_right = ICELL_OF(1,hhh(idim,2,ind))-1
                  if(igridn_w(i,ig_left) > 0) then
-                    u_nb_l=scalar_gr(igridn_w(i,ig_left)+ih_left)
+                    u_nb_l=scalar_gr(ICELL_OF(igridn_w(i,ig_left),hhh(idim,1,ind)))
                  else
                     call scalar_sample_axis(ind_grid_w(i),ind,ilevel,idim,-1,u_c,u_nb_l)
                  end if
                  if(igridn_w(i,ig_right) > 0) then
-                    u_nb_r=scalar_gr(igridn_w(i,ig_right)+ih_right)
+                    u_nb_r=scalar_gr(ICELL_OF(igridn_w(i,ig_right),hhh(idim,2,ind)))
                  else
                     call scalar_sample_axis(ind_grid_w(i),ind,ilevel,idim,1,u_c,u_nb_r)
                  end if

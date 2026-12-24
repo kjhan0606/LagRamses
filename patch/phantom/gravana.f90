@@ -43,7 +43,7 @@ subroutine gravana(x,force,dx,ncell)
         constant = -sqrt(multipole(1)*a0)
         do idim=1,ndim
            do i=1,ncell
-              force(i,idim) = const * x(i,idim) / r(i)**2
+              force(i,idim) = constant * x(i,idim) / r(i)**2
            end do
         enddo
      else
