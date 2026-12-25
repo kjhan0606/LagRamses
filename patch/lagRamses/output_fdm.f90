@@ -1,6 +1,7 @@
 subroutine backup_psi(filename)
   use amr_commons
   use poisson_commons, only: psi_re, psi_im
+  use fdm_fine_wave, only: fdm_fine_write_state
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -14,8 +15,9 @@ subroutine backup_psi(filename)
   real(dp),allocatable,dimension(:)::xdp
   character(LEN=5)::nchar
   character(LEN=80)::fileloc
+  character(LEN=160)::statefile
   integer,parameter::tag=1131
-  integer::dummy_io,info2
+  integer::dummy_io,info2,slash_pos,fdm_pos,dot_pos
 
   if(.not.use_fdm)return
   if(verbose)write(*,*)'Entering backup_psi'
@@ -78,6 +80,21 @@ subroutine backup_psi(filename)
   end do
   close(ilun)
 
+  ! Write composite fine-wave state sidecar (rank 1)
+  if(fdm_kinetic==2 .and. .not.fdm_use_hjm .and. myid==1)then
+     slash_pos=index(filename,'/',back=.true.)
+     fdm_pos=index(filename,'fdm_',back=.true.)
+     dot_pos=index(filename,'.out',back=.true.)
+     if(fdm_pos>0 .and. dot_pos>fdm_pos+4)then
+        if(slash_pos>0)then
+           statefile=filename(1:slash_pos)//'fdm_fine_state_'//filename(fdm_pos+4:dot_pos-1)//'.dat'
+        else
+           statefile='fdm_fine_state_'//filename(fdm_pos+4:dot_pos-1)//'.dat'
+        end if
+        call fdm_fine_write_state(trim(statefile))
+     end if
+  end if
+
   ! Send the token
 #ifndef WITHOUTMPI
   if(IOGROUPSIZEOUT>0) then
@@ -107,7 +124,7 @@ subroutine output_fdm_outer_wave_provenance(output_char)
   !-----------------------------------------------------------------------
   use amr_commons
   use poisson_commons, only: psi_re, psi_im
-  use fdm_commons, only: hbar_code
+  use fdm_commons, only: hbar_code, fdm_remesh_loss, fdm_fast_share, fdm_turns, fdm_bohr_cells
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -115,10 +132,11 @@ subroutine output_fdm_outer_wave_provenance(output_char)
 #endif
   character(len=*),intent(in)::output_char
   integer::ilevel,i,ind,igrid,icell,idim,icm,icp,info,ilun,ios
+  real(dp),parameter::twopi_fdm=6.283185307179586476925286766559d0
   real(dp)::dx,dx_loc,volume,inv2dx,rho,dre,dim,grad_s
   real(dp)::mass_loc,mass_glob,leaf_loc,leaf_glob,stencil_loc,stencil_glob
   real(dp),dimension(3)::current_loc,current_glob,current_cell
-  logical::have_stencil,have_restart_parent_execution_id
+  logical::have_stencil,have_restart_parent_execution_id,is_fluid_lv
   character(len=160)::fileloc
   character(len=80),save::execution_instance_id=''
   character(len=80)::restart_parent_execution_instance_id
@@ -145,7 +163,9 @@ subroutine output_fdm_outer_wave_provenance(output_char)
            igrid=active(ilevel)%igrid(i)
            icell=ICELL_OF(igrid,ind)
            if(son(icell)/=0) cycle
-           if(fdm_use_hjm .and. ilevel<fdm_first_wave_level)then
+           is_fluid_lv=(fdm_use_hjm .and. ilevel<fdm_first_wave_level) .or. &
+                & (fdm_kinetic==2 .and. .not.fdm_use_hjm .and. ilevel<levelmin+fdm_fluid_levels)
+           if(is_fluid_lv)then
               rho=max(psi_re(icell),0.0d0)
            else
               rho=psi_re(icell)**2+psi_im(icell)**2
@@ -161,8 +181,11 @@ subroutine output_fdm_outer_wave_provenance(output_char)
                  have_stencil=.false.
                  exit
               end if
-              if(fdm_use_hjm .and. ilevel<fdm_first_wave_level)then
+              if(is_fluid_lv)then
                  grad_s=(psi_im(icp)-psi_im(icm))*inv2dx
+                 if(fdm_kinetic==2 .and. .not.fdm_use_hjm)then
+                    grad_s=grad_s+twopi_fdm*hbar_code*dble(fdm_turns(idim))/boxlen
+                 end if
                  current_cell(idim)=rho*grad_s
               else
                  dre=(psi_re(icp)-psi_re(icm))*inv2dx
@@ -245,6 +268,16 @@ subroutine output_fdm_outer_wave_provenance(output_char)
   write(ilun,'(A,ES24.16)') 'hbar_code = ',hbar_code
   write(ilun,'(A,L1)') 'fdm_use_hjm = ',fdm_use_hjm
   write(ilun,'(A,I0)') 'fdm_first_wave_level = ',fdm_first_wave_level
+  write(ilun,'(A,I0)') 'fdm_kinetic = ',fdm_kinetic
+  write(ilun,'(A,I0)') 'fdm_fluid_levels = ',fdm_fluid_levels
+  write(ilun,'(A,3(1X,I0))') 'fdm_turns = ',fdm_turns
+  write(ilun,'(A,ES24.16)') 'fdm_hole_cells = ',fdm_hole_cells
+  write(ilun,'(A,ES24.16)') 'fdm_bohr_cells = ',fdm_bohr_cells
+  write(ilun,'(A,L1)') 'fdm_composite_gravity = ',fdm_composite_gravity
+  write(ilun,'(A,I0)') 'fdm_nrefine_dB = ',fdm_nrefine_dB
+  write(ilun,'(A,ES24.16)') 'fdm_refine_stay = ',fdm_refine_stay
+  write(ilun,'(A,ES24.16)') 'fdm_remesh_loss = ',fdm_remesh_loss
+  write(ilun,'(A,ES24.16)') 'fdm_fast_share = ',fdm_fast_share
   write(ilun,'(A,L1)') 'fdm_dual_soliton_ic = ',fdm_dual_soliton_ic
   write(ilun,'(A,ES24.16)') 'fdm_dual_soliton_profile_c = ', &
        & fdm_dual_soliton_profile_c
@@ -361,6 +394,8 @@ subroutine restore_psi
   !--------------------------------------------------------------
   use amr_commons
   use poisson_commons, only: psi_re, psi_im
+  use fdm_commons, only: fdm_psi_ready
+  use fdm_fine_wave, only: fdm_fine_read_state
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -371,7 +406,8 @@ subroutine restore_psi
   integer,dimension(:),allocatable::ind_grid
   real(dp),dimension(:),allocatable::xx
   character(LEN=80)::fileloc
-  character(LEN=5)::nchar,ncharcpu
+  character(LEN=160)::statefile
+  character(LEN=5)::nchar,ncharcpu,nchar_state
   integer,parameter::tag=1132
   integer::dummy_io,info2
 
@@ -381,6 +417,7 @@ subroutine restore_psi
 
   ilun=ncpu+myid+10
   call title(nrestart,nchar)
+  nchar_state=nchar
   if(IOGROUPSIZEREP>0)then
      call title(((myid-1)/IOGROUPSIZEREP)+1,ncharcpu)
      fileloc='output_'//TRIM(nchar)//'/group_'//TRIM(ncharcpu)//'/fdm_'//TRIM(nchar)//'.out'
@@ -465,6 +502,11 @@ subroutine restore_psi
   call MPI_BARRIER(MPI_COMM_WORLD,info)
 #endif
   if(verbose)write(*,*)'FDM (psi) backup files read completed'
+  if(fdm_kinetic==2 .and. .not.fdm_use_hjm)then
+     statefile='output_'//TRIM(nchar_state)//'/fdm_fine_state_'//TRIM(nchar_state)//'.dat'
+     call fdm_fine_read_state(trim(statefile))
+  end if
+  fdm_psi_ready = .true.
 
 end subroutine restore_psi
 !#########################################################################
@@ -473,6 +515,8 @@ end subroutine restore_psi
 subroutine restore_psi_binary_varcpu
   use amr_commons
   use poisson_commons, only: psi_re, psi_im
+  use fdm_commons, only: fdm_psi_ready
+  use fdm_fine_wave, only: fdm_fine_read_state
   use ksection
   use morton_keys
   use morton_hash
@@ -692,12 +736,18 @@ subroutine restore_psi_binary_varcpu
           ' PSI_DIAG: sum|psi|2_read=', psi2_read_g, ' sum|psi|2_recv=', psi2_recv_g
   end if
   if(myid==1) write(*,*) 'Binary varcpu FDM psi restore done.'
+  if(fdm_kinetic==2 .and. .not.fdm_use_hjm)then
+     call fdm_fine_read_state('output_'//TRIM(nchar)//'/fdm_fine_state_'//TRIM(nchar)//'.dat')
+  end if
+  fdm_psi_ready = .true.
 
 end subroutine restore_psi_binary_varcpu
 
 subroutine restore_psi_postlb
   use amr_commons
   use poisson_commons, only: psi_re, psi_im
+  use fdm_commons, only: fdm_psi_ready
+  use fdm_fine_wave, only: fdm_fine_read_state
   use ksection
   use morton_keys
   use morton_hash
@@ -1125,6 +1175,9 @@ subroutine restore_psi_postlb
   if(myid==1) then
      write(*,*) 'Post-LB FDM psi restore done.'
      call flush(6)
+  end if
+  if(fdm_kinetic==2 .and. .not.fdm_use_hjm)then
+     call fdm_fine_read_state('output_'//TRIM(nchar)//'/fdm_fine_state_'//TRIM(nchar)//'.dat')
   end if
 
 contains

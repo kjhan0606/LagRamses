@@ -2135,6 +2135,8 @@ subroutine fdm_init_psi()
   use amr_commons
   use poisson_commons
   use fdm_commons
+  use fdm_fine_wave, only: fdm_fine_store_base_amp_theta_cell, &
+       fdm_zoom_load_grafic, fdm_zoom_apply_state
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -2151,7 +2153,7 @@ subroutine fdm_init_psi()
   real(dp),allocatable::rho_3d(:),theta_3d(:)
   real(kind=4),allocatable::init_plane(:,:)
   character(LEN=256)::filename
-  logical::ok
+  logical::ok, has_zoom_pos
   integer,parameter::tag=2207
 
   if(.not.use_fdm) return
@@ -2162,6 +2164,36 @@ subroutine fdm_init_psi()
   if(fdm_dual_soliton_ic)then
      call fdm_init_dual_soliton_psi()
      return
+  end if
+
+  ! Multi-level (or displacement-based single-level) Grafic2 zoom IC validation & initialization
+  has_zoom_pos = .false.
+  if(filetype=='grafic' .and. fdm_kinetic==2 .and. .not.fdm_use_hjm .and. initfile(levelmin)/=' ')then
+     inquire(file=trim(initfile(levelmin))//'/ic_poscx', exist=has_zoom_pos)
+  end if
+  if(nlevelmax_part > levelmin .or. has_zoom_pos)then
+     if(fdm_kinetic /= 2 .or. fdm_use_hjm)then
+        if(myid==1) write(*,'(A)') 'ERROR: multi-level Grafic2 zoom requires fdm_kinetic=2 (and fdm_use_hjm=.false.)'
+        call clean_stop
+     end if
+     if(nlevelmax < nlevelmax_part)then
+        if(myid==1) write(*,'(A,I0,A,I0)') 'ERROR: multi-level Grafic2 zoom requires levelmax >= ', &
+             nlevelmax_part, ' (got ', nlevelmax, ')'
+        call clean_stop
+     end if
+     dm_share = 1.0d0
+     if(hydro .and. omega_m > 0.0d0) dm_share = 1.0d0 - omega_b/omega_m
+     call fdm_zoom_load_grafic()
+     call fdm_zoom_apply_state(dm_share)
+     fdm_psi_ready = .true.
+     return
+  end if
+
+  fdm_turns = 0
+  if(hydro .and. omega_m > 0.0d0)then
+     fdm_norm_init = 1.0d0 - omega_b/omega_m
+  else
+     fdm_norm_init = 1.0d0
   end if
 
 #if defined(USE_FFTW) && !defined(WITHOUTMPI)
@@ -2257,50 +2289,73 @@ subroutine fdm_init_psi()
   ! Scatter rho,theta onto AMR leaf cells -> psi = sqrt(rho) e^{i theta}
   !-------------------------------------------------------------
   mass_loc = 0.0d0
-  do ilevel=levelmin,nlevelmax
-     dx = 0.5d0**ilevel
-     do ind=1,twotondim
-        iz=(ind-1)/4
-        iy=(ind-1-4*iz)/2
-        ix=(ind-1-2*iy-4*iz)
-        if(ndim>0)xc(ind,1)=(dble(ix)-0.5d0)*dx
-        if(ndim>1)xc(ind,2)=(dble(iy)-0.5d0)*dx
-        if(ndim>2)xc(ind,3)=(dble(iz)-0.5d0)*dx
-     end do
-     do ind=1,twotondim
-        igrid = headl(myid, ilevel)
-        do while(igrid > 0)
-           icell = ICELL_OF(igrid,ind)
-           if(son(icell) == 0)then
-              ! Map cell centre onto the levelmin grafic grid
-              p1 = xg(igrid,1)+xc(ind,1)-skip_loc(1)
-              p2 = xg(igrid,2)+xc(ind,2)-skip_loc(2)
-              p3 = xg(igrid,3)+xc(ind,3)-skip_loc(3)
-              xx1=(p1*(dxini(levelmin)/dxL)-xoff1(levelmin))/dxini(levelmin)
-              xx2=(p2*(dxini(levelmin)/dxL)-xoff2(levelmin))/dxini(levelmin)
-              xx3=(p3*(dxini(levelmin)/dxL)-xoff3(levelmin))/dxini(levelmin)
-              i1=max(1,min(ng1,int(xx1)+1))
-              i2=max(1,min(ng2,int(xx2)+1))
-              i3=max(1,min(ng3,int(xx3)+1))
-              idx = int(i1,i8b)+int(i2-1,i8b)*int(ng1,i8b) &
-                   +int(i3-1,i8b)*int(ng1,i8b)*int(ng2,i8b)
-              rho_cell = dm_share*max(rho_3d(idx),0.0d0)
-              theta_cell = theta_3d(idx)
-              if(fdm_use_hjm .and. ilevel < fdm_first_wave_level)then
-                 ! Fluid level: store (rho, S) with S unwrapped
-                 psi_re(icell) = rho_cell
-                 psi_im(icell) = hbar_code*theta_cell
-              else
-                 amp = sqrt(rho_cell)
-                 psi_re(icell) = amp*cos(theta_cell)
-                 psi_im(icell) = amp*sin(theta_cell)
-              end if
-              mass_loc = mass_loc + rho_cell * dx**3
-           end if
-           igrid = next(igrid)
-        end do
-     end do
-  end do
+  block
+    real(dp), allocatable :: base_amp_tmp(:), base_th_tmp(:)
+    logical :: store_base
+    store_base = (fdm_kinetic == 2 .and. .not. fdm_use_hjm .and. levelmin < nlevelmax)
+    if (store_base) then
+       allocate(base_amp_tmp(1:ncoarse + twotondim*ngridmax))
+       allocate(base_th_tmp (1:ncoarse + twotondim*ngridmax))
+       base_amp_tmp = 0.0d0; base_th_tmp = 0.0d0
+    end if
+    do ilevel=levelmin,nlevelmax
+       dx = 0.5d0**ilevel
+       do ind=1,twotondim
+          iz=(ind-1)/4
+          iy=(ind-1-4*iz)/2
+          ix=(ind-1-2*iy-4*iz)
+          if(ndim>0)xc(ind,1)=(dble(ix)-0.5d0)*dx
+          if(ndim>1)xc(ind,2)=(dble(iy)-0.5d0)*dx
+          if(ndim>2)xc(ind,3)=(dble(iz)-0.5d0)*dx
+       end do
+       do ind=1,twotondim
+          igrid = headl(myid, ilevel)
+          do while(igrid > 0)
+             icell = ICELL_OF(igrid,ind)
+             if(son(icell) == 0)then
+                ! Map cell centre onto the levelmin grafic grid
+                p1 = xg(igrid,1)+xc(ind,1)-skip_loc(1)
+                p2 = xg(igrid,2)+xc(ind,2)-skip_loc(2)
+                p3 = xg(igrid,3)+xc(ind,3)-skip_loc(3)
+                xx1=(p1*(dxini(levelmin)/dxL)-xoff1(levelmin))/dxini(levelmin)
+                xx2=(p2*(dxini(levelmin)/dxL)-xoff2(levelmin))/dxini(levelmin)
+                xx3=(p3*(dxini(levelmin)/dxL)-xoff3(levelmin))/dxini(levelmin)
+                i1=max(1,min(ng1,int(xx1)+1))
+                i2=max(1,min(ng2,int(xx2)+1))
+                i3=max(1,min(ng3,int(xx3)+1))
+                idx = int(i1,i8b)+int(i2-1,i8b)*int(ng1,i8b) &
+                     +int(i3-1,i8b)*int(ng1,i8b)*int(ng2,i8b)
+                rho_cell = dm_share*max(rho_3d(idx),0.0d0)
+                theta_cell = theta_3d(idx)
+                if((fdm_use_hjm .and. ilevel < fdm_first_wave_level) .or. &
+                     & (fdm_kinetic == 2 .and. .not. fdm_use_hjm .and. ilevel < levelmin + fdm_fluid_levels))then
+                   ! Fluid level: store (rho, S) with S unwrapped
+                   psi_re(icell) = rho_cell
+                   psi_im(icell) = hbar_code*theta_cell
+                   if(store_base .and. ilevel == levelmin) then
+                      base_amp_tmp(icell) = sqrt(rho_cell)
+                      base_th_tmp(icell) = theta_cell
+                   end if
+                else
+                   amp = sqrt(rho_cell)
+                   psi_re(icell) = amp*cos(theta_cell)
+                   psi_im(icell) = amp*sin(theta_cell)
+                   if(store_base .and. ilevel == levelmin) then
+                      base_amp_tmp(icell) = amp
+                      base_th_tmp(icell) = theta_cell
+                   end if
+                end if
+                mass_loc = mass_loc + rho_cell * dx**3
+             end if
+             igrid = next(igrid)
+          end do
+       end do
+    end do
+    if (store_base) then
+       call fdm_fine_store_base_amp_theta_cell(base_amp_tmp, base_th_tmp)
+       deallocate(base_amp_tmp, base_th_tmp)
+    end if
+  end block
 
   deallocate(rho_3d,theta_3d)
 
@@ -2318,6 +2373,7 @@ subroutine fdm_init_psi()
   end do
 
   if(myid==1) write(*,'(A,ES12.5)') ' FDM: initial |psi|^2 total mass = ', mass_glob
+  fdm_psi_ready = .true.
 
 end subroutine fdm_init_psi
 !################################################################
@@ -2436,6 +2492,7 @@ subroutine fdm_init_dual_soliton_psi()
      write(*,'(A,ES12.5)') ' FDM: dual-soliton initial |psi|^2 mass = ',mass_glob
      write(*,'(A)') ' FDM: dual-soliton seed requires relaxation/conservation validation'
   end if
+  fdm_psi_ready = .true.
 end subroutine fdm_init_dual_soliton_psi
 #if defined(USE_FFTW) && !defined(WITHOUTMPI)
 !################################################################
@@ -2455,6 +2512,7 @@ subroutine fdm_init_psi_distributed()
   use amr_commons
   use poisson_commons
   use fdm_commons
+  use fdm_fine_wave, only: fdm_fine_store_base_amp_theta_cell
   use iso_c_binding
 #include "amr_index.h"
   implicit none
@@ -2581,6 +2639,13 @@ subroutine fdm_init_psi_distributed()
      do lidx=0,locsize-1
         psislab_re(lidx) = dm_share*max(rho_slab(lidx),0.0d0)
         psislab_im(lidx) = hbar_code*theta_slab(lidx)
+     end do
+  else if(fdm_kinetic == 2 .and. (levelmin < nlevelmax .or. fdm_fluid_levels > 0))then
+     ! Ship (sqrt(rho), unwrapped theta) for fluid levels and branch-cut-free bootstrap prolongation
+     do lidx=0,locsize-1
+        rho_c = dm_share*max(rho_slab(lidx),0.0d0)
+        psislab_re(lidx) = sqrt(rho_c)
+        psislab_im(lidx) = theta_slab(lidx)
      end do
   else
      do lidx=0,locsize-1
@@ -2743,6 +2808,38 @@ subroutine fdm_init_psi_distributed()
         end if
         mass_loc = mass_loc + rho_c*celldx(s)
      end do
+  else if(fdm_kinetic == 2 .and. (levelmin < nlevelmax .or. fdm_fluid_levels > 0))then
+     block
+       real(dp), allocatable :: base_amp_tmp(:), base_th_tmp(:)
+       logical :: store_b
+       store_b = (levelmin < nlevelmax)
+       if(store_b) then
+          allocate(base_amp_tmp(1:ncoarse + twotondim*ngridmax))
+          allocate(base_th_tmp (1:ncoarse + twotondim*ngridmax))
+          base_amp_tmp = 0.0d0; base_th_tmp = 0.0d0
+       end if
+       do s=1,n_leaf
+          icell = cellmap(s)
+          amp = recvreply(2*(s-1))
+          re  = recvreply(2*(s-1)+1)
+          if(leaflvl(s) < levelmin + fdm_fluid_levels) then
+             psi_re(icell) = amp*amp
+             psi_im(icell) = hbar_code*re
+          else
+             psi_re(icell) = amp*cos(re)
+             psi_im(icell) = amp*sin(re)
+          end if
+          if(store_b .and. leaflvl(s) == levelmin) then
+             base_amp_tmp(icell) = amp
+             base_th_tmp(icell) = re
+          end if
+          mass_loc = mass_loc + amp*amp*celldx(s)
+       end do
+       if(store_b) then
+          call fdm_fine_store_base_amp_theta_cell(base_amp_tmp, base_th_tmp)
+          deallocate(base_amp_tmp, base_th_tmp)
+       end if
+     end block
   else
      do s=1,n_leaf
         icell = cellmap(s)
@@ -2770,6 +2867,7 @@ subroutine fdm_init_psi_distributed()
   deallocate(scount,rcount,sdispls,rdispls,pos)
   deallocate(scount2,rcount2,sdispls2,rdispls2)
   deallocate(send_gidx,recv_gidx,cellmap,leaflvl,celldx,reply,recvreply)
+  fdm_psi_ready = .true.
 
 contains
   integer function slab_owner(i3,s0,l0,np)
@@ -3075,6 +3173,7 @@ subroutine fdm_prolong_grids(ilevel,ind_grid_new,ngrid_new)
 
   if(.not.use_fdm) return
   if(ilevel <= levelmin) return
+  if(fdm_kinetic == 2 .and. .not. fdm_use_hjm) return
 
   ! use_rhoS: the PARENT level (ilevel-1) is a fluid level holding (rho,S)
   use_rhoS = (fdm_use_hjm .and. ilevel-1 < fdm_first_wave_level)
@@ -3364,6 +3463,7 @@ subroutine fdm_restrict(ilevel)
 
   if(.not.use_fdm) return
   if(ilevel < levelmin) return
+  if(fdm_kinetic == 2 .and. .not. fdm_use_hjm) return
 
   parent_fluid = (fdm_use_hjm .and. ilevel   < fdm_first_wave_level)
   child_fluid  = (fdm_use_hjm .and. ilevel+1 < fdm_first_wave_level)
@@ -3436,6 +3536,7 @@ subroutine fdm_refine_flag(ilevel)
   use amr_commons
   use poisson_commons
   use fdm_commons
+  use fdm_fine_wave, only: fdm_fine_flag_level
 #include "amr_index.h"
   implicit none
   integer,intent(in)::ilevel
@@ -3447,6 +3548,11 @@ subroutine fdm_refine_flag(ilevel)
 
   if(.not.use_fdm) return
   if(hbar_code <= 0.0d0) return
+  if(fdm_kinetic == 2 .and. .not. fdm_use_hjm) then
+     if(.not. fdm_psi_ready) return
+     call fdm_fine_flag_level(ilevel)
+     return
+  end if
   ! Without HJM: only flag at levelmin (prolongated levels have parent
   ! gradients causing runaway cascade).
   ! With HJM: flag at wave levels (>= fdm_first_wave_level) where psi
@@ -3506,6 +3612,7 @@ subroutine fdm_diagnostics()
   use amr_commons
   use poisson_commons
   use fdm_commons
+  use fdm_fine_wave, only: fdm_fine_diagnostics
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -3516,6 +3623,10 @@ subroutine fdm_diagnostics()
   real(dp)::psi2,vol
 
   if(.not.use_fdm) return
+  if(fdm_kinetic == 2 .and. .not. fdm_use_hjm) then
+     call fdm_fine_diagnostics()
+     return
+  end if
 
   mass_loc = 0.0d0
   rho_max_loc = 0.0d0
@@ -3614,3 +3725,89 @@ subroutine fdm_mass_check(label,refine_level)
   end if
 
 end subroutine fdm_mass_check
+!################################################################
+! Bootstrap adaptive AMR hierarchy for fdm_kinetic=2 at nrestart=0.
+! Iteratively flags 4^3 octants with 27-neighbor closure, refines,
+! and re-evaluates analytic dual solitons (or 4th-degree smooth
+! (amp, theta) prolongation for Grafic ICs) until the mesh converges.
+!################################################################
+subroutine fdm_init_amr_bootstrap()
+  use amr_commons
+  use fdm_commons, only: fdm_remesh_loss
+  use fdm_fine_wave, only: fdm_fine_init_from_ramses, fdm_fine_mass, &
+       fdm_fine_apply_base_amp_theta, fdm_fine_clear_base_amp_theta, &
+       fdm_fine_audit_operator, fdm_fine_clear_pending_flags, &
+       fdm_fine_sync_to_ramses, fdm_zoom_is_active, fdm_zoom_apply_state, &
+       fdm_zoom_check_speed, fdm_zoom_free_ic
+  implicit none
+#ifndef WITHOUTMPI
+  include 'mpif.h'
+#endif
+  integer::iter,max_iter,lv,changed_loc,changed_glob,info
+  real(dp)::target_mass,dm_share
+
+  if(.not.use_fdm .or. fdm_kinetic /= 2 .or. fdm_use_hjm) return
+  dm_share = 1.0d0
+  if(hydro .and. omega_m > 0.0d0) dm_share = 1.0d0 - omega_b/omega_m
+  call fdm_fine_init_from_ramses()
+  target_mass = fdm_fine_mass()
+
+  if(levelmin < nlevelmax .and. .not. static) then
+     if(fdm_zoom_is_active()) then
+        max_iter = max(3 * (nlevelmax - levelmin), 1)
+     else
+        max_iter = 2 * (nlevelmax - levelmin)
+     end if
+     do iter = 1, max_iter
+        call fdm_fine_clear_pending_flags()
+        do lv = nlevelmax - 1, levelmin, -1
+           if(numbtot(1, lv) == 0) cycle
+           call flag_fine(lv, 2)
+        end do
+        changed_loc = 0
+        do lv = levelmin, nlevelmax
+           if(lv > levelmin) then
+              call build_comm(lv)
+              call make_virtual_fine_int(cpu_map(1), lv)
+           end if
+           if(lv < nlevelmax) then
+              if(numbtot(1, lv) > 0) then
+                 call refine_fine(lv)
+                 if(ncreate > 0 .or. nkill > 0) changed_loc = 1
+              end if
+           end if
+        end do
+#ifndef WITHOUTMPI
+        call MPI_ALLREDUCE(changed_loc, changed_glob, 1, MPI_INTEGER, &
+             MPI_MAX, MPI_COMM_WORLD, info)
+#else
+        changed_glob = changed_loc
+#endif
+        call morton_hash_rebuild()
+        if(fdm_dual_soliton_ic) then
+           call fdm_init_dual_soliton_psi()
+           call fdm_fine_init_from_ramses()
+           call fdm_fine_sync_to_ramses(.true.)
+        else if(fdm_zoom_is_active()) then
+           call fdm_zoom_apply_state(dm_share)
+        else
+           call fdm_fine_apply_base_amp_theta(target_mass)
+        end if
+        if(changed_glob == 0) exit
+     end do
+     call fdm_fine_clear_pending_flags()
+     call fdm_fine_clear_base_amp_theta()
+     if(fdm_zoom_is_active()) then
+        call fdm_zoom_check_speed()
+        call fdm_zoom_free_ic()
+     end if
+     fdm_remesh_loss = 0.0d0
+  else if(fdm_zoom_is_active()) then
+     call fdm_zoom_check_speed()
+     call fdm_zoom_free_ic()
+     fdm_remesh_loss = 0.0d0
+  end if
+#ifdef FDMDEBUG
+  call fdm_fine_audit_operator()
+#endif
+end subroutine fdm_init_amr_bootstrap

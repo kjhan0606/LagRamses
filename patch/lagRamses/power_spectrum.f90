@@ -151,8 +151,9 @@ subroutine compute_power_spectrum(ilevel, filedir, nchar)
            iz = modulo(iz, fft_Nz)
            idx_3d = int(ix, i8b) * int(fft_Ny, i8b) * int(fft_Nz, i8b) &
                   + int(iy, i8b) * int(fft_Nz, i8b) + int(iz, i8b)
-           if(fdm_use_hjm .and. ilevel < fdm_first_wave_level)then
-              rhs_local(idx_3d) = rhs_local(idx_3d) + psi_re(icell)
+           if((fdm_use_hjm .and. ilevel < fdm_first_wave_level) .or. &
+                & (fdm_kinetic==2 .and. .not.fdm_use_hjm .and. ilevel < levelmin + fdm_fluid_levels))then
+              rhs_local(idx_3d) = rhs_local(idx_3d) + max(psi_re(icell),0.0d0)
            else
               rhs_local(idx_3d) = rhs_local(idx_3d) &
                    + psi_re(icell)**2 + psi_im(icell)**2

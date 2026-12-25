@@ -429,7 +429,7 @@ MODOBJ	= amr_parameters.jaehyun.o snrt_group_profile.o amr_commons.kjhan.o timin
 	 clfind_commons.o gadgetreadfile.o write_makefile.o write_gitinfo.o \
 	 cosmic_ray_physics.o dust_mass_physics.o dust_phase_state.o dust_drag.o dust_multifluid.o \
          dust_composition_material.o dust_composition_optics.o dust_element_cooling.o \
-         dust_iron_material.o dust_iron_optics.o dust_iron_compare.o dust_iron_photons.o $(EUNHA_MODOBJ) $(HDF5_MODOBJ) $(CUDA_MODOBJ) $(SNRT_MODOBJ) snrt_agn_efficiency.o agn_feedback_deposition.o dark_cooling_mod.o fdm_commons.o pbh_commons.o \
+         dust_iron_material.o dust_iron_optics.o dust_iron_compare.o dust_iron_photons.o $(EUNHA_MODOBJ) $(HDF5_MODOBJ) $(CUDA_MODOBJ) $(SNRT_MODOBJ) snrt_agn_efficiency.o agn_feedback_deposition.o dark_cooling_mod.o fdm_commons.o fdm_fine_wave.o pbh_commons.o \
 	 $(STELLAR_ENRICHMENT_MODOBJ) $(GRACKLE_MODOBJ)
 ifeq ($(SOLVER),mhd)
   MODOBJ += mhd_dispatch.o
@@ -759,8 +759,8 @@ snrt_dust_contract.o: ../patch/lagRamses/snrt_dust_contract.f90
 snrt_dust_live.o: dust_mass_physics.o dust_composition_optics.o snrt_state.o snrt_dust_contract.o snrt_dust_ir.o snrt_amr_topology.o mpi_mod.o snrt_runtime_backend.o
 snrt_regrid.o: snrt_state.o snrt_dust_live.o snrt_amr_topology.o hydro_commons.o mpi_mod.o
 ifeq ($(SNRT),1)
-load_balance.kjhan.o: snrt_regrid.o snrt_agn_efficiency.o
-refine_utils.o: snrt_regrid.o
+load_balance.kjhan.o: snrt_regrid.o snrt_agn_efficiency.o fdm_commons.o
+refine_utils.o: snrt_regrid.o fdm_commons.o
 amr_step.jaehyun.o: snrt_regrid.o
 endif
 snrt_agn_efficiency.o: amr_parameters.jaehyun.o
@@ -931,7 +931,13 @@ check_grafic_zoom_reader: test_grafic_zoom_reader
 	python3 ../tests/check_grafic_zoom_reader.py ./test_grafic_zoom_reader
 	python3 ../tests/check_grafic_zoom_particles.py ./test_grafic_zoom_reader
 
+test_fdm_fine_wave_exact.o: ../tests/test_fdm_fine_wave_exact.f90 fdm_fine_wave.o
+	$(F90) $(FFLAGS) -c $< -o $@
+test_fdm_fine_wave_exact: $(MODOBJ) $(AMRLIB) $(CUDA_OBJS) test_fdm_fine_wave_exact.o
+	$(F90) $^ -o $@ $(LIBS)
+
 init_part.o backup_hdf5.o restore_hdf5.o: stellar_ramses_runtime.o
+restore_hdf5.o: fdm_commons.o
 read_hydro_params.o: stellar_enrichment_config.o
 output_amr.kjhan.o: stellar_enrichment_config.o stellar_ramses_runtime.o
 ramses.o: stellar_enrichment_config.o stellar_ramses_runtime.o
@@ -947,7 +953,13 @@ dark_energy_commons.o: scalar_de_commons.o
 init_time.o: scalar_de_commons.o
 multigrid_fine_commons.o: scalar_de_commons.o dark_energy_commons.o
 synchro_fine.kjhan.o: scalar_de_commons.o
-output_fdm.o: amr_commons.kjhan.o poisson_commons.o ksection.o morton_keys.o morton_hash.o fdm_commons.o
+fdm_fine_wave.o: amr_parameters.jaehyun.o amr_commons.kjhan.o poisson_commons.o fdm_commons.o
+fdm_step.o: amr_commons.kjhan.o poisson_commons.o fdm_commons.o fdm_fine_wave.o
+flag_utils.kjhan.o: amr_commons.kjhan.o fdm_commons.o fdm_fine_wave.o
+adaptive_loop.jaehyun.o: amr_commons.kjhan.o fdm_commons.o fdm_fine_wave.o
+amr_step.jaehyun.o: amr_commons.kjhan.o fdm_commons.o fdm_fine_wave.o
+newdt_fine.kjhan.o: amr_commons.kjhan.o fdm_commons.o fdm_fine_wave.o
+output_fdm.o: amr_commons.kjhan.o poisson_commons.o ksection.o morton_keys.o morton_hash.o fdm_commons.o fdm_fine_wave.o
 output_amr.kjhan.o: amr_parameters.jaehyun.o amr_commons.kjhan.o
 dynamic_exchange.o: amr_parameters.jaehyun.o amr_commons.kjhan.o mpi_large.o
 init_part.o: dynamic_exchange.o

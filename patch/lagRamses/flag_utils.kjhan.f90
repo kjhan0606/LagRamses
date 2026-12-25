@@ -56,6 +56,7 @@ end subroutine flag_coarse
 !################################################################
 subroutine flag_fine(ilevel,icount)
   use amr_commons
+  use fdm_fine_wave, only: fdm_fine_close_level_flags
   implicit none
   integer::ilevel,icount
   !--------------------------------------------------------
@@ -93,6 +94,11 @@ subroutine flag_fine(ilevel,icount)
      call smooth_fine(ilevel)
   end do
   if(verbose)write(*,*) ' +==> end step 4',nflag
+
+  ! CosmoLag-style 4^3-octant alignment and 27-neighbor proper-nesting closure.
+  if(use_fdm .and. fdm_kinetic == 2 .and. .not. fdm_use_hjm .and. ilevel >= levelmin) then
+     call fdm_fine_close_level_flags(ilevel)
+  end if
 
   ! Cleanup neighbor cache
   call cleanup_nbor_active()

@@ -7,6 +7,7 @@ subroutine adaptive_loop
   use dust_mass_physics, only: dust_chimes_enabled
   use ksection, only: ksection_trim_done
   use morton_hash, only: morton_hash_epoch
+  use fdm_fine_wave, only: fdm_fine_init_from_ramses
 #ifdef RT
   use rt_hydro_commons
 #endif
@@ -113,6 +114,15 @@ subroutine adaptive_loop
 
   ! Rebuild Morton hash tables after full AMR grid is available
   if(nrestart==0) call morton_hash_build_and_verify()
+
+  ! CosmoLag-style composite wave solver: bootstrap AMR hierarchy or bind restart state
+  if(use_fdm .and. fdm_kinetic==2 .and. .not.fdm_use_hjm) then
+     if(nrestart==0) then
+        call fdm_init_amr_bootstrap()
+     else
+        call fdm_fine_init_from_ramses()
+     end if
+  end if
 
 #ifndef WITHOUTMPI
   muspt=0.

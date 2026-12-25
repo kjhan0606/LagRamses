@@ -25,6 +25,7 @@ end subroutine refine
 subroutine refine_coarse
   use amr_commons
   use pm_commons, only: ensure_grid_capacity_collective
+  use fdm_commons, only: fdm_fine_topology_ver
   implicit none
 #ifndef WITHOUTMPI
   include 'mpif.h'
@@ -155,6 +156,7 @@ subroutine refine_coarse
   used_mem_tot=used_mem
 #endif
   numbtot(4,1)=numbtot(1,1)/ncpu
+  fdm_fine_topology_ver = fdm_fine_topology_ver + 1_8
 
 112 format('   ==> Make ',i6,' sub-grids')
 113 format('   ==> Kill ',i6,' sub-grids')
@@ -362,6 +364,7 @@ end subroutine make_grid_coarse
 subroutine refine_fine(ilevel)
   use amr_commons
   use pm_commons, only: ensure_grid_capacity_collective
+  use fdm_commons, only: fdm_fine_topology_ver
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -659,6 +662,7 @@ subroutine refine_fine(ilevel)
   used_mem_tot=used_mem
 #endif
   numbtot(4,ilevel+1)=numbtot(1,ilevel+1)/ncpu
+  fdm_fine_topology_ver = fdm_fine_topology_ver + 1_8
 
 111 format('   Entering refine_fine for level ',I2, I4,I4)
 112 format('   ==> Make ',i6,' sub-grids')

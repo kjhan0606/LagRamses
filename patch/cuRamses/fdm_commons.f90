@@ -13,6 +13,19 @@ module fdm_commons
   logical::fdm_ghost2 = .false.
   logical::fdm_ghost2_rev = .false.
 
+  ! CosmoLag-style composite fine-wave runtime state (fdm_kinetic=2)
+  integer(kind=8)::fdm_fine_topology_ver = 0_8
+  real(dp)::fdm_pending_dt = 0.0d0
+  real(dp)::fdm_pending_dt_sink = 0.0d0
+  real(dp)::fdm_remesh_loss = 0.0d0
+  real(dp)::fdm_fast_share = 0.0d0
+  real(dp)::fdm_norm_init = 0.0d0
+  real(dp)::fdm_bohr_cells = 0.0d0
+  integer ::fdm_turns(3) = 0
+  integer ::fdm_last_cheb_terms = 0
+  logical ::fdm_remesh_in_progress = .false.
+  logical ::fdm_psi_ready = .false.
+
   ! Physical constants (CGS)
   real(dp),parameter::hbar_cgs = 1.0545718d-27   ! erg s
   real(dp),parameter::eV_to_erg = 1.602176634d-12 ! erg/eV

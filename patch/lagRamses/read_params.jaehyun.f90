@@ -159,6 +159,9 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & fdm_dual_soliton_center_box,fdm_dual_soliton_velocity,fdm_dual_soliton_phase, &
        & fdm_dual_soliton_profile_c, &
        & fdm_cost_mode,fdm_use_hjm,fdm_first_wave_level,fdm_hjm_C1,fdm_hjm_C2,fdm_refine_rho_min, &
+       & fdm_refine_stay,fdm_refine_cells,fdm_refine_rho, &
+       & fdm_fluid_levels,fdm_fluid_rho,fdm_fluid_bend,fdm_fluid_steps, &
+       & fdm_hole_cells,fdm_composite_gravity, &
        & fdm_nla,fdm_match_aout,fdm_hjm_qp,fdm_qp_c1max,fdm_cn_tol,fdm_refine_matched, &
        & fdm_ghost2,fdm_ghost2_rev
   namelist/pbh_params/pbh_table_file,pbh_fraction,pbh_boost, &
@@ -1019,11 +1022,65 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         if(myid==1) write(*,*) 'ERROR: FDM and SIDM are mutually exclusive'
         call clean_stop
      end if
+     if(fdm_refine_cells >= 0.0d0) fdm_nrefine_dB = max(1, nint(fdm_refine_cells))
+     if(fdm_refine_rho >= 0.0d0) fdm_refine_rho_min = fdm_refine_rho
+     if(fdm_kinetic < 0 .or. fdm_kinetic > 2) then
+        if(myid==1) write(*,'(A,I0)') 'ERROR: fdm_kinetic must be 0, 1, or 2; got ', fdm_kinetic
+        call clean_stop
+     end if
+     if(fdm_use_hjm .and. fdm_kinetic /= 1) then
+        fdm_kinetic = 1
+        if(myid==1) write(*,'(A)') '   HJM: forcing fdm_kinetic=1 (Crank-Nicolson) for wave levels'
+     end if
+     if(fdm_kinetic == 2 .and. .not. fdm_use_hjm) then
+        if(ndim /= 3) then
+           if(myid==1) write(*,'(A)') 'ERROR: fdm_kinetic=2 requires NDIM=3'
+           call clean_stop
+        end if
+        if(levelmax >= 3 .and. levelmin < 3) then
+           if(myid==1) write(*,'(A)') 'ERROR: fdm_kinetic=2 requires levelmin >= 3 (at least 8 base cells per side)'
+           call clean_stop
+        end if
+        if(fdm_hole_cells < 0.0d0 .or. fdm_hole_cells > 64.0d0) then
+           if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_hole_cells must be in [0, 64]; got ', fdm_hole_cells
+           call clean_stop
+        end if
+        if(fdm_fluid_levels < 0 .or. fdm_fluid_levels > max(0, levelmax - levelmin)) then
+           if(myid==1) write(*,'(A,I0,A,I0)') 'ERROR: fdm_fluid_levels=', fdm_fluid_levels, &
+                & ' must lie in [0, levelmax-levelmin=', max(0, levelmax - levelmin), ']'
+           call clean_stop
+        end if
+        if(fdm_fluid_levels > 0) then
+           if(fdm_fluid_bend <= 0.0d0) then
+              if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_fluid_bend must be > 0; got ', fdm_fluid_bend
+              call clean_stop
+           end if
+           if(fdm_fluid_rho <= 0.0d0) then
+              if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_fluid_rho must be > 0; got ', fdm_fluid_rho
+              call clean_stop
+           end if
+           if(fdm_fluid_steps < 0.0d0) then
+              if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_fluid_steps must be >= 0; got ', fdm_fluid_steps
+              call clean_stop
+           end if
+           if(fdm_dual_soliton_ic) then
+              if(myid==1) write(*,'(A)') 'ERROR: fdm_fluid_levels > 0 cannot be used with fdm_dual_soliton_ic'
+              call clean_stop
+           end if
+        end if
+        if(fdm_split_order == 4 .and. (hydro .or. sink)) then
+           if(myid==1) write(*,'(A)') 'ERROR: fdm_split_order=4 cannot be used with hydro or sink particles'
+           call clean_stop
+        end if
+        nsubcycle(1:MAXLEVEL) = 1
+     end if
      if(myid==1) then
         write(*,'(A)')         ' Fuzzy Dark Matter (FDM) enabled:'
         write(*,'(A,ES10.3,A)') '   m_axion  =', m_axion, ' eV'
         write(*,'(A,F5.2)')    '   courant  =', fdm_courant
         write(*,'(A,I3)')      '   nrefine_dB=', fdm_nrefine_dB
+        write(*,'(A,F5.2)')    '   refine_stay=', fdm_refine_stay
+        write(*,'(A,ES10.3)')  '   rho_min(dB)=', fdm_refine_rho_min
         write(*,'(A,L1)')      '   hybrid   =', fdm_hybrid
         write(*,'(A,L1)')      '   outer wave provenance=', fdm_outer_ledger
         write(*,'(A,L1)')      '   dual soliton IC=', fdm_dual_soliton_ic
@@ -1033,8 +1090,21 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         end if
         write(*,'(A,I2,A)')    '   split_order=', fdm_split_order, &
              & merge(' (Strang DKD)   ', merge(' (Yoshida 4th)  ', ' (UNKNOWN->DKD) ', fdm_split_order==4), fdm_split_order==2)
-        write(*,'(A,I2,A)')    '   kinetic   =', fdm_kinetic, &
-             & merge(' (explicit subcyc)', ' (Crank-Nicolson) ', fdm_kinetic==0)
+        if(fdm_kinetic == 2) then
+           write(*,'(A)')      '   kinetic   = 2 (4th-order symmetric composite + Chebyshev)'
+           write(*,'(A)')      '   fdm_kinetic=2: global synchronized timestep (nsubcycle=1)'
+           write(*,'(A,I3)')   '   fluid_levels=', fdm_fluid_levels
+           if(fdm_fluid_levels > 0) then
+              write(*,'(A,ES10.3)') '     fluid_rho  =', fdm_fluid_rho
+              write(*,'(A,ES10.3)') '     fluid_bend =', fdm_fluid_bend
+              write(*,'(A,ES10.3)') '     fluid_steps=', fdm_fluid_steps
+           end if
+           write(*,'(A,F6.2)') '   hole_cells  =', fdm_hole_cells
+           write(*,'(A,L1)')   '   composite_gravity=', fdm_composite_gravity
+        else
+           write(*,'(A,I2,A)') '   kinetic   =', fdm_kinetic, &
+                & merge(' (explicit subcyc)', ' (Crank-Nicolson) ', fdm_kinetic==0)
+        end if
         write(*,'(A,I2)')      '   cost_mode (deprecated alias)=',fdm_cost_mode
         if(memory_balance) then
            write(*,'(A)')      '   effective LB=memory'
@@ -1048,10 +1118,6 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         write(*,'(A,L1)')      '   match aout=', fdm_match_aout
         write(*,'(A,ES10.3)')  '   CN tolerance=', fdm_cn_tol
         if(fdm_use_hjm) then
-           if(fdm_kinetic /= 1) then
-              fdm_kinetic = 1
-              write(*,'(A)')      '   HJM: forcing fdm_kinetic=1 (Crank-Nicolson) for wave levels'
-           end if
            write(*,'(A)')         '   HJM hybrid mode:'
            write(*,'(A,I3)')      '     first_wave_level=', fdm_first_wave_level
            write(*,'(A,ES10.3)')  '     C1 thresh  =', fdm_hjm_C1

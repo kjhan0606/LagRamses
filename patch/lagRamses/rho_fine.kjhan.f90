@@ -27,15 +27,17 @@ subroutine rho_fine(ilevel,icount)
   !   number density criterion (quasi Lagrangian mesh).
   !------------------------------------------------------------------
   integer::icpu,ind,i,info,nx_loc,ibound,idim,icell,mapdiag_status
+  integer::lv_fdm,ig_fdm,ip_fdm,icell_fdm,has_ns_loc,has_ns_all
   integer,save,dimension(1:MAXLEVEL)::void_map_report_step=-huge(1)
   integer(kind=8),dimension(1:3)::void_map_count,void_map_count_all
   integer(kind=8)::mapdiag_count,mapdiag_total
-  real(dp)::dx,d_scale,scale,dx_loc,scalar
+  real(dp)::dx,d_scale,scale,dx_loc,scalar,dx_fdm_vol,fdm_mass_loc,rho_fdm_val
   real(dp)::d0,m_refine_loc,dx_min,vol_min,mstar,msnk,nISM,nCOM
   real(dp)::mapdiag_phi_min,mapdiag_phi_max
   real(kind=8)::total,total_all,total2,total2_all,tms
   real(kind=8),dimension(2)::totals_in,totals_out
-  logical::multigrid=.false.
+  logical::multigrid=.false.,is_fdm_fluid_lv
+  logical,save::pure_composite_fdm=.false.
   logical,save::mapdiag_checked=.false.,mapdiag_enabled=.false.
   character(len=8)::mapdiag_env
   real(kind=8),dimension(1:ndim+1)::multipole_in,multipole_out
@@ -56,7 +58,36 @@ subroutine rho_fine(ilevel,icount)
   nx_loc=icoarse_max-icoarse_min+1
   scale=boxlen/dble(nx_loc)
   dx_loc=dx*scale
-  if(ilevel==levelmin)multipole=0d0
+  if(ilevel==levelmin)then
+     multipole=0d0
+     pure_composite_fdm=.false.
+     if(use_fdm .and. fdm_kinetic==2 .and. .not.fdm_use_hjm .and. fdm_composite_gravity .and. .not.hydro)then
+        has_ns_loc=0
+        if(pic .and. npart>0)then
+           do lv_fdm=levelmin,nlevelmax
+              do ig_fdm=1,active(lv_fdm)%ngrid
+                 ip_fdm=headp(active(lv_fdm)%igrid(ig_fdm))
+                 do while(ip_fdm/=0)
+                    if(ptypep(ip_fdm)/=PTYPE_SINK)then
+                       has_ns_loc=1
+                       exit
+                    end if
+                    ip_fdm=nextp(ip_fdm)
+                 end do
+                 if(has_ns_loc/=0)exit
+              end do
+              if(has_ns_loc/=0)exit
+           end do
+        end if
+        has_ns_all=has_ns_loc
+#ifndef WITHOUTMPI
+        if(pic)then
+           call MPI_ALLREDUCE(has_ns_loc,has_ns_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+        end if
+#endif
+        pure_composite_fdm=(has_ns_all==0)
+     end if
+  end if
 
   ! Compute FPR-adjusted effective m_refine for this level
   call compute_fpr_m_refine_eff(ilevel)
@@ -164,9 +195,14 @@ subroutine rho_fine(ilevel,icount)
      call rho_from_current_level(ilevel)
   end if
   ! FDM density contribution: wave levels rho = |psi|^2;
-  ! HJM fluid levels store (rho, S) so psi_re IS the density.
-  if(use_fdm)then
-     if(fdm_use_hjm .and. ilevel < fdm_first_wave_level)then
+  ! HJM and fdm_kinetic=2 fluid levels store (rho, S) so psi_re IS the density.
+  ! In pure-composite mode (no hydro, no non-sink particles), fdm_fine_wave solves
+  ! composite 4th-order -L Phi = src directly; skip FDM in RAMSES rho so RAMSES
+  ! Poisson carries only sink-sink gravity without double counting.
+  if(use_fdm .and. .not.pure_composite_fdm)then
+     is_fdm_fluid_lv=(fdm_use_hjm .and. ilevel < fdm_first_wave_level) .or. &
+          & (fdm_kinetic==2 .and. .not.fdm_use_hjm .and. ilevel < levelmin + fdm_fluid_levels)
+     if(is_fdm_fluid_lv)then
 !$omp parallel do collapse(2) private(icell) schedule(static)
         do ind=1,twotondim
            do i=1,active(ilevel)%ngrid
@@ -227,6 +263,28 @@ subroutine rho_fine(ilevel,icount)
   !--------------------------------------------------------------
   ! Compute multipole contribution from all cpus and set rho_tot
   !--------------------------------------------------------------
+  if(ilevel==levelmin .and. use_fdm .and. .not.pure_composite_fdm)then
+     fdm_mass_loc=0.0d0
+     do lv_fdm=levelmin,nlevelmax
+        if(active(lv_fdm)%ngrid<=0)cycle
+        dx_fdm_vol=((0.5d0**lv_fdm)*scale)**ndim
+        is_fdm_fluid_lv=(fdm_use_hjm .and. lv_fdm < fdm_first_wave_level) .or. &
+             & (fdm_kinetic==2 .and. .not.fdm_use_hjm .and. lv_fdm < levelmin + fdm_fluid_levels)
+        do ind=1,twotondim
+           do ig_fdm=1,active(lv_fdm)%ngrid
+              icell_fdm=ICELL_OF(active(lv_fdm)%igrid(ig_fdm),ind)
+              if(son(icell_fdm)/=0)cycle
+              if(is_fdm_fluid_lv)then
+                 rho_fdm_val=max(psi_re(icell_fdm),0.0d0)
+              else
+                 rho_fdm_val=psi_re(icell_fdm)**2+psi_im(icell_fdm)**2
+              end if
+              fdm_mass_loc=fdm_mass_loc+rho_fdm_val*dx_fdm_vol
+           end do
+        end do
+     end do
+     multipole(1)=multipole(1)+fdm_mass_loc
+  end if
 #ifndef WITHOUTMPI
   if(ilevel==levelmin)then
      multipole_in=multipole

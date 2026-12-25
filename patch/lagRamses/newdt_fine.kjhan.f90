@@ -4,6 +4,7 @@ subroutine newdt_fine(ilevel)
   use hydro_commons
   use poisson_commons, ONLY: gravity_type
   use fdm_commons, ONLY: hbar_code
+  use fdm_fine_wave, ONLY: fdm_fine_dt, fdm_fine_totals
 #ifdef RT
   use rt_parameters, ONLY: rt_advect, rt_nsubcycle
 #endif
@@ -40,6 +41,7 @@ subroutine newdt_fine(ilevel)
   real(dp)::dx_min,dx,scale,dt_fact,limiting_dt_fact
   real(dp)::dx_fdm,k2_nyq,k2_eff,k2_dB,dt_acc,dt_nyq,dt_adv
   real(dp)::dtheta_max,c1_max,eps_c1,dt_qp
+  real(dp)::fdm_m_tot,fdm_ekin_add,fdm_epot_tmp,fdm_rmax_tmp,fdm_fast_tmp
   logical::highest_level
   real(dp)::sidm_dt_before,sidm_dt_candidate
   integer::sidm_dt_invalid
@@ -128,7 +130,17 @@ subroutine newdt_fine(ilevel)
      dx_fdm  = 0.5d0**ilevel*boxlen/dble(icoarse_max-icoarse_min+1)
      k2_nyq  = 6.0d0/dx_fdm**2
 
-     if(fdm_use_hjm .and. ilevel < fdm_first_wave_level)then
+     if(fdm_kinetic == 2 .and. .not. fdm_use_hjm)then
+        ! CosmoLag-style composite 4th-order wave: global synchronized dt limit
+        ! evaluated once at the finest active level (propagated up since nsubcycle=1).
+        if(ilevel == nlevelmax .or. numbtot(1, min(ilevel + 1, nlevelmax)) == 0)then
+           dt_acc = fdm_fine_dt(ilevel)
+           dtnew(ilevel) = MIN(dtnew(ilevel), dt_acc)
+           call fdm_fine_totals(fdm_m_tot, fdm_ekin_add, fdm_epot_tmp, &
+                fdm_rmax_tmp, fdm_fast_tmp)
+           ekin_tot = ekin_tot + fdm_ekin_add
+        end if
+     else if(fdm_use_hjm .and. ilevel < fdm_first_wave_level)then
         ! HJM fluid level: advection CFL from Madelung velocity
         call fdm_vmax_level(ilevel, dtheta_max)
         dt_adv = huge(1.0d0)

@@ -10,6 +10,7 @@ recursive subroutine load_balance
   use rt_hydro_commons, ONLY: nrtvar, rtuold
 #endif
   use poisson_commons, ONLY: phi, f, scalar_gr, scalar_gr_old, psi_re, psi_im
+  use fdm_commons, only: fdm_fine_topology_ver
   use bisection
   use ksection
   use iso_c_binding, only: c_int, c_size_t
@@ -585,6 +586,7 @@ recursive subroutine load_balance
 #endif
 
   lb_chain_depth=lb_chain_depth-1
+  fdm_fine_topology_ver = fdm_fine_topology_ver + 1_8
 
 999 format(' Level ',I2,' has ',I10,' grids (',3(I8,','),')')
 

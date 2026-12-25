@@ -1621,6 +1621,7 @@ end subroutine restore_hydro_hdf5
 subroutine restore_poisson_hdf5()
   use amr_commons
   use poisson_commons
+  use fdm_commons, only: fdm_psi_ready
   use ramses_hdf5_io
   ! varcpu variables now in amr_commons
 #include "amr_index.h"
@@ -1913,6 +1914,7 @@ subroutine restore_poisson_hdf5()
   if(myid==1 .and. allocated(scalar_gr) .and. .not.scalar_restored_any) &
        & write(*,*)'Scalar field absent from legacy HDF5 checkpoint; solver will initialize it'
   if(myid==1) write(*,*) 'HDF5 poisson restore done.'
+  if(use_fdm) fdm_psi_ready = .true.
 
 end subroutine restore_poisson_hdf5
 

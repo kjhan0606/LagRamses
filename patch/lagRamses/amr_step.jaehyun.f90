@@ -9,6 +9,10 @@ recursive subroutine amr_step(ilevel,icount)
   use pm_commons
   use hydro_commons
   use poisson_commons
+  use fdm_commons, only: fdm_pending_dt
+  use fdm_fine_wave, only: fdm_fine_pre_remesh, fdm_fine_post_remesh, &
+       fdm_fine_init_from_ramses, fdm_fine_close_step, fdm_fine_open_step, &
+       fdm_fine_sync_and_close_output
   use pbh_commons, only: use_pbh, pbh_mark_level
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_enrichment_config, only: use_channel_resolved_feedback, ccsn_remnant_feedback
@@ -173,6 +177,10 @@ recursive subroutine amr_step(ilevel,icount)
                                call timer('refine','start')
   if(levelmin.lt.nlevelmax .and..not. static)then
      if(ilevel==levelmin.or.icount>1)then
+        if(use_fdm .and. fdm_kinetic==2 .and. .not.fdm_use_hjm .and. &
+             ilevel==levelmin .and. .not.varcpu_restart_done) then
+           call fdm_fine_pre_remesh()
+        end if
         do i=ilevel,nlevelmax
            if(i>levelmin)then
 
@@ -275,6 +283,7 @@ recursive subroutine amr_step(ilevel,icount)
      if(use_fdm) then
         call morton_hash_rebuild()
         call restore_psi_postlb()
+        if(fdm_kinetic==2 .and. .not.fdm_use_hjm) call fdm_fine_init_from_ramses()
      end if
      trace_agn_restart=.false.
      call get_environment_variable('SNRT_AGN_RESTART_TRACE',agn_trace_env,status=agn_trace_status)
@@ -334,6 +343,13 @@ recursive subroutine amr_step(ilevel,icount)
               call check_load_imbalance(ok_defrag)
            end if
         end if
+        if(use_fdm .and. fdm_kinetic==2 .and. .not.fdm_use_hjm .and. &
+             .not.static) then
+           call fdm_fine_post_remesh()
+        else if(use_fdm .and. fdm_kinetic==2 .and. .not.fdm_use_hjm .and. &
+             static .and. ok_defrag) then
+           call fdm_fine_init_from_ramses()
+        end if
      endif
   end if
 
@@ -384,6 +400,10 @@ recursive subroutine amr_step(ilevel,icount)
      ! available explicitly through aout/tout or the runtime output request.
      if((nstep_coarse>0.and.mod(nstep_coarse,foutput)==0).or. &
           & aexp>=aout(iout).or.t>=tout(iout).or.output_now_all.EQV..true.)then
+        if(use_fdm .and. fdm_kinetic==2 .and. .not.fdm_use_hjm .and. &
+             fdm_pending_dt /= 0.0d0) then
+           call fdm_fine_sync_and_close_output()
+        end if
                                call timer('io','start')
         ! A dump at the checkpoint step is suppressed by dump_all. Avoid
         ! compacting the freshly repartitioned hierarchy for that no-op.
@@ -803,9 +823,6 @@ recursive subroutine amr_step(ilevel,icount)
         call system_clock(pt_t2)
         pt_synchro = pt_synchro + dble(pt_t2-pt_t1)/dble(pt_rate)
 
-        ! FDM Schrödinger-Poisson step (after Poisson solve, using latest Phi)
-        if(use_fdm) call fdm_step(ilevel)
-
         ! SIDM scattering (after velocity sync, before timestep)
         if(sidm) call sidm_scatter(ilevel)
 
@@ -815,6 +832,19 @@ recursive subroutine amr_step(ilevel,icount)
         ! Atomic Dark Matter: dark-sector cooling
         if(use_adm) call dark_cooling_fine(ilevel)
 
+     end if
+
+     ! FDM Schrödinger-Poisson step (runs even when pic=.false.).
+     ! Legacy modes (0/1 or HJM) advance per level; fdm_kinetic=2 closes the
+     ! pending global half-kick at the finest active level once Phi is fresh.
+     if(use_fdm) then
+        if(fdm_kinetic==2 .and. .not.fdm_use_hjm) then
+           if(ilevel==nlevelmax .or. numbtot(1, min(ilevel+1, nlevelmax))==0) then
+              call fdm_fine_close_step()
+           end if
+        else
+           call fdm_step(ilevel)
+        end if
      end if
 !############################################################
 !       call getmem(real_mem)
@@ -967,7 +997,7 @@ recursive subroutine amr_step(ilevel,icount)
         ! Restrict FDM psi/(rho,S) from the completed finer level so
         ! non-leaf cells stay fresh (derefinement resumes from restricted
         ! values; wave->fluid parents get rho=<|psi|^2>, unwrapped S).
-        if(use_fdm) then
+        if(use_fdm .and. .not.(fdm_kinetic==2 .and. .not.fdm_use_hjm)) then
 #ifdef FDMDEBUG
            call fdm_mass_check('pre-restrict',ilevel)
 #endif
@@ -981,9 +1011,15 @@ recursive subroutine amr_step(ilevel,icount)
         dtold(ilevel+1)=dtnew(ilevel)/dble(nsubcycle(ilevel))
         dtnew(ilevel+1)=dtnew(ilevel)/dble(nsubcycle(ilevel))
         call update_time(ilevel)
+        if(use_fdm .and. fdm_kinetic==2 .and. .not.fdm_use_hjm) then
+           call fdm_fine_open_step(dtnew(ilevel))
+        end if
      end if
   else
      call update_time(ilevel)
+     if(use_fdm .and. fdm_kinetic==2 .and. .not.fdm_use_hjm) then
+        call fdm_fine_open_step(dtnew(ilevel))
+     end if
   end if
   if(lb_timing_sample)then
      call cpu_time(t_lb_cpu_level_end)

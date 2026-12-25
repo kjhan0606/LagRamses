@@ -457,7 +457,10 @@ module amr_parameters
   logical ::use_fdm=.false.           ! Enable FDM (Schrödinger-Poisson)
   real(dp)::m_axion=1.0d-22           ! Axion mass [eV]
   real(dp)::fdm_courant=0.5d0         ! CFL factor for SP kinetic step
-  integer ::fdm_nrefine_dB=4          ! Min cells per de Broglie wavelength
+  integer ::fdm_nrefine_dB=16         ! Min cells per de Broglie wavelength (CosmoLag default=16)
+  real(dp)::fdm_refine_stay=1.25d0    ! Derefine hysteresis ratio for fdm_kinetic=2
+  real(dp)::fdm_refine_cells=-1.0d0   ! Optional alias for fdm_nrefine_dB when >= 0
+  real(dp)::fdm_refine_rho=-1.0d0     ! Optional alias for fdm_refine_rho_min when >= 0
   logical ::fdm_hybrid=.false.        ! Hybrid: FDM + N-body particles (stars/sinks)
   ! Write raw wave/provenance diagnostics at selected outputs. Disabled by
   ! default; this changes no force or dynamical subgrid calculation.
@@ -474,7 +477,7 @@ module amr_parameters
   real(dp),dimension(1:2)::fdm_dual_soliton_phase=0.0d0
   real(dp)::fdm_dual_soliton_profile_c=9.1d-2
   integer ::fdm_split_order=2         ! Operator-split order: 2=Strang(DKD), 4=Yoshida
-  integer ::fdm_kinetic=0             ! Fine-level drift: 0=explicit subcycled, 1=Crank-Nicolson implicit
+  integer ::fdm_kinetic=2             ! Wave solver: 0=explicit(legacy), 1=CN(legacy), 2=4th-order symmetric Chebyshev
   real(dp)::fdm_cn_tol=1.0d-10        ! CN BiCGSTAB relative-residual tolerance (fine-level kinetic drift)
   integer ::fdm_cost_mode=0           ! Deprecated FDM alias: 0=unchanged, 1=timed work balance
   ! Compute-only counters sampled with the load-balance CPU timer.  They are
@@ -495,7 +498,13 @@ module amr_parameters
                                       ! shortened step before every output.
   logical ::fdm_hjm_qp=.false.        ! Enable quantum pressure on HJM fluid levels (ilevel<first_wave_level)
   real(dp)::fdm_qp_c1max=0.5d0        ! QP validity gate: zero QP where amplitude curvature C1 exceeds this
-  real(dp)::fdm_refine_rho_min=8.0d0  ! de Broglie refinement density floor (units of mean)
+  real(dp)::fdm_refine_rho_min=0.0d0  ! de Broglie refinement density floor (units of mean; 0=everywhere like CosmoLag)
+  integer ::fdm_fluid_levels=0        ! fdm_kinetic=2: coarse levels holding Madelung fluid (rho,S); 0=pure wave
+  real(dp)::fdm_fluid_rho=2.0d0       ! Fluid refine density floor (units of mean density)
+  real(dp)::fdm_fluid_bend=0.03d0     ! Fluid refine |lap sqrt(rho)|/sqrt(rho) threshold (1/cell^2)
+  real(dp)::fdm_fluid_steps=10.0d0    ! Fluid refine caustic look-ahead (steps)
+  real(dp)::fdm_hole_cells=4.0d0      ! Min cells per SMBH Bohr radius (0=disabled, max 64)
+  logical ::fdm_composite_gravity=.true. ! fdm_kinetic=2: solve composite 4th-order -L Phi = src
   ! Matched-refinement control for solver-comparison experiments.  The wave and
   ! fluid arms normally refine on different criteria (de Broglie gradient vs
   ! Madelung nonlinearity), so a three-way comparison measures solver and

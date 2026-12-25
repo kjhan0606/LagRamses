@@ -236,6 +236,14 @@ subroutine init_file
         endif
 #endif
         INQUIRE(file=filename,exist=ok)
+        if(.not.ok .and. use_fdm .and. .not.hydro)then
+           filename=TRIM(initfile(ilevel))//'/ic_deltac'
+           INQUIRE(file=filename,exist=ok)
+           if(.not.ok)then
+              filename=TRIM(initfile(ilevel))//'/ic_velcx'
+              INQUIRE(file=filename,exist=ok)
+           end if
+        end if
         if(.not.ok)then
            if(myid==1)then
               write(*,*)'File '//TRIM(filename)//' does not exist'
@@ -373,6 +381,14 @@ subroutine init_cosmo
            
 
            INQUIRE(file=filename,exist=ok)
+           if(.not.ok .and. .not.multiple .and. use_fdm .and. .not.hydro)then
+              filename=TRIM(initfile(ilevel))//'/ic_deltac'
+              INQUIRE(file=filename,exist=ok)
+              if(.not.ok)then
+                 filename=TRIM(initfile(ilevel))//'/ic_velcx'
+                 INQUIRE(file=filename,exist=ok)
+              end if
+           end if
            if(.not.ok)then
               if(myid==1)then
                  write(*,*)'File '//TRIM(filename)//' does not exist'
