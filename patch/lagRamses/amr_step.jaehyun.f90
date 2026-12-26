@@ -12,7 +12,8 @@ recursive subroutine amr_step(ilevel,icount)
   use fdm_commons, only: fdm_pending_dt
   use fdm_fine_wave, only: fdm_fine_pre_remesh, fdm_fine_post_remesh, &
        fdm_fine_init_from_ramses, fdm_fine_close_step, fdm_fine_open_step, &
-       fdm_fine_sync_and_close_output, fdm_skip_ramses_poisson
+       fdm_fine_sync_and_close_output, fdm_skip_ramses_poisson, &
+       fdm_skip_ramses_sink_clouds
   use pbh_commons, only: use_pbh, pbh_mark_level
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_enrichment_config, only: use_channel_resolved_feedback, ccsn_remnant_feedback
@@ -513,8 +514,8 @@ recursive subroutine amr_step(ilevel,icount)
      ! Create sink particles and associated cloud particles
      !-----------------------------------------------------
      call system_clock(sk_t1)
-     if(sink)call create_sink
-     if(sink)call diag_check_eint('create_sink',0)
+     if(sink .and. .not. fdm_skip_ramses_sink_clouds())call create_sink
+     if(sink .and. .not. fdm_skip_ramses_sink_clouds())call diag_check_eint('create_sink',0)
 #ifdef SNRT
      if(agn_trace_level_entry.and.ilevel==3.and.ilevel==levelmin.and.icount==1) &
           call snrt_agn_restart_donor_snapshot('post_level3_create_sink')
@@ -817,7 +818,7 @@ recursive subroutine amr_step(ilevel,icount)
      if(use_adm .and. adm_hpm) call adm_hpm_force_fine(ilevel)
 
      ! Synchronize remaining particles for gravity
-     if(pic)then
+     if(pic .and. .not. fdm_skip_ramses_sink_clouds())then
                                call timer('particles','start')
         call system_clock(pt_t1)
 !    call MPI_BARRIER(MPI_COMM_WORLD,mpi_err)
@@ -1212,7 +1213,7 @@ recursive subroutine amr_step(ilevel,icount)
   !---------------
   ! Move particles
   !---------------
-  if(pic)then
+  if(pic .and. .not. fdm_skip_ramses_sink_clouds())then
                                call timer('particles','start')
      call system_clock(pt_t1)
      call move_fine(ilevel) ! Only remaining particles

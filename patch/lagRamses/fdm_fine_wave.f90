@@ -326,6 +326,7 @@ module fdm_fine_wave
   public :: fdm_nuclear_free_ic
   public :: fdm_nuclear_is_active
   public :: fdm_skip_ramses_poisson
+  public :: fdm_skip_ramses_sink_clouds
 
   ! Public low-level API for standalone exact unit/convergence tests
   public :: fdm_fine_test_build_patch
@@ -6785,6 +6786,38 @@ contains
     deallocate(xpts, mpts, gpts, gbh)
   end subroutine fdm_fine_compute_forces
 
+  subroutine drift_direct_sinks(dtau)
+    use amr_commons, only: active, levelmin, nlevelmax, icoarse_min, icoarse_max, jcoarse_min, kcoarse_min
+    use amr_parameters, only: boxlen
+    use pm_commons, only: sink, nsink, xsink, vsink, headp, nextp, idp, xp, vp, ptypep, PTYPE_SINK
+    real(dp), intent(in) :: dtau
+    real(dp) :: box_eff, skip_l(3)
+    integer :: ks, d_i, lv, ig, ip
+    if (.not. sink .or. nsink <= 0 .or. dtau == 0.0d0) return
+    box_eff = boxlen / dble(icoarse_max - icoarse_min + 1)
+    skip_l = [dble(icoarse_min), dble(jcoarse_min), dble(kcoarse_min)] * box_eff
+    do ks = 1, nsink
+       do d_i = 1, 3
+          xsink(ks, d_i) = skip_l(d_i) + modulo(xsink(ks, d_i) + vsink(ks, d_i) * dtau - skip_l(d_i), box_eff)
+       end do
+    end do
+    do lv = levelmin, nlevelmax
+       do ig = 1, active(lv)%ngrid
+          ip = headp(active(lv)%igrid(ig))
+          do while (ip /= 0)
+             if (ptypep(ip) == PTYPE_SINK) then
+                ks = -idp(ip)
+                if (ks >= 1 .and. ks <= nsink) then
+                   xp(ip, 1:3) = xsink(ks, 1:3)
+                   vp(ip, 1:3) = vsink(ks, 1:3)
+                end if
+             end if
+             ip = nextp(ip)
+          end do
+       end do
+    end do
+  end subroutine drift_direct_sinks
+
   subroutine apply_wave_kick_to_sinks(dtau_half, g_wave_sink)
     use amr_commons, only: active, levelmin, nlevelmax
     use pm_commons, only: sink, nsink, vsink, headp, nextp, idp, vp, ptypep, PTYPE_SINK
@@ -6868,6 +6901,14 @@ contains
     if (sink .and. (.not. fdm_direct_sink_gravity)) return
     skip_p = .not. ramses_has_non_sink_particles()
   end function fdm_skip_ramses_poisson
+
+  logical function fdm_skip_ramses_sink_clouds() result(skip_c)
+    use amr_commons, only: sink
+    use amr_parameters, only: fdm_direct_sink_gravity, bondi, sink_AGN
+    use pm_parameters, only: create_sinks
+    skip_c = fdm_skip_ramses_poisson() .and. sink .and. fdm_direct_sink_gravity &
+         .and. (.not. create_sinks) .and. (.not. bondi) .and. (.not. sink_AGN)
+  end function fdm_skip_ramses_sink_clouds
 
   subroutine fdm_fine_drift(dtau)
     use fdm_commons, only: hbar_code, fdm_last_cheb_terms, fdm_remesh_loss
@@ -7044,6 +7085,7 @@ contains
        call fdm_fine_kick(0.5d0 * dtau)
        if (have_ws) then
           call apply_wave_kick_to_sinks(0.5d0 * dtau, g_ws)
+          if (fdm_skip_ramses_sink_clouds()) call drift_direct_sinks(dtau)
           fdm_pending_dt_sink = dtau
        else
           fdm_pending_dt_sink = 0.0d0
