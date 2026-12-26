@@ -1,0 +1,64 @@
+{
+  "q": {
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_resume_q_1802555/output_00002/info_00002.txt",
+    "aexp": 0.0138731235627394,
+    "step": 320,
+    "active_stars": 0,
+    "new_star_births_cumulative": 0,
+    "windows": {
+      "4": {
+        "median_seconds_per_step": 169.5099999999984,
+        "wall_seconds_per_supercomoving_unit": 3987.470588235248,
+        "remaining_run_hours": {
+          "49": 14.156851954470742,
+          "39": 21.60389272193407,
+          "29": 30.055585444258046,
+          "9": 53.09496545220576,
+          "0": 70.05364215883287
+        }
+      },
+      "12": {
+        "median_seconds_per_step": 170.3799999999992,
+        "wall_seconds_per_supercomoving_unit": 4009.450980392172,
+        "remaining_run_hours": {
+          "49": 14.234889685604077,
+          "39": 21.722981257795695,
+          "29": 30.221262792830817,
+          "9": 53.38764426609873,
+          "0": 70.43980338374949
+        }
+      }
+    }
+  },
+  "l": {
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_resume_l_1802556/output_00002/info_00002.txt",
+    "aexp": 0.0138731235627394,
+    "step": 365,
+    "active_stars": 0,
+    "new_star_births_cumulative": 0,
+    "windows": {
+      "4": {
+        "median_seconds_per_step": 206.69499999999607,
+        "wall_seconds_per_supercomoving_unit": 18582.696629213773,
+        "remaining_run_hours": {
+          "49": 26.101853594816244,
+          "39": 39.83318631219711,
+          "29": 55.41872485023587,
+          "9": 97.9885165607097,
+          "0": 135.23317721627419
+        }
+      },
+      "12": {
+        "median_seconds_per_step": 206.60499999999956,
+        "wall_seconds_per_supercomoving_unit": 16281.144343302956,
+        "remaining_run_hours": {
+          "49": 22.869019200199077,
+          "39": 34.89966332351408,
+          "29": 48.55486136441629,
+          "9": 85.85218894457871,
+          "0": 118.48392739728992
+        }
+      }
+    }
+  }
+}
