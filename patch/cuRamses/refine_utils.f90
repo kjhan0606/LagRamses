@@ -785,6 +785,7 @@ subroutine make_grid_fine(ind_grid,ind_cell,ind,ilevel,nn,ibound,boundary_region
   do j=1,twotondim
      do i=1,nn
         son(ICELL_OF(ind_grid_son(i),j))=0
+        flag1(ICELL_OF(ind_grid_son(i),j))=0
      end do
   end do
 

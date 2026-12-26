@@ -120,11 +120,18 @@ subroutine rho_fine(ilevel,icount)
   !--------------------------
   ! Initialize fields to zero
   !--------------------------
-!$omp parallel do private(ind,i)
+!$omp parallel do private(ind,i,idim)
   do ind=1,twotondim
      do i=1,active(ilevel)%ngrid
         phi(ICELL_OF(active(ilevel)%igrid(i),ind))=0.0D0
      end do
+     if(pure_composite_fdm .and. allocated(f))then
+        do idim=1,ndim
+           do i=1,active(ilevel)%ngrid
+              f(ICELL_OF(active(ilevel)%igrid(i),ind),idim)=0.0D0
+           end do
+        end do
+     endif
      if(ilevel==cic_levelmax)then
         do i=1,active(ilevel)%ngrid
            rho_top(ICELL_OF(active(ilevel)%igrid(i),ind))=0.0D0
@@ -172,13 +179,20 @@ subroutine rho_fine(ilevel,icount)
   !-------------------------------------------------------
   ! Initialize rho and phi to zero in virtual boundaries
   !-------------------------------------------------------
-!$omp parallel do private(icpu,ind,i)
+!$omp parallel do private(icpu,ind,i,idim)
   do icpu=1,ncpu
      do ind=1,twotondim
         do i=1,reception(icpu,ilevel)%ngrid
            rho(ICELL_OF(reception(icpu,ilevel)%igrid(i),ind))=0.0D0
            phi(ICELL_OF(reception(icpu,ilevel)%igrid(i),ind))=0.0D0
         end do
+        if(pure_composite_fdm .and. allocated(f))then
+           do idim=1,ndim
+              do i=1,reception(icpu,ilevel)%ngrid
+                 f(ICELL_OF(reception(icpu,ilevel)%igrid(i),ind),idim)=0.0D0
+              end do
+           end do
+        endif
         if(ilevel==cic_levelmax)then
            do i=1,reception(icpu,ilevel)%ngrid
               rho_top(ICELL_OF(reception(icpu,ilevel)%igrid(i),ind))=0.0D0
@@ -191,7 +205,7 @@ subroutine rho_fine(ilevel,icount)
   ! Compute particle contribution to density field
   !---------------------------------------------------------
   ! Compute density due to current level particles
-  if(pic)then
+  if(pic .and. .not.(pure_composite_fdm .and. fdm_direct_sink_gravity))then
      call rho_from_current_level(ilevel)
   end if
   ! FDM density contribution: wave levels rho = |psi|^2;

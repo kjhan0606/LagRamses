@@ -499,12 +499,26 @@ module amr_parameters
   logical ::fdm_hjm_qp=.false.        ! Enable quantum pressure on HJM fluid levels (ilevel<first_wave_level)
   real(dp)::fdm_qp_c1max=0.5d0        ! QP validity gate: zero QP where amplitude curvature C1 exceeds this
   real(dp)::fdm_refine_rho_min=0.0d0  ! de Broglie refinement density floor (units of mean; 0=everywhere like CosmoLag)
+  real(dp)::fdm_refine_overdens=0.0d0 ! Cosmo core overdensity refinement threshold (0=disabled; independent of k^2 h^2)
+  logical ::fdm_remesh_rescale=.true. ! Global psi rescaling after remesh (false=pure unrescaled conservation audit)
+  real(dp)::fdm_bh_ramp_time=0.0d0    ! C^2 quintic adiabatic BH-wave coupling turn-on time in code units (0=instant)
+  real(dp)::fdm_ext_wall_v=0.0d0      ! Static C^2 outer-halo confining potential height in code units (0=off)
+  real(dp)::fdm_ext_wall_rin=0.0d0    ! Inner radius r_in (code units) inside which Phi_ext = 0 identically
+  real(dp)::fdm_ext_wall_rout=0.0d0   ! Outer radius r_out (code units) where Phi_ext reaches fdm_ext_wall_v
   integer ::fdm_fluid_levels=0        ! fdm_kinetic=2: coarse levels holding Madelung fluid (rho,S); 0=pure wave
   real(dp)::fdm_fluid_rho=2.0d0       ! Fluid refine density floor (units of mean density)
   real(dp)::fdm_fluid_bend=0.03d0     ! Fluid refine |lap sqrt(rho)|/sqrt(rho) threshold (1/cell^2)
   real(dp)::fdm_fluid_steps=10.0d0    ! Fluid refine caustic look-ahead (steps)
   real(dp)::fdm_hole_cells=4.0d0      ! Min cells per SMBH Bohr radius (0=disabled, max 64)
   logical ::fdm_composite_gravity=.true. ! fdm_kinetic=2: solve composite 4th-order -L Phi = src
+  ! Opt-in nuclear AMR IC loader, nested central refinement, direct BH-BH gravity, and ledger
+  character(LEN=256)::fdm_nuclear_ic_file=''
+  real(dp),dimension(1:MAXLEVEL)::fdm_center_refine_r=-1.0d0
+  logical ::fdm_direct_sink_gravity=.false.
+  real(dp)::fdm_sink_soft_code=0.0d0
+  logical ::fdm_sink_ledger=.false.
+  integer ::fdm_sink_ledger_interval=1
+  real(dp),dimension(1:3)::fdm_ledger_r=0.0d0
   ! Matched-refinement control for solver-comparison experiments.  The wave and
   ! fluid arms normally refine on different criteria (de Broglie gradient vs
   ! Madelung nonlinearity), so a three-way comparison measures solver and

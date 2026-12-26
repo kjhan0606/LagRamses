@@ -2136,7 +2136,8 @@ subroutine fdm_init_psi()
   use poisson_commons
   use fdm_commons
   use fdm_fine_wave, only: fdm_fine_store_base_amp_theta_cell, &
-       fdm_zoom_load_grafic, fdm_zoom_apply_state
+       fdm_zoom_load_grafic, fdm_zoom_apply_state, &
+       fdm_nuclear_load_ic, fdm_nuclear_apply_to_ramses
 #include "amr_index.h"
   implicit none
 #ifndef WITHOUTMPI
@@ -2163,6 +2164,13 @@ subroutine fdm_init_psi()
   ! single-stream Madelung representation in the overlap region.
   if(fdm_dual_soliton_ic)then
      call fdm_init_dual_soliton_psi()
+     return
+  end if
+
+  if(len_trim(fdm_nuclear_ic_file) > 0)then
+     call fdm_nuclear_load_ic(trim(fdm_nuclear_ic_file))
+     call fdm_nuclear_apply_to_ramses()
+     fdm_psi_ready = .true.
      return
   end if
 
@@ -3738,7 +3746,8 @@ subroutine fdm_init_amr_bootstrap()
        fdm_fine_apply_base_amp_theta, fdm_fine_clear_base_amp_theta, &
        fdm_fine_audit_operator, fdm_fine_clear_pending_flags, &
        fdm_fine_sync_to_ramses, fdm_zoom_is_active, fdm_zoom_apply_state, &
-       fdm_zoom_check_speed, fdm_zoom_free_ic
+       fdm_zoom_check_speed, fdm_zoom_free_ic, &
+       fdm_nuclear_is_active, fdm_nuclear_apply_to_ramses, fdm_nuclear_free_ic
   implicit none
 #ifndef WITHOUTMPI
   include 'mpif.h'
@@ -3788,6 +3797,10 @@ subroutine fdm_init_amr_bootstrap()
            call fdm_init_dual_soliton_psi()
            call fdm_fine_init_from_ramses()
            call fdm_fine_sync_to_ramses(.true.)
+        else if(fdm_nuclear_is_active()) then
+           call fdm_nuclear_apply_to_ramses()
+           call fdm_fine_init_from_ramses()
+           call fdm_fine_sync_to_ramses(.true.)
         else if(fdm_zoom_is_active()) then
            call fdm_zoom_apply_state(dm_share)
         else
@@ -3797,10 +3810,16 @@ subroutine fdm_init_amr_bootstrap()
      end do
      call fdm_fine_clear_pending_flags()
      call fdm_fine_clear_base_amp_theta()
+     if(fdm_nuclear_is_active()) then
+        call fdm_nuclear_free_ic()
+     end if
      if(fdm_zoom_is_active()) then
         call fdm_zoom_check_speed()
         call fdm_zoom_free_ic()
      end if
+     fdm_remesh_loss = 0.0d0
+  else if(fdm_nuclear_is_active()) then
+     call fdm_nuclear_free_ic()
      fdm_remesh_loss = 0.0d0
   else if(fdm_zoom_is_active()) then
      call fdm_zoom_check_speed()

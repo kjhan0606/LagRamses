@@ -549,6 +549,9 @@ subroutine init_amr
 #else
         read(ilun)bound_key(0:ndomain)
 #endif
+        if(nlevelmax > nlevelmax2) then
+           bound_key(0:ndomain) = bound_key(0:ndomain) * (real(2,kind=qdp)**(nlevelmax - nlevelmax2))**ndim
+        end if
      endif
      ! Read coarse level
      read(ilun)son(1:ncoarse)

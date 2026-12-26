@@ -12,7 +12,7 @@ recursive subroutine amr_step(ilevel,icount)
   use fdm_commons, only: fdm_pending_dt
   use fdm_fine_wave, only: fdm_fine_pre_remesh, fdm_fine_post_remesh, &
        fdm_fine_init_from_ramses, fdm_fine_close_step, fdm_fine_open_step, &
-       fdm_fine_sync_and_close_output
+       fdm_fine_sync_and_close_output, fdm_skip_ramses_poisson
   use pbh_commons, only: use_pbh, pbh_mark_level
 #ifdef PHASE0_STELLAR_ENRICHMENT
   use stellar_enrichment_config, only: use_channel_resolved_feedback, ccsn_remnant_feedback
@@ -649,6 +649,7 @@ recursive subroutine amr_step(ilevel,icount)
 #ifdef HYDRO_CUDA
      call system_clock(mg_t1)
 #endif
+     if(.not. fdm_skip_ramses_poisson()) then
      if(ilevel>levelmin)then
         if(ilevel .ge. cg_levelmin) then
            call timer('poisson - cg', 'start')
@@ -676,6 +677,7 @@ recursive subroutine amr_step(ilevel,icount)
         end if
 #endif
         call multigrid_fine(levelmin,icount)
+     end if
      end if
      ! On a cold restart the saved checkpoint phi is deliberately not used
      ! as the first solve's predictor, but save_phi_old at entry has already
@@ -724,7 +726,7 @@ recursive subroutine amr_step(ilevel,icount)
 
      ! Compute gravitational acceleration
 !    call MPI_BARRIER(MPI_COMM_WORLD,mpi_err)
-     call force_fine(ilevel,icount)
+     if(.not. fdm_skip_ramses_poisson()) call force_fine(ilevel,icount)
      if(ilevel==levelmin) call diag_check_nan('post_force')
 !############################################################
 !       call getmem(real_mem)
@@ -755,7 +757,7 @@ recursive subroutine amr_step(ilevel,icount)
               call multigrid_fine(levelmin,icount)
            end if
 
-           call force_fine(ilevel,icount)
+           if(.not. fdm_skip_ramses_poisson()) call force_fine(ilevel,icount)
 
         else if(mond_type == 2) then
            ! Phase 2: AQUAL iterative

@@ -249,8 +249,35 @@ module fdm_fine_wave
      type(level_cell_t) :: zoom_speed(MAX_LEV)
   end type fdm_zoom_ic_t
 
+  type :: fdm_nuc_patch_t
+     integer :: nx = 0, ny = 0, nz = 0
+     real(dp) :: x0(3) = 0.0d0, dx = 0.0d0
+     real(dp), allocatable :: re(:,:,:), im(:,:,:)
+  end type fdm_nuc_patch_t
+
+  type :: fdm_nuc_ic_t
+     logical :: active = .false.
+     integer :: n_patches = 0
+     real(dp) :: boxlen_file = 0.0d0
+     type(fdm_nuc_patch_t), allocatable :: p(:)
+  end type fdm_nuc_ic_t
+
   type(fine_mesh_t), save :: g_mesh
   type(fdm_zoom_ic_t), save :: g_zoom_ic
+  type(fdm_nuc_ic_t), save :: g_nuc_ic
+  logical, save :: g_ledger_header_done = .false.
+  logical, save :: g_ledger_step0_done = .false.
+  logical, save :: g_step_valid = .false.
+  logical, save :: g_step_have_ws = .false.
+  integer(i8b), save :: g_step_topover = -1_i8b
+  real(dp), save :: g_step_aexp = 1.0d0
+  real(dp), save :: g_step_s_open = 1.0d0
+  real(dp), save :: g_w_ramp = 0.0d0
+  real(dp), save :: g_epot_ww = 0.0d0
+  real(dp), save :: g_v_bhw = 0.0d0
+  real(dp), save :: g_epot_bhw = 0.0d0
+  real(dp), save :: g_epot_bhbh = 0.0d0
+  real(dp), allocatable, save :: g_step_ws(:,:), g_step_wo(:,:)
   type(block_snap_t), save :: g_snap(MAX_LEV)
   real(dp), save :: g_remesh_mass_before = 0.0d0
   logical, save :: g_have_snap = .false.
@@ -294,6 +321,11 @@ module fdm_fine_wave
   public :: fdm_zoom_check_speed
   public :: fdm_zoom_free_ic
   public :: fdm_zoom_is_active
+  public :: fdm_nuclear_load_ic
+  public :: fdm_nuclear_apply_to_ramses
+  public :: fdm_nuclear_free_ic
+  public :: fdm_nuclear_is_active
+  public :: fdm_skip_ramses_poisson
 
   ! Public low-level API for standalone exact unit/convergence tests
   public :: fdm_fine_test_build_patch
@@ -834,6 +866,11 @@ contains
     g_mesh%cached_ngrid = -1
     g_mesh%cached_first_igrid = -1
     g_have_snap = .false.
+    g_step_valid = .false.
+    g_step_have_ws = .false.
+    g_step_aexp = 1.0d0
+    if (allocated(g_step_ws)) deallocate(g_step_ws)
+    if (allocated(g_step_wo)) deallocate(g_step_wo)
     call fdm_fine_clear_base_amp_theta()
     call fdm_fine_clear_pending_flags()
   end subroutine fdm_fine_free
@@ -1588,6 +1625,23 @@ contains
     end do
   end subroutine mean_block_cell
 
+  pure subroutine max_block_cell(a, m)
+    real(dp), intent(in) :: a(0:NB-1, 0:NB-1, 0:NB-1)
+    real(dp), intent(out) :: m(0:3, 0:3, 0:3)
+    integer :: i, j, k
+    do k = 0, 3
+       do j = 0, 3
+          do i = 0, 3
+             m(i, j, k) = max( &
+                  max(max(a(2*i, 2*j,   2*k  ), a(2*i+1, 2*j,   2*k  )), &
+                      max(a(2*i, 2*j+1, 2*k  ), a(2*i+1, 2*j+1, 2*k  ))), &
+                  max(max(a(2*i, 2*j,   2*k+1), a(2*i+1, 2*j,   2*k+1)), &
+                      max(a(2*i, 2*j+1, 2*k+1), a(2*i+1, 2*j+1, 2*k+1))) )
+          end do
+       end do
+    end do
+  end subroutine max_block_cell
+
   pure subroutine centre_block_pad(a, m)
     real(dp), intent(in) :: a(LO:HI, LO:HI, LO:HI)
     real(dp), intent(out) :: m(0:3, 0:3, 0:3)
@@ -2117,6 +2171,64 @@ contains
       end if
     end associate
   end subroutine cm_restrict_mean_cell
+
+  subroutine cm_restrict_max_cell(M, lv, fine, coarse)
+#ifndef WITHOUTMPI
+    include 'mpif.h'
+#endif
+    type(fine_mesh_t), intent(inout) :: M
+    integer, intent(in) :: lv
+    real(dp), intent(in) :: fine(0:NB-1, 0:NB-1, 0:NB-1, *)
+    real(dp), intent(inout) :: coarse(0:NB-1, 0:NB-1, 0:NB-1, *)
+    integer :: ns, nr, i, b, p, o, i0, j0, k0, nq, info
+    real(dp) :: m4(0:3, 0:3, 0:3)
+    integer, allocatable :: rq(:)
+
+    associate(CL => M%lev(lv), LPL => M%lev(lv)%pl)
+      ns = LPL%s0(LPL%n)
+      nr = LPL%r0(LPL%n)
+      if (LPL%n > 0) then
+         allocate(rq(max(2*LPL%n, 1)))
+         call reserve_buf(M%sbuf, nr * 64)
+         call reserve_buf(M%rbuf, ns * 64)
+         !$omp parallel do private(m4,i0) schedule(static) if(nr > 16)
+         do i = 1, nr
+            call max_block_cell(fine(:,:,:,LPL%rb(i)), m4)
+            i0 = (i - 1) * 64
+            M%sbuf(i0 + 1 : i0 + 64) = reshape(m4, [64])
+         end do
+         !$omp end parallel do
+         call msg_start(M, LPL, LPL%r0, r0=LPL%s0, len_fix=64, rq=rq, nq=nq)
+      end if
+      !$omp parallel do private(p,o,m4,i0,j0,k0) schedule(static) if(CL%nb >= 16)
+      do b = 1, CL%nb
+         p = CL%par(b)
+         if (p < 0) cycle
+         o = int(iand(CL%key(b), 7_int64))
+         call max_block_cell(fine(:,:,:,b), m4)
+         i0 = 4*iand(o, 1)
+         j0 = 4*iand(ishft(o, -1), 1)
+         k0 = 4*ishft(o, -2)
+         coarse(i0:i0+3, j0:j0+3, k0:k0+3, p) = m4
+      end do
+      !$omp end parallel do
+      if (LPL%n > 0) then
+#ifndef WITHOUTMPI
+         if (nq > 0) call MPI_WAITALL(nq, rq, MPI_STATUSES_IGNORE, info)
+#endif
+         deallocate(rq)
+         do i = 1, ns
+            p = LPL%sb(i)
+            o = LPL%sd(i)
+            i0 = (i - 1) * 64
+            m4 = reshape(M%rbuf(i0 + 1 : i0 + 64), [4, 4, 4])
+            coarse(4*iand(o,1):4*iand(o,1)+3, &
+                   4*iand(ishft(o,-1),1):4*iand(ishft(o,-1),1)+3, &
+                   4*ishft(o,-2):4*ishft(o,-2)+3, p) = m4
+         end do
+      end if
+    end associate
+  end subroutine cm_restrict_max_cell
 
   subroutine cm_border(M, lv, coarse, fine)
 #ifndef WITHOUTMPI
@@ -3613,7 +3725,42 @@ contains
     phi_out = s(3)
   end subroutine sample_phi_5
 
-  subroutine compute_composite_forces_core(M, fourpi, npts, xpts, mpts, g_on_pts, rc, is_point)
+  pure function bh_ramp_factor(t_val, t_ramp) result(s)
+    real(dp), intent(in) :: t_val, t_ramp
+    real(dp) :: s, u
+    if (t_ramp <= 0.0d0 .or. t_val >= t_ramp) then
+       s = 1.0d0
+    else if (t_val <= 0.0d0) then
+       s = 0.0d0
+    else
+       u = t_val / t_ramp
+       s = u * u * u * (10.0d0 + u * (-15.0d0 + 6.0d0 * u))
+    end if
+  end function bh_ramp_factor
+
+  pure function ext_wall_pot_cell(b_xyz, i, j, k, h_lv, box_eff, v_top, r_in, r_out) result(v_out)
+    integer, intent(in) :: b_xyz(3), i, j, k
+    real(dp), intent(in) :: h_lv, box_eff, v_top, r_in, r_out
+    real(dp) :: v_out, dx, dy, dz, r, u
+    v_out = 0.0d0
+    if (v_top <= 0.0d0 .or. r_out <= r_in) return
+    dx = (dble(NB * b_xyz(1) + i) + 0.5d0) * h_lv - 0.5d0 * box_eff
+    dy = (dble(NB * b_xyz(2) + j) + 0.5d0) * h_lv - 0.5d0 * box_eff
+    dz = (dble(NB * b_xyz(3) + k) + 0.5d0) * h_lv - 0.5d0 * box_eff
+    r = sqrt(dx*dx + dy*dy + dz*dz)
+    if (r <= r_in) then
+       v_out = 0.0d0
+    else if (r >= r_out) then
+       v_out = v_top
+    else
+       u = (r - r_in) / (r_out - r_in)
+       v_out = v_top * u * u * u * (10.0d0 + u * (-15.0d0 + 6.0d0 * u))
+    end if
+  end function ext_wall_pot_cell
+
+  subroutine compute_composite_forces_core(M, fourpi, npts, xpts, mpts, g_on_pts, rc, is_point, s_ramp_in)
+    use amr_commons, only: cosmo
+    use amr_parameters, only: fdm_ext_wall_v, fdm_ext_wall_rin, fdm_ext_wall_rout
 #ifndef WITHOUTMPI
     include 'mpif.h'
 #endif
@@ -3624,17 +3771,21 @@ contains
     real(dp), intent(out) :: g_on_pts(3, max(npts, 1))
     integer, intent(out) :: rc
     logical, intent(in), optional :: is_point
+    real(dp), intent(in), optional :: s_ramp_in
     type(level_cell_t) :: rho_c(MAX_LEV)
     type(level_pad_t) :: phi_w(MAX_LEV), phi_pt(MAX_LEV), t_p(MAX_LEV)
     integer, allocatable :: lv_last(:)
     logical, allocatable :: go_last(:)
     integer :: lv, b, i, j, k, ip, b_xyz(3), g_xyz(3), b_idx, d, rc_pt, info
-    real(dp) :: g_loc(3), phi_s, xw
+    real(dp) :: g_loc(3), phi_s, xw, s_ramp, eww_loc, vbhw_loc, e_pair(2), e_pair_g(2), vol, wv, rv, v_ext
     real(dp), allocatable :: g_buf(:,:)
-    logical :: pt_flag
+    logical :: pt_flag, use_ext
 
     pt_flag = .true.
     if (present(is_point)) pt_flag = is_point
+    s_ramp = 1.0d0
+    if (present(s_ramp_in)) s_ramp = s_ramp_in
+    use_ext = (.not. cosmo) .and. (fdm_ext_wall_v > 0.0d0) .and. (fdm_ext_wall_rout > fdm_ext_wall_rin)
 
     rc = 0; rc_pt = 0
     if (npts > 0) g_on_pts(:, 1:npts) = 0.0d0
@@ -3658,6 +3809,8 @@ contains
     end do
     call mesh_solve_l_poisson(M, rho_c, phi_w, 'the wave', rc)
 
+    eww_loc = 0.0d0
+    vbhw_loc = 0.0d0
     if (npts > 0 .and. rc == 0) then
        call alloc_level_pad_range(M, M%base, M%top, phi_pt)
        call alloc_level_pad_range(M, M%base, M%top, t_p)
@@ -3705,8 +3858,36 @@ contains
 #else
        g_on_pts(:, 1:npts) = g_buf
 #endif
+       if (s_ramp /= 1.0d0) g_on_pts(:, 1:npts) = s_ramp * g_on_pts(:, 1:npts)
        do lv = M%base, M%top
-          M%lev(lv)%phi = phi_w(lv)%a + phi_pt(lv)%a
+          M%lev(lv)%phi = phi_w(lv)%a + s_ramp * phi_pt(lv)%a
+          associate(L => M%lev(lv))
+            vol = L%h**3
+            do b = 1, L%nb
+               if (use_ext) call cm_key_xyz(L%key(b), b_xyz)
+               do k = 0, NB - 1
+                  do j = 0, NB - 1
+                     do i = 0, NB - 1
+                        v_ext = 0.0d0
+                        if (use_ext) then
+                           v_ext = ext_wall_pot_cell(b_xyz, i, j, k, L%h, M%boxlen_eff, &
+                                fdm_ext_wall_v, fdm_ext_wall_rin, fdm_ext_wall_rout)
+                           M%lev(lv)%phi(i,j,k,b) = M%lev(lv)%phi(i,j,k,b) + v_ext
+                        end if
+                        if (.not. is_leaf_cell(L%cv(b), i, j, k)) cycle
+                        if (lv < M%first_wave) then
+                           rv = max(L%psi_re(i,j,k,b), 0.0d0)
+                        else
+                           rv = L%psi_re(i,j,k,b)**2 + L%psi_im(i,j,k,b)**2
+                        end if
+                        wv = vol * cell_weight(L, b, i, j, k) * rv
+                        eww_loc = eww_loc + 0.5d0 * wv * phi_w(lv)%a(i,j,k,b) + wv * v_ext
+                        vbhw_loc = vbhw_loc + wv * phi_pt(lv)%a(i,j,k,b)
+                     end do
+                  end do
+               end do
+            end do
+          end associate
        end do
        deallocate(lv_last, go_last, g_buf)
        call free_level_pad_range(M%base, M%top, phi_pt)
@@ -3714,8 +3895,42 @@ contains
     else
        do lv = M%base, M%top
           M%lev(lv)%phi = phi_w(lv)%a
+          associate(L => M%lev(lv))
+            vol = L%h**3
+            do b = 1, L%nb
+               if (use_ext) call cm_key_xyz(L%key(b), b_xyz)
+               do k = 0, NB - 1
+                  do j = 0, NB - 1
+                     do i = 0, NB - 1
+                        v_ext = 0.0d0
+                        if (use_ext) then
+                           v_ext = ext_wall_pot_cell(b_xyz, i, j, k, L%h, M%boxlen_eff, &
+                                fdm_ext_wall_v, fdm_ext_wall_rin, fdm_ext_wall_rout)
+                           M%lev(lv)%phi(i,j,k,b) = M%lev(lv)%phi(i,j,k,b) + v_ext
+                        end if
+                        if (.not. is_leaf_cell(L%cv(b), i, j, k)) cycle
+                        if (lv < M%first_wave) then
+                           rv = max(L%psi_re(i,j,k,b), 0.0d0)
+                        else
+                           rv = L%psi_re(i,j,k,b)**2 + L%psi_im(i,j,k,b)**2
+                        end if
+                        wv = vol * cell_weight(L, b, i, j, k) * rv
+                        eww_loc = eww_loc + 0.5d0 * wv * phi_w(lv)%a(i,j,k,b) + wv * v_ext
+                     end do
+                  end do
+               end do
+            end do
+          end associate
        end do
     end if
+    e_pair = [eww_loc, vbhw_loc]
+    e_pair_g = e_pair
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(e_pair, e_pair_g, 2, MPI_DOUBLE_PRECISION, MPI_SUM, M%comm, info)
+#endif
+    g_epot_ww = e_pair_g(1)
+    g_v_bhw = e_pair_g(2)
+    g_epot_bhw = s_ramp * e_pair_g(2)
     call free_level_cell_range(M%base, M%top, rho_c)
     call free_level_pad_range(M%base, M%top, phi_w)
   end subroutine compute_composite_forces_core
@@ -6277,7 +6492,17 @@ contains
   end subroutine fdm_fine_sync_to_ramses
 
   subroutine fdm_fine_init_from_ramses()
+    use amr_commons, only: nrestart, levelmin, nlevelmax, numbtot, static
+    integer :: lv
+    g_step_valid = .false.
     call fdm_fine_rebuild_from_ramses(.true., .false.)
+    if (nrestart > 0 .and. g_mesh%top < nlevelmax .and. .not. static) then
+       call fdm_fine_clear_pending_flags()
+       do lv = nlevelmax - 1, levelmin, -1
+          if (numbtot(1, lv) == 0) cycle
+          call flag_fine(lv, 2)
+       end do
+    end if
   end subroutine fdm_fine_init_from_ramses
 
   ! ================================================================
@@ -6298,8 +6523,10 @@ contains
   end subroutine fdm_fine_totals
 
   function fdm_fine_dt(ilevel) result(dt_out)
-    use amr_parameters, only: fdm_courant, fdm_split_order, boxlen, icoarse_min, icoarse_max
-    use amr_commons, only: cosmo, omega_m, aexp
+    use amr_parameters, only: fdm_courant, fdm_split_order, boxlen, &
+         fdm_direct_sink_gravity, fdm_sink_soft_code
+    use amr_commons, only: cosmo, omega_m, aexp, sink, icoarse_min, icoarse_max, jcoarse_min, kcoarse_min
+    use pm_commons, only: nsink, xsink, msink
     use fdm_commons, only: hbar_code
     use poisson_commons, only: phi
     use amr_commons, only: active, son, myid, ncoarse
@@ -6309,8 +6536,8 @@ contains
 #endif
     integer, intent(in) :: ilevel
     real(dp) :: dt_out, h_top, top_phi, top_phi_g, dt_base, fourpi
-    real(dp) :: least_phi, least_phi_g, turn_phi
-    integer :: lv, i, j, k, b, ind, icell, info, comm_u
+    real(dp) :: least_phi, least_phi_g, turn_phi, factG_bh, dt_bh, r2_bh, dx_bh(3), box_bh
+    integer :: lv, i, j, k, b, ind, icell, info, comm_u, ks, js, d_bh
     logical :: mixed
 
     if (hbar_code <= 0.0d0) then
@@ -6380,6 +6607,22 @@ contains
                   TWOPI_DP * hbar_code / max(turn_phi, 1.0d-300))
     if (mixed) dt_base = min(dt_base, fluid_dt_max(g_mesh, hbar_code, fourpi))
     dt_out = fdm_courant * dt_base
+    if (fdm_direct_sink_gravity .and. sink .and. nsink > 1) then
+       factG_bh = fourpi / (2.0d0 * TWOPI_DP)
+       box_bh = boxlen / dble(icoarse_max - icoarse_min + 1)
+       do ks = 1, nsink - 1
+          do js = ks + 1, nsink
+             r2_bh = fdm_sink_soft_code * fdm_sink_soft_code
+             do d_bh = 1, 3
+                dx_bh(d_bh) = xsink(js, d_bh) - xsink(ks, d_bh)
+                dx_bh(d_bh) = dx_bh(d_bh) - box_bh * dnint(dx_bh(d_bh) / box_bh)
+                r2_bh = r2_bh + dx_bh(d_bh) * dx_bh(d_bh)
+             end do
+             dt_bh = 0.02d0 * sqrt((r2_bh**1.5d0) / max(factG_bh * (msink(ks) + msink(js)), 1.0d-300))
+             dt_out = min(dt_out, dt_bh)
+          end do
+       end do
+    end if
     if (fdm_split_order == 4) then
        dt_out = dt_out * (2.0d0 - 2.0d0**(1.0d0/3.0d0)) / (2.0d0**(1.0d0/3.0d0))
     end if
@@ -6436,7 +6679,7 @@ contains
 #ifndef WITHOUTMPI
     include 'mpif.h'
 #endif
-    integer :: lv, ig, ip, loc_f, all_f, info
+    integer :: lv, ig, ip, loc_f, all_f, info, comm_u
     loc_f = 0
     if (pic .and. npart > 0) then
        do lv = levelmin, nlevelmax
@@ -6456,24 +6699,29 @@ contains
     end if
     all_f = loc_f
 #ifndef WITHOUTMPI
-    if (pic) call MPI_ALLREDUCE(loc_f, all_f, 1, MPI_INTEGER, MPI_MAX, g_mesh%comm, info)
+    comm_u = merge(g_mesh%comm, MPI_COMM_WORLD, g_mesh%initialized)
+    if (pic) call MPI_ALLREDUCE(loc_f, all_f, 1, MPI_INTEGER, MPI_MAX, comm_u, info)
 #endif
     has_ns = (all_f /= 0)
   end function ramses_has_non_sink_particles
 
-  subroutine fdm_fine_compute_forces(g_wave_sink_out, have_wave_sink)
+  subroutine fdm_fine_compute_forces(g_wave_sink_out, have_wave_sink, g_wave_only_out, s_ramp_in)
     use amr_commons, only: cosmo, omega_m, aexp, hydro, sink, &
          icoarse_min, jcoarse_min, kcoarse_min, myid
-    use amr_parameters, only: fdm_composite_gravity
+    use amr_parameters, only: fdm_composite_gravity, fdm_direct_sink_gravity, fdm_sink_soft_code
     use pm_commons, only: nsink, xsink, msink
     real(dp), allocatable, intent(out), optional :: g_wave_sink_out(:,:)
     logical, intent(out), optional :: have_wave_sink
-    real(dp) :: fourpi, skip_l(3)
-    real(dp), allocatable :: xpts(:,:), mpts(:), gpts(:,:)
-    integer :: npts, ks, rc
+    real(dp), allocatable, intent(out), optional :: g_wave_only_out(:,:)
+    real(dp), intent(in), optional :: s_ramp_in
+    real(dp) :: fourpi, skip_l(3), factG_bh, dvec(3), r2_bh, inv_r3, eps2_bh, s_ramp
+    real(dp), allocatable :: xpts(:,:), mpts(:), gpts(:,:), gbh(:,:)
+    integer :: npts, ks, js, d_i, rc
     logical :: pure_comp
 
     if (present(have_wave_sink)) have_wave_sink = .false.
+    s_ramp = 1.0d0
+    if (present(s_ramp_in)) s_ramp = s_ramp_in
     call fdm_fine_rebuild_from_ramses()
     pure_comp = fdm_composite_gravity .and. (.not. hydro) .and. (.not. ramses_has_non_sink_particles())
     if (.not. pure_comp) then
@@ -6487,8 +6735,9 @@ contains
     end if
     npts = 0
     if (sink .and. nsink > 0) npts = nsink
-    allocate(xpts(3, max(npts, 1)), mpts(max(npts, 1)), gpts(3, max(npts, 1)))
+    allocate(xpts(3, max(npts, 1)), mpts(max(npts, 1)), gpts(3, max(npts, 1)), gbh(3, max(npts, 1)))
     gpts = 0.0d0
+    gbh = 0.0d0
     if (npts > 0) then
        skip_l = [dble(icoarse_min), dble(jcoarse_min), dble(kcoarse_min)] * g_mesh%boxlen_eff
        do ks = 1, npts
@@ -6498,17 +6747,42 @@ contains
           mpts(ks) = msink(ks)
        end do
     end if
-    call compute_composite_forces_core(g_mesh, fourpi, npts, xpts, mpts, gpts, rc)
+    call compute_composite_forces_core(g_mesh, fourpi, npts, xpts, mpts, gpts, rc, s_ramp_in=s_ramp)
+    g_epot_bhbh = 0.0d0
+    if (fdm_direct_sink_gravity .and. npts > 1) then
+       factG_bh = fourpi / (2.0d0 * TWOPI_DP)
+       eps2_bh = fdm_sink_soft_code * fdm_sink_soft_code
+       do ks = 1, npts - 1
+          do js = ks + 1, npts
+             r2_bh = eps2_bh
+             do d_i = 1, 3
+                dvec(d_i) = xpts(d_i, js) - xpts(d_i, ks)
+                dvec(d_i) = dvec(d_i) - g_mesh%boxlen_eff * dnint(dvec(d_i) / g_mesh%boxlen_eff)
+                r2_bh = r2_bh + dvec(d_i) * dvec(d_i)
+             end do
+             if (r2_bh > 0.0d0) then
+                inv_r3 = factG_bh / (r2_bh * sqrt(r2_bh))
+                gbh(1:3, ks) = gbh(1:3, ks) + (mpts(js) * inv_r3) * dvec(1:3)
+                gbh(1:3, js) = gbh(1:3, js) - (mpts(ks) * inv_r3) * dvec(1:3)
+                g_epot_bhbh = g_epot_bhbh - factG_bh * mpts(ks) * mpts(js) / sqrt(r2_bh)
+             end if
+          end do
+       end do
+    end if
+    if (present(g_wave_only_out) .and. npts > 0) then
+       allocate(g_wave_only_out(3, npts))
+       g_wave_only_out = gpts(:, 1:npts)
+    end if
     if (present(g_wave_sink_out) .and. npts > 0) then
        allocate(g_wave_sink_out(3, npts))
-       g_wave_sink_out = gpts(:, 1:npts)
+       g_wave_sink_out = gpts(:, 1:npts) + gbh(:, 1:npts)
        if (present(have_wave_sink)) have_wave_sink = .true.
     end if
     if (rc /= 0 .and. myid == 1) then
        write(*,'(A)') 'ERROR: fdm_fine_compute_forces composite Poisson failed'
        call clean_stop
     end if
-    deallocate(xpts, mpts, gpts)
+    deallocate(xpts, mpts, gpts, gbh)
   end subroutine fdm_fine_compute_forces
 
   subroutine apply_wave_kick_to_sinks(dtau_half, g_wave_sink)
@@ -6585,9 +6859,20 @@ contains
     end if
   end subroutine mesh_drift_dispatch
 
+  logical function fdm_skip_ramses_poisson() result(skip_p)
+    use amr_commons, only: use_fdm, fdm_kinetic, fdm_use_hjm, hydro, sink
+    use amr_parameters, only: fdm_composite_gravity, fdm_direct_sink_gravity
+    skip_p = .false.
+    if (.not. use_fdm) return
+    if (fdm_kinetic /= 2 .or. fdm_use_hjm .or. (.not. fdm_composite_gravity) .or. hydro) return
+    if (sink .and. (.not. fdm_direct_sink_gravity)) return
+    skip_p = .not. ramses_has_non_sink_particles()
+  end function fdm_skip_ramses_poisson
+
   subroutine fdm_fine_drift(dtau)
     use fdm_commons, only: hbar_code, fdm_last_cheb_terms, fdm_remesh_loss
     real(dp), intent(in) :: dtau
+    g_step_valid = .false.
     call zoom_drift(g_mesh, dtau)
     call mesh_drift_dispatch(g_mesh, hbar_code, dtau, fdm_last_cheb_terms, fdm_remesh_loss)
   end subroutine fdm_fine_drift
@@ -6615,11 +6900,20 @@ contains
   end subroutine solve_all_levels_poisson
 
   subroutine fdm_fine_close_step()
-    use fdm_commons, only: fdm_pending_dt, fdm_pending_dt_sink
-    real(dp), allocatable :: g_ws(:,:)
+    use amr_commons, only: nstep_coarse, fdm_sink_ledger, fdm_sink_ledger_interval, cosmo, aexp, t
+    use amr_parameters, only: fdm_bh_ramp_time
+    use fdm_commons, only: fdm_pending_dt, fdm_pending_dt_sink, fdm_fine_topology_ver
+    real(dp), allocatable :: g_ws(:,:), g_wo(:,:)
+    real(dp) :: dt_closed, s_close, ds_ramp
     logical :: have_ws
     if (fdm_pending_dt == 0.0d0 .and. fdm_pending_dt_sink == 0.0d0) return
-    call fdm_fine_compute_forces(g_ws, have_ws)
+    dt_closed = max(fdm_pending_dt, fdm_pending_dt_sink)
+    s_close = merge(1.0d0, bh_ramp_factor(t, fdm_bh_ramp_time), cosmo)
+    call fdm_fine_compute_forces(g_ws, have_ws, g_wo, s_ramp_in=s_close)
+    if (.not. cosmo .and. fdm_bh_ramp_time > 0.0d0) then
+       ds_ramp = s_close - g_step_s_open
+       if (ds_ramp /= 0.0d0) g_w_ramp = g_w_ramp + 0.5d0 * ds_ramp * g_v_bhw
+    end if
     if (fdm_pending_dt /= 0.0d0) then
        call fdm_fine_kick(0.5d0 * fdm_pending_dt)
        call fdm_fine_sync_to_ramses(.true.)
@@ -6629,22 +6923,41 @@ contains
        if (have_ws) call apply_wave_kick_to_sinks(0.5d0 * fdm_pending_dt_sink, g_ws)
        fdm_pending_dt_sink = 0.0d0
     end if
-    if (allocated(g_ws)) deallocate(g_ws)
+    if (fdm_sink_ledger .and. mod(nstep_coarse, max(1, fdm_sink_ledger_interval)) == 0) then
+       if (allocated(g_wo)) then
+          call fdm_write_sink_ledger_row(dt_closed, g_wo, size(g_wo, 2))
+       else
+          call fdm_write_sink_ledger_row(dt_closed)
+       end if
+    end if
+    ! Cache forces for the immediately following fdm_fine_open_step (kick preserves |psi|^2 and xsink)
+    if (allocated(g_step_ws)) deallocate(g_step_ws)
+    if (allocated(g_step_wo)) deallocate(g_step_wo)
+    if (allocated(g_ws)) call move_alloc(g_ws, g_step_ws)
+    if (allocated(g_wo)) call move_alloc(g_wo, g_step_wo)
+    g_step_have_ws = have_ws
+    g_step_topover = fdm_fine_topology_ver
+    g_step_aexp = aexp
+    g_step_s_open = s_close
+    g_step_valid = .true.
   end subroutine fdm_fine_close_step
 
   subroutine fdm_fine_sync_and_close_output()
-    use amr_commons, only: hydro
-    use amr_parameters, only: fdm_composite_gravity
+    use amr_commons, only: hydro, cosmo, t
+    use amr_parameters, only: fdm_composite_gravity, fdm_bh_ramp_time
     use fdm_commons, only: fdm_pending_dt
     real(dp), allocatable :: g_ws(:,:)
+    real(dp) :: s_out
     logical :: have_ws
     ! Close psi for snapshot output ONLY; leave vsink and fdm_pending_dt_sink intact
     ! so the subsequent fdm_fine_close_step (or post-restart close) completes sink KDK once.
+    g_step_valid = .false.
     if (fdm_pending_dt == 0.0d0) return
     if (.not. (fdm_composite_gravity .and. .not. hydro .and. .not. ramses_has_non_sink_particles())) then
        call solve_all_levels_poisson()
     end if
-    call fdm_fine_compute_forces(g_ws, have_ws)
+    s_out = merge(1.0d0, bh_ramp_factor(t, fdm_bh_ramp_time), cosmo)
+    call fdm_fine_compute_forces(g_ws, have_ws, s_ramp_in=s_out)
     call fdm_fine_kick(0.5d0 * fdm_pending_dt)
     call fdm_fine_sync_to_ramses(.true.)
     fdm_pending_dt = 0.0d0
@@ -6652,17 +6965,51 @@ contains
   end subroutine fdm_fine_sync_and_close_output
 
   subroutine fdm_fine_open_step(dtau)
-    use amr_parameters, only: fdm_split_order, fdm_composite_gravity
-    use amr_commons, only: hydro
-    use fdm_commons, only: fdm_pending_dt, fdm_pending_dt_sink
+    use amr_commons, only: hydro, nstep_coarse, nrestart, t, fdm_sink_ledger, cosmo, aexp
+    use amr_parameters, only: fdm_split_order, fdm_composite_gravity, fdm_bh_ramp_time
+    use fdm_commons, only: fdm_pending_dt, fdm_pending_dt_sink, fdm_fine_topology_ver
     real(dp), intent(in) :: dtau
-    real(dp) :: yw1, yw0
-    real(dp), allocatable :: g_ws(:,:)
+    real(dp) :: yw1, yw0, scale_a, s_open, s_next, ds_ramp
+    real(dp), allocatable :: g_ws(:,:), g_wo(:,:)
+    integer :: lv_sc
     logical :: have_ws
 
     if (dtau == 0.0d0) return
-    call fdm_fine_rebuild_from_ramses()
-    call fdm_fine_compute_forces(g_ws, have_ws)
+    s_open = merge(1.0d0, bh_ramp_factor(t - dtau, fdm_bh_ramp_time), cosmo)
+    s_next = merge(1.0d0, bh_ramp_factor(t, fdm_bh_ramp_time), cosmo)
+    if (g_step_valid .and. g_step_topover == fdm_fine_topology_ver .and. g_mesh%initialized &
+         .and. abs(g_step_s_open - s_open) <= 1.0d-14) then
+       have_ws = g_step_have_ws
+       if (allocated(g_step_ws)) call move_alloc(g_step_ws, g_ws)
+       if (allocated(g_step_wo)) call move_alloc(g_step_wo, g_wo)
+       g_step_valid = .false.
+       if (cosmo .and. g_step_aexp > 0.0d0 .and. aexp /= g_step_aexp) then
+          scale_a = aexp / g_step_aexp
+          do lv_sc = g_mesh%base, g_mesh%top
+             g_mesh%lev(lv_sc)%phi = scale_a * g_mesh%lev(lv_sc)%phi
+          end do
+          if (allocated(g_ws)) g_ws = scale_a * g_ws
+          if (allocated(g_wo)) g_wo = scale_a * g_wo
+       end if
+    else
+       g_step_valid = .false.
+       call fdm_fine_rebuild_from_ramses()
+       call fdm_fine_compute_forces(g_ws, have_ws, g_wo, s_ramp_in=s_open)
+    end if
+    if (fdm_sink_ledger .and. nstep_coarse == 0 .and. nrestart == 0 .and. .not. g_ledger_step0_done) then
+       g_w_ramp = 0.0d0
+       if (allocated(g_wo)) then
+          call fdm_write_sink_ledger_row(0.0d0, g_wo, size(g_wo, 2), t - dtau)
+       else
+          call fdm_write_sink_ledger_row(0.0d0, t_override=t - dtau)
+       end if
+       g_ledger_step0_done = .true.
+    end if
+    g_step_s_open = s_open
+    if (.not. cosmo .and. fdm_bh_ramp_time > 0.0d0) then
+       ds_ramp = s_next - s_open
+       if (ds_ramp /= 0.0d0) g_w_ramp = g_w_ramp + 0.5d0 * ds_ramp * g_v_bhw
+    end if
 
     if (fdm_split_order == 4) then
        yw1 = 1.0d0 / (2.0d0 - 2.0d0**(1.0d0/3.0d0))
@@ -6706,6 +7053,7 @@ contains
        fdm_pending_dt = dtau
     end if
     if (allocated(g_ws)) deallocate(g_ws)
+    if (allocated(g_wo)) deallocate(g_wo)
   end subroutine fdm_fine_open_step
 
   ! ================================================================
@@ -6715,21 +7063,21 @@ contains
     use amr_commons, only: active, son, flag1, xg, nlevelmax, levelmin, &
          icoarse_min, jcoarse_min, kcoarse_min, icoarse_max, hydro, omega_m, omega_b, ncoarse, &
          cosmo, aexp, sink, myid
-    use amr_parameters, only: fdm_nrefine_dB, fdm_refine_rho_min, fdm_refine_stay, fdm_hole_cells, &
-         fdm_fluid_rho, fdm_fluid_bend, fdm_fluid_steps
+    use amr_parameters, only: fdm_nrefine_dB, fdm_refine_rho_min, fdm_refine_overdens, fdm_refine_stay, fdm_hole_cells, &
+         fdm_fluid_rho, fdm_fluid_bend, fdm_fluid_steps, fdm_center_refine_r
     use fdm_commons, only: fdm_fast_share, hbar_code, fdm_norm_init
     use pm_commons, only: nsink, xsink, msink
 #include "amr_index.h"
     integer, intent(in) :: ilevel
     type(level_pad_t) :: xre(MAX_LEV), xim(MAX_LEV)
-    type(level_cell_t) :: rho_c(MAX_LEV), k2_c(MAX_LEV), fl_want(MAX_LEV)
+    type(level_cell_t) :: rho_c(MAX_LEV), k2_c(MAX_LEV), fl_want(MAX_LEV), rmax_c(MAX_LEV)
     real(dp), allocatable :: z_re(:,:,:,:), z_im(:,:,:,:), known_fl(:,:,:,:)
     integer :: lv, low_op, b, i, j, k, o, q, ci, cj, ck, n_oct, n_hit
     integer :: n_side, g(3), b_xyz(3), sub_xyz(3), oct_xyz(3), igrid, ind, icell, idx_b
     integer :: ks, side_o, lo_o(3), cnt_o(3), q_o, ox_h, oy_h, oz_h, ob_bit
     real(dp) :: lim_k2, ease, gsum, msum, dm_share, scale_lvl, skip_loc(3), s_g
-    real(dp) :: factG, b_rad, size_o, x_m(3), fast_fl, mean_fl
-    logical :: is_fine, beyond, has_fl, has_w
+    real(dp) :: factG, b_rad, size_o, x_m(3), fast_fl, mean_fl, rmax_oct, rho_min_eff
+    logical :: is_fine, beyond, has_fl, has_w, ok_rho, ok_od
     integer(int64), allocatable :: want_k(:), want_tmp(:), want_all(:)
     integer :: n_want, n_all, cap_want
     integer(int64) :: bk, ok_key
@@ -6748,6 +7096,7 @@ contains
     call alloc_level_pad(g_mesh, xim)
     call alloc_level_cell(g_mesh, rho_c)
     call alloc_level_cell(g_mesh, k2_c)
+    call alloc_level_cell(g_mesh, rmax_c)
     if (has_fl .and. has_w) then
        allocate(z_re(LO:HI, LO:HI, LO:HI, max(g_mesh%lev(low_op)%nb, 1)))
        allocate(z_im(LO:HI, LO:HI, LO:HI, max(g_mesh%lev(low_op)%nb, 1)))
@@ -6784,6 +7133,7 @@ contains
                   do i = 0, NB - 1
                      if (.not. is_leaf_cell(L%cv(b), i, j, k)) cycle
                      rho_c(lv)%a(i,j,k,b) = xre(lv)%a(i,j,k,b)**2 + xim(lv)%a(i,j,k,b)**2
+                     rmax_c(lv)%a(i,j,k,b) = rho_c(lv)%a(i,j,k,b)
                      s_g = 0.0d0
                      beyond = (i == 0 .and. open_side_d(L, b, 13, 0, 0))
                      s_g = s_g + 0.5d0*((xre(lv)%a(i-1,j,k,b)-xre(lv)%a(i,j,k,b))**2 + &
@@ -6813,6 +7163,7 @@ contains
     do lv = g_mesh%top, max(g_mesh%first_wave, ilevel) + 1, -1
        call cm_restrict_mean_cell(g_mesh, lv, k2_c(lv)%a, k2_c(lv - 1)%a)
        call cm_restrict_mean_cell(g_mesh, lv, rho_c(lv)%a, rho_c(lv - 1)%a)
+       call cm_restrict_max_cell(g_mesh, lv, rmax_c(lv)%a, rmax_c(lv - 1)%a)
     end do
 
     lim_k2 = (TWOPI_DP / dble(max(fdm_nrefine_dB, 1)))**2
@@ -6853,16 +7204,21 @@ contains
                   if (beside_border(L, b, o)) cycle
                end if
                is_fine = btest(L%cv(b), cm_oct_bit(iand(o,1), iand(ishft(o,-1),1), ishft(o,-2)))
-               gsum = 0.0d0; msum = 0.0d0
+               gsum = 0.0d0; msum = 0.0d0; rmax_oct = 0.0d0
                do q = 0, 63
                   ci = 4*iand(o,1) + iand(q,3)
                   cj = 4*iand(ishft(o,-1),1) + iand(ishft(q,-2),3)
                   ck = 4*ishft(o,-2) + ishft(q,-4)
                   gsum = gsum + k2_c(ilevel)%a(ci,cj,ck,b)
                   msum = msum + rho_c(ilevel)%a(ci,cj,ck,b)
+                  rmax_oct = max(rmax_oct, rmax_c(ilevel)%a(ci,cj,ck,b))
                end do
             ease = merge(fdm_refine_stay, 1.0d0, is_fine)
-            if (gsum * L%h * L%h * ease * ease > lim_k2 * msum) then
+            ok_od = .false.
+            if (cosmo .and. fdm_refine_overdens > 0.0d0) then
+               ok_od = (rmax_oct * ease > fdm_refine_overdens * dm_share * (0.25d0 ** max(0, nlevelmax - 1 - ilevel)))
+            end if
+            if (gsum * L%h * L%h * ease * ease > lim_k2 * msum .or. ok_od) then
                block
                  integer :: b_xyz_z(3)
                  if (g_mesh%n_zoom > 0) then
@@ -6870,7 +7226,15 @@ contains
                     if (zoom_rule_fn(g_mesh, ilevel, b_xyz_z, o) < 0) cycle
                  end if
                end block
-               if ((msum / 64.0d0) * ease > fdm_refine_rho_min * dm_share) then
+               if (ok_od) then
+                  ok_rho = .true.
+               else if (cosmo .and. fdm_refine_rho_min > 0.0d0) then
+                  rho_min_eff = fdm_refine_rho_min * dm_share * (0.25d0 ** max(0, nlevelmax - 1 - ilevel))
+                  ok_rho = (rmax_oct * ease > rho_min_eff)
+               else
+                  ok_rho = ((msum / 64.0d0) * ease > fdm_refine_rho_min * dm_share)
+               end if
+               if (ok_rho) then
                   if (n_want >= cap_want) then
                      allocate(want_tmp(2 * cap_want))
                      want_tmp(1:n_want) = want_k(1:n_want)
@@ -6922,6 +7286,56 @@ contains
                want_k(n_want) = ior(ishft(cm_key(b_xyz(1), b_xyz(2), b_xyz(3)), 3), int(ob_bit, int64))
             end do
          end do
+      end if
+      ! Enforce deterministic nested nuclear refinement boxes around binary COM (or box center)
+      if (fdm_center_refine_r(ilevel) > 0.0d0 .and. ilevel < nlevelmax) then
+         block
+           real(dp) :: x_ctr(3), m_sum, dx_s(3), r_box
+           r_box = fdm_center_refine_r(ilevel)
+           size_o = 4.0d0 * L%h
+           side_o = L%n / 4
+           skip_loc = [dble(icoarse_min), dble(jcoarse_min), dble(kcoarse_min)] * g_mesh%boxlen_eff
+           if (sink .and. nsink > 0) then
+              x_ctr = xsink(1, 1:3) - skip_loc
+              m_sum = msink(1)
+              dx_s = 0.0d0
+              do ks = 2, nsink
+                 do i = 1, 3
+                    dx_s(i) = dx_s(i) + msink(ks) * (xsink(ks, i) - xsink(1, i) - &
+                         g_mesh%boxlen_eff * dnint((xsink(ks, i) - xsink(1, i)) / g_mesh%boxlen_eff))
+                 end do
+                 m_sum = m_sum + msink(ks)
+              end do
+              do i = 1, 3
+                 x_ctr(i) = modulo(x_ctr(i) + dx_s(i) / max(m_sum, 1.0d-300), g_mesh%boxlen_eff)
+              end do
+           else
+              x_ctr = 0.5d0 * g_mesh%boxlen_eff
+           end if
+           do i = 1, 3
+              lo_o(i) = floor((x_ctr(i) - r_box) / size_o)
+              cnt_o(i) = floor((x_ctr(i) + r_box) / size_o) - lo_o(i) + 1
+              if (cnt_o(i) > side_o) cnt_o(i) = side_o
+           end do
+           do q_o = 0, cnt_o(1) * cnt_o(2) * cnt_o(3) - 1
+              ox_h = modulo(lo_o(1) + modulo(q_o, cnt_o(1)), side_o)
+              oy_h = modulo(lo_o(2) + modulo(q_o / cnt_o(1), cnt_o(2)), side_o)
+              oz_h = modulo(lo_o(3) + q_o / (cnt_o(1) * cnt_o(2)), side_o)
+              b_xyz = [ox_h / 2, oy_h / 2, oz_h / 2]
+              ob_bit = iand(ox_h, 1) + 2*iand(oy_h, 1) + 4*iand(oz_h, 1)
+              if (g_mesh%n_zoom > 0) then
+                 if (zoom_rule_fn(g_mesh, ilevel, b_xyz, ob_bit) < 0) cycle
+              end if
+              if (n_want >= cap_want) then
+                 allocate(want_tmp(2 * cap_want))
+                 want_tmp(1:n_want) = want_k(1:n_want)
+                 call move_alloc(want_tmp, want_k)
+                 cap_want = 2 * cap_want
+              end if
+              n_want = n_want + 1
+              want_k(n_want) = ior(ishft(cm_key(b_xyz(1), b_xyz(2), b_xyz(3)), 3), int(ob_bit, int64))
+           end do
+         end block
       end if
       ! Enforce zoom region rules on ilevel (CosmoLag wanted_octants)
       if (g_mesh%n_zoom > 0) then
@@ -6992,6 +7406,7 @@ contains
     call free_level_pad(g_mesh, xim)
     call free_level_cell(g_mesh, rho_c)
     call free_level_cell(g_mesh, k2_c)
+    call free_level_cell(g_mesh, rmax_c)
   end subroutine fdm_fine_flag_level
 
   subroutine fdm_fine_clear_pending_flags()
@@ -7004,14 +7419,14 @@ contains
   end subroutine fdm_fine_clear_pending_flags
 
   subroutine fdm_fine_close_level_flags(ilevel)
-    use amr_commons, only: active, flag1, xg, nlevelmax, levelmin, &
+    use amr_commons, only: active, son, flag1, xg, nlevelmax, levelmin, &
          icoarse_min, jcoarse_min, kcoarse_min, numbtot, ncoarse, init, nflag
 #include "amr_index.h"
 #ifndef WITHOUTMPI
     include 'mpif.h'
 #endif
     integer, intent(in) :: ilevel
-    integer :: i, ind, igrid, n_loc, n_glob, n_halo, side_oct, d, ox(3), nx_o(3), info
+    integer :: i, ind, igrid, n_loc, n_glob, n_halo, n_child_keep, side_oct, d, ox(3), nx_o(3), info
     logical :: any_flag
     real(dp) :: skip_loc(3), scale_lvl
     integer :: g(3), b_xyz(3), oct_xyz(3)
@@ -7040,7 +7455,9 @@ contains
           g_has_pending_oct(ilevel + 1) = .false.
        end if
     end if
-    allocate(loc_k(max(active(ilevel)%ngrid + n_halo, 1)))
+    n_child_keep = 0
+    if (ilevel + 1 < nlevelmax) n_child_keep = active(ilevel + 1)%ngrid
+    allocate(loc_k(max(active(ilevel)%ngrid + n_child_keep + n_halo, 1)))
     n_loc = 0
 
     ! Any flagged cell in a 4^3 octant promotes the entire octant
@@ -7066,6 +7483,29 @@ contains
        n_loc = n_loc + 1
        loc_k(n_loc) = ior(ishft(bk, 3), int(oct_xyz(1) + 2*oct_xyz(2) + 4*oct_xyz(3), int64))
     end do
+
+    ! Protect parent 4^3 octants of any child grid at ilevel+1 that still has grandchildren (son>0) or flags
+    if (ilevel + 1 < nlevelmax) then
+       do i = 1, active(ilevel + 1)%ngrid
+          igrid = active(ilevel + 1)%igrid(i)
+          any_flag = .false.
+          do ind = 1, twotondim
+             if (son(ICELL_OF(igrid, ind)) > 0 .or. flag1(ICELL_OF(igrid, ind)) /= 0) then
+                any_flag = .true.
+                exit
+             end if
+          end do
+          if (.not. any_flag) cycle
+          g(1) = modulo(floor((xg(igrid, 1) - skip_loc(1)) * scale_lvl), 2 * side_oct)
+          g(2) = modulo(floor((xg(igrid, 2) - skip_loc(2)) * scale_lvl), 2 * side_oct)
+          g(3) = modulo(floor((xg(igrid, 3) - skip_loc(3)) * scale_lvl), 2 * side_oct)
+          b_xyz = g / 4
+          oct_xyz = modulo(g, 4) / 2
+          bk = cm_key(b_xyz(1), b_xyz(2), b_xyz(3))
+          n_loc = n_loc + 1
+          loc_k(n_loc) = ior(ishft(bk, 3), int(oct_xyz(1) + 2*oct_xyz(2) + 4*oct_xyz(3), int64))
+       end do
+    end if
 
     ! Add 27-neighbor closure of child level's wanted 4^3 octants
     if (n_halo > 0) then
@@ -7236,6 +7676,7 @@ contains
   end subroutine restore_blocks_from_snap
 
   subroutine fdm_fine_post_remesh(skip_rescale)
+    use amr_parameters, only: fdm_remesh_rescale
     use fdm_commons, only: fdm_remesh_in_progress, fdm_remesh_loss, hbar_code
 #ifndef WITHOUTMPI
     include 'mpif.h'
@@ -7248,6 +7689,7 @@ contains
     integer :: old_nb, diff_loc, diff_glob
 
     do_scale = .true.
+    g_step_valid = .false.
     if (present(skip_rescale)) do_scale = .not. skip_rescale
     if (.not. g_have_snap) then
        call fdm_fine_init_from_ramses()
@@ -7334,13 +7776,15 @@ contains
        end if
     end do
 
-    ! Restore mass with one global scalar factor when mesh changed
+    ! Record remesh mass defect; only rescale globally when fdm_remesh_rescale=.true.
     if (do_scale .and. g_remesh_mass_before > 0.0d0) then
        mass_now = mesh_mass(g_mesh)
        if (mass_now > 0.0d0) then
           fdm_remesh_loss = max(fdm_remesh_loss, abs(mass_now / g_remesh_mass_before - 1.0d0))
-          fac = sqrt(g_remesh_mass_before / mass_now)
-          call scale_all_field(g_mesh, fac)
+          if (fdm_remesh_rescale) then
+             fac = sqrt(g_remesh_mass_before / mass_now)
+             call scale_all_field(g_mesh, fac)
+          end if
        end if
     end if
 
@@ -7476,12 +7920,14 @@ contains
     use fdm_commons, only: fdm_remesh_loss, fdm_fast_share, fdm_last_cheb_terms, &
          hbar_code, fdm_bohr_cells
     use pm_commons, only: nsink, msink
-    real(dp) :: mass, kin, pot, rho_max, fast, heavy, factG
+    real(dp) :: mass, kin, pot, rho_max, fast, heavy, m_tot_bh, bohr_bin, factG
     call fdm_fine_totals(mass, kin, pot, rho_max, fast)
     fdm_fast_share = fast
     fdm_bohr_cells = 0.0d0
+    bohr_bin = 0.0d0
     if (sink .and. nsink > 0) then
        heavy = maxval(msink(1:nsink))
+       m_tot_bh = sum(msink(1:nsink))
        if (heavy > 0.0d0 .and. g_mesh%lev(g_mesh%top)%h > 0.0d0) then
           if (cosmo) then
              factG = (3.0d0 / (8.0d0 * PI_DP)) * omega_m * aexp
@@ -7490,18 +7936,20 @@ contains
           end if
           fdm_bohr_cells = (hbar_code * hbar_code / max(factG * heavy, 1.0d-300)) / &
                g_mesh%lev(g_mesh%top)%h
+          bohr_bin = (hbar_code * hbar_code / max(factG * m_tot_bh, 1.0d-300)) / &
+               g_mesh%lev(g_mesh%top)%h
        end if
     end if
     if (myid == 1) then
        if (fdm_bohr_cells > 0.0d0) then
-          write(*,'(A,ES20.12,A,ES12.4,A,ES12.4,A,ES10.3,A,ES10.3,A,I0,A,I2,A,F8.3)') &
+          write(*,'(A,ES20.12,A,ES12.4,A,ES12.4,A,ES10.3,A,ES10.3,A,I0,A,I2,A,F8.3,A,F8.3)') &
                ' FDM: M_tot=', mass, '  rho_max=', rho_max, '  E_kin=', kin, &
                '  fast=', fast, '  remesh_loss=', fdm_remesh_loss, &
                '  cheb=', fdm_last_cheb_terms, '  top_lv=', g_mesh%top, &
-               '  bohr=', fdm_bohr_cells
-          if (fdm_bohr_cells < 2.0d0) then
-             write(*,'(A,F6.3,A)') ' FDM WARNING: SMBH Bohr radius resolved by only ', &
-                  fdm_bohr_cells, ' finest cells (< 2.0)'
+               '  bohr_bin=', bohr_bin, '  bohr_single=', fdm_bohr_cells
+          if (bohr_bin < 4.0d0) then
+             write(*,'(A,F6.3,A)') ' FDM WARNING: binary Bohr radius resolved by only ', &
+                  bohr_bin, ' finest cells (< 4.0)'
           end if
        else
           write(*,'(A,ES20.12,A,ES12.4,A,ES12.4,A,ES10.3,A,ES10.3,A,I0,A,I2)') &
@@ -8576,6 +9024,463 @@ contains
        call clean_stop
     end if
   end subroutine fdm_zoom_check_speed
+
+  ! ================================================================
+  ! Opt-in Nuclear Multi-Patch Complex IC Loader (FDM_NUCLEAR_IC_V1)
+  ! ================================================================
+  logical function fdm_nuclear_is_active() result(yes)
+    yes = g_nuc_ic%active
+  end function fdm_nuclear_is_active
+
+  subroutine fdm_nuclear_free_ic()
+    integer :: ip
+    if (allocated(g_nuc_ic%p)) then
+       do ip = 1, size(g_nuc_ic%p)
+          if (allocated(g_nuc_ic%p(ip)%re)) deallocate(g_nuc_ic%p(ip)%re)
+          if (allocated(g_nuc_ic%p(ip)%im)) deallocate(g_nuc_ic%p(ip)%im)
+       end do
+       deallocate(g_nuc_ic%p)
+    end if
+    g_nuc_ic%active = .false.
+    g_nuc_ic%n_patches = 0
+    g_nuc_ic%boxlen_file = 0.0d0
+  end subroutine fdm_nuclear_free_ic
+
+  subroutine fdm_nuclear_load_ic(filename)
+    use amr_commons, only: myid, boxlen, icoarse_min, icoarse_max
+#ifndef WITHOUTMPI
+    include 'mpif.h'
+#endif
+    character(len=*), intent(in) :: filename
+    integer :: ilun, ios, ip, n_p, dims(3), info, err_i
+    real(dp) :: box_eff, box_f, hdr_d(4)
+    character(len=16) :: magic
+    logical :: ex
+
+    call fdm_nuclear_free_ic()
+    box_eff = boxlen / dble(icoarse_max - icoarse_min + 1)
+    err_i = 0; n_p = 0; box_f = 0.0d0
+
+    if (myid == 1) then
+       inquire(file=trim(filename), exist=ex)
+       if (.not. ex) then
+          write(*,'(A,A)') 'ERROR: missing fdm_nuclear_ic_file: ', trim(filename)
+          err_i = 1
+       else
+          ilun = 96
+          open(unit=ilun, file=trim(filename), form='unformatted', access='stream', status='old', action='read', iostat=ios)
+          if (ios /= 0) then
+             write(*,'(A,A,A,I0)') 'ERROR: cannot open fdm_nuclear_ic_file ', trim(filename), ' iostat=', ios
+             err_i = 1
+          else
+             read(ilun, iostat=ios) magic
+             read(ilun, iostat=ios) n_p
+             read(ilun, iostat=ios) box_f
+             if (ios /= 0 .or. magic(1:15) /= 'FDM_NUCLEAR_IC1' .or. n_p <= 0 .or. n_p > 32) then
+                write(*,'(A,A)') 'ERROR: invalid FDM_NUCLEAR_IC1 header in ', trim(filename)
+                err_i = 1
+             else if (abs(box_f / box_eff - 1.0d0) > 1.0d-9) then
+                write(*,'(A,ES18.10,A,ES18.10)') 'ERROR: fdm_nuclear_ic_file boxlen mismatch: file=', &
+                     box_f, ' namelist=', box_eff
+                err_i = 1
+             else
+                allocate(g_nuc_ic%p(n_p))
+                do ip = 1, n_p
+                   read(ilun, iostat=ios) dims(1:3)
+                   read(ilun, iostat=ios) hdr_d(1:4)
+                   if (ios /= 0 .or. any(dims <= 0) .or. hdr_d(4) <= 0.0d0) then
+                      write(*,'(A,I0)') 'ERROR: invalid patch header in fdm_nuclear_ic_file patch=', ip
+                      err_i = 1
+                      exit
+                   end if
+                   g_nuc_ic%p(ip)%nx = dims(1)
+                   g_nuc_ic%p(ip)%ny = dims(2)
+                   g_nuc_ic%p(ip)%nz = dims(3)
+                   g_nuc_ic%p(ip)%x0 = hdr_d(1:3)
+                   g_nuc_ic%p(ip)%dx = hdr_d(4)
+                   allocate(g_nuc_ic%p(ip)%re(dims(1), dims(2), dims(3)))
+                   allocate(g_nuc_ic%p(ip)%im(dims(1), dims(2), dims(3)))
+                   read(ilun, iostat=ios) g_nuc_ic%p(ip)%re
+                   if (ios == 0) read(ilun, iostat=ios) g_nuc_ic%p(ip)%im
+                   if (ios /= 0) then
+                      write(*,'(A,I0)') 'ERROR: truncated patch data in fdm_nuclear_ic_file patch=', ip
+                      err_i = 1
+                      exit
+                   end if
+                end do
+             end if
+             close(ilun)
+          end if
+       end if
+    end if
+#ifndef WITHOUTMPI
+    call MPI_BCAST(err_i, 1, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
+    if (err_i /= 0) call clean_stop
+    call MPI_BCAST(n_p, 1, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
+    call MPI_BCAST(box_f, 1, MPI_DOUBLE_PRECISION, 0, MPI_COMM_WORLD, info)
+    if (myid /= 1) allocate(g_nuc_ic%p(n_p))
+    do ip = 1, n_p
+       if (myid == 1) then
+          dims = [g_nuc_ic%p(ip)%nx, g_nuc_ic%p(ip)%ny, g_nuc_ic%p(ip)%nz]
+          hdr_d(1:3) = g_nuc_ic%p(ip)%x0
+          hdr_d(4) = g_nuc_ic%p(ip)%dx
+       end if
+       call MPI_BCAST(dims, 3, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
+       call MPI_BCAST(hdr_d, 4, MPI_DOUBLE_PRECISION, 0, MPI_COMM_WORLD, info)
+       if (myid /= 1) then
+          g_nuc_ic%p(ip)%nx = dims(1)
+          g_nuc_ic%p(ip)%ny = dims(2)
+          g_nuc_ic%p(ip)%nz = dims(3)
+          g_nuc_ic%p(ip)%x0 = hdr_d(1:3)
+          g_nuc_ic%p(ip)%dx = hdr_d(4)
+          allocate(g_nuc_ic%p(ip)%re(dims(1), dims(2), dims(3)))
+          allocate(g_nuc_ic%p(ip)%im(dims(1), dims(2), dims(3)))
+       end if
+       call MPI_BCAST(g_nuc_ic%p(ip)%re, dims(1)*dims(2)*dims(3), MPI_DOUBLE_PRECISION, 0, MPI_COMM_WORLD, info)
+       call MPI_BCAST(g_nuc_ic%p(ip)%im, dims(1)*dims(2)*dims(3), MPI_DOUBLE_PRECISION, 0, MPI_COMM_WORLD, info)
+    end do
+#else
+    if (err_i /= 0) call clean_stop
+#endif
+    g_nuc_ic%n_patches = n_p
+    g_nuc_ic%boxlen_file = box_f
+    g_nuc_ic%active = .true.
+    if (myid == 1) then
+       write(*,'(A,A,A,I0,A,ES12.5)') ' FDM nuclear IC loaded: ', trim(filename), &
+            ' patches=', n_p, ' boxlen=', box_f
+    end if
+  end subroutine fdm_nuclear_load_ic
+
+  pure subroutine eval_nuclear_ic(x_pos, re_out, im_out)
+    real(dp), intent(in) :: x_pos(3)
+    real(dp), intent(out) :: re_out, im_out
+    integer :: ip, i0, j0, k0, i1, j1, k1, nx_p, ny_p, nz_p
+    real(dp) :: fx, fy, fz, tx, ty, tz, xw(3), dx_p
+    real(dp) :: c000, c100, c010, c110, c001, c101, c011, c111
+
+    xw = modulo(x_pos, g_nuc_ic%boxlen_file)
+    do ip = g_nuc_ic%n_patches, 1, -1
+       nx_p = g_nuc_ic%p(ip)%nx
+       ny_p = g_nuc_ic%p(ip)%ny
+       nz_p = g_nuc_ic%p(ip)%nz
+       dx_p = g_nuc_ic%p(ip)%dx
+       fx = (xw(1) - g_nuc_ic%p(ip)%x0(1)) / dx_p - 0.5d0
+       fy = (xw(2) - g_nuc_ic%p(ip)%x0(2)) / dx_p - 0.5d0
+       fz = (xw(3) - g_nuc_ic%p(ip)%x0(3)) / dx_p - 0.5d0
+       if (ip > 1) then
+          if (fx < 1.0d0 .or. fx > dble(nx_p) - 2.0d0) cycle
+          if (fy < 1.0d0 .or. fy > dble(ny_p) - 2.0d0) cycle
+          if (fz < 1.0d0 .or. fz > dble(nz_p) - 2.0d0) cycle
+          i0 = floor(fx); j0 = floor(fy); k0 = floor(fz)
+          tx = fx - dble(i0); ty = fy - dble(j0); tz = fz - dble(k0)
+          i0 = i0 + 1; j0 = j0 + 1; k0 = k0 + 1
+          i1 = i0 + 1; j1 = j0 + 1; k1 = k0 + 1
+       else
+          i0 = floor(fx); j0 = floor(fy); k0 = floor(fz)
+          tx = fx - dble(i0); ty = fy - dble(j0); tz = fz - dble(k0)
+          i0 = modulo(i0, nx_p) + 1; i1 = modulo(i0, nx_p) + 1
+          j0 = modulo(j0, ny_p) + 1; j1 = modulo(j0, ny_p) + 1
+          k0 = modulo(k0, nz_p) + 1; k1 = modulo(k0, nz_p) + 1
+       end if
+       c000 = g_nuc_ic%p(ip)%re(i0,j0,k0); c100 = g_nuc_ic%p(ip)%re(i1,j0,k0)
+       c010 = g_nuc_ic%p(ip)%re(i0,j1,k0); c110 = g_nuc_ic%p(ip)%re(i1,j1,k0)
+       c001 = g_nuc_ic%p(ip)%re(i0,j0,k1); c101 = g_nuc_ic%p(ip)%re(i1,j0,k1)
+       c011 = g_nuc_ic%p(ip)%re(i0,j1,k1); c111 = g_nuc_ic%p(ip)%re(i1,j1,k1)
+       re_out = ((c000*(1.0d0-tx) + c100*tx)*(1.0d0-ty) + (c010*(1.0d0-tx) + c110*tx)*ty)*(1.0d0-tz) + &
+                ((c001*(1.0d0-tx) + c101*tx)*(1.0d0-ty) + (c011*(1.0d0-tx) + c111*tx)*ty)*tz
+       c000 = g_nuc_ic%p(ip)%im(i0,j0,k0); c100 = g_nuc_ic%p(ip)%im(i1,j0,k0)
+       c010 = g_nuc_ic%p(ip)%im(i0,j1,k0); c110 = g_nuc_ic%p(ip)%im(i1,j1,k0)
+       c001 = g_nuc_ic%p(ip)%im(i0,j0,k1); c101 = g_nuc_ic%p(ip)%im(i1,j0,k1)
+       c011 = g_nuc_ic%p(ip)%im(i0,j1,k1); c111 = g_nuc_ic%p(ip)%im(i1,j1,k1)
+       im_out = ((c000*(1.0d0-tx) + c100*tx)*(1.0d0-ty) + (c010*(1.0d0-tx) + c110*tx)*ty)*(1.0d0-tz) + &
+                ((c001*(1.0d0-tx) + c101*tx)*(1.0d0-ty) + (c011*(1.0d0-tx) + c111*tx)*ty)*tz
+       return
+    end do
+    re_out = 0.0d0; im_out = 0.0d0
+  end subroutine eval_nuclear_ic
+
+  subroutine fdm_nuclear_apply_to_ramses()
+    use amr_commons, only: myid, levelmin, nlevelmax, headl, next, son, xg, &
+         icoarse_min, jcoarse_min, kcoarse_min, icoarse_max, boxlen, ncoarse, amr_block_size
+    use poisson_commons, only: psi_re, psi_im
+    use fdm_commons, only: fdm_norm_init, fdm_turns
+#include "amr_index.h"
+#ifndef WITHOUTMPI
+    include 'mpif.h'
+#endif
+    integer :: lv, ind, igrid, icell, ix, iy, iz, info
+    real(dp) :: dx, box_eff, skip_loc(3), xc(twotondim, 3), xcell(3), pr, pi_v, mass_loc, mass_glob
+
+    if (.not. g_nuc_ic%active) return
+    fdm_turns = 0
+    box_eff = boxlen / dble(icoarse_max - icoarse_min + 1)
+    skip_loc = [dble(icoarse_min), dble(jcoarse_min), dble(kcoarse_min)]
+    mass_loc = 0.0d0
+    do lv = levelmin, nlevelmax
+       dx = 0.5d0**lv
+       do ind = 1, twotondim
+          iz = (ind - 1) / 4
+          iy = (ind - 1 - 4 * iz) / 2
+          ix = ind - 1 - 2 * iy - 4 * iz
+          xc(ind, 1) = (dble(ix) - 0.5d0) * dx
+          xc(ind, 2) = (dble(iy) - 0.5d0) * dx
+          xc(ind, 3) = (dble(iz) - 0.5d0) * dx
+       end do
+       do ind = 1, twotondim
+          igrid = headl(myid, lv)
+          do while (igrid > 0)
+             icell = ICELL_OF(igrid, ind)
+             if (son(icell) == 0) then
+                xcell(1:3) = (xg(igrid, 1:3) + xc(ind, 1:3) - skip_loc(1:3)) * box_eff
+                call eval_nuclear_ic(xcell, pr, pi_v)
+                psi_re(icell) = pr
+                psi_im(icell) = pi_v
+                mass_loc = mass_loc + (pr * pr + pi_v * pi_v) * (dx * box_eff)**3
+             end if
+             igrid = next(igrid)
+          end do
+       end do
+    end do
+    mass_glob = mass_loc
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(mass_loc, mass_glob, 1, MPI_DOUBLE_PRECISION, MPI_SUM, MPI_COMM_WORLD, info)
+#endif
+    fdm_norm_init = mass_glob / (box_eff**3)
+    do lv = levelmin, nlevelmax
+       call make_virtual_fine_dp(psi_re(1), lv)
+       call make_virtual_fine_dp(psi_im(1), lv)
+    end do
+    if (myid == 1) write(*,'(A,ES20.12)') ' FDM nuclear IC applied: M_tot=', mass_glob
+  end subroutine fdm_nuclear_apply_to_ramses
+
+  ! ================================================================
+  ! Time-Synchronized Binary & Wave Ledger (fdm_sink_ledger.csv)
+  ! ================================================================
+  subroutine fdm_write_sink_ledger_row(dt_row, g_wave_only, npts_w, t_override)
+    use amr_commons, only: myid, nstep_coarse, nrestart, t, aexp, cosmo, omega_m, sink, &
+         icoarse_min, jcoarse_min, kcoarse_min, fdm_ledger_r, fdm_nrefine_dB
+    use amr_parameters, only: fdm_bh_ramp_time
+    use pm_commons, only: nsink, xsink, vsink, msink
+    use fdm_commons, only: hbar_code, fdm_remesh_loss
+#ifndef WITHOUTMPI
+    include 'mpif.h'
+#endif
+    real(dp), intent(in) :: dt_row
+    real(dp), intent(in), optional :: g_wave_only(3, *)
+    integer, intent(in), optional :: npts_w
+    real(dp), intent(in), optional :: t_override
+
+    type(level_pad_t) :: xre(MAX_LEV), xim(MAX_LEV)
+    integer :: lv, b, i, j, k, ks, d_i, xyz(3), info, ilun, ios, nw, step_w
+    real(dp) :: mass_w, kin_w, pot_w, rho_max_w, fast_w, t_val, bohr_c, bohr_single, factG, heavy, m_tot_bh
+    real(dp) :: skip_l(3), x_ctr(3), m_sum, dx_s(3), xw(3), dv(3), r_dist, vol, wv, rho_v
+    real(dp) :: gre(3), gim(3), inv2h, g2, espec, map_loc(4), map_glob(4), ekin_bh, s_row
+    real(dp) :: phi_ref_loc(2), phi_ref_glob(2), phi_ref, m_eff_ref
+    real(dp) :: x1(3), x2(3), v1(3), v2(3), gw1(3), gw2(3), m1, m2
+    logical :: ex
+
+    if (.not. g_mesh%initialized) return
+    call mesh_totals(g_mesh, hbar_code, fdm_nrefine_dB, mass_w, kin_w, pot_w, rho_max_w, fast_w)
+    skip_l = [dble(icoarse_min), dble(jcoarse_min), dble(kcoarse_min)] * g_mesh%boxlen_eff
+    t_val = t
+    if (present(t_override)) t_val = t_override
+    if (cosmo) then
+       factG = (3.0d0 / (8.0d0 * PI_DP)) * omega_m * aexp
+       s_row = 1.0d0
+    else
+       factG = 1.0d0
+       s_row = bh_ramp_factor(t_val, fdm_bh_ramp_time)
+    end if
+
+    x1 = 0.0d0; x2 = 0.0d0; v1 = 0.0d0; v2 = 0.0d0
+    gw1 = 0.0d0; gw2 = 0.0d0; m1 = 0.0d0; m2 = 0.0d0
+    bohr_c = 0.0d0; bohr_single = 0.0d0; ekin_bh = 0.0d0; m_tot_bh = 0.0d0
+    nw = 0
+    if (present(npts_w)) nw = npts_w
+
+    if (sink .and. nsink > 0) then
+       x1 = xsink(1, 1:3) - skip_l; v1 = vsink(1, 1:3); m1 = msink(1)
+       if (present(g_wave_only) .and. nw >= 1) gw1 = g_wave_only(1:3, 1)
+       if (nsink >= 2) then
+          x2 = xsink(2, 1:3) - skip_l; v2 = vsink(2, 1:3); m2 = msink(2)
+          if (present(g_wave_only) .and. nw >= 2) gw2 = g_wave_only(1:3, 2)
+       end if
+       x_ctr = x1
+       m_sum = m1
+       dx_s = 0.0d0
+       ekin_bh = 0.5d0 * msink(1) * sum(vsink(1, 1:3)**2)
+       do ks = 2, nsink
+          do d_i = 1, 3
+             dx_s(d_i) = dx_s(d_i) + msink(ks) * (xsink(ks, d_i) - xsink(1, d_i) - &
+                  g_mesh%boxlen_eff * dnint((xsink(ks, d_i) - xsink(1, d_i)) / g_mesh%boxlen_eff))
+          end do
+          m_sum = m_sum + msink(ks)
+          ekin_bh = ekin_bh + 0.5d0 * msink(ks) * sum(vsink(ks, 1:3)**2)
+       end do
+       m_tot_bh = m_sum
+       do d_i = 1, 3
+          x_ctr(d_i) = modulo(x_ctr(d_i) + dx_s(d_i) / max(m_sum, 1.0d-300), g_mesh%boxlen_eff)
+       end do
+       heavy = maxval(msink(1:nsink))
+       if (heavy > 0.0d0 .and. g_mesh%lev(g_mesh%top)%h > 0.0d0) then
+          bohr_single = (hbar_code * hbar_code / max(factG * heavy, 1.0d-300)) / g_mesh%lev(g_mesh%top)%h
+          bohr_c = (hbar_code * hbar_code / max(factG * m_tot_bh, 1.0d-300)) / g_mesh%lev(g_mesh%top)%h
+       end if
+    else
+       x_ctr = 0.5d0 * g_mesh%boxlen_eff
+    end if
+
+    call alloc_level_pad(g_mesh, xre)
+    call alloc_level_pad(g_mesh, xim)
+    do lv = g_mesh%base, g_mesh%top
+       do b = 1, g_mesh%lev(lv)%nb
+          xre(lv)%a(0:NB-1,0:NB-1,0:NB-1,b) = g_mesh%lev(lv)%psi_re(0:NB-1,0:NB-1,0:NB-1,b)
+          xim(lv)%a(0:NB-1,0:NB-1,0:NB-1,b) = g_mesh%lev(lv)%psi_im(0:NB-1,0:NB-1,0:NB-1,b)
+       end do
+    end do
+    if (g_mesh%top >= g_mesh%first_wave) then
+       call fill_around_range(g_mesh, g_mesh%first_wave, xre)
+       call fill_around_range(g_mesh, g_mesh%first_wave, xim)
+    end if
+
+    ! Zero-point potential gauge offset at outer box boundary (Phi_iso -> 0 as r -> inf)
+    m_eff_ref = mass_w + s_row * m_tot_bh
+    phi_ref_loc = 0.0d0
+    if (.not. cosmo) then
+       associate(BL => g_mesh%lev(g_mesh%base))
+         do b = 1, BL%nb
+            call cm_key_xyz(BL%key(b), xyz)
+            do k = 0, NB - 1
+               xw(3) = (dble(NB * xyz(3) + k) + 0.5d0) * BL%h
+               dv(3) = xw(3) - x_ctr(3)
+               dv(3) = dv(3) - g_mesh%boxlen_eff * dnint(dv(3) / g_mesh%boxlen_eff)
+               do j = 0, NB - 1
+                  xw(2) = (dble(NB * xyz(2) + j) + 0.5d0) * BL%h
+                  dv(2) = xw(2) - x_ctr(2)
+                  dv(2) = dv(2) - g_mesh%boxlen_eff * dnint(dv(2) / g_mesh%boxlen_eff)
+                  do i = 0, NB - 1
+                     if (.not. is_leaf_cell(BL%cv(b), i, j, k)) cycle
+                     xw(1) = (dble(NB * xyz(1) + i) + 0.5d0) * BL%h
+                     dv(1) = xw(1) - x_ctr(1)
+                     dv(1) = dv(1) - g_mesh%boxlen_eff * dnint(dv(1) / g_mesh%boxlen_eff)
+                     if (max(abs(dv(1)), abs(dv(2)), abs(dv(3))) > 0.45d0 * g_mesh%boxlen_eff) then
+                        r_dist = sqrt(dv(1)*dv(1) + dv(2)*dv(2) + dv(3)*dv(3))
+                        phi_ref_loc(1) = phi_ref_loc(1) + (BL%phi(i,j,k,b) + factG * m_eff_ref / max(r_dist, 1.0d-30))
+                        phi_ref_loc(2) = phi_ref_loc(2) + 1.0d0
+                     end if
+                  end do
+               end do
+            end do
+         end do
+       end associate
+    end if
+    phi_ref_glob = phi_ref_loc
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(phi_ref_loc, phi_ref_glob, 2, MPI_DOUBLE_PRECISION, MPI_SUM, g_mesh%comm, info)
+#endif
+    phi_ref = 0.0d0
+    if (phi_ref_glob(2) > 0.0d0) phi_ref = phi_ref_glob(1) / phi_ref_glob(2)
+
+    map_loc = 0.0d0
+    do lv = g_mesh%base, g_mesh%top
+       associate(L => g_mesh%lev(lv))
+         vol = L%h**3
+         inv2h = 0.5d0 / L%h
+         do b = 1, L%nb
+            call cm_key_xyz(L%key(b), xyz)
+            do k = 0, NB - 1
+               xw(3) = (dble(NB * xyz(3) + k) + 0.5d0) * L%h
+               dv(3) = xw(3) - x_ctr(3)
+               dv(3) = dv(3) - g_mesh%boxlen_eff * dnint(dv(3) / g_mesh%boxlen_eff)
+               do j = 0, NB - 1
+                  xw(2) = (dble(NB * xyz(2) + j) + 0.5d0) * L%h
+                  dv(2) = xw(2) - x_ctr(2)
+                  dv(2) = dv(2) - g_mesh%boxlen_eff * dnint(dv(2) / g_mesh%boxlen_eff)
+                  do i = 0, NB - 1
+                     if (.not. is_leaf_cell(L%cv(b), i, j, k)) cycle
+                     xw(1) = (dble(NB * xyz(1) + i) + 0.5d0) * L%h
+                     dv(1) = xw(1) - x_ctr(1)
+                     dv(1) = dv(1) - g_mesh%boxlen_eff * dnint(dv(1) / g_mesh%boxlen_eff)
+                     r_dist = sqrt(dv(1)*dv(1) + dv(2)*dv(2) + dv(3)*dv(3))
+                     if (lv < g_mesh%first_wave) then
+                        rho_v = max(L%psi_re(i,j,k,b), 0.0d0)
+                        wv = vol * cell_weight(L, b, i, j, k) * rho_v
+                     else
+                        rho_v = xre(lv)%a(i,j,k,b)**2 + xim(lv)%a(i,j,k,b)**2
+                        wv = vol * cell_weight(L, b, i, j, k) * rho_v
+                        gre(1) = (xre(lv)%a(i+1,j,k,b) - xre(lv)%a(i-1,j,k,b)) * inv2h
+                        gre(2) = (xre(lv)%a(i,j+1,k,b) - xre(lv)%a(i,j-1,k,b)) * inv2h
+                        gre(3) = (xre(lv)%a(i,j,k+1,b) - xre(lv)%a(i,j,k-1,b)) * inv2h
+                        gim(1) = (xim(lv)%a(i+1,j,k,b) - xim(lv)%a(i-1,j,k,b)) * inv2h
+                        gim(2) = (xim(lv)%a(i,j+1,k,b) - xim(lv)%a(i,j-1,k,b)) * inv2h
+                        gim(3) = (xim(lv)%a(i,j,k+1,b) - xim(lv)%a(i,j,k-1,b)) * inv2h
+                        g2 = (xre(lv)%a(i,j,k,b)*gim(1) - xim(lv)%a(i,j,k,b)*gre(1))**2 + &
+                             (xre(lv)%a(i,j,k,b)*gim(2) - xim(lv)%a(i,j,k,b)*gre(2))**2 + &
+                             (xre(lv)%a(i,j,k,b)*gim(3) - xim(lv)%a(i,j,k,b)*gre(3))**2
+                        if (rho_v > 1.0d-30) then
+                           espec = 0.5d0 * hbar_code * hbar_code * g2 / (rho_v * rho_v) + (L%phi(i,j,k,b) - phi_ref)
+                           if (espec > 0.0d0) map_loc(4) = map_loc(4) + wv
+                        end if
+                     end if
+                     do d_i = 1, 3
+                        if (fdm_ledger_r(d_i) > 0.0d0 .and. r_dist <= fdm_ledger_r(d_i)) then
+                           map_loc(d_i) = map_loc(d_i) + wv
+                        end if
+                     end do
+                  end do
+               end do
+            end do
+         end do
+       end associate
+    end do
+    map_glob = map_loc
+#ifndef WITHOUTMPI
+    call MPI_ALLREDUCE(map_loc, map_glob, 4, MPI_DOUBLE_PRECISION, MPI_SUM, g_mesh%comm, info)
+#endif
+    call free_level_pad(g_mesh, xre)
+    call free_level_pad(g_mesh, xim)
+
+    if (myid /= 1) return
+    step_w = nstep_coarse
+    if (present(t_override)) step_w = 0
+
+    ilun = 97
+    if (.not. g_ledger_header_done) then
+       inquire(file='fdm_sink_ledger.csv', exist=ex)
+       if (nrestart > 0 .and. ex) then
+          open(unit=ilun, file='fdm_sink_ledger.csv', status='old', position='append', &
+               form='formatted', action='write', iostat=ios)
+       else
+          open(unit=ilun, file='fdm_sink_ledger.csv', status='replace', &
+               form='formatted', action='write', iostat=ios)
+          if (ios == 0) then
+             write(ilun,'(A)') 'step,t_code,aexp,dt_code,x1,y1,z1,vx1,vy1,vz1,'// &
+                  'x2,y2,z2,vx2,vy2,vz2,gwx1,gwy1,gwz1,gwx2,gwy2,gwz2,'// &
+                  'm1,m2,M_wave,E_kin_wave,E_pot_wave,rho_max,M_ap1,M_ap2,M_ap3,'// &
+                  'M_unbound_wave,top_lv,bohr_cells,E_pot_ww,E_pot_bhw,E_kin_bh,'// &
+                  'E_pot_bhbh,W_ramp,s_ramp,fast_share,remesh_loss,bohr_cells_single'
+          end if
+       end if
+       g_ledger_header_done = .true.
+    else
+       open(unit=ilun, file='fdm_sink_ledger.csv', status='old', position='append', &
+            form='formatted', action='write', iostat=ios)
+    end if
+    if (ios /= 0) then
+       write(*,'(A,I0)') 'WARNING: cannot open fdm_sink_ledger.csv, iostat=', ios
+       return
+    end if
+    write(ilun,'(I0,31(",",ES22.14E3),",",I0,10(",",ES16.8E3))') &
+         step_w, t_val, aexp, dt_row, &
+         x1(1), x1(2), x1(3), v1(1), v1(2), v1(3), &
+         x2(1), x2(2), x2(3), v2(1), v2(2), v2(3), &
+         gw1(1), gw1(2), gw1(3), gw2(1), gw2(2), gw2(3), &
+         m1, m2, mass_w, kin_w, pot_w, rho_max_w, &
+         map_glob(1), map_glob(2), map_glob(3), map_glob(4), &
+         g_mesh%top, bohr_c, g_epot_ww, g_epot_bhw, ekin_bh, &
+         g_epot_bhbh, g_w_ramp, s_row, fast_w, fdm_remesh_loss, bohr_single
+    close(ilun)
+  end subroutine fdm_write_sink_ledger_row
 
   ! ================================================================
   ! Standalone exact test harness API (used by tests/test_fdm_fine_wave_exact.f90)

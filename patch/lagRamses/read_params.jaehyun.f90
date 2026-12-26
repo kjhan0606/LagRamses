@@ -159,9 +159,14 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & fdm_dual_soliton_center_box,fdm_dual_soliton_velocity,fdm_dual_soliton_phase, &
        & fdm_dual_soliton_profile_c, &
        & fdm_cost_mode,fdm_use_hjm,fdm_first_wave_level,fdm_hjm_C1,fdm_hjm_C2,fdm_refine_rho_min, &
+       & fdm_refine_overdens,fdm_remesh_rescale,fdm_bh_ramp_time, &
+       & fdm_ext_wall_v,fdm_ext_wall_rin,fdm_ext_wall_rout, &
        & fdm_refine_stay,fdm_refine_cells,fdm_refine_rho, &
        & fdm_fluid_levels,fdm_fluid_rho,fdm_fluid_bend,fdm_fluid_steps, &
        & fdm_hole_cells,fdm_composite_gravity, &
+       & fdm_nuclear_ic_file,fdm_center_refine_r, &
+       & fdm_direct_sink_gravity,fdm_sink_soft_code, &
+       & fdm_sink_ledger,fdm_sink_ledger_interval,fdm_ledger_r, &
        & fdm_nla,fdm_match_aout,fdm_hjm_qp,fdm_qp_c1max,fdm_cn_tol,fdm_refine_matched, &
        & fdm_ghost2,fdm_ghost2_rev
   namelist/pbh_params/pbh_table_file,pbh_fraction,pbh_boost, &
@@ -1074,6 +1079,38 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         end if
         nsubcycle(1:MAXLEVEL) = 1
      end if
+     if(len_trim(fdm_nuclear_ic_file) > 0) then
+        if(fdm_kinetic /= 2 .or. fdm_use_hjm .or. fdm_fluid_levels > 0) then
+           if(myid==1) write(*,'(A)') 'ERROR: fdm_nuclear_ic_file requires fdm_kinetic=2, fdm_use_hjm=.false., fdm_fluid_levels=0'
+           call clean_stop
+        end if
+     end if
+     if(fdm_direct_sink_gravity) then
+        if(fdm_kinetic /= 2 .or. fdm_use_hjm .or. .not. fdm_composite_gravity .or. hydro) then
+           if(myid==1) write(*,'(A)') 'ERROR: fdm_direct_sink_gravity requires fdm_kinetic=2, fdm_composite_gravity=.true., hydro=.false.'
+           call clean_stop
+        end if
+        if(fdm_sink_soft_code < 0.0d0) then
+           if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_sink_soft_code must be >= 0; got ', fdm_sink_soft_code
+           call clean_stop
+        end if
+     end if
+     if(fdm_bh_ramp_time < 0.0d0) then
+        if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_bh_ramp_time must be >= 0; got ', fdm_bh_ramp_time
+        call clean_stop
+     end if
+     if(fdm_refine_overdens < 0.0d0) then
+        if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_refine_overdens must be >= 0; got ', fdm_refine_overdens
+        call clean_stop
+     end if
+     if(fdm_ext_wall_v < 0.0d0) then
+        if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_ext_wall_v must be >= 0; got ', fdm_ext_wall_v
+        call clean_stop
+     end if
+     if(fdm_ext_wall_v > 0.0d0 .and. fdm_ext_wall_rout <= fdm_ext_wall_rin) then
+        if(myid==1) write(*,'(A,2(1X,ES10.3))') 'ERROR: fdm_ext_wall_rout must exceed rin; got ', fdm_ext_wall_rin, fdm_ext_wall_rout
+        call clean_stop
+     end if
      if(myid==1) then
         write(*,'(A)')         ' Fuzzy Dark Matter (FDM) enabled:'
         write(*,'(A,ES10.3,A)') '   m_axion  =', m_axion, ' eV'
@@ -1081,6 +1118,12 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         write(*,'(A,I3)')      '   nrefine_dB=', fdm_nrefine_dB
         write(*,'(A,F5.2)')    '   refine_stay=', fdm_refine_stay
         write(*,'(A,ES10.3)')  '   rho_min(dB)=', fdm_refine_rho_min
+        write(*,'(A,ES10.3)')  '   core_od_ref=', fdm_refine_overdens
+        write(*,'(A,L1)')      '   remesh_resc=', fdm_remesh_rescale
+        write(*,'(A,ES10.3)')  '   bh_ramp_t  =', fdm_bh_ramp_time
+        if(fdm_ext_wall_v > 0.0d0) then
+           write(*,'(A,3(1X,ES10.3))') '   ext_wall(V,rin,rout)=', fdm_ext_wall_v, fdm_ext_wall_rin, fdm_ext_wall_rout
+        end if
         write(*,'(A,L1)')      '   hybrid   =', fdm_hybrid
         write(*,'(A,L1)')      '   outer wave provenance=', fdm_outer_ledger
         write(*,'(A,L1)')      '   dual soliton IC=', fdm_dual_soliton_ic
@@ -1805,6 +1848,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      m_basic_refine(i) = m_refine  (i) !(ONS)
      exp_refine(i)=exp_refine(i-levelmin+1)
      initfile  (i)=initfile  (i-levelmin+1)
+     fdm_center_refine_r(i)=fdm_center_refine_r(i-levelmin+1)
   end do
   do i=1,levelmin-1
      nexpand   (i)= 1
@@ -1818,6 +1862,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
      m_refine  (i)=-1.0
      exp_refine(i)= 2.0
      initfile  (i)= ' '
+     fdm_center_refine_r(i)=-1.0d0
   end do
   ! Initialize m_refine_eff from m_refine (FPR adjusts at runtime)
   m_refine_eff = m_refine
