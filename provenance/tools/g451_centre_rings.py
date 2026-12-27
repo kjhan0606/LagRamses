@@ -64,10 +64,9 @@ def profile(path, centre, moment):
                 bulk_kms=moment.bulk.tolist(), rings=records)
 
 
-def analyse(path, branch, models, prior):
+def centred_profiles(path, branch, models):
     own = models[branch]
     other = models["l" if branch == "q" else "q"]
-    assert own["births"] == prior["cumulative_births"] and own["active_stars"] == prior["active_stars"]
     keys = {k: tuple(own["peaks"][k]["xyz_box"]) for k in ("tag", "full", "intersection")}
     keys["partner_full"] = tuple(other["peaks"]["full"]["xyz_box"])
     # A peak shared by several selections defines just one measurement.
@@ -76,13 +75,21 @@ def analyse(path, branch, models, prior):
         by_location.setdefault(centre, name)
     moments = aperture_moments(path, by_location, own)
     results = {name:profile(path, centre, moments[centre]) for centre, name in by_location.items()}
+    return dict(selections={k:by_location[v] for k,v in keys.items()}, profiles=results)
+
+
+def analyse(path, branch, models, prior):
+    own = models[branch]
+    assert own["births"] == prior["cumulative_births"] and own["active_stars"] == prior["active_stars"]
+    measured = centred_profiles(path, branch, models)
+    results = measured["profiles"]
     assert results["tag"]["local_gas_cells"] == prior["local_gas_cells"]
     for ring, old in zip(results["tag"]["rings"], prior["rings"], strict=True):
         for key in ("distinct_cells", "centre_hits", "r_kpc"):
             assert ring[key] == old[key]
         for key in ("vphi_kms", "sigma_phi_kms", "vr_rms_kms"):
             np.testing.assert_allclose(ring[key], old[key], rtol=1.e-11, atol=1.e-14)
-    return dict(selections={k:by_location[v] for k,v in keys.items()}, profiles=results)
+    return measured
 
 
 def main():
