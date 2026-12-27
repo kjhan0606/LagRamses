@@ -185,6 +185,10 @@ subroutine init_part
         read(33,'(a8,I10)')a1,nmetal
         read(33,'(a8,I10)')a1,nsteps
         read(33,'(a11,I10)')a1,nelt
+        if(use_sgs.and.metal.and.nelt>=2)then
+           if(myid==1)write(*,*)'ERROR: SGS energy aliases the second element of the legacy yield table'
+           call clean_stop
+        endif
         yieldtab%na=nsteps
         yieldtab%nz=nmetal
         allocate(elem_list(nelt))

@@ -1373,6 +1373,9 @@ def validate_params(values):
             msgs.append(ValidationMsg('WARNING',
                 'FPR active (dr_proper={}) but jeans_ncells not set (eEOS floor needed)'.format(dr)))
 
+    if values.get('use_sgs') and values.get('metal') and values.get('feedback_mode') == 'channel_resolved':
+        msgs.append(ValidationMsg('ERROR', 'SGS energy aliases helium in the channel-resolved layout'))
+
     if values.get('use_sgs') and not values.get('hydro'):
         msgs.append(ValidationMsg('ERROR', 'use_sgs=True requires hydro=True (also build with NVAR=12)'))
 

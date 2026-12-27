@@ -133,6 +133,39 @@ subroutine legacy_feedback_metal_weights(ipart,log_zmin,log_bin_scale,iz,wz)
   if(z>=yieldtab%zstar(2))iz=min(nz-1,2+int(log_bin_scale*(log10(z)-log_zmin)))
   wz=(z-yieldtab%zstar(iz))/(yieldtab%zstar(iz+1)-yieldtab%zstar(iz))
 end subroutine legacy_feedback_metal_weights
+
+! Cumulative ejecta stay constant beyond the last tabulated stellar age.
+subroutine legacy_feedback_age_weights(age,ages,nages,lo,left_weight,right_weight)
+  use amr_parameters, only: dp
+  implicit none
+  integer,intent(in)::nages
+  real(dp),intent(in)::age
+  real,intent(in)::ages(nages)
+  integer,intent(out)::lo
+  real,intent(out)::left_weight,right_weight
+  integer::hi,mid
+
+  lo=1
+  right_weight=0.
+  left_weight=0.
+  if(age<ages(1))return
+  if(age>=ages(nages))then
+     lo=nages-1
+     right_weight=1.
+     return
+  endif
+  hi=nages
+  do while(hi-lo>1)
+     mid=(lo+hi)/2
+     if(age<ages(mid))then
+        hi=mid
+     else
+        lo=mid
+     endif
+  enddo
+  right_weight=(age-ages(lo))/(ages(lo+1)-ages(lo))
+  left_weight=1.-right_weight
+end subroutine legacy_feedback_age_weights
 !################################################################
 !################################################################
 !################################################################
@@ -200,11 +233,6 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
      astarproper(iastar) = yieldtab%astar(iastar)*aexp**2*(1d9*365.*24.*3600./scale_t) !bring it from supercomoving to proper time in Gyr by multiplying by aexp**2
   end do
 
-  rmin=log10(astarproper(1))
-  rmax=log10(astarproper(n11))
-
-  dx1=real(n11-1)/(rmax-rmin)
-
   zmin=log10(yieldtab%zstar(2))
   zmax=log10(yieldtab%zstar(n22))
   dy1=real(n22-2)/(zmax-zmin)
@@ -231,25 +259,15 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
            ihx=0
            if(ptypep(ipart)==PTYPE_STAR)then
               xx=texp-tpp(ipart)
-              if(xx>0d0)ihx=1+int(dx1*(log10(xx)-rmin))
+              if(xx>=astarproper(1))call legacy_feedback_age_weights(xx,astarproper,n11,ihx,wxb,wxa)
            endif
            if(ihx>0)then
               call legacy_feedback_metal_weights(ipart,zmin,dy1,ihy,wya)
-              wxa=(xx-astarproper(ihx))  /(astarproper(ihx+1)-astarproper(ihx))
-              wxb = 1.-wxa
 
               wyb=1.-wya
 
               xx0=indtab(ipart)
-              if (xx0>0.d0) then
-                 ihx0=1+int(dx1*(log10(xx0)-rmin))
-                 wxa0=(xx0-astarproper(ihx0))    /(astarproper(ihx0+1)-astarproper(ihx0))
-                 wxb0=1.-wxa0
-              else
-                 ihx0=1
-                 wxa0=0.
-                 wxb0=0.
-              endif
+              call legacy_feedback_age_weights(xx0,astarproper,n11,ihx0,wxb0,wxa0)
 
               ok_free=.true.
 
@@ -261,13 +279,6 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
                    Xeject(ihx0+1,ihy)*wxa0*wyb + Xeject(ihx0+1,ihy+1)*wxa0*wya
               if((yieldval-yieldval1)/(yieldval1+1.d-99)<tol)ok_free=.false.
 
-              !Amount of ejected metals                                                 
-              Xeject(:n11,:n22)=yieldtab%Zeject(:n11,:n22)
-              yieldval=Xeject(ihx,ihy)*wxb*wyb   + Xeject(ihx,ihy+1)*wxb*wya   + &
-                   Xeject(ihx+1,ihy)*wxa*wyb + Xeject(ihx+1,ihy+1)*wxa*wya
-              yieldval1=Xeject(ihx0,ihy)*wxb0*wyb   + Xeject(ihx0,ihy+1)*wxb0*wya   + &
-                   Xeject(ihx0+1,ihy)*wxa0*wyb + Xeject(ihx0+1,ihy+1)*wxa0*wya
-              if((yieldval-yieldval1)/(yieldval1+1.d-99)<tol)ok_free=.false.
 
               !Nb of SNII                                                               
               valsn2=0.
@@ -303,26 +314,16 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
               ihx=0
               if(ptypep(ipart)==PTYPE_STAR)then
                  xx=texp-tpp(ipart)
-                 if(xx>0d0)ihx=1+int(dx1*(log10(xx)-rmin))
+                 if(xx>=astarproper(1))call legacy_feedback_age_weights(xx,astarproper,n11,ihx,wxb,wxa)
               endif
               if(ihx>0)then
                  call legacy_feedback_metal_weights(ipart,zmin,dy1,ihy,wya)
 
-                 wxa=(xx-astarproper(ihx))  /(astarproper(ihx+1)-astarproper(ihx))
-                 wxb=1.-wxa
 
                  wyb=1.-wya
 
                  xx0=indtab(ipart)
-                 if (xx0>0.d0) then
-                    ihx0=1+int(dx1*(log10(xx0)-rmin))
-                    wxa0=(xx0-astarproper(ihx0))    /(astarproper(ihx0+1)-astarproper(ihx0))
-                    wxb0=1.-wxa0
-                 else
-                    ihx0=1
-                    wxa0=0.
-                    wxb0=0.
-                 endif
+                 call legacy_feedback_age_weights(xx0,astarproper,n11,ihx0,wxb0,wxa0)
 
                  ok_free=.true.
 
@@ -341,8 +342,7 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
                       Xeject(ihx+1,ihy)*wxa*wyb + Xeject(ihx+1,ihy+1)*wxa*wya
                  yieldval1=Xeject(ihx0,ihy)*wxb0*wyb   + Xeject(ihx0,ihy+1)*wxb0*wya   + &
                       Xeject(ihx0+1,ihy)*wxa0*wyb + Xeject(ihx0+1,ihy+1)*wxa0*wya
-                 if((yieldval-yieldval1)/(yieldval1+1.d-99)<tol)ok_free=.false.
-                 if((yieldval-yieldval1)/(yieldval1+1.d-99)>=tol)val2=yieldval-yieldval1
+                 val2=max(0.,yieldval-yieldval1)
 
                  !Nb of SNII                                                                         
                  valsn2=0.
@@ -384,7 +384,7 @@ subroutine sub_thermal_feedback(ilevel,icpu,kgrid,subnump,n11,n22,feedback_ierr)
                             Xeject(ihx+1,ihy)*wxa*wyb + Xeject(ihx+1,ihy+1)*wxa*wya
                        yieldval1=Xeject(ihx0,ihy)*wxb0*wyb   + Xeject(ihx0,ihy+1)*wxb0*wya   + &
                             Xeject(ihx0+1,ihy)*wxa0*wyb + Xeject(ihx0+1,ihy+1)*wxa0*wya
-                       if((yieldval-yieldval1)/(yieldval1+1.d-99)>=tol)val3(ielt)=yieldval-yieldval1
+                       val3(ielt)=max(0.,yieldval-yieldval1)
                     enddo
 
                     ip=ip+1
@@ -726,11 +726,6 @@ subroutine sub2_kinetic_feedback(icpu,kgrid,subnump,n11,n22,iSN,nSN_tot,xSN_tot,
      astarproper(iastar) = yieldtab%astar(iastar)*aexp**2*(1d9*365.*24.*3600./scale_t) !bring it from supercomoving to proper time in Gyr by multiplying by aexp**2
   end do
 
-  rmin=log10(astarproper(1))
-  rmax=log10(astarproper(n11))
-
-  dx1=real(n11-1)/(rmax-rmin)
-
   zmin=log10(yieldtab%zstar(2))
   zmax=log10(yieldtab%zstar(n22))
   dy1=real(n22-2)/(zmax-zmin)
@@ -751,25 +746,15 @@ subroutine sub2_kinetic_feedback(icpu,kgrid,subnump,n11,n22,iSN,nSN_tot,xSN_tot,
               ihx=0
               if(ptypep(ipart)==PTYPE_STAR)then
                  xx=texp-tpp(ipart)
-                 if(xx>0d0)ihx=1+int(dx1*(log10(xx)-rmin))
+                 if(xx>=astarproper(1))call legacy_feedback_age_weights(xx,astarproper,n11,ihx,wxb,wxa)
               endif
               if(ihx>0)then
                  call legacy_feedback_metal_weights(ipart,zmin,dy1,ihy,wya)
-                 wxa=(xx-astarproper(ihx))  /(astarproper(ihx+1)-astarproper(ihx))
-                 wxb=1.-wxa
 
                  wyb = 1.-wya
 
                  xx0=indtab(ipart)
-                 if (xx0>0.d0) then
-                    ihx0=1+int(dx1*(log10(xx0)-rmin))
-                    wxa0=(xx0-astarproper(ihx0))    /(astarproper(ihx0+1)-astarproper(ihx0))
-                    wxb0 = 1.-wxa0
-                 else
-                    ihx0=1
-                    wxa0=0.
-                    wxb0=0.
-                 endif
+                 call legacy_feedback_age_weights(xx0,astarproper,n11,ihx0,wxb0,wxa0)
 
                  ok_free=.true.
 
@@ -788,8 +773,7 @@ subroutine sub2_kinetic_feedback(icpu,kgrid,subnump,n11,n22,iSN,nSN_tot,xSN_tot,
                       Xeject(ihx+1,ihy)*wxa*wyb + Xeject(ihx+1,ihy+1)*wxa*wya
                  yieldval1=Xeject(ihx0,ihy)*wxb0*wyb   + Xeject(ihx0,ihy+1)*wxb0*wya   + &
                       Xeject(ihx0+1,ihy)*wxa0*wyb + Xeject(ihx0+1,ihy+1)*wxa0*wya
-                 if((yieldval-yieldval1)/(yieldval1+1.d-99)<tol)ok_free=.false.
-                 if((yieldval-yieldval1)/(yieldval1+1.d-99)>=tol)val2=yieldval-yieldval1
+                 val2=max(0.,yieldval-yieldval1)
 
                  !Nb of SNII                                                                                                                                 
                  Xeject(:n11,:n22)=yieldtab%NSN2(:n11,:n22)
@@ -810,7 +794,7 @@ subroutine sub2_kinetic_feedback(icpu,kgrid,subnump,n11,n22,iSN,nSN_tot,xSN_tot,
                             Xeject(ihx+1,ihy)*wxa*wyb + Xeject(ihx+1,ihy+1)*wxa*wya
                        yieldval1=Xeject(ihx0,ihy)*wxb0*wyb   + Xeject(ihx0,ihy+1)*wxb0*wya   + &
                             Xeject(ihx0+1,ihy)*wxa0*wyb + Xeject(ihx0+1,ihy+1)*wxa0*wya
-                              if((yieldval-yieldval1)/(yieldval1+1.d-99)>=tol) val3(ielt)=yieldval-yieldval1
+                              val3(ielt)=max(0.,yieldval-yieldval1)
                     enddo
 
                     iSN=iSN+1
@@ -909,11 +893,6 @@ subroutine sub1_kinetic_feedback(icpu,kgrid,subnump,n11,n22,nSN_loc)
      astarproper(iastar) = yieldtab%astar(iastar)*aexp**2*(1d9*365.*24.*3600./scale_t) !bring it from supercomoving to proper time in Gyr by multiplying by aexp**2
   end do
 
-  rmin=log10(astarproper(1))
-  rmax=log10(astarproper(n11))
-
-  dx1=real(n11-1)/(rmax-rmin)
-
   zmin=log10(yieldtab%zstar(2))
   zmax=log10(yieldtab%zstar(n22))
   dy1=real(n22-2)/(zmax-zmin)
@@ -937,26 +916,16 @@ subroutine sub1_kinetic_feedback(icpu,kgrid,subnump,n11,n22,nSN_loc)
               ihx=0
               if(ptypep(ipart)==PTYPE_STAR)then
                  xx=texp-tpp(ipart)
-                 if(xx>0d0)ihx=1+int(dx1*(log10(xx)-rmin))
+                 if(xx>=astarproper(1))call legacy_feedback_age_weights(xx,astarproper,n11,ihx,wxb,wxa)
               endif
               if(ihx>0)then
                  call legacy_feedback_metal_weights(ipart,zmin,dy1,ihy,wya)
 
-                 wxa=(xx-astarproper(ihx))  /(astarproper(ihx+1)-astarproper(ihx))
-                 wxb=1.-wxa
 
                  wyb=1.-wya
                  
                  xx0=indtab(ipart)
-                 if (xx0>0.d0) then
-                    ihx0=1+int(dx1*(log10(xx0)-rmin))
-                    wxa0=(xx0-astarproper(ihx0))    /(astarproper(ihx0+1)-astarproper(ihx0))
-                    wxb0=1.-wxa0
-                 else
-                    ihx0=1
-                    wxa0=0.
-                    wxb0=0.
-                 endif
+                 call legacy_feedback_age_weights(xx0,astarproper,n11,ihx0,wxb0,wxa0)
 
                  ok_free=.true.
 
@@ -969,13 +938,6 @@ subroutine sub1_kinetic_feedback(icpu,kgrid,subnump,n11,n22,nSN_loc)
                  if((yieldval-yieldval1)/(yieldval1+1.d-99)<tol)ok_free=.false.
                  if((yieldval-yieldval1)/(yieldval1+1.d-99)>=tol)val1=yieldval-yieldval1
 
-                 !Amount of ejected metals                                         
-                 Xeject(:n11,:n22)=yieldtab%Zeject(:n11,:n22)
-                 yieldval=Xeject(ihx,ihy)*wxb*wyb   + Xeject(ihx,ihy+1)*wxb*wya + &
-                      Xeject(ihx+1,ihy)*wxa*wyb + Xeject(ihx+1,ihy+1)*wxa*wya
-                 yieldval1=Xeject(ihx0,ihy)*wxb0*wyb   + Xeject(ihx0,ihy+1)*wxb0*wya + &
-                      Xeject(ihx0+1,ihy)*wxa0*wyb + Xeject(ihx0+1,ihy+1)*wxa0*wya
-                 if((yieldval-yieldval1)/(yieldval1+1.d-99)<tol)ok_free=.false.
 
                  !Nb of SNII                                                       
                  Xeject(:n11,:n22)=yieldtab%NSN2(:n11,:n22)
@@ -1097,11 +1059,6 @@ subroutine kinetic_feedback
   do iastar=1,n11
      astarproper(iastar) = yieldtab%astar(iastar)*aexp**2*(1d9*365.*24.*3600./scale_t) !bring it from supercomoving to proper time in Gyr by multiplying by aexp**2
   end do
-
-  rmin=log10(astarproper(1))
-  rmax=log10(astarproper(n11))
-
-  dx1=real(n11-1)/(rmax-rmin)
 
   zmin=log10(yieldtab%zstar(2))
   zmax=log10(yieldtab%zstar(n22))

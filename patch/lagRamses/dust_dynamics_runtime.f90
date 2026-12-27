@@ -143,8 +143,10 @@ contains
     ierr=1
     if(any(abs(row(ichem:ichem+10)-solid-state(base+ichem:base+ichem+10))> &
          1d-8*max(abs(row(ichem:ichem+10)),tiny(1d0))))return
-    if(abs(sum(state(base+ichem:base+ichem+10))-rg)>1d-8*row(1))return
-    state(base+imetal)=sum(state(base+ichem+2:base+ichem+10))
+    ! Untracked heavy elements follow the gas without entering the network.
+    state(base+imetal)=row(imetal)-sum(row(ichem+2:ichem+10))
+    if(state(base+imetal)<-1d-12*max(abs(row(imetal)),sum(abs(row(ichem+2:ichem+10)))))return
+    if(abs(sum(state(base+ichem:base+ichem+10))+state(base+imetal)-rg)>1d-8*row(1))return
     do b=1,ndust_phase
        k=6+4*(b-1);state(k)=mass(b);state(k+1:k+3)=pd(:,b)
     enddo
@@ -177,7 +179,7 @@ contains
        solid(3)=solid(3)+mass(ndust_phase)*dust_pah_hc(2)
     endif
     row(ichem:ichem+10)=row(ichem:ichem+10)+solid
-    row(imetal)=sum(row(ichem+2:ichem+10))
+    row(imetal)=row(imetal)+sum(row(ichem+2:ichem+10))
     row(idust_energy)=sum(state(base+nvar+1:))
   end subroutine
 

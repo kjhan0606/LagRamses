@@ -36,6 +36,9 @@ subroutine unsplit(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter)
 end subroutine unsplit
 
 subroutine unsplit_hydro_kernel(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter,pcm_llf)
+#ifdef SNRT_CHIMES
+  use dust_mass_physics, only: dust_chimes_enabled
+#endif
 #ifdef STELLAR_RADIOACTIVE
   use stellar_radioactive_runtime, only: radioactive_limit_faces
 #endif
@@ -110,6 +113,18 @@ subroutine unsplit_hydro_kernel(uin,gravin,flux,tmp,dx,dy,dz,dt,ngrid,uouter,pcm
   else
      qouter=zero
   end if
+
+#ifdef SNRT_CHIMES
+  ! Reconstruct untracked metals, not the difference of two separately
+  ! limited face abundances. Only the temporary primitive slot is relabelled.
+  if(dust_chimes_enabled())then
+     qin(1:ngrid,:,:,:,imetal)=qin(1:ngrid,:,:,:,imetal)-sum(qin(1:ngrid,:,:,:,ichem+2:ichem+10),dim=5)
+     if(scheme=='weno5'.or.scheme=='weno5ppm'.or.scheme=='ppm')then
+        qouter(1:ngrid,:,:,:,imetal,:)=qouter(1:ngrid,:,:,:,imetal,:)- &
+             sum(qouter(1:ngrid,:,:,:,ichem+2:ichem+10,:),dim=5)
+     endif
+  endif
+#endif
 
   ! Compute TVD slopes
   if(pcm_llf)then
@@ -1424,7 +1439,7 @@ subroutine cmpflxm(qm,im1,im2,jm1,jm2,km1,km2, &
            ! Compute fluxes
 #ifdef SNRT_CHIMES
            do l=1,ngrid
-              call chimes_consistent_carriers(fgdnv(l,:),mixed_flux=mixed_carrier_flux)
+              call chimes_consistent_carriers(fgdnv(l,:),mixed_flux=mixed_carrier_flux,restore_total_metals=.true.)
            enddo
 #endif
            

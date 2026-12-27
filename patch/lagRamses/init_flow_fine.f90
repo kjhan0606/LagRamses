@@ -54,7 +54,7 @@ subroutine init_flow_fine(ilevel)
   integer ,dimension(1:nvector),save::ind_grid,ind_cell
 
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
-  real(dp)::dx,rr,vx,vy,vz,ek,ei,pp,xx1,xx2,xx3,dx_loc,scale,xval
+  real(dp)::dx,rr,vx,vy,vz,ek,ei,pp,xx1,xx2,xx3,dx_loc,scale,xval,initial_metal_fraction,initial_hhe_fraction
 #ifdef GRACKLE_NEQ
   real(dp)::gr_h,gr_he,gr_z,gr_species(9)
 #endif
@@ -69,6 +69,7 @@ subroutine init_flow_fine(ilevel)
 
   logical::error,ok_file1,ok_file2,ok_file3,ok_file,ok_velb,ok_velc
   logical::void_web_use_velc_ic
+  logical::hydrogen_from_ic,helium_from_ic
   character(LEN=80)::filename
   character(LEN=5)::nchar,ncharvar
   character(len=3),parameter::velocity_axes='xyz'
@@ -79,6 +80,7 @@ subroutine init_flow_fine(ilevel)
   
   integer::dum,ielt!,iHydrogen,iHelium
   character(LEN=1)::a1
+  integer::initial_element_count
   character(LEN=2)::nelt_str
   character(LEN=3),allocatable,dimension(:) ::elem_list_local
   character(LEN=11)::format_string
@@ -123,6 +125,8 @@ subroutine init_flow_fine(ilevel)
   ! iHelium stay -1 and the H/He default-abundance lines below are no-ops.
   iHydrogen=-1
   iHelium=-1
+  hydrogen_from_ic=.false.
+  helium_from_ic=.false.
 #ifdef PHASE0_STELLAR_ENRICHMENT
   if(use_channel_resolved_feedback())then
      ! Native element ordering is owned by the compiled enrichment contract,
@@ -136,20 +140,25 @@ subroutine init_flow_fine(ilevel)
      open(34,file=trim(yieldtablefilename),status='old', form='formatted')
      read(34,'(a8,I10)')a1,dum
      read(34,'(a8,I10)')a1,dum
-     read(34,'(a11,I10)')a1,nelt
-     ! This record contains nelt element names, not the preceding table count.
-     allocate(elem_list_local(nelt))
-     write(nelt_str,'(I2.2)') nelt
-     if(nelt.gt.0)then
+     read(34,'(a11,I10)')a1,initial_element_count
+     if(use_sgs.and.metal.and.initial_element_count>=2)then
+        if(myid==1)write(*,*)'ERROR: SGS energy aliases the second element of the legacy yield table'
+        call clean_stop
+     endif
+     ! The IC reader uses a local list. The particle subsystem owns nelt
+     ! and elem_list, which may stay unallocated in a gas-only run.
+     allocate(elem_list_local(initial_element_count))
+     write(nelt_str,'(I2.2)') initial_element_count
+     if(initial_element_count>0)then
         format_string = '(a15,'//trim(nelt_str)//'a3)'
      else
         format_string = '(a15)'
      endif
      read(34,format_string)a1,elem_list_local
      close(34)
-     do ielt=1,nelt
-        if(elem_list_local(ielt)=='H')  iHydrogen=ichem+ielt-1
-        if(elem_list_local(ielt)=='He') iHelium=ichem+ielt-1
+     do ielt=1,initial_element_count
+        if(adjustl(elem_list_local(ielt))=='H')  iHydrogen=ichem+ielt-1
+        if(adjustl(elem_list_local(ielt))=='He') iHelium=ichem+ielt-1
      enddo
   endif
 #ifdef PHASE0_STELLAR_ENRICHMENT
@@ -355,6 +364,8 @@ subroutine init_flow_fine(ilevel)
         endif
 
         INQUIRE(file=filename,exist=ok_file3)
+        if(ivar==iHydrogen)hydrogen_from_ic=ok_file3
+        if(ivar==iHelium)helium_from_ic=ok_file3
         if(ok_file3)then
            ! Reading the existing file
            if(myid==1.and.k0==i3_min)write(*,*)'Reading file '//TRIM(filename)
@@ -426,13 +437,11 @@ subroutine init_flow_fine(ilevel)
            if(myid==1.and.k0==i3_min)write(*,*)'Initialize corresponding variable to default value'
            if(ncache>0)then
               init_array=0d0
-              ! Default value for metals
-              if(cosmo.and.ivar==imetal.and.metal)init_array=z_ave*0.02 ! from solar units - not sure why this is here
-              ! Initialize imetal and hydrogen values
-
-              if(cosmo.and.ivar==imetal)init_array=1d-50 ! Setting this as a floor value for metallicity
-              if(cosmo.and.ivar==iHydrogen)init_array=0.76 ! Set the initial H abundance
-              if(cosmo.and.ivar==iHelium)init_array=0.24 ! Set the initial He abundance
+              ! z_ave is in solar units in this legacy convention. A
+              ! supplied metal field always takes precedence over the fallback.
+              if(cosmo.and.metal.and.ivar==imetal)init_array=max(1d-50,0.02d0*z_ave)
+              if(cosmo.and.ivar==iHydrogen)init_array=0.76d0
+              if(cosmo.and.ivar==iHelium)init_array=0.24d0
 
               ! Default value for ionization fraction
               if(cosmo)xval=sqrt(omega_m)/(h0/100.*omega_b) ! From the book of Peebles p. 173
@@ -507,6 +516,30 @@ subroutine init_flow_fine(ilevel)
                  rr=max(uold(ind_cell(i),1),0.1*omega_b/omega_m)
                  uold(ind_cell(i),1)=rr
               end do
+              ! Complete only the missing H/He entries using the same
+              ! (possibly file-backed) metallicity of this cell.
+              if(iHydrogen>0.and.iHydrogen<=nvar.and.iHelium>0.and.iHelium<=nvar)then
+                 do i=1,ngrid
+                    icell=ind_cell(i)
+                    initial_metal_fraction=0d0
+                    if(metal)initial_metal_fraction=uold(icell,imetal)
+                    initial_hhe_fraction=1d0-initial_metal_fraction
+                    if(.not.hydrogen_from_ic)then
+                       uold(icell,iHydrogen)=0.76d0*initial_hhe_fraction
+                       if(helium_from_ic)uold(icell,iHydrogen)=initial_hhe_fraction-uold(icell,iHelium)
+                    endif
+                    if(.not.helium_from_ic)then
+                       uold(icell,iHelium)=0.24d0*initial_hhe_fraction
+                       if(hydrogen_from_ic)uold(icell,iHelium)=initial_hhe_fraction-uold(icell,iHydrogen)
+                    endif
+                    if(min(uold(icell,iHydrogen),uold(icell,iHelium)) < -epsilon(1.0))then
+                       write(*,*)'ERROR: initial gas Z and H/He fractions exceed the available mass'
+                       call clean_stop
+                    endif
+                    if(.not.hydrogen_from_ic)uold(icell,iHydrogen)=max(0d0,uold(icell,iHydrogen))
+                    if(.not.helium_from_ic)uold(icell,iHelium)=max(0d0,uold(icell,iHelium))
+                 end do
+              endif
               ! Compute pressure from temperature and density
               do i=1,ngrid
                  uold(ind_cell(i),ndim+2)=uold(ind_cell(i),1)*uold(ind_cell(i),ndim+2)

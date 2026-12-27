@@ -58,15 +58,17 @@ contains
        q=dust_pah_solid_charge(uold(cell,idust_pah:idust_pah+dust_pah_nstate()-1),atomic_mh)
     endif
   end function
-  subroutine chimes_consistent_carriers(values,target_mass,mixed_flux)
+  subroutine chimes_consistent_carriers(values,target_mass,mixed_flux,restore_total_metals)
     ! Normalize donor carriers before a two-sided HLL/LLF flux. For a mixed
     ! flux, independent carriers already have the correct mass: only derive
     ! the dependent element and dust inventories, avoiding division by a
     ! potentially vanishing net flux. Single-donor fluxes may be signed.
+    ! imetal holds the independently reconstructed untracked metal fraction
+    ! or flux until the final call restores the total-metal flux.
     real(dp),intent(inout)::values(nvar)
     real(dp),optional,intent(in)::target_mass
-    logical,optional,intent(in)::mixed_flux
-    real(dp)::elements(11),total,factor,hc(2),mass
+    logical,optional,intent(in)::mixed_flux,restore_total_metals
+    real(dp)::elements(11),total,factor,hc(2),mass,untracked_metals
     integer::status
     logical::derive_only
     if(.not.dust_chimes_enabled())return
@@ -75,10 +77,11 @@ contains
     derive_only=.false.
     if(present(mixed_flux))derive_only=mixed_flux
     factor=1d0
+    untracked_metals=values(imetal)
     if(.not.derive_only)then
        mass=values(1)
        if(present(target_mass))mass=target_mass
-       total=sum(elements*mass_number)+sum(values(idust_bins:idust_bins+3))
+       total=sum(elements*mass_number)+sum(values(idust_bins:idust_bins+3))+untracked_metals
        if(dust_iron_enabled())total=total+sum(values(idust_iron:idust_iron+1))
        if(dust_pah_enabled())total=total+sum(values(idust_pah:idust_pah+dust_pah_nstate()-1))
        if(total==0)then
@@ -111,7 +114,10 @@ contains
        elements(3)=elements(3)+hc(2)
        values(ichem:ichem+10)=elements
     endif
-    values(imetal)=sum(elements(3:11))
+    values(imetal)=factor*untracked_metals
+    if(present(restore_total_metals))then
+       if(restore_total_metals)values(imetal)=values(imetal)+sum(elements(3:11))
+    endif
   end subroutine
 
   subroutine chimes_live_initialize(ierr)

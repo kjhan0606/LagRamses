@@ -1119,6 +1119,10 @@ subroutine read_hydro_params(nml_ok)
   end if
 
 #ifdef PHASE0_STELLAR_ENRICHMENT
+  if(use_sgs.and.metal.and.use_channel_resolved_feedback())then
+     if(myid==1)write(*,*)'ERROR: SGS energy aliases helium in the channel-resolved layout'
+     call clean_stop
+  endif
   if(use_channel_resolved_feedback() .and. metal .and. ichem+10 > nvar) then
      if(myid==1) then
         write(*,*) 'ERROR: channel_resolved feedback requires eleven element fields'
