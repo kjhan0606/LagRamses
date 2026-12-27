@@ -1,0 +1,224 @@
+{
+  "epoch": {
+    "l": {
+      "aexp": 0.011699877790578912,
+      "z": 84.4709782357923,
+      "step": 175,
+      "tagged_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 1272,
+        "12": 30890605
+      },
+      "finest_tagged_level": 12,
+      "finest_tagged_pc": 105.81798127968698,
+      "required_level": 20,
+      "required_cell_pc": 0.41335148937377725,
+      "nbar_cm3": 0.12018338566462317,
+      "nism_cm3": 24.036677132924634,
+      "mass_sph_code": 2.2775687207587288e-12,
+      "event_msun": 459.7173884110299,
+      "required_gas_msun": 919.4347768220598,
+      "required_mass_nh_cm3": 403268.52418133686,
+      "peak_sf_nh_cm3": 0.19526541829326774,
+      "peak_sf_level": 12,
+      "peak_over_mean": 1.6247288858891376,
+      "peak_over_nism": 0.008123644429445687,
+      "peak_species_nh_cm3": 0.19532881828827428,
+      "tagged_cuts": {
+        "dense": 0,
+        "cool": 30891877,
+        "birth_level": 0,
+        "enough_mass": 30891877,
+        "all_cuts": 0
+      },
+      "active_stars": 0,
+      "cumulative_births": 0
+    },
+    "q": {
+      "aexp": 0.011699877790578905,
+      "z": 84.47097823579236,
+      "step": 160,
+      "tagged_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 30902928
+      },
+      "finest_tagged_level": 12,
+      "finest_tagged_pc": 105.81798127968698,
+      "required_level": 20,
+      "required_cell_pc": 0.41335148937377725,
+      "nbar_cm3": 0.12018338858036766,
+      "nism_cm3": 24.03667771607353,
+      "mass_sph_code": 1.455191558140786e-11,
+      "event_msun": 459.71739956413955,
+      "required_gas_msun": 919.4347991282791,
+      "required_mass_nh_cm3": 403268.5339649521,
+      "peak_sf_nh_cm3": 0.12015757552692073,
+      "peak_sf_level": 12,
+      "peak_over_mean": 0.9997852194570994,
+      "peak_over_nism": 0.004998926097285497,
+      "peak_species_nh_cm3": 0.1201965890386574,
+      "tagged_cuts": {
+        "dense": 0,
+        "cool": 30902928,
+        "birth_level": 0,
+        "enough_mass": 30902928,
+        "all_cuts": 0
+      },
+      "active_stars": 0,
+      "cumulative_births": 0
+    }
+  },
+  "resume": {
+    "l": {
+      "aexp": 0.013873123562739374,
+      "z": 71.0818203252953,
+      "step": 365,
+      "tagged_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 1816,
+        "12": 30857621
+      },
+      "finest_tagged_level": 12,
+      "finest_tagged_pc": 125.47361226583403,
+      "required_level": 20,
+      "required_cell_pc": 0.4901312979134142,
+      "nbar_cm3": 0.07208844329879523,
+      "nism_cm3": 14.417688659759046,
+      "mass_sph_code": 2.2775687207587288e-12,
+      "event_msun": 459.7173884110308,
+      "required_gas_msun": 919.4347768220616,
+      "required_mass_nh_cm3": 241888.67686552723,
+      "peak_sf_nh_cm3": 0.1261137879671154,
+      "peak_sf_level": 12,
+      "peak_over_mean": 1.7494314233474793,
+      "peak_over_nism": 0.008747157116737396,
+      "peak_species_nh_cm3": 0.12615473537909058,
+      "tagged_cuts": {
+        "dense": 0,
+        "cool": 30859437,
+        "birth_level": 0,
+        "enough_mass": 30859437,
+        "all_cuts": 0
+      },
+      "active_stars": 0,
+      "cumulative_births": 0
+    },
+    "q": {
+      "aexp": 0.01387312356273937,
+      "z": 71.08182032529531,
+      "step": 320,
+      "tagged_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 30896948
+      },
+      "finest_tagged_level": 12,
+      "finest_tagged_pc": 125.47361226583403,
+      "required_level": 20,
+      "required_cell_pc": 0.4901312979134142,
+      "nbar_cm3": 0.07208844504771811,
+      "nism_cm3": 14.417689009543622,
+      "mass_sph_code": 1.455191558140786e-11,
+      "event_msun": 459.7173995641418,
+      "required_gas_msun": 919.4347991282835,
+      "required_mass_nh_cm3": 241888.6827339397,
+      "peak_sf_nh_cm3": 0.0720508632634611,
+      "peak_sf_level": 12,
+      "peak_over_mean": 0.9994786711763289,
+      "peak_over_nism": 0.004997393355881645,
+      "peak_species_nh_cm3": 0.07207425718754175,
+      "tagged_cuts": {
+        "dense": 0,
+        "cool": 30896948,
+        "birth_level": 0,
+        "enough_mass": 30896948,
+        "all_cuts": 0
+      },
+      "active_stars": 0,
+      "cumulative_births": 0
+    }
+  },
+  "extend": {
+    "l": {
+      "aexp": 0.01671340772891733,
+      "z": 58.83220275717994,
+      "step": 572,
+      "tagged_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 2404,
+        "12": 30822089
+      },
+      "finest_tagged_level": 12,
+      "finest_tagged_pc": 151.1621828736079,
+      "required_level": 20,
+      "required_cell_pc": 0.5904772768500308,
+      "nbar_cm3": 0.041228106223110336,
+      "nism_cm3": 8.245621244622066,
+      "mass_sph_code": 2.2775687207587288e-12,
+      "event_msun": 459.7173884110326,
+      "required_gas_msun": 919.4347768220651,
+      "required_mass_nh_cm3": 138338.56867521317,
+      "peak_sf_nh_cm3": 0.07929676874074552,
+      "peak_sf_level": 12,
+      "peak_over_mean": 1.9233667515947137,
+      "peak_over_nism": 0.00961683375797357,
+      "peak_species_nh_cm3": 0.07932251531065102,
+      "tagged_cuts": {
+        "dense": 0,
+        "cool": 30824493,
+        "birth_level": 0,
+        "enough_mass": 30824493,
+        "all_cuts": 0
+      },
+      "active_stars": 0,
+      "cumulative_births": 0
+    },
+    "q": {
+      "aexp": 0.016713407728917315,
+      "z": 58.83220275717999,
+      "step": 480,
+      "tagged_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 36,
+        "12": 30860897
+      },
+      "finest_tagged_level": 12,
+      "finest_tagged_pc": 151.1621828736079,
+      "required_level": 20,
+      "required_cell_pc": 0.5904772768500308,
+      "nbar_cm3": 0.041228107223337,
+      "nism_cm3": 8.2456214446674,
+      "mass_sph_code": 1.455191558140786e-11,
+      "event_msun": 459.71739956414245,
+      "required_gas_msun": 919.4347991282849,
+      "required_mass_nh_cm3": 138338.572031417,
+      "peak_sf_nh_cm3": 0.041194425043020025,
+      "peak_sf_level": 12,
+      "peak_over_mean": 0.9991830287009171,
+      "peak_over_nism": 0.004995915143504586,
+      "peak_species_nh_cm3": 0.04120780030611005,
+      "tagged_cuts": {
+        "dense": 0,
+        "cool": 30860933,
+        "birth_level": 0,
+        "enough_mass": 30860933,
+        "all_cuts": 0
+      },
+      "active_stars": 0,
+      "cumulative_births": 0
+    }
+  }
+}
