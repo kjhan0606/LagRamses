@@ -1,0 +1,238 @@
+{
+  "stage": "extend",
+  "z": 58.83220275717999,
+  "models": {
+    "l": {
+      "step": 572,
+      "aexp": 0.01671340772891733,
+      "box_kpc": 619.1603010502979,
+      "Myr_since_z99": 20.01346900098735,
+      "active_stars": 0,
+      "births": 0,
+      "peaks": {
+        "tag": {
+          "nH_cm3": 0.07932251531065102,
+          "level": 12,
+          "width_kpc": 0.1511621828736079,
+          "xyz_box": [
+            0.5030517578125,
+            0.4876708984375,
+            0.4903564453125
+          ],
+          "base_xyz": [
+            128,
+            124,
+            125
+          ],
+          "parent_id": 9759626,
+          "inner": true,
+          "tracer": 1.0
+        },
+        "full": {
+          "nH_cm3": 0.07932251531065102,
+          "level": 12,
+          "width_kpc": 0.1511621828736079,
+          "xyz_box": [
+            0.5030517578125,
+            0.4876708984375,
+            0.4903564453125
+          ],
+          "base_xyz": [
+            128,
+            124,
+            125
+          ],
+          "parent_id": 9759626,
+          "inner": true,
+          "tracer": 1.0
+        },
+        "intersection": {
+          "nH_cm3": 0.07932251531065102,
+          "level": 12,
+          "width_kpc": 0.1511621828736079,
+          "xyz_box": [
+            0.5030517578125,
+            0.4876708984375,
+            0.4903564453125
+          ],
+          "base_xyz": [
+            128,
+            124,
+            125
+          ],
+          "parent_id": 9759626,
+          "inner": true,
+          "tracer": 1.0
+        }
+      },
+      "tagged_leaves_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 2404,
+        "12": 30822089
+      },
+      "tag_to_full_kpc": 0.0,
+      "tag_to_inner_kpc": 0.0,
+      "sinks": 0,
+      "full": {
+        "density_over_mean": 1.0296722727918939,
+        "change_since_z99": 0.013782318710052754
+      },
+      "intersection": {
+        "density_over_mean": 1.1376626215568213,
+        "change_since_z99": 0.061916454237168406
+      }
+    },
+    "q": {
+      "step": 480,
+      "aexp": 0.016713407728917315,
+      "box_kpc": 619.1603010502979,
+      "Myr_since_z99": 50.58677713943631,
+      "active_stars": 0,
+      "births": 0,
+      "peaks": {
+        "tag": {
+          "nH_cm3": 0.04120780030611005,
+          "level": 12,
+          "width_kpc": 0.1511621828736079,
+          "xyz_box": [
+            0.5565185546875,
+            0.4788818359375,
+            0.4693603515625
+          ],
+          "base_xyz": [
+            142,
+            122,
+            120
+          ],
+          "parent_id": null,
+          "inner": false,
+          "tracer": 0.5510391747435078
+        },
+        "full": {
+          "nH_cm3": 0.04117497314974821,
+          "level": 12,
+          "width_kpc": 0.1511621828736079,
+          "xyz_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "base_xyz": [
+            128,
+            131,
+            122
+          ],
+          "parent_id": 11554122,
+          "inner": false,
+          "tracer": 1.0
+        },
+        "intersection": {
+          "nH_cm3": 0.04117218613591131,
+          "level": 12,
+          "width_kpc": 0.1511621828736079,
+          "xyz_box": [
+            0.5115966796875,
+            0.5037841796875,
+            0.4805908203125
+          ],
+          "base_xyz": [
+            130,
+            128,
+            123
+          ],
+          "parent_id": 9868938,
+          "inner": true,
+          "tracer": 1.0
+        }
+      },
+      "tagged_leaves_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 36,
+        "12": 30860897
+      },
+      "tag_to_full_kpc": 40.00974865564301,
+      "tag_to_inner_kpc": 32.55290857221435,
+      "sinks": 0,
+      "full": {
+        "density_over_mean": 0.9979735497984207,
+        "change_since_z99": -0.0018348848536233753
+      },
+      "intersection": {
+        "density_over_mean": 0.998017996759475,
+        "change_since_z99": -0.0017940551437787278
+      }
+    }
+  },
+  "timings": {
+    "l": {
+      "4": {
+        "seconds_per_step": 221.41499999999905,
+        "mean_dln_a_before_final": 0.0009000828965530783,
+        "final_dln_a": 0.000813593949649416,
+        "forecast": {
+          "49": {
+            "approx_updates": 200,
+            "run_hours": 12.30083333333328
+          },
+          "39": {
+            "approx_updates": 448,
+            "run_hours": 27.55386666666655
+          }
+        }
+      },
+      "12": {
+        "seconds_per_step": 219.29999999999987,
+        "mean_dln_a_before_final": 0.0009004605631116233,
+        "final_dln_a": 0.000813593949649416,
+        "forecast": {
+          "49": {
+            "approx_updates": 200,
+            "run_hours": 12.183333333333325
+          },
+          "39": {
+            "approx_updates": 448,
+            "run_hours": 27.29066666666665
+          }
+        }
+      }
+    },
+    "q": {
+      "4": {
+        "seconds_per_step": 417.375,
+        "mean_dln_a_before_final": 0.00121793870921727,
+        "final_dln_a": 0.0012207856732358024,
+        "forecast": {
+          "49": {
+            "approx_updates": 141,
+            "run_hours": 16.3471875
+          },
+          "39": {
+            "approx_updates": 299,
+            "run_hours": 34.657102415443866
+          }
+        }
+      },
+      "12": {
+        "seconds_per_step": 427.9883333333334,
+        "mean_dln_a_before_final": 0.001215001601784375,
+        "final_dln_a": 0.0012207856732358024,
+        "forecast": {
+          "49": {
+            "approx_updates": 141,
+            "run_hours": 16.76287638888889
+          },
+          "39": {
+            "approx_updates": 299,
+            "run_hours": 35.53838993937937
+          }
+        }
+      }
+    }
+  },
+  "rings": 36,
+  "below_both": 36
+}
