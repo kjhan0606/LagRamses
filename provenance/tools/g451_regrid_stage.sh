@@ -46,7 +46,7 @@ test "$(stat -c %s "$prior/output_00003/data_00003.h5")" = 10852315008
 out=$(mktemp -d "$base/runs/g451_regrid_XXXXXXXX")
 echo "$out"
 cd "$out"
-cp "$0" stage.sh
+show provenance/tools/g451_regrid_stage.sh >stage.sh
 echo "$rev" >revision.txt
 show provenance/tools/g451_regrid.sbatch >job.sbatch
 show provenance/tools/g451_regrid.py >g451_regrid.py
