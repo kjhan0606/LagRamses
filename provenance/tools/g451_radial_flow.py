@@ -51,11 +51,17 @@ def test_integral():
 def measure(path, stage, m, centres, region):
     r = region[stage]["models"][m]
     meta = read_info(path.with_name("info_"+path.stem[-5:]+".txt"))
-    a, h0, om, ol, ok = [meta[k] for k in ("aexp","H0","omega_m","omega_l","omega_k")]
+    with h5py.File(path) as f:
+        h = f["header"].attrs
+        a, h0, om, box = [h[k].item() for k in ("aexp","h0","omega_m","boxlen_ini")]
+    np.testing.assert_allclose([a,h0,om], [meta["aexp"],meta["H0"],meta["omega_m"]],
+                               rtol=1.e-12, atol=0)
+    np.testing.assert_allclose(box, 25., rtol=1.e-6, atol=0)
+    ol, ok = meta["omega_l"], meta["omega_k"]
     np.testing.assert_allclose(om+ol+ok, 1., rtol=1.e-6)
     # Geometry and background follow the stored matter, curvature and Lambda terms.
     hubble = h0*np.sqrt(om/a**3+ok/a**2+ol)/1000
-    units = physical_units(path, a, 25., h0, om)
+    units = physical_units(path, a, box, h0, om)
     np.testing.assert_allclose([a,units.box_kpc], [r["aexp"],r["box_kpc"]], rtol=1.e-12)
     velocity_unit = units.box_kpc*M_PER_KPC/units.time_seconds/1000
     fields, samples = {}, []
@@ -73,11 +79,12 @@ def measure(path, stage, m, centres, region):
     with h5py.File(path) as f:
         h = f["header"].attrs
         assert h["nstep_coarse"].item() == r["step"] and h["levelmin"].item() == 8
-        np.testing.assert_allclose([h[k].item() for k in ("aexp","h0","omega_m","boxlen_ini")],
-                                   [a,h0,om,25.], rtol=1.e-12)
+        np.testing.assert_array_equal([h[k].item() for k in ("aexp","h0","omega_m","boxlen_ini")],
+                                      [a,h0,om,box])
         levels, rows, _ = leaf_forces(f, np.concatenate(samples), 8, h["nlevelmax"].item())
         density, velocity, _, _ = read_gas(f, levels, rows, take_cells)
-    report = {"H_kms_per_kpc":float(hubble), "epoch":a, "l":{}, "q":{}}
+    report = {"H_kms_per_kpc":float(hubble), "epoch":a, "box_cmpc_h":box,
+              "velocity_unit_kms":velocity_unit, "l":{}, "q":{}}
     start = 0
     for (source,n),(u,w,bulk) in fields.items():
         shape = (len(RADII),len(u))
