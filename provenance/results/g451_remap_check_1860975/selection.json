@@ -1,0 +1,70 @@
+{
+  "empty": {
+    "arm": "remap",
+    "sha256": "9b8a848ee6bf3a703c7708e1f80da595a83e1f3a6ea3d01f2b5266a5c574c998",
+    "benchmark_log": {
+      "publications": 13,
+      "iterations": 217,
+      "mesh_changes": 4,
+      "remaps": 4,
+      "histories_saved": 4,
+      "histories_used": 3,
+      "peak_relative_residual": 9.933070538467218e-10,
+      "peak_fractional_phantom_imbalance": 1.025807222183674e-14
+    }
+  },
+  "stars": {
+    "arm": "reference",
+    "sha256": "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9",
+    "benchmark_log": {
+      "publications": 13,
+      "iterations": 336,
+      "mesh_changes": 4,
+      "remaps": 0,
+      "histories_saved": 0,
+      "histories_used": 0,
+      "peak_relative_residual": 9.933070538467218e-10,
+      "peak_fractional_phantom_imbalance": 1.12615122340859e-14
+    }
+  },
+  "sinks": {
+    "arm": "reference",
+    "sha256": "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9",
+    "benchmark_log": {
+      "publications": 13,
+      "iterations": 336,
+      "mesh_changes": 4,
+      "remaps": 0,
+      "histories_saved": 0,
+      "histories_used": 0,
+      "peak_relative_residual": 9.933070538467218e-10,
+      "peak_fractional_phantom_imbalance": 1.12615122340859e-14
+    }
+  },
+  "past_birth": {
+    "arm": "reference",
+    "sha256": "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9",
+    "benchmark_log": {
+      "publications": 13,
+      "iterations": 336,
+      "mesh_changes": 4,
+      "remaps": 0,
+      "histories_saved": 0,
+      "histories_used": 0,
+      "peak_relative_residual": 9.933070538467218e-10,
+      "peak_fractional_phantom_imbalance": 1.12615122340859e-14
+    }
+  },
+  "wrong_deck": {
+    "rejected": "Unexpected change to the restart namelist"
+  },
+  "wrong_epoch": {
+    "rejected": "Unexpected parent, executable or environment"
+  },
+  "wrong_solver": {
+    "rejected": "Unexpected parent, executable or environment"
+  },
+  "wrong_build": {
+    "rejected": "Unverified solver binary"
+  }
+}
