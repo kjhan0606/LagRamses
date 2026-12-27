@@ -1,0 +1,15 @@
+{
+  "index_files": 1213,
+  "removed": 119,
+  "linked_copies": 3,
+  "original_z4_path": "runs/dmo_rz4_1269416/continuous/output_00001/data_00001.h5",
+  "source_inode": 619502425,
+  "original_regular_files_unchanged": 1091,
+  "remaining_G451_files": 6,
+  "removed_bytes": 412443181056,
+  "replaced_bytes": 9290711040,
+  "link_allocated_bytes": 3072,
+  "released_raw_allocation_bytes": 421733892096,
+  "released_raw_allocation_GiB": 392.7702941894531,
+  "linked_tsv_sha256": "df030d5fde5363a7e943c6e9ca76ea5b69a9a73e6b445f73c4fe5fdbffd8c0b9"
+}

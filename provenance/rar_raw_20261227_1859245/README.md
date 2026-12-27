@@ -42,3 +42,32 @@ time. We verified the hashes of 49 distinct result files and all 119
 associated info files. We checked the six G451 snapshot sizes against
 the run summaries, the restart links, input paths and run manifests.
 The inventory check did not recompute the full HDF5 data hashes.
+
+## Copies of the same dark matter checkpoint
+
+The input history identified three further copies of the same redshift
+four checkpoint. The test scripts copied the original from the
+continuous run, compared each copy with the source and recorded a
+common hash. Grammar job 1860467 [verified](z4_copies_1860467/storage.sha256)
+the four current data files and four headers. Each HDF5 file had
+the same SHA-256 digest and occupied 3,096,903,680 allocated bytes.
+The owner, size, inode and timestamps of each file matched the audit
+at the time of replacement.
+
+We kept the original in
+<code>runs/dmo_rz4_1269416/continuous/output_00001/data_00001.h5</code>
+and replaced only the [three duplicate inputs](z4_copies_1860467/linked.tsv)
+with relative symbolic links. The historical paths resolve to the
+original inode. Any future test requiring a writable input must make
+a private copy before editing the data. The other output files and
+all headers are unchanged.
+
+The [final path check](z4_copies_1860467/postcheck.json) accounts for
+1,213 original files. The 119 deleted snapshots and three duplicate
+inputs released 421,733,892,096 bytes of raw allocation (392.77 GiB).
+The new links occupy 3,072 bytes. The other 1,091 regular files still
+have the original inode, size and modification time. The six G451
+production files also passed [full checkpoint verification](../results/g451_region_history_1860287/).
+No simulation or initial conditions were regenerated. The on-disk
+copy of the verification is in
+<code>/gpfs/kjhan/RAR_QUMOND/audits/rar_raw_z4check_1860467</code>.
