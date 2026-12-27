@@ -34,9 +34,15 @@ options = dict(rotation=0, massive_wind_speed_km_s=1000., agb_wind_speed_km_s=15
     massive_wind_timing='phase_mass_loss_or_uniform')
 base = build_combined(**options)
 if len(sys.argv)>1:
-    for name,text in zip(('yields.dat','history.nml'),base):
-        assert text == (Path(sys.argv[1])/name).read_text(), name
-    print('PRE_EDIT_NO_DECAY_DEFAULT_BYTE_IDENTITY_OK')
+    reference = Path(sys.argv[1])
+    # Strict Set R changes the source-cell policy and therefore the identity,
+    # while leaving all tabulated isotope projections and event clocks intact.
+    strip_comments = lambda text: [line for line in text.splitlines() if not line.startswith('#')]
+    skip_identity = lambda text: [line for line in text.splitlines()
+                                  if not line.lstrip().startswith(('model_id=', 'wind_source_id='))]
+    assert strip_comments(base[0]) == strip_comments((reference/'yields.dat').read_text())
+    assert skip_identity(base[1]) == skip_identity((reference/'history.nml').read_text())
+    print('PRE_EDIT_NO_DECAY_SOURCE_ROWS_AND_CLOCKS_UNCHANGED_OK')
 for model in ('unknown', '1Myr'):
     try:
         build_combined(**options, massive_decay=model)

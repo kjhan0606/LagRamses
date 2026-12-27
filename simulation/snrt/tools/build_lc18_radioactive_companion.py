@@ -17,7 +17,7 @@ from pathlib import Path
 import re
 
 from adapt_g2_candidate_sources import adapt_candidate, LIMONGI_ID
-from build_lc18_native_wind import build_native_wind
+from build_lc18_native_wind import LEGACY_SET_R_CELLS, build_native_wind
 
 MODEL = 'lc18_al26_fe60_transparent_v1'
 PROMPT = 'prompt_t12_le_100yr_baryonic_v1'
@@ -65,7 +65,8 @@ def build_companion(table_text, history_text):
     reference, ref_history = build_native_wind(rotation=selection['rotation_km_s'],
         wind_speed_km_s=selection['wind_speed_km_s'], timing=selection['timing'],
         composition=selection['composition'], energy=selection['energy'], imf_id=selection['imf_id'],
-        massive_source='lc18_set_r', snii_energy_erg=selection['snii_energy_erg'], decay=PROMPT)
+        massive_source='lc18_set_r', snii_energy_erg=selection['snii_energy_erg'], decay=PROMPT,
+        legacy_set_r_cells=selection.get('mass_cells') == LEGACY_SET_R_CELLS)
     rows, ref_rows = native_rows(table_text), native_rows(reference)
     selected_rows = [r for r in rows if r[0] in (1., 3.)]
     if selected_rows != ref_rows:

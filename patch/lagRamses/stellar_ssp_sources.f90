@@ -12,7 +12,8 @@ module stellar_ssp_sources
        n_stellar_channels, channel_snii, yield_basis_per_star_cumulative, stellar_imf_miller_scalo
   use stellar_enrichment_contract, only: stellar_population_t, &
        stellar_cumulative_t, clear_cumulative
-  use stellar_yield_tables, only: stellar_yield_table_t,mixed_source_node
+  use stellar_yield_tables, only: stellar_yield_table_t,high_mass_source_node, &
+       uses_lc18_set_r_cutoff,lc18_set_r_cutoff_mass
   use stellar_yield_interpolation, only: source_metallicity_bracket
   use stellar_yield_provider, only: evaluate_channel_cumulative, provider_ok
   implicit none
@@ -262,6 +263,7 @@ contains
     integer,intent(out)::ierr
     integer::extra,i,j,row,other,count_edges
     real(stellar_dp)::right,swap
+    logical::strict_cutoff
     ierr=1
     if(.not.table%high_mass_ready.or..not.allocated(table%hm_mass))return
     if(n_mass_bins<1.or.population%imf_mass_min<=0.or. &
@@ -279,9 +281,14 @@ contains
        count_edges=n_mass_bins+1
        count_edges=count_edges+1;edges(count_edges)=40
        count_edges=count_edges+1;edges(count_edges)=minval(table%hm_mass)
+       strict_cutoff=uses_lc18_set_r_cutoff(table)
        do i=2,size(table%hm_mass)
           if(table%hm_z(i)/=table%hm_z(i-1))cycle
-          count_edges=count_edges+1;edges(count_edges)=.5d0*(table%hm_mass(i)+table%hm_mass(i-1))
+          count_edges=count_edges+1
+          edges(count_edges)=.5d0*(table%hm_mass(i)+table%hm_mass(i-1))
+          if(strict_cutoff.and.table%hm_mass(i-1)==lc18_set_r_cutoff_mass)then
+             edges(count_edges)=lc18_set_r_cutoff_mass
+          endif
        enddo
        if(allocated(table%agb_terminal_row))then
           ! Split every AGB nearest-node cell. This makes the WD inventory
@@ -333,7 +340,7 @@ contains
        do b=1,size(edges)-1
           lo=max(2d0,edges(b));hi=min(600d0,edges(b+1))
           if(hi<=lo)cycle
-          node=mixed_source_node(table,sqrt(lo*hi),zs(j))
+          node=high_mass_source_node(table,sqrt(lo*hi),zs(j))
           if(node==0)return
           call calculate_imf_mass_fraction(population%imf_id,.08d0,600d0,lo,hi,fraction,status)
           if(status/=0)return

@@ -20,13 +20,16 @@ from fp1_limongi_phase_history import build_phase_histories
 ELEMENTS = ('H', 'He', 'C', 'N', 'O', 'Ne', 'Mg', 'Si', 'S', 'Ca', 'Fe')
 SOLAR_MASS_CGS = 1.98847e33
 DECAY_MODELS = ('as_tabulated_no_decay', 'prompt_t12_le_100yr_baryonic_v1')
+LEGACY_SET_R_CELLS = 'nearest_source_node_fraction_scaling; separate_40_seam; 25/30_boundary=27.5'
+SET_R_CELLS = 'nearest_source_node_fraction_scaling; separate_40_seam; 25/30_boundary=25'
 
 
 def build_native_wind(*, rotation: int, wind_speed_km_s: float,
                       timing: str, composition: str, energy: str,
                       imf_id: int = 2, massive_source: str = 'wind_only',
                       snii_energy_erg: float | None = None,
-                      decay: str = 'as_tabulated_no_decay') -> tuple[str, str]:
+                      decay: str = 'as_tabulated_no_decay',
+                      legacy_set_r_cells: bool = False) -> tuple[str, str]:
     if decay not in DECAY_MODELS:
         raise ValueError('unsupported LC18 isotope projection')
     if massive_source not in ('wind_only', 'lc18_set_r'):
@@ -141,7 +144,7 @@ def build_native_wind(*, rotation: int, wind_speed_km_s: float,
             terminal='table8_minus_table9_at_13_15_20_25; wind_only_at_30_and_above',
             injected_energy='explicit_constant_comparison_parameter_not_LC18_binding_energy',
             remnant='baryonic_residual_initial_minus_wind_minus_terminal_not_gravitational_mass',
-            mass_cells='nearest_source_node_fraction_scaling; separate_40_seam; 25/30_boundary=27.5',
+            mass_cells=LEGACY_SET_R_CELLS if legacy_set_r_cells else SET_R_CELLS,
             unsupported_mass_msun=[8,13])
     if timing == 'phase_mass_loss_or_uniform':
         selection.update(wind_timing='piecewise_linear_table5_cumulative_loss_fraction',
@@ -212,8 +215,10 @@ def build_native_wind(*, rotation: int, wind_speed_km_s: float,
     if full:
         history = history.replace('version=1,', 'version=2,')
         history = history.replace('lc18_user_wind_v1:', 'lc18_set_r_v2:')
+        # Preserve the historical identity when regenerating an archived companion.
+        source = f"LC18:SetR:{'' if legacy_set_r_cells else 'cutoff25:'}{identity}"
         history = history.replace(f"wind_source_id='LC18:table8:{table8}',terminal_source_id='user_wind_only_collapse'",
-            f"wind_source_id='LC18:SetR:{identity}',terminal_source_id='LC18:SetR:{identity}'")
+            f"wind_source_id='{source}',terminal_source_id='{source}'")
         history = history.replace('terminal_outcome=16*0',
             'terminal_outcome='+','.join(str(int(n[6]>0)) for n in nodes))
     if wind_shapes:

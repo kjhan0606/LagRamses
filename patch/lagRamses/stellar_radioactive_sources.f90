@@ -4,7 +4,7 @@ module stellar_radioactive_sources
   use stellar_radioactive_decay
   use stellar_enrichment_config, only: stellar_dp,yield_basis_per_star_cumulative
   use stellar_enrichment_contract, only: stellar_population_t
-  use stellar_yield_tables, only: stellar_yield_table_t,yield_mass_assignment_piecewise_constant
+  use stellar_yield_tables, only: stellar_yield_table_t,yield_mass_assignment_piecewise_constant,high_mass_source_node
   use stellar_yield_interpolation, only: source_metallicity_bracket
   use stellar_ssp_sources, only: build_source_mass_edges,calculate_imf_mass_fraction
   implicit none
@@ -227,9 +227,9 @@ contains
     real(stellar_dp),intent(out)::surviving(2),decayed(2)
     integer,intent(out)::ierr
     real(stellar_dp),allocatable::edges(:)
-    real(stellar_dp)::zl,zh,w,zs(2),zw(2),left,right,mass,fraction,weight,best,distance
+    real(stellar_dp)::zl,zh,w,zs(2),zw(2),left,right,mass,fraction,weight
     real(stellar_dp)::s(2),d(2),total_s(2),total_d(2)
-    integer::status,bin,iz,node,j,nz
+    integer::status,bin,iz,node,nz
     surviving=0;decayed=0;total_s=0;total_d=0;ierr=1
     if(.not.companion%loaded.or..not.table%high_mass_ready)return
     if(channel_id/=1.and.channel_id/=3)return
@@ -256,15 +256,7 @@ contains
             population%imf_mass_max,left,right,fraction,status)
        if(status/=0)return
        do iz=1,nz
-          best=huge(1d0);node=0
-          do j=1,size(table%hm_mass)
-             if(table%hm_z(j)/=zs(iz))cycle
-             if((mass<40d0).neqv.(table%hm_mass(j)<40d0))cycle
-             distance=abs(mass-table%hm_mass(j))
-             if(distance<best)then
-                best=distance;node=j
-             endif
-          enddo
+          node=high_mass_source_node(table,mass,zs(iz))
           if(node==0)return
           call radioactive_node_interval(table,companion,node,channel_id,previous_age_gyr,current_age_gyr,s,d,status)
           if(status/=0)return

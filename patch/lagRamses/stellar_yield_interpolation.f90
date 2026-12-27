@@ -11,7 +11,7 @@ module stellar_yield_interpolation
   use stellar_enrichment_config, only: stellar_dp, n_stellar_elements, &
        n_stellar_channels, channel_wind, channel_snii, channel_agb, channel_pisn
   use stellar_yield_tables, only: stellar_yield_table_t, &
-       yield_mass_assignment_linear, yield_mass_assignment_piecewise_constant,mixed_source_node
+       yield_mass_assignment_linear, yield_mass_assignment_piecewise_constant,high_mass_source_node
   implicit none
 
   private
@@ -383,7 +383,7 @@ contains
     integer,intent(out)::ierr
     real(stellar_dp),intent(out),optional::dust(2)
     integer::i,node,lo,hi,row
-    real(stellar_dp)::distance,best,tq,fraction,factor
+    real(stellar_dp)::tq,fraction,factor
     returned=0;remnant=0;energy=0;p=0;elements=0;net=0
     if(present(dust))dust=0
     ierr=interpolation_err_grid
@@ -392,23 +392,8 @@ contains
        call mixed_node_value(table,channel,mass,z,age,returned,remnant,energy,p,elements,net,ierr,dust)
        return
     endif
-    ! No interpolation of discrete fates across Z, rotation or source engines.
-    ! Mass cells use nearest-node midpoints, with ties assigned to the lower
-    ! node. Budgets scale by M_query/M_node, keeping mass fractions conserved.
-    best=huge(1d0);node=0
-    do i=1,size(table%hm_mass)
-       ! The user-selected >=40 prescription cannot cross into ordinary
-       ! CCSN cells (or vice versa) when the source map includes both.
-       if((mass<40d0).neqv.(table%hm_mass(i)<40d0))cycle
-       ! Birth-metallicity division/advection can differ by a few ULPs.
-       ! This is relative to Z itself (not max(1,Z)), so primordial and
-       ! ultra-low-Z branches cannot acquire a spurious absolute tolerance.
-       if(abs(z-table%hm_z(i))>32*epsilon(1d0)*max(abs(z),abs(table%hm_z(i)),tiny(1d0)))cycle
-       distance=abs(mass-table%hm_mass(i))
-       if(distance<best)then
-          best=distance;node=i
-       endif
-    enddo
+    ! Use one fate and mass-cell choice for all source channels.
+    node=high_mass_source_node(table,mass,z)
     if(node==0)return
     factor=mass/table%hm_mass(node)
     if(channel==channel_snii.or.channel==channel_pisn)then
@@ -470,7 +455,7 @@ contains
     real(stellar_dp)::factor,f,tq
     returned=0;remnant=0;energy=0;p=0;elements=0;net=0
     if(present(dust))dust=0
-    ierr=interpolation_err_grid;node=mixed_source_node(table,mass,z)
+    ierr=interpolation_err_grid;node=high_mass_source_node(table,mass,z)
     if(node==0)return
     ierr=interpolation_ok
     if(channel==4)return ! This comparison contains no binary/Ia population.

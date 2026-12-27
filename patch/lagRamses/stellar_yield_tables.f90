@@ -86,27 +86,40 @@ module stellar_yield_tables
   public :: load_yield_table
   public :: set_yield_mass_assignment_mode
   public :: prepare_dust_yields
-  public :: mixed_source_node
+  real(stellar_dp), parameter, public :: lc18_set_r_cutoff_mass = 25.0_stellar_dp
+  character(len=*), parameter, public :: lc18_set_r_cutoff_source = 'LC18:SetR:cutoff25:'
+  public :: high_mass_source_node, uses_lc18_set_r_cutoff
 
 contains
 
-  integer function mixed_source_node(table,m,z) result(node)
+  pure logical function uses_lc18_set_r_cutoff(table) result(active)
+    type(stellar_yield_table_t),intent(in)::table
+    active=table%high_mass_version==2.and.index(table%high_mass_identity(3),lc18_set_r_cutoff_source)==1
+  end function uses_lc18_set_r_cutoff
+
+  integer function high_mass_source_node(table,m,z) result(node)
     type(stellar_yield_table_t),intent(in)::table
     real(stellar_dp),intent(in)::m,z
     integer::i
     real(stellar_dp)::d,best
+    logical::strict_cutoff
     node=0;best=huge(1d0)
     if(.not.allocated(table%hm_mass))return
     if(m<minval(table%hm_mass).or.m>maxval(table%hm_mass))return
+    strict_cutoff=uses_lc18_set_r_cutoff(table)
     do i=1,size(table%hm_mass)
        if((m<40d0).neqv.(table%hm_mass(i)<40d0))cycle
+       ! All channels choose the same node so wind, terminal ejecta and remnant close together.
+       if(strict_cutoff)then
+          if((m<=lc18_set_r_cutoff_mass).neqv.(table%hm_mass(i)<=lc18_set_r_cutoff_mass))cycle
+       endif
        if(abs(z-table%hm_z(i))>32*epsilon(1d0)*max(abs(z),abs(table%hm_z(i)),tiny(1d0)))cycle
        d=abs(m-table%hm_mass(i))
        if(d<best)then
           best=d;node=i
        endif
     enddo
-  end function
+  end function high_mass_source_node
 
   subroutine clear_yield_table(table)
     type(stellar_yield_table_t), intent(inout) :: table

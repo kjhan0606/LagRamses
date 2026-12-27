@@ -10,7 +10,8 @@ module stellar_yield_audit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use stellar_enrichment_config, only: stellar_dp, n_stellar_elements, &
        n_stellar_channels, channel_wind, channel_snii, channel_agb, channel_pisn, valid_high_mass_choice
-  use stellar_yield_tables, only: stellar_yield_table_t, mixed_population_max_nodes
+  use stellar_yield_tables, only: stellar_yield_table_t, mixed_population_max_nodes, &
+       lc18_set_r_cutoff_source,lc18_set_r_cutoff_mass
   use stellar_enrichment_config, only: default_imf_id, population_model_id, configured_binary_fraction, &
        configured_imf_mass_min, configured_imf_mass_max, high_mass_model, high_mass_max_remnant_adjust_fraction, &
        enable_wind,enable_snii,enable_pisn,enable_agb,enable_snia,population_effective_ssp, &
@@ -198,6 +199,17 @@ contains
        endif
     enddo
     if(mass_msun(node_count)/=history_max)return
+    if(index(wind_source_id,lc18_set_r_cutoff_source)==1.or.index(terminal_source_id,lc18_set_r_cutoff_source)==1)then
+       if(wind_source_id/=terminal_source_id.or.version/=2)return
+       if(any((terminal_outcome(:node_count)==1).neqv.(mass_msun(:node_count)<=lc18_set_r_cutoff_mass)))return
+       do i=1,node_count
+          ! Each Z branch needs the tabulated exploding endpoint and the first failed node.
+          if(.not.any(mass_msun(:node_count)==lc18_set_r_cutoff_mass.and. &
+               metallicity(:node_count)==metallicity(i)))return
+          if(.not.any(mass_msun(:node_count)>lc18_set_r_cutoff_mass.and.mass_msun(:node_count)<40d0.and. &
+               metallicity(:node_count)==metallicity(i)))return
+       enddo
+    endif
     trial=table
     trial%high_mass_version=version
     allocate(trial%hm_mass(node_count),trial%hm_z(node_count),trial%hm_age(node_count), &
