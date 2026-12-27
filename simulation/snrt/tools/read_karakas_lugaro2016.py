@@ -55,6 +55,15 @@ def _fishlock_publisher_blocks(path: Path) -> list[dict]:
     return list(blocks.values())
 
 
+def raiteri96_padova_lifetime_yr(mass: float, z: float) -> float:
+    """Raiteri96 Padova coefficients as reproduced in Valiante09, eqs. 3–6."""
+    x, y = math.log10(mass), math.log10(z)
+    a0 = 10.13+.07547*y-.008084*y*y
+    a1 = -4.424-.7939*y-.1187*y*y
+    a2 = 1.262+.3385*y+.05417*y*y
+    return 10**(a0+a1*x+a2*x*x)
+
+
 def read_fishlock2014(*, lifetime_model: str, include_one: bool = False,
                      net_yields: bool = False, published_table: Path | None = None) -> list[dict]:
     """Explicit low-Z comparison: Fishlock yields plus a Padova lifetime fit.
@@ -114,11 +123,7 @@ def read_fishlock2014(*, lifetime_model: str, include_one: bool = False,
             raise SourceAdapterError('Fishlock AGB mass budget invalid')
         if abs(remnant-source_core) > .0005+1e-12:
             raise SourceAdapterError('Fishlock gross sum inconsistent with published core mass')
-        x,y = math.log10(m),math.log10(z)
-        a0 = 10.13+.07547*y-.008084*y*y
-        a1 = -4.424-.7939*y-.1187*y*y
-        a2 = 1.262+.3385*y+.05417*y*y
-        lifetime = 10**(a0+a1*x+a2*x*x)
+        lifetime = raiteri96_padova_lifetime_yr(m,z)
         records.append(dict(coordinate=dict(initial_mass_msun=m,metallicity_mass_fraction=z),
                             overshoot_label='Fishlock2014_original',
                             evolution=dict(stellar_lifetime_yr=lifetime,core_kind='ONe' if m==7 else 'CO',
