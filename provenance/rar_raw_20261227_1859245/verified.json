@@ -1,0 +1,20 @@
+{
+  "index_job": 1859245,
+  "before": 1213,
+  "deleted": 119,
+  "deleted_bytes": 412435104896,
+  "deleted_allocated_bytes": 412443181056,
+  "deleted_run_count": 52,
+  "remaining_with_same_inode_size_mtime": 1094,
+  "remaining_allocated_bytes": 1837610762240,
+  "verified_results": 49,
+  "verified_info_files": 119,
+  "g451": [
+    "runs/g451_epoch_l_1801900/output_00001/data_00001.h5",
+    "runs/g451_epoch_q_1801899/output_00001/data_00001.h5",
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5",
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5",
+    "runs/g451_resume_l_1802556/output_00002/data_00002.h5",
+    "runs/g451_resume_q_1802555/output_00002/data_00002.h5"
+  ]
+}
