@@ -496,6 +496,10 @@ def audit_sukhbold2016_candidate(
     contract = _load_contract(contract_path)
     source = contract["source"]
     base = root / source["release_root_relative_path"]
+    required = {'INDEX.html', 'ARCHIVE_TERMS.html', 'explosion_results_PHOTB.tar.gz',
+                'nucleosynthesis_yields.tar.gz'}
+    if not required <= source['files'].keys():
+        raise SukhboldAuditError('Sukhbold contract omits a consumed source file')
     fingerprints: dict[str, dict[str, Any]] = {}
     for name, expected in source["files"].items():
         size, sha256 = _hash(base / name)

@@ -297,6 +297,17 @@ def load_upper_sed(path, *, group_set_id, group_edges_sha256, group_edges_ev, mi
     return model,nodes
 
 
+def merged_source_hashes(*manifests):
+    """Reject incompatible material and radiation source fingerprints."""
+    result = {}
+    for manifest in manifests:
+        for name, digest in manifest.items():
+            if name in result and result[name] != digest:
+                raise ValueError(f'conflicting source fingerprints for {name}')
+            result[name] = digest
+    return result
+
+
 def build(args):
     output = args.output.resolve()
     if output.exists(): raise ValueError('output directory already exists')
@@ -308,12 +319,16 @@ def build(args):
         raise ValueError('changed upper radiation package')
     if sed['feedback_outputs_sha256'] != feedback['output_sha256']:
         raise ValueError('upper radiation/material source mismatch')
-    inputs = dict(feedback['inputs_sha256']); inputs.update(sed['sources_sha256'])
-    for name, digest in inputs.items():
-        if sha(args.source_dir/name) != digest: raise ValueError(f'changed source {name}')
+    inputs = merged_source_hashes(feedback['inputs_sha256'], sed['sources_sha256'])
     coordinates = Z_GRIDS[feedback.get('metallicity_grid','solar_pair')]
     if feedback['source_domain']['z'] != [float(z) for z,_ in coordinates]:
         raise ValueError('unexpected upper Z grid')
+    required_inputs = {'all_ejecta.zip'} | {
+        source_name(z, y, kind) for z, y in coordinates for kind in ('tracks', 'photons')}
+    if not required_inputs <= inputs.keys() or 'yields.dat' not in feedback['output_sha256']:
+        raise ValueError('upper manifests omit a consumed source file')
+    for name, digest in inputs.items():
+        if sha(args.source_dir/name) != digest: raise ValueError(f'changed source {name}')
     if not all(np.isfinite(v) and 0 < v < 29979.2458 for v in (args.agb_wind_km_s,args.sn_wind_km_s)):
         raise ValueError('explicit positive nonrelativistic lower wind speeds required')
     imf = feedback['imf_id']
