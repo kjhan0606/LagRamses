@@ -99,6 +99,10 @@ def main():
         assert summary["model"] == m and summary["checkpoint_bytes"] == path.stat().st_size
         rates[m] = timing(path, summary, stage)
         mass, _, data = region.measure(path, m, ids, masks, lookup)
+        # The archived history uses JSON object keys for integer AMR levels.
+        counts = data["tagged_leaves_by_level"]
+        assert all(isinstance(level, int) for level in counts)
+        data["tagged_leaves_by_level"] = {str(level): n for level, n in counts.items()}
         models[m] = data
         data["sinks"] = summary["sinks"]
         for name in ("full", "intersection"):
