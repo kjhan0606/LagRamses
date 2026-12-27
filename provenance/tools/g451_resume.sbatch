@@ -45,6 +45,11 @@ elif [[ ${1:-} == --from-resume || ${1:-} == --from-extend ]]; then
     fi
 fi
 model=${1:?gravity model}
+remap=false
+if [[ ${2:-} == --remap ]]; then
+    [[ $target == g451 && $phase == z29 && $model == q && $# == 2 ]] || exit 2
+    remap=true
+fi
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_resume.sbatch)
 case $target in
@@ -70,7 +75,7 @@ out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch; echo "$rev" >revision.txt
-cp "$prior"/{ramses_final3d,check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
+cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
 for dir in ic{8..12} ssp; do ln -s "$prior/$dir" .; done
 mkdir "output_$readout"
 for file in COMPLETE "info_$readout.txt" "data_$readout.h5"; do ln -s "$prior/output_$readout/$file" "output_$readout/"; done
@@ -104,9 +109,20 @@ if [[ $model == l ]]; then
 fi
 py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
 cat policy.json
+if [[ $remap == true ]]; then
+    show g451_remap_restart.py >g451_remap_restart.py
+    py g451_remap_restart.py stage "$prior" "$base/builds/peak_delta_build_1804913" >guess.json
+    cat guess.json
+else
+    cp "$prior/ramses_final3d" .
+fi
 sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
 source zoom_hydro_runtime.sh
 export RAR_HDF5_PRESERVE_HILBERT=1
+if [[ $remap == true ]]; then
+    switches=$(py -c 'import json; print(" ".join(json.load(open("guess.json"))["switches"]))')
+    for key in $switches; do export "$key=1"; done
+fi
 srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null
 shopt -s nullglob
 logs=(rank_*.log); outputs=(output_[0-9]*); backups=(backup_*)
@@ -120,6 +136,11 @@ for f in "${logs[@]}"; do
  if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
 py zoom_resume.py compare "$model" "$prior" "output_$readout/data_$readout.h5" >overlap.json
+extra=()
+if [[ $remap == true ]]; then
+    py g451_remap_restart.py audit >guess_result.json
+    extra=(guess.json guess_result.json)
+fi
 if [[ -n ${fixed_epoch:-} ]]; then
     options=(--fixed-epoch --target "$fixed_epoch")
 elif [[ $model == l ]]; then
@@ -134,5 +155,5 @@ py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.js
 sha256sum --strict --status -c inputs.sha256
 sha256sum rank_*.log >logs.sha256
 sha256sum "output_$writeout"/{COMPLETE,"data_$writeout.h5","info_$writeout.txt"} >checkpoint.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 policy.json overlap.json summary.json logs.sha256 checkpoint.sha256 >artifacts.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 policy.json overlap.json summary.json logs.sha256 checkpoint.sha256 "${extra[@]}" >artifacts.sha256
 echo "${target^^}_${end_marker}_VERIFIED $model" >COMPLETE
