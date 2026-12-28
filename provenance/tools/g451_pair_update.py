@@ -1,4 +1,7 @@
 """Analyse one complete G451 output pair without rereading older HDF5 data."""
+import csv
+import gzip
+import hashlib
 import json
 from pathlib import Path
 
@@ -6,9 +9,51 @@ import numpy as np
 
 import g451_birth_conditions as birth
 import g451_centre_rings as rings
+import g451_energy_audit as energy
 import g451_pair_eta as eta
 import g451_radial_flow as flow
 import g451_region_history as region
+import g451_thermal as thermal
+
+
+def previous_mass(stage, ids, cells, masks, initial):
+    """Use one mass per registered base cell from the preceding common epoch."""
+    ref = np.genfromtxt("parent_cells.csv.gz", delimiter=",", names=True)
+    np.testing.assert_array_equal(ref["parent_id"], ids)
+    np.testing.assert_array_equal(np.column_stack([ref[d] for d in ("ix", "iy", "iz")]), cells)
+    np.testing.assert_array_equal(ref["intersection"], masks["intersection"])
+    for model in ("l", "q"):
+        np.testing.assert_array_equal(ref[model+"_initial"], initial[model])
+    prior = {"extend": "resume", "step621": "extend", "z39": "step621"}[stage]
+    if stage == "z39":
+        ref = np.genfromtxt("preceding.csv.gz", delimiter=",", names=True)
+        np.testing.assert_array_equal(ref["parent_id"], ids)
+    result = {m:ref[m+"_"+prior] for m in ("l", "q")}
+    assert all(np.all(np.isfinite(v) & (v > 0)) for v in result.values())
+    return prior, result
+
+
+def check_energy(path, stage, measured):
+    """Match the gas inventory to the QUMOND log at a periodic output."""
+    pairs = json.loads(Path("paired.json").read_text())
+    ledger = json.loads(Path("ledger.json").read_text())
+    prior = pairs[{"extend":"resume", "step621":"extend"}[stage]]["q"]
+    ref = ledger["reference_code"]
+    header = measured["header"]
+    assert header["const"] == ref and header["epot_tot_old"] == header["epot_tot_int"] == 0
+    log = energy.audit(path.parents[1], prior["step"], measured["step"], ref,
+                       dict(mass=pairs["epoch"]["q"]["box"]["mass_code"],
+                            energy=prior["box"]["energy_code"]))
+    np.testing.assert_allclose(log["energy_code"], measured["box"]["energy_code"], rtol=1e-10, atol=0)
+    np.testing.assert_allclose(log["z"], measured["z"], rtol=1e-11, atol=0)
+    earlier = ledger["intervals"][stage]
+    assert log["log"] == earlier["log"] and log["endpoint_step"] >= earlier["endpoint_step"]
+    with Path(log["log"]).open("rb") as f:
+        assert hashlib.sha256(f.read(earlier["prefix_bytes"])).hexdigest() == earlier["prefix_sha256"]
+    if stage == "extend":
+        for key in ("prefix_sha256", "econs_reconstructed", "max_residual"):
+            compare(log[key], earlier[key])
+    return log
 
 
 def timing(path, summary, stage):
@@ -91,14 +136,18 @@ def main():
     stage, lp, qp = Path("snapshots.txt").read_text().split()
     paths = {"l": Path(lp), "q": Path(qp)}
     ids, cells, masks, initial = region.registration()
+    prior, last = previous_mass(stage, ids, cells, masks, initial)
+    thermal_lookup = thermal.selection()
     lookup = np.full((256,)*3, -1, dtype=np.int32)
     lookup[tuple(cells.T)] = np.arange(len(ids))
     models, conditions, rates = {}, {}, {}
+    sample, speeds = {}, {}
     for m, path in paths.items():
         summary = json.loads((path.parents[1]/"summary.json").read_text())
         assert summary["model"] == m and summary["checkpoint_bytes"] == path.stat().st_size
         rates[m] = timing(path, summary, stage)
-        mass, _, data = region.measure(path, m, ids, masks, lookup)
+        mass, tag, data = region.measure(path, m, ids, masks, lookup)
+        sample[m] = mass
         # The archived history uses JSON object keys for integer AMR levels.
         counts = data["tagged_leaves_by_level"]
         assert all(isinstance(level, int) for level in counts)
@@ -107,9 +156,12 @@ def main():
         data["sinks"] = summary["sinks"]
         for name in ("full", "intersection"):
             select = masks[name]
-            data[name] = dict(density_over_mean=float(mass[select].mean()),
-                change_since_z99=float(mass[select].sum()/initial[m][select].sum()-1))
+            row = region.stats(mass[select], initial[m][select], last[m][select])
+            row["fraction_tagged"] = float(tag[select].sum()/mass[select].sum())
+            data[name] = row
         conditions[m] = birth.measure(path, m, data)
+        if not any(data[k] for k in ("births","active_stars","sinks")):
+            speeds[m] = thermal.measure(path, thermal_lookup, m, data)
         print(stage, m, "elapsed time, gas mass and star formation checked", flush=True)
     np.testing.assert_allclose(models["l"]["aexp"], models["q"]["aexp"], rtol=1.e-11, atol=0)
     if stage == "z39":
@@ -134,9 +186,20 @@ def main():
                 for field, value in data[name].items():
                     compare(value, old[m]["regions"][name][field])
         print("Reproduced archived region, stellar, ring and sphere results", flush=True)
+        compare(speeds, json.loads(Path("paired.json").read_text())[stage])
+        registered = np.genfromtxt("parent_cells.csv.gz", delimiter=",", names=True)
+        for m in sample:
+            np.testing.assert_array_equal(sample[m], registered[m+"_extend"])
+    measured["prestellar_gas"] = speeds
+    if "q" in speeds and stage in ("extend", "step621"):
+        measured["qumond_energy"] = check_energy(paths["q"], stage, speeds["q"])
+    with gzip.open("sample.csv.gz", "xt", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["parent_id", "l_"+stage, "q_"+stage])
+        writer.writerows(zip(ids, sample["l"], sample["q"], strict=True))
     rows = [r for model in centres.values() for p in model["profiles"].values() for r in p["rings"]]
     below = [abs(r["vphi_kms"]) < min(r["sigma_phi_kms"], r["vr_rms_kms"]) for r in rows]
-    report = dict(stage=stage, z=1/models["q"]["aexp"]-1, models=models, timings=rates,
+    report = dict(stage=stage, preceding_stage=prior, z=1/models["q"]["aexp"]-1, models=models, timings=rates,
                   rings=len(rows), below_both=int(sum(below)))
     for name, value in (("measurements",measured), ("report",report)):
         with open(name+".json", "x") as out:

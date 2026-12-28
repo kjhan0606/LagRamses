@@ -30,19 +30,43 @@ mkdir "$out"; cd "$out"
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 for f in g451_pair_update g451_region_history g451_centre_rings g451_gas_report \
-    g451_birth_conditions g451_radial_flow g451_pair_eta zoom_checkpoint_outlook \
+    g451_birth_conditions g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast \
     zoom_inner_spin zoom_tag_spin zoom_paired_ages ramses_snapshot_units \
     lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density; do
     show "tools/$f.py" >"$f.py"
 done
+for f in check_grafic_zoom_reader.py check_qumond_cosmo_step.py; do
+    git -C "$repo" show "$rev:tests/$f" >"$f"
+done
 # Only the compact parent selection is needed at a new epoch.
 prior=g451_region_history_1860287
 show "results/$prior/artifacts.sha256" >selection.sha256
+show "results/$prior/parent_cells.csv.gz" >parent_cells.csv.gz
+grep -F '  parent_cells.csv.gz' selection.sha256 | sha256sum --strict --status -c -
 for f in origins.csv.gz membership.csv history.csv; do
     cp "$base/analysis/$prior/$f" .
     grep -F "  $f" selection.sha256 | sha256sum --strict --status -c -
 done
+if [[ $stage == z39 ]]; then
+    [[ $3 =~ ^[0-9]+$ ]]
+    prev=g451_pair_update_$3
+    show "results/$prev/COMPLETE" | grep -Fxq 'G451_PAIR_VERIFIED step621'
+    show "results/$prev/artifacts.sha256" >preceding.sha256
+    show "results/$prev/sample.csv.gz" >preceding.csv.gz
+    grep -F '  sample.csv.gz' preceding.sha256 | sed 's/  sample.csv.gz$/  preceding.csv.gz/' |
+        sha256sum --strict --status -c -
+    echo "$prev" >preceding.txt
+    more=(preceding.txt preceding.sha256)
+else
+    audit=g451_energy_audit_1871985
+    show "results/$audit/artifacts.sha256" >audit.sha256
+    for f in paired.json ledger.json; do
+        show "results/$audit/$f" >"$f"
+        grep -F "  $f" audit.sha256 | sha256sum --strict --status -c -
+    done
+    more=(audit.sha256)
+fi
 if [[ $stage == extend ]]; then
     for file in "$prior"/region_history g451_centre_rings_1860326/centre_rings \
         g451_radial_flow_1860365/spheres g451_birth_conditions_1860574/conditions; do
@@ -66,9 +90,9 @@ done
 printf '%s %s %s\n' "$stage" "${paths[@]}" >snapshots.txt
 shopt -s nullglob
 sha256sum *.py *.json *.csv *.csv.gz job.sbatch revision.txt snapshots.txt \
-    sources.sha256 selection.sha256 >inputs.sha256
+    sources.sha256 selection.sha256 "${more[@]}" >inputs.sha256
 /home/kjhan/miniconda3/bin/python -sB g451_pair_update.py
 sha256sum --strict --status -c inputs.sha256 sources.sha256
 sha256sum job.sbatch revision.txt snapshots.txt inputs.sha256 sources.sha256 \
-    report.json measurements.json >artifacts.sha256
+    report.json measurements.json sample.csv.gz >artifacts.sha256
 echo "G451_PAIR_VERIFIED $stage" >COMPLETE
