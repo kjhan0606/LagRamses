@@ -48,7 +48,7 @@ def test_integral():
         np.testing.assert_allclose([area,mass], [-.75,-.55], atol=1.e-14, rtol=0)
 
 
-def measure(path, stage, m, centres, region):
+def measure(path, stage, m, centres, region, *, own_only=False):
     r = region[stage]["models"][m]
     meta = read_info(path.with_name("info_"+path.stem[-5:]+".txt"))
     with h5py.File(path) as f:
@@ -66,7 +66,8 @@ def measure(path, stage, m, centres, region):
     velocity_unit = units.box_kpc*M_PER_KPC/units.time_seconds/1000
     fields, samples = {}, []
     angular = {n: quadrature(n) for n in (12,24)}
-    for source in ("l","q"):
+    sources = (m,) if own_only else ("l","q")
+    for source in sources:
         role = "full" if m == source else "partner_full"
         lookup = centres[stage][m]
         control = lookup["profiles"][lookup["selections"][role]]
@@ -84,7 +85,7 @@ def measure(path, stage, m, centres, region):
         levels, rows, _ = leaf_forces(f, np.concatenate(samples), 8, h["nlevelmax"].item())
         density, velocity, _, _ = read_gas(f, levels, rows, take_cells)
     report = {"H_kms_per_kpc":float(hubble), "epoch":a, "box_cmpc_h":box,
-              "velocity_unit_kms":velocity_unit, "l":{}, "q":{}}
+              "velocity_unit_kms":velocity_unit, **{s:{} for s in sources}}
     start = 0
     for (source,n),(u,w,bulk) in fields.items():
         shape = (len(RADII),len(u))

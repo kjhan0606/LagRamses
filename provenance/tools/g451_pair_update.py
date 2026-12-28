@@ -1,4 +1,4 @@
-"""Analyse one complete G451 output pair without rereading older HDF5 data."""
+"""Analyse new G451 outputs without rereading older HDF5 data."""
 import csv
 import gzip
 import hashlib
@@ -134,7 +134,10 @@ def main():
     birth.test()
     flow.test_integral()
     stage, lp, qp = Path("snapshots.txt").read_text().split()
-    paths = {"l": Path(lp), "q": Path(qp)}
+    single = lp == "q_only"
+    if single and stage != "step621":
+        raise ValueError("Unexpected single output")
+    paths = {"q":Path(qp)} if single else {"l":Path(lp), "q":Path(qp)}
     ids, cells, masks, initial = region.registration()
     prior, last = previous_mass(stage, ids, cells, masks, initial)
     thermal_lookup = thermal.selection()
@@ -163,15 +166,16 @@ def main():
         if not any(data[k] for k in ("births","active_stars","sinks")):
             speeds[m] = thermal.measure(path, thermal_lookup, m, data)
         print(stage, m, "elapsed time, gas mass and star formation checked", flush=True)
-    np.testing.assert_allclose(models["l"]["aexp"], models["q"]["aexp"], rtol=1.e-11, atol=0)
+    if not single:
+        np.testing.assert_allclose(models["l"]["aexp"], models["q"]["aexp"], rtol=1.e-11, atol=0)
+        for key in ("event_msun", "nism_cm3", "required_mass_nh_cm3"):
+            np.testing.assert_allclose(conditions["l"][key], conditions["q"][key], rtol=1.e-6, atol=0)
     if stage == "z39":
         np.testing.assert_allclose(models["q"]["aexp"], 1/40, rtol=1.e-11, atol=0)
     else:
         assert models["q"]["step"] == {"extend": 480, "step621": 621}[stage]
-    for key in ("event_msun", "nism_cm3", "required_mass_nh_cm3"):
-        np.testing.assert_allclose(conditions["l"][key], conditions["q"][key], rtol=1.e-6, atol=0)
-    centres = {m:rings.centred_profiles(path, m, models) for m,path in paths.items()}
-    spheres = {m:flow.measure(path, stage, m, {stage:centres}, {stage:{"models":models}})
+    centres = {m:rings.centred_profiles(path, m, models, own_only=single) for m,path in paths.items()}
+    spheres = {m:flow.measure(path, stage, m, {stage:centres}, {stage:{"models":models}}, own_only=single)
                for m, path in paths.items()}
     measured = dict(conditions=conditions, centre_rings=centres, spheres=spheres)
     if stage == "extend":
@@ -195,12 +199,15 @@ def main():
         measured["qumond_energy"] = check_energy(paths["q"], stage, speeds["q"])
     with gzip.open("sample.csv.gz", "xt", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow(["parent_id", "l_"+stage, "q_"+stage])
-        writer.writerows(zip(ids, sample["l"], sample["q"], strict=True))
+        writer.writerow(["parent_id"]+[m+"_"+stage for m in paths])
+        writer.writerows(zip(ids, *(sample[m] for m in paths), strict=True))
     rows = [r for model in centres.values() for p in model["profiles"].values() for r in p["rings"]]
     below = [abs(r["vphi_kms"]) < min(r["sigma_phi_kms"], r["vr_rms_kms"]) for r in rows]
     report = dict(stage=stage, preceding_stage=prior, z=1/models["q"]["aexp"]-1, models=models, timings=rates,
-                  rings=len(rows), below_both=int(sum(below)))
+                  scope="q_only" if single else "pair", rings=len(rows), below_both=int(sum(below)))
+    if single:
+        assert set(models) == set(spheres) == set(conditions) == {"q"}
+        assert "l" not in spheres["q"] and "partner_full" not in centres["q"]["selections"]
     for name, value in (("measurements",measured), ("report",report)):
         with open(name+".json", "x") as out:
             json.dump(value, out, allow_nan=False, indent=2)

@@ -15,7 +15,16 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?source revision}
-stage=${2:?extend for replay, step621 or z39}
+stage=${2:?extend for replay, step621, step621_q or z39}
+models=(l q)
+paths=()
+verified=G451_PAIR_VERIFIED
+if [[ $stage == step621_q ]]; then
+    stage=step621
+    models=(q)
+    paths=(q_only)
+    verified=G451_SINGLE_Q_VERIFIED
+fi
 [[ "$rev" =~ ^[a-f0-9]{40}$ ]]
 case "$stage" in
     extend) marker=EXTENDED; l=1804770; q=1804769; num=00003 ;;
@@ -73,8 +82,7 @@ if [[ $stage == extend ]]; then
         show "results/$file.json" >"${file##*/}.json"
     done
 fi
-paths=()
-for m in l q; do
+for m in "${models[@]}"; do
     dir=$base/runs/g451_${stage}_${m}_${!m}
     grep -Fxq "G451_${marker}_VERIFIED $m" "$dir/COMPLETE"
     path=$dir/output_$num/data_$num.h5
@@ -95,4 +103,4 @@ sha256sum *.py *.json *.csv *.csv.gz job.sbatch revision.txt snapshots.txt \
 sha256sum --strict --status -c inputs.sha256 sources.sha256
 sha256sum job.sbatch revision.txt snapshots.txt inputs.sha256 sources.sha256 \
     report.json measurements.json sample.csv.gz >artifacts.sha256
-echo "G451_PAIR_VERIFIED $stage" >COMPLETE
+echo "$verified $stage" >COMPLETE

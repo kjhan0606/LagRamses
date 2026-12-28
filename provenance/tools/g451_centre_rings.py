@@ -64,11 +64,12 @@ def profile(path, centre, moment):
                 bulk_kms=moment.bulk.tolist(), rings=records)
 
 
-def centred_profiles(path, branch, models):
+def centred_profiles(path, branch, models, *, own_only=False):
     own = models[branch]
-    other = models["l" if branch == "q" else "q"]
     keys = {k: tuple(own["peaks"][k]["xyz_box"]) for k in ("tag", "full", "intersection")}
-    keys["partner_full"] = tuple(other["peaks"]["full"]["xyz_box"])
+    if not own_only:
+        other = models["l" if branch == "q" else "q"]
+        keys["partner_full"] = tuple(other["peaks"]["full"]["xyz_box"])
     # A peak shared by several selections defines just one measurement.
     by_location = {}
     for name, centre in keys.items():
