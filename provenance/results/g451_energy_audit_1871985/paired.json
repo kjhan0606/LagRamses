@@ -1,0 +1,314 @@
+{
+  "epoch": {
+    "l": {
+      "z": 84.4709782357923,
+      "aexp": 0.011699877790578912,
+      "step": 175,
+      "leaves": 52778321,
+      "header": {
+        "const": -4.610685158544376e-09,
+        "epot_tot_old": -2.043129514178514e-08,
+        "epot_tot_int": -2.5474345625716965e-09
+      },
+      "min_specific_thermal_km2_s2": 1.138359520380978,
+      "box": {
+        "volume_code": 1.0,
+        "mass_code": 0.15651333072082874,
+        "energy_code": 1.9768031888689823e-09,
+        "thermal_code": 4.7252526462549735e-12,
+        "kinetic_code": 1.9720779362227356e-09,
+        "thermal_fraction": 0.002390350578581625,
+        "bulk_kms": 0.00010997969939304101,
+        "rms_peculiar_kms": 33.920328422347716,
+        "rms_relative_kms": 33.92032842216942,
+        "rms_sound_kms": 1.2375828312987796,
+        "relative_to_sound": 27.408531828590235
+      },
+      "full": {
+        "volume_code": 0.00012010335922241211,
+        "mass_code": 1.9158401601214237e-05,
+        "energy_code": 2.2891386183706587e-13,
+        "thermal_code": 5.404985503624767e-16,
+        "kinetic_code": 2.2837336328670227e-13,
+        "thermal_fraction": 0.0023611438207581663,
+        "bulk_kms": 31.111715557342688,
+        "rms_peculiar_kms": 32.992617023154885,
+        "rms_relative_kms": 10.980616244800212,
+        "rms_sound_kms": 1.1963411908782928,
+        "relative_to_sound": 9.178498850097105
+      },
+      "intersection": {
+        "volume_code": 1.043081283569336e-05,
+        "mass_code": 1.775451608790757e-06,
+        "energy_code": 2.0110984333270324e-14,
+        "thermal_code": 5.0536373394084316e-17,
+        "kinetic_code": 2.0060447959876256e-14,
+        "thermal_fraction": 0.0025128741863957487,
+        "bulk_kms": 30.582141754678286,
+        "rms_peculiar_kms": 32.121038042630296,
+        "rms_relative_kms": 9.823120208613236,
+        "rms_sound_kms": 1.2016695106135944,
+        "relative_to_sound": 8.174560577473063
+      }
+    },
+    "q": {
+      "z": 84.47097823579236,
+      "aexp": 0.011699877790578905,
+      "step": 160,
+      "leaves": 48444026,
+      "header": {
+        "const": 2.676578379889902e-11,
+        "epot_tot_old": 0.0,
+        "epot_tot_int": 0.0
+      },
+      "min_specific_thermal_km2_s2": 1.2769354518320117,
+      "box": {
+        "volume_code": 1.0,
+        "mass_code": 1.0000000242607903,
+        "energy_code": 4.863209611666765e-11,
+        "thermal_code": 2.8012194574025778e-11,
+        "kinetic_code": 2.0619901542641852e-11,
+        "thermal_fraction": 0.5760022045281568,
+        "bulk_kms": 8.892027667894194e-07,
+        "rms_peculiar_kms": 1.3721985832735488,
+        "rms_relative_kms": 1.3721985832732606,
+        "rms_sound_kms": 1.1920953325796475,
+        "relative_to_sound": 1.1510812480943757
+      },
+      "full": {
+        "volume_code": 0.00012010335922241211,
+        "mass_code": 0.00012006378334976932,
+        "energy_code": 6.430717102944154e-15,
+        "thermal_code": 3.3629709464259837e-15,
+        "kinetic_code": 3.067746156518154e-15,
+        "thermal_fraction": 0.5229542666223532,
+        "bulk_kms": 1.5245514863036864,
+        "rms_peculiar_kms": 1.527486485165515,
+        "rms_relative_kms": 0.09464527443311377,
+        "rms_sound_kms": 1.19204588038276,
+        "relative_to_sound": 0.07939734199049758
+      },
+      "intersection": {
+        "volume_code": 1.043081283569336e-05,
+        "mass_code": 1.0427445524535233e-05,
+        "energy_code": 5.608829301150696e-16,
+        "thermal_code": 2.920719362064401e-16,
+        "kinetic_code": 2.688109939086289e-16,
+        "thermal_fraction": 0.5207360048317378,
+        "bulk_kms": 1.533214490550601,
+        "rms_peculiar_kms": 1.5342927283172472,
+        "rms_relative_kms": 0.05751088708099434,
+        "rms_sound_kms": 1.1920469907151792,
+        "relative_to_sound": 0.04824548656969485
+      }
+    }
+  },
+  "resume": {
+    "l": {
+      "z": 71.0818203252953,
+      "aexp": 0.013873123562739374,
+      "step": 365,
+      "leaves": 52735761,
+      "header": {
+        "const": -4.610685158544376e-09,
+        "epot_tot_old": -3.3949931840533654e-08,
+        "epot_tot_int": -7.085572982390996e-09
+      },
+      "min_specific_thermal_km2_s2": 0.7068773691826584,
+      "box": {
+        "volume_code": 1.0,
+        "mass_code": 0.1565133307208291,
+        "energy_code": 3.3531016785351603e-09,
+        "thermal_code": 5.5775607945809055e-12,
+        "kinetic_code": 3.3475241177405824e-09,
+        "thermal_fraction": 0.0016634034184783578,
+        "bulk_kms": 7.140149749606346e-05,
+        "rms_peculiar_kms": 37.27064766903065,
+        "rms_relative_kms": 37.27064766896226,
+        "rms_sound_kms": 1.1339423782042153,
+        "relative_to_sound": 32.868202463679395
+      },
+      "full": {
+        "volume_code": 0.00012010335922241211,
+        "mass_code": 1.9243637826811785e-05,
+        "energy_code": 3.891108681569164e-13,
+        "thermal_code": 5.770558420241428e-16,
+        "kinetic_code": 3.8853381231489213e-13,
+        "thermal_fraction": 0.001483011370917129,
+        "bulk_kms": 34.13727558611657,
+        "rms_peculiar_kms": 36.21192161574925,
+        "rms_relative_kms": 12.08096364793376,
+        "rms_sound_kms": 1.0401831885244774,
+        "relative_to_sound": 11.614265430564084
+      },
+      "intersection": {
+        "volume_code": 1.043081283569336e-05,
+        "mass_code": 1.810403760857731e-06,
+        "energy_code": 3.537914424728943e-14,
+        "thermal_code": 5.55048941158779e-17,
+        "kinetic_code": 3.532363935317362e-14,
+        "thermal_fraction": 0.0015688591484269833,
+        "bulk_kms": 33.902415014884454,
+        "rms_peculiar_kms": 35.59801229548855,
+        "rms_relative_kms": 10.855631513103752,
+        "rms_sound_kms": 1.051773960297526,
+        "relative_to_sound": 10.321259056492432
+      }
+    },
+    "q": {
+      "z": 71.08182032529531,
+      "aexp": 0.01387312356273937,
+      "step": 320,
+      "leaves": 48444026,
+      "header": {
+        "const": 2.676578379889902e-11,
+        "epot_tot_old": 0.0,
+        "epot_tot_int": 0.0
+      },
+      "min_specific_thermal_km2_s2": 0.9440160508806199,
+      "box": {
+        "volume_code": 1.0,
+        "mass_code": 1.0000000242607963,
+        "energy_code": 2.1389591573038524e-10,
+        "thermal_code": 2.939012254912857e-11,
+        "kinetic_code": 1.8450579318125614e-10,
+        "thermal_fraction": 0.13740385106826758,
+        "bulk_kms": 6.261508042137347e-07,
+        "rms_peculiar_kms": 3.4616706621467523,
+        "rms_relative_kms": 3.4616706621466955,
+        "rms_sound_kms": 1.0297817476801228,
+        "relative_to_sound": 3.3615576018365987
+      },
+      "full": {
+        "volume_code": 0.00012010335922241211,
+        "mass_code": 0.0001200061255584111,
+        "energy_code": 3.091887703716123e-14,
+        "thermal_code": 3.5256608687857143e-15,
+        "kinetic_code": 2.739321616837548e-14,
+        "thermal_fraction": 0.1140293958460471,
+        "bulk_kms": 3.8435108390307375,
+        "rms_peculiar_kms": 3.8503530609506016,
+        "rms_relative_kms": 0.22944089483983252,
+        "rms_sound_kms": 1.0295870160686764,
+        "relative_to_sound": 0.22284750221104982
+      },
+      "intersection": {
+        "volume_code": 1.043081283569336e-05,
+        "mass_code": 1.0422551096335197e-05,
+        "energy_code": 2.7014401279221948e-15,
+        "thermal_code": 3.0620683642012947e-16,
+        "kinetic_code": 2.395233291502063e-15,
+        "thermal_fraction": 0.11334948098799717,
+        "bulk_kms": 3.8608123779669214,
+        "rms_peculiar_kms": 3.863381914756569,
+        "rms_relative_kms": 0.14088151548569294,
+        "rms_sound_kms": 1.0295914360844558,
+        "relative_to_sound": 0.13683244687957627
+      }
+    }
+  },
+  "extend": {
+    "l": {
+      "z": 58.83220275717994,
+      "aexp": 0.01671340772891733,
+      "step": 572,
+      "leaves": 52667756,
+      "header": {
+        "const": -4.610685158544376e-09,
+        "epot_tot_old": -5.911050059125582e-08,
+        "epot_tot_int": -1.5509720275523507e-08
+      },
+      "min_specific_thermal_km2_s2": 0.3315849010719965,
+      "box": {
+        "volume_code": 1.0,
+        "mass_code": 0.15651333072082935,
+        "energy_code": 5.94505600481507e-09,
+        "thermal_code": 7.082073189401853e-12,
+        "kinetic_code": 5.93797393162567e-09,
+        "thermal_fraction": 0.00119125424279702,
+        "bulk_kms": 0.0001294713998217316,
+        "rms_peculiar_kms": 41.20343962973436,
+        "rms_relative_kms": 41.20343962953094,
+        "rms_sound_kms": 1.0606162616135217,
+        "relative_to_sound": 38.848583715704976
+      },
+      "full": {
+        "volume_code": 0.00012010335922241211,
+        "mass_code": 1.9355549543235106e-05,
+        "energy_code": 6.921254099319508e-13,
+        "thermal_code": 6.193317699954102e-16,
+        "kinetic_code": 6.915060781619552e-13,
+        "thermal_fraction": 0.0008948259392128117,
+        "bulk_kms": 37.67931350472811,
+        "rms_peculiar_kms": 39.983908352003404,
+        "rms_relative_kms": 13.378425203058134,
+        "rms_sound_kms": 0.8918928230296944,
+        "relative_to_sound": 15.000036840315191
+      },
+      "intersection": {
+        "volume_code": 1.043081283569336e-05,
+        "mass_code": 1.85730392181139e-06,
+        "energy_code": 6.55344764739923e-14,
+        "thermal_code": 6.216265634336049e-17,
+        "kinetic_code": 6.547231381764906e-14,
+        "thermal_fraction": 0.0009485489117782159,
+        "bulk_kms": 37.83657043829691,
+        "rms_peculiar_kms": 39.71708372290756,
+        "rms_relative_kms": 12.076451338048164,
+        "rms_sound_kms": 0.9121726309342363,
+        "relative_to_sound": 13.239216929452935
+      }
+    },
+    "q": {
+      "z": 58.83220275717999,
+      "aexp": 0.016713407728917315,
+      "step": 480,
+      "leaves": 48499508,
+      "header": {
+        "const": 2.676578379889902e-11,
+        "epot_tot_old": 0.0,
+        "epot_tot_int": 0.0
+      },
+      "min_specific_thermal_km2_s2": 0.6346362489817097,
+      "box": {
+        "volume_code": 1.0,
+        "mass_code": 1.0000000242607903,
+        "energy_code": 1.2718371961043164e-09,
+        "thermal_code": 3.037509063963656e-11,
+        "kinetic_code": 1.2414621054646728e-09,
+        "thermal_fraction": 0.023882845015601502,
+        "bulk_kms": 3.2755238039682376e-07,
+        "rms_peculiar_kms": 7.453439388802158,
+        "rms_relative_kms": 7.453439388802151,
+        "rms_sound_kms": 0.8689854984579576,
+        "relative_to_sound": 8.577173499475556
+      },
+      "full": {
+        "volume_code": 0.00012010335922241211,
+        "mass_code": 0.00011985997865380375,
+        "energy_code": 1.8689442052685174e-13,
+        "thermal_code": 3.636455879867633e-15,
+        "kinetic_code": 1.8325796464698406e-13,
+        "thermal_fraction": 0.019457273628696536,
+        "bulk_kms": 8.257674461957796,
+        "rms_peculiar_kms": 8.27150100728435,
+        "rms_relative_kms": 0.47806003162369176,
+        "rms_sound_kms": 0.8684719705854645,
+        "relative_to_sound": 0.5504610946757629
+      },
+      "intersection": {
+        "volume_code": 1.043081283569336e-05,
+        "mass_code": 1.041013918340997e-05,
+        "energy_code": 1.6309916892979685e-14,
+        "thermal_code": 3.1584389204306554e-16,
+        "kinetic_code": 1.599407300093667e-14,
+        "thermal_fraction": 0.019365144170600583,
+        "bulk_kms": 8.286365511977426,
+        "rms_peculiar_kms": 8.291655780668302,
+        "rms_relative_kms": 0.2961455503653125,
+        "rms_sound_kms": 0.8684837889612185,
+        "relative_to_sound": 0.3409914544513584
+      }
+    }
+  }
+}
