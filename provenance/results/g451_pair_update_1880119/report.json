@@ -1,0 +1,142 @@
+{
+  "stage": "step621",
+  "preceding_stage": "extend",
+  "z": 48.98211316298375,
+  "models": {
+    "q": {
+      "step": 621,
+      "aexp": 0.020007157295233967,
+      "box_kpc": 741.1796406213895,
+      "Myr_since_z99": 79.75243294203378,
+      "active_stars": 0,
+      "births": 0,
+      "peaks": {
+        "tag": {
+          "nH_cm3": 0.023987357381848762,
+          "level": 12,
+          "width_kpc": 0.1809520606985814,
+          "xyz_box": [
+            0.5623779296875,
+            0.4822998046875,
+            0.4884033203125
+          ],
+          "base_xyz": [
+            143,
+            123,
+            125
+          ],
+          "parent_id": null,
+          "inner": false,
+          "tracer": 0.5819687451844153
+        },
+        "full": {
+          "nH_cm3": 0.02395815634591654,
+          "level": 12,
+          "width_kpc": 0.1809520606985814,
+          "xyz_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "base_xyz": [
+            128,
+            131,
+            122
+          ],
+          "parent_id": 11554122,
+          "inner": false,
+          "tracer": 1.0
+        },
+        "intersection": {
+          "nH_cm3": 0.023954154704343453,
+          "level": 12,
+          "width_kpc": 0.1809520606985814,
+          "xyz_box": [
+            0.5115966796875,
+            0.5037841796875,
+            0.4805908203125
+          ],
+          "base_xyz": [
+            130,
+            128,
+            123
+          ],
+          "parent_id": 9868938,
+          "inner": true,
+          "tracer": 1.0
+        }
+      },
+      "tagged_leaves_by_level": {
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 100,
+        "12": 30893050
+      },
+      "tag_to_full_kpc": 50.666576995602796,
+      "tag_to_inner_kpc": 41.276113029692546,
+      "sinks": 0,
+      "full": {
+        "cells": 2015,
+        "density_over_mean": 0.9955666496075413,
+        "rms_about_region_mean": 0.00042090310540540693,
+        "max_density_over_mean": 0.9964116653747525,
+        "change_since_z99": -0.004242247059425441,
+        "change_since_last": -0.00241178755826299,
+        "gaining_since_last": 0,
+        "min_local_change_since_last": -0.0029844377729206784,
+        "max_local_change_since_last": -0.0019358593011864489,
+        "fraction_tagged": 0.99999999904001
+      },
+      "intersection": {
+        "cells": 175,
+        "density_over_mean": 0.9956624240471592,
+        "rms_about_region_mean": 0.00023409805703790106,
+        "max_density_over_mean": 0.9962442533018533,
+        "change_since_z99": -0.004150071460728433,
+        "change_since_last": -0.002360250736924807,
+        "gaining_since_last": 0,
+        "min_local_change_since_last": -0.0027375556105010412,
+        "max_local_change_since_last": -0.0020300055980546627,
+        "fraction_tagged": 1.0
+      }
+    }
+  },
+  "timings": {
+    "q": {
+      "4": {
+        "seconds_per_step": 441.2400000000016,
+        "mean_dln_a_before_final": 0.0013326068467742758,
+        "final_dln_a": 0.001335222037222028,
+        "forecast": {
+          "39": {
+            "approx_updates": 158,
+            "run_hours": 19.356893507854405
+          },
+          "29": {
+            "approx_updates": 338,
+            "run_hours": 41.36243968513473
+          }
+        }
+      },
+      "12": {
+        "seconds_per_step": 442.6458333333333,
+        "mean_dln_a_before_final": 0.0013287419735353485,
+        "final_dln_a": 0.001335222037222028,
+        "forecast": {
+          "39": {
+            "approx_updates": 158,
+            "run_hours": 19.418566443497355
+          },
+          "29": {
+            "approx_updates": 338,
+            "run_hours": 41.49422442010274
+          }
+        }
+      }
+    }
+  },
+  "scope": "q_only",
+  "rings": 18,
+  "below_both": 18
+}
