@@ -1,0 +1,1 @@
+201 periodic QUMOND fields for the fixed weak disc. No gas evolution, snapshots or backups.
