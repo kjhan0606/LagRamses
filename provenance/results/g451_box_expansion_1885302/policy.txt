@@ -1,0 +1,1 @@
+All 256^3 centres of four-cell gas spheres in G451. Two ICs and seven existing snapshots. No evolution, field dumps or backups.
