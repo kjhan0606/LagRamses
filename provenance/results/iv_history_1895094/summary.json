@@ -1,0 +1,147 @@
+{
+  "branches": {
+    "weak": {
+      "gravity_standard": 0.06351109588727213,
+      "rotation_standard": 0.0319298220299616,
+      "gravity_plane": 0.0632239965198611,
+      "rotation_plane": 0.032178210538820196,
+      "gravity_layer": 0.05967140358918557,
+      "rotation_layer": 0.03713935342019899,
+      "field_integral_a0_myr": 0.06000000000000001,
+      "time_myr": 20.0
+    },
+    "fast": {
+      "gravity_standard": -0.08515352850586605,
+      "rotation_standard": 0.03211791668050523,
+      "gravity_plane": -0.08546812612044796,
+      "rotation_plane": 0.032366219277572966,
+      "gravity_layer": -0.08585155757863086,
+      "rotation_layer": 0.037132163443653,
+      "field_integral_a0_myr": 0.357,
+      "time_myr": 20.0
+    },
+    "slow": {
+      "gravity_standard": -0.08564044455175154,
+      "rotation_standard": 0.031838151729383896,
+      "gravity_plane": -0.08596787674715736,
+      "rotation_plane": 0.032101923942469426,
+      "gravity_layer": -0.08630111850135866,
+      "rotation_layer": 0.03667309577779024,
+      "field_integral_a0_myr": 0.46499999999999997,
+      "time_myr": 20.0
+    }
+  },
+  "contrasts": {
+    "slow_minus_fast": {
+      "outer3": {
+        "bar_layer": -7.130282982784131e-15,
+        "bar_plane": -6.77638453221857e-15,
+        "bar_standard": -6.726980844594582e-15,
+        "boundary_fraction": -2.9643521003592386e-10,
+        "centroid_kpc": -0.0028821798544497366,
+        "gas_mass_code": -1.5324691089888666e-08,
+        "gbar": -6.726980844594582e-15,
+        "gravity": -3.1033836180219513e-14,
+        "gravity_layer": -0.0007726344030430099,
+        "gravity_plane": -0.0006969501390726532,
+        "gravity_standard": -0.0006807667800377282,
+        "mean_vr_kms": 0.6466471931764878,
+        "mean_vz_kms": -0.20270731137299594,
+        "pressure_code": -1.4926287316892113e-07,
+        "pressure_over_density_kms2": -0.7393539754278748,
+        "rms_vr_kms": 0.6440496197589255,
+        "rotation": -4.447628062046066e-14,
+        "rotation_layer": -0.0005500924726756137,
+        "rotation_plane": -0.0006746444848731437,
+        "rotation_standard": -0.0006806321982712887,
+        "sigma_phi_kms": -0.02020050176886366,
+        "total_layer": -3.3475617635467224e-14,
+        "total_plane": -3.152146620517301e-14,
+        "total_standard": -3.1033836180219513e-14,
+        "vphi_kms": -0.08359166518520784
+      },
+      "D_dex": {
+        "gravity_standard": -0.00048691604588549375,
+        "rotation_standard": -0.00027976495112133626,
+        "gravity_plane": -0.0004997506267093998,
+        "rotation_plane": -0.00026429533510353986,
+        "gravity_layer": -0.0004495609227277986,
+        "rotation_layer": -0.00045906766586276126
+      }
+    },
+    "slow_minus_weak": {
+      "outer3": {
+        "bar_layer": -1.4838544466554765e-14,
+        "bar_plane": -1.4212866315425337e-14,
+        "bar_standard": -1.4197200164741702e-14,
+        "boundary_fraction": -6.754987005770651e-10,
+        "centroid_kpc": -0.004040297247869334,
+        "gas_mass_code": 6.642841944381934e-08,
+        "gbar": -1.4197200164741702e-14,
+        "gravity": -5.9060124272727635e-12,
+        "gravity_layer": -0.23803139127704143,
+        "gravity_plane": -0.24038979054356538,
+        "gravity_standard": -0.24058910104201106,
+        "mean_vr_kms": 2.5297581404316047,
+        "mean_vz_kms": -0.4977605957736653,
+        "pressure_code": -2.7681680106121073e-07,
+        "pressure_over_density_kms2": -1.475842117681026,
+        "rms_vr_kms": 2.369138565171268,
+        "rotation": -9.850889824734032e-14,
+        "rotation_layer": -0.0013643154655004163,
+        "rotation_plane": -0.0016063654284628286,
+        "rotation_standard": -0.0016074823569698592,
+        "sigma_phi_kms": -0.06403491768046728,
+        "total_layer": -5.539640260654292e-12,
+        "total_plane": -5.896153613671402e-12,
+        "total_standard": -5.9060124272727635e-12,
+        "vphi_kms": -0.18427854513955566
+      },
+      "D_dex": {
+        "gravity_standard": -0.14915154043902368,
+        "rotation_standard": -9.167030057770365e-05,
+        "gravity_plane": -0.14919187326701847,
+        "rotation_plane": -7.628659635076918e-05,
+        "gravity_layer": -0.14597252209054423,
+        "rotation_layer": -0.0004662576424087489
+      }
+    },
+    "fast_minus_weak": {
+      "outer3": {
+        "bar_layer": -7.708261483770632e-15,
+        "bar_plane": -7.436481783206767e-15,
+        "bar_standard": -7.470219320147121e-15,
+        "boundary_fraction": -3.7906349054114116e-10,
+        "centroid_kpc": -0.001158117393419598,
+        "gas_mass_code": 8.1753110533708e-08,
+        "gbar": -7.470219320147121e-15,
+        "gravity": -5.874978591092544e-12,
+        "gravity_layer": -0.23725875687399842,
+        "gravity_plane": -0.2396928404044927,
+        "gravity_standard": -0.2399083342619733,
+        "mean_vr_kms": 1.8831109472551166,
+        "mean_vz_kms": -0.2950532844006693,
+        "pressure_code": -1.275539278922896e-07,
+        "pressure_over_density_kms2": -0.7364881422531511,
+        "rms_vr_kms": 1.7250889454123424,
+        "rotation": -5.403261762687966e-14,
+        "rotation_layer": -0.0008142229928248026,
+        "rotation_plane": -0.0009317209435896848,
+        "rotation_standard": -0.0009268501586985703,
+        "sigma_phi_kms": -0.04383441591160362,
+        "total_layer": -5.506164643018825e-12,
+        "total_plane": -5.8646321474662285e-12,
+        "total_standard": -5.874978591092544e-12,
+        "vphi_kms": -0.10068687995434782
+      },
+      "D_dex": {
+        "gravity_standard": -0.14866462439313818,
+        "rotation_standard": 0.0001880946505436326,
+        "gravity_plane": -0.14869212264030907,
+        "rotation_plane": 0.0001880087387527707,
+        "gravity_layer": -0.14552296116781643,
+        "rotation_layer": -7.189976545987631e-06
+      }
+    }
+  }
+}
