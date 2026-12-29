@@ -1,0 +1,1 @@
+Static G451 force test with four existing QUMOND snapshots. No evolution or new dumps. Full density, no fundamental modes, fundamental modes alone. Fixed masses for projections.
