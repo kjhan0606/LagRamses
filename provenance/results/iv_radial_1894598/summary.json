@@ -1,0 +1,20 @@
+{
+  "strong_minus_weak": {
+    "shorter_myr": 20.04844685754102,
+    "same_radial_sign_count": 7,
+    "radial_relative_L2": 0.022134861523288203,
+    "radial_raw_max_kms": 3.6727478153720865,
+    "radial_scaling_max_shift_kms": 0.0009295691043891274,
+    "tangential_raw_max_kms": 0.4015257905974394,
+    "vertical_raw_max_kms": 0.6309693403249352
+  },
+  "halo_minus_weak": {
+    "shorter_myr": 20.05556904309833,
+    "same_radial_sign_count": 7,
+    "radial_relative_L2": 0.05655753599072668,
+    "radial_raw_max_kms": 2.698235549282404,
+    "radial_scaling_max_shift_kms": 0.0008356169904413235,
+    "tangential_raw_max_kms": 0.5418668819241361,
+    "vertical_raw_max_kms": 0.2954340523911683
+  }
+}
