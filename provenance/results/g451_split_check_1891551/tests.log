@@ -1,0 +1,14 @@
+test_both_models_change_only_restart_step_cap_and_epoch (__main__.Split.test_both_models_change_only_restart_step_cap_and_epoch) ... ok
+test_direct_pair (__main__.Split.test_direct_pair) ... ok
+test_invalid_schedule (__main__.Split.test_invalid_schedule) ... ok
+test_native_restart_and_solver (__main__.Split.test_native_restart_and_solver) ... ok
+test_reject_different_partner_redshift (__main__.Split.test_reject_different_partner_redshift) ... ok
+test_routes (__main__.Split.test_routes) ... ok
+test_split_pair (__main__.Split.test_split_pair) ... ok
+test_two_schedules (__main__.Split.test_two_schedules) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.910s
+
+OK
+Archived scheduled stop {"model": "q", "step": 1, "saved_aexp": 0.020003, "leaves": 2808, "rms_force_before": 9.481711043981109e-05, "rms_force_restored": 9.481711043981109e-05}
