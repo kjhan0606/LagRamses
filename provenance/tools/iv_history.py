@@ -17,7 +17,7 @@ def table(path):
     return arr
 
 
-def read(tag, path, common, mode):
+def read(tag, path, common, mode, steps):
     report = json.loads((path/"report.json").read_text())
     assert report["stage"]=="20myr" and report["mesh"]==128
     assert abs(report["relative_mass_error"])<1.e-8 and report["saved_L2"]<.002
@@ -54,17 +54,17 @@ def read(tag, path, common, mode):
                 np.testing.assert_allclose(metrics[key],report["final"][source]["D_dex"],atol=1.e-12)
     if mode=="ramp":
         assert report["branch"]==tag and abs(report["initial_a0"]-.003)<1.e-15
-        assert report["min_cfl_margin"]>=1 and report["step"]==report["sample_steps"]==200
+        assert report["min_cfl_margin"]>=1 and report["step"]==report["sample_steps"]==steps
         np.testing.assert_allclose(report["time_myr"],20.,atol=1.e-12,rtol=0)
         calls = np.loadtxt(path/"calls.csv",delimiter=",",skiprows=1)
         t,g = calls[:,1:3].T
-        np.testing.assert_allclose(t,np.arange(201)/10.,rtol=1.e-12)
-        np.testing.assert_allclose(g[100:],.003 if tag=="weak" else .03,rtol=1.e-12)
+        np.testing.assert_allclose(t,np.linspace(0.,20.,steps+1),rtol=1.e-12)
+        np.testing.assert_allclose(g[steps//2:],.003 if tag=="weak" else .03,rtol=1.e-12)
         if tag=="weak":
             np.testing.assert_allclose(g,.003,rtol=1.e-12)
         else:
             assert np.all(np.diff(g)>=-1.e-14)
-            np.testing.assert_allclose(g[90 if tag=="fast" else 50],.0165,rtol=1.e-12)
+            np.testing.assert_allclose(g[(9 if tag=="fast" else 5)*steps//20],.0165,rtol=1.e-12)
         integral = np.sum(.5*(g[1:]+g[:-1])*np.diff(t))
         np.testing.assert_allclose(integral,dict(slow=.465,fast=.357,weak=.06)[tag],atol=1.e-12,rtol=0)
         metrics["field_integral_a0_myr"] = float(integral)
@@ -72,7 +72,8 @@ def read(tag, path, common, mode):
     return a,metrics
 
 
-def compare(mode):
+def compare(mode, steps=200):
+    assert steps in (200,400)
     assert mode in ("jump","ramp")
     tags = ("weak","jump") if mode=="jump" else ("weak","fast","slow")
     root = Path("source")
@@ -80,7 +81,7 @@ def compare(mode):
     R = common["radius_kpc"]
     data, facts = {}, {}
     for k in tags:
-        data[k],facts[k] = read(k,root/k,common,mode)
+        data[k],facts[k] = read(k,root/k,common,mode,steps)
     pairs = [("jump","weak")] if mode=="jump" else [("slow","fast"),("slow","weak"),("fast","weak")]
     rows, summary = [], {}
     for x,y in pairs:
