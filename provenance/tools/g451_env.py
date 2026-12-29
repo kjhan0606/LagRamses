@@ -65,7 +65,7 @@ def angle(a,b):
     return float(np.rad2deg(np.arccos(np.clip((a@b)/(np.linalg.norm(a)*np.linalg.norm(b)), -1.,1.))))
 
 
-def sample(stage, model, path, centres, ops, references, rows, checks, *, new_lcdm=False):
+def sample(stage, model, path, centres, ops, references, rows, checks, *, new_lcdm=False, observe=None):
     if new_lcdm:
         assert model=='l' and stage in ('extend','step621')
     state = read(path.parents[1]/"summary.json")
@@ -140,6 +140,8 @@ def sample(stage, model, path, centres, ops, references, rows, checks, *, new_lc
                                  rms_ext=rms(ext), rms_int=rms(inner), rms_ext_over_mean=rms(ext)/strength,
                                  rms_ext_over_int=rms(ext)/rms(inner), C_ext=ce["inward"],
                                  C_int=ci["inward"], C_full=c["inward"]))
+                if observe is not None:
+                    observe(rows[-1],pos,H,ext,inner)
         print(stage, model, source, len(rows), flush=True)
 
 
