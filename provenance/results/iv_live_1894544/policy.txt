@@ -1,0 +1,9 @@
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_live_1894544/weak/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_live_1894544/strong/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_live_1894544/halo/effective.nml
+DDO 154 short disc evolution test first with identical GRAFIC gas ICs. Noncosmological, uniform periodic 128^3.
+Fixed stars, adiabatic gas. No cooling, UV, metals, star formation, feedback, dust, radiation or refinement.
+Three runs. Per run noutput=1 dummy aout=1.1, physical a=1, tout=1.0d100, foutput=1 fbackup=1000000000.
+One HDF5 dump per branch at step one (first) or the 20 Myr endpoint (20myr). No backups.
+Estimate 0.45 GiB each, total 1.35 GiB. First-step dumps transient on /tmp, 20 Myr dumps on GPFS for mock observations.
+Free bytes on GPFS 38471532019712 and /tmp 264624664576.

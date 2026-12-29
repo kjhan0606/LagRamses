@@ -1,0 +1,7 @@
+commit c535cd66fa31e6af35429b3d95b76e374c7e6087
+Author:     Juhan Kim <kjhan0606@gmail.com>
+AuthorDate: Thu Dec 17 10:09:08 2026 +0900
+Commit:     Juhan Kim <kjhan0606@gmail.com>
+CommitDate: Thu Dec 17 10:09:08 2026 +0900
+
+    Resolve direct wave reader module imports and header names
