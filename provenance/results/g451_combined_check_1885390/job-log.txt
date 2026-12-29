@@ -1,0 +1,5 @@
+extend l elapsed time, gas mass and star formation checked
+extend q elapsed time, gas mass and star formation checked
+Reproduced archived region, stellar, ring and sphere results
+extend l dense leaves 0 D at G and P 0.9447445465415343 1.006089865995879 minimum D across box 0.8651340694131134
+extend q dense leaves 0 D at G and P 1.0031431516270966 0.9283878055703754 minimum D across box 0.9283878055703754
