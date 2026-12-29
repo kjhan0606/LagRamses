@@ -1,0 +1,1 @@
+compare. Read pressure, forces and gas histories only. No simulation output.

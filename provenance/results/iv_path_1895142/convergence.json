@@ -1,0 +1,180 @@
+{
+  "slow_minus_fast": {
+    "mean_vr_kms": {
+      "outer_200": 0.6466471931764878,
+      "outer_400": 0.6465327551314722,
+      "max_abs_change": 0.00013684333422370187,
+      "relative_l2_change": 0.00021357394921431706
+    },
+    "vphi_kms": {
+      "outer_200": -0.08359166518520784,
+      "outer_400": -0.08357471100153428,
+      "max_abs_change": 4.8321006950402534e-05,
+      "relative_l2_change": 0.0004120653462606977
+    },
+    "mean_vz_kms": {
+      "outer_200": -0.20270731137299594,
+      "outer_400": -0.20268917226000438,
+      "max_abs_change": 3.729495964949203e-05,
+      "relative_l2_change": 0.00016723671372149875
+    },
+    "total_layer": {
+      "outer_200": -3.3475617635467224e-14,
+      "outer_400": -3.347471568947612e-14,
+      "max_abs_change": 1.860222578089769e-16,
+      "relative_l2_change": 0.0025245553965449097
+    },
+    "gravity_layer": {
+      "outer_200": -0.0007726344030430099,
+      "outer_400": -0.0007725933494267442,
+      "max_abs_change": 3.5349505948523152e-06,
+      "relative_l2_change": 0.0024225316061019016
+    },
+    "rotation_layer": {
+      "outer_200": -0.0005500924726756137,
+      "outer_400": -0.000549631125741685,
+      "max_abs_change": 3.3253276948697064e-06,
+      "relative_l2_change": 0.0039058950596444287
+    },
+    "gas_mass_code": {
+      "outer_200": -1.5324691089888666e-08,
+      "outer_400": -1.5406179212105623e-08,
+      "max_abs_change": 1.5746518899992928e-10,
+      "relative_l2_change": 0.0005082984160413399
+    },
+    "pressure_over_density_kms2": {
+      "outer_200": -0.7393539754278748,
+      "outer_400": -0.7461720727584359,
+      "max_abs_change": 0.006960855763239238,
+      "relative_l2_change": 0.005860116275628643
+    }
+  },
+  "D200": {
+    "gravity_standard": -0.00048691604588549375,
+    "rotation_standard": -0.00027976495112133626,
+    "gravity_plane": -0.0004997506267093998,
+    "rotation_plane": -0.00026429533510353986,
+    "gravity_layer": -0.0004495609227277986,
+    "rotation_layer": -0.00045906766586276126
+  },
+  "D400": {
+    "gravity_standard": -0.00048404112003316846,
+    "rotation_standard": -0.00028194085409320724,
+    "gravity_plane": -0.0004971085365722272,
+    "rotation_plane": -0.00026645025296545555,
+    "gravity_layer": -0.0004473223028356732,
+    "rotation_layer": -0.0004611159348441446
+  },
+  "budgets": {
+    "fast": {
+      "step": 400.0,
+      "time_myr": 20.0,
+      "external_a0": 0.03,
+      "mass_code": 0.0027023314647611754,
+      "energy_code": 9.128439958157832e-05,
+      "kinetic_code": 7.75628088981372e-05,
+      "Lz_code": 0.00013746656552911723,
+      "dE_E0": -0.001448035293905213,
+      "work_momentum_E0": -0.0013176453189654976,
+      "work_density_E0": -0.026777341033795928,
+      "density_quadrature_spread_E0": 1.714958777625919e-05,
+      "residual_momentum_E0": -0.0001303899749397154,
+      "residual_density_E0": 0.025329305739890715,
+      "dL_L0": -0.0006222243019668191,
+      "torque_integral_L0": 1.091741610880417e-05,
+      "residual_L0": -0.0006331417180756232,
+      "max_relative_mass_change": 1.1343037620292762e-11
+    },
+    "slow": {
+      "step": 400.0,
+      "time_myr": 20.0,
+      "external_a0": 0.03,
+      "mass_code": 0.0027023314647618415,
+      "energy_code": 9.110053739146757e-05,
+      "kinetic_code": 7.752619123907667e-05,
+      "Lz_code": 0.00013746664209373012,
+      "dE_E0": -0.003459287512376356,
+      "work_momentum_E0": -0.003336985331394994,
+      "work_density_E0": -0.026547967629240426,
+      "density_quadrature_spread_E0": 1.840043570867398e-05,
+      "residual_momentum_E0": -0.00012230218098136176,
+      "residual_density_E0": 0.02308868011686407,
+      "dL_L0": -0.0006216676795457373,
+      "torque_integral_L0": 8.799081819820914e-06,
+      "residual_L0": -0.0006304667613655582,
+      "max_relative_mass_change": 1.3200107673583261e-11
+    },
+    "weak": {
+      "step": 400.0,
+      "time_myr": 20.0,
+      "external_a0": 0.003,
+      "mass_code": 0.002702331464761157,
+      "energy_code": 9.157806017501793e-05,
+      "kinetic_code": 7.765737768554174e-05,
+      "Lz_code": 0.00013746782796752386,
+      "dE_E0": 0.0017642919370344959,
+      "work_momentum_E0": 0.0019182454384744974,
+      "work_density_E0": -0.029879284146447294,
+      "density_quadrature_spread_E0": 2.7788257394840817e-06,
+      "residual_momentum_E0": -0.00015395350144000158,
+      "residual_density_E0": 0.03164357608348179,
+      "dL_L0": -0.0006130464129148773,
+      "torque_integral_L0": 2.37397873819323e-05,
+      "residual_L0": -0.0006367862002968096,
+      "max_relative_mass_change": 1.1343037620292762e-11
+    }
+  },
+  "differential_budget": {
+    "dE_E0": -0.002011252218471143,
+    "residual_momentum_E0": 8.087793958353644e-06,
+    "residual_density_E0": -0.0022406256230266437,
+    "dL_L0": 5.566224210817698e-07,
+    "residual_L0": 2.6749567100650467e-06
+  },
+  "outer_at_myr": {
+    "8": {
+      "time_myr": 8.0,
+      "fast_a0": 0.003,
+      "slow_a0": 0.027192000000000004,
+      "outward_acceleration_ms2": 5.08674787939874e-12,
+      "integrated_kms": 0.4939296808894498,
+      "vr_kms": 0.4923779153261876,
+      "vphi_kms": -0.007769365526679432,
+      "vz_kms": -0.20445812644943437,
+      "vr_minus_integral_kms": -0.0015517655632621974
+    },
+    "10": {
+      "time_myr": 10.0,
+      "fast_a0": 0.03,
+      "slow_a0": 0.03,
+      "outward_acceleration_ms2": 8.851282026579118e-15,
+      "integrated_kms": 0.665511370516267,
+      "vr_kms": 0.6620557928487157,
+      "vphi_kms": -0.018897212137252,
+      "vz_kms": -0.2054843805094656,
+      "vr_minus_integral_kms": -0.003455577667551224
+    },
+    "15": {
+      "time_myr": 15.0,
+      "fast_a0": 0.03,
+      "slow_a0": 0.03,
+      "outward_acceleration_ms2": 2.1680591019588514e-14,
+      "integrated_kms": 0.6679303223369292,
+      "vr_kms": 0.6558966286491007,
+      "vphi_kms": -0.050902710231414496,
+      "vz_kms": -0.20434024833287298,
+      "vr_minus_integral_kms": -0.012033693687828473
+    },
+    "20": {
+      "time_myr": 20.0,
+      "fast_a0": 0.03,
+      "slow_a0": 0.03,
+      "outward_acceleration_ms2": 3.347471558899521e-14,
+      "integrated_kms": 0.6722972799911303,
+      "vr_kms": 0.6465327551314589,
+      "vphi_kms": -0.08357471100174034,
+      "vz_kms": -0.20268917226000918,
+      "vr_minus_integral_kms": -0.0257645248596714
+    }
+  }
+}

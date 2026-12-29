@@ -1,0 +1,19 @@
+{
+  "step": 400.0,
+  "time_myr": 20.0,
+  "external_a0": 0.003,
+  "mass_code": 0.002702331464761157,
+  "energy_code": 9.157806017501793e-05,
+  "kinetic_code": 7.765737768554174e-05,
+  "Lz_code": 0.00013746782796752386,
+  "dE_E0": 0.0017642919370344959,
+  "work_momentum_E0": 0.0019182454384744974,
+  "work_density_E0": -0.029879284146447294,
+  "density_quadrature_spread_E0": 2.7788257394840817e-06,
+  "residual_momentum_E0": -0.00015395350144000158,
+  "residual_density_E0": 0.03164357608348179,
+  "dL_L0": -0.0006130464129148773,
+  "torque_integral_L0": 2.37397873819323e-05,
+  "residual_L0": -0.0006367862002968096,
+  "max_relative_mass_change": 1.1343037620292762e-11
+}
