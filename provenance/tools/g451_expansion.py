@@ -147,9 +147,9 @@ def initial(model, sites):
     return dict(aexp=a, redshift=99., **measure(data,sites,dx,hubble))
 
 
-def restrict(f, expected):
-    """Conserve volume, mass and all three momentum components at level 8."""
-    data = np.zeros((5,N**3))
+def restrict(f, expected, *, with_gravity=False):
+    """Sum mass, momentum and optionally mass times acceleration on level 8."""
+    data = np.zeros((8 if with_gravity else 5,N**3))
     leaves = 0
     for lev in range(8,21):
         key = f"level_{lev}"
@@ -173,10 +173,16 @@ def restrict(f, expected):
                 value = gas[f"uold_{j}"][sl][idx]
                 if j==1:
                     assert np.all(value>0)
+                    if with_gravity:
+                        gravity = f["gravity"][key]
+                        for axis in (1,2,3):
+                            acc = gravity[f"f_{axis}"][sl][idx]
+                            assert np.isfinite(acc).all()
+                            np.add.at(data[4+axis],ids,value*acc*weight)
                 np.add.at(data[j],ids,value*weight)
     assert leaves == expected["leaves"] and np.all(data[0]==1.)
     np.testing.assert_allclose(data[1].mean(),expected["gas_mass_box"],rtol=1e-11,atol=0)
-    return data[1:].reshape((4,*SHAPE))
+    return data[1:].reshape((-1,*SHAPE))
 
 
 def evolved(path,model,sites,ref,region):
