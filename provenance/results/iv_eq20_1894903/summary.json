@@ -1,0 +1,45 @@
+{
+  "stage": "20myr",
+  "time_myr": {
+    "weak": 20.047743832302,
+    "strong": 20.05314050162259,
+    "jump": 20.047901125507654
+  },
+  "components": {
+    "r": {
+      "outer3_mean_response_kms_myr": 0.17036176806079473,
+      "outer3_mean_change_difference_kms": 3.415396158008344,
+      "response_at_last_ring_kms_myr": 0.18018897107835613,
+      "constant_over_response_l2": {
+        "weak": 0.014698306065716874,
+        "strong": 0.023983371718035516
+      }
+    },
+    "phi": {
+      "outer3_mean_response_kms_myr": -0.016697486117313465,
+      "outer3_mean_change_difference_kms": -0.33475209895963803,
+      "response_at_last_ring_kms_myr": -0.01744585237751312,
+      "constant_over_response_l2": {
+        "weak": 1.2496478076076896,
+        "strong": 1.4626829079164951
+      }
+    },
+    "z": {
+      "outer3_mean_response_kms_myr": -0.024892329863212898,
+      "outer3_mean_change_difference_kms": -0.4990389913212545,
+      "response_at_last_ring_kms_myr": -0.02087719798201885,
+      "constant_over_response_l2": {
+        "weak": 0.007056566284978215,
+        "strong": 0.031878524274513084
+      }
+    }
+  },
+  "initial_jump_minus_weak_dex": {
+    "gravity": -0.15766420869229236,
+    "rotation": 0.0
+  },
+  "final_jump_minus_weak_dex": {
+    "gravity": -0.1487547517986609,
+    "rotation": 0.0006259793434614663
+  }
+}

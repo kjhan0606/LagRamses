@@ -1,0 +1,10 @@
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_eq20_1894903/weak/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_eq20_1894903/strong/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_eq20_1894903/jump/effective.nml
+DDO 154 short 20 Myr hydro evolution after job 1894890 on a uniform periodic 128^3 grid, 20 kpc.
+Weak and strong fields with their respective gas candidates. Jump uses the weak seed and strong field.
+Fixed stars, adiabatic LLF gas. No halo, AMR refinement, UV, cooling, star formation, feedback, metals, dust or RT.
+Noncosmological a=1. noutput=1 dummy aout=1.1 tout=0.163056015142840627 (20 Myr).
+foutput=1000000000 fbackup=1000000000. Only the endpoint dump. No backups.
+One transient 0.45 GiB HDF5 per branch on /tmp, 1.35 GiB cumulative, 0.45 GiB at once.
+Keep compact tables and logs on GPFS. Free bytes GPFS 37998682963968 and /tmp 264594362368.

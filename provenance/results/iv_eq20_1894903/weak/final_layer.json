@@ -1,0 +1,93 @@
+[
+  {
+    "model": "weak",
+    "radius_kpc": 2.3503767260190305,
+    "centroid_kpc": -0.026202623523159326,
+    "boundary_fraction": 1.2381945951666487e-09,
+    "rotation": 1.1748235725334953e-11,
+    "bar_layer": 2.060119673815179e-12,
+    "bar_plane": 2.1493332515796007e-12,
+    "bar_standard": 2.1461873905354647e-12,
+    "total_layer": 1.3223954010860785e-11,
+    "total_plane": 1.3672524519916068e-11,
+    "total_standard": 1.3669486557291704e-11
+  },
+  {
+    "model": "weak",
+    "radius_kpc": 2.937970907523788,
+    "centroid_kpc": -0.04280680368691901,
+    "boundary_fraction": 1.5074855148314244e-09,
+    "rotation": 1.2659405404728669e-11,
+    "bar_layer": 1.921936060638421e-12,
+    "bar_plane": 2.0079127105171217e-12,
+    "bar_standard": 2.00674956232853e-12,
+    "total_layer": 1.3282579635159804e-11,
+    "total_plane": 1.3760049359903666e-11,
+    "total_standard": 1.3751217471342124e-11
+  },
+  {
+    "model": "weak",
+    "radius_kpc": 3.5255650890285457,
+    "centroid_kpc": -0.06563563289575453,
+    "boundary_fraction": 1.7084667380470154e-09,
+    "rotation": 1.3168258444148916e-11,
+    "bar_layer": 1.7997789897477079e-12,
+    "bar_plane": 1.8900695490031742e-12,
+    "bar_standard": 1.8908487662013443e-12,
+    "total_layer": 1.3379080969310917e-11,
+    "total_plane": 1.3953752002628911e-11,
+    "total_standard": 1.3956869011682624e-11
+  },
+  {
+    "model": "weak",
+    "radius_kpc": 4.113159270533303,
+    "centroid_kpc": -0.09508668132663028,
+    "boundary_fraction": 1.9699643003885927e-09,
+    "rotation": 1.3522800981211804e-11,
+    "bar_layer": 1.7503658105656233e-12,
+    "bar_plane": 1.8615331576412706e-12,
+    "bar_standard": 1.860739676335152e-12,
+    "total_layer": 1.3794693627798073e-11,
+    "total_plane": 1.4563004187398994e-11,
+    "total_standard": 1.4559768391010086e-11
+  },
+  {
+    "model": "weak",
+    "radius_kpc": 4.700753452038061,
+    "centroid_kpc": -0.1318311273738805,
+    "boundary_fraction": 3.769405649446543e-09,
+    "rotation": 1.26714789790815e-11,
+    "bar_layer": 1.6536662269343251e-12,
+    "bar_plane": 1.7792722981946931e-12,
+    "bar_standard": 1.7777195230415604e-12,
+    "total_layer": 1.3853213256460985e-11,
+    "total_plane": 1.473036312053718e-11,
+    "total_standard": 1.4718121146272325e-11
+  },
+  {
+    "model": "weak",
+    "radius_kpc": 5.288347633542818,
+    "centroid_kpc": -0.1780536424683383,
+    "boundary_fraction": 2.199965953120236e-08,
+    "rotation": 1.1624605986623366e-11,
+    "bar_layer": 1.4550901376389238e-12,
+    "bar_plane": 1.5602417450470895e-12,
+    "bar_standard": 1.5581256366818871e-12,
+    "total_layer": 1.3188009926235287e-11,
+    "total_plane": 1.39666112587416e-11,
+    "total_standard": 1.3958244693217826e-11
+  },
+  {
+    "model": "weak",
+    "radius_kpc": 5.875941815047576,
+    "centroid_kpc": -0.23304445487364328,
+    "boundary_fraction": 1.4465324953690377e-07,
+    "rotation": 1.0917053655396825e-11,
+    "bar_layer": 1.2563562413306122e-12,
+    "bar_plane": 1.3314487079226848e-12,
+    "bar_standard": 1.3365752162091366e-12,
+    "total_layer": 1.2343676327737552e-11,
+    "total_plane": 1.298683864403843e-11,
+    "total_standard": 1.3045263037043e-11
+  }
+]
