@@ -70,12 +70,47 @@ for f in origins.csv.gz membership.csv history.csv; do
     cp "$base/analysis/$prior/$f" .
     grep -F "  $f" selection.sha256 | sha256sum --strict --status -c -
 done
+# A dependent job can start before the fourth pair has been archived in Git.
+# Tie the compact mass table to both restart manifests used to reach z=39.
+stage_live_pair(){
+    local src=$base/analysis/$1 pin=$2 m parent child checkpoint line
+    [[ $pin =~ ^[0-9a-f]{40}$ ]]
+    grep -Fxq 'G451_PAIR_VERIFIED step621' "$src/COMPLETE"
+    (cd "$src"
+     for file in job.sbatch revision.txt snapshots.txt sources.sha256 sample.csv.gz; do
+         grep -Fxq "$(sha256sum "$file")" artifacts.sha256
+     done
+     sha256sum --strict --status -c artifacts.sha256)
+    grep -Fxq "$pin" "$src/revision.txt"
+    cmp "$src/job.sbatch" <(git -C "$repo" show "$pin:provenance/tools/g451_pair_update.sbatch")
+    local lp=$base/runs/g451_step621_l_1804836 qp=$base/runs/g451_step621_q_1804835
+    grep -Fxq "step621 $lp/output_00004/data_00004.h5 $qp/output_00004/data_00004.h5" "$src/snapshots.txt"
+    for m in l q; do
+        parent=$lp
+        if [[ $m == q ]]; then parent=$qp; fi
+        child=$base/runs/g451_z39_${m}_${!m}
+        (cd "$child"; grep -Fxq "$(sha256sum inputs.sha256)" artifacts.sha256)
+        for checkpoint in checkpoint.sha256 artifacts.sha256; do
+            line=$(sha256sum "$parent/$checkpoint")
+            grep -Fxq "$line" "$src/sources.sha256"
+            grep -Fxq "$line" "$child/inputs.sha256"
+        done
+    done
+    cp "$src/artifacts.sha256" preceding.sha256
+    cp "$src/sample.csv.gz" preceding.csv.gz
+    sha256sum "$src"/{COMPLETE,artifacts.sha256,revision.txt,snapshots.txt,sources.sha256} >>sources.sha256
+}
 if [[ $stage == z39 ]]; then
     [[ $3 =~ ^[0-9]+$ ]]
     prev=g451_pair_update_$3
-    show "results/$prev/COMPLETE" | grep -Fxq 'G451_PAIR_VERIFIED step621'
-    show "results/$prev/artifacts.sha256" >preceding.sha256
-    show "results/$prev/sample.csv.gz" >preceding.csv.gz
+    if [[ $# == 4 ]]; then
+        stage_live_pair "$prev" "$4"
+    else
+        [[ $# == 3 ]]
+        show "results/$prev/COMPLETE" | grep -Fxq 'G451_PAIR_VERIFIED step621'
+        show "results/$prev/artifacts.sha256" >preceding.sha256
+        show "results/$prev/sample.csv.gz" >preceding.csv.gz
+    fi
     grep -F '  sample.csv.gz' preceding.sha256 | sed 's/  sample.csv.gz$/  preceding.csv.gz/' |
         sha256sum --strict --status -c -
     echo "$prev" >preceding.txt
