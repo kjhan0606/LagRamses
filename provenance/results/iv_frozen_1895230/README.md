@@ -14,6 +14,7 @@ a separate memory of the gas.
 | Vertical | −0.21079 | −0.20271 | +0.00808 |
 | Azimuthal | 0.00000 | −0.08359 | −0.08359 |
 
+[Velocity comparison](../iv_order_1895251/impulse.pdf) ·
 [All seven rings](impulses.csv) · [Force samples](fields.csv) ·
 [Checks and contrasts](summary.json)
 

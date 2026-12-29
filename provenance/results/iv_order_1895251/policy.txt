@@ -1,0 +1,1 @@
+Use frozen force and velocity profiles from completed runs only. No new snapshots.
