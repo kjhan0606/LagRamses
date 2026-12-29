@@ -72,7 +72,7 @@ def sample():
         a.plot(x+(j-1)*.18,[d["viewing_rms_dex"] for d in subset],marker,ms=5.4,
                ls="none",color=color,label=ang+"°")
         b.bar(x+(j-1)*.22,[d["accepted"] for d in subset],width=.195,color=color)
-    a.plot(x,shifts,"_",ms=31,mew=1.6,color="#29232d",ls="none",label="Field change")
+    a.hlines(shifts,x-.26,x+.26,lw=1.6,color="#29232d",label="Field change")
     a.set(ylabel="RAR contrast (dex)",ylim=(-.012,.414),yticks=[0,.1,.2,.3])
     b.set(ylabel="Usable views out of 36",ylim=(0,47),xticks=x,xticklabels=hosts,yticks=[0,9,18,27,36])
     a.text(.035,.945,"a   RMS viewing error and field change",transform=a.transAxes,va="top",weight="bold")
