@@ -1,0 +1,1 @@
+Fixed physical offsets and aperture samples from 1893929, eight 128-cubed grids and independent spectral differentiation. No evolution or dumps.
