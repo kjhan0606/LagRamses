@@ -516,6 +516,7 @@ module amr_parameters
   real(dp),dimension(1:MAXLEVEL)::fdm_center_refine_r=-1.0d0
   logical ::fdm_direct_sink_gravity=.false.
   real(dp)::fdm_sink_soft_code=0.0d0
+  integer ::fdm_sink_motion_mode=0      ! 0=live KDK, 1=static fixed sinks, 2=tethered circular orbit
   logical ::fdm_sink_ledger=.false.
   integer ::fdm_sink_ledger_interval=1
   real(dp),dimension(1:3)::fdm_ledger_r=0.0d0

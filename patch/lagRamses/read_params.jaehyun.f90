@@ -165,7 +165,7 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
        & fdm_fluid_levels,fdm_fluid_rho,fdm_fluid_bend,fdm_fluid_steps, &
        & fdm_hole_cells,fdm_composite_gravity, &
        & fdm_nuclear_ic_file,fdm_center_refine_r, &
-       & fdm_direct_sink_gravity,fdm_sink_soft_code, &
+       & fdm_direct_sink_gravity,fdm_sink_soft_code,fdm_sink_motion_mode, &
        & fdm_sink_ledger,fdm_sink_ledger_interval,fdm_ledger_r, &
        & fdm_nla,fdm_match_aout,fdm_hjm_qp,fdm_qp_c1max,fdm_cn_tol,fdm_refine_matched, &
        & fdm_ghost2,fdm_ghost2_rev
@@ -1092,6 +1092,10 @@ namelist/adm_params/adm_alpha,adm_mp,adm_me_ratio,adm_xi, &
         end if
         if(fdm_sink_soft_code < 0.0d0) then
            if(myid==1) write(*,'(A,ES10.3)') 'ERROR: fdm_sink_soft_code must be >= 0; got ', fdm_sink_soft_code
+           call clean_stop
+        end if
+        if(fdm_sink_motion_mode < 0 .or. fdm_sink_motion_mode > 2) then
+           if(myid==1) write(*,'(A,I0)') 'ERROR: fdm_sink_motion_mode must be 0, 1, or 2; got ', fdm_sink_motion_mode
            call clean_stop
         end if
      end if

@@ -6788,19 +6788,46 @@ contains
 
   subroutine drift_direct_sinks(dtau)
     use amr_commons, only: active, levelmin, nlevelmax, icoarse_min, icoarse_max, jcoarse_min, kcoarse_min
-    use amr_parameters, only: boxlen
-    use pm_commons, only: sink, nsink, xsink, vsink, headp, nextp, idp, xp, vp, ptypep, PTYPE_SINK
+    use amr_parameters, only: boxlen, fdm_sink_motion_mode
+    use pm_commons, only: sink, nsink, xsink, vsink, msink, headp, nextp, idp, xp, vp, ptypep, PTYPE_SINK
     real(dp), intent(in) :: dtau
-    real(dp) :: box_eff, skip_l(3)
+    real(dp) :: box_eff, skip_l(3), xcom(3), dr12(3), dv12(3), msum, rxy2, omega_z, dth, cth, sth
+    real(dp) :: dxk, dyk, vxk, vyk
     integer :: ks, d_i, lv, ig, ip
     if (.not. sink .or. nsink <= 0 .or. dtau == 0.0d0) return
     box_eff = boxlen / dble(icoarse_max - icoarse_min + 1)
     skip_l = [dble(icoarse_min), dble(jcoarse_min), dble(kcoarse_min)] * box_eff
-    do ks = 1, nsink
+    if (fdm_sink_motion_mode == 1) then
+       vsink(1:nsink, 1:3) = 0.0d0
+    else if (fdm_sink_motion_mode == 2 .and. nsink == 2) then
+       msum = max(msink(1) + msink(2), 1.0d-300)
        do d_i = 1, 3
-          xsink(ks, d_i) = skip_l(d_i) + modulo(xsink(ks, d_i) + vsink(ks, d_i) * dtau - skip_l(d_i), box_eff)
+          dr12(d_i) = xsink(2, d_i) - xsink(1, d_i) - box_eff * dnint((xsink(2, d_i) - xsink(1, d_i)) / box_eff)
+          dv12(d_i) = vsink(2, d_i) - vsink(1, d_i)
+          xcom(d_i) = xsink(1, d_i) + (msink(2) / msum) * dr12(d_i)
        end do
-    end do
+       rxy2 = dr12(1)*dr12(1) + dr12(2)*dr12(2)
+       omega_z = (dr12(1)*dv12(2) - dr12(2)*dv12(1)) / max(rxy2, 1.0d-300)
+       dth = omega_z * dtau
+       cth = cos(dth)
+       sth = sin(dth)
+       do ks = 1, 2
+          dxk = xsink(ks, 1) - xcom(1) - box_eff * dnint((xsink(ks, 1) - xcom(1)) / box_eff)
+          dyk = xsink(ks, 2) - xcom(2) - box_eff * dnint((xsink(ks, 2) - xcom(2)) / box_eff)
+          vxk = vsink(ks, 1)
+          vyk = vsink(ks, 2)
+          xsink(ks, 1) = skip_l(1) + modulo(xcom(1) + cth * dxk - sth * dyk - skip_l(1), box_eff)
+          xsink(ks, 2) = skip_l(2) + modulo(xcom(2) + sth * dxk + cth * dyk - skip_l(2), box_eff)
+          vsink(ks, 1) = cth * vxk - sth * vyk
+          vsink(ks, 2) = sth * vxk + cth * vyk
+       end do
+    else
+       do ks = 1, nsink
+          do d_i = 1, 3
+             xsink(ks, d_i) = skip_l(d_i) + modulo(xsink(ks, d_i) + vsink(ks, d_i) * dtau - skip_l(d_i), box_eff)
+          end do
+       end do
+    end if
     do lv = levelmin, nlevelmax
        do ig = 1, active(lv)%ngrid
           ip = headp(active(lv)%igrid(ig))
@@ -6820,11 +6847,13 @@ contains
 
   subroutine apply_wave_kick_to_sinks(dtau_half, g_wave_sink)
     use amr_commons, only: active, levelmin, nlevelmax
+    use amr_parameters, only: fdm_sink_motion_mode
     use pm_commons, only: sink, nsink, vsink, headp, nextp, idp, vp, ptypep, PTYPE_SINK
     real(dp), intent(in) :: dtau_half
     real(dp), intent(in) :: g_wave_sink(3, *)
     integer :: ks, lv, ig, ip
     if (.not. sink .or. nsink <= 0 .or. dtau_half == 0.0d0) return
+    if (fdm_sink_motion_mode /= 0) return
     do ks = 1, nsink
        vsink(ks, 1:3) = vsink(ks, 1:3) + dtau_half * g_wave_sink(1:3, ks)
     end do
@@ -9301,7 +9330,7 @@ contains
   subroutine fdm_write_sink_ledger_row(dt_row, g_wave_only, npts_w, t_override)
     use amr_commons, only: myid, nstep_coarse, nrestart, t, aexp, cosmo, omega_m, sink, &
          icoarse_min, jcoarse_min, kcoarse_min, fdm_ledger_r, fdm_nrefine_dB
-    use amr_parameters, only: fdm_bh_ramp_time
+    use amr_parameters, only: fdm_bh_ramp_time, fdm_ext_wall_v, fdm_ext_wall_rin, fdm_ext_wall_rout
     use pm_commons, only: nsink, xsink, vsink, msink
     use fdm_commons, only: hbar_code, fdm_remesh_loss
 #ifndef WITHOUTMPI
@@ -9316,7 +9345,8 @@ contains
     integer :: lv, b, i, j, k, ks, d_i, xyz(3), info, ilun, ios, nw, step_w
     real(dp) :: mass_w, kin_w, pot_w, rho_max_w, fast_w, t_val, bohr_c, bohr_single, factG, heavy, m_tot_bh
     real(dp) :: skip_l(3), x_ctr(3), m_sum, dx_s(3), xw(3), dv(3), r_dist, vol, wv, rho_v
-    real(dp) :: gre(3), gim(3), inv2h, g2, espec, map_loc(4), map_glob(4), ekin_bh, s_row
+    real(dp) :: gre(3), gim(3), inv2h, g2, espec, map_loc(9), map_glob(9), ekin_bh, s_row
+    real(dp) :: jvec(3), jr_val, v_ext_c, dr_shell
     real(dp) :: phi_ref_loc(2), phi_ref_glob(2), phi_ref, m_eff_ref
     real(dp) :: x1(3), x2(3), v1(3), v2(3), gw1(3), gw2(3), m1, m2
     logical :: ex
@@ -9444,6 +9474,12 @@ contains
                      dv(1) = xw(1) - x_ctr(1)
                      dv(1) = dv(1) - g_mesh%boxlen_eff * dnint(dv(1) / g_mesh%boxlen_eff)
                      r_dist = sqrt(dv(1)*dv(1) + dv(2)*dv(2) + dv(3)*dv(3))
+                     v_ext_c = 0.0d0
+                     if (.not. cosmo .and. fdm_ext_wall_v > 0.0d0) then
+                        v_ext_c = ext_wall_pot_cell(xyz, i, j, k, L%h, g_mesh%boxlen_eff, &
+                             fdm_ext_wall_v, fdm_ext_wall_rin, fdm_ext_wall_rout)
+                     end if
+                     jr_val = 0.0d0
                      if (lv < g_mesh%first_wave) then
                         rho_v = max(L%psi_re(i,j,k,b), 0.0d0)
                         wv = vol * cell_weight(L, b, i, j, k) * rho_v
@@ -9456,17 +9492,27 @@ contains
                         gim(1) = (xim(lv)%a(i+1,j,k,b) - xim(lv)%a(i-1,j,k,b)) * inv2h
                         gim(2) = (xim(lv)%a(i,j+1,k,b) - xim(lv)%a(i,j-1,k,b)) * inv2h
                         gim(3) = (xim(lv)%a(i,j,k+1,b) - xim(lv)%a(i,j,k-1,b)) * inv2h
-                        g2 = (xre(lv)%a(i,j,k,b)*gim(1) - xim(lv)%a(i,j,k,b)*gre(1))**2 + &
-                             (xre(lv)%a(i,j,k,b)*gim(2) - xim(lv)%a(i,j,k,b)*gre(2))**2 + &
-                             (xre(lv)%a(i,j,k,b)*gim(3) - xim(lv)%a(i,j,k,b)*gre(3))**2
+                        jvec(1) = xre(lv)%a(i,j,k,b)*gim(1) - xim(lv)%a(i,j,k,b)*gre(1)
+                        jvec(2) = xre(lv)%a(i,j,k,b)*gim(2) - xim(lv)%a(i,j,k,b)*gre(2)
+                        jvec(3) = xre(lv)%a(i,j,k,b)*gim(3) - xim(lv)%a(i,j,k,b)*gre(3)
+                        g2 = jvec(1)*jvec(1) + jvec(2)*jvec(2) + jvec(3)*jvec(3)
+                        jr_val = hbar_code * (jvec(1)*dv(1) + jvec(2)*dv(2) + jvec(3)*dv(3)) / max(r_dist, 1.0d-30)
                         if (rho_v > 1.0d-30) then
                            espec = 0.5d0 * hbar_code * hbar_code * g2 / (rho_v * rho_v) + (L%phi(i,j,k,b) - phi_ref)
                            if (espec > 0.0d0) map_loc(4) = map_loc(4) + wv
+                           if ((espec + v_ext_c) > 0.0d0 .and. jr_val > 0.0d0 .and. r_dist > max(fdm_ledger_r(1), 0.0d0)) then
+                              map_loc(8) = map_loc(8) + wv
+                           end if
                         end if
                      end if
+                     map_loc(9) = map_loc(9) + wv * v_ext_c
                      do d_i = 1, 3
-                        if (fdm_ledger_r(d_i) > 0.0d0 .and. r_dist <= fdm_ledger_r(d_i)) then
-                           map_loc(d_i) = map_loc(d_i) + wv
+                        if (fdm_ledger_r(d_i) > 0.0d0) then
+                           if (r_dist <= fdm_ledger_r(d_i)) map_loc(d_i) = map_loc(d_i) + wv
+                           dr_shell = max(1.5d0 * L%h, 0.08d0 * fdm_ledger_r(d_i))
+                           if (abs(r_dist - fdm_ledger_r(d_i)) <= dr_shell) then
+                              map_loc(4 + d_i) = map_loc(4 + d_i) + (vol * cell_weight(L, b, i, j, k) * jr_val) / (2.0d0 * dr_shell)
+                           end if
                         end if
                      end do
                   end do
@@ -9477,7 +9523,7 @@ contains
     end do
     map_glob = map_loc
 #ifndef WITHOUTMPI
-    call MPI_ALLREDUCE(map_loc, map_glob, 4, MPI_DOUBLE_PRECISION, MPI_SUM, g_mesh%comm, info)
+    call MPI_ALLREDUCE(map_loc, map_glob, 9, MPI_DOUBLE_PRECISION, MPI_SUM, g_mesh%comm, info)
 #endif
     call free_level_pad(g_mesh, xre)
     call free_level_pad(g_mesh, xim)
@@ -9500,7 +9546,8 @@ contains
                   'x2,y2,z2,vx2,vy2,vz2,gwx1,gwy1,gwz1,gwx2,gwy2,gwz2,'// &
                   'm1,m2,M_wave,E_kin_wave,E_pot_wave,rho_max,M_ap1,M_ap2,M_ap3,'// &
                   'M_unbound_wave,top_lv,bohr_cells,E_pot_ww,E_pot_bhw,E_kin_bh,'// &
-                  'E_pot_bhbh,W_ramp,s_ramp,fast_share,remesh_loss,bohr_cells_single'
+                  'E_pot_bhbh,W_ramp,s_ramp,fast_share,remesh_loss,bohr_cells_single,'// &
+                  'F_ap1,F_ap2,F_ap3,M_esc_out,E_ext_wall'
           end if
        end if
        g_ledger_header_done = .true.
@@ -9512,7 +9559,7 @@ contains
        write(*,'(A,I0)') 'WARNING: cannot open fdm_sink_ledger.csv, iostat=', ios
        return
     end if
-    write(ilun,'(I0,31(",",ES22.14E3),",",I0,10(",",ES16.8E3))') &
+    write(ilun,'(I0,31(",",ES22.14E3),",",I0,15(",",ES16.8E3))') &
          step_w, t_val, aexp, dt_row, &
          x1(1), x1(2), x1(3), v1(1), v1(2), v1(3), &
          x2(1), x2(2), x2(3), v2(1), v2(2), v2(3), &
@@ -9520,7 +9567,8 @@ contains
          m1, m2, mass_w, kin_w, pot_w, rho_max_w, &
          map_glob(1), map_glob(2), map_glob(3), map_glob(4), &
          g_mesh%top, bohr_c, g_epot_ww, g_epot_bhw, ekin_bh, &
-         g_epot_bhbh, g_w_ramp, s_row, fast_w, fdm_remesh_loss, bohr_single
+         g_epot_bhbh, g_w_ramp, s_row, fast_w, fdm_remesh_loss, bohr_single, &
+         map_glob(5), map_glob(6), map_glob(7), map_glob(8), map_glob(9)
     close(ilun)
   end subroutine fdm_write_sink_ledger_row
 
