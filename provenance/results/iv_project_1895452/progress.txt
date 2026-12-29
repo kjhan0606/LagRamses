@@ -1,0 +1,10 @@
+0.01 newton
+0.01 qumond
+10 newton
+10 qumond
+20 newton
+20 qumond
+50 newton
+50 qumond
+100 newton
+100 qumond

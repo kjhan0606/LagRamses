@@ -1,0 +1,197 @@
+{
+  "newton_0.01": {
+    "max_sampling_change_kms": 4.97279442336579e-11,
+    "mean_along_kms": -9.83454437547041e-07,
+    "mean_cross_kms": -6.984711045148573e-11,
+    "outer3_along_kms": -1.881302870835485e-06,
+    "outer3_leakage_kms": 9.071688806989092e-06,
+    "max_leakage_kms": 1.078228702159064e-05
+  },
+  "qumond_0.01": {
+    "max_sampling_change_kms": 5.156252275152233e-08,
+    "mean_along_kms": 4.4802038431819354e-05,
+    "mean_cross_kms": 1.808717797302693e-09,
+    "outer3_along_kms": 6.090507299976334e-05,
+    "outer3_leakage_kms": 0.00014628807067863241,
+    "max_leakage_kms": 0.00016029622077931175
+  },
+  "contrast_0.01": {
+    "interior": {
+      "uniform_mean_kms": 4.57854928693664e-05,
+      "minimum_kms": -3.637000726909445e-05,
+      "maximum_kms": 0.00012794099300782725,
+      "fraction_positive": 0.6881637502623317,
+      "rms_leakage_kms": 5.8092711259678e-05
+    },
+    "outer3": {
+      "uniform_mean_kms": 6.278637587059882e-05,
+      "minimum_kms": -7.443000600155021e-05,
+      "maximum_kms": 0.00020000275774274785,
+      "fraction_positive": 0.6512808026827527,
+      "rms_leakage_kms": 9.702663411167945e-05
+    },
+    "inner3": {
+      "uniform_mean_kms": 2.5496639920080617e-05,
+      "minimum_kms": -3.4189053864060924e-06,
+      "maximum_kms": 5.441218522656733e-05,
+      "fraction_positive": 0.8436427444071068,
+      "rms_leakage_kms": 2.0446378167923605e-05
+    }
+  },
+  "newton_10": {
+    "max_sampling_change_kms": 6.519355697980336e-09,
+    "mean_along_kms": -0.000973991236244922,
+    "mean_cross_kms": -0.00010004355340091943,
+    "outer3_along_kms": -0.0018676949141210569,
+    "outer3_leakage_kms": 0.009067750293302585,
+    "max_leakage_kms": 0.010778072268807224
+  },
+  "qumond_10": {
+    "max_sampling_change_kms": 4.177354440001224e-06,
+    "mean_along_kms": 0.0445327012251663,
+    "mean_cross_kms": 0.0017951458365666126,
+    "outer3_along_kms": 0.06063976161640675,
+    "outer3_leakage_kms": 0.146231376007927,
+    "max_leakage_kms": 0.16024620983438528
+  },
+  "contrast_10": {
+    "interior": {
+      "uniform_mean_kms": 0.04550669246141124,
+      "minimum_kms": -0.03660683275734094,
+      "maximum_kms": 0.1276202176801634,
+      "fraction_positive": 0.6869728222844096,
+      "rms_leakage_kms": 0.058063030509312254
+    },
+    "outer3": {
+      "uniform_mean_kms": 0.0625074565305278,
+      "minimum_kms": -0.07465617512374814,
+      "maximum_kms": 0.19967108818480375,
+      "fraction_positive": 0.6506162009885069,
+      "rms_leakage_kms": 0.09698933407491231
+    },
+    "inner3": {
+      "uniform_mean_kms": 0.02533127528010411,
+      "minimum_kms": -0.003559485334465304,
+      "maximum_kms": 0.054222035894673525,
+      "fraction_positive": 0.8403229654385546,
+      "rms_leakage_kms": 0.020428852744199266
+    }
+  },
+  "newton_20": {
+    "max_sampling_change_kms": 9.080100498702941e-09,
+    "mean_along_kms": -0.0018920403471794356,
+    "mean_cross_kms": -0.0003926153785092408,
+    "outer3_along_kms": -0.0036544845771388367,
+    "outer3_leakage_kms": 0.018111678740742397,
+    "max_leakage_kms": 0.021530731973409094
+  },
+  "qumond_20": {
+    "max_sampling_change_kms": 5.597787486963756e-06,
+    "mean_along_kms": 0.08746654174993589,
+    "mean_cross_kms": 0.0070237097752923194,
+    "outer3_along_kms": 0.11970347031479674,
+    "outer3_leakage_kms": 0.2921144295496664,
+    "max_leakage_kms": 0.3202071392448375
+  },
+  "contrast_20": {
+    "interior": {
+      "uniform_mean_kms": 0.08935858209711531,
+      "minimum_kms": -0.07460908427226415,
+      "maximum_kms": 0.25332624846649476,
+      "fraction_positive": 0.683461564240055,
+      "rms_leakage_kms": 0.11594264878512167
+    },
+    "outer3": {
+      "uniform_mean_kms": 0.12335795489193557,
+      "minimum_kms": -0.15064484603941924,
+      "maximum_kms": 0.3973607558232904,
+      "fraction_positive": 0.6486497776925345,
+      "rms_leakage_kms": 0.19374923860266877
+    },
+    "inner3": {
+      "uniform_mean_kms": 0.049679125849031426,
+      "minimum_kms": -0.00796086349818722,
+      "maximum_kms": 0.10731911519625006,
+      "fraction_positive": 0.830716988426683,
+      "rms_leakage_kms": 0.040757627334938686
+    }
+  },
+  "newton_50": {
+    "max_sampling_change_kms": 3.1390905827175516e-08,
+    "mean_along_kms": -0.003836927932728644,
+    "mean_cross_kms": -0.002144395603492455,
+    "outer3_along_kms": -0.007804605178993146,
+    "outer3_leakage_kms": 0.04485259518446202,
+    "max_leakage_kms": 0.05337751890686891
+  },
+  "qumond_50": {
+    "max_sampling_change_kms": 8.145533178243927e-06,
+    "mean_along_kms": 0.19247913917312243,
+    "mean_cross_kms": 0.03736203777585371,
+    "outer3_along_kms": 0.27427314208290704,
+    "outer3_leakage_kms": 0.7233995212874357,
+    "max_leakage_kms": 0.7948287756962302
+  },
+  "contrast_50": {
+    "interior": {
+      "uniform_mean_kms": 0.1963160671058511,
+      "minimum_kms": -0.20867766035800506,
+      "maximum_kms": 0.6013097945697072,
+      "fraction_positive": 0.6610852417374462,
+      "rms_leakage_kms": 0.28637381102770926
+    },
+    "outer3": {
+      "uniform_mean_kms": 0.28207774726190016,
+      "minimum_kms": -0.3964702506659138,
+      "maximum_kms": 0.9606257451897141,
+      "fraction_positive": 0.6364661263541194,
+      "rms_leakage_kms": 0.4798058906953127
+    },
+    "inner3": {
+      "uniform_mean_kms": 0.10785777567318951,
+      "minimum_kms": -0.03339508571621201,
+      "maximum_kms": 0.249110637062591,
+      "fraction_positive": 0.7765598584773691,
+      "rms_leakage_kms": 0.09988085615044928
+    }
+  },
+  "newton_100": {
+    "max_sampling_change_kms": 1.227772812062198e-07,
+    "mean_along_kms": -0.0032879913943022836,
+    "mean_cross_kms": -0.005182760561918119,
+    "outer3_along_kms": -0.00823118854196131,
+    "outer3_leakage_kms": 0.0864704242064505,
+    "max_leakage_kms": 0.10346284837184587
+  },
+  "qumond_100": {
+    "max_sampling_change_kms": 5.0658479996456646e-05,
+    "mean_along_kms": 0.2407735348429127,
+    "mean_cross_kms": 0.06528588661070171,
+    "outer3_along_kms": 0.40805145358009637,
+    "outer3_leakage_kms": 1.3890723438268493,
+    "max_leakage_kms": 1.5425389491283965
+  },
+  "contrast_100": {
+    "interior": {
+      "uniform_mean_kms": 0.244061526237215,
+      "minimum_kms": -0.5288655925216221,
+      "maximum_kms": 1.0169886449960521,
+      "fraction_positive": 0.602260340366247,
+      "rms_leakage_kms": 0.5465420070373538
+    },
+    "outer3": {
+      "uniform_mean_kms": 0.41628264212205773,
+      "minimum_kms": -0.8863409074047142,
+      "maximum_kms": 1.7189061916488297,
+      "fraction_positive": 0.6035392913626547,
+      "rms_leakage_kms": 0.9210939452036714
+    },
+    "inner3": {
+      "uniform_mean_kms": 0.13249586850373915,
+      "minimum_kms": -0.12782131561267926,
+      "maximum_kms": 0.39281305262015753,
+      "fraction_positive": 0.6699767601447242,
+      "rms_leakage_kms": 0.18407204614810657
+    }
+  }
+}
