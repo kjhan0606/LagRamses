@@ -35,23 +35,24 @@ def shift(a, i, d, odd=False):
     return out
 
 
-def force(phi, i):
+def force(phi, i, dx=DX):
     return (8*(shift(phi, i, -1)-shift(phi, i, 1)) -
-            (shift(phi, i, -2)-shift(phi, i, 2)))/(12*DX)
+            (shift(phi, i, -2)-shift(phi, i, 2)))/(12*dx)
 
 
 class Mesh:
-    def __init__(self, n):
-        # Hold length, time and mass units fixed. The box size in code units varies.
+    def __init__(self, n, dx=DX):
+        self.dx = dx
+        # Length, time and mass units stay fixed, including on a refined mesh.
         self.n = n
         self.h = h = n//2
-        k = -4*np.sin(np.pi*np.arange(h+1)/n)**2/DX**2
+        k = -4*np.sin(np.pi*np.arange(h+1)/n)**2/dx**2
         lap = k[:-1, None, None]+k[None, :-1, None]+k[None, None, :]
         lap[0, 0, 0] = 1.
         self.inverse = 4*np.pi/lap
         self.inverse[0, 0, 0] = 0.
-        self.a = (np.arange(h)+.5)*DX
-        self.z = (np.arange(n)+.5-h)*DX
+        self.a = (np.arange(h)+.5)*dx
+        self.z = (np.arange(n)+.5-h)*dx
         self.r = np.hypot(self.a[:, None], self.a[None, :])
 
     def solve(self, rho):
@@ -63,13 +64,13 @@ class Mesh:
 
     def fields(self, rho, ext):
         pn = self.solve(rho)
-        g = [force(pn, i) for i in range(3)]
+        g = [force(pn, i, self.dx) for i in range(3)]
         g[2] += ext*A0
         nu = simple_nu_excess_factor(np.sqrt(sum(t*t for t in g)), A0)
         ph = np.zeros_like(rho)
         for i, component in enumerate(g):
             flux = component*nu
-            ph -= (shift(flux, i, 1, True)-shift(flux, i, -1, True))/(8*np.pi*DX)
+            ph -= (shift(flux, i, 1, True)-shift(flux, i, -1, True))/(8*np.pi*self.dx)
         assert abs(ph.sum()) < 1.e-11*np.abs(ph).sum()
         return pn, self.solve(rho+ph)
 

@@ -1,0 +1,1 @@
+Periodic force and column iteration on 20, 30 and 40 kpc boxes at 156.25 pc spacing. No snapshots, backups or hydro.
