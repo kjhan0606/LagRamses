@@ -20,20 +20,20 @@ stage=$2
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/iv_ramp.sbatch)
 src=$base/runs/iv_equilibrium_1894890
-build=$base/builds/iv_ramp_1895115
+build=$base/builds/iv_ramp_1895200
 grep -Fxq IV_EQUILIBRIUM_FIRST_VERIFIED "$src/COMPLETE"
 cmp "$src/artifacts.sha256" <(show results/iv_equilibrium_1894890/artifacts.sha256)
 (cd "$src"; test ! -e FAILED; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 grep -Fxq IV_RAMP_BUILD_VERIFIED "$build/COMPLETE"
-grep -Fxq '8b57e930e21b35cec0afc4e913f4f2e1b421f12ce9c0b0c9ad33c24bb4824a8e  ramses_final3d' "$build/payload.sha256"
+grep -Fxq '2136c12ba313c6e944ec3070df0ebc5f7bdd5994c255c072f5548a4dad4eb9a5  ramses_final3d' "$build/payload.sha256"
 cmp "$build/iv_account.f90" <(show tools/iv_account.f90)
 cmp "$build/iv_ramp.f90" <(show tools/iv_ramp.f90)
 (cd "$build"; test ! -e FAILED; sha256sum --strict --status -c payload.sha256)
 case $stage in
-    first) tag=slow; steps=400; reference=iv_equilibrium_1894890; schedule='tout=1.0d100 foutput=1 nstepmax=1' ;;
+    first) tag=cycle; steps=400; reference=iv_equilibrium_1894890; schedule='tout=1.0d100 foutput=1 nstepmax=1' ;;
     20myr)
         tag=$3; steps=$4; trial=$base/runs/iv_ramp_${5:?}
-        [[ $tag =~ ^(weak|fast|slow)$ && $steps =~ ^(200|400)$ ]]
+        [[ $tag =~ ^(weak|fast|slow|cycle)$ && $steps =~ ^(200|400)$ ]]
         grep -Fxq IV_RAMP_VERIFIED_first "$trial/COMPLETE"
         cmp "$trial/build.sha256" "$build/payload.sha256"
         cmp "$trial/job.sbatch" "$0"

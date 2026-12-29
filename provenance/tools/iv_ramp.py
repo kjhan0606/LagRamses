@@ -9,11 +9,29 @@ from iv_layer import profile
 
 
 def expected(tag, t):
+    if tag=="cycle":
+        # Independent continuous time expression for the three passes.
+        y = np.minimum(3.*t/10.,3.)
+        x = np.where(y<=1.,y,np.where(y<=2.,2.-y,y-2.))
+        return .003+.027*x*x*(3.-2.*x)
     span = dict(weak=None, slow=10., fast=2.)[tag]
     if span is None:
         return np.full_like(t, .003)
     x = np.clip((t-(10.-span))/span, 0., 1.)
     return .003+.027*(3*x**2-2*x**3)
+
+
+def check_cycle(steps, actual=None):
+    assert steps in (200,400)
+    t = np.linspace(0.,20.,steps+1)
+    ramp = expected("slow",t)
+    cycle = expected("cycle",t) if actual is None else actual
+    np.testing.assert_allclose(cycle,expected("cycle",t),atol=1.e-15,rtol=0)
+    # Compare both the left samples and the quadrature endpoints.
+    np.testing.assert_allclose(np.sort(cycle[:-1]),np.sort(ramp[:-1]),atol=1.e-15,rtol=0)
+    np.testing.assert_allclose(cycle[steps//2:],ramp[steps//2:],atol=1.e-15,rtol=0)
+    np.testing.assert_allclose(np.sum((cycle[1:]+cycle[:-1])*.5*np.diff(t)),.465,rtol=1.e-13)
+    assert np.min(np.diff(cycle))<0 and np.min(np.diff(ramp))>=0
 
 
 def main(stage, old):
@@ -30,6 +48,9 @@ def main(stage, old):
     field = raw/1.2e-8
     np.testing.assert_allclose(myr,idx*20./steps,rtol=1.e-12,atol=1.e-13)
     np.testing.assert_allclose(field,expected(tag,myr),rtol=1.e-12,atol=1.e-15)
+    if tag=="cycle":
+        for n in (200,400):
+            check_cycle(n,field if n==last else None)
     np.testing.assert_allclose(dt*live.UNIT_T/live.MYR,20./steps,rtol=1.e-11)
     assert np.all(dt<=cfl)
     # The last solve follows the dump and has no subsequent hydro update.
