@@ -37,7 +37,9 @@ def split(u, v):
 
 def verify():
     theta = np.arange(128)*np.pi/64
-    z = 2*np.exp(-1j*theta)+.7*np.exp(3j*theta)+4*np.exp(1j*theta)
+    # u + i v is in the rotating ring basis. The Cartesian vector has
+    # one extra positive phase factor, shifting +1 and -3 to +2 and -2.
+    z = 2*np.exp(1j*theta)+.7*np.exp(-3j*theta)+4*np.exp(2j*theta)
     for offset in [0.,3.-17j]:
         f = z+offset*np.exp(-1j*theta)+22j
         a,b,_ = split(f.real[None],f.imag[None])
