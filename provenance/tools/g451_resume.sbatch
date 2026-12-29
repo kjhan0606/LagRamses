@@ -66,6 +66,14 @@ case $model in
  *) exit 2 ;;
 esac
 test "$SLURM_NTASKS" = "$ranks"
+# Only a new G451 LCDM job starting from the verified z39 parent may
+# request the smaller allocation. Recheck the actual history before MPI.
+check_rss=false
+if [[ $target == g451 && $phase == z29 && $model == l && $SLURM_MEM_PER_CPU == 16384 ]]; then
+    [[ $previous == z39 && $parent_id == 1804895 ]]
+    check_rss=true
+    mem=16384
+fi
 test "$SLURM_MEM_PER_CPU" = "$mem"
 prior=$base/runs/${target}_${previous}_${model}_${parent_id:-$id}
 (cd "$prior"
@@ -90,6 +98,15 @@ else
     cmp <(tail -n +2 zoom_hydro_runtime.sh) <(sed -n '/^module purge$/,/^fi$/p' "$prior/job.sbatch")
 fi
 py(){ env -u PYTHONPATH -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
+resource_files=()
+if [[ $check_rss == true ]]; then
+    show g451_resources.py >g451_resources.py
+    sacct -P --units=K -j 1801900,1802556,1804770,1804836,1804895 \
+        -o JobID,State,ExitCode,ElapsedRaw,AllocCPUS,NTasks,MaxRSS,MaxRSSTask,ReqMem >rss.psv
+    py g451_resources.py verify "$prior" >resources.json
+    cat resources.json
+    resource_files=(rss.psv)
+fi
 options=()
 if [[ $model == l ]]; then
     qid=${2:?QUMOND continuation job}
@@ -116,7 +133,7 @@ if [[ $remap == true ]]; then
 else
     cp "$prior/ramses_final3d" .
 fi
-sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
+sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py "${resource_files[@]}" zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
 source zoom_hydro_runtime.sh
 export RAR_HDF5_PRESERVE_HILBERT=1
 if [[ $remap == true ]]; then
