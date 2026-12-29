@@ -10,7 +10,9 @@ from scipy.ndimage import maximum_filter
 from g451_wave_pair import get_modes, FIELDS, OM, N
 from lcdm_g434_trace_density import grid
 
-SHIFT = (-110,98,56)
+# The unigrid reads a cached G434 realization already shifted by (-50,119,10).
+# Its own no_shift setting prevents a second shift, not the original one.
+SHIFT = (-110-(-50),98-119,56-10)
 
 
 def noise(path):
