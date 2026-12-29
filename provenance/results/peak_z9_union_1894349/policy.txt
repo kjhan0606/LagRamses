@@ -1,0 +1,1 @@
+Read GRAFIC gas and CDM IDs at the archived z9 peaks. No RAMSES run, dumps or backups. Compact tables and origin masks only.
