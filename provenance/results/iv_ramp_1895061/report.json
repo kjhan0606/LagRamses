@@ -1,0 +1,62 @@
+{
+  "mesh": 128,
+  "ring_width_kpc": 0.15625,
+  "model": "slow",
+  "stage": "first",
+  "external_a0": 0.003008046,
+  "step": 1,
+  "time_myr": 0.1,
+  "relative_mass_error": 2.220446049250313e-16,
+  "initial_L2": 8.277538409466054e-14,
+  "saved_L2": 0.0006864750025131076,
+  "min_density": 9.99999430638892e-10,
+  "min_internal_energy": 2.3093000552658026e-12,
+  "min_pressure_over_density": 0.0015395331517817122,
+  "max_pressure_over_density": 0.06729630992669951,
+  "snapshot_bytes": 448291848,
+  "initial": {
+    "gravity": {
+      "invalid_kpc": [],
+      "D_dex": 0.0684177389233837,
+      "inner_dex": -0.08338734718032074,
+      "outer_dex": -0.01496960825693705,
+      "log_gbar_inner": -11.682362859140591,
+      "log_gbar_outer": -11.801555540587616,
+      "lower_outer_gbar": true
+    },
+    "rotation": {
+      "invalid_kpc": [],
+      "D_dex": 0.03640143968467886,
+      "inner_dex": -0.1248146378429631,
+      "outer_dex": -0.08841319815828423,
+      "log_gbar_inner": -11.682362859140591,
+      "log_gbar_outer": -11.801555540587616,
+      "lower_outer_gbar": true
+    }
+  },
+  "final": {
+    "gravity": {
+      "invalid_kpc": [],
+      "D_dex": 0.06838754842242818,
+      "inner_dex": -0.08333680955686103,
+      "outer_dex": -0.014949261134432845,
+      "log_gbar_inner": -11.682449988320196,
+      "log_gbar_outer": -11.80160707163156,
+      "lower_outer_gbar": true
+    },
+    "rotation": {
+      "invalid_kpc": [],
+      "D_dex": 0.0364012564254228,
+      "inner_dex": -0.1247854856860986,
+      "outer_dex": -0.0883842292606758,
+      "log_gbar_inner": -11.682449988320196,
+      "log_gbar_outer": -11.80160707163156,
+      "lower_outer_gbar": true
+    }
+  },
+  "initial_a0": 0.003,
+  "branch": "slow",
+  "min_cfl_margin": 1.3848660022299708,
+  "sample_steps": 200,
+  "applied_a0_myr_left": 0.00030000000000000003
+}
