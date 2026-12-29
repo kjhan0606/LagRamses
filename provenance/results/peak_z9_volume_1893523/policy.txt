@@ -1,0 +1,1 @@
+All Eulerian centres at z~9. Read validated parent outputs only. No dumps, restarts or backups.
