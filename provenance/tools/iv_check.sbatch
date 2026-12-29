@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=rar-iv-check
+#SBATCH --job-name=rar-iv-kin
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
@@ -30,6 +30,15 @@ echo "$rev" >revision.txt
 echo "Fixed FIRE-2 particles. No evolution, observations, snapshots or backups." >policy.txt
 show tools/iv_check.py >iv_check.py
 show tools/g451_contrast.py >g451_contrast.py
+show tools/iv_kinematics.py >iv_kinematics.py
+ref=$base/rar_fire_donorgas_1797763
+cmp "$ref/inputs.sha256" <(show results/rar_fire_donorgas_1797763/inputs.sha256)
+grep -Fxq FIRE_DONOR_GAS_VERIFIED "$ref/COMPLETE"
+cp "$ref"/{native,reference,stencil}.py .
+ln -s "$ref"/m11?.npz .
+cp "$base"/iv_field_1894441/source.sha256 .
+cmp source.sha256 <(show results/iv_field_1894441/source.sha256)
+sha256sum --strict --status -c source.sha256
 export MPLBACKEND=Agg MPLCONFIGDIR="$out/mpl"
 for item in 256:1894441:1797315 384:1894444:1797316 512:1894445:1797313; do
     IFS=: read -r n id prior <<<"$item"
@@ -44,8 +53,9 @@ for item in 256:1894441:1797315 384:1894444:1797316 512:1894445:1797313; do
     show "results/rar_p2_fireenv_$prior/profiles.csv" >"prior$n.csv"
     show "results/rar_p2_fireenv_$prior/artifacts.sha256" | awk -v n="$n" '$2=="profiles.csv"{print $1 "  prior" n ".csv"}' | sha256sum --strict --status -c -
 done
-sha256sum *.py job.sbatch revision.txt policy.txt prior*.csv [235]??/* >inputs.sha256
+sha256sum *.py *.npz source.sha256 job.sbatch revision.txt policy.txt prior*.csv [235]??/* >inputs.sha256
+/home/kjhan/miniconda3/bin/python -sB iv_kinematics.py
 /home/kjhan/miniconda3/bin/python -sB iv_check.py >progress.txt
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch policy.txt revision.txt inputs.sha256 progress.txt response.csv response.png response.pdf >artifacts.sha256
+sha256sum job.sbatch policy.txt revision.txt inputs.sha256 progress.txt support.csv kinematics.csv response.csv response.png response.pdf >artifacts.sha256
 echo IV_CHECK_VERIFIED >COMPLETE

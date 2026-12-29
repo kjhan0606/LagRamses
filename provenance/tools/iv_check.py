@@ -102,16 +102,21 @@ def plot(all_data):
             for panel,key in zip(ax,("mean_shift","stream_minus_halo")):
                 val = data[key]
                 if val is None:
-                    panel.text(.97,i+dy,"n/a",transform=panel.get_yaxis_transform(),
-                               color=colour,fontsize=8,ha="right",va="center")
+                    if stat=="median":
+                        panel.text(.75,i,"n/a",transform=panel.get_yaxis_transform(),
+                                   color=".25",fontsize=9,ha="center",va="center")
                     continue
                 if key=="mean_shift":
                     v = list(data["field_shifts"].values())
                     panel.hlines(i+dy,min(v),max(v),color=colour,lw=1.2)
                 panel.plot(val,i+dy,marker,color=colour,ms=4,label=label if i==0 else None)
+    ax[0].set_xticks([-.12,-.08,-.04,0,.04])
+    ax[0].set_xlim(-.133,.061)
+    ax[1].set_xticks([-.5,-.4,-.3,-.2,-.1,0])
+    ax[1].set_xlim(-.63,.04)
     ax[0].set_xlabel(r"$D_{\rm strong}-D_{\rm weak}$ (dex)")
     ax[1].set_xlabel(r"$D_{\rm gas}-D_{\rm gravity}$ (dex)")
-    ax[0].legend(loc="lower center",ncol=2,frameon=False,fontsize=10,handletextpad=.1,borderaxespad=.3)
+    ax[0].legend(loc="lower center",ncol=2,frameon=True,edgecolor="none",facecolor="white",framealpha=1,fontsize=10,handletextpad=.1,borderaxespad=.3)
     fig.subplots_adjust(left=.09,right=.985,top=.99,bottom=.13)
     for ext in ("pdf","png"):
         fig.savefig("response."+ext,dpi=165)
