@@ -1,0 +1,18 @@
+test_bad_budget (__main__.Release.test_bad_budget) ... ok
+test_duplicate (__main__.Release.test_duplicate) ... ok
+test_failed_second_submit (__main__.Release.test_failed_second_submit) ... {"id": "100", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:99", "--job-name=rar-g451-z29-q", "--ntasks=16", "--mem-per-cpu=20G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tools/g451_resume.sbatch", "ffffffffffffffffffffffffffffffffffffffff", "g451", "--from-z39", "1804893", "q", "--remap"], "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tmplp0y4663/example/runs/g451_z29_q_100/effective.nml"}
+ok
+test_full_route (__main__.Release.test_full_route) ... {"id": "101", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:99", "--job-name=rar-g451-z29-q", "--ntasks=16", "--mem-per-cpu=20G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tools/g451_resume.sbatch", "ffffffffffffffffffffffffffffffffffffffff", "g451", "--from-z39", "1804893", "q", "--remap"], "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tmpt5zomqjz/example/runs/g451_z29_q_101/effective.nml"}
+{"id": "102", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:99", "--job-name=rar-g451-z29-l", "--ntasks=8", "--mem-per-cpu=16G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tools/g451_resume.sbatch", "ffffffffffffffffffffffffffffffffffffffff", "g451", "--from-z39", "1804895", "l", "1804893"], "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tmpt5zomqjz/example/runs/g451_z29_l_102/effective.nml"}
+{"id": "103", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:99:101:102", "--job-name=rar-g451-z29-kin", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tools/g451_pair_update.sbatch", "ffffffffffffffffffffffffffffffffffffffff", "z29", "1890199", "e28956da4f30630836f4ca9cbc3857fec9f096e6", "102", "101"]}
+[["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:99", "--job-name=rar-g451-z29-q", "--ntasks=16", "--mem-per-cpu=20G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tools/g451_resume.sbatch", "ffffffffffffffffffffffffffffffffffffffff", "g451", "--from-z39", "1804893", "q", "--remap"], ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:99", "--job-name=rar-g451-z29-l", "--ntasks=8", "--mem-per-cpu=16G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tools/g451_resume.sbatch", "ffffffffffffffffffffffffffffffffffffffff", "g451", "--from-z39", "1804895", "l", "1804893"], ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:99:101:102", "--job-name=rar-g451-z29-kin", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/tools/g451_pair_update.sbatch", "ffffffffffffffffffffffffffffffffffffffff", "z29", "1890199", "e28956da4f30630836f4ca9cbc3857fec9f096e6", "102", "101"]]
+ok
+test_low_space (__main__.Release.test_low_space) ... ok
+test_new_source (__main__.Release.test_new_source) ... ok
+test_stale_deck (__main__.Release.test_stale_deck) ... ok
+test_standard_memory (__main__.Release.test_standard_memory) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.376s
+
+OK
