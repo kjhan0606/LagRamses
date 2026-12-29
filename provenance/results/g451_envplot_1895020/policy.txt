@@ -1,0 +1,1 @@
+Use only recorded accelerations and verified G451 metadata. No new simulation or dumps.
