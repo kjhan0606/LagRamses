@@ -35,7 +35,8 @@ def solve(density, sign):
 
 def quiet(x, v, mass):
     # Place an antipodal partner for every phase-space point.
-    phase = np.column_stack([x, v])
+    phase = np.column_stack([*x, *v])
+    assert phase.shape == (len(x[0]), 6)
     table = np.vstack([phase, -phase])
     assert np.max(abs(table[:, :3])) < .5 and np.isfinite(table).all() and mass > 0.
     return np.column_stack([table, np.full(len(table), mass/len(table))])
