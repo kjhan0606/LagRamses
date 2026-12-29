@@ -1,0 +1,1 @@
+Read static DDO 154 gravity planes only. No simulation, snapshots or backups. Single-companion experiment
