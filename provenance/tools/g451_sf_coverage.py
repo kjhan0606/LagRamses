@@ -3,7 +3,6 @@
 This is an Eulerian check at saved times. It cannot recover gas that would
 have cooled or collapsed at a finer spatial resolution outside the zoom.
 """
-import hashlib
 import json
 from pathlib import Path
 
@@ -47,7 +46,7 @@ def test():
 
 def inspect(path, m, ref, expected_mean, lookup):
     run = path.parents[1]
-    assert hashlib.sha256((run/"ramses_final3d").read_bytes()).hexdigest() == birth.BINARY[m]
+    birth.check_binary(run,m)
     cfg = birth.fields(run/"effective.nml")
     values = [float(cfg[k].replace("d","e")) for k in (
         "n_star","del_star","m_star","f_w","gamma","t2_star","rar_birth_level","rar_birth_cut")]

@@ -21,7 +21,7 @@ def prepare(model, parent, partner, restart=1, target_epoch=None):
         if not 1 <= restart < len(Q_STEPS)-1:
             raise ValueError("Unexpected restart output number")
         q_end = Q_STEPS[restart+1]
-    elif restart not in (4, 5) or not info["aexp"] < target_epoch < 1:
+    elif restart not in (4, 5, 6) or not info["aexp"] < target_epoch < 1:
         raise ValueError("Invalid fixed-epoch continuation")
     snapshot = parent / f'output_{restart:05}/data_{restart:05}.h5'
     assert snapshot.stat().st_size == info['checkpoint_bytes']
@@ -29,9 +29,14 @@ def prepare(model, parent, partner, restart=1, target_epoch=None):
     target = 1.1 if target_epoch is None else target_epoch
     periodic = 10**9
     changes = {'nrestart': (str(restart-1), str(restart))}
-    if restart == 5:
-        # The two models reach the common z=39 checkpoint at independent step numbers.
-        np.testing.assert_allclose(info['aexp'], 1/40, rtol=1e-11, atol=0)
+    if restart in (5, 6):
+        # Both models start at z=39. Only QUMOND may stop once more at z=34.
+        start = 1/40 if restart == 5 else 1/35
+        if (restart == 6 and model != 'q') or (
+            target_epoch != 1/30 and not (model == 'q' and restart == 5 and target_epoch == 1/35)
+        ):
+            raise ValueError("Unsupported intermediate output")
+        np.testing.assert_allclose(info['aexp'], start, rtol=1e-11, atol=0)
         if model == 'l':
             q = json.loads(partner.read_text())
             assert q['model'] == 'q' and q['step'] > Q_STEPS[4]
@@ -39,12 +44,16 @@ def prepare(model, parent, partner, restart=1, target_epoch=None):
         last = json.loads((parent/'policy.json').read_text())
         previous_start = last['start_step']
         assert previous_start < step <= previous_start + 512
-        if model == 'q':
+        if restart == 6:
+            assert previous_start > Q_STEPS[4]
+            np.testing.assert_allclose(last["start_aexp"], 1/40, rtol=1.e-11, atol=0)
+            assert last["expected_new_dumps"] == 1 and last["expected_backups"] == 0
+            assert last["periodic_steps"] == 10**9
+        elif model == 'q':
             assert previous_start == Q_STEPS[4]
-        assert last['noutput'] == 1 and last['scheduled_aout'] == 1/40
-        assert target_epoch == 1/30
+        assert last['noutput'] == 1 and last['scheduled_aout'] == start
         changes['nstepmax'] = str(previous_start+512), str(step+512)
-        changes['aout'] = format(1/40,'.17g'), format(target,'.17g')
+        changes['aout'] = format(start,'.17g'), format(target,'.17g')
     elif model == 'q':
         assert step == Q_STEPS[restart]
         if target_epoch is None:
@@ -79,6 +88,8 @@ def prepare(model, parent, partner, restart=1, target_epoch=None):
         assert n == 1
     else:
         assert re.findall(r'(?im)^\s*informat\s*=(.*)$',text)==['"hdf5"']
+    for key in ('aout', 'tout', 'noutput', 'foutput', 'fbackup'):
+        assert len(re.findall(rf'(?im)^\s*{key}\s*=', text)) == 1, key
     settings = {line.strip() for line in text.splitlines()}
     assert {'noutput=1','tout=1.0d100','fbackup=1000000000','levelmax=20','rar_birth_level=20',
             'hydro=.true.','metal=.true.','cooling=.true.','agn=.true.',
@@ -161,6 +172,10 @@ if __name__=='__main__':
         result = prepare(model, parent, Path(extra[0]) if extra else None, 4, 1/40)
     elif mode=='z29':
         result = prepare(model, parent, Path(extra[0]) if extra else None, 5, 1/30)
+    elif mode in ('z34', 'z29_after_z34'):
+        if model != 'q' or extra:
+            raise ValueError('Only the QUMOND branch can use the intermediate checkpoint')
+        result = prepare(model, parent, None, 5, 1/35) if mode=='z34' else prepare(model, parent, None, 6, 1/30)
     elif mode=='compare':
         # Initial epochs use policy.txt, later ones policy.json. Read the executed deck.
         deck = (parent / 'effective.nml').read_text()

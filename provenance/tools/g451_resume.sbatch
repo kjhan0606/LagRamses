@@ -19,7 +19,19 @@ case ${1:?zoom region or model} in
 esac
 phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
-if [[ ${1:-} == --from-z39 ]]; then
+if [[ ${1:-} == --to-z34 || ${1:-} == --from-z34 ]]; then
+    [[ $target == g451 && $# == 3 && $3 == q && $2 =~ ^[0-9]+$ ]] || exit 2
+    parent_id=$2
+    if [[ $1 == --to-z34 ]]; then
+        [[ $parent_id == 1804893 ]] || exit 2
+        phase=z34; previous=z39; marker=Z39; end_marker=Z34; prepare=z34
+        readout=00005; writeout=00006; fixed_epoch=0.028571428571428571
+    else
+        phase=z29; previous=z34; marker=Z34; end_marker=Z29; prepare=z29_after_z34
+        readout=00006; writeout=00007; fixed_epoch=0.033333333333333333
+    fi
+    shift 2
+elif [[ ${1:-} == --from-z39 ]]; then
     phase=z29; previous=z39; marker=Z39; end_marker=Z29; prepare=z29
     readout=00005; writeout=00006; fixed_epoch=0.033333333333333333
     parent_id=${2:?redshift 39 job}
@@ -47,7 +59,7 @@ fi
 model=${1:?gravity model}
 remap=false
 if [[ ${2:-} == --remap ]]; then
-    [[ $target == g451 && $phase == z29 && $model == q && $# == 2 ]] || exit 2
+    [[ $target == g451 && $phase == z29 && $previous == z39 && $model == q && $# == 2 ]] || exit 2
     remap=true
 fi
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
@@ -132,6 +144,9 @@ if [[ $remap == true ]]; then
     cat guess.json
 else
     cp "$prior/ramses_final3d" .
+fi
+if [[ $phase == z34 || $previous == z34 ]]; then
+    echo "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9  ramses_final3d" | sha256sum --strict --status -c -
 fi
 sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py "${resource_files[@]}" zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
 source zoom_hydro_runtime.sh

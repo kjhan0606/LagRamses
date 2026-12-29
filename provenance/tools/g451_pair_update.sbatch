@@ -15,7 +15,8 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?source revision}
-stage=${2:?extend for replay, step621, step621_q or z39}
+stage=${2:?extend for replay, step621, step621_q, z39 or z29}
+mid=
 models=(l q)
 paths=()
 verified=G451_PAIR_VERIFIED
@@ -30,6 +31,12 @@ case "$stage" in
     extend) marker=EXTENDED; l=1804770; q=1804769; num=00003 ;;
     step621) marker=STEP621; l=1804836; q=1804835; num=00004 ;;
     z39) marker=Z39; l=1804895; q=1804893; num=00005 ;;
+    z29)
+        # z29 Z39_PAIR_JOB Z39_PAIR_REV LCDM_JOB QUMOND_JOB [QUMOND_Z34_JOB]
+        [[ $# == 6 || $# == 7 ]] || exit 2
+        marker=Z29; l=$5; q=$6; num=00006; mid=${7:-}
+        [[ $l =~ ^[0-9]+$ && $q =~ ^[0-9]+$ && $l != "$q" ]] || exit 2
+        if [[ $# == 7 ]]; then [[ $mid =~ ^[0-9]+$ && $mid != "$q" && $mid != "$l" ]] || exit 2; fi ;;
     *) exit 2 ;;
 esac
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -40,7 +47,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 for f in g451_pair_update g451_region_history g451_centre_rings g451_gas_report \
     g451_expansion g451_sf_coverage g451_box_expansion \
-    g451_birth_conditions g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
+    g451_birth_conditions g451_remap_restart g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast \
     zoom_inner_spin zoom_tag_spin zoom_paired_ages ramses_snapshot_units \
     lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density; do
@@ -75,7 +82,9 @@ done
 stage_live_pair(){
     local src=$base/analysis/$1 pin=$2 m parent child checkpoint line
     [[ $pin =~ ^[0-9a-f]{40}$ ]]
-    grep -Fxq 'G451_PAIR_VERIFIED step621' "$src/COMPLETE"
+    local previous=step621 number=00004 pl=1804836 pq=1804835
+    if [[ $stage == z29 ]]; then previous=z39; number=00005; pl=1804895; pq=1804893; fi
+    grep -Fxq "G451_PAIR_VERIFIED $previous" "$src/COMPLETE"
     (cd "$src"
      for file in job.sbatch revision.txt snapshots.txt sources.sha256 sample.csv.gz; do
          grep -Fxq "$(sha256sum "$file")" artifacts.sha256
@@ -83,13 +92,25 @@ stage_live_pair(){
      sha256sum --strict --status -c artifacts.sha256)
     grep -Fxq "$pin" "$src/revision.txt"
     cmp "$src/job.sbatch" <(git -C "$repo" show "$pin:provenance/tools/g451_pair_update.sbatch")
-    local lp=$base/runs/g451_step621_l_1804836 qp=$base/runs/g451_step621_q_1804835
-    grep -Fxq "step621 $lp/output_00004/data_00004.h5 $qp/output_00004/data_00004.h5" "$src/snapshots.txt"
+    local lp=$base/runs/g451_${previous}_l_$pl qp=$base/runs/g451_${previous}_q_$pq
+    grep -Fxq "$previous $lp/output_$number/data_$number.h5 $qp/output_$number/data_$number.h5" "$src/snapshots.txt"
     for m in l q; do
         parent=$lp
         if [[ $m == q ]]; then parent=$qp; fi
-        child=$base/runs/g451_z39_${m}_${!m}
+        child=$base/runs/g451_${stage}_${m}_${!m}
         (cd "$child"; grep -Fxq "$(sha256sum inputs.sha256)" artifacts.sha256)
+        if [[ $m == q && -n $mid ]]; then
+            local bridge=$base/runs/g451_z34_q_$mid
+            (cd "$bridge"
+             grep -Fxq 'G451_Z34_VERIFIED q' COMPLETE
+             grep -Fxq "$(sha256sum inputs.sha256)" artifacts.sha256
+             sha256sum --strict --status -c artifacts.sha256)
+            for checkpoint in checkpoint.sha256 artifacts.sha256; do
+                grep -Fxq "$(sha256sum "$bridge/$checkpoint")" "$child/inputs.sha256"
+            done
+            sha256sum "$bridge"/{COMPLETE,artifacts.sha256,inputs.sha256,checkpoint.sha256,summary.json} >>sources.sha256
+            child=$bridge
+        fi
         for checkpoint in checkpoint.sha256 artifacts.sha256; do
             line=$(sha256sum "$parent/$checkpoint")
             grep -Fxq "$line" "$src/sources.sha256"
@@ -100,10 +121,10 @@ stage_live_pair(){
     cp "$src/sample.csv.gz" preceding.csv.gz
     sha256sum "$src"/{COMPLETE,artifacts.sha256,revision.txt,snapshots.txt,sources.sha256} >>sources.sha256
 }
-if [[ $stage == z39 ]]; then
+if [[ $stage == z39 || $stage == z29 ]]; then
     [[ $3 =~ ^[0-9]+$ ]]
     prev=g451_pair_update_$3
-    if [[ $# == 4 ]]; then
+    if [[ $# == 4 || $stage == z29 ]]; then
         stage_live_pair "$prev" "$4"
     else
         [[ $# == 3 ]]
@@ -133,6 +154,7 @@ fi
 for m in "${models[@]}"; do
     dir=$base/runs/g451_${stage}_${m}_${!m}
     grep -Fxq "G451_${marker}_VERIFIED $m" "$dir/COMPLETE"
+    if [[ $m == q && -n $mid ]]; then num=00007; fi
     path=$dir/output_$num/data_$num.h5
     test -f "$path" && test ! -L "$path" || exit 1
     (cd "$dir"

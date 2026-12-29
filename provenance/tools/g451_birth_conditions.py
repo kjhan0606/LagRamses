@@ -54,11 +54,29 @@ def test():
                                       [False, level == 20, False, False, False])
 
 
+def check_binary(run, model):
+    """The optional z29 guess must reproduce the archived solver audit."""
+    sha = hashlib.sha256((run/"ramses_final3d").read_bytes()).hexdigest()
+    if sha == BINARY[model]:
+        return
+    if model != "q" or not run.name.startswith("g451_z29_q_"):
+        raise ValueError("Unexpected production binary")
+    from g451_remap_restart import TRIAL, SWITCHES, RUNTIME, digest, audit
+    if sha != TRIAL or digest(run/"zoom_hydro_runtime.sh") != RUNTIME:
+        raise ValueError("Unrecognised QUMOND remap build")
+    choice = json.loads((run/"guess.json").read_text())
+    if (choice["sha256"] != sha or choice["switches"] != list(SWITCHES)
+            or choice["benchmark"] != 1860437 or Path(choice["parent"]).name != "g451_z39_q_1804893"
+            or choice["counts"] != dict.fromkeys(("particles","active_stars","cumulative_births","sinks"),0)):
+        raise ValueError("Unverified QUMOND initial guesses")
+    measured = audit((run/"rank_0.log").read_text(), choice)
+    if measured != json.loads((run/"guess_result.json").read_text()):
+        raise ValueError("QUMOND iteration counts or residuals differ from audit")
+
+
 def measure(snapshot, model, history):
     run = snapshot.parents[1]
-    sha = hashlib.sha256((run/"ramses_final3d").read_bytes()).hexdigest()
-    if sha != BINARY[model]:
-        raise ValueError("Unexpected production binary")
+    check_binary(run,model)
     cfg = fields(run/"effective.nml")
     config = {key: float(cfg[key].replace("d", "e")) for key in (
         "n_star", "del_star", "m_star", "f_w", "t2_star", "eps_star", "gamma",
