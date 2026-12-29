@@ -1,0 +1,18 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_fixed_1891706/effective.nml",
+  "model": "newton_baryons",
+  "start_z": 99,
+  "noutput": 1,
+  "aout": 1.1,
+  "tout": 1e+100,
+  "foutput": 160,
+  "fbackup": 1000000000,
+  "nstepmax": 161,
+  "output_step": 160,
+  "target_a": 0.011699877790578905,
+  "target_z": 84.47097823579236,
+  "estimated_dump_bytes": 10839950448,
+  "expected_dumps": 1,
+  "expected_backups": 0,
+  "free_bytes": 38772917927936
+}
