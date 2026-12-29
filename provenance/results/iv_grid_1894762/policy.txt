@@ -1,0 +1,1 @@
+Read-only gas analysis. No snapshots or backups. Annuli 156.25 pc wide.

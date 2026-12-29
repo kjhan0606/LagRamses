@@ -1,0 +1,33 @@
+{
+  "rho": {
+    "relative_L1": 2.2714496479002846e-08,
+    "relative_L2": 2.8307346416778708e-08,
+    "normalized_peak": 5.8382531124661465e-08,
+    "coarse_mean": 0.002702331463251509,
+    "fine_mean": 0.002702331465469871
+  },
+  "momentum_x": {
+    "relative_L1": 3.142636064841172e-08,
+    "relative_L2": 3.939277543929618e-08,
+    "normalized_peak": 1.0847858542012304e-07,
+    "coarse_mean": 0.0,
+    "fine_mean": 0.0
+  },
+  "momentum_y": {
+    "relative_L1": 3.1426360648411724e-08,
+    "relative_L2": 3.939277543929618e-08,
+    "normalized_peak": 1.0847858542012304e-07,
+    "coarse_mean": 0.0,
+    "fine_mean": 0.0
+  },
+  "momentum_z": {
+    "exact_zero": true
+  },
+  "energy": {
+    "relative_L1": 3.881474906731861e-08,
+    "relative_L2": 4.600861712055811e-08,
+    "normalized_peak": 1.2796526973899907e-07,
+    "coarse_mean": 8.694116225877844e-05,
+    "fine_mean": 8.694116226706845e-05
+  }
+}
