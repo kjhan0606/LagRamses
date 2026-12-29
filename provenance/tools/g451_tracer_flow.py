@@ -82,6 +82,12 @@ def evolved(path,model):
         np.testing.assert_allclose([om,width],[.315 if model=="l" else .0493017,25],rtol=1e-6)
         units = physical_units(path,a,width,h0,om)
         scale = units.box_kpc*M_PER_KPC/units.time_seconds/1000
+        # Use the declared comoving length for every epoch, including the IC.
+        # Both recorded length and time use 3.08e24 cm per Mpc. Their ratio
+        # gives the same peculiar velocity as the nominal box convention.
+        length = width*1000*a/(h0/100)
+        cm_per_mpc = units.box_kpc/length*M_PER_KPC*1.e5
+        np.testing.assert_allclose([cm_per_mpc,scale],[3.08e24,100*width/a],rtol=1.e-12,atol=0)
         hubble = h0*np.sqrt(om/a**3+meta["omega_k"]/a**2+meta["omega_l"])/1000
         for level in range(8,21):
             key = f"level_{level}"
@@ -96,14 +102,14 @@ def evolved(path,model):
                     continue
                 xyz = np.column_stack([mesh[f"xg_{n}"][i:i+32768] for n in (1,2,3)])
                 pos = 2*grid_parent_coordinates(xyz,level)[idx//8]+CHILD_BITS[idx%8]
-                r = ((pos+.5)/2**level-.5)*units.box_kpc
+                r = ((pos+.5)/2**level-.5)*length
                 rho = gas["uold_1"][sl][idx]
                 assert (rho>0).all()
                 v = np.column_stack([gas[f"uold_{n}"][sl][idx] for n in (2,3,4)])*scale/rho[:,None]
                 w = tag[idx]/8.**level
-                add(mom[0],r,v,w,units.box_kpc/2**level)
+                add(mom[0],r,v,w,length/2**level)
                 core = tag[idx]>=.99*rho
-                add(mom[1],r[core],v[core],w[core],units.box_kpc/2**level)
+                add(mom[1],r[core],v[core],w[core],length/2**level)
     return a,hubble,mom
 
 
