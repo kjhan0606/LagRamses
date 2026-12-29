@@ -1,4 +1,4 @@
-"""One direct G451 restart pair after the original z=39 outputs, with no polling."""
+"""G451 continuation after both z=39 outputs, optionally with a single QUMOND stop."""
 from pathlib import Path
 import hashlib
 import json
@@ -12,6 +12,7 @@ import sys
 from g451_remap_restart import REFERENCE, RUNTIME, TRIAL, digest
 from g451_resources import L_BINARY, eligible, verify_parent, read_accounting
 from zoom_resume import prepare
+from g451_window import split_times
 
 BASE = Path("/gpfs/kjhan/RAR_QUMOND")
 PARENTS = dict(l=1804895,q=1804893)
@@ -30,7 +31,7 @@ def require(ok, why):
         raise ValueError(why)
 
 
-def assess(m, state, last, original, policy, candidate, costs, resources):
+def assess(m, state, last, original, policy, candidate, costs, resources, split=False):
     """Only allow changes to the restart number, step cap and output epoch."""
     require(state["model"]==m and math.isclose(state["aexp"],1/40,rel_tol=1.e-11)
             and state==resources["latest"], "wrong or inconsistent z39 state")
@@ -58,7 +59,10 @@ def assess(m, state, last, original, policy, candidate, costs, resources):
             and segment["bytes"]==state["checkpoint_bytes"], "forecast uses another parent")
     a = costs["forecasts"]["z29"]
     b = resources["forecasts"]["z39_to_z29"]
-    for forecast in (a,b):
+    if split:
+        require(m=="q","Only QUMOND may take the intermediate step")
+        a,b=split_times(a,resources["forecasts"])
+    for forecast in (() if split else (a,b)):
         require(forecast["target_a"]==1/30 and forecast["below_limits"]
                 and 0<forecast["longest_hours"]<=forecast["stress_hours"]<46
                 and set(forecast["windows"])=={"4","12"}
@@ -83,7 +87,7 @@ def storage(plans, free, estimated):
     return dict(dump_pair_bytes=size,free_bytes=free)
 
 
-def inspect():
+def inspect(split=False):
     analysis = BASE/"analysis"
     budget = analysis/"g451_budget_1890337"
     memory = analysis/"g451_resources_1891436"
@@ -114,20 +118,56 @@ def inspect():
         require((budget/m/"effective.nml").read_bytes()==(out/"effective.nml").read_bytes(),
                 "candidate decks disagree")
         plans[m] = assess(m,state,read(path/"policy.json"),(path/"effective.nml").read_text(),
-                          policy,(out/"effective.nml").read_text(),forecast["models"][m],resources[m])
+                          policy,(out/"effective.nml").read_text(),forecast["models"][m],resources[m],split and m=="q")
         plans[m]["verified_namelist"]=str(out/"effective.nml")
         if m=="l" and plans[m]["GiB_per_rank"]==16:
             verify_parent(path,read_accounting(memory/"rss.psv"))
-    return dict(models=plans, **storage(plans,shutil.disk_usage(BASE/"runs").free,forecast["dump_pair_bytes"]))
+    result = storage(plans,shutil.disk_usage(BASE/"runs").free,forecast["dump_pair_bytes"])
+    if split:
+        # The normal pair budget includes the final QUMOND dump.
+        overall = result["dump_pair_bytes"]+plans["q"]["dump_bytes"]
+        require(result["free_bytes"]>2*overall+8*GIB, "insufficient space for the extra dump")
+        result["planned_bytes_including_midpoint"]=overall
+        out=Path.cwd()/"mid"
+        out.mkdir()
+        try:
+            os.chdir(out)
+            policy=prepare("q",paths["q"],None,5,1/35)
+        finally:
+            os.chdir(out.parent)
+        (out/"policy.json").write_text(json.dumps(policy,indent=2)+"\n")
+        mid=(out/"effective.nml").read_text()
+        target=(Path.cwd()/"q/effective.nml").read_text()
+        require(mid==target.replace(f"aout={1/30:.17g}\n",f"aout={1/35:.17g}\n")
+                and mid!=target and policy["scheduled_aout"]==1/35, "wrong intermediate deck")
+        q=plans["q"]
+        first,second=split_times(forecast["models"]["q"]["forecasts"]["z29"],resources["q"]["forecasts"])
+        plans["mid"]=dict(q, verified_namelist=str(out/"effective.nml"),z=34,aout=1/35,
+                          effective_sha256=hashlib.sha256(mid.encode()).hexdigest(),
+                          hours=first["longest_hours"],stress_hours=first["stress_hours"])
+        # The final deck can only be generated from the measured z34 step.
+        q.pop("verified_namelist")
+        q.pop("effective_sha256")
+        q.update(parent="mid",output="00007",hours=second["longest_hours"],
+                 stress_hours=second["stress_hours"],recheck_at_z34=True)
+    return dict(models=plans, **result)
 
 
 def command(m,plan,revision,owner,ids):
     opts=["sbatch","--parsable","--kill-on-invalid-dep=yes","--partition=normal"]
+    split="mid" in plan["models"]
     if m=="kin":
         return opts+["--dependency=afterok:"+":".join([owner,ids["q"],ids["l"]]),
                      "--job-name=rar-g451-z29-kin",str(TOOLS/"g451_pair_update.sbatch"),
-                     revision,"z29","1890199",PAIR_REV,ids["l"],ids["q"]]
+                     revision,"z29","1890199",PAIR_REV,ids["l"],ids["q"]]+([ids["mid"]] if split else [])
     row=plan["models"][m]
+    if split and m in ("mid","q"):
+        first = m=="mid"
+        parents = owner if first else owner+":"+ids["mid"]
+        return opts+[f"--dependency=afterok:{parents}","--job-name=rar-g451-z34-q" if first else "--job-name=rar-g451-z29-q",
+                     "--ntasks=16","--mem-per-cpu=20G","--time=46:00:00",str(TOOLS/"g451_resume.sbatch"),
+                     revision,"g451","--to-z34" if first else "--from-z34",
+                     str(PARENTS["q"]) if first else ids["mid"],"q"]
     return opts+[f"--dependency=afterok:{owner}",f"--job-name=rar-g451-z29-{m}",
                  f"--ntasks={row['ranks']}",f"--mem-per-cpu={row['GiB_per_rank']}G",
                  "--time=46:00:00",str(TOOLS/"g451_resume.sbatch"),revision,
@@ -148,24 +188,26 @@ def dispatch(plan, revision, owner, claim, submit):
     claim.mkdir()
     (claim/"owner").write_text(owner+"\n")
     ids={}
-    for m in ("q","l","kin"):
+    order=("mid","q","l","kin") if "mid" in plan["models"] else ("q","l","kin")
+    for m in order:
         args=command(m,plan,revision,owner,ids)
         job=submit(args).strip()
         require(job.isdigit() and job not in ids.values() and job!=owner,"ambiguous child ID")
         ids[m]=job
         item=dict(id=job,argv=args)
         if m!="kin":
-            item["namelist"]=str(BASE/"runs"/f"g451_z29_{m}_{job}"/"effective.nml")
+            item["namelist"]=str(BASE/"runs"/(f"g451_z34_q_{job}" if m=="mid" else f"g451_z29_{m}_{job}")/"effective.nml")
         with (claim/"children.jsonl").open("a") as handle:
             handle.write(json.dumps(item)+"\n")
         print(json.dumps(item),flush=True)
     return ids
 
 
-def main(revision):
+def main(revision,mode):
     owner=os.environ["SLURM_JOB_ID"]
     require(owner.isdigit() and re.fullmatch("[a-f0-9]{40}",revision),"invalid submission identity")
-    plan=inspect()
+    require(mode in ("direct","split"),"unknown mode")
+    plan=inspect(split=mode=="split")
     text=json.dumps(plan,indent=2,allow_nan=False)
     Path("plan.json").write_text(text+"\n")
     print(text,flush=True)
@@ -186,4 +228,4 @@ def main(revision):
 
 
 if __name__=="__main__":
-    main(sys.argv[1])
+    main(sys.argv[1],sys.argv[2])

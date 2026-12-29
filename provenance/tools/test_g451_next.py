@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import g451_next as app
+import g451_window as window
 
 
 class Release(unittest.TestCase):
@@ -94,6 +95,101 @@ class Release(unittest.TestCase):
             app.dispatch(plan,"f"*40,"99",lock,record)
         self.assertEqual(len(calls),3)
         print(json.dumps(calls),flush=True)
+
+    def cost_multiplier(self,factor):
+        path=self.memory/"resources.json"
+        data=app.read(path)
+        for key,row in data["q"]["forecasts"].items():
+            row["previous_max_ratio"]*=factor
+            row["stress_hours"]=row["longest_hours"]*row["previous_max_ratio"]
+            row["below_limits"]=row["stress_hours"]<46
+        path.write_text(json.dumps(data))
+        budget=app.read(self.cost)
+        budget["models"]["q"]["forecasts"]["z29"]=data["q"]["forecasts"]["z39_to_z29"]
+        self.cost.write_text(json.dumps(budget))
+
+    def test_split_route(self):
+        self.cost_multiplier(1.1)
+        plan=app.inspect(split=True)
+        self.assertEqual(plan["planned_bytes_including_midpoint"],21)
+        self.assertEqual(plan["models"]["mid"]["aout"],1/35)
+        self.assertEqual(plan["models"]["q"]["output"],"00007")
+        self.assertIn("nrestart=5",Path("mid/effective.nml").read_text())
+        self.assertIn(f"aout={1/35:.17g}\n",Path("mid/effective.nml").read_text())
+        calls=[]
+        def record(args):
+            calls.append(args)
+            return str(100+len(calls))
+        ids=app.dispatch(plan,"f"*40,"99",self.root/"split",record)
+        self.assertEqual(ids,dict(mid="101",q="102",l="103",kin="104"))
+        self.assertEqual(calls[0][-4:],["g451","--to-z34","1804893","q"])
+        self.assertEqual(calls[1][-4:],["g451","--from-z34","101","q"])
+        self.assertIn("--dependency=afterok:99:101",calls[1])
+        self.assertEqual(calls[2][-5:],["g451","--from-z39","1804895","l","1804893"])
+        self.assertIn("--dependency=afterok:99:102:103",calls[3])
+        self.assertEqual(calls[3][-6:],["z29","1890199",app.PAIR_REV,"103","102","101"])
+        self.assertTrue(all("--remap" not in cmd for cmd in calls))
+        self.assertTrue(all("--time=46:00:00" in cmd for cmd in calls[:3]))
+        manifest=[json.loads(s) for s in (self.root/"split/children.jsonl").read_text().splitlines()]
+        self.assertTrue(manifest[0]["namelist"].endswith("g451_z34_q_101/effective.nml"))
+        self.assertTrue(manifest[1]["namelist"].endswith("g451_z29_q_102/effective.nml"))
+        print(json.dumps(calls),flush=True)
+
+    def test_skip_when_direct_fits(self):
+        with self.assertRaisesRegex(ValueError,"Split only"):
+            app.inspect(split=True)
+
+    def test_overrun_at_midpoint(self):
+        self.cost_multiplier(2.5)
+        with self.assertRaisesRegex(ValueError,"Split only"):
+            app.inspect(split=True)
+
+    def test_inconsistent_windows(self):
+        self.cost_multiplier(1.1)
+        r=self.memory/"resources.json"
+        data=app.read(r)
+        data["q"]["forecasts"]["z34_to_z29"]["windows"]["12"]["steps"]=513
+        r.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError,"time decision"):
+            app.inspect(split=True)
+
+    def test_split_storage(self):
+        self.cost_multiplier(1.1)
+        # The same free space fits the direct pair but cannot fit the third dump.
+        with patch.object(app.shutil,"disk_usage",return_value=type("Space",(),{"free":8*app.GIB+40})):
+            with self.assertRaisesRegex(ValueError,"extra dump"):
+                app.inspect(split=True)
+
+    def test_failure_reason(self):
+        diagnostic="traceback\nValueError: check the measured rates and consider the intermediate epoch\n"
+        failed="1892584|FAILED|1:0"
+        self.assertEqual(window.check_direct(failed,diagnostic),"split")
+        self.assertEqual(window.check_direct("1892584|COMPLETED|0:0",""),"skip")
+        for record,log in [(failed,"unrelated"),("1892584|CANCELLED|1:0",diagnostic),
+                           (failed,diagnostic+"another failure"),("1892584|TIMEOUT|0:0",diagnostic)]:
+            with self.assertRaises(ValueError):
+                window.check_direct(record,log)
+
+    def test_reforecast(self):
+        state=app.read(self.start/"history.json")["q"]["latest"]
+        state.update(aexp=1/35)
+        window.check_gas(state)
+        for key in ("particles","active_stars","cumulative_births","sinks"):
+            with self.assertRaises(ValueError):
+                window.check_gas(dict(state,**{key:1}))
+        head=dict(omega_m=.0493017,omega_k=0,omega_l=.9506983)
+        rate={n:dict(step_s=350.,advance=.01) for n in (4,12)}
+        def segment(step,start,end):
+            return (dict(start_step=step,end_step=step+100,start_a=start,a=end,
+                         first_s=400.,after_endpoint_s=30.,elapsed_s=35080.),rate,head)
+        past=[segment(0,1/50,1/40),segment(100,1/40,1/35)]
+        self.assertTrue(window.reforecast(past)["below_limits"])
+        past[-1][0]["elapsed_s"]=165599.
+        with self.assertRaisesRegex(ValueError,"Updated z34"):
+            window.reforecast(past)
+        past[-1][0]["start_step"]+=1
+        with self.assertRaisesRegex(ValueError,"Discontinuous"):
+            window.reforecast(past)
 
     def test_failed_second_submit(self):
         lock=self.root/"claimed"

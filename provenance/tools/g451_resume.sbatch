@@ -111,6 +111,25 @@ else
 fi
 py(){ env -u PYTHONPATH -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
 resource_files=()
+if [[ $previous == z34 ]]; then
+    # A successful intermediate dump does not guarantee enough time
+    # for the remaining interval. Use its measured cost before MPI.
+    for script in g451_window.py g451_resources.py g451_budget.py zoom_checkpoint_outlook.py; do
+        show "$script" >"$script"
+    done
+    for name in resume_q_1802555 extend_q_1804769 step621_q_1804835 z39_q_1804893; do
+        dir=$base/runs/g451_$name
+        (cd "$dir"; sha256sum --strict --status -c artifacts.sha256
+         grep -Fxq "$(sha256sum rank_0.log)" logs.sha256
+         grep -E '  output_[0-9]+/info_[0-9]+[.]txt$' checkpoint.sha256 |sha256sum --strict --status -c -)
+        sha256sum "$dir"/{artifacts.sha256,logs.sha256,checkpoint.sha256} >>history.sha256
+    done
+    sacct -P --units=K -j "1801899,1802555,1804769,1804835,1804893,$parent_id" \
+        -o JobID,State,ExitCode,ElapsedRaw,AllocCPUS,NTasks,MaxRSS,MaxRSSTask,ReqMem >rss.psv
+    py g451_window.py "$prior" >resources.json
+    cat resources.json
+    resource_files=(rss.psv history.sha256)
+fi
 if [[ $check_rss == true ]]; then
     show g451_resources.py >g451_resources.py
     sacct -P --units=K -j 1801900,1802556,1804770,1804836,1804895 \

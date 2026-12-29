@@ -17,7 +17,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 mode=$2
-[[ $rev =~ ^[0-9a-f]{40}$ && ( $mode == test || $mode == direct ) ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && ( $mode == test || $mode == direct || $mode == split ) ]]
 show(){ git -C "$repo" show "$rev:$1"; }
 cmp "$0" <(show provenance/tools/g451_next.sbatch)
 out=$base/analysis/g451_next_$SLURM_JOB_ID
@@ -26,7 +26,7 @@ trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 mkdir -p tools results/g451_z39_1804886
-for f in g451_next.py test_g451_next.py g451_resources.py g451_remap_restart.py zoom_resume.py \
+for f in g451_next.py test_g451_next.py g451_resources.py g451_window.py g451_budget.py zoom_checkpoint_outlook.py g451_remap_restart.py zoom_resume.py \
          g451_resume.sbatch g451_pair_update.sbatch zoom_hydro_runtime.sh; do
     show "provenance/tools/$f" >"tools/$f"
 done
@@ -63,6 +63,32 @@ verify(){
     sha256sum "$path"/{COMPLETE,revision.txt,artifacts.sha256} >>parents.sha256
 }
 verify "$base/analysis/g451_next_$3" G451_NEXT_TEST_VERIFIED "$rev" inputs.sha256
+extra=()
+if [[ $mode == split ]]; then
+    # Do not retry failures in the parent simulations, physics, storage,
+    # script verification or sbatch itself. A normal submission is a no-op.
+    pin=f19744198dd88a4d34da43ad6fed202bb8963c97
+    direct=$base/analysis/g451_next_1892584
+    grep -Fxq "$pin" "$direct/revision.txt"
+    cmp "$direct/job.sbatch" <(git -C "$repo" show "$pin:provenance/tools/g451_next.sbatch")
+    sacct -XnP -j 1892584 -o JobID,State,ExitCode >outcome.psv
+    action=$(PYTHONPATH="$out/tools" "$python" -sB -c '
+from pathlib import Path
+import sys
+from g451_window import check_direct
+print(check_direct(Path("outcome.psv").read_text(),Path(sys.argv[1]).read_text()))' "$base/logs/g451_next_1892584.err")
+    if [[ $action == skip ]]; then
+        verify "$direct" G451_NEXT_SUBMITTED "$pin" inputs.sha256
+        sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 tests.log outcome.psv >artifacts.sha256
+        echo G451_DIRECT_ALREADY_SUBMITTED >COMPLETE
+        exit 0
+    fi
+    [[ $action == split && -s $direct/FAILED && ! -e $direct/COMPLETE && ! -e $direct/plan.json ]]
+    [[ ! -e $base/analysis/g451_direct_1804893_1804895 ]]
+    (cd "$direct"; sha256sum --strict --status -c inputs.sha256 parents.sha256)
+    sha256sum "$direct"/{inputs.sha256,parents.sha256,FAILED} "$base/logs/g451_next_1892584.err" >>parents.sha256
+    extra=(outcome.psv mid/effective.nml mid/policy.json)
+fi
 verify "$base/analysis/g451_budget_1890337" 'G451_BUDGET_VERIFIED z29' 21d70f87141af41f4c6a95174bc0bbc7f9aaea6b parents.sha256
 verify "$base/analysis/g451_resources_1891436" 'G451_RESOURCES_VERIFIED z39' f737f28f90e6cdda5fcc94e53a7efeffb4972677 parents.sha256
 verify "$base/analysis/zoom_mass_history_1804899" 'g451_z39 MASS_HISTORY_VERIFIED' 373f3af0b58b53e12c1d1f1798fe1d5dcd369a7c parents.sha256
@@ -75,8 +101,8 @@ for m in q l; do
 done
 verify "$base/builds/peak_delta_build_1804913" DELTA_BUILD_VERIFIED e4532378abb3bf406c91f917555967034d1e86bf inputs.sha256
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-"$python" -sB tools/g451_next.py "$rev" |tee submission.log
+"$python" -sB tools/g451_next.py "$rev" "$mode" |tee submission.log
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 tests.log submission.log plan.json \
-    children.jsonl {q,l}/{effective.nml,policy.json} >artifacts.sha256
+    children.jsonl {q,l}/{effective.nml,policy.json} "${extra[@]}" >artifacts.sha256
 echo G451_NEXT_SUBMITTED >COMPLETE
