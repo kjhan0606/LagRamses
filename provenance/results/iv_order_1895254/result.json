@@ -1,0 +1,230 @@
+{
+  "cycle": {
+    "gravity_standard": -0.08568006908961992,
+    "rotation_standard": 0.031913422538780864,
+    "gravity_plane": -0.0860086140205194,
+    "rotation_plane": 0.032180009321934364,
+    "gravity_layer": -0.08632594176479816,
+    "rotation_layer": 0.03672325851613145,
+    "time_myr": 20.0,
+    "integral_a0_myr": 0.46499999999999997
+  },
+  "slow": {
+    "gravity_standard": -0.0856086744119722,
+    "rotation_standard": 0.03187995411427616,
+    "gravity_plane": -0.08593592707125988,
+    "rotation_plane": 0.03214371337027089,
+    "gravity_layer": -0.08626776883968762,
+    "rotation_layer": 0.03670951439159016,
+    "time_myr": 20.0,
+    "integral_a0_myr": 0.46499999999999997
+  },
+  "max_sample_mismatch_a0": 1.0408340855860843e-17,
+  "outer3": {
+    "bar_layer": -1.043582586595913e-15,
+    "bar_plane": -1.0269217510833766e-15,
+    "bar_standard": -1.0158446409029573e-15,
+    "boundary_fraction": -3.58286878568524e-11,
+    "centroid_kpc": -0.00012285048217596425,
+    "gas_mass_code": 1.5157081829989163e-08,
+    "gbar": -1.0158446409029573e-15,
+    "gravity": -5.158937285225337e-15,
+    "gravity_layer": -0.00013616894067716712,
+    "gravity_plane": -0.00012790430893650875,
+    "gravity_standard": -0.00012679508236456324,
+    "mean_vr_kms": -0.003817713889781101,
+    "mean_vz_kms": -0.000802696631407492,
+    "pressure_code": -1.7198177925137087e-08,
+    "pressure_over_density_kms2": -0.10373090148154536,
+    "rms_vr_kms": -0.004050838816445523,
+    "rotation": -8.549275987449938e-15,
+    "rotation_layer": -0.00015663139949447422,
+    "rotation_plane": -0.00016981393912092005,
+    "rotation_standard": -0.00017118358935717948,
+    "sigma_phi_kms": -0.0009946276396861815,
+    "total_layer": -5.321450899369203e-15,
+    "total_plane": -5.214550017934703e-15,
+    "total_standard": -5.158937285225337e-15,
+    "vphi_kms": -0.015976455043895516
+  },
+  "D_dex": {
+    "gravity_standard": -7.139467764771812e-05,
+    "rotation_standard": 3.3468424504704e-05,
+    "gravity_plane": -7.268694925952057e-05,
+    "rotation_plane": 3.629595166347588e-05,
+    "gravity_layer": -5.817292511053895e-05,
+    "rotation_layer": 1.3744124541290037e-05
+  },
+  "resolution": {
+    "bar_layer": {
+      "outer3_change": -6.852810158369075e-19,
+      "max_change": 9.382039126632167e-18,
+      "relative_l2": 0.0033248669517306107
+    },
+    "bar_plane": {
+      "outer3_change": -1.0693541523875812e-18,
+      "max_change": 1.2670500946115767e-17,
+      "relative_l2": 0.0045670505439944515
+    },
+    "bar_standard": {
+      "outer3_change": -1.1867248614330224e-18,
+      "max_change": 1.2730173559211505e-17,
+      "relative_l2": 0.0046289815078927295
+    },
+    "boundary_fraction": {
+      "outer3_change": -2.6663275104429964e-13,
+      "max_change": 4.006086271814286e-13,
+      "relative_l2": 0.005771591887834694
+    },
+    "centroid_kpc": {
+      "outer3_change": 8.073207253082396e-07,
+      "max_change": 4.189900349629849e-06,
+      "relative_l2": 0.008540792974719838
+    },
+    "gas_mass_code": {
+      "outer3_change": -2.7180781567098425e-11,
+      "max_change": 6.824662837352606e-11,
+      "relative_l2": 0.0009103602697016402
+    },
+    "gbar": {
+      "outer3_change": -1.1867248614330224e-18,
+      "max_change": 1.2730173559211505e-17,
+      "relative_l2": 0.0046289815078927295
+    },
+    "gravity": {
+      "outer3_change": -6.034353359563576e-18,
+      "max_change": 5.312159757589046e-17,
+      "relative_l2": 0.003753588776707102
+    },
+    "gravity_layer": {
+      "outer3_change": -1.4082480443803705e-07,
+      "max_change": 5.36694462816012e-07,
+      "relative_l2": 0.0017430742772883553
+    },
+    "gravity_plane": {
+      "outer3_change": -1.4279475104202652e-07,
+      "max_change": 5.384843607680878e-07,
+      "relative_l2": 0.0019793658221540183
+    },
+    "gravity_standard": {
+      "outer3_change": -1.5498011061524744e-07,
+      "max_change": 5.011890130968144e-07,
+      "relative_l2": 0.002110400847856951
+    },
+    "mean_vr_kms": {
+      "outer3_change": -9.147966682387931e-06,
+      "max_change": 2.4772584744425785e-05,
+      "relative_l2": 0.002888468155170897
+    },
+    "mean_vz_kms": {
+      "outer3_change": -6.3109478860012835e-06,
+      "max_change": 3.482699749753765e-05,
+      "relative_l2": 0.023355174426937072
+    },
+    "pressure_code": {
+      "outer3_change": -3.3267863859759786e-11,
+      "max_change": 7.838317761375184e-11,
+      "relative_l2": 0.000795553229606026
+    },
+    "pressure_over_density_kms2": {
+      "outer3_change": -0.00016157130140944295,
+      "max_change": 0.00017774682191884494,
+      "relative_l2": 0.0009734069007393133
+    },
+    "rms_vr_kms": {
+      "outer3_change": -8.49867394503434e-06,
+      "max_change": 5.8803972895760115e-05,
+      "relative_l2": 0.004305244138471988
+    },
+    "rotation": {
+      "outer3_change": 3.212767838332386e-18,
+      "max_change": 1.1725476861043494e-17,
+      "relative_l2": 0.0008725753209838631
+    },
+    "rotation_layer": {
+      "outer3_change": 2.1305174849791295e-07,
+      "max_change": 1.2496274102435923e-06,
+      "relative_l2": 0.003568657894312648
+    },
+    "rotation_plane": {
+      "outer3_change": 2.577164810307897e-07,
+      "max_change": 1.549675164413955e-06,
+      "relative_l2": 0.003612055498195135
+    },
+    "rotation_standard": {
+      "outer3_change": 2.728561891152115e-07,
+      "max_change": 1.558305291582407e-06,
+      "relative_l2": 0.0036387626304237608
+    },
+    "sigma_phi_kms": {
+      "outer3_change": -1.8343368378877696e-06,
+      "max_change": 2.8086547312455856e-05,
+      "relative_l2": 0.011553503935698855
+    },
+    "total_layer": {
+      "outer3_change": -4.166289605575172e-18,
+      "max_change": 4.336723475637082e-17,
+      "relative_l2": 0.0029169444677186146
+    },
+    "total_plane": {
+      "outer3_change": -5.448128694418302e-18,
+      "max_change": 5.405517396838452e-17,
+      "relative_l2": 0.0037610269338430253
+    },
+    "total_standard": {
+      "outer3_change": -6.034353359563576e-18,
+      "max_change": 5.312159757589046e-17,
+      "relative_l2": 0.003753588776707102
+    },
+    "vphi_kms": {
+      "outer3_change": 5.081747505168248e-06,
+      "max_change": 1.5212958757615525e-05,
+      "relative_l2": 0.0007091792505987812
+    }
+  },
+  "outer_at_myr": {
+    "5": {
+      "time_myr": 5.0,
+      "cycle_a0": 0.0165,
+      "slow_a0": 0.016500000000000004,
+      "integrated_kms": 0.41554267880227463,
+      "vr_kms": 0.4149872187863412,
+      "vphi_kms": -0.006066571844897339,
+      "vz_kms": -0.03854154307751006
+    },
+    "10": {
+      "time_myr": 10.0,
+      "cycle_a0": 0.03,
+      "slow_a0": 0.03,
+      "integrated_kms": 0.0017876886199766054,
+      "vr_kms": -0.0011967398108668388,
+      "vphi_kms": -0.014757528249049301,
+      "vz_kms": -0.0012393258360064257
+    },
+    "15": {
+      "time_myr": 15.0,
+      "cycle_a0": 0.03,
+      "slow_a0": 0.03,
+      "integrated_kms": 0.0027418671931537784,
+      "vr_kms": -0.0025207846343332876,
+      "vphi_kms": -0.01569188056712297,
+      "vz_kms": -0.0009984148405947635
+    },
+    "20": {
+      "time_myr": 20.0,
+      "cycle_a0": 0.03,
+      "slow_a0": 0.03,
+      "integrated_kms": 0.003621419780705803,
+      "vr_kms": -0.003817713889772071,
+      "vphi_kms": -0.01597645504362788,
+      "vz_kms": -0.000802696631405401
+    }
+  },
+  "work_difference": {
+    "dE_E0": -0.0006681134098465739,
+    "residual_momentum_E0": 3.5906828720630793e-07,
+    "residual_density_E0": -3.389099962492967e-05,
+    "dL_L0": 1.4077455080361992e-06,
+    "residual_L0": 7.16624620914234e-07
+  }
+}
