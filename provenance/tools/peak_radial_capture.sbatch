@@ -42,7 +42,14 @@ case "$mode" in baseline|radial|joint) ;; *) exit 2;; esac
 check r12 peak_origin9_q_oSa72QFt 1798055 'Z9_ORIGIN_VERIFIED q'
 cmp r12/artifacts.sha256 <(show results/peak_origin9_q_1798055/artifacts.sha256)
 if [[ $mode != baseline ]];then
- check r24 peak_origin9_q_ewRyPhgl 1801210 'Z9_RADIAL_ORIGIN_VERIFIED q r24'
+ radial_dir=${3:-peak_origin9_q_ewRyPhgl}
+ radial_job=${4:-1801210}
+ [[ $radial_dir =~ ^peak_origin9_q_[a-zA-Z0-9]{8}$ && $radial_job =~ ^[0-9]+$ ]]
+ check r24 "$radial_dir" "$radial_job" 'Z9_RADIAL_ORIGIN_VERIFIED q r24'
+ cmp r24/job.sbatch <(git -C "$repo" show "$(cat r24/revision.txt):provenance/tools/peak_origin9.sbatch")
+ cmp r24/origin.json <(show results/peak_tag9_q_1801209/origin.json)
+ cmp r24/ramses_final3d r12/ramses_final3d
+ sha256sum r24/{jobid.txt,origin.json,revision.txt,job.sbatch} >>parents.sha256
  cmp r12/effective.nml r24/effective.nml
 fi
 if [[ $mode == joint ]];then
