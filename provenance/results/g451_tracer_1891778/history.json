@@ -1,0 +1,201 @@
+{
+  "initial": {
+    "models": {
+      "l": {
+        "model": "l",
+        "aexp": 0.01,
+        "redshift": 99.0,
+        "tracer_mass_code": 7.05213673813894e-05,
+        "centre_cMpc_h": [
+          12.527529683406788,
+          12.460653766312591,
+          12.463695387895998
+        ],
+        "rms_cMpc_h": 1.0039405492277498,
+        "rms_proper_kpc": 14.90410554079201,
+        "mean_delta": 0.010390508053874316,
+        "above_mean_fraction": 0.5442357107506757,
+        "outside_half_box": 0.0,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 0.0,
+        "comoving_radius_change": 0.0
+      },
+      "q": {
+        "model": "q",
+        "aexp": 0.01,
+        "redshift": 99.0,
+        "tracer_mass_code": 0.00044961271312101325,
+        "centre_cMpc_h": [
+          12.532532610583797,
+          12.456456013038627,
+          12.461765932664735
+        ],
+        "rms_cMpc_h": 1.00943222095773,
+        "rms_proper_kpc": 14.985632733933047,
+        "mean_delta": -0.00018695966948584304,
+        "above_mean_fraction": 0.0,
+        "outside_half_box": 0.0,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 0.0,
+        "comoving_radius_change": 0.0
+      }
+    },
+    "overlap": 0.979187935115248,
+    "ranked_overlap": 0.9814411442759641
+  },
+  "epoch": {
+    "models": {
+      "q": {
+        "model": "q",
+        "aexp": 0.011699877790578905,
+        "redshift": 84.47097823579236,
+        "tracer_mass_code": 0.00044961272402897437,
+        "centre_cMpc_h": [
+          12.532883657074784,
+          12.456670011490784,
+          12.461330130658492
+        ],
+        "rms_cMpc_h": 1.0094704148849478,
+        "rms_proper_kpc": 17.533670557242985,
+        "mean_delta": -0.0003219359608701904,
+        "above_mean_fraction": 9.168037274604835e-178,
+        "outside_half_box": 4.82958209679794e-230,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 0.5991263347615793,
+        "comoving_radius_change": 3.7837039897015146e-05
+      },
+      "l": {
+        "model": "l",
+        "aexp": 0.011699877790578912,
+        "redshift": 84.4709782357923,
+        "tracer_mass_code": 7.052136620425034e-05,
+        "centre_cMpc_h": [
+          12.529860414992836,
+          12.465722012608124,
+          12.456533500054931
+        ],
+        "rms_cMpc_h": 1.0021984232798087,
+        "rms_proper_kpc": 17.40736204614703,
+        "mean_delta": 0.011855534055467716,
+        "above_mean_fraction": 0.5413792474130378,
+        "outside_half_box": 1.682647045763867e-187,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 9.078109257240605,
+        "comoving_radius_change": -0.0017352879603091953
+      }
+    },
+    "overlap": 0.9690914157066103,
+    "ranked_overlap": 0.9769773517663691
+  },
+  "resume": {
+    "models": {
+      "q": {
+        "model": "q",
+        "aexp": 0.01387312356273937,
+        "redshift": 71.08182032529531,
+        "tracer_mass_code": 0.0004496127240289743,
+        "centre_cMpc_h": [
+          12.53418882474287,
+          12.457486662924673,
+          12.459694899638261
+        ],
+        "rms_cMpc_h": 1.0096024364453062,
+        "rms_proper_kpc": 20.79325913011944,
+        "mean_delta": -0.0007922309064803212,
+        "above_mean_fraction": 2.1073518601897979e-162,
+        "outside_half_box": 1.0028735112097476e-190,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 2.8450768574965455,
+        "comoving_radius_change": 0.00016862497951053435
+      },
+      "l": {
+        "model": "l",
+        "aexp": 0.013873123562739374,
+        "redshift": 71.0818203252953,
+        "tracer_mass_code": 7.052136620425034e-05,
+        "centre_cMpc_h": [
+          12.532870559990927,
+          12.47224823581859,
+          12.44729841737632
+        ],
+        "rms_cMpc_h": 0.9999505734109012,
+        "rms_proper_kpc": 20.59447426003789,
+        "mean_delta": 0.015234636366454803,
+        "above_mean_fraction": 0.5410367600933808,
+        "outside_half_box": 1.291152653817252e-162,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 20.78021482169313,
+        "comoving_radius_change": -0.003974314833600223
+      }
+    },
+    "overlap": 0.9554947893938994,
+    "ranked_overlap": 0.9717507962366221
+  },
+  "extend": {
+    "models": {
+      "q": {
+        "model": "q",
+        "aexp": 0.016713407728917315,
+        "redshift": 58.83220275717999,
+        "tracer_mass_code": 0.0004496127240289743,
+        "centre_cMpc_h": [
+          12.537691474601823,
+          12.45973185066873,
+          12.4552745467728
+        ],
+        "rms_cMpc_h": 1.009932314290214,
+        "rms_proper_kpc": 25.058507344627987,
+        "mean_delta": -0.001978665758834642,
+        "above_mean_fraction": 1.2226414830349158e-142,
+        "outside_half_box": 6.235148650522797e-164,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 8.91532842543031,
+        "comoving_radius_change": 0.0004954204176377264
+      },
+      "l": {
+        "model": "l",
+        "aexp": 0.01671340772891733,
+        "redshift": 58.83220275717994,
+        "tracer_mass_code": 7.052136620425034e-05,
+        "centre_cMpc_h": [
+          12.536831913031794,
+          12.480828258891027,
+          12.435147219272508
+        ],
+        "rms_cMpc_h": 0.9970082936676573,
+        "rms_proper_kpc": 24.737835690587442,
+        "mean_delta": 0.020478239867001594,
+        "above_mean_fraction": 0.5411318429856296,
+        "outside_half_box": 1.1403189546086382e-145,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 36.17374128492731,
+        "comoving_radius_change": -0.0069050458868554765
+      }
+    },
+    "overlap": 0.939864782803997,
+    "ranked_overlap": 0.9646699403998752
+  },
+  "step621": {
+    "models": {
+      "q": {
+        "model": "q",
+        "aexp": 0.020007157295233967,
+        "redshift": 48.98211316298375,
+        "tracer_mass_code": 0.0004496127240289743,
+        "centre_cMpc_h": [
+          12.544959390682841,
+          12.464489128435762,
+          12.446047601811298
+        ],
+        "rms_cMpc_h": 1.0105687697400703,
+        "rms_proper_kpc": 30.015748714134,
+        "mean_delta": -0.004308890232289276,
+        "above_mean_fraction": 9.452566031613339e-122,
+        "outside_half_box": 5.787226843511814e-142,
+        "negative_fraction": 0.0,
+        "centre_shift_ckpc_h": 21.587536483623918,
+        "comoving_radius_change": 0.0011259287733671464
+      }
+    }
+  }
+}
