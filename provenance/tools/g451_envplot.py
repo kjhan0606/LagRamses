@@ -129,6 +129,9 @@ for j,(model,source,color,marker,label) in enumerate(palette):
 bounds(a, lines, lower=.13, upper=.72)
 bounds(b, strengths, lower=.11, upper=.40)
 bounds(c, scatter, lower=.12, upper=.43)
+# Keep decades away from the common edge of the two right panels.
+b.set_ylim(7.e-6, 9.)
+c.set_ylim(9.e-3, 65.)
 a.set(xlim=(87,46), xticks=[85,75,65,55,50],xlabel="Redshift", ylabel=r"External Newtonian acceleration  ($a_0$)")
 a.text(.055,.95,"a   G451",transform=a.transAxes,va="top",weight="bold")
 a.legend(loc="upper left",frameon=False,bbox_to_anchor=(.018,.875),handlelength=1.8)
