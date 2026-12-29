@@ -1,0 +1,29 @@
+{
+  "extend_l": {
+    "redshift": 58.83220275717994,
+    "stars": 0,
+    "rings": 12,
+    "below_both": 12,
+    "both_signs_planar": 12,
+    "max_abs_speed": 0.04376483708034451,
+    "max_density_speed_change": 0.044648647896205165
+  },
+  "extend_q": {
+    "redshift": 58.83220275717999,
+    "stars": 0,
+    "rings": 24,
+    "below_both": 24,
+    "both_signs_planar": 24,
+    "max_abs_speed": 0.0016097120928232516,
+    "max_density_speed_change": 0.0010125795863761627
+  },
+  "step621_q": {
+    "redshift": 48.98211316298375,
+    "stars": 0,
+    "rings": 18,
+    "below_both": 18,
+    "both_signs_planar": 18,
+    "max_abs_speed": 0.0015809528426235077,
+    "max_density_speed_change": 0.002508251057208887
+  }
+}
