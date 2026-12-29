@@ -1,0 +1,26 @@
+ nsubcycle=13*1
+ use_mond=.true.
+ omega_m=0.0493017
+ omega_l=0.9506983
+ levelmax=20
+ rar_composite_birth=.true.
+ rar_birth_level=20
+ rar_early_gas_refine=.true.
+ rar_birth_cut=0.5
+ sink_refine=.false.
+ gamma=1.6666666666666667
+ pressure_fix=.false.
+ courant_factor=0.4
+ riemann='hllc'
+ sink_AGN=.true.
+ Mseed=1.d5
+  cooling=.true.
+  eps_star=0.01
+  n_star=1.0
+  del_star=200.
+  m_star=0.1
+  f_w=0.
+  sf_virial=.false.
+ feedback_mode='channel_resolved', fate_policy='user_selected_model_v1',
+ a0_mond=1.2d-8
+ create_sinks=.true.
