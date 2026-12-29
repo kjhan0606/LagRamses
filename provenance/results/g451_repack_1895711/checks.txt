@@ -1,0 +1,15 @@
+Verified original owners. Repacking q 16 64
+level 1 1 1
+level 2 8 1
+level 3 64 4
+level 4 512 24
+level 5 4096 186
+level 6 32768 1481
+level 7 262144 11841
+level 8 2097152 94727
+level 9 17025 839
+level 10 89621 3206
+level 11 558148 15512
+level 12 3866962 94814
+Verifying reverse permutation 339 arrays
+q peak/mean 2.654565540222914 1.0053406934631315 bytes 10852321432

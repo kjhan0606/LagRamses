@@ -1,0 +1,122 @@
+{
+  "accepted_for_production": false,
+  "original_overlap": {
+    "step": 480,
+    "failed_columns": [
+      5,
+      6
+    ],
+    "absolute_momentum_difference": [
+      -1.2340211290700766e-19,
+      -2.964615316399793e-19,
+      -7.402009169838001e-19
+    ],
+    "relative_momentum_difference": [
+      -8.844226524600911e-08,
+      -7.979995440075778e-07,
+      4.5342383127420147e-07
+    ],
+    "momentum_norm_over_energy_scale": 1.5907853642118167e-14,
+    "gas_mass": 9.992006979212425e-15,
+    "energy": 5.305380465274515e-15,
+    "tagged_mass": 3.689462586908147e-14
+  },
+  "after_native_birth": [
+    {
+      "step": 480,
+      "failed_columns": [
+        5,
+        6
+      ],
+      "absolute_momentum_difference": [
+        -1.225286091704097e-19,
+        -2.966732897758187e-19,
+        -7.39565642071411e-19
+      ],
+      "relative_momentum_difference": [
+        -8.781622536544206e-08,
+        -7.985695456857997e-07,
+        4.530346815824444e-07
+      ],
+      "momentum_norm_over_energy_scale": 1.5895262484173435e-14,
+      "gas_mass": 9.992006979212425e-15,
+      "energy": 5.4661421914195975e-15,
+      "tagged_mass": 3.689462586908147e-14
+    },
+    {
+      "step": 481,
+      "failed_columns": [
+        4,
+        5,
+        6
+      ],
+      "absolute_momentum_difference": [
+        -2.4532191694462995e-19,
+        -6.1240482076388495e-19,
+        6.448567708584879e-19
+      ],
+      "relative_momentum_difference": [
+        -1.7642790777683597e-07,
+        -1.6868960183266782e-06,
+        -3.9694242388881746e-07
+      ],
+      "momentum_norm_over_energy_scale": 1.8086024972988306e-14,
+      "gas_mass": 2.9976020937637275e-14,
+      "energy": 1.0014645366177519e-14,
+      "tagged_mass": 1.0971931222504927e-14
+    },
+    {
+      "step": 482,
+      "failed_columns": [
+        4,
+        5
+      ],
+      "absolute_momentum_difference": [
+        1.6940659005670524e-19,
+        7.028255880347428e-19,
+        -1.232962329808073e-19
+      ],
+      "relative_momentum_difference": [
+        1.2225605349028486e-07,
+        1.982522299780522e-06,
+        7.626785018934702e-08
+      ],
+      "momentum_norm_over_energy_scale": 1.4297007257790583e-14,
+      "gas_mass": 0.0,
+      "energy": 2.2004722896793817e-15,
+      "tagged_mass": 6.342017387953755e-14
+    },
+    {
+      "step": 483,
+      "failed_columns": [
+        5,
+        6
+      ],
+      "absolute_momentum_difference": [
+        1.2382562897673803e-19,
+        1.5003071078241795e-18,
+        -1.0633439859574189e-18
+      ],
+      "relative_momentum_difference": [
+        8.96759032401628e-08,
+        4.336960759354731e-06,
+        6.610144545588497e-07
+      ],
+      "momentum_norm_over_energy_scale": 3.572728023225164e-14,
+      "gas_mass": 2.9976020937637875e-14,
+      "energy": 6.698195166760726e-14,
+      "tagged_mass": 3.5447777795784383e-14
+    }
+  ],
+  "points": 51407,
+  "publications": 13,
+  "peak_relative_rms_amplitude_change": 4.0396574974010946e-12,
+  "peak_relative_residual": 9.933075466261067e-10,
+  "iterations": 217,
+  "seconds": [
+    364.09,
+    207.78,
+    206.07,
+    202.61
+  ]
+}
