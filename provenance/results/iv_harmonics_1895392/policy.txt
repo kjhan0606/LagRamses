@@ -1,0 +1,1 @@
+Read static DDO 154 gravity planes only. No simulation, snapshots or backups. Inputs 1895342 1895388 1895389 1895390

@@ -1,0 +1,49 @@
+--- base.f90
++++ deep.f90
+@@ -15,1 +15,1 @@
+- character(12),parameter::label(6)=[character(12)::'disc','one','pair','uniform','disc_one','disc_pair']
++ character(12),parameter::label(7)=[character(12)::'u0','u45','u90','t0','t45','t90','t225']
+@@ -121,1 +121,6 @@
+- field=0
++ ! Use the central Newtonian acceleration measured for the original single neighbour.
++ open(12,file='external.txt',status='old')
++ read(12,*)field
++ close(12)
++ if(abs(field/.003d0-1)>0.1d0.or..not.ieee_is_finite(field))error stop 12
++ field=field*a0_mond
+@@ -123,17 +128,12 @@
+- do icase=1,6
+-    g_ext_mond=0d0
+-    select case(icase)
+-    case(1)
+-       rho=disc
+-    case(2)
+-       rho=plus
+-    case(3)
+-       rho=.5d0*(plus+minus)
+-    case(4)
+-       rho=disc
+-       g_ext_mond(1)=field
+-    case(5)
+-       rho=disc+plus
+-    case(6)
+-       rho=disc+.5d0*(plus+minus)
+-    end select
++ do icase=1,size(label)
++    rho=disc
++    if(icase>=4)rho=rho+.5d0*(plus+minus)
++    select case(icase)
++    case(1,4)
++       g_ext_mond=[field,0d0,0d0]
++    case(2,5,7)
++       g_ext_mond=[field,field,0d0]/sqrt(2d0)
++       if(icase==7)g_ext_mond=-g_ext_mond
++    case(3,6)
++       g_ext_mond=[0d0,field,0d0]
++    end select
+@@ -166,4 +166,1 @@
+-    if(icase==2)then
+-       field=center(1)*units_length/units_time**2
+-       if(abs(field/a0_mond/.003d0-1)>0.1d0)error stop 12
+-    endif
++    if(maxval(abs(center/a0))>1d-8)error stop 13
