@@ -1,0 +1,1018 @@
+{
+  "box_cMpc_h": 25,
+  "side": 256,
+  "anchors": {
+    "g451": [
+      126,
+      126,
+      127
+    ],
+    "q_parent": [
+      190,
+      234,
+      38
+    ]
+  },
+  "epochs": {
+    "seed": {
+      "redshift": 99.0,
+      "scales": {
+        "2": {
+          "l": {
+            "positive_maxima": 48171,
+            "selected": 48089,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 8051553,
+            "negative_D": 0,
+            "D_min": 0.9062712667600196,
+            "densest": [
+              152,
+              77,
+              201
+            ],
+            "cells_near_boundary": 0
+          },
+          "q": {
+            "positive_maxima": 1,
+            "selected": 1,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 8402873,
+            "negative_D": 0,
+            "D_min": 0.9998739615354775,
+            "densest": [
+              192,
+              233,
+              39
+            ],
+            "cells_near_boundary": 0
+          },
+          "neither_l_q_both": [
+            4910283,
+            3464060,
+            3815380,
+            4587493
+          ],
+          "matches": {
+            "1": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 48089,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "4": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 48089,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "2": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 48089,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            }
+          },
+          "shifts": {
+            "l": {
+              "positions": 48089,
+              "covered_cells": 33,
+              "aligned": 0,
+              "translations": 16777216,
+              "mean": 0.09458881616592407,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                1
+              ],
+              "max": 3,
+              "shifts_ge_aligned": 16777216,
+              "histogram": [
+                15216463,
+                1534649,
+                26024,
+                80
+              ]
+            },
+            "q": {
+              "positions": 1,
+              "covered_cells": 1560753,
+              "aligned": 0,
+              "translations": 16777216,
+              "mean": 0.09302812814712524,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                1
+              ],
+              "max": 1,
+              "shifts_ge_aligned": 16777216,
+              "histogram": [
+                15216463,
+                1560753
+              ]
+            }
+          },
+          "anchor_fields": {
+            "g451": [
+              1.0871481553044626,
+              0.9643797922324283,
+              0.9998055031244415,
+              1.0000641290490695
+            ],
+            "q_parent": [
+              0.9948492387845886,
+              0.997196175909144,
+              1.0003821125993095,
+              0.9998740202075144
+            ]
+          }
+        },
+        "4": {
+          "l": {
+            "positive_maxima": 5945,
+            "selected": 5944,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 7985810,
+            "negative_D": 0,
+            "D_min": 0.9309857061664732,
+            "densest": [
+              151,
+              48,
+              42
+            ],
+            "cells_near_boundary": 0
+          },
+          "q": {
+            "positive_maxima": 1,
+            "selected": 1,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 8403245,
+            "negative_D": 0,
+            "D_min": 0.9998740203728836,
+            "densest": [
+              192,
+              233,
+              39
+            ],
+            "cells_near_boundary": 0
+          },
+          "neither_l_q_both": [
+            5081311,
+            3292660,
+            3710095,
+            4693150
+          ],
+          "matches": {
+            "2": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 5944,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "8": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 5944,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "4": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 5944,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            }
+          },
+          "shifts": {
+            "l": {
+              "positions": 5944,
+              "covered_cells": 257,
+              "aligned": 0,
+              "translations": 16777216,
+              "mean": 0.09105253219604492,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                1
+              ],
+              "max": 3,
+              "shifts_ge_aligned": 16777216,
+              "histogram": [
+                15263198,
+                1500436,
+                13574,
+                8
+              ]
+            },
+            "q": {
+              "positions": 1,
+              "covered_cells": 1514018,
+              "aligned": 0,
+              "translations": 16777216,
+              "mean": 0.09024250507354736,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                1
+              ],
+              "max": 1,
+              "shifts_ge_aligned": 16777216,
+              "histogram": [
+                15263198,
+                1514018
+              ]
+            }
+          },
+          "anchor_fields": {
+            "g451": [
+              1.0743900416335677,
+              0.9660510201119334,
+              0.9998056367408862,
+              1.0000641001460477
+            ],
+            "q_parent": [
+              0.992076692157239,
+              1.0039239015335433,
+              1.0003818501541686,
+              0.999874077393927
+            ]
+          }
+        },
+        "8": {
+          "l": {
+            "positive_maxima": 768,
+            "selected": 767,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 7902056,
+            "negative_D": 0,
+            "D_min": 0.9503070218190882,
+            "densest": [
+              152,
+              48,
+              43
+            ],
+            "cells_near_boundary": 0
+          },
+          "q": {
+            "positive_maxima": 1,
+            "selected": 1,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 8403741,
+            "negative_D": 0,
+            "D_min": 0.9998742758864796,
+            "densest": [
+              192,
+              233,
+              39
+            ],
+            "cells_near_boundary": 1
+          },
+          "neither_l_q_both": [
+            5353767,
+            3019708,
+            3521393,
+            4882348
+          ],
+          "matches": {
+            "4": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 767,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "16": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 767,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "8": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 767,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 1,
+                "one": 0,
+                "several": 0
+              }
+            }
+          },
+          "shifts": {
+            "l": {
+              "positions": 767,
+              "covered_cells": 2109,
+              "aligned": 0,
+              "translations": 16777216,
+              "mean": 0.0964166522026062,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                1
+              ],
+              "max": 3,
+              "shifts_ge_aligned": 16777216,
+              "histogram": [
+                15173363,
+                1590162,
+                13632,
+                59
+              ]
+            },
+            "q": {
+              "positions": 1,
+              "covered_cells": 1603853,
+              "aligned": 0,
+              "translations": 16777216,
+              "mean": 0.09559708833694458,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                1
+              ],
+              "max": 1,
+              "shifts_ge_aligned": 16777216,
+              "histogram": [
+                15173363,
+                1603853
+              ]
+            }
+          },
+          "anchor_fields": {
+            "g451": [
+              1.0289938218506074,
+              0.9825233950225577,
+              0.9998061906672775,
+              1.000063970861564
+            ],
+            "q_parent": [
+              0.9754996662808829,
+              1.0090253541640122,
+              1.0003807641089684,
+              0.999874331118292
+            ]
+          }
+        }
+      }
+    },
+    "extend": {
+      "redshift": 58.83220275717999,
+      "scales": {
+        "2": {
+          "l": {
+            "positive_maxima": 37696,
+            "selected": 37689,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 7886562,
+            "negative_D": 0,
+            "D_min": 0.8258326615482845,
+            "densest": [
+              152,
+              77,
+              201
+            ],
+            "cells_near_boundary": 0
+          },
+          "q": {
+            "positive_maxima": 9,
+            "selected": 9,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 8291236,
+            "negative_D": 0,
+            "D_min": 0.8778114927287477,
+            "densest": [
+              190,
+              234,
+              38
+            ],
+            "cells_near_boundary": 0
+          },
+          "neither_l_q_both": [
+            5070399,
+            3415581,
+            3820255,
+            4470981
+          ],
+          "matches": {
+            "1": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 37689,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 9,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "4": {
+              "edges": 6,
+              "unique_pairs": 4,
+              "l": {
+                "zero": 37683,
+                "one": 6,
+                "several": 0
+              },
+              "q": {
+                "zero": 4,
+                "one": 4,
+                "several": 1
+              }
+            },
+            "2": {
+              "edges": 1,
+              "unique_pairs": 1,
+              "l": {
+                "zero": 37688,
+                "one": 1,
+                "several": 0
+              },
+              "q": {
+                "zero": 8,
+                "one": 1,
+                "several": 0
+              }
+            }
+          },
+          "shifts": {
+            "l": {
+              "positions": 37689,
+              "covered_cells": 294,
+              "aligned": 1,
+              "translations": 16777216,
+              "mean": 0.660453200340271,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                2
+              ],
+              "max": 7,
+              "shifts_ge_aligned": 8306529,
+              "histogram": [
+                8470687,
+                5994109,
+                1904091,
+                359425,
+                44759,
+                3911,
+                229,
+                5
+              ]
+            },
+            "q": {
+              "positions": 9,
+              "covered_cells": 1233074,
+              "aligned": 1,
+              "translations": 16777216,
+              "mean": 0.6614724397659302,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                2
+              ],
+              "max": 7,
+              "shifts_ge_aligned": 8306529,
+              "histogram": [
+                8470687,
+                5980784,
+                1913391,
+                363568,
+                44732,
+                3858,
+                194,
+                2
+              ]
+            }
+          },
+          "anchor_fields": {
+            "g451": [
+              1.1428627548109982,
+              0.9509238413056456,
+              0.9979573359033894,
+              1.0031419603463514
+            ],
+            "q_parent": [
+              0.9881546372349344,
+              0.9980114760651712,
+              1.049741273926231,
+              0.8778114927287477
+            ]
+          },
+          "at_initial_peaks": {
+            "l": [
+              995,
+              22508,
+              534,
+              24052
+            ],
+            "q": [
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        "4": {
+          "l": {
+            "positive_maxima": 5558,
+            "selected": 5556,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 7834487,
+            "negative_D": 0,
+            "D_min": 0.8651340694131134,
+            "densest": [
+              151,
+              48,
+              41
+            ],
+            "cells_near_boundary": 0
+          },
+          "q": {
+            "positive_maxima": 7,
+            "selected": 7,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 8289741,
+            "negative_D": 0,
+            "D_min": 0.9283878055703754,
+            "densest": [
+              190,
+              234,
+              38
+            ],
+            "cells_near_boundary": 0
+          },
+          "neither_l_q_both": [
+            5228935,
+            3258540,
+            3713794,
+            4575947
+          ],
+          "matches": {
+            "2": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 5556,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 7,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "8": {
+              "edges": 3,
+              "unique_pairs": 1,
+              "l": {
+                "zero": 5553,
+                "one": 3,
+                "several": 0
+              },
+              "q": {
+                "zero": 5,
+                "one": 1,
+                "several": 1
+              }
+            },
+            "4": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 5556,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 7,
+                "one": 0,
+                "several": 0
+              }
+            }
+          },
+          "shifts": {
+            "l": {
+              "positions": 5556,
+              "covered_cells": 1797,
+              "aligned": 0,
+              "translations": 16777216,
+              "mean": 0.5951006412506104,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                2
+              ],
+              "max": 7,
+              "shifts_ge_aligned": 16777216,
+              "histogram": [
+                8988315,
+                5892314,
+                1623946,
+                248042,
+                23239,
+                1317,
+                42,
+                1
+              ]
+            },
+            "q": {
+              "positions": 7,
+              "covered_cells": 1417840,
+              "aligned": 0,
+              "translations": 16777216,
+              "mean": 0.5915689468383789,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                2
+              ],
+              "max": 6,
+              "shifts_ge_aligned": 16777216,
+              "histogram": [
+                8988315,
+                5928160,
+                1606721,
+                233591,
+                19648,
+                773,
+                8
+              ]
+            }
+          },
+          "anchor_fields": {
+            "g451": [
+              1.1401670061332776,
+              0.9447445465415342,
+              0.9979567542862264,
+              1.0031431516270966
+            ],
+            "q_parent": [
+              0.9838640568349521,
+              1.006089865995879,
+              1.0290648358754033,
+              0.9283878055703754
+            ]
+          },
+          "at_initial_peaks": {
+            "l": [
+              28,
+              2876,
+              12,
+              3028
+            ],
+            "q": [
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        "8": {
+          "l": {
+            "positive_maxima": 746,
+            "selected": 746,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 7783720,
+            "negative_D": 0,
+            "D_min": 0.9074032593628409,
+            "densest": [
+              152,
+              48,
+              43
+            ],
+            "cells_near_boundary": 0
+          },
+          "q": {
+            "positive_maxima": 7,
+            "selected": 7,
+            "tied": 0,
+            "selected_gap_lt_1e_minus12": 0,
+            "contracting": 0,
+            "cells": 8285570,
+            "negative_D": 0,
+            "D_min": 0.9590199649055159,
+            "densest": [
+              190,
+              234,
+              38
+            ],
+            "cells_near_boundary": 0
+          },
+          "neither_l_q_both": [
+            5475683,
+            3015963,
+            3517813,
+            4767757
+          ],
+          "matches": {
+            "4": {
+              "edges": 0,
+              "unique_pairs": 0,
+              "l": {
+                "zero": 746,
+                "one": 0,
+                "several": 0
+              },
+              "q": {
+                "zero": 7,
+                "one": 0,
+                "several": 0
+              }
+            },
+            "16": {
+              "edges": 4,
+              "unique_pairs": 4,
+              "l": {
+                "zero": 742,
+                "one": 4,
+                "several": 0
+              },
+              "q": {
+                "zero": 3,
+                "one": 4,
+                "several": 0
+              }
+            },
+            "8": {
+              "edges": 1,
+              "unique_pairs": 1,
+              "l": {
+                "zero": 745,
+                "one": 1,
+                "several": 0
+              },
+              "q": {
+                "zero": 6,
+                "one": 1,
+                "several": 0
+              }
+            }
+          },
+          "shifts": {
+            "l": {
+              "positions": 746,
+              "covered_cells": 14763,
+              "aligned": 1,
+              "translations": 16777216,
+              "mean": 0.6564377546310425,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                2
+              ],
+              "max": 7,
+              "shifts_ge_aligned": 8289060,
+              "histogram": [
+                8488156,
+                5992024,
+                1917827,
+                335419,
+                40104,
+                3274,
+                407,
+                5
+              ]
+            },
+            "q": {
+              "positions": 7,
+              "covered_cells": 1558824,
+              "aligned": 1,
+              "translations": 16777216,
+              "mean": 0.6503920555114746,
+              "min": 0,
+              "q05_q50_q95": [
+                0,
+                0,
+                2
+              ],
+              "max": 6,
+              "shifts_ge_aligned": 8289060,
+              "histogram": [
+                8488156,
+                6046916,
+                1897055,
+                312018,
+                30795,
+                2148,
+                128
+              ]
+            }
+          },
+          "anchor_fields": {
+            "g451": [
+              1.0540080693211944,
+              0.9702964631802616,
+              0.997951329528029,
+              1.003149482398115
+            ],
+            "q_parent": [
+              0.9530375509793598,
+              1.0155128290892046,
+              1.0173642905531932,
+              0.9590199649055159
+            ]
+          },
+          "at_initial_peaks": {
+            "l": [
+              2,
+              361,
+              0,
+              404
+            ],
+            "q": [
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "transitions": {
+    "2": [
+      [
+        4489406,
+        209245,
+        199878,
+        11754
+      ],
+      [
+        300243,
+        2949644,
+        15430,
+        198743
+      ],
+      [
+        260241,
+        15517,
+        3323744,
+        215878
+      ],
+      [
+        20509,
+        241175,
+        281203,
+        4044606
+      ]
+    ],
+    "4": [
+      [
+        4765265,
+        106148,
+        203803,
+        6095
+      ],
+      [
+        183244,
+        2896891,
+        9302,
+        203223
+      ],
+      [
+        267598,
+        7779,
+        3323470,
+        111248
+      ],
+      [
+        12828,
+        247722,
+        177219,
+        4255381
+      ]
+    ],
+    "8": [
+      [
+        5094910,
+        46920,
+        209264,
+        2673
+      ],
+      [
+        105562,
+        2716677,
+        4954,
+        192515
+      ],
+      [
+        267504,
+        3571,
+        3197612,
+        52706
+      ],
+      [
+        7707,
+        248795,
+        105983,
+        4519863
+      ]
+    ]
+  }
+}
