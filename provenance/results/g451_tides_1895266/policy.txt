@@ -1,0 +1,1 @@
+Read seven G451 outputs at fixed sites to recover exterior Newtonian tides. No evolution, dumps or backups.

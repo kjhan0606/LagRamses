@@ -1,0 +1,1 @@
+Compare exterior tidal residuals using tables from /gpfs/kjhan/RAR_QUMOND/analysis/g451_tides_1895266. No snapshots.
