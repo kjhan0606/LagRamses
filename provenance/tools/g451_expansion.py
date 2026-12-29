@@ -214,11 +214,14 @@ def evolved(path,model,sites,ref,region):
     np.testing.assert_allclose([trace["mean_over_cosmic"],trace["peak_over_cosmic"]],
                                [target["density_over_mean"],target["max_density_over_mean"]],
                                rtol=1e-11,atol=0)
-    if model=="q":
-        peak = ref["zones"]["outside_untagged"]["peak"]
-        assert peak["level"] == 8
-        np.testing.assert_array_equal(result["peak_xyz"],np.floor(np.array(peak["xyz_box"])*N))
-        np.testing.assert_allclose(result["gas_peak_over_mean"],peak["nh_cm3"]/ref["nbar_cm3"],
+    # Do not require future peaks to remain outside the zoom or on level 8.
+    peak = max((s["peak"] for s in ref["zones"].values() if s["leaves"]),
+               key=lambda p:p["nh_cm3"])
+    leaf_max = peak["nh_cm3"]/ref["nbar_cm3"]
+    assert result["gas_peak_over_mean"] <= leaf_max*(1+1.e-11)
+    if peak["level"]==8:
+        pos = tuple(np.floor(np.array(peak["xyz_box"])*N).astype(int))
+        np.testing.assert_allclose([result["gas_peak_over_mean"],data[0][pos]],leaf_max,
                                    rtol=1e-12,atol=0)
     return dict(aexp=a,redshift=1/a-1,step=ref["step"],**result)
 

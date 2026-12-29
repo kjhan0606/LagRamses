@@ -10,9 +10,11 @@ import numpy as np
 import g451_birth_conditions as birth
 import g451_centre_rings as rings
 import g451_energy_audit as energy
+import g451_expansion as expansion
 import g451_pair_eta as eta
 import g451_radial_flow as flow
 import g451_region_history as region
+import g451_sf_coverage as coverage
 import g451_thermal as thermal
 
 
@@ -130,6 +132,36 @@ def compare(actual, archived):
         assert actual == archived
 
 
+def fixed_sites(stage, paths, lookup, models, conditions, speeds):
+    """Keep both original sites fixed even if the densest gas moves elsewhere."""
+    coverage.test()
+    expansion.check()
+    centres,sites = expansion.regions()
+    archived = expansion.read("expansion.json")
+    prior = expansion.read("coverage.json")
+    assert centres == archived["centres"]
+    assert set(archived["epochs"].get(stage,{})) == set(prior.get(stage,{}))
+    all_cells, rates = {}, {}
+    for m,path in paths.items():
+        model = models[m]
+        row = coverage.inspect(path, m, conditions[m], model["full"]["density_over_mean"], lookup)
+        all_cells[m] = row
+        if m in prior.get(stage,{}):
+            compare(row,prior[stage][m])
+        if m not in speeds:
+            # Limit these early gas diagnostics to pre-stellar outputs.
+            continue
+        rate = expansion.evolved(path, m, sites, row, model)
+        bulk = np.linalg.norm(rate["sites"]["trace"]["bulk_kms"])
+        np.testing.assert_allclose(bulk,speeds[m]["full"]["bulk_kms"],rtol=1.e-10,atol=1.e-12)
+        if m in archived["epochs"].get(stage,{}):
+            compare(rate,archived["epochs"][stage][m])
+        rates[m] = rate
+        print(stage,m,"dense leaves",row["cuts"]["dense"],"D at G and P",
+              *[rate["sites"][key]["proper_over_H"] for key in ("g451_4","q_parent_4")],flush=True)
+    return dict(centres=centres, expansion=rates, coverage=all_cells)
+
+
 def main():
     birth.test()
     flow.test_integral()
@@ -195,6 +227,7 @@ def main():
         for m in sample:
             np.testing.assert_array_equal(sample[m], registered[m+"_extend"])
     measured["prestellar_gas"] = speeds
+    measured["fixed_sites"] = fixed_sites(stage, paths, thermal_lookup, models, conditions, speeds)
     if "q" in speeds and stage in ("extend", "step621"):
         measured["qumond_energy"] = check_energy(paths["q"], stage, speeds["q"])
     with gzip.open("sample.csv.gz", "xt", newline="") as stream:

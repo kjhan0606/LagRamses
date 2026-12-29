@@ -39,12 +39,24 @@ mkdir "$out"; cd "$out"
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 for f in g451_pair_update g451_region_history g451_centre_rings g451_gas_report \
+    g451_expansion g451_sf_coverage \
     g451_birth_conditions g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast \
     zoom_inner_spin zoom_tag_spin zoom_paired_ages ramses_snapshot_units \
     lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density; do
     show "tools/$f.py" >"$f.py"
 done
+stage_site_file(){
+    local parent=$1 name=$2 dest=${3:-$2}
+    show "results/$parent/$name" >"$dest"
+    show "results/$parent/artifacts.sha256" | awk -v f="$name" -v dest="$dest" '$2==f{print $1 "  " dest}' |
+        sha256sum --strict --status -c -
+}
+stage_site_file g434_parent_peak_registration_1766875 registration.json
+stage_site_file qumond_peak_l13_ic_1768731 registration.json shifts.json
+stage_site_file g451_trace_ic_models_1802002 report.json seed.json
+stage_site_file g451_sf_coverage_1884299 coverage.json
+stage_site_file g451_expansion_1884603 expansion.json
 for f in check_grafic_zoom_reader.py check_qumond_cosmo_step.py; do
     git -C "$repo" show "$rev:tests/$f" >"$f"
 done
