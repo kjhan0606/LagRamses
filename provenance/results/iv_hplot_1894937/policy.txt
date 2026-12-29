@@ -1,0 +1,1 @@
+Read 1894930 compact tables only. No evolution, snapshots or backups.
