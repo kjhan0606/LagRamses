@@ -1,0 +1,41 @@
+{
+  "intrinsic": 3.4716925167964052,
+  "offsets": {
+    "0": {
+      "shared_min": 2.02491974730912,
+      "shared_max": 3.052824770307346,
+      "separate_min": 2.02491974730912,
+      "separate_max": 3.052824770307346,
+      "null_max": 0.0,
+      "sign_loss": 0,
+      "null_overlap": 0
+    },
+    "1": {
+      "shared_min": 2.024457964662254,
+      "shared_max": 3.0577992741208035,
+      "separate_min": 1.17280372021681,
+      "separate_max": 4.331437722343783,
+      "null_max": 1.2849167824698782,
+      "sign_loss": 0,
+      "null_overlap": 0
+    },
+    "2": {
+      "shared_min": 2.024457964662254,
+      "shared_max": 3.0621819662926177,
+      "separate_min": -0.010413848496367506,
+      "separate_max": 5.642577807625186,
+      "null_max": 2.6016741601768416,
+      "sign_loss": 1,
+      "null_overlap": 9
+    },
+    "5": {
+      "shared_min": 2.0056588723259807,
+      "shared_max": 3.064020744617016,
+      "separate_min": -4.742306338309511,
+      "separate_max": 9.517913026607133,
+      "null_max": 6.954551347606939,
+      "sign_loss": 9,
+      "null_overlap": 9
+    }
+  }
+}
