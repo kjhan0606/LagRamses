@@ -82,11 +82,16 @@ def evolved(path,m,stage,om,lookup,prior):
     with h5py.File(path,"r") as f:
         att = f["header"].attrs
         a,h0,box,ob = [float(att[k].item()) for k in ("aexp","h0","boxlen_ini","omega_b")]
-        np.testing.assert_allclose([a,h0,om,box,ob],[meta["aexp"],meta["H0"],meta["omega_m"],25.,OM],
-                                   rtol=1e-10,atol=0)
+        # The extended GRAFIC header stores the initial cosmology in single precision.
+        # Compare the realized parameters to the model, then use the snapshot values.
+        recorded = float(att["omega_m"].item())
+        np.testing.assert_allclose([h0,recorded,box,ob],[67.36,om,25.,OM],rtol=1e-6,atol=0)
+        om = recorded
+        np.testing.assert_allclose([a,h0,om],[meta["aexp"],meta["H0"],meta["omega_m"]],
+                                   rtol=1e-12,atol=0)
         np.testing.assert_allclose(1/a-1,prior["redshift"][stage],rtol=1e-10,atol=0)
         assert meta["nstep_coarse"]==att["nstep_coarse"].item()
-        units = physical_units(path,a,box,h0,att['omega_m'].item())
+        units = physical_units(path,a,box,h0,om)
         scale = units.box_kpc*M_PER_KPC/units.time_seconds/1000
         hubble = h0*np.sqrt(om/a**3+meta["omega_k"]/a**2+meta["omega_l"])/1000
         mesh,gas = f["amr"]["level_12"],f["hydro"]["level_12"]
