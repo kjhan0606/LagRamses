@@ -1,0 +1,291 @@
+{
+  "status": "DIAGNOSTIC ONLY. Job 1797701 failed the energy audit. No convergence claim.",
+  "thermal": {
+    "q": {
+      "rank_steps": 23168,
+      "unequal_sums_2_to_3": {
+        "4": 4345
+      },
+      "errors": []
+    },
+    "failed": {
+      "rank_steps": 46336,
+      "unequal_sums_2_to_3": {
+        "4": 8602
+      },
+      "errors": [
+        {
+          "step": 2290,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 6.8836458622852114e-15,
+          "stored": 6.883645756406093e-15,
+          "signed_difference": -1.0587911840678754e-22,
+          "relative": 1.5381255881696115e-08,
+          "scaled": -1.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2291,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 7.290079481311255e-15,
+          "stored": 7.290079587190374e-15,
+          "signed_difference": 1.0587911840678754e-22,
+          "relative": 1.4523725995094902e-08,
+          "scaled": 1.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2293,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 6.962923381587886e-15,
+          "stored": 6.962923487467004e-15,
+          "signed_difference": 1.0587911840678754e-22,
+          "relative": 1.5206129809894638e-08,
+          "scaled": 1.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2295,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 7.311833722616469e-15,
+          "stored": 7.31183361673735e-15,
+          "signed_difference": -1.0587911840678754e-22,
+          "relative": 1.4480515069604143e-08,
+          "scaled": -1.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2296,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 7.198700719928514e-15,
+          "stored": 7.198700825807632e-15,
+          "signed_difference": 1.0587911840678754e-22,
+          "relative": 1.4708087051931181e-08,
+          "scaled": 1.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2300,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 7.503609816929605e-15,
+          "stored": 7.503609922808723e-15,
+          "signed_difference": 1.0587911840678754e-22,
+          "relative": 1.4110424115324383e-08,
+          "scaled": 1.0,
+          "equal_rank_sums": false
+        },
+        {
+          "step": 2315,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 9.462392248059132e-15,
+          "stored": 9.462392142180014e-15,
+          "signed_difference": -1.0587911840678754e-22,
+          "relative": 1.1189466218598665e-08,
+          "scaled": -1.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2318,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 9.934184411602976e-15,
+          "stored": 9.934184305723857e-15,
+          "signed_difference": -1.0587911840678754e-22,
+          "relative": 1.0658058479679756e-08,
+          "scaled": -1.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2320,
+          "rank": 11,
+          "stage": 2,
+          "cell": 806025,
+          "other": 806025,
+          "predicted": 1.0304932320802959e-14,
+          "stored": 1.030493221492384e-14,
+          "signed_difference": -1.0587911840678754e-22,
+          "relative": 1.0274605898482743e-08,
+          "scaled": -1.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2407,
+          "rank": 11,
+          "stage": 2,
+          "cell": 506641,
+          "other": 506641,
+          "predicted": 2.048875714135692e-14,
+          "stored": 2.0488756929598682e-14,
+          "signed_difference": -2.117582368135751e-22,
+          "relative": 1.033533832006517e-08,
+          "scaled": -2.0,
+          "equal_rank_sums": false
+        },
+        {
+          "step": 2412,
+          "rank": 11,
+          "stage": 2,
+          "cell": 499217,
+          "other": 499217,
+          "predicted": 2.0345521117119138e-14,
+          "stored": 2.0345521328877375e-14,
+          "signed_difference": 2.117582368135751e-22,
+          "relative": 1.0408100799708507e-08,
+          "scaled": 2.0,
+          "equal_rank_sums": true
+        },
+        {
+          "step": 2418,
+          "rank": 11,
+          "stage": 2,
+          "cell": 506641,
+          "other": 506641,
+          "predicted": 2.037746865879073e-14,
+          "stored": 2.0377468870548966e-14,
+          "signed_difference": 2.117582368135751e-22,
+          "relative": 1.0391783109021152e-08,
+          "scaled": 2.0,
+          "equal_rank_sums": true
+        }
+      ]
+    }
+  },
+  "epochs": {
+    "q": {
+      "a": 0.10003091600665112,
+      "hubble_kms_mpc": 478.17045538813915,
+      "proper_cell_mpc": 0.05790184020365852
+    },
+    "failed": {
+      "a": 0.10003091600664912,
+      "hubble_kms_mpc": 478.17045538815324,
+      "proper_cell_mpc": 0.05790184020365737
+    }
+  },
+  "same_centres": 47,
+  "q_selection": {
+    "n": 56,
+    "q": {
+      "overdense_core": 56,
+      "contracting_small": 47,
+      "contracting_large": 44,
+      "contracting_both": 44,
+      "core_and_contracting": 44,
+      "stable_core": 43,
+      "three_axes": 4,
+      "stable_core_three_axes": 4,
+      "all_fits": 2,
+      "all_fits_ranks": [
+        2,
+        4
+      ]
+    },
+    "failed": {
+      "overdense_core": 56,
+      "contracting_small": 47,
+      "contracting_large": 44,
+      "contracting_both": 44,
+      "core_and_contracting": 44,
+      "stable_core": 43,
+      "three_axes": 4,
+      "stable_core_three_axes": 4,
+      "all_fits": 2,
+      "all_fits_ranks": [
+        2,
+        4
+      ]
+    },
+    "changed_ranks": {
+      "overdense_core": [],
+      "contracting_small": [],
+      "contracting_large": [],
+      "contracting_both": [],
+      "core_and_contracting": [],
+      "stable_core": [],
+      "three_axes": [],
+      "stable_core_three_axes": [],
+      "all_fits": []
+    },
+    "rms_delta_C": [
+      0.27192680046455375,
+      0.038036401204345566
+    ],
+    "max_abs_delta_C": [
+      1.2776381236035057,
+      0.12453717114121421
+    ]
+  },
+  "failed_selection": {
+    "n": 59,
+    "q": {
+      "overdense_core": 59,
+      "contracting_small": 50,
+      "contracting_large": 47,
+      "contracting_both": 47,
+      "core_and_contracting": 47,
+      "stable_core": 45,
+      "three_axes": 4,
+      "stable_core_three_axes": 4,
+      "all_fits": 1,
+      "all_fits_ranks": [
+        4
+      ]
+    },
+    "failed": {
+      "overdense_core": 59,
+      "contracting_small": 50,
+      "contracting_large": 47,
+      "contracting_both": 47,
+      "core_and_contracting": 47,
+      "stable_core": 45,
+      "three_axes": 4,
+      "stable_core_three_axes": 4,
+      "all_fits": 1,
+      "all_fits_ranks": [
+        4
+      ]
+    },
+    "changed_ranks": {
+      "overdense_core": [],
+      "contracting_small": [],
+      "contracting_large": [],
+      "contracting_both": [],
+      "core_and_contracting": [],
+      "stable_core": [],
+      "three_axes": [],
+      "stable_core_three_axes": [],
+      "all_fits": []
+    },
+    "rms_delta_C": [
+      0.35657891946662024,
+      0.0780559314211004
+    ],
+    "max_abs_delta_C": [
+      1.7860668233477641,
+      0.5054636105982571
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/analysis/peak_z9_diagnose_1893459/replay/../failed/audit.py", line 125, in <module>
+    assert not thermal_failures and not nonpositive, (thermal_failures[:1],nonpositive[:1])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ([[2290, 11, 2, 3, 6.8836458622852114e-15, 6.883645756406093e-15, 1.0587911840678754e-22, 1.5381255881696115e-08, 806025, 806025]], [])
