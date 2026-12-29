@@ -137,7 +137,8 @@ def midplane_rar(ring):
     return result
 
 
-def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None, baryon_grid=None):
+def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None,
+            baryon_grid=None, baryon_anchor_level=None):
     radii, heights, center, normal = map(np.asarray, (radii, heights, center, normal))
     if not (radii.ndim == heights.ndim == 1 and radii.size and heights.size
             and center.shape == normal.shape == (3,)
@@ -232,7 +233,8 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
 
     if baryon_grid is not None:
         from rar_zoom_source import extract, point_forces
-        (gas_stars, sinks), _, meta = extract(snapshot, center, *baryon_grid, split_sinks=True)
+        (gas_stars, sinks), _, meta = extract(snapshot, center, *baryon_grid,
+                                               anchor_level=baryon_anchor_level, split_sinks=True)
         at = meta["center_grid"] + displacement / meta["cell_kpc"]
         directions = np.broadcast_to(radial, displacement.shape)
         def project(mass):

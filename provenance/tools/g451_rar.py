@@ -1,0 +1,147 @@
+"""Stellar-frame RAR diagnostics at common proper radii in two evolved outputs."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+import h5py
+import numpy as np
+
+from rar_zoom_ring_forces import measure
+from zoom_stellar_groups import measure as catalogue
+
+MESHES = ("base", "fine", "wide")
+CHANNELS = {"gravity":"gravity_residual_dex", "rotation":"gas_rotation_residual_dex"}
+
+
+def inventory(path, model, link, count):
+    with h5py.File(path) as f:
+        h = f["header"].attrs
+        a, h0, box, om, ob = [h[k].item() for k in ("aexp","h0","boxlen_ini","omega_m","omega_b")]
+        enabled = np.asarray(h.get("qumond_force_enabled",0)).item()
+        if not (0 < ob <= om*(1+1e-6) and enabled == int(model=="q")):
+            raise ValueError("Unexpected baryon fraction or gravity flag")
+        if model=="q" and h["qumond_source_generation"].item()!=h["nstep_coarse"].item():
+            raise ValueError("Stale QUMOND force")
+        p = f["particles"]
+        dark = 0
+        for start in range(0, p["ptypep"].size, 262144):
+            species = p["ptypep"][start:start+262144]
+            if not np.isin(species,[0,1,2]).all():
+                raise ValueError("Unknown particle family")
+            dark += int((species==0).sum())
+        if ((model=="l") != (dark>0) or
+                (model=="q") != math.isclose(om,ob,rel_tol=1e-6)):
+            raise ValueError("Wrong matter content for selected model")
+    cat = catalogue(path, link, count, kinematics=True)
+    cat.update(snapshot=str(path.resolve()),cdm_records=dark,omega_b=ob,omega_m=om,
+               h0=h0,box_mpc_h=box)
+    return cat
+
+
+def reduce_ring(rows, dx):
+    r = rows["base"]
+    gas = r["gas"]
+    radius = r["radius_physical_kpc"]
+    flags = set()
+    for name,row in rows.items():
+        if (row["gas"]!=gas or row["radius_physical_kpc"]!=radius or
+                row["inward_force_median_m_s2"]!=r["inward_force_median_m_s2"]):
+            raise ValueError("Native force, gas or sample changed across baryon solves")
+        flags.update(row["rar_gas_stars"]["flags"])
+    if radius < 2*max(dx,r["cell_width_physical_min_median_max_kpc"][-1]):
+        flags.add("fewer_than_two_cells_per_radius")
+    if abs(gas["mean_vphi_km_s"])<=max(gas["rms_vr_km_s"], math.sqrt(gas["variance_vphi_km2_s2"])):
+        flags.add("azimuthal_streaming_not_dominant")
+    values = {k:{name:row["rar_gas_stars"][col] for name,row in rows.items()}
+              for k,col in CHANNELS.items()}
+    if any(v is None or not math.isfinite(v) for d in values.values() for v in d.values()):
+        flags.add("incomplete_residuals")
+    return dict(radius_kpc=radius, vphi_kms=gas["mean_vphi_km_s"], vc_kms=r["force_equivalent_speed_km_s"],
+                vr_rms_kms=gas["rms_vr_km_s"], sigma_phi_kms=math.sqrt(gas["variance_vphi_km2_s2"]),
+                native_leaves=r["distinct_leaf_cells"],g_grav=r["inward_force_median_m_s2"],
+                g_rot=r["gas_rotation_acceleration_m_s2"],
+                g_bar={k:v["newtonian_gas_stars_inward_median_m_s2"] for k,v in rows.items()},
+                g_sink={k:v["newtonian_sink_inward_median_m_s2"] for k,v in rows.items()},
+                residuals_dex=values,flags=sorted(flags))
+
+
+def profile(path, cat, group_id, radii, level, size, angles):
+    report = dict(snapshot=cat["snapshot"],stars=cat["positive_mass_stars"],
+                  cdm_records=cat["cdm_records"],associations=len(cat["groups"]),rings=[])
+    if group_id is None:
+        report["status"] = ("no_stars" if not report["stars"] else
+                            "no_association" if not cat["groups"] else "select_stellar_association")
+        report["available_ids"] = [g["first_star_id"] for g in cat["groups"]]
+        return report
+    selected = [g for g in cat["groups"] if g["first_star_id"]==group_id]
+    if len(selected)!=1:
+        raise ValueError("Stellar association is absent or ambiguous")
+    group, = selected
+    report["group"] = group
+    motion = group["kinematics"]
+    if not motion or motion["spin_axis"] is None or group["centre_box"] is None:
+        return dict(report,status="no_stellar_frame")
+    grids = [(level,size),(level+1,2*size),(level,2*size)]
+    data = {name:measure(path,radii,[0.],group["centre_box"],motion["spin_axis"],angles,
+                         ideal_gas_systemic_kms=motion["bulk_velocity_kms"],
+                         baryon_grid=grid,baryon_anchor_level=level)
+            for name,grid in zip(MESHES,grids,strict=True)}
+    sources = {name:value["baryon_source"] for name,value in data.items()}
+    coarse,fine = sources["base"],sources["fine"]
+    if np.any(2*np.array(coarse["start"])!=fine["start"]):
+        raise ValueError("Fine cutout moved")
+    for key,mass in coarse["mass_msun"].items():
+        if not math.isclose(mass,fine["mass_msun"][key],rel_tol=1e-9):
+            raise ValueError("Mesh change altered source mass")
+    report.update(status="stellar_frame",sources=sources)
+    for rows in zip(*(data[k]["rings"] for k in MESHES),strict=True):
+        report["rings"].append(reduce_ring(dict(zip(MESHES,rows)),coarse["cell_kpc"]))
+    return report
+
+
+def pair(paths, ids, radii, *, link, count, level, size, angles=64):
+    if len(radii)<3 or not np.all(np.isfinite(radii)) or min(radii)<=0 or not np.all(np.diff(radii)>0):
+        raise ValueError("Require at least three increasing positive radii")
+    if not 1<=level<=21 or size<8 or size%2 or size*2>2**level:
+        raise ValueError("Invalid nested source grids")
+    cats = {m:inventory(paths[m],m,link,count) for m in ("l","q")}
+    for key in ("scale_factor","h0","box_mpc_h","omega_b","physical_box_kpc"):
+        if not math.isclose(cats["l"][key],cats["q"][key],rel_tol=1e-7):
+            raise ValueError("Unmatched "+key)
+    output = {m:profile(paths[m],cats[m],ids[m],radii,level,size,angles) for m in cats}
+    common = []
+    if all(output[m]["rings"] for m in output):
+        for l,q in zip(output["l"]["rings"],output["q"]["rings"],strict=True):
+            if l["radius_kpc"]!=q["radius_kpc"]:
+                raise ValueError("Inconsistent proper radii")
+            if l["flags"] or q["flags"]:
+                continue
+            diff = {}
+            for k in CHANNELS:
+                left,right = l["residuals_dex"][k],q["residuals_dex"][k]
+                shifts = [x-y for x in right.values() for y in left.values()]
+                diff[k] = dict(fine=right["fine"]-left["fine"],min=min(shifts),max=max(shifts))
+            common.append(dict(radius_kpc=l["radius_kpc"],q_minus_l_dex=diff))
+    return dict(aexp=cats["l"]["scale_factor"],radii_kpc=list(radii),link_kpc=link,min_stars=count,
+                azimuths=angles,models=output,common_streaming_rings=common,
+                scope="Independent associations. No descendant match or disc certification. Accelerations in m/s^2.")
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    for m in ("l","q"):
+        cli.add_argument("--"+m,type=Path,required=True)
+        cli.add_argument("--"+m+"-id",type=int)
+    cli.add_argument("--radii",type=float,nargs="+",required=True)
+    cli.add_argument("--grid",type=int,nargs=2,required=True)
+    cli.add_argument("--link",type=float,required=True)
+    cli.add_argument("--min-stars",type=int,required=True)
+    args = cli.parse_args()
+    result = pair(dict(l=args.l,q=args.q),dict(l=args.l_id,q=args.q_id),args.radii,
+                  link=args.link,count=args.min_stars,level=args.grid[0],size=args.grid[1])
+    print(json.dumps(result,indent=2,allow_nan=False))
+
+
+if __name__=="__main__":
+    main()

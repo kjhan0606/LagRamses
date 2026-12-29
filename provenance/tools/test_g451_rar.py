@@ -1,0 +1,109 @@
+"""Exercise the reader, stellar frame, baryon solve and two RAR channels together."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import h5py
+import numpy as np
+
+from g451_rar import pair
+from rar_zoom_source import CHILD
+
+
+def fixture(path, q, *, radial=False):
+    # Same physical gas and stars in 32 proper kpc. Different bulk velocity,
+    # stellar IDs, native gravity amplitude and gas rotation. Not an evolution.
+    om = .05 if q else .3
+    n = 32
+    centre = np.array([16.34,15.94,16.08])
+    bulk = np.array([5.,-2.,7.])*(1 if q else -1)
+    with h5py.File(path,"w") as f:
+        f.create_group("header").attrs.update(aexp=1.,boxlen_ini=.0224,h0=70.,
+            omega_m=om,omega_b=.05,levelmin=5,nlevelmax=5,boxlen=1.,nboundary=0,
+            gamma=5/3,qumond_force_enabled=int(q),qumond_source_generation=12,nstep_coarse=12)
+        p = f.create_group("particles")
+        p.attrs["npart_total"] = 4 if q else 5
+        p["mass"] = [.001/om]*4+([] if q else [.8])
+        p["identity"] = np.arange(11,15) if q else np.arange(1,6)
+        p["ptypep"] = [1]*4+([] if q else [0])
+        stars = np.array([[.2,0,0],[0,.2,0],[-.2,0,0],[0,-.2,0]])
+        if not q:
+            stars = np.vstack((stars,[0.,0.,0.]))
+        parent = np.indices((16,)*3).reshape(3,-1).T
+        cell = (2*parent[:,None,:]+CHILD).reshape(-1,3)+.5
+        x = cell-centre
+        octs = f.create_group("amr/level_5")
+        octs["son_flag"] = np.zeros(len(x),dtype=int)
+        gas = f.create_group("hydro/level_5")
+        gravity = f.create_group("gravity/level_5")
+        v = (2 if q else 1)*(x if radial else np.cross([0.,0.,1.],x))+bulk
+        rho = np.full(len(x),.04/om)
+        gas["uold_1"] = rho
+        gas["uold_5"] = rho*(3.+.5*np.sum(v*v,axis=1))
+        for i in range(3):
+            p[f"x_{i+1}"] = (stars[:,i]+centre[i])/n
+            p[f"v_{i+1}"] = np.cross([0.,0.,1.],stars)[:,i]+bulk[i]
+            octs[f"xg_{i+1}"] = (2*parent[:,i]+1.)/n
+            gas[f"uold_{i+2}"] = rho*v[:,i]
+            gravity[f"f_{i+1}"] = -(3. if q else 1.)*x[:,i]+bulk[i]
+
+
+class PairTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.paths = {m:Path(tmp.name)/(m+".h5") for m in ("l","q")}
+        for m,p in self.paths.items():
+            fixture(p,m=="q")
+
+    def run_pair(self, ids=None):
+        return pair(self.paths,ids or dict(l=1,q=11),[2.4,3.4,4.4],link=1.,count=2,
+                    level=5,size=16,angles=64)
+
+    def test_both_channels(self):
+        output = self.run_pair()
+        json.dumps(output,allow_nan=False)
+        self.assertEqual(len(output["common_streaming_rings"]),3)
+        l,q = output["models"].values()
+        for a,b,c in zip(l["rings"],q["rings"],output["common_streaming_rings"],strict=True):
+            self.assertGreater(a["vphi_kms"],0.)
+            self.assertAlmostEqual(b["vphi_kms"]/a["vphi_kms"],2.)
+            self.assertAlmostEqual(b["g_grav"]/a["g_grav"],3.)
+            for grid in ("base","fine","wide"):
+                self.assertGreater(a["g_bar"][grid],0.)
+                self.assertAlmostEqual(b["g_bar"][grid]/a["g_bar"][grid],1.)
+            for channel,factor in (("gravity",3.),("rotation",4.)):
+                r = c["q_minus_l_dex"][channel]
+                self.assertAlmostEqual(r["fine"],np.log10(factor),places=10)
+                self.assertLessEqual(r["min"],r["fine"])
+                self.assertGreaterEqual(r["max"],r["fine"])
+
+    def test_radial_motion(self):
+        fixture(self.paths["q"],True,radial=True)
+        output = self.run_pair()
+        self.assertFalse(output["common_streaming_rings"])
+        for r in output["models"]["q"]["rings"]:
+            self.assertIn("azimuthal_streaming_not_dominant",r["flags"])
+
+    def test_selection(self):
+        result = self.run_pair(dict(l=None,q=None))
+        self.assertFalse(result["common_streaming_rings"])
+        self.assertEqual(result["models"]["q"]["available_ids"],[11])
+        with self.assertRaisesRegex(ValueError,"absent"):
+            self.run_pair(dict(l=1,q=1))
+
+    def test_epoch_and_force(self):
+        with h5py.File(self.paths["q"],"r+") as f:
+            f["header"].attrs["aexp"] = .98
+        with self.assertRaisesRegex(ValueError,"Unmatched"):
+            self.run_pair()
+        with h5py.File(self.paths["q"],"r+") as f:
+            f["header"].attrs["qumond_source_generation"] = 11
+        with self.assertRaisesRegex(ValueError,"Stale"):
+            self.run_pair()
+
+    def test_switch_models(self):
+        self.paths["l"],self.paths["q"] = self.paths["q"],self.paths["l"]
+        with self.assertRaisesRegex(ValueError,"gravity flag"):
+            self.run_pair()
