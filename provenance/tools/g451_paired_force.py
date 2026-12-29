@@ -153,7 +153,14 @@ def sample(path,model,prior,native):
         data = gas_fields(f,model,state)
         dm = {} if q else dark_matter(f["particles"],count)
     mass = 0. if q else dm[256].mean()
-    np.testing.assert_allclose([data[0].sum(),mass],[ob/om,1.-ob/om],rtol=1.e-5,atol=1.e-12)
+    # The baryon-only header rounds Omega_m and Omega_b differently.
+    # Its particle count, checked above, is exactly zero.
+    np.testing.assert_allclose(data[0].sum(),ob/om,rtol=1.e-7,atol=0.)
+    if q:
+        assert mass==0.
+        np.testing.assert_allclose(ob/om,1.,rtol=1.e-7,atol=0.)
+    else:
+        np.testing.assert_allclose(mass,1.-ob/om,rtol=1.e-5,atol=0.)
     hubble = a**2*np.sqrt(om/a**3+info["omega_k"]/a**2+info["omega_l"])
     ref = prior["all_tag"]
     length = 1000*box*a/(h0/100)
