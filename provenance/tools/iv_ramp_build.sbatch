@@ -31,6 +31,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 cp "$donor/revision.txt" donor.txt
 show iv_ramp.f90 >iv_ramp.f90
+show iv_account.f90 >iv_account.f90
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export OMP_NUM_THREADS=1 LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -48,7 +49,12 @@ for line, before, clock in (("call compute_mond_phantom_density(ilevel, .false.)
     assert body.count(line)==1
     hook="call iv_disc_field(ilevel,."+clock+".)"
     body=body.replace(line,hook+"\n           "+line if before else line+"\n  "+hook)
-Path(file.name).write_text(body+"\n"+Path("iv_ramp.f90").read_text())
+for sign, ready in (("-", "false"), ("+", "true")):
+    line="        call synchro_hydro_fine(ilevel,"+sign+"0.5*dtnew(ilevel))"
+    assert body.count(line)==1
+    hook="        call iv_disc_account(ilevel,."+ready+".)"
+    body=body.replace(line,hook+"\n"+line)
+Path(file.name).write_text(body+"\n"+Path("iv_ramp.f90").read_text()+"\n"+Path("iv_account.f90").read_text())
 lines=(donor/"make.log").read_text().splitlines()
 def command(s):
     line,=[row for row in lines if row.startswith('mpiifx ') and s in row]
@@ -71,6 +77,7 @@ PY
 sha256sum --strict --status -c donor.sha256
 test -x ramses_final3d
 grep -aFq IV_RAMP ramses_final3d
-sha256sum ramses_final3d job.sbatch iv_ramp.f90 amr_step.jaehyun.f90 donor.txt donor.sha256 build.log revision.txt compiler.txt >payload.sha256
+grep -aFq IV_WORK ramses_final3d
+sha256sum ramses_final3d job.sbatch iv_ramp.f90 iv_account.f90 amr_step.jaehyun.f90 donor.txt donor.sha256 build.log revision.txt compiler.txt >payload.sha256
 sha256sum --strict --status -c payload.sha256
 echo IV_RAMP_BUILD_VERIFIED >COMPLETE
