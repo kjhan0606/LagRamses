@@ -9,7 +9,7 @@ subroutine iv_disc_field(ilevel,clock)
   real(dp),parameter::end_code=1.63056015142840627d-1
   real(dp)::u,weight,now,delta,next_time
   integer,save::steps=0
-  integer::unit
+  integer::unit,phase
   character(len=12),save::branch
   if(steps==0)then
      if(cosmo.or.pic.or..not.hydro.or.nrestart/=0.or.use_bimond.or.ncpu/=1)error stop "IV_RAMP domain"
@@ -40,6 +40,13 @@ subroutine iv_disc_field(ilevel,clock)
      u=(now-8d0)/2d0
   case('slow')
      u=now/10d0
+  case('cycle')
+     ! Traverse the same cubic up, down and up over the first 10 Myr.
+     ! Multiplication by three permutes residues modulo 200 and 400.
+     ! Folding the index preserves the histogram including both endpoints.
+     phase=mod(3*min(nstep_coarse,steps/2),steps)
+     phase=min(phase,steps-phase)
+     u=2d0*real(phase,dp)/real(steps,dp)
   case default
      error stop "IV_RAMP history"
   end select
