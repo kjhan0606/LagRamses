@@ -1,0 +1,280 @@
+{
+  "l": {
+    "rank_peak_KiB": {
+      "1801900": 7072672,
+      "1802556": 6379640,
+      "1804770": 7061132
+    },
+    "maximum_GiB": 6.745025634765625,
+    "latest": {
+      "model": "l",
+      "aexp": 0.01671340772891733,
+      "redshift": 58.83220275717994,
+      "step": 572,
+      "leaves": 52667756,
+      "tagged_leaves": 30824493,
+      "tagged_mass_box": 7.052136620425033e-05,
+      "gas_mass_box": 0.1565133307208295,
+      "peak_tagged_hydrogen_cm3": 0.07932251531065102,
+      "checkpoint_bytes": 17016522480,
+      "particles": 51043042,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0.0,
+      "active_initial_stellar_mass_code": 0.0
+    },
+    "forecasts": {
+      "z39_to_z29": {
+        "target_a": 0.03333333333333333,
+        "startup_and_tail_s": 434.08000000000345,
+        "windows": {
+          "4": {
+            "step_s": 221.63500000000022,
+            "advance": 0.0009000828965531224,
+            "equivalent_steps": 319.6173080873579,
+            "steps": 320,
+            "hours": 19.75990138888891
+          },
+          "12": {
+            "step_s": 219.2508333333335,
+            "advance": 0.0009004605631115992,
+            "equivalent_steps": 319.48325583263414,
+            "steps": 320,
+            "hours": 19.548637731481495
+          }
+        },
+        "longest_hours": 19.75990138888891,
+        "previous_max_ratio": 1.0044231214118307,
+        "stress_hours": 19.847301831817767,
+        "below_limits": true
+      },
+      "z39_to_z34": {
+        "target_a": 0.02857142857142857,
+        "startup_and_tail_s": 434.08000000000345,
+        "windows": {
+          "4": {
+            "step_s": 221.63500000000022,
+            "advance": 0.0009000828965531224,
+            "equivalent_steps": 148.35454949303286,
+            "steps": 149,
+            "hours": 9.232238888888899
+          },
+          "12": {
+            "step_s": 219.2508333333335,
+            "advance": 0.0009004605631115992,
+            "equivalent_steps": 148.29232738754965,
+            "steps": 149,
+            "hours": 9.134223148148156
+          }
+        },
+        "longest_hours": 9.232238888888899,
+        "previous_max_ratio": 1.0044231214118307,
+        "stress_hours": 9.27307420239748,
+        "below_limits": true
+      },
+      "z34_to_z29": {
+        "target_a": 0.03333333333333333,
+        "startup_and_tail_s": 434.08000000000345,
+        "windows": {
+          "4": {
+            "step_s": 221.63500000000022,
+            "advance": 0.0009000828965531224,
+            "equivalent_steps": 171.26275859432516,
+            "steps": 172,
+            "hours": 10.648240277777788
+          },
+          "12": {
+            "step_s": 219.2508333333335,
+            "advance": 0.0009004605631115992,
+            "equivalent_steps": 171.1909284450846,
+            "steps": 172,
+            "hours": 10.53499236111112
+          }
+        },
+        "longest_hours": 10.648240277777788,
+        "previous_max_ratio": 1.0044231214118307,
+        "stress_hours": 10.695338737348745,
+        "below_limits": true
+      },
+      "matched_to_z39": {
+        "target_a": 0.025,
+        "startup_and_tail_s": 434.08000000000345,
+        "windows": {
+          "4": {
+            "step_s": 221.63500000000022,
+            "advance": 0.0009000828965531224,
+            "equivalent_steps": 247.51692474547966,
+            "steps": 248,
+            "hours": 15.327201388888904
+          },
+          "12": {
+            "step_s": 219.2508333333335,
+            "advance": 0.0009004605631115992,
+            "equivalent_steps": 247.4131124643395,
+            "steps": 248,
+            "hours": 15.163621064814828
+          }
+        },
+        "longest_hours": 15.327201388888904,
+        "previous_max_ratio": 1.0044231214118307,
+        "stress_hours": 15.394995461535538,
+        "below_limits": true
+      },
+      "to_matched": {
+        "target_a": 0.020007157295233967,
+        "startup_and_tail_s": 434.08000000000345,
+        "windows": {
+          "4": {
+            "step_s": 221.63500000000022,
+            "advance": 0.0009000828965531224,
+            "equivalent_steps": 199.84694705632776,
+            "steps": 200,
+            "hours": 12.372068055555568
+          },
+          "12": {
+            "step_s": 219.2508333333335,
+            "advance": 0.0009004605631115992,
+            "equivalent_steps": 199.7631282731308,
+            "steps": 200,
+            "hours": 12.24027662037038
+          }
+        },
+        "longest_hours": 12.372068055555568,
+        "previous_max_ratio": 1.0044231214118307,
+        "stress_hours": 12.426791214680721,
+        "below_limits": true
+      }
+    },
+    "standard_GiB_per_rank": 32,
+    "meets_memory_rule_so_far": true
+  },
+  "q": {
+    "rank_peak_KiB": {
+      "1801899": 10025576,
+      "1802555": 10263840,
+      "1804769": 11467808,
+      "1804835": 11711464
+    },
+    "maximum_GiB": 11.168922424316406,
+    "latest": {
+      "model": "q",
+      "aexp": 0.020007157295233967,
+      "redshift": 48.98211316298375,
+      "step": 621,
+      "leaves": 48559365,
+      "tagged_leaves": 30893150,
+      "tagged_mass_box": 0.0004496127240289743,
+      "gas_mass_box": 1.0000000242607905,
+      "peak_tagged_hydrogen_cm3": 0.023987357381848762,
+      "checkpoint_bytes": 10865654568,
+      "particles": 0,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0.0,
+      "active_initial_stellar_mass_code": 0.0
+    },
+    "forecasts": {
+      "z39_to_z29": {
+        "target_a": 0.03333333333333333,
+        "startup_and_tail_s": 1166.4399999999964,
+        "windows": {
+          "4": {
+            "step_s": 442.0199999999986,
+            "advance": 0.04251224953403216,
+            "equivalent_steps": 179.48767041897747,
+            "steps": 180,
+            "hours": 22.30222777777771
+          },
+          "12": {
+            "step_s": 442.59583333333285,
+            "advance": 0.04250173853774745,
+            "equivalent_steps": 179.53205905581524,
+            "steps": 180,
+            "hours": 22.330859490740718
+          }
+        },
+        "longest_hours": 22.330859490740718,
+        "previous_max_ratio": 1.9694302074441767,
+        "stress_hours": 43.979069239256255,
+        "below_limits": true
+      },
+      "z39_to_z34": {
+        "target_a": 0.02857142857142857,
+        "startup_and_tail_s": 1166.4399999999964,
+        "windows": {
+          "4": {
+            "step_s": 442.0199999999986,
+            "advance": 0.04251224953403216,
+            "equivalent_steps": 86.53080499365718,
+            "steps": 87,
+            "hours": 10.883377777777744
+          },
+          "12": {
+            "step_s": 442.59583333333285,
+            "advance": 0.04250173853774745,
+            "equivalent_steps": 86.55220470578881,
+            "steps": 87,
+            "hours": 10.897133796296284
+          }
+        },
+        "longest_hours": 10.897133796296284,
+        "previous_max_ratio": 1.9694302074441767,
+        "stress_hours": 21.46114447298674,
+        "below_limits": true
+      },
+      "z34_to_z29": {
+        "target_a": 0.03333333333333333,
+        "startup_and_tail_s": 1166.4399999999964,
+        "windows": {
+          "4": {
+            "step_s": 442.0199999999986,
+            "advance": 0.04251224953403216,
+            "equivalent_steps": 92.95686542532025,
+            "steps": 93,
+            "hours": 11.620077777777741
+          },
+          "12": {
+            "step_s": 442.59583333333285,
+            "advance": 0.04250173853774745,
+            "equivalent_steps": 92.97985435002639,
+            "steps": 93,
+            "hours": 11.634793518518505
+          }
+        },
+        "longest_hours": 11.634793518518505,
+        "previous_max_ratio": 1.9694302074441767,
+        "stress_hours": 22.913913812746063,
+        "below_limits": true
+      },
+      "matched_to_z39": {
+        "target_a": 0.025,
+        "startup_and_tail_s": 1166.4399999999964,
+        "windows": {
+          "4": {
+            "step_s": 442.0199999999986,
+            "advance": 0.04251224953403216,
+            "equivalent_steps": 157.88400316371693,
+            "steps": 158,
+            "hours": 19.600994444444385
+          },
+          "12": {
+            "step_s": 442.59583333333285,
+            "advance": 0.04250173853774745,
+            "equivalent_steps": 157.9230490528444,
+            "steps": 158,
+            "hours": 19.626107175925902
+          }
+        },
+        "longest_hours": 19.626107175925902,
+        "previous_max_ratio": 1.9694302074441767,
+        "stress_hours": 38.6522483268054,
+        "below_limits": true
+      }
+    },
+    "standard_GiB_per_rank": 20
+  }
+}
