@@ -1,0 +1,58 @@
+{
+  "branches": {
+    "weak": {
+      "gravity_standard": 0.0635050717910044,
+      "rotation_standard": 0.03188574725429483,
+      "gravity_plane": 0.06321735092516138,
+      "rotation_plane": 0.03213350169137641,
+      "gravity_layer": 0.05966516094115153,
+      "rotation_layer": 0.0370959684669625,
+      "time_myr": 20.047743832302
+    },
+    "jump": {
+      "gravity_standard": -0.08524968000765651,
+      "rotation_standard": 0.032511726597756294,
+      "gravity_plane": -0.08558092096715222,
+      "rotation_plane": 0.032804176018836145,
+      "gravity_layer": -0.0857367330208412,
+      "rotation_layer": 0.037050579028175434,
+      "time_myr": 20.047901125507654
+    }
+  },
+  "contrasts": {
+    "jump_minus_weak": {
+      "outer3": {
+        "bar_layer": -2.510233572435675e-14,
+        "bar_plane": -2.4676353114329383e-14,
+        "bar_standard": -2.4489500433468367e-14,
+        "boundary_fraction": -1.1229262812977926e-09,
+        "centroid_kpc": -0.00295675812446336,
+        "gbar": -2.4489500433468367e-14,
+        "gravity": -5.957915565691596e-12,
+        "gravity_layer": -0.23940254740302955,
+        "gravity_plane": -0.24163839980578064,
+        "gravity_standard": -0.241829677203244,
+        "mean_vr_kms": 3.415396158008344,
+        "mean_vz_kms": -0.4990389913212545,
+        "rms_vr_kms": 3.2540898730145345,
+        "rotation": -1.7925702130328537e-13,
+        "rotation_layer": -0.0027889853835399805,
+        "rotation_plane": -0.00311113963007092,
+        "rotation_standard": -0.0031339168706081603,
+        "sigma_phi_kms": -0.08337611414813696,
+        "total_layer": -5.5929277081976284e-12,
+        "total_plane": -5.948714735937001e-12,
+        "total_standard": -5.957915565691596e-12,
+        "vphi_kms": -0.33475209895963803
+      },
+      "D_dex": {
+        "gravity_standard": -0.1487547517986609,
+        "rotation_standard": 0.0006259793434614663,
+        "gravity_plane": -0.1487982718923136,
+        "rotation_plane": 0.000670674327459736,
+        "gravity_layer": -0.1454018939619927,
+        "rotation_layer": -4.5389438787069025e-05
+      }
+    }
+  }
+}
