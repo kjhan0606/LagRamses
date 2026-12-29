@@ -1,0 +1,938 @@
+[
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "zero",
+    "sign": 0,
+    "e": 0.0,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.04267424941838471,
+      "inner_dex": -0.04470531363711672,
+      "outer_dex": -0.002031064218732004,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "zero",
+    "sign": 0,
+    "e": 0.0,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.04243726021880508,
+      "inner_dex": -0.05078040577479944,
+      "outer_dex": -0.008343145555994358,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "x",
+    "sign": 1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.03636688814131572,
+      "inner_dex": -0.06728895284748138,
+      "outer_dex": -0.030922064706165653,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "x",
+    "sign": 1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.02840095277849164,
+      "inner_dex": -0.05615596087605734,
+      "outer_dex": -0.027755008097565703,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "x",
+    "sign": 1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.016186802921694943,
+      "inner_dex": -0.3514229367293007,
+      "outer_dex": -0.36760973965099564,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "x",
+    "sign": 1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.012925837860815748,
+      "inner_dex": -0.3505959275934997,
+      "outer_dex": -0.36352176545431547,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "x",
+    "sign": -1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.03720002219369041,
+      "inner_dex": -0.06867246593069283,
+      "outer_dex": -0.03147244373700242,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "x",
+    "sign": -1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.03566709527287741,
+      "inner_dex": -0.0767381912259119,
+      "outer_dex": -0.04107109595303449,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "x",
+    "sign": -1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.013111077359080292,
+      "inner_dex": -0.3537065362143273,
+      "outer_dex": -0.3668176135734076,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "x",
+    "sign": -1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.014241314297558094,
+      "inner_dex": -0.3730275134405255,
+      "outer_dex": -0.3872688277380836,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "y",
+    "sign": 1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.036833151687718876,
+      "inner_dex": -0.06741806059049675,
+      "outer_dex": -0.030584908902777874,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "y",
+    "sign": 1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.04614641389921041,
+      "inner_dex": -0.08661185876303416,
+      "outer_dex": -0.04046544486382375,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "y",
+    "sign": 1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.016319492325662377,
+      "inner_dex": -0.35195996291881687,
+      "outer_dex": -0.36827945524447925,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "y",
+    "sign": 1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.01587272606690565,
+      "inner_dex": -0.3708586540773477,
+      "outer_dex": -0.38673138014425334,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "y",
+    "sign": -1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.037268357182572195,
+      "inner_dex": -0.0685273336374334,
+      "outer_dex": -0.0312589764548612,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "y",
+    "sign": -1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.028363638393126278,
+      "inner_dex": -0.07486239939099626,
+      "outer_dex": -0.04649876099786998,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "y",
+    "sign": -1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.013795869165941721,
+      "inner_dex": -0.3559473763467406,
+      "outer_dex": -0.36974324551268234,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "y",
+    "sign": -1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.023673601675709477,
+      "inner_dex": -0.3524277227718334,
+      "outer_dex": -0.37610132444754285,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "z",
+    "sign": 1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.025285721813600004,
+      "inner_dex": -0.039630083443211284,
+      "outer_dex": -0.01434436162961128,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "z",
+    "sign": 1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.022936727045272276,
+      "inner_dex": -0.0448702353360515,
+      "outer_dex": -0.021933508290779224,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "z",
+    "sign": 1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.011557257151268596,
+      "inner_dex": -0.3977755370728679,
+      "outer_dex": -0.4093327942241365,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "z",
+    "sign": 1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.014172100274904176,
+      "inner_dex": -0.40641700128330555,
+      "outer_dex": -0.4205891015582097,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "z",
+    "sign": -1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.024195966181319285,
+      "inner_dex": -0.03740387566108586,
+      "outer_dex": -0.013207909479766577,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "z",
+    "sign": -1,
+    "e": 0.003,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": 0.024414475090561938,
+      "inner_dex": -0.04345103988915344,
+      "outer_dex": -0.019036564798591504,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "mean",
+    "axis": "z",
+    "sign": -1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.10985190606072326,
+      "inner_dex": 0.12883249965580568,
+      "outer_dex": 0.018980593595082418,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14727261563169836,
+      "inner_dex": 0.11338915578578668,
+      "outer_dex": -0.03388345984591168,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.014451122848053943,
+      "inner_dex": -0.39585723979140575,
+      "outer_dex": -0.4103083626394597,
+      "log_gbar_inner": -12.070665185215601,
+      "log_gbar_outer": -12.101450341532292,
+      "lower_outer_gbar": true
+    }
+  },
+  {
+    "host": "m11b",
+    "n": 384,
+    "box_kpc": 96.0,
+    "statistic": "median",
+    "axis": "z",
+    "sign": -1,
+    "e": 0.03,
+    "halo": {
+      "invalid_kpc": [],
+      "D_dex": -0.1135210903850655,
+      "inner_dex": 0.1436033367292889,
+      "outer_dex": 0.030082246344223407,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "stream": {
+      "invalid_kpc": [],
+      "D_dex": -0.14834993132079521,
+      "inner_dex": 0.12493060474894335,
+      "outer_dex": -0.02341932657185186,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    },
+    "q": {
+      "invalid_kpc": [],
+      "D_dex": -0.013629182511034454,
+      "inner_dex": -0.40635843982600467,
+      "outer_dex": -0.4199876223370391,
+      "log_gbar_inner": -12.092837585883595,
+      "log_gbar_outer": -12.121602859917228,
+      "lower_outer_gbar": true
+    }
+  }
+]

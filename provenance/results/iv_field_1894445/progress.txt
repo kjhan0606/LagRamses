@@ -1,0 +1,16 @@
+independent relative force error 1.16415086421508e-15
+independent relative force error 1.8397286321466056e-15
+external relative error 1.5144663057319552e-15
+m11b 512 zero 0 0.0
+m11b 512 x 1 0.003
+m11b 512 x 1 0.03
+m11b 512 x -1 0.003
+m11b 512 x -1 0.03
+m11b 512 y 1 0.003
+m11b 512 y 1 0.03
+m11b 512 y -1 0.003
+m11b 512 y -1 0.03
+m11b 512 z 1 0.003
+m11b 512 z 1 0.03
+m11b 512 z -1 0.003
+m11b 512 z -1 0.03

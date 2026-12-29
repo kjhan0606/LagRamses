@@ -1,0 +1,19 @@
+{
+  "inner_kpc": [
+    0.25,
+    0.5
+  ],
+  "outer_kpc": [
+    4.0,
+    8.0
+  ],
+  "aexp": 0.01671340772891733,
+  "models": {
+    "l": {
+      "status": "no_stars"
+    },
+    "q": {
+      "status": "no_stars"
+    }
+  }
+}
