@@ -1,0 +1,1 @@
+G451 gas expansion at fixed sites. Seven existing checkpoints and two initial base grids. No evolution, snapshots, backups or field dumps.

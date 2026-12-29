@@ -1,0 +1,1527 @@
+{
+  "centres": {
+    "g451": [
+      126,
+      126,
+      127
+    ],
+    "q_parent": [
+      190,
+      234,
+      38
+    ]
+  },
+  "epochs": {
+    "seed": {
+      "l": {
+        "aexp": 0.01,
+        "redshift": 99.0,
+        "cell_kpc": 1.4497661817102139,
+        "H_kms_kpc": 37.80574734214595,
+        "gas_mean": 1.00000000000005,
+        "sigma_density": 0.06029293941411823,
+        "rms_velocity_kms": 31.005931994727295,
+        "fundamental_density_fraction": 0.01509754174717465,
+        "fundamental_velocity_fraction": 0.45399155606781844,
+        "gas_peak_over_mean": 1.3148509860038757,
+        "peak_xyz": [
+          65,
+          87,
+          129
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 1.0156739309769438,
+            "peak_over_cosmic": 1.2093713730573654,
+            "fundamental_delta": -0.009042995175377702,
+            "fundamental_peculiar_over_H": 0.003031133357646041,
+            "residual_peculiar_over_H": -0.024487695916977522,
+            "peculiar_over_H": -0.021456562559331475,
+            "proper_over_H": 0.9785434374406685,
+            "principal_proper_over_H": [
+              0.9732553999281153,
+              0.9818214783270804,
+              0.9946983313275778
+            ],
+            "rms_kpc": 10.428027323954034,
+            "bulk_kms": [
+              7.733692140817294,
+              15.910254558173973,
+              -22.319308698166473
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.0871481553044622,
+            "peak_over_cosmic": 1.2079850733280182,
+            "fundamental_delta": -0.009161840327827195,
+            "fundamental_peculiar_over_H": 0.003845124567195275,
+            "residual_peculiar_over_H": -0.03946533233476702,
+            "peculiar_over_H": -0.03562020776757174,
+            "proper_over_H": 0.9643797922324282,
+            "principal_proper_over_H": [
+              0.9391061937932054,
+              0.9697517112572058,
+              0.9837626119207523
+            ],
+            "rms_kpc": 2.2313956778155846,
+            "bulk_kms": [
+              9.930547627003904,
+              15.010684270570962,
+              -26.22464719084232
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.0743900416335674,
+            "peak_over_cosmic": 1.2093713730573654,
+            "fundamental_delta": -0.009155468588360739,
+            "fundamental_peculiar_over_H": 0.0038456494014962404,
+            "residual_peculiar_over_H": -0.03779462928956282,
+            "peculiar_over_H": -0.033948979888066576,
+            "proper_over_H": 0.9660510201119334,
+            "principal_proper_over_H": [
+              0.9494398740377109,
+              0.9668981211731862,
+              0.9818955124194866
+            ],
+            "rms_kpc": 4.411568215425911,
+            "bulk_kms": [
+              9.64186392970389,
+              15.221869181018963,
+              -24.34331863713425
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.0289938218506074,
+            "peak_over_cosmic": 1.2093713730573654,
+            "fundamental_delta": -0.009129133660730527,
+            "fundamental_peculiar_over_H": 0.003841317782428582,
+            "residual_peculiar_over_H": -0.021317922759870846,
+            "peculiar_over_H": -0.017476604977442262,
+            "proper_over_H": 0.9825233950225577,
+            "principal_proper_over_H": [
+              0.9636073567208077,
+              0.9816054934577345,
+              1.002217566662585
+            ],
+            "rms_kpc": 8.897489719744026,
+            "bulk_kms": [
+              8.772296548076232,
+              15.104313085346327,
+              -22.590899080084103
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9948492387845886,
+            "peak_over_cosmic": 1.098246045410633,
+            "fundamental_delta": 0.01785697728095071,
+            "fundamental_peculiar_over_H": -0.00752262258529896,
+            "residual_peculiar_over_H": 0.004718798494443021,
+            "peculiar_over_H": -0.002803824090855941,
+            "proper_over_H": 0.9971961759091441,
+            "principal_proper_over_H": [
+              0.9733070911885063,
+              0.9918374253586122,
+              1.0265933816991502
+            ],
+            "rms_kpc": 2.219359272707826,
+            "bulk_kms": [
+              2.531168481119233,
+              -19.090131651778528,
+              -11.887270098528665
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.9920766921572393,
+            "peak_over_cosmic": 1.1100997775793076,
+            "fundamental_delta": 0.017844558377889605,
+            "fundamental_peculiar_over_H": -0.007516540395568169,
+            "residual_peculiar_over_H": 0.011440441929111395,
+            "peculiar_over_H": 0.003923901533543222,
+            "proper_over_H": 1.0039239015335433,
+            "principal_proper_over_H": [
+              0.9832764859092181,
+              0.9990125785968715,
+              1.0292489165895757
+            ],
+            "rms_kpc": 4.420806272604563,
+            "bulk_kms": [
+              3.1832635442180104,
+              -19.71155549623322,
+              -10.274247352351601
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.9754996662808831,
+            "peak_over_cosmic": 1.144749104976654,
+            "fundamental_delta": 0.01779323002162478,
+            "fundamental_peculiar_over_H": -0.0074965494234722355,
+            "residual_peculiar_over_H": 0.01652190358748435,
+            "peculiar_over_H": 0.009025354164012105,
+            "proper_over_H": 1.0090253541640122,
+            "principal_proper_over_H": [
+              0.992902954091348,
+              1.0068393535176854,
+              1.0272806570605904
+            ],
+            "rms_kpc": 8.922181642449384,
+            "bulk_kms": [
+              3.7494634968279668,
+              -19.758604025456908,
+              -9.396494909827334
+            ]
+          }
+        }
+      },
+      "q": {
+        "aexp": 0.01,
+        "redshift": 99.0,
+        "cell_kpc": 1.4497661817102139,
+        "H_kms_kpc": 14.95674926171744,
+        "gas_mean": 0.9999999999999972,
+        "sigma_density": 0.00016081361452323654,
+        "rms_velocity_kms": 0.14035101976271686,
+        "fundamental_density_fraction": 0.998311193317931,
+        "fundamental_velocity_fraction": 0.999208687210905,
+        "gas_peak_over_mean": 1.000382377882488,
+        "peak_xyz": [
+          192,
+          233,
+          39
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 0.9998080825056591,
+            "peak_over_cosmic": 0.9998434256121982,
+            "fundamental_delta": -0.0001961378844119212,
+            "fundamental_peculiar_over_H": 5.121798424758167e-05,
+            "residual_peculiar_over_H": -1.620451266692473e-06,
+            "peculiar_over_H": 4.959753298088918e-05,
+            "proper_over_H": 1.0000495975329808,
+            "principal_proper_over_H": [
+              0.9999905299247551,
+              1.0000915566896778,
+              1.0001081125826592
+            ],
+            "rms_kpc": 10.545902507676113,
+            "bulk_kms": [
+              0.09307212136552379,
+              0.05050534827709758,
+              -0.11223890765727097
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9998055031244417,
+            "peak_over_cosmic": 0.9998127806175034,
+            "fundamental_delta": -0.0001987155116850597,
+            "fundamental_peculiar_over_H": 6.545609005494887e-05,
+            "residual_peculiar_over_H": -1.3270409854429877e-06,
+            "peculiar_over_H": 6.41290490695059e-05,
+            "proper_over_H": 1.0000641290490695,
+            "principal_proper_over_H": [
+              0.9999956492246553,
+              1.000092690279629,
+              1.0001040476397562
+            ],
+            "rms_kpc": 2.2288882679654547,
+            "bulk_kms": [
+              0.09379485720160394,
+              0.050519911416476077,
+              -0.11250218575773974
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.9998056367408857,
+            "peak_over_cosmic": 0.999821970865014,
+            "fundamental_delta": -0.0001985773119977595,
+            "fundamental_peculiar_over_H": 6.542589504630697e-05,
+            "residual_peculiar_over_H": -1.3257489986254493e-06,
+            "peculiar_over_H": 6.410014604768156e-05,
+            "proper_over_H": 1.0000641001460477,
+            "principal_proper_over_H": [
+              0.9999956513206084,
+              1.0000926484319286,
+              1.0001040006763386
+            ],
+            "rms_kpc": 4.419250011551188,
+            "bulk_kms": [
+              0.09372842980934702,
+              0.05048449163256669,
+              -0.11242436646262967
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.9998061906672775,
+            "peak_over_cosmic": 0.9998405658552656,
+            "fundamental_delta": -0.00019800612122909564,
+            "fundamental_peculiar_over_H": 6.529267779665655e-05,
+            "residual_peculiar_over_H": -1.321816232624512e-06,
+            "peculiar_over_H": 6.397086156403203e-05,
+            "proper_over_H": 1.000063970861564,
+            "principal_proper_over_H": [
+              0.9999956615059784,
+              1.0000924605518533,
+              1.0001037904886134
+            ],
+            "rms_kpc": 8.932609466795558,
+            "bulk_kms": [
+              0.09345385812496913,
+              0.05033815517053493,
+              -0.11210274211402965
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.0003821125993095,
+            "peak_over_cosmic": 1.0003823504957836,
+            "fundamental_delta": 0.0003872969977330441,
+            "fundamental_peculiar_over_H": -0.00012759577403187683,
+            "residual_peculiar_over_H": 1.6159815462843198e-06,
+            "peculiar_over_H": -0.00012597979248559252,
+            "proper_over_H": 0.9998740202075144,
+            "principal_proper_over_H": [
+              0.9998414222105686,
+              0.9998813462220566,
+              0.9998992921890947
+            ],
+            "rms_kpc": 2.228888237565262,
+            "bulk_kms": [
+              0.0006544383362223265,
+              -0.00031508774937536306,
+              0.00011049370273911515
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.0003818501541681,
+            "peak_over_cosmic": 1.000382377882488,
+            "fundamental_delta": 0.0003870276462187856,
+            "fundamental_peculiar_over_H": -0.00012753692333292429,
+            "residual_peculiar_over_H": 1.6143172599530397e-06,
+            "peculiar_over_H": -0.00012592260607297123,
+            "proper_over_H": 0.999874077393927,
+            "principal_proper_over_H": [
+              0.9998414965369273,
+              0.9998814003913847,
+              0.9998993352509691
+            ],
+            "rms_kpc": 4.419249791734207,
+            "bulk_kms": [
+              0.000651801309444235,
+              -0.000313619345724463,
+              0.00010821991690978256
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.000380764108968,
+            "peak_over_cosmic": 1.000382377882488,
+            "fundamental_delta": 0.00038591439407273804,
+            "fundamental_peculiar_over_H": -0.0001272772823329643,
+            "residual_peculiar_over_H": 1.6084006249860299e-06,
+            "peculiar_over_H": -0.00012566888170797825,
+            "proper_over_H": 0.999874331118292,
+            "principal_proper_over_H": [
+              0.9998418208935084,
+              0.9998816425359865,
+              0.9998995299151632
+            ],
+            "rms_kpc": 8.932607623258887,
+            "bulk_kms": [
+              0.0006409822463508795,
+              -0.0003075850641014812,
+              9.898495253508094e-05
+            ]
+          }
+        }
+      }
+    },
+    "epoch": {
+      "l": {
+        "aexp": 0.011699877790578912,
+        "redshift": 84.4709782357923,
+        "step": 175,
+        "cell_kpc": 1.6930877004749916,
+        "H_kms_kpc": 29.873501238761797,
+        "gas_mean": 1.0000000000000555,
+        "sigma_density": 0.06902809088054405,
+        "rms_velocity_kms": 33.90438938290581,
+        "fundamental_density_fraction": 0.01702385879433637,
+        "fundamental_velocity_fraction": 0.4542148268085278,
+        "gas_peak_over_mean": 1.3791404798647195,
+        "peak_xyz": [
+          201,
+          77,
+          223
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 1.0191844398795076,
+            "peak_over_cosmic": 1.2648553387898627,
+            "fundamental_delta": -0.010997989001509964,
+            "fundamental_peculiar_over_H": 0.003596660816493311,
+            "residual_peculiar_over_H": -0.029012522244980975,
+            "peculiar_over_H": -0.025415861428487653,
+            "proper_over_H": 0.9745841385715124,
+            "principal_proper_over_H": [
+              0.9681928565453034,
+              0.9784530779855839,
+              0.9941320077887478
+            ],
+            "rms_kpc": 12.148861454974051,
+            "bulk_kms": [
+              8.498340461506125,
+              17.29648527566978,
+              -24.424345465741098
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.1036412105572329,
+            "peak_over_cosmic": 1.2600016881073655,
+            "fundamental_delta": -0.01114248958378248,
+            "fundamental_peculiar_over_H": 0.004555054855531114,
+            "residual_peculiar_over_H": -0.04440858145608274,
+            "peculiar_over_H": -0.03985352660055163,
+            "proper_over_H": 0.9601464733994484,
+            "principal_proper_over_H": [
+              0.9350276653175564,
+              0.9644654215565682,
+              0.9804257811155013
+            ],
+            "rms_kpc": 2.6057594543633225,
+            "bulk_kms": [
+              11.062004030944887,
+              16.530947020230816,
+              -29.20241403763651
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.0909776848877397,
+            "peak_over_cosmic": 1.2648553387898627,
+            "fundamental_delta": -0.011134740372041702,
+            "fundamental_peculiar_over_H": 0.004556818794813601,
+            "residual_peculiar_over_H": -0.044197951052735024,
+            "peculiar_over_H": -0.03964113225792143,
+            "proper_over_H": 0.9603588677420786,
+            "principal_proper_over_H": [
+              0.9411649403008471,
+              0.9609846701495837,
+              0.979117795658899
+            ],
+            "rms_kpc": 5.150503907817702,
+            "bulk_kms": [
+              10.704683657541315,
+              16.689640767192298,
+              -26.918068355373695
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.0352807174125456,
+            "peak_over_cosmic": 1.2648553387898627,
+            "fundamental_delta": -0.011102712237266412,
+            "fundamental_peculiar_over_H": 0.004552353274609132,
+            "residual_peculiar_over_H": -0.025198004075422786,
+            "peculiar_over_H": -0.02064565080081365,
+            "proper_over_H": 0.9793543491991864,
+            "principal_proper_over_H": [
+              0.9567846756952291,
+              0.9780655985943906,
+              1.0030104487772689
+            ],
+            "rms_kpc": 10.381973190824796,
+            "bulk_kms": [
+              9.643530411308847,
+              16.43767423926016,
+              -24.77429482760782
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9929259916324675,
+            "peak_over_cosmic": 1.1082724911822412,
+            "fundamental_delta": 0.021708952780309435,
+            "fundamental_peculiar_over_H": -0.008917165283787132,
+            "residual_peculiar_over_H": 0.00631775366583575,
+            "peculiar_over_H": -0.002599411617951381,
+            "proper_over_H": 0.9974005883820486,
+            "principal_proper_over_H": [
+              0.9696185146944037,
+              0.9932130489408973,
+              1.029453619838852
+            ],
+            "rms_kpc": 2.590060793299683,
+            "bulk_kms": [
+              2.9562841482892477,
+              -20.910979167878416,
+              -12.922781926981747
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.990128405286171,
+            "peak_over_cosmic": 1.1124629038541027,
+            "fundamental_delta": 0.02169385496303079,
+            "fundamental_peculiar_over_H": -0.00891027649116197,
+            "residual_peculiar_over_H": 0.013358606902614572,
+            "peculiar_over_H": 0.004448330411452607,
+            "proper_over_H": 1.0044483304114527,
+            "principal_proper_over_H": [
+              0.9800450793340543,
+              0.9999104981803253,
+              1.0330617133319997
+            ],
+            "rms_kpc": 5.162366457396666,
+            "bulk_kms": [
+              3.5470860711695718,
+              -21.61113003183826,
+              -11.251259764176213
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.969940981816868,
+            "peak_over_cosmic": 1.164009146597396,
+            "fundamental_delta": 0.02163145443213955,
+            "fundamental_peculiar_over_H": -0.008885268339224761,
+            "residual_peculiar_over_H": 0.0195738988053703,
+            "peculiar_over_H": 0.01068863046614554,
+            "proper_over_H": 1.0106886304661455,
+            "principal_proper_over_H": [
+              0.9920776707549257,
+              1.008290987925198,
+              1.0316276121603227
+            ],
+            "rms_kpc": 10.416300331527545,
+            "bulk_kms": [
+              4.0950673094642065,
+              -21.595257696860347,
+              -10.212713274257935
+            ]
+          }
+        }
+      },
+      "q": {
+        "aexp": 0.011699877790578905,
+        "redshift": 84.47097823579236,
+        "step": 160,
+        "cell_kpc": 1.6930877004749916,
+        "H_kms_kpc": 11.818646467972078,
+        "gas_mean": 0.9999999999999971,
+        "sigma_density": 0.00029769397801045796,
+        "rms_velocity_kms": 1.372199640408438,
+        "fundamental_density_fraction": 0.9900478801168997,
+        "fundamental_velocity_fraction": 0.9938997465993158,
+        "gas_peak_over_mean": 1.003359767825409,
+        "peak_xyz": [
+          190,
+          234,
+          38
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 0.9996704606287329,
+            "peak_over_cosmic": 0.9997311030205468,
+            "fundamental_delta": -0.00036126041330420864,
+            "fundamental_peculiar_over_H": 0.0005372817949836706,
+            "residual_peculiar_over_H": -0.0001211413802106391,
+            "peculiar_over_H": 0.0004161404147730316,
+            "proper_over_H": 1.0004161404147731,
+            "principal_proper_over_H": [
+              0.9998532334436471,
+              1.000603852729855,
+              1.001190380777902
+            ],
+            "rms_kpc": 12.31586304859551,
+            "bulk_kms": [
+              0.8962468033652973,
+              0.5263571526096482,
+              -1.1153237421237494
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9996665306720846,
+            "peak_over_cosmic": 0.9996799786159707,
+            "fundamental_delta": -0.0003660235555100295,
+            "fundamental_peculiar_over_H": 0.0006902122154434163,
+            "residual_peculiar_over_H": -0.00013422929662656365,
+            "peculiar_over_H": 0.0005559829188168525,
+            "proper_over_H": 1.0005559829188169,
+            "principal_proper_over_H": [
+              0.9999144920642696,
+              1.0006562748179768,
+              1.0010971818299494
+            ],
+            "rms_kpc": 2.60297374832699,
+            "bulk_kms": [
+              0.9023250419709871,
+              0.5266883778085396,
+              -1.1195561417474666
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.9996666662927204,
+            "peak_over_cosmic": 0.9996963585218118,
+            "fundamental_delta": -0.00036576899893069113,
+            "fundamental_peculiar_over_H": 0.0006898937614515791,
+            "residual_peculiar_over_H": -0.00013387155028374908,
+            "peculiar_over_H": 0.0005560222111678297,
+            "proper_over_H": 1.0005560222111678,
+            "principal_proper_over_H": [
+              0.9999145159316789,
+              1.0006567266358721,
+              1.001096823934039
+            ],
+            "rms_kpc": 5.160954874140208,
+            "bulk_kms": [
+              0.9018087108178099,
+              0.5262217597290161,
+              -1.118776426726699
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.9996671160761403,
+            "peak_over_cosmic": 0.9997295756522006,
+            "fundamental_delta": -0.0003647168954776291,
+            "fundamental_peculiar_over_H": 0.0006884887160677613,
+            "residual_peculiar_over_H": -0.00013224720925209023,
+            "peculiar_over_H": 0.000556241506815671,
+            "proper_over_H": 1.0005562415068157,
+            "principal_proper_over_H": [
+              0.9999146551735048,
+              1.0006587819211001,
+              1.0010952869873293
+            ],
+            "rms_kpc": 10.431813805695501,
+            "bulk_kms": [
+              0.8996716396470389,
+              0.5242906792638051,
+              -1.1155419050573512
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.0019991695701862,
+            "peak_over_cosmic": 1.003359767825409,
+            "fundamental_delta": 0.0007148801633250784,
+            "fundamental_peculiar_over_H": -0.0013524014105439643,
+            "residual_peculiar_over_H": -0.007610160639478869,
+            "peculiar_over_H": -0.008962562050022833,
+            "proper_over_H": 0.9910374379499771,
+            "principal_proper_over_H": [
+              0.9878771258318813,
+              0.9917262097198752,
+              0.9935082602815521
+            ],
+            "rms_kpc": 2.602819077145898,
+            "bulk_kms": [
+              0.028058668432029532,
+              -0.009321083334988068,
+              -0.004022620184625857
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.0015073022448382,
+            "peak_over_cosmic": 1.003359767825409,
+            "fundamental_delta": 0.0007143829891780231,
+            "fundamental_peculiar_over_H": -0.0013517860257373897,
+            "residual_peculiar_over_H": -0.00474167131973445,
+            "peculiar_over_H": -0.006093457345471841,
+            "proper_over_H": 0.9939065426545282,
+            "principal_proper_over_H": [
+              0.9917789992227064,
+              0.9943802346008527,
+              0.9955600948580525
+            ],
+            "rms_kpc": 5.160728225013654,
+            "bulk_kms": [
+              0.01712459984613666,
+              -0.005929206329618919,
+              -0.004167485774976926
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.001161133673412,
+            "peak_over_cosmic": 1.003359767825409,
+            "fundamental_delta": 0.0007123281271970454,
+            "fundamental_peculiar_over_H": -0.0013490386782633158,
+            "residual_peculiar_over_H": -0.0027109671730802323,
+            "peculiar_over_H": -0.004060005851343548,
+            "proper_over_H": 0.9959399941486564,
+            "principal_proper_over_H": [
+              0.9946151654028149,
+              0.9962373829523894,
+              0.9969673111989777
+            ],
+            "rms_kpc": 10.431498645644858,
+            "bulk_kms": [
+              0.009316442403845004,
+              -0.003490292137108096,
+              -0.004294563411306114
+            ]
+          }
+        }
+      }
+    },
+    "resume": {
+      "l": {
+        "aexp": 0.013873123562739374,
+        "redshift": 71.0818203252953,
+        "step": 365,
+        "cell_kpc": 2.0075777962533445,
+        "H_kms_kpc": 23.136477396914284,
+        "gas_mean": 1.0000000000000555,
+        "sigma_density": 0.08055542360430734,
+        "rms_velocity_kms": 37.24206824148016,
+        "fundamental_density_fraction": 0.018885358372039127,
+        "fundamental_velocity_fraction": 0.4543468702068777,
+        "gas_peak_over_mean": 1.4995931798231432,
+        "peak_xyz": [
+          9,
+          210,
+          63
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 1.0237188178851113,
+            "peak_over_cosmic": 1.3354219044946816,
+            "fundamental_delta": -0.013523986356329103,
+            "fundamental_peculiar_over_H": 0.004308522364674381,
+            "residual_peculiar_over_H": -0.034679619667921,
+            "peculiar_over_H": -0.030371097303246615,
+            "proper_over_H": 0.9696289026967534,
+            "principal_proper_over_H": [
+              0.961819013328425,
+              0.9742187661615345,
+              0.9935946175817993
+            ],
+            "rms_kpc": 14.360940591614318,
+            "bulk_kms": [
+              9.374770323087157,
+              18.880205262004942,
+              -26.85153841209846
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.1224032973545053,
+            "peak_over_cosmic": 1.3207548623839946,
+            "fundamental_delta": -0.01370162195885345,
+            "fundamental_peculiar_over_H": 0.005444238526638274,
+            "residual_peculiar_over_H": -0.04981797006599099,
+            "peculiar_over_H": -0.04437373153935272,
+            "proper_over_H": 0.9556262684606472,
+            "principal_proper_over_H": [
+              0.9311548665518143,
+              0.9579608049073621,
+              0.9773199661844214
+            ],
+            "rms_kpc": 3.0890849320960436,
+            "bulk_kms": [
+              12.358246524485219,
+              18.26980657136518,
+              -32.6300588896005
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.1123827602621141,
+            "peak_over_cosmic": 1.3354219044946816,
+            "fundamental_delta": -0.013692092960064364,
+            "fundamental_peculiar_over_H": 0.005448591883389044,
+            "residual_peculiar_over_H": -0.05204510088388209,
+            "peculiar_over_H": -0.04659650900049305,
+            "proper_over_H": 0.9534034909995069,
+            "principal_proper_over_H": [
+              0.9308792513326066,
+              0.9536392498982273,
+              0.9760925918293133
+            ],
+            "rms_kpc": 6.1058257132822735,
+            "bulk_kms": [
+              11.925670002464948,
+              18.3736588521244,
+              -29.896877740035386
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.0433764519580957,
+            "peak_over_cosmic": 1.3354219044946816,
+            "fundamental_delta": -0.013652708817818727,
+            "fundamental_peculiar_over_H": 0.005445094269126526,
+            "residual_peculiar_over_H": -0.030048447912548907,
+            "peculiar_over_H": -0.02460335364342238,
+            "proper_over_H": 0.9753966463565776,
+            "principal_proper_over_H": [
+              0.9482163954734454,
+              0.9735866404451792,
+              1.0040940170339454
+            ],
+            "rms_kpc": 12.297213529581661,
+            "bulk_kms": [
+              10.636344740765074,
+              17.960834814664604,
+              -27.291282772151078
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9906808890002415,
+            "peak_over_cosmic": 1.1200814117444062,
+            "fundamental_delta": 0.02668312811921826,
+            "fundamental_peculiar_over_H": -0.01066927920454098,
+            "residual_peculiar_over_H": 0.008333999051060435,
+            "peculiar_over_H": -0.0023352801534805476,
+            "proper_over_H": 0.9976647198465195,
+            "principal_proper_over_H": [
+              0.9647527044378296,
+              0.9952727738961529,
+              1.0329475923969413
+            ],
+            "rms_kpc": 3.0690384231618464,
+            "bulk_kms": [
+              3.4490073102887298,
+              -23.01235886012753,
+              -14.100240756320904
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.9875082529268492,
+            "peak_over_cosmic": 1.131251748953237,
+            "fundamental_delta": 0.026664570936988256,
+            "fundamental_peculiar_over_H": -0.010661867279261206,
+            "residual_peculiar_over_H": 0.01579919142919861,
+            "peculiar_over_H": 0.005137324149937405,
+            "proper_over_H": 1.0051373241499375,
+            "principal_proper_over_H": [
+              0.9760172607223981,
+              1.001168231173136,
+              1.0377677975369353
+            ],
+            "rms_kpc": 6.120300301678725,
+            "bulk_kms": [
+              3.979061690814019,
+              -23.790398285489708,
+              -12.36530112769062
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.9626875734876239,
+            "peak_over_cosmic": 1.1788692777893308,
+            "fundamental_delta": 0.026587872563864134,
+            "fundamental_peculiar_over_H": -0.010629641120235631,
+            "residual_peculiar_over_H": 0.023413072509978903,
+            "peculiar_over_H": 0.012783431389743263,
+            "proper_over_H": 1.0127834313897432,
+            "principal_proper_over_H": [
+              0.9910889836508371,
+              1.0101079942970805,
+              1.0370603194771268
+            ],
+            "rms_kpc": 12.345642516025991,
+            "bulk_kms": [
+              4.499006808711557,
+              -23.6988808023447,
+              -11.149295201306758
+            ]
+          }
+        }
+      },
+      "q": {
+        "aexp": 0.01387312356273937,
+        "redshift": 71.08182032529531,
+        "step": 320,
+        "cell_kpc": 2.0075777962533445,
+        "H_kms_kpc": 9.153408027114507,
+        "gas_mean": 0.9999999999999972,
+        "sigma_density": 0.0008225164147936701,
+        "rms_velocity_kms": 3.461676704503173,
+        "fundamental_density_fraction": 0.9535785886043799,
+        "fundamental_velocity_fraction": 0.9899509980434941,
+        "gas_peak_over_mean": 1.025621211147203,
+        "peak_xyz": [
+          190,
+          234,
+          38
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 0.9991903925412721,
+            "peak_over_cosmic": 0.9993370146166128,
+            "fundamental_delta": -0.00097842560662464,
+            "fundamental_peculiar_over_H": 0.0014696372416755422,
+            "residual_peculiar_over_H": -0.0004183145798906868,
+            "peculiar_over_H": 0.0010513226617848554,
+            "proper_over_H": 1.0010513226617848,
+            "principal_proper_over_H": [
+              0.9995564598640039,
+              1.0013616922497588,
+              1.0032963607969896
+            ],
+            "rms_kpc": 14.60347899318658,
+            "bulk_kms": [
+              2.242066148462465,
+              1.35229989408863,
+              -2.8137163951104354
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9991825005778697,
+            "peak_over_cosmic": 0.9992185772735809,
+            "fundamental_delta": -0.0009913790065765099,
+            "fundamental_peculiar_over_H": 0.0018908127077979242,
+            "residual_peculiar_over_H": -0.0004681960608961673,
+            "peculiar_over_H": 0.001422616646901757,
+            "proper_over_H": 1.0014226166469018,
+            "principal_proper_over_H": [
+              0.9997308428766428,
+              1.0015309481524792,
+              1.0030060586455374
+            ],
+            "rms_kpc": 3.0864746557035665,
+            "bulk_kms": [
+              2.2566704382461418,
+              1.3532894145633523,
+              -2.824790556901928
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.9991825135016228,
+            "peak_over_cosmic": 0.9992602062178967,
+            "fundamental_delta": -0.000990689537155914,
+            "fundamental_peculiar_over_H": 0.0018899397017107184,
+            "residual_peculiar_over_H": -0.00046699337527861034,
+            "peculiar_over_H": 0.0014229463264321075,
+            "proper_over_H": 1.0014229463264321,
+            "principal_proper_over_H": [
+              0.9997309388635122,
+              1.0015326089443501,
+              1.003005290351343
+            ],
+            "rms_kpc": 6.119599268136219,
+            "bulk_kms": [
+              2.255469510339209,
+              1.352022415627977,
+              -2.8229295044705722
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.9991818219892467,
+            "peak_over_cosmic": 0.9993456767486129,
+            "fundamental_delta": -0.000987839902862135,
+            "fundamental_peculiar_over_H": 0.0018860870762147392,
+            "residual_peculiar_over_H": -0.00046141551543687353,
+            "peculiar_over_H": 0.001424671560777866,
+            "proper_over_H": 1.001424671560778,
+            "principal_proper_over_H": [
+              0.9997314847346078,
+              1.0015402824594684,
+              1.0030022460138595
+            ],
+            "rms_kpc": 12.369514902654808,
+            "bulk_kms": [
+              2.250494818332455,
+              1.3467705954997882,
+              -2.8151925543663743
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.0117313383917772,
+            "peak_over_cosmic": 1.025621211147203,
+            "fundamental_delta": 0.0019413815461455008,
+            "fundamental_peculiar_over_H": -0.003710269715244393,
+            "residual_peculiar_over_H": -0.034452900398893704,
+            "peculiar_over_H": -0.03816317011413809,
+            "proper_over_H": 0.9618368298858619,
+            "principal_proper_over_H": [
+              0.9468675758719144,
+              0.9651021274231969,
+              0.9735056998567344
+            ],
+            "rms_kpc": 3.0847908492694835,
+            "bulk_kms": [
+              0.08567322692534633,
+              -0.0313614584030729,
+              -0.025457487756147652
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.0075548028966819,
+            "peak_over_cosmic": 1.025621211147203,
+            "fundamental_delta": 0.0019400313831897627,
+            "fundamental_peculiar_over_H": -0.0037088285829344593,
+            "residual_peculiar_over_H": -0.020021754035045032,
+            "peculiar_over_H": -0.02373058261797949,
+            "proper_over_H": 0.9762694173820206,
+            "principal_proper_over_H": [
+              0.9671039736519467,
+              0.9783088667515278,
+              0.9833835761573678
+            ],
+            "rms_kpc": 6.117388664120114,
+            "bulk_kms": [
+              0.04521445443389628,
+              -0.01790624518239368,
+              -0.02219934882895061
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.0049380226755549,
+            "peak_over_cosmic": 1.025621211147203,
+            "fundamental_delta": 0.0019344510477231984,
+            "fundamental_peculiar_over_H": -0.0037014174828743085,
+            "residual_peculiar_over_H": -0.010713573814004246,
+            "peculiar_over_H": -0.014414991296878555,
+            "proper_over_H": 0.9855850087031215,
+            "principal_proper_over_H": [
+              0.9805101625202145,
+              0.9867221236180787,
+              0.989518965645616
+            ],
+            "rms_kpc": 12.366764455630499,
+            "bulk_kms": [
+              0.019136317390687954,
+              -0.009100669967963835,
+              -0.019473148635560093
+            ]
+          }
+        }
+      }
+    },
+    "extend": {
+      "l": {
+        "aexp": 0.01671340772891733,
+        "redshift": 58.83220275717994,
+        "step": 572,
+        "cell_kpc": 2.418594925977726,
+        "H_kms_kpc": 17.496937889675756,
+        "gas_mean": 1.0000000000000555,
+        "sigma_density": 0.0961248492237422,
+        "rms_velocity_kms": 41.15841975262759,
+        "fundamental_density_fraction": 0.0205769209379172,
+        "fundamental_velocity_fraction": 0.45444292686529514,
+        "gas_peak_over_mean": 1.6906881219794663,
+        "peak_xyz": [
+          9,
+          210,
+          63
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 1.0296722727918939,
+            "peak_over_cosmic": 1.4748606930097663,
+            "fundamental_delta": -0.0168537870397312,
+            "fundamental_peculiar_over_H": 0.005236091698132311,
+            "residual_peculiar_over_H": -0.04200537910493539,
+            "peculiar_over_H": -0.03676928740680308,
+            "proper_over_H": 0.9632307125931969,
+            "principal_proper_over_H": [
+              0.9535365089463492,
+              0.9687100178169797,
+              0.9931632680174075
+            ],
+            "rms_kpc": 17.23091535174185,
+            "bulk_kms": [
+              10.402993567963554,
+              20.7166546653268,
+              -29.704016739998178
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.1428627548109982,
+            "peak_over_cosmic": 1.3873593685008554,
+            "fundamental_delta": -0.01707507845970888,
+            "fundamental_peculiar_over_H": 0.006595316332268062,
+            "residual_peculiar_over_H": -0.055671475026622494,
+            "peculiar_over_H": -0.04907615869435443,
+            "proper_over_H": 0.9509238413056456,
+            "principal_proper_over_H": [
+              0.9272224346716623,
+              0.9496450829684346,
+              0.9756944018304358
+            ],
+            "rms_kpc": 3.720362826465496,
+            "bulk_kms": [
+              13.87725815087272,
+              20.29658434659094,
+              -36.6550167390677
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.140167006133277,
+            "peak_over_cosmic": 1.4748606930097663,
+            "fundamental_delta": -0.017063203339927096,
+            "fundamental_peculiar_over_H": 0.006604740718673882,
+            "residual_peculiar_over_H": -0.06186019417713967,
+            "peculiar_over_H": -0.055255453458465775,
+            "proper_over_H": 0.9447445465415343,
+            "principal_proper_over_H": [
+              0.9177101566004418,
+              0.9442592319436137,
+              0.9730481302136503
+            ],
+            "rms_kpc": 7.355086827101323,
+            "bulk_kms": [
+              13.365985432977165,
+              20.34079399092747,
+              -33.42344210077599
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.054008069321194,
+            "peak_over_cosmic": 1.4748606930097663,
+            "fundamental_delta": -0.017014122485052244,
+            "fundamental_peculiar_over_H": 0.006604654873310186,
+            "residual_peculiar_over_H": -0.03630819169304855,
+            "peculiar_over_H": -0.02970353681973836,
+            "proper_over_H": 0.9702964631802616,
+            "principal_proper_over_H": [
+              0.9371072553570112,
+              0.9677186576962916,
+              1.0056423979710403
+            ],
+            "rms_kpc": 14.79460554220989,
+            "bulk_kms": [
+              11.794150034502358,
+              19.72579100637175,
+              -30.25173370789518
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9881546372349337,
+            "peak_over_cosmic": 1.133881660634123,
+            "fundamental_delta": 0.03323531406695857,
+            "fundamental_peculiar_over_H": -0.012946516456717686,
+            "residual_peculiar_over_H": 0.010957992521888851,
+            "peculiar_over_H": -0.0019885239348288314,
+            "proper_over_H": 0.9980114760651712,
+            "principal_proper_over_H": [
+              0.9582375122376657,
+              0.9983551167126761,
+              1.037240532912251
+            ],
+            "rms_kpc": 3.6949537924285702,
+            "bulk_kms": [
+              4.03816140944673,
+              -25.48978003240629,
+              -15.45430033146189
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.983864056834952,
+            "peak_over_cosmic": 1.1619364942686357,
+            "fundamental_delta": 0.03321220006859765,
+            "fundamental_peculiar_over_H": -0.012939437844081697,
+            "residual_peculiar_over_H": 0.01902930383996075,
+            "peculiar_over_H": 0.00608986599587905,
+            "proper_over_H": 1.006089865995879,
+            "principal_proper_over_H": [
+              0.9709090113053708,
+              1.002991181949934,
+              1.0437208278481183
+            ],
+            "rms_kpc": 7.371209233945336,
+            "bulk_kms": [
+              4.505606276844793,
+              -26.33961048164521,
+              -13.656052196804584
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.9530375509793604,
+            "peak_over_cosmic": 1.1936727106055487,
+            "fundamental_delta": 0.03311666799650266,
+            "fundamental_peculiar_over_H": -0.012896179823356349,
+            "residual_peculiar_over_H": 0.028409008912560943,
+            "peculiar_over_H": 0.015512829089204585,
+            "proper_over_H": 1.0155128290892046,
+            "principal_proper_over_H": [
+              0.9898946201323519,
+              1.012456777267384,
+              1.044059092148668
+            ],
+            "rms_kpc": 14.863903139484123,
+            "bulk_kms": [
+              4.980886001903658,
+              -26.151812372851786,
+              -12.239444356888118
+            ]
+          }
+        }
+      },
+      "q": {
+        "aexp": 0.016713407728917315,
+        "redshift": 58.83220275717999,
+        "step": 480,
+        "cell_kpc": 2.418594925977726,
+        "H_kms_kpc": 6.922374002584669,
+        "gas_mean": 0.9999999999999972,
+        "sigma_density": 0.002284240952288144,
+        "rms_velocity_kms": 7.453466159702448,
+        "fundamental_density_fraction": 0.9060786668878422,
+        "fundamental_velocity_fraction": 0.985388156785247,
+        "gas_peak_over_mean": 1.1351896115168527,
+        "peak_xyz": [
+          190,
+          234,
+          38
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 0.9979735497984208,
+            "peak_over_cosmic": 0.9983443195114666,
+            "fundamental_delta": -0.0026462111254551383,
+            "fundamental_peculiar_over_H": 0.0034578620469694027,
+            "residual_peculiar_over_H": -0.0011660559154506348,
+            "peculiar_over_H": 0.002291806131518767,
+            "proper_over_H": 1.0022918061315187,
+            "principal_proper_over_H": [
+              0.9988655150336033,
+              1.0026173734105663,
+              1.0078227111748213
+            ],
+            "rms_kpc": 17.593137015431232,
+            "bulk_kms": [
+              4.783962461550448,
+              2.9579230632632574,
+              -6.045955825009113
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9979573359033894,
+            "peak_over_cosmic": 0.9980528329138034,
+            "fundamental_delta": -0.002681349460337502,
+            "fundamental_peculiar_over_H": 0.004454887244306677,
+            "residual_peculiar_over_H": -0.0013129268979552946,
+            "peculiar_over_H": 0.0031419603463513825,
+            "proper_over_H": 1.0031419603463514,
+            "principal_proper_over_H": [
+              0.9992899904415015,
+              1.0030647080400883,
+              1.0070711810063637
+            ],
+            "rms_kpc": 3.7183773364965584,
+            "bulk_kms": [
+              4.814025383363741,
+              2.9603911316461518,
+              -6.069950413307778
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.9979567542862264,
+            "peak_over_cosmic": 0.9981586060506348,
+            "fundamental_delta": -0.002679484675581552,
+            "fundamental_peculiar_over_H": 0.004452826453555581,
+            "residual_peculiar_over_H": -0.0013096748264590948,
+            "peculiar_over_H": 0.0031431516270964866,
+            "proper_over_H": 1.0031431516270966,
+            "principal_proper_over_H": [
+              0.9992902981089825,
+              1.0030691991658924,
+              1.0070699526770606
+            ],
+            "rms_kpc": 7.372481726931546,
+            "bulk_kms": [
+              4.811633191794092,
+              2.9574869663898977,
+              -6.066212657752017
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.997951329528029,
+            "peak_over_cosmic": 0.9983787763768189,
+            "fundamental_delta": -0.0026717773655365565,
+            "fundamental_peculiar_over_H": 0.0044437250305452095,
+            "residual_peculiar_over_H": -0.0012942426324302177,
+            "peculiar_over_H": 0.003149482398114993,
+            "proper_over_H": 1.003149482398115,
+            "principal_proper_over_H": [
+              0.9992920236215661,
+              1.0030903589704703,
+              1.0070660626248564
+            ],
+            "rms_kpc": 14.901948844970185,
+            "bulk_kms": [
+              4.801713950786599,
+              2.9454250482857067,
+              -6.050636064000383
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.0497412739262315,
+            "peak_over_cosmic": 1.1351896115168527,
+            "fundamental_delta": 0.005260894955010692,
+            "fundamental_peculiar_over_H": -0.008747490154184584,
+            "residual_peculiar_over_H": -0.11344101711706772,
+            "peculiar_over_H": -0.12218850727125231,
+            "proper_over_H": 0.8778114927287477,
+            "principal_proper_over_H": [
+              0.8248950470818849,
+              0.8892395392246628,
+              0.9185452817022897
+            ],
+            "rms_kpc": 3.707706580808812,
+            "bulk_kms": [
+              0.19576630647554769,
+              -0.08028279123733473,
+              -0.09608598796449762
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.0290648358754033,
+            "peak_over_cosmic": 1.1351896115168527,
+            "fundamental_delta": 0.005257236186595802,
+            "fundamental_peculiar_over_H": -0.008747954918265362,
+            "residual_peculiar_over_H": -0.06286423951135924,
+            "peculiar_over_H": -0.07161219442962458,
+            "proper_over_H": 0.9283878055703754,
+            "principal_proper_over_H": [
+              0.8982360874898843,
+              0.9350639976773453,
+              0.9516623892570645
+            ],
+            "rms_kpc": 7.359878787234879,
+            "bulk_kms": [
+              0.08996901122440357,
+              -0.04247716334073575,
+              -0.07716162076626815
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.0173642905531934,
+            "peak_over_cosmic": 1.1351896115168527,
+            "fundamental_delta": 0.00524211419331138,
+            "fundamental_peculiar_over_H": -0.008732003727731412,
+            "residual_peculiar_over_H": -0.032248031366752715,
+            "peculiar_over_H": -0.040980035094484134,
+            "proper_over_H": 0.9590199649055159,
+            "principal_proper_over_H": [
+              0.9436265691438872,
+              0.9624571449846583,
+              0.9709226955145321
+            ],
+            "rms_kpc": 14.887517702709138,
+            "bulk_kms": [
+              0.026148175326019964,
+              -0.019178521054160066,
+              -0.06203392827680016
+            ]
+          }
+        }
+      }
+    },
+    "step621": {
+      "q": {
+        "aexp": 0.020007157295233967,
+        "redshift": 48.98211316298375,
+        "step": 621,
+        "cell_kpc": 2.8952329711773026,
+        "H_kms_kpc": 5.285529185349032,
+        "gas_mean": 0.9999999999999972,
+        "sigma_density": 0.0054310366345827815,
+        "rms_velocity_kms": 13.95844904825388,
+        "fundamental_density_fraction": 0.860757479725989,
+        "fundamental_velocity_fraction": 0.9812005191309889,
+        "gas_peak_over_mean": 1.4816576790285445,
+        "peak_xyz": [
+          190,
+          234,
+          38
+        ],
+        "sites": {
+          "trace": {
+            "cells": 2015,
+            "mean_over_cosmic": 0.9955666496075413,
+            "peak_over_cosmic": 0.9964116653747535,
+            "fundamental_delta": -0.006128083329833097,
+            "fundamental_peculiar_over_H": 0.007058236027803083,
+            "residual_peculiar_over_H": -0.002656717161992727,
+            "peculiar_over_H": 0.004401518865810357,
+            "proper_over_H": 1.0044015188658104,
+            "principal_proper_over_H": [
+              0.9975458557706168,
+              1.0044756809881115,
+              1.0160401934734336
+            ],
+            "rms_kpc": 21.059885418938755,
+            "bulk_kms": [
+              8.887311864332792,
+              5.601623917511076,
+              -11.286666251510361
+            ]
+          },
+          "g451_2": {
+            "cells": 33,
+            "mean_over_cosmic": 0.9955368721295859,
+            "peak_over_cosmic": 0.995752885741594,
+            "fundamental_delta": -0.006209627967727329,
+            "fundamental_peculiar_over_H": 0.009102907262279908,
+            "residual_peculiar_over_H": -0.0030027860625992226,
+            "peculiar_over_H": 0.006100121199680685,
+            "proper_over_H": 1.0061001211996807,
+            "principal_proper_over_H": [
+              0.9984319744763818,
+              1.0054581869184864,
+              1.014410195396091
+            ],
+            "rms_kpc": 4.451166210825277,
+            "bulk_kms": [
+              8.941648219117326,
+              5.606782084527393,
+              -11.331100149103737
+            ]
+          },
+          "g451_4": {
+            "cells": 257,
+            "mean_over_cosmic": 0.9955346482379724,
+            "peak_over_cosmic": 0.995990243040029,
+            "fundamental_delta": -0.0062053093886888155,
+            "fundamental_peculiar_over_H": 0.00909867957478782,
+            "residual_peculiar_over_H": -0.002995543905046825,
+            "peculiar_over_H": 0.006103135669740995,
+            "proper_over_H": 1.006103135669741,
+            "principal_proper_over_H": [
+              0.9984327391000697,
+              1.0054678861612592,
+              1.0144087595951323
+            ],
+            "rms_kpc": 8.825391718057498,
+            "bulk_kms": [
+              8.937438229492468,
+              5.601101328839621,
+              -11.324543949138846
+            ]
+          },
+          "g451_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 0.9955162834472853,
+            "peak_over_cosmic": 0.9964781392136222,
+            "fundamental_delta": -0.006187460343378131,
+            "fundamental_peculiar_over_H": 0.00907997020925293,
+            "residual_peculiar_over_H": -0.0029602826448669427,
+            "peculiar_over_H": 0.006119687564385986,
+            "proper_over_H": 1.006119687564386,
+            "principal_proper_over_H": [
+              0.9984370394360805,
+              1.005514676060093,
+              1.0144073676925909
+            ],
+            "rms_kpc": 17.83867002507988,
+            "bulk_kms": [
+              8.919962798710438,
+              5.577449100824684,
+              -11.297154510198794
+            ]
+          },
+          "q_parent_2": {
+            "cells": 33,
+            "mean_over_cosmic": 1.1537495273552087,
+            "peak_over_cosmic": 1.4816576790285445,
+            "fundamental_delta": 0.012199908392641253,
+            "fundamental_peculiar_over_H": -0.017851656006680712,
+            "residual_peculiar_over_H": -0.2865905261077155,
+            "peculiar_over_H": -0.3044421821143963,
+            "proper_over_H": 0.6955578178856037,
+            "principal_proper_over_H": [
+              0.5511449785770983,
+              0.7248365487858268,
+              0.803407970719176
+            ],
+            "rms_kpc": 4.4094190077014455,
+            "bulk_kms": [
+              0.34922366069589705,
+              -0.16059797664895542,
+              -0.24987772269088135
+            ]
+          },
+          "q_parent_4": {
+            "cells": 257,
+            "mean_over_cosmic": 1.0839517356686281,
+            "peak_over_cosmic": 1.4816576790285445,
+            "fundamental_delta": 0.01219142378310747,
+            "fundamental_peculiar_over_H": -0.017877378061356308,
+            "residual_peculiar_over_H": -0.15385665722304834,
+            "peculiar_over_H": -0.17173403528440467,
+            "proper_over_H": 0.8282659647155953,
+            "principal_proper_over_H": [
+              0.7504373255079454,
+              0.8451242424996607,
+              0.887498122135276
+            ],
+            "rms_kpc": 8.777960478757857,
+            "bulk_kms": [
+              0.1397395232603895,
+              -0.08137762169349502,
+              -0.19431288133848143
+            ]
+          },
+          "q_parent_8": {
+            "cells": 2109,
+            "mean_over_cosmic": 1.047356403243348,
+            "peak_over_cosmic": 1.4816576790285445,
+            "fundamental_delta": 0.012156356188266328,
+            "fundamental_peculiar_over_H": -0.017854238958878183,
+            "residual_peculiar_over_H": -0.07681829193418874,
+            "peculiar_over_H": -0.09467253089306694,
+            "proper_over_H": 0.9053274691069331,
+            "principal_proper_over_H": [
+              0.8678108589261679,
+              0.9136180618051838,
+              0.9341390988028241
+            ],
+            "rms_kpc": 17.786670102866175,
+            "bulk_kms": [
+              0.01802137196413616,
+              -0.03367088773250883,
+              -0.1490984152847579
+            ]
+          }
+        }
+      }
+    }
+  }
+}
