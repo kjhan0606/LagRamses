@@ -1,0 +1,6 @@
+Effective input /gpfs/kjhan/RAR_QUMOND/runs/iv_ramp_1895121/effective.nml and /gpfs/kjhan/RAR_QUMOND/runs/iv_ramp_1895121/history.in.
+DDO 154 first. Single periodic 128^3 mesh in 20 kpc. Weak initial state from 1894890.
+Uniform +z Newtonian field. Branch slow, 400 intervals per 20 Myr. No imposed tidal gradient.
+Adiabatic LLF gas, fixed stars, no halo, cooling, feedback, UV, metals, dust, RT or star formation.
+Noncosmological a=1 noutput=1 dummy aout=1.1 tout=1.0d100 foutput=1 nstepmax=1 fbackup=1000000000.
+One transient HDF5 in /tmp, 0.45 GiB total. No backup. GPFS free 37785109004288 bytes, /tmp free 251508232192 bytes.

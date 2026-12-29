@@ -1,0 +1,238 @@
+   _/_/_/   _/    _/   _/_/_/         _/_/     _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+  _/        _/    _/    _/    _/     _/  _/    _/_/_/_/   _/    _/   _/         
+ _/    _/
+ _/         _/    _/    _/    _/    _/    _/   _/ _/ _/   _/         _/         
+ _/      
+ _/         _/    _/    _/_/_/     _/_/_/_/    _/    _/     _/_/     _/_/_/     
+   _/_/  
+ _/         _/    _/    _/    _/   _/    _/    _/    _/         _/   _/         
+       _/
+  _/        _/    _/    _/    _/   _/    _/    _/    _/   _/    _/   _/         
+ _/    _/
+   _/_/_/    _/_/_/     _/    _/   _/    _/    _/    _/    _/_/_/    _/_/_/_/   
+  _/_/_/ 
+                               Version 3.0                                      
+        
+              written by Romain Teyssier (University of Zurich)                 
+        
+              GPU acceleration by Juhan Kim (KIAS)                              
+          
+                      (c) CEA 1999-2007, UZH 2008-2014                          
+        
+         GPU & optimization by Juhan Kim (KIAS) 2026                            
+        
+  
+ Working with nproc =    1 for ndim = 3
+  
+ IOGROUPSIZECONE=           2
+  
+  
+ compile date = 12/17/26-10:10:13
+ patch dir    = ../patch/lagRamses
+ remote repo  = /home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+ local branch = HEAD
+ last commit  = c535cd66fa31e6af35429b3d95b76e374c7e6087
+  
+Radiation transport selector: none
+ Fine MG max iterations = 10
+ Restart phi policy = cold predictor; checkpoint phi I/O retained
+ Abort on fine MG nonconvergence = T
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ Multigrid GPU smoother in merged red/black mode (mg_merged_rb=T)
+ Memory balance: mem_weight_grid=  3228 (nvar= 18)
+ Load-balance grid headroom= 0.850 x ngridmax
+ Work balance weights grid/part/SIDM-pair: 80 1 0
+ Work timing: every 4 steps, EMA= 0.25, remap min/horizon=8/16, safety= 1.20
+ MOND (QUMOND) enabled:
+   a0 =   1.2000E-08 cm/s^2
+   mu-function: simple [mu=x/(1+x)]
+   mode: full QUMOND with phantom density (Phase 1)
+   g_ext = (  0.0000E+00  0.0000E+00  3.6000E-11) cm/s^2
+ Stellar feedback mode: legacy
+ Stellar IMF id: 2
+ Stellar population model id: 0
+ Stellar yield source basis: per_star_cumulative
+ Stellar IMF mass support:   8.0000E-02   1.2000E+02
+ Stellar binary fraction:   0.0000E+00
+ Stellar terminal-fate policy: review_only_unresolved
+ Stellar fate-map SHA256: 
+ Stellar fate approval id: 
+ High-mass endpoint preset: source_consistent
+ Maximum remnant correction / initial mass:    0.0000000E+00
+ Stellar terminal-fate policy is review-only; production admission is blocked
+ Hydro var indices:
+    ichem   =            6
+Physics switches: Haardt-Madau UV=F J21=  0.0000E+00 self-shielding=F
+  RAMSES non-equilibrium chemistry (neq_chem)=F
+ K-section comm tree (non-ksection ordering):
+   nksec_levels  =  0
+   ksec_kmax     =  0
+   ksec_nbinodes =     1
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted          0 grids total
+ Morton [init] self-lookups=         0 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Diagnostic: testing MPI after init_amr...
+ Diagnostic: ALLREDUCE OK, sum=     1
+ Reading file ic/ic_d
+ Initial conditions for level =   7
+ n1= 128 n2= 128 n3= 128
+ dx= 7.812E-03
+ xoff= 0.000E+00 yoff= 0.000E+00 zoff= 0.000E+00
+ Building initial AMR grid
+ Reading file ic/ic_d
+ Reading file ic/ic_u
+ Reading file ic/ic_v
+ Reading file ic/ic_w
+ Reading file ic/ic_p
+ File ic/ic_pvar_00001 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00002 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00003 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00004 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00005 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00006 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00007 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00008 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00009 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00010 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00011 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00012 not found
+ Initialize corresponding variable to default value
+ File ic/ic_pvar_00013 not found
+ Initialize corresponding variable to default value
+ Morton hash: building per-level hash tables...
+ Morton hash: inserted     299593 grids total
+ Morton [init] self-lookups=    299593 mismatch=         0
+ Morton hash: ALL CHECKS PASSED
+ Time elapsed since startup:   2.60636735893786     
+ Initial mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Level  7 has     262144 grids (  262144,  262144,  262144,)
+ Starting time integration
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+IV_GAS      0   0.00000000000000000E+000   2.70233146477853563E-003   9.14167742972156526E-005   7.96797254551189990E-005   1.37552153822013165E-004
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  7 grid=  128x  128x  128 N=        2097152 distributed=F
+   FFTW3 initialized with   4 threads
+   ==> Level=    7 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  7 grid=  128x  128x  128 N=        2097152 distributed=F
+   ==> Level=    7 FFT direct solve DONE (fast path)
+IV_WORK      0   0.00000000000000000E+000  -1.46927956304731541E-022   1.88703178664194766E-023   0.00000000000000000E+000   0.00000000000000000E+000
+IV_RING      0     1   7.72534008706762945E-005  -4.26786075676211465E-031   1.42502163516471493E-005   0.00000000000000000E+000   2.53227615891355663E-005
+IV_RING      0     2   8.34723734855338171E-005  -9.24446373305873209E-031   1.79202999583006376E-005   0.00000000000000000E+000   2.74440413127395861E-005
+IV_RING      0     3   7.94584104273227945E-005   1.29422492262822249E-031   1.88242974430550373E-005   0.00000000000000000E+000   2.60554962160495706E-005
+IV_RING      0     4   7.76280048175021468E-005  -8.39705455752834832E-032   2.05014105106161810E-005   0.00000000000000000E+000   2.65512174822342111E-005
+IV_RING      0     5   6.96088736089398290E-005  -1.13706903916622405E-030   1.87192558330462233E-005   0.00000000000000000E+000   2.39660587746477842E-005
+IV_RING      0     6   6.03368855191976683E-005  -3.45665906418621091E-030   1.66151269615169080E-005   0.00000000000000000E+000   1.95505780166491766E-005
+IV_RING      0     7   4.43742233561749037E-005   1.35238800694871702E-030   1.25553771461423303E-005   0.00000000000000000E+000   1.33608280997303156E-005
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 7 dt= 1.129E-03
+IV_RAMP      0    0.00000000000000000E+00    3.59999999999999985E-11    1.12905365915207654E-03    4.07640037857101589E-04
+ Fine step=      0 t= 0.00000E+00 dt= 4.076E-04 a= 1.000E+00 mem=67.2% 
+ LB process timing step=       0 wall-max=    5.79 s, compute-balance=100.00%, OMP-active= 81.51%, level-scale=  1.000  1.000
+ LB rank process-CPU min/mean/max=    18.863    18.863    18.863 s
+ === Direct cooling timings ===
+   cooling_fine :      0.000 s
+   cooling_table:      0.000 s
+ === Direct SNRT timings ===
+   snrt_advance :      0.000 s
+   snrt_diagnose:      0.000 s
+ === Particle sub-timers ===
+   make_tree  :      0.000 s
+   kill+virt  :      0.000 s
+   synchro    :      0.000 s
+   move       :      0.000 s
+   merge      :      0.000 s
+   TOTAL      :      0.000 s
+ === Sink sub-timers ===
+   AGN_feedback :      0.075 s
+   create_sink  :      0.000 s
+   grow_bondi   :      0.000 s
+   bondi_hoyle  :      0.000 s
+   TOTAL        :      0.075 s
+ Time elapsed since last coarse step:    5.79 s        2.76 mus/pt        2.76 mus/pt (av)
+ Used memory:   1.1 Gb
+ Memory min/max:      1.1 /      1.1 Gb
+ Total running time:   8.400000     s
+ NaN_CHK post_maketree: uold=         0 f=         0 d0=         0
+ defrag total:    0.456 s
+ Start backup header
+ End backup header
+ Start backup info etc.
+ End backup info etc.
+ HDF5 output: output_00001/data_00001.h5
+ HDF5 output done.
+ Poisson checkpoint marker: valid warm-start phi
+ NaN_CHK post_kinfb: uold=         0 f=         0 d0=         0
+ NaN_CHK post_agnfb: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK post_rho: uold=         0 f=         0 d0=         0
+ NaN_CHK pre_sync1: uold=         0 f=         0 d0=         0
+IV_GAS      1   4.07640037857101589E-004   2.70233146477780141E-003   9.14167380036189032E-005   7.96050638539861797E-005   1.37551952185463043E-004
+ NaN_CHK post_sync1: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  7 grid=  128x  128x  128 N=        2097152 distributed=F
+   ==> Level=    7 FFT direct solve DONE (fast path)
+ NaN_CHK post_force: uold=         0 f=         0 d0=         0
+ FFTW3 Poisson: level=  7 grid=  128x  128x  128 N=        2097152 distributed=F
+   ==> Level=    7 FFT direct solve DONE (fast path)
+IV_WORK      1   4.07640037857101589E-004   1.62948338570938278E-009   8.45537502445701924E-011  -7.45764425590715775E-009   1.15744568088170410E-012
+IV_RING      1     1   7.72549937460057884E-005  -6.28550383569346301E-012   1.42502584903642171E-005  -5.32626467251784892E-012   2.53219342553601949E-005
+IV_RING      1     2   8.34746538825560186E-005   6.19378512942881549E-012   1.79203855614120121E-005  -5.20807389165563651E-012   2.74435781508965199E-005
+IV_RING      1     3   7.94585439857602703E-005   4.21419117172817283E-012   1.88245098918134552E-005  -3.34699713830010028E-012   2.60554989109845304E-005
+IV_RING      1     4   7.76178054701060719E-005  -2.61894405245469973E-011   2.04978963553277953E-005  -1.65556640024586926E-012   2.65468379156893511E-005
+IV_RING      1     5   6.96115306311508844E-005   3.05217004005780451E-011   1.87210356901129024E-005  -5.94296813069270181E-013   2.39663370184525238E-005
+IV_RING      1     6   6.03417448850989321E-005   2.34517578291432796E-011   1.66160180764971556E-005  -2.82832943556547426E-013   1.95521465644377122E-005
+IV_RING      1     7   4.43734527721748655E-005   3.91749932332850894E-012   1.25548181951485100E-005  -1.47427836597556955E-013   1.33606126800025918E-005
+ NaN_CHK post_sync2: uold=         0 f=         0 d0=         0
+ SGS_DT: level= 7 dt= 1.150E-03
+IV_RAMP      1    4.07640037857101589E-04    3.60242190000000012E-11    1.15029005273409399E-03    4.07640037857101589E-04
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Level  7 has     262144 grids (  262144,  262144,  262144,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-1.27E-03 ekin= 9.14E-05
+ Fine step=      1 t= 4.07640E-04 dt= 4.076E-04 a= 1.000E+00 mem=67.2% 
+ Run completed
+ Total elapsed time:   6.63338340353221     
+
+     seconds         %    STEP (rank=      1)
+       0.162       1.9    particles               
+       0.139       1.6    feedback                
+       0.283       3.3    sinks                   
+       2.304      27.0    poisson                 
+       0.158       1.8    poisson-fftw3 base      
+       0.649       7.6    mond-phantom            
+       0.083       1.0    courant                 
+       0.106       1.2    hydro - set unew        
+       3.584      42.0    hydro - godunov         
+       0.134       1.6    hydro - set uold        
+       0.026       0.3    cooling                 
+       0.905      10.6    io                      
+       8.539     100.0    TOTAL
