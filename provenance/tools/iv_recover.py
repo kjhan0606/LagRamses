@@ -2,6 +2,7 @@
 import csv
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -9,7 +10,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 from iv_spectrum import PITCH, NPIX, DV, CHANNEL, R, ANGLES, BEAMS, check, recover
-from ddo154_live_qumond_seed import read_grafic, read_live_fields, UNIT_V, KPC_CM
+from ddo154_live_qumond_seed import block_mean, read_grafic, read_live_fields, UNIT_V, KPC_CM
 from g451_contrast import difference
 
 
@@ -68,6 +69,10 @@ def observe(mode,tag):
             vy[outer] *= 1.1
     else:
         u,_,_,_,_ = read_live_fields(Path(tag,"output_00001/data_00001.h5"),"hydro")
+        assert u.shape[1]==int(os.environ.get("IV_DISC_MESH","128"))
+        if u.shape[1]==256:
+            # Preserve mass and all three momenta on the same emission grid.
+            u = np.array([block_mean(a,2) for a in u[:4]])
         rho = u[0]
         vy,vz = [v*UNIT_V/rho for v in u[2:4]]
     fits = {}
