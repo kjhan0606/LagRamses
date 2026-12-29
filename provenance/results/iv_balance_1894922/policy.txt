@@ -1,0 +1,1 @@
+Measure mean internal acceleration on fixed 20 kpc source. No hydro, snapshots or backups.
