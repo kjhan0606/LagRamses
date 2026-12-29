@@ -1,0 +1,72 @@
+{
+  "steps": 2,
+  "rank_steps": 32,
+  "unpaired": 0,
+  "changed_minima": 0,
+  "previous_failures": 0,
+  "repeated_failures": 0,
+  "errors": [],
+  "maximum": {
+    "prediction_energy_error_ulps": 0.8918990072113485,
+    "stored_energy_error_ulps": 0.46639392363186466,
+    "evaluation_delta": 0.0,
+    "stored_vs_exact_thermal": 2.9210396978530815e-28,
+    "predicted_vs_exact_thermal": 4.372473977295057e-28
+  },
+  "outside": {
+    "prediction_error_close": 0,
+    "storage_error_close": 0,
+    "same_momentum": 0,
+    "stored_nearest_energy": 0
+  },
+  "examples": [
+    {
+      "rank": 0,
+      "step": 0,
+      "cell": 615110,
+      "prediction": 1.6581504553187029e-12,
+      "stored": 1.6581504553187029e-12,
+      "original_same": true,
+      "before": [
+        0.02125,
+        -1.208612855254188e-07,
+        -5.580148058852678e-09,
+        4.1008853987791464e-07,
+        0.9980045766549626,
+        -3.024015715591215e-07,
+        -2.019142696980618e-07,
+        9.351220412160587e-07,
+        0.9980036514096416,
+        -3.0240124212846114e-07,
+        -2.0191420361289103e-07,
+        9.35120818722391e-07,
+        2.1624906938854833e-12,
+        0.9980036514096416,
+        -3.0368283086196807e-07,
+        -2.019733743792157e-07,
+        9.3946931501848e-07,
+        2.1669757978639104e-12
+      ],
+      "after": [
+        0.9980036514096416,
+        -3.0368283086196807e-07,
+        -2.019733743792157e-07,
+        9.3946931501848e-07,
+        2.1669757978639104e-12
+      ],
+      "exact_thermal": 1.6581504553187027e-12,
+      "prediction_energy_error_ulps": 0.41293306856258494,
+      "stored_energy_error_ulps": 0.41293306856258494,
+      "same_momentum": true,
+      "stored_nearest_energy": true,
+      "stored_vs_exact_thermal": 2.077611427253106e-28,
+      "predicted_vs_exact_thermal": 2.077611427253106e-28,
+      "storage_error_close": true,
+      "prediction_error_close": true,
+      "inferred_delta": 0.0,
+      "measured_delta": 0.0,
+      "evaluation_delta": 0.0,
+      "original_pass": true
+    }
+  ]
+}

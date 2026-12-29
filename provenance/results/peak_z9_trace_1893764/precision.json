@@ -1,0 +1,64 @@
+{
+  "precision": "wide",
+  "steps": 2,
+  "limits": [
+    1e-11,
+    1e-16,
+    1e-16,
+    1e-16,
+    1e-21
+  ],
+  "nonpositive_count": 0,
+  "nonpositive_first": [],
+  "thermal_mismatches": 0,
+  "thermal_first": [],
+  "mismatches_by_pair": {
+    "2": 0,
+    "5": 0
+  },
+  "differing_cells": 0,
+  "max_abs_mismatch": null,
+  "max_rel_mismatch": null,
+  "binary64_failed_steps": 0,
+  "first_failed": null,
+  "binary64_exceedances": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "binary64_max": [
+    1.5802428809941205e-12,
+    3.569956427414014e-21,
+    4.882961054793462e-21,
+    6.700059564102955e-21,
+    1.2105070590616426e-26
+  ],
+  "binary64_worst_energy_step": 1,
+  "binary64_worst_relative_energy": 3.2185981692652307e-15,
+  "maximum": [
+    4.506479977188895e-21,
+    1.5348375171098613e-26,
+    5.015297161222042e-27,
+    2.3197172361239347e-26,
+    1.3765759393449645e-31
+  ],
+  "worst_relative_energy": 3.687075726185472e-20,
+  "maximum_difference": [
+    1.5802428855006004e-12,
+    3.569971775789185e-21,
+    4.8829560394963005e-21,
+    6.7000363669305935e-21,
+    1.2105096788445172e-26
+  ],
+  "stage_minima": [
+    1.6571702840044935e-12,
+    1.6571669646474331e-12,
+    1.6571669663031464e-12,
+    1.6571669663031468e-12,
+    1.6571669663031468e-12,
+    1.6571669663031468e-12,
+    1.657166966303147e-12
+  ]
+}
