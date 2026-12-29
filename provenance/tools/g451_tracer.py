@@ -52,14 +52,14 @@ class Mass:
         return self
 
 
-def initial(stage, m):
+def initial(stage, m, factory=Mass):
     om = .315 if m == "l" else .0493017
     directory = stage/m/"ic12"
     mask, offset = grid(directory/"ic_refmap",99,omega_m=om)
     field, origin = grid(directory/"ic_deltab",99,omega_m=om)
     np.testing.assert_array_equal(offset,origin)
     assert mask.shape == field.shape
-    result = Mass()
+    result = factory()
     for z,plane in enumerate(mask):
         assert np.all((plane==0)|(plane==1))
         y,x = np.nonzero(plane)
@@ -71,11 +71,11 @@ def initial(stage, m):
     return result, mask, offset
 
 
-def evolved(path,m):
+def evolved(path,m, factory=Mass):
     summary = json.loads((path.parents[1]/"summary.json").read_text())
     assert summary["model"] == m and summary["checkpoint_bytes"] == path.stat().st_size
     assert not any(summary[k] for k in ("cumulative_births","active_stars","sinks"))
-    result = Mass()
+    result = factory()
     count = 0
     with h5py.File(path) as f:
         h = f["header"].attrs
