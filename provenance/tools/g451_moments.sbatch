@@ -26,7 +26,10 @@ trap 'echo "$LINENO" >FAILED' ERR
 for f in g451_moments lcdm_g205_spatial_refinement_z49 ramses_snapshot_units zoom_paired_ages zoom_gravity_control; do
     show "tools/$f.py" >"$f.py"
 done
-git -C "$repo" show "$rev:tests/check_qumond_cosmo_step.py" >check_qumond_cosmo_step.py
+for f in check_grafic_zoom_reader check_qumond_cosmo_step; do
+    git -C "$repo" show "$rev:tests/$f.py" >"$f.py"
+done
+/home/kjhan/miniconda3/bin/python -sB -c 'import g451_moments'
 for pair in g451_tracer_flow_1891897/snapshots.txt g451_tracer_flow_1891897/rates.json g451_fixed_1891706/reference.json; do
     f=${pair##*/}
     show "results/$pair" >"$f"
