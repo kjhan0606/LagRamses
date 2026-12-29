@@ -1,0 +1,174 @@
+{
+  "shift_xyz": [
+    -60,
+    -21,
+    46
+  ],
+  "counts": {
+    "marked": 8957,
+    "adjacent": 19232,
+    "remainder": 16749027
+  },
+  "raw": {
+    "ic_deltab": {
+      "full_rms": 0.00016081361452323654,
+      "difference_rms": 2.83970769763279e-10,
+      "zones": {
+        "marked": 2.2312951322624486e-17,
+        "adjacent": 2.1262762444763597e-17,
+        "remainder": 4.442777764719421e-20
+      }
+    },
+    "ic_velbx": {
+      "full_rms": 0.06503925508047914,
+      "difference_rms": 3.748180891327884e-05,
+      "zones": {
+        "marked": 6.903194481131135e-11,
+        "adjacent": 4.1089034579052345e-08,
+        "remainder": 1.3600332267271063e-09
+      }
+    },
+    "ic_velby": {
+      "full_rms": 0.0752517414119915,
+      "difference_rms": 4.823089615441328e-05,
+      "zones": {
+        "marked": 2.375729981566978e-10,
+        "adjacent": 3.176470529646749e-08,
+        "remainder": 2.2935336865642637e-09
+      }
+    },
+    "ic_velbz": {
+      "full_rms": 0.09902262096495795,
+      "difference_rms": 5.9907259952059764e-05,
+      "zones": {
+        "marked": 1.1125432364284735e-11,
+        "adjacent": 6.538709344511659e-08,
+        "remainder": 3.5198335572870548e-09
+      }
+    }
+  },
+  "bands": {
+    "long": {
+      "prediction": {
+        "density": 0.000160813636198134,
+        "speed": 0.14039450230716777,
+        "longitudinal": 0.14039450230716777,
+        "transverse": 5.352346615910973e-19
+      },
+      "uniform": {
+        "density": 0.00016081363619678633,
+        "speed": 0.14039450230796288,
+        "longitudinal": 0.14039450230796288,
+        "transverse": 3.329904452852162e-11
+      },
+      "zoom": {
+        "density": 0.00016081361431995333,
+        "speed": 0.14035100851212526,
+        "longitudinal": 0.1403510079106207,
+        "transverse": 1.2993981803751721e-05
+      },
+      "marked": {
+        "density": 7.426562383920012e-11,
+        "speed": 7.936339778230234e-08,
+        "longitudinal": 5.0615796419316715e-08,
+        "transverse": 6.112765381061375e-08
+      },
+      "adjacent": {
+        "density": 9.116781366521979e-11,
+        "speed": 3.3016592592886885e-06,
+        "longitudinal": 2.04340352400953e-06,
+        "transverse": 2.5933483958990485e-06
+      },
+      "remainder": {
+        "density": 1.2943062000601105e-10,
+        "speed": 6.386387180978752e-05,
+        "longitudinal": 6.291468375514209e-05,
+        "transverse": 1.0969808135397791e-05
+      },
+      "uniform_minus_prediction": {
+        "density": 4.907335929605548e-14,
+        "speed": 4.1015757637235165e-11,
+        "longitudinal": 2.3947150311553786e-11,
+        "transverse": 3.3299044528518575e-11
+      },
+      "zoom_minus_prediction": {
+        "density": 2.4821848260935923e-10,
+        "speed": 6.450808088833814e-05,
+        "longitudinal": 6.318582860721343e-05,
+        "transverse": 1.2993981803751723e-05
+      },
+      "zoom_minus_uniform": {
+        "density": 2.482168584186604e-10,
+        "speed": 6.450808131311461e-05,
+        "longitudinal": 6.318582899714564e-05,
+        "transverse": 1.2993982016413312e-05
+      },
+      "zone_projections": {
+        "marked": 7.114098802078647e-05,
+        "adjacent": 0.011210980476990038,
+        "remainder": 0.9887178785349999
+      }
+    },
+    "band": {
+      "prediction": {
+        "density": 7.7774959732268e-09,
+        "speed": 6.638702048916982e-07,
+        "longitudinal": 6.638702048916994e-07,
+        "transverse": 9.479260904231088e-23
+      },
+      "uniform": {
+        "density": 7.777495878620898e-09,
+        "speed": 6.63870799355749e-07,
+        "longitudinal": 6.638707453467477e-07,
+        "transverse": 2.6778721780016143e-10
+      },
+      "zoom": {
+        "density": 7.778689054100507e-09,
+        "speed": 2.5982537233487195e-05,
+        "longitudinal": 2.417104463186685e-05,
+        "transverse": 9.531675744266858e-06
+      },
+      "marked": {
+        "density": 6.912574507897874e-11,
+        "speed": 1.6907677256942925e-07,
+        "longitudinal": 1.0855433956806537e-07,
+        "transverse": 1.2962604052980853e-07
+      },
+      "adjacent": {
+        "density": 1.1020343375739022e-10,
+        "speed": 7.241983595054795e-06,
+        "longitudinal": 6.018913276276231e-06,
+        "transverse": 4.027283124354276e-06
+      },
+      "remainder": {
+        "density": 1.3994621039131838e-10,
+        "speed": 2.624491790349752e-05,
+        "longitudinal": 2.439058688263205e-05,
+        "transverse": 9.689942584045655e-06
+      },
+      "uniform_minus_prediction": {
+        "density": 3.718667614438121e-13,
+        "speed": 3.280504894504107e-10,
+        "longitudinal": 1.8949176660610817e-10,
+        "transverse": 2.6778721780016133e-10
+      },
+      "zoom_minus_prediction": {
+        "density": 1.0744980214075785e-10,
+        "speed": 2.5969773061816976e-05,
+        "longitudinal": 2.4157323328308405e-05,
+        "transverse": 9.531675744266858e-06
+      },
+      "zoom_minus_uniform": {
+        "density": 1.0745151766321352e-10,
+        "speed": 2.5969773285971102e-05,
+        "longitudinal": 2.4157323456739613e-05,
+        "transverse": 9.531676029492027e-06
+      },
+      "zone_projections": {
+        "marked": -0.0002354529557859176,
+        "adjacent": 0.028452114073885985,
+        "remainder": 0.9717833388818933
+      }
+    }
+  }
+}
