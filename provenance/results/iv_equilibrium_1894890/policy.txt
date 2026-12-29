@@ -1,0 +1,10 @@
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_equilibrium_1894890/weak/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_equilibrium_1894890/strong/effective.nml
+effective=/gpfs/kjhan/RAR_QUMOND/runs/iv_equilibrium_1894890/jump/effective.nml
+DDO 154 short first-step hydro check on uniform periodic 128^3 cells with static stars.
+Match archived gas surface density and vertically integrated pressure per column.
+No AMR refinement, cooling, UV, star formation, metals, feedback, dust, radiation or halo.
+Weak with weak seed, strong with strong seed and strong with weak seed (jump).
+All noncosmological a=1, noutput=1 dummy aout=1.1 tout=1d100 foutput=1 fbackup=1000000000.
+One transient first-step HDF5 dump per branch, 0.45 GiB each (1.35 GiB cumulative, 0.45 GiB at once).
+No backup. Keep two GRAFIC sets (0.08 GiB total). Free bytes GPFS 38069600256000 and /tmp 264644833280.

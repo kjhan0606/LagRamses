@@ -1,0 +1,26 @@
+{
+  "weak": {
+    "total_standard": 0.0684177389233837,
+    "rotation_standard": 0.03640143968467886,
+    "total_plane": 0.06811960521791487,
+    "rotation_plane": 0.03662216042094002,
+    "total_layer": 0.0631336304937129,
+    "rotation_layer": 0.04373783303925727
+  },
+  "strong": {
+    "total_standard": -0.13748514683774538,
+    "rotation_standard": -0.1590196597302054,
+    "total_plane": -0.13779806233864986,
+    "rotation_plane": -0.15867571981382275,
+    "total_layer": -0.10616473716961575,
+    "rotation_layer": -0.17252876687520965
+  },
+  "jump": {
+    "total_standard": -0.08924646976890868,
+    "rotation_standard": 0.03640143968467886,
+    "total_plane": -0.08952299339496386,
+    "rotation_plane": 0.03662216042094002,
+    "total_layer": -0.09075705078580279,
+    "rotation_layer": 0.04373783303925727
+  }
+}

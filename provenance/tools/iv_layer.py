@@ -1,6 +1,7 @@
 """Compare the midplane force with the one sampled by the gas in each ring."""
 import csv
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -9,15 +10,20 @@ from iv_live import (N, DX, X, S, BOX_KPC, R, RING_WIDTH, UNIT_L, UNIT_T, read_g
                      difference)
 
 
-def profile(tag):
+def profile(tag, epoch):
     field = "strong" if tag == "jump" else tag
-    data = Path(tag)
+    data = Path(tag) if epoch == 'initial' else Path('.')
     seed = json.loads((data/"seed.json").read_text())
-    rho = read_grafic(data/"ic/ic_d", N)
+    if epoch == "initial":
+        rho = read_grafic(data/"ic/ic_d", N)
+    else:
+        assert epoch == "final"
+        from iv_live import read_live_fields
+        rho = read_live_fields(data/"output_00001/data_00001.h5", field)[0][0]
     total = rho+stellar_density(N, seed)
     bar, q = gravity(total, field)
     n = fourth_order_force(fast_poisson(total, DX, 2), DX)
-    with (data/"initial.csv").open() as f:
+    with (data/(epoch+".csv")).open() as f:
         previous = list(csv.DictReader(f))
     for col, predicted in (("gbar", bar), ("gravity", ring_force(q))):
         np.testing.assert_allclose([float(r[col]) for r in previous], predicted, rtol=1.e-10, atol=0.)
@@ -43,9 +49,15 @@ def profile(tag):
 
 
 def main():
+    if len(sys.argv) == 2:
+        tag = sys.argv[1]
+        assert tag in ("weak", "strong", "jump")
+        rows = profile(tag, "final")
+        Path("final_layer.json").write_text(json.dumps(rows, allow_nan=False, indent=2)+"\n")
+        return
     all_rows, summary = [], {}
     for tag in ("weak", "strong", "jump"):
-        rows = profile(tag)
+        rows = profile(tag, 'initial')
         all_rows.extend(rows)
         out = {}
         for method in ("standard", "plane", "layer"):

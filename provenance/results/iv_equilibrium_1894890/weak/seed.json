@@ -1,0 +1,15 @@
+{
+  "level": 7,
+  "mesh": 128,
+  "box_kpc": 20.0,
+  "gas_mass_msun": 319419241.8904597,
+  "floor_mass_msun": 90.5143487148956,
+  "negative_rotation_candidate_mass_msun": 1687957.1876801888,
+  "input_mass_code": 0.002702331464761358,
+  "stellar_scale_height_code": 0.005222732313463027,
+  "time_unit_s": 3870767965518457.5,
+  "density_unit_cgs": 1e-24,
+  "length_unit_cm": 6.171355162982734e+22,
+  "external_a0": 0.003,
+  "uniform_component_fraction": 3.700508191970074e-07
+}
