@@ -87,8 +87,12 @@ def sample(run, force, first):
         leaves = 0
         for key, gas in f["hydro"].items():
             lev = int(key.split("_")[-1])
-            assert 8 <= lev <= 20
+            assert 1 <= lev <= 20
             mesh = f["amr"][key]
+            # RAMSES also stores the fully refined tree below levelmin.
+            if lev < 8:
+                assert np.all(mesh["son_flag"][:] == 1)
+                continue
             for i in range(0, len(mesh["xg_1"]), 32768):
                 sl = slice(8*i, 8*(i+32768))
                 flags = mesh["son_flag"][sl]
