@@ -12,10 +12,13 @@ ANGLES = (40,60,75)
 BEAMS = (0.,.5,1.)
 
 
-def infer(moment0, moment1, inclination):
-    """Fit constant, cos(theta) and sin(theta) in projected annuli."""
+def infer(moment0, moment1, inclination, pa_deg=0.):
+    """Rotate the assumed sky axes before deprojection and ring selection."""
     angle = np.radians(inclination)
-    x,y = np.meshgrid(XY,XY/np.cos(angle),indexing="ij")
+    pa = np.radians(pa_deg)
+    major,minor = np.meshgrid(XY,XY,indexing="ij")
+    x = major*np.cos(pa)+minor*np.sin(pa)
+    y = (minor*np.cos(pa)-major*np.sin(pa))/np.cos(angle)
     radius = np.hypot(x,y)
     rows = []
     for r in R:
