@@ -20,17 +20,19 @@ COUNT = len(OFFSETS)
 assert COUNT == 257
 
 
-def census(data, dx, hubble):
+def census(data, dx, hubble, *, offsets=OFFSETS):
     """Return mean density over cosmic and d ln R_rms / d ln a for all centres."""
     density = data[0]
     shape = density.shape
-    assert min(shape) > 2*RADIUS and data.shape == (4,*shape)
+    assert offsets.ndim == 2 and offsets.shape[1] == 3
+    assert min(shape) > 2*np.abs(offsets).max() and data.shape == (4,*shape)
+    count = len(offsets)
     assert np.isfinite(data).all() and density.min() > 0 and min(dx, hubble)>0
 
     def kernel(weights):
         # Convolution samples f(centre - i). Put positive offsets at -i.
         array = np.zeros(shape)
-        array[tuple(-OFFSETS.T)] = weights
+        array[tuple(-offsets.T)] = weights
         return rfftn(array)
 
     def convolve(f, g):
@@ -39,19 +41,19 @@ def census(data, dx, hubble):
     window = kernel(1.)
     rho = rfftn(density)
     m = convolve(rho, window)
-    np.testing.assert_allclose(m.mean()/COUNT, density.mean(), rtol=2.e-13, atol=0)
+    np.testing.assert_allclose(m.mean()/count, density.mean(), rtol=2.e-13, atol=0)
     assert m.min()>0
-    inertia = convolve(rho,kernel((OFFSETS**2).sum(axis=1)))
+    inertia = convolve(rho,kernel((offsets**2).sum(axis=1)))
     flow = np.zeros(shape)
-    for velocity, offsets in zip(data[1:], OFFSETS.T):
-        axis = kernel(offsets)
+    for velocity, component in zip(data[1:], offsets.T):
+        axis = kernel(component)
         first = convolve(rho,axis)
         momentum = rfftn(density*velocity)
         # Central spatial second moment and mixed position-velocity moment.
         inertia -= first**2/m
         flow += convolve(momentum,axis) - first*convolve(momentum,window)/m
     assert inertia.min()>0 and np.isfinite(flow).all()
-    return m/COUNT, 1+flow/(hubble*dx*inertia)
+    return m/count, 1+flow/(hubble*dx*inertia)
 
 
 def direct(data, dx, hubble, centre):
