@@ -1,0 +1,1 @@
+level=10 box=256 edge=8.5 static periodic DDO 154 AMR force only. Seven directions and source combinations, no namelist, evolution, snapshots or backups.
