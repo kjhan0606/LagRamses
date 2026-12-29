@@ -46,7 +46,8 @@ printf '%s  %s\n' "$digest" "$copy/artifacts.sha256" "$deck" "$prior/effective.n
 sha256sum --strict --status -c parents.sha256
 (cd "$copy"; sha256sum --strict --status -c artifacts.sha256 parents.sha256)
 cp "$prior/ramses_final3d" .
-for file in g451_scale.py zoom_hydro_runtime.sh check_qumond_cosmo_step.py check_grafic_zoom_reader.py zoom_resume.py; do
+cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
+for file in g451_scale.py zoom_hydro_runtime.sh zoom_resume.py; do
     show "$file" >"$file"
 done
 cp "$copy/layout.json" .
