@@ -1,6 +1,7 @@
 """Check lagRamses forces and motion for one gas disc in three potentials."""
 import csv
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -13,7 +14,10 @@ from ddo154_live_qumond_seed import (read_grafic, read_live_fields, fast_poisson
     UNIT_T, UNIT_L, UNIT_V, KPC_CM, BOX_KPC)
 from g451_contrast import difference
 
-N = 128
+N = int(os.environ.get("IV_DISC_MESH","128"))
+if N not in (128,256):
+    raise ValueError("Unsupported grid")
+RING_WIDTH = BOX_KPC/128
 DX = 1./N
 A0 = 1.2e-8*UNIT_T**2/UNIT_L
 R = np.arange(120,301,30)*4040*np.pi/648000.
@@ -50,7 +54,7 @@ def gravity(density, model):
 def measure(gas, bar, total, path):
     records = []
     for i,r in enumerate(R):
-        mask = abs(S*BOX_KPC-r)<BOX_KPC*DX/2.
+        mask = abs(S*BOX_KPC-r)<RING_WIDTH/2.
         w = gas[0][mask]
         x,y = np.where(mask)
         vx,vy = [m[mask]*UNIT_V/w for m in gas[1:3]]
@@ -81,6 +85,11 @@ def verify(model, stage):
                                   "FFT direct solve DONE","HDF5 output done."))
     assert not re.search(r"ERROR:|FATAL:|Aborting|failed to converge|\bNaN\b|\bInf\b|eint_min=\s*-",log,re.I)
     assert not re.search(r"NaN_CHK.*?=\s*[1-9]",log)
+    for level in range(1,int(np.log2(N))+1):
+        counts = re.findall(rf"Level\s+{level} has\s+(\d+) grids",log)
+        assert counts and all(int(a)==8**(level-1) for a in counts)
+    steps = re.findall(r"Fine step=\s*(\d+) t=\s*([.E+0-9-]+) dt=\s*([.E+0-9-]+)",log)
+    assert steps and all(np.isfinite(float(c)) and float(c)>0 for _,_,c in steps)
     assert ("full QUMOND with phantom density" in log)==(model!="halo")
     if model!="halo":
         ext = re.search(r"g_ext = \(([^)]+)\)",log)
@@ -93,9 +102,11 @@ def verify(model, stage):
     star = stellar_density(N,seed)
     bi,fi = gravity(ic[0]+star,model)
     start = measure(initial,bi,ring_force(fi),"initial.csv")
+    del initial,ic
     snap = Path("output_00001/data_00001.h5")
     gas,actual,_,time,step = read_live_fields(snap,model)
     dt = time*UNIT_T/MYR
+    assert int(steps[-1][0])>=step
     assert gas.shape==(5,N,N,N) and gas[0].min()>0
     e = gas[4]-.5*np.sum(gas[1:4]**2,axis=0)/gas[0]
     assert np.isfinite(e).all() and e.min()>0
@@ -113,7 +124,7 @@ def verify(model, stage):
     # Forces in the dump precede its last hydro update. Use the
     # recomputed field of the saved density in both terms of D.
     end = measure(gas,bar,ring_force(ref),"final.csv")
-    report = dict(model=model,stage=stage,external_a0=FIELDS[model],step=step,
+    report = dict(mesh=N,ring_width_kpc=RING_WIDTH,model=model,stage=stage,external_a0=FIELDS[model],step=step,
                   time_myr=dt,relative_mass_error=masserr,initial_L2=err0,saved_L2=err1,
                   min_density=gas[0].min(),min_internal_energy=e.min(),
                   min_pressure_over_density=(2./3.*e/gas[0]).min(),

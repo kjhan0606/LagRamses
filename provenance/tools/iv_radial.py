@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from iv_live import (read_grafic, stellar_density, gravity, ring_force, X, S, N,
-                     BOX_KPC, DX, UNIT_V, UNIT_T, MYR, R)
+                     BOX_KPC, RING_WIDTH, UNIT_V, UNIT_T, MYR, R)
 
 
 def rows(model, epoch):
@@ -38,7 +38,7 @@ def main(stage):
         acc = (force[m]-force[ref])*UNIT_V*MYR/UNIT_T
         sub = []
         for i,r in enumerate(R):
-            mask = abs(S*BOX_KPC-r)<DX*BOX_KPC/2.
+            mask = abs(S*BOX_KPC-r)<RING_WIDTH/2.
             x,y = np.where(mask)
             c,s = X[x,None]/S[mask,None],X[y,None]/S[mask,None]
             avg = lambda arr: float(np.average(arr,weights=rho[mask]))
