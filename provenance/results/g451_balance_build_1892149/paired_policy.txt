@@ -1,0 +1,22 @@
+Short paired QUMOND evolution test from G451 step 480 through update 483.
+Common input /gpfs/kjhan/RAR_QUMOND/runs/g451_extend_q_1804769/output_00003/data_00003.h5 (10852315008 bytes, linked).
+16 ranks, 20 GiB per CPU. Both use remapped guesses. Only rank boundaries differ.
+Both runs use a dummy aout=1.1 and tout=1e100. No requested redshifts.
+Expected new snapshots 0. Expected backups 0. New dump bytes 0.
+4 GiB working allowance for two executables and logs. Free bytes 38674133680128.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_balance_hcU00Tu1/balanced/effective.nml
+ nrestart=3
+ nstepmax=484
+ noutput=1
+ aout=1.1
+ tout=1.0d100
+ foutput=1000000000
+ fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_balance_hcU00Tu1/reference/effective.nml
+ nrestart=3
+ nstepmax=484
+ noutput=1
+ aout=1.1
+ tout=1.0d100
+ foutput=1000000000
+ fbackup=1000000000
