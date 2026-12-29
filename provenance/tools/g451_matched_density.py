@@ -88,6 +88,31 @@ def coarsen(fine):
     return fine.reshape(-1,n,2,n,2,n,2).mean(axis=(2,4,6))
 
 
+def subtract_gradient(residual):
+    """Project out each parent cube's three orthogonal linear coordinate modes."""
+    n = residual.shape[-1]
+    x = np.arange(n) - (n-1)/2
+    trend = np.zeros_like(residual)
+    for axis in (1, 2, 3):
+        shape = [1]*4
+        shape[axis] = n
+        v = x.reshape(shape)
+        slope = (residual*v).mean(axis=(1,2,3),keepdims=True) / np.mean(x*x)
+        trend += slope*v
+    flat = residual-trend
+    np.testing.assert_allclose(np.mean(flat**2)+np.mean(trend**2),
+                               np.mean(residual**2), rtol=2.e-12, atol=0)
+    return flat
+
+
+def check_gradient():
+    z,y,x = np.indices((16,)*3)-7.5
+    tilt = x + 3*y - 2*z
+    curves = np.stack([tilt, 10*tilt+x*y, -tilt+y*z])
+    expected = np.stack([np.zeros_like(x), x*y, y*z])
+    np.testing.assert_allclose(subtract_gradient(curves),expected,rtol=0,atol=1.e-12)
+
+
 def statistics(fields):
     data = {m:x.reshape(-1,16,16,16) for m,x in fields.items()}
     result = {}
@@ -102,6 +127,10 @@ def statistics(fields):
             row[m] = dict(mean=float(d.mean()), max=float(d.max()), rms=total**.5,
                           within_parent_rms=within**.5, within_variance_fraction=within/total,
                           overdense_volume=float((d>1).mean()))
+            if level == 12:
+                residual2 = float(np.mean(subtract_gradient(residual[m])**2))
+                row[m]["after_gradient_rms"] = residual2**.5
+                row[m]["after_gradient_fraction_of_within"] = residual2/within
         if "l" in data:
             x,y = data["l"],data["q"]
             row["correlation"] = float(((x-x.mean())*(y-y.mean())).mean())/(row["l"]["rms"]*row["q"]["rms"])
@@ -115,6 +144,7 @@ def statistics(fields):
 
 
 def main(seed):
+    check_gradient()
     parent = np.genfromtxt("parent_cells.csv.gz",delimiter=",",names=True)
     late = np.genfromtxt("sample.csv.gz",delimiter=",",names=True)
     np.testing.assert_array_equal(parent["parent_id"], late["parent_id"])
@@ -154,6 +184,14 @@ def main(seed):
     values = {stage:statistics({m:f[common] for m,f in fields.items()}) for stage,fields in raw.items()}
     result = dict(common_parents=int(common.sum()), excluded=parent["parent_id"][~common].astype(int).tolist(),
                   redshift=epochs, all_parents=details, common=values)
+    # Changing the decomposition must leave the previous matched measurements intact.
+    previous = json.loads(Path("baseline.json").read_text())
+    same = json.loads(json.dumps(result))
+    for stage in epochs:
+        for m in raw[stage]:
+            row = same["common"][stage]["12"][m]
+            del row["after_gradient_rms"], row["after_gradient_fraction_of_within"]
+    assert same == previous
     Path("matched.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
 
 

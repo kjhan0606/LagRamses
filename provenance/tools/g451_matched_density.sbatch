@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=rar-g451-density
+#SBATCH --job-name=rar-g451-tilt
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
@@ -26,6 +26,9 @@ for f in lcdm_g434_trace_density g451_matched_density g451_birth_conditions rams
     show "tools/$f.py" >"$f.py"
 done
 seed=$base/initial_conditions/g451_seed_pair_1801685
+baseline=results/g451_matched_density_1890450
+show "$baseline/matched.json" >baseline.json
+show "$baseline/artifacts.sha256" |sed -n 's/  matched.json$/  baseline.json/p' |sha256sum --strict --status -c -
 ic=g451_trace_ic_models_1802002
 ref=g451_sf_coverage_1884299
 for pair in g451_region_history_1860287/parent_cells.csv.gz g451_pair_update_1880119/sample.csv.gz \
