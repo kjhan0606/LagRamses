@@ -27,7 +27,7 @@ test "$(cat "$src/revision.txt")" = 3252762d10233a9a34b21fbb2157fdbebeb52f75
 grep -Fxq "IV_LIVE_${stage}_VERIFIED" "$src/COMPLETE"
 test ! -e "$src/FAILED"
 (cd "$src"; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
-cmp "$src/job.sbatch" <(show tools/iv_live.sbatch)
+cmp "$src/job.sbatch" <(git -C "$repo" show "$(cat "$src/revision.txt"):provenance/tools/iv_live.sbatch")
 out=$base/analysis/iv_pa_$SLURM_JOB_ID
 mkdir "$out"
 cd "$out"
