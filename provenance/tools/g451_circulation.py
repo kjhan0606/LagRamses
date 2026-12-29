@@ -117,10 +117,13 @@ def measure(path, stage, model, report, profiles):
         h = handle['header'].attrs
         assert h['levelmin'].item() == 8 and h['nboundary'].item() == 0 and h['boxlen'].item() == 1.
         assert h['nstep_coarse'].item() == report['step']
-        assert h['qumond_force_enabled'].item() == int(model == 'q')
+        # The standard build omits the MOND extension in its checkpoint header.
+        assert np.asarray(h.get('qumond_force_enabled', 0)).item() == int(model == 'q')
         if model == 'q':
             assert h['qumond_source_generation'].item() == report['step']
         a, h0, om, box = [h[k].item() for k in ('aexp','h0','omega_m','boxlen_ini')]
+        np.testing.assert_allclose([box, om, h['omega_b'].item()],
+                                   [25., .315 if model == 'l' else .0493017, .0493017], rtol=1.e-6)
         np.testing.assert_allclose([a,h0,om], [meta['aexp'],meta['H0'],meta['omega_m']], rtol=1.e-12)
         units = physical_units(path, a, box, h0, om)
         np.testing.assert_allclose([a,units.box_kpc], [report['aexp'],report['box_kpc']], rtol=1.e-12)
