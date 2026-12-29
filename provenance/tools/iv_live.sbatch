@@ -1,0 +1,141 @@
+#!/bin/bash
+#SBATCH --job-name=rar-iv-live
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=10G
+#SBATCH --time=00:15:00
+#SBATCH --nice=1000
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/iv_live_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/iv_live_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+stage=$2
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+show(){ git -C "$repo" show "$rev:provenance/$1"; }
+cmp "$0" <(show tools/iv_live.sbatch)
+seed=$base/runs/ddo154_live_qumond_1766980
+halo=$base/runs/ddo154_live_disc_response_1768536_0
+build=$base/builds/bimond_rational_1767032
+grep -Fxq BUILD_COMPLETE "$build/COMPLETE"
+grep -Fxq 'commit c535cd66fa31e6af35429b3d95b76e374c7e6087' "$build/revision.txt"
+(cd "$build"; sha256sum --strict --status -c payload.sha256)
+grep -Fxq DDO154_LIVE_QUMOND_VERIFIED "$seed/COMPLETE"
+cmp "$seed/inputs.sha256" <(show results/ddo154_live_qumond_1766980/inputs.sha256)
+cmp "$halo/inputs.sha256" <(show results/ddo154_live_pair_1772613/0/inputs.sha256)
+(cd "$seed"; grep -E '  (ic/|effective.nml|seed.json|star_profile_code.dat|hi_profile_code.dat)' inputs.sha256 | sha256sum --strict --status -c -)
+(cd "$halo"; grep -E '  (halo_density_code.dat|.*/ramses_final3d)$' inputs.sha256 | sha256sum --strict --status -c -)
+case $stage in
+ first) target=1.0d100; steps=1; freq=1 ;;
+ 20myr)
+    gate=$base/runs/iv_live_${3:?first step verification ID}
+    grep -Fxq IV_LIVE_first_VERIFIED "$gate/COMPLETE"
+    (cd "$gate"; sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+    cmp "$0" "$gate/job.sbatch"
+    for tool in iv_live g451_contrast ddo154_live_qumond_seed analyze_qumond_spherical_reference; do
+        cmp "$gate/$tool.py" <(show "tools/$tool.py")
+    done
+    target=1.63056015142840627e-01; steps=2000; freq=1000000000 ;;
+ *) exit 2 ;;
+esac
+out=$base/runs/iv_live_${SLURM_JOB_ID:?}
+mkdir "$out"
+cd "$out"
+trap 'echo "$LINENO" >FAILED' ERR
+cp "$0" job.sbatch
+echo "$rev" >revision.txt
+echo "$stage ${3:-none}" >stage.txt
+cp "$build/revision.txt" build.txt
+for tool in iv_live g451_contrast ddo154_live_qumond_seed analyze_qumond_spherical_reference; do
+    show "tools/$tool.py" >"$tool.py"
+done
+cp "$seed"/{seed.json,star_profile_code.dat,hi_profile_code.dat} .
+cp "$halo"/halo_density_code.dat .
+ln -s "$seed/ic" ic
+grep -Fq '  ic/ic_p' "$seed/inputs.sha256"
+sha256sum *.py *.txt job.sbatch *.dat seed.json ic/ic_* "$build/ramses_final3d" >inputs.sha256
+free=$(df -B1 --output=avail .|tail -1)
+localfree=$(df -B1 --output=avail /tmp|tail -1)
+test "$free" -gt 4294967296
+test "$localfree" -gt 2147483648
+for m in weak strong halo; do
+    mkdir "$m"
+    mond=.true.; gravity=-5
+    case $m in
+        weak) ext=3.6d-11 ;;
+        strong) ext=3.6d-10 ;;
+        halo) ext=0.d0; mond=.false.; gravity=-7 ;;
+    esac
+    sed -e "s/^ nstepmax=1$/ nstepmax=$steps/" -e "s/^ tout=1.0d100$/ tout=$target/" \
+        -e "s/^ foutput=1$/ foutput=$freq/" -e "s/^ use_mond=.true.$/ use_mond=$mond/" \
+        -e "s/^ gravity_type=-5$/ gravity_type=$gravity/" \
+        -e "s/^ riemann='hllc'$/ riemann='llf'\n slope_type=0/" \
+        -e "/^ a0_mond=1.2d-8$/a\ g_ext_mond=0.d0,0.d0,$ext" "$seed/effective.nml" >"$m/effective.nml"
+    for line in cosmo=.false. hydro=.true. pic=.false. poisson=.true. static=.false. sink=.false. rt=.false. \
+        "use_mond=$mond" "gravity_type=$gravity" "g_ext_mond=0.d0,0.d0,$ext" mond_type=1 mond_mu_type=1 \
+        use_fftw=.true. use_bimond=.false. use_fdm=.false. levelmin=7 levelmax=7 ngridtot=445644 \
+        "nstepmax=$steps" noutput=1 aout=1.1 "tout=$target" "foutput=$freq" fbackup=1000000000 \
+        cooling=.false. haardt_madau=.false. metal=.false. t_star=0. eps_star=0. dust_mass_enabled=.false. \
+        "riemann='llf'" slope_type=0 pressure_fix=.false. smallr=1.e-9 courant_factor=0.25 \
+        abort_on_mg_nonconvergence=.true. gamma=1.6666666666666667 jeans_ncells=0.; do
+        grep -Fxq " $line" "$m/effective.nml" || { echo "Missing $line"; exit 3; }
+    done
+    echo "effective=$out/$m/effective.nml" >>policy.txt
+done
+cat >>policy.txt <<EOF
+DDO 154 short disc evolution test $stage with identical GRAFIC gas ICs. Noncosmological, uniform periodic 128^3.
+Fixed stars, adiabatic gas. No cooling, UV, metals, star formation, feedback, dust, radiation or refinement.
+Three runs. Per run noutput=1 dummy aout=1.1, physical a=1, tout=$target, foutput=$freq fbackup=1000000000.
+One HDF5 dump per branch at step one (first) or the 20 Myr endpoint (20myr). No backups.
+Estimate 0.45 GiB each, total 1.35 GiB. First-step dumps transient on /tmp, 20 Myr dumps on GPFS for mock observations.
+Free bytes on GPFS $free and /tmp $localfree.
+EOF
+cat policy.txt
+sha256sum policy.txt */effective.nml >>inputs.sha256
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
+export I_MPI_FABRICS=shm:ofi I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
+export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE
+for key in ${!RAR_@}; do unset "$key"; done
+py=/home/kjhan/miniconda3/bin/python
+for m in weak strong halo; do
+    cd "$out/$m"
+    if [[ $stage = first ]]; then
+        tmp=$(mktemp -d "/tmp/iv_live_${SLURM_JOB_ID}_${m}_XXXXXXXX")
+        cd "$tmp"
+        ln -s "$out/$m/effective.nml" .
+    fi
+    ln -s "$out"/{ic,seed.json,star_profile_code.dat,hi_profile_code.dat} .
+    if [[ $m = halo ]]; then ln -s "$out/halo_density_code.dat" .; fi
+    cmp effective.nml "$out/$m/effective.nml" || exit 5
+    srun --mpi=pmi2 --cpu-bind=cores "$build/ramses_final3d" effective.nml >"$out/$m/run.log" 2>&1
+    if [[ $stage = first ]]; then ln -s "$out/$m/run.log" .; fi
+    shopt -s nullglob
+    dumps=(output_[0-9]*)
+    backups=(backup_[0-9]*)
+    test "${#dumps[@]}" = 1 && test "${#backups[@]}" = 0 || exit 6
+    test -f output_00001/COMPLETE
+    test "$(stat -c %s output_00001/data_00001.h5)" -lt 805306368
+    env -u LD_LIBRARY_PATH "$py" -sB "$out/iv_live.py" "$m" "$stage"
+    sha256sum output_00001/{COMPLETE,data_00001.h5,info_00001.txt} >"$out/$m/snapshot.sha256"
+    if [[ $stage = first ]]; then
+        cp initial.csv final.csv report.json "$out/$m/"
+        cd "$out"
+        # Only this job's disposable, freshly created first-step workspace.
+        [[ $tmp = /tmp/iv_live_${SLURM_JOB_ID}_${m}_???????? ]]
+        rm -r -- "$tmp"
+    fi
+done
+cd "$out"
+env -u LD_LIBRARY_PATH "$py" -sB iv_live.py compare
+sha256sum --strict --status -c inputs.sha256
+sha256sum job.sbatch build.txt stage.txt revision.txt policy.txt inputs.sha256 delta.json \
+    */{effective.nml,report.json,initial.csv,final.csv,snapshot.sha256,run.log} >artifacts.sha256
+echo "IV_LIVE_${stage}_VERIFIED" >COMPLETE
