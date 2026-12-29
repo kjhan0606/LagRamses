@@ -65,7 +65,9 @@ def angle(a,b):
     return float(np.rad2deg(np.arccos(np.clip((a@b)/(np.linalg.norm(a)*np.linalg.norm(b)), -1.,1.))))
 
 
-def sample(stage, model, path, centres, ops, references, rows, checks):
+def sample(stage, model, path, centres, ops, references, rows, checks, *, new_lcdm=False):
+    if new_lcdm:
+        assert model=='l' and stage in ('extend','step621')
     state = read(path.parents[1]/"summary.json")
     ref = references["epochs"][stage][model]
     assert state["model"]==model and state["checkpoint_bytes"]==path.stat().st_size
@@ -121,7 +123,7 @@ def sample(stage, model, path, centres, ops, references, rows, checks):
             for site, mass, f, inner, ext in zip(centres, weights, full, inside, outside, strict=True):
                 c, ci, ce = [projection(pos, field*A0, mass, H) for field in (f,inner,ext)]
                 np.testing.assert_allclose(ci["inward"]+ce["inward"], c["inward"], atol=1.e-12,rtol=0)
-                if site in ("451","q_parent"):
+                if site in ("451","q_parent") and not new_lcdm:
                     key = "g451_4" if site=="451" else "q_parent_4"
                     np.testing.assert_allclose(mass.mean()*om/ob,ref["sites"][key]["mean_over_cosmic"],rtol=1.e-10)
                     if model=="q":
@@ -141,9 +143,9 @@ def sample(stage, model, path, centres, ops, references, rows, checks):
         print(stage, model, source, len(rows), flush=True)
 
 
-def compare(rows, centres):
+def compare(rows, centres, stages=("epoch","resume","extend")):
     paired = []
-    for stage in ("epoch", "resume", "extend"):
+    for stage in stages:
         for cut in CUTS:
             group = {(r["model"],r["source"],r["site"]):r for r in rows
                      if r["stage"]==stage and r["cut_cells"]==cut}

@@ -1,0 +1,341 @@
+{
+  "centres": {
+    "434": [
+      69,
+      106,
+      177
+    ],
+    "451": [
+      126,
+      126,
+      127
+    ],
+    "470": [
+      86,
+      241,
+      169
+    ],
+    "487": [
+      57,
+      232,
+      144
+    ],
+    "503": [
+      10,
+      214,
+      179
+    ],
+    "1059": [
+      60,
+      100,
+      69
+    ],
+    "q_parent": [
+      190,
+      234,
+      38
+    ]
+  },
+  "checks": [
+    {
+      "stage": "epoch",
+      "model": "l",
+      "source": "gas",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 3.1685956901195375e-13,
+      "masked_residual": 3.177190492000492e-13,
+      "max_absolute_a0": 9.43689570931383e-16
+    },
+    {
+      "stage": "epoch",
+      "model": "l",
+      "source": "gas",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 3.1685956901195375e-13,
+      "masked_residual": 3.1610382132935425e-13,
+      "max_absolute_a0": 1.190887666258078e-15
+    },
+    {
+      "stage": "epoch",
+      "model": "l",
+      "source": "gas",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 3.1685956901195375e-13,
+      "masked_residual": 3.1661053283879783e-13,
+      "max_absolute_a0": 1.7715863498413142e-15
+    },
+    {
+      "stage": "epoch",
+      "model": "l",
+      "source": "total",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 3.54327696705355e-13,
+      "masked_residual": 3.5464242960311034e-13,
+      "max_absolute_a0": 7.799316747991725e-15
+    },
+    {
+      "stage": "epoch",
+      "model": "l",
+      "source": "total",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 3.54327696705355e-13,
+      "masked_residual": 3.5792744167769043e-13,
+      "max_absolute_a0": 9.030970415935258e-15
+    },
+    {
+      "stage": "epoch",
+      "model": "l",
+      "source": "total",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 3.54327696705355e-13,
+      "masked_residual": 3.5280688241099515e-13,
+      "max_absolute_a0": 1.2184697695261093e-14
+    },
+    {
+      "stage": "epoch",
+      "model": "q",
+      "source": "gas",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 2.0985333534928173e-12,
+      "masked_residual": 2.0966259002565146e-12,
+      "max_absolute_a0": 2.2768245622195593e-17
+    },
+    {
+      "stage": "epoch",
+      "model": "q",
+      "source": "gas",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 2.0985333534928173e-12,
+      "masked_residual": 2.0897259831849747e-12,
+      "max_absolute_a0": 5.925842498991085e-17
+    },
+    {
+      "stage": "epoch",
+      "model": "q",
+      "source": "gas",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 2.0985333534928173e-12,
+      "masked_residual": 2.1092644034129233e-12,
+      "max_absolute_a0": 3.5128150388530344e-17
+    },
+    {
+      "stage": "resume",
+      "model": "l",
+      "source": "gas",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 3.231142736028197e-13,
+      "masked_residual": 3.2521813375085783e-13,
+      "max_absolute_a0": 6.279698983036042e-16
+    },
+    {
+      "stage": "resume",
+      "model": "l",
+      "source": "gas",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 3.231142736028197e-13,
+      "masked_residual": 3.2200241948984715e-13,
+      "max_absolute_a0": 8.396061623727746e-16
+    },
+    {
+      "stage": "resume",
+      "model": "l",
+      "source": "gas",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 3.231142736028197e-13,
+      "masked_residual": 3.2821452115714895e-13,
+      "max_absolute_a0": 1.2906342661267445e-15
+    },
+    {
+      "stage": "resume",
+      "model": "l",
+      "source": "total",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 3.4377464812393167e-13,
+      "masked_residual": 3.466533716463795e-13,
+      "max_absolute_a0": 6.689093723366568e-15
+    },
+    {
+      "stage": "resume",
+      "model": "l",
+      "source": "total",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 3.4377464812393167e-13,
+      "masked_residual": 3.484299606944509e-13,
+      "max_absolute_a0": 6.813993813636898e-15
+    },
+    {
+      "stage": "resume",
+      "model": "l",
+      "source": "total",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 3.4377464812393167e-13,
+      "masked_residual": 3.480033206408579e-13,
+      "max_absolute_a0": 8.517492267046123e-15
+    },
+    {
+      "stage": "resume",
+      "model": "q",
+      "source": "gas",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 2.0668153777453277e-12,
+      "masked_residual": 2.0678011641373043e-12,
+      "max_absolute_a0": 4.83554168928535e-17
+    },
+    {
+      "stage": "resume",
+      "model": "q",
+      "source": "gas",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 2.0668153777453277e-12,
+      "masked_residual": 2.0807019556537933e-12,
+      "max_absolute_a0": 9.84455572616838e-17
+    },
+    {
+      "stage": "resume",
+      "model": "q",
+      "source": "gas",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 2.0668153777453277e-12,
+      "masked_residual": 2.050859866807542e-12,
+      "max_absolute_a0": 6.613633252161577e-17
+    },
+    {
+      "stage": "extend",
+      "model": "l",
+      "source": "gas",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 3.4643724982902505e-13,
+      "masked_residual": 3.487016024608315e-13,
+      "max_absolute_a0": 6.730727086790012e-16
+    },
+    {
+      "stage": "extend",
+      "model": "l",
+      "source": "gas",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 3.4643724982902505e-13,
+      "masked_residual": 3.4447221750301257e-13,
+      "max_absolute_a0": 7.563394355258879e-16
+    },
+    {
+      "stage": "extend",
+      "model": "l",
+      "source": "gas",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 3.4643724982902505e-13,
+      "masked_residual": 3.46892036777269e-13,
+      "max_absolute_a0": 1.2880321809127793e-15
+    },
+    {
+      "stage": "extend",
+      "model": "l",
+      "source": "total",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 3.623479025629369e-13,
+      "masked_residual": 3.601689760284841e-13,
+      "max_absolute_a0": 5.814793091474257e-15
+    },
+    {
+      "stage": "extend",
+      "model": "l",
+      "source": "total",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 3.623479025629369e-13,
+      "masked_residual": 3.6096540953075684e-13,
+      "max_absolute_a0": 5.093148125467906e-15
+    },
+    {
+      "stage": "extend",
+      "model": "l",
+      "source": "total",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 3.623479025629369e-13,
+      "masked_residual": 3.6026042530631963e-13,
+      "max_absolute_a0": 1.0332013022917863e-14
+    },
+    {
+      "stage": "extend",
+      "model": "q",
+      "source": "gas",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 2.0377723844622203e-12,
+      "masked_residual": 2.040999134631732e-12,
+      "max_absolute_a0": 9.6710833785707e-17
+    },
+    {
+      "stage": "extend",
+      "model": "q",
+      "source": "gas",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 2.0377723844622203e-12,
+      "masked_residual": 2.0190885824977262e-12,
+      "max_absolute_a0": 1.575345756621438e-16
+    },
+    {
+      "stage": "extend",
+      "model": "q",
+      "source": "gas",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 2.0377723844622203e-12,
+      "masked_residual": 2.0243642364004157e-12,
+      "max_absolute_a0": 1.4181364416110398e-16
+    },
+    {
+      "stage": "step621",
+      "model": "q",
+      "source": "gas",
+      "cut": 4,
+      "site": "451",
+      "full_residual": 1.876711969306654e-12,
+      "masked_residual": 1.847846859928666e-12,
+      "max_absolute_a0": 1.8127860323957634e-16
+    },
+    {
+      "stage": "step621",
+      "model": "q",
+      "source": "gas",
+      "cut": 8,
+      "site": "q_parent",
+      "full_residual": 1.876711969306654e-12,
+      "masked_residual": 1.8688215705543746e-12,
+      "max_absolute_a0": 2.8622937353617317e-16
+    },
+    {
+      "stage": "step621",
+      "model": "q",
+      "source": "gas",
+      "cut": 16,
+      "site": "503",
+      "full_residual": 1.876711969306654e-12,
+      "masked_residual": 1.8536584623564413e-12,
+      "max_absolute_a0": 1.4007892068512717e-16
+    }
+  ]
+}
