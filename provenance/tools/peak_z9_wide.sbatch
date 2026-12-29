@@ -16,10 +16,12 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 mode=$2
 out=$3
-branch=q
+model=T
+audit_mode=$mode
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 case "$mode" in
     gate|parent9) dt=0.0425 ;;
+    gate_newton|parent9_newton) model=F; audit_mode=${mode%_newton}; dt=0.0425 ;;
     gate_half|parent9_half) dt=0.02125 ;;
     *) exit 2 ;;
 esac
@@ -51,6 +53,27 @@ test "$free" -gt 21474836480
  grep -Fxq 'REFERENCE_GATE_VERIFIED q' COMPLETE
  cmp artifacts.sha256 <(show results/peak_reference_gate_1781075/artifacts.sha256)
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+if [[ $model == F ]];then
+    # Use exactly the wide arithmetic and initial data of the certified QUMOND parent.
+    coarse=$base/runs/peak_z9_wide_parent9_82MvtRxJ
+    (cd "$coarse"
+     grep -Fxq 'PARENT_Z9_VERIFIED q' COMPLETE
+     grep -Fxq 1795165 jobid.txt
+     cmp artifacts.sha256 <(show results/peak_z9_wide_1795165/artifacts.sha256)
+     sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
+    cmp "$build/ramses_final3d" "$coarse/ramses_final3d"
+    test "$orig/ic8" -ef "$coarse/ic8"
+    if [[ $mode == gate_newton ]];then
+        gate=$base/runs/peak_reference_newton_1790980
+        (cd "$gate"
+         grep -Fxq 'NEWTON_REFERENCE_VERIFIED gate' COMPLETE
+         cmp artifacts.sha256 <(show results/peak_reference_newton_1790980/artifacts.sha256)
+         sha256sum --strict --status -c artifacts.sha256 inputs.sha256)
+        sed 's/^ nstepmax=1500$/ nstepmax=2/;s/^ aout=0.1$/ aout=1.1/;s/^ use_mond=.true.$/ use_mond=.false./' \
+            "$coarse/effective.nml" | cmp - effective.nml
+    fi
+    grep -Fxq ' use_mond=.false.' effective.nml
+fi
 if [[ $mode == gate* ]];then
     cmp effective.nml "$gate/effective.nml"
     echo "Two updates, noutput=1 aout=1.1 (unreachable), no snapshots or backups, 2 GiB budget." >policy.txt
@@ -60,7 +83,16 @@ else
      grep -Fxq Z9_KICK_GATE_VERIFIED COMPLETE
      cmp artifacts.sha256 <(show results/peak_z9_gate_$(cat jobid.txt)/artifacts.sha256)
      sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
-    if [[ $mode == parent9_half ]];then
+    if [[ $mode == parent9_newton ]];then
+        g=${4:?verified Newtonian preflight}
+        [[ $g =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_newton_[a-zA-Z0-9]{8}$ ]]
+        (cd "$g"
+         grep -Fxq Z9_NEWTON_GATE_VERIFIED COMPLETE
+         grep -Fxq "$rev" revision.txt
+         sha256sum --strict --status -c inputs.sha256 logs.sha256 artifacts.sha256)
+        sed 's/^ use_mond=.true.$/ use_mond=.false./' "$coarse/effective.nml" |cmp - effective.nml
+        sed 's/^ nstepmax=1500$/ nstepmax=2/;s/^ aout=0.1$/ aout=1.1/' effective.nml |cmp - "$g/effective.nml"
+    elif [[ $mode == parent9_half ]];then
         half_gate=${4:?verified half-step gate}
         [[ $half_gate =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_half_[a-zA-Z0-9]{8}$ ]]
         (cd "$half_gate"
@@ -74,8 +106,9 @@ else
     fi
     cmp "$build/ramses_final3d" "$g/ramses_final3d"
     cmp "$g/audit.py" <(git -C "$repo" show "$(cat "$g/revision.txt"):provenance/tools/peak_z9_audit.py")
-    echo "Uniform QUMOND parent, noutput=1 aout=0.1 (z=9), first crossing, 3.4 GiB, 10 GiB budget. Zero backups." >policy.txt
+    echo "Uniform baryon parent, use_mond=$model, noutput=1 aout=0.1 (z=9), first crossing, 3.4 GiB, 10 GiB budget. Zero backups." >policy.txt
 fi
+echo "mode=$mode use_mond=$model dt=$dt" >>policy.txt
 echo "$out/effective.nml tout=1e100 foutput=fbackup=1e9, free bytes $free" >>policy.txt
 cat policy.txt
 cp "$build/ramses_final3d" .
@@ -102,15 +135,12 @@ module load intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_DYNAMIC=FALSE I_MPI_FABRICS=shm:ofi I_MPI_OFI_PROVIDER=tcp I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 while IFS= read -r key; do unset "$key"; done < <(compgen -e RAR_ || true)
-if [[ $branch == q ]];then
+# Both use the same composite evolution. Only use_mond changes.
 export RAR_QUMOND_STAGE_HISTORY=1 RAR_QUMOND_COMPOSITE_PUBLISH=1 RAR_QUMOND_COMPOSITE_EVOLVE=1
 export RAR_QUMOND_STELLAR_PIC=1 RAR_QUMOND_STELLAR_SOURCES=1 RAR_NATIVE_PARTICLE_ROLE=baryon
 export RAR_GLOBAL_INVENTORY=1
 export RAR_QUMOND_FFT_PRECOND=1 RAR_QUMOND_MPI_FFT=1 RAR_QUMOND_EVOLVE_DT="$dt" RAR_COOLING_FRW_INTEGRAL=1
 export RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.00390625
-else
-    export RAR_GLOBAL_INVENTORY=1 RAR_COOLING_FRW_INTEGRAL=1 RAR_COOLING_LEVEL_SUMMARY=1
-fi
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$out/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$out/ssp/snia_effective_ssp_runtime.nml"
 TIMEFORMAT='elapsed_seconds=%R'
@@ -125,11 +155,11 @@ files=(output_* backup_*)
 if [[ $mode == gate* ]];then test "${#files[@]}" -eq 0;else test "${files[*]}" = output_00001;fi
 grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
 grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
-awk '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!="T" || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
+awk -v model="$model" '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!=model || $3!=0 || NF!=3) bad=1} END {exit (!n || bad)}' rank_0.log
 unset LD_LIBRARY_PATH PYTHONOPTIMIZE
 export PYTHONPATH="$out:$out/tests:$out/provenance/tools"
 py=/home/kjhan/miniconda3/bin/python
-"$py" -sB audit.py "$mode" wide >transport.json
+"$py" -sB audit.py "$audit_mode" wide >transport.json
 if [[ $mode == gate_half ]];then
     "$py" -sB - "$coarse" <<'PY'
 from pathlib import Path
@@ -146,7 +176,7 @@ np.testing.assert_allclose(new[-1,[2,4]],old[0,[2,4]],rtol=1e-10)
 PY
     marker=Z9_HALF_GATE_VERIFIED
     sha256sum rank_*.log transport.json >logs.sha256
-elif [[ $mode == gate ]];then
+elif [[ $audit_mode == gate ]];then
     test "${#files[@]}" -eq 0
     "$py" -sB audit.py gate original >baseline.json
     "$py" -IsB - "$gate/summary.json" <<'PY'
@@ -161,10 +191,11 @@ for x,y in zip(new["transport"],old["transport"],strict=True):
     np.testing.assert_allclose(x["minima"],y["minima"],rtol=1e-10,atol=1e-22)
 PY
     marker=Z9_KICK_GATE_VERIFIED
+    if [[ $mode == gate_newton ]];then marker=Z9_NEWTON_GATE_VERIFIED;fi
     sha256sum rank_*.log transport.json baseline.json >logs.sha256
 else
     test -f output_00001/COMPLETE
-    "$py" -sB peak_parent_epoch.py q "$mode" >summary.json
+    "$py" -sB peak_parent_epoch.py q "$audit_mode" >summary.json
     "$py" -IsB - <<'PY'
 import json,math
 s=json.load(open("summary.json"))
@@ -175,6 +206,7 @@ assert math.isclose(s["aexp"],clock["aexp"],rel_tol=1e-10)
 assert s["leaves"]==256**3 and len(s["sites_xyz"])==54
 PY
     marker='PARENT_Z9_VERIFIED q'
+    if [[ $mode == parent9_newton ]];then marker=Z9_NEWTON_PARENT_VERIFIED;fi
     if [[ $mode == parent9_half ]];then marker=Z9_HALF_PARENT_VERIFIED;fi
     sha256sum rank_*.log transport.json summary.json output_00001/{COMPLETE,info_00001.txt,data_00001.h5} >logs.sha256
 fi
