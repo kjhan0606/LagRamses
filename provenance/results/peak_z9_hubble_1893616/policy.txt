@@ -1,0 +1,1 @@
+Recompute physical rates using both H values. Rejected half-step for diagnostic only. No evolution or dumps.

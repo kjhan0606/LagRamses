@@ -1,0 +1,60 @@
+{
+  "H_km_s_Mpc": {
+    "q": 478.17045538813915,
+    "l": 1198.4721635660053
+  },
+  "comparison": "instantaneous H substitution only",
+  "q": {
+    "q": {
+      "both": 262710,
+      "fraction": 0.01565873622894287,
+      "upper_decile": 144299,
+      "upper_share": 0.5492710593430018
+    },
+    "l": {
+      "both": 22582,
+      "fraction": 0.001345992088317871,
+      "upper_decile": 18163,
+      "upper_share": 0.8043131697812417
+    }
+  },
+  "l": {
+    "q": {
+      "both": 21409,
+      "fraction": 0.0012760758399963379,
+      "upper_decile": 11585,
+      "upper_share": 0.5411275631743659
+    },
+    "l": {
+      "both": 0,
+      "fraction": 0.0,
+      "upper_decile": 0,
+      "upper_share": null
+    }
+  },
+  "rejected_1797701_diagnostic_only": {
+    "q": {
+      "both": 259183,
+      "fraction": 0.015448510646820068,
+      "upper_decile": 141799,
+      "upper_share": 0.5470999255352396,
+      "common": 258240,
+      "union": 263653,
+      "jaccard": 0.9794692265970802,
+      "lost": 4470,
+      "gained": 943
+    },
+    "l": {
+      "both": 22391,
+      "fraction": 0.0013346076011657715,
+      "upper_decile": 18021,
+      "upper_share": 0.8048322986914386,
+      "common": 22163,
+      "union": 22810,
+      "jaccard": 0.971635247698378,
+      "lost": 419,
+      "gained": 228
+    }
+  },
+  "warning": "1797701 failed. No convergence claim. No modified expansion history was integrated."
+}
