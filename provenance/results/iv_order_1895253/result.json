@@ -1,0 +1,58 @@
+{
+  "cycle": {
+    "gravity_standard": -0.08571175142627041,
+    "rotation_standard": 0.03187221575612813,
+    "gravity_plane": -0.08604055027958896,
+    "rotation_plane": 0.0321388335743998,
+    "gravity_layer": -0.08635937015266568,
+    "rotation_layer": 0.03668742966229033,
+    "time_myr": 20.0,
+    "integral_a0_myr": 0.465
+  },
+  "slow": {
+    "gravity_standard": -0.08564044455175154,
+    "rotation_standard": 0.031838151729383896,
+    "gravity_plane": -0.08596787674715736,
+    "rotation_plane": 0.032101923942469426,
+    "gravity_layer": -0.08630111850135866,
+    "rotation_layer": 0.03667309577779024,
+    "time_myr": 20.0,
+    "integral_a0_myr": 0.46499999999999997
+  },
+  "max_sample_mismatch_a0": 1.0408340855860843e-17,
+  "outer3": {
+    "bar_layer": -1.0428973055800762e-15,
+    "bar_plane": -1.025852396930989e-15,
+    "bar_standard": -1.0146579160415244e-15,
+    "boundary_fraction": -3.55620551058081e-11,
+    "centroid_kpc": -0.00012365780290127248,
+    "gas_mass_code": 1.5184262611556262e-08,
+    "gbar": -1.0146579160415244e-15,
+    "gravity": -5.152902931865774e-15,
+    "gravity_layer": -0.0001360281158727291,
+    "gravity_plane": -0.00012776151418546675,
+    "gravity_standard": -0.00012664010225394798,
+    "mean_vr_kms": -0.0038085659230987132,
+    "mean_vz_kms": -0.0007963856835214907,
+    "pressure_code": -1.7164910061277328e-08,
+    "pressure_over_density_kms2": -0.10356933018013592,
+    "rms_vr_kms": -0.004042340142500489,
+    "rotation": -8.55248875528827e-15,
+    "rotation_layer": -0.0001568444512429721,
+    "rotation_plane": -0.00017007165560195084,
+    "rotation_standard": -0.0001714564455462947,
+    "sigma_phi_kms": -0.0009927933028482938,
+    "total_layer": -5.3172846097636275e-15,
+    "total_plane": -5.209101889240285e-15,
+    "total_standard": -5.152902931865774e-15,
+    "vphi_kms": -0.015981536791400686
+  },
+  "D_dex": {
+    "gravity_standard": -7.130687451886719e-05,
+    "rotation_standard": 3.4064026744232145e-05,
+    "gravity_plane": -7.267353243159413e-05,
+    "rotation_plane": 3.690963193037078e-05,
+    "gravity_layer": -5.825165130701748e-05,
+    "rotation_layer": 1.4333884500089544e-05
+  }
+}
