@@ -20,16 +20,17 @@ stage=$2
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/iv_ramp.sbatch)
 src=$base/runs/iv_equilibrium_1894890
-build=$base/builds/iv_ramp_1895049
+build=$base/builds/iv_ramp_1895115
 grep -Fxq IV_EQUILIBRIUM_FIRST_VERIFIED "$src/COMPLETE"
 cmp "$src/artifacts.sha256" <(show results/iv_equilibrium_1894890/artifacts.sha256)
 (cd "$src"; test ! -e FAILED; sha256sum --strict --status -c inputs.sha256 artifacts.sha256)
 grep -Fxq IV_RAMP_BUILD_VERIFIED "$build/COMPLETE"
-grep -Fxq '3faf362cd81041ad193d943aca1d49e9ef0760a6f3b10e317d2a4b092f1be662  ramses_final3d' "$build/payload.sha256"
+grep -Fxq '8b57e930e21b35cec0afc4e913f4f2e1b421f12ce9c0b0c9ad33c24bb4824a8e  ramses_final3d' "$build/payload.sha256"
+cmp "$build/iv_account.f90" <(show tools/iv_account.f90)
 cmp "$build/iv_ramp.f90" <(show tools/iv_ramp.f90)
 (cd "$build"; test ! -e FAILED; sha256sum --strict --status -c payload.sha256)
 case $stage in
-    first) tag=slow; steps=200; reference=iv_equilibrium_1894890; schedule='tout=1.0d100 foutput=1 nstepmax=1' ;;
+    first) tag=slow; steps=400; reference=iv_equilibrium_1894890; schedule='tout=1.0d100 foutput=1 nstepmax=1' ;;
     20myr)
         tag=$3; steps=$4; trial=$base/runs/iv_ramp_${5:?}
         [[ $tag =~ ^(weak|fast|slow)$ && $steps =~ ^(200|400)$ ]]
@@ -53,7 +54,7 @@ cp "$src/artifacts.sha256" parent.sha256
 cp "$src"/{star_profile_code.dat,hi_profile_code.dat} .
 ln -s "$src/weak"/{ic,seed.json} .
 show "results/$reference/weak/effective.nml" >effective.nml
-for tool in iv_ramp iv_layer iv_live g451_contrast ddo154_live_qumond_seed analyze_qumond_spherical_reference; do
+for tool in iv_ramp iv_account iv_budget iv_layer iv_live g451_contrast ddo154_live_qumond_seed analyze_qumond_spherical_reference; do
     show "tools/$tool.py" >"$tool.py"
     if [[ $stage == 20myr ]]; then cmp "$tool.py" "$trial/$tool.py"; fi
 done
@@ -100,10 +101,10 @@ test -f output_00001/COMPLETE
 test "$(stat -c %s output_00001/data_00001.h5)" -lt 805306368
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$out/iv_ramp.py" "$stage" "$src/weak/initial.csv"
 sha256sum output_00001/{COMPLETE,data_00001.h5,info_00001.txt} >"$out/snapshot.sha256"
-cp initial.csv final.csv report.json calls.csv layer.json "$out/"
+cp initial.csv final.csv report.json calls.csv layer.json work.csv work.json rings.csv "$out/"
 cd "$out"
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch build.sha256 revision.txt policy.txt inputs.sha256 parent.sha256 history.in effective.nml report.json initial.csv final.csv snapshot.sha256 run.log calls.csv layer.json >artifacts.sha256
+sha256sum job.sbatch build.sha256 revision.txt policy.txt inputs.sha256 parent.sha256 history.in effective.nml report.json initial.csv final.csv snapshot.sha256 run.log calls.csv layer.json work.csv work.json rings.csv >artifacts.sha256
 [[ $tmp = /tmp/iv_ramp_${SLURM_JOB_ID}_???????? ]]
 rm -r -- "$tmp"
 echo "IV_RAMP_VERIFIED_$stage" >COMPLETE

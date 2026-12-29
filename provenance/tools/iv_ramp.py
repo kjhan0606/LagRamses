@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 import numpy as np
 import iv_live as live
+from iv_account import audit
 from iv_layer import profile
 
 
@@ -41,6 +42,7 @@ def main(stage, old):
     np.testing.assert_allclose(read("initial.csv"),read(old),rtol=1.e-10,atol=1.e-18)
     layer = profile(tag,"final")
     gas = live.read_live_fields("output_00001/data_00001.h5",tag)[0]
+    audit(gas,layer,(idx,myr,field))
     rho = gas[0]
     p = (2./3.)*(gas[4]-.5*np.sum(gas[1:4]**2,axis=0)/rho)
     for row, r in zip(layer,live.R,strict=True):
