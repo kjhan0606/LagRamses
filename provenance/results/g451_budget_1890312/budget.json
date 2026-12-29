@@ -1,0 +1,224 @@
+{
+  "mode": "history",
+  "models": {
+    "l": {
+      "segments": [
+        {
+          "job": 1802556,
+          "start_step": 175,
+          "end_step": 365,
+          "start_a": 0.011699877790578912,
+          "a": 0.01387312356273937,
+          "elapsed_s": 40265,
+          "first_s": 248.75,
+          "after_endpoint_s": 184.2699999999968,
+          "bytes": 17031056120,
+          "stars": 0,
+          "sinks": 0
+        },
+        {
+          "job": 1804770,
+          "start_step": 365,
+          "end_step": 572,
+          "start_a": 0.013873123562739374,
+          "a": 0.01671340772891733,
+          "elapsed_s": 44709,
+          "first_s": 245.17,
+          "after_endpoint_s": 188.9100000000035,
+          "bytes": 17016522480,
+          "stars": 0,
+          "sinks": 0
+        }
+      ],
+      "validation": [
+        {
+          "job": 1804770,
+          "actual_hours": 12.419166666666667,
+          "forecast": {
+            "target_a": 0.01671340772891733,
+            "startup_and_tail_s": 433.0199999999968,
+            "windows": {
+              "4": {
+                "step_s": 212.9424999999992,
+                "advance": 0.0008995244209941499,
+                "equivalent_steps": 207.06257574677977,
+                "steps": 208,
+                "hours": 12.364477083333288
+              },
+              "12": {
+                "step_s": 208.64999999999964,
+                "advance": 0.000899903637511734,
+                "equivalent_steps": 206.97532023894138,
+                "steps": 207,
+                "hours": 12.059699999999978
+              }
+            },
+            "longest_hours": 12.364477083333288,
+            "previous_max_ratio": 1.0,
+            "stress_hours": 12.364477083333288,
+            "below_limits": true
+          },
+          "ratio": 1.0044231214118307
+        }
+      ],
+      "forecasts": {
+        "step621": {
+          "target_a": 0.020007157295233967,
+          "startup_and_tail_s": 434.08000000000345,
+          "windows": {
+            "4": {
+              "step_s": 221.63500000000022,
+              "advance": 0.0009000828965531224,
+              "equivalent_steps": 199.84694705632776,
+              "steps": 200,
+              "hours": 12.372068055555568
+            },
+            "12": {
+              "step_s": 219.2508333333335,
+              "advance": 0.0009004605631115992,
+              "equivalent_steps": 199.7631282731308,
+              "steps": 200,
+              "hours": 12.24027662037038
+            }
+          },
+          "longest_hours": 12.372068055555568,
+          "previous_max_ratio": 1.0044231214118307,
+          "stress_hours": 12.426791214680721,
+          "below_limits": true
+        }
+      }
+    },
+    "q": {
+      "segments": [
+        {
+          "job": 1802555,
+          "start_step": 160,
+          "end_step": 320,
+          "start_a": 0.011699877790578905,
+          "a": 0.01387312356273937,
+          "elapsed_s": 27869,
+          "first_s": 441.7,
+          "after_endpoint_s": 226.95000000000073,
+          "bytes": 10839950448,
+          "stars": 0,
+          "sinks": 0
+        },
+        {
+          "job": 1804769,
+          "start_step": 320,
+          "end_step": 480,
+          "start_a": 0.01387312356273937,
+          "a": 0.01671340772891731,
+          "elapsed_s": 54716,
+          "first_s": 464.24,
+          "after_endpoint_s": 482.1900000000023,
+          "bytes": 10852315008,
+          "stars": 0,
+          "sinks": 0
+        },
+        {
+          "job": 1804835,
+          "start_step": 480,
+          "end_step": 621,
+          "start_a": 0.016713407728917315,
+          "a": 0.02000715729523397,
+          "elapsed_s": 62985,
+          "first_s": 668.1,
+          "after_endpoint_s": 498.3399999999965,
+          "bytes": 10865654568,
+          "stars": 0,
+          "sinks": 0
+        }
+      ],
+      "validation": [
+        {
+          "job": 1804769,
+          "actual_hours": 15.198888888888888,
+          "forecast": {
+            "target_a": 0.01671340772891731,
+            "startup_and_tail_s": 668.6500000000008,
+            "windows": {
+              "4": {
+                "step_s": 169.90750000000025,
+                "advance": 0.042503569527677906,
+                "equivalent_steps": 159.98911242540532,
+                "steps": 160,
+                "hours": 7.689984027777789
+              },
+              "12": {
+                "step_s": 170.52833333333334,
+                "advance": 0.042504258867921495,
+                "equivalent_steps": 159.9865176987434,
+                "steps": 160,
+                "hours": 7.717404166666667
+              }
+            },
+            "longest_hours": 7.717404166666667,
+            "previous_max_ratio": 1.0,
+            "stress_hours": 7.717404166666667,
+            "below_limits": true
+          },
+          "ratio": 1.9694302074441767
+        },
+        {
+          "job": 1804835,
+          "actual_hours": 17.495833333333334,
+          "forecast": {
+            "target_a": 0.02000715729523397,
+            "startup_and_tail_s": 946.4300000000023,
+            "windows": {
+              "4": {
+                "step_s": 425.21999999999935,
+                "advance": 0.04250468432711315,
+                "equivalent_steps": 140.9841368840865,
+                "steps": 141,
+                "hours": 16.799230555555532
+              },
+              "12": {
+                "step_s": 431.70666666666693,
+                "advance": 0.042505331367391215,
+                "equivalent_steps": 140.981990743539,
+                "steps": 141,
+                "hours": 17.051489814814826
+              }
+            },
+            "longest_hours": 17.051489814814826,
+            "previous_max_ratio": 1.0,
+            "stress_hours": 17.051489814814826,
+            "below_limits": true
+          },
+          "ratio": 1.0260589264248599
+        }
+      ],
+      "forecasts": {
+        "z39": {
+          "target_a": 0.025,
+          "startup_and_tail_s": 1166.4399999999964,
+          "windows": {
+            "4": {
+              "step_s": 442.0199999999986,
+              "advance": 0.04251224953403216,
+              "equivalent_steps": 157.8840031637168,
+              "steps": 158,
+              "hours": 19.600994444444385
+            },
+            "12": {
+              "step_s": 442.59583333333285,
+              "advance": 0.04250173853774745,
+              "equivalent_steps": 157.92304905284428,
+              "steps": 158,
+              "hours": 19.626107175925902
+            }
+          },
+          "longest_hours": 19.626107175925902,
+          "previous_max_ratio": 1.9694302074441767,
+          "stress_hours": 38.6522483268054,
+          "below_limits": true
+        }
+      }
+    }
+  },
+  "dump_pair_bytes": 27882177048,
+  "free_bytes": 39475279298560,
+  "wall_limit_s": 165600
+}
