@@ -70,7 +70,7 @@ def aperture(key, cube, meta, r, prior):
     np.testing.assert_allclose(rho[idx],y[:,0]+1,rtol=5e-10,atol=2e-11)
     np.testing.assert_allclose(rate[idx],1-y[:,1],rtol=5e-10,atol=2e-10)
     if key != "n":
-        for src in "ql":
+        for src in (("q","failed") if key=="failed" else ("q","l")):
             xyz = tuple(prior[src+"_xyz"].T)
             ref = prior[src+"_at_"+key][r//2-1]
             np.testing.assert_allclose(rho[xyz],ref[:,0],rtol=5e-10,atol=2e-11)

@@ -37,6 +37,8 @@ ln -s "$base/runs/peak_z9_wide_parent9_half_crUBsdBa" failed
 test -f failed/FAILED
 test ! -e failed/COMPLETE
 grep -Fxq 1797701 failed/jobid.txt
+show results/peak_z9_diagnose_1893459/diagnostic.npz >diagnostic.npz
+show results/peak_z9_diagnose_1893459/artifacts.sha256 |grep '  diagnostic.npz$' |sha256sum --strict --status -c -
 show results/peak_z9_diagnose_1893459/inputs.sha256 | grep '  failed/' >rejected.sha256
 grep -Fq '  failed/output_00001/data_00001.h5' rejected.sha256
 sha256sum --strict --status -c rejected.sha256
@@ -51,7 +53,7 @@ show results/peak_linear_compare_1798822/modes.csv >modes.csv
 show results/peak_linear_compare_1798822/gas.sha256 >gas.sha256
 sha256sum --strict --status -c gas.sha256
 readlink -f "${roots[@]}" failed >parents.txt
-sha256sum reference.json rejected.sha256 job.sbatch policy.txt revision.txt parents.txt *.py pair.sh catalogue.npz modes.csv gas.sha256 >inputs.sha256
+sha256sum reference.json rejected.sha256 diagnostic.npz job.sbatch policy.txt revision.txt parents.txt *.py pair.sh catalogue.npz modes.csv gas.sha256 >inputs.sha256
 for root in "${roots[@]}";do
     sha256sum "$root"/{inputs,artifacts,logs}.sha256 "$root"/summary.json >>inputs.sha256
 done

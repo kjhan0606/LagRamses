@@ -46,12 +46,14 @@ def main():
     rates = {k:accepted[k]["meta"]["hubble_kms_mpc"] for k in ("q","l")}
     assert 0 < rates["q"] < rates["l"]
     catalogue = np.load("catalogue.npz",allow_pickle=False)
+    rejected = np.load("diagnostic.npz",allow_pickle=False)
+    np.testing.assert_array_equal(rejected["q_xyz"],catalogue["q_xyz"])
     results = dict(H_km_s_Mpc=rates, comparison="instantaneous H substitution only")
     for key in ("q","l","failed"):
         density = environment("q" if key=="failed" else key)
         high = density>=np.quantile(density,.9)
         del density
-        x = compression(key,accepted,catalogue,rates)
+        x = compression(key,accepted,rejected if key=="failed" else catalogue,rates)
         trial = {k:summarize(x,h,high) for k,h in rates.items()}
         assert trial["q"]["both"]>=trial["l"]["both"]
         if key!="failed":
