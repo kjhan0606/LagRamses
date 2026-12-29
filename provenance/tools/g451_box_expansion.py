@@ -118,6 +118,11 @@ def analyse(data, dx, hubble, reference, anchors, sites):
     # the common grid reader. Independent direct sums test the FFT result.
     original = measure(data,sites,dx,hubble)
     check_reference(original,reference)
+    return measure_box(data, dx, hubble, reference, anchors)
+
+
+def measure_box(data, dx, hubble, reference, anchors):
+    """Check the all-centre census against direct sums and both fixed sites."""
     fields = census(data, dx, hubble)
     density, rate = fields
     peaks = {name: list(map(int,np.unravel_index(index, SHAPE))) for name,index in

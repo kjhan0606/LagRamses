@@ -217,7 +217,11 @@ def evolved_grid(path,model,ref,region):
 
 
 def evolved(path,model,sites,ref,region):
-    a,data,dx,hubble = evolved_grid(path,model,ref,region)
+    return evolved_sites(evolved_grid(path,model,ref,region),sites,ref,region)
+
+
+def evolved_sites(grid,sites,ref,region):
+    a,data,dx,hubble = grid
     result = measure(data,sites,dx,hubble)
     target = region.get("regions",region)["full"]
     trace = result["sites"]["trace"]

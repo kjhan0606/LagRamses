@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 import g451_birth_conditions as birth
+import g451_box_expansion as volume
 import g451_centre_rings as rings
 import g451_energy_audit as energy
 import g451_expansion as expansion
@@ -139,6 +140,13 @@ def fixed_sites(stage, paths, lookup, models, conditions, speeds):
     centres,sites = expansion.regions()
     archived = expansion.read("expansion.json")
     prior = expansion.read("coverage.json")
+    census = expansion.read("census.json")
+    anchors = census["anchor_xyz"]
+    assert all(anchors[name] == xyz for name,xyz in centres.items())
+    assert (census["radius"],census["cells"],census["centres"]) == (
+        volume.RADIUS,volume.COUNT,int(np.prod(expansion.SHAPE)))
+    expected = census["epochs"].get(stage,{})
+    maps, box = {}, {}
     assert centres == archived["centres"]
     assert set(archived["epochs"].get(stage,{})) == set(prior.get(stage,{}))
     all_cells, rates = {}, {}
@@ -151,15 +159,33 @@ def fixed_sites(stage, paths, lookup, models, conditions, speeds):
         if m not in speeds:
             # Limit these early gas diagnostics to pre-stellar outputs.
             continue
-        rate = expansion.evolved(path, m, sites, row, model)
+        grid = expansion.evolved_grid(path, m, row, model)
+        rate = expansion.evolved_sites(grid, sites, row, model)
         bulk = np.linalg.norm(rate["sites"]["trace"]["bulk_kms"])
         np.testing.assert_allclose(bulk,speeds[m]["full"]["bulk_kms"],rtol=1.e-10,atol=1.e-12)
         if m in archived["epochs"].get(stage,{}):
             compare(rate,archived["epochs"][stage][m])
         rates[m] = rate
+        # Reuse the mass and momentum from this checkpoint. Only compact
+        # statistics survive the comparison, never another copy of a map.
+        maps[m], box[m] = volume.measure_box(*grid[1:], rate, anchors)
+        del grid
+        box[m]["anchors"] = volume.detail(maps[m],anchors)
+        if m in expected:
+            # The single-epoch analysis does not reopen the initial grids.
+            ref = {k:v for k,v in expected[m].items()
+                   if k not in ("initial_D_r","initial_density_r")}
+            compare(box[m],ref)
         print(stage,m,"dense leaves",row["cuts"]["dense"],"D at G and P",
-              *[rate["sites"][key]["proper_over_H"] for key in ("g451_4","q_parent_4")],flush=True)
-    return dict(centres=centres, expansion=rates, coverage=all_cells)
+              *[rate["sites"][key]["proper_over_H"] for key in ("g451_4","q_parent_4")],
+              "minimum D across box",box[m]["D"]["minimum"],flush=True)
+    if set(maps) == {"l","q"}:
+        box["paired"] = volume.compare(maps["l"],maps["q"])
+        if "paired" in expected:
+            compare(box["paired"],expected["paired"])
+    return dict(centres=centres, expansion=rates, coverage=all_cells,
+                volume=dict(radius=volume.RADIUS,cells=volume.COUNT,
+                            centres=census["centres"],anchor_xyz=anchors,results=box))
 
 
 def main():

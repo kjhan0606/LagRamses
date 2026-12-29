@@ -3,7 +3,7 @@
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=4G
+#SBATCH --mem=5G
 #SBATCH --time=00:15:00
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_pair_update_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_pair_update_%j.err
@@ -39,7 +39,7 @@ mkdir "$out"; cd "$out"
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 for f in g451_pair_update g451_region_history g451_centre_rings g451_gas_report \
-    g451_expansion g451_sf_coverage \
+    g451_expansion g451_sf_coverage g451_box_expansion \
     g451_birth_conditions g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast \
     zoom_inner_spin zoom_tag_spin zoom_paired_ages ramses_snapshot_units \
@@ -57,6 +57,7 @@ stage_site_file qumond_peak_l13_ic_1768731 registration.json shifts.json
 stage_site_file g451_trace_ic_models_1802002 report.json seed.json
 stage_site_file g451_sf_coverage_1884299 coverage.json
 stage_site_file g451_expansion_1884603 expansion.json
+stage_site_file g451_box_expansion_1885302 census.json
 for f in check_grafic_zoom_reader.py check_qumond_cosmo_step.py; do
     git -C "$repo" show "$rev:tests/$f" >"$f"
 done
