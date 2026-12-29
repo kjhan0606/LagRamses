@@ -79,7 +79,9 @@ def measure(gas, bar, total, path):
     return result
 
 
-def verify(model, stage):
+def verify(model, stage, *, initial_model=None):
+    if initial_model is None:
+        initial_model = model
     log = Path("run.log").read_text()
     assert all(m in log for m in ("Run completed","FFTW3 CPU direct Poisson solver enabled",
                                   "FFT direct solve DONE","HDF5 output done."))
@@ -93,14 +95,14 @@ def verify(model, stage):
     assert ("full QUMOND with phantom density" in log)==(model!="halo")
     if model!="halo":
         ext = re.search(r"g_ext = \(([^)]+)\)",log)
-        np.testing.assert_allclose(np.fromstring(ext[1],sep=" "),[0.,0.,FIELDS[model]*1.2e-8],rtol=1.e-10)
+        np.testing.assert_allclose(np.fromstring(ext[1],sep=" "),[0.,0.,FIELDS[initial_model]*1.2e-8],rtol=1.e-10)
     seed = json.loads(Path("seed.json").read_text())
     assert seed["mesh"]==N and seed["box_kpc"]==BOX_KPC
     ic = [read_grafic(Path("ic/ic_"+name),N) for name in "duvwp"]
     assert np.isfinite(ic).all() and ic[0].min()>0 and ic[4].min()>0
     initial = [ic[0],*(ic[0]*v for v in ic[1:4])]
     star = stellar_density(N,seed)
-    bi,fi = gravity(ic[0]+star,model)
+    bi,fi = gravity(ic[0]+star,initial_model)
     start = measure(initial,bi,ring_force(fi),"initial.csv")
     del initial,ic
     snap = Path("output_00001/data_00001.h5")
