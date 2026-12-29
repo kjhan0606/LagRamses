@@ -126,7 +126,7 @@ def measure(fields, sites, dx, hubble):
     return result
 
 
-def initial(model, sites):
+def initial_grid(model, sites):
     seed = read("seed.json")
     directory = Path(seed["seed"])/model/"ics/level_008"
     om = .315 if model=="l" else .0493017
@@ -144,6 +144,11 @@ def initial(model, sites):
     a = .01
     dx = 25./.6736/N*1000*a
     hubble = 67.36*np.sqrt(om/a**3+1.-om)/1000
+    return a, data, dx, hubble
+
+
+def initial(model, sites):
+    a, data, dx, hubble = initial_grid(model, sites)
     return dict(aexp=a, redshift=99., **measure(data,sites,dx,hubble))
 
 
@@ -185,7 +190,7 @@ def restrict(f, expected, *, with_gravity=False):
     return data[1:].reshape((-1,*SHAPE))
 
 
-def evolved(path,model,sites,ref,region):
+def evolved_grid(path,model,ref,region):
     run = path.parent.parent
     summary = json.loads((run/"summary.json").read_text())
     assert summary["model"] == model and ref["step"] == region["step"] == summary["step"]
@@ -208,7 +213,12 @@ def evolved(path,model,sites,ref,region):
     data[1:] /= data[0]
     data[1:] *= units.box_kpc*M_PER_KPC/units.time_seconds/1000
     data[0] *= om/ob
-    result = measure(data,sites,units.box_kpc/N,hubble)
+    return a, data, units.box_kpc/N, hubble
+
+
+def evolved(path,model,sites,ref,region):
+    a,data,dx,hubble = evolved_grid(path,model,ref,region)
+    result = measure(data,sites,dx,hubble)
     target = region.get("regions",region)["full"]
     trace = result["sites"]["trace"]
     np.testing.assert_allclose([trace["mean_over_cosmic"],trace["peak_over_cosmic"]],
