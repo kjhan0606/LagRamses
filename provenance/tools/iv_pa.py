@@ -16,15 +16,23 @@ def projection_check():
     check()
     x, y = np.meshgrid(XY, XY, indexing="ij")
     w = np.ones_like(x)
-    # For solid rotation the sky velocity depends only on the true major axis.
-    # In a rotated basis the apparent radial speed is -Omega R cos(i) sin(PA).
+    # Inject pure circular motion around a known, rotated major axis.
+    # In addition, divide a solid-rotation velocity field by the assumed
+    # in-plane radius so the two coefficients are constant across each
+    # finite annulus. This checks the sign of leakage under an axis error.
     for i in ANGLES:
-        u = 8*np.sin(np.deg2rad(i))*x
+        c, s = np.cos(np.deg2rad(i)), np.sin(np.deg2rad(i))
         for p in OFFSETS:
-            for r in infer(w, u, i, p):
-                b = -8*np.cos(np.deg2rad(i))*np.sin(np.deg2rad(p))
-                # The annulus fit returns an angularly weighted radius.
-                assert abs(r["vr"] - b*r["radius_kpc"]) < abs(b)*2*PITCH+1.e-10
+            angle = np.arctan2(y, x)-np.deg2rad(p)
+            length = np.hypot(x, y)
+            radius = length*np.hypot(np.cos(angle), np.sin(angle)/c)
+            for u, tangential, radial in (
+                (40*s*length*np.cos(angle)/radius, 40., 0.),
+                (40*s*x/radius, 40*np.cos(np.deg2rad(p)), -40*c*np.sin(np.deg2rad(p))),
+            ):
+                for r in infer(w, u, i, p):
+                    np.testing.assert_allclose([r["vphi"], r["vr"]], [tangential, radial],
+                                               atol=1.e-10, rtol=0.)
 
 
 def rings(tag, reference, table):
