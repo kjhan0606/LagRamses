@@ -1,0 +1,19 @@
+{
+  "model": "minus",
+  "stage": "first",
+  "particles": {
+    "disc": {
+      "n": 131072,
+      "mass_msun": 26269789.59721007,
+      "rms_shift_pc": 1.9646601711432028,
+      "rms_dv_kms": 0.03595230963355422
+    }
+  },
+  "time_myr": 0.0985867192944969,
+  "step": 1,
+  "density_min": 9.979753373607725e-10,
+  "internal_min": 3.8907725774057884e-12,
+  "mass_error": 2.220446049250313e-16,
+  "force_relative_L2": 7.667155689589969e-14,
+  "bytes": 457733128
+}

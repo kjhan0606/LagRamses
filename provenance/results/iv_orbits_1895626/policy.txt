@@ -1,0 +1,10 @@
+effective=/tmp/iv_orbits_1895626_ndp7ipS7/plus/effective.nml archived=/gpfs/kjhan/RAR_QUMOND/analysis/iv_orbits_1895626/plus/effective.nml
+effective=/tmp/iv_orbits_1895626_ndp7ipS7/minus/effective.nml archived=/gpfs/kjhan/RAR_QUMOND/analysis/iv_orbits_1895626/minus/effective.nml
+effective=/tmp/iv_orbits_1895626_ndp7ipS7/halo/effective.nml archived=/gpfs/kjhan/RAR_QUMOND/analysis/iv_orbits_1895626/halo/effective.nml
+DDO 154 short hydro and particle evolution test. Periodic 20 kpc, uniform 128^3.
+One step each at a=1, noutput=1 dummy aout=1.1 tout=1e100, foutput=1 fbackup=1000000000.
+Three temporary snapshots on /tmp, estimate 0.6 GiB each and 1.8 GiB total. No backups.
+Free bytes /tmp 263315574784 GPFS 36673081573376. No persistent snapshot.
+Adiabatic gas, collisionless disc plus optional truncated halo. No fixed mass sources.
+No cooling, heating, stars born, feedback, sinks, chemistry, dust, radiation or refinement.
+No neighbours. QUMOND 0.003 a0 in plane at 45 and 225 degrees. Newtonian free fall.
