@@ -1,0 +1,62 @@
+{
+  "20": {
+    "weak": 0.06313363049370697,
+    "jump": -0.09075705078582058,
+    "periodic": -0.13793692990004125,
+    "isolated": -0.07950765691176898,
+    "halo_ratio_last": 0.7407514568257448,
+    "jump_minus_weak": -0.15389068127952754,
+    "periodic_minus_weak": -0.2010705603937482,
+    "isolated_minus_weak": -0.14264128740547594,
+    "isolated_minus_jump": 0.011249393874051605,
+    "periodic_minus_jump": -0.04717987911422067
+  },
+  "30": {
+    "weak": 0.06574452349370456,
+    "jump": -0.08208739363818887,
+    "periodic": -0.10793828492603848,
+    "isolated": -0.08754248455402447,
+    "halo_ratio_last": 0.8989026993469358,
+    "jump_minus_weak": -0.14783191713189342,
+    "periodic_minus_weak": -0.17368280841974304,
+    "isolated_minus_weak": -0.15328700804772905,
+    "isolated_minus_jump": -0.005455090915835598,
+    "periodic_minus_jump": -0.025850891287849606
+  },
+  "40": {
+    "weak": 0.06565891657050511,
+    "jump": -0.08052214855625076,
+    "periodic": -0.09749663503015249,
+    "isolated": -0.08911599404121873,
+    "halo_ratio_last": 0.9567562528623544,
+    "jump_minus_weak": -0.14618106512675588,
+    "periodic_minus_weak": -0.1631555516006576,
+    "isolated_minus_weak": -0.15477491061172383,
+    "isolated_minus_jump": -0.008593845484967971,
+    "periodic_minus_jump": -0.016974486473901734
+  },
+  "60": {
+    "weak": 0.06540700143092455,
+    "jump": -0.07983570553376396,
+    "periodic": -0.092237746338841,
+    "isolated": -0.08986259850744283,
+    "halo_ratio_last": 0.987269709402918,
+    "jump_minus_weak": -0.1452427069646885,
+    "periodic_minus_weak": -0.15764474776976556,
+    "isolated_minus_weak": -0.15526959993836736,
+    "isolated_minus_jump": -0.01002689297367887,
+    "periodic_minus_jump": -0.01240204080507705
+  },
+  "80": {
+    "weak": 0.0653037705032311,
+    "jump": -0.07968606063520944,
+    "periodic": -0.09100735530675468,
+    "isolated": -0.09003663214484625,
+    "halo_ratio_last": 0.9945761248120146,
+    "jump_minus_weak": -0.14498983113844055,
+    "periodic_minus_weak": -0.1563111258099858,
+    "isolated_minus_weak": -0.15534040264807736,
+    "isolated_minus_jump": -0.010350571509636808,
+    "periodic_minus_jump": -0.011321294671545232
+  }
+}

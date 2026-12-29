@@ -1,0 +1,1 @@
+Fixed gas and stars with a periodic or spherical halo in 20 to 80 kpc boxes at 156.25 pc spacing. No snapshots, backups or hydro.
