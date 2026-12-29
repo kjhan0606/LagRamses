@@ -1,0 +1,517 @@
+{
+  "trace_cells": 14174,
+  "shift": [
+    -110,
+    98,
+    56
+  ],
+  "maps": {
+    "extend_l": {
+      "z": 58.83220275717994,
+      "radius_kpc": 9.674379703910905,
+      "densest": [
+        151,
+        48,
+        41
+      ],
+      "min_D": 0.8651340694131134,
+      "catalog": {
+        "positive_maxima": 5558,
+        "selected": 5556,
+        "tied": 0,
+        "selected_gap_lt_1e_minus12": 0,
+        "contracting": 0
+      },
+      "groups": {
+        "434": {
+          "cells": 2196,
+          "dense_slow": 1547,
+          "mean_density": 1.021453149412394,
+          "mean_D": 0.9911018547539977,
+          "min_D": 0.9502891848767239,
+          "max_density": 1.1020082305890795,
+          "peaks": 1,
+          "closest_peak": [
+            68,
+            110,
+            177
+          ],
+          "nearest_cells": 0.0,
+          "to_densest_cells": 149.33519344079613,
+          "joint_10pct": 87,
+          "joint_1pct": 0
+        },
+        "451": {
+          "cells": 2015,
+          "dense_slow": 1300,
+          "mean_density": 1.0274776205422385,
+          "mean_D": 0.9888311722663723,
+          "min_D": 0.9272903391787237,
+          "max_density": 1.1593749290041966,
+          "peaks": 1,
+          "closest_peak": [
+            127,
+            126,
+            125
+          ],
+          "nearest_cells": 0.0,
+          "to_densest_cells": 106.36258740741502,
+          "joint_10pct": 348,
+          "joint_1pct": 8
+        },
+        "470": {
+          "cells": 2334,
+          "dense_slow": 1558,
+          "mean_density": 1.0140782050595702,
+          "mean_D": 0.9935274499951973,
+          "min_D": 0.9440079286159184,
+          "max_density": 1.1049895319709504,
+          "peaks": 2,
+          "closest_peak": [
+            89,
+            237,
+            168
+          ],
+          "nearest_cells": 0.0,
+          "to_densest_cells": 148.39811319555247,
+          "joint_10pct": 60,
+          "joint_1pct": 0
+        },
+        "503": {
+          "cells": 4296,
+          "dense_slow": 2931,
+          "mean_density": 1.0256549256232257,
+          "mean_D": 0.989704648578687,
+          "min_D": 0.9301769688494987,
+          "max_density": 1.1701481625316743,
+          "peaks": 1,
+          "closest_peak": [
+            7,
+            201,
+            179
+          ],
+          "nearest_cells": 0.0,
+          "to_densest_cells": 153.46986674914396,
+          "joint_10pct": 440,
+          "joint_1pct": 3
+        },
+        "487": {
+          "cells": 2563,
+          "dense_slow": 1986,
+          "mean_density": 1.025813551809375,
+          "mean_D": 0.9893762623660861,
+          "min_D": 0.937878173970384,
+          "max_density": 1.1490019610231883,
+          "peaks": 1,
+          "closest_peak": [
+            60,
+            229,
+            147
+          ],
+          "nearest_cells": 0.0,
+          "to_densest_cells": 145.23429347092923,
+          "joint_10pct": 47,
+          "joint_1pct": 0
+        },
+        "1059": {
+          "cells": 770,
+          "dense_slow": 562,
+          "mean_density": 1.026801369111914,
+          "mean_D": 0.9876627798882023,
+          "min_D": 0.9412817516620112,
+          "max_density": 1.1203045319203846,
+          "peaks": 1,
+          "closest_peak": [
+            61,
+            100,
+            69
+          ],
+          "nearest_cells": 0.0,
+          "to_densest_cells": 100.12492197250393,
+          "joint_10pct": 107,
+          "joint_1pct": 0
+        }
+      },
+      "union": {
+        "peaks": {
+          "box": 5556,
+          "observed": 7,
+          "translations": 16777216,
+          "less": 13735929,
+          "equal": 1552489,
+          "zero": 107761,
+          "mean": 4.693910121917725
+        },
+        "dense_slow": {
+          "box": 7834487,
+          "observed": 9884,
+          "translations": 16777216,
+          "less": 16442770,
+          "equal": 580,
+          "zero": 0,
+          "mean": 6618.858500599861
+        },
+        "joint_10pct": {
+          "rho_min": 1.079743791796575,
+          "D_max": 0.9670818821999474,
+          "box": 1526254,
+          "observed": 1089,
+          "translations": 16777216,
+          "less": 7848896,
+          "equal": 8735,
+          "zero": 31,
+          "mean": 1289.434683084488
+        },
+        "joint_1pct": {
+          "rho_min": 1.1511377190681797,
+          "D_max": 0.9378035975623111,
+          "box": 144459,
+          "observed": 11,
+          "translations": 16777216,
+          "less": 3943733,
+          "equal": 163980,
+          "zero": 1474709,
+          "mean": 122.04419767856598
+        }
+      }
+    },
+    "extend_q": {
+      "z": 58.83220275717999,
+      "radius_kpc": 9.674379703910905,
+      "densest": [
+        190,
+        234,
+        38
+      ],
+      "min_D": 0.9283878055703754,
+      "catalog": {
+        "positive_maxima": 7,
+        "selected": 7,
+        "tied": 0,
+        "selected_gap_lt_1e_minus12": 0,
+        "contracting": 0
+      },
+      "groups": {
+        "434": {
+          "cells": 2196,
+          "dense_slow": 0,
+          "mean_density": 0.9922989512015975,
+          "mean_D": 1.0136832291092022,
+          "min_D": 1.0105086817392905,
+          "max_density": 0.9938607574097409,
+          "peaks": 0,
+          "closest_peak": [
+            188,
+            110,
+            37
+          ],
+          "nearest_cells": 159.11316727411344,
+          "to_densest_cells": 202.18308534593095,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "451": {
+          "cells": 2015,
+          "dense_slow": 0,
+          "mean_density": 0.9979696629350606,
+          "mean_D": 1.0031261905510238,
+          "min_D": 1.0025198609541388,
+          "max_density": 0.9983419197674103,
+          "peaks": 0,
+          "closest_peak": [
+            188,
+            110,
+            37
+          ],
+          "nearest_cells": 100.46392387319938,
+          "to_densest_cells": 146.53668482670133,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "470": {
+          "cells": 2334,
+          "dense_slow": 0,
+          "mean_density": 0.9975639091861412,
+          "mean_D": 1.0044421969748325,
+          "min_D": 1.0014770795513215,
+          "max_density": 0.9989456820628755,
+          "peaks": 0,
+          "closest_peak": [
+            190,
+            234,
+            170
+          ],
+          "nearest_cells": 95.00526301210897,
+          "to_densest_cells": 153.40143415235727,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "503": {
+          "cells": 4296,
+          "dense_slow": 173,
+          "mean_density": 0.9989659849442186,
+          "mean_D": 1.0016880628208473,
+          "min_D": 0.9991984611323564,
+          "max_density": 1.000307096805556,
+          "peaks": 0,
+          "closest_peak": [
+            190,
+            234,
+            170
+          ],
+          "nearest_cells": 58.01723881744115,
+          "to_densest_cells": 123.63656417096037,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "487": {
+          "cells": 2563,
+          "dense_slow": 0,
+          "mean_density": 0.9989446237357202,
+          "mean_D": 1.0014687762299963,
+          "min_D": 1.0001672570752418,
+          "max_density": 0.9996339869581056,
+          "peaks": 0,
+          "closest_peak": [
+            190,
+            234,
+            161
+          ],
+          "nearest_cells": 82.10359310042405,
+          "to_densest_cells": 143.57576397150044,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "1059": {
+          "cells": 770,
+          "dense_slow": 0,
+          "mean_density": 0.9966274238692139,
+          "mean_D": 1.006690203545528,
+          "min_D": 1.0043603215156023,
+          "max_density": 0.9975419823801651,
+          "peaks": 0,
+          "closest_peak": [
+            66,
+            234,
+            37
+          ],
+          "nearest_cells": 117.39676315810415,
+          "to_densest_cells": 169.7910480561328,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        }
+      },
+      "union": {
+        "peaks": {
+          "box": 7,
+          "observed": 0,
+          "translations": 16777216,
+          "less": 0,
+          "equal": 16685769,
+          "zero": 16685769,
+          "mean": 0.005913853645324707
+        },
+        "dense_slow": {
+          "box": 8289741,
+          "observed": 173,
+          "translations": 16777216,
+          "less": 412076,
+          "equal": 529,
+          "zero": 86465,
+          "mean": 7003.473575949669
+        },
+        "joint_10pct": {
+          "rho_min": 1.0027807105931537,
+          "D_max": 0.9954374860036996,
+          "box": 1608633,
+          "observed": 0,
+          "translations": 16777216,
+          "less": 0,
+          "equal": 5394728,
+          "zero": 5394728,
+          "mean": 1359.0314472913742
+        },
+        "joint_1pct": {
+          "rho_min": 1.005514740494757,
+          "D_max": 0.9901900924883663,
+          "box": 151317,
+          "observed": 0,
+          "translations": 16777216,
+          "less": 0,
+          "equal": 12919279,
+          "zero": 12919279,
+          "mean": 127.8380845785141
+        }
+      }
+    },
+    "step621_q": {
+      "z": 48.98211316298375,
+      "radius_kpc": 11.58093188470921,
+      "densest": [
+        190,
+        234,
+        38
+      ],
+      "min_D": 0.8282659647155953,
+      "catalog": {
+        "positive_maxima": 7,
+        "selected": 7,
+        "tied": 0,
+        "selected_gap_lt_1e_minus12": 0,
+        "contracting": 0
+      },
+      "groups": {
+        "434": {
+          "cells": 2196,
+          "dense_slow": 0,
+          "mean_density": 0.9813455853274407,
+          "mean_D": 1.028732694952727,
+          "min_D": 1.0216264227153358,
+          "max_density": 0.9855447619220586,
+          "peaks": 0,
+          "closest_peak": [
+            188,
+            110,
+            37
+          ],
+          "nearest_cells": 159.11316727411344,
+          "to_densest_cells": 202.18308534593095,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "451": {
+          "cells": 2015,
+          "dense_slow": 0,
+          "mean_density": 0.9955548705108535,
+          "mean_D": 1.006078874218065,
+          "min_D": 1.004860141346542,
+          "max_density": 0.9964066603389835,
+          "peaks": 0,
+          "closest_peak": [
+            188,
+            110,
+            37
+          ],
+          "nearest_cells": 100.46392387319938,
+          "to_densest_cells": 146.53668482670133,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "470": {
+          "cells": 2334,
+          "dense_slow": 0,
+          "mean_density": 0.993926719452308,
+          "mean_D": 1.0096982011272337,
+          "min_D": 1.0025557315553104,
+          "max_density": 0.9978603151353921,
+          "peaks": 0,
+          "closest_peak": [
+            190,
+            234,
+            170
+          ],
+          "nearest_cells": 95.00526301210897,
+          "to_densest_cells": 153.40143415235727,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "503": {
+          "cells": 4296,
+          "dense_slow": 336,
+          "mean_density": 0.9976329530811827,
+          "mean_D": 1.0034053733985164,
+          "min_D": 0.9978980947385164,
+          "max_density": 1.001029563069065,
+          "peaks": 0,
+          "closest_peak": [
+            190,
+            234,
+            170
+          ],
+          "nearest_cells": 58.01723881744115,
+          "to_densest_cells": 123.63656417096037,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "487": {
+          "cells": 2563,
+          "dense_slow": 0,
+          "mean_density": 0.9978472457104466,
+          "mean_D": 1.0026557100022755,
+          "min_D": 0.9996388104610976,
+          "max_density": 0.9996246291442599,
+          "peaks": 0,
+          "closest_peak": [
+            190,
+            234,
+            161
+          ],
+          "nearest_cells": 82.10359310042405,
+          "to_densest_cells": 143.57576397150044,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        },
+        "1059": {
+          "cells": 770,
+          "dense_slow": 0,
+          "mean_density": 0.9909685033354252,
+          "mean_D": 1.0155818337521414,
+          "min_D": 1.009207062114431,
+          "max_density": 0.9940274277853361,
+          "peaks": 0,
+          "closest_peak": [
+            66,
+            234,
+            37
+          ],
+          "nearest_cells": 117.39676315810415,
+          "to_densest_cells": 169.7910480561328,
+          "joint_10pct": 0,
+          "joint_1pct": 0
+        }
+      },
+      "union": {
+        "peaks": {
+          "box": 7,
+          "observed": 0,
+          "translations": 16777216,
+          "less": 0,
+          "equal": 16685769,
+          "zero": 16685769,
+          "mean": 0.005913853645324707
+        },
+        "dense_slow": {
+          "box": 8295302,
+          "observed": 336,
+          "translations": 16777216,
+          "less": 459496,
+          "equal": 419,
+          "zero": 59805,
+          "mean": 7008.171710252762
+        },
+        "joint_10pct": {
+          "rho_min": 1.0063788475983182,
+          "D_max": 0.9907752855927846,
+          "box": 1622466,
+          "observed": 0,
+          "translations": 16777216,
+          "less": 0,
+          "equal": 5292100,
+          "zero": 5292100,
+          "mean": 1370.7180669307709
+        },
+        "joint_1pct": {
+          "rho_min": 1.0135524945358214,
+          "D_max": 0.9789144221845892,
+          "box": 154951,
+          "observed": 0,
+          "translations": 16777216,
+          "less": 0,
+          "equal": 12689937,
+          "zero": 12689937,
+          "mean": 130.90821945667267
+        }
+      }
+    }
+  }
+}
