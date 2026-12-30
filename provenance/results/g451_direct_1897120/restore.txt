@@ -1,0 +1,19 @@
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ RAR_LCDM_REPARTITION_V1           8          32
+ HDF5: grid-balanced Hilbert bound_key rebuilt for ncpu=          32
+ VARCPU balance: ndomain=32 total_grids=7523965 per-domain min/max/mean=212971/260235/  2.351239E+05 imbalance=  1.106799
+ HDF5 AMR restore done.
+ HDF5 hydro restore done.
+ HDF5 poisson restore done.
+ RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1          32         572
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ Particle redistribution done. local_kept=     1409618 total=     1576844
+ HDF5 particle restore done.
+ Time elapsed since startup:   35.3495290232822
+ Forcing load_balance after variable-ncpu restart
+ Variable-ncpu restart block done, entering time step
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Time elapsed since last coarse step:   85.33 s       51.85 mus/pt       51.85 mus/pt (av)
+ Total running time:   120.6800     s
+   ==> Level=    8 FFT direct solve DONE (fast path)
+ Run completed
