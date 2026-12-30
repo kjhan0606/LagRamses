@@ -61,6 +61,9 @@ if [[ $3 == stage ]];then
     echo "$rev" >revision.txt
     show g451_stellar_ranks.sbatch >job.sbatch
     show g451_stellar_ranks.py >compare.py
+    show g451_repack.py >g451_repack.py
+    show g451_hilbert.py >g451_hilbert.py
+    git -C "$repo" show "$rev:patch/cuRamses/hilbert.f90" >hilbert.f90
     show zoom_hydro_runtime.sh >runtime.sh
     cat >parents.sha256 <<EOF
 $artifacts  $pack/artifacts.sha256
@@ -88,7 +91,7 @@ EOF
         done
     done
     echo "Stellar restart control $model. $((ranks/2)) and $ranks MPI tasks, same binary. $schedule Two new outputs total (~85 MiB), no backups. Free bytes=$free." >>policy.txt
-    sha256sum job.sbatch revision.txt layout.json policy.txt compare.py *.sh ramses_final3d ssp/* ic*/* parents.sha256 \
+    sha256sum job.sbatch revision.txt layout.json policy.txt *.py hilbert.f90 *.sh ramses_final3d ssp/* ic*/* parents.sha256 \
         {reference,doubled}/effective.nml {reference,doubled}/output_00001/{data_00001.h5,COMPLETE} >inputs.sha256
     cat policy.txt
     echo "$root"

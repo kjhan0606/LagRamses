@@ -10,6 +10,10 @@ import h5py
 import numpy as np
 from scipy.spatial import cKDTree
 
+# Read only sibling modules staged from the same Git revision under python -I.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from g451_repack import STELLAR, stored_values, verify_source
+
 
 def records(text, tag, n):
     def number(x):
@@ -29,8 +33,9 @@ def metric(x, y):
 
 def star_table(p):
     table = {}
+    ids = stored_values(p['identity'])
     for j in np.flatnonzero(p['ptypep'][:] == 1):
-        i = int(p['identity'][j])
+        i = int(ids[j])
         assert i > 0 and i not in table
         table[i] = (struct.pack('>d', p['indtab'][j]).hex().upper(), p['mp0'][j], p['mass'][j], p['metallicity'][j])
     assert len(table) == p.attrs['nstar_tot'].item()
@@ -134,8 +139,10 @@ def grids(a, b):
 
 def align(p, q, kind, saved, new=False):
     def rows(g):
-        ids = g['identity'][:]
+        ids = stored_values(g['identity'])
         mask = g['ptypep'][:] == kind
+        if kind == 2:
+            assert np.all(ids[mask] == -1)
         if kind == 1:
             mask &= np.isin(ids, list(saved)) != new
         idx = np.flatnonzero(mask)
@@ -153,9 +160,9 @@ def align(p, q, kind, saved, new=False):
         assert len(set(pairs[:,0])) == len(i) and (dist[:,0] < dist[:,1]).all()
         result.update(position_max=float(dist[:,0].max()), next_neighbour_min=float(dist[:,1].min()))
         j = j[pairs[:,0]]
-    else:
-        np.testing.assert_array_equal(p['identity'][:][i], q['identity'][:][j])
-    a, b = p['identity'][:][i], q['identity'][:][j]
+    a, b = stored_values(p['identity'])[i], stored_values(q['identity'])[j]
+    if not new:
+        np.testing.assert_array_equal(a,b)
     result['changed_ids'] = int(np.count_nonzero(a != b))
     result['fields'] = {k:metric(p[k][:][i],q[k][:][j]) for k in p
                         if k not in ('npart_per_cpu','stellar_source_model_values','identity')}
@@ -185,7 +192,8 @@ def compare(model):
         assert set(a['sinks']) == set(b['sinks'])
         report['sinks'] = {k:metric(a['sinks'][k][:],b['sinks'][k][:]) for k in a['sinks']}
         p, t = a['particles'], b['particles']
-        np.testing.assert_array_equal(p['stellar_source_model_values'][:],t['stellar_source_model_values'][:])
+        verify_source(first,a,model,STELLAR[model],old,old)
+        report['source'] = verify_source(a,b,model,STELLAR[model],old,2*old)
         report['particles'] = {}
         join = {}
         for name, kind in (('cdm',0),('saved_stars',1),('new_stars',1),('clouds',2)):
