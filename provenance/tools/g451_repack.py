@@ -314,6 +314,15 @@ def main(model,ranks,stellar=False):
         assert ranks in (32,64,128,256,512)
         spec = ZOOM[model]
         number = '00003'
+    repartition(model,old,step,ranks,spec,number)
+
+
+def repartition(model,old,step,ranks,spec,number):
+    """Redistribute one complete checkpoint in a new directory without advancing it."""
+    assert not sys.flags.optimize and model in ('q','l')
+    assert number.isdigit() and len(number)==5 and int(number)>0
+    assert 1 <= old <= 512 and 2 <= ranks <= 512
+    assert spec.particles % ranks == 0
     shift = 3*(spec.bits-spec.prefix)
     parent = Path('original')
     out = Path('output_'+number)
@@ -367,7 +376,7 @@ def main(model,ranks,stellar=False):
                 d['particles/stellar_source_model_values'][-18] = float(ranks)
             pp = f['particles']
             owners = particles(pp,lookup,spec)
-            if stellar:
+            if spec.stars:
                 oldowners = np.repeat(np.arange(1,old+1),pp['npart_per_cpu'][:])
                 stats['particles_by_type'] = {}
                 for kind,label in enumerate(('cdm','stars','clouds')):
