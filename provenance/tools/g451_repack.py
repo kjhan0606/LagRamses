@@ -150,17 +150,41 @@ def permutation(owners, ranks):
     return counts,p
 
 
+def stored_values(data):
+    """Read integer payloads with the file's own HDF5 memory type, like RAMSES.
+
+    H5Tset_size on H5T_NATIVE_INTEGER gave the legacy identity dataset eight
+    bytes of storage but only 32 precision bits. HDF5 numeric conversion can
+    discard the upper word. Preserve all bytes even for negative sink IDs.
+    """
+    if data.name != '/particles/identity':
+        return data[:]
+    t = data.id.get_type()
+    assert t.get_size()==8 and t.get_offset()==0 and t.get_precision() in (32,64)
+    assert data.dtype==np.dtype('<i8') and t.get_order()==h5py.h5t.ORDER_LE
+    result = np.empty(data.shape, dtype='<i8')
+    if result.size:
+        data.id.read(h5py.h5s.ALL, h5py.h5s.ALL, result, mtype=t)
+    return result
+
+
 def reorder(src, dest, order, width, hashes):
     assert src.shape==dest.shape==(len(order)*width,) and src.dtype==dest.dtype
-    values = src[:]
+    values = stored_values(src)
     hashes[src.name] = hashlib.sha256(values).hexdigest()
     if len(order):
-        dest[:] = values.reshape(-1,width)[order].reshape(-1)
+        reordered = values.reshape(-1,width)[order].reshape(-1)
+        if src.name == '/particles/identity':
+            t = src.id.get_type()
+            assert t == dest.id.get_type()
+            dest.id.write(h5py.h5s.ALL, h5py.h5s.ALL, np.ascontiguousarray(reordered), mtype=t)
+        else:
+            dest[:] = reordered
 
 
 def verify(data, order, width, hashes):
     # Undo the permutation after reopening the file and compare bytes in the old order.
-    values = data[:]
+    values = stored_values(data)
     restored = np.empty_like(values)
     restored.reshape(-1,width)[order] = values.reshape(-1,width)
     if hashlib.sha256(restored).hexdigest()!=hashes.pop(data.name):
@@ -188,10 +212,13 @@ def particles(p,lookup,spec=None):
         np.testing.assert_array_equal(np.bincount(kinds, minlength=3),
                                       [spec.cdm, spec.stars, spec.clouds])
         # Cloud particles can share a sink ID. CDM and stellar ID spaces overlap.
+        words = stored_values(p['identity'])
         for kind in (0,1):
-            ids = p['identity'][:][kinds == kind]
+            ids = words[kinds == kind]
             assert len(np.unique(ids)) == len(ids)
-        assert (p['identity'][:][kinds == 1] > 0).all()
+        assert (words[kinds == 1] > 0).all()
+        if spec.clouds:
+            assert spec.sinks == 1 and np.all(words[kinds == 2] == -1)
         assert (p['mp0'][:][kinds == 1] > 0).all()
     result = np.empty(n,dtype=lookup.dtype)
     for start in range(0,n,BLOCK):
