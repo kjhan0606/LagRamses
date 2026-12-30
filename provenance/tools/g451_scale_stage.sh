@@ -11,8 +11,8 @@ show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_scale_stage.sh)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 case "$model" in
- l) old=8; ranks=32; mem=12288; pack=1895712; id=1804770; ref=1804836; end=576
-    digest=5d10e88d46da0eed67d64836474997bae6e5313dc20591dfc28273da854acc85
+ l) old=8; ranks=32; mem=12288; pack=1896246; id=1804770; ref=1804836; end=576
+    digest=9d1f04669139202cd62736accb29b35b30f727acfad066643ce0d1578e396353
     exe=7aadcfd06a9c0c3928763db5bfb29e25ab0ff6dd71f44849476b85be247e2104
     deck=4f63737643ab78694f5d515850209e763a141b2d62218db90b52c986d53640b0
     specific=(use_mond=.false. nremap=10 rar_adaptive_birth=.true. aexp_step_limit=0.0009

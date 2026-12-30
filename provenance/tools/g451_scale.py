@@ -77,6 +77,12 @@ def check():
     with h5py.File(h5,'r') as f:
         h = f['header'].attrs
         assert h['ncpu'].item()==meta['ranks'] and h['nstep_coarse'].item()==meta['step']
+        if meta['model']=='l':
+            src = meta['source']
+            assert src['old_mpi']==meta['original'] and src['new_mpi']==meta['ranks']
+            record = f['particles/stellar_source_model_values']
+            assert src['index']==len(record)-18
+            np.testing.assert_array_equal(record[-20:-15], [16., 1., meta['ranks'], 8., 20.])
         assert f['particles'].attrs['nstar_tot'].item()==f['sinks'].attrs['nsink'].item()==0
         np.testing.assert_array_equal(f['particles/npart_per_cpu'][:],meta['new_particles'])
         for k,v in meta['by_level'].items():
