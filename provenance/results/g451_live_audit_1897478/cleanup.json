@@ -1,0 +1,61 @@
+{
+  "removed": [
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_live_q_iZZ4c0uH/reference/output_00002",
+      "job": "1897456",
+      "files": 13,
+      "bytes": 46777255,
+      "hash_list": "../g451_live_q_1897456/raw.sha256"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_live_q_iZZ4c0uH/doubled/output_00002",
+      "job": "1897456",
+      "files": 13,
+      "bytes": 46777539,
+      "hash_list": "../g451_live_q_1897456/raw.sha256"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_live_l_mQi5dPdu/reference/output_00002",
+      "job": "1897457",
+      "files": 14,
+      "bytes": 46618635,
+      "hash_list": "../g451_live_l_1897457/raw.sha256"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_live_l_mQi5dPdu/doubled/output_00002",
+      "job": "1897457",
+      "files": 14,
+      "bytes": 46619243,
+      "hash_list": "../g451_live_l_1897457/raw.sha256"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_live_l_d1ea5n3Q/reference/output_00002",
+      "job": "1897475",
+      "files": 14,
+      "bytes": 46618635,
+      "hash_list": "../g451_live_l_1897475/raw.sha256"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_live_l_d1ea5n3Q/doubled/output_00002",
+      "job": "1897475",
+      "files": 14,
+      "bytes": 46619243,
+      "hash_list": "../g451_live_l_1897475/raw.sha256"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_live_l_r209hX9S/reference/output_00002",
+      "job": "1897486",
+      "files": 14,
+      "bytes": 46618635,
+      "hash_list": "../g451_live_l_1897486/raw.sha256"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_live_l_r209hX9S/doubled/output_00002",
+      "job": "1897486",
+      "files": 14,
+      "bytes": 46619243,
+      "hash_list": "../g451_live_l_1897486/raw.sha256"
+    }
+  ],
+  "total_bytes": 373268428
+}

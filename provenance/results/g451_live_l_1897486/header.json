@@ -1,0 +1,40 @@
+{
+  "reference": {
+    "ranks": 8,
+    "step": 4,
+    "header": {
+      "total": 3195,
+      "dm": 960,
+      "stars": 126,
+      "sinks": 1,
+      "clouds": 2109
+    },
+    "hdf5": {
+      "total": 3195,
+      "dm": 960,
+      "stars": 126,
+      "sinks": 1,
+      "clouds": 2109
+    },
+    "match": true
+  },
+  "doubled": {
+    "ranks": 16,
+    "step": 4,
+    "header": {
+      "total": 3195,
+      "dm": 960,
+      "stars": 126,
+      "sinks": 1,
+      "clouds": 2109
+    },
+    "hdf5": {
+      "total": 3195,
+      "dm": 960,
+      "stars": 126,
+      "sinks": 1,
+      "clouds": 2109
+    },
+    "match": true
+  }
+}

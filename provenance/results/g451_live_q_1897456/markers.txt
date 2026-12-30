@@ -1,0 +1,9 @@
+reference/rank_0.log: HDF5: streaming restore with saved Hilbert ownership
+reference/rank_0.log: STELLAR_SOURCE_RESTART_IDENTITY_PASS
+reference/rank_0.log: Run completed
+doubled/rank_0.log: RAR_QUMOND_REPARTITION_V1           4           8
+doubled/rank_0.log: STELLAR_SOURCE_RESTART_IDENTITY_PASS
+doubled/rank_0.log: Particle redistribution done. local_kept=           0 total=           0
+doubled/rank_0.log: RAR_LIVE_REPARTITION_V1           4           8                    83
+doubled/rank_0.log: Variable-ncpu restart block done, entering time step
+doubled/rank_0.log: Run completed

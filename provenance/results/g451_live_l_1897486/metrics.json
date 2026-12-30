@@ -1,0 +1,117 @@
+{
+  "outputs": {
+    "reference": {
+      "ranks": 8,
+      "step": 4,
+      "header": {
+        "total": 3195,
+        "dm": 960,
+        "stars": 126,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "hdf5": {
+        "total": 3195,
+        "dm": 960,
+        "stars": 126,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "match": true
+    },
+    "doubled": {
+      "ranks": 16,
+      "step": 4,
+      "header": {
+        "total": 3195,
+        "dm": 960,
+        "stars": 126,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "hdf5": {
+        "total": 3195,
+        "dm": 960,
+        "stars": 126,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "match": true
+    }
+  },
+  "gas": {
+    "field": "uold_3",
+    "level": "level_4",
+    "scaled": 1.2831246877342594e-07,
+    "absolute": 3.3113691623759885e-12
+  },
+  "density": {
+    "field": "uold_1",
+    "level": "level_4",
+    "scaled": 1.3880932023260458e-09,
+    "absolute": 2.121053332970746e-10
+  },
+  "acceleration": {
+    "field": "f_2",
+    "level": "level_4",
+    "scaled": 3.634500619209466e-08,
+    "absolute": 1.7340380348930323e-12
+  },
+  "potential": {
+    "field": "phi",
+    "level": "level_4",
+    "scaled": 2.06320742720775e-08,
+    "absolute": 2.3310488501753716e-13
+  },
+  "delta_a": 1.4988461860543367e-12,
+  "delta_dt": 5.981746764582851e-10,
+  "new_ids_changed": 27,
+  "new_star_position_offset": 2.9698024991944827e-11,
+  "next_distance": 0.0883619958781635,
+  "ticks_changed": 0,
+  "returned": 1.3155586902540306e-09,
+  "energy": 4.4268645131914975e-10,
+  "bh_mass": 5.132624952440951e-12,
+  "convergence": {
+    "reference": {
+      "tolerance": 1e-08,
+      "solves": [
+        {
+          "level": 4,
+          "iterations": 7,
+          "residual": 2.909e-07
+        },
+        {
+          "level": 4,
+          "iterations": 8,
+          "residual": 3.698e-08
+        },
+        {
+          "level": 4,
+          "iterations": 8,
+          "residual": 3.753e-08
+        }
+      ]
+    },
+    "doubled": {
+      "tolerance": 1e-08,
+      "solves": [
+        {
+          "level": 4,
+          "iterations": 8,
+          "residual": 4.981e-08
+        },
+        {
+          "level": 4,
+          "iterations": 8,
+          "residual": 5.003e-08
+        },
+        {
+          "level": 4,
+          "iterations": 8,
+          "residual": 5.083e-08
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "production_original": {
+    "ranks": 8,
+    "step": 572,
+    "header": {
+      "total": 51043042,
+      "dm": 0,
+      "stars": 0,
+      "sinks": 0,
+      "clouds": 51043042
+    },
+    "hdf5": {
+      "total": 51043042,
+      "dm": 51043042,
+      "stars": 0,
+      "sinks": 0,
+      "clouds": 0
+    },
+    "match": false
+  },
+  "q": {
+    "outputs": {
+      "reference": {
+        "ranks": 4,
+        "step": 200,
+        "header": {
+          "total": 85,
+          "dm": 0,
+          "stars": 85,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "hdf5": {
+          "total": 85,
+          "dm": 0,
+          "stars": 85,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "match": true
+      },
+      "doubled": {
+        "ranks": 8,
+        "step": 200,
+        "header": {
+          "total": 85,
+          "dm": 0,
+          "stars": 85,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "hdf5": {
+          "total": 85,
+          "dm": 0,
+          "stars": 85,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "match": true
+      }
+    },
+    "gas": {
+      "field": "uold_3",
+      "level": "level_7",
+      "scaled": 7.362212441150625e-16,
+      "absolute": 1.5543122344752192e-15
+    },
+    "density": {
+      "field": "uold_1",
+      "level": "level_6",
+      "scaled": 1.9943048141314867e-16,
+      "absolute": 1.1368683772161603e-13
+    },
+    "acceleration": {
+      "field": "f_3",
+      "level": "level_7",
+      "scaled": 7.393989790292717e-16,
+      "absolute": 6.938893903907228e-18
+    },
+    "potential": {
+      "field": "phi",
+      "level": "level_6",
+      "scaled": 3.3883239247532264e-16,
+      "absolute": 2.168404344971009e-19
+    },
+    "delta_a": 0.0,
+    "delta_dt": 0.0,
+    "new_ids_changed": 0,
+    "new_star_position_offset": 0.0,
+    "next_distance": 0.011039909116295207,
+    "ticks_changed": 0,
+    "returned": 0.0,
+    "energy": 0.0,
+    "bh_mass": null
+  },
+  "l_old": {
+    "outputs": {
+      "reference": {
+        "ranks": 8,
+        "step": 4,
+        "header": {
+          "total": 3195,
+          "dm": 0,
+          "stars": 126,
+          "sinks": 1,
+          "clouds": 3069
+        },
+        "hdf5": {
+          "total": 3195,
+          "dm": 960,
+          "stars": 126,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "match": false
+      },
+      "doubled": {
+        "ranks": 16,
+        "step": 4,
+        "header": {
+          "total": 3195,
+          "dm": 0,
+          "stars": 126,
+          "sinks": 1,
+          "clouds": 3069
+        },
+        "hdf5": {
+          "total": 3195,
+          "dm": 960,
+          "stars": 126,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "match": false
+      }
+    },
+    "gas": {
+      "field": "uold_3",
+      "level": "level_4",
+      "scaled": 7.637074922840787e-06,
+      "absolute": 1.970905609990735e-10
+    },
+    "density": {
+      "field": "uold_1",
+      "level": "level_4",
+      "scaled": 4.5337178376331115e-08,
+      "absolute": 6.9276743508428495e-09
+    },
+    "acceleration": {
+      "field": "f_2",
+      "level": "level_4",
+      "scaled": 1.4981544235550578e-05,
+      "absolute": 7.147772385130184e-10
+    },
+    "potential": {
+      "field": "phi",
+      "level": "level_4",
+      "scaled": 8.19064427661128e-06,
+      "absolute": 9.253952315840688e-11
+    },
+    "delta_a": 3.518067781538292e-12,
+    "delta_dt": 1.4040242302115757e-09,
+    "new_ids_changed": 27,
+    "new_star_position_offset": 8.755002541316288e-10,
+    "next_distance": 0.0883619967114986,
+    "ticks_changed": 0,
+    "returned": 3.0866210645892543e-09,
+    "energy": 1.0386497880055811e-09,
+    "bh_mass": 1.1245908769534874e-11
+  },
+  "l_fixed": {
+    "outputs": {
+      "reference": {
+        "ranks": 8,
+        "step": 4,
+        "header": {
+          "total": 3195,
+          "dm": 960,
+          "stars": 126,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "hdf5": {
+          "total": 3195,
+          "dm": 960,
+          "stars": 126,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "match": true
+      },
+      "doubled": {
+        "ranks": 16,
+        "step": 4,
+        "header": {
+          "total": 3195,
+          "dm": 960,
+          "stars": 126,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "hdf5": {
+          "total": 3195,
+          "dm": 960,
+          "stars": 126,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "match": true
+      }
+    },
+    "gas": {
+      "field": "uold_3",
+      "level": "level_4",
+      "scaled": 7.637074922840787e-06,
+      "absolute": 1.970905609990735e-10
+    },
+    "density": {
+      "field": "uold_1",
+      "level": "level_4",
+      "scaled": 4.5337178376331115e-08,
+      "absolute": 6.9276743508428495e-09
+    },
+    "acceleration": {
+      "field": "f_2",
+      "level": "level_4",
+      "scaled": 1.4981544235550578e-05,
+      "absolute": 7.147772385130184e-10
+    },
+    "potential": {
+      "field": "phi",
+      "level": "level_4",
+      "scaled": 8.19064427661128e-06,
+      "absolute": 9.253952315840688e-11
+    },
+    "delta_a": 3.518067781538292e-12,
+    "delta_dt": 1.4040242302115757e-09,
+    "new_ids_changed": 27,
+    "new_star_position_offset": 8.755002541316288e-10,
+    "next_distance": 0.0883619967114986,
+    "ticks_changed": 0,
+    "returned": 3.0866210645892543e-09,
+    "energy": 1.0386497880055811e-09,
+    "bh_mass": 1.1245908769534874e-11
+  },
+  "same_lcdm_comparison": true
+}

@@ -1,0 +1,118 @@
+1897456 reference
+ Total number of particles
+                    85
+ Total number of dark matter particles
+                     0
+ Total number of star particles
+                    85
+ Total number of sink particles
+           0
+ Total number of cloud particles (including sinks)
+                     0
+1897456 doubled
+ RAR_QUMOND_REPARTITION_V1           4           8
+ RAR_LIVE_REPARTITION_V1           4           8                    83
+ Total number of particles
+                    85
+ Total number of dark matter particles
+                     0
+ Total number of star particles
+                    85
+ Total number of sink particles
+           0
+ Total number of cloud particles (including sinks)
+                     0
+1897457 reference
+   ==> Level=    4 Step=    5 Error= 1.795E-05
+   ==> Level=    4 Step=    5 Error= 1.803E-05
+   ==> Level=    4 Step=    5 Error= 1.830E-05
+ Total number of particles
+                  3195
+ Total number of dark matter particles
+                     0
+ Total number of star particles
+                   126
+ Total number of sink particles
+           1
+ Total number of cloud particles (including sinks)
+                  3069
+1897457 doubled
+ RAR_LCDM_REPARTITION_V1           8          16
+ RAR_LIVE_REPARTITION_V1           8          16                  3144
+   ==> Level=    4 Step=    5 Error= 2.226E-05
+   ==> Level=    4 Step=    5 Error= 2.236E-05
+   ==> Level=    4 Step=    5 Error= 2.271E-05
+ Total number of particles
+                  3195
+ Total number of dark matter particles
+                     0
+ Total number of star particles
+                   126
+ Total number of sink particles
+           1
+ Total number of cloud particles (including sinks)
+                  3069
+1897475 reference
+ RAR_LCDM_RESTORED_DM_V1                   960
+   ==> Level=    4 Step=    5 Error= 1.795E-05
+   ==> Level=    4 Step=    5 Error= 1.803E-05
+   ==> Level=    4 Step=    5 Error= 1.830E-05
+ Total number of particles
+                  3195
+ Total number of dark matter particles
+                   960
+ Total number of star particles
+                   126
+ Total number of sink particles
+           1
+ Total number of cloud particles (including sinks)
+                  2109
+1897475 doubled
+ RAR_LCDM_REPARTITION_V1           8          16
+ RAR_LIVE_REPARTITION_V1           8          16                  3144
+ RAR_LCDM_RESTORED_DM_V1                   960
+   ==> Level=    4 Step=    5 Error= 2.226E-05
+   ==> Level=    4 Step=    5 Error= 2.236E-05
+   ==> Level=    4 Step=    5 Error= 2.271E-05
+ Total number of particles
+                  3195
+ Total number of dark matter particles
+                   960
+ Total number of star particles
+                   126
+ Total number of sink particles
+           1
+ Total number of cloud particles (including sinks)
+                  2109
+1897486 reference
+ RAR_LCDM_RESTORED_DM_V1                   960
+   ==> Level=    4 Step=    7 Error= 2.909E-07
+   ==> Level=    4 Step=    8 Error= 3.698E-08
+   ==> Level=    4 Step=    8 Error= 3.753E-08
+ Total number of particles
+                  3195
+ Total number of dark matter particles
+                   960
+ Total number of star particles
+                   126
+ Total number of sink particles
+           1
+ Total number of cloud particles (including sinks)
+                  2109
+1897486 doubled
+ RAR_LCDM_REPARTITION_V1           8          16
+ RAR_LIVE_REPARTITION_V1           8          16                  3144
+ RAR_LCDM_RESTORED_DM_V1                   960
+   ==> Level=    4 Step=    8 Error= 4.981E-08
+   ==> Level=    4 Step=    8 Error= 5.003E-08
+   ==> Level=    4 Step=    8 Error= 5.083E-08
+ Total number of particles
+                  3195
+ Total number of dark matter particles
+                   960
+ Total number of star particles
+                   126
+ Total number of sink particles
+           1
+ Total number of cloud particles (including sinks)
+                  2109
