@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import numpy as np
 
 
@@ -56,7 +57,7 @@ def draw(rows):
                          'pdf.fonttype':42, 'mathtext.fontset':'dejavusans'})
     fig, axes = plt.subplots(2, 1, figsize=(6.45, 5.35), sharex=True, gridspec_kw={'hspace':0})
     for ax, key, title, ylabel in zip(axes, ('j','gain_pct'),
-            ('a   Specific angular momentum','b   Extra variance explained by rotation'),
+            ('a   Specific angular momentum','b   Adding rigid rotation'),
             (r'$|\mathbf{j}|$  (kpc km s$^{-1}$)', r'$\Delta R^2$  (%)'), strict=True):
         values = []
         for model, label, color, mark in [('l','ΛCDM','#175883','o'),('q','QUMOND','#b54318','s'),
@@ -66,20 +67,30 @@ def draw(rows):
                 continue
             x = [r['z'] for r in group]
             y = [r[key] for r in group]
-            values.extend(y)
+            selected = [r['high_purity_'+key] for r in group]
+            assert min(selected)>0
+            values.extend(y+selected)
             ax.plot(x, y, marker=mark, markersize=5.5, lw=1.6, color=color, label=label,
                     markeredgecolor='white', markeredgewidth=.6)
+            ax.plot(x, selected, marker=mark, markersize=8.3, ls='none', markeredgewidth=1.05,
+                    markerfacecolor='none', markeredgecolor=color, zorder=3)
         low, high = np.log10([min(values), max(values)])
         span = max(high-low, .6)
         ax.set_yscale('log')
-        ax.set_ylim(10**(low-.13*span), 10**(high+.42*span))
-        ax.text(.021,.91,title,transform=ax.transAxes,ha='left',va='top',weight='semibold')
+        ax.set_ylim(10**(low-.13*span), 10**(high+.50*span))
+        ax.text(.021,.91,title,transform=ax.transAxes,ha='left',va='top',weight='semibold',
+                bbox=dict(facecolor='white', edgecolor='none', pad=1.2))
         ax.set_ylabel(ylabel)
         ax.grid(which='major',axis='y',color='#dce4e8',lw=.65)
         ax.tick_params(top=True, right=True, which='both')
         ax.set_axisbelow(True)
     axes[0].legend(loc='upper right', frameon=False, ncol=2, handlelength=1.5,
                    columnspacing=1.1, handletextpad=.45)
+    samples = [Line2D([], [], ls='-', color='.24', marker='o', markersize=5, label='All tagged gas'),
+               Line2D([], [], ls='none', color='.24', marker='o', markersize=7,
+                      markerfacecolor='none', label='≥99% tagged')]
+    axes[1].legend(handles=samples, loc='upper right', ncol=2, handlelength=1.5, columnspacing=.75,
+                   handletextpad=.4, borderaxespad=.55, framealpha=1., edgecolor='none')
     ticks = []
     for z in sorted({r['z'] for r in rows}, reverse=True):
         if not ticks or abs(z-ticks[-1]) > 1.e-5:
