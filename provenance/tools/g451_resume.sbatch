@@ -20,8 +20,10 @@ esac
 phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
 if [[ ${1:-} == --from-z29 ]]; then
-    # New jobs only. Arguments are the parent job, model, and the other z=29 job.
-    [[ $target == g451 && $# == 4 && $2 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ && $2 != "$4" ]]
+    # Bind the actual restart to the deck staged from the measured z=29 pair.
+    [[ $target == g451 && $# == 5 && $2 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ && $2 != "$4" ]]
+    [[ $5 =~ ^[a-f0-9]{64}$ ]]
+    planned_deck=$5
     phase=z24; previous=z29; marker=Z29; end_marker=Z24; fixed_epoch=0.04
     parent_id=$2; readout=00006; writeout=00007
     if [[ $3 == q && -f $base/runs/g451_z29_q_$2/output_00007/data_00007.h5 ]]; then
@@ -185,6 +187,9 @@ if [[ $phase == z24 ]];then
     show g451_rank_epoch.py >g451_rank_epoch.py
     show g451_live_header.py >g451_live_header.py
     py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" >policy.json
+    echo "$planned_deck  effective.nml" | sha256sum --strict --status -c -
+    printf 'G451 gas zoom z=29 to 24, MPI ranks %s, %s MiB per rank, foutput=fbackup=1000000000\n' "$ranks" "$mem"
+    cat effective.nml
 else
     py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
 fi
