@@ -204,6 +204,13 @@ def compare(model):
         assert {join[i]:s for i,s in birth.items()} == birth2
         assert {(join[i],s) for i,s in x} == set(y)
         report['age_or_tick_changes'] = sum(v[:3] != y[join[i],s][:3] for (i,s),v in x.items())
+        report['tick_changes'] = sum(v[2] != y[join[i],s][2] for (i,s),v in x.items())
+        def decode(word):
+            return struct.unpack('>d', bytes.fromhex(word))[0]
+        for k, field in enumerate(('previous_indtab','next_indtab')):
+            report[field] = metric([decode(v[k]) for v in x.values()],
+                                   [decode(y[join[i],s][k]) for i,s in x])
+            report[field]['changed'] = sum(v[k] != y[join[i],s][k] for (i,s),v in x.items())
         report['individual_returns'] = metric([v[3] for v in x.values()], [y[join[i],s][3] for i,s in x])
         report['individual_energies'] = metric([v[4] for v in x.values()], [y[join[i],s][4] for i,s in x])
         report['new_id_map'] = {i:join[i] for i in sorted(birth)}

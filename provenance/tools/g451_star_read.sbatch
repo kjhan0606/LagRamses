@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=rar-g451-star-read
+#SBATCH --job-name=rar-g451-star-ticks
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
@@ -52,8 +52,20 @@ for key in g451_stellar_ranks.py g451_repack.py g451_hilbert.py; do show "proven
 show patch/cuRamses/hilbert.f90 >hilbert.f90
 sha256sum job.sbatch revision.txt parents.sha256 *.py hilbert.f90 >inputs.sha256
 /home/kjhan/miniconda3/bin/python -IsB g451_stellar_ranks.py l >comparison.json
+prior=$base/analysis/g451_star_read_1896448
+grep -Fxq G451_STELLAR_RANKS_MEASURED_l "$prior/COMPLETE"
+(cd "$prior";sha256sum --strict --status -c artifacts.sha256)
+sha256sum "$prior/comparison.json" >baseline.sha256
+/home/kjhan/miniconda3/bin/python -IsB - "$prior/comparison.json" <<'PY'
+import json, sys
+from pathlib import Path
+old = json.loads(Path(sys.argv[1]).read_text())
+new = json.loads(Path("comparison.json").read_text())
+assert set(new)-set(old) == {'previous_indtab','next_indtab','tick_changes'}
+assert all(new[k] == v for k,v in old.items())
+PY
 verify
 sha256sum --strict --status -c inputs.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 comparison.json \
+sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 comparison.json baseline.sha256 \
     {reference,doubled}/{effective.nml,agn_coarse_state_v1.jsonl} >artifacts.sha256
 echo G451_STELLAR_RANKS_MEASURED_l >COMPLETE
