@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 import g451_z24 as z
-from g451_next import read, require, assess, PARENTS, PAIR_REV, RUNTIME, L_BINARY, REFERENCE
+from g451_next import read, require, assess, PARENTS, RUNTIME, L_BINARY, REFERENCE
 from g451_rank_epoch import digest, LAYOUT, prepare, restore_limits
 from g451_window import fits
 

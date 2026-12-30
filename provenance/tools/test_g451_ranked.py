@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import shutil
+import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -109,7 +110,7 @@ def run(root):
         refuse(app.follow_graph,early,REV,'90','95')
         rows = [json.loads(s) for s in (early/'children.jsonl').read_text().splitlines()]
         assert '--dependency=afterok:90:92:91:93' in rows[3]['argv']
-        assert rows[2]['argv'][-6:] == [REV,'z29','1890199',app.PAIR_REV,'92','91']
+        assert rows[2]['argv'][-6:] == [REV,'z29','1890199',z.previous.PAIR_REV,'92','91']
         assert '--dependency=afterok:90:92:91' in rows[2]['argv']
         for row in rows:
             assert not any(x.startswith(('--nodes','--exclusive','--nodelist')) for x in row['argv'])
