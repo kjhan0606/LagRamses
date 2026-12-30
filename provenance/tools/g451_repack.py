@@ -1,4 +1,5 @@
-"""Repartition the pre-stellar G451 z=58.832 restarts without changing any field."""
+"""Repartition G451 and its stellar restart controls, then undo every permutation."""
+from dataclasses import dataclass
 from fractions import Fraction
 import hashlib
 import json
@@ -9,7 +10,7 @@ import sys
 import h5py
 import numpy as np
 
-from g451_hilbert import BITS, FSM, SPAN, hilbert
+from g451_hilbert import BITS, FSM, hilbert
 
 BASE = 8
 SHIFT = 3*(BITS-BASE)
@@ -19,7 +20,29 @@ P_FIELDS = {'birth_epoch','identity','indtab','levelp','mass','metallicity','mp0
             'x_1','x_2','x_3','v_1','v_2','v_3'}
 
 
-def old_cuts(f, ranks):
+@dataclass(frozen=True)
+class Mesh:
+    levelmin: int = BASE
+    bits: int = BITS
+    levels: range = LEVELS
+    prefix: int = BASE
+    grids: int = 40000000
+    particles: int = 4194304
+    stars: int = 0
+    clouds: int = 0
+    sinks: int = 0
+    cdm: int = 0
+
+
+ZOOM = {'l': Mesh(particles=256000000, cdm=51043042), 'q': Mesh()}
+# Only these two archived star-forming states are admitted. A finer Hilbert
+# prefix splits the dense gas inside one base cell between ranks.
+STELLAR = {'q': Mesh(3, 11, range(1, 8), 5, 120000, 65536, stars=83),
+           'l': Mesh(3, 11, range(1, 5), 5, 15000, 65536, stars=75,
+                     clouds=2109, sinks=1, cdm=960)}
+
+
+def old_cuts(f, ranks, bits=BITS):
     # Recover the first integer key of each domain in the original quad precision layout.
     domain = f['domain']
     layers = [domain['bound_key'+s][:] for s in ('','_middle','_low')]
@@ -28,18 +51,19 @@ def old_cuts(f, ranks):
     for parts in zip(*layers):
         value = sum(Fraction(float(x)) for x in parts)
         cuts.append(-(-value.numerator//value.denominator))
-    assert cuts[0]==0 and cuts[-1]==SPAN and all(x<y for x,y in zip(cuts,cuts[1:]))
+    assert cuts[0]==0 and cuts[-1]==1 << (3*bits) and all(x<y for x,y in zip(cuts,cuts[1:]))
     return np.array(cuts[1:-1], dtype=np.int64)
 
 
-def layout(f, old, ranks):
-    # Keep base cells intact. Finer cells and particles then have one unambiguous owner.
-    cuts = old_cuts(f, old)
+def layout(f, old, ranks, spec=Mesh()):
+    # Gas and particles below each Hilbert prefix share an owner.
+    assert spec.levelmin <= spec.prefix <= spec.bits <= BITS
+    cuts = old_cuts(f, old, spec.bits)
     tree = {}
-    hist = np.zeros(1 << (3*BASE), dtype=np.int64)
+    hist = np.zeros(1 << (3*spec.prefix), dtype=np.int64)
     expected = 1
     counts = []
-    for level in LEVELS:
+    for level in spec.levels:
         mesh = f[f'amr/level_{level}']
         saved = mesh['ngrid_per_cpu'][:]
         n = int(saved.sum())
@@ -48,13 +72,13 @@ def layout(f, old, ranks):
         keys = np.empty(n,dtype=np.int64)
         for start in range(0, n, BLOCK):
             sl = slice(start,min(n,start+BLOCK))
-            keys[sl] = hilbert(mesh,level,sl)
+            keys[sl] = hilbert(mesh,level,sl) >> (3*(BITS-spec.bits))
         np.testing.assert_array_equal(np.searchsorted(cuts,keys,side='right'), np.repeat(np.arange(old), saved))
         assert np.unique(keys).size==n
         flags = mesh['son_flag'][:]
         assert np.all((flags==0)|(flags==1))
         expected = int(flags.sum())
-        tree[level] = (keys >> SHIFT).astype(np.int32)
+        tree[level] = (keys >> (3*(spec.bits-spec.prefix))).astype(np.int32)
         np.add.at(hist,tree[level],1)
         counts.append(saved)
     assert expected==0
@@ -70,9 +94,10 @@ def balanced_cuts(cdf, ranks):
     return boundaries
 
 
-def base_lookup(cuts):
-    # Look up all 256^3 base cells. The Hilbert prefix does not depend on later bits.
-    n = 1 << BASE
+def base_lookup(cuts, prefix=BASE):
+    # The Hilbert prefix does not depend on later bits.
+    assert 3 <= prefix <= BASE
+    n = 1 << prefix
     # RAMSES owners are one-based. Rank 256 must never wrap to zero.
     assert 1 <= len(cuts) < np.iinfo(np.uint16).max
     lookup = np.empty((n,n,n),dtype=np.uint16)
@@ -80,7 +105,7 @@ def base_lookup(cuts):
         x,y,z = np.ogrid[start:start+8,:n,:n]
         state = np.zeros((8,n,n),dtype=np.uint8)
         code = np.zeros_like(state,dtype=np.int32)
-        for k in range(BASE-1,-1,-1):
+        for k in range(prefix-1,-1,-1):
             digit = (((x>>k)&1)*4+((y>>k)&1)*2+((z>>k)&1)).astype(np.uint8)
             code = code*8 + FSM[state,1,digit]
             state = FSM[state,0,digit]
@@ -91,7 +116,7 @@ def base_lookup(cuts):
 
 def owner(lookup, xyz):
     assert all(np.all((x>=0.) & (x<1.)) for x in xyz)
-    return lookup[tuple((x*(1<<BASE)).astype(np.int32) for x in xyz)]
+    return lookup[tuple((x*len(lookup)).astype(np.int32) for x in xyz)]
 
 
 def resize(group, key, values):
@@ -128,7 +153,7 @@ def verify(data, order, width, hashes):
 
 
 def cpu_map(mesh, level, lookup, owners):
-    if level>BASE:
+    if 1 << level > len(lookup):
         return np.repeat(owners,8)
     xyz = [mesh[f'xg_{k}'][:] for k in (1,2,3)]
     np.testing.assert_array_equal(owner(lookup,xyz),owners)
@@ -138,14 +163,28 @@ def cpu_map(mesh, level, lookup, owners):
     return out.reshape(-1)
 
 
-def particles(p,lookup):
+def particles(p,lookup,spec=None):
     n = p.attrs['npart_total'].item()
     assert set(p)==P_FIELDS|{'npart_per_cpu','stellar_source_model_values'}
-    assert p['npart_per_cpu'][:].sum()==n and p.attrs['nstar_tot'].item()==0
+    assert p['npart_per_cpu'][:].sum()==n
+    assert p.attrs['nstar_tot'].item()==(0 if spec is None else spec.stars)
+    if spec is not None and spec.stars:
+        kinds = p['ptypep'][:]
+        np.testing.assert_array_equal(np.bincount(kinds, minlength=3),
+                                      [spec.cdm, spec.stars, spec.clouds])
+        # Cloud particles can share a sink ID. CDM and stellar ID spaces overlap.
+        for kind in (0,1):
+            ids = p['identity'][:][kinds == kind]
+            assert len(np.unique(ids)) == len(ids)
+        assert (p['identity'][:][kinds == 1] > 0).all()
+        assert (p['mp0'][:][kinds == 1] > 0).all()
     result = np.empty(n,dtype=lookup.dtype)
     for start in range(0,n,BLOCK):
         sl = slice(start,start+BLOCK)
-        assert np.all(p['ptypep'][sl]==0) and np.all(p['mass'][sl]>0)
+        if spec is None or not spec.stars:
+            assert np.all(p['ptypep'][sl]==0) and np.all(p['mass'][sl]>0)
+        else:
+            assert np.all(np.isfinite(p['mass'][sl])) and np.all(p['mass'][sl]>=0)
         result[sl] = owner(lookup,[p[f'x_{k}'][sl] for k in (1,2,3)])
     return result
 
@@ -160,12 +199,15 @@ def rows(f,level):
             yield f'{group}/{name}/{k}',8
 
 
-def check_schema(f,model,old,step):
+def check_schema(f,model,old,step,spec=None):
+    spec = ZOOM[model] if spec is None else spec
     assert set(f)=={'amr','header','hydro','gravity','domain','coarse','particles','sinks'}
     h = f['header'].attrs
-    assert [h[k].item() for k in ('ncpu','ndim','levelmin','nlevelmax','nstep_coarse','ncoarse','boxlen')]==[old,3,8,20,step,1,1.]
-    assert f['sinks'].attrs['nsink'].item()==0 and not len(f['sinks'])
-    assert f['particles'].attrs['npart_total'].item()==(51043042 if model=='l' else 0)
+    assert [h[k].item() for k in ('ncpu','ndim','levelmin','nlevelmax','nstep_coarse','ncoarse','boxlen')]==[old,3,spec.levelmin,spec.bits-1,step,1,1.]
+    assert f['sinks'].attrs['nsink'].item()==spec.sinks
+    assert bool(len(f['sinks'])) == bool(spec.sinks)
+    assert f['particles'].attrs['npart_total'].item()==spec.cdm+spec.stars+spec.clouds
+    assert f['particles'].attrs['nstar_tot'].item()==spec.stars
     if model=='q':
         assert h['qumond_source_generation'].item()==step and h['qumond_force_enabled'].item()==1
     else:
@@ -173,34 +215,45 @@ def check_schema(f,model,old,step):
     assert set(f['domain'])=={'bound_key','bound_key_middle','bound_key_low'}
     assert set(f['coarse'])=={'cpu_map','flag1','son'}
     for group in ('amr','gravity','hydro'):
-        assert set(f[group])=={f'level_{level}' for level in LEVELS}
-    for level in LEVELS:
+        assert set(f[group])=={f'level_{level}' for level in spec.levels}
+    for level in spec.levels:
         name=f'level_{level}'
         assert set(f['amr'][name])=={'cpu_map','ngrid_per_cpu','son_flag','xg_1','xg_2','xg_3'}
         assert set(f['gravity'][name])=={'f_1','f_2','f_3','phi'}
         assert set(f['hydro'][name])=={f'uold_{k}' for k in range(1,h['nvar'].item()+1)}
 
 
-def main(model,ranks):
-    old, step = {'l':(8,572),'q':(16,480)}[model]
-    assert ranks in (32,64,128,256,512)
+def main(model,ranks,stellar=False):
+    assert not sys.flags.optimize
+    if stellar:
+        old, step = {'l':(8,2),'q':(4,192)}[model]
+        assert ranks==2*old
+        spec = STELLAR[model]
+        number = '00001'
+    else:
+        old, step = {'l':(8,572),'q':(16,480)}[model]
+        assert ranks in (32,64,128,256,512)
+        spec = ZOOM[model]
+        number = '00003'
+    shift = 3*(spec.bits-spec.prefix)
     parent = Path('original')
-    out = Path('output_00003')
+    out = Path('output_'+number)
     out.mkdir()
-    name = 'data_00003.h5'
+    name = 'data_'+number+'.h5'
     src = parent/name
     dst = out/name
     hashes = {}
     stats = dict(model=model, step=step, original=old, ranks=ranks, by_level={})
     with h5py.File(src,'r') as f:
-        check_schema(f,model,old,step)
-        tree, cuts, original = layout(f,old,ranks)
-        bounds = np.r_[0,cuts,1<<(3*BASE)].astype(float)*(1<<SHIFT)
-        lookup = base_lookup(cuts)
+        check_schema(f,model,old,step,spec)
+        tree, cuts, original = layout(f,old,ranks,spec)
+        bounds = np.r_[0,cuts,1<<(3*spec.prefix)].astype(float)*(1<<shift)
+        lookup = base_lookup(cuts,spec.prefix)
+        stats['prefix_bits_per_axis'] = spec.prefix
         stats['old_octs']=original.tolist()
         stats['cuts_base']=cuts.tolist()
-        gridmax = ((40000000//ranks+63)//64)*64
-        partmax = (256000000 if model=='l' else 4194304)//ranks
+        gridmax = ((spec.grids//ranks+63)//64)*64
+        partmax = spec.particles//ranks
         per_cpu = np.zeros(ranks,dtype=np.int64)
         print('Verified original owners. Repacking',model,old,ranks,flush=True)
         shutil.copyfile(src,dst)
@@ -209,7 +262,7 @@ def main(model,ranks):
             d['header'].attrs.modify('ngridmax',gridmax)
             for key in list(d['domain']):
                 resize(d['domain'],key,bounds if key=='bound_key' else np.zeros_like(bounds))
-            for level in LEVELS:
+            for level in spec.levels:
                 owners = np.searchsorted(cuts,tree[level],side='right')+1
                 count, order = permutation(owners,ranks)
                 stats['by_level'][level]=count.tolist()
@@ -228,7 +281,18 @@ def main(model,ranks):
             assert sum(per_cpu)==sum(original) and max(per_cpu)*2<gridmax
             # Number of owned octs on the first rank, excluding runtime ghost cells.
             d['header'].attrs.modify('ngrid_current',int(per_cpu[0]))
-            count, order = permutation(particles(f['particles'],lookup),ranks)
+            pp = f['particles']
+            owners = particles(pp,lookup,spec)
+            if stellar:
+                oldowners = np.repeat(np.arange(1,old+1),pp['npart_per_cpu'][:])
+                stats['particles_by_type'] = {}
+                for kind,label in enumerate(('cdm','stars','clouds')):
+                    mask = pp['ptypep'][:]==kind
+                    stats['particles_by_type'][label] = dict(
+                        old=np.bincount(oldowners[mask],minlength=old+1)[1:].tolist(),
+                        new=np.bincount(owners[mask],minlength=ranks+1)[1:].tolist(),
+                        changed_rank_number=int(np.count_nonzero(oldowners[mask]!=owners[mask])))
+            count, order = permutation(owners,ranks)
             assert max(count)*2 < partmax
             stats['new_particles']=count.tolist()
             resize(d['particles'],'npart_per_cpu',count)
@@ -237,15 +301,19 @@ def main(model,ranks):
         Path('fields.json').write_text(json.dumps(hashes,indent=2)+'\n')
         print('Verifying reverse permutation',len(hashes),'arrays',flush=True)
         with h5py.File(dst,'r') as d:
-            check_schema(d,model,ranks,step)
-            np.testing.assert_array_equal(old_cuts(d,ranks),cuts<<SHIFT)
+            check_schema(d,model,ranks,step,spec)
+            np.testing.assert_array_equal(old_cuts(d,ranks,spec.bits),cuts<<shift)
             np.testing.assert_array_equal(d['particles/npart_per_cpu'][:],count)
-            np.testing.assert_array_equal(particles(d['particles'],lookup),np.repeat(np.arange(1,ranks+1),count))
+            np.testing.assert_array_equal(particles(d['particles'],lookup,spec),np.repeat(np.arange(1,ranks+1),count))
             for key in sorted(P_FIELDS):
                 verify(d['particles'][key],order,1,hashes)
             for key in ('particles/stellar_source_model_values','coarse/son','coarse/flag1'):
                 assert f[key][:].tobytes()==d[key][:].tobytes()
-            for level in LEVELS:
+            assert set(f['sinks']) == set(d['sinks'])
+            for key in f['sinks']:
+                assert f['sinks'][key][:].tobytes()==d['sinks'][key][:].tobytes(),key
+            stats['unchanged_sink_arrays'] = len(f['sinks'])
+            for level in spec.levels:
                 owners = np.searchsorted(cuts,tree[level],side='right')+1
                 count, order = permutation(owners,ranks)
                 group = d[f'amr/level_{level}']
@@ -264,7 +332,7 @@ def main(model,ranks):
                         continue
                     assert np.asarray(a[k]).tobytes()==np.asarray(b[k]).tobytes(),(key,k)
             f.visit(compare_attrs)
-    info = (parent/'info_00003.txt').read_text().splitlines()
+    info = (parent/f'info_{number}.txt').read_text().splitlines()
     header = next(i for i,line in enumerate(info) if line.strip().startswith('DOMAIN'))
     assert len(info)==header+1+old
     info = info[:header+1]
@@ -272,7 +340,7 @@ def main(model,ranks):
         i, = [j for j,line in enumerate(info) if line.startswith(k+' ')]
         info[i]=f'{k:<12}= {val:10d}'
     info.extend(f'{i+1:8d}{a:24.15E}{b:24.15E}' for i,(a,b) in enumerate(zip(bounds,bounds[1:])))
-    (out/'info_00003.txt').write_text('\n'.join(info)+'\n')
+    (out/f'info_{number}.txt').write_text('\n'.join(info)+'\n')
     stats.update(bytes=dst.stat().st_size,gridmax=gridmax,partmax=partmax,
                  oct_ratio=float(per_cpu.max()/per_cpu.mean()),previous_ratio=float(original.max()/original.mean()))
     Path('layout.json').write_text(json.dumps(stats,indent=2)+'\n')
@@ -281,4 +349,6 @@ def main(model,ranks):
 
 
 if __name__=='__main__':
-    main(sys.argv[1],int(sys.argv[2]))
+    if len(sys.argv) not in (3,4) or (len(sys.argv)==4 and sys.argv[3]!='--stellar-control'):
+        raise SystemExit('usage: g451_repack.py MODEL RANKS [--stellar-control]')
+    main(sys.argv[1],int(sys.argv[2]),len(sys.argv)==4)
