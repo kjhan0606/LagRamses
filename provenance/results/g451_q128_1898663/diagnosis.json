@@ -1,0 +1,12 @@
+{
+  "ranks": 64,
+  "original_batch_passed": false,
+  "four_step_failures": 10,
+  "first_update_failures": [
+    5,
+    6
+  ],
+  "first_update_checked_by_job": false,
+  "evaluated_input_ranks": 128,
+  "evolved_mesh_available": false
+}
