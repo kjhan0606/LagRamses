@@ -59,17 +59,25 @@ def difference(a,b):
                 normalized=float(np.linalg.norm(delta[1:4])/np.sqrt(2*x[0]*x[4])))
 
 
-def measure(n):
+def measure(n, writer=None):
+    if writer is None:
+        writer = n
     with h5py.File(CHECKPOINT,'r') as f:
         h=f['header'].attrs
-        assert h['ncpu'].item()==n and h['nstep_coarse'].item()==h['qumond_source_generation'].item()==STEP
+        assert h['ncpu'].item()==writer and h['nstep_coarse'].item()==h['qumond_source_generation'].item()==STEP
         assert h['nvar'].item()==19 and h['levelmin'].item()==8 and h['nlevelmax'].item()==20
         assert f['particles'].attrs['npart_total'].item()==f['sinks'].attrs['nsink'].item()==0
         saved=[h['time'].item(),h['qumond_proper_time'].item()]
     old=Path('historical.log').read_text()
     log=Path('rank_0.log').read_text()
+    if writer == n:
+        assert 'HDF5: streaming restore with saved Hilbert ownership' in log
+    else:
+        np.testing.assert_array_equal(records(log, 'RAR_QUMOND_REPARTITION_V1', 2), [[writer,n]])
+        assert 'HDF5: grid-balanced Hilbert bound_key rebuilt for ncpu=' in log
+        assert 'Variable-ncpu restart block done, entering time step' in log
     for key in ('STELLAR_SOURCE_RESTART_IDENTITY_PASS','RAR_QUMOND_FFT_PRECOND_V1','Run completed',
-                'HDF5: streaming restore with saved Hilbert ownership','HDF5 particle restore done.'):
+                'HDF5 particle restore done.'):
         assert key in log
     np.testing.assert_allclose(records(log,'RAR_QUMOND_RESTART_CLOCK_V1',3),[[STEP,*saved]],rtol=1e-13,atol=1e-12)
     steps=records(log,'RAR_QUMOND_EVOLVE_END_V1',5)
