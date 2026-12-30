@@ -151,7 +151,12 @@ def exercise(model, split):
                 Path('effective.nml').write_text(staged.replace('eps_star=0.01', 'eps_star=0.02'))
             try:
                 verify_output(work, model)
+            except ValueError as err:
+                assert label2 == 'wrong output rank'
+                assert str(err) == f'Unexpected checkpoint writer {ranks//4}, expected {ranks}'
+                rejected.append(label2)
             except AssertionError:
+                assert label2 != 'wrong output rank'
                 rejected.append(label2)
             else:
                 raise AssertionError('Accepted '+label2)
