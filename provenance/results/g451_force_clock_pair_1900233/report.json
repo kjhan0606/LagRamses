@@ -1,0 +1,480 @@
+{
+  "step": 572,
+  "aexp": 0.01671340772891733,
+  "before_identical": true,
+  "per_rank_count": {
+    "8": {
+      "step": 572,
+      "aexp": 0.01671340772891733,
+      "z": 58.83220275717994,
+      "checks": {
+        "sampled_leaves": 3138,
+        "before_sync_minus_checkpoint": {
+          "fx": {
+            "different": 0,
+            "max_ulp": 0,
+            "max_abs": 0.0
+          },
+          "fy": {
+            "different": 0,
+            "max_ulp": 0,
+            "max_abs": 0.0
+          },
+          "fz": {
+            "different": 0,
+            "max_ulp": 0,
+            "max_abs": 0.0
+          },
+          "rho": {
+            "different": 0,
+            "max_ulp": 0,
+            "max_abs": 0.0
+          },
+          "px": {
+            "different": 282,
+            "max_ulp": 2,
+            "max_abs": 6.776263578034403e-21
+          },
+          "py": {
+            "different": 298,
+            "max_ulp": 2,
+            "max_abs": 6.776263578034403e-21
+          },
+          "pz": {
+            "different": 283,
+            "max_ulp": 2,
+            "max_abs": 6.776263578034403e-21
+          },
+          "energy": {
+            "different": 382,
+            "max_ulp": 2,
+            "max_abs": 1.6543612251060553e-24
+          }
+        },
+        "momentum_error_over_local_scale": 2.0694069039436206e-16,
+        "internal_energy_error_over_total": 5.8981884756148e-16,
+        "dt_code_range": [
+          0.011208279020552877,
+          0.011208279020552877
+        ]
+      },
+      "inventory": {
+        "same_33_printed_values": false,
+        "changed_columns": [
+          4,
+          23
+        ],
+        "max_abs_difference": 9.992007221626409e-16,
+        "max_relative_difference": 1.1132457269513123e-13,
+        "post_step": [
+          572.0,
+          0.0167284498797832,
+          18.0,
+          0.156513330720826,
+          -1.186534121525749e-10,
+          2.29428163385918e-11,
+          -6.27020342193068e-11,
+          5.961471869234788e-09,
+          0.0,
+          0.118950129855205,
+          0.03756319853339653,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          7.052136620423799e-05,
+          52667756.0,
+          51043042.0,
+          0.843486669334965,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          100886412.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "multigrid": [
+          [
+            9,
+            4,
+            5.135e-05
+          ],
+          [
+            10,
+            4,
+            5.295e-05
+          ],
+          [
+            11,
+            4,
+            5.73e-05
+          ],
+          [
+            12,
+            7,
+            4.279e-05
+          ],
+          [
+            9,
+            4,
+            5.134e-05
+          ],
+          [
+            10,
+            4,
+            5.297e-05
+          ],
+          [
+            11,
+            4,
+            5.731e-05
+          ],
+          [
+            12,
+            5,
+            7.243e-05
+          ]
+        ]
+      },
+      "samples": {
+        "8": {
+          "n": 512,
+          "cell_kpc": 2.418594925977726,
+          "relative_force_l2": 0.0016274264483551607,
+          "rms_delta_g_m_s2": 5.854976896426114e-14,
+          "max_delta_velocity_kms": 7.895993442306213e-05
+        },
+        "9": {
+          "n": 512,
+          "cell_kpc": 1.209297462988863,
+          "relative_force_l2": 0.0017812365257215614,
+          "rms_delta_g_m_s2": 6.325967394427574e-14,
+          "max_delta_velocity_kms": 0.0002608008838508166
+        },
+        "10": {
+          "n": 512,
+          "cell_kpc": 0.6046487314944315,
+          "relative_force_l2": 0.0016156056610123117,
+          "rms_delta_g_m_s2": 5.5897641267562487e-14,
+          "max_delta_velocity_kms": 0.00013433092781994563
+        },
+        "11": {
+          "n": 512,
+          "cell_kpc": 0.3023243657472158,
+          "relative_force_l2": 0.001627041794496806,
+          "rms_delta_g_m_s2": 5.807766522169424e-14,
+          "max_delta_velocity_kms": 8.707540227752931e-05
+        },
+        "12": {
+          "n": 512,
+          "cell_kpc": 0.1511621828736079,
+          "relative_force_l2": 0.0016156081294614194,
+          "rms_delta_g_m_s2": 5.840762825115174e-14,
+          "max_delta_velocity_kms": 6.0491996599880265e-05
+        }
+      },
+      "frames": {
+        "tag": {
+          "positive_rings": 6,
+          "positive_above_two_cells": 5,
+          "largest_abs_shift_dex": 0.0012029295084808995,
+          "max_abs_delta_vphi_kms": 2.065249143742842e-06,
+          "max_abs_delta_vc_kms": 0.05417822208733725,
+          "dominant_streaming": {
+            "saved": 0,
+            "refreshed": 0
+          }
+        },
+        "partner_full": {
+          "positive_rings": 2,
+          "positive_above_two_cells": 2,
+          "largest_abs_shift_dex": 0.00027197971698220976,
+          "max_abs_delta_vphi_kms": 9.891023352442962e-07,
+          "max_abs_delta_vc_kms": 0.003517030625921791,
+          "dominant_streaming": {
+            "saved": 0,
+            "refreshed": 0
+          }
+        }
+      },
+      "scope": "Pre-stellar gas in two fixed frames. No circular orbit assumed."
+    },
+    "32": {
+      "step": 572,
+      "aexp": 0.01671340772891733,
+      "z": 58.83220275717994,
+      "checks": {
+        "sampled_leaves": 3138,
+        "before_sync_minus_checkpoint": {
+          "fx": {
+            "different": 0,
+            "max_ulp": 0,
+            "max_abs": 0.0
+          },
+          "fy": {
+            "different": 0,
+            "max_ulp": 0,
+            "max_abs": 0.0
+          },
+          "fz": {
+            "different": 0,
+            "max_ulp": 0,
+            "max_abs": 0.0
+          },
+          "rho": {
+            "different": 0,
+            "max_ulp": 0,
+            "max_abs": 0.0
+          },
+          "px": {
+            "different": 282,
+            "max_ulp": 2,
+            "max_abs": 6.776263578034403e-21
+          },
+          "py": {
+            "different": 298,
+            "max_ulp": 2,
+            "max_abs": 6.776263578034403e-21
+          },
+          "pz": {
+            "different": 283,
+            "max_ulp": 2,
+            "max_abs": 6.776263578034403e-21
+          },
+          "energy": {
+            "different": 382,
+            "max_ulp": 2,
+            "max_abs": 1.6543612251060553e-24
+          }
+        },
+        "momentum_error_over_local_scale": 2.1167264732558176e-16,
+        "internal_energy_error_over_total": 6.497691596770015e-16,
+        "dt_code_range": [
+          0.011208279020552877,
+          0.011208279020552877
+        ]
+      },
+      "inventory": {
+        "same_33_printed_values": false,
+        "changed_columns": [
+          4,
+          5,
+          6,
+          10
+        ],
+        "max_abs_difference": 6.938893903907228e-18,
+        "max_relative_difference": 9.229827908991863e-12,
+        "post_step": [
+          572.0,
+          0.0167284498797832,
+          18.0,
+          0.156513330720829,
+          -1.186534124254916e-10,
+          2.294281528361227e-11,
+          -6.270203372887472e-11,
+          5.961471869234752e-09,
+          0.0,
+          0.118950129855201,
+          0.03756319853339676,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          7.052136620424606e-05,
+          52667756.0,
+          51043042.0,
+          0.843486669273505,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          100863186.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "multigrid": [
+          [
+            9,
+            4,
+            6.063e-05
+          ],
+          [
+            10,
+            4,
+            6.025e-05
+          ],
+          [
+            11,
+            4,
+            6.159e-05
+          ],
+          [
+            12,
+            7,
+            4.284e-05
+          ],
+          [
+            9,
+            4,
+            6.062e-05
+          ],
+          [
+            10,
+            4,
+            6.026e-05
+          ],
+          [
+            11,
+            4,
+            6.161e-05
+          ],
+          [
+            12,
+            5,
+            7.242e-05
+          ]
+        ]
+      },
+      "samples": {
+        "8": {
+          "n": 512,
+          "cell_kpc": 2.418594925977726,
+          "relative_force_l2": 0.0016274264483555367,
+          "rms_delta_g_m_s2": 5.85497689642747e-14,
+          "max_delta_velocity_kms": 7.895993442306213e-05
+        },
+        "9": {
+          "n": 512,
+          "cell_kpc": 1.209297462988863,
+          "relative_force_l2": 0.001781230717007856,
+          "rms_delta_g_m_s2": 6.32594672305114e-14,
+          "max_delta_velocity_kms": 0.0002608010917788373
+        },
+        "10": {
+          "n": 512,
+          "cell_kpc": 0.6046487314944315,
+          "relative_force_l2": 0.0016156125586851272,
+          "rms_delta_g_m_s2": 5.589788025220569e-14,
+          "max_delta_velocity_kms": 0.00013433482985415182
+        },
+        "11": {
+          "n": 512,
+          "cell_kpc": 0.3023243657472158,
+          "relative_force_l2": 0.001627038410960532,
+          "rms_delta_g_m_s2": 5.807754426165965e-14,
+          "max_delta_velocity_kms": 8.707557926124466e-05
+        },
+        "12": {
+          "n": 512,
+          "cell_kpc": 0.1511621828736079,
+          "relative_force_l2": 0.001615609057541886,
+          "rms_delta_g_m_s2": 5.840766185202756e-14,
+          "max_delta_velocity_kms": 6.049211981968357e-05
+        }
+      },
+      "frames": {
+        "tag": {
+          "positive_rings": 6,
+          "positive_above_two_cells": 5,
+          "largest_abs_shift_dex": 0.0012029282449625871,
+          "max_abs_delta_vphi_kms": 2.0652544708427145e-06,
+          "max_abs_delta_vc_kms": 0.054178177066269484,
+          "dominant_streaming": {
+            "saved": 0,
+            "refreshed": 0
+          }
+        },
+        "partner_full": {
+          "positive_rings": 2,
+          "positive_above_two_cells": 2,
+          "largest_abs_shift_dex": 0.00027200087881546116,
+          "max_abs_delta_vphi_kms": 9.891021905544806e-07,
+          "max_abs_delta_vc_kms": 0.0035173043171745633,
+          "dominant_streaming": {
+            "saved": 0,
+            "refreshed": 0
+          }
+        }
+      },
+      "scope": "Pre-stellar gas in two fixed frames. No circular orbit assumed."
+    }
+  },
+  "levels": {
+    "8": {
+      "n": 512,
+      "rank_change_l2": 9.449220058152794e-15,
+      "refresh_l2": 0.0016274264483551607,
+      "max_rank_delta_v_kms": 7.099300137887681e-15
+    },
+    "9": {
+      "n": 512,
+      "rank_change_l2": 2.46811637866939e-07,
+      "refresh_l2": 0.0017812365257215614,
+      "max_rank_delta_v_kms": 3.788724819052818e-08
+    },
+    "10": {
+      "n": 512,
+      "rank_change_l2": 1.9032174950934478e-07,
+      "refresh_l2": 0.0016156056610123117,
+      "max_rank_delta_v_kms": 3.322537892146593e-08
+    },
+    "11": {
+      "n": 512,
+      "rank_change_l2": 1.015979686565478e-07,
+      "refresh_l2": 0.001627041794496806,
+      "max_rank_delta_v_kms": 1.685336545584513e-08
+    },
+    "12": {
+      "n": 512,
+      "rank_change_l2": 2.0703932098231022e-08,
+      "refresh_l2": 0.0016156081294614194,
+      "max_rank_delta_v_kms": 5.66604678060282e-09
+    }
+  },
+  "frames": {
+    "tag": {
+      "n": 6,
+      "positive_two_cell_radii_kpc": [
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        8.0
+      ],
+      "max_abs_refresh_dex": 0.0012029295084808995,
+      "max_abs_rank_dex": 1.2635182616729237e-09,
+      "max_abs_rank_vc_kms": 4.50210677627183e-08,
+      "max_abs_rank_vphi_kms": 5.327099872332042e-12,
+      "rank_force_sign_changes": 0,
+      "rank_streaming_changes": 0
+    },
+    "partner_full": {
+      "n": 6,
+      "positive_two_cell_radii_kpc": [
+        2.0,
+        4.0
+      ],
+      "max_abs_refresh_dex": 0.00027197971698220976,
+      "max_abs_rank_dex": 8.669538499543139e-08,
+      "max_abs_rank_vc_kms": 4.048274737655788e-07,
+      "max_abs_rank_vphi_kms": 5.9778432204282694e-12,
+      "rank_force_sign_changes": 0,
+      "rank_streaming_changes": 0
+    }
+  }
+}
