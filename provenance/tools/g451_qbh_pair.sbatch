@@ -20,9 +20,13 @@ show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_qbh_pair.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 src=$base/runs/g451_qbh_start_iAMkSz6a
-reader=$base/builds/g451_live_reader_q_1898189
+reader=$base/builds/g451_qbh_reader_1898286
+previous=$base/runs/g451_qbh_pair_iOUFUNmM
+grep -Fxq 1898217 "$previous/claimed/jobid"
+test -e "$previous/FAILED"
+cmp "$reader/source/patch/cuRamses/diag_eint.f90" <(git -C "$repo" show "$rev:patch/cuRamses/diag_eint.f90")
 grep -Fxq G451_QBH_BASELINE "$src/COMPLETE"
-grep -Fxq G451_LIVE_BUILT_q "$reader/COMPLETE"
+grep -Fxq G451_QBH_DIAG_BUILT "$reader/COMPLETE"
 grep -Fq 'nstep_coarse>0.and.mod(nstep_coarse,foutput)==0' "$base/builds/peak_morton_1793072/source/patch/lagRamses/amr_step.jaehyun.f90"
 grep -Fq -- '-DRAR_POPIII_Q_MPI -DPHASE0_STELLAR_ENRICHMENT' "$reader/compile.txt"
 cmp "$reader/source/patch/lagRamses/restore_hdf5.f90" <(git -C "$repo" show "$rev:patch/lagRamses/restore_hdf5.f90")
@@ -31,6 +35,7 @@ test "$free" -gt 4294967296
 verify(){
     sha256sum --strict --status -c parents.sha256
     (cd "$reader";sha256sum --strict --status -c artifacts.sha256 binary.sha256 inputs.sha256 parents.sha256)
+    (cd "$previous";sha256sum --strict --status -c inputs.sha256 logs.sha256 raw.sha256 parents.sha256)
     (cd "$src";sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256 raw.sha256 parents.sha256)
 }
 arms=(reference doubled noflag sign history mass)
@@ -47,13 +52,18 @@ if [[ $2 == stage ]];then
     cat >parents.sha256 <<EOF
 9e42075cb6aad9fbc92a899befe1aaa242c29c28a1a4f8eb41c1b3f08ce9d288  $src/artifacts.sha256
 1081b83d0729c5b46e87119554fefe6f86e7c4c094ae279386478eeefdb30b09  $src/continuous/output_00001/data_00001.h5
-20592d9291c9dfa141cb983e72ee48cebcf1f022b183883904d6b1a57e996f93  $reader/artifacts.sha256
-009ce82a0586dbbe586776214acb46cefda9a9194448cd2f00af7639a1d0f121  $reader/source/bin/ramses_final3d
+68e294c6acfa1cd28c0ba44c225918f60194069b45901b532caf1fcd57d87cf6  $previous/inputs.sha256
+a33f1d95de94a192c16912d6a6a86b559006af5115a8aa6370d27ec107549383  $previous/raw.sha256
+e67431f610d5298d12adf528c2e323da183413f56ac05df42ecbfa5a32089dbe  $previous/logs.sha256
+5db3d68e04b139807de4be3acabb92327000a83d08aed37689e4232a8b2ee767  $previous/parents.sha256
+bad2db8963cc0f169739b57469010c75fd8b337e2b6b207f86a9e348cad6cf57  $reader/artifacts.sha256
+04334c6936ee98a3a99445e012580f901a956be24ac294a516c42c26157a0998  $reader/source/bin/ramses_final3d
 EOF
     verify
     cp "$reader/source/bin/ramses_final3d" "$src/cooling.sh" .
     ln -s "$src"/{ssp,ic3,ic4,ic5} .
     ln -s "$src" baseline
+    ln -s "$previous" previous
     for arm in "${arms[@]}";do
         mkdir "$arm"
         input=denial
@@ -84,6 +94,7 @@ test "$SLURM_MEM_PER_CPU" = 2048
 cmp "$0" job.sbatch
 grep -Fxq "$rev" revision.txt
 test baseline -ef "$src"
+test previous -ef "$previous"
 mkdir claimed
 trap 'echo "$LINENO" >FAILED' ERR
 echo "$SLURM_JOB_ID" >claimed/jobid
@@ -157,7 +168,7 @@ done
 sha256sum {reference,doubled}/output_00002/* {sign,history,mass}/output_00001/* >raw.sha256
 sha256sum {reference,doubled,noflag,sign,history,mass}/*.log >logs.sha256
 verify
-grep -HE 'saved Hilbert ownership|RAR_.*REPARTITION_V1|STELLAR_SOURCE_RESTART_IDENTITY_PASS|AGN checkpoint ledger restored|ERROR:|Run completed' \
+grep -HE 'RAR_MERGED_QUMOND_SEED_V1|saved Hilbert ownership|RAR_.*REPARTITION_V1|STELLAR_SOURCE_RESTART_IDENTITY_PASS|AGN checkpoint ledger restored|ERROR:|Run completed' \
     {reference,doubled,noflag,sign,history,mass}/rank_*.log |sed 's/[[:space:]]*$//' >markers.txt
 python_check compare >comparison.json
 sha256sum --strict --status -c inputs.sha256 parents.sha256 logs.sha256 raw.sha256
