@@ -1,0 +1,161 @@
+"""Check the live particles in a fixed-rank G451 continuation, including the first births."""
+import hashlib
+import json
+import math
+from pathlib import Path
+import sys
+
+import h5py
+import numpy as np
+
+from g451_live_header import counts
+from peak_qpp_p3_epoch import particle_inventory
+
+
+PENDING = ('agn_heat_pending_erg', 'agn_jet_pending_erg', 'agn_loading_pending_mass',
+           'agn_deferred_pending_erg', 'agn_radiation_pending_erg')
+DM = {'l': 51043042, 'q': 0}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def identities(dataset, start, length):
+    # Legacy HDF5 files can declare 32 significant bits in an eight-byte
+    # integer. Read all bytes with the file type to preserve signed cloud IDs.
+    t = dataset.id.get_type()
+    require(dataset.dtype == np.dtype('<i8') and t.get_precision() in (32, 64)
+            and t.get_order() == h5py.h5t.ORDER_LE and t.get_offset() == 0, 'identity storage')
+    result = np.empty(length, dtype='<i8')
+    file_space = dataset.id.get_space()
+    file_space.select_hyperslab((start,), (length,))
+    dataset.id.read(h5py.h5s.create_simple((length,)), file_space, result, mtype=t)
+    return result
+
+
+def snapshot(path, expected_dm, ranks, summary=None):
+    """Scan by slabs. Keep only the live stars, never the full CDM ID array."""
+    header = counts(path.parent)
+    require(header['match'] and header['ranks'] == ranks, 'writer or text header disagrees with HDF5')
+    types = header['hdf5']
+    require(types['dm'] == expected_dm, 'unexpected dark matter population')
+    with h5py.File(path) as f:
+        p, s = f['particles'], f['sinks']
+        inv = particle_inventory(f)
+        epoch = f['header'].attrs['aexp'].item()
+        if summary is not None:
+            require(header['step'] == summary['step'] and epoch == summary['aexp'], 'checkpoint time')
+            require(all(summary[k] == v for k, v in inv.items()), 'particle inventory disagrees with summary')
+        n = inv['sinks']
+        serial = s.attrs['nindsink'].item()
+        require(0 <= n <= 8 and serial >= n, 'black hole counters')
+        bh, mass, pending = [], [], {}
+        if n:
+            require(s.attrs['agn_state_schema'].item() == 2 and s.attrs['agn_rt_enabled'].item() == 0,
+                    'AGN source schema')
+            bh = list(map(int, s['idsink'][:]))
+            require(len(bh) == len(set(bh)) == n and 0 < min(bh) <= max(bh) <= serial, 'black hole IDs')
+            mass = s['msink'][:].tolist()
+            require(len(mass) == n and all(math.isfinite(v) and v > 0 for v in mass), 'black hole masses')
+            for key in PENDING:
+                values = s[key][:]
+                require(values.shape == (n,) and np.isfinite(values).all() and (values >= 0).all(),
+                        'invalid pending AGN source '+key)
+                pending[key] = math.fsum(values)
+        stars = np.empty(types['stars'], dtype=[('id','<i8'), ('formed','<f8'), ('initial','<f8'),
+                                                ('mass','<f8'), ('metallicity','<f8')])
+        total = 0
+        clouds = np.zeros(n, dtype=np.int64)
+        sampled = np.zeros(n)
+        for start in range(0, types['total'], 1 << 19):
+            sl = slice(start, start+(1 << 19))
+            tags = p['ptypep'][sl]
+            if not np.any(tags):
+                continue
+            ids = identities(p['identity'], start, len(tags))
+            live = tags == 1
+            number = int(live.sum())
+            if number:
+                part = stars[total:total+number]
+                part['id'] = ids[live]
+                for key, field in [('formed','birth_epoch'),('initial','mp0'),('mass','mass'),
+                                   ('metallicity','metallicity')]:
+                    part[key] = p[field][sl][live]
+                total += number
+            sample = tags == 2
+            if sample.any():
+                keys = ids[sample]
+                require(((keys >= -n) & (keys < 0)).all(), 'lost cloud sign or invalid sink index')
+                weight = p['mass'][sl][sample]
+                require((weight > 0).all() and np.isfinite(weight).all(), 'cloud mass')
+                clouds += np.bincount(-keys-1, minlength=n)
+                sampled += np.bincount(-keys-1, weights=weight, minlength=n)
+        require((clouds > 0).all() and int(clouds.sum()) == types['clouds'], 'missing cloud samples')
+        np.testing.assert_allclose(sampled, mass, rtol=1.e-10, atol=0)
+        stars.sort(order='id')
+        require(total == inv['active_stars'] == len(stars), 'missing stellar ID')
+        require((stars['id'] > 0).all() and (np.diff(stars['id']) > 0).all(), 'invalid or duplicate star')
+        require(np.isfinite(stars['metallicity']).all() and (stars['metallicity'] >= 0).all(),
+                'birth metallicity')
+        require((stars['mass'] <= stars['initial']*(1+1.e-12)).all(), 'star exceeds birth mass')
+        report = dict(step=header['step'], aexp=epoch, ranks=ranks, species=types, inventory=inv,
+                      star_sha256=hashlib.sha256(stars).hexdigest(), sink_serial=serial,
+                      sink_ids=bh, sink_mass=mass, cloud_count=clouds.tolist(), cloud_mass=sampled.tolist(),
+                      pending=pending)
+        return report, stars
+
+
+def births(folder, n, start, end, continuous):
+    """Read all MPI ranks. A terminal dump can precede additional diagnostics."""
+    logged = {}
+    for rank in range(n):
+        with (folder/f'rank_{rank}.log').open() as stream:
+            for line in stream:
+                if not line.lstrip().startswith('RAR_STELLAR_BIRTH_V1 '):
+                    continue
+                fields = line.split()
+                require(len(fields) == 14, 'incomplete birth event')
+                step, _, _, identity = map(int, fields[1:5])
+                if step == end or (continuous and step < start):
+                    continue
+                require(start <= step < end and identity > 0 and identity not in logged, 'unexpected birth event')
+                logged[identity] = float(fields[7].replace('D','E'))
+    return logged
+
+
+def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous=False):
+    before, first = snapshot(parent, dm, ranks, old)
+    after, last = snapshot(child, dm, ranks, new)
+    require(before['step'] < after['step'] and before['aexp'] < after['aexp'], 'non-increasing time')
+    index = np.searchsorted(last['id'], first['id'])
+    require((index < len(last)).all() and np.array_equal(last['id'][index], first['id']), 'missing old star')
+    for name in ('formed', 'initial', 'metallicity'):
+        np.testing.assert_array_equal(first[name], last[name][index], err_msg='changed birth data '+name)
+    require((last['mass'][index] <= first['mass']*(1+1.e-12)).all(), 'old star gained mass')
+    fresh = np.ones(len(last), dtype=bool)
+    fresh[index] = False
+    logged = births(logs, ranks, before['step'], after['step'], continuous)
+    require(sorted(logged) == last['id'][fresh].tolist(), 'birth ledger and new IDs disagree')
+    np.testing.assert_allclose([logged[k] for k in sorted(logged)], last['initial'][fresh], rtol=2.e-7, atol=0)
+    require(after['inventory']['cumulative_births']-before['inventory']['cumulative_births'] == len(logged),
+            'birth counter increment')
+    require(after['sink_serial'] >= before['sink_serial'], 'black hole serial regressed')
+    lost = set(before['sink_ids']) - set(after['sink_ids'])
+    require(not lost, 'requires a separate black hole merger audit')
+    return dict(before=before, after=after, preserved_stars=len(first), new_stars=len(logged),
+                new_initial_mass=math.fsum(last['initial'][fresh]),
+                old_stellar_mass_returned=math.fsum(first['mass']-last['mass'][index]),
+                new_stellar_mass_returned=math.fsum(last['initial'][fresh]-last['mass'][fresh]),
+                new_sink_ids=sorted(set(after['sink_ids'])-set(before['sink_ids'])))
+
+
+if __name__ == '__main__':
+    assert not sys.flags.optimize
+    model, parent, child, ranks, meta = sys.argv[1:]
+    def read(path):
+        return json.loads(path.read_text())
+    data = transition(Path(parent), Path(child), DM[model], int(ranks), Path.cwd(),
+                      read(Path(meta)/'summary.json'), read(Path('summary.json')))
+    print(json.dumps(data, indent=2, allow_nan=False))
