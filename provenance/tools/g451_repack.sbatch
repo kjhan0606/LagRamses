@@ -20,7 +20,7 @@ grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 rev=$1
 model=$2
 ranks=$3
-[[ $rev =~ ^[0-9a-f]{40}$ && $ranks =~ ^(32|64|128)$ ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && $ranks =~ ^(32|64|128|256|512)$ ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_repack.sbatch)
 case $model in

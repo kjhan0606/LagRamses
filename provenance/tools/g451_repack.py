@@ -60,16 +60,22 @@ def layout(f, old, ranks):
     assert expected==0
     cdf = hist.cumsum()
     assert int(cdf[-1])==int(np.sum(counts))
+    return tree, balanced_cuts(cdf, ranks), np.sum(counts,axis=0)
+
+
+def balanced_cuts(cdf, ranks):
     target = (np.arange(1,ranks)*cdf[-1]+ranks-1)//ranks
     boundaries = np.searchsorted(cdf,target)+1
-    assert np.all(np.diff(np.r_[0,boundaries,len(hist)])>0)
-    return tree, boundaries, np.sum(counts,axis=0)
+    assert np.all(np.diff(np.r_[0,boundaries,len(cdf)])>0)
+    return boundaries
 
 
 def base_lookup(cuts):
     # Look up all 256^3 base cells. The Hilbert prefix does not depend on later bits.
     n = 1 << BASE
-    lookup = np.empty((n,n,n),dtype=np.uint8)
+    # RAMSES owners are one-based. Rank 256 must never wrap to zero.
+    assert 1 <= len(cuts) < np.iinfo(np.uint16).max
+    lookup = np.empty((n,n,n),dtype=np.uint16)
     for start in range(0,n,8):
         x,y,z = np.ogrid[start:start+8,:n,:n]
         state = np.zeros((8,n,n),dtype=np.uint8)
@@ -79,6 +85,7 @@ def base_lookup(cuts):
             code = code*8 + FSM[state,1,digit]
             state = FSM[state,0,digit]
         lookup[start:start+8] = np.searchsorted(cuts,code,side='right')+1
+    assert int(lookup.min()) == 1 and int(lookup.max()) == len(cuts)+1
     return lookup
 
 
@@ -135,7 +142,7 @@ def particles(p,lookup):
     n = p.attrs['npart_total'].item()
     assert set(p)==P_FIELDS|{'npart_per_cpu','stellar_source_model_values'}
     assert p['npart_per_cpu'][:].sum()==n and p.attrs['nstar_tot'].item()==0
-    result = np.empty(n,dtype=np.uint8)
+    result = np.empty(n,dtype=lookup.dtype)
     for start in range(0,n,BLOCK):
         sl = slice(start,start+BLOCK)
         assert np.all(p['ptypep'][sl]==0) and np.all(p['mass'][sl]>0)
@@ -176,7 +183,7 @@ def check_schema(f,model,old,step):
 
 def main(model,ranks):
     old, step = {'l':(8,572),'q':(16,480)}[model]
-    assert ranks in (32,64,128)
+    assert ranks in (32,64,128,256,512)
     parent = Path('original')
     out = Path('output_00003')
     out.mkdir()
