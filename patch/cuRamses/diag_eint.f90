@@ -306,7 +306,7 @@ subroutine diag_rar_inventory_core(label,call_level)
   integer,intent(in)::call_level
   character(len=8)::enabled
   integer::status,lev,g,grid,child,cell,info,cpu
-  logical::merged
+  logical::merged,seed_lists
   real(dp)::local(nvar+12),total(nvar+12),volume
   logical,allocatable::seen(:)
 #ifdef RAR_POPIII_Q_MPI
@@ -332,14 +332,19 @@ subroutine diag_rar_inventory_core(label,call_level)
   endif
   wide=0
 #endif
-  ! Only use this path at the native coarse AGN boundary after a merge.
-  ! At startup and at source calls during recursion the live tree differs.
+  ! A merge leaves stale child heads. QUMOND merges immediately before
+  ! seeding and partitions again after this pair of inventory calls.
+  seed_lists=.false.
+#ifdef RAR_POPIII_Q_MPI
+  seed_lists=pic.and.call_level==0.and.(label=='before_native_seed'.or.label=='after_native_seed')
+#endif
   merged=.false.
   if(pic.and.nstep_coarse>0.and.call_level==0.and. &
        (label=='before_agn'.or.label=='after_agn'))then
      call get_environment_variable('RAR_MERGED_AGN_INVENTORY',enabled,status=status)
      merged=status==0.and.trim(enabled)=='1'
   endif
+  merged=merged.or.seed_lists
   local=0d0
   if(pic)then
      allocate(seen(size(idp)));seen=.false.
@@ -360,7 +365,21 @@ subroutine diag_rar_inventory_core(label,call_level)
         if(pic.and..not.merged)call count_list(grid)
      enddo
   enddo
-  if(merged)then
+  if(seed_lists)then
+     ! Follow the active and received base grids exactly as in
+     ! native_sinks_sync_clouds(.true.) and check_base_lists.
+     do g=1,active(levelmin)%ngrid
+        call count_list(active(levelmin)%igrid(g))
+     enddo
+     do cpu=1,ncpu
+        if(cpu==myid)cycle
+        do g=1,reception(cpu,levelmin)%ngrid
+           call count_list(reception(cpu,levelmin)%igrid(g))
+        enddo
+     enddo
+     if(count(seen)/=npart)local(nvar+10)=local(nvar+10)+1d0
+     if(myid==1)write(*,*) 'RAR_MERGED_QUMOND_SEED_V1 ',trim(label),nstep_coarse
+  else if(merged)then
      ! merge_tree_fine leaves stale child heads. make_tree_fine may have
      ! moved a live particle to a reception grid before virtual_tree_fine.
      do cpu=1,ncpu
