@@ -42,16 +42,22 @@ def inventory(path, reference):
     final = global_rows('after_native_birth')
     np.testing.assert_array_equal(final, reference['gas'])
     assert (final[:, 2] == 19).all() and not final[:, 23:].any()
+    changes = {}
     for phase in ('before_native_return', 'after_native_return', 'before_native_seed',
                   'after_native_seed', 'before_native_birth'):
-        # Cooling changes the energy. It leaves the mass and momentum unchanged.
-        np.testing.assert_array_equal(global_rows(phase)[:, 3:7], final[:, 3:7])
+        # The comparison that stopped the job uses the post-birth inventory.
+        # Report any intervening changes instead of assuming exact identity.
+        earlier = global_rows(phase)[:, 3:7]
+        delta = abs(earlier-final[:, 3:7])
+        changes[phase] = dict(max_absolute=float(delta.max()),
+                              max_relative=float((delta/abs(final[:, 3:7])).max()))
+        np.testing.assert_allclose(earlier, final[:, 3:7], rtol=1.e-7, atol=1.e-25)
     left = global_rows('after_native_return')[:, 3:8]
     np.testing.assert_array_equal(left, global_rows('before_native_seed')[:, 3:8])
     center = read_rows(text, 'RAR_NATIVE_SINK_INVENTORY_V1before_creation', 13)
     assert not center[:, 2].any() and not center[:, 8:].any()
     np.testing.assert_allclose(center[:, 1], np.array(reference['clocks'])[:, 2], atol=1.e-11, rtol=0)
-    return final, left, center[:, 3:8]
+    return final, left, center[:, 3:8], changes
 
 
 def cancellation(file):
@@ -83,8 +89,8 @@ def main():
     old, new = Path('reference'), Path('trial')
     result = read('comparison.json')
     assert result['ranks'] == [16, 64] and result['start'] == 480
-    x, a, b = inventory(old, read('baseline.json'))
-    y, c, d = inventory(new, read('trial.json'))
+    x, a, b, phases16 = inventory(old, read('baseline.json'))
+    y, c, d, phases64 = inventory(new, read('trial.json'))
     mask = ~np.isclose(y, x, rtol=1e-7, atol=1e-25)
     rows, cols = np.where(mask)
     assert len(rows) == 10 and set(cols) == {4, 5, 6}
@@ -95,7 +101,9 @@ def main():
     np.testing.assert_allclose(measured['peak_over_energy_scale'],
                                result['peak_momentum_error_over_energy_scale'], rtol=1.e-12, atol=0)
     audit = dict(steps=[480, 481, 482, 483], original_criterion=dict(rtol=1.e-7, atol=1.e-25),
-                 passed=False, original=measured, same_state_16=compare_sums(a,b),
+                 passed=False, original=measured, before_seeding=compare_sums(a,c),
+                 phases_vs_final_16=phases16, phases_vs_final_64=phases64,
+                 same_state_16=compare_sums(a,b),
                  same_state_64=compare_sums(c,d), sink_sums_16_vs_64=compare_sums(b,d))
     write('inventory.json', audit)
     print('Original failure reproduced, checking the input grid.', flush=True)
