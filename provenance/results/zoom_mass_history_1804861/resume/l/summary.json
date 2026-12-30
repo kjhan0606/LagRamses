@@ -1,0 +1,19 @@
+{
+  "model": "l",
+  "aexp": 0.013873123562739374,
+  "redshift": 71.0818203252953,
+  "step": 365,
+  "leaves": 52735761,
+  "tagged_leaves": 30859437,
+  "tagged_mass_box": 7.052136620425035e-05,
+  "gas_mass_box": 0.15651333072082962,
+  "peak_tagged_hydrogen_cm3": 0.12615473537909058,
+  "checkpoint_bytes": 17031056120,
+  "particles": 51043042,
+  "active_stars": 0,
+  "cumulative_births": 0,
+  "sinks": 0,
+  "nonzero_particle_epochs": 0,
+  "active_stellar_mass_code": 0.0,
+  "active_initial_stellar_mass_code": 0.0
+}

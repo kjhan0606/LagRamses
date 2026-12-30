@@ -1,0 +1,48 @@
+ncpu        =          8
+ndim        =          3
+levelmin    =          8
+levelmax    =         20
+ngridmax    =    5000000
+nstep_coarse=        572
+ 
+boxlen      =  0.100000000000000E+01
+time        = -0.235082654436404E+02
+aexp        =  0.167134077289173E-01
+H0          =  0.673600006103516E+02
+omega_m     =  0.314999997615814E+00
+omega_l     =  0.685000002384186E+00
+omega_k     =  0.000000000000000E+00
+omega_b     =  0.493016988039017E-01
+unit_l      =  0.191052906030035E+25
+unit_d      =  0.575542687543824E-24
+unit_t      =  0.127725805489367E+15
+feedback_mode=channel_resolved
+stellar_imf_id=          1
+stellar_population_model_id=          2
+stellar_yield_source_basis=per_star_cumulative
+stellar_imf_mass_support=   0.800000000000000E-01   0.600000000000000E+03
+stellar_binary_fraction=  0.000000000000000E+00
+stellar_terminal_fate_policy=user_selected_model_v1
+stellar_fate_map_sha256=
+stellar_fate_approval_id=
+stellar_channel_enabled= T T T T T
+stellar_active_elements= T T T T T T T T T T T
+stellar_channel_mass_window= 1   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 2   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 3   0.200000000000000E+01   0.600000000000000E+03
+stellar_channel_mass_window= 4   0.300000000000000E+01   0.800000000000000E+01
+stellar_channel_mass_window= 5   0.200000000000000E+01   0.600000000000000E+03
+phase0_yield_table_loaded=T
+phase0_yield_table_rows=     170200
+phase0_yield_table=/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/ssp/phase0_yields.dat
+ 
+ordering type=hilbert                                                                         
+   DOMAIN   ind_min                 ind_max
+       1   0.000000000000000E+00   0.822456687809004E+18
+       2   0.822456687809004E+18   0.250686587427986E+19
+       3   0.250686587427986E+19   0.350526341031500E+19
+       4   0.350526341031500E+19   0.506882736475498E+19
+       5   0.506882736475498E+19   0.671577903481225E+19
+       6   0.671577903481225E+19   0.711899647161716E+19
+       7   0.711899647161716E+19   0.844552797119998E+19
+       8   0.844552797119998E+19   0.922337203685478E+19

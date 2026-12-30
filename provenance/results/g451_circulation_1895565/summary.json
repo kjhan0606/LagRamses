@@ -1,0 +1,20 @@
+{
+  "step621_l": {
+    "redshift": 48.982113162983694,
+    "stars": 0,
+    "rings": 12,
+    "below_both": 12,
+    "both_signs_planar": 12,
+    "max_abs_speed": 0.034719320254138576,
+    "max_density_speed_change": 0.024828749760234095
+  },
+  "step621_q": {
+    "redshift": 48.98211316298375,
+    "stars": 0,
+    "rings": 24,
+    "below_both": 24,
+    "both_signs_planar": 24,
+    "max_abs_speed": 0.0015809528426235077,
+    "max_density_speed_change": 0.002508251057208887
+  }
+}
