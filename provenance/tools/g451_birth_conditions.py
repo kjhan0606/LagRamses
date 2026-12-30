@@ -55,7 +55,10 @@ def test():
 
 
 def check_binary(run, model):
-    """The optional z29 guess must reproduce the archived solver audit."""
+    """Require the audited solver and restart policy for each G451 epoch."""
+    if run.name.startswith("g451_z24_"):
+        from g451_rank_epoch import verify_output
+        return verify_output(run, model)
     sha = hashlib.sha256((run/"ramses_final3d").read_bytes()).hexdigest()
     if sha == BINARY[model]:
         return
@@ -76,7 +79,9 @@ def check_binary(run, model):
 
 def measure(snapshot, model, history):
     run = snapshot.parents[1]
-    check_binary(run,model)
+    verified = check_binary(run, model)
+    if verified is not None:
+        assert verified == snapshot
     cfg = fields(run/"effective.nml")
     config = {key: float(cfg[key].replace("d", "e")) for key in (
         "n_star", "del_star", "m_star", "f_w", "t2_star", "eps_star", "gamma",

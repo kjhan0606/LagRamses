@@ -1,6 +1,7 @@
 """Test the z=29 to 24 decks with example metadata, never launching lagRamses."""
 from contextlib import chdir
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 import h5py
 
-from g451_rank_epoch import prepare as stage
+from g451_rank_epoch import prepare as stage, verify_output
 from zoom_resume import prepare
 
 
@@ -32,7 +33,8 @@ def mock_output(root, number, model, step, expansion):
         h.attrs.update(dict(ncpu=8 if n else 16, nstep_coarse=step, levelmin=8, nlevelmax=20,
                             aexp=expansion, qumond_source_generation=step, qumond_source_mode=127))
         f.create_group('particles').attrs['npart_total'] = n
-        f.create_group('sinks').attrs['nsink'] = 0
+        f.create_group('sinks').attrs.update(dict(nsink=0, nindsink=0))
+    (parent/'COMPLETE').write_text(f'{number:05d}\n')
     save(root/'summary.json', dict(model=model, aexp=expansion, step=step,
          checkpoint_bytes=path.stat().st_size, particles=n, active_stars=0,
          cumulative_births=0, sinks=0, nonzero_particle_epochs=0))
@@ -43,7 +45,9 @@ def exercise(model, split):
     ranks = 32 if model == 'l' else 64
     rejected = []
     with TemporaryDirectory(dir=ROOT) as name, chdir(name):
-        work = Path(name)
+        work = Path(name)/f"g451_z24_{model}_42"
+        work.mkdir()
+        os.chdir(work)
         first = work/'z39'
         first.mkdir()
         shutil.copyfile(ROOT/f'{model}_control.nml', first/'effective.nml')
@@ -86,6 +90,12 @@ def exercise(model, split):
         reject('stellar history', partner=dict(peer, cumulative_births=1))
         reject('sink present', partner=dict(peer, sinks=1))
         reject('invalid checkpoint', parent_index=5)
+        data = parent/f'output_{number:05d}'/f'data_{number:05d}.h5'
+        for serial in (1, 0):
+            with h5py.File(data, 'r+') as f:
+                f['sinks'].attrs.modify('nindsink', serial)
+            if serial:
+                reject('removed black hole')
         for old, new in (('cooling=.true.', 'cooling=.false.'), ('fbackup=1000000000', 'fbackup=50')):
             assert original.count(old) == 1
             (parent/'effective.nml').write_text(original.replace(old, new))
@@ -106,6 +116,35 @@ def exercise(model, split):
         assert changes == expected
         assert not list(work.glob('output_*')) and not list(work.glob('backup_*'))
         (ROOT/f'{label}.nml').write_text(staged)
+        save(Path('policy.json'), result)
+        old = result['start_step']
+        saved = dict(reader_ranks=ranks, writer_ranks=ranks//4, step=old, saved_aexp=1/30, model=model)
+        save(Path('overlap.json'), saved)
+        mock_output(work, number+1, model, old+200, 1/25)
+        final = work/f'output_{number+1:05d}'/f'data_{number+1:05d}.h5'
+        with h5py.File(final, 'r+') as f:
+            f['header'].attrs.modify('ncpu', ranks)
+        assert verify_output(work, model) == final
+        for label2 in ('wrong writer', 'wrong output rank', 'changed feedback'):
+            if label2 == 'wrong writer':
+                save(Path('overlap.json'), dict(saved, writer_ranks=ranks))
+            elif label2 == 'wrong output rank':
+                with h5py.File(final, 'r+') as f:
+                    f['header'].attrs.modify('ncpu', ranks//4)
+            else:
+                assert 'eps_star=0.01' in staged
+                Path('effective.nml').write_text(staged.replace('eps_star=0.01', 'eps_star=0.02'))
+            try:
+                verify_output(work, model)
+            except AssertionError:
+                rejected.append(label2)
+            else:
+                raise AssertionError('Accepted '+label2)
+            save(Path('overlap.json'), saved)
+            with h5py.File(final, 'r+') as f:
+                f['header'].attrs.modify('ncpu', ranks)
+            Path('effective.nml').write_text(staged)
+        assert verify_output(work, model) == final
         return dict(model=model, split=split, changes=changes, rejected=rejected,
                     writer=result['writer_ranks'], reader=ranks, output=number+1,
                     binary_sha256=result['binary_sha256'])

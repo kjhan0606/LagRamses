@@ -27,8 +27,8 @@ def previous_mass(stage, ids, cells, masks, initial):
     np.testing.assert_array_equal(ref["intersection"], masks["intersection"])
     for model in ("l", "q"):
         np.testing.assert_array_equal(ref[model+"_initial"], initial[model])
-    prior = {"extend": "resume", "step621": "extend", "z39": "step621", "z29": "z39"}[stage]
-    if stage in ("z39","z29"):
+    prior = {"extend": "resume", "step621": "extend", "z39": "step621", "z29": "z39", "z24": "z29"}[stage]
+    if stage in ("z39","z29","z24"):
         ref = np.genfromtxt("preceding.csv.gz", delimiter=",", names=True)
         np.testing.assert_array_equal(ref["parent_id"], ids)
     result = {m:ref[m+"_"+prior] for m in ("l", "q")}
@@ -88,7 +88,7 @@ def timing(path, summary, stage):
     ref = eta.estimate(run, info, summary)
     windows = {}
     # Report only the two planned outputs following the current pair.
-    next_z = {"extend": (49, 39), "step621": (39, 29), "z39": (29,), "z29": ()}[stage]
+    next_z = {"extend": (49, 39), "step621": (39, 29), "z39": (29,), "z29": (), "z24": ()}[stage]
     for n in (4, 12):
         seq = np.array([records[k] for k in range(stop-n-1, stop+1)])
         if not np.all(np.diff(seq, axis=0) > 0):
@@ -228,8 +228,8 @@ def main():
         np.testing.assert_allclose(models["l"]["aexp"], models["q"]["aexp"], rtol=1.e-11, atol=0)
         for key in ("event_msun", "nism_cm3", "required_mass_nh_cm3"):
             np.testing.assert_allclose(conditions["l"][key], conditions["q"][key], rtol=1.e-6, atol=0)
-    if stage in ("z39","z29"):
-        np.testing.assert_allclose(models["q"]["aexp"], 1/40 if stage=="z39" else 1/30, rtol=1.e-11, atol=0)
+    if stage in ("z39","z29","z24"):
+        np.testing.assert_allclose(models["q"]["aexp"], 1/(1+int(stage[1:])), rtol=1.e-11, atol=0)
     else:
         assert models["q"]["step"] == {"extend": 480, "step621": 621}[stage]
     centres = {m:rings.centred_profiles(path, m, models, own_only=single) for m,path in paths.items()}

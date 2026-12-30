@@ -62,7 +62,7 @@ def prepare(model, parent, partner, number, ranks, builds):
         assert h['levelmin'].item() == 8 and h['nlevelmax'].item() == 20
         np.testing.assert_allclose(h['aexp'].item(), state['aexp'], rtol=1.e-12, atol=0)
         assert f['particles'].attrs['npart_total'].item() == state['particles']
-        assert f['sinks'].attrs['nsink'].item() == 0
+        assert f['sinks'].attrs['nsink'].item() == f['sinks'].attrs['nindsink'].item() == 0
         if model == 'q':
             assert h['qumond_source_generation'].item() == end and h['qumond_source_mode'].item() == 127
     old = (parent/'effective.nml').read_text()
@@ -99,6 +99,54 @@ def prepare(model, parent, partner, number, ranks, builds):
                 redshift=24, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=end+512,
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
                 estimated_pair_bytes=combined, free_bytes=free)
+
+
+def verify_output(run, model):
+    """Admit only the z=24 executable and deck that passed the paired restart tests."""
+    _, identity, writer, reader, cap = LAYOUT[model]
+    assert re.fullmatch(rf'g451_z24_{model}_[0-9]+', run.name)
+    policy = json.loads((run/'policy.json').read_text())
+    saved = json.loads((run/'overlap.json').read_text())
+    summary = json.loads((run/'summary.json').read_text())
+    assert identity == policy['binary_sha256'] == digest(run/'ramses_final3d')
+    assert digest(run/'zoom_hydro_runtime.sh') == RUNTIME
+    assert str((run/'effective.nml').resolve()) == policy['namelist']
+    assert saved['model'] == policy['model'] == summary['model'] == model
+    assert saved['writer_ranks'] == policy['writer_ranks'] == writer
+    assert saved['reader_ranks'] == policy['reader_ranks'] == reader
+    assert saved['step'] == policy['start_step'] < summary['step'] <= policy['nstepmax']
+    assert policy['nstepmax'] == saved['step'] + 512
+    np.testing.assert_allclose([saved['saved_aexp'], policy['start_aexp']], 1/30, rtol=1e-11, atol=0)
+    np.testing.assert_allclose(summary['aexp'], 1/25, rtol=1e-11, atol=0)
+    number = policy['input_number']
+    assert (number == 6 or (model == 'q' and number == 7)) and policy['output_number'] == number+1
+    assert policy['scheduled_aout'] == 1/25 and policy['noutput'] == policy['expected_new_dumps'] == 1
+    assert policy['expected_backups'] == 0 and policy['periodic_steps'] == policy['fbackup'] == 10**9
+    assert policy['tout'] == 1.e100
+    # Undo only the allowed edits and recheck the whole verified z=39 template.
+    old = (run/'effective.nml').read_text()
+    old = replace(old, 'nrestart', number, 4)
+    old = replace(old, 'nstepmax', policy['nstepmax'], cap)
+    old = replace(old, 'aout', format(1/25, '.17g'), format(1/40, '.17g'))
+    if model == 'l':
+        old = replace(old, 'ngridmax', 0, 5000000)
+        old = replace(old, 'npartmax', 0, 32000000)
+    assert hashlib.sha256(old.encode()).hexdigest() == TEMPLATE[model]
+    output = run/f'output_{number+1:05d}'
+    assert (output/'COMPLETE').read_text().strip() == f'{number+1:05d}'
+    data = output/f'data_{number+1:05d}.h5'
+    assert not data.is_symlink() and data.stat().st_size == summary['checkpoint_bytes']
+    with h5py.File(data, 'r') as f:
+        h = f['header'].attrs
+        assert h['ncpu'].item() == reader and h['nstep_coarse'].item() == summary['step']
+        assert h['levelmin'].item() == 8 and h['nlevelmax'].item() == 20
+        np.testing.assert_allclose(h['aexp'].item(), summary['aexp'], rtol=1.e-12, atol=0)
+        assert f['particles'].attrs['npart_total'].item() == summary['particles']
+        assert f['sinks'].attrs['nsink'].item() == summary['sinks']
+        if model == 'q':
+            assert h['qumond_source_generation'].item() == summary['step']
+            assert h['qumond_source_mode'].item() == 127
+    return data
 
 
 if __name__ == '__main__':
