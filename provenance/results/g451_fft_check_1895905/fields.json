@@ -1,0 +1,91 @@
+{
+  "native": {
+    "leaves": 1016,
+    "single": {
+      "peak_residual": 1.3622401030286664e-11,
+      "max_seconds": 0.028419259004294872,
+      "fields_sha256": "6b4a21c30ec6cf7ba088dbbd8fcb7e829584f096e5f99c026d711b8ba02b0a0e"
+    },
+    "3": {
+      "dense": {
+        "peak_residual": 1.362236475751676e-11,
+        "max_seconds": 0.028017778880894184,
+        "fields_sha256": "a9cc5c23ced6420c32eb1df970120abb651965f0f20657791893f124a99c5de9"
+      },
+      "sparse": {
+        "peak_residual": 1.362236475751676e-11,
+        "max_seconds": 0.030327285639941692,
+        "fields_sha256": "a9cc5c23ced6420c32eb1df970120abb651965f0f20657791893f124a99c5de9",
+        "base": 8,
+        "requested_per_solve": 928,
+        "fraction_of_full_return": 0.6041666666666666
+      },
+      "peak_scaled_error": {
+        "newton_potential": 0.0,
+        "qumond_potential": 0.0,
+        "phantom": 0.0,
+        "gx": 0.0,
+        "gy": 0.0,
+        "gz": 0.0
+      },
+      "worst_solved_vs_single": 8.284473163192867e-14
+    },
+    "4": {
+      "dense": {
+        "peak_residual": 1.3622393234049188e-11,
+        "max_seconds": 0.03022411186248064,
+        "fields_sha256": "83e3cdf23ba2b88a9ae643577bcf492b3ce63448190a531f756a544b9abecabd"
+      },
+      "sparse": {
+        "peak_residual": 1.3622393234049188e-11,
+        "max_seconds": 0.030577003955841064,
+        "fields_sha256": "83e3cdf23ba2b88a9ae643577bcf492b3ce63448190a531f756a544b9abecabd",
+        "base": 8,
+        "requested_per_solve": 620,
+        "fraction_of_full_return": 0.302734375
+      },
+      "peak_scaled_error": {
+        "newton_potential": 0.0,
+        "qumond_potential": 0.0,
+        "phantom": 0.0,
+        "gx": 0.0,
+        "gy": 0.0,
+        "gz": 0.0
+      },
+      "worst_solved_vs_single": 8.017232093412452e-14
+    }
+  },
+  "gas64": {
+    "leaves": 290816,
+    "single": {
+      "peak_residual": 4.299780646594473e-11,
+      "max_seconds": 3.4237106200307608,
+      "fields_sha256": "9167205419aae3e7f6f1bf84c6fa8e3b8415c5d9ebe892a032e2f1edcda2904b",
+      "rms_relative_to_native": 1.6566747973456586e-12
+    },
+    "4": {
+      "dense": {
+        "peak_residual": 4.2997802386293344e-11,
+        "max_seconds": 1.602377706207335,
+        "fields_sha256": "2f8f8fd27402f7e25e2ae786e468bdd225795baa78b432cb1d0e2e9b32224fdd"
+      },
+      "sparse": {
+        "peak_residual": 4.2997802386293344e-11,
+        "max_seconds": 1.5831358497962356,
+        "fields_sha256": "2f8f8fd27402f7e25e2ae786e468bdd225795baa78b432cb1d0e2e9b32224fdd",
+        "base": 64,
+        "requested_per_solve": 262468,
+        "fraction_of_full_return": 0.2503089904785156
+      },
+      "peak_scaled_error": {
+        "newton_potential": 0.0,
+        "qumond_potential": 0.0,
+        "phantom": 0.0,
+        "gx": 0.0,
+        "gy": 0.0,
+        "gz": 0.0
+      },
+      "worst_solved_vs_single": 2.1940233587334714e-13
+    }
+  }
+}

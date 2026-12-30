@@ -1,0 +1,1 @@
+Isolated CPU build and frozen fields only. No hydrodynamic evolution, dumps or backups. 4 GiB budget. 36396089737216 bytes free.
