@@ -35,10 +35,11 @@ class Mesh:
 
 
 ZOOM = {'l': Mesh(particles=256000000, cdm=51043042), 'q': Mesh()}
-# Only these two archived star-forming states are admitted. A finer Hilbert
-# prefix splits the dense gas inside one base cell between ranks.
+# Only these two archived star-forming states are admitted. The gas-only
+# gravity test can split the dense peak. For the live black hole, keep
+# each levelmin oct and all its descendants together during cloud rebuild.
 STELLAR = {'q': Mesh(3, 11, range(1, 8), 5, 120000, 65536, stars=83),
-           'l': Mesh(3, 11, range(1, 5), 5, 15000, 65536, stars=75,
+           'l': Mesh(3, 11, range(1, 5), 2, 15000, 65536, stars=75,
                      clouds=2109, sinks=1, cdm=960)}
 
 
@@ -57,7 +58,9 @@ def old_cuts(f, ranks, bits=BITS):
 
 def layout(f, old, ranks, spec=Mesh()):
     # Gas and particles below each Hilbert prefix share an owner.
-    assert spec.levelmin <= spec.prefix <= spec.bits <= BITS
+    assert 2 <= spec.prefix <= spec.bits <= BITS
+    if spec.sinks:
+        assert spec.prefix < spec.levelmin
     cuts = old_cuts(f, old, spec.bits)
     tree = {}
     hist = np.zeros(1 << (3*spec.prefix), dtype=np.int64)
@@ -84,32 +87,44 @@ def layout(f, old, ranks, spec=Mesh()):
     assert expected==0
     cdf = hist.cumsum()
     assert int(cdf[-1])==int(np.sum(counts))
-    return tree, balanced_cuts(cdf, ranks), np.sum(counts,axis=0)
+    cuts = balanced_cuts(cdf, ranks)
+    return tree, cuts, np.sum(counts,axis=0)
 
 
 def balanced_cuts(cdf, ranks):
     target = (np.arange(1,ranks)*cdf[-1]+ranks-1)//ranks
     boundaries = np.searchsorted(cdf,target)+1
+    # A massive indivisible oct can span two targets. In that case allocate
+    # at least one occupied prefix per rank, including the final rank.
+    if np.any(np.diff(np.r_[0,boundaries,len(cdf)]) <= 0):
+        occupied = np.flatnonzero(np.diff(np.r_[0,cdf]) > 0) + 1
+        assert len(occupied) >= ranks
+        prev = -1
+        for i, b in enumerate(boundaries):
+            j = int(np.searchsorted(occupied, b))
+            prev = min(max(j, prev+1), len(occupied)-ranks+i)
+            boundaries[i] = occupied[prev]
     assert np.all(np.diff(np.r_[0,boundaries,len(cdf)])>0)
     return boundaries
 
 
 def base_lookup(cuts, prefix=BASE):
     # The Hilbert prefix does not depend on later bits.
-    assert 3 <= prefix <= BASE
+    assert 2 <= prefix <= BASE
     n = 1 << prefix
     # RAMSES owners are one-based. Rank 256 must never wrap to zero.
     assert 1 <= len(cuts) < np.iinfo(np.uint16).max
     lookup = np.empty((n,n,n),dtype=np.uint16)
-    for start in range(0,n,8):
-        x,y,z = np.ogrid[start:start+8,:n,:n]
-        state = np.zeros((8,n,n),dtype=np.uint8)
+    stride = min(n, 8)
+    for start in range(0,n,stride):
+        x,y,z = np.ogrid[start:start+stride,:n,:n]
+        state = np.zeros((stride,n,n),dtype=np.uint8)
         code = np.zeros_like(state,dtype=np.int32)
         for k in range(prefix-1,-1,-1):
             digit = (((x>>k)&1)*4+((y>>k)&1)*2+((z>>k)&1)).astype(np.uint8)
             code = code*8 + FSM[state,1,digit]
             state = FSM[state,0,digit]
-        lookup[start:start+8] = np.searchsorted(cuts,code,side='right')+1
+        lookup[start:start+stride] = np.searchsorted(cuts,code,side='right')+1
     assert int(lookup.min()) == 1 and int(lookup.max()) == len(cuts)+1
     return lookup
 
@@ -387,6 +402,11 @@ def main(model,ranks,stellar=False):
     stats.update(bytes=dst.stat().st_size,gridmax=gridmax,partmax=partmax,
                  oct_ratio=float(per_cpu.max()/per_cpu.mean()),previous_ratio=float(original.max()/original.mean()))
     Path('layout.json').write_text(json.dumps(stats,indent=2)+'\n')
+    # Preserve the parent predictor choice. Never synthesize a valid marker.
+    marker = parent/'POISSON_PHI_VALID'
+    if marker.is_file():
+        shutil.copyfile(marker, out/marker.name)
+        assert marker.read_bytes() == (out/marker.name).read_bytes()
     shutil.copyfile(parent/'COMPLETE',out/'COMPLETE')
     print(model,'peak/mean',stats['previous_ratio'],stats['oct_ratio'],'bytes',stats['bytes'])
 

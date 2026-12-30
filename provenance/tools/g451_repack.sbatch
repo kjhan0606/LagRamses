@@ -73,5 +73,9 @@ sha256sum job.sbatch revision.txt policy.txt *.py hilbert.f90 >inputs.sha256
 /home/kjhan/miniconda3/bin/python -sB g451_repack.py "$model" "$ranks" "${args[@]}" |tee checks.txt
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 sha256sum output_$num/{data_$num.h5,info_$num.txt,COMPLETE} >checkpoint.sha256
+if [[ -e original/POISSON_PHI_VALID ]];then
+    cmp original/POISSON_PHI_VALID output_$num/POISSON_PHI_VALID
+    sha256sum output_$num/POISSON_PHI_VALID >>checkpoint.sha256
+fi
 sha256sum job.sbatch revision.txt policy.txt inputs.sha256 parents.sha256 fields.json layout.json checks.txt checkpoint.sha256 >artifacts.sha256
 echo "G451_REPACK_VERIFIED_${model}_$ranks" >COMPLETE
