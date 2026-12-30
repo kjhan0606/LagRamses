@@ -1,0 +1,7 @@
+G451, short QUMOND hydrodynamic restart from step 480 at z=58.832. Two runs of four updates on the same 16 ranks, 20 GiB per CPU.
+Input /gpfs/kjhan/RAR_QUMOND/runs/g451_extend_q_1804769/output_00003/data_00003.h5 (10852315008 bytes linked). Binary from Grammar 1895905.
+Only RAR_QUMOND_SPARSE_FFT changes. Both runs use the same FFT, force sampling and GMRES timing.
+Each has noutput=1, aout=1.1 and tout=1e100 (unreachable), foutput=fbackup=1000000000.
+No scheduled redshifts, snapshots or backups. Zero new dump bytes. 4 GiB for working files, 36324350361600 bytes free.
+Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/g451_fft_pair_cLb2Y6HW/reference/effective.nml
+Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/g451_fft_pair_cLb2Y6HW/sparse/effective.nml

@@ -1,0 +1,1 @@
+Read-only G451 layout replay. No evolution, restart copies, dumps or backups. 10 MiB budget. 36275444776960 bytes free.
