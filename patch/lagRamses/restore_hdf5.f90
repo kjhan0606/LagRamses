@@ -327,7 +327,7 @@ subroutine restore_amr_hdf5()
   preserve_hilbert = qh_checkpoint_restored.or.(hdf5_attr_status == 0 .and. trim(preserve_env) == '1')
 #ifdef RAR_POPIII_Q_MPI
   if(qh_checkpoint_restored.and.ncpu_file/=ncpu)then
-     ! A synchronized pre-stellar zoom has only gas to repartition.
+     ! Validate the particle catalogue separately in restore_part_hdf5.
      ! Keep the same gravity/source schema, refinement cap and epoch.
      block
        integer :: permit,permit_all
@@ -2268,6 +2268,9 @@ subroutine restore_part_hdf5()
   integer :: stellar_state_read_status
   integer :: hdf5_attr_status_all
   integer :: nindsink_file
+#if defined(RAR_POPIII_Q_MPI) || defined(RAR_POPIII_L_MPI)
+  logical :: live_repartition
+#endif
   integer :: agn_schema, agn_saved_model, agn_saved_rt, pending_status, pending_status_all
   character(len=16) :: agn_saved_transport
   logical :: agn_schema_present
@@ -2337,11 +2340,34 @@ subroutine restore_part_hdf5()
      call hdf5_restart_abort
   end if
 
+#if defined(RAR_POPIII_Q_MPI) || defined(RAR_POPIII_L_MPI)
+  ! Only the G451 builds have validated source schemas for a rank change.
+  ! Require explicit consent on every rank to move a live catalogue.
+  live_repartition=.false.
 #ifdef RAR_POPIII_Q_MPI
   if(qh_checkpoint_restored.and.ncpu_file/=ncpu)then
-     if(.not.varcpu_restart_done.or.npart_total_file/=0_i8b.or.nstar_tot/=0.or. &
-          mstar_tot/=0.d0.or.mstar_lost/=0.d0)then
-        if(myid==1)write(*,*) 'ERROR: QUMOND rank change requires a pre-stellar checkpoint without particles'
+#else
+  if(ncpu_file/=ncpu)then
+#endif
+     block
+       integer :: permit,permit_all,status
+       character(len=16) :: flag
+       call get_environment_variable('RAR_HDF5_REPARTITION_STELLAR',flag,status=status)
+       permit=merge(1,0,status==0.and.trim(flag)=='1'.and.star.and.sink.and.metal.and.varcpu_restart_done)
+       call MPI_Allreduce(permit,permit_all,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
+       if(info/=0)call hdf5_restart_abort
+       live_repartition=permit_all==1
+     end block
+     if(.not.live_repartition.and.(nstar_tot/=0.or.mstar_tot/=0.d0.or.mstar_lost/=0.d0))then
+        if(myid==1)write(*,*) 'ERROR: stellar rank change requires RAR_HDF5_REPARTITION_STELLAR=1'
+        call hdf5_restart_abort
+     endif
+  endif
+#endif
+#ifdef RAR_POPIII_Q_MPI
+  if(qh_checkpoint_restored.and.ncpu_file/=ncpu)then
+     if(.not.varcpu_restart_done.or.(npart_total_file/=0_i8b.and..not.live_repartition))then
+        if(myid==1)write(*,*) 'ERROR: unsupported QUMOND particle repartition'
         call hdf5_restart_abort
      endif
   endif
@@ -2485,9 +2511,16 @@ subroutine restore_part_hdf5()
         call hdf5_restart_abort
      endif
   endif
+#ifdef RAR_POPIII_Q_MPI
+  if(qh_checkpoint_restored.and.ncpu_file/=ncpu.and.any(ibuf(1:npart_loc)/=int(PTYPE_STAR)))then
+     write(*,*) 'ERROR: QUMOND repartition supports only stellar particles'
+     call hdf5_restart_abort
+  endif
+#endif
 #ifdef RAR_POPIII_L_MPI
-  if(ncpu_file/=ncpu.and.any(ibuf(1:npart_loc)/=int(PTYPE_DM)))then
-     write(*,*) 'ERROR: LCDM repartition requires a pre-stellar CDM checkpoint'
+  if(ncpu_file/=ncpu.and.any(ibuf(1:npart_loc)/=int(PTYPE_DM).and. &
+       .not.(live_repartition.and.(ibuf(1:npart_loc)==int(PTYPE_STAR).or.ibuf(1:npart_loc)==int(PTYPE_SINK)))))then
+     write(*,*) 'ERROR: unsupported LCDM particle tag or missing stellar repartition opt-in'
      call hdf5_restart_abort
   endif
 #endif
@@ -2806,12 +2839,26 @@ subroutine restore_part_hdf5()
 
   call hdf5_close_file()
 
-#ifdef RAR_POPIII_L_MPI
+#if defined(RAR_POPIII_Q_MPI) || defined(RAR_POPIII_L_MPI)
+#ifdef RAR_POPIII_Q_MPI
+  if(qh_checkpoint_restored.and.ncpu_file/=ncpu)then
+#else
   if(ncpu_file/=ncpu)then
-     if(nstar_tot/=0.or.nsink/=0.or..not.rar_lmpi_source_ok.or..not.varcpu_restart_done)call hdf5_restart_abort
+#endif
+#ifdef RAR_POPIII_L_MPI
+     if(.not.rar_lmpi_source_ok.or..not.varcpu_restart_done)call hdf5_restart_abort
+     if(nsink/=0.and..not.live_repartition)call hdf5_restart_abort
+     ! Cloud IDs are negative one-based sink indices. Reject a lost sign
+     ! before the tree search can silently omit a black hole.
+     if(any(ptypep(1:npart)==PTYPE_SINK.and.(idp(1:npart)>=0.or.idp(1:npart)<-int(nsink,i8b))))then
+        write(*,*) 'ERROR: invalid sink cloud index at LCDM restart'
+        call hdf5_restart_abort
+     endif
+#endif
      ! The parallel reader slices the file by index. Route its dense slots
      ! to their new spatial owners before init_tree builds the free lists.
-     call redistribute_particles_by_position()
+     if(npart_total_file>0_i8b)call redistribute_particles_by_position()
+     if(live_repartition.and.myid==1)write(*,*) 'RAR_LIVE_REPARTITION_V1',ncpu_file,ncpu,npart_total_file,nstar_tot,nsink
   endif
 #endif
   if(myid==1) write(*,*) 'HDF5 particle restore done.'
