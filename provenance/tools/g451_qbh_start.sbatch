@@ -53,8 +53,7 @@ EOF
     for arm in continuous reference denial;do
         input=resume
         if [[ $arm == continuous ]];then input=continuous;fi
-        sed -e '/^ rar_composite_birth=.true.$/a\ rar_early_gas_refine=.true.' \
-            -e 's/^ ngridtot=15000$/ ngridtot=120000/' "$src/$input/effective.nml" >"$arm/effective.nml"
+        sed 's/^ ngridtot=15000$/ ngridtot=120000/' "$src/$input/effective.nml" >"$arm/effective.nml"
         if [[ $arm == denial ]];then
             sed -i 's/^ foutput=8$/ foutput=1000000000/' "$arm/effective.nml"
         fi
@@ -62,7 +61,7 @@ EOF
         for key in cosmo=.true. hydro=.true. pic=.true. poisson=.true. use_fftw=.true. \
             abort_on_mg_nonconvergence=.true. cooling=.true. metal=.true. agn=.true. sink=.true. \
             rt=.false. dust_mass_enabled=.false. levelmin=3 levelmax=10 ngridtot=120000 \
-            rar_early_gas_refine=.true. rar_birth_level=5 nstepmax=8 noutput=1 aout=1.1 \
+            rar_composite_birth=.true. rar_birth_level=5 nstepmax=8 noutput=1 aout=1.1 \
             tout=1.0d100 fbackup=1000000000;do
             grep -Fxq " $key" "$arm/effective.nml"
         done
@@ -130,7 +129,7 @@ for arm in continuous reference denial;do
     fi
     test "$rc" = 0
     bash ../cooling.sh . "$n"
-    for marker in 'Run completed' RAR_QUMOND_FFT_PRECOND_V1 RAR_EARLY_GAS_REFINE RAR_QUMOND_EVOLVE_END_V1;do
+    for marker in 'Run completed' RAR_QUMOND_FFT_PRECOND_V1 RAR_BIRTH_MASK RAR_QUMOND_EVOLVE_END_V1;do
         grep -Fq "$marker" rank_0.log
     done
     if grep -Eiq 'failed to converge|NaN/Inf detected|ERROR:|FATAL:|did not converge|godunov\+sync lev=|MPI_ABORT|NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' rank_*.log;then exit 1;fi
