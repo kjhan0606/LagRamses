@@ -1,5 +1,7 @@
 # G451 restart at redshift 29 with more MPI ranks
 
+The [subsequent launch checks](../g451_z24_1898521/) add the planned namelist digest to the command line. See the [current allocation](../g451_z24_1898579/) for the revised QUMOND memory request.
+
 Grammar job 1897915 tested the [input generator](../../tools/g451_rank_epoch.py) for the first interval after the reserved calculations. We chose redshift 24 as a provisional endpoint. The [tests](../../tools/test_g451_rank_epoch.py) used the real G451 executables and the two archived redshift 39 namelists. They generated small example headers and counters for later epochs. No MPI integration ran. The three namelists here illustrate the expected edits. The step numbers and file sizes in the examples do not predict the future outputs.
 
 | Branch | MPI ranks | GiB per rank | Restart | Scheduled output |

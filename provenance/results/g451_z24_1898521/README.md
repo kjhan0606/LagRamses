@@ -1,5 +1,7 @@
 # G451 after redshift 29
 
+The [updated memory allowance and queue record](../g451_z24_1898579/) supersede the original QUMOND allocation and pending job ID below.
+
 The [native ΛCDM](../g451_l4_check_1897595/) and [native QUMOND](../g451_q4_check_1897349/) tests used the original HDF5 files. Over four updates the cost per update after startup fell by factors of 2.83 and 3.71. Those tests cover the early gas and dark matter distribution. The [existing jobs](slurm.psv) through redshift 29 still use eight and sixteen ranks. Their pinned executables and dependencies have not changed.
 
 Grammar [1898474](../g451_rank_epoch_1898474/staging.json) tested the new readers and input rules with example headers. It exercised all three input paths and rejected eleven inconsistent records per path, including a past black hole, incorrect rank counts and altered feedback. Job 1898521 checked the [dependency graph and Slurm accounting](checks.json). The [example commands](tests.log) used simulated child IDs. The two example budgets use measured rates from earlier redshifts with the starting scale factor replaced by 1/30. They do not predict when the production jobs will finish.
