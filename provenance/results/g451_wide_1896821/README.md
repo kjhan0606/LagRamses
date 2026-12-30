@@ -1,0 +1,7 @@
+# QUMOND momentum at 16 and 64 ranks
+
+Grammar [1896819](../g451_wide_1896819/measurement.json) and [1896820](../g451_wide_1896820/measurement.json) used the same production executable and physics for step 621 at redshift 48.982. Each read the corresponding [checkpoint layout](../g451_momentum_1896680/README.md). Both measurement jobs succeeded. Only the 16-rank measurement passed the original comparison with the production log.
+
+Job 1896821 [compared the two runs](comparison.json). Immediately before stellar mass return, ordinary summation gave a maximum relative difference of 2.024 × 10⁻⁶ across the three momentum components, with absolute differences below 1.15 × 10⁻¹⁸ in code units. Independent sums of the same fluid variables at higher precision reduced the largest relative difference to 2.122 × 10⁻¹². The largest relative difference in the rms acceleration amplitude was 4.66 × 10⁻¹⁵. This amplitude does not establish pointwise force agreement. No stars were present.
+
+Cancellation in a nearly zero net momentum accounts for the large relative discrepancy in this update. The [diagnostic](../../tools/g451_wide.py) preserves the original tolerance and records the failed production comparison. It has no authority to change the production configuration. These results apply to the two layouts at this epoch. The [ΛCDM repeat visits](../g451_visit_diff_1897017/README.md) have a separate cause.

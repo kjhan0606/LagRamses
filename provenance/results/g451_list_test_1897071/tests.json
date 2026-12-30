@@ -1,0 +1,24 @@
+{
+  "original_slurm_job": 1896315,
+  "original_slurm_state": "FAILED",
+  "overlap": {
+    "model": "l",
+    "step": 572,
+    "saved_aexp": 0.01671340772891733,
+    "inventory_aexp": 0.01671340772891733,
+    "relative_gas_mass_change": 8.326672684688674e-14,
+    "relative_tagged_mass_change": 1.4055423491754482e-13
+  },
+  "rejected": [
+    "one CDM particle missing",
+    "live duplicate",
+    "invalid link",
+    "list changed during cooling",
+    "different gas mass",
+    "different gas momentum",
+    "different gas energy",
+    "different live CDM mass",
+    "missing live marker"
+  ],
+  "changed_production": false
+}

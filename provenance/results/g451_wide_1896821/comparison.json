@@ -1,0 +1,78 @@
+{
+  "native": {
+    "before_native_return": {
+      "failed_fields": [
+        2,
+        3,
+        4
+      ],
+      "momentum_absolute": [
+        8.106105304718783e-19,
+        1.1477296429237318e-18,
+        5.031375706690544e-19
+      ],
+      "momentum_relative": [
+        2.023924985257867e-06,
+        7.348536664361467e-07,
+        1.0647758045709485e-06
+      ],
+      "normalized": 1.325291642077278e-14
+    },
+    "after_native_return": {
+      "failed_fields": [
+        2,
+        3,
+        4
+      ],
+      "momentum_absolute": [
+        8.106105304718783e-19,
+        1.1477296429237318e-18,
+        5.031375706690544e-19
+      ],
+      "momentum_relative": [
+        2.023924985257867e-06,
+        7.348536664361467e-07,
+        1.0647758045709485e-06
+      ],
+      "normalized": 1.325291642077278e-14
+    },
+    "after_native_birth": {
+      "failed_fields": [
+        2,
+        3,
+        4
+      ],
+      "momentum_absolute": [
+        8.098693766935179e-19,
+        1.1485766760729345e-18,
+        5.056786695108173e-19
+      ],
+      "momentum_relative": [
+        2.022074470705485e-06,
+        7.353959951913144e-07,
+        1.0701534524763674e-06
+      ],
+      "normalized": 1.3262751286494184e-14
+    }
+  },
+  "wide": {
+    "failed_fields": [],
+    "momentum_absolute": [
+      8.498493195254587e-25,
+      1.4740213112852903e-24,
+      7.391311137558792e-26
+    ],
+    "momentum_relative": [
+      2.1218913502845097e-12,
+      9.43766803318512e-13,
+      1.5642038077332116e-13
+    ],
+    "normalized": 1.5122828101576124e-20
+  },
+  "max_force_rms_change": 4.6629367034256575e-15,
+  "overlap_with_production": [
+    true,
+    false
+  ],
+  "eligible_for_production": false
+}

@@ -1,0 +1,5 @@
+G451 LCDM diagnostic at step 572 from /gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896246/output_00003 on 32 ranks, 6144 MiB per CPU.
+Effective input /gpfs/kjhan/RAR_QUMOND/runs/g451_visit_32_OObzpVpu/effective.nml
+One update to 573. noutput=1 dummy aout=1.1 tout=1e100 foutput=fbackup=1000000000.
+Zero new dumps or backups. Two temporary particle tables of 3266754688 bytes each.
+Temporary bytes 6533509376 plus 2 GiB for code and logs. Available 35815866499072 bytes.

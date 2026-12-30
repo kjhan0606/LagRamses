@@ -1,0 +1,76 @@
+{
+  "model": "l",
+  "start": 572,
+  "ranks": [
+    8,
+    32
+  ],
+  "throughput_ratio": 2.8648484848484848,
+  "core_hour_ratio": 1.3962343981383543,
+  "cost": [
+    {
+      "a_begin": 0.0167284498797832,
+      "a_end": 0.0167736851566349,
+      "delta_ln_a": 0.00270044307874551,
+      "wall_s": 614.51,
+      "ln_a_per_hour": 0.015820076294094213,
+      "core_hours": 1.3655777777777778,
+      "four_step_core_hours": 1.9269333333333334,
+      "slowest_s": 205.16,
+      "fastest_s": 204.39
+    },
+    {
+      "a_begin": 0.0167284498797832,
+      "a_end": 0.0167736851566349,
+      "delta_ln_a": 0.00270044307874551,
+      "wall_s": 214.5,
+      "ln_a_per_hour": 0.04532212160132324,
+      "core_hours": 1.9066666666666667,
+      "four_step_core_hours": 2.8467555555555553,
+      "slowest_s": 71.73,
+      "fastest_s": 71.32
+    }
+  ],
+  "baseline": [
+    210.54,
+    204.39,
+    205.16,
+    204.96
+  ],
+  "trial": [
+    72.97,
+    71.45,
+    71.73,
+    71.32
+  ],
+  "speedup_excluding_first": 2.8648484848484848,
+  "inventory_violations": [],
+  "peak_momentum_error_over_energy_scale": 2.7382443472110303e-14,
+  "speedup_with_startup": 2.7075501155311312,
+  "relative_efficiency": 0.7162121212121212,
+  "max_relative_gas_error": 1.2878587085651816e-14,
+  "max_relative_energy_error": 9.026113190202523e-14,
+  "max_relative_tagged_error": 1.865174681370263e-13,
+  "particle_list_visits": {
+    "column": 29,
+    "live_repeats": 0,
+    "original": [
+      100886412.0,
+      100886451.0,
+      100886360.0,
+      100886386.0
+    ],
+    "trial": [
+      100892461.0,
+      100892500.0,
+      100892419.0,
+      100892456.0
+    ],
+    "delta": [
+      6049.0,
+      6049.0,
+      6059.0,
+      6070.0
+    ]
+  }
+}
