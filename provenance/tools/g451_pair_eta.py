@@ -47,7 +47,7 @@ def estimate(run, info, summary):
             increments.append((t1-t0,w1-w0))
         rate = sum(dw for _,dw in increments)/sum(dt for dt,_ in increments)
         hours = {}
-        for z in (49,39,29,9,0):
+        for z in (49,39,29,24,19,9,0):
             end = 1/(1+z)
             if end > a:
                 remaining, _ = quad(lambda x: 1/math.sqrt(x**3*(omega_m+omega_k*x+omega_l*x**3)), a,end)

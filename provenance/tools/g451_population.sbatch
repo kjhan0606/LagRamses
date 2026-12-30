@@ -23,7 +23,7 @@ mkdir "$out";cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
-for name in g451_population g451_live_header peak_qpp_p3_epoch;do show "$name.py" >"$name.py";done
+for name in g451_population g451_live_header peak_qpp_p3_epoch ramses_snapshot_units;do show "$name.py" >"$name.py";done
 l=$base/runs/peak_l_p3r_AddKbgNh
 q=$base/runs/peak_qmpi_1791735
 cat >parents.sha256 <<EOF
@@ -37,6 +37,7 @@ sha256sum --strict --status -c parents.sha256
 for src in "$l" "$q";do
     (cd "$src";test -s COMPLETE;sha256sum --strict --status -c artifacts.sha256 logs.sha256)
     sha256sum "$src"/continuous/output_0000[12]/header_*.txt "$src"/resume/output_00002/header_*.txt >>parents.sha256
+    sha256sum "$src"/{continuous,resume}/output_00002/info_00002.txt >>parents.sha256
 done
 (cd "$q";sha256sum --strict --status -c initial.sha256)
 sha256sum revision.txt job.sbatch *.py parents.sha256 >inputs.sha256
@@ -44,8 +45,8 @@ unset PYTHONOPTIMIZE PYTHONHOME PYTHONPATH LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -sB - "$l" "$q" <<'PY'
 from pathlib import Path
-import sys, json
-from g451_population import snapshot, transition
+import sys, json, math
+from g451_population import snapshot, transition, stellar_budget
 assert not sys.flags.optimize
 def file(folder, number):
     return folder/f'output_{number:05d}'/f'data_{number:05d}.h5'
@@ -69,9 +70,12 @@ for case, folder, dm, n, original, added, sinks in (
         assert row['preserved_stars'] == original and row['new_stars'] == added
         assert row['after']['species']['sinks'] == sinks
         assert row['old_stellar_mass_returned'] > 0
+        row['budget'] = stellar_budget(last,row)
         print(case,arm,row['preserved_stars'],row['new_stars'],flush=True)
         report[case+'_'+arm] = row
 assert report['q_continuous']['after']['species'] == report['q_resume']['after']['species']
+for key in ('birth_mass_msun','stellar_mass_loss_msun','final_stellar_mass_msun'):
+    assert math.isclose(report['q_continuous']['budget'][key],report['q_resume']['budget'][key],rel_tol=1.e-8)
 Path('population.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
 PY
 sha256sum --strict --status -c parents.sha256 inputs.sha256

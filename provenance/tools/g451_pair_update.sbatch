@@ -15,7 +15,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?source revision}
-stage=${2:?extend for replay, step621, step621_q, z39, z29 or z24}
+stage=${2:?extend for replay, step621, step621_q, z39, z29, z24 or z19}
 mid=
 models=(l q)
 paths=()
@@ -37,12 +37,19 @@ case "$stage" in
         marker=Z29; l=$5; q=$6; num=00006; mid=${7:-}
         [[ $l =~ ^[0-9]+$ && $q =~ ^[0-9]+$ && $l != "$q" ]] || exit 2
         if [[ $# == 7 ]]; then [[ $mid =~ ^[0-9]+$ && $mid != "$q" && $mid != "$l" ]] || exit 2; fi ;;
-    z24)
-        # z24 Z29_PAIR_JOB Z29_PAIR_REV L24 Q24 L29 Q29 Q29_OUTPUT_NUMBER
-        [[ $# == 9 && ( $9 == 00006 || $9 == 00007 ) ]] || exit 2
+    z24|z19)
+        # stage PRIOR_PAIR PRIOR_REV L Q PRIOR_L PRIOR_Q PRIOR_Q_OUTPUT_NUMBER
+        [[ $# == 9 ]] || exit 2
+        if [[ $stage == z24 ]];then
+            [[ $9 == 00006 || $9 == 00007 ]] || exit 2
+            marker=Z24; num=00007
+        else
+            [[ $9 == 00007 || $9 == 00008 ]] || exit 2
+            marker=Z19; num=00008
+        fi
         for id in "$3" "$5" "$6" "$7" "$8";do [[ $id =~ ^[1-9][0-9]*$ ]] || exit 2;done
         [[ $(printf '%s\n' "$3" "$5" "$6" "$7" "$8"|sort -u|wc -l) == 5 ]] || exit 2
-        marker=Z24; l=$5; q=$6; num=00007; l29=$7; q29=$8; pqnum=$9 ;;
+        l=$5; q=$6; prev_l=$7; prev_q=$8; pqnum=$9 ;;
     *) exit 2 ;;
 esac
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -52,6 +59,7 @@ mkdir "$out"; cd "$out"
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 for f in g451_pair_update g451_region_history g451_centre_rings g451_gas_report \
+    g451_population g451_live_header peak_qpp_p3_epoch \
     g451_expansion g451_sf_coverage g451_box_expansion \
     g451_birth_conditions g451_rank_epoch g451_writer g451_remap_restart g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast \
@@ -90,9 +98,10 @@ stage_live_pair(){
     [[ $pin =~ ^[0-9a-f]{40}$ ]]
     local previous=step621 number=00004 pl=1804836 pq=1804835
     if [[ $stage == z29 ]]; then previous=z39; number=00005; pl=1804895; pq=1804893; fi
-    if [[ $stage == z24 ]]; then previous=z29; number=00006; pl=$l29; pq=$q29; fi
+    if [[ $stage == z24 ]]; then previous=z29; number=00006; pl=$prev_l; pq=$prev_q; fi
+    if [[ $stage == z19 ]]; then previous=z24; number=00007; pl=$prev_l; pq=$prev_q; fi
     local qnumber=$number
-    if [[ $stage == z24 ]];then qnumber=$pqnum;fi
+    if [[ $stage == z24 || $stage == z19 ]];then qnumber=$pqnum;fi
     grep -Fxq "G451_PAIR_VERIFIED $previous" "$src/COMPLETE"
     (cd "$src"
      for file in job.sbatch revision.txt snapshots.txt sources.sha256 sample.csv.gz; do
@@ -130,10 +139,10 @@ stage_live_pair(){
     cp "$src/sample.csv.gz" preceding.csv.gz
     sha256sum "$src"/{COMPLETE,artifacts.sha256,revision.txt,snapshots.txt,sources.sha256} >>sources.sha256
 }
-if [[ $stage == z39 || $stage == z29 || $stage == z24 ]]; then
+if [[ $stage == z39 || $stage == z29 || $stage == z24 || $stage == z19 ]]; then
     [[ $3 =~ ^[0-9]+$ ]]
     prev=g451_pair_update_$3
-    if [[ $# == 4 || $stage == z29 || $stage == z24 ]]; then
+    if [[ $# == 4 || $stage != z39 ]]; then
         stage_live_pair "$prev" "$4"
     else
         [[ $# == 3 ]]
@@ -164,9 +173,15 @@ for m in "${models[@]}"; do
     dir=$base/runs/g451_${stage}_${m}_${!m}
     grep -Fxq "G451_${marker}_VERIFIED $m" "$dir/COMPLETE"
     if [[ $m == q && -n $mid ]]; then num=00007; fi
-    if [[ $stage == z24 && $m == q && $pqnum == 00007 ]]; then num=00008; fi
+    if [[ ( $stage == z24 || $stage == z19 ) && $m == q ]];then
+        num=$(printf '%05d' "$((10#$pqnum+1))")
+    fi
     path=$dir/output_$num/data_$num.h5
     test -f "$path" && test ! -L "$path" || exit 1
+    if [[ $stage == z19 || -e $dir/population.json ]];then
+        (cd "$dir";grep -Fxq "$(sha256sum population.json)" artifacts.sha256)
+        sha256sum "$dir/population.json" >>sources.sha256
+    fi
     (cd "$dir"
      sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
      grep -E '  (effective\.nml|ramses_final3d)$' inputs.sha256 | sha256sum --strict --status -c -

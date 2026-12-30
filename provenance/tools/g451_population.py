@@ -151,6 +151,32 @@ def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous
                 new_sink_ids=sorted(set(after['sink_ids'])-set(before['sink_ids'])))
 
 
+def stellar_budget(path, audit):
+    """Measure stellar birth and return separately for this box and interval."""
+    from ramses_snapshot_units import physical_units
+    with h5py.File(path) as f:
+        h = f['header'].attrs
+        epoch, width, h0, omega = (h[key].item() for key in ('aexp','boxlen_ini','h0','omega_m'))
+    require(epoch == audit['after']['aexp'], 'stellar budget epoch')
+    require(path.with_name('info_'+path.stem[-5:]+'.txt').is_file(), 'no recorded physical units')
+    unit = physical_units(path, epoch, width, h0, omega).mass_msun
+    old, new = (audit[side]['inventory'] for side in ('before','after'))
+    require(old['active_stars'] == audit['preserved_stars'] and
+            new['active_stars'] == old['active_stars']+audit['new_stars'], 'stellar count budget')
+    formed = audit['new_initial_mass']
+    lost = audit['old_stellar_mass_returned'] + audit['new_stellar_mass_returned']
+    before, after = old['active_stellar_mass_code'], new['active_stellar_mass_code']
+    np.testing.assert_allclose([after, new['active_initial_stellar_mass_code']],
+                               [before+formed-lost, old['active_initial_stellar_mass_code']+formed],
+                               rtol=1.e-10, atol=1.e-14*max(formed, before))
+    return dict(scope='whole simulation volume', existing_stars=audit['preserved_stars'],
+                new_stars=audit['new_stars'], initial_stellar_mass_msun=before*unit,
+                birth_mass_msun=formed*unit, stellar_mass_loss_msun=lost*unit,
+                final_stellar_mass_msun=after*unit,
+                final_black_hole_mass_msun=math.fsum(audit['after']['sink_mass'])*unit,
+                code_mass_msun=unit)
+
+
 if __name__ == '__main__':
     assert not sys.flags.optimize
     model, parent, child, ranks, meta = sys.argv[1:]
