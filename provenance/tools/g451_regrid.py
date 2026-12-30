@@ -28,7 +28,7 @@ def read_arm(name):
     assert fields[0,2] == 48_499_508 and fields[-1,0] == steps[-1,0]
     assert np.max(np.abs(fields[:,5:7])) <= 1.e-9
     assert np.max(np.abs(fields[:,7])) <= 1.e-12
-    if name == "reference":
+    if name in ("reference", "sparse"):
         assert not (len(guesses) or len(saved) or len(reused))
     else:
         np.testing.assert_allclose(guesses, mesh[:,:2], rtol=0, atol=1.e-11)

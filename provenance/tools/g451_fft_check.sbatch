@@ -71,7 +71,8 @@ cmp compiler.txt "$d/compiler.txt"
 sha256sum job.sbatch revision.txt compiler.txt policy.txt amr_index.h *.f90 *.py native/* "$d"/{artifacts,objects}.sha256 >inputs.sha256
 # Only the composite solver is recompiled in the G451 binary. The private type
 # belongs to one linear solve and cannot change the calling code's data layout.
-py - "$d" >commands.txt <<'PY'
+# The linker needs the Intel runtime search path for HDF5's dependencies.
+/home/kjhan/miniconda3/bin/python -IsB - "$d" >commands.txt <<'PY'
 from pathlib import Path
 import sys,shlex,subprocess
 d=Path(sys.argv[1])
@@ -92,6 +93,8 @@ for log,target in (("make.log","ramses_final3d"),("epoch0.log","test_qumond_fixe
     run([str(b/v) if v.endswith(".o") and v!=obj else v for v in args])
 PY
 grep -aFq RAR_QUMOND_SPARSE_FFT_V1 ramses_final3d
+ldd ramses_final3d >libraries.txt
+if grep -Fq 'not found' libraries.txt; then exit 1; fi
 for k in 0 1; do
     RAR_QUMOND_FFT_PRECOND=$k ./test_qumond_fixed_epoch >epoch$k.log 2>&1
     grep -q 'PASS fixed-epoch QUMOND interface regression' epoch$k.log
@@ -121,6 +124,6 @@ done
 py g451_fft_test.py compare
 sha256sum --strict --status -c inputs.sha256 geometry.sha256
 sha256sum {dense,sparse}/*.out >raw.sha256
-sha256sum compiler.txt job.sbatch revision.txt policy.txt commands.txt inputs.sha256 geometry.txt geometry.sha256 raw.sha256 \
+sha256sum compiler.txt job.sbatch revision.txt policy.txt commands.txt libraries.txt inputs.sha256 geometry.txt geometry.sha256 raw.sha256 \
     epoch*.log mpi/freeze test_qumond_fixed_epoch ramses_final3d fields.json {dense,sparse}/*.{log,metrics} >artifacts.sha256
 echo G451_FFT_CHECK_VERIFIED >COMPLETE
