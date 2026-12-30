@@ -325,6 +325,28 @@ subroutine restore_amr_hdf5()
   !=====================================================
   call get_environment_variable('RAR_HDF5_PRESERVE_HILBERT', preserve_env, status=hdf5_attr_status)
   preserve_hilbert = qh_checkpoint_restored.or.(hdf5_attr_status == 0 .and. trim(preserve_env) == '1')
+#ifdef RAR_POPIII_Q_MPI
+  if(qh_checkpoint_restored.and.ncpu_file/=ncpu)then
+     ! A synchronized pre-stellar zoom has only gas to repartition.
+     ! Keep the same gravity/source schema, refinement cap and epoch.
+     block
+       integer :: permit,permit_all
+       permit=merge(1,0,hdf5_attr_status==0.and.trim(preserve_env)=='0'.and. &
+            ncpu>1.and.ncpu_file>1.and.qh_schema==2.and.qh_checkpoint_sources==127.and. &
+            trim(ordering)=='hilbert'.and.trim(ordering_file)=='hilbert'.and. &
+            ndim==3.and.ncoarse==1.and.nboundary==0.and.nlevelmax_header==nlevelmax.and. &
+            hydro.and.poisson.and.use_mond.and.pic.and.star.and.sink.and.rar_composite_birth.and. &
+            .not.bimond_twin_matter.and..not.use_adm.and..not.sidm.and.nremap==0)
+       call MPI_Allreduce(permit,permit_all,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
+       if(info/=0.or.permit_all/=1)then
+          if(myid==1)write(*,*) 'ERROR: unsupported QUMOND rank change or missing RAR_HDF5_PRESERVE_HILBERT=0'
+          call hdf5_restart_abort
+       endif
+     end block
+     preserve_hilbert=.false.
+     if(myid==1)write(*,*) 'RAR_QUMOND_REPARTITION_V1',ncpu_file,ncpu
+  endif
+#endif
 #ifdef RAR_POPIII_L_MPI
   preserve_hilbert=.true.
   if(ncpu_file/=ncpu)then
@@ -2315,6 +2337,15 @@ subroutine restore_part_hdf5()
      call hdf5_restart_abort
   end if
 
+#ifdef RAR_POPIII_Q_MPI
+  if(qh_checkpoint_restored.and.ncpu_file/=ncpu)then
+     if(.not.varcpu_restart_done.or.npart_total_file/=0_i8b.or.nstar_tot/=0.or. &
+          mstar_tot/=0.d0.or.mstar_lost/=0.d0)then
+        if(myid==1)write(*,*) 'ERROR: QUMOND rank change requires a pre-stellar checkpoint without particles'
+        call hdf5_restart_abort
+     endif
+  endif
+#endif
   ! Read npart_per_cpu
   allocate(npart_per_cpu(ncpu_file))
   call hdf5_read_dataset_all_int_checked(grp_id, 'npart_per_cpu', npart_per_cpu, &
@@ -2616,6 +2647,12 @@ subroutine restore_part_hdf5()
         call hdf5_restart_abort
      end if
 
+#ifdef RAR_POPIII_Q_MPI
+     if(qh_checkpoint_restored.and.ncpu_file/=ncpu.and.(nsink/=0.or.nindsink_file/=0))then
+        if(myid==1)write(*,*) 'ERROR: QUMOND rank change with sink history is unsupported'
+        call hdf5_restart_abort
+     endif
+#endif
      ! Old legacy files have no accepted-event ledger. Only a legacy run
      ! without live RT can read those; never manufacture a reference ledger.
      agn_checkpoint_restored=.false.
