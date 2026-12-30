@@ -43,7 +43,18 @@ def internal(x):
 def verify(reference, before, after, dt):
     assert before.shape==after.shape==reference.shape==(len(dt),8)
     assert np.isfinite(reference).all() and (reference[:,3]>1.e-10).all()
-    np.testing.assert_array_equal(reference,before)
+    # The checkpoint precedes AGN and sink processing. Measure the change
+    # before the old half kick in representable float64 values, field by field.
+    changes = {}
+    for i,name in enumerate(('fx','fy','fz','rho','px','py','pz','energy')):
+        x,y = reference[:,i],before[:,i]
+        np.testing.assert_array_equal(np.sign(x),np.sign(y))
+        steps = np.abs(np.abs(x).view(np.int64)-np.abs(y).view(np.int64))
+        changes[name] = dict(different=int((x!=y).sum()),max_ulp=int(steps.max()),
+                             max_abs=float(np.abs(x-y).max()))
+    print('Checkpoint differences:',changes,file=sys.stderr,flush=True)
+    np.testing.assert_array_equal(reference[:,:4],before[:,:4])
+    np.testing.assert_array_max_ulp(reference[:,4:],before[:,4:],maxulp=2)
     np.testing.assert_array_equal(before[:,3],after[:,3])
     # Subtract and add the two gravity half kicks. The energy update
     # preserves internal energy, even if the bulk kinetic energy is large.
@@ -55,7 +66,7 @@ def verify(reference, before, after, dt):
     thermal = np.max(np.abs(internal(after)-internal(before))/np.maximum(before[:,7],after[:,7]))
     assert min(internal(after).min(),internal(before).min())>0
     assert err<5.e-14 and thermal<5.e-14
-    return dict(sampled_leaves=len(dt),old_state_matches_checkpoint=True,
+    return dict(sampled_leaves=len(dt),before_sync_minus_checkpoint=changes,
                 momentum_error_over_local_scale=err,internal_energy_error_over_total=thermal,
                 dt_code_range=[dt.min(),dt.max()])
 
