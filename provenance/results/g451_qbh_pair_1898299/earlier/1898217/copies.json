@@ -1,0 +1,16 @@
+{
+  "sign": {
+    "index": 0,
+    "previous": -1,
+    "replacement": 4294967295
+  },
+  "history": {
+    "previous": 2,
+    "replacement": 3
+  },
+  "mass": {
+    "index": 0,
+    "previous": 1.8951074584938073e-12,
+    "replacement": 3.790214916987615e-12
+  }
+}

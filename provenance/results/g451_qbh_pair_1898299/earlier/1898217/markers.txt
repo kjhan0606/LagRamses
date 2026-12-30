@@ -1,0 +1,31 @@
+reference/rank_0.log: HDF5: streaming restore with saved Hilbert ownership
+reference/rank_0.log: STELLAR_SOURCE_RESTART_IDENTITY_PASS
+reference/rank_0.log: AGN checkpoint ledger restored: sinks=2
+reference/rank_0.log: Run completed
+doubled/rank_0.log: RAR_QUMOND_REPARTITION_V1           4           8
+doubled/rank_0.log: STELLAR_SOURCE_RESTART_IDENTITY_PASS
+doubled/rank_0.log: AGN checkpoint ledger restored: sinks=2
+doubled/rank_0.log: RAR_QUMOND_SINK_REPARTITION_V1           4           8           2
+doubled/rank_0.log: RAR_LIVE_REPARTITION_V1           4           8                  4251
+doubled/rank_0.log: Run completed
+noflag/rank_0.log: RAR_QUMOND_REPARTITION_V1           4           8
+noflag/rank_0.log: STELLAR_SOURCE_RESTART_IDENTITY_PASS
+noflag/rank_0.log: ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in
+noflag/rank_1.log: ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in
+noflag/rank_2.log: ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in
+noflag/rank_3.log: ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in
+noflag/rank_4.log: ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in
+noflag/rank_5.log: ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in
+noflag/rank_6.log: ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in
+noflag/rank_7.log: ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in
+sign/rank_0.log: RAR_QUMOND_REPARTITION_V1           4           8
+sign/rank_0.log: STELLAR_SOURCE_RESTART_IDENTITY_PASS
+sign/rank_0.log: AGN checkpoint ledger restored: sinks=2
+sign/rank_0.log: ERROR: invalid sink cloud index at MPI repartition
+history/rank_0.log: RAR_QUMOND_REPARTITION_V1           4           8
+history/rank_0.log: STELLAR_SOURCE_RESTART_IDENTITY_PASS
+history/rank_0.log: ERROR: unsupported QUMOND sink history at repartition
+mass/rank_0.log: RAR_QUMOND_REPARTITION_V1           4           8
+mass/rank_0.log: STELLAR_SOURCE_RESTART_IDENTITY_PASS
+mass/rank_0.log: AGN checkpoint ledger restored: sinks=2
+mass/rank_0.log: ERROR: QUMOND cloud mass mismatch at repartition

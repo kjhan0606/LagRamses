@@ -1,0 +1,1 @@
+Diagnostic build only. 2 GiB allowance. No evolution or dumps.

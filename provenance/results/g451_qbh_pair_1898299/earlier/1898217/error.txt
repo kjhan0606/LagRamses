@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_iOUFUNmM/g451_qbh_pair.py", line 191, in <module>
+    print(json.dumps({'negatives': negatives, 'compare': compare}[sys.argv[1]](),
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_iOUFUNmM/g451_qbh_pair.py", line 165, in compare
+    history, born = ledger(Path(name), n)
+                    ~~~~~~^^^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_iOUFUNmM/g451_qbh_pair.py", line 74, in ledger
+    pre = inventory('before_native_seed')
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_iOUFUNmM/g451_qbh_pair.py", line 69, in inventory
+    EQUAL(r[:, [23, 24, 31, 32]], 0)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kjhan/miniconda3/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 1061, in assert_array_equal
+    assert_array_compare(operator.__eq__, actual, desired, err_msg=err_msg,
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         verbose=verbose, header='Arrays are not equal',
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         strict=strict)
+                         ^^^^^^^^^^^^^^
+  File "/home/kjhan/miniconda3/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 926, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError:
+Arrays are not equal
+
+Mismatched elements: 4 / 16 (25%)
+Max absolute difference among violations: 1623.
+Max relative difference among violations: inf
+ ACTUAL: array([[1599.,    0.,    0.,    0.],
+       [1607.,    0.,    0.,    0.],
+       [1615.,    0.,    0.,    0.],
+       [1623.,    0.,    0.,    0.]])
+ DESIRED: array(0)

@@ -1,0 +1,7 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_fgLgU2Wj/reference/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_fgLgU2Wj/doubled/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_fgLgU2Wj/noflag/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_fgLgU2Wj/sign/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_fgLgU2Wj/history/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_pair_fgLgU2Wj/mass/effective.nml
+Two QUMOND controls from step 4 to 8 on 4 and 8 ranks, four expected refusals. noutput=1 aout=1.1 (dummy) tout=1e100 fbackup=1000000000. foutput=8 for both accepted runs and 1000000000 for the rest. Two outputs (~52 MiB each) and three isolated input copies. No backups. Free bytes=34775175790592.
