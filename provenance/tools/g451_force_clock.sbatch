@@ -26,7 +26,8 @@ test "$free" -gt 4294967296
 unset PYTHONOPTIMIZE PYTHONPATH PYTHONHOME LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 if [[ $2 == stage ]];then
-    [[ $SLURM_NTASKS == 1 && $# == 2 ]]
+    ranks=${3:-8}
+    [[ $SLURM_NTASKS == 1 && ( $ranks == 8 || $ranks == 32 ) ]]
     out=$base/runs/g451_force_clock_$SLURM_JOB_ID
     mkdir "$out";cd "$out"
     trap 'echo "$LINENO" >STAGE_FAILED' ERR
@@ -61,30 +62,54 @@ EOF
                 ngc2403_radial_contrast lcdm_g205_spatial_refinement_z49;do show "$tool.py" >"$tool.py";done
     /home/kjhan/miniconda3/bin/python -sB g451_force_points.py "$src/output_00003/data_00003.h5"
     sed -e 's/nstepmax=1084$/nstepmax=573/' -e 's/aout=0.020007157295233967$/aout=1.1/' "$old/effective.nml" >effective.nml
+    grid=5000000; part=32000000
+    if [[ $ranks == 32 ]];then
+        grid=0; part=0
+        checked=$base/runs/g451_force_clock_1900095
+        (cd "$checked";grep -Fxq G451_FORCE_CLOCK_MEASURED COMPLETE
+         grep -Fxq 1900109 claimed/jobid
+         sha256sum --strict --status -c inputs.sha256 artifacts.sha256 parents.sha256 logs.sha256 samples.sha256)
+        for name in geometry.json clock_cells.txt checkpoint_sample.npy ramses_final3d zoom_hydro_runtime.sh;do
+            cmp "$name" "$checked/$name"
+        done
+        sha256sum "$checked"/{artifacts.sha256,inputs.sha256} >>parents.sha256
+        sed -e 's/ngridmax=5000000$/ngridmax=0/' -e 's/npartmax=32000000$/npartmax=0/' \
+            "$checked/effective.nml" >effective.nml
+        cmp effective.nml <(sed -e 's/nstepmax=576$/nstepmax=573/' -e 's/foutput=576$/foutput=1000000000/' \
+            "$base/runs/g451_l4_32_hpkSmkAy/effective.nml")
+    fi
+    echo "$ranks" >layout.txt
     for key in nstepmax=573 nrestart=3 noutput=1 aout=1.1 tout=1.0d100 foutput=1000000000 fbackup=1000000000 \
         use_fftw=.true. levelmin=8 levelmax=20 ngridtot=40000000 nparttot=256000000 nsubcycle=13*1 \
-        ngridmax=5000000 npartmax=32000000 hydro=.true. pic=.true. use_mond=.false. cosmo=.true. \
+        ngridmax=$grid npartmax=$part hydro=.true. pic=.true. use_mond=.false. cosmo=.true. \
         poisson=.true. metal=.true. cooling=.true. sink=.true. sink_AGN=.true. smbh=.true. \
         agn=.true. eps_star=0.01 haardt_madau=.true. rt=.false. dust_mass_enabled=.false. \
         maxiter_fine=100 abort_on_mg_nonconvergence=.true.; do
         test "$(sed 's/^[[:space:]]*//' effective.nml|grep -Fxc "$key")" = 1
     done
     cat >policy.txt <<EOF
-G451 LCDM, same 8 ranks, step 572 to 573. One diagnostic update from $src/output_00003.
+G451 LCDM, 8 to $ranks ranks, step 572 to 573. One diagnostic update from $src/output_00003.
 Effective file $out/effective.nml
 noutput=1 dummy aout=1.1 tout=1e100 foutput=fbackup=1000000000.
 No dumps or backups, zero new snapshot bytes. A full dump here was 17016522480 bytes.
 Allow 1 GiB total for the copied binary, logs and query tables. Free $free bytes.
 EOF
     cat policy.txt
-    sha256sum job.sbatch revision.txt parents.sha256 effective.nml policy.txt ramses_final3d zoom_hydro_runtime.sh \
+    sha256sum job.sbatch revision.txt layout.txt parents.sha256 effective.nml policy.txt ramses_final3d zoom_hydro_runtime.sh \
         *.py geometry.json measurements.json clock_cells.txt checkpoint_sample.npy ssp/* >inputs.sha256
     echo G451_FORCE_CLOCK_STAGED >STAGED
     exit 0
 fi
-[[ $2 == replay && $3 =~ ^[1-9][0-9]+$ && $SLURM_NTASKS == 8 && $SLURM_MEM_PER_CPU == 16384 ]]
+[[ $2 == replay && $3 =~ ^[1-9][0-9]+$ ]]
 out=$base/runs/g451_force_clock_$3
 cd "$out"
+ranks=$(cat layout.txt)
+case $ranks in
+    8) memory=16384; preserve=1 ;;
+    32) memory=8192; preserve=0 ;;
+    *) exit 2 ;;
+esac
+[[ $SLURM_NTASKS == "$ranks" && $SLURM_MEM_PER_CPU == "$memory" ]]
 grep -Fxq G451_FORCE_CLOCK_STAGED STAGED
 cmp "$0" job.sbatch
 grep -Fxq "$rev" revision.txt
@@ -95,16 +120,23 @@ sha256sum --strict --status -c inputs.sha256 parents.sha256
 test output_00003 -ef "$src/output_00003"
 (cd "$src";sha256sum --strict --status -c checkpoint.sha256)
 source zoom_hydro_runtime.sh
-export RAR_HDF5_PRESERVE_HILBERT=1
+export RAR_HDF5_PRESERVE_HILBERT=$preserve
 env |grep -E '^(RAR_|PHASE0_|I_MPI_|OMP_|MKL_)'|LC_ALL=C sort >runtime.txt
 cat policy.txt
 srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 \
     --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null >launcher.log 2>&1
 shopt -s nullglob
 dumps=(output_*);backups=(backup_*);logs=(rank_*.log);samples=(clock_[0-9]*.txt)
-[[ ${dumps[*]} == output_00003 && ${#backups[@]} == 0 && ${#logs[@]} == 8 && ${#samples[@]} == 8 ]]
+[[ ${dumps[*]} == output_00003 && ${#backups[@]} == 0 && ${#logs[@]} == "$ranks" && ${#samples[@]} == "$ranks" ]]
+if [[ $ranks == 32 ]];then
+    grep -Eq 'RAR_LCDM_REPARTITION_V1 +8 +32 *$' rank_0.log
+    grep -Fq 'Particle redistribution done.' rank_0.log
+    grep -Fq 'Variable-ncpu restart block done, entering time step' rank_0.log
+else
+    grep -Fq 'HDF5: streaming restore with saved Hilbert ownership' rank_0.log
+fi
 for marker in 'Run completed' 'FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' \
-    'STELLAR_SOURCE_RESTART_IDENTITY_PASS' 'HDF5: streaming restore with saved Hilbert ownership';do
+    'STELLAR_SOURCE_RESTART_IDENTITY_PASS';do
     grep -Fq "$marker" rank_0.log
 done
 test "$(grep -c 'Time elapsed since last coarse step:' rank_0.log)" = 1
@@ -112,6 +144,6 @@ if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected
 sha256sum clock_[0-9]*.txt >samples.sha256
 sha256sum rank_*.log launcher.log >logs.sha256
 sha256sum --strict --status -c parents.sha256 inputs.sha256
-sha256sum job.sbatch revision.txt parents.sha256 inputs.sha256 effective.nml policy.txt claimed/jobid \
+sha256sum job.sbatch revision.txt layout.txt parents.sha256 inputs.sha256 effective.nml policy.txt claimed/jobid \
     runtime.txt clock_cells.txt geometry.json samples.sha256 logs.sha256 >artifacts.sha256
 echo G451_FORCE_CLOCK_MEASURED >COMPLETE
