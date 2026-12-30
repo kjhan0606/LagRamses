@@ -26,6 +26,8 @@ def controls():
     app.check_queue('90', 'early', listing)
     refuse(app.check_queue, '90', 'early', listing.replace('afternotok:90', 'afterok:90', 1))
     refuse(app.check_queue, '90', 'early', listing+'\n91|rar-g451-z29-q|PENDING|(null)|script')
+    refuse(app.check_queue, '90', 'early', listing+'\n91|rar-g451-z19-q|PENDING|(null)|script')
+    refuse(app.check_queue, '90', 'early', listing+'\n91|other|RUNNING|(null)|g451_resume.sbatch abc --same-z29')
     refuse(app.check_queue, '90', 'early', listing.replace('PENDING','RUNNING',1))
     app.check_queue('94', 'follow', '94|rar-g451-z29-follow|RUNNING|(null)|script')
     refuse(app.check_queue, '94', 'follow', '94|rar-g451-z29-follow|RUNNING|(null)|script\n'+standby)

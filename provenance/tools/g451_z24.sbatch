@@ -52,8 +52,8 @@ stage g451_l4_32_1897532 summary.json l_baseline.json
 stage g451_q4_64_1897270 summary.json q_baseline.json
 stage g451_l4_check_1897595 cells.json l_cells.json
 stage g451_q4_check_1897349 cells.json q_cells.json
-stage g451_rank_epoch_1899274 staging.json staging.json
-checked=$base/analysis/g451_rank_epoch_1899274
+stage g451_rank_epoch_1899900 staging.json staging.json
+checked=$base/analysis/g451_rank_epoch_1899900
 (cd "$checked";grep -Fxq G451_RANK_STAGING_VERIFIED COMPLETE
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256)
 cmp staging.json "$checked/staging.json"
@@ -63,8 +63,12 @@ done
 sha256sum "$checked"/{COMPLETE,artifacts.sha256,inputs.sha256,parents.sha256} >parents.sha256
 extra=()
 if $ranked; then
-    for f in g451_ranked.py test_g451_ranked.py test_g451_rank_epoch.py g451_birth_conditions.py ramses_snapshot_units.py;do
+    for f in g451_ranked.py test_g451_ranked.py test_g451_rank_epoch.py g451_birth_conditions.py \
+             ramses_snapshot_units.py g451_same.py g451_population.py g451_live_header.py peak_qpp_p3_epoch.py;do
         show "provenance/tools/$f" >"tools/$f"
+    done
+    for f in g451_same.py g451_population.py g451_live_header.py peak_qpp_p3_epoch.py g451_budget.py;do
+        cmp "tools/$f" "$checked/$f"
     done
     mkdir -p results/g451_z39_1804886
     for m in l q;do

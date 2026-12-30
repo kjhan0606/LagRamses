@@ -141,8 +141,8 @@ def check_queue(owner, mode, listing):
     for job,(name, state, dep, cmd) in rows.items():
         if job == owner or (mode == 'early' and job in FALLBACK):
             continue
-        require(not re.search(r'rar-g451-(?:z(?:24|29|34)-|rank-early|next\b|window\b)',name)
-                and not re.search(r'g451_resume.sbatch .*--(?:ranked-z|from-z(?:29|39)|to-z34)',cmd),
+        require(not re.search(r'rar-g451-(?:z(?:19|24|29|34)-|rank-early|next\b|window\b)',name)
+                and not re.search(r'g451_resume\.sbatch .*--(?:same-z|ranked-z|from-z(?:29|39)|to-z34)',cmd),
                 'another continuation is queued')
 
 
