@@ -1,0 +1,124 @@
+{
+  "simulated_submission": true,
+  "hydro_launched": false,
+  "routes": [
+    {
+      "verified": true,
+      "models": "32 LCDM, 64 QUMOND",
+      "QUMOND_parent": 6
+    },
+    {
+      "verified": true,
+      "models": "32 LCDM, 64 QUMOND",
+      "QUMOND_parent": 7
+    }
+  ],
+  "earlier_measurements": {
+    "l": {
+      "measurement": {
+        "job": 1804770,
+        "start_step": 365,
+        "end_step": 572,
+        "start_a": 0.013873123562739374,
+        "a": 0.01671340772891733,
+        "elapsed_s": 44709,
+        "first_s": 245.17,
+        "after_endpoint_s": 188.9100000000035,
+        "bytes": 17016522480,
+        "stars": 0,
+        "sinks": 0
+      },
+      "sampled_memory": {
+        "tests": [
+          "1897531",
+          "1897532"
+        ],
+        "test_writer_GiB": 5.4438934326171875,
+        "test_reader_GiB": 4.167453765869141,
+        "latest_writer_GiB": 6.734020233154297,
+        "earlier_peak_GiB": 0.0,
+        "estimated_rank_GiB": 5.155082171879703,
+        "reserve_factor": 1.25,
+        "allocated_rank_GiB": 8,
+        "reader_ranks": 32
+      },
+      "example_at_z29_only": {
+        "target_a": 0.04,
+        "startup_and_tail_s": 434.08000000000345,
+        "windows": {
+          "4": {
+            "step_s": 221.63500000000022,
+            "advance": 0.0009000828965531224,
+            "equivalent_steps": 202.56085021963762,
+            "steps": 203,
+            "hours": 12.556763888888902
+          },
+          "12": {
+            "step_s": 219.2508333333335,
+            "advance": 0.0009004605631115992,
+            "equivalent_steps": 202.47589318507272,
+            "steps": 203,
+            "hours": 12.422985648148158
+          }
+        },
+        "longest_hours": 12.556763888888902,
+        "previous_max_ratio": 1.0,
+        "stress_hours": 12.556763888888902,
+        "below_limits": true
+      }
+    },
+    "q": {
+      "measurement": {
+        "job": 1804835,
+        "start_step": 480,
+        "end_step": 621,
+        "start_a": 0.016713407728917315,
+        "a": 0.02000715729523397,
+        "elapsed_s": 62985,
+        "first_s": 668.1,
+        "after_endpoint_s": 498.3399999999965,
+        "bytes": 10865654568,
+        "stars": 0,
+        "sinks": 0
+      },
+      "sampled_memory": {
+        "tests": [
+          "1897269",
+          "1897270"
+        ],
+        "test_writer_GiB": 10.001594543457031,
+        "test_reader_GiB": 2.029682159423828,
+        "latest_writer_GiB": 11.168922424316406,
+        "earlier_peak_GiB": 4.260784149169922,
+        "estimated_rank_GiB": 4.260784149169922,
+        "reserve_factor": 1.25,
+        "allocated_rank_GiB": 6,
+        "reader_ranks": 64
+      },
+      "example_at_z29_only": {
+        "target_a": 0.04,
+        "startup_and_tail_s": 1166.4399999999964,
+        "windows": {
+          "4": {
+            "step_s": 442.0199999999986,
+            "advance": 0.04251224953403216,
+            "equivalent_steps": 101.06556706280999,
+            "steps": 102,
+            "hours": 12.725127777777738
+          },
+          "12": {
+            "step_s": 442.59583333333285,
+            "advance": 0.04250173853774745,
+            "equivalent_steps": 101.09056132978488,
+            "steps": 102,
+            "hours": 12.741283101851836
+          }
+        },
+        "longest_hours": 12.741283101851836,
+        "previous_max_ratio": 1.0,
+        "stress_hours": 12.741283101851836,
+        "below_limits": true
+      }
+    }
+  }
+}
