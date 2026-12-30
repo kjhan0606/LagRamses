@@ -92,7 +92,7 @@ preserve=1
 layout=()
 if [[ $phase == z24 ]]; then
     if [[ $model == q ]];then
-        ranks=64; mem=4096; other=l
+        ranks=64; mem=6144; other=l
     else
         ranks=32; mem=8192; other=q
     fi

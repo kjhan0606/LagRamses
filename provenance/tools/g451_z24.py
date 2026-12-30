@@ -21,7 +21,7 @@ DIRECT, WINDOW = '1892584', '1893177'
 PINS = {DIRECT: 'f19744198dd88a4d34da43ad6fed202bb8963c97',
         WINDOW: '344ad197f41c6f5dd3868b2c92439d7e42bb99e6'}
 TESTS = {'l': ('1897531', '1897532'), 'q': ('1897269', '1897270')}
-GIB = {'l': 8, 'q': 4}
+GIB = {'l': 8, 'q': 6}
 OPTS = ['sbatch', '--parsable', '--partition=normal', '--kill-on-invalid-dep=yes', '--no-requeue']
 
 
@@ -103,7 +103,7 @@ def paths_for_pair(graph):
 
 
 def accounting(jobs):
-    ids = {*sum(TESTS.values(), ()), *jobs}
+    ids = {'1895771', *TESTS['l'], *TESTS['q'], *jobs}
     require(all(re.fullmatch('[1-9][0-9]*', j) for j in ids), 'invalid Slurm ID')
     with open('rss.psv', 'w') as f:
         subprocess.run(['sacct', '-P', '--units=K', '-j', ','.join(sorted(ids)), '-o',
@@ -132,10 +132,21 @@ def memory(table, m, job, state, baseline):
     # Scale the measured reader peak by the largest observed increase.
     growth = max(1., latest/before, state['leaves']/baseline['leaves'],
                  state['checkpoint_bytes']/baseline['checkpoint_bytes'])
-    estimate = after*growth
+    # 1895771 failed the subsequent net momentum comparison. Its 64-task
+    # MPI step completed and recorded a larger peak on the earlier input.
+    # Use that observation for memory only. The native timing pair above
+    # still requires successful jobs and successful measurements.
+    floor = 0.
+    if m == 'q':
+        sample = table['1895771.0']
+        require(sample['State'] == 'COMPLETED' and sample['ExitCode'] == '0:0' and
+                int(sample['NTasks']) == reader and sample['MaxRSS'] == '4467756K',
+                'unverified early QUMOND memory observation')
+        floor = int(sample['MaxRSS'][:-1])/1024**2
+    estimate = max(after*growth, floor)
     require(1.25*estimate <= GIB[m], 'reassess rank memory for '+m)
     return dict(tests=[low, high], test_writer_GiB=before, test_reader_GiB=after,
-                latest_writer_GiB=latest, estimated_rank_GiB=estimate, reserve_factor=1.25,
+                latest_writer_GiB=latest, earlier_peak_GiB=floor, estimated_rank_GiB=estimate, reserve_factor=1.25,
                 allocated_rank_GiB=GIB[m], reader_ranks=reader)
 
 def forecast(past, m, factor):

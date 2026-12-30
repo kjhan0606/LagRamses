@@ -57,7 +57,7 @@ def route(owner, temp):
     for cmd, m, other in zip(actions[:2], 'ql', 'lq', strict=True):
         assert '--dependency=afterok:21' in cmd and '--time=46:00:00' in cmd
         assert '--ntasks='+('32' if m == 'l' else '64') in cmd
-        assert '--mem-per-cpu='+('8G' if m == 'l' else '4G') in cmd
+        assert '--mem-per-cpu='+('8G' if m == 'l' else '6G') in cmd
         assert cmd[-7:] == [rev, 'g451', '--from-z29', ids[m], m, ids[other],
                             plan['models'][m]['effective_sha256']]
     assert '--dependency=afterok:21:23:22' in actions[2]
@@ -78,6 +78,12 @@ def historical(m, path, number, job, table):
         assert f['sinks'].attrs['nindsink'].item() == 0
         assert f['header'].attrs['ncpu'].item() == z.LAYOUT[m][2]
     peak = z.memory(table, m, job, actual, baseline)
+    if m == 'q':
+        assert 4 < peak['earlier_peak_GiB'] <= peak['estimated_rank_GiB']
+        assert 1.25*peak['estimated_rank_GiB'] < peak['allocated_rank_GiB'] == 6
+        interrupted = deepcopy(table)
+        interrupted['1895771.0']['State'] = 'CANCELLED'
+        refuse(z.memory, interrupted, m, job, actual, baseline)
     refuse(z.memory, table, m, job, dict(actual, leaves=actual['leaves']*5), baseline)
     bad = deepcopy(table)
     bad[job+'.0']['MaxRSS'] = ''
