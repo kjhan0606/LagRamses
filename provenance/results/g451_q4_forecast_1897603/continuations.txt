@@ -1,0 +1,8 @@
+2026-12-30T12:49:02+09:00
+1804893|sbatch --parsable --job-name=rar-g451-z39-q --ntasks=16 --mem-per-cpu=20G --time=46:00:00 --kill-on-invalid-dep=yes --dependency=afterok:1804835:1804836 --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_z39_q_%j.out --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_z39_q_%j.err provenance/tools/g451_resume.sbatch 0f94734c98e34b804c43d216366280fd8039a6d2 g451 --from-621 1804835 q
+1804895|sbatch --parsable --job-name=rar-g451-z39-l --ntasks=8 --mem-per-cpu=32G --time=46:00:00 --kill-on-invalid-dep=yes --dependency=afterok:1804835:1804836 --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_z39_l_%j.out --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_z39_l_%j.err provenance/tools/g451_resume.sbatch 0f94734c98e34b804c43d216366280fd8039a6d2 g451 --from-621 1804836 l 1804835
+1804895 rar-g451-z39-l afterok:1804836(unfulfilled)
+1804893 rar-g451-z39-q afterok:1804836(unfulfilled)
+1890337 rar-g451-b-z29 afterok:1804895(unfulfilled),afterok:1804893(unfulfilled)
+1890199 rar-g451-z39-kin afterok:1804893(unfulfilled),afterok:1804895(unfulfilled),afterok:1890162(unfulfilled)
+1804899 rar-g451-z39-mass afterok:1804893(unfulfilled),afterok:1804895(unfulfilled)

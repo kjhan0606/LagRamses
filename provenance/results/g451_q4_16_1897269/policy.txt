@@ -1,0 +1,5 @@
+G451 short QUMOND hydro restart at z=48.98211316. 16 ranks, 16384 MiB per rank, preserve Hilbert 1.
+Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/g451_q4_16_h73MXTue/effective.nml
+Input /gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004 linked. Four updates to step 625.
+noutput=1 aout=1.1 (dummy) tout=1e100 foutput=625 fbackup=1000000000.
+One temporary dump at step 625, no backups. Estimate 10865654568 bytes plus 2 GiB for code and logs. Free 35690523918336 bytes.
