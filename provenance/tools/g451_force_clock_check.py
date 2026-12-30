@@ -115,12 +115,14 @@ def rings(meta, before, after):
             yield row
 
 
-def inventory(root):
+def inventory(root,nranks):
     from check_qumond_cosmo_step import records
     import re
-    reference = json.loads(Path('history8.json').read_text())
-    assert reference['ranks']==8
+    reference = json.loads(Path(f'history{nranks}.json').read_text())
+    assert reference['ranks']==nranks
     log = (root/'rank_0.log').read_text()
+    if nranks!=8:
+        np.testing.assert_array_equal(records(log,'RAR_LCDM_REPARTITION_V1',2),[[8,nranks]])
     np.testing.assert_array_equal(records(log, 'RAR_LCDM_RESTORED_DM_V1', 1), [[51043042]])
     text = re.sub(r'RAR_GLOBAL_INVENTORY_V1\s*', 'RAR_GLOBAL_INVENTORY_V1',log)
     table = records(text,'RAR_GLOBAL_INVENTORY_V1after_cooling',33)
@@ -132,13 +134,16 @@ def inventory(root):
     assert [l for l,_,_ in mg[:4]]==[9,10,11,12]
     assert all(0 < k <= 100 and 0 <= v < 1.e-4 for _,k,v in mg)
     return dict(same_33_printed_values=bool(np.array_equal(table[0],old)),
+                changed_columns=np.flatnonzero(table[0]!=old).tolist(),
+                max_abs_difference=float(np.max(np.abs(table[0]-old))),
+                max_relative_difference=float(np.max(np.abs(table[0]-old)/np.maximum(np.abs(old),1.e-30))),
                 post_step=table[0].tolist(),multigrid=mg)
 
 
-def report(root):
+def report(root,nranks=8,output='rings.csv'):
     meta = json.loads((root/'geometry.json').read_text())
     reference = np.load(root/'checkpoint_sample.npy',allow_pickle=False)
-    before,after,dt,keys = collect(root,meta,8)
+    before,after,dt,keys = collect(root,meta,nranks)
     check = verify(reference,before,after,dt)
     samples = {}
     for level,ix in meta['samples'].items():
@@ -150,11 +155,12 @@ def report(root):
             rms_delta_g_m_s2=np.sqrt((delta**2).sum(axis=1).mean())*meta['force_si'],
             max_delta_velocity_kms=np.linalg.norm(dv,axis=1).max()*meta['vel_kms'])
     rows = list(rings(meta,before,after))
-    with open('rings.csv','x',newline='') as f:
+    with open(output,'x',newline='') as f:
         writer = csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
-    result = dict(step=meta['step'],aexp=meta['a'],z=1/meta['a']-1,checks=check,inventory=inventory(root),samples=samples,
+    result = dict(step=meta['step'],aexp=meta['a'],z=1/meta['a']-1,checks=check,
+                  inventory=inventory(root,nranks),samples=samples,
                   frames={},scope='Pre-stellar gas in two fixed frames. No circular orbit assumed.')
     for name in meta['frames']:
         group = [row for row in rows if row['frame']==name]
