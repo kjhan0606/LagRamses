@@ -2,7 +2,9 @@
 import csv
 import math
 from pathlib import Path
+import subprocess
 
+import h5py
 import numpy as np
 
 from g451_budget import interval
@@ -28,9 +30,30 @@ def main():
                 Path('info.txt').read_text().splitlines() if '=' in line)
     assert int(head['nstep_coarse']) == 625 and int(head['ncpu']) == 64
     a = [start['aexp']] + [r[1] for r in q['native']['after_native_birth']]
-    progress = [interval('q', x, y, head) for x, y in zip(a, a[1:])]
-    np.testing.assert_allclose(progress, .0425, rtol=.001, atol=0)
-    steps = interval('q', a[0], .025, head)/np.mean(progress)
+    with h5py.File('trial/output_00005/data_00005.h5', 'r') as f:
+        attrs = f['header'].attrs
+        parameters = [float(attrs[k].item()) for k in ('omega_m', 'omega_l', 'omega_k', 'aexp_ini')]
+        saved_time = attrs['time'].item()
+        saved_proper = attrs['qumond_proper_time'].item()
+    with open('clock.txt', 'w') as stream:
+        subprocess.run(['./clock'], input=' '.join(map(str, parameters))+'\n', text=True, stdout=stream, check=True)
+    table = np.loadtxt('clock.txt')[::-1]
+    assert table.shape == (1001, 3) and np.all(np.diff(table, axis=0) > 0)
+    assert table[0, 0] < a[0] < a[-1] < .025 < table[-1, 0]
+    epoch = np.interp(a, table[:, 0], table[:, 1])
+    target = np.interp(.025, table[:, 0], table[:, 1])
+    clocks = np.array(q['clocks'])
+    actual = np.r_[clocks[0, 1], clocks[:, 2]]
+    np.testing.assert_allclose(epoch, actual, rtol=0, atol=1.e-10)
+    np.testing.assert_allclose(epoch[-1], saved_time, rtol=0, atol=1.e-10)
+    np.testing.assert_allclose(np.interp(saved_time, table[:, 1], table[:, 2]), saved_proper, rtol=0, atol=1.e-12)
+    np.testing.assert_allclose(np.diff(epoch), .0425, rtol=0, atol=1.e-10)
+    continuous = np.array([interval('q', x, y, head) for x, y in zip(a, a[1:])])
+    steps = (target-epoch[0])/np.mean(clocks[:, 3])
+    write('reconstruction.json', dict(parameters=parameters, scale_factors=a, recorded=actual.tolist(),
+          reconstructed=epoch.tolist(), max_clock_error=max(abs(epoch-actual)),
+          measured_increments=clocks[:, 3].tolist(), continuous_increments=continuous.tolist(),
+          max_relative_change_continuous=max(abs(continuous/clocks[:, 3]-1)), target_time=target))
     num = math.ceil(steps)
     fixed = measured-sum(q['seconds'][1:])
     assert fixed >= q['seconds'][0] and 4 < num <= 512
