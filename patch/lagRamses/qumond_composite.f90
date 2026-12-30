@@ -22,6 +22,16 @@ module qumond_composite
 #endif
 #endif
   ! A local workspace is owned by one linear solve, never by the AMR hierarchy.
+#if defined(QH_BASE_FFT) && !defined(WITHOUTMPI)
+  ! One bidirectional route between an AMR partition and FFTW's slab owners.
+  ! Each requested base cell occurs once per requesting rank. A refined
+  ! parent may have contributions from several ranks.
+  type fft_route_t
+     integer,allocatable :: to_count(:),to_start(:),from_count(:),from_start(:)
+     integer,allocatable :: grid_index(:),slab_index(:)
+     real(dp),allocatable :: local(:),remote(:)
+  end type
+#endif
   type base_inverse_t
      logical :: enabled=.false.
 #ifdef QH_BASE_FFT
@@ -32,6 +42,8 @@ module qumond_composite
      complex(c_double_complex),allocatable :: spectrum(:,:,:)
 #ifndef WITHOUTMPI
      logical :: distributed=.false.
+     logical :: sparse=.false.
+     type(fft_route_t) :: route
      integer :: slab_planes=0
      integer,allocatable :: slab_counts(:),slab_offsets(:)
      real(dp),allocatable :: slab(:),packed(:)
@@ -700,6 +712,12 @@ contains
           if(stat/=MPI_SUCCESS)return
           selected_count=int(composite_global_sum(exchange,merge(1d0,0d0,pc%distributed)))
           if(selected_count/=0.and.selected_count/=nrank)return
+          call get_environment_variable('RAR_QUMOND_SPARSE_FFT',fft_mode,status=env_status)
+          if(.not.collective_valid(exchange,env_status==1.or. &
+               (env_status==0.and.(fft_mode=='0'.or.fft_mode=='1'))))return
+          pc%sparse=env_status==0.and.fft_mode=='1'
+          selected_count=int(composite_global_sum(exchange,merge(1d0,0d0,pc%sparse)))
+          if(selected_count/=0.and.(selected_count/=nrank.or..not.pc%distributed))return
           if(pc%distributed)then
              call fftw_mpi_init()
              local_size=fftw_mpi_local_size_3d(int(n,c_intptr_t),int(n,c_intptr_t), &
@@ -759,6 +777,10 @@ contains
     enddo
 #ifndef WITHOUTMPI
     if(pc%distributed)then
+       if(pc%sparse)then
+          call init_fft_route(mesh,pc,n,dx,exchange,stat)
+          if(stat/=0)return
+       endif
        ! MPI real transforms pad the fastest axis on every local row.
        allocate(pc%spectrum(max(1,int(local_size)),1,1),stat=stat)
        if(.not.collective_valid(exchange,stat==0))return
@@ -791,17 +813,27 @@ contains
     integer::n,i,idx(3),nb(3)
     real(dp)::dx,t(3),a(3)
     n=size(pc%cube,1);dx=mesh%box/n
-    pc%cube=0d0
+#ifndef WITHOUTMPI
+    if(pc%sparse)then
+       call clear_fft_cells(pc%route,pc%cube)
+    else
+#endif
+       pc%cube=0d0
+#ifndef WITHOUTMPI
+    endif
+#endif
     do i=1,mesh%n
        idx=pc%parent(:,i)
        pc%cube(idx(1),idx(2),idx(3))=pc%cube(idx(1),idx(2),idx(3))+v(i)*mesh%volume(i)
     enddo
-    pc%cube=pc%cube/dx**3
 #ifndef WITHOUTMPI
+    if(.not.pc%sparse)pc%cube=pc%cube/dx**3
     if(pc%distributed)then
-       call distributed_base_inverse(pc,n,exchange,ierr)
+       call distributed_base_inverse(pc,n,dx**3,exchange,ierr)
        if(ierr/=0)return
     else
+#else
+       pc%cube=pc%cube/dx**3
 #endif
        call sum_base_grid(pc%cube,exchange,ierr)
        if(ierr/=0)return
@@ -851,13 +883,133 @@ contains
   end subroutine
 
 #ifndef WITHOUTMPI
-  subroutine distributed_base_inverse(pc,n,exchange,ierr)
+  subroutine init_fft_route(mesh,pc,n,dx,exchange,ierr)
+    type(composite_mesh_t),intent(in)::mesh
     type(base_inverse_t),intent(inout)::pc
     integer,intent(in)::n
+    real(dp),intent(in)::dx
+    type(composite_exchange_t),intent(in)::exchange
+    integer,intent(out)::ierr
+    logical,allocatable::needed(:)
+    integer,allocatable::request(:)
+    integer::nr,i,j,k,d,slot,idx(3),lo,hi,ns,nrouted,stat
+    ierr=1
+    nr=size(pc%slab_counts)
+    ! Include the same periodic corners used by trilinear interpolation,
+    ! even when this rank contributes no volume to those base cells.
+    allocate(needed(n**3),stat=stat)
+    if(.not.collective_valid(exchange,stat==0))return
+    needed=.false.
+    do i=1,mesh%n
+       do j=0,merge(0,7,mesh%width(i)==dx)
+          idx=pc%parent(:,i)
+          do d=1,3
+             if(btest(j,d-1))idx(d)=pc%neighbor(d,i)
+          enddo
+          needed(1+idx(1)+n*(idx(2)+n*idx(3)))=.true.
+       enddo
+    enddo
+    ns=count(needed)
+    associate(r=>pc%route)
+      allocate(r%to_count(nr),r%to_start(nr),r%from_count(nr),r%from_start(nr), &
+           r%grid_index(ns),request(max(1,ns)),r%local(max(1,ns)),stat=stat)
+      if(.not.collective_valid(exchange,stat==0))return
+      slot=0
+      do j=1,nr
+         lo=pc%slab_offsets(j)
+         hi=lo+pc%slab_counts(j)
+         r%to_start(j)=slot
+         do k=lo+1,hi
+            if(.not.needed(k))cycle
+            slot=slot+1
+            r%grid_index(slot)=k
+            request(slot)=k-lo
+         enddo
+         r%to_count(j)=slot-r%to_start(j)
+      enddo
+      deallocate(needed)
+      if(.not.collective_valid(exchange,slot==ns))return
+      call MPI_Alltoall(r%to_count,1,MPI_INTEGER,r%from_count,1,MPI_INTEGER,exchange%comm,stat)
+      if(stat/=MPI_SUCCESS)return
+      if(.not.collective_valid(exchange,sum(int(r%from_count,int64))<=huge(1)))return
+      nrouted=sum(r%from_count)
+      r%from_start(1)=0
+      do j=2,nr
+         r%from_start(j)=r%from_start(j-1)+r%from_count(j-1)
+      enddo
+      allocate(r%slab_index(max(1,nrouted)),r%remote(max(1,nrouted)),stat=stat)
+      if(.not.collective_valid(exchange,stat==0))return
+      call MPI_Alltoallv(request,r%to_count,r%to_start,MPI_INTEGER,r%slab_index, &
+           r%from_count,r%from_start,MPI_INTEGER,exchange%comm,stat)
+      if(stat/=MPI_SUCCESS)return
+      if(.not.collective_valid(exchange,all(r%slab_index(:nrouted)>0.and. &
+           r%slab_index(:nrouted)<=n*n*pc%slab_planes)))return
+      write(*,'(A,4(1X,I0))') 'RAR_QUMOND_SPARSE_FFT_V1',n,ns,nrouted,n*n*pc%slab_planes
+    end associate
+    ierr=0
+  end subroutine
+
+  ! Flat indices follow Fortran array order with the first coordinate fastest.
+  subroutine clear_fft_cells(r,cube)
+    type(fft_route_t),intent(in)::r
+    real(dp),intent(inout)::cube(*)
+    integer::j
+    do j=1,size(r%grid_index)
+       cube(r%grid_index(j))=0d0
+    enddo
+  end subroutine
+
+  subroutine restrict_fft_cells(r,cube,volume,slab,comm,ierr)
+    type(fft_route_t),intent(inout)::r
+    real(dp),intent(in)::cube(*),volume
+    real(dp),intent(out)::slab(:)
+    integer,intent(in)::comm
+    integer,intent(out)::ierr
+    integer::j,k
+    do j=1,size(r%grid_index)
+       r%local(j)=cube(r%grid_index(j))/volume
+    enddo
+    call MPI_Alltoallv(r%local,r%to_count,r%to_start,MPI_DOUBLE_PRECISION,r%remote, &
+         r%from_count,r%from_start,MPI_DOUBLE_PRECISION,comm,ierr)
+    if(ierr/=MPI_SUCCESS)return
+    ! Add in source-rank order if a base cell spans multiple AMR domains.
+    slab=0d0
+    do j=1,sum(r%from_count)
+       k=r%slab_index(j)
+       slab(k)=slab(k)+r%remote(j)
+    enddo
+  end subroutine
+
+  subroutine return_fft_cells(r,cube,slab,comm,ierr)
+    type(fft_route_t),intent(inout)::r
+    real(dp),intent(inout)::cube(*)
+    real(dp),intent(in)::slab(:)
+    integer,intent(in)::comm
+    integer,intent(out)::ierr
+    integer::j
+    do j=1,sum(r%from_count)
+       r%remote(j)=slab(r%slab_index(j))
+    enddo
+    call MPI_Alltoallv(r%remote,r%from_count,r%from_start,MPI_DOUBLE_PRECISION,r%local, &
+         r%to_count,r%to_start,MPI_DOUBLE_PRECISION,comm,ierr)
+    if(ierr/=MPI_SUCCESS)return
+    do j=1,size(r%grid_index)
+       cube(r%grid_index(j))=r%local(j)
+    enddo
+  end subroutine
+
+  subroutine distributed_base_inverse(pc,n,volume,exchange,ierr)
+    type(base_inverse_t),intent(inout)::pc
+    integer,intent(in)::n
+    real(dp),intent(in)::volume
     type(composite_exchange_t),intent(in)::exchange
     integer,intent(out)::ierr
     integer::i,j,k,row,padded,offset,number
-    call MPI_Reduce_scatter(pc%cube,pc%packed,pc%slab_counts,MPI_DOUBLE_PRECISION,MPI_SUM,exchange%comm,ierr)
+    if(pc%sparse)then
+       call restrict_fft_cells(pc%route,pc%cube,volume,pc%packed,exchange%comm,ierr)
+    else
+       call MPI_Reduce_scatter(pc%cube,pc%packed,pc%slab_counts,MPI_DOUBLE_PRECISION,MPI_SUM,exchange%comm,ierr)
+    endif
     if(ierr/=MPI_SUCCESS)return
     pc%slab=0d0
     padded=2*(n/2+1)
@@ -878,6 +1030,10 @@ contains
     do row=0,n*pc%slab_planes-1
        pc%packed(row*n+1:(row+1)*n)=pc%slab(row*padded+1:row*padded+n)
     enddo
+    if(pc%sparse)then
+       call return_fft_cells(pc%route,pc%cube,pc%packed,exchange%comm,ierr)
+       return
+    endif
     number=n*n*pc%slab_planes
     call MPI_Allgatherv(pc%packed,number,MPI_DOUBLE_PRECISION,pc%cube,pc%slab_counts,pc%slab_offsets, &
          MPI_DOUBLE_PRECISION,exchange%comm,ierr)

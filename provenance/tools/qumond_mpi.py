@@ -64,6 +64,13 @@ def write_model(label, nproc, full=False):
     mixed = data[l,0]!=data[r,0]
     if nproc==1:
         owner=np.zeros(len(data),dtype=int)
+    elif nproc==3:
+        # Exercise uneven FFT slabs and sums over several subdomains of one parent.
+        fine = np.floor(data[:,1:4]/data[:,4].min()).astype(int)
+        owner = fine.sum(axis=1) % nproc
+        base = np.floor(data[:,1:4]/data[:,4].max()).astype(int)
+        pairs = np.unique(np.column_stack([base,owner]),axis=0)
+        assert len(pairs)>len(np.unique(base,axis=0))
     else:
         # Choose a plane between the two centres of a nonperiodic
         # coarse/fine x face. A central cut may miss the actual interface.
