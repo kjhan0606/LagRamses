@@ -1,0 +1,32 @@
+{
+  "l": {
+    "length": 5459848,
+    "digest": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4",
+    "epoch": 0.010075961922927115,
+    "particles": 49970817,
+    "birth_time_nonzero": null,
+    "sinks": 0
+  },
+  "q": {
+    "length": 5458255,
+    "digest": "85ceb8c9a598ea404fd349b0a3062cb9dbe895731488812512b95f4bbfb49c7a",
+    "epoch": 0.010075961922927113,
+    "particles": 0,
+    "birth_time_nonzero": null,
+    "sinks": 0
+  },
+  "common_length": 5458255,
+  "prefix_differences": 0,
+  "extra_l": 1593,
+  "first_difference": null,
+  "extension_header": [
+    14.0,
+    2.0,
+    120.0,
+    7.0,
+    7.0,
+    120.0,
+    12.0
+  ],
+  "matches_popiii_v2": true
+}

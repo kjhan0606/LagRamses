@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_star_fft_TkG6b4wj/reference/resume/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_star_fft_TkG6b4wj/sparse/resume/effective.nml
+Synthetic QUMOND stellar restart 192 to 200. L3 to L10. noutput=1 aout=1.1 tout=1e100 foutput=200 fbackup=1000000000. One step-200 dump each (~44502856 bytes), two total (~85 MiB), no backups. Free bytes=36131848585216.
+Hydro, gas cooling, stellar returns and metals, AGN and sinks on. Dust and radiation transport off. No existing sink. No change to G451 ICs, production jobs or checkpoint.

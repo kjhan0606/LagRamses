@@ -170,6 +170,10 @@ fi
 sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py "${resource_files[@]}" zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
 source zoom_hydro_runtime.sh
 export RAR_HDF5_PRESERVE_HILBERT=1
+# Match the LCDM birth records without logging every subsequent SSP update.
+if [[ $target == g451 && $model == q ]]; then
+    export RAR_STELLAR_BIRTH_LEDGER=1
+fi
 if [[ $remap == true ]]; then
     switches=$(py -c 'import json; print(" ".join(json.load(open("guess.json"))["switches"]))')
     for key in $switches; do export "$key=1"; done

@@ -1,0 +1,72 @@
+{
+  "reference": {
+    "publications": 17,
+    "max_residual": 7.489875591828359e-10,
+    "seconds": [
+      0.28,
+      0.2,
+      0.21,
+      0.2,
+      0.19,
+      0.21,
+      0.21,
+      0.2
+    ],
+    "new_stars": [
+      {
+        "identity": 84,
+        "step": 192,
+        "rank": 2,
+        "initial_mass": 3.051757886538066e-06,
+        "metallicity": 0.0
+      },
+      {
+        "identity": 85,
+        "step": 194,
+        "rank": 2,
+        "initial_mass": 3.051757886538066e-06,
+        "metallicity": 0.0
+      }
+    ]
+  },
+  "sparse": {
+    "publications": 17,
+    "max_residual": 7.489875591828359e-10,
+    "seconds": [
+      0.3,
+      0.2,
+      0.22,
+      0.21,
+      0.21,
+      0.19,
+      0.21,
+      0.21
+    ],
+    "new_stars": [
+      {
+        "identity": 84,
+        "step": 192,
+        "rank": 2,
+        "initial_mass": 3.051757886538066e-06,
+        "metallicity": 0.0
+      },
+      {
+        "identity": 85,
+        "step": 194,
+        "rank": 2,
+        "initial_mass": 3.051757886538066e-06,
+        "metallicity": 0.0
+      }
+    ],
+    "routes": 34,
+    "fraction_returned": 0.359375
+  },
+  "equal_datasets": {
+    "amr": 42,
+    "coarse": 3,
+    "domain": 3,
+    "gravity": 28,
+    "hydro": 133,
+    "particles": 17
+  }
+}
