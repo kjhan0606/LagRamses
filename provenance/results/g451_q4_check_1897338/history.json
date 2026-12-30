@@ -1,0 +1,86 @@
+{
+  "max_rms_amplitude_change": 3.9968028886505635e-15,
+  "wide": [
+    {
+      "failed_fields": [],
+      "momentum_absolute": [
+        6.414385792533091e-25,
+        3.004992069040296e-24,
+        2.4324683784670943e-25
+      ],
+      "momentum_relative": [
+        1.601534462387257e-12,
+        1.923996442441356e-12,
+        5.147769088564628e-13
+      ],
+      "normalized": 2.737007070707825e-20
+    }
+  ],
+  "native": {
+    "before_native_return": [
+      {
+        "failed_fields": [
+          2,
+          3,
+          4
+        ],
+        "momentum_absolute": [
+          8.171750358635863e-19,
+          1.1477296429237318e-18,
+          4.816441096324765e-19
+        ],
+        "momentum_relative": [
+          2.0403151824964884e-06,
+          7.348536664361467e-07,
+          1.019289801134942e-06
+        ],
+        "normalized": 1.3221701349582424e-14
+      }
+    ],
+    "after_native_return": [
+      {
+        "failed_fields": [
+          2,
+          3,
+          4
+        ],
+        "momentum_absolute": [
+          8.171750358635863e-19,
+          1.1477296429237318e-18,
+          4.816441096324765e-19
+        ],
+        "momentum_relative": [
+          2.0403151824964884e-06,
+          7.348536664361467e-07,
+          1.019289801134942e-06
+        ],
+        "normalized": 1.3221701349582424e-14
+      }
+    ],
+    "after_native_birth": [
+      {
+        "failed_fields": [
+          2,
+          3,
+          4
+        ],
+        "momentum_absolute": [
+          8.1548096996907765e-19,
+          1.1536588739584087e-18,
+          4.850322414214937e-19
+        ],
+        "momentum_relative": [
+          2.0360854455972865e-06,
+          7.386499599022522e-07,
+          1.0264600012131991e-06
+        ],
+        "normalized": 1.3263840940683901e-14
+      }
+    ]
+  },
+  "wide_max_momentum_rel": 1.923996442441356e-12,
+  "wide_max_momentum_abs": 3.004992069040296e-24,
+  "ordinary_max_momentum_rel": 2.0403151824964884e-06,
+  "ordinary_max_momentum_abs": 1.1477296429237318e-18,
+  "ordinary_all_passed": false
+}
