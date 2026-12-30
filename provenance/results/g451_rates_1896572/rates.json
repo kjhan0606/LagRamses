@@ -1,0 +1,108 @@
+{
+  "mode": "reference",
+  "measurements": {
+    "l": {
+      "reference_ranks": 8,
+      "reference_cost": {
+        "a_begin": 0.0167284498797832,
+        "a_end": 0.0167736851566349,
+        "delta_ln_a": 0.00270044307874551,
+        "wall_s": 614.51,
+        "ln_a_per_hour": 0.015820076294094213,
+        "core_hours": 1.3655777777777778,
+        "four_step_core_hours": 1.9269333333333334,
+        "slowest_s": 205.16,
+        "fastest_s": 204.39
+      },
+      "reference_mean_s": 204.83666666666667,
+      "trials": [
+        {
+          "job": 1896315,
+          "ranks": 32,
+          "slurm": "PENDING",
+          "accepted": false
+        },
+        {
+          "job": 1896551,
+          "ranks": 128,
+          "slurm": "PENDING",
+          "accepted": false
+        }
+      ],
+      "fastest_passing_ranks": 8
+    },
+    "q": {
+      "reference_ranks": 16,
+      "reference_cost": {
+        "a_begin": 0.01673379876854678,
+        "a_end": 0.01679526984002297,
+        "delta_ln_a": 0.0036667371269284437,
+        "wall_s": 1305.99,
+        "ln_a_per_hour": 0.010107469166641703,
+        "core_hours": 5.8044,
+        "four_step_core_hours": 8.773733333333332,
+        "slowest_s": 437.68,
+        "fastest_s": 433.66
+      },
+      "reference_mean_s": 435.33,
+      "trials": [
+        {
+          "job": 1895771,
+          "ranks": 64,
+          "slurm": "PENDING",
+          "accepted": false
+        },
+        {
+          "job": 1896552,
+          "ranks": 128,
+          "slurm": "PENDING",
+          "accepted": false
+        }
+      ],
+      "fastest_passing_ranks": 16
+    }
+  },
+  "lcdm_progress": {
+    "last_update": 613,
+    "scale_factor": 0.01735740181726052,
+    "redshift": 56.612309176686885,
+    "elapsed_clock_s": 8872.93,
+    "prefix_bytes": 899402,
+    "prefix_sha256": "6852300f7f4ac665a1082e40e2d056a9bdb2228e5cf3f80a3dbaa80001327340",
+    "target": 0.020007157295233967,
+    "target_redshift": 48.98211316298375,
+    "state": "RUNNING",
+    "windows": {
+      "4": {
+        "mean_step_s": 213.1975,
+        "mean_delta_ln_a": 0.0009007528041463476,
+        "remaining_updates": 158,
+        "remaining_h": 9.355568055555556,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:39:39",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.750361805555556
+      },
+      "12": {
+        "mean_step_s": 212.19916666666668,
+        "mean_delta_ln_a": 0.0009001683976667447,
+        "remaining_updates": 158,
+        "remaining_h": 9.311752314814816,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:37:01",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.681865046296299
+      },
+      "41": {
+        "mean_step_s": 210.25170731707317,
+        "mean_delta_ln_a": 0.0009001994523049753,
+        "remaining_updates": 158,
+        "remaining_h": 9.226280487804878,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:31:53",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.548247696476967
+      }
+    }
+  }
+}

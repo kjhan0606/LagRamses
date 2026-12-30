@@ -1,0 +1,7 @@
+G451 l short hydrodynamic evolution from z=58.832. First four updates ending before step 576.
+Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/g451_scale_l_hNtrn6di/effective.nml
+8 to 128 MPI ranks at 4096 MiB per CPU. One thread each. Shared nodes.
+Read existing /gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896533/output_00003 via links (17016534280 bytes).
+noutput=1, dummy aout=1.1 and tout=1e100. No scheduled epoch. foutput=fbackup=1000000000.
+Zero new dumps or backups, 0 bytes. Allow 4 GiB for executable, scripts and logs. Free bytes 35883847778304.
+Same physics and executable as /gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770 and /gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836. Only rank layout, allocation limits and stop/output controls change.

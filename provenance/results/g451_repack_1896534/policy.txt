@@ -1,0 +1,3 @@
+Repartition the pre-stellar G451 at z=58.832 checkpoint from /gpfs/kjhan/RAR_QUMOND/runs/g451_extend_q_1804769 for q at 128 ranks.
+Input 10852315008 bytes. One new temporary restart copy (estimate 10852315008 bytes), no evolution or new physical epoch.
+No RAMSES snapshots or backups. 35942064717824 bytes free. Original read only.
