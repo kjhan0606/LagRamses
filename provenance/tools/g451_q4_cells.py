@@ -1,4 +1,4 @@
-"""Compare QUMOND gas velocities and gravitational acceleration at every AMR leaf."""
+"""Compare G451 gas velocities and gravitational acceleration at every AMR leaf."""
 from dataclasses import replace
 from pathlib import Path
 import sys
@@ -6,7 +6,7 @@ import sys
 import h5py
 import numpy as np
 
-from g451_q4_history import read, write
+from g451_scale import read, write
 from check_qumond_cosmo_step import records
 from g451_repack import ZOOM, check_schema, source_record
 
@@ -27,9 +27,9 @@ def coordinates(mesh, level, ranks, expected):
     return key
 
 
-def align(a, b, level, expected):
-    x = coordinates(a, level, 16, expected)
-    y = coordinates(b, level, 64, expected)
+def align(a, b, level, expected, ranks=(16, 64)):
+    x = coordinates(a, level, ranks[0], expected)
+    y = coordinates(b, level, ranks[1], expected)
     p, q = np.argsort(x), np.argsort(y)
     assert np.all(np.diff(x[p]) > 0) and np.array_equal(x[p], y[q])
     order = np.empty_like(p)
@@ -60,7 +60,7 @@ def vector_stats(ref2, other2, delta2, selected):
                 zero_reference=int((~nonzero).sum()))
 
 
-def level_fields(a, b, name, order, mask):
+def level_fields(a, b, name, order, mask, tracer_slot=19):
     count = int(mask.sum())
     def data(group, field):
         path = f'{group}/{name}/{field}'
@@ -70,8 +70,9 @@ def level_fields(a, b, name, order, mask):
     rho = data('hydro', 'uold_1')
     assert min(x.min() for x in rho) > 0
     gas['uold_1'] = stats(*rho)
-    tracer = data('hydro', 'uold_19')
-    gas['uold_19'] = stats(*tracer)
+    tracer_field = f'uold_{tracer_slot}'
+    tracer = data('hydro', tracer_field)
+    gas[tracer_field] = stats(*tracer)
     selected = tracer[0] > .5*rho[0]
     assert np.array_equal(selected, tracer[1] > .5*rho[1])
     assert np.all((tracer[0]/rho[0] >= -1.e-7) & (tracer[0]/rho[0] <= 1.+1.e-7))
@@ -96,20 +97,21 @@ def level_fields(a, b, name, order, mask):
         del ref2, other2, delta2
     del rho
     gas['phi'] = stats(*data('gravity', 'phi'))
-    for k in range(5, 19):
+    for k in range(5, tracer_slot):
         gas[f'uold_{k}'] = stats(*data('hydro', f'uold_{k}'))
     return dict(leaves=count, tagged=int(selected.sum()), fields=gas, vectors=vectors)
 
 
-def combine(levels, kind, region):
+def combine(levels, kind, region, ranks=(16, 64)):
     data = [(8.**(-lev), row['vectors'][kind][region]) for lev, row in levels.items()
             if row['vectors'][kind][region] is not None]
     assert data
     norm, other, diff = [sum(vol*v[key] for vol, v in data) for key in ('norm2', 'other_norm2', 'delta2')]
     assert norm > 0 and other > 0
     volume = sum(vol*v['count'] for vol, v in data)
+    rms = {f'rms{n}': (s/volume)**.5 for n, s in zip(ranks, (norm, other))}
     return dict(cells=sum(v['count'] for _, v in data), volume=volume,
-                relative_l2=(diff/norm)**.5, rms16=(norm/volume)**.5, rms64=(other/volume)**.5,
+                relative_l2=(diff/norm)**.5, **rms,
                 max_scaled=max(v['max_scaled'] for _, v in data),
                 max_fractional=max(v['max_fractional'] for _, v in data),
                 zero_reference=sum(v['zero_reference'] for _, v in data))
