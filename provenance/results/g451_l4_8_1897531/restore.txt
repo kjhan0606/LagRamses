@@ -1,0 +1,38 @@
+ HDF5: streaming restore with saved Hilbert ownership
+ HDF5 AMR restore done.
+ HDF5 hydro restore done.
+ HDF5 poisson restore done.
+ RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1           8         572
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ RAR_LCDM_RESTORED_DM_V1              51043042
+ HDF5 particle restore done.
+   ==> Level=    9 Step=    4 Error= 5.135E-05
+   ==> Level=   10 Step=    4 Error= 5.295E-05
+   ==> Level=   11 Step=    4 Error= 5.730E-05
+   ==> Level=   12 Step=    7 Error= 4.279E-05
+ Time elapsed since last coarse step:  213.34 s       32.41 mus/pt       32.41 mus/pt (av)
+ Total running time:   250.3000     s
+   ==> Level=    9 Step=    4 Error= 5.134E-05
+   ==> Level=   10 Step=    4 Error= 5.297E-05
+   ==> Level=   11 Step=    4 Error= 5.731E-05
+   ==> Level=   12 Step=    5 Error= 7.243E-05
+ Time elapsed since last coarse step:  206.78 s       31.41 mus/pt       31.41 mus/pt (av)
+ Total running time:   457.0900     s
+   ==> Level=    9 Step=    4 Error= 5.133E-05
+   ==> Level=   10 Step=    4 Error= 5.295E-05
+   ==> Level=   11 Step=    4 Error= 5.723E-05
+   ==> Level=   12 Step=    5 Error= 7.286E-05
+ Time elapsed since last coarse step:  206.84 s       31.42 mus/pt       31.41 mus/pt (av)
+ Total running time:   663.9300     s
+   ==> Level=    9 Step=    4 Error= 5.138E-05
+   ==> Level=   10 Step=    4 Error= 5.293E-05
+   ==> Level=   11 Step=    4 Error= 5.711E-05
+   ==> Level=   12 Step=    5 Error= 7.315E-05
+ Time elapsed since last coarse step:  206.62 s       31.39 mus/pt       31.40 mus/pt (av)
+ Total running time:   870.5500     s
+ HDF5 output done.
+   ==> Level=    9 Step=    4 Error= 5.143E-05
+   ==> Level=   10 Step=    4 Error= 5.289E-05
+   ==> Level=   11 Step=    4 Error= 5.716E-05
+   ==> Level=   12 Step=    5 Error= 7.323E-05
+ Run completed
