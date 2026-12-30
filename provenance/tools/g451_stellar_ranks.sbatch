@@ -33,11 +33,11 @@ case $model in
     nml=4758b1f8db2d80b49c4aeb3215b977f04331277fd8fb2978a865eb2de7943fb0
     schedule='Step 192 to 200. noutput=1 aout=1.1 (dummy) tout=1e100 foutput=200 fbackup=1000000000. One step-200 output per run, about 44502840 bytes.' ;;
  l) src=$base/runs/peak_l_p3r_AddKbgNh
-    pack=$base/analysis/g451_repack_1896326
+    pack=$base/analysis/g451_repack_1896426
     layout=$pack
     grep -Fxq G451_REPACK_VERIFIED_l_16 "$pack/COMPLETE"
-    artifacts=20b43e770466affda33c267892b949af8c742d401f117e54c304980acaeb6a0a
-    checkpoint=da4abf7afee5dafd9241b1eb28b36032157ac50ffcf454d8da4cb2db7ef98ad9
+    artifacts=5540062777cd5ce75591e9aa8143e2f90e9059bdc5095997274aa3d120749fda
+    checkpoint=50e4a8f793054a36e7d04444c71215f1c9d1a8f1425ebe90706785f23da6c6cd
     prod=$base/runs/g451_extend_l_1804770
     build=1791971; ranks=16
     exe=7aadcfd06a9c0c3928763db5bfb29e25ab0ff6dd71f44849476b85be247e2104
