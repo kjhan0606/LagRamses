@@ -18,6 +18,18 @@ def write(name, data):
     Path(name).write_text(json.dumps(data, indent=2, allow_nan=False)+'\n')
 
 
+def cost(gas, times, total, ranks):
+    """Use the same three post-startup intervals in the inventory and wall clock."""
+    first, last = map(float, gas[[0, -1], 1])
+    assert 0 < first < last < 1 and len(gas) == len(times) == 4
+    seconds = sum(times[1:])
+    advance = float(np.log(last/first))
+    return dict(a_begin=first, a_end=last, delta_ln_a=advance,
+                wall_s=seconds, ln_a_per_hour=3600*advance/seconds,
+                core_hours=ranks*seconds/3600, four_step_core_hours=ranks*total/3600,
+                slowest_s=max(times[1:]), fastest_s=min(times[1:]))
+
+
 def unpack(log, meta, old):
     model, start = meta['model'], meta['step']
     q = model=='q'
@@ -37,6 +49,9 @@ def unpack(log, meta, old):
     assert np.all(np.isfinite(times)) and min(times)>0.
     total = [float(x) for x in re.findall(r'Total running time:\s+(\S+)\s+s',log)]
     assert len(total)==4 and np.all(np.diff(total)>0)
+    # RAMSES prints per-step timings to 0.01 seconds. Exclude the first step
+    # from the rate and check the other three against the cumulative clock.
+    np.testing.assert_allclose(np.diff(total),times[1:],rtol=0,atol=0.03)
     keys = np.arange(start,start+4)
     lines = re.sub(r'RAR_GLOBAL_INVENTORY_V1\s*','RAR_GLOBAL_INVENTORY_V1', log)
     tag = 'after_native_birth' if q else 'after_cooling'
@@ -49,7 +64,7 @@ def unpack(log, meta, old):
     assert (gas[:,nvar+4]==(0 if q else 51043042)).all()
     stats=dict(ranks=rank,peak_over_mean=max(counts)/np.mean(counts),seconds=times,
                elapsed_through_fourth=total[-1],mean_excluding_first=np.mean(times[1:]),
-               gas=gas.tolist())
+               gas=gas.tolist(),cost=cost(gas,times,total[-1],rank))
     if q:
         fields=records(log,'RAR_QUMOND_PUBLICATION_V1',10)
         mesh=records(log,'RAR_QUMOND_MPI_REGRID_V1',4)
@@ -77,6 +92,11 @@ def check():
     with h5py.File(h5,'r') as f:
         h = f['header'].attrs
         assert h['ncpu'].item()==meta['ranks'] and h['nstep_coarse'].item()==meta['step']
+        assert len(meta['new_octs'])==meta['ranks']
+        assert max(meta['new_octs'])*2 < meta['gridmax']==h['ngridmax'].item()
+        assert max(meta['new_particles'])*2 < meta['partmax']
+        # Match the exact epoch before comparing the two four-step intervals.
+        np.testing.assert_allclose(h['aexp'].item(),0.016713407728917315,rtol=1.e-11,atol=0)
         if meta['model']=='l':
             src = meta['source']
             assert src['old_mpi']==meta['original'] and src['new_mpi']==meta['ranks']
@@ -110,7 +130,12 @@ def compare():
     mismatches = [dict(step=int(ref[i,0]),column=int(k),original=ref[i,k],value=test[i,k])
                   for i,k in np.argwhere(violations)]
     ratio = old['mean_excluding_first']/new['mean_excluding_first']
+    rate_ratio = new['cost']['ln_a_per_hour']/old['cost']['ln_a_per_hour']
+    np.testing.assert_allclose(rate_ratio,ratio,rtol=1.e-7,atol=0)
     result = dict(model=meta['model'],start=meta['step'],ranks=[old['ranks'],new['ranks']],
+                  throughput_ratio=rate_ratio,
+                  core_hour_ratio=new['cost']['core_hours']/old['cost']['core_hours'],
+                  cost=[old['cost'],new['cost']],
                   baseline=old['seconds'],trial=new['seconds'],speedup_excluding_first=ratio,
                   inventory_violations=mismatches,peak_momentum_error_over_energy_scale=max(np.linalg.norm(delta,axis=1)/scale),
                   speedup_with_startup=old['elapsed_through_fourth']/new['elapsed_through_fourth'],

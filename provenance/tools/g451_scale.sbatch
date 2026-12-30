@@ -47,6 +47,7 @@ py(){ env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
 py g451_scale.py check
 env | grep -E '^(RAR_|PHASE0_|I_MPI_|OMP_|MKL_)' | LC_ALL=C sort >runtime.txt
 scontrol show hostnames "$SLURM_JOB_NODELIST" >hosts.txt
+printf '%s\n' "$SLURM_TASKS_PER_NODE" >placement.txt
 TIMEFORMAT='%3R'
 { time srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 \
     --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null; } \
@@ -58,16 +59,20 @@ test "${#backups[@]}" = 0
 test "${#logs[@]}" = "$ranks"
 grep -Fq 'Run completed' rank_0.log
 for file in "${logs[@]}"; do
-    if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling|NaN_CHK.*= *[1-9]' "$file"; then
+    if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling|NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "$file"; then
         echo "Failed diagnostics in $file"; exit 1
     fi
 done
 sha256sum rank_*.log launcher.log >logs.sha256
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 (cd "$copy"; sha256sum --strict --status -c checkpoint.sha256)
-py g451_scale.py compare
-py zoom_resume.py compare "$model" "$prior" output_00003/data_00003.h5 >overlap.json
+# Run the time series and restart checks independently. A failed check must
+# still stop release, even if the other check has a usable timing result.
+status=0
+py g451_scale.py compare || status=1
+py zoom_resume.py compare "$model" "$prior" output_00003/data_00003.h5 >overlap.json || status=1
+test "$status" = 0
 sha256sum job.sbatch revision.txt stage.sh claimed/jobid run.txt policy.txt effective.nml layout.json \
-    runtime.txt hosts.txt timing.txt baseline.json trial.json comparison.json overlap.json \
+    runtime.txt hosts.txt placement.txt timing.txt baseline.json trial.json comparison.json overlap.json \
     logs.sha256 inputs.sha256 parents.sha256 >artifacts.sha256
 echo "G451_SCALE_VERIFIED_${model}_$ranks" >COMPLETE

@@ -27,12 +27,22 @@ case "$model" in
               mond_type=1 mond_mu_type=1) ;;
  *) exit 2 ;;
 esac
+case "$model:${3:-$ranks}" in
+ l:32|q:64) ;;
+ l:128) ranks=128; mem=4096; pack=1896533
+        digest=d3437764de4a9ca34b2a4217c7808a585eb32b267e5afc78ffe486d08bb86209 ;;
+ q:128) ranks=128; mem=6144; pack=1896534
+        digest=48389eb736bb761c5aed0e01fb45f75a4ca4cf43296ecb6f09c05b829f79b561 ;;
+ *) exit 2 ;;
+esac
 prior=$base/runs/g451_extend_${model}_$id
 later=$base/runs/g451_step621_${model}_$ref
 copy=$base/analysis/g451_repack_$pack
 grep -Fxq "G451_REPACK_VERIFIED_${model}_$ranks" "$copy/COMPLETE"
 grep -Fxq "G451_EXTENDED_VERIFIED $model" "$prior/COMPLETE"
 test "$copy/original" -ef "$prior/output_00003"
+test ! -e "$prior/output_00003/POISSON_PHI_VALID"
+test ! -e "$copy/output_00003/POISSON_PHI_VALID"
 test "$later/output_00003/data_00003.h5" -ef "$prior/output_00003/data_00003.h5"
 test ! -e "$copy/FAILED"
 cmp "$prior/ramses_final3d" "$later/ramses_final3d"
@@ -79,6 +89,18 @@ for setting in "${specific[@]}" nrestart=3 "nstepmax=$end" noutput=1 aout=1.1 to
 done
 grep -Fq "feedback_mode='channel_resolved'" effective.nml
 grep -Fq 'use_snii=.true.' effective.nml
+if [[ $ranks == 128 ]]; then
+    # Freeze the physical comparison to exactly the same input and four
+    # reference updates used by the two smaller scaling runs.
+    if [[ $model == l ]]; then
+        expected=3144d98216033545b2a63cd2f5c1acece216ecb10138bb671d7f408fa3c3aac9
+        refsum=ee222ff7d3c9cc87170284a01d0cd265dc9b1416823da4b090a3d0a591faf462
+    else
+        expected=d59373bc433140da23fd767fa36076ed1921164f73266dc77324cff241d535b4
+        refsum=4f4bc329a01d4b424f4d69f6938b7ba6c22ccf03ae679b0905f40eaa64e0de50
+    fi
+    printf '%s  effective.nml\n%s  reference.txt\n' "$expected" "$refsum" |sha256sum --strict --status -c -
+fi
 free=$(df -B1 --output=avail .|tail -1)
 test "$free" -gt 4294967296
 cat >policy.txt <<EOF
