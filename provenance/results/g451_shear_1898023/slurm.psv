@@ -1,0 +1,7 @@
+JobID|JobName|State|ExitCode|Start|End|Elapsed|AllocCPUS|ReqMem
+1898023|rar-g451-shear-history|COMPLETED|0:0|2026-12-30T13:14:09|2026-12-30T13:17:51|00:03:42|1|6G
+1898084|rar-g451-shearplot|COMPLETED|0:0|2026-12-30T13:18:23|2026-12-30T13:18:26|00:00:03|1|1G
+1898087|rar-g451-shear-step621|PENDING|0:0|Unknown|Unknown|00:00:00|0|6G
+1898088|rar-g451-shear-z39|PENDING|0:0|Unknown|Unknown|00:00:00|0|6G
+1898089|rar-g451-shear-control|PENDING|0:0|Unknown|Unknown|00:00:00|0|6G
+1898095|rar-g451-shearplot-mask|COMPLETED|0:0|2026-12-30T13:19:26|2026-12-30T13:19:28|00:00:02|1|1G
