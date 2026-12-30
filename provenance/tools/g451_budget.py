@@ -20,11 +20,16 @@ RUNS = [
 LIMIT = 46 * 3600
 
 
-def series(path, model, number, bill):
+def series(path, model, number, bill, *, ranked=False):
     """Read only the updates ending at the saved state, including the restart cost."""
     state = json.loads((path / "summary.json").read_text())
     policy = json.loads((path / "policy.json").read_text())
-    assert bill["State"] == "COMPLETED" and int(bill["AllocCPUS"]) == (8 if model == "l" else 16)
+    ranks = 8 if model == "l" else 16
+    if ranked:
+        assert number == 6 and policy["route"] == "early" and policy["writer_ranks"] == ranks
+        ranks *= 4
+        assert policy["reader_ranks"] == ranks and policy["output_number"] == number
+    assert bill["State"] == "COMPLETED" and int(bill["AllocCPUS"]) == ranks
     assert state["model"] == model and policy["noutput"] == 1 and policy["expected_backups"] == 0
     elapsed = int(bill["ElapsedRaw"])
     prefix = f"output_{number:05d}"
@@ -33,7 +38,7 @@ def series(path, model, number, bill):
     info = saved.with_name(f"info_{number:05d}.txt")
     head = dict(tuple(s.strip() for s in row.split("=", 1))
                 for row in info.read_text().splitlines() if "=" in row)
-    assert int(head["nstep_coarse"]) == state["step"]
+    assert int(head["ncpu"]) == ranks and int(head["nstep_coarse"]) == state["step"]
     assert isclose(float(head["aexp"]), state["aexp"], rel_tol=1.e-11)
     key = b"after_cooling" if model == "l" else b"after_native_birth"
     rows = [(policy["start_step"], policy["start_aexp"], 0.)]

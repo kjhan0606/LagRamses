@@ -18,12 +18,17 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 mode=$2
-[[ $rev =~ ^[a-f0-9]{40}$ && ( $mode == test || $mode == arm || $mode == plan ) ]]
+[[ $rev =~ ^[a-f0-9]{40}$ && $mode =~ ^(test|arm|plan|rank-test|early|follow)$ ]]
 show(){ git -C "$repo" show "$rev:$1"; }
 cmp "$0" <(show provenance/tools/g451_z24.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 test "$(df -B1 --output=avail "$base"|tail -1)" -gt 1073741824
 out=$base/analysis/g451_z24_$SLURM_JOB_ID
+ranked=false
+if [[ $mode == rank-test || $mode == early || $mode == follow ]]; then
+    ranked=true
+    out=$base/analysis/g451_ranked_$SLURM_JOB_ID
+fi
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 echo "$rev" >revision.txt
@@ -56,12 +61,29 @@ for f in g451_rank_epoch.py g451_writer.py g451_resume.sbatch g451_pair_update.s
     cmp "tools/$f" "$checked/$f"
 done
 sha256sum "$checked"/{COMPLETE,artifacts.sha256,inputs.sha256,parents.sha256} >parents.sha256
-sha256sum job.sbatch revision.txt tools/* *_baseline.json *_cells.json staging.json >inputs.sha256
+extra=()
+if $ranked; then
+    for f in g451_ranked.py test_g451_ranked.py test_g451_rank_epoch.py g451_birth_conditions.py ramses_snapshot_units.py;do
+        show "provenance/tools/$f" >"tools/$f"
+    done
+    mkdir -p results/g451_z39_1804886
+    for m in l q;do
+        cp "$checked/${m}_control.nml" results/g451_z39_1804886/
+    done
+    stage g451_writer_1899194 comparison.json tools/writers.json
+    for i in 8 32;do stage g451_l4_check_1897595 history$i.json history$i.json;done
+    for i in 16 64;do stage g451_q4_check_1897349 history$i.json history$i.json;done
+    show provenance/results/g451_resources_1891397/resources.json >history.json
+    show provenance/results/g451_resources_1891397/artifacts.sha256 | awk '$2=="resources.json"{print $1"  history.json"}' |
+        sha256sum --strict --status -c -
+    extra=(history*.json results/g451_z39_1804886/*_control.nml)
+fi
+sha256sum job.sbatch revision.txt tools/* *_baseline.json *_cells.json staging.json "${extra[@]}" >inputs.sha256
 python=/home/kjhan/miniconda3/bin/python
 export TMPDIR=$out
 files=(inputs.sha256 parents.sha256 revision.txt job.sbatch)
 case $mode in
-    test)
+    test|rank-test)
         [[ $# == 2 ]]
         for path in "$base"/runs/{g451_extend_l_1804770,g451_step621_q_1804835}; do
             (cd "$path"; sha256sum --strict --status -c artifacts.sha256
@@ -71,7 +93,17 @@ case $mode in
         done
         "$python" -sB tools/test_g451_z24.py >tests.log
         files+=(tests.log checks.json rss.psv)
-        result=G451_Z24_TEST_VERIFIED ;;
+        result=G451_Z24_TEST_VERIFIED
+        if $ranked;then
+            "$python" -sB tools/test_g451_ranked.py >>tests.log
+            files+=(ranked.json)
+            result=G451_RANKED_TEST_VERIFIED
+        fi ;;
+    early|follow)
+        [[ $# == 3 && $3 =~ ^[1-9][0-9]*$ ]]
+        "$python" -sB tools/g451_ranked.py "$rev" "$mode" "$3" | tee submission.log
+        files+=(graph.json children.jsonl submission.log rss.psv plan.json l/effective.nml q/effective.nml)
+        result=G451_RANKED_${mode^^}_SUBMITTED ;;
     arm|plan)
         [[ $# == 3 && $3 =~ ^[1-9][0-9]*$ ]]
         "$python" -sB tools/g451_z24.py "$rev" "$mode" "$3" | tee submission.log

@@ -77,28 +77,32 @@ def lineage():
     return identify(owner, read(root/'plan.json'), [json.loads(line) for line in ledger.splitlines()])
 
 
-def ready(state, measured, m):
-    check_state(state, m)
+def ready(state, measured, m, z=29):
+    check_state(state, m, z)
     for key in ('step', 'active_stars', 'sinks'):
-        require(state[key] == measured[key], 'z29 pair mismatch '+key)
+        require(state[key] == measured[key], f'z{z} pair mismatch '+key)
     require(measured['births'] == state['cumulative_births'] and
-            math.isclose(measured['aexp'], state['aexp'], rel_tol=1.e-11), 'z29 epoch or births')
+            math.isclose(measured['aexp'], state['aexp'], rel_tol=1.e-11), f'z{z} epoch or births')
 
 
 def paths_for_pair(graph):
-    jobs, pin = graph['jobs'], PINS[graph['owner']]
+    early = graph.get('route') == 'early'
+    z = 39 if early else 29
+    stage = f'z{z}'
+    jobs = graph['jobs']
+    pin = graph['pin'] if 'route' in graph else PINS[graph['owner']]
     pair = ANALYSIS/('g451_pair_update_'+jobs['kin'])
-    verify(pair, 'G451_PAIR_VERIFIED z29', pin, 'sources.sha256')
+    verify(pair, 'G451_PAIR_VERIFIED '+stage, previous.PAIR_REV if early else pin, 'sources.sha256')
     report = read(pair/'report.json')
-    require(report['stage'] == 'z29' and report['scope'] == 'pair', 'expected z29 pair')
-    paths = {m: RUNS/f'g451_z29_{m}_{jobs[m]}' for m in ('l', 'q')}
-    snapshots = ['z29']
+    require(report['stage'] == stage and report['scope'] == 'pair', 'expected '+stage+' pair')
+    paths = {m: RUNS/f'g451_{stage}_{m}_{jobs[m]}' for m in ('l', 'q')}
+    snapshots = [stage]
     for m, path in paths.items():
-        verify(path, 'G451_Z29_VERIFIED '+m, pin, 'inputs.sha256', 'logs.sha256', 'checkpoint.sha256')
-        ready(read(path/'summary.json'), report['models'][m], m)
-        number = 6 if m == 'l' else graph['q_number']
+        verify(path, f'G451_Z{z}_VERIFIED '+m, pin, 'inputs.sha256', 'logs.sha256', 'checkpoint.sha256')
+        ready(read(path/'summary.json'), report['models'][m], m, z)
+        number = 5 if early else (6 if m == 'l' else graph['q_number'])
         snapshots.append(str(path/f'output_{number:05d}'/f'data_{number:05d}.h5'))
-    require(snapshots == (pair/'snapshots.txt').read_text().split(), 'wrong z29 files')
+    require(snapshots == (pair/'snapshots.txt').read_text().split(), 'wrong '+stage+' files')
     return paths
 
 
@@ -123,14 +127,14 @@ def rss(table, job, ranks):
     return peak
 
 
-def memory(table, m, job, state, baseline):
+def memory(table, m, job, state, baseline, *, ranked=False):
     low, high = TESTS[m]
     writer, reader = LAYOUT[m][2:4]
     before = rss(table, low, writer)
     after = rss(table, high, reader)
-    latest = rss(table, job, writer)
+    latest = rss(table, job, reader if ranked else writer)
     # Scale the measured reader peak by the largest observed increase.
-    growth = max(1., latest/before, state['leaves']/baseline['leaves'],
+    growth = max(1., latest/(after if ranked else before), state['leaves']/baseline['leaves'],
                  state['checkpoint_bytes']/baseline['checkpoint_bytes'])
     # 1895771 failed the subsequent net momentum comparison. Its 64-task
     # MPI step completed and recorded a larger peak on the earlier input.
@@ -164,6 +168,8 @@ def forecast(past, m, factor):
 
 
 def plan_for(graph):
+    ranked = graph.get('route') == 'follow'
+    require('route' not in graph or (ranked and graph['q_number'] == 6), 'unexpected z29 route')
     paths = paths_for_pair(graph)
     jobs = graph['jobs']
     table = accounting([str(j) for j in previous.PARENTS.values()] +
@@ -176,7 +182,7 @@ def plan_for(graph):
         num = graph['q_number'] if m == 'q' else 6
         other = paths['l' if m == 'q' else 'q']
         state = read(parent/'summary.json')
-        peak = memory(table, m, jobs[m], state, read(Path(m+'_baseline.json')))
+        peak = memory(table, m, jobs[m], state, read(Path(m+'_baseline.json')), ranked=ranked)
         old = str(previous.PARENTS[m])
         history = [(RUNS/f'g451_z39_{m}_{old}', 5, old)]
         if num == 7:
@@ -184,13 +190,14 @@ def plan_for(graph):
             verify(mid, 'G451_Z34_VERIFIED q', PINS[graph['owner']], 'logs.sha256')
             history.append((mid, 6, jobs['mid']))
         history.append((parent, num, jobs[m]))
-        rows = [series(root, m, n, table[j]) for root, n, j in history]
+        rows = [series(root, m, n, table[j], ranked=ranked and n == 6) for root, n, j in history]
         prior = read(budget/'budget.json')['models'][m]['forecasts']['z29']
         projection = forecast(rows, m, prior['previous_max_ratio'])
         Path(m).mkdir()
         with chdir(m):
             shutil.copyfile(TOOLS/'zoom_hydro_runtime.sh', 'zoom_hydro_runtime.sh')
-            policy = prepare(m, parent, read(other/'summary.json'), num, LAYOUT[m][3], BASE/'builds')
+            policy = prepare(m, parent, read(other/'summary.json'), num, LAYOUT[m][3], BASE/'builds',
+                             'follow' if ranked else 'standard')
             sha = digest(Path('effective.nml'))
         models[m] = dict(memory=peak, budget_at_previous_ranks=projection, effective_sha256=sha,
                          **policy)
@@ -202,21 +209,30 @@ def plan_for(graph):
 
 def args_for(role, owner, revision, graph, ids, plan=None):
     prev = graph['jobs']
-    name = 'rar-g451-z24-'+role
+    early = graph.get('route') == 'early'
+    stage = 'z29' if early else 'z24'
+    name = 'rar-g451-'+stage+'-'+role
     required = [owner]
-    if role == 'plan':
+    if role == 'follow':
+        require(early, 'unexpected follow-up')
+        required.extend([ids['l'], ids['q'], ids['kin']])
+        args = [str(TOOLS/'g451_z24.sbatch'), revision, 'follow', owner]
+    elif role == 'plan':
         required.extend([prev['l'], prev['q'], prev['kin']])
         args = [str(TOOLS/'g451_z24.sbatch'), revision, 'plan', owner]
     elif role == 'kin':
         required.extend([ids['l'], ids['q']])
+        pin = previous.PAIR_REV if early else (revision if 'route' in graph else PINS[graph['owner']])
         args = ['--time=00:30:00', '--mem=8G', str(TOOLS/'g451_pair_update.sbatch'),
-                revision, 'z24', prev['kin'], PINS[graph['owner']], ids['l'], ids['q'],
-                prev['l'], prev['q'], format(graph['q_number'], '05d')]
+                revision, stage, prev['kin'], pin, ids['l'], ids['q']]
+        if not early:
+            args.extend([prev['l'], prev['q'], format(graph['q_number'], '05d')])
     else:
         partner = 'q' if role == 'l' else 'l'
+        mode = {None:'--from-z29', 'early':'--ranked-z39', 'follow':'--ranked-z29'}[graph.get('route')]
         args = ['--ntasks='+str(LAYOUT[role][3]), f'--mem-per-cpu={GIB[role]}G',
                 '--time=46:00:00', str(TOOLS/'g451_resume.sbatch'), revision,
-                'g451', '--from-z29', prev[role], role, prev[partner], plan['models'][role]['effective_sha256']]
+                'g451', mode, prev[role], role, prev[partner], plan['models'][role]['effective_sha256']]
     return OPTS+['--job-name='+name, '--dependency=afterok:'+':'.join(required)]+args
 
 def no_duplicate(owner, queue, runs):
@@ -232,7 +248,12 @@ def dispatch(owner, revision, graph, claim, submit, plan=None):
     claim.mkdir()
     (claim/'owner').write_text(owner+'\n')
     ids = {}
-    for role in (['plan'] if plan is None else ['q', 'l', 'kin']):
+    roles = ['plan'] if plan is None else ['q', 'l', 'kin']
+    stage = 'z24'
+    if graph.get('route') == 'early':
+        roles.append('follow')
+        stage = 'z29'
+    for role in roles:
         argv = args_for(role, owner, revision, graph, ids, plan)
         job = submit(argv).strip()
         require(re.fullmatch('[1-9][0-9]*', job) and job not in (owner, *graph['jobs'].values(), *ids.values()),
@@ -240,7 +261,7 @@ def dispatch(owner, revision, graph, claim, submit, plan=None):
         ids[role] = job
         item = dict(role=role, id=job, argv=argv)
         if role in ('l', 'q'):
-            item['namelist'] = str(RUNS/f'g451_z24_{role}_{job}'/'effective.nml')
+            item['namelist'] = str(RUNS/f'g451_{stage}_{role}_{job}'/'effective.nml')
         with (claim/'children.jsonl').open('a') as stream:
             stream.write(json.dumps(item)+'\n')
         print(json.dumps(item), flush=True)
