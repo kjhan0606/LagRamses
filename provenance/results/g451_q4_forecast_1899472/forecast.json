@@ -1,0 +1,139 @@
+{
+  "start_z": 48.98211316298375,
+  "end_z": 39,
+  "updates": 158,
+  "trial16": {
+    "job": "1897269",
+    "ranks": 16,
+    "placement": "grammar[015,020-021,028,090]",
+    "peak_rank_gib": 10.001594543457031,
+    "requested_per_rank_gib": 16.0,
+    "wait_s": 1824.0,
+    "elapsed_s": 2125,
+    "seconds": [
+      646.71,
+      448.55,
+      448.99,
+      451.46
+    ],
+    "mean_after_first_s": 449.6666666666667,
+    "fixed_s": 776.0,
+    "hours": 19.82601851851852,
+    "core_hours": 317.2162962962963,
+    "observed_step_range_h": [
+      19.777319444444448,
+      19.904227777777777
+    ]
+  },
+  "trial64": {
+    "job": "1897270",
+    "ranks": 64,
+    "placement": "grammar[005-006,020,036,038-039,058,064-065,077,080-082,087,091,100-101]",
+    "peak_rank_gib": 2.029682159423828,
+    "requested_per_rank_gib": 4.0,
+    "wait_s": 19.0,
+    "elapsed_s": 664,
+    "seconds": [
+      179.68,
+      121.13,
+      121.54,
+      121.15
+    ],
+    "mean_after_first_s": 121.27333333333333,
+    "fixed_s": 300.18,
+    "hours": 5.372248148148149,
+    "core_hours": 343.8238814814815,
+    "observed_step_range_h": [
+      5.365997222222222,
+      5.383877777777778
+    ]
+  },
+  "step_speedup": 3.7078775218514655,
+  "interval_speedup": 3.690450994031742,
+  "interval_core_hour_ratio": 1.0838783678387454,
+  "extra_wait_break_even_h": 14.453770370370371,
+  "fixed_update_cost_assumed": true,
+  "queue_delay_in_forecast": false,
+  "lcdm": {
+    "last_update": 713,
+    "scale_factor": 0.01899240138935778,
+    "redshift": 51.65263615165278,
+    "elapsed_clock_s": 30037.16,
+    "prefix_bytes": 2969211,
+    "prefix_sha256": "ee5acd48ad8de3dd325ebafbfe0f1c33bdeb9fe2bf98b3dbc21a3e3ceef46ed6",
+    "target": 0.020007157295233967,
+    "target_redshift": 48.98211316298375,
+    "state": "RUNNING",
+    "windows": {
+      "4": {
+        "mean_step_s": 215.6925000000001,
+        "mean_delta_ln_a": 0.0008999704324321906,
+        "remaining_updates": 58,
+        "remaining_h": 3.4703430555555577,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:39:28",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.921546527777787
+      },
+      "12": {
+        "mean_step_s": 210.92583333333337,
+        "mean_delta_ln_a": 0.0009003484020930985,
+        "remaining_updates": 58,
+        "remaining_h": 3.3935467592592614,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:34:51",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.594500231481486
+      },
+      "141": {
+        "mean_step_s": 211.23794326241133,
+        "mean_delta_ln_a": 0.0009001994093334061,
+        "remaining_updates": 58,
+        "remaining_h": 3.398575197005517,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:35:09",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.615914440504334
+      }
+    }
+  },
+  "conditional_pair": {
+    "4": {
+      "lcdm8_hours": 14.921546527777787,
+      "with_q16": {
+        "pair_hours": 19.82601851851852,
+        "earliest_no_queue_kst": "2026-12-31T15:29:01"
+      },
+      "with_q64": {
+        "pair_hours": 14.921546527777787,
+        "earliest_no_queue_kst": "2026-12-31T10:34:45"
+      }
+    },
+    "12": {
+      "lcdm8_hours": 14.594500231481486,
+      "with_q16": {
+        "pair_hours": 19.82601851851852,
+        "earliest_no_queue_kst": "2026-12-31T15:24:24"
+      },
+      "with_q64": {
+        "pair_hours": 14.594500231481486,
+        "earliest_no_queue_kst": "2026-12-31T10:10:31"
+      }
+    },
+    "141": {
+      "lcdm8_hours": 14.615914440504334,
+      "with_q16": {
+        "pair_hours": 19.82601851851852,
+        "earliest_no_queue_kst": "2026-12-31T15:24:42"
+      },
+      "with_q64": {
+        "pair_hours": 14.615914440504334,
+        "earliest_no_queue_kst": "2026-12-31T10:12:06"
+      }
+    }
+  },
+  "pending_states": {
+    "1804893": "PENDING",
+    "1804895": "PENDING"
+  }
+}

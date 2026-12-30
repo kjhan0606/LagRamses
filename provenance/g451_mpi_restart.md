@@ -35,7 +35,7 @@ Check the simulation step and the batch exit codes separately. [ΛCDM jobs 18963
 
 Each comparison uses the full box and an independent run at the original rank count. The times average updates two through four. Queue delays, refinement, memory requirements and feedback can change the expected benefit. The [128-rank ΛCDM experiment](results/g451_l128_1898609/) and [128-rank QUMOND input check](results/g451_q128_1898663/) distinguish initial data from evolved fields. A matching input alone does not qualify an allocation for production.
 
-The [existing jobs](results/g451_q4_forecast_1897603/continuations.txt) have fixed scripts and executables. [Controller 1898584](results/g451_z24_1898579/) can plan the change to 32 and 64 ranks after the two redshift-29 parents and their measurements pass the checks. It does not modify earlier submissions.
+The [existing jobs through redshift 39](results/g451_q4_forecast_1897603/continuations.txt) have fixed scripts and executables. The original [controller 1898584](results/g451_z24_1898579/) was designed to change the rank counts after redshift 29. It is now part of the standby schedule.
 
 ## Checks before a future allocation
 
@@ -43,4 +43,6 @@ The [writer check](tools/g451_writer.py) compares the header, Hilbert boundaries
 
 [Job 1899274](results/g451_rank_epoch_1899274/staging.json) tested the existing redshift-29 transition and an optional earlier transition at redshift 39. The latter would use 8 → 32 → 32 ranks for ΛCDM and 16 → 64 → 64 for QUMOND. The first transition rebuilds the domains. The second reuses them. These tests combined example headers with archived stellar arrays and checked the resulting decks. They did not evolve gas. Job 1899247 had stopped because the negative test expected an assertion when the new check raised a specific writer error. The corrected test requires the exact error and both counts.
 
-[Job 1899285](results/g451_z24_1899285/checks.json) simulated the original scheduling paths with the updated checks. Both passed, including the optional stop for QUMOND at redshift 34. The earlier transition remains an option for a new submission. Jobs 1804895 and 1804893 and their existing descendants still use the revisions recorded at submission. No earlier transition was scheduled by these tests.
+[Job 1899285](results/g451_z24_1899285/checks.json) simulated the original scheduling paths with the updated checks. Both passed, including the optional stop for QUMOND at redshift 34. [Job 1899441](results/g451_ranked_1899441/ranked.json) then tested the earlier transition and the use of measured high-rank costs at redshift 29.
+
+[Controller 1899452](results/g451_q4_forecast_1899472/) is queued to evaluate the earlier transition after the redshift-39 analysis. The [Slurm record](results/g451_q4_forecast_1899472/queue.txt) shows how the original controllers depend on its outcome. The 32- and 64-rank production jobs can only be submitted after the measurements pass.

@@ -1,0 +1,34 @@
+2026-12-30T16:11:32+09:00
+1804836|rar-g451-621-l|RUNNING|(null)|3854|8|32G|grammar[008,011,029,085]
+1804893|rar-g451-z39-q|PENDING|afterok:1804836(unfulfilled)|8418|16|20G|(Dependency)
+1804895|rar-g451-z39-l|PENDING|afterok:1804836(unfulfilled)|8418|8|32G|(Dependency)
+1804899|rar-g451-z39-mass|PENDING|afterok:1804893(unfulfilled),afterok:1804895(unfulfilled)|1|1|1G|(Dependency)
+1890199|rar-g451-z39-kin|PENDING|afterok:1804893(unfulfilled),afterok:1804895(unfulfilled),afterok:1890162(unfulfilled)|1|1|5G|(Dependency)
+1890337|rar-g451-b-z29|PENDING|afterok:1804895(unfulfilled),afterok:1804893(unfulfilled)|1|1|1G|(Dependency)
+1891436|rar-g451-resources|PENDING|afterok:1890337(unfulfilled)|1|1|1G|(Dependency)
+1892584|rar-g451-next|PENDING|afterok:1891436(unfulfilled),afterok:1890199(unfulfilled),afterok:1804899(unfulfilled),afternotok:1899452(unfulfilled)|1|1|2G|(Dependency)
+1893177|rar-g451-window|PENDING|afterany:1892584(unfulfilled),afterok:1891436(unfulfilled),afterok:1890199(unfulfilled),afterok:1804899(unfulfilled),afternotok:1899452(unfulfilled)|1|1|2G|(Dependency)
+1896552|rar-g451-scale-q128|PENDING|(null)|7454|128|6G|(Priority)
+1898584|rar-g451-z24-arm-6G|PENDING|afterok:1893177(unfulfilled),afternotok:1899452(unfulfilled)|1|1|2G|(Dependency)
+1898618|rar-g451-l128-128|PENDING|(null)|7429|128|6G|(Priority)
+1899452|rar-g451-rank-early|PENDING|afterok:1891436(unfulfilled),afterok:1890199(unfulfilled),afterok:1804899(unfulfilled)|1|1|2G|(Dependency)
+1892584|sbatch --parsable --dependency=afterok:1891436:1890199:1804899 --kill-on-invalid-dep=yes /gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892570/job.sbatch f19744198dd88a4d34da43ad6fed202bb8963c97 direct 1892570
+1893177|sbatch --parsable --job-name=rar-g451-window --kill-on-invalid-dep=yes --dependency=afterany:1892584,afterok:1891436:1890199:1804899 /gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1893143/job.sbatch 344ad197f41c6f5dd3868b2c92439d7e42bb99e6 split 1893143
+1898584|sbatch --parsable --hold --job-name=rar-g451-z24-arm-6G --dependency=afterok:1893177 --kill-on-invalid-dep=yes --no-requeue provenance/tools/g451_z24.sbatch 69dda6b43556dee478d8a1d4fdb4d74f04c1c6b8 arm 1898579
+1899452|sbatch --parsable --hold --partition=normal --job-name=rar-g451-rank-early --dependency=afterok:1891436:1890199:1804899 --kill-on-invalid-dep=yes --no-requeue /gpfs/kjhan/RAR_QUMOND/analysis/g451_ranked_1899441/job.sbatch b831687570675075ffda74381d7bd7932fa02bad early 1899441
+1899452 stored script 49fbe660ad51b6414b3450a9fcd3881a3dc1b46e149a4b2f3acf9fc30a50c923  -
+   JobState=PENDING Reason=Dependency Dependency=afterok:1891436(unfulfilled),afterok:1890199(unfulfilled),afterok:1804899(unfulfilled)
+   KillOInInvalidDependent=Yes
+1898584 stored script 69e49d1c2dd3bc7b76060087ba7a5ff132a2e467237b4bfa98c55a71d7e4211f  -
+   JobState=PENDING Reason=Dependency Dependency=afterok:1893177(unfulfilled),afternotok:1899452(unfulfilled)
+   KillOInInvalidDependent=Yes
+1893177 stored script c23e99952d6a29c5919ef1ccde8f0ca8373929a21d89fb79f66ac760ac31beeb  -
+   JobState=PENDING Reason=Dependency Dependency=afterany:1892584(unfulfilled),afterok:1891436(unfulfilled),afterok:1890199(unfulfilled),afterok:1804899(unfulfilled),afternotok:1899452(unfulfilled)
+   KillOInInvalidDependent=Yes
+1892584 stored script 73084404d768af173295015a1b3720b9822ed70adcbe601b4ce407ed2794c7fb  -
+   JobState=PENDING Reason=Dependency Dependency=afterok:1891436(unfulfilled),afterok:1890199(unfulfilled),afterok:1804899(unfulfilled),afternotok:1899452(unfulfilled)
+   KillOInInvalidDependent=Yes
+1899430|rar-g451-shift-test|FAILED|1:0|00:00:08
+1899441|rar-g451-shift-test|COMPLETED|0:0|00:00:08
+1899472|rar-g451-q4-forecast|COMPLETED|0:0|00:00:01
+33369513525248
