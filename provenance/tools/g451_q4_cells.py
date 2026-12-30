@@ -117,11 +117,12 @@ def combine(levels, kind, region, ranks=(16, 64)):
                 zero_reference=sum(v['zero_reference'] for _, v in data))
 
 
-def match(a, b, step):
+def match(a, b, step, ranks=(16, 64)):
+    assert ranks in ((16, 64), (16, 128))
     levels = sorted(int(s.split('_')[1]) for s in a['amr'])
     assert levels == list(range(1, levels[-1]+1)) and 8 <= levels[-1] <= 20
     spec = replace(ZOOM['q'], levels=range(1, levels[-1]+1))
-    for f, n in ((a, 16), (b, 64)):
+    for f, n in zip((a, b), ranks, strict=True):
         check_schema(f, 'q', n, step, spec)
         source_record(f, 'q', spec, n)
         h = f['header'].attrs
@@ -132,7 +133,7 @@ def match(a, b, step):
     expected, moved, by_level = 1, 0, {}
     for lev in levels:
         name = f'level_{lev}'
-        order, leaf = align(a['amr'][name], b['amr'][name], lev, expected)
+        order, leaf = align(a['amr'][name], b['amr'][name], lev, expected, ranks)
         moved += int(np.count_nonzero(order != np.arange(expected)))
         expected = int(leaf.size-leaf.sum())
         if not leaf.any():
@@ -145,7 +146,7 @@ def match(a, b, step):
                   levels=by_level,
                   max_field_scaled=max(v['scaled'] for row in by_level.values() for v in row['fields'].values()))
     for kind in ('velocity', 'acceleration'):
-        result[kind] = {region: combine(by_level, kind, region) for region in ('all', 'zoom')}
+        result[kind] = {region: combine(by_level, kind, region, ranks) for region in ('all', 'zoom')}
     return result
 
 
