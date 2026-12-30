@@ -1,0 +1,5 @@
+G451 QUMOND short restart, update 621, 64 ranks at 8192 MiB per CPU.
+Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/g451_qdirect64_ADLJ07m8/effective.nml
+Read /gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004 via link. No new output epochs.
+noutput=1 aout=1.1 (dummy) tout=1e100 foutput=fbackup=1000000000.
+Zero dumps or backups, 0 dump bytes. Reserve 4 GiB for code and logs. 35710371364864 bytes available.

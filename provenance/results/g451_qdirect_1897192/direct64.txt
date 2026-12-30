@@ -1,0 +1,22 @@
+ FFTW3 CPU direct Poisson solver enabled (use_fftw=T)
+ RAR_QUMOND_REPARTITION_V1          16          64
+ HDF5: grid-balanced Hilbert bound_key rebuilt for ncpu=          64
+ VARCPU balance: ndomain=64 total_grids=6937052 per-domain min/max/mean=76384/139628/  1.083914E+05 imbalance=  1.288183
+ HDF5 AMR restore done.
+ HDF5 hydro restore done.
+ HDF5 poisson restore done.
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ HDF5 particle restore done.
+ Time elapsed since startup:   25.8047276409343
+ Forcing load_balance after variable-ncpu restart
+ load_balance total:            4.811 s
+ Variable-ncpu restart block done, entering time step
+ RAR_QUMOND_RESTART_CLOCK_V1         621  -50.4539181093034
+ RAR_QUMOND_FFT_PRECOND_V1      758744          22
+ RAR_QUMOND_FFT_PRECOND_V1      758744          15
+ RAR_QUMOND_EVOLVE_END_V1         621  -50.4539181093034
+ RAR_QUMOND_FFT_PRECOND_V1      758744          22
+ RAR_QUMOND_MPI_REGRID_V1         621  -50.4114181093034
+ Time elapsed since last coarse step:  170.83 s      225.17 mus/pt      225.17 mus/pt (av)
+ Total running time:   196.6400     s
+ Run completed
