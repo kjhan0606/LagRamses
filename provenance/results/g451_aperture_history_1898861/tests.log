@@ -1,0 +1,9 @@
+test_missing_and_periodic (__main__.Check.test_missing_and_periodic) ... ok
+test_translation_of_gradient (__main__.Check.test_translation_of_gradient) ... ok
+test_trapezoids (__main__.Check.test_trapezoids) ... ok
+test_uniform_and_converging (__main__.Check.test_uniform_and_converging) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+OK
