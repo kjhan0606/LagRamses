@@ -1,0 +1,104 @@
+"""Map archived gas frames to exact leaf addresses for a native force replay."""
+import json
+from pathlib import Path
+import sys
+
+import h5py
+import numpy as np
+
+from lcdm_g205_spatial_refinement_z49 import cell_keys, grid_parent_coordinates
+from ramses_snapshot_units import M_PER_KPC, physical_units
+from rar_zoom_ring_forces import leaf_forces, take_cells
+
+
+def directions(axis, count):
+    # The archived profile first normalizes j, then normalizes the supplied normal in measure().
+    normal = np.array(axis, dtype=float)
+    normal /= np.linalg.norm(normal)
+    normal /= np.linalg.norm(normal)
+    e = np.cross(np.eye(3)[np.argmin(np.abs(normal))], normal)
+    e /= np.linalg.norm(e)
+    phi = np.arange(count) * (2 * np.pi / count)
+    radial = np.cos(phi)[:,None]*e + np.sin(phi)[:,None]*np.cross(normal,e)
+    return radial, np.cross(normal,radial)
+
+
+def at_level(f, level, rows):
+    group = 'level_'+str(level)
+    amr = f['amr'][group]
+    assert np.all(take_cells(amr['son_flag'],rows)==0)
+    xyz = np.column_stack([take_cells(amr[f'xg_{d}'],rows//8) for d in (1,2,3)])
+    key = cell_keys(grid_parent_coordinates(xyz,level), 2**(level-1))*8 + rows%8
+    fields = np.column_stack([take_cells(f[name][group][prefix+str(d)],rows)
+                              for name,prefix,n in [('gravity','f_',3),('hydro','uold_',5)]
+                              for d in range(1,n+1)])
+    assert fields.shape==(len(rows),8) and np.isfinite(fields).all() and np.all(fields[:,3]>0)
+    return key, fields
+
+
+def plan(snapshot, frames):
+    """Keep distinct AMR keys even when several rays sample the same leaf."""
+    rng = np.random.default_rng(451572)
+    with h5py.File(snapshot) as f:
+        h = f['header'].attrs
+        a, box, h0, om = [h[k].item() for k in ('aexp','boxlen_ini','h0','omega_m')]
+        step = h['nstep_coarse'].item()
+        assert h['boxlen'].item()==1 and h['ncpu'].item()==8 and step==572
+        assert h['levelmin'].item()==8 and h['nlevelmax'].item()==20
+        assert f['particles'].attrs['npart_total'].item()==51043042
+        assert f['sinks'].attrs['nsink'].item()==f['particles'].attrs['nstar_tot'].item()==0
+        units = physical_units(snapshot,a,box,h0,om)
+        meta = dict(step=step, a=a, time=h['time'].item(), box_kpc=units.box_kpc,
+                    vel_kms=units.box_kpc*M_PER_KPC/units.time_seconds/1.e3,
+                    force_si=units.box_kpc*M_PER_KPC/units.time_seconds**2, azimuths=64)
+        points, selection, random = [], {}, {}
+        for key,frame in frames.items():
+            centre = np.array(frame['xyz_box'])
+            radial, _ = directions(frame['j_kpc_kms'],64)
+            r = np.array([row['r_kpc'] for row in frame['rings']])
+            assert r.tolist()==[.25,.5,1.,2.,4.,8.]
+            rays = (centre+(r[:,None,None]*radial).reshape(-1,3)/units.box_kpc)%1
+            selection[key] = slice(len(points),len(points)+1+len(rays))
+            points.extend(np.vstack((centre,rays)))
+        points = np.array(points)
+        levels,indices,old = leaf_forces(f,points,8,20)
+        requests = list(zip(levels.tolist(),indices.tolist(),strict=True))
+        all_leaves = 0
+        for level in range(8,21):
+            group = 'level_'+str(level)
+            if group not in f['amr']:
+                continue
+            leaves = np.flatnonzero(f['amr'][group]['son_flag'][:]==0)
+            if not len(leaves):
+                continue
+            all_leaves += len(leaves)
+            draw = rng.choice(leaves,size=min(512,len(leaves)),replace=False)
+            random[str(level)] = slice(len(requests),len(requests)+len(draw))
+            requests.extend((level,int(i)) for i in draw)
+        assert all_leaves==52667756
+        rows, maps = [], {}
+        for level in sorted(set(l for l,_ in requests)):
+            ids = np.unique([i for l,i in requests if l==level])
+            keys, data = at_level(f,level,ids)
+            for j in np.argsort(keys):
+                maps[level,ids[j]] = len(rows)
+                rows.append((int(level),int(keys[j]),data[j]))
+        ix = np.array([maps[pair] for pair in requests])
+        values = np.stack([row[2] for row in rows])
+        np.testing.assert_array_equal(values[ix[:len(points)],:3],old)
+        meta['frames'] = {k:dict(v,index=ix[selection[k]].tolist()) for k,v in frames.items()}
+        meta['samples'] = {k:ix[s].tolist() for k,s in random.items()}
+    addr = [(level,k) for level,k,_ in rows]
+    assert addr==sorted(set(addr)) and len(addr)<100000
+    Path('clock_cells.txt').write_text(f'{step} {len(addr)}\n'+''.join(f'{l} {k}\n' for l,k in addr))
+    # Only the cell addresses and scalar measurements are needed for the archive.
+    np.save('checkpoint_sample.npy',values,allow_pickle=False)
+    Path('geometry.json').write_text(json.dumps(meta,indent=2,allow_nan=False)+'\n')
+    print('Unique leaves',len(addr),'sampled levels',list(random),'frames',list(frames))
+
+
+if __name__=='__main__':
+    assert not sys.flags.optimize
+    profiles = json.loads(Path('measurements.json').read_text())['centre_rings']['l']['profiles']
+    assert set(profiles)=={'tag','partner_full'}
+    plan(Path(sys.argv[1]),profiles)
