@@ -1,0 +1,19 @@
+{
+  "ranks": 32,
+  "step": 576,
+  "header": {
+    "total": 51043042,
+    "dm": 51043042,
+    "stars": 0,
+    "sinks": 0,
+    "clouds": 0
+  },
+  "hdf5": {
+    "total": 51043042,
+    "dm": 51043042,
+    "stars": 0,
+    "sinks": 0,
+    "clouds": 0
+  },
+  "match": true
+}

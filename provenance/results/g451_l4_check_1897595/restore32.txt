@@ -1,0 +1,44 @@
+ RAR_LCDM_REPARTITION_V1           8          32
+ HDF5 AMR restore done.
+ HDF5 hydro restore done.
+ HDF5 poisson restore done.
+ RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1          32         572
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ Particle redistribution done. local_kept=     1409618 total=     1576844
+ RAR_LCDM_RESTORED_DM_V1              51043042
+ HDF5 particle restore done.
+ Variable-ncpu restart block done, entering time step
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   ==> Level=    9 Step=    4 Error= 6.063E-05
+   ==> Level=   10 Step=    4 Error= 6.025E-05
+   ==> Level=   11 Step=    4 Error= 6.159E-05
+   ==> Level=   12 Step=    7 Error= 4.284E-05
+ Time elapsed since last coarse step:   84.33 s       51.24 mus/pt       51.24 mus/pt (av)
+ Total running time:   117.5900     s
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   ==> Level=    9 Step=    4 Error= 6.062E-05
+   ==> Level=   10 Step=    4 Error= 6.026E-05
+   ==> Level=   11 Step=    4 Error= 6.161E-05
+   ==> Level=   12 Step=    5 Error= 7.242E-05
+ Time elapsed since last coarse step:   73.14 s       44.44 mus/pt       44.44 mus/pt (av)
+ Total running time:   190.7300     s
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   ==> Level=    9 Step=    4 Error= 6.062E-05
+   ==> Level=   10 Step=    4 Error= 6.025E-05
+   ==> Level=   11 Step=    4 Error= 6.153E-05
+   ==> Level=   12 Step=    5 Error= 7.285E-05
+ Time elapsed since last coarse step:   72.97 s       44.34 mus/pt       44.39 mus/pt (av)
+ Total running time:   263.7000     s
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   ==> Level=    9 Step=    4 Error= 6.069E-05
+   ==> Level=   10 Step=    4 Error= 6.024E-05
+   ==> Level=   11 Step=    4 Error= 6.142E-05
+   ==> Level=   12 Step=    5 Error= 7.315E-05
+ Time elapsed since last coarse step:   73.05 s       44.38 mus/pt       44.39 mus/pt (av)
+ Total running time:   336.7500     s
+   ==> Level=    8 FFT direct solve DONE (fast path)
+   ==> Level=    9 Step=    4 Error= 6.075E-05
+   ==> Level=   10 Step=    4 Error= 6.021E-05
+   ==> Level=   11 Step=    4 Error= 6.147E-05
+   ==> Level=   12 Step=    5 Error= 7.322E-05
+ Run completed

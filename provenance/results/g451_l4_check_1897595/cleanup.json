@@ -1,0 +1,19 @@
+{
+  "removed": [
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_l4_8_awQucDDa/output_00004",
+      "job": "1897531",
+      "files": 13,
+      "bytes": 17018817215,
+      "hash_list": "../g451_l4_8_1897531/raw.sha256"
+    },
+    {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_l4_32_hpkSmkAy/output_00004",
+      "job": "1897532",
+      "files": 13,
+      "bytes": 17018818384,
+      "hash_list": "../g451_l4_32_1897532/raw.sha256"
+    }
+  ],
+  "total_bytes": 34037635599
+}
