@@ -47,12 +47,14 @@ stage g451_l4_32_1897532 summary.json l_baseline.json
 stage g451_q4_64_1897270 summary.json q_baseline.json
 stage g451_l4_check_1897595 cells.json l_cells.json
 stage g451_q4_check_1897349 cells.json q_cells.json
-stage g451_rank_epoch_1898474 staging.json staging.json
-checked=$base/analysis/g451_rank_epoch_1898474
+stage g451_rank_epoch_1899274 staging.json staging.json
+checked=$base/analysis/g451_rank_epoch_1899274
 (cd "$checked";grep -Fxq G451_RANK_STAGING_VERIFIED COMPLETE
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256)
 cmp staging.json "$checked/staging.json"
-cmp tools/g451_rank_epoch.py "$checked/g451_rank_epoch.py"
+for f in g451_rank_epoch.py g451_writer.py g451_resume.sbatch g451_pair_update.sbatch;do
+    cmp "tools/$f" "$checked/$f"
+done
 sha256sum "$checked"/{COMPLETE,artifacts.sha256,inputs.sha256,parents.sha256} >parents.sha256
 sha256sum job.sbatch revision.txt tools/* *_baseline.json *_cells.json staging.json >inputs.sha256
 python=/home/kjhan/miniconda3/bin/python
