@@ -1,0 +1,10 @@
+Verified original owners. Repacking q 4 8
+level 1 1 1
+level 2 8 2
+level 3 64 15
+level 4 125 26
+level 5 125 27
+level 6 64 17
+level 7 64 48
+Verifying reverse permutation 204 arrays
+q peak/mean 1.853658536585366 1.0110864745011086 bytes 44505072

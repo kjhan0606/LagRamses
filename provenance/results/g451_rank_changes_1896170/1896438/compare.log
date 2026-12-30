@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/compare.py", line 207, in <module>
+    compare(sys.argv[1])
+    ~~~~~~~^^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/compare.py", line 188, in compare
+    np.testing.assert_array_equal(p['stellar_source_model_values'][:],t['stellar_source_model_values'][:])
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kjhan/miniconda3/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 1061, in assert_array_equal
+    assert_array_compare(operator.__eq__, actual, desired, err_msg=err_msg,
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         verbose=verbose, header='Arrays are not equal',
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         strict=strict)
+                         ^^^^^^^^^^^^^^
+  File "/home/kjhan/miniconda3/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 926, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError: 
+Arrays are not equal
+
+Mismatched elements: 1 / 5459868 (1.83e-05%)
+Max absolute difference among violations: 8.
+Max relative difference among violations: 0.5
+ ACTUAL: array([1.000e+00, 1.702e+05, 9.790e+02, ..., 1.000e+00, 1.000e+00,
+       1.000e+00], shape=(5459868,))
+ DESIRED: array([1.000e+00, 1.702e+05, 9.790e+02, ..., 1.000e+00, 1.000e+00,
+       1.000e+00], shape=(5459868,))

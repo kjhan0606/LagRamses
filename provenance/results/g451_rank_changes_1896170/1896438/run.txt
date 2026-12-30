@@ -1,0 +1,8 @@
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ Main step=      3 mcons=-6.74E-04 econs= 2.52E-01 epot=-9.79E-08 ekin= 9.30E-09 eint= 9.78E-10
+ Main step=      4 mcons=-7.45E-04 econs= 2.41E-01 epot=-1.15E-07 ekin= 1.89E-08 eint= 3.14E-10
+ Run completed
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ Main step=      3 mcons=-6.74E-04 econs= 2.52E-01 epot=-9.79E-08 ekin= 9.30E-09 eint= 9.78E-10
+ Main step=      4 mcons=-7.45E-04 econs= 2.41E-01 epot=-1.15E-07 ekin= 1.89E-08 eint= 3.14E-10
+ Run completed

@@ -1,0 +1,15 @@
+Verified original owners. Repacking l 8 32
+level 1 1 1
+level 2 8 1
+level 3 64 6
+level 4 512 51
+level 5 4096 403
+level 6 32768 3215
+level 7 262144 25717
+level 8 2097152 205734
+level 9 29165 2348
+level 10 126745 7747
+level 11 682263 33605
+level 12 4289047 205618
+Verifying reverse permutation 327 arrays
+l peak/mean 1.0011678682715828 1.0023906278139252 bytes 17016526600

@@ -1,0 +1,1 @@
+Repartition two synthetic stellar checkpoints, one copy each (~85 MiB combined). Replay the original G451 layouts read-only. No RAMSES run or new physical epoch. 36138207150080 bytes free.

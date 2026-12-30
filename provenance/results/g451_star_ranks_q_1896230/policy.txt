@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/effective.nml
+Stellar restart control q. 4 and 8 MPI tasks, same binary. Step 192 to 200. noutput=1 aout=1.1 (dummy) tout=1e100 foutput=200 fbackup=1000000000. One step-200 output per run, about 44502840 bytes. Two new outputs total (~85 MiB), no backups. Free bytes=36072490795008.

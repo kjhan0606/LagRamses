@@ -1,0 +1,3 @@
+Repartition the synthetic stellar control at step 2 checkpoint from /gpfs/kjhan/RAR_QUMOND/runs/peak_l_p3r_AddKbgNh for l at 16 ranks.
+Input 44337928 bytes. One new temporary restart copy (estimate 44337928 bytes), no evolution or new physical epoch.
+No RAMSES snapshots or backups. 36005264490496 bytes free. Original read only.

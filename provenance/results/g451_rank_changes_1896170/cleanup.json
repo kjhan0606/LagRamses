@@ -1,0 +1,655 @@
+{
+  "files": {
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/COMPLETE": {
+      "job": "1896230",
+      "size": 6,
+      "sha256": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/compilation.txt": {
+      "job": "1896230",
+      "size": 226,
+      "sha256": "b61c7771ad900d6a1f2bd75785d6a5bc2b60ccde3129a480d8b465af15de6b30"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/cooling_00002.out": {
+      "job": "1896230",
+      "size": 2213720,
+      "sha256": "f5ad6a0ec1d3e0ce9df69a21a623d537e81f14de752dfa422dc785b894ec60cc"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/data_00002.h5": {
+      "job": "1896230",
+      "size": 44502840,
+      "sha256": "6db90175df2eb299746236cefcd3116c9ac7e568cce0623c17c8126a9e376391"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/dm_run_provenance_00002.txt": {
+      "job": "1896230",
+      "size": 611,
+      "sha256": "662bd7c13889af9990c1be99c9b710773eaa0e26cf77bac2a3b64b01f843ac3b"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/header_00002.txt": {
+      "job": "1896230",
+      "size": 366,
+      "sha256": "ee67f50df69b45dbfccc3ad1c5d1af42f231035815a8b1d37de76cc0e2ebdeaf"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/hydro_file_descriptor.txt": {
+      "job": "1896230",
+      "size": 588,
+      "sha256": "68172b60f9885b4808056aef3069cac1ddc7bf62cda55e6a388b61215a421ca3"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/info_00002.txt": {
+      "job": "1896230",
+      "size": 1935,
+      "sha256": "5c5a69bd13b31ee59c199877778b32b922b065245432e65f66cc67fbea496597"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/makefile.txt": {
+      "job": "1896230",
+      "size": 52726,
+      "sha256": "3263f7ca84f9c18696092ba343efad76d1699e55763ba4a2eb0b6063b76ed1d7"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/namelist.txt": {
+      "job": "1896230",
+      "size": 2613,
+      "sha256": "4758b1f8db2d80b49c4aeb3215b977f04331277fd8fb2978a865eb2de7943fb0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/resolved_physics_inventory_00002.txt": {
+      "job": "1896230",
+      "size": 1067,
+      "sha256": "45ff18cd62e99d9d8efaaa7b416467470e12056afcb4f786fb19f457d0053135"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/sink_00002.csv": {
+      "job": "1896230",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002/sink_00002.info": {
+      "job": "1896230",
+      "size": 563,
+      "sha256": "6b757bbfd9620411107b7de2ec1ecd5bda8f2e63e216aeead0a2a83470437e15"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/COMPLETE": {
+      "job": "1896230",
+      "size": 6,
+      "sha256": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/compilation.txt": {
+      "job": "1896230",
+      "size": 226,
+      "sha256": "b61c7771ad900d6a1f2bd75785d6a5bc2b60ccde3129a480d8b465af15de6b30"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/cooling_00002.out": {
+      "job": "1896230",
+      "size": 2213720,
+      "sha256": "f5ad6a0ec1d3e0ce9df69a21a623d537e81f14de752dfa422dc785b894ec60cc"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/data_00002.h5": {
+      "job": "1896230",
+      "size": 44502896,
+      "sha256": "fe03e224ff24ce5e82a703ccd7469aac2e0fbeeae2d961ed6c4e7661b1971a60"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/dm_run_provenance_00002.txt": {
+      "job": "1896230",
+      "size": 611,
+      "sha256": "662bd7c13889af9990c1be99c9b710773eaa0e26cf77bac2a3b64b01f843ac3b"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/header_00002.txt": {
+      "job": "1896230",
+      "size": 366,
+      "sha256": "ee67f50df69b45dbfccc3ad1c5d1af42f231035815a8b1d37de76cc0e2ebdeaf"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/hydro_file_descriptor.txt": {
+      "job": "1896230",
+      "size": 588,
+      "sha256": "68172b60f9885b4808056aef3069cac1ddc7bf62cda55e6a388b61215a421ca3"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/info_00002.txt": {
+      "job": "1896230",
+      "size": 2163,
+      "sha256": "14c74a79f2c1c8a1fdc8544286cf1cae30d599dfdfb56efc073d56b78866a7fb"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/makefile.txt": {
+      "job": "1896230",
+      "size": 52726,
+      "sha256": "3263f7ca84f9c18696092ba343efad76d1699e55763ba4a2eb0b6063b76ed1d7"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/namelist.txt": {
+      "job": "1896230",
+      "size": 2613,
+      "sha256": "4758b1f8db2d80b49c4aeb3215b977f04331277fd8fb2978a865eb2de7943fb0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/resolved_physics_inventory_00002.txt": {
+      "job": "1896230",
+      "size": 1067,
+      "sha256": "45ff18cd62e99d9d8efaaa7b416467470e12056afcb4f786fb19f457d0053135"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/sink_00002.csv": {
+      "job": "1896230",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002/sink_00002.info": {
+      "job": "1896230",
+      "size": 563,
+      "sha256": "6b757bbfd9620411107b7de2ec1ecd5bda8f2e63e216aeead0a2a83470437e15"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/COMPLETE": {
+      "job": "1896231",
+      "size": 6,
+      "sha256": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/POISSON_PHI_VALID": {
+      "job": "1896231",
+      "size": 104,
+      "sha256": "5a895aed0724c841a43e3a0f3ad9424b72833e09be8f9c1baa5caed99304f74e"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/compilation.txt": {
+      "job": "1896231",
+      "size": 226,
+      "sha256": "ae9904fc0b609a6e1ec91684ad2fd87ff838bf76f8da532adf93973f727f0f98"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/cooling_00002.out": {
+      "job": "1896231",
+      "size": 2213720,
+      "sha256": "d0d629c56ec4f7bf88434f8cdd8429b9650430d47196e3dcc63de52bd116caa8"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/data_00002.h5": {
+      "job": "1896231",
+      "size": 44343640,
+      "sha256": "bec57bcaa70a736fffeccefa87f0ba16c653da6df0ed6b60bae1dfa62bd85ed6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/dm_run_provenance_00002.txt": {
+      "job": "1896231",
+      "size": 609,
+      "sha256": "4338dffd2d86509c25816fcc364eeff536f6bd6aee986a573414fb6a90a52468"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/header_00002.txt": {
+      "job": "1896231",
+      "size": 366,
+      "sha256": "1a5016ebe8624147f3108b69b52bb477cf300c6498d7a196365d20774be05067"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/hydro_file_descriptor.txt": {
+      "job": "1896231",
+      "size": 556,
+      "sha256": "cd0e27458c87f3bc89060430f376345dee2996e30f9f081ee7576bd2ed9a1dbb"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/info_00002.txt": {
+      "job": "1896231",
+      "size": 2163,
+      "sha256": "949fefee612180a41c909f1721311d676be5162a684c94ebb276bd932e8ad6c0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/makefile.txt": {
+      "job": "1896231",
+      "size": 52726,
+      "sha256": "3263f7ca84f9c18696092ba343efad76d1699e55763ba4a2eb0b6063b76ed1d7"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/namelist.txt": {
+      "job": "1896231",
+      "size": 2569,
+      "sha256": "2a1d37294dfb5d0812625d80008de713f6ccd3ca53253f91db7e5373a5438fa6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/resolved_physics_inventory_00002.txt": {
+      "job": "1896231",
+      "size": 1063,
+      "sha256": "fcf4a521d979b0308e7345aaea47a320b0dfdfe46ddbc4d06b924f4304d0bbb0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/sink_00002.csv": {
+      "job": "1896231",
+      "size": 200,
+      "sha256": "b42b689b3bd57bb6ae03d887af536970354b48996a281263ab436a953179f995"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002/sink_00002.info": {
+      "job": "1896231",
+      "size": 693,
+      "sha256": "0d1770dd478ef0b4f03d186c23a4b0712d2400fe2bd21096f857cb53d81fb28b"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/COMPLETE": {
+      "job": "1896261",
+      "size": 6,
+      "sha256": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/POISSON_PHI_VALID": {
+      "job": "1896261",
+      "size": 104,
+      "sha256": "5a895aed0724c841a43e3a0f3ad9424b72833e09be8f9c1baa5caed99304f74e"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/compilation.txt": {
+      "job": "1896261",
+      "size": 226,
+      "sha256": "ae9904fc0b609a6e1ec91684ad2fd87ff838bf76f8da532adf93973f727f0f98"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/cooling_00002.out": {
+      "job": "1896261",
+      "size": 2213720,
+      "sha256": "d0d629c56ec4f7bf88434f8cdd8429b9650430d47196e3dcc63de52bd116caa8"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/data_00002.h5": {
+      "job": "1896261",
+      "size": 44343640,
+      "sha256": "d687c3133ebcc9584318c119a7658921b76ad0439ee15b04f1fd2f793d5ddea6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/dm_run_provenance_00002.txt": {
+      "job": "1896261",
+      "size": 609,
+      "sha256": "4338dffd2d86509c25816fcc364eeff536f6bd6aee986a573414fb6a90a52468"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/header_00002.txt": {
+      "job": "1896261",
+      "size": 366,
+      "sha256": "1a5016ebe8624147f3108b69b52bb477cf300c6498d7a196365d20774be05067"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/hydro_file_descriptor.txt": {
+      "job": "1896261",
+      "size": 556,
+      "sha256": "cd0e27458c87f3bc89060430f376345dee2996e30f9f081ee7576bd2ed9a1dbb"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/info_00002.txt": {
+      "job": "1896261",
+      "size": 2163,
+      "sha256": "e22e09dd6e8320b0bc8c8ff4181668b215b30b8b32a5a81804a4358bc8275a27"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/makefile.txt": {
+      "job": "1896261",
+      "size": 52726,
+      "sha256": "3263f7ca84f9c18696092ba343efad76d1699e55763ba4a2eb0b6063b76ed1d7"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/namelist.txt": {
+      "job": "1896261",
+      "size": 2569,
+      "sha256": "2a1d37294dfb5d0812625d80008de713f6ccd3ca53253f91db7e5373a5438fa6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/resolved_physics_inventory_00002.txt": {
+      "job": "1896261",
+      "size": 1063,
+      "sha256": "fcf4a521d979b0308e7345aaea47a320b0dfdfe46ddbc4d06b924f4304d0bbb0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/sink_00002.csv": {
+      "job": "1896261",
+      "size": 200,
+      "sha256": "b42b689b3bd57bb6ae03d887af536970354b48996a281263ab436a953179f995"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002/sink_00002.info": {
+      "job": "1896261",
+      "size": 693,
+      "sha256": "0d1770dd478ef0b4f03d186c23a4b0712d2400fe2bd21096f857cb53d81fb28b"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/COMPLETE": {
+      "job": "1896339",
+      "size": 6,
+      "sha256": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/POISSON_PHI_VALID": {
+      "job": "1896339",
+      "size": 104,
+      "sha256": "5a895aed0724c841a43e3a0f3ad9424b72833e09be8f9c1baa5caed99304f74e"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/compilation.txt": {
+      "job": "1896339",
+      "size": 226,
+      "sha256": "ae9904fc0b609a6e1ec91684ad2fd87ff838bf76f8da532adf93973f727f0f98"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/cooling_00002.out": {
+      "job": "1896339",
+      "size": 2213720,
+      "sha256": "d0d629c56ec4f7bf88434f8cdd8429b9650430d47196e3dcc63de52bd116caa8"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/data_00002.h5": {
+      "job": "1896339",
+      "size": 44343640,
+      "sha256": "5c507a47eb39778fbc5edee9323a37fc9680ce37d2fde85391ea215fd707bd4c"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/dm_run_provenance_00002.txt": {
+      "job": "1896339",
+      "size": 609,
+      "sha256": "4338dffd2d86509c25816fcc364eeff536f6bd6aee986a573414fb6a90a52468"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/header_00002.txt": {
+      "job": "1896339",
+      "size": 366,
+      "sha256": "1a5016ebe8624147f3108b69b52bb477cf300c6498d7a196365d20774be05067"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/hydro_file_descriptor.txt": {
+      "job": "1896339",
+      "size": 556,
+      "sha256": "cd0e27458c87f3bc89060430f376345dee2996e30f9f081ee7576bd2ed9a1dbb"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/info_00002.txt": {
+      "job": "1896339",
+      "size": 2163,
+      "sha256": "92eee25ffc281a0f338e8d319aab779e391426806816b0aa11a887764a4fa9b6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/makefile.txt": {
+      "job": "1896339",
+      "size": 52726,
+      "sha256": "3263f7ca84f9c18696092ba343efad76d1699e55763ba4a2eb0b6063b76ed1d7"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/namelist.txt": {
+      "job": "1896339",
+      "size": 2569,
+      "sha256": "2a1d37294dfb5d0812625d80008de713f6ccd3ca53253f91db7e5373a5438fa6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/resolved_physics_inventory_00002.txt": {
+      "job": "1896339",
+      "size": 1063,
+      "sha256": "fcf4a521d979b0308e7345aaea47a320b0dfdfe46ddbc4d06b924f4304d0bbb0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/sink_00002.csv": {
+      "job": "1896339",
+      "size": 200,
+      "sha256": "b42b689b3bd57bb6ae03d887af536970354b48996a281263ab436a953179f995"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002/sink_00002.info": {
+      "job": "1896339",
+      "size": 693,
+      "sha256": "0d1770dd478ef0b4f03d186c23a4b0712d2400fe2bd21096f857cb53d81fb28b"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/COMPLETE": {
+      "job": "1896381",
+      "size": 6,
+      "sha256": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/POISSON_PHI_VALID": {
+      "job": "1896381",
+      "size": 104,
+      "sha256": "5a895aed0724c841a43e3a0f3ad9424b72833e09be8f9c1baa5caed99304f74e"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/compilation.txt": {
+      "job": "1896381",
+      "size": 226,
+      "sha256": "9d11d4c542635b130405d42c7800f027bfd35fda57c06b9c52aa614afd3f86ce"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/cooling_00002.out": {
+      "job": "1896381",
+      "size": 2213720,
+      "sha256": "d0d629c56ec4f7bf88434f8cdd8429b9650430d47196e3dcc63de52bd116caa8"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/data_00002.h5": {
+      "job": "1896381",
+      "size": 44343640,
+      "sha256": "95395f393a31cc989831cb5a337eca471f34fcd920d22eb5c27b1aba2561c445"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/dm_run_provenance_00002.txt": {
+      "job": "1896381",
+      "size": 609,
+      "sha256": "4338dffd2d86509c25816fcc364eeff536f6bd6aee986a573414fb6a90a52468"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/header_00002.txt": {
+      "job": "1896381",
+      "size": 366,
+      "sha256": "1a5016ebe8624147f3108b69b52bb477cf300c6498d7a196365d20774be05067"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/hydro_file_descriptor.txt": {
+      "job": "1896381",
+      "size": 556,
+      "sha256": "cd0e27458c87f3bc89060430f376345dee2996e30f9f081ee7576bd2ed9a1dbb"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/info_00002.txt": {
+      "job": "1896381",
+      "size": 2163,
+      "sha256": "cfd6626c54537bce6170c93b2a8f01e1d4289dd6b398d66b661731678fc73f99"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/makefile.txt": {
+      "job": "1896381",
+      "size": 52726,
+      "sha256": "3263f7ca84f9c18696092ba343efad76d1699e55763ba4a2eb0b6063b76ed1d7"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/namelist.txt": {
+      "job": "1896381",
+      "size": 2569,
+      "sha256": "2a1d37294dfb5d0812625d80008de713f6ccd3ca53253f91db7e5373a5438fa6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/resolved_physics_inventory_00002.txt": {
+      "job": "1896381",
+      "size": 1063,
+      "sha256": "fcf4a521d979b0308e7345aaea47a320b0dfdfe46ddbc4d06b924f4304d0bbb0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/sink_00002.csv": {
+      "job": "1896381",
+      "size": 200,
+      "sha256": "b42b689b3bd57bb6ae03d887af536970354b48996a281263ab436a953179f995"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002/sink_00002.info": {
+      "job": "1896381",
+      "size": 693,
+      "sha256": "0d1770dd478ef0b4f03d186c23a4b0712d2400fe2bd21096f857cb53d81fb28b"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/COMPLETE": {
+      "job": "1896438",
+      "size": 6,
+      "sha256": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/POISSON_PHI_VALID": {
+      "job": "1896438",
+      "size": 104,
+      "sha256": "5a895aed0724c841a43e3a0f3ad9424b72833e09be8f9c1baa5caed99304f74e"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/compilation.txt": {
+      "job": "1896438",
+      "size": 226,
+      "sha256": "ae9904fc0b609a6e1ec91684ad2fd87ff838bf76f8da532adf93973f727f0f98"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/cooling_00002.out": {
+      "job": "1896438",
+      "size": 2213720,
+      "sha256": "d0d629c56ec4f7bf88434f8cdd8429b9650430d47196e3dcc63de52bd116caa8"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/data_00002.h5": {
+      "job": "1896438",
+      "size": 44343640,
+      "sha256": "1d8bf029767f292028be2fa9e3df59286dfcbfa1de3369ace1795b65fa8047c2"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/dm_run_provenance_00002.txt": {
+      "job": "1896438",
+      "size": 609,
+      "sha256": "4338dffd2d86509c25816fcc364eeff536f6bd6aee986a573414fb6a90a52468"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/header_00002.txt": {
+      "job": "1896438",
+      "size": 366,
+      "sha256": "1a5016ebe8624147f3108b69b52bb477cf300c6498d7a196365d20774be05067"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/hydro_file_descriptor.txt": {
+      "job": "1896438",
+      "size": 556,
+      "sha256": "cd0e27458c87f3bc89060430f376345dee2996e30f9f081ee7576bd2ed9a1dbb"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/info_00002.txt": {
+      "job": "1896438",
+      "size": 2163,
+      "sha256": "69ff181ee0baf18d1e7657129d489f7692748e7806cba63583b83f5e4110a7ed"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/makefile.txt": {
+      "job": "1896438",
+      "size": 52726,
+      "sha256": "3263f7ca84f9c18696092ba343efad76d1699e55763ba4a2eb0b6063b76ed1d7"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/namelist.txt": {
+      "job": "1896438",
+      "size": 2569,
+      "sha256": "2a1d37294dfb5d0812625d80008de713f6ccd3ca53253f91db7e5373a5438fa6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/resolved_physics_inventory_00002.txt": {
+      "job": "1896438",
+      "size": 1063,
+      "sha256": "fcf4a521d979b0308e7345aaea47a320b0dfdfe46ddbc4d06b924f4304d0bbb0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/sink_00002.csv": {
+      "job": "1896438",
+      "size": 200,
+      "sha256": "b42b689b3bd57bb6ae03d887af536970354b48996a281263ab436a953179f995"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002/sink_00002.info": {
+      "job": "1896438",
+      "size": 693,
+      "sha256": "0d1770dd478ef0b4f03d186c23a4b0712d2400fe2bd21096f857cb53d81fb28b"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/COMPLETE": {
+      "job": "1896438",
+      "size": 6,
+      "sha256": "b2e7fabadc012b4b4501c51beca7b33ca585370b386d30f3f162d3a5ddecb8c1"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/POISSON_PHI_VALID": {
+      "job": "1896438",
+      "size": 104,
+      "sha256": "6ae23df259be0697cb439c0d94b20fab1f9cbcf6a9101f51fc1563e6915e2006"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/compilation.txt": {
+      "job": "1896438",
+      "size": 226,
+      "sha256": "ae9904fc0b609a6e1ec91684ad2fd87ff838bf76f8da532adf93973f727f0f98"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/cooling_00002.out": {
+      "job": "1896438",
+      "size": 2213720,
+      "sha256": "26162d452740813f537477b7e348c631df04da3873162e4a9c271d99841524f0"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/data_00002.h5": {
+      "job": "1896438",
+      "size": 44343792,
+      "sha256": "703c2c4816773e4abb9731d3126d4784f3a092364caeafd3228b14a5531e011a"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/dm_run_provenance_00002.txt": {
+      "job": "1896438",
+      "size": 609,
+      "sha256": "421cec072dd47869f6d88dfc7dea4a530e0508f21e97ed06c783cb6a6ba047f8"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/header_00002.txt": {
+      "job": "1896438",
+      "size": 366,
+      "sha256": "1a5016ebe8624147f3108b69b52bb477cf300c6498d7a196365d20774be05067"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/hydro_file_descriptor.txt": {
+      "job": "1896438",
+      "size": 556,
+      "sha256": "cd0e27458c87f3bc89060430f376345dee2996e30f9f081ee7576bd2ed9a1dbb"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/info_00002.txt": {
+      "job": "1896438",
+      "size": 2619,
+      "sha256": "ad15d08ab46f29320acb998cb24804e732ca7803a73b9c2dca97a4ff73fbe87d"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/makefile.txt": {
+      "job": "1896438",
+      "size": 52726,
+      "sha256": "3263f7ca84f9c18696092ba343efad76d1699e55763ba4a2eb0b6063b76ed1d7"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/namelist.txt": {
+      "job": "1896438",
+      "size": 2569,
+      "sha256": "2a1d37294dfb5d0812625d80008de713f6ccd3ca53253f91db7e5373a5438fa6"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/resolved_physics_inventory_00002.txt": {
+      "job": "1896438",
+      "size": 1063,
+      "sha256": "5b272813782c517ff9f4e01a9648b46c7f6d0684459277be509559fc1585c2ae"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/sink_00002.csv": {
+      "job": "1896438",
+      "size": 200,
+      "sha256": "b42b689b3bd57bb6ae03d887af536970354b48996a281263ab436a953179f995"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002/sink_00002.info": {
+      "job": "1896438",
+      "size": 693,
+      "sha256": "0d1770dd478ef0b4f03d186c23a4b0712d2400fe2bd21096f857cb53d81fb28b"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_star_layout_1896170/q/output_00001/COMPLETE": {
+      "job": "1896170",
+      "size": 6,
+      "sha256": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_star_layout_1896170/q/output_00001/data_00001.h5": {
+      "job": "1896170",
+      "size": 44505072,
+      "sha256": "75d126bfbc342f6375bd991c8a232d1d820298b24cba595cf2e5ba09124f7095"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_star_layout_1896170/q/output_00001/info_00001.txt": {
+      "job": "1896170",
+      "size": 2154,
+      "sha256": "8ca2712cda8579a8272e801cf6d6e41cb5c0df452026cc76a3fa1879f48b55f3"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_star_layout_1896170/l/output_00001/COMPLETE": {
+      "job": "1896170",
+      "size": 6,
+      "sha256": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_star_layout_1896170/l/output_00001/data_00001.h5": {
+      "job": "1896170",
+      "size": 44340448,
+      "sha256": "db4d32a8d9886b2eb132ddee7bf37c8d0174642376ae84c6e116b0460c00e976"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_star_layout_1896170/l/output_00001/info_00001.txt": {
+      "job": "1896170",
+      "size": 2612,
+      "sha256": "b52d80dece6a014a1663ba5c064f8cf15e4fdcafcd6e1a51a9a448cf20568941"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896245/output_00001/COMPLETE": {
+      "job": "1896245",
+      "size": 6,
+      "sha256": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896245/output_00001/data_00001.h5": {
+      "job": "1896245",
+      "size": 44340448,
+      "sha256": "b8a338ba8fc30f17f346c2ace62efbaf496162399319152253c08dcf1e9f4216"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896245/output_00001/info_00001.txt": {
+      "job": "1896245",
+      "size": 2612,
+      "sha256": "b52d80dece6a014a1663ba5c064f8cf15e4fdcafcd6e1a51a9a448cf20568941"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896326/output_00001/COMPLETE": {
+      "job": "1896326",
+      "size": 6,
+      "sha256": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896326/output_00001/POISSON_PHI_VALID": {
+      "job": "1896326",
+      "size": 104,
+      "sha256": "2f0ce9fa407a3883628ca0738e0f011086a4f4d60e4d3aa56e545d1213691885"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896326/output_00001/data_00001.h5": {
+      "job": "1896326",
+      "size": 44340448,
+      "sha256": "e2029188725aa106f2fb80d44fadb58e6657f282159421b10de293722225054f"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896326/output_00001/info_00001.txt": {
+      "job": "1896326",
+      "size": 2612,
+      "sha256": "fabd1e10eeb06f7668f7607a4fbf4c50f8710bc9a1c6624cbf80c2ba18557f7a"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896426/output_00001/COMPLETE": {
+      "job": "1896426",
+      "size": 6,
+      "sha256": "3737c7bac6c62bea048cb5e0c11766a382c0f2772aa9c48b07807f404a721b6a"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896426/output_00001/POISSON_PHI_VALID": {
+      "job": "1896426",
+      "size": 104,
+      "sha256": "2f0ce9fa407a3883628ca0738e0f011086a4f4d60e4d3aa56e545d1213691885"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896426/output_00001/data_00001.h5": {
+      "job": "1896426",
+      "size": 44340448,
+      "sha256": "cf73799cb0225920477c91b9107d7bc539001820b9543a7f1b0f5444d6c465d8"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896426/output_00001/info_00001.txt": {
+      "job": "1896426",
+      "size": 2612,
+      "sha256": "fabd1e10eeb06f7668f7607a4fbf4c50f8710bc9a1c6624cbf80c2ba18557f7a"
+    }
+  },
+  "removed_bytes": 595146964,
+  "directories": [
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/reference/output_00002",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_q_Ap5qzpGf/doubled/output_00002",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_iCyCbECa/reference/output_00002",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_U1nG1bzd/reference/output_00002",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_nlfiAgT1/reference/output_00002",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_EJsjrAkO/reference/output_00002",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/reference/output_00002",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_star_ranks_l_hhqr9Dtz/doubled/output_00002",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_star_layout_1896170/q/output_00001",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_star_layout_1896170/l/output_00001",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896245/output_00001",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896326/output_00001",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896426/output_00001"
+  ]
+}

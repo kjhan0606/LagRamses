@@ -1,0 +1,11 @@
+ Diagnostic: all ranks at cooling model barrier
+ HDF5 restore hydro: output_00003/data_00003.h5
+RAR_BIRTH_TRACER_RESTORED_V1  7.0521366204245325E-005  0.0000000000000000E+000  1.0000000000000022E+000
+ HDF5 hydro restore done.
+ Poisson restart: no valid phi marker; using predictor
+ HDF5 restore poisson: output_00003/data_00003.h5
+ HDF5 poisson restore done.
+ HDF5 restore particles: output_00003/data_00003.h5
+ ERROR: stellar source restart identity mismatch or invalid source input
+Abort(1) on node 0 (rank 0 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 0
+slurmstepd-grammar003: error: *** STEP 1895769.0 ON grammar003 CANCELLED AT 2026-12-30T09:36:47 ***

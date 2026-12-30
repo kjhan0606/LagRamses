@@ -1,0 +1,4 @@
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: grammar036: tasks 0-11: Killed
+srun: Terminating StepId=1896231.1
+srun: error: grammar036: tasks 12-15: Exited with exit code 1
