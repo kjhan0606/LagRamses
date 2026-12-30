@@ -1,0 +1,130 @@
+{
+  "fixed_q2": {
+    "model": "q",
+    "step": 1,
+    "saved_aexp": 0.020003,
+    "writer_ranks": 2,
+    "reader_ranks": 2,
+    "leaves": 2808,
+    "rms_force_before": 9.481711043981109e-05,
+    "rms_force_restored": 9.481711043981109e-05
+  },
+  "same_l8": {
+    "model": "l",
+    "step": 572,
+    "saved_aexp": 0.01671340772891733,
+    "writer_ranks": 8,
+    "reader_ranks": 8,
+    "inventory_aexp": 0.01671340772891733,
+    "relative_gas_mass_change": 0.0,
+    "relative_tagged_mass_change": 0.0
+  },
+  "direct_l32": {
+    "model": "l",
+    "step": 572,
+    "saved_aexp": 0.01671340772891733,
+    "writer_ranks": 8,
+    "reader_ranks": 32,
+    "inventory_aexp": 0.01671340772891733,
+    "relative_gas_mass_change": 7.66053886991358e-14,
+    "relative_tagged_mass_change": 1.389999226830696e-13
+  },
+  "same_q16": {
+    "model": "q",
+    "step": 621,
+    "saved_aexp": 0.020007157295233967,
+    "writer_ranks": 16,
+    "reader_ranks": 16,
+    "inventory_aexp": 0.02003385346593281,
+    "relative_gas_mass_change": 0.0,
+    "relative_tagged_mass_change": 0.0
+  },
+  "direct_q64": {
+    "model": "q",
+    "step": 621,
+    "saved_aexp": 0.020007157295233967,
+    "writer_ranks": 16,
+    "reader_ranks": 64,
+    "leaves": 48559365,
+    "rms_force_before": 1.496984806089551e-05,
+    "rms_force_restored": 1.496984806089556e-05,
+    "replay": {
+      "reference": "/gpfs/kjhan/RAR_QUMOND/runs/g451_q4_16_h73MXTue",
+      "step": 621,
+      "fields": 19,
+      "ordinary_failed_components": [
+        1,
+        2,
+        3
+      ],
+      "native_momentum_difference": [
+        8.181808874884507e-19,
+        -1.1536588739584087e-18,
+        4.824911425797308e-19
+      ],
+      "wide_momentum_difference": [
+        1.9679870774729626e-25,
+        1.6620352639920454e-25,
+        -7.552869850948055e-25
+      ],
+      "wide_reference": [
+        1.0000000242607905,
+        4.0051500252828475e-13,
+        -1.561849077655349e-12,
+        -4.725286501036784e-13,
+        6.341160166408375e-09,
+        0.0,
+        0.7600000089014574,
+        0.24000000045817155,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.06252063189332033,
+        0.0004496127240289743
+      ],
+      "wide_trial": [
+        1.0000000242607905,
+        4.0051500252848155e-13,
+        -1.5618490776551828e-12,
+        -4.725286501044337e-13,
+        6.341160166408375e-09,
+        0.0,
+        0.7600000089014574,
+        0.24000000045817155,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.06252063189332033,
+        0.0004496127240289743
+      ]
+    },
+    "inventory_aexp": 0.02003385346593281,
+    "relative_gas_mass_change": -9.992007221626409e-15,
+    "relative_tagged_mass_change": 1.9984014443252818e-14
+  },
+  "rejected": [
+    "rank change without request",
+    "wrong reader",
+    "wrong writer",
+    "missing particle exchange",
+    "missing load balance",
+    "conflicting domains",
+    "ordinary cancellation without independent sums",
+    "wrong reference layout",
+    "wrong time",
+    "wrong gas mass",
+    "changed high precision momentum"
+  ]
+}
