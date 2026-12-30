@@ -15,6 +15,20 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 model=$2
+tolerance=${4:-original}
+case $tolerance in
+    original) ;;
+    tight) test "$model" = l ;;
+    *) exit 2 ;;
+esac
+deck(){
+    if [[ $tolerance == tight ]];then
+        grep -Fxq ' epsilon=1.0d-4' "$src/resume/effective.nml"
+        sed 's/^ epsilon=1[.]0d-4$/ epsilon=1.0d-8/' "$src/resume/effective.nml"
+    else
+        cat "$src/resume/effective.nml"
+    fi
+}
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_live.sbatch)
@@ -61,7 +75,9 @@ if [[ $3 == stage ]];then
     echo "$rev" >revision.txt
     show g451_live.sbatch >job.sbatch
     show g451_stellar_ranks.py >compare.py
-    show g451_live_header.py >header.py
+    show g451_live_header.py >g451_live_header.py
+    show g451_live_audit.py >g451_live_audit.py
+    show g451_live_metrics.py >g451_live_metrics.py
     show g451_repack.py >g451_repack.py
     show g451_hilbert.py >g451_hilbert.py
     git -C "$repo" show "$rev:patch/cuRamses/hilbert.f90" >hilbert.f90
@@ -83,7 +99,8 @@ EOF
     ln -s "$src/continuous/output_00001" reference/
     ln -s "$src/continuous/output_00001" doubled/
     for arm in reference doubled;do
-        cp "$src/resume/effective.nml" "$arm/"
+        deck >"$arm/effective.nml"
+        if [[ $tolerance == tight ]];then grep -Fxq ' epsilon=1.0d-8' "$arm/effective.nml";fi
         echo "$root/$arm/effective.nml" >>policy.txt
         for key in cosmo=.true. hydro=.true. pic=.true. poisson=.true. use_fftw=.true. nrestart=1 \
             abort_on_mg_nonconvergence=.true. cooling=.true. metal=.true. agn=.true. sink=.true. \
@@ -91,7 +108,7 @@ EOF
             grep -Fxq " $key" "$arm/effective.nml"
         done
     done
-    echo "Stellar restart control $model. $((ranks/2)) and $ranks MPI tasks, same binary. $schedule Two new outputs total (~85 MiB), no backups. Free bytes=$free." >>policy.txt
+    echo "Stellar restart control $model. Poisson tolerance $tolerance. $((ranks/2)) and $ranks MPI tasks, same binary. $schedule Two new outputs total (~85 MiB), no backups. Free bytes=$free." >>policy.txt
     sha256sum job.sbatch revision.txt policy.txt *.py hilbert.f90 *.sh ramses_final3d ssp/* ic*/* parents.sha256 \
         {reference,doubled}/effective.nml {reference,doubled}/output_00001/{data_00001.h5,COMPLETE} >inputs.sha256
     if [[ $model == l ]];then sha256sum reference/output_00001/POISSON_PHI_VALID >>inputs.sha256;fi
@@ -149,7 +166,7 @@ for arm in reference doubled;do
     fi
     cd "$root/$arm"
     env |grep -E '^(RAR_|PHASE0_|I_MPI_|OMP_|MKL_)' | LC_ALL=C sort >runtime.txt
-    cmp "$src/resume/effective.nml" effective.nml
+    cmp <(deck) effective.nml
     test ! -e output_00002
     srun --ntasks="$n" --cpus-per-task=1 --mpi=pmi2 --kill-on-bad-exit=1 --cpu-bind=cores \
         --distribution=block:block --output=rank_%t.log --error=rank_%t.log \
@@ -169,9 +186,10 @@ done
 sha256sum {reference,doubled}/output_00002/* >raw.sha256
 sha256sum {reference,doubled}/*.log >logs.sha256
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB compare.py "$model" >comparison.json
-env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB header.py >header.json
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB g451_live_header.py >header.json
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB g451_live_metrics.py "$model" >metrics.json
 sha256sum --strict --status -c inputs.sha256 parents.sha256 logs.sha256 raw.sha256
 grep -E 'RAR_LCDM_RESTORED_DM_V1|saved Hilbert ownership|RAR_.*REPARTITION_V1|Variable-ncpu restart block done|Particle redistribution done|STELLAR_SOURCE_RESTART_IDENTITY_PASS|Run completed' {reference,doubled}/rank_0.log >markers.txt
-sha256sum job.sbatch revision.txt policy.txt claimed/jobid compare.py header.py header.json *.sh comparison.json \
+sha256sum job.sbatch revision.txt policy.txt claimed/jobid compare.py g451_live_*.py header.json metrics.json *.sh comparison.json \
     {reference,doubled}/{runtime.txt,effective.nml} markers.txt inputs.sha256 parents.sha256 logs.sha256 raw.sha256 >artifacts.sha256
 echo "G451_LIVE_MEASURED_$model" >COMPLETE
