@@ -2861,6 +2861,19 @@ subroutine restore_part_hdf5()
      if(live_repartition.and.myid==1)write(*,*) 'RAR_LIVE_REPARTITION_V1',ncpu_file,ncpu,npart_total_file,nstar_tot,nsink
   endif
 #endif
+#ifdef RAR_POPIII_L_MPI
+  ! output_header subtracts nDM to obtain the number of cloud particles.
+  ! HDF5 stores the species, not nDM. Count the dense restored slots on
+  ! both the original and changed MPI layouts before init_tree adds holes.
+  tmp_long=count(ptypep(1:npart)==PTYPE_DM,kind=i8b)
+#ifdef LONGINT
+  call MPI_ALLREDUCE(tmp_long,nDM,1,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+  call MPI_ALLREDUCE(tmp_long,nDM,1,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#endif
+  if(info/=0.or.nDM<0.or.nDM>npart_total_file)call hdf5_restart_abort
+  if(myid==1)write(*,*) 'RAR_LCDM_RESTORED_DM_V1',nDM
+#endif
   if(myid==1) write(*,*) 'HDF5 particle restore done.'
 
 end subroutine restore_part_hdf5
