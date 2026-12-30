@@ -1,0 +1,86 @@
+{
+  "example_headers": true,
+  "hydro_launched": false,
+  "trials": [
+    {
+      "model": "l",
+      "split": false,
+      "changes": {
+        "nrestart": "6",
+        "nstepmax": "1752",
+        "aout": "0.040000000000000001",
+        "ngridmax": "0",
+        "npartmax": "0"
+      },
+      "rejected": [
+        "old allocation",
+        "unmatched epoch",
+        "stellar history",
+        "sink present",
+        "invalid checkpoint",
+        "removed black hole",
+        "cooling=.false.",
+        "fbackup=50",
+        "wrong writer",
+        "wrong output rank",
+        "changed feedback"
+      ],
+      "writer": 8,
+      "reader": 32,
+      "output": 7,
+      "binary_sha256": "96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892"
+    },
+    {
+      "model": "q",
+      "split": false,
+      "changes": {
+        "nrestart": "6",
+        "nstepmax": "1488",
+        "aout": "0.040000000000000001"
+      },
+      "rejected": [
+        "old allocation",
+        "unmatched epoch",
+        "stellar history",
+        "sink present",
+        "invalid checkpoint",
+        "removed black hole",
+        "cooling=.false.",
+        "fbackup=50",
+        "wrong writer",
+        "wrong output rank",
+        "changed feedback"
+      ],
+      "writer": 16,
+      "reader": 64,
+      "output": 7,
+      "binary_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78"
+    },
+    {
+      "model": "q",
+      "split": true,
+      "changes": {
+        "nrestart": "7",
+        "nstepmax": "1488",
+        "aout": "0.040000000000000001"
+      },
+      "rejected": [
+        "old allocation",
+        "unmatched epoch",
+        "stellar history",
+        "sink present",
+        "invalid checkpoint",
+        "removed black hole",
+        "cooling=.false.",
+        "fbackup=50",
+        "wrong writer",
+        "wrong output rank",
+        "changed feedback"
+      ],
+      "writer": 16,
+      "reader": 64,
+      "output": 8,
+      "binary_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78"
+    }
+  ]
+}

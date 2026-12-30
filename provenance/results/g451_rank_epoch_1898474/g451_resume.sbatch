@@ -1,0 +1,266 @@
+#!/bin/bash
+#SBATCH --job-name=rar-g451-resume
+#SBATCH --partition=normal
+#SBATCH --cpus-per-task=1
+#SBATCH --time=40:00:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_resume_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_resume_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+shift
+target=g451
+case ${1:?zoom region or model} in
+ g434|g451|g470|g1059|g487|g503) target=$1; shift ;;
+esac
+phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
+readout=00001; writeout=00002; end_step=320; fixed_epoch=
+if [[ ${1:-} == --from-z29 ]]; then
+    # New jobs only. Arguments are the parent job, model, and the other z=29 job.
+    [[ $target == g451 && $# == 4 && $2 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ && $2 != "$4" ]]
+    phase=z24; previous=z29; marker=Z29; end_marker=Z24; fixed_epoch=0.04
+    parent_id=$2; readout=00006; writeout=00007
+    if [[ $3 == q && -f $base/runs/g451_z29_q_$2/output_00007/data_00007.h5 ]]; then
+        readout=00007; writeout=00008
+    fi
+    shift 2
+elif [[ ${1:-} == --to-z34 || ${1:-} == --from-z34 ]]; then
+    [[ $target == g451 && $# == 3 && $3 == q && $2 =~ ^[0-9]+$ ]] || exit 2
+    parent_id=$2
+    if [[ $1 == --to-z34 ]]; then
+        [[ $parent_id == 1804893 ]] || exit 2
+        phase=z34; previous=z39; marker=Z39; end_marker=Z34; prepare=z34
+        readout=00005; writeout=00006; fixed_epoch=0.028571428571428571
+    else
+        phase=z29; previous=z34; marker=Z34; end_marker=Z29; prepare=z29_after_z34
+        readout=00006; writeout=00007; fixed_epoch=0.033333333333333333
+    fi
+    shift 2
+elif [[ ${1:-} == --from-z39 ]]; then
+    phase=z29; previous=z39; marker=Z39; end_marker=Z29; prepare=z29
+    readout=00005; writeout=00006; fixed_epoch=0.033333333333333333
+    parent_id=${2:?redshift 39 job}
+    [[ $parent_id =~ ^[0-9]+$ ]]
+    shift 2
+elif [[ ${1:-} == --from-621 ]]; then
+    phase=z39; previous=step621; marker=STEP621; end_marker=Z39; prepare=z39
+    readout=00004; writeout=00005; fixed_epoch=0.025
+    parent_id=${2:?step 621 job}
+    [[ $parent_id =~ ^[0-9]+$ ]]
+    shift 2
+elif [[ ${1:-} == --from-resume || ${1:-} == --from-extend ]]; then
+    source_phase=$1
+    parent_id=${2:?completed restart job}
+    [[ $parent_id =~ ^[0-9]+$ ]]
+    shift 2
+    if [[ $source_phase == --from-extend ]]; then
+        phase=step621; previous=extend; marker=EXTENDED; end_marker=STEP621; prepare=step621
+        readout=00003; writeout=00004; end_step=621
+    else
+        phase=extend; previous=resume; marker=RESUMED; end_marker=EXTENDED; prepare=extend
+        readout=00002; writeout=00003; end_step=480
+    fi
+fi
+model=${1:?gravity model}
+remap=false
+if [[ ${2:-} == --remap ]]; then
+    [[ $target == g451 && $phase == z29 && $previous == z39 && $model == q && $# == 2 ]] || exit 2
+    remap=true
+fi
+show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
+cmp "$0" <(show g451_resume.sbatch)
+case $target in
+ g434) q_parent=1803416; l_parent=1803417 ;;
+ g451) q_parent=1801899; l_parent=1801900 ;;
+ g470) q_parent=1802164; l_parent=1802165 ;;
+ g1059) q_parent=1803619; l_parent=1803620 ;;
+ g487)  q_parent=1803621; l_parent=1803622 ;;
+ g503)  q_parent=1803623; l_parent=1803624 ;;
+esac
+case $model in
+ q) id=$q_parent; ranks=16; mem=20480 ;;
+ l) id=$l_parent; ranks=8; mem=32768 ;;
+ *) exit 2 ;;
+esac
+preserve=1
+layout=()
+if [[ $phase == z24 ]]; then
+    if [[ $model == q ]];then
+        ranks=64; mem=4096; other=l
+    else
+        ranks=32; mem=8192; other=q
+    fi
+    preserve=0
+    layout=(--reader-ranks "$ranks")
+fi
+test "$SLURM_NTASKS" = "$ranks"
+# Only a new G451 LCDM job starting from the verified z39 parent may
+# request the smaller allocation. Recheck the actual history before MPI.
+check_rss=false
+if [[ $target == g451 && $phase == z29 && $model == l && $SLURM_MEM_PER_CPU == 16384 ]]; then
+    [[ $previous == z39 && $parent_id == 1804895 ]]
+    check_rss=true
+    mem=16384
+fi
+test "$SLURM_MEM_PER_CPU" = "$mem"
+prior=$base/runs/${target}_${previous}_${model}_${parent_id:-$id}
+(cd "$prior"
+ grep -Fxq "${target^^}_${marker}_VERIFIED $model" COMPLETE
+ sha256sum --strict --status -c artifacts.sha256 inputs.sha256 logs.sha256 checkpoint.sha256)
+out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
+mkdir "$out"; cd "$out"
+trap 'echo "$LINENO" >FAILED' ERR
+cp "$0" job.sbatch; echo "$rev" >revision.txt
+cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
+for dir in ic{8..12} ssp; do ln -s "$prior/$dir" .; done
+mkdir "output_$readout"
+for file in COMPLETE "info_$readout.txt" "data_$readout.h5"; do ln -s "$prior/output_$readout/$file" "output_$readout/"; done
+for script in zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py zoom_hydro_runtime.sh; do show "$script" >"$script"; done
+# Check the environment used to generate the linked checkpoint.
+if [[ $previous != epoch ]]; then
+    cmp zoom_hydro_runtime.sh "$prior/zoom_hydro_runtime.sh"
+elif grep -Fxq 'source runtime.sh'  "$prior/job.sbatch"; then
+    grep -E '^[0-9a-f]{64}  runtime[.]sh$' "$prior/inputs.sha256" | (cd "$prior"; sha256sum --strict --status -c -)
+    cmp zoom_hydro_runtime.sh "$prior/runtime.sh"
+else
+    cmp <(tail -n +2 zoom_hydro_runtime.sh) <(sed -n '/^module purge$/,/^fi$/p' "$prior/job.sbatch")
+fi
+py(){ env -u PYTHONPATH -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB "$@"; }
+resource_files=()
+if [[ $previous == z34 ]]; then
+    # A successful intermediate dump does not guarantee enough time
+    # for the remaining interval. Use its measured cost before MPI.
+    for script in g451_window.py g451_resources.py g451_budget.py zoom_checkpoint_outlook.py; do
+        show "$script" >"$script"
+    done
+    for name in resume_q_1802555 extend_q_1804769 step621_q_1804835 z39_q_1804893; do
+        dir=$base/runs/g451_$name
+        (cd "$dir"; sha256sum --strict --status -c artifacts.sha256
+         grep -Fxq "$(sha256sum rank_0.log)" logs.sha256
+         grep -E '  output_[0-9]+/info_[0-9]+[.]txt$' checkpoint.sha256 |sha256sum --strict --status -c -)
+        sha256sum "$dir"/{artifacts.sha256,logs.sha256,checkpoint.sha256} >>history.sha256
+    done
+    sacct -P --units=K -j "1801899,1802555,1804769,1804835,1804893,$parent_id" \
+        -o JobID,State,ExitCode,ElapsedRaw,AllocCPUS,NTasks,MaxRSS,MaxRSSTask,ReqMem >rss.psv
+    py g451_window.py "$prior" >resources.json
+    cat resources.json
+    resource_files=(rss.psv history.sha256)
+fi
+if [[ $check_rss == true ]]; then
+    show g451_resources.py >g451_resources.py
+    sacct -P --units=K -j 1801900,1802556,1804770,1804836,1804895 \
+        -o JobID,State,ExitCode,ElapsedRaw,AllocCPUS,NTasks,MaxRSS,MaxRSSTask,ReqMem >rss.psv
+    py g451_resources.py verify "$prior" >resources.json
+    cat resources.json
+    resource_files=(rss.psv)
+fi
+options=()
+if [[ $phase == z24 ]];then
+    partner=$base/runs/g451_z29_${other}_$2
+    (cd "$partner"; grep -Fxq "G451_Z29_VERIFIED $other" COMPLETE
+     sha256sum --strict --status -c artifacts.sha256)
+    cp "$partner/summary.json" partner.json
+    resource_files=("$partner/artifacts.sha256")
+elif [[ $model == l ]]; then
+    qid=${2:?QUMOND continuation job}
+    [[ $qid =~ ^[0-9]+$ ]]
+    if [[ -n ${fixed_epoch:-} ]]; then
+        partner=$base/runs/${target}_${previous}_q_$qid
+        (cd "$partner"; grep -Fxq "${target^^}_${marker}_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+        cp "$partner/summary.json" partner.json
+    else
+        partner=$base/runs/${target}_${phase}_q_$qid
+        (cd "$partner"; grep -Fxq "${target^^}_${end_marker}_VERIFIED q" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
+        cp "$partner/summary.json" partner.json
+        cp "$partner/overlap.json" q_start.json
+        py -c 'import json,numpy as np,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; np.testing.assert_allclose(a["aexp"],b["saved_aexp"],rtol=1e-11,atol=0)' "$prior/summary.json" q_start.json
+    fi
+    options=(partner.json)
+fi
+if [[ $phase == z24 ]];then
+    show g451_rank_epoch.py >g451_rank_epoch.py
+    show g451_live_header.py >g451_live_header.py
+    py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" >policy.json
+else
+    py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
+fi
+cat policy.json
+if [[ $remap == true ]]; then
+    show g451_remap_restart.py >g451_remap_restart.py
+    py g451_remap_restart.py stage "$prior" "$base/builds/peak_delta_build_1804913" >guess.json
+    cat guess.json
+elif [[ $phase != z24 ]];then
+    cp "$prior/ramses_final3d" .
+fi
+if [[ $phase == z34 || $previous == z34 ]]; then
+    echo "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9  ramses_final3d" | sha256sum --strict --status -c -
+fi
+sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py "${resource_files[@]}" zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
+source zoom_hydro_runtime.sh
+export RAR_HDF5_PRESERVE_HILBERT="$preserve"
+# Match the LCDM birth records without logging every subsequent SSP update.
+if [[ $target == g451 && $model == q ]]; then
+    export RAR_STELLAR_BIRTH_LEDGER=1
+fi
+if [[ $remap == true ]]; then
+    switches=$(py -c 'import json; print(" ".join(json.load(open("guess.json"))["switches"]))')
+    for key in $switches; do export "$key=1"; done
+fi
+srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 --output=rank_%t.log --error=rank_%t.log ./ramses_final3d effective.nml </dev/null
+shopt -s nullglob
+logs=(rank_*.log); outputs=(output_[0-9]*); backups=(backup_*)
+test "${#logs[@]}" = "$ranks"
+test "${outputs[*]}" = "output_$readout output_$writeout"
+test "${#backups[@]}" = 0
+test -L "output_$readout/data_$readout.h5"
+test ! -L "output_$writeout/data_$writeout.h5"
+grep -q 'Run completed' rank_0.log
+for f in "${logs[@]}"; do
+ if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
+done
+py zoom_resume.py compare "$model" "$prior" "output_$readout/data_$readout.h5" "${layout[@]}" >overlap.json
+extra=()
+if [[ $phase == z24 ]];then
+    grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
+    if grep -Eiq 'NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}";then exit 1;fi
+    if [[ $model == l ]];then
+        grep -Fq 'FFT direct solve DONE' rank_0.log
+        grep -Eq 'RAR_LCDM_RESTORED_DM_V1 +51043042 *$' rank_0.log
+        py - "$writeout" "$ranks" >header.json <<'PY'
+from g451_live_header import counts
+from pathlib import Path
+import json, sys
+check = counts(Path("output_"+sys.argv[1]))
+assert check["match"] and check["ranks"] == int(sys.argv[2])
+assert check["hdf5"]["dm"] == 51043042
+print(json.dumps(check, indent=2))
+PY
+        extra=(header.json)
+    else
+        grep -Fq 'RAR_QUMOND_FFT_PRECOND_V1' rank_0.log
+    fi
+fi
+if [[ $remap == true ]]; then
+    py g451_remap_restart.py audit >guess_result.json
+    extra=(guess.json guess_result.json)
+fi
+if [[ -n ${fixed_epoch:-} ]]; then
+    options=(--fixed-epoch --target "$fixed_epoch")
+elif [[ $model == l ]]; then
+    epoch=$(py -c 'import json; print(json.load(open("partner.json"))["aexp"])')
+    options=(--target "$epoch")
+else
+    options=(--qumond-step "$end_step")
+fi
+py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 "${options[@]}" >summary.json
+py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.json")]; assert a["saved_aexp"]<b["aexp"] and a["step"]<b["step"]'
+(cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)
+sha256sum --strict --status -c inputs.sha256
+sha256sum rank_*.log >logs.sha256
+sha256sum "output_$writeout"/{COMPLETE,"data_$writeout.h5","info_$writeout.txt"} >checkpoint.sha256
+sha256sum job.sbatch revision.txt inputs.sha256 policy.json overlap.json summary.json logs.sha256 checkpoint.sha256 "${extra[@]}" >artifacts.sha256
+echo "${target^^}_${end_marker}_VERIFIED $model" >COMPLETE
