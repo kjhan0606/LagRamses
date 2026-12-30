@@ -1,0 +1,37 @@
+{
+  "count": 51043042,
+  "mass_by_id_sha256": "0a61f9bb024e2f316c826e7233ad46e39dd29c80aa04504b6a2ca22879435e6b",
+  "lightest_mass": 1.2274346507608123e-11,
+  "total_mass": 0.8434866692791794,
+  "levels_changed": 0,
+  "position": {
+    "all": {
+      "count": 51043042,
+      "changed": 0,
+      "max_abs": 0.0,
+      "rms": 0.0
+    },
+    "lightest": {
+      "count": 32763848,
+      "changed": 0,
+      "max_abs": 0.0,
+      "rms": 0.0
+    }
+  },
+  "velocity": {
+    "all": {
+      "count": 51043042,
+      "changed": 0,
+      "max_abs": 0.0,
+      "rms": 0.0,
+      "relative_l2": 0.0
+    },
+    "lightest": {
+      "count": 32763848,
+      "changed": 0,
+      "max_abs": 0.0,
+      "rms": 0.0,
+      "relative_l2": 0.0
+    }
+  }
+}

@@ -1,0 +1,10 @@
+test_aperture_bounds (__main__.Resolution.test_aperture_bounds) ... ok
+test_brute_force_radii (__main__.Resolution.test_brute_force_radii) ... ok
+test_periodic_blocks_and_exact_cover (__main__.Resolution.test_periodic_blocks_and_exact_cover) ... ok
+test_seam_halo_and_diffuse_box (__main__.Resolution.test_seam_halo_and_diffuse_box) ... ok
+test_sink_and_stars (__main__.Resolution.test_sink_and_stars) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.070s
+
+OK

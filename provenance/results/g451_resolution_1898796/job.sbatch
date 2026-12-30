@@ -1,0 +1,80 @@
+#!/bin/bash
+#SBATCH --job-name=rar-g451-resolution
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem-per-cpu=6G
+#SBATCH --time=00:20:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_resolution_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_resolution_%j.err
+# Read matched hydro outputs. No integration, snapshots or backups.
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+module purge
+unset PYTHONHOME PYTHONPATH PYTHONOPTIMIZE LD_LIBRARY_PATH
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+stage=$2
+[[ $# == 2 && $rev =~ ^[0-9a-f]{40}$ ]]
+show(){ git -C "$repo" show "$rev:$1"; }
+cmp "$0" <(show provenance/tools/g451_resolution.sbatch)
+grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
+pin=fde0fee293469be4982a24d99b1214a50b88779d
+case $stage in
+    extend) id=1885390; l=1804770; q=1804769; num=00003; marker=EXTENDED ;;
+    step621) id=1890162; l=1804836; q=1804835; num=00004; marker=STEP621 ;;
+    z39) id=1890199; l=1804895; q=1804893; num=00005; marker=Z39
+         pin=e28956da4f30630836f4ca9cbc3857fec9f096e6 ;;
+    *) exit 2 ;;
+esac
+pair=$base/analysis/g451_pair_update_$id
+out=$base/analysis/g451_resolution_$SLURM_JOB_ID
+mkdir "$out"; cd "$out"
+trap 'echo "$LINENO" >FAILED' ERR
+echo "$rev" >revision.txt
+cp "$0" job.sbatch
+grep -Fxq "G451_PAIR_VERIFIED $stage" "$pair/COMPLETE"
+grep -Fxq "$pin" "$pair/revision.txt"
+cmp "$pair/job.sbatch" <(git -C "$repo" show "$pin:provenance/tools/g451_pair_update.sbatch")
+if [[ $stage == extend ]]; then
+    echo "10c9c1dd08ef49d90e509bc6ae3a2ec85034a25ed8193f70216291cd0320c321  $pair/artifacts.sha256" |sha256sum --strict --status -c -
+fi
+(cd "$pair"; sha256sum --strict --status -c artifacts.sha256 sources.sha256)
+sha256sum "$pair"/{COMPLETE,artifacts.sha256,sources.sha256,snapshots.txt,report.json} >parents.sha256
+snapshots=()
+for m in l q; do
+    run=$base/runs/g451_${stage}_${m}_${!m}
+    grep -Fxq "G451_${marker}_VERIFIED $m" "$run/COMPLETE"
+    data=output_$num/data_$num.h5
+    test -f "$run/$data" && test ! -L "$run/$data" || exit 1
+    for f in summary.json checkpoint.sha256;do
+        grep -Fxq "$(sha256sum "$run/$f")" "$pair/sources.sha256"
+    done
+    (cd "$run"
+     grep -Fq "  $data" checkpoint.sha256
+     grep -Fq "  output_$num/info_$num.txt" checkpoint.sha256
+     sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
+    sha256sum "$run"/{COMPLETE,summary.json,artifacts.sha256,checkpoint.sha256} >>parents.sha256
+    grep -F "  $data" "$run/checkpoint.sha256" |sed "s|  output_|  $run/output_|" >>snapshots.sha256
+    snapshots+=("$run/$data")
+done
+printf '%s %s %s\n' "$stage" "${snapshots[@]}" >snapshots.txt
+cmp snapshots.txt "$pair/snapshots.txt"
+cp "$pair/report.json" .
+for f in g451_resolution test_g451_resolution g451_repack g451_hilbert lcdm_g205_spatial_refinement_z49 ramses_snapshot_units;do
+    show "provenance/tools/$f.py" >"$f.py"
+done
+show patch/cuRamses/hilbert.f90 >hilbert.f90
+show provenance/results/g451_l128_1898609/particles.json >particles.json
+echo 'd10e3708114a354946d5111e6c770f4427e3faed797312aa69471bfd2090246f  particles.json' |sha256sum --strict --status -c -
+sha256sum *.py hilbert.f90 report.json particles.json snapshots.txt snapshots.sha256 parents.sha256 revision.txt job.sbatch >inputs.sha256
+python=/home/kjhan/miniconda3/bin/python
+"$python" -sB test_g451_resolution.py >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
+"$python" -sB g451_resolution.py
+sha256sum --strict --status -c inputs.sha256 parents.sha256 snapshots.sha256
+sha256sum job.sbatch revision.txt snapshots.txt snapshots.sha256 parents.sha256 inputs.sha256 tests.log report.json particles.json resolution.json >artifacts.sha256
+echo "G451_RESOLUTION_VERIFIED $stage" >COMPLETE
