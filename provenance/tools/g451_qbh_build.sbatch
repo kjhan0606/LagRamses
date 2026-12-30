@@ -59,7 +59,8 @@ read -ra compile <compile.txt
  "${compile[@]}"
  "${link[@]}") >build.log 2>&1
 sha256sum --strict --status -c inputs.sha256 unchanged.sha256 parents.sha256
-grep -aq RAR_LIVE_REPARTITION_V1 source/bin/ramses_final3d
-sha256sum source/bin/{restore_hdf5.o,ramses_final3d} >binary.sha256
+grep -aq RAR_QUMOND_SINK_REPARTITION_V1 source/bin/ramses_final3d
+grep -aq RAR_MERGED_QUMOND_SEED_V1 source/bin/ramses_final3d
+sha256sum source/bin/{diag_eint.o,ramses_final3d} >binary.sha256
 sha256sum job.sbatch revision.txt parents.sha256 policy.txt inputs.sha256 compile.txt unchanged.sha256 binary.sha256 >artifacts.sha256
-echo "G451_LIVE_BUILT_$model" >COMPLETE
+echo G451_QBH_DIAG_BUILT >COMPLETE

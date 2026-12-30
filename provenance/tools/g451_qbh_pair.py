@@ -142,6 +142,55 @@ def clouds(p, q):
     return report
 
 
+def counters(folder):
+    text = (folder / 'rank_0.log').read_text()
+    result = {}
+    for tag in ('before_native_return', 'before_native_seed', 'after_native_seed', 'after_native_birth'):
+        rows = np.array(records(text, 'RAR_GLOBAL_INVENTORY_V1' + tag, 34))
+        EQUAL(rows[:, 0], np.arange(4, 8))
+        # 19 gas fields, leaf count, then the particle inventory.
+        result[tag] = {key: rows[:, i].tolist() for i, key in (
+            (23, 'dm_count'), (24, 'dm_mass'), (25, 'stars'), (27, 'clouds'),
+            (30, 'repeat_visits'), (31, 'broken_links'), (32, 'unknown_mass'))}
+    return result
+
+
+def audit_counter(folder, b):
+    previous = Path('previous') / folder
+    before = counters(previous)
+    after = counters(folder)
+    for tag, row in after.items():
+        for key in ('dm_mass', 'dm_count', 'repeat_visits', 'broken_links', 'unknown_mass'):
+            EQUAL(row[key], 0)
+        EQUAL(row['clouds'], 4218)
+        EQUAL(row['stars'], before[tag]['stars'])
+        EQUAL(row['clouds'], before[tag]['clouds'])
+        EQUAL(before[tag]['dm_mass'], 0)
+    log = (folder / 'rank_0.log').read_text()
+    for phase in ('before_native_seed', 'after_native_seed'):
+        stamps = [line.split()[-1] for line in log.splitlines()
+                  if 'RAR_MERGED_QUMOND_SEED_V1 ' + phase in line]
+        assert stamps == ['4', '5', '6', '7']
+    # Both jobs used the same reader. Test all field and particle arrays
+    # independently before inferring the effect of the diagnostic change.
+    agreement = {}
+    with h5py.File(previous / 'output_00002/data_00002.h5') as old:
+        for name in ('hydro', 'gravity', 'sinks', 'particles', 'amr'):
+            diffs = {}
+            def check(key, item):
+                if isinstance(item, h5py.Dataset):
+                    other = b[name][key]
+                    if key == 'identity':
+                        x, y = stored_values(item), stored_values(other)
+                    else:
+                        x, y = item[()], other[()]
+                    diffs[key] = metric(x, y)
+            old[name].visititems(check)
+            assert diffs
+            agreement[name] = dict(total=len(diffs), changed={k: v for k, v in diffs.items() if not v['exact']})
+    return dict(previous=before, current=after, arrays=agreement)
+
+
 def compare():
     names = ('baseline/continuous', 'baseline/reference', 'reference', 'doubled')
     result = dict(outputs={}, comparisons={})
@@ -167,6 +216,8 @@ def compare():
                     CLOSE(history['bh'][-1], sum(out['mass']), rtol=1e-10, atol=0)
                     CLOSE(np.array(history['accretion'])[:, :, 1].sum(axis=0),
                           np.array(out['mass'])-result['initial']['mass'], rtol=1e-8, atol=2e-21)
+                if name in ('reference', 'doubled'):
+                    out['counter'] = audit_counter(Path(name), b)
                 if name == 'reference':
                     continue
                 assert set(a['sinks']) == set(b['sinks'])
