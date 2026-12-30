@@ -116,33 +116,69 @@ def prepare(model, parent, partner, restart=1, target_epoch=None):
                 free_bytes=free)
 
 
-def overlap(model, oldlog, newlog, path, *, stopped_at_output=False):
+def check_layout(model, log, writer, reader, particles):
+    """Tie a requested rank change to the actual HDF5 writer and the rebuilt domains."""
+    saved = 'HDF5: streaming restore with saved Hilbert ownership'
+    tags = re.findall(r'RAR_(LCDM|QUMOND)_REPARTITION_V1\s+(\d+)\s+(\d+)', log)
+    assert writer > 0 and reader > 0 and model in ('q', 'l')
+    if reader == writer:
+        assert log.count(saved) == 1 and not tags and 'VARIABLE NCPU' not in log
+        return
+    expected = 'QUMOND' if model == 'q' else 'LCDM'
+    assert tags == [(expected, str(writer), str(reader))] and saved not in log
+    for key, count in (('File', writer), ('New', reader)):
+        assert re.findall(rf'{key}\s+ncpu\s*=\s*(\d+)\s+ordering\s*=\s*(\w+)', log) == [(str(count), 'hilbert')]
+    np.testing.assert_array_equal(records(log, 'HDF5: grid-balanced Hilbert bound_key rebuilt for ncpu=', 1),
+                                  [[reader]])
+    assert 'Forcing load_balance after variable-ncpu restart' in log
+    assert 'Variable-ncpu restart block done, entering time step' in log
+    if particles:
+        assert 'Particle redistribution done.' in log
+
+
+def field_overlap(oldlog, newlog, step, time, *, stopped):
+    # A periodic dump can have additional publications *after* the checkpoint.
+    fields = records(oldlog, "RAR_QUMOND_PUBLICATION_V1", 10)
+    before = fields[-1] if stopped else fields[fields[:, 0] == step-1][-1]
+    after = records(newlog, "RAR_QUMOND_PUBLICATION_V1", 10)[0]
+    assert before[0] == step - 1 and after[0] == step
+    np.testing.assert_allclose([before[1], after[1]], time, rtol=1e-13, atol=1e-12)
+    assert before[2] == after[2] > 0
+    for row in (before, after):
+        assert np.isfinite(row).all() and np.max(np.abs(row[5:7])) <= 1e-9
+    np.testing.assert_allclose(after[-1], before[-1], rtol=1e-7, atol=1e-25)
+    return dict(leaves=int(after[2]), rms_force_before=before[-1], rms_force_restored=after[-1])
+
+
+def overlap(model, oldlog, newlog, path, *, stopped_at_output=False, reader_ranks=None,
+            wide_reference=None):
     """Check the replayed update, or the gravity solve at a scheduled stop."""
-    markers=['HDF5: streaming restore with saved Hilbert ownership','STELLAR_SOURCE_RESTART_IDENTITY_PASS']
+    markers=['STELLAR_SOURCE_RESTART_IDENTITY_PASS']
     markers.extend(f'HDF5 {field} restore done.' for field in ('AMR','hydro','poisson','particle'))
     assert all(marker in newlog for marker in markers)
     with h5py.File(path) as f:
         attrs=f['header'].attrs
         step=attrs['nstep_coarse'].item()
         epoch=attrs['aexp'].item()
+        writer = attrs['ncpu'].item()
+        reader = writer if reader_ranks is None else reader_ranks
+        count = f['particles'].attrs['npart_total'].item() if reader != writer else 0
+        check_layout(model, newlog, writer, reader, count)
+        result = dict(model=model, step=step, saved_aexp=epoch)
+        if reader_ranks is not None:
+            result.update(writer_ranks=writer, reader_ranks=reader)
+        if wide_reference is not None:
+            assert model == 'q' and writer != reader and not stopped_at_output
+            assert count == 0 and f['sinks'].attrs['nsink'].item() == 0
         if model=='q':
             clock=records(newlog,'RAR_QUMOND_RESTART_CLOCK_V1',3)
             np.testing.assert_allclose(clock, [[step,attrs['time'].item(),attrs['qumond_proper_time'].item()]],rtol=1e-13,atol=1e-12)
-            if stopped_at_output:
-                # At the final aout the solver exits before the next gas update.
-                # Compare the last published field with the restored predictor.
-                time = attrs['time'].item()
+            if stopped_at_output or reader != writer:
                 assert attrs["qumond_source_generation"].item() == step
-                before = records(oldlog, "RAR_QUMOND_PUBLICATION_V1", 10)[-1]
-                after = records(newlog, "RAR_QUMOND_PUBLICATION_V1", 10)[0]
-                assert before[0] == step - 1 and after[0] == step
-                np.testing.assert_allclose([before[1], after[1]], time, rtol=1e-13, atol=1e-12)
-                assert before[2] == after[2] > 0
-                for row in (before, after):
-                    assert np.isfinite(row).all() and np.max(np.abs(row[5:7])) <= 1e-9
-                np.testing.assert_allclose(after[-1], before[-1], rtol=1e-7, atol=1e-25)
-                return dict(model=model, step=step, saved_aexp=epoch, leaves=int(after[2]),
-                            rms_force_before=before[-1], rms_force_restored=after[-1])
+                result.update(field_overlap(oldlog, newlog, step, attrs['time'].item(), stopped=stopped_at_output))
+                if stopped_at_output:
+                    # At the final aout the solver exits before the next gas update.
+                    return result
     phase,width=('before_native_return',34) if model=='q' else ('before_agn',33)
     rows=[]
     for log in (oldlog,newlog):
@@ -151,15 +187,23 @@ def overlap(model, oldlog, newlog, path, *, stopped_at_output=False):
         row,=all_rows[all_rows[:,0]==step]
         rows.append(row)
     a,b=rows
-    np.testing.assert_allclose(a,b,rtol=1.e-7,atol=1.e-25)
+    if wide_reference is None:
+        np.testing.assert_allclose(a,b,rtol=1.e-7,atol=1.e-25)
+    else:
+        from zoom_rank_replay import compare_replay
+        reference = Path(wide_reference)
+        # The ordinary sums on the original layout must still pass against the parent.
+        overlap('q', oldlog, (reference/'rank_0.log').read_text(), path, reader_ranks=writer)
+        result['replay'] = compare_replay(reference, Path.cwd(), path, writer, reader, step, a, b)
     # The native QUMOND source runs after the gas step. LCDM records before AGN.
     if model=='l':
         np.testing.assert_allclose(b[1],epoch,rtol=1e-11,atol=0)
     slot=19 if model=='q' else 18
     assert a[2]==b[2]==slot and a[3]>0 and a[slot+2]>0
-    return dict(model=model,step=step,saved_aexp=epoch,inventory_aexp=b[1],
+    result.update(inventory_aexp=b[1],
                 relative_gas_mass_change=b[3]/a[3]-1,
                 relative_tagged_mass_change=b[slot+2]/a[slot+2]-1)
+    return result
 
 
 if __name__=='__main__':
@@ -177,11 +221,23 @@ if __name__=='__main__':
             raise ValueError('Only the QUMOND branch can use the intermediate checkpoint')
         result = prepare(model, parent, None, 5, 1/35) if mode=='z34' else prepare(model, parent, None, 6, 1/30)
     elif mode=='compare':
+        import argparse
+        parser = argparse.ArgumentParser()
+        parser.add_argument('checkpoint', type=Path)
+        parser.add_argument('--reader-ranks', type=int)
+        parser.add_argument('--wide-reference', type=Path)
+        args = parser.parse_args(extra)
+        if sys.flags.optimize:
+            raise RuntimeError("Restart checks require assertions")
+        if args.reader_ranks is not None:
+            assert args.reader_ranks > 0
+            assert set(Path.cwd().glob('rank_*.log')) == {Path.cwd()/f'rank_{r}.log' for r in range(args.reader_ranks)}
         # Initial epochs use policy.txt, later ones policy.json. Read the executed deck.
         deck = (parent / 'effective.nml').read_text()
         requested, = re.findall(r'(?m)^\s*aout=(\S+)$', deck)
         result = overlap(model, (parent/'rank_0.log').read_text(), Path('rank_0.log').read_text(),
-                         Path(extra[0]), stopped_at_output=model=='q' and float(requested) <= 1)
+                         args.checkpoint, stopped_at_output=model=='q' and float(requested) <= 1,
+                         reader_ranks=args.reader_ranks, wide_reference=args.wide_reference)
     else:
         raise ValueError(mode)
     print(json.dumps(result,indent=2,allow_nan=False))
