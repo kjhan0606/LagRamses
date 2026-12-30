@@ -13,6 +13,7 @@ from g451_live_audit import worst
 from g451_qbh_pair import clouds
 from g451_repack import STELLAR, stored_values, verify_source
 from g451_stellar_ranks import align, grids, metric, records, star_table
+from g434_sink_tree_summary import read_files, summarize
 from zoom_resume import check_layout, overlap
 
 EPOCHS = {'l': (.026, .027), 'q': (.020311, .020317), 'b': (.02012, .02024)}
@@ -87,6 +88,17 @@ def sources(arms, n, model):
     CLOSE(elements[:, :, 7], elements[:, :, 8], rtol=1.e-8, atol=1.e-25)
     CLOSE(elements[:, :, 8], commits[:, 16:27], rtol=1.e-12, atol=1.e-25)
     agn = rows('RAR_AGN_LOCATION_V1', 23)
+    if model == 'l':
+        # dump_all precedes AGN_feedback in amr_step. The final feedback call
+        # runs after the file is closed and is outside each saved interval.
+        chosen = []
+        for folder in arms:
+            target = float((folder/'effective.nml').read_text().split('\n aout=')[1].splitlines()[0].split(',')[-1])
+            events = [r for i in range(n) for r in records((folder/f'rank_{i}.log').read_text(),
+                                                          'RAR_AGN_LOCATION_V1', 23)]
+            assert any(math.isclose(r[2], target, rel_tol=1.e-11) for r in events)
+            chosen.extend(r for r in events if r[2] < target*(1-1.e-11))
+        agn = np.asarray(chosen).reshape(-1, 23)
     requested, deposited = map(math.fsum, agn[:, [16, 22]].T)
     CLOSE(requested, deposited, rtol=1.e-8, atol=1.e-24)
     pop = rows('RAR_POPIII_V1', 12)
@@ -103,7 +115,42 @@ def sources(arms, n, model):
     return values
 
 
-def analyse(root, case):
+def audit_list(root, pair, step, n):
+    """Compare the old all-level count with the merged lists and tree receipts."""
+    def read(folder, merged):
+        log = (folder/'rank_0.log').read_text()
+        assert ('RAR_MERGED_AGN_INVENTORY_V1' in log) == merged
+        rows = records(log, 'RAR_GLOBAL_INVENTORY_V1before_agn', 33)
+        row, = [r for r in rows if r[0] == step]
+        return np.array(row)
+    legacy, live = {}, {}
+    for arm in ('cut', 'resume'):
+        old, new = root/arm, pair/arm
+        assert (old/'effective.nml').read_bytes() == (new/'effective.nml').read_bytes()
+        def options(folder):
+            lines = (folder/'runtime.txt').read_text().replace(str(folder.parent), 'CASE').splitlines()
+            return {line for line in lines if line.startswith(('RAR_', 'PHASE0_'))}
+        assert options(old) | {'RAR_MERGED_AGN_INVENTORY=1'} == options(new)
+        legacy[arm] = read(old, False)
+        live[arm] = read(new, True)
+        CLOSE(legacy[arm][:22], live[arm][:22], rtol=1.e-7, atol=1.e-25)
+        EQUAL(live[arm][[22,24,26,29,30,31,32]], [960,95,2109,0,0,0,1])
+        CLOSE(live[arm][27], live[arm][28], rtol=1.e-11)
+    unexpected = np.flatnonzero(~np.isclose(legacy['cut'], legacy['resume'], rtol=1.e-7, atol=1.e-25))
+    EQUAL(unexpected, [22,23,24,25,26,27,29])
+    tree = {}
+    for source, folder in (('legacy',root), ('merged',pair)):
+        rows, errors = summarize(read_files(folder/'resume', n), n)
+        assert not errors, errors[:2]
+        for stage in ('before','after'):
+            entry = rows[1, stage]
+            assert entry['categories'] == dict(cdm=960, star=95, sink_cloud=2109)
+            tree[source+'_'+stage] = entry
+    return dict(legacy={k:v.tolist() for k,v in legacy.items()}, merged={k:v.tolist() for k,v in live.items()},
+                legacy_failed_columns=unexpected.tolist(), tree=tree)
+
+
+def analyse(root, case, pair):
     model = 'l' if case == 'l' else 'q'
     n = 16 if model == 'l' else 4
     writer = 8 if model == 'l' else 4
@@ -111,6 +158,8 @@ def analyse(root, case):
     num = 1 if case == 'b' else 2
     mid, end = f'output_{num:05d}', f'output_{num+1:05d}'
     through, cut, resume = (root / case / name for name in ('through', 'cut', 'resume'))
+    if case == 'l':
+        cut, resume = pair/'l'/'cut', pair/'l'/'resume'
     assert (resume / mid).samefile(cut / mid)
     initial = through / 'output_00001'
     data = dict(model=model, writer=writer, reader=n)
@@ -122,9 +171,14 @@ def analyse(root, case):
                 check_layout(model, log(folder), writer, n, base['particles'].attrs['npart_total'].item())
         for name, other, number, a in zip(('mid','end'), (cut, resume), (mid, end), EPOCHS[case]):
             data[name] = compare(through/number, other/number, base, model, n, writer, a, sinks)
+            if case == 'l':
+                data['legacy_'+name] = compare(root/case/other.name/number, other/number, base, model, n,
+                                               writer, a, sinks)
     assert data['mid']['counts']['step'] < data['end']['counts']['step']
     data['overlap'] = overlap(model, log(cut), log(resume), path(cut/mid),
                               stopped_at_output=True, reader_ranks=n)
+    if case == 'l':
+        data['inventory_comparison'] = audit_list(root/case, pair/case, data['mid']['counts']['step'], n)
     full = sources([through], n, model)
     split = sources([cut, resume], n, model)
     data['full'], data['split'] = full, split
@@ -149,7 +203,7 @@ if __name__ == '__main__':
     assert not sys.flags.optimize
     summary = {}
     for case in EPOCHS:
-        values = analyse(Path(sys.argv[1]), case)
+        values = analyse(Path(sys.argv[1]), case, Path(sys.argv[2]))
         Path(case+'.json').write_text(json.dumps(values, allow_nan=False, indent=2) + '\n')
         summary[case] = digest(values)
         print(case, values['end']['counts']['hdf5'], values['overlap'], flush=True)
