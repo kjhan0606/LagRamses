@@ -107,6 +107,9 @@ def plan(snapshot, frames, model='l'):
 if __name__=='__main__':
     assert not sys.flags.optimize
     model = sys.argv[2] if len(sys.argv)>2 else 'l'
-    profiles = json.loads(Path('measurements.json').read_text())['centre_rings'][model]['profiles']
-    assert set(profiles)==({'tag','partner_full'} if model=='l' else {'tag','full','partner_full'})
+    selection = json.loads(Path('measurements.json').read_text())['centre_rings'][model]
+    profiles = selection['profiles']
+    names = {'tag','full','intersection','partner_full'}
+    assert set(selection['selections'])==names and set(selection['selections'].values())==set(profiles)
+    assert set(profiles)==({'tag','partner_full'} if model=='l' else names)
     plan(Path(sys.argv[1]),profiles,model)
