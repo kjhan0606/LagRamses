@@ -116,6 +116,22 @@ cat policy.txt
 unset PYTHONOPTIMIZE PYTHONPATH PYTHONHOME
 out=$root
 source runtime.sh
+exe=ramses_final3d
+if [[ $model == l && ${4:-} == trace ]]; then
+    d=$base/builds/peak_morton_1791971
+    (cd "$d"
+     grep -Fxq 057190887c8c7136747de8c7921b309fee187268 revision.txt
+     echo '914ab27ccebe4e7c7d01c8c438e8cc869c3ac32f934e3321f8ba248ebcb5ed6d  artifacts.sha256'|sha256sum --strict --status -c -
+     sha256sum --strict --status -c artifacts.sha256 objects.sha256 inputs.sha256)
+    cmp ramses_final3d "$d/source/bin/ramses_final3d"
+    mpiifx --version >compiler.txt
+    cmp compiler.txt "$d/compiler.txt"
+    show g451_trace_centre.py >g451_trace_centre.py
+    git -C "$repo" show "$rev:patch/lagRamses/sink_particle.kjhan.f90" >sink_particle.kjhan.f90
+    env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB g451_trace_centre.py "$d" >commands.txt
+    sha256sum trace3d trace.f90 compiler.txt commands.txt g451_trace_centre.py sink_particle.kjhan.f90 >trace.sha256
+    exe=trace3d
+fi
 export RAR_HDF5_PRESERVE_HILBERT=1 RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
 export RAR_AGN_COMMIT_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1
 if [[ $model == q ]];then
@@ -139,7 +155,7 @@ for arm in reference doubled;do
     test ! -e output_00002
     srun --ntasks="$n" --cpus-per-task=1 --mpi=pmi2 --kill-on-bad-exit=1 --cpu-bind=cores \
         --distribution=block:block --output=rank_%t.log --error=rank_%t.log \
-        ../ramses_final3d effective.nml </dev/null >launcher.log 2>&1
+        "../$exe" effective.nml </dev/null >launcher.log 2>&1
     bash ../cooling.sh . "$n"
     for marker in 'Run completed' STELLAR_SOURCE_RESTART_IDENTITY_PASS 'saved Hilbert ownership' "${markers[@]}";do grep -Fq "$marker" rank_0.log;done
     if grep -Eiq 'failed to converge|NaN/Inf detected|ERROR:|FATAL:|did not converge|godunov\+sync lev=|MPI_ABORT|NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' rank_*.log;then exit 1;fi
