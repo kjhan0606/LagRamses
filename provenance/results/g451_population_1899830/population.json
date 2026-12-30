@@ -1,0 +1,256 @@
+{
+  "l_continuous": {
+    "before": {
+      "step": 2,
+      "aexp": 0.024554829461613976,
+      "ranks": 8,
+      "species": {
+        "total": 3144,
+        "dm": 960,
+        "stars": 75,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "inventory": {
+        "particles": 3144,
+        "active_stars": 75,
+        "cumulative_births": 75,
+        "sinks": 1,
+        "nonzero_particle_epochs": 75,
+        "active_stellar_mass_code": 0.0002118984536364314,
+        "active_initial_stellar_mass_code": 0.0002865844748253631
+      },
+      "star_sha256": "c431fcfebcab3e01465716b3feb68cb688943595c474cf1945558c0c4f9f6e5a",
+      "sink_serial": 1,
+      "sink_ids": [
+        1
+      ],
+      "sink_mass": [
+        1.1775230575960578e-08
+      ],
+      "cloud_count": [
+        2109
+      ],
+      "cloud_mass": [
+        1.1775230575960677e-08
+      ],
+      "pending": {
+        "agn_heat_pending_erg": 0.0,
+        "agn_jet_pending_erg": 0.0,
+        "agn_loading_pending_mass": 0.0,
+        "agn_deferred_pending_erg": 0.0,
+        "agn_radiation_pending_erg": 0.0
+      }
+    },
+    "after": {
+      "step": 4,
+      "aexp": 0.02802057902504448,
+      "ranks": 8,
+      "species": {
+        "total": 3195,
+        "dm": 960,
+        "stars": 126,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "inventory": {
+        "particles": 3195,
+        "active_stars": 126,
+        "cumulative_births": 126,
+        "sinks": 1,
+        "nonzero_particle_epochs": 126,
+        "active_stellar_mass_code": 0.00026176123730846796,
+        "active_initial_stellar_mass_code": 0.0004814619177066101
+      },
+      "star_sha256": "105120685c8db04fa8daa24e30f27f1328ef32360f593465ccd3bee04d07e56c",
+      "sink_serial": 1,
+      "sink_ids": [
+        1
+      ],
+      "sink_mass": [
+        1.1780247844812199e-08
+      ],
+      "cloud_count": [
+        2109
+      ],
+      "cloud_mass": [
+        1.1780247844812313e-08
+      ],
+      "pending": {
+        "agn_heat_pending_erg": 0.0,
+        "agn_jet_pending_erg": 0.0,
+        "agn_loading_pending_mass": 0.0,
+        "agn_deferred_pending_erg": 0.0,
+        "agn_radiation_pending_erg": 0.0
+      }
+    },
+    "preserved_stars": 75,
+    "new_stars": 51,
+    "new_initial_mass": 0.0001948774428812469,
+    "old_stellar_mass_returned": 0.0001345801159955982,
+    "new_stellar_mass_returned": 1.0434543213612137e-05,
+    "new_sink_ids": [],
+    "budget": {
+      "scope": "whole simulation volume",
+      "existing_stars": 75,
+      "new_stars": 51,
+      "initial_stellar_mass_msun": 34268366757.593365,
+      "birth_mass_msun": 31515716942.86475,
+      "stellar_mass_loss_msun": 23451872544.265938,
+      "final_stellar_mass_msun": 42332211156.19218,
+      "final_black_hole_mass_msun": 1905109.9557999203,
+      "code_mass_msun": 161720702390730.7
+    }
+  },
+  "incorrect_header_rejected": "writer or text header disagrees with HDF5",
+  "q_continuous": {
+    "before": {
+      "step": 192,
+      "aexp": 0.020304945252208082,
+      "ranks": 4,
+      "species": {
+        "total": 83,
+        "dm": 0,
+        "stars": 83,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "inventory": {
+        "particles": 83,
+        "active_stars": 83,
+        "cumulative_births": 83,
+        "sinks": 0,
+        "nonzero_particle_epochs": 83,
+        "active_stellar_mass_code": 0.0002531928244723348,
+        "active_initial_stellar_mass_code": 0.0002532959045826594
+      },
+      "star_sha256": "337b7d50c676674f064526ed0ef964a1e412e5095bbfd1b40b7511f874f2f32b",
+      "sink_serial": 0,
+      "sink_ids": [],
+      "sink_mass": [],
+      "cloud_count": [],
+      "cloud_mass": [],
+      "pending": {}
+    },
+    "after": {
+      "step": 200,
+      "aexp": 0.020317778724033217,
+      "ranks": 4,
+      "species": {
+        "total": 85,
+        "dm": 0,
+        "stars": 85,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "inventory": {
+        "particles": 85,
+        "active_stars": 85,
+        "cumulative_births": 85,
+        "sinks": 0,
+        "nonzero_particle_epochs": 85,
+        "active_stellar_mass_code": 0.0002588417781465011,
+        "active_initial_stellar_mass_code": 0.00025939942035573546
+      },
+      "star_sha256": "96bbb4e2d5c0388a18a475c56705c02ca47afc45792d88ec971ac1f45fd94965",
+      "sink_serial": 0,
+      "sink_ids": [],
+      "sink_mass": [],
+      "cloud_count": [],
+      "cloud_mass": [],
+      "pending": {}
+    },
+    "preserved_stars": 83,
+    "new_stars": 2,
+    "new_initial_mass": 6.103515773076132e-06,
+    "old_stellar_mass_returned": 4.545620989098059e-07,
+    "new_stellar_mass_returned": 0.0,
+    "new_sink_ids": [],
+    "budget": {
+      "scope": "whole simulation volume",
+      "existing_stars": 83,
+      "new_stars": 2,
+      "initial_stellar_mass_msun": 6408676447.930235,
+      "birth_mass_msun": 154488808.5434572,
+      "stellar_mass_loss_msun": 11505623.919145908,
+      "final_stellar_mass_msun": 6551659632.554545,
+      "final_black_hole_mass_msun": 0.0,
+      "code_mass_msun": 25311445777684.273
+    }
+  },
+  "q_resume": {
+    "before": {
+      "step": 192,
+      "aexp": 0.020304945252208082,
+      "ranks": 4,
+      "species": {
+        "total": 83,
+        "dm": 0,
+        "stars": 83,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "inventory": {
+        "particles": 83,
+        "active_stars": 83,
+        "cumulative_births": 83,
+        "sinks": 0,
+        "nonzero_particle_epochs": 83,
+        "active_stellar_mass_code": 0.0002531928244723348,
+        "active_initial_stellar_mass_code": 0.0002532959045826594
+      },
+      "star_sha256": "337b7d50c676674f064526ed0ef964a1e412e5095bbfd1b40b7511f874f2f32b",
+      "sink_serial": 0,
+      "sink_ids": [],
+      "sink_mass": [],
+      "cloud_count": [],
+      "cloud_mass": [],
+      "pending": {}
+    },
+    "after": {
+      "step": 200,
+      "aexp": 0.020317778724033217,
+      "ranks": 4,
+      "species": {
+        "total": 85,
+        "dm": 0,
+        "stars": 85,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "inventory": {
+        "particles": 85,
+        "active_stars": 85,
+        "cumulative_births": 85,
+        "sinks": 0,
+        "nonzero_particle_epochs": 85,
+        "active_stellar_mass_code": 0.0002588417781465011,
+        "active_initial_stellar_mass_code": 0.00025939942035573546
+      },
+      "star_sha256": "96bbb4e2d5c0388a18a475c56705c02ca47afc45792d88ec971ac1f45fd94965",
+      "sink_serial": 0,
+      "sink_ids": [],
+      "sink_mass": [],
+      "cloud_count": [],
+      "cloud_mass": [],
+      "pending": {}
+    },
+    "preserved_stars": 83,
+    "new_stars": 2,
+    "new_initial_mass": 6.103515773076132e-06,
+    "old_stellar_mass_returned": 4.545620989098059e-07,
+    "new_stellar_mass_returned": 0.0,
+    "new_sink_ids": [],
+    "budget": {
+      "scope": "whole simulation volume",
+      "existing_stars": 83,
+      "new_stars": 2,
+      "initial_stellar_mass_msun": 6408676447.930235,
+      "birth_mass_msun": 154488808.5434572,
+      "stellar_mass_loss_msun": 11505623.919145908,
+      "final_stellar_mass_msun": 6551659632.554545,
+      "final_black_hole_mass_msun": 0.0,
+      "code_mass_msun": 25311445777684.273
+    }
+  }
+}
