@@ -41,7 +41,8 @@ cmp "$origin/comparison.json" <(show provenance/results/g451_writer_1899194/comp
 cp "$origin/comparison.json" writers.json
 sha256sum "$origin"/{artifacts.sha256,comparison.json} >>parents.sha256
 for f in zoom_resume.py g451_rank_epoch.py test_g451_rank_epoch.py g451_resume.sbatch \
-         g451_population.py peak_qpp_p3_epoch.py \
+         g451_population.py peak_qpp_p3_epoch.py g451_same.py g451_same.sbatch \
+         g451_budget.py g451_resources.py zoom_checkpoint_outlook.py \
          g451_writer.py g451_birth_conditions.py g451_pair_update.sbatch ramses_snapshot_units.py \
          zoom_hydro_runtime.sh g451_live_header.py;do
     show "provenance/tools/$f" >"$f"

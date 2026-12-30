@@ -16,6 +16,7 @@ from g451_birth_conditions import check_binary
 from g451_rank_epoch import prepare as stage, verify_output
 from g451_writer import RANK, SOURCE, WriterMismatch
 from g451_population import DM, PENDING
+from g451_same import stage as stage_pair, budget
 from peak_qpp_p3_epoch import particle_inventory
 from zoom_resume import prepare
 
@@ -279,6 +280,38 @@ def add_population(run, model, number, old_count):
     return path
 
 
+def paired_budget(root, parents, z):
+    """Make synthetic step times and accounting for the two staged checkpoints."""
+    out = Path(root)/f'check_{z}'
+    out.mkdir()
+    table, jobs = {}, {'l':'501', 'q':'502'}
+    for m, folder in parents.items():
+        p = json.loads((folder/'policy.json').read_text())
+        state = json.loads((folder/'summary.json').read_text())
+        idx = format(p['output_number'], '05d')
+        ranks, first = p['reader_ranks'], p['start_step']
+        assert state['step']-first == 190
+        info = folder/f'output_{idx}'/f'info_{idx}.txt'
+        info.write_text(f"ncpu = {ranks}\nnstep_coarse = {state['step']}\naexp = {state['aexp']}\n"
+                        "omega_m = 0.0493017\nomega_l = 0.9506983\nomega_k = 0\n")
+        key = 'after_cooling' if m=='l' else 'after_native_birth'
+        with (folder/'rank_0.log').open('w') as f:
+            for i,a in enumerate(np.linspace(p['start_aexp'],state['aexp'],191)[1:],1):
+                print(f'RAR_GLOBAL_INVENTORY_V1{key} {first+i-1} {a:.17g}',file=f)
+                print(f'Total running time: {100*i}.0 s',file=f)
+        row = dict(State='COMPLETED', ExitCode='0:0', AllocCPUS=ranks, ElapsedRaw=19100, JobIDRaw=jobs[m])
+        table[jobs[m]] = row
+        table[jobs[m]+'.0'] = dict(row, NTasks=ranks, MaxRSS='4000000K')
+    with chdir(out):
+        plan = stage_pair(parents, jobs, z, table, BUILDS, ROOT/'zoom_hydro_runtime.sh')
+    assert plan['fits'] and plan['submitted'] is False and plan['target_z'] == z-5
+    table['502.0']['MaxRSS'] = '6000000K'
+    number = json.loads((parents['q']/'policy.json').read_text())['output_number']
+    high = budget(parents['q'], 'q', number, table, '502', 1/(z-4))
+    assert not high['fits'] and not high['memory_headroom_ok']
+    return plan
+
+
 def steady():
     """Exercise the new CLI with both partners and two epochs after the first birth."""
     tested, rejections = [], []
@@ -295,6 +328,7 @@ def steady():
             parents[model] = p
         for route, number, a, z in (('early',5,1/40,29), ('same29',6,1/30,24), ('same24',7,1/25,19)):
             new = {}
+            plan = paired_budget(name, parents, z+5) if route != 'early' else None
             for model, high, other in [('l',32,'q'),('q',64,'l')]:
                 run = Path(name)/f'g451_z{z}_{model}_999'
                 run.mkdir()
@@ -339,6 +373,10 @@ def steady():
                                 f['sinks/agn_heat_pending_erg'][0] = 0.
                         assert not Path('effective.nml').exists() and not Path('ramses_final3d').exists()
                     policy = json.loads(subprocess.check_output(args))
+                    if plan is not None:
+                        staged = plan['models'][model]
+                        assert staged['effective_sha256'] == hashlib.sha256(Path('effective.nml').read_bytes()).hexdigest()
+                        assert staged['policy']['population'] == policy['population']
                     rank = high//4 if route=='early' else high
                     assert policy['writer_ranks'] == rank and policy['reader_ranks'] == high
                     assert policy['preserve_hilbert'] == (high == rank)
@@ -380,7 +418,8 @@ def steady():
                 new[model] = run
             parents = new
     assert len(rejections) == 6 and len(tested) == 4
-    return dict(synthetic_population=True, resubmitted=False, intervals=tested, rejected=rejections)
+    return dict(synthetic_population=True, synthetic_clocks=True, resubmitted=False,
+                paired_decks_verified=True, excess_memory_rejected=True, intervals=tested, rejected=rejections)
 
 
 if __name__ == '__main__':

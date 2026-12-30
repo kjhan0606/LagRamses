@@ -20,12 +20,19 @@ RUNS = [
 LIMIT = 46 * 3600
 
 
-def series(path, model, number, bill, *, ranked=False):
+def series(path, model, number, bill, *, ranked=False, fixed_parent=False):
     """Read only the updates ending at the saved state, including the restart cost."""
     state = json.loads((path / "summary.json").read_text())
     policy = json.loads((path / "policy.json").read_text())
     ranks = 8 if model == "l" else 16
-    if ranked:
+    if fixed_parent:
+        from g451_rank_epoch import interval as route_interval, LAYOUT
+        assert not ranked and number == policy['output_number']
+        _, target, writer = route_interval(model, number-1, policy['route'])
+        ranks = LAYOUT[model][3]
+        assert policy['writer_ranks'] == writer and policy['reader_ranks'] == ranks
+        assert target == policy['redshift'] and isclose(state['aexp'],1/(target+1),rel_tol=1.e-11)
+    elif ranked:
         assert number == 6 and policy["route"] == "early" and policy["writer_ranks"] == ranks
         ranks *= 4
         assert policy["reader_ranks"] == ranks and policy["output_number"] == number
