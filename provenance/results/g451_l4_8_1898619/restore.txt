@@ -1,0 +1,13 @@
+ HDF5: streaming restore with saved Hilbert ownership
+ HDF5 AMR restore done.
+ HDF5 hydro restore done.
+ HDF5 poisson restore done.
+ RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1           8         572
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ RAR_LCDM_RESTORED_DM_V1              51043042
+ HDF5 particle restore done.
+ Time elapsed since last coarse step:  218.85 s       33.24 mus/pt       33.24 mus/pt (av)
+ Time elapsed since last coarse step:  207.31 s       31.49 mus/pt       31.49 mus/pt (av)
+ Time elapsed since last coarse step:  211.91 s       32.19 mus/pt       31.84 mus/pt (av)
+ Time elapsed since last coarse step:  216.88 s       32.94 mus/pt       32.21 mus/pt (av)
+ Run completed

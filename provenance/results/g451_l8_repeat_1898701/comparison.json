@@ -1,0 +1,94 @@
+{
+  "before_agn": {
+    "changed_columns": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "max_abs_momentum_change": 1.0590496780092982e-22,
+    "max_relative_momentum_change": 4.629094438397734e-12,
+    "max_relative_gas_mass_change": 0.0,
+    "max_relative_energy_change": 1.3837229338380717e-16,
+    "max_relative_tagged_mass_change": 0.0
+  },
+  "after_agn": {
+    "changed_columns": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "max_abs_momentum_change": 1.0590496780092982e-22,
+    "max_relative_momentum_change": 4.629094438397734e-12,
+    "max_relative_gas_mass_change": 0.0,
+    "max_relative_energy_change": 1.3837229338380717e-16,
+    "max_relative_tagged_mass_change": 0.0
+  },
+  "before_cooling": {
+    "changed_columns": [
+      5,
+      6,
+      7,
+      20
+    ],
+    "max_abs_momentum_change": 4.235100112786146e-22,
+    "max_relative_momentum_change": 1.8459373297001648e-11,
+    "max_relative_gas_mass_change": 0.0,
+    "max_relative_energy_change": 1.3837231044936657e-16,
+    "max_relative_tagged_mass_change": 1.9217618553814473e-16
+  },
+  "after_cooling": {
+    "changed_columns": [
+      5,
+      6,
+      7,
+      20
+    ],
+    "max_abs_momentum_change": 4.235100112786146e-22,
+    "max_relative_momentum_change": 1.8459373297001648e-11,
+    "max_relative_gas_mass_change": 0.0,
+    "max_relative_energy_change": 1.3799122447883493e-16,
+    "max_relative_tagged_mass_change": 1.9217618553814473e-16
+  },
+  "visits": {
+    "column": 29,
+    "live_repeats": 0,
+    "original": [
+      100886412.0,
+      100886451.0,
+      100886360.0,
+      100886386.0
+    ],
+    "trial": [
+      100886412.0,
+      100886451.0,
+      100886360.0,
+      100886386.0
+    ],
+    "delta": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "times_s": {
+    "1897531": [
+      213.34,
+      206.78,
+      206.84,
+      206.62
+    ],
+    "1898619": [
+      218.85,
+      207.31,
+      211.91,
+      216.88
+    ]
+  },
+  "hdf5_sha256": {
+    "1897531": "b3139e2d88c916b2148ad5d0216abde6de2c37af6a53851c3249ced28aa0a42a",
+    "1898619": "06298d273e451dd39ccf0ea3aa4adcbdaa3d370a3471476d21cd44208346dd21"
+  }
+}
