@@ -1,0 +1,51 @@
+{
+  "native_l": {
+    "model": "l",
+    "writer": 8,
+    "stellar_writer": 8,
+    "step": 572,
+    "source_sha256": "8927c7d2f965b471427e0f55f16a528b6f6eec5a0808314a25c584d35eea2a70",
+    "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4",
+    "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003/data_00003.h5",
+    "reader": 32,
+    "preserve_hilbert": false
+  },
+  "native_q": {
+    "model": "q",
+    "writer": 16,
+    "stellar_writer": null,
+    "step": 621,
+    "source_sha256": "b03ebd23180431f29e1e68d8e4a3572f7913b43c03844f8c6abc767bb4e525c4",
+    "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4",
+    "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+    "reader": 64,
+    "preserve_hilbert": false
+  },
+  "corrected": {
+    "model": "l",
+    "writer": 32,
+    "stellar_writer": 32,
+    "step": 572,
+    "source_sha256": "4a16f431ba78db63b575aad9ff3ed244c9cf1a536ab46e79d34ed82a1e59acd3",
+    "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4",
+    "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896246/output_00003/data_00003.h5",
+    "reader": 32,
+    "preserve_hilbert": true
+  },
+  "rejected": {
+    "reason": "header/ncpu=32, particles/stellar_source_model_values[5459850]=8",
+    "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1895712/output_00003/data_00003.h5",
+    "source_sha256": "8927c7d2f965b471427e0f55f16a528b6f6eec5a0808314a25c584d35eea2a70"
+  },
+  "comparison": {
+    "datasets": 359,
+    "attributes": 73,
+    "dataset_bytes": 17016353756,
+    "changed_dataset": "particles/stellar_source_model_values",
+    "changed_float64_indices": [
+      5459850
+    ],
+    "old_value": 8,
+    "new_value": 32
+  }
+}
