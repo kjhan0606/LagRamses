@@ -50,7 +50,7 @@ def test():
     assert rate(mom,1.)["rms_proper_kpc"] == 1.
 
 
-def initial(folder, model):
+def initial(folder, model, observe=None):
     om = .315 if model=="l" else .0493017
     mask, start = grid(folder/"ic_refmap",99,omega_m=om)
     fields = []
@@ -69,11 +69,14 @@ def initial(folder, model):
         r = ((np.column_stack([x,y,np.full(len(y),z)])+start+.5)/4096-.5)*length
         rho = 1.+fields[0][z,y,x].astype(float)
         v = np.column_stack([vel[z,y,x] for vel in fields[1:]]).astype(float)
-        add(mom,r,v,rho*(.0493017/om)/8**12,length/4096)
+        w = rho*(.0493017/om)/8**12
+        add(mom,r,v,w,length/4096)
+        if observe is not None:
+            observe(r, v, w, length/4096, length, None)
     return .01,hubble,np.stack((mom,mom))
 
 
-def evolved(path,model):
+def evolved(path,model,observe=None):
     meta = read_info(path.with_name("info_"+path.stem[-5:]+".txt"))
     mom = np.zeros((2,10))
     with h5py.File(path) as f:
@@ -109,6 +112,8 @@ def evolved(path,model):
                 w = tag[idx]/8.**level
                 add(mom[0],r,v,w,length/2**level)
                 core = tag[idx]>=.99*rho
+                if observe is not None:
+                    observe(r, v, w, length/2**level, length, core)
                 add(mom[1],r[core],v[core],w[core],length/2**level)
     return a,hubble,mom
 
