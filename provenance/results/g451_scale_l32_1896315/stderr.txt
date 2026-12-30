@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_scale_l_Z6yTUWH0/g451_scale.py", line 135, in <module>
+    {'check':check,'compare':compare}[sys.argv[1]]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_scale_l_Z6yTUWH0/g451_scale.py", line 131, in compare
+    np.testing.assert_allclose(test[:,3:],ref[:,3:],rtol=1.e-7,atol=1.e-25)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kjhan/miniconda3/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 1718, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         verbose=verbose, header=header, equal_nan=equal_nan,
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         strict=strict)
+                         ^^^^^^^^^^^^^^
+  File "/home/kjhan/miniconda3/lib/python3.13/site-packages/numpy/testing/_private/utils.py", line 926, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError:
+Not equal to tolerance rtol=1e-07, atol=1e-25
+
+Mismatched elements: 4 / 120 (3.33%)
+Max absolute difference among violations: 6070.
+Max relative difference among violations: 6.01666909e-05
+ ACTUAL: array([[ 1.565133e-01, -1.186534e-10,  2.294282e-11, -6.270203e-11,
+         5.961472e-09,  0.000000e+00,  1.189501e-01,  3.756320e-02,
+         0.000000e+00,  0.000000e+00,  0.000000e+00,  0.000000e+00,...
+ DESIRED: array([[ 1.565133e-01, -1.186534e-10,  2.294282e-11, -6.270203e-11,
+         5.961472e-09,  0.000000e+00,  1.189501e-01,  3.756320e-02,
+         0.000000e+00,  0.000000e+00,  0.000000e+00,  0.000000e+00,...

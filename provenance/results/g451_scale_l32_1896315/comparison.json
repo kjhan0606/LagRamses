@@ -1,0 +1,53 @@
+{
+  "model": "l",
+  "start": 572,
+  "ranks": [
+    8,
+    32
+  ],
+  "baseline": [
+    210.54,
+    204.39,
+    205.16,
+    204.96
+  ],
+  "trial": [
+    72.97,
+    71.45,
+    71.73,
+    71.32
+  ],
+  "speedup_excluding_first": 2.8648484848484848,
+  "inventory_violations": [
+    {
+      "step": 572,
+      "column": 29,
+      "original": 100886412.0,
+      "value": 100892461.0
+    },
+    {
+      "step": 573,
+      "column": 29,
+      "original": 100886451.0,
+      "value": 100892500.0
+    },
+    {
+      "step": 574,
+      "column": 29,
+      "original": 100886360.0,
+      "value": 100892419.0
+    },
+    {
+      "step": 575,
+      "column": 29,
+      "original": 100886386.0,
+      "value": 100892456.0
+    }
+  ],
+  "peak_momentum_error_over_energy_scale": 2.7382443472110303e-14,
+  "speedup_with_startup": 2.7075501155311312,
+  "relative_efficiency": 0.7162121212121212,
+  "max_relative_gas_error": 1.2878587085651816e-14,
+  "max_relative_energy_error": 9.026113190202523e-14,
+  "max_relative_tagged_error": 1.865174681370263e-13
+}
