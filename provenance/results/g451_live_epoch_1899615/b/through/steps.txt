@@ -1,0 +1,14 @@
+ Fine step=      0 t=-5.04652E+01 dt= 5.000E-02 a= 2.000E-02 mem= 0.4%  0.0%
+ Fine step=      1 t=-5.04152E+01 dt= 5.000E-02 a= 2.003E-02 mem= 0.4%  0.0%
+ Fine step=      2 t=-5.03652E+01 dt= 5.000E-02 a= 2.006E-02 mem= 0.5%  0.1%
+ RAR_SEQUENTIAL_SEED_V1           2           0           1           1
+ Fine step=      3 t=-5.03152E+01 dt= 4.012E-02 a= 2.009E-02 mem= 0.5%  4.6%
+ RAR_SEQUENTIAL_SEED_V1           3           1           2           2
+ HDF5 output: output_00001/data_00001.h5
+ Fine step=      4 t=-5.02751E+01 dt= 5.000E-02 a= 2.012E-02 mem= 0.5%  9.2%
+ Fine step=      5 t=-5.02251E+01 dt= 5.000E-02 a= 2.015E-02 mem= 0.6%  9.2%
+ Fine step=      6 t=-5.01751E+01 dt= 5.000E-02 a= 2.018E-02 mem= 0.6%  9.3%
+ Fine step=      7 t=-5.01251E+01 dt= 3.859E-02 a= 2.022E-02 mem= 0.6%  9.3%
+ HDF5 output: output_00002/data_00002.h5
+ Fine step=      8 t=-5.00865E+01 dt= 5.000E-02 a= 2.024E-02 mem= 0.6%  9.4%
+ Run completed

@@ -1,0 +1,3 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_zGcfCtU2/l/cut/effective.nml ranks=16 nrestart=1 nstepmax=12 noutput=1 aout=0.026 tout=1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_zGcfCtU2/l/resume/effective.nml ranks=16 nrestart=2 nstepmax=12 noutput=1 aout=0.027 tout=1.0d100
+Short live restart controls. match_aout=.true. foutput=fbackup=1000000000. 2 new dumps at ~52 MiB each, ~104 MiB total. No backups. Free bytes=33285660999680.

@@ -18,6 +18,12 @@ For these builds, `RAR_HDF5_PRESERVE_HILBERT=1` requests the saved partition. To
 
 For a file with stars, the updated reader also checks `RAR_HDF5_REPARTITION_STELLAR=1`. Moving QUMOND black holes requires the additional `RAR_HDF5_REPARTITION_QUMOND_SINK=1` option and the corresponding build. [Small stellar tests](results/g451_live_audit_1897478/) and a [two-black-hole test](results/g451_qbh_pair_1898299/) cover these cases. The [G451 production planner](tools/g451_rank_epoch.py) is restricted to the earlier state with no stellar or sink history. Reassess that assumption from the actual parent output before migrating a later galaxy.
 
+## Reading the next output
+
+The [scheduled-output test](results/g451_live_epoch_check_1899696/) followed a small ΛCDM calculation with stars and a black hole through an 8 → 16 → 16 restart. The first 16-rank output recorded 16 in both locations. The second restart passed the original source check. At the next output, the gas density and acceleration matched those of the continuous calculation exactly. Two QUMOND controls tested the next output at fixed MPI size. These tests use the same executables as the planned G451 transition.
+
+The test also reproduced an inventory failure when a small control disabled the production setting `RAR_MERGED_AGN_INVENTORY=1`. The all-level count missed particles on the first restored step. With this setting enabled the diagnostic counted all 3,164 particles on both sides of the restart. The independent tree records also accounted for all particles in the first run. The comparison now checks both observations without changing the tolerance.
+
 ## What failed in the comparisons
 
 Check the simulation step and the batch exit codes separately. [ΛCDM jobs 1896315 and 1896551](results/g451_l128_1898609/slurm.psv) and [QUMOND job 1895771](results/g451_q480_1898581/accounting.psv) all returned zero from the MPI executable. Their comparisons then stopped the batch scripts. Keep these failed states in the record. The four-update tests below used independent runs to compare the evolved fields.

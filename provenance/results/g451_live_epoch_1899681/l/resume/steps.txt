@@ -1,0 +1,12 @@
+ HDF5: streaming restore with saved Hilbert ownership
+ Poisson restart: valid phi marker found; using cold predictor
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ RAR_LCDM_RESTORED_DM_V1                   960
+ RAR_MERGED_AGN_INVENTORY_V1 before_agn           4
+ RAR_MERGED_AGN_INVENTORY_V1 after_agn           4
+ Fine step=      4 t=-1.80441E+01 dt= 4.131E-01 a= 2.600E-02 mem=11.0% 14.7%
+ HDF5 output: output_00003/data_00003.h5
+ RAR_MERGED_AGN_INVENTORY_V1 before_agn           5
+ RAR_MERGED_AGN_INVENTORY_V1 after_agn           5
+ Fine step=      5 t=-1.76310E+01 dt= 1.084E+00 a= 2.700E-02 mem=11.0% 15.0%
+ Run completed

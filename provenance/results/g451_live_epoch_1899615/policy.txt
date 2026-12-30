@@ -1,0 +1,10 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/l/through/effective.nml ranks=16 nrestart=1 nstepmax=12 noutput=2 aout=0.026,0.027 tout=1.0d100,1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/l/cut/effective.nml ranks=16 nrestart=1 nstepmax=12 noutput=1 aout=0.026 tout=1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/l/resume/effective.nml ranks=16 nrestart=2 nstepmax=12 noutput=1 aout=0.027 tout=1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/q/through/effective.nml ranks=4 nrestart=1 nstepmax=216 noutput=2 aout=0.020311,0.020317 tout=1.0d100,1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/q/cut/effective.nml ranks=4 nrestart=1 nstepmax=216 noutput=1 aout=0.020311 tout=1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/q/resume/effective.nml ranks=4 nrestart=2 nstepmax=216 noutput=1 aout=0.020317 tout=1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/b/through/effective.nml ranks=4 nrestart=0 nstepmax=20 noutput=2 aout=0.02012,0.02024 tout=1.0d100,1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/b/cut/effective.nml ranks=4 nrestart=0 nstepmax=20 noutput=1 aout=0.02012 tout=1.0d100
+/gpfs/kjhan/RAR_QUMOND/runs/g451_live_epoch_asCoYWrs/b/resume/effective.nml ranks=4 nrestart=1 nstepmax=20 noutput=1 aout=0.02024 tout=1.0d100
+Short live restart controls. match_aout=.true. foutput=fbackup=1000000000. 12 new dumps at ~52 MiB each, ~624 MiB total. No backups. Free bytes=33235547455488.

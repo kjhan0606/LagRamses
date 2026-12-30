@@ -1,0 +1,11 @@
+ HDF5: streaming restore with saved Hilbert ownership
+ Poisson restart: no valid phi marker; using predictor
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ RAR_QUMOND_RESTART_CLOCK_V1         192  -49.9851866920769
+ Fine step=    192 t=-4.99852E+01 dt= 2.500E-03 a= 2.030E-02 mem= 1.0%  0.5%
+ Fine step=    193 t=-4.99827E+01 dt= 2.500E-03 a= 2.031E-02 mem= 1.2%  0.5%
+ Fine step=    194 t=-4.99802E+01 dt= 2.500E-03 a= 2.031E-02 mem= 1.2%  0.5%
+ Fine step=    195 t=-4.99777E+01 dt= 1.944E-03 a= 2.031E-02 mem= 1.2%  0.5%
+ HDF5 output: output_00002/data_00002.h5
+ Fine step=    196 t=-4.99757E+01 dt= 2.500E-03 a= 2.031E-02 mem= 1.2%  0.5%
+ Run completed
