@@ -1,4 +1,4 @@
-"""Stage the first unreserved, matched G451 interval on native MPI readers."""
+"""Stage and verify G451 native restarts at the z=39 and z=29 boundaries."""
 import hashlib
 import json
 from pathlib import Path
@@ -8,6 +8,8 @@ import sys
 
 import h5py
 import numpy as np
+
+from g451_writer import check as check_writer
 
 
 # ID of the tested build, binary digest, writer and reader ranks, old local step cap.
@@ -33,30 +35,59 @@ def replace(text, key, old, new):
     return text
 
 
-def check_state(state, model):
+def check_state(state, model, z=29):
     assert state['model'] == model and state['step'] > 621 and state['checkpoint_bytes'] > 0
-    np.testing.assert_allclose(state['aexp'], 1/30, rtol=1.e-11, atol=0)
+    np.testing.assert_allclose(state['aexp'], 1/(1+z), rtol=1.e-11, atol=0)
     assert state['particles'] == (51043042 if model == 'l' else 0)
     assert all(state[k] == 0 for k in ('active_stars', 'cumulative_births', 'sinks', 'nonzero_particle_epochs'))
 
 
-def prepare(model, parent, partner, number, ranks, builds):
-    """Read the actual z=29 parent, including the optional QUMOND z=34 stop."""
-    build, identity, writer, expected, cap = LAYOUT[model]
-    assert ranks == expected and (number == 6 or (model == 'q' and number == 7))
+def interval(model, number, route):
+    """Bind the epoch and writer to the selected route before inspecting the file."""
+    old, high = LAYOUT[model][2:4]
+    if route == 'early':
+        assert number == 5
+        return 39, 29, old
+    if route == 'follow':
+        assert number == 6
+        return 29, 24, high
+    assert route == 'standard' and (number == 6 or (model == 'q' and number == 7))
+    return 29, 24, old
+
+
+def restore_limits(text):
+    text = replace(text, 'ngridmax', 0, 5000000)
+    return replace(text, 'npartmax', 0, 32000000)
+
+
+def prepare(model, parent, partner, number, ranks, builds, route='standard'):
+    """Select a rank change at z=39 or 29, or continue the new layout at z=29."""
+    build, identity, _, expected, cap = LAYOUT[model]
+    prev, target_z, writer = interval(model, number, route)
+    a, target_a = 1/(1+prev), 1/(1+target_z)
+    assert ranks == expected
     state = json.loads((parent/'summary.json').read_text())
-    check_state(state, model)
-    check_state(partner, 'q' if model == 'l' else 'l')
+    check_state(state, model, prev)
+    check_state(partner, 'q' if model == 'l' else 'l', prev)
     np.testing.assert_allclose(state['aexp'], partner['aexp'], rtol=1.e-11, atol=0)
     last = json.loads((parent/'policy.json').read_text())
     start, end = last['start_step'], state['step']
-    assert 621 < start < end <= start+512 and last['scheduled_aout'] == 1/30
-    np.testing.assert_allclose(last['start_aexp'], 1/(35 if number == 7 else 40), rtol=1.e-11, atol=0)
+    assert start < end <= start+512 and last['scheduled_aout'] == a
+    if route == 'early':
+        assert (start == 621 if model == 'q' else start > 621)
+        np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
+    else:
+        assert start > 621
+        np.testing.assert_allclose(last['start_aexp'], 1/(35 if number == 7 else 40), rtol=1.e-11, atol=0)
     assert last['expected_new_dumps'] == last['noutput'] == 1
     assert last['expected_backups'] == 0 and last['periodic_steps'] == 10**9
     src = parent/f'output_{number:05d}'/f'data_{number:05d}.h5'
+    assert (src.parent/'COMPLETE').read_text().strip() == f'{number:05d}'
+    if route == 'follow':
+        assert last['route'] == 'early' and verify_output(parent, model) == src
     assert not src.is_symlink() and src.stat().st_size == state['checkpoint_bytes']
     with h5py.File(src, 'r') as f:
+        source_record = check_writer(f, model, writer)
         h = f['header'].attrs
         assert h['ncpu'].item() == writer and h['nstep_coarse'].item() == end
         assert h['levelmin'].item() == 8 and h['nlevelmax'].item() == 20
@@ -69,12 +100,14 @@ def prepare(model, parent, partner, number, ranks, builds):
     # Recover the entire verified control deck, including every hydro switch.
     template = replace(old, 'nrestart', number-1, 4)
     template = replace(template, 'nstepmax', start+512, cap)
-    template = replace(template, 'aout', format(1/30, '.17g'), format(1/40, '.17g'))
+    template = replace(template, 'aout', format(a, '.17g'), format(1/40, '.17g'))
+    if model == 'l' and route == 'follow':
+        template = restore_limits(template)
     assert hashlib.sha256(template.encode()).hexdigest() == TEMPLATE[model]
     text = replace(old, 'nrestart', number-1, number)
     text = replace(text, 'nstepmax', start+512, end+512)
-    text = replace(text, 'aout', format(1/30, '.17g'), format(1/25, '.17g'))
-    if model == 'l':
+    text = replace(text, 'aout', format(a, '.17g'), format(target_a, '.17g'))
+    if model == 'l' and route != 'follow':
         # Divide the existing totals between the new owners, as in the 8/32 tests.
         text = replace(text, 'ngridmax', 5000000, 0)
         text = replace(text, 'npartmax', 32000000, 0)
@@ -95,17 +128,25 @@ def prepare(model, parent, partner, number, ranks, builds):
     assert digest(target) == identity
     return dict(namelist=str(deck.resolve()), model=model, start_step=end, start_aexp=state['aexp'],
                 input_number=number, output_number=number+1, writer_ranks=writer, reader_ranks=ranks,
-                read_with=str(source), binary_sha256=identity, noutput=1, scheduled_aout=1/25,
-                redshift=24, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=end+512,
+                read_with=str(source), binary_sha256=identity, noutput=1, scheduled_aout=target_a,
+                route=route, source_record=source_record, preserve_hilbert=writer == ranks,
+                redshift=target_z, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=end+512,
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
                 estimated_pair_bytes=combined, free_bytes=free)
 
 
 def verify_output(run, model):
-    """Admit only the z=24 executable and deck that passed the paired restart tests."""
-    _, identity, writer, reader, cap = LAYOUT[model]
-    assert re.fullmatch(rf'g451_z24_{model}_[0-9]+', run.name)
+    """Check both sides of the restart, including the writer of the new file."""
+    _, identity, _, reader, cap = LAYOUT[model]
     policy = json.loads((run/'policy.json').read_text())
+    number = policy['input_number']
+    prev, target_z, writer = interval(model, number, policy.get('route', 'standard'))
+    assert re.fullmatch(rf'g451_z{target_z}_{model}_[0-9]+', run.name)
+    assert policy['redshift'] == target_z
+    if 'route' in policy:
+        assert policy['preserve_hilbert'] == (reader == writer)
+        assert policy['source_record']['writer'] == writer
+        assert policy['source_record']['step'] == policy['start_step']
     saved = json.loads((run/'overlap.json').read_text())
     summary = json.loads((run/'summary.json').read_text())
     assert identity == policy['binary_sha256'] == digest(run/'ramses_final3d')
@@ -116,27 +157,26 @@ def verify_output(run, model):
     assert saved['reader_ranks'] == policy['reader_ranks'] == reader
     assert saved['step'] == policy['start_step'] < summary['step'] <= policy['nstepmax']
     assert policy['nstepmax'] == saved['step'] + 512
-    np.testing.assert_allclose([saved['saved_aexp'], policy['start_aexp']], 1/30, rtol=1e-11, atol=0)
-    np.testing.assert_allclose(summary['aexp'], 1/25, rtol=1e-11, atol=0)
-    number = policy['input_number']
-    assert (number == 6 or (model == 'q' and number == 7)) and policy['output_number'] == number+1
-    assert policy['scheduled_aout'] == 1/25 and policy['noutput'] == policy['expected_new_dumps'] == 1
+    np.testing.assert_allclose([saved['saved_aexp'], policy['start_aexp']], 1/(1+prev), rtol=1e-11, atol=0)
+    np.testing.assert_allclose(summary['aexp'], 1/(1+target_z), rtol=1e-11, atol=0)
+    assert policy['output_number'] == number+1 and policy['scheduled_aout'] == 1/(1+target_z)
+    assert policy['noutput'] == policy['expected_new_dumps'] == 1
     assert policy['expected_backups'] == 0 and policy['periodic_steps'] == policy['fbackup'] == 10**9
     assert policy['tout'] == 1.e100
     # Undo only the allowed edits and recheck the whole verified z=39 template.
     old = (run/'effective.nml').read_text()
     old = replace(old, 'nrestart', number, 4)
     old = replace(old, 'nstepmax', policy['nstepmax'], cap)
-    old = replace(old, 'aout', format(1/25, '.17g'), format(1/40, '.17g'))
+    old = replace(old, 'aout', format(1/(1+target_z), '.17g'), format(1/40, '.17g'))
     if model == 'l':
-        old = replace(old, 'ngridmax', 0, 5000000)
-        old = replace(old, 'npartmax', 0, 32000000)
+        old = restore_limits(old)
     assert hashlib.sha256(old.encode()).hexdigest() == TEMPLATE[model]
     output = run/f'output_{number+1:05d}'
     assert (output/'COMPLETE').read_text().strip() == f'{number+1:05d}'
     data = output/f'data_{number+1:05d}.h5'
     assert not data.is_symlink() and data.stat().st_size == summary['checkpoint_bytes']
     with h5py.File(data, 'r') as f:
+        check_writer(f, model, reader)
         h = f['header'].attrs
         assert h['ncpu'].item() == reader and h['nstep_coarse'].item() == summary['step']
         assert h['levelmin'].item() == 8 and h['nlevelmax'].item() == 20
@@ -151,7 +191,7 @@ def verify_output(run, model):
 
 if __name__ == '__main__':
     assert not sys.flags.optimize
-    model, parent, number, ranks, builds = sys.argv[1:]
+    model, parent, number, ranks, builds, *route = sys.argv[1:]
     report = prepare(model, Path(parent), json.loads(Path('partner.json').read_text()),
-                     int(number), int(ranks), Path(builds))
+                     int(number), int(ranks), Path(builds), *route)
     print(json.dumps(report, indent=2, allow_nan=False))

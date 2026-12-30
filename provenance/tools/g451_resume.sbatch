@@ -19,15 +19,26 @@ case ${1:?zoom region or model} in
 esac
 phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
-if [[ ${1:-} == --from-z29 ]]; then
-    # Bind the actual restart to the deck staged from the measured z=29 pair.
+route=
+if [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29 ]]; then
+    # Bind the restart to the exact deck staged from the matching parent pair.
     [[ $target == g451 && $# == 5 && $2 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ && $2 != "$4" ]]
     [[ $5 =~ ^[a-f0-9]{64}$ ]]
     planned_deck=$5
-    phase=z24; previous=z29; marker=Z29; end_marker=Z24; fixed_epoch=0.04
-    parent_id=$2; readout=00006; writeout=00007
-    if [[ $3 == q && -f $base/runs/g451_z29_q_$2/output_00007/data_00007.h5 ]]; then
-        readout=00007; writeout=00008
+    parent_id=$2
+    if [[ $1 == --ranked-z39 ]];then
+        [[ ( $3 == q && $2 == 1804893 && $4 == 1804895 ) || ( $3 == l && $2 == 1804895 && $4 == 1804893 ) ]]
+        route=early; phase=z29; previous=z39; marker=Z39; end_marker=Z29
+        fixed_epoch=0.033333333333333333; readout=00005; writeout=00006
+    else
+        route=standard
+        phase=z24; previous=z29; marker=Z29; end_marker=Z24; fixed_epoch=0.04
+        readout=00006; writeout=00007
+        if [[ $1 == --ranked-z29 ]];then
+            route=follow
+        elif [[ $3 == q && -f $base/runs/g451_z29_q_$2/output_00007/data_00007.h5 ]]; then
+            readout=00007; writeout=00008
+        fi
     fi
     shift 2
 elif [[ ${1:-} == --to-z34 || ${1:-} == --from-z34 ]]; then
@@ -90,20 +101,21 @@ case $model in
 esac
 preserve=1
 layout=()
-if [[ $phase == z24 ]]; then
+if [[ -n $route ]]; then
     if [[ $model == q ]];then
         ranks=64; mem=6144; other=l
     else
         ranks=32; mem=8192; other=q
     fi
     preserve=0
+    if [[ $route == follow ]];then preserve=1;fi
     layout=(--reader-ranks "$ranks")
 fi
 test "$SLURM_NTASKS" = "$ranks"
 # Only a new G451 LCDM job starting from the verified z39 parent may
 # request the smaller allocation. Recheck the actual history before MPI.
 check_rss=false
-if [[ $target == g451 && $phase == z29 && $model == l && $SLURM_MEM_PER_CPU == 16384 ]]; then
+if [[ -z $route && $target == g451 && $phase == z29 && $model == l && $SLURM_MEM_PER_CPU == 16384 ]]; then
     [[ $previous == z39 && $parent_id == 1804895 ]]
     check_rss=true
     mem=16384
@@ -161,9 +173,9 @@ if [[ $check_rss == true ]]; then
     resource_files=(rss.psv)
 fi
 options=()
-if [[ $phase == z24 ]];then
-    partner=$base/runs/g451_z29_${other}_$2
-    (cd "$partner"; grep -Fxq "G451_Z29_VERIFIED $other" COMPLETE
+if [[ -n $route ]];then
+    partner=$base/runs/g451_${previous}_${other}_$2
+    (cd "$partner"; grep -Fxq "G451_${marker}_VERIFIED $other" COMPLETE
      sha256sum --strict --status -c artifacts.sha256)
     cp "$partner/summary.json" partner.json
     resource_files=("$partner/artifacts.sha256")
@@ -183,12 +195,14 @@ elif [[ $model == l ]]; then
     fi
     options=(partner.json)
 fi
-if [[ $phase == z24 ]];then
+if [[ -n $route ]];then
     show g451_rank_epoch.py >g451_rank_epoch.py
+    show g451_writer.py >g451_writer.py
     show g451_live_header.py >g451_live_header.py
-    py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" >policy.json
+    py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" "$route" >policy.json
+    py -c 'import json,sys; assert int(json.load(open("policy.json"))["preserve_hilbert"]) == int(sys.argv[1])' "$preserve"
     echo "$planned_deck  effective.nml" | sha256sum --strict --status -c -
-    printf 'G451 gas zoom z=29 to 24, MPI ranks %s, %s MiB per rank, foutput=fbackup=1000000000\n' "$ranks" "$mem"
+    printf 'G451 gas zoom %s to %s, MPI ranks %s, %s MiB per rank, foutput=fbackup=1000000000\n' "$previous" "$phase" "$ranks" "$mem"
     cat effective.nml
 else
     py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
@@ -198,7 +212,7 @@ if [[ $remap == true ]]; then
     show g451_remap_restart.py >g451_remap_restart.py
     py g451_remap_restart.py stage "$prior" "$base/builds/peak_delta_build_1804913" >guess.json
     cat guess.json
-elif [[ $phase != z24 ]];then
+elif [[ -z $route ]];then
     cp "$prior/ramses_final3d" .
 fi
 if [[ $phase == z34 || $previous == z34 ]]; then
@@ -229,7 +243,7 @@ for f in "${logs[@]}"; do
 done
 py zoom_resume.py compare "$model" "$prior" "output_$readout/data_$readout.h5" "${layout[@]}" >overlap.json
 extra=()
-if [[ $phase == z24 ]];then
+if [[ -n $route ]];then
     grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
     if grep -Eiq 'NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}";then exit 1;fi
     if [[ $model == l ]];then
@@ -262,6 +276,9 @@ else
     options=(--qumond-step "$end_step")
 fi
 py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 "${options[@]}" >summary.json
+if [[ -n $route ]];then
+    py -c 'import sys,pathlib,g451_rank_epoch as r; print(r.verify_output(pathlib.Path.cwd(), sys.argv[1]))' "$model"
+fi
 py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.json")]; assert a["saved_aexp"]<b["aexp"] and a["step"]<b["step"]'
 (cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)
 sha256sum --strict --status -c inputs.sha256

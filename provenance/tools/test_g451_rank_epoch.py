@@ -1,5 +1,6 @@
-"""Test the z=29 to 24 decks with example metadata, never launching lagRamses."""
+"""Test both restart boundaries with example metadata and archived stellar tables."""
 from contextlib import chdir
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,8 +10,11 @@ import sys
 from tempfile import TemporaryDirectory
 
 import h5py
+import numpy as np
 
+from g451_birth_conditions import check_binary
 from g451_rank_epoch import prepare as stage, verify_output
+from g451_writer import RANK, SOURCE, WriterMismatch
 from zoom_resume import prepare
 
 
@@ -22,17 +26,30 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2, allow_nan=False)+'\n')
 
 
-def mock_output(root, number, model, step, expansion):
-    """Only the header attributes used by the staging code are present."""
+def mock_output(root, number, model, step, expansion, writer=None):
+    """Use the archived stellar array with a small test mesh and no gas fields."""
     parent = root/f'output_{number:05d}'
     parent.mkdir()
     path = parent/f'data_{number:05d}.h5'
     n = 51043042 if model == 'l' else 0
+    writer = writer or (8 if n else 16)
+    key = ('corrected' if writer == 32 else 'native_l') if n else 'native_q'
+    row = json.loads((ROOT/'writers.json').read_text())[key]
+    with h5py.File(row['path'], 'r') as src:
+        values = src[SOURCE][:]
+        assert hashlib.sha256(values).hexdigest() == row['source_sha256']
     with h5py.File(path, 'x') as f:
         h = f.create_group('header')
-        h.attrs.update(dict(ncpu=8 if n else 16, nstep_coarse=step, levelmin=8, nlevelmax=20,
+        h.attrs.update(dict(ncpu=writer, nstep_coarse=step, levelmin=8, nlevelmax=20,
                             aexp=expansion, qumond_source_generation=step, qumond_source_mode=127))
-        f.create_group('particles').attrs['npart_total'] = n
+        for part in ('', '_middle', '_low'):
+            f['domain/bound_key'+part] = np.zeros(writer+1)
+        level = f.create_group('amr/level_1')
+        level.attrs['ngrid_total'] = 1
+        level['ngrid_per_cpu'] = [1]+[0]*(writer-1)
+        f.create_group('particles').attrs.update(dict(npart_total=n, stellar_source_model_enabled=1))
+        f['particles/npart_per_cpu'] = [n]+[0]*(writer-1)
+        f[SOURCE] = values
         f.create_group('sinks').attrs.update(dict(nsink=0, nindsink=0))
     (parent/'COMPLETE').write_text(f'{number:05d}\n')
     save(root/'summary.json', dict(model=model, aexp=expansion, step=step,
@@ -120,10 +137,8 @@ def exercise(model, split):
         old = result['start_step']
         saved = dict(reader_ranks=ranks, writer_ranks=ranks//4, step=old, saved_aexp=1/30, model=model)
         save(Path('overlap.json'), saved)
-        mock_output(work, number+1, model, old+200, 1/25)
+        mock_output(work, number+1, model, old+200, 1/25, ranks)
         final = work/f'output_{number+1:05d}'/f'data_{number+1:05d}.h5'
-        with h5py.File(final, 'r+') as f:
-            f['header'].attrs.modify('ncpu', ranks)
         assert verify_output(work, model) == final
         for label2 in ('wrong writer', 'wrong output rank', 'changed feedback'):
             if label2 == 'wrong writer':
@@ -150,7 +165,72 @@ def exercise(model, split):
                     binary_sha256=result['binary_sha256'])
 
 
+def chained(model):
+    high = 32 if model == 'l' else 64
+    start, end = (690, 905) if model == 'l' else (621, 779)
+    other = 'q' if model == 'l' else 'l'
+    trials = []
+    with TemporaryDirectory(dir=ROOT) as name:
+        parent = Path(name)/'z39'
+        parent.mkdir()
+        shutil.copyfile(ROOT/f'{model}_control.nml', parent/'effective.nml')
+        mock_output(parent, 5, model, end, 1/40)
+        save(parent/'policy.json', dict(start_step=start, start_aexp=0.020007157295233967,
+             noutput=1, scheduled_aout=1/40, periodic_steps=10**9, expected_new_dumps=1, expected_backups=0))
+        for route, number, a, z in (('early', 5, 1/40, 29), ('follow', 6, 1/30, 24)):
+            run = Path(name)/f'g451_z{z}_{model}_999'
+            run.mkdir()
+            partner = dict(model=other, step=910, particles=0 if other == 'q' else 51043042,
+                           checkpoint_bytes=8192, aexp=a, active_stars=0, cumulative_births=0,
+                           sinks=0, nonzero_particle_epochs=0)
+            with chdir(run):
+                shutil.copyfile(ROOT/'zoom_hydro_runtime.sh', 'zoom_hydro_runtime.sh')
+                path = parent/f'output_{number:05d}/data_{number:05d}.h5'
+                rejected = []
+                if model == 'l':
+                    with h5py.File(path, 'r+') as f:
+                        old = f[SOURCE][RANK]
+                        f[SOURCE][RANK] = 32 if old == 8 else 8
+                    try:
+                        stage(model, parent, partner, number, high, BUILDS, route)
+                    except WriterMismatch:
+                        rejected.append('inconsistent stellar writer')
+                    else:
+                        raise AssertionError('Accepted inconsistent source')
+                    with h5py.File(path, 'r+') as f:
+                        f[SOURCE][RANK] = old
+                try:
+                    stage(model, parent, partner, number, high, BUILDS, 'standard')
+                except (ValueError, AssertionError):
+                    rejected.append('wrong restart route')
+                else:
+                    raise AssertionError('Accepted legacy writer')
+                assert not Path('effective.nml').exists() and not Path('ramses_final3d').exists()
+                save(Path('partner.json'), partner)
+                policy = json.loads(subprocess.check_output([sys.executable, '-sB', ROOT/'g451_rank_epoch.py',
+                                    model, parent, f'{number:05d}', str(high), BUILDS, route]))
+                old = high//4 if route == 'early' else high
+                assert policy['writer_ranks'] == old and policy['reader_ranks'] == high
+                assert policy['preserve_hilbert'] == (old == high)
+                assert policy['scheduled_aout'] == 1/(1+z) and policy['redshift'] == z
+                assert policy['noutput'] == policy['expected_new_dumps'] == 1
+                assert not policy['expected_backups'] and policy['start_step'] == end
+                assert not list(run.glob('output_*')) and not list(run.glob('backup_*'))
+                save(Path('policy.json'), policy)
+                save(Path('overlap.json'), dict(writer_ranks=old, reader_ranks=high, model=model,
+                                                step=end, saved_aexp=a))
+                end += 190
+                mock_output(run, number+1, model, end, 1/(1+z), high)
+                assert check_binary(run, model) == run/f'output_{number+1:05d}/data_{number+1:05d}.h5'
+                shutil.copyfile('effective.nml', ROOT/f'{model}_{route}.nml')
+                trials.append(dict(model=model, route=route, reader=high, writer=old,
+                                   preserve=policy['preserve_hilbert'], z=z, rejected=rejected))
+            parent = run
+    return trials
+
+
 if __name__ == '__main__':
     assert not sys.flags.optimize
     trials = [exercise('l', False), exercise('q', False), exercise('q', True)]
-    save(ROOT/'staging.json', dict(example_headers=True, hydro_launched=False, trials=trials))
+    save(ROOT/'staging.json', dict(example_headers=True, hydro_launched=False, trials=trials,
+                                  chained=chained('l')+chained('q')))

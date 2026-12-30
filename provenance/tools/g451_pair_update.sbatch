@@ -53,7 +53,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 for f in g451_pair_update g451_region_history g451_centre_rings g451_gas_report \
     g451_expansion g451_sf_coverage g451_box_expansion \
-    g451_birth_conditions g451_rank_epoch g451_remap_restart g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
+    g451_birth_conditions g451_rank_epoch g451_writer g451_remap_restart g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast \
     zoom_inner_spin zoom_tag_spin zoom_paired_ages ramses_snapshot_units \
     lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density; do

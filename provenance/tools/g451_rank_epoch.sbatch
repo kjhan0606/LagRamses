@@ -8,7 +8,7 @@
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_rank_epoch_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_rank_epoch_%j.err
-# Validate the z=24 input generator and MPI executable selection on example metadata.
+# Check both boundaries with example data and the real G451 stellar source tables.
 set -Eeuo pipefail
 umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
@@ -17,7 +17,7 @@ rev=$1
 show(){ git -C "$repo" show "$rev:$1"; }
 cmp "$0" <(show provenance/tools/g451_rank_epoch.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
-test "$(df -B1 --output=avail "$base"|tail -1)" -gt 268435456
+test "$(df -B1 --output=avail "$base"|tail -1)" -gt 1073741824
 out=$base/analysis/g451_rank_epoch_$SLURM_JOB_ID
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
@@ -34,18 +34,25 @@ for b in "$l" "$q";do
     (cd "$b"; test -s COMPLETE; test ! -e FAILED
      sha256sum --strict --status -c artifacts.sha256 binary.sha256 inputs.sha256)
 done
+origin=$base/analysis/g451_writer_1899194
+(cd "$origin"; grep -Fxq G451_WRITER_VERIFIED COMPLETE
+ sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256)
+cmp "$origin/comparison.json" <(show provenance/results/g451_writer_1899194/comparison.json)
+cp "$origin/comparison.json" writers.json
+sha256sum "$origin"/{artifacts.sha256,comparison.json} >>parents.sha256
 for f in zoom_resume.py g451_rank_epoch.py test_g451_rank_epoch.py g451_resume.sbatch \
+         g451_writer.py g451_birth_conditions.py g451_pair_update.sbatch ramses_snapshot_units.py \
          zoom_hydro_runtime.sh g451_live_header.py;do
     show "provenance/tools/$f" >"$f"
 done
 for f in check_qumond_cosmo_step.py check_grafic_zoom_reader.py;do show "tests/$f" >"$f";done
 for m in l q;do show "provenance/results/g451_z39_1804886/$m"_control.nml >"$m"_control.nml;done
-bash -n g451_resume.sbatch
-sha256sum *.sbatch revision.txt parents.sha256 *.py *_control.nml zoom_hydro_runtime.sh >inputs.sha256
+for script in *.sbatch;do bash -n "$script";done
+sha256sum *.sbatch revision.txt parents.sha256 writers.json *.py *_control.nml zoom_hydro_runtime.sh >inputs.sha256
 unset PYTHONPATH PYTHONHOME LD_LIBRARY_PATH PYTHONOPTIMIZE
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -sB test_g451_rank_epoch.py
 test -z "$(find . -mindepth 1 -type d -print -quit)"
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-sha256sum *.sbatch revision.txt parents.sha256 inputs.sha256 staging.json *_direct.nml q_split.nml >artifacts.sha256
+sha256sum *.sbatch revision.txt parents.sha256 inputs.sha256 staging.json *_direct.nml q_split.nml *_early.nml *_follow.nml >artifacts.sha256
 echo G451_RANK_STAGING_VERIFIED >COMPLETE

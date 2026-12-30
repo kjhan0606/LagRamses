@@ -29,7 +29,7 @@ trap 'echo "$LINENO" >FAILED' ERR
 echo "$rev" >revision.txt
 cp "$0" job.sbatch
 mkdir tools
-for f in g451_z24.sbatch g451_z24.py test_g451_z24.py g451_rank_epoch.py g451_next.py \
+for f in g451_z24.sbatch g451_z24.py test_g451_z24.py g451_rank_epoch.py g451_writer.py g451_next.py \
          g451_resources.py g451_window.py g451_budget.py zoom_checkpoint_outlook.py \
          g451_remap_restart.py zoom_resume.py g451_resume.sbatch g451_pair_update.sbatch \
          zoom_hydro_runtime.sh;do

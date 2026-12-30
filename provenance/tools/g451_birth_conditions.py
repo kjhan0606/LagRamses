@@ -60,6 +60,10 @@ def check_binary(run, model):
         from g451_rank_epoch import verify_output
         return verify_output(run, model)
     sha = hashlib.sha256((run/"ramses_final3d").read_bytes()).hexdigest()
+    if run.name.startswith("g451_z29_"):
+        from g451_rank_epoch import LAYOUT, verify_output
+        if sha == LAYOUT[model][1]:
+            return verify_output(run, model)
     if sha == BINARY[model]:
         return
     if model != "q" or not run.name.startswith("g451_z29_q_"):
