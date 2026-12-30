@@ -1,0 +1,117 @@
+"""Test the z=29 to 24 decks with example metadata, never launching lagRamses."""
+from contextlib import chdir
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+import h5py
+
+from g451_rank_epoch import prepare as stage
+from zoom_resume import prepare
+
+
+ROOT = Path(__file__).resolve().parent
+BUILDS = Path('/gpfs/kjhan/RAR_QUMOND/builds')
+
+
+def save(path, data):
+    path.write_text(json.dumps(data, indent=2, allow_nan=False)+'\n')
+
+
+def mock_output(root, number, model, step, expansion):
+    """Only the header attributes used by the staging code are present."""
+    parent = root/f'output_{number:05d}'
+    parent.mkdir()
+    path = parent/f'data_{number:05d}.h5'
+    n = 51043042 if model == 'l' else 0
+    with h5py.File(path, 'x') as f:
+        h = f.create_group('header')
+        h.attrs.update(dict(ncpu=8 if n else 16, nstep_coarse=step, levelmin=8, nlevelmax=20,
+                            aexp=expansion, qumond_source_generation=step, qumond_source_mode=127))
+        f.create_group('particles').attrs['npart_total'] = n
+        f.create_group('sinks').attrs['nsink'] = 0
+    save(root/'summary.json', dict(model=model, aexp=expansion, step=step,
+         checkpoint_bytes=path.stat().st_size, particles=n, active_stars=0,
+         cumulative_births=0, sinks=0, nonzero_particle_epochs=0))
+
+
+def exercise(model, split):
+    label = model+('_split' if split else '_direct')
+    ranks = 32 if model == 'l' else 64
+    rejected = []
+    with TemporaryDirectory(dir=ROOT) as name, chdir(name):
+        work = Path(name)
+        first = work/'z39'
+        first.mkdir()
+        shutil.copyfile(ROOT/f'{model}_control.nml', first/'effective.nml')
+        start, end = (690, 905) if model == 'l' else (621, 779)
+        mock_output(first, 5, model, end, 1/40)
+        save(first/'policy.json', dict(start_step=start, noutput=1, scheduled_aout=1/40))
+        control = work/'q39.json'
+        save(control, dict(model='q', step=779, aexp=1/40))
+        number = 6
+        if split:
+            mid = work/'z34'
+            mid.mkdir()
+            with chdir(mid):
+                save(mid/'policy.json', prepare(model, first, None, 5, 1/35))
+                mock_output(mid, 6, model, 874, 1/35)
+            first = mid
+            number = 7
+        parent = work/'z29'
+        parent.mkdir()
+        with chdir(parent):
+            save(parent/'policy.json', prepare(model, first, control if model == 'l' else None, number-1, 1/30))
+            mock_output(parent, number, model, 1240 if model == 'l' else 976, 1/30)
+        peer = dict(model='q' if model == 'l' else 'l', step=976 if model == 'l' else 1240,
+                    particles=0 if model == 'l' else 51043042, checkpoint_bytes=8192, aexp=1/30,
+                    active_stars=0, cumulative_births=0, sinks=0, nonzero_particle_epochs=0)
+        shutil.copyfile(ROOT/'zoom_hydro_runtime.sh', 'zoom_hydro_runtime.sh')
+        original = (parent/'effective.nml').read_text()
+
+        def reject(reason, partner=peer, count=ranks, parent_index=number):
+            try:
+                stage(model, parent, partner, parent_index, count, BUILDS)
+            except (AssertionError, ValueError):
+                assert not Path('effective.nml').exists() and not Path('ramses_final3d').exists()
+                rejected.append(reason)
+                return
+            raise AssertionError('Accepted '+reason)
+
+        reject('old allocation', count=ranks//4)
+        reject('unmatched epoch', partner=dict(peer, aexp=.03))
+        reject('stellar history', partner=dict(peer, cumulative_births=1))
+        reject('sink present', partner=dict(peer, sinks=1))
+        reject('invalid checkpoint', parent_index=5)
+        for old, new in (('cooling=.true.', 'cooling=.false.'), ('fbackup=1000000000', 'fbackup=50')):
+            assert original.count(old) == 1
+            (parent/'effective.nml').write_text(original.replace(old, new))
+            reject(new)
+        (parent/'effective.nml').write_text(original)
+        save(Path('partner.json'), peer)
+        result = json.loads(subprocess.check_output([sys.executable, '-sB', ROOT/'g451_rank_epoch.py',
+                             model, parent, f'{number:05d}', str(ranks), BUILDS]))
+        assert result['reader_ranks'] == ranks and result['output_number'] == number+1
+        assert result['noutput'] == result['expected_new_dumps'] == 1
+        assert result['scheduled_aout'] == 1/25 and result['expected_backups'] == 0
+        staged = Path('effective.nml').read_text()
+        changes = {new.strip().split('=')[0]: new.strip().split('=')[1] for old, new in
+                   zip(original.splitlines(), staged.splitlines(), strict=True) if old != new}
+        expected = dict(nrestart=str(number), nstepmax=str(result['start_step']+512), aout=format(1/25,'.17g'))
+        if model == 'l':
+            expected.update(ngridmax='0', npartmax='0')
+        assert changes == expected
+        assert not list(work.glob('output_*')) and not list(work.glob('backup_*'))
+        (ROOT/f'{label}.nml').write_text(staged)
+        return dict(model=model, split=split, changes=changes, rejected=rejected,
+                    writer=result['writer_ranks'], reader=ranks, output=number+1,
+                    binary_sha256=result['binary_sha256'])
+
+
+if __name__ == '__main__':
+    assert not sys.flags.optimize
+    trials = [exercise('l', False), exercise('q', False), exercise('q', True)]
+    save(ROOT/'staging.json', dict(example_headers=True, hydro_launched=False, trials=trials))

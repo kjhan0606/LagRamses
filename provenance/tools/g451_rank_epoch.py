@@ -1,0 +1,109 @@
+"""Stage the first unreserved, matched G451 interval on native MPI readers."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import sys
+
+import h5py
+import numpy as np
+
+
+# ID of the tested build, binary digest, writer and reader ranks, old local step cap.
+LAYOUT = {
+    'l': ('g451_live_reader_l_1897471', '96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892',
+          8, 32, 1202),
+    'q': ('g451_qdirect_reader_1897171', '7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78',
+          16, 64, 1133),
+}
+TEMPLATE = {'l': '7adc359ecef8efae11094e609281bf063e993aec36c7ff536740275464781468',
+            'q': 'e7dce78f954588345aa05ca27e2ee66880f829d5bbf6a4e76c95ba21bdb5c890'}
+RUNTIME = '141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334'
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def replace(text, key, old, new):
+    assert len(re.findall(rf'(?im)^\s*{key}\s*=', text)) == 1, key
+    text, n = re.subn(rf'(?m)^([ \t]*{key}=){re.escape(str(old))}$', lambda m: m[1]+str(new), text)
+    assert n == 1, key
+    return text
+
+
+def check_state(state, model):
+    assert state['model'] == model and state['step'] > 621 and state['checkpoint_bytes'] > 0
+    np.testing.assert_allclose(state['aexp'], 1/30, rtol=1.e-11, atol=0)
+    assert state['particles'] == (51043042 if model == 'l' else 0)
+    assert all(state[k] == 0 for k in ('active_stars', 'cumulative_births', 'sinks', 'nonzero_particle_epochs'))
+
+
+def prepare(model, parent, partner, number, ranks, builds):
+    """Read the actual z=29 parent, including the optional QUMOND z=34 stop."""
+    build, identity, writer, expected, cap = LAYOUT[model]
+    assert ranks == expected and (number == 6 or (model == 'q' and number == 7))
+    state = json.loads((parent/'summary.json').read_text())
+    check_state(state, model)
+    check_state(partner, 'q' if model == 'l' else 'l')
+    np.testing.assert_allclose(state['aexp'], partner['aexp'], rtol=1.e-11, atol=0)
+    last = json.loads((parent/'policy.json').read_text())
+    start, end = last['start_step'], state['step']
+    assert 621 < start < end <= start+512 and last['scheduled_aout'] == 1/30
+    np.testing.assert_allclose(last['start_aexp'], 1/(35 if number == 7 else 40), rtol=1.e-11, atol=0)
+    assert last['expected_new_dumps'] == last['noutput'] == 1
+    assert last['expected_backups'] == 0 and last['periodic_steps'] == 10**9
+    src = parent/f'output_{number:05d}'/f'data_{number:05d}.h5'
+    assert not src.is_symlink() and src.stat().st_size == state['checkpoint_bytes']
+    with h5py.File(src, 'r') as f:
+        h = f['header'].attrs
+        assert h['ncpu'].item() == writer and h['nstep_coarse'].item() == end
+        assert h['levelmin'].item() == 8 and h['nlevelmax'].item() == 20
+        np.testing.assert_allclose(h['aexp'].item(), state['aexp'], rtol=1.e-12, atol=0)
+        assert f['particles'].attrs['npart_total'].item() == state['particles']
+        assert f['sinks'].attrs['nsink'].item() == 0
+        if model == 'q':
+            assert h['qumond_source_generation'].item() == end and h['qumond_source_mode'].item() == 127
+    old = (parent/'effective.nml').read_text()
+    # Recover the entire verified control deck, including every hydro switch.
+    template = replace(old, 'nrestart', number-1, 4)
+    template = replace(template, 'nstepmax', start+512, cap)
+    template = replace(template, 'aout', format(1/30, '.17g'), format(1/40, '.17g'))
+    assert hashlib.sha256(template.encode()).hexdigest() == TEMPLATE[model]
+    text = replace(old, 'nrestart', number-1, number)
+    text = replace(text, 'nstepmax', start+512, end+512)
+    text = replace(text, 'aout', format(1/30, '.17g'), format(1/25, '.17g'))
+    if model == 'l':
+        # Divide the existing totals between the new owners, as in the 8/32 tests.
+        text = replace(text, 'ngridmax', 5000000, 0)
+        text = replace(text, 'npartmax', 32000000, 0)
+    free = shutil.disk_usage('.').free
+    combined = state['checkpoint_bytes'] + partner['checkpoint_bytes']
+    assert free > 2*combined + 8*1024**3
+    assert digest(Path('zoom_hydro_runtime.sh')) == RUNTIME
+    source = builds/build/'source/bin/ramses_final3d'
+    assert digest(source) == identity
+    deck = Path('effective.nml')
+    with deck.open('x') as stream:
+        stream.write(text)
+    assert deck.read_text() == text
+    target = Path('ramses_final3d')
+    with source.open('rb') as inp, target.open('xb') as out:
+        shutil.copyfileobj(inp, out)
+    target.chmod(0o700)
+    assert digest(target) == identity
+    return dict(namelist=str(deck.resolve()), model=model, start_step=end, start_aexp=state['aexp'],
+                input_number=number, output_number=number+1, writer_ranks=writer, reader_ranks=ranks,
+                read_with=str(source), binary_sha256=identity, noutput=1, scheduled_aout=1/25,
+                redshift=24, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=end+512,
+                expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
+                estimated_pair_bytes=combined, free_bytes=free)
+
+
+if __name__ == '__main__':
+    assert not sys.flags.optimize
+    model, parent, number, ranks, builds = sys.argv[1:]
+    report = prepare(model, Path(parent), json.loads(Path('partner.json').read_text()),
+                     int(number), int(ranks), Path(builds))
+    print(json.dumps(report, indent=2, allow_nan=False))

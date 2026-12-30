@@ -19,7 +19,16 @@ case ${1:?zoom region or model} in
 esac
 phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
-if [[ ${1:-} == --to-z34 || ${1:-} == --from-z34 ]]; then
+if [[ ${1:-} == --from-z29 ]]; then
+    # New jobs only. Arguments are the parent job, model, and the other z=29 job.
+    [[ $target == g451 && $# == 4 && $2 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ && $2 != "$4" ]]
+    phase=z24; previous=z29; marker=Z29; end_marker=Z24; fixed_epoch=0.04
+    parent_id=$2; readout=00006; writeout=00007
+    if [[ $3 == q && -f $base/runs/g451_z29_q_$2/output_00007/data_00007.h5 ]]; then
+        readout=00007; writeout=00008
+    fi
+    shift 2
+elif [[ ${1:-} == --to-z34 || ${1:-} == --from-z34 ]]; then
     [[ $target == g451 && $# == 3 && $3 == q && $2 =~ ^[0-9]+$ ]] || exit 2
     parent_id=$2
     if [[ $1 == --to-z34 ]]; then
@@ -77,6 +86,17 @@ case $model in
  l) id=$l_parent; ranks=8; mem=32768 ;;
  *) exit 2 ;;
 esac
+preserve=1
+layout=()
+if [[ $phase == z24 ]]; then
+    if [[ $model == q ]];then
+        ranks=64; mem=4096; other=l
+    else
+        ranks=32; mem=8192; other=q
+    fi
+    preserve=0
+    layout=(--reader-ranks "$ranks")
+fi
 test "$SLURM_NTASKS" = "$ranks"
 # Only a new G451 LCDM job starting from the verified z39 parent may
 # request the smaller allocation. Recheck the actual history before MPI.
@@ -139,7 +159,13 @@ if [[ $check_rss == true ]]; then
     resource_files=(rss.psv)
 fi
 options=()
-if [[ $model == l ]]; then
+if [[ $phase == z24 ]];then
+    partner=$base/runs/g451_z29_${other}_$2
+    (cd "$partner"; grep -Fxq "G451_Z29_VERIFIED $other" COMPLETE
+     sha256sum --strict --status -c artifacts.sha256)
+    cp "$partner/summary.json" partner.json
+    resource_files=("$partner/artifacts.sha256")
+elif [[ $model == l ]]; then
     qid=${2:?QUMOND continuation job}
     [[ $qid =~ ^[0-9]+$ ]]
     if [[ -n ${fixed_epoch:-} ]]; then
@@ -155,13 +181,19 @@ if [[ $model == l ]]; then
     fi
     options=(partner.json)
 fi
-py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
+if [[ $phase == z24 ]];then
+    show g451_rank_epoch.py >g451_rank_epoch.py
+    show g451_live_header.py >g451_live_header.py
+    py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" >policy.json
+else
+    py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
+fi
 cat policy.json
 if [[ $remap == true ]]; then
     show g451_remap_restart.py >g451_remap_restart.py
     py g451_remap_restart.py stage "$prior" "$base/builds/peak_delta_build_1804913" >guess.json
     cat guess.json
-else
+elif [[ $phase != z24 ]];then
     cp "$prior/ramses_final3d" .
 fi
 if [[ $phase == z34 || $previous == z34 ]]; then
@@ -169,7 +201,7 @@ if [[ $phase == z34 || $previous == z34 ]]; then
 fi
 sha256sum job.sbatch revision.txt effective.nml ramses_final3d *.json *.py "${resource_files[@]}" zoom_hydro_runtime.sh ssp/* "$prior"/{checkpoint,artifacts}.sha256 >inputs.sha256
 source zoom_hydro_runtime.sh
-export RAR_HDF5_PRESERVE_HILBERT=1
+export RAR_HDF5_PRESERVE_HILBERT="$preserve"
 # Match the LCDM birth records without logging every subsequent SSP update.
 if [[ $target == g451 && $model == q ]]; then
     export RAR_STELLAR_BIRTH_LEDGER=1
@@ -190,8 +222,28 @@ grep -q 'Run completed' rank_0.log
 for f in "${logs[@]}"; do
  if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
-py zoom_resume.py compare "$model" "$prior" "output_$readout/data_$readout.h5" >overlap.json
+py zoom_resume.py compare "$model" "$prior" "output_$readout/data_$readout.h5" "${layout[@]}" >overlap.json
 extra=()
+if [[ $phase == z24 ]];then
+    grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
+    if grep -Eiq 'NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}";then exit 1;fi
+    if [[ $model == l ]];then
+        grep -Fq 'FFT direct solve DONE' rank_0.log
+        grep -Eq 'RAR_LCDM_RESTORED_DM_V1 +51043042 *$' rank_0.log
+        py - "$writeout" "$ranks" >header.json <<'PY'
+from g451_live_header import counts
+from pathlib import Path
+import json, sys
+check = counts(Path("output_"+sys.argv[1]))
+assert check["match"] and check["ranks"] == int(sys.argv[2])
+assert check["hdf5"]["dm"] == 51043042
+print(json.dumps(check, indent=2))
+PY
+        extra=(header.json)
+    else
+        grep -Fq 'RAR_QUMOND_FFT_PRECOND_V1' rank_0.log
+    fi
+fi
 if [[ $remap == true ]]; then
     py g451_remap_restart.py audit >guess_result.json
     extra=(guess.json guess_result.json)
