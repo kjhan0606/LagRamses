@@ -1,0 +1,19 @@
+{
+  "model": "l",
+  "output": "00003",
+  "step": 572,
+  "redshift": 58.83220275717994,
+  "old_ranks": 8,
+  "new_ranks": 32,
+  "occupied_max": 12,
+  "relative_errors": {
+    "tagged_mass_box": 4.440892098500626e-16,
+    "gas_mass_box": 2.220446049250313e-16
+  },
+  "input_bytes": 17016522480,
+  "copy_bytes": 17016526600,
+  "existing_copy": true,
+  "pre_stellar": true,
+  "poisson_marker": false,
+  "evolution_run": false
+}

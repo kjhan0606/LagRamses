@@ -1,0 +1,12 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_migrate_1896633/effective.nml",
+  "start_step": 572,
+  "start_aexp": 0.01671340772891733,
+  "noutput": 1,
+  "scheduled_aout": 0.020007157295233967,
+  "periodic_steps": 1000000000,
+  "expected_new_dumps": 1,
+  "expected_backups": 0,
+  "estimated_dump_bytes": 17016522480,
+  "free_bytes": 35884703416320
+}

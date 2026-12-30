@@ -1,0 +1,19 @@
+{
+  "model": "q",
+  "output": "00004",
+  "step": 621,
+  "redshift": 48.98211316298375,
+  "old_ranks": 16,
+  "new_ranks": 64,
+  "occupied_max": 12,
+  "relative_errors": {
+    "tagged_mass_box": 0.0,
+    "gas_mass_box": 4.440892098500626e-16
+  },
+  "input_bytes": 10865654568,
+  "copy_bytes": 10865660992,
+  "existing_copy": false,
+  "pre_stellar": true,
+  "poisson_marker": false,
+  "evolution_run": false
+}

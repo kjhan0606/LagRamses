@@ -1,0 +1,1 @@
+Rank migration only. Original 10865654568 bytes, temporary copy estimate 10865654568 bytes, 35885005406208 bytes free. No integration, no new physical epoch or backup.

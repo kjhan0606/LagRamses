@@ -1,0 +1,12 @@
+2026-12-30T10:38:54+09:00
+1804895 rar-g451-z39-l 8 32G 1-22:00:00 PENDING (Dependency) afterok:1804836(unfulfilled)
+1804893 rar-g451-z39-q 16 20G 1-22:00:00 PENDING (Dependency) afterok:1804836(unfulfilled)
+1895771 rar-g451-scale-q64 64 8G 1:00:00 PENDING (Priority) (null)
+1896552 rar-g451-scale-q128 128 6G 1:00:00 PENDING (Priority) (null)
+1896551 rar-g451-scale-l128 128 4G 1:00:00 PENDING (Priority) (null)
+1896820 rar-g451-wide-64 64 8G 35:00 PENDING (Priority) (null)
+1896819 rar-g451-wide-16 16 20G 35:00 PENDING (Priority) (null)
+1896821 rar-g451-wide-diff 1 2G 5:00 PENDING (Dependency) afterok:1896819(unfulfilled),afterok:1896820(unfulfilled)
+1896575 rar-g451-rates-terminal 1 2G 5:00 PENDING (Dependency) afterany:1896315(unfulfilled),afterany:1896551(unfulfilled),afterany:1895771(unfulfilled),afterany:1896552(unfulfilled)
+1804836 rar-g451-621-l 8 32G 1-02:00:00 RUNNING grammar[008,011,029,085] (null)
+1896315 rar-g451-scale-l32 32 12G 1:00:00 RUNNING grammar[006,032,052,054,058,060-061,065,068,076-077,100,103] (null)
