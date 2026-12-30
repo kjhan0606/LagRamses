@@ -6,4 +6,10 @@ The [frozen field test](../g451_fft_check_1895905/README.md) reproduced all six 
 
 The [comparison](../../tools/g451_fft_pair.py) checks the original restart inventory, mesh sequence, solver residuals, mass, energy and momentum. It compares accelerations at identical sampled positions throughout the volume and within 2,015 initial parent cells. The code reports the elapsed time including startup, mean time for the last three updates and time in each part of GMRES. It counts base values requested by local stencils. These counts include requests that stay on the same rank. A single run order can favour the second startup through filesystem caching. A timing difference alone cannot establish numerical agreement.
 
-Use `sha256sum --strict -c artifacts.sha256` to check the local record. The complete input and parent manifests refer to the directories on Grammar.
+## Measured cost
+
+Grammar completed both runs on 30 December. The [comparison](comparison.json) matched the evolution times and refinement histories. The sampled density and acceleration differences were zero across 53,248 samples. The global gas, momentum and force diagnostics also agreed at the reported precision.
+
+The mean time for updates two through four fell from 419.50 to 401.52 seconds at 16 ranks, a speedup of 1.045. Including startup gives a factor of 1.049. The run order was fixed. These measurements cover a single gas epoch and give no estimate at 64 ranks. The production binary and submission plan are unchanged.
+
+Use `sha256sum --strict -c artifacts.sha256 grammar.sha256` to check the initial and final records. The complete input and parent manifests refer to the directories on Grammar.
