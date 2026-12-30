@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_start_iAMkSz6a/continuous/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_start_iAMkSz6a/reference/effective.nml
+/gpfs/kjhan/RAR_QUMOND/runs/g451_qbh_start_iAMkSz6a/denial/effective.nml
+Small QUMOND seed control. 4-rank steps 0-8, 4-rank replay 4-8, 8-rank expected refusal. noutput=1 aout=1.1 (dummy) tout=1e100 fbackup=1000000000. foutput=4,8,1000000000. Three outputs (~52 MiB each, 156 MiB total), no backups. Free bytes=34836597178368.

@@ -1,0 +1,17 @@
+ RAR_SEQUENTIAL_SEED_V1           2           0           1           1
+ RAR_SEQUENTIAL_SEED_V1           3           1           2           2
+ Run completed
+ HDF5: streaming restore with saved Hilbert ownership
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ AGN checkpoint ledger restored: sinks=2
+ Run completed
+ RAR_QUMOND_REPARTITION_V1           4           8
+ STELLAR_SOURCE_RESTART_IDENTITY_PASS
+ ERROR: QUMOND repartition supports only stellar particles
+ ERROR: QUMOND repartition supports only stellar particles
+ ERROR: QUMOND repartition supports only stellar particles
+ ERROR: QUMOND repartition supports only stellar particles
+ ERROR: QUMOND repartition supports only stellar particles
+ ERROR: QUMOND repartition supports only stellar particles
+ ERROR: QUMOND repartition supports only stellar particles
+ ERROR: QUMOND repartition supports only stellar particles
