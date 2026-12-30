@@ -33,11 +33,11 @@ case $model in
     nml=4758b1f8db2d80b49c4aeb3215b977f04331277fd8fb2978a865eb2de7943fb0
     schedule='Step 192 to 200. noutput=1 aout=1.1 (dummy) tout=1e100 foutput=200 fbackup=1000000000. One step-200 output per run, about 44502840 bytes.' ;;
  l) src=$base/runs/peak_l_p3r_AddKbgNh
-    pack=$base/analysis/g451_repack_1896245
+    pack=$base/analysis/g451_repack_1896326
     layout=$pack
     grep -Fxq G451_REPACK_VERIFIED_l_16 "$pack/COMPLETE"
-    artifacts=c3e7c08f06dd2939df6dc44d65501ca23ca4aebb4a02dfd680003b8676c55767
-    checkpoint=e1a5ea878cf58aded1c06242e6832e45378ec52bc4fcdcd262a5e80e232d80cb
+    artifacts=20b43e770466affda33c267892b949af8c742d401f117e54c304980acaeb6a0a
+    checkpoint=da4abf7afee5dafd9241b1eb28b36032157ac50ffcf454d8da4cb2db7ef98ad9
     prod=$base/runs/g451_extend_l_1804770
     build=1791971; ranks=16
     exe=7aadcfd06a9c0c3928763db5bfb29e25ab0ff6dd71f44849476b85be247e2104
@@ -47,6 +47,9 @@ case $model in
 esac
 test ! -e "$pack/FAILED"
 test "$layout/original" -ef "$src/continuous/output_00001"
+if [[ $model == l ]]; then
+    cmp "$layout/original/POISSON_PHI_VALID" "$layout/output_00001/POISSON_PHI_VALID"
+fi
 grep -Fxq "G451_EXTENDED_VERIFIED $model" "$prod/COMPLETE"
 grep -Fq 'nstep_coarse>0.and.mod(nstep_coarse,foutput)==0' "$base/builds/peak_morton_${build}/source/patch/lagRamses/amr_step.jaehyun.f90"
 diff -qr "$src/ssp" "$prod/ssp"
@@ -123,7 +126,8 @@ if [[ $model == q ]];then
 else
     unset RAR_BASE_TREE_AUDIT RAR_MERGED_AGN_INVENTORY
     export RAR_SINK_POSITION_LEDGER=1
-    markers=('FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1 RAR_SINK_TREE_APPEND_REBUILD_V1)
+    markers=('FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1
+             'Poisson restart: valid phi marker found' RAR_SINK_TREE_APPEND_REBUILD_V1)
 fi
 env |grep -E '^(RAR_|PHASE0_|I_MPI_|OMP_|MKL_)' | LC_ALL=C sort >runtime.txt
 for arm in reference doubled;do
