@@ -1,0 +1,101 @@
+"""Synthetic checks for the G451 resolution measurement."""
+import itertools
+import unittest
+import h5py
+import numpy as np
+
+from g451_resolution import (Apertures, all_centres, catalogue, coarsen,
+                             density_factor, neighbors, TARGET)
+
+
+class Resolution(unittest.TestCase):
+    def test_periodic_blocks_and_exact_cover(self):
+        rng = np.random.default_rng(451)
+        cells = rng.integers(0, 200, (8, 8, 8), dtype=np.int64)
+        direct = sum(np.roll(cells, s, (0, 1, 2))
+                     for s in itertools.product((-1, 0, 1), repeat=3))
+        np.testing.assert_array_equal(neighbors(cells), direct)
+        self.assertEqual(coarsen(cells).sum(), cells.sum())
+        # Test exact cell edges and the periodic seam at radius one voxel.
+        x = np.arange(64)/64
+        for centre in x:
+            distance = np.abs(x-centre)
+            sel = np.minimum(distance, 1-distance) <= 1/8
+            offsets = ((x[sel]*8).astype(int) - int(centre*8)) % 8
+            self.assertTrue(set(offsets) <= {0, 1, 7})
+
+    def test_seam_halo_and_diffuse_box(self):
+        n = 32
+        c = np.zeros((n,)*3, dtype=np.int64)
+        # A compact object straddles the three periodic boundaries.
+        c[np.ix_([0, n-1], [0, n-1], [0, n-1])] = TARGET//8
+        mass = c.astype(float)/TARGET
+        result = all_centres(mass, c, 200, 1.)
+        self.assertEqual(result['status'], 'requires_halo_measurement')
+        self.assertEqual(result['upper_bound'], TARGET)
+        self.assertGreaterEqual(result['bands'][1]['max_fine_count'], TARGET)
+        c.fill(100)
+        mass.fill(n**-3)
+        result = all_centres(mass, c, 200, 1.)
+        self.assertEqual(result['upper_bound'], 2700)
+        self.assertEqual(result['status'], 'excluded_everywhere')
+        self.assertEqual(result['bands'][1]['blocks_not_excluded'], 0)
+
+    def test_brute_force_radii(self):
+        # Compare with exact enclosed counts for a set of particle spheres.
+        rng = np.random.default_rng(100)
+        xyz = rng.random((5000, 3))
+        xyz[:1200] = (rng.standard_normal((1200, 3))*.016) % 1.
+        counts = np.zeros((32,)*3, dtype=np.int64)
+        np.add.at(counts, tuple((xyz*32).astype(int).T), 1)
+        threshold = density_factor(.025, .315, .685, 0.)
+        self.assertAlmostEqual(threshold, 200*(1+.685*.025**3/.315))
+        result = all_centres(counts/len(xyz), counts, threshold, 1.)
+        samples = 0
+        for centre in xyz[:25]:
+            delta = xyz-centre
+            distances = np.sort(np.linalg.norm(delta-np.rint(delta), axis=1))
+            i = np.arange(1, len(xyz)+1)
+            passed = i/len(xyz) >= (4*np.pi/3)*threshold*distances**3
+            samples += passed.sum()
+            self.assertTrue(np.all(i[passed] <= result['upper_bound']))
+        self.assertGreater(samples, 100)
+
+    def test_aperture_bounds(self):
+        ap = Apertures([0., .5, .5], 1., [.05, .2])
+        xyz = np.array([[.99, .5, .5], [.06, .5, .5], [.4, .5, .5]])
+        ap.add('gas', xyz, np.array([1., 3., 6.]), .02)
+        ap.add('fine_cdm', xyz[:1], np.array([1.]))
+        ap.add('coarse_cdm', xyz[1:2], np.array([8.]))
+        small, large = ap.rows(10.)
+        self.assertEqual([small[k] for k in ('gas_lower_msun', 'gas_msun', 'gas_upper_msun')], [10, 10, 40])
+        self.assertEqual(large['mean_cell_msun'], 20)
+        self.assertAlmostEqual(large['coarse_cdm_fraction'], 8/9)
+        self.assertEqual(small['coarse_cdm_fraction'], 0)
+
+    def test_sink_and_stars(self):
+        with h5py.File('fixture.h5', 'w', driver='core', backing_store=False) as f:
+            p, s = f.create_group('particles'), f.create_group('sinks')
+            p.attrs['npart_total'] = 3
+            p['identity'] = np.array([1, -1, -1], dtype='<i8')
+            p['mass'] = [4., 1., 1.]
+            p['ptypep'] = [1, 2, 2]
+            s.attrs['nsink'] = 1
+            s['idsink'], s['msink'] = [1], [2.]
+            for k in (1, 2, 3):
+                p[f'x_{k}'] = [.4, .45, .55]
+                s[f'xsink_{k}'] = [.5]
+            grid = np.zeros((8,)*3)
+            info = catalogue(f, {}, grid, None, {})
+            self.assertEqual((grid.sum(), info['stars'], info['cloud_samples']), (6., 1, 2))
+            p['ptypep'][0] = 0
+            with self.assertRaises(AssertionError):
+                catalogue(f, {}, grid, None, {})
+            p['ptypep'][0] = 1
+            p['mass'][2] = 2.
+            with self.assertRaises(AssertionError):
+                catalogue(f, {}, grid, None, {})
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
