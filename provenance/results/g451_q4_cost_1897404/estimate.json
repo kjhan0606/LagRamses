@@ -1,0 +1,67 @@
+{
+  "qumond": {
+    "job": 1897270,
+    "ranks": 64,
+    "mean_step_s": 121.27333333333333,
+    "measured_wall_s": 664,
+    "first_step_plus_overhead_s": 300.18,
+    "start_redshift": 48.98211316298375,
+    "trial_end_redshift": 48.71562281692865,
+    "target_redshift": 39,
+    "steps_continuous": 157.93184282354403,
+    "steps": 158,
+    "hours": 5.372248148148149,
+    "core_hours": 343.8238814814815,
+    "largest_historical_slowdown": 1.9694302074441767,
+    "historical_slowdown_hours": 10.580267784849003,
+    "original_16_rank_forecast_h": 19.626107175925902,
+    "original_16_rank_forecast_core_hours": 314.01771481481444,
+    "matched_16_rank_trial_status": "PENDING",
+    "unchanged_z39_allocation": "PENDING",
+    "conditional_on_stable_cost": true,
+    "queue_time_included": false
+  },
+  "lcdm": {
+    "last_update": 641,
+    "scale_factor": 0.01780045071238433,
+    "redshift": 55.17835279329577,
+    "elapsed_clock_s": 14759.3,
+    "prefix_bytes": 1479758,
+    "prefix_sha256": "767dfdf95938fbe140690334e2a641d40c49d3784de83ed91e8bc144827cd14a",
+    "target": 0.020007157295233967,
+    "target_redshift": 48.98211316298375,
+    "state": "RUNNING",
+    "windows": {
+      "4": {
+        "mean_step_s": 213.4324999999999,
+        "mean_delta_ln_a": 0.0008998404112035157,
+        "remaining_updates": 130,
+        "remaining_h": 7.730398611111107,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:38:46",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.76648541666666
+      },
+      "12": {
+        "mean_step_s": 211.35333333333332,
+        "mean_delta_ln_a": 0.0009002187492879184,
+        "remaining_updates": 130,
+        "remaining_h": 7.655317592592593,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:34:16",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.623831481481481
+      },
+      "69": {
+        "mean_step_s": 210.241884057971,
+        "mean_delta_ln_a": 0.0009001872799347162,
+        "remaining_updates": 130,
+        "remaining_h": 7.61518192431562,
+        "output_tail_s": 188.9100000000035,
+        "estimated_end_kst": "2026-12-30T19:31:51",
+        "next_z39_updates": 248,
+        "next_z39_compute_h": 14.547573711755232
+      }
+    }
+  }
+}
