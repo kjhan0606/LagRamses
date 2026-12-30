@@ -91,7 +91,7 @@ EOF
         levelmin=8 levelmax=20 ngridtot=40000000 nparttot=4194304 nsubcycle=13*1 nremap=0 \
         cooling=.true. haardt_madau=.true. metal=.true. sink_AGN=.true. smbh=.true. \
         agn=.true. rt=.false. dust_mass_enabled=.false. eps_star=0.01 abort_on_mg_nonconvergence=.true.;do
-        grep -Fxq " $key" effective.nml
+        test "$(sed 's/^[[:space:]]*//' effective.nml |grep -Fxc "$key")" = 1
     done
     grep -aq RAR_RETURN_WIDE_V1 ramses_final3d
     grep -Fq 'nstep_coarse>0.and.mod(nstep_coarse,foutput)==0' "$base/builds/peak_morton_1793072/source/patch/lagRamses/amr_step.jaehyun.f90"
