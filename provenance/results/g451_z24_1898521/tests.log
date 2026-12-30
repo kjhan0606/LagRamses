@@ -1,0 +1,139 @@
+{"id": "11", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:1892584", "--job-name=rar-g451-z29-q", "--ntasks=16", "--mem-per-cpu=20G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892584/tools/g451_resume.sbatch", "f19744198dd88a4d34da43ad6fed202bb8963c97", "g451", "--from-z39", "1804893", "q", "--remap"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z29_q_11/effective.nml"}
+{"id": "12", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:1892584", "--job-name=rar-g451-z29-l", "--ntasks=8", "--mem-per-cpu=16G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892584/tools/g451_resume.sbatch", "f19744198dd88a4d34da43ad6fed202bb8963c97", "g451", "--from-z39", "1804895", "l", "1804893"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z29_l_12/effective.nml"}
+{"id": "13", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:1892584:11:12", "--job-name=rar-g451-z29-kin", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1892584/tools/g451_pair_update.sbatch", "f19744198dd88a4d34da43ad6fed202bb8963c97", "z29", "1890199", "e28956da4f30630836f4ca9cbc3857fec9f096e6", "12", "11"]}
+{"role": "plan", "id": "21", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-plan", "--dependency=afterok:20:12:11:13", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_z24.sbatch", "0000000000000000000000000000000000000000", "plan", "20"]}
+{"role": "q", "id": "22", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-q", "--dependency=afterok:21", "--ntasks=64", "--mem-per-cpu=4G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_resume.sbatch", "0000000000000000000000000000000000000000", "g451", "--from-z29", "11", "q", "12", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z24_q_22/effective.nml"}
+{"role": "l", "id": "23", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-l", "--dependency=afterok:21", "--ntasks=32", "--mem-per-cpu=8G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_resume.sbatch", "0000000000000000000000000000000000000000", "g451", "--from-z29", "12", "l", "11", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z24_l_23/effective.nml"}
+{"role": "kin", "id": "24", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-kin", "--dependency=afterok:21:23:22", "--time=00:30:00", "--mem=8G", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_pair_update.sbatch", "0000000000000000000000000000000000000000", "z24", "13", "f19744198dd88a4d34da43ad6fed202bb8963c97", "23", "22", "12", "11", "00006"]}
+{"role": "q", "id": "22", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-q", "--dependency=afterok:21", "--ntasks=64", "--mem-per-cpu=4G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_resume.sbatch", "0000000000000000000000000000000000000000", "g451", "--from-z29", "11", "q", "12", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z24_q_22/effective.nml"}
+{"id": "11", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:1893177", "--job-name=rar-g451-z34-q", "--ntasks=16", "--mem-per-cpu=20G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1893177/tools/g451_resume.sbatch", "344ad197f41c6f5dd3868b2c92439d7e42bb99e6", "g451", "--to-z34", "1804893", "q"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z34_q_11/effective.nml"}
+{"id": "12", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:1893177:11", "--job-name=rar-g451-z29-q", "--ntasks=16", "--mem-per-cpu=20G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1893177/tools/g451_resume.sbatch", "344ad197f41c6f5dd3868b2c92439d7e42bb99e6", "g451", "--from-z34", "11", "q"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z29_q_12/effective.nml"}
+{"id": "13", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:1893177", "--job-name=rar-g451-z29-l", "--ntasks=8", "--mem-per-cpu=16G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1893177/tools/g451_resume.sbatch", "344ad197f41c6f5dd3868b2c92439d7e42bb99e6", "g451", "--from-z39", "1804895", "l", "1804893"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z29_l_13/effective.nml"}
+{"id": "14", "argv": ["sbatch", "--parsable", "--kill-on-invalid-dep=yes", "--partition=normal", "--dependency=afterok:1893177:12:13", "--job-name=rar-g451-z29-kin", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_next_1893177/tools/g451_pair_update.sbatch", "344ad197f41c6f5dd3868b2c92439d7e42bb99e6", "z29", "1890199", "e28956da4f30630836f4ca9cbc3857fec9f096e6", "13", "12", "11"]}
+{"role": "plan", "id": "21", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-plan", "--dependency=afterok:20:13:12:14", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_z24.sbatch", "0000000000000000000000000000000000000000", "plan", "20"]}
+{"role": "q", "id": "22", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-q", "--dependency=afterok:21", "--ntasks=64", "--mem-per-cpu=4G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_resume.sbatch", "0000000000000000000000000000000000000000", "g451", "--from-z29", "12", "q", "13", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z24_q_22/effective.nml"}
+{"role": "l", "id": "23", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-l", "--dependency=afterok:21", "--ntasks=32", "--mem-per-cpu=8G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_resume.sbatch", "0000000000000000000000000000000000000000", "g451", "--from-z29", "13", "l", "12", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z24_l_23/effective.nml"}
+{"role": "kin", "id": "24", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-kin", "--dependency=afterok:21:23:22", "--time=00:30:00", "--mem=8G", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_pair_update.sbatch", "0000000000000000000000000000000000000000", "z24", "14", "344ad197f41c6f5dd3868b2c92439d7e42bb99e6", "23", "22", "13", "12", "00007"]}
+{"role": "q", "id": "22", "argv": ["sbatch", "--parsable", "--partition=normal", "--kill-on-invalid-dep=yes", "--no-requeue", "--job-name=rar-g451-z24-q", "--dependency=afterok:21", "--ntasks=64", "--mem-per-cpu=4G", "--time=46:00:00", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z24_1898521/tools/g451_resume.sbatch", "0000000000000000000000000000000000000000", "g451", "--from-z29", "12", "q", "13", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z24_q_22/effective.nml"}
+{
+  "simulated_submission": true,
+  "hydro_launched": false,
+  "routes": [
+    {
+      "verified": true,
+      "models": "32 LCDM, 64 QUMOND",
+      "QUMOND_parent": 6
+    },
+    {
+      "verified": true,
+      "models": "32 LCDM, 64 QUMOND",
+      "QUMOND_parent": 7
+    }
+  ],
+  "earlier_measurements": {
+    "l": {
+      "measurement": {
+        "job": 1804770,
+        "start_step": 365,
+        "end_step": 572,
+        "start_a": 0.013873123562739374,
+        "a": 0.01671340772891733,
+        "elapsed_s": 44709,
+        "first_s": 245.17,
+        "after_endpoint_s": 188.9100000000035,
+        "bytes": 17016522480,
+        "stars": 0,
+        "sinks": 0
+      },
+      "sampled_memory": {
+        "tests": [
+          "1897531",
+          "1897532"
+        ],
+        "test_writer_GiB": 5.4438934326171875,
+        "test_reader_GiB": 4.167453765869141,
+        "latest_writer_GiB": 6.734020233154297,
+        "estimated_rank_GiB": 5.155082171879703,
+        "reserve_factor": 1.25,
+        "allocated_rank_GiB": 8,
+        "reader_ranks": 32
+      },
+      "example_at_z29_only": {
+        "target_a": 0.04,
+        "startup_and_tail_s": 434.08000000000345,
+        "windows": {
+          "4": {
+            "step_s": 221.63500000000022,
+            "advance": 0.0009000828965531224,
+            "equivalent_steps": 202.56085021963762,
+            "steps": 203,
+            "hours": 12.556763888888902
+          },
+          "12": {
+            "step_s": 219.2508333333335,
+            "advance": 0.0009004605631115992,
+            "equivalent_steps": 202.47589318507272,
+            "steps": 203,
+            "hours": 12.422985648148158
+          }
+        },
+        "longest_hours": 12.556763888888902,
+        "previous_max_ratio": 1.0,
+        "stress_hours": 12.556763888888902,
+        "below_limits": true
+      }
+    },
+    "q": {
+      "measurement": {
+        "job": 1804835,
+        "start_step": 480,
+        "end_step": 621,
+        "start_a": 0.016713407728917315,
+        "a": 0.02000715729523397,
+        "elapsed_s": 62985,
+        "first_s": 668.1,
+        "after_endpoint_s": 498.3399999999965,
+        "bytes": 10865654568,
+        "stars": 0,
+        "sinks": 0
+      },
+      "sampled_memory": {
+        "tests": [
+          "1897269",
+          "1897270"
+        ],
+        "test_writer_GiB": 10.001594543457031,
+        "test_reader_GiB": 2.029682159423828,
+        "latest_writer_GiB": 11.168922424316406,
+        "estimated_rank_GiB": 2.266574843253756,
+        "reserve_factor": 1.25,
+        "allocated_rank_GiB": 4,
+        "reader_ranks": 64
+      },
+      "example_at_z29_only": {
+        "target_a": 0.04,
+        "startup_and_tail_s": 1166.4399999999964,
+        "windows": {
+          "4": {
+            "step_s": 442.0199999999986,
+            "advance": 0.04251224953403216,
+            "equivalent_steps": 101.06556706280999,
+            "steps": 102,
+            "hours": 12.725127777777738
+          },
+          "12": {
+            "step_s": 442.59583333333285,
+            "advance": 0.04250173853774745,
+            "equivalent_steps": 101.09056132978488,
+            "steps": 102,
+            "hours": 12.741283101851836
+          }
+        },
+        "longest_hours": 12.741283101851836,
+        "previous_max_ratio": 1.0,
+        "stress_hours": 12.741283101851836,
+        "below_limits": true
+      }
+    }
+  }
+}
