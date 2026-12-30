@@ -1,0 +1,230 @@
+{
+  "density": {
+    "union_cells": 558875,
+    "disjoint_upper_bound": 277,
+    "all": {
+      "count": 6077,
+      "first_gains_second_loses": 6065,
+      "second_gains_first_loses": 0,
+      "both_gain": 0,
+      "both_lose": 12,
+      "first_greater": 6074,
+      "l_quantiles": [
+        0.008561220171883521,
+        0.012353831183662178,
+        0.01549719714506117
+      ],
+      "q_quantiles": [
+        -0.0034986624112816056,
+        -0.002126101955908455,
+        -0.0017407619720755552
+      ]
+    },
+    "disjoint": {
+      "count": 73,
+      "first_gains_second_loses": 73,
+      "second_gains_first_loses": 0,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 73,
+      "l_quantiles": [
+        0.007577500035543761,
+        0.012332134768983094,
+        0.015312696906454091
+      ],
+      "q_quantiles": [
+        -0.0029411080563074067,
+        -0.0020530158906195695,
+        -0.0017184407322993645
+      ]
+    },
+    "coarse_end": {
+      "count": 6077,
+      "first_gains_second_loses": 6065,
+      "second_gains_first_loses": 0,
+      "both_gain": 0,
+      "both_lose": 12,
+      "first_greater": 6074,
+      "l_quantiles": [
+        0.008561220171883521,
+        0.012353831183662178,
+        0.01549719714506117
+      ],
+      "q_quantiles": [
+        -0.0034986624112816056,
+        -0.002126101955908455,
+        -0.0017407619720755552
+      ]
+    },
+    "disjoint_coarse_end": {
+      "count": 73,
+      "first_gains_second_loses": 73,
+      "second_gains_first_loses": 0,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 73,
+      "l_quantiles": [
+        0.007577500035543761,
+        0.012332134768983094,
+        0.015312696906454091
+      ],
+      "q_quantiles": [
+        -0.0029411080563074067,
+        -0.0020530158906195695,
+        -0.0017184407322993645
+      ]
+    }
+  },
+  "density_flux": {
+    "union_cells": 475625,
+    "disjoint_upper_bound": 236,
+    "all": {
+      "count": 3439,
+      "first_gains_second_loses": 3439,
+      "second_gains_first_loses": 0,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 3439,
+      "l_quantiles": [
+        0.011561492759165182,
+        0.013256559654834188,
+        0.015230929573908147
+      ],
+      "q_quantiles": [
+        -0.0037154942760814435,
+        -0.0021323693324766246,
+        -0.0017493564891644109
+      ]
+    },
+    "disjoint": {
+      "count": 61,
+      "first_gains_second_loses": 61,
+      "second_gains_first_loses": 0,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 61,
+      "l_quantiles": [
+        0.012196948646534755,
+        0.013438971389057697,
+        0.0143415101979385
+      ],
+      "q_quantiles": [
+        -0.0029559204371848447,
+        -0.0020369135500757363,
+        -0.0016802444715191545
+      ]
+    },
+    "coarse_end": {
+      "count": 3439,
+      "first_gains_second_loses": 3439,
+      "second_gains_first_loses": 0,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 3439,
+      "l_quantiles": [
+        0.011561492759165182,
+        0.013256559654834188,
+        0.015230929573908147
+      ],
+      "q_quantiles": [
+        -0.0037154942760814435,
+        -0.0021323693324766246,
+        -0.0017493564891644109
+      ]
+    },
+    "disjoint_coarse_end": {
+      "count": 61,
+      "first_gains_second_loses": 61,
+      "second_gains_first_loses": 0,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 61,
+      "l_quantiles": [
+        0.012196948646534755,
+        0.013438971389057697,
+        0.0143415101979385
+      ],
+      "q_quantiles": [
+        -0.0029559204371848447,
+        -0.0020369135500757363,
+        -0.0016802444715191545
+      ]
+    }
+  },
+  "reflected": {
+    "union_cells": 632975,
+    "disjoint_upper_bound": 314,
+    "all": {
+      "count": 7609,
+      "first_gains_second_loses": 0,
+      "second_gains_first_loses": 7609,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 0,
+      "l_quantiles": [
+        -0.016737430029883614,
+        -0.014181261758286157,
+        -0.011712560048211196
+      ],
+      "q_quantiles": [
+        0.0018006340404811195,
+        0.0021637017206888043,
+        0.0030788718826079363
+      ]
+    },
+    "disjoint": {
+      "count": 78,
+      "first_gains_second_loses": 0,
+      "second_gains_first_loses": 78,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 0,
+      "l_quantiles": [
+        -0.016696075038327884,
+        -0.014451322837566172,
+        -0.012036805098243964
+      ],
+      "q_quantiles": [
+        0.0017921569981190321,
+        0.0020808985245154288,
+        0.0031497706526431904
+      ]
+    },
+    "coarse_end": {
+      "count": 7609,
+      "first_gains_second_loses": 0,
+      "second_gains_first_loses": 7609,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 0,
+      "l_quantiles": [
+        -0.016737430029883614,
+        -0.014181261758286157,
+        -0.011712560048211196
+      ],
+      "q_quantiles": [
+        0.0018006340404811195,
+        0.0021637017206888043,
+        0.0030788718826079363
+      ]
+    },
+    "disjoint_coarse_end": {
+      "count": 78,
+      "first_gains_second_loses": 0,
+      "second_gains_first_loses": 78,
+      "both_gain": 0,
+      "both_lose": 0,
+      "first_greater": 0,
+      "l_quantiles": [
+        -0.016696075038327884,
+        -0.014451322837566172,
+        -0.012036805098243964
+      ],
+      "q_quantiles": [
+        0.0017921569981190321,
+        0.0020808985245154288,
+        0.0031497706526431904
+      ]
+    }
+  }
+}
