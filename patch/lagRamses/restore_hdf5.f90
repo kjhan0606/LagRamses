@@ -219,7 +219,7 @@ subroutine restore_amr_hdf5()
      call hdf5_restart_abort
   endif
 #ifdef RAR_POPIII_L_MPI
-  ! Restrict this test build to native CDM+gas with unchanged Hilbert owners.
+  ! The native CDM+gas reader checks Hilbert ownership after the header.
   block
     integer :: unit_marker, ios_marker
     character(len=32) :: marker_text
@@ -227,7 +227,7 @@ subroutine restore_amr_hdf5()
     rar_lmpi_source_ok=.false.
     if(.not.rar_adaptive_birth.or.qh_requested.or.use_mond.or.rar_composite_birth.or. &
          .not.cosmo.or..not.pic.or..not.hydro.or..not.sink.or..not.poisson.or. &
-         ncpu<=1.or.ncpu_file/=ncpu.or.nlevelmax_header/=nlevelmax.or.nstep_coarse<=0.or. &
+         ncpu<=1.or.nlevelmax_header/=nlevelmax.or.nstep_coarse<=0.or. &
          nstepmax<=nstep_coarse.or.nrestart<=0.or.omega_m<=omega_b)call hdf5_restart_abort
     open(newunit=unit_marker,file='output_'//trim(nchar)//'/COMPLETE',status='old', &
          action='read',iostat=ios_marker)
@@ -327,6 +327,23 @@ subroutine restore_amr_hdf5()
   preserve_hilbert = qh_checkpoint_restored.or.(hdf5_attr_status == 0 .and. trim(preserve_env) == '1')
 #ifdef RAR_POPIII_L_MPI
   preserve_hilbert=.true.
+  if(ncpu_file/=ncpu)then
+     ! Require an explicit request on every rank before entering collectives.
+     block
+       integer :: permit,permit_all
+       permit=merge(1,0,hdf5_attr_status==0.and.trim(preserve_env)=='0'.and. &
+            trim(ordering)=='hilbert'.and.trim(ordering_file)=='hilbert'.and. &
+            ncoarse==1.and.ndim==3.and.nboundary==0.and..not.bimond_twin_matter.and. &
+            .not.qh_checkpoint_restored.and..not.use_adm.and..not.sidm)
+       call MPI_Allreduce(permit,permit_all,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
+       if(info/=0.or.permit_all/=1)then
+          if(myid==1)write(*,*) 'ERROR: LCDM rank change requires periodic Hilbert and RAR_HDF5_PRESERVE_HILBERT=0'
+          call hdf5_restart_abort
+       endif
+     end block
+     preserve_hilbert=.false.
+     if(myid==1)write(*,*) 'RAR_LCDM_REPARTITION_V1',ncpu_file,ncpu
+  endif
 #endif
   if(preserve_hilbert) then
      if(ncpu_file /= ncpu .or. trim(ordering_file) /= 'hilbert' .or. &
@@ -2437,6 +2454,12 @@ subroutine restore_part_hdf5()
         call hdf5_restart_abort
      endif
   endif
+#ifdef RAR_POPIII_L_MPI
+  if(ncpu_file/=ncpu.and.any(ibuf(1:npart_loc)/=int(PTYPE_DM)))then
+     write(*,*) 'ERROR: LCDM repartition requires a pre-stellar CDM checkpoint'
+     call hdf5_restart_abort
+  endif
+#endif
   ptypep(1:npart_loc) = int(ibuf(1:npart_loc), kind=1)
 
   ! Read birth epoch and metallicity if star/sink
@@ -2746,6 +2769,14 @@ subroutine restore_part_hdf5()
 
   call hdf5_close_file()
 
+#ifdef RAR_POPIII_L_MPI
+  if(ncpu_file/=ncpu)then
+     if(nstar_tot/=0.or.nsink/=0.or..not.rar_lmpi_source_ok.or..not.varcpu_restart_done)call hdf5_restart_abort
+     ! The parallel reader slices the file by index. Route its dense slots
+     ! to their new spatial owners before init_tree builds the free lists.
+     call redistribute_particles_by_position()
+  endif
+#endif
   if(myid==1) write(*,*) 'HDF5 particle restore done.'
 
 end subroutine restore_part_hdf5

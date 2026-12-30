@@ -510,12 +510,20 @@ contains
     ! Pin experimental restart admission separately from the yield table.
     values=[values,15d0,1d0]
 #elif defined(RAR_POPIII_L_MPI)
-    ! Separate native HDF5 admission from the composite and fresh-only builds.
-    values=[values,16d0,1d0,real(ncpu,stellar_dp),real(levelmin,stellar_dp),real(nlevelmax,stellar_dp), &
+    ! During restore the saved identity describes the writer. Validate it
+    ! against the file header. New outputs and consensus use the live count.
+    block
+    integer :: writer_ranks
+    writer_ranks=ncpu
+    if(present(reading_checkpoint))then
+       if(reading_checkpoint)writer_ranks=ncpu_file
+    endif
+    values=[values,16d0,1d0,real(writer_ranks,stellar_dp),real(levelmin,stellar_dp),real(nlevelmax,stellar_dp), &
          merge(1d0,0d0,rar_adaptive_birth),real(ivar_refine,stellar_dp),real(rar_birth_level,stellar_dp), &
          rar_birth_cut,var_cut_refine,mass_cut_refine,merge(1d0,0d0,sink_AGN),eAGN_T,eAGN_K, &
          merge(1d0,0d0,use_mond),merge(1d0,0d0,sink),merge(1d0,0d0,cosmo), &
          merge(1d0,0d0,pic),merge(1d0,0d0,hydro),merge(1d0,0d0,poisson)]
+    end block
 #endif
 #endif
   end subroutine phase0_source_identity
