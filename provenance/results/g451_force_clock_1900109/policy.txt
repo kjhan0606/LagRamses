@@ -1,0 +1,5 @@
+G451 LCDM, same 8 ranks, step 572 to 573. One diagnostic update from /gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003.
+Effective file /gpfs/kjhan/RAR_QUMOND/runs/g451_force_clock_1900095/effective.nml
+noutput=1 dummy aout=1.1 tout=1e100 foutput=fbackup=1000000000.
+No dumps or backups, zero new snapshot bytes. A full dump here was 17016522480 bytes.
+Allow 1 GiB total for the copied binary, logs and query tables. Free 33123106553856 bytes.
