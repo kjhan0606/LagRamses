@@ -31,13 +31,13 @@ case $model in
     nml=4758b1f8db2d80b49c4aeb3215b977f04331277fd8fb2978a865eb2de7943fb0
     schedule='Step 192 to 200. noutput=1 aout=1.1 (dummy) tout=1e100 foutput=200 fbackup=1000000000. One step-200 output per run, about 44502840 bytes.' ;;
  l) src=$base/runs/peak_l_p3r_AddKbgNh
-    reader=$base/builds/g451_live_reader_l_1897442
-    artifacts=b036bc92e1a816ea2f6f74d51be9313165cc22531b8de06b489ebe579cdd5267
+    reader=$base/builds/g451_live_reader_l_1897471
+    artifacts=96f60dc908550f0553208198c626593bcdf40530f198172392d57c1611f16219
     checkpoint=0525ae3d08493f4c1522d73470a5013429b5145909007f731d0763fa65e1c630
     repartition=RAR_LCDM_REPARTITION_V1
     prod=$base/runs/g451_extend_l_1804770
     build=1791971; ranks=16
-    exe=1e5992a9c14d46e87609991438c07739efab6c406fe07a05caaa649b4a0e82be
+    exe=96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892
     nml=2a1d37294dfb5d0812625d80008de713f6ccd3ca53253f91db7e5373a5438fa6
     schedule='Step 2 to 4. noutput=3 aout=0.024 (already written),0.027,1.1 (dummy) tout=3*1e100 foutput=fbackup=1000000000. One output when a crosses 0.027 per run, about 44343640 bytes.' ;;
  *) exit 2 ;;
@@ -45,7 +45,8 @@ esac
 test ! -e "$reader/FAILED"
 grep -Fxq "G451_LIVE_BUILT_$model" "$reader/COMPLETE"
 grep -Fxq 00001 "$src/continuous/output_00001/COMPLETE"
-cmp "$reader/source/patch/lagRamses/restore_hdf5.f90" <(git -C "$repo" show "$rev:patch/lagRamses/restore_hdf5.f90")
+reader_rev=$(cat "$reader/revision.txt")
+cmp "$reader/source/patch/lagRamses/restore_hdf5.f90" <(git -C "$repo" show "$reader_rev:patch/lagRamses/restore_hdf5.f90")
 if [[ $model == l ]];then
     grep -Fxq LAGRAMSES_POISSON_PHI_VALID_V1 "$src/continuous/output_00001/POISSON_PHI_VALID"
 fi
@@ -60,6 +61,7 @@ if [[ $3 == stage ]];then
     echo "$rev" >revision.txt
     show g451_live.sbatch >job.sbatch
     show g451_stellar_ranks.py >compare.py
+    show g451_live_header.py >header.py
     show g451_repack.py >g451_repack.py
     show g451_hilbert.py >g451_hilbert.py
     git -C "$repo" show "$rev:patch/cuRamses/hilbert.f90" >hilbert.f90
@@ -131,7 +133,7 @@ else
     unset RAR_BASE_TREE_AUDIT RAR_MERGED_AGN_INVENTORY
     export RAR_SINK_POSITION_LEDGER=1
     markers=('FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' RAR_LCDM_PRIMORDIAL_RESTART_TEST_V1
-             'Poisson restart: valid phi marker found' RAR_SINK_TREE_APPEND_REBUILD_V1)
+             'Poisson restart: valid phi marker found' RAR_SINK_TREE_APPEND_REBUILD_V1 RAR_LCDM_RESTORED_DM_V1)
 fi
 for arm in reference doubled;do
   (
@@ -167,8 +169,9 @@ done
 sha256sum {reference,doubled}/output_00002/* >raw.sha256
 sha256sum {reference,doubled}/*.log >logs.sha256
 env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB compare.py "$model" >comparison.json
+env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -IsB header.py >header.json
 sha256sum --strict --status -c inputs.sha256 parents.sha256 logs.sha256 raw.sha256
-grep -E 'saved Hilbert ownership|RAR_.*REPARTITION_V1|Variable-ncpu restart block done|Particle redistribution done|STELLAR_SOURCE_RESTART_IDENTITY_PASS|Run completed' {reference,doubled}/rank_0.log >markers.txt
-sha256sum job.sbatch revision.txt policy.txt claimed/jobid compare.py *.sh comparison.json \
+grep -E 'RAR_LCDM_RESTORED_DM_V1|saved Hilbert ownership|RAR_.*REPARTITION_V1|Variable-ncpu restart block done|Particle redistribution done|STELLAR_SOURCE_RESTART_IDENTITY_PASS|Run completed' {reference,doubled}/rank_0.log >markers.txt
+sha256sum job.sbatch revision.txt policy.txt claimed/jobid compare.py header.py header.json *.sh comparison.json \
     {reference,doubled}/{runtime.txt,effective.nml} markers.txt inputs.sha256 parents.sha256 logs.sha256 raw.sha256 >artifacts.sha256
 echo "G451_LIVE_MEASURED_$model" >COMPLETE
