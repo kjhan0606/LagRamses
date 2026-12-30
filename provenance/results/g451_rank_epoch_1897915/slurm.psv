@@ -1,0 +1,7 @@
+JobID|JobName|State|ExitCode|Start|End|Elapsed|AllocCPUS|ReqMem
+1804836|rar-g451-621-l|RUNNING|0:0|2026-12-30T07:47:12|Unknown|05:19:50|8|256G
+1804893|rar-g451-z39-q|PENDING|0:0|Unknown|Unknown|00:00:00|0|320G
+1804895|rar-g451-z39-l|PENDING|0:0|Unknown|Unknown|00:00:00|0|256G
+1897532|rar-g451-l4-32|PENDING|0:0|Unknown|Unknown|00:00:00|0|256G
+1897595|rar-g451-l4-paired|PENDING|0:0|Unknown|Unknown|00:00:00|0|16G
+1897915|rar-g451-rank-stage|COMPLETED|0:0|2026-12-30T13:06:18|2026-12-30T13:06:36|00:00:18|1|2G
