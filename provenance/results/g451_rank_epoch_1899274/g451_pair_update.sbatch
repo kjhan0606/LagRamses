@@ -1,0 +1,186 @@
+#!/bin/bash
+#SBATCH --job-name=rar-g451-pair
+#SBATCH --partition=normal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=5G
+#SBATCH --time=00:15:00
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_pair_update_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_pair_update_%j.err
+set -Eeuo pipefail
+umask 077
+module purge
+unset PYTHONOPTIMIZE PYTHONHOME PYTHONPATH LD_LIBRARY_PATH
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=${1:?source revision}
+stage=${2:?extend for replay, step621, step621_q, z39, z29 or z24}
+mid=
+models=(l q)
+paths=()
+verified=G451_PAIR_VERIFIED
+if [[ $stage == step621_q ]]; then
+    stage=step621
+    models=(q)
+    paths=(q_only)
+    verified=G451_SINGLE_Q_VERIFIED
+fi
+[[ "$rev" =~ ^[a-f0-9]{40}$ ]]
+case "$stage" in
+    extend) marker=EXTENDED; l=1804770; q=1804769; num=00003 ;;
+    step621) marker=STEP621; l=1804836; q=1804835; num=00004 ;;
+    z39) marker=Z39; l=1804895; q=1804893; num=00005 ;;
+    z29)
+        # z29 Z39_PAIR_JOB Z39_PAIR_REV LCDM_JOB QUMOND_JOB [QUMOND_Z34_JOB]
+        [[ $# == 6 || $# == 7 ]] || exit 2
+        marker=Z29; l=$5; q=$6; num=00006; mid=${7:-}
+        [[ $l =~ ^[0-9]+$ && $q =~ ^[0-9]+$ && $l != "$q" ]] || exit 2
+        if [[ $# == 7 ]]; then [[ $mid =~ ^[0-9]+$ && $mid != "$q" && $mid != "$l" ]] || exit 2; fi ;;
+    z24)
+        # z24 Z29_PAIR_JOB Z29_PAIR_REV L24 Q24 L29 Q29 Q29_OUTPUT_NUMBER
+        [[ $# == 9 && ( $9 == 00006 || $9 == 00007 ) ]] || exit 2
+        for id in "$3" "$5" "$6" "$7" "$8";do [[ $id =~ ^[1-9][0-9]*$ ]] || exit 2;done
+        [[ $(printf '%s\n' "$3" "$5" "$6" "$7" "$8"|sort -u|wc -l) == 5 ]] || exit 2
+        marker=Z24; l=$5; q=$6; num=00007; l29=$7; q29=$8; pqnum=$9 ;;
+    *) exit 2 ;;
+esac
+show(){ git -C "$repo" show "$rev:provenance/$1"; }
+cmp "$0" <(show tools/g451_pair_update.sbatch)
+out=$base/analysis/g451_pair_update_${SLURM_JOB_ID:?}
+mkdir "$out"; cd "$out"
+cp "$0" job.sbatch
+echo "$rev" >revision.txt
+for f in g451_pair_update g451_region_history g451_centre_rings g451_gas_report \
+    g451_expansion g451_sf_coverage g451_box_expansion \
+    g451_birth_conditions g451_rank_epoch g451_writer g451_remap_restart g451_radial_flow g451_pair_eta g451_thermal g451_energy_audit zoom_checkpoint_outlook \
+    rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast \
+    zoom_inner_spin zoom_tag_spin zoom_paired_ages ramses_snapshot_units \
+    lcdm_g205_spatial_refinement_z49 lcdm_g434_trace_density; do
+    show "tools/$f.py" >"$f.py"
+done
+stage_site_file(){
+    local parent=$1 name=$2 dest=${3:-$2}
+    show "results/$parent/$name" >"$dest"
+    show "results/$parent/artifacts.sha256" | awk -v f="$name" -v dest="$dest" '$2==f{print $1 "  " dest}' |
+        sha256sum --strict --status -c -
+}
+stage_site_file g434_parent_peak_registration_1766875 registration.json
+stage_site_file qumond_peak_l13_ic_1768731 registration.json shifts.json
+stage_site_file g451_trace_ic_models_1802002 report.json seed.json
+stage_site_file g451_sf_coverage_1884299 coverage.json
+stage_site_file g451_expansion_1884603 expansion.json
+stage_site_file g451_box_expansion_1885302 census.json
+for f in check_grafic_zoom_reader.py check_qumond_cosmo_step.py; do
+    git -C "$repo" show "$rev:tests/$f" >"$f"
+done
+# Only the compact parent selection is needed at a new epoch.
+prior=g451_region_history_1860287
+show "results/$prior/artifacts.sha256" >selection.sha256
+show "results/$prior/parent_cells.csv.gz" >parent_cells.csv.gz
+grep -F '  parent_cells.csv.gz' selection.sha256 | sha256sum --strict --status -c -
+for f in origins.csv.gz membership.csv history.csv; do
+    cp "$base/analysis/$prior/$f" .
+    grep -F "  $f" selection.sha256 | sha256sum --strict --status -c -
+done
+# A dependent job can start before the fourth pair has been archived in Git.
+# Tie the compact mass table to both restart manifests used to reach z=39.
+stage_live_pair(){
+    local src=$base/analysis/$1 pin=$2 m parent child checkpoint line
+    [[ $pin =~ ^[0-9a-f]{40}$ ]]
+    local previous=step621 number=00004 pl=1804836 pq=1804835
+    if [[ $stage == z29 ]]; then previous=z39; number=00005; pl=1804895; pq=1804893; fi
+    if [[ $stage == z24 ]]; then previous=z29; number=00006; pl=$l29; pq=$q29; fi
+    local qnumber=$number
+    if [[ $stage == z24 ]];then qnumber=$pqnum;fi
+    grep -Fxq "G451_PAIR_VERIFIED $previous" "$src/COMPLETE"
+    (cd "$src"
+     for file in job.sbatch revision.txt snapshots.txt sources.sha256 sample.csv.gz; do
+         grep -Fxq "$(sha256sum "$file")" artifacts.sha256
+     done
+     sha256sum --strict --status -c artifacts.sha256)
+    grep -Fxq "$pin" "$src/revision.txt"
+    cmp "$src/job.sbatch" <(git -C "$repo" show "$pin:provenance/tools/g451_pair_update.sbatch")
+    local lp=$base/runs/g451_${previous}_l_$pl qp=$base/runs/g451_${previous}_q_$pq
+    grep -Fxq "$previous $lp/output_$number/data_$number.h5 $qp/output_$qnumber/data_$qnumber.h5" "$src/snapshots.txt"
+    for m in l q; do
+        parent=$lp
+        if [[ $m == q ]]; then parent=$qp; fi
+        child=$base/runs/g451_${stage}_${m}_${!m}
+        (cd "$child"; grep -Fxq "$(sha256sum inputs.sha256)" artifacts.sha256)
+        if [[ $m == q && -n $mid ]]; then
+            local bridge=$base/runs/g451_z34_q_$mid
+            (cd "$bridge"
+             grep -Fxq 'G451_Z34_VERIFIED q' COMPLETE
+             grep -Fxq "$(sha256sum inputs.sha256)" artifacts.sha256
+             sha256sum --strict --status -c artifacts.sha256)
+            for checkpoint in checkpoint.sha256 artifacts.sha256; do
+                grep -Fxq "$(sha256sum "$bridge/$checkpoint")" "$child/inputs.sha256"
+            done
+            sha256sum "$bridge"/{COMPLETE,artifacts.sha256,inputs.sha256,checkpoint.sha256,summary.json} >>sources.sha256
+            child=$bridge
+        fi
+        for checkpoint in checkpoint.sha256 artifacts.sha256; do
+            line=$(sha256sum "$parent/$checkpoint")
+            grep -Fxq "$line" "$src/sources.sha256"
+            grep -Fxq "$line" "$child/inputs.sha256"
+        done
+    done
+    cp "$src/artifacts.sha256" preceding.sha256
+    cp "$src/sample.csv.gz" preceding.csv.gz
+    sha256sum "$src"/{COMPLETE,artifacts.sha256,revision.txt,snapshots.txt,sources.sha256} >>sources.sha256
+}
+if [[ $stage == z39 || $stage == z29 || $stage == z24 ]]; then
+    [[ $3 =~ ^[0-9]+$ ]]
+    prev=g451_pair_update_$3
+    if [[ $# == 4 || $stage == z29 || $stage == z24 ]]; then
+        stage_live_pair "$prev" "$4"
+    else
+        [[ $# == 3 ]]
+        show "results/$prev/COMPLETE" | grep -Fxq 'G451_PAIR_VERIFIED step621'
+        show "results/$prev/artifacts.sha256" >preceding.sha256
+        show "results/$prev/sample.csv.gz" >preceding.csv.gz
+    fi
+    grep -F '  sample.csv.gz' preceding.sha256 | sed 's/  sample.csv.gz$/  preceding.csv.gz/' |
+        sha256sum --strict --status -c -
+    echo "$prev" >preceding.txt
+    more=(preceding.txt preceding.sha256)
+else
+    audit=g451_energy_audit_1871985
+    show "results/$audit/artifacts.sha256" >audit.sha256
+    for f in paired.json ledger.json; do
+        show "results/$audit/$f" >"$f"
+        grep -F "  $f" audit.sha256 | sha256sum --strict --status -c -
+    done
+    more=(audit.sha256)
+fi
+if [[ $stage == extend ]]; then
+    for file in "$prior"/region_history g451_centre_rings_1860326/centre_rings \
+        g451_radial_flow_1860365/spheres g451_birth_conditions_1860574/conditions; do
+        show "results/$file.json" >"${file##*/}.json"
+    done
+fi
+for m in "${models[@]}"; do
+    dir=$base/runs/g451_${stage}_${m}_${!m}
+    grep -Fxq "G451_${marker}_VERIFIED $m" "$dir/COMPLETE"
+    if [[ $m == q && -n $mid ]]; then num=00007; fi
+    if [[ $stage == z24 && $m == q && $pqnum == 00007 ]]; then num=00008; fi
+    path=$dir/output_$num/data_$num.h5
+    test -f "$path" && test ! -L "$path" || exit 1
+    (cd "$dir"
+     sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
+     grep -E '  (effective\.nml|ramses_final3d)$' inputs.sha256 | sha256sum --strict --status -c -
+     grep -F '  rank_0.log' logs.sha256 | sha256sum --strict --status -c -)
+    sha256sum "$dir"/{COMPLETE,summary.json,artifacts.sha256,checkpoint.sha256,logs.sha256,rank_0.log} \
+        "$dir"/{inputs.sha256,ramses_final3d,effective.nml} "$dir/output_$num/info_$num.txt" >>sources.sha256
+    paths+=("$path")
+done
+printf '%s %s %s\n' "$stage" "${paths[@]}" >snapshots.txt
+shopt -s nullglob
+sha256sum *.py *.json *.csv *.csv.gz job.sbatch revision.txt snapshots.txt \
+    sources.sha256 selection.sha256 "${more[@]}" >inputs.sha256
+/home/kjhan/miniconda3/bin/python -sB g451_pair_update.py
+sha256sum --strict --status -c inputs.sha256 sources.sha256
+sha256sum job.sbatch revision.txt snapshots.txt inputs.sha256 sources.sha256 \
+    report.json measurements.json sample.csv.gz >artifacts.sha256
+echo "$verified $stage" >COMPLETE
