@@ -2271,6 +2271,9 @@ subroutine restore_part_hdf5()
 #if defined(RAR_POPIII_Q_MPI) || defined(RAR_POPIII_L_MPI)
   logical :: live_repartition
 #endif
+#ifdef RAR_POPIII_Q_MPI
+  logical :: move_q_sinks
+#endif
   integer :: agn_schema, agn_saved_model, agn_saved_rt, pending_status, pending_status_all
   character(len=16) :: agn_saved_transport
   logical :: agn_schema_present
@@ -2365,11 +2368,23 @@ subroutine restore_part_hdf5()
   endif
 #endif
 #ifdef RAR_POPIII_Q_MPI
+  move_q_sinks=.false.
   if(qh_checkpoint_restored.and.ncpu_file/=ncpu)then
      if(.not.varcpu_restart_done.or.(npart_total_file/=0_i8b.and..not.live_repartition))then
         if(myid==1)write(*,*) 'ERROR: unsupported QUMOND particle repartition'
         call hdf5_restart_abort
      endif
+     ! Moving a stellar catalogue alone gives no permission to migrate
+     ! black hole histories. All ranks must opt in to this extra case.
+     block
+       integer :: permit,permit_all,status
+       character(len=16) :: flag
+       call get_environment_variable('RAR_HDF5_REPARTITION_QUMOND_SINK',flag,status=status)
+       permit=merge(1,0,live_repartition.and.status==0.and.trim(flag)=='1'.and.sink_AGN.and.bondi)
+       call MPI_Allreduce(permit,permit_all,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
+       if(info/=0)call hdf5_restart_abort
+       move_q_sinks=permit_all==1
+     end block
   endif
 #endif
   ! Read npart_per_cpu
@@ -2512,8 +2527,9 @@ subroutine restore_part_hdf5()
      endif
   endif
 #ifdef RAR_POPIII_Q_MPI
-  if(qh_checkpoint_restored.and.ncpu_file/=ncpu.and.any(ibuf(1:npart_loc)/=int(PTYPE_STAR)))then
-     write(*,*) 'ERROR: QUMOND repartition supports only stellar particles'
+  if(qh_checkpoint_restored.and.ncpu_file/=ncpu.and.any(ibuf(1:npart_loc)/=int(PTYPE_STAR).and. &
+       .not.(move_q_sinks.and.ibuf(1:npart_loc)==int(PTYPE_SINK))))then
+     write(*,*) 'ERROR: unsupported QUMOND particle tag or missing sink repartition opt-in'
      call hdf5_restart_abort
   endif
 #endif
@@ -2682,8 +2698,11 @@ subroutine restore_part_hdf5()
 
 #ifdef RAR_POPIII_Q_MPI
      if(qh_checkpoint_restored.and.ncpu_file/=ncpu.and.(nsink/=0.or.nindsink_file/=0))then
-        if(myid==1)write(*,*) 'ERROR: QUMOND rank change with sink history is unsupported'
-        call hdf5_restart_abort
+        ! The sequential seed test has no mergers or removed bodies.
+        if(.not.move_q_sinks.or.nsink<=0.or.nindsink_file/=nsink)then
+           if(myid==1)write(*,*) 'ERROR: unsupported QUMOND sink history at repartition'
+           call hdf5_restart_abort
+        endif
      endif
 #endif
      ! Old legacy files have no accepted-event ledger. Only a legacy run
@@ -2848,11 +2867,42 @@ subroutine restore_part_hdf5()
 #ifdef RAR_POPIII_L_MPI
      if(.not.rar_lmpi_source_ok.or..not.varcpu_restart_done)call hdf5_restart_abort
      if(nsink/=0.and..not.live_repartition)call hdf5_restart_abort
+#endif
      ! Cloud IDs are negative one-based sink indices. Reject a lost sign
      ! before the tree search can silently omit a black hole.
      if(any(ptypep(1:npart)==PTYPE_SINK.and.(idp(1:npart)>=0.or.idp(1:npart)<-int(nsink,i8b))))then
-        write(*,*) 'ERROR: invalid sink cloud index at LCDM restart'
+        write(*,*) 'ERROR: invalid sink cloud index at MPI repartition'
         call hdf5_restart_abort
+     endif
+#ifdef RAR_POPIII_Q_MPI
+     if(nsink>0)then
+        ! Each physical body is replicated, but its donor clouds are
+        ! distributed. Validate their mass before changing spatial owners.
+        block
+          real(dp),allocatable :: cloud_mass(:)
+          integer :: body
+          if(.not.move_q_sinks.or..not.agn_checkpoint_restored.or.agn_schema/=2.or. &
+               any(idsink(:nsink)/=[(i,i=1,nsink)]).or.any(.not.ieee_is_finite(msink(:nsink))).or. &
+               any(msink(:nsink)<=0d0))then
+             if(myid==1)write(*,*) 'ERROR: invalid QUMOND sink roster at repartition'
+             call hdf5_restart_abort
+          endif
+          allocate(cloud_mass(nsink))
+          cloud_mass=0d0
+          do i=1,npart
+             if(ptypep(i)/=PTYPE_SINK)cycle
+             body=int(-idp(i))
+             if(.not.ieee_is_finite(mp(i)).or.mp(i)<=0d0)call hdf5_restart_abort
+             cloud_mass(body)=cloud_mass(body)+mp(i)
+          enddo
+          call MPI_Allreduce(MPI_IN_PLACE,cloud_mass,nsink,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+          if(info/=0.or.any(.not.ieee_is_finite(cloud_mass)).or. &
+               any(abs(cloud_mass-msink(:nsink))>1d-12*msink(:nsink)))then
+             if(myid==1)write(*,*) 'ERROR: QUMOND cloud mass mismatch at repartition'
+             call hdf5_restart_abort
+          endif
+          if(myid==1)write(*,*) 'RAR_QUMOND_SINK_REPARTITION_V1',ncpu_file,ncpu,nsink,sum(cloud_mass)
+        end block
      endif
 #endif
      ! The parallel reader slices the file by index. Route its dense slots
