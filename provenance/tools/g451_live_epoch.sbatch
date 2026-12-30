@@ -16,6 +16,12 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
+suite=${3:-all}
+case $suite in
+    all) cases="l q b"; arms="through cut resume"; dumps_expected=12 ;;
+    l_pair) cases=l; arms="cut resume"; dumps_expected=2 ;;
+    *) exit 2 ;;
+esac
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_live_epoch.sbatch)
@@ -98,12 +104,13 @@ EOF
     cp "$lb/source/bin/ramses_final3d" l.bin
     cp "$qb/source/bin/ramses_final3d" q.bin
     cp "$bp/cooling.sh" .
-    for testcase in l q b;do
+    echo "$suite" >suite.txt
+    for testcase in $cases;do
         arm=through
         config
         mkdir "$testcase"
         ln -s "$src"/{ssp,ic[345]} "$testcase/"
-        for arm in through cut resume;do
+        for arm in $arms;do
             config
             dir=$testcase/$arm
             mkdir "$dir"
@@ -123,9 +130,9 @@ EOF
             echo "$root/$dir/effective.nml ranks=$n nrestart=$start nstepmax=$cap noutput=$outputs aout=$a tout=$times" >>policy.txt
         done
     done
-    echo "Short live restart controls. match_aout=.true. foutput=fbackup=1000000000. 12 new dumps at ~52 MiB each, ~624 MiB total. No backups. Free bytes=$free." >>policy.txt
-    sha256sum job.sbatch revision.txt policy.txt *.sh *.bin parents.sha256 */ssp/* */ic*/* \
-        {l,q,b}/{through,cut,resume}/effective.nml >inputs.sha256
+    echo "Short live restart controls. match_aout=.true. foutput=fbackup=1000000000. $dumps_expected new dumps at ~52 MiB each, ~$((52*dumps_expected)) MiB total. No backups. Free bytes=$free." >>policy.txt
+    sha256sum job.sbatch revision.txt suite.txt policy.txt *.sh *.bin parents.sha256 */ssp/* */ic*/* \
+        */*/effective.nml >inputs.sha256
     cat policy.txt
     echo "$root"
     exit 0
@@ -138,6 +145,7 @@ test "$SLURM_NTASKS" = 16
 test "$SLURM_MEM_PER_CPU" = 2048
 cmp "$0" job.sbatch
 grep -Fxq "$rev" revision.txt
+grep -Fxq "$suite" suite.txt
 mkdir claimed
 trap 'echo "$LINENO" >FAILED' ERR
 echo "$SLURM_JOB_ID" >claimed/jobid
@@ -145,8 +153,8 @@ sha256sum --strict --status -c inputs.sha256 parents.sha256
 cmp "$lb/source/bin/ramses_final3d" l.bin
 cmp "$qb/source/bin/ramses_final3d" q.bin
 cat policy.txt
-for testcase in l q b;do
-  for arm in through cut resume;do
+for testcase in $cases;do
+  for arm in $arms;do
    (
     config
     out=$root/$testcase
@@ -157,7 +165,11 @@ for testcase in l q b;do
     cmp <(make_deck) effective.nml
     markers=('Run completed')
     if [[ $model == l ]];then
-        unset RAR_BASE_TREE_AUDIT RAR_MERGED_AGN_INVENTORY
+        # As in production, count live lists including reception grids.
+        # The old all-level traversal sees stale child heads after a merge.
+        unset RAR_BASE_TREE_AUDIT
+        test "$RAR_MERGED_AGN_INVENTORY" = 1
+        markers+=(RAR_MERGED_AGN_INVENTORY_V1)
         export RAR_SINK_POSITION_LEDGER=1
         markers+=('FFTW3 CPU direct Poisson solver enabled' 'FFT direct solve DONE' RAR_LCDM_RESTORED_DM_V1)
     else
@@ -208,8 +220,9 @@ for testcase in l q b;do
 done
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 sha256sum */*/*.log >logs.sha256
-find l q b -type f -path '*/output_*/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >raw.sha256
-test "$(grep -c '/data_.*\.h5$' raw.sha256)" = 12
-sha256sum job.sbatch *.sh revision.txt policy.txt claimed/jobid */*/effective.nml */*/runtime.txt \
+find $cases -type f -path '*/output_*/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >raw.sha256
+test "$(grep -c '/data_.*\.h5$' raw.sha256)" = "$dumps_expected"
+find $cases -type f -name 'sink_tree_audit_rank*.txt' -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum >>logs.sha256
+sha256sum job.sbatch *.sh revision.txt suite.txt policy.txt claimed/jobid */*/effective.nml */*/runtime.txt \
     inputs.sha256 parents.sha256 logs.sha256 raw.sha256 >artifacts.sha256
 echo G451_LIVE_EPOCH_SNAPSHOTS_ONLY >COMPLETE
