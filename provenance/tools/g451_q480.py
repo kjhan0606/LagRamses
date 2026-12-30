@@ -1,0 +1,119 @@
+"""Explain the original step 480-483 inventory failure without rerunning the solver."""
+from pathlib import Path
+import re
+
+import h5py
+import numpy as np
+
+from check_qumond_cosmo_step import records
+from g451_q4_cells import match
+from g451_scale import read, write
+
+
+def read_rows(text, label, length):
+    raw = records(text, label, length)
+    raw = raw[(raw[:, 0] >= 480) & (raw[:, 0] < 484)]
+    np.testing.assert_array_equal(raw[:, 0], np.arange(480, 484))
+    assert np.isfinite(raw).all()
+    return raw
+
+
+def compare_sums(x, y):
+    # Code columns 4, 5 and 6 in the full record are the Cartesian momenta.
+    delta = abs(y-x)
+    failures = ~np.isclose(y, x, rtol=1e-7, atol=1e-25)
+    assert not failures[:, [0, 4]].any()
+    rel = delta[:, 1:4]/abs(x[:, 1:4])
+    return dict(failed_components=int(failures.sum()), peak_relative=float(rel.max()),
+                peak_absolute=float(delta[:, 1:4].max()), relative_by_step=rel.tolist(),
+                peak_over_energy_scale=float((np.linalg.norm(delta[:, 1:4], axis=1)/
+                                              np.sqrt(2*x[:, 0]*x[:, 4])).max()))
+
+
+def inventory(path, reference):
+    text = (path/'rank_0.log').read_text()
+    assert 'Run completed' in text
+    assert 'RAR_RETURN_WIDE_V1' not in text
+    text = re.sub(r'(RAR_(?:GLOBAL|NATIVE_SINK)_INVENTORY_V1)\s*', r'\1', text)
+
+    def global_rows(label):
+        return read_rows(text, 'RAR_GLOBAL_INVENTORY_V1'+label, 34)
+
+    final = global_rows('after_native_birth')
+    np.testing.assert_array_equal(final, reference['gas'])
+    assert (final[:, 2] == 19).all() and not final[:, 23:].any()
+    for phase in ('before_native_return', 'after_native_return', 'before_native_seed',
+                  'after_native_seed', 'before_native_birth'):
+        # Cooling changes the energy. It leaves the mass and momentum unchanged.
+        np.testing.assert_array_equal(global_rows(phase)[:, 3:7], final[:, 3:7])
+    left = global_rows('after_native_return')[:, 3:8]
+    np.testing.assert_array_equal(left, global_rows('before_native_seed')[:, 3:8])
+    center = read_rows(text, 'RAR_NATIVE_SINK_INVENTORY_V1before_creation', 13)
+    assert not center[:, 2].any() and not center[:, 8:].any()
+    np.testing.assert_allclose(center[:, 1], np.array(reference['clocks'])[:, 2], atol=1.e-11, rtol=0)
+    return final, left, center[:, 3:8]
+
+
+def cancellation(file):
+    # Evaluate the conditioning of each total directly on the common input.
+    assert np.finfo(np.longdouble).nmant >= 63
+    total = np.zeros(3, dtype=np.longdouble)
+    unsigned = np.zeros_like(total)
+    count = 0
+    for lev in range(8, 21):
+        name = f'level_{lev}'
+        if name not in file['amr']:
+            continue
+        flags = file['amr'][name]['son_flag']
+        vol = 2.**(-3*lev)
+        for start in range(0, len(flags), 262144):
+            sl = slice(start, start+262144)
+            leaf = flags[sl] == 0
+            count += int(leaf.sum())
+            for j in range(3):
+                values = file['hydro'][name][f'uold_{j+2}'][sl][leaf]
+                total[j] += values.sum(dtype=np.longdouble)*vol
+                unsigned[j] += abs(values).sum(dtype=np.longdouble)*vol
+    assert np.isfinite(total).all() and np.all(unsigned > abs(total)) and np.all(total != 0)
+    return dict(leaves=count, net=total.astype(float).tolist(), absolute=unsigned.astype(float).tolist(),
+                ratio=(unsigned/abs(total)).astype(float).tolist())
+
+
+def main():
+    old, new = Path('reference'), Path('trial')
+    result = read('comparison.json')
+    assert result['ranks'] == [16, 64] and result['start'] == 480
+    x, a, b = inventory(old, read('baseline.json'))
+    y, c, d = inventory(new, read('trial.json'))
+    mask = ~np.isclose(y, x, rtol=1e-7, atol=1e-25)
+    rows, cols = np.where(mask)
+    assert len(rows) == 10 and set(cols) == {4, 5, 6}
+    assert result['inventory_violations'] == [
+        dict(step=int(i+480), column=int(k), original=x[i,k], value=y[i,k])
+        for i,k in zip(rows,cols,strict=True)]
+    measured = compare_sums(x[:, 3:8], y[:, 3:8])
+    np.testing.assert_allclose(measured['peak_over_energy_scale'],
+                               result['peak_momentum_error_over_energy_scale'], rtol=1.e-12, atol=0)
+    audit = dict(steps=[480, 481, 482, 483], original_criterion=dict(rtol=1.e-7, atol=1.e-25),
+                 passed=False, original=measured, same_state_16=compare_sums(a,b),
+                 same_state_64=compare_sums(c,d), sink_sums_16_vs_64=compare_sums(b,d))
+    write('inventory.json', audit)
+    print('Original failure reproduced, checking the input grid.', flush=True)
+    data = 'output_00003/data_00003.h5'
+    with h5py.File(old/data) as f, h5py.File(new/data) as g:
+        cells = match(f, g, 480)
+        assert cells['max_field_scaled'] == 0
+        for kind in ('acceleration', 'velocity'):
+            for r in cells[kind].values():
+                assert r['max_scaled'] == r['relative_l2'] == 0
+        inputs = [cancellation(source) for source in (f, g)]
+    assert inputs[0]['leaves'] == inputs[1]['leaves'] == cells['velocity']['all']['cells'] == 48499508
+    for key in ('net', 'absolute'):
+        np.testing.assert_allclose(inputs[0][key], inputs[1][key], rtol=1.e-10, atol=0)
+    write('cells.json', cells)
+    write('conditioning.json', dict(original=inputs[0], reordered=inputs[1]))
+
+
+if __name__ == '__main__':
+    assert __debug__
+    main()
