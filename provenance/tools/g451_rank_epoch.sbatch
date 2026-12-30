@@ -41,6 +41,7 @@ cmp "$origin/comparison.json" <(show provenance/results/g451_writer_1899194/comp
 cp "$origin/comparison.json" writers.json
 sha256sum "$origin"/{artifacts.sha256,comparison.json} >>parents.sha256
 for f in zoom_resume.py g451_rank_epoch.py test_g451_rank_epoch.py g451_resume.sbatch \
+         g451_population.py peak_qpp_p3_epoch.py \
          g451_writer.py g451_birth_conditions.py g451_pair_update.sbatch ramses_snapshot_units.py \
          zoom_hydro_runtime.sh g451_live_header.py;do
     show "provenance/tools/$f" >"$f"
@@ -54,5 +55,5 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -sB test_g451_rank_epoch.py
 test -z "$(find . -mindepth 1 -type d -print -quit)"
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-sha256sum *.sbatch revision.txt parents.sha256 inputs.sha256 staging.json *_direct.nml q_split.nml *_early.nml *_follow.nml >artifacts.sha256
+sha256sum *.sbatch revision.txt parents.sha256 inputs.sha256 staging.json *_direct.nml q_split.nml *_early.nml *_follow.nml *_same*.nml >artifacts.sha256
 echo G451_RANK_STAGING_VERIFIED >COMPLETE

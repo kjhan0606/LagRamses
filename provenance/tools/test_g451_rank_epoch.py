@@ -15,6 +15,8 @@ import numpy as np
 from g451_birth_conditions import check_binary
 from g451_rank_epoch import prepare as stage, verify_output
 from g451_writer import RANK, SOURCE, WriterMismatch
+from g451_population import DM, PENDING
+from peak_qpp_p3_epoch import particle_inventory
 from zoom_resume import prepare
 
 
@@ -234,8 +236,155 @@ def chained(model):
     return trials
 
 
+def add_population(run, model, number, old_count):
+    """Populate only the stellar tail of a sparse synthetic checkpoint."""
+    dm = 51043042 if model == 'l' else 0
+    bh = int(model == 'l')
+    cloud = 2109*bh
+    stars = old_count + 1
+    total = dm+stars+cloud
+    idx = f'{number:05d}'
+    folder = run/f'output_{idx}'
+    path = folder/f'data_{idx}.h5'
+    with h5py.File(path, 'r+') as f:
+        p, s = f['particles'], f['sinks']
+        s.attrs.update(dict(nsink=bh, nindsink=bh, agn_state_schema=2, agn_rt_enabled=0))
+        if bh:
+            s['msink'] = [.03125]
+            s['idsink'] = [1]
+            for key in PENDING:
+                s[key] = [0.]
+        p.attrs.update(dict(npart_total=total, nstar_tot=stars))
+        p['npart_per_cpu'][0] = total
+        for key in ('ptypep','identity','birth_epoch','mass','mp0','metallicity'):
+            dtype = '<i8' if key in ('ptypep','identity') else '<f8'
+            p.create_dataset(key, (total,), dtype=dtype, chunks=(min(total, 8192),))
+        selected = slice(dm, dm+stars)
+        p['ptypep'][selected] = 1
+        p['identity'][selected] = dm+1+np.arange(stars)
+        p['birth_epoch'][selected] = -1.
+        p['mass'][selected] = 2.e-9
+        p['mp0'][selected] = 3.e-9
+        if bh:
+            p['ptypep'][dm+stars:] = 2
+            p['identity'][dm+stars:] = -1
+            p['mass'][dm+stars:] = .03125/cloud
+        inv = particle_inventory(f)
+    labels = ['particles', 'dark matter particles', 'star particles', 'sink particles',
+              'cloud particles (including sinks)']
+    (folder/f'header_{idx}.txt').write_text(''.join(f'Total number of {k}\n{v}\n'
+            for k,v in zip(labels,(total,dm,stars,bh,cloud),strict=True)))
+    state = json.loads((run/'summary.json').read_text())
+    save(run/'summary.json', dict(state, checkpoint_bytes=path.stat().st_size, **inv))
+    return path
+
+
+def steady():
+    """Exercise the new CLI with both partners and two epochs after the first birth."""
+    tested, rejections = [], []
+    with TemporaryDirectory(dir=ROOT) as name:
+        parents = {}
+        for model, end in [('l',905), ('q',779)]:
+            p = Path(name)/f'g451_z39_{model}_111'
+            p.mkdir()
+            mock_output(p, 5, model, end, 1/40)
+            save(p/'policy.json', dict(start_step=690 if model == 'l' else 621,
+                 start_aexp=0.020007157295233967, noutput=1, scheduled_aout=1/40,
+                 periodic_steps=10**9, expected_new_dumps=1, expected_backups=0))
+            shutil.copyfile(ROOT/f'{model}_control.nml', p/'effective.nml')
+            parents[model] = p
+        for route, number, a, z in (('early',5,1/40,29), ('same29',6,1/30,24), ('same24',7,1/25,19)):
+            new = {}
+            for model, high, other in [('l',32,'q'),('q',64,'l')]:
+                run = Path(name)/f'g451_z{z}_{model}_999'
+                run.mkdir()
+                parent, peer = parents[model], parents[other]
+                partner = json.loads((peer/'summary.json').read_text())
+                with chdir(run):
+                    shutil.copyfile(ROOT/'zoom_hydro_runtime.sh', 'zoom_hydro_runtime.sh')
+                    save(Path('partner.json'),partner)
+                    args = [sys.executable, '-sB', ROOT/'g451_rank_epoch.py', model, parent,
+                            f'{number:05d}', str(high), BUILDS, route]
+                    if route != 'early':
+                        args.append(peer)
+                        if number == 6:
+                            try:
+                                stage(model, parent, partner, number, high, BUILDS, 'follow')
+                            except AssertionError:
+                                rejections.append(model+' legacy pre-stellar route')
+                            else:
+                                raise AssertionError('changed an existing pre-stellar gate')
+                        if model == 'l' and number == 6:
+                            path = parent/'output_00006/data_00006.h5'
+                            with h5py.File(path, 'r+') as f:
+                                f['particles/identity'][-1] = 2**32-1
+                            try:
+                                stage(model, parent, partner, number, high, BUILDS, route, peer=peer)
+                            except ValueError as exc:
+                                assert 'lost cloud sign' in str(exc)
+                                rejections.append('cloud sign')
+                            else:
+                                raise AssertionError('accepted bad cloud index')
+                            with h5py.File(path, 'r+') as f:
+                                f['particles/identity'][-1] = -1
+                                f['sinks/agn_heat_pending_erg'][0] = -1.
+                            try:
+                                stage(model, parent, partner, number, high, BUILDS, route, peer=peer)
+                            except ValueError as exc:
+                                assert 'invalid pending AGN' in str(exc)
+                                rejections.append('AGN ledger')
+                            else:
+                                raise AssertionError('accepted invalid feedback')
+                            with h5py.File(path, 'r+') as f:
+                                f['sinks/agn_heat_pending_erg'][0] = 0.
+                        assert not Path('effective.nml').exists() and not Path('ramses_final3d').exists()
+                    policy = json.loads(subprocess.check_output(args))
+                    rank = high//4 if route=='early' else high
+                    assert policy['writer_ranks'] == rank and policy['reader_ranks'] == high
+                    assert policy['preserve_hilbert'] == (high == rank)
+                    first = policy['start_step']
+                    save(Path('policy.json'),policy)
+                    save(Path('overlap.json'),dict(writer_ranks=rank, reader_ranks=high, model=model,
+                                                   step=first, saved_aexp=a))
+                    mock_output(run, number+1, model, first+190, 1/(1+z), high)
+                    out = add_population(run, model, number+1, number-5)
+                    assert check_binary(run, model) == out
+                    if route != 'early':
+                        deck = (parent/'effective.nml').read_text().splitlines()
+                        actual = Path('effective.nml').read_text().splitlines()
+                        edits = [v.strip() for u,v in zip(deck,actual,strict=True) if u != v]
+                        assert sorted(edits) == sorted([f'aout={1/(1+z):.17g}', f'nrestart={number}',
+                                                       f'nstepmax={first+512}'])
+                        assert policy['noutput'] == policy['expected_new_dumps'] == 1
+                        assert policy['expected_backups'] == 0 and not list(run.glob('backup_*'))
+                        assert policy['scheduled_aout'] == 1/(1+z)
+                        shutil.copyfile('effective.nml', ROOT/f'{model}_{route}.nml')
+                        state = policy['population'][model]
+                        assert state['species']['stars']==number-5
+                        expected_id = DM[model]+number-4
+                        event = f'RAR_STELLAR_BIRTH_V1 {first} 20 1 {expected_id} -1 1 3e-9 1 1 0 0 0 0\n'
+                        for i in range(high):
+                            Path(f'rank_{i}.log').write_text(event if i==high-1 else '')
+                        orig = parent/f'output_{number:05d}/data_{number:05d}.h5'
+                        cmd = [sys.executable, '-sB', ROOT/'g451_population.py', model, orig, out, str(high), parent]
+                        check = json.loads(subprocess.check_output(cmd))
+                        assert check['before'] == state and check['preserved_stars']==number-5
+                        assert check['new_stars']==1 and check['after']['species']['stars']==number-4
+                        if route == 'same24':
+                            Path(f'rank_{high-1}.log').write_text('')
+                            result = subprocess.run(cmd, capture_output=True)
+                            assert result.returncode and b'birth ledger and new IDs disagree' in result.stderr
+                            rejections.append(model+' missing birth')
+                        tested.append(dict(model=model, ranks=high, z=z, changes=edits, before=state['species'],
+                                           after=check['after']['species'], preserved=check['preserved_stars']))
+                new[model] = run
+            parents = new
+    assert len(rejections) == 6 and len(tested) == 4
+    return dict(synthetic_population=True, resubmitted=False, intervals=tested, rejected=rejections)
+
+
 if __name__ == '__main__':
     assert not sys.flags.optimize
     trials = [exercise('l', False), exercise('q', False), exercise('q', True)]
     save(ROOT/'staging.json', dict(example_headers=True, hydro_launched=False, trials=trials,
-                                  chained=chained('l')+chained('q')))
+                                  chained=chained('l')+chained('q'), fixed=steady()))

@@ -20,7 +20,27 @@ esac
 phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
 route=
-if [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29 ]]; then
+same=false
+if [[ ${1:-} == --same-z29 || ${1:-} == --same-z24 ]]; then
+    # Fixed-size, high-rank continuation only. Recreate the preflight deck
+    # from both immutable parent outputs, including live stars and sinks.
+    [[ $target == g451 && $# == 5 && $2 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $2 != "$4" ]]
+    [[ $5 =~ ^[a-f0-9]{64}$ ]]
+    planned_deck=$5
+    parent_id=$2
+    same=true
+    if [[ $1 == --same-z29 ]];then
+        route=same29; phase=z24; previous=z29; marker=Z29; end_marker=Z24
+        fixed_epoch=0.04; readout=00006; writeout=00007
+    else
+        route=same24; phase=z19; previous=z24; marker=Z24; end_marker=Z19
+        fixed_epoch=0.05; readout=00007; writeout=00008
+        if [[ $3 == q && -f $base/runs/g451_z24_q_$2/output_00008/data_00008.h5 ]];then
+            readout=00008; writeout=00009
+        fi
+    fi
+    shift 2
+elif [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29 ]]; then
     # Bind the restart to the exact deck staged from the matching parent pair.
     [[ $target == g451 && $# == 5 && $2 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ && $2 != "$4" ]]
     [[ $5 =~ ^[a-f0-9]{64}$ ]]
@@ -108,7 +128,7 @@ if [[ -n $route ]]; then
         ranks=32; mem=8192; other=q
     fi
     preserve=0
-    if [[ $route == follow ]];then preserve=1;fi
+    if [[ $route == follow || $same == true ]];then preserve=1;fi
     layout=(--reader-ranks "$ranks")
 fi
 test "$SLURM_NTASKS" = "$ranks"
@@ -133,6 +153,10 @@ cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
 for dir in ic{8..12} ssp; do ln -s "$prior/$dir" .; done
 mkdir "output_$readout"
 for file in COMPLETE "info_$readout.txt" "data_$readout.h5"; do ln -s "$prior/output_$readout/$file" "output_$readout/"; done
+if [[ $same == true && $model == l && -f $prior/output_$readout/POISSON_PHI_VALID ]];then
+    grep -Fxq LAGRAMSES_POISSON_PHI_VALID_V1 "$prior/output_$readout/POISSON_PHI_VALID"
+    ln -s "$prior/output_$readout/POISSON_PHI_VALID" "output_$readout/"
+fi
 for script in zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py zoom_hydro_runtime.sh; do show "$script" >"$script"; done
 # Check the environment used to generate the linked checkpoint.
 if [[ $previous != epoch ]]; then
@@ -179,6 +203,11 @@ if [[ -n $route ]];then
      sha256sum --strict --status -c artifacts.sha256)
     cp "$partner/summary.json" partner.json
     resource_files=("$partner/artifacts.sha256")
+    if [[ $same == true ]];then
+        (cd "$partner";sha256sum --strict --status -c inputs.sha256 logs.sha256 checkpoint.sha256)
+        resource_files+=("$partner/checkpoint.sha256")
+        if [[ -f output_$readout/POISSON_PHI_VALID ]];then resource_files+=("output_$readout/POISSON_PHI_VALID");fi
+    fi
 elif [[ $model == l ]]; then
     qid=${2:?QUMOND continuation job}
     [[ $qid =~ ^[0-9]+$ ]]
@@ -199,10 +228,15 @@ if [[ -n $route ]];then
     show g451_rank_epoch.py >g451_rank_epoch.py
     show g451_writer.py >g451_writer.py
     show g451_live_header.py >g451_live_header.py
-    py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" "$route" >policy.json
+    route_args=("$route")
+    if [[ $same == true ]];then
+        show g451_population.py >g451_population.py
+        route_args+=("$partner")
+    fi
+    py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" "${route_args[@]}" >policy.json
     py -c 'import json,sys; assert int(json.load(open("policy.json"))["preserve_hilbert"]) == int(sys.argv[1])' "$preserve"
     echo "$planned_deck  effective.nml" | sha256sum --strict --status -c -
-    printf 'G451 gas zoom %s to %s, MPI ranks %s, %s MiB per rank, foutput=fbackup=1000000000\n' "$previous" "$phase" "$ranks" "$mem"
+    printf 'G451 hydro zoom %s to %s, MPI ranks %s, %s MiB per rank, foutput=fbackup=1000000000\n' "$previous" "$phase" "$ranks" "$mem"
     cat effective.nml
 else
     py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
@@ -278,6 +312,11 @@ fi
 py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 "${options[@]}" >summary.json
 if [[ -n $route ]];then
     py -c 'import sys,pathlib,g451_rank_epoch as r; print(r.verify_output(pathlib.Path.cwd(), sys.argv[1]))' "$model"
+fi
+if [[ $same == true ]];then
+    py g451_population.py "$model" "$prior/output_$readout/data_$readout.h5" \
+        "output_$writeout/data_$writeout.h5" "$ranks" "$prior" >population.json
+    extra+=(population.json)
 fi
 py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.json")]; assert a["saved_aexp"]<b["aexp"] and a["step"]<b["step"]'
 (cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)

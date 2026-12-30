@@ -1,4 +1,4 @@
-"""Stage and verify G451 native restarts at the z=39 and z=29 boundaries."""
+"""Stage and verify G451 native restarts from z=39, 29 or 24."""
 import hashlib
 import json
 from pathlib import Path
@@ -35,10 +35,19 @@ def replace(text, key, old, new):
     return text
 
 
-def check_state(state, model, z=29):
+def check_state(state, model, z=29, *, same_size=False):
     assert state['model'] == model and state['step'] > 621 and state['checkpoint_bytes'] > 0
     np.testing.assert_allclose(state['aexp'], 1/(1+z), rtol=1.e-11, atol=0)
-    assert state['particles'] == (51043042 if model == 'l' else 0)
+    dm = 51043042 if model == 'l' else 0
+    if same_size:
+        assert z in (29, 24)
+        assert 0 <= state['active_stars'] <= state['cumulative_births']
+        assert 0 <= state['sinks'] <= 8
+        assert 0 <= state['nonzero_particle_epochs'] <= state['particles']
+        assert state['particles'] >= dm + state['active_stars']
+        assert (state['particles'] > dm + state['active_stars']) == (state['sinks'] > 0)
+        return
+    assert state['particles'] == dm
     assert all(state[k] == 0 for k in ('active_stars', 'cumulative_births', 'sinks', 'nonzero_particle_epochs'))
 
 
@@ -51,6 +60,12 @@ def interval(model, number, route):
     if route == 'follow':
         assert number == 6
         return 29, 24, high
+    if route == 'same29':
+        assert number == 6
+        return 29, 24, high
+    if route == 'same24':
+        assert number == 7 or (model == 'q' and number == 8)
+        return 24, 19, high
     assert route == 'standard' and (number == 6 or (model == 'q' and number == 7))
     return 29, 24, old
 
@@ -60,15 +75,39 @@ def restore_limits(text):
     return replace(text, 'npartmax', 0, 32000000)
 
 
-def prepare(model, parent, partner, number, ranks, builds, route='standard'):
-    """Select a rank change at z=39 or 29, or continue the new layout at z=29."""
+def same_parent(parent, model, number, state, route):
+    """These continuations never repartition a live checkpoint."""
+    from g451_population import DM, snapshot
+    prev, _, writer = interval(model, number, route)
+    check_state(state, model, prev, same_size=True)
+    last = json.loads((parent/'policy.json').read_text())
+    allowed = ('early',) if prev == 29 else ('standard', 'follow', 'same29')
+    assert last['route'] in allowed and last['reader_ranks'] == writer
+    assert last['output_number'] == number
+    path = verify_output(parent, model)
+    report, _ = snapshot(path, DM[model], writer, state)
+    return report
+
+
+def prepare(model, parent, partner, number, ranks, builds, route='standard', *, peer=None):
+    """Change domains only on an approved pre-stellar route."""
     build, identity, _, expected, cap = LAYOUT[model]
     prev, target_z, writer = interval(model, number, route)
     a, target_a = 1/(1+prev), 1/(1+target_z)
     assert ranks == expected
     state = json.loads((parent/'summary.json').read_text())
-    check_state(state, model, prev)
-    check_state(partner, 'q' if model == 'l' else 'l', prev)
+    same = route in ('same29', 'same24')
+    other = 'q' if model == 'l' else 'l'
+    population = {}
+    if same:
+        assert ranks == writer and peer is not None and peer != parent
+        assert partner == json.loads((peer/'summary.json').read_text())
+        peer_policy = json.loads((peer/'policy.json').read_text())
+        population[model] = same_parent(parent, model, number, state, route)
+        population[other] = same_parent(peer, other, peer_policy['output_number'], partner, route)
+    else:
+        check_state(state, model, prev)
+        check_state(partner, other, prev)
     np.testing.assert_allclose(state['aexp'], partner['aexp'], rtol=1.e-11, atol=0)
     last = json.loads((parent/'policy.json').read_text())
     start, end = last['start_step'], state['step']
@@ -76,6 +115,8 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard'):
     if route == 'early':
         assert (start == 621 if model == 'q' else start > 621)
         np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
+    elif route == 'same24':
+        np.testing.assert_allclose(last['start_aexp'], 1/30, rtol=1.e-11, atol=0)
     else:
         assert start > 621
         np.testing.assert_allclose(last['start_aexp'], 1/(35 if number == 7 else 40), rtol=1.e-11, atol=0)
@@ -93,7 +134,8 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard'):
         assert h['levelmin'].item() == 8 and h['nlevelmax'].item() == 20
         np.testing.assert_allclose(h['aexp'].item(), state['aexp'], rtol=1.e-12, atol=0)
         assert f['particles'].attrs['npart_total'].item() == state['particles']
-        assert f['sinks'].attrs['nsink'].item() == f['sinks'].attrs['nindsink'].item() == 0
+        if not same:
+            assert f['sinks'].attrs['nsink'].item() == f['sinks'].attrs['nindsink'].item() == 0
         if model == 'q':
             assert h['qumond_source_generation'].item() == end and h['qumond_source_mode'].item() == 127
     old = (parent/'effective.nml').read_text()
@@ -101,13 +143,13 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard'):
     template = replace(old, 'nrestart', number-1, 4)
     template = replace(template, 'nstepmax', start+512, cap)
     template = replace(template, 'aout', format(a, '.17g'), format(1/40, '.17g'))
-    if model == 'l' and route == 'follow':
+    if model == 'l' and writer == ranks:
         template = restore_limits(template)
     assert hashlib.sha256(template.encode()).hexdigest() == TEMPLATE[model]
     text = replace(old, 'nrestart', number-1, number)
     text = replace(text, 'nstepmax', start+512, end+512)
     text = replace(text, 'aout', format(a, '.17g'), format(target_a, '.17g'))
-    if model == 'l' and route != 'follow':
+    if model == 'l' and writer != ranks:
         # Divide the existing totals between the new owners, as in the 8/32 tests.
         text = replace(text, 'ngridmax', 5000000, 0)
         text = replace(text, 'npartmax', 32000000, 0)
@@ -132,7 +174,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard'):
                 route=route, source_record=source_record, preserve_hilbert=writer == ranks,
                 redshift=target_z, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=end+512,
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
-                estimated_pair_bytes=combined, free_bytes=free)
+                estimated_pair_bytes=combined, free_bytes=free, **({'population': population} if same else {}))
 
 
 def verify_output(run, model):
@@ -147,6 +189,13 @@ def verify_output(run, model):
         assert policy['preserve_hilbert'] == (reader == writer)
         assert policy['source_record']['writer'] == writer
         assert policy['source_record']['step'] == policy['start_step']
+    if policy.get('route') in ('same29', 'same24'):
+        assert policy['preserve_hilbert'] and writer == reader
+        assert set(policy['population']) == {'l', 'q'}
+        for branch, pop in policy['population'].items():
+            assert pop['ranks'] == LAYOUT[branch][3]
+            np.testing.assert_allclose(pop['aexp'], 1/(1+prev), rtol=1.e-11, atol=0)
+        assert policy['population'][model]['step'] == policy['start_step']
     saved = json.loads((run/'overlap.json').read_text())
     summary = json.loads((run/'summary.json').read_text())
     assert identity == policy['binary_sha256'] == digest(run/'ramses_final3d')
@@ -192,6 +241,8 @@ def verify_output(run, model):
 if __name__ == '__main__':
     assert not sys.flags.optimize
     model, parent, number, ranks, builds, *route = sys.argv[1:]
+    same = route and route[0] in ('same29', 'same24')
+    assert len(route) == 2 if same else len(route) <= 1
     report = prepare(model, Path(parent), json.loads(Path('partner.json').read_text()),
-                     int(number), int(ranks), Path(builds), *route)
+                     int(number), int(ranks), Path(builds), *route[:1], peer=Path(route[1]) if same else None)
     print(json.dumps(report, indent=2, allow_nan=False))
