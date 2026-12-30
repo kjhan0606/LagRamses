@@ -223,6 +223,43 @@ def check_schema(f,model,old,step,spec=None):
         assert set(f['hydro'][name])=={f'uold_{k}' for k in range(1,h['nvar'].item()+1)}
 
 
+def source_record(f, model, spec, ranks):
+    """Validate the actual stellar data and the entire build-specific MPI suffix."""
+    # stellar_ramses_runtime.f90 phase0_source_identity. Both active builds
+    # consume the same 5,459,848 doubles through the final Pop III yield.
+    values = f['particles/stellar_source_model_values'][:]
+    n = 5459848
+    if model == 'q':
+        suffix = [15, 1]
+    else:
+        birth, mass = ((4, 4.11858723958333358e-4) if spec == STELLAR['l']
+                       else (20, 2.45486929391821240e-11))
+        suffix = [16, 1, ranks, spec.levelmin, spec.bits-1, 1, 18, birth,
+                  .5, .5, mass, 1, .15, 1., 0, 1, 1, 1, 1, 1]
+    assert f['header'].attrs['ncpu'].item() == ranks
+    assert f['particles'].attrs['stellar_source_model_enabled'].item() == 1
+    assert values.shape == (n+len(suffix),) and values.dtype == np.dtype('<f8')
+    digest = hashlib.sha256(values[:n]).hexdigest()
+    if digest != 'a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4':
+        raise ValueError('Stellar yield table or source contract changed')
+    np.testing.assert_array_equal(values[n:], suffix)
+    return digest, values
+
+
+def verify_source(src, dst, model, spec, old, ranks):
+    digest, a = source_record(src,model,spec,old)
+    _, b = source_record(dst,model,spec,ranks)
+    # Reversing the declared change must recover every byte, including
+    # the source model, metallicity tables, feedback and AMR settings.
+    result = dict(stellar_sha256=digest, source_count=len(a))
+    if model == 'l':
+        result.update(old_mpi=int(a[-18]), new_mpi=int(b[-18]), index=len(a)-18)
+        b[-18] = old
+    if a.tobytes() != b.tobytes():
+        raise ValueError('Unexpected change to stellar checkpoint values')
+    return result
+
+
 def main(model,ranks,stellar=False):
     assert not sys.flags.optimize
     if stellar:
@@ -246,6 +283,7 @@ def main(model,ranks,stellar=False):
     stats = dict(model=model, step=step, original=old, ranks=ranks, by_level={})
     with h5py.File(src,'r') as f:
         check_schema(f,model,old,step,spec)
+        source_record(f,model,spec,old)
         tree, cuts, original = layout(f,old,ranks,spec)
         bounds = np.r_[0,cuts,1<<(3*spec.prefix)].astype(float)*(1<<shift)
         lookup = base_lookup(cuts,spec.prefix)
@@ -281,6 +319,10 @@ def main(model,ranks,stellar=False):
             assert sum(per_cpu)==sum(original) and max(per_cpu)*2<gridmax
             # Number of owned octs on the first rank, excluding runtime ghost cells.
             d['header'].attrs.modify('ngrid_current',int(per_cpu[0]))
+            if model == 'l':
+                # The LCDM v16.1 suffix carries its own MPI count. Update
+                # only the verified rank entry in this new private copy.
+                d['particles/stellar_source_model_values'][-18] = float(ranks)
             pp = f['particles']
             owners = particles(pp,lookup,spec)
             if stellar:
@@ -307,7 +349,8 @@ def main(model,ranks,stellar=False):
             np.testing.assert_array_equal(particles(d['particles'],lookup,spec),np.repeat(np.arange(1,ranks+1),count))
             for key in sorted(P_FIELDS):
                 verify(d['particles'][key],order,1,hashes)
-            for key in ('particles/stellar_source_model_values','coarse/son','coarse/flag1'):
+            stats['source'] = verify_source(f,d,model,spec,old,ranks)
+            for key in ('coarse/son','coarse/flag1'):
                 assert f[key][:].tobytes()==d[key][:].tobytes()
             assert set(f['sinks']) == set(d['sinks'])
             for key in f['sinks']:

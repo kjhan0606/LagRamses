@@ -20,7 +20,8 @@ grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 rev=$1
 model=$2
 ranks=$3
-[[ $rev =~ ^[0-9a-f]{40}$ && $ranks =~ ^(32|64|128|256|512)$ ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && $ranks =~ ^(16|32|64|128|256|512)$ ]]
+if [[ $ranks == 16 ]];then test "$model" = l; test "${4:-}" = --stellar-control;fi
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_repack.sbatch)
 case $model in
@@ -40,23 +41,37 @@ show g451_repack.py >g451_repack.py
 show g451_hilbert.py >g451_hilbert.py
 git -C "$repo" show "$rev:patch/cuRamses/hilbert.f90" >hilbert.f90
 cmp hilbert.f90 <(git -C "$repo" show 057190887c8c7136747de8c7921b309fee187268:patch/cuRamses/hilbert.f90)
-printf '%s  %s\n' "$marker" "$src/artifacts.sha256" "$checkpoint" "$src/checkpoint.sha256" >parents.sha256
-sha256sum --strict --status -c parents.sha256
-(cd "$src"; test ! -e FAILED; grep -Fxq "G451_EXTENDED_VERIFIED $model" COMPLETE
- sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
-ln -s "$src/output_00003" original
+args=(); num=00003; epoch='pre-stellar G451 at z=58.832'
+if [[ $ranks == 16 ]];then
+    src=$base/runs/peak_l_p3r_AddKbgNh
+    args=(--stellar-control); num=00001; epoch='synthetic stellar control at step 2'
+    cat >parents.sha256 <<EOF
+4b1ded05a6a433b248b09d32785adb07d5b9fa58f47b4e3190569f5fc243ad1e  $src/artifacts.sha256
+0525ae3d08493f4c1522d73470a5013429b5145909007f731d0763fa65e1c630  $src/continuous/output_00001/data_00001.h5
+EOF
+    sha256sum --strict --status -c parents.sha256
+    (cd "$src"; grep -Fxq NATIVE_MPI_RESTART_MEASURED_ONLY COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 logs.sha256 inputs.sha256)
+    ln -s "$src/continuous/output_00001" original
+else
+    printf '%s  %s\n' "$marker" "$src/artifacts.sha256" "$checkpoint" "$src/checkpoint.sha256" >parents.sha256
+    sha256sum --strict --status -c parents.sha256
+    (cd "$src"; test ! -e FAILED; grep -Fxq "G451_EXTENDED_VERIFIED $model" COMPLETE
+     sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256)
+    ln -s "$src/output_00003" original
+fi
 free=$(df -B1 --output=avail .|tail -1)
-bytes=$(stat -c %s original/data_00003.h5)
+bytes=$(stat -c %s "original/data_$num.h5")
 test "$free" -gt "$((2*bytes+4294967296))"
 cat >policy.txt <<EOF
-Repartition existing pre-stellar G451 checkpoint from $src for $model at $ranks ranks.
-Input $bytes bytes. One new temporary restart copy at z=58.832 (estimate $bytes bytes), no evolution or new physical epoch.
+Repartition the $epoch checkpoint from $src for $model at $ranks ranks.
+Input $bytes bytes. One new temporary restart copy (estimate $bytes bytes), no evolution or new physical epoch.
 No RAMSES snapshots or backups. $free bytes free. Original read only.
 EOF
 cat policy.txt
 sha256sum job.sbatch revision.txt policy.txt *.py hilbert.f90 >inputs.sha256
-/home/kjhan/miniconda3/bin/python -sB g451_repack.py "$model" "$ranks" |tee checks.txt
+/home/kjhan/miniconda3/bin/python -sB g451_repack.py "$model" "$ranks" "${args[@]}" |tee checks.txt
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-sha256sum output_00003/{data_00003.h5,info_00003.txt,COMPLETE} >checkpoint.sha256
+sha256sum output_$num/{data_$num.h5,info_$num.txt,COMPLETE} >checkpoint.sha256
 sha256sum job.sbatch revision.txt policy.txt inputs.sha256 parents.sha256 fields.json layout.json checks.txt checkpoint.sha256 >artifacts.sha256
 echo "G451_REPACK_VERIFIED_${model}_$ranks" >COMPLETE
