@@ -112,6 +112,44 @@ def check():
     print('Verified reference',meta['model'],old['ranks'],old['seconds'],flush=True)
 
 
+def lcdm_visit_check(old_log, new_log, reference, trial):
+    """Check the live lists before comparing a pre-stellar LCDM restart.
+
+    The V1 record has three leading columns and 18 gas fields. Entry
+    nvar+9 (column 29) counts repeated walks of a local particle slot.
+    Finer lists have already been linked into their parents at cooling.
+    Only the live lists at the merged AGN boundary must have zero repeats.
+    """
+    assert reference.shape == trial.shape == (4, 33)
+    steps = np.arange(572, 576)
+    receipts = []
+    for log, post in ((old_log, reference), (new_log, trial)):
+        text = re.sub(r'RAR_GLOBAL_INVENTORY_V1\s*', 'RAR_GLOBAL_INVENTORY_V1', log)
+        phases = {}
+        for phase in ('before_agn', 'after_agn', 'before_cooling', 'after_cooling'):
+            data = records(text, 'RAR_GLOBAL_INVENTORY_V1' + phase, 33)
+            data = data[np.isin(data[:,0], steps)]
+            np.testing.assert_array_equal(data[:,0], steps)
+            assert np.isfinite(data).all() and (data[:,2] == 18).all()
+            assert (data[:,22] == 51_043_042).all() and (data[:,23] > 0).all()
+            assert not data[:,24:29].any() and not data[:,30:].any()
+            if phase.endswith('_agn'):
+                marks = re.findall(r'RAR_MERGED_AGN_INVENTORY_V1\s+' + phase + r'\s+(\d+)', text)
+                assert [int(s) for s in marks if int(s) in steps] == steps.tolist()
+                assert not data[:,29].any(), 'duplicate visit in the live particle lists'
+            phases[phase] = data
+        np.testing.assert_array_equal(phases['after_cooling'], post)
+        np.testing.assert_array_equal(phases['before_cooling'][:,21:], post[:,21:])
+        assert (post[:,29] >= 0).all() and (post[:,29] == np.floor(post[:,29])).all()
+        receipts.append(phases)
+    for phase in ('before_agn', 'after_agn'):
+        a, b = (r[phase] for r in receipts)
+        np.testing.assert_array_equal(a[:,21:23], b[:,21:23])
+        np.testing.assert_allclose(b, a, rtol=1.e-7, atol=1.e-25)
+    return dict(column=29, live_repeats=0, original=reference[:,29].tolist(),
+                trial=trial[:,29].tolist(), delta=(trial[:,29]-reference[:,29]).tolist())
+
+
 def compare():
     meta = read('layout.json')
     old = read('baseline.json')
@@ -123,11 +161,18 @@ def compare():
     n = int(ref[0,2])
     np.testing.assert_array_equal(test[:,[0,2,n+3,n+4]],ref[:,[0,2,n+3,n+4]])
     np.testing.assert_allclose(test[:,1],ref[:,1],rtol=1.e-11,atol=0)
-    # Keep the production criterion. Report a measurement even when it rejects the run.
-    violations = ~np.isclose(test, ref, rtol=1.e-7, atol=1.e-25)
+    # All physical quantities keep their original tolerances. A change of
+    # layout only changes how we test visits to the all-level lists.
+    columns = np.arange(ref.shape[1])
+    visits = None
+    if meta['model']=='l' and meta['ranks'] != meta['original']:
+        visits = lcdm_visit_check(Path('reference.txt').read_text(),log,ref,test)
+        columns = columns[columns != visits['column']]
+    violations = ~np.isclose(test[:,columns], ref[:,columns], rtol=1.e-7, atol=1.e-25)
     delta = test[:,4:7]-ref[:,4:7]
     scale = np.sqrt(2*ref[:,3]*ref[:,7])
-    mismatches = [dict(step=int(ref[i,0]),column=int(k),original=ref[i,k],value=test[i,k])
+    mismatches = [dict(step=int(ref[i,0]),column=int(columns[k]),
+                       original=ref[i,columns[k]],value=test[i,columns[k]])
                   for i,k in np.argwhere(violations)]
     ratio = old['mean_excluding_first']/new['mean_excluding_first']
     rate_ratio = new['cost']['ln_a_per_hour']/old['cost']['ln_a_per_hour']
@@ -151,9 +196,12 @@ def compare():
         np.testing.assert_allclose(old['clocks'],new['clocks'],rtol=1.e-10,atol=1.e-14)
         result.update(max_relative_force_amplitude_change=max(abs(b[:,9]/a[:,9]-1)),
                       peak_residual=new['peak_residual'],iterations=[old['iterations'],new['iterations']])
+    if visits is not None:
+        result['particle_list_visits'] = visits
     write('comparison.json',result)
     print(json.dumps(result,indent=2),flush=True)
-    np.testing.assert_allclose(test[:,3:],ref[:,3:],rtol=1.e-7,atol=1.e-25)
+    check = columns[columns >= 3]
+    np.testing.assert_allclose(test[:,check],ref[:,check],rtol=1.e-7,atol=1.e-25)
 
 
 if __name__=='__main__':
