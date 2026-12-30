@@ -55,7 +55,7 @@ else
         grep -Fxq "G451_L4_MEASURED_$n" "$d/COMPLETE"
         test ! -e "$d/FAILED"
         grep -Fxq c0f8fbf190b280757db49209b51907ca85cb9eea "$d/revision.txt"
-        cmp "$d/job.sbatch" <(show provenance/tools/g451_l4.sbatch)
+        cmp "$d/job.sbatch" <(git -C "$repo" show c0f8fbf190b280757db49209b51907ca85cb9eea:provenance/tools/g451_l4.sbatch)
         (cd "$d";sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256 logs.sha256 raw.sha256)
         sha256sum "$d"/{artifacts.sha256,logs.sha256,raw.sha256} >>parents.sha256
         ln -s "$d" "$n"

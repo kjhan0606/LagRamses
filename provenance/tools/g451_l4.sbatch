@@ -20,6 +20,7 @@ n=$2
 case $n in
     8) mem=16384; preserve=1 ;;
     32) mem=8192; preserve=0 ;;
+    128) mem=6144; preserve=0 ;;
     *) exit 2 ;;
 esac
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
@@ -70,7 +71,7 @@ Effective input $out/effective.nml
 Source $src/output_00003 linked. Steps 572 to 576.
 noutput=1 dummy aout=1.1 tout=1e100 foutput=576 fbackup=1000000000.
 One temporary output at 576 for the spatial and particle comparison, no backups.
-Reference dump 17016534480 bytes. Allow 20 GiB for output and 2 GiB for logs. Free $free bytes.
+Reference dump 17016522480 bytes. Allow 20 GiB for output and 2 GiB for logs. Free $free bytes.
 EOF
     sha256sum job.sbatch revision.txt parents.sha256 effective.nml policy.txt ramses_final3d *.py *.sh ssp/* >inputs.sha256
     cat policy.txt
@@ -88,6 +89,8 @@ echo "$SLURM_JOB_ID" >claimed/jobid
 sha256sum --strict --status -c parents.sha256 inputs.sha256
 test output_00003 -ef "$src/output_00003"
 test ! -e output_00004
+cat policy.txt
+echo "Available bytes at launch $free"
 (cd "$src";sha256sum --strict --status -c checkpoint.sha256)
 unset LD_LIBRARY_PATH PYTHONPATH PYTHONHOME PYTHONOPTIMIZE
 source zoom_hydro_runtime.sh

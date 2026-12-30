@@ -68,20 +68,21 @@ def particles(a, b):
     return record
 
 
-def snapshot(a, b, step):
+def snapshot(a, b, step, ranks=RANKS):
+    assert ranks in ((8, 32), (8, 128))
     levels = sorted(int(s.split('_')[1]) for s in a['amr'])
     assert levels == list(range(1, levels[-1]+1)) and 8 <= levels[-1] <= 20
     spec = replace(ZOOM['l'], levels=range(1, levels[-1]+1))
-    for f, n in zip((a,b), RANKS):
+    for f, n in zip((a,b), ranks):
         check_schema(f, 'l', n, step, spec)
         assert f['header'].attrs['nvar'].item() == 18
-    source = verify_source(a,b,'l',spec,*RANKS)
+    source = verify_source(a,b,'l',spec,*ranks)
     for k in ('time', 'aexp'):
         np.testing.assert_allclose(a['header'].attrs[k], b['header'].attrs[k], rtol=1.e-11, atol=1.e-14)
     expected, moved, by_level = 1, 0, {}
     for lev in levels:
         name = f'level_{lev}'
-        order, leaf = align(a['amr'][name], b['amr'][name], lev, expected, RANKS)
+        order, leaf = align(a['amr'][name], b['amr'][name], lev, expected, ranks)
         moved += int(np.count_nonzero(order != np.arange(expected)))
         expected = int(leaf.size-leaf.sum())
         if leaf.any():
@@ -93,7 +94,7 @@ def snapshot(a, b, step):
                   levels=by_level, source=source,
                   max_field_scaled=max(v['scaled'] for row in by_level.values() for v in row['fields'].values()))
     for kind in ('velocity', 'acceleration'):
-        result[kind] = {region: combine(by_level, kind, region, RANKS) for region in ('all', 'zoom')}
+        result[kind] = {region: combine(by_level, kind, region, ranks) for region in ('all', 'zoom')}
     write('cells.json', result)
     assert result['acceleration']['all']['volume'] == 1.
     assert result['acceleration']['zoom']['cells'] > 0
@@ -111,7 +112,7 @@ def history(n):
         assert 'streaming restore with saved Hilbert ownership' in log
         assert 'RAR_LCDM_REPARTITION_V1' not in log
     else:
-        np.testing.assert_array_equal(records(log, 'RAR_LCDM_REPARTITION_V1', 2), [[8,32]])
+        np.testing.assert_array_equal(records(log, 'RAR_LCDM_REPARTITION_V1', 2), [[8,n]])
         assert 'Variable-ncpu restart block done, entering time step' in log
         assert 'Particle redistribution done.' in log
     times = [float(v) for v in re.findall(r'Time elapsed since last coarse step:\s+(\S+)\s+s', log)]
@@ -131,14 +132,15 @@ def history(n):
     return log, rows, result
 
 
-def main(control):
+def main(control, ranks=RANKS):
+    assert ranks in ((8, 32), (8, 128))
     step, index = (572, '00003') if control else (576, '00004')
-    files = [Path(f'{n}/output_{index}/data_{index}.h5') for n in RANKS]
+    files = [Path(f'{n}/output_{index}/data_{index}.h5') for n in ranks]
     assert not files[0].samefile(files[1])
     with h5py.File(files[0], 'r') as a, h5py.File(files[1], 'r') as b:
-        mesh, p = snapshot(a,b,step)
+        mesh, p = snapshot(a,b,step,ranks)
     acc = mesh['acceleration']
-    for n in RANKS:
+    for n in ranks:
         meta = read('8/summary.json' if control else f'{n}/summary.json')
         assert meta['step'] == step and meta['leaves'] == acc['all']['cells']
         assert meta['tagged_leaves'] == acc['zoom']['cells'] and meta['particles'] == p['count']
@@ -150,7 +152,7 @@ def main(control):
             assert p[field]['all']['changed'] == 0
         return
     base_log, base, t8 = history(8)
-    new_log, trial, t32 = history(32)
+    new_log, trial, high = history(ranks[1])
     visits = lcdm_visit_check(base_log, new_log, base, trial)
     np.testing.assert_array_equal(base[:,[0,2,21,22]],trial[:,[0,2,21,22]])
     np.testing.assert_allclose(base[:,1],trial[:,1],rtol=1.e-11,atol=0)
@@ -158,8 +160,8 @@ def main(control):
     np.testing.assert_allclose(base[:,fields],trial[:,fields],rtol=1.e-7,atol=1.e-25)
     for data in (base,trial):
         np.testing.assert_allclose(data[-1,1],mesh['aexp'],rtol=1.e-11,atol=0)
-    speed = t8['mean_excluding_first']/t32['mean_excluding_first']
-    write('comparison.json', dict(speedup=speed, core_hour_ratio=4/speed, visits=visits,
+    speed = t8['mean_excluding_first']/high['mean_excluding_first']
+    write('comparison.json', dict(speedup=speed, core_hour_ratio=ranks[1]/ranks[0]/speed, visits=visits,
           acceleration=acc, gas_velocity=mesh['velocity'], particles=p,
           max_field_scaled=mesh['max_field_scaled']))
 
