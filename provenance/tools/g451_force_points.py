@@ -36,16 +36,23 @@ def at_level(f, level, rows):
     return key, fields
 
 
-def plan(snapshot, frames):
+def plan(snapshot, frames, model='l'):
     """Keep distinct AMR keys even when several rays sample the same leaf."""
+    writer, epoch, particles, leaf_count = {
+        'l': (8, 572, 51043042, 52667756),
+        'q': (16, 480, 0, 48499508)
+    }[model]
     rng = np.random.default_rng(451572)
     with h5py.File(snapshot) as f:
         h = f['header'].attrs
         a, box, h0, om = [h[k].item() for k in ('aexp','boxlen_ini','h0','omega_m')]
         step = h['nstep_coarse'].item()
-        assert h['boxlen'].item()==1 and h['ncpu'].item()==8 and step==572
+        assert h['boxlen'].item()==1 and h['ncpu'].item()==writer and step==epoch
         assert h['levelmin'].item()==8 and h['nlevelmax'].item()==20
-        assert f['particles'].attrs['npart_total'].item()==51043042
+        assert f['particles'].attrs['npart_total'].item()==particles
+        if model=='q':
+            assert h['qumond_source_generation'].item()==step and h['qumond_force_enabled'].item()==1
+            np.testing.assert_allclose(om,h['omega_b'].item(),rtol=1.e-7,atol=0)
         assert f['sinks'].attrs['nsink'].item()==f['particles'].attrs['nstar_tot'].item()==0
         units = physical_units(snapshot,a,box,h0,om)
         meta = dict(step=step, a=a, time=h['time'].item(), box_kpc=units.box_kpc,
@@ -75,7 +82,7 @@ def plan(snapshot, frames):
             draw = rng.choice(leaves,size=min(512,len(leaves)),replace=False)
             random[str(level)] = slice(len(requests),len(requests)+len(draw))
             requests.extend((level,int(i)) for i in draw)
-        assert all_leaves==52667756
+        assert all_leaves==leaf_count
         rows, maps = [], {}
         for level in sorted(set(l for l,_ in requests)):
             ids = np.unique([i for l,i in requests if l==level])
@@ -99,6 +106,7 @@ def plan(snapshot, frames):
 
 if __name__=='__main__':
     assert not sys.flags.optimize
-    profiles = json.loads(Path('measurements.json').read_text())['centre_rings']['l']['profiles']
-    assert set(profiles)=={'tag','partner_full'}
-    plan(Path(sys.argv[1]),profiles)
+    model = sys.argv[2] if len(sys.argv)>2 else 'l'
+    profiles = json.loads(Path('measurements.json').read_text())['centre_rings'][model]['profiles']
+    assert set(profiles)==({'tag','partner_full'} if model=='l' else {'tag','full','partner_full'})
+    plan(Path(sys.argv[1]),profiles,model)
