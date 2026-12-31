@@ -118,49 +118,71 @@ def first_birth(model, parent, child, policy):
 def check_rotation_review(root):
     source = root/'g451_pair_update_282'
     rar = root/'g451_rar_epoch_283'
-    source.mkdir()
-    rar.mkdir()
+    resolution = root/'g451_resolution_284'
+    selected = dict(first_star_id=12, centre_box=[.2, .3, .4], stars=9)
     report = dict(stage='z19', aexp=.05, proper_radii_kpc=[.25, .5, 1., 2.],
-                  models={m: dict(rings=[dict(radius_kpc=r, vphi_kms=v)
-                                        for r, v in zip([.25, .5, 1., 2.], speed, strict=True)])
+                  models={m: dict(selected=selected,
+                                  rings=[dict(radius_kpc=r, vphi_kms=v)
+                                         for r, v in zip([.25, .5, 1., 2.], speed, strict=True)])
                           for m, speed in (('l', [10., -12., 20., 40.]), ('q', [-10., -12., -20., -40.]))})
-    for folder in (source, rar):
+    for folder in (source, rar, resolution):
+        folder.mkdir()
         (folder/'snapshots.txt').write_text('z19 l.h5 q.h5\n')
         save(folder/'report.json', dict(scope='pair', stage='z19'))
-    (rar/'COMPLETE').write_text('G451_RAR_EPOCH_VERIFIED z19\n')
-    (rar/'revision.txt').write_text('a'*40+'\n')
+    for folder, name in ((rar, 'RAR_EPOCH'), (resolution, 'RESOLUTION')):
+        (folder/'COMPLETE').write_text(f'G451_{name}_VERIFIED z19\n')
+        (folder/'revision.txt').write_text('a'*40+'\n')
 
-    def finalize():
-        save(rar/'pair.json', report)
+    def manifests(folder, artifacts, inputs):
         for manifest, paths in (
             ('parents.sha256', [source/'snapshots.txt', source/'report.json']),
-            ('inputs.sha256', ['snapshots.txt', 'report.json']),
-            ('artifacts.sha256', ['pair.json', 'parents.sha256', 'inputs.sha256', 'revision.txt']),
+            ('inputs.sha256', inputs),
+            ('artifacts.sha256', artifacts + ['parents.sha256', 'inputs.sha256', 'revision.txt']),
         ):
-            with (rar/manifest).open('w') as stream:
-                subprocess.run(['sha256sum', *paths], cwd=rar, stdout=stream, check=True)
+            with (folder/manifest).open('w') as stream:
+                subprocess.run(['sha256sum', *paths], cwd=folder, stdout=stream, check=True)
+
+    def finalize(counts):
+        save(rar/'pair.json', report)
+        manifests(rar, ['pair.json'], ['snapshots.txt', 'report.json'])
+        shutil.copyfile(rar/'pair.json', resolution/'stellar_rar.json')
+        stellar = {m: dict(stellar_association=selected, aexp=.05) for m in ('l', 'q')}
+        stellar['l']['overdensity_at_stellar_centre'] = dict(
+            centre_box=selected['centre_box'], status='radius_bracketed',
+            fine_cdm_count_bounds=counts, finest_cdm_target=1_000_000)
+        save(resolution/'resolution.json', dict(stage='z19', z=19, verified_rar_report=True, models=stellar))
+        manifests(resolution, ['resolution.json'], ['snapshots.txt', 'report.json', 'stellar_rar.json'])
 
     with patch.object(forward, 'ANALYSIS', root):
         for common_radii in ([], [.25], [.25, .5], [.25, 1.], [1., 2.]):
             report['common_streaming_rings'] = [dict(radius_kpc=r) for r in common_radii]
-            finalize()
-            result = forward.review_rotation('a'*40, 19, '282', '283')
+            finalize([900_000, 1_100_000])
+            result = forward.review_rotation('a'*40, 19, '282', '283', '284')
             assert result['common_radii_proper_kpc'] == common_radii
+            assert result['decision'] == 'continue_hydro'
             if common_radii == [1., 2.]:
-                assert result['decision'] == 'compare_stellar_frame_curves'
                 assert result['candidate_intervals_proper_kpc'] == [[1., 2.]]
+                assert result['lcdm_resolution']['count_bounds'] == [900_000, 1_100_000]
             else:
-                assert result['decision'] == 'continue_hydro'
                 assert not result['candidate_intervals_proper_kpc']
 
-        (rar/'snapshots.txt').write_text('z19 different_l.h5 q.h5\n')
-        finalize()
-        try:
-            forward.review_rotation('a'*40, 19, '282', '283')
-        except ValueError as error:
-            assert 'different paired output' in str(error)
-        else:
-            raise AssertionError('A RAR report for another pair passed the continuation check')
+        finalize([1_000_000, 1_100_000])
+        result = forward.review_rotation('a'*40, 19, '282', '283', '284')
+        assert result['decision'] == 'compare_stellar_frame_curves'
+        for rar_job, resolution_job in (('0', '284'), ('283', '0'), ('283', '285')):
+            missing = forward.review_rotation('a'*40, 19, '282', rar_job, resolution_job)
+            assert missing['decision'] == 'continue_hydro' and missing['lcdm_resolution'] is None
+
+        for folder, label in ((rar, 'RAR'), (resolution, 'resolution')):
+            (folder/'snapshots.txt').write_text('z19 different_l.h5 q.h5\n')
+            finalize([1_000_000, 1_100_000])
+            try:
+                forward.review_rotation('a'*40, 19, '282', '283', '284')
+            except ValueError as error:
+                assert f'{label} used a different paired output' in str(error)
+            else:
+                raise AssertionError('An analysis of another pair passed the continuation check')
+            shutil.copyfile(source/'snapshots.txt', folder/'snapshots.txt')
     return result
 
 
@@ -271,8 +293,8 @@ def test():
             row['policy']['input_number'] = 7
         later = forward.dispatch('a'*40,'195',24,dict(l='180',q='181'),'182','a'*40,
                                  target,root/'last',reject_rar)
-        assert later==dict(l='200',q='201',pair='202',resolution='204')
-        failure = json.loads((root/'last'/'children.jsonl').read_text().splitlines()[-2])
+        assert later==dict(l='200',q='201',pair='202',resolution='204',forward='205')
+        failure = json.loads((root/'last'/'children.jsonl').read_text().splitlines()[-3])
         assert (failure['role'],failure['status'])==('rar','submission_failed')
         assert later_commands[2][-3:]==['180','181','00007']
         assert '--job-name=rar-g451-rar-z19' in later_commands[3]
@@ -280,6 +302,8 @@ def test():
         assert '--job-name=rar-g451-res-z19' in later_commands[4]
         assert '--dependency=afterok:195:202' in later_commands[4]
         assert later_commands[4][-4:]==['z19','202','201','a'*40]
+        assert '--dependency=afterok:195:202,afterany:204' in later_commands[5]
+        assert later_commands[5][-2:] == ['0', '204']
         assert all('--dependency=afterok:195' in cmd for cmd in later_commands[:2])
         # A verified z=19 pair can be continued after reviewing its stellar and gas outputs.
         late_commands = []
@@ -290,9 +314,9 @@ def test():
                                    target, root/'review_z19', submit_late)
         assert at_z19 == dict(l='300',q='301',pair='302',rar='303',resolution='304',forward='305')
         assert all('--same-z24' in cmd for cmd in late_commands[:2])
-        assert '--dependency=afterok:295:302:303' in late_commands[5]
-        assert late_commands[5][-8:] == [str(forward.TOOLS/'g451_forward.sbatch'),
-                                          'a'*40,'19','300','301','302','a'*40,'303']
+        assert '--dependency=afterok:295:302,afterany:303:304' in late_commands[5]
+        assert late_commands[5][-9:] == [str(forward.TOOLS/'g451_forward.sbatch'),
+                                          'a'*40,'19','300','301','302','a'*40,'303','304']
         z19_commands = late_commands.copy()
         late_commands.clear()
         target['mode'] = '--same-z19'
@@ -306,9 +330,9 @@ def test():
         assert late_commands[2][-8:] == ['z14','282','a'*40,'300','301','280','281','00009']
         assert '--dependency=afterok:295:302,afterany:303' in late_commands[4]
         assert late_commands[4][-5:] == ['z14','302','301','a'*40,'303']
-        assert '--dependency=afterok:295:302:303' in late_commands[5]
-        assert late_commands[5][-8:] == [str(forward.TOOLS/'g451_forward.sbatch'),
-                                          'a'*40,'14','300','301','302','a'*40,'303']
+        assert '--dependency=afterok:295:302,afterany:303:304' in late_commands[5]
+        assert late_commands[5][-9:] == [str(forward.TOOLS/'g451_forward.sbatch'),
+                                          'a'*40,'14','300','301','302','a'*40,'303','304']
         # The pair and diagnostic commands accept both checkpoint sequences.
         z9_commands = []
         def submit_z9(args):

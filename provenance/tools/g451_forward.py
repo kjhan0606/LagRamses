@@ -86,19 +86,55 @@ def rotation_candidates(report):
     return dict(common_radii_proper_kpc=sorted(common), candidate_intervals_proper_kpc=intervals)
 
 
-def review_rotation(revision, z, pair, analysis):
+def review_stellar_resolution(revision, stage, source, rar, resolution, report):
+    scheduler.verify(resolution, f'G451_RESOLUTION_VERIFIED {stage}', revision,
+                     'parents.sha256', 'inputs.sha256')
+    for name in ('snapshots.txt', 'report.json'):
+        require((resolution/name).read_bytes() == (source/name).read_bytes(),
+                'resolution used a different paired output')
+    require((resolution/'stellar_rar.json').read_bytes() == (rar/'pair.json').read_bytes(),
+            'resolution used a different stellar-frame measurement')
+    resolved = load(resolution/'resolution.json')
+    epoch = report['aexp']
+    require(resolved['stage'] == stage and resolved['verified_rar_report'] and
+            math.isclose(resolved['z'], 1/epoch-1, rel_tol=1.e-11), 'resolution epoch or RAR link')
+    for model in ('l', 'q'):
+        row = resolved['models'][model]
+        require(row['stellar_association'] == report['models'][model]['selected'] and
+                math.isclose(row['aexp'], epoch, rel_tol=1.e-11), 'resolution measured another stellar centre')
+    radius = resolved['models']['l']['overdensity_at_stellar_centre']
+    target = 1_000_000
+    low, high = radius['fine_cdm_count_bounds']
+    require(radius['centre_box'] == report['models']['l']['selected']['centre_box'] and
+            radius['finest_cdm_target'] == target and 0 <= low <= high,
+            'invalid finest CDM count at the selected centre')
+    return dict(count_bounds=[low, high], target=target,
+                meets_target=radius['status'] == 'radius_bracketed' and low >= target)
+
+
+def review_rotation(revision, z, pair, analysis, res_id):
     source = ANALYSIS/f'g451_pair_update_{pair}'
     rar = ANALYSIS/f'g451_rar_epoch_{analysis}'
+    resolution = ANALYSIS/f'g451_resolution_{res_id}'
     stage = f'z{z}'
+    result = dict(stage=stage, paired_analysis=pair, rar_analysis=analysis, resolution_analysis=res_id,
+                  common_radii_proper_kpc=[], candidate_intervals_proper_kpc=[],
+                  lcdm_resolution=None, decision='continue_hydro')
+    if not (rar/'COMPLETE').is_file():
+        return result
     scheduler.verify(rar, f'G451_RAR_EPOCH_VERIFIED {stage}', revision, 'parents.sha256', 'inputs.sha256')
     for name in ('snapshots.txt', 'report.json'):
         require((rar/name).read_bytes() == (source/name).read_bytes(), 'RAR used a different paired output')
     report = load(rar/'pair.json')
     require(report['stage'] == stage and math.isclose(report['aexp'], 1/(1+z), rel_tol=1.e-11),
             'RAR measurement has a different epoch')
-    result = rotation_candidates(report)
-    decision = 'compare_stellar_frame_curves' if result['candidate_intervals_proper_kpc'] else 'continue_hydro'
-    return dict(stage=stage, paired_analysis=pair, rar_analysis=analysis, decision=decision, **result)
+    result.update(rotation_candidates(report))
+    if result['candidate_intervals_proper_kpc'] and (resolution/'COMPLETE').is_file():
+        verdict = review_stellar_resolution(revision, stage, source, rar, resolution, report)
+        result['lcdm_resolution'] = verdict
+        if verdict['meets_target']:
+            result['decision'] = 'compare_stellar_frame_curves'
+    return result
 
 
 def plan_first(paths, jobs, table, builds, evidence):
@@ -205,10 +241,12 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
             args[1] += ',afterany:'+children['rar']
             args.append(children['rar'])
         if role == 'forward':
-            if 'rar' not in children:
-                continue
-            args[1] += ':'+children['rar']
-            args.append(children['rar'])
+            # A diagnostic failure leaves the paired evolution eligible.
+            review_jobs = [children.get(name, '0') for name in ('rar', 'resolution')]
+            submitted = [job for job in review_jobs if job != '0']
+            if submitted:
+                args[1] += ',afterany:'+':'.join(submitted)
+            args.extend(review_jobs)
         try:
             add(role,args)
         except (OSError, subprocess.CalledProcessError, ValueError) as error:
@@ -223,14 +261,16 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
 def main(revision,z,left,right,pair,pair_revision,*evidence):
     owner = os.environ['SLURM_JOB_ID']
     z = int(z)
-    require(z in TARGETS and all(re.fullmatch('[1-9][0-9]*',i) for i in (owner,left,right,pair,*evidence))
-            and len({owner,left,right,pair,*evidence})==4+len(evidence)
-            and len(evidence)==int(z==39 or z in ROTATION_REVIEW_EPOCHS)
+    reviewing = z in ROTATION_REVIEW_EPOCHS
+    job_ids = (owner, left, right, pair, *(i for i in evidence if not reviewing or i != '0'))
+    expected_evidence = 2 if reviewing else int(z == 39)
+    require(z in TARGETS and all(re.fullmatch('[1-9][0-9]*',i) for i in job_ids)
+            and len(set(job_ids)) == len(job_ids) and len(evidence) == expected_evidence
             and all(re.fullmatch('[a-f0-9]{40}',v) for v in (revision,pair_revision)),'invalid job binding')
     jobs = dict(l=left,q=right)
     paths = pair_paths(z,jobs,pair,pair_revision,evidence[0] if z==39 else None)
-    if z in ROTATION_REVIEW_EPOCHS:
-        review = review_rotation(revision,z,pair,evidence[0])
+    if reviewing:
+        review = review_rotation(revision,z,pair,*evidence)
         save('rotation_review.json',review)
         print(json.dumps(review),flush=True)
         if review['decision']=='compare_stellar_frame_curves':
