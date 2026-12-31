@@ -1,0 +1,50 @@
+{
+  "source_z": 39,
+  "target_z": 29,
+  "model": "q",
+  "revision": "b49c573631cb0b587767adef4fb3ddb9752ab550",
+  "scope": "QUMOND calculation only, paired plan awaits the Lambda CDM checkpoint",
+  "last_job": "1910324",
+  "ranks": 64,
+  "previous_rank_peak_gib": 2.893810272216797,
+  "requested_per_rank_gib": 6,
+  "memory_headroom_ok": true,
+  "full_window_estimate": {
+    "target_a": 0.03333333333333333,
+    "startup_and_tail_s": 314.9400000000012,
+    "windows": {
+      "4": {
+        "step_s": 141.125,
+        "advance": 0.04250047523980734,
+        "equivalent_steps": 179.53739552509154,
+        "steps": 180,
+        "hours": 7.104531944444445
+      },
+      "12": {
+        "step_s": 142.52000000000012,
+        "advance": 0.04250196237002737,
+        "equivalent_steps": 179.53111356840947,
+        "steps": 180,
+        "hours": 7.173894444444452
+      }
+    },
+    "longest_hours": 7.173894444444452,
+    "previous_max_ratio": 1.0,
+    "stress_hours": 7.173894444444452,
+    "below_limits": true
+  },
+  "last_interval": {
+    "job": 1910324,
+    "start_step": 621,
+    "end_step": 779,
+    "start_a": 0.020007157295233967,
+    "a": 0.02500000000000004,
+    "elapsed_s": 22855,
+    "first_s": 248.97,
+    "after_endpoint_s": 65.97000000000116,
+    "bytes": 10883748248,
+    "stars": 0,
+    "sinks": 0
+  },
+  "fits": true
+}

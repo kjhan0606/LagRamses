@@ -1,0 +1,1 @@
+Two single-threaded workers read the verified QUMOND gas and diagnose the rejected Lambda CDM HLLC run independently. Save compact tables only, with zero snapshots and backups.
