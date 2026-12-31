@@ -53,7 +53,11 @@ def prepare(model, reference, partner, *, fixed_aexp=None):
                 raise ValueError('Unexpected QUMOND match_aout assignment')
             change('aout', '1.1', output + '\n match_aout=.true.')
         else:
-            change('match_aout', '.false.', '.true.')
+            flags = re.findall(r'(?m)^\s*match_aout=(\S+)$', text)
+            allowed = ('.false.',) if fixed_aexp is None else ('.false.', '.true.')
+            if len(flags) != 1 or flags[0] not in allowed:
+                raise ValueError('Unexpected LCDM match_aout assignment')
+            change('match_aout', flags[0], '.true.')
             change('aout', '1.1', output)
     change('nstepmax', '1', str(step_limit))
     assignments = {line.strip() for line in text.splitlines()}
