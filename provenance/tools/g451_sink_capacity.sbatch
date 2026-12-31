@@ -38,6 +38,7 @@ cp "$release/ramses_final3d" .
 cmp ramses_final3d "$release/ramses_final3d"
 show g451_l13_q_cooling.sha256 >cooling_binary.sha256
 show g451_cooling_reuse_compare.py >g451_cooling_reuse_compare.py
+show g451_sink_capacity_verify.py >g451_sink_capacity_verify.py
 git -C "$repo" show "$rev:tests/check_qumond_cosmo_step.py" >check_qumond_cosmo_step.py
 git -C "$repo" show "$rev:tests/check_grafic_zoom_reader.py" >check_grafic_zoom_reader.py
 ln -s "$src/"{ic3,ic4,ic5,ssp} .
@@ -108,31 +109,7 @@ for arm in seed control expanded; do
     )
 done
 env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE \
-    /home/kjhan/miniconda3/bin/python -sB - <<'PY' >result.json
-import h5py
-import json
-from pathlib import Path
-
-from g451_cooling_reuse_compare import compare_native_snapshots
-
-arms = ("control", "expanded")
-files = [Path(arm) / "output_00002/data_00002.h5" for arm in arms]
-result = compare_native_snapshots(files)
-if result["step"] != 8 or result["stars"] <= 0 or result["sinks"] != 2:
-    raise ValueError("The common restart did not preserve the seeded stellar and sink state")
-prefix = "RAR_AGN_LOCATION_V1"
-ledgers = [[line.split() for line in (Path(arm) / "rank_0.log").read_text().splitlines() if prefix in line]
-           for arm in arms]
-if not ledgers[0] or ledgers[0] != ledgers[1]:
-    raise ValueError("The AGN deposition histories differ")
-with h5py.File("seed/output_00001/data_00001.h5") as checkpoint:
-    restored = int(checkpoint["sinks"].attrs["nsink"].item())
-    step = int(checkpoint["header"].attrs["nstep_coarse"].item())
-if step != 4 or restored != 2:
-    raise ValueError("The input checkpoint must contain both seeded black holes")
-print(json.dumps(dict(result, input_step=step, restored_sinks=restored, agn_deposits=len(ledgers[0]),
-                      tested_sink_capacities=[8, 2000]), indent=2))
-PY
+    /home/kjhan/miniconda3/bin/python -sB g451_sink_capacity_verify.py . >result.json
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 for dir in seed/output_00001 control/output_00002 expanded/output_00002; do
     test ! -L "$dir"

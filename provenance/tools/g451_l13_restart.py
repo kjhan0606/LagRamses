@@ -19,6 +19,8 @@ from g451_resources import read_accounting
 from g451_writer import check as check_writer
 
 
+L13_SINK_CAPACITY = 2000  # Standard RAMSES capacity for a hydrodynamic volume.
+SINK_BYTES_PER_SLOT = 8192  # Reserve for the sink arrays and scratch space at levels 8–20.
 L12_NEXT = {"l": "1802556", "q": "1802555"}
 L12_REFERENCES = {
     "z59": ("extend", {"l": ("1804770", 572), "q": ("1804769", 480)}),
@@ -46,7 +48,16 @@ def setting(deck, key):
     return values[0].strip()
 
 
-def restart_deck(text, model, previous, target_a, step_limit, *, number=1, parent_limit=1024):
+def sink_workspace(text, initial_level):
+    old = int(setting(text, "nsinkmax"))
+    if old <= 0:
+        raise ValueError("Invalid sink workspace in the parent namelist")
+    capacity = max(old, L13_SINK_CAPACITY) if initial_level == 13 else old
+    return capacity, (capacity - old) * SINK_BYTES_PER_SLOT / GIB
+
+
+def restart_deck(text, model, previous, target_a, step_limit, *, number=1, parent_limit=1024,
+                 sink_capacity=None):
     required = {
         "nrestart": str(number - 1), "nstepmax": str(parent_limit), "noutput": "1", "tout": "1.0d100",
         "foutput": "1000000000", "fbackup": "1000000000", "match_aout": ".true.",
@@ -75,6 +86,12 @@ def restart_deck(text, model, previous, target_a, step_limit, *, number=1, paren
         text = replace(text, "outformat", "'hdf5'", "'hdf5'\n informat=\"hdf5\"")
     elif setting(text, "informat") != '"hdf5"':
         raise ValueError("The parent did not use the native HDF5 restart format")
+    if sink_capacity is not None:
+        old_capacity = setting(text, "nsinkmax")
+        if sink_capacity < int(old_capacity):
+            raise ValueError("A restart cannot reduce the allocated sink capacity")
+        if sink_capacity > int(old_capacity):
+            text = replace(text, "nsinkmax", old_capacity, sink_capacity)
     for key, old, new in (("nrestart", number - 1, number), ("nstepmax", parent_limit, step_limit),
                           ("aout", epoch, format(target_a, ".17g"))):
         text = replace(text, key, old, new)
@@ -149,18 +166,21 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
         text = (prev / "effective.nml").read_text()
         transports[model] = [setting(text, key) for key in ("riemann", "slope_type")]
         record = check_snapshot(prev / "output_00001/data_00001.h5", previous, model, ranks, text)
+        sink_capacity, sink_extra_gib = sink_workspace(text, initial_level)
         allocation = cost(previous, first, next_epoch, mpi_accounting(table, job, ranks),
                           mpi_accounting(table, first_id, low_ranks),
-                          mpi_accounting(table, next_id, low_ranks), rank_gib)
+                          mpi_accounting(table, next_id, low_ranks), rank_gib - sink_extra_gib)
         target = next_epoch["aexp"]
-        texts[model] = restart_deck(text, model, previous, target, allocation["nstepmax"])
+        texts[model] = restart_deck(text, model, previous, target, allocation["nstepmax"],
+                                    sink_capacity=sink_capacity)
         if initial_level == 12:
             allocation["measured_l12"] = allocation.pop("measured_l13")
         model_plans[model] = dict(**allocation, parent_job=job, parent=str(prev), writer=record,
                                  expected_cdm=cdm, start_aexp=previous["aexp"],
                                  start_step=previous["step"], noutput=1, scheduled_aout=target,
                                  periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
-                                 hydro_transport=transports[model],
+                                 hydro_transport=transports[model], sink_capacity=sink_capacity,
+                                 sink_extra_gib_per_rank=sink_extra_gib,
                                  rank_gib=rank_gib, node_gib=(16 if initial_level == 13 else ranks) * rank_gib,
                                  input_number=1, output_number=2,
                                  parent_marker=f"G451_L{initial_level}_EPOCH_VERIFIED {model}")
@@ -321,14 +341,16 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
             bill = dict(table[job], JobIDRaw=job, ElapsedRaw=measured["elapsed_s"])
             timing = measured_series(parent, model, number, bill, saved, ranks,
                                      start["step"], start["aexp"])
+        sink_capacity, sink_extra_gib = sink_workspace(text, initial_level=13)
         measurements[model] = dict(start=start, saved=saved, recent=measured, background=background,
-                                   rank_gib=rank_gib, timing=timing)
+                                   rank_gib=rank_gib - sink_extra_gib, timing=timing)
         budget = forecast_restart(model, target=target, **measurements[model])
         if tail_target is not None:
             tail[model] = forecast_tail(model, measurements[model], tail_target, target,
                                         budget["estimated_dump_bytes"])
         decks[model] = restart_deck(text, model, saved, target, budget["nstepmax"],
-                                    number=number, parent_limit=parent_policy["nstepmax"])
+                                    number=number, parent_limit=parent_policy["nstepmax"],
+                                    sink_capacity=sink_capacity)
         selected_transport = transports[model]
         if goal == "z39":
             if selected_transport == ["'hllc'", "1"]:
@@ -343,7 +365,8 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
                                  expected_cdm=cdm, start_aexp=saved["aexp"],
                                  start_step=saved["step"], noutput=1, scheduled_aout=target,
                                  periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
-                                 hydro_transport=selected_transport,
+                                 hydro_transport=selected_transport, sink_capacity=sink_capacity,
+                                 sink_extra_gib_per_rank=sink_extra_gib,
                                  rank_gib=rank_gib, node_gib=16 * rank_gib,
                                  input_number=number, output_number=number + 1,
                                  parent_marker=f"G451_L13_{parent_stage.upper()}_VERIFIED {model}")

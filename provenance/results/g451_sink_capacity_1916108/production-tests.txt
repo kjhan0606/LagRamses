@@ -1,0 +1,50 @@
+test_both_models_use_one_identical_planned_epoch (test_g451_l13_restart.L13Restart.test_both_models_use_one_identical_planned_epoch) ... ok
+test_deck_updates_the_clocks_and_input_format_only (test_g451_l13_restart.L13Restart.test_deck_updates_the_clocks_and_input_format_only) ... ok
+test_forecast_can_land_on_the_present_epoch (test_g451_l13_restart.L13Restart.test_forecast_can_land_on_the_present_epoch) ... ok
+test_forecast_uses_measured_intervals_and_headroom (test_g451_l13_restart.L13Restart.test_forecast_uses_measured_intervals_and_headroom) ... ok
+test_sink_workspace_grows_without_changing_feedback (test_g451_l13_restart.L13Restart.test_sink_workspace_grows_without_changing_feedback) ... ok
+test_writer_checks_the_l13_refinement_mass (test_g451_l13_restart.L13Restart.test_writer_checks_the_l13_refinement_mass) ... ok
+test_z49_restarts_both_z71_writers_on_one_clock (test_g451_l13_restart.L13Restart.test_z49_restarts_both_z71_writers_on_one_clock) ... ok
+test_repeated_intermediate_restarts_reach_the_common_science_epoch (test_g451_l13_substeps.SharedContinuation.test_repeated_intermediate_restarts_reach_the_common_science_epoch) ... ok
+test_the_pair_reuses_the_matching_lcdm_slurm_job (test_g451_l13_continue.L13Continue.test_the_pair_reuses_the_matching_lcdm_slurm_job) ... ok
+test_the_slow_initial_remap_is_charged_once (test_g451_l13_continue.L13Continue.test_the_slow_initial_remap_is_charged_once) ... ok
+test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre (test_g451_l13_pair.ComparisonReadiness.test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre) ... ok
+test_level_13_mass_classes_and_identity_order (test_g451_l13_pair.InitialLedger.test_level_13_mass_classes_and_identity_order) ... ok
+test_resolution_uses_the_same_stellar_centre_as_rar (test_g451_l13_pair.InitialLedger.test_resolution_uses_the_same_stellar_centre_as_rar) ... ok
+test_balance_marker_must_precede_the_first_evolution_step (test_g451_ic_resolution_provenance.ExecutableProvenance.test_balance_marker_must_precede_the_first_evolution_step) ... ok
+test_binary_changes_require_the_audited_qumond_build (test_g451_ic_resolution_provenance.ExecutableProvenance.test_binary_changes_require_the_audited_qumond_build) ... ok
+test_identical_executables_pass_for_both_models (test_g451_ic_resolution_provenance.ExecutableProvenance.test_identical_executables_pass_for_both_models) ... ok
+test_z71_cooling_relink_must_match_the_verified_pair_of_binaries (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_cooling_relink_must_match_the_verified_pair_of_binaries) ... ok
+test_z71_requires_the_original_restart_clock (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_requires_the_original_restart_clock) ... ok
+test_z71_requires_the_second_native_output_in_the_manifest (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_requires_the_second_native_output_in_the_manifest) ... ok
+test_aperture_bounds (test_g451_resolution.Resolution.test_aperture_bounds) ... ok
+test_bind_to_same_stellar_association_as_rar (test_g451_resolution.Resolution.test_bind_to_same_stellar_association_as_rar) ... ok
+test_brute_force_radii (test_g451_resolution.Resolution.test_brute_force_radii) ... ok
+test_direct_overdensity_at_a_periodic_centre (test_g451_resolution.Resolution.test_direct_overdensity_at_a_periodic_centre) ... ok
+test_late_output_uses_the_epoch_in_its_stage (test_g451_resolution.Resolution.test_late_output_uses_the_epoch_in_its_stage) ... l {}
+q {}
+l {}
+q {}
+ok
+test_overdensity_between_samples_is_not_excluded (test_g451_resolution.Resolution.test_overdensity_between_samples_is_not_excluded) ... ok
+test_periodic_blocks_and_exact_cover (test_g451_resolution.Resolution.test_periodic_blocks_and_exact_cover) ... ok
+test_seam_halo_and_diffuse_box (test_g451_resolution.Resolution.test_seam_halo_and_diffuse_box) ... ok
+test_sink_and_stars (test_g451_resolution.Resolution.test_sink_and_stars) ... ok
+test_reject_an_unrelated_capacity_failure (test_g451_l13_capacity.L13Capacity.test_reject_an_unrelated_capacity_failure) ... ok
+test_use_worst_rank_and_block_rounding (test_g451_l13_capacity.L13Capacity.test_use_worst_rank_and_block_rounding) ... ok
+test_gas_tracer_controls_association_selection (test_g451_rar_epoch.EpochTest.test_gas_tracer_controls_association_selection) ... ok
+test_inner_grid_recovers_source_resolution_but_respects_native_cells (test_g451_rar_epoch.EpochTest.test_inner_grid_recovers_source_resolution_but_respects_native_cells) ... ok
+test_periodic_particle_aperture (test_g451_rar_epoch.EpochTest.test_periodic_particle_aperture) ... ok
+test_both_channels (test_g451_rar.PairTests.test_both_channels) ... ok
+test_epoch_and_force (test_g451_rar.PairTests.test_epoch_and_force) ... ok
+test_incomplete_fixed_source_leaves_native_rar_available (test_g451_rar.PairTests.test_incomplete_fixed_source_leaves_native_rar_available) ... ok
+test_midplane_momentum_terms (test_g451_rar.PairTests.test_midplane_momentum_terms) ... ok
+test_physical_sink_enters_fixed_qumond_source (test_g451_rar.PairTests.test_physical_sink_enters_fixed_qumond_source) ... ok
+test_radial_motion (test_g451_rar.PairTests.test_radial_motion) ... ok
+test_selection (test_g451_rar.PairTests.test_selection) ... ok
+test_switch_models (test_g451_rar.PairTests.test_switch_models) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 3.314s
+
+OK

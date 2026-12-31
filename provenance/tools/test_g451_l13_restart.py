@@ -15,7 +15,8 @@ from g451_budget import interval
 from g451_l13_continue import L13
 from g451_l13_history import EPOCHS
 from g451_l13_restart import (
-    L12, L12_NEXT, L12_Z49, cost, fixed_epoch, forecast_restart, plan, restart_deck, setting,
+    L12, L12_NEXT, L12_Z49, L13_SINK_CAPACITY, cost, fixed_epoch, forecast_restart, plan, restart_deck, setting,
+    sink_workspace,
 )
 
 
@@ -59,6 +60,9 @@ LCDM = f"""&RUN_PARAMS
  mass_cut_refine={MASS_CUT_L13:.17e}
  feedback_mode='channel_resolved', fate_policy='user_selected_model_v1',
 /
+&SINK_PARAMS
+ nsinkmax=8
+/
 """
 
 
@@ -87,6 +91,19 @@ class L13Restart(unittest.TestCase):
                                   ("foutput=1000000000", "foutput=10")):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 restart_deck(LCDM.replace(original, invalid), "l", previous, A1, 1000)
+
+    def test_sink_workspace_grows_without_changing_feedback(self):
+        capacity, extra = sink_workspace(LCDM, 13)
+        self.assertEqual(capacity, L13_SINK_CAPACITY)
+        self.assertEqual(extra, (2000 - 8) * 8192 / 1024**3)
+        previous = dict(aexp=A0, step=392)
+        original = restart_deck(LCDM, "l", previous, A1, 1000)
+        expanded = restart_deck(LCDM, "l", previous, A1, 1000, sink_capacity=capacity)
+        self.assertEqual(expanded.replace(f"nsinkmax={capacity}", "nsinkmax=8"), original)
+        self.assertEqual(sink_workspace(expanded, 13), (capacity, 0.))
+        self.assertEqual(sink_workspace(LCDM, 12), (8, 0.))
+        with self.assertRaisesRegex(ValueError, "cannot reduce"):
+            restart_deck(LCDM, "l", previous, A1, 1000, sink_capacity=4)
 
     def test_forecast_uses_measured_intervals_and_headroom(self):
         previous = dict(aexp=A0, step=350, checkpoint_bytes=80 * 1024**3)
@@ -173,6 +190,10 @@ class L13Restart(unittest.TestCase):
                 for model in jobs:
                     arm = result["models"][model]
                     self.assertEqual(arm["scheduled_aout"], A1)
+                    self.assertEqual(arm["sink_capacity"], L13_SINK_CAPACITY)
+                    self.assertGreater(arm["sink_extra_gib_per_rank"], 0.)
+                    self.assertEqual(setting((root / f"{model}.nml").read_text(), "nsinkmax"),
+                                     str(L13_SINK_CAPACITY))
                     self.assertEqual(arm["dumps"], 1)
                     self.assertEqual(arm["backups"], 0)
                     self.assertEqual(float(setting((root / f"{model}.nml").read_text(), "aout")), A1)
@@ -184,6 +205,7 @@ class L13Restart(unittest.TestCase):
                     self.assertEqual(row["periodic_steps"], 10**9)
                     self.assertEqual((row["dumps"], row["backups"]), (1, 0))
                     self.assertEqual((row["input_number"], row["output_number"]), (1, 2))
+                    self.assertEqual((row["sink_capacity"], row["sink_extra_gib_per_rank"]), (8, 0.))
                     self.assertEqual(row["parent_marker"], f"G451_L12_EPOCH_VERIFIED {model}")
                     self.assertIn("measured_l12", row)
                     self.assertEqual(float(setting((root / f"{model}.nml").read_text(), "aout")), A1)
@@ -246,6 +268,7 @@ class L13Restart(unittest.TestCase):
                     self.assertEqual(arm["parent_job"], job)
                     self.assertEqual(arm["ranks"], L13[model][0])
                     self.assertEqual(arm["scheduled_aout"], A49)
+                    self.assertEqual(arm["sink_capacity"], L13_SINK_CAPACITY)
                     self.assertEqual((arm["dumps"], arm["backups"]), (1, 0))
                     self.assertEqual((arm["input_number"], arm["output_number"]), (2, 3))
                     self.assertEqual(arm["parent_marker"], f"G451_L13_Z71_VERIFIED {model}")
@@ -278,6 +301,8 @@ class L13Restart(unittest.TestCase):
                 for model in "lq":
                     arm = evolved["models"][model]
                     self.assertEqual((arm["input_number"], arm["output_number"]), (3, 4))
+                    self.assertEqual(arm["sink_capacity"], L13_SINK_CAPACITY)
+                    self.assertEqual(arm["sink_extra_gib_per_rank"], 0.)
                     self.assertEqual(arm["parent_marker"], f"G451_L13_Z49_VERIFIED {model}")
                     self.assertEqual(arm["scheduled_aout"], .025)
                     deck = (root / f"{model}.nml").read_text()

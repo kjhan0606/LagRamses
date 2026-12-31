@@ -1,0 +1,5 @@
+Native QUMOND restart test with four ranks and the production cooling executable.
+Effective namelists are /gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_capacity_1916108/seed/effective.nml, /gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_capacity_1916108/control/effective.nml and /gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_capacity_1916108/expanded/effective.nml.
+The seed run stops at step 4 and the two restart arms stop at step 8. The arms use the same checkpoint and differ only in nsinkmax (8 or 2000).
+noutput=1 uses the unreachable aout=1.1 and tout=1e100. The three jobs write one dump each through foutput=4 or 8, approximately 52 MiB per dump, with zero backups.
+Admission requires 2 GiB of free space for the three snapshots and diagnostics. Available bytes 43903424135168.
