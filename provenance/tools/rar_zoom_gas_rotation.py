@@ -5,13 +5,31 @@ import numpy as np
 from ramses_snapshot_units import M_PER_KPC
 
 
-def read_gas(handle, levels, rows, take_cells):
-    """Read conservative Euler variables in the original simulation frame."""
+def ideal_gas_gamma(handle):
     if {"mhd_ct_layout", "cosmic_ray_values", "dust_energy_field_index"}.intersection(handle["header"].attrs):
         raise ValueError("Unsupported extra energy in ideal-gas snapshot")
     gamma = float(np.asarray(handle["header"].attrs["gamma"]).item())
     if not np.isfinite(gamma) or gamma <= 1:
         raise ValueError("Invalid ideal-gas gamma")
+    return gamma
+
+
+def euler_primitives(state, gamma):
+    if not np.isfinite(state).all() or np.any(state[:, 0] <= 0):
+        raise ValueError("Missing gas or invalid density")
+    rho = state[:, 0]
+    velocity = state[:, 1:4] / rho[:, None]
+    # Subtract the kinetic energy before transforming to the galaxy frame.
+    pressure = (gamma - 1.) * (state[:, 4] - .5 * np.sum(velocity * state[:, 1:4], axis=1))
+    if not np.isfinite(pressure).all() or np.any(pressure <= 0):
+        raise ValueError("Invalid thermal pressure in ideal-gas snapshot")
+    return rho, velocity, pressure
+
+
+
+def read_gas(handle, levels, rows, take_cells):
+    """Read conservative Euler variables in the original simulation frame."""
+    gamma = ideal_gas_gamma(handle)
     state = np.empty((len(rows), 5))
     for level in np.unique(levels):
         idx = levels == level
@@ -21,15 +39,7 @@ def read_gas(handle, levels, rows, take_cells):
             if dataset.shape != shape:
                 raise ValueError("Hydro and AMR cell arrays differ")
             state[idx, j] = take_cells(dataset, rows[idx])
-    if not np.isfinite(state).all() or np.any(state[:, 0] <= 0):
-        raise ValueError("Missing gas or invalid density")
-    rho = state[:, 0]
-    velocity = state[:, 1:4] / rho[:, None]
-    # Subtract the kinetic energy before transforming to the galaxy frame.
-    pressure = (gamma - 1.) * (state[:, 4] - .5 * np.sum(velocity * state[:, 1:4], axis=1))
-    if not np.isfinite(pressure).all() or np.any(pressure <= 0):
-        raise ValueError("Invalid thermal pressure in ideal-gas snapshot")
-    return rho, velocity, pressure, gamma
+    return (*euler_primitives(state, gamma), gamma)
 
 
 def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, normal, inward, *, heights=None):

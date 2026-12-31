@@ -60,14 +60,21 @@ done
 for f in g451_rar_epoch test_g451_rar_epoch g451_rar test_g451_rar rar_zoom_matched_rar \
          rar_zoom_force_convergence test_zoom_baryon_ring analyze_qumond_spherical_reference \
          rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups \
+         g451_sky_rotation test_g451_sky_rotation \
          ramses_snapshot_units ngc2403_radial_contrast lcdm_g205_spatial_refinement_z49;do
     show "tools/$f.py" >"$f.py"
 done
 py=/home/kjhan/miniconda3/bin/python
 export TMPDIR="$out"
 sha256sum job.sbatch revision.txt output_policy.txt *.py report.json snapshots.txt parents.sha256 >inputs.sha256
-"$py" -sB -m unittest -v test_zoom_baryon_ring test_g451_rar test_g451_rar_epoch >tests.txt 2>&1
+"$py" -sB -m unittest -v test_zoom_baryon_ring test_g451_rar test_g451_rar_epoch test_g451_sky_rotation >tests.txt 2>&1
 "$py" -sB g451_rar_epoch.py snapshots.txt report.json >pair.json
+if "$py" -sB g451_sky_rotation.py snapshots.txt pair.json >projected_rotation.work 2>projected_rotation.err; then
+    mv projected_rotation.work projected_rotation.json
+else
+    echo 'G451 projected rotation failed. See projected_rotation.err.' >&2
+    echo '{"status":"failed","diagnostic":"projected_rotation.err"}' >projected_rotation.json
+fi
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-sha256sum job.sbatch revision.txt output_policy.txt inputs.sha256 parents.sha256 snapshots.txt tests.txt pair.json >artifacts.sha256
+sha256sum job.sbatch revision.txt output_policy.txt inputs.sha256 parents.sha256 snapshots.txt tests.txt pair.json projected_rotation.json projected_rotation.err >artifacts.sha256
 echo "G451_RAR_EPOCH_VERIFIED $stage" >COMPLETE
