@@ -188,6 +188,66 @@ def check_rotation_review(root, z):
     return result
 
 
+def check_qumond_advance(root, parents, jobs, plan):
+    q = parents['q']
+    staged = plan['models']['q']
+    child = root/'g451_z29_q_193'
+    child.mkdir()
+    with chdir(child):
+        shutil.copyfile(forward.TOOLS/'zoom_hydro_runtime.sh', 'zoom_hydro_runtime.sh')
+        policy = restart.prepare('q', q, None, 5, 64, BASE/'builds', 'qfirst39')
+        assert restart.digest(Path('effective.nml')) == staged['effective_sha256']
+        assert policy['population'] == {'q': staged['policy']['population']['q']}
+        save(child/'policy.json', policy)
+        (child/'output_00005').symlink_to(q/'output_00005')
+        mock_output(child, 6, 'q', 959, 1/30, 64)
+        add_population(child, 'q', 6, 0, pre_stellar=True)
+        save(child/'overlap.json', dict(model='q', step=779, writer_ranks=64, reader_ranks=64,
+                                        saved_aexp=1/40))
+        (child/'COMPLETE').write_text('G451_Z29_VERIFIED q\n')
+        (child/'revision.txt').write_text('c'*40+'\n')
+        for name in ('artifacts.sha256', 'checkpoint.sha256'):
+            (q/name).write_text(restart.digest(q/'summary.json')+'  summary.json\n')
+        for name, sources in (('inputs.sha256', [q/'artifacts.sha256', q/'checkpoint.sha256']),
+                              ('logs.sha256', [Path('revision.txt')]),
+                              ('checkpoint.sha256', [Path('output_00006/data_00006.h5')]),
+                              ('artifacts.sha256', [Path('policy.json'), Path('inputs.sha256')])):
+            (child/name).write_text(''.join(f'{restart.digest(p)}  {p}\n' for p in sources))
+        own = restart.same_parent(child, 'q', 6, forward.load(child/'summary.json'), 'same29')
+        assert own['step'] == 959
+
+    with patch.object(forward, 'RUNS', root):
+        assert forward.reuse_qumond('193', q, staged, {'State': 'COMPLETED', 'ExitCode': '0:0'}) == '193'
+        assert forward.reuse_qumond('193', q, staged, {'State': 'CANCELLED by 100'}) is None
+        try:
+            forward.reuse_qumond('193', q, staged | {'effective_sha256': '0'*64},
+                                 {'State': 'COMPLETED', 'ExitCode': '0:0'})
+        except ValueError as exc:
+            assert 'different continuation input' in str(exc)
+        else:
+            raise AssertionError('Reused QUMOND with a different namelist')
+    submission = (f"sbatch --parsable /tmp/g451_resume.sbatch {'c'*40} "
+                  f"g451 --qumond-z39 {jobs['q']} q {staged['effective_sha256']} 194")
+    with patch.object(forward.subprocess, 'check_output', return_value=submission):
+        assert forward.reuse_qumond('193', q, staged, {'State': 'PENDING'}) == '193'
+        try:
+            forward.reuse_qumond('193', q, staged | {'effective_sha256': '0'*64}, {'State': 'RUNNING'})
+        except ValueError as exc:
+            assert 'different queued QUMOND input' in str(exc)
+        else:
+            raise AssertionError('Reused queued QUMOND with a different namelist')
+
+    commands = []
+    def submit(args):
+        commands.append(args)
+        return str(199+len(commands))
+    result = forward.dispatch('a'*40, '195', 39, jobs, '198', 'b'*40, plan,
+                              root/'qfirst_claim', submit, reused_q='193')
+    assert result['q'] == '193' and result['l'] == '200'
+    assert len(commands) == 5 and '--dependency=afterok:195:200:193' in commands[1]
+    assert not any('--job-name=rar-g451-z29-q' in command for command in commands)
+
+
 def test():
     with TemporaryDirectory(dir=ROOT) as key, chdir(key):
         root = Path(key)
@@ -323,6 +383,7 @@ def test():
         assert fixed_plan['models']['l']['resources']['requested_per_rank_gib'] == 10
         assert fixed_plan['models']['q']['resources']['requested_per_rank_gib'] == 6
         assert '--mem-per-cpu=10G' in forward.hydro_args('a'*40, '103', 39, fixed_jobs, 'l', fixed_plan)
+        check_qumond_advance(fixed_root, fixed_paths, fixed_jobs, fixed_plan)
 
         # Exercise the final branch and confirm an analysis submission failure leaves
         # the simulation graph usable. All submissions here are in-memory fixtures.

@@ -6,6 +6,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -183,6 +184,43 @@ def plan_next(paths,jobs,z,table,builds):
     return p
 
 
+def reuse_qumond(job, parent, staged, bill):
+    state = bill['State'].split()[0]
+    if state in ('PENDING', 'CONFIGURING', 'RUNNING', 'COMPLETING', 'SUSPENDED'):
+        line = subprocess.check_output(
+            ['sacct', '-nPX', '-j', job, '-o', 'SubmitLine%2048'], text=True)
+        argv = shlex.split(line)
+        expected = ['g451', '--qumond-z39', parent.name.rsplit('_', 1)[1],
+                    'q', staged['effective_sha256']]
+        require(len(argv) >= 9 and Path(argv[0]).name == 'sbatch' and
+                Path(argv[-8]).name == 'g451_resume.sbatch' and
+                re.fullmatch('[a-f0-9]{40}', argv[-7]) and argv[-6:-1] == expected and
+                re.fullmatch('[1-9][0-9]*', argv[-1]), 'different queued QUMOND input')
+        return job
+    if state in ('CANCELLED', 'NODE_FAIL', 'BOOT_FAIL', 'PREEMPTED', 'REVOKED'):
+        return None
+    require(state == 'COMPLETED' and bill['ExitCode'] == '0:0', 'QUMOND advance still needs a result')
+    run = RUNS/f'g451_z29_q_{job}'
+    pin = (run/'revision.txt').read_text().strip()
+    require(re.fullmatch('[a-f0-9]{40}', pin), 'invalid QUMOND advance revision')
+    scheduler.verify(run, 'G451_Z29_VERIFIED q', pin, 'inputs.sha256', 'logs.sha256', 'checkpoint.sha256')
+    actual = load(run/'policy.json')
+    require(actual['route'] == 'qfirst39' and
+            actual['population'] == {'q': staged['policy']['population']['q']},
+            'different QUMOND parent inventory')
+    require(restart.digest(run/'effective.nml') == staged['effective_sha256'],
+            'QUMOND advance used a different continuation input')
+    checkpoint = run/'output_00005/data_00005.h5'
+    require(checkpoint.resolve(strict=True) == parent/'output_00005/data_00005.h5',
+            'different QUMOND parent snapshot')
+    recorded = (run/'inputs.sha256').read_text().splitlines()
+    for name in ('artifacts.sha256', 'checkpoint.sha256'):
+        source = parent/name
+        require(f'{restart.digest(source)}  {source}' in recorded, 'different QUMOND parent manifest')
+    restart.verify_output(run, 'q')
+    return job
+
+
 def hydro_args(revision, owner, z, jobs, model, plan):
     other = 'q' if model=='l' else 'l'
     data = plan['models'][model]
@@ -207,11 +245,19 @@ def pair_args(revision,owner,z,jobs,children,pair,pair_revision,number):
     return args
 
 
-def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
+def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,*,reused_q=None):
     # Children require the successful end of this controller. An incomplete
     # graph cannot start either integration or reserve a later restart.
     claim.mkdir()
     children = {}
+    if reused_q is not None:
+        require(z == 39 and plan['mode'] == '--same-z39' and
+                re.fullmatch('[1-9][0-9]*', reused_q) and
+                reused_q not in (*jobs.values(), pair, owner), 'invalid reused QUMOND job')
+        children['q'] = reused_q
+        row = dict(role='q', id=reused_q, status='reused')
+        (claim/'children.jsonl').write_text(json.dumps(row)+'\n')
+        print(json.dumps(row), flush=True)
     def add(role, args):
         job = submit(scheduler.OPTS+args)
         require(re.fullmatch('[1-9][0-9]*',job) and
@@ -224,7 +270,8 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
             stream.write(json.dumps(row)+'\n')
         print(json.dumps(row),flush=True)
     for model in ('l','q'):
-        add(model,hydro_args(revision,owner,z,jobs,model,plan))
+        if model not in children:
+            add(model,hydro_args(revision,owner,z,jobs,model,plan))
     number = plan['models']['q']['policy']['input_number']
     add('pair',pair_args(revision,owner,z,jobs,children,pair,pair_revision,number))
     end = TARGETS[z]
@@ -271,6 +318,10 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
     z = int(z)
     reviewing = z in ROTATION_REVIEW_EPOCHS
     job_ids = (owner, left, right, pair, *(i for i in evidence if not reviewing or i != '0'))
+    advanced_q = None
+    if z == 39 and len(evidence) == 2:
+        mass, advanced_q = evidence
+        evidence = (mass,)
     expected_evidence = 2 if reviewing else int(z == 39)
     require(z in TARGETS and all(re.fullmatch('[1-9][0-9]*',i) for i in job_ids)
             and len(set(job_ids)) == len(job_ids) and len(evidence) == expected_evidence
@@ -283,7 +334,10 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
         print(json.dumps(review),flush=True)
         if review['decision']=='compare_stellar_frame_curves':
             return
-    table = scheduler.accounting([left,right])
+    accounting_jobs = [left, right]
+    if advanced_q is not None:
+        accounting_jobs.append(advanced_q)
+    table = scheduler.accounting(accounting_jobs)
     builds = BASE/'builds'
     plan = plan_first(paths,jobs,table,builds,Path.cwd()) if z==39 else plan_next(paths,jobs,z,table,builds)
     estimated = sum(row['policy']['estimated_dump_bytes'] for row in plan['models'].values())
@@ -295,12 +349,18 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
                 d['periodic_steps']==d['fbackup']==10**9 and
                 math.isclose(d['scheduled_aout'],1/(1+TARGETS[z]),rel_tol=1.e-12), 'output schedule')
     plan.update(source_z=z,expected_pair_bytes=estimated,free_bytes=free,parents=jobs,paired_analysis=pair)
+    reused_q = None
+    if advanced_q is not None:
+        require(plan['mode'] == '--same-z39', 'QUMOND advance requires the 32-rank LCDM route')
+        bill = table[advanced_q]
+        reused_q = reuse_qumond(advanced_q, paths['q'], plan['models']['q'], bill)
+        plan['qumond_advance'] = dict(job=advanced_q, state=bill['State'], reused=reused_q is not None)
     save('plan.json',plan)
     print(json.dumps(plan),flush=True)
     queue = subprocess.check_output(['squeue','-u',os.environ['USER'],'-h','-o','%i|%j|%o'],text=True)
     for row in queue.splitlines():
         jid,name,cmd = row.split('|',2)
-        if jid!=owner:
+        if jid not in (owner, reused_q):
             require(not name.startswith(f'rar-g451-z{TARGETS[z]}-') and
                     not re.search(r'g451_resume[.]sbatch .*\b(?:'+left+'|'+right+r')\b',cmd),
                     'another G451 continuation is scheduled')
@@ -319,7 +379,7 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
         stored = subprocess.check_output(['scontrol','write','batch_script',job,'-'])
         require(stored==script.read_bytes(),'Slurm stored different job content')
         return job
-    ids = dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit)
+    ids = dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit,reused_q=reused_q)
     shutil.copyfile(claim/'children.jsonl','children.jsonl')
     save('jobs.json',ids)
 
