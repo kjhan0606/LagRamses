@@ -87,7 +87,8 @@ PY
     [[ $child =~ ^[1-9][0-9]*$ ]]
     printf '%s\n' "$child" >"$claim/analysis_job"
     printf '%s\n' "$child" >analysis_job.txt
-    sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt +        scheduler_check.txt analysis_job.txt >artifacts.sha256
+    sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
+        scheduler_check.txt analysis_job.txt >artifacts.sha256
     echo G451_IC_RESOLUTION_SUBMITTED >COMPLETE
     exit 0
 fi
