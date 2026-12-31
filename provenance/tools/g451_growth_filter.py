@@ -12,6 +12,9 @@ import g451_translation as t
 
 class BaseGrid:
     """Use the verified leaf restriction before averaging over the footprint."""
+    def __init__(self, window):
+        self.cells = window.cells
+
     @staticmethod
     def means(data):
         return data
@@ -140,7 +143,7 @@ def run(seed):
     assert epoch == 'epoch'
     grids, mass = {}, {}
     for m, path in [('q', q), ('n', n)]:
-        data, meta = t.gas_grid(Path(path), m, BaseGrid(), old['q_epoch'] if m=='q' else None)
+        data, meta = t.gas_grid(Path(path), m, BaseGrid(window), old['q_epoch'] if m=='q' else None)
         assert meta['step']==160 and abs(meta['z']-84.47097823579236)<1.e-9
         mass[m] = window.means(data)
         grids[m] = data/meta['mean']-1
