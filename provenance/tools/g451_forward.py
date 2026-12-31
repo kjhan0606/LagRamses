@@ -1,0 +1,214 @@
+"""Continue the verified G451 pair at matched expansion factors."""
+from contextlib import chdir
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+import g451_rank_epoch as restart
+import g451_same as same
+import g451_z24 as scheduler
+from g451_budget import project, series
+from g451_next import L_BINARY, require
+from g451_ranked import projected_cost
+from g451_window import fits
+
+BASE = Path('/gpfs/kjhan/RAR_QUMOND')
+RUNS = BASE/'runs'
+ANALYSIS = BASE/'analysis'
+TOOLS = Path(__file__).resolve().parent
+TARGETS = {39: 29, 29: 24, 24: 19}
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def save(path, value):
+    Path(path).write_text(json.dumps(value, indent=2, allow_nan=False)+'\n')
+
+
+def pair_paths(z, jobs, pair, pair_revision, mass):
+    previous = ANALYSIS/f"g451_pair_update_{pair}"
+    scheduler.verify(previous, f'G451_PAIR_VERIFIED z{z}', pair_revision, 'sources.sha256')
+    report = load(previous/'report.json')
+    require(report['stage']==f'z{z}' and report['scope']=='pair', 'expected a matched pair')
+    paths = {m:RUNS/f'g451_z{z}_{m}_{job}' for m, job in jobs.items()}
+    output = [f'z{z}']
+    for m, path in paths.items():
+        revision = (path/'revision.txt').read_text().strip()
+        require(re.fullmatch('[a-f0-9]{40}',revision), 'invalid parent revision')
+        # Inputs include the checkpoint used by the preceding integration.
+        # The current snapshot is checked independently by checkpoint.sha256.
+        scheduler.verify(path, f'G451_Z{z}_VERIFIED {m}', revision,
+                         'inputs.sha256', 'logs.sha256', 'checkpoint.sha256')
+        state = load(path/'summary.json')
+        measured = report['models'][m]
+        for key in ('step','active_stars','sinks'):
+            require(state[key]==measured[key], 'mismatched population or step')
+        require(measured['births']==state['cumulative_births'] and
+                math.isclose(state['aexp'],1/(z+1),rel_tol=1.e-11) and
+                math.isclose(state['aexp'],measured['aexp'],rel_tol=1.e-11), 'wrong paired epoch')
+        if z==39:
+            root = ANALYSIS/f'zoom_mass_history_{mass}'
+            if m=='l':
+                scheduler.verify(root, 'g451_z39 MASS_HISTORY_VERIFIED', pair_revision,'parents.sha256')
+            require(state == load(root/'z39'/m/'summary.json'), 'independent mass census differs')
+            if m=='q':
+                data = restart.verify_recovered_q39(path)
+            else:
+                require(restart.digest(path/'ramses_final3d')==L_BINARY,'wrong LCDM writer')
+                data = path/'output_00005/data_00005.h5'
+        else:
+            data = restart.verify_output(path,m)
+        output.append(str(data))
+    require(output==(previous/'snapshots.txt').read_text().split(), 'unexpected data files')
+    return paths
+
+
+def plan_first(paths, jobs, table, builds, evidence):
+    """Use the new QUMOND rate directly and the verified LCDM rank speedup."""
+    models = {}
+    for m, other in (('l','q'),('q','l')):
+        parent, peer = paths[m], paths[other]
+        state = load(parent/'summary.json')
+        peak = scheduler.memory(table,m,jobs[m],state,load(evidence/f'{m}_baseline.json'),ranked=m=='q')
+        measured = series(parent,m,5,table[jobs[m]],fixed_parent=m=='q')
+        factor = load(evidence/'old_resources.json')[m]['forecasts']['z39_to_z29']['previous_max_ratio']
+        rate = project([measured],m,1/30,factor)
+        if m=='l':
+            trials = [load(evidence/f'history{n}.json') for n in (8,32)]
+            bound = projected_cost(m,[rate],trials)
+            expected, stress = bound['projected_hours'], bound['stress_hours']
+            count = bound['maximum_steps']
+        else:
+            require(fits(rate,1/30),'QUMOND needs a shorter interval at the measured rate')
+            expected, stress = rate['longest_hours'], rate['stress_hours']
+            count = max(row['steps'] for row in rate['windows'].values())
+        Path(m).mkdir()
+        with chdir(m):
+            shutil.copyfile(TOOLS/'zoom_hydro_runtime.sh','zoom_hydro_runtime.sh')
+            deck = restart.prepare(m,parent,load(peer/'summary.json'),5,restart.LAYOUT[m][3],builds,'early64')
+            sha = restart.digest(Path('effective.nml'))
+        models[m] = dict(policy=deck, effective_sha256=sha, resources=dict(
+            memory=peak, measured=measured[0], expected_hours=expected, stress_hours=stress,
+            maximum_steps=count))
+    return dict(target_z=29,mode='--recovered-z39',models=models,fit=True)
+
+
+def plan_next(paths,jobs,z,table,builds):
+    p = same.stage(paths,jobs,z,table,builds,TOOLS/'zoom_hydro_runtime.sh')
+    require(p['fits'],'measured resources require a shorter G451 continuation')
+    for row in p['models'].values():
+        cost = row['resources']['full_window_estimate']
+        row['resources'].update(expected_hours=cost['longest_hours'],stress_hours=cost['stress_hours'])
+    return p
+
+
+def hydro_args(revision, owner, z, jobs, model, plan):
+    other = 'q' if model=='l' else 'l'
+    data = plan['models'][model]
+    n, mem = restart.LAYOUT[model][3], scheduler.GIB[model]
+    hours = min(46, math.ceil(max(1.5*data['resources']['expected_hours'],
+                                   data['resources']['stress_hours'])))
+    require(0<hours and data['policy']['reader_ranks']==n,'invalid hydro allocation')
+    return ['--job-name=rar-g451-z'+str(TARGETS[z])+'-'+model,
+            '--dependency=afterok:'+owner, '--ntasks='+str(n), '--mem-per-cpu='+str(mem)+'G',
+            f'--time={hours:02d}:00:00', str(TOOLS/'g451_resume.sbatch'),revision,
+            'g451',plan['mode'],jobs[model],model,jobs[other],data['effective_sha256']]
+
+
+def pair_args(revision,owner,z,jobs,children,pair,pair_revision,number):
+    end = 'z'+str(TARGETS[z])
+    args = ['--job-name=rar-g451-'+end+'-kin','--time=00:30:00','--mem=8G',
+            '--dependency=afterok:'+':'.join((owner,children['l'],children['q'])),
+            str(TOOLS/'g451_pair_update.sbatch'),revision,end,pair,pair_revision,children['l'],children['q']]
+    if z!=39:
+        args.extend([jobs['l'],jobs['q'],f'{number:05d}'])
+    return args
+
+
+def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
+    # Children require the successful end of this controller. An incomplete
+    # graph cannot start either integration or reserve a later restart.
+    claim.mkdir()
+    children = {}
+    def add(role, args):
+        job = submit(scheduler.OPTS+args)
+        require(re.fullmatch('[1-9][0-9]*',job) and
+                job not in (*children.values(),*jobs.values(),pair,owner),'invalid new Slurm job')
+        children[role] = job
+        row = dict(role=role,id=job,argv=scheduler.OPTS+args)
+        if role in jobs:
+            row['namelist'] = str(RUNS/f'g451_z{TARGETS[z]}_{role}_{job}'/'effective.nml')
+        with (claim/'children.jsonl').open('a') as stream:
+            stream.write(json.dumps(row)+'\n')
+        print(json.dumps(row),flush=True)
+    for model in ('l','q'):
+        add(model,hydro_args(revision,owner,z,jobs,model,plan))
+    number = plan['models']['q']['policy']['input_number']
+    add('pair',pair_args(revision,owner,z,jobs,children,pair,pair_revision,number))
+    end = TARGETS[z]
+    if end in TARGETS:
+        add('forward',['--job-name=rar-g451-forward-z'+str(end),
+            '--dependency=afterok:'+owner+':'+children['pair'],
+            str(TOOLS/'g451_forward.sbatch'),revision,str(end),
+            children['l'],children['q'],children['pair'],revision])
+    return children
+
+
+def main(revision,z,left,right,pair,pair_revision,*mass):
+    owner = os.environ['SLURM_JOB_ID']
+    z = int(z)
+    require(z in TARGETS and all(re.fullmatch('[1-9][0-9]*',i) for i in (owner,left,right,pair,*mass))
+            and len({owner,left,right,pair,*mass})==4+len(mass) and len(mass)==int(z==39)
+            and all(re.fullmatch('[a-f0-9]{40}',v) for v in (revision,pair_revision)),'invalid job binding')
+    jobs = dict(l=left,q=right)
+    paths = pair_paths(z,jobs,pair,pair_revision,mass[0] if mass else None)
+    table = scheduler.accounting([left,right])
+    builds = BASE/'builds'
+    plan = plan_first(paths,jobs,table,builds,Path.cwd()) if z==39 else plan_next(paths,jobs,z,table,builds)
+    estimated = sum(row['policy']['estimated_dump_bytes'] for row in plan['models'].values())
+    free = shutil.disk_usage(RUNS).free
+    require(free > 2*estimated+8*1024**3,'insufficient parameter and checkpoint space')
+    for row in plan['models'].values():
+        d = row['policy']
+        require(d['expected_new_dumps']==d['noutput']==1 and d['expected_backups']==0 and
+                d['periodic_steps']==d['fbackup']==10**9 and
+                math.isclose(d['scheduled_aout'],1/(1+TARGETS[z]),rel_tol=1.e-12), 'output schedule')
+    plan.update(source_z=z,expected_pair_bytes=estimated,free_bytes=free,parents=jobs,paired_analysis=pair)
+    save('plan.json',plan)
+    print(json.dumps(plan),flush=True)
+    queue = subprocess.check_output(['squeue','-u',os.environ['USER'],'-h','-o','%i|%j|%o'],text=True)
+    for row in queue.splitlines():
+        jid,name,cmd = row.split('|',2)
+        if jid!=owner:
+            require(not name.startswith(f'rar-g451-z{TARGETS[z]}-') and
+                    not re.search(r'g451_resume[.]sbatch .*\b(?:'+left+'|'+right+r')\b',cmd),
+                    'another G451 continuation is scheduled')
+    claim = ANALYSIS/f'g451_forward_z{z}_{left}_{right}'
+    env = {key:value for key,value in os.environ.items()
+           if not key.startswith(('SLURM_','SLURMD_','SBATCH_'))}
+    scripts = {name:TOOLS/(f'g451_{name}.sbatch') for name in ('resume','pair_update','forward')}
+    def submit(argv):
+        script, = [p for p in scripts.values() if str(p) in argv]
+        # The next controller stages new copies in its own directory.
+        if script.name=='g451_forward.sbatch':
+            assert script.read_bytes()==Path('job.sbatch').read_bytes()
+        job = subprocess.check_output(argv,text=True,env=env).strip()
+        require(re.fullmatch('[1-9][0-9]*',job),'unrecognized submitted job')
+        stored = subprocess.check_output(['scontrol','write','batch_script',job,'-'])
+        require(stored==script.read_bytes(),'Slurm stored different job content')
+        return job
+    ids = dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit)
+    shutil.copyfile(claim/'children.jsonl','children.jsonl')
+    save('jobs.json',ids)
+
+
+if __name__=='__main__':
+    assert __debug__
+    main(*sys.argv[1:])

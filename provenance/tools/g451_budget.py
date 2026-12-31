@@ -25,7 +25,12 @@ def series(path, model, number, bill, *, ranked=False, fixed_parent=False):
     state = json.loads((path / "summary.json").read_text())
     policy = json.loads((path / "policy.json").read_text())
     ranks = 8 if model == "l" else 16
-    if fixed_parent:
+    if fixed_parent and policy['route']=='recover64':
+        from g451_rank_epoch import verify_recovered_q39
+        assert not ranked and model=='q' and number==5
+        verify_recovered_q39(path)
+        ranks = 64
+    elif fixed_parent:
         from g451_rank_epoch import interval as route_interval, LAYOUT
         assert not ranked and number == policy['output_number']
         _, target, writer = route_interval(model, number-1, policy['route'])

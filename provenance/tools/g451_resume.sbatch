@@ -40,7 +40,7 @@ if [[ ${1:-} == --same-z29 || ${1:-} == --same-z24 ]]; then
         fi
     fi
     shift 2
-elif [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29 ]]; then
+elif [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29 || ${1:-} == --recovered-z39 ]]; then
     # Bind the restart to the exact deck staged from the matching parent pair.
     [[ $target == g451 && $# == 5 && $2 =~ ^[0-9]+$ && $4 =~ ^[0-9]+$ && $2 != "$4" ]]
     [[ $5 =~ ^[a-f0-9]{64}$ ]]
@@ -49,6 +49,11 @@ elif [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29
     if [[ $1 == --ranked-z39 ]];then
         [[ ( $3 == q && $2 == 1907888 && $4 == 1804895 ) || ( $3 == l && $2 == 1804895 && $4 == 1907888 ) ]]
         route=early; phase=z29; previous=z39; marker=Z39; end_marker=Z29
+        fixed_epoch=0.033333333333333333; readout=00005; writeout=00006
+    elif [[ $1 == --recovered-z39 ]];then
+        [[ ( $3 == q && $4 == 1804895 && $2 != 1907888 ) ||
+           ( $3 == l && $2 == 1804895 && $4 != 1907888 ) ]]
+        route=early64; phase=z29; previous=z39; marker=Z39; end_marker=Z29
         fixed_epoch=0.033333333333333333; readout=00005; writeout=00006
     else
         route=standard
@@ -128,7 +133,7 @@ if [[ -n $route ]]; then
         ranks=32; mem=8192; other=q
     fi
     preserve=0
-    if [[ $route == follow || $same == true ]];then preserve=1;fi
+    if [[ $route == follow || $same == true || ( $route == early64 && $model == q ) ]];then preserve=1;fi
     layout=(--reader-ranks "$ranks")
 fi
 test "$SLURM_NTASKS" = "$ranks"

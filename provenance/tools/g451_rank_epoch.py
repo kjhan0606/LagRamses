@@ -54,9 +54,9 @@ def check_state(state, model, z=29, *, same_size=False):
 def interval(model, number, route):
     """Bind the epoch and writer to the selected route before inspecting the file."""
     old, high = LAYOUT[model][2:4]
-    if route == 'early':
+    if route in ('early', 'early64'):
         assert number == 5
-        return 39, 29, old
+        return 39, 29, high if route=='early64' and model=='q' else old
     if route == 'follow':
         assert number == 6
         return 29, 24, high
@@ -81,7 +81,7 @@ def same_parent(parent, model, number, state, route):
     prev, _, writer = interval(model, number, route)
     check_state(state, model, prev, same_size=True)
     last = json.loads((parent/'policy.json').read_text())
-    allowed = ('early',) if prev == 29 else ('standard', 'follow', 'same29')
+    allowed = ('early', 'early64') if prev == 29 else ('standard', 'follow', 'same29')
     assert last['route'] in allowed and last['reader_ranks'] == writer
     assert last['output_number'] == number
     path = verify_output(parent, model)
@@ -112,7 +112,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     last = json.loads((parent/'policy.json').read_text())
     start, end = last['start_step'], state['step']
     assert start < end <= start+512 and last['scheduled_aout'] == a
-    if route == 'early':
+    if route in ('early', 'early64'):
         assert (start == 621 if model == 'q' else start > 621)
         np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
     elif route == 'same24':
@@ -124,8 +124,10 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     assert last['expected_backups'] == 0 and last['periodic_steps'] == 10**9
     src = parent/f'output_{number:05d}'/f'data_{number:05d}.h5'
     assert (src.parent/'COMPLETE').read_text().strip() == f'{number:05d}'
+    if route == 'early64' and model == 'q':
+        assert verify_recovered_q39(parent) == src
     if route == 'follow':
-        assert last['route'] == 'early' and verify_output(parent, model) == src
+        assert last['route'] in ('early', 'early64') and verify_output(parent, model) == src
     assert not src.is_symlink() and src.stat().st_size == state['checkpoint_bytes']
     with h5py.File(src, 'r') as f:
         source_record = check_writer(f, model, writer)
