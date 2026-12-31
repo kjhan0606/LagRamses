@@ -1,0 +1,8 @@
+observed|pinned_source|JobId|JobState|Reason|Priority|StartTime|NumCPUs|TimeLimit|Dependency|MinMemoryCPU|MinMemoryNode
+2027-01-01T01:20:13+09:00|b49c573631cb0b587767adef4fb3ddb9752ab550|1913267|PENDING|Priority|8420|2027-01-02T08:02:05|32|10:00:00|(null)|10G|
+2027-01-01T01:20:13+09:00|b49c573631cb0b587767adef4fb3ddb9752ab550|1913271|PENDING|Dependency|1|Unknown|1|00:05:00|afterok:1913267(unfulfilled)||1G
+2027-01-01T01:20:13+09:00|b49c573631cb0b587767adef4fb3ddb9752ab550|1913272|PENDING|Dependency|1|Unknown|1|00:30:00|afterok:1913267(unfulfilled)||8G
+2027-01-01T01:20:13+09:00|b49c573631cb0b587767adef4fb3ddb9752ab550|1913273|PENDING|Dependency|1|Unknown|1|00:05:00|afterok:1913272(unfulfilled)||1G
+2027-01-01T01:20:13+09:00|b49c573631cb0b587767adef4fb3ddb9752ab550|1913274|PENDING|Dependency|1|Unknown|1|00:30:00|afterok:1913271(unfulfilled),afterok:1913272(unfulfilled)||5G
+2027-01-01T01:20:13+09:00||1912925|PENDING|JobHeldUser|0|Unknown|8|1-00:00:00|(null)|32G|
+2027-01-01T01:20:13+09:00||1913101|PENDING|Dependency|1|Unknown|1|00:30:00|afterok:1913100(unfulfilled),afterok:1912933(unfulfilled)||5G

@@ -23,3 +23,20 @@ earlier interval by the measured rate gives roughly five
 hours of integration before startup and output checks. The
 production limit is ten hours. The [fixture test](forward_test.txt)
 also exercises the next run to redshift 29 on the saved domains.
+
+## Deployed through redshift 39
+
+Grammar job 1913267 uses revision
+`b49c573631cb0b587767adef4fb3ddb9752ab550` for the 32-rank
+ΛCDM integration. The [record](deployment.psv) verifies the stored
+scripts and dependencies. Jobs 1913271 and 1913272 measure the
+enclosed mass and gas kinematics after the ΛCDM output passes
+validation. Job 1913273 checks the radial extent of gas rotation.
+Job 1913274 waits for the mass and kinematic measurements before
+planning the next common output. The paired analyses use the
+verified QUMOND checkpoint from job 1910324.
+
+On 1 January the scheduler estimated 08:02 KST on 2 January for
+the start of 1913267. The eight-rank ΛCDM job 1912925 and its
+dependent analyses provide a held fallback. Both runs draw from
+the same verified ΛCDM checkpoint near redshift 49.
