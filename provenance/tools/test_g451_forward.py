@@ -79,6 +79,25 @@ def test():
         with chdir(actual):
             stage_q64()
             assert Path('effective.nml').read_bytes()==(ROOT/'q_control.nml').read_bytes()
+        retry = root/'llf'
+        retry.mkdir()
+        transport = 'llf_sonic_minmod'
+        with chdir(retry):
+            stage_q64(transport)
+            deck = Path('effective.nml').read_text()
+            control = (ROOT/'q_control.nml').read_text()
+            changes = [(before, after)
+                       for before, after in zip(control.splitlines(), deck.splitlines(), strict=True)
+                       if before != after]
+            assert changes == [(' slope_type=1', ' slope_type=9'),
+                               (" riemann='hllc'", " riemann='llf'")]
+            unsafe = restart.replace(deck,'pressure_fix','.false.','.true.')
+            try:
+                restart.verify_template(unsafe,'q',transport)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError('An unapproved pressure fix passed the template check')
 
         table = read_accounting(ROOT/'rss_test.psv')
         jobs = dict(l='1804895',q='91')
@@ -94,8 +113,15 @@ def test():
             raise AssertionError('A 16-rank header passed a 64-rank recovery check')
         with h5py.File(data,'r+') as f:
             f['header'].attrs.modify('ncpu',64)
+        for name in ('policy.json','overlap.json'):
+            path = paths['q']/name
+            save(path, forward.load(path) | dict(hydro_transport=transport))
+        shutil.copyfile(retry/'effective.nml', paths['q']/'effective.nml')
+        assert restart.verify_recovered_q39(paths['q']) == data
 
         plan = forward.plan_first(paths,jobs,table,BASE/'builds',ROOT)
+        assert plan['models']['q']['policy']['hydro_transport'] == transport
+        assert " riemann='llf'" in (root/'q'/'effective.nml').read_text().splitlines()
         expected = {'l':(8,32,False),'q':(64,64,True)}
         for m, (w,r,preserve) in expected.items():
             p = plan['models'][m]['policy']
@@ -155,7 +181,7 @@ def test():
         assert all('--dependency=afterok:195' in cmd for cmd in later_commands[:2])
         print('PASS real output-4 deck, 64-rank writer check, RAR binding and independent hydro')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
-                                  staged_after_z39=True,z29_output_headers=True,
+                                  staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
                                   later_commands=later_commands,hydro_launched=False))
 

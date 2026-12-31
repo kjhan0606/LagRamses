@@ -14,7 +14,9 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-[[ $# == 1 && $rev =~ ^[0-9a-f]{40}$ && $SLURM_NTASKS == 64 && $SLURM_MEM_PER_CPU == 6144 ]]
+transport=${2:-hllc_minmod}
+[[ $# -le 2 && $rev =~ ^[0-9a-f]{40}$ && $SLURM_NTASKS == 64 && $SLURM_MEM_PER_CPU == 6144 ]]
+[[ $transport == hllc_minmod || $transport == llf_sonic_minmod ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_z39_q64.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -50,7 +52,7 @@ for dir in ic{8..12} ssp;do ln -s "$prior/$dir" .;done
 mkdir output_00004
 for f in COMPLETE info_00004.txt data_00004.h5;do ln -s "$prior/output_00004/$f" output_00004/;done
 cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
-for f in g451_z39_q64.py g451_writer.py zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py \
+for f in g451_z39_q64.py g451_rank_epoch.py g451_writer.py zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py \
     zoom_rank_replay.py zoom_hydro_runtime.sh;do show "$f" >"$f";done
 cmp zoom_hydro_runtime.sh "$prior/zoom_hydro_runtime.sh"
 cmp zoom_hydro_runtime.sh "$failed/zoom_hydro_runtime.sh"
@@ -58,8 +60,14 @@ module purge
 unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 py(){ env -u LD_LIBRARY_PATH /home/kjhan/miniconda3/bin/python -sB g451_z39_q64.py "$@"; }
-py prepare
-cmp effective.nml "$failed/effective.nml"
+py prepare "$transport"
+if [[ $transport == hllc_minmod ]]; then
+    cmp effective.nml "$failed/effective.nml"
+else
+    failed_q64=$base/runs/g451_z39_q_1910061
+    grep -Fq 'nonpositive raw evolving gas internal energy' "$failed_q64/rank_14.log"
+    diff -U0 "$failed/effective.nml" effective.nml >hydro_transport.diff || test "$?" = 1
+fi
 sha256sum job.sbatch revision.txt parents.sha256 policy.json *.py *.sh history64.json \
     effective.nml ramses_final3d ssp/* >inputs.sha256
 model=q

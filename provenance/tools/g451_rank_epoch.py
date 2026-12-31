@@ -35,6 +35,22 @@ def replace(text, key, old, new):
     return text
 
 
+def edit_hydro_transport(text, transport, *, restore=False):
+    if transport == 'hllc_minmod':
+        return text
+    assert transport == 'llf_sonic_minmod'
+    for key, baseline, alternate in (('riemann', "'hllc'", "'llf'"), ('slope_type', 1, 9)):
+        old, new = (alternate, baseline) if restore else (baseline, alternate)
+        text = replace(text, key, old, new)
+    return text
+
+
+def verify_template(text, model, transport='hllc_minmod'):
+    assert model == 'q' or transport == 'hllc_minmod'
+    baseline = edit_hydro_transport(text, transport, restore=True)
+    assert hashlib.sha256(baseline.encode()).hexdigest() == TEMPLATE[model]
+
+
 def check_state(state, model, z=29, *, same_size=False):
     assert state['model'] == model and state['step'] > 621 and state['checkpoint_bytes'] > 0
     np.testing.assert_allclose(state['aexp'], 1/(1+z), rtol=1.e-11, atol=0)
@@ -147,7 +163,8 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     template = replace(template, 'aout', format(a, '.17g'), format(1/40, '.17g'))
     if model == 'l' and writer == ranks:
         template = restore_limits(template)
-    assert hashlib.sha256(template.encode()).hexdigest() == TEMPLATE[model]
+    transport = last.get('hydro_transport', 'hllc_minmod')
+    verify_template(template, model, transport)
     text = replace(old, 'nrestart', number-1, number)
     text = replace(text, 'nstepmax', start+512, end+512)
     text = replace(text, 'aout', format(a, '.17g'), format(target_a, '.17g'))
@@ -176,18 +193,21 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
                 route=route, source_record=source_record, preserve_hilbert=writer == ranks,
                 redshift=target_z, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=end+512,
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
-                estimated_pair_bytes=combined, free_bytes=free, **({'population': population} if same else {}))
+                estimated_pair_bytes=combined, free_bytes=free, hydro_transport=transport,
+                **({'population': population} if same else {}))
 
 
 def verify_recovered_q39(run):
-    """Check the native 64-rank writer and the unchanged z=39 production deck."""
+    """Check the native 64-rank writer and the approved z=39 deck."""
     assert re.fullmatch(r'g451_z39_q_[1-9][0-9]*', run.name)
     policy = json.loads((run/'policy.json').read_text())
     state = json.loads((run/'summary.json').read_text())
     overlap = json.loads((run/'overlap.json').read_text())
     assert policy['route']=='recover64' and policy['model']==state['model']==overlap['model']=='q'
     assert policy['namelist']==str((run/'effective.nml').resolve())
-    assert digest(run/'effective.nml')==TEMPLATE['q']
+    transport = policy.get('hydro_transport', 'hllc_minmod')
+    assert overlap.get('hydro_transport', 'hllc_minmod') == transport
+    verify_template((run/'effective.nml').read_text(), 'q', transport)
     assert digest(run/'zoom_hydro_runtime.sh')==RUNTIME
     assert digest(run/'ramses_final3d')==LAYOUT['q'][1]
     assert policy['input_number']==4 and policy['output_number']==5
@@ -259,7 +279,7 @@ def verify_output(run, model):
     old = replace(old, 'aout', format(1/(1+target_z), '.17g'), format(1/40, '.17g'))
     if model == 'l':
         old = restore_limits(old)
-    assert hashlib.sha256(old.encode()).hexdigest() == TEMPLATE[model]
+    verify_template(old, model, policy.get('hydro_transport', 'hllc_minmod'))
     output = run/f'output_{number+1:05d}'
     assert (output/'COMPLETE').read_text().strip() == f'{number+1:05d}'
     data = output/f'data_{number+1:05d}.h5'
