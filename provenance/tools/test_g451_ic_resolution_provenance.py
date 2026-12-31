@@ -1,10 +1,15 @@
 """Keep the G451 resolution comparison bound to verified executable provenance."""
 import hashlib
+import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from g451_ic_resolution import initial_balance_marker, verify_executables
+from g451_ic_resolution import (
+    digest, initial_balance_marker, restart_parent, verify_executables, verify_restart_executables, verify_snapshot,
+)
+from g451_l13_history import EPOCHS
 
 
 class ExecutableProvenance(unittest.TestCase):
@@ -36,6 +41,97 @@ class ExecutableProvenance(unittest.TestCase):
             (high / "ramses_final3d").write_bytes(b"not the recorded binary")
             with self.assertRaisesRegex(ValueError, "unrecorded executable"):
                 verify_executables("q", low, high)
+
+    def manifest(self, destination, paths, *, relative=None):
+        destination.write_text("".join(f"{digest(p)}  {p.relative_to(relative) if relative else p}\n" for p in paths))
+
+    def test_z71_requires_the_second_native_output_in_the_manifest(self):
+        with TemporaryDirectory() as folder:
+            run = Path(folder)
+            marker = "G451_L13_Z71_VERIFIED l"
+            (run / "COMPLETE").write_text(marker + "\n")
+            self.manifest(run / "artifacts.sha256", [run / "COMPLETE"], relative=run)
+            for number in (1, 2):
+                path = run / f"output_{number:05d}/data_{number:05d}.h5"
+                path.parent.mkdir()
+                path.write_text(str(number))
+            first = run / "output_00001/data_00001.h5"
+            second = run / "output_00002/data_00002.h5"
+            manifest = run / "checkpoint.sha256"
+            self.manifest(manifest, [first], relative=run)
+            with self.assertRaisesRegex(ValueError, "recorded native checkpoint"):
+                verify_snapshot(run, marker, 2)
+            self.manifest(manifest, [second], relative=run)
+            self.assertEqual(verify_snapshot(run, marker, 2)[0], second)
+            second.write_text("Then it changed")
+            with self.assertRaises(subprocess.CalledProcessError):
+                verify_snapshot(run, marker, 2)
+
+    def test_z71_requires_the_original_restart_clock(self):
+        with TemporaryDirectory() as folder:
+            runs = Path(folder)
+            parent = runs / "g451_l12_epoch_l_100"
+            run = runs / "g451_l12_z71_l_101"
+            parent.mkdir()
+            run.mkdir()
+            for i in range(8, 13):
+                (parent / f"ic{i}").mkdir()
+                (run / f"ic{i}").symlink_to(parent / f"ic{i}")
+            marker = "G451_L12_EPOCH_VERIFIED l"
+            (parent / "COMPLETE").write_text(marker + "\n")
+            initial = dict(model="l", step=100, aexp=EPOCHS["epoch"])
+            (parent / "summary.json").write_text(json.dumps(initial))
+            (parent / "checkpoint.sha256").write_text("verified prior checkpoint\n")
+            self.manifest(parent / "artifacts.sha256", [parent / "summary.json"], relative=parent)
+            self.manifest(run / "inputs.sha256", [parent / "checkpoint.sha256"])
+            transport = ["'hllc'", "1"]
+            policy = dict(parent=str(parent), parent_job="100", parent_marker=marker,
+                          input_number=1, output_number=2, scheduled_aout=EPOCHS["z71"],
+                          start_step=100, start_aexp=EPOCHS["epoch"], hydro_transport=transport)
+            (run / "policy.json").write_text(json.dumps(policy))
+            self.assertEqual(restart_parent(run, "l", 12), (parent, transport))
+            policy["start_step"] = 99
+            (run / "policy.json").write_text(json.dumps(policy))
+            with self.assertRaisesRegex(ValueError, "recorded initial checkpoint"):
+                restart_parent(run, "l", 12)
+
+    def test_z71_cooling_relink_must_match_the_verified_pair_of_binaries(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            runs = root / "runs"
+            runs.mkdir()
+            low = self.write_run(runs, "low", b"original L12")
+            high = self.write_run(runs, "high", b"verified cooled L13")
+            builds = root / "builds"
+            original = builds / "g451_l13_initial_q_7"
+            release = builds / "g451_l13_q_cooling_1915893"
+            original.mkdir(parents=True)
+            release.mkdir()
+            (original / "artifacts.sha256").write_text("original build record\n")
+            (original / "ramses_final3d").write_text("original L13")
+            (release / "ramses_final3d").write_bytes((high / "ramses_final3d").read_bytes())
+            self.manifest(release / "baseline.sha256", [original / "ramses_final3d"], relative=original)
+            self.manifest(release / "parents.sha256", [original / "artifacts.sha256"])
+            (release / "COMPLETE").write_text("G451_L13_Q_COOLING_BINARY_VERIFIED\n")
+            (release / "verification.json").write_text("{}\n")
+            pin = root / "cooling_pin.sha256"
+            self.manifest(pin, [release / name for name in (
+                "COMPLETE", "ramses_final3d", "baseline.sha256", "verification.json", "parents.sha256",
+            )], relative=release)
+            (high / "cooling_binary.sha256").write_bytes(pin.read_bytes())
+            self.manifest(high / "inputs.sha256",
+                          [high / "ramses_final3d", high / "cooling_binary.sha256"], relative=high)
+            initial = dict(mode="qumond_initial_amr_balance_relink", build=str(original),
+                           build_manifest_sha256=digest(original / "artifacts.sha256"),
+                           sha256=dict(l12=digest(low / "ramses_final3d"), l13=digest(original / "ramses_final3d")))
+            result = verify_restart_executables("q", low, high, initial, pin=pin)
+            self.assertEqual(result["mode"], "qumond_cooling_relink")
+            self.assertEqual(result["cooling"]["proof_sha256"], digest(pin))
+            (high / "ramses_final3d").write_text("different cooled L13")
+            self.manifest(high / "inputs.sha256",
+                          [high / "ramses_final3d", high / "cooling_binary.sha256"], relative=high)
+            with self.assertRaisesRegex(ValueError, "two recorded binaries"):
+                verify_restart_executables("q", low, high, initial, pin=pin)
 
     def test_balance_marker_must_precede_the_first_evolution_step(self):
         with TemporaryDirectory() as folder:

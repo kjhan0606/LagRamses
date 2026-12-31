@@ -2,8 +2,9 @@
 
 from concurrent.futures import ProcessPoolExecutor
 import hashlib
-import re
 import json
+import math
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -11,13 +12,14 @@ import sys
 import h5py
 import numpy as np
 
+from g451_l13_history import EPOCHS
 from g451_radial_flow import RADII, quadrature
 from g451_region_history import measure, separation_kpc
 from ramses_snapshot_units import M_PER_KPC, physical_units
 from rar_zoom_ring_forces import leaf_forces
 
 
-EPOCH = 0.011699877790578905
+EPOCH = EPOCHS["epoch"]
 
 
 def registration(path):
@@ -36,16 +38,17 @@ def registration(path):
     return ids, masks, lookup
 
 
-def verify_snapshot(run, marker):
+def verify_snapshot(run, marker, number=1):
     if (run / "FAILED").exists() or (run / "COMPLETE").read_text().strip() != marker:
         raise ValueError(f"Unverified snapshot in {run}")
+    checkpoint = run / f"output_{number:05d}/data_{number:05d}.h5"
+    relative = str(checkpoint.relative_to(run))
+    if (checkpoint.resolve() != checkpoint.absolute() or not checkpoint.is_file()
+            or relative not in entries(run / "checkpoint.sha256")):
+        raise ValueError(f"Expected a recorded native checkpoint in {run}")
     manifests = ("artifacts.sha256", "checkpoint.sha256")
     subprocess.run(["sha256sum", "--strict", "--status", "-c", *manifests], cwd=run, check=True)
-    checkpoint = run / "output_00001/data_00001.h5"
-    if checkpoint.is_symlink() or not checkpoint.is_file():
-        raise ValueError(f"Expected a native checkpoint in {run}")
-    return checkpoint, {name: hashlib.sha256((run / name).read_bytes()).hexdigest()
-                        for name in manifests}
+    return checkpoint, {name: digest(run / name) for name in manifests}
 
 
 def common_initial_fields(coarse, fine, staged):
@@ -170,6 +173,74 @@ def verify_executables(model, coarse, fine):
                 original_build=str(original), initial_object=INITIAL_OBJECT, unchanged_objects=len(unchanged))
 
 
+def restart_parent(run, model, level):
+    """Check that a z=71 output restarted its verified common-input checkpoint."""
+    policy = json.loads((run / "policy.json").read_text())
+    parent = Path(policy["parent"])
+    pid = str(policy["parent_job"])
+    marker = f"G451_L{level}_EPOCH_VERIFIED {model}"
+    if (not re.fullmatch(r"[1-9]\d*", pid)
+            or parent != run.parent / f"g451_l{level}_epoch_{model}_{pid}"
+            or policy["parent_marker"] != marker
+            or (policy["input_number"], policy["output_number"]) != (1, 2)
+            or not math.isclose(policy["scheduled_aout"], EPOCHS["z71"], rel_tol=1e-11)):
+        raise ValueError(f"Unexpected z=71 restart provenance in {run}")
+    if (parent / "FAILED").exists() or (parent / "COMPLETE").read_text().strip() != marker:
+        raise ValueError(f"Unverified initial checkpoint in {parent}")
+    subprocess.run(["sha256sum", "--strict", "--status", "-c", "artifacts.sha256"], cwd=parent, check=True)
+    record = entries(run / "inputs.sha256")
+    parent_manifest = parent / "checkpoint.sha256"
+    check_recorded_file(parent_manifest, record[str(parent_manifest)])
+    initial = json.loads((parent / "summary.json").read_text())
+    if (initial["model"] != model or initial["step"] != policy["start_step"]
+            or not math.isclose(initial["aexp"], EPOCH, rel_tol=1e-11)
+            or not math.isclose(initial["aexp"], policy["start_aexp"], rel_tol=1e-11)):
+        raise ValueError("The restart clock differs from its recorded initial checkpoint")
+    for i in range(8, level+1):
+        if not (run / f"ic{i}").samefile(parent / f"ic{i}"):
+            raise ValueError(f"The z=71 restart changed the L{i} initial fields")
+    return parent, policy["hydro_transport"]
+
+
+def verify_cooling_relink(run, original, pin, records):
+    """Check the exact QUMOND binary whose cooling comparison agreed bitwise."""
+    release = run.parent.parent / "builds/g451_l13_q_cooling_1915893"
+    check_recorded_file(run / "cooling_binary.sha256", records["cooling_binary.sha256"])
+    if (run / "cooling_binary.sha256").read_bytes() != pin.read_bytes():
+        raise ValueError("The restart used a different QUMOND cooling proof")
+    pins = entries(pin)
+    for name in ("COMPLETE", "ramses_final3d", "baseline.sha256", "verification.json", "parents.sha256"):
+        check_recorded_file(release / name, pins[name])
+    if (release / "COMPLETE").read_text().strip() != "G451_L13_Q_COOLING_BINARY_VERIFIED":
+        raise ValueError("The QUMOND cooling build did not pass its release check")
+    if (entries(release / "baseline.sha256")["ramses_final3d"] != original["sha256"]["l13"]
+            or records["ramses_final3d"] != pins["ramses_final3d"]):
+        raise ValueError("The QUMOND cooling build does not join the two recorded binaries")
+    ancestry = entries(release / "parents.sha256")
+    old_manifest = Path(original["build"]) / "artifacts.sha256"
+    if ancestry.get(str(old_manifest)) != original["build_manifest_sha256"]:
+        raise ValueError("The QUMOND cooling build names a different initial relink")
+    for name, checksum in ancestry.items():
+        check_recorded_file(Path(name), checksum)
+    return dict(release=str(release), sha256=pins["ramses_final3d"], proof_sha256=digest(pin))
+
+
+def verify_restart_executables(model, coarse, fine, original, *, pin=Path("g451_l13_q_cooling.sha256")):
+    records = [entries(run / "inputs.sha256") for run in (coarse, fine)]
+    binaries = [record["ramses_final3d"] for record in records]
+    for run, binary in zip((coarse, fine), binaries, strict=True):
+        check_recorded_file(run / "ramses_final3d", binary)
+    if binaries[0] != original["sha256"]["l12"]:
+        raise ValueError("The L12 restart changed its executable")
+    result = dict(mode="continued_epoch_executables", initial=original, sha256=dict(zip(("l12", "l13"), binaries, strict=True)))
+    if binaries[1] != original["sha256"]["l13"]:
+        if model != "q" or "cooling_binary.sha256" not in records[1] or original["mode"] != "qumond_initial_amr_balance_relink":
+            raise ValueError("The L13 restart changed its executable without an audited QUMOND replacement")
+        result.update(mode="qumond_cooling_relink",
+                      cooling=verify_cooling_relink(fine, original, pin, records[1]))
+    return result
+
+
 def field_on_spheres(path, centre, directions, box):
     offsets = RADII[:, None, None] * directions[None, :, :] / box
     points = np.minimum((centre + offsets.reshape(-1, 3)) % 1., np.nextafter(1., 0.))
@@ -226,23 +297,36 @@ def region_differences(mass, tag, masks):
     return result
 
 
-def compare_model(model, coarse, fine, staged):
+def compare_model(model, coarse, fine, staged, at_z71=False):
     replay = staged is None
+    epoch = EPOCHS["z71"] if at_z71 else EPOCH
+    phase, output = ("Z71", 2) if at_z71 else ("EPOCH", 1)
     if replay:
         shared = []
         executable = {"mode": "same_checkpoint_replay"}
-        checkpoints = [verify_snapshot(coarse, f"G451_EPOCH_VERIFIED {model}")] * 2
+        marker = "G451_RESUMED_VERIFIED" if at_z71 else "G451_EPOCH_VERIFIED"
+        checkpoints = [verify_snapshot(coarse, f"{marker} {model}", output)] * 2
     else:
+        checkpoints = [verify_snapshot(coarse, f"G451_L12_{phase}_VERIFIED {model}", output),
+                       verify_snapshot(fine, f"G451_L13_{phase}_VERIFIED {model}", output)]
         shared = common_initial_fields(coarse, fine, staged)
-        executable = verify_executables(model, coarse, fine)
-        checkpoints = [verify_snapshot(coarse, f"G451_L12_EPOCH_VERIFIED {model}"),
-                       verify_snapshot(fine, f"G451_L13_EPOCH_VERIFIED {model}")]
+        if at_z71:
+            low_parent, low_transport = restart_parent(coarse, model, 12)
+            high_parent, high_transport = restart_parent(fine, model, 13)
+            inputs = staged.parent / "artifacts.sha256"
+            check_recorded_file(inputs, entries(high_parent / "inputs.sha256")[str(inputs)])
+            if low_transport != high_transport:
+                raise ValueError("The z=71 restarts use different hydro transports")
+            original = verify_executables(model, low_parent, high_parent)
+            executable = verify_restart_executables(model, coarse, fine, original)
+        else:
+            executable = verify_executables(model, coarse, fine)
     paths = [path for path, _ in checkpoints]
     ids, masks, lookup = registration("parent_cells.csv.gz")
     measured = [measure(path, model, ids, masks, lookup) for path in paths]
     mass, tag, state = zip(*measured, strict=True)
     low, high = state
-    np.testing.assert_allclose([low["aexp"], high["aexp"]], EPOCH, rtol=1e-11, atol=0)
+    np.testing.assert_allclose([low["aexp"], high["aexp"]], epoch, rtol=1e-11, atol=0)
     box = high["box_kpc"]
     np.testing.assert_allclose(low["box_kpc"], box, rtol=1e-11, atol=0)
     # Anchor both fields at the fine mesh's maximum hydrogen density inside
@@ -266,20 +350,22 @@ def compare_model(model, coarse, fine, staged):
 
 
 def main(mode, stage, *runs):
-    if len(runs) != 4 or mode not in ("compare", "replay"):
+    if len(runs) != 4 or mode not in ("compare", "compare-z71", "replay", "replay-z71"):
         raise ValueError("Expected two checkpoint paths per model")
+    replay, at_z71 = mode.startswith("replay"), mode.endswith("-z71")
+    epoch = EPOCHS["z71"] if at_z71 else EPOCH
     same_paths = [a == b for a, b in zip(runs[::2], runs[1::2], strict=True)]
-    if same_paths != [mode == "replay"] * 2:
+    if same_paths != [replay] * 2:
         raise ValueError("Each replay repeats a snapshot. Each science pair has distinct inputs.")
     with ProcessPoolExecutor(max_workers=2) as pool:
         tasks = {
             model: pool.submit(compare_model, model, Path(low), Path(high),
-                               Path(stage) / model if mode == "compare" else None)
+                               None if replay else Path(stage) / model, at_z71)
             for model, low, high in zip("lq", runs[::2], runs[1::2], strict=True)
         }
         models = {model: job.result() for model, job in tasks.items()}
     with open("comparison.json", "x") as handle:
-        json.dump(dict(mode=mode, aexp=EPOCH, redshift=1 / EPOCH - 1, models=models),
+        json.dump(dict(mode=mode, aexp=epoch, redshift=1 / epoch - 1, models=models),
                   handle, indent=2, allow_nan=False)
         handle.write("\n")
 

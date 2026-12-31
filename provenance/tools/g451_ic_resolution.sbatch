@@ -13,7 +13,7 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 mode=$2 id=${SLURM_JOB_ID:?}
-[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^(register|compare|replay)$ ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^(register|compare|replay)(-z71)?$ ]]
 for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_ic_resolution.sbatch)
@@ -28,6 +28,48 @@ trap 'printf "%s\n" "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 printf '%s\n' "$rev" >revision.txt
 
+analysis_dependencies(){
+    py - "$id" "$@" <<'PY'
+import os
+import subprocess
+import sys
+
+registrar, *children = sys.argv[1:]
+assert len(children) == 4 and len(set([registrar, *children])) == 5
+accounting = subprocess.check_output(
+    ["sacct", "-XnP", "-j", ",".join(children), "-o", "JobID,State,ExitCode"], text=True)
+recorded = {job: (state, status) for job, state, status in
+            (row.split("|") for row in accounting.splitlines())}
+live = set(subprocess.check_output(
+    ["squeue", "-h", "-u", os.environ["USER"], "-o", "%i"], text=True).splitlines())
+waiting = [registrar]
+for job in children:
+    if recorded.get(job) == ("COMPLETED", "0:0"):
+        continue
+    if job not in live:
+        raise ValueError(f"Prerequisite {job} has no successful or live Slurm record")
+    waiting.append(job)
+print(":".join(waiting))
+PY
+}
+
+submit_comparison(){
+    local claim=$1 marker=$2
+    shift 2
+    sbatch --test-only "$@" >scheduler_check.txt 2>&1
+    mkdir "$claim"
+    echo "$id" >"$claim/registrar"
+    local child
+    child=$(sbatch --parsable "$@" 2>submission.err)
+    child=${child%%;*}
+    [[ $child =~ ^[1-9][0-9]*$ ]]
+    printf '%s\n' "$child" >"$claim/analysis_job"
+    printf '%s\n' "$child" >analysis_job.txt
+    sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
+        scheduler_check.txt analysis_job.txt >artifacts.sha256
+    echo "$marker" >COMPLETE
+}
+
 if [[ $mode == register ]]; then
     [[ $# == 6 && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
     parent=$base/analysis/g451_l13_continue_$3
@@ -40,81 +82,106 @@ if [[ $mode == register ]]; then
         exit 0
     fi
     grep -Fxq G451_L13_EPOCHS_SUBMITTED "$parent/COMPLETE"
-    py - "$parent/children.jsonl" "$4" "$5" "$6" "$id" >prerequisites.txt <<'PY'
+    py - "$parent/children.jsonl" "$4" >children.txt <<'PY'
 import json
-import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 
-path, stage, low_l, low_q, registrar = sys.argv[1:]
+path, stage = sys.argv[1:]
 rows = [json.loads(row) for row in Path(path).read_text().splitlines()]
 jobs = {row["model"]: row["job"] for row in rows}
 assert len(rows) == 2 and set(jobs) == {"l", "q"}
 for row in rows:
     assert re.fullmatch(r"[1-9][0-9]*", row["job"])
     assert row["command"][-6:-2] == [row["model"], "g451", stage, "l13_epoch"]
-prerequisites = [low_l, low_q, jobs["l"], jobs["q"]]
-assert len(set([registrar, stage, *prerequisites])) == 6
-accounting = subprocess.check_output(
-    ["sacct", "-XnP", "-j", ",".join(prerequisites), "-o", "JobID,State,ExitCode"], text=True)
-recorded = {job: (state, status) for job, state, status in
-            (row.split("|") for row in accounting.splitlines())}
-live = set(subprocess.check_output(
-    ["squeue", "-h", "-u", os.environ["USER"], "-o", "%i"], text=True).splitlines())
-waiting = [registrar]
-for job in prerequisites:
-    if recorded.get(job) == ("COMPLETED", "0:0"):
-        continue
-    if job not in live:
-        raise ValueError(f"Prerequisite {job} has no successful or live Slurm record")
-    waiting.append(job)
-print(jobs["l"], jobs["q"], ":".join(waiting))
+print(jobs["l"], jobs["q"])
 PY
-    read -r high_l high_q dependencies <prerequisites.txt
-    options=(--kill-on-invalid-dep=yes --dependency="afterok:$dependencies"
-             --job-name=rar-g451-ic-resolution-compare --partition=normal1 --ntasks=1
-             --cpus-per-task=2 --mem=12G --time=00:30:00
-             "$out/job.sbatch" "$rev" compare "$4" "$5" "$6" "$high_l" "$high_q")
-    sbatch --test-only "${options[@]}" >scheduler_check.txt 2>&1
-    # Keep a single submission receipt for this set of L13 children.
-    claim=$base/analysis/g451_ic_resolution_from_$3
-    mkdir "$claim"
-    echo "$id" >"$claim/registrar"
-    child=$(sbatch --parsable "${options[@]}" 2>submission.err)
-    child=${child%%;*}
-    [[ $child =~ ^[1-9][0-9]*$ ]]
-    printf '%s\n' "$child" >"$claim/analysis_job"
-    printf '%s\n' "$child" >analysis_job.txt
-    sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
-        scheduler_check.txt analysis_job.txt >artifacts.sha256
-    echo G451_IC_RESOLUTION_SUBMITTED >COMPLETE
+    read -r high_l high_q <children.txt
+    [[ $(printf '%s\n' "$id" "$4" "$5" "$6" "$high_l" "$high_q" | sort -u | wc -l) == 6 ]]
+    dependencies=$(analysis_dependencies "$5" "$6" "$high_l" "$high_q")
+    printf '%s %s %s\n' "$high_l" "$high_q" "$dependencies" >prerequisites.txt
+    submit_comparison "$base/analysis/g451_ic_resolution_from_$3" G451_IC_RESOLUTION_SUBMITTED \
+        --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+        --job-name=rar-g451-ic-resolution-compare --partition=normal1 --ntasks=1 \
+        --cpus-per-task=2 --mem=12G --time=00:30:00 \
+        "$out/job.sbatch" "$rev" compare "$4" "$5" "$6" "$high_l" "$high_q"
+    exit 0
+fi
+
+if [[ $mode == register-z71 ]]; then
+    [[ $# == 5 && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 && $4 != "$5" ]]
+    staged=$base/initial_conditions/g451_reader_inputs_$3
+    low=$base/analysis/g451_l12_z71_plan_$4
+    high=$base/analysis/g451_l13_z71_plan_$5
+    (cd "$staged"; grep -Fxq G451_PAIRED_READER_INPUTS_VERIFIED COMPLETE
+     sha256sum --strict --status -c artifacts.sha256)
+    sha256sum "$staged/artifacts.sha256" "$low/"{COMPLETE,artifacts.sha256} \
+        "$high/"{COMPLETE,artifacts.sha256} >parents.sha256
+    children=()
+    for spec in "12:$low" "13:$high"; do
+        IFS=: read -r level planner <<<"$spec"
+        (cd "$planner"; test ! -e FAILED; sha256sum --strict --status -c artifacts.sha256)
+        grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$planner/parents.sha256"
+        if grep -Fxq "G451_L${level}_Z71_RESOURCE_REVIEW" "$planner/COMPLETE"; then
+            cp "$planner/plan.json" "l$level-plan.json"
+            sha256sum job.sbatch revision.txt parents.sha256 "l$level-plan.json" >artifacts.sha256
+            echo G451_IC_RESOLUTION_AWAITS_Z71_OUTPUTS >COMPLETE
+            exit 0
+        fi
+        grep -Fxq "G451_L${level}_Z71_RUNS_SUBMITTED" "$planner/COMPLETE"
+        mapfile -t rows <"$planner/children.txt"
+        [[ ${#rows[@]} == 2 && ${rows[0]} =~ ^l[[:blank:]][1-9][0-9]*$ \
+            && ${rows[1]} =~ ^q[[:blank:]][1-9][0-9]*$ ]]
+        children+=("${rows[0]:2}" "${rows[1]:2}")
+    done
+    dependencies=$(analysis_dependencies "${children[@]}")
+    printf '%s\n' "$3" "${children[@]}" "$dependencies" >prerequisites.txt
+    submit_comparison "$base/analysis/g451_ic_resolution_z71_from_${4}_$5" G451_IC_RESOLUTION_Z71_SUBMITTED \
+        --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+        --job-name=rar-g451-ic-resolution-z71-compare --partition=normal,normal1,normal2 --ntasks=1 \
+        --cpus-per-task=2 --mem=12G --time=01:00:00 \
+        "$out/job.sbatch" "$rev" compare-z71 "$3" "${children[@]}"
     exit 0
 fi
 
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
-if [[ $mode == compare ]]; then
+extras=()
+if [[ $mode == compare || $mode == compare-z71 ]]; then
     [[ $# == 7 && $(printf '%s\n' "${@:3}" | sort -u | wc -l) == 5 ]]
     staged=$base/initial_conditions/g451_reader_inputs_$3
     (cd "$staged"; grep -Fxq G451_PAIRED_READER_INPUTS_VERIFIED COMPLETE
      sha256sum --strict --status -c artifacts.sha256)
-    runs=("$base/runs/g451_l12_epoch_l_$4" "$base/runs/g451_l13_epoch_l_$6"
-          "$base/runs/g451_l12_epoch_q_$5" "$base/runs/g451_l13_epoch_q_$7")
-    for high in "${runs[1]}" "${runs[3]}"; do
-        grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$high/inputs.sha256"
-    done
+    if [[ $mode == compare-z71 ]]; then
+        phase=z71
+        show tools/g451_l13_q_cooling.sha256 >g451_l13_q_cooling.sha256
+        extras+=(g451_l13_q_cooling.sha256)
+    else
+        phase=epoch
+    fi
+    runs=("$base/runs/g451_l12_${phase}_l_$4" "$base/runs/g451_l13_${phase}_l_$6"
+          "$base/runs/g451_l12_${phase}_q_$5" "$base/runs/g451_l13_${phase}_q_$7")
+    if [[ $mode == compare ]]; then
+        for high in "${runs[1]}" "${runs[3]}"; do
+            grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$high/inputs.sha256"
+        done
+    fi
     sha256sum "$staged"/{COMPLETE,artifacts.sha256} >initial_inputs.sha256
 else
     [[ $# == 2 ]]
     staged=unused
-    left=$base/runs/g451_epoch_l_1801900
-    right=$base/runs/g451_epoch_q_1801899
+    if [[ $mode == replay-z71 ]]; then
+        left=$base/runs/g451_resume_l_1802556
+        right=$base/runs/g451_resume_q_1802555
+    else
+        left=$base/runs/g451_epoch_l_1801900
+        right=$base/runs/g451_epoch_q_1801899
+    fi
     runs=("$left" "$left" "$right" "$right")
     sha256sum "$left"/{COMPLETE,checkpoint.sha256} \
         "$right"/{COMPLETE,checkpoint.sha256} >initial_inputs.sha256
 fi
-for name in g451_ic_resolution g451_region_history g451_radial_flow zoom_inner_spin zoom_paired_ages \
+for name in g451_ic_resolution g451_l13_history g451_region_history g451_radial_flow zoom_inner_spin zoom_paired_ages \
     lcdm_g434_trace_density lcdm_g205_spatial_refinement_z49 ramses_snapshot_units \
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast; do
     show "tools/$name.py" >"$name.py"
@@ -126,5 +193,5 @@ printf '%s\n' "${runs[@]}" >runs.txt
 printf '%s\n' "Read-only checkpoint comparison. Zero simulation outputs or backups."
 py g451_ic_resolution.py "$mode" "$staged" "${runs[@]}"
 sha256sum job.sbatch revision.txt initial_inputs.sha256 runs.txt ./*.py \
-    parent_cells.csv.gz comparison.json >artifacts.sha256
+    parent_cells.csv.gz comparison.json "${extras[@]}" >artifacts.sha256
 printf 'G451_IC_RESOLUTION_VERIFIED %s\n' "$mode" >COMPLETE
