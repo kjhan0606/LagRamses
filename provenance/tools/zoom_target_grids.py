@@ -109,14 +109,14 @@ def prepare(target_root, lcdm, qumond, *, boxed=False):
             assert covered(cells,4,center.astype(float),matrix.astype(float)).all()
 
 
-def grids(path):
+def grids(path, *, last=12):
     log = path.read_text()
     def triple(s):
         return tuple(map(int,s.split(",")))
     def section(s):
         rx = r"Level\s+(\d+)\s*:\s*offset = \(([^)]*)\).*?size = \(([^)]*)\)"
         out = [(int(i),triple(off),triple(size)) for i,off,size in re.findall(rx,s,re.S)]
-        assert [row[0] for row in out]==list(range(8,13))
+        assert [row[0] for row in out]==list(range(8,last+1))
         return out
     p,t = log.split("Grid structure for Poisson solver:")[1].split("Grid structure for density convolution:")
     shift = triple(re.search(r"Domain shifted by\s*\(([^)]*)\)",p)[1])
