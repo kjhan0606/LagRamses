@@ -1,0 +1,55 @@
+{
+  "stage": "step621",
+  "aexp": 0.020007157295233988,
+  "proper_radii_kpc": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "grid": {
+    "base_level": 11,
+    "base_cells": 128,
+    "base_cell_kpc": 0.3619041213971628,
+    "inner": {
+      "base_level": 14,
+      "base_cell_kpc": 0.04523801517464535,
+      "measured_radii_kpc": [
+        0.25,
+        0.5,
+        1.0
+      ],
+      "adopted_radii_kpc": [
+        0.25,
+        0.5
+      ]
+    }
+  },
+  "models": {
+    "l": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+      "stars": 0,
+      "cdm_records": 51043042,
+      "associations": 0,
+      "rings": [],
+      "status": "no_stars",
+      "available_ids": [],
+      "stellar_centres": []
+    },
+    "q": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+      "stars": 0,
+      "cdm_records": 0,
+      "associations": 0,
+      "rings": [],
+      "status": "no_stars",
+      "available_ids": [],
+      "stellar_centres": []
+    }
+  },
+  "common_streaming_rings": [],
+  "meets_reference_particle_count": false,
+  "scope": "Independent stellar associations centred within the G451 gas tracer in each cosmology."
+}
