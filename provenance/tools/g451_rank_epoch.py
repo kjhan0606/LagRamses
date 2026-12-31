@@ -54,7 +54,6 @@ def edit_hydro_transport(text, transport, *, restore=False):
 
 
 def verify_template(text, model, transport='hllc_minmod'):
-    assert model == 'q' or transport == 'hllc_minmod'
     baseline = edit_hydro_transport(text, transport, restore=True)
     assert hashlib.sha256(baseline.encode()).hexdigest() == TEMPLATE[model]
 

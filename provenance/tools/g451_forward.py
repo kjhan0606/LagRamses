@@ -64,6 +64,9 @@ def pair_paths(z, jobs, pair, pair_revision, mass):
                 data = restart.verify_recovered_q39(path)
             else:
                 require(restart.digest(path/'ramses_final3d')==L_BINARY,'wrong LCDM writer')
+                if jobs[m] != '1804895':
+                    require(load(path/'policy.json')['hydro_transport'] == 'llf_sonic_minmod',
+                            'replacement LCDM must use the verified LLF transport')
                 data = path/'output_00005/data_00005.h5'
         else:
             data = restart.verify_output(path,m)

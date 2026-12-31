@@ -37,7 +37,7 @@ case $stage in
          rar_job=${6:-}
          [[ $pin =~ ^[0-9a-f]{40}$ ]]
          l=; q=${4:-}
-         if [[ $stage == z39 ]];then l=1804895; q=${q:-1907888};fi ;;
+         if [[ $stage == z39 ]];then q=${q:-1907888};fi ;;
     *) exit 2 ;;
 esac
 pair=$base/analysis/g451_pair_update_$id
