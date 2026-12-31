@@ -1,0 +1,25 @@
+{
+  "job": 1916041,
+  "mode": "replay-z71",
+  "aexp": 0.01387312356273937,
+  "redshift": 71.08182032529531,
+  "scientific_snapshots_written": 0,
+  "models": {
+    "l": {
+      "source": "/gpfs/kjhan/RAR_QUMOND/runs/g451_resume_l_1802556/output_00002/data_00002.h5",
+      "active_stars": 0,
+      "max_replay_force_residual_m_s2": 0.0,
+      "max_replay_density_residual_in_box_mean_units": 0.0,
+      "compared_radii": 6,
+      "source_cells": 2015
+    },
+    "q": {
+      "source": "/gpfs/kjhan/RAR_QUMOND/runs/g451_resume_q_1802555/output_00002/data_00002.h5",
+      "active_stars": 0,
+      "max_replay_force_residual_m_s2": 0.0,
+      "max_replay_density_residual_in_box_mean_units": 0.0,
+      "compared_radii": 6,
+      "source_cells": 2015
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "build_verification": {
+    "actual_build_release": {
+      "release": "/gpfs/kjhan/RAR_QUMOND/builds/g451_l13_q_cooling_1915893",
+      "sha256": "a5c9eecaea63f963b3af6805766b313a17896c685fad0637b5aff5cc17b48704",
+      "proof_sha256": "d3edc2d74679fba8a7c46e345fdac6558d350926072ed739a164dc8e6d4e8ff0"
+    },
+    "baseline_binary": "cbab46d6fd796002e910f3bc51b9ad4d3f99a2f8c8d8d54c3adcb41263254bbd"
+  },
+  "dependency_check": {
+    "dependency": "afterok:8021:7002:7003",
+    "jobs_in_fixture": [
+      "7001",
+      "7002",
+      "7003",
+      "7004"
+    ],
+    "submitted_jobs_after_resource_review": 0
+  }
+}
