@@ -1055,13 +1055,7 @@ contains
           call restrict_gas_and_ghosts()
        endif
     endif
-    if(cooling)then
-       do lev=nlevelmax,levelmin,-1
-          call diag_rar_cooling_inventory('before_cooling',lev)
-          call cooling_fine(lev)
-          call diag_rar_cooling_inventory('after_cooling',lev)
-       enddo
-    endif
+    if(cooling)call diag_rar_cool_all_levels()
     call restrict_gas_and_ghosts()
     call diag_rar_global_inventory('before_native_birth')
     do lev=nlevelmax,levelmin,-1

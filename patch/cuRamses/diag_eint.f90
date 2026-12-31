@@ -281,19 +281,41 @@ end subroutine diag_check_nan
 ! Coarse-stage physical inventory. Cloud masses are diagnostic only: the
 ! replicated sink catalogue supplies BH mass once globally, never per cloud.
 subroutine diag_rar_global_inventory(label)
+  use amr_commons, only: dp
+  use hydro_commons, only: nvar
   implicit none
   character(len=*),intent(in)::label
-  call diag_rar_inventory_core(label,0)
+  real(dp)::total(nvar+12)
+  call diag_rar_inventory_core(label,0,total,.false.)
 end subroutine diag_rar_global_inventory
 
 subroutine diag_rar_cooling_inventory(label,ilevel)
+  use amr_commons, only: dp
+  use hydro_commons, only: nvar
   implicit none
   character(len=*),intent(in)::label
   integer,intent(in)::ilevel
-  call diag_rar_inventory_core(label,ilevel)
+  real(dp)::total(nvar+12)
+  call diag_rar_inventory_core(label,ilevel,total,.false.)
 end subroutine diag_rar_cooling_inventory
 
-subroutine diag_rar_inventory_core(label,call_level)
+subroutine diag_rar_cool_all_levels()
+  use amr_commons, only: dp,levelmin,nlevelmax
+  use hydro_commons, only: nvar
+  implicit none
+  integer::level
+  real(dp)::total(nvar+12)
+
+  ! Only loop control lies between an after-record and the next before-record.
+  ! Keep the whole-box inventory at each state where cooling has acted.
+  do level=nlevelmax,levelmin,-1
+     call diag_rar_inventory_core('before_cooling',level,total,level<nlevelmax)
+     call cooling_fine(level)
+     call diag_rar_inventory_core('after_cooling',level,total,.false.)
+  enddo
+end subroutine diag_rar_cool_all_levels
+
+subroutine diag_rar_inventory_core(label,call_level,total,reuse_inventory)
   use amr_commons
   use hydro_commons
   use pm_commons
@@ -304,10 +326,12 @@ subroutine diag_rar_inventory_core(label,call_level)
 #endif
   character(len=*),intent(in)::label
   integer,intent(in)::call_level
+  real(dp),intent(inout)::total(nvar+12)
+  logical,intent(in)::reuse_inventory
   character(len=8)::enabled
   integer::status,lev,g,grid,child,cell,info,cpu
   logical::merged,seed_lists
-  real(dp)::local(nvar+12),total(nvar+12),volume
+  real(dp)::local(nvar+12),volume
   logical,allocatable::seen(:)
 #ifdef RAR_POPIII_Q_MPI
   integer,parameter::audit_kind=selected_real_kind(30)
@@ -319,6 +343,10 @@ subroutine diag_rar_inventory_core(label,call_level)
   call get_environment_variable('RAR_GLOBAL_INVENTORY',enabled,status=status)
   if(status/=0.or.trim(enabled)/='1')return
   if(.not.hydro)return
+  if(reuse_inventory)then
+     if(myid==1)call write_inventory()
+     return
+  endif
 #ifdef RAR_POPIII_Q_MPI
   ! Independent sum over the same owned leaves. Do not downcast or
   ! allreduce the rank totals before taking the before/after difference.
@@ -410,14 +438,16 @@ subroutine diag_rar_inventory_core(label,call_level)
 #else
   total=local
 #endif
-  if(myid==1)then
-     if(call_level>0)then
-        write(*,*) 'RAR_GLOBAL_INVENTORY_V2',trim(label),nstep_coarse,t,aexp,call_level,nvar,total
-     else
-        write(*,*) 'RAR_GLOBAL_INVENTORY_V1',trim(label),nstep_coarse,aexp,nvar,total
-     endif
-  endif
+  if(myid==1)call write_inventory()
 contains
+  subroutine write_inventory()
+    if(call_level>0)then
+       write(*,*) 'RAR_GLOBAL_INVENTORY_V2',trim(label),nstep_coarse,t,aexp,call_level,nvar,total
+    else
+       write(*,*) 'RAR_GLOBAL_INVENTORY_V1',trim(label),nstep_coarse,aexp,nvar,total
+    endif
+  end subroutine write_inventory
+
   subroutine count_list(igrid)
     integer,intent(in)::igrid
     integer::part,j
