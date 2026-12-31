@@ -1,0 +1,137 @@
+{
+  "8": {
+    "reference_shape": [
+      256,
+      256,
+      256
+    ],
+    "candidate_shape": [
+      256,
+      256,
+      256
+    ],
+    "reference_origin": [
+      110,
+      -98,
+      -56
+    ],
+    "candidate_origin": [
+      110,
+      -98,
+      -56
+    ],
+    "shared_cells": 16777216,
+    "identical_cells": 16777216,
+    "maximum_absolute_change": 0.0,
+    "relative_l2": 0.0,
+    "cosine": 1.0
+  },
+  "9": {
+    "reference_shape": [
+      208,
+      208,
+      208
+    ],
+    "candidate_shape": [
+      208,
+      208,
+      208
+    ],
+    "reference_origin": [
+      372,
+      -44,
+      40
+    ],
+    "candidate_origin": [
+      372,
+      -44,
+      40
+    ],
+    "shared_cells": 8998912,
+    "identical_cells": 8998912,
+    "maximum_absolute_change": 0.0,
+    "relative_l2": 0.0,
+    "cosine": 1.0
+  },
+  "10": {
+    "reference_shape": [
+      336,
+      336,
+      336
+    ],
+    "candidate_shape": [
+      336,
+      336,
+      336
+    ],
+    "reference_origin": [
+      786,
+      -50,
+      118
+    ],
+    "candidate_origin": [
+      786,
+      -50,
+      118
+    ],
+    "shared_cells": 37933056,
+    "identical_cells": 37933056,
+    "maximum_absolute_change": 0.0,
+    "relative_l2": 0.0,
+    "cosine": 1.0
+  },
+  "11": {
+    "reference_shape": [
+      576,
+      576,
+      576
+    ],
+    "candidate_shape": [
+      584,
+      584,
+      584
+    ],
+    "reference_origin": [
+      1618,
+      -52,
+      284
+    ],
+    "candidate_origin": [
+      1614,
+      -56,
+      282
+    ],
+    "shared_cells": 191102976,
+    "identical_cells": 0,
+    "maximum_absolute_change": 1.3721700369331788,
+    "relative_l2": 0.03859132476838414,
+    "cosine": 0.9992553535164255
+  },
+  "12": {
+    "reference_shape": [
+      1072,
+      1072,
+      1072
+    ],
+    "candidate_shape": [
+      1088,
+      1088,
+      1088
+    ],
+    "reference_origin": [
+      3276,
+      -64,
+      610
+    ],
+    "candidate_origin": [
+      3270,
+      -72,
+      602
+    ],
+    "shared_cells": 1231925248,
+    "identical_cells": 0,
+    "maximum_absolute_change": 1.5488742615838698,
+    "relative_l2": 0.031646220000587054,
+    "cosine": 0.9994992582951902
+  }
+}

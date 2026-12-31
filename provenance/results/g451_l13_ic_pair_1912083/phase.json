@@ -1,0 +1,11 @@
+{
+  "candidate_precision": "double",
+  "relative_rms_difference": 1.2136505949951068e-17,
+  "exactly_equal_samples": 13465952,
+  "total_samples": 16777216,
+  "rms_difference": 1.213823458735659e-17,
+  "max_absolute_difference": 2.7755575615628914e-17,
+  "reference_rms": 1.0001424328725788,
+  "max_absolute_difference_limit": 1.776609851007611e-15,
+  "agrees_to_roundoff": true
+}
