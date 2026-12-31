@@ -82,8 +82,15 @@ use_initial_balance=false
 build_inputs=()
 if [[ $phase == l13_epoch ]]; then
     # The first-step jobs deliberately did not write checkpoints.
-    [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[1-9][0-9]*$ && $6 != "$7" ]]
-    for pair in "l:$6" "q:$7"; do
+    [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $6 != "$7" ]]
+    pair_jobs=("l:$6")
+    if [[ $7 == 0 ]]; then
+        [[ $model == l ]]
+    else
+        [[ $7 =~ ^[1-9][0-9]*$ ]]
+        pair_jobs+=("q:$7")
+    fi
+    for pair in "${pair_jobs[@]}"; do
         member=${pair%:*}
         first=$base/runs/g451_first_${member}_${pair#*:}
         (cd "$first"

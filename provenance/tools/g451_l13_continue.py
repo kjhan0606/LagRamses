@@ -1,9 +1,10 @@
-"""Size and submit the first matched G451 L13 checkpoints after both first steps."""
+"""Size the first matched G451 L13 outputs and reuse an early LCDM launch."""
 import json
 import math
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -115,19 +116,44 @@ def sizing(model, job, table):
                 and 1.25 * projected["estimated_steps"] <= 1024)
 
 
-def submit(revision, owner, stage, first_jobs, plans):
+def reusable_lcdm(revision, stage, left, launch, plan):
+    prior = BASE / "analysis" / f"g451_l13_continue_{launch}"
+    if (prior / "COMPLETE").read_text().strip() == "G451_L13_LCDM_EPOCH_RESOURCE_REVIEW":
+        return None
+    rows = [json.loads(line) for line in (prior / "children.jsonl").read_text().splitlines()]
+    row, = rows
+    expected = [str(prior / "g451_first_step.sbatch"), revision, "l", "g451", stage, "l13_epoch", left, "0"]
+    if (row["model"] != "l" or not re.fullmatch(r"[1-9]\d*", row["job"])
+            or row["command"][-8:] != expected or load(prior / "plan.json")["models"] != {"l": plan}):
+        raise ValueError("The early LCDM launch differs from the matched plan")
+    accounting = subprocess.check_output(
+        ["sacct", "-nPX", "-j", row["job"], "-o", "JobIDRaw,State,ExitCode,SubmitLine%2048"], text=True,
+    ).strip()
+    job, state, exit_code, args = accounting.split("|", 3)
+    if (job != row["job"] or shlex.split(args) != row["command"]
+            or state not in {"PENDING", "CONFIGURING", "RUNNING", "COMPLETING", "COMPLETED"}
+            or (state == "COMPLETED" and exit_code != "0:0")):
+        raise ValueError("The early LCDM launch needs inspection before forming the pair")
+    Path("reused_lcdm.psv").write_text(accounting + "\n")
+    return row
+
+
+def submit(revision, owner, stage, first_jobs, plans, *, reused=None):
     job_names = {m: f"rar-g451-l13-epoch-{m}" for m in L13}
     active = subprocess.check_output(
         ["squeue", "-h", "-u", os.environ["USER"], "-n", ",".join(job_names.values()), "-o", "%i"],
         text=True,
     )
-    if active.strip():
+    expected_active = {reused["job"]} if reused is not None else set()
+    if set(active.split()) - expected_active:
         raise ValueError("G451 L13 checkpoint jobs already in the queue")
     script = Path.cwd() / "g451_first_step.sbatch"
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("SLURM_", "SLURMD_", "SBATCH_"))}
     commands = {}
     for model, plan in plans.items():
+        if model == "l" and reused is not None:
+            continue
         commands[model] = [
             "--partition=normal,normal1,normal2", "--no-requeue",
             "--kill-on-invalid-dep=yes", f"--dependency=afterok:{owner}",
@@ -139,10 +165,14 @@ def submit(revision, owner, stage, first_jobs, plans):
         with open(f"scheduler_{model}.txt", "x") as log:
             subprocess.run(["sbatch", "--test-only", *options], env=env, check=True,
                            stdout=log, stderr=subprocess.STDOUT)
-    claim = BASE / "analysis" / f"g451_l13_epoch_from_{stage}"
+    suffix = "lcdm_from" if first_jobs["q"] == "0" else "from"
+    claim = BASE / "analysis" / f"g451_l13_epoch_{suffix}_{stage}"
     claim.mkdir()
     (claim / "owner").write_text(owner + "\n")
     jobs = {}
+    if reused is not None:
+        (claim / "children.jsonl").write_text(json.dumps(reused) + "\n")
+        jobs["l"] = reused["job"]
     for model, options in commands.items():
         command = ["sbatch", "--parsable", *options]
         job = subprocess.check_output(command, text=True, env=env).strip().split(";")[0]
@@ -158,20 +188,22 @@ def submit(revision, owner, stage, first_jobs, plans):
     return jobs
 
 
-def main(revision, stage, left, right):
+def main(revision, stage, left, right, early=None):
     first_jobs = {"l": left, "q": right}
     table = read_accounting("accounting.psv")
-    plans = {model: sizing(model, job, table) for model, job in first_jobs.items()}
-    if not math.isclose(plans["l"]["aout"], plans["q"]["aout"], rel_tol=1e-12):
+    plans = {model: sizing(model, job, table) for model, job in first_jobs.items() if job != "0"}
+    if right != "0" and not math.isclose(plans["l"]["aout"], plans["q"]["aout"], rel_tol=1e-12):
         raise ValueError("Archived output clocks differ")
     free = shutil.disk_usage(RUNS).free
     required = 2 * sum(row["estimated_dump_bytes"] for row in plans.values()) + 8 * GIB
     ready = free > required and all(row["passes_memory"] and row["passes_time"] for row in plans.values())
-    report = dict(ready=ready, models=plans, free_bytes=free, required_free_bytes=required)
+    reused = reusable_lcdm(revision, stage, left, early, plans["l"]) if early is not None else None
+    report = dict(ready=ready, models=plans, free_bytes=free, required_free_bytes=required,
+                  reused_lcdm=None if reused is None else reused["job"])
     Path("plan.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps(report, allow_nan=False), flush=True)
     if ready:
-        jobs = submit(revision, os.environ["SLURM_JOB_ID"], stage, first_jobs, plans)
+        jobs = submit(revision, os.environ["SLURM_JOB_ID"], stage, first_jobs, plans, reused=reused)
         print(json.dumps(jobs), flush=True)
 
 
