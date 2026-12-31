@@ -1,0 +1,247 @@
+{
+  "checked_at": "2027-01-01T00:35:13+09:00",
+  "qumond": {
+    "job": 1910324,
+    "revision": "b65e44a491afbf151fc5950c2ac87833937e20ec",
+    "summary": {
+      "model": "q",
+      "aexp": 0.02500000000000004,
+      "redshift": 38.999999999999936,
+      "step": 779,
+      "leaves": 48640530,
+      "tagged_leaves": 30959311,
+      "tagged_mass_box": 0.0004496127240289745,
+      "gas_mass_box": 1.0000000242607907,
+      "peak_tagged_hydrogen_cm3": 0.012240657895428352,
+      "checkpoint_bytes": 10883748248,
+      "particles": 0,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0,
+      "active_initial_stellar_mass_code": 0
+    },
+    "checkpoint_sha256": [
+      "26188735c47c65a21cf7dcd83c6e442675d1a6c666e06d4443d7894687df264f  output_00005/COMPLETE",
+      "711dc99483d925109ef62424546aa2f243580e53e651f1a379d64188a7022539  output_00005/data_00005.h5",
+      "0776c7372a1668a381b24a89c25dc23826f1a027ff84c188b74513ea02ebca69  output_00005/info_00005.txt"
+    ],
+    "restart_policy": {
+      "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/effective.nml",
+      "start_step": 621,
+      "start_aexp": 0.020007157295233967,
+      "noutput": 1,
+      "scheduled_aout": 0.025,
+      "periodic_steps": 1000000000,
+      "expected_new_dumps": 1,
+      "expected_backups": 0,
+      "estimated_dump_bytes": 10865654568,
+      "free_bytes": 29781974319104,
+      "route": "recover64",
+      "model": "q",
+      "redshift": 39,
+      "nstepmax": 1133,
+      "input_number": 4,
+      "output_number": 5,
+      "preserve_hilbert": false,
+      "source_record": {
+        "model": "q",
+        "writer": 16,
+        "stellar_writer": null,
+        "step": 621,
+        "source_sha256": "b03ebd23180431f29e1e68d8e4a3572f7913b43c03844f8c6abc767bb4e525c4",
+        "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4"
+      },
+      "writer_ranks": 16,
+      "reader_ranks": 64,
+      "hydro_transport": "llf_sonic_minmod"
+    }
+  },
+  "rejected_lcdm": {
+    "job": 1804895,
+    "revision": "0f94734c98e34b804c43d216366280fd8039a6d2",
+    "native_writer_metadata": {
+      "nstep_coarse": 1020,
+      "aexp": 0.025
+    },
+    "batch_marker_present": false,
+    "data_bytes": 16985254624,
+    "rank_logs": [
+      {
+        "log": "rank_0.log",
+        "sha256": "c2b155970e4076a05583412443b5052ab01186a18708b42dad05848925fdf1bf",
+        "reports": 21,
+        "negative_cell_visits": 37,
+        "levels": [
+          8
+        ],
+        "minimum_logged_eint_code": -1.024e-14,
+        "max_abs_negative_over_kinetic": 0.0000070546771842327306
+      },
+      {
+        "log": "rank_1.log",
+        "sha256": "7db372d44ae54cc87ec9575176e81848fc2ac1ca875568f98357882b85de0831",
+        "reports": 114,
+        "negative_cell_visits": 280,
+        "levels": [
+          8
+        ],
+        "minimum_logged_eint_code": -8.897e-15,
+        "max_abs_negative_over_kinetic": 0.000024284380122002698
+      },
+      {
+        "log": "rank_2.log",
+        "sha256": "9e4931f2e08d62e99f60c1c35c1d2cc413f2694ace27e5f491f1cf895cd99b4a",
+        "reports": 240,
+        "negative_cell_visits": 1169,
+        "levels": [
+          8
+        ],
+        "minimum_logged_eint_code": -1.189e-14,
+        "max_abs_negative_over_kinetic": 0.000010018782788574672
+      },
+      {
+        "log": "rank_3.log",
+        "sha256": "35ea18186465ee09e198e0a4371cf92f7f25954d9b39de29e27ca17f846490db",
+        "reports": 188,
+        "negative_cell_visits": 1859,
+        "levels": [
+          8
+        ],
+        "minimum_logged_eint_code": -1.204e-14,
+        "max_abs_negative_over_kinetic": 0.00007876480531141627
+      },
+      {
+        "log": "rank_4.log",
+        "sha256": "b066a8e8ba7ecbdad52651f06b622412c571c28d61195afe05c120278b6c18a5",
+        "reports": 93,
+        "negative_cell_visits": 569,
+        "levels": [
+          8
+        ],
+        "minimum_logged_eint_code": -9.792e-15,
+        "max_abs_negative_over_kinetic": 0.00001033202213675698
+      },
+      {
+        "log": "rank_5.log",
+        "sha256": "95fefb59d8f3f6d56aa1396113936fbeb6ede5898c68594ecb7e7bd1689acf69",
+        "reports": 231,
+        "negative_cell_visits": 1785,
+        "levels": [
+          8
+        ],
+        "minimum_logged_eint_code": -1.945e-14,
+        "max_abs_negative_over_kinetic": 0.000007408796309301031
+      },
+      {
+        "log": "rank_6.log",
+        "sha256": "50ab3fee6e43aa704e2c16917f48d318418409c0d57bde6b0d86a66ae06f15e7",
+        "reports": 210,
+        "negative_cell_visits": 1068,
+        "levels": [
+          8
+        ],
+        "minimum_logged_eint_code": -1.292e-14,
+        "max_abs_negative_over_kinetic": 0.000026489667894213104
+      },
+      {
+        "log": "rank_7.log",
+        "sha256": "6abaf1133f305b875efe4488a7f4dddddfb83bdb54d7301ec1be5122a9fbfc5c",
+        "reports": 81,
+        "negative_cell_visits": 155,
+        "levels": [
+          8
+        ],
+        "minimum_logged_eint_code": -7.711e-15,
+        "max_abs_negative_over_kinetic": 0.00002574894157379735
+      }
+    ]
+  },
+  "previous_matched_z48_982": {
+    "l": {
+      "model": "l",
+      "aexp": 0.020007157295233988,
+      "redshift": 48.982113162983694,
+      "step": 772,
+      "leaves": 52612253,
+      "tagged_leaves": 30787888,
+      "tagged_mass_box": 0.00007052136620425034,
+      "gas_mass_box": 0.15651333072082946,
+      "peak_tagged_hydrogen_cm3": 0.05481369820402498,
+      "checkpoint_bytes": 17004660696,
+      "particles": 51043042,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0,
+      "active_initial_stellar_mass_code": 0
+    },
+    "q": {
+      "model": "q",
+      "aexp": 0.020007157295233967,
+      "redshift": 48.98211316298375,
+      "step": 621,
+      "leaves": 48559365,
+      "tagged_leaves": 30893150,
+      "tagged_mass_box": 0.0004496127240289743,
+      "gas_mass_box": 1.0000000242607905,
+      "peak_tagged_hydrogen_cm3": 0.023987357381848762,
+      "checkpoint_bytes": 10865654568,
+      "particles": 0,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0,
+      "active_initial_stellar_mass_code": 0
+    }
+  },
+  "lcdm_llf_check": {
+    "job": 1910379,
+    "budget": {
+      "transport": "llf_sonic_minmod",
+      "first_saved_step": 772,
+      "final_step": 774,
+      "final_aexp": 0.02004314695366808,
+      "steps": 2,
+      "maximum_relative_gas_mass_error": 3.852473895449293e-14,
+      "new_snapshots": 0
+    }
+  },
+  "slurm_psv": [
+    "JobIDRaw|JobName|State|ExitCode|Submit|Start|End|Elapsed|MaxRSS",
+    "1804895|rar-g451-z39-l|FAILED|1:0|2026-12-22T01:15:21|2026-12-31T09:07:07|2027-01-01T00:20:17|15:13:10|",
+    "1804895.batch|batch|FAILED|1:0|2026-12-31T09:07:07|2026-12-31T09:07:07|2027-01-01T00:20:17|15:13:10|65484K",
+    "1804895.0|ramses_final3d|COMPLETED|0:0|2026-12-31T09:07:25|2026-12-31T09:07:25|2027-01-01T00:20:17|15:12:52|6522808K",
+    "1910324|rar-g451-z39-q|COMPLETED|0:0|2026-12-31T17:34:12|2026-12-31T17:52:59|2027-01-01T00:13:54|06:20:55|",
+    "1910324.batch|batch|COMPLETED|0:0|2026-12-31T17:52:59|2026-12-31T17:52:59|2027-01-01T00:13:54|06:20:55|181772K",
+    "1910324.0|ramses_final3d|COMPLETED|0:0|2026-12-31T17:53:12|2026-12-31T17:53:12|2027-01-01T00:13:28|06:20:16|3034380K",
+    "1910379|rar-g451-lcdm-llf-check|COMPLETED|0:0|2026-12-31T17:45:46|2026-12-31T17:45:51|2026-12-31T17:56:37|00:10:46|",
+    "1910379.batch|batch|COMPLETED|0:0|2026-12-31T17:45:51|2026-12-31T17:45:51|2026-12-31T17:56:37|00:10:46|109020K",
+    "1910379.0|ramses_final3d|COMPLETED|0:0|2026-12-31T17:46:10|2026-12-31T17:46:10|2026-12-31T17:56:35|00:10:25|6642476K",
+    "1912083|rar-g451-l13-ic-pair|RUNNING|0:0|2026-12-31T22:22:55|2027-01-01T00:14:08|Unknown|00:21:05|",
+    "1912083.batch|batch|RUNNING|0:0|2027-01-01T00:14:08|2027-01-01T00:14:08|Unknown|00:21:05|",
+    "1912083.0|MUSIC_serial_poisson|RUNNING|0:0|2027-01-01T00:14:10|2027-01-01T00:14:10|Unknown|00:21:03|",
+    "1912085|rar-g451-l13-reader-inputs|PENDING|0:0|2026-12-31T22:22:55|Unknown|Unknown|00:00:00|",
+    "1912088|rar-g451-l13-first-l|PENDING|0:0|2026-12-31T22:22:55|Unknown|Unknown|00:00:00|",
+    "1912089|rar-g451-l13-first-q|PENDING|0:0|2026-12-31T22:22:55|Unknown|Unknown|00:00:00|",
+    "1912304|rar-g451-l13-continue|PENDING|0:0|2026-12-31T22:53:49|Unknown|Unknown|00:00:00|",
+    "1912925|rar-g451-z39-l-llf|PENDING|0:0|2027-01-01T00:22:37|Unknown|Unknown|00:00:00|",
+    "1912933|rar-g451-z39-kin|PENDING|0:0|2027-01-01T00:23:45|Unknown|Unknown|00:00:00|",
+    "1912934|rar-g451-z39-rotation-extent|PENDING|0:0|2027-01-01T00:23:46|Unknown|Unknown|00:00:00|",
+    "1912983|rar-g451-z39-q-diagnosis|PENDING|0:0|2027-01-01T00:29:37|Unknown|Unknown|00:00:00|"
+  ],
+  "queue_psv": [
+    "1912089|rar-g451-l13-first-q|PENDING|N/A|afterok:1912085(unfulfilled)|(Dependency)",
+    "1912925|rar-g451-z39-l-llf|PENDING|2027-01-02T08:02:05|(null)|(Priority)",
+    "1912088|rar-g451-l13-first-l|PENDING|N/A|afterok:1912085(unfulfilled)|(Dependency)",
+    "1912983|rar-g451-z39-q-diagnosis|PENDING|N/A|(null)|(Priority)",
+    "1912934|rar-g451-z39-rotation-extent|PENDING|N/A|afterok:1912933(unfulfilled)|(Dependency)",
+    "1912933|rar-g451-z39-kin|PENDING|N/A|afterok:1912925(unfulfilled)|(Dependency)",
+    "1912304|rar-g451-l13-continue|PENDING|N/A|afterok:1912085(unfulfilled),afterok:1912088(unfulfilled),afterok:1912089(unfulfilled)|(Dependency)",
+    "1912085|rar-g451-l13-reader-inputs|PENDING|N/A|afterok:1912083(unfulfilled)|(Dependency)",
+    "1912083|rar-g451-l13-ic-pair|RUNNING|2027-01-01T00:14:08|(null)|grammar037"
+  ]
+}
