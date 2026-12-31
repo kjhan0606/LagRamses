@@ -95,7 +95,38 @@ def particle_counts(path, centre, box_kpc, radius_kpc):
                 reaches_reference_particle_count=useful >= PARTICLE_TARGET)
 
 
+def source_level(box, outer_radius, size):
+    # Leave a margin between the outermost ring and the edge of the cutout.
+    return min(21, math.floor(math.log2(box*size/(3*outer_radius))))
+
+
+def inner_profile(path, cat, chosen, full, radii, level, size, count):
+    """Replace the unresolved source estimate while keeping the native momentum stencil."""
+    inner = profile(path, cat, chosen["first_star_id"], radii, level, size, 64)
+    overlap = []
+    source_fields = ("g_bar", "g_sink", "residuals_dex", "flags")
+    native_fields = ("radius_kpc", "vphi_kms", "vc_kms", "vr_rms_kms", "sigma_phi_kms",
+                     "native_leaves", "g_grav", "g_rot")
+    for i, local in enumerate(inner["rings"]):
+        wider = full["rings"][i]
+        if any(local[key] != wider[key] for key in native_fields):
+            raise ValueError("Changing the source cutout changed a native ring measurement")
+        reference = {key: wider[key] for key in source_fields}
+        if i < count:
+            local.update(source_window="inner", full_source_reference=reference,
+                         radial_momentum=wider["radial_momentum"])
+            full["rings"][i] = local
+        else:
+            overlap.append(dict(radius_kpc=local["radius_kpc"], full=reference,
+                                inner={key: local[key] for key in source_fields}))
+    full.update(inner_sources=inner["sources"], source_window_overlap=overlap)
+
+
 def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
+    radii = np.asarray(radii, dtype=float)
+    if (radii.ndim != 1 or radii.size < 3 or not np.isfinite(radii).all()
+            or radii[0] <= 0 or not (np.diff(radii) > 0).all()):
+        raise ValueError("Expected at least three increasing positive radii")
     stages = {}
     states = measurements["models"]
     for m, path in paths.items():
@@ -110,9 +141,19 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
             raise ValueError("Unmatched "+key)
 
     box = min(cat["physical_box_kpc"] for cat in stages.values())
-    level = min(21, math.floor(math.log2(box*size/(3*max(radii)))))
+    level = source_level(box, radii[-1], size)
     if not 1 <= level <= 21 or size*2 > 2**level:
         raise ValueError("The three source grids must fit within the periodic box")
+    full_cell = box / 2**level
+    count = int(np.searchsorted(radii, 2*full_cell))
+    # Include resolvable rings in both windows for a source-extent comparison.
+    inner_radii = radii[:max(3, count+1)]
+    inner_level = source_level(box, inner_radii[-1], size) if count else level
+    grid = dict(base_level=level, base_cells=size, base_cell_kpc=full_cell)
+    if inner_level > level:
+        grid["inner"] = dict(base_level=inner_level, base_cell_kpc=box/2**inner_level,
+                             measured_radii_kpc=inner_radii.tolist(),
+                             adopted_radii_kpc=radii[:count].tolist())
 
     output = {}
     for m, cat in stages.items():
@@ -125,15 +166,22 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
             row["status"] = "no_stellar_frame_in_g451_tracer" if enrolled else "no_stellar_frame"
         elif chosen is not None:
             row["selected"] = chosen
+            for ring in row["rings"]:
+                ring["source_window"] = "full"
+            if "inner" in grid:
+                inner_profile(paths[m], cat, chosen, row, inner_radii, inner_level, size, count)
             row["particle_aperture"] = particle_counts(paths[m], chosen["centre_box"],
-                                                       cat["physical_box_kpc"], max(radii))
+                                                       cat["physical_box_kpc"], radii[-1])
         output[m] = row
     common = common_rings(output)
+    source_windows = {ring["radius_kpc"]:ring["source_window"] for ring in output["l"]["rings"]}
+    for ring in common:
+        ring["source_window"] = source_windows[ring["radius_kpc"]]
     associated = all("particle_aperture" in row for row in output.values())
     sampled = associated and all(row["particle_aperture"]["reaches_reference_particle_count"]
                                  for row in output.values())
     return dict(stage=measurements["stage"], aexp=stages["l"]["scale_factor"],
-                proper_radii_kpc=list(radii), grid=dict(base_level=level, base_cells=size),
+                proper_radii_kpc=radii.tolist(), grid=grid,
                 models=output, common_streaming_rings=common,
                 meets_reference_particle_count=sampled,
                 scope="Independent stellar associations centred within the G451 gas tracer in each cosmology.")

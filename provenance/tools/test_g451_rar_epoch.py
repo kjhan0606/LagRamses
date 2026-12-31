@@ -39,6 +39,37 @@ class EpochTest(unittest.TestCase):
             self.assertAlmostEqual(both["common_streaming_rings"][0]["q_minus_l_dex"]["rotation"]["fine"],
                                    np.log10(4.))
 
+    def test_inner_grid_recovers_source_resolution_but_respects_native_cells(self):
+        with TemporaryDirectory() as temp:
+            paths = {m: Path(temp)/(m+".h5") for m in ("l","q")}
+            for m, path in paths.items():
+                q = m=="q"
+                fixture(path,q,level=6,pressure_curvature=.25)
+                with h5py.File(path,"r+") as f:
+                    gas = f["hydro/level_6"]
+                    gas["uold_19" if q else "uold_18"] = .8*gas["uold_1"][:]
+            state = dict(stage="test", models={m:dict(aexp=1., active_stars=4) for m in paths})
+            result = paired_epoch(paths,state,radii=(1.4,2.4,3.4,4.4,8.,10.),size=16)
+            self.assertAlmostEqual(result["grid"]["base_cell_kpc"],2.)
+            self.assertAlmostEqual(result["grid"]["inner"]["base_cell_kpc"],1.)
+            self.assertEqual(result["grid"]["inner"]["adopted_radii_kpc"],[1.4,2.4,3.4])
+            for row in result["models"].values():
+                unresolved, inner, join = (row["rings"][i] for i in (0,1,3))
+                self.assertIn("fewer_than_two_cells_per_radius",unresolved["flags"])
+                self.assertEqual(inner["source_window"],"inner")
+                self.assertIn("fewer_than_two_cells_per_radius",inner["full_source_reference"]["flags"])
+                self.assertNotIn("fewer_than_two_cells_per_radius",inner["flags"])
+                self.assertEqual(inner["radial_momentum"]["radial_stencil"]["radii_kpc"],
+                                 [1.4,2.4,3.4])
+                self.assertEqual(join["source_window"],"full")
+                self.assertEqual(row["source_window_overlap"][0]["full"]["g_bar"],join["g_bar"])
+                self.assertGreater(row["source_window_overlap"][0]["inner"]["g_bar"]["fine"],0.)
+            common = {r["radius_kpc"]:r for r in result["common_streaming_rings"]}
+            self.assertNotIn(1.4,common)
+            self.assertEqual(common[2.4]["source_window"],"inner")
+            self.assertEqual(common[4.4]["source_window"],"full")
+            self.assertAlmostEqual(common[2.4]["q_minus_l_dex"]["rotation"]["fine"],np.log10(4.))
+
     def test_periodic_particle_aperture(self):
         with TemporaryDirectory() as temp:
             path = Path(temp)/"particles.h5"

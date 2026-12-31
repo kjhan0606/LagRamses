@@ -11,16 +11,16 @@ from g451_rar import pair
 from rar_zoom_source import CHILD
 
 
-def fixture(path, q, *, radial=False, pressure_curvature=0.):
-    # Same physical gas and stars in 32 proper kpc. Different bulk velocity,
-    # stellar IDs, native gravity amplitude and gas rotation. Not an evolution.
+def fixture(path, q, *, radial=False, pressure_curvature=0., level=5):
+    # The two models have the same physical gas and stars, with 1 kpc cells.
+    # Bulk velocities, stellar IDs, native gravity and rotation differ.
     om = .05 if q else .3
-    n = 32
-    centre = np.array([16.34,15.94,16.08])
+    n = 2**level
+    centre = n/2 + np.array([.34,-.06,.08])
     bulk = np.array([5.,-2.,7.])*(1 if q else -1)
     with h5py.File(path,"w") as f:
-        f.create_group("header").attrs.update(aexp=1.,boxlen_ini=.0224,h0=70.,
-            omega_m=om,omega_b=.05,levelmin=5,nlevelmax=5,boxlen=1.,nboundary=0,
+        f.create_group("header").attrs.update(aexp=1.,boxlen_ini=.0007*n,h0=70.,
+            omega_m=om,omega_b=.05,levelmin=level,nlevelmax=level,boxlen=1.,nboundary=0,
             gamma=5/3,qumond_force_enabled=int(q),qumond_source_generation=12,nstep_coarse=12)
         p = f.create_group("particles")
         p.attrs["npart_total"] = 4 if q else 5
@@ -30,13 +30,13 @@ def fixture(path, q, *, radial=False, pressure_curvature=0.):
         stars = np.array([[.2,0,0],[0,.2,0],[-.2,0,0],[0,-.2,0]])
         if not q:
             stars = np.vstack((stars,[0.,0.,0.]))
-        parent = np.indices((16,)*3).reshape(3,-1).T
+        parent = np.indices((n//2,)*3).reshape(3,-1).T
         cell = (2*parent[:,None,:]+CHILD).reshape(-1,3)+.5
         x = cell-centre
-        octs = f.create_group("amr/level_5")
+        octs = f.create_group(f"amr/level_{level}")
         octs["son_flag"] = np.zeros(len(x),dtype=int)
-        gas = f.create_group("hydro/level_5")
-        gravity = f.create_group("gravity/level_5")
+        gas = f.create_group(f"hydro/level_{level}")
+        gravity = f.create_group(f"gravity/level_{level}")
         v = (2 if q else 1)*(x if radial else np.cross([0.,0.,1.],x))+bulk
         rho = np.full(len(x),.04/om)
         gas["uold_1"] = rho
