@@ -31,8 +31,10 @@ case "$stage" in
     extend) marker=EXTENDED; l=1804770; q=1804769; num=00003 ;;
     step621) marker=STEP621; l=1804836; q=1804835; num=00004 ;;
     z39)
-        [[ $# == 3 || $# == 4 || ( $# == 5 && $5 =~ ^[1-9][0-9]*$ ) ]]
-        marker=Z39; l=1804895; q=${5:-1907888}; num=00005 ;;
+        [[ $# -ge 3 && $# -le 6 ]]
+        if [[ $# -ge 5 ]]; then [[ $5 =~ ^[1-9][0-9]*$ ]]; fi
+        if [[ $# == 6 ]]; then [[ $6 =~ ^[1-9][0-9]*$ && $6 != 1804895 ]]; fi
+        marker=Z39; l=${6:-1804895}; q=${5:-1907888}; num=00005 ;;
     z29)
         # z29 Z39_PAIR_JOB Z39_PAIR_REV LCDM_JOB QUMOND_JOB [QUMOND_Z34_JOB]
         [[ $# == 6 || $# == 7 ]] || exit 2
@@ -183,6 +185,15 @@ fi
 for m in "${models[@]}"; do
     dir=$base/runs/g451_${stage}_${m}_${!m}
     grep -Fxq "G451_${marker}_VERIFIED $m" "$dir/COMPLETE"
+    if [[ $stage == z39 && $m == l && $l != 1804895 ]]; then
+        /home/kjhan/miniconda3/bin/python -sB - "$dir/policy.json" <<'PY'
+import json
+import sys
+with open(sys.argv[1]) as stream:
+    policy = json.load(stream)
+assert policy['hydro_transport'] == 'llf_sonic_minmod'
+PY
+    fi
     if [[ $m == q && -n $mid ]]; then num=00007; fi
     if [[ ( $stage == z24 || $stage == z19 ) && $m == q ]];then
         num=$(printf '%05d' "$((10#$pqnum+1))")

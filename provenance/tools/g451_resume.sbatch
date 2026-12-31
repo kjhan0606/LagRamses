@@ -105,6 +105,15 @@ elif [[ ${1:-} == --from-resume || ${1:-} == --from-extend ]]; then
 fi
 model=${1:?gravity model}
 remap=false
+llf_control=
+case ${3:-} in
+ --llf-control|--llf-control-check)
+    [[ $target == g451 && $phase == z39 && $previous == step621 && $model == l &&
+       $parent_id == 1804836 && $# == 3 && $2 == 1804835 ]]
+    llf_control=$3
+    if [[ $llf_control == --llf-control-check ]]; then phase=z39_llf_check; fi
+    ;;
+esac
 if [[ ${2:-} == --remap ]]; then
     [[ $target == g451 && $phase == z29 && $previous == z39 && $model == q && $# == 2 ]] || exit 2
     remap=true
@@ -246,6 +255,33 @@ if [[ -n $route ]];then
 else
     py zoom_resume.py "$prepare" "$model" "$prior" "${options[@]}" >policy.json
 fi
+if [[ -n $llf_control ]]; then
+    reference=$base/runs/g451_z39_l_1804895
+    cmp effective.nml "$reference/effective.nml"
+    grep -Fxq "$(sha256sum effective.nml)" "$reference/inputs.sha256"
+    for module in g451_rank_epoch.py g451_writer.py; do show "$module" >"$module"; done
+    py - "$llf_control" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+from g451_rank_epoch import edit_hydro_transport, replace
+
+deck = Path('effective.nml')
+policy_path = Path('policy.json')
+policy = json.loads(policy_path.read_text())
+transport = 'llf_sonic_minmod'
+text = edit_hydro_transport(deck.read_text(), transport)
+policy['hydro_transport'] = transport
+if sys.argv[1] == '--llf-control-check':
+    nstepmax = policy['start_step'] + 2
+    text = replace(text, 'nstepmax', policy['start_step'] + 512, nstepmax)
+    text = replace(text, 'aout', format(policy['scheduled_aout'], '.17g'), '1.1')
+    policy.update(scheduled_aout=1.1, expected_new_dumps=0, nstepmax=nstepmax)
+deck.write_text(text)
+policy_path.write_text(json.dumps(policy, indent=2)+'\n')
+PY
+fi
 cat policy.json
 if [[ $remap == true ]]; then
     show g451_remap_restart.py >g451_remap_restart.py
@@ -253,6 +289,10 @@ if [[ $remap == true ]]; then
     cat guess.json
 elif [[ -z $route ]];then
     cp "$prior/ramses_final3d" .
+fi
+if [[ -n $llf_control ]]; then
+    cmp ramses_final3d "$reference/ramses_final3d"
+    grep -Fxq "$(sha256sum ramses_final3d)" "$reference/inputs.sha256"
 fi
 if [[ $phase == z34 || $previous == z34 ]]; then
     echo "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9  ramses_final3d" | sha256sum --strict --status -c -
@@ -272,6 +312,47 @@ srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1
 shopt -s nullglob
 logs=(rank_*.log); outputs=(output_[0-9]*); backups=(backup_*)
 test "${#logs[@]}" = "$ranks"
+if [[ -n $llf_control ]]; then
+    grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' rank_0.log
+    grep -Fq 'FFT direct solve DONE' rank_0.log
+    if grep -Eiq 'NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}";then exit 1;fi
+fi
+if [[ $llf_control == --llf-control-check ]]; then
+    test "${outputs[*]}" = "output_$readout"
+    test "${#backups[@]}" = 0
+    grep -q 'Run completed' rank_0.log
+    if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|nonpositive|godunov[+]sync lev=|Too many iterations in solve_cooling' "${logs[@]}"; then exit 1; fi
+    py zoom_resume.py compare l "$prior" "output_$readout/data_$readout.h5" >overlap.json
+    py - <<'PY' >budget.json
+import json
+from pathlib import Path
+import re
+
+import numpy as np
+
+from check_qumond_cosmo_step import records
+
+policy = json.loads(Path('policy.json').read_text())
+log = re.sub(r'RAR_GLOBAL_INVENTORY_V1\s*', 'RAR_GLOBAL_INVENTORY_V1',
+             Path('rank_0.log').read_text())
+start = policy['start_step']
+initial, = records(log, 'RAR_GLOBAL_INVENTORY_V1before_agn', 33)[:1]
+gas = records(log, 'RAR_GLOBAL_INVENTORY_V1after_cooling', 33)
+np.testing.assert_array_equal(gas[:, 0], [start, start+1])
+np.testing.assert_array_equal(gas[:, [22, 24, 32]], np.broadcast_to(
+    initial[[22, 24, 32]], (len(gas), 3)))
+np.testing.assert_allclose(gas[:, 3], initial[3], rtol=1.e-10, atol=0.)
+assert np.all(gas[:, 7] > 0) and np.all(np.diff(gas[:, 1]) > 0)
+print(json.dumps(dict(transport=policy['hydro_transport'], first_saved_step=start,
+    final_step=start+len(gas), final_aexp=float(gas[-1, 1]), steps=len(gas),
+    maximum_relative_gas_mass_error=float(np.max(abs(gas[:, 3]/initial[3]-1))),
+    new_snapshots=0), indent=2))
+PY
+    sha256sum --strict --status -c inputs.sha256
+    sha256sum policy.json inputs.sha256 overlap.json budget.json "${logs[@]}" >artifacts.sha256
+    echo G451_LLF_CONTROL_VERIFIED >COMPLETE
+    exit 0
+fi
 test "${outputs[*]}" = "output_$readout output_$writeout"
 test "${#backups[@]}" = 0
 test -L "output_$readout/data_$readout.h5"
