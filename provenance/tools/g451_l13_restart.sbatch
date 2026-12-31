@@ -110,8 +110,8 @@ PY
         sha256sum "$first/artifacts.sha256" job.sbatch revision.txt jobs.txt planner.txt >artifacts.sha256
         echo G451_L13_Z71_PLANNER_SUBMITTED >COMPLETE
         ;;
-    plan|plan-z49|plan-z59|plan-z49-tail|plan-z39)
-        [[ $# == 5 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" ]]
+    plan|plan-z49-tail|plan-z[0-9]*)
+        [[ ( $# == 5 || $# == 6 ) && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" ]]
         stage=$3 left=$4 right=$5 label=${mode#plan-}
         case $mode in
             plan) label=z71 ;;
@@ -123,7 +123,10 @@ PY
         verify "$staged" G451_PAIRED_READER_INPUTS_VERIFIED
         sha256sum "$staged/artifacts.sha256" >parents.sha256
         modules
+        review=
+        snapshots=()
         if [[ $label == z71 ]]; then
+            [[ $# == 5 ]]
             for spec in "l:$left:1801900:1802556" "q:$right:1801899:1802555"; do
                 IFS=: read -r model id old_first old_next <<<"$spec"
                 parent=$base/runs/g451_l13_epoch_${model}_$id
@@ -155,14 +158,23 @@ PY
                 plan-z39)
                     previous=z49
                     ;;
+                *)
+                    [[ $# == 6 && $6 =~ ^[1-9][0-9]*$ && $6 != "$4" && $6 != "$5" ]]
+                    previous=$(py -c 'import sys; from g451_l13_history import LATE_PREDECESSORS; print(LATE_PREDECESSORS[sys.argv[1]])' "$label")
+                    review=$base/analysis/g451_l13_${previous}_pair_$6
+                    verify "$review" "G451_L13_${previous^^}_PAIR_VERIFIED"
+                    grep -Fxq "$rev" "$review/revision.txt"
+                    sha256sum "$review"/{COMPLETE,artifacts.sha256,rotation_review.json} >>parents.sha256
+                    ;;
             esac
+            if [[ -z $review ]]; then [[ $# == 5 ]]; fi
             for spec in "l:$left" "q:$right"; do
                 IFS=: read -r model id <<<"$spec"
                 ancestry=$(py g451_l13_history.py "$base/runs" "$previous" "$model" "$id")
                 descendant=
                 {
                     read -r number
-                    [[ $number =~ ^[2-5]$ ]]
+                    [[ $number =~ ^[1-9][0-9]*$ && $number -ge 2 ]]
                     while read -r phase run; do
                         verify "$run" "G451_L13_${phase^^}_VERIFIED $model"
                         if [[ -n $descendant ]]; then
@@ -174,14 +186,37 @@ PY
                 } <<<"$ancestry"
                 grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$descendant/inputs.sha256"
                 sha256sum "$descendant/capacity.json" >>parents.sha256
+                output_number=$(printf '%05d' "$number")
+                snapshots+=("$base/runs/g451_l13_${previous}_${model}_$id/output_$output_number/data_$output_number.h5")
             done
             jobs=$left,$right
+        fi
+        review_products=()
+        if [[ -n $review ]]; then
+            printf 'l13-%s %s %s\n' "$previous" "${snapshots[@]}" | cmp - "$review/snapshots.txt"
+            cp "$review/rotation_review.json" .
+            decision=$(py -c '
+import json, math, sys
+from g451_l13_history import EPOCHS
+phase = sys.argv[1]
+result = json.load(open("rotation_review.json"))
+assert result["stage"] == "l13-" + phase
+assert math.isclose(result["aexp"], EPOCHS[phase], rel_tol=1.e-11)
+assert result["decision"] in {"continue_hydro", "compare_stellar_frame_curves"}
+print(result["decision"])' "$previous")
+            review_products=(rotation_review.json)
+            if [[ $decision == compare_stellar_frame_curves ]]; then
+                sha256sum --strict --status -c parents.sha256
+                sha256sum job.sbatch revision.txt parents.sha256 rotation_review.json >artifacts.sha256
+                printf 'G451_L13_STELLAR_RAR_READY %s\n' "$previous" >COMPLETE
+                exit 0
+            fi
         fi
         sacct -P --units=K -j "$jobs" \
             -o JobID,AllocCPUS,NTasks,MaxRSS,State,ExitCode,ElapsedRaw >accounting.psv
         py g451_l13_restart.py "$mode" "$base" "$stage" "$left" "$right" >plan.json
         cat plan.json
-        products=(plan.json l.nml q.nml)
+        products=(plan.json l.nml q.nml "${review_products[@]}")
         kind=run
         if [[ $label != z71 ]]; then kind=run-$label; fi
         if py -c 'import json; raise SystemExit(not json.load(open("plan.json"))["ready"])'; then
@@ -199,7 +234,7 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
             marker=G451_L13_${label^^}_RUNS_SUBMITTED
             read -r _ l < <(sed -n '1p' children.txt)
             read -r _ q < <(sed -n '2p' children.txt)
-            if [[ $label != z39 ]]; then
+            if [[ $label == z71 || $label == z59 || $label == z49 ]]; then
                 case $label in
                     z71) next=z49; plan_mode=plan-z49 ;;
                     z59) next=z49; plan_mode=plan-z49-tail ;;
@@ -214,12 +249,24 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
                     products+=("$next-planner.failed")
                 fi
             fi
-            if [[ $label == z49 || $label == z39 ]]; then
+            if [[ $label != z71 && $label != z59 ]]; then
                 show g451_l13_pair.sbatch >pair.sbatch
                 products+=(pair.sbatch)
                 if submit "rar-g451-l13-$label-pair" "$SLURM_JOB_ID:$l:$q" \
                     "$out/pair.sbatch" "$rev" "$stage" "$SLURM_JOB_ID" "$l" "$q" "$label" >"$label-analysis.txt"; then
                     products+=("$label-analysis.txt")
+                    next=$(py -c 'import sys; from g451_l13_history import LATE_SUCCESSORS; print(LATE_SUCCESSORS.get(sys.argv[1], ""))' "$label")
+                    if [[ -n $next ]]; then
+                        read -r analysed <"$label-analysis.txt"
+                        if submit "rar-g451-l13-$next-plan" "$SLURM_JOB_ID:$analysed" \
+                            "$out/job.sbatch" "$rev" "plan-$next" "$stage" "$l" "$q" "$analysed" >"$next-planner.txt"; then
+                            products+=("$next-planner.txt")
+                        else
+                            printf 'Could not register the %s planner after analysis %s\n' "$next" "$analysed" >"$next-planner.failed"
+                            cat "$next-planner.failed" >&2
+                            products+=("$next-planner.failed")
+                        fi
+                    fi
                 else
                     echo "Could not register the L13 paired analysis after $l and $q" >"$label-analysis.failed"
                     cat "$label-analysis.failed" >&2
@@ -258,10 +305,11 @@ raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
         sha256sum job.sbatch revision.txt *.py accounting.psv parents.sha256 "${products[@]}" >artifacts.sha256
         echo "$marker" >COMPLETE
         ;;
-    run|run-z59|run-z49|run-z39)
+    run|run-z[0-9]*)
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && ( $4 == l || $4 == q ) ]]
         label=${mode#run-}
         if [[ $mode == run ]]; then label=z71; fi
+        [[ $label =~ ^z[1-9][0-9]?$ ]]
         planner=$base/analysis/g451_l13_${label}_plan_$3 model=$4
         verify "$planner" "G451_L13_${label^^}_RUNS_SUBMITTED"
         grep -Fxq "$model $SLURM_JOB_ID" "$planner/children.txt"
@@ -302,6 +350,21 @@ print(p["parent"], p["ranks"], p["node_gib"], format(p["scheduled_aout"], ".17g"
         cp "$parent"/{ramses_final3d,check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
         cmp ramses_final3d "$parent/ramses_final3d"
         modules
+        transport=$(py - <<'PY'
+import json
+from pathlib import Path
+
+from g451_l13_restart import setting
+
+expected = json.loads(Path("policy.json").read_text())["hydro_transport"]
+deck = Path("effective.nml").read_text()
+assert [setting(deck, key) for key in ("riemann", "slope_type")] == expected
+print("llf_sonic_minmod" if expected == ["'llf'", "9"] else "hllc_minmod")
+PY
+)
+        if [[ $transport == llf_sonic_minmod ]]; then
+            LC_ALL=C grep -aFq RAR_SONIC_SLOPE_V1 ramses_final3d
+        fi
         show zoom_resume.py >zoom_resume.py
         if [[ $label == z71 ]]; then
             cp "$parent/runtime.sh" zoom_hydro_runtime.sh
@@ -332,6 +395,9 @@ print(p["parent"], p["ranks"], p["node_gib"], format(p["scheduled_aout"], ".17g"
         test "${#backups[@]}" = 0
         grep -Fq 'Run completed' rank_0.log
         grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
+        if [[ $transport == llf_sonic_minmod ]]; then
+            grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' rank_0.log
+        fi
         if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling|NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}"; then
             exit 1
         fi

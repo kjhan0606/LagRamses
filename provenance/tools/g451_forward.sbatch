@@ -27,7 +27,7 @@ echo "$rev" >revision.txt
 mkdir tools
 for name in g451_forward g451_rank_epoch g451_writer g451_live_header g451_population g451_same \
     g451_z24 g451_next g451_window g451_ranked g451_resources g451_budget g451_remap_restart \
-    peak_qpp_p3_epoch zoom_checkpoint_outlook zoom_resume;do
+    peak_qpp_p3_epoch zoom_checkpoint_outlook zoom_resume g451_rotation_extent;do
     show "tools/$name.py" >"tools/$name.py"
 done
 for f in g451_forward.sbatch g451_resume.sbatch g451_pair_update.sbatch g451_rar_epoch.sbatch \

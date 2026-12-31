@@ -10,9 +10,9 @@ import h5py
 
 from g451_budget import interval
 from g451_l13_continue import GIB, L12, MAX_HOURS, l13_layout, mpi_accounting
-from g451_l13_history import EPOCHS, history
+from g451_l13_history import EPOCHS, LATE_PREDECESSORS, history
 from g451_population import stellar_budget, transition
-from g451_rank_epoch import replace
+from g451_rank_epoch import edit_hydro_transport, replace
 from g451_resources import read_accounting
 from g451_writer import check as check_writer
 
@@ -23,7 +23,7 @@ L12_REFERENCES = {
     "z49": ("step621", {"l": ("1804836", 772), "q": ("1804835", 621)}),
 }
 L12_Z49 = {model: job for model, (job, _) in L12_REFERENCES["z49"][1].items()}
-PARENT_EPOCH = {"z59": "z71", "z49": "z71", "z49-tail": "z59", "z39": "z49"}
+PARENT_EPOCH = {"z59": "z71", "z49": "z71", "z49-tail": "z59", "z39": "z49", **LATE_PREDECESSORS}
 
 
 def read(path):
@@ -139,6 +139,7 @@ def plan(base, stage, left, right, table, output):
                                  expected_cdm=cdm, start_aexp=previous["aexp"],
                                  start_step=previous["step"], noutput=1, scheduled_aout=target,
                                  periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
+                                 hydro_transport=transports[model],
                                  rank_gib=rank_gib, node_gib=16 * rank_gib, input_number=1, output_number=2,
                                  parent_marker=f"G451_L13_EPOCH_VERIFIED {model}")
     left_plan, right_plan = (model_plans[model] for model in "lq")
@@ -241,11 +242,21 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
                                            rank_gib, from_a=target)
         decks[model] = restart_deck(text, model, saved, target, budget["nstepmax"],
                                     number=number, parent_limit=parent_policy["nstepmax"])
+        selected_transport = transports[model]
+        if label == "z39":
+            if selected_transport == ["'hllc'", "1"]:
+                decks[model] = edit_hydro_transport(decks[model], "llf_sonic_minmod")
+            elif selected_transport != ["'llf'", "9"]:
+                raise ValueError("Unexpected parent hydro transport for the matched LLF restart")
+            selected_transport = ["'llf'", "9"]
+        elif label in LATE_PREDECESSORS and selected_transport != ["'llf'", "9"]:
+            raise ValueError("The late L13 restart requires the matched LLF transport")
         cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
         model_plans[model] = dict(**budget, parent_job=job, parent=str(parent), writer=record,
                                  expected_cdm=cdm, start_aexp=saved["aexp"],
                                  start_step=saved["step"], noutput=1, scheduled_aout=target,
                                  periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
+                                 hydro_transport=selected_transport,
                                  rank_gib=rank_gib, node_gib=16 * rank_gib,
                                  input_number=number, output_number=number + 1,
                                  parent_marker=f"G451_L13_{parent_stage.upper()}_VERIFIED {model}")
@@ -259,7 +270,8 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
     ready = free > required and all(p["passes_time"] and p["passes_memory"] for p in budgets)
     for model, deck in decks.items():
         (output / f"{model}.nml").write_text(deck)
-    report = dict(stage=stage, ready=ready, models=model_plans, hydro_transport=transports["l"],
+    report = dict(stage=stage, ready=ready, models=model_plans,
+                  hydro_transport=model_plans["l"]["hydro_transport"], parent_hydro_transport=transports["l"],
                   free_bytes=free, required_free_bytes=required)
     if tail:
         report["remaining_after_intermediate"] = dict(target_a=tail_target, models=tail)

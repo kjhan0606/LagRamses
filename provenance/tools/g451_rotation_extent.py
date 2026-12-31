@@ -72,6 +72,52 @@ def common_tagged_intervals(branches):
     return sorted(covered[0] & covered[1])
 
 
+def rotation_candidates(report):
+    """Find adjacent shared radii with one rotation sense within each stellar frame."""
+    radii = report["proper_radii_kpc"]
+    common = {row["radius_kpc"] for row in report["common_streaming_rings"]}
+    if not common.issubset(radii):
+        raise ValueError("RAR radii differ from the paired sampling")
+    profiles = [{r["radius_kpc"]: r["vphi_kms"] for r in report["models"][model]["rings"]}
+                for model in ("l", "q")]
+    intervals = [[a, b] for a, b in pairwise(radii)
+                 if {a, b} <= common and all(profile[a] * profile[b] > 0 for profile in profiles)]
+    return dict(common_radii_proper_kpc=sorted(common), candidate_intervals_proper_kpc=intervals)
+
+
+def stellar_resolution(report, resolved):
+    """Check G451's particle-count bound at the same stellar centre as the RAR."""
+    epoch = report["aexp"]
+    if (resolved["stage"] != report["stage"] or not resolved["verified_rar_report"]
+            or not math.isclose(resolved["z"], 1 / epoch - 1, rel_tol=1.e-11)):
+        raise ValueError("resolution epoch or RAR link")
+    for model in ("l", "q"):
+        row = resolved["models"][model]
+        if (row["stellar_association"] != report["models"][model]["selected"]
+                or not math.isclose(row["aexp"], epoch, rel_tol=1.e-11)):
+            raise ValueError("resolution measured another stellar centre")
+    radius = resolved["models"]["l"]["overdensity_at_stellar_centre"]
+    target = 1_000_000
+    low, high = radius["fine_cdm_count_bounds"]
+    if (radius["centre_box"] != report["models"]["l"]["selected"]["centre_box"]
+            or radius["finest_cdm_target"] != target or not 0 <= low <= high):
+        raise ValueError("invalid finest CDM count at the selected centre")
+    return dict(count_bounds=[low, high], target=target,
+                meets_target=radius["status"] == "radius_bracketed" and low >= target)
+
+
+def stellar_frame_readiness(report, resolution):
+    """Apply the same comparison criteria to the two resolution sequences."""
+    result = dict(stage=report["stage"], aexp=report["aexp"], lcdm_resolution=None, decision="continue_hydro",
+                  **rotation_candidates(report))
+    if result["candidate_intervals_proper_kpc"]:
+        verdict = stellar_resolution(report, resolution)
+        result["lcdm_resolution"] = verdict
+        if verdict["meets_target"]:
+            result["decision"] = "compare_stellar_frame_curves"
+    return result
+
+
 def summarize(report, measurements, stage):
     model_names = {"l", "q"}
     if (report["stage"] != stage or report["scope"] != "pair"

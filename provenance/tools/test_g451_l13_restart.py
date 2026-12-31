@@ -219,6 +219,8 @@ class L13Restart(unittest.TestCase):
 
                 evolved = fixed_epoch(root, "2000", "4001", "4002", table, root, destination="z39")
                 self.assertTrue(evolved["ready"])
+                self.assertEqual(evolved["parent_hydro_transport"], ["'hllc'", "1"])
+                self.assertEqual(evolved["hydro_transport"], ["'llf'", "9"])
                 for model in "lq":
                     arm = evolved["models"][model]
                     self.assertEqual((arm["input_number"], arm["output_number"]), (3, 4))
@@ -227,6 +229,8 @@ class L13Restart(unittest.TestCase):
                     deck = (root / f"{model}.nml").read_text()
                     self.assertEqual(setting(deck, "nrestart"), "3")
                     self.assertEqual(float(setting(deck, "aout")), .025)
+                    self.assertEqual([setting(deck, key) for key in ("riemann", "slope_type")],
+                                     arm["hydro_transport"])
 
                 table["3002.0"]["ElapsedRaw"] = "144000"
                 too_slow = fixed_epoch(root, "2000", "3001", "3002", table, root)
@@ -251,7 +255,8 @@ class L13Restart(unittest.TestCase):
                                     for row in split["remaining_after_intermediate"]["models"].values()))
                 self.assertGreater(split["required_free_bytes"], direct["required_free_bytes"])
                 for base_job, label, destination, target, count in (
-                        (5000, "z59", "z49-tail", A49, 4), (6000, "z49", "z39", 1 / 40, 5)):
+                        (5000, "z59", "z49-tail", A49, 4), (6000, "z49", "z39", 1 / 40, 5),
+                        (7000, "z39", "z29", 1 / 30, 6)):
                     for i, model in enumerate("lq", start=1):
                         job = str(base_job + i)
                         arm = split["models"][model]
@@ -276,6 +281,8 @@ class L13Restart(unittest.TestCase):
                     for arm in split["models"].values():
                         self.assertEqual(arm["scheduled_aout"], target)
                         self.assertEqual((arm["input_number"], arm["output_number"]), (count-1, count))
+                self.assertEqual(split["parent_hydro_transport"], ["'llf'", "9"])
+                self.assertEqual(split["hydro_transport"], ["'llf'", "9"])
 
                 saved = root / "runs/g451_l13_z49_q_6002/policy.json"
                 policy = json.loads(saved.read_text())

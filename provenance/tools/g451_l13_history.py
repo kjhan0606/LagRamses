@@ -19,6 +19,11 @@ PARENTS = {
     "z49": ("z71", "z59"),
     "z39": ("z49",),
 }
+LATE_EPOCHS = (39, 29, 24, 19, 14, 9, 7, 4)
+LATE_SUCCESSORS = {f"z{source}": f"z{target}" for source, target in zip(LATE_EPOCHS, LATE_EPOCHS[1:])}
+LATE_PREDECESSORS = {target: source for source, target in LATE_SUCCESSORS.items()}
+EPOCHS.update({f"z{z}": 1 / (1 + z) for z in LATE_EPOCHS})
+PARENTS.update({target: (source,) for target, source in LATE_PREDECESSORS.items()})
 
 
 def history(runs, label, model, job):
@@ -39,7 +44,7 @@ def history(runs, label, model, job):
 
         plan = json.loads((run / "policy.json").read_text())
         number = plan["output_number"]
-        if (type(number) is not int or not 2 <= number <= 5
+        if (type(number) is not int or not 2 <= number <= len(EPOCHS)
                 or plan.get("input_number", number - 1) != number - 1
                 or expected is not None and number != expected):
             raise ValueError("The L13 restart record names a different parent output")

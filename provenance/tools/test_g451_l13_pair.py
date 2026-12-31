@@ -12,6 +12,7 @@ import numpy as np
 
 from g451_l13_pair import EPOCH, STAGE, analyse
 from g451_resolution import cdm_mass, initial_cdm_ledger
+from g451_rotation_extent import stellar_frame_readiness
 
 
 class InitialLedger(unittest.TestCase):
@@ -49,7 +50,8 @@ class InitialLedger(unittest.TestCase):
     def test_resolution_uses_the_same_stellar_centre_as_rar(self):
         centre = dict(first_star_id=9, stars=5, centre_box=[.98, .12, .45])
         cohort = dict(finest_level=13, count=3, lightest_mass=1.e-12)
-        rar = dict(stage=STAGE, aexp=EPOCH, models={"l": dict(selected=centre, group=centre), "q": {}})
+        rar = dict(stage=STAGE, aexp=EPOCH, proper_radii_kpc=[1., 2., 3.], common_streaming_rings=[],
+                   models={"l": dict(selected=centre, group=centre, rings=[]), "q": {"rings": []}})
 
         def region(path, model, ids, masks, lookup):
             return np.ones(2), np.full(2, .5), dict(aexp=EPOCH, active_stars=5 if model == "l" else 0)
@@ -78,8 +80,42 @@ class InitialLedger(unittest.TestCase):
                 self.assertEqual(args[3]["finest_level"], 13)
                 self.assertEqual(options["association"], centre if model == "l" else None)
             self.assertTrue(json.loads(Path("resolution.json").read_text())["verified_rar_report"])
+            review = json.loads(Path("rotation_review.json").read_text())
+            self.assertEqual(review["decision"], "continue_hydro")
+            self.assertFalse(review["candidate_intervals_proper_kpc"])
             gas = json.loads(Path("gas_streaming.json").read_text())
             self.assertIsNone(gas["common_tagged_streaming_samples_proper_kpc"])
+
+
+class ComparisonReadiness(unittest.TestCase):
+    def test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre(self):
+        epoch = 1 / 30
+        stage = "l13-z29"
+        centres = {"l": [.12, .25, .38], "q": [.14, .26, .41]}
+        groups = {model: dict(stars=30, first_star_id=2, centre_box=centre)
+                  for model, centre in centres.items()}
+        radii = [1., 2., 3.]
+        models = {
+            model: dict(selected=groups[model], rings=[dict(radius_kpc=radius, vphi_kms=speed)
+                        for radius, speed in zip(radii, velocities)])
+            for model, velocities in (("l", [23., 25., -21.]), ("q", [-24., -27., -29.]))
+        }
+        report = dict(stage=stage, aexp=epoch, proper_radii_kpc=radii, models=models,
+                      common_streaming_rings=[dict(radius_kpc=r) for r in radii])
+        resolved = {model: dict(aexp=epoch, stellar_association=group) for model, group in groups.items()}
+        count = dict(centre_box=centres["l"], status="radius_bracketed", finest_cdm_target=1_000_000,
+                     fine_cdm_count_bounds=[999_999, 1_000_020])
+        resolved["l"]["overdensity_at_stellar_centre"] = count
+        census = dict(stage=stage, z=29, verified_rar_report=True, models=resolved)
+
+        review = stellar_frame_readiness(report, census)
+        self.assertEqual(review["candidate_intervals_proper_kpc"], [[1., 2.]])
+        self.assertEqual(review["decision"], "continue_hydro")
+        count["fine_cdm_count_bounds"][0] = 1_000_000
+        self.assertEqual(stellar_frame_readiness(report, census)["decision"], "compare_stellar_frame_curves")
+        count["centre_box"] = centres["q"]
+        with self.assertRaisesRegex(ValueError, "at the selected centre"):
+            stellar_frame_readiness(report, census)
 
 
 if __name__ == "__main__":

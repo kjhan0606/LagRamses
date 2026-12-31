@@ -6,15 +6,16 @@ from pathlib import Path
 import sys
 
 from g451_ic_resolution import registration
+from g451_l13_history import EPOCHS as CHECKPOINT_EPOCHS, LATE_EPOCHS
 from g451_rar_epoch import paired_epoch
 from g451_region_history import measure as region_measure
 from g451_resolution import initial_cdm_ledger, measure, stellar_associations
-from g451_rotation_extent import common_tagged_intervals, measure_branch
+from g451_rotation_extent import common_tagged_intervals, measure_branch, stellar_frame_readiness
 
 
 STAGE = "l13-z49"
-EPOCH = 0.020007157295233967
-EPOCHS = {STAGE: EPOCH, "l13-z39": 1 / 40}
+EPOCH = CHECKPOINT_EPOCHS["z49"]
+EPOCHS = {STAGE: EPOCH, **{f"l13-z{z}": CHECKPOINT_EPOCHS[f"z{z}"] for z in LATE_EPOCHS}}
 
 
 def write(name, result):
@@ -61,8 +62,9 @@ def analyse(paths, origin, capacity, *, stage=STAGE):
         census = {m: pool.submit(measure, path, m, report, ledger, association=associations.get(m))
                   for m, path in paths.items()}
         models = {m: result.result() for m, result in census.items()}
-    write("resolution.json", dict(stage=stage, z=report["z"], models=models,
-                                 verified_rar_report=True))
+    resolution = dict(stage=stage, z=report["z"], models=models, verified_rar_report=True)
+    write("resolution.json", resolution)
+    write("rotation_review.json", stellar_frame_readiness(rar, resolution))
     with ThreadPoolExecutor(max_workers=2) as pool:
         gas = {m: pool.submit(measure_branch, path, m, report["models"]) for m, path in paths.items()}
         profiles = {m: result.result() for m, result in gas.items()}

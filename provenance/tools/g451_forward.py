@@ -1,6 +1,5 @@
 """Continue the verified G451 pair at matched expansion factors."""
 from contextlib import chdir
-from itertools import pairwise
 import json
 import math
 import os
@@ -17,6 +16,7 @@ import g451_z24 as scheduler
 from g451_budget import project, series
 from g451_next import L_BINARY, require
 from g451_ranked import projected_cost
+from g451_rotation_extent import rotation_candidates, stellar_resolution
 from g451_window import fits
 
 BASE = Path('/gpfs/kjhan/RAR_QUMOND')
@@ -78,20 +78,6 @@ def pair_paths(z, jobs, pair, pair_revision, mass):
     return paths
 
 
-def rotation_candidates(report):
-    """Find adjacent eligible samples that agree in rotation sense within each model."""
-    radii = report['proper_radii_kpc']
-    common = {row['radius_kpc'] for row in report['common_streaming_rings']}
-    require(common.issubset(radii), 'RAR radii differ from the paired sampling')
-    profiles = [{r['radius_kpc']: r['vphi_kms'] for r in report['models'][model]['rings']}
-                for model in ('l', 'q')]
-    intervals = [
-        [a, b] for a, b in pairwise(radii)
-        if {a, b} <= common and all(profile[a]*profile[b] > 0 for profile in profiles)
-    ]
-    return dict(common_radii_proper_kpc=sorted(common), candidate_intervals_proper_kpc=intervals)
-
-
 def review_stellar_resolution(revision, stage, source, rar, resolution, report):
     scheduler.verify(resolution, f'G451_RESOLUTION_VERIFIED {stage}', revision,
                      'parents.sha256', 'inputs.sha256')
@@ -100,22 +86,7 @@ def review_stellar_resolution(revision, stage, source, rar, resolution, report):
                 'resolution used a different paired output')
     require((resolution/'stellar_rar.json').read_bytes() == (rar/'pair.json').read_bytes(),
             'resolution used a different stellar-frame measurement')
-    resolved = load(resolution/'resolution.json')
-    epoch = report['aexp']
-    require(resolved['stage'] == stage and resolved['verified_rar_report'] and
-            math.isclose(resolved['z'], 1/epoch-1, rel_tol=1.e-11), 'resolution epoch or RAR link')
-    for model in ('l', 'q'):
-        row = resolved['models'][model]
-        require(row['stellar_association'] == report['models'][model]['selected'] and
-                math.isclose(row['aexp'], epoch, rel_tol=1.e-11), 'resolution measured another stellar centre')
-    radius = resolved['models']['l']['overdensity_at_stellar_centre']
-    target = 1_000_000
-    low, high = radius['fine_cdm_count_bounds']
-    require(radius['centre_box'] == report['models']['l']['selected']['centre_box'] and
-            radius['finest_cdm_target'] == target and 0 <= low <= high,
-            'invalid finest CDM count at the selected centre')
-    return dict(count_bounds=[low, high], target=target,
-                meets_target=radius['status'] == 'radius_bracketed' and low >= target)
+    return stellar_resolution(report, load(resolution/'resolution.json'))
 
 
 def review_rotation(revision, z, pair, analysis, res_id):

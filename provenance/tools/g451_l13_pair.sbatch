@@ -17,7 +17,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 stage=$2 planner_id=$3 l=$4 q=$5 label=${6:-z49}
 [[ ( $# == 5 || $# == 6 ) && $rev =~ ^[a-f0-9]{40}$ && $l != "$q" ]]
-[[ $label == z49 || $label == z39 ]]
+[[ $label =~ ^z[1-9][0-9]?$ ]]
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 for id in "$stage" "$planner_id" "$l" "$q"; do [[ $id =~ ^[1-9][0-9]*$ ]]; done
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -52,7 +52,7 @@ for model in l q; do
     grep -Fxq "$(sha256sum "$planner/artifacts.sha256")" "$run/inputs.sha256"
     ancestry=$("$py" -sB g451_l13_history.py "$base/runs" "$label" "$model" "$job")
     read -r number <<<"$ancestry"
-    [[ $number =~ ^[3-5]$ && ( -z $shared_number || $shared_number == "$number" ) ]]
+    [[ $number =~ ^[1-9][0-9]*$ && $number -ge 3 && ( -z $shared_number || $shared_number == "$number" ) ]]
     shared_number=$number
     "$py" -sB - "$run/policy.json" "$planner/plan.json" "$model" "$number" <<'PY'
 import json
@@ -115,5 +115,5 @@ sha256sum job.sbatch revision.txt *.py hilbert.f90 capacity.json parent_cells.cs
 "$py" -sB g451_l13_pair.py "${checkpoints[@]}" "$origin" capacity.json "l13-$label"
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 snapshots.txt ledger_source.txt \
-    tests.log particles.json report.json stellar_rar.json resolution.json gas_streaming.json >artifacts.sha256
+    tests.log particles.json report.json stellar_rar.json resolution.json gas_streaming.json rotation_review.json >artifacts.sha256
 echo "G451_L13_${label^^}_PAIR_VERIFIED" >COMPLETE
