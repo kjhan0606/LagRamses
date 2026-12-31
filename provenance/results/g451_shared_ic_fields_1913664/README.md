@@ -32,3 +32,7 @@ with two CPU cores. The [QUMOND counterpart](submissions.psv), job
 come from the verified seed archive. We checked the [realized field
 digests](measured.sha256) before and after reading the completed ΛCDM
 member. The job wrote compact measurements and checksums.
+
+The [common-input L12 evolution jobs](../g451_l12_common_epoch_1913722_1913723/)
+now wait for the two reader checks. Each model will provide a checkpoint
+at the same first redshift planned for the L13 runs.

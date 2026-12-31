@@ -1,0 +1,2 @@
+1913722|PENDING|sbatch --parsable --job-name=rar-g451-l12-common-l --ntasks=8 --cpus-per-task=1 --mem-per-cpu=20G --time=20:00:00 --kill-on-invalid-dep=yes --dependency=afterok:1912086 provenance/tools/g451_l12_epoch.sbatch f5aae1038ee7575065f4066c9b461c584d463a82 l 1912086 20
+1913723|PENDING|sbatch --parsable --job-name=rar-g451-l12-common-q --ntasks=16 --cpus-per-task=1 --mem-per-cpu=16G --time=16:00:00 --kill-on-invalid-dep=yes --dependency=afterok:1912087 provenance/tools/g451_l12_epoch.sbatch f5aae1038ee7575065f4066c9b461c584d463a82 q 1912087 16
