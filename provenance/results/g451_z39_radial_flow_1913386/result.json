@@ -1,0 +1,219 @@
+{
+  "cosmology": {
+    "aexp": 0.025,
+    "H0": 67.3600006103516,
+    "omega_m": 0.0493016988039017,
+    "omega_l": 0.95069831609726,
+    "omega_k": -1.49011611938477e-08
+  },
+  "redshift": 39.0,
+  "hubble_kms_per_proper_kpc": 3.784324999439504,
+  "total_rings": 18,
+  "resolved_rings": 14,
+  "outward_radial_mean_rings": 14,
+  "outward_differential_acceleration_rings": 14,
+  "proper_to_hubble_range": [
+    1.0090679747462223,
+    1.0151420257434949
+  ],
+  "samples": [
+    {
+      "centre": "tag",
+      "radius_proper_kpc": 0.25,
+      "resolved": false,
+      "peculiar_radial_kms": 0.0082607169541275,
+      "hubble_radial_kms": 0.946081249859876,
+      "proper_radial_kms": 0.9543419668140034,
+      "peculiar_to_hubble": 0.008731509006600644,
+      "inward_differential_acceleration_m_s2": -3.7646984549383064e-15,
+      "nonpositive_inward_azimuths": 60
+    },
+    {
+      "centre": "tag",
+      "radius_proper_kpc": 0.5,
+      "resolved": false,
+      "peculiar_radial_kms": 0.01959022670893079,
+      "hubble_radial_kms": 1.892162499719752,
+      "proper_radial_kms": 1.9117527264286827,
+      "peculiar_to_hubble": 0.010353353219838306,
+      "inward_differential_acceleration_m_s2": -8.808136718993306e-15,
+      "nonpositive_inward_azimuths": 61
+    },
+    {
+      "centre": "tag",
+      "radius_proper_kpc": 1.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.03431616352641548,
+      "hubble_radial_kms": 3.784324999439504,
+      "proper_radial_kms": 3.8186411629659194,
+      "peculiar_to_hubble": 0.009067974746222389,
+      "inward_differential_acceleration_m_s2": -1.443856862404373e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "tag",
+      "radius_proper_kpc": 2.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.08023157726685075,
+      "hubble_radial_kms": 7.568649998879008,
+      "proper_radial_kms": 7.648881576145858,
+      "peculiar_to_hubble": 0.010600513602654878,
+      "inward_differential_acceleration_m_s2": -3.6348245769268274e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "tag",
+      "radius_proper_kpc": 4.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.15748784304033664,
+      "hubble_radial_kms": 15.137299997758015,
+      "proper_radial_kms": 15.294787840798351,
+      "peculiar_to_hubble": 0.01040395863619418,
+      "inward_differential_acceleration_m_s2": -6.748362140388465e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "tag",
+      "radius_proper_kpc": 8.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.31642111749045687,
+      "hubble_radial_kms": 30.27459999551603,
+      "proper_radial_kms": 30.591021113006487,
+      "peculiar_to_hubble": 0.010451702666173028,
+      "inward_differential_acceleration_m_s2": -1.4314063972286508e-13,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "full",
+      "radius_proper_kpc": 0.25,
+      "resolved": false,
+      "peculiar_radial_kms": 0.015278512063305433,
+      "hubble_radial_kms": 0.946081249859876,
+      "proper_radial_kms": 0.9613597619231814,
+      "peculiar_to_hubble": 0.016149259976950534,
+      "inward_differential_acceleration_m_s2": -8.280349145556645e-15,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "full",
+      "radius_proper_kpc": 0.5,
+      "resolved": true,
+      "peculiar_radial_kms": 0.028412055023063466,
+      "hubble_radial_kms": 1.892162499719752,
+      "proper_radial_kms": 1.9205745547428155,
+      "peculiar_to_hubble": 0.015015652739799872,
+      "inward_differential_acceleration_m_s2": -1.447798300957808e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "full",
+      "radius_proper_kpc": 1.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.05534150161876242,
+      "hubble_radial_kms": 3.784324999439504,
+      "proper_radial_kms": 3.8396665010582662,
+      "peculiar_to_hubble": 0.014623876550496864,
+      "inward_differential_acceleration_m_s2": -2.513174544877697e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "full",
+      "radius_proper_kpc": 2.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.1146046931265276,
+      "hubble_radial_kms": 7.568649998879008,
+      "proper_radial_kms": 7.683254692005535,
+      "peculiar_to_hubble": 0.015142025743494771,
+      "inward_differential_acceleration_m_s2": -5.3566526734929173e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "full",
+      "radius_proper_kpc": 4.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.22590334492204206,
+      "hubble_radial_kms": 15.137299997758015,
+      "proper_radial_kms": 15.363203342680057,
+      "peculiar_to_hubble": 0.01492362210932601,
+      "inward_differential_acceleration_m_s2": -1.0367694788404815e-13,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "full",
+      "radius_proper_kpc": 8.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.452863586722859,
+      "hubble_radial_kms": 30.27459999551603,
+      "proper_radial_kms": 30.72746358223889,
+      "peculiar_to_hubble": 0.014958532459221015,
+      "inward_differential_acceleration_m_s2": -2.05592024440056e-13,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "intersection",
+      "radius_proper_kpc": 0.25,
+      "resolved": false,
+      "peculiar_radial_kms": 0.01498408058000844,
+      "hubble_radial_kms": 0.946081249859876,
+      "proper_radial_kms": 0.9610653304398844,
+      "peculiar_to_hubble": 0.015838048351796138,
+      "inward_differential_acceleration_m_s2": -8.135069284209859e-15,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "intersection",
+      "radius_proper_kpc": 0.5,
+      "resolved": true,
+      "peculiar_radial_kms": 0.028286803134897384,
+      "hubble_radial_kms": 1.892162499719752,
+      "proper_radial_kms": 1.9204493028546492,
+      "peculiar_to_hubble": 0.014949457638594434,
+      "inward_differential_acceleration_m_s2": -1.1518322282488549e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "intersection",
+      "radius_proper_kpc": 1.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.05503126750667547,
+      "hubble_radial_kms": 3.784324999439504,
+      "proper_radial_kms": 3.8393562669461794,
+      "peculiar_to_hubble": 0.014541897832460517,
+      "inward_differential_acceleration_m_s2": -2.294037030251517e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "intersection",
+      "radius_proper_kpc": 2.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.11044111724786707,
+      "hubble_radial_kms": 7.568649998879008,
+      "proper_radial_kms": 7.679091116126875,
+      "peculiar_to_hubble": 0.01459191761598495,
+      "inward_differential_acceleration_m_s2": -4.76646777474273e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "intersection",
+      "radius_proper_kpc": 4.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.21897381642610253,
+      "hubble_radial_kms": 15.137299997758015,
+      "proper_radial_kms": 15.356273814184117,
+      "peculiar_to_hubble": 0.014465843740860967,
+      "inward_differential_acceleration_m_s2": -9.805064348279576e-14,
+      "nonpositive_inward_azimuths": 64
+    },
+    {
+      "centre": "intersection",
+      "radius_proper_kpc": 8.0,
+      "resolved": true,
+      "peculiar_radial_kms": 0.4377254196446698,
+      "hubble_radial_kms": 30.27459999551603,
+      "proper_radial_kms": 30.712325415160702,
+      "peculiar_to_hubble": 0.014458503818696244,
+      "inward_differential_acceleration_m_s2": -1.9287620948816806e-13,
+      "nonpositive_inward_azimuths": 64
+    }
+  ]
+}
