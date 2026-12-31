@@ -1,6 +1,7 @@
 """Compare G451 realizations before changing lagMUSIC's thread count."""
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
 import struct
 import sys
@@ -53,7 +54,7 @@ def check(source, candidate):
     new_zero_field_signal = any(row["relative_l2"] is None and row["max_abs_change"] > 0
                                 for row in fields.values())
     within_tolerance = max_field_l2 <= 5.e-7 and max_noise_l2 <= 1.e-12
-    return dict(threads=4, fields=fields, white_noise=white_noise, masks_match=unchanged_masks,
+    return dict(threads=int(os.environ.get("OMP_NUM_THREADS", 4)), fields=fields, white_noise=white_noise, masks_match=unchanged_masks,
                 max_field_l2=max_field_l2, max_noise_l2=max_noise_l2,
                 new_nonpositive_density=new_nonpositive,
                 new_zero_field_signal=new_zero_field_signal,

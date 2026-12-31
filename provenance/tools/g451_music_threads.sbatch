@@ -14,7 +14,9 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ && $SLURM_CPUS_PER_TASK == 4 ]]
+mode=${2:-threaded}
+[[ $# -ge 1 && $# -le 2 && $rev =~ ^[a-f0-9]{40}$ && $mode =~ ^(threaded|serial-poisson)$ &&
+   $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK =~ ^[1-9][0-9]*$ ]]
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_music_threads.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -42,7 +44,7 @@ for name in g451_music_threads g451_noise_prefix lcdm_g434_music_replay zoom_tar
     show "tools/$name.py" >"$name.py"
 done
 sha256sum "$reference/artifacts.sha256" "$music" >parents.sha256
-printf '%s\n' "Four-thread G451 L12 initial-condition replay. Temporary GRAFIC fields and shared noise only." \
+printf '%s\n' "G451 L12 replay with $SLURM_CPUS_PER_TASK OpenMP threads, $mode." \
     "No RAMSES evolution, snapshots or backups. Allowance $budget bytes. Free bytes $free." \
     "Effective inputs $out/l/music.conf and $out/q/music.conf." >policy.txt
 cat policy.txt
@@ -55,6 +57,25 @@ export OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export I_MPI_FABRICS=shm:ofi I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 unset PYTHONPATH PYTHONOPTIMIZE PYTHONHOME
+python=/home/kjhan/miniconda3/bin/python
+extra=()
+if [[ $mode == serial-poisson ]]; then
+    parent=$base/initial_conditions/qumond_g434_zoom_ic_1762884
+    musicrev=fb3cd8c1a888c1841f1764438cab5b0547f3bdee
+    test "$(git -C "$parent/source" rev-parse HEAD)" = "$musicrev"
+    git -C "$parent/source" diff --quiet "$musicrev" -- src
+    cmp "$music" "$parent/build/MUSIC"
+    show tools/g451_music_serial_poisson.py >g451_music_serial_poisson.py
+    gcc_dir=/opt/ohpc/pub/compiler/gcc/13.2.0/bin
+    test "$("$gcc_dir/gcc" -dumpfullversion)" = 13.2.0
+    printf 'Archived GCC toolchain %s\n' "$gcc_dir" >relink.log
+    PATH="$gcc_dir:$PATH" "$python" -sB g451_music_serial_poisson.py "$parent" >>relink.log 2>&1 ||
+        { cat relink.log >&2; exit 1; }
+    (diff -u "$parent/source/src/poisson.cc" poisson.cc || test "$?" = 1) >serial_poisson.diff
+    music=$out/MUSIC_serial_poisson
+    extra=(g451_music_serial_poisson.py MUSIC_serial_poisson serial_poisson.diff relink.log)
+    sha256sum "${extra[@]}" >>inputs.sha256
+fi
 for m in l q; do
     if [[ $m == q ]]; then
         for level in {0008,0009,0010,0011,0012}; do
@@ -67,6 +88,10 @@ for m in l q; do
           "$music" music.conf >music.log 2>&1)
     printf '%s\t%s\n' "$m" "$((SECONDS - start))" >>elapsed.tsv
     grep -Fq "Running with a maximum of $OMP_NUM_THREADS OpenMP threads" "$m/music.conf_log.txt"
+    if [[ $mode == serial-poisson ]]; then
+        grep -Eq "Density calculation took [0-9.]+s with $OMP_NUM_THREADS threads" "$m/music.log"
+        grep -Eq 'Poisson solver took [0-9.]+s with 1 threads' "$m/music.log"
+    fi
     if [[ $m == l ]]; then
         (cd l; sha256sum wnoise_{0008,0009,0010,0011,0012}.bin) >noise.sha256
     fi
@@ -83,5 +108,5 @@ while read -r _ field; do
 done <fields.sha256
 rm -- {l,q}/wnoise_{0008,0009,0010,0011,0012}.bin
 sha256sum job.sbatch revision.txt policy.txt parents.sha256 inputs.sha256 elapsed.tsv \
-    comparison.json fields.sha256 noise.sha256 {l,q}/music{.log,.conf_log.txt} >artifacts.sha256
+    comparison.json fields.sha256 noise.sha256 {l,q}/music{.log,.conf_log.txt} "${extra[@]}" >artifacts.sha256
 echo G451_MUSIC_THREADS_VERIFIED >COMPLETE
