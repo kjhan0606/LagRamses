@@ -1,0 +1,98 @@
+{
+  "root": "/gpfs/kjhan/RAR_QUMOND",
+  "checked_at": "2027-01-01T05:14:01.919965+09:00",
+  "queue_rows": 140,
+  "active_rar_submission_lines": 20,
+  "targets": [
+    {
+      "job_id": "1804895",
+      "path": "runs/g451_z39_l_1804895/output_00005/data_00005.h5",
+      "identity": {
+        "device": 45,
+        "inode": 682252250,
+        "bytes": 16985254624,
+        "allocated_bytes": 16985260032,
+        "links": 1,
+        "uid": 10396,
+        "mtime_ns": 1798730290237879328
+      },
+      "header": "runs/g451_z39_l_1804895/output_00005/info_00005.txt",
+      "reason": "Hydrodynamic validation rejected the redshift-39 output after 1,178 level-8 negative internal-energy reports. The compact kinematic diagnosis is archived."
+    },
+    {
+      "job_id": "1269303",
+      "path": "runs/dmo_uniform512_gate_1269303/output_00001/data_00001.h5",
+      "identity": {
+        "device": 45,
+        "inode": 620199417,
+        "bytes": 7803866464,
+        "allocated_bytes": 7803879424,
+        "links": 1,
+        "uid": 10396,
+        "mtime_ns": 1793803776492312929
+      },
+      "header": "runs/dmo_uniform512_gate_1269303/output_00001/info_00001.txt",
+      "reason": "The uniform level-9 DMO preflight did not pass its batch verification. The corrected level-9 FFTW gate and particle audit are available in job 1269314."
+    }
+  ],
+  "protected_checkpoints": {
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": {
+      "device": 45,
+      "inode": 237088050,
+      "bytes": 17004660696,
+      "allocated_bytes": 17004675072,
+      "links": 1,
+      "uid": 10396,
+      "mtime_ns": 1798626894104820460
+    },
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": {
+      "device": 45,
+      "inode": 676785367,
+      "bytes": 10865654568,
+      "allocated_bytes": 10865655808,
+      "links": 1,
+      "uid": 10396,
+      "mtime_ns": 1798478547430907927
+    },
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": {
+      "device": 45,
+      "inode": 684190458,
+      "bytes": 10883748248,
+      "allocated_bytes": 10883760128,
+      "links": 1,
+      "uid": 10396,
+      "mtime_ns": 1798730006760208839
+    },
+    "runs/dmo_rz4_1269416/continuous/output_00002/data_00002.h5": {
+      "device": 45,
+      "inode": 623215708,
+      "bytes": 3102088256,
+      "allocated_bytes": 3102097408,
+      "links": 1,
+      "uid": 10396,
+      "mtime_ns": 1793811021999814198
+    }
+  },
+  "preserved_sha256": {
+    "runs/g451_z39_l_1804895/output_00005/info_00005.txt": "153a0c38dc12fad86c945aa1c54eb4e6f001ce31af3f4bcc558215578da1a392",
+    "runs/g451_z39_l_1804895/effective.nml": "e0b999ec1234a0ee3306b12bb2576a3dec1a7fdf7ccb9562166ad808a512d1dc",
+    "runs/g451_z39_l_1804895/job.sbatch": "330186bfb5b95e154576ce8329ea92d178e0f6f1b2b171b8bf9222a005a3026d",
+    "runs/g451_z39_l_1804895/inputs.sha256": "63b5a7672386a3bdace67e7d9f1059f742f8f1822e45d0f774fc4178d097625f",
+    "runs/dmo_uniform512_gate_1269303/output_00001/info_00001.txt": "e6ecf5178231392239befbbe1aa018221fbe576a38e1ef1f980bb89e67b8f3fa",
+    "runs/dmo_uniform512_gate_1269303/effective.nml": "f8015bb4f84b741eed8633ce5a457cf8dbf7a729722184c16e1398caab406e1b",
+    "runs/dmo_uniform512_gate_1269303/job.sbatch": "1c3ddb84c3f477cb8b51b84f280a9b029dd9807f2a4a42d287eab68017e6bd6a",
+    "runs/dmo_uniform512_gate_1269303/inputs.sha256": "342dcd95b722fdd5b4647c08b4296566da2a11dae334bf59509452ffeae044f6",
+    "runs/g451_z39_l_1804895/rank_0.log": "c2b155970e4076a05583412443b5052ab01186a18708b42dad05848925fdf1bf",
+    "runs/g451_z39_l_1804895/rank_1.log": "7db372d44ae54cc87ec9575176e81848fc2ac1ca875568f98357882b85de0831",
+    "runs/g451_z39_l_1804895/rank_2.log": "9e4931f2e08d62e99f60c1c35c1d2cc413f2694ace27e5f491f1cf895cd99b4a",
+    "runs/g451_z39_l_1804895/rank_3.log": "35ea18186465ee09e198e0a4371cf92f7f25954d9b39de29e27ca17f846490db",
+    "runs/g451_z39_l_1804895/rank_4.log": "b066a8e8ba7ecbdad52651f06b622412c571c28d61195afe05c120278b6c18a5",
+    "runs/g451_z39_l_1804895/rank_5.log": "95fefb59d8f3f6d56aa1396113936fbeb6ede5898c68594ecb7e7bd1689acf69",
+    "runs/g451_z39_l_1804895/rank_6.log": "50ab3fee6e43aa704e2c16917f48d318418409c0d57bde6b0d86a66ae06f15e7",
+    "runs/g451_z39_l_1804895/rank_7.log": "6abaf1133f305b875efe4488a7f4dddddfb83bdb54d7301ec1be5122a9fbfc5c",
+    "runs/dmo_uniform512_gate_1269303/run.log": "ab1cc3d4db069d832d5e12b7a89c15fdea09ebcd2f3d7b3f4aa1cdf3cfb60785",
+    "runs/dmo_uniform512_ref_1269314/audit.json": "87c00b4d3c77197c8372486dd64840262b0ca241665c9ec44a2248851552039a",
+    "runs/dmo_uniform512_ref_1269314/artifacts.sha256": "7af2cea4ef366f7cf818898a36e9f7e0aa1b06e4c6e866254a26648ae1eb8f8a",
+    "runs/g451_z39_l_1804895/ramses_final3d": "7aadcfd06a9c0c3928763db5bfb29e25ab0ff6dd71f44849476b85be247e2104"
+  }
+}

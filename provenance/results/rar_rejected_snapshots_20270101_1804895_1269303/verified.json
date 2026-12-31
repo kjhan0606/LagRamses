@@ -1,0 +1,17 @@
+{
+  "removed_files": 2,
+  "removed_allocated_bytes": 24789139456,
+  "removed_logical_bytes": 24789121088,
+  "absent_afterward": [
+    "runs/g451_z39_l_1804895/output_00005/data_00005.h5",
+    "runs/dmo_uniform512_gate_1269303/output_00001/data_00001.h5"
+  ],
+  "verified_evidence_files": 20,
+  "verified_protected_checkpoints": [
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5",
+    "runs/dmo_rz4_1269416/continuous/output_00002/data_00002.h5"
+  ],
+  "scheduler_rows_at_removal": 139
+}
