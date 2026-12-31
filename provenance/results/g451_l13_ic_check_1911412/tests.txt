@@ -1,0 +1,6 @@
+test_finest_mask_uses_the_real_child_block_size (test_g451_seed_check.SeedCoverage.test_finest_mask_uses_the_real_child_block_size) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK

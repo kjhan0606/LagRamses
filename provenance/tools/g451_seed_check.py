@@ -8,7 +8,6 @@ import struct
 import sys
 
 import numpy as np
-from audit_trace_coverage import coverage
 from lcdm_g434_enclosing import compare_noise
 from lcdm_g434_music_replay import open_field, read_plane
 from zoom_target_grids import grids
@@ -23,12 +22,25 @@ def check_normalization(log, precision):
         np.testing.assert_allclose(float(actual), expected, rtol=1.e-9, atol=0)
 
 
+def count_fully_refined_parents(mask, offset, cells, level):
+    """Count traced cells whose entire finest-level block lies in the mask."""
+    width = 2**(level-8)
+    starts = cells*width - offset
+    covered = np.all((starts >= 0) & (starts+width <= np.array(mask.shape[::-1])), axis=1)
+    count = 0
+    for x, y, z in starts[covered]:
+        children = mask[z:z+width, y:y+width, x:x+width]
+        count += int(np.all(children == 1))
+    return count
+
+
 def check(model, target="g451", noise_precision="double"):
     root = Path(model)
     log = (root/"music.conf_log.txt").read_text()
     assert f"Code was compiled for {noise_precision} precision." in log
-    geo = grids(root/"music.conf_log.txt")
     expected = json.loads(Path("regions.json").read_text())[target]
+    finest = expected["poisson"][-1][0]
+    geo = grids(root/"music.conf_log.txt", last=finest)
     assert json.loads(json.dumps(geo))==expected
     assert "Input transfer table covers the nonzero Fourier modes" in log
     if model=="l":
@@ -40,7 +52,7 @@ def check(model, target="g451", noise_precision="double"):
         assert phase["agrees_to_roundoff"]
     else:
         assert not re.search(r"Storing white noise field|Generating random numbers",log)
-        for lev in range(8,13):
+        for lev in range(8, finest+1):
             assert log.count(f"Loading white noise from file 'wnoise_{lev:04d}.bin'")==2
         check_normalization(log, noise_precision)
     if target == "g451" and not Path("targets.csv").exists():
@@ -94,12 +106,11 @@ def check(model, target="g451", noise_precision="double"):
                 marked+=int(mask.sum(dtype=np.float64))
             assert low > -1. and marked>0
             row=dict(level=lev,shape=shape,marked=marked,min_delta=low)
-            if lev==12:
+            if lev == finest:
                 path=folder/"ic_refmap"
                 buffer=np.memmap(path,mode="r",dtype="u1")
                 mask=np.ndarray((nz,ny,nx),dtype="<f4",buffer=buffer,offset=60,strides=(4*nx*ny+8,4*nx,4))
-                counts=coverage(mask,offset,cells)
-                row["fully_refined_trace_cells"]=int((counts==4096).sum())
+                row["fully_refined_trace_cells"] = count_fully_refined_parents(mask, offset, cells, lev)
                 assert row["fully_refined_trace_cells"]==len(cells)
             rows.append(row)
     return rows
