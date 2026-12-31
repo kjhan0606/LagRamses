@@ -6,6 +6,7 @@ import sys
 import h5py
 import numpy as np
 
+from g451_galaxy_figure import stellar_mass, surface_archive, surface_mass
 from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from rar_zoom_gas_rotation import ideal_gas_gamma, euler_primitives
 from rar_zoom_matched_rar import empirical_log_g
@@ -123,7 +124,7 @@ def summarize_ring(gram, rhs, quality):
                 sine_first_harmonic_kms=float(sine[1]+sine[2]))
 
 
-def measure(snapshot, group, edges, aperture):
+def measure(snapshot, group, edges, aperture, *, map_edges=None):
     centre = np.array(group["centre_box"], dtype=float)
     normal = np.array(group["kinematics"]["spin_axis"], dtype=float)
     systemic = np.array(group["kinematics"]["bulk_velocity_kms"], dtype=float)
@@ -138,6 +139,8 @@ def measure(snapshot, group, edges, aperture):
     gram = np.zeros((len(views), nr, 3, 3))
     rhs = np.zeros_like(gram)
     quality = np.zeros((len(views), nr, 3))
+    mass_maps = None
+    coarse_cool_mass = 0.
     with h5py.File(snapshot, "r") as handle:
         h = handle["header"].attrs
         a, box, h0, om, ok, ol = (h[k].item() for k in
@@ -145,8 +148,18 @@ def measure(snapshot, group, edges, aperture):
         units = physical_units(snapshot, a, box, h0, om)
         hubble = h0 * np.sqrt(om/a**3 + ok/a**2 + ol) / 1000.
         speed = units.box_kpc * M_PER_KPC / (1000. * units.time_seconds)
+        if map_edges is not None:
+            plane = np.array(projection(normal, 0., 0.)[:2])
+            stars = stellar_mass(handle["particles"], centre, units.box_kpc, aperture,
+                                 units.mass_msun, plane, map_edges)
+            mass_maps = dict(stars=stars, cool_hydrogen=np.zeros_like(stars))
         for pos, vel, mass, width in leaf_chunks(handle, centre, units.box_kpc, aperture,
                                                 speed, units.mass_msun):
+            if mass_maps is not None:
+                layer = surface_mass(pos, mass, plane, map_edges)
+                mass_maps["cool_hydrogen"] += layer
+                if width > map_edges[1] - map_edges[0]:
+                    coarse_cool_mass += layer.sum()
             vel -= systemic
             for j, frame in enumerate(frames):
                 add_projected(gram[j], rhs[j], quality[j], frame, edges, pos, vel, mass, width, hubble)
@@ -154,10 +167,15 @@ def measure(snapshot, group, edges, aperture):
     for j, (inc, pa) in enumerate(views):
         rings = [summarize_ring(g, b, w) for g, b, w in zip(gram[j], rhs[j], quality[j], strict=True)]
         rows.append(dict(inclination_deg=inc, azimuth_deg=pa, rings=rings))
-    return dict(aperture_proper_kpc=float(aperture), hubble_kms_kpc=float(hubble), views=rows)
+    result = dict(aperture_proper_kpc=float(aperture), hubble_kms_kpc=float(hubble), views=rows)
+    if mass_maps is not None:
+        cool_mass = mass_maps["cool_hydrogen"].sum()
+        result.update(mass_maps=mass_maps,
+                      map_coarse_cool_mass_fraction=float(coarse_cool_mass / cool_mass) if cool_mass else None)
+    return result
 
 
-def paired_views(paths, report):
+def paired_views(paths, report, *, maps=False):
     rings = report["common_streaming_rings"]
     if not rings:
         return dict(status="no_common_stellar_streaming", stage=report["stage"])
@@ -165,7 +183,8 @@ def paired_views(paths, report):
     middle = np.sqrt(radii[1:]*radii[:-1])
     edges = np.r_[radii[0]**2/middle[0], middle, radii[-1]**2/middle[-1]]
     aperture = 2*radii[-1]
-    measured = {m: measure(paths[m], row["group"], edges, aperture)
+    map_edges = np.linspace(-radii[-1], radii[-1], 129) if maps else None
+    measured = {m: measure(paths[m], row["group"], edges, aperture, map_edges=map_edges)
                 for m, row in report["models"].items()}
     matched = []
     for ring in rings:
@@ -197,14 +216,18 @@ def paired_views(paths, report):
                                         projected_speed_kms=speeds, view_support=support,
                                         q_minus_l_dex=difference))
         matched.append(dict(radius_kpc=radius, inclinations=per_inclination))
-    return dict(stage=report["stage"], radii_kpc=radii.tolist(), annulus_edges_kpc=edges.tolist(),
-                status="evaluated", temperature_over_mu_max_k=TEMPERATURE_MAX_K,
-                models=measured, common_streaming_rings=matched,
-                weight="Hydrogen mass in cool gas with T/mu <= 20,000 K.",
-                scope="Zero-width beam at known stellar geometry, with cool hydrogen mass as the emission proxy.")
+    result = dict(stage=report["stage"], radii_kpc=radii.tolist(), annulus_edges_kpc=edges.tolist(),
+                  status="evaluated", temperature_over_mu_max_k=TEMPERATURE_MAX_K,
+                  models=measured, common_streaming_rings=matched,
+                  weight="Hydrogen mass in cool gas with T/mu <= 20,000 K.",
+                  scope="Zero-width beam at known stellar geometry, with cool hydrogen mass as the emission proxy.")
+    if map_edges is not None:
+        result.update(map_edges_proper_kpc=map_edges.tolist(),
+                      map_scope="Stellar particles and cool hydrogen at AMR leaf centres, in each stellar plane.")
+    return result
 
 
-def main(snapshots, native):
+def main(snapshots, native, map_archive=None):
     stage, left, right = Path(snapshots).read_text().split()
     report = json.loads(Path(native).read_text())
     if stage != report["stage"]:
@@ -212,7 +235,10 @@ def main(snapshots, native):
     paths = {"l": Path(left), "q": Path(right)}
     if any(paths[m].resolve() != Path(row["snapshot"]) for m, row in report["models"].items()):
         raise ValueError("The native and projected analyses must use the same snapshots")
-    print(json.dumps(paired_views(paths, report), allow_nan=False, indent=2))
+    projected = paired_views(paths, report, maps=map_archive is not None)
+    if map_archive is not None and projected["status"] == "evaluated":
+        surface_archive(map_archive, projected)
+    print(json.dumps(projected, allow_nan=False, indent=2))
 
 
 if __name__ == "__main__":
