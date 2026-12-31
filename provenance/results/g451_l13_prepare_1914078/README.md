@@ -1,0 +1,29 @@
+# Prepared G451 inputs for the L13 run and L12 control
+
+Grammar job 1914078 ran from 03:02:34 to 03:05:08 KST on
+1 January 2027. Two CPUs ran the L12 truncation and L13 hydro input
+preparation concurrently in one allocation. Both workers exited
+successfully. The Slurm batch step recorded 26.28 GiB of peak RSS
+within the 44 GiB memory request.
+
+Both workers read the verified initial conditions from job 1912083.
+The L12 output supplies the common fields for the lower-resolution
+control. The L13 output includes the primordial gas fields and the
+two [effective namelists](reader_policy.txt). The input preparation
+wrote no simulation snapshots. The [hierarchy estimate](capacity.json)
+anticipates 39,303,563 initial AMR octs and 275,124,942 CDM particles
+throughout the ΛCDM box. The reader checks the actual inventory.
+
+The new first-step jobs are 1914115 and 1914116 for the L12 control,
+and 1914117 and 1914118 for ΛCDM and QUMOND at L13. At 03:06:46 KST
+both L12 first-step jobs started. The first-step namelists advance
+one coarse step and suppress snapshots and backups. The registered
+L12 continuation and the L13 controller still require successful
+first steps before either model writes an evolved checkpoint.
+
+The [registration events](rebinding.jsonl) list the replaced pending
+jobs, new submissions, and dependencies. Each new batch script and
+resource request was checked before release. An initial registration
+attempt was rolled back before any of those jobs ran because Grammar's
+one-core submit policy overrode the hold on a controller. The successful
+registration applied the hold explicitly and verified priority zero.

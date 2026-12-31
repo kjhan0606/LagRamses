@@ -1,0 +1,40 @@
+{
+  "l": {
+    "source": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/l/ics",
+    "comparison": {
+      "common_marked_complete_parents": 30650861,
+      "partially_marked_parents": 0,
+      "fine_minus_coarse_gas_mass_fraction": -8.359979375427429e-13,
+      "density_contrast_absolute_rms": 2.3987502060582996e-09,
+      "density_contrast_relative_l2": 2.6943276699202752e-08,
+      "momentum_relative_l2": [
+        8.088940172986413e-05,
+        4.8314105758554744e-05,
+        3.457044043849639e-05
+      ]
+    },
+    "view": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_grafic_cutoff_1914078/l",
+    "first_level": 8,
+    "last_level": 12,
+    "terminal_refmap_logical_bytes": 351213256
+  },
+  "q": {
+    "source": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/q/ics",
+    "comparison": {
+      "common_marked_complete_parents": 30650861,
+      "partially_marked_parents": 0,
+      "fine_minus_coarse_gas_mass_fraction": 2.220446049250313e-16,
+      "density_contrast_absolute_rms": 4.4559068255522835e-12,
+      "density_contrast_relative_l2": 2.3621978322418768e-08,
+      "momentum_relative_l2": [
+        2.4757309588280916e-08,
+        2.684252547453177e-08,
+        2.3949873576373484e-08
+      ]
+    },
+    "view": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_grafic_cutoff_1914078/q",
+    "first_level": 8,
+    "last_level": 12,
+    "terminal_refmap_logical_bytes": 351213256
+  }
+}

@@ -1,0 +1,16 @@
+JobIDRaw|JobName|State|Partition|AllocCPUS|ReqMem|MaxRSS|Start|End|Elapsed|ExitCode
+1914078|rar-g451-l13-prepare|COMPLETED|normal1|2|46137344K||2027-01-01T03:02:34|2027-01-01T03:05:08|00:02:34|0:0
+1914078.batch|batch|COMPLETED||2||27554960K|2027-01-01T03:02:34|2027-01-01T03:05:08|00:02:34|0:0
+1914115|rar-g451-l12-first-l|RUNNING|normal|8|167772160K||2027-01-01T03:06:46|Unknown|00:01:54|0:0
+1914115.batch|batch|RUNNING||3|||2027-01-01T03:06:46|Unknown|00:01:54|0:0
+1914115.0|ramses_final3d|RUNNING||8|||2027-01-01T03:07:09|Unknown|00:01:31|0:0
+1914116|rar-g451-l12-first-q|RUNNING|normal|16|268435456K||2027-01-01T03:06:46|Unknown|00:01:54|0:0
+1914116.batch|batch|RUNNING||4|||2027-01-01T03:06:46|Unknown|00:01:54|0:0
+1914116.0|ramses_final3d|RUNNING||16|||2027-01-01T03:07:03|Unknown|00:01:37|0:0
+1914117|rar-g451-l13-first-l|PENDING|normal,normal1,normal2|0|536870912K||Unknown|Unknown|00:00:00|0:0
+1914118|rar-g451-l13-first-q|PENDING|normal,normal1,normal2|0|1610612736K||Unknown|Unknown|00:00:00|0:0
+1914119|rar-g451-l13-continue|PENDING|normal|0|4194304K||Unknown|Unknown|00:00:00|0:0
+1914120|rar-g451-l13-z71-register|PENDING|normal|0|4194304K||Unknown|Unknown|00:00:00|0:0
+1914121|rar-g451-l12-common-l|PENDING|normal|0|167772160K||Unknown|Unknown|00:00:00|0:0
+1914122|rar-g451-l12-common-q|PENDING|normal|0|268435456K||Unknown|Unknown|00:00:00|0:0
+1914123|rar-g451-ic-resolution-register|PENDING|normal1|0|2097152K||Unknown|Unknown|00:00:00|0:0

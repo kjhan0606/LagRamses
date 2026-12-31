@@ -1,0 +1,29 @@
+{"event": "registered", "old": "1912086", "new": "1914115", "command": ["sbatch", "--hold", "--parsable", "--partition=normal", "--job-name=rar-g451-l12-first-l", "--chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107", "--kill-on-invalid-dep=yes", "--ntasks=8", "--mem-per-cpu=20G", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1912086_g451_capped_reader.sbatch", "36f808b9f11c2b8694d51259a0ec0110c82760a5", "l", "g451", "1911552", "36f808b9f11c2b8694d51259a0ec0110c82760a5", "1914078", "f66c9f7cf3c96bd536e0cee1778fba37e7a0a05d", "1914078", "3aae98d33514df983dd79c185c0b139d42ccec5e"]}
+{"event": "registered", "old": "1912087", "new": "1914116", "command": ["sbatch", "--hold", "--parsable", "--partition=normal", "--job-name=rar-g451-l12-first-q", "--chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107", "--kill-on-invalid-dep=yes", "--ntasks=16", "--mem-per-cpu=16G", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1912087_g451_capped_reader.sbatch", "36f808b9f11c2b8694d51259a0ec0110c82760a5", "q", "g451", "1914078", "f66c9f7cf3c96bd536e0cee1778fba37e7a0a05d", "1914078", "3aae98d33514df983dd79c185c0b139d42ccec5e"]}
+{"event": "registered", "old": "1912088", "new": "1914117", "command": ["sbatch", "--hold", "--parsable", "--partition=normal,normal1,normal2", "--job-name=rar-g451-l13-first-l", "--chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107", "--kill-on-invalid-dep=yes", "--ntasks=32", "--mem=256G", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1912088_g451_first_step.sbatch", "a99e0706e1405433f7aee684001171eb348b02ea", "l", "g451", "1914078", "first", "1911552", "36f808b9f11c2b8694d51259a0ec0110c82760a5"]}
+{"event": "registered", "old": "1912089", "new": "1914118", "command": ["sbatch", "--hold", "--parsable", "--partition=normal,normal1,normal2", "--job-name=rar-g451-l13-first-q", "--chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107", "--kill-on-invalid-dep=yes", "--ntasks=64", "--mem=384G", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1912089_g451_first_step.sbatch", "505a2036edda1f2143dc322830e80bd96bc93625", "q", "g451", "1914078", "first"]}
+{"event": "registered", "old": "1912304", "new": "1914119", "command": ["sbatch", "--hold", "--parsable", "--partition=normal", "--job-name=rar-g451-l13-continue", "--chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107", "--kill-on-invalid-dep=yes", "--dependency=afterok:1914117:1914118", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1912304_g451_l13_continue.sbatch", "81ad6007a82d118020ba7a3016b09e88a7420e51", "1914078", "1914117", "1914118"]}
+{"event": "registered", "old": "1913281", "new": "1914120", "command": ["sbatch", "--hold", "--parsable", "--partition=normal", "--job-name=rar-g451-l13-z71-register", "--chdir=/home/kjhan/BackUP/rar", "--kill-on-invalid-dep=yes", "--dependency=afterok:1914119", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913281_g451_l13_restart.sbatch", "d757f0d77d22e59e3f50fd2776b53c732d8b9f51", "register", "1914119", "1914078"]}
+{"event": "registered", "old": "1913722", "new": "1914121", "command": ["sbatch", "--hold", "--parsable", "--partition=normal", "--job-name=rar-g451-l12-common-l", "--chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107", "--ntasks=8", "--cpus-per-task=1", "--mem-per-cpu=20G", "--time=20:00:00", "--kill-on-invalid-dep=yes", "--dependency=afterok:1914115", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913722_g451_l12_epoch.sbatch", "f5aae1038ee7575065f4066c9b461c584d463a82", "l", "1914115", "20"]}
+{"event": "registered", "old": "1913723", "new": "1914122", "command": ["sbatch", "--hold", "--parsable", "--partition=normal", "--job-name=rar-g451-l12-common-q", "--chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107", "--ntasks=16", "--cpus-per-task=1", "--mem-per-cpu=16G", "--time=16:00:00", "--kill-on-invalid-dep=yes", "--dependency=afterok:1914116", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913723_g451_l12_epoch.sbatch", "f5aae1038ee7575065f4066c9b461c584d463a82", "q", "1914116", "16"]}
+{"event": "registered", "old": "1913926", "new": "1914123", "command": ["sbatch", "--hold", "--parsable", "--partition=normal1", "--job-name=rar-g451-ic-resolution-register", "--chdir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107", "--time=00:05:00", "--ntasks=1", "--cpus-per-task=1", "--mem=2G", "--kill-on-invalid-dep=yes", "--dependency=afterok:1914119", "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913926_g451_ic_resolution.sbatch", "f0d15fc0d466bfcb0a22f11e2c926a2ccf8531f8", "register", "1914119", "1914078", "1914121", "1914122"]}
+{"event": "released", "new": "1914123"}
+{"event": "released", "new": "1914122"}
+{"event": "released", "new": "1914121"}
+{"event": "released", "new": "1914120"}
+{"event": "released", "new": "1914119"}
+{"event": "released", "new": "1914118"}
+{"event": "released", "new": "1914117"}
+{"event": "released", "new": "1914116"}
+{"event": "released", "new": "1914115"}
+{"event": "cancelled_replaced_pending_job", "old": "1913926"}
+{"event": "cancelled_replaced_pending_job", "old": "1913723"}
+{"event": "cancelled_replaced_pending_job", "old": "1913722"}
+{"event": "cancelled_replaced_pending_job", "old": "1913281"}
+{"event": "cancelled_replaced_pending_job", "old": "1912304"}
+{"event": "cancelled_replaced_pending_job", "old": "1912089"}
+{"event": "cancelled_replaced_pending_job", "old": "1912088"}
+{"event": "cancelled_replaced_pending_job", "old": "1912087"}
+{"event": "cancelled_replaced_pending_job", "old": "1912086"}
+{"event": "cancelled_replaced_pending_job", "old": "1912084"}
+{"event": "cancelled_replaced_pending_job", "old": "1912085"}

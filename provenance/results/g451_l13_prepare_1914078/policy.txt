@@ -1,0 +1,1 @@
+Paired initial-condition preparation. No integration, snapshots or backups. Free bytes 27202729017344. Reader output /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914078. Cutoff output /gpfs/kjhan/RAR_QUMOND/analysis/g451_grafic_cutoff_1914078.
