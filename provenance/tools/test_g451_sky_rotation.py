@@ -46,7 +46,7 @@ class SkyRotationTest(unittest.TestCase):
     def test_observer_envelope_at_common_radius(self):
         report = dict(stage="z19", common_streaming_rings=[dict(radius_kpc=2.)],
                       proper_radii_kpc=[1., 2., 4.], models={})
-        for m, speed in (("l", 70.), ("q", 80.)):
+        for m, speed in (("l", 70.), ("q", -80.)):
             row = dict(vphi_kms=speed, g_bar={"fine": 1e-10})
             report["models"][m] = dict(group=m, rings=[row]*3)
 
@@ -54,12 +54,15 @@ class SkyRotationTest(unittest.TestCase):
             self.assertAlmostEqual(aperture, 8.)
             speed = report["models"][m]["rings"][1]["vphi_kms"]
             return dict(views=[dict(inclination_deg=i, rings=[
-                dict(status="ok", projected_kms=v)]*3) for i in (45, 60, 75) for v in (speed-5, speed+5)])
+                dict(status=status, projected_kms=v)]*3) for i in (45, 60, 75)
+                for status, v in (("ok", speed-5), ("ok", speed+5), ("ok", -speed), ("underresolved", speed))])
 
         with patch("g451_sky_rotation.measure", side_effect=views):
             result = paired_views(dict(l=None, q=None), report)
         for view in result["common_streaming_rings"][0]["inclinations"]:
             self.assertEqual(view["residuals_dex"]["q"]["views"], 2)
+            self.assertEqual(view["view_support"]["q"], dict(total=4, resolved=3, same_sense=2))
+            self.assertEqual(view["projected_speed_kms"]["q"], dict(min=75., median=80., max=85.))
             limits = view["q_minus_l_dex"]
             self.assertAlmostEqual(limits["min"], 2*np.log10(75/75))
             self.assertAlmostEqual(limits["max"], 2*np.log10(85/65))

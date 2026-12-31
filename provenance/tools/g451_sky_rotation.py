@@ -173,16 +173,19 @@ def paired_views(paths, report):
         j, = np.flatnonzero(radii == radius)
         per_inclination = []
         for inc in INCLINATIONS:
-            residuals = {}
+            residuals, speeds, support = {}, {}, {}
             for model, row in report["models"].items():
                 native = row["rings"][j]
                 reference = empirical_log_g(native["g_bar"]["fine"])
                 projected = [view["rings"][j] for view in measured[model]["views"]
                              if view["inclination_deg"] == inc]
-                values = [fit["projected_kms"] for fit in projected if fit["status"] == "ok"
-                          and fit["projected_kms"]*native["vphi_kms"] > 0]
+                resolved = [fit["projected_kms"] for fit in projected if fit["status"] == "ok"]
+                values = [abs(v) for v in resolved if v * native["vphi_kms"] > 0]
+                support[model] = dict(total=len(projected), resolved=len(resolved), same_sense=len(values))
                 if values:
-                    delta = 2*np.log10(np.abs(values)*1000.)-np.log10(radius*M_PER_KPC)-reference
+                    low, middle, high = float(min(values)), float(np.median(values)), float(max(values))
+                    speeds[model] = dict(min=low, median=middle, max=high)
+                    delta = 2*np.log10(np.asarray(values)*1000.)-np.log10(radius*M_PER_KPC)-reference
                     residuals[model] = dict(views=len(delta), min=float(min(delta)),
                                             median=float(np.median(delta)), max=float(max(delta)))
             difference = None
@@ -191,6 +194,7 @@ def paired_views(paths, report):
                 difference = dict(min=q["min"]-l["max"], median_difference=q["median"]-l["median"],
                                   max=q["max"]-l["min"])
             per_inclination.append(dict(inclination_deg=inc, residuals_dex=residuals,
+                                        projected_speed_kms=speeds, view_support=support,
                                         q_minus_l_dex=difference))
         matched.append(dict(radius_kpc=radius, inclinations=per_inclination))
     return dict(stage=report["stage"], radii_kpc=radii.tolist(), annulus_edges_kpc=edges.tolist(),

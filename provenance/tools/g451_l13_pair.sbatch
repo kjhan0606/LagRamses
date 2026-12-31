@@ -114,6 +114,22 @@ sha256sum job.sbatch revision.txt *.py hilbert.f90 capacity.json parent_cells.cs
 "$py" -sB test_g451_l13_pair.py >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
 "$py" -sB g451_l13_pair.py "${checkpoints[@]}" "$origin" capacity.json "l13-$label"
 sha256sum --strict --status -c inputs.sha256 parents.sha256
+products=(tests.log particles.json report.json stellar_rar.json resolution.json gas_streaming.json rotation_review.json)
+if "$py" -sB -c 'import json; raise SystemExit(json.load(open("rotation_review.json"))["decision"] != "compare_stellar_frame_curves")'; then
+    show tools/g451_l13_projected.sbatch >projected.sbatch
+    options=(--kill-on-invalid-dep=yes --no-requeue --job-name="rar-g451-l13-$label-projected"
+             --dependency="afterok:$SLURM_JOB_ID" --partition=normal,normal1,normal2 --ntasks=1
+             --cpus-per-task=1 --mem=6G --time=02:00:00 "$out/projected.sbatch" "$rev" "$label" "$SLURM_JOB_ID")
+    products+=(projected.sbatch projected-scheduler.log)
+    if sbatch --test-only "${options[@]}" >projected-scheduler.log 2>&1 &&
+        projected_job=$(sbatch --parsable "${options[@]}" 2>>projected-scheduler.log) &&
+        [[ ${projected_job%%;*} =~ ^[1-9][0-9]*$ ]]; then
+        printf '%s\n' "${projected_job%%;*}" >projected-job.txt
+        products+=(projected-job.txt)
+    else
+        echo 'Could not register the projected rotation comparison.' | tee -a projected-scheduler.log >&2
+    fi
+fi
 sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 snapshots.txt ledger_source.txt \
-    tests.log particles.json report.json stellar_rar.json resolution.json gas_streaming.json rotation_review.json >artifacts.sha256
+    "${products[@]}" >artifacts.sha256
 echo "G451_L13_${label^^}_PAIR_VERIFIED" >COMPLETE
