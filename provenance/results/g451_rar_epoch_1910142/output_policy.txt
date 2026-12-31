@@ -1,0 +1,1 @@
+Existing snapshots. Save compact RAR tables. No new RAMSES snapshots or backups.

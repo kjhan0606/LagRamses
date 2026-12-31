@@ -1,0 +1,14 @@
+test_periodic_cosine (test_zoom_baryon_ring.BaryonRingTests.test_periodic_cosine) ... ok
+test_same_galaxy_rar (test_zoom_baryon_ring.BaryonRingTests.test_same_galaxy_rar) ... ok
+test_both_channels (test_g451_rar.PairTests.test_both_channels) ... ok
+test_epoch_and_force (test_g451_rar.PairTests.test_epoch_and_force) ... ok
+test_radial_motion (test_g451_rar.PairTests.test_radial_motion) ... ok
+test_selection (test_g451_rar.PairTests.test_selection) ... ok
+test_switch_models (test_g451_rar.PairTests.test_switch_models) ... ok
+test_gas_tracer_controls_association_selection (test_g451_rar_epoch.EpochTest.test_gas_tracer_controls_association_selection) ... ok
+test_periodic_particle_aperture (test_g451_rar_epoch.EpochTest.test_periodic_particle_aperture) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.007s
+
+OK
