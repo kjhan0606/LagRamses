@@ -317,11 +317,16 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
     owner = os.environ['SLURM_JOB_ID']
     z = int(z)
     reviewing = z in ROTATION_REVIEW_EPOCHS
-    job_ids = (owner, left, right, pair, *(i for i in evidence if not reviewing or i != '0'))
     advanced_q = None
     if z == 39 and len(evidence) == 2:
         mass, advanced_q = evidence
         evidence = (mass,)
+    joint_analysis = z == 39 and pair == owner and evidence == (owner,) and revision == pair_revision
+    job_ids = (owner, left, right)
+    if not joint_analysis:
+        job_ids += (pair, *(i for i in evidence if not reviewing or i != '0'))
+    if advanced_q is not None:
+        job_ids += (advanced_q,)
     expected_evidence = 2 if reviewing else int(z == 39)
     require(z in TARGETS and all(re.fullmatch('[1-9][0-9]*',i) for i in job_ids)
             and len(set(job_ids)) == len(job_ids) and len(evidence) == expected_evidence

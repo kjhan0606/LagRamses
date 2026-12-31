@@ -241,11 +241,25 @@ def check_qumond_advance(root, parents, jobs, plan):
     def submit(args):
         commands.append(args)
         return str(199+len(commands))
-    result = forward.dispatch('a'*40, '195', 39, jobs, '198', 'b'*40, plan,
+    result = forward.dispatch('a'*40, '195', 39, jobs, '195', 'a'*40, plan,
                               root/'qfirst_claim', submit, reused_q='193')
     assert result['q'] == '193' and result['l'] == '200'
     assert len(commands) == 5 and '--dependency=afterok:195:200:193' in commands[1]
     assert not any('--job-name=rar-g451-z29-q' in command for command in commands)
+    with patch.dict(forward.os.environ, {'SLURM_JOB_ID': '195'}), \
+            patch.object(forward, 'pair_paths', side_effect=StopIteration) as lookup:
+        try:
+            forward.main('a'*40, '39', jobs['l'], jobs['q'], '195', 'a'*40, '195', '193')
+        except StopIteration:
+            pass
+        lookup.assert_called_once_with(39, jobs, '195', 'a'*40, '195')
+        for pair_pin, later in (('b'*40, '193'), ('a'*40, '195')):
+            try:
+                forward.main('a'*40, '39', jobs['l'], jobs['q'], '195', pair_pin, '195', later)
+            except ValueError as exc:
+                assert 'invalid job binding' in str(exc)
+            else:
+                raise AssertionError('Accepted an unrelated analysis or duplicate hydro job')
 
 
 def test():
