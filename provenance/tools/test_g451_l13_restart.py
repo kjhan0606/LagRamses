@@ -1,4 +1,4 @@
-"""Check the first L13 restart's clocks, allocation, and writer identity."""
+"""Check L13 restart clocks, allocation, and writer identity."""
 from contextlib import ExitStack
 import hashlib
 import json
@@ -11,11 +11,12 @@ import h5py
 import numpy as np
 
 import g451_writer
-from g451_l13_restart import L12, L12_NEXT, L13, cost, plan, restart_deck, setting
+from g451_l13_restart import L12, L12_NEXT, L12_Z49, L13, cost, fixed_epoch, plan, restart_deck, setting
 
 
 A0 = 0.011699877790578905
 A1 = 0.01387312356273937
+A49 = 0.020007157295233967
 MASS_CUT_L12 = 2.45486929391821240e-11
 MASS_CUT_L13 = MASS_CUT_L12 / 8
 LCDM = f"""&RUN_PARAMS
@@ -144,6 +145,69 @@ class L13Restart(unittest.TestCase):
                 q_deck.write_text(q_deck.read_text().replace("slope_type=1", "slope_type=9"))
                 with self.assertRaisesRegex(ValueError, "mismatched epochs or hydro transport"):
                     plan(root, "2000", "2001", "2002", table, root)
+
+    def test_z49_restarts_both_z71_writers_on_one_clock(self):
+        table = {}
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            inputs = root / "initial_conditions/g451_reader_inputs_2000"
+            inputs.mkdir(parents=True)
+            capacity = dict(target="g451", initial_ic_levels=[8, 13], initial_lcdm_hierarchy={"cdm": 1234})
+            (inputs / "capacity.json").write_text(json.dumps(capacity))
+            members = (("l", "3001", "2001", 772), ("q", "3002", "2002", 621))
+            for model, job, first_job, reference_step in members:
+                first = root / "runs" / f"g451_l13_epoch_{model}_{first_job}"
+                parent = root / "runs" / f"g451_l13_z71_{model}_{job}"
+                reference = root / "runs" / f"g451_step621_{model}_{L12_Z49[model]}"
+                for directory, epoch, step, nbytes in (
+                        (first, A0, 350, 64), (parent, A1, 590, 66),
+                        (reference, A49 + (2e-17 if model == "l" else 0), reference_step, 16)):
+                    directory.mkdir(parents=True)
+                    state = dict(model=model, aexp=epoch, step=step, checkpoint_bytes=nbytes)
+                    (directory / "summary.json").write_text(json.dumps(state))
+                (first / "capacity.json").write_text(json.dumps(capacity))
+                old_plan = dict(parent=str(first), parent_job=first_job, nstepmax=920,
+                                start_step=350, start_aexp=A0, scheduled_aout=A1, output_number=2)
+                (parent / "policy.json").write_text(json.dumps(old_plan))
+                text = LCDM if model == "l" else LCDM.replace("use_mond=.false.", "use_mond=.true.")
+                deck = restart_deck(text, model, dict(aexp=A0, step=350), A1, 920)
+                (parent / "effective.nml").write_text(deck)
+                info = parent / "output_00002/info_00002.txt"
+                info.parent.mkdir()
+                matter = .315 if model == "l" else .0493017
+                info.write_text(f"aexp = {A1}\nomega_m = {matter}\nomega_k = 0\nomega_l = {1.-matter}\n")
+                ranks = L13[model][0]
+                table[job] = dict(State="COMPLETED", ExitCode="0:0", AllocCPUS=str(ranks), ElapsedRaw="36000")
+                table[job + ".0"] = dict(table[job], NTasks=str(ranks), MaxRSS="8000000K")
+
+            with (patch("g451_l13_restart.check_snapshot", return_value={"step": 590}),
+                  patch("g451_l13_restart.shutil.disk_usage",
+                        return_value=type("Space", (), {"free": 20 * 1024**3})())):
+                result = fixed_epoch(root, "2000", "3001", "3002", table, root)
+                self.assertTrue(result["ready"])
+                for model, job, _, _ in members:
+                    arm = result["models"][model]
+                    self.assertEqual(arm["parent_job"], job)
+                    self.assertEqual(arm["ranks"], L13[model][0])
+                    self.assertEqual(arm["scheduled_aout"], A49)
+                    self.assertEqual((arm["dumps"], arm["backups"]), (1, 0))
+                    self.assertEqual((arm["input_number"], arm["output_number"]), (2, 3))
+                    self.assertEqual(arm["parent_marker"], f"G451_L13_Z71_VERIFIED {model}")
+                    deck = (root / f"{model}.nml").read_text()
+                    self.assertEqual(setting(deck, "nrestart"), "2")
+                    self.assertEqual(float(setting(deck, "aout")), A49)
+                    self.assertEqual(setting(deck, "informat"), '"hdf5"')
+                    self.assertEqual(int(setting(deck, "nstepmax")), arm["nstepmax"])
+
+                table["3002.0"]["ElapsedRaw"] = "144000"
+                too_slow = fixed_epoch(root, "2000", "3001", "3002", table, root)
+                self.assertFalse(too_slow["ready"])
+                self.assertFalse(too_slow["models"]["q"]["passes_time"])
+
+                q_deck = root / "runs/g451_l13_z71_q_3002/effective.nml"
+                q_deck.write_text(q_deck.read_text().replace('informat="hdf5"', 'informat="binary"'))
+                with self.assertRaisesRegex(ValueError, "native HDF5 restart format"):
+                    fixed_epoch(root, "2000", "3001", "3002", table, root)
 
     def test_writer_checks_the_l13_refinement_mass(self):
         ranks = 32

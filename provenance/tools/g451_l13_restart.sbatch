@@ -35,7 +35,8 @@ init(){
 modules(){
     local f
     for f in g451_l13_restart g451_l13_continue g451_rank_epoch g451_population g451_live_header \
-             g451_writer g451_resources zoom_epoch peak_qpp_p3_epoch ramses_snapshot_units; do
+             g451_writer g451_resources zoom_epoch peak_qpp_p3_epoch ramses_snapshot_units \
+             g451_budget zoom_checkpoint_outlook; do
         show "$f.py" >"$f.py"
     done
 }
@@ -44,9 +45,9 @@ submit(){
     shift 2
     local job
     job=$(sbatch --parsable --no-requeue --kill-on-invalid-dep=yes --job-name="$name" \
-          --dependency="afterok:$depends" "$@")
+          --dependency="afterok:$depends" "$@") || return 1
     job=${job%%;*}
-    [[ $job =~ ^[1-9][0-9]*$ ]]
+    [[ $job =~ ^[1-9][0-9]*$ ]] || return 1
     printf '%s\n' "$job"
 }
 case $mode in
@@ -85,60 +86,101 @@ PY
         sha256sum "$first/artifacts.sha256" job.sbatch revision.txt jobs.txt planner.txt >artifacts.sha256
         echo G451_L13_Z71_PLANNER_SUBMITTED >COMPLETE
         ;;
-    plan)
+    plan|plan-z49)
         [[ $# == 5 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" ]]
-        stage=$3 left=$4 right=$5
+        stage=$3 left=$4 right=$5 label=z71
+        if [[ $mode == plan-z49 ]]; then label=z49; fi
         staged=$base/initial_conditions/g451_reader_inputs_$stage
-        out=$base/analysis/g451_l13_z71_plan_$SLURM_JOB_ID
+        out=$base/analysis/g451_l13_${label}_plan_$SLURM_JOB_ID
         init
         verify "$staged" G451_PAIRED_READER_INPUTS_VERIFIED
         sha256sum "$staged/artifacts.sha256" >parents.sha256
-        for spec in "l:$left:1801900:1802556" "q:$right:1801899:1802555"; do
-            IFS=: read -r model id old_first old_next <<<"$spec"
-            parent=$base/runs/g451_l13_epoch_${model}_$id
-            first=$base/runs/g451_epoch_${model}_$old_first
-            next=$base/runs/g451_resume_${model}_$old_next
-            verify "$parent" "G451_L13_EPOCH_VERIFIED $model"
-            verify "$first" "G451_EPOCH_VERIFIED $model"
-            verify "$next" "G451_RESUMED_VERIFIED $model"
-            grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$parent/inputs.sha256"
-            sha256sum "$parent"/{artifacts.sha256,checkpoint.sha256,capacity.json} \
-                "$first/artifacts.sha256" "$next/artifacts.sha256" >>parents.sha256
-        done
+        if [[ $label == z71 ]]; then
+            for spec in "l:$left:1801900:1802556" "q:$right:1801899:1802555"; do
+                IFS=: read -r model id old_first old_next <<<"$spec"
+                parent=$base/runs/g451_l13_epoch_${model}_$id
+                first=$base/runs/g451_epoch_${model}_$old_first
+                next=$base/runs/g451_resume_${model}_$old_next
+                verify "$parent" "G451_L13_EPOCH_VERIFIED $model"
+                verify "$first" "G451_EPOCH_VERIFIED $model"
+                verify "$next" "G451_RESUMED_VERIFIED $model"
+                grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$parent/inputs.sha256"
+                sha256sum "$parent"/{artifacts.sha256,checkpoint.sha256,capacity.json} \
+                    "$first/artifacts.sha256" "$next/artifacts.sha256" >>parents.sha256
+            done
+            jobs=$left,$right,1801900,1801899,1802556,1802555
+        else
+            for spec in "l:$left:1804836" "q:$right:1804835"; do
+                IFS=: read -r model id reference_id <<<"$spec"
+                parent=$base/runs/g451_l13_z71_${model}_$id
+                reference=$base/runs/g451_step621_${model}_$reference_id
+                verify "$parent" "G451_L13_Z71_VERIFIED $model"
+                verify "$reference" "G451_STEP621_VERIFIED $model"
+                first_id=$(py -c '
+import json, re, sys
+job = json.load(open(sys.argv[1]))["parent_job"]
+assert re.fullmatch(r"[1-9][0-9]*", job)
+print(job)' "$parent/policy.json")
+                first=$base/runs/g451_l13_epoch_${model}_$first_id
+                verify "$first" "G451_L13_EPOCH_VERIFIED $model"
+                grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$first/inputs.sha256"
+                grep -Fxq "$(sha256sum "$first/checkpoint.sha256")" "$parent/inputs.sha256"
+                sha256sum "$parent"/{artifacts.sha256,checkpoint.sha256} \
+                    "$first"/{artifacts.sha256,checkpoint.sha256,capacity.json} \
+                    "$reference"/{artifacts.sha256,summary.json} >>parents.sha256
+            done
+            jobs=$left,$right
+        fi
         modules
-        sacct -P --units=K -j "$left,$right,1801900,1801899,1802556,1802555" \
+        sacct -P --units=K -j "$jobs" \
             -o JobID,AllocCPUS,NTasks,MaxRSS,State,ExitCode,ElapsedRaw >accounting.psv
-        py g451_l13_restart.py plan "$base" "$stage" "$left" "$right" >plan.json
+        py g451_l13_restart.py "$mode" "$base" "$stage" "$left" "$right" >plan.json
         cat plan.json
         products=(plan.json l.nml q.nml)
+        kind=run
+        if [[ $label == z49 ]]; then kind=run-z49; fi
         if py -c 'import json; raise SystemExit(not json.load(open("plan.json"))["ready"])'; then
             for model in l q; do
                 read -r ranks mem hours < <(py -c '
 import json, sys
 p = json.load(open("plan.json"))["models"][sys.argv[1]]
 print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
-                job=$(submit "rar-g451-l13-z71-$model" "$SLURM_JOB_ID" --ntasks="$ranks" \
+                job=$(submit "rar-g451-l13-$label-$model" "$SLURM_JOB_ID" --ntasks="$ranks" \
                     --ntasks-per-node=16 --mem="${mem}G" --time="${hours}:00:00" \
-                    "$out/job.sbatch" "$rev" run "$SLURM_JOB_ID" "$model")
+                    "$out/job.sbatch" "$rev" "$kind" "$SLURM_JOB_ID" "$model")
                 printf '%s %s\n' "$model" "$job" >>children.txt
             done
             products+=(children.txt)
-            marker=G451_L13_Z71_RUNS_SUBMITTED
+            marker=G451_L13_${label^^}_RUNS_SUBMITTED
+            if [[ $label == z71 ]]; then
+                read -r _ l < <(sed -n '1p' children.txt)
+                read -r _ q < <(sed -n '2p' children.txt)
+                if submit rar-g451-l13-z49-plan "$SLURM_JOB_ID:$l:$q" \
+                    "$out/job.sbatch" "$rev" plan-z49 "$stage" "$l" "$q" >z49-planner.txt; then
+                    products+=(z49-planner.txt)
+                else
+                    echo "Could not register the redshift-49 planner after $l and $q" >z49-planner.failed
+                    cat z49-planner.failed >&2
+                    products+=(z49-planner.failed)
+                fi
+            fi
         else
-            marker=G451_L13_Z71_RESOURCE_REVIEW
+            marker=G451_L13_${label^^}_RESOURCE_REVIEW
         fi
         sha256sum --strict --status -c parents.sha256
         sha256sum job.sbatch revision.txt *.py accounting.psv parents.sha256 "${products[@]}" >artifacts.sha256
         echo "$marker" >COMPLETE
         ;;
-    run)
+    run|run-z49)
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && ( $4 == l || $4 == q ) ]]
-        planner=$base/analysis/g451_l13_z71_plan_$3 model=$4
-        verify "$planner" G451_L13_Z71_RUNS_SUBMITTED
+        label=z71
+        if [[ $mode == run-z49 ]]; then label=z49; fi
+        planner=$base/analysis/g451_l13_${label}_plan_$3 model=$4
+        verify "$planner" "G451_L13_${label^^}_RUNS_SUBMITTED"
         grep -Fxq "$model $SLURM_JOB_ID" "$planner/children.txt"
         cmp "$0" "$planner/job.sbatch"
         test "$rev" = "$(cat "$planner/revision.txt")"
-        out=$base/runs/g451_l13_z71_${model}_$SLURM_JOB_ID
+        out=$base/runs/g451_l13_${label}_${model}_$SLURM_JOB_ID
         init
         py - "$planner/plan.json" "$model" <<'PY' >policy.json
 import json
@@ -156,15 +198,17 @@ record = dict(plan["models"][sys.argv[2]], namelist=str(Path("effective.nml").re
 print(json.dumps(record, indent=2, allow_nan=False))
 PY
         cat policy.json
-        read -r parent ranks mem aim cdm < <(py -c '
+        read -r parent ranks mem aim cdm input output parent_marker < <(py -c '
 import json
 p = json.load(open("policy.json"))
-print(p["parent"], p["ranks"], p["node_gib"], format(p["scheduled_aout"], ".17g"), p["expected_cdm"])
+print(p["parent"], p["ranks"], p["node_gib"], format(p["scheduled_aout"], ".17g"),
+      p["expected_cdm"], format(p["input_number"], "05d"), format(p["output_number"], "05d"),
+      p["parent_marker"])
 ')
         test "$SLURM_NTASKS" = "$ranks"
         test "$SLURM_NTASKS_PER_NODE" = 16
         test "$SLURM_MEM_PER_NODE" = "$((1024*mem))"
-        verify "$parent" "G451_L13_EPOCH_VERIFIED $model"
+        verify "$parent" "$parent_marker"
         (cd "$parent"; sha256sum --strict --status -c inputs.sha256 logs.sha256 checkpoint.sha256)
         sha256sum --strict --status -c "$planner/parents.sha256"
         cp "$planner/$model.nml" effective.nml
@@ -172,15 +216,21 @@ print(p["parent"], p["ranks"], p["node_gib"], format(p["scheduled_aout"], ".17g"
         cmp ramses_final3d "$parent/ramses_final3d"
         modules
         show zoom_resume.py >zoom_resume.py
-        cp "$parent/runtime.sh" zoom_hydro_runtime.sh
+        if [[ $label == z71 ]]; then
+            cp "$parent/runtime.sh" zoom_hydro_runtime.sh
+        else
+            cp "$parent/zoom_hydro_runtime.sh" .
+        fi
         for dir in ic{8..13} ssp; do ln -s "$parent/$dir" .; done
-        mkdir output_00001
-        for field in COMPLETE info_00001.txt data_00001.h5 header_00001.txt; do
-            ln -s "$parent/output_00001/$field" "output_00001/$field"
+        prior=output_$input
+        destination=output_$output
+        mkdir "$prior"
+        for field in COMPLETE "info_$input.txt" "data_$input.h5" "header_$input.txt"; do
+            ln -s "$parent/$prior/$field" "$prior/$field"
         done
-        if [[ -f "$parent/output_00001/POISSON_PHI_VALID" ]]; then
-            grep -Fxq LAGRAMSES_POISSON_PHI_VALID_V1 "$parent/output_00001/POISSON_PHI_VALID"
-            ln -s "$parent/output_00001/POISSON_PHI_VALID" output_00001/
+        if [[ -f "$parent/$prior/POISSON_PHI_VALID" ]]; then
+            grep -Fxq LAGRAMSES_POISSON_PHI_VALID_V1 "$parent/$prior/POISSON_PHI_VALID"
+            ln -s "$parent/$prior/POISSON_PHI_VALID" "$prior/"
         fi
         sha256sum job.sbatch revision.txt effective.nml policy.json ramses_final3d *.py ssp/* \
             zoom_hydro_runtime.sh "$planner/artifacts.sha256" "$parent/checkpoint.sha256" >inputs.sha256
@@ -191,7 +241,7 @@ print(p["parent"], p["ranks"], p["node_gib"], format(p["scheduled_aout"], ".17g"
         shopt -s nullglob
         logs=(rank_*.log); outputs=(output_[0-9]*); backups=(backup_*)
         test "${#logs[@]}" = "$ranks"
-        test "${outputs[*]}" = "output_00001 output_00002"
+        test "${outputs[*]}" = "$prior $destination"
         test "${#backups[@]}" = 0
         grep -Fq 'Run completed' rank_0.log
         grep -Fq 'FFTW3 CPU direct Poisson solver enabled' rank_0.log
@@ -204,16 +254,16 @@ print(p["parent"], p["ranks"], p["node_gib"], format(p["scheduled_aout"], ".17g"
         else
             grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
         fi
-        py zoom_resume.py compare "$model" "$parent" output_00001/data_00001.h5 --reader-ranks "$ranks" >overlap.json
-        next=output_00002/data_00002.h5
+        py zoom_resume.py compare "$model" "$parent" "$prior/data_$input.h5" --reader-ranks "$ranks" >overlap.json
+        next=$destination/data_$output.h5
         py zoom_epoch.py measure "$model" "$next" --cap 20 --fixed-epoch --target "$aim" >summary.json
         py g451_l13_restart.py audit "$model" "$parent" "$next" policy.json >population.json
         sha256sum --strict --status -c inputs.sha256
         sha256sum "${logs[@]}" >logs.sha256
-        sha256sum output_00002/{COMPLETE,info_00002.txt,header_00002.txt,data_00002.h5} >checkpoint.sha256
+        sha256sum "$destination"/{COMPLETE,"info_$output.txt","header_$output.txt","data_$output.h5"} >checkpoint.sha256
         sha256sum job.sbatch revision.txt policy.json inputs.sha256 overlap.json summary.json \
             population.json logs.sha256 checkpoint.sha256 >artifacts.sha256
-        echo "G451_L13_Z71_VERIFIED $model" >COMPLETE
+        echo "G451_L13_${label^^}_VERIFIED $model" >COMPLETE
         ;;
     *) exit 2 ;;
 esac

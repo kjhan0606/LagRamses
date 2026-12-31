@@ -1,4 +1,4 @@
-"""Prepare the first same-layout continuation of the G451 L13 pair."""
+"""Prepare same-layout continuations of the G451 L13 pair."""
 import json
 import math
 from pathlib import Path
@@ -8,6 +8,7 @@ import sys
 
 import h5py
 
+from g451_budget import interval
 from g451_l13_continue import GIB, L12, L13, MAX_HOURS, mpi_accounting
 from g451_population import stellar_budget, transition
 from g451_rank_epoch import replace
@@ -16,6 +17,7 @@ from g451_writer import check as check_writer
 
 
 L12_NEXT = {"l": "1802556", "q": "1802555"}
+L12_Z49 = {"l": "1804836", "q": "1804835"}
 
 
 def read(path):
@@ -33,9 +35,9 @@ def setting(deck, key):
     return values[0].strip()
 
 
-def restart_deck(text, model, previous, target_a, step_limit):
+def restart_deck(text, model, previous, target_a, step_limit, *, number=1, parent_limit=1024):
     required = {
-        "nrestart": "0", "nstepmax": "1024", "noutput": "1", "tout": "1.0d100",
+        "nrestart": str(number - 1), "nstepmax": str(parent_limit), "noutput": "1", "tout": "1.0d100",
         "foutput": "1000000000", "fbackup": "1000000000", "match_aout": ".true.",
         "levelmin": "8", "levelmax": "20", "rar_birth_level": "20",
         "cosmo": ".true.", "hydro": ".true.", "poisson": ".true.", "use_fftw": ".true.",
@@ -54,13 +56,16 @@ def restart_deck(text, model, previous, target_a, step_limit):
     epoch = setting(text, "aout")
     if (not matches(float(epoch), previous["aexp"])
             or not .01 < previous["aexp"] < target_a < 1
-            or not 0 < previous["step"] <= 1024 or not previous["step"] < step_limit):
+            or not 0 < previous["step"] <= parent_limit or not previous["step"] < step_limit):
         raise ValueError("Invalid L13 parent or target clock")
-    if re.search(r"(?im)^[ \t]*informat[ \t]*=", text):
-        raise ValueError("Fresh L13 parent already declares a restart format")
-    for key, old, new in (("nrestart", 0, 1), ("nstepmax", 1024, step_limit),
-                          ("aout", epoch, format(target_a, ".17g")),
-                          ("outformat", "'hdf5'", "'hdf5'\n informat=\"hdf5\"")):
+    if number == 1:
+        if re.search(r"(?im)^[ \t]*informat[ \t]*=", text):
+            raise ValueError("Fresh L13 parent already declares a restart format")
+        text = replace(text, "outformat", "'hdf5'", "'hdf5'\n informat=\"hdf5\"")
+    elif setting(text, "informat") != '"hdf5"':
+        raise ValueError("The parent did not use the native HDF5 restart format")
+    for key, old, new in (("nrestart", number - 1, number), ("nstepmax", parent_limit, step_limit),
+                          ("aout", epoch, format(target_a, ".17g"))):
         text = replace(text, key, old, new)
     return text
 
@@ -128,7 +133,8 @@ def plan(base, stage, left, right, table, output):
                                  expected_cdm=cdm, start_aexp=previous["aexp"],
                                  start_step=previous["step"], noutput=1, scheduled_aout=target,
                                  periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
-                                 rank_gib=rank_gib, node_gib=16 * rank_gib)
+                                 rank_gib=rank_gib, node_gib=16 * rank_gib, input_number=1, output_number=2,
+                                 parent_marker=f"G451_L13_EPOCH_VERIFIED {model}")
     left_plan, right_plan = (model_plans[model] for model in "lq")
     if (not matches(left_plan["start_aexp"], right_plan["start_aexp"])
             or not matches(left_plan["scheduled_aout"], right_plan["scheduled_aout"])
@@ -149,6 +155,97 @@ def plan(base, stage, left, right, table, output):
                 free_bytes=free, required_free_bytes=required)
 
 
+def forecast_restart(model, start, saved, recent, background, target, rank_gib):
+    """Scale from the completed L13 interval in the clock used by each solver."""
+    steps_done = saved["step"] - start["step"]
+    if steps_done <= 0 or not 0 < start["aexp"] < saved["aexp"] < target < 1:
+        raise ValueError("Invalid completed L13 interval")
+    ratio = interval(model, saved["aexp"], target, background) / interval(
+        model, start["aexp"], saved["aexp"], background)
+    seconds = recent["elapsed_s"] * max(1., ratio)
+    steps = math.ceil(steps_done * ratio)
+    step_budget = math.ceil(1.5 * steps)
+    hours = max(1, math.ceil(1.5 * seconds / 3600))
+    size = math.ceil(saved["checkpoint_bytes"] * max(
+        1., saved["checkpoint_bytes"] / start["checkpoint_bytes"]))
+    return dict(estimated_steps=steps, estimated_hours=seconds / 3600,
+                requested_hours=hours, nstepmax=saved["step"] + step_budget,
+                estimated_dump_bytes=size, measured_l13=recent,
+                passes_time=hours <= MAX_HOURS and step_budget <= 1024,
+                passes_memory=1.25 * recent["peak_rank_gib"] <= rank_gib)
+
+
+def fixed_epoch(base, stage, left, right, table, output):
+    """Plan the next matched L13 output at the verified L12 redshift-49 epoch."""
+    prepared = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
+    capacity = read(prepared / "capacity.json")
+    if capacity["target"] != "g451" or capacity["initial_ic_levels"] != [8, 13]:
+        raise ValueError("Expected verified G451 L13 inputs")
+
+    reference = {m: read(base / "runs" / f"g451_step621_{m}_{j}" / "summary.json")
+                 for m, j in L12_Z49.items()}
+    target = reference["q"]["aexp"]
+    reference_steps = {"l": 772, "q": 621}
+    if (not all(reference[m]["model"] == m and reference[m]["step"] == reference_steps[m]
+                for m in "lq")
+            or not matches(reference["l"]["aexp"], target)
+            or not matches(target, 0.020007157295233967)):
+        raise ValueError("Expected the verified common redshift-49 reference")
+
+    model_plans, decks, transports = {}, {}, {}
+    for model, job in (("l", left), ("q", right)):
+        parent = base / "runs" / f"g451_l13_z71_{model}_{job}"
+        parent_policy = read(parent / "policy.json")
+        start_path = Path(parent_policy["parent"])
+        start_job = parent_policy["parent_job"]
+        if start_path != base / "runs" / f"g451_l13_epoch_{model}_{start_job}":
+            raise ValueError("Unexpected first L13 checkpoint identity")
+        if read(start_path / "capacity.json") != capacity:
+            raise ValueError("L13 history used a different input layout")
+        saved, start = read(parent / "summary.json"), read(start_path / "summary.json")
+        number = parent_policy.get("output_number", 2)
+        if (number != 2 or any(row["model"] != model for row in (saved, start))
+                or not matches(saved["aexp"], 0.01387312356273937)
+                or not matches(saved["aexp"], parent_policy["scheduled_aout"])
+                or saved["step"] > parent_policy["nstepmax"]
+                or start["step"] != parent_policy["start_step"]
+                or not matches(start["aexp"], parent_policy["start_aexp"])):
+            raise ValueError("L13 restart history disagrees with its plan")
+
+        ranks, rank_gib = L13[model]
+        text = (parent / "effective.nml").read_text()
+        transports[model] = [setting(text, key) for key in ("riemann", "slope_type")]
+        snapshot = parent / f"output_{number:05d}/data_{number:05d}.h5"
+        record = check_snapshot(snapshot, saved, model, ranks, text)
+        info = snapshot.with_name(f"info_{number:05d}.txt")
+        background = dict(tuple(field.strip() for field in row.split("=", 1))
+                          for row in info.read_text().splitlines() if "=" in row)
+        if not matches(float(background["aexp"]), saved["aexp"]):
+            raise ValueError("The saved background belongs to a different epoch")
+        budget = forecast_restart(model, start, saved, mpi_accounting(table, job, ranks),
+                                  background, target, rank_gib)
+        decks[model] = restart_deck(text, model, saved, target, budget["nstepmax"],
+                                    number=number, parent_limit=parent_policy["nstepmax"])
+        cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
+        model_plans[model] = dict(**budget, parent_job=job, parent=str(parent), writer=record,
+                                 expected_cdm=cdm, start_aexp=saved["aexp"],
+                                 start_step=saved["step"], noutput=1, scheduled_aout=target,
+                                 periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
+                                 rank_gib=rank_gib, node_gib=16 * rank_gib,
+                                 input_number=number, output_number=number + 1,
+                                 parent_marker=f"G451_L13_Z71_VERIFIED {model}")
+    if (not matches(model_plans["l"]["start_aexp"], model_plans["q"]["start_aexp"])
+            or transports["l"] != transports["q"]):
+        raise ValueError("The L13 restart would use mismatched epochs or hydro transport")
+    free = shutil.disk_usage(base / "runs").free
+    required = 2 * sum(p["estimated_dump_bytes"] for p in model_plans.values()) + 8 * GIB
+    ready = free > required and all(p["passes_time"] and p["passes_memory"] for p in model_plans.values())
+    for model, deck in decks.items():
+        (output / f"{model}.nml").write_text(deck)
+    return dict(stage=stage, ready=ready, models=model_plans, hydro_transport=transports["l"],
+                free_bytes=free, required_free_bytes=required)
+
+
 def audit(model, parent, path, directory, policy):
     before = read(parent / "summary.json")
     after = read(directory / "summary.json")
@@ -158,7 +255,8 @@ def audit(model, parent, path, directory, policy):
     writer = check_snapshot(path, after, model, ranks, deck)
     if not before["step"] < after["step"] <= policy["nstepmax"]:
         raise ValueError("The saved coarse step is outside the planned interval")
-    initial = parent / "output_00001/data_00001.h5"
+    number = policy.get("input_number", 1)
+    initial = parent / f"output_{number:05d}/data_{number:05d}.h5"
     pre_stellar = not any(before[key] for key in ("active_stars", "cumulative_births", "sinks"))
     result = transition(initial, path, cdm, ranks, directory, before, after,
                         pre_stellar_writer=ranks if pre_stellar else None)
@@ -172,6 +270,9 @@ if __name__ == "__main__":
     if mode == "plan":
         root, stage, left, right = args
         report = plan(Path(root), stage, left, right, read_accounting("accounting.psv"), Path.cwd())
+    elif mode == "plan-z49":
+        root, stage, left, right = args
+        report = fixed_epoch(Path(root), stage, left, right, read_accounting("accounting.psv"), Path.cwd())
     elif mode == "audit":
         model, parent, outfile, policy = args
         report = audit(model, Path(parent), Path(outfile), Path.cwd(), read(Path(policy)))
