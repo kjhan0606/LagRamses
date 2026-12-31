@@ -1,0 +1,40 @@
+{
+  "checked_at_kst": "2027-01-01T03:32:51+09:00",
+  "reader_job": "1914078",
+  "first_steps": [
+    {
+      "effective_namelist": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914078/l/effective.nml",
+      "expected_backups": 0,
+      "expected_dumps": 0,
+      "expected_peak_gib": 274.89294313610856,
+      "gib_per_rank": 16,
+      "job": "1914117",
+      "minimum_gib_with_headroom": 343.61617892013567,
+      "model": "l",
+      "predicted_mesh_leaves": 275124942,
+      "ranks": 32,
+      "reference_job": 1801736,
+      "reference_leaves": 51043042,
+      "reference_peak_gib": 51,
+      "requested_gib": 512,
+      "revision": "a99e0706e1405433f7aee684001171eb348b02ea"
+    },
+    {
+      "effective_namelist": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_reader_inputs_1914078/q/effective.nml",
+      "expected_backups": 0,
+      "expected_dumps": 0,
+      "expected_peak_gib": 868.922746552898,
+      "gib_per_rank": 24,
+      "job": "1914118",
+      "minimum_gib_with_headroom": 1086.1534331911225,
+      "model": "q",
+      "predicted_mesh_leaves": 275124942,
+      "ranks": 64,
+      "reference_job": 1801737,
+      "reference_leaves": 48444026,
+      "reference_peak_gib": 153,
+      "requested_gib": 1536,
+      "revision": "505a2036edda1f2143dc322830e80bd96bc93625"
+    }
+  ]
+}

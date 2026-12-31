@@ -28,3 +28,15 @@ resource request was checked before release. An initial registration
 attempt was rolled back before any of those jobs ran because Grammar's
 one-core submit policy overrode the hold on a controller. The successful
 registration applied the hold explicitly and verified priority zero.
+
+## L13 first-step preflight
+
+On 1 January we ran the pinned deck and memory checks for both queued
+jobs on the prepared inputs from 1914078. The Slurm batch scripts
+matched their Git revisions. The [preflight record](l13_first_preflight.json)
+identifies the two effective namelists, verifies the physics and
+output settings, and records the memory forecasts. The first steps
+request 512 GiB for ΛCDM and 1,536 GiB for QUMOND. The estimated
+minima with headroom are 343.6 GiB and 1,086.2 GiB, respectively.
+The checks use the predicted L13 mesh and prior L12 memory
+measurements. The L13 runs will establish the actual peak memory.
