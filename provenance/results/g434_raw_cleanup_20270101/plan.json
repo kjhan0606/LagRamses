@@ -1,0 +1,128 @@
+{
+  "targets": [
+    {
+      "job_id": 1767882,
+      "relative_path": "runs/lcdm_g434_fullphysics_fresh_1767882/output_00001/data_00001.h5",
+      "recorded_sha256": "54573c2313beb9ca39a895896c8cda44618366a41fcaefd27004668eed06bcad",
+      "stat": [
+        24817378472,
+        24817385472,
+        45,
+        668364657,
+        1,
+        10396,
+        1797578646420886556
+      ],
+      "archival_aliases": [
+        "analysis/g434_verified_epoch_1791873/lcdm.h5"
+      ],
+      "evidence": "analysis/g434_verified_epoch_1791873/thermal.json",
+      "reason": "78 level-8 reports of nonpositive internal energy"
+    },
+    {
+      "job_id": 1792588,
+      "relative_path": "runs/g434_work_match_qYiBCYcK/trial/output_00001/data_00001.h5",
+      "recorded_sha256": "e4dd9f447eef72ad695f0fa31c89f03843394df14ad2ef3fa5ce30f940898022",
+      "stat": [
+        24819236504,
+        24830279680,
+        45,
+        347977113,
+        1,
+        10396,
+        1797739598700992793
+      ],
+      "archival_aliases": [],
+      "evidence": "runs/g434_work_match_qYiBCYcK/result.json",
+      "reason": "CFL 0.2 run failed the internal-energy check"
+    }
+  ],
+  "protected": {
+    "runs/g434_work_match_L461JoC1/trial/output_00001/data_00001.h5": [
+      24817914040,
+      24817926144,
+      45,
+      614785767,
+      1,
+      10396,
+      1797757290015983493
+    ],
+    "runs/qumond_g434_sources_1765639/output_00005/data_00005.h5": [
+      15432645264,
+      15435038720,
+      45,
+      667233890,
+      1,
+      10396,
+      1797572810513366535
+    ],
+    "runs/g451_epoch_l_1801900/output_00001/data_00001.h5": [
+      17040151800,
+      17040162816,
+      45,
+      671070196,
+      1,
+      10396,
+      1798045060300087313
+    ],
+    "runs/g451_epoch_q_1801899/output_00001/data_00001.h5": [
+      10839950448,
+      10839965696,
+      45,
+      671710353,
+      1,
+      10396,
+      1798004122812614241
+    ],
+    "runs/g451_resume_l_1802556/output_00002/data_00002.h5": [
+      17031056120,
+      17045651456,
+      45,
+      675302776,
+      1,
+      10396,
+      1798087646039836048
+    ],
+    "runs/g451_resume_q_1802555/output_00002/data_00002.h5": [
+      10839950448,
+      10854858752,
+      45,
+      670781991,
+      1,
+      10396,
+      1798034266488424883
+    ],
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": [
+      17016522480,
+      17016537088,
+      45,
+      679015955,
+      1,
+      10396,
+      1798265964146935848
+    ],
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5": [
+      10852315008,
+      10854858752,
+      45,
+      679712345,
+      1,
+      10396,
+      1798144445670682352
+    ]
+  },
+  "preserved_metadata": {
+    "runs/lcdm_g434_fullphysics_fresh_1767882/run.log": "4a82bb05d10fe36a01fa02f2aaaec0597d779a85bd23e2a1ad7117e0e89d396b",
+    "runs/lcdm_g434_fullphysics_fresh_1767882/effective.nml": "f29a2ec5b60014b0ee46db76b26181e911efca2c2bd48da3640967ccec5532d2",
+    "runs/lcdm_g434_fullphysics_fresh_1767882/verification.json": "ef502ee441e197e7d06c6b9ea5647af85fa8d8baf48558a4fed9232d27182a62",
+    "runs/lcdm_g434_fullphysics_fresh_1767882/output_00001/info_00001.txt": "dd5d54af108d92861445dbfe2cfe81a89c7455b78af517c30728d1cd5f135e74",
+    "analysis/g434_verified_epoch_1791873/thermal.json": "f972e8858fdc1a63ee58f362476bbcb3b6de7507de61c8b3f2229893616767e5",
+    "runs/g434_work_match_qYiBCYcK/trial/rank_0.log": "ed7e200fc4cb34bb19ed2e1227b94cb75ea07113c0909fff225d06f125515679",
+    "runs/g434_work_match_qYiBCYcK/trial/effective.nml": "7606db339c97dac3e2f7e1e36c1c2c646a4e8a82c539369176e0f55fd641eb0f",
+    "runs/g434_work_match_qYiBCYcK/result.json": "c7745ce1ef617bc244858b6238398c752d30bfa8297191f00e835245c5c53df1",
+    "runs/g434_work_match_qYiBCYcK/trial/output_00001/info_00001.txt": "e8846be8608a6415d4177e25364757b9094a3d348e118ae906de6331adad6765"
+  },
+  "active_queue_records_checked": 130,
+  "submission_records_checked": 193,
+  "index_job": "1859245"
+}
