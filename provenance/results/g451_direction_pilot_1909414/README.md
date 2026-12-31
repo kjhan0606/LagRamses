@@ -1,0 +1,7 @@
+# G451 pilot with a transverse external field
+
+Grammar job 1909414 completed at 14:31:00 KST on 31 December 2026 with exit status 0 after 618 seconds. The 16-rank calculation ran one gas update on 48,444,026 leaves. We confirmed that the run directory contained no snapshots or backups. Its four direction decks agree byte for byte with the [checked decks](../g451_direction_check_1909404/).
+
+The positive first direction was imposed as a physical Newtonian acceleration of (−3.93758, 10.56281, 1.48660) × 10⁻¹² cm s⁻². The [effective input](effective.nml) gives all three components. The log of rank zero agrees at its printed precision. The solver reached a maximum relative residual of 7.83 × 10⁻¹⁰. At the first force evaluation the rms internal acceleration was 5.14167 × 10⁻⁷ in code units. The original simulation with no applied field gave 6.42526 × 10⁻⁷. These volume averages check that the force responded to the imposed field. They cannot measure a difference between the two directions.
+
+The [reference file](reference.json) includes the original QUMOND and Newtonian gas controls through step 160. The pilot section covers the single new update only. Neither control includes live cold dark matter. The first full evolution, 1909415, started at 14:31:51 KST. Its effective deck matched [p1.nml](p1.nml) exactly. The [primary contrast](../../g451_direction.md) requires all four final measurements.
