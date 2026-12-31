@@ -51,7 +51,7 @@ def stamps(path, m, num, policy, job, bill, dt):
 def run(root):
     table = z.read_accounting(ROOT/'rss.psv')
     resources = z.read(ROOT/'history.json')
-    budget = root/'analysis/g451_budget_1890337'
+    budget = root/'analysis/g451_budget_1907935'
     costs = dict(mode='z29', models={}, dump_pair_bytes=0, wall_limit_s=46*3600)
     mass = root/'mass'
     originals = {}
@@ -102,7 +102,7 @@ def run(root):
         refuse(app.projected_cost,'q',[over],trials[::-1])
         save(early/'graph.json',app.START)
         save(early/'plan.json',first)
-        claim = root/'analysis/g451_ranked_early_1804893_1804895'
+        claim = root/'analysis/g451_ranked_early_1907888_1804895'
         it = iter(range(91,95))
         with patch.object(z, 'TOOLS', early/'tools'):
             jobs = z.dispatch('90',REV,app.START,claim,lambda argv:str(next(it)), first)
@@ -112,7 +112,7 @@ def run(root):
         refuse(app.follow_graph,early,REV,'90','95')
         rows = [json.loads(s) for s in (early/'children.jsonl').read_text().splitlines()]
         assert '--dependency=afterok:90:92:91:93' in rows[3]['argv']
-        assert rows[2]['argv'][-6:] == [REV,'z29','1890199',z.previous.PAIR_REV,'92','91']
+        assert rows[2]['argv'][-6:] == [REV,'z29','1907934',z.previous.PAIR_REV,'92','91']
         assert '--dependency=afterok:90:92:91' in rows[2]['argv']
         for row in rows:
             assert not any(x.startswith(('--nodes','--exclusive','--nodelist')) for x in row['argv'])

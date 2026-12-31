@@ -14,7 +14,7 @@ from zoom_resume import overlap, prepare
 
 TOOLS = Path(__file__).resolve().parent
 REPO = Path(os.environ.get("G451_SOURCE", TOOLS.parents[1]))
-PIN = "e28956da4f30630836f4ca9cbc3857fec9f096e6"
+PIN = "2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc"
 
 
 def manifest(directory, *paths):
@@ -76,7 +76,7 @@ class Split(direct.Redshift29Restart):
             ("--from-z39 1804895 l 1907888", "z39 z29 00005 00006 z29 l false"),
             ("--from-z39 1907888 q --remap", "z39 z29 00005 00006 z29 q true")]:
             self.assertEqual(route(args).stdout.strip(), output)
-        for args in ("--to-z34 1804895 q", "--from-z34 103 l", "--from-z34 103 q --remap"):
+        for args in ("--to-z34 1804893 q", "--to-z34 1804895 q", "--from-z34 103 l", "--from-z34 103 q --remap"):
             self.assertNotEqual(route(args).returncode, 0)
 
     def check_pair(self, split):

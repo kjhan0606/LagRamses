@@ -84,17 +84,17 @@ print(check_direct(Path("outcome.psv").read_text(),Path(sys.argv[1]).read_text()
         exit 0
     fi
     [[ $action == split && -s $direct/FAILED && ! -e $direct/COMPLETE && ! -e $direct/plan.json ]]
-    [[ ! -e $base/analysis/g451_direct_1804893_1804895 ]]
+    [[ ! -e $base/analysis/g451_direct_1907888_1804895 ]]
     (cd "$direct"; sha256sum --strict --status -c inputs.sha256 parents.sha256)
     sha256sum "$direct"/{inputs.sha256,parents.sha256,FAILED} "$base/logs/g451_next_1892584.err" >>parents.sha256
     extra=(outcome.psv mid/effective.nml mid/policy.json)
 fi
-verify "$base/analysis/g451_budget_1890337" 'G451_BUDGET_VERIFIED z29' 21d70f87141af41f4c6a95174bc0bbc7f9aaea6b parents.sha256
-verify "$base/analysis/g451_resources_1891436" 'G451_RESOURCES_VERIFIED z39' f737f28f90e6cdda5fcc94e53a7efeffb4972677 parents.sha256
-verify "$base/analysis/zoom_mass_history_1804899" 'g451_z39 MASS_HISTORY_VERIFIED' 373f3af0b58b53e12c1d1f1798fe1d5dcd369a7c parents.sha256
-verify "$base/analysis/g451_pair_update_1890199" 'G451_PAIR_VERIFIED z39' e28956da4f30630836f4ca9cbc3857fec9f096e6 sources.sha256
+verify "$base/analysis/g451_budget_1907935" 'G451_BUDGET_VERIFIED z29' 2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc parents.sha256
+verify "$base/analysis/g451_resources_1907936" 'G451_RESOURCES_VERIFIED z39' 2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc parents.sha256
+verify "$base/analysis/zoom_mass_history_1907933" 'g451_z39 MASS_HISTORY_VERIFIED' 2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc parents.sha256
+verify "$base/analysis/g451_pair_update_1907934" 'G451_PAIR_VERIFIED z39' 2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc sources.sha256
 for m in q l; do
-    id=1804893
+    id=1907888
     if [[ $m == l ]]; then id=1804895; fi
     verify "$base/runs/g451_z39_${m}_$id" "G451_Z39_VERIFIED $m" 0f94734c98e34b804c43d216366280fd8039a6d2 \
         inputs.sha256 checkpoint.sha256 logs.sha256

@@ -15,8 +15,8 @@ from zoom_resume import prepare
 from g451_window import split_times
 
 BASE = Path("/gpfs/kjhan/RAR_QUMOND")
-PARENTS = dict(l=1804895,q=1804893)
-PAIR_REV = "e28956da4f30630836f4ca9cbc3857fec9f096e6"
+PARENTS = dict(l=1804895,q=1907888)
+PAIR_REV = "2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc"
 GIB = 1024**3
 TOOLS = Path(__file__).resolve().parent
 DECKS = TOOLS.parent/"results/g451_z39_1804886"
@@ -89,10 +89,10 @@ def storage(plans, free, estimated):
 
 def inspect(split=False):
     analysis = BASE/"analysis"
-    budget = analysis/"g451_budget_1890337"
-    memory = analysis/"g451_resources_1891436"
-    pair = analysis/"g451_pair_update_1890199"
-    mass = analysis/"zoom_mass_history_1804899"
+    budget = analysis/"g451_budget_1907935"
+    memory = analysis/"g451_resources_1907936"
+    pair = analysis/"g451_pair_update_1907934"
+    mass = analysis/"zoom_mass_history_1907933"
     resources = read(memory/"resources.json")
     forecast = read(budget/"budget.json")
     require(forecast["mode"]=="z29" and forecast["wall_limit_s"]==46*3600, "bad interval")
@@ -159,7 +159,7 @@ def command(m,plan,revision,owner,ids):
     if m=="kin":
         return opts+["--dependency=afterok:"+":".join([owner,ids["q"],ids["l"]]),
                      "--job-name=rar-g451-z29-kin",str(TOOLS/"g451_pair_update.sbatch"),
-                     revision,"z29","1890199",PAIR_REV,ids["l"],ids["q"]]+([ids["mid"]] if split else [])
+                     revision,"z29","1907934",PAIR_REV,ids["l"],ids["q"]]+([ids["mid"]] if split else [])
     row=plan["models"][m]
     if split and m in ("mid","q"):
         first = m=="mid"
@@ -218,7 +218,7 @@ def main(revision,mode):
     env={k:v for k,v in os.environ.items() if not k.startswith(("SBATCH_","SLURM_","SLURMD_"))}
     def submit(args):
         return subprocess.check_output(args,env=env,text=True)
-    lock=BASE/"analysis/g451_direct_1804893_1804895"
+    lock=BASE/"analysis/g451_direct_1907888_1804895"
     ids=dispatch(plan,revision,owner,lock,submit)
     Path("children.jsonl").write_bytes((lock/"children.jsonl").read_bytes())
     for model,j in ids.items():

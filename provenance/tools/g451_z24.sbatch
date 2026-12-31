@@ -53,7 +53,9 @@ stage g451_q4_64_1897270 summary.json q_baseline.json
 stage g451_l4_check_1897595 cells.json l_cells.json
 stage g451_q4_check_1897349 cells.json q_cells.json
 stage g451_rank_epoch_1899900 staging.json staging.json
-checked=$base/analysis/g451_rank_epoch_1899900
+# The new Slurm bindings must produce the original validated namelists.
+checked=$base/analysis/g451_rank_epoch_1907932
+grep -Fxq '2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc' "$checked/revision.txt"
 (cd "$checked";grep -Fxq G451_RANK_STAGING_VERIFIED COMPLETE
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256 parents.sha256)
 cmp staging.json "$checked/staging.json"

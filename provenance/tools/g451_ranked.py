@@ -15,7 +15,7 @@ from g451_rank_epoch import digest, LAYOUT, prepare, restore_limits
 from g451_window import fits
 
 START = dict(route='early', pin='0f94734c98e34b804c43d216366280fd8039a6d2',
-             jobs=dict(l='1804895', q='1804893', kin='1890199'), q_number=5)
+             jobs=dict(l='1804895', q='1907888', kin='1907934'), q_number=5)
 FALLBACK = {'1892584': 'rar-g451-next', '1893177': 'rar-g451-window',
             '1898584': 'rar-g451-z24-arm-6G'}
 
@@ -86,14 +86,14 @@ def first_plan(paths, table, budget, resources, mass, costs):
 
 def early():
     paths = z.paths_for_pair(START)
-    budget = z.ANALYSIS/'g451_budget_1890337'
-    resources = z.ANALYSIS/'g451_resources_1891436'
-    mass = z.ANALYSIS/'zoom_mass_history_1804899'
-    z.verify(budget, 'G451_BUDGET_VERIFIED z29', '21d70f87141af41f4c6a95174bc0bbc7f9aaea6b',
+    budget = z.ANALYSIS/'g451_budget_1907935'
+    resources = z.ANALYSIS/'g451_resources_1907936'
+    mass = z.ANALYSIS/'zoom_mass_history_1907933'
+    z.verify(budget, 'G451_BUDGET_VERIFIED z29', '2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc',
              'parents.sha256')
-    z.verify(resources, 'G451_RESOURCES_VERIFIED z39','f737f28f90e6cdda5fcc94e53a7efeffb4972677',
+    z.verify(resources, 'G451_RESOURCES_VERIFIED z39','2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc',
              'parents.sha256')
-    z.verify(mass, 'g451_z39 MASS_HISTORY_VERIFIED', '373f3af0b58b53e12c1d1f1798fe1d5dcd369a7c',
+    z.verify(mass, 'g451_z39 MASS_HISTORY_VERIFIED', '2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc',
              'parents.sha256')
     table = z.accounting([str(i) for i in PARENTS.values()])
     return first_plan(paths, table, budget, read(resources/'resources.json'), mass, read(budget/'budget.json'))
@@ -103,7 +103,7 @@ def follow_graph(root, revision, parent, owner):
     require(read(root/'graph.json') == START, 'wrong starting graph')
     plan = read(root/'plan.json')
     ledger = (root/'children.jsonl').read_text()
-    claim = root.parent/'g451_ranked_early_1804893_1804895'
+    claim = root.parent/'g451_ranked_early_1907888_1804895'
     require((claim/'owner').read_text().strip() == parent and (claim/'children.jsonl').read_text() == ledger,
             'different G451 claim')
     jobs = {}
@@ -162,11 +162,11 @@ def main(revision, mode, parent):
     targets = ('29','34','24') if mode == 'early' else ('24',)
     for target in targets:
         require(not any(z.RUNS.glob(f'g451_z{target}_[lq]_*')), 'output directory already exists')
-    require(not (z.ANALYSIS/'g451_direct_1804893_1804895').exists(), 'old scheduler already submitted')
+    require(not (z.ANALYSIS/'g451_direct_1907888_1804895').exists(), 'old scheduler already submitted')
     env = {k:v for k,v in os.environ.items() if not k.startswith(('SLURM_','SLURMD_','SBATCH_'))}
     def submit(args):
         return subprocess.check_output(args, text=True, env=env)
-    claim = z.ANALYSIS/f'g451_ranked_{mode}_1804893_1804895'
+    claim = z.ANALYSIS/f'g451_ranked_{mode}_1907888_1804895'
     ids = z.dispatch(owner, revision, graph, claim, submit, plan)
     shutil.copyfile(claim/'children.jsonl','children.jsonl')
     for role, job in ids.items():

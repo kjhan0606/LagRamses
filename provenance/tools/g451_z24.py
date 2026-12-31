@@ -65,7 +65,7 @@ def identify(owner, plan, ledger):
 
 
 def lineage():
-    claim = ANALYSIS/'g451_direct_1804893_1804895'
+    claim = ANALYSIS/'g451_direct_1907888_1804895'
     owner = (claim/'owner').read_text().strip()
     root = ANALYSIS/f'g451_next_{owner}'
     verify(root, 'G451_NEXT_SUBMITTED', PINS[owner], 'inputs.sha256', 'parents.sha256')
@@ -174,8 +174,8 @@ def plan_for(graph):
     jobs = graph['jobs']
     table = accounting([str(j) for j in previous.PARENTS.values()] +
                        [job for role, job in jobs.items() if role != 'kin'])
-    budget = ANALYSIS/'g451_budget_1890337'
-    verify(budget, 'G451_BUDGET_VERIFIED z29', '21d70f87141af41f4c6a95174bc0bbc7f9aaea6b',
+    budget = ANALYSIS/'g451_budget_1907935'
+    verify(budget, 'G451_BUDGET_VERIFIED z29', '2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc',
            'parents.sha256')
     models = {}
     for m, parent in paths.items():

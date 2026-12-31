@@ -20,8 +20,8 @@ class Release(unittest.TestCase):
         os.chdir(root)
         self.root=root
         self.base=root/"example"
-        self.budget=self.base/"analysis/g451_budget_1890337"
-        self.memory=self.base/"analysis/g451_resources_1891436"
+        self.budget=self.base/"analysis/g451_budget_1907935"
+        self.memory=self.base/"analysis/g451_resources_1907936"
         self.memory.mkdir(parents=True)
         forecast=dict(mode="z29",wall_limit_s=165600,models={},dump_pair_bytes=0)
         resources=app.read(self.start/"history.json")
@@ -51,7 +51,7 @@ class Release(unittest.TestCase):
                 f"aout={1/40:.17g}\n",f"aout={1/30:.17g}\n")
             (self.budget/m).mkdir(parents=True)
             (self.budget/m/"effective.nml").write_text(target)
-            mass=self.base/"analysis/zoom_mass_history_1804899/z39"/m
+            mass=self.base/"analysis/zoom_mass_history_1907933/z39"/m
             mass.mkdir(parents=True)
             (mass/"summary.json").write_text(json.dumps(now))
             seg=dict(job=job,end_step=now["step"],bytes=now["checkpoint_bytes"])
@@ -64,7 +64,7 @@ class Release(unittest.TestCase):
         for job in ("1804836","1804895"):
             lines.extend([line.replace("1804770",job) for line in lines if line.startswith("1804770")])
         (self.memory/"rss.psv").write_text("\n".join(lines)+"\n")
-        pair=self.base/"analysis/g451_pair_update_1890199"
+        pair=self.base/"analysis/g451_pair_update_1907934"
         pair.mkdir(parents=True)
         paths=[self.base/"runs"/f"g451_z39_{m}_{j}/output_00005/data_00005.h5" for m,j in app.PARENTS.items()]
         (pair/"snapshots.txt").write_text(f"z39 {paths[0]} {paths[1]}\n")
@@ -85,10 +85,10 @@ class Release(unittest.TestCase):
         self.assertEqual(ids,dict(q="101",l="102",kin="103"))
         self.assertIn("--dependency=afterok:99",calls[0])
         self.assertIn("--dependency=afterok:99",calls[1])
-        self.assertEqual(calls[0][-5:],["g451","--from-z39","1804893","q","--remap"])
-        self.assertEqual(calls[1][-5:],["g451","--from-z39","1804895","l","1804893"])
+        self.assertEqual(calls[0][-5:],["g451","--from-z39","1907888","q","--remap"])
+        self.assertEqual(calls[1][-5:],["g451","--from-z39","1804895","l","1907888"])
         self.assertIn("--dependency=afterok:99:101:102",calls[2])
-        self.assertEqual(calls[2][-5:],["z29","1890199",app.PAIR_REV,"102","101"])
+        self.assertEqual(calls[2][-5:],["z29","1907934",app.PAIR_REV,"102","101"])
         for cmd in calls:
             self.assertFalse(any(x.startswith(("--nodes","--exclusive","--nodelist")) for x in cmd))
         with self.assertRaises(FileExistsError):
@@ -122,12 +122,12 @@ class Release(unittest.TestCase):
             return str(100+len(calls))
         ids=app.dispatch(plan,"f"*40,"99",self.root/"split",record)
         self.assertEqual(ids,dict(mid="101",q="102",l="103",kin="104"))
-        self.assertEqual(calls[0][-4:],["g451","--to-z34","1804893","q"])
+        self.assertEqual(calls[0][-4:],["g451","--to-z34","1907888","q"])
         self.assertEqual(calls[1][-4:],["g451","--from-z34","101","q"])
         self.assertIn("--dependency=afterok:99:101",calls[1])
-        self.assertEqual(calls[2][-5:],["g451","--from-z39","1804895","l","1804893"])
+        self.assertEqual(calls[2][-5:],["g451","--from-z39","1804895","l","1907888"])
         self.assertIn("--dependency=afterok:99:102:103",calls[3])
-        self.assertEqual(calls[3][-6:],["z29","1890199",app.PAIR_REV,"103","102","101"])
+        self.assertEqual(calls[3][-6:],["z29","1907934",app.PAIR_REV,"103","102","101"])
         self.assertTrue(all("--remap" not in cmd for cmd in calls))
         self.assertTrue(all("--time=46:00:00" in cmd for cmd in calls[:3]))
         manifest=[json.loads(s) for s in (self.root/"split/children.jsonl").read_text().splitlines()]
@@ -201,7 +201,7 @@ class Release(unittest.TestCase):
     def test_duplicate(self):
         runs=self.base/"runs"
         app.no_duplicate("rar-g451-next rar-g451-b-z29",runs)
-        for value in ("rar-g451-z29-q","g451_resume.sbatch rev g451 --from-z39 1804893 q"):
+        for value in ("rar-g451-z29-q","g451_resume.sbatch rev g451 --from-z39 1907888 q"):
             with self.assertRaises(ValueError):
                 app.no_duplicate(value,runs)
         (runs/"g451_z34_q_99").mkdir()
@@ -227,7 +227,7 @@ class Release(unittest.TestCase):
         state=stats["q"]["latest"]
         state["cumulative_births"]=1
         r.write_text(json.dumps(stats))
-        for folder in ("runs/g451_z39_q_1804893","analysis/zoom_mass_history_1804899/z39/q"):
+        for folder in ("runs/g451_z39_q_1907888","analysis/zoom_mass_history_1907933/z39/q"):
             (self.base/folder/"summary.json").write_text(json.dumps(state))
         with self.assertRaisesRegex(ValueError,"star or sink"):
             app.inspect()
