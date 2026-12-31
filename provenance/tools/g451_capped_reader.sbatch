@@ -69,7 +69,9 @@ ln -s "$donor/ssp" ssp
 for name in g451_capped_reader g451_grafic_cutoff lcdm_g434_music_replay lcdm_g434_metal_layout; do
     show "tools/$name.py" >"$name.py"
 done
-git -C "$repo" show "$rev:tests/check_qumond_cosmo_step.py" >check_qumond_cosmo_step.py
+for name in check_qumond_cosmo_step check_grafic_zoom_reader; do
+    git -C "$repo" show "$rev:tests/$name.py" >"$name.py"
+done
 show tools/zoom_hydro_runtime.sh >runtime.sh
 py=/home/kjhan/miniconda3/bin/python
 clean_py(){ env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE "$py" -sB "$@"; }
