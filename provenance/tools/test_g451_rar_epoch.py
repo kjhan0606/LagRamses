@@ -32,9 +32,12 @@ class EpochTest(unittest.TestCase):
             both = paired_epoch(paths,state,**args)
             self.assertEqual(both["models"]["l"]["selected"]["first_star_id"],1)
             self.assertEqual(both["models"]["q"]["selected"]["first_star_id"],11)
-            self.assertEqual(both["models"]["l"]["particle_aperture"]["resolved_particle_count"],5)
-            self.assertEqual(both["models"]["q"]["particle_aperture"]["resolved_particle_count"],4)
-            self.assertFalse(both["meets_reference_particle_count"])
+            for m, finest in (("l", 1), ("q", 0)):
+                counts = both["models"][m]["particle_aperture"]
+                self.assertEqual(counts["positive_mass_stars"],4)
+                self.assertEqual(counts["finest_mass_dark_matter_particles"],finest)
+                self.assertNotIn("reaches_reference_particle_count",counts)
+            self.assertNotIn("meets_reference_particle_count",both)
             self.assertEqual(len(both["common_streaming_rings"]),3)
             self.assertAlmostEqual(both["common_streaming_rings"][0]["q_minus_l_dex"]["rotation"]["fine"],
                                    np.log10(4.))
@@ -85,8 +88,9 @@ class EpochTest(unittest.TestCase):
             self.assertEqual(count["positive_mass_stars"],1)
             self.assertEqual(count["dark_matter_particles"],2)
             self.assertEqual(count["finest_mass_dark_matter_particles"],1)
-            self.assertEqual(count["resolved_particle_count"],2)
-            self.assertFalse(count["reaches_reference_particle_count"])
+            self.assertEqual(count["radius_proper_kpc"],5.)
+            self.assertEqual(count["finest_dark_matter_particle_mass_code"],2.)
+            self.assertNotIn("resolved_particle_count",count)
 
 
 if __name__=="__main__":

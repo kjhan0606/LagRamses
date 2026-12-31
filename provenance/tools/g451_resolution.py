@@ -385,9 +385,13 @@ def main():
         print(key, measurements[key]['inventory'], flush=True)
     a, b = [measurements[m]['aexp'] for m in ('l', 'q')]
     np.testing.assert_allclose([a, 1./b-1], [b, pair['z']], rtol=1.e-11, atol=0)
-    epochs = {'extend': .016713407728917315, 'step621': .020007157295233967,
-              **{f'z{z}':1/(1+z) for z in (39, 29, 24, 19)}}
-    np.testing.assert_allclose(b, epochs[stage], rtol=1.e-11, atol=0)
+    if stage.startswith('z'):
+        redshift = int(stage[1:])
+        assert redshift >= 0 and stage == f'z{redshift}'
+        expected_a = 1./(1+redshift)
+    else:
+        expected_a = {'extend': .016713407728917315, 'step621': .020007157295233967}[stage]
+    np.testing.assert_allclose(b, expected_a, rtol=1.e-11, atol=0)
     peaks = {m: pair['models'][m]['peaks']['full']['xyz_box'] for m in measurements}
     output = dict(stage=stage, z=pair['z'], peak_centres_box=peaks, models=measurements,
                   apertures='Proper spheres at the gas density peaks and any selected RAR stellar centre.',

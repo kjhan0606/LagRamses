@@ -1,11 +1,17 @@
 """Synthetic checks for the G451 resolution measurement."""
+from contextlib import chdir
 import itertools
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+
 import h5py
 import numpy as np
 
 from g451_resolution import (Apertures, all_centres, catalogue, coarsen,
-                             density_factor, neighbors, overdensity_bracket,
+                             density_factor, main, neighbors, overdensity_bracket,
                              stellar_associations, TARGET)
 
 
@@ -119,6 +125,25 @@ class Resolution(unittest.TestCase):
         rar['aexp'] = 1/40
         with self.assertRaises(AssertionError):
             stellar_associations(rar, pair)
+
+    def test_late_output_uses_the_epoch_in_its_stage(self):
+        with TemporaryDirectory() as folder, chdir(folder):
+            Path('snapshots.txt').write_text('z14 l.h5 q.h5\n')
+            Path('particles.json').write_text('{}')
+            coord = [.2, .3, .4]
+            models = {m: dict(peaks=dict(full=dict(xyz_box=coord))) for m in ('l', 'q')}
+            pair = dict(stage='z14', z=19, scope='pair', models=models)
+            Path('report.json').write_text(json.dumps(pair))
+            with patch('g451_resolution.measure', return_value=dict(aexp=1./20, inventory={})):
+                with self.assertRaises(AssertionError):
+                    main()
+            self.assertFalse(Path('resolution.json').exists())
+            pair['z'] = 14
+            Path('report.json').write_text(json.dumps(pair))
+            with patch('g451_resolution.measure', return_value=dict(aexp=1./15, inventory={})):
+                main()
+            out = json.loads(Path('resolution.json').read_text())
+            self.assertEqual((out['stage'], out['z']), ('z14', 14))
 
     def test_sink_and_stars(self):
         with h5py.File('fixture.h5', 'w', driver='core', backing_store=False) as f:

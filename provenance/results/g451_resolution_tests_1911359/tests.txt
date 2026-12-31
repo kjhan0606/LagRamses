@@ -1,0 +1,29 @@
+test_periodic_cosine (test_zoom_baryon_ring.BaryonRingTests.test_periodic_cosine) ... ok
+test_same_galaxy_rar (test_zoom_baryon_ring.BaryonRingTests.test_same_galaxy_rar) ... ok
+test_both_channels (test_g451_rar.PairTests.test_both_channels) ... ok
+test_epoch_and_force (test_g451_rar.PairTests.test_epoch_and_force) ... ok
+test_midplane_momentum_terms (test_g451_rar.PairTests.test_midplane_momentum_terms) ... ok
+test_radial_motion (test_g451_rar.PairTests.test_radial_motion) ... ok
+test_selection (test_g451_rar.PairTests.test_selection) ... ok
+test_switch_models (test_g451_rar.PairTests.test_switch_models) ... ok
+test_gas_tracer_controls_association_selection (test_g451_rar_epoch.EpochTest.test_gas_tracer_controls_association_selection) ... ok
+test_inner_grid_recovers_source_resolution_but_respects_native_cells (test_g451_rar_epoch.EpochTest.test_inner_grid_recovers_source_resolution_but_respects_native_cells) ... ok
+test_periodic_particle_aperture (test_g451_rar_epoch.EpochTest.test_periodic_particle_aperture) ... ok
+test_aperture_bounds (test_g451_resolution.Resolution.test_aperture_bounds) ... ok
+test_bind_to_same_stellar_association_as_rar (test_g451_resolution.Resolution.test_bind_to_same_stellar_association_as_rar) ... ok
+test_brute_force_radii (test_g451_resolution.Resolution.test_brute_force_radii) ... ok
+test_direct_overdensity_at_a_periodic_centre (test_g451_resolution.Resolution.test_direct_overdensity_at_a_periodic_centre) ... ok
+test_late_output_uses_the_epoch_in_its_stage (test_g451_resolution.Resolution.test_late_output_uses_the_epoch_in_its_stage) ... l {}
+q {}
+l {}
+q {}
+ok
+test_overdensity_between_samples_is_not_excluded (test_g451_resolution.Resolution.test_overdensity_between_samples_is_not_excluded) ... ok
+test_periodic_blocks_and_exact_cover (test_g451_resolution.Resolution.test_periodic_blocks_and_exact_cover) ... ok
+test_seam_halo_and_diffuse_box (test_g451_resolution.Resolution.test_seam_halo_and_diffuse_box) ... ok
+test_sink_and_stars (test_g451_resolution.Resolution.test_sink_and_stars) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.980s
+
+OK

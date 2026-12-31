@@ -11,7 +11,6 @@ from g451_rar import common_rings, inventory, profile
 from rar_zoom_ring_forces import leaf_forces, take_cells
 
 RADII_KPC = (.25, .5, 1., 2., 4., 8.)
-PARTICLE_TARGET = 1_000_000
 STELLAR_LINK_KPC = 1.
 TAG_SLOT = {"l": 18, "q": 19}
 
@@ -52,7 +51,7 @@ def choose(associations):
 
 
 def particle_counts(path, centre, box_kpc, radius_kpc):
-    """Count resolution particles within the largest measured proper radius."""
+    """Count each particle population within the largest measured proper radius."""
     radius = radius_kpc / box_kpc
     if not 0 < radius < .5:
         raise ValueError("Invalid spherical aperture")
@@ -87,12 +86,9 @@ def particle_counts(path, centre, box_kpc, radius_kpc):
     n_dm = sum(len(chunk) for chunk in dm)
     finest_dm = sum(int(np.count_nonzero(np.isclose(chunk, min_mass, rtol=1e-6, atol=0.)))
                     for chunk in dm)
-    useful = stars + finest_dm
     return dict(radius_proper_kpc=radius_kpc, positive_mass_stars=stars,
                 dark_matter_particles=n_dm, finest_mass_dark_matter_particles=finest_dm,
-                finest_dark_matter_particle_mass_code=min_mass if math.isfinite(min_mass) else None,
-                resolved_particle_count=useful, reference_particle_count=PARTICLE_TARGET,
-                reaches_reference_particle_count=useful >= PARTICLE_TARGET)
+                finest_dark_matter_particle_mass_code=min_mass if math.isfinite(min_mass) else None)
 
 
 def source_level(box, outer_radius, size):
@@ -177,13 +173,9 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
     source_windows = {ring["radius_kpc"]:ring["source_window"] for ring in output["l"]["rings"]}
     for ring in common:
         ring["source_window"] = source_windows[ring["radius_kpc"]]
-    associated = all("particle_aperture" in row for row in output.values())
-    sampled = associated and all(row["particle_aperture"]["reaches_reference_particle_count"]
-                                 for row in output.values())
     return dict(stage=measurements["stage"], aexp=stages["l"]["scale_factor"],
                 proper_radii_kpc=radii.tolist(), grid=grid,
                 models=output, common_streaming_rings=common,
-                meets_reference_particle_count=sampled,
                 scope="Independent stellar associations centred within the G451 gas tracer in each cosmology.")
 
 
