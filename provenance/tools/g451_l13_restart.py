@@ -10,6 +10,7 @@ import h5py
 
 from g451_budget import interval
 from g451_l13_continue import GIB, L12, MAX_HOURS, l13_layout, mpi_accounting
+from g451_l13_history import EPOCHS, history
 from g451_population import stellar_budget, transition
 from g451_rank_epoch import replace
 from g451_resources import read_accounting
@@ -17,10 +18,12 @@ from g451_writer import check as check_writer
 
 
 L12_NEXT = {"l": "1802556", "q": "1802555"}
-L12_Z49 = {"l": "1804836", "q": "1804835"}
-A_FIRST = 0.011699877790578905
-A_Z71 = 0.01387312356273937
-A_Z49 = 0.020007157295233967
+L12_REFERENCES = {
+    "z59": ("extend", {"l": ("1804770", 572), "q": ("1804769", 480)}),
+    "z49": ("step621", {"l": ("1804836", 772), "q": ("1804835", 621)}),
+}
+L12_Z49 = {model: job for model, (job, _) in L12_REFERENCES["z49"][1].items()}
+PARENT_EPOCH = {"z59": "z71", "z49": "z71", "z49-tail": "z59", "z39": "z49"}
 
 
 def read(path):
@@ -158,12 +161,13 @@ def plan(base, stage, left, right, table, output):
                 free_bytes=free, required_free_bytes=required)
 
 
-def forecast_restart(model, start, saved, recent, background, target, rank_gib):
+def forecast_restart(model, start, saved, recent, background, target, rank_gib, *, from_a=None):
     """Scale from the completed L13 interval in the clock used by each solver."""
     steps_done = saved["step"] - start["step"]
-    if steps_done <= 0 or not 0 < start["aexp"] < saved["aexp"] < target < 1:
+    start_a = saved["aexp"] if from_a is None else from_a
+    if steps_done <= 0 or not 0 < start["aexp"] < saved["aexp"] <= start_a < target < 1:
         raise ValueError("Invalid completed L13 interval")
-    ratio = interval(model, saved["aexp"], target, background) / interval(
+    ratio = interval(model, start_a, target, background) / interval(
         model, start["aexp"], saved["aexp"], background)
     seconds = recent["elapsed_s"] * max(1., ratio)
     steps = math.ceil(steps_done * ratio)
@@ -178,6 +182,18 @@ def forecast_restart(model, start, saved, recent, background, target, rank_gib):
                 passes_memory=1.25 * recent["peak_rank_gib"] <= rank_gib)
 
 
+def reference_a(runs, label):
+    stage, models = L12_REFERENCES[label]
+    reference = {m: read(runs / f"g451_{stage}_{m}_{job}" / "summary.json")
+                 for m, (job, _) in models.items()}
+    target = reference["q"]["aexp"]
+    if (not all(reference[m]["model"] == m and reference[m]["step"] == models[m][1]
+                for m in "lq")
+            or not matches(reference["l"]["aexp"], target) or not matches(target, EPOCHS[label])):
+        raise ValueError(f"Expected the verified common {label} reference")
+    return target
+
+
 def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
     """Continue the pair from verified checkpoints at a shared scale factor."""
     prepared = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
@@ -185,47 +201,23 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
     if capacity["target"] != "g451" or capacity["initial_ic_levels"] != [8, 13]:
         raise ValueError("Expected verified G451 L13 inputs")
 
-    if destination == "z49":
-        parent_stage, start_stage, number = "z71", "epoch", 2
-        parent_a, start_a = A_Z71, A_FIRST
-        reference = {m: read(base / "runs" / f"g451_step621_{m}_{j}" / "summary.json")
-                     for m, j in L12_Z49.items()}
-        target = reference["q"]["aexp"]
-        reference_steps = {"l": 772, "q": 621}
-        if (not all(reference[m]["model"] == m and reference[m]["step"] == reference_steps[m]
-                    for m in "lq")
-                or not matches(reference["l"]["aexp"], target) or not matches(target, A_Z49)):
-            raise ValueError("Expected the verified common redshift-49 reference")
-    elif destination == "z39":
-        parent_stage, start_stage, number = "z49", "z71", 3
-        parent_a, start_a, target = A_Z49, A_Z71, 1 / 40
-    else:
-        raise ValueError(f"Unknown L13 destination {destination}")
-
-    model_plans, decks, transports = {}, {}, {}
     runs = base / "runs"
+    parent_stage = PARENT_EPOCH[destination]
+    label = "z49" if destination == "z49-tail" else destination
+    target = reference_a(runs, label) if label in L12_REFERENCES else EPOCHS[label]
+    tail_target = reference_a(runs, "z49") if destination == "z59" else None
+
+    model_plans, decks, transports, tail = {}, {}, {}, {}
     for model, job in (("l", left), ("q", right)):
-        parent = runs / f"g451_l13_{parent_stage}_{model}_{job}"
+        number, ancestry = history(runs, parent_stage, model, job)
+        parent, (start_stage, start_path) = ancestry[0][1], ancestry[1]
         parent_policy = read(parent / "policy.json")
-        start_path = Path(parent_policy["parent"])
-        start_job = parent_policy["parent_job"]
-        if start_path != runs / f"g451_l13_{start_stage}_{model}_{start_job}":
-            raise ValueError("Unexpected L13 checkpoint identity")
-        origin = start_path
-        if start_stage == "z71":
-            origin_policy = read(start_path / "policy.json")
-            origin = Path(origin_policy["parent"])
-            origin_job = origin_policy["parent_job"]
-            if origin != runs / f"g451_l13_epoch_{model}_{origin_job}":
-                raise ValueError("Unexpected first L13 checkpoint identity")
-        if read(origin / "capacity.json") != capacity:
+        if read(ancestry[-1][1] / "capacity.json") != capacity:
             raise ValueError("L13 history used a different input layout")
         saved, start = read(parent / "summary.json"), read(start_path / "summary.json")
-        if (parent_policy.get("output_number", number) != number
-                or parent_policy.get("input_number", number - 1) != number - 1
-                or any(row["model"] != model for row in (saved, start))
-                or not matches(saved["aexp"], parent_a)
-                or not matches(start["aexp"], start_a)
+        if (any(row["model"] != model for row in (saved, start))
+                or not matches(saved["aexp"], EPOCHS[parent_stage])
+                or not matches(start["aexp"], EPOCHS[start_stage])
                 or not matches(saved["aexp"], parent_policy["scheduled_aout"])
                 or saved["step"] > parent_policy["nstepmax"]
                 or start["step"] != parent_policy["start_step"]
@@ -242,8 +234,11 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
                           for row in info.read_text().splitlines() if "=" in row)
         if not matches(float(background["aexp"]), saved["aexp"]):
             raise ValueError("The saved background belongs to a different epoch")
-        budget = forecast_restart(model, start, saved, mpi_accounting(table, job, ranks),
-                                  background, target, rank_gib)
+        measured = mpi_accounting(table, job, ranks)
+        budget = forecast_restart(model, start, saved, measured, background, target, rank_gib)
+        if tail_target is not None:
+            tail[model] = forecast_restart(model, start, saved, measured, background, tail_target,
+                                           rank_gib, from_a=target)
         decks[model] = restart_deck(text, model, saved, target, budget["nstepmax"],
                                     number=number, parent_limit=parent_policy["nstepmax"])
         cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
@@ -255,15 +250,20 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
                                  input_number=number, output_number=number + 1,
                                  parent_marker=f"G451_L13_{parent_stage.upper()}_VERIFIED {model}")
     if (not matches(model_plans["l"]["start_aexp"], model_plans["q"]["start_aexp"])
+            or model_plans["l"]["input_number"] != model_plans["q"]["input_number"]
             or transports["l"] != transports["q"]):
         raise ValueError("The L13 restart would use mismatched epochs or hydro transport")
     free = shutil.disk_usage(base / "runs").free
-    required = 2 * sum(p["estimated_dump_bytes"] for p in model_plans.values()) + 8 * GIB
-    ready = free > required and all(p["passes_time"] and p["passes_memory"] for p in model_plans.values())
+    budgets = [*model_plans.values(), *tail.values()]
+    required = 2 * sum(p["estimated_dump_bytes"] for p in budgets) + 8 * GIB
+    ready = free > required and all(p["passes_time"] and p["passes_memory"] for p in budgets)
     for model, deck in decks.items():
         (output / f"{model}.nml").write_text(deck)
-    return dict(stage=stage, ready=ready, models=model_plans, hydro_transport=transports["l"],
-                free_bytes=free, required_free_bytes=required)
+    report = dict(stage=stage, ready=ready, models=model_plans, hydro_transport=transports["l"],
+                  free_bytes=free, required_free_bytes=required)
+    if tail:
+        report["remaining_after_intermediate"] = dict(target_a=tail_target, models=tail)
+    return report
 
 
 def audit(model, parent, path, directory, policy):
@@ -290,7 +290,7 @@ if __name__ == "__main__":
     if mode == "plan":
         root, stage, left, right = args
         report = plan(Path(root), stage, left, right, read_accounting("accounting.psv"), Path.cwd())
-    elif mode in ("plan-z49", "plan-z39"):
+    elif mode.startswith("plan-"):
         root, stage, left, right = args
         report = fixed_epoch(Path(root), stage, left, right, read_accounting("accounting.psv"),
                              Path.cwd(), destination=mode.removeprefix("plan-"))

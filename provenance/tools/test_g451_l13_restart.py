@@ -18,6 +18,7 @@ from g451_l13_restart import L12, L12_NEXT, L12_Z49, cost, fixed_epoch, plan, re
 A0 = 0.011699877790578905
 A1 = 0.01387312356273937
 A49 = 0.020007157295233967
+A59 = 0.016713407728917315
 MASS_CUT_L12 = 2.45486929391821240e-11
 MASS_CUT_L13 = MASS_CUT_L12 / 8
 LCDM = f"""&RUN_PARAMS
@@ -208,7 +209,7 @@ class L13Restart(unittest.TestCase):
                     directory.mkdir(parents=True)
                     (saved / "policy.json").write_text(json.dumps(arm))
                     (saved / "summary.json").write_text(json.dumps(dict(
-                        model=model, aexp=A49, step=arm["nstepmax"] - 5, checkpoint_bytes=68)))
+                        model=model, aexp=A49, step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=68)))
                     (saved / "effective.nml").write_text((root / f"{model}.nml").read_text())
                     old_info = Path(arm["parent"]) / "output_00002/info_00002.txt"
                     info = old_info.read_text().replace(f"aexp = {A1}", f"aexp = {A49}")
@@ -231,6 +232,58 @@ class L13Restart(unittest.TestCase):
                 too_slow = fixed_epoch(root, "2000", "3001", "3002", table, root)
                 self.assertFalse(too_slow["ready"])
                 self.assertFalse(too_slow["models"]["q"]["passes_time"])
+
+                table["3002.0"]["ElapsedRaw"] = "36000"
+                table["3001.0"]["ElapsedRaw"] = "66848"
+                direct = fixed_epoch(root, "2000", "3001", "3002", table, root)
+                self.assertFalse(direct["ready"])
+                self.assertFalse(direct["models"]["l"]["passes_time"])
+                for model, job, step in (("l", "1804770", 572), ("q", "1804769", 480)):
+                    reference = root / "runs" / f"g451_extend_{model}_{job}"
+                    archive = dict(model=model, aexp=A59, step=step, checkpoint_bytes=66)
+                    reference.mkdir()
+                    (reference / "summary.json").write_text(json.dumps(archive))
+
+                split = fixed_epoch(root, "2000", "3001", "3002", table, root, destination="z59")
+                self.assertTrue(split["ready"])
+                self.assertEqual(split["remaining_after_intermediate"]["target_a"], A49)
+                self.assertTrue(all(row["passes_time"]
+                                    for row in split["remaining_after_intermediate"]["models"].values()))
+                self.assertGreater(split["required_free_bytes"], direct["required_free_bytes"])
+                for base_job, label, destination, target, count in (
+                        (5000, "z59", "z49-tail", A49, 4), (6000, "z49", "z39", 1 / 40, 5)):
+                    for i, model in enumerate("lq", start=1):
+                        job = str(base_job + i)
+                        arm = split["models"][model]
+                        folder = root / "runs" / f"g451_l13_{label}_{model}_{job}"
+                        n = arm["output_number"]
+                        directory = folder / f"output_{n:05d}"
+                        directory.mkdir(parents=True)
+                        (folder / "policy.json").write_text(json.dumps(arm))
+                        state = dict(model=model, aexp=arm["scheduled_aout"],
+                                     step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=68)
+                        (folder / "summary.json").write_text(json.dumps(state))
+                        (folder / "effective.nml").write_text((root / f"{model}.nml").read_text())
+                        matter = .315 if model == "l" else .0493017
+                        (directory / f"info_{n:05d}.txt").write_text(
+                            f"aexp={state['aexp']}\nomega_m={matter}\nomega_k=0\nomega_l={1-matter}\n")
+                        bill = table[str(3000+i)]
+                        table[job] = dict(bill, ElapsedRaw="54000")
+                        table[job + ".0"] = dict(table[str(3000+i) + ".0"], ElapsedRaw="54000")
+                    split = fixed_epoch(root, "2000", str(base_job+1), str(base_job+2),
+                                        table, root, destination=destination)
+                    self.assertTrue(split["ready"])
+                    for arm in split["models"].values():
+                        self.assertEqual(arm["scheduled_aout"], target)
+                        self.assertEqual((arm["input_number"], arm["output_number"]), (count-1, count))
+
+                saved = root / "runs/g451_l13_z49_q_6002/policy.json"
+                policy = json.loads(saved.read_text())
+                policy["output_number"] = 3
+                policy["input_number"] = 2
+                saved.write_text(json.dumps(policy))
+                with self.assertRaisesRegex(ValueError, "names a different parent"):
+                    fixed_epoch(root, "2000", "6001", "6002", table, root, destination="z39")
 
                 q_deck = root / "runs/g451_l13_z71_q_3002/effective.nml"
                 q_deck.write_text(q_deck.read_text().replace('informat="hdf5"', 'informat="binary"'))

@@ -17,11 +17,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 stage=$2 planner_id=$3 l=$4 q=$5 label=${6:-z49}
 [[ ( $# == 5 || $# == 6 ) && $rev =~ ^[a-f0-9]{40}$ && $l != "$q" ]]
-case $label in
-    z49) number=00003 ;;
-    z39) number=00004 ;;
-    *) exit 2 ;;
-esac
+[[ $label == z49 || $label == z39 ]]
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 for id in "$stage" "$planner_id" "$l" "$q"; do [[ $id =~ ^[1-9][0-9]*$ ]]; done
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -44,7 +40,9 @@ grep -Fxq "$SLURM_JOB_ID" "$planner/$label-analysis.txt"
 verify "$staged" G451_PAIRED_READER_INPUTS_VERIFIED
 sha256sum "$planner/artifacts.sha256" "$staged"/{artifacts.sha256,capacity.json} >parents.sha256
 cp "$staged/capacity.json" .
+show tools/g451_l13_history.py >g451_l13_history.py
 checkpoints=()
+shared_number=
 for model in l q; do
     job=${!model}
     run=$base/runs/g451_l13_${label}_${model}_$job
@@ -52,40 +50,38 @@ for model in l q; do
     grep -Fxq "$rev" "$run/revision.txt"
     verify "$run" "G451_L13_${label^^}_VERIFIED $model"
     grep -Fxq "$(sha256sum "$planner/artifacts.sha256")" "$run/inputs.sha256"
-    ancestors=$("$py" -sB - "$run/policy.json" "$planner/plan.json" "$model" "$base" "$label" <<'PY'
+    ancestry=$("$py" -sB g451_l13_history.py "$base/runs" "$label" "$model" "$job")
+    read -r number <<<"$ancestry"
+    [[ $number =~ ^[3-5]$ && ( -z $shared_number || $shared_number == "$number" ) ]]
+    shared_number=$number
+    "$py" -sB - "$run/policy.json" "$planner/plan.json" "$model" "$number" <<'PY'
 import json
-from pathlib import Path
-import re
 import sys
 
-policy_file, plan_file, model, base, label = sys.argv[1:]
-policy = json.loads(Path(policy_file).read_text())
-plan = json.loads(Path(plan_file).read_text())['models'][model]
+policy_file, plan_file, model, number = sys.argv[1:]
+policy = json.loads(open(policy_file).read())
+plan = json.loads(open(plan_file).read())['models'][model]
 assert all(policy[key] == value for key, value in plan.items())
-assert policy['output_number'] == {"z49": 3, "z39": 4}[label]
-parents = {"z49": ("z71", "epoch"), "z39": ("z49", "z71", "epoch")}[label]
-for stage in parents:
-    job = str(policy['parent_job'])
-    assert re.fullmatch(r'[1-9][0-9]*', job)
-    path = Path(base) / 'runs' / f'g451_l13_{stage}_{model}_{job}'
-    assert path == Path(policy['parent'])
-    print(stage, path)
-    if stage != "epoch":
-        policy = json.loads((path / 'policy.json').read_text())
+assert policy['output_number'] == int(number)
 PY
-    )
     descendant=$run
-    while read -r phase parent; do
-        verify "$parent" "G451_L13_${phase^^}_VERIFIED $model"
-        grep -Fxq "$(sha256sum "$parent/checkpoint.sha256")" "$descendant/inputs.sha256"
-        sha256sum "$parent/artifacts.sha256" >>parents.sha256
-        descendant=$parent
-    done <<<"$ancestors"
+    {
+        read -r header
+        read -r phase current
+        [[ $phase == "$label" && $current == "$run" ]]
+        while read -r phase parent; do
+            verify "$parent" "G451_L13_${phase^^}_VERIFIED $model"
+            grep -Fxq "$(sha256sum "$parent/checkpoint.sha256")" "$descendant/inputs.sha256"
+            sha256sum "$parent/artifacts.sha256" >>parents.sha256
+            descendant=$parent
+        done
+    } <<<"$ancestry"
     first=$descendant
     cmp "$first/capacity.json" "$staged/capacity.json"
     grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$first/inputs.sha256"
     sha256sum "$run"/{artifacts.sha256,summary.json,checkpoint.sha256} >>parents.sha256
-    checkpoint=output_$number/data_$number.h5
+    index=$(printf '%05d' "$number")
+    checkpoint=output_$index/data_$index.h5
     (cd "$run"; test ! -L "$checkpoint"; grep -Fq "  $checkpoint" checkpoint.sha256
      sha256sum --strict --status -c checkpoint.sha256)
     checkpoints+=("$run/$checkpoint")
