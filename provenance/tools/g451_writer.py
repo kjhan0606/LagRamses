@@ -17,7 +17,7 @@ class WriterMismatch(ValueError):
     """The declared writer and the saved stellar record disagree."""
 
 
-def check(f, model, writer):
+def check(f, model, writer, *, mass_cut_refine=2.45486929391821240e-11):
     """Check the two production builds, including the pre-stellar source tables."""
     if model not in ('q', 'l') or writer <= 0:
         raise ValueError('Unknown G451 writer')
@@ -38,7 +38,7 @@ def check(f, model, writer):
     if model == 'l':
         if values[RANK] != n:
             raise WriterMismatch(f'header/ncpu={n}, {SOURCE}[{RANK}]={values[RANK]:g}')
-        suffix = [16, 1, n, 8, 20, 1, 18, 20, .5, .5, 2.45486929391821240e-11,
+        suffix = [16, 1, n, 8, 20, 1, 18, 20, .5, .5, mass_cut_refine,
                   1, .15, 1., 0, 1, 1, 1, 1, 1]
     np.testing.assert_array_equal(values[TABLE:], suffix)
     # A matching pair of counters alone cannot establish a valid layout.
