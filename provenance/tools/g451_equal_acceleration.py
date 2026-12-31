@@ -1,0 +1,164 @@
+"""Compare verified G451 curves at a shared baryonic acceleration."""
+import argparse
+from collections import defaultdict
+from dataclasses import dataclass
+from itertools import pairwise, product
+import json
+from pathlib import Path
+
+import numpy as np
+
+from ramses_snapshot_units import M_PER_KPC
+
+
+MODELS = ("l", "q")
+MESHES = ("base", "fine", "wide")
+FINE = MESHES.index("fine")
+
+
+@dataclass
+class RadialSegment:
+    radii: np.ndarray
+    log_gbar: np.ndarray
+    native: np.ndarray
+    projected: dict
+
+    def weights(self, log_gbar):
+        start, end = self.log_gbar.T
+        return (log_gbar - start) / (end - start)
+
+    def bracket(self):
+        return float(self.log_gbar.min(axis=1).max()), float(self.log_gbar.max(axis=1).min())
+
+
+def interpolate(log_values, weight):
+    """Interpolate two endpoints for each quantity without extrapolation."""
+    if not np.all((-1e-12 <= weight) & (weight <= 1 + 1e-12)):
+        raise ValueError("Baryonic acceleration lies outside a contributing radial segment")
+    return log_values[:, :1] + np.diff(log_values, axis=1) * weight
+
+
+def projected_tracks(views, index, radii, native_sign):
+    tracks = defaultdict(list)
+    for view in views:
+        first, last = view["rings"][index:index+2]
+        if any(row["status"] != "ok" for row in (first, last)):
+            continue
+        speed = np.array([first["projected_kms"], last["projected_kms"]])
+        if not np.all(np.isfinite(speed)):
+            raise ValueError("Invalid fitted rotation speed")
+        if np.all(speed * native_sign > 0):
+            log_g = 2 * np.log10(abs(speed) * 1000.) - np.log10(radii * M_PER_KPC)
+            tracks[view["inclination_deg"]].append(log_g)
+    return {inclination: np.asarray(values) for inclination, values in tracks.items()}
+
+
+def segments(rings, radii, usable, views):
+    if not np.array_equal([row["radius_kpc"] for row in rings], radii):
+        raise ValueError("The native and projected annuli have different radii")
+    keys = [(view["inclination_deg"], view["azimuth_deg"]) for view in views]
+    if len(set(keys)) != len(keys) or any(len(view["rings"]) != len(radii) for view in views):
+        raise ValueError("Duplicated sightline or inconsistent projection annuli")
+
+    for i, (inner, outer) in enumerate(pairwise(rings)):
+        region = radii[i:i+2]
+        if not set(region) <= usable:
+            continue
+        if inner["flags"] or outer["flags"]:
+            raise ValueError("A common ring has a native quality flag")
+        native_speed = np.array([inner["vphi_kms"], outer["vphi_kms"]])
+        if not np.isfinite(native_speed).all() or not np.all(native_speed * native_speed[0] > 0):
+            continue
+        gbar = np.array([[row["g_bar"][mesh] for row in (inner, outer)] for mesh in MESHES])
+        native = np.array([[row[channel] for row in (inner, outer)] for channel in ("g_grav", "g_rot")])
+        if not all(np.isfinite(values).all() and np.all(values > 0) for values in (gbar, native)):
+            raise ValueError("An accepted annulus has invalid accelerations")
+        log_gbar = np.log10(gbar)
+        gradient = np.diff(log_gbar, axis=1)
+        if not (np.all(gradient > 0) or np.all(gradient < 0)):
+            continue
+        yield RadialSegment(region, log_gbar, np.log10(native),
+                            projected_tracks(views, i, region, np.sign(native_speed[0])))
+
+
+def difference_range(left, right):
+    return [float(right.min() - left.max()), float(right.max() - left.min())]
+
+
+def contrast(left, right, log_gbar):
+    pair = (left, right)
+    weights = [row.weights(log_gbar) for row in pair]
+    native_l, native_q = [interpolate(row.native, weight) for row, weight in zip(pair, weights, strict=True)]
+    intrinsic = {
+        name: dict(fine=float(q[FINE] - l[FINE]), source_mesh_range=difference_range(l, q))
+        for name, l, q in zip(("gravity", "rotation"), native_l, native_q, strict=True)
+    }
+    projected = []
+    for inc in sorted(left.projected.keys() & right.projected.keys()):
+        l, q = [interpolate(row.projected[inc], weight) for row, weight in zip(pair, weights, strict=True)]
+        projected.append(dict(
+            inclination_deg=inc, usable_sightlines=dict(l=len(l), q=len(q)),
+            fine_median=float(np.median(q[:, FINE]) - np.median(l[:, FINE])),
+            fine_view_range=difference_range(l[:, FINE], q[:, FINE]),
+            view_and_source_mesh_range=difference_range(l, q),
+        ))
+    positions = [10. ** interpolate(np.log10(row.radii)[None, :], weight)[0, FINE]
+                 for row, weight in zip(pair, weights, strict=True)]
+    return dict(gbar_m_s2=float(10. ** log_gbar), radii_proper_kpc=dict(zip(MODELS, map(float, positions))),
+                q_minus_l_intrinsic_dex=intrinsic, q_minus_l_projected_dex=projected)
+
+
+def compare(native, projected):
+    stage = native["stage"]
+    if projected["stage"] != stage:
+        raise ValueError("Projection and native accelerations must use the same epoch")
+    usable = {row["radius_kpc"] for row in native["common_streaming_rings"]}
+    result = dict(stage=stage, status="no_common_stellar_streaming", comparisons=[])
+    if not usable:
+        return result
+
+    radii = np.asarray(native["proper_radii_kpc"], dtype=float)
+    if (radii.ndim != 1 or len(radii) < 2 or not np.isfinite(radii).all() or radii[0] <= 0
+            or not np.all(np.diff(radii) > 0) or not usable <= set(radii)):
+        raise ValueError("Invalid common annular radii")
+    if (projected["status"] != "evaluated" or not np.array_equal(projected["radii_kpc"], radii)
+            or set(native["models"]) != set(MODELS) or set(projected["models"]) != set(MODELS)):
+        raise ValueError("Projection and native accelerations must use the same two radial profiles")
+    branches = {m: list(segments(native["models"][m]["rings"], radii, usable, projected["models"][m]["views"]))
+                for m in MODELS}
+    result["eligible_segments"] = {m: len(rows) for m, rows in branches.items()}
+    result["fine_overlapping_segment_pairs"] = 0
+    for left, right in product(branches["l"], branches["q"]):
+        if max(left.log_gbar[FINE].min(), right.log_gbar[FINE].min()) < min(
+                left.log_gbar[FINE].max(), right.log_gbar[FINE].max()):
+            result["fine_overlapping_segment_pairs"] += 1
+        lower = max(left.bracket()[0], right.bracket()[0])
+        upper = min(left.bracket()[1], right.bracket()[1])
+        if lower < upper:
+            result["comparisons"].append(dict(
+                segments_proper_kpc=dict(l=left.radii.tolist(), q=right.radii.tolist()),
+                gbar_bounds_m_s2=[float(10. ** lower), float(10. ** upper)],
+                samples=[contrast(left, right, value) for value in (lower, (lower + upper) / 2, upper)],
+            ))
+    result.update(
+        status="evaluated" if result["comparisons"] else "no_common_acceleration_interval",
+        method=("Logarithmic interpolation across adjacent accepted annuli. Every sample lies within the "
+                "baryonic acceleration range of all source reconstructions in both models. Each sightline "
+                "must yield resolved rotation with the native sense at both endpoints."),
+        ranges=("Ranges give extrema across the named reconstruction meshes and within-inclination sightlines. "
+                "They describe sensitivity to these choices, separately from hydrodynamic resolution errors."),
+    )
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("native", type=Path)
+    parser.add_argument("projected", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(compare(json.loads(args.native.read_text()), json.loads(args.projected.read_text())),
+                     indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
