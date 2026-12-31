@@ -69,13 +69,27 @@ else
 fi
 test "$SLURM_NTASKS" = "$ranks"
 (cd "$donor"; grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE; grep '  ssp/' inputs.sha256|sha256sum --strict --status -c -)
+reader=$donor/ramses_final3d
+refmap_build=
+build_inputs=()
+if [[ $finest == 13 && $model == l ]]; then
+    [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[a-f0-9]{40}$ ]]
+    refmap_build=$base/builds/g451_capped_reader_l_$6
+    (cd "$refmap_build"
+     grep -Fxq G451_CAPPED_READER_L_BUILD_VERIFIED COMPLETE
+     grep -Fxq "$7" revision.txt
+     sha256sum --strict --status -c artifacts.sha256 parent.sha256 binary.sha256)
+    reader=$refmap_build/source/bin/ramses_final3d
+    exe=$(awk '$2=="source/bin/ramses_final3d"{print $1}' "$refmap_build/binary.sha256")
+    build_inputs=("$refmap_build/artifacts.sha256")
+fi
 out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
 ((free > 4*1024**3))
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch; echo "$rev" > revision.txt
-cp "$donor/ramses_final3d" .
+cp "$reader" ramses_final3d
 echo "$exe  ramses_final3d"|sha256sum --strict --status -c -
 cp "$staged"/{capacity.json,"$nml"} .
 mv "$nml" effective.nml
@@ -156,10 +170,14 @@ else
     clean_py zoom_epoch.py prepare "$model" "$donor/output_00001/data_00001.h5" "${options[@]}" >policy.txt
 fi
 cat policy.txt
-sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d *.json *.py ssp/* "$staged"/{artifacts,views}.sha256 >inputs.sha256
+sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d *.json *.py ssp/* \
+    "$staged"/{artifacts,views}.sha256 "${build_inputs[@]}" >inputs.sha256
 show tools/zoom_hydro_runtime.sh >runtime.sh
 sha256sum runtime.sh >>inputs.sha256
 source runtime.sh
+if [[ -n $refmap_build ]]; then
+    export RAR_GRAFIC_INIT_REFMAP=1
+fi
 # Sequential sink insertion is available only with use_mond. Both arms of
 # this short force comparison use the supported fresh-sink path instead.
 if [[ $phase == force_ref || $phase == newton ]]; then unset RAR_QUMOND_SEQUENTIAL_SEED; fi
@@ -177,6 +195,14 @@ fi
 for f in "${logs[@]}";do
  if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
+if [[ -n $refmap_build ]]; then
+    awk -v last="$finest" '
+        /RAR_GRAFIC_INIT_REFMAP_V1/ {
+            if ($2 != n+9 || $3 != 18) invalid=1
+            n++
+        }
+        END {exit (invalid || n != last-8)}' rank_0.log
+fi
 if [[ $phase != epoch ]]; then
     audit_model=$model
     if [[ $phase == newton ]]; then audit_model=newton; fi
