@@ -68,6 +68,7 @@ class InitialLedger(unittest.TestCase):
                   patch("g451_l13_pair.registration", return_value=(np.arange(2), {"full": mask}, None)),
                   patch("g451_l13_pair.region_measure", side_effect=region),
                   patch("g451_l13_pair.paired_epoch", return_value=rar),
+                  patch("g451_l13_pair.measure_branch", return_value={"status": "unresolved_spin"}),
                   patch("g451_l13_pair.measure", return_value={}) as census):
                 analyse(paths, paths["l"], capacity)
             self.assertEqual({args[1] for args, _ in census.call_args_list}, {"l", "q"})
@@ -77,6 +78,8 @@ class InitialLedger(unittest.TestCase):
                 self.assertEqual(args[3]["finest_level"], 13)
                 self.assertEqual(options["association"], centre if model == "l" else None)
             self.assertTrue(json.loads(Path("resolution.json").read_text())["verified_rar_report"])
+            gas = json.loads(Path("gas_streaming.json").read_text())
+            self.assertIsNone(gas["common_tagged_streaming_samples_proper_kpc"])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,5 @@
 """Compare the stellar census, gas streaming and measured clocks of a G451 pair."""
 from concurrent.futures import ProcessPoolExecutor
-from itertools import pairwise
 import json
 import math
 from pathlib import Path
@@ -9,11 +8,11 @@ import sys
 import numpy as np
 
 from g451_budget import measured_series, project
-from g451_centre_rings import RADII, UnresolvedSpin, centred_profiles
+from g451_centre_rings import RADII
 from g451_rar_epoch import particle_counts
 from g451_region_history import measure, registration
 from g451_resources import read_accounting
-from g451_rotation_extent import streaming_intervals
+from g451_rotation_extent import common_tagged_intervals, measure_branch
 
 A_FIRST = 0.011699877790578905
 A_Z49 = 0.020007157295233967
@@ -45,31 +44,11 @@ def checkpoint_report(path, model, stage, states, summary, bill):
         local_stars = local["positive_mass_stars"]
         if local_stars > summary["active_stars"]:
             raise ValueError("Local stellar count exceeds the certified total")
-    try:
-        profiles = centred_profiles(path, model, states)
-    except UnresolvedSpin as error:
-        streaming = dict(status="unresolved_spin", reason=str(error), intervals={})
-    else:
-        intervals = {name: streaming_intervals(row["rings"]) for name, row in profiles["profiles"].items()}
-        streaming = dict(status="measured", intervals=intervals, **profiles)
+    streaming = measure_branch(path, model, states)
     return dict(checkpoint=str(path), region=state, sinks=summary["sinks"],
                 stellar_aperture=dict(centre_box=centre, radius_proper_kpc=STELLAR_RADIUS_KPC,
                                       positive_mass_stars=local_stars),
                 gas_streaming=streaming, measured_clock=clock[0], forecast=hours)
-
-
-def common_tagged_intervals(models):
-    # The axes are estimated independently. Test agreement in radial support
-    # without requiring their azimuthal signs to agree across models.
-    covered = []
-    for branch in models.values():
-        gas = branch["gas_streaming"]
-        if gas["status"] != "measured":
-            return None
-        tag = gas["intervals"][gas["selections"]["tag"]]
-        covered.append({pair for span in tag["intervals"]
-                        for pair in pairwise(span["sampled_radii_proper_kpc"])})
-    return sorted(covered[0] & covered[1])
 
 
 def main(stage, left, right, left_job, right_job):
@@ -90,7 +69,7 @@ def main(stage, left, right, left_job, right_job):
         tasks = {m: pool.submit(checkpoint_report, path, m, stage, states, summaries[m], bills[jobs[m]])
                  for m, path in paths.items()}
         models = {m: task.result() for m, task in tasks.items()}
-    common = common_tagged_intervals(models)
+    common = common_tagged_intervals({m: branch["gas_streaming"] for m, branch in models.items()})
     print(json.dumps(dict(stage=stage, aexp=A_FIRST, redshift=1 / A_FIRST - 1, radial_samples_proper_kpc=RADII,
                           models=models, common_tagged_streaming_samples_proper_kpc=common),
                      indent=2, allow_nan=False))

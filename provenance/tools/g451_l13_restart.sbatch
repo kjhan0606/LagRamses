@@ -50,6 +50,13 @@ submit(){
     [[ $job =~ ^[1-9][0-9]*$ ]] || return 1
     printf '%s\n' "$job"
 }
+parent_job(){
+    py -c '
+import json, re, sys
+job = json.load(open(sys.argv[1]))["parent_job"]
+assert re.fullmatch(r"[1-9][0-9]*", job)
+print(job)' "$1/policy.json"
+}
 case $mode in
     register)
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ ]]
@@ -86,10 +93,10 @@ PY
         sha256sum "$first/artifacts.sha256" job.sbatch revision.txt jobs.txt planner.txt >artifacts.sha256
         echo G451_L13_Z71_PLANNER_SUBMITTED >COMPLETE
         ;;
-    plan|plan-z49)
+    plan|plan-z49|plan-z39)
         [[ $# == 5 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" ]]
-        stage=$3 left=$4 right=$5 label=z71
-        if [[ $mode == plan-z49 ]]; then label=z49; fi
+        stage=$3 left=$4 right=$5 label=${mode#plan-}
+        if [[ $mode == plan ]]; then label=z71; fi
         staged=$base/initial_conditions/g451_reader_inputs_$stage
         out=$base/analysis/g451_l13_${label}_plan_$SLURM_JOB_ID
         init
@@ -110,24 +117,32 @@ PY
             done
             jobs=$left,$right,1801900,1801899,1802556,1802555
         else
+            previous=z71 earlier=epoch
+            if [[ $label == z39 ]]; then previous=z49 earlier=z71; fi
             for spec in "l:$left:1804836" "q:$right:1804835"; do
                 IFS=: read -r model id reference_id <<<"$spec"
-                parent=$base/runs/g451_l13_z71_${model}_$id
-                reference=$base/runs/g451_step621_${model}_$reference_id
-                verify "$parent" "G451_L13_Z71_VERIFIED $model"
-                verify "$reference" "G451_STEP621_VERIFIED $model"
-                first_id=$(py -c '
-import json, re, sys
-job = json.load(open(sys.argv[1]))["parent_job"]
-assert re.fullmatch(r"[1-9][0-9]*", job)
-print(job)' "$parent/policy.json")
-                first=$base/runs/g451_l13_epoch_${model}_$first_id
-                verify "$first" "G451_L13_EPOCH_VERIFIED $model"
+                parent=$base/runs/g451_l13_${previous}_${model}_$id
+                verify "$parent" "G451_L13_${previous^^}_VERIFIED $model"
+                earlier_id=$(parent_job "$parent")
+                start=$base/runs/g451_l13_${earlier}_${model}_$earlier_id
+                verify "$start" "G451_L13_${earlier^^}_VERIFIED $model"
+                grep -Fxq "$(sha256sum "$start/checkpoint.sha256")" "$parent/inputs.sha256"
+                first=$start
+                if [[ $earlier == z71 ]]; then
+                    first_id=$(parent_job "$start")
+                    first=$base/runs/g451_l13_epoch_${model}_$first_id
+                    verify "$first" "G451_L13_EPOCH_VERIFIED $model"
+                    grep -Fxq "$(sha256sum "$first/checkpoint.sha256")" "$start/inputs.sha256"
+                    sha256sum "$start"/{artifacts.sha256,checkpoint.sha256} >>parents.sha256
+                fi
                 grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" "$first/inputs.sha256"
-                grep -Fxq "$(sha256sum "$first/checkpoint.sha256")" "$parent/inputs.sha256"
                 sha256sum "$parent"/{artifacts.sha256,checkpoint.sha256} \
-                    "$first"/{artifacts.sha256,checkpoint.sha256,capacity.json} \
-                    "$reference"/{artifacts.sha256,summary.json} >>parents.sha256
+                    "$first"/{artifacts.sha256,checkpoint.sha256,capacity.json} >>parents.sha256
+                if [[ $label == z49 ]]; then
+                    reference=$base/runs/g451_step621_${model}_$reference_id
+                    verify "$reference" "G451_STEP621_VERIFIED $model"
+                    sha256sum "$reference"/{artifacts.sha256,summary.json} >>parents.sha256
+                fi
             done
             jobs=$left,$right
         fi
@@ -138,7 +153,7 @@ print(job)' "$parent/policy.json")
         cat plan.json
         products=(plan.json l.nml q.nml)
         kind=run
-        if [[ $label == z49 ]]; then kind=run-z49; fi
+        if [[ $label != z71 ]]; then kind=run-$label; fi
         if py -c 'import json; raise SystemExit(not json.load(open("plan.json"))["ready"])'; then
             for model in l q; do
                 read -r ranks mem hours < <(py -c '
@@ -154,25 +169,28 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
             marker=G451_L13_${label^^}_RUNS_SUBMITTED
             read -r _ l < <(sed -n '1p' children.txt)
             read -r _ q < <(sed -n '2p' children.txt)
-            if [[ $label == z71 ]]; then
-                if submit rar-g451-l13-z49-plan "$SLURM_JOB_ID:$l:$q" \
-                    "$out/job.sbatch" "$rev" plan-z49 "$stage" "$l" "$q" >z49-planner.txt; then
-                    products+=(z49-planner.txt)
+            if [[ $label != z39 ]]; then
+                next=z49
+                if [[ $label == z49 ]]; then next=z39; fi
+                if submit "rar-g451-l13-$next-plan" "$SLURM_JOB_ID:$l:$q" \
+                    "$out/job.sbatch" "$rev" "plan-$next" "$stage" "$l" "$q" >"$next-planner.txt"; then
+                    products+=("$next-planner.txt")
                 else
-                    echo "Could not register the redshift-49 planner after $l and $q" >z49-planner.failed
-                    cat z49-planner.failed >&2
-                    products+=(z49-planner.failed)
+                    printf 'Could not register the %s planner after %s and %s\n' "$next" "$l" "$q" >"$next-planner.failed"
+                    cat "$next-planner.failed" >&2
+                    products+=("$next-planner.failed")
                 fi
-            else
+            fi
+            if [[ $label != z71 ]]; then
                 show g451_l13_pair.sbatch >pair.sbatch
                 products+=(pair.sbatch)
-                if submit rar-g451-l13-z49-pair "$SLURM_JOB_ID:$l:$q" \
-                    "$out/pair.sbatch" "$rev" "$stage" "$SLURM_JOB_ID" "$l" "$q" >z49-analysis.txt; then
-                    products+=(z49-analysis.txt)
+                if submit "rar-g451-l13-$label-pair" "$SLURM_JOB_ID:$l:$q" \
+                    "$out/pair.sbatch" "$rev" "$stage" "$SLURM_JOB_ID" "$l" "$q" "$label" >"$label-analysis.txt"; then
+                    products+=("$label-analysis.txt")
                 else
-                    echo "Could not register the L13 paired analysis after $l and $q" >z49-analysis.failed
-                    cat z49-analysis.failed >&2
-                    products+=(z49-analysis.failed)
+                    echo "Could not register the L13 paired analysis after $l and $q" >"$label-analysis.failed"
+                    cat "$label-analysis.failed" >&2
+                    products+=("$label-analysis.failed")
                 fi
             fi
         else
@@ -182,10 +200,10 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
         sha256sum job.sbatch revision.txt *.py accounting.psv parents.sha256 "${products[@]}" >artifacts.sha256
         echo "$marker" >COMPLETE
         ;;
-    run|run-z49)
+    run|run-z49|run-z39)
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && ( $4 == l || $4 == q ) ]]
-        label=z71
-        if [[ $mode == run-z49 ]]; then label=z49; fi
+        label=${mode#run-}
+        if [[ $mode == run ]]; then label=z71; fi
         planner=$base/analysis/g451_l13_${label}_plan_$3 model=$4
         verify "$planner" "G451_L13_${label^^}_RUNS_SUBMITTED"
         grep -Fxq "$model $SLURM_JOB_ID" "$planner/children.txt"

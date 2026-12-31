@@ -1,4 +1,4 @@
-"""Measure the validated high-resolution G451 pair at the common z=49 epoch."""
+"""Measure the validated high-resolution G451 pair at a common expansion factor."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
@@ -9,10 +9,12 @@ from g451_ic_resolution import registration
 from g451_rar_epoch import paired_epoch
 from g451_region_history import measure as region_measure
 from g451_resolution import initial_cdm_ledger, measure, stellar_associations
+from g451_rotation_extent import common_tagged_intervals, measure_branch
 
 
 STAGE = "l13-z49"
 EPOCH = 0.020007157295233967
+EPOCHS = {STAGE: EPOCH, "l13-z39": 1 / 40}
 
 
 def write(name, result):
@@ -21,7 +23,8 @@ def write(name, result):
         stream.write("\n")
 
 
-def analyse(paths, origin, capacity):
+def analyse(paths, origin, capacity, *, stage=STAGE):
+    epoch = EPOCHS[stage]
     if capacity["target"] != "g451" or capacity["initial_ic_levels"] != [8, 13]:
         raise ValueError("Expected the verified G451 L13 initial conditions")
     hierarchy = capacity["initial_lcdm_hierarchy"]
@@ -38,7 +41,7 @@ def analyse(paths, origin, capacity):
                  for m, path in paths.items()}
         for model, path in paths.items():
             mass, tracer, row = scans[model].result()
-            if not math.isclose(row["aexp"], EPOCH, rel_tol=1e-11):
+            if not math.isclose(row["aexp"], epoch, rel_tol=1e-11):
                 raise ValueError("Unexpected L13 comparison epoch")
             summary = json.loads((path.parents[1] / "summary.json").read_text())
             row["sinks"] = summary["sinks"]
@@ -49,7 +52,7 @@ def analyse(paths, origin, capacity):
             }
             models[model] = row
 
-    report = dict(stage=STAGE, z=1/EPOCH-1, scope="pair", models=models)
+    report = dict(stage=stage, z=1 / epoch - 1, scope="pair", models=models)
     write("report.json", report)
     rar = paired_epoch(paths, report)
     write("stellar_rar.json", rar)
@@ -58,12 +61,20 @@ def analyse(paths, origin, capacity):
         census = {m: pool.submit(measure, path, m, report, ledger, association=associations.get(m))
                   for m, path in paths.items()}
         models = {m: result.result() for m, result in census.items()}
-    write("resolution.json", dict(stage=STAGE, z=report["z"], models=models,
+    write("resolution.json", dict(stage=stage, z=report["z"], models=models,
                                  verified_rar_report=True))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        gas = {m: pool.submit(measure_branch, path, m, report["models"]) for m, path in paths.items()}
+        profiles = {m: result.result() for m, result in gas.items()}
+    write("gas_streaming.json", dict(stage=stage, z=report["z"], models=profiles,
+                                    common_tagged_streaming_samples_proper_kpc=common_tagged_intervals(profiles)))
 
 
 if __name__ == "__main__":
     if sys.flags.optimize:
         raise RuntimeError("Run without Python optimization")
-    left, right, origin, capacity = map(Path, sys.argv[1:])
-    analyse({"l": left, "q": right}, origin, json.loads(capacity.read_text()))
+    if len(sys.argv) not in (5, 6):
+        raise ValueError("Expected a checkpoint pair, the original CDM checkpoint and the IC inventory")
+    left, right, origin, capacity = map(Path, sys.argv[1:5])
+    stage = sys.argv[5] if len(sys.argv) == 6 else STAGE
+    analyse({"l": left, "q": right}, origin, json.loads(capacity.read_text()), stage=stage)

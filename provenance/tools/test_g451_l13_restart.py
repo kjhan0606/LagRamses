@@ -200,6 +200,33 @@ class L13Restart(unittest.TestCase):
                     self.assertEqual(setting(deck, "informat"), '"hdf5"')
                     self.assertEqual(int(setting(deck, "nstepmax")), arm["nstepmax"])
 
+                for model, job in (("l", "3001"), ("q", "3002")):
+                    arm = result["models"][model]
+                    job_num = str(int(job) + 1000)
+                    saved = root / "runs" / f"g451_l13_z49_{model}_{job_num}"
+                    directory = saved / "output_00003"
+                    directory.mkdir(parents=True)
+                    (saved / "policy.json").write_text(json.dumps(arm))
+                    (saved / "summary.json").write_text(json.dumps(dict(
+                        model=model, aexp=A49, step=arm["nstepmax"] - 5, checkpoint_bytes=68)))
+                    (saved / "effective.nml").write_text((root / f"{model}.nml").read_text())
+                    old_info = Path(arm["parent"]) / "output_00002/info_00002.txt"
+                    info = old_info.read_text().replace(f"aexp = {A1}", f"aexp = {A49}")
+                    (directory / "info_00003.txt").write_text(info)
+                    table[job_num] = dict(table[job])
+                    table[job_num + ".0"] = dict(table[job + ".0"])
+
+                evolved = fixed_epoch(root, "2000", "4001", "4002", table, root, destination="z39")
+                self.assertTrue(evolved["ready"])
+                for model in "lq":
+                    arm = evolved["models"][model]
+                    self.assertEqual((arm["input_number"], arm["output_number"]), (3, 4))
+                    self.assertEqual(arm["parent_marker"], f"G451_L13_Z49_VERIFIED {model}")
+                    self.assertEqual(arm["scheduled_aout"], .025)
+                    deck = (root / f"{model}.nml").read_text()
+                    self.assertEqual(setting(deck, "nrestart"), "3")
+                    self.assertEqual(float(setting(deck, "aout")), .025)
+
                 table["3002.0"]["ElapsedRaw"] = "144000"
                 too_slow = fixed_epoch(root, "2000", "3001", "3002", table, root)
                 self.assertFalse(too_slow["ready"])

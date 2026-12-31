@@ -1,6 +1,6 @@
 """Summarize resolved, same-sense gas streaming from a verified G451 pair."""
 import argparse
-from itertools import groupby
+from itertools import groupby, pairwise
 import json
 import math
 from pathlib import Path
@@ -44,6 +44,32 @@ def streaming_intervals(rings):
     outer = spans[-1]["sampled_radii_proper_kpc"][-1] if spans else None
     return dict(samples=samples, intervals=spans, isolated_samples=isolated,
                 outermost_interval_sample_proper_kpc=outer)
+
+
+def measure_branch(path, model, states):
+    """Measure the gas-peak frames with the same resolved-streaming criterion."""
+    from g451_centre_rings import UnresolvedSpin, centred_profiles
+
+    try:
+        profiles = centred_profiles(path, model, states)
+    except UnresolvedSpin as error:
+        return dict(status="unresolved_spin", reason=str(error), intervals={})
+    intervals = {name: streaming_intervals(row["rings"]) for name, row in profiles["profiles"].items()}
+    return dict(status="measured", intervals=intervals, **profiles)
+
+
+def common_tagged_intervals(branches):
+    if set(branches) != {"l", "q"}:
+        raise ValueError("Expected both G451 gravity models")
+    # Azimuthal axes are independent between models. Compare their radial support.
+    covered = []
+    for gas in branches.values():
+        if gas["status"] != "measured":
+            return None
+        tag = gas["intervals"][gas["selections"]["tag"]]
+        covered.append({pair for span in tag["intervals"]
+                        for pair in pairwise(span["sampled_radii_proper_kpc"])})
+    return sorted(covered[0] & covered[1])
 
 
 def summarize(report, measurements, stage):
