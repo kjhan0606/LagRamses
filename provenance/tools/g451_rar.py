@@ -69,15 +69,18 @@ def reduce_ring(rows, dx):
         if g > 0 and gbar[k] > 0 and not rows[k]["azimuths_in_center_leaf"] else None
         for k,g in fixed.items()
     }
-    return dict(radius_kpc=radius, vphi_kms=gas["mean_vphi_km_s"], vc_kms=r["force_equivalent_speed_km_s"],
-                vr_rms_kms=gas["rms_vr_km_s"], sigma_phi_kms=math.sqrt(gas["variance_vphi_km2_s2"]),
-                native_leaves=r["distinct_leaf_cells"],g_grav=r["inward_force_median_m_s2"],
-                g_rot=r["gas_rotation_acceleration_m_s2"],
-                g_bar=gbar,
-                g_sink={k:v["newtonian_sink_inward_median_m_s2"] for k,v in rows.items()},
-                fixed_source_qumond_acceleration_m_s2=fixed,
-                fixed_source_qumond_residual_dex=fixed_residuals,
-                residuals_dex=values,flags=sorted(flags))
+    result = dict(
+        radius_kpc=radius, vphi_kms=gas["mean_vphi_km_s"], vc_kms=r["force_equivalent_speed_km_s"],
+        vr_rms_kms=gas["rms_vr_km_s"], sigma_phi_kms=math.sqrt(gas["variance_vphi_km2_s2"]),
+        native_leaves=r["distinct_leaf_cells"], g_grav=r["inward_force_median_m_s2"],
+        g_rot=r["gas_rotation_acceleration_m_s2"], g_bar=gbar,
+        g_sink={k:v["newtonian_sink_inward_median_m_s2"] for k,v in rows.items()},
+        fixed_source_qumond_acceleration_m_s2=fixed, fixed_source_qumond_residual_dex=fixed_residuals,
+        residuals_dex=values, flags=sorted(flags),
+    )
+    if "gas_tracer" in gas:
+        result["gas_tracer"] = gas["gas_tracer"]
+    return result
 
 
 def radial_momentum_terms(ring, stencil):
@@ -96,7 +99,7 @@ def radial_momentum_terms(ring, stencil):
                 radial_stencil=stencil)
 
 
-def profile(path, cat, group_id, radii, level, size, angles):
+def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_index=None):
     report = dict(snapshot=cat["snapshot"],stars=cat["positive_mass_stars"],
                   cdm_records=cat["cdm_records"],associations=len(cat["groups"]),rings=[])
     if group_id is None:
@@ -115,7 +118,8 @@ def profile(path, cat, group_id, radii, level, size, angles):
     grids = [(level,size),(level+1,2*size),(level,2*size)]
     data = {name:measure(path,radii,[0.],group["centre_box"],motion["spin_axis"],angles,
                          ideal_gas_systemic_kms=motion["bulk_velocity_kms"],
-                         baryon_grid=grid,baryon_anchor_level=level,fixed_source_qumond=True)
+                         baryon_grid=grid,baryon_anchor_level=level,fixed_source_qumond=True,
+                         tracer_density_index=tracer_density_index)
             for name,grid in zip(MESHES,grids,strict=True)}
     sources = {name:value["baryon_source"] for name,value in data.items()}
     coarse,fine = sources["base"],sources["fine"]

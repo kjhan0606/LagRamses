@@ -7,6 +7,7 @@ import h5py
 import numpy as np
 
 from g451_rar_epoch import paired_epoch, particle_counts
+from rar_zoom_gas_rotation import gas_rings
 from test_g451_rar import fixture
 
 
@@ -39,8 +40,38 @@ class EpochTest(unittest.TestCase):
                 self.assertNotIn("reaches_reference_particle_count",counts)
             self.assertNotIn("meets_reference_particle_count",both)
             self.assertEqual(len(both["common_streaming_rings"]),3)
+            for model in paths:
+                ring = both["models"][model]["rings"][0]
+                tagged = ring["gas_tracer"]["tagged"]
+                self.assertAlmostEqual(tagged["sampled_density_fraction"], .8)
+                self.assertAlmostEqual(tagged["mean_vphi_km_s"], ring["vphi_kms"])
             self.assertAlmostEqual(both["common_streaming_rings"][0]["q_minus_l_dex"]["rotation"]["fine"],
                                    np.log10(4.))
+
+    def test_tracer_moments_partition_the_same_azimuthal_samples(self):
+        rho = np.arange(1., 5.)
+        radial = np.array([[1.,0.,0.], [0.,1.,0.], [-1.,0.,0.], [0.,-1.,0.]])
+        normal = np.array([0.,0.,1.])
+        tangent = np.cross(normal, radial)
+        azimuthal = np.array([0., 2., 4., 8.])
+        vr = np.array([2., 1., -1., 0.])
+        velocity = radial * vr[:, None] + tangent * azimuthal[:, None]
+        gas = (np.tile(rho, 3), np.tile(velocity, (3, 1)), np.ones(12), 5./3.)
+        tracer = np.array([[.5, 0., 1.5, 0.], np.zeros(4), rho])
+        args = (gas, 1., np.zeros(3), np.arange(1., 4.), radial, tangent, normal, np.ones((1, 3, 4)))
+        mixed, untagged_only, tagged_only = gas_rings(*args, tracer_density=tracer)
+        components = mixed["gas_tracer"]
+        tag, rest = components["tagged"], components["untagged"]
+        self.assertAlmostEqual(tag["sampled_density_fraction"], .2)
+        self.assertAlmostEqual(tag["mean_vphi_km_s"], 3.)
+        self.assertAlmostEqual(tag["rms_vr_km_s"], np.sqrt(1.75))
+        self.assertAlmostEqual(rest["mean_vphi_km_s"], 5.25)
+        self.assertAlmostEqual(sum(row["sampled_density_fraction"] * row["mean_vphi_km_s"]
+                                   for row in components.values()), mixed["mean_vphi_km_s"])
+        self.assertIsNone(untagged_only["gas_tracer"]["tagged"]["mean_vphi_km_s"])
+        self.assertIsNone(tagged_only["gas_tracer"]["untagged"]["mean_vphi_km_s"])
+        with self.assertRaisesRegex(ValueError, "physical density range"):
+            gas_rings(*args, tracer_density=tracer * 2)
 
     def test_inner_grid_recovers_source_resolution_but_respects_native_cells(self):
         with TemporaryDirectory() as temp:

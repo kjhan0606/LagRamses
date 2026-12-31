@@ -138,9 +138,11 @@ def midplane_rar(ring):
 
 
 def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None,
-            baryon_grid=None, baryon_anchor_level=None, fixed_source_qumond=False):
+            baryon_grid=None, baryon_anchor_level=None, fixed_source_qumond=False, tracer_density_index=None):
     if fixed_source_qumond and baryon_grid is None:
         raise ValueError("A fixed-source QUMOND measurement requires a baryon grid")
+    if tracer_density_index is not None and ideal_gas_systemic_kms is None:
+        raise ValueError("Gas tracer kinematics require the gas velocity frame")
     radii, heights, center, normal = map(np.asarray, (radii, heights, center, normal))
     if not (radii.ndim == heights.ndim == 1 and radii.size and heights.size
             and center.shape == normal.shape == (3,)
@@ -177,8 +179,17 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
         levelmin, levelmax = [int(np.asarray(attrs[key]).item()) for key in ("levelmin", "nlevelmax")]
         levels, rows, forces = leaf_forces(handle, np.vstack((center, positions)), levelmin, levelmax)
 
+        tracer_density = None
         if ideal_gas_systemic_kms is not None:
             gas = read_gas(handle, levels[1:], rows[1:], take_cells)
+            if tracer_density_index is not None:
+                tracer_density = np.empty(len(positions))
+                for level in np.unique(levels[1:]):
+                    selected = levels[1:] == level
+                    field = handle[f"hydro/level_{level}/uold_{tracer_density_index}"]
+                    if field.shape != handle[f"amr/level_{level}/son_flag"].shape:
+                        raise ValueError("Tracer and AMR cell arrays differ")
+                    tracer_density[selected] = take_cells(field, rows[1:][selected])
 
     shape = (len(heights), len(radii), azimuths)
     leaf_addresses = np.column_stack((levels[1:], rows[1:])).reshape(*shape, 2)
@@ -213,7 +224,7 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
     if ideal_gas_systemic_kms is not None:
         unit = physical_box_kpc * M_PER_KPC / seconds / 1000.
         diagnostics = gas_rings(gas, unit, ideal_gas_systemic_kms, radii, radial, tangent, normal, g_radial,
-                                heights=heights)
+                                heights=heights, tracer_density=tracer_density)
         order = np.argsort(heights)
         stencils = {order[k]: order[k-1:k+2] for k in range(1, len(order)-1)}
         for (i, j), ring, diagnostic in zip(np.ndindex(shape[:2]), rings, diagnostics, strict=True):

@@ -42,7 +42,25 @@ def read_gas(handle, levels, rows, take_cells):
     return (*euler_primitives(state, gamma), gamma)
 
 
-def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, normal, inward, *, heights=None):
+def tracer_kinematics(density, tracer, radial_velocity, azimuthal_velocity):
+    """Measure two density-weighted populations that share the cell velocity."""
+    result = {}
+    for name, weight in (("tagged", tracer), ("untagged", density - tracer)):
+        contribution = float(weight.sum())
+        row = dict(sampled_density_fraction=contribution / float(density.sum()),
+                   mean_vphi_km_s=None, rms_vr_km_s=None, sigma_vphi_km_s=None)
+        if contribution > 0:
+            weights = weight / contribution
+            azimuthal_mean = float(weights @ azimuthal_velocity)
+            row.update(mean_vphi_km_s=azimuthal_mean,
+                       rms_vr_km_s=float(np.sqrt(weights @ radial_velocity**2)),
+                       sigma_vphi_km_s=float(np.sqrt(weights @ (azimuthal_velocity - azimuthal_mean)**2)))
+        result[name] = row
+    return result
+
+
+def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, normal, inward, *,
+              heights=None, tracer_density=None):
     """Use uniform azimuths at each (height, radius), not a volume average."""
     rho, velocity, pressure, _ = gas
     systemic = np.asarray(systemic_kms, dtype=float)
@@ -51,6 +69,12 @@ def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, norm
     if len(radii) < 3 or not np.all(np.diff(radii) > 0):
         raise ValueError("Gas pressure requires at least three strictly increasing radii")
     rho = rho.reshape(inward.shape)
+    if tracer_density is not None:
+        tracer_density = np.asarray(tracer_density, dtype=float).reshape(rho.shape)
+        fraction = tracer_density / rho
+        if not np.all(np.isfinite(fraction) & (fraction >= -1e-7) & (fraction <= 1 + 1e-7)):
+            raise ValueError("Ring gas tracer lies outside the physical density range")
+        tracer_density = np.clip(tracer_density, 0., rho)
     velocity = velocity.reshape(*inward.shape, 3) * velocity_unit_kms - systemic
     pressure = pressure.reshape(inward.shape) * velocity_unit_kms**2
     weights = rho / rho.sum(axis=-1, keepdims=True)
@@ -112,6 +136,8 @@ def gas_rings(gas, velocity_unit_kms, systemic_kms, radii, radial, tangent, norm
             thermal_support_km2_s2=float(support[i,j]) if interior else None,
             remaining_after_thermal_and_azimuthal_variance_km2_s2=(
                 float(gravity[i,j]-second[i,j]-support[i,j]) if interior else None)))
+        if tracer_density is not None:
+            result[-1]["gas_tracer"] = tracer_kinematics(rho[i, j], tracer_density[i, j], vr[i, j], vt[i, j])
     return result
 
 

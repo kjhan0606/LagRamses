@@ -96,14 +96,15 @@ def source_level(box, outer_radius, size):
     return min(21, math.floor(math.log2(box*size/(3*outer_radius))))
 
 
-def inner_profile(path, cat, chosen, full, radii, level, size, count):
+def inner_profile(path, cat, chosen, full, radii, level, size, count, *, tracer_density_index):
     """Replace the unresolved source estimate while keeping the native momentum stencil."""
-    inner = profile(path, cat, chosen["first_star_id"], radii, level, size, 64)
+    inner = profile(path, cat, chosen["first_star_id"], radii, level, size, 64,
+                    tracer_density_index=tracer_density_index)
     overlap = []
     source_fields = ("g_bar", "g_sink", "residuals_dex", "fixed_source_qumond_acceleration_m_s2",
                      "fixed_source_qumond_residual_dex", "flags")
     native_fields = ("radius_kpc", "vphi_kms", "vc_kms", "vr_rms_kms", "sigma_phi_kms",
-                     "native_leaves", "g_grav", "g_rot")
+                     "native_leaves", "g_grav", "g_rot", "gas_tracer")
     for i, local in enumerate(inner["rings"]):
         wider = full["rings"][i]
         if any(local[key] != wider[key] for key in native_fields):
@@ -157,7 +158,7 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
         enrolled = tagged_associations(paths[m], cat["groups"], m)
         chosen = choose(enrolled)
         row = profile(paths[m], cat, None if chosen is None else chosen["first_star_id"],
-                      radii, level, size, 64)
+                      radii, level, size, 64, tracer_density_index=TAG_SLOT[m])
         row["stellar_centres"] = enrolled
         if chosen is None and cat["groups"]:
             row["status"] = "no_stellar_frame_in_g451_tracer" if enrolled else "no_stellar_frame"
@@ -166,7 +167,8 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
             for ring in row["rings"]:
                 ring["source_window"] = "full"
             if "inner" in grid:
-                inner_profile(paths[m], cat, chosen, row, inner_radii, inner_level, size, count)
+                inner_profile(paths[m], cat, chosen, row, inner_radii, inner_level, size, count,
+                              tracer_density_index=TAG_SLOT[m])
             row["particle_aperture"] = particle_counts(paths[m], chosen["centre_box"],
                                                        cat["physical_box_kpc"], radii[-1])
         output[m] = row
@@ -178,6 +180,8 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
                 proper_radii_kpc=radii.tolist(), grid=grid,
                 models=output, common_streaming_rings=common,
                 fixed_source_scope=FIXED_SOURCE_SCOPE,
+                gas_tracer_scope=("The two density weights sample the same cell velocities in the stellar "
+                                  "midplane. The tagged weight follows gas advected from the initial G451 mask."),
                 scope="Independent stellar associations centred within the G451 gas tracer in each cosmology.")
 
 
