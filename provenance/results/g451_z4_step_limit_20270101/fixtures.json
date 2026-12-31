@@ -1,0 +1,65 @@
+{
+  "rank_endpoints": 12,
+  "z4_reader_fixtures": [
+    {
+      "model": "l",
+      "ranks": 32,
+      "z": 4,
+      "changes": [
+        "nrestart=11",
+        "nstepmax=3069",
+        "aout=0.20000000000000001"
+      ],
+      "before": {
+        "total": 51045157,
+        "dm": 51043042,
+        "stars": 6,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "after": {
+        "total": 51045158,
+        "dm": 51043042,
+        "stars": 7,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "preserved": 6,
+      "hydro_transport": "llf_sonic_minmod"
+    },
+    {
+      "model": "q",
+      "ranks": 64,
+      "z": 4,
+      "changes": [
+        "nrestart=11",
+        "nstepmax=2943",
+        "aout=0.20000000000000001"
+      ],
+      "before": {
+        "total": 6,
+        "dm": 0,
+        "stars": 6,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "after": {
+        "total": 7,
+        "dm": 0,
+        "stars": 7,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "preserved": 6,
+      "hydro_transport": "llf_sonic_minmod"
+    }
+  ],
+  "forward_z4_job_names": [
+    "--job-name=rar-g451-z4-l",
+    "--job-name=rar-g451-z4-q",
+    "--job-name=rar-g451-z4-kin",
+    "--job-name=rar-g451-rar-z4",
+    "--job-name=rar-g451-res-z4"
+  ],
+  "new_hydro_snapshots": 0
+}

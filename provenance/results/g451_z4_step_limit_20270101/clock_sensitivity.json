@@ -1,0 +1,22 @@
+{
+  "source_redshift": 7,
+  "target_redshift": 4,
+  "old_step_limit": 512,
+  "new_step_limit": 1024,
+  "assumption": "Early verified clock increments and costs are fixed.",
+  "models": {
+    "l": {
+      "clock_job": 1913181,
+      "source_aexp": 0.020007157295233988,
+      "final_aexp": 0.02004314695366808,
+      "early_log_a_per_step": 0.0008986116034893294,
+      "projected_steps": 524,
+      "steps_only_hours": 11.819111111111113
+    },
+    "q": {
+      "clock_job": 1910324,
+      "projected_steps": 121,
+      "steps_only_hours": 4.79025555555556
+    }
+  }
+}

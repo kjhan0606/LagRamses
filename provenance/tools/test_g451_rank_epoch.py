@@ -296,8 +296,13 @@ def paired_budget(root, parents, z):
         info.write_text(f"ncpu = {ranks}\nnstep_coarse = {state['step']}\naexp = {state['aexp']}\n"
                         "omega_m = 0.0493017\nomega_l = 0.9506983\nomega_k = 0\n")
         key = 'after_cooling' if m=='l' else 'after_native_birth'
+        epochs = np.linspace(p['start_aexp'], state['aexp'], 191)
+        if z == 7 and m == 'l':
+            # Use the early measured LLF log(a) advance in the last 14 steps.
+            tail = state['aexp'] * np.exp(-np.arange(14, -1, -1) * 0.0008986116)
+            epochs = np.concatenate((np.linspace(p['start_aexp'], tail[0], 177)[:-1], tail))
         with (folder/'rank_0.log').open('w') as f:
-            for i,a in enumerate(np.linspace(p['start_aexp'],state['aexp'],191)[1:],1):
+            for i,a in enumerate(epochs[1:],1):
                 print(f'RAR_GLOBAL_INVENTORY_V1{key} {first+i-1} {a:.17g}',file=f)
                 print(f'Total running time: {100*i}.0 s',file=f)
         row = dict(State='COMPLETED', ExitCode='0:0', AllocCPUS=ranks, ElapsedRaw=19100, JobIDRaw=jobs[m])
@@ -306,6 +311,12 @@ def paired_budget(root, parents, z):
     with chdir(out):
         plan = stage_pair(parents, jobs, z, table, BUILDS, ROOT/'zoom_hydro_runtime.sh')
     assert plan['fits'] and plan['submitted'] is False and plan['target_z'] == FIXED_EPOCHS[f'same{z}'][1]
+    if z == 7:
+        estimate = plan['models']['l']['resources']['full_window_estimate']
+        assert max(window['steps'] for window in estimate['windows'].values()) == 524
+        number_l = json.loads((parents['l']/'policy.json').read_text())['output_number']
+        short_limit = budget(parents['l'], 'l', number_l, table, '501', 1/5)
+        assert short_limit['memory_headroom_ok'] and not short_limit['fits']
     table['502.0']['MaxRSS'] = '6000000K'
     number = json.loads((parents['q']/'policy.json').read_text())['output_number']
     high = budget(parents['q'], 'q', number, table, '502', 1/(z-4))
@@ -391,15 +402,17 @@ def steady():
                     save(Path('policy.json'),policy)
                     save(Path('overlap.json'),dict(writer_ranks=rank, reader_ranks=high, model=model,
                                                    step=first, saved_aexp=a))
-                    mock_output(run, number+1, model, first+190, 1/(1+z), high)
+                    steps = 524 if route == 'same7' and model == 'l' else 190
+                    mock_output(run, number+1, model, first+steps, 1/(1+z), high)
                     out = add_population(run, model, number+1, number-5)
                     assert check_binary(run, model) == out
                     if route != 'early':
                         deck = (parent/'effective.nml').read_text().splitlines()
                         actual = Path('effective.nml').read_text().splitlines()
                         edits = [v.strip() for u,v in zip(deck,actual,strict=True) if u != v]
+                        limit = 1024 if route == 'same7' else 512
                         assert sorted(edits) == sorted([f'aout={1/(1+z):.17g}', f'nrestart={number}',
-                                                       f'nstepmax={first+512}'])
+                                                       f'nstepmax={first+limit}'])
                         assert policy['noutput'] == policy['expected_new_dumps'] == 1
                         assert policy['expected_backups'] == 0 and not list(run.glob('backup_*'))
                         assert policy['scheduled_aout'] == 1/(1+z)

@@ -101,7 +101,7 @@ def interval(model, a, b, head):
     return quad(lambda x: 1/sqrt(x**3*(om + ok*x + ol*x**3)), a, b)[0]
 
 
-def project(series_so_far, model, target, factor=1.):
+def project(series_so_far, model, target, factor=1., *, step_limit=512):
     state, recent, head = series_so_far[-1]
     delta = interval(model, state["a"], target, head)
     overhead = max(r["first_s"] + r["after_endpoint_s"] for r, _, _ in series_so_far)
@@ -116,7 +116,7 @@ def project(series_so_far, model, target, factor=1.):
     cap = max(w["steps"] for w in windows.values())
     return dict(target_a=target, startup_and_tail_s=overhead, windows=windows,
                 longest_hours=high, previous_max_ratio=factor, stress_hours=high*factor,
-                below_limits=cap <= 512 and high*factor*3600 < LIMIT)
+                below_limits=cap <= step_limit and high*factor*3600 < LIMIT)
 
 
 def main(mode):

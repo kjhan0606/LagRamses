@@ -35,6 +35,11 @@ FIXED_PARENTS = {'same39': ('llf32', 'recover64'), 'qfirst39': ('recover64',),
                  'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',), 'same7': ('same9',)}
 
 
+def step_limit(route):
+    # The z=7 to z=4 scale factor interval can exceed 512 coarse steps.
+    return 1024 if route == 'same7' else 512
+
+
 def fixed_memory_gib(model, transport):
     if model == 'q':
         return 6
@@ -150,7 +155,9 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
         np.testing.assert_allclose(state['aexp'], partner['aexp'], rtol=1.e-11, atol=0)
     last = json.loads((parent/'policy.json').read_text())
     start, end = last['start_step'], state['step']
-    assert start < end <= start+512 and last['scheduled_aout'] == a
+    parent_stop = start + step_limit(last.get('route'))
+    stop = end + step_limit(route)
+    assert start < end <= parent_stop and last['scheduled_aout'] == a
     if prev == 39:
         assert (start == 621 if model == 'q' else start > 621)
         np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
@@ -184,14 +191,14 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     old = (parent/'effective.nml').read_text()
     # Recover the entire verified control deck, including every hydro switch.
     template = replace(old, 'nrestart', number-1, 4)
-    template = replace(template, 'nstepmax', start+512, cap)
+    template = replace(template, 'nstepmax', parent_stop, cap)
     template = replace(template, 'aout', format(a, '.17g'), format(1/40, '.17g'))
     if model == 'l' and writer == ranks:
         template = restore_limits(template)
     transport = last.get('hydro_transport', 'hllc_minmod')
     verify_template(template, model, transport)
     text = replace(old, 'nrestart', number-1, number)
-    text = replace(text, 'nstepmax', start+512, end+512)
+    text = replace(text, 'nstepmax', parent_stop, stop)
     text = replace(text, 'aout', format(a, '.17g'), format(target_a, '.17g'))
     if model == 'l' and writer != ranks:
         # Divide the existing totals between the new owners, as in the 8/32 tests.
@@ -218,7 +225,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
                 input_number=number, output_number=number+1, writer_ranks=writer, reader_ranks=ranks,
                 read_with=str(source), binary_sha256=identity, noutput=1, scheduled_aout=target_a,
                 route=route, source_record=source_record, preserve_hilbert=writer == ranks,
-                redshift=target_z, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=end+512,
+                redshift=target_z, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=stop,
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
                 free_bytes=free, hydro_transport=transport,
                 **({'estimated_pair_bytes': estimated} if not qumond_first else {}),
@@ -333,7 +340,7 @@ def verify_output(run, model):
     assert saved['writer_ranks'] == policy['writer_ranks'] == writer
     assert saved['reader_ranks'] == policy['reader_ranks'] == reader
     assert saved['step'] == policy['start_step'] < summary['step'] <= policy['nstepmax']
-    assert policy['nstepmax'] == saved['step'] + 512
+    assert policy['nstepmax'] == saved['step'] + step_limit(policy.get('route'))
     np.testing.assert_allclose([saved['saved_aexp'], policy['start_aexp']], 1/(1+prev), rtol=1e-11, atol=0)
     np.testing.assert_allclose(summary['aexp'], 1/(1+target_z), rtol=1e-11, atol=0)
     assert policy['output_number'] == number+1 and policy['scheduled_aout'] == 1/(1+target_z)

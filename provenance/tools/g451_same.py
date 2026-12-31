@@ -8,7 +8,7 @@ import sys
 
 from g451_budget import project, series
 from g451_population import require
-from g451_rank_epoch import FIXED_EPOCHS, LAYOUT, fixed_memory_gib, prepare
+from g451_rank_epoch import FIXED_EPOCHS, LAYOUT, fixed_memory_gib, prepare, step_limit
 from g451_resources import read_accounting
 
 
@@ -16,7 +16,7 @@ def read(file):
     return json.loads(file.read_text())
 
 
-def budget(folder, model, number, table, job, target):
+def budget(folder, model, number, table, job, target, *, maximum_steps=512):
     ranks = LAYOUT[model][3]
     transport = read(folder/'policy.json').get('hydro_transport', 'hllc_minmod')
     memory = fixed_memory_gib(model, transport)
@@ -27,7 +27,7 @@ def budget(folder, model, number, table, job, target):
     require(main['JobIDRaw'] == job and int(step['NTasks']) == ranks and step['MaxRSS'].endswith('K'),
             'unexpected MPI accounting')
     measured = series(folder, model, number, main, fixed_parent=True)
-    latest = project([measured], model, target)
+    latest = project([measured], model, target, step_limit=maximum_steps)
     peak = int(step['MaxRSS'][:-1])/1024**2
     require(peak > 0, 'missing per-rank memory')
     return dict(last_job=job, ranks=ranks, previous_rank_peak_gib=peak, requested_per_rank_gib=memory,
@@ -44,7 +44,8 @@ def stage(parents, jobs, z, table, builds, runtime):
     for model, other in (('l','q'),('q','l')):
         parent, peer = parents[model], parents[other]
         number = read(parent/'policy.json')['output_number']
-        estimate = budget(parent, model, number, table, jobs[model], target)
+        estimate = budget(parent, model, number, table, jobs[model], target,
+                          maximum_steps=step_limit(route))
         Path(model).mkdir()
         with chdir(model):
             shutil.copyfile(runtime, 'zoom_hydro_runtime.sh')
