@@ -17,9 +17,9 @@ from g451_resources import read_accounting
 from g451_window import fits
 
 ANALYSIS, RUNS = BASE/'analysis', BASE/'runs'
-DIRECT, WINDOW = '1892584', '1893177'
-PINS = {DIRECT: 'f19744198dd88a4d34da43ad6fed202bb8963c97',
-        WINDOW: '344ad197f41c6f5dd3868b2c92439d7e42bb99e6'}
+DIRECT, WINDOW = '1907973', '1907995'
+PINS = {DIRECT: '1dccf920066ea50a08f8051ad42d9da8130e31dc',
+        WINDOW: 'e2c5705f006a48f0c7d9f77488a3ec949e95d85a'}
 TESTS = {'l': ('1897531', '1897532'), 'q': ('1897269', '1897270')}
 GIB = {'l': 8, 'q': 6}
 OPTS = ['sbatch', '--parsable', '--partition=normal', '--kill-on-invalid-dep=yes', '--no-requeue']
