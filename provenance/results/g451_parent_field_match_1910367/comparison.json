@@ -1,0 +1,51 @@
+{
+  "shift_xyz": [
+    -60,
+    -21,
+    46
+  ],
+  "sources": {
+    "/gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_target_1766830/ic8/ic_deltab": "5f4a3205d219f8a0ba9fe1f2b7a25a6bef9af269d46747d66f706753d3a13ec5",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/ic8/ic_deltab": "3a495ebb5afacbfcf6419ca3c0158a4927da9d31147fcb671b9a2253dab008b4",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_target_1766830/ic8/ic_velbx": "d95a6998430ebfe772163f76bf2ea1369b29c92f2a552c6c168f5d091b1eb354",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/ic8/ic_velbx": "c29d33a0e3437f82172d4223181101211bf625c1c7fdf33030ad424539dac8ad",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_target_1766830/ic8/ic_velby": "2d815cbc9718ddfa42b346bafd556672b84d6e9571e1a348a3f40678fdc4dc53",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/ic8/ic_velby": "dffe8eab716dfa1aac539ec48d8c543c03080d3ba321002c4ae6a54d4f68d738",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g434_qumond_parent_target_1766830/ic8/ic_velbz": "2c3cb690cb05a41bf819d7d3db0ceeff75a50523e45d205a4ef61696fa00715a",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/ic8/ic_velbz": "155da1f66feea9b13a89d0d84528d95ef8d52b8c9f6e6afa6605a3e3eea0c6f2"
+  },
+  "fields": {
+    "ic_deltab": {
+      "total_cells": 16777216,
+      "exactly_equal_cells": 7,
+      "normalised_inner_product": 0.9999999999905407,
+      "g451_to_g434_norm": 1.0000005674691417,
+      "relative_rms_difference": 4.386454382396304e-06,
+      "maximum_absolute_difference": 1.3853423297405243e-08
+    },
+    "ic_velbx": {
+      "total_cells": 16777216,
+      "exactly_equal_cells": 1362,
+      "normalised_inner_product": 0.9999997089705663,
+      "g451_to_g434_norm": 1.0002608866983012,
+      "relative_rms_difference": 0.0008063948084319506,
+      "maximum_absolute_difference": 0.002059251070022583
+    },
+    "ic_velby": {
+      "total_cells": 16777216,
+      "exactly_equal_cells": 2002,
+      "normalised_inner_product": 0.9999997914451327,
+      "g451_to_g434_norm": 1.0000556827243112,
+      "relative_rms_difference": 0.0006482542140455491,
+      "maximum_absolute_difference": 0.0022301971912384033
+    },
+    "ic_velbz": {
+      "total_cells": 16777216,
+      "exactly_equal_cells": 2325,
+      "normalised_inner_product": 0.9999997441061855,
+      "g451_to_g434_norm": 1.0001729306955756,
+      "relative_rms_difference": 0.0007360578490507393,
+      "maximum_absolute_difference": 0.003469124436378479
+    }
+  }
+}
