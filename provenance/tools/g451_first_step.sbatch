@@ -2,6 +2,7 @@
 #SBATCH --job-name=rar-g451-first
 #SBATCH --partition=normal
 #SBATCH --cpus-per-task=1
+#SBATCH --ntasks-per-node=16
 #SBATCH --time=02:00:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_first_%j.out
@@ -59,9 +60,14 @@ if [[ $finest == 13 ]]; then
         ranks=64
         mem=24576
     fi
+    ranks_per_node=16
+    test "$SLURM_NTASKS_PER_NODE" = "$ranks_per_node"
+    test "$SLURM_MEM_PER_NODE" = "$((ranks_per_node * mem))"
+    ((SLURM_JOB_NUM_NODES * ranks_per_node >= ranks))
+else
+    test "$SLURM_MEM_PER_CPU" = "$mem"
 fi
 test "$SLURM_NTASKS" = "$ranks"
-test "$SLURM_MEM_PER_CPU" = "$mem"
 (cd "$donor"; grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE; grep '  ssp/' inputs.sha256|sha256sum --strict --status -c -)
 out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
