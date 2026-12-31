@@ -1,0 +1,492 @@
+{
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+  "scale_factor": 0.020007157295233967,
+  "center_box": [
+    0.5623779296875,
+    0.4822998046875,
+    0.4884033203125
+  ],
+  "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/info_00004.txt",
+  "physical_box_kpc": 741.1796406213895,
+  "time_unit_seconds": 183028789397329.0,
+  "disc_normal": [
+    0.507820229829129,
+    -0.041032060549542476,
+    0.8604853189818807
+  ],
+  "azimuths_per_ring": 64,
+  "rings": [
+    {
+      "radius_physical_kpc": 0.5,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "11": 25,
+        "12": 39
+      },
+      "distinct_leaf_cells": 15,
+      "max_azimuths_in_one_leaf": 10,
+      "azimuths_in_center_leaf": 0,
+      "cell_width_physical_min_median_max_kpc": [
+        0.1809520606985814,
+        0.1809520606985814,
+        0.3619041213971628
+      ],
+      "inward_force_median_m_s2": -1.1314027565614603e-14,
+      "outward_or_zero_force_azimuths": 47,
+      "radial_force_rms_about_median_m_s2": 1.3605571525173407e-14,
+      "tangential_force_rms_m_s2": 1.2410184709303743e-14,
+      "force_equivalent_speed_km_s": null,
+      "gas": {
+        "radial_flux_term_km2_s2": null,
+        "vertical_flux_term_km2_s2": null,
+        "spatial_balance_v2_km2_s2": null,
+        "gravity_minus_spatial_balance_km2_s2": null,
+        "mean_density_code": 0.9963721279397336,
+        "mean_pressure_over_mean_density_km2_s2": 0.316419476951124,
+        "mean_vphi_km_s": -0.00038390312857193673,
+        "mean_vr_km_s": 0.018145850550496143,
+        "mean_vz_km_s": -0.0010782211472500562,
+        "rms_vr_km_s": 0.025424220885871335,
+        "variance_vphi_km2_s2": 0.0003027452131473522,
+        "gravity_v2_km2_s2": -0.20128097269939696,
+        "gravity_minus_rotation_squared_km2_s2": -0.2012811200810091,
+        "thermal_support_km2_s2": null,
+        "remaining_after_thermal_and_azimuthal_variance_km2_s2": null,
+        "vertical_stencil": null
+      },
+      "gas_rotation_acceleration_m_s2": 9.552625524542888e-21,
+      "newtonian_gas_stars_inward_median_m_s2": 2.6263788575643783e-17,
+      "newtonian_sink_inward_median_m_s2": 0.0,
+      "newtonian_baryon_inward_median_m_s2": 2.6263788575643783e-17,
+      "fixed_source_qumond_inward_median_m_s2": 2.291360658216076e-16,
+      "rar_gas_stars": {
+        "gravity_residual_dex": null,
+        "gas_rotation_residual_dex": -6.769248140715593,
+        "flags": [
+          "nonpositive_total_radial_acceleration"
+        ]
+      }
+    },
+    {
+      "radius_physical_kpc": 1.0,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "11": 30,
+        "12": 34
+      },
+      "distinct_leaf_cells": 36,
+      "max_azimuths_in_one_leaf": 5,
+      "azimuths_in_center_leaf": 0,
+      "cell_width_physical_min_median_max_kpc": [
+        0.1809520606985814,
+        0.1809520606985814,
+        0.3619041213971628
+      ],
+      "inward_force_median_m_s2": -2.5136126254274108e-14,
+      "outward_or_zero_force_azimuths": 48,
+      "radial_force_rms_about_median_m_s2": 2.388754351841852e-14,
+      "tangential_force_rms_m_s2": 2.5804480175571656e-14,
+      "force_equivalent_speed_km_s": null,
+      "gas": {
+        "radial_flux_term_km2_s2": -0.0077400667713651145,
+        "vertical_flux_term_km2_s2": null,
+        "spatial_balance_v2_km2_s2": null,
+        "gravity_minus_spatial_balance_km2_s2": null,
+        "mean_density_code": 0.9965048776509853,
+        "mean_pressure_over_mean_density_km2_s2": 0.3164451735349468,
+        "mean_vphi_km_s": -0.000624057025406379,
+        "mean_vr_km_s": 0.03267993355123775,
+        "mean_vz_km_s": -0.00072553443440485,
+        "rms_vr_km_s": 0.0462944208263991,
+        "variance_vphi_km2_s2": 0.0012460345140809523,
+        "gravity_v2_km2_s2": -0.740036039307255,
+        "gravity_minus_rotation_squared_km2_s2": -0.740036428754426,
+        "thermal_support_km2_s2": -7.320885612946849e-05,
+        "remaining_after_thermal_and_azimuthal_variance_km2_s2": -0.7412092544123775,
+        "vertical_stencil": null
+      },
+      "gas_rotation_acceleration_m_s2": 1.2621123259768141e-20,
+      "newtonian_gas_stars_inward_median_m_s2": -5.722150859815976e-17,
+      "newtonian_sink_inward_median_m_s2": 0.0,
+      "newtonian_baryon_inward_median_m_s2": -5.722150859815976e-17,
+      "fixed_source_qumond_inward_median_m_s2": -1.0163323747260145e-14,
+      "rar_gas_stars": {
+        "gravity_residual_dex": null,
+        "gas_rotation_residual_dex": null,
+        "flags": [
+          "nonpositive_stellar_and_gas_acceleration",
+          "nonpositive_total_radial_acceleration"
+        ]
+      }
+    },
+    {
+      "radius_physical_kpc": 2.0,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "10": 13,
+        "11": 19,
+        "12": 32
+      },
+      "distinct_leaf_cells": 49,
+      "max_azimuths_in_one_leaf": 4,
+      "azimuths_in_center_leaf": 0,
+      "cell_width_physical_min_median_max_kpc": [
+        0.1809520606985814,
+        0.27142809104787213,
+        0.7238082427943257
+      ],
+      "inward_force_median_m_s2": -5.01210524784294e-14,
+      "outward_or_zero_force_azimuths": 48,
+      "radial_force_rms_about_median_m_s2": 4.991645467056815e-14,
+      "tangential_force_rms_m_s2": 5.0422039836268353e-14,
+      "force_equivalent_speed_km_s": null,
+      "gas": {
+        "radial_flux_term_km2_s2": -0.03195743599543082,
+        "vertical_flux_term_km2_s2": null,
+        "spatial_balance_v2_km2_s2": null,
+        "gravity_minus_spatial_balance_km2_s2": null,
+        "mean_density_code": 0.9964116011893793,
+        "mean_pressure_over_mean_density_km2_s2": 0.31642302442658066,
+        "mean_vphi_km_s": -0.0010140066103003335,
+        "mean_vr_km_s": 0.0665072075207038,
+        "mean_vz_km_s": -0.0011987713389196844,
+        "rms_vr_km_s": 0.09509201525862618,
+        "variance_vphi_km2_s2": 0.0047020214303817795,
+        "gravity_v2_km2_s2": -3.015440823563595,
+        "gravity_minus_rotation_squared_km2_s2": -3.0154418517730006,
+        "thermal_support_km2_s2": 5.701438795762423e-05,
+        "remaining_after_thermal_and_azimuthal_variance_km2_s2": -3.02020088759134,
+        "vertical_stencil": null
+      },
+      "gas_rotation_acceleration_m_s2": 1.666099873655334e-20,
+      "newtonian_gas_stars_inward_median_m_s2": -5.28149844149988e-17,
+      "newtonian_sink_inward_median_m_s2": 0.0,
+      "newtonian_baryon_inward_median_m_s2": -5.28149844149988e-17,
+      "fixed_source_qumond_inward_median_m_s2": -9.232866925016045e-15,
+      "rar_gas_stars": {
+        "gravity_residual_dex": null,
+        "gas_rotation_residual_dex": null,
+        "flags": [
+          "nonpositive_stellar_and_gas_acceleration",
+          "nonpositive_total_radial_acceleration"
+        ]
+      }
+    },
+    {
+      "radius_physical_kpc": 4.0,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "9": 11,
+        "10": 16,
+        "11": 7,
+        "12": 30
+      },
+      "distinct_leaf_cells": 50,
+      "max_azimuths_in_one_leaf": 4,
+      "azimuths_in_center_leaf": 0,
+      "cell_width_physical_min_median_max_kpc": [
+        0.1809520606985814,
+        0.3619041213971628,
+        1.4476164855886513
+      ],
+      "inward_force_median_m_s2": -1.0050752849448892e-13,
+      "outward_or_zero_force_azimuths": 48,
+      "radial_force_rms_about_median_m_s2": 1.0087417312190766e-13,
+      "tangential_force_rms_m_s2": 9.877496733530017e-14,
+      "force_equivalent_speed_km_s": null,
+      "gas": {
+        "radial_flux_term_km2_s2": -0.12813774283738708,
+        "vertical_flux_term_km2_s2": null,
+        "spatial_balance_v2_km2_s2": null,
+        "gravity_minus_spatial_balance_km2_s2": null,
+        "mean_density_code": 0.9964710094447037,
+        "mean_pressure_over_mean_density_km2_s2": 0.3164402035774756,
+        "mean_vphi_km_s": -0.0029999363248889932,
+        "mean_vr_km_s": 0.1321793812037729,
+        "mean_vz_km_s": -0.0012539115961362865,
+        "rms_vr_km_s": 0.1910853577575134,
+        "variance_vphi_km2_s2": 0.01823911629802377,
+        "gravity_v2_km2_s2": -11.96444440963365,
+        "gravity_minus_rotation_squared_km2_s2": -11.964453409251604,
+        "thermal_support_km2_s2": -7.55423500516928e-05,
+        "remaining_after_thermal_and_azimuthal_variance_km2_s2": -11.982616983199575,
+        "vertical_stencil": null
+      },
+      "gas_rotation_acceleration_m_s2": 7.291443869063267e-20,
+      "newtonian_gas_stars_inward_median_m_s2": -1.4207116471677872e-16,
+      "newtonian_sink_inward_median_m_s2": 0.0,
+      "newtonian_baryon_inward_median_m_s2": -1.4207116471677872e-16,
+      "fixed_source_qumond_inward_median_m_s2": -2.362227485747012e-14,
+      "rar_gas_stars": {
+        "gravity_residual_dex": null,
+        "gas_rotation_residual_dex": null,
+        "flags": [
+          "nonpositive_stellar_and_gas_acceleration",
+          "nonpositive_total_radial_acceleration"
+        ]
+      }
+    },
+    {
+      "radius_physical_kpc": 8.0,
+      "height_physical_kpc": 0.0,
+      "azimuths_by_leaf_level": {
+        "8": 11,
+        "9": 14,
+        "10": 9,
+        "11": 4,
+        "12": 26
+      },
+      "distinct_leaf_cells": 49,
+      "max_azimuths_in_one_leaf": 4,
+      "azimuths_in_center_leaf": 0,
+      "cell_width_physical_min_median_max_kpc": [
+        0.1809520606985814,
+        0.7238082427943257,
+        2.8952329711773026
+      ],
+      "inward_force_median_m_s2": -1.8884530783505917e-13,
+      "outward_or_zero_force_azimuths": 46,
+      "radial_force_rms_about_median_m_s2": 2.0269921302006978e-13,
+      "tangential_force_rms_m_s2": 1.9950949876532198e-13,
+      "force_equivalent_speed_km_s": null,
+      "gas": {
+        "radial_flux_term_km2_s2": null,
+        "vertical_flux_term_km2_s2": null,
+        "spatial_balance_v2_km2_s2": null,
+        "gravity_minus_spatial_balance_km2_s2": null,
+        "mean_density_code": 0.9965877186300767,
+        "mean_pressure_over_mean_density_km2_s2": 0.31648558758489803,
+        "mean_vphi_km_s": 0.0006595553325520228,
+        "mean_vr_km_s": 0.2651786852641346,
+        "mean_vz_km_s": -0.0004390449228918263,
+        "rms_vr_km_s": 0.3827022232990351,
+        "variance_vphi_km2_s2": 0.07435391553634496,
+        "gravity_v2_km2_s2": -47.98705980646693,
+        "gravity_minus_rotation_squared_km2_s2": -47.987060241480165,
+        "thermal_support_km2_s2": null,
+        "remaining_after_thermal_and_azimuthal_variance_km2_s2": null,
+        "vertical_stencil": null
+      },
+      "gas_rotation_acceleration_m_s2": 1.7622273601555253e-21,
+      "newtonian_gas_stars_inward_median_m_s2": -4.610343036448864e-16,
+      "newtonian_sink_inward_median_m_s2": 0.0,
+      "newtonian_baryon_inward_median_m_s2": -4.610343036448864e-16,
+      "fixed_source_qumond_inward_median_m_s2": -7.189825901899973e-14,
+      "rar_gas_stars": {
+        "gravity_residual_dex": null,
+        "gas_rotation_residual_dex": null,
+        "flags": [
+          "nonpositive_stellar_and_gas_acceleration",
+          "nonpositive_total_radial_acceleration"
+        ]
+      }
+    }
+  ],
+  "baryon_source": {
+    "dark_component": "cdm",
+    "wave": null,
+    "field_epoch": "Recomputed from stored sources.",
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+    "scale_factor": 0.020007157295233967,
+    "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/info_00004.txt",
+    "start": [
+      2176,
+      1848,
+      1872
+    ],
+    "physical_box_kpc": 741.1796406213895,
+    "time_seconds": 183028789397329.0,
+    "center_box": [
+      0.5623779296875,
+      0.4822998046875,
+      0.4884033203125
+    ],
+    "center_grid": [
+      127.0,
+      127.0,
+      128.0
+    ],
+    "cell_kpc": 0.1809520606985814,
+    "level": 12,
+    "mesh": 256,
+    "domain_sink_proxies_excluded": 0,
+    "mass_msun": {
+      "gas": 76858465648.39108,
+      "stars": 0.0,
+      "black_holes": 0.0,
+      "cdm": 0.0
+    }
+  },
+  "baryon_boundary": "Periodic source grid with mean density removed",
+  "radial_support": [
+    {
+      "height_kpc": 0.0,
+      "radii_kpc": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "shared_leaves_left_middle": 0,
+      "shared_leaves_middle_right": 0,
+      "shared_leaves_left_right": 0,
+      "middle_azimuths_reusing_flank_leaf": 0,
+      "azimuths_with_three_distinct_leaves": 64,
+      "disjoint_rings": true
+    },
+    {
+      "height_kpc": 0.0,
+      "radii_kpc": [
+        1.0,
+        2.0,
+        4.0
+      ],
+      "shared_leaves_left_middle": 0,
+      "shared_leaves_middle_right": 0,
+      "shared_leaves_left_right": 0,
+      "middle_azimuths_reusing_flank_leaf": 0,
+      "azimuths_with_three_distinct_leaves": 64,
+      "disjoint_rings": true
+    },
+    {
+      "height_kpc": 0.0,
+      "radii_kpc": [
+        2.0,
+        4.0,
+        8.0
+      ],
+      "shared_leaves_left_middle": 0,
+      "shared_leaves_middle_right": 0,
+      "shared_leaves_left_right": 0,
+      "middle_azimuths_reusing_flank_leaf": 0,
+      "azimuths_with_three_distinct_leaves": 64,
+      "disjoint_rings": true
+    },
+    {
+      "height_kpc": 0.0,
+      "radii_kpc": [
+        0.5,
+        2.0,
+        8.0
+      ],
+      "shared_leaves_left_middle": 0,
+      "shared_leaves_middle_right": 0,
+      "shared_leaves_left_right": 0,
+      "middle_azimuths_reusing_flank_leaf": 0,
+      "azimuths_with_three_distinct_leaves": 64,
+      "disjoint_rings": true
+    }
+  ],
+  "midplane_gas_bends": [
+    {
+      "stride": 1,
+      "radii_kpc": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "touches_center_leaf": false,
+      "status": "nonpositive_gravity",
+      "spatial_status": "missing_gradient",
+      "radial_support": {
+        "height_kpc": 0.0,
+        "radii_kpc": [
+          0.5,
+          1.0,
+          2.0
+        ],
+        "shared_leaves_left_middle": 0,
+        "shared_leaves_middle_right": 0,
+        "shared_leaves_left_right": 0,
+        "middle_azimuths_reusing_flank_leaf": 0,
+        "azimuths_with_three_distinct_leaves": 64,
+        "disjoint_rings": true
+      }
+    },
+    {
+      "stride": 1,
+      "radii_kpc": [
+        1.0,
+        2.0,
+        4.0
+      ],
+      "touches_center_leaf": false,
+      "status": "nonpositive_gravity",
+      "spatial_status": "missing_gradient",
+      "radial_support": {
+        "height_kpc": 0.0,
+        "radii_kpc": [
+          1.0,
+          2.0,
+          4.0
+        ],
+        "shared_leaves_left_middle": 0,
+        "shared_leaves_middle_right": 0,
+        "shared_leaves_left_right": 0,
+        "middle_azimuths_reusing_flank_leaf": 0,
+        "azimuths_with_three_distinct_leaves": 64,
+        "disjoint_rings": true
+      }
+    },
+    {
+      "stride": 1,
+      "radii_kpc": [
+        2.0,
+        4.0,
+        8.0
+      ],
+      "touches_center_leaf": false,
+      "status": "nonpositive_gravity",
+      "spatial_status": "missing_gradient",
+      "radial_support": {
+        "height_kpc": 0.0,
+        "radii_kpc": [
+          2.0,
+          4.0,
+          8.0
+        ],
+        "shared_leaves_left_middle": 0,
+        "shared_leaves_middle_right": 0,
+        "shared_leaves_left_right": 0,
+        "middle_azimuths_reusing_flank_leaf": 0,
+        "azimuths_with_three_distinct_leaves": 64,
+        "disjoint_rings": true
+      }
+    },
+    {
+      "stride": 2,
+      "radii_kpc": [
+        0.5,
+        2.0,
+        8.0
+      ],
+      "touches_center_leaf": false,
+      "status": "nonpositive_gravity",
+      "spatial_status": "missing_gradient",
+      "radial_support": {
+        "height_kpc": 0.0,
+        "radii_kpc": [
+          0.5,
+          2.0,
+          8.0
+        ],
+        "shared_leaves_left_middle": 0,
+        "shared_leaves_middle_right": 0,
+        "shared_leaves_left_right": 0,
+        "middle_azimuths_reusing_flank_leaf": 0,
+        "azimuths_with_three_distinct_leaves": 64,
+        "disjoint_rings": true
+      }
+    }
+  ],
+  "ideal_gas": {
+    "gamma": 1.6666666666666667,
+    "systemic_km_s": [
+      8.008420494337585,
+      4.862554493686667,
+      -11.553603823256662
+    ],
+    "weighting": "density at equal azimuths",
+    "velocity_unit_km_s": 124955.28208725754
+  },
+  "scope": "Pre-stellar tagged gas frame for the native-reader and cutout test."
+}
