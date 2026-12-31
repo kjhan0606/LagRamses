@@ -1,0 +1,10 @@
+2027-01-01 03:26:41 KST
+1914117|rar-g451-l13-first-l|normal,normal1,normal2|PENDING|2027-01-01T04:23:30|(Priority)|(null)
+1914118|rar-g451-l13-first-q|normal,normal1,normal2|PENDING|2027-01-01T17:16:00|(Priority)|(null)
+1914121|rar-g451-l12-common-l|normal,normal1|PENDING|2027-01-02T08:02:05|(Priority)|(null)
+1914122|rar-g451-l12-common-q|normal,normal2|PENDING|2027-01-02T08:02:05|(Priority)|(null)
+1914271|rar-g451-l13-continue|normal,normal1,normal2|PENDING|N/A|(Dependency)|afterok:1914117(unfulfilled),afterok:1914118(unfulfilled)
+1914290|rar-g451-ic-resolution-register|normal1|PENDING|N/A|(Dependency)|afterok:1914271(unfulfilled)
+1914275|CANCELLED by 10396|0:0|sbatch --hold --parsable --partition=normal1 --job-name=rar-g451-ic-resolution-register --ntasks=1 --cpus-per-task=1 --mem=2G --time=00:05:00 --kill-on-invalid-dep=yes --dependency=afterok:1914271 /gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913926_g451_ic_resolution.sbatch f0d15fc0d466bfcb0a22f11e2c926a2ccf8531f8 register 1914271 1914078 1914121 1914122
+1914290|PENDING|0:0|sbatch --hold --parsable --partition=normal1 --time=00:05:00 --ntasks=1 --cpus-per-task=1 --mem=2G --kill-on-invalid-dep=yes --dependency=afterok:1914271 --job-name=rar-g451-ic-resolution-register /tmp/rar-g451-resolution-register.IUQBkztG/job.sbatch aa18f9393f3cde50bb8178c02e3e87b0480c5b26 register 1914271 1914078 1914121 1914122
+352475ad56e6f00cddc0a8ff8344910e95af8f4090bc30e1c60689a6b12a5b2b  -

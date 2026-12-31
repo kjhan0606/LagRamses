@@ -1,0 +1,31 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l12_launch_audit.pXBFs5SM/l/effective.nml",
+  "model": "l",
+  "matched_aexp": 0.011699877790578905,
+  "scheduled_aout": 0.011699877790578905,
+  "periodic_steps": 1000000000,
+  "expected_dumps": 1,
+  "expected_backups": 0,
+  "estimated_bytes": 17088763415,
+  "reference_bytes": 17040151800,
+  "free_bytes": 27146877665280,
+  "reader_gate": "1914115",
+  "ranks": 8,
+  "allocated_gib_per_rank": 20,
+  "allocated_hours": 20,
+  "minimum_hours": 17,
+  "first_step": {
+    "elapsed_s": 479,
+    "peak_rank_gib": 6.364448547363281
+  },
+  "reference_epoch": {
+    "elapsed_s": 39264,
+    "peak_rank_gib": 6.745025634765625
+  },
+  "forecast": {
+    "estimated_steps": 175,
+    "estimated_hours": 10.596943881000675,
+    "requested_hours": 16
+  },
+  "output_number": 1
+}

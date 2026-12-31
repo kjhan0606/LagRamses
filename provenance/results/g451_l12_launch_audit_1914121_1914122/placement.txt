@@ -1,0 +1,11 @@
+2027-01-01 03:22:36 KST
+Before JobId=1914121 JobName=rar-g451-l12-common-l QOS=normal JobState=PENDING Reason=Priority Dependency=(null) TimeLimit=20:00:00 StartTime=2027-01-02T08:02:05 Partition=normal NumTasks=8 CPUs/Task=1 ReqTRES=cpu=8,mem=160G,node=1,billing=8 MinMemoryCPU=20G
+sbatch: Job 1914268 to start at 2027-01-01T03:47:36 using 8 processors on nodes grammar007 in partition normal1
+After  JobId=1914121 JobName=rar-g451-l12-common-l QOS=normal JobState=PENDING Reason=None Dependency=(null) TimeLimit=20:00:00 StartTime=2027-01-02T08:02:05 Partition=normal,normal1 NumTasks=8 CPUs/Task=1 ReqTRES=cpu=8,mem=160G,node=1,billing=8 MinMemoryCPU=20G
+Before JobId=1914122 JobName=rar-g451-l12-common-q QOS=normal JobState=PENDING Reason=Priority Dependency=(null) TimeLimit=16:00:00 StartTime=2027-01-02T08:02:05 Partition=normal NumTasks=16 CPUs/Task=1 ReqTRES=cpu=16,mem=256G,node=1,billing=16 MinMemoryCPU=16G
+sbatch: Job 1914269 to start at 2027-01-01T09:49:36 using 16 processors on nodes grammar092 in partition normal2
+After  JobId=1914122 JobName=rar-g451-l12-common-q QOS=normal JobState=PENDING Reason=None Dependency=(null) TimeLimit=16:00:00 StartTime=2027-01-02T08:02:05 Partition=normal,normal2 NumTasks=16 CPUs/Task=1 ReqTRES=cpu=16,mem=256G,node=1,billing=16 MinMemoryCPU=16G
+1914121|rar-g451-l12-common-l|normal,normal1|PENDING|2027-01-02T08:02:05|(null)|(None)
+1914118|rar-g451-l13-first-q|normal,normal1,normal2|PENDING|2027-01-01T05:19:00|grammar[021,030,094-095]|(Priority)
+1914117|rar-g451-l13-first-l|normal,normal1,normal2|PENDING|2027-01-01T04:11:29|grammar[005,069]|(Priority)
+1914122|rar-g451-l12-common-q|normal,normal2|PENDING|2027-01-02T08:02:05|(null)|(None)
