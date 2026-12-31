@@ -1,0 +1,214 @@
+{
+  "candidates": [
+    {
+      "path": "runs/qumond_g434_sources_1765335/output_00003/data_00003.h5",
+      "reason": "Coarse QUMOND timestep control at z=94.52; field, thermal and angular comparisons are complete.",
+      "job": "1765335",
+      "identity": [
+        45,
+        661554797,
+        15432645264,
+        1797435585114978494,
+        1797435585114978494,
+        1
+      ],
+      "bytes": 15432645264,
+      "allocated_bytes": 15432646656,
+      "recorded_sha256": "204bdae8f9f3155a5ad90c842be7b1a4a7cf808fec797ac074dd3b58ecedd2a3",
+      "evaluation_sha256": {
+        "runs/qumond_g434_sources_1765335/comparison.json": "59cbb4328a9e45c666b1fe5eaf0024c9b94dafd1691df17a9bf3bca286a5a9af",
+        "runs/qumond_g434_sources_1765335/summary.json": "7e4ef4d4f651164c6dc4d6349cf4e2407b6e37f123f01bbb6da3be009c7fd9e2",
+        "analysis/g434_timestep_fields_1765341/fields.json": "5cf198a348f492a659fd87a460030391682ff4ac65dbc43ddf8f91e8812c2e3b",
+        "analysis/g434_thermal_split_1765931/thermal_split.json": "39aa8fb2029eb21f00c30574704e345ca262f45704dd18383264e73f11dffa61",
+        "analysis/g434_radial_angular_1775531/summary.json": "efe608020998003a2da19a7e5021fb8a38c7b0e0076db90e86beb425fd667246",
+        "analysis/g434_uniform_heat_verify_1765991/heating.json": "fb20f4091677d5c194a2321b376eba7bc134a6e4a183498195399afdcc28b61a"
+      }
+    },
+    {
+      "path": "runs/fdm_g434_parent_restart_1768465/output_00002/data_00002.h5",
+      "reason": "Finished level-9 HJM mesh control; the same-mesh wave comparison, restart report and the wave and HJM reference inputs are preserved.",
+      "job": "1768465",
+      "identity": [
+        45,
+        667593205,
+        31138643648,
+        1797498236166024221,
+        1797498236166024221,
+        1
+      ],
+      "bytes": 31138643648,
+      "allocated_bytes": 31138643968,
+      "recorded_sha256": "40fb0f9114ad9a1e82b14fbf810a2d9de706dbe8215fe1a35ecae0d101770e44",
+      "evaluation_sha256": {
+        "runs/fdm_g434_parent_restart_1768465/comparison.json": "c6ec8d4067b566c170730083380db015e7e491f1160b9d4e6460d75a65051161",
+        "runs/fdm_g434_parent_restart_1768465/restart.json": "e69bb4af70ee8e699b4ad3a0d351e4ca91a171b77a39a4ba155a34af91d0d7ae"
+      }
+    },
+    {
+      "path": "runs/peak_long_retry_1779675/output_00001/data_00001.h5",
+      "reason": "Finished fine-timestep uniform QUMOND retry test; the positivity checks and endpoint diagnostics are preserved with the coarse checkpoint.",
+      "job": "1779675",
+      "identity": [
+        45,
+        667014360,
+        3629317024,
+        1797640710130504321,
+        1797640710130504321,
+        1
+      ],
+      "bytes": 3629317024,
+      "allocated_bytes": 3640655872,
+      "recorded_sha256": "9ae223df2e27a5b1e27f42ed6ae45e9ca1c4464ea6a8587921ec27cc29fee8f4",
+      "evaluation_sha256": {
+        "runs/peak_long_retry_1779675/checks.json": "460feb6b62369cc52e962ec282400746c4efcc98565f022757587cd3dfa03a23",
+        "runs/peak_long_retry_1779675/summary.json": "e3800d049e158d77bbbe2b5b14de693c76a7b2ce3245643517037626f7288a32"
+      }
+    }
+  ],
+  "references": {
+    "runs/qumond_g434_sources_1764313/output_00002/data_00002.h5": [
+      45,
+      662589635,
+      15432645264,
+      1797413103947536742,
+      1797413103947536742,
+      1
+    ],
+    "runs/qumond_g434_sources_1764616/output_00003/data_00003.h5": [
+      45,
+      662713980,
+      15432645264,
+      1797427888544865352,
+      1797427888544865352,
+      1
+    ],
+    "runs/qumond_g434_sources_1765503/output_00001/data_00001.h5": [
+      45,
+      664677595,
+      15432645264,
+      1797441972090621637,
+      1797441972090621637,
+      1
+    ],
+    "runs/fdm_g434_hjm_matched_mesh_1768094/output_00001/data_00001.h5": [
+      45,
+      607278993,
+      31138643648,
+      1797486951501100162,
+      1797486951501100162,
+      1
+    ],
+    "runs/fdm_g434_parent_restart_1767746/output_00002/data_00002.h5": [
+      45,
+      669458983,
+      31138643648,
+      1797483934109783780,
+      1797483934109783780,
+      1
+    ],
+    "runs/peak_long_retry_1778502/output_00001/data_00001.h5": [
+      45,
+      665639346,
+      3629317024,
+      1797618108517270234,
+      1797618108517270234,
+      1
+    ],
+    "runs/g451_epoch_l_1801900/output_00001/data_00001.h5": [
+      45,
+      671070196,
+      17040151800,
+      1798045060300087313,
+      1798045060300087313,
+      1
+    ],
+    "runs/g451_epoch_q_1801899/output_00001/data_00001.h5": [
+      45,
+      671710353,
+      10839950448,
+      1798004122812614241,
+      1798004122812614241,
+      1
+    ],
+    "runs/g451_resume_l_1802556/output_00002/data_00002.h5": [
+      45,
+      675302776,
+      17031056120,
+      1798087646039836048,
+      1798087646039836048,
+      1
+    ],
+    "runs/g451_resume_q_1802555/output_00002/data_00002.h5": [
+      45,
+      670781991,
+      10839950448,
+      1798034266488424883,
+      1798034266488424883,
+      1
+    ],
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": [
+      45,
+      679015955,
+      17016522480,
+      1798265964146935848,
+      1798265964146935848,
+      1
+    ],
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5": [
+      45,
+      679712345,
+      10852315008,
+      1798144445670682352,
+      1798144445670682352,
+      1
+    ],
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": [
+      45,
+      237088050,
+      17004660696,
+      1798626894104820460,
+      1798626894104820460,
+      1
+    ],
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": [
+      45,
+      676785367,
+      10865654568,
+      1798478547430907927,
+      1798478547430907927,
+      1
+    ],
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": [
+      45,
+      684190458,
+      10883748248,
+      1798730006760208839,
+      1798730006760208839,
+      1
+    ],
+    "analysis/g451_repack_1895712/output_00003/data_00003.h5": [
+      45,
+      679421906,
+      17016526600,
+      1798587643107946453,
+      1798587643107946453,
+      1
+    ],
+    "analysis/g451_repack_1896246/output_00003/data_00003.h5": [
+      45,
+      676457080,
+      17016526600,
+      1798591466597857826,
+      1798591466597857826,
+      1
+    ],
+    "analysis/g451_l13_continue_1914870/children.jsonl": [
+      45,
+      685580152,
+      910,
+      1798752557876596247,
+      1798752557876596247,
+      1
+    ]
+  }
+}
