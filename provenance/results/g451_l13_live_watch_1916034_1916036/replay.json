@@ -1,0 +1,40 @@
+{
+  "source_jobs": [
+    1801900,
+    1801899
+  ],
+  "actual_remaining_hours": {
+    "l": 1.9231805555555557,
+    "q": 1.5318361111111112
+  },
+  "measured_pair": [
+    1.9593979166666669,
+    1.9737131944444446
+  ],
+  "measured_models": {
+    "l": {
+      "4": {
+        "coarse_step_seconds": 213.7524999999996,
+        "steps_remaining": 33,
+        "remaining_hours": 1.959397916666663
+      },
+      "12": {
+        "coarse_step_seconds": 215.3141666666667,
+        "steps_remaining": 33,
+        "remaining_hours": 1.9737131944444448
+      }
+    },
+    "q": {
+      "4": {
+        "coarse_step_seconds": 168.77999999999975,
+        "steps_remaining": 33,
+        "remaining_hours": 1.5471499999999976
+      },
+      "12": {
+        "coarse_step_seconds": 168.14249999999993,
+        "steps_remaining": 33,
+        "remaining_hours": 1.541306249999999
+      }
+    }
+  }
+}
