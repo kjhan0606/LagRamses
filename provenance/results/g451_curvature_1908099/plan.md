@@ -1,0 +1,17 @@
+# Test the initial acceleration prediction on the first G451 gas pair
+
+The manuscript uses the initial difference in the second proper time derivatives of gas density to predict the first effect of gravity on two otherwise identical fluids. Here we apply that existing expression to G451 at z = 99, using the two periodic Poisson solves in the uniform-grid reference. The observed interval ends at z = 84.471. Neither the initial amplitude nor the integration time will be adjusted to the measured changes. No new gas evolution or change in the production code is part of this test.
+
+At each translated position let f = M_final/M_initial − 1 and let y be f for QUMOND minus f for Newtonian gas. In coordinates u normalized by the initial physical box length L, use
+
+    P = −(Δt)² div_u [(1 + δ_i) (g_Q − g_N)] / (2 L).
+
+Average P over the same 2,015 cells as in the existing conditional comparison. Divide by the initial mean gas density in units of the background. Compare to y in the original region and across positions selected on initial density and net inflow. Use the original primary tolerance of 0.05 standard deviations and sensitivities 0.01 and 0.10. Report the signed mean error, spatial correlation, rms residual and error in the centred fluctuations. The initial density alone enters the gravitational prediction. Common initial velocity and pressure terms cancel. Measurement and selection use the archived hydrodynamical results and initial flow. A successful comparison is an internal check in one realization.
+
+## A separate static test of direction
+
+At the original G451 footprint use the mass-weighted mean internal Newtonian field b as the scale for a spatially uniform applied Newtonian field. At z = 99 determine e1 from the leading eigenvector of the symmetric traceless gradient of the Newtonian acceleration projected onto the plane perpendicular to b. Use the cross product with b/|b| for e2. The two applied fields have magnitude |b|. This also equalizes the magnitude of the total mean field. Fix the sign convention by choosing the largest component of the original eigenvector positive. Measure both signs of each direction. Use the original pair e1 and e2 for the signed difference. Report the even and odd parts to expose sensitivity to the sign convention. A uniform Newtonian term must leave relative Newtonian accelerations exactly unchanged.
+
+For the numerical comparison use the same signed Fourier modes through |j| = 32 on 128³ and 256³ grids. Evaluate the predicted response through that same cutoff at identical physical positions. Repeat for the denser transfer table at the same phases. Hold the applied field magnitude and reference axis fixed. Reproject the reference axis onto the transverse plane of each realization to enforce equal total mean magnitude. Report the resulting angles. Also compare to the unfiltered production seed on the base grid.
+
+A useful direction for a later gas experiment must survive the mesh and transfer changes in sign and exceed their effect in magnitude. This is a test of the initial response only. A large error in the actual time evolution, or a failure to resolve the directional contrast, weakens the case for extrapolating the curvature. The test does not establish that the added field exists in the cosmological run. A physical prediction requires independent volumes, changes in grid orientation and competing tidal models.
