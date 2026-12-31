@@ -115,22 +115,23 @@ def first_birth(model, parent, child, policy):
     return audit
 
 
-def check_rotation_review(root):
+def check_rotation_review(root, z):
+    stage, epoch = f'z{z}', 1/(1+z)
     source = root/'g451_pair_update_282'
     rar = root/'g451_rar_epoch_283'
     resolution = root/'g451_resolution_284'
     selected = dict(first_star_id=12, centre_box=[.2, .3, .4], stars=9)
-    report = dict(stage='z19', aexp=.05, proper_radii_kpc=[.25, .5, 1., 2.],
+    report = dict(stage=stage, aexp=epoch, proper_radii_kpc=[.25, .5, 1., 2.],
                   models={m: dict(selected=selected,
                                   rings=[dict(radius_kpc=r, vphi_kms=v)
                                          for r, v in zip([.25, .5, 1., 2.], speed, strict=True)])
                           for m, speed in (('l', [10., -12., 20., 40.]), ('q', [-10., -12., -20., -40.]))})
     for folder in (source, rar, resolution):
         folder.mkdir()
-        (folder/'snapshots.txt').write_text('z19 l.h5 q.h5\n')
-        save(folder/'report.json', dict(scope='pair', stage='z19'))
+        (folder/'snapshots.txt').write_text(f'{stage} l.h5 q.h5\n')
+        save(folder/'report.json', dict(scope='pair', stage=stage))
     for folder, name in ((rar, 'RAR_EPOCH'), (resolution, 'RESOLUTION')):
-        (folder/'COMPLETE').write_text(f'G451_{name}_VERIFIED z19\n')
+        (folder/'COMPLETE').write_text(f'G451_{name}_VERIFIED {stage}\n')
         (folder/'revision.txt').write_text('a'*40+'\n')
 
     def manifests(folder, artifacts, inputs):
@@ -146,18 +147,18 @@ def check_rotation_review(root):
         save(rar/'pair.json', report)
         manifests(rar, ['pair.json'], ['snapshots.txt', 'report.json'])
         shutil.copyfile(rar/'pair.json', resolution/'stellar_rar.json')
-        stellar = {m: dict(stellar_association=selected, aexp=.05) for m in ('l', 'q')}
+        stellar = {m: dict(stellar_association=selected, aexp=epoch) for m in ('l', 'q')}
         stellar['l']['overdensity_at_stellar_centre'] = dict(
             centre_box=selected['centre_box'], status='radius_bracketed',
             fine_cdm_count_bounds=counts, finest_cdm_target=1_000_000)
-        save(resolution/'resolution.json', dict(stage='z19', z=19, verified_rar_report=True, models=stellar))
+        save(resolution/'resolution.json', dict(stage=stage, z=z, verified_rar_report=True, models=stellar))
         manifests(resolution, ['resolution.json'], ['snapshots.txt', 'report.json', 'stellar_rar.json'])
 
     with patch.object(forward, 'ANALYSIS', root):
         for common_radii in ([], [.25], [.25, .5], [.25, 1.], [1., 2.]):
             report['common_streaming_rings'] = [dict(radius_kpc=r) for r in common_radii]
             finalize([900_000, 1_100_000])
-            result = forward.review_rotation('a'*40, 19, '282', '283', '284')
+            result = forward.review_rotation('a'*40, z, '282', '283', '284')
             assert result['common_radii_proper_kpc'] == common_radii
             assert result['decision'] == 'continue_hydro'
             if common_radii == [1., 2.]:
@@ -167,17 +168,17 @@ def check_rotation_review(root):
                 assert not result['candidate_intervals_proper_kpc']
 
         finalize([1_000_000, 1_100_000])
-        result = forward.review_rotation('a'*40, 19, '282', '283', '284')
+        result = forward.review_rotation('a'*40, z, '282', '283', '284')
         assert result['decision'] == 'compare_stellar_frame_curves'
         for rar_job, resolution_job in (('0', '284'), ('283', '0'), ('283', '285')):
-            missing = forward.review_rotation('a'*40, 19, '282', rar_job, resolution_job)
+            missing = forward.review_rotation('a'*40, z, '282', rar_job, resolution_job)
             assert missing['decision'] == 'continue_hydro' and missing['lcdm_resolution'] is None
 
         for folder, label in ((rar, 'RAR'), (resolution, 'resolution')):
-            (folder/'snapshots.txt').write_text('z19 different_l.h5 q.h5\n')
+            (folder/'snapshots.txt').write_text(f'{stage} different_l.h5 q.h5\n')
             finalize([1_000_000, 1_100_000])
             try:
-                forward.review_rotation('a'*40, 19, '282', '283', '284')
+                forward.review_rotation('a'*40, z, '282', '283', '284')
             except ValueError as error:
                 assert f'{label} used a different paired output' in str(error)
             else:
@@ -344,21 +345,47 @@ def test():
         z9 = forward.dispatch('a'*40, '395', 14, dict(l='380', q='381'), '382', 'a'*40,
                               target, root/'after_z14', submit_z9)
         assert restart.interval('q', 10, 'same14') == (14, 9, 64)
-        assert z9 == dict(l='400', q='401', pair='402', rar='403', resolution='404')
+        assert z9 == dict(l='400', q='401', pair='402', rar='403', resolution='404', forward='405')
         assert all('--same-z14' in cmd and '--dependency=afterok:395' in cmd for cmd in z9_commands[:2])
         assert z9_commands[2][-8:] == ['z9', '382', 'a'*40, '400', '401', '380', '381', '00010']
         assert '--job-name=rar-g451-rar-z9' in z9_commands[3]
         assert '--dependency=afterok:395:402,afterany:403' in z9_commands[4]
         assert z9_commands[4][-5:] == ['z9', '402', '401', 'a'*40, '403']
-        rotation = check_rotation_review(root)
-        print('PASS recovery decks, population checks and rotation-dependent continuation to z9')
+        assert '--dependency=afterok:395:402,afterany:403:404' in z9_commands[5]
+        assert z9_commands[5][-9:] == [str(forward.TOOLS/'g451_forward.sbatch'),
+                                      'a'*40, '9', '400', '401', '402', 'a'*40, '403', '404']
+
+        z7_commands = []
+        def submit_z7(args):
+            z7_commands.append(args)
+            return str(499 + len(z7_commands))
+
+        target['mode'] = '--same-z9'
+        for model, number in (('l', 10), ('q', 11)):
+            target['models'][model]['policy']['input_number'] = number
+        z7 = forward.dispatch('a'*40, '495', 9, dict(l='400', q='401'), '402', 'a'*40,
+                              target, root/'after_z9', submit_z7)
+        assert restart.interval('l', 10, 'same9') == (9, 7, 32)
+        assert restart.interval('q', 11, 'same9') == (9, 7, 64)
+        assert z7 == dict(l='500', q='501', pair='502', rar='503', resolution='504')
+        assert all('--same-z9' in cmd and '--dependency=afterok:495' in cmd for cmd in z7_commands[:2])
+        assert z7_commands[2][-8:] == ['z7', '402', 'a'*40, '500', '501', '400', '401', '00011']
+        assert '--job-name=rar-g451-rar-z7' in z7_commands[3]
+        assert z7_commands[4][-5:] == ['z7', '502', '501', 'a'*40, '503']
+        reviews = {}
+        for z in (19, 9):
+            fixture = root / f'review_at_z{z}'
+            fixture.mkdir()
+            reviews[str(z)] = check_rotation_review(fixture, z)
+        print('PASS recovery decks, population checks and rotation-dependent continuation to z7')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
                                   first_births=first_births,
                                   later_commands=later_commands,review_z19_commands=z19_commands,
                                   after_z19_commands=late_commands,after_z14_commands=z9_commands,
-                                  rotation_review_example=rotation,hydro_launched=False))
+                                  after_z9_commands=z7_commands, rotation_review_examples=reviews,
+                                  hydro_launched=False))
 
 
 if __name__=='__main__':

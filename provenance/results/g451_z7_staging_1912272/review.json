@@ -1,0 +1,175 @@
+{
+  "example_headers": true,
+  "hydro_launched": false,
+  "eligible_z9": {
+    "stage": "z9",
+    "paired_analysis": "282",
+    "rar_analysis": "283",
+    "resolution_analysis": "284",
+    "common_radii_proper_kpc": [
+      1.0,
+      2.0
+    ],
+    "candidate_intervals_proper_kpc": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "lcdm_resolution": {
+      "count_bounds": [
+        1000000,
+        1100000
+      ],
+      "target": 1000000,
+      "meets_target": true
+    },
+    "decision": "compare_stellar_frame_curves"
+  },
+  "to_z7": [
+    {
+      "model": "l",
+      "ranks": 32,
+      "z": 7,
+      "changes": [
+        "nrestart=10",
+        "nstepmax=2367",
+        "aout=0.125"
+      ],
+      "before": {
+        "total": 51045156,
+        "dm": 51043042,
+        "stars": 5,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "after": {
+        "total": 51045157,
+        "dm": 51043042,
+        "stars": 6,
+        "sinks": 1,
+        "clouds": 2109
+      },
+      "preserved": 5,
+      "hydro_transport": "hllc_minmod"
+    },
+    {
+      "model": "q",
+      "ranks": 64,
+      "z": 7,
+      "changes": [
+        "nrestart=10",
+        "nstepmax=2241",
+        "aout=0.125"
+      ],
+      "before": {
+        "total": 5,
+        "dm": 0,
+        "stars": 5,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "after": {
+        "total": 6,
+        "dm": 0,
+        "stars": 6,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "preserved": 5,
+      "hydro_transport": "llf_sonic_minmod"
+    }
+  ],
+  "dispatch_examples": [
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z7-l",
+      "--dependency=afterok:495",
+      "--ntasks=32",
+      "--mem-per-cpu=8G",
+      "--time=15:00:00",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1912271/tools/g451_resume.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "g451",
+      "--same-z9",
+      "400",
+      "l",
+      "401",
+      "a05c73df7de63d701719341741a2a3ba1e9035feeb45a2a6686ea406d58866ad"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z7-q",
+      "--dependency=afterok:495",
+      "--ntasks=64",
+      "--mem-per-cpu=6G",
+      "--time=15:00:00",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1912271/tools/g451_resume.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "g451",
+      "--same-z9",
+      "401",
+      "q",
+      "400",
+      "c01efe7ef06a70885c850a7694789477c88103848b8736b880829215c3c1f7e0"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z7-kin",
+      "--time=00:30:00",
+      "--mem=8G",
+      "--dependency=afterok:495:500:501",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1912271/tools/g451_pair_update.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "z7",
+      "402",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "500",
+      "501",
+      "400",
+      "401",
+      "00011"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-rar-z7",
+      "--dependency=afterok:495:502",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1912271/tools/g451_rar_epoch.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "502",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-res-z7",
+      "--dependency=afterok:495:502,afterany:503",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1912271/tools/g451_resolution.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "z7",
+      "502",
+      "501",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "503"
+    ]
+  ]
+}

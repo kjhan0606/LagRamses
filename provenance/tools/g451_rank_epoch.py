@@ -27,9 +27,9 @@ RUNTIME = '141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334'
 # Source redshift, target redshift and LCDM checkpoint number. QUMOND
 # can be one checkpoint ahead after the earlier split at z=34.
 FIXED_EPOCHS = {'same29': (29, 24, 6), 'same24': (24, 19, 7),
-                'same19': (19, 14, 8), 'same14': (14, 9, 9)}
+                'same19': (19, 14, 8), 'same14': (14, 9, 9), 'same9': (9, 7, 10)}
 FIXED_PARENTS = {'same29': ('early', 'early64'), 'same24': ('standard', 'follow', 'same29'),
-                 'same19': ('same24',), 'same14': ('same19',)}
+                 'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',)}
 
 
 def digest(path):

@@ -18,7 +18,7 @@ z=$2
 l=$3
 q=$4
 pair=$5
-[[ $# == 5 && $rev =~ ^[0-9a-f]{40}$ && $z =~ ^(29|24|19|14)$ ]]
+[[ $# == 5 && $rev =~ ^[0-9a-f]{40}$ && $z =~ ^(29|24|19|14|9)$ ]]
 for job in "$l" "$q" "$pair";do [[ $job =~ ^[1-9][0-9]*$ ]];done
 [[ $l != "$q" && $l != "$pair" && $q != "$pair" ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }

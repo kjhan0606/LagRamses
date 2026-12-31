@@ -13,7 +13,7 @@ import h5py
 import numpy as np
 
 from g451_birth_conditions import check_binary
-from g451_rank_epoch import edit_hydro_transport, prepare as stage, verify_output
+from g451_rank_epoch import FIXED_EPOCHS, edit_hydro_transport, prepare as stage, verify_output
 from g451_writer import RANK, SOURCE, WriterMismatch
 from g451_population import DM, PENDING
 from g451_same import stage as stage_pair, budget
@@ -305,7 +305,7 @@ def paired_budget(root, parents, z):
         table[jobs[m]+'.0'] = dict(row, NTasks=ranks, MaxRSS='4000000K')
     with chdir(out):
         plan = stage_pair(parents, jobs, z, table, BUILDS, ROOT/'zoom_hydro_runtime.sh')
-    assert plan['fits'] and plan['submitted'] is False and plan['target_z'] == z-5
+    assert plan['fits'] and plan['submitted'] is False and plan['target_z'] == FIXED_EPOCHS[f'same{z}'][1]
     table['502.0']['MaxRSS'] = '6000000K'
     number = json.loads((parents['q']/'policy.json').read_text())['output_number']
     high = budget(parents['q'], 'q', number, table, '502', 1/(z-4))
@@ -332,10 +332,10 @@ def steady():
             parents[model] = p
         intervals = (('early', 5, 1/40, 29), ('same29', 6, 1/30, 24),
                      ('same24', 7, 1/25, 19), ('same19', 8, 1/20, 14),
-                     ('same14', 9, 1/15, 9))
+                     ('same14', 9, 1/15, 9), ('same9', 10, 1/10, 7))
         for route, number, a, z in intervals:
             new = {}
-            plan = paired_budget(name, parents, z+5) if route != 'early' else None
+            plan = paired_budget(name, parents, FIXED_EPOCHS[route][0]) if route != 'early' else None
             for model, high, other in [('l',32,'q'),('q',64,'l')]:
                 run = Path(name)/f'g451_z{z}_{model}_999'
                 run.mkdir()
@@ -425,7 +425,7 @@ def steady():
                                            hydro_transport=policy['hydro_transport']))
                 new[model] = run
             parents = new
-    assert len(rejections) == 6 and len(tested) == 8
+    assert len(rejections) == 6 and len(tested) == 10
     return dict(synthetic_population=True, synthetic_clocks=True, resubmitted=False,
                 paired_decks_verified=True, excess_memory_rejected=True, intervals=tested, rejected=rejections)
 

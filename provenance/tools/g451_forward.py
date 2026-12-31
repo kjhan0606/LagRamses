@@ -23,7 +23,7 @@ RUNS = BASE/'runs'
 ANALYSIS = BASE/'analysis'
 TOOLS = Path(__file__).resolve().parent
 TARGETS = {39: 29, **{source: target for source, target, _ in restart.FIXED_EPOCHS.values()}}
-ROTATION_REVIEW_EPOCHS = (19, 14)
+ROTATION_REVIEW_EPOCHS = (19, 14, 9)
 
 
 def load(path):
