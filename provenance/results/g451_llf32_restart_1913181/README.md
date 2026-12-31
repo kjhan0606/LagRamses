@@ -32,8 +32,10 @@ Grammar job 1913267 uses revision
 scripts and dependencies. Jobs 1913271 and 1913272 measure the
 enclosed mass and gas kinematics after the ΛCDM output passes
 validation. Job 1913273 checks the radial extent of gas rotation.
-Job 1913274 waits for the mass and kinematic measurements before
-planning the next common output. The paired analyses use the
+Controller 1913547 now waits for the mass and kinematic
+measurements before planning the next common output. It replaced
+pending controller 1913274 and incorporates the independently
+verified [QUMOND advance](../g451_q29_advance_1913546/). The paired analyses use the
 verified QUMOND checkpoint from job 1910324.
 
 On 1 January the scheduler estimated 08:02 KST on 2 January for

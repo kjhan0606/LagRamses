@@ -1,0 +1,64 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_q39_preflight.It0o3htl/effective.nml",
+  "model": "q",
+  "start_step": 779,
+  "start_aexp": 0.02500000000000004,
+  "input_number": 5,
+  "output_number": 6,
+  "writer_ranks": 64,
+  "reader_ranks": 64,
+  "read_with": "/gpfs/kjhan/RAR_QUMOND/builds/g451_qdirect_reader_1897171/source/bin/ramses_final3d",
+  "binary_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78",
+  "noutput": 1,
+  "scheduled_aout": 0.03333333333333333,
+  "route": "qfirst39",
+  "source_record": {
+    "model": "q",
+    "writer": 64,
+    "stellar_writer": null,
+    "step": 779,
+    "source_sha256": "b03ebd23180431f29e1e68d8e4a3572f7913b43c03844f8c6abc767bb4e525c4",
+    "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4"
+  },
+  "preserve_hilbert": true,
+  "redshift": 29,
+  "tout": 1e+100,
+  "periodic_steps": 1000000000,
+  "fbackup": 1000000000,
+  "nstepmax": 1291,
+  "expected_new_dumps": 1,
+  "expected_backups": 0,
+  "estimated_dump_bytes": 10883748248,
+  "free_bytes": 27069165600768,
+  "hydro_transport": "llf_sonic_minmod",
+  "population": {
+    "q": {
+      "step": 779,
+      "aexp": 0.02500000000000004,
+      "ranks": 64,
+      "species": {
+        "total": 0,
+        "dm": 0,
+        "stars": 0,
+        "sinks": 0,
+        "clouds": 0
+      },
+      "inventory": {
+        "particles": 0,
+        "active_stars": 0,
+        "cumulative_births": 0,
+        "sinks": 0,
+        "nonzero_particle_epochs": 0,
+        "active_stellar_mass_code": 0.0,
+        "active_initial_stellar_mass_code": 0.0
+      },
+      "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sink_serial": 0,
+      "sink_ids": [],
+      "sink_mass": [],
+      "cloud_count": [],
+      "cloud_mass": [],
+      "pending": {}
+    }
+  }
+}

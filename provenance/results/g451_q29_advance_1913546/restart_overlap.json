@@ -1,0 +1,10 @@
+{
+  "model": "q",
+  "step": 779,
+  "saved_aexp": 0.02500000000000004,
+  "writer_ranks": 64,
+  "reader_ranks": 64,
+  "leaves": 48640530,
+  "rms_force_before": 3.746211194010747e-05,
+  "rms_force_restored": 3.746211194010747e-05
+}
