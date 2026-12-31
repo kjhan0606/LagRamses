@@ -43,17 +43,18 @@ stage g451_l4_32_1897532 summary.json l_baseline.json grammar.sha256
 stage g451_q4_64_1897270 summary.json q_baseline.json grammar.sha256
 for n in 8 32;do stage g451_l4_check_1897595 history$n.json history$n.json grammar.sha256;done
 stage g451_resources_1891397 resources.json old_resources.json artifacts.sha256
-git -C "$repo" show "$rev:tests/check_qumond_cosmo_step.py" >tools/check_qumond_cosmo_step.py
+for f in check_qumond_cosmo_step check_grafic_zoom_reader;do
+    git -C "$repo" show "$rev:tests/$f.py" >"tools/$f.py"
+done
 module purge
 unset PYTHONHOME PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 if [[ $2 == test ]];then
     [[ $# == 2 ]]
     for f in test_g451_forward test_g451_rank_epoch g451_z39_q64 zoom_rank_replay \
-        g451_birth_conditions ramses_snapshot_units;do
+        g451_birth_conditions ramses_snapshot_units zoom_epoch;do
         show "tools/$f.py" >"tools/$f.py"
     done
-    git -C "$repo" show "$rev:tests/check_grafic_zoom_reader.py" >tools/check_grafic_zoom_reader.py
     stage g451_writer_1899194 comparison.json tools/writers.json grammar.sha256
     for m in l q;do
         if [[ $m == l ]];then parent=$base/runs/g451_z39_l_1804895;else parent=$base/runs/g451_z39_q_1907888;fi

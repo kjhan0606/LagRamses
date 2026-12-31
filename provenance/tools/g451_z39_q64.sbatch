@@ -49,7 +49,7 @@ echo '7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78  ramses_f
 for dir in ic{8..12} ssp;do ln -s "$prior/$dir" .;done
 mkdir output_00004
 for f in COMPLETE info_00004.txt data_00004.h5;do ln -s "$prior/output_00004/$f" output_00004/;done
-cp "$prior/check_qumond_cosmo_step.py" .
+cp "$prior"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
 for f in g451_z39_q64.py g451_writer.py zoom_resume.py zoom_epoch.py peak_qpp_p3_epoch.py \
     zoom_rank_replay.py zoom_hydro_runtime.sh;do show "$f" >"$f";done
 cmp zoom_hydro_runtime.sh "$prior/zoom_hydro_runtime.sh"
