@@ -110,13 +110,14 @@ PY
         sha256sum "$first/artifacts.sha256" job.sbatch revision.txt jobs.txt planner.txt >artifacts.sha256
         echo G451_L13_Z71_PLANNER_SUBMITTED >COMPLETE
         ;;
-    plan|plan-z49-tail|plan-z[0-9]*)
+    plan|plan-z[0-9]*)
         [[ ( $# == 5 || $# == 6 ) && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" ]]
         stage=$3 left=$4 right=$5 label=${mode#plan-}
         case $mode in
             plan) label=z71 ;;
-            plan-z49-tail) label=z49 ;;
+            plan-z*-tail) label=${label%-tail} ;;
         esac
+        [[ $label =~ ^z[1-9][0-9]?(-mid)?$ ]]
         staged=$base/initial_conditions/g451_reader_inputs_$stage
         out=$base/analysis/g451_l13_${label}_plan_$SLURM_JOB_ID
         init
@@ -155,12 +156,16 @@ PY
                     previous=z59
                     verify_reference z49
                     ;;
-                plan-z39)
+                plan-z39|plan-z39-mid)
                     previous=z49
+                    ;;
+                plan-z*-tail)
+                    previous=$label-mid
                     ;;
                 *)
                     [[ $# == 6 && $6 =~ ^[1-9][0-9]*$ && $6 != "$4" && $6 != "$5" ]]
-                    previous=$(py -c 'import sys; from g451_l13_history import LATE_PREDECESSORS; print(LATE_PREDECESSORS[sys.argv[1]])' "$label")
+                    target=${label%-mid}
+                    previous=$(py -c 'import sys; from g451_l13_history import LATE_PREDECESSORS; print(LATE_PREDECESSORS[sys.argv[1]])' "$target")
                     review=$base/analysis/g451_l13_${previous}_pair_$6
                     verify "$review" "G451_L13_${previous^^}_PAIR_VERIFIED"
                     grep -Fxq "$rev" "$review/revision.txt"
@@ -234,12 +239,14 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
             marker=G451_L13_${label^^}_RUNS_SUBMITTED
             read -r _ l < <(sed -n '1p' children.txt)
             read -r _ q < <(sed -n '2p' children.txt)
-            if [[ $label == z71 || $label == z59 || $label == z49 ]]; then
-                case $label in
-                    z71) next=z49; plan_mode=plan-z49 ;;
-                    z59) next=z49; plan_mode=plan-z49-tail ;;
-                    z49) next=z39; plan_mode=plan-z39 ;;
-                esac
+            next=
+            case $label in
+                z71) next=z49; plan_mode=plan-z49 ;;
+                z59) next=z49; plan_mode=plan-z49-tail ;;
+                z49) next=z39; plan_mode=plan-z39 ;;
+                *-mid) next=${label%-mid}; plan_mode=plan-$next-tail ;;
+            esac
+            if [[ -n $next ]]; then
                 if submit "rar-g451-l13-$next-plan" "$SLURM_JOB_ID:$l:$q" \
                     "$out/job.sbatch" "$rev" "$plan_mode" "$stage" "$l" "$q" >"$next-planner.txt"; then
                     products+=("$next-planner.txt")
@@ -249,7 +256,7 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
                     products+=("$next-planner.failed")
                 fi
             fi
-            if [[ $label != z71 && $label != z59 ]]; then
+            if [[ $label != z71 && $label != z59 && $label != *-mid ]]; then
                 show g451_l13_pair.sbatch >pair.sbatch
                 products+=(pair.sbatch)
                 if submit "rar-g451-l13-$label-pair" "$SLURM_JOB_ID:$l:$q" \
@@ -275,28 +282,35 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
             fi
         else
             marker=G451_L13_${label^^}_RESOURCE_REVIEW
-            if [[ $mode == plan-z49 ]] && py -c '
+            midpoint=
+            case $mode in
+                plan-z49) midpoint=z59 ;;
+                plan-z[1-9]|plan-z[1-9][0-9])
+                    midpoint=$(py -c 'import sys; from g451_l13_history import MIDPOINTS; print(MIDPOINTS.get(sys.argv[1], ""))' "$label")
+                    ;;
+            esac
+            if [[ -n $midpoint ]] && py -c '
 import json
 p = json.load(open("plan.json"))
 models = p["models"].values()
 raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
                      all(m["passes_memory"] for m in models) and
                      any(not m["passes_time"] for m in models)))'; then
-                verify_reference z59
+                if [[ $midpoint == z59 ]]; then verify_reference z59; fi
                 mkdir intermediate
                 ln -s ../accounting.psv intermediate/accounting.psv
                 (cd intermediate
-                 py "$out/g451_l13_restart.py" plan-z59 "$base" "$stage" "$left" "$right" >plan.json)
+                 py "$out/g451_l13_restart.py" "plan-$midpoint" "$base" "$stage" "$left" "$right" >plan.json)
                 products+=(intermediate/plan.json intermediate/l.nml intermediate/q.nml)
                 if py -c 'import json; raise SystemExit(not json.load(open("intermediate/plan.json"))["ready"])'; then
-                    if submit rar-g451-l13-z59-plan "$SLURM_JOB_ID" \
-                        "$out/job.sbatch" "$rev" plan-z59 "$stage" "$left" "$right" >z59-planner.txt; then
-                        products+=(z59-planner.txt)
-                        marker=G451_L13_Z49_INTERMEDIATE_PLANNER_SUBMITTED
+                    if submit "rar-g451-l13-$midpoint-plan" "$SLURM_JOB_ID" \
+                        "$out/job.sbatch" "$rev" "plan-$midpoint" "$stage" "$left" "$right" "${@:6}" >"$midpoint-planner.txt"; then
+                        products+=("$midpoint-planner.txt")
+                        marker=G451_L13_${label^^}_INTERMEDIATE_PLANNER_SUBMITTED
                     else
-                        echo "Could not register the L13 z59 checkpoint planner" >z59-planner.failed
-                        cat z59-planner.failed >&2
-                        products+=(z59-planner.failed)
+                        printf 'Could not register the L13 %s checkpoint planner\n' "$midpoint" >"$midpoint-planner.failed"
+                        cat "$midpoint-planner.failed" >&2
+                        products+=("$midpoint-planner.failed")
                     fi
                 fi
             fi
@@ -309,7 +323,7 @@ raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && ( $4 == l || $4 == q ) ]]
         label=${mode#run-}
         if [[ $mode == run ]]; then label=z71; fi
-        [[ $label =~ ^z[1-9][0-9]?$ ]]
+        [[ $label =~ ^z[1-9][0-9]?(-mid)?$ ]]
         planner=$base/analysis/g451_l13_${label}_plan_$3 model=$4
         verify "$planner" "G451_L13_${label^^}_RUNS_SUBMITTED"
         grep -Fxq "$model $SLURM_JOB_ID" "$planner/children.txt"

@@ -11,7 +11,9 @@ import h5py
 import numpy as np
 
 import g451_writer
+from g451_budget import interval
 from g451_l13_continue import L13
+from g451_l13_history import EPOCHS
 from g451_l13_restart import L12, L12_NEXT, L12_Z49, cost, fixed_epoch, plan, restart_deck, setting
 
 
@@ -150,6 +152,15 @@ class L13Restart(unittest.TestCase):
 
     def test_z49_restarts_both_z71_writers_on_one_clock(self):
         table = {}
+
+        def read_timing(_path, model, _number, bill, state, _ranks, step, epoch):
+            matter = .315 if model == "l" else .0493017
+            background = dict(omega_m=matter, omega_k=0., omega_l=1.-matter)
+            steps = state["step"] - step
+            seconds = int(bill["ElapsedRaw"])
+            advance = interval(model, epoch, state["aexp"], background) / steps
+            records = dict(a=state["aexp"], first_s=seconds/steps, after_endpoint_s=0.)
+            return records, {n: dict(step_s=seconds/steps, advance=advance) for n in (4, 12)}, background
         with TemporaryDirectory() as folder:
             root = Path(folder)
             inputs = root / "initial_conditions/g451_reader_inputs_2000"
@@ -183,6 +194,7 @@ class L13Restart(unittest.TestCase):
                 table[job + ".0"] = dict(table[job], NTasks=str(ranks), MaxRSS="8000000K")
 
             with (patch("g451_l13_restart.check_snapshot", return_value={"step": 590}),
+                  patch("g451_l13_restart.measured_series", side_effect=read_timing),
                   patch("g451_l13_restart.shutil.disk_usage",
                         return_value=type("Space", (), {"free": 20 * 1024**3})())):
                 result = fixed_epoch(root, "2000", "3001", "3002", table, root)
@@ -254,12 +266,10 @@ class L13Restart(unittest.TestCase):
                 self.assertTrue(all(row["passes_time"]
                                     for row in split["remaining_after_intermediate"]["models"].values()))
                 self.assertGreater(split["required_free_bytes"], direct["required_free_bytes"])
-                for base_job, label, destination, target, count in (
-                        (5000, "z59", "z49-tail", A49, 4), (6000, "z49", "z39", 1 / 40, 5),
-                        (7000, "z39", "z29", 1 / 30, 6)):
+                def save_pair(plan, label, base_job):
                     for i, model in enumerate("lq", start=1):
                         job = str(base_job + i)
-                        arm = split["models"][model]
+                        arm = plan["models"][model]
                         folder = root / "runs" / f"g451_l13_{label}_{model}_{job}"
                         n = arm["output_number"]
                         directory = folder / f"output_{n:05d}"
@@ -275,6 +285,10 @@ class L13Restart(unittest.TestCase):
                         bill = table[str(3000+i)]
                         table[job] = dict(bill, ElapsedRaw="54000")
                         table[job + ".0"] = dict(table[str(3000+i) + ".0"], ElapsedRaw="54000")
+                for base_job, label, destination, target, count in (
+                        (5000, "z59", "z49-tail", A49, 4), (6000, "z49", "z39", 1 / 40, 5),
+                        (7000, "z39", "z29", 1 / 30, 6)):
+                    save_pair(split, label, base_job)
                     split = fixed_epoch(root, "2000", str(base_job+1), str(base_job+2),
                                         table, root, destination=destination)
                     self.assertTrue(split["ready"])
@@ -283,6 +297,29 @@ class L13Restart(unittest.TestCase):
                         self.assertEqual((arm["input_number"], arm["output_number"]), (count-1, count))
                 self.assertEqual(split["parent_hydro_transport"], ["'llf'", "9"])
                 self.assertEqual(split["hydro_transport"], ["'llf'", "9"])
+
+                for job in ("7001", "7002"):
+                    table[job + ".0"]["ElapsedRaw"] = "120000"
+                direct = fixed_epoch(root, "2000", "7001", "7002", table, root, destination="z29")
+                self.assertFalse(direct["ready"])
+                self.assertTrue(all(not row["passes_time"] for row in direct["models"].values()))
+                midpoint = fixed_epoch(root, "2000", "7001", "7002", table, root, destination="z29-mid")
+                self.assertTrue(midpoint["ready"])
+                self.assertEqual(midpoint["remaining_after_intermediate"]["target_a"], 1 / 30)
+                self.assertGreater(midpoint["required_free_bytes"], direct["required_free_bytes"])
+                for model in "lq":
+                    arm = midpoint["models"][model]
+                    self.assertEqual(arm["scheduled_aout"], EPOCHS["z29-mid"])
+                    self.assertLess(arm["estimated_hours"], 120000 / 3600)
+                    self.assertEqual((arm["input_number"], arm["output_number"]), (5, 6))
+                save_pair(midpoint, "z29-mid", 8000)
+                final = fixed_epoch(root, "2000", "8001", "8002", table, root, destination="z29-tail")
+                self.assertTrue(final["ready"])
+                for model in "lq":
+                    arm = final["models"][model]
+                    self.assertEqual(arm["scheduled_aout"], 1 / 30)
+                    self.assertEqual((arm["input_number"], arm["output_number"]), (6, 7))
+                    self.assertEqual(arm["parent_marker"], f"G451_L13_Z29-MID_VERIFIED {model}")
 
                 saved = root / "runs/g451_l13_z49_q_6002/policy.json"
                 policy = json.loads(saved.read_text())

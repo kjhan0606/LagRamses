@@ -8,9 +8,9 @@ import sys
 
 import h5py
 
-from g451_budget import interval
+from g451_budget import interval, measured_series, project
 from g451_l13_continue import GIB, L12, MAX_HOURS, l13_layout, mpi_accounting
-from g451_l13_history import EPOCHS, LATE_PREDECESSORS, history
+from g451_l13_history import EPOCHS, LATE_PREDECESSORS, MIDPOINTS, PARENTS, history
 from g451_population import stellar_budget, transition
 from g451_rank_epoch import edit_hydro_transport, replace
 from g451_resources import read_accounting
@@ -23,7 +23,9 @@ L12_REFERENCES = {
     "z49": ("step621", {"l": ("1804836", 772), "q": ("1804835", 621)}),
 }
 L12_Z49 = {model: job for model, (job, _) in L12_REFERENCES["z49"][1].items()}
-PARENT_EPOCH = {"z59": "z71", "z49": "z71", "z49-tail": "z59", "z39": "z49", **LATE_PREDECESSORS}
+PARENT_EPOCH = {label: parents[0] for label, parents in PARENTS.items() if label != "z71"}
+PARENT_EPOCH["z49-tail"] = "z59"
+PARENT_EPOCH.update({f"{target}-tail": midpoint for target, midpoint in MIDPOINTS.items()})
 
 
 def read(path):
@@ -162,16 +164,26 @@ def plan(base, stage, left, right, table, output):
                 free_bytes=free, required_free_bytes=required)
 
 
-def forecast_restart(model, start, saved, recent, background, target, rank_gib, *, from_a=None):
-    """Scale from the completed L13 interval in the clock used by each solver."""
+def forecast_restart(model, start, saved, recent, background, target, rank_gib, *,
+                     from_a=None, timing=None):
+    """Forecast from the complete interval and the recent coarse updates."""
     steps_done = saved["step"] - start["step"]
     start_a = saved["aexp"] if from_a is None else from_a
     if steps_done <= 0 or not 0 < start["aexp"] < saved["aexp"] <= start_a < target < 1:
         raise ValueError("Invalid completed L13 interval")
     ratio = interval(model, start_a, target, background) / interval(
         model, start["aexp"], saved["aexp"], background)
-    seconds = recent["elapsed_s"] * max(1., ratio)
     steps = math.ceil(steps_done * ratio)
+    seconds = recent["elapsed_s"] * max(1., ratio)
+    if timing is not None:
+        observed, windows, clock = timing
+        continuation = dict(observed, a=start_a)
+        recent_projection = project([(continuation, windows, clock)], model, target)
+        overhead = recent_projection["startup_and_tail_s"]
+        mean_projection = overhead + (recent["elapsed_s"] - overhead) * ratio
+        seconds = max(mean_projection, 3600 * recent_projection["longest_hours"])
+        recent_steps = max(w["steps"] for w in recent_projection["windows"].values())
+        steps = max(steps, recent_steps)
     step_budget = math.ceil(1.5 * steps)
     hours = max(1, math.ceil(1.5 * seconds / 3600))
     size = math.ceil(saved["checkpoint_bytes"] * max(
@@ -204,9 +216,12 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
 
     runs = base / "runs"
     parent_stage = PARENT_EPOCH[destination]
-    label = "z49" if destination == "z49-tail" else destination
+    label = destination.removesuffix("-tail")
+    goal = label.removesuffix("-mid")
     target = reference_a(runs, label) if label in L12_REFERENCES else EPOCHS[label]
-    tail_target = reference_a(runs, "z49") if destination == "z59" else None
+    tail_target = EPOCHS[goal] if goal != label else None
+    if destination == "z59":
+        tail_target = reference_a(runs, "z49")
 
     model_plans, decks, transports, tail = {}, {}, {}, {}
     for model, job in (("l", left), ("q", right)):
@@ -236,20 +251,29 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
         if not matches(float(background["aexp"]), saved["aexp"]):
             raise ValueError("The saved background belongs to a different epoch")
         measured = mpi_accounting(table, job, ranks)
-        budget = forecast_restart(model, start, saved, measured, background, target, rank_gib)
+        timing = None
+        if saved["step"] - start["step"] >= 14:
+            bill = dict(table[job], JobIDRaw=job, ElapsedRaw=measured["elapsed_s"])
+            timing = measured_series(parent, model, number, bill, saved, ranks,
+                                     start["step"], start["aexp"])
+        budget = forecast_restart(model, start, saved, measured, background, target, rank_gib, timing=timing)
         if tail_target is not None:
-            tail[model] = forecast_restart(model, start, saved, measured, background, tail_target,
-                                           rank_gib, from_a=target)
+            remainder = forecast_restart(model, start, saved, measured, background, tail_target, rank_gib,
+                                         from_a=target, timing=timing)
+            # Budget both dumps using the last measured growth per output.
+            first_dump = budget["estimated_dump_bytes"]
+            remainder["estimated_dump_bytes"] = math.ceil(first_dump**2 / saved["checkpoint_bytes"])
+            tail[model] = remainder
         decks[model] = restart_deck(text, model, saved, target, budget["nstepmax"],
                                     number=number, parent_limit=parent_policy["nstepmax"])
         selected_transport = transports[model]
-        if label == "z39":
+        if goal == "z39":
             if selected_transport == ["'hllc'", "1"]:
                 decks[model] = edit_hydro_transport(decks[model], "llf_sonic_minmod")
             elif selected_transport != ["'llf'", "9"]:
                 raise ValueError("Unexpected parent hydro transport for the matched LLF restart")
             selected_transport = ["'llf'", "9"]
-        elif label in LATE_PREDECESSORS and selected_transport != ["'llf'", "9"]:
+        elif goal in LATE_PREDECESSORS and selected_transport != ["'llf'", "9"]:
             raise ValueError("The late L13 restart requires the matched LLF transport")
         cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
         model_plans[model] = dict(**budget, parent_job=job, parent=str(parent), writer=record,

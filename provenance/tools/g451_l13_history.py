@@ -1,6 +1,7 @@
 """Bind G451 L13 restart records to the matched output sequence."""
 
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -24,6 +25,13 @@ LATE_SUCCESSORS = {f"z{source}": f"z{target}" for source, target in zip(LATE_EPO
 LATE_PREDECESSORS = {target: source for source, target in LATE_SUCCESSORS.items()}
 EPOCHS.update({f"z{z}": 1 / (1 + z) for z in LATE_EPOCHS})
 PARENTS.update({target: (source,) for target, source in LATE_PREDECESSORS.items()})
+# The geometric midpoint halves the logarithmic expansion interval.
+MIDPOINTS = {target: f"{target}-mid" for target in ("z39", *LATE_PREDECESSORS)}
+for target, midpoint in MIDPOINTS.items():
+    parent, = PARENTS[target]
+    EPOCHS[midpoint] = math.sqrt(EPOCHS[parent] * EPOCHS[target])
+    PARENTS[midpoint] = (parent,)
+    PARENTS[target] = (parent, midpoint)
 
 
 def history(runs, label, model, job):
