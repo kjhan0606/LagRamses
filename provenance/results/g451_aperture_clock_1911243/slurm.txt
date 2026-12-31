@@ -1,0 +1,14 @@
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+SUBMITTED 1911243
+1911243|rar-g451-comov-z39|PENDING|(None)|afterok:1911057(unfulfilled)
+1911243|PENDING|1|5G|00:25:00|sbatch --parsable --hold --kill-on-invalid-dep=yes --job-name=rar-g451-comov-z39 --dependency=afterok:1911057 provenance/tools/g451_aperture_history.sbatch dd8e1a3986013de4f5950432399da966aa0e5aaf z39 1898905 1911057
+
+2026-12-31T19:58:40+09:00
+1911057|rar-g451-res-z39|PENDING|0:00|(Dependency)|afterok:1910332(unfulfilled)
+1911243|rar-g451-comov-z39|PENDING|0:00|(Dependency)|afterok:1911057(unfulfilled)
+1910332|rar-g451-z39-kin|PENDING|0:00|(Dependency)|afterok:1910324(unfulfilled),afterok:1804895(unfulfilled)
+1804895|rar-g451-z39-l|RUNNING|10:51:33|grammar[025,057-058,077,100]|(null)
+1910324|rar-g451-z39-q|RUNNING|2:05:41|grammar[027,038,078,082,093]|(null)
+801f02836c8ec8264bb838a47b2f94b5ea075c0844d6d9345809cea507e4071d  /gpfs/kjhan/RAR_QUMOND/analysis/g451_aperture_history_1898905/history.json
+3d30d8b2683a0a9ca11229e4a6c68639cfcf3262c2ed0f721e1ba5387336d2e2  /gpfs/kjhan/RAR_QUMOND/analysis/g451_aperture_history_1898905/artifacts.sha256
+scratch         2.0P  2.0P   27T  99% /gpfs

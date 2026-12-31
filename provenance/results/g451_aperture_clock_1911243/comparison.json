@@ -1,0 +1,91 @@
+{
+  "included_apertures": 2009,
+  "candidate_apertures": 2015,
+  "excluded_parent_ids": [
+    "6126858",
+    "11609546",
+    "11609994",
+    "12059434",
+    "12060746",
+    "12062538"
+  ],
+  "complete_cells_at_level_12_per_aperture": 9808,
+  "aperture_radius_comoving_mpc_h": 0.0807545314439309,
+  "time_origin_redshift": 99,
+  "source_job": 1898905,
+  "source_file": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_aperture_history_1898905/history.json",
+  "source_sha256": "801f02836c8ec8264bb838a47b2f94b5ea075c0844d6d9345809cea507e4071d",
+  "initial": {
+    "l": {
+      "aexp": 0.01,
+      "redshift": 99,
+      "proper_myr_since_z99": 0,
+      "mean_density_over_cosmic_mean_baryons": 1.0157311821259973,
+      "snapshot": null,
+      "change_from_initial": 0
+    },
+    "q": {
+      "aexp": 0.01,
+      "redshift": 99,
+      "proper_myr_since_z99": 0,
+      "mean_density_over_cosmic_mean_baryons": 0.9998081789138039,
+      "snapshot": null,
+      "change_from_initial": 0
+    }
+  },
+  "l": {
+    "aexp": 0.020007157295233988,
+    "redshift": 48.982113162983694,
+    "proper_myr_since_z99": 31.552535643035636,
+    "mean_density_over_cosmic_mean_baryons": 1.0368153199045573,
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+    "change_from_initial": 0.021084137778559997
+  },
+  "q_at_same_redshift": {
+    "aexp": 0.020007157295233967,
+    "redshift": 48.98211316298375,
+    "proper_myr_since_z99": 79.75243294203378,
+    "mean_density_over_cosmic_mean_baryons": 0.9955689936266939,
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+    "change_from_initial": -0.004239185287109981
+  },
+  "q_bracketing_same_elapsed_time": [
+    {
+      "aexp": 0.01387312356273937,
+      "redshift": 71.08182032529531,
+      "proper_myr_since_z99": 27.633009999953572,
+      "mean_density_over_cosmic_mean_baryons": 0.9991908266292778,
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_resume_q_1802555/output_00002/data_00002.h5",
+      "change_from_initial": -0.0006173522845260848
+    },
+    {
+      "aexp": 0.016713407728917315,
+      "redshift": 58.83220275717999,
+      "proper_myr_since_z99": 50.58677713943631,
+      "mean_density_over_cosmic_mean_baryons": 0.9979746374092358,
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_q_1804769/output_00003/data_00003.h5",
+      "change_from_initial": -0.0018335415045681591
+    }
+  ],
+  "q_same_elapsed_time_linear_interpolation": {
+    "upper_snapshot_weight": 0.17075740201006462,
+    "change_from_initial": -0.0008250255960931162
+  },
+  "lcdm_minus_qumond_change": {
+    "same_redshift": 0.025323323065669978,
+    "at_each_q_time_bracket": [
+      0.021701490063086082,
+      0.022917679283128156
+    ],
+    "same_elapsed_time_linear_interpolation": 0.021909163374653113
+  },
+  "followup": {
+    "id": 1911243,
+    "replaces": 1898906,
+    "afterok": 1911057,
+    "revision": "dd8e1a3986013de4f5950432399da966aa0e5aaf",
+    "cpus": 1,
+    "memory_gib": 5,
+    "maximum_minutes": 25
+  }
+}
