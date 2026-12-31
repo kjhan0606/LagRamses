@@ -158,6 +158,17 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
             '--dependency=afterok:'+owner+':'+children['pair'],
             str(TOOLS/'g451_forward.sbatch'),revision,str(end),
             children['l'],children['q'],children['pair'],revision])
+    rar = ['--job-name=rar-g451-rar-z'+str(end),
+           '--dependency=afterok:'+owner+':'+children['pair'],
+           str(TOOLS/'g451_rar_epoch.sbatch'),revision,children['pair'],revision]
+    try:
+        add('rar',rar)
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        # Diagnostics must not prevent already-queued hydro from starting.
+        row = dict(role='rar',status='submission_failed',argv=scheduler.OPTS+rar,error=str(error))
+        with (claim/'children.jsonl').open('a') as stream:
+            stream.write(json.dumps(row)+'\n')
+        print(json.dumps(row),flush=True)
     return children
 
 
@@ -193,7 +204,8 @@ def main(revision,z,left,right,pair,pair_revision,*mass):
     claim = ANALYSIS/f'g451_forward_z{z}_{left}_{right}'
     env = {key:value for key,value in os.environ.items()
            if not key.startswith(('SLURM_','SLURMD_','SBATCH_'))}
-    scripts = {name:TOOLS/(f'g451_{name}.sbatch') for name in ('resume','pair_update','forward')}
+    scripts = {name:TOOLS/(f'g451_{name}.sbatch')
+               for name in ('resume','pair_update','forward','rar_epoch')}
     def submit(argv):
         script, = [p for p in scripts.values() if str(p) in argv]
         # The next controller stages new copies in its own directory.

@@ -1,8 +1,10 @@
 """Exercise the recovered G451 restart and its Slurm graph without evolving gas."""
 from contextlib import chdir
+from copy import deepcopy
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
@@ -106,12 +108,16 @@ def test():
             commands.append(args)
             return str(99+len(commands))
         ids = forward.dispatch('a'*40,'95',39,jobs,'98','b'*40,plan,root/'claim',submit)
-        assert ids==dict(l='100',q='101',pair='102',forward='103')
+        assert ids==dict(l='100',q='101',pair='102',forward='103',rar='104')
         assert all('--recovered-z39' in cmd and '--dependency=afterok:95' in cmd for cmd in commands[:2])
         assert '--dependency=afterok:95:100:101' in commands[2]
         assert commands[2][-6:]==['a'*40,'z29','98','b'*40,'100','101']
         assert '--dependency=afterok:95:102' in commands[3]
         assert commands[3][-6:]==['a'*40,'29','100','101','102','a'*40]
+        assert '--job-name=rar-g451-rar-z29' in commands[4]
+        assert '--dependency=afterok:95:102' in commands[4]
+        assert commands[4][-4:]==[str(forward.TOOLS/'g451_rar_epoch.sbatch'),
+                                  'a'*40,'102','a'*40]
         assert not any(v.startswith(('--nodes','--exclusive','--nodelist')) for cmd in commands for v in cmd)
         # Exercise the existing fixed-rank continuation on the direct output
         # format, with example outputs from the two newly staged decks.
@@ -126,10 +132,32 @@ def test():
                  |dict(step=policy['start_step'],saved_aexp=1/40))
             assert restart.verify_output(child,m)==child/'output_00006/data_00006.h5'
             assert restart.interval(m,6,'same29')==(29,24,policy['reader_ranks'])
-        print('PASS real output-4 deck, 64-rank writer check, next decks and four Slurm commands')
+        # Exercise the final branch and confirm an analysis submission failure leaves
+        # the simulation graph usable. All submissions here are in-memory fixtures.
+        later_commands = []
+        def reject_rar(args):
+            later_commands.append(args)
+            if str(forward.TOOLS/'g451_rar_epoch.sbatch') in args:
+                raise subprocess.CalledProcessError(1,args)
+            return str(199+len(later_commands))
+        target = deepcopy(plan)
+        target['mode'] = '--same-z24'
+        for row in target['models'].values():
+            row['policy']['input_number'] = 7
+        later = forward.dispatch('a'*40,'195',24,dict(l='180',q='181'),'182','a'*40,
+                                 target,root/'last',reject_rar)
+        assert later==dict(l='200',q='201',pair='202')
+        failure = json.loads((root/'last'/'children.jsonl').read_text().splitlines()[-1])
+        assert (failure['role'],failure['status'])==('rar','submission_failed')
+        assert later_commands[2][-3:]==['180','181','00007']
+        assert '--job-name=rar-g451-rar-z19' in later_commands[-1]
+        assert '--dependency=afterok:195:202' in later_commands[-1]
+        assert all('--dependency=afterok:195' in cmd for cmd in later_commands[:2])
+        print('PASS real output-4 deck, 64-rank writer check, RAR binding and independent hydro')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,
-                                  example_commands=commands, hydro_launched=False))
+                                  example_commands=commands,analysis_failure_logged=True,
+                                  later_commands=later_commands,hydro_launched=False))
 
 
 if __name__=='__main__':
