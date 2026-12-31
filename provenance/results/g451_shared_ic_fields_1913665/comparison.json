@@ -1,0 +1,76 @@
+{
+  "model": "q",
+  "reference": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_seed_pair_1801685",
+  "candidate": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083",
+  "redshift": 99.0,
+  "compared_level": 12,
+  "native_finest_levels": [
+    12,
+    13
+  ],
+  "reference_shape_xyz": [
+    528,
+    366,
+    438
+  ],
+  "candidate_shape_xyz": [
+    534,
+    372,
+    442
+  ],
+  "translated_parent_cells": 2015,
+  "cells_per_parent": 4096,
+  "total_common_cells": 8253440,
+  "fields": {
+    "ic_deltab": {
+      "cells": 8253440,
+      "float32_bits_changed": 8231072,
+      "rms_change": 2.6400237242369748e-09,
+      "relative_l2": 1.369795287049492e-05,
+      "max_abs_change": 1.0695657692849636e-08,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0,
+      "reference_mean": -0.00019191749445979665,
+      "candidate_mean": -0.00019191597368640643,
+      "reference_rms_about_mean": 1.7692205317574746e-05,
+      "candidate_rms_about_mean": 1.7691281131677637e-05,
+      "pearson": 0.9999999939250925
+    },
+    "ic_velbx": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253440,
+      "rms_change": 3.4466412028399428e-06,
+      "relative_l2": 3.702962125535867e-05,
+      "max_abs_change": 5.327165126800537e-06,
+      "reference_mean": 0.09307212670660542,
+      "candidate_mean": 0.0930755364888389,
+      "reference_rms_about_mean": 0.0010410769379549968,
+      "candidate_rms_about_mean": 0.0010412756797123798,
+      "pearson": 0.9999999016530164
+    },
+    "ic_velby": {
+      "cells": 8253440,
+      "float32_bits_changed": 8248951,
+      "rms_change": 1.8989429843528466e-06,
+      "relative_l2": 3.723210876705553e-05,
+      "max_abs_change": 4.567205905914307e-06,
+      "reference_mean": 0.05050539953540454,
+      "candidate_mean": 0.05050692065831474,
+      "reference_rms_about_mean": 0.00710587633998946,
+      "candidate_rms_about_mean": 0.007106996371376261,
+      "pearson": 0.999999999626755
+    },
+    "ic_velbz": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253440,
+      "rms_change": 4.554311503502134e-06,
+      "relative_l2": 4.045808555670698e-05,
+      "max_abs_change": 7.033348083496094e-06,
+      "reference_mean": -0.11223879822593548,
+      "candidate_mean": -0.11224322046017424,
+      "reference_rms_about_mean": 0.008611037578925763,
+      "candidate_rms_about_mean": 0.008612104041815193,
+      "pearson": 0.9999999996746302
+    }
+  }
+}
