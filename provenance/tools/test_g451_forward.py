@@ -177,7 +177,7 @@ def test():
             commands.append(args)
             return str(99+len(commands))
         ids = forward.dispatch('a'*40,'95',39,jobs,'98','b'*40,plan,root/'claim',submit)
-        assert ids==dict(l='100',q='101',pair='102',forward='103',rar='104')
+        assert ids==dict(l='100',q='101',pair='102',forward='103',rar='104',resolution='105')
         assert all('--recovered-z39' in cmd and '--dependency=afterok:95' in cmd for cmd in commands[:2])
         assert '--dependency=afterok:95:100:101' in commands[2]
         assert commands[2][-6:]==['a'*40,'z29','98','b'*40,'100','101']
@@ -187,6 +187,10 @@ def test():
         assert '--dependency=afterok:95:102' in commands[4]
         assert commands[4][-4:]==[str(forward.TOOLS/'g451_rar_epoch.sbatch'),
                                   'a'*40,'102','a'*40]
+        assert '--job-name=rar-g451-res-z29' in commands[5]
+        assert '--dependency=afterok:95:102' in commands[5]
+        assert commands[5][-6:]==[str(forward.TOOLS/'g451_resolution.sbatch'),
+                                  'a'*40,'z29','102','101','a'*40]
         assert not any(v.startswith(('--nodes','--exclusive','--nodelist')) for cmd in commands for v in cmd)
         # Exercise the existing fixed-rank continuation on the direct output
         # format, with example outputs from the two newly staged decks.
@@ -217,12 +221,14 @@ def test():
             row['policy']['input_number'] = 7
         later = forward.dispatch('a'*40,'195',24,dict(l='180',q='181'),'182','a'*40,
                                  target,root/'last',reject_rar)
-        assert later==dict(l='200',q='201',pair='202')
-        failure = json.loads((root/'last'/'children.jsonl').read_text().splitlines()[-1])
+        assert later==dict(l='200',q='201',pair='202',resolution='204')
+        failure = json.loads((root/'last'/'children.jsonl').read_text().splitlines()[-2])
         assert (failure['role'],failure['status'])==('rar','submission_failed')
         assert later_commands[2][-3:]==['180','181','00007']
-        assert '--job-name=rar-g451-rar-z19' in later_commands[-1]
-        assert '--dependency=afterok:195:202' in later_commands[-1]
+        assert '--job-name=rar-g451-rar-z19' in later_commands[3]
+        assert '--dependency=afterok:195:202' in later_commands[3]
+        assert '--job-name=rar-g451-res-z19' in later_commands[4]
+        assert later_commands[4][-4:]==['z19','202','201','a'*40]
         assert all('--dependency=afterok:195' in cmd for cmd in later_commands[:2])
         print('PASS recovery decks, writer checks, first-birth ledger and independent RAR submission')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,

@@ -5,7 +5,7 @@ import h5py
 import numpy as np
 
 from g451_resolution import (Apertures, all_centres, catalogue, coarsen,
-                             density_factor, neighbors, TARGET)
+                             density_factor, neighbors, overdensity_bracket, TARGET)
 
 
 class Resolution(unittest.TestCase):
@@ -73,6 +73,35 @@ class Resolution(unittest.TestCase):
         self.assertAlmostEqual(large['coarse_cdm_fraction'], 8/9)
         self.assertEqual(small['coarse_cdm_fraction'], 0)
 
+    def test_direct_overdensity_at_a_periodic_centre(self):
+        density = 200.
+        mass = 4*np.pi/3*density*.12**3
+        ap = Apertures([0., .5, .5], 1., [.025, .05, .1, .14, .2, .35])
+        ap.add('gas', np.array([[.2, .5, .5]]), np.zeros(1), .01)
+        ap.add('fine_cdm', np.array([[.99, .5, .5]]), np.array([.7*mass]))
+        ap.add('coarse_cdm', np.array([[.053, .5, .5]]), np.array([.3*mass]))
+        result = overdensity_bracket(ap, ap.rows(1.), density, mass, 1.)
+        self.assertEqual(result['status'], 'radius_bracketed')
+        lower, upper = result['radius_kpc_bounds']
+        self.assertEqual(lower, .1)
+        self.assertTrue(.12 <= upper < .120001)
+        self.assertEqual(result['fine_cdm_count_bounds'], [1, 1])
+        self.assertEqual(result['coarse_cdm_count_bounds'], [1, 1])
+        np.testing.assert_allclose(result['coarse_cdm_mass_fraction_bounds'], [.3, .3])
+        self.assertEqual(result['finest_cdm_status'], 'below_target')
+
+    def test_overdensity_between_samples_is_not_excluded(self):
+        density = 200.
+        mass = 4*np.pi/3*density*.07**3
+        ap = Apertures([.5, .5, .5], 1., [.05, .09, .3])
+        ap.add('gas', np.array([[.6, .5, .5]]), np.zeros(1), .01)
+        ap.add('fine_cdm', np.array([[.558, .5, .5]]), np.array([mass]))
+        result = overdensity_bracket(ap, ap.rows(1.), density, mass, 1.)
+        self.assertEqual(result['status'], 'no_confirmed_sample')
+        self.assertIsNone(result['radius_kpc_bounds'][0])
+        self.assertTrue(.07 <= result['radius_kpc_bounds'][1] < .070001)
+        self.assertEqual(result['fine_cdm_count_bounds'], [0, 1])
+
     def test_sink_and_stars(self):
         with h5py.File('fixture.h5', 'w', driver='core', backing_store=False) as f:
             p, s = f.create_group('particles'), f.create_group('sinks')
@@ -81,7 +110,7 @@ class Resolution(unittest.TestCase):
             p['mass'] = [4., 1., 1.]
             p['ptypep'] = [1, 2, 2]
             s.attrs['nsink'] = 1
-            s['idsink'], s['msink'] = [1], [2.]
+            s['idsink'], s['msink'] = [5], [2.]
             for k in (1, 2, 3):
                 p[f'x_{k}'] = [.4, .45, .55]
                 s[f'xsink_{k}'] = [.5]

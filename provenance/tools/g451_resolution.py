@@ -1,7 +1,7 @@
 """Bound the finest CDM count for every possible R200c sphere in G451.
 
 Also measure both baryonic distributions at the two previously selected gas
-peaks. Those fixed apertures do not identify galaxies or bound mass.
+peaks, and bracket the outermost 200-critical sphere at each peak in LCDM.
 """
 import hashlib
 import json
@@ -18,6 +18,7 @@ TARGET = 1_000_000
 LBASE = 8
 N = 2**LBASE
 BLOCK = 2**18
+PROFILE_RADII = 512
 # Inflate positive mass sums before excluding a radius. Even adding 10^9
 # nonnegative doubles to one bin has a worst-case relative error < 1.2e-7.
 MARGIN = 1.e-6
@@ -133,6 +134,51 @@ class Apertures:
         return result
 
 
+def overdensity_bracket(apertures, rows, density, total, mass_unit):
+    """Bound the outermost above-threshold sphere at a specified centre."""
+    def mass(row, gas_bound):
+        return row['gas_'+gas_bound+'_msun'] + sum(
+            row[k+'_msun'] for k in ('fine_cdm', 'coarse_cdm', 'star', 'sink'))
+    r = apertures.r
+    coefficient = 4*np.pi/3*density*mass_unit
+    required = coefficient*r**3
+    assert len(rows) == len(r) and total*mass_unit*(1+MARGIN) < required[-1]
+    lower = np.array([mass(row, 'lower') for row in rows])/(1+MARGIN)
+    upper = np.array([mass(row, 'upper') for row in rows])*(1+MARGIN)
+    inside = np.flatnonzero(lower >= required)
+    lo = int(inside[-1]) if inside.size else None
+
+    # For an interval r_i <= r <= r_{i+1}, use the upper mass at r_{i+1}.
+    # This includes crossings between samples, even if neither sample passes.
+    possible = np.minimum(r, np.cbrt(upper/coefficient))
+    right = float(possible[possible >= np.r_[0., r[:-1]]].max())
+    hi = int(np.searchsorted(r, right))
+    assert lo is None or (lo <= hi and r[lo] <= right)
+    inner, outer = (rows[lo] if lo is not None else {}), rows[hi]
+
+    def count_bound(name):
+        return [inner.get(name+'_count', 0), outer[name+'_count']]
+
+    fine = count_bound('fine_cdm')
+    coarse_low, coarse_high = inner.get('coarse_cdm_msun', 0.), outer['coarse_cdm_msun']
+    fine_low, fine_high = inner.get('fine_cdm_msun', 0.), outer['fine_cdm_msun']
+    contamination = [coarse_low/(coarse_low+fine_high) if coarse_low+fine_high else 0.,
+                     coarse_high/(coarse_high+fine_low) if coarse_high+fine_low else 0.]
+    if coarse_high + fine_high == 0:
+        contamination = None
+    return dict(
+        centre_box=apertures.centre.tolist(),
+        status='radius_bracketed' if lo is not None else 'no_confirmed_sample',
+        radius_kpc_bounds=[inner.get('radius_kpc'), float(right*(apertures.radii[-1]/r[-1]))],
+        upper_count_aperture_kpc=outer['radius_kpc'],
+        enclosed_mass_msun_bounds=[mass(inner, 'lower') if inner else 0., mass(outer, 'upper')],
+        fine_cdm_count_bounds=fine, coarse_cdm_count_bounds=count_bound('coarse_cdm'),
+        coarse_cdm_mass_fraction_bounds=contamination,
+        finest_cdm_target=TARGET,
+        finest_cdm_status=('meets_target' if fine[0] >= TARGET else
+                           'below_target' if fine[1] < TARGET else 'unresolved'))
+
+
 def gas_cells(f, apertures, total):
     leaves, volume = 0, np.zeros((N, N, N))
     for level in range(8, 21):
@@ -227,7 +273,7 @@ def catalogue(f, apertures, total, fine, ledger):
         result.update(fine_cdm=int(fine.sum()), dark_mass_code=float(by_id.sum()))
     if nsink:
         idx = sinks['idsink'][:]
-        np.testing.assert_array_equal(idx, np.arange(1, nsink+1))
+        assert idx.shape == (nsink,) and (idx > 0).all() and len(np.unique(idx)) == nsink
         mass = sinks['msink'][:]
         assert mass.shape == (nsink,) and mass.min() > 0
         np.testing.assert_allclose(clouds, mass, rtol=1.e-10, atol=0)
@@ -262,7 +308,14 @@ def measure(path, model, pair, ledger):
             [.315 if model == 'l' else .0493017, .0493017, 1.-om, 0., 25., 67.36], rtol=1.e-6, atol=2.e-8)
         units = physical_units(path, a, width, h0, om)
         np.testing.assert_allclose(units.box_kpc, ref['box_kpc'], rtol=1.e-12, atol=0)
-        aps = {key: Apertures(info['peaks']['full']['xyz_box'], units.box_kpc)
+        radii = RADII
+        if model == 'l':
+            density = density_factor(a, om, ol, ok)
+            # The outer sample would need two box masses to reach 200c.
+            limit = units.box_kpc*np.cbrt(2/(4*np.pi/3*density))
+            finest_width = units.box_kpc/2**h['nlevelmax'].item()
+            radii = np.unique(np.r_[RADII, np.geomspace(finest_width/2, limit, PROFILE_RADII)])
+        aps = {key: Apertures(info['peaks']['full']['xyz_box'], units.box_kpc, radii)
                for key, info in pair['models'].items()}
         total = np.zeros((N, N, N))
         leaves, gas = gas_cells(f, aps, total)
@@ -275,12 +328,19 @@ def measure(path, model, pair, ledger):
     np.testing.assert_allclose(inventory['stellar_mass_code'], s['active_stellar_mass_code'], rtol=1.e-10, atol=0)
     expected = gas + inventory['stellar_mass_code'] + inventory['sink_mass_code'] + inventory.get('dark_mass_code', 0.)
     np.testing.assert_allclose(total.sum(), expected, rtol=1.e-10, atol=0)
+    profiles = {key:ap.rows(units.mass_msun) for key,ap in aps.items()}
     result = dict(model=model, step=s['step'], aexp=a, box_kpc=units.box_kpc, unit_msun=units.mass_msun,
                   inventory=dict(**inventory, gas_cells=leaves, gas_mass_code=gas),
-                  peak_apertures={key: ap.rows(units.mass_msun) for key, ap in aps.items()})
+                  peak_apertures={key:[row for row in profile if row['radius_kpc'] in RADII]
+                                  for key,profile in profiles.items()})
     if fine is not None:
         result['fine_mass_msun'] = ledger['lightest_mass']*units.mass_msun
-        result['r200c'] = all_centres(total, fine, density_factor(a, om, ol, ok), units.box_kpc)
+        result['r200c'] = all_centres(total, fine, density, units.box_kpc)
+        result['overdensity_at_gas_peaks'] = {
+            key:overdensity_bracket(ap, profiles[key], density, expected, units.mass_msun)
+            for key,ap in aps.items()}
+        assert all(row['fine_cdm_count_bounds'][0] <= result['r200c']['upper_bound']
+                   for row in result['overdensity_at_gas_peaks'].values())
     return result
 
 
@@ -295,8 +355,9 @@ def main():
         print(key, measurements[key]['inventory'], flush=True)
     a, b = [measurements[m]['aexp'] for m in ('l', 'q')]
     np.testing.assert_allclose([a, 1./b-1], [b, pair['z']], rtol=1.e-11, atol=0)
-    np.testing.assert_allclose(b, {'extend': .016713407728917315, 'step621': .020007157295233967,
-                                   'z39': 1./40}[stage], rtol=1.e-11, atol=0)
+    epochs = {'extend': .016713407728917315, 'step621': .020007157295233967,
+              **{f'z{z}':1/(1+z) for z in (39, 29, 24, 19)}}
+    np.testing.assert_allclose(b, epochs[stage], rtol=1.e-11, atol=0)
     peaks = {m: pair['models'][m]['peaks']['full']['xyz_box'] for m in measurements}
     output = dict(stage=stage, z=pair['z'], peak_centres_box=peaks, models=measurements,
                   apertures='Proper spheres at each gas density peak in the traced volume. No galaxy selection.',

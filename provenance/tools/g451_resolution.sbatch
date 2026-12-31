@@ -19,17 +19,21 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 stage=$2
-[[ $rev =~ ^[0-9a-f]{40}$ && ( $# == 2 || ( $stage == z39 && ( $# == 3 || $# == 4 ) ) ) ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && $# -ge 2 && $# -le 5 ]]
 show(){ git -C "$repo" show "$rev:$1"; }
 cmp "$0" <(show provenance/tools/g451_resolution.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 pin=fde0fee293469be4982a24d99b1214a50b88779d
 case $stage in
-    extend) id=1885390; l=1804770; q=1804769; num=00003; marker=EXTENDED ;;
-    step621) id=1890162; l=1804836; q=1804835; num=00004; marker=STEP621 ;;
-    z39) [[ ( $# == 3 || ( $# == 4 && $4 =~ ^[1-9][0-9]*$ ) ) && $3 =~ ^[1-9][0-9]*$ ]]
-         id=$3; l=1804895; q=${4:-1907888}; num=00005; marker=Z39
-         pin=$rev ;;
+    extend) [[ $# == 2 ]]; id=1885390; l=1804770; q=1804769; marker=EXTENDED ;;
+    step621) [[ $# == 2 ]]; id=1890162; l=1804836; q=1804835; marker=STEP621 ;;
+    z39|z29|z24|z19)
+         [[ $# -ge 3 && $3 =~ ^[1-9][0-9]*$ ]]
+         [[ $# == 3 || $4 =~ ^[1-9][0-9]*$ ]]
+         id=$3; marker=${stage^^}; pin=${5:-$rev}
+         [[ $pin =~ ^[0-9a-f]{40}$ ]]
+         l=; q=${4:-}
+         if [[ $stage == z39 ]];then l=1804895; q=${q:-1907888};fi ;;
     *) exit 2 ;;
 esac
 pair=$base/analysis/g451_pair_update_$id
@@ -46,9 +50,19 @@ if [[ $stage == extend ]]; then
 fi
 (cd "$pair"; sha256sum --strict --status -c artifacts.sha256 sources.sha256)
 sha256sum "$pair"/{COMPLETE,artifacts.sha256,sources.sha256,snapshots.txt,report.json} >parents.sha256
+read -r sample file_l file_q extra <"$pair/snapshots.txt"
+[[ $sample == "$stage" && -z $extra ]]
 snapshots=()
 for m in l q; do
-    run=$base/runs/g451_${stage}_${m}_${!m}
+    key=file_$m
+    file=${!key}
+    prefix=$base/runs/g451_${stage}_${m}_
+    [[ $file == "$prefix"* ]]
+    suffix=${file#"$prefix"}
+    [[ $suffix =~ ^([1-9][0-9]*)/output_([0-9]{5})/data_([0-9]{5})[.]h5$ ]]
+    job=${BASH_REMATCH[1]}; num=${BASH_REMATCH[2]}
+    [[ $num == "${BASH_REMATCH[3]}" && ( -z ${!m} || $job == "${!m}" ) ]]
+    run=$prefix$job
     grep -Fxq "G451_${marker}_VERIFIED $m" "$run/COMPLETE"
     data=output_$num/data_$num.h5
     test -f "$run/$data" && test ! -L "$run/$data" || exit 1
