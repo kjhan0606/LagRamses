@@ -1,0 +1,5 @@
+candidate/wnoise_0008.bin
+candidate/wnoise_0009.bin
+candidate/wnoise_0010.bin
+candidate/wnoise_0011.bin
+candidate/wnoise_0012.bin

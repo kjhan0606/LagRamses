@@ -1,0 +1,19 @@
+2026-12-31T20:34:53+09:00
+1911377|rar-g451-forward-z39|PENDING|0:00|afterok:1910331(unfulfilled),afterok:1910332(unfulfilled)
+1910386|rar-g451-z39-l-llf|PENDING|0:00|afterok:1910324(unfulfilled),afterok:1804895(unfulfilled)
+1911243|rar-g451-comov-z39|PENDING|0:00|afterok:1911057(unfulfilled)
+1910387|rar-g451-z39-llf-kin|PENDING|0:00|afterok:1910386(unfulfilled),afterok:1910324(unfulfilled)
+1910332|rar-g451-z39-kin|PENDING|0:00|afterok:1910324(unfulfilled),afterok:1804895(unfulfilled)
+1910331|rar-g451-z39-mass|PENDING|0:00|afterok:1910324(unfulfilled),afterok:1804895(unfulfilled)
+1804895|rar-g451-z39-l|RUNNING|11:27:46|(null)
+1910324|rar-g451-z39-q|RUNNING|2:41:54|(null)
+1911142|rar-g451-forward-z39|CANCELLED by 10396|0:0|2026-12-31T20:23:33
+1911390|rar-g451-l13-phase-prefix|COMPLETED|0:0|2026-12-31T20:33:52
+0008 exact SHA256 924b46675160ad9edc220d50ce6873628c157d25b8f6f9a99ed0d7679cd09725
+0009 exact SHA256 a0d0bff10a1443e54cf2d73c8e995134a6e93a3c819d35adcfe9e093655a0b3c
+0010 exact SHA256 9816b04be4fe3fcdb5cb9b292271dd765221f67329425ecbab85393f92bd2fea
+candidate/wnoise_0008.bin
+candidate/wnoise_0009.bin
+candidate/wnoise_0010.bin
+candidate/wnoise_0011.bin
+candidate/wnoise_0012.bin

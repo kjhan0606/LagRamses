@@ -1,0 +1,1 @@
+Phase comparison through L12 on the candidate L13 geometry. 16 GiB buffer for temporary noise files. Free bytes 29328284844032. Zero GRAFIC fields, RAMSES dumps or backups.
