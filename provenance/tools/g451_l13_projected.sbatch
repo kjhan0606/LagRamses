@@ -37,7 +37,7 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 cp "$src"/{snapshots.txt,stellar_rar.json,rotation_review.json} .
 export MPLCONFIGDIR=$out/mpl
-echo 'Read two verified checkpoints and write galaxy mass maps, projected kinematics and matched-acceleration comparisons. Zero new snapshots and backups.' >output_policy.txt
+echo 'Read two verified checkpoints and write galaxy maps, projected kinematics and matched-acceleration comparisons at specified beam widths. Zero new snapshots and backups.' >output_policy.txt
 "$py" -sB -c 'import json,sys; report=json.load(open("rotation_review.json")); assert report["stage"]==sys.argv[1] and report["decision"]=="compare_stellar_frame_curves"' "l13-$label"
 read -r phase l q extra <snapshots.txt
 [[ $phase == "l13-$label" && -z $extra ]]
@@ -62,10 +62,12 @@ for name in g451_sky_rotation test_g451_sky_rotation g451_galaxy_figure lcdm_g20
 sha256sum job.sbatch revision.txt output_policy.txt *.py snapshots.txt stellar_rar.json \
     rotation_review.json parents.sha256 >inputs.sha256
 "$py" -sB -m unittest -v test_g451_sky_rotation test_g451_equal_acceleration >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
-"$py" -sB g451_sky_rotation.py snapshots.txt stellar_rar.json surface_mass.npz >projected_rotation.json
+"$py" -sB g451_sky_rotation.py snapshots.txt stellar_rar.json surface_mass.npz beam_rotation.json >projected_rotation.json
 "$py" -sB g451_equal_acceleration.py stellar_rar.json projected_rotation.json >equal_acceleration.json
+"$py" -sB g451_equal_acceleration.py stellar_rar.json beam_rotation.json --beam-series >beam_equal_acceleration.json
 "$py" -sB g451_galaxy_figure.py stellar_rar.json projected_rotation.json surface_mass.npz galaxy_pair.pdf
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 output_policy.txt tests.log \
-    projected_rotation.json equal_acceleration.json surface_mass.npz galaxy_pair.pdf >artifacts.sha256
+    projected_rotation.json equal_acceleration.json surface_mass.npz galaxy_pair.pdf \
+    beam_rotation.json beam_equal_acceleration.json >artifacts.sha256
 echo "G451_L13_${label^^}_PROJECTED_VERIFIED" >COMPLETE

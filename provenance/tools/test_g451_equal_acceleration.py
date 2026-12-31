@@ -1,9 +1,10 @@
 """Tests for comparing RAR curves with different baryonic profiles."""
+from copy import deepcopy
 import unittest
 
 import numpy as np
 
-from g451_equal_acceleration import compare
+from g451_equal_acceleration import compare, compare_beams
 from ramses_snapshot_units import M_PER_KPC
 
 
@@ -48,6 +49,26 @@ class SameAcceleration(unittest.TestCase):
                 view, = row["q_minus_l_projected_dex"]
                 self.assertEqual(view["usable_sightlines"], dict(l=1, q=1))
                 self.assertAlmostEqual(view["fine_median"], .2)
+
+    def test_finite_beam_uses_the_same_baryonic_ranges(self):
+        native, reference = reports()
+        blurred = deepcopy(reference)
+        for view in blurred["models"]["q"]["views"]:
+            for ring in view["rings"]:
+                ring["projected_kms"] *= .75
+        comparison = compare_beams(native, dict(
+            stage=reference["stage"], sky_pixel_proper_kpc=.0625,
+            series=[dict(reference, beam_fwhm_proper_kpc=0.), dict(blurred, beam_fwhm_proper_kpc=1.)],
+        ))
+        zero, beam = comparison["beams"]
+        self.assertEqual(zero["eligible_segments"], beam["eligible_segments"])
+        for a, b in zip(zero["comparisons"], beam["comparisons"], strict=True):
+            self.assertEqual(a["gbar_bounds_m_s2"], b["gbar_bounds_m_s2"])
+            for before, after in zip(a["samples"], b["samples"], strict=True):
+                self.assertEqual(before["q_minus_l_intrinsic_dex"], after["q_minus_l_intrinsic_dex"])
+                p0, = before["q_minus_l_projected_dex"]
+                p1, = after["q_minus_l_projected_dex"]
+                self.assertAlmostEqual(p1["fine_median"] - p0["fine_median"], 2*np.log10(.75))
 
     def test_a_turning_profile_keeps_both_radial_segments(self):
         result = compare(*reports(q_gbar=(-10.6, -9.1, -10.6)))

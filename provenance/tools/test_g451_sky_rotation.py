@@ -7,7 +7,10 @@ import h5py
 import numpy as np
 
 from g451_galaxy_figure import render, rotation_curves, stellar_mass, surface_archive
-from g451_sky_rotation import add_projected, paired_views, projection, summarize_ring
+from g451_sky_rotation import (
+    BEAM_FWHM_KPC, FWHM_TO_SIGMA, add_projected, beam_rings, convolve_moments, paired_views, projection, sky_grid,
+    summarize_ring,
+)
 
 
 class SkyRotationTest(unittest.TestCase):
@@ -72,6 +75,59 @@ class SkyRotationTest(unittest.TestCase):
             self.assertAlmostEqual(limits["min"], 2*np.log10(75/75))
             self.assertAlmostEqual(limits["max"], 2*np.log10(85/65))
 
+
+    def test_sky_moments_use_plane_of_sky_coordinates_and_add_repeated_pixels(self):
+        frame = projection(np.array([0., 0., 1.]), 0., np.deg2rad(60))
+        major, minor, normal, c, s = frame
+        pos = 2 * major + minor + normal
+        vel = 10 * minor + 3 * normal
+        edges = sky_grid(4., BEAM_FWHM_KPC)
+        cube = np.zeros((4, len(edges)-1, len(edges)-1))
+        gram, rhs = np.zeros((1, 3, 3)), np.zeros((1, 3, 3))
+        quality = np.zeros((1, 3))
+        add_projected(gram, rhs, quality, frame, [1., 4.], np.array([pos, pos]),
+                      np.array([vel, vel]), np.array([2., 3.]), .05, .5, sky=(edges, cube))
+        j, i = np.argwhere(cube[0] > 0)[0]
+        self.assertEqual(np.searchsorted(edges, pos @ major, side="right")-1, i)
+        self.assertEqual(np.searchsorted(edges, c-s, side="right")-1, j)
+        np.testing.assert_allclose(cube[:, j, i], [5., 40., 5*(10+3*c/s), 2.5*(1+c/s)])
+        np.testing.assert_allclose(cube.sum(axis=(1, 2)), cube[:, j, i])
+
+    def test_gaussian_blurs_flux_weighted_velocity_and_preserves_mass(self):
+        widths = BEAM_FWHM_KPC
+        pixels = sky_grid(8., widths)
+        step = pixels[1] - pixels[0]
+        centres = (pixels[1:] + pixels[:-1]) / 2
+        x, y = np.meshgrid(centres, centres)
+        sx, sy = .75, .95
+        flux = np.exp(-.5*((x/sx)**2 + (y/sy)**2))
+        velocity = 24 * x + 1.5
+        moments = np.stack((flux, flux*velocity, flux*velocity, flux*.4*y))
+        use = (abs(x) < 2.5) & (abs(y) < 1.5)
+        old = [dict(status="underresolved"), dict(status="ok")]
+        edges = [.3, .6, 2.]
+        reference = beam_rings(moments, pixels, edges, .5, 0., old)
+        self.assertEqual(reference[0]["status"], "unresolved_native_projection")
+        self.assertEqual(reference[1]["status"], "ok")
+        for fwhm in widths[1:]:
+            blurred = convolve_moments(moments, step, fwhm)
+            sigma = fwhm * FWHM_TO_SIGMA
+            expected = 24 * x[use] * sx**2 / (sx**2 + sigma**2) + 1.5
+            np.testing.assert_allclose(blurred[2][use] / blurred[0][use], expected, rtol=1e-4, atol=1e-4)
+            np.testing.assert_allclose(blurred[0].sum(), flux.sum(), rtol=1e-12)
+            fit = beam_rings(moments, pixels, edges, .5, fwhm, old)
+            self.assertEqual(fit[0]["status"], "unresolved_native_projection")
+            self.assertEqual(fit[1]["status"], "ok")
+            self.assertLess(fit[1]["projected_kms"], reference[1]["projected_kms"])
+            self.assertGreater(fit[1]["brightness_effective_beam_areas"], 0.)
+
+    def test_raster_contains_a_beam_on_the_aperture_boundary(self):
+        pixels = sky_grid(16., BEAM_FWHM_KPC)
+        cube = np.zeros((4, len(pixels)-1, len(pixels)-1))
+        r = np.searchsorted(pixels, 16., side="right")-1
+        cube[:, r, r] = [1., 5., 5., 2.]
+        blurred = convolve_moments(cube, pixels[1] - pixels[0], 1.)
+        np.testing.assert_allclose(blurred.sum(axis=(1, 2)), [1., 5., 5., 2.], rtol=1e-12)
 
     def test_stellar_map_uses_only_local_live_stars_across_the_periodic_edge(self):
         with TemporaryDirectory() as temp:

@@ -5,6 +5,7 @@ import sys
 
 import h5py
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 from g451_galaxy_figure import stellar_mass, surface_archive, surface_mass
 from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
@@ -15,6 +16,8 @@ from ramses_snapshot_units import M_PER_KPC, physical_units
 INCLINATIONS = (45, 60, 75)
 AZIMUTHS = tuple(range(0, 360, 45))
 TEMPERATURE_MAX_K = 2e4
+BEAM_FWHM_KPC = (0., .5, 1.)
+FWHM_TO_SIGMA = 1. / (2 * np.sqrt(2. * np.log(2.)))
 # RAMSES constants.f90, applied to (P/rho) in (km/s)^2.
 KELVIN_PER_KM2_S2 = 1e10 * 1.6605390e-24 / 1.3806490e-16
 
@@ -79,7 +82,29 @@ def projection(normal, pa, inc):
     return major, minor, normal, np.cos(inc), np.sin(inc)
 
 
-def add_projected(gram, rhs, quality, frame, edges, position, velocity, mass, width, hubble):
+def sky_grid(aperture, fwhm):
+    """Pad the sky raster by the support of the widest Gaussian."""
+    widths = np.asarray(fwhm, dtype=float)
+    if (widths.ndim != 1 or not np.isfinite(widths).all() or (widths < 0).any()
+            or not (widths > 0).any() or not np.all(np.diff(widths) > 0) or aperture <= 0):
+        raise ValueError("Expected increasing beam widths and a positive aperture")
+    step = widths[widths > 0].min() / 8
+    # One further pixel contains the source pixel at the aperture boundary.
+    half = int(np.ceil((aperture + 5 * widths.max() * FWHM_TO_SIGMA) / step)) + 1
+    return np.arange(-half, half+1) * step
+
+
+def add_sky_moments(cube, pixels, x, y, mass, projected):
+    """Bin cool-hydrogen mass and mass times LOS velocity in sky coordinates."""
+    ix = np.searchsorted(pixels, x, side="right") - 1
+    iy = np.searchsorted(pixels, y, side="right") - 1
+    if not np.all((0 <= ix) & (ix < cube.shape[2]) & (0 <= iy) & (iy < cube.shape[1])):
+        raise ValueError("The emitting cells do not fit inside the sky raster")
+    weights = np.column_stack((mass, mass[:, None] * projected))
+    np.add.at(cube, (slice(None), iy, ix), weights.T)
+
+
+def add_projected(gram, rhs, quality, frame, edges, position, velocity, mass, width, hubble, *, sky=None):
     major, minor, normal, c, s = frame
     x, y, z = position @ major, position @ minor, position @ normal
     sky_y = y - z*s/c
@@ -91,6 +116,9 @@ def add_projected(gram, rhs, quality, frame, edges, position, velocity, mass, wi
     # Divide LOS velocities by sin(i) so the first cosine coefficient is a
     # deprojected rotation speed. Keep the Hubble term as a separate column.
     projected = np.column_stack((azimuthal, vy+vz*c/s, hubble*(y+z*c/s)))
+    if sky is not None:
+        pixels, cube = sky
+        add_sky_moments(cube, pixels, x, sky_y*c, mass, projected)
     rings = np.searchsorted(edges, sky_r, side="right")-1
     for i, dr in enumerate(np.diff(edges)):
         pick = rings == i
@@ -106,25 +134,75 @@ def add_projected(gram, rhs, quality, frame, edges, position, velocity, mass, wi
         quality[i] += (w@w, total if np.sqrt(3)*width/c > dr else 0., len(w))
 
 
+def harmonic_fit(gram, rhs):
+    eig = np.linalg.eigvalsh(gram)
+    if eig[0] <= .01*eig[-1]:
+        return None
+    total = gram[0, 0]
+    _, cosine, sine = np.linalg.solve(gram/total, rhs/total)
+    return dict(azimuthal_only_kms=float(cosine[0]), peculiar_kms=float(cosine[1]),
+                hubble_kms=float(cosine[2]), projected_kms=float(cosine[1]+cosine[2]),
+                sine_first_harmonic_kms=float(sine[1]+sine[2]))
+
+
 def summarize_ring(gram, rhs, quality):
     total = gram[0, 0]
     if total == 0:
         return dict(status="no_cool_hydrogen")
     neff = total**2 / quality[0]
     coarse = quality[1] / total
-    eig = np.linalg.eigvalsh(gram)
     entry = dict(cool_hydrogen_msun=float(total), effective_leaves=float(neff),
                  leaves=int(quality[2]), coarse_mass_fraction=float(coarse))
-    if eig[0] <= .01*eig[-1]:
+    fit = harmonic_fit(gram, rhs)
+    if fit is None:
         return dict(entry, status="insufficient_azimuthal_support")
-    _, cosine, sine = np.linalg.solve(gram/total, rhs/total)
-    return dict(entry, status="ok" if neff >= 8 and coarse <= .1 else "underresolved",
-                azimuthal_only_kms=float(cosine[0]), peculiar_kms=float(cosine[1]),
-                hubble_kms=float(cosine[2]), projected_kms=float(cosine[1]+cosine[2]),
-                sine_first_harmonic_kms=float(sine[1]+sine[2]))
+    return dict(entry, status="ok" if neff >= 8 and coarse <= .1 else "underresolved", **fit)
 
 
-def measure(snapshot, group, edges, aperture, *, map_edges=None):
+def convolve_moments(cube, pixel_width, fwhm):
+    """Convolve mass and momentum separately before taking a flux-weighted velocity."""
+    if fwhm == 0:
+        return cube
+    sigma_pixels = fwhm * FWHM_TO_SIGMA / pixel_width
+    blurred = gaussian_filter(cube, (0., sigma_pixels, sigma_pixels), mode="constant", truncate=5.)
+    if not np.isclose(blurred[0].sum(), cube[0].sum(), rtol=1e-9, atol=0.):
+        raise ValueError("The sky raster discards cool-hydrogen mass during convolution")
+    return blurred
+
+
+def beam_rings(cube, pixels, edges, cos_inc, fwhm, native):
+    pixel_width = pixels[1] - pixels[0]
+    flux, *momenta = convolve_moments(cube, pixel_width, fwhm)
+    centres = (pixels[1:] + pixels[:-1]) / 2
+    x, y = np.meshgrid(centres, centres / cos_inc)
+    radius = np.hypot(x, y)
+    annulus = np.searchsorted(edges, radius, side="right") - 1
+    area_beam = 2 * np.pi * (fwhm * FWHM_TO_SIGMA)**2
+    rows = []
+    for i, before in enumerate(native):
+        # A beam may move flux into a ring without native gas coverage.
+        if before["status"] != "ok":
+            rows.append(dict(status="unresolved_native_projection", unblurred_status=before["status"]))
+            continue
+        mask = (annulus == i) & (flux > 0)
+        weight = flux[mask]
+        if not weight.size:
+            rows.append(dict(status="no_cool_hydrogen"))
+            continue
+        r = radius[mask]
+        design = np.column_stack((np.ones_like(r), x[mask]/r, y[mask]/r))
+        effective_area = pixel_width**2 * weight.sum()**2 / (weight @ weight)
+        row = dict(cool_hydrogen_msun=float(weight.sum()),
+                   projected_minor_axis_ring_width_kpc=float(cos_inc * (edges[i+1] - edges[i])),
+                   brightness_effective_beam_areas=float(effective_area/area_beam) if fwhm else None)
+        fit = harmonic_fit((design.T * weight) @ design,
+                           design.T @ np.column_stack([m[mask] for m in momenta]))
+        status = "insufficient_azimuthal_support" if fit is None else "ok"
+        rows.append(dict(row, status=status, **(fit or {})))
+    return rows
+
+
+def measure(snapshot, group, edges, aperture, *, map_edges=None, beam_widths=()):
     centre = np.array(group["centre_box"], dtype=float)
     normal = np.array(group["kinematics"]["spin_axis"], dtype=float)
     systemic = np.array(group["kinematics"]["bulk_velocity_kms"], dtype=float)
@@ -139,6 +217,8 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None):
     gram = np.zeros((len(views), nr, 3, 3))
     rhs = np.zeros_like(gram)
     quality = np.zeros((len(views), nr, 3))
+    pixels = sky_grid(aperture, beam_widths) if beam_widths else None
+    cubes = np.zeros((len(views), 4, len(pixels)-1, len(pixels)-1)) if beam_widths else None
     mass_maps = None
     coarse_cool_mass = 0.
     with h5py.File(snapshot, "r") as handle:
@@ -162,12 +242,20 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None):
                     coarse_cool_mass += layer.sum()
             vel -= systemic
             for j, frame in enumerate(frames):
-                add_projected(gram[j], rhs[j], quality[j], frame, edges, pos, vel, mass, width, hubble)
+                sky = (pixels, cubes[j]) if beam_widths else None
+                add_projected(gram[j], rhs[j], quality[j], frame, edges, pos, vel, mass, width, hubble, sky=sky)
     rows = []
     for j, (inc, pa) in enumerate(views):
         rings = [summarize_ring(g, b, w) for g, b, w in zip(gram[j], rhs[j], quality[j], strict=True)]
         rows.append(dict(inclination_deg=inc, azimuth_deg=pa, rings=rings))
     result = dict(aperture_proper_kpc=float(aperture), hubble_kms_kpc=float(hubble), views=rows)
+    if beam_widths:
+        result["sky_pixel_proper_kpc"] = float(pixels[1] - pixels[0])
+        result["beam_views"] = {
+            width: [dict(row, rings=beam_rings(cube, pixels, edges, frame[3], width, row["rings"]))
+                    for row, cube, frame in zip(rows, cubes, frames, strict=True)]
+            for width in beam_widths
+        }
     if mass_maps is not None:
         cool_mass = mass_maps["cool_hydrogen"].sum()
         result.update(mass_maps=mass_maps,
@@ -175,19 +263,9 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None):
     return result
 
 
-def paired_views(paths, report, *, maps=False):
-    rings = report["common_streaming_rings"]
-    if not rings:
-        return dict(status="no_common_stellar_streaming", stage=report["stage"])
-    radii = np.asarray(report["proper_radii_kpc"], dtype=float)
-    middle = np.sqrt(radii[1:]*radii[:-1])
-    edges = np.r_[radii[0]**2/middle[0], middle, radii[-1]**2/middle[-1]]
-    aperture = 2*radii[-1]
-    map_edges = np.linspace(-radii[-1], radii[-1], 129) if maps else None
-    measured = {m: measure(paths[m], row["group"], edges, aperture, map_edges=map_edges)
-                for m, row in report["models"].items()}
+def matched_rings(report, radii, measured):
     matched = []
-    for ring in rings:
+    for ring in report["common_streaming_rings"]:
         radius = ring["radius_kpc"]
         j, = np.flatnonzero(radii == radius)
         per_inclination = []
@@ -216,6 +294,21 @@ def paired_views(paths, report, *, maps=False):
                                         projected_speed_kms=speeds, view_support=support,
                                         q_minus_l_dex=difference))
         matched.append(dict(radius_kpc=radius, inclinations=per_inclination))
+    return matched
+
+
+def paired_views(paths, report, *, maps=False, beam_widths=()):
+    if not report["common_streaming_rings"]:
+        return dict(status="no_common_stellar_streaming", stage=report["stage"])
+    radii = np.asarray(report["proper_radii_kpc"], dtype=float)
+    middle = np.sqrt(radii[1:]*radii[:-1])
+    edges = np.r_[radii[0]**2/middle[0], middle, radii[-1]**2/middle[-1]]
+    aperture = 2*radii[-1]
+    map_edges = np.linspace(-radii[-1], radii[-1], 129) if maps else None
+    options = {"beam_widths": beam_widths} if beam_widths else {}
+    measured = {m: measure(paths[m], row["group"], edges, aperture, map_edges=map_edges, **options)
+                for m, row in report["models"].items()}
+    matched = matched_rings(report, radii, measured)
     result = dict(stage=report["stage"], radii_kpc=radii.tolist(), annulus_edges_kpc=edges.tolist(),
                   status="evaluated", temperature_over_mu_max_k=TEMPERATURE_MAX_K,
                   models=measured, common_streaming_rings=matched,
@@ -224,10 +317,26 @@ def paired_views(paths, report, *, maps=False):
     if map_edges is not None:
         result.update(map_edges_proper_kpc=map_edges.tolist(),
                       map_scope="Stellar particles and cool hydrogen at AMR leaf centres, in each stellar plane.")
+    if beam_widths:
+        pixel_widths = {row.pop("sky_pixel_proper_kpc") for row in measured.values()}
+        pixel_width, = pixel_widths
+        beams = {m: row.pop("beam_views") for m, row in measured.items()}
+        series = []
+        for width in beam_widths:
+            models = {m: dict(views=views[width]) for m, views in beams.items()}
+            series.append(dict(stage=report["stage"], status="evaluated", radii_kpc=radii.tolist(),
+                               beam_fwhm_proper_kpc=width, models=models,
+                               common_streaming_rings=matched_rings(report, radii, models)))
+        result["beam_rotation"] = dict(
+            stage=report["stage"], status="evaluated", sky_pixel_proper_kpc=pixel_width,
+            scope=("Circular sky Gaussians applied to cool-hydrogen mass and first velocity moments. "
+                   "The zero-FWHM case uses the same pixel grid. Adjacent rings can share resolution elements."),
+            series=series,
+        )
     return result
 
 
-def main(snapshots, native, map_archive=None):
+def main(snapshots, native, map_archive=None, beam_archive=None):
     stage, left, right = Path(snapshots).read_text().split()
     report = json.loads(Path(native).read_text())
     if stage != report["stage"]:
@@ -235,9 +344,13 @@ def main(snapshots, native, map_archive=None):
     paths = {"l": Path(left), "q": Path(right)}
     if any(paths[m].resolve() != Path(row["snapshot"]) for m, row in report["models"].items()):
         raise ValueError("The native and projected analyses must use the same snapshots")
-    projected = paired_views(paths, report, maps=map_archive is not None)
+    projected = paired_views(paths, report, maps=map_archive is not None,
+                             beam_widths=BEAM_FWHM_KPC if beam_archive is not None else ())
     if map_archive is not None and projected["status"] == "evaluated":
         surface_archive(map_archive, projected)
+    if beam_archive is not None:
+        data = projected.pop("beam_rotation", dict(stage=stage, status=projected["status"], series=[]))
+        Path(beam_archive).write_text(json.dumps(data, allow_nan=False, indent=2) + "\n")
     print(json.dumps(projected, allow_nan=False, indent=2))
 
 

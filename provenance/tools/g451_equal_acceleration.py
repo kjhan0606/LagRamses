@@ -151,13 +151,27 @@ def compare(native, projected):
     return result
 
 
+def compare_beams(native, beams):
+    """Use the same baryonic acceleration intervals at every sky resolution."""
+    if beams["stage"] != native["stage"]:
+        raise ValueError("Beam and native accelerations must use the same epoch")
+    series = beams["series"]
+    if not series:
+        return dict(stage=beams["stage"], status=beams["status"], beams=[])
+    return dict(stage=beams["stage"], status="evaluated", sky_pixel_proper_kpc=beams["sky_pixel_proper_kpc"],
+                beams=[dict(beam_fwhm_proper_kpc=row["beam_fwhm_proper_kpc"], **compare(native, row))
+                       for row in series])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("native", type=Path)
     parser.add_argument("projected", type=Path)
+    parser.add_argument("--beam-series", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(compare(json.loads(args.native.read_text()), json.loads(args.projected.read_text())),
-                     indent=2, allow_nan=False))
+    native, projected = (json.loads(path.read_text()) for path in (args.native, args.projected))
+    result = compare_beams(native, projected) if args.beam_series else compare(native, projected)
+    print(json.dumps(result, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
