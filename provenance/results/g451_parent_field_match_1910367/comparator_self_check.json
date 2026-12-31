@@ -1,0 +1,88 @@
+{
+  "stage": "step621",
+  "redshift": 48.98211316298375,
+  "compared_pair_reports": {
+    "mixed": 1890162,
+    "matched": 1890162
+  },
+  "snapshots": {
+    "lcdm_hllc": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+    "lcdm_llf": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+    "qumond": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5"
+  },
+  "purpose": "Self-check with one native pair",
+  "measurements": {
+    "enclosed_mass_change_since_previous_output": {
+      "lcdm_hllc": 0.006723802175826021,
+      "lcdm_llf": 0.006723802175826021,
+      "qumond_llf": -0.00241178755826299,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": -0.009135589734089011,
+      "qumond_minus_lcdm_hllc": -0.009135589734089011
+    },
+    "mean_density_over_cosmic_mean": {
+      "lcdm_hllc": 1.0365955854600797,
+      "lcdm_llf": 1.0365955854600797,
+      "qumond_llf": 0.9955666496075413,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": -0.04102893585253842,
+      "qumond_minus_lcdm_hllc": -0.04102893585253842
+    },
+    "enclosed_tagged_gas_fraction": {
+      "lcdm_hllc": 0.9999604672586131,
+      "lcdm_llf": 0.9999604672586131,
+      "qumond_llf": 0.99999999904001,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": 3.95317813969287e-05,
+      "qumond_minus_lcdm_hllc": 3.95317813969287e-05
+    },
+    "peak_tagged_hydrogen_density_cm3": {
+      "lcdm_hllc": 0.05479590672695124,
+      "lcdm_llf": 0.05479590672695124,
+      "qumond_llf": 0.02397957154486091,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": -0.03081633518209033,
+      "qumond_minus_lcdm_hllc": -0.03081633518209033
+    },
+    "finest_tagged_amr_level": {
+      "lcdm_hllc": 12,
+      "lcdm_llf": 12,
+      "qumond_llf": 12,
+      "lcdm_llf_minus_hllc": 0,
+      "qumond_minus_lcdm_llf": 0,
+      "qumond_minus_lcdm_hllc": 0
+    },
+    "active_stars": {
+      "lcdm_hllc": 0,
+      "lcdm_llf": 0,
+      "qumond_llf": 0,
+      "lcdm_llf_minus_hllc": 0,
+      "qumond_minus_lcdm_llf": 0,
+      "qumond_minus_lcdm_hllc": 0
+    },
+    "stellar_births": {
+      "lcdm_hllc": 0,
+      "lcdm_llf": 0,
+      "qumond_llf": 0,
+      "lcdm_llf_minus_hllc": 0,
+      "qumond_minus_lcdm_llf": 0,
+      "qumond_minus_lcdm_hllc": 0
+    },
+    "sinks": {
+      "lcdm_hllc": 0,
+      "lcdm_llf": 0,
+      "qumond_llf": 0,
+      "lcdm_llf_minus_hllc": 0,
+      "qumond_minus_lcdm_llf": 0,
+      "qumond_minus_lcdm_hllc": 0
+    },
+    "expansion_over_H_at_fixed_g451_site": {
+      "lcdm_hllc": 0.9353832641137347,
+      "lcdm_llf": 0.9353832641137347,
+      "qumond_llf": 1.006103135669741,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": 0.07071987155600623,
+      "qumond_minus_lcdm_hllc": 0.07071987155600623
+    }
+  }
+}

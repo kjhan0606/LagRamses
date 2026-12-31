@@ -12,9 +12,9 @@ same gas parcel requires spatial information from the failure
 logs.
 
 The G434 parent supplies a relevant prior LLF recovery because
-the base-grid flows start from nearly the same fields. The G451
-zoom adds refinement, shares the early argument about positive
-internal energy, and still requires its own transport check.
+the base-grid flows start from nearly the same fields. The G451 zoom adds refinement.
+The new run must cross the failure interval with positive
+internal energy.
 See the [G434 recovery trials](../g434_parent_transport_recovery_1767289_1767318/README.md)
 and the [G451 failure and restart](../g451_recovery_overlap_1910320/README.md).
 
@@ -75,3 +75,10 @@ Job 1910401 compares the two analyses after the original pair
 1910332, the matched pair 1910387, and smoke test 1910400 pass.
 The original pair continues to govern the existing G451
 production dependencies.
+
+The [comparator self-check](comparator_self_check.json) takes
+both inputs from the same verified redshift 48.982 pair. All
+nine measured quantities give a zero Lambda CDM solver
+difference. Both cosmology contrasts agree exactly in the
+self-check. Separate outputs from the matched control provide
+the inputs for the redshift 39 measurement.
