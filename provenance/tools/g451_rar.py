@@ -7,11 +7,16 @@ from pathlib import Path
 import h5py
 import numpy as np
 
+from rar_zoom_matched_rar import empirical_log_g
 from rar_zoom_ring_forces import measure
 from zoom_stellar_groups import measure as catalogue
 
 MESHES = ("base", "fine", "wide")
 CHANNELS = {"gravity":"gravity_residual_dex", "rotation":"gas_rotation_residual_dex"}
+FIXED_SOURCE_SCOPE = (
+    "Fixed-source QUMOND uses gas, stars and sinks in periodic cutouts with zero imposed external "
+    "acceleration. Each model uses its own stellar frame and gas-plus-stars empirical reference."
+)
 
 
 def inventory(path, model, link, count):
@@ -57,12 +62,21 @@ def reduce_ring(rows, dx):
               for k,col in CHANNELS.items()}
     if any(v is None or not math.isfinite(v) for d in values.values() for v in d.values()):
         flags.add("incomplete_residuals")
+    gbar = {k:v["newtonian_gas_stars_inward_median_m_s2"] for k,v in rows.items()}
+    fixed = {k:v["fixed_source_qumond_inward_median_m_s2"] for k,v in rows.items()}
+    fixed_residuals = {
+        k: float(np.log10(g) - empirical_log_g(gbar[k]))
+        if g > 0 and gbar[k] > 0 and not rows[k]["azimuths_in_center_leaf"] else None
+        for k,g in fixed.items()
+    }
     return dict(radius_kpc=radius, vphi_kms=gas["mean_vphi_km_s"], vc_kms=r["force_equivalent_speed_km_s"],
                 vr_rms_kms=gas["rms_vr_km_s"], sigma_phi_kms=math.sqrt(gas["variance_vphi_km2_s2"]),
                 native_leaves=r["distinct_leaf_cells"],g_grav=r["inward_force_median_m_s2"],
                 g_rot=r["gas_rotation_acceleration_m_s2"],
-                g_bar={k:v["newtonian_gas_stars_inward_median_m_s2"] for k,v in rows.items()},
+                g_bar=gbar,
                 g_sink={k:v["newtonian_sink_inward_median_m_s2"] for k,v in rows.items()},
+                fixed_source_qumond_acceleration_m_s2=fixed,
+                fixed_source_qumond_residual_dex=fixed_residuals,
                 residuals_dex=values,flags=sorted(flags))
 
 
@@ -101,7 +115,7 @@ def profile(path, cat, group_id, radii, level, size, angles):
     grids = [(level,size),(level+1,2*size),(level,2*size)]
     data = {name:measure(path,radii,[0.],group["centre_box"],motion["spin_axis"],angles,
                          ideal_gas_systemic_kms=motion["bulk_velocity_kms"],
-                         baryon_grid=grid,baryon_anchor_level=level)
+                         baryon_grid=grid,baryon_anchor_level=level,fixed_source_qumond=True)
             for name,grid in zip(MESHES,grids,strict=True)}
     sources = {name:value["baryon_source"] for name,value in data.items()}
     coarse,fine = sources["base"],sources["fine"]
@@ -125,6 +139,21 @@ def profile(path, cat, group_id, radii, level, size, angles):
     return report
 
 
+def gravity_decomposition(left, right):
+    """Group the native RAR residual difference using the two fixed-source QUMOND solves."""
+    terms = {}
+    for mesh in MESHES:
+        fixed_l, fixed_q = (row["fixed_source_qumond_residual_dex"][mesh] for row in (left, right))
+        if fixed_l is None or fixed_q is None:
+            continue
+        native_l, native_q = (row["residuals_dex"]["gravity"][mesh] for row in (left, right))
+        terms[mesh] = dict(fixed_lcdm_baryons=fixed_l-native_l,
+                           different_realized_baryons=fixed_q-fixed_l,
+                           native_qumond_minus_fixed_source=native_q-fixed_q,
+                           native_difference=native_q-native_l)
+    return terms
+
+
 def common_rings(output):
     """Compare the residuals across grids at common unflagged radii."""
     common = []
@@ -139,7 +168,8 @@ def common_rings(output):
                 left,right = l["residuals_dex"][k],q["residuals_dex"][k]
                 shifts = [x-y for x in right.values() for y in left.values()]
                 diff[k] = dict(fine=right["fine"]-left["fine"],min=min(shifts),max=max(shifts))
-            common.append(dict(radius_kpc=l["radius_kpc"],q_minus_l_dex=diff))
+            common.append(dict(radius_kpc=l["radius_kpc"],q_minus_l_dex=diff,
+                               gravity_decomposition_dex=gravity_decomposition(l,q)))
     return common
 
 
@@ -155,6 +185,7 @@ def pair(paths, ids, radii, *, link, count, level, size, angles=64):
     output = {m:profile(paths[m],cats[m],ids[m],radii,level,size,angles) for m in cats}
     return dict(aexp=cats["l"]["scale_factor"],radii_kpc=list(radii),link_kpc=link,min_stars=count,
                 azimuths=angles,models=output,common_streaming_rings=common_rings(output),
+                fixed_source_scope=FIXED_SOURCE_SCOPE,
                 scope="Independent associations. No descendant match or disc certification. Accelerations in m/s^2.")
 
 

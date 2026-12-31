@@ -7,7 +7,7 @@ import unittest
 import h5py
 import numpy as np
 
-from g451_rar import pair
+from g451_rar import common_rings, pair
 from rar_zoom_source import CHILD
 
 
@@ -83,11 +83,41 @@ class PairTests(unittest.TestCase):
             for grid in ("base","fine","wide"):
                 self.assertGreater(a["g_bar"][grid],0.)
                 self.assertAlmostEqual(b["g_bar"][grid]/a["g_bar"][grid],1.)
+                key = "fixed_source_qumond_acceleration_m_s2"
+                self.assertAlmostEqual(b[key][grid]/a[key][grid], 1.)
+                terms = c["gravity_decomposition_dex"][grid]
+                self.assertAlmostEqual(terms["different_realized_baryons"], 0.)
+                self.assertAlmostEqual(terms["native_difference"], np.log10(3.))
+                self.assertAlmostEqual(sum(terms[k] for k in
+                    ("fixed_lcdm_baryons", "different_realized_baryons",
+                     "native_qumond_minus_fixed_source")), terms["native_difference"])
             for channel,factor in (("gravity",3.),("rotation",4.)):
                 r = c["q_minus_l_dex"][channel]
                 self.assertAlmostEqual(r["fine"],np.log10(factor),places=10)
                 self.assertLessEqual(r["min"],r["fine"])
                 self.assertGreaterEqual(r["max"],r["fine"])
+
+    def test_physical_sink_enters_fixed_qumond_source(self):
+        ref = self.run_pair()["models"]["l"]["rings"][0]
+        with h5py.File(self.paths["l"], "r+") as f:
+            sinks = f.create_group("sinks")
+            sinks.attrs["nsink"] = 1
+            sinks["idsink"] = [1]
+            sinks["msink"] = [.01]
+            for i in (1, 2, 3):
+                sinks[f"xsink_{i}"] = [np.mean(f[f"particles/x_{i}"][:4])]
+        ring = self.run_pair()["models"]["l"]["rings"][0]
+        self.assertEqual(ring["g_bar"], ref["g_bar"])
+        self.assertGreater(ring["g_sink"]["fine"], 0.)
+        key = "fixed_source_qumond_acceleration_m_s2"
+        self.assertGreater(ring[key]["fine"], ref[key]["fine"])
+
+    def test_incomplete_fixed_source_leaves_native_rar_available(self):
+        output = self.run_pair()["models"]
+        output["q"]["rings"][0]["fixed_source_qumond_residual_dex"]["fine"] = None
+        ring, *_ = common_rings(output)
+        self.assertAlmostEqual(ring["q_minus_l_dex"]["gravity"]["fine"], np.log10(3.))
+        self.assertEqual(set(ring["gravity_decomposition_dex"]), {"base", "wide"})
 
     def test_midplane_momentum_terms(self):
         fixture(self.paths["l"], False, pressure_curvature=.25)

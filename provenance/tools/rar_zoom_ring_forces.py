@@ -138,7 +138,9 @@ def midplane_rar(ring):
 
 
 def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None,
-            baryon_grid=None, baryon_anchor_level=None):
+            baryon_grid=None, baryon_anchor_level=None, fixed_source_qumond=False):
+    if fixed_source_qumond and baryon_grid is None:
+        raise ValueError("A fixed-source QUMOND measurement requires a baryon grid")
     radii, heights, center, normal = map(np.asarray, (radii, heights, center, normal))
     if not (radii.ndim == heights.ndim == 1 and radii.size and heights.size
             and center.shape == normal.shape == (3,)
@@ -237,21 +239,28 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
                                                anchor_level=baryon_anchor_level, split_sinks=True)
         at = meta["center_grid"] + displacement / meta["cell_kpc"]
         directions = np.broadcast_to(radial, displacement.shape)
-        def project(mass):
-            values = point_forces(mass, None, meta, at.reshape(-1,3), directions.reshape(-1,3),
-                                  baryons_only=True)["baryon"]
-            if not np.isfinite(values).all():
+        def project(mass, *, solve_qumond=False):
+            fields = point_forces(mass, None, meta, at.reshape(-1,3), directions.reshape(-1,3),
+                                  baryons_only=not solve_qumond)
+            if any(not np.isfinite(values).all() for values in fields.values()):
                 raise ValueError("The baryon grid must enclose the centre and all sampled rings")
-            return values.reshape(-1, azimuths)
+            return {name: values.reshape(-1, azimuths) for name, values in fields.items()}
 
-        gas_stars_force = project(gas_stars)
-        sink_force = np.zeros_like(gas_stars_force) if sinks is None else project(sinks)
+        gas_stars_fields = project(gas_stars, solve_qumond=fixed_source_qumond and sinks is None)
+        gas_stars_force = gas_stars_fields["baryon"]
+        sink_force = np.zeros_like(gas_stars_force) if sinks is None else project(sinks)["baryon"]
+        qumond_force = None
+        if fixed_source_qumond:
+            qumond_force = (gas_stars_fields["qumond"] if sinks is None else
+                            project(gas_stars + sinks, solve_qumond=True)["qumond"])
         result["baryon_source"] = meta
         result["baryon_boundary"] = "Periodic source grid with mean density removed"
-        for ring, gs, bh in zip(rings, gas_stars_force, sink_force, strict=True):
+        for i, (ring, gs, bh) in enumerate(zip(rings, gas_stars_force, sink_force, strict=True)):
             ring["newtonian_gas_stars_inward_median_m_s2"] = float(np.median(gs))
             ring["newtonian_sink_inward_median_m_s2"] = float(np.median(bh))
             ring["newtonian_baryon_inward_median_m_s2"] = float(np.median(gs+bh))
+            if qumond_force is not None:
+                ring["fixed_source_qumond_inward_median_m_s2"] = float(np.median(qumond_force[i]))
             if ring["height_physical_kpc"] == 0:
                 ring["rar_gas_stars"] = midplane_rar(ring)
 

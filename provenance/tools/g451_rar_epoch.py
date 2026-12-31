@@ -7,7 +7,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-from g451_rar import common_rings, inventory, profile
+from g451_rar import FIXED_SOURCE_SCOPE, common_rings, inventory, profile
 from rar_zoom_ring_forces import leaf_forces, take_cells
 
 RADII_KPC = (.25, .5, 1., 2., 4., 8.)
@@ -100,7 +100,8 @@ def inner_profile(path, cat, chosen, full, radii, level, size, count):
     """Replace the unresolved source estimate while keeping the native momentum stencil."""
     inner = profile(path, cat, chosen["first_star_id"], radii, level, size, 64)
     overlap = []
-    source_fields = ("g_bar", "g_sink", "residuals_dex", "flags")
+    source_fields = ("g_bar", "g_sink", "residuals_dex", "fixed_source_qumond_acceleration_m_s2",
+                     "fixed_source_qumond_residual_dex", "flags")
     native_fields = ("radius_kpc", "vphi_kms", "vc_kms", "vr_rms_kms", "sigma_phi_kms",
                      "native_leaves", "g_grav", "g_rot")
     for i, local in enumerate(inner["rings"]):
@@ -176,6 +177,7 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
     return dict(stage=measurements["stage"], aexp=stages["l"]["scale_factor"],
                 proper_radii_kpc=radii.tolist(), grid=grid,
                 models=output, common_streaming_rings=common,
+                fixed_source_scope=FIXED_SOURCE_SCOPE,
                 scope="Independent stellar associations centred within the G451 gas tracer in each cosmology.")
 
 

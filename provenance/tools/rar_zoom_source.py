@@ -278,6 +278,10 @@ def point_forces(baryons, dark, meta, at, radial, *, centres=None, vertical=None
         from rar_zoom_field_split import sample_controls
         split.update(sample_controls(newton,dx,a0,sample))
     del newton
+    if dark is None:
+        if coarse is not None:
+            raise ValueError("A coarse CDM subset requires a dark matter grid")
+        return result
     name = "fdm" if meta.get("wave") else "halo"
     result[name] = sample(fourth_order_force(periodic_poisson((baryons+dark)*factor,dx),dx),name)
     if coarse is not None:

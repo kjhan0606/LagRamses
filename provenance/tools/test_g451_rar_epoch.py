@@ -67,11 +67,16 @@ class EpochTest(unittest.TestCase):
                 self.assertEqual(join["source_window"],"full")
                 self.assertEqual(row["source_window_overlap"][0]["full"]["g_bar"],join["g_bar"])
                 self.assertGreater(row["source_window_overlap"][0]["inner"]["g_bar"]["fine"],0.)
+                key = "fixed_source_qumond_acceleration_m_s2"
+                self.assertEqual(row["source_window_overlap"][0]["full"][key], join[key])
+                self.assertNotEqual(inner[key], inner["full_source_reference"][key])
             common = {r["radius_kpc"]:r for r in result["common_streaming_rings"]}
             self.assertNotIn(1.4,common)
             self.assertEqual(common[2.4]["source_window"],"inner")
             self.assertEqual(common[4.4]["source_window"],"full")
             self.assertAlmostEqual(common[2.4]["q_minus_l_dex"]["rotation"]["fine"],np.log10(4.))
+            self.assertAlmostEqual(common[2.4]["gravity_decomposition_dex"]["fine"]["native_difference"],
+                                   np.log10(3.))
 
     def test_periodic_particle_aperture(self):
         with TemporaryDirectory() as temp:

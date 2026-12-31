@@ -45,4 +45,7 @@ class BaryonRingTests(unittest.TestCase):
             self.assertEqual(set(got), {"baryon"})
             np.testing.assert_allclose(got["baryon"], expected,rtol=1.e-4,atol=0)
         fields=point_forces(baryons,dark,meta,points,radial)
+        no_halo = point_forces(baryons, None, meta, points, radial)
+        self.assertEqual(set(no_halo), {"baryon", "qumond"})
+        np.testing.assert_array_equal(no_halo["qumond"], fields["qumond"])
         np.testing.assert_allclose(fields["halo"],3*fields["baryon"],rtol=1.e-12,atol=0)
