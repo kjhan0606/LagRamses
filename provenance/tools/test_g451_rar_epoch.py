@@ -44,7 +44,7 @@ class EpochTest(unittest.TestCase):
             paths = {m: Path(temp)/(m+".h5") for m in ("l","q")}
             for m, path in paths.items():
                 q = m=="q"
-                fixture(path,q,level=6,pressure_curvature=.25)
+                fixture(path,q,level=6,refined=True,pressure_curvature=.25)
                 with h5py.File(path,"r+") as f:
                     gas = f["hydro/level_6"]
                     gas["uold_19" if q else "uold_18"] = .8*gas["uold_1"][:]

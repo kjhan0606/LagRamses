@@ -11,7 +11,7 @@ from g451_rar import pair
 from rar_zoom_source import CHILD
 
 
-def fixture(path, q, *, radial=False, pressure_curvature=0., level=5):
+def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=False):
     # The two models have the same physical gas and stars, with 1 kpc cells.
     # Bulk velocities, stellar IDs, native gravity and rotation differ.
     om = .05 if q else .3
@@ -19,8 +19,9 @@ def fixture(path, q, *, radial=False, pressure_curvature=0., level=5):
     centre = n/2 + np.array([.34,-.06,.08])
     bulk = np.array([5.,-2.,7.])*(1 if q else -1)
     with h5py.File(path,"w") as f:
+        base = level - int(refined)
         f.create_group("header").attrs.update(aexp=1.,boxlen_ini=.0007*n,h0=70.,
-            omega_m=om,omega_b=.05,levelmin=level,nlevelmax=level,boxlen=1.,nboundary=0,
+            omega_m=om,omega_b=.05,levelmin=base,nlevelmax=level,boxlen=1.,nboundary=0,
             gamma=5/3,qumond_force_enabled=int(q),qumond_source_generation=12,nstep_coarse=12)
         p = f.create_group("particles")
         p.attrs["npart_total"] = 4 if q else 5
@@ -30,6 +31,13 @@ def fixture(path, q, *, radial=False, pressure_curvature=0., level=5):
         stars = np.array([[.2,0,0],[0,.2,0],[-.2,0,0],[0,-.2,0]])
         if not q:
             stars = np.vstack((stars,[0.,0.,0.]))
+        if refined:
+            coarse = np.indices((n//4,)*3).reshape(3,-1).T
+            ancestor = f.create_group(f"amr/level_{base}")
+            ancestor["son_flag"] = np.ones(8*len(coarse), dtype=int)
+            for i in range(3):
+                ancestor[f"xg_{i+1}"] = (2*coarse[:,i]+1.)/(n//2)
+            f[f"hydro/level_{base}/uold_1"] = np.full(8*len(coarse), .04/om)
         parent = np.indices((n//2,)*3).reshape(3,-1).T
         cell = (2*parent[:,None,:]+CHILD).reshape(-1,3)+.5
         x = cell-centre
