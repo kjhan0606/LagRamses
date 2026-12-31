@@ -1,0 +1,8 @@
+JobID|JobName|State|ExitCode|Elapsed
+1915958|rar-g451-l13-z71-plan|CANCELLED by 10396|0:0|00:00:00
+1916040|rar-g451-ic-resolution-z71-register|CANCELLED by 10396|0:0|00:00:00
+1916161|rar-g451-l13-z71-plan|CANCELLED by 10396|0:0|00:00:00
+1916168|rar-g451-l13-z71-plan|CANCELLED by 10396|0:0|00:00:00
+1916170|rar-g451-ic-resolution-z71-register|CANCELLED by 10396|0:0|00:00:00
+1916188|rar-g451-l13-z71-plan|PENDING|0:0|00:00:00
+1916190|rar-g451-ic-resolution-z71-register|PENDING|0:0|00:00:00
