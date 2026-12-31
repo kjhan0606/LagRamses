@@ -425,7 +425,12 @@ def steady():
                                            hydro_transport=policy['hydro_transport']))
                 new[model] = run
             parents = new
-    assert len(rejections) == 6 and len(tested) == 10
+    expected_coverage = {(model, redshift)
+                         for _, _, _, redshift in intervals[1:]
+                         for model in ("l", "q")}
+    assert len(rejections) == 6
+    assert len(tested) == len(expected_coverage)
+    assert {(row["model"], row["z"]) for row in tested} == expected_coverage
     return dict(synthetic_population=True, synthetic_clocks=True, resubmitted=False,
                 paired_decks_verified=True, excess_memory_rejected=True, intervals=tested, rejected=rejections)
 
