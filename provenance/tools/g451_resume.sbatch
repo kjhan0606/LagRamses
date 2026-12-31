@@ -21,7 +21,7 @@ phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
 route=
 same=false
-if [[ ${1:-} == --same-z29 || ${1:-} == --same-z24 || ${1:-} == --same-z19 ]]; then
+if [[ ${1:-} =~ ^--same-z(29|24|19|14)$ ]]; then
     # Fixed-size, high-rank continuation only. Recreate the preflight deck
     # from both immutable parent outputs, including live stars and sinks.
     [[ $target == g451 && $# == 5 && $2 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $2 != "$4" ]]
@@ -33,6 +33,7 @@ if [[ ${1:-} == --same-z29 || ${1:-} == --same-z24 || ${1:-} == --same-z19 ]]; t
         --same-z29) route=same29; previous=z29; phase=z24; fixed_epoch=0.04; number=6 ;;
         --same-z24) route=same24; previous=z24; phase=z19; fixed_epoch=0.05; number=7 ;;
         --same-z19) route=same19; previous=z19; phase=z14; fixed_epoch=0.066666666666666666; number=8 ;;
+        --same-z14) route=same14; previous=z14; phase=z9; fixed_epoch=0.1; number=9 ;;
     esac
     marker=${previous^^}; end_marker=${phase^^}
     printf -v alternate '%05d' "$((number+1))"

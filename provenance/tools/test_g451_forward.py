@@ -247,12 +247,30 @@ def test():
         assert late_commands[2][-8:] == ['z14','282','a'*40,'300','301','280','281','00009']
         assert '--dependency=afterok:295:302,afterany:303' in late_commands[4]
         assert late_commands[4][-5:] == ['z14','302','301','a'*40,'303']
-        print('PASS recovery decks, population checks and matched continuation after z19')
+        # The pair and diagnostic commands accept both checkpoint sequences.
+        z9_commands = []
+        def submit_z9(args):
+            z9_commands.append(args)
+            return str(399 + len(z9_commands))
+        target['mode'] = '--same-z14'
+        for model, number in (('l', 9), ('q', 10)):
+            target['models'][model]['policy']['input_number'] = number
+        z9 = forward.dispatch('a'*40, '395', 14, dict(l='380', q='381'), '382', 'a'*40,
+                              target, root/'after_z14', submit_z9)
+        assert restart.interval('q', 10, 'same14') == (14, 9, 64)
+        assert z9 == dict(l='400', q='401', pair='402', rar='403', resolution='404')
+        assert all('--same-z14' in cmd and '--dependency=afterok:395' in cmd for cmd in z9_commands[:2])
+        assert z9_commands[2][-8:] == ['z9', '382', 'a'*40, '400', '401', '380', '381', '00010']
+        assert '--job-name=rar-g451-rar-z9' in z9_commands[3]
+        assert '--dependency=afterok:395:402,afterany:403' in z9_commands[4]
+        assert z9_commands[4][-5:] == ['z9', '402', '401', 'a'*40, '403']
+        print('PASS recovery decks, population checks and matched continuation after z14')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
                                   first_births=first_births,
-                                  later_commands=later_commands,after_z19_commands=late_commands,hydro_launched=False))
+                                  later_commands=later_commands,after_z19_commands=late_commands,
+                                  after_z14_commands=z9_commands,hydro_launched=False))
 
 
 if __name__=='__main__':

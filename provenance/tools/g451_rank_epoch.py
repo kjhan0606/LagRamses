@@ -26,9 +26,10 @@ RUNTIME = '141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334'
 
 # Source redshift, target redshift and LCDM checkpoint number. QUMOND
 # can be one checkpoint ahead after the earlier split at z=34.
-FIXED_EPOCHS = {'same29': (29, 24, 6), 'same24': (24, 19, 7), 'same19': (19, 14, 8)}
+FIXED_EPOCHS = {'same29': (29, 24, 6), 'same24': (24, 19, 7),
+                'same19': (19, 14, 8), 'same14': (14, 9, 9)}
 FIXED_PARENTS = {'same29': ('early', 'early64'), 'same24': ('standard', 'follow', 'same29'),
-                 'same19': ('same24',)}
+                 'same19': ('same24',), 'same14': ('same19',)}
 
 
 def digest(path):
@@ -135,8 +136,9 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     if route in ('early', 'early64'):
         assert (start == 621 if model == 'q' else start > 621)
         np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
-    elif route in ('same24', 'same19'):
-        previous_z = 29 if route == 'same24' else 24
+    elif same and prev < 29:
+        parent_route = last['route']
+        previous_z = FIXED_EPOCHS[parent_route][0] if parent_route in FIXED_EPOCHS else 29
         np.testing.assert_allclose(last['start_aexp'], 1/(1+previous_z), rtol=1.e-11, atol=0)
     else:
         assert start > 621

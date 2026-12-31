@@ -331,7 +331,8 @@ def steady():
             (p/'effective.nml').write_text(edit_hydro_transport(control, transport))
             parents[model] = p
         intervals = (('early', 5, 1/40, 29), ('same29', 6, 1/30, 24),
-                     ('same24', 7, 1/25, 19), ('same19', 8, 1/20, 14))
+                     ('same24', 7, 1/25, 19), ('same19', 8, 1/20, 14),
+                     ('same14', 9, 1/15, 9))
         for route, number, a, z in intervals:
             new = {}
             plan = paired_budget(name, parents, z+5) if route != 'early' else None
@@ -424,7 +425,7 @@ def steady():
                                            hydro_transport=policy['hydro_transport']))
                 new[model] = run
             parents = new
-    assert len(rejections) == 6 and len(tested) == 6
+    assert len(rejections) == 6 and len(tested) == 8
     return dict(synthetic_population=True, synthetic_clocks=True, resubmitted=False,
                 paired_decks_verified=True, excess_memory_rejected=True, intervals=tested, rejected=rejections)
 
