@@ -1,0 +1,802 @@
+{
+  "z": 48.982113162983694,
+  "models": {
+    "l": {
+      "active_stars": 0,
+      "selections": {
+        "tag": "tag",
+        "full": "tag",
+        "intersection": "tag",
+        "partner_full": "partner_full"
+      },
+      "frames": {
+        "tag": {
+          "centre_box": [
+            0.5045166015625,
+            0.4896240234375,
+            0.4923095703125
+          ],
+          "rings": [
+            {
+              "radius_proper_kpc": 0.25,
+              "spatially_resolved": false,
+              "all_gas_vphi_km_s": 0.027366098576363025,
+              "all_gas_rms_vr_km_s": 1.5955937565830614,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.027366098576363025,
+                  "rms_vr_km_s": 1.5955937565830614,
+                  "sigma_vphi_km_s": 0.5481000361431491
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.06515981661566075,
+              "all_gas_rms_vr_km_s": 2.6186184213848733,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.06515981661566075,
+                  "rms_vr_km_s": 2.6186184213848733,
+                  "sigma_vphi_km_s": 0.7180104315211451
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.020414146408243634,
+              "all_gas_rms_vr_km_s": 4.158205705407415,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.020414146408243634,
+                  "rms_vr_km_s": 4.158205705407415,
+                  "sigma_vphi_km_s": 1.0595110520910738
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.06061824199984124,
+              "all_gas_rms_vr_km_s": 6.699474465373893,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.06061824199984124,
+                  "rms_vr_km_s": 6.699474465373893,
+                  "sigma_vphi_km_s": 1.4252350748987288
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.06616977212407064,
+              "all_gas_rms_vr_km_s": 9.925681666649849,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.06616977212407064,
+                  "rms_vr_km_s": 9.925681666649849,
+                  "sigma_vphi_km_s": 2.470746519607022
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.11881058331191618,
+              "all_gas_rms_vr_km_s": 11.697444627889357,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.11881058331191618,
+                  "rms_vr_km_s": 11.697444627889357,
+                  "sigma_vphi_km_s": 3.514956223308281
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            }
+          ]
+        },
+        "partner_full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "rings": [
+            {
+              "radius_proper_kpc": 0.25,
+              "spatially_resolved": false,
+              "all_gas_vphi_km_s": 0.014998747008851832,
+              "all_gas_rms_vr_km_s": 0.24681343926913218,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.014998747008851832,
+                  "rms_vr_km_s": 0.2468134392691322,
+                  "sigma_vphi_km_s": 0.2405890093157046
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.013914233630265333,
+              "all_gas_rms_vr_km_s": 0.4157410806209793,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.013914233630265333,
+                  "rms_vr_km_s": 0.4157410806209793,
+                  "sigma_vphi_km_s": 0.3859557835147542
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.0043528628832741455,
+              "all_gas_rms_vr_km_s": 0.7438193789975996,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.0043528628832741455,
+                  "rms_vr_km_s": 0.7438193789975996,
+                  "sigma_vphi_km_s": 0.7225130305123237
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.026224212462602203,
+              "all_gas_rms_vr_km_s": 1.401678733108433,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.026224212462602203,
+                  "rms_vr_km_s": 1.401678733108433,
+                  "sigma_vphi_km_s": 1.3683753745232274
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.1761282126536394,
+              "all_gas_rms_vr_km_s": 1.8642184584929973,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.928486856047605,
+                  "mean_vphi_km_s": 0.37815171848489126,
+                  "rms_vr_km_s": 1.922599247309307,
+                  "sigma_vphi_km_s": 1.8206227324047919
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.07151314395239529,
+                  "mean_vphi_km_s": -2.4468325384754026,
+                  "rms_vr_km_s": 0.7777946333546952,
+                  "sigma_vphi_km_s": 0.43198730303018024
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.07239598156617444,
+              "all_gas_rms_vr_km_s": 2.978299801037474,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.6545865904045193,
+                  "mean_vphi_km_s": 0.823507660259349,
+                  "rms_vr_km_s": 3.3575321770080664,
+                  "sigma_vphi_km_s": 2.830367324189252
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.3454134095954807,
+                  "mean_vphi_km_s": -1.7702064716694916,
+                  "rms_vr_km_s": 2.0777048588613396,
+                  "sigma_vphi_km_s": 1.6738997659540278
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "q": {
+      "active_stars": 0,
+      "selections": {
+        "tag": "tag",
+        "full": "full",
+        "intersection": "intersection",
+        "partner_full": "partner_full"
+      },
+      "frames": {
+        "tag": {
+          "centre_box": [
+            0.5623779296875,
+            0.4822998046875,
+            0.4884033203125
+          ],
+          "rings": [
+            {
+              "radius_proper_kpc": 0.25,
+              "spatially_resolved": false,
+              "all_gas_vphi_km_s": 9.052686513574717e-05,
+              "all_gas_rms_vr_km_s": 0.007577827358045214,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.581312271086434,
+                  "mean_vphi_km_s": 0.0010664400929222635,
+                  "rms_vr_km_s": 0.00776877636678191,
+                  "sigma_vphi_km_s": 0.009628449507823737
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.41868772891356604,
+                  "mean_vphi_km_s": -0.0012644455776916561,
+                  "rms_vr_km_s": 0.00730443909262538,
+                  "sigma_vphi_km_s": 0.010888679003984957
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "spatially_resolved": false,
+              "all_gas_vphi_km_s": -0.0003839031285719366,
+              "all_gas_rms_vr_km_s": 0.025424220885871335,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.6692917447266805,
+                  "mean_vphi_km_s": 0.001436583720032358,
+                  "rms_vr_km_s": 0.025629277380340265,
+                  "sigma_vphi_km_s": 0.017066591831310703
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.3307082552733196,
+                  "mean_vphi_km_s": -0.0040682285112187844,
+                  "rms_vr_km_s": 0.025004079819920647,
+                  "sigma_vphi_km_s": 0.01748400134070718
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.0006240570254063794,
+              "all_gas_rms_vr_km_s": 0.0462944208263991,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.5604059445870998,
+                  "mean_vphi_km_s": 0.0017491620867908894,
+                  "rms_vr_km_s": 0.04820171454352012,
+                  "sigma_vphi_km_s": 0.03501559270100967
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.43959405541290025,
+                  "mean_vphi_km_s": -0.003649498525141546,
+                  "rms_vr_km_s": 0.043742531943294416,
+                  "sigma_vphi_km_s": 0.03542773997415582
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.0010140066103003335,
+              "all_gas_rms_vr_km_s": 0.09509201525862618,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.51028192263217,
+                  "mean_vphi_km_s": 0.0007265163962025443,
+                  "rms_vr_km_s": 0.0966433102446864,
+                  "sigma_vphi_km_s": 0.06730340984084197
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.48971807736783,
+                  "mean_vphi_km_s": -0.002827616250601019,
+                  "rms_vr_km_s": 0.09344818638661671,
+                  "sigma_vphi_km_s": 0.06982178743655067
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.002999936324888994,
+              "all_gas_rms_vr_km_s": 0.1910853577575134,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.4619490836086113,
+                  "mean_vphi_km_s": -0.01029376231294955,
+                  "rms_vr_km_s": 0.17964395413260525,
+                  "sigma_vphi_km_s": 0.1327105708028237
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.5380509163913887,
+                  "mean_vphi_km_s": 0.003262252119623007,
+                  "rms_vr_km_s": 0.2003879672779874,
+                  "sigma_vphi_km_s": 0.13672074082849514
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.0006595553325520198,
+              "all_gas_rms_vr_km_s": 0.3827022232990351,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.3970502705646963,
+                  "mean_vphi_km_s": -0.06052781390795901,
+                  "rms_vr_km_s": 0.3223755264449735,
+                  "sigma_vphi_km_s": 0.2620352512208716
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.6029497294353038,
+                  "mean_vphi_km_s": 0.04095223700410697,
+                  "rms_vr_km_s": 0.4176970820491347,
+                  "sigma_vphi_km_s": 0.2720531224950932
+                }
+              }
+            }
+          ]
+        },
+        "full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "rings": [
+            {
+              "radius_proper_kpc": 0.25,
+              "spatially_resolved": false,
+              "all_gas_vphi_km_s": -0.00013081968076866871,
+              "all_gas_rms_vr_km_s": 0.008799928347680556,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.00013081968076866871,
+                  "rms_vr_km_s": 0.008799928347680556,
+                  "sigma_vphi_km_s": 0.004951734258494956
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.0002270434935173559,
+              "all_gas_rms_vr_km_s": 0.021685652807513747,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.0002270434935173559,
+                  "rms_vr_km_s": 0.021685652807513747,
+                  "sigma_vphi_km_s": 0.009178715257627895
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 2.3154362082623476e-05,
+              "all_gas_rms_vr_km_s": 0.03992644905529694,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 2.3154362082623476e-05,
+                  "rms_vr_km_s": 0.03992644905529694,
+                  "sigma_vphi_km_s": 0.01742205008428834
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -4.1310433980989026e-05,
+              "all_gas_rms_vr_km_s": 0.08141481419175547,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -4.1310433980989026e-05,
+                  "rms_vr_km_s": 0.08141481419175547,
+                  "sigma_vphi_km_s": 0.03353886066979202
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.00034990245665563087,
+              "all_gas_rms_vr_km_s": 0.16188355560264708,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.7878441903060293,
+                  "mean_vphi_km_s": -0.017595225780435382,
+                  "rms_vr_km_s": 0.1603663027928619,
+                  "sigma_vphi_km_s": 0.06331939233135483
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.2121558096939706,
+                  "mean_vphi_km_s": 0.06369089760527671,
+                  "rms_vr_km_s": 0.16739758698281657,
+                  "sigma_vphi_km_s": 0.02822838868761595
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.0005643841667561066,
+              "all_gas_rms_vr_km_s": 0.32688720718334846,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 0.6138131777934881,
+                  "mean_vphi_km_s": -0.032651088284347915,
+                  "rms_vr_km_s": 0.3287452613622291,
+                  "sigma_vphi_km_s": 0.14310725654757162
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.386186822206512,
+                  "mean_vphi_km_s": 0.053357730611451104,
+                  "rms_vr_km_s": 0.32391204573359167,
+                  "sigma_vphi_km_s": 0.10751965430742888
+                }
+              }
+            }
+          ]
+        },
+        "intersection": {
+          "centre_box": [
+            0.5115966796875,
+            0.5037841796875,
+            0.4805908203125
+          ],
+          "rings": [
+            {
+              "radius_proper_kpc": 0.25,
+              "spatially_resolved": false,
+              "all_gas_vphi_km_s": -4.022841277241862e-05,
+              "all_gas_rms_vr_km_s": 0.008715568147306329,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -4.022841277241862e-05,
+                  "rms_vr_km_s": 0.008715568147306329,
+                  "sigma_vphi_km_s": 0.00369021840548061
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.00024442024879053187,
+              "all_gas_rms_vr_km_s": 0.018009040442493882,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.00024442024879053187,
+                  "rms_vr_km_s": 0.018009040442493882,
+                  "sigma_vphi_km_s": 0.005838803230740543
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.0002374249402973895,
+              "all_gas_rms_vr_km_s": 0.0383161945402727,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.0002374249402973895,
+                  "rms_vr_km_s": 0.0383161945402727,
+                  "sigma_vphi_km_s": 0.010847374606376888
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 2.824794472747465e-05,
+              "all_gas_rms_vr_km_s": 0.07655671806211684,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 2.824794472747465e-05,
+                  "rms_vr_km_s": 0.07655671806211682,
+                  "sigma_vphi_km_s": 0.023163004255945873
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 3.746216760440674e-05,
+              "all_gas_rms_vr_km_s": 0.15129840888879573,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 3.746216760440674e-05,
+                  "rms_vr_km_s": 0.1512984088887957,
+                  "sigma_vphi_km_s": 0.04482398966477198
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.00013105028461941177,
+              "all_gas_rms_vr_km_s": 0.3041643071656854,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.00013105028461941177,
+                  "rms_vr_km_s": 0.3041643071656854,
+                  "sigma_vphi_km_s": 0.09012521553423683
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            }
+          ]
+        },
+        "partner_full": {
+          "centre_box": [
+            0.5045166015625,
+            0.4896240234375,
+            0.4923095703125
+          ],
+          "rings": [
+            {
+              "radius_proper_kpc": 0.25,
+              "spatially_resolved": false,
+              "all_gas_vphi_km_s": 0.0001269684987327504,
+              "all_gas_rms_vr_km_s": 0.010190667495224506,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.0001269684987327504,
+                  "rms_vr_km_s": 0.010190667495224504,
+                  "sigma_vphi_km_s": 0.004122862464008958
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.0003422083777104344,
+              "all_gas_rms_vr_km_s": 0.020998872424498223,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.0003422083777104344,
+                  "rms_vr_km_s": 0.020998872424498223,
+                  "sigma_vphi_km_s": 0.0067358884231487675
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.0004501248040750267,
+              "all_gas_rms_vr_km_s": 0.045000702582679526,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.0004501248040750267,
+                  "rms_vr_km_s": 0.045000702582679526,
+                  "sigma_vphi_km_s": 0.01292423194437199
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.0006608393760409198,
+              "all_gas_rms_vr_km_s": 0.08941478178617607,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.0006608393760409198,
+                  "rms_vr_km_s": 0.08941478178617607,
+                  "sigma_vphi_km_s": 0.0259006748066445
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": -0.00015476657231796632,
+              "all_gas_rms_vr_km_s": 0.17838213046910176,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": -0.00015476657231796632,
+                  "rms_vr_km_s": 0.17838213046910176,
+                  "sigma_vphi_km_s": 0.05086421116259759
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "spatially_resolved": true,
+              "all_gas_vphi_km_s": 0.00026308507916929295,
+              "all_gas_rms_vr_km_s": 0.3572296687139564,
+              "gas_tracer": {
+                "tagged": {
+                  "sampled_density_fraction": 1.0,
+                  "mean_vphi_km_s": 0.00026308507916929295,
+                  "rms_vr_km_s": 0.3572296687139564,
+                  "sigma_vphi_km_s": 0.1020618410064445
+                },
+                "untagged": {
+                  "sampled_density_fraction": 0.0,
+                  "mean_vphi_km_s": null,
+                  "rms_vr_km_s": null,
+                  "sigma_vphi_km_s": null
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "scope": "Gas-peak frames in the verified paired checkpoint before stellar birth."
+}
