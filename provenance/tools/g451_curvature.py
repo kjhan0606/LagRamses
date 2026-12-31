@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import sys
 
+import h5py
 import numpy as np
 from scipy.fft import fftn, ifftn
 from scipy.ndimage import map_coordinates
@@ -19,14 +20,17 @@ AI = .01
 
 def constants(path):
     m = ages.read_info(path.with_name('info_00001.txt'))
-    h, a = m['H0'], m['aexp']
-    u = physical_units(path, a, 25., h, m['omega_m'])
+    with h5py.File(path, 'r') as f:
+        hd = f['header'].attrs
+        a, h, om, size = [hd[k].item() for k in ('aexp', 'h0', 'omega_m', 'boxlen_ini')]
+    np.testing.assert_allclose(size, 25., rtol=1.e-6, atol=0.)
+    u = physical_units(path, a, size, h, om)
     li = u.box_kpc*M_PER_KPC*(AI/a)
     ti = u.time_seconds*(AI/a)**2
     myr = ages.elapsed_myr(a, h, m['omega_m'], m['omega_l'], m['omega_k'])
     # Use the numerical length convention used in the simulation in both factors.
     dt = myr*1.e6*365.25*86400*(ti/AI**2)/(M_PER_KPC/h)
-    return dict(initial_length_m=li, initial_time_unit_s=ti, elapsed_myr=myr,
+    return dict(box_mpc_h=size, initial_length_m=li, initial_time_unit_s=ti, elapsed_myr=myr,
                 model_seconds=dt, a0_m_s2=A0, unit_acceleration=li/ti**2,
                 rhs_factor=1.5*t.OM['q']*AI*li/ti**2/A0, factor=.5*dt**2*A0/li)
 
