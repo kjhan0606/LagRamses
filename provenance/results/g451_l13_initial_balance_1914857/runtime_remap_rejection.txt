@@ -1,0 +1,12 @@
+   update_pos   :      0.000 s
+   merge_sink   :      0.000 s
+   create_cloud :      0.000 s
+   tree_rebuild :      0.015 s
+   hydro_sync   :      1.007 s
+   final_bondi  :      0.046 s
+ DIAG create_sink: eint_min=  2.657E-11
+ NaN_CHK pre_rho: uold=         0 f=         0 d0=         0
+ QUMOND stage history requires CPU FFTW and synchronized steps without load rema
+ p or subcycling
+Abort(1) on node 0 (rank 0 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 0
+slurmstepd-grammar016: error: *** STEP 1914742.0 ON grammar016 CANCELLED AT 2027-01-01T04:57:40 ***
