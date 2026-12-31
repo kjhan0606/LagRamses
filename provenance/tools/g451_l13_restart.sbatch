@@ -115,7 +115,7 @@ PY
         stage=$3 left=$4 right=$5 label=${mode#plan-}
         case $mode in
             plan) label=z71 ;;
-            plan-z*-tail) label=${label%-tail} ;;
+            plan-z*-tail|plan-z*-continue) label=${label%-*} ;;
         esac
         [[ $label =~ ^z(0|[1-9][0-9]?)(-mid)?$ ]]
         staged=$base/initial_conditions/g451_reader_inputs_$stage
@@ -161,6 +161,9 @@ PY
                     ;;
                 plan-z*-tail)
                     previous=$label-mid
+                    ;;
+                plan-z*-continue)
+                    previous=$label-part
                     ;;
                 *)
                     [[ $# == 6 && $6 =~ ^[1-9][0-9]*$ && $6 != "$4" && $6 != "$5" ]]
@@ -222,9 +225,14 @@ print(result["decision"])' "$previous")
         py g451_l13_restart.py "$mode" "$base" "$stage" "$left" "$right" >plan.json
         cat plan.json
         products=(plan.json l.nml q.nml "${review_products[@]}")
-        kind=run
-        if [[ $label != z71 ]]; then kind=run-$label; fi
         if py -c 'import json; raise SystemExit(not json.load(open("plan.json"))["ready"])'; then
+            output_label=$(py -c 'import json,sys; print(json.load(open("plan.json")).get("output_label", sys.argv[1]))' "$label")
+            if [[ $output_label != "$label" ]]; then
+                [[ $label =~ ^z[0-3]$ && $output_label == "$label-part" ]]
+                label=$output_label
+            fi
+            kind=run
+            if [[ $label != z71 ]]; then kind=run-$label; fi
             for model in l q; do
                 read -r ranks mem hours < <(py -c '
 import json, sys
@@ -245,6 +253,7 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
                 z59) next=z49; plan_mode=plan-z49-tail ;;
                 z49) next=z39; plan_mode=plan-z39 ;;
                 *-mid) next=${label%-mid}; plan_mode=plan-$next-tail ;;
+                *-part) next=${label%-part}; plan_mode=plan-$next-continue ;;
             esac
             if [[ -n $next ]]; then
                 if submit "rar-g451-l13-$next-plan" "$SLURM_JOB_ID:$l:$q" \
@@ -256,7 +265,7 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
                     products+=("$next-planner.failed")
                 fi
             fi
-            if [[ $label != z71 && $label != z59 && $label != *-mid ]]; then
+            if [[ $label != z71 && $label != z59 && $label != *-mid && $label != *-part ]]; then
                 show g451_l13_pair.sbatch >pair.sbatch
                 products+=(pair.sbatch)
                 if submit "rar-g451-l13-$label-pair" "$SLURM_JOB_ID:$l:$q" \
@@ -323,22 +332,22 @@ raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && ( $4 == l || $4 == q ) ]]
         label=${mode#run-}
         if [[ $mode == run ]]; then label=z71; fi
-        [[ $label =~ ^z(0|[1-9][0-9]?)(-mid)?$ ]]
-        planner=$base/analysis/g451_l13_${label}_plan_$3 model=$4
+        [[ $label =~ ^z(0|[1-9][0-9]?)(-mid)?$ || $label =~ ^z[0-3]-part$ ]]
+        planner=$base/analysis/g451_l13_${label%-part}_plan_$3 model=$4
         verify "$planner" "G451_L13_${label^^}_RUNS_SUBMITTED"
         grep -Fxq "$model $SLURM_JOB_ID" "$planner/children.txt"
         cmp "$0" "$planner/job.sbatch"
         test "$rev" = "$(cat "$planner/revision.txt")"
         out=$base/runs/g451_l13_${label}_${model}_$SLURM_JOB_ID
         init
-        py - "$planner/plan.json" "$model" <<'PY' >policy.json
+        py - "$planner/plan.json" "$model" "$label" <<'PY' >policy.json
 import json
 from pathlib import Path
 import shutil
 import sys
 
 plan = json.loads(Path(sys.argv[1]).read_text())
-assert plan["ready"]
+assert plan["ready"] and plan.get("output_label", sys.argv[3]) == sys.argv[3]
 free = shutil.disk_usage(".").free
 if free <= plan["required_free_bytes"]:
     raise ValueError("Insufficient space for the planned L13 pair")

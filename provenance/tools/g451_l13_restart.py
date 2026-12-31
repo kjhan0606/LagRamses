@@ -10,7 +10,9 @@ import h5py
 
 from g451_budget import interval, measured_series, project
 from g451_l13_continue import GIB, L12, MAX_HOURS, l13_layout, mpi_accounting
-from g451_l13_history import EPOCHS, LATE_PREDECESSORS, MIDPOINTS, PARENTS, history
+from g451_l13_history import (
+    EPOCHS, LATE_PREDECESSORS, MAX_OUTPUT_NUMBER, MIDPOINTS, PARENTS, PARTIAL_OUTPUTS, at_epoch, history,
+)
 from g451_population import stellar_budget, transition
 from g451_rank_epoch import edit_hydro_transport, replace
 from g451_resources import read_accounting
@@ -26,6 +28,7 @@ L12_Z49 = {model: job for model, (job, _) in L12_REFERENCES["z49"][1].items()}
 PARENT_EPOCH = {label: parents[0] for label, parents in PARENTS.items() if label != "z71"}
 PARENT_EPOCH["z49-tail"] = "z59"
 PARENT_EPOCH.update({f"{target}-tail": midpoint for target, midpoint in MIDPOINTS.items()})
+PARENT_EPOCH.update({f"{target}-continue": partial for partial, target in PARTIAL_OUTPUTS.items()})
 
 
 def read(path):
@@ -195,6 +198,26 @@ def forecast_restart(model, start, saved, recent, background, target, rank_gib, 
                 passes_memory=1.25 * recent["peak_rank_gib"] <= rank_gib)
 
 
+def budgeted_output(measurements, target):
+    """Find the most advanced common aout that fits both time and step budgets."""
+    start = max(row["saved"]["aexp"] for row in measurements.values())
+    lo, hi = start, target * (1 - 2.e-11)
+    choice = None
+    for _ in range(32):
+        trial = (lo + hi) / 2
+        if not lo < trial < hi:
+            break
+        forecasts = {m: forecast_restart(m, target=trial, **data) for m, data in measurements.items()}
+        if all(row["passes_time"] and row["passes_memory"] for row in forecasts.values()):
+            choice = (trial, forecasts)
+            lo = trial
+        else:
+            hi = trial
+    if choice is not None and not matches(start, choice[0]):
+        return choice
+    return None
+
+
 def reference_a(runs, label):
     stage, models = L12_REFERENCES[label]
     reference = {m: read(runs / f"g451_{stage}_{m}_{job}" / "summary.json")
@@ -216,24 +239,26 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
 
     runs = base / "runs"
     parent_stage = PARENT_EPOCH[destination]
-    label = destination.removesuffix("-tail")
+    label = destination.removesuffix("-tail").removesuffix("-continue")
     goal = label.removesuffix("-mid")
     target = reference_a(runs, label) if label in L12_REFERENCES else EPOCHS[label]
     tail_target = EPOCHS[goal] if goal != label else None
     if destination == "z59":
         tail_target = reference_a(runs, "z49")
 
-    model_plans, decks, transports, tail = {}, {}, {}, {}
+    model_plans, decks, transports, tail, measurements = {}, {}, {}, {}, {}
     for model, job in (("l", left), ("q", right)):
         number, ancestry = history(runs, parent_stage, model, job)
+        if number == MAX_OUTPUT_NUMBER:
+            raise ValueError("The next L13 dump would exceed the RAMSES output number")
         parent, (start_stage, start_path) = ancestry[0][1], ancestry[1]
         parent_policy = read(parent / "policy.json")
         if read(ancestry[-1][1] / "capacity.json") != capacity:
             raise ValueError("L13 history used a different input layout")
         saved, start = read(parent / "summary.json"), read(start_path / "summary.json")
         if (any(row["model"] != model for row in (saved, start))
-                or not matches(saved["aexp"], EPOCHS[parent_stage])
-                or not matches(start["aexp"], EPOCHS[start_stage])
+                or not at_epoch(parent_stage, saved["aexp"])
+                or not at_epoch(start_stage, start["aexp"])
                 or not matches(saved["aexp"], parent_policy["scheduled_aout"])
                 or saved["step"] > parent_policy["nstepmax"]
                 or start["step"] != parent_policy["start_step"]
@@ -256,7 +281,9 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
             bill = dict(table[job], JobIDRaw=job, ElapsedRaw=measured["elapsed_s"])
             timing = measured_series(parent, model, number, bill, saved, ranks,
                                      start["step"], start["aexp"])
-        budget = forecast_restart(model, start, saved, measured, background, target, rank_gib, timing=timing)
+        measurements[model] = dict(start=start, saved=saved, recent=measured, background=background,
+                                   rank_gib=rank_gib, timing=timing)
+        budget = forecast_restart(model, target=target, **measurements[model])
         if tail_target is not None:
             remainder = forecast_restart(model, start, saved, measured, background, tail_target, rank_gib,
                                          from_a=target, timing=timing)
@@ -291,14 +318,32 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
     free = shutil.disk_usage(base / "runs").free
     budgets = [*model_plans.values(), *tail.values()]
     required = 2 * sum(p["estimated_dump_bytes"] for p in budgets) + 8 * GIB
-    ready = free > required and all(p["passes_time"] and p["passes_memory"] for p in budgets)
+    enough_storage_and_memory = free > required and all(p["passes_memory"] for p in budgets)
+    ready = enough_storage_and_memory and all(p["passes_time"] for p in budgets)
+    output_label = label
+    partial = f"{label}-part"
+    full_target = None
+    if not ready and enough_storage_and_memory and partial in PARTIAL_OUTPUTS:
+        choice = budgeted_output(measurements, target)
+        if choice is not None:
+            aout, shortened = choice
+            output_label = partial
+            full_target = dict(aout=target, models={m: row.copy() for m, row in model_plans.items()})
+            for model, row in model_plans.items():
+                budget = shortened[model]
+                revised = replace(decks[model], "aout", format(row["scheduled_aout"], ".17g"), format(aout, ".17g"))
+                decks[model] = replace(revised, "nstepmax", row["nstepmax"], budget["nstepmax"])
+                row.update(budget, scheduled_aout=aout)
+            ready = True
     for model, deck in decks.items():
         (output / f"{model}.nml").write_text(deck)
-    report = dict(stage=stage, ready=ready, models=model_plans,
+    report = dict(stage=stage, ready=ready, models=model_plans, output_label=output_label,
                   hydro_transport=model_plans["l"]["hydro_transport"], parent_hydro_transport=transports["l"],
                   free_bytes=free, required_free_bytes=required)
     if tail:
         report["remaining_after_intermediate"] = dict(target_a=tail_target, models=tail)
+    if full_target is not None:
+        report["science_target_forecast"] = full_target
     return report
 
 

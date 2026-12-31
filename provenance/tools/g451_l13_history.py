@@ -33,10 +33,24 @@ for target, midpoint in MIDPOINTS.items():
     PARENTS[midpoint] = (parent,)
     PARENTS[target] = (parent, midpoint)
 
+# Each of these science outputs can need several Slurm allocations.
+PARTIAL_OUTPUTS = {f"z{z}-part": f"z{z}" for z in (3, 2, 1, 0)}
+for partial, target in PARTIAL_OUTPUTS.items():
+    PARENTS[partial] = (LATE_PREDECESSORS[target], partial)
+    PARENTS[target] += (partial,)
+MAX_OUTPUT_NUMBER = 99999  # RAMSES output names have five digits.
+
+
+def at_epoch(label, scale_factor):
+    if label in PARTIAL_OUTPUTS:
+        target = PARTIAL_OUTPUTS[label]
+        return EPOCHS[LATE_PREDECESSORS[target]] < scale_factor < EPOCHS[target]
+    return math.isclose(scale_factor, EPOCHS[label], rel_tol=1.e-11)
+
 
 def history(runs, label, model, job):
     """Return the tip output number and its ancestry, newest first."""
-    if model not in ("l", "q") or label not in EPOCHS:
+    if model not in ("l", "q") or (label not in EPOCHS and label not in PARTIAL_OUTPUTS):
         raise ValueError("Unexpected G451 L13 checkpoint type")
     paths = []
     output = expected = None
@@ -52,7 +66,7 @@ def history(runs, label, model, job):
 
         plan = json.loads((run / "policy.json").read_text())
         number = plan["output_number"]
-        if (type(number) is not int or not 2 <= number <= len(EPOCHS)
+        if (type(number) is not int or not 2 <= number <= MAX_OUTPUT_NUMBER
                 or plan.get("input_number", number - 1) != number - 1
                 or expected is not None and number != expected):
             raise ValueError("The L13 restart record names a different parent output")
@@ -63,6 +77,10 @@ def history(runs, label, model, job):
         parent = Path(plan["parent"])
         for candidate in PARENTS[label]:
             if parent == runs / f"g451_l13_{candidate}_{model}_{job}":
+                if label in PARTIAL_OUTPUTS or candidate in PARTIAL_OUTPUTS:
+                    start, end = plan["start_aexp"], plan["scheduled_aout"]
+                    if not at_epoch(candidate, start) or not at_epoch(label, end) or start >= end:
+                        raise ValueError("The L13 continuation record has an invalid expansion interval")
                 label = candidate
                 break
         else:
