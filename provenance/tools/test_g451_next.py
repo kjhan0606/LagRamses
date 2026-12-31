@@ -162,11 +162,11 @@ class Release(unittest.TestCase):
 
     def test_failure_reason(self):
         diagnostic="traceback\nValueError: check the measured rates and consider the intermediate epoch\n"
-        failed="1892584|FAILED|1:0"
+        failed="1907973|FAILED|1:0"
         self.assertEqual(window.check_direct(failed,diagnostic),"split")
-        self.assertEqual(window.check_direct("1892584|COMPLETED|0:0",""),"skip")
-        for record,log in [(failed,"unrelated"),("1892584|CANCELLED|1:0",diagnostic),
-                           (failed,diagnostic+"another failure"),("1892584|TIMEOUT|0:0",diagnostic)]:
+        self.assertEqual(window.check_direct("1907973|COMPLETED|0:0",""),"skip")
+        for record,log in [(failed,"unrelated"),("1907973|CANCELLED|1:0",diagnostic),
+                           (failed,diagnostic+"another failure"),("1907973|TIMEOUT|0:0",diagnostic)]:
             with self.assertRaises(ValueError):
                 window.check_direct(record,log)
 

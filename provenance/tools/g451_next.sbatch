@@ -67,16 +67,16 @@ extra=()
 if [[ $mode == split ]]; then
     # Do not retry failures in the parent simulations, physics, storage,
     # script verification or sbatch itself. A normal submission is a no-op.
-    pin=f19744198dd88a4d34da43ad6fed202bb8963c97
-    direct=$base/analysis/g451_next_1892584
+    pin=1dccf920066ea50a08f8051ad42d9da8130e31dc
+    direct=$base/analysis/g451_next_1907973
     grep -Fxq "$pin" "$direct/revision.txt"
     cmp "$direct/job.sbatch" <(git -C "$repo" show "$pin:provenance/tools/g451_next.sbatch")
-    sacct -XnP -j 1892584 -o JobID,State,ExitCode >outcome.psv
+    sacct -XnP -j 1907973 -o JobID,State,ExitCode >outcome.psv
     action=$(PYTHONPATH="$out/tools" "$python" -sB -c '
 from pathlib import Path
 import sys
 from g451_window import check_direct
-print(check_direct(Path("outcome.psv").read_text(),Path(sys.argv[1]).read_text()))' "$base/logs/g451_next_1892584.err")
+print(check_direct(Path("outcome.psv").read_text(),Path(sys.argv[1]).read_text()))' "$base/logs/g451_next_1907973.err")
     if [[ $action == skip ]]; then
         verify "$direct" G451_NEXT_SUBMITTED "$pin" inputs.sha256
         sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 tests.log outcome.psv >artifacts.sha256
@@ -86,7 +86,7 @@ print(check_direct(Path("outcome.psv").read_text(),Path(sys.argv[1]).read_text()
     [[ $action == split && -s $direct/FAILED && ! -e $direct/COMPLETE && ! -e $direct/plan.json ]]
     [[ ! -e $base/analysis/g451_direct_1907888_1804895 ]]
     (cd "$direct"; sha256sum --strict --status -c inputs.sha256 parents.sha256)
-    sha256sum "$direct"/{inputs.sha256,parents.sha256,FAILED} "$base/logs/g451_next_1892584.err" >>parents.sha256
+    sha256sum "$direct"/{inputs.sha256,parents.sha256,FAILED} "$base/logs/g451_next_1907973.err" >>parents.sha256
     extra=(outcome.psv mid/effective.nml mid/policy.json)
 fi
 verify "$base/analysis/g451_budget_1907935" 'G451_BUDGET_VERIFIED z29' 2b1ca8a8aed75dbe9aab59ff796ba6ab4c5e69dc parents.sha256

@@ -36,9 +36,9 @@ def split_times(budget,estimates):
 
 
 def check_direct(accounting,stderr):
-    if accounting.strip()=="1892584|COMPLETED|0:0":
+    if accounting.strip()=="1907973|COMPLETED|0:0":
         return "skip"
-    if (accounting.strip()=="1892584|FAILED|1:0" and
+    if (accounting.strip()=="1907973|FAILED|1:0" and
             stderr.rstrip().endswith("\nValueError: check the measured rates and consider the intermediate epoch")):
         return "split"
     raise ValueError("Direct submission did not stop at the forecast check")
