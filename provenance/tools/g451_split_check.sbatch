@@ -25,7 +25,8 @@ echo "$rev" >revision.txt
 mkdir -p tools results/g451_z39_1804886
 for f in g451_remap_restart.py g451_resume.sbatch zoom_hydro_runtime.sh \
          zoom_resume.py test_zoom_z29_restart.py g451_pair_update.sbatch \
-         g451_birth_conditions.py ramses_snapshot_units.py test_g451_split.py; do
+         g451_birth_conditions.py g451_rank_epoch.py g451_writer.py \
+         ramses_snapshot_units.py test_g451_split.py; do
     show "provenance/tools/$f" >"tools/$f"
 done
 for f in check_grafic_zoom_reader.py check_qumond_cosmo_step.py; do show "tests/$f" >"tools/$f"; done
