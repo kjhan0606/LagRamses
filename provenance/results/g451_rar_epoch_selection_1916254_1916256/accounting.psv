@@ -1,0 +1,5 @@
+JobID|JobName|State|ExitCode|Elapsed|ReqTRES|AllocTRES
+1916188|rar-g451-l13-z71-plan|CANCELLED by 10396|0:0|00:00:00|billing=1,cpu=1,mem=4G,node=1|
+1916190|rar-g451-ic-resolution-z71-register|CANCELLED by 10396|0:0|00:00:00|billing=1,cpu=1,mem=2G,node=1|
+1916254|rar-g451-l13-z71-plan|PENDING|0:0|00:00:00|billing=1,cpu=1,mem=4G,node=1|
+1916256|rar-g451-ic-resolution-z71-register|PENDING|0:0|00:00:00|billing=1,cpu=1,mem=2G,node=1|

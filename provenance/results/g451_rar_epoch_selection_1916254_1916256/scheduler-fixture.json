@@ -1,0 +1,41 @@
+[
+  {
+    "case": "unresolved_stars",
+    "submissions": 1,
+    "dependency": "--dependency=afterok:801",
+    "inclinations": [],
+    "marker": "G451_L13_Z29_RESOURCE_REVIEW"
+  },
+  {
+    "case": "no_shared_acceleration",
+    "submissions": 2,
+    "dependency": "--dependency=afterok:801:820",
+    "inclinations": [],
+    "marker": "G451_L13_Z29_RESOURCE_REVIEW"
+  },
+  {
+    "case": "no_shared_projection",
+    "submissions": 2,
+    "dependency": "--dependency=afterok:801:820",
+    "inclinations": [],
+    "marker": "G451_L13_Z29_RESOURCE_REVIEW"
+  },
+  {
+    "case": "shared_projection",
+    "submissions": 2,
+    "dependency": "--dependency=afterok:801:820",
+    "inclinations": [
+      60
+    ],
+    "marker": "G451_L13_STELLAR_RAR_READY z39"
+  },
+  {
+    "case": "projection_registration_failed",
+    "submissions": 0
+  },
+  {
+    "case": "present_epoch",
+    "submissions": 1,
+    "inclinations": []
+  }
+]
