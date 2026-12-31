@@ -28,11 +28,11 @@ RUNTIME = '141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334'
 # can be one checkpoint ahead after the earlier split at z=34.
 FIXED_EPOCHS = {'same39': (39, 29, 5), 'same29': (29, 24, 6), 'same24': (24, 19, 7),
                 'same19': (19, 14, 8), 'same14': (14, 9, 9), 'same9': (9, 7, 10),
-                'qfirst39': (39, 29, 5)}
+                'same7': (7, 4, 11), 'qfirst39': (39, 29, 5)}
 FIXED_PARENTS = {'same39': ('llf32', 'recover64'), 'qfirst39': ('recover64',),
                  'same29': ('early', 'early64', 'same39', 'qfirst39'),
                  'same24': ('standard', 'follow', 'same29'),
-                 'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',)}
+                 'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',), 'same7': ('same9',)}
 
 
 def fixed_memory_gib(model, transport):

@@ -332,7 +332,7 @@ def steady():
             parents[model] = p
         intervals = (('early', 5, 1/40, 29), ('same29', 6, 1/30, 24),
                      ('same24', 7, 1/25, 19), ('same19', 8, 1/20, 14),
-                     ('same14', 9, 1/15, 9), ('same9', 10, 1/10, 7))
+                     ('same14', 9, 1/15, 9), ('same9', 10, 1/10, 7), ('same7', 11, 1/8, 4))
         for route, number, a, z in intervals:
             new = {}
             plan = paired_budget(name, parents, FIXED_EPOCHS[route][0]) if route != 'early' else None

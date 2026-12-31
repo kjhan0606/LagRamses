@@ -492,17 +492,38 @@ def test():
                               target, root/'after_z9', submit_z7)
         assert restart.interval('l', 10, 'same9') == (9, 7, 32)
         assert restart.interval('q', 11, 'same9') == (9, 7, 64)
-        assert z7 == dict(l='500', q='501', pair='502', rar='503', resolution='504')
+        assert z7 == dict(l='500', q='501', pair='502', rar='503', resolution='504', forward='505')
         assert all('--same-z9' in cmd and '--dependency=afterok:495' in cmd for cmd in z7_commands[:2])
         assert z7_commands[2][-8:] == ['z7', '402', 'a'*40, '500', '501', '400', '401', '00011']
         assert '--job-name=rar-g451-rar-z7' in z7_commands[3]
         assert z7_commands[4][-5:] == ['z7', '502', '501', 'a'*40, '503']
+        assert '--dependency=afterok:495:502,afterany:503:504' in z7_commands[5]
+        assert z7_commands[5][-9:] == [str(forward.TOOLS/'g451_forward.sbatch'),
+                                      'a'*40, '7', '500', '501', '502', 'a'*40, '503', '504']
+
+        z4_commands = []
+        def submit_z4(args):
+            z4_commands.append(args)
+            return str(599 + len(z4_commands))
+
+        target['mode'] = '--same-z7'
+        for model, number in (('l', 11), ('q', 12)):
+            target['models'][model]['policy']['input_number'] = number
+        z4 = forward.dispatch('a'*40, '505', 7, dict(l='500', q='501'), '502', 'a'*40,
+                              target, root/'after_z7', submit_z4)
+        assert restart.interval('l', 11, 'same7') == (7, 4, 32)
+        assert restart.interval('q', 12, 'same7') == (7, 4, 64)
+        assert z4 == dict(l='600', q='601', pair='602', rar='603', resolution='604')
+        assert all('--same-z7' in cmd and '--dependency=afterok:505' in cmd for cmd in z4_commands[:2])
+        assert z4_commands[2][-8:] == ['z4', '502', 'a'*40, '600', '601', '500', '501', '00012']
+        assert '--job-name=rar-g451-rar-z4' in z4_commands[3]
+        assert z4_commands[4][-5:] == ['z4', '602', '601', 'a'*40, '603']
         reviews = {}
-        for z in (19, 9):
+        for z in (19, 9, 7):
             fixture = root / f'review_at_z{z}'
             fixture.mkdir()
             reviews[str(z)] = check_rotation_review(fixture, z)
-        print('PASS recovery decks, population checks and rotation-dependent continuation to z7')
+        print('PASS recovery decks, population checks and rotation-dependent continuation to z4')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
@@ -511,7 +532,7 @@ def test():
                                   first_births=first_births,
                                   later_commands=later_commands,review_z19_commands=z19_commands,
                                   after_z19_commands=late_commands,after_z14_commands=z9_commands,
-                                  after_z9_commands=z7_commands, rotation_review_examples=reviews,
+                                  after_z9_commands=z7_commands, after_z7_commands=z4_commands, rotation_review_examples=reviews,
                                   hydro_launched=False))
 
 
