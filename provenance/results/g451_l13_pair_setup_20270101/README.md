@@ -18,7 +18,7 @@ criterion applies within the measured stellar association's
 R200c, using the finest mass class. The analysis validates the
 CDM identities a second time in the later snapshot.
 
-The [sixteen software tests](tests.log) use small fixtures.
+The [sixteen software tests](tests.txt) use small fixtures.
 The Slurm analysis reads the verified pair and writes compact
 measurement tables. It requests two CPUs and 16 GiB for
 up to 90 minutes. The two integrations schedule their own
