@@ -1,0 +1,37 @@
+[
+  {
+    "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_l4_8_NiaQ2SN1/output_00004/data_00004.h5",
+    "recorded_sha256": "06298d273e451dd39ccf0ea3aa4adcbdaa3d370a3471476d21cd44208346dd21",
+    "bytes": 17016541928,
+    "allocated_bytes": 17028874240,
+    "completed_evaluation": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l128_1898620/COMPLETE"
+  },
+  {
+    "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_l4_128_tRZ7tKZF/output_00004/data_00004.h5",
+    "recorded_sha256": "4a45a99cfacc3c42f58fe5ab63c94f81f510a2cfc3a18fa7eaca0f752c73eb59",
+    "bytes": 17016549280,
+    "allocated_bytes": 17016553472,
+    "completed_evaluation": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l128_1898620/COMPLETE"
+  },
+  {
+    "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1895711/output_00003/data_00003.h5",
+    "recorded_sha256": "edd859ffeaafd0ab6974ff496ab868e666a675284cf2aec624600e300eaafba9",
+    "bytes": 10852321432,
+    "allocated_bytes": 10852335616,
+    "completed_evaluation": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_q480_1898581/COMPLETE"
+  },
+  {
+    "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896533/output_00003/data_00003.h5",
+    "recorded_sha256": "f0b70cb889c05117dd30c2fab60e454528f4b40435fb6ad49b2f5d1ea7634056",
+    "bytes": 17016534280,
+    "allocated_bytes": 17016537088,
+    "completed_evaluation": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l128_1898609/COMPLETE"
+  },
+  {
+    "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896534/output_00003/data_00003.h5",
+    "recorded_sha256": "936814ce3de6e110c72ed91729f4d81a95046a14c605faa48ccc346924023eff",
+    "bytes": 10852326808,
+    "allocated_bytes": 10852335616,
+    "completed_evaluation": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_q128_1898668/COMPLETE"
+  }
+]
