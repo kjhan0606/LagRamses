@@ -1,5 +1,5 @@
 job_id	purpose	original_partitions	available_partitions	state_at_024854_kst	estimated_start_kst
-1912084	L12 view from the verified L13 ICs	normal	normal,normal1	PENDING
-1912085	L13 hydro reader inputs	normal	normal,normal1	PENDING
+1912084	L12 view from the verified L13 ICs	normal	normal,normal1	PENDING	unavailable
+1912085	L13 hydro reader inputs	normal	normal,normal1	PENDING	unavailable
 1913267	Lambda CDM evolution to z=39	normal	normal,normal1,normal2	PENDING	2027-01-02T08:02:05+09:00
 1913546	QUMOND evolution to z=29	normal	normal,normal1,normal2	PENDING	2027-01-02T08:02:05+09:00
