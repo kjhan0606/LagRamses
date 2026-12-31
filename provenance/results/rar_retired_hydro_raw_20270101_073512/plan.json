@@ -1,0 +1,313 @@
+{
+  "root": "/gpfs/kjhan/RAR_QUMOND",
+  "inventory_date": "2026-12-27",
+  "candidates": [
+    {
+      "job": 1782431,
+      "path": "runs/astra_velocity_q_1782431/output_00001/data_00001.h5",
+      "fingerprint": [
+        10653558992,
+        10653564928,
+        45,
+        666003618,
+        1,
+        10396,
+        1797645320861060432
+      ],
+      "original_sha256": "a5b9526272fc84c559eed27fca3b3066d11ad6223ecf75b89b0f1f25ed4a1f9e"
+    },
+    {
+      "job": 1782432,
+      "path": "runs/astra_velocity_n_1782432/output_00001/data_00001.h5",
+      "fingerprint": [
+        10653558992,
+        10653564928,
+        45,
+        666023572,
+        1,
+        10396,
+        1797645296104770533
+      ],
+      "original_sha256": "b22eeaf4405494aea9c66bf2cfa44d9f1abeafd37270ef484bacaccb58c178ac"
+    },
+    {
+      "job": 1766148,
+      "path": "runs/lcdm_g434_qumond_epoch_1766148/zoom/output_00001/data_00001.h5",
+      "fingerprint": [
+        24821359320,
+        24821366784,
+        45,
+        611194042,
+        1,
+        10396,
+        1797577556343776396
+      ],
+      "original_sha256": "6246dd1e37bd4b6a1f9153b045eda6b10ca9b65c29a594e5c40974989d3082c4"
+    }
+  ],
+  "verified_diagnostics": {
+    "runs/astra_velocity_q_1782431/summary.json": "630ce531c1eed4453a41203e9f94f7516cba9f5ac7f82603825f2f32124db534",
+    "runs/astra_velocity_q_1782431/output_00001/info_00001.txt": "edbefcd36a84003eb8253e39cb1a23708fee10ccb075d2c75516e0344f4f69e6",
+    "runs/astra_velocity_q_1782431/full.sha256": "56dd68fa092be5fff68f32a318ab9fd02517c0fcebd87c29482c41e4ebbeac59",
+    "runs/astra_velocity_n_1782432/summary.json": "eb5e35ba5b0d86915b96ab01feb113d4a75edd4ccd5d2a18449be78079dea760",
+    "runs/astra_velocity_n_1782432/output_00001/info_00001.txt": "6d0ce6a9b40d65a7275e2f6a65e632ecf3cdc316f8ff6c189d09c7937d092651",
+    "runs/astra_velocity_n_1782432/full.sha256": "e803bd0d8a8efeab1df2e38718bdd353122afbad1a8b6f387511c1b042559db5",
+    "runs/lcdm_g434_qumond_epoch_1766148/zoom/verification.json": "654a6f5c1aa5c8562caf71bb4c4bb6cbc2fe1a3a23daed43a34b835c5b235b3f",
+    "runs/lcdm_g434_qumond_epoch_1766148/zoom/output_00001/info_00001.txt": "0a0f950aab911a6fe2867c950dc70ccfc832288831a3774ee5d01326624353f2",
+    "analysis/peak_velocity_interaction_1782436/summary.json": "58e62376bbdc29eed17ed321c33b3d717b8a38beb0b0058afd5ed48f1b4000dc",
+    "analysis/peak_velocity_fourway_1782473/summary.json": "ead54d0fe57640e06f0aae2015a4a2afd4be0fb03a2e529a31ce7050555642ce",
+    "analysis/peak_velocity_fourway_1782520/summary.json": "e4747ae93fdaad2fb3a365be4abd4e167da990e648c47b39eeee8493b0ad04e3",
+    "analysis/peak_density_exchange_1789308/summary.json": "3b067845cc6b27e6682863545001b1e058bee52e381c15285683b54319ca3b25",
+    "analysis/peak_density_exchange_1789319/summary.json": "eb412d6eb0288e4e04d30a07181d1f23aabe2b977ff268bf5095591685bc7bee",
+    "analysis/peak_seed_spin_1794080/summary.json": "9d9784f943c08cc5e2c51965ed18cc74dfcb76a977eb89232ca90105decfbd93",
+    "analysis/peak_seed_spin_1794080/report.txt": "a25b8f35547808d7a914ccc580b3212303ab84261bbdca44287de4e07f9ccc70",
+    "analysis/g434_matched_late_pair_1766149/density.json": "a39ba8109e2bd9ca4ffa6f7afc34c967d00f908e3ac964458b721b6f6a079178",
+    "analysis/g434_matched_late_pair_1766149/thermal.json": "3f80d0deac37006b3a7148619797f7905dd3936f7dd9125e51cb191b6996b1f0",
+    "analysis/g434_matched_late_pair_1766149/jeans.json": "432a78fc74f11d50d982edb6ad3f95d976abf31fabe75e008c24fbee8e6cb214"
+  },
+  "historical_links": [
+    {
+      "link": "analysis/peak_density_exchange_1789308/ns",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_n_1782432",
+      "analysis": "peak_density_exchange_1789308"
+    },
+    {
+      "link": "analysis/peak_density_exchange_1789308/qs",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_q_1782431",
+      "analysis": "peak_density_exchange_1789308"
+    },
+    {
+      "link": "analysis/peak_density_exchange_1789319/ns",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_n_1782432",
+      "analysis": "peak_density_exchange_1789319"
+    },
+    {
+      "link": "analysis/peak_density_exchange_1789319/qs",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_q_1782431",
+      "analysis": "peak_density_exchange_1789319"
+    },
+    {
+      "link": "analysis/peak_seed_spin_1794065/ns",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_n_1782432",
+      "analysis": "peak_seed_spin_1794065"
+    },
+    {
+      "link": "analysis/peak_seed_spin_1794065/qs",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_q_1782431",
+      "analysis": "peak_seed_spin_1794065"
+    },
+    {
+      "link": "analysis/peak_seed_spin_1794080/ns",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_n_1782432",
+      "analysis": "peak_seed_spin_1794080"
+    },
+    {
+      "link": "analysis/peak_seed_spin_1794080/qs",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_q_1782431",
+      "analysis": "peak_seed_spin_1794080"
+    },
+    {
+      "link": "analysis/peak_velocity_fourway_1782473/ns",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_n_1782432",
+      "analysis": "peak_velocity_fourway_1782473"
+    },
+    {
+      "link": "analysis/peak_velocity_fourway_1782473/qs",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_q_1782431",
+      "analysis": "peak_velocity_fourway_1782473"
+    },
+    {
+      "link": "analysis/peak_velocity_fourway_1782520/ns",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_n_1782432",
+      "analysis": "peak_velocity_fourway_1782520"
+    },
+    {
+      "link": "analysis/peak_velocity_fourway_1782520/qs",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_q_1782431",
+      "analysis": "peak_velocity_fourway_1782520"
+    },
+    {
+      "link": "analysis/peak_velocity_interaction_1782436/ns",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_n_1782432",
+      "analysis": "peak_velocity_interaction_1782436"
+    },
+    {
+      "link": "analysis/peak_velocity_interaction_1782436/qs",
+      "run_directory": "/gpfs/kjhan/RAR_QUMOND/runs/astra_velocity_q_1782431",
+      "analysis": "peak_velocity_interaction_1782436"
+    }
+  ],
+  "protected": {
+    "analysis/g451_repack_1895712/output_00003/data_00003.h5": [
+      17016526600,
+      17016537088,
+      45,
+      679421906,
+      1,
+      10396,
+      1798587643107946453
+    ],
+    "analysis/g451_repack_1896246/output_00003/data_00003.h5": [
+      17016526600,
+      17016537088,
+      45,
+      676457080,
+      1,
+      10396,
+      1798591466597857826
+    ],
+    "runs/fdm_g434_hjm_matched_mesh_1768094/output_00001/data_00001.h5": [
+      31138643648,
+      31138643968,
+      45,
+      607278993,
+      1,
+      10396,
+      1797486951501100162
+    ],
+    "runs/fdm_g434_parent_restart_1767746/output_00002/data_00002.h5": [
+      31138643648,
+      31138643968,
+      45,
+      669458983,
+      1,
+      10396,
+      1797483934109783780
+    ],
+    "runs/g434_work_match_L461JoC1/trial/output_00001/data_00001.h5": [
+      24817914040,
+      24817926144,
+      45,
+      614785767,
+      1,
+      10396,
+      1797757290015983493
+    ],
+    "runs/g451_epoch_l_1801900/output_00001/data_00001.h5": [
+      17040151800,
+      17040162816,
+      45,
+      671070196,
+      1,
+      10396,
+      1798045060300087313
+    ],
+    "runs/g451_epoch_q_1801899/output_00001/data_00001.h5": [
+      10839950448,
+      10839965696,
+      45,
+      671710353,
+      1,
+      10396,
+      1798004122812614241
+    ],
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": [
+      17016522480,
+      17016537088,
+      45,
+      679015955,
+      1,
+      10396,
+      1798265964146935848
+    ],
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5": [
+      10852315008,
+      10854858752,
+      45,
+      679712345,
+      1,
+      10396,
+      1798144445670682352
+    ],
+    "runs/g451_resume_l_1802556/output_00002/data_00002.h5": [
+      17031056120,
+      17045651456,
+      45,
+      675302776,
+      1,
+      10396,
+      1798087646039836048
+    ],
+    "runs/g451_resume_q_1802555/output_00002/data_00002.h5": [
+      10839950448,
+      10854858752,
+      45,
+      670781991,
+      1,
+      10396,
+      1798034266488424883
+    ],
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": [
+      17004660696,
+      17004675072,
+      45,
+      237088050,
+      1,
+      10396,
+      1798626894104820460
+    ],
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": [
+      10865654568,
+      10865655808,
+      45,
+      676785367,
+      1,
+      10396,
+      1798478547430907927
+    ],
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": [
+      10883748248,
+      10883760128,
+      45,
+      684190458,
+      1,
+      10396,
+      1798730006760208839
+    ],
+    "runs/peak_long_retry_1778502/output_00001/data_00001.h5": [
+      3629317024,
+      3640655872,
+      45,
+      665639346,
+      1,
+      10396,
+      1797618108517270234
+    ],
+    "runs/qumond_g434_sources_1764313/output_00002/data_00002.h5": [
+      15432645264,
+      15435038720,
+      45,
+      662589635,
+      1,
+      10396,
+      1797413103947536742
+    ],
+    "runs/qumond_g434_sources_1764616/output_00003/data_00003.h5": [
+      15432645264,
+      15435038720,
+      45,
+      662713980,
+      1,
+      10396,
+      1797427888544865352
+    ],
+    "runs/qumond_g434_sources_1765503/output_00001/data_00001.h5": [
+      15432645264,
+      15435038720,
+      45,
+      664677595,
+      1,
+      10396,
+      1797441972090621637
+    ],
+    "runs/qumond_g434_sources_1765639/output_00005/data_00005.h5": [
+      15432645264,
+      15435038720,
+      45,
+      667233890,
+      1,
+      10396,
+      1797572810513366535
+    ]
+  }
+}

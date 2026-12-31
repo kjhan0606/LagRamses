@@ -1,0 +1,13 @@
+{
+  "completed_kst": "2027-01-01T07:35:13.162901+09:00",
+  "removed_files": 3,
+  "logical_bytes": 46128477304,
+  "allocated_bytes": 46128496640,
+  "protected_files_verified": 19,
+  "saved_diagnostics_verified": 18,
+  "verified_paths_absent": [
+    "runs/astra_velocity_q_1782431/output_00001/data_00001.h5",
+    "runs/astra_velocity_n_1782432/output_00001/data_00001.h5",
+    "runs/lcdm_g434_qumond_epoch_1766148/zoom/output_00001/data_00001.h5"
+  ]
+}

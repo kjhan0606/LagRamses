@@ -1,0 +1,19 @@
+{
+  "grammar": {
+    "active_rows": 141,
+    "rar_rows": 23,
+    "rar_submission_rows": 23,
+    "rar_active_scripts_checked": 20,
+    "rar_command_files_unavailable": 0,
+    "candidate_references": 0
+  },
+  "syntax": {
+    "active_rows": 31,
+    "rar_rows": 0,
+    "rar_submission_rows": 0,
+    "rar_active_scripts_checked": 0,
+    "rar_command_files_unavailable": 0,
+    "candidate_references": 0
+  },
+  "checked_kst": "2027-01-01T07:35:13.134228+09:00"
+}
