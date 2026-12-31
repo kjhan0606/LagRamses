@@ -216,8 +216,12 @@ def test():
                 raise AssertionError('An unapproved pressure fix passed the template check')
 
         table = read_accounting(ROOT/'rss_test.psv')
-        jobs = dict(l='1804895',q='91')
+        jobs = dict(l='92',q='91')
         paths = example(root,jobs,table)
+        old = paths['l']/'effective.nml'
+        old.write_text(restart.edit_hydro_transport(old.read_text(), transport))
+        policy = paths['l']/'policy.json'
+        save(policy, forward.load(policy) | dict(hydro_transport=transport))
         data = restart.verify_recovered_q39(paths['q'])
         with h5py.File(data,'r+') as f:
             f['header'].attrs.modify('ncpu',16)
@@ -236,8 +240,10 @@ def test():
         assert restart.verify_recovered_q39(paths['q']) == data
 
         plan = forward.plan_first(paths,jobs,table,BASE/'builds',ROOT)
-        assert plan['models']['q']['policy']['hydro_transport'] == transport
-        assert " riemann='llf'" in (root/'q'/'effective.nml').read_text().splitlines()
+        for model in ('l', 'q'):
+            assert plan['models'][model]['policy']['hydro_transport'] == transport
+            settings = {line.strip() for line in (root/model/'effective.nml').read_text().splitlines()}
+            assert {"riemann='llf'", "slope_type=9"} <= settings
         expected = {'l':(8,32,False),'q':(64,64,True)}
         for m, (w,r,preserve) in expected.items():
             p = plan['models'][m]['policy']
@@ -252,6 +258,8 @@ def test():
         ids = forward.dispatch('a'*40,'95',39,jobs,'98','b'*40,plan,root/'claim',submit)
         assert ids==dict(l='100',q='101',pair='102',forward='103',rar='104',resolution='105')
         assert all('--recovered-z39' in cmd and '--dependency=afterok:95' in cmd for cmd in commands[:2])
+        assert commands[0][-4:-1] == ['92', 'l', '91']
+        assert commands[1][-4:-1] == ['91', 'q', '92']
         assert '--dependency=afterok:95:100:101' in commands[2]
         assert commands[2][-6:]==['a'*40,'z29','98','b'*40,'100','101']
         assert '--dependency=afterok:95:102' in commands[3]

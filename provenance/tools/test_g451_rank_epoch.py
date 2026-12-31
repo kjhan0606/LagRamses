@@ -322,7 +322,7 @@ def steady():
             p = Path(name)/f'g451_z39_{model}_111'
             p.mkdir()
             mock_output(p, 5, model, end, 1/40)
-            transport = 'llf_sonic_minmod' if model == 'q' else 'hllc_minmod'
+            transport = 'llf_sonic_minmod'
             save(p/'policy.json', dict(start_step=690 if model == 'l' else 621,
                  start_aexp=0.020007157295233967, noutput=1, scheduled_aout=1/40,
                  periodic_steps=10**9, expected_new_dumps=1, expected_backups=0,

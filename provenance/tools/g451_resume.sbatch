@@ -56,8 +56,8 @@ elif [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29
         route=early; phase=z29; previous=z39; marker=Z39; end_marker=Z29
         fixed_epoch=0.033333333333333333; readout=00005; writeout=00006
     elif [[ $1 == --recovered-z39 ]];then
-        [[ ( $3 == q && $4 == 1804895 && $2 != 1907888 ) ||
-           ( $3 == l && $2 == 1804895 && $4 != 1907888 ) ]]
+        [[ ( $3 == q && $2 != 1907888 ) ||
+           ( $3 == l && $4 != 1907888 ) ]]
         route=early64; phase=z29; previous=z39; marker=Z39; end_marker=Z29
         fixed_epoch=0.033333333333333333; readout=00005; writeout=00006
     else

@@ -107,14 +107,15 @@ stage_live_pair(){
     [[ $pin =~ ^[0-9a-f]{40}$ ]]
     local previous=step621 number=00004 pl=1804836 pq=1804835
     if [[ $stage == z29 ]]; then
-        previous=z39; number=00005; pl=1804895
-        # The verified pair supplies the predecessor ID. It may have been
-        # written by a replacement job reading the same earlier checkpoint.
-        local tag left right extra prefix=$base/runs/g451_z39_q_
+        previous=z39; number=00005
+        # Either verified predecessor can have been written by a replacement.
+        local tag left right extra l_prefix=$base/runs/g451_z39_l_ q_prefix=$base/runs/g451_z39_q_
         read -r tag left right extra <"$src/snapshots.txt"
-        [[ $tag == z39 && -z $extra && $right == "$prefix"*/output_00005/data_00005.h5 ]]
-        pq=${right#"$prefix"}; pq=${pq%%/*}
-        [[ $pq =~ ^[1-9][0-9]*$ ]]
+        [[ $tag == z39 && -z $extra && $left == "$l_prefix"*/output_00005/data_00005.h5 &&
+           $right == "$q_prefix"*/output_00005/data_00005.h5 ]]
+        pl=${left#"$l_prefix"}; pl=${pl%%/*}
+        pq=${right#"$q_prefix"}; pq=${pq%%/*}
+        [[ $pl =~ ^[1-9][0-9]*$ && $pq =~ ^[1-9][0-9]*$ && $pl != "$pq" ]]
     fi
     if [[ -n $pqnum ]];then previous=$pair_previous; number=$pair_number; pl=$prev_l; pq=$prev_q; fi
     local qnumber=${pqnum:-$number}
