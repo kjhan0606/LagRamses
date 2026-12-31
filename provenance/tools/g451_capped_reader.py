@@ -1,4 +1,5 @@
 """Stage and audit a native GRAFIC reader run at the L12 IC cutoff."""
+from contextlib import ExitStack
 import json
 import math
 from pathlib import Path
@@ -7,9 +8,11 @@ import sys
 
 import numpy as np
 
+from check_grafic_zoom_reader import HEADER
 from check_qumond_cosmo_step import records
 from g451_grafic_cutoff import CDM, GAS, zero_refinement_mask
 from lcdm_g434_metal_layout import uniform_files
+from lcdm_g434_music_replay import open_field
 
 
 def stage_archive(source, model):
@@ -51,7 +54,6 @@ def prepare(path, model):
     text = path.read_text()
     fields = {
         "nstepmax": "1",
-        "ivar_refine": "0",
         "noutput": "1",
         "aout": "1.1",
         "tout": "1.0d100",
@@ -72,6 +74,7 @@ def prepare(path, model):
                   "abort_on_mg_nonconvergence=.true.", "levelmin=8", "levelmax=20"):
         assert entries.count(entry) == 1, entry
     assert entries.count("use_mond=" + (".true." if model == "q" else ".false.")) == 1
+    assert entries.count("ivar_refine=" + ("0" if model == "q" else "18")) == 1
     for level in range(8, 13):
         folder = Path(f"ic{level}")
         composition = [f"ic_pvar_{slot:05d}" for slot in ([1, 2, 3, 13, 14] if model == "q" else [1, 2, 3, 13])]
@@ -97,18 +100,26 @@ def verify(model):
     normalized = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1", log)
     initial = records(normalized, "RAR_GLOBAL_INVENTORY_V1" + prefix, width)[0]
     assert np.isfinite(initial).all() and initial[0] == 0 and initial[2] == slot
-    assert math.isclose(initial[1], .01, rel_tol=1.e-6)
+    with ExitStack() as stack:
+        _, header, _ = open_field(stack, Path("ic8/ic_deltab"))
+    astart = HEADER.unpack(header)[7]
+    assert math.isclose(astart, .01, rel_tol=1.e-6)
+    # The QUMOND inventory is recorded after the first gas update.
+    assert astart - 1.e-9 <= initial[1] <= (1.02 * astart)
     assert initial[3] > 0 and initial[7] > 0 and initial[slot + 2] > 0
     np.testing.assert_allclose(initial[[9, 10]] / initial[3], [.76, .24], atol=1.e-6, rtol=0)
     cdm_count, cdm_mass = initial[slot + 4:slot + 6]
     assert initial[slot + 6] == initial[-1] == 0
     assert initial[slot + 3] == 7 * sum(grids.values()) + 1
-    result = dict(model=model, source_redshift=1 / initial[1] - 1, initial_max_level=max(grids),
-                  initial_octs=grids, initial_gas_mass_box=initial[3],
-                  initial_tagged_gas_mass_box=initial[slot + 2],
-                  initial_hydro_leaves=int(initial[slot + 3]), initial_cdm_count=int(cdm_count),
-                  initial_cdm_mass_box=cdm_mass)
+    result = dict(model=model, source_redshift=1 / astart - 1, initial_max_level=max(grids),
+                  initial_octs=grids, initial_hydro_leaves=int(initial[slot + 3]),
+                  inventory_scale_factor=initial[1], inventory_gas_mass_box=initial[3],
+                  inventory_tagged_gas_mass_box=initial[slot + 2],
+                  inventory_cdm_count=int(cdm_count), inventory_cdm_mass_box=cdm_mass)
     if model == "l":
+        refmap_levels = [int(level) for level in re.findall(r"RAR_GRAFIC_INIT_REFMAP_V1\s+(\d+)\s+18\b", log)]
+        assert refmap_levels == list(range(9, 13)), refmap_levels
+        result["refmap_initialization_levels"] = refmap_levels
         assert cdm_count == int(cdm_count) and cdm_count > 0
         np.testing.assert_allclose(cdm_mass, 1 - .0493017 / .315, rtol=1.e-7)
         assert "FFT direct solve DONE" in log
