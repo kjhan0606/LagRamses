@@ -41,7 +41,9 @@ for name in g451_l13_capacity test_g451_l13_capacity g451_l13_continue g451_firs
     g451_resources zoom_epoch peak_qpp_p3_epoch lcdm_g434_trace_density; do
     show "tools/$name.py" >"$name.py"
 done
-git -C "$repo" show "$rev:tests/check_qumond_cosmo_step.py" >check_qumond_cosmo_step.py
+for name in check_qumond_cosmo_step check_grafic_zoom_reader; do
+    git -C "$repo" show "$rev:tests/$name.py" >"$name.py"
+done
 module purge
 unset PYTHONOPTIMIZE PYTHONPATH PYTHONHOME LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
