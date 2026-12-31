@@ -1,0 +1,143 @@
+"""Size and submit the first matched G451 L13 checkpoints after both first steps."""
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+from g451_resources import read_accounting
+from zoom_epoch import estimated_checkpoint_bytes
+
+BASE = Path("/gpfs/kjhan/RAR_QUMOND")
+RUNS = BASE / "runs"
+L12 = {"l": ("1801736", "1801900", 8), "q": ("1801737", "1801899", 16)}
+L13 = {"l": (32, 16), "q": (64, 24)}
+MAX_HOURS = 46
+GIB = 1024**3
+
+
+def load(path):
+    return json.loads(path.read_text())
+
+
+def first_step_a(path, model):
+    event = {"l": "after_cooling", "q": "after_native_birth"}[model]
+    stamp = re.compile(r"RAR_GLOBAL_INVENTORY_V1\s*" + event + r"\s+0\s+(\S+)")
+    with path.open() as source:
+        endpoints = [float(match[1]) for line in source if (match := stamp.search(line))]
+    if len(endpoints) != 1 or not .01 < endpoints[0] < .02:
+        raise ValueError(f"Invalid first coarse-step scale factor in {path}")
+    return endpoints[0]
+
+
+def mpi_accounting(table, job, ranks):
+    allocation, run = table[job], table[job + ".0"]
+    if any(row["State"] != "COMPLETED" or row["ExitCode"] != "0:0"
+           or int(row["AllocCPUS"]) != ranks for row in (allocation, run)):
+        raise ValueError("Incomplete MPI job or unexpected allocation " + job)
+    memory = run["MaxRSS"].removesuffix("K")
+    if run["NTasks"] != str(ranks) or not run["MaxRSS"].endswith("K") or not memory.isdecimal():
+        raise ValueError("Unavailable per-rank memory measurement " + job)
+    elapsed = int(run["ElapsedRaw"])
+    if elapsed <= 0 or int(memory) <= 0:
+        raise ValueError("Empty MPI accounting " + job)
+    return dict(elapsed_s=elapsed, peak_rank_gib=int(memory) / 1024**2)
+
+
+def estimate(early, later, prior, new, target, archive_steps, archive_epoch_s):
+    """Scale the measured full L12 interval using the two first-step ratios."""
+    if not (.01 < early < target < 1 and .01 < later < target and archive_steps > 0):
+        raise ValueError("The first steps must precede the common epoch")
+    step_ratio = math.log(early / .01) / math.log(later / .01)
+    steps = math.ceil(archive_steps * step_ratio)
+    time_ratio = new["elapsed_s"] / prior["elapsed_s"]
+    elapsed = archive_epoch_s * step_ratio * time_ratio
+    return dict(estimated_steps=steps, estimated_hours=elapsed / 3600,
+                requested_hours=max(1, math.ceil(1.5 * elapsed / 3600)))
+
+
+def sizing(model, job, table):
+    l12_first, l12_epoch, old_ranks = L12[model]
+    ranks, rank_gib = L13[model]
+    older = RUNS / f"g451_first_{model}_{l12_first}"
+    current = RUNS / f"g451_first_{model}_{job}"
+    archived = RUNS / f"g451_epoch_{model}_{l12_epoch}"
+    target = load(archived / "summary.json")
+    initial = load(current / "summary.json")
+    first = first_step_a(current / "rank_0.log", model)
+    if (initial["finest_ic_level"] != 13 or initial["model"] != model
+            or not math.isclose(first, initial["final_aexp"], rel_tol=1e-12)):
+        raise ValueError("L13 first-step inventory disagrees with the log")
+    prior = mpi_accounting(table, l12_first, old_ranks)
+    recent = mpi_accounting(table, job, ranks)
+    interval = mpi_accounting(table, l12_epoch, old_ranks)
+    projected = estimate(first_step_a(older / "rank_0.log", model), first,
+                         prior, recent, target["aexp"], target["step"], interval["elapsed_s"])
+    reference_data = archived / "output_00001/data_00001.h5"
+    if reference_data.stat().st_size != target["checkpoint_bytes"] or reference_data.is_symlink():
+        raise ValueError("Archived checkpoint size or identity changed")
+    baseline = load(BASE / f"analysis/zoom_first_mass_1801836/{model}.json")
+    size = estimated_checkpoint_bytes(initial, baseline, model, target["checkpoint_bytes"])
+    return dict(**projected, first_step=recent, model=model, aout=target["aexp"],
+                estimated_dump_bytes=size, dumps=1, backups=0,
+                requested_ranks=ranks, requested_rank_gib=rank_gib,
+                requested_node_gib=16 * rank_gib,
+                passes_memory=1.25 * recent["peak_rank_gib"] <= rank_gib,
+                passes_time=projected["requested_hours"] <= MAX_HOURS
+                and 1.25 * projected["estimated_steps"] <= 1024)
+
+
+def submit(revision, owner, stage, first_jobs, plans):
+    job_names = {m: f"rar-g451-l13-epoch-{m}" for m in L13}
+    active = subprocess.check_output(
+        ["squeue", "-h", "-u", os.environ["USER"], "-n", ",".join(job_names.values()), "-o", "%i"],
+        text=True,
+    )
+    if active.strip():
+        raise ValueError("G451 L13 checkpoint jobs already in the queue")
+    claim = BASE / "analysis" / f"g451_l13_epoch_from_{stage}"
+    claim.mkdir()
+    (claim / "owner").write_text(owner + "\n")
+    jobs = {}
+    for model, plan in plans.items():
+        name = job_names[model]
+        command = [
+            "sbatch", "--parsable", "--partition=normal", "--no-requeue",
+            "--kill-on-invalid-dep=yes", f"--dependency=afterok:{owner}", f"--job-name={name}",
+            f'--ntasks={plan["requested_ranks"]}', f'--mem={plan["requested_node_gib"]}G',
+            f'--time={plan["requested_hours"]:02d}:00:00',
+            str(Path.cwd() / "g451_first_step.sbatch"), revision, model, "g451", stage,
+            "l13_epoch", first_jobs["l"], first_jobs["q"],
+        ]
+        job = subprocess.check_output(command, text=True).strip().split(";")[0]
+        if not re.fullmatch(r"[1-9]\d*", job) or job in jobs.values():
+            raise ValueError("Invalid Slurm job id " + job)
+        with (claim / "children.jsonl").open("a") as stream:
+            stream.write(json.dumps(dict(job=job, model=model, command=command)) + "\n")
+        jobs[model] = job
+    shutil.copyfile(claim / "children.jsonl", "children.jsonl")
+    return jobs
+
+
+def main(revision, stage, left, right):
+    first_jobs = {"l": left, "q": right}
+    table = read_accounting("accounting.psv")
+    plans = {model: sizing(model, job, table) for model, job in first_jobs.items()}
+    if not math.isclose(plans["l"]["aout"], plans["q"]["aout"], rel_tol=1e-12):
+        raise ValueError("Archived output clocks differ")
+    free = shutil.disk_usage(RUNS).free
+    required = 2 * sum(row["estimated_dump_bytes"] for row in plans.values()) + 8 * GIB
+    ready = free > required and all(row["passes_memory"] and row["passes_time"] for row in plans.values())
+    report = dict(ready=ready, models=plans, free_bytes=free, required_free_bytes=required)
+    Path("plan.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print(json.dumps(report, allow_nan=False), flush=True)
+    if ready:
+        jobs = submit(revision, os.environ["SLURM_JOB_ID"], stage, first_jobs, plans)
+        print(json.dumps(jobs), flush=True)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

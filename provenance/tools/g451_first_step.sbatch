@@ -163,6 +163,9 @@ if [[ $write_checkpoint == false ]]; then
     echo "${target^^} $model $phase L$finest reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes $free." >policy.txt
 else
     baseline=$base/analysis/zoom_first_mass_1801833
+    if [[ $phase == l13_epoch ]]; then
+        baseline=$base/analysis/zoom_first_mass_1801836
+    fi
     (cd "$baseline"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
     if [[ $phase == l13_epoch ]]; then
         cp "$l13_initial" initial.json

@@ -12,15 +12,19 @@ import numpy as np
 from peak_qpp_p3_epoch import particle_inventory
 
 
+def estimated_checkpoint_bytes(first, baseline, model, reference_bytes):
+    ratio = first['inventory_leaves'] / baseline['inventory_leaves']
+    if model == 'l':
+        ratio = max(ratio, first['initial_cdm'] / baseline['initial_cdm'])
+    return math.ceil(reference_bytes * ratio)
+
+
 def prepare(model, reference, partner, *, fixed_aexp=None):
     # Size the one planned dump using the measured leaves and particles at the
     # first step and a measured reference checkpoint size.
     first = json.loads(Path('initial.json').read_text())
     baseline = json.loads(Path('control.json').read_text())
-    ratio = first['inventory_leaves'] / baseline['inventory_leaves']
-    if model == 'l':
-        ratio = max(ratio, first['initial_cdm'] / baseline['initial_cdm'])
-    projected = math.ceil(reference.stat().st_size * ratio)
+    projected = estimated_checkpoint_bytes(first, baseline, model, reference.stat().st_size)
     free = shutil.disk_usage('.').free
     if free < 2 * projected + 4 * 1024**3:
         raise ValueError('Insufficient free space for checkpoint and growth allowance')
