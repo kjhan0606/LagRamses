@@ -1,0 +1,67 @@
+{
+  "scope": "Native pre-stellar gas-peak snapshots. Reader and projection test.",
+  "l": {
+    "native_snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+    "test_frame": {
+      "centre_box": [
+        0.5045166015625,
+        0.4896240234375,
+        0.4923095703125
+      ],
+      "kinematics": {
+        "spin_axis": [
+          0.015527348133141041,
+          -0.005532794246481891,
+          0.01086465518502517
+        ],
+        "bulk_velocity_kms": [
+          2.407996117070611,
+          26.553479477791143,
+          -33.28431342498129
+        ]
+      }
+    },
+    "hubble_kms_kpc": 13.359280219301084,
+    "evaluated_views": 24,
+    "nonempty_view_annuli": 144,
+    "qualified_fits": 88,
+    "status_counts": {
+      "ok": 88,
+      "underresolved": 56,
+      "insufficient_azimuthal_support": 0,
+      "no_cool_hydrogen": 0
+    }
+  },
+  "q": {
+    "native_snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+    "test_frame": {
+      "centre_box": [
+        0.5623779296875,
+        0.4822998046875,
+        0.4884033203125
+      ],
+      "kinematics": {
+        "spin_axis": [
+          0.0003038486832479887,
+          -2.455108488514783e-05,
+          0.0005148619841609008
+        ],
+        "bulk_velocity_kms": [
+          8.008420494337585,
+          4.862554493686667,
+          -11.553603823256662
+        ]
+      }
+    },
+    "hubble_kms_kpc": 5.285529185349032,
+    "evaluated_views": 24,
+    "nonempty_view_annuli": 144,
+    "qualified_fits": 0,
+    "status_counts": {
+      "ok": 0,
+      "underresolved": 144,
+      "insufficient_azimuthal_support": 0,
+      "no_cool_hydrogen": 0
+    }
+  }
+}
