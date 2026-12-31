@@ -36,12 +36,19 @@ def at_level(f, level, rows):
     return key, fields
 
 
-def plan(snapshot, frames, model='l'):
+def plan(snapshot, frames, model='l', *, native=None, ranks=None):
     """Keep distinct AMR keys even when several rays sample the same leaf."""
-    writer, epoch, particles, leaf_count = {
-        'l': (8, 572, 51043042, 52667756),
-        'q': (16, 480, 0, 48499508)
-    }[model]
+    if native is None:
+        writer, epoch, particles, leaf_count = {
+            'l': (8, 572, 51043042, 52667756),
+            'q': (16, 480, 0, 48499508)
+        }[model]
+        stars, sinks = 0, 0
+    else:
+        if native['model'] != model or ranks is None:
+            raise ValueError('Mismatched force-clock input')
+        writer, epoch, particles = ranks, native['step'], native['particles']
+        stars, sinks = native['active_stars'], native['sinks']
     rng = np.random.default_rng(451572)
     with h5py.File(snapshot) as f:
         h = f['header'].attrs
@@ -53,7 +60,10 @@ def plan(snapshot, frames, model='l'):
         if model=='q':
             assert h['qumond_source_generation'].item()==step and h['qumond_force_enabled'].item()==1
             np.testing.assert_allclose(om,h['omega_b'].item(),rtol=1.e-7,atol=0)
-        assert f['sinks'].attrs['nsink'].item()==f['particles'].attrs['nstar_tot'].item()==0
+        assert f['sinks'].attrs['nsink'].item() == sinks
+        assert f['particles'].attrs['nstar_tot'].item() == stars
+        if native is not None:
+            np.testing.assert_allclose(a, native['aexp'], rtol=1.e-11, atol=0)
         units = physical_units(snapshot,a,box,h0,om)
         meta = dict(step=step, a=a, time=h['time'].item(), box_kpc=units.box_kpc,
                     vel_kms=units.box_kpc*M_PER_KPC/units.time_seconds/1.e3,
@@ -70,19 +80,20 @@ def plan(snapshot, frames, model='l'):
         points = np.array(points)
         levels,indices,old = leaf_forces(f,points,8,20)
         requests = list(zip(levels.tolist(),indices.tolist(),strict=True))
-        all_leaves = 0
-        for level in range(8,21):
-            group = 'level_'+str(level)
-            if group not in f['amr']:
-                continue
-            leaves = np.flatnonzero(f['amr'][group]['son_flag'][:]==0)
-            if not len(leaves):
-                continue
-            all_leaves += len(leaves)
-            draw = rng.choice(leaves,size=min(512,len(leaves)),replace=False)
-            random[str(level)] = slice(len(requests),len(requests)+len(draw))
-            requests.extend((level,int(i)) for i in draw)
-        assert all_leaves==leaf_count
+        if native is None:
+            all_leaves = 0
+            for level in range(8,21):
+                group = 'level_'+str(level)
+                if group not in f['amr']:
+                    continue
+                leaves = np.flatnonzero(f['amr'][group]['son_flag'][:]==0)
+                if not len(leaves):
+                    continue
+                all_leaves += len(leaves)
+                draw = rng.choice(leaves,size=min(512,len(leaves)),replace=False)
+                random[str(level)] = slice(len(requests),len(requests)+len(draw))
+                requests.extend((level,int(i)) for i in draw)
+            assert all_leaves==leaf_count
         rows, maps = [], {}
         for level in sorted(set(l for l,_ in requests)):
             ids = np.unique([i for l,i in requests if l==level])
