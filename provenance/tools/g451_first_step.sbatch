@@ -43,14 +43,17 @@ clean_py(){ env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE "$py" -sB "$@
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256
  grep "^.*  $model/ic" views.sha256|sha256sum --strict --status -c -
  cmp "$nml" "$model/effective.nml")
-finest=$(clean_py - "$staged/capacity.json" <<'PYCODE'
+read -r finest rank_gib < <(clean_py - "$staged/capacity.json" "$model" <<'PYCODE'
 import json
 import sys
 from pathlib import Path
 
-low, high = json.loads(Path(sys.argv[1]).read_text())["initial_ic_levels"]
+capacity = json.loads(Path(sys.argv[1]).read_text())
+low, high = capacity["initial_ic_levels"]
 assert low == 8 and high in (12, 13)
-print(high)
+rank_gib = capacity.get("fixed_capacity_recovery", {}).get("rank_gib", {}).get(sys.argv[2], 0)
+assert isinstance(rank_gib, int) and 0 <= rank_gib <= 31
+print(high, rank_gib)
 PYCODE
 )
 if [[ $finest == 13 ]]; then
@@ -62,6 +65,7 @@ if [[ $finest == 13 ]]; then
         ranks=64
         mem=24576
     fi
+    if (( rank_gib > 0 )); then mem=$((1024 * rank_gib)); fi
     ranks_per_node=16
     test "$SLURM_NTASKS_PER_NODE" = "$ranks_per_node"
     test "$SLURM_MEM_PER_NODE" = "$((ranks_per_node * mem))"

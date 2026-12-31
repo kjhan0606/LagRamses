@@ -9,7 +9,7 @@ import sys
 import h5py
 
 from g451_budget import interval
-from g451_l13_continue import GIB, L12, L13, MAX_HOURS, mpi_accounting
+from g451_l13_continue import GIB, L12, MAX_HOURS, l13_layout, mpi_accounting
 from g451_population import stellar_budget, transition
 from g451_rank_epoch import replace
 from g451_resources import read_accounting
@@ -109,7 +109,7 @@ def plan(base, stage, left, right, table, output):
         raise ValueError("Expected verified G451 L13 inputs")
     model_plans, texts, transports = {}, {}, {}
     for model, job in (("l", left), ("q", right)):
-        ranks, rank_gib = L13[model]
+        ranks, rank_gib = l13_layout(capacity, model)
         _, first_id, low_ranks = L12[model]
         next_id = L12_NEXT[model]
         prev = base / "runs" / f"g451_l13_epoch_{model}_{job}"
@@ -212,7 +212,7 @@ def fixed_epoch(base, stage, left, right, table, output):
                 or not matches(start["aexp"], parent_policy["start_aexp"])):
             raise ValueError("L13 restart history disagrees with its plan")
 
-        ranks, rank_gib = L13[model]
+        ranks, rank_gib = l13_layout(capacity, model)
         text = (parent / "effective.nml").read_text()
         transports[model] = [setting(text, key) for key in ("riemann", "slope_type")]
         snapshot = parent / f"output_{number:05d}/data_{number:05d}.h5"

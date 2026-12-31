@@ -51,6 +51,16 @@ def check_reader_memory(capacity, model, ranks, mem_per_cpu_mib):
     references = {"l": (1801736, 51_043_042, 51.0), "q": (1801737, 48_444_026, 153.0)}
     reference_job, reference_leaves, peak_gib = references[model]
     estimated_gib = peak_gib * max(1.0, leaves / reference_leaves)
+    extra_bytes = 0
+    recovery = capacity.get("fixed_capacity_recovery")
+    if recovery is not None:
+        old, new = recovery["previous_reader_capacity"][model], capacity["reader_capacity"][model]
+        # Allow for the larger preallocated AMR, hydro and gravity arrays and
+        # the particle bundles in addition to the leaf-based RSS estimate.
+        extra_bytes = 6144 * (new["ngridtot"] - old["ngridtot"]) + 256 * (new["nparttot"] - old["nparttot"])
+        if extra_bytes <= 0:
+            raise ValueError("Expected a larger fixed capacity for the L13 retry")
+    estimated_gib += extra_bytes / 1024**3
     minimum_gib = 1.25 * estimated_gib
     requested_gib = ranks * mem_per_cpu_mib / 1024
     if requested_gib < minimum_gib:
@@ -59,7 +69,7 @@ def check_reader_memory(capacity, model, ranks, mem_per_cpu_mib):
     return dict(predicted_mesh_leaves=leaves, reference_leaves=reference_leaves,
                 reference_peak_gib=peak_gib, expected_peak_gib=estimated_gib,
                 requested_gib=requested_gib, minimum_gib_with_headroom=minimum_gib,
-                reference_job=reference_job)
+                reference_job=reference_job, fixed_capacity_allowance_gib=extra_bytes / 1024**3)
 
 
 def check_reader_deck(path, *, finest=None):

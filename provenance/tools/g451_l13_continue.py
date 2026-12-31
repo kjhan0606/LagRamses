@@ -16,6 +16,16 @@ RUNS = BASE / "runs"
 L12 = {"l": ("1801736", "1801900", 8), "q": ("1801737", "1801899", 16)}
 L13 = {"l": (32, 16), "q": (64, 24)}
 MAX_HOURS = 46
+
+
+def l13_layout(capacity, model):
+    ranks, rank_gib = L13[model]
+    recovery = capacity.get("fixed_capacity_recovery")
+    if recovery is not None:
+        rank_gib = recovery["rank_gib"][model]
+        if not isinstance(rank_gib, int) or not L13[model][1] <= rank_gib <= 31:
+            raise ValueError("Invalid retry memory allocation")
+    return ranks, rank_gib
 GIB = 1024**3
 
 
@@ -61,9 +71,9 @@ def estimate(early, later, prior, new, target, archive_steps, archive_epoch_s):
 
 def sizing(model, job, table):
     l12_first, l12_epoch, old_ranks = L12[model]
-    ranks, rank_gib = L13[model]
     older = RUNS / f"g451_first_{model}_{l12_first}"
     current = RUNS / f"g451_first_{model}_{job}"
+    ranks, rank_gib = l13_layout(load(current / "capacity.json"), model)
     archived = RUNS / f"g451_epoch_{model}_{l12_epoch}"
     target = load(archived / "summary.json")
     initial = load(current / "summary.json")
