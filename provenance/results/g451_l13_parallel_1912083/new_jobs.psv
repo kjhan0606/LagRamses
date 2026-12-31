@@ -1,0 +1,8 @@
+JobID|JobName|State|Start|AllocCPUS|ReqMem|ExitCode
+1912083|rar-g451-l13-ic-pair|PENDING|Unknown|0|384G|0:0
+1912084|rar-g451-l12-input-view|PENDING|Unknown|0|32G|0:0
+1912085|rar-g451-l13-reader-inputs|PENDING|Unknown|0|12G|0:0
+1912086|rar-g451-l12-first-l|PENDING|Unknown|0|160G|0:0
+1912087|rar-g451-l12-first-q|PENDING|Unknown|0|256G|0:0
+1912088|rar-g451-l13-first-l|PENDING|Unknown|0|512G|0:0
+1912089|rar-g451-l13-first-q|PENDING|Unknown|0|1.50T|0:0

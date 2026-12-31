@@ -1,0 +1,3 @@
+G451 L12 replay with 8 OpenMP threads, serial-poisson.
+No RAMSES evolution, snapshots or backups. Allowance 68719476736 bytes. Free bytes 28821411594240.
+Effective inputs /gpfs/kjhan/RAR_QUMOND/analysis/g451_music_threads_1911887/l/music.conf and /gpfs/kjhan/RAR_QUMOND/analysis/g451_music_threads_1911887/q/music.conf.

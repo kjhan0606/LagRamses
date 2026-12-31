@@ -1,0 +1,798 @@
+{
+  "threads": 8,
+  "fields": {
+    "l/ics/level_008/ic_deltab": {
+      "cells": 16777216,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "l/ics/level_008/ic_poscx": {
+      "cells": 16777216,
+      "float32_bits_changed": 95,
+      "rms_change": 1.571500172323162e-12,
+      "relative_l2": 5.003525992409905e-11,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_008/ic_poscy": {
+      "cells": 16777216,
+      "float32_bits_changed": 76,
+      "rms_change": 1.1283147883083853e-12,
+      "relative_l2": 3.183098552911991e-11,
+      "max_abs_change": 1.862645149230957e-09
+    },
+    "l/ics/level_008/ic_poscz": {
+      "cells": 16777216,
+      "float32_bits_changed": 70,
+      "rms_change": 2.1283283480031698e-12,
+      "relative_l2": 5.532079326156566e-11,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_008/ic_pvar_00001": {
+      "cells": 16777216,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_008/ic_refmap": {
+      "cells": 16777216,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_008/ic_velbx": {
+      "cells": 16777216,
+      "float32_bits_changed": 79,
+      "rms_change": 9.016757124024596e-10,
+      "relative_l2": 5.6506903151177444e-11,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_008/ic_velby": {
+      "cells": 16777216,
+      "float32_bits_changed": 78,
+      "rms_change": 1.5308664170978592e-09,
+      "relative_l2": 8.501795881009587e-11,
+      "max_abs_change": 3.814697265625e-06
+    },
+    "l/ics/level_008/ic_velbz": {
+      "cells": 16777216,
+      "float32_bits_changed": 55,
+      "rms_change": 2.69641549835579e-10,
+      "relative_l2": 1.3786776518295907e-11,
+      "max_abs_change": 9.5367431640625e-07
+    },
+    "l/ics/level_008/ic_velcx": {
+      "cells": 16777216,
+      "float32_bits_changed": 86,
+      "rms_change": 5.47131353328536e-10,
+      "relative_l2": 3.293763864293357e-11,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_008/ic_velcy": {
+      "cells": 16777216,
+      "float32_bits_changed": 85,
+      "rms_change": 9.492533991081608e-10,
+      "relative_l2": 5.063494741735659e-11,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_008/ic_velcz": {
+      "cells": 16777216,
+      "float32_bits_changed": 61,
+      "rms_change": 7.505692402553207e-10,
+      "relative_l2": 3.6881509235831685e-11,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_009/ic_deltab": {
+      "cells": 610944,
+      "float32_bits_changed": 1,
+      "rms_change": 5.681585140704902e-19,
+      "relative_l2": 8.402680438191425e-18,
+      "max_abs_change": 4.440892098500626e-16,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "l/ics/level_009/ic_poscx": {
+      "cells": 610944,
+      "float32_bits_changed": 17,
+      "rms_change": 2.4581350690529146e-12,
+      "relative_l2": 1.2356365643168563e-10,
+      "max_abs_change": 1.862645149230957e-09
+    },
+    "l/ics/level_009/ic_poscy": {
+      "cells": 610944,
+      "float32_bits_changed": 5,
+      "rms_change": 2.6653526156601446e-12,
+      "relative_l2": 7.484667860681092e-11,
+      "max_abs_change": 1.862645149230957e-09
+    },
+    "l/ics/level_009/ic_poscz": {
+      "cells": 610944,
+      "float32_bits_changed": 1,
+      "rms_change": 5.957573820499783e-13,
+      "relative_l2": 1.364901096459433e-11,
+      "max_abs_change": 4.656612873077393e-10
+    },
+    "l/ics/level_009/ic_pvar_00001": {
+      "cells": 610944,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_009/ic_refmap": {
+      "cells": 610944,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_009/ic_velbx": {
+      "cells": 610944,
+      "float32_bits_changed": 15,
+      "rms_change": 1.2237246741457102e-09,
+      "relative_l2": 1.208877666507288e-10,
+      "max_abs_change": 9.5367431640625e-07
+    },
+    "l/ics/level_009/ic_velby": {
+      "cells": 610944,
+      "float32_bits_changed": 8,
+      "rms_change": 2.7367807660694384e-09,
+      "relative_l2": 1.5122671913562275e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_009/ic_velbz": {
+      "cells": 610944,
+      "float32_bits_changed": 2,
+      "rms_change": 1.3641257004657304e-09,
+      "relative_l2": 6.142115853349462e-11,
+      "max_abs_change": 9.5367431640625e-07
+    },
+    "l/ics/level_009/ic_velcx": {
+      "cells": 610944,
+      "float32_bits_changed": 21,
+      "rms_change": 1.811113835530733e-09,
+      "relative_l2": 1.7207345682389661e-10,
+      "max_abs_change": 9.5367431640625e-07
+    },
+    "l/ics/level_009/ic_velcy": {
+      "cells": 610944,
+      "float32_bits_changed": 8,
+      "rms_change": 2.72931823377773e-09,
+      "relative_l2": 1.449038008640247e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_009/ic_velcz": {
+      "cells": 610944,
+      "float32_bits_changed": 4,
+      "rms_change": 3.4509953986654065e-09,
+      "relative_l2": 1.494361309554456e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_010/ic_deltab": {
+      "cells": 2492608,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "l/ics/level_010/ic_poscx": {
+      "cells": 2492608,
+      "float32_bits_changed": 111,
+      "rms_change": 4.0147365805953525e-12,
+      "relative_l2": 2.02914743632634e-10,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_010/ic_poscy": {
+      "cells": 2492608,
+      "float32_bits_changed": 58,
+      "rms_change": 6.292039647567753e-12,
+      "relative_l2": 1.8412653930643972e-10,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_010/ic_poscz": {
+      "cells": 2492608,
+      "float32_bits_changed": 15,
+      "rms_change": 5.079271621334836e-12,
+      "relative_l2": 1.1177239484289645e-10,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_010/ic_pvar_00001": {
+      "cells": 2492608,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_010/ic_refmap": {
+      "cells": 2492608,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_010/ic_velbx": {
+      "cells": 2492608,
+      "float32_bits_changed": 136,
+      "rms_change": 2.335162907984334e-09,
+      "relative_l2": 2.3192104598338097e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_010/ic_velby": {
+      "cells": 2492608,
+      "float32_bits_changed": 48,
+      "rms_change": 2.8805275637948715e-09,
+      "relative_l2": 1.6585533748072198e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_010/ic_velbz": {
+      "cells": 2492608,
+      "float32_bits_changed": 13,
+      "rms_change": 3.021431936615638e-09,
+      "relative_l2": 1.306658733485719e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_010/ic_velcx": {
+      "cells": 2492608,
+      "float32_bits_changed": 142,
+      "rms_change": 2.7324129131556043e-09,
+      "relative_l2": 2.6102164388280685e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_010/ic_velcy": {
+      "cells": 2492608,
+      "float32_bits_changed": 59,
+      "rms_change": 3.517814247796013e-09,
+      "relative_l2": 1.946255131783482e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_010/ic_velcz": {
+      "cells": 2492608,
+      "float32_bits_changed": 8,
+      "rms_change": 3.035315140616926e-09,
+      "relative_l2": 1.2624530415195942e-10,
+      "max_abs_change": 3.814697265625e-06
+    },
+    "l/ics/level_011/ic_deltab": {
+      "cells": 13216000,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "l/ics/level_011/ic_poscx": {
+      "cells": 13216000,
+      "float32_bits_changed": 920,
+      "rms_change": 4.724416145771182e-12,
+      "relative_l2": 2.3627705364114667e-10,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_011/ic_poscy": {
+      "cells": 13216000,
+      "float32_bits_changed": 379,
+      "rms_change": 5.566539720894408e-12,
+      "relative_l2": 1.6560054005999014e-10,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_011/ic_poscz": {
+      "cells": 13216000,
+      "float32_bits_changed": 80,
+      "rms_change": 7.599616803326691e-12,
+      "relative_l2": 1.6417723738677295e-10,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_011/ic_pvar_00001": {
+      "cells": 13216000,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_011/ic_refmap": {
+      "cells": 13216000,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_011/ic_velbx": {
+      "cells": 13216000,
+      "float32_bits_changed": 895,
+      "rms_change": 2.3028579575145e-09,
+      "relative_l2": 2.2631926000775868e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_011/ic_velby": {
+      "cells": 13216000,
+      "float32_bits_changed": 369,
+      "rms_change": 3.4791552876126667e-09,
+      "relative_l2": 2.0363810792244603e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_011/ic_velbz": {
+      "cells": 13216000,
+      "float32_bits_changed": 76,
+      "rms_change": 3.7469237923143275e-09,
+      "relative_l2": 1.590772958447594e-10,
+      "max_abs_change": 3.814697265625e-06
+    },
+    "l/ics/level_011/ic_velcx": {
+      "cells": 13216000,
+      "float32_bits_changed": 978,
+      "rms_change": 2.5683487058400504e-09,
+      "relative_l2": 2.427756890446901e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_011/ic_velcy": {
+      "cells": 13216000,
+      "float32_bits_changed": 357,
+      "rms_change": 2.6729943718225698e-09,
+      "relative_l2": 1.5033962725492558e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_011/ic_velcz": {
+      "cells": 13216000,
+      "float32_bits_changed": 72,
+      "rms_change": 3.8219932456374906e-09,
+      "relative_l2": 1.560595081489269e-10,
+      "max_abs_change": 3.814697265625e-06
+    },
+    "l/ics/level_012/ic_deltab": {
+      "cells": 84642624,
+      "float32_bits_changed": 17,
+      "rms_change": 2.1031343507061152e-13,
+      "relative_l2": 2.2756660910612758e-12,
+      "max_abs_change": 1.862645149230957e-09,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "l/ics/level_012/ic_poscx": {
+      "cells": 84642624,
+      "float32_bits_changed": 6576,
+      "rms_change": 4.9598986136469044e-12,
+      "relative_l2": 2.473967434328346e-10,
+      "max_abs_change": 3.725290298461914e-09
+    },
+    "l/ics/level_012/ic_poscy": {
+      "cells": 84642624,
+      "float32_bits_changed": 2474,
+      "rms_change": 6.537128263998113e-12,
+      "relative_l2": 1.960694371086916e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "l/ics/level_012/ic_poscz": {
+      "cells": 84642624,
+      "float32_bits_changed": 478,
+      "rms_change": 7.908254470060022e-12,
+      "relative_l2": 1.7008326965560103e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "l/ics/level_012/ic_pvar_00001": {
+      "cells": 84642624,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_012/ic_refmap": {
+      "cells": 84642624,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "l/ics/level_012/ic_velbx": {
+      "cells": 84642624,
+      "float32_bits_changed": 6744,
+      "rms_change": 2.6579888973585504e-09,
+      "relative_l2": 2.6053836219930977e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_012/ic_velby": {
+      "cells": 84642624,
+      "float32_bits_changed": 2394,
+      "rms_change": 3.3405734834653673e-09,
+      "relative_l2": 1.971245828443852e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_012/ic_velbz": {
+      "cells": 84642624,
+      "float32_bits_changed": 523,
+      "rms_change": 4.185640655283682e-09,
+      "relative_l2": 1.769089089344337e-10,
+      "max_abs_change": 3.814697265625e-06
+    },
+    "l/ics/level_012/ic_velcx": {
+      "cells": 84642624,
+      "float32_bits_changed": 6685,
+      "rms_change": 2.7529712716627057e-09,
+      "relative_l2": 2.5954027242223943e-10,
+      "max_abs_change": 1.9073486328125e-06
+    },
+    "l/ics/level_012/ic_velcy": {
+      "cells": 84642624,
+      "float32_bits_changed": 2247,
+      "rms_change": 3.3216381756631353e-09,
+      "relative_l2": 1.8835330550758316e-10,
+      "max_abs_change": 3.814697265625e-06
+    },
+    "l/ics/level_012/ic_velcz": {
+      "cells": 84642624,
+      "float32_bits_changed": 516,
+      "rms_change": 4.1550087373986695e-09,
+      "relative_l2": 1.689008563161259e-10,
+      "max_abs_change": 3.814697265625e-06
+    },
+    "q/ics/level_008/ic_deltab": {
+      "cells": 16777216,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "q/ics/level_008/ic_pvar_00001": {
+      "cells": 16777216,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_008/ic_refmap": {
+      "cells": 16777216,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_008/ic_velbx": {
+      "cells": 16777216,
+      "float32_bits_changed": 74,
+      "rms_change": 2.499676088300985e-12,
+      "relative_l2": 3.8433344373454115e-11,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_008/ic_velby": {
+      "cells": 16777216,
+      "float32_bits_changed": 53,
+      "rms_change": 3.5853302115678908e-12,
+      "relative_l2": 4.764448163317256e-11,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_008/ic_velbz": {
+      "cells": 16777216,
+      "float32_bits_changed": 69,
+      "rms_change": 4.809398225748091e-12,
+      "relative_l2": 4.856868237662608e-11,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_009/ic_deltab": {
+      "cells": 610944,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "q/ics/level_009/ic_pvar_00001": {
+      "cells": 610944,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_009/ic_refmap": {
+      "cells": 610944,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_009/ic_velbx": {
+      "cells": 610944,
+      "float32_bits_changed": 1,
+      "rms_change": 9.532118112799654e-12,
+      "relative_l2": 1.0773858327004462e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_009/ic_velby": {
+      "cells": 610944,
+      "float32_bits_changed": 2,
+      "rms_change": 1.0657232034888519e-11,
+      "relative_l2": 1.8990538744710043e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_009/ic_velbz": {
+      "cells": 610944,
+      "float32_bits_changed": 3,
+      "rms_change": 1.6510112875116566e-11,
+      "relative_l2": 1.4945650076164817e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_010/ic_deltab": {
+      "cells": 2492608,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "q/ics/level_010/ic_pvar_00001": {
+      "cells": 2492608,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_010/ic_refmap": {
+      "cells": 2492608,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_010/ic_velbx": {
+      "cells": 2492608,
+      "float32_bits_changed": 18,
+      "rms_change": 2.0021627510695583e-11,
+      "relative_l2": 2.2236230970878328e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_010/ic_velby": {
+      "cells": 2492608,
+      "float32_bits_changed": 37,
+      "rms_change": 1.4206501273095681e-11,
+      "relative_l2": 2.5894742468272213e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_010/ic_velbz": {
+      "cells": 2492608,
+      "float32_bits_changed": 15,
+      "rms_change": 2.0021627510695583e-11,
+      "relative_l2": 1.7998282720797716e-10,
+      "max_abs_change": 1.4901161193847656e-08
+    },
+    "q/ics/level_011/ic_deltab": {
+      "cells": 13216000,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "q/ics/level_011/ic_pvar_00001": {
+      "cells": 13216000,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_011/ic_refmap": {
+      "cells": 13216000,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_011/ic_velbx": {
+      "cells": 13216000,
+      "float32_bits_changed": 116,
+      "rms_change": 2.207339305371735e-11,
+      "relative_l2": 2.43208825991796e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_011/ic_velby": {
+      "cells": 13216000,
+      "float32_bits_changed": 207,
+      "rms_change": 1.648353238344123e-11,
+      "relative_l2": 3.0349311454252e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_011/ic_velbz": {
+      "cells": 13216000,
+      "float32_bits_changed": 77,
+      "rms_change": 2.0900504616496315e-11,
+      "relative_l2": 1.8738480332276703e-10,
+      "max_abs_change": 1.4901161193847656e-08
+    },
+    "q/ics/level_012/ic_deltab": {
+      "cells": 84642624,
+      "float32_bits_changed": 2,
+      "rms_change": 2.2368692260793086e-15,
+      "relative_l2": 1.1810031381148778e-11,
+      "max_abs_change": 1.4551915228366852e-11,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0
+    },
+    "q/ics/level_012/ic_pvar_00001": {
+      "cells": 84642624,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_012/ic_refmap": {
+      "cells": 84642624,
+      "float32_bits_changed": 0,
+      "rms_change": 0.0,
+      "relative_l2": 0.0,
+      "max_abs_change": 0.0
+    },
+    "q/ics/level_012/ic_velbx": {
+      "cells": 84642624,
+      "float32_bits_changed": 811,
+      "rms_change": 2.3062478836128834e-11,
+      "relative_l2": 2.533111574735195e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_012/ic_velby": {
+      "cells": 84642624,
+      "float32_bits_changed": 1513,
+      "rms_change": 1.75240486778569e-11,
+      "relative_l2": 3.250580741734211e-10,
+      "max_abs_change": 7.450580596923828e-09
+    },
+    "q/ics/level_012/ic_velbz": {
+      "cells": 84642624,
+      "float32_bits_changed": 760,
+      "rms_change": 2.5762370048484175e-11,
+      "relative_l2": 2.3099826213889923e-10,
+      "max_abs_change": 1.4901161193847656e-08
+    }
+  },
+  "white_noise": {
+    "8": {
+      "reference_shape": [
+        256,
+        256,
+        256
+      ],
+      "candidate_shape": [
+        256,
+        256,
+        256
+      ],
+      "reference_origin": [
+        0,
+        0,
+        0
+      ],
+      "candidate_origin": [
+        0,
+        0,
+        0
+      ],
+      "shared_cells": 16777216,
+      "identical_cells": 13465952,
+      "maximum_absolute_change": 2.7755575615628914e-17,
+      "relative_l2": 1.2136505949951068e-17,
+      "cosine": 1.0
+    },
+    "9": {
+      "reference_shape": [
+        208,
+        208,
+        208
+      ],
+      "candidate_shape": [
+        208,
+        208,
+        208
+      ],
+      "reference_origin": [
+        0,
+        0,
+        0
+      ],
+      "candidate_origin": [
+        0,
+        0,
+        0
+      ],
+      "shared_cells": 8998912,
+      "identical_cells": 1466822,
+      "maximum_absolute_change": 2.220446049250313e-15,
+      "relative_l2": 3.6818629492618017e-16,
+      "cosine": 1.0
+    },
+    "10": {
+      "reference_shape": [
+        336,
+        336,
+        336
+      ],
+      "candidate_shape": [
+        336,
+        336,
+        336
+      ],
+      "reference_origin": [
+        0,
+        0,
+        0
+      ],
+      "candidate_origin": [
+        0,
+        0,
+        0
+      ],
+      "shared_cells": 37933056,
+      "identical_cells": 5746190,
+      "maximum_absolute_change": 3.1086244689504383e-15,
+      "relative_l2": 3.9494557110343644e-16,
+      "cosine": 1.0
+    },
+    "11": {
+      "reference_shape": [
+        576,
+        576,
+        576
+      ],
+      "candidate_shape": [
+        576,
+        576,
+        576
+      ],
+      "reference_origin": [
+        0,
+        0,
+        0
+      ],
+      "candidate_origin": [
+        0,
+        0,
+        0
+      ],
+      "shared_cells": 191102976,
+      "identical_cells": 28462165,
+      "maximum_absolute_change": 2.6645352591003757e-15,
+      "relative_l2": 4.0340876546931786e-16,
+      "cosine": 1.0000000000000002
+    },
+    "12": {
+      "reference_shape": [
+        1072,
+        1072,
+        1072
+      ],
+      "candidate_shape": [
+        1072,
+        1072,
+        1072
+      ],
+      "reference_origin": [
+        0,
+        0,
+        0
+      ],
+      "candidate_origin": [
+        0,
+        0,
+        0
+      ],
+      "shared_cells": 1231925248,
+      "identical_cells": 116008686,
+      "maximum_absolute_change": 4.440892098500626e-15,
+      "relative_l2": 6.107270718469246e-16,
+      "cosine": 1.0
+    }
+  },
+  "masks_match": true,
+  "max_field_l2": 3.250580741734211e-10,
+  "max_noise_l2": 6.107270718469246e-16,
+  "new_nonpositive_density": 0,
+  "new_zero_field_signal": false,
+  "passed": true
+}

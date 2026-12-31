@@ -45,3 +45,8 @@ record of the initial refinement map and stellar-birth selector at every
 level from L9 through L13. Both L13 jobs depend on the same hydro input
 job (1911449). The QUMOND jobs use the native map-based initialization
 at both resolutions.
+
+The [validated threaded L13 generation](../g451_l13_parallel_1912083/)
+later replaced the pending graph. The L12 reader jobs are now 1912086
+and 1912087, and the L13 reader jobs are 1912088 and 1912089. The
+reader and initial-refinement settings follow the original plan above.
