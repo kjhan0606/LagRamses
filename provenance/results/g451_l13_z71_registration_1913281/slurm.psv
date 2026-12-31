@@ -1,0 +1,18 @@
+2027-01-01T01:08:26+09:00
+JOBID|NAME|STATE|START_TIME|DEPENDENCY|NODELIST(REASON)
+1913267|rar-g451-z39-l-llf32|PENDING|2027-01-02T08:02:05|(null)|(Priority)
+1913281|rar-g451-l13-z71-register|PENDING|N/A|afterok:1912304(unfulfilled)|(Dependency)
+1913274|rar-g451-forward-z39-llf32|PENDING|N/A|afterok:1913271(unfulfilled),afterok:1913272(unfulfilled)|(Dependency)
+1912983|rar-g451-z39-q-diagnosis|PENDING|N/A|(null)|(Priority)
+1912304|rar-g451-l13-continue|PENDING|N/A|afterok:1912085(unfulfilled),afterok:1912088(unfulfilled),afterok:1912089(unfulfilled)|(Dependency)
+1912083|rar-g451-l13-ic-pair|RUNNING|2027-01-01T00:14:08|(null)|grammar037
+JobIDRaw|State|Submit|Start|End|Elapsed|ExitCode
+1912083|RUNNING|2026-12-31T22:22:55|2027-01-01T00:14:08|Unknown|00:54:18|0:0
+1912304|PENDING|2026-12-31T22:53:49|Unknown|Unknown|00:00:00|0:0
+1912983|PENDING|2027-01-01T00:29:37|Unknown|Unknown|00:00:00|0:0
+1913267|PENDING|2027-01-01T01:03:10|Unknown|Unknown|00:00:00|0:0
+1913274|PENDING|2027-01-01T01:03:38|Unknown|Unknown|00:00:00|0:0
+1913281|PENDING|2027-01-01T01:04:49|Unknown|Unknown|00:00:00|0:0
+REGISTER_SCRIPT_SHA256 c2df7654bcb579e21e0b064bb54cb072b682a93bced50310335f9903a3ff41cb
+JobIDRaw|SubmitLine
+1913281|sbatch --parsable --kill-on-invalid-dep=yes --dependency=afterok:1912304 --job-name=rar-g451-l13-z71-register /tmp/rar-g451-l13-register.IvSVqRIH/job.sbatch d757f0d77d22e59e3f50fd2776b53c732d8b9f51 register 1912304 1912085
