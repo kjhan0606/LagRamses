@@ -1,0 +1,709 @@
+{
+  "mode": "replay",
+  "aexp": 0.011699877790578905,
+  "redshift": 84.47097823579236,
+  "models": {
+    "l": {
+      "snapshots": [
+        "/gpfs/kjhan/RAR_QUMOND/runs/g451_epoch_l_1801900/output_00001/data_00001.h5",
+        "/gpfs/kjhan/RAR_QUMOND/runs/g451_epoch_l_1801900/output_00001/data_00001.h5"
+      ],
+      "manifest_digests": [
+        {
+          "artifacts.sha256": "1d5bc536d4e80000234fbbf6183af4183668a5367fe00bb2868cb53ad53c9357",
+          "checkpoint.sha256": "d9d2cba3e68d2b1639be651c7a0c5b8d7daf1c3b64c5a24bf2c0833ca5439f84"
+        },
+        {
+          "artifacts.sha256": "1d5bc536d4e80000234fbbf6183af4183668a5367fe00bb2868cb53ad53c9357",
+          "checkpoint.sha256": "d9d2cba3e68d2b1639be651c7a0c5b8d7daf1c3b64c5a24bf2c0833ca5439f84"
+        }
+      ],
+      "shared_l12_fields": [],
+      "l12": {
+        "step": 175,
+        "aexp": 0.011699877790578912,
+        "box_kpc": 433.43045132159784,
+        "Myr_since_z99": 4.578347698433607,
+        "active_stars": 0,
+        "births": 0,
+        "peaks": {
+          "tag": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          },
+          "full": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          },
+          "intersection": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          }
+        },
+        "tagged_leaves_by_level": {
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 1272,
+          "12": 30890605
+        },
+        "tag_to_full_kpc": 0.0,
+        "tag_to_inner_kpc": 0.0
+      },
+      "l13": {
+        "step": 175,
+        "aexp": 0.011699877790578912,
+        "box_kpc": 433.43045132159784,
+        "Myr_since_z99": 4.578347698433607,
+        "active_stars": 0,
+        "births": 0,
+        "peaks": {
+          "tag": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          },
+          "full": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          },
+          "intersection": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          }
+        },
+        "tagged_leaves_by_level": {
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 1272,
+          "12": 30890605
+        },
+        "tag_to_full_kpc": 0.0,
+        "tag_to_inner_kpc": 0.0
+      },
+      "anchor_box": [
+        0.5028076171875,
+        0.4869384765625,
+        0.4913330078125
+      ],
+      "intersection_peak_separation_kpc": 0.0,
+      "centre_accelerations_m_s2": [
+        [
+          7.222089726148861e-12,
+          3.5303960635249115e-11,
+          -3.266925429025126e-11
+        ],
+        [
+          7.222089726148861e-12,
+          3.5303960635249115e-11,
+          -3.266925429025126e-11
+        ]
+      ],
+      "region_differences": {
+        "intersection": {
+          "parent_cells": 175,
+          "l12_density_over_box_mean": 1.0875252606661379,
+          "l13_density_over_box_mean": 1.0875252606661379,
+          "l12_minus_l13_mass_fraction": 0.0,
+          "density_difference_rms_over_box_mean": 0.0,
+          "l12_tracer_weighted_mass": 190.31692061657395,
+          "l13_tracer_weighted_mass": 190.31692061657395
+        },
+        "union": {
+          "parent_cells": 223,
+          "l12_density_over_box_mean": 1.0821441575064732,
+          "l13_density_over_box_mean": 1.0821441575064732,
+          "l12_minus_l13_mass_fraction": 0.0,
+          "density_difference_rms_over_box_mean": 0.0,
+          "l12_tracer_weighted_mass": 241.31814712394333,
+          "l13_tracer_weighted_mass": 241.31814712394333
+        },
+        "full": {
+          "parent_cells": 2015,
+          "l12_density_over_box_mean": 1.0191844398795076,
+          "l13_density_over_box_mean": 1.0191844398795076,
+          "l12_minus_l13_mass_fraction": 0.0,
+          "density_difference_rms_over_box_mean": 0.0,
+          "l12_tracer_weighted_mass": 2053.6566462047663,
+          "l13_tracer_weighted_mass": 2053.6566462047663
+        }
+      },
+      "sphere_samples": 1152,
+      "shells": [
+        {
+          "radius_kpc": 0.25,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 98,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 98,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": 1.0910852285415976e-12,
+          "inward_l13_m_s2": 1.0910852285415976e-12,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 1.353781254334743e-12,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 0.5,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 346,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 346,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": 2.291056189357122e-12,
+          "inward_l13_m_s2": 2.291056189357122e-12,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 2.8643753851806e-12,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 1.0,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 864,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 864,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": 4.9823866369426485e-12,
+          "inward_l13_m_s2": 4.9823866369426485e-12,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 5.882915721357436e-12,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 2.0,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1032,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1032,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": 9.896598555943826e-12,
+          "inward_l13_m_s2": 9.896598555943826e-12,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 1.0918525459663246e-11,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 4.0,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1112,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1112,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": 1.2059738782191806e-11,
+          "inward_l13_m_s2": 1.2059738782191806e-11,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 1.3694720872540392e-11,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 8.0,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1144,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1144,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": 1.0266683714778708e-11,
+          "inward_l13_m_s2": 1.0266683714778708e-11,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 1.5097543912155147e-11,
+          "vector_difference_over_l13_rms": 0.0
+        }
+      ]
+    },
+    "q": {
+      "snapshots": [
+        "/gpfs/kjhan/RAR_QUMOND/runs/g451_epoch_q_1801899/output_00001/data_00001.h5",
+        "/gpfs/kjhan/RAR_QUMOND/runs/g451_epoch_q_1801899/output_00001/data_00001.h5"
+      ],
+      "manifest_digests": [
+        {
+          "artifacts.sha256": "025e46c14f57ef7cffc91ac5407460530f6c200c45bf7bb0e80c26a996eb0c3f",
+          "checkpoint.sha256": "80221737c130efe788a2741f983bd89fdb56235f20d5348d560f7366b48283cd"
+        },
+        {
+          "artifacts.sha256": "025e46c14f57ef7cffc91ac5407460530f6c200c45bf7bb0e80c26a996eb0c3f",
+          "checkpoint.sha256": "80221737c130efe788a2741f983bd89fdb56235f20d5348d560f7366b48283cd"
+        }
+      ],
+      "shared_l12_fields": [],
+      "l12": {
+        "step": 160,
+        "aexp": 0.011699877790578905,
+        "box_kpc": 433.43045132159784,
+        "Myr_since_z99": 11.572530039086294,
+        "active_stars": 0,
+        "births": 0,
+        "peaks": {
+          "tag": {
+            "nH_cm3": 0.1201965890386574,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5511474609375,
+              0.4854736328125,
+              0.4652099609375
+            ],
+            "base_xyz": [
+              141,
+              124,
+              119
+            ],
+            "parent_id": null,
+            "inner": false,
+            "tracer": 1.0
+          },
+          "full": {
+            "nH_cm3": 0.12019081491645096,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5389404296875,
+              0.4842529296875,
+              0.4805908203125
+            ],
+            "base_xyz": [
+              137,
+              123,
+              123
+            ],
+            "parent_id": 9866730,
+            "inner": false,
+            "tracer": 1.0
+          },
+          "intersection": {
+            "nH_cm3": 0.1201889334642214,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5115966796875,
+              0.4803466796875,
+              0.4688720703125
+            ],
+            "base_xyz": [
+              130,
+              122,
+              120
+            ],
+            "parent_id": 9863178,
+            "inner": true,
+            "tracer": 1.0
+          }
+        },
+        "tagged_leaves_by_level": {
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 30902928
+        },
+        "tag_to_full_kpc": 8.52737995416708,
+        "tag_to_inner_kpc": 17.358664963421905
+      },
+      "l13": {
+        "step": 160,
+        "aexp": 0.011699877790578905,
+        "box_kpc": 433.43045132159784,
+        "Myr_since_z99": 11.572530039086294,
+        "active_stars": 0,
+        "births": 0,
+        "peaks": {
+          "tag": {
+            "nH_cm3": 0.1201965890386574,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5511474609375,
+              0.4854736328125,
+              0.4652099609375
+            ],
+            "base_xyz": [
+              141,
+              124,
+              119
+            ],
+            "parent_id": null,
+            "inner": false,
+            "tracer": 1.0
+          },
+          "full": {
+            "nH_cm3": 0.12019081491645096,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5389404296875,
+              0.4842529296875,
+              0.4805908203125
+            ],
+            "base_xyz": [
+              137,
+              123,
+              123
+            ],
+            "parent_id": 9866730,
+            "inner": false,
+            "tracer": 1.0
+          },
+          "intersection": {
+            "nH_cm3": 0.1201889334642214,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5115966796875,
+              0.4803466796875,
+              0.4688720703125
+            ],
+            "base_xyz": [
+              130,
+              122,
+              120
+            ],
+            "parent_id": 9863178,
+            "inner": true,
+            "tracer": 1.0
+          }
+        },
+        "tagged_leaves_by_level": {
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 30902928
+        },
+        "tag_to_full_kpc": 8.52737995416708,
+        "tag_to_inner_kpc": 17.358664963421905
+      },
+      "anchor_box": [
+        0.5115966796875,
+        0.4803466796875,
+        0.4688720703125
+      ],
+      "intersection_peak_separation_kpc": 0.0,
+      "centre_accelerations_m_s2": [
+        [
+          2.6344583757566424e-12,
+          1.3302465790998609e-12,
+          -3.5599953954607203e-12
+        ],
+        [
+          2.6344583757566424e-12,
+          1.3302465790998609e-12,
+          -3.5599953954607203e-12
+        ]
+      ],
+      "region_differences": {
+        "intersection": {
+          "parent_cells": 175,
+          "l12_density_over_box_mean": 0.9996771522805278,
+          "l13_density_over_box_mean": 0.9996771522805278,
+          "l12_minus_l13_mass_fraction": 0.0,
+          "density_difference_rms_over_box_mean": 0.0,
+          "l12_tracer_weighted_mass": 174.94350164909233,
+          "l13_tracer_weighted_mass": 174.94350164909233
+        },
+        "union": {
+          "parent_cells": 223,
+          "l12_density_over_box_mean": 0.999675780167,
+          "l13_density_over_box_mean": 0.999675780167,
+          "l12_minus_l13_mass_fraction": 0.0,
+          "density_difference_rms_over_box_mean": 0.0,
+          "l12_tracer_weighted_mass": 222.92769897724094,
+          "l13_tracer_weighted_mass": 222.92769897724094
+        },
+        "full": {
+          "parent_cells": 2015,
+          "l12_density_over_box_mean": 0.9996704606287328,
+          "l13_density_over_box_mean": 0.9996704606287328,
+          "l12_minus_l13_mass_fraction": 0.0,
+          "density_difference_rms_over_box_mean": 0.0,
+          "l12_tracer_weighted_mass": 2014.3359781668923,
+          "l13_tracer_weighted_mass": 2014.3359781668923
+        }
+      },
+      "sphere_samples": 1152,
+      "shells": [
+        {
+          "radius_kpc": 0.25,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 98,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 98,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": -3.861021529260281e-15,
+          "inward_l13_m_s2": -3.861021529260281e-15,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 6.27633212335889e-15,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 0.5,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 346,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 346,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": -7.729484913690175e-15,
+          "inward_l13_m_s2": -7.729484913690175e-15,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 1.2464642765053276e-14,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 1.0,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 864,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 864,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": -1.5513867105168013e-14,
+          "inward_l13_m_s2": -1.5513867105168013e-14,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 2.482021032555151e-14,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 2.0,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1032,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1032,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": -3.113584300450613e-14,
+          "inward_l13_m_s2": -3.113584300450613e-14,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 4.9818256660428734e-14,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 4.0,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1112,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1112,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": -6.24209793174713e-14,
+          "inward_l13_m_s2": -6.24209793174713e-14,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 9.97703077796736e-14,
+          "vector_difference_over_l13_rms": 0.0
+        },
+        {
+          "radius_kpc": 8.0,
+          "sample_support": {
+            "l12": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1144,
+              "resolved": true
+            },
+            "l13": {
+              "max_leaf_width_kpc": 0.10581798127968697,
+              "centre_leaf_samples": 0,
+              "distinct_leaves": 1144,
+              "resolved": true
+            }
+          },
+          "resolved_in_both": true,
+          "inward_l12_m_s2": -1.2468091135953278e-13,
+          "inward_l13_m_s2": -1.2468091135953278e-13,
+          "vector_difference_rms_m_s2": 0.0,
+          "l13_vector_rms_m_s2": 1.9929500727162813e-13,
+          "vector_difference_over_l13_rms": 0.0
+        }
+      ]
+    }
+  }
+}
