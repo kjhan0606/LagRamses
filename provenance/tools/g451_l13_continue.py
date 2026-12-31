@@ -57,16 +57,29 @@ def mpi_accounting(table, job, ranks):
     return dict(elapsed_s=elapsed, peak_rank_gib=int(memory) / 1024**2)
 
 
+def first_step_timing(path, allocated_seconds):
+    """Separate the measured coarse update from one-time reader and mesh work."""
+    text = path.read_text()
+    startup, = re.findall(r"(?m)^\s*Time elapsed since startup:\s*([\d.Ee+-]+)\s*$", text)
+    update, = re.findall(r"(?m)^\s*Time elapsed since last coarse step:\s*([\d.]+)\s+s\b", text)
+    startup, update = float(startup), float(update)
+    if not (startup > 0 and update > 0 and startup + update <= allocated_seconds + 1):
+        raise ValueError(f"Coarse-step and initial timings disagree with MPI accounting in {path}")
+    return dict(startup_s=startup, coarse_step_s=update,
+                one_time_s=max(startup, allocated_seconds - update))
+
+
 def estimate(early, later, prior, new, target, archive_steps, archive_epoch_s):
-    """Scale the measured full L12 interval using the two first-step ratios."""
+    """Scale L12 integration by the measured coarse steps and charge startup once."""
     if not (.01 < early < target < 1 and .01 < later < target and archive_steps > 0):
         raise ValueError("The first steps must precede the common epoch")
     step_ratio = math.log(early / .01) / math.log(later / .01)
     steps = math.ceil(archive_steps * step_ratio)
-    time_ratio = new["elapsed_s"] / prior["elapsed_s"]
-    elapsed = archive_epoch_s * step_ratio * time_ratio
+    time_ratio = new["coarse_step_s"] / prior["coarse_step_s"]
+    elapsed = archive_epoch_s * step_ratio * time_ratio + new["one_time_s"]
     return dict(estimated_steps=steps, estimated_hours=elapsed / 3600,
-                requested_hours=max(1, math.ceil(1.5 * elapsed / 3600)))
+                requested_hours=max(1, math.ceil(1.5 * elapsed / 3600)),
+                l12_first_step=prior)
 
 
 def sizing(model, job, table):
@@ -84,6 +97,8 @@ def sizing(model, job, table):
     prior = mpi_accounting(table, l12_first, old_ranks)
     recent = mpi_accounting(table, job, ranks)
     interval = mpi_accounting(table, l12_epoch, old_ranks)
+    prior.update(first_step_timing(older / "rank_0.log", prior["elapsed_s"]))
+    recent.update(first_step_timing(current / "rank_0.log", recent["elapsed_s"]))
     projected = estimate(first_step_a(older / "rank_0.log", model), first,
                          prior, recent, target["aexp"], target["step"], interval["elapsed_s"])
     reference_data = archived / "output_00001/data_00001.h5"
