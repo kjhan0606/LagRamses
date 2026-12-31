@@ -1,0 +1,49 @@
+{
+  "aexp": 0.5000000000000007,
+  "redshift": 0.9999999999999973,
+  "particle_mass_msun": 120872887.07707731,
+  "overlap": {
+    "halo": {
+      "ranked": [
+        {
+          "group_id": 616,
+          "shared_particles": 986
+        }
+      ],
+      "ungrouped": 355,
+      "cohort_count": 1341
+    },
+    "inner": {
+      "ranked": [
+        {
+          "group_id": 616,
+          "shared_particles": 169
+        }
+      ],
+      "ungrouped": 6,
+      "cohort_count": 175
+    }
+  },
+  "profiles": [
+    {
+      "group_id": 616,
+      "member_count": 1057,
+      "member_mass_msun": 127762641640.47072,
+      "centre_box": [
+        0.949396739395544,
+        0.17336268511461175,
+        0.1986872444596263
+      ],
+      "enclosed_particles": 1045,
+      "cohort_counts_in_r200c": {
+        "halo": 980,
+        "inner": 166,
+        "trace": 1039
+      },
+      "m200c_msun": 126418478829.44429,
+      "r200c_mpc": 0.0720410141052641,
+      "n200c_equiv": 1045.8795341657612,
+      "crossing_bracketed": true
+    }
+  ]
+}
