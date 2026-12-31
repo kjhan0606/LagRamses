@@ -1,0 +1,9 @@
+JobID|JobName|State|ExitCode|Start|Elapsed|AllocCPUS|ReqTRES
+1804895|rar-g451-z39-l|RUNNING|0:0|2026-12-31T09:07:07|09:59:28|8|billing=8,cpu=8,mem=256G,node=1
+1907888|rar-g451-z39-q|FAILED|9:0|2026-12-31T12:28:59|03:07:54|16|billing=16,cpu=16,mem=320G,node=1
+1910061|rar-g451-z39-q|FAILED|9:0|2026-12-31T16:31:13|00:53:43|64|billing=64,cpu=64,mem=384G,node=1
+1910324|rar-g451-z39-q|RUNNING|0:0|2026-12-31T17:52:59|01:13:36|64|billing=64,cpu=64,mem=384G,node=1
+1910332|rar-g451-z39-kin|PENDING|0:0|Unknown|00:00:00|0|billing=1,cpu=1,mem=8G,node=1
+1910627|rar-g451-rar-z39|PENDING|0:0|Unknown|00:00:00|0|billing=1,cpu=1,mem=12G,node=1
+1910632|rar-g451-forward-z39|PENDING|0:0|Unknown|00:00:00|0|billing=1,cpu=1,mem=5G,node=1
+1910651|rar-g451-res-z39|PENDING|0:0|Unknown|00:00:00|0|billing=1,cpu=1,mem=6G,node=1

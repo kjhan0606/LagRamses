@@ -1,0 +1,75 @@
+{
+  "job": 1910324,
+  "revision": "b65e44a491afbf151fc5950c2ac87833937e20ec",
+  "previous_failure_state": 648,
+  "checked_step": 650,
+  "source_log": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/rank_0.log",
+  "prefix_bytes": 1389846,
+  "prefix_sha256": "42075d57346a9995156e61c98f5777e54209411cf88ea14f1d20f13f4b057057",
+  "deck_sha256": "cc9f63817b93857949d246c2de42a34b1eb8e777d94d966587c6582c1fea4535",
+  "measurements": [
+    {
+      "completed_step": 645,
+      "aexp": 0.0206638724906044,
+      "redshift": 47.39363969433548,
+      "elapsed_seconds": 3565.24,
+      "gas_mass_box": 1.00000002426079,
+      "leaves": 48554052,
+      "stars": 0,
+      "sinks": 0
+    },
+    {
+      "completed_step": 646,
+      "aexp": 0.02069189142347809,
+      "redshift": 47.32810976696641,
+      "elapsed_seconds": 3710.32,
+      "gas_mass_box": 1.00000002426079,
+      "leaves": 48556607,
+      "stars": 0,
+      "sinks": 0
+    },
+    {
+      "completed_step": 647,
+      "aexp": 0.02072001777398159,
+      "redshift": 47.262506862118315,
+      "elapsed_seconds": 3857.38,
+      "gas_mass_box": 1.00000002426078,
+      "leaves": 48557181,
+      "stars": 0,
+      "sinks": 0
+    },
+    {
+      "completed_step": 648,
+      "aexp": 0.02074823095091648,
+      "redshift": 47.196880127547864,
+      "elapsed_seconds": 4003.18,
+      "gas_mass_box": 1.00000002426079,
+      "leaves": 48558749,
+      "stars": 0,
+      "sinks": 0
+    },
+    {
+      "completed_step": 649,
+      "aexp": 0.02077644412785137,
+      "redshift": 47.131431627391606,
+      "elapsed_seconds": 4149.5,
+      "gas_mass_box": 1.00000002426079,
+      "leaves": 48560611,
+      "stars": 0,
+      "sinks": 0
+    },
+    {
+      "completed_step": 650,
+      "aexp": 0.02080468973443619,
+      "redshift": 47.06608571262599,
+      "elapsed_seconds": 4294.65,
+      "gas_mass_box": 1.00000002426079,
+      "leaves": 48563390,
+      "stars": 0,
+      "sinks": 0
+    }
+  ],
+  "maximum_recent_relative_poisson_residual": 9.325091865333814e-10,
+  "average_seconds_last_eight": 145.50999999999993,
+  "max_relative_gas_mass_change": 1.9984014443252818e-14
+}
