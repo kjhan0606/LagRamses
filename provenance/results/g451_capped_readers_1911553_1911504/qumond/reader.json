@@ -1,0 +1,26 @@
+{
+  "model": "q",
+  "source_redshift": 99.00000223517424,
+  "initial_max_level": 12,
+  "initial_octs": {
+    "1": 1,
+    "2": 8,
+    "3": 64,
+    "4": 512,
+    "5": 4096,
+    "6": 32768,
+    "7": 262144,
+    "8": 2097152,
+    "9": 3605,
+    "10": 14742,
+    "11": 77001,
+    "12": 481514
+  },
+  "initial_hydro_leaves": 20815250,
+  "inventory_scale_factor": 0.01000947043329947,
+  "inventory_gas_mass_box": 1.00000002426015,
+  "inventory_tagged_gas_mass_box": 5.479794768374147e-05,
+  "inventory_cdm_count": 0,
+  "inventory_cdm_mass_box": 0.0,
+  "max_relative_qumond_solver_residual": 9.9110962553676e-10
+}

@@ -1,0 +1,1 @@
+Native L12 GRAFIC initialization and one hydro step. AMR levelmax 20, ivar_refine=0. noutput=1, aout=1.1, tout=1e100, foutput=fbackup=1000000000. Zero planned dumps or backups. Free bytes 29237234892800. Effective namelist /gpfs/kjhan/RAR_QUMOND/runs/g451_capped_reader_1911504/effective.nml.
