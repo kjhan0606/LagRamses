@@ -1,0 +1,11 @@
+JobID|JobName|State|ExitCode|Elapsed|Timelimit|Start|End
+1914121|rar-g451-l12-common-l|PENDING|0:0|00:00:00|20:00:00|Unknown|Unknown
+1914122|rar-g451-l12-common-q|PENDING|0:0|00:00:00|16:00:00|Unknown|Unknown
+1915476|rar-g451-l13-epoch-l|PENDING|0:0|00:00:00|1-04:00:00|Unknown|Unknown
+1915477|rar-g451-l13-epoch-q|PENDING|0:0|00:00:00|1-12:00:00|Unknown|Unknown
+1915482|rar-g451-l13-first-report|PENDING|0:0|00:00:00|00:30:00|Unknown|Unknown
+1915697|rar-g451-l13-clock-stage|PENDING|0:0|00:00:00|00:40:00|Unknown|Unknown
+1915730|rar-g451-ic-resolution-compare|PENDING|0:0|00:00:00|00:30:00|Unknown|Unknown
+1915742|rar-g451-l12-z71-plan|PENDING|0:0|00:00:00|00:20:00|Unknown|Unknown
+1915782|rar-g451-l13-z71-plan|CANCELLED by 10396|0:0|00:00:00|00:20:00|None|2027-01-01T07:45:17
+1915871|rar-g451-l13-z71-plan|PENDING|0:0|00:00:00|00:20:00|Unknown|Unknown

@@ -1,0 +1,23 @@
+[
+  {
+    "mode": "plan-z49",
+    "checkpoint": "z49-part",
+    "native_preflights": 3,
+    "submission_count": 3,
+    "checked_dependency": "--dependency=afterok:98001:99001:99002"
+  },
+  {
+    "mode": "plan-z49-continue",
+    "checkpoint": "z49-part",
+    "native_preflights": 6,
+    "submission_count": 6,
+    "checked_dependency": "--dependency=afterok:98002:99004:99005"
+  },
+  {
+    "mode": "plan-z49-continue",
+    "checkpoint": "z49",
+    "native_preflights": 10,
+    "submission_count": 10,
+    "checked_dependency": "--dependency=afterok:98003:99007:99008"
+  }
+]
