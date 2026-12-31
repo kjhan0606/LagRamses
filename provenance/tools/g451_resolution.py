@@ -30,6 +30,50 @@ def density_factor(a, om, ol, ok):
     return 200*(om + ok*a + ol*a**3)/om
 
 
+def cdm_mass(omega_m, omega_b, level):
+    return (1. - omega_b / omega_m) * np.exp2(-3. * level)
+
+
+def initial_cdm_ledger(path, hierarchy):
+    """Bind the expected initial CDM mass classes to the IDs in a native checkpoint."""
+    from g451_population import identities
+
+    levels = np.arange(hierarchy['finest'], LBASE-1, -1)
+    expected = np.array([hierarchy['cdm_by_level'][str(level)] for level in levels])
+    ncdm = hierarchy['cdm']
+    assert expected.sum() == ncdm and expected[0] > 0 and (expected >= 0).all()
+    by_id = np.zeros(ncdm, dtype='<f8')
+    counts = np.zeros(len(levels), dtype=np.int64)
+    with h5py.File(path, 'r') as f:
+        attrs = f['header'].attrs
+        masses = cdm_mass(attrs['omega_m'].item(), attrs['omega_b'].item(), levels)
+        boundaries = (masses[1:] + masses[:-1]) * .5
+        p = f['particles']
+        n = p.attrs['npart_total'].item()
+        assert p['ptypep'].shape == p['identity'].shape == p['mass'].shape == (n,)
+        for start in range(0, n, BLOCK):
+            length = min(BLOCK, n-start)
+            sl = slice(start, start+length)
+            kind = p['ptypep'][sl]
+            assert np.isin(kind, (0, 1, 2)).all()
+            cold = kind == 0
+            mass = p['mass'][sl][cold]
+            ids = identities(p['identity'], start, length)[cold]
+            assert (np.isfinite(mass) & (mass > 0) & (1 <= ids) & (ids <= ncdm)).all()
+            classes = np.searchsorted(boundaries, mass)
+            np.testing.assert_allclose(mass, masses[classes], rtol=1.e-6, atol=0)
+            counts += np.bincount(classes, minlength=len(levels))
+            by_id[ids-1] = mass
+    np.testing.assert_array_equal(counts, expected)
+    assert (by_id > 0).all(), 'Missing or duplicate initial CDM particle ID'
+    light = float(by_id.min())
+    assert np.count_nonzero(by_id == light) == expected[0]
+    return dict(count=int(ncdm), finest_level=int(levels[0]), lightest_mass=light,
+                mass_by_id_sha256=hashlib.sha256(by_id).hexdigest(),
+                cdm_by_level={str(level): int(count) for level, count in zip(levels, counts, strict=True)},
+                position=dict(lightest=dict(count=int(expected[0]))))
+
+
 def neighbors(grid):
     """Sum each 3x3x3 block with periodic boundaries."""
     assert grid.ndim == 3 and min(grid.shape) >= 3
@@ -323,7 +367,10 @@ def measure(path, model, pair, ledger, *, association=None):
         if model == 'q':
             assert h['qumond_source_generation'].item() == s['step']
         else:
-            np.testing.assert_allclose(ledger['lightest_mass'], (1.-ob/om)*8**-12, rtol=1.e-6, atol=0)
+            initial_level = ledger.get('finest_level', 12)
+            assert initial_level in (12, 13)
+            np.testing.assert_allclose(ledger['lightest_mass'], cdm_mass(om, ob, initial_level),
+                                       rtol=1.e-6, atol=0)
         np.testing.assert_allclose([a, a], [s['aexp'], ref['aexp']], rtol=1.e-12, atol=0)
         np.testing.assert_allclose([om, ob, ol, ok, width, h0],
             [.315 if model == 'l' else .0493017, .0493017, 1.-om, 0., 25., 67.36], rtol=1.e-6, atol=2.e-8)
@@ -360,6 +407,7 @@ def measure(path, model, pair, ledger, *, association=None):
     if association is not None:
         result.update(stellar_association=association, stellar_apertures=fixed['stellar'])
     if fine is not None:
+        result['finest_initial_cdm_level'] = initial_level
         result['fine_mass_msun'] = ledger['lightest_mass']*units.mass_msun
         result['r200c'] = all_centres(total, fine, density, units.box_kpc)
         overdensities = {key: overdensity_bracket(ap, profiles[key], density, expected, units.mass_msun)

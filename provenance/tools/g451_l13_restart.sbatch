@@ -152,9 +152,9 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
             done
             products+=(children.txt)
             marker=G451_L13_${label^^}_RUNS_SUBMITTED
+            read -r _ l < <(sed -n '1p' children.txt)
+            read -r _ q < <(sed -n '2p' children.txt)
             if [[ $label == z71 ]]; then
-                read -r _ l < <(sed -n '1p' children.txt)
-                read -r _ q < <(sed -n '2p' children.txt)
                 if submit rar-g451-l13-z49-plan "$SLURM_JOB_ID:$l:$q" \
                     "$out/job.sbatch" "$rev" plan-z49 "$stage" "$l" "$q" >z49-planner.txt; then
                     products+=(z49-planner.txt)
@@ -162,6 +162,17 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
                     echo "Could not register the redshift-49 planner after $l and $q" >z49-planner.failed
                     cat z49-planner.failed >&2
                     products+=(z49-planner.failed)
+                fi
+            else
+                show g451_l13_pair.sbatch >pair.sbatch
+                products+=(pair.sbatch)
+                if submit rar-g451-l13-z49-pair "$SLURM_JOB_ID:$l:$q" \
+                    "$out/pair.sbatch" "$rev" "$stage" "$SLURM_JOB_ID" "$l" "$q" >z49-analysis.txt; then
+                    products+=(z49-analysis.txt)
+                else
+                    echo "Could not register the L13 paired analysis after $l and $q" >z49-analysis.failed
+                    cat z49-analysis.failed >&2
+                    products+=(z49-analysis.failed)
                 fi
             fi
         else
