@@ -188,9 +188,9 @@ def test():
         assert commands[4][-4:]==[str(forward.TOOLS/'g451_rar_epoch.sbatch'),
                                   'a'*40,'102','a'*40]
         assert '--job-name=rar-g451-res-z29' in commands[5]
-        assert '--dependency=afterok:95:102' in commands[5]
-        assert commands[5][-6:]==[str(forward.TOOLS/'g451_resolution.sbatch'),
-                                  'a'*40,'z29','102','101','a'*40]
+        assert '--dependency=afterok:95:102,afterany:104' in commands[5]
+        assert commands[5][-7:]==[str(forward.TOOLS/'g451_resolution.sbatch'),
+                                  'a'*40,'z29','102','101','a'*40,'104']
         assert not any(v.startswith(('--nodes','--exclusive','--nodelist')) for cmd in commands for v in cmd)
         # Exercise the existing fixed-rank continuation on the direct output
         # format, with example outputs from the two newly staged decks.
@@ -228,6 +228,7 @@ def test():
         assert '--job-name=rar-g451-rar-z19' in later_commands[3]
         assert '--dependency=afterok:195:202' in later_commands[3]
         assert '--job-name=rar-g451-res-z19' in later_commands[4]
+        assert '--dependency=afterok:195:202' in later_commands[4]
         assert later_commands[4][-4:]==['z19','202','201','a'*40]
         assert all('--dependency=afterok:195' in cmd for cmd in later_commands[:2])
         print('PASS recovery decks, writer checks, first-birth ledger and independent RAR submission')

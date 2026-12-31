@@ -5,7 +5,8 @@ import h5py
 import numpy as np
 
 from g451_resolution import (Apertures, all_centres, catalogue, coarsen,
-                             density_factor, neighbors, overdensity_bracket, TARGET)
+                             density_factor, neighbors, overdensity_bracket,
+                             stellar_associations, TARGET)
 
 
 class Resolution(unittest.TestCase):
@@ -101,6 +102,23 @@ class Resolution(unittest.TestCase):
         self.assertIsNone(result['radius_kpc_bounds'][0])
         self.assertTrue(.07 <= result['radius_kpc_bounds'][1] < .070001)
         self.assertEqual(result['fine_cdm_count_bounds'], [0, 1])
+
+    def test_bind_to_same_stellar_association_as_rar(self):
+        association = dict(first_star_id=8, centre_box=[.99, .1, .2], stars=15)
+        other = dict(first_star_id=9, centre_box=[.99, .1, .2], stars=15)
+        pair = dict(stage='z29', models={m:dict(aexp=1/30, active_stars=n)
+                                        for m,n in [('l',20),('q',0)]})
+        rar = dict(stage='z29', aexp=1/30, models=dict(l=dict(selected=association,
+                                                            group=association), q={}))
+        self.assertEqual(stellar_associations(rar, pair), {'l':association})
+        rar['models']['l']['group'] = other
+        with self.assertRaises(AssertionError):
+            stellar_associations(rar, pair)
+        rar['models']['l'] = {}
+        self.assertEqual(stellar_associations(rar, pair), {})
+        rar['aexp'] = 1/40
+        with self.assertRaises(AssertionError):
+            stellar_associations(rar, pair)
 
     def test_sink_and_stars(self):
         with h5py.File('fixture.h5', 'w', driver='core', backing_store=False) as f:

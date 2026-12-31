@@ -167,6 +167,10 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
                        children['pair'], children['q'], revision],
     }
     for role, args in diagnostics.items():
+        if role == 'resolution' and 'rar' in children:
+            # Reuse the selected stellar centre if the RAR job succeeded.
+            args[1] += ',afterany:'+children['rar']
+            args.append(children['rar'])
         try:
             add(role,args)
         except (OSError, subprocess.CalledProcessError, ValueError) as error:

@@ -174,6 +174,8 @@ def overdensity_bracket(apertures, rows, density, total, mass_unit):
         enclosed_mass_msun_bounds=[mass(inner, 'lower') if inner else 0., mass(outer, 'upper')],
         fine_cdm_count_bounds=fine, coarse_cdm_count_bounds=count_bound('coarse_cdm'),
         coarse_cdm_mass_fraction_bounds=contamination,
+        stellar_count_bounds=count_bound('star'),
+        gas_mass_msun_bounds=[inner.get('gas_lower_msun', 0.), outer['gas_upper_msun']],
         finest_cdm_target=TARGET,
         finest_cdm_status=('meets_target' if fine[0] >= TARGET else
                            'below_target' if fine[1] < TARGET else 'unresolved'))
@@ -287,7 +289,26 @@ def read(path):
     return json.loads(Path(path).read_text())
 
 
-def measure(path, model, pair, ledger):
+def stellar_associations(rar, pair):
+    """Use the same centres and tagged groups as the verified RAR profiles."""
+    models = rar['models']
+    assert rar['stage'] == pair['stage'] and set(models) == set(pair['models']) == {'l', 'q'}
+    np.testing.assert_allclose([pair['models'][m]['aexp'] for m in models],
+                               rar['aexp'], rtol=1.e-11, atol=0)
+    selected = {}
+    for model, row in models.items():
+        if 'selected' not in row:
+            continue
+        candidate = row['selected']
+        group = row['group']
+        assert candidate['first_star_id'] == group['first_star_id']
+        np.testing.assert_array_equal(candidate['centre_box'], group['centre_box'])
+        assert 0 < candidate['stars'] == group['stars'] <= pair['models'][model]['active_stars']
+        selected[model] = candidate
+    return selected
+
+
+def measure(path, model, pair, ledger, *, association=None):
     s = read(path.parents[1]/'summary.json')
     ref = pair['models'][model]
     assert s['model'] == model and s['checkpoint_bytes'] == path.stat().st_size
@@ -315,8 +336,10 @@ def measure(path, model, pair, ledger):
             limit = units.box_kpc*np.cbrt(2/(4*np.pi/3*density))
             finest_width = units.box_kpc/2**h['nlevelmax'].item()
             radii = np.unique(np.r_[RADII, np.geomspace(finest_width/2, limit, PROFILE_RADII)])
-        aps = {key: Apertures(info['peaks']['full']['xyz_box'], units.box_kpc, radii)
-               for key, info in pair['models'].items()}
+        centres = {key: info['peaks']['full']['xyz_box'] for key, info in pair['models'].items()}
+        if association is not None:
+            centres['stellar'] = association['centre_box']
+        aps = {key: Apertures(centre, units.box_kpc, radii) for key, centre in centres.items()}
         total = np.zeros((N, N, N))
         leaves, gas = gas_cells(f, aps, total)
         assert leaves == s['leaves'] and leaves + s['particles'] + s['sinks'] < 10**9
@@ -328,19 +351,24 @@ def measure(path, model, pair, ledger):
     np.testing.assert_allclose(inventory['stellar_mass_code'], s['active_stellar_mass_code'], rtol=1.e-10, atol=0)
     expected = gas + inventory['stellar_mass_code'] + inventory['sink_mass_code'] + inventory.get('dark_mass_code', 0.)
     np.testing.assert_allclose(total.sum(), expected, rtol=1.e-10, atol=0)
-    profiles = {key:ap.rows(units.mass_msun) for key,ap in aps.items()}
+    profiles = {key: ap.rows(units.mass_msun) for key, ap in aps.items()}
+    fixed = {key: [row for row in rows if row['radius_kpc'] in RADII]
+             for key, rows in profiles.items()}
     result = dict(model=model, step=s['step'], aexp=a, box_kpc=units.box_kpc, unit_msun=units.mass_msun,
                   inventory=dict(**inventory, gas_cells=leaves, gas_mass_code=gas),
-                  peak_apertures={key:[row for row in profile if row['radius_kpc'] in RADII]
-                                  for key,profile in profiles.items()})
+                  peak_apertures={key: fixed[key] for key in pair['models']})
+    if association is not None:
+        result.update(stellar_association=association, stellar_apertures=fixed['stellar'])
     if fine is not None:
         result['fine_mass_msun'] = ledger['lightest_mass']*units.mass_msun
         result['r200c'] = all_centres(total, fine, density, units.box_kpc)
-        result['overdensity_at_gas_peaks'] = {
-            key:overdensity_bracket(ap, profiles[key], density, expected, units.mass_msun)
-            for key,ap in aps.items()}
+        overdensities = {key: overdensity_bracket(ap, profiles[key], density, expected, units.mass_msun)
+                         for key, ap in aps.items()}
         assert all(row['fine_cdm_count_bounds'][0] <= result['r200c']['upper_bound']
-                   for row in result['overdensity_at_gas_peaks'].values())
+                   for row in overdensities.values())
+        result['overdensity_at_gas_peaks'] = {key: overdensities[key] for key in pair['models']}
+        if association is not None:
+            result['overdensity_at_stellar_centre'] = overdensities['stellar']
     return result
 
 
@@ -349,9 +377,11 @@ def main():
     pair = read('report.json')
     ledger = read('particles.json')
     assert pair['stage'] == stage and pair['scope'] == 'pair' and set(pair['models']) == {'l', 'q'}
+    rar = Path('stellar_rar.json')
+    associations = stellar_associations(read(rar), pair) if rar.is_file() else {}
     measurements = {}
     for key, path in [('l', lp), ('q', qp)]:
-        measurements[key] = measure(Path(path), key, pair, ledger)
+        measurements[key] = measure(Path(path), key, pair, ledger, association=associations.get(key))
         print(key, measurements[key]['inventory'], flush=True)
     a, b = [measurements[m]['aexp'] for m in ('l', 'q')]
     np.testing.assert_allclose([a, 1./b-1], [b, pair['z']], rtol=1.e-11, atol=0)
@@ -360,7 +390,8 @@ def main():
     np.testing.assert_allclose(b, epochs[stage], rtol=1.e-11, atol=0)
     peaks = {m: pair['models'][m]['peaks']['full']['xyz_box'] for m in measurements}
     output = dict(stage=stage, z=pair['z'], peak_centres_box=peaks, models=measurements,
-                  apertures='Proper spheres at each gas density peak in the traced volume. No galaxy selection.',
+                  apertures='Proper spheres at the gas density peaks and any selected RAR stellar centre.',
+                  verified_rar_report=rar.is_file(),
                   bound='Conditional upper bound on finest CDM count for any 200-critical sphere. LCDM only.')
     with open('resolution.json', 'x') as fp:
         json.dump(output, fp, indent=2, allow_nan=False)
