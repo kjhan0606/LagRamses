@@ -1,0 +1,32 @@
+{
+  "2": {
+    "original_threaded": {
+      "field": "ic/level_005/ic_deltab",
+      "relative_l2": 0.0
+    },
+    "patched_threaded": {
+      "field": "ic/level_005/ic_deltab",
+      "relative_l2": 0.0
+    }
+  },
+  "4": {
+    "original_threaded": {
+      "field": "ic/level_007/ic_poscx",
+      "relative_l2": 6.043757316068496e-07
+    },
+    "patched_threaded": {
+      "field": "ic/level_005/ic_deltab",
+      "relative_l2": 0.0
+    }
+  },
+  "6": {
+    "original_threaded": {
+      "field": "ic/level_007/ic_velcx",
+      "relative_l2": 9.725946254372701e-08
+    },
+    "patched_threaded": {
+      "field": "ic/level_007/ic_poscy",
+      "relative_l2": 4.834763528449634e-16
+    }
+  }
+}

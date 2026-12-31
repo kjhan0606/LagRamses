@@ -1,0 +1,3 @@
+Four-thread G451 L12 initial-condition replay. Temporary GRAFIC fields and shared noise only.
+No RAMSES evolution, snapshots or backups. Allowance 68719476736 bytes. Free bytes 28924776022016.
+Effective inputs /gpfs/kjhan/RAR_QUMOND/analysis/g451_music_threads_1911807/l/music.conf and /gpfs/kjhan/RAR_QUMOND/analysis/g451_music_threads_1911807/q/music.conf.
