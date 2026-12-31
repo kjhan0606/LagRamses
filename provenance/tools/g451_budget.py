@@ -25,11 +25,16 @@ def series(path, model, number, bill, *, ranked=False, fixed_parent=False):
     state = json.loads((path / "summary.json").read_text())
     policy = json.loads((path / "policy.json").read_text())
     ranks = 8 if model == "l" else 16
-    if fixed_parent and policy['route']=='recover64':
-        from g451_rank_epoch import verify_recovered_q39
-        assert not ranked and model=='q' and number==5
-        verify_recovered_q39(path)
-        ranks = 64
+    if fixed_parent and policy['route'] in ('recover64', 'llf32'):
+        from g451_rank_epoch import verify_l32_z39, verify_recovered_q39
+        assert not ranked and number == 5
+        if policy['route'] == 'llf32':
+            assert model == 'l'
+            verify_l32_z39(path)
+        else:
+            assert model == 'q'
+            verify_recovered_q39(path)
+        ranks = policy['reader_ranks']
     elif fixed_parent:
         from g451_rank_epoch import interval as route_interval, LAYOUT
         assert not ranked and number == policy['output_number']

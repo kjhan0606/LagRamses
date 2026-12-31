@@ -8,7 +8,7 @@ import sys
 
 from g451_budget import project, series
 from g451_population import require
-from g451_rank_epoch import FIXED_EPOCHS, LAYOUT, prepare
+from g451_rank_epoch import FIXED_EPOCHS, LAYOUT, fixed_memory_gib, prepare
 from g451_resources import read_accounting
 
 
@@ -18,7 +18,8 @@ def read(file):
 
 def budget(folder, model, number, table, job, target):
     ranks = LAYOUT[model][3]
-    memory = 8 if model == 'l' else 6
+    transport = read(folder/'policy.json').get('hydro_transport', 'hllc_minmod')
+    memory = fixed_memory_gib(model, transport)
     main, step = table[job], table[job+'.0']
     for item in (main, step):
         require(item['State'] == 'COMPLETED' and item['ExitCode'] == '0:0' and

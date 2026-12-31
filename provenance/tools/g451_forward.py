@@ -62,6 +62,8 @@ def pair_paths(z, jobs, pair, pair_revision, mass):
             require(state == load(root/'z39'/m/'summary.json'), 'independent mass census differs')
             if m=='q':
                 data = restart.verify_recovered_q39(path)
+            elif load(path/'policy.json').get('route') == 'llf32':
+                data = restart.verify_l32_z39(path)
             else:
                 require(restart.digest(path/'ramses_final3d')==L_BINARY,'wrong LCDM writer')
                 if jobs[m] != '1804895':
@@ -141,7 +143,9 @@ def review_rotation(revision, z, pair, analysis, res_id):
 
 
 def plan_first(paths, jobs, table, builds, evidence):
-    """Use the new QUMOND rate directly and the verified LCDM rank speedup."""
+    """Use both native rates or the measured LCDM rank speedup."""
+    if load(paths['l']/'policy.json').get('route') == 'llf32':
+        return plan_next(paths, jobs, 39, table, builds)
     models = {}
     for m, other in (('l','q'),('q','l')):
         parent, peer = paths[m], paths[other]
@@ -182,7 +186,8 @@ def plan_next(paths,jobs,z,table,builds):
 def hydro_args(revision, owner, z, jobs, model, plan):
     other = 'q' if model=='l' else 'l'
     data = plan['models'][model]
-    n, mem = restart.LAYOUT[model][3], scheduler.GIB[model]
+    n = restart.LAYOUT[model][3]
+    mem = data['resources'].get('requested_per_rank_gib', scheduler.GIB[model])
     hours = min(46, math.ceil(max(1.5*data['resources']['expected_hours'],
                                    data['resources']['stress_hours'])))
     require(0<hours and data['policy']['reader_ranks']==n,'invalid hydro allocation')

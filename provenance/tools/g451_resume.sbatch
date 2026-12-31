@@ -21,7 +21,7 @@ phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
 route=
 same=false
-if [[ ${1:-} =~ ^--same-z(29|24|19|14|9)$ ]]; then
+if [[ ${1:-} =~ ^--same-z(39|29|24|19|14|9)$ ]]; then
     # Fixed-size, high-rank continuation only. Recreate the preflight deck
     # from both immutable parent outputs, including live stars and sinks.
     [[ $target == g451 && $# == 5 && $2 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $2 != "$4" ]]
@@ -30,6 +30,7 @@ if [[ ${1:-} =~ ^--same-z(29|24|19|14|9)$ ]]; then
     parent_id=$2
     same=true
     case $1 in
+        --same-z39) route=same39; previous=z39; phase=z29; fixed_epoch=0.033333333333333333; number=5 ;;
         --same-z29) route=same29; previous=z29; phase=z24; fixed_epoch=0.04; number=6 ;;
         --same-z24) route=same24; previous=z24; phase=z19; fixed_epoch=0.05; number=7 ;;
         --same-z19) route=same19; previous=z19; phase=z14; fixed_epoch=0.066666666666666666; number=8 ;;
@@ -38,7 +39,7 @@ if [[ ${1:-} =~ ^--same-z(29|24|19|14|9)$ ]]; then
     esac
     marker=${previous^^}; end_marker=${phase^^}
     printf -v alternate '%05d' "$((number+1))"
-    if [[ $previous != z29 && $3 == q &&
+    if [[ $previous != z39 && $previous != z29 && $3 == q &&
           -f $base/runs/g451_${previous}_q_$2/output_$alternate/data_$alternate.h5 ]];then
         number=$((number+1))
     fi
@@ -111,7 +112,14 @@ fi
 model=${1:?gravity model}
 remap=false
 llf_control=
+llf_probe=
 case ${3:-} in
+ --llf-ranked)
+    [[ $target == g451 && $phase == z39 && $previous == step621 && $model == l &&
+       $parent_id == 1804836 && $# == 4 && $2 == 1804835 && $4 =~ ^[1-9][0-9]*$ ]]
+    llf_control=--llf-control
+    llf_probe=$base/runs/g451_z39_l32_llf_check_$4
+    ;;
  --llf-control|--llf-control-check)
     [[ $target == g451 && $phase == z39 && $previous == step621 && $model == l &&
        $parent_id == 1804836 && $# == 3 && $2 == 1804835 ]]
@@ -147,9 +155,15 @@ if [[ -n $route ]]; then
         ranks=64; mem=6144; other=l
     else
         ranks=32; mem=8192; other=q
+        if [[ $same == true ]]; then mem=$SLURM_MEM_PER_CPU; fi
     fi
     preserve=0
     if [[ $route == follow || $same == true || ( $route == early64 && $model == q ) ]];then preserve=1;fi
+    layout=(--reader-ranks "$ranks")
+elif [[ -n $llf_probe ]]; then
+    ranks=32
+    mem=10240
+    preserve=0
     layout=(--reader-ranks "$ranks")
 fi
 test "$SLURM_NTASKS" = "$ranks"
@@ -258,7 +272,18 @@ if [[ -n $route ]];then
         route_args+=("$partner")
     fi
     py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" "${route_args[@]}" >policy.json
-    py -c 'import json,sys; assert int(json.load(open("policy.json"))["preserve_hilbert"]) == int(sys.argv[1])' "$preserve"
+    py - "$preserve" "$same" "$mem" <<'PYCODE'
+import json
+import sys
+
+from g451_rank_epoch import fixed_memory_gib
+
+with open("policy.json") as stream:
+    policy = json.load(stream)
+assert int(policy["preserve_hilbert"]) == int(sys.argv[1])
+if sys.argv[2] == "true":
+    assert int(sys.argv[3]) == 1024*fixed_memory_gib(policy["model"], policy["hydro_transport"])
+PYCODE
     echo "$planned_deck  effective.nml" | sha256sum --strict --status -c -
     printf 'G451 hydro zoom %s to %s, MPI ranks %s, %s MiB per rank, foutput=fbackup=1000000000\n' "$previous" "$phase" "$ranks" "$mem"
     cat effective.nml
@@ -270,7 +295,16 @@ if [[ -n $llf_control ]]; then
     cmp effective.nml "$reference/effective.nml"
     grep -Fxq "$(sha256sum effective.nml)" "$reference/inputs.sha256"
     for module in g451_rank_epoch.py g451_writer.py; do show "$module" >"$module"; done
-    py - "$llf_control" <<'PY'
+    if [[ -n $llf_probe ]]; then
+        (cd "$llf_probe"
+         test ! -e FAILED
+         grep -Fxq G451_LLF32_RESTART_VERIFIED COMPLETE
+         sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
+        test "$llf_probe/output_$readout" -ef "$prior/output_$readout"
+        cmp zoom_hydro_runtime.sh "$llf_probe/zoom_hydro_runtime.sh"
+        resource_files+=("$llf_probe/artifacts.sha256" "$llf_probe/inputs.sha256")
+    fi
+    py - "$llf_control" "$llf_probe" <<'PY'
 import json
 from pathlib import Path
 import sys
@@ -283,6 +317,19 @@ policy = json.loads(policy_path.read_text())
 transport = 'llf_sonic_minmod'
 text = edit_hydro_transport(deck.read_text(), transport)
 policy['hydro_transport'] = transport
+if sys.argv[2]:
+    probe = Path(sys.argv[2])
+    comparison = json.loads((probe/'comparison.json').read_text())
+    assert comparison['input_step'] == policy['start_step'] == 772
+    assert comparison['completed_updates'] == 2 and comparison['hydro_transport'] == transport
+    assert comparison['saved_writer_ranks'] == 8 and comparison['tested_ranks'] == 32
+    text = replace(text, 'ngridmax', 5000000, 0)
+    text = replace(text, 'npartmax', 32000000, 0)
+    check = replace(text, 'nstepmax', 1284, 774)
+    check = replace(check, 'aout', format(1/40, '.17g'), '1.1')
+    assert (probe/'effective.nml').read_text() == check
+    policy.update(route='llf32', model='l', redshift=39, writer_ranks=8, reader_ranks=32,
+                  preserve_hilbert=False, input_number=4, output_number=5, nstepmax=1284)
 if sys.argv[1] == '--llf-control-check':
     nstepmax = policy['start_step'] + 2
     text = replace(text, 'nstepmax', policy['start_step'] + 512, nstepmax)
@@ -297,10 +344,13 @@ if [[ $remap == true ]]; then
     show g451_remap_restart.py >g451_remap_restart.py
     py g451_remap_restart.py stage "$prior" "$base/builds/peak_delta_build_1804913" >guess.json
     cat guess.json
+elif [[ -n $llf_probe ]]; then
+    cp "$llf_probe/ramses_final3d" .
+    grep -Fxq "$(sha256sum ramses_final3d)" "$llf_probe/inputs.sha256"
 elif [[ -z $route ]];then
     cp "$prior/ramses_final3d" .
 fi
-if [[ -n $llf_control ]]; then
+if [[ -n $llf_control && -z $llf_probe ]]; then
     cmp ramses_final3d "$reference/ramses_final3d"
     grep -Fxq "$(sha256sum ramses_final3d)" "$reference/inputs.sha256"
 fi
@@ -406,7 +456,9 @@ else
     options=(--qumond-step "$end_step")
 fi
 py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 "${options[@]}" >summary.json
-if [[ -n $route ]];then
+if [[ -n $llf_probe ]]; then
+    py -c 'from pathlib import Path; from g451_rank_epoch import verify_l32_z39; print(verify_l32_z39(Path.cwd()))'
+elif [[ -n $route ]];then
     py -c 'import sys,pathlib,g451_rank_epoch as r; print(r.verify_output(pathlib.Path.cwd(), sys.argv[1]))' "$model"
 fi
 if [[ $audit_population == true ]];then
