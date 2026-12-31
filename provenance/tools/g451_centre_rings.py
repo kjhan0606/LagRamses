@@ -14,6 +14,10 @@ from zoom_tag_spin import GasMoment
 RADII = [.25, .5, 1., 2., 4., 8.]
 
 
+class UnresolvedSpin(ValueError):
+    """The gas aperture cannot define a spin axis."""
+
+
 def aperture_moments(path, centres, model):
     moments = {key: GasMoment() for key in centres}
     with h5py.File(path) as handle:
@@ -42,10 +46,12 @@ def aperture_moments(path, centres, model):
 
 
 def profile(path, centre, moment):
+    if moment.count < 3:
+        raise UnresolvedSpin("Fewer than three leaves in the gas aperture")
     j = moment.specific()
     norm = np.linalg.norm(j)
-    if not np.isfinite(norm) or norm <= 0 or moment.count < 3:
-        raise ValueError("Unresolved local spin")
+    if not np.isfinite(norm) or norm <= 0:
+        raise UnresolvedSpin("Unresolved local spin")
     rings = measure(path, RADII, [0.], np.array(centre), j/norm, 64,
                     ideal_gas_systemic_kms=moment.bulk)["rings"]
     records = []

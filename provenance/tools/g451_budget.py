@@ -46,8 +46,15 @@ def series(path, model, number, bill, *, ranked=False, fixed_parent=False):
         assert number == 6 and policy["route"] == "early" and policy["writer_ranks"] == ranks
         ranks *= 4
         assert policy["reader_ranks"] == ranks and policy["output_number"] == number
+    assert policy["noutput"] == 1 and policy["expected_backups"] == 0
+    return measured_series(path, model, number, bill, state, ranks,
+                           policy["start_step"], policy["start_aexp"])
+
+
+def measured_series(path, model, number, bill, state, ranks, start_step, start_a):
+    """Measure complete updates following a verified initial state or restart."""
     assert bill["State"] == "COMPLETED" and int(bill["AllocCPUS"]) == ranks
-    assert state["model"] == model and policy["noutput"] == 1 and policy["expected_backups"] == 0
+    assert state["model"] == model
     elapsed = int(bill["ElapsedRaw"])
     prefix = f"output_{number:05d}"
     saved = path / prefix / f"data_{number:05d}.h5"
@@ -58,7 +65,7 @@ def series(path, model, number, bill, *, ranked=False, fixed_parent=False):
     assert int(head["ncpu"]) == ranks and int(head["nstep_coarse"]) == state["step"]
     assert isclose(float(head["aexp"]), state["aexp"], rel_tol=1.e-11)
     key = b"after_cooling" if model == "l" else b"after_native_birth"
-    rows = [(policy["start_step"], policy["start_aexp"], 0.)]
+    rows = [(start_step, start_a, 0.)]
     pending = None
     with (path / "rank_0.log").open("rb") as log_file:
         for line in log_file:
