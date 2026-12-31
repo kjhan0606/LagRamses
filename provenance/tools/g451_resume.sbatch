@@ -47,7 +47,7 @@ elif [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29
     planned_deck=$5
     parent_id=$2
     if [[ $1 == --ranked-z39 ]];then
-        [[ ( $3 == q && $2 == 1804893 && $4 == 1804895 ) || ( $3 == l && $2 == 1804895 && $4 == 1804893 ) ]]
+        [[ ( $3 == q && $2 == 1907888 && $4 == 1804895 ) || ( $3 == l && $2 == 1804895 && $4 == 1907888 ) ]]
         route=early; phase=z29; previous=z39; marker=Z39; end_marker=Z29
         fixed_epoch=0.033333333333333333; readout=00005; writeout=00006
     else
@@ -65,7 +65,7 @@ elif [[ ${1:-} == --to-z34 || ${1:-} == --from-z34 ]]; then
     [[ $target == g451 && $# == 3 && $3 == q && $2 =~ ^[0-9]+$ ]] || exit 2
     parent_id=$2
     if [[ $1 == --to-z34 ]]; then
-        [[ $parent_id == 1804893 ]] || exit 2
+        [[ $parent_id == 1907888 ]] || exit 2
         phase=z34; previous=z39; marker=Z39; end_marker=Z34; prepare=z34
         readout=00005; writeout=00006; fixed_epoch=0.028571428571428571
     else
@@ -175,14 +175,14 @@ if [[ $previous == z34 ]]; then
     for script in g451_window.py g451_resources.py g451_budget.py zoom_checkpoint_outlook.py; do
         show "$script" >"$script"
     done
-    for name in resume_q_1802555 extend_q_1804769 step621_q_1804835 z39_q_1804893; do
+    for name in resume_q_1802555 extend_q_1804769 step621_q_1804835 z39_q_1907888; do
         dir=$base/runs/g451_$name
         (cd "$dir"; sha256sum --strict --status -c artifacts.sha256
          grep -Fxq "$(sha256sum rank_0.log)" logs.sha256
          grep -E '  output_[0-9]+/info_[0-9]+[.]txt$' checkpoint.sha256 |sha256sum --strict --status -c -)
         sha256sum "$dir"/{artifacts.sha256,logs.sha256,checkpoint.sha256} >>history.sha256
     done
-    sacct -P --units=K -j "1801899,1802555,1804769,1804835,1804893,$parent_id" \
+    sacct -P --units=K -j "1801899,1802555,1804769,1804835,1907888,$parent_id" \
         -o JobID,State,ExitCode,ElapsedRaw,AllocCPUS,NTasks,MaxRSS,MaxRSSTask,ReqMem >rss.psv
     py g451_window.py "$prior" >resources.json
     cat resources.json

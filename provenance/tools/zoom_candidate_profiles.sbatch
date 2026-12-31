@@ -19,7 +19,7 @@ sample=${2:?stellar inventory sample}
 case "$sample" in
     control) inventory_id=1805153 ;;
     g434_z39) inventory_id=1805155 ;;
-    g451_z39) inventory_id=1805156 ;;
+    g451_z39) inventory_id=${3:?stellar inventory job}; [[ $inventory_id =~ ^[1-9][0-9]*$ ]] ;;
     g470_z39) inventory_id=1805210 ;;
     *) exit 2 ;;
 esac

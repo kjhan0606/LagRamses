@@ -29,7 +29,7 @@ done
 py(){ /home/kjhan/miniconda3/bin/python -sB "$@"; }
 runs=(resume_l_1802556 resume_q_1802555 extend_l_1804770 extend_q_1804769 step621_q_1804835)
 if [[ $mode == z29 ]]; then
-    runs+=(step621_l_1804836 z39_l_1804895 z39_q_1804893)
+    runs+=(step621_l_1804836 z39_l_1804895 z39_q_1907888)
 fi
 ids=()
 for name in "${runs[@]}"; do
@@ -48,7 +48,7 @@ if [[ $mode == z29 ]]; then
     show provenance/tools/zoom_resume.py >zoom_resume.py
     for f in check_qumond_cosmo_step check_grafic_zoom_reader; do show "tests/$f.py" >"$f.py"; done
     # Only prepare candidate decks. No MPI launch, copying or reading gas fields.
-    q=$base/runs/g451_z39_q_1804893
+    q=$base/runs/g451_z39_q_1907888
     l=$base/runs/g451_z39_l_1804895
     mkdir q l
     (cd q; py ../zoom_resume.py z29 q "$q" >policy.json)

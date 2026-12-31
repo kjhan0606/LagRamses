@@ -71,10 +71,10 @@ class Split(direct.Redshift29Restart):
             return subprocess.run(["bash", "-c", script, "job", PIN, "g451", *args.split()],
                                   capture_output=True, text=True)
         for args, output in [
-            ("--to-z34 1804893 q", "z39 z34 00005 00006 z34 q false"),
+            ("--to-z34 1907888 q", "z39 z34 00005 00006 z34 q false"),
             ("--from-z34 103 q", "z34 z29 00006 00007 z29_after_z34 q false"),
-            ("--from-z39 1804895 l 1804893", "z39 z29 00005 00006 z29 l false"),
-            ("--from-z39 1804893 q --remap", "z39 z29 00005 00006 z29 q true")]:
+            ("--from-z39 1804895 l 1907888", "z39 z29 00005 00006 z29 l false"),
+            ("--from-z39 1907888 q --remap", "z39 z29 00005 00006 z29 q true")]:
             self.assertEqual(route(args).stdout.strip(), output)
         for args in ("--to-z34 1804895 q", "--from-z34 103 l", "--from-z34 103 q --remap"):
             self.assertNotEqual(route(args).returncode, 0)
@@ -93,7 +93,7 @@ class Split(direct.Redshift29Restart):
                     parent/"artifacts.sha256") if parent else "")
             (d/"artifacts.sha256").write_text(manifest(d, "inputs.sha256", "checkpoint.sha256", "summary.json"))
             return d
-        l, q = run("g451_z39_l_1804895"), run("g451_z39_q_1804893")
+        l, q = run("g451_z39_l_1804895"), run("g451_z39_q_1907888")
         (prev/"job.sbatch").write_bytes(subprocess.check_output(
             ["git", "-C", REPO, "show", PIN+":provenance/tools/g451_pair_update.sbatch"]))
         (prev/"COMPLETE").write_text("G451_PAIR_VERIFIED z39\n")
@@ -142,7 +142,7 @@ class Split(direct.Redshift29Restart):
         for p in (trial/"ramses_final3d", trial/"rank_0.log", TOOLS/"zoom_hydro_runtime.sh"):
             (run/p.name).symlink_to(p)
         choice = dict(sha256=guess.TRIAL, switches=list(guess.SWITCHES), benchmark=1860437,
-                      parent="g451_z39_q_1804893", counts=dict(particles=0, active_stars=0, cumulative_births=0, sinks=0))
+                      parent="g451_z39_q_1907888", counts=dict(particles=0, active_stars=0, cumulative_births=0, sinks=0))
         (run/"guess.json").write_text(json.dumps(choice))
         result = guess.audit((run/"rank_0.log").read_text(), choice)
         (run/"guess_result.json").write_text(json.dumps(result))

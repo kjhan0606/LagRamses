@@ -53,7 +53,7 @@ case "$mode" in
         echo "control $n/output_00001/data_00001.h5 $q/output_00001/data_00001.h5" >pairs.txt ;;
     step621|z39)
         if [[ $mode == step621 ]]; then l=1804836; q=1804835; num=00004
-        else l=1804895; q=1804893; num=00005; fi
+        else l=1804895; q=1907888; num=00005; fi
         snap=output_$num/data_$num.h5
         echo "$mode $runs/g451_${mode}_l_$l/$snap $runs/g451_${mode}_q_$q/$snap" >pairs.txt ;;
     *) exit 2 ;;

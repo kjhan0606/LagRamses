@@ -73,7 +73,7 @@ def check_binary(run, model):
         raise ValueError("Unrecognised QUMOND remap build")
     choice = json.loads((run/"guess.json").read_text())
     if (choice["sha256"] != sha or choice["switches"] != list(SWITCHES)
-            or choice["benchmark"] != 1860437 or Path(choice["parent"]).name != "g451_z39_q_1804893"
+            or choice["benchmark"] != 1860437 or Path(choice["parent"]).name != "g451_z39_q_1907888"
             or choice["counts"] != dict.fromkeys(("particles","active_stars","cumulative_births","sinks"),0)):
         raise ValueError("Unverified QUMOND initial guesses")
     measured = audit((run/"rank_0.log").read_text(), choice)

@@ -28,7 +28,7 @@ for f in g451_budget.py zoom_checkpoint_outlook.py g451_resources.py test_g451_r
 done
 bash -n g451_resume.sbatch
 runs=(resume_l_1802556 resume_q_1802555 extend_l_1804770 extend_q_1804769 step621_q_1804835)
-if [[ $mode == z39 ]]; then runs+=(step621_l_1804836 z39_l_1804895 z39_q_1804893); fi
+if [[ $mode == z39 ]]; then runs+=(step621_l_1804836 z39_l_1804895 z39_q_1907888); fi
 ids=(1801899 1801900)
 for name in "${runs[@]}"; do
     ids+=("${name##*_}")

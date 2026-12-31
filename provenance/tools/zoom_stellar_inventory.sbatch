@@ -16,8 +16,7 @@ sample=${2:?sample}
 case "$sample" in
     control) id=1804857 ;;
     g434_z39) id=1804929 ;;
-    g451_z39) id=1804899 ;;
-    g470_z39) id=${3:?mass inventory job}; [[ $id =~ ^[0-9]+$ ]] ;;
+    g451_z39|g470_z39) id=${3:?mass inventory job}; [[ $id =~ ^[0-9]+$ ]] ;;
     *) exit 2 ;;
 esac
 parent=$base/analysis/zoom_mass_history_$id

@@ -54,12 +54,25 @@ if [[ $mode == early ]]; then
     sha256sum "$seed"/{COMPLETE,artifacts.sha256,fields.sha256} >parents.sha256
     extra=(fields.sha256 selected.sha256 sources.sha256)
 else
-    [[ $# == 3 && $3 =~ ^[0-9]+$ ]]
-    if [[ $mode == step621 ]]; then prior=early; id=1898803; else prior=step621; id=1898804; fi
+    [[ $3 =~ ^[1-9][0-9]*$ ]]
+    if [[ $mode == step621 ]]; then
+        [[ $# == 3 ]]
+        prior=early; id=1898803; previous_rev=$rev
+    else
+        [[ $# == 4 && $3 == 1898905 && $4 =~ ^[1-9][0-9]*$ ]]
+        prior=step621; id=$4
+        previous_rev=acc8478f69b4862ac92e26055c349ff255b2d7f9
+    fi
     prev=$base/analysis/g451_aperture_history_$3
     check=$base/analysis/g451_resolution_$id
     grep -Fxq "G451_APERTURES_VERIFIED $prior" "$prev/COMPLETE"
-    grep -Fxq "$rev" "$prev/revision.txt"
+    grep -Fxq "$previous_rev" "$prev/revision.txt"
+    if [[ $mode == z39 ]]; then
+        grep -Fxq "$rev" "$check/revision.txt"
+        # Only the Slurm job bindings changed. Match all analysis sources and selections.
+        (cd "$prev"; sha256sum --strict --status -c inputs.sha256)
+        for f in *.py parent_cells.csv.gz resolution.json; do cmp "$f" "$prev/$f"; done
+    fi
     grep -Fxq "G451_RESOLUTION_VERIFIED $mode" "$check/COMPLETE"
     for dir in "$prev" "$check";do
         (cd "$dir";sha256sum --strict --status -c artifacts.sha256)

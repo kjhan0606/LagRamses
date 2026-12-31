@@ -30,7 +30,7 @@ fi
 case "$stage" in
     extend) marker=EXTENDED; l=1804770; q=1804769; num=00003 ;;
     step621) marker=STEP621; l=1804836; q=1804835; num=00004 ;;
-    z39) marker=Z39; l=1804895; q=1804893; num=00005 ;;
+    z39) marker=Z39; l=1804895; q=1907888; num=00005 ;;
     z29)
         # z29 Z39_PAIR_JOB Z39_PAIR_REV LCDM_JOB QUMOND_JOB [QUMOND_Z34_JOB]
         [[ $# == 6 || $# == 7 ]] || exit 2
@@ -97,7 +97,7 @@ stage_live_pair(){
     local src=$base/analysis/$1 pin=$2 m parent child checkpoint line
     [[ $pin =~ ^[0-9a-f]{40}$ ]]
     local previous=step621 number=00004 pl=1804836 pq=1804835
-    if [[ $stage == z29 ]]; then previous=z39; number=00005; pl=1804895; pq=1804893; fi
+    if [[ $stage == z29 ]]; then previous=z39; number=00005; pl=1804895; pq=1907888; fi
     if [[ $stage == z24 ]]; then previous=z29; number=00006; pl=$prev_l; pq=$prev_q; fi
     if [[ $stage == z19 ]]; then previous=z24; number=00007; pl=$prev_l; pq=$prev_q; fi
     local qnumber=$number

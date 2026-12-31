@@ -27,7 +27,7 @@ case "$model:$index" in
  l:3) phase=extend; success=EXTENDED; id=1804770; mode=reuse; test "$ranks" = 32 ;;
  q:4) phase=step621; success=STEP621; id=1804835 ;;
  l:4) phase=step621; success=STEP621; id=1804836 ;;
- q:5) phase=z39; success=Z39; id=1804893 ;;
+ q:5) phase=z39; success=Z39; id=1907888 ;;
  l:5) phase=z39; success=Z39; id=1804895 ;;
  *) exit 2 ;;
 esac
@@ -59,7 +59,7 @@ if [[ $model == l ]];then
     verify "$base/runs/g451_step621_q_1804835" STEP621 q
     qdir=$base/runs/g451_step621_q_1804835
     if [[ $index == 5 ]];then
-        qdir=$base/runs/g451_z39_q_1804893
+        qdir=$base/runs/g451_z39_q_1907888
         verify "$qdir" Z39 q
     fi
     cp "$qdir/summary.json" partner.json
