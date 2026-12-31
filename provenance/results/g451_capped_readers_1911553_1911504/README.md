@@ -5,7 +5,7 @@ QUMOND zoom inputs at redshift 99. The [input check](../g451_grafic_cutoff_19114
 had established which fields were shared with the L13 archive. This test
 checked the mesh that each executable actually built. We set the L12
 refinement map to zero and kept the original zoom tracer in its separate
-hydro slot. Later adaptive refinement can still reach L20.
+hydro slot. The ceiling for adaptive refinement was L20.
 
 | Model | Grammar job | Initial maximum level | Initial leaf cells | CDM particles |
 | --- | ---: | ---: | ---: | ---: |
@@ -20,7 +20,7 @@ baryon-only box mass. Its largest relative solver residual was
 9.91 × 10⁻¹⁰ across the published QUMOND fields.
 
 The ΛCDM executable uses the G451 production object set from Grammar
-1791971. Build 1911552 replaced the initialization object with the
+1791971. [Build 1911552](lcdm_relink/) replaced the initialization object with the
 previously tested option that reads the per-level refinement maps and then
 restores the stellar-birth selector. The runtime logs show every
 restoration from L9 through L12. The QUMOND executable used its native
