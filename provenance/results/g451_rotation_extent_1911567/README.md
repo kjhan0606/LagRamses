@@ -1,0 +1,7 @@
+# Gas streaming intervals in G451
+
+The report uses the gas-peak frames and the six proper radii already sampled by the paired G451 analysis. A sample qualifies when its radius is at least twice the largest native cell width, no azimuth samples the centre cell, and the magnitude of the density-weighted mean azimuthal velocity exceeds both the radial rms speed and the azimuthal velocity dispersion. An interval contains at least two adjacent sampled radii with the same sign of mean azimuthal velocity. A sign change or a rejected sample ends an interval. The outermost reported radius marks the last sampled point in a qualifying interval. The angular momentum of the gas in each frame defines its axis.
+
+Grammar job 1911567 ran three regression tests and read the compact measurements from verified pair 1890162 at $z=48.98211$. Both models had zero active star records and zero sinks. None of the six distinct gas-peak frames across the pair had a qualifying streaming sample between 0.25 and 8 proper kpc. These measurements describe the early gas flow. The stellar-frame rotation curves and radial acceleration relation use the separate G451 RAR analysis when the simulations supply a stellar frame.
+
+The output and tests are in this directory. The run manifest is in /gpfs/kjhan/RAR_QUMOND/analysis/g451_rotation_extent_1911567. The batch job reads two existing reports and writes a compact JSON file.

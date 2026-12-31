@@ -1,0 +1,8 @@
+test_invalid_radii_or_velocities (test_g451_rotation_extent.GasStreamingTests.test_invalid_radii_or_velocities) ... ok
+test_signed_intervals_end_at_gaps_and_reversals (test_g451_rotation_extent.GasStreamingTests.test_signed_intervals_end_at_gaps_and_reversals) ... ok
+test_single_streaming_sample_sits_outside_an_interval (test_g451_rotation_extent.GasStreamingTests.test_single_streaming_sample_sits_outside_an_interval) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

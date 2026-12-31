@@ -1,0 +1,548 @@
+{
+  "stage": "step621",
+  "z": 48.98211316298375,
+  "radii_proper_kpc": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "models": {
+    "l": {
+      "active_star_records": 0,
+      "cumulative_stellar_births": 0,
+      "sinks": 0,
+      "elapsed_myr": 31.552535643035636,
+      "frames": {
+        "tag": "tag",
+        "full": "tag",
+        "intersection": "tag",
+        "partner_full": "partner_full"
+      },
+      "profiles": {
+        "tag": {
+          "centre_box": [
+            0.5045166015625,
+            0.4896240234375,
+            0.4923095703125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            0.015527348133141041,
+            -0.005532794246481891,
+            0.01086465518502517
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 0.027366098576363088,
+              "vr_rms_kms": 1.5955937565830616,
+              "sigma_phi_kms": 0.5481000361431492,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": -0.06515981661566067,
+              "vr_rms_kms": 2.6186184213848733,
+              "sigma_phi_kms": 0.7180104315211452,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": -0.02041414640824351,
+              "vr_rms_kms": 4.158205705407415,
+              "sigma_phi_kms": 1.059511052091074,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": 0.06061824199984145,
+              "vr_rms_kms": 6.699474465373893,
+              "sigma_phi_kms": 1.425235074898729,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": -0.06616977212407035,
+              "vr_rms_kms": 9.925681666649849,
+              "sigma_phi_kms": 2.4707465196070224,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": 0.11881058331191652,
+              "vr_rms_kms": 11.697444627889357,
+              "sigma_phi_kms": 3.5149562233082814,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        },
+        "partner_full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            0.011264730457951783,
+            0.007600364468917494,
+            0.0078555506811136
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 0.014998747008851829,
+              "vr_rms_kms": 0.24681343926913218,
+              "sigma_phi_kms": 0.2405890093157046,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": 0.013914233630265331,
+              "vr_rms_kms": 0.4157410806209793,
+              "sigma_phi_kms": 0.3859557835147542,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": -0.004352862883274156,
+              "vr_rms_kms": 0.7438193789975996,
+              "sigma_phi_kms": 0.7225130305123237,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": 0.026224212462602203,
+              "vr_rms_kms": 1.401678733108433,
+              "sigma_phi_kms": 1.3683753745232274,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": 0.1761282126536394,
+              "vr_rms_kms": 1.8642184584929973,
+              "sigma_phi_kms": 1.9028583438964086,
+              "largest_cell_proper_kpc": 0.18095206069858222,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": -0.0723959815661743,
+              "vr_rms_kms": 2.978299801037474,
+              "sigma_phi_kms": 2.7807880090143864,
+              "largest_cell_proper_kpc": 0.36190412139716444,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        }
+      }
+    },
+    "q": {
+      "active_star_records": 0,
+      "cumulative_stellar_births": 0,
+      "sinks": 0,
+      "elapsed_myr": 79.75243294203378,
+      "frames": {
+        "tag": "tag",
+        "full": "full",
+        "intersection": "intersection",
+        "partner_full": "partner_full"
+      },
+      "profiles": {
+        "tag": {
+          "centre_box": [
+            0.5623779296875,
+            0.4822998046875,
+            0.4884033203125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            0.0003038486832479887,
+            -2.455108488514783e-05,
+            0.0005148619841609008
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 9.052686513574742e-05,
+              "vr_rms_kms": 0.007577827358045216,
+              "sigma_phi_kms": 0.01023987729486435,
+              "largest_cell_proper_kpc": 0.3619041213971628,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": -0.00038390312857193695,
+              "vr_rms_kms": 0.025424220885871342,
+              "sigma_phi_kms": 0.017399575085252868,
+              "largest_cell_proper_kpc": 0.3619041213971628,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": -0.0006240570254063791,
+              "vr_rms_kms": 0.046294420826399105,
+              "sigma_phi_kms": 0.035299214071717704,
+              "largest_cell_proper_kpc": 0.3619041213971628,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": -0.001014006610300335,
+              "vr_rms_kms": 0.09509201525862619,
+              "sigma_phi_kms": 0.06857128721543575,
+              "largest_cell_proper_kpc": 0.7238082427943257,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": -0.0029999363248889984,
+              "vr_rms_kms": 0.19108535775751345,
+              "sigma_phi_kms": 0.1350522724652339,
+              "largest_cell_proper_kpc": 1.4476164855886513,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": 0.0006595553325520194,
+              "vr_rms_kms": 0.3827022232990352,
+              "sigma_phi_kms": 0.27267914393357073,
+              "largest_cell_proper_kpc": 2.8952329711773026,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        },
+        "full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            5.6157708517009104e-08,
+            9.11045661882384e-09,
+            3.097234275546046e-08
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": -0.00013081968076866877,
+              "vr_rms_kms": 0.008799928347680556,
+              "sigma_phi_kms": 0.004951734258494956,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": 0.0002270434935173561,
+              "vr_rms_kms": 0.021685652807513747,
+              "sigma_phi_kms": 0.009178715257627895,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": 2.315436208262387e-05,
+              "vr_rms_kms": 0.03992644905529694,
+              "sigma_phi_kms": 0.017422050084288345,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": -4.131043398098859e-05,
+              "vr_rms_kms": 0.08141481419175547,
+              "sigma_phi_kms": 0.03353886066979202,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": -0.0003499024566556327,
+              "vr_rms_kms": 0.16188355560264708,
+              "sigma_phi_kms": 0.06657475845493804,
+              "largest_cell_proper_kpc": 0.3619041213971628,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": 0.0005643841667561053,
+              "vr_rms_kms": 0.32688720718334846,
+              "sigma_phi_kms": 0.13707210197588846,
+              "largest_cell_proper_kpc": 1.4476164855886513,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        },
+        "intersection": {
+          "centre_box": [
+            0.5115966796875,
+            0.5037841796875,
+            0.4805908203125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            2.9543857562393627e-08,
+            1.561056535654338e-08,
+            6.688077595730928e-09
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": -4.0228412772418576e-05,
+              "vr_rms_kms": 0.008715568147306329,
+              "sigma_phi_kms": 0.00369021840548061,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": -0.00024442024879053187,
+              "vr_rms_kms": 0.018009040442493882,
+              "sigma_phi_kms": 0.005838803230740543,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": 0.0002374249402973895,
+              "vr_rms_kms": 0.0383161945402727,
+              "sigma_phi_kms": 0.010847374606376888,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": 2.824794472747465e-05,
+              "vr_rms_kms": 0.07655671806211684,
+              "sigma_phi_kms": 0.02316300425594587,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": 3.7462167604405725e-05,
+              "vr_rms_kms": 0.15129840888879573,
+              "sigma_phi_kms": 0.04482398966477198,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": 0.00013105028461941228,
+              "vr_rms_kms": 0.3041643071656854,
+              "sigma_phi_kms": 0.09012521553423683,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        },
+        "partner_full": {
+          "centre_box": [
+            0.5045166015625,
+            0.4896240234375,
+            0.4923095703125
+          ],
+          "specific_gas_angular_momentum_kpc_kms": [
+            3.932747890063167e-08,
+            1.9396804685083985e-08,
+            7.367986851228433e-09
+          ],
+          "samples": [
+            {
+              "radius_proper_kpc": 0.25,
+              "vphi_kms": 0.0001269684987327505,
+              "vr_rms_kms": 0.010190667495224506,
+              "sigma_phi_kms": 0.004122862464008959,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "radial_resolution",
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 0.5,
+              "vphi_kms": -0.0003422083777104344,
+              "vr_rms_kms": 0.020998872424498223,
+              "sigma_phi_kms": 0.006735888423148769,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 1.0,
+              "vphi_kms": -0.0004501248040750268,
+              "vr_rms_kms": 0.04500070258267953,
+              "sigma_phi_kms": 0.012924231944371993,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "vphi_kms": 0.0006608393760409202,
+              "vr_rms_kms": 0.08941478178617607,
+              "sigma_phi_kms": 0.025900674806644507,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "vphi_kms": -0.00015476657231796643,
+              "vr_rms_kms": 0.17838213046910176,
+              "sigma_phi_kms": 0.05086421116259761,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "vphi_kms": 0.000263085079169293,
+              "vr_rms_kms": 0.35722966871395645,
+              "sigma_phi_kms": 0.10206184100644453,
+              "largest_cell_proper_kpc": 0.1809520606985814,
+              "direction": 0,
+              "flags": [
+                "weak_azimuthal_streaming"
+              ]
+            }
+          ],
+          "intervals": [],
+          "isolated_samples": [],
+          "outermost_interval_sample_proper_kpc": null
+        }
+      }
+    }
+  },
+  "scope": "Instantaneous density-weighted gas velocities in each gas-peak angular-momentum frame."
+}

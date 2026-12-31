@@ -1,0 +1,92 @@
+"""Summarize resolved, same-sense gas streaming from a verified G451 pair."""
+import argparse
+from itertools import groupby
+import json
+import math
+from pathlib import Path
+
+
+def streaming_intervals(rings):
+    samples = []
+    previous_radius = 0.
+    for ring in rings:
+        radius = ring["r_kpc"]
+        cell = ring["max_cell_kpc"]
+        azimuthal = ring["vphi_kms"]
+        radial = ring["vr_rms_kms"]
+        dispersion = ring["sigma_phi_kms"]
+        if (not all(map(math.isfinite, (radius, cell, azimuthal, radial, dispersion)))
+                or radius <= previous_radius or cell <= 0 or min(radial, dispersion) < 0):
+            raise ValueError("Invalid gas ring order, scale or velocities")
+        previous_radius = radius
+        flags = []
+        if ring["centre_hits"]:
+            flags.append("centre_cell")
+        if radius < 2 * cell:
+            flags.append("radial_resolution")
+        if abs(azimuthal) <= max(radial, dispersion):
+            flags.append("weak_azimuthal_streaming")
+        direction = 0 if flags else (1 if azimuthal > 0 else -1)
+        samples.append(dict(radius_proper_kpc=radius, vphi_kms=azimuthal, vr_rms_kms=radial,
+                            sigma_phi_kms=dispersion, largest_cell_proper_kpc=cell,
+                            direction=direction, flags=flags))
+
+    spans, isolated = [], []
+    # A rejected or counter-rotating sample ends the current radial interval.
+    for direction, neighbours in groupby(samples, key=lambda row: row["direction"]):
+        if direction == 0:
+            continue
+        radii = [row["radius_proper_kpc"] for row in neighbours]
+        if len(radii) == 1:
+            isolated.append(dict(radius_proper_kpc=radii[0], direction=direction))
+        else:
+            spans.append(dict(direction=direction, sampled_radii_proper_kpc=radii))
+    outer = spans[-1]["sampled_radii_proper_kpc"][-1] if spans else None
+    return dict(samples=samples, intervals=spans, isolated_samples=isolated,
+                outermost_interval_sample_proper_kpc=outer)
+
+
+def summarize(report, measurements, stage):
+    model_names = {"l", "q"}
+    if (report["stage"] != stage or report["scope"] != "pair"
+            or set(report["models"]) != model_names
+            or set(measurements["centre_rings"]) != model_names):
+        raise ValueError("Expected the matching two-model G451 report")
+
+    models = {}
+    common_radii = None
+    for model in ("l", "q"):
+        state = report["models"][model]
+        gas = measurements["centre_rings"][model]
+        profiles = {}
+        for name, profile in gas["profiles"].items():
+            result = streaming_intervals(profile["rings"])
+            radii = [sample["radius_proper_kpc"] for sample in result["samples"]]
+            if not radii or (common_radii is not None and common_radii != radii):
+                raise ValueError("The gas frames must use the same sampled radii")
+            common_radii = radii
+            profiles[name] = dict(centre_box=profile["xyz_box"],
+                                  specific_gas_angular_momentum_kpc_kms=profile["j_kpc_kms"], **result)
+        if ("tag" not in gas["selections"]
+                or set(gas["selections"].values()) != set(profiles)):
+            raise ValueError("Invalid gas-peak frame aliases")
+        models[model] = dict(active_star_records=state["active_stars"],
+                             cumulative_stellar_births=state["births"], sinks=state["sinks"],
+                             elapsed_myr=state["Myr_since_z99"], frames=gas["selections"],
+                             profiles=profiles)
+    return dict(stage=stage, z=report["z"], radii_proper_kpc=common_radii, models=models,
+                scope="Instantaneous density-weighted gas velocities in each gas-peak angular-momentum frame.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("stage")
+    args = parser.parse_args()
+    report = json.loads((args.source / "report.json").read_text())
+    measurements = json.loads((args.source / "measurements.json").read_text())
+    print(json.dumps(summarize(report, measurements, args.stage), allow_nan=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
