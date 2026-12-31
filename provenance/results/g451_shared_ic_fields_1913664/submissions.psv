@@ -1,0 +1,2 @@
+1913664|COMPLETED|sbatch --parsable --job-name=rar-g451-ic-shared-l provenance/tools/g451_shared_ic_fields.sbatch 402fbcf365957bfb5e66d44eb1c3419392d9b695 l 1801685 1912083
+1913665|PENDING|sbatch --parsable --job-name=rar-g451-ic-shared-q --dependency=afterok:1912083 --kill-on-invalid-dep=yes provenance/tools/g451_shared_ic_fields.sbatch 402fbcf365957bfb5e66d44eb1c3419392d9b695 q 1801685 1912083

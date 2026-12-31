@@ -1,0 +1,148 @@
+{
+  "model": "l",
+  "reference": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_seed_pair_1801685",
+  "candidate": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083",
+  "redshift": 99.0,
+  "compared_level": 12,
+  "native_finest_levels": [
+    12,
+    13
+  ],
+  "reference_shape_xyz": [
+    528,
+    366,
+    438
+  ],
+  "candidate_shape_xyz": [
+    534,
+    372,
+    442
+  ],
+  "translated_parent_cells": 2015,
+  "cells_per_parent": 4096,
+  "total_common_cells": 8253440,
+  "fields": {
+    "ic_deltab": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253438,
+      "rms_change": 0.010456516108902199,
+      "relative_l2": 0.11088387505596994,
+      "max_abs_change": 0.05451160669326782,
+      "newly_nonpositive_density": 0,
+      "no_longer_nonpositive_density": 0,
+      "reference_mean": 0.01567393096977625,
+      "candidate_mean": 0.01567351661292041,
+      "reference_rms_about_mean": 0.09298979197506207,
+      "candidate_rms_about_mean": 0.09010848615727986,
+      "pearson": 0.993970953376715
+    },
+    "ic_velbx": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253185,
+      "rms_change": 0.009261530374767419,
+      "relative_l2": 0.0009011151977045467,
+      "max_abs_change": 0.04840087890625,
+      "reference_mean": 7.721302172209307,
+      "candidate_mean": 7.725641495874262,
+      "reference_rms_about_mean": 6.783492768568192,
+      "candidate_rms_about_mean": 6.784989731120506,
+      "pearson": 0.9999992970775401
+    },
+    "ic_velby": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253045,
+      "rms_change": 0.010451249155850792,
+      "relative_l2": 0.0006356898484843334,
+      "max_abs_change": 0.05140495300292969,
+      "reference_mean": 15.923780486693145,
+      "candidate_mean": 15.930416078291136,
+      "reference_rms_about_mean": 4.090610409748482,
+      "candidate_rms_about_mean": 4.090367922608799,
+      "pearson": 0.9999980534802286
+    },
+    "ic_velbz": {
+      "cells": 8253440,
+      "float32_bits_changed": 8252861,
+      "rms_change": 0.009846963732352342,
+      "relative_l2": 0.00042475382654199445,
+      "max_abs_change": 0.05168914794921875,
+      "reference_mean": -22.32938575958423,
+      "candidate_mean": -22.323966295451328,
+      "reference_rms_about_mean": 6.23206571870682,
+      "candidate_rms_about_mean": 6.230501924866075,
+      "pearson": 0.9999991611060789
+    },
+    "ic_poscx": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253268,
+      "rms_change": 3.0481766949050795e-05,
+      "relative_l2": 0.0015091347373016283,
+      "max_abs_change": 0.0001714322715997696,
+      "reference_mean": 0.015150585804266679,
+      "candidate_mean": 0.015159201256186174,
+      "reference_rms_about_mean": 0.013357619839086189,
+      "candidate_rms_about_mean": 0.013358932676457404,
+      "pearson": 0.9999976093599611
+    },
+    "ic_poscy": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253160,
+      "rms_change": 3.0814821416311794e-05,
+      "relative_l2": 0.000952576562632705,
+      "max_abs_change": 0.00015782564878463745,
+      "reference_mean": 0.03132785040558372,
+      "candidate_mean": 0.03133744089705947,
+      "reference_rms_about_mean": 0.008063392915791265,
+      "candidate_rms_about_mean": 0.008061762387211185,
+      "pearson": 0.9999934242366391
+    },
+    "ic_poscz": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253100,
+      "rms_change": 3.233083308277162e-05,
+      "relative_l2": 0.0007096885799219818,
+      "max_abs_change": 0.0001722276210784912,
+      "reference_mean": -0.04387065046391465,
+      "candidate_mean": -0.04385745843606838,
+      "reference_rms_about_mean": 0.01227797055894776,
+      "candidate_rms_about_mean": 0.012273697980911817,
+      "pearson": 0.9999971698065444
+    },
+    "ic_velcx": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253277,
+      "rms_change": 0.015790239061622344,
+      "relative_l2": 0.0014776170049496397,
+      "max_abs_change": 0.08875274658203125,
+      "reference_mean": 8.018844699077485,
+      "candidate_mean": 8.023458451412234,
+      "reference_rms_about_mean": 7.063629008849274,
+      "candidate_rms_about_mean": 7.063499880430267,
+      "pearson": 0.9999977148702555
+    },
+    "ic_velcy": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253104,
+      "rms_change": 0.01549179931358342,
+      "relative_l2": 0.0009054234630277198,
+      "max_abs_change": 0.07947158813476562,
+      "reference_mean": 16.570431806427823,
+      "candidate_mean": 16.57346095434071,
+      "reference_rms_about_mean": 4.262984363068047,
+      "candidate_rms_about_mean": 4.261584138679088,
+      "pearson": 0.9999937012538558
+    },
+    "ic_velcz": {
+      "cells": 8253440,
+      "float32_bits_changed": 8253086,
+      "rms_change": 0.0174517095845286,
+      "relative_l2": 0.0007240414566828115,
+      "max_abs_change": 0.091552734375,
+      "reference_mean": -23.21249114346295,
+      "candidate_mean": -23.204218670334054,
+      "reference_rms_about_mean": 6.491846843338015,
+      "candidate_rms_about_mean": 6.488987876537771,
+      "pearson": 0.9999972943397578
+    }
+  }
+}

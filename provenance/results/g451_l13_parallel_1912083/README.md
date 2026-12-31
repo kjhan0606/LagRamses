@@ -28,3 +28,9 @@ The [queue records](dependencies.psv) capture the new graph and
 the [accounting record](replaced_jobs.psv) shows the cancellation of
 the seven earlier pending jobs. Both ongoing G451 hydro integrations
 continued under their existing job IDs.
+
+The [common-cell comparison](../g451_shared_ic_fields_1913664/) measures
+the actual change in the initial fields between the original L12
+realization and the native L12 layer of the L13 calculation. For the
+strict resolution comparison, job 1912084 will prepare the L12
+truncation of the same L13 hierarchy.
