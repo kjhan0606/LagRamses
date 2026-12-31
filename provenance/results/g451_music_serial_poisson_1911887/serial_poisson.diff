@@ -1,0 +1,15 @@
+--- archived/poisson.cc
++++ serial-poisson/poisson.cc
+@@ -118,0 +119,12 @@
++    struct SerialPoissonThreads {
++        const int previous_threads;
++        SerialPoissonThreads() : previous_threads(omp_get_max_threads()) {
++            omp_set_num_threads(1);
++            fftw_plan_with_nthreads(1);
++        }
++        ~SerialPoissonThreads() {
++            fftw_plan_with_nthreads(previous_threads);
++            omp_set_num_threads(previous_threads);
++        }
++    } serial_poisson_threads;
++
