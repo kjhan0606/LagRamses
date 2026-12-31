@@ -11,7 +11,7 @@ import h5py
 import numpy as np
 
 from g451_l13_pair import EPOCH, STAGE, analyse
-from g451_resolution import cdm_mass, initial_cdm_ledger
+from g451_resolution import cdm_mass, density_factor, initial_cdm_ledger
 from g451_rotation_extent import stellar_frame_readiness
 
 
@@ -48,13 +48,19 @@ class InitialLedger(unittest.TestCase):
                 initial_cdm_ledger(path, hierarchy)
 
     def test_resolution_uses_the_same_stellar_centre_as_rar(self):
+        for stage, epoch, decision in ((STAGE, EPOCH, "continue_hydro"),
+                                       ("l13-z0", 1., "present_epoch_without_comparable_rotation")):
+            with self.subTest(stage=stage):
+                self.check_stellar_centre(stage, epoch, decision)
+
+    def check_stellar_centre(self, stage, epoch, decision):
         centre = dict(first_star_id=9, stars=5, centre_box=[.98, .12, .45])
         cohort = dict(finest_level=13, count=3, lightest_mass=1.e-12)
-        rar = dict(stage=STAGE, aexp=EPOCH, proper_radii_kpc=[1., 2., 3.], common_streaming_rings=[],
+        rar = dict(stage=stage, aexp=epoch, proper_radii_kpc=[1., 2., 3.], common_streaming_rings=[],
                    models={"l": dict(selected=centre, group=centre, rings=[]), "q": {"rings": []}})
 
         def region(path, model, ids, masks, lookup):
-            return np.ones(2), np.full(2, .5), dict(aexp=EPOCH, active_stars=5 if model == "l" else 0)
+            return np.ones(2), np.full(2, .5), dict(aexp=epoch, active_stars=5 if model == "l" else 0)
 
         with TemporaryDirectory() as folder, chdir(folder):
             paths = {}
@@ -72,7 +78,7 @@ class InitialLedger(unittest.TestCase):
                   patch("g451_l13_pair.paired_epoch", return_value=rar),
                   patch("g451_l13_pair.measure_branch", return_value={"status": "unresolved_spin"}),
                   patch("g451_l13_pair.measure", return_value={}) as census):
-                analyse(paths, paths["l"], capacity)
+                analyse(paths, paths["l"], capacity, stage=stage)
             self.assertEqual({args[1] for args, _ in census.call_args_list}, {"l", "q"})
             for args, options in census.call_args_list:
                 model = args[1]
@@ -81,7 +87,7 @@ class InitialLedger(unittest.TestCase):
                 self.assertEqual(options["association"], centre if model == "l" else None)
             self.assertTrue(json.loads(Path("resolution.json").read_text())["verified_rar_report"])
             review = json.loads(Path("rotation_review.json").read_text())
-            self.assertEqual(review["decision"], "continue_hydro")
+            self.assertEqual(review["decision"], decision)
             self.assertFalse(review["candidate_intervals_proper_kpc"])
             gas = json.loads(Path("gas_streaming.json").read_text())
             self.assertIsNone(gas["common_tagged_streaming_samples_proper_kpc"])
@@ -116,6 +122,17 @@ class ComparisonReadiness(unittest.TestCase):
         count["centre_box"] = centres["q"]
         with self.assertRaisesRegex(ValueError, "at the selected centre"):
             stellar_frame_readiness(report, census)
+
+        count["centre_box"] = centres["l"]
+        rounded = np.nextafter(1., 2.)
+        report.update(stage="l13-z0", aexp=rounded)
+        census.update(stage="l13-z0", z=0.)
+        for branch in resolved.values():
+            branch["aexp"] = rounded
+        self.assertEqual(stellar_frame_readiness(report, census)["decision"], "compare_stellar_frame_curves")
+        self.assertAlmostEqual(density_factor(rounded, .315, .685, 0.), 200. / .315)
+        with self.assertRaises(AssertionError):
+            density_factor(1.001, .315, .685, 0.)
 
 
 if __name__ == "__main__":

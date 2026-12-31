@@ -20,7 +20,7 @@ PARENTS = {
     "z49": ("z71", "z59"),
     "z39": ("z49",),
 }
-LATE_EPOCHS = (39, 29, 24, 19, 14, 9, 7, 4)
+LATE_EPOCHS = (39, 29, 24, 19, 14, 9, 7, 4, 3, 2, 1, 0)
 LATE_SUCCESSORS = {f"z{source}": f"z{target}" for source, target in zip(LATE_EPOCHS, LATE_EPOCHS[1:])}
 LATE_PREDECESSORS = {target: source for source, target in LATE_SUCCESSORS.items()}
 EPOCHS.update({f"z{z}": 1 / (1 + z) for z in LATE_EPOCHS})

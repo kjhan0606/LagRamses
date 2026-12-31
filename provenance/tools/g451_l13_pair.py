@@ -64,7 +64,10 @@ def analyse(paths, origin, capacity, *, stage=STAGE):
         models = {m: result.result() for m, result in census.items()}
     resolution = dict(stage=stage, z=report["z"], models=models, verified_rar_report=True)
     write("resolution.json", resolution)
-    write("rotation_review.json", stellar_frame_readiness(rar, resolution))
+    review = stellar_frame_readiness(rar, resolution)
+    if epoch == 1 and review["decision"] == "continue_hydro":
+        review["decision"] = "present_epoch_without_comparable_rotation"
+    write("rotation_review.json", review)
     with ThreadPoolExecutor(max_workers=2) as pool:
         gas = {m: pool.submit(measure_branch, path, m, report["models"]) for m, path in paths.items()}
         profiles = {m: result.result() for m, result in gas.items()}

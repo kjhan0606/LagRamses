@@ -117,7 +117,7 @@ PY
             plan) label=z71 ;;
             plan-z*-tail) label=${label%-tail} ;;
         esac
-        [[ $label =~ ^z[1-9][0-9]?(-mid)?$ ]]
+        [[ $label =~ ^z(0|[1-9][0-9]?)(-mid)?$ ]]
         staged=$base/initial_conditions/g451_reader_inputs_$stage
         out=$base/analysis/g451_l13_${label}_plan_$SLURM_JOB_ID
         init
@@ -285,7 +285,7 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
             midpoint=
             case $mode in
                 plan-z49) midpoint=z59 ;;
-                plan-z[1-9]|plan-z[1-9][0-9])
+                plan-z0|plan-z[1-9]|plan-z[1-9][0-9])
                     midpoint=$(py -c 'import sys; from g451_l13_history import MIDPOINTS; print(MIDPOINTS.get(sys.argv[1], ""))' "$label")
                     ;;
             esac
@@ -323,7 +323,7 @@ raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
         [[ $# == 4 && $3 =~ ^[1-9][0-9]*$ && ( $4 == l || $4 == q ) ]]
         label=${mode#run-}
         if [[ $mode == run ]]; then label=z71; fi
-        [[ $label =~ ^z[1-9][0-9]?(-mid)?$ ]]
+        [[ $label =~ ^z(0|[1-9][0-9]?)(-mid)?$ ]]
         planner=$base/analysis/g451_l13_${label}_plan_$3 model=$4
         verify "$planner" "G451_L13_${label^^}_RUNS_SUBMITTED"
         grep -Fxq "$model $SLURM_JOB_ID" "$planner/children.txt"

@@ -16,7 +16,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 label=$2 pair=$3
-[[ $# == 3 && $rev =~ ^[a-f0-9]{40}$ && $label =~ ^z[1-9][0-9]?$ && $pair =~ ^[1-9][0-9]*$ ]]
+[[ $# == 3 && $rev =~ ^[a-f0-9]{40}$ && $label =~ ^z(0|[1-9][0-9]?)$ && $pair =~ ^[1-9][0-9]*$ ]]
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 && $SLURM_MEM_PER_NODE == 6144 ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 py=/home/kjhan/miniconda3/bin/python

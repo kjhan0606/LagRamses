@@ -63,7 +63,7 @@ def restart_deck(text, model, previous, target_a, step_limit, *, number=1, paren
         raise ValueError("Restart requires the configured stellar feedback channels")
     epoch = setting(text, "aout")
     if (not matches(float(epoch), previous["aexp"])
-            or not .01 < previous["aexp"] < target_a < 1
+            or not .01 < previous["aexp"] < target_a <= 1
             or not 0 < previous["step"] <= parent_limit or not previous["step"] < step_limit):
         raise ValueError("Invalid L13 parent or target clock")
     if number == 1:
@@ -169,7 +169,7 @@ def forecast_restart(model, start, saved, recent, background, target, rank_gib, 
     """Forecast from the complete interval and the recent coarse updates."""
     steps_done = saved["step"] - start["step"]
     start_a = saved["aexp"] if from_a is None else from_a
-    if steps_done <= 0 or not 0 < start["aexp"] < saved["aexp"] <= start_a < target < 1:
+    if steps_done <= 0 or not 0 < start["aexp"] < saved["aexp"] <= start_a < target <= 1:
         raise ValueError("Invalid completed L13 interval")
     ratio = interval(model, start_a, target, background) / interval(
         model, start["aexp"], saved["aexp"], background)

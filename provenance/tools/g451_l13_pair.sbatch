@@ -17,7 +17,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 stage=$2 planner_id=$3 l=$4 q=$5 label=${6:-z49}
 [[ ( $# == 5 || $# == 6 ) && $rev =~ ^[a-f0-9]{40}$ && $l != "$q" ]]
-[[ $label =~ ^z[1-9][0-9]?$ ]]
+[[ $label =~ ^z(0|[1-9][0-9]?)$ ]]
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 for id in "$stage" "$planner_id" "$l" "$q"; do [[ $id =~ ^[1-9][0-9]*$ ]]; done
 show(){ git -C "$repo" show "$rev:provenance/$1"; }

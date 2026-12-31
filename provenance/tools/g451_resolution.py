@@ -26,7 +26,8 @@ MARGIN = 1.e-6
 
 def density_factor(a, om, ol, ok):
     """200 times critical density in the mean matter units of units.f90."""
-    assert 0 < a <= 1 and 0 < om <= 1 and abs(om+ol+ok-1) < 1.e-6
+    # Output alignment can cross the a=1 threshold by roundoff.
+    assert 0 < a <= 1 + 1.e-11 and 0 < om <= 1 and abs(om+ol+ok-1) < 1.e-6
     return 200*(om + ok*a + ol*a**3)/om
 
 

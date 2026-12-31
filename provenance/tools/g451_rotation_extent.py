@@ -89,7 +89,7 @@ def stellar_resolution(report, resolved):
     """Check G451's particle-count bound at the same stellar centre as the RAR."""
     epoch = report["aexp"]
     if (resolved["stage"] != report["stage"] or not resolved["verified_rar_report"]
-            or not math.isclose(resolved["z"], 1 / epoch - 1, rel_tol=1.e-11)):
+            or not math.isclose(resolved["z"], 1 / epoch - 1, rel_tol=1.e-11, abs_tol=1.e-11)):
         raise ValueError("resolution epoch or RAR link")
     for model in ("l", "q"):
         row = resolved["models"][model]

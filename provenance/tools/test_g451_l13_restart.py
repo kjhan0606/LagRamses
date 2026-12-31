@@ -14,7 +14,9 @@ import g451_writer
 from g451_budget import interval
 from g451_l13_continue import L13
 from g451_l13_history import EPOCHS
-from g451_l13_restart import L12, L12_NEXT, L12_Z49, cost, fixed_epoch, plan, restart_deck, setting
+from g451_l13_restart import (
+    L12, L12_NEXT, L12_Z49, cost, fixed_epoch, forecast_restart, plan, restart_deck, setting,
+)
 
 
 A0 = 0.011699877790578905
@@ -74,6 +76,13 @@ class L13Restart(unittest.TestCase):
                             if row.strip().split("=")[0] not in changed]
 
                 self.assertEqual(preserved(new), preserved(old))
+                present = restart_deck(new, model, dict(aexp=A1, step=595), 1., 1300,
+                                       number=2, parent_limit=1000)
+                self.assertEqual(float(setting(present, "aout")), 1.)
+                self.assertEqual(setting(present, "noutput"), "1")
+                with self.assertRaisesRegex(ValueError, "target clock"):
+                    restart_deck(new, model, dict(aexp=A1, step=595), 1.01, 1300,
+                                 number=2, parent_limit=1000)
         for original, invalid in (("noutput=1", "noutput=2"), ("rt=.false.", "rt=.true."),
                                   ("foutput=1000000000", "foutput=10")):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
@@ -98,6 +107,19 @@ class L13Restart(unittest.TestCase):
                          {"elapsed_s": 39_600}, 16)
         self.assertFalse(oversized["passes_time"])
         self.assertFalse(oversized["passes_memory"])
+
+    def test_forecast_can_land_on_the_present_epoch(self):
+        initial = dict(aexp=.5, step=200, checkpoint_bytes=64)
+        parent = dict(aexp=2/3, step=400, checkpoint_bytes=80)
+        recent = dict(elapsed_s=36000, peak_rank_gib=10.)
+        for model, matter in (("l", .315), ("q", .0493)):
+            background = dict(omega_m=matter, omega_k=0., omega_l=1.-matter)
+            with self.subTest(model=model):
+                forecast = forecast_restart(model, initial, parent, recent, background, 1., 24)
+                self.assertTrue(forecast["passes_time"])
+                self.assertGreater(forecast["estimated_steps"], 0)
+                with self.assertRaisesRegex(ValueError, "completed L13 interval"):
+                    forecast_restart(model, initial, parent, recent, background, 1.01, 24)
 
     def test_both_models_use_one_identical_planned_epoch(self):
         jobs = {"l": "2001", "q": "2002"}
