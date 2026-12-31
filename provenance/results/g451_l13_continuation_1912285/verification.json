@@ -1,0 +1,125 @@
+{
+  "scope": "Measured L12 accounting, L13 first-step and Slurm fixtures.",
+  "replay": {
+    "l": {
+      "estimated_steps": 175,
+      "estimated_hours": 10.906666666666666,
+      "requested_hours": 17,
+      "first_step": {
+        "elapsed_s": 493,
+        "peak_rank_gib": 6.346500396728516
+      },
+      "model": "l",
+      "aout": 0.011699877790578912,
+      "estimated_dump_bytes": 17040151800,
+      "dumps": 1,
+      "backups": 0,
+      "requested_ranks": 32,
+      "requested_rank_gib": 16,
+      "requested_node_gib": 256,
+      "passes_memory": true,
+      "passes_time": true
+    },
+    "q": {
+      "estimated_steps": 160,
+      "estimated_hours": 7.5633333333333335,
+      "requested_hours": 12,
+      "first_step": {
+        "elapsed_s": 437,
+        "peak_rank_gib": 9.543876647949219
+      },
+      "model": "q",
+      "aout": 0.011699877790578905,
+      "estimated_dump_bytes": 10839950448,
+      "dumps": 1,
+      "backups": 0,
+      "requested_ranks": 64,
+      "requested_rank_gib": 24,
+      "requested_node_gib": 384,
+      "passes_memory": true,
+      "passes_time": true
+    }
+  },
+  "rejected_costs": {
+    "l": {
+      "estimated_steps": 175,
+      "estimated_hours": 109.06666666666666,
+      "requested_hours": 164,
+      "first_step": {
+        "elapsed_s": 4930,
+        "peak_rank_gib": 80.0
+      },
+      "model": "l",
+      "aout": 0.011699877790578912,
+      "estimated_dump_bytes": 17040151800,
+      "dumps": 1,
+      "backups": 0,
+      "requested_ranks": 32,
+      "requested_rank_gib": 16,
+      "requested_node_gib": 256,
+      "passes_memory": false,
+      "passes_time": false
+    },
+    "q": {
+      "estimated_steps": 160,
+      "estimated_hours": 75.63333333333334,
+      "requested_hours": 114,
+      "first_step": {
+        "elapsed_s": 4370,
+        "peak_rank_gib": 80.0
+      },
+      "model": "q",
+      "aout": 0.011699877790578905,
+      "estimated_dump_bytes": 10839950448,
+      "dumps": 1,
+      "backups": 0,
+      "requested_ranks": 64,
+      "requested_rank_gib": 24,
+      "requested_node_gib": 384,
+      "passes_memory": false,
+      "passes_time": false
+    }
+  },
+  "submission": [
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--no-requeue",
+      "--kill-on-invalid-dep=yes",
+      "--dependency=afterok:900030",
+      "--job-name=rar-g451-l13-epoch-l",
+      "--ntasks=32",
+      "--mem=256G",
+      "--time=17:00:00",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_plan_check_1912285/g451_first_step.sbatch",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "l",
+      "g451",
+      "900040",
+      "l13_epoch",
+      "900010",
+      "900020"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--no-requeue",
+      "--kill-on-invalid-dep=yes",
+      "--dependency=afterok:900030",
+      "--job-name=rar-g451-l13-epoch-q",
+      "--ntasks=64",
+      "--mem=384G",
+      "--time=12:00:00",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_plan_check_1912285/g451_first_step.sbatch",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "q",
+      "g451",
+      "900040",
+      "l13_epoch",
+      "900010",
+      "900020"
+    ]
+  ]
+}
