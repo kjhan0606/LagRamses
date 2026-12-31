@@ -100,16 +100,8 @@ def profile(path, cat, group_id, radii, level, size, angles):
     return report
 
 
-def pair(paths, ids, radii, *, link, count, level, size, angles=64):
-    if len(radii)<3 or not np.all(np.isfinite(radii)) or min(radii)<=0 or not np.all(np.diff(radii)>0):
-        raise ValueError("Require at least three increasing positive radii")
-    if not 1<=level<=21 or size<8 or size%2 or size*2>2**level:
-        raise ValueError("Invalid nested source grids")
-    cats = {m:inventory(paths[m],m,link,count) for m in ("l","q")}
-    for key in ("scale_factor","h0","box_mpc_h","omega_b","physical_box_kpc"):
-        if not math.isclose(cats["l"][key],cats["q"][key],rel_tol=1e-7):
-            raise ValueError("Unmatched "+key)
-    output = {m:profile(paths[m],cats[m],ids[m],radii,level,size,angles) for m in cats}
+def common_rings(output):
+    """Compare the residuals across grids at common unflagged radii."""
     common = []
     if all(output[m]["rings"] for m in output):
         for l,q in zip(output["l"]["rings"],output["q"]["rings"],strict=True):
@@ -123,8 +115,21 @@ def pair(paths, ids, radii, *, link, count, level, size, angles=64):
                 shifts = [x-y for x in right.values() for y in left.values()]
                 diff[k] = dict(fine=right["fine"]-left["fine"],min=min(shifts),max=max(shifts))
             common.append(dict(radius_kpc=l["radius_kpc"],q_minus_l_dex=diff))
+    return common
+
+
+def pair(paths, ids, radii, *, link, count, level, size, angles=64):
+    if len(radii)<3 or not np.all(np.isfinite(radii)) or min(radii)<=0 or not np.all(np.diff(radii)>0):
+        raise ValueError("Require at least three increasing positive radii")
+    if not 1<=level<=21 or size<8 or size%2 or size*2>2**level:
+        raise ValueError("Invalid nested source grids")
+    cats = {m:inventory(paths[m],m,link,count) for m in ("l","q")}
+    for key in ("scale_factor","h0","box_mpc_h","omega_b","physical_box_kpc"):
+        if not math.isclose(cats["l"][key],cats["q"][key],rel_tol=1e-7):
+            raise ValueError("Unmatched "+key)
+    output = {m:profile(paths[m],cats[m],ids[m],radii,level,size,angles) for m in cats}
     return dict(aexp=cats["l"]["scale_factor"],radii_kpc=list(radii),link_kpc=link,min_stars=count,
-                azimuths=angles,models=output,common_streaming_rings=common,
+                azimuths=angles,models=output,common_streaming_rings=common_rings(output),
                 scope="Independent associations. No descendant match or disc certification. Accelerations in m/s^2.")
 
 
