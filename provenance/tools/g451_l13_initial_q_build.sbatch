@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --job-name=rar-g451-l13-initial-q-build
-#SBATCH --partition=normal,normal1,normal2
+#SBATCH --partition=debug,normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=6G
 #SBATCH --time=00:10:00
 #SBATCH --no-requeue
@@ -35,7 +35,6 @@ cp "$ref/source/bin/"*.{o,mod} source/bin/
 cp "$ref/source/patch/lagRamses/amr_index.h" source/patch/lagRamses/
 show patch/cuRamses/init_refine.f90 >source/patch/cuRamses/init_refine.f90
 grep -vE '  source/bin/init_refine\.o$' "$ref/objects.sha256" >unchanged.sha256
-sha256sum --strict --status -c unchanged.sha256
 grep -E '^mpiifx .* -c ../patch/cuRamses/init_refine\.f90 -o init_refine\.o$' "$ref/make.log" >compile.txt
 grep '^mpiifx .* -o ramses_final3d ' "$ref/make.log" >link.txt
 test "$(wc -l <compile.txt)" = 1
@@ -46,10 +45,17 @@ mpiifx --version >compiler.txt
 cmp compiler.txt "$ref/compiler.txt"
 read -ra compile <compile.txt
 read -ra link <link.txt
-(cd source/bin; "${compile[@]}"; "${link[@]}") >build.log 2>&1
+(cd source/bin; "${compile[@]}") >compile.log 2>&1 &
+compile_pid=$!
+sha256sum --strict --status -c unchanged.sha256 parent.sha256 >integrity.log 2>&1 &
+integrity_pid=$!
+status=0
+wait "$compile_pid" || status=$?
+wait "$integrity_pid" || status=$?
+((status == 0))
+(cd source/bin; "${link[@]}") >link.log 2>&1
 grep -aFq RAR_GRAFIC_INIT_BALANCE_V1 source/bin/ramses_final3d
-sha256sum --strict --status -c unchanged.sha256 parent.sha256
 sha256sum source/bin/{init_refine.o,ramses_final3d} >binary.sha256
-sha256sum job.sbatch revision.txt policy.txt parent.sha256 compiler.txt compile.txt link.txt build.log \
+sha256sum job.sbatch revision.txt policy.txt parent.sha256 compiler.txt compile.txt link.txt compile.log integrity.log link.log \
     source/patch/{cuRamses/init_refine.f90,lagRamses/amr_index.h} unchanged.sha256 binary.sha256 >artifacts.sha256
 echo G451_L13_Q_INITIAL_BALANCE_BUILD_VERIFIED >COMPLETE
