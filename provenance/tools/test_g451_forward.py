@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import h5py
 
@@ -112,6 +113,55 @@ def first_birth(model, parent, child, policy):
     result = subprocess.run(cli+args, cwd=child, capture_output=True)
     assert result.returncode and b'birth ledger and new IDs disagree' in result.stderr
     return audit
+
+
+def check_rotation_review(root):
+    source = root/'g451_pair_update_282'
+    rar = root/'g451_rar_epoch_283'
+    source.mkdir()
+    rar.mkdir()
+    report = dict(stage='z19', aexp=.05, proper_radii_kpc=[.25, .5, 1., 2.],
+                  models={m: dict(rings=[dict(radius_kpc=r, vphi_kms=v)
+                                        for r, v in zip([.25, .5, 1., 2.], speed, strict=True)])
+                          for m, speed in (('l', [10., -12., 20., 40.]), ('q', [-10., -12., -20., -40.]))})
+    for folder in (source, rar):
+        (folder/'snapshots.txt').write_text('z19 l.h5 q.h5\n')
+        save(folder/'report.json', dict(scope='pair', stage='z19'))
+    (rar/'COMPLETE').write_text('G451_RAR_EPOCH_VERIFIED z19\n')
+    (rar/'revision.txt').write_text('a'*40+'\n')
+
+    def finalize():
+        save(rar/'pair.json', report)
+        for manifest, paths in (
+            ('parents.sha256', [source/'snapshots.txt', source/'report.json']),
+            ('inputs.sha256', ['snapshots.txt', 'report.json']),
+            ('artifacts.sha256', ['pair.json', 'parents.sha256', 'inputs.sha256', 'revision.txt']),
+        ):
+            with (rar/manifest).open('w') as stream:
+                subprocess.run(['sha256sum', *paths], cwd=rar, stdout=stream, check=True)
+
+    with patch.object(forward, 'ANALYSIS', root):
+        for common_radii in ([], [.25], [.25, .5], [.25, 1.], [1., 2.]):
+            report['common_streaming_rings'] = [dict(radius_kpc=r) for r in common_radii]
+            finalize()
+            result = forward.review_rotation('a'*40, 19, '282', '283')
+            assert result['common_radii_proper_kpc'] == common_radii
+            if common_radii == [1., 2.]:
+                assert result['decision'] == 'compare_stellar_frame_curves'
+                assert result['candidate_intervals_proper_kpc'] == [[1., 2.]]
+            else:
+                assert result['decision'] == 'continue_hydro'
+                assert not result['candidate_intervals_proper_kpc']
+
+        (rar/'snapshots.txt').write_text('z19 different_l.h5 q.h5\n')
+        finalize()
+        try:
+            forward.review_rotation('a'*40, 19, '282', '283')
+        except ValueError as error:
+            assert 'different paired output' in str(error)
+        else:
+            raise AssertionError('A RAR report for another pair passed the continuation check')
+    return result
 
 
 def test():
@@ -236,17 +286,29 @@ def test():
         def submit_late(args):
             late_commands.append(args)
             return str(299+len(late_commands))
+        at_z19 = forward.dispatch('a'*40, '295', 24, dict(l='280', q='281'), '282', 'a'*40,
+                                   target, root/'review_z19', submit_late)
+        assert at_z19 == dict(l='300',q='301',pair='302',rar='303',resolution='304',forward='305')
+        assert all('--same-z24' in cmd for cmd in late_commands[:2])
+        assert '--dependency=afterok:295:302:303' in late_commands[5]
+        assert late_commands[5][-8:] == [str(forward.TOOLS/'g451_forward.sbatch'),
+                                          'a'*40,'19','300','301','302','a'*40,'303']
+        z19_commands = late_commands.copy()
+        late_commands.clear()
         target['mode'] = '--same-z19'
         for model, number in (('l', 8), ('q', 9)):
             target['models'][model]['policy']['input_number'] = number
         late = forward.dispatch('a'*40,'295',19,dict(l='280',q='281'),'282','a'*40,
                                 target,root/'after_z19',submit_late)
         assert restart.interval('q',9,'same19') == (19,14,64)
-        assert late == dict(l='300',q='301',pair='302',rar='303',resolution='304')
+        assert late == dict(l='300',q='301',pair='302',rar='303',resolution='304',forward='305')
         assert all('--same-z19' in cmd and '--dependency=afterok:295' in cmd for cmd in late_commands[:2])
         assert late_commands[2][-8:] == ['z14','282','a'*40,'300','301','280','281','00009']
         assert '--dependency=afterok:295:302,afterany:303' in late_commands[4]
         assert late_commands[4][-5:] == ['z14','302','301','a'*40,'303']
+        assert '--dependency=afterok:295:302:303' in late_commands[5]
+        assert late_commands[5][-8:] == [str(forward.TOOLS/'g451_forward.sbatch'),
+                                          'a'*40,'14','300','301','302','a'*40,'303']
         # The pair and diagnostic commands accept both checkpoint sequences.
         z9_commands = []
         def submit_z9(args):
@@ -264,13 +326,15 @@ def test():
         assert '--job-name=rar-g451-rar-z9' in z9_commands[3]
         assert '--dependency=afterok:395:402,afterany:403' in z9_commands[4]
         assert z9_commands[4][-5:] == ['z9', '402', '401', 'a'*40, '403']
-        print('PASS recovery decks, population checks and matched continuation after z14')
+        rotation = check_rotation_review(root)
+        print('PASS recovery decks, population checks and rotation-dependent continuation to z9')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
                                   first_births=first_births,
-                                  later_commands=later_commands,after_z19_commands=late_commands,
-                                  after_z14_commands=z9_commands,hydro_launched=False))
+                                  later_commands=later_commands,review_z19_commands=z19_commands,
+                                  after_z19_commands=late_commands,after_z14_commands=z9_commands,
+                                  rotation_review_example=rotation,hydro_launched=False))
 
 
 if __name__=='__main__':

@@ -75,6 +75,14 @@ fi
 sha256sum job.sbatch revision.txt tools/* *_baseline.json history*.json old_resources.json >inputs.sha256
 /home/kjhan/miniconda3/bin/python -sB tools/g451_forward.py "$@"
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 rss.psv plan.json \
-    jobs.json children.jsonl {l,q}/effective.nml >artifacts.sha256
-echo G451_FORWARD_SUBMITTED >COMPLETE
+artifacts=(job.sbatch revision.txt inputs.sha256 parents.sha256)
+if [[ -s rotation_review.json ]]; then artifacts+=(rotation_review.json); fi
+if [[ -s jobs.json ]]; then
+    artifacts+=(rss.psv plan.json jobs.json children.jsonl {l,q}/effective.nml)
+    marker=G451_FORWARD_SUBMITTED
+else
+    test -s rotation_review.json
+    marker=G451_FORWARD_ROTATION_REVIEW
+fi
+sha256sum "${artifacts[@]}" >artifacts.sha256
+echo "$marker" >COMPLETE

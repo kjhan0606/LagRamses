@@ -1,5 +1,6 @@
 """Continue the verified G451 pair at matched expansion factors."""
 from contextlib import chdir
+from itertools import pairwise
 import json
 import math
 import os
@@ -22,6 +23,7 @@ RUNS = BASE/'runs'
 ANALYSIS = BASE/'analysis'
 TOOLS = Path(__file__).resolve().parent
 TARGETS = {39: 29, **{source: target for source, target, _ in restart.FIXED_EPOCHS.values()}}
+ROTATION_REVIEW_EPOCHS = (19, 14)
 
 
 def load(path):
@@ -68,6 +70,35 @@ def pair_paths(z, jobs, pair, pair_revision, mass):
         output.append(str(data))
     require(output==(previous/'snapshots.txt').read_text().split(), 'unexpected data files')
     return paths
+
+
+def rotation_candidates(report):
+    """Find adjacent eligible samples that agree in rotation sense within each model."""
+    radii = report['proper_radii_kpc']
+    common = {row['radius_kpc'] for row in report['common_streaming_rings']}
+    require(common.issubset(radii), 'RAR radii differ from the paired sampling')
+    profiles = [{r['radius_kpc']: r['vphi_kms'] for r in report['models'][model]['rings']}
+                for model in ('l', 'q')]
+    intervals = [
+        [a, b] for a, b in pairwise(radii)
+        if {a, b} <= common and all(profile[a]*profile[b] > 0 for profile in profiles)
+    ]
+    return dict(common_radii_proper_kpc=sorted(common), candidate_intervals_proper_kpc=intervals)
+
+
+def review_rotation(revision, z, pair, analysis):
+    source = ANALYSIS/f'g451_pair_update_{pair}'
+    rar = ANALYSIS/f'g451_rar_epoch_{analysis}'
+    stage = f'z{z}'
+    scheduler.verify(rar, f'G451_RAR_EPOCH_VERIFIED {stage}', revision, 'parents.sha256', 'inputs.sha256')
+    for name in ('snapshots.txt', 'report.json'):
+        require((rar/name).read_bytes() == (source/name).read_bytes(), 'RAR used a different paired output')
+    report = load(rar/'pair.json')
+    require(report['stage'] == stage and math.isclose(report['aexp'], 1/(1+z), rel_tol=1.e-11),
+            'RAR measurement has a different epoch')
+    result = rotation_candidates(report)
+    decision = 'compare_stellar_frame_curves' if result['candidate_intervals_proper_kpc'] else 'continue_hydro'
+    return dict(stage=stage, paired_analysis=pair, rar_analysis=analysis, decision=decision, **result)
 
 
 def plan_first(paths, jobs, table, builds, evidence):
@@ -153,13 +184,12 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
     number = plan['models']['q']['policy']['input_number']
     add('pair',pair_args(revision,owner,z,jobs,children,pair,pair_revision,number))
     end = TARGETS[z]
-    # Review the z=19 pair for resolved rotating galaxies before going farther.
-    if end in (29, 24):
-        add('forward',['--job-name=rar-g451-forward-z'+str(end),
-            '--dependency=afterok:'+owner+':'+children['pair'],
-            str(TOOLS/'g451_forward.sbatch'),revision,str(end),
-            children['l'],children['q'],children['pair'],revision])
     dependency = '--dependency=afterok:'+owner+':'+children['pair']
+    followup = ['--job-name=rar-g451-forward-z'+str(end), dependency,
+                str(TOOLS/'g451_forward.sbatch'), revision, str(end),
+                children['l'], children['q'], children['pair'], revision]
+    if end in (29, 24):
+        add('forward',followup)
     diagnostics = {
         'rar': ['--job-name=rar-g451-rar-z'+str(end), dependency,
                 str(TOOLS/'g451_rar_epoch.sbatch'), revision, children['pair'], revision],
@@ -167,10 +197,17 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
                        str(TOOLS/'g451_resolution.sbatch'), revision, 'z'+str(end),
                        children['pair'], children['q'], revision],
     }
+    if end in ROTATION_REVIEW_EPOCHS:
+        diagnostics['forward'] = followup
     for role, args in diagnostics.items():
         if role == 'resolution' and 'rar' in children:
             # Reuse the selected stellar centre if the RAR job succeeded.
             args[1] += ',afterany:'+children['rar']
+            args.append(children['rar'])
+        if role == 'forward':
+            if 'rar' not in children:
+                continue
+            args[1] += ':'+children['rar']
             args.append(children['rar'])
         try:
             add(role,args)
@@ -183,14 +220,21 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
     return children
 
 
-def main(revision,z,left,right,pair,pair_revision,*mass):
+def main(revision,z,left,right,pair,pair_revision,*evidence):
     owner = os.environ['SLURM_JOB_ID']
     z = int(z)
-    require(z in TARGETS and all(re.fullmatch('[1-9][0-9]*',i) for i in (owner,left,right,pair,*mass))
-            and len({owner,left,right,pair,*mass})==4+len(mass) and len(mass)==int(z==39)
+    require(z in TARGETS and all(re.fullmatch('[1-9][0-9]*',i) for i in (owner,left,right,pair,*evidence))
+            and len({owner,left,right,pair,*evidence})==4+len(evidence)
+            and len(evidence)==int(z==39 or z in ROTATION_REVIEW_EPOCHS)
             and all(re.fullmatch('[a-f0-9]{40}',v) for v in (revision,pair_revision)),'invalid job binding')
     jobs = dict(l=left,q=right)
-    paths = pair_paths(z,jobs,pair,pair_revision,mass[0] if mass else None)
+    paths = pair_paths(z,jobs,pair,pair_revision,evidence[0] if z==39 else None)
+    if z in ROTATION_REVIEW_EPOCHS:
+        review = review_rotation(revision,z,pair,evidence[0])
+        save('rotation_review.json',review)
+        print(json.dumps(review),flush=True)
+        if review['decision']=='compare_stellar_frame_curves':
+            return
     table = scheduler.accounting([left,right])
     builds = BASE/'builds'
     plan = plan_first(paths,jobs,table,builds,Path.cwd()) if z==39 else plan_next(paths,jobs,z,table,builds)
