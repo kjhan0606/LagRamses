@@ -27,8 +27,10 @@ RUNTIME = '141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334'
 # Source redshift, target redshift and LCDM checkpoint number. QUMOND
 # can be one checkpoint ahead after the earlier split at z=34.
 FIXED_EPOCHS = {'same39': (39, 29, 5), 'same29': (29, 24, 6), 'same24': (24, 19, 7),
-                'same19': (19, 14, 8), 'same14': (14, 9, 9), 'same9': (9, 7, 10)}
-FIXED_PARENTS = {'same39': ('llf32', 'recover64'), 'same29': ('early', 'early64', 'same39'),
+                'same19': (19, 14, 8), 'same14': (14, 9, 9), 'same9': (9, 7, 10),
+                'qfirst39': (39, 29, 5)}
+FIXED_PARENTS = {'same39': ('llf32', 'recover64'), 'qfirst39': ('recover64',),
+                 'same29': ('early', 'early64', 'same39', 'qfirst39'),
                  'same24': ('standard', 'follow', 'same29'),
                  'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',)}
 
@@ -91,6 +93,7 @@ def interval(model, number, route):
         assert number == 6
         return 29, 24, high
     if route in FIXED_EPOCHS:
+        assert route != 'qfirst39' or model == 'q'
         previous, target, number_l = FIXED_EPOCHS[route]
         assert number == number_l or (model == 'q' and previous < 29 and number == number_l+1)
         return previous, target, high
@@ -111,7 +114,7 @@ def same_parent(parent, model, number, state, route):
     last = json.loads((parent/'policy.json').read_text())
     assert last['route'] in FIXED_PARENTS[route] and last['reader_ranks'] == writer
     assert last['output_number'] == number
-    if route == 'same39':
+    if prev == 39:
         path = verify_l32_z39(parent) if model == 'l' else verify_recovered_q39(parent)
     else:
         path = verify_output(parent, model)
@@ -127,22 +130,28 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     assert ranks == expected
     state = json.loads((parent/'summary.json').read_text())
     same = route in FIXED_EPOCHS
+    qumond_first = route == 'qfirst39'
     other = 'q' if model == 'l' else 'l'
     population = {}
     if same:
-        assert ranks == writer and peer is not None and peer != parent
-        assert partner == json.loads((peer/'summary.json').read_text())
-        peer_policy = json.loads((peer/'policy.json').read_text())
+        assert ranks == writer
         population[model] = same_parent(parent, model, number, state, route)
-        population[other] = same_parent(peer, other, peer_policy['output_number'], partner, route)
+        if qumond_first:
+            assert peer is None and partner is None
+        else:
+            assert peer is not None and peer != parent
+            assert partner == json.loads((peer/'summary.json').read_text())
+            peer_policy = json.loads((peer/'policy.json').read_text())
+            population[other] = same_parent(peer, other, peer_policy['output_number'], partner, route)
     else:
         check_state(state, model, prev)
         check_state(partner, other, prev)
-    np.testing.assert_allclose(state['aexp'], partner['aexp'], rtol=1.e-11, atol=0)
+    if not qumond_first:
+        np.testing.assert_allclose(state['aexp'], partner['aexp'], rtol=1.e-11, atol=0)
     last = json.loads((parent/'policy.json').read_text())
     start, end = last['start_step'], state['step']
     assert start < end <= start+512 and last['scheduled_aout'] == a
-    if route in ('early', 'early64', 'same39'):
+    if prev == 39:
         assert (start == 621 if model == 'q' else start > 621)
         np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
     elif same and prev < 29:
@@ -189,8 +198,10 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
         text = replace(text, 'ngridmax', 5000000, 0)
         text = replace(text, 'npartmax', 32000000, 0)
     free = shutil.disk_usage('.').free
-    combined = state['checkpoint_bytes'] + partner['checkpoint_bytes']
-    assert free > 2*combined + 8*1024**3
+    estimated = state['checkpoint_bytes']
+    if not qumond_first:
+        estimated += partner['checkpoint_bytes']
+    assert free > 2*estimated + 8*1024**3
     assert digest(Path('zoom_hydro_runtime.sh')) == RUNTIME
     source = builds/build/'source/bin/ramses_final3d'
     assert digest(source) == identity
@@ -209,7 +220,8 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
                 route=route, source_record=source_record, preserve_hilbert=writer == ranks,
                 redshift=target_z, tout=1.e100, periodic_steps=10**9, fbackup=10**9, nstepmax=end+512,
                 expected_new_dumps=1, expected_backups=0, estimated_dump_bytes=state['checkpoint_bytes'],
-                estimated_pair_bytes=combined, free_bytes=free, hydro_transport=transport,
+                free_bytes=free, hydro_transport=transport,
+                **({'estimated_pair_bytes': estimated} if not qumond_first else {}),
                 **({'population': population} if same else {}))
 
 
@@ -306,7 +318,8 @@ def verify_output(run, model):
         assert policy['source_record']['step'] == policy['start_step']
     if policy.get('route') in FIXED_EPOCHS:
         assert policy['preserve_hilbert'] and writer == reader
-        assert set(policy['population']) == {'l', 'q'}
+        branches = {'q'} if policy['route'] == 'qfirst39' else {'l', 'q'}
+        assert set(policy['population']) == branches
         for branch, pop in policy['population'].items():
             assert pop['ranks'] == LAYOUT[branch][3]
             np.testing.assert_allclose(pop['aexp'], 1/(1+prev), rtol=1.e-11, atol=0)
@@ -356,8 +369,10 @@ def verify_output(run, model):
 if __name__ == '__main__':
     assert not sys.flags.optimize
     model, parent, number, ranks, builds, *route = sys.argv[1:]
-    same = route and route[0] in FIXED_EPOCHS
-    assert len(route) == 2 if same else len(route) <= 1
-    report = prepare(model, Path(parent), json.loads(Path('partner.json').read_text()),
-                     int(number), int(ranks), Path(builds), *route[:1], peer=Path(route[1]) if same else None)
+    qumond_first = route == ['qfirst39']
+    paired_fixed = route and route[0] in FIXED_EPOCHS and not qumond_first
+    assert len(route) == 2 if paired_fixed else len(route) <= 1
+    partner = None if qumond_first else json.loads(Path('partner.json').read_text())
+    report = prepare(model, Path(parent), partner,
+                     int(number), int(ranks), Path(builds), *route[:1], peer=Path(route[1]) if paired_fixed else None)
     print(json.dumps(report, indent=2, allow_nan=False))

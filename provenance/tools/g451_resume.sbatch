@@ -21,7 +21,25 @@ phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
 route=
 same=false
-if [[ ${1:-} =~ ^--same-z(39|29|24|19|14|9)$ ]]; then
+q_first_check=false
+q_first_probe=
+if [[ ${1:-} == --qumond-z39 || ${1:-} == --check-qumond-z39 ]]; then
+    [[ $target == g451 && $2 =~ ^[1-9][0-9]*$ && $3 == q && $4 =~ ^[a-f0-9]{64}$ ]]
+    parent_id=$2
+    planned_deck=$4
+    phase=z29
+    if [[ $1 == --check-qumond-z39 ]];then
+        [[ $# == 4 ]]
+        q_first_check=true
+        phase=z29_check
+    else
+        [[ $# == 5 && $5 =~ ^[1-9][0-9]*$ ]]
+        q_first_probe=$base/runs/g451_z29_check_q_$5
+    fi
+    route=qfirst39; previous=z39; marker=Z39; end_marker=Z29; same=true
+    readout=00005; writeout=00006; fixed_epoch=0.033333333333333333
+    shift 2
+elif [[ ${1:-} =~ ^--same-z(39|29|24|19|14|9)$ ]]; then
     # Fixed-size, high-rank continuation only. Recreate the preflight deck
     # from both immutable parent outputs, including live stars and sinks.
     [[ $target == g451 && $# == 5 && $2 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $2 != "$4" ]]
@@ -232,7 +250,7 @@ if [[ $check_rss == true ]]; then
     resource_files=(rss.psv)
 fi
 options=()
-if [[ -n $route ]];then
+if [[ -n $route && $route != qfirst39 ]];then
     partner=$base/runs/g451_${previous}_${other}_$2
     (cd "$partner"; grep -Fxq "G451_${marker}_VERIFIED $other" COMPLETE
      sha256sum --strict --status -c artifacts.sha256)
@@ -268,7 +286,7 @@ if [[ -n $route ]];then
         show g451_population.py >g451_population.py
         resource_files+=("$prior/output_$readout/header_$readout.txt")
     fi
-    if [[ $same == true ]];then
+    if [[ $same == true && $route != qfirst39 ]];then
         route_args+=("$partner")
     fi
     py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" "${route_args[@]}" >policy.json
@@ -285,6 +303,34 @@ if sys.argv[2] == "true":
     assert int(sys.argv[3]) == 1024*fixed_memory_gib(policy["model"], policy["hydro_transport"])
 PYCODE
     echo "$planned_deck  effective.nml" | sha256sum --strict --status -c -
+    if [[ $q_first_check == true ]]; then
+        printf '%s\n' "$planned_deck" >planned.sha256
+        resource_files+=(planned.sha256)
+        py - <<'PYCODE'
+import json
+from pathlib import Path
+
+from g451_rank_epoch import replace
+
+policy_path = Path("policy.json")
+deck = Path("effective.nml")
+policy = json.loads(policy_path.read_text())
+stop = policy["start_step"] + 2
+text = replace(deck.read_text(), "nstepmax", policy["nstepmax"], stop)
+deck.write_text(replace(text, "aout", format(policy["scheduled_aout"], ".17g"), "1.1"))
+policy.update(nstepmax=stop, scheduled_aout=1.1, expected_new_dumps=0)
+policy_path.write_text(json.dumps(policy, indent=2)+"\n")
+PYCODE
+    elif [[ -n $q_first_probe ]]; then
+        (cd "$q_first_probe"
+         test ! -e FAILED
+         grep -Fxq 'G451_Q39_FIXED_RESTART_VERIFIED' COMPLETE
+         grep -Fxq "$rev" revision.txt
+         grep -Fxq "$planned_deck" planned.sha256
+         sha256sum --strict --status -c inputs.sha256 logs.sha256 artifacts.sha256)
+        test "$q_first_probe/output_$readout/data_$readout.h5" -ef "$prior/output_$readout/data_$readout.h5"
+        resource_files+=("$q_first_probe/artifacts.sha256" "$q_first_probe/planned.sha256")
+    fi
     printf 'G451 hydro zoom %s to %s, MPI ranks %s, %s MiB per rank, foutput=fbackup=1000000000\n' "$previous" "$phase" "$ranks" "$mem"
     cat effective.nml
 else
@@ -411,6 +457,41 @@ PY
     sha256sum --strict --status -c inputs.sha256
     sha256sum policy.json inputs.sha256 overlap.json budget.json "${logs[@]}" >artifacts.sha256
     echo G451_LLF_CONTROL_VERIFIED >COMPLETE
+    exit 0
+fi
+if [[ $q_first_check == true ]]; then
+    [[ ${outputs[*]} == "output_$readout" && ${#backups[@]} == 0 ]]
+    for marker in 'Run completed' 'MUSCL: minmod with sound speed velocity slope limit' \
+        'FFTW3 CPU direct Poisson solver enabled' 'RAR_QUMOND_FFT_PRECOND_V1'; do
+        grep -Fq "$marker" rank_0.log
+    done
+    if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|nonpositive|godunov[+]sync lev=|Too many iterations in solve_cooling|NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}"; then exit 1; fi
+    py zoom_resume.py compare q "$prior" "output_$readout/data_$readout.h5" "${layout[@]}" >overlap.json
+    py - "$prior" <<'PYCODE' >verification.json
+import json
+from pathlib import Path
+import re
+import sys
+
+import numpy as np
+from check_qumond_cosmo_step import records
+
+state = json.loads((Path(sys.argv[1])/"summary.json").read_text())
+log = re.sub(r"RAR_GLOBAL_INVENTORY_V1\s*", "RAR_GLOBAL_INVENTORY_V1", Path("rank_0.log").read_text())
+gas = records(log, "RAR_GLOBAL_INVENTORY_V1after_native_birth", 34)
+assert state["particles"] == state["sinks"] == 0
+np.testing.assert_array_equal(gas[:, 0], [state["step"], state["step"]+1])
+np.testing.assert_allclose(gas[:, 3], state["gas_mass_box"], rtol=1.e-9, atol=0)
+np.testing.assert_allclose(gas[:, 21], state["tagged_mass_box"], rtol=1.e-9, atol=0)
+assert np.all(gas[:, 7] > 0) and np.all(gas[:, 23:] == 0)
+assert state["aexp"] < gas[0, 1] < gas[1, 1]
+print(json.dumps(dict(first_step=state["step"], updates=len(gas), last_aexp=gas[-1, 1],
+                      new_snapshots=0, backups=0), indent=2))
+PYCODE
+    sha256sum --strict --status -c inputs.sha256
+    sha256sum "${logs[@]}" >logs.sha256
+    sha256sum policy.json inputs.sha256 planned.sha256 overlap.json verification.json logs.sha256 >artifacts.sha256
+    echo G451_Q39_FIXED_RESTART_VERIFIED >COMPLETE
     exit 0
 fi
 test "${outputs[*]}" = "output_$readout output_$writeout"
