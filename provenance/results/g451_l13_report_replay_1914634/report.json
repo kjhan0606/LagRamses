@@ -1,0 +1,1331 @@
+{
+  "stage": "replay",
+  "aexp": 0.011699877790578905,
+  "redshift": 84.47097823579236,
+  "radial_samples_proper_kpc": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "models": {
+    "l": {
+      "checkpoint": "/gpfs/kjhan/RAR_QUMOND/runs/g451_epoch_l_1801900/output_00001/data_00001.h5",
+      "region": {
+        "step": 175,
+        "aexp": 0.011699877790578912,
+        "box_kpc": 433.43045132159784,
+        "Myr_since_z99": 4.578347698433607,
+        "active_stars": 0,
+        "births": 0,
+        "peaks": {
+          "tag": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          },
+          "full": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          },
+          "intersection": {
+            "nH_cm3": 0.19532881828827428,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "base_xyz": [
+              128,
+              124,
+              125
+            ],
+            "parent_id": 9759626,
+            "inner": true,
+            "tracer": 1.0
+          }
+        },
+        "tagged_leaves_by_level": {
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 1272,
+          "12": 30890605
+        },
+        "tag_to_full_kpc": 0.0,
+        "tag_to_inner_kpc": 0.0
+      },
+      "sinks": 0,
+      "stellar_aperture": {
+        "centre_box": [
+          0.5028076171875,
+          0.4869384765625,
+          0.4913330078125
+        ],
+        "radius_proper_kpc": 2.0,
+        "positive_mass_stars": 0
+      },
+      "gas_streaming": {
+        "status": "measured",
+        "intervals": {
+          "tag": {
+            "samples": [
+              {
+                "radius_proper_kpc": 0.25,
+                "vphi_kms": -0.014134153578900084,
+                "vr_rms_kms": 1.3635121719546317,
+                "sigma_phi_kms": 0.4696153555825533,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 0.5,
+                "vphi_kms": -0.017259295608079393,
+                "vr_rms_kms": 2.222188830160368,
+                "sigma_phi_kms": 0.5658733504583124,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 1.0,
+                "vphi_kms": 0.0031979249686312477,
+                "vr_rms_kms": 3.724707811540729,
+                "sigma_phi_kms": 0.8792240100669855,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 2.0,
+                "vphi_kms": 0.007406912795658884,
+                "vr_rms_kms": 6.484838602757099,
+                "sigma_phi_kms": 1.4358693117426875,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 4.0,
+                "vphi_kms": -0.062468355545972666,
+                "vr_rms_kms": 8.425697095548625,
+                "sigma_phi_kms": 2.126576841645331,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 8.0,
+                "vphi_kms": 0.06911620140672134,
+                "vr_rms_kms": 8.174311304216243,
+                "sigma_phi_kms": 4.128791676143945,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              }
+            ],
+            "intervals": [],
+            "isolated_samples": [],
+            "outermost_interval_sample_proper_kpc": null
+          },
+          "partner_full": {
+            "samples": [
+              {
+                "radius_proper_kpc": 0.25,
+                "vphi_kms": -0.0030905121700830806,
+                "vr_rms_kms": 0.6616312265638589,
+                "sigma_phi_kms": 0.6394459964308745,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 0.5,
+                "vphi_kms": 0.013434016855492595,
+                "vr_rms_kms": 0.7226679912793353,
+                "sigma_phi_kms": 0.7929611262476922,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 1.0,
+                "vphi_kms": 0.02286145341393608,
+                "vr_rms_kms": 1.0499418090954005,
+                "sigma_phi_kms": 1.112514587809653,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 2.0,
+                "vphi_kms": 0.003260397272657955,
+                "vr_rms_kms": 2.4329424451337416,
+                "sigma_phi_kms": 1.7824830134259122,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 4.0,
+                "vphi_kms": -0.0452862929845466,
+                "vr_rms_kms": 4.937651862862792,
+                "sigma_phi_kms": 3.0010225566916007,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 8.0,
+                "vphi_kms": 0.17949685018049077,
+                "vr_rms_kms": 5.912316109023383,
+                "sigma_phi_kms": 5.142184381059679,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              }
+            ],
+            "intervals": [],
+            "isolated_samples": [],
+            "outermost_interval_sample_proper_kpc": null
+          }
+        },
+        "selections": {
+          "tag": "tag",
+          "full": "tag",
+          "intersection": "tag",
+          "partner_full": "partner_full"
+        },
+        "profiles": {
+          "tag": {
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "local_gas_cells": 28353,
+            "j_kpc_kms": [
+              -0.01774830976425029,
+              0.005180669739946968,
+              -0.008506923365797768
+            ],
+            "bulk_kms": [
+              3.9056163692310677,
+              21.699029180825477,
+              -19.553744190595772
+            ],
+            "rings": [
+              {
+                "r_kpc": 0.25,
+                "vphi_kms": -0.014134153578900084,
+                "vr_kms": -1.3006705001456362,
+                "vr_rms_kms": 1.3635121719546317,
+                "sigma_phi_kms": 0.4696153555825533,
+                "distinct_cells": 20,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": 1.1084722908646308e-12,
+                "nonpositive_inward_samples": 0
+              },
+              {
+                "r_kpc": 0.5,
+                "vphi_kms": -0.017259295608079393,
+                "vr_kms": -2.130943309462177,
+                "vr_rms_kms": 2.222188830160368,
+                "sigma_phi_kms": 0.5658733504583124,
+                "distinct_cells": 32,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": 1.9024912262990732e-12,
+                "nonpositive_inward_samples": 0
+              },
+              {
+                "r_kpc": 1.0,
+                "vphi_kms": 0.0031979249686312477,
+                "vr_kms": -3.646059958730971,
+                "vr_rms_kms": 3.724707811540729,
+                "sigma_phi_kms": 0.8792240100669855,
+                "distinct_cells": 58,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": 4.7924080331911134e-12,
+                "nonpositive_inward_samples": 0
+              },
+              {
+                "r_kpc": 2.0,
+                "vphi_kms": 0.007406912795658884,
+                "vr_kms": -6.278613575637657,
+                "vr_rms_kms": 6.484838602757099,
+                "sigma_phi_kms": 1.4358693117426875,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": 1.194868499279238e-11,
+                "nonpositive_inward_samples": 0
+              },
+              {
+                "r_kpc": 4.0,
+                "vphi_kms": -0.062468355545972666,
+                "vr_kms": -8.106013613932621,
+                "vr_rms_kms": 8.425697095548625,
+                "sigma_phi_kms": 2.126576841645331,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": 1.4261264572118563e-11,
+                "nonpositive_inward_samples": 0
+              },
+              {
+                "r_kpc": 8.0,
+                "vphi_kms": 0.06911620140672134,
+                "vr_kms": -6.721344842479958,
+                "vr_rms_kms": 8.174311304216243,
+                "sigma_phi_kms": 4.128791676143945,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": 1.1173521128087333e-11,
+                "nonpositive_inward_samples": 11
+              }
+            ]
+          },
+          "partner_full": {
+            "xyz_box": [
+              0.5389404296875,
+              0.4842529296875,
+              0.4805908203125
+            ],
+            "local_gas_cells": 28353,
+            "j_kpc_kms": [
+              0.005067322229029778,
+              -0.014890661856626476,
+              -0.006070777314952516
+            ],
+            "bulk_kms": [
+              -1.583981643081345,
+              18.532312089277713,
+              -24.987692094783277
+            ],
+            "rings": [
+              {
+                "r_kpc": 0.25,
+                "vphi_kms": -0.0030905121700830806,
+                "vr_kms": -0.0038552492501323105,
+                "vr_rms_kms": 0.6616312265638589,
+                "sigma_phi_kms": 0.6394459964308745,
+                "distinct_cells": 16,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": 2.082710636055784e-15,
+                "nonpositive_inward_samples": 32
+              },
+              {
+                "r_kpc": 0.5,
+                "vphi_kms": 0.013434016855492595,
+                "vr_kms": 0.02321046096649866,
+                "vr_rms_kms": 0.7226679912793353,
+                "sigma_phi_kms": 0.7929611262476922,
+                "distinct_cells": 34,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -1.5829781402389104e-13,
+                "nonpositive_inward_samples": 39
+              },
+              {
+                "r_kpc": 1.0,
+                "vphi_kms": 0.02286145341393608,
+                "vr_kms": 0.46408094225668217,
+                "vr_rms_kms": 1.0499418090954005,
+                "sigma_phi_kms": 1.112514587809653,
+                "distinct_cells": 58,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -7.067009369217056e-13,
+                "nonpositive_inward_samples": 42
+              },
+              {
+                "r_kpc": 2.0,
+                "vphi_kms": 0.003260397272657955,
+                "vr_kms": 1.513758560604341,
+                "vr_rms_kms": 2.4329424451337416,
+                "sigma_phi_kms": 1.7824830134259122,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -3.6007133319633363e-12,
+                "nonpositive_inward_samples": 48
+              },
+              {
+                "r_kpc": 4.0,
+                "vphi_kms": -0.0452862929845466,
+                "vr_kms": 3.6307268735722444,
+                "vr_rms_kms": 4.937651862862792,
+                "sigma_phi_kms": 3.0010225566916007,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -4.569745829834161e-12,
+                "nonpositive_inward_samples": 50
+              },
+              {
+                "r_kpc": 8.0,
+                "vphi_kms": 0.17949685018049077,
+                "vr_kms": 2.680755597643113,
+                "vr_rms_kms": 5.912316109023383,
+                "sigma_phi_kms": 5.142184381059679,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -4.105676325472164e-12,
+                "nonpositive_inward_samples": 46
+              }
+            ]
+          }
+        }
+      },
+      "measured_clock": {
+        "job": 1801900,
+        "start_step": 0,
+        "end_step": 175,
+        "start_a": 0.01,
+        "a": 0.01169987779057891,
+        "elapsed_s": 39294,
+        "first_s": 366.86,
+        "after_endpoint_s": 163.0,
+        "bytes": 17040151800,
+        "stars": 0,
+        "sinks": 0
+      },
+      "forecast": {
+        "z49_reference": {
+          "target_a": 0.020007157295233967,
+          "startup_and_tail_s": 529.86,
+          "windows": {
+            "4": {
+              "step_s": 209.7425000000003,
+              "advance": 0.0008996665314609261,
+              "equivalent_steps": 596.3450445651898,
+              "steps": 597,
+              "hours": 34.87121944444449
+            },
+            "12": {
+              "step_s": 208.20416666666702,
+              "advance": 0.0008999232299866526,
+              "equivalent_steps": 596.1749401733224,
+              "steps": 597,
+              "hours": 34.61653981481487
+            }
+          },
+          "longest_hours": 34.87121944444449,
+          "previous_max_ratio": 1.0,
+          "stress_hours": 34.87121944444449,
+          "below_limits": true
+        },
+        "z39": {
+          "target_a": 0.025,
+          "startup_and_tail_s": 529.86,
+          "windows": {
+            "4": {
+              "step_s": 209.7425000000003,
+              "advance": 0.0008996665314609261,
+              "equivalent_steps": 843.9765199842666,
+              "steps": 844,
+              "hours": 49.261885416666736
+            },
+            "12": {
+              "step_s": 208.20416666666702,
+              "advance": 0.0008999232299866526,
+              "equivalent_steps": 843.7357799731092,
+              "steps": 844,
+              "hours": 48.90165902777786
+            }
+          },
+          "longest_hours": 49.261885416666736,
+          "previous_max_ratio": 1.0,
+          "stress_hours": 49.261885416666736,
+          "below_limits": false
+        }
+      }
+    },
+    "q": {
+      "checkpoint": "/gpfs/kjhan/RAR_QUMOND/runs/g451_epoch_q_1801899/output_00001/data_00001.h5",
+      "region": {
+        "step": 160,
+        "aexp": 0.011699877790578905,
+        "box_kpc": 433.43045132159784,
+        "Myr_since_z99": 11.572530039086294,
+        "active_stars": 0,
+        "births": 0,
+        "peaks": {
+          "tag": {
+            "nH_cm3": 0.1201965890386574,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5511474609375,
+              0.4854736328125,
+              0.4652099609375
+            ],
+            "base_xyz": [
+              141,
+              124,
+              119
+            ],
+            "parent_id": null,
+            "inner": false,
+            "tracer": 1.0
+          },
+          "full": {
+            "nH_cm3": 0.12019081491645096,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5389404296875,
+              0.4842529296875,
+              0.4805908203125
+            ],
+            "base_xyz": [
+              137,
+              123,
+              123
+            ],
+            "parent_id": 9866730,
+            "inner": false,
+            "tracer": 1.0
+          },
+          "intersection": {
+            "nH_cm3": 0.1201889334642214,
+            "level": 12,
+            "width_kpc": 0.10581798127968697,
+            "xyz_box": [
+              0.5115966796875,
+              0.4803466796875,
+              0.4688720703125
+            ],
+            "base_xyz": [
+              130,
+              122,
+              120
+            ],
+            "parent_id": 9863178,
+            "inner": true,
+            "tracer": 1.0
+          }
+        },
+        "tagged_leaves_by_level": {
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 30902928
+        },
+        "tag_to_full_kpc": 8.52737995416708,
+        "tag_to_inner_kpc": 17.358664963421905
+      },
+      "sinks": 0,
+      "stellar_aperture": {
+        "centre_box": [
+          0.5511474609375,
+          0.4854736328125,
+          0.4652099609375
+        ],
+        "radius_proper_kpc": 2.0,
+        "positive_mass_stars": 0
+      },
+      "gas_streaming": {
+        "status": "measured",
+        "intervals": {
+          "tag": {
+            "samples": [
+              {
+                "radius_proper_kpc": 0.25,
+                "vphi_kms": 9.68758731968303e-05,
+                "vr_rms_kms": 0.0009422818191654948,
+                "sigma_phi_kms": 0.0004654218453396428,
+                "largest_cell_proper_kpc": 0.21163596255937395,
+                "direction": 0,
+                "flags": [
+                  "radial_resolution",
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 0.5,
+                "vphi_kms": 6.327944633212033e-05,
+                "vr_rms_kms": 0.0017890271042861506,
+                "sigma_phi_kms": 0.0009969348816401126,
+                "largest_cell_proper_kpc": 0.21163596255937395,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 1.0,
+                "vphi_kms": 6.796822477329371e-05,
+                "vr_rms_kms": 0.00338561345287005,
+                "sigma_phi_kms": 0.0018263886816943101,
+                "largest_cell_proper_kpc": 0.21163596255937395,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 2.0,
+                "vphi_kms": 1.8191696890322775e-05,
+                "vr_rms_kms": 0.006909449647613121,
+                "sigma_phi_kms": 0.0037153926024401335,
+                "largest_cell_proper_kpc": 0.4232719251187479,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 4.0,
+                "vphi_kms": 7.921734507033091e-06,
+                "vr_rms_kms": 0.013782142022690924,
+                "sigma_phi_kms": 0.007314153973959258,
+                "largest_cell_proper_kpc": 0.8465438502374958,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 8.0,
+                "vphi_kms": 0.00012192174825329323,
+                "vr_rms_kms": 0.027647611351435133,
+                "sigma_phi_kms": 0.014620639595180358,
+                "largest_cell_proper_kpc": 0.8465438502374958,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              }
+            ],
+            "intervals": [],
+            "isolated_samples": [],
+            "outermost_interval_sample_proper_kpc": null
+          },
+          "full": {
+            "samples": [
+              {
+                "radius_proper_kpc": 0.25,
+                "vphi_kms": 2.931246419062668e-05,
+                "vr_rms_kms": 0.0013460278763476746,
+                "sigma_phi_kms": 0.00032287538223590837,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 0.5,
+                "vphi_kms": -2.5612730444934374e-05,
+                "vr_rms_kms": 0.00267849389354534,
+                "sigma_phi_kms": 0.00040176979618156724,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 1.0,
+                "vphi_kms": -1.8711046300881638e-05,
+                "vr_rms_kms": 0.005385131510462374,
+                "sigma_phi_kms": 0.0006950830019502324,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 2.0,
+                "vphi_kms": 4.0924099251923286e-05,
+                "vr_rms_kms": 0.010706494347471888,
+                "sigma_phi_kms": 0.0013242279728215634,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 4.0,
+                "vphi_kms": 6.346940524149061e-06,
+                "vr_rms_kms": 0.02154673706430056,
+                "sigma_phi_kms": 0.0026519092724698115,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 8.0,
+                "vphi_kms": -2.1925190331758225e-05,
+                "vr_rms_kms": 0.043129296888759355,
+                "sigma_phi_kms": 0.005341839825010485,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              }
+            ],
+            "intervals": [],
+            "isolated_samples": [],
+            "outermost_interval_sample_proper_kpc": null
+          },
+          "intersection": {
+            "samples": [
+              {
+                "radius_proper_kpc": 0.25,
+                "vphi_kms": -1.5113769792797163e-05,
+                "vr_rms_kms": 0.0013085360645842031,
+                "sigma_phi_kms": 0.0003142054637908953,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 0.5,
+                "vphi_kms": -4.497470027588055e-06,
+                "vr_rms_kms": 0.002552579892321276,
+                "sigma_phi_kms": 0.00047259930756097824,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 1.0,
+                "vphi_kms": -2.4621464148953003e-05,
+                "vr_rms_kms": 0.005034442842895963,
+                "sigma_phi_kms": 0.0008172843808285792,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 2.0,
+                "vphi_kms": 4.401202331677395e-05,
+                "vr_rms_kms": 0.010277826096934521,
+                "sigma_phi_kms": 0.0016504964252635507,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 4.0,
+                "vphi_kms": 1.4518867210594878e-05,
+                "vr_rms_kms": 0.02055432628810026,
+                "sigma_phi_kms": 0.003206041222409117,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 8.0,
+                "vphi_kms": -4.880165721518413e-05,
+                "vr_rms_kms": 0.04112621924443902,
+                "sigma_phi_kms": 0.006463573372017949,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              }
+            ],
+            "intervals": [],
+            "isolated_samples": [],
+            "outermost_interval_sample_proper_kpc": null
+          },
+          "partner_full": {
+            "samples": [
+              {
+                "radius_proper_kpc": 0.25,
+                "vphi_kms": -1.1947526037250617e-05,
+                "vr_rms_kms": 0.001770565064389713,
+                "sigma_phi_kms": 0.0003480463308332878,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 0.5,
+                "vphi_kms": 3.116058792177503e-05,
+                "vr_rms_kms": 0.0034825632532448263,
+                "sigma_phi_kms": 0.0005106395379179176,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 1.0,
+                "vphi_kms": -3.146508346799038e-05,
+                "vr_rms_kms": 0.006906066757803802,
+                "sigma_phi_kms": 0.0008362227978546249,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 2.0,
+                "vphi_kms": 5.949116523153739e-05,
+                "vr_rms_kms": 0.013682889113275398,
+                "sigma_phi_kms": 0.00165000951794127,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 4.0,
+                "vphi_kms": -5.292675480781375e-05,
+                "vr_rms_kms": 0.0276060886679557,
+                "sigma_phi_kms": 0.0032441756803948466,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              },
+              {
+                "radius_proper_kpc": 8.0,
+                "vphi_kms": 6.26793896313026e-06,
+                "vr_rms_kms": 0.055340916737571015,
+                "sigma_phi_kms": 0.006563615284930991,
+                "largest_cell_proper_kpc": 0.10581798127968697,
+                "direction": 0,
+                "flags": [
+                  "weak_azimuthal_streaming"
+                ]
+              }
+            ],
+            "intervals": [],
+            "isolated_samples": [],
+            "outermost_interval_sample_proper_kpc": null
+          }
+        },
+        "selections": {
+          "tag": "tag",
+          "full": "full",
+          "intersection": "intersection",
+          "partner_full": "partner_full"
+        },
+        "profiles": {
+          "tag": {
+            "xyz_box": [
+              0.5511474609375,
+              0.4854736328125,
+              0.4652099609375
+            ],
+            "local_gas_cells": 15793,
+            "j_kpc_kms": [
+              4.7240391733082856e-05,
+              7.09274813771971e-05,
+              -1.606671204451224e-05
+            ],
+            "bulk_kms": [
+              0.8308457019565071,
+              0.467536996373973,
+              -1.2045468364686116
+            ],
+            "rings": [
+              {
+                "r_kpc": 0.25,
+                "vphi_kms": 9.68758731968303e-05,
+                "vr_kms": 0.000732993379622416,
+                "vr_rms_kms": 0.0009422818191654948,
+                "sigma_phi_kms": 0.0004654218453396428,
+                "distinct_cells": 16,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.21163596255937395,
+                "inward_m_s2": -1.6445036383948301e-15,
+                "nonpositive_inward_samples": 58
+              },
+              {
+                "r_kpc": 0.5,
+                "vphi_kms": 6.327944633212033e-05,
+                "vr_kms": 0.0015327598330889276,
+                "vr_rms_kms": 0.0017890271042861506,
+                "sigma_phi_kms": 0.0009969348816401126,
+                "distinct_cells": 32,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.21163596255937395,
+                "inward_m_s2": -4.290260426142515e-15,
+                "nonpositive_inward_samples": 58
+              },
+              {
+                "r_kpc": 1.0,
+                "vphi_kms": 6.796822477329371e-05,
+                "vr_kms": 0.002880811708591389,
+                "vr_rms_kms": 0.00338561345287005,
+                "sigma_phi_kms": 0.0018263886816943101,
+                "distinct_cells": 51,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.21163596255937395,
+                "inward_m_s2": -7.461270980830111e-15,
+                "nonpositive_inward_samples": 62
+              },
+              {
+                "r_kpc": 2.0,
+                "vphi_kms": 1.8191696890322775e-05,
+                "vr_kms": 0.005809071593173473,
+                "vr_rms_kms": 0.006909449647613121,
+                "sigma_phi_kms": 0.0037153926024401335,
+                "distinct_cells": 58,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.4232719251187479,
+                "inward_m_s2": -1.51962145586175e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 4.0,
+                "vphi_kms": 7.921734507033091e-06,
+                "vr_kms": 0.011654305378052423,
+                "vr_rms_kms": 0.013782142022690924,
+                "sigma_phi_kms": 0.007314153973959258,
+                "distinct_cells": 59,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.8465438502374958,
+                "inward_m_s2": -3.244587885771369e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 8.0,
+                "vphi_kms": 0.00012192174825329323,
+                "vr_kms": 0.023187873037005684,
+                "vr_rms_kms": 0.027647611351435133,
+                "sigma_phi_kms": 0.014620639595180358,
+                "distinct_cells": 62,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.8465438502374958,
+                "inward_m_s2": -5.750216938683294e-14,
+                "nonpositive_inward_samples": 63
+              }
+            ]
+          },
+          "full": {
+            "xyz_box": [
+              0.5389404296875,
+              0.4842529296875,
+              0.4805908203125
+            ],
+            "local_gas_cells": 28353,
+            "j_kpc_kms": [
+              2.7919000218322447e-09,
+              2.8097083839222266e-09,
+              4.369221540557549e-10
+            ],
+            "bulk_kms": [
+              0.8543592992629101,
+              0.46357247226924697,
+              -1.1701814185011539
+            ],
+            "rings": [
+              {
+                "r_kpc": 0.25,
+                "vphi_kms": 2.931246419062668e-05,
+                "vr_kms": 0.001311698337131816,
+                "vr_rms_kms": 0.0013460278763476746,
+                "sigma_phi_kms": 0.00032287538223590837,
+                "distinct_cells": 24,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -3.768600775006727e-15,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 0.5,
+                "vphi_kms": -2.5612730444934374e-05,
+                "vr_kms": 0.002646889819470313,
+                "vr_rms_kms": 0.00267849389354534,
+                "sigma_phi_kms": 0.00040176979618156724,
+                "distinct_cells": 36,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -7.34559354362515e-15,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 1.0,
+                "vphi_kms": -1.8711046300881638e-05,
+                "vr_kms": 0.005347887369656477,
+                "vr_rms_kms": 0.005385131510462374,
+                "sigma_phi_kms": 0.0006950830019502324,
+                "distinct_cells": 54,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -1.4603407508852532e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 2.0,
+                "vphi_kms": 4.0924099251923286e-05,
+                "vr_kms": 0.010615642373863816,
+                "vr_rms_kms": 0.010706494347471888,
+                "sigma_phi_kms": 0.0013242279728215634,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -2.869272591476424e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 4.0,
+                "vphi_kms": 6.346940524149061e-06,
+                "vr_kms": 0.02137840366694619,
+                "vr_rms_kms": 0.02154673706430056,
+                "sigma_phi_kms": 0.0026519092724698115,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -5.903250911737589e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 8.0,
+                "vphi_kms": -2.1925190331758225e-05,
+                "vr_kms": 0.04264666413138739,
+                "vr_rms_kms": 0.043129296888759355,
+                "sigma_phi_kms": 0.005341839825010485,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -1.178566669063669e-13,
+                "nonpositive_inward_samples": 64
+              }
+            ]
+          },
+          "intersection": {
+            "xyz_box": [
+              0.5115966796875,
+              0.4803466796875,
+              0.4688720703125
+            ],
+            "local_gas_cells": 28353,
+            "j_kpc_kms": [
+              2.032241716556836e-09,
+              2.20881833748606e-09,
+              4.6437905355984126e-10
+            ],
+            "bulk_kms": [
+              0.8887088176163718,
+              0.4396106637691585,
+              -1.2010001350901323
+            ],
+            "rings": [
+              {
+                "r_kpc": 0.25,
+                "vphi_kms": -1.5113769792797163e-05,
+                "vr_kms": 0.001257451736485519,
+                "vr_rms_kms": 0.0013085360645842031,
+                "sigma_phi_kms": 0.0003142054637908953,
+                "distinct_cells": 22,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -3.27544177703122e-15,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 0.5,
+                "vphi_kms": -4.497470027588055e-06,
+                "vr_kms": 0.0025194280826003066,
+                "vr_rms_kms": 0.002552579892321276,
+                "sigma_phi_kms": 0.00047259930756097824,
+                "distinct_cells": 36,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -7.12926729388397e-15,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 1.0,
+                "vphi_kms": -2.4621464148953003e-05,
+                "vr_kms": 0.004975626857734915,
+                "vr_rms_kms": 0.005034442842895963,
+                "sigma_phi_kms": 0.0008172843808285792,
+                "distinct_cells": 56,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -1.4283396972738656e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 2.0,
+                "vphi_kms": 4.401202331677395e-05,
+                "vr_kms": 0.01014293720073442,
+                "vr_rms_kms": 0.010277826096934521,
+                "sigma_phi_kms": 0.0016504964252635507,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -2.8176278581971452e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 4.0,
+                "vphi_kms": 1.4518867210594878e-05,
+                "vr_kms": 0.02028273250710643,
+                "vr_rms_kms": 0.02055432628810026,
+                "sigma_phi_kms": 0.003206041222409117,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -5.556798827895317e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 8.0,
+                "vphi_kms": -4.880165721518413e-05,
+                "vr_kms": 0.04046591333784683,
+                "vr_rms_kms": 0.04112621924443902,
+                "sigma_phi_kms": 0.006463573372017949,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -1.1371889052446407e-13,
+                "nonpositive_inward_samples": 64
+              }
+            ]
+          },
+          "partner_full": {
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ],
+            "local_gas_cells": 28353,
+            "j_kpc_kms": [
+              2.644926805643968e-09,
+              2.3757212365014246e-09,
+              6.670908826563409e-10
+            ],
+            "bulk_kms": [
+              0.897506797901358,
+              0.4833428408512352,
+              -1.1422272719138002
+            ],
+            "rings": [
+              {
+                "r_kpc": 0.25,
+                "vphi_kms": -1.1947526037250617e-05,
+                "vr_kms": 0.0017368398477159482,
+                "vr_rms_kms": 0.001770565064389713,
+                "sigma_phi_kms": 0.0003480463308332878,
+                "distinct_cells": 22,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -4.8278403805206055e-15,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 0.5,
+                "vphi_kms": 3.116058792177503e-05,
+                "vr_kms": 0.00344458679690932,
+                "vr_rms_kms": 0.0034825632532448263,
+                "sigma_phi_kms": 0.0005106395379179176,
+                "distinct_cells": 38,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -9.60077248922184e-15,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 1.0,
+                "vphi_kms": -3.146508346799038e-05,
+                "vr_kms": 0.006860626702838182,
+                "vr_rms_kms": 0.006906066757803802,
+                "sigma_phi_kms": 0.0008362227978546249,
+                "distinct_cells": 58,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -1.9200892684809716e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 2.0,
+                "vphi_kms": 5.949116523153739e-05,
+                "vr_kms": 0.013581108092029788,
+                "vr_rms_kms": 0.013682889113275398,
+                "sigma_phi_kms": 0.00165000951794127,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -3.7482332214107595e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 4.0,
+                "vphi_kms": -5.292675480781375e-05,
+                "vr_kms": 0.027412537366793895,
+                "vr_rms_kms": 0.0276060886679557,
+                "sigma_phi_kms": 0.0032441756803948466,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -7.6342614984456e-14,
+                "nonpositive_inward_samples": 64
+              },
+              {
+                "r_kpc": 8.0,
+                "vphi_kms": 6.26793896313026e-06,
+                "vr_kms": 0.05481844266568661,
+                "vr_rms_kms": 0.055340916737571015,
+                "sigma_phi_kms": 0.006563615284930991,
+                "distinct_cells": 64,
+                "centre_hits": 0,
+                "max_cell_kpc": 0.10581798127968697,
+                "inward_m_s2": -1.5254677011226852e-13,
+                "nonpositive_inward_samples": 64
+              }
+            ]
+          }
+        }
+      },
+      "measured_clock": {
+        "job": 1801899,
+        "start_step": 0,
+        "end_step": 160,
+        "start_a": 0.01,
+        "a": 0.01169987779057891,
+        "elapsed_s": 27250,
+        "first_s": 403.91,
+        "after_endpoint_s": 212.02999999999884,
+        "bytes": 10839950448,
+        "stars": 0,
+        "sinks": 0
+      },
+      "forecast": {
+        "z49_reference": {
+          "target_a": 0.020007157295233967,
+          "startup_and_tail_s": 615.9399999999989,
+          "windows": {
+            "4": {
+              "step_s": 166.22000000000025,
+              "advance": 0.04251479422872059,
+              "equivalent_steps": 460.84171394763484,
+              "steps": 461,
+              "hours": 21.4103166666667
+            },
+            "12": {
+              "step_s": 166.57833333333323,
+              "advance": 0.04249938742503296,
+              "equivalent_steps": 461.0087774807361,
+              "steps": 462,
+              "hours": 21.502375462962952
+            }
+          },
+          "longest_hours": 21.502375462962952,
+          "previous_max_ratio": 1.0,
+          "stress_hours": 21.502375462962952,
+          "below_limits": true
+        },
+        "z39": {
+          "target_a": 0.025,
+          "startup_and_tail_s": 615.9399999999989,
+          "windows": {
+            "4": {
+              "step_s": 166.22000000000025,
+              "advance": 0.04251479422872059,
+              "equivalent_steps": 618.7162670695127,
+              "steps": 619,
+              "hours": 28.70552777777782
+            },
+            "12": {
+              "step_s": 166.57833333333323,
+              "advance": 0.04249938742503296,
+              "equivalent_steps": 618.9405630098224,
+              "steps": 619,
+              "hours": 28.767041666666653
+            }
+          },
+          "longest_hours": 28.767041666666653,
+          "previous_max_ratio": 1.0,
+          "stress_hours": 28.767041666666653,
+          "below_limits": true
+        }
+      }
+    }
+  },
+  "common_tagged_streaming_samples_proper_kpc": []
+}
