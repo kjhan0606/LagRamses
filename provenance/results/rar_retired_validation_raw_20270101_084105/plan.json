@@ -1,0 +1,581 @@
+{
+  "prepared_kst": "2027-01-01T08:40:53.279599+09:00",
+  "root": "/gpfs/kjhan/RAR_QUMOND",
+  "targets": [
+    {
+      "job": 1780046,
+      "evaluations": [
+        1780404,
+        1780524
+      ],
+      "path": "runs/peak_parent_lepoch_1780046/output_00001/data_00001.h5",
+      "identity": [
+        45,
+        668023534,
+        10396,
+        1,
+        5508377264,
+        5508382720,
+        1797623494420498291,
+        1797623494420498291
+      ],
+      "reason": "Superseded fixed-mesh run failed the pre-cooling internal-energy check. Its endpoint and timestep comparisons are archived.",
+      "sha256": "bbcb973999bf83a5907ecb3f67233b8a21f2f9ad1c11cfe6d298d3207a0b603c",
+      "sha256_source": "two archived source manifests"
+    },
+    {
+      "job": 1775842,
+      "evaluations": [
+        1775968
+      ],
+      "path": "runs/g434_uniform_pair_1775842/output_00001/data_00001.h5",
+      "identity": [
+        45,
+        613251264,
+        10396,
+        1,
+        3629317040,
+        3640655872,
+        1797583097204929611,
+        1797583097204929611
+      ],
+      "reason": "The native uniform QUMOND run was assessed at both saved epochs by the completed output recheck.",
+      "sha256": "0c7029e4178d1231c79b3d9d8985f19c6920114d06837404d62a293dfeadecf5",
+      "sha256_source": "archived output-recheck manifest"
+    },
+    {
+      "job": 1775842,
+      "evaluations": [
+        1775968
+      ],
+      "path": "runs/g434_uniform_pair_1775842/output_00002/data_00002.h5",
+      "identity": [
+        45,
+        613251283,
+        10396,
+        1,
+        3629317040,
+        3640655872,
+        1797583838146830571,
+        1797583838146830571
+      ],
+      "reason": "The native uniform QUMOND run was assessed at both saved epochs by the completed output recheck.",
+      "sha256": "f67ddb6fe6c1a3a9b2f5d36531108b3ff762c8ae86fc46fee5b13d83fab6cc98",
+      "sha256_source": "archived output-recheck manifest"
+    },
+    {
+      "job": 1775861,
+      "evaluations": [
+        1775969
+      ],
+      "path": "runs/g434_uniform_pair_1775861/output_00001/data_00001.h5",
+      "identity": [
+        45,
+        667307355,
+        10396,
+        1,
+        3629317040,
+        3629318144,
+        1797583225892037313,
+        1797583225892037313
+      ],
+      "reason": "The native uniform Newtonian-baryon run was assessed at both saved epochs by the completed output recheck.",
+      "sha256": "d00da6318bf29e5b19ef31e61afc1ba8b43483f220032dc86a583aa80a127010",
+      "sha256_source": "archived output-recheck manifest"
+    },
+    {
+      "job": 1775861,
+      "evaluations": [
+        1775969
+      ],
+      "path": "runs/g434_uniform_pair_1775861/output_00002/data_00002.h5",
+      "identity": [
+        45,
+        665699002,
+        10396,
+        1,
+        3629317040,
+        3629318144,
+        1797583840339817402,
+        1797583840339817402
+      ],
+      "reason": "The native uniform Newtonian-baryon run was assessed at both saved epochs by the completed output recheck.",
+      "sha256": "4c186129cd2bafb5af585357c1f8d30f62f1efdbb4d218b3269356a2dfbaf9bc",
+      "sha256_source": "archived output-recheck manifest"
+    },
+    {
+      "job": 1767092,
+      "evaluations": [
+        1767106,
+        1767126,
+        1767128
+      ],
+      "path": "runs/g434_popiii_restart_experiment_1767092/continuous/output_00001/data_00001.h5",
+      "identity": [
+        45,
+        668782662,
+        10396,
+        1,
+        44341568,
+        44351488,
+        1797471115673444747,
+        1797471115673444747
+      ],
+      "reason": "The one-rank stellar-feedback restart was reanalysed and its energy-history test repeated with the targeted correction.",
+      "sha256": "e03cd25b70b7bf198dae8bdd3113ad713736aeceaa015dd489f3b95bc65471b2",
+      "sha256_source": "computed on the small fixture"
+    },
+    {
+      "job": 1767092,
+      "evaluations": [
+        1767106,
+        1767126,
+        1767128
+      ],
+      "path": "runs/g434_popiii_restart_experiment_1767092/continuous/output_00002/data_00002.h5",
+      "identity": [
+        45,
+        666840789,
+        10396,
+        1,
+        44345376,
+        44351488,
+        1797471116957149674,
+        1797471116957149674
+      ],
+      "reason": "The one-rank stellar-feedback restart was reanalysed and its energy-history test repeated with the targeted correction.",
+      "sha256": "4180c2db898a0fecd9f5d024201b10672b3a9b663dbcef6287740dee7ffc452c",
+      "sha256_source": "computed on the small fixture"
+    },
+    {
+      "job": 1767092,
+      "evaluations": [
+        1767106,
+        1767126,
+        1767128
+      ],
+      "path": "runs/g434_popiii_restart_experiment_1767092/resume/output_00001/data_00001.h5",
+      "identity": [
+        45,
+        666840712,
+        10396,
+        1,
+        44341568,
+        44351488,
+        1797471117014966047,
+        1797471117020330257
+      ],
+      "reason": "The one-rank stellar-feedback restart was reanalysed and its energy-history test repeated with the targeted correction.",
+      "sha256": "e03cd25b70b7bf198dae8bdd3113ad713736aeceaa015dd489f3b95bc65471b2",
+      "sha256_source": "computed on the small fixture"
+    },
+    {
+      "job": 1767092,
+      "evaluations": [
+        1767106,
+        1767126,
+        1767128
+      ],
+      "path": "runs/g434_popiii_restart_experiment_1767092/resume/output_00002/data_00002.h5",
+      "identity": [
+        45,
+        665723766,
+        10396,
+        1,
+        44345376,
+        44351488,
+        1797471124753983519,
+        1797471124753983519
+      ],
+      "reason": "The one-rank stellar-feedback restart was reanalysed and its energy-history test repeated with the targeted correction.",
+      "sha256": "a4e3556a6ed306d0aa1c141807b6430e6791e4e40316bba04804b5c9ba264123",
+      "sha256_source": "computed on the small fixture"
+    }
+  ],
+  "protected": {
+    "analysis/g451_repack_1895712/output_00003/data_00003.h5": [
+      45,
+      679421906,
+      10396,
+      1,
+      17016526600,
+      17016537088,
+      1798587643107946453,
+      1798587643107946453
+    ],
+    "analysis/g451_repack_1896246/output_00003/data_00003.h5": [
+      45,
+      676457080,
+      10396,
+      1,
+      17016526600,
+      17016537088,
+      1798591466597857826,
+      1798591466597857826
+    ],
+    "runs/fdm_g434_hjm_matched_mesh_1768094/output_00001/data_00001.h5": [
+      45,
+      607278993,
+      10396,
+      1,
+      31138643648,
+      31138643968,
+      1797486951501100162,
+      1797486951501100162
+    ],
+    "runs/fdm_g434_parent_restart_1767746/output_00002/data_00002.h5": [
+      45,
+      669458983,
+      10396,
+      1,
+      31138643648,
+      31138643968,
+      1797483934109783780,
+      1797483934109783780
+    ],
+    "runs/g434_popiii_restart_energy_experiment_1767126/continuous/output_00002/data_00002.h5": [
+      45,
+      666049653,
+      10396,
+      1,
+      44345376,
+      44351488,
+      1797471928467922156,
+      1797471928467922156
+    ],
+    "runs/g434_popiii_restart_experiment_1767092/continuous/effective.nml": [
+      45,
+      666779261,
+      10396,
+      1,
+      2572,
+      512,
+      1797471108412579624,
+      1797471108412579624
+    ],
+    "runs/g434_popiii_restart_experiment_1767092/continuous/output_00001/info_00001.txt": [
+      45,
+      668782672,
+      10396,
+      1,
+      1776,
+      512,
+      1797471115534663092,
+      1797471115534663092
+    ],
+    "runs/g434_popiii_restart_experiment_1767092/continuous/output_00002/info_00002.txt": [
+      45,
+      666840724,
+      10396,
+      1,
+      1776,
+      512,
+      1797471116828357049,
+      1797471116828357049
+    ],
+    "runs/g434_popiii_restart_experiment_1767092/resume/effective.nml": [
+      45,
+      668782710,
+      10396,
+      1,
+      2572,
+      512,
+      1797471108413040590,
+      1797471108413040590
+    ],
+    "runs/g434_popiii_restart_experiment_1767092/resume/output_00002/info_00002.txt": [
+      45,
+      666251405,
+      10396,
+      1,
+      1776,
+      512,
+      1797471124620790265,
+      1797471124620790265
+    ],
+    "runs/g434_uniform_pair_1775842/effective.nml": [
+      45,
+      668604422,
+      10396,
+      1,
+      2396,
+      512,
+      1797582713948702807,
+      1797582713948702807
+    ],
+    "runs/g434_uniform_pair_1775842/output_00001/info_00001.txt": [
+      45,
+      613251257,
+      10396,
+      1,
+      2618,
+      512,
+      1797583095907260460,
+      1797583095907260460
+    ],
+    "runs/g434_uniform_pair_1775842/output_00002/info_00002.txt": [
+      45,
+      613251276,
+      10396,
+      1,
+      2618,
+      512,
+      1797583836942979980,
+      1797583836942979980
+    ],
+    "runs/g434_uniform_pair_1775861/effective.nml": [
+      45,
+      667835646,
+      10396,
+      1,
+      2397,
+      512,
+      1797582894297795988,
+      1797582894297795988
+    ],
+    "runs/g434_uniform_pair_1775861/output_00001/info_00001.txt": [
+      45,
+      667307348,
+      10396,
+      1,
+      2618,
+      512,
+      1797583224489903452,
+      1797583224489903452
+    ],
+    "runs/g434_uniform_pair_1775861/output_00002/info_00002.txt": [
+      45,
+      665698995,
+      10396,
+      1,
+      2618,
+      512,
+      1797583839101583191,
+      1797583839101583191
+    ],
+    "runs/g434_work_match_L461JoC1/trial/output_00001/data_00001.h5": [
+      45,
+      614785767,
+      10396,
+      1,
+      24817914040,
+      24817926144,
+      1797757290015983493,
+      1797757290015983493
+    ],
+    "runs/g451_epoch_l_1801900/output_00001/data_00001.h5": [
+      45,
+      671070196,
+      10396,
+      1,
+      17040151800,
+      17040162816,
+      1798045060300087313,
+      1798045060300087313
+    ],
+    "runs/g451_epoch_q_1801899/output_00001/data_00001.h5": [
+      45,
+      671710353,
+      10396,
+      1,
+      10839950448,
+      10839965696,
+      1798004122812614241,
+      1798004122812614241
+    ],
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": [
+      45,
+      679015955,
+      10396,
+      1,
+      17016522480,
+      17016537088,
+      1798265964146935848,
+      1798265964146935848
+    ],
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5": [
+      45,
+      679712345,
+      10396,
+      1,
+      10852315008,
+      10854858752,
+      1798144445670682352,
+      1798144445670682352
+    ],
+    "runs/g451_first_l_1914693/effective.nml": [
+      45,
+      685057427,
+      10396,
+      1,
+      3301,
+      512,
+      1798746408190360296,
+      1798746408190360296
+    ],
+    "runs/g451_first_q_1914869/effective.nml": [
+      45,
+      682164566,
+      10396,
+      1,
+      2606,
+      512,
+      1798750965171611711,
+      1798750965171611711
+    ],
+    "runs/g451_resume_l_1802556/output_00002/data_00002.h5": [
+      45,
+      675302776,
+      10396,
+      1,
+      17031056120,
+      17045651456,
+      1798087646039836048,
+      1798087646039836048
+    ],
+    "runs/g451_resume_q_1802555/output_00002/data_00002.h5": [
+      45,
+      670781991,
+      10396,
+      1,
+      10839950448,
+      10854858752,
+      1798034266488424883,
+      1798034266488424883
+    ],
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": [
+      45,
+      237088050,
+      10396,
+      1,
+      17004660696,
+      17004675072,
+      1798626894104820460,
+      1798626894104820460
+    ],
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": [
+      45,
+      676785367,
+      10396,
+      1,
+      10865654568,
+      10865655808,
+      1798478547430907927,
+      1798478547430907927
+    ],
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": [
+      45,
+      684190458,
+      10396,
+      1,
+      10883748248,
+      10883760128,
+      1798730006760208839,
+      1798730006760208839
+    ],
+    "runs/peak_long_retry_1778502/output_00001/data_00001.h5": [
+      45,
+      665639346,
+      10396,
+      1,
+      3629317024,
+      3640655872,
+      1797618108517270234,
+      1797618108517270234
+    ],
+    "runs/peak_parent_lepoch_1780046/effective.nml": [
+      45,
+      666611375,
+      10396,
+      1,
+      2434,
+      512,
+      1797622748683471602,
+      1797622748683471602
+    ],
+    "runs/peak_parent_lepoch_1780046/output_00001/info_00001.txt": [
+      45,
+      668023527,
+      10396,
+      1,
+      2163,
+      512,
+      1797623490161837381,
+      1797623490161837381
+    ],
+    "runs/peak_parent_lepoch_1780374/output_00001/data_00001.h5": [
+      45,
+      668164109,
+      10396,
+      1,
+      5508377264,
+      5519704064,
+      1797625641913913313,
+      1797625641913913313
+    ],
+    "runs/peak_parent_lepoch_1780511/output_00001/data_00001.h5": [
+      45,
+      665821714,
+      10396,
+      1,
+      5508377264,
+      5508382720,
+      1797627538049342658,
+      1797627538049342658
+    ],
+    "runs/qumond_g434_sources_1764313/output_00002/data_00002.h5": [
+      45,
+      662589635,
+      10396,
+      1,
+      15432645264,
+      15435038720,
+      1797413103947536742,
+      1797413103947536742
+    ],
+    "runs/qumond_g434_sources_1764616/output_00003/data_00003.h5": [
+      45,
+      662713980,
+      10396,
+      1,
+      15432645264,
+      15435038720,
+      1797427888544865352,
+      1797427888544865352
+    ],
+    "runs/qumond_g434_sources_1765503/output_00001/data_00001.h5": [
+      45,
+      664677595,
+      10396,
+      1,
+      15432645264,
+      15435038720,
+      1797441972090621637,
+      1797441972090621637
+    ],
+    "runs/qumond_g434_sources_1765639/output_00005/data_00005.h5": [
+      45,
+      667233890,
+      10396,
+      1,
+      15432645264,
+      15435038720,
+      1797572810513366535,
+      1797572810513366535
+    ]
+  },
+  "evaluation_sha256": {
+    "peak_limit_thermal_1780404/comparison.json": "ea777016b6c3a66da89a29832eadb25129f0bcfdd585230df68864aa116b8c9e",
+    "peak_limit_thermal_1780404/sources.sha256": "59ec938de0bac2ea9e6824c9f9f80f26b00027e7c5e7f38a24df718a876ada43",
+    "peak_limit_thermal_1780524/comparison.json": "9c162fb48855c585dc5c30b0ab442807cd4039abc7a777e6271fcb6b18ba154f",
+    "peak_limit_thermal_1780524/sources.sha256": "65e7c025ae4e396352f502576d28e0c128aa177c30ebbb48f82db6944ab0375f",
+    "g434_uniform_pair_1775968_1775969/1775968/summary.json": "7a1695eeadb6dd9de31dfb7e9f34fbbb695820aeee940e481ff7a310e3bc0b73",
+    "g434_uniform_pair_1775968_1775969/1775968/artifacts.sha256": "df1252014ecf1f75f6595666acda37ccd004a4836bc2683e846115ac92702798",
+    "g434_uniform_pair_1775968_1775969/1775969/summary.json": "122289a0965bb9c9bac8042a1a03b941c87bcd5b4702af00db82ac698b93b9f6",
+    "g434_uniform_pair_1775968_1775969/1775969/artifacts.sha256": "85982eb8c3cbd87f7ec03ea6c6545fcac0e0236c55de5bccdbd6df27becab150",
+    "g434_popiii_restart_experiment_1767092/comparison.json": "e7396f83dd1c800f2d17bf351a774b260b5e4c18bf6899aaa7f21c6e8224f584",
+    "g434_popiii_restart_experiment_1767092/feedback_summary.json": "f0a17fe418d4802ea8ee06193d283f69f6378c05839aad0c2356c9dddf3ea0f1",
+    "g434_popiii_restart_energy_1767126/comparison.json": "5bbcb5cf45e8cc52bfc2c657b4d30a727ee0b4078c44deb43d15831bde751c41",
+    "g434_popiii_restart_energy_1767126/feedback_summary.json": "f0a17fe418d4802ea8ee06193d283f69f6378c05839aad0c2356c9dddf3ea0f1"
+  }
+}

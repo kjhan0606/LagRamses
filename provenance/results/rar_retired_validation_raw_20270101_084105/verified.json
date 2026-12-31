@@ -1,0 +1,18 @@
+{
+  "completed_kst": "2027-01-01T08:41:05.006478+09:00",
+  "removed_files": 9,
+  "verified_paths_absent": [
+    "runs/peak_parent_lepoch_1780046/output_00001/data_00001.h5",
+    "runs/g434_uniform_pair_1775842/output_00001/data_00001.h5",
+    "runs/g434_uniform_pair_1775842/output_00002/data_00002.h5",
+    "runs/g434_uniform_pair_1775861/output_00001/data_00001.h5",
+    "runs/g434_uniform_pair_1775861/output_00002/data_00002.h5",
+    "runs/g434_popiii_restart_experiment_1767092/continuous/output_00001/data_00001.h5",
+    "runs/g434_popiii_restart_experiment_1767092/continuous/output_00002/data_00002.h5",
+    "runs/g434_popiii_restart_experiment_1767092/resume/output_00001/data_00001.h5",
+    "runs/g434_popiii_restart_experiment_1767092/resume/output_00002/data_00002.h5"
+  ],
+  "logical_bytes": 20203019312,
+  "allocated_bytes": 20225736704,
+  "protected_files_verified": 37
+}
