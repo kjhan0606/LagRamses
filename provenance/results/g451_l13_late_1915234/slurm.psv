@@ -1,0 +1,8 @@
+JobID|Role|State|Dependency
+1914693|LCDM first step|COMPLETED|
+1914869|QUMOND first step|PENDING|Priority
+1914870|L13 continuation controller|PENDING|afterok:1914869
+1914872|L13 resolution comparison|PENDING|afterok:1914870
+1914873|First-step report|PENDING|afterok:1914870
+1915060|Previous registrar|CANCELLED|
+1915234|Late-epoch registrar|PENDING|afterok:1914870
