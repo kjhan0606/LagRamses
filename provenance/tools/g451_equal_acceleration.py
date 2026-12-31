@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from rar_zoom_matched_rar import empirical_log_g
 from ramses_snapshot_units import M_PER_KPC
 
 
@@ -21,6 +22,7 @@ class RadialSegment:
     radii: np.ndarray
     log_gbar: np.ndarray
     native: np.ndarray
+    log_fixed_source: np.ndarray
     projected: dict
 
     def weights(self, log_gbar):
@@ -77,7 +79,11 @@ def segments(rings, radii, usable, views):
         gradient = np.diff(log_gbar, axis=1)
         if not (np.all(gradient > 0) or np.all(gradient < 0)):
             continue
-        yield RadialSegment(region, log_gbar, np.log10(native),
+        fixed = np.array([[(row.get("fixed_source_qumond_acceleration_m_s2") or {}).get(mesh)
+                           for row in (inner, outer)] for mesh in MESHES], dtype=float)
+        log_fixed = np.full_like(fixed, np.nan)
+        np.log10(fixed, out=log_fixed, where=np.isfinite(fixed) & (fixed > 0))
+        yield RadialSegment(region, log_gbar, np.log10(native), log_fixed,
                             projected_tracks(views, i, region, np.sign(native_speed[0])))
 
 
@@ -85,27 +91,75 @@ def difference_range(left, right):
     return [float(right.min() - left.max()), float(right.max() - left.min())]
 
 
+def bounds(values):
+    return [float(np.min(values)), float(np.max(values))]
+
+
+def contrast_in_views(left, right):
+    return dict(fine_median=float(np.median(right[:, FINE]) - np.median(left[:, FINE])),
+                fine_view_range=difference_range(left[:, FINE], right[:, FINE]),
+                view_and_source_mesh_range=difference_range(left, right))
+
+
+def fixed_source_response(pair, weights, gravity_l, gravity_q):
+    """Split the native gravity contrast through the two fixed-source QUMOND solutions."""
+    fixed_l, fixed_q = [np.diag(interpolate(row.log_fixed_source, weight))
+                        for row, weight in zip(pair, weights, strict=True)]
+    terms = {}
+    for i, j in product(range(len(MESHES)), repeat=2):
+        if np.isfinite(fixed_l[i]) and np.isfinite(fixed_q[j]):
+            terms[i, j] = dict(
+                fixed_lcdm_baryons=float(fixed_l[i] - gravity_l[i]),
+                different_realized_baryons=float(fixed_q[j] - fixed_l[i]),
+                native_qumond_minus_fixed_source=float(gravity_q[j] - fixed_q[j]),
+            )
+    limits = {key: bounds([t[key] for t in terms.values()])
+              for key in next(iter(terms.values()), {})}
+    return dict(available_mesh_pairs=len(terms), fine=terms.get((FINE, FINE)), source_mesh_ranges=limits)
+
+
 def contrast(left, right, log_gbar):
     pair = (left, right)
     weights = [row.weights(log_gbar) for row in pair]
     native_l, native_q = [interpolate(row.native, weight) for row, weight in zip(pair, weights, strict=True)]
+    gbar = float(10. ** log_gbar)
+    empirical = float(empirical_log_g(gbar))
+    labels = ("gravity", "rotation")
     intrinsic = {
         name: dict(fine=float(q[FINE] - l[FINE]), source_mesh_range=difference_range(l, q))
-        for name, l, q in zip(("gravity", "rotation"), native_l, native_q, strict=True)
-    }
+        for name, l, q in zip(labels, native_l, native_q, strict=True)}
+    model_residuals = {
+        model: {k: dict(fine=float(row[FINE] - empirical), source_mesh_range=bounds(row - empirical))
+                for k, row in zip(labels, estimates, strict=True)}
+        for model, estimates in zip(MODELS, (native_l, native_q), strict=True)}
+    g_l, v_l = native_l
+    g_q, v_q = native_q
+    streaming_l, streaming_q = v_l - g_l, v_q - g_q
+    decomposition = dict(
+        fixed_source_gravity=fixed_source_response(pair, weights, g_l, g_q),
+        streaming_minus_gravity=dict(fine=float(streaming_q[FINE] - streaming_l[FINE]),
+                                     source_mesh_range=difference_range(streaming_l, streaming_q)),
+    )
     projected = []
     for inc in sorted(left.projected.keys() & right.projected.keys()):
         l, q = [interpolate(row.projected[inc], weight) for row, weight in zip(pair, weights, strict=True)]
         projected.append(dict(
             inclination_deg=inc, usable_sightlines=dict(l=len(l), q=len(q)),
-            fine_median=float(np.median(q[:, FINE]) - np.median(l[:, FINE])),
-            fine_view_range=difference_range(l[:, FINE], q[:, FINE]),
-            view_and_source_mesh_range=difference_range(l, q),
+            residual_from_empirical_dex={
+                m: dict(fine_median=float(np.median(data[:, FINE]) - empirical),
+                        fine_view_range=bounds(data[:, FINE] - empirical),
+                        view_and_source_mesh_range=bounds(data - empirical))
+                for m, data in zip(MODELS, (l, q), strict=True)},
+            projection_minus_streaming=contrast_in_views(l - v_l, q - v_q),
+            **contrast_in_views(l, q),
         ))
     positions = [10. ** interpolate(np.log10(row.radii)[None, :], weight)[0, FINE]
                  for row, weight in zip(pair, weights, strict=True)]
-    return dict(gbar_m_s2=float(10. ** log_gbar), radii_proper_kpc=dict(zip(MODELS, map(float, positions))),
-                q_minus_l_intrinsic_dex=intrinsic, q_minus_l_projected_dex=projected)
+    return dict(gbar_m_s2=gbar, empirical_g_m_s2=float(10. ** empirical),
+                radii_proper_kpc=dict(zip(MODELS, map(float, positions))),
+                intrinsic_residual_from_empirical_dex=model_residuals,
+                q_minus_l_intrinsic_dex=intrinsic, q_minus_l_decomposition_dex=decomposition,
+                q_minus_l_projected_dex=projected)
 
 
 def compare(native, projected):
@@ -145,6 +199,12 @@ def compare(native, projected):
         method=("Logarithmic interpolation across adjacent accepted annuli. Every sample lies within the "
                 "baryonic acceleration range of all source reconstructions in both models. Each sightline "
                 "must yield resolved rotation with the native sense at both endpoints."),
+        decomposition_scope=("The gravity terms replace the native Lambda CDM field with fixed-source QUMOND "
+                             "on its baryons, switch to the QUMOND realization's source, and restore its native "
+                             "field. Each fixed-source solve is paired with its own baryonic acceleration mesh. "
+                             "Streaming and projection terms give the successive offsets to the measured gas "
+                             "rotation and fitted sky velocity. "
+                             + native.get("fixed_source_scope", "")),
         ranges=("Ranges give extrema across the named reconstruction meshes and within-inclination sightlines. "
                 "They describe sensitivity to these choices, separately from hydrodynamic resolution errors."),
     )

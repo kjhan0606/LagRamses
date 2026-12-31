@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 
 from g451_equal_acceleration import compare, compare_beams
+from rar_zoom_matched_rar import empirical_log_g
 from ramses_snapshot_units import M_PER_KPC
 
 
@@ -33,6 +34,14 @@ def reports(q_gbar=(-8.5, -9.5, -10.5)):
     return native, zero
 
 
+def fixed_sources(native):
+    for model, delta in (("l", .32), ("q", .47)):
+        for row in native["models"][model]["rings"]:
+            row["fixed_source_qumond_acceleration_m_s2"] = {
+                mesh: gbar * 10.**delta for mesh, gbar in row["g_bar"].items()
+            }
+
+
 class SameAcceleration(unittest.TestCase):
     def test_same_gbar_uses_different_radii_and_coherent_sightlines(self):
         native, projected = reports()
@@ -50,8 +59,56 @@ class SameAcceleration(unittest.TestCase):
                 self.assertEqual(view["usable_sightlines"], dict(l=1, q=1))
                 self.assertAlmostEqual(view["fine_median"], .2)
 
+    def test_fixed_source_and_streaming_terms_recover_the_projected_difference(self):
+        native, projected = reports()
+        fixed_sources(native)
+        for row in native["models"]["q"]["rings"]:
+            row["g_rot"] = row["g_grav"] * 10.**(-.3)
+        result = compare(native, projected)
+        self.assertEqual(result["status"], "evaluated")
+        for segment_pair in result["comparisons"]:
+            for sample in segment_pair["samples"]:
+                terms = sample["q_minus_l_decomposition_dex"]
+                source = terms["fixed_source_gravity"]
+                fixed = source["fine"]
+                self.assertEqual(source["available_mesh_pairs"], 9)
+                self.assertAlmostEqual(fixed["fixed_lcdm_baryons"], .12)
+                self.assertAlmostEqual(fixed["different_realized_baryons"], .15)
+                self.assertAlmostEqual(fixed["native_qumond_minus_fixed_source"], -.07)
+                # Reconstruct each fixed-source force at its own mesh's matching radius.
+                np.testing.assert_allclose(source["source_mesh_ranges"]["different_realized_baryons"],
+                                           [.15, .15], atol=1e-12)
+                stream = terms["streaming_minus_gravity"]["fine"]
+                self.assertAlmostEqual(stream, -.2)
+                view, = sample["q_minus_l_projected_dex"]
+                projection = view["projection_minus_streaming"]["fine_median"]
+                self.assertAlmostEqual(projection, .2)
+                self.assertAlmostEqual(sum(fixed.values()) + stream + projection, view["fine_median"])
+                gbar = sample["gbar_m_s2"]
+                self.assertAlmostEqual(sample["empirical_g_m_s2"] / 10.**empirical_log_g(gbar), 1.)
+                empirical_residual = sample["intrinsic_residual_from_empirical_dex"]["l"]["gravity"]["fine"]
+                self.assertAlmostEqual(empirical_residual, np.log10(gbar) + .2 - empirical_log_g(gbar))
+                los_residual = view["residual_from_empirical_dex"]
+                self.assertAlmostEqual(los_residual["q"]["fine_median"] - los_residual["l"]["fine_median"],
+                                       view["fine_median"])
+
+    def test_missing_fixed_source_keeps_the_native_rotation_and_projection(self):
+        native, projected = reports()
+        fixed_sources(native)
+        native["models"]["q"]["rings"][1]["fixed_source_qumond_acceleration_m_s2"]["fine"] = None
+        result = compare(native, projected)
+        self.assertEqual(result["status"], "evaluated")
+        for match in result["comparisons"]:
+            for sample in match["samples"]:
+                source = sample["q_minus_l_decomposition_dex"]["fixed_source_gravity"]
+                self.assertIsNone(source["fine"])
+                self.assertEqual(source["available_mesh_pairs"], 6)
+                self.assertAlmostEqual(sample["q_minus_l_intrinsic_dex"]["gravity"]["fine"], .2)
+                self.assertAlmostEqual(sample["q_minus_l_projected_dex"][0]["fine_median"], .2)
+
     def test_finite_beam_uses_the_same_baryonic_ranges(self):
         native, reference = reports()
+        fixed_sources(native)
         blurred = deepcopy(reference)
         for view in blurred["models"]["q"]["views"]:
             for ring in view["rings"]:
@@ -69,6 +126,9 @@ class SameAcceleration(unittest.TestCase):
                 p0, = before["q_minus_l_projected_dex"]
                 p1, = after["q_minus_l_projected_dex"]
                 self.assertAlmostEqual(p1["fine_median"] - p0["fine_median"], 2*np.log10(.75))
+                self.assertEqual(before["q_minus_l_decomposition_dex"], after["q_minus_l_decomposition_dex"])
+                self.assertAlmostEqual(p1["projection_minus_streaming"]["fine_median"] -
+                                       p0["projection_minus_streaming"]["fine_median"], 2*np.log10(.75))
 
     def test_a_turning_profile_keeps_both_radial_segments(self):
         result = compare(*reports(q_gbar=(-10.6, -9.1, -10.6)))
