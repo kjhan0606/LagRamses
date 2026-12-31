@@ -13,6 +13,7 @@ import h5py
 
 import g451_forward as forward
 import g451_rank_epoch as restart
+from g451_birth_conditions import check_binary
 from g451_resources import read_accounting
 from g451_writer import check
 from g451_z39_q64 import preflight as stage_q64
@@ -394,7 +395,8 @@ def test():
                 save(folder/'overlap.json', dict(model='l', step=772, saved_aexp=CHECKPOINT,
                                                  writer_ranks=8, reader_ranks=32))
             save(policy_file, policy)
-            add_population(folder, m, 5, 0, pre_stellar=True)
+            checkpoint = add_population(folder, m, 5, 0, pre_stellar=True)
+            assert check_binary(folder, m) == checkpoint
         table['192.0']['MaxRSS'] = '6968364K'
         with chdir(fixed_root):
             fixed_plan = forward.plan_first(fixed_paths, fixed_jobs, table, BASE/'builds', ROOT)

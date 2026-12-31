@@ -56,7 +56,7 @@ def test():
 
 def check_binary(run, model):
     """Require the audited solver and restart policy for each G451 epoch."""
-    if run.name.startswith(("g451_z24_", "g451_z19_", "g451_z14_", "g451_z9_", "g451_z7_")):
+    if run.name.startswith(("g451_z24_", "g451_z19_", "g451_z14_", "g451_z9_", "g451_z7_", "g451_z4_")):
         from g451_rank_epoch import verify_output
         return verify_output(run, model)
     sha = hashlib.sha256((run/"ramses_final3d").read_bytes()).hexdigest()
@@ -66,6 +66,9 @@ def check_binary(run, model):
             return verify_output(run, model)
     if sha == BINARY[model]:
         return
+    if model == "l" and run.name.startswith("g451_z39_l_"):
+        from g451_rank_epoch import verify_l32_z39
+        return verify_l32_z39(run)
     if model=='q' and run.name.startswith('g451_z39_q_'):
         from g451_rank_epoch import verify_recovered_q39
         return verify_recovered_q39(run)
