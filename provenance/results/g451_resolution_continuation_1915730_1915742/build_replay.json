@@ -1,0 +1,60 @@
+{
+  "l": {
+    "first_step_jobs": {
+      "l12": "1914115",
+      "l13": "1914693"
+    },
+    "common_initial_l12_fields": [
+      "ic_deltab",
+      "ic_poscx",
+      "ic_poscy",
+      "ic_poscz",
+      "ic_pvar_00001",
+      "ic_pvar_00002",
+      "ic_pvar_00003",
+      "ic_pvar_00013",
+      "ic_velbx",
+      "ic_velby",
+      "ic_velbz",
+      "ic_velcx",
+      "ic_velcy",
+      "ic_velcz"
+    ],
+    "executables": {
+      "mode": "identical",
+      "sha256": {
+        "l12": "969036f817f05fcab4a4955650536abaa83a9c3dec3da7cc575aafdbbedc81a9",
+        "l13": "969036f817f05fcab4a4955650536abaa83a9c3dec3da7cc575aafdbbedc81a9"
+      }
+    }
+  },
+  "q": {
+    "first_step_jobs": {
+      "l12": "1914116",
+      "l13": "1914869"
+    },
+    "common_initial_l12_fields": [
+      "ic_deltab",
+      "ic_pvar_00001",
+      "ic_pvar_00002",
+      "ic_pvar_00003",
+      "ic_pvar_00013",
+      "ic_pvar_00014",
+      "ic_velbx",
+      "ic_velby",
+      "ic_velbz"
+    ],
+    "executables": {
+      "mode": "qumond_initial_amr_balance_relink",
+      "sha256": {
+        "l12": "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9",
+        "l13": "cbab46d6fd796002e910f3bc51b9ad4d3f99a2f8c8d8d54c3adcb41263254bbd"
+      },
+      "build": "/gpfs/kjhan/RAR_QUMOND/builds/g451_l13_initial_q_1914857",
+      "build_manifest_sha256": "925da078689b20b96484f8485ce35b4d3e0a7dca921e090d5c6617d568398ee1",
+      "original_build": "/gpfs/kjhan/RAR_QUMOND/builds/peak_morton_1793072",
+      "initial_object": "source/bin/init_refine.o",
+      "unchanged_objects": 270
+    }
+  }
+}
