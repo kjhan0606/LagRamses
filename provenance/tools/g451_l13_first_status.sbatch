@@ -21,6 +21,7 @@ show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_l13_first_status.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 common=false
+live=false
 if [[ $2 == common ]]; then
     [[ $# == 5 && "$3:$4:$5" =~ ^[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*$ ]]
     left=$3 right=$4 report=$5
@@ -30,6 +31,15 @@ if [[ $2 == common ]]; then
     product=l13-common-status.json
     marker=G451_L13_COMMON_STATUS_PUBLISHED
     subject='G451 L13 first common snapshot status'
+elif [[ $2 == start || $2 == timing ]]; then
+    [[ "$3:$4" =~ ^[1-9][0-9]*:[1-9][0-9]*$ && $3 != "$4" ]]
+    [[ $# == 4 || ( $# == 5 && $2 == timing && $5 == retry ) ]]
+    left=$3 right=$4 event=$2
+    live=true
+    out=$base/analysis/g451_l13_live_status_$SLURM_JOB_ID
+    product=l13-$event-status.json
+    marker=G451_L13_LIVE_STATUS_PUBLISHED
+    subject="G451 L13 production $event status"
 else
     [[ $# == 2 && $2 =~ ^[1-9][0-9]*$ ]]
     first=$2
@@ -54,6 +64,18 @@ if [[ $common == true ]]; then
     done
     env -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE /usr/bin/python3 -sB g451_l13_common_status.py \
         "$base" "$left" "$right" "$report" accounting.psv >"$product"
+elif [[ $live == true ]]; then
+    sacct -X --parsable2 --jobs="$left,$right" \
+        --format=JobIDRaw,JobName%80,State%35,Start,End,ExitCode,ElapsedRaw,TimelimitRaw >accounting.psv
+    for module in g451_l13_live_status g451_l13_common_status g451_l13_history ramses_snapshot_units \
+        g451_budget zoom_checkpoint_outlook; do
+        show "$module.py" >"$module.py"
+        input_code+=("$module.py")
+    done
+    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+    env -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE -u LD_LIBRARY_PATH \
+        /home/kjhan/miniconda3/bin/python -sB g451_l13_live_status.py \
+        "$base" "$event" "$left" "$right" accounting.psv >"$product"
 else
     run=$base/runs/g451_first_q_$first
     sacct -X --parsable2 --jobs="$first" --format=JobIDRaw,JobName%80,State%35,Start,End,ExitCode,ElapsedRaw >accounting.psv
@@ -131,5 +153,18 @@ for attempt in 1 2 3; do
 done
 [[ $published =~ ^[a-f0-9]{40}$ ]]
 echo "$published" >published.txt
+if [[ $live == true && $event == timing && $# == 4 ]] &&
+   /usr/bin/python3 -sB -c 'import json,sys; raise SystemExit(json.load(open(sys.argv[1]))["status"] != "waiting_for_complete_steps")' "$product"; then
+    # A slower startup can need one more short observation.
+    retry=(--no-requeue --kill-on-invalid-dep=yes --job-name=rar-g451-l13-timing-retry
+           --partition=debug,normal,normal1,normal2 --ntasks=1 --cpus-per-task=2 --mem=1G --time=00:05:00
+           --dependency="after:$SLURM_JOB_ID+90" "$out/job.sbatch" "$rev" timing "$left" "$right" retry)
+    sbatch --test-only "${retry[@]}" >retry.preflight.txt 2>&1
+    submitted=$(sbatch --parsable "${retry[@]}")
+    job=${submitted%%;*}
+    [[ $job =~ ^[1-9][0-9]*$ ]]
+    printf '%s\n' "$job" >retry.job
+    input_code+=(retry.preflight.txt retry.job)
+fi
 sha256sum job.sbatch revision.txt accounting.psv "$product" published.txt "${input_code[@]}" >artifacts.sha256
 echo "$marker" >COMPLETE

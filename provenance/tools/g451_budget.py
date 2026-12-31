@@ -51,6 +51,24 @@ def series(path, model, number, bill, *, ranked=False, fixed_parent=False):
                            policy["start_step"], policy["start_aexp"])
 
 
+def completed_updates(lines, model):
+    """Yield the step, scale factor and cumulative wall time of complete updates."""
+    key = b"after_cooling" if model == "l" else b"after_native_birth"
+    pending = None
+    for line in lines:
+        if not line.endswith(b"\n"):
+            break
+        if b"RAR_GLOBAL_INVENTORY_V1" + key in line:
+            if pending is not None:
+                raise ValueError("A new G451 inventory preceded the previous step's clock")
+            _, step, epoch, *_ = line.split()
+            pending = int(step) + 1, float(epoch)
+        stamp = CLOCK.search(line)
+        if stamp and pending is not None:
+            yield (*pending, float(stamp[1]))
+            pending = None
+
+
 def measured_series(path, model, number, bill, state, ranks, start_step, start_a):
     """Measure complete updates following a verified initial state or restart."""
     assert bill["State"] == "COMPLETED" and int(bill["AllocCPUS"]) == ranks
@@ -64,24 +82,13 @@ def measured_series(path, model, number, bill, state, ranks, start_step, start_a
                 for row in info.read_text().splitlines() if "=" in row)
     assert int(head["ncpu"]) == ranks and int(head["nstep_coarse"]) == state["step"]
     assert isclose(float(head["aexp"]), state["aexp"], rel_tol=1.e-11)
-    key = b"after_cooling" if model == "l" else b"after_native_birth"
     rows = [(start_step, start_a, 0.)]
-    pending = None
     with (path / "rank_0.log").open("rb") as log_file:
-        for line in log_file:
-            if b"RAR_GLOBAL_INVENTORY_V1" + key in line:
-                assert pending is None
-                _, step, epoch, *_ = line.split()
-                pending = (int(step)+1, float(epoch))
-            stamp = CLOCK.search(line)
-            if stamp and pending:
-                n, a = pending
-                wall = float(stamp[1])
-                assert rows[-1][0]+1 == n and rows[-1][1] < a and rows[-1][2] < wall
-                rows.append((n, a, wall))
-                pending = None
-                if n == state["step"]:
-                    break
+        for n, a, wall in completed_updates(log_file, model):
+            assert rows[-1][0]+1 == n and rows[-1][1] < a and rows[-1][2] < wall
+            rows.append((n, a, wall))
+            if n == state["step"]:
+                break
     n, a, wall = rows[-1]
     assert n == state["step"] and isclose(a, state["aexp"], rel_tol=1.e-11)
     assert len(rows) >= 15 and elapsed >= wall
