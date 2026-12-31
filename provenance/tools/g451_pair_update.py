@@ -28,8 +28,8 @@ def previous_mass(stage, ids, cells, masks, initial):
     for model in ("l", "q"):
         np.testing.assert_array_equal(ref[model+"_initial"], initial[model])
     prior = {"extend": "resume", "step621": "extend", "z39": "step621",
-             "z29": "z39", "z24": "z29", "z19": "z24"}[stage]
-    if stage in ("z39","z29","z24","z19"):
+             "z29": "z39", "z24": "z29", "z19": "z24", "z14": "z19"}[stage]
+    if stage in ("z39","z29","z24","z19","z14"):
         ref = np.genfromtxt("preceding.csv.gz", delimiter=",", names=True)
         np.testing.assert_array_equal(ref["parent_id"], ids)
     result = {m:ref[m+"_"+prior] for m in ("l", "q")}
@@ -90,7 +90,7 @@ def timing(path, summary, stage):
     windows = {}
     # Report only the two planned outputs following the current pair.
     next_z = {"extend": (49, 39), "step621": (39, 29), "z39": (29,), "z29": (24,),
-              "z24": (19,), "z19": ()}[stage]
+              "z24": (19,), "z19": (), "z14": ()}[stage]
     for n in (4, 12):
         seq = np.array([records[k] for k in range(stop-n-1, stop+1)])
         if not np.all(np.diff(seq, axis=0) > 0):
@@ -218,7 +218,7 @@ def main():
         models[m] = data
         data["sinks"] = summary["sinks"]
         evidence = path.parents[1]/"population.json"
-        if evidence.exists() or stage == 'z19':
+        if evidence.exists() or stage in ('z19', 'z14'):
             from g451_population import stellar_budget
             audit = json.loads(evidence.read_text())
             policy = json.loads((path.parents[1]/"policy.json").read_text())
@@ -248,7 +248,7 @@ def main():
         np.testing.assert_allclose(models["l"]["aexp"], models["q"]["aexp"], rtol=1.e-11, atol=0)
         for key in ("event_msun", "nism_cm3", "required_mass_nh_cm3"):
             np.testing.assert_allclose(conditions["l"][key], conditions["q"][key], rtol=1.e-6, atol=0)
-    if stage in ("z39","z29","z24","z19"):
+    if stage in ("z39","z29","z24","z19","z14"):
         np.testing.assert_allclose(models["q"]["aexp"], 1/(1+int(stage[1:])), rtol=1.e-11, atol=0)
     else:
         assert models["q"]["step"] == {"extend": 480, "step621": 621}[stage]

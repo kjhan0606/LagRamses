@@ -231,12 +231,28 @@ def test():
         assert '--dependency=afterok:195:202' in later_commands[4]
         assert later_commands[4][-4:]==['z19','202','201','a'*40]
         assert all('--dependency=afterok:195' in cmd for cmd in later_commands[:2])
-        print('PASS recovery decks, writer checks, first-birth ledger and independent RAR submission')
+        # A verified z=19 pair can be continued after reviewing its stellar and gas outputs.
+        late_commands = []
+        def submit_late(args):
+            late_commands.append(args)
+            return str(299+len(late_commands))
+        target['mode'] = '--same-z19'
+        for model, number in (('l', 8), ('q', 9)):
+            target['models'][model]['policy']['input_number'] = number
+        late = forward.dispatch('a'*40,'295',19,dict(l='280',q='281'),'282','a'*40,
+                                target,root/'after_z19',submit_late)
+        assert restart.interval('q',9,'same19') == (19,14,64)
+        assert late == dict(l='300',q='301',pair='302',rar='303',resolution='304')
+        assert all('--same-z19' in cmd and '--dependency=afterok:295' in cmd for cmd in late_commands[:2])
+        assert late_commands[2][-8:] == ['z14','282','a'*40,'300','301','280','281','00009']
+        assert '--dependency=afterok:295:302,afterany:303' in late_commands[4]
+        assert late_commands[4][-5:] == ['z14','302','301','a'*40,'303']
+        print('PASS recovery decks, population checks and matched continuation after z19')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
                                   first_births=first_births,
-                                  later_commands=later_commands,hydro_launched=False))
+                                  later_commands=later_commands,after_z19_commands=late_commands,hydro_launched=False))
 
 
 if __name__=='__main__':

@@ -13,7 +13,7 @@ import h5py
 import numpy as np
 
 from g451_birth_conditions import check_binary
-from g451_rank_epoch import prepare as stage, verify_output
+from g451_rank_epoch import edit_hydro_transport, prepare as stage, verify_output
 from g451_writer import RANK, SOURCE, WriterMismatch
 from g451_population import DM, PENDING
 from g451_same import stage as stage_pair, budget
@@ -314,7 +314,7 @@ def paired_budget(root, parents, z):
 
 
 def steady():
-    """Exercise the new CLI with both partners and two epochs after the first birth."""
+    """Exercise the fixed-rank CLI with both partners after the first birth."""
     tested, rejections = [], []
     with TemporaryDirectory(dir=ROOT) as name:
         parents = {}
@@ -322,12 +322,17 @@ def steady():
             p = Path(name)/f'g451_z39_{model}_111'
             p.mkdir()
             mock_output(p, 5, model, end, 1/40)
+            transport = 'llf_sonic_minmod' if model == 'q' else 'hllc_minmod'
             save(p/'policy.json', dict(start_step=690 if model == 'l' else 621,
                  start_aexp=0.020007157295233967, noutput=1, scheduled_aout=1/40,
-                 periodic_steps=10**9, expected_new_dumps=1, expected_backups=0))
-            shutil.copyfile(ROOT/f'{model}_control.nml', p/'effective.nml')
+                 periodic_steps=10**9, expected_new_dumps=1, expected_backups=0,
+                 hydro_transport=transport))
+            control = (ROOT/f'{model}_control.nml').read_text()
+            (p/'effective.nml').write_text(edit_hydro_transport(control, transport))
             parents[model] = p
-        for route, number, a, z in (('early',5,1/40,29), ('same29',6,1/30,24), ('same24',7,1/25,19)):
+        intervals = (('early', 5, 1/40, 29), ('same29', 6, 1/30, 24),
+                     ('same24', 7, 1/25, 19), ('same19', 8, 1/20, 14))
+        for route, number, a, z in intervals:
             new = {}
             plan = paired_budget(name, parents, z+5) if route != 'early' else None
             for model, high, other in [('l',32,'q'),('q',64,'l')]:
@@ -415,10 +420,11 @@ def steady():
                             assert result.returncode and b'birth ledger and new IDs disagree' in result.stderr
                             rejections.append(model+' missing birth')
                         tested.append(dict(model=model, ranks=high, z=z, changes=edits, before=state['species'],
-                                           after=check['after']['species'], preserved=check['preserved_stars']))
+                                           after=check['after']['species'], preserved=check['preserved_stars'],
+                                           hydro_transport=policy['hydro_transport']))
                 new[model] = run
             parents = new
-    assert len(rejections) == 6 and len(tested) == 4
+    assert len(rejections) == 6 and len(tested) == 6
     return dict(synthetic_population=True, synthetic_clocks=True, resubmitted=False,
                 paired_decks_verified=True, excess_memory_rejected=True, intervals=tested, rejected=rejections)
 

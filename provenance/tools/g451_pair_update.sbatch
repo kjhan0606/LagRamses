@@ -15,8 +15,9 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=${1:?source revision}
-stage=${2:?extend for replay, step621, step621_q, z39, z29, z24 or z19}
+stage=${2:?extend for replay, step621, step621_q, z39, z29, z24, z19 or z14}
 mid=
+pqnum=
 models=(l q)
 paths=()
 verified=G451_PAIR_VERIFIED
@@ -41,16 +42,18 @@ case "$stage" in
         marker=Z29; l=$5; q=$6; num=00006; mid=${7:-}
         [[ $l =~ ^[0-9]+$ && $q =~ ^[0-9]+$ && $l != "$q" ]] || exit 2
         if [[ $# == 7 ]]; then [[ $mid =~ ^[0-9]+$ && $mid != "$q" && $mid != "$l" ]] || exit 2; fi ;;
-    z24|z19)
+    z24|z19|z14)
         # stage PRIOR_PAIR PRIOR_REV L Q PRIOR_L PRIOR_Q PRIOR_Q_OUTPUT_NUMBER
         [[ $# == 9 ]] || exit 2
-        if [[ $stage == z24 ]];then
-            [[ $9 == 00006 || $9 == 00007 ]] || exit 2
-            marker=Z24; num=00007
-        else
-            [[ $9 == 00007 || $9 == 00008 ]] || exit 2
-            marker=Z19; num=00008
-        fi
+        case $stage in
+            z24) pair_previous=z29; prior_number=6 ;;
+            z19) pair_previous=z24; prior_number=7 ;;
+            z14) pair_previous=z19; prior_number=8 ;;
+        esac
+        marker=${stage^^}
+        printf -v pair_number '%05d' "$prior_number"
+        printf -v num '%05d' "$((prior_number+1))"
+        [[ $9 == "$pair_number" || $9 == "$num" ]] || exit 2
         for id in "$3" "$5" "$6" "$7" "$8";do [[ $id =~ ^[1-9][0-9]*$ ]] || exit 2;done
         [[ $(printf '%s\n' "$3" "$5" "$6" "$7" "$8"|sort -u|wc -l) == 5 ]] || exit 2
         l=$5; q=$6; prev_l=$7; prev_q=$8; pqnum=$9 ;;
@@ -111,10 +114,8 @@ stage_live_pair(){
         pq=${right#"$prefix"}; pq=${pq%%/*}
         [[ $pq =~ ^[1-9][0-9]*$ ]]
     fi
-    if [[ $stage == z24 ]]; then previous=z29; number=00006; pl=$prev_l; pq=$prev_q; fi
-    if [[ $stage == z19 ]]; then previous=z24; number=00007; pl=$prev_l; pq=$prev_q; fi
-    local qnumber=$number
-    if [[ $stage == z24 || $stage == z19 ]];then qnumber=$pqnum;fi
+    if [[ -n $pqnum ]];then previous=$pair_previous; number=$pair_number; pl=$prev_l; pq=$prev_q; fi
+    local qnumber=${pqnum:-$number}
     grep -Fxq "G451_PAIR_VERIFIED $previous" "$src/COMPLETE"
     (cd "$src"
      for file in job.sbatch revision.txt snapshots.txt sources.sha256 sample.csv.gz; do
@@ -152,7 +153,7 @@ stage_live_pair(){
     cp "$src/sample.csv.gz" preceding.csv.gz
     sha256sum "$src"/{COMPLETE,artifacts.sha256,revision.txt,snapshots.txt,sources.sha256} >>sources.sha256
 }
-if [[ $stage == z39 || $stage == z29 || $stage == z24 || $stage == z19 ]]; then
+if [[ $stage == z39 || $stage == z29 || -n $pqnum ]]; then
     [[ $3 =~ ^[0-9]+$ ]]
     prev=g451_pair_update_$3
     if [[ $# -ge 4 || $stage != z39 ]]; then
@@ -195,12 +196,12 @@ assert policy['hydro_transport'] == 'llf_sonic_minmod'
 PY
     fi
     if [[ $m == q && -n $mid ]]; then num=00007; fi
-    if [[ ( $stage == z24 || $stage == z19 ) && $m == q ]];then
+    if [[ -n $pqnum && $m == q ]];then
         num=$(printf '%05d' "$((10#$pqnum+1))")
     fi
     path=$dir/output_$num/data_$num.h5
     test -f "$path" && test ! -L "$path" || exit 1
-    if [[ $stage == z19 || -e $dir/population.json ]];then
+    if [[ $stage == z19 || $stage == z14 || -e $dir/population.json ]];then
         (cd "$dir";grep -Fxq "$(sha256sum population.json)" artifacts.sha256)
         sha256sum "$dir/population.json" >>sources.sha256
     fi

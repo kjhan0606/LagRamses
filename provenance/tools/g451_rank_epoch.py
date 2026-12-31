@@ -1,4 +1,4 @@
-"""Stage and verify G451 native restarts from z=39, 29 or 24."""
+"""Stage and verify G451 native restarts from matched cosmological outputs."""
 import hashlib
 import json
 from pathlib import Path
@@ -22,6 +22,13 @@ LAYOUT = {
 TEMPLATE = {'l': '7adc359ecef8efae11094e609281bf063e993aec36c7ff536740275464781468',
             'q': 'e7dce78f954588345aa05ca27e2ee66880f829d5bbf6a4e76c95ba21bdb5c890'}
 RUNTIME = '141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334'
+
+
+# Source redshift, target redshift and LCDM checkpoint number. QUMOND
+# can be one checkpoint ahead after the earlier split at z=34.
+FIXED_EPOCHS = {'same29': (29, 24, 6), 'same24': (24, 19, 7), 'same19': (19, 14, 8)}
+FIXED_PARENTS = {'same29': ('early', 'early64'), 'same24': ('standard', 'follow', 'same29'),
+                 'same19': ('same24',)}
 
 
 def digest(path):
@@ -56,7 +63,7 @@ def check_state(state, model, z=29, *, same_size=False):
     np.testing.assert_allclose(state['aexp'], 1/(1+z), rtol=1.e-11, atol=0)
     dm = 51043042 if model == 'l' else 0
     if same_size:
-        assert z in (29, 24)
+        assert f'same{z}' in FIXED_EPOCHS
         assert 0 <= state['active_stars'] <= state['cumulative_births']
         assert 0 <= state['sinks'] <= 8
         assert 0 <= state['nonzero_particle_epochs'] <= state['particles']
@@ -76,12 +83,10 @@ def interval(model, number, route):
     if route == 'follow':
         assert number == 6
         return 29, 24, high
-    if route == 'same29':
-        assert number == 6
-        return 29, 24, high
-    if route == 'same24':
-        assert number == 7 or (model == 'q' and number == 8)
-        return 24, 19, high
+    if route in FIXED_EPOCHS:
+        previous, target, number_l = FIXED_EPOCHS[route]
+        assert number == number_l or (model == 'q' and previous < 29 and number == number_l+1)
+        return previous, target, high
     assert route == 'standard' and (number == 6 or (model == 'q' and number == 7))
     return 29, 24, old
 
@@ -97,8 +102,7 @@ def same_parent(parent, model, number, state, route):
     prev, _, writer = interval(model, number, route)
     check_state(state, model, prev, same_size=True)
     last = json.loads((parent/'policy.json').read_text())
-    allowed = ('early', 'early64') if prev == 29 else ('standard', 'follow', 'same29')
-    assert last['route'] in allowed and last['reader_ranks'] == writer
+    assert last['route'] in FIXED_PARENTS[route] and last['reader_ranks'] == writer
     assert last['output_number'] == number
     path = verify_output(parent, model)
     report, _ = snapshot(path, DM[model], writer, state)
@@ -112,7 +116,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     a, target_a = 1/(1+prev), 1/(1+target_z)
     assert ranks == expected
     state = json.loads((parent/'summary.json').read_text())
-    same = route in ('same29', 'same24')
+    same = route in FIXED_EPOCHS
     other = 'q' if model == 'l' else 'l'
     population = {}
     if same:
@@ -131,8 +135,9 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     if route in ('early', 'early64'):
         assert (start == 621 if model == 'q' else start > 621)
         np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
-    elif route == 'same24':
-        np.testing.assert_allclose(last['start_aexp'], 1/30, rtol=1.e-11, atol=0)
+    elif route in ('same24', 'same19'):
+        previous_z = 29 if route == 'same24' else 24
+        np.testing.assert_allclose(last['start_aexp'], 1/(1+previous_z), rtol=1.e-11, atol=0)
     else:
         assert start > 621
         np.testing.assert_allclose(last['start_aexp'], 1/(35 if number == 7 else 40), rtol=1.e-11, atol=0)
@@ -249,7 +254,7 @@ def verify_output(run, model):
         assert policy['preserve_hilbert'] == (reader == writer)
         assert policy['source_record']['writer'] == writer
         assert policy['source_record']['step'] == policy['start_step']
-    if policy.get('route') in ('same29', 'same24'):
+    if policy.get('route') in FIXED_EPOCHS:
         assert policy['preserve_hilbert'] and writer == reader
         assert set(policy['population']) == {'l', 'q'}
         for branch, pop in policy['population'].items():
@@ -301,7 +306,7 @@ def verify_output(run, model):
 if __name__ == '__main__':
     assert not sys.flags.optimize
     model, parent, number, ranks, builds, *route = sys.argv[1:]
-    same = route and route[0] in ('same29', 'same24')
+    same = route and route[0] in FIXED_EPOCHS
     assert len(route) == 2 if same else len(route) <= 1
     report = prepare(model, Path(parent), json.loads(Path('partner.json').read_text()),
                      int(number), int(ranks), Path(builds), *route[:1], peer=Path(route[1]) if same else None)

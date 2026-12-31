@@ -21,7 +21,7 @@ BASE = Path('/gpfs/kjhan/RAR_QUMOND')
 RUNS = BASE/'runs'
 ANALYSIS = BASE/'analysis'
 TOOLS = Path(__file__).resolve().parent
-TARGETS = {39: 29, 29: 24, 24: 19}
+TARGETS = {39: 29, **{source: target for source, target, _ in restart.FIXED_EPOCHS.values()}}
 
 
 def load(path):
@@ -153,7 +153,8 @@ def dispatch(revision,owner,z,jobs,pair,pair_revision,plan,claim,submit):
     number = plan['models']['q']['policy']['input_number']
     add('pair',pair_args(revision,owner,z,jobs,children,pair,pair_revision,number))
     end = TARGETS[z]
-    if end in TARGETS:
+    # Review the z=19 pair for resolved rotating galaxies before going farther.
+    if end in (29, 24):
         add('forward',['--job-name=rar-g451-forward-z'+str(end),
             '--dependency=afterok:'+owner+':'+children['pair'],
             str(TOOLS/'g451_forward.sbatch'),revision,str(end),

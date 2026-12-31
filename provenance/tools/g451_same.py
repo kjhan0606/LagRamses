@@ -8,7 +8,7 @@ import sys
 
 from g451_budget import project, series
 from g451_population import require
-from g451_rank_epoch import LAYOUT, prepare
+from g451_rank_epoch import FIXED_EPOCHS, LAYOUT, prepare
 from g451_resources import read_accounting
 
 
@@ -35,9 +35,10 @@ def budget(folder, model, number, table, job, target):
 
 
 def stage(parents, jobs, z, table, builds, runtime):
-    require(z in (29,24), 'source redshift')
     route = 'same'+str(z)
-    target = 1/(z-4)
+    require(route in FIXED_EPOCHS, 'source redshift')
+    _, target_z, _ = FIXED_EPOCHS[route]
+    target = 1/(1+target_z)
     rows = {}
     for model, other in (('l','q'),('q','l')):
         parent, peer = parents[model], parents[other]
@@ -52,7 +53,7 @@ def stage(parents, jobs, z, table, builds, runtime):
             sha = hashlib.sha256(Path('effective.nml').read_bytes()).hexdigest()
         rows[model] = dict(policy=policy, effective_sha256=sha, resources=estimate)
     require(rows['l']['policy']['population'] == rows['q']['policy']['population'], 'parent pair changed')
-    return dict(source_z=z, target_z=z-5, mode='--same-z'+str(z), models=rows, submitted=False,
+    return dict(source_z=z, target_z=target_z, mode='--same-z'+str(z), models=rows, submitted=False,
                 fits=all(row['resources']['fits'] for row in rows.values()),
                 note='Based on the last four and twelve full steps. Queue time and future refinement are unknown.')
 

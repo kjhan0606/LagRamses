@@ -21,7 +21,7 @@ phase=resume; previous=epoch; marker=EPOCH; end_marker=RESUMED; prepare=prepare
 readout=00001; writeout=00002; end_step=320; fixed_epoch=
 route=
 same=false
-if [[ ${1:-} == --same-z29 || ${1:-} == --same-z24 ]]; then
+if [[ ${1:-} == --same-z29 || ${1:-} == --same-z24 || ${1:-} == --same-z19 ]]; then
     # Fixed-size, high-rank continuation only. Recreate the preflight deck
     # from both immutable parent outputs, including live stars and sinks.
     [[ $target == g451 && $# == 5 && $2 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $2 != "$4" ]]
@@ -29,16 +29,19 @@ if [[ ${1:-} == --same-z29 || ${1:-} == --same-z24 ]]; then
     planned_deck=$5
     parent_id=$2
     same=true
-    if [[ $1 == --same-z29 ]];then
-        route=same29; phase=z24; previous=z29; marker=Z29; end_marker=Z24
-        fixed_epoch=0.04; readout=00006; writeout=00007
-    else
-        route=same24; phase=z19; previous=z24; marker=Z24; end_marker=Z19
-        fixed_epoch=0.05; readout=00007; writeout=00008
-        if [[ $3 == q && -f $base/runs/g451_z24_q_$2/output_00008/data_00008.h5 ]];then
-            readout=00008; writeout=00009
-        fi
+    case $1 in
+        --same-z29) route=same29; previous=z29; phase=z24; fixed_epoch=0.04; number=6 ;;
+        --same-z24) route=same24; previous=z24; phase=z19; fixed_epoch=0.05; number=7 ;;
+        --same-z19) route=same19; previous=z19; phase=z14; fixed_epoch=0.066666666666666666; number=8 ;;
+    esac
+    marker=${previous^^}; end_marker=${phase^^}
+    printf -v alternate '%05d' "$((number+1))"
+    if [[ $previous != z29 && $3 == q &&
+          -f $base/runs/g451_${previous}_q_$2/output_$alternate/data_$alternate.h5 ]];then
+        number=$((number+1))
     fi
+    printf -v readout '%05d' "$number"
+    printf -v writeout '%05d' "$((number+1))"
     shift 2
 elif [[ ${1:-} == --from-z29 || ${1:-} == --ranked-z39 || ${1:-} == --ranked-z29 || ${1:-} == --recovered-z39 ]]; then
     # Bind the restart to the exact deck staged from the matching parent pair.
