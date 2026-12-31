@@ -59,8 +59,8 @@ case $mode in
     replay) pair 1872055 extend 1804770 1804769 00003
             pair 1880119 step621 none 1804835 00004 ;;
     step621) pair 1890162 step621 1804836 1804835 00004 ;;
-    z39) [[ $# == 3 && $3 =~ ^[1-9][0-9]*$ ]]
-         pair "$3" z39 1804895 1907888 00005 ;;
+    z39) [[ ( $# == 3 || ( $# == 4 && $4 =~ ^[1-9][0-9]*$ ) ) && $3 =~ ^[1-9][0-9]*$ ]]
+         pair "$3" z39 1804895 "${4:-1907888}" 00005 ;;
     *) exit 2 ;;
 esac
 sha256sum job.sbatch revision.txt *.py */*.json */snapshots.txt pairs.txt >inputs.sha256

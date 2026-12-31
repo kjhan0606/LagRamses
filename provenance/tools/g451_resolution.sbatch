@@ -19,7 +19,7 @@ repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 stage=$2
-[[ $rev =~ ^[0-9a-f]{40}$ && ( $# == 2 || ( $stage == z39 && $# == 3 ) ) ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && ( $# == 2 || ( $stage == z39 && ( $# == 3 || $# == 4 ) ) ) ]]
 show(){ git -C "$repo" show "$rev:$1"; }
 cmp "$0" <(show provenance/tools/g451_resolution.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -27,8 +27,8 @@ pin=fde0fee293469be4982a24d99b1214a50b88779d
 case $stage in
     extend) id=1885390; l=1804770; q=1804769; num=00003; marker=EXTENDED ;;
     step621) id=1890162; l=1804836; q=1804835; num=00004; marker=STEP621 ;;
-    z39) [[ $# == 3 && $3 =~ ^[1-9][0-9]*$ ]]
-         id=$3; l=1804895; q=1907888; num=00005; marker=Z39
+    z39) [[ ( $# == 3 || ( $# == 4 && $4 =~ ^[1-9][0-9]*$ ) ) && $3 =~ ^[1-9][0-9]*$ ]]
+         id=$3; l=1804895; q=${4:-1907888}; num=00005; marker=Z39
          pin=$rev ;;
     *) exit 2 ;;
 esac

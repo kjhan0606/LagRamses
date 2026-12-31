@@ -30,7 +30,9 @@ fi
 case "$stage" in
     extend) marker=EXTENDED; l=1804770; q=1804769; num=00003 ;;
     step621) marker=STEP621; l=1804836; q=1804835; num=00004 ;;
-    z39) marker=Z39; l=1804895; q=1907888; num=00005 ;;
+    z39)
+        [[ $# == 3 || $# == 4 || ( $# == 5 && $5 =~ ^[1-9][0-9]*$ ) ]]
+        marker=Z39; l=1804895; q=${5:-1907888}; num=00005 ;;
     z29)
         # z29 Z39_PAIR_JOB Z39_PAIR_REV LCDM_JOB QUMOND_JOB [QUMOND_Z34_JOB]
         [[ $# == 6 || $# == 7 ]] || exit 2
@@ -97,7 +99,16 @@ stage_live_pair(){
     local src=$base/analysis/$1 pin=$2 m parent child checkpoint line
     [[ $pin =~ ^[0-9a-f]{40}$ ]]
     local previous=step621 number=00004 pl=1804836 pq=1804835
-    if [[ $stage == z29 ]]; then previous=z39; number=00005; pl=1804895; pq=1907888; fi
+    if [[ $stage == z29 ]]; then
+        previous=z39; number=00005; pl=1804895
+        # The verified pair supplies the predecessor ID. It may have been
+        # written by a replacement job reading the same earlier checkpoint.
+        local tag left right extra prefix=$base/runs/g451_z39_q_
+        read -r tag left right extra <"$src/snapshots.txt"
+        [[ $tag == z39 && -z $extra && $right == "$prefix"*/output_00005/data_00005.h5 ]]
+        pq=${right#"$prefix"}; pq=${pq%%/*}
+        [[ $pq =~ ^[1-9][0-9]*$ ]]
+    fi
     if [[ $stage == z24 ]]; then previous=z29; number=00006; pl=$prev_l; pq=$prev_q; fi
     if [[ $stage == z19 ]]; then previous=z24; number=00007; pl=$prev_l; pq=$prev_q; fi
     local qnumber=$number
@@ -142,7 +153,7 @@ stage_live_pair(){
 if [[ $stage == z39 || $stage == z29 || $stage == z24 || $stage == z19 ]]; then
     [[ $3 =~ ^[0-9]+$ ]]
     prev=g451_pair_update_$3
-    if [[ $# == 4 || $stage != z39 ]]; then
+    if [[ $# -ge 4 || $stage != z39 ]]; then
         stage_live_pair "$prev" "$4"
     else
         [[ $# == 3 ]]

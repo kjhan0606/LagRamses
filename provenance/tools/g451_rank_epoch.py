@@ -177,6 +177,44 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
                 estimated_pair_bytes=combined, free_bytes=free, **({'population': population} if same else {}))
 
 
+def verify_recovered_q39(run):
+    """Check the native 64-rank writer and the unchanged z=39 production deck."""
+    assert re.fullmatch(r'g451_z39_q_[1-9][0-9]*', run.name)
+    policy = json.loads((run/'policy.json').read_text())
+    state = json.loads((run/'summary.json').read_text())
+    overlap = json.loads((run/'overlap.json').read_text())
+    assert policy['route']=='recover64' and policy['model']==state['model']==overlap['model']=='q'
+    assert policy['namelist']==str((run/'effective.nml').resolve())
+    assert digest(run/'effective.nml')==TEMPLATE['q']
+    assert digest(run/'zoom_hydro_runtime.sh')==RUNTIME
+    assert digest(run/'ramses_final3d')==LAYOUT['q'][1]
+    assert policy['input_number']==4 and policy['output_number']==5
+    assert [policy['writer_ranks'],policy['reader_ranks']]==[16,64]
+    assert [overlap['writer_ranks'],overlap['reader_ranks']]==[16,64]
+    assert overlap['step']==policy['start_step']==621 and policy['nstepmax']==1133
+    assert overlap['verified_updates']==list(range(621,625)) and overlap['max_residual']<=1.e-9
+    np.testing.assert_allclose([overlap['saved_aexp'],policy['start_aexp']], .020007157295233967,
+                               rtol=1.e-12,atol=0)
+    assert policy['scheduled_aout']==1/40 and policy['expected_new_dumps']==policy['noutput']==1
+    assert policy['expected_backups']==0 and policy['periodic_steps']==10**9
+    a, step = state['aexp'], state['step']
+    assert np.isclose(a,1/40,rtol=1.e-11,atol=0) and 621<step<=1133
+    out = run/'output_00005'
+    assert (out/'COMPLETE').read_text().strip()=='00005'
+    data = out/'data_00005.h5'
+    assert not data.is_symlink() and data.stat().st_size==state['checkpoint_bytes']
+    with h5py.File(data,'r') as f:
+        writer = check_writer(f,'q',64)
+        assert writer==json.loads((run/'writer.json').read_text())
+        h = f['header'].attrs
+        assert h['nstep_coarse'].item()==h['qumond_source_generation'].item()==step
+        assert h['qumond_force_enabled'].item()==1 and h['qumond_source_mode'].item()==127
+        np.testing.assert_allclose(h['aexp'].item(),a,rtol=1.e-12,atol=0)
+        assert state['particles']==f['particles'].attrs['npart_total'].item()
+        assert state['sinks']==f['sinks'].attrs['nsink'].item()
+    return data
+
+
 def verify_output(run, model):
     """Check both sides of the restart, including the writer of the new file."""
     _, identity, _, reader, cap = LAYOUT[model]

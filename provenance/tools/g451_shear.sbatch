@@ -49,8 +49,8 @@ case "$mode" in
         if [[ $mode == step621 ]];then
             id=1890162; l=1804836; q=1804835; num=00004
         else
-            [[ $# == 3 && $3 =~ ^[1-9][0-9]*$ ]]
-            id=$3; l=1804895; q=1907888; num=00005
+            [[ ( $# == 3 || ( $# == 4 && $4 =~ ^[1-9][0-9]*$ ) ) && $3 =~ ^[1-9][0-9]*$ ]]
+            id=$3; l=1804895; q=${4:-1907888}; num=00005
         fi
         pair=$base/analysis/g451_pair_update_$id
         (cd "$pair"; grep -Fxq "G451_PAIR_VERIFIED $mode" COMPLETE

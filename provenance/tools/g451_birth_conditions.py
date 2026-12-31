@@ -66,6 +66,9 @@ def check_binary(run, model):
             return verify_output(run, model)
     if sha == BINARY[model]:
         return
+    if model=='q' and run.name.startswith('g451_z39_q_'):
+        from g451_rank_epoch import verify_recovered_q39
+        return verify_recovered_q39(run)
     if model != "q" or not run.name.startswith("g451_z29_q_"):
         raise ValueError("Unexpected production binary")
     from g451_remap_restart import TRIAL, SWITCHES, RUNTIME, digest, audit
