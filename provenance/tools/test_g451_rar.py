@@ -11,7 +11,7 @@ from g451_rar import pair
 from rar_zoom_source import CHILD
 
 
-def fixture(path, q, *, radial=False):
+def fixture(path, q, *, radial=False, pressure_curvature=0.):
     # Same physical gas and stars in 32 proper kpc. Different bulk velocity,
     # stellar IDs, native gravity amplitude and gas rotation. Not an evolution.
     om = .05 if q else .3
@@ -40,7 +40,9 @@ def fixture(path, q, *, radial=False):
         v = (2 if q else 1)*(x if radial else np.cross([0.,0.,1.],x))+bulk
         rho = np.full(len(x),.04/om)
         gas["uold_1"] = rho
-        gas["uold_5"] = rho*(3.+.5*np.sum(v*v,axis=1))
+        radius_squared = np.sum(x[:, :2]**2, axis=1)
+        pressure_over_density = 2. + pressure_curvature*(radius_squared.max() - radius_squared)
+        gas["uold_5"] = rho*(1.5*pressure_over_density + .5*np.sum(v*v, axis=1))
         for i in range(3):
             p[f"x_{i+1}"] = (stars[:,i]+centre[i])/n
             p[f"v_{i+1}"] = np.cross([0.,0.,1.],stars)[:,i]+bulk[i]
@@ -78,6 +80,26 @@ class PairTests(unittest.TestCase):
                 self.assertAlmostEqual(r["fine"],np.log10(factor),places=10)
                 self.assertLessEqual(r["min"],r["fine"])
                 self.assertGreaterEqual(r["max"],r["fine"])
+
+    def test_midplane_momentum_terms(self):
+        fixture(self.paths["l"], False, pressure_curvature=.25)
+        result = pair(self.paths, dict(l=1, q=11), [2.4, 4.2, 6.0], link=1., count=2,
+                      level=5, size=16, angles=64)
+        inner, middle, outer = [r["radial_momentum"] for r in result["models"]["l"]["rings"]]
+        for endpoint in (inner, outer):
+            self.assertIsNone(endpoint["radial_stencil"])
+            self.assertIsNone(endpoint["thermal_support_km2_s2"])
+            self.assertIsNone(endpoint["gravity_minus_midplane_terms_km2_s2"])
+        self.assertTrue(middle["radial_stencil"]["disjoint_rings"])
+        self.assertFalse(middle["radial_stencil"]["overlaps_centre_cell"])
+        self.assertGreater(middle["thermal_support_km2_s2"], 0.)
+        velocity_terms = ("streaming_v2_km2_s2", "azimuthal_variance_km2_s2",
+                          "thermal_support_km2_s2", "radial_momentum_flux_km2_s2",
+                          "gravity_minus_midplane_terms_km2_s2")
+        self.assertAlmostEqual(sum(middle[key] for key in velocity_terms),
+                               middle["density_weighted_gravity_v2_km2_s2"])
+        q_momentum = result["models"]["q"]["rings"][1]["radial_momentum"]
+        self.assertAlmostEqual(q_momentum["thermal_support_km2_s2"], 0.)
 
     def test_radial_motion(self):
         fixture(self.paths["q"],True,radial=True)

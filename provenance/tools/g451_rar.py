@@ -66,6 +66,22 @@ def reduce_ring(rows, dx):
                 residuals_dex=values,flags=sorted(flags))
 
 
+def radial_momentum_terms(ring, stencil):
+    """Report the sampled Euler terms in squared-speed units."""
+    gas = ring["gas"]
+    remaining = gas["remaining_after_thermal_and_azimuthal_variance_km2_s2"]
+    radial_flux = gas["radial_flux_term_km2_s2"]
+    # The remainder includes vertical transport and time dependence.
+    return dict(density_weighted_gravity_v2_km2_s2=gas["gravity_v2_km2_s2"],
+                streaming_v2_km2_s2=gas["mean_vphi_km_s"]**2,
+                azimuthal_variance_km2_s2=gas["variance_vphi_km2_s2"],
+                thermal_support_km2_s2=gas["thermal_support_km2_s2"],
+                radial_momentum_flux_km2_s2=radial_flux,
+                gravity_minus_midplane_terms_km2_s2=(
+                    None if remaining is None else remaining - radial_flux),
+                radial_stencil=stencil)
+
+
 def profile(path, cat, group_id, radii, level, size, angles):
     report = dict(snapshot=cat["snapshot"],stars=cat["positive_mass_stars"],
                   cdm_records=cat["cdm_records"],associations=len(cat["groups"]),rings=[])
@@ -95,8 +111,17 @@ def profile(path, cat, group_id, radii, level, size, angles):
         if not math.isclose(mass,fine["mass_msun"][key],rel_tol=1e-9):
             raise ValueError("Mesh change altered source mass")
     report.update(status="stellar_frame",sources=sources)
-    for rows in zip(*(data[k]["rings"] for k in MESHES),strict=True):
-        report["rings"].append(reduce_ring(dict(zip(MESHES,rows)),coarse["cell_kpc"]))
+    base_rings = data["base"]["rings"]
+    support = {tuple(stencil["radii_kpc"]): stencil for stencil in data["base"]["radial_support"]}
+    for index, rows in enumerate(zip(*(data[k]["rings"] for k in MESHES), strict=True)):
+        ring = reduce_ring(dict(zip(MESHES, rows, strict=True)), coarse["cell_kpc"])
+        neighbours = slice(max(0, index - 1), index + 2)
+        stencil = support.get(tuple(radii[neighbours]))
+        if stencil is not None:
+            centre_hit = any(row["azimuths_in_center_leaf"] for row in base_rings[neighbours])
+            stencil = dict(stencil, overlaps_centre_cell=centre_hit)
+        ring["radial_momentum"] = radial_momentum_terms(base_rings[index], stencil)
+        report["rings"].append(ring)
     return report
 
 
