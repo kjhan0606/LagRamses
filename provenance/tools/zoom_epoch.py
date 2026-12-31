@@ -12,9 +12,9 @@ import numpy as np
 from peak_qpp_p3_epoch import particle_inventory
 
 
-def prepare(model, reference, partner):
+def prepare(model, reference, partner, *, fixed_aexp=None):
     # Size the one planned dump using the measured leaves and particles at the
-    # first step and the corresponding measured 100 Mpc/h checkpoint size.
+    # first step and a measured reference checkpoint size.
     first = json.loads(Path('initial.json').read_text())
     baseline = json.loads(Path('control.json').read_text())
     ratio = first['inventory_leaves'] / baseline['inventory_leaves']
@@ -31,31 +31,41 @@ def prepare(model, reference, partner):
         text, count = re.subn(rf'(?m)^([ \t]*{key}=){re.escape(old)}$', rf'\g<1>{new}', text)
         if count != 1:
             raise ValueError(f'Unexpected initial setting for {key}')
-    epoch = None
-    if model == 'q':
-        change('nstepmax', '1', '161')
-        change('foutput', '1000000000', '160')
+    epoch = fixed_aexp
+    periodic_steps = 1000000000
+    if model == 'q' and fixed_aexp is None:
+        periodic_steps = 160
+        step_limit = 161
+        change('foutput', '1000000000', str(periodic_steps))
     else:
-        epoch = json.loads(partner.read_text())['aexp']
+        if fixed_aexp is None:
+            epoch = json.loads(partner.read_text())['aexp']
         if not .01 < epoch < 1.:
-            raise ValueError('Invalid QUMOND epoch')
-        change('nstepmax', '1', '512')
-        change('match_aout', '.false.', '.true.')
-        change('aout', '1.1', format(epoch, '.17g'))
-    deck.write_text(text)
-    assignments = {line.strip() for line in deck.read_text().splitlines()}
+            raise ValueError('Invalid matched epoch')
+        step_limit = 512 if fixed_aexp is None else 1024
+        output = format(epoch, '.17g')
+        if model == 'q':
+            if re.search(r'(?im)^\s*match_aout\s*=', text):
+                raise ValueError('Unexpected QUMOND match_aout assignment')
+            change('aout', '1.1', output + '\n match_aout=.true.')
+        else:
+            change('match_aout', '.false.', '.true.')
+            change('aout', '1.1', output)
+    change('nstepmax', '1', str(step_limit))
+    assignments = {line.strip() for line in text.splitlines()}
     required = {'noutput=1', 'fbackup=1000000000', 'tout=1.0d100', 'nrestart=0',
                 'hydro=.true.', 'cosmo=.true.', 'use_fftw=.true.', 'metal=.true.',
                 'cooling=.true.', 'agn=.true.', "radiation_transport='none'", 'dust_mass_enabled=.false.'}
-    if model == 'q':
-        required.update(('foutput=160', 'nstepmax=161', 'aout=1.1'))
-    else:
-        required.update(('foutput=1000000000', 'match_aout=.true.', 'aout='+format(epoch,'.17g')))
+    required.update((f'foutput={periodic_steps}', f'nstepmax={step_limit}',
+                     'aout=1.1' if epoch is None else 'aout='+format(epoch,'.17g')))
+    if epoch is not None:
+        required.add('match_aout=.true.')
     if not required <= assignments:
         raise ValueError(f'Missing effective settings {required-assignments}')
+    deck.write_text(text)
     return dict(namelist=str(deck.resolve()), model=model, matched_aexp=epoch,
-                scheduled_aout=epoch if model=='l' else 1.1,
-                periodic_steps=160 if model=='q' else 1000000000,
+                scheduled_aout=1.1 if epoch is None else epoch,
+                periodic_steps=periodic_steps,
                 expected_dumps=1, expected_backups=0, estimated_bytes=projected,
                 reference_bytes=reference.stat().st_size, free_bytes=free)
 
@@ -131,6 +141,7 @@ if __name__ == '__main__':
     p.add_argument('model',choices=('q','l'))
     p.add_argument('reference',type=Path)
     p.add_argument('--partner',type=Path)
+    p.add_argument('--fixed-aexp',type=float)
     p=sub.add_parser('measure')
     p.add_argument('model',choices=('q','l'))
     p.add_argument('snapshot',type=Path)
@@ -145,6 +156,6 @@ if __name__ == '__main__':
                 parser.error("A fixed epoch requires a target and no prescribed step")
         elif args.qumond_step is None:
             args.qumond_step = 160
-    record=(prepare(args.model,args.reference,args.partner) if args.mode=='prepare'
+    record=(prepare(args.model,args.reference,args.partner,fixed_aexp=args.fixed_aexp) if args.mode=='prepare'
             else measure(args.snapshot,args.model,args.cap,args.target,args.qumond_step))
     print(json.dumps(record,indent=2,allow_nan=False))

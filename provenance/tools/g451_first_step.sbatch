@@ -22,8 +22,10 @@ case "$target" in
 esac
 [[ $stage_job =~ ^[0-9]+$ ]]
 phase=${5:-first}
+write_checkpoint=false
 case "$phase" in
- first|epoch) ;;
+ epoch|l13_epoch) write_checkpoint=true ;;
+ first) ;;
  force_ref|newton) test "$model" = q ;;
  *) exit 2 ;;
 esac
@@ -52,7 +54,7 @@ print(high)
 PYCODE
 )
 if [[ $finest == 13 ]]; then
-    [[ $target == g451 && $phase == first ]]
+    [[ $target == g451 && ( $phase == first || $phase == l13_epoch ) ]]
     if [[ $model == l ]]; then
         ranks=32
         mem=16384
@@ -65,14 +67,40 @@ if [[ $finest == 13 ]]; then
     test "$SLURM_MEM_PER_NODE" = "$((ranks_per_node * mem))"
     ((SLURM_JOB_NUM_NODES * ranks_per_node >= ranks))
 else
+    [[ $phase != l13_epoch ]]
     test "$SLURM_MEM_PER_CPU" = "$mem"
 fi
 test "$SLURM_NTASKS" = "$ranks"
 (cd "$donor"; grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE; grep '  ssp/' inputs.sha256|sha256sum --strict --status -c -)
 reader=$donor/ramses_final3d
-refmap_build=
+use_refmap=false
 build_inputs=()
-if [[ $finest == 13 && $model == l ]]; then
+if [[ $phase == l13_epoch ]]; then
+    # The first-step jobs deliberately did not write checkpoints.
+    [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[1-9][0-9]*$ && $6 != "$7" ]]
+    for pair in "l:$6" "q:$7"; do
+        member=${pair%:*}
+        first=$base/runs/g451_first_${member}_${pair#*:}
+        (cd "$first"
+         test ! -e FAILED
+         grep -Fxq "G451_INITIAL_STEP_VERIFIED $member" COMPLETE
+         read -r first_rev < revision.txt
+         [[ $first_rev =~ ^[a-f0-9]{40}$ ]]
+         cmp job.sbatch <(git -C "$repo" show "$first_rev:provenance/tools/g451_first_step.sbatch")
+         sha256sum --strict --status -c artifacts.sha256 inputs.sha256
+         grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" inputs.sha256
+         cmp effective.nml "$staged/$member/effective.nml"
+         cmp capacity.json "$staged/capacity.json")
+        build_inputs+=("$first/artifacts.sha256" "$first/COMPLETE")
+        if [[ $member == "$model" ]]; then
+            first_runtime=$first/runtime.sh
+            reader=$first/ramses_final3d
+            exe=$(awk '$2=="ramses_final3d"{print $1}' "$first/inputs.sha256")
+            l13_initial=$first/summary.json
+        fi
+    done
+    if [[ $model == l ]]; then use_refmap=true; fi
+elif [[ $finest == 13 && $model == l ]]; then
     [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[a-f0-9]{40}$ ]]
     refmap_build=$base/builds/g451_capped_reader_l_$6
     (cd "$refmap_build"
@@ -82,6 +110,7 @@ if [[ $finest == 13 && $model == l ]]; then
     reader=$refmap_build/source/bin/ramses_final3d
     exe=$(awk '$2=="source/bin/ramses_final3d"{print $1}' "$refmap_build/binary.sha256")
     build_inputs=("$refmap_build/artifacts.sha256")
+    use_refmap=true
 fi
 out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
@@ -114,7 +143,7 @@ result = check_reader_memory(capacity, model, int(ntasks), int(mem_mib))
 print(json.dumps(result, indent=2, allow_nan=False))
 PYCODE
 fi
-if [[ $phase != epoch ]]; then
+if [[ $write_checkpoint == false ]]; then
     if [[ $phase == newton ]]; then
         partner_id=${6:?verified QUMOND first step}
         [[ $partner_id =~ ^[0-9]+$ ]]
@@ -135,7 +164,9 @@ if [[ $phase != epoch ]]; then
 else
     baseline=$base/analysis/zoom_first_mass_1801833
     (cd "$baseline"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
-    if [[ $target == g451 ]]; then
+    if [[ $phase == l13_epoch ]]; then
+        cp "$l13_initial" initial.json
+    elif [[ $target == g451 ]]; then
         budget=$base/analysis/zoom_first_mass_1801836
         (cd "$budget"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
         cp "$budget/$model.json" initial.json
@@ -158,7 +189,36 @@ else
     show tools/zoom_epoch.py >zoom_epoch.py
     show tools/peak_qpp_p3_epoch.py >peak_qpp_p3_epoch.py
     options=()
-    if [[ $model == l ]]; then
+    reference=$donor/output_00001/data_00001.h5
+    if [[ $phase == l13_epoch ]]; then
+        # The archived L12 pair fixes this first common scale factor.
+        for pair in l:1801900 q:1801899; do
+            member=${pair%:*}
+            low=$base/runs/g451_epoch_${member}_${pair#*:}
+            (cd "$low"
+             grep -Fxq "G451_EPOCH_VERIFIED $member" COMPLETE
+             sha256sum --strict --status -c artifacts.sha256)
+            cp "$low/summary.json" "l12_epoch_$member.json"
+            build_inputs+=("$low/artifacts.sha256" "$low/COMPLETE")
+            if [[ $member == "$model" ]]; then
+                reference=$low/output_00001/data_00001.h5
+            fi
+        done
+        epoch=$(clean_py - <<'PYCODE'
+import json
+import math
+
+with open("l12_epoch_l.json") as stream:
+    lcdm = json.load(stream)
+with open("l12_epoch_q.json") as stream:
+    qumond = json.load(stream)
+assert (lcdm["model"], qumond["model"]) == ("l", "q")
+assert math.isclose(lcdm["aexp"], qumond["aexp"], rel_tol=1e-12)
+print(format(qumond["aexp"], ".17g"))
+PYCODE
+        )
+        options=(--fixed-aexp "$epoch")
+    elif [[ $model == l ]]; then
         partner_id=${6:?QUMOND checkpoint job}
         [[ $partner_id =~ ^[0-9]+$ ]]
         partner=$base/runs/${target}_epoch_q_$partner_id
@@ -167,15 +227,16 @@ else
         cp "$partner/summary.json" partner.json
         options=(--partner partner.json)
     fi
-    clean_py zoom_epoch.py prepare "$model" "$donor/output_00001/data_00001.h5" "${options[@]}" >policy.txt
+    clean_py zoom_epoch.py prepare "$model" "$reference" "${options[@]}" >policy.txt
 fi
 cat policy.txt
 sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d *.json *.py ssp/* \
     "$staged"/{artifacts,views}.sha256 "${build_inputs[@]}" >inputs.sha256
 show tools/zoom_hydro_runtime.sh >runtime.sh
+if [[ $phase == l13_epoch ]]; then cmp runtime.sh "$first_runtime"; fi
 sha256sum runtime.sh >>inputs.sha256
 source runtime.sh
-if [[ -n $refmap_build ]]; then
+if [[ $use_refmap == true ]]; then
     export RAR_GRAFIC_INIT_REFMAP=1
 fi
 # Sequential sink insertion is available only with use_mond. Both arms of
@@ -185,7 +246,7 @@ srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1
 shopt -s nullglob
 outputs=(output_[0-9]* backup_*); logs=(rank_*.log)
 test "${#logs[@]}" = "$ranks"
-if [[ $phase != epoch ]]; then
+if [[ $write_checkpoint == false ]]; then
     test "${#outputs[@]}" = 0
 else
     test "${#outputs[@]}" = 1
@@ -195,7 +256,7 @@ fi
 for f in "${logs[@]}";do
  if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling' "$f";then exit 1;fi
 done
-if [[ -n $refmap_build ]]; then
+if [[ $use_refmap == true ]]; then
     awk -v last="$finest" '
         /RAR_GRAFIC_INIT_REFMAP_V1/ {
             if ($2 != n+9 || $3 != 18) invalid=1
@@ -203,7 +264,7 @@ if [[ -n $refmap_build ]]; then
         }
         END {exit (invalid || n != last-8)}' rank_0.log
 fi
-if [[ $phase != epoch ]]; then
+if [[ $write_checkpoint == false ]]; then
     audit_model=$model
     if [[ $phase == newton ]]; then audit_model=newton; fi
     clean_py check.py "$audit_model" >summary.json
@@ -216,16 +277,19 @@ if [[ $phase != epoch ]]; then
 else
     grep -q 'Run completed' rank_0.log
     options=()
-    if [[ $model == l ]]; then
+    if [[ $phase == l13_epoch ]]; then
+        options=(--fixed-epoch --target "$epoch")
+    elif [[ $model == l ]]; then
         epoch=$(clean_py -c 'import json; print(json.load(open("partner.json"))["aexp"])')
         options=(--target "$epoch")
     fi
     clean_py zoom_epoch.py measure "$model" output_00001/data_00001.h5 --cap 20 "${options[@]}" >summary.json
     sha256sum output_00001/{COMPLETE,data_00001.h5,info_00001.txt} >checkpoint.sha256
     marker=EPOCH
+    if [[ $phase == l13_epoch ]]; then marker=L13_EPOCH; fi
 fi
 sha256sum rank_*.log >logs.sha256
 sha256sum job.sbatch revision.txt inputs.sha256 logs.sha256 policy.txt effective.nml control.json summary.json >artifacts.sha256
 if [[ $phase == newton ]]; then sha256sum gravity.json >>artifacts.sha256; fi
-if [[ $phase == epoch ]]; then sha256sum checkpoint.sha256 >>artifacts.sha256; fi
+if [[ $write_checkpoint == true ]]; then sha256sum checkpoint.sha256 >>artifacts.sha256; fi
 echo "${target^^}_${marker}_VERIFIED $model" >COMPLETE
