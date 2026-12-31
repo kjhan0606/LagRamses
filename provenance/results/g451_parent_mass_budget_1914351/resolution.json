@@ -1,0 +1,47 @@
+{
+  "parent_job": 1914351,
+  "parent_level": 8,
+  "final_halo_cohort": 1341,
+  "final_inner_cohort": 175,
+  "epochs": [
+    {
+      "z": 4,
+      "parent_group": 650,
+      "m200c_msun": 49932157107.61104,
+      "r200c_proper_kpc": 22.77589421216017,
+      "coarse_particles_r200c": 413,
+      "traced_coarse_particles_r200c": 413,
+      "n_l12_mass_equivalents": 1691648,
+      "n_l13_mass_equivalents": 13533184,
+      "sha256": "2af6925bc8d4989a1e25957e40a4bb622c5c2edc9e585dbc51f93a4c21e00baf",
+      "final_halo_ids_within_r200c": 412,
+      "final_inner_ids_within_r200c": 129
+    },
+    {
+      "z": 1,
+      "parent_group": 616,
+      "m200c_msun": 126418478829.44429,
+      "r200c_proper_kpc": 72.0410141052641,
+      "coarse_particles_r200c": 1045,
+      "traced_coarse_particles_r200c": 1039,
+      "n_l12_mass_equivalents": 4255744,
+      "n_l13_mass_equivalents": 34045952,
+      "sha256": "f0ccc0e9337a8a751dac015c1f0e211f6f89cf6e0c4e1e3b50ee00023cd4d1f6",
+      "final_halo_ids_within_r200c": 980,
+      "final_inner_ids_within_r200c": 166
+    },
+    {
+      "z": 0,
+      "parent_group": 451,
+      "m200c_msun": 162203004931.72638,
+      "r200c_proper_kpc": 115.41757359578506,
+      "coarse_particles_r200c": 1341,
+      "traced_coarse_particles_r200c": 1341,
+      "n_l12_mass_equivalents": 5492736,
+      "n_l13_mass_equivalents": 43941888,
+      "sha256": "b01126a61bd714c852f425f1cab94cb857dc3047084a3e14f5894e08ddfc5377",
+      "final_halo_ids_within_r200c": 1341,
+      "final_inner_ids_within_r200c": 175
+    }
+  ]
+}
