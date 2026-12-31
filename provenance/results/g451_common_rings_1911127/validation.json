@@ -1,0 +1,12 @@
+{
+  "lcdm_peak": {
+    "rings": 6,
+    "streaming_cases": 0,
+    "max_unsigned_azimuthal_velocity_difference_kms": 0.11876946924530396
+  },
+  "qumond_peak": {
+    "rings": 6,
+    "streaming_cases": 0,
+    "max_unsigned_azimuthal_velocity_difference_kms": 0.17593519745864056
+  }
+}

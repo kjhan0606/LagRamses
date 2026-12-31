@@ -1,0 +1,1212 @@
+{
+  "stage": "step621",
+  "redshift": 48.98211316298375,
+  "compared_pair_reports": {
+    "mixed": 1890162,
+    "matched": 1890162
+  },
+  "snapshots": {
+    "lcdm_hllc": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+    "lcdm_llf": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+    "qumond_llf": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5"
+  },
+  "purpose": "Self-check with one native pair",
+  "measurements": {
+    "enclosed_mass_change_since_previous_output": {
+      "lcdm_hllc": 0.006723802175826021,
+      "lcdm_llf": 0.006723802175826021,
+      "qumond_llf": -0.00241178755826299,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": -0.009135589734089011,
+      "qumond_minus_lcdm_hllc": -0.009135589734089011
+    },
+    "mean_density_over_cosmic_mean": {
+      "lcdm_hllc": 1.0365955854600797,
+      "lcdm_llf": 1.0365955854600797,
+      "qumond_llf": 0.9955666496075413,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": -0.04102893585253842,
+      "qumond_minus_lcdm_hllc": -0.04102893585253842
+    },
+    "enclosed_tagged_gas_fraction": {
+      "lcdm_hllc": 0.9999604672586131,
+      "lcdm_llf": 0.9999604672586131,
+      "qumond_llf": 0.99999999904001,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": 3.95317813969287e-05,
+      "qumond_minus_lcdm_hllc": 3.95317813969287e-05
+    },
+    "peak_tagged_hydrogen_density_cm3": {
+      "lcdm_hllc": 0.05479590672695124,
+      "lcdm_llf": 0.05479590672695124,
+      "qumond_llf": 0.02397957154486091,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": -0.03081633518209033,
+      "qumond_minus_lcdm_hllc": -0.03081633518209033
+    },
+    "finest_tagged_amr_level": {
+      "lcdm_hllc": 12,
+      "lcdm_llf": 12,
+      "qumond_llf": 12,
+      "lcdm_llf_minus_hllc": 0,
+      "qumond_minus_lcdm_llf": 0,
+      "qumond_minus_lcdm_hllc": 0
+    },
+    "active_stars": {
+      "lcdm_hllc": 0,
+      "lcdm_llf": 0,
+      "qumond_llf": 0,
+      "lcdm_llf_minus_hllc": 0,
+      "qumond_minus_lcdm_llf": 0,
+      "qumond_minus_lcdm_hllc": 0
+    },
+    "stellar_births": {
+      "lcdm_hllc": 0,
+      "lcdm_llf": 0,
+      "qumond_llf": 0,
+      "lcdm_llf_minus_hllc": 0,
+      "qumond_minus_lcdm_llf": 0,
+      "qumond_minus_lcdm_hllc": 0
+    },
+    "sinks": {
+      "lcdm_hllc": 0,
+      "lcdm_llf": 0,
+      "qumond_llf": 0,
+      "lcdm_llf_minus_hllc": 0,
+      "qumond_minus_lcdm_llf": 0,
+      "qumond_minus_lcdm_hllc": 0
+    },
+    "expansion_over_H_at_fixed_g451_site": {
+      "lcdm_hllc": 0.9353832641137347,
+      "lcdm_llf": 0.9353832641137347,
+      "qumond_llf": 1.006103135669741,
+      "lcdm_llf_minus_hllc": 0.0,
+      "qumond_minus_lcdm_llf": 0.07071987155600623,
+      "qumond_minus_lcdm_hllc": 0.07071987155600623
+    }
+  },
+  "common_frame_rings": {
+    "bulk_aperture_proper_kpc": 2.0,
+    "plane": "Normal from the local LCDM HLLC gas angular momentum",
+    "sites": {
+      "lcdm_peak": {
+        "centre_box": [
+          0.5045166015625,
+          0.4896240234375,
+          0.4923095703125
+        ],
+        "local_gas_cells": {
+          "lcdm_hllc": 5695,
+          "lcdm_llf": 5695,
+          "qumond_llf": 5695
+        },
+        "status": "measured",
+        "normal": [
+          0.7865088687185128,
+          -0.28025337658044003,
+          0.5503288510903159
+        ],
+        "bulk_velocity_kms": {
+          "lcdm_hllc": [
+            2.407996117070611,
+            26.553479477791143,
+            -33.28431342498129
+          ],
+          "lcdm_llf": [
+            2.407996117070611,
+            26.553479477791143,
+            -33.28431342498129
+          ],
+          "qumond_llf": [
+            8.865655706243315,
+            5.313773761835637,
+            -11.465326746800555
+          ]
+        },
+        "rings": [
+          {
+            "radius_kpc": 0.25,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": 0.027366098576363088,
+                "lcdm_llf": 0.027366098576363088,
+                "qumond_llf": -5.956493897989559e-05,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.027425663515342983,
+                "qumond_minus_lcdm_hllc": -0.027425663515342983
+              },
+              "vr_kms": {
+                "lcdm_hllc": -1.523759516390672,
+                "lcdm_llf": -1.523759516390672,
+                "qumond_llf": 0.009741516123774614,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 1.5335010325144467,
+                "qumond_minus_lcdm_hllc": 1.5335010325144467
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 1.5955937565830616,
+                "lcdm_llf": 1.5955937565830616,
+                "qumond_llf": 0.010860992402073897,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.5847327641809876,
+                "qumond_minus_lcdm_hllc": -1.5847327641809876
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 0.5481000361431492,
+                "lcdm_llf": 0.5481000361431492,
+                "qumond_llf": 0.0065042998719937375,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.5415957362711554,
+                "qumond_minus_lcdm_hllc": -0.5415957362711554
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 1.1610641492411636e-12,
+                "lcdm_llf": 1.1610641492411636e-12,
+                "qumond_llf": -7.450148252648221e-15,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.1685142974938119e-12,
+                "qumond_minus_lcdm_hllc": -1.1685142974938119e-12
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 12,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": false,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 12,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": false,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 12,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": false,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 0.5,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": -0.06515981661566067,
+                "lcdm_llf": -0.06515981661566067,
+                "qumond_llf": 7.16874380275534e-05,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.06523150405368823,
+                "qumond_minus_lcdm_hllc": 0.06523150405368823
+              },
+              "vr_kms": {
+                "lcdm_hllc": -2.5556710395347944,
+                "lcdm_llf": -2.5556710395347944,
+                "qumond_llf": 0.021526903380563053,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 2.5771979429153573,
+                "qumond_minus_lcdm_hllc": 2.5771979429153573
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 2.6186184213848733,
+                "lcdm_llf": 2.6186184213848733,
+                "qumond_llf": 0.02509084632220792,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -2.5935275750626654,
+                "qumond_minus_lcdm_hllc": -2.5935275750626654
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 0.7180104315211452,
+                "lcdm_llf": 0.7180104315211452,
+                "qumond_llf": 0.011500479443021312,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.7065099520781238,
+                "qumond_minus_lcdm_hllc": -0.7065099520781238
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 2.012648238436414e-12,
+                "lcdm_llf": 2.012648238436414e-12,
+                "qumond_llf": -1.3939356418169227e-14,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -2.0265875948545836e-12,
+                "qumond_minus_lcdm_hllc": -2.0265875948545836e-12
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 22,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 22,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 22,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 1.0,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": -0.02041414640824351,
+                "lcdm_llf": -0.02041414640824351,
+                "qumond_llf": -3.126134394611989e-05,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.02038288506429739,
+                "qumond_minus_lcdm_hllc": 0.02038288506429739
+              },
+              "vr_kms": {
+                "lcdm_hllc": -4.047983496048019,
+                "lcdm_llf": -4.047983496048019,
+                "qumond_llf": 0.04293885847238817,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 4.090922354520407,
+                "qumond_minus_lcdm_hllc": 4.090922354520407
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 4.158205705407415,
+                "lcdm_llf": 4.158205705407415,
+                "qumond_llf": 0.0480635787422353,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -4.110142126665179,
+                "qumond_minus_lcdm_hllc": -4.110142126665179
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 1.059511052091074,
+                "lcdm_llf": 1.059511052091074,
+                "qumond_llf": 0.023324093425889064,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.0361869586651848,
+                "qumond_minus_lcdm_hllc": -1.0361869586651848
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 2.9843583822867955e-12,
+                "lcdm_llf": 2.9843583822867955e-12,
+                "qumond_llf": -2.8287500057135177e-14,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -3.0126458823439305e-12,
+                "qumond_minus_lcdm_hllc": -3.0126458823439305e-12
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": 0.235714810564741,
+                "lcdm_llf": 0.235714810564741,
+                "qumond_llf": -7.238049882657684e-09,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.23571481780279088,
+                "qumond_minus_lcdm_hllc": -0.23571481780279088
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": -39.0829217078534,
+                "lcdm_llf": -39.0829217078534,
+                "qumond_llf": -0.008257869758764093,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 39.07466383809464,
+                "qumond_minus_lcdm_hllc": 39.07466383809464
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 40,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 40,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 40,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 2.0,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": 0.06061824199984145,
+                "lcdm_llf": 0.06061824199984145,
+                "qumond_llf": 7.987666731930582e-05,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.060538365332522145,
+                "qumond_minus_lcdm_hllc": -0.060538365332522145
+              },
+              "vr_kms": {
+                "lcdm_hllc": -6.583172826025914,
+                "lcdm_llf": -6.583172826025914,
+                "qumond_llf": 0.08639766982647606,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 6.66957049585239,
+                "qumond_minus_lcdm_hllc": 6.66957049585239
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 6.699474465373893,
+                "lcdm_llf": 6.699474465373893,
+                "qumond_llf": 0.0977302107536664,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -6.601744254620226,
+                "qumond_minus_lcdm_hllc": -6.601744254620226
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 1.425235074898729,
+                "lcdm_llf": 1.425235074898729,
+                "qumond_llf": 0.04549011799866751,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.3797449569000615,
+                "qumond_minus_lcdm_hllc": -1.3797449569000615
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 4.591221152787965e-12,
+                "lcdm_llf": 4.591221152787965e-12,
+                "qumond_llf": -6.166550200290039e-14,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -4.652886654790865e-12,
+                "qumond_minus_lcdm_hllc": -4.652886654790865e-12
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": 0.15410594117242465,
+                "lcdm_llf": 0.15410594117242465,
+                "qumond_llf": 1.5362708060159403e-08,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.1541059258097166,
+                "qumond_minus_lcdm_hllc": -0.1541059258097166
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": -91.75367193392148,
+                "lcdm_llf": -91.75367193392148,
+                "qumond_llf": -0.03313610094299662,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 91.72053583297848,
+                "qumond_minus_lcdm_hllc": 91.72053583297848
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 62,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 62,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 62,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 4.0,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": -0.06616977212407035,
+                "lcdm_llf": -0.06616977212407035,
+                "qumond_llf": 0.00019032182160314774,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.0663600939456735,
+                "qumond_minus_lcdm_hllc": 0.0663600939456735
+              },
+              "vr_kms": {
+                "lcdm_hllc": -9.605151078405743,
+                "lcdm_llf": -9.605151078405743,
+                "qumond_llf": 0.17139355382474822,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 9.776544632230491,
+                "qumond_minus_lcdm_hllc": 9.776544632230491
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 9.925681666649849,
+                "lcdm_llf": 9.925681666649849,
+                "qumond_llf": 0.1941326208544616,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -9.731549045795388,
+                "qumond_minus_lcdm_hllc": -9.731549045795388
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 2.4707465196070224,
+                "lcdm_llf": 2.4707465196070224,
+                "qumond_llf": 0.09029078436473924,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -2.380455735242283,
+                "qumond_minus_lcdm_hllc": -2.380455735242283
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 6.549930916193868e-12,
+                "lcdm_llf": 6.549930916193868e-12,
+                "qumond_llf": -1.221448243018747e-13,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -6.672075740495743e-12,
+                "qumond_minus_lcdm_hllc": -6.672075740495743e-12
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": 0.13445840891554767,
+                "lcdm_llf": 0.13445840891554767,
+                "qumond_llf": 1.4533530810573547e-07,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.13445826358023957,
+                "qumond_minus_lcdm_hllc": -0.13445826358023957
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": -139.78857374315848,
+                "lcdm_llf": -139.78857374315848,
+                "qumond_llf": -0.13164335588951953,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 139.65693038726897,
+                "qumond_minus_lcdm_hllc": 139.65693038726897
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 8.0,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": 0.11881058331191652,
+                "lcdm_llf": 0.11881058331191652,
+                "qumond_llf": 4.1114066612558866e-05,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.11876946924530396,
+                "qumond_minus_lcdm_hllc": -0.11876946924530396
+              },
+              "vr_kms": {
+                "lcdm_hllc": -11.261485518704404,
+                "lcdm_llf": -11.261485518704404,
+                "qumond_llf": 0.3431210007137562,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 11.60460651941816,
+                "qumond_minus_lcdm_hllc": 11.60460651941816
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 11.697444627889357,
+                "lcdm_llf": 11.697444627889357,
+                "qumond_llf": 0.3879241654142036,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -11.309520462475154,
+                "qumond_minus_lcdm_hllc": -11.309520462475154
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 3.5149562233082814,
+                "lcdm_llf": 3.5149562233082814,
+                "qumond_llf": 0.18099027709806642,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -3.333965946210215,
+                "qumond_minus_lcdm_hllc": -3.333965946210215
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 7.671548515458413e-12,
+                "lcdm_llf": 7.671548515458413e-12,
+                "qumond_llf": -2.396942912703536e-13,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -7.911242806728765e-12,
+                "qumond_minus_lcdm_hllc": -7.911242806728765e-12
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              }
+            }
+          }
+        ]
+      },
+      "qumond_peak": {
+        "centre_box": [
+          0.5037841796875,
+          0.5155029296875,
+          0.4766845703125
+        ],
+        "local_gas_cells": {
+          "lcdm_hllc": 5695,
+          "lcdm_llf": 5695,
+          "qumond_llf": 5695
+        },
+        "status": "measured",
+        "normal": [
+          0.7176743901547147,
+          0.4842181493418271,
+          0.5004760269623656
+        ],
+        "bulk_velocity_kms": {
+          "lcdm_hllc": [
+            7.711454398538825,
+            21.405755638946964,
+            -27.965073478572297
+          ],
+          "lcdm_llf": [
+            7.711454398538825,
+            21.405755638946964,
+            -27.965073478572297
+          ],
+          "qumond_llf": [
+            8.830626585137813,
+            6.575902015983879,
+            -11.621127841137167
+          ]
+        },
+        "rings": [
+          {
+            "radius_kpc": 0.25,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": 0.014998747008851829,
+                "lcdm_llf": 0.014998747008851829,
+                "qumond_llf": 2.8649620059086273e-05,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.014970097388792743,
+                "qumond_minus_lcdm_hllc": -0.014970097388792743
+              },
+              "vr_kms": {
+                "lcdm_hllc": 0.0409924763092849,
+                "lcdm_llf": 0.0409924763092849,
+                "qumond_llf": 0.006661814044213238,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.034330662265071664,
+                "qumond_minus_lcdm_hllc": -0.034330662265071664
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 0.24681343926913218,
+                "lcdm_llf": 0.24681343926913218,
+                "qumond_llf": 0.007371964077584019,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.23944147519154815,
+                "qumond_minus_lcdm_hllc": -0.23944147519154815
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 0.2405890093157046,
+                "lcdm_llf": 0.2405890093157046,
+                "qumond_llf": 0.0038683349219718983,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.2367206743937327,
+                "qumond_minus_lcdm_hllc": -0.2367206743937327
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": -4.8307730379890506e-14,
+                "lcdm_llf": -4.8307730379890506e-14,
+                "qumond_llf": -5.490933514533916e-15,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 4.281679686535659e-14,
+                "qumond_minus_lcdm_hllc": 4.281679686535659e-14
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 10,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": false,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 10,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": false,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 10,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": false,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 0.5,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": 0.013914233630265331,
+                "lcdm_llf": 0.013914233630265331,
+                "qumond_llf": -0.00010669680975650987,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.014020930440021841,
+                "qumond_minus_lcdm_hllc": -0.014020930440021841
+              },
+              "vr_kms": {
+                "lcdm_hllc": 0.1354260125207275,
+                "lcdm_llf": 0.1354260125207275,
+                "qumond_llf": 0.01305646852042105,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.12236954400030645,
+                "qumond_minus_lcdm_hllc": -0.12236954400030645
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 0.4157410806209793,
+                "lcdm_llf": 0.4157410806209793,
+                "qumond_llf": 0.014303228457973102,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.4014378521630062,
+                "qumond_minus_lcdm_hllc": -0.4014378521630062
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 0.3859557835147542,
+                "lcdm_llf": 0.3859557835147542,
+                "qumond_llf": 0.006965232224212255,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.37899055129054193,
+                "qumond_minus_lcdm_hllc": -0.37899055129054193
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": -9.803487463260569e-14,
+                "lcdm_llf": -9.803487463260569e-14,
+                "qumond_llf": -1.0833808606025826e-14,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 8.720106602657986e-14,
+                "qumond_minus_lcdm_hllc": 8.720106602657986e-14
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 22,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 22,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 22,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 1.0,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": -0.004352862883274156,
+                "lcdm_llf": -0.004352862883274156,
+                "qumond_llf": 8.302066069960825e-06,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.004361164949344117,
+                "qumond_minus_lcdm_hllc": 0.004361164949344117
+              },
+              "vr_kms": {
+                "lcdm_hllc": 0.17358237599891835,
+                "lcdm_llf": 0.17358237599891835,
+                "qumond_llf": 0.028386201735247207,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.14519617426367115,
+                "qumond_minus_lcdm_hllc": -0.14519617426367115
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 0.7438193789975996,
+                "lcdm_llf": 0.7438193789975996,
+                "qumond_llf": 0.031363368815229276,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.7124560101823704,
+                "qumond_minus_lcdm_hllc": -0.7124560101823704
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 0.7225130305123237,
+                "lcdm_llf": 0.7225130305123237,
+                "qumond_llf": 0.012642906493742424,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.7098701240185813,
+                "qumond_minus_lcdm_hllc": -0.7098701240185813
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": -1.4727989625662046e-13,
+                "lcdm_llf": -1.4727989625662046e-13,
+                "qumond_llf": -1.6970544891012724e-14,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 1.3030935136560775e-13,
+                "qumond_minus_lcdm_hllc": 1.3030935136560775e-13
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": -0.01840815726452264,
+                "lcdm_llf": -0.01840815726452264,
+                "qumond_llf": 1.2671637852590748e-08,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.018408169936160495,
+                "qumond_minus_lcdm_hllc": 0.018408169936160495
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": -1.7463168683082664,
+                "lcdm_llf": -1.7463168683082664,
+                "qumond_llf": -0.0034346855501593324,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 1.7428821827581071,
+                "qumond_minus_lcdm_hllc": 1.7428821827581071
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 48,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 48,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 48,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 2.0,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": 0.026224212462602203,
+                "lcdm_llf": 0.026224212462602203,
+                "qumond_llf": 8.079503639248743e-06,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.026216132958962954,
+                "qumond_minus_lcdm_hllc": -0.026216132958962954
+              },
+              "vr_kms": {
+                "lcdm_hllc": -0.024869889843834994,
+                "lcdm_llf": -0.024869889843834994,
+                "qumond_llf": 0.056655681120992445,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.08152557096482743,
+                "qumond_minus_lcdm_hllc": 0.08152557096482743
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 1.401678733108433,
+                "lcdm_llf": 1.401678733108433,
+                "qumond_llf": 0.06229863613501304,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.33938009697342,
+                "qumond_minus_lcdm_hllc": -1.33938009697342
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 1.3683753745232274,
+                "lcdm_llf": 1.3683753745232274,
+                "qumond_llf": 0.02592523957073249,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.3424501349524949,
+                "qumond_minus_lcdm_hllc": -1.3424501349524949
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 7.325914349336935e-14,
+                "lcdm_llf": 7.325914349336935e-14,
+                "qumond_llf": -3.8028554389483795e-14,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.1128769788285314e-13,
+                "qumond_minus_lcdm_hllc": -1.1128769788285314e-13
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": -0.0083907867242626,
+                "lcdm_llf": -0.0083907867242626,
+                "qumond_llf": 3.2277436498450944e-07,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.008391109498627584,
+                "qumond_minus_lcdm_hllc": 0.008391109498627584
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": -3.9757598195251047,
+                "lcdm_llf": -3.9757598195251047,
+                "qumond_llf": -0.01367024962258663,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 3.9620895699025183,
+                "qumond_minus_lcdm_hllc": 3.9620895699025183
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 62,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 62,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 62,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.1809520606985814,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 4.0,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": 0.1761282126536394,
+                "lcdm_llf": 0.1761282126536394,
+                "qumond_llf": 0.00019301519499884899,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -0.17593519745864056,
+                "qumond_minus_lcdm_hllc": -0.17593519745864056
+              },
+              "vr_kms": {
+                "lcdm_hllc": -0.960552067322423,
+                "lcdm_llf": -0.960552067322423,
+                "qumond_llf": 0.11382581383832086,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 1.0743778811607438,
+                "qumond_minus_lcdm_hllc": 1.0743778811607438
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 1.8642184584929973,
+                "lcdm_llf": 1.8642184584929973,
+                "qumond_llf": 0.12516947641700318,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.739048982075994,
+                "qumond_minus_lcdm_hllc": -1.739048982075994
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 1.9028583438964086,
+                "lcdm_llf": 1.9028583438964086,
+                "qumond_llf": 0.05197089266057878,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.8508874512358298,
+                "qumond_minus_lcdm_hllc": -1.8508874512358298
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 9.444212388415965e-13,
+                "lcdm_llf": 9.444212388415965e-13,
+                "qumond_llf": -7.573574297964032e-14,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -1.020156981821237e-12,
+                "qumond_minus_lcdm_hllc": -1.020156981821237e-12
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": -0.00818109950870198,
+                "lcdm_llf": -0.00818109950870198,
+                "qumond_llf": 1.0686905185681788e-05,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.008191786413887662,
+                "qumond_minus_lcdm_hllc": 0.008191786413887662
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": -7.70133696670162,
+                "lcdm_llf": -7.70133696670162,
+                "qumond_llf": -0.055124455788892635,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 7.646212510912727,
+                "qumond_minus_lcdm_hllc": 7.646212510912727
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.18095206069858222,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 63,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.3619041213971628,
+                "resolved": true,
+                "radial_stencil_resolved": true,
+                "streaming_dominates": false
+              }
+            }
+          },
+          {
+            "radius_kpc": 8.0,
+            "differences": {
+              "vphi_kms": {
+                "lcdm_hllc": -0.0723959815661743,
+                "lcdm_llf": -0.0723959815661743,
+                "qumond_llf": 0.00026282391294558147,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 0.07265880547911988,
+                "qumond_minus_lcdm_hllc": 0.07265880547911988
+              },
+              "vr_kms": {
+                "lcdm_hllc": -0.8819462264829464,
+                "lcdm_llf": -0.8819462264829464,
+                "qumond_llf": 0.2283488224296266,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": 1.110295048912573,
+                "qumond_minus_lcdm_hllc": 1.110295048912573
+              },
+              "vr_rms_kms": {
+                "lcdm_hllc": 2.978299801037474,
+                "lcdm_llf": 2.978299801037474,
+                "qumond_llf": 0.25113800222061883,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -2.727161798816855,
+                "qumond_minus_lcdm_hllc": -2.727161798816855
+              },
+              "sigma_phi_kms": {
+                "lcdm_hllc": 2.7807880090143864,
+                "lcdm_llf": 2.7807880090143864,
+                "qumond_llf": 0.10419065932724271,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -2.676597349687144,
+                "qumond_minus_lcdm_hllc": -2.676597349687144
+              },
+              "inward_force_m_s2": {
+                "lcdm_hllc": 8.171696885436725e-14,
+                "lcdm_llf": 8.171696885436725e-14,
+                "qumond_llf": -1.4684602816482498e-13,
+                "lcdm_llf_minus_hllc": 0.0,
+                "qumond_minus_lcdm_llf": -2.2856299701919226e-13,
+                "qumond_minus_lcdm_hllc": -2.2856299701919226e-13
+              },
+              "thermal_support_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              },
+              "radial_momentum_flux_km2_s2": {
+                "lcdm_hllc": null,
+                "lcdm_llf": null,
+                "qumond_llf": null,
+                "lcdm_llf_minus_hllc": null,
+                "qumond_minus_lcdm_llf": null,
+                "qumond_minus_lcdm_hllc": null
+              }
+            },
+            "sampling": {
+              "lcdm_hllc": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.36190412139716444,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "lcdm_llf": {
+                "cells": 64,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 0.36190412139716444,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              },
+              "qumond_llf": {
+                "cells": 62,
+                "centre_cell_samples": 0,
+                "largest_cell_kpc": 1.4476164855886513,
+                "resolved": true,
+                "radial_stencil_resolved": false,
+                "streaming_dominates": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

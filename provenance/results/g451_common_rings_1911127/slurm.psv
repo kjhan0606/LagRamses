@@ -1,0 +1,5 @@
+JobID|JobName|State|ExitCode|Elapsed|Start|End|ReqMem|MaxRSS|SubmitLine
+1910401|rar-g451-hydro-compare|CANCELLED by 10396|0:0|00:00:00|None|2026-12-31T19:40:47|1G||sbatch --parsable --kill-on-invalid-dep=yes --dependency=afterok:1910400:1910332:1910387 provenance/tools/g451_hydro_compare.sbatch 8fca62f2a87eee96ae6c4e9467b6ee6e96f90e13 1910332 1910387 z39
+1911127|rar-g451-common-rings-check|COMPLETED|0:0|00:00:49|2026-12-31T19:38:31|2026-12-31T19:39:20|4G||sbatch --parsable --job-name=rar-g451-common-rings-check --kill-on-invalid-dep=yes provenance/tools/g451_hydro_compare.sbatch 47b3e8592e90c50ad7ddf0e5a9dbab55778ef6b6 1890162 1890162 step621
+1911127.batch|batch|COMPLETED|0:0|00:00:49|2026-12-31T19:38:31|2026-12-31T19:39:20||69884K|
+1911145|rar-g451-hydro-compare|PENDING|0:0|00:00:00|Unknown|Unknown|4G||sbatch --parsable --hold --kill-on-invalid-dep=yes --job-name=rar-g451-hydro-compare --dependency=afterok:1910332:1910387 provenance/tools/g451_hydro_compare.sbatch 47b3e8592e90c50ad7ddf0e5a9dbab55778ef6b6 1910332 1910387 z39
