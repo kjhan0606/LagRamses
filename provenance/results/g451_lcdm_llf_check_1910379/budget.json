@@ -1,0 +1,9 @@
+{
+  "transport": "llf_sonic_minmod",
+  "first_saved_step": 772,
+  "final_step": 774,
+  "final_aexp": 0.02004314695366808,
+  "steps": 2,
+  "maximum_relative_gas_mass_error": 3.852473895449293e-14,
+  "new_snapshots": 0
+}

@@ -1,0 +1,14 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_llf_check_l_1910379/effective.nml",
+  "start_step": 772,
+  "start_aexp": 0.020007157295233988,
+  "noutput": 1,
+  "scheduled_aout": 1.1,
+  "periodic_steps": 1000000000,
+  "expected_new_dumps": 0,
+  "expected_backups": 0,
+  "estimated_dump_bytes": 17004660696,
+  "free_bytes": 29889533050880,
+  "hydro_transport": "llf_sonic_minmod",
+  "nstepmax": 774
+}
