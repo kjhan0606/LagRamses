@@ -13,9 +13,9 @@ were checked after the updates. The paired (z=39) analysis still uses
 ## L13 input preparation
 
 At 02:53 KST the two preparation jobs gained access to the
-\`normal2\` partition. With the same resource requests, Slurm's
-\`--test-only\` estimates were 01:48:53 KST
-on 2 January in \`normal2\` and 09:25:53 KST on
+`normal2` partition. With the same resource requests, Slurm's
+`--test-only` estimates were 01:48:53 KST
+on 2 January in `normal2` and 09:25:53 KST on
 4 January in the original partition set. The [preflight table](preparation.tsv)
 separates the test estimates from the state of the live jobs. Both
 jobs kept their IDs, resources and priority. The two first-step
