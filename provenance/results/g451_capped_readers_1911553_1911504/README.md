@@ -37,3 +37,11 @@ hydro fields (1911449), both derived from the same L13 initial-condition
 job (1911419). The archived reader results establish that the L12 cutoff
 is usable for a one-step control. Checking resolution dependence and
 measuring rotation curves require the corresponding evolved G451 outputs.
+
+The L13 first-step jobs are 1911644 (ΛCDM) and 1911526 (QUMOND).
+Job 1911644 replaced the pending ΛCDM job 1911525 to use build 1911552,
+the same executable used for the L12 ΛCDM check. It requires a native
+record of the initial refinement map and stellar-birth selector at every
+level from L9 through L13. Both L13 jobs depend on the same hydro input
+job (1911449). The QUMOND jobs use the native map-based initialization
+at both resolutions.
