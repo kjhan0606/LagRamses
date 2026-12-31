@@ -9,3 +9,14 @@ The job IDs, MPI ranks, memory, wall limits and registered dependencies
 were checked after the updates. The paired (z=39) analysis still uses
 `afterok:1913267`. The scheduler showed both evolution jobs as pending at
 02:48:54 KST and estimated their starts at 08:02:05 KST on 2 January.
+
+## L13 input preparation
+
+At 02:53 KST the two preparation jobs gained access to the
+\`normal2\` partition. With the same resource requests, Slurm's
+\`--test-only\` estimates were 01:48:53 KST
+on 2 January in \`normal2\` and 09:25:53 KST on
+4 January in the original partition set. The [preflight table](preparation.tsv)
+separates the test estimates from the state of the live jobs. Both
+jobs kept their IDs, resources and priority. The two first-step
+integrations still wait for job 1912085.
