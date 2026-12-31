@@ -1,0 +1,30 @@
+{
+  "model": "q",
+  "initial_gas_mass_box": 1.00000002426079,
+  "inventory_epoch": 0.01000947043329947,
+  "inventory_leaves": 265024383,
+  "hydrogen_fraction": 0.7599999904632578,
+  "helium_fraction": 0.2399999946355865,
+  "tagged_gas": {
+    "cells": 245206888,
+    "floored_cells": 0,
+    "raw_mass_box": 0.00044594533181563156,
+    "floor_added_mass_box": 0.0,
+    "expected_mass_box": 0.00044594533181563156,
+    "measured_mass_box": 0.0004459453426346238,
+    "relative_difference": 2.4260803810349785e-08
+  },
+  "initial_cdm": 0,
+  "force_rms_code": [
+    6.425230500682964e-07,
+    6.440437428867449e-07,
+    6.440437428867449e-07
+  ],
+  "max_relative_solver_residual": 9.34321237654863e-10,
+  "finest_ic_level": 13,
+  "final_aexp": 0.01000947043329947,
+  "final_gas_mass_box": 1.00000002426079,
+  "relative_baryon_mass_change": 0.0,
+  "final_stars": 0,
+  "final_sinks": 0
+}
