@@ -1,0 +1,328 @@
+{
+  "z39_deck": true,
+  "recovered_writer": 64,
+  "writer_check": true,
+  "staged_after_z39": true,
+  "z29_output_headers": true,
+  "llf_recovery_template": true,
+  "example_commands": [
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z29-l",
+      "--dependency=afterok:95",
+      "--ntasks=32",
+      "--mem-per-cpu=8G",
+      "--time=15:00:00",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_resume.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "g451",
+      "--recovered-z39",
+      "1804895",
+      "l",
+      "91",
+      "a05c73df7de63d701719341741a2a3ba1e9035feeb45a2a6686ea406d58866ad"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z29-q",
+      "--dependency=afterok:95",
+      "--ntasks=64",
+      "--mem-per-cpu=6G",
+      "--time=15:00:00",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_resume.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "g451",
+      "--recovered-z39",
+      "91",
+      "q",
+      "1804895",
+      "c01efe7ef06a70885c850a7694789477c88103848b8736b880829215c3c1f7e0"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z29-kin",
+      "--time=00:30:00",
+      "--mem=8G",
+      "--dependency=afterok:95:100:101",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_pair_update.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "z29",
+      "98",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "100",
+      "101"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-forward-z29",
+      "--dependency=afterok:95:102",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_forward.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "29",
+      "100",
+      "101",
+      "102",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-rar-z29",
+      "--dependency=afterok:95:102",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_rar_epoch.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "102",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+  ],
+  "analysis_failure_logged": true,
+  "first_births": {
+    "l": {
+      "before": {
+        "step": 1020,
+        "aexp": 0.025,
+        "ranks": 8,
+        "species": {
+          "total": 51043042,
+          "dm": 51043042,
+          "stars": 0,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "inventory": {
+          "particles": 51043042,
+          "active_stars": 0,
+          "cumulative_births": 0,
+          "sinks": 0,
+          "nonzero_particle_epochs": 0,
+          "active_stellar_mass_code": 0.0,
+          "active_initial_stellar_mass_code": 0.0
+        },
+        "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sink_serial": 0,
+        "sink_ids": [],
+        "sink_mass": [],
+        "cloud_count": [],
+        "cloud_mass": [],
+        "pending": {},
+        "legacy_text_header": {
+          "total": 51043042,
+          "dm": 0,
+          "stars": 0,
+          "sinks": 0,
+          "clouds": 51043042
+        }
+      },
+      "after": {
+        "step": 1340,
+        "aexp": 0.03333333333333333,
+        "ranks": 32,
+        "species": {
+          "total": 51045152,
+          "dm": 51043042,
+          "stars": 1,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "inventory": {
+          "particles": 51045152,
+          "active_stars": 1,
+          "cumulative_births": 1,
+          "sinks": 1,
+          "nonzero_particle_epochs": 1,
+          "active_stellar_mass_code": 2e-09,
+          "active_initial_stellar_mass_code": 3e-09
+        },
+        "star_sha256": "56ffd789ca1d58065eccdf817cec0d8029b51ed909a8abc2ae8dfc486b70ef96",
+        "sink_serial": 1,
+        "sink_ids": [
+          1
+        ],
+        "sink_mass": [
+          0.03125
+        ],
+        "cloud_count": [
+          2109
+        ],
+        "cloud_mass": [
+          0.03124999999999926
+        ],
+        "pending": {
+          "agn_heat_pending_erg": 0.0,
+          "agn_jet_pending_erg": 0.0,
+          "agn_loading_pending_mass": 0.0,
+          "agn_deferred_pending_erg": 0.0,
+          "agn_radiation_pending_erg": 0.0
+        }
+      },
+      "preserved_stars": 0,
+      "new_stars": 1,
+      "new_initial_mass": 3e-09,
+      "old_stellar_mass_returned": 0.0,
+      "new_stellar_mass_returned": 9.999999999999999e-10,
+      "new_sink_ids": [
+        1
+      ]
+    },
+    "q": {
+      "before": {
+        "step": 779,
+        "aexp": 0.025,
+        "ranks": 64,
+        "species": {
+          "total": 0,
+          "dm": 0,
+          "stars": 0,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "inventory": {
+          "particles": 0,
+          "active_stars": 0,
+          "cumulative_births": 0,
+          "sinks": 0,
+          "nonzero_particle_epochs": 0,
+          "active_stellar_mass_code": 0.0,
+          "active_initial_stellar_mass_code": 0.0
+        },
+        "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sink_serial": 0,
+        "sink_ids": [],
+        "sink_mass": [],
+        "cloud_count": [],
+        "cloud_mass": [],
+        "pending": {}
+      },
+      "after": {
+        "step": 959,
+        "aexp": 0.03333333333333333,
+        "ranks": 64,
+        "species": {
+          "total": 1,
+          "dm": 0,
+          "stars": 1,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "inventory": {
+          "particles": 1,
+          "active_stars": 1,
+          "cumulative_births": 1,
+          "sinks": 0,
+          "nonzero_particle_epochs": 1,
+          "active_stellar_mass_code": 2e-09,
+          "active_initial_stellar_mass_code": 3e-09
+        },
+        "star_sha256": "060b30e1abda941e7dd381a914448c5070a818d640d3ca83bb8f83c81f5acc09",
+        "sink_serial": 0,
+        "sink_ids": [],
+        "sink_mass": [],
+        "cloud_count": [],
+        "cloud_mass": [],
+        "pending": {}
+      },
+      "preserved_stars": 0,
+      "new_stars": 1,
+      "new_initial_mass": 3e-09,
+      "old_stellar_mass_returned": 0.0,
+      "new_stellar_mass_returned": 9.999999999999999e-10,
+      "new_sink_ids": []
+    }
+  },
+  "later_commands": [
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z19-l",
+      "--dependency=afterok:195",
+      "--ntasks=32",
+      "--mem-per-cpu=8G",
+      "--time=15:00:00",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_resume.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "g451",
+      "--same-z24",
+      "180",
+      "l",
+      "181",
+      "a05c73df7de63d701719341741a2a3ba1e9035feeb45a2a6686ea406d58866ad"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z19-q",
+      "--dependency=afterok:195",
+      "--ntasks=64",
+      "--mem-per-cpu=6G",
+      "--time=15:00:00",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_resume.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "g451",
+      "--same-z24",
+      "181",
+      "q",
+      "180",
+      "c01efe7ef06a70885c850a7694789477c88103848b8736b880829215c3c1f7e0"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-z19-kin",
+      "--time=00:30:00",
+      "--mem=8G",
+      "--dependency=afterok:195:200:201",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_pair_update.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "z19",
+      "182",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "200",
+      "201",
+      "180",
+      "181",
+      "00007"
+    ],
+    [
+      "sbatch",
+      "--parsable",
+      "--partition=normal",
+      "--kill-on-invalid-dep=yes",
+      "--no-requeue",
+      "--job-name=rar-g451-rar-z19",
+      "--dependency=afterok:195:202",
+      "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1910505/tools/g451_rar_epoch.sbatch",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "202",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+  ],
+  "hydro_launched": false
+}
