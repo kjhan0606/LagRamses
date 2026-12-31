@@ -1,0 +1,22 @@
+{
+  "l": {
+    "predicted_mesh_leaves": 275124942,
+    "reference_leaves": 51043042,
+    "reference_peak_gib": 51.0,
+    "expected_peak_gib": 639.5595800799257,
+    "requested_gib": 800.0,
+    "minimum_gib_with_headroom": 799.4494750999071,
+    "reference_job": 1801736,
+    "fixed_capacity_allowance_gib": 364.66663694381714
+  },
+  "q": {
+    "predicted_mesh_leaves": 275124942,
+    "reference_leaves": 48444026,
+    "reference_peak_gib": 153.0,
+    "expected_peak_gib": 1133.637693299724,
+    "requested_gib": 1536.0,
+    "minimum_gib_with_headroom": 1417.0471166246552,
+    "reference_job": 1801737,
+    "fixed_capacity_allowance_gib": 264.7149467468262
+  }
+}
