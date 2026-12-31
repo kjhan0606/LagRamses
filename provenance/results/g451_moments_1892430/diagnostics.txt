@@ -1,0 +1,2 @@
+PASS uniform gravity, inward and outward accelerations, bulk velocity and free expansion
+160 0.011699877790578905 1.0000544367959319 -8.223580190835634e-05 -8.218269952578843e-05

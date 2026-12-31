@@ -1,0 +1,8 @@
+test_flux (__main__.Checks.test_flux) ... ok
+test_shifts_and_exclusion (__main__.Checks.test_shifts_and_exclusion) ... ok
+test_signs_and_matched_subsets (__main__.Checks.test_signs_and_matched_subsets) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.011s
+
+OK
