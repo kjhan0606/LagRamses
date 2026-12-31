@@ -1,0 +1,10 @@
+1911058|rar-g451-forward-z39|PENDING|afterok:1910331(unfulfilled),afterok:1910332(unfulfilled)
+1911057|rar-g451-res-z39|PENDING|afterok:1910332(unfulfilled)
+1910332|rar-g451-z39-kin|PENDING|afterok:1910324(unfulfilled),afterok:1804895(unfulfilled)
+1910331|rar-g451-z39-mass|PENDING|afterok:1910324(unfulfilled),afterok:1804895(unfulfilled)
+1804895|rar-g451-z39-l|RUNNING|(null)
+1910324|rar-g451-z39-q|RUNNING|(null)
+1910632|rar-g451-forward-z39|CANCELLED by 10396|sbatch --parsable --hold --kill-on-invalid-dep=yes --job-name=rar-g451-forward-z39 --dependency=afterok:1910331:1910332:1910616 provenance/tools/g451_forward.sbatch be15893b0d55590a89e757655b4b2d1c84dade6b 39 1804895 1910324 1910332 b65e44a491afbf151fc5950c2ac87833937e20ec 1910331
+1910651|rar-g451-res-z39|CANCELLED by 10396|sbatch --parsable --job-name=rar-g451-res-z39 --kill-on-invalid-dep=yes --dependency=afterok:1910332 provenance/tools/g451_resolution.sbatch b65e44a491afbf151fc5950c2ac87833937e20ec z39 1910332 1910324
+1911057|rar-g451-res-z39|PENDING|sbatch --parsable --hold --kill-on-invalid-dep=yes --job-name=rar-g451-res-z39 --dependency=afterok:1910332 provenance/tools/g451_resolution.sbatch dd8e1a3986013de4f5950432399da966aa0e5aaf z39 1910332 1910324 b65e44a491afbf151fc5950c2ac87833937e20ec
+1911058|rar-g451-forward-z39|PENDING|sbatch --parsable --hold --kill-on-invalid-dep=yes --job-name=rar-g451-forward-z39 --dependency=afterok:1910331:1910332 provenance/tools/g451_forward.sbatch dd8e1a3986013de4f5950432399da966aa0e5aaf 39 1804895 1910324 1910332 b65e44a491afbf151fc5950c2ac87833937e20ec 1910331
