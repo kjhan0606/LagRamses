@@ -1,0 +1,75 @@
+{
+  "first_completed_state": 622,
+  "last_common_completed_state": 648,
+  "shared_updates": 27,
+  "matched_force_records": 82,
+  "final_overlap_population": {
+    "logged_step": 647,
+    "aexp": 0.02074823095091648,
+    "z": 47.196880127547864,
+    "leaf_cells": 48557797,
+    "stars": 0,
+    "sinks": 0
+  },
+  "matched_deck_sha256": "e7dce78f954588345aa05ca27e2ee66880f829d5bbf6a4e76c95ba21bdb5c890",
+  "same_checkpoint": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+  "binaries": {
+    "16": "4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9",
+    "64": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78"
+  },
+  "sources": {
+    "overlap16": {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1907888/rank_0.log",
+      "bytes": 1242348,
+      "sha256": "a0bb740197ee19d153f3d7f9cb7d3ff2c2b4b0395c498cbf580ebd3edfb70548"
+    },
+    "overlap64": {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910061/rank_0.log",
+      "bytes": 1296682,
+      "sha256": "9c4981a3196de787392bac741dacbe8048dbd221c2bea72b8087beac9870edf3"
+    },
+    "qumond_live": {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910061/rank_0.log",
+      "bytes": 1296682,
+      "sha256": "9c4981a3196de787392bac741dacbe8048dbd221c2bea72b8087beac9870edf3"
+    },
+    "lcdm_live": {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1804895/rank_0.log",
+      "bytes": 3134062,
+      "sha256": "a044686ff02402b9c91478b79b25a7a28c528161e890e93137f5557239c96860"
+    }
+  },
+  "maximum_absolute_clock_change": 9.992007221626409e-15,
+  "maximum_absolute_scale_factor_change": 0.0,
+  "maximum_relative_force_rms_change": 9.880984919163893e-15,
+  "maximum_relative_gas_mass_change": 3.9968028886505635e-14,
+  "maximum_relative_gas_energy_change": 5.1514348342607263e-14,
+  "maximum_absolute_momentum_change_code": 2.931792788683947e-18,
+  "maximum_momentum_change_over_sqrt_2ME": 2.4170440141362e-14,
+  "peak_relative_poisson_residual": {
+    "old16": 9.482239639398889e-10,
+    "recovered64_overlap": 9.482200529036236e-10,
+    "recovered64_at_latest": 9.482200529036236e-10
+  },
+  "wall_seconds_per_coarse_step_16": 405.8073076923077,
+  "wall_seconds_per_coarse_step_64": 115.11923076923077,
+  "ratio_of_wall_times": 3.525104406802312,
+  "latest_inventory": {
+    "qumond": {
+      "logged_step": 647,
+      "aexp": 0.02074823095091648,
+      "z": 47.196880127547864,
+      "leaf_cells": 48557797,
+      "stars": 0,
+      "sinks": 0
+    },
+    "lcdm": {
+      "logged_step": 909,
+      "aexp": 0.02265358133914896,
+      "z": 43.143130617137444,
+      "leaf_cells": 52570106,
+      "stars": 0,
+      "sinks": 0
+    }
+  }
+}
