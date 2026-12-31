@@ -21,29 +21,37 @@ def config(path):
     return cfg
 
 
+def relink(parent, executable, sources):
+    builddir = parent / "build"
+    flags = (builddir / "CMakeFiles/MUSIC.dir/flags.make").read_text()
+    link = shlex.split((builddir / "CMakeFiles/MUSIC.dir/link.txt").read_text())
+    assert link[link.index("-o") + 1] == "MUSIC"
+    args = []
+    for key in ("DEFINES", "INCLUDES", "FLAGS"):
+        args.extend(shlex.split(re.search(rf"^CXX_{key} = (.*)$", flags, re.M)[1]))
+    for component, source in sources.items():
+        obj = f"CMakeFiles/MUSIC.dir/src/{component}.cc.o"
+        assert link.count(obj) == 1
+        compiled = source.with_suffix(".o")
+        subprocess.run([link[0], *args, "-c", str(source), "-o", str(compiled)], check=True)
+        link[link.index(obj)] = str(compiled.resolve())
+    link[link.index("-o") + 1] = str(executable.resolve())
+    subprocess.run(link, cwd=builddir, check=True)
+
+
 def build(parent):
-    builddir = parent/"build"
-    src = (parent/"source/src/main.cc").read_text()
+    src = (parent / "source/src/main.cc").read_text()
     anchor = "rh_TF.output_log();"
     assert src.count(anchor) == 1
-    Path("geometry.cc").write_text(src.replace(anchor, anchor + """
+    source = Path("geometry.cc")
+    source.write_text(src.replace(anchor, anchor + """
     LOGUSER("RAR_GEOMETRY_COMPLETE");
 #ifdef USE_MPI
     MPI_Finalize();
 #endif
     return EXIT_SUCCESS;
 """))
-    flags = (builddir/"CMakeFiles/MUSIC.dir/flags.make").read_text()
-    link = shlex.split((builddir/"CMakeFiles/MUSIC.dir/link.txt").read_text())
-    obj = "CMakeFiles/MUSIC.dir/src/main.cc.o"
-    assert link.count(obj)==1 and link[link.index("-o")+1]=="MUSIC"
-    args = []
-    for key in ("DEFINES", "INCLUDES", "FLAGS"):
-        args.extend(shlex.split(re.search(rf"^CXX_{key} = (.*)$", flags, re.M)[1]))
-    subprocess.run([link[0], *args, "-c", "geometry.cc", "-o", "geometry.o"], check=True)
-    link[link.index(obj)] = str(Path("geometry.o").resolve())
-    link[link.index("-o")+1] = str(Path("native_geometry").resolve())
-    subprocess.run(link, cwd=builddir, check=True)
+    relink(parent, Path("native_geometry"), {"main": source})
 
 
 def prepare(target_root, lcdm, qumond, *, boxed=False):
