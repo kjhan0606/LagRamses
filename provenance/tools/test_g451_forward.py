@@ -37,10 +37,11 @@ def stamps(path, policy, state, bill, ranks, job, dt):
     bill.update(JobIDRaw=job, ElapsedRaw=str(dt*n+110))
 
 
-def example(root, jobs, table):
+def example(root, jobs, table, *, l_ranks=8):
     paths = {}
+    l_sample, l_seconds = ('1804770', 219) if l_ranks == 8 else ('1897532', 72)
     for model, sample, step0, step1, ranks, dt in (
-        ('l','1804770',772,1020,8,219),('q','1897270',621,779,64,122)):
+        ('l',l_sample,772,1020,l_ranks,l_seconds),('q','1897270',621,779,64,122)):
         job = jobs[model]
         path = root/f'g451_z39_{model}_{job}'
         paths[model] = path
@@ -288,6 +289,41 @@ def test():
             assert restart.verify_output(child,m)==child/'output_00006/data_00006.h5'
             assert restart.interval(m,6,'same29')==(29,24,policy['reader_ranks'])
             first_births[m] = first_birth(m, paths[m], child, policy)
+        fixed_root = root/'fixed_z39'
+        fixed_root.mkdir()
+        fixed_jobs = dict(l='192', q='191')
+        fixed_paths = example(fixed_root, fixed_jobs, table, l_ranks=32)
+        for m in ('l', 'q'):
+            folder = fixed_paths[m]
+            policy_file = folder/'policy.json'
+            policy = forward.load(policy_file)
+            policy.update(hydro_transport=transport)
+            if m == 'q':
+                shutil.copyfile(retry/'effective.nml', folder/'effective.nml')
+                overlap_file = folder/'overlap.json'
+                save(overlap_file, forward.load(overlap_file) | dict(hydro_transport=transport))
+            else:
+                text_file = folder/'effective.nml'
+                edited = restart.edit_hydro_transport(text_file.read_text(), transport)
+                edited = restart.replace(edited, 'ngridmax', 5000000, 0)
+                edited = restart.replace(edited, 'npartmax', 32000000, 0)
+                text_file.write_text(edited)
+                policy.update(route='llf32', model='l', writer_ranks=8, reader_ranks=32,
+                              input_number=4, output_number=5, nstepmax=1284)
+                (folder/'ramses_final3d').symlink_to(BASE/'builds'/restart.LAYOUT['l'][0]/'source/bin/ramses_final3d')
+                save(folder/'overlap.json', dict(model='l', step=772, saved_aexp=CHECKPOINT,
+                                                 writer_ranks=8, reader_ranks=32))
+            save(policy_file, policy)
+            add_population(folder, m, 5, 0, pre_stellar=True)
+        table['192.0']['MaxRSS'] = '6968364K'
+        with chdir(fixed_root):
+            fixed_plan = forward.plan_first(fixed_paths, fixed_jobs, table, BASE/'builds', ROOT)
+        assert fixed_plan['mode'] == '--same-z39' and fixed_plan['target_z'] == 29
+        assert all(row['policy']['preserve_hilbert'] for row in fixed_plan['models'].values())
+        assert fixed_plan['models']['l']['resources']['requested_per_rank_gib'] == 10
+        assert fixed_plan['models']['q']['resources']['requested_per_rank_gib'] == 6
+        assert '--mem-per-cpu=10G' in forward.hydro_args('a'*40, '103', 39, fixed_jobs, 'l', fixed_plan)
+
         # Exercise the final branch and confirm an analysis submission failure leaves
         # the simulation graph usable. All submissions here are in-memory fixtures.
         later_commands = []
@@ -389,6 +425,8 @@ def test():
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
+                                  same_rank_z39_mode=fixed_plan['mode'],
+                                  same_rank_z39_l_mem_gib=fixed_plan['models']['l']['resources']['requested_per_rank_gib'],
                                   first_births=first_births,
                                   later_commands=later_commands,review_z19_commands=z19_commands,
                                   after_z19_commands=late_commands,after_z14_commands=z9_commands,

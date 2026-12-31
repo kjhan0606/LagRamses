@@ -26,10 +26,17 @@ RUNTIME = '141de52797318a506881ed8ff755f5c1b97d3d15814b6ca6a18c95ea968ca334'
 
 # Source redshift, target redshift and LCDM checkpoint number. QUMOND
 # can be one checkpoint ahead after the earlier split at z=34.
-FIXED_EPOCHS = {'same29': (29, 24, 6), 'same24': (24, 19, 7),
+FIXED_EPOCHS = {'same39': (39, 29, 5), 'same29': (29, 24, 6), 'same24': (24, 19, 7),
                 'same19': (19, 14, 8), 'same14': (14, 9, 9), 'same9': (9, 7, 10)}
-FIXED_PARENTS = {'same29': ('early', 'early64'), 'same24': ('standard', 'follow', 'same29'),
+FIXED_PARENTS = {'same39': ('llf32', 'recover64'), 'same29': ('early', 'early64', 'same39'),
+                 'same24': ('standard', 'follow', 'same29'),
                  'same19': ('same24',), 'same14': ('same19',), 'same9': ('same14',)}
+
+
+def fixed_memory_gib(model, transport):
+    if model == 'q':
+        return 6
+    return 10 if transport == 'llf_sonic_minmod' else 8
 
 
 def digest(path):
@@ -104,7 +111,10 @@ def same_parent(parent, model, number, state, route):
     last = json.loads((parent/'policy.json').read_text())
     assert last['route'] in FIXED_PARENTS[route] and last['reader_ranks'] == writer
     assert last['output_number'] == number
-    path = verify_output(parent, model)
+    if route == 'same39':
+        path = verify_l32_z39(parent) if model == 'l' else verify_recovered_q39(parent)
+    else:
+        path = verify_output(parent, model)
     report, _ = snapshot(path, DM[model], writer, state)
     return report
 
@@ -132,7 +142,7 @@ def prepare(model, parent, partner, number, ranks, builds, route='standard', *, 
     last = json.loads((parent/'policy.json').read_text())
     start, end = last['start_step'], state['step']
     assert start < end <= start+512 and last['scheduled_aout'] == a
-    if route in ('early', 'early64'):
+    if route in ('early', 'early64', 'same39'):
         assert (start == 621 if model == 'q' else start > 621)
         np.testing.assert_allclose(last['start_aexp'], 0.020007157295233967, rtol=1.e-11, atol=0)
     elif same and prev < 29:
@@ -240,6 +250,45 @@ def verify_recovered_q39(run):
         np.testing.assert_allclose(h['aexp'].item(),a,rtol=1.e-12,atol=0)
         assert state['particles']==f['particles'].attrs['npart_total'].item()
         assert state['sinks']==f['sinks'].attrs['nsink'].item()
+    return data
+
+
+def verify_l32_z39(run):
+    """Check the LLF checkpoint written by the native 32-rank reader."""
+    assert re.fullmatch(r'g451_z39_l_[1-9][0-9]*', run.name)
+    policy = json.loads((run/'policy.json').read_text())
+    state = json.loads((run/'summary.json').read_text())
+    overlap = json.loads((run/'overlap.json').read_text())
+    assert policy['route'] == 'llf32' and policy['model'] == state['model'] == overlap['model'] == 'l'
+    assert policy['hydro_transport'] == 'llf_sonic_minmod'
+    assert policy['namelist'] == str((run/'effective.nml').resolve())
+    assert digest(run/'zoom_hydro_runtime.sh') == RUNTIME
+    assert digest(run/'ramses_final3d') == LAYOUT['l'][1]
+    assert policy['input_number'] == 4 and policy['output_number'] == 5
+    assert [policy['writer_ranks'], policy['reader_ranks']] == [8, 32]
+    assert [overlap['writer_ranks'], overlap['reader_ranks']] == [8, 32]
+    assert overlap['step'] == policy['start_step'] == 772 and policy['nstepmax'] == 1284
+    np.testing.assert_allclose([overlap['saved_aexp'], policy['start_aexp']], .020007157295233967,
+                               rtol=1.e-12, atol=0)
+    assert policy['scheduled_aout'] == 1/40 and policy['expected_new_dumps'] == policy['noutput'] == 1
+    assert policy['expected_backups'] == 0 and policy['periodic_steps'] == 10**9
+    text = restore_limits((run/'effective.nml').read_text())
+    text = replace(text, 'nstepmax', 1284, LAYOUT['l'][4])
+    verify_template(text, 'l', policy['hydro_transport'])
+    out = run/'output_00005'
+    assert (out/'COMPLETE').read_text().strip() == '00005'
+    data = out/'data_00005.h5'
+    assert not data.is_symlink() and data.stat().st_size == state['checkpoint_bytes']
+    assert 772 < state['step'] <= 1284
+    np.testing.assert_allclose(state['aexp'], 1/40, rtol=1.e-11, atol=0)
+    with h5py.File(data, 'r') as f:
+        check_writer(f, 'l', 32)
+        h = f['header'].attrs
+        assert h['nstep_coarse'].item() == state['step']
+        assert h['levelmin'].item() == 8 and h['nlevelmax'].item() == 20
+        np.testing.assert_allclose(h['aexp'].item(), state['aexp'], rtol=1.e-12, atol=0)
+        assert state['particles'] == f['particles'].attrs['npart_total'].item()
+        assert state['sinks'] == f['sinks'].attrs['nsink'].item()
     return data
 
 

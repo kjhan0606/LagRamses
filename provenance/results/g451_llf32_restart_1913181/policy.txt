@@ -1,0 +1,3 @@
+Two G451 LCDM LLF updates at z=48.982 on 32 shared MPI ranks, 8 GiB per rank.
+Effective input /gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l32_llf_check_1913181/effective.nml. noutput=1, aout=1.1, tout=1e100, foutput=fbackup=1e9.
+Zero planned snapshots or backups. Available bytes 27653734137856.

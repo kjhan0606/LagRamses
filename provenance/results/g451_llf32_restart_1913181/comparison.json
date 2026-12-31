@@ -1,0 +1,48 @@
+{
+  "input_step": 772,
+  "completed_updates": 2,
+  "hydro_transport": "llf_sonic_minmod",
+  "saved_writer_ranks": 8,
+  "reference_ranks": 8,
+  "tested_ranks": 32,
+  "new_snapshots": 0,
+  "seconds_per_update": {
+    "reference": [
+      229.39,
+      225.85
+    ],
+    "candidate": [
+      81.2,
+      71.19
+    ]
+  },
+  "second_update_speedup": 3.172496137097907,
+  "comparisons": {
+    "before_agn": {
+      "reference_revisited_slots": [
+        0.0,
+        0.0
+      ],
+      "measured_revisited_slots": [
+        0.0,
+        0.0
+      ],
+      "max_relative_gas_mass_difference": 2.5757174171303632e-14,
+      "max_relative_gas_energy_difference": 1.6431300764452317e-14,
+      "final_aexp": 0.02002515617145608
+    },
+    "after_cooling": {
+      "reference_revisited_slots": [
+        100879918.0,
+        100879639.0
+      ],
+      "measured_revisited_slots": [
+        100849640.0,
+        100849372.0
+      ],
+      "max_relative_gas_mass_difference": 4.4853010194856324e-14,
+      "max_relative_gas_energy_difference": 3.3861802251067274e-14,
+      "final_aexp": 0.02004314695366808
+    }
+  }
+}
