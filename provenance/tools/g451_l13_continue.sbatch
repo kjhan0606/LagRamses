@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --job-name=rar-g451-l13-continue
-#SBATCH --partition=normal
+#SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=4G
 #SBATCH --time=00:20:00
 #SBATCH --no-requeue
@@ -18,6 +18,7 @@ l=$3
 q=$4
 [[ $# == 4 && $rev =~ ^[a-f0-9]{40}$ && "$stage:$l:$q" =~ ^[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*$ ]]
 [[ $stage != "$l" && $stage != "$q" && $l != "$q" ]]
+[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 show() { git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_l13_continue.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -29,12 +30,11 @@ mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
-parents=("$root"/{artifacts.sha256,COMPLETE})
-for pair in "l:$l:1801736:1801900" "q:$q:1801737:1801899"; do
-    IFS=: read -r model current initial epoch <<<"$pair"
-    first=$base/runs/g451_first_${model}_$current
-    old=$base/runs/g451_first_${model}_$initial
-    reference=$base/runs/g451_epoch_${model}_$epoch
+verify_model() {
+    local model=$1 current=$2 initial=$3 epoch=$4
+    local first=$base/runs/g451_first_${model}_$current
+    local old=$base/runs/g451_first_${model}_$initial
+    local reference=$base/runs/g451_epoch_${model}_$epoch
     (cd "$first"
      test ! -e FAILED
      grep -Fxq "G451_INITIAL_STEP_VERIFIED $model" COMPLETE
@@ -48,26 +48,36 @@ for pair in "l:$l:1801736:1801900" "q:$q:1801737:1801899"; do
     (cd "$reference"
      grep -Fxq "G451_EPOCH_VERIFIED $model" COMPLETE
      sha256sum --strict --status -c artifacts.sha256)
-    parents+=("$first"/artifacts.sha256 "$old"/artifacts.sha256 "$reference"/artifacts.sha256)
-done
+    sha256sum "$first/artifacts.sha256" "$old/artifacts.sha256" "$reference/artifacts.sha256"
+}
+verify_model l "$l" 1801736 1801900 >lcdm_parents.sha256 2>lcdm_verify.log &
+lcdm_pid=$!
+verify_model q "$q" 1801737 1801899 >qumond_parents.sha256 2>qumond_verify.log &
+qumond_pid=$!
+status=0
+wait "$lcdm_pid" || status=$?
+wait "$qumond_pid" || status=$?
+(( status == 0 ))
+
 census=$base/analysis/zoom_first_mass_1801836
 (cd "$census"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE
  sha256sum --strict --status -c artifacts.sha256)
-parents+=("$census/artifacts.sha256")
-sha256sum "${parents[@]}" >parents.sha256
+sha256sum "$root"/{artifacts.sha256,COMPLETE} "$census/artifacts.sha256" >parents.sha256
+cat lcdm_parents.sha256 qumond_parents.sha256 >>parents.sha256
 for file in g451_l13_continue.py g451_resources.py zoom_epoch.py peak_qpp_p3_epoch.py g451_first_step.sbatch; do
     show "$file" >"$file"
 done
 sacct -P --units=K -j "$l,$q,1801736,1801737,1801900,1801899" -o \
     JobID,AllocCPUS,NTasks,MaxRSS,State,ExitCode,ElapsedRaw >accounting.psv
-sha256sum job.sbatch revision.txt ./*.py g451_first_step.sbatch accounting.psv parents.sha256 >inputs.sha256
+sha256sum job.sbatch revision.txt ./*.py g451_first_step.sbatch accounting.psv parents.sha256 \
+    lcdm_parents.sha256 qumond_parents.sha256 lcdm_verify.log qumond_verify.log >inputs.sha256
 module purge
 unset PYTHONOPTIMIZE PYTHONHOME PYTHONPATH LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 /home/kjhan/miniconda3/bin/python -sB g451_l13_continue.py "$rev" "$stage" "$l" "$q"
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 files=(plan.json)
-if test -s children.jsonl; then files+=(children.jsonl); fi
+if test -s children.jsonl; then files+=(children.jsonl scheduler_l.txt scheduler_q.txt); fi
 sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 "${files[@]}" >artifacts.sha256
 if test -s children.jsonl; then
     echo G451_L13_EPOCHS_SUBMITTED >COMPLETE

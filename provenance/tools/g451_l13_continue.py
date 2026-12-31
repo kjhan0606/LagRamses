@@ -98,25 +98,36 @@ def submit(revision, owner, stage, first_jobs, plans):
     )
     if active.strip():
         raise ValueError("G451 L13 checkpoint jobs already in the queue")
+    script = Path.cwd() / "g451_first_step.sbatch"
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith(("SLURM_", "SLURMD_", "SBATCH_"))}
+    commands = {}
+    for model, plan in plans.items():
+        commands[model] = [
+            "--partition=normal,normal1,normal2", "--no-requeue",
+            "--kill-on-invalid-dep=yes", f"--dependency=afterok:{owner}",
+            f"--job-name={job_names[model]}", f'--ntasks={plan["requested_ranks"]}',
+            f'--mem={plan["requested_node_gib"]}G', f'--time={plan["requested_hours"]:02d}:00:00',
+            str(script), revision, model, "g451", stage, "l13_epoch", first_jobs["l"], first_jobs["q"],
+        ]
+    for model, options in commands.items():
+        with open(f"scheduler_{model}.txt", "x") as log:
+            subprocess.run(["sbatch", "--test-only", *options], env=env, check=True,
+                           stdout=log, stderr=subprocess.STDOUT)
     claim = BASE / "analysis" / f"g451_l13_epoch_from_{stage}"
     claim.mkdir()
     (claim / "owner").write_text(owner + "\n")
     jobs = {}
-    for model, plan in plans.items():
-        name = job_names[model]
-        command = [
-            "sbatch", "--parsable", "--partition=normal", "--no-requeue",
-            "--kill-on-invalid-dep=yes", f"--dependency=afterok:{owner}", f"--job-name={name}",
-            f'--ntasks={plan["requested_ranks"]}', f'--mem={plan["requested_node_gib"]}G',
-            f'--time={plan["requested_hours"]:02d}:00:00',
-            str(Path.cwd() / "g451_first_step.sbatch"), revision, model, "g451", stage,
-            "l13_epoch", first_jobs["l"], first_jobs["q"],
-        ]
-        job = subprocess.check_output(command, text=True).strip().split(";")[0]
+    for model, options in commands.items():
+        command = ["sbatch", "--parsable", *options]
+        job = subprocess.check_output(command, text=True, env=env).strip().split(";")[0]
         if not re.fullmatch(r"[1-9]\d*", job) or job in jobs.values():
             raise ValueError("Invalid Slurm job id " + job)
         with (claim / "children.jsonl").open("a") as stream:
             stream.write(json.dumps(dict(job=job, model=model, command=command)) + "\n")
+        stored = subprocess.check_output(["scontrol", "write", "batch_script", job, "-"])
+        if stored != script.read_bytes():
+            raise ValueError(f"Slurm stored unexpected script for G451 {model} job {job}")
         jobs[model] = job
     shutil.copyfile(claim / "children.jsonl", "children.jsonl")
     return jobs
