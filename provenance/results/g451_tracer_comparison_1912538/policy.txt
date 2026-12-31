@@ -1,0 +1,1 @@
+Existing FIRE-2 particle apertures and thermal arrays. Save sightline fit tables and summaries.

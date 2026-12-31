@@ -1,0 +1,7 @@
+JobIDRaw|JobName|State|ExitCode|Elapsed|MaxRSS|ReqMem
+1912511|rar-g451-tracer-compare|FAILED|1:0|00:00:02||3G
+1912511.batch|batch|FAILED|1:0|00:00:02|23756K|
+1912522|rar-g451-tracer-compare|COMPLETED|0:0|00:00:22||3G
+1912522.batch|batch|COMPLETED|0:0|00:00:22|298744K|
+1912538|rar-g451-tracer-decomposition|COMPLETED|0:0|00:00:23||3G
+1912538.batch|batch|COMPLETED|0:0|00:00:23|311684K|
