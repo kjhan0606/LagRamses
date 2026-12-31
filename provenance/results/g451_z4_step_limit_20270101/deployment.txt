@@ -1,0 +1,28 @@
+2027-01-01T04:17:13+09:00
+revision=8764a176dc621ac37f10b2e28d8b329feb454d72
+new_controller=1914530
+previous_controller=1914440
+staged_script_sha256=ce714e303e7ca7f8f0480ffbc6faa5cfc16d3193bd8481227d2f2798b84a6571  -
+JobId=1914530
+JobName=rar-g451-z39-pair-pipeline
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1913267(unfulfilled)
+StartTime=Unknown
+Partition=normal,normal1,normal2
+JobId=1913267
+JobName=rar-g451-z39-l-llf32
+JobState=PENDING
+Reason=Priority
+Dependency=(null)
+StartTime=2027-01-02T08:02:05
+Partition=normal,normal1,normal2
+JobId=1913546
+JobName=rar-g451-z29-q
+JobState=PENDING
+Reason=Priority
+Dependency=(null)
+StartTime=2027-01-02T08:02:05
+Partition=normal,normal1,normal2
+1913619|CANCELLED by 10396
+1914440|CANCELLED by 10396
