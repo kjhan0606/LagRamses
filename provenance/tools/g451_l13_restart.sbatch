@@ -436,8 +436,23 @@ print(p["parent"], p["ranks"], p["node_gib"], p["rank_gib"], format(p["scheduled
         (cd "$parent"; sha256sum --strict --status -c inputs.sha256 logs.sha256 checkpoint.sha256)
         sha256sum --strict --status -c "$planner/parents.sha256"
         cp "$planner/$model.nml" effective.nml
-        cp "$parent"/{ramses_final3d,check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
-        cmp ramses_final3d "$parent/ramses_final3d"
+        binary=$parent/ramses_final3d
+        binary_proof=()
+        if [[ $parent_marker == "G451_L13_EPOCH_VERIFIED q" ]]; then
+            release=$base/builds/g451_l13_q_cooling_1915893
+            show g451_l13_q_cooling.sha256 >cooling_binary.sha256
+            if (cd "$release" && sha256sum --strict --status -c "$out/cooling_binary.sha256" parents.sha256) &&
+               (cd "$parent" && sha256sum --strict --status -c "$release/baseline.sha256"); then
+                binary=$release/ramses_final3d
+                binary_proof=(cooling_binary.sha256)
+            else
+                echo 'QUMOND cooling build verification failed. Using the verified parent executable.' >&2
+            fi
+        fi
+        cp "$binary" ramses_final3d
+        cmp ramses_final3d "$binary"
+        printf 'Restart executable %s\n' "$binary"
+        cp "$parent"/{check_qumond_cosmo_step.py,check_grafic_zoom_reader.py} .
         modules
         transport=$(py - <<'PY'
 import json
@@ -473,7 +488,8 @@ PY
             ln -s "$parent/$prior/POISSON_PHI_VALID" "$prior/"
         fi
         sha256sum job.sbatch revision.txt effective.nml policy.json ramses_final3d *.py ssp/* \
-            zoom_hydro_runtime.sh "$planner/artifacts.sha256" "$parent/checkpoint.sha256" >inputs.sha256
+            zoom_hydro_runtime.sh "$planner/artifacts.sha256" "$parent/checkpoint.sha256" \
+            "${binary_proof[@]}" >inputs.sha256
         source zoom_hydro_runtime.sh
         export RAR_HDF5_PRESERVE_HILBERT=1 RAR_STELLAR_BIRTH_LEDGER=1
         srun --mpi=pmi2 --cpu-bind=cores --distribution=block:block --kill-on-bad-exit=1 \
