@@ -9,7 +9,8 @@ within the 44 GiB memory request.
 Both workers read the verified initial conditions from job 1912083.
 The L12 output supplies the common fields for the lower-resolution
 control. The L13 output includes the primordial gas fields and the
-two [effective namelists](reader_policy.txt). The input preparation
+[effective namelists for ΛCDM](lcdm.nml.gz) and [QUMOND](qumond.nml.gz).
+The input preparation
 wrote no simulation snapshots. The [hierarchy estimate](capacity.json)
 anticipates 39,303,563 initial AMR octs and 275,124,942 CDM particles
 throughout the ΛCDM box. The reader checks the actual inventory.
@@ -18,8 +19,8 @@ The new first-step jobs are 1914115 and 1914116 for the L12 control,
 and 1914117 and 1914118 for ΛCDM and QUMOND at L13. At 03:06:46 KST
 both L12 first-step jobs started. The first-step namelists advance
 one coarse step and suppress snapshots and backups. The registered
-L12 continuation and the L13 controller still require successful
-first steps before either model writes an evolved checkpoint.
+L12 continuations follow the [verified first steps](../g451_l12_first_1914115_1914116/).
+The L13 controller waits for both L13 first-step checks.
 
 The [registration events](rebinding.jsonl) list the replaced pending
 jobs, new submissions, and dependencies. Each new batch script and
