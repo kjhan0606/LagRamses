@@ -11,7 +11,7 @@ subroutine init_refine
   !-------------------------------------------
   integer::ilevel,saved_ivar,env_status
   character(len=16)::map_mode
-  logical::read_level_maps
+  logical::read_level_maps,balance_initial
 
   if(myid==1)write(*,*)'Building initial AMR grid'
   init=.true.
@@ -37,6 +37,19 @@ subroutine init_refine
      endif
   endif
 
+  ! Distribute the fresh QUMOND hierarchy before the next level is created.
+  ! Do not enable the runtime remap that synchronized QUMOND forbids.
+  call get_environment_variable('RAR_GRAFIC_INIT_BALANCE',map_mode,status=env_status)
+  balance_initial=env_status==0.and.trim(map_mode)=='1'
+  if(balance_initial)then
+     if(filetype/='grafic'.or..not.hydro.or..not.poisson.or..not.use_mond.or. &
+          nrestart/=0.or.nremap/=0.or.remap_thresh/=0d0)then
+        if(myid==1)write(*,*)'ERROR: initial QUMOND balance requires fresh GRAFIC and disabled runtime remap'
+        call clean_stop
+     endif
+     if(myid==1)write(*,*)'RAR_GRAFIC_INIT_BALANCE_V1'
+  endif
+
   ! Further refinements if necessary
   do ilevel=levelmin+1,nlevelmax
      if(initfile(levelmin).ne.' '.and.initfile(ilevel).eq.' ')exit
@@ -53,7 +66,7 @@ subroutine init_refine
         if(myid==1)write(*,*)'RAR_GRAFIC_INIT_REFMAP_V1',ilevel,ivar_refine
      endif
      call refine
-     if(nremap>0)call load_balance
+     if(nremap>0.or.balance_initial)call load_balance
      if(numbtot(1,ilevel)==0)exit
   end do 
 

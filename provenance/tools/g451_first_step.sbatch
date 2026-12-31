@@ -58,7 +58,6 @@ PYCODE
 )
 if [[ $finest == 13 ]]; then
     [[ $target == g451 && ( $phase == first || $phase == l13_epoch ) ]]
-    source <(show tools/g451_l13_deck.sh)
     if [[ $model == l ]]; then
         ranks=32
         mem=16384
@@ -79,6 +78,7 @@ test "$SLURM_NTASKS" = "$ranks"
 (cd "$donor"; grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE; grep '  ssp/' inputs.sha256|sha256sum --strict --status -c -)
 reader=$donor/ramses_final3d
 use_refmap=false
+use_initial_balance=false
 build_inputs=()
 if [[ $phase == l13_epoch ]]; then
     # The first-step jobs deliberately did not write checkpoints.
@@ -94,7 +94,7 @@ if [[ $phase == l13_epoch ]]; then
          cmp job.sbatch <(git -C "$repo" show "$first_rev:provenance/tools/g451_first_step.sbatch")
          sha256sum --strict --status -c artifacts.sha256 inputs.sha256
          grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" inputs.sha256
-         cmp effective.nml <(g451_l13_deck "$staged" "$member")
+         cmp effective.nml "$staged/$member/effective.nml"
          cmp capacity.json "$staged/capacity.json")
         build_inputs+=("$first/artifacts.sha256" "$first/COMPLETE")
         if [[ $member == "$model" ]]; then
@@ -104,7 +104,7 @@ if [[ $phase == l13_epoch ]]; then
             l13_initial=$first/summary.json
         fi
     done
-    if [[ $model == l ]]; then use_refmap=true; fi
+    if [[ $model == l ]]; then use_refmap=true; else use_initial_balance=true; fi
 elif [[ $finest == 13 && $model == l ]]; then
     [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[a-f0-9]{40}$ ]]
     refmap_build=$base/builds/g451_capped_reader_l_$6
@@ -116,6 +116,17 @@ elif [[ $finest == 13 && $model == l ]]; then
     exe=$(awk '$2=="source/bin/ramses_final3d"{print $1}' "$refmap_build/binary.sha256")
     build_inputs=("$refmap_build/artifacts.sha256")
     use_refmap=true
+elif [[ $finest == 13 && $model == q ]]; then
+    [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[a-f0-9]{40}$ ]]
+    balance_build=$base/builds/g451_l13_initial_q_$6
+    (cd "$balance_build"
+     grep -Fxq G451_L13_Q_INITIAL_BALANCE_BUILD_VERIFIED COMPLETE
+     grep -Fxq "$7" revision.txt
+     sha256sum --strict --status -c artifacts.sha256 parent.sha256 binary.sha256)
+    reader=$balance_build/source/bin/ramses_final3d
+    exe=$(awk '$2=="source/bin/ramses_final3d"{print $1}' "$balance_build/binary.sha256")
+    build_inputs=("$balance_build/artifacts.sha256")
+    use_initial_balance=true
 fi
 out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
@@ -126,13 +137,7 @@ cp "$0" job.sbatch; echo "$rev" > revision.txt
 cp "$reader" ramses_final3d
 echo "$exe  ramses_final3d"|sha256sum --strict --status -c -
 cp "$staged/capacity.json" .
-if [[ $finest == 13 ]]; then
-    show tools/g451_l13_deck.sh >g451_l13_deck.sh
-    g451_l13_deck "$staged" "$model" >effective.nml
-    build_inputs+=(g451_l13_deck.sh)
-else
-    cp "$staged/$nml" effective.nml
-fi
+cp "$staged/$nml" effective.nml
 ln -s "$donor/ssp" ssp
 for ((level=8; level<=finest; level++)); do
     ln -s "$staged/$model/ic$level" .
@@ -253,6 +258,9 @@ source runtime.sh
 if [[ $use_refmap == true ]]; then
     export RAR_GRAFIC_INIT_REFMAP=1
 fi
+if [[ $use_initial_balance == true ]]; then
+    export RAR_GRAFIC_INIT_BALANCE=1
+fi
 # Sequential sink insertion is available only with use_mond. Both arms of
 # this short force comparison use the supported fresh-sink path instead.
 if [[ $phase == force_ref || $phase == newton ]]; then unset RAR_QUMOND_SEQUENTIAL_SEED; fi
@@ -278,7 +286,8 @@ if [[ $use_refmap == true ]]; then
         }
         END {exit (invalid || n != last-8)}' rank_0.log
 fi
-if [[ $finest == 13 && $model == q ]]; then
+if [[ $use_initial_balance == true ]]; then
+    grep -Fq RAR_GRAFIC_INIT_BALANCE_V1 rank_0.log
     # The first four initial refinements must rebalance before creating L13.
     awk '/DEBUG init_refine: ilevel=[[:space:]]+13[[:space:]]/ {found=1; exit}
          /Load balancing AMR grid[.][.][.]/ {n++}

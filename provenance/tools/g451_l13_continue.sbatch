@@ -30,8 +30,6 @@ mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
-show g451_l13_deck.sh >g451_l13_deck.sh
-source g451_l13_deck.sh
 verify_model() {
     local model=$1 current=$2 initial=$3 epoch=$4
     local first=$base/runs/g451_first_${model}_$current
@@ -43,7 +41,7 @@ verify_model() {
      sha256sum --strict --status -c artifacts.sha256 logs.sha256
      grep -Fxq "$(sha256sum "$root/artifacts.sha256")" inputs.sha256
      cmp capacity.json "$root/capacity.json"
-     cmp effective.nml <(g451_l13_deck "$root" "$model"))
+     cmp effective.nml "$root/$model/effective.nml")
     (cd "$old"
      grep -Fxq "G451_INITIAL_STEP_VERIFIED $model" COMPLETE
      sha256sum --strict --status -c artifacts.sha256 logs.sha256)
@@ -71,7 +69,7 @@ for file in g451_l13_continue.py g451_resources.py zoom_epoch.py peak_qpp_p3_epo
 done
 sacct -P --units=K -j "$l,$q,1801736,1801737,1801900,1801899" -o \
     JobID,AllocCPUS,NTasks,MaxRSS,State,ExitCode,ElapsedRaw >accounting.psv
-sha256sum job.sbatch revision.txt ./*.py g451_first_step.sbatch g451_l13_deck.sh accounting.psv parents.sha256 \
+sha256sum job.sbatch revision.txt ./*.py g451_first_step.sbatch accounting.psv parents.sha256 \
     lcdm_parents.sha256 qumond_parents.sha256 lcdm_verify.log qumond_verify.log >inputs.sha256
 module purge
 unset PYTHONOPTIMIZE PYTHONHOME PYTHONPATH LD_LIBRARY_PATH
