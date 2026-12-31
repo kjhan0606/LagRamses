@@ -260,6 +260,12 @@ def check_qumond_advance(root, parents, jobs, plan):
                 assert 'invalid job binding' in str(exc)
             else:
                 raise AssertionError('Accepted an unrelated analysis or duplicate hydro job')
+        lookup.reset_mock()
+        try:
+            forward.main('a'*40, '39', jobs['l'], jobs['q'], '194', 'b'*40, '194', '193')
+        except StopIteration:
+            pass
+        lookup.assert_called_once_with(39, jobs, '194', 'b'*40, '194')
 
 
 def test():

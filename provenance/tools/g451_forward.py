@@ -321,10 +321,12 @@ def main(revision,z,left,right,pair,pair_revision,*evidence):
     if z == 39 and len(evidence) == 2:
         mass, advanced_q = evidence
         evidence = (mass,)
-    joint_analysis = z == 39 and pair == owner and evidence == (owner,) and revision == pair_revision
+    joint_analysis = z == 39 and evidence == (pair,)
     job_ids = (owner, left, right)
+    if not (joint_analysis and pair == owner and revision == pair_revision):
+        job_ids += (pair,)
     if not joint_analysis:
-        job_ids += (pair, *(i for i in evidence if not reviewing or i != '0'))
+        job_ids += tuple(i for i in evidence if not reviewing or i != '0')
     if advanced_q is not None:
         job_ids += (advanced_q,)
     expected_evidence = 2 if reviewing else int(z == 39)
