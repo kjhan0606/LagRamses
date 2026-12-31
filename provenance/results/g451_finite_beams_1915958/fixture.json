@@ -1,0 +1,27 @@
+{
+  "test": "synthetic native-format rotating gas",
+  "beam_fwhm_proper_kpc": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "sky_pixel_proper_kpc": 0.0625,
+  "radius_proper_kpc": 2.0,
+  "signed_rotation_kms": {
+    "l": [
+      46.13041536481062,
+      45.549924200654964,
+      43.882842056228014
+    ],
+    "q": [
+      -60.80827479906855,
+      -60.04308190086341,
+      -57.84556452866418
+    ]
+  },
+  "same_acceleration_intervals": [
+    5,
+    5,
+    5
+  ]
+}

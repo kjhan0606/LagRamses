@@ -1,0 +1,26 @@
+[
+  {
+    "as_of": "2027-01-01T07:59:59+09:00",
+    "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_beam_planner_eb37e2af4a13/job.sbatch",
+    "sha256_prefix": "7ed8e4af7ec17e80",
+    "request": {
+      "partition": "normal",
+      "time": "00:20:00",
+      "cpus": 1,
+      "mem_gb": 4
+    },
+    "scheduler_verdict": "accepted"
+  },
+  {
+    "as_of": "2027-01-01T07:59:59+09:00",
+    "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_beam_planner_eb37e2af4a13/projected.sbatch",
+    "sha256_prefix": "5cc7cb71dd916f27",
+    "request": {
+      "partition": "normal,normal1,normal2",
+      "time": "02:00:00",
+      "cpus": 1,
+      "mem_gb": 6
+    },
+    "scheduler_verdict": "accepted"
+  }
+]

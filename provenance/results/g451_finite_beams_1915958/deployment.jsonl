@@ -1,0 +1,5 @@
+{"event": "native_preflight_passed", "job": "1915949", "kst": "2027-01-01T08:00:17.359167+09:00"}
+{"event": "submitted", "job": "1915958", "kst": "2027-01-01T08:00:17.379817+09:00"}
+{"event": "previous_planner_held", "job": "1915949", "kst": "2027-01-01T08:00:17.494952+09:00"}
+{"event": "replacement_verified_and_released", "job": "1915958", "kst": "2027-01-01T08:00:17.530957+09:00"}
+{"event": "previous_planner_cancelled", "job": "1915949", "kst": "2027-01-01T08:00:17.559264+09:00"}
