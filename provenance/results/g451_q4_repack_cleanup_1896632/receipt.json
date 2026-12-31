@@ -1,0 +1,188 @@
+{
+  "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_migrate_1896632/output_00004/data_00004.h5",
+  "classification": "temporary offline 16-to-64 rank repartition of the preserved QUMOND snapshot",
+  "bytes": 10865660992,
+  "allocated_bytes": 10865672192,
+  "inode": 677056758,
+  "mtime_ns": 1798594046759057594,
+  "recorded_sha256": "d0b399fec0a0546c94ccd7dff95235a1eaff9a638882c03e4cd54b266c30da4e",
+  "completed_jobs": {
+    "1896632": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T10:28:04"
+    },
+    "1896680": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T10:31:05"
+    },
+    "1896819": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T10:56:39"
+    },
+    "1896820": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T11:06:49"
+    },
+    "1896821": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T11:07:11"
+    },
+    "1897192": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T11:35:09"
+    },
+    "1897269": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T12:46:04"
+    },
+    "1897270": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T11:51:38"
+    },
+    "1897338": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T11:47:00"
+    },
+    "1897349": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T12:47:25"
+    },
+    "1897350": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T11:52:02"
+    },
+    "1897404": {
+      "state": "COMPLETED",
+      "end": "2026-12-30T11:54:59"
+    },
+    "1910324": {
+      "state": "COMPLETED",
+      "end": "2027-01-01T00:13:54"
+    }
+  },
+  "active_rar_jobs_checked": [
+    {
+      "id": "1909416",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912089",
+      "state": "PENDING"
+    },
+    {
+      "id": "1913267",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912088",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912087",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912086",
+      "state": "PENDING"
+    },
+    {
+      "id": "1909418",
+      "state": "PENDING"
+    },
+    {
+      "id": "1909417",
+      "state": "PENDING"
+    },
+    {
+      "id": "1913281",
+      "state": "PENDING"
+    },
+    {
+      "id": "1913274",
+      "state": "PENDING"
+    },
+    {
+      "id": "1913273",
+      "state": "PENDING"
+    },
+    {
+      "id": "1913272",
+      "state": "PENDING"
+    },
+    {
+      "id": "1913271",
+      "state": "PENDING"
+    },
+    {
+      "id": "1913101",
+      "state": "PENDING"
+    },
+    {
+      "id": "1913100",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912983",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912934",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912933",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912304",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912085",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912084",
+      "state": "PENDING"
+    },
+    {
+      "id": "1894370",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912925",
+      "state": "PENDING"
+    },
+    {
+      "id": "1912083",
+      "state": "RUNNING"
+    },
+    {
+      "id": "1893802",
+      "state": "RUNNING"
+    },
+    {
+      "id": "1894369",
+      "state": "RUNNING"
+    }
+  ],
+  "preserved_snapshots": {
+    "qumond_original_z48_982": {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+      "inode": 676785367,
+      "bytes": 10865654568
+    },
+    "lcdm_original_z48_982": {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+      "inode": 237088050,
+      "bytes": 17004660696
+    },
+    "qumond_z39": {
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5",
+      "inode": 684190458,
+      "bytes": 10883748248
+    }
+  },
+  "previously_removed_files_confirmed_absent": 5,
+  "verified_absent_at": "2027-01-01T01:11:48+09:00"
+}
