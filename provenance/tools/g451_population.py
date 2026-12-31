@@ -1,4 +1,4 @@
-"""Check the live particles in a fixed-rank G451 continuation, including the first births."""
+"""Check G451 stellar births and the live particles across a restart."""
 import hashlib
 import json
 import math
@@ -35,11 +35,17 @@ def identities(dataset, start, length):
     return result
 
 
-def snapshot(path, expected_dm, ranks, summary=None):
-    """Scan by slabs. Keep only the live stars, never the full CDM ID array."""
+def snapshot(path, expected_dm, ranks, summary=None, *, pre_stellar=False):
+    """Scan the species by slabs and keep the live stars in memory."""
     header = counts(path.parent)
-    require(header['match'] and header['ranks'] == ranks, 'writer or text header disagrees with HDF5')
     types = header['hdf5']
+    # The original LCDM reader left nDM at zero. Its text header alone
+    # classed every dark matter particle as a cloud.
+    legacy_header = (pre_stellar and expected_dm > 0
+                     and types['total'] == expected_dm and types['sinks'] == 0
+                     and header['header'] == dict(types, dm=0, clouds=expected_dm))
+    require(header['ranks'] == ranks and (header['match'] or legacy_header),
+            'writer or text header disagrees with HDF5')
     require(types['dm'] == expected_dm, 'unexpected dark matter population')
     with h5py.File(path) as f:
         p, s = f['particles'], f['sinks']
@@ -51,6 +57,10 @@ def snapshot(path, expected_dm, ranks, summary=None):
         n = inv['sinks']
         serial = s.attrs['nindsink'].item()
         require(0 <= n <= 8 and serial >= n, 'black hole counters')
+        if pre_stellar:
+            require(serial == 0 and types['clouds'] == 0 and not any(inv[key] for key in (
+                'active_stars', 'cumulative_births', 'sinks', 'nonzero_particle_epochs')),
+                'parent must precede star formation and black hole seeding')
         bh, mass, pending = [], [], {}
         if n:
             require(s.attrs['agn_state_schema'].item() == 2 and s.attrs['agn_rt_enabled'].item() == 0,
@@ -104,6 +114,8 @@ def snapshot(path, expected_dm, ranks, summary=None):
                       star_sha256=hashlib.sha256(stars).hexdigest(), sink_serial=serial,
                       sink_ids=bh, sink_mass=mass, cloud_count=clouds.tolist(), cloud_mass=sampled.tolist(),
                       pending=pending)
+        if legacy_header:
+            report['legacy_text_header'] = header['header']
         return report, stars
 
 
@@ -125,8 +137,12 @@ def births(folder, n, start, end, continuous):
     return logged
 
 
-def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous=False):
-    before, first = snapshot(parent, dm, ranks, old)
+def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous=False,
+               pre_stellar_writer=None):
+    if pre_stellar_writer is None:
+        before, first = snapshot(parent, dm, ranks, old)
+    else:
+        before, first = snapshot(parent, dm, pre_stellar_writer, old, pre_stellar=True)
     after, last = snapshot(child, dm, ranks, new)
     require(before['step'] < after['step'] and before['aexp'] < after['aexp'], 'non-increasing time')
     index = np.searchsorted(last['id'], first['id'])
@@ -179,9 +195,13 @@ def stellar_budget(path, audit):
 
 if __name__ == '__main__':
     assert not sys.flags.optimize
-    model, parent, child, ranks, meta = sys.argv[1:]
+    model, parent, child, ranks, meta, *writer = sys.argv[1:]
+    old_ranks = None
+    if writer:
+        old_ranks, = map(int, writer)
     def read(path):
         return json.loads(path.read_text())
     data = transition(Path(parent), Path(child), DM[model], int(ranks), Path.cwd(),
-                      read(Path(meta)/'summary.json'), read(Path('summary.json')))
+                      read(Path(meta)/'summary.json'), read(Path('summary.json')),
+                      pre_stellar_writer=old_ranks)
     print(json.dumps(data, indent=2, allow_nan=False))

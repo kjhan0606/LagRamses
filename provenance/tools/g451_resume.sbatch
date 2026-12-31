@@ -118,6 +118,8 @@ if [[ ${2:-} == --remap ]]; then
     [[ $target == g451 && $phase == z29 && $previous == z39 && $model == q && $# == 2 ]] || exit 2
     remap=true
 fi
+audit_population=$same
+if [[ $route == early64 ]];then audit_population=true;fi
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_resume.sbatch)
 case $target in
@@ -243,8 +245,11 @@ if [[ -n $route ]];then
     show g451_writer.py >g451_writer.py
     show g451_live_header.py >g451_live_header.py
     route_args=("$route")
-    if [[ $same == true ]];then
+    if [[ $audit_population == true ]];then
         show g451_population.py >g451_population.py
+        resource_files+=("$prior/output_$readout/header_$readout.txt")
+    fi
+    if [[ $same == true ]];then
         route_args+=("$partner")
     fi
     py g451_rank_epoch.py "$model" "$prior" "$readout" "$ranks" "$base/builds" "${route_args[@]}" >policy.json
@@ -399,10 +404,14 @@ py zoom_epoch.py measure "$model" "output_$writeout/data_$writeout.h5" --cap 20 
 if [[ -n $route ]];then
     py -c 'import sys,pathlib,g451_rank_epoch as r; print(r.verify_output(pathlib.Path.cwd(), sys.argv[1]))' "$model"
 fi
-if [[ $same == true ]];then
+if [[ $audit_population == true ]];then
+    writer=()
+    if [[ $route == early64 ]];then
+        writer=("$(py -c 'import json; print(json.load(open("policy.json"))["writer_ranks"])')")
+    fi
     py g451_population.py "$model" "$prior/output_$readout/data_$readout.h5" \
-        "output_$writeout/data_$writeout.h5" "$ranks" "$prior" >population.json
-    extra+=(population.json)
+        "output_$writeout/data_$writeout.h5" "$ranks" "$prior" "${writer[@]}" >population.json
+    extra+=(population.json "output_$writeout/header_$writeout.txt")
 fi
 py -c 'import json; a,b=[json.load(open(p)) for p in ("overlap.json","summary.json")]; assert a["saved_aexp"]<b["aexp"] and a["step"]<b["step"]'
 (cd "$prior"; sha256sum --strict --status -c checkpoint.sha256)

@@ -222,7 +222,16 @@ def main():
             from g451_population import stellar_budget
             audit = json.loads(evidence.read_text())
             policy = json.loads((path.parents[1]/"policy.json").read_text())
-            assert audit['before'] == policy['population'][m]
+            before = audit['before']
+            if policy.get('route') == 'early64':
+                assert stage == 'z29' and before['ranks'] == policy['writer_ranks']
+                assert before['step'] == policy['start_step'] and before['aexp'] == policy['start_aexp']
+                assert before['sink_serial'] == before['species']['clouds'] == 0
+                assert not any(before['inventory'][key] for key in (
+                    'active_stars', 'cumulative_births', 'sinks', 'nonzero_particle_epochs'))
+            else:
+                assert before == policy['population'][m]
+            assert audit['after']['ranks'] == policy['reader_ranks']
             assert audit['after']['step'] == summary['step'] and audit['after']['aexp'] == summary['aexp']
             assert all(summary[k] == v for k, v in audit['after']['inventory'].items())
             data["stellar_budget"] = stellar_budget(path, audit)

@@ -237,12 +237,12 @@ def chained(model):
     return trials
 
 
-def add_population(run, model, number, old_count):
+def add_population(run, model, number, old_count, *, pre_stellar=False):
     """Populate only the stellar tail of a sparse synthetic checkpoint."""
     dm = 51043042 if model == 'l' else 0
-    bh = int(model == 'l')
+    bh = int(model == 'l' and not pre_stellar)
     cloud = 2109*bh
-    stars = old_count + 1
+    stars = 0 if pre_stellar else old_count + 1
     total = dm+stars+cloud
     idx = f'{number:05d}'
     folder = run/f'output_{idx}'
@@ -259,7 +259,8 @@ def add_population(run, model, number, old_count):
         p['npart_per_cpu'][0] = total
         for key in ('ptypep','identity','birth_epoch','mass','mp0','metallicity'):
             dtype = '<i8' if key in ('ptypep','identity') else '<f8'
-            p.create_dataset(key, (total,), dtype=dtype, chunks=(min(total, 8192),))
+            chunks = (min(total, 8192),) if total else None
+            p.create_dataset(key, (total,), dtype=dtype, chunks=chunks)
         selected = slice(dm, dm+stars)
         p['ptypep'][selected] = 1
         p['identity'][selected] = dm+1+np.arange(stars)

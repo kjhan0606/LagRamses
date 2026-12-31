@@ -15,7 +15,7 @@ import g451_rank_epoch as restart
 from g451_resources import read_accounting
 from g451_writer import check
 from g451_z39_q64 import preflight as stage_q64
-from test_g451_rank_epoch import mock_output, save
+from test_g451_rank_epoch import add_population, mock_output, save
 
 ROOT = Path.cwd()
 BASE = forward.BASE
@@ -69,6 +69,49 @@ def example(root, jobs, table):
         save(path/'policy.json',policy)
         stamps(path,policy,state,table[job],ranks,job,dt)
     return paths
+
+
+def first_birth(model, parent, child, policy):
+    origin = add_population(parent, model, 5, 0, pre_stellar=True)
+    final = add_population(child, model, 6, 0)
+    old_header = origin.with_name('header_00005.txt')
+    lines = old_header.read_text().splitlines()
+    dm = int(lines[3])
+    if model == 'l':
+        lines[3], lines[9] = '0', str(dm)
+        old_header.write_text('\n'.join(lines)+'\n')
+    ranks, writer = policy['reader_ranks'], policy['writer_ranks']
+    event = f'RAR_STELLAR_BIRTH_V1 {policy["start_step"]} 20 1 {dm+1} -1 1 3e-9 1 1 0 0 0 0\n'
+    ledger = child/f'rank_{ranks-1}.log'
+    for i in range(ranks):
+        (child/f'rank_{i}.log').write_text('')
+    ledger.write_text(event)
+    cli = [sys.executable, '-sB', forward.TOOLS/'g451_population.py', model]
+    args = [origin, final, str(ranks), parent, str(writer)]
+    audit = json.loads(subprocess.check_output(cli+args, cwd=child))
+    assert (audit['before']['ranks'], audit['after']['ranks']) == (writer, ranks)
+    assert ('legacy_text_header' in audit['before']) == (model == 'l')
+    assert audit['preserved_stars'] == 0 and audit['new_stars'] == 1
+    assert audit['after']['species']['stars'] == 1 and audit['new_initial_mass'] == 3.e-9
+    assert abs(audit['new_stellar_mass_returned']-1.e-9) < 1.e-23
+    if model == 'l':
+        lines[9] = str(dm+1)
+        old_header.write_text('\n'.join(lines)+'\n')
+        result = subprocess.run(cli+args, cwd=child, capture_output=True)
+        assert result.returncode and b'writer or text header disagrees with HDF5' in result.stderr
+        lines[9] = str(dm)
+        old_header.write_text('\n'.join(lines)+'\n')
+    if model == 'q':
+        with h5py.File(origin, 'r+') as data:
+            data['sinks'].attrs.modify('nindsink', 1)
+        result = subprocess.run(cli+args, cwd=child, capture_output=True)
+        assert result.returncode and b'parent must precede star formation' in result.stderr
+        with h5py.File(origin, 'r+') as data:
+            data['sinks'].attrs.modify('nindsink', 0)
+    ledger.write_text('')
+    result = subprocess.run(cli+args, cwd=child, capture_output=True)
+    assert result.returncode and b'birth ledger and new IDs disagree' in result.stderr
+    return audit
 
 
 def test():
@@ -147,6 +190,7 @@ def test():
         assert not any(v.startswith(('--nodes','--exclusive','--nodelist')) for cmd in commands for v in cmd)
         # Exercise the existing fixed-rank continuation on the direct output
         # format, with example outputs from the two newly staged decks.
+        first_births = {}
         for m, job in [('l','100'),('q','101')]:
             child = root/f'g451_z29_{m}_{job}'
             (root/m).rename(child)
@@ -158,6 +202,7 @@ def test():
                  |dict(step=policy['start_step'],saved_aexp=1/40))
             assert restart.verify_output(child,m)==child/'output_00006/data_00006.h5'
             assert restart.interval(m,6,'same29')==(29,24,policy['reader_ranks'])
+            first_births[m] = first_birth(m, paths[m], child, policy)
         # Exercise the final branch and confirm an analysis submission failure leaves
         # the simulation graph usable. All submissions here are in-memory fixtures.
         later_commands = []
@@ -179,10 +224,11 @@ def test():
         assert '--job-name=rar-g451-rar-z19' in later_commands[-1]
         assert '--dependency=afterok:195:202' in later_commands[-1]
         assert all('--dependency=afterok:195' in cmd for cmd in later_commands[:2])
-        print('PASS real output-4 deck, 64-rank writer check, RAR binding and independent hydro')
+        print('PASS recovery decks, writer checks, first-birth ledger and independent RAR submission')
         save(ROOT/'test.json',dict(z39_deck=True,recovered_writer=64,writer_check=True,
                                   staged_after_z39=True,z29_output_headers=True,llf_recovery_template=True,
                                   example_commands=commands,analysis_failure_logged=True,
+                                  first_births=first_births,
                                   later_commands=later_commands,hydro_launched=False))
 
 
