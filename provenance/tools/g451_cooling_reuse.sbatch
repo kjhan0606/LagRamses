@@ -77,9 +77,9 @@ sha256sum source/bin/{diag_eint.o,qumond_composite_runtime.o,qumond_composite_ru
 
 show tests/check_qumond_cosmo_step.py >check_qumond_cosmo_step.py
 cp "$g451/runtime.sh" .
-ln -s "$input/ssp" .
+ln -s "$input"/{ic3,ic4,ic5,ssp} .
 for arm in baseline reused; do
-    ln -s "$input"/{ic3,ic4,ic5,ssp} "$arm/"
+    ln -s "$input/ssp" "$arm/"
     sed -e 's/^ ngridtot=15000$/ ngridtot=120000/' -e 's/^ foutput=4$/ foutput=8/' \
         "$input/continuous/effective.nml" >"$arm/effective.nml"
     for key in cosmo=.true. hydro=.true. pic=.true. use_mond=.true. poisson=.true. use_fftw=.true. \
@@ -90,6 +90,10 @@ for arm in baseline reused; do
     done
 done
 cmp baseline/effective.nml reused/effective.nml
+for level in 3 4 5; do
+    test "baseline/../ic$level" -ef "$input/ic$level"
+    grep -Fq "'../ic$level'" baseline/effective.nml
+done
 sha256sum baseline/effective.nml reused/effective.nml >namelists.sha256
 model=q
 source runtime.sh
