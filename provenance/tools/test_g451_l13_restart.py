@@ -138,6 +138,16 @@ class L13Restart(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "completed L13 interval"):
                     forecast_restart(model, initial, parent, recent, background, 1.01, 24)
 
+    @staticmethod
+    def synthetic_interval(_path, model, _number, bill, state, _ranks, step, epoch):
+        matter = .315 if model == "l" else .0493017
+        background = dict(omega_m=matter, omega_k=0., omega_l=1.-matter)
+        steps = state["step"] - step
+        seconds = int(bill["ElapsedRaw"])
+        advance = interval(model, epoch, state["aexp"], background) / steps
+        records = dict(a=state["aexp"], first_s=seconds/steps, after_endpoint_s=0.)
+        return records, {n: dict(step_s=seconds/steps, advance=advance) for n in (4, 12)}, background
+
     def test_both_models_use_one_identical_planned_epoch(self):
         jobs = {"l": "2001", "q": "2002"}
         table = {}
@@ -209,6 +219,44 @@ class L13Restart(unittest.TestCase):
                     self.assertEqual(row["parent_marker"], f"G451_L12_EPOCH_VERIFIED {model}")
                     self.assertIn("measured_l12", row)
                     self.assertEqual(float(setting((root / f"{model}.nml").read_text(), "aout")), A1)
+                def write_background(directory, number, model, aexp):
+                    output = directory / f"output_{number:05d}"
+                    output.mkdir()
+                    om = .315 if model == "l" else .0493017
+                    (output / f"info_{number:05d}.txt").write_text(
+                        f"aexp = {aexp}\nomega_m = {om}\nomega_k = 0\nomega_l = {1.-om}\n")
+
+                for model, job in jobs.items():
+                    write_background(root / "runs" / f"g451_l13_epoch_{model}_{job}", 1, model, A0)
+                table["2002.0"] = dict(table["2002.0"], ElapsedRaw="144000")
+                with patch("g451_l13_restart.measured_series", side_effect=self.synthetic_interval):
+                    partial = plan(root, "2000", "2001", "2002", table, root)
+                    self.assertTrue(partial["ready"])
+                    self.assertEqual(partial["output_label"], "z71-part")
+                    partial_a = partial["models"]["q"]["scheduled_aout"]
+                    self.assertLess(A0, partial_a)
+                    self.assertLess(partial_a, A1)
+                    for model, arm in partial["models"].items():
+                        self.assertEqual(arm["scheduled_aout"], partial_a)
+                        self.assertEqual((arm["noutput"], arm["backups"], arm["output_number"]), (1, 0, 2))
+                        self.assertEqual(arm["parent_marker"], f"G451_L13_EPOCH_VERIFIED {model}")
+                        saved_job = str(int(jobs[model]) + 2000)
+                        saved = root / "runs" / f"g451_l13_z71-part_{model}_{saved_job}"
+                        archive(saved, dict(model=model, aexp=partial_a,
+                                           step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=64))
+                        (saved / "policy.json").write_text(json.dumps(arm))
+                        (saved / "effective.nml").write_text((root / f"{model}.nml").read_text())
+                        write_background(saved, 2, model, partial_a)
+                        account(saved_job, L13[model][0])
+                    final = fixed_epoch(root, "2000", "4001", "4002", table, root, destination="z71-continue")
+                self.assertTrue(final["ready"])
+                self.assertEqual(final["output_label"], "z71")
+                for model, arm in final["models"].items():
+                    self.assertEqual(arm["scheduled_aout"], A1)
+                    self.assertEqual((arm["input_number"], arm["output_number"]), (2, 3))
+                    self.assertEqual(arm["parent_marker"], f"G451_L13_Z71-PART_VERIFIED {model}")
+                    self.assertEqual(arm["sink_capacity"], L13_SINK_CAPACITY)
+
                 q_deck = root / "runs/g451_l13_epoch_q_2002/effective.nml"
                 q_deck.write_text(q_deck.read_text().replace("slope_type=1", "slope_type=9"))
                 with self.assertRaisesRegex(ValueError, "mismatched epochs or hydro transport"):
@@ -216,15 +264,7 @@ class L13Restart(unittest.TestCase):
 
     def test_z49_restarts_both_z71_writers_on_one_clock(self):
         table = {}
-
-        def read_timing(_path, model, _number, bill, state, _ranks, step, epoch):
-            matter = .315 if model == "l" else .0493017
-            background = dict(omega_m=matter, omega_k=0., omega_l=1.-matter)
-            steps = state["step"] - step
-            seconds = int(bill["ElapsedRaw"])
-            advance = interval(model, epoch, state["aexp"], background) / steps
-            records = dict(a=state["aexp"], first_s=seconds/steps, after_endpoint_s=0.)
-            return records, {n: dict(step_s=seconds/steps, advance=advance) for n in (4, 12)}, background
+        read_timing = self.synthetic_interval
         with TemporaryDirectory() as folder:
             root = Path(folder)
             inputs = root / "initial_conditions/g451_reader_inputs_2000"

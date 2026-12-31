@@ -35,7 +35,7 @@ import subprocess
 import sys
 
 registrar, *children = sys.argv[1:]
-assert len(children) == 4 and len(set([registrar, *children])) == 5
+assert children and len(set([registrar, *children])) == len(children) + 1
 accounting = subprocess.check_output(
     ["sacct", "-XnP", "-j", ",".join(children), "-o", "JobID,State,ExitCode"], text=True)
 recorded = {job: (state, status) for job, state, status in
@@ -127,6 +127,18 @@ if [[ $mode == register-z71 ]]; then
             cp "$planner/plan.json" "l$level-plan.json"
             sha256sum job.sbatch revision.txt parents.sha256 "l$level-plan.json" >artifacts.sha256
             echo G451_IC_RESOLUTION_AWAITS_Z71_OUTPUTS >COMPLETE
+            exit 0
+        fi
+        if [[ $level == 13 ]] && grep -Fxq G451_L13_Z71-PART_RUNS_SUBMITTED "$planner/COMPLETE"; then
+            read -r successor <"$planner/z71-planner.txt"
+            [[ $successor =~ ^[1-9][0-9]*$ && $successor != "$4" && $successor != "$5" ]]
+            dependencies=$(analysis_dependencies "$successor")
+            printf '%s\n' "$3" "$4" "$5" "$successor" "$dependencies" >prerequisites.txt
+            submit_comparison "$base/analysis/g451_ic_resolution_z71_from_${4}_$5" G451_IC_RESOLUTION_Z71_FOLLOWS_RESTART \
+                --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+                --job-name=rar-g451-ic-resolution-z71-register --partition=normal --ntasks=1 \
+                --cpus-per-task=1 --mem=2G --time=00:10:00 \
+                "$out/job.sbatch" "$rev" register-z71 "$3" "$4" "$successor"
             exit 0
         fi
         grep -Fxq "G451_L${level}_Z71_RUNS_SUBMITTED" "$planner/COMPLETE"

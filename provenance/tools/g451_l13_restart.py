@@ -137,7 +137,7 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
     capacity = read(prepared / "capacity.json")
     if capacity["target"] != "g451" or capacity["initial_ic_levels"] != [8, 13]:
         raise ValueError("Expected verified G451 L13 inputs")
-    model_plans, texts, transports = {}, {}, {}
+    model_plans, texts, transports, parent_summaries = {}, {}, {}, {}
     for model, job in (("l", left), ("q", right)):
         _, first_id, low_ranks = L12[model]
         next_id = L12_NEXT[model]
@@ -145,6 +145,7 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
         first = read(base / "runs" / f"g451_epoch_{model}_{first_id}" / "summary.json")
         next_epoch = read(base / "runs" / f"g451_resume_{model}_{next_id}" / "summary.json")
         previous = read(prev / "summary.json")
+        parent_summaries[model] = previous
         if any(row["model"] != model for row in (first, next_epoch, previous)):
             raise ValueError("Mixed gravity branches")
         if initial_level == 13:
@@ -197,11 +198,48 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
     left_plan["scheduled_aout"] = target
     free = shutil.disk_usage(base / "runs").free
     required = storage_needed(model_plans.values())
-    ready = free > required and all(p["passes_time"] and p["passes_memory"] for p in model_plans.values())
+    fits_resources = free > required and all(p["passes_memory"] for p in model_plans.values())
+    ready = fits_resources and all(p["passes_time"] for p in model_plans.values())
+    output_label = "z71"
+    if initial_level == 13 and fits_resources and not ready:
+        measurements = {}
+        for model, row in model_plans.items():
+            previous = parent_summaries[model]
+            parent = Path(row["parent"])
+            background = checkpoint_background(parent / "output_00001/info_00001.txt", previous["aexp"])
+            # The GRAFIC inputs start at z=99 and do not contain a native dump.
+            start = dict(aexp=.01, step=0, checkpoint_bytes=previous["checkpoint_bytes"])
+            measured = row["measured_l13"]
+            timing = None
+            if previous["step"] >= 14:
+                job = row["parent_job"]
+                bill = dict(table[job], JobIDRaw=job, ElapsedRaw=measured["elapsed_s"])
+                timing = measured_series(parent, model, 1, bill, previous, row["ranks"], 0, start["aexp"])
+            measurements[model] = dict(start=start, saved=previous, recent=measured, background=background,
+                                       timing=timing, rank_gib=row["rank_gib"] - row["sink_extra_gib_per_rank"])
+        full = {model: forecast_restart(model, target=target, **data)
+                for model, data in measurements.items()}
+        if all(row["passes_time"] and row["passes_memory"] for row in full.values()):
+            choice = target, full
+        else:
+            choice = budgeted_output(measurements, target)
+        if choice is not None:
+            scheduled, budgets = choice
+            for model, row in model_plans.items():
+                budget = budgets[model]
+                # Keep the larger storage estimate from the calibrated L12 reference.
+                budget["estimated_dump_bytes"] = max(row["estimated_dump_bytes"], budget["estimated_dump_bytes"])
+                deck = replace(texts[model], "aout", format(target, ".17g"), format(scheduled, ".17g"))
+                texts[model] = replace(deck, "nstepmax", row["nstepmax"], budget["nstepmax"])
+                row.update(budget, scheduled_aout=scheduled)
+            required = storage_needed(model_plans.values())
+            ready = free > required
+            if scheduled != target:
+                output_label = "z71-part"
     for model, text in texts.items():
         (output / f"{model}.nml").write_text(text)
     return dict(stage=stage, ready=ready, models=model_plans, hydro_transport=transports["l"],
-                free_bytes=free, required_free_bytes=required)
+                output_label=output_label, free_bytes=free, required_free_bytes=required)
 
 
 def forecast_restart(model, start, saved, recent, background, target, rank_gib, *,
@@ -290,6 +328,14 @@ def reference_a(runs, label):
     return target
 
 
+def checkpoint_background(info, aexp):
+    background = dict(tuple(field.strip() for field in row.split("=", 1))
+                      for row in info.read_text().splitlines() if "=" in row)
+    if not matches(float(background["aexp"]), aexp):
+        raise ValueError("The saved background belongs to a different epoch")
+    return background
+
+
 def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
     """Continue the pair from verified checkpoints at a shared scale factor."""
     prepared = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
@@ -331,10 +377,7 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
         snapshot = parent / f"output_{number:05d}/data_{number:05d}.h5"
         record = check_snapshot(snapshot, saved, model, ranks, text)
         info = snapshot.with_name(f"info_{number:05d}.txt")
-        background = dict(tuple(field.strip() for field in row.split("=", 1))
-                          for row in info.read_text().splitlines() if "=" in row)
-        if not matches(float(background["aexp"]), saved["aexp"]):
-            raise ValueError("The saved background belongs to a different epoch")
+        background = checkpoint_background(info, saved["aexp"])
         measured = mpi_accounting(table, job, ranks)
         timing = None
         if saved["step"] - start["step"] >= 14:

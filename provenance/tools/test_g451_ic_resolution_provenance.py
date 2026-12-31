@@ -95,6 +95,45 @@ class ExecutableProvenance(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "recorded initial checkpoint"):
                 restart_parent(run, "l", 12)
 
+    def test_z71_accepts_multiple_verified_l13_intermediate_snapshots(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            transport = ["'hllc'", "1"]
+            prior = None
+            stages = ("epoch", "z71-part", "z71-part", "z71")
+            epochs = (EPOCHS["epoch"], .0125, .013, EPOCHS["z71"])
+            for i, (stage, aexp) in enumerate(zip(stages, epochs, strict=True), start=1):
+                run = root / f"g451_l13_{stage}_l_{100 + i}"
+                run.mkdir()
+                for level in range(8, 14):
+                    ic = run / f"ic{level}"
+                    if prior is None:
+                        ic.mkdir()
+                    else:
+                        ic.symlink_to(prior / ic.name)
+                marker = f"G451_L13_{stage.upper()}_VERIFIED l"
+                (run / "COMPLETE").write_text(marker + "\n")
+                snap = run / f"output_{i:05d}/data_{i:05d}.h5"
+                snap.parent.mkdir()
+                snap.write_text(f"checkpoint {i}\n")
+                self.manifest(run / "checkpoint.sha256", [snap], relative=run)
+                (run / "summary.json").write_text(json.dumps(dict(model="l", aexp=aexp, step=100*i)))
+                if prior is not None:
+                    policy = dict(parent=str(prior), parent_job=prior.name.rsplit("_", 1)[1],
+                                  parent_marker=f"G451_L13_{stages[i-2].upper()}_VERIFIED l",
+                                  input_number=i-1, output_number=i, scheduled_aout=aexp,
+                                  start_step=100*(i-1), start_aexp=epochs[i-2], hydro_transport=transport)
+                    (run / "policy.json").write_text(json.dumps(policy))
+                    self.manifest(run / "inputs.sha256", [prior / "checkpoint.sha256"])
+                self.manifest(run / "artifacts.sha256", [run / "summary.json"], relative=run)
+                prior = run
+            self.assertEqual(restart_parent(run, "l", 13), (root / "g451_l13_epoch_l_101", transport))
+            self.assertEqual(verify_snapshot(run, marker, 4)[0], snap)
+            policy["input_number"] = 2
+            (run / "policy.json").write_text(json.dumps(policy))
+            with self.assertRaisesRegex(ValueError, "different parent output"):
+                restart_parent(run, "l", 13)
+
     def test_z71_cooling_relink_must_match_the_verified_pair_of_binaries(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -127,6 +166,12 @@ class ExecutableProvenance(unittest.TestCase):
             result = verify_restart_executables("q", low, high, initial, pin=pin)
             self.assertEqual(result["mode"], "qumond_cooling_relink")
             self.assertEqual(result["cooling"]["proof_sha256"], digest(pin))
+            later = self.write_run(runs, "later", b"verified cooled L13")
+            verified = verify_restart_executables("q", low, high, initial, pin=pin, later=(later,))
+            self.assertEqual(result["sha256"], verified["sha256"])
+            (later / "ramses_final3d").write_text("unrecorded later binary")
+            with self.assertRaisesRegex(ValueError, "differs from the build record"):
+                verify_restart_executables("q", low, high, initial, pin=pin, later=(later,))
             (high / "ramses_final3d").write_text("different cooled L13")
             self.manifest(high / "inputs.sha256",
                           [high / "ramses_final3d", high / "cooling_binary.sha256"], relative=high)

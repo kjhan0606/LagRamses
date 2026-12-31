@@ -34,7 +34,7 @@ for target, midpoint in MIDPOINTS.items():
     PARENTS[target] = (parent, midpoint)
 
 # Each of these science outputs can need several Slurm allocations.
-PARTIAL_OUTPUTS = {f"{target}-part": target for target in ("z49", "z39", *LATE_PREDECESSORS)}
+PARTIAL_OUTPUTS = {f"{target}-part": target for target in ("z71", "z49", "z39", *LATE_PREDECESSORS)}
 for partial, target in PARTIAL_OUTPUTS.items():
     PARENTS[partial] = (*PARENTS[target], partial)
     PARENTS[target] += (partial,)

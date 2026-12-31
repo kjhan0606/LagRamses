@@ -12,7 +12,7 @@ import sys
 import h5py
 import numpy as np
 
-from g451_l13_history import EPOCHS
+from g451_l13_history import EPOCHS, at_epoch, history
 from g451_radial_flow import RADII, quadrature
 from g451_region_history import measure, separation_kpc
 from ramses_snapshot_units import M_PER_KPC, physical_units
@@ -173,33 +173,49 @@ def verify_executables(model, coarse, fine):
                 original_build=str(original), initial_object=INITIAL_OBJECT, unchanged_objects=len(unchanged))
 
 
-def restart_parent(run, model, level):
-    """Check that a z=71 output restarted its verified common-input checkpoint."""
-    policy = json.loads((run / "policy.json").read_text())
-    parent = Path(policy["parent"])
-    pid = str(policy["parent_job"])
-    marker = f"G451_L{level}_EPOCH_VERIFIED {model}"
-    if (not re.fullmatch(r"[1-9]\d*", pid)
-            or parent != run.parent / f"g451_l{level}_epoch_{model}_{pid}"
-            or policy["parent_marker"] != marker
-            or (policy["input_number"], policy["output_number"]) != (1, 2)
-            or not math.isclose(policy["scheduled_aout"], EPOCHS["z71"], rel_tol=1e-11)):
-        raise ValueError(f"Unexpected z=71 restart provenance in {run}")
-    if (parent / "FAILED").exists() or (parent / "COMPLETE").read_text().strip() != marker:
-        raise ValueError(f"Unverified initial checkpoint in {parent}")
-    subprocess.run(["sha256sum", "--strict", "--status", "-c", "artifacts.sha256"], cwd=parent, check=True)
-    record = entries(run / "inputs.sha256")
-    parent_manifest = parent / "checkpoint.sha256"
-    check_recorded_file(parent_manifest, record[str(parent_manifest)])
-    initial = json.loads((parent / "summary.json").read_text())
-    if (initial["model"] != model or initial["step"] != policy["start_step"]
-            or not math.isclose(initial["aexp"], EPOCH, rel_tol=1e-11)
-            or not math.isclose(initial["aexp"], policy["start_aexp"], rel_tol=1e-11)):
-        raise ValueError("The restart clock differs from its recorded initial checkpoint")
-    for i in range(8, level+1):
-        if not (run / f"ic{i}").samefile(parent / f"ic{i}"):
-            raise ValueError(f"The z=71 restart changed the L{i} initial fields")
-    return parent, policy["hydro_transport"]
+def restart_parent(run, model, level, *, lineage=None):
+    """Check each restart from the z=71 output back to its common-input checkpoint."""
+    if level == 13:
+        number, ancestry = lineage if lineage is not None else history(run.parent, "z71", model, run.name.rsplit("_", 1)[1])
+        if ancestry[0] != ("z71", run):
+            raise ValueError(f"Unexpected z=71 restart path in {run}")
+    else:
+        initial = json.loads((run / "policy.json").read_text())
+        pid = str(initial["parent_job"])
+        if not re.fullmatch(r"[1-9]\d*", pid):
+            raise ValueError(f"Unexpected z=71 restart provenance in {run}")
+        ancestry = [("z71", run), ("epoch", run.parent / f"g451_l12_epoch_{model}_{pid}")]
+        number = 2
+
+    transport = None
+    for offset, ((phase, child), (prior_phase, parent)) in enumerate(zip(ancestry, ancestry[1:])):
+        policy = json.loads((child / "policy.json").read_text())
+        marker = f"G451_L{level}_{prior_phase.upper()}_VERIFIED {model}"
+        output = number - offset
+        if (Path(policy["parent"]) != parent or policy["parent_marker"] != marker
+                or (policy["input_number"], policy["output_number"]) != (output - 1, output)
+                or not at_epoch(phase, policy["scheduled_aout"])):
+            raise ValueError(f"Unexpected z=71 restart provenance in {child}")
+        if transport is None:
+            transport = policy["hydro_transport"]
+        elif transport != policy["hydro_transport"]:
+            raise ValueError("The z=71 restart changed hydro transport between checkpoints")
+        if (parent / "FAILED").exists() or (parent / "COMPLETE").read_text().strip() != marker:
+            raise ValueError(f"Unverified checkpoint in {parent}")
+        subprocess.run(["sha256sum", "--strict", "--status", "-c", "artifacts.sha256"], cwd=parent, check=True)
+        record = entries(child / "inputs.sha256")
+        parent_manifest = parent / "checkpoint.sha256"
+        check_recorded_file(parent_manifest, record[str(parent_manifest)])
+        summary = json.loads((parent / "summary.json").read_text())
+        if (summary["model"] != model or summary["step"] != policy["start_step"]
+                or not at_epoch(prior_phase, summary["aexp"])
+                or not math.isclose(summary["aexp"], policy["start_aexp"], rel_tol=1e-11)
+                or summary["aexp"] >= policy["scheduled_aout"]):
+            raise ValueError("The restart clock differs from its recorded initial checkpoint")
+        for i in range(8, level+1):
+            if not (child / f"ic{i}").samefile(parent / f"ic{i}"):
+                raise ValueError(f"The z=71 restart changed the L{i} initial fields")
+    return ancestry[-1][1], transport
 
 
 def verify_cooling_relink(run, original, pin, records):
@@ -225,13 +241,18 @@ def verify_cooling_relink(run, original, pin, records):
     return dict(release=str(release), sha256=pins["ramses_final3d"], proof_sha256=digest(pin))
 
 
-def verify_restart_executables(model, coarse, fine, original, *, pin=Path("g451_l13_q_cooling.sha256")):
+def verify_restart_executables(model, coarse, fine, original, *, pin=Path("g451_l13_q_cooling.sha256"),
+                               later=()):
     records = [entries(run / "inputs.sha256") for run in (coarse, fine)]
     binaries = [record["ramses_final3d"] for record in records]
     for run, binary in zip((coarse, fine), binaries, strict=True):
         check_recorded_file(run / "ramses_final3d", binary)
     if binaries[0] != original["sha256"]["l12"]:
         raise ValueError("The L12 restart changed its executable")
+    for run in later:
+        if entries(run / "inputs.sha256").get("ramses_final3d") != binaries[1]:
+            raise ValueError(f"The later L13 restart changed its executable in {run}")
+        check_recorded_file(run / "ramses_final3d", binaries[1])
     result = dict(mode="continued_epoch_executables", initial=original, sha256=dict(zip(("l12", "l13"), binaries, strict=True)))
     if binaries[1] != original["sha256"]["l13"]:
         if model != "q" or "cooling_binary.sha256" not in records[1] or original["mode"] != "qumond_initial_amr_balance_relink":
@@ -305,22 +326,26 @@ def compare_model(model, coarse, fine, staged, at_z71=False):
         shared = []
         executable = {"mode": "same_checkpoint_replay"}
         marker = "G451_RESUMED_VERIFIED" if at_z71 else "G451_EPOCH_VERIFIED"
-        checkpoints = [verify_snapshot(coarse, f"{marker} {model}", output)] * 2
-    else:
-        checkpoints = [verify_snapshot(coarse, f"G451_L12_{phase}_VERIFIED {model}", output),
-                       verify_snapshot(fine, f"G451_L13_{phase}_VERIFIED {model}", output)]
+        fine_output = output
         shared = common_initial_fields(coarse, fine, staged)
         if at_z71:
+            lineage = history(fine.parent, "z71", model, fine.name.rsplit("_", 1)[1])
+            fine_output, ancestry = lineage
             low_parent, low_transport = restart_parent(coarse, model, 12)
-            high_parent, high_transport = restart_parent(fine, model, 13)
+            high_parent, high_transport = restart_parent(fine, model, 13, lineage=lineage)
             inputs = staged.parent / "artifacts.sha256"
             check_recorded_file(inputs, entries(high_parent / "inputs.sha256")[str(inputs)])
             if low_transport != high_transport:
                 raise ValueError("The z=71 restarts use different hydro transports")
             original = verify_executables(model, low_parent, high_parent)
-            executable = verify_restart_executables(model, coarse, fine, original)
+            first_high_restart = ancestry[-2][1]
+            later = [path for _, path in reversed(ancestry[:-2])]
+            executable = verify_restart_executables(model, coarse, first_high_restart, original, later=later)
+            executable["l13_restarts"] = [str(path) for path in (first_high_restart, *later)]
         else:
             executable = verify_executables(model, coarse, fine)
+        checkpoints = [verify_snapshot(coarse, f"G451_L12_{phase}_VERIFIED {model}", output),
+                       verify_snapshot(fine, f"G451_L13_{phase}_VERIFIED {model}", fine_output)]
     paths = [path for path, _ in checkpoints]
     ids, masks, lookup = registration("parent_cells.csv.gz")
     measured = [measure(path, model, ids, masks, lookup) for path in paths]

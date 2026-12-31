@@ -183,7 +183,7 @@ print(p["ranks"], p["rank_gib"], p["requested_hours"])' "$model")
         modules
         review=
         snapshots=()
-        if [[ $label == z71 ]]; then
+        if [[ $mode == plan ]]; then
             [[ $# == 5 ]]
             for spec in "l:$left:1801900:1802556" "q:$right:1801899:1802555"; do
                 IFS=: read -r model id old_first old_next <<<"$spec"
@@ -484,7 +484,7 @@ PY
             LC_ALL=C grep -aFq RAR_SONIC_SLOPE_V1 ramses_final3d
         fi
         show zoom_resume.py >zoom_resume.py
-        if [[ $label == z71 ]]; then
+        if [[ $parent_marker == "G451_L${level}_EPOCH_VERIFIED $model" ]]; then
             cp "$parent/runtime.sh" zoom_hydro_runtime.sh
         else
             cp "$parent/zoom_hydro_runtime.sh" .
