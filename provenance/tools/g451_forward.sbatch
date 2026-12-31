@@ -26,8 +26,8 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 mkdir tools
 for name in g451_forward g451_rank_epoch g451_writer g451_live_header g451_population g451_same \
-    g451_z24 g451_next g451_window g451_ranked g451_resources g451_budget peak_qpp_p3_epoch \
-    zoom_checkpoint_outlook;do
+    g451_z24 g451_next g451_window g451_ranked g451_resources g451_budget g451_remap_restart \
+    peak_qpp_p3_epoch zoom_checkpoint_outlook zoom_resume;do
     show "tools/$name.py" >"tools/$name.py"
 done
 for f in g451_forward.sbatch g451_resume.sbatch g451_pair_update.sbatch zoom_hydro_runtime.sh;do
@@ -43,12 +43,14 @@ stage g451_l4_32_1897532 summary.json l_baseline.json grammar.sha256
 stage g451_q4_64_1897270 summary.json q_baseline.json grammar.sha256
 for n in 8 32;do stage g451_l4_check_1897595 history$n.json history$n.json grammar.sha256;done
 stage g451_resources_1891397 resources.json old_resources.json artifacts.sha256
+show tests/check_qumond_cosmo_step.py >tools/check_qumond_cosmo_step.py
 module purge
 unset PYTHONHOME PYTHONOPTIMIZE PYTHONPATH LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 if [[ $2 == test ]];then
     [[ $# == 2 ]]
-    for f in test_g451_forward test_g451_rank_epoch g451_z39_q64 zoom_rank_replay zoom_resume;do
+    for f in test_g451_forward test_g451_rank_epoch g451_z39_q64 zoom_rank_replay \
+        g451_birth_conditions ramses_snapshot_units;do
         show "tools/$f.py" >"tools/$f.py"
     done
     for f in check_qumond_cosmo_step check_grafic_zoom_reader;do
