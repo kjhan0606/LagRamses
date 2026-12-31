@@ -32,6 +32,19 @@ def compare(root):
         raise ValueError("Expected repeated inventories and a nonzero cooling/heating update")
 
     files = tuple(root / arm / "output_00001/data_00001.h5" for arm in names)
+    snapshot = compare_native_snapshots(files)
+    if snapshot["step"] != 8 or snapshot["stars"] <= 0 or snapshot["sinks"] <= 0:
+        raise ValueError("The replay did not reach the tested stellar and sink state")
+    ticks = {arm: [float(x) for x in re.findall(r"Time elapsed since last coarse step:\s+([0-9.]+)", log)]
+             for arm, log in logs.items()}
+    if any(len(t) != 8 for t in ticks.values()):
+        raise ValueError("Incomplete timing record")
+    return dict(snapshot, cooling_records_per_arm=2 * len(before),
+                avoided_whole_box_reductions_per_arm=reuse, coarse_step_seconds=ticks)
+
+
+def compare_native_snapshots(files):
+    """Require exact attribute and numerical dataset agreement within the same layout."""
     n_data = 0
     n_groups = 0
     with h5py.File(files[0], "r") as left, h5py.File(files[1], "r") as right:
@@ -58,15 +71,8 @@ def compare(root):
         sinks = int(left["sinks"].attrs["nsink"].item())
         step = int(header["nstep_coarse"].item())
         aexp = float(header["aexp"].item())
-        if step != 8 or stars <= 0 or sinks <= 0:
-            raise ValueError("The replay did not reach the tested stellar and sink state")
-    ticks = {arm: [float(x) for x in re.findall(r"Time elapsed since last coarse step:\s+([0-9.]+)", log)]
-             for arm, log in logs.items()}
-    if any(len(t) != 8 for t in ticks.values()):
-        raise ValueError("Incomplete timing record")
     return dict(step=step, aexp=aexp, stars=stars, sinks=sinks, datasets=n_data, groups=n_groups,
-                cooling_records_per_arm=2 * len(before), avoided_whole_box_reductions_per_arm=reuse,
-                coarse_step_seconds=ticks, snapshot_file_bytes=[f.stat().st_size for f in files])
+                snapshot_file_bytes=[f.stat().st_size for f in files])
 
 
 if __name__ == '__main__':
