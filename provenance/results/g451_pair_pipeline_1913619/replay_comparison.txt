@@ -1,0 +1,7 @@
+Grammar 1913594 completed with exit code 0:0 in 2 min 10 s.
+Gas and stellar mass result.json equals Grammar 1804861.
+Kinematics report.json and measurements.json equal Grammar 1890162.
+The uncompressed sample.csv table equals Grammar 1890162.
+Gas rotation extent rotation.json equals Grammar 1911567.
+The forward graph also passed the fixture for an existing QUMOND advance
+and a rerun from a completed shared mass and kinematic measurement.

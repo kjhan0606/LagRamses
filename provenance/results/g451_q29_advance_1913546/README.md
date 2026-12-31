@@ -31,3 +31,8 @@ QUMOND job, checks that its input matches the staged pair, and
 submits one ΛCDM continuation. It rejected an altered QUMOND input.
 The old pending controller 1913274 was cancelled after its successor
 was registered with the same redshift-39 prerequisites.
+
+[Grammar 1913619](../g451_pair_pipeline_1913619/) has since replaced
+controller 1913547. The joint job performs the two redshift-39
+measurements and registers the next interval after both pass.
+QUMOND job 1913546 keeps its existing submission.

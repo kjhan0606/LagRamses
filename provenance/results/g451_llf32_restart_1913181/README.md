@@ -29,14 +29,11 @@ also exercises the next run to redshift 29 on the saved domains.
 Grammar job 1913267 uses revision
 `b49c573631cb0b587767adef4fb3ddb9752ab550` for the 32-rank
 ΛCDM integration. The [record](deployment.psv) verifies the stored
-scripts and dependencies. Jobs 1913271 and 1913272 measure the
-enclosed mass and gas kinematics after the ΛCDM output passes
-validation. Job 1913273 checks the radial extent of gas rotation.
-Controller 1913547 now waits for the mass and kinematic
-measurements before planning the next common output. It replaced
-pending controller 1913274 and incorporates the independently
-verified [QUMOND advance](../g451_q29_advance_1913546/). The paired analyses use the
-verified QUMOND checkpoint from job 1910324.
+scripts and dependencies. [Grammar job 1913619](../g451_pair_pipeline_1913619/) now measures
+the enclosed mass, gas kinematics and radial extent of gas rotation
+after the ΛCDM output passes validation. In the same allocation it
+registers the next interval. The redshift-39 analyses use the verified
+QUMOND checkpoint from job 1910324.
 
 On 1 January the scheduler estimated 08:02 KST on 2 January for
 the start of 1913267. The eight-rank ΛCDM job 1912925 and its
