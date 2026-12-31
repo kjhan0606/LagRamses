@@ -113,24 +113,39 @@ def check_snapshot(path, summary, model, ranks, deck):
     return record
 
 
-def plan(base, stage, left, right, table, output):
+def plan(base, stage, left, right, table, output, *, initial_level=13):
+    if initial_level not in (12, 13):
+        raise ValueError("Expected an L12 or L13 G451 initial hierarchy")
     prepared = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
     capacity = read(prepared / "capacity.json")
     if capacity["target"] != "g451" or capacity["initial_ic_levels"] != [8, 13]:
         raise ValueError("Expected verified G451 L13 inputs")
     model_plans, texts, transports = {}, {}, {}
     for model, job in (("l", left), ("q", right)):
-        ranks, rank_gib = l13_layout(capacity, model)
         _, first_id, low_ranks = L12[model]
         next_id = L12_NEXT[model]
-        prev = base / "runs" / f"g451_l13_epoch_{model}_{job}"
+        prev = base / "runs" / f"g451_l{initial_level}_epoch_{model}_{job}"
         first = read(base / "runs" / f"g451_epoch_{model}_{first_id}" / "summary.json")
         next_epoch = read(base / "runs" / f"g451_resume_{model}_{next_id}" / "summary.json")
         previous = read(prev / "summary.json")
         if any(row["model"] != model for row in (first, next_epoch, previous)):
             raise ValueError("Mixed gravity branches")
-        if read(prev / "capacity.json") != capacity:
-            raise ValueError("L13 job used a different input layout")
+        if initial_level == 13:
+            ranks, rank_gib = l13_layout(capacity, model)
+            if read(prev / "capacity.json") != capacity:
+                raise ValueError("L13 job used a different input layout")
+            cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
+        else:
+            parent_policy = read(prev / "policy.json")
+            reader = read(prev / "reader.json")
+            ranks, rank_gib = low_ranks, parent_policy["allocated_gib_per_rank"]
+            cdm = reader["inventory_cdm_count"]
+            if (parent_policy["ranks"] != ranks or parent_policy["output_number"] != 1
+                    or not matches(parent_policy["matched_aexp"], previous["aexp"])
+                    or reader["model"] != model or reader["initial_max_level"] != 12
+                    or type(rank_gib) is not int or rank_gib <= 0
+                    or type(cdm) is not int or (cdm <= 0 if model == "l" else cdm != 0)):
+                raise ValueError("Expected the verified common-input L12 checkpoint")
         text = (prev / "effective.nml").read_text()
         transports[model] = [setting(text, key) for key in ("riemann", "slope_type")]
         record = check_snapshot(prev / "output_00001/data_00001.h5", previous, model, ranks, text)
@@ -139,19 +154,21 @@ def plan(base, stage, left, right, table, output):
                           mpi_accounting(table, next_id, low_ranks), rank_gib)
         target = next_epoch["aexp"]
         texts[model] = restart_deck(text, model, previous, target, allocation["nstepmax"])
-        cdm = capacity["initial_lcdm_hierarchy"]["cdm"] if model == "l" else 0
+        if initial_level == 12:
+            allocation["measured_l12"] = allocation.pop("measured_l13")
         model_plans[model] = dict(**allocation, parent_job=job, parent=str(prev), writer=record,
                                  expected_cdm=cdm, start_aexp=previous["aexp"],
                                  start_step=previous["step"], noutput=1, scheduled_aout=target,
                                  periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
                                  hydro_transport=transports[model],
-                                 rank_gib=rank_gib, node_gib=16 * rank_gib, input_number=1, output_number=2,
-                                 parent_marker=f"G451_L13_EPOCH_VERIFIED {model}")
+                                 rank_gib=rank_gib, node_gib=(16 if initial_level == 13 else ranks) * rank_gib,
+                                 input_number=1, output_number=2,
+                                 parent_marker=f"G451_L{initial_level}_EPOCH_VERIFIED {model}")
     left_plan, right_plan = (model_plans[model] for model in "lq")
     if (not matches(left_plan["start_aexp"], right_plan["start_aexp"])
             or not matches(left_plan["scheduled_aout"], right_plan["scheduled_aout"])
             or transports["l"] != transports["q"]):
-        raise ValueError("The L13 restart would use mismatched epochs or hydro transport")
+        raise ValueError("The restart would use mismatched epochs or hydro transport")
     # The archived scale factors differ at roundoff. Request one identical aout.
     target = right_plan["scheduled_aout"]
     text = texts["l"]
@@ -368,9 +385,11 @@ if __name__ == "__main__":
     if sys.flags.optimize:
         raise RuntimeError("Run without Python optimization")
     mode, *args = sys.argv[1:]
-    if mode == "plan":
+    if mode in ("plan", "plan-l12-z71"):
         root, stage, left, right = args
-        report = plan(Path(root), stage, left, right, read_accounting("accounting.psv"), Path.cwd())
+        initial_level = 12 if mode == "plan-l12-z71" else 13
+        report = plan(Path(root), stage, left, right, read_accounting("accounting.psv"), Path.cwd(),
+                      initial_level=initial_level)
     elif mode.startswith("plan-"):
         root, stage, left, right = args
         report = fixed_epoch(Path(root), stage, left, right, read_accounting("accounting.psv"),

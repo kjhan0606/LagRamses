@@ -156,6 +156,15 @@ class L13Restart(unittest.TestCase):
                 account(job, L13[model][0])
                 account(first_id, low_ranks)
                 account(last_id, low_ranks)
+                low = root / "runs" / f"g451_l12_epoch_{model}_{int(job)+10}"
+                archive(low, dict(model=model, aexp=A0, step=165, checkpoint_bytes=16))
+                (low / "effective.nml").write_text(text)
+                (low / "reader.json").write_text(json.dumps(dict(
+                    model=model, initial_max_level=12, inventory_cdm_count=111 if model == "l" else 0)))
+                (low / "policy.json").write_text(json.dumps(dict(
+                    ranks=low_ranks, output_number=1, matched_aexp=A0,
+                    allocated_gib_per_rank=20 if model == "l" else 16)))
+                account(str(int(job)+10), low_ranks)
             with (patch("g451_l13_restart.check_snapshot", return_value={"step": 350}),
                   patch("g451_l13_restart.shutil.disk_usage",
                         return_value=type("Space", (), {"free": 20 * 1024**3})())):
@@ -166,6 +175,17 @@ class L13Restart(unittest.TestCase):
                     self.assertEqual(arm["scheduled_aout"], A1)
                     self.assertEqual(arm["dumps"], 1)
                     self.assertEqual(arm["backups"], 0)
+                    self.assertEqual(float(setting((root / f"{model}.nml").read_text(), "aout")), A1)
+                control = plan(root, "2000", "2011", "2012", table, root, initial_level=12)
+                self.assertTrue(control["ready"])
+                for model, row in control["models"].items():
+                    self.assertEqual(row["expected_cdm"], 111 if model == "l" else 0)
+                    self.assertEqual(row["ranks"], L12[model][2])
+                    self.assertEqual(row["periodic_steps"], 10**9)
+                    self.assertEqual((row["dumps"], row["backups"]), (1, 0))
+                    self.assertEqual((row["input_number"], row["output_number"]), (1, 2))
+                    self.assertEqual(row["parent_marker"], f"G451_L12_EPOCH_VERIFIED {model}")
+                    self.assertIn("measured_l12", row)
                     self.assertEqual(float(setting((root / f"{model}.nml").read_text(), "aout")), A1)
                 q_deck = root / "runs/g451_l13_epoch_q_2002/effective.nml"
                 q_deck.write_text(q_deck.read_text().replace("slope_type=1", "slope_type=9"))
