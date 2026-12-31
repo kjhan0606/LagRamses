@@ -25,7 +25,7 @@ L12_REFERENCES = {
     "z49": ("step621", {"l": ("1804836", 772), "q": ("1804835", 621)}),
 }
 L12_Z49 = {model: job for model, (job, _) in L12_REFERENCES["z49"][1].items()}
-PARENT_EPOCH = {label: parents[0] for label, parents in PARENTS.items() if label != "z71"}
+PARENT_EPOCH = {label: parents[0] for label, parents in PARENTS.items() if label in EPOCHS and label != "z71"}
 PARENT_EPOCH["z49-tail"] = "z59"
 PARENT_EPOCH.update({f"{target}-tail": midpoint for target, midpoint in MIDPOINTS.items()})
 PARENT_EPOCH.update({f"{target}-continue": partial for partial, target in PARTIAL_OUTPUTS.items()})
@@ -176,7 +176,7 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
                          format(target, ".17g"))
     left_plan["scheduled_aout"] = target
     free = shutil.disk_usage(base / "runs").free
-    required = 2 * sum(p["estimated_dump_bytes"] for p in model_plans.values()) + 8 * GIB
+    required = storage_needed(model_plans.values())
     ready = free > required and all(p["passes_time"] and p["passes_memory"] for p in model_plans.values())
     for model, text in texts.items():
         (output / f"{model}.nml").write_text(text)
@@ -233,6 +233,29 @@ def budgeted_output(measurements, target):
     if choice is not None and not matches(start, choice[0]):
         return choice
     return None
+
+
+def storage_needed(budgets):
+    return 2 * sum(row["estimated_dump_bytes"] for row in budgets) + 8 * GIB
+
+
+def forecast_tail(model, inputs, target, midpoint, first_dump):
+    tail = forecast_restart(model, target=target, from_a=midpoint, **inputs)
+    tail["estimated_dump_bytes"] = math.ceil(first_dump**2 / inputs["saved"]["checkpoint_bytes"])
+    return tail
+
+
+def preferred_split_fits(label, parent_stage, measurements, target, free):
+    """Keep the existing planned midpoint when both of its intervals fit."""
+    if EPOCHS[label] > EPOCHS["z4"] or parent_stage != PARENTS[label][0]:
+        return False
+    midpoint = EPOCHS["z59" if label == "z49" else MIDPOINTS[label]]
+    budgets = []
+    for model, inputs in measurements.items():
+        first = forecast_restart(model, target=midpoint, **inputs)
+        rest = forecast_tail(model, inputs, target, midpoint, first["estimated_dump_bytes"])
+        budgets.extend((first, rest))
+    return free > storage_needed(budgets) and all(b["passes_time"] and b["passes_memory"] for b in budgets)
 
 
 def reference_a(runs, label):
@@ -302,12 +325,8 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
                                    rank_gib=rank_gib, timing=timing)
         budget = forecast_restart(model, target=target, **measurements[model])
         if tail_target is not None:
-            remainder = forecast_restart(model, start, saved, measured, background, tail_target, rank_gib,
-                                         from_a=target, timing=timing)
-            # Budget both dumps using the last measured growth per output.
-            first_dump = budget["estimated_dump_bytes"]
-            remainder["estimated_dump_bytes"] = math.ceil(first_dump**2 / saved["checkpoint_bytes"])
-            tail[model] = remainder
+            tail[model] = forecast_tail(model, measurements[model], tail_target, target,
+                                        budget["estimated_dump_bytes"])
         decks[model] = restart_deck(text, model, saved, target, budget["nstepmax"],
                                     number=number, parent_limit=parent_policy["nstepmax"])
         selected_transport = transports[model]
@@ -334,13 +353,14 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
         raise ValueError("The L13 restart would use mismatched epochs or hydro transport")
     free = shutil.disk_usage(base / "runs").free
     budgets = [*model_plans.values(), *tail.values()]
-    required = 2 * sum(p["estimated_dump_bytes"] for p in budgets) + 8 * GIB
+    required = storage_needed(budgets)
     enough_storage_and_memory = free > required and all(p["passes_memory"] for p in budgets)
     ready = enough_storage_and_memory and all(p["passes_time"] for p in budgets)
     output_label = label
     partial = f"{label}-part"
     full_target = None
-    if not ready and enough_storage_and_memory and partial in PARTIAL_OUTPUTS:
+    if (not ready and enough_storage_and_memory and partial in PARTIAL_OUTPUTS
+            and not preferred_split_fits(label, parent_stage, measurements, target, free)):
         choice = budgeted_output(measurements, target)
         if choice is not None:
             aout, shortened = choice

@@ -221,6 +221,7 @@ print(p["ranks"], p["rank_gib"], p["requested_hours"])' "$model")
                     ;;
                 plan-z*-continue)
                     previous=$label-part
+                    if [[ $label == z49 ]]; then verify_reference z49; fi
                     ;;
                 *)
                     [[ $# == 6 && $6 =~ ^[1-9][0-9]*$ && $6 != "$4" && $6 != "$5" ]]
@@ -285,7 +286,7 @@ print(result["decision"])' "$previous")
         if py -c 'import json; raise SystemExit(not json.load(open("plan.json"))["ready"])'; then
             output_label=$(py -c 'import json,sys; print(json.load(open("plan.json")).get("output_label", sys.argv[1]))' "$label")
             if [[ $output_label != "$label" ]]; then
-                [[ $label =~ ^z[0-3]$ && $output_label == "$label-part" ]]
+                [[ $output_label == "$label-part" ]]
                 label=$output_label
             fi
             kind=run
@@ -393,7 +394,7 @@ raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
             run) label=z71 ;;
             run-l12-z71) label=z71; level=12 ;;
         esac
-        [[ $label =~ ^z(0|[1-9][0-9]?)(-mid)?$ || $label =~ ^z[0-3]-part$ ]]
+        [[ $label =~ ^z(0|[1-9][0-9]?)(-(mid|part))?$ ]]
         planner=$base/analysis/g451_l${level}_${label%-part}_plan_$3 model=$4
         verify "$planner" "G451_L${level}_${label^^}_RUNS_SUBMITTED"
         grep -Fxq "$model $SLURM_JOB_ID" "$planner/children.txt"

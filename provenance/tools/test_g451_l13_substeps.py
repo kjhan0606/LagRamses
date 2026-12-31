@@ -1,4 +1,4 @@
-"""Exercise repeated paired restarts when the present-epoch output will not fit."""
+"""Exercise repeated paired restarts when a science output will not fit."""
 import json
 import math
 from pathlib import Path
@@ -10,7 +10,7 @@ from unittest.mock import patch
 from g451_budget import interval
 from g451_l13_continue import L13, MAX_HOURS
 from g451_l13_history import EPOCHS, history
-from g451_l13_restart import fixed_epoch, setting
+from g451_l13_restart import L12_Z49, fixed_epoch, setting
 from test_g451_l13_restart import LCDM
 
 
@@ -24,8 +24,15 @@ def timing(_path, model, _number, bill, saved, _ranks, step, a):
     return dict(a=saved["aexp"], first_s=900., after_endpoint_s=120.), windows, background
 
 
-class LowRedshiftContinuation(unittest.TestCase):
-    def test_two_or_more_shared_intermediate_restarts_reach_a_equal_one(self):
+class SharedContinuation(unittest.TestCase):
+    def test_repeated_intermediate_restarts_reach_the_common_science_epoch(self):
+        phases = ("epoch", "z71", "z49", "z39", "z29", "z24", "z19", "z14", "z9", "z7",
+                  "z4", "z3", "z2", "z1")
+        for target, predecessors in (("z49", phases[:2]), ("z0", phases)):
+            with self.subTest(target=target):
+                self.check_repeated_restarts(target, predecessors)
+
+    def check_repeated_restarts(self, target, phases):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             inputs = root / "initial_conditions/g451_reader_inputs_1001"
@@ -51,14 +58,21 @@ class LowRedshiftContinuation(unittest.TestCase):
                 accounting[job] = accounting[job + ".0"] = row
                 return run
 
-            phases = ("epoch", "z71", "z49", "z39", "z29", "z24", "z19", "z14", "z9", "z7",
-                      "z4", "z3", "z2", "z1")
+            target_a = EPOCHS[target]
+            part_label = f"{target}-part"
             for i, model in enumerate("lq", 1):
-                text = LCDM.replace("slope_type=1", "slope_type=9").replace(
-                    "riemann='hllc'", "riemann='llf'")
-                if model == "q":
-                    text = text.replace("use_mond=.false.", "use_mond=.true.")
+                if target == "z49":
+                    reference = runs / f"g451_step621_{model}_{L12_Z49[model]}"
+                    reference.mkdir(parents=True)
+                    state = dict(model=model, step=772 if model == "l" else 621, aexp=target_a)
+                    (reference / "summary.json").write_text(json.dumps(state))
                 for number, label in enumerate(phases, 1):
+                    text = LCDM
+                    if model == "q":
+                        text = text.replace("use_mond=.false.", "use_mond=.true.")
+                    if number >= 4:
+                        text = text.replace("slope_type=1", "slope_type=9").replace(
+                            "riemann='hllc'", "riemann='llf'")
                     a = EPOCHS[label]
                     job = str(2000 + 10*number + i)
                     state = dict(aexp=a, step=number*160)
@@ -77,10 +91,11 @@ class LowRedshiftContinuation(unittest.TestCase):
                         (parent / "capacity.json").write_text(json.dumps(capacity))
                     previous_job, previous = job, state
 
-            previous_a = .5
+            previous_a = EPOCHS[phases[-1]]
             parts = 0
-            left, right = "2141", "2142"
-            destination = "z0"
+            tip = 2000 + 10*len(phases)
+            left, right = str(tip+1), str(tip+2)
+            destination = target
             with (patch("g451_l13_restart.check_snapshot", return_value={}),
                   patch("g451_l13_restart.measured_series", side_effect=timing),
                   patch("g451_l13_restart.shutil.disk_usage", return_value=SimpleNamespace(free=2**40))):
@@ -91,10 +106,10 @@ class LowRedshiftContinuation(unittest.TestCase):
                     a = plan["models"]["l"]["scheduled_aout"]
                     self.assertGreater(a, previous_a)
                     self.assertEqual(a, plan["models"]["q"]["scheduled_aout"])
-                    if label == "z0-part":
+                    if label == part_label:
                         parts += 1
-                        self.assertLess(a, 1.)
-                        self.assertEqual(plan["science_target_forecast"]["aout"], 1.)
+                        self.assertLess(a, target_a)
+                        self.assertEqual(plan["science_target_forecast"]["aout"], target_a)
                         self.assertTrue(any(not row["passes_time"]
                                             for row in plan["science_target_forecast"]["models"].values()))
                     left, right = str(3000+segment*10+1), str(3000+segment*10+2)
@@ -109,15 +124,16 @@ class LowRedshiftContinuation(unittest.TestCase):
                         elapsed = math.ceil(row["estimated_hours"] * 3600)
                         checkpoint(label, model, job, row["output_number"], dict(aexp=a, step=step),
                                    row, elapsed, deck)
-                    if label == "z0":
-                        self.assertEqual(a, 1.)
+                    if label == target:
+                        self.assertEqual(a, target_a)
                         self.assertGreaterEqual(parts, 2)
-                        number, ancestors = history(runs, "z0", "l", left)
-                        self.assertEqual(number, len(phases) + segment)
-                        self.assertEqual([label for label, _ in ancestors[1:parts+1]], ["z0-part"] * parts)
+                        for model, job in zip("lq", (left, right), strict=True):
+                            number, ancestors = history(runs, target, model, job)
+                            self.assertEqual(number, len(phases) + segment)
+                            self.assertEqual([label for label, _ in ancestors[1:parts+1]], [part_label] * parts)
                         return
-                    previous_a, destination = a, "z0-continue"
-            self.fail("The paired controller never scheduled the present epoch")
+                    previous_a, destination = a, f"{target}-continue"
+            self.fail(f"The paired controller never scheduled {target}")
 
 
 if __name__ == "__main__":

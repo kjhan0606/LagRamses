@@ -286,10 +286,28 @@ class L13Restart(unittest.TestCase):
                     self.assertEqual([setting(deck, key) for key in ("riemann", "slope_type")],
                                      arm["hydro_transport"])
 
+                def slower_recent_updates(*args):
+                    records, windows, background = read_timing(*args)
+                    for window in windows.values():
+                        window["step_s"] *= 12
+                    return records, windows, background
+                with patch("g451_l13_restart.measured_series", side_effect=slower_recent_updates):
+                    partial = fixed_epoch(root, "2000", "4001", "4002", table, root, destination="z39")
+                self.assertTrue(partial["ready"])
+                self.assertEqual(partial["output_label"], "z39-part")
+                self.assertTrue(A49 < partial["models"]["l"]["scheduled_aout"] < EPOCHS["z39"])
+                self.assertEqual(partial["parent_hydro_transport"], ["'hllc'", "1"])
+                for model, arm in partial["models"].items():
+                    deck = (root / f"{model}.nml").read_text()
+                    self.assertEqual([setting(deck, k) for k in ("riemann", "slope_type")], ["'llf'", "9"])
+                    self.assertEqual(arm["scheduled_aout"], partial["models"]["l"]["scheduled_aout"])
+
                 table["3002.0"]["ElapsedRaw"] = "144000"
                 too_slow = fixed_epoch(root, "2000", "3001", "3002", table, root)
-                self.assertFalse(too_slow["ready"])
-                self.assertFalse(too_slow["models"]["q"]["passes_time"])
+                self.assertTrue(too_slow["ready"])
+                self.assertEqual(too_slow["output_label"], "z49-part")
+                self.assertFalse(too_slow["science_target_forecast"]["models"]["q"]["passes_time"])
+                self.assertTrue(all(arm["passes_time"] for arm in too_slow["models"].values()))
 
                 table["3002.0"]["ElapsedRaw"] = "36000"
                 table["3001.0"]["ElapsedRaw"] = "66848"

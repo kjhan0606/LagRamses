@@ -34,9 +34,9 @@ for target, midpoint in MIDPOINTS.items():
     PARENTS[target] = (parent, midpoint)
 
 # Each of these science outputs can need several Slurm allocations.
-PARTIAL_OUTPUTS = {f"z{z}-part": f"z{z}" for z in (3, 2, 1, 0)}
+PARTIAL_OUTPUTS = {f"{target}-part": target for target in ("z49", "z39", *LATE_PREDECESSORS)}
 for partial, target in PARTIAL_OUTPUTS.items():
-    PARENTS[partial] = (LATE_PREDECESSORS[target], partial)
+    PARENTS[partial] = (*PARENTS[target], partial)
     PARENTS[target] += (partial,)
 MAX_OUTPUT_NUMBER = 99999  # RAMSES output names have five digits.
 
@@ -44,7 +44,7 @@ MAX_OUTPUT_NUMBER = 99999  # RAMSES output names have five digits.
 def at_epoch(label, scale_factor):
     if label in PARTIAL_OUTPUTS:
         target = PARTIAL_OUTPUTS[label]
-        return EPOCHS[LATE_PREDECESSORS[target]] < scale_factor < EPOCHS[target]
+        return EPOCHS[PARENTS[target][0]] < scale_factor < EPOCHS[target]
     return math.isclose(scale_factor, EPOCHS[label], rel_tol=1.e-11)
 
 
