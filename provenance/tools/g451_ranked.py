@@ -17,7 +17,7 @@ from g451_window import fits
 START = dict(route='early', pin='0f94734c98e34b804c43d216366280fd8039a6d2',
              jobs=dict(l='1804895', q='1907888', kin='1907934'), q_number=5)
 FALLBACK = {'1907973': 'rar-g451-next', '1907995': 'rar-g451-window',
-            '1898584': 'rar-g451-z24-arm-6G'}
+            '1908010': 'rar-g451-z24-arm-6G'}
 
 
 def projected_cost(m, estimates, trials):
