@@ -109,7 +109,7 @@ def hllc_diagnostic(run):
                 levels[number]=dict(leaves=count,minimum_raw_thermal=minimum,
                                     nonpositive_leaves=neg,nonpositive_tagged_leaves=negative_tag)
     return dict(scope="Rejected HLLC outcome. Repeated log diagnostics and saved leaf energies.",
-                per_rank=events, per_level=per_level, first_rank_zero_event=rank0_first,
+                per_rank=events, per_level=dict(per_level), first_rank_zero_event=rank0_first,
                 saved_snapshot=str(dump), saved_profiles=levels)
 
 
