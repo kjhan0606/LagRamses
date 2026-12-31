@@ -38,8 +38,31 @@ def tagged_gas(root, model, finest, box):
                 floor_added_mass_box=correction*unit, expected_mass_box=(raw_mass+correction)*unit)
 
 
+def reader_finest(folder):
+    levels = json.loads((folder/"capacity.json").read_text())["initial_ic_levels"]
+    if levels not in ([8, 12], [8, 13]):
+        raise ValueError(f"Unexpected initial GRAFIC levels {levels}")
+    return levels[1]
 
-def check_reader_deck(path):
+
+def check_reader_memory(capacity, model, ranks, mem_per_cpu_mib):
+    """Scale the measured aggregate RSS of the G451 L12 first-step runs."""
+    leaves = 1 + 7 * capacity["initial_lcdm_hierarchy"]["octs"]
+    references = {"l": (1801736, 51_043_042, 51.0), "q": (1801737, 48_444_026, 153.0)}
+    reference_job, reference_leaves, peak_gib = references[model]
+    estimated_gib = peak_gib * max(1.0, leaves / reference_leaves)
+    minimum_gib = 1.25 * estimated_gib
+    requested_gib = ranks * mem_per_cpu_mib / 1024
+    if requested_gib < minimum_gib:
+        raise ValueError(f"Memory request {requested_gib:.1f} GiB is below the first-step forecast "
+                         f"with headroom {minimum_gib:.1f} GiB")
+    return dict(predicted_mesh_leaves=leaves, reference_leaves=reference_leaves,
+                reference_peak_gib=peak_gib, expected_peak_gib=estimated_gib,
+                requested_gib=requested_gib, minimum_gib_with_headroom=minimum_gib,
+                reference_job=reference_job)
+
+
+def check_reader_deck(path, *, finest=None):
     # Check the effective reader deck after staging, before the MPI run.
     text = path.read_text().lower()
     entries = [row.strip() for row in text.splitlines()]
@@ -49,14 +72,19 @@ def check_reader_deck(path):
                  "nstepmax=1", "noutput=1", "aout=1.1", "tout=1.0d100",
                  "foutput=1000000000", "fbackup=1000000000"):
         assert entries.count(line) == 1, line
+    if finest is not None:
+        inputs = re.findall(r"""(?m)^\s*initfile\((\d+)\)\s*=\s*['"]ic(\d+)['"]\s*$""",text)
+        assert inputs == [(str(level - 7), str(level)) for level in range(8, finest + 1)]
     assert re.findall(r"\bfeedback_mode\s*=\s*'([^']+)'", text) == ["channel_resolved"]
     for channel in ("use_wind","use_agb","use_snii","use_snia","use_pisn"):
         assert re.findall(r"\b"+channel+r"\s*=\s*([.a-z]+)", text) == [".true."], channel
 
 
 def audit(model, control=None, *, run=Path(".")):
+    finest_run = reader_finest(run) if (run/"capacity.json").exists() else None
     if control is not None:
-        check_reader_deck(run/"effective.nml")
+        check_reader_deck(run/"effective.nml", finest=finest_run)
+    finest = 14 if control is not None else (finest_run or 12)
     label = model
     if model == "newton":
         model = "q"  # Same baryon-only reader, inventory and composite Poisson diagnostics.
@@ -80,7 +108,7 @@ def audit(model, control=None, *, run=Path(".")):
     result=dict(model=label,initial_gas_mass_box=float(begin[0,3]),
                 inventory_epoch=float(begin[0,1]),inventory_leaves=int(begin[0,slot+3]),
                 hydrogen_fraction=float(begin[0,9]/begin[0,3]),helium_fraction=float(begin[0,10]/begin[0,3]))
-    budget = tagged_gas(root, model, 12 if control is None else 14, 25 if control is None else 100)
+    budget = tagged_gas(root, model, finest, 25 if control is None else 100)
     budget["measured_mass_box"] = float(begin[0,slot+2])
     budget["relative_difference"] = budget["measured_mass_box"]/budget["expected_mass_box"] - 1
     np.testing.assert_allclose(budget["measured_mass_box"], budget["expected_mass_box"], rtol=1e-5, atol=0)
@@ -104,6 +132,21 @@ def audit(model, control=None, *, run=Path(".")):
         assert np.max(abs(pub[:,5:7]))<=1e-9 and np.max(abs(pub[:,7]))<=1e-12
         assert np.all(pub[:,9]>0) and end[0,0]==0 and end[0,2]>end[0,1]
         result.update(force_rms_code=pub[:,9].tolist(),max_relative_solver_residual=float(np.max(abs(pub[:,5:7]))))
+    if finest == 13:
+        endpoint = "after_native_birth" if model == "q" else "after_cooling"
+        final = records(normalized, "RAR_GLOBAL_INVENTORY_V1"+endpoint, size)[-1]
+        assert np.isfinite(final).all() and final[0] == 0 and final[2] == slot
+        assert final[1] > .01 and final[3] > 0 and final[7] > 0
+        assert final[slot+4] == begin[0,slot+4]
+        # Native sink masses already include the associated cloud representation.
+        baryon_columns = [3, slot+7, slot+10]
+        original = begin[0, baryon_columns].sum()
+        updated = final[baryon_columns].sum()
+        np.testing.assert_allclose(updated, original, rtol=1e-9, atol=0)
+        result.update(finest_ic_level=finest, final_aexp=float(final[1]),
+                      final_gas_mass_box=float(final[3]),
+                      relative_baryon_mass_change=float((updated-original)/original),
+                      final_stars=int(final[slot+6]), final_sinks=int(final[slot+14]))
     return result
 
 

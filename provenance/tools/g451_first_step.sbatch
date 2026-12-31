@@ -34,12 +34,34 @@ case "$model" in
  q) donor=$base/runs/peak_qpp_p3_epoch_q_1793174; ranks=16; mem=20480; nml=qumond.nml; exe=4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9 ;;
  *) exit 2;;
 esac
-test "$SLURM_NTASKS" = "$ranks"
-test "$SLURM_MEM_PER_CPU" = "$mem"
+py=/home/kjhan/miniconda3/bin/python
+clean_py(){ env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE "$py" -sB "$@"; }
 (cd "$staged"; grep -Fxq "${target^^}_PAIRED_READER_INPUTS_VERIFIED" COMPLETE
  sha256sum --strict --status -c artifacts.sha256 inputs.sha256
  grep "^.*  $model/ic" views.sha256|sha256sum --strict --status -c -
  cmp "$nml" "$model/effective.nml")
+finest=$(clean_py - "$staged/capacity.json" <<'PYCODE'
+import json
+import sys
+from pathlib import Path
+
+low, high = json.loads(Path(sys.argv[1]).read_text())["initial_ic_levels"]
+assert low == 8 and high in (12, 13)
+print(high)
+PYCODE
+)
+if [[ $finest == 13 ]]; then
+    [[ $target == g451 && $phase == first ]]
+    if [[ $model == l ]]; then
+        ranks=32
+        mem=16384
+    else
+        ranks=64
+        mem=24576
+    fi
+fi
+test "$SLURM_NTASKS" = "$ranks"
+test "$SLURM_MEM_PER_CPU" = "$mem"
 (cd "$donor"; grep -Fxq "QPP_P3_EPOCH_VERIFIED $model" COMPLETE; grep '  ssp/' inputs.sha256|sha256sum --strict --status -c -)
 out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
@@ -52,12 +74,26 @@ echo "$exe  ramses_final3d"|sha256sum --strict --status -c -
 cp "$staged"/{capacity.json,"$nml"} .
 mv "$nml" effective.nml
 ln -s "$donor/ssp" ssp
-for level in {8..12}; do ln -s "$staged/$model/ic$level" .;done
+for ((level=8; level<=finest; level++)); do
+    ln -s "$staged/$model/ic$level" .
+done
 for s in check_qumond_cosmo_step check_grafic_zoom_reader; do git -C "$repo" show "$rev:tests/$s.py" >"$s.py"; done
 show tools/g451_first_audit.py >check.py
 show tools/lcdm_g434_trace_density.py >lcdm_g434_trace_density.py
-py=/home/kjhan/miniconda3/bin/python
-clean_py(){ env -u LD_LIBRARY_PATH -u PYTHONPATH -u PYTHONOPTIMIZE "$py" -sB "$@"; }
+if [[ $finest == 13 ]]; then
+    clean_py - "$model" "$ranks" "$mem" <<'PYCODE' >memory_check.json
+import json
+import sys
+from pathlib import Path
+
+from check import check_reader_memory
+
+model, ntasks, mem_mib = sys.argv[1:]
+capacity = json.loads(Path('capacity.json').read_text())
+result = check_reader_memory(capacity, model, int(ntasks), int(mem_mib))
+print(json.dumps(result, indent=2, allow_nan=False))
+PYCODE
+fi
 if [[ $phase != epoch ]]; then
     if [[ $phase == newton ]]; then
         partner_id=${6:?verified QUMOND first step}
@@ -75,7 +111,7 @@ if [[ $phase != epoch ]]; then
         show tools/zoom_gravity_control.py >zoom_gravity_control.py
     fi
     clean_py check.py "$model" "$donor" >control.json
-    echo "${target^^} $model $phase reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes $free." >policy.txt
+    echo "${target^^} $model $phase L$finest reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes $free." >policy.txt
 else
     baseline=$base/analysis/zoom_first_mass_1801833
     (cd "$baseline"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)

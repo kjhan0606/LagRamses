@@ -1,0 +1,9 @@
+test_l13_level_coverage (test_g451_first_audit.G451FirstAudit.test_l13_level_coverage) ... ok
+test_l13_mass_after_first_step (test_g451_first_audit.G451FirstAudit.test_l13_mass_after_first_step) ... ok
+test_l13_memory_keeps_model_specific_headroom (test_g451_first_audit.G451FirstAudit.test_l13_memory_keeps_model_specific_headroom) ... ok
+test_legacy_mass_and_force_receipts (test_g451_first_audit.G451FirstAudit.test_legacy_mass_and_force_receipts) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.397s
+
+OK
