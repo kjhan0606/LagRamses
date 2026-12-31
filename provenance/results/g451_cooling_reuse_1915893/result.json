@@ -1,0 +1,36 @@
+{
+  "step": 8,
+  "aexp": 0.020253654781614807,
+  "stars": 65,
+  "sinks": 2,
+  "datasets": 250,
+  "groups": 24,
+  "cooling_records_per_arm": 128,
+  "avoided_whole_box_reductions_per_arm": 56,
+  "coarse_step_seconds": {
+    "baseline": [
+      0.22,
+      0.36,
+      0.55,
+      0.79,
+      1.04,
+      1.24,
+      1.47,
+      1.67
+    ],
+    "reused": [
+      0.19,
+      0.36,
+      0.55,
+      0.79,
+      1.04,
+      1.24,
+      1.45,
+      1.67
+    ]
+  },
+  "snapshot_file_bytes": [
+    44616872,
+    44616872
+  ]
+}
