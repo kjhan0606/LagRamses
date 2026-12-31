@@ -1,0 +1,23 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_direction_p1_1909415/effective.nml",
+  "mode": "p1",
+  "start_z": 99,
+  "target_a": 0.011699877790578905,
+  "target_z": 84.47097823579236,
+  "g_ext_cm_s2": [
+    -3.937580846528879e-12,
+    1.0562806233123635e-11,
+    1.4866020034499247e-12
+  ],
+  "noutput": 1,
+  "aout": 1.1,
+  "tout": 1e+100,
+  "foutput": 160,
+  "fbackup": 1000000000,
+  "nstepmax": 161,
+  "expected_backups": 0,
+  "expected_dumps": 1,
+  "output_step": 160,
+  "free_bytes": 31080950267904,
+  "total_estimated_bytes": 10839950448
+}
