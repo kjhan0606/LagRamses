@@ -1,0 +1,463 @@
+{
+  "example_headers": true,
+  "hydro_launched": false,
+  "trials": [
+    {
+      "model": "l",
+      "split": false,
+      "changes": {
+        "nrestart": "6",
+        "nstepmax": "1752",
+        "aout": "0.040000000000000001",
+        "ngridmax": "0",
+        "npartmax": "0"
+      },
+      "rejected": [
+        "old allocation",
+        "unmatched epoch",
+        "stellar history",
+        "sink present",
+        "invalid checkpoint",
+        "removed black hole",
+        "cooling=.false.",
+        "fbackup=50",
+        "wrong writer",
+        "wrong output rank",
+        "changed feedback"
+      ],
+      "writer": 8,
+      "reader": 32,
+      "output": 7,
+      "binary_sha256": "96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892"
+    },
+    {
+      "model": "q",
+      "split": false,
+      "changes": {
+        "nrestart": "6",
+        "nstepmax": "1488",
+        "aout": "0.040000000000000001"
+      },
+      "rejected": [
+        "old allocation",
+        "unmatched epoch",
+        "stellar history",
+        "sink present",
+        "invalid checkpoint",
+        "removed black hole",
+        "cooling=.false.",
+        "fbackup=50",
+        "wrong writer",
+        "wrong output rank",
+        "changed feedback"
+      ],
+      "writer": 16,
+      "reader": 64,
+      "output": 7,
+      "binary_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78"
+    },
+    {
+      "model": "q",
+      "split": true,
+      "changes": {
+        "nrestart": "7",
+        "nstepmax": "1488",
+        "aout": "0.040000000000000001"
+      },
+      "rejected": [
+        "old allocation",
+        "unmatched epoch",
+        "stellar history",
+        "sink present",
+        "invalid checkpoint",
+        "removed black hole",
+        "cooling=.false.",
+        "fbackup=50",
+        "wrong writer",
+        "wrong output rank",
+        "changed feedback"
+      ],
+      "writer": 16,
+      "reader": 64,
+      "output": 8,
+      "binary_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78"
+    }
+  ],
+  "chained": [
+    {
+      "model": "l",
+      "route": "early",
+      "reader": 32,
+      "writer": 8,
+      "preserve": false,
+      "z": 29,
+      "rejected": [
+        "inconsistent stellar writer",
+        "wrong restart route"
+      ]
+    },
+    {
+      "model": "l",
+      "route": "follow",
+      "reader": 32,
+      "writer": 32,
+      "preserve": true,
+      "z": 24,
+      "rejected": [
+        "inconsistent stellar writer",
+        "wrong restart route"
+      ]
+    },
+    {
+      "model": "q",
+      "route": "early",
+      "reader": 64,
+      "writer": 16,
+      "preserve": false,
+      "z": 29,
+      "rejected": [
+        "wrong restart route"
+      ]
+    },
+    {
+      "model": "q",
+      "route": "follow",
+      "reader": 64,
+      "writer": 64,
+      "preserve": true,
+      "z": 24,
+      "rejected": [
+        "wrong restart route"
+      ]
+    }
+  ],
+  "fixed": {
+    "synthetic_population": true,
+    "synthetic_clocks": true,
+    "resubmitted": false,
+    "paired_decks_verified": true,
+    "excess_memory_rejected": true,
+    "intervals": [
+      {
+        "model": "l",
+        "ranks": 32,
+        "z": 24,
+        "changes": [
+          "nrestart=6",
+          "nstepmax=1607",
+          "aout=0.040000000000000001"
+        ],
+        "before": {
+          "total": 51045152,
+          "dm": 51043042,
+          "stars": 1,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "after": {
+          "total": 51045153,
+          "dm": 51043042,
+          "stars": 2,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "preserved": 1,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "q",
+        "ranks": 64,
+        "z": 24,
+        "changes": [
+          "nrestart=6",
+          "nstepmax=1481",
+          "aout=0.040000000000000001"
+        ],
+        "before": {
+          "total": 1,
+          "dm": 0,
+          "stars": 1,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "after": {
+          "total": 2,
+          "dm": 0,
+          "stars": 2,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "preserved": 1,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "l",
+        "ranks": 32,
+        "z": 19,
+        "changes": [
+          "nrestart=7",
+          "nstepmax=1797",
+          "aout=0.050000000000000003"
+        ],
+        "before": {
+          "total": 51045153,
+          "dm": 51043042,
+          "stars": 2,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "after": {
+          "total": 51045154,
+          "dm": 51043042,
+          "stars": 3,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "preserved": 2,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "q",
+        "ranks": 64,
+        "z": 19,
+        "changes": [
+          "nrestart=7",
+          "nstepmax=1671",
+          "aout=0.050000000000000003"
+        ],
+        "before": {
+          "total": 2,
+          "dm": 0,
+          "stars": 2,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "after": {
+          "total": 3,
+          "dm": 0,
+          "stars": 3,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "preserved": 2,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "l",
+        "ranks": 32,
+        "z": 14,
+        "changes": [
+          "nrestart=8",
+          "nstepmax=1987",
+          "aout=0.066666666666666666"
+        ],
+        "before": {
+          "total": 51045154,
+          "dm": 51043042,
+          "stars": 3,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "after": {
+          "total": 51045155,
+          "dm": 51043042,
+          "stars": 4,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "preserved": 3,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "q",
+        "ranks": 64,
+        "z": 14,
+        "changes": [
+          "nrestart=8",
+          "nstepmax=1861",
+          "aout=0.066666666666666666"
+        ],
+        "before": {
+          "total": 3,
+          "dm": 0,
+          "stars": 3,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "after": {
+          "total": 4,
+          "dm": 0,
+          "stars": 4,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "preserved": 3,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "l",
+        "ranks": 32,
+        "z": 9,
+        "changes": [
+          "nrestart=9",
+          "nstepmax=2177",
+          "aout=0.10000000000000001"
+        ],
+        "before": {
+          "total": 51045155,
+          "dm": 51043042,
+          "stars": 4,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "after": {
+          "total": 51045156,
+          "dm": 51043042,
+          "stars": 5,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "preserved": 4,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "q",
+        "ranks": 64,
+        "z": 9,
+        "changes": [
+          "nrestart=9",
+          "nstepmax=2051",
+          "aout=0.10000000000000001"
+        ],
+        "before": {
+          "total": 4,
+          "dm": 0,
+          "stars": 4,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "after": {
+          "total": 5,
+          "dm": 0,
+          "stars": 5,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "preserved": 4,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "l",
+        "ranks": 32,
+        "z": 7,
+        "changes": [
+          "nrestart=10",
+          "nstepmax=2367",
+          "aout=0.125"
+        ],
+        "before": {
+          "total": 51045156,
+          "dm": 51043042,
+          "stars": 5,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "after": {
+          "total": 51045157,
+          "dm": 51043042,
+          "stars": 6,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "preserved": 5,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "q",
+        "ranks": 64,
+        "z": 7,
+        "changes": [
+          "nrestart=10",
+          "nstepmax=2241",
+          "aout=0.125"
+        ],
+        "before": {
+          "total": 5,
+          "dm": 0,
+          "stars": 5,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "after": {
+          "total": 6,
+          "dm": 0,
+          "stars": 6,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "preserved": 5,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "l",
+        "ranks": 32,
+        "z": 4,
+        "changes": [
+          "nrestart=11",
+          "nstepmax=2557",
+          "aout=0.20000000000000001"
+        ],
+        "before": {
+          "total": 51045157,
+          "dm": 51043042,
+          "stars": 6,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "after": {
+          "total": 51045158,
+          "dm": 51043042,
+          "stars": 7,
+          "sinks": 1,
+          "clouds": 2109
+        },
+        "preserved": 6,
+        "hydro_transport": "llf_sonic_minmod"
+      },
+      {
+        "model": "q",
+        "ranks": 64,
+        "z": 4,
+        "changes": [
+          "nrestart=11",
+          "nstepmax=2431",
+          "aout=0.20000000000000001"
+        ],
+        "before": {
+          "total": 6,
+          "dm": 0,
+          "stars": 6,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "after": {
+          "total": 7,
+          "dm": 0,
+          "stars": 7,
+          "sinks": 0,
+          "clouds": 0
+        },
+        "preserved": 6,
+        "hydro_transport": "llf_sonic_minmod"
+      }
+    ],
+    "rejected": [
+      "l legacy pre-stellar route",
+      "cloud sign",
+      "AGN ledger",
+      "q legacy pre-stellar route",
+      "l missing birth",
+      "q missing birth"
+    ]
+  }
+}
