@@ -47,6 +47,7 @@ class SameAcceleration(unittest.TestCase):
         native, projected = reports()
         result = compare(native, projected)
         self.assertEqual(result["status"], "evaluated")
+        self.assertEqual(result["common_projected_inclinations_deg"], [60])
         self.assertEqual(result["fine_overlapping_segment_pairs"], 3)
         self.assertEqual(result["eligible_segments"], dict(l=2, q=2))
         for match in result["comparisons"]:
@@ -142,8 +143,18 @@ class SameAcceleration(unittest.TestCase):
         unrelated = compare(*reports(q_gbar=(-6., -7., -8.)))
         self.assertEqual(unrelated["status"], "no_common_acceleration_interval")
         self.assertEqual(unrelated["comparisons"], [])
+        self.assertEqual(unrelated["common_projected_inclinations_deg"], [])
         native["common_streaming_rings"] = []
         self.assertEqual(compare(native, projected)["status"], "no_common_stellar_streaming")
+
+    def test_native_overlap_can_lack_a_common_projected_inclination(self):
+        native, projected = reports()
+        for view in projected["models"]["q"]["views"]:
+            view["inclination_deg"] = 45
+        result = compare(native, projected)
+        self.assertEqual(result["status"], "evaluated")
+        self.assertTrue(result["comparisons"])
+        self.assertEqual(result["common_projected_inclinations_deg"], [])
 
     def test_fine_overlap_is_not_enough_for_all_source_grids(self):
         native, projected = reports()

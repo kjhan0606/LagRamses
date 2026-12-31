@@ -24,6 +24,15 @@ show(){ git -C "$repo" show "$rev:provenance/$1"; }
 verify(){
     (cd "$1"; test ! -e FAILED; grep -Fxq "$2" COMPLETE; sha256sum --strict --status -c artifacts.sha256)
 }
+submit_analysis(){
+    local receipt=$1 log=$2 job
+    shift 2
+    sbatch --test-only "$@" >"$log" 2>&1 || return 1
+    job=$(sbatch --parsable "$@" 2>>"$log") || return 1
+    job=${job%%;*}
+    [[ $job =~ ^[1-9][0-9]*$ ]] || return 1
+    printf '%s\n' "$job" >"$receipt"
+}
 py=/home/kjhan/miniconda3/bin/python
 cmp "$0" <(show tools/g451_l13_pair.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -115,19 +124,33 @@ sha256sum job.sbatch revision.txt *.py hilbert.f90 capacity.json parent_cells.cs
 "$py" -sB g451_l13_pair.py "${checkpoints[@]}" "$origin" capacity.json "l13-$label"
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 products=(tests.log particles.json report.json stellar_rar.json resolution.json gas_streaming.json rotation_review.json)
+next=$("$py" -sB -c 'import sys; from g451_l13_history import LATE_SUCCESSORS; print(LATE_SUCCESSORS.get(sys.argv[1], ""))' "$label")
+dependency=$SLURM_JOB_ID
 if "$py" -sB -c 'import json; raise SystemExit(json.load(open("rotation_review.json"))["decision"] != "compare_stellar_frame_curves")'; then
     show tools/g451_l13_projected.sbatch >projected.sbatch
     options=(--kill-on-invalid-dep=yes --no-requeue --job-name="rar-g451-l13-$label-projected"
              --dependency="afterok:$SLURM_JOB_ID" --partition=normal,normal1,normal2 --ntasks=1
              --cpus-per-task=1 --mem=6G --time=02:00:00 "$out/projected.sbatch" "$rev" "$label" "$SLURM_JOB_ID")
     products+=(projected.sbatch projected-scheduler.log)
-    if sbatch --test-only "${options[@]}" >projected-scheduler.log 2>&1 &&
-        projected_job=$(sbatch --parsable "${options[@]}" 2>>projected-scheduler.log) &&
-        [[ ${projected_job%%;*} =~ ^[1-9][0-9]*$ ]]; then
-        printf '%s\n' "${projected_job%%;*}" >projected-job.txt
+    if submit_analysis projected-job.txt projected-scheduler.log "${options[@]}"; then
+        read -r projected_job <projected-job.txt
+        dependency=$SLURM_JOB_ID:$projected_job
         products+=(projected-job.txt)
     else
         echo 'Could not register the projected rotation comparison.' | tee -a projected-scheduler.log >&2
+        next=
+    fi
+fi
+if [[ -n $next ]]; then
+    show tools/g451_l13_restart.sbatch >restart.sbatch
+    options=(--kill-on-invalid-dep=yes --no-requeue --job-name="rar-g451-l13-$next-plan"
+             --dependency="afterok:$dependency"
+             "$out/restart.sbatch" "$rev" "plan-$next" "$stage" "$l" "$q" "$SLURM_JOB_ID")
+    products+=(restart.sbatch "$next-scheduler.log")
+    if submit_analysis "$next-planner.txt" "$next-scheduler.log" "${options[@]}"; then
+        products+=("$next-planner.txt")
+    else
+        printf 'Could not register the %s planner.\n' "$next" | tee -a "$next-scheduler.log" >&2
     fi
 fi
 sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 snapshots.txt ledger_source.txt \

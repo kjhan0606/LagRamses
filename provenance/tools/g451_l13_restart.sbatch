@@ -272,10 +272,34 @@ assert result["decision"] in {"continue_hydro", "compare_stellar_frame_curves"}
 print(result["decision"])' "$previous")
             review_products=(rotation_review.json)
             if [[ $decision == compare_stellar_frame_curves ]]; then
-                sha256sum --strict --status -c parents.sha256
-                sha256sum job.sbatch revision.txt parents.sha256 rotation_review.json >artifacts.sha256
-                printf 'G451_L13_STELLAR_RAR_READY %s\n' "$previous" >COMPLETE
-                exit 0
+                read -r projected_job <"$review/projected-job.txt"
+                [[ $projected_job =~ ^[1-9][0-9]*$ && $projected_job != "$6" ]]
+                projection=$base/analysis/g451_l13_${previous}_projected_$projected_job
+                verify "$projection" "G451_L13_${previous^^}_PROJECTED_VERIFIED"
+                grep -Fxq "$rev" "$projection/revision.txt"
+                grep -Fxq "$(sha256sum "$review/artifacts.sha256")" "$projection/parents.sha256"
+                cmp "$review/snapshots.txt" "$projection/snapshots.txt"
+                cp "$projection/equal_acceleration.json" .
+                sha256sum "$projection/"{COMPLETE,artifacts.sha256,equal_acceleration.json} >>parents.sha256
+                review_products+=(equal_acceleration.json)
+                matched=$(py - "$previous" <<'PY'
+import json
+import sys
+
+result = json.load(open("equal_acceleration.json"))
+assert result["stage"] == "l13-" + sys.argv[1]
+assert result["status"] in {"evaluated", "no_common_acceleration_interval", "no_common_stellar_streaming"}
+inclinations = result["common_projected_inclinations_deg"]
+assert isinstance(inclinations, list) and (not inclinations or result["status"] == "evaluated")
+print("yes" if inclinations else "no")
+PY
+)
+                if [[ $matched == yes ]]; then
+                    sha256sum --strict --status -c parents.sha256
+                    sha256sum job.sbatch revision.txt parents.sha256 "${review_products[@]}" >artifacts.sha256
+                    printf 'G451_L13_STELLAR_RAR_READY %s\n' "$previous" >COMPLETE
+                    exit 0
+                fi
             fi
         fi
         sacct -P --units=K -j "$jobs" \
@@ -329,18 +353,6 @@ print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
                 if submit "rar-g451-l13-$label-pair" "$SLURM_JOB_ID:$l:$q" \
                     "$out/pair.sbatch" "$rev" "$stage" "$SLURM_JOB_ID" "$l" "$q" "$label" >"$label-analysis.txt"; then
                     products+=("$label-analysis.txt")
-                    next=$(py -c 'import sys; from g451_l13_history import LATE_SUCCESSORS; print(LATE_SUCCESSORS.get(sys.argv[1], ""))' "$label")
-                    if [[ -n $next ]]; then
-                        read -r analysed <"$label-analysis.txt"
-                        if submit "rar-g451-l13-$next-plan" "$SLURM_JOB_ID:$analysed" \
-                            "$out/job.sbatch" "$rev" "plan-$next" "$stage" "$l" "$q" "$analysed" >"$next-planner.txt"; then
-                            products+=("$next-planner.txt")
-                        else
-                            printf 'Could not register the %s planner after analysis %s\n' "$next" "$analysed" >"$next-planner.failed"
-                            cat "$next-planner.failed" >&2
-                            products+=("$next-planner.failed")
-                        fi
-                    fi
                 else
                     echo "Could not register the L13 paired analysis after $l and $q" >"$label-analysis.failed"
                     cat "$label-analysis.failed" >&2

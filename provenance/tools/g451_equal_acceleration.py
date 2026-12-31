@@ -167,7 +167,8 @@ def compare(native, projected):
     if projected["stage"] != stage:
         raise ValueError("Projection and native accelerations must use the same epoch")
     usable = {row["radius_kpc"] for row in native["common_streaming_rings"]}
-    result = dict(stage=stage, status="no_common_stellar_streaming", comparisons=[])
+    result = dict(stage=stage, status="no_common_stellar_streaming", comparisons=[],
+                  common_projected_inclinations_deg=[])
     if not usable:
         return result
 
@@ -195,6 +196,12 @@ def compare(native, projected):
                 samples=[contrast(left, right, value) for value in (lower, (lower + upper) / 2, upper)],
             ))
     result.update(
+        common_projected_inclinations_deg=sorted({
+            view["inclination_deg"]
+            for match in result["comparisons"]
+            for sample in match["samples"]
+            for view in sample["q_minus_l_projected_dex"]
+        }),
         status="evaluated" if result["comparisons"] else "no_common_acceleration_interval",
         method=("Logarithmic interpolation across adjacent accepted annuli. Every sample lies within the "
                 "baryonic acceleration range of all source reconstructions in both models. Each sightline "
