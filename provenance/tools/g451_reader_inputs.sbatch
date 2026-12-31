@@ -24,10 +24,18 @@ case "$target" in
 esac
 [[ $seed_job =~ ^[0-9]+$ ]]
 mask_mode=${4:-native}
-seed=$base/initial_conditions/${target}_seed_pair_$seed_job
+finest=${5:-12}
+case "$finest" in
+    12) seed=$base/initial_conditions/${target}_seed_pair_$seed_job
+        marker=${target^^}_SHARED_NOISE_Z99_PAIR_VERIFIED ;;
+    13) [[ $target == g451 && $mask_mode == native ]]
+        seed=$base/initial_conditions/g451_l13_ic_pair_$seed_job
+        marker=G451_L13_IC_PAIR_VERIFIED ;;
+    *) exit 2 ;;
+esac
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_reader_inputs.sbatch)
-(cd "$seed"; grep -Fxq "${target^^}_SHARED_NOISE_Z99_PAIR_VERIFIED" COMPLETE
+(cd "$seed"; grep -Fxq "$marker" COMPLETE
  sha256sum --strict --status -c inputs.sha256 artifacts.sha256 fields.sha256)
 out=$base/initial_conditions/${target}_reader_inputs_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
@@ -44,7 +52,7 @@ if [[ $mask_mode == compact ]]; then
     for s in zoom_compact_mask zoom_trace_mask_capacity; do show "tools/$s.py" >"$s.py"; done
     show results/zoom_trace_mask_capacity_1802588/capacity.json >mask_capacity.json
 fi
-echo "$target $mask_mode reader inputs; $((files*profile)) logical bytes, $free free, no simulation or dumps." >policy.txt
+echo "$target L$finest $mask_mode reader inputs; $((files*profile)) logical bytes, $free free, no simulation or dumps." >policy.txt
 for b in q l;do
     if [[ $b == q ]];then
         donor=$base/runs/peak_qpp_p3_epoch_q_1793174
@@ -57,7 +65,7 @@ for b in q l;do
     echo "$digest  $donor/effective.nml"|sha256sum --strict --status -c -
     cp "$donor/effective.nml" "donor_$b.nml"
 done
-/home/kjhan/miniconda3/bin/python -sB g451_reader_inputs.py "$seed" "$target" "$mask_mode" >capacity.json
+/home/kjhan/miniconda3/bin/python -sB g451_reader_inputs.py "$seed" "$target" "$mask_mode" "$finest" >capacity.json
 sha256sum "$seed"/{artifacts,inputs,fields}.sha256 *.py donor_{l,q}.nml >inputs.sha256
 if [[ $mask_mode == compact ]]; then sha256sum mask_capacity.json >>inputs.sha256; fi
 sha256sum {l,q}/ic*/ic_* >views.sha256

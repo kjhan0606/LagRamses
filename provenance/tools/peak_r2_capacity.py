@@ -19,7 +19,7 @@ def hierarchy(root):
     cfg = json.loads((root/"l/matched.json").read_text())
     last = cfg["finest_ic"]
     box = cfg["box_mpc_h"]
-    assert (last,box) in ((11,100),(14,100),(12,25))
+    assert (last,box) in ((11,100),(14,100),(12,25),(13,25))
     raw,actual = {8:128**3},{8:128**3}
     nested = None
     for i in range(last-1,7,-1):

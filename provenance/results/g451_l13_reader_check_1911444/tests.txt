@@ -1,0 +1,8 @@
+test_hierarchy_counts_the_new_finest_level (test_g451_reader_inputs.ReaderInputs.test_hierarchy_counts_the_new_finest_level) ... ok
+test_legacy_decks_match_the_verified_g451_inputs (test_g451_reader_inputs.ReaderInputs.test_legacy_decks_match_the_verified_g451_inputs) ... ok
+test_level_13_fields_and_decks (test_g451_reader_inputs.ReaderInputs.test_level_13_fields_and_decks) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.153s
+
+OK
