@@ -1,0 +1,32 @@
+{
+  "traced_parent_cells": 2015,
+  "padding_l13": 8,
+  "shared_l13_seed": 20261108,
+  "required_fourier_corner_h_mpc": 1783.0373270168054,
+  "transfer_tables": {
+    "l": {
+      "original_table": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_g434_enclosing_z99_1746560/200/transfer_z99.dat",
+      "original_range_h_mpc": [
+        1.048964532e-05,
+        1525.195801
+      ],
+      "extended_table": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/lcdm_peak_l13_ic_1772684/transfer_z99.dat",
+      "extended_range_h_mpc": [
+        1.048964532e-05,
+        1900.510864
+      ]
+    },
+    "q": {
+      "original_table": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_g434_zoom_ic_1762920/transfer_z99.dat",
+      "original_range_h_mpc": [
+        1.0555873238876625e-06,
+        951.2028905025549
+      ],
+      "extended_table": "/gpfs/kjhan/RAR_QUMOND/initial_conditions/qumond_peak_l13_ic_1768731/transfer_z99.dat",
+      "extended_range_h_mpc": [
+        1.0555873238876625e-06,
+        1902.8095037669148
+      ]
+    }
+  }
+}
