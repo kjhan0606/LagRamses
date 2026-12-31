@@ -1,0 +1,8 @@
+2026-12-31T20:48:24+09:00
+1911419|rar-g451-l13-ic-pair|PENDING|0:0|0|1|384G|10:00:00|sbatch --parsable provenance/tools/g451_l13_ic.sbatch 28aee4d7ef7a2a8a6070fd0c626ccc9b922dacef 1911390
+1911436|rar-g451-l12-input-view|COMPLETED|0:0|19|1|3G|00:10:00|sbatch --parsable --hold --kill-on-invalid-dep=yes --time=00:10:00 provenance/tools/g451_grafic_cutoff.sbatch f66c9f7cf3c96bd536e0cee1778fba37e7a0a05d archive
+1911440|rar-g451-l12-input-view|PENDING|0:0|0|1|32G|00:30:00|sbatch --parsable --hold --kill-on-invalid-dep=yes --mem=32G --dependency=afterok:1911419 provenance/tools/g451_grafic_cutoff.sbatch f66c9f7cf3c96bd536e0cee1778fba37e7a0a05d g451 1911419 28aee4d7ef7a2a8a6070fd0c626ccc9b922dacef
+1911436|COMPLETED|0:0|19|
+1911436.batch|COMPLETED|0:0|19|2965476K
+1911419|rar-g451-l13-ic-pair|PENDING|(Priority)|(null)
+1911440|rar-g451-l12-input-view|PENDING|(Dependency)|afterok:1911419(unfulfilled)

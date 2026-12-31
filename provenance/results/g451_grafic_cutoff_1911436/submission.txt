@@ -1,0 +1,4 @@
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+SUBMITTED 1911440
+1911440|rar-g451-l12-input-view|PENDING|(None)|afterok:1911419(unfulfilled)
+1911440|PENDING|1|32G|00:30:00|sbatch --parsable --hold --kill-on-invalid-dep=yes --mem=32G --dependency=afterok:1911419 provenance/tools/g451_grafic_cutoff.sbatch f66c9f7cf3c96bd536e0cee1778fba37e7a0a05d g451 1911419 28aee4d7ef7a2a8a6070fd0c626ccc9b922dacef
