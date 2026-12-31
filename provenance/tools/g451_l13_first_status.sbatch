@@ -14,21 +14,50 @@ export TZ=Asia/Seoul GIT_TERMINAL_PROMPT=0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 ref=refs/heads/codex/g451-first-output
-rev=$1 first=$2
-[[ $# == 2 && $rev =~ ^[a-f0-9]{40}$ && $first =~ ^[1-9][0-9]*$ ]]
+rev=$1
+[[ $rev =~ ^[a-f0-9]{40}$ ]]
 test "$(git -C "$repo" remote get-url origin)" = git@github.com:kjhan0606/LagRamses.git
-cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g451_l13_first_status.sbatch")
+show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
+cmp "$0" <(show g451_l13_first_status.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
-out=$base/analysis/g451_l13_status_$SLURM_JOB_ID
-run=$base/runs/g451_first_q_$first
+common=false
+if [[ $2 == common ]]; then
+    [[ $# == 5 && "$3:$4:$5" =~ ^[1-9][0-9]*:[1-9][0-9]*:[1-9][0-9]*$ ]]
+    left=$3 right=$4 report=$5
+    [[ $left != "$right" && $left != "$report" && $right != "$report" ]]
+    common=true
+    out=$base/analysis/g451_l13_common_status_$SLURM_JOB_ID
+    product=l13-common-status.json
+    marker=G451_L13_COMMON_STATUS_PUBLISHED
+    subject='G451 L13 first common snapshot status'
+else
+    [[ $# == 2 && $2 =~ ^[1-9][0-9]*$ ]]
+    first=$2
+    out=$base/analysis/g451_l13_status_$SLURM_JOB_ID
+    product=l13-status.json
+    marker=G451_L13_QUMOND_STATUS_PUBLISHED
+    subject='G451 L13 QUMOND first step status'
+fi
 mkdir "$out"
 cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 
-sacct -X --parsable2 --jobs="$first" --format=JobIDRaw,JobName%80,State%35,Start,End,ExitCode,ElapsedRaw >accounting.psv
-/usr/bin/python3 -I - "$first" "$run" <<'PY' >l13-status.json
+input_code=()
+if [[ $common == true ]]; then
+    sacct -X --parsable2 --jobs="$left,$right,$report" \
+        --format=JobIDRaw,JobName%80,State%35,Start,End,ExitCode,ElapsedRaw >accounting.psv
+    for module in g451_l13_common_status g451_l13_history ramses_snapshot_units; do
+        show "$module.py" >"$module.py"
+        input_code+=("$module.py")
+    done
+    env -u PYTHONPATH -u PYTHONHOME -u PYTHONOPTIMIZE /usr/bin/python3 -sB g451_l13_common_status.py \
+        "$base" "$left" "$right" "$report" accounting.psv >"$product"
+else
+    run=$base/runs/g451_first_q_$first
+    sacct -X --parsable2 --jobs="$first" --format=JobIDRaw,JobName%80,State%35,Start,End,ExitCode,ElapsedRaw >accounting.psv
+    /usr/bin/python3 -I - "$first" "$run" <<'PYCODE' >"$product"
 import csv
 from datetime import datetime
 import json
@@ -71,26 +100,36 @@ if state == 'COMPLETED':
                   relative_baryon_mass_change=summary['relative_baryon_mass_change'],
                   stars=summary['final_stars'], sinks=summary['final_sinks'], snapshots=0, backups=0)
 print(json.dumps(result, indent=2, allow_nan=False))
-PY
+PYCODE
+fi
 
 git_repo(){ git -C "$repo" "$@"; }
-parent=$(git_repo ls-remote --exit-code origin "$ref" | cut -f1)
-[[ $parent =~ ^[0-9a-f]{40}$ ]]
-if ! git_repo cat-file -e "$parent^{commit}"; then
-    git_repo fetch --no-tags --no-write-fetch-head origin "$ref"
-fi
-if git_repo show "$parent:l13-status.json" >previous.json 2>/dev/null && cmp -s previous.json l13-status.json; then
-    commit=$parent
-else
-    # A separate index preserves the science result on this branch and the live checkout.
-    export GIT_INDEX_FILE="$out/publish.index"
+read_ref(){ git_repo ls-remote --exit-code origin "$ref" | cut -f1; }
+# Use an isolated index so concurrent science commits and status updates can coexist.
+export GIT_INDEX_FILE="$out/publish.index"
+published=
+for attempt in 1 2 3; do
+    parent=$(read_ref)
+    [[ $parent =~ ^[a-f0-9]{40}$ ]]
+    if ! git_repo cat-file -e "$parent^{commit}"; then
+        git_repo fetch --no-tags --no-write-fetch-head origin "$ref"
+    fi
+    if git_repo show "$parent:$product" >previous.json 2>/dev/null && cmp -s previous.json "$product"; then
+        published=$parent
+        break
+    fi
     git_repo read-tree "$parent"
-    blob=$(git_repo hash-object -w "$out/l13-status.json")
-    git_repo update-index --add --cacheinfo "100644,$blob,l13-status.json"
+    blob=$(git_repo hash-object -w "$out/$product")
+    git_repo update-index --add --cacheinfo "100644,$blob,$product"
     tree=$(git_repo write-tree)
-    commit=$(git_repo commit-tree "$tree" -p "$parent" -m "G451 L13 QUMOND first step status")
-    git_repo push origin "$commit:$ref"
-fi
-echo "$commit" >published.txt
-sha256sum job.sbatch revision.txt accounting.psv l13-status.json published.txt >artifacts.sha256
-echo G451_L13_QUMOND_STATUS_PUBLISHED >COMPLETE
+    commit=$(git_repo commit-tree "$tree" -p "$parent" -m "$subject")
+    if git_repo push origin "$commit:$ref"; then
+        published=$commit
+        break
+    fi
+    [[ $(read_ref) != "$parent" ]]
+done
+[[ $published =~ ^[a-f0-9]{40}$ ]]
+echo "$published" >published.txt
+sha256sum job.sbatch revision.txt accounting.psv "$product" published.txt "${input_code[@]}" >artifacts.sha256
+echo "$marker" >COMPLETE
