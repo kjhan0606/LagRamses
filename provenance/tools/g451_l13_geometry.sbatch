@@ -20,6 +20,7 @@ cmp "$0" <(show tools/g451_l13_geometry.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 reference=zoom_target_grids_1801667
 geometry=$base/analysis/$reference
+music_revision=$base/initial_conditions/qumond_g434_zoom_ic_1762920/music_revision.txt
 seed=$base/initial_conditions/g451_seed_pair_1801685
 lcdm=lcdm_peak_l13_ic_1772684
 qumond=qumond_peak_l13_ic_1768731
@@ -45,7 +46,7 @@ for name in "$reference" "$lcdm" "$qumond"; do
     root=$base/initial_conditions/$name
     if [[ "$name" == "$reference" ]]; then
         root=$geometry
-        pattern='  (native_geometry|music_revision\.txt)$'
+        pattern='  native_geometry$'
         manifest=inputs.sha256
     elif [[ "$name" == "$lcdm" ]]; then
         pattern='  transfer_z99\.dat$'
@@ -56,6 +57,11 @@ for name in "$reference" "$lcdm" "$qumond"; do
     fi
     (cd "$root"; show "results/$name/$manifest" | grep -E "$pattern" | sha256sum --strict --status -c -)
 done
+show "results/$qumond/inputs.sha256" |
+    awk -v file="$music_revision" '$2=="music_revision.txt"{print $1 "  " file}' |
+    sha256sum --strict --status -c -
+sha256sum "$geometry/native_geometry" "$music_revision" "$left/transfer_z99.dat" \
+    "$right"/{transfer_z99.dat,normalization.json} "$seed/inputs.sha256" >parents.sha256
 # Verify the previous transfer tables against the original G451 seed inputs.
 (cd "$seed"; grep -E '/transfer_z99\.dat$' inputs.sha256 | sha256sum --strict --status -c -)
 for f in g451_l13_geometry zoom_target_grids dwarf_zoom_regions dwarf_enclosure rar_dwarf_rank; do
@@ -77,8 +83,6 @@ for model in l q; do
     (cd "$model"; srun --mpi=pmi2 --cpu-bind=cores "$geometry/native_geometry" music.conf >stdout.txt 2>&1)
 done
 env -u LD_LIBRARY_PATH "$py" -sB g451_l13_geometry.py verify >geometry.json
-sha256sum "$geometry"/{native_geometry,music_revision.txt} "$left/transfer_z99.dat" \
-    "$right"/{transfer_z99.dat,normalization.json} "$seed/inputs.sha256" >parents.sha256
 sha256sum *.py reference.json points.txt job.sbatch revision.txt policy.txt parents.sha256 \
     inputs.json geometry.json {l,q}/{base.conf,music.conf,music.conf_log.txt,stdout.txt} >artifacts.sha256
 sha256sum --strict --status -c artifacts.sha256 parents.sha256
