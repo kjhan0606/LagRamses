@@ -58,6 +58,7 @@ PYCODE
 )
 if [[ $finest == 13 ]]; then
     [[ $target == g451 && ( $phase == first || $phase == l13_epoch ) ]]
+    source <(show tools/g451_l13_deck.sh)
     if [[ $model == l ]]; then
         ranks=32
         mem=16384
@@ -93,7 +94,7 @@ if [[ $phase == l13_epoch ]]; then
          cmp job.sbatch <(git -C "$repo" show "$first_rev:provenance/tools/g451_first_step.sbatch")
          sha256sum --strict --status -c artifacts.sha256 inputs.sha256
          grep -Fxq "$(sha256sum "$staged/artifacts.sha256")" inputs.sha256
-         cmp effective.nml "$staged/$member/effective.nml"
+         cmp effective.nml <(g451_l13_deck "$staged" "$member")
          cmp capacity.json "$staged/capacity.json")
         build_inputs+=("$first/artifacts.sha256" "$first/COMPLETE")
         if [[ $member == "$model" ]]; then
@@ -124,8 +125,14 @@ trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch; echo "$rev" > revision.txt
 cp "$reader" ramses_final3d
 echo "$exe  ramses_final3d"|sha256sum --strict --status -c -
-cp "$staged"/{capacity.json,"$nml"} .
-mv "$nml" effective.nml
+cp "$staged/capacity.json" .
+if [[ $finest == 13 ]]; then
+    show tools/g451_l13_deck.sh >g451_l13_deck.sh
+    g451_l13_deck "$staged" "$model" >effective.nml
+    build_inputs+=(g451_l13_deck.sh)
+else
+    cp "$staged/$nml" effective.nml
+fi
 ln -s "$donor/ssp" ssp
 for ((level=8; level<=finest; level++)); do
     ln -s "$staged/$model/ic$level" .
@@ -270,6 +277,12 @@ if [[ $use_refmap == true ]]; then
             n++
         }
         END {exit (invalid || n != last-8)}' rank_0.log
+fi
+if [[ $finest == 13 && $model == q ]]; then
+    # The first four initial refinements must rebalance before creating L13.
+    awk '/DEBUG init_refine: ilevel=[[:space:]]+13[[:space:]]/ {found=1; exit}
+         /Load balancing AMR grid[.][.][.]/ {n++}
+         END {exit !(found && n>=4)}' rank_0.log
 fi
 if [[ $write_checkpoint == false ]]; then
     audit_model=$model
