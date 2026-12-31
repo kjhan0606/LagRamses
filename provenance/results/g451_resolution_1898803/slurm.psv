@@ -1,0 +1,5 @@
+JobID|JobName|State|ExitCode|Elapsed|ReqMem|MaxRSS|SubmitLine
+1898803|rar-g451-res-z49|COMPLETED|0:0|00:01:58|6G||sbatch --parsable -J rar-g451-res-z49 --dependency=afterok:1890162 --kill-on-invalid-dep=yes provenance/tools/g451_resolution.sbatch c5e871b6e9a6bdb397c1a2425c5d628772b5d583 step621
+1898803.batch|batch|COMPLETED|0:0|00:01:58||1044892K|
+1898804|rar-g451-res-z39|CANCELLED|0:0|00:00:00|6G||sbatch --parsable -J rar-g451-res-z39 --dependency=afterok:1890199 --kill-on-invalid-dep=yes provenance/tools/g451_resolution.sbatch c5e871b6e9a6bdb397c1a2425c5d628772b5d583 z39
+1910651|rar-g451-res-z39|PENDING|0:0|00:00:00|6G||sbatch --parsable --job-name=rar-g451-res-z39 --kill-on-invalid-dep=yes --dependency=afterok:1910332 provenance/tools/g451_resolution.sbatch b65e44a491afbf151fc5950c2ac87833937e20ec z39 1910332 1910324

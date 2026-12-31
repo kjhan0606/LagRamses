@@ -1,0 +1,7 @@
+# G451 particle resolution at redshift 48.982113
+
+Grammar job 1898803 measured the enclosed gas and particle populations in the verified ΛCDM and QUMOND outputs. At this epoch any sphere in the ΛCDM simulation with a mean density of 200 times the critical density can contain at most 167,250 finest-mass CDM particles. The [method](../g451_resolution_1898796/README.md) uses the mass and particle count of enclosing mesh blocks to bound the counts at every centre. It does not assign a halo radius or measure the count inside a particular galaxy.
+
+The simulations contain no stars or black holes at this common output. The 8 proper kpc aperture centred on the ΛCDM density peak contains 477,060 finest-mass CDM particles and no coarser CDM particles in ΛCDM. This aperture measures the material around that peak and has a different boundary from a sphere at 200 times the critical density. QUMOND contains 48,559,365 gas leaf cells in the full simulation. The aperture table reports the gas masses, cell counts and stellar inventories separately for the peaks of the two runs.
+
+Grammar job 1910651 repeats the test when both simulations reach redshift 39 and the paired analysis 1910332 verifies the snapshot paths. It reads the two snapshots and produces compact tables without writing simulation dumps or backups. The earlier scheduled analysis 1898804 lost its input after the failed QUMOND run. Both new integrations and their downstream checks are in place.
