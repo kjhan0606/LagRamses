@@ -53,7 +53,7 @@ cp "$reference/source/patch/cuRamses/diag_eint.f90" source/patch/cuRamses/
 cp "$reference/source/patch/lagRamses/"{qumond_composite_runtime.f90,amr_index.h} source/patch/lagRamses/
 show provenance/tools/g451_cooling_reuse_l13.patch >cooling.patch
 (cd source; git apply --check ../cooling.patch; git apply ../cooling.patch)
-grep -vE '  source/bin/(init_refine|diag_eint|qumond_composite_runtime)\.o$' \
+grep -vE '  source/bin/((init_refine|diag_eint|qumond_composite_runtime)\.o|qumond_composite_runtime\.mod)$' \
     "$reference/objects.sha256" >unchanged.sha256
 sha256sum --strict --status -c unchanged.sha256 parents.sha256
 cmp source/bin/init_refine.o "$native/source/bin/init_refine.o"
@@ -72,7 +72,8 @@ test "$(wc -l <link.txt)" = 1
 read -ra link <link.txt
 (cd source/bin; "${link[@]}") >link.log 2>&1 || { cat link.log >&2; exit 1; }
 sha256sum --strict --status -c unchanged.sha256 parents.sha256
-sha256sum source/bin/{diag_eint.o,qumond_composite_runtime.o,init_refine.o,ramses_final3d} >candidate.sha256
+sha256sum source/bin/{diag_eint.o,qumond_composite_runtime.o,qumond_composite_runtime.mod,init_refine.o,ramses_final3d} \
+    >candidate.sha256
 
 show tests/check_qumond_cosmo_step.py >check_qumond_cosmo_step.py
 cp "$g451/runtime.sh" .
