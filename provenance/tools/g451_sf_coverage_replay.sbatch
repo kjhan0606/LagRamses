@@ -32,7 +32,7 @@ for name in g451_region_history g451_sf_coverage g451_birth_conditions \
 done
 stage(){
     local origin=$1 name=$2
-    show "results/$origin/$name" >"$name"
+    cp -- "$base/analysis/$origin/$name" "$name"
     show "results/$origin/artifacts.sha256" | awk -v name="$name" '$2 == name' |
         sha256sum --strict --status -c -
 }
