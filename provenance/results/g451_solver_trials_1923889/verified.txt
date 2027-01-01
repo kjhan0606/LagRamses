@@ -1,0 +1,14 @@
+baseline_before second_update_seconds 178.430 -> 177.200 s, speed ratio 1.00694, time saved 0.689%
+baseline_before launcher_seconds 664.191 -> 666.693 s, speed ratio 0.99625, time saved -0.377%
+baseline_after second_update_seconds 178.240 -> 177.200 s, speed ratio 1.00587, time saved 0.583%
+baseline_after launcher_seconds 673.062 -> 666.693 s, speed ratio 1.00955, time saved 0.946%
+143.885 -> 139.235 s, speed ratio 1.03340, time saved 3.232%
+first volume 163840 5.310998662311947e-13 1.4557795929263936e-16
+first zoom 28266 4.181391919629483e-13 1.8447167790235304e-16
+144.705 -> 137.615 s, speed ratio 1.05152, time saved 4.900%
+second volume 163840 5.310998662311947e-13 1.4557795929263936e-16
+second zoom 28266 4.181391919629483e-13 1.8447167790235304e-16
+reference total iterations 174
+remap total iterations 173
+Peak relative cell acceleration difference 1.3981288300732219e-08
+Temporary file hashes 408

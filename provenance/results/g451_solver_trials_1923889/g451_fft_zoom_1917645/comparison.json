@@ -1,0 +1,79 @@
+{
+  "arms": {
+    "baseline_before": {
+      "launcher_seconds": 664.191,
+      "first_update_with_restart_seconds": 475.5,
+      "second_update_seconds": 178.42999999999995,
+      "last_scale_factor": 0.01172383659586579,
+      "force_publications": 5,
+      "iterations": 89,
+      "max_residual": 9.302461924805446e-10,
+      "logged_fft_setups_per_rank": 0,
+      "max_logged_fft_setup_seconds_across_ranks": 0.0,
+      "max_gmres_seconds_across_ranks": {
+        "total": 396.173131,
+        "preconditioner": 328.85309699999993,
+        "operator": 28.999761,
+        "orthogonalization": 23.678834
+      }
+    },
+    "reused": {
+      "launcher_seconds": 666.693,
+      "first_update_with_restart_seconds": 479.27,
+      "second_update_seconds": 177.20000000000005,
+      "last_scale_factor": 0.01172383659586579,
+      "force_publications": 5,
+      "iterations": 89,
+      "max_residual": 9.302455606196745e-10,
+      "logged_fft_setups_per_rank": 5,
+      "max_logged_fft_setup_seconds_across_ranks": 2.556825,
+      "max_gmres_seconds_across_ranks": {
+        "total": 396.21000399999997,
+        "preconditioner": 329.843351,
+        "operator": 29.371744,
+        "orthogonalization": 24.197203
+      }
+    },
+    "baseline_after": {
+      "launcher_seconds": 673.062,
+      "first_update_with_restart_seconds": 484.44,
+      "second_update_seconds": 178.23999999999995,
+      "last_scale_factor": 0.01172383659586579,
+      "force_publications": 5,
+      "iterations": 89,
+      "max_residual": 9.302461924805446e-10,
+      "logged_fft_setups_per_rank": 0,
+      "max_logged_fft_setup_seconds_across_ranks": 0.0,
+      "max_gmres_seconds_across_ranks": {
+        "total": 400.162148,
+        "preconditioner": 331.989507,
+        "operator": 29.446237999999997,
+        "orthogonalization": 23.972604999999998
+      }
+    }
+  },
+  "accuracy_against_first_baseline": {
+    "reused": {
+      "samples": 20480,
+      "relative_rms_force": 5.5170326763529955e-14,
+      "max_force_difference_over_rms": 4.2098190959237365e-13,
+      "relative_rms_density": 1.2019597028669617e-17
+    },
+    "baseline_after": {
+      "samples": 20480,
+      "relative_rms_force": 0.0,
+      "max_force_difference_over_rms": 0.0,
+      "relative_rms_density": 0.0
+    }
+  },
+  "speedup_by_control": {
+    "launcher_seconds": {
+      "baseline_before": 0.9962471482376447,
+      "baseline_after": 1.0095531226516552
+    },
+    "second_update_seconds": {
+      "baseline_before": 1.0069413092550785,
+      "baseline_after": 1.0058690744920988
+    }
+  }
+}
