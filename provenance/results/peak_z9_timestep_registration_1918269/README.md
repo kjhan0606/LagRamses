@@ -11,9 +11,11 @@ nine, the stored momentum agrees with the prescribed impulse,
 the two total energies are adjacent binary64 values, and the
 stored thermal energy satisfies the original tolerance against
 the independent reference. The test rejects changed stored
-energies in all nine records. The read-only job 1918269 checks
-the complete archived logs against the mass, momentum, energy,
-and positivity criteria.
+energies in all nine records. Grammar job 1918292 checks the
+complete archived logs against the mass, momentum, energy,
+and positivity criteria. Job 1918292 replaces the pending
+1918269 and includes the GRAFIC reader imported by the audit.
+[Updated dependencies](rebound.psv).
 
 Jobs 1918271 and 1918273 wait for the audit and the first
 verified outputs of the G451 L13 writers 1915476 and 1915477.

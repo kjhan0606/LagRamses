@@ -1,0 +1,4 @@
+1918273|rar-z9-time-half|PENDING|(None)|afterok:1918292(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+1918271|rar-z9-time-coarse|PENDING|(None)|afterok:1918292(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+1918292|rar-z9-thermal-recheck|PENDING|(Priority)|(null)
+1918275|rar-z9-time-volume|PENDING|(Dependency)|afterok:1918271(unfulfilled),afterok:1918273(unfulfilled)
