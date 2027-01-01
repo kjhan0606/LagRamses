@@ -1,0 +1,249 @@
+{
+  "roundoff_limit": 5.684341886080802e-14,
+  "residual_limit": 1e-09,
+  "layouts": {
+    "serial": {
+      "ranks": 1,
+      "repeats": [
+        {
+          "timings": {
+            "separate": {
+              "seconds": 1.3651463789865375,
+              "fft_setup_seconds": 0.014,
+              "fft_setups_per_rank": 2
+            },
+            "shared": {
+              "seconds": 1.359239044599235,
+              "fft_setup_seconds": 0.007357,
+              "fft_setups_per_rank": 1
+            }
+          },
+          "residuals_and_iterations": [
+            [
+              [
+                "7.789967239965763E-010",
+                "6"
+              ],
+              [
+                "8.590681709986000E-010",
+                "6"
+              ]
+            ],
+            [
+              [
+                "7.789967239965763E-010",
+                "6"
+              ],
+              [
+                "8.590681656402629E-010",
+                "6"
+              ]
+            ]
+          ],
+          "max_relative_q_potential": 6.096449525483e-16,
+          "max_relative_q_force": 1.497913334403298e-14
+        },
+        {
+          "timings": {
+            "separate": {
+              "seconds": 1.3733701827004552,
+              "fft_setup_seconds": 0.013888,
+              "fft_setups_per_rank": 2
+            },
+            "shared": {
+              "seconds": 1.362732209265232,
+              "fft_setup_seconds": 0.007358,
+              "fft_setups_per_rank": 1
+            }
+          },
+          "residuals_and_iterations": [
+            [
+              [
+                "7.789967239965763E-010",
+                "6"
+              ],
+              [
+                "8.590681709986000E-010",
+                "6"
+              ]
+            ],
+            [
+              [
+                "7.789967239965763E-010",
+                "6"
+              ],
+              [
+                "8.590681656402629E-010",
+                "6"
+              ]
+            ]
+          ],
+          "max_relative_q_potential": 6.096449525483e-16,
+          "max_relative_q_force": 1.497913334403298e-14
+        }
+      ]
+    },
+    "distributed": {
+      "ranks": 4,
+      "repeats": [
+        {
+          "timings": {
+            "separate": {
+              "seconds": 0.7283606044948101,
+              "fft_setup_seconds": 0.019704,
+              "fft_setups_per_rank": 2
+            },
+            "shared": {
+              "seconds": 0.7202924750745296,
+              "fft_setup_seconds": 0.013883,
+              "fft_setups_per_rank": 1
+            }
+          },
+          "residuals_and_iterations": [
+            [
+              [
+                "7.789967183405488E-010",
+                "6"
+              ],
+              [
+                "8.590682211779564E-010",
+                "6"
+              ]
+            ],
+            [
+              [
+                "7.789967183405488E-010",
+                "6"
+              ],
+              [
+                "8.590682355820689E-010",
+                "6"
+              ]
+            ]
+          ],
+          "max_relative_q_potential": 7.315739430579597e-16,
+          "max_relative_q_force": 1.674706084293481e-14
+        },
+        {
+          "timings": {
+            "separate": {
+              "seconds": 0.728155480697751,
+              "fft_setup_seconds": 0.018888000000000002,
+              "fft_setups_per_rank": 2
+            },
+            "shared": {
+              "seconds": 0.7215165561065078,
+              "fft_setup_seconds": 0.013858,
+              "fft_setups_per_rank": 1
+            }
+          },
+          "residuals_and_iterations": [
+            [
+              [
+                "7.789967183405488E-010",
+                "6"
+              ],
+              [
+                "8.590682211779564E-010",
+                "6"
+              ]
+            ],
+            [
+              [
+                "7.789967183405488E-010",
+                "6"
+              ],
+              [
+                "8.590682355820689E-010",
+                "6"
+              ]
+            ]
+          ],
+          "max_relative_q_potential": 7.315739430579597e-16,
+          "max_relative_q_force": 1.674706084293481e-14
+        }
+      ]
+    },
+    "sparse": {
+      "ranks": 4,
+      "repeats": [
+        {
+          "timings": {
+            "separate": {
+              "seconds": 0.7232785299420357,
+              "fft_setup_seconds": 0.021904,
+              "fft_setups_per_rank": 2
+            },
+            "shared": {
+              "seconds": 0.7282864758744836,
+              "fft_setup_seconds": 0.016162,
+              "fft_setups_per_rank": 1
+            }
+          },
+          "residuals_and_iterations": [
+            [
+              [
+                "7.789967183405488E-010",
+                "6"
+              ],
+              [
+                "8.590682211779564E-010",
+                "6"
+              ]
+            ],
+            [
+              [
+                "7.789967183405488E-010",
+                "6"
+              ],
+              [
+                "8.590682355820689E-010",
+                "6"
+              ]
+            ]
+          ],
+          "max_relative_q_potential": 7.315739430579597e-16,
+          "max_relative_q_force": 1.674706084293481e-14
+        },
+        {
+          "timings": {
+            "separate": {
+              "seconds": 0.7264578929170966,
+              "fft_setup_seconds": 0.022885,
+              "fft_setups_per_rank": 2
+            },
+            "shared": {
+              "seconds": 0.7158811520785093,
+              "fft_setup_seconds": 0.015863,
+              "fft_setups_per_rank": 1
+            }
+          },
+          "residuals_and_iterations": [
+            [
+              [
+                "7.789967183405488E-010",
+                "6"
+              ],
+              [
+                "8.590682211779564E-010",
+                "6"
+              ]
+            ],
+            [
+              [
+                "7.789967183405488E-010",
+                "6"
+              ],
+              [
+                "8.590682355820689E-010",
+                "6"
+              ]
+            ]
+          ],
+          "max_relative_q_potential": 7.315739430579597e-16,
+          "max_relative_q_force": 1.674706084293481e-14
+        }
+      ]
+    }
+  }
+}
