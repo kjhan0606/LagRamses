@@ -1,0 +1,155 @@
+#!/bin/bash
+#SBATCH --job-name=rar-g451-q-birth-sync
+#SBATCH --partition=normal,normal1,normal2
+#SBATCH --ntasks=4
+#SBATCH --cpus-per-task=1
+#SBATCH --mem-per-cpu=2G
+#SBATCH --time=00:10:00
+#SBATCH --no-requeue
+#SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_birth_sync_%j.out
+#SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_birth_sync_%j.err
+set -Eeuo pipefail
+umask 077
+ulimit -c 0
+repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
+base=/gpfs/kjhan/RAR_QUMOND
+rev=$1
+[[ $# == 1 && $rev =~ ^[0-9a-f]{40}$ ]]
+[[ $SLURM_NTASKS == 4 && $SLURM_CPUS_PER_TASK == 1 && $SLURM_MEM_PER_CPU == 2048 ]]
+show(){ git -C "$repo" show "$rev:$1"; }
+cmp "$0" <(show provenance/tools/g451_birth_sync_replay.sbatch)
+grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
+
+baseline=$base/builds/g451_l13_q_cooling_1915893
+objects=$base/analysis/g451_cooling_reuse_1915874
+native=$base/runs/g451_first_q_1914869
+input=$base/runs/astra_sequential_seed_run_1781748
+(cd "$baseline"
+ grep -Fxq G451_L13_Q_COOLING_BINARY_VERIFIED COMPLETE
+ sha256sum --strict --status -c <(show provenance/tools/g451_l13_q_cooling.sha256) parents.sha256)
+(cd "$objects"; sha256sum --strict --status -c unchanged.sha256 candidate.sha256)
+(cd "$native"; sha256sum --strict --status -c "$baseline/baseline.sha256")
+(cd "$input"; grep -Fxq SEQUENTIAL_SEED_RESTART_VERIFIED COMPLETE; sha256sum --strict --status -c inputs.sha256)
+cmp "$baseline/ramses_final3d" "$objects/source/bin/ramses_final3d"
+free=$(df -B1 --output=avail "$base" | tail -1)
+(( free > 2*1024**3 ))
+out=$base/analysis/g451_birth_sync_$SLURM_JOB_ID
+mkdir "$out"; cd "$out"
+trap 'echo "$LINENO" >FAILED' ERR
+cp "$0" job.sbatch
+echo "$rev" >revision.txt
+sha256sum "$baseline/"{artifacts.sha256,parents.sha256,ramses_final3d} \
+    "$objects/"{candidate.sha256,unchanged.sha256,qumond_composite_runtime.compile,link.txt} \
+    "$objects/source/patch/lagRamses/qumond_composite_runtime.f90" \
+    "$input/"{inputs.sha256,continuous/effective.nml} "$native/runtime.sh" >parents.sha256
+
+mkdir -p source/bin source/patch/lagRamses baseline reused
+cp "$objects/source/bin/"*.{o,mod} source/bin/
+cp "$objects/source/patch/lagRamses/"{qumond_composite_runtime.f90,amr_index.h} source/patch/lagRamses/
+(cd "$objects/source/bin"; sha256sum *.o *.mod) >baseline_objects.sha256
+awk '$2!="qumond_composite_runtime.o" && $2!="qumond_composite_runtime.mod"' baseline_objects.sha256 >unchanged_objects.sha256
+(cd source/bin; sha256sum --strict --status -c "$out/baseline_objects.sha256")
+git -C "$repo" diff "$rev^" "$rev" -- patch/lagRamses/qumond_composite_runtime.f90 >birth_sync.patch
+test -s birth_sync.patch
+(cd source; git apply --check ../birth_sync.patch; git apply ../birth_sync.patch)
+
+module purge
+module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
+mpiifx --version >compiler.txt
+cmp compiler.txt "$objects/compiler.txt"
+cp "$objects/"{qumond_composite_runtime.compile,link.txt} .
+read -ra compile <qumond_composite_runtime.compile
+read -ra link <link.txt
+(cd source/bin; "${compile[@]}"; "${link[@]}") >build.log 2>&1 || { cat build.log >&2; exit 1; }
+(cd source/bin; sha256sum --strict --status -c "$out/unchanged_objects.sha256")
+sha256sum source/bin/{ramses_final3d,qumond_composite_runtime.o,qumond_composite_runtime.mod} \
+    source/patch/lagRamses/qumond_composite_runtime.f90 >candidate.sha256
+
+show tests/check_grafic_zoom_reader.py >check_grafic_zoom_reader.py
+show tests/check_qumond_cosmo_step.py >check_qumond_cosmo_step.py
+show provenance/tools/g451_cooling_reuse_compare.py >g451_cooling_reuse_compare.py
+cp "$native/runtime.sh" .
+ln -s "$input/"{ic3,ic4,ic5,ssp} .
+for arm in baseline reused; do
+    ln -s "$input/ssp" "$arm/"
+    sed -e 's/^ ngridtot=15000$/ ngridtot=120000/' -e 's/^ foutput=4$/ foutput=8/' \
+        "$input/continuous/effective.nml" >"$arm/effective.nml"
+    for key in cosmo=.true. hydro=.true. pic=.true. use_mond=.true. poisson=.true. use_fftw=.true. \
+        cooling=.true. metal=.true. sink=.true. agn=.true. sink_AGN=.true. smbh=.true. rt=.false. \
+        dust_mass_enabled=.false. abort_on_mg_nonconvergence=.true. nrestart=0 nstepmax=8 \
+        ngridtot=120000 noutput=1 aout=1.1 tout=1.0d100 foutput=8 fbackup=1000000000; do
+        test "$(sed 's/^[[:space:]]*//' "$arm/effective.nml" | grep -Fxc "$key")" = 1
+    done
+done
+cmp baseline/effective.nml reused/effective.nml
+for level in 3 4 5; do
+    test "baseline/../ic$level" -ef "$input/ic$level"
+    grep -Fq "'../ic$level'" baseline/effective.nml
+done
+cat >policy.txt <<EOF
+Four MPI ranks. Identical eight-step QUMOND stellar and sink tests.
+Verified cooling baseline and one recompiled QUMOND runtime object.
+Effective namelists $out/baseline/effective.nml and $out/reused/effective.nml.
+noutput=1 at aout=1.1 and tout=1e100. One native dump per arm through foutput=8.
+Estimated 52 MiB per dump and zero backups. Available bytes $free.
+EOF
+sha256sum baseline/effective.nml reused/effective.nml >namelists.sha256
+model=q
+source runtime.sh
+unset RAR_QUMOND_SECANT_GUESS
+export RAR_QUMOND_EVOLVE_DT=0.05 RAR_NATIVE_PARTICLE_CLOUD_WIDTH=0.03125 RAR_NATIVE_SINK_CLOUD_WIDTH=0.03125
+export RAR_STELLAR_BIRTH_LEDGER=1 RAR_STELLAR_COMMIT_LEDGER=1
+export RAR_AGN_COMMIT_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1 RAR_SINK_SITE_LEDGER=1
+env | grep -E '^(RAR_|PHASE0_|I_MPI_|OMP_|MKL_)' | LC_ALL=C sort >runtime.txt
+cat policy.txt
+for arm in baseline reused; do
+    (
+        cd "$arm"
+        binary=$baseline/ramses_final3d
+        if [[ $arm == reused ]]; then binary=$out/source/bin/ramses_final3d; fi
+        srun --mpi=pmi2 --kill-on-bad-exit=1 --cpu-bind=cores --distribution=block:block \
+            --output=rank_%t.log --error=rank_%t.log "$binary" effective.nml </dev/null >launcher.log 2>&1
+        shopt -s nullglob
+        dumps=(output_*); backups=(backup_*); logs=(rank_*.log)
+        [[ ${dumps[*]} == output_00001 && ${#backups[@]} == 0 && ${#logs[@]} == 4 ]]
+        test ! -L output_00001 && test -s output_00001/data_00001.h5
+        grep -Fxq 00001 output_00001/COMPLETE
+        grep -Fq 'Run completed' rank_0.log
+        grep -Fq RAR_QUMOND_FFT_PRECOND_V1 rank_0.log
+        if grep -Eiq 'failed to converge|did not converge|NaN/Inf detected|ERROR:|FATAL:|MPI_ABORT|neg_cells= *[1-9]|godunov[+]sync lev=' rank_*.log; then exit 1; fi
+    )
+done
+env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE \
+    /home/kjhan/miniconda3/bin/python -sB - <<'PY' >result.json
+import json
+from pathlib import Path
+
+from g451_cooling_reuse_compare import compare
+
+result = compare(Path("."))
+del result["avoided_whole_box_reductions_per_arm"]
+markers = ("RAR_STELLAR_BIRTH_V1", "RAR_STELLAR_COMMIT_V1", "RAR_AGN_COMMIT_V1",
+           "RAR_NATIVE_SINK_ACCRETION_V1", "RAR_QUMOND_SOURCE_GENERATION_V1")
+counts = dict.fromkeys(markers, 0)
+for rank in range(4):
+    logs = [(Path(arm) / f"rank_{rank}.log").read_text().splitlines() for arm in ("baseline", "reused")]
+    for marker in markers:
+        original, candidate = ([line for line in log if line.strip().startswith(marker)] for log in logs)
+        if original != candidate:
+            raise ValueError(f"Rank {rank} changed the {marker} ledger")
+        counts[marker] += len(original)
+if any(value == 0 for value in counts.values()):
+    raise ValueError(f"The test did not exercise every physical ledger: {counts}")
+result["verified_ledger_records"] = counts
+print(json.dumps(result, indent=2, allow_nan=False))
+PY
+sha256sum --strict --status -c namelists.sha256 parents.sha256 candidate.sha256
+sha256sum baseline/output_00001/* reused/output_00001/* >snapshots.sha256
+du -sb baseline/output_00001 reused/output_00001 >cleanup.txt
+rm -r -- "$out/baseline/output_00001" "$out/reused/output_00001"
+test ! -e baseline/output_00001 && test ! -e reused/output_00001
+sha256sum job.sbatch revision.txt policy.txt parents.sha256 birth_sync.patch compiler.txt *.compile \
+    link.txt runtime.sh runtime.txt candidate.sha256 baseline_objects.sha256 unchanged_objects.sha256 \
+    namelists.sha256 check_*.py g451_cooling_reuse_compare.py \
+    {baseline,reused}/{effective.nml,rank_*.log} result.json snapshots.sha256 cleanup.txt >artifacts.sha256
+echo G451_QUMOND_BIRTH_SYNC_VERIFIED >COMPLETE

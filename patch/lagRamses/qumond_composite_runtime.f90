@@ -1059,8 +1059,11 @@ contains
     call restrict_gas_and_ghosts()
     call diag_rar_global_inventory('before_native_birth')
     do lev=nlevelmax,levelmin,-1
+       if(qh_mpi.and.numbtot(1,lev)==0)cycle
        call star_formation(lev)
-       call restrict_gas_and_ghosts()
+       ! Star formation writes gas only on lev. The finer levels
+       ! already hold their restricted and exchanged state.
+       call restrict_gas_and_ghosts(lev)
     enddo
     call diag_rar_global_inventory('after_native_birth')
     if(qh_pressure_rescue)then
@@ -1081,9 +1084,12 @@ contains
     end associate
   end subroutine qumond_stellar_endpoint
 
-  subroutine restrict_gas_and_ghosts()
-    integer::lev
-    do lev=nlevelmax,1,-1
+  subroutine restrict_gas_and_ghosts(changed_level)
+    integer,intent(in),optional::changed_level
+    integer::lev,upper_level
+    upper_level=nlevelmax
+    if(qh_mpi.and.present(changed_level))upper_level=changed_level
+    do lev=upper_level,1,-1
        call upload_fine(lev)
        if(qh_mpi)call refresh_gas_level(lev)
     enddo
