@@ -1,0 +1,13 @@
+test_bad_history (test_g451_stellar_history.TestContinuity.test_bad_history) ... ok
+test_exhausted_star_is_neither_a_group_nor_a_new_birth (test_g451_stellar_history.TestContinuity.test_exhausted_star_is_neither_a_group_nor_a_new_birth) ... ok
+test_mass_outweighs_count (test_g451_stellar_history.TestContinuity.test_mass_outweighs_count) ... ok
+test_no_frame_is_not_a_zero_change (test_g451_stellar_history.TestContinuity.test_no_frame_is_not_a_zero_change) ... ok
+test_same_label_can_mask_a_switch (test_g451_stellar_history.TestContinuity.test_same_label_can_mask_a_switch) ... ok
+test_smallest_id_changes_after_mass_loss (test_g451_stellar_history.TestContinuity.test_smallest_id_changes_after_mass_loss) ... ok
+test_split_and_merger_ties (test_g451_stellar_history.TestContinuity.test_split_and_merger_ties) ... ok
+test_switch_and_birth (test_g451_stellar_history.TestContinuity.test_switch_and_birth) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.004s
+
+OK

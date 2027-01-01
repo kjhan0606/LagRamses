@@ -1,0 +1,290 @@
+{
+  "lcdm": {
+    "through": {
+      "first": {
+        "aexp": 0.024554829461613976,
+        "stars": 75,
+        "groups": 0,
+        "selected": null,
+        "membership_sha256": "bffbad72218ec4d4fe5ccb50445d28af24beb1b69c19b32ab7e06bb3265c1a10"
+      },
+      "last": {
+        "aexp": 0.02802057902504448,
+        "stars": 126,
+        "groups": 0,
+        "selected": null,
+        "membership_sha256": "8fa7985a290d181106aa4465423e8deae8106b6c798cd2ccb413f7d454d64d94"
+      },
+      "new_stars": 51,
+      "exhausted_in_first_selection": 0,
+      "shared_stars": 0,
+      "destinations": {
+        "groups": 0,
+        "leaders": [],
+        "tied_leaders": 0,
+        "selected_fraction": null,
+        "largest_fraction": null
+      },
+      "origins_of_inherited_stars": {
+        "groups": 0,
+        "leaders": [],
+        "tied_leaders": 0,
+        "selected_fraction": null,
+        "largest_fraction": null
+      },
+      "status": "missing_frame"
+    },
+    "restart": {
+      "first": {
+        "aexp": 0.024554829461613976,
+        "stars": 75,
+        "groups": 0,
+        "selected": null,
+        "membership_sha256": "bffbad72218ec4d4fe5ccb50445d28af24beb1b69c19b32ab7e06bb3265c1a10"
+      },
+      "last": {
+        "aexp": 0.02802057902504448,
+        "stars": 126,
+        "groups": 0,
+        "selected": null,
+        "membership_sha256": "8fa7985a290d181106aa4465423e8deae8106b6c798cd2ccb413f7d454d64d94"
+      },
+      "new_stars": 51,
+      "exhausted_in_first_selection": 0,
+      "shared_stars": 0,
+      "destinations": {
+        "groups": 0,
+        "leaders": [],
+        "tied_leaders": 0,
+        "selected_fraction": null,
+        "largest_fraction": null
+      },
+      "origins_of_inherited_stars": {
+        "groups": 0,
+        "leaders": [],
+        "tied_leaders": 0,
+        "selected_fraction": null,
+        "largest_fraction": null
+      },
+      "status": "missing_frame"
+    },
+    "same_membership": true
+  },
+  "qumond_l12": {
+    "through": {
+      "first": {
+        "aexp": 0.020120000000000027,
+        "stars": 33,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "8679b6ac1c9c9dea06d887603c584a6600586895d34b606d39f5e4f82818ed26"
+      },
+      "last": {
+        "aexp": 0.020240000000000025,
+        "stars": 65,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "38f28be9f34a1039609149abb500f1f312abbb5c2355bfd4238ccd433bbbce16"
+      },
+      "new_stars": 32,
+      "exhausted_in_first_selection": 0,
+      "shared_stars": 4,
+      "destinations": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "origins_of_inherited_stars": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "shared_birth_mass_fraction_first": 1.0,
+      "new_in_selection": 4,
+      "new_birth_mass_fraction": 0.4559386973180077,
+      "shared_birth_mass_fraction_last": 0.5440613026819924,
+      "status": "reciprocal"
+    },
+    "restart": {
+      "first": {
+        "aexp": 0.020120000000000027,
+        "stars": 33,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "8679b6ac1c9c9dea06d887603c584a6600586895d34b606d39f5e4f82818ed26"
+      },
+      "last": {
+        "aexp": 0.020240000000000025,
+        "stars": 65,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "38f28be9f34a1039609149abb500f1f312abbb5c2355bfd4238ccd433bbbce16"
+      },
+      "new_stars": 32,
+      "exhausted_in_first_selection": 0,
+      "shared_stars": 4,
+      "destinations": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "origins_of_inherited_stars": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "shared_birth_mass_fraction_first": 1.0,
+      "new_in_selection": 4,
+      "new_birth_mass_fraction": 0.4559386973180077,
+      "shared_birth_mass_fraction_last": 0.5440613026819924,
+      "status": "reciprocal"
+    },
+    "same_membership": true
+  },
+  "qumond_l13": {
+    "through": {
+      "first": {
+        "aexp": 0.020120000000000027,
+        "stars": 33,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "8679b6ac1c9c9dea06d887603c584a6600586895d34b606d39f5e4f82818ed26"
+      },
+      "last": {
+        "aexp": 0.020240000000000025,
+        "stars": 65,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "38f28be9f34a1039609149abb500f1f312abbb5c2355bfd4238ccd433bbbce16"
+      },
+      "new_stars": 32,
+      "exhausted_in_first_selection": 0,
+      "shared_stars": 4,
+      "destinations": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "origins_of_inherited_stars": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "shared_birth_mass_fraction_first": 1.0,
+      "new_in_selection": 4,
+      "new_birth_mass_fraction": 0.4559386973180077,
+      "shared_birth_mass_fraction_last": 0.5440613026819924,
+      "status": "reciprocal"
+    },
+    "restart": {
+      "first": {
+        "aexp": 0.020120000000000027,
+        "stars": 33,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "8679b6ac1c9c9dea06d887603c584a6600586895d34b606d39f5e4f82818ed26"
+      },
+      "last": {
+        "aexp": 0.020240000000000025,
+        "stars": 65,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "38f28be9f34a1039609149abb500f1f312abbb5c2355bfd4238ccd433bbbce16"
+      },
+      "new_stars": 32,
+      "exhausted_in_first_selection": 0,
+      "shared_stars": 4,
+      "destinations": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "origins_of_inherited_stars": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "shared_birth_mass_fraction_first": 1.0,
+      "new_in_selection": 4,
+      "new_birth_mass_fraction": 0.4559386973180077,
+      "shared_birth_mass_fraction_last": 0.5440613026819924,
+      "status": "reciprocal"
+    },
+    "fallback": {
+      "first": {
+        "aexp": 0.020120000000000027,
+        "stars": 33,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "8679b6ac1c9c9dea06d887603c584a6600586895d34b606d39f5e4f82818ed26"
+      },
+      "last": {
+        "aexp": 0.020240000000000025,
+        "stars": 65,
+        "groups": 8,
+        "selected": 4,
+        "membership_sha256": "38f28be9f34a1039609149abb500f1f312abbb5c2355bfd4238ccd433bbbce16"
+      },
+      "new_stars": 32,
+      "exhausted_in_first_selection": 0,
+      "shared_stars": 4,
+      "destinations": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "origins_of_inherited_stars": {
+        "groups": 1,
+        "leaders": [
+          4
+        ],
+        "tied_leaders": 1,
+        "largest_fraction": 1.0,
+        "selected_fraction": 1.0
+      },
+      "shared_birth_mass_fraction_first": 1.0,
+      "new_in_selection": 4,
+      "new_birth_mass_fraction": 0.4559386973180077,
+      "shared_birth_mass_fraction_last": 0.5440613026819924,
+      "status": "reciprocal"
+    },
+    "same_membership": true
+  },
+  "scope": "Independent star-forming control boxes. The most massive association with a defined spin supplies each test frame when available. The G451 gas tag is not applied here."
+}

@@ -1,0 +1,35 @@
+test_bad_history (test_g451_stellar_history.TestContinuity.test_bad_history) ... ok
+test_exhausted_star_is_neither_a_group_nor_a_new_birth (test_g451_stellar_history.TestContinuity.test_exhausted_star_is_neither_a_group_nor_a_new_birth) ... ok
+test_mass_outweighs_count (test_g451_stellar_history.TestContinuity.test_mass_outweighs_count) ... ok
+test_no_frame_is_not_a_zero_change (test_g451_stellar_history.TestContinuity.test_no_frame_is_not_a_zero_change) ... ok
+test_same_label_can_mask_a_switch (test_g451_stellar_history.TestContinuity.test_same_label_can_mask_a_switch) ... ok
+test_smallest_id_changes_after_mass_loss (test_g451_stellar_history.TestContinuity.test_smallest_id_changes_after_mass_loss) ... ok
+test_split_and_merger_ties (test_g451_stellar_history.TestContinuity.test_split_and_merger_ties) ... ok
+test_switch_and_birth (test_g451_stellar_history.TestContinuity.test_switch_and_birth) ... ok
+test_sequence (test_g451_stellar_sequence.SequenceTest.test_sequence) ... ok
+test_unrelated (test_g451_stellar_sequence.SequenceTest.test_unrelated) ... ok
+test_central_cell_does_not_decide_g451_membership (test_g451_rar_epoch.EpochTest.test_central_cell_does_not_decide_g451_membership) ... ok
+test_gas_tracer_controls_association_selection (test_g451_rar_epoch.EpochTest.test_gas_tracer_controls_association_selection) ... ok
+test_inner_grid_recovers_source_resolution_but_respects_native_cells (test_g451_rar_epoch.EpochTest.test_inner_grid_recovers_source_resolution_but_respects_native_cells) ... ok
+test_periodic_particle_aperture (test_g451_rar_epoch.EpochTest.test_periodic_particle_aperture) ... ok
+test_stellar_rotation_without_an_inward_force (test_g451_rar_epoch.EpochTest.test_stellar_rotation_without_an_inward_force) ... ok
+test_tracer_aperture_clips_cells_through_the_periodic_face (test_g451_rar_epoch.EpochTest.test_tracer_aperture_clips_cells_through_the_periodic_face) ... ok
+test_tracer_moments_partition_the_same_azimuthal_samples (test_g451_rar_epoch.EpochTest.test_tracer_moments_partition_the_same_azimuthal_samples) ... ok
+test_equal_epochs_do_not_allow_swapping_the_two_backgrounds (test_g451_rotation_extent.GasStreamingTests.test_equal_epochs_do_not_allow_swapping_the_two_backgrounds) ... ok
+test_expansion_can_dominate_coherent_peculiar_streaming (test_g451_rotation_extent.GasStreamingTests.test_expansion_can_dominate_coherent_peculiar_streaming) ... ok
+test_invalid_radii_or_velocities (test_g451_rotation_extent.GasStreamingTests.test_invalid_radii_or_velocities) ... ok
+test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame (test_g451_rotation_extent.GasStreamingTests.test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame) ... ok
+test_proper_radial_frame_requires_consistent_first_and_second_moments (test_g451_rotation_extent.GasStreamingTests.test_proper_radial_frame_requires_consistent_first_and_second_moments) ... ok
+test_proper_radial_scatter_survives_cancellation_of_the_mean (test_g451_rotation_extent.GasStreamingTests.test_proper_radial_scatter_survives_cancellation_of_the_mean) ... ok
+test_signed_intervals_end_at_gaps_and_reversals (test_g451_rotation_extent.GasStreamingTests.test_signed_intervals_end_at_gaps_and_reversals) ... ok
+test_single_streaming_sample_sits_outside_an_interval (test_g451_rotation_extent.GasStreamingTests.test_single_streaming_sample_sits_outside_an_interval) ... ok
+test_snapshot_header_must_match_state (test_g451_rotation_extent.GasStreamingTests.test_snapshot_header_must_match_state) ... ok
+test_measured_extent_is_independent_of_rar_support (test_g451_rotation_extent.StellarRotationTests.test_measured_extent_is_independent_of_rar_support) ... ok
+test_missing_frame_differs_from_unmeasured_interval (test_g451_rotation_extent.StellarRotationTests.test_missing_frame_differs_from_unmeasured_interval) ... ok
+test_old_resolution_flag_cannot_certify_gas_resolution (test_g451_rotation_extent.StellarRotationTests.test_old_resolution_flag_cannot_certify_gas_resolution) ... ok
+test_reject_partial_or_peculiar_velocity_table (test_g451_rotation_extent.StellarRotationTests.test_reject_partial_or_peculiar_velocity_table) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 3.323s
+
+OK
