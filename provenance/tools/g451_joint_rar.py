@@ -12,7 +12,7 @@ import numpy as np
 from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate, segments
 from g451_l13_history import EPOCHS, projection_decision
 from g451_pressure import momentum_contrast
-from g451_force_ordering import ordering
+from g451_force_ordering import ordering, velocity_precision, velocity_tracks
 from g451_sky_rotation import BEAM_FWHM_KPC, paired_views
 from g451_rotation_shape import compare as rotation_shape
 from g451_selection import selection_limits
@@ -154,16 +154,23 @@ def beam_ordering(pair, indices, inclinations, log_bounds, clean):
         return dict(status="no_common_beam_sightlines", **evidence)
 
     estimates = {}
+    speed_tracks = []
     for name, current in series.items():
         samples = {}
         for inc, keep in selected.items():
             samples[inc] = {
                 k: [projected_acceleration(current[k], inc, x, keep[k]) for x in log_bounds]
                 for k in LEVELS}
+            speed_tracks.extend(velocity_tracks(pair[k], samples[inc][k], log_bounds) for k in LEVELS)
         report = ordering(pair, samples, log_bounds, clean)
-        if report["status"] != "evaluated":
-            return dict(status=report["status"], **evidence)
-        estimates[name] = report["open_intervals_gbar_m_s2"]
+        if report["status"] == "evaluated":
+            estimates[name] = report["open_intervals_gbar_m_s2"]
+
+    # Projected speeds remain defined even if the optional counterfactual
+    # force in a periodic cutout is nonpositive on one source mesh.
+    evidence["matched_velocity_precision"] = velocity_precision(speed_tracks, log_bounds)
+    if len(estimates) != len(series):
+        return dict(status="incomplete_fixed_source_forces", **evidence)
 
     # Each returned constraint is an open interval. Intersect the bounds
     # in acceleration space without choosing a grid of evaluation points.
@@ -386,6 +393,12 @@ def run(base, record):
     result["rotation_shape"] = {
         k: dict(direct=rotation_shape(native[k], projections[k]),
                 matched_beams=rotation_shape(native[k], projections[k], beams[k])) for k in projections}
+    result["velocity_precision_scope"] = (
+        "The fractional error applies independently to each fitted speed at its native radius, "
+        "holding radii, baryonic accelerations, sightline selection and geometry fixed. The limit "
+        "is the first possible tie across matched projections. Full coverage requires "
+        "full_direct_coverage. A common multiplicative speed factor per disc cancels from the "
+        "outer-minus-inner change. The 10 per cent stress test has no confidence interpretation.")
     result["beam_scope"] = (
         "At fixed baryonic acceleration, intersect the sign intervals from the direct fit, the "
         "pixel grid and the 0.5 and 1 kpc Gaussian beams. Each accepted azimuth must resolve "

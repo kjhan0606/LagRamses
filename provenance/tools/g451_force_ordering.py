@@ -28,14 +28,99 @@ def simultaneous_sign(endpoints, sign, log_bounds):
     return [float(10.**a),float(10.**b)]
 
 
-def tracks(pair, two_views, log_bounds):
-    """Build endpoint pairs. The same LCDM mesh enters all its force differences."""
-    l, q = (pair[model] for model in MODELS)
+def projected_pairs(two_views):
+    """Q view, Q mesh, L view, L mesh and low/high log baryonic acceleration."""
     left, right = (np.stack([sample[m] for sample in two_views], axis=-1) for m in MODELS)
-    # Axes are Q view, Q mesh, L view, L mesh and interval endpoint.
-    projected = right[:,:,None,None,:] - left[None,None,:,:,:]
+    projected = right[:, :, None, None, :] - left[None, None, :, :, :]
     if not np.isfinite(projected).all():
         raise ValueError("Invalid projected accelerations")
+    return left, right, projected
+
+
+def velocity_tracks(pair, two_views, log_bounds):
+    """Return the projected differences and spans of the interpolation weights."""
+    _, _, delta = projected_pairs(two_views)
+    spans = {}
+    for m in MODELS:
+        outer, inner = (pair[m].weights(x) for x in log_bounds)
+        if not np.all((outer > inner) & (outer <= 1 + TIE) & (inner >= -TIE)):
+            raise ValueError("Expected two points on a declining baryonic branch")
+        spans[m] = outer - inner
+    # The same projected velocity error enters both interpolants of one model.
+    width = spans["q"][None, :, None, None] + spans["l"][None, None, None, :]
+    return delta.reshape(-1, 2), np.broadcast_to(width, delta.shape[:-1]).ravel()
+
+
+def largest_common_gap(lines):
+    """Maximise the lower envelope of affine signed contrasts on [0,1]."""
+    start, end = lines.T
+    slope = end - start
+    low, high = 0., 1.
+    # At any abscissa a minimising line supports the concave envelope
+    # from above. Its slope excludes one half of the remaining interval.
+    for _ in range(60):
+        x = (low + high) / 2
+        change = slope[np.argmin(start + x*slope)]
+        if change > 0:
+            low = x
+        elif change < 0:
+            high = x
+        else:
+            break
+    gap = float(np.min(start + x*slope))
+    # Prefer the midpoint if the maximum is flat to numerical precision.
+    middle = float(np.min((start + end) / 2))
+    if middle >= gap - TIE and middle > TIE:
+        return .5, middle
+    return float(x), gap
+
+
+def velocity_precision(tracks, log_bounds):
+    """Conditional sensitivity to fractional errors in the fitted rotation speeds."""
+    gaps, spans = (np.concatenate(parts) for parts in zip(*tracks, strict=True))
+    lo, hi = log_bounds
+    if (not np.isfinite([lo, hi]).all() or not lo < hi or len(gaps) == 0
+            or gaps.shape != (len(spans), 2) or spans.shape != (len(gaps),)
+            or not np.isfinite(gaps).all() or not np.isfinite(spans).all()
+            or np.any(spans <= 0) or np.any(spans > 2 + 2*TIE)):
+        raise ValueError("Invalid projected velocity tracks")
+
+    def limit(dex):
+        # A fractional shift f can move a difference in log(V^2/R) by
+        # 2 log10((1+f)/(1-f)) at fixed radii and fixed baryonic forces.
+        return float(np.tanh(np.log(10.) * max(0., dex) / 4))
+
+    change = gaps[:, 0] - gaps[:, 1]
+    threshold = 2*np.log10(1.1/.9)
+    result = dict(tracks=len(gaps), outer_minus_inner_range_dex=[float(change.min()), float(change.max())],
+                  speed_error_test_fraction=.1, equivalent_gap_dex=float(threshold))
+    for name, sign in (("q_above_l", 1), ("q_below_l", -1)):
+        lines = sign * gaps
+        pos, largest = largest_common_gap(lines)
+        best = None
+        if largest > TIE and simultaneous_sign(lines, 1, log_bounds):
+            best = dict(gbar_m_s2=float(10.**(lo + (hi-lo)*pos)), minimum_gap_dex=largest,
+                        limiting_fractional_speed_error=limit(largest))
+        floor = float(lines.min())
+        result[name] = dict(best=best, whole_interval_limit=limit(floor) if floor > TIE else None,
+                            open_interval_at_test_error_m_s2=simultaneous_sign(lines-threshold, 1, log_bounds))
+    # Take differences within a track before varying beams or sightlines.
+    # For each model the response to independent endpoint errors is reduced
+    # by the fraction of its native log-gbar interval covered here.
+    result["shape"] = None
+    for direction, sign in (("q_minus_l_larger_outside", 1), ("q_minus_l_smaller_outside", -1)):
+        if np.min(sign*change) > TIE:
+            critical = float(np.min(sign * change / spans))
+            result["shape"] = dict(direction=direction, limiting_fractional_speed_error=limit(critical),
+                                   survives_test_error=bool(np.all(sign*change - spans*threshold > TIE)))
+    return result
+
+
+def tracks(pair, two_views, log_bounds):
+    """Build endpoint pairs. The same LCDM mesh enters all its force differences."""
+    l = pair["l"]
+    left, right, projected = projected_pairs(two_views)
+
     def corners(segment, field):
         if field is None or not np.isfinite(field).all():
             return None

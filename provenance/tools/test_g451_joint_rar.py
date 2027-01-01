@@ -74,6 +74,109 @@ class JointProjectedComparison(unittest.TestCase):
         interval, = joint_intervals(*args, beams=beams)["intervals"]
         return interval["beam_ordering"]
 
+    def test_beam_contrast_survives_opposing_fitted_speed_errors(self):
+        args = self.force_fixture(.4)
+        beams = rasters(args[1])
+        baseline = self.beam_result(args, beams)["matched_velocity_precision"]
+        self.assertEqual(baseline["tracks"], 2*4*3*3)
+        floor = baseline["q_above_l"]
+        # A 0.2 dex difference can shrink by 0.01 dex on each source mesh.
+        self.assertAlmostEqual(floor["best"]["minimum_gap_dex"], .18)
+        f = floor["whole_interval_limit"]
+        self.assertAlmostEqual(2*np.log10((1+f)/(1-f)), .18)
+        self.assertIsNotNone(floor["open_interval_at_test_error_m_s2"])
+        self.assertIsNone(baseline["q_below_l"]["best"])
+        self.assertIsNone(baseline["shape"])
+        for row in beams["l12"]["series"][-1]["models"]["q"]["views"][0]["rings"]:
+            row["projected_kms"] *= .95
+        result = self.beam_result(args, beams)["matched_velocity_precision"]
+        self.assertAlmostEqual(result["q_above_l"]["best"]["minimum_gap_dex"], .18 + 2*np.log10(.95))
+        self.assertIsNone(result["q_above_l"]["open_interval_at_test_error_m_s2"])
+        self.assertIsNone(result["shape"])
+
+    def test_projected_error_limit_does_not_require_counterfactual_force(self):
+        args = fixture()
+        beams = rasters(args[1])
+        report = self.beam_result(args, beams)
+        self.assertEqual(report["status"], "incomplete_fixed_source_forces")
+        self.assertIsNotNone(report["matched_velocity_precision"]["q_above_l"]["best"])
+        args[2]["l12"]["l"]["apertures"][1]["coarse_cdm_count"] = 1
+        self.assertNotIn("matched_velocity_precision", self.beam_result(args, beams))
+
+    def test_best_gap_inside_an_interval_and_strict_tie(self):
+        from g451_force_ordering import velocity_precision
+        gaps = np.array([[-.05, .95], [.55, -.45]])
+        for sign, key in ((1, "q_above_l"), (-1, "q_below_l")):
+            result = velocity_precision([(sign*gaps, np.ones(2))], [-11., -10.])
+            line = result[key]
+            self.assertIsNone(line["whole_interval_limit"])
+            self.assertAlmostEqual(np.log10(line["best"]["gbar_m_s2"]), -10.7)
+            self.assertAlmostEqual(line["best"]["minimum_gap_dex"], .25)
+            lo, hi = np.log10(line["open_interval_at_test_error_m_s2"])
+            self.assertAlmostEqual(lo, -10.95 + result["equivalent_gap_dex"])
+            self.assertAlmostEqual(hi, -10.45 - result["equivalent_gap_dex"])
+        tie = np.full((1, 2), 2*np.log10(1.1/.9))
+        exact = velocity_precision([(tie, np.ones(1))], [-11., -10.])
+        self.assertAlmostEqual(exact["q_above_l"]["whole_interval_limit"], .1)
+        self.assertIsNone(exact["q_above_l"]["open_interval_at_test_error_m_s2"])
+        self.assertIsNone(velocity_precision([(gaps-.25, np.ones(2))], [-11., -10.])["q_above_l"]["best"])
+
+    def test_gap_envelope_matches_all_pairwise_intersections(self):
+        from g451_force_ordering import largest_common_gap
+        from itertools import combinations
+        rng = np.random.default_rng(451)
+        for size in (1, 2, 8, 35):
+            for _ in range(10):
+                lines = rng.normal(size=(size, 2))
+                points = [0., 1.]
+                for a, b in combinations(lines, 2):
+                    left, right = a - b
+                    if left * right < 0:
+                        points.append(left/(left-right))
+                actual, gap = largest_common_gap(lines)
+                value = lambda x: min((1-x)*lines[:, 0] + x*lines[:, 1])
+                self.assertTrue(0 <= actual <= 1)
+                self.assertAlmostEqual(gap, value(actual), places=11)
+                self.assertAlmostEqual(gap, max(map(value, points)), places=11)
+
+    def test_shape_bound_uses_native_velocity_errors_once(self):
+        from g451_force_ordering import velocity_precision, velocity_tracks
+        from itertools import product
+        from types import SimpleNamespace
+        # The common interval uses half of the Q segment and a quarter of L.
+        pair = {"q": SimpleNamespace(weights=lambda x: np.full(3, .1 + (-10.-x)*.5)),
+                "l": SimpleNamespace(weights=lambda x: np.full(3, .3 + (-10.-x)*.25))}
+        endpoints = [{"q": np.full((2, 3), offset), "l": np.zeros((3, 3))} for offset in (.15, 0.)]
+        gaps, spans = velocity_tracks(pair, endpoints, [-11., -10.])
+        self.assertEqual(gaps.shape, (54, 2))
+        np.testing.assert_allclose(spans, .75)
+        shape = velocity_precision([(gaps, spans)], [-11., -10.])["shape"]
+        self.assertTrue(shape["survives_test_error"])
+        # A constant multiplicative velocity offset changes only the normalization.
+        self.assertEqual(shape["direction"], "q_minus_l_larger_outside")
+        new = velocity_precision([(gaps-2.3, spans)], [-11., -10.])["shape"]
+        self.assertAlmostEqual(new["limiting_fractional_speed_error"], shape["limiting_fractional_speed_error"])
+        f = shape["limiting_fractional_speed_error"]
+        changes = []
+        for shifts in product((-f, f), repeat=4):
+            q_in, q_out, l_in, l_out = 2*np.log10(1+np.array(shifts))
+            changes.append(.15 + .5*(q_out-q_in) - .25*(l_out-l_in))
+        self.assertAlmostEqual(min(changes), 0.)
+        # The smallest absolute change need not set the tightest bound.
+        more = velocity_precision([(gaps, spans), (np.array([[.18, 0.]]), np.array([1.8]))], [-11., -10.])
+        self.assertFalse(more["shape"]["survives_test_error"])
+        self.assertAlmostEqual(more["shape"]["limiting_fractional_speed_error"], np.tanh(.1*np.log(10.)/4))
+
+    def test_invalid_or_reversing_speed_tracks(self):
+        from g451_force_ordering import velocity_precision
+        for lines, width in (([[np.nan, 1.]], [1.]), ([[1., 0.]], [0.]), ([[1., 0.]], [2.1])):
+            with self.assertRaisesRegex(ValueError, "Invalid projected velocity"):
+                velocity_precision([(np.array(lines), np.array(width))], [-11., -10.])
+        lines = np.array([[.12, .07], [-.12, -.07]])
+        result = velocity_precision([(lines, np.ones(2))], [-11., -10.])
+        self.assertIsNone(result["shape"])
+        self.assertTrue(all(result[k]["best"] is None for k in ("q_above_l", "q_below_l")))
+
     def test_beam_reversal_at_one_resolution_rules_out_joint_sign(self):
         args = self.force_fixture(.4)
         beams = rasters(args[1])
