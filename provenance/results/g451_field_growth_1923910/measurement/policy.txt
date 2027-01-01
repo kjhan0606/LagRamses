@@ -1,0 +1,1 @@
+Two existing output pairs and two log prefixes only. No new snapshots or backups.

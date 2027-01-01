@@ -1,0 +1,217 @@
+{
+  "history": [
+    {
+      "first_step": 621,
+      "end_step": 779,
+      "updates": 158,
+      "start_z": 48.982113162983666,
+      "end_z": 38.999999999999936,
+      "initial_rms_m_s2": 1.0220040210132581e-11,
+      "final_rms_m_s2": 1.3108820086165625e-11,
+      "final_leaves": 48640530,
+      "peak_solver_residual": 9.740338360459414e-10,
+      "peak_relative_phantom_imbalance": 5.697613346364502e-15,
+      "evolution": {
+        "log_ratio": 0.2489347804649551,
+        "sum_absolute_log_changes": 0.2489347804649551,
+        "peak_absolute_log_change": 0.001680162457400769,
+        "peak_end_step": 622
+      },
+      "regrid": {
+        "log_ratio": -7.0179986266794e-09,
+        "sum_absolute_log_changes": 7.147811231789092e-09,
+        "peak_absolute_log_change": 3.5345593119018304e-10,
+        "peak_end_step": 707
+      },
+      "refresh": {
+        "log_ratio": 0.0,
+        "sum_absolute_log_changes": 0.0,
+        "peak_absolute_log_change": 0.0,
+        "peak_end_step": 622
+      },
+      "proper_acceleration_ratio": 1.2826583669572047,
+      "code_norm_ratio": 2.502504486866938,
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/rank_0.log",
+      "prefix_bytes": 7397120,
+      "prefix_sha256": "695d09f2d287d5a2e1167a43efcd50bd3d4a43269c37d953a4bdfe1a38d5cd93"
+    },
+    {
+      "first_step": 779,
+      "end_step": 892,
+      "updates": 113,
+      "start_z": 39.0,
+      "end_z": 32.538834113626194,
+      "initial_rms_m_s2": 1.3108820086165523e-11,
+      "final_rms_m_s2": 1.539233999588108e-11,
+      "final_leaves": 48891564,
+      "peak_solver_residual": 8.311215073812531e-10,
+      "peak_relative_phantom_imbalance": 4.916519587939005e-15,
+      "evolution": {
+        "log_ratio": 0.16058469445918888,
+        "sum_absolute_log_changes": 0.16058469445918888,
+        "peak_absolute_log_change": 0.001480897271411763,
+        "peak_end_step": 782
+      },
+      "regrid": {
+        "log_ratio": -4.320320101669495e-09,
+        "sum_absolute_log_changes": 5.174001671548467e-09,
+        "peak_absolute_log_change": 2.262119380702643e-10,
+        "peak_end_step": 864
+      },
+      "refresh": {
+        "log_ratio": -1.7763568394002505e-15,
+        "sum_absolute_log_changes": 1.7763568394002505e-15,
+        "peak_absolute_log_change": 1.7763568394002505e-15,
+        "peak_end_step": 816
+      },
+      "proper_acceleration_ratio": 1.1741972118547486,
+      "code_norm_ratio": 1.991944043839256,
+      "path": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z29_q_1913546/rank_0.log",
+      "prefix_bytes": 5089398,
+      "prefix_sha256": "95dde496c7ea81340e59d50193234db5b5b85dd8909fa6defe2d9d70bcead778"
+    }
+  ],
+  "matched": {
+    "step621": {
+      "l": {
+        "model": "l",
+        "step": 772,
+        "aexp": 0.020007157295233988,
+        "leaves": 52612253,
+        "unit_m_s2": 6.827083460405615e-07,
+        "negative_mass_fraction": 0.0,
+        "volume": {
+          "weight": 1.0,
+          "mean_vector_m_s2": [
+            1.2903906581733406e-17,
+            -1.2469991826821231e-17,
+            1.724894661557817e-17
+          ],
+          "rms_m_s2": 2.9863114265209454e-11,
+          "rms_about_mean_m_s2": 2.986311426519908e-11
+        },
+        "tracer": {
+          "weight": 7.052136620425034e-05,
+          "mean_vector_m_s2": [
+            7.274270537393201e-12,
+            1.5893484402629637e-11,
+            -2.2510799652905055e-11
+          ],
+          "rms_m_s2": 3.004307017315645e-11,
+          "rms_about_mean_m_s2": 9.504320391703662e-12
+        }
+      },
+      "q": {
+        "model": "q",
+        "step": 621,
+        "aexp": 0.020007157295233967,
+        "leaves": 48559365,
+        "unit_m_s2": 6.827083460405659e-07,
+        "negative_mass_fraction": 0.0,
+        "volume": {
+          "weight": 1.0,
+          "mean_vector_m_s2": [
+            -1.8719231048471996e-19,
+            -2.9824120536119126e-19,
+            3.1280040393743603e-19
+          ],
+          "rms_m_s2": 1.0220040210132573e-11,
+          "rms_about_mean_m_s2": 1.022004021013256e-11
+        },
+        "tracer": {
+          "weight": 0.0004496127240289743,
+          "mean_vector_m_s2": [
+            6.3717059250160345e-12,
+            4.304774003860123e-12,
+            -8.167730690759227e-12
+          ],
+          "rms_m_s2": 1.1254161613016785e-11,
+          "rms_about_mean_m_s2": 9.025593365180981e-13
+        }
+      }
+    },
+    "z39": {
+      "l": {
+        "model": "l",
+        "step": 1020,
+        "aexp": 0.02500000000000001,
+        "leaves": 52521337,
+        "unit_m_s2": 3.4992207879586016e-07,
+        "negative_mass_fraction": 0.0,
+        "volume": {
+          "weight": 1.0,
+          "mean_vector_m_s2": [
+            8.05047357406194e-18,
+            -7.410690729776443e-18,
+            1.4900660977774323e-17
+          ],
+          "rms_m_s2": 2.390250752338499e-11,
+          "rms_about_mean_m_s2": 2.390250752337784e-11
+        },
+        "tracer": {
+          "weight": 7.052136620425033e-05,
+          "mean_vector_m_s2": [
+            5.788577070544512e-12,
+            1.2760105036498468e-11,
+            -1.800054584007172e-11
+          ],
+          "rms_m_s2": 2.4041798946989332e-11,
+          "rms_about_mean_m_s2": 7.593453827003015e-12
+        }
+      },
+      "q": {
+        "model": "q",
+        "step": 779,
+        "aexp": 0.02500000000000004,
+        "leaves": 48640530,
+        "unit_m_s2": 3.4992207879585767e-07,
+        "negative_mass_fraction": 0.0,
+        "volume": {
+          "weight": 1.0,
+          "mean_vector_m_s2": [
+            -2.877208612078231e-19,
+            -5.429271575498718e-19,
+            4.766689596881896e-19
+          ],
+          "rms_m_s2": 1.3108820086165552e-11,
+          "rms_about_mean_m_s2": 1.310882008616553e-11
+        },
+        "tracer": {
+          "weight": 0.0004496127240289745,
+          "mean_vector_m_s2": [
+            8.083005961934405e-12,
+            5.5743225702048735e-12,
+            -1.0425190239816995e-11
+          ],
+          "rms_m_s2": 1.4366003328255232e-11,
+          "rms_about_mean_m_s2": 1.135518645246419e-12
+        }
+      }
+    }
+  },
+  "z39": {
+    "writer_norm_over_saved": 1.0000000000000056,
+    "restart_norm_over_saved": 0.9999999999999978
+  },
+  "z48_restart_norm_over_saved": 1.0000000000000009,
+  "l_z39_over_z48": {
+    "tracer": {
+      "rms_m_s2": 0.8002444093903136,
+      "rms_about_mean_m_s2": 0.7989475853140804
+    },
+    "volume": {
+      "rms_m_s2": 0.8004023730114251,
+      "rms_about_mean_m_s2": 0.8004023730114638
+    }
+  },
+  "q_z39_over_z48": {
+    "tracer": {
+      "rms_m_s2": 1.2765058670953533,
+      "rms_about_mean_m_s2": 1.2581096879757885
+    },
+    "volume": {
+      "rms_m_s2": 1.2826583669571987,
+      "rms_about_mean_m_s2": 1.282658366957198
+    }
+  }
+}
