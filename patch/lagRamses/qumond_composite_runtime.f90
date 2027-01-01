@@ -636,13 +636,11 @@ contains
             abs(texp-qh_checkpoint_proper_time)>32d0*spacing(max(1d0,abs(texp)))) &
             call fail('restored QUMOND clock does not match the checkpoint')
        source_mode=qumond_checkpoint_source_mode()
-       if(source_mode/=qh_checkpoint_sources)then
-          ! A checkpoint written with the capture guard reached this synchronized
-          ! endpoint without a merge. Enable the new transaction from here forward.
-          if(.not.qh_sink_capture.or.qh_checkpoint_sources/=source_mode-qh_capture_source_bit) &
-               call fail('restored QUMOND source switches differ from the checkpoint')
-          if(myid==1)write(*,*) 'RAR_QUMOND_CAPTURE_RESTART_V1',nstep_coarse,qh_checkpoint_sources,source_mode
-       endif
+       if(source_mode/=qh_checkpoint_sources)call fail('restored QUMOND source switches differ from the checkpoint')
+       if(qh_checkpoint_capture.and..not.qh_sink_capture)call fail('restored QUMOND capture policy was disabled')
+       ! A guarded checkpoint reached this synchronized endpoint without a merge.
+       if(qh_sink_capture.and..not.qh_checkpoint_capture.and.myid==1) &
+            write(*,*) 'RAR_QUMOND_CAPTURE_RESTART_V1',nstep_coarse,source_mode,ior(source_mode,qh_capture_source_bit)
        source_generation=qh_checkpoint_generation
        if(qh_mpi.and.qh_stellar_pic)call virtual_tree_fine(levelmin)
        if(qh_sink_sources)call native_sinks_sync_clouds(.true.)

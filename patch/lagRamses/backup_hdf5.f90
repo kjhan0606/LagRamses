@@ -631,7 +631,7 @@ end subroutine qumond_cloud_hdf5_identity
 
 subroutine backup_header_hdf5()
   use amr_commons
-  use poisson_commons, only: qh_evolve,qumond_checkpoint_source_mode
+  use poisson_commons, only: qh_evolve,qumond_checkpoint_source_mode,qh_sink_capture,qh_capture_source_bit
   use qumond_composite_runtime, only: qumond_check_checkpoint
   use hydro_commons
 #ifdef DUST_LIVE
@@ -656,7 +656,10 @@ subroutine backup_header_hdf5()
      call qumond_check_checkpoint(generation)
      if(pic)call qumond_cloud_hdf5_identity(grp_id,.true.)
      call hdf5_write_attr_int(grp_id, 'qumond_sync_schema', 2)
-     call hdf5_write_attr_int(grp_id, 'qumond_source_mode', qumond_checkpoint_source_mode())
+     ! Mark capture policy on disk while keeping the material source mode
+     ! used by the stellar and gravity modules unchanged.
+     call hdf5_write_attr_int(grp_id, 'qumond_source_mode', &
+          ior(qumond_checkpoint_source_mode(),merge(qh_capture_source_bit,0,qh_sink_capture)))
      if(rar_composite_birth)call hdf5_write_attr_int(grp_id,'qumond_birth_level',rar_birth_level)
      call hdf5_write_attr_int(grp_id, 'qumond_source_generation', generation)
      call hdf5_write_attr_int(grp_id, 'qumond_initial_particle_level', nlevelmax_part)

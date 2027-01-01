@@ -5,12 +5,39 @@ import math
 from pathlib import Path
 
 import h5py
+import numpy as np
 
 from g451_cooling_reuse_compare import compare_native_snapshots
 from validate_smbh_capture_ledger import validate_ledger
 
 
-def read_arm(arm, should_capture, final_sinks):
+def check_remnant(native, event, survivor):
+    sinks = native["sinks"]
+    members = event.members
+    masses = np.asarray([m["mass_code"] for m in members])
+    positions = np.asarray([m["position_code"] for m in members])
+    velocities = np.asarray([m["velocity_code"] for m in members])
+    box = native["header"].attrs["boxlen"].item()
+    offsets = (positions - positions[0] + box/2) % box - box/2
+    centre = (positions[0] + np.average(offsets, axis=0, weights=masses)) % box
+    motion = np.average(velocities, axis=0, weights=masses)
+    ids = sinks["idsink"][:].tolist()
+    if ids.count(survivor) != 1 or any(i <= 2 and i != survivor for i in ids):
+        raise ValueError("The checkpoint lost the remnant or reused the retired sink ID")
+    if set(ids) - {survivor} != set(range(3, int(sinks.attrs["nindsink"].item()) + 1)):
+        raise ValueError("New seeds did not preserve the sink serial counter")
+    slot = ids.index(survivor)
+    saved_position = np.array([sinks[f"xsink_{i}"][slot] for i in (1, 2, 3)])
+    saved_velocity = np.array([sinks[f"vsink_{i}"][slot] for i in (1, 2, 3)])
+    np.testing.assert_allclose((saved_position - centre + box/2) % box - box/2, 0., rtol=0., atol=1.e-13)
+    np.testing.assert_allclose(saved_velocity, motion, rtol=1.e-12, atol=1.e-15)
+    for column, member_key in (("msink", "mass_code"), ("dMsmbh", "accreted_mass_code"),
+                               ("Esave", "saved_feedback_energy_code"), ("dMBH_coarse", "bondi_mass_code"),
+                               ("dMEd_coarse", "eddington_mass_code")):
+        np.testing.assert_allclose(sinks[column][slot], sum(m[member_key] for m in members), rtol=1.e-12, atol=0.)
+
+
+def read_arm(arm, should_capture, final_sinks, *, survivor=2, checkpoint=None):
     tokens = [line.split() for line in (arm / "rank_0.log").read_text().splitlines()]
     events = [(i, row[1:]) for i, row in enumerate(tokens) if row[:1] == ["RAR_QUMOND_CAPTURE_V1"]]
     sources = [row for row in tokens if row[:1] == ["RAR_NATIVE_SINK_SOURCE_V1"]]
@@ -29,17 +56,22 @@ def read_arm(arm, should_capture, final_sinks):
 
     i, (step, time, incoming, remaining, loss) = events[0]
     event = blocks[0]
+    if survivor is None:
+        primary = max(event.members, key=lambda m: (m["mass_code"], -m["member_index"]))
+        survivor = primary["sink_id"]
     if (event.begin["nstep_coarse"] != int(step) or (incoming, remaining) != ("2", "1")
-            or {m["sink_id"] for m in event.members} != {1, 2} or event.begin["primary_sink_id"] != 2):
+            or {m["sink_id"] for m in event.members} != {1, 2} or event.begin["primary_sink_id"] != survivor):
         raise ValueError(f"Unexpected capture or survivor in {arm}")
     if not math.isfinite(float(loss)) or float(loss) <= 0.:
         raise ValueError("The tangential encounter must shed relative kinetic energy")
     feedback = ["RAR_NATIVE_SINK_INVENTORY_V1", "after_feedback", step, time, incoming]
-    source = ["RAR_NATIVE_SINK_SOURCE_V1", step, time, remaining]
+    source = ["RAR_NATIVE_SINK_SOURCE_V1", step, time, str(final_sinks)]
     if (not any(row[:5] == feedback for row in tokens[:i])
             or not any(row[:4] == source for row in tokens[i + 1:])):
         raise ValueError("The old roster must receive feedback and the remnant must source the next force")
-    return dict(step=int(step), survivor=2, relative_kinetic_loss_code=float(loss))
+    if checkpoint is not None:
+        check_remnant(checkpoint, event, survivor)
+    return dict(step=int(step), survivor=survivor, relative_kinetic_loss_code=float(loss))
 
 
 def output(arm, number):
@@ -48,6 +80,32 @@ def output(arm, number):
     if (directory / "COMPLETE").read_text().strip() != label:
         raise ValueError(f"Incomplete checkpoint in {directory}")
     return directory / f"data_{label}.h5"
+
+
+def check_seeded(arm):
+    logs = (arm / "rank_0.log").read_text().splitlines()
+    flag_changes = [line.split()[1:] for line in logs if line.split()[:1] == ["RAR_QUMOND_CAPTURE_RESTART_V1"]]
+    if flag_changes != [["4", "127", "255"]]:
+        raise ValueError("A guarded two-tracer QUMOND checkpoint must promote only the capture policy")
+    with h5py.File(output(arm, 1), "r") as parent:
+        ids = parent["particles/identity"][:]
+        parent_stars = ids[ids > 0]
+        if (len(parent_stars) != 33 or parent["sinks/idsink"][:].tolist() != [1, 2]
+                or parent["header"].attrs["qumond_source_mode"].item() != 127):
+            raise ValueError("Unexpected input to the two-tracer promotion")
+    with h5py.File(output(arm, 2), "r") as native:
+        hdr = native["header"].attrs
+        if any(hdr[key].item() != value for key, value in (("nstep_coarse", 5), ("qumond_source_mode", 255),
+                                                           ("qumond_source_generation", 5))):
+            raise ValueError("The seeded restart must store a synchronized step-5 checkpoint")
+        final_sinks = int(native["sinks"].attrs["nsink"].item())
+        stars = int(native["particles"].attrs["nstar_tot"].item())
+        if final_sinks not in (1, 2) or not np.isin(parent_stars, native["particles/identity"][:]).all():
+            raise ValueError("The capture must preserve the existing stars and allow at most one new seed")
+        event = read_arm(arm, True, final_sinks, survivor=None, checkpoint=native)
+        if event["step"] != 4:
+            raise ValueError("Expected the single capture in the first restarted step")
+    return dict(**event, final_sinks=final_sinks, stars=stars)
 
 
 def check(root):
@@ -71,7 +129,7 @@ def check(root):
     comparison = compare_native_snapshots(final, relative_roundoff=1.e-6)
     if comparison["step"] != 4 or comparison["sinks"] != 1:
         raise ValueError("The uninterrupted and resumed runs must reach the same one-sink endpoint")
-    return dict(capture=captures, restarted=comparison)
+    return dict(capture=captures, restarted=comparison, seeded_promotion=check_seeded(root / "seeded/run"))
 
 
 if __name__ == "__main__":

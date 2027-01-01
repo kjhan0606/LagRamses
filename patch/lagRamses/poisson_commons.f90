@@ -19,6 +19,7 @@ module poisson_commons
   integer :: qh_seed_start=0
   logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
   logical :: qh_checkpoint_restored=.false.
+  logical :: qh_checkpoint_capture=.false.
   integer :: qh_checkpoint_step=-1,qh_checkpoint_previous=-1
   integer :: qh_checkpoint_sources=0,qh_checkpoint_generation=0
   ! Cubical top-hat side lengths in fixed comoving code coordinates.
@@ -149,7 +150,7 @@ contains
   integer function qumond_checkpoint_source_mode() result(mode)
     mode=merge(1,0,qh_stellar_sources)+merge(2,0,qh_sink_sources)+ &
          merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)+merge(16,0,qh_zoom_tracer)+ &
-         merge(32,0,rar_composite_birth)+merge(64,0,qh_sequential_seed)+merge(qh_capture_source_bit,0,qh_sink_capture)
+         merge(32,0,rar_composite_birth)+merge(64,0,qh_sequential_seed)
   end function qumond_checkpoint_source_mode
 
   subroutine qumond_prepare_empty_pic()

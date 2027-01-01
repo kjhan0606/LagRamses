@@ -24,7 +24,8 @@
 subroutine restore_amr_hdf5()
   use amr_commons
   use poisson_commons, only: qh_checkpoint_restored,qh_checkpoint_step,qh_checkpoint_previous, &
-       qh_checkpoint_proper_time,qh_checkpoint_sources,qh_checkpoint_generation,qumond_pic_switch
+       qh_checkpoint_proper_time,qh_checkpoint_sources,qh_checkpoint_generation,qumond_pic_switch, &
+       qh_checkpoint_capture,qh_capture_source_bit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use amr_parameters, only: restart_output_index
   use hydro_commons
@@ -254,8 +255,11 @@ subroutine restore_amr_hdf5()
      call hdf5_restore_header_dp_checked(grp_id,'qumond_proper_time',qh_checkpoint_proper_time)
      qh_checkpoint_sources=0
      qh_checkpoint_generation=0
+     qh_checkpoint_capture=.false.
      if(qh_schema==2)then
         call hdf5_restore_header_int_checked(grp_id,'qumond_source_mode',qh_checkpoint_sources)
+        qh_checkpoint_capture=iand(qh_checkpoint_sources,qh_capture_source_bit)/=0
+        qh_checkpoint_sources=iand(qh_checkpoint_sources,not(qh_capture_source_bit))
         call hdf5_restore_header_int_checked(grp_id,'qumond_source_generation',qh_checkpoint_generation)
         if(btest(qh_checkpoint_sources,5).neqv.rar_composite_birth)call hdf5_restart_abort
         if(rar_composite_birth)then
