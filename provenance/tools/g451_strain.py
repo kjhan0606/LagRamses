@@ -81,13 +81,18 @@ def usable(rho,near):
     return ok
 
 
-def principal(v,near,step,h,valid):
+def principal(v,near,step,h,valid,*,with_curl=False):
     # H dx is a velocity. Symmetrizing eliminates rigid rotations.
     tensor = np.zeros((valid.sum(),3,3))
+    if with_curl:
+        curl = np.zeros((len(tensor),3))
     for i in range(3):
         for j,(minus,plus) in enumerate(near):
             dv = shifted(v[i],j,plus,step)-shifted(v[i],j,minus,-step)
             part = dv[valid]/(4*step*h)
+            if with_curl and i != j:
+                # d_j v_i enters curl with Levi-Civita sign epsilon_{kji}.
+                curl[:,3-i-j] += (2 if (i-j)%3 == 1 else -2)*part
             tensor[:,i,j] += part
             tensor[:,j,i] += part
     trace = np.trace(tensor,axis1=1,axis2=2)
@@ -96,6 +101,8 @@ def principal(v,near,step,h,valid):
         s = slice(start,start+200000)
         eig[s] = np.linalg.eigvalsh(tensor[s])
     np.testing.assert_allclose(eig.sum(axis=1),trace,rtol=1.e-11,atol=1.e-12)
+    if with_curl:
+        return eig+1.,-trace,curl
     return eig+1.,-trace
 
 
@@ -161,6 +168,8 @@ def run(seed):
     results = {}
     for line in Path("pairs.txt").read_text().splitlines():
         stage,left,right = line.split()
+        if stage == "z39" and left != "q_only" and "g451_z39_l_1804895/" in left:
+            raise ValueError("Rejected thermal history in the obsolete G451 z39 input")
         fields = {}
         valid = None
         for m,file in (("n" if stage=="control" else "l",left),("q",right)):
