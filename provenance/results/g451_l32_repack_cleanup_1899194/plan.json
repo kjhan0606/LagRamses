@@ -1,0 +1,125 @@
+{
+  "checked_at": "2027-01-01T12:14:38+09:00",
+  "active_rows": 194,
+  "rar_scripts_checked": 32,
+  "active_g451_jobs": [
+    "1915476",
+    "1915477"
+  ],
+  "accounting": {
+    "1895712": [
+      "COMPLETED",
+      "0:0",
+      "2026-12-30T08:41:28"
+    ],
+    "1896246": [
+      "COMPLETED",
+      "0:0",
+      "2026-12-30T09:45:17"
+    ],
+    "1899194": [
+      "COMPLETED",
+      "0:0",
+      "2026-12-30T15:49:58"
+    ]
+  },
+  "original": "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003/data_00003.h5",
+  "original_sha256": "a17be270346f694c98c81aa6cd9b3e4c3976f22aaf19a37d80db487a018e12cd",
+  "comparison": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_writer_1899194/comparison.json",
+  "comparison_sha256": "db32187b77b42d54feacb533ad17d82d19e846f66d99a14de3d43349c3203fdf",
+  "protected": {
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_extend_l_1804770/output_00003/data_00003.h5": [
+      45,
+      679015955,
+      10396,
+      33152,
+      1,
+      17016522480,
+      33235424,
+      1798265964146935848,
+      1798265964146935848
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5": [
+      45,
+      237088050,
+      10396,
+      33152,
+      1,
+      17004660696,
+      33212256,
+      1798626894104820460,
+      1798626894104820460
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5": [
+      45,
+      676785367,
+      10396,
+      33152,
+      1,
+      10865654568,
+      21221984,
+      1798478547430907927,
+      1798478547430907927
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5": [
+      45,
+      684190458,
+      10396,
+      33152,
+      1,
+      10883748248,
+      21257344,
+      1798730006760208839,
+      1798730006760208839
+    ],
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_writer_1899194/comparison.json": [
+      45,
+      681533072,
+      10396,
+      33152,
+      1,
+      1800,
+      1,
+      1798613398751184499,
+      1798613398751184499
+    ]
+  },
+  "files": [
+    {
+      "job": 1895712,
+      "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1895712/output_00003/data_00003.h5",
+      "bytes": 17016526600,
+      "allocated_bytes": 17016537088,
+      "recorded_sha256": "db1475784f78f79f2da0902918ca45953be04085ec1b4415ffd01f563e531649",
+      "identity": [
+        45,
+        679421906,
+        10396,
+        33152,
+        1,
+        17016526600,
+        33235424,
+        1798587643107946453,
+        1798587643107946453
+      ]
+    },
+    {
+      "job": 1896246,
+      "path": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_repack_1896246/output_00003/data_00003.h5",
+      "bytes": 17016526600,
+      "allocated_bytes": 17016537088,
+      "recorded_sha256": "eb2beb312f3bb5e6f68db4f8c6c77c4c34ab795fab3fe67b478433d31ce2468e",
+      "identity": [
+        45,
+        676457080,
+        10396,
+        33152,
+        1,
+        17016526600,
+        33235424,
+        1798591466597857826,
+        1798591466597857826
+      ]
+    }
+  ]
+}
