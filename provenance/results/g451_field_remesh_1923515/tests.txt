@@ -1,0 +1,7 @@
+test_reject_mixed_mesh_or_time (test_g451_field_remesh.Regrid.test_reject_mixed_mesh_or_time) ... ok
+test_separate_clocks (test_g451_field_remesh.Regrid.test_separate_clocks) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.008s
+
+OK
