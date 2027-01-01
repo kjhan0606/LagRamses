@@ -1,0 +1,16 @@
+2027-01-01 16:19:36 KST
+run script source 2b03f51ff3bd4ef6e496d80e4e895225d297f8a4
+
+l production launcher with flexible placement
+sbatch: Job 1918980 to start at 2027-01-03T13:16:36 using 32 processors on nodes grammar[003-005,021,038-039] in partition normal
+
+q production launcher with flexible placement
+sbatch: Job 1918981 to start at 2027-01-03T13:16:36 using 64 processors on nodes grammar[003-005,008,014-015,021,027,034,038-039,068,101,104] in partition normal
+l {'aout': 0.011699877790578912, 'estimated_steps': 175, 'estimated_hours': 18.136769685308707, 'requested_hours': 28, 'estimated_dump_bytes': 91847401565, 'requested_ranks': 32, 'requested_rank_gib': 25}
+q {'aout': 0.011699877790578905, 'estimated_steps': 160, 'estimated_hours': 23.406370931284414, 'requested_hours': 36, 'estimated_dump_bytes': 59302486116, 'requested_ranks': 64, 'requested_rank_gib': 24}
+      JOBID                     NAME     STATE             START_TIME NODELIST(REASON)
+    1909416          rar-g451-dir-p2   PENDING                    N/A (Priority)
+    1909418          rar-g451-dir-m2   PENDING                    N/A (Dependency)
+    1909417          rar-g451-dir-m1   PENDING                    N/A (Dependency)
+    1915477     rar-g451-l13-epoch-q   PENDING                    N/A (Priority)
+    1915476     rar-g451-l13-epoch-l   PENDING                    N/A (Priority)

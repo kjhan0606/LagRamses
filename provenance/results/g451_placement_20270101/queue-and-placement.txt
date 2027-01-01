@@ -1,0 +1,90 @@
+2027-01-01 16:17:41 KST
+
+Before priority adjustment
+JobId=1915476 JobName=rar-g451-l13-epoch-l
+   Priority=3739 Nice=0 Account=kias QOS=normal
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=1-04:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=32,mem=800G,node=2,billing=32
+JobId=1915477 JobName=rar-g451-l13-epoch-q
+   Priority=3740 Nice=0 Account=kias QOS=normal
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=1-12:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=64,mem=1.50T,node=4,billing=64
+JobId=1909416 JobName=rar-g451-dir-p2
+   Priority=3787 Nice=0 Account=kias QOS=normal
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=16:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=16,mem=320G,node=1,billing=16
+JobId=1909417 JobName=rar-g451-dir-m1
+   Priority=3680 Nice=0 Account=kias QOS=normal
+   JobState=PENDING Reason=Dependency Dependency=afterok:1909416(unfulfilled)
+   RunTime=00:00:00 TimeLimit=16:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=16,mem=320G,node=1,billing=16
+JobId=1909418 JobName=rar-g451-dir-m2
+   Priority=3680 Nice=0 Account=kias QOS=normal
+   JobState=PENDING Reason=Dependency Dependency=afterok:1909417(unfulfilled)
+   RunTime=00:00:00 TimeLimit=16:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=16,mem=320G,node=1,billing=16
+
+After priority adjustment
+JobId=1915476 JobName=rar-g451-l13-epoch-l
+   Priority=3739 Nice=0 Account=kias QOS=normal
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=1-04:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=32,mem=800G,node=2,billing=32
+JobId=1915477 JobName=rar-g451-l13-epoch-q
+   Priority=3740 Nice=0 Account=kias QOS=normal
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=1-12:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=64,mem=1.50T,node=4,billing=64
+JobId=1909416 JobName=rar-g451-dir-p2
+   Priority=3687 Nice=100 Account=kias QOS=normal
+   JobState=PENDING Reason=None Dependency=(null)
+   RunTime=00:00:00 TimeLimit=16:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=16,mem=320G,node=1,billing=16
+JobId=1909417 JobName=rar-g451-dir-m1
+   Priority=3580 Nice=100 Account=kias QOS=normal
+   JobState=PENDING Reason=None Dependency=afterok:1909416(unfulfilled)
+   RunTime=00:00:00 TimeLimit=16:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=16,mem=320G,node=1,billing=16
+JobId=1909418 JobName=rar-g451-dir-m2
+   Priority=3580 Nice=100 Account=kias QOS=normal
+   JobState=PENDING Reason=None Dependency=afterok:1909417(unfulfilled)
+   RunTime=00:00:00 TimeLimit=16:00:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=16,mem=320G,node=1,billing=16
+
+Existing dependants of either production job
+1918572|rar-g451-l13-common-status|PENDING|afterany:1915476(unfulfilled),afterany:1915477(unfulfilled),afterany:1915482(unfulfilled)
+1916036|rar-g451-l13-production-timing|PENDING|after:1915476+150(unfulfilled),after:1915477+150(unfulfilled)
+1916034|rar-g451-l13-production-start|PENDING|after:1915477(unfulfilled)
+1918618|rar-g451-l13-z71-plan|PENDING|afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+1915482|rar-g451-l13-first-report|PENDING|afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+1918273|rar-z9-time-half|PENDING|afterok:1918292(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+1918271|rar-z9-time-coarse|PENDING|afterok:1918292(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+1918915|rar-g451-q-long-ic|PENDING|afterok:1915476(unfulfilled),afterok:1915477(unfulfilled),afterok:1918895(unfulfilled)
+1915730|rar-g451-ic-resolution-compare|PENDING|afterok:1914121(unfulfilled),afterok:1914122(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+
+lcdm fixed 16 ranks per node, 32 ranks, 25 GiB per rank, 28 hours
+sbatch: Job 1918964 to start at 2027-01-03T22:18:20 using 32 processors on nodes grammar[108-109] in partition normal
+lcdm flexible placement, same total resources
+sbatch: Job 1918965 to start at 2027-01-03T13:14:41 using 32 processors on nodes grammar[021,038-039,068] in partition normal
+lcdm flexible one-hour placement probe
+sbatch: Job 1918966 to start at 2027-01-03T13:14:41 using 32 processors on nodes grammar[021,038-039,068] in partition normal
+
+qumond fixed 16 ranks per node, 64 ranks, 24 GiB per rank, 36 hours
+sbatch: Job 1918967 to start at 2027-01-03T21:55:20 using 64 processors on nodes grammar[012,021,108-109] in partition normal
+qumond flexible placement, same total resources
+sbatch: Job 1918968 to start at 2027-01-03T13:14:41 using 64 processors on nodes grammar[003-005,012,014-015,021,027,038-039,068,101] in partition normal
+qumond flexible one-hour placement probe
+sbatch: Job 1918969 to start at 2027-01-03T13:14:41 using 64 processors on nodes grammar[003-005,012,014-015,021,027,038-039,068,101] in partition normal
