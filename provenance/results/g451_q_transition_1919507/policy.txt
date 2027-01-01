@@ -1,0 +1,8 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/l13/b/through/effective.nml  nrestart=0  nstepmax=20  noutput=2  match_aout=.true.  aout=0.02012,0.02024  tout=1.0d100,1.0d100  foutput=1000000000  fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/l13/b/cut/effective.nml  nrestart=0  nstepmax=20  noutput=1  match_aout=.true.  aout=0.02012  tout=1.0d100  foutput=1000000000  fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/l13/b/resume/effective.nml  nrestart=1  nstepmax=20  noutput=1  match_aout=.true.  aout=0.02024  tout=1.0d100  foutput=1000000000  fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/fallback/b/resume/effective.nml  nrestart=1  nstepmax=20  noutput=1  match_aout=.true.  aout=0.02024  tout=1.0d100  foutput=1000000000  fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/l12/b/through/effective.nml  nrestart=0  nstepmax=20  noutput=2  match_aout=.true.  aout=0.02012,0.02024  tout=1.0d100,1.0d100  foutput=1000000000  fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/l12/b/cut/effective.nml  nrestart=0  nstepmax=20  noutput=1  match_aout=.true.  aout=0.02012  tout=1.0d100  foutput=1000000000  fbackup=1000000000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/l12/b/resume/effective.nml  nrestart=1  nstepmax=20  noutput=1  match_aout=.true.  aout=0.02024  tout=1.0d100  foutput=1000000000  fbackup=1000000000
+QUMOND small box, 4 ranks. Nine scheduled dumps at up to 52 MiB each, 468 MiB total. No backups. Free bytes 42250700587008.

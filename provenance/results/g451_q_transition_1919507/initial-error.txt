@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/g451_q_transition.py", line 43, in <module>
+    results = {name:measure(Path(name)) for name in ('l13', 'fallback', 'l12')}
+                    ~~~~~~~^^^^^^^^^^^^
+  File "/gpfs/kjhan/RAR_QUMOND/runs/g451_q_transition_Zlm22Usm/g451_q_transition.py", line 30, in measure
+    assert a[field] == b[field], (key, field)
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('after', 'star_sha256')
