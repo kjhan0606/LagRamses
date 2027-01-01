@@ -1,0 +1,557 @@
+{
+  "step": 779,
+  "redshift": 38.999999999999936,
+  "active_stars": 0,
+  "parent_box_proper_kpc": 926.1431167909514,
+  "azimuths": 64,
+  "peak_separation_proper_kpc": 46.153796569413466,
+  "peak_positions_box": {
+    "l": [
+      0.50457763671875,
+      0.49029541015625,
+      0.49127197265625
+    ],
+    "q": [
+      0.5496826171875,
+      0.5035400390625,
+      0.4747314453125
+    ]
+  },
+  "scope": "Instantaneous signed radial accelerations on the full periodic volume before stellar birth. The same two gas distributions are sampled in both archived stellar-free frames. The Newtonian total includes only the Lambda CDM gas and CDM.",
+  "meshes": {
+    "256": {
+      "cells": 256,
+      "cell_proper_kpc": 3.6177465499646537,
+      "lcdm_masses_msun": {
+        "gas": 315915383780485.8,
+        "stars": 0.0,
+        "black_holes": 0.0,
+        "cdm": 1702541333775284.2
+      },
+      "poisson_residuals": {
+        "lcdm_newtonian_total": 3.6520199888520085e-13,
+        "lcdm_gas": {
+          "newtonian": 3.8088644035580443e-13,
+          "qumond": 3.544850591417291e-13
+        },
+        "qumond_gas": {
+          "newtonian": 2.0116258122226085e-12,
+          "qumond": 1.6283313300257458e-12
+        }
+      },
+      "frames": {
+        "l": [
+          {
+            "radius_proper_kpc": 1.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": 2.0876254514101663e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 8.861541846343152e-13,
+              "newtonian_lcdm_gas": 1.283861009148271e-13,
+              "qumond_lcdm_gas": 7.631026203987e-13,
+              "newtonian_qumond_gas": -2.2461094360123005e-15,
+              "qumond_qumond_gas": -1.9926247769004302e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.0,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.96875,
+              "qumond_qumond_gas": 0.859375
+            }
+          },
+          {
+            "radius_proper_kpc": 2.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": 2.9193260549232796e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 1.7005880933872533e-12,
+              "newtonian_lcdm_gas": 2.3774044494739766e-13,
+              "qumond_lcdm_gas": 1.4568416250834457e-12,
+              "newtonian_qumond_gas": -4.486035483647455e-15,
+              "qumond_qumond_gas": -3.9802580179108515e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.0,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.9375,
+              "qumond_qumond_gas": 0.84375
+            }
+          },
+          {
+            "radius_proper_kpc": 4.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": 3.880186998753576e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 3.2644844744926846e-12,
+              "newtonian_lcdm_gas": 4.41192282250131e-13,
+              "qumond_lcdm_gas": 2.463708165171193e-12,
+              "newtonian_qumond_gas": -8.906733699355622e-15,
+              "qumond_qumond_gas": -7.91242208730582e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.0,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.9375,
+              "qumond_qumond_gas": 0.84375
+            }
+          },
+          {
+            "radius_proper_kpc": 8.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": 5.9047107688705156e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 4.422455584342776e-12,
+              "newtonian_lcdm_gas": 5.465822140545657e-13,
+              "qumond_lcdm_gas": 3.2434764975171037e-12,
+              "newtonian_qumond_gas": -1.7713977119444353e-14,
+              "qumond_qumond_gas": -1.579536733505846e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.0,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.953125,
+              "qumond_qumond_gas": 0.84375
+            }
+          },
+          {
+            "radius_proper_kpc": 12.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": 4.3452853036165545e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 3.7385712966075585e-12,
+              "newtonian_lcdm_gas": 4.87465201996339e-13,
+              "qumond_lcdm_gas": 3.1089238433879813e-12,
+              "newtonian_qumond_gas": -2.648519988856292e-14,
+              "qumond_qumond_gas": -2.3663676222752026e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.09375,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.953125,
+              "qumond_qumond_gas": 0.84375
+            }
+          },
+          {
+            "radius_proper_kpc": 16.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": 2.7917767962570164e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 3.3391628365629543e-12,
+              "newtonian_lcdm_gas": 4.906137584534179e-13,
+              "qumond_lcdm_gas": 3.1866333968798796e-12,
+              "newtonian_qumond_gas": -3.5324453871008955e-14,
+              "qumond_qumond_gas": -3.154139409443962e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.171875,
+              "newtonian_lcdm_gas": 0.125,
+              "qumond_lcdm_gas": 0.078125,
+              "newtonian_qumond_gas": 0.953125,
+              "qumond_qumond_gas": 0.84375
+            }
+          }
+        ],
+        "q": [
+          {
+            "radius_proper_kpc": 1.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": -1.443856862404373e-14,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -2.79614528512311e-13,
+              "newtonian_lcdm_gas": -2.8228819983139693e-14,
+              "qumond_lcdm_gas": -1.1348510409156169e-13,
+              "newtonian_qumond_gas": -1.993754676421606e-15,
+              "qumond_qumond_gas": -1.7328128527456427e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.890625,
+              "newtonian_lcdm_gas": 0.75,
+              "qumond_lcdm_gas": 0.71875,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 2.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": -3.6348245769268274e-14,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -5.551029747796482e-13,
+              "newtonian_lcdm_gas": -5.702247977510439e-14,
+              "qumond_lcdm_gas": -2.3061038907662835e-13,
+              "newtonian_qumond_gas": -3.988176990713677e-15,
+              "qumond_qumond_gas": -3.4647540889835843e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.890625,
+              "newtonian_lcdm_gas": 0.75,
+              "qumond_lcdm_gas": 0.71875,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 4.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": -6.748362140388465e-14,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -1.0725586060073055e-12,
+              "newtonian_lcdm_gas": -1.128231331734247e-13,
+              "qumond_lcdm_gas": -4.596956865466128e-13,
+              "newtonian_qumond_gas": -8.046276271543461e-15,
+              "qumond_qumond_gas": -7.0049404270572e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.84375,
+              "newtonian_lcdm_gas": 0.734375,
+              "qumond_lcdm_gas": 0.703125,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 8.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": -1.4314063972286508e-13,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -1.5616318679322132e-12,
+              "newtonian_lcdm_gas": -1.9507884114439536e-13,
+              "qumond_lcdm_gas": -8.234228606639585e-13,
+              "newtonian_qumond_gas": -1.633264804314423e-14,
+              "qumond_qumond_gas": -1.4041406819699743e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.765625,
+              "newtonian_lcdm_gas": 0.703125,
+              "qumond_lcdm_gas": 0.671875,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 12.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": -2.08963224245811e-13,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -1.9923697598512386e-12,
+              "newtonian_lcdm_gas": -2.654963414383683e-13,
+              "qumond_lcdm_gas": -1.1596381827607614e-12,
+              "newtonian_qumond_gas": -2.4651416112247862e-14,
+              "qumond_qumond_gas": -2.1459914624080077e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.75,
+              "newtonian_lcdm_gas": 0.71875,
+              "qumond_lcdm_gas": 0.6875,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 16.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": -2.970762785205225e-13,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -2.0659948794433797e-12,
+              "newtonian_lcdm_gas": -2.614485469570719e-13,
+              "qumond_lcdm_gas": -1.1310310974224724e-12,
+              "newtonian_qumond_gas": -3.209746421755423e-14,
+              "qumond_qumond_gas": -2.8582625308471404e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.8125,
+              "newtonian_lcdm_gas": 0.734375,
+              "qumond_lcdm_gas": 0.6875,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          }
+        ]
+      }
+    },
+    "512": {
+      "cells": 512,
+      "cell_proper_kpc": 1.8088732749823269,
+      "lcdm_masses_msun": {
+        "gas": 315915383780485.8,
+        "stars": 0.0,
+        "black_holes": 0.0,
+        "cdm": 1702541333775284.2
+      },
+      "poisson_residuals": {
+        "lcdm_newtonian_total": 2.541076003816398e-13,
+        "lcdm_gas": {
+          "newtonian": 1.5721222606015884e-12,
+          "qumond": 1.5078198110360717e-12
+        },
+        "qumond_gas": {
+          "newtonian": 8.188124344748522e-12,
+          "qumond": 6.981470737188932e-12
+        }
+      },
+      "frames": {
+        "l": [
+          {
+            "radius_proper_kpc": 1.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": 2.0876254514101663e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 1.240236419710261e-12,
+              "newtonian_lcdm_gas": 1.953496453987765e-13,
+              "qumond_lcdm_gas": 1.127006012425732e-12,
+              "newtonian_qumond_gas": -2.244206495240446e-15,
+              "qumond_qumond_gas": -1.9937637728914776e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.0,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.921875,
+              "qumond_qumond_gas": 0.828125
+            }
+          },
+          {
+            "radius_proper_kpc": 2.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": 2.9193260549232796e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 2.451875787364388e-12,
+              "newtonian_lcdm_gas": 3.4012920286409927e-13,
+              "qumond_lcdm_gas": 1.958107458633013e-12,
+              "newtonian_qumond_gas": -4.46751749643275e-15,
+              "qumond_qumond_gas": -3.965106272486137e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.0,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.921875,
+              "qumond_qumond_gas": 0.828125
+            }
+          },
+          {
+            "radius_proper_kpc": 4.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": 3.880186998753576e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 3.916887695170097e-12,
+              "newtonian_lcdm_gas": 5.047393485954839e-13,
+              "qumond_lcdm_gas": 2.9369989540722816e-12,
+              "newtonian_qumond_gas": -8.919755830354993e-15,
+              "qumond_qumond_gas": -7.911972427828514e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.0,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.9375,
+              "qumond_qumond_gas": 0.84375
+            }
+          },
+          {
+            "radius_proper_kpc": 8.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": 5.9047107688705156e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 5.03972157482185e-12,
+              "newtonian_lcdm_gas": 6.242114983050439e-13,
+              "qumond_lcdm_gas": 3.5803607649775173e-12,
+              "newtonian_qumond_gas": -1.7709917457156863e-14,
+              "qumond_qumond_gas": -1.580247605245811e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.046875,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.953125,
+              "qumond_qumond_gas": 0.84375
+            }
+          },
+          {
+            "radius_proper_kpc": 12.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": 4.3452853036165545e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 4.0068244782184885e-12,
+              "newtonian_lcdm_gas": 5.202605333482944e-13,
+              "qumond_lcdm_gas": 3.195328937037986e-12,
+              "newtonian_qumond_gas": -2.6477857212996807e-14,
+              "qumond_qumond_gas": -2.367421542552808e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.125,
+              "newtonian_lcdm_gas": 0.0,
+              "qumond_lcdm_gas": 0.0,
+              "newtonian_qumond_gas": 0.953125,
+              "qumond_qumond_gas": 0.84375
+            }
+          },
+          {
+            "radius_proper_kpc": 16.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": 2.7917767962570164e-12,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": 2.990914831312375e-12,
+              "newtonian_lcdm_gas": 4.3914310817982465e-13,
+              "qumond_lcdm_gas": 2.8266043640526202e-12,
+              "newtonian_qumond_gas": -3.531120606288345e-14,
+              "qumond_qumond_gas": -3.1515758684317574e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.1875,
+              "newtonian_lcdm_gas": 0.1875,
+              "qumond_lcdm_gas": 0.15625,
+              "newtonian_qumond_gas": 0.953125,
+              "qumond_qumond_gas": 0.84375
+            }
+          }
+        ],
+        "q": [
+          {
+            "radius_proper_kpc": 1.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": -1.443856862404373e-14,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -3.7602750762385056e-13,
+              "newtonian_lcdm_gas": -3.756568649698434e-14,
+              "qumond_lcdm_gas": -1.521104439813081e-13,
+              "newtonian_qumond_gas": -2.0298302662087294e-15,
+              "qumond_qumond_gas": -1.7617049712626788e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 1.0,
+              "newtonian_lcdm_gas": 0.8125,
+              "qumond_lcdm_gas": 0.765625,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 2.0,
+            "parent_resolved": false,
+            "native_amr_resolved": true,
+            "native_m_s2": -3.6348245769268274e-14,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -6.878954509245063e-13,
+              "newtonian_lcdm_gas": -6.935787719855701e-14,
+              "qumond_lcdm_gas": -2.905178758769904e-13,
+              "newtonian_qumond_gas": -4.044983176042739e-15,
+              "qumond_qumond_gas": -3.516823076075059e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.953125,
+              "newtonian_lcdm_gas": 0.8125,
+              "qumond_lcdm_gas": 0.796875,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 4.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": -6.748362140388465e-14,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -1.243817747790653e-12,
+              "newtonian_lcdm_gas": -1.2439738049883613e-13,
+              "qumond_lcdm_gas": -4.871517425307781e-13,
+              "newtonian_qumond_gas": -8.05559093256989e-15,
+              "qumond_qumond_gas": -7.014242813355227e-14
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.90625,
+              "newtonian_lcdm_gas": 0.75,
+              "qumond_lcdm_gas": 0.734375,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 8.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": -1.4314063972286508e-13,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -1.6130061351653978e-12,
+              "newtonian_lcdm_gas": -1.9343067231826887e-13,
+              "qumond_lcdm_gas": -7.836086645444925e-13,
+              "newtonian_qumond_gas": -1.6311068401801063e-14,
+              "qumond_qumond_gas": -1.4027943866312894e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.765625,
+              "newtonian_lcdm_gas": 0.703125,
+              "qumond_lcdm_gas": 0.671875,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 12.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": -2.08963224245811e-13,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -2.0471149372896047e-12,
+              "newtonian_lcdm_gas": -2.624284581658001e-13,
+              "qumond_lcdm_gas": -1.1176284134806956e-12,
+              "newtonian_qumond_gas": -2.4426794878042807e-14,
+              "qumond_qumond_gas": -2.1346280869884572e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.734375,
+              "newtonian_lcdm_gas": 0.703125,
+              "qumond_lcdm_gas": 0.671875,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          },
+          {
+            "radius_proper_kpc": 16.0,
+            "parent_resolved": true,
+            "native_amr_resolved": true,
+            "native_m_s2": -2.970762785205225e-13,
+            "inward_median_m_s2": {
+              "newtonian_gas_and_cdm": -2.128602535618504e-12,
+              "newtonian_lcdm_gas": -2.675008165204955e-13,
+              "qumond_lcdm_gas": -1.0730695469713163e-12,
+              "newtonian_qumond_gas": -3.230678099440314e-14,
+              "qumond_qumond_gas": -2.8627020304323874e-13
+            },
+            "outward_azimuth_fraction": {
+              "newtonian_gas_and_cdm": 0.78125,
+              "newtonian_lcdm_gas": 0.734375,
+              "qumond_lcdm_gas": 0.703125,
+              "newtonian_qumond_gas": 1.0,
+              "qumond_qumond_gas": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

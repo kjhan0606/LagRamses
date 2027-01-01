@@ -1,0 +1,427 @@
+{
+  "units": "m/s^2, positive inward",
+  "step621": [
+    {
+      "frame": "l",
+      "radius_proper_kpc": 8.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": -5.885744602081362e-12,
+          "change_law": 2.2416437571472426e-12,
+          "change_gas": -3.5404836446627657e-12
+        },
+        "difference": -7.184584489596885e-12,
+        "law_at_l_gas": 4.701957398991183e-12,
+        "law_at_q_gas": -2.1866988469669849e-13,
+        "gas_under_newton": -1.0801700028188248e-12,
+        "gas_under_qumond": -6.000797286506707e-12,
+        "interaction": -4.9206272836878815e-12
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": -6.393880556223911e-12,
+          "change_law": 2.422098809947227e-12,
+          "change_gas": -3.820110940026402e-12
+        },
+        "difference": -7.791892686303085e-12,
+        "law_at_l_gas": 5.062780781209834e-12,
+        "law_at_q_gas": -2.1858316131538027e-13,
+        "gas_under_newton": -1.1794289687637945e-12,
+        "gas_under_qumond": -6.460792911289009e-12,
+        "interaction": -5.281363942525214e-12
+      },
+      "changes": {
+        "remove_cdm": -5.081359541425488e-13,
+        "change_law": 1.8045505279998435e-13,
+        "change_gas": -2.7962729536363626e-13
+      }
+    },
+    {
+      "frame": "l",
+      "radius_proper_kpc": 12.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": -5.434154686013368e-12,
+          "change_law": 1.8928414232107557e-12,
+          "change_gas": -3.1476827599170697e-12
+        },
+        "difference": -6.6889960227196816e-12,
+        "law_at_l_gas": 4.112758358556002e-12,
+        "law_at_q_gas": -3.2707551213449016e-13,
+        "gas_under_newton": -9.277658245718238e-13,
+        "gas_under_qumond": -5.3675996952623155e-12,
+        "interaction": -4.439833870690492e-12
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": -5.702452220637532e-12,
+          "change_law": 1.9501595507446253e-12,
+          "change_gas": -3.202539462251891e-12
+        },
+        "difference": -6.954832132144797e-12,
+        "law_at_l_gas": 4.227314227520367e-12,
+        "law_at_q_gas": -3.269951260311162e-13,
+        "gas_under_newton": -9.253847854761491e-13,
+        "gas_under_qumond": -5.479694139027633e-12,
+        "interaction": -4.554309353551483e-12
+      },
+      "changes": {
+        "remove_cdm": -2.682975346241638e-13,
+        "change_law": 5.731812753386962e-14,
+        "change_gas": -5.4856702334821226e-14
+      }
+    },
+    {
+      "frame": "l",
+      "radius_proper_kpc": 16.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": -4.660539541763657e-12,
+          "change_law": 1.5071250808611512e-12,
+          "change_gas": -2.647247653237519e-12
+        },
+        "difference": -5.8006621141400246e-12,
+        "law_at_l_gas": 3.4509108003633297e-12,
+        "law_at_q_gas": -4.3666063864102714e-13,
+        "gas_under_newton": -7.034619337353408e-13,
+        "gas_under_qumond": -4.5910333727396975e-12,
+        "interaction": -3.887571439004357e-12
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": -5.015056790231977e-12,
+          "change_law": 1.6320024296896358e-12,
+          "change_gas": -2.765279647838949e-12
+        },
+        "difference": -6.14833400838129e-12,
+        "law_at_l_gas": 3.700588212967049e-12,
+        "law_at_q_gas": -4.365833535877775e-13,
+        "gas_under_newton": -6.966938645615359e-13,
+        "gas_under_qumond": -4.833865431116362e-12,
+        "interaction": -4.137171566554826e-12
+      },
+      "changes": {
+        "remove_cdm": -3.5451724846832e-13,
+        "change_law": 1.248773488284845e-13,
+        "change_gas": -1.1803199460142996e-13
+      }
+    },
+    {
+      "frame": "q",
+      "radius_proper_kpc": 8.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": 1.560956824817498e-12,
+          "change_law": -5.24190482238459e-13,
+          "change_gas": 5.451308868610927e-13
+        },
+        "difference": 1.5818972294401316e-12,
+        "law_at_l_gas": -8.670537903443135e-13,
+        "law_at_q_gas": -1.813271741326045e-13,
+        "gas_under_newton": 2.022675787552382e-13,
+        "gas_under_qumond": 8.879941949669472e-13,
+        "interaction": 6.857266162117091e-13
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": 1.3855378492242122e-12,
+          "change_law": -3.9671162843997003e-13,
+          "change_gas": 3.817570448338528e-13
+        },
+        "difference": 1.370583265618095e-12,
+        "law_at_l_gas": -6.126905216362054e-13,
+        "law_at_q_gas": -1.8073273524373467e-13,
+        "gas_under_newton": 1.6577815163761748e-13,
+        "gas_under_qumond": 5.977359380300882e-13,
+        "interaction": 4.3195778639247074e-13
+      },
+      "changes": {
+        "remove_cdm": -1.754189755932859e-13,
+        "change_law": 1.2747885379848897e-13,
+        "change_gas": -1.6337384202723985e-13
+      }
+    },
+    {
+      "frame": "q",
+      "radius_proper_kpc": 12.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": 4.767159400603145e-12,
+          "change_law": -1.8663983720466196e-12,
+          "change_gas": 2.3423184703383526e-12
+        },
+        "difference": 5.243079498894878e-12,
+        "law_at_l_gas": -3.4611836428674277e-12,
+        "law_at_q_gas": -2.7161310122581105e-13,
+        "gas_under_newton": 7.475331995175441e-13,
+        "gas_under_qumond": 3.937103741159161e-12,
+        "interaction": 3.1895705416416166e-12
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": 4.679815512448508e-12,
+          "change_law": -1.8886048295326184e-12,
+          "change_gas": 2.3563112880682687e-12
+        },
+        "difference": 5.1475219709841575e-12,
+        "law_at_l_gas": -3.5043579712376714e-12,
+        "law_at_q_gas": -2.7285168782756555e-13,
+        "gas_under_newton": 7.405581463632157e-13,
+        "gas_under_qumond": 3.972064429773321e-12,
+        "interaction": 3.2315062834101057e-12
+      },
+      "changes": {
+        "remove_cdm": -8.734388815463685e-14,
+        "change_law": -2.2206457485998815e-14,
+        "change_gas": 1.3992817729916098e-14
+      }
+    },
+    {
+      "frame": "q",
+      "radius_proper_kpc": 16.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": 6.69050079886204e-12,
+          "change_law": -2.7700049938139493e-12,
+          "change_gas": 3.4728100386238392e-12
+        },
+        "difference": 7.39330584367193e-12,
+        "law_at_l_gas": -5.178368164757285e-12,
+        "law_at_q_gas": -3.6164182287061396e-13,
+        "gas_under_newton": 1.0644468676805037e-12,
+        "gas_under_qumond": 5.8811732095671745e-12,
+        "interaction": 4.816726341886671e-12
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": 6.77353062303713e-12,
+          "change_law": -2.7619148471807757e-12,
+          "change_gas": 3.4514797817109062e-12
+        },
+        "difference": 7.463095557567261e-12,
+        "law_at_l_gas": -5.163728494100339e-12,
+        "law_at_q_gas": -3.601012002612122e-13,
+        "gas_under_newton": 1.049666134791343e-12,
+        "gas_under_qumond": 5.85329342863047e-12,
+        "interaction": 4.803627293839126e-12
+      },
+      "changes": {
+        "remove_cdm": 8.30298241750899e-14,
+        "change_law": 8.09014663317367e-15,
+        "change_gas": -2.1330256912932974e-14
+      }
+    }
+  ],
+  "z39": [
+    {
+      "frame": "l",
+      "radius_proper_kpc": 8.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": -3.875873370288211e-12,
+          "change_law": 1.278327293615699e-12,
+          "change_gas": -1.982863181020849e-12
+        },
+        "difference": -4.580409257693361e-12,
+        "law_at_l_gas": 2.696894283462538e-12,
+        "law_at_q_gas": -1.4023969623114023e-13,
+        "gas_under_newton": -5.642961911740101e-13,
+        "gas_under_qumond": -3.4014301708676885e-12,
+        "interaction": -2.8371339796936784e-12
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": -4.4155100765168066e-12,
+          "change_law": 1.4079172118025247e-12,
+          "change_gas": -2.19015347063215e-12
+        },
+        "difference": -5.197746335346432e-12,
+        "law_at_l_gas": 2.9561492666724736e-12,
+        "law_at_q_gas": -1.4031484306742423e-13,
+        "gas_under_newton": -6.419214157622008e-13,
+        "gas_under_qumond": -3.738385525502099e-12,
+        "interaction": -3.0964641097398977e-12
+      },
+      "changes": {
+        "remove_cdm": -5.396367062285957e-13,
+        "change_law": 1.2958991818682572e-13,
+        "change_gas": -2.0729028961130075e-13
+      }
+    },
+    {
+      "frame": "l",
+      "radius_proper_kpc": 12.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": -3.2511060946112193e-12,
+          "change_law": 1.2056535395263423e-12,
+          "change_gas": -1.9297555037502017e-12
+        },
+        "difference": -3.975208058835079e-12,
+        "law_at_l_gas": 2.621458641391642e-12,
+        "law_at_q_gas": -2.1015156233895735e-13,
+        "gas_under_newton": -5.13950401884902e-13,
+        "gas_under_qumond": -3.3455606056155015e-12,
+        "interaction": -2.8316102037305995e-12
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": -3.486563944870194e-12,
+          "change_law": 1.2324020533237038e-12,
+          "change_gas": -1.9894047409272794e-12
+        },
+        "difference": -4.2435666324737694e-12,
+        "law_at_l_gas": 2.6750684036896917e-12,
+        "law_at_q_gas": -2.1026429704228399e-13,
+        "gas_under_newton": -5.467383905612913e-13,
+        "gas_under_qumond": -3.432071091293267e-12,
+        "interaction": -2.885332700731976e-12
+      },
+      "changes": {
+        "remove_cdm": -2.3545785025897484e-13,
+        "change_law": 2.6748513797361515e-14,
+        "change_gas": -5.964923717707767e-14
+      }
+    },
+    {
+      "frame": "l",
+      "radius_proper_kpc": 16.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": -2.848549078109536e-12,
+          "change_law": 1.2079650756765373e-12,
+          "change_gas": -2.0139927750743513e-12
+        },
+        "difference": -3.6545767775073506e-12,
+        "law_at_l_gas": 2.696019638426462e-12,
+        "law_at_q_gas": -2.8008948707338723e-13,
+        "gas_under_newton": -5.259382123244268e-13,
+        "gas_under_qumond": -3.502047337824276e-12,
+        "interaction": -2.976109125499849e-12
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": -2.5517717231325504e-12,
+          "change_law": 1.0538074375462517e-12,
+          "change_gas": -1.808108132569252e-12
+        },
+        "difference": -3.3060724181555506e-12,
+        "law_at_l_gas": 2.3874612558727957e-12,
+        "law_at_q_gas": -2.7984638078029227e-13,
+        "gas_under_newton": -4.744543142427081e-13,
+        "gas_under_qumond": -3.141761950895796e-12,
+        "interaction": -2.667307636653088e-12
+      },
+      "changes": {
+        "remove_cdm": 2.9677735497698576e-13,
+        "change_law": -1.5415763813028565e-13,
+        "change_gas": 2.0588464250509922e-13
+      }
+    },
+    {
+      "frame": "q",
+      "radius_proper_kpc": 8.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": 1.3665530267878178e-12,
+          "change_law": -3.7621271983670815e-13,
+          "change_gas": 4.3087749278410613e-13
+        },
+        "difference": 1.4212177997352158e-12,
+        "law_at_l_gas": -6.283440195195631e-13,
+        "law_at_q_gas": -1.240814201538532e-13,
+        "gas_under_newton": 1.7874619310125114e-13,
+        "gas_under_qumond": 6.830087924669611e-13,
+        "interaction": 5.0426259936571e-13
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": 1.419575462847129e-12,
+          "change_law": -3.570731812437758e-13,
+          "change_gas": 4.102244148989157e-13
+        },
+        "difference": 1.4727266965022688e-12,
+        "law_at_l_gas": -5.901779922262236e-13,
+        "law_at_q_gas": -1.2396837026132789e-13,
+        "gas_under_newton": 1.771196039164678e-13,
+        "gas_under_qumond": 6.433292258813636e-13,
+        "interaction": 4.662096219648957e-13
+      },
+      "changes": {
+        "remove_cdm": 5.3022436059311183e-14,
+        "change_law": 1.913953859293237e-14,
+        "change_gas": -2.0653077885190453e-14
+      }
+    },
+    {
+      "frame": "q",
+      "radius_proper_kpc": 12.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": 1.7268734184128702e-12,
+          "change_law": -5.42044785725473e-13,
+          "change_gas": 5.929419809230405e-13
+        },
+        "difference": 1.7777706136104378e-12,
+        "law_at_l_gas": -8.941418413223931e-13,
+        "law_at_q_gas": -1.899477301285529e-13,
+        "gas_under_newton": 2.4084492532612043e-13,
+        "gas_under_qumond": 9.450390365199606e-13,
+        "interaction": 7.041941111938402e-13
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": 1.7846864791238045e-12,
+          "change_law": -5.221179845678492e-13,
+          "change_gas": 5.710836340348036e-13
+        },
+        "difference": 1.833652128590759e-12,
+        "law_at_l_gas": -8.551999553148954e-13,
+        "law_at_q_gas": -1.890360138208029e-13,
+        "gas_under_newton": 2.380016632877573e-13,
+        "gas_under_qumond": 9.041656047818498e-13,
+        "interaction": 6.661639414940926e-13
+      },
+      "changes": {
+        "remove_cdm": 5.781306071093423e-14,
+        "change_law": 1.9926801157623886e-14,
+        "change_gas": -2.1858346888236934e-14
+      }
+    },
+    {
+      "frame": "q",
+      "radius_proper_kpc": 16.0,
+      "coarse": {
+        "terms": {
+          "remove_cdm": 1.8045463324863078e-12,
+          "change_law": -5.616556696662801e-13,
+          "change_gas": 5.37277963538638e-13
+        },
+        "difference": 1.7801686263586657e-12,
+        "law_at_l_gas": -8.695825504654004e-13,
+        "law_at_q_gas": -2.537287888671598e-13,
+        "gas_under_newton": 2.2935108273951766e-13,
+        "gas_under_qumond": 8.452048443377583e-13,
+        "interaction": 6.158537615982407e-13
+      },
+      "fine": {
+        "terms": {
+          "remove_cdm": 1.8611017190980086e-12,
+          "change_law": -5.297660762498281e-13,
+          "change_gas": 5.109966897270849e-13
+        },
+        "difference": 1.842332332575265e-12,
+        "law_at_l_gas": -8.055687304508208e-13,
+        "law_at_q_gas": -2.539634220488356e-13,
+        "gas_under_newton": 2.3519403552609234e-13,
+        "gas_under_qumond": 7.867993439280776e-13,
+        "interaction": 5.516053084019852e-13
+      },
+      "changes": {
+        "remove_cdm": 5.6555386611700794e-14,
+        "change_law": 3.1889593416451985e-14,
+        "change_gas": -2.6281273811553096e-14
+      }
+    }
+  ]
+}

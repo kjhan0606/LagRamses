@@ -1,0 +1,11 @@
+......Solving the full 16^3 parent
+Splitting the 16^3 parent at tag
+Splitting the 16^3 parent at full
+Solving the full 32^3 parent
+Splitting the 32^3 parent at tag
+Splitting the 32^3 parent at full
+....
+----------------------------------------------------------------------
+Ran 10 tests in 0.211s
+
+OK
