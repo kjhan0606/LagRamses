@@ -1,0 +1,9 @@
+{
+  "removed_files": 1,
+  "allocated_bytes": 16724574208,
+  "logical_bytes": 16724570064,
+  "path_absent": "runs/peak_qpp_p3_z71_l_1793735/output_00003/data_00003.h5",
+  "preserved_inputs_verified": 7,
+  "evidence_files_verified": 7,
+  "completed_at": "2027-01-01T13:25:17.044041+09:00"
+}

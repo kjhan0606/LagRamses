@@ -1,0 +1,120 @@
+{
+  "checked_at": "2027-01-01T13:25:17.034003+09:00",
+  "root": "/gpfs/kjhan/RAR_QUMOND",
+  "job": "1793735",
+  "path": "runs/peak_qpp_p3_z71_l_1793735/output_00003/data_00003.h5",
+  "reason": "This segment failed the post-synchronization internal-energy checks before z=71.08. The thermal audit preserves the rank log measurements and identifies job 1793479 output 00002 as the last verified LCDM checkpoint.",
+  "file_identity": {
+    "device": 45,
+    "inode": 625666737,
+    "owner": 10396,
+    "mode": 33152,
+    "links": 1,
+    "size": 16724570064,
+    "allocated": 16724574208,
+    "mtime_ns": 1797879677033038443,
+    "ctime_ns": 1797879677033038443
+  },
+  "evidence_sha256": {
+    "runs/peak_qpp_p3_z71_l_1793735/output_00003/info_00003.txt": "6d655a36f5721890be0916ed23aab319eb81d4505efee12afbc5b75bf098449e",
+    "runs/peak_qpp_p3_z71_l_1793735/output_00003/COMPLETE": "818fefa89c4264d559f9b02e73e880024d41b67df30ca464eba03327940baf6a",
+    "runs/peak_qpp_p3_z71_l_1793735/job.sbatch": "f1812f84ebfa453dceb2366f76f4886550250ec146a20fcd321ea377b9af418e",
+    "runs/peak_qpp_p3_z71_l_1793735/effective.nml": "32b1d3605dea0c53b989a2e58b44f67ad07661b6ca10cc9ee48410666b539b94",
+    "analysis/zoom_lcdm_transport_1805142/report.json": "38ad9f6692da74432213502b0d00f403af2081bd60a2a472e9192093a98e86c0",
+    "analysis/zoom_lcdm_transport_1805142/artifacts.sha256": "a12f8ce40f7a9f2aab86d94b4663e2f9ac09fc9ca5bcf3b70edd862dacc54087",
+    "analysis/zoom_lcdm_transport_1805142/COMPLETE": "f57a64d6af6f188c78ba783f20b446aa4db3972ae0e096e958b597f3fca200cd"
+  },
+  "archive_inventory": "provenance/rar_raw_20261227/index_1859245/large.tsv",
+  "protected": {
+    "runs/peak_qpp_p3_z84_l_1793479/output_00002/data_00002.h5": {
+      "device": 45,
+      "inode": 363445292,
+      "owner": 10396,
+      "mode": 33152,
+      "links": 1,
+      "size": 16764764592,
+      "allocated": 16777216000,
+      "mtime_ns": 1797798946671020151,
+      "ctime_ns": 1797798946671020151
+    },
+    "runs/peak_lwide_parent9_FCvRhcx3/output_00001/data_00001.h5": {
+      "device": 45,
+      "inode": 360151834,
+      "owner": 10396,
+      "mode": 33152,
+      "links": 1,
+      "size": 5508377264,
+      "allocated": 5508382720,
+      "mtime_ns": 1797820403240039685,
+      "ctime_ns": 1797820403240039685
+    },
+    "runs/peak_z9_wide_parent9_82MvtRxJ/output_00001/data_00001.h5": {
+      "device": 45,
+      "inode": 628906952,
+      "owner": 10396,
+      "mode": 33152,
+      "links": 1,
+      "size": 3629329768,
+      "allocated": 3640655872,
+      "mtime_ns": 1797792104563095035,
+      "ctime_ns": 1797792104563095035
+    },
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": {
+      "device": 45,
+      "inode": 237088050,
+      "owner": 10396,
+      "mode": 33152,
+      "links": 1,
+      "size": 17004660696,
+      "allocated": 17004675072,
+      "mtime_ns": 1798626894104820460,
+      "ctime_ns": 1798626894104820460
+    },
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": {
+      "device": 45,
+      "inode": 676785367,
+      "owner": 10396,
+      "mode": 33152,
+      "links": 1,
+      "size": 10865654568,
+      "allocated": 10865655808,
+      "mtime_ns": 1798478547430907927,
+      "ctime_ns": 1798478547430907927
+    },
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": {
+      "device": 45,
+      "inode": 684190458,
+      "owner": 10396,
+      "mode": 33152,
+      "links": 1,
+      "size": 10883748248,
+      "allocated": 10883760128,
+      "mtime_ns": 1798730006760208839,
+      "ctime_ns": 1798730006760208839
+    },
+    "initial_conditions/g451_seed_pair_1801685/COMPLETE": {
+      "device": 45,
+      "inode": 667045182,
+      "owner": 10396,
+      "mode": 33152,
+      "links": 1,
+      "size": 36,
+      "allocated": 512,
+      "mtime_ns": 1797841630210518239,
+      "ctime_ns": 1797841630210518239
+    }
+  },
+  "queue": {
+    "grammar": {
+      "active_rows": 199,
+      "rar_scripts_checked": 36,
+      "candidate_references": 0
+    },
+    "syntax": {
+      "active_rows": 20,
+      "rar_scripts_checked": 0,
+      "candidate_references": 0
+    }
+  },
+  "thermal_audit_rev": "961943de253b2810808a541aec895871c477dcd9"
+}
