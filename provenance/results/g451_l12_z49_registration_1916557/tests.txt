@@ -1,0 +1,24 @@
+test_both_models_use_one_identical_planned_epoch (test_g451_l13_restart.L13Restart.test_both_models_use_one_identical_planned_epoch) ... ok
+test_deck_updates_the_clocks_and_input_format_only (test_g451_l13_restart.L13Restart.test_deck_updates_the_clocks_and_input_format_only) ... ok
+test_forecast_can_land_on_the_present_epoch (test_g451_l13_restart.L13Restart.test_forecast_can_land_on_the_present_epoch) ... ok
+test_forecast_uses_measured_intervals_and_headroom (test_g451_l13_restart.L13Restart.test_forecast_uses_measured_intervals_and_headroom) ... ok
+test_l12_controls_resume_at_one_scale_factor_after_the_archived_time_limit (test_g451_l13_restart.L13Restart.test_l12_controls_resume_at_one_scale_factor_after_the_archived_time_limit) ... ok
+test_qumond_particle_workspace_sizes_the_busiest_rank (test_g451_l13_restart.L13Restart.test_qumond_particle_workspace_sizes_the_busiest_rank) ... ok
+test_sink_workspace_grows_without_changing_feedback (test_g451_l13_restart.L13Restart.test_sink_workspace_grows_without_changing_feedback) ... ok
+test_writer_checks_the_l13_refinement_mass (test_g451_l13_restart.L13Restart.test_writer_checks_the_l13_refinement_mass) ... ok
+test_z49_restarts_both_z71_writers_on_one_clock (test_g451_l13_restart.L13Restart.test_z49_restarts_both_z71_writers_on_one_clock) ... ok
+test_the_pair_reuses_the_matching_lcdm_slurm_job (test_g451_l13_continue.L13Continue.test_the_pair_reuses_the_matching_lcdm_slurm_job) ... ok
+test_the_slow_initial_remap_is_charged_once (test_g451_l13_continue.L13Continue.test_the_slow_initial_remap_is_charged_once) ... ok
+test_balance_marker_must_precede_the_first_evolution_step (test_g451_ic_resolution_provenance.ExecutableProvenance.test_balance_marker_must_precede_the_first_evolution_step) ... ok
+test_binary_changes_require_the_audited_qumond_build (test_g451_ic_resolution_provenance.ExecutableProvenance.test_binary_changes_require_the_audited_qumond_build) ... ok
+test_identical_executables_pass_for_both_models (test_g451_ic_resolution_provenance.ExecutableProvenance.test_identical_executables_pass_for_both_models) ... ok
+test_z71_accepts_multiple_verified_l13_intermediate_snapshots (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_accepts_multiple_verified_l13_intermediate_snapshots) ... ok
+test_z71_birth_sync_relink_must_match_the_verified_pair_of_binaries (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_birth_sync_relink_must_match_the_verified_pair_of_binaries) ... ok
+test_z71_cooling_relink_must_match_the_verified_pair_of_binaries (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_cooling_relink_must_match_the_verified_pair_of_binaries) ... ok
+test_z71_requires_the_original_restart_clock (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_requires_the_original_restart_clock) ... ok
+test_z71_requires_the_second_native_output_in_the_manifest (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_requires_the_second_native_output_in_the_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.247s
+
+OK
