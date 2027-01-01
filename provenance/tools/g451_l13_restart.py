@@ -14,7 +14,7 @@ from g451_l13_history import (
     EPOCHS, L12_AFTER_Z29, LATE_PREDECESSORS, MAX_OUTPUT_NUMBER, MIDPOINTS, PARENTS, PARTIAL_OUTPUTS,
     at_epoch, history, l12_origin_epoch, projection_decision,
 )
-from g451_population import stellar_budget, transition
+from g451_population import DEFAULT_CAPTURE_LEDGER, stellar_budget, transition
 from g451_rank_epoch import edit_hydro_transport, replace
 from g451_resources import read_accounting
 from g451_writer import check as check_writer
@@ -579,7 +579,8 @@ def audit(model, parent, path, directory, policy):
     pre_stellar = not any(before[key] for key in ("active_stars", "cumulative_births", "sinks"))
     result = transition(initial, path, cdm, ranks, directory, before, after,
                         pre_stellar_writer=ranks if pre_stellar else None,
-                        parent_sink_capacity=parent_slots, sink_capacity=slots)
+                        parent_sink_capacity=parent_slots, sink_capacity=slots,
+                        capture_ledger=directory / DEFAULT_CAPTURE_LEDGER)
     return dict(writer=writer, population=result, stellar_mass=stellar_budget(path, result))
 
 

@@ -473,7 +473,13 @@ def _validate_complete_block(
     return _event_digest(rows)
 
 
-def validate_ledger(path: Path, *, allow_incomplete_tail: bool = False) -> LedgerReport:
+def validate_ledger(
+    path: Path, *, allow_incomplete_tail: bool = False, captures: list[EventBlock] | None = None
+) -> LedgerReport:
+    """Validate the stream and optionally collect unique capture blocks.
+
+    Use the collected blocks only after checking the validity of the full report.
+    """
     report = LedgerReport()
     current: EventBlock | None = None
     digests: dict[str, str] = {}
@@ -532,6 +538,8 @@ def validate_ledger(path: Path, *, allow_incomplete_tail: bool = False) -> Ledge
                     previous = digests.get(current.uid)
                     if previous is None:
                         digests[current.uid] = digest
+                        if captures is not None:
+                            captures.append(current)
                         report.unique_events += 1
                         if current.begin.get("classification") == "BINARY":
                             report.binary_events += 1

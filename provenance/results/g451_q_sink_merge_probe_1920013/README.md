@@ -25,7 +25,7 @@ pending at registration.
 
 ## Astra 6.3 design review
 
-Astra recommends retaining the current FoF grouping and survivor
+Astra recommends keeping the current FoF grouping and survivor
 selection. The first sink update at a synchronized endpoint can apply
 one capture transaction after the final gravity kick and stellar mass
 return. The transaction needs a complete map of incoming and surviving
@@ -41,3 +41,22 @@ The first integration check of support for a capture should compare
 continuous and restarted calculations on one and four ranks. It should
 follow the remnant ID, both feedback budgets and the refreshed force
 into the next common step.
+
+## Checkpoint validation
+
+The G451 continuation audit can now reconcile a missing black hole ID
+with the [lagRamses capture ledger](../../../patch/lagRamses/SMBH_CAPTURE_LEDGER.md).
+The ledger must describe the capture within the interval bounded by the
+coarse steps saved in the two checkpoints. The audit checks the survivor,
+the newly assigned IDs and the final list of live IDs. Each new continuation
+that uses this audit records the digest of the ledger if one is present.
+
+An offline replay used the original JSONL logs from the
+[one-rank and eight-rank G434 controls](../g434_sink_merge_audit_1766890/).
+The initial sink catalogue and the final sink log bracketed the
+interval. Both replays recovered the capture of ID 2 by ID 1.
+The earlier cloud audit measured a remnant code mass of
+\(2.0000000000000004\times10^{-8}\) in both controls. The synthetic
+HDF5 test verifies that the G451 auditor rejects an unexplained disappearance
+and accepts the same checkpoint pair when the capture is documented.
+G451's QUMOND merger guard still applies.

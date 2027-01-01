@@ -15,6 +15,7 @@ from peak_qpp_p3_epoch import particle_inventory
 PENDING = ('agn_heat_pending_erg', 'agn_jet_pending_erg', 'agn_loading_pending_mass',
            'agn_deferred_pending_erg', 'agn_radiation_pending_erg')
 DM = {'l': 51043042, 'q': 0}
+DEFAULT_CAPTURE_LEDGER = 'smbh_capture_ledger_v1.jsonl'
 
 
 def require(condition, message):
@@ -139,8 +140,56 @@ def births(folder, n, start, end, continuous):
     return logged
 
 
+def sink_captures(before, after, ledger, *, continuous=False):
+    """Reconcile numerical capture events with the two live sink catalogues."""
+    captures = []
+    ledger_digest = None
+    if ledger.exists():
+        from validate_smbh_capture_ledger import validate_ledger
+
+        require(ledger.is_file() and not ledger.is_symlink(), 'invalid sink capture ledger path')
+        ledger_digest = hashlib.sha256(ledger.read_bytes()).hexdigest()
+        report = validate_ledger(ledger, captures=captures)
+        require(report.valid, 'invalid sink capture ledger: ' + '; '.join(report.errors))
+        require(hashlib.sha256(ledger.read_bytes()).hexdigest() == ledger_digest,
+                'sink capture ledger changed during validation')
+
+    start, end = before['step'], after['step']
+    old_serial, new_serial = before['sink_serial'], after['sink_serial']
+    old_ids, final_ids = set(before['sink_ids']), set(after['sink_ids'])
+    events, seen = [], set(final_ids)
+    previous = (start, before['aexp'])
+    for capture in captures:
+        step, epoch = capture.begin.get('nstep_coarse'), capture.begin.get('aexp')
+        require(type(step) is int and isinstance(epoch, (float, int))
+                and not isinstance(epoch, bool) and math.isfinite(epoch), 'invalid sink capture time')
+        if step == end or (continuous and step < start):
+            continue
+        require(start <= step < end and step >= previous[0]
+                and (previous[1] <= epoch or math.isclose(epoch, previous[1], rel_tol=1.e-12))
+                and (epoch <= after['aexp'] or math.isclose(epoch, after['aexp'], rel_tol=1.e-12)),
+                'sink capture lies outside the checkpoint interval or is out of order')
+        previous = step, epoch
+        primary = capture.begin.get('primary_sink_id')
+        members = {member['sink_id'] for member in capture.members}
+        require(type(primary) is int and primary in members, 'sink capture lacks a survivor ID')
+        seen.update(members)
+        events.append(dict(uid=capture.uid, step=step, aexp=epoch, survivor=primary,
+                           members=sorted(members)))
+
+    born = seen - old_ids
+    require(len(born) == new_serial - old_serial and all(old_serial < i <= new_serial for i in born),
+            'sink serial and observed births disagree')
+    live = old_ids | born
+    for event in events:
+        require(live.issuperset(event['members']), 'sink capture repeats a retired member')
+        live.difference_update(i for i in event['members'] if i != event['survivor'])
+    require(live == final_ids, 'live black hole IDs disagree with the capture record')
+    return dict(ledger_sha256=ledger_digest, new_sink_ids=sorted(born), events=events)
+
+
 def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous=False,
-               pre_stellar_writer=None, parent_sink_capacity=8, sink_capacity=8):
+               pre_stellar_writer=None, parent_sink_capacity=8, sink_capacity=8, capture_ledger=None):
     pre_stellar = pre_stellar_writer is not None
     before, first = snapshot(parent, dm, pre_stellar_writer if pre_stellar else ranks, old,
                              pre_stellar=pre_stellar, sink_capacity=parent_sink_capacity)
@@ -159,13 +208,16 @@ def transition(parent, child, dm, ranks, logs, old=None, new=None, *, continuous
     require(after['inventory']['cumulative_births']-before['inventory']['cumulative_births'] == len(logged),
             'birth counter increment')
     require(after['sink_serial'] >= before['sink_serial'], 'black hole serial regressed')
-    lost = set(before['sink_ids']) - set(after['sink_ids'])
-    require(not lost, 'requires a separate black hole merger audit')
+    capture_report = {}
+    if capture_ledger is None:
+        require(set(before['sink_ids']) <= set(after['sink_ids']), 'requires a separate black hole merger audit')
+    else:
+        capture_report['sink_captures'] = sink_captures(before, after, capture_ledger, continuous=continuous)
     return dict(before=before, after=after, preserved_stars=len(first), new_stars=len(logged),
                 new_initial_mass=math.fsum(last['initial'][fresh]),
                 old_stellar_mass_returned=math.fsum(first['mass']-last['mass'][index]),
                 new_stellar_mass_returned=math.fsum(last['initial'][fresh]-last['mass'][fresh]),
-                new_sink_ids=sorted(set(after['sink_ids'])-set(before['sink_ids'])))
+                new_sink_ids=sorted(set(after['sink_ids'])-set(before['sink_ids'])), **capture_report)
 
 
 def stellar_budget(path, audit):

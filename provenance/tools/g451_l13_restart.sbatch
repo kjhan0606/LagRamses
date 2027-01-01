@@ -673,6 +673,8 @@ PY
             LC_ALL=C grep -aFq RAR_SONIC_SLOPE_V1 ramses_final3d
         fi
         show zoom_resume.py >zoom_resume.py
+        git -C "$repo" show "$rev:patch/lagRamses/aux/validate_smbh_capture_ledger.py" \
+            >validate_smbh_capture_ledger.py
         if [[ $parent_marker == "G451_L${level}_EPOCH_VERIFIED $model" ]]; then
             cp "$parent/runtime.sh" zoom_hydro_runtime.sh
         else
@@ -729,8 +731,10 @@ PY
         sha256sum --strict --status -c inputs.sha256
         sha256sum "${logs[@]}" >logs.sha256
         sha256sum "$destination"/{COMPLETE,"info_$output.txt","header_$output.txt","data_$output.h5"} >checkpoint.sha256
+        capture_files=()
+        if [[ -f smbh_capture_ledger_v1.jsonl ]]; then capture_files+=(smbh_capture_ledger_v1.jsonl); fi
         sha256sum job.sbatch revision.txt policy.json inputs.sha256 overlap.json summary.json \
-            population.json logs.sha256 checkpoint.sha256 >artifacts.sha256
+            population.json logs.sha256 checkpoint.sha256 "${capture_files[@]}" >artifacts.sha256
         echo "G451_L${level}_${label^^}_VERIFIED $model" >COMPLETE
         ;;
     *) exit 2 ;;
