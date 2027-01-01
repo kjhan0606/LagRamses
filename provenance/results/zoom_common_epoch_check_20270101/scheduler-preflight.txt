@@ -1,0 +1,13 @@
+Slurm test-only estimates for the common output at z=84.47097824.
+
+g470 l
+sbatch: Job 1918371 to start at 2027-01-03T13:20:52 using 8 processors on nodes grammar[057-058] in partition normal
+
+g470 q
+sbatch: Job 1918372 to start at 2027-01-03T13:34:03 using 16 processors on nodes grammar[055,078] in partition normal
+
+g434 l
+sbatch: Job 1918374 to start at 2027-01-03T13:21:17 using 8 processors on nodes grammar[057-058] in partition normal
+
+g434 q
+sbatch: Job 1918375 to start at 2027-01-03T13:21:30 using 16 processors on nodes grammar078 in partition normal
