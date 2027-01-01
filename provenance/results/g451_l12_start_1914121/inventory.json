@@ -1,0 +1,177 @@
+{
+  "l": {
+    "original": {
+      "run": "g451_epoch_l_1801900",
+      "log_sha256": "534a83b09af8784480cbb653c5f4952314b7e46972b5c8d77169fc8d1fdb73a9",
+      "a": 0.01000903208060449,
+      "gas": 0.156513330720834,
+      "tracer_mass": 7.052136620425126e-05,
+      "fraction": 0.00045057737816619044,
+      "leaves": 51043042
+    },
+    "common_l12": {
+      "run": "g451_capped_reader_1914115",
+      "log_sha256": "cbab42cdce09aa1e1bbdb9a4289267e1c512700ce9e179c5491b5c3ae05d0e4e",
+      "a": 0.01000903208060449,
+      "gas": 0.15651333072089,
+      "tracer_mass": 6.994854510945524e-05,
+      "fraction": 0.0004469174912275964,
+      "leaves": 51188656
+    },
+    "common_l13": {
+      "run": "g451_first_l_1914693",
+      "log_sha256": "0f45013bc45a4c1e9593bbb36cbd2aa4f9a100c9b3bfedc3556f1c30d4c118ab",
+      "a": 0.01000903208060449,
+      "gas": 0.156513330720894,
+      "tracer_mass": 6.994854510939625e-05,
+      "fraction": 0.000446917491227208,
+      "leaves": 275124942
+    },
+    "original_relative_to_l13": 0.008189178116373652,
+    "common_l12_relative_to_l13": 8.690825836765725e-13
+  },
+  "q": {
+    "original": {
+      "run": "g451_epoch_q_1801899",
+      "log_sha256": "96308b455d7cd44d19654fba641788cdae25716e79338e18d618fbd0aa29ccb5",
+      "a": 0.01000947043329947,
+      "gas": 1.00000002426079,
+      "tracer_mass": 0.0004496127240289658,
+      "fraction": 0.00044961271312100615,
+      "leaves": 48444026
+    },
+    "common_l12": {
+      "run": "g451_capped_reader_1914116",
+      "log_sha256": "f22513383533cbb63600b17a43becd6b6b50e216f5943d11f49250e4ff8914b0",
+      "a": 0.01000947043329947,
+      "gas": 1.00000002426079,
+      "tracer_mass": 0.0004459453426346302,
+      "fraction": 0.00044594533181564413,
+      "leaves": 48583578
+    },
+    "common_l13": {
+      "run": "g451_first_q_1914869",
+      "log_sha256": "a5443f3a093385852ba300585f86a4e83b53a7e35e6d1dc6ac7fbb5bfbf96207",
+      "a": 0.01000947043329947,
+      "gas": 1.00000002426079,
+      "tracer_mass": 0.0004459453426346238,
+      "fraction": 0.00044594533181563774,
+      "leaves": 265024383
+    },
+    "original_relative_to_l13": 0.008223836070750945,
+    "common_l12_relative_to_l13": 1.4432899320127035e-14
+  },
+  "production_l12_l": {
+    "first": {
+      "a": 0.01000903208060449,
+      "gas": 0.15651333072089,
+      "tracer_mass": 6.994854510945524e-05,
+      "fraction": 0.0004469174912275964,
+      "leaves": 51188656
+    },
+    "last": {
+      "a": 0.01002708447701763,
+      "gas": 0.156513330720895,
+      "tracer_mass": 6.994854510945523e-05,
+      "fraction": 0.000446917491227582,
+      "leaves": 52761829
+    },
+    "completed": 3,
+    "cooling_records": 15,
+    "solver_seconds": [
+      355.8,
+      580.63,
+      802.42
+    ],
+    "target": 0.011699877790578905,
+    "max_tracer_drift": 5.0182080713057076e-14,
+    "max_gas_drift": 5.750955267558311e-14,
+    "merged": {
+      "through_step": 2,
+      "cdm": 51188656,
+      "max_stars": 0,
+      "max_sinks": 0
+    },
+    "prefixes": {
+      "rank_0.log": {
+        "bytes": 133000,
+        "sha256": "344862b6c1a793b9e2f1b8faff23fb8906fc0110b2ad640e6006d7e22c1391e9"
+      },
+      "rank_1.log": {
+        "bytes": 55,
+        "sha256": "ba9e9ebf566fcfbb98a549f6f0e6085c82241355fb5c780f1a349d860ae55474"
+      },
+      "rank_2.log": {
+        "bytes": 55,
+        "sha256": "090ca3c28f7f490335edc77f4bc3c2a52ae260323a24941cc22a20934a63d234"
+      },
+      "rank_3.log": {
+        "bytes": 55,
+        "sha256": "68de976049ce07b7f96da549f8786b27d363e7a1e0ed6e2fe10e5c8e494df6e9"
+      },
+      "rank_4.log": {
+        "bytes": 55,
+        "sha256": "4746a07945b280c25da9208a00dcdec3f90e633420f55084d4f5b7232a8ce552"
+      },
+      "rank_5.log": {
+        "bytes": 55,
+        "sha256": "5267e4046a3cd5af956b8aacf5c59cdbe0410c004fb63e44f1caa89631d03cf5"
+      },
+      "rank_6.log": {
+        "bytes": 55,
+        "sha256": "4eefdfb4a01101be414dc40a729e78c8cb30a4dae4c5b18a0ac537281d2b7bd9"
+      },
+      "rank_7.log": {
+        "bytes": 55,
+        "sha256": "f4eb5d80bf39917073dbf8993a8ac376f5e3c30a8ca59eb71325f5c8d27b6ed4"
+      }
+    }
+  },
+  "physics": {
+    "reference_sha256": "abb6d3f68d8892523d62cc847877db180eb5055c182bc61698338b92bfd7a927",
+    "verified_inputs": {
+      "g451_capped_reader_1914115": {
+        "namelist_sha256": "2cb0f6fbce09a470a4eae45de023341681aac55c0d2524e149980a769ee85635",
+        "riemann": "'hllc'",
+        "slope": 1,
+        "mask_slot": 18
+      },
+      "g451_first_l_1914693": {
+        "namelist_sha256": "7d82df767a605c62a745d2a067ac69beb90e3253682025e71ec9543a9ee5e83b",
+        "riemann": "'hllc'",
+        "slope": 1,
+        "mask_slot": 18
+      },
+      "g451_l12_epoch_l_1914121": {
+        "namelist_sha256": "ceadc0d8c89c7a4e1463746f722ef85b1e20796f142d788848fedf735f26bdff",
+        "riemann": "'hllc'",
+        "slope": 1,
+        "mask_slot": 18
+      },
+      "g451_z39_l_1913267": {
+        "namelist_sha256": "80933a3005b2fe78c7b05297431f9278785447132f0d4320e1b1489fe81126a4",
+        "riemann": "'llf'",
+        "slope": 9,
+        "mask_slot": 18
+      },
+      "g451_capped_reader_1914116": {
+        "namelist_sha256": "e0bbf41e0c809a7938f8f4d0dc0d26088b129a14d543c5813fed492749f40cfe",
+        "riemann": "'hllc'",
+        "slope": 1,
+        "mask_slot": 19
+      },
+      "g451_first_q_1914869": {
+        "namelist_sha256": "4ea745c29ccaf16638b22ecd3776731032a3105d7d49bc93ab0c1a588af3ba0f",
+        "riemann": "'hllc'",
+        "slope": 1,
+        "mask_slot": 19
+      },
+      "g451_z39_q_1910324": {
+        "namelist_sha256": "cc9f63817b93857949d246c2de42a34b1eb8e777d94d966587c6582c1fea4535",
+        "riemann": "'llf'",
+        "slope": 9,
+        "mask_slot": 19
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+test_auxiliary_scalar (__main__.Start.test_auxiliary_scalar) ... ok
+test_repeat (__main__.Start.test_repeat) ... ok
+test_scalar_and_vector (__main__.Start.test_scalar_and_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.275s
+
+OK

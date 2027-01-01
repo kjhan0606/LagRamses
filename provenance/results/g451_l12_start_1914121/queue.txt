@@ -1,0 +1,13 @@
+2027-01-02T02:57:38+09:00
+1913267|rar-g451-z39-l-llf32|RUNNING|2027-01-02T02:07:16|50:22|10:00:00|grammar[003,027,029,036,038,062,085,087,091,096]|(null)
+1914121|rar-g451-l12-common-l|RUNNING|2027-01-02T02:42:22|15:16|20:00:00|grammar090|(null)
+1913546|rar-g451-z29-q|PENDING|2027-01-02T07:18:00|0:00|11:00:00|(Priority)|(null)
+1915477|rar-g451-l13-epoch-q|PENDING|2027-01-02T23:29:59|0:00|1-12:00:00|(Priority)|(null)
+1915476|rar-g451-l13-epoch-l|PENDING|2027-01-03T04:36:39|0:00|1-04:00:00|(Priority)|(null)
+1922309|rar-g451-z39-pair-pipeline|PENDING|N/A|0:00|30:00|(Dependency)|afterok:1913267(unfulfilled)
+1922388|rar-g451-joint-wait|PENDING|N/A|0:00|10:00|(Dependency)|afterok:1921447(unfulfilled)
+1914122|rar-g451-l12-common-q|PENDING|2027-01-02T05:07:22|0:00|16:00:00|(Priority)|(null)
+1915730|rar-g451-ic-resolution-compare|PENDING|N/A|0:00|30:00|(Dependency)|afterok:1914121(unfulfilled),afterok:1914122(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)
+1913267.0|2022144K|1917458688|00:49:37
+1914121.0|6745648K|5965485.50K|00:14:57
+2027-01-02T02:57:38+09:00
