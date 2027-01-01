@@ -1,0 +1,1 @@
+{"cluster":"grammar","as_of":"2027-01-02T04:20:20+09:00","cache_age_s":7,"waited_s":8,"changed":false,"all_done":false,"timed_out":true,"jobs":[{"state":"PENDING","final":false,"reason":"Priority","id":"1923192"}],"hint":"Nothing changed yet. Call wait_for_job again with the same ids to keep waiting; do not poll with squeue."}

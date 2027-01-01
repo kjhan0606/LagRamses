@@ -1,0 +1,27 @@
+test_feedback_age_storage (test_g451_birth_clock.ProperBirthClock.test_feedback_age_storage) ... ok
+test_feedback_cannot_lead_proper_age (test_g451_birth_clock.ProperBirthClock.test_feedback_cannot_lead_proper_age) ... ok
+test_feedback_follows_identity_across_permutation (test_g451_birth_clock.ProperBirthClock.test_feedback_follows_identity_across_permutation) ... ok
+test_no_loss_in_unprocessed_feedback_interval (test_g451_birth_clock.ProperBirthClock.test_no_loss_in_unprocessed_feedback_interval) ... ok
+test_nonfinite_or_absent_clock (test_g451_birth_clock.ProperBirthClock.test_nonfinite_or_absent_clock) ... ok
+test_old_star_must_keep_proper_birth (test_g451_birth_clock.ProperBirthClock.test_old_star_must_keep_proper_birth) ... ok
+test_times_assigned_to_wrong_new_ids (test_g451_birth_clock.ProperBirthClock.test_times_assigned_to_wrong_new_ids) ... ok
+test_two_clocks_permuted_ids_and_saved_digest (test_g451_birth_clock.ProperBirthClock.test_two_clocks_permuted_ids_and_saved_digest) ... ok
+test_child_overflow (test_g451_sink_capacity.SinkCapacity.test_child_overflow) ... ok
+test_empty_parent_to_full_workspace (test_g451_sink_capacity.SinkCapacity.test_empty_parent_to_full_workspace) ... ok
+test_expanded_parent (test_g451_sink_capacity.SinkCapacity.test_expanded_parent) ... ok
+test_legacy_default_and_invalid_cloud (test_g451_sink_capacity.SinkCapacity.test_legacy_default_and_invalid_cloud) ... ok
+test_ninth_sink_across_expansion (test_g451_sink_capacity.SinkCapacity.test_ninth_sink_across_expansion) ... ok
+test_parent_boundary_does_not_inherit_new_slots (test_g451_sink_capacity.SinkCapacity.test_parent_boundary_does_not_inherit_new_slots) ... ok
+test_policy_mismatch (test_g451_sink_capacity.SinkCapacity.test_policy_mismatch) ... ok
+test_capture_after_the_saved_coarse_step_cannot_explain_loss (test_g451_sink_capture.SinkCapture.test_capture_after_the_saved_coarse_step_cannot_explain_loss) ... ok
+test_deduplicates_capture_and_accepts_the_survivor (test_g451_sink_capture.SinkCapture.test_deduplicates_capture_and_accepts_the_survivor) ... ok
+test_l13_audit_requires_evidence_for_the_missing_checkpoint_id (test_g451_sink_capture.SinkCapture.test_l13_audit_requires_evidence_for_the_missing_checkpoint_id) ... ok
+test_missing_or_incomplete_capture_is_rejected (test_g451_sink_capture.SinkCapture.test_missing_or_incomplete_capture_is_rejected) ... ok
+test_reconciles_successive_captures (test_g451_sink_capture.SinkCapture.test_reconciles_successive_captures) ... ok
+test_rejects_reuse_of_a_retired_sink_and_an_inconsistent_epoch (test_g451_sink_capture.SinkCapture.test_rejects_reuse_of_a_retired_sink_and_an_inconsistent_epoch) ... ok
+test_tracks_a_birth_retired_between_outputs (test_g451_sink_capture.SinkCapture.test_tracks_a_birth_retired_between_outputs) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.504s
+
+OK

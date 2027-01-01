@@ -1,0 +1,20 @@
+{
+  "l12": {
+    "comparison_sha256": "25572600ec10ef0fca2fc085912993007da89f7f32dcd30aa42ccaa63218eb60",
+    "reproduced_mismatch": true,
+    "exact_after_key_conversion": true,
+    "altered_particle_count_rejected": true
+  },
+  "l13": {
+    "comparison_sha256": "25572600ec10ef0fca2fc085912993007da89f7f32dcd30aa42ccaa63218eb60",
+    "reproduced_mismatch": true,
+    "exact_after_key_conversion": true,
+    "altered_particle_count_rejected": true
+  },
+  "fallback": {
+    "comparison_sha256": "25572600ec10ef0fca2fc085912993007da89f7f32dcd30aa42ccaa63218eb60",
+    "reproduced_mismatch": true,
+    "exact_after_key_conversion": true,
+    "altered_particle_count_rejected": true
+  }
+}
