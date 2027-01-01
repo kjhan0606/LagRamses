@@ -39,10 +39,10 @@ def particles(path, model):
                 continue
             mass = table["mass"][sl]
             require(np.all(np.isfinite(mass[star]) & (mass[star] >= 0)), "invalid stellar mass")
-            live = star & (mass > 0)
+            live = star
             chunk = np.empty(live.sum(), dtype=DTYPE)
             chunk["id"] = identities(table["identity"], start, len(star))[live]
-            chunk["label"] = chunk["id"]  # Unlinked stars are singletons.
+            chunk["label"] = np.where(mass[live] > 0, chunk["id"], 0)  # zero denotes an exhausted star
             chunk["mass"] = mass[live]
             for key, field in (("formed", "birth_epoch"), ("proper", "tpp"), ("initial", "mp0")):
                 chunk[key] = table[field][sl][live]
@@ -51,11 +51,11 @@ def particles(path, model):
     rows.sort(order="id")
     require(np.all(rows["id"] > 0) and np.all(np.diff(rows["id"]) > 0), "duplicate or invalid star ID")
     require(all(np.all(np.isfinite(rows[k])) for k in ("formed", "proper", "initial"))
-            and np.all(rows["mass"] <= rows["initial"]*(1.+1.e-12)), "invalid birth data")
+            and np.all(rows["initial"] > 0) and np.all(rows["mass"] <= rows["initial"]*(1.+1.e-12)), "invalid birth data")
     return rows
 
 
-def catalogue(path, model, profile):
+def catalogue(path, model, profile, *, active=None):
     """Recreate the recorded RAR selection. A control has no G451 gas selection."""
     stars = particles(path, model)
     used = np.zeros(len(stars), dtype=bool)
@@ -68,18 +68,21 @@ def catalogue(path, model, profile):
         used[ix] = True
 
     cat = measure(path, 1., 2, kinematics=True, visit=record)
-    require(cat["positive_mass_stars"] == len(stars), "incomplete stellar census")
+    positive = int(np.count_nonzero(stars["mass"] > 0))
+    require(cat["positive_mass_stars"] == positive and cat["zero_mass_stars"] + positive == len(stars)
+            and (active is None or active == len(stars)), "incomplete stellar census")
     groups = {g["first_star_id"]: g for g in cat["groups"]}
     framed = [g for g in groups.values() if g["kinematics"] and g["kinematics"]["spin_axis"] is not None]
     if profile is None:
         target = framed[0]["first_star_id"] if framed else None
     else:
-        require(profile["stars"] == len(stars) and profile["associations"] == len(groups)
+        require(profile["stars"] == positive and profile["associations"] == len(groups)
                 and profile["snapshot"] == str(path), "different source catalogue")
         entries = profile["stellar_centres"]
         require([r["first_star_id"] for r in entries] == [r["first_star_id"] for r in framed],
                 "different candidate list")
         for row, g in zip(entries, framed, strict=True):
+            require(0. <= row["g451_gas_aperture"]["mass_fraction"] <= 1., "invalid tracer fraction")
             require(all(row[k] == g[k] for k in ("centre_box", "stellar_mass_msun", "stars")),
                     "changed stellar group")
         accepted = next((r for r in entries if r["g451_gas_aperture"]["mass_fraction"] > .5), None)
@@ -126,11 +129,15 @@ def track(first, last):
     a, b = first.target, last.target
     src = x["label"] == a if a is not None else np.zeros(len(x), bool)
     dst = old["label"] == b if b is not None else np.zeros(len(x), bool)
-    to = shares(old["label"][src], x["initial"][src], b)
+    live = src & (old["mass"] > 0)
+    to = shares(old["label"][live], x["initial"][live], b)
     back = shares(x["label"][dst], x["initial"][dst], a)
     common = src & dst
     result = dict(first=digest(first), last=digest(last), new_stars=len(y)-len(x),
+                  exhausted_in_first_selection=int((src & ~live).sum()),
                   shared_stars=int(common.sum()), destinations=to, origins_of_inherited_stars=back)
+    if a is not None:
+        result["shared_birth_mass_fraction_first"] = math.fsum(x["initial"][common])/math.fsum(x["initial"][src])
     if b is not None:
         end = y["label"] == b
         new = end.copy()
@@ -140,6 +147,8 @@ def track(first, last):
                       shared_birth_mass_fraction_last=math.fsum(x["initial"][common])/total)
     if a is None or b is None:
         status = "missing_frame"
+    elif not live.any():
+        status = "exhausted"
     elif not dst.any():
         status = "only_new_stars"
     elif not common.any():

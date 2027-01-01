@@ -2,8 +2,8 @@
 #SBATCH --job-name=rar-g451-stellar-history
 #SBATCH --partition=debug,normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
-#SBATCH --mem=1G
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=2G
 #SBATCH --time=00:05:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_stellar_history_%j.out
@@ -15,7 +15,7 @@ unset PYTHONHOME PYTHONPATH PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
-[[ $# == 2 && $1 =~ ^[0-9a-f]{40}$ && $2 == controls && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+[[ $# == 2 && $1 =~ ^[0-9a-f]{40}$ && $2 == controls && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 rev=$1
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_stellar_history.sbatch)

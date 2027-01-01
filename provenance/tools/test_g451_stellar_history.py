@@ -60,6 +60,18 @@ class TestContinuity(unittest.TestCase):
             b = sample(.2, [[1, 2], [3, 4], [5, 6]], group)
             self.assertEqual(track(a, b)["status"], state)
 
+    def test_exhausted_star_is_neither_a_group_nor_a_new_birth(self):
+        a = sample(.1, [[1, 2, 3], [4, 5]], 1)
+        b = sample(.2, [[1, 2], [3], [4, 5]], 1)
+        b.stars["mass"][2] = 0.
+        b.stars["label"][2] = 0
+        result = track(a, b)
+        self.assertEqual(result["exhausted_in_first_selection"], 1)
+        self.assertEqual(result["new_stars"], 0)
+        self.assertEqual(result["destinations"]["groups"], 1)
+        self.assertEqual(result["destinations"]["selected_fraction"], 1.)
+        self.assertAlmostEqual(result["shared_birth_mass_fraction_first"], 2./3.)
+
     def test_bad_history(self):
         a = sample(.1, [[1, 2]], 1)
         for b in (sample(.1, [[1, 2]], 1), sample(.2, [[1, 3]], 1), sample(.2, [[1, 2]], 1, model="q")):

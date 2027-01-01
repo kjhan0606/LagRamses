@@ -1,4 +1,5 @@
 """Run the temporal membership comparison on archived star-forming boxes."""
+from concurrent.futures import ProcessPoolExecutor
 import json
 from pathlib import Path
 
@@ -12,19 +13,26 @@ def pair(parent, child, model, counts):
     return track(first, last)
 
 
-def main():
+def trajectory(restart):
     root = Path("/gpfs/kjhan/RAR_QUMOND/runs")
     lcdm = root/"peak_l_p3r_AddKbgNh"
     q = root/"g451_q_transition_Zlm22Usm"
     # Both LCDM branches use the same initial file. Use the original info file too.
-    result = {"lcdm": {key: pair(lcdm/"continuous", lcdm/name, "l", (75, 126))
-                       for key, name in (("through", "continuous"), ("restart", "resume"))}}
+    result = {"lcdm": pair(lcdm/"continuous", lcdm/("resume" if restart else "continuous"), "l", (75, 126))}
     for build in ("l12", "l13"):
         base = q/build/"b"
-        result["qumond_"+build] = dict(
-            through=pair(base/"through", base/"through", "q", (33, 65)),
-            restart=pair(base/"cut", base/"resume", "q", (33, 65)))
-    result["qumond_l13"]["fallback"] = pair(q/"l13/b/cut", q/"fallback/b/resume", "q", (33, 65))
+        result["qumond_"+build] = (pair(base/"cut", base/"resume", "q", (33, 65)) if restart else
+                                   pair(base/"through", base/"through", "q", (33, 65)))
+    if restart:
+        result["fallback"] = pair(q/"l13/b/cut", q/"fallback/b/resume", "q", (33, 65))
+    return result
+
+
+def main():
+    with ProcessPoolExecutor(2) as workers:
+        through, restart = workers.map(trajectory, [False, True])
+    result = {key: dict(through=value, restart=restart[key]) for key, value in through.items()}
+    result["qumond_l13"]["fallback"] = restart["fallback"]
     for arm in result.values():
         for name, history in arm.items():
             if name != "through":
