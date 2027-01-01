@@ -39,6 +39,9 @@ module qumond_composite_runtime
   integer :: export_count=0,evolution_epoch=-1
   integer :: published_epoch=-1
   integer :: source_generation=0,published_generation=-1
+  logical :: published_gas_on_fixed_mesh=.false.
+  integer(i8b) :: published_leaves=0_i8b
+  real(dp) :: published_residual(2)=0d0,published_balance=0d0,published_mean_phi=0d0,published_force_norm=0d0
 contains
   ! Solve the instantaneous periodic fields in private arrays. The caller owns
   ! the source epoch and mesh. No time histories or hierarchy fields are published here.
@@ -217,6 +220,7 @@ contains
     integer::i,j,k,lev,ids(nvector),ierr,iterations(2),cell,export_status,unit,guess_status,sample_stride
     integer(i8b)::leaves
     character(len=8)::export_env,guess_env
+    logical :: reuse_force
     character(len=80)::leaf_file
     logical :: same_time_refresh,have_q_guess,export_new_faces,used(2),carry_gas_delta
     if(.not.qh_publish)call clean_stop
@@ -248,6 +252,37 @@ contains
             call fail('invalid raw evolving gas before density floor')
        if(any(uold(mesh%cell,5)-0.5d0*sum(uold(mesh%cell,2:4)**2,dim=2)/uold(mesh%cell,1)<=0d0)) &
             call fail('nonpositive raw evolving gas internal energy')
+    endif
+    if(same_time_refresh)then
+       ! No particle, sink, mesh or gas-density change can contribute to a
+       ! distinct Poisson problem at this already converged epoch.
+       reuse_force=qumond_pic_switch('RAR_QUMOND_REUSE_UNCHANGED_GAS').and. &
+            use_mond.and.gravity_type==0.and.published_gas_on_fixed_mesh.and.npart==0.and.nsink==0.and. &
+            published_epoch==nstep_coarse.and.(.not.cosmo.or.published_aexp==aexp)
+       if(reuse_force)reuse_force=all(uold(mesh%cell,1)==saved_gas).and.all(qh_valid(:,levelmin:nlevelmax))
+       if(reuse_force.and.pic)reuse_force=native_particles_cached()
+       if(reuse_force.and.qh_sink_sources)reuse_force=native_sinks_cached()
+       if(reuse_force)then
+          ! Keep diagnostic samples and field exports on the normal solve path.
+          call get_environment_variable('RAR_QUMOND_GUESS_SAMPLE',export_env,status=export_status)
+          reuse_force=export_status/=0.or.trim(export_env)/='1'
+          call get_environment_variable('RAR_QUMOND_COMPOSITE_EXPORT',export_env,status=export_status)
+          reuse_force=reuse_force.and.(export_status/=0.or.trim(export_env)/='1')
+       endif
+       if(composite_global_sum(partition,merge(1d0,0d0,reuse_force))==real(ncpu,dp))then
+          published_generation=source_generation
+          call qumond_restore_published()
+          if(myid==1)then
+             do lev=levelmin,nlevelmax
+                do k=1,2
+                   write(*,*) 'RAR_QUMOND_HISTORY_V1',k,lev,t,qh_old_time(k,lev),.false.
+                enddo
+             enddo
+             write(*,*) 'RAR_QUMOND_GAS_FIELD_REUSE_V1',nstep_coarse,t,source_generation
+          endif
+          call report_publication([0,0],same_time_refresh)
+          return
+       endif
     endif
     allocate(density(mesh%n),pn(mesh%n),pq(mesh%n),phantom(mesh%n),gradient(3,mesh%n))
     if(cosmo)then
@@ -431,6 +466,12 @@ contains
     enddo
     published_epoch=nstep_coarse
     published_generation=source_generation
+    ! Reuse only a field solved at a distinct time on the same mesh.
+    ! A regrid or a fresh same-time solve can manage scratch predictors.
+    published_gas_on_fixed_mesh=.not.same_time_refresh.and.npart==0.and.nsink==0
+    if(present(regridded))then
+       if(regridded)published_gas_on_fixed_mesh=.false.
+    endif
     if(cosmo)published_aexp=aexp
     saved_time=t
     if(qh_evolve)then
@@ -441,11 +482,12 @@ contains
     leaves=global_leaves()
     mean_phi=composite_global_sum(partition,sum(saved_phi(mesh%cell)*mesh%volume))
     force_square=composite_global_sum(partition,sum(mesh%volume*sum(gradient**2,dim=1)))
-    if(myid==1)write(*,*) 'RAR_COMPOSITE_MODEL_V1',use_mond,gravity_type
-    if(qh_stellar_sources)write(*,*) 'RAR_QUMOND_SOURCE_GENERATION_V1', &
-         nstep_coarse,t,source_generation,same_time_refresh
-    if(myid==1)write(*,*) 'RAR_QUMOND_PUBLICATION_V1',nstep_coarse,t,leaves,iterations,residual,balance, &
-         mean_phi,sqrt(force_square)
+    published_leaves=leaves
+    published_residual=residual
+    published_balance=balance
+    published_mean_phi=mean_phi
+    published_force_norm=sqrt(force_square)
+    call report_publication(iterations,same_time_refresh)
     ! Bounded, deterministic field sample for paired initial-guess comparisons.
     call get_environment_variable('RAR_QUMOND_GUESS_SAMPLE',export_env,status=export_status)
     if(export_status==0.and.trim(export_env)=='1')then
@@ -514,6 +556,16 @@ contains
       enddo
     end subroutine
   end subroutine qumond_publish_fixed_source
+
+  subroutine report_publication(iterations,same_time_refresh)
+    integer,intent(in) :: iterations(2)
+    logical,intent(in) :: same_time_refresh
+    if(myid==1)write(*,*) 'RAR_COMPOSITE_MODEL_V1',use_mond,gravity_type
+    if(qh_stellar_sources)write(*,*) 'RAR_QUMOND_SOURCE_GENERATION_V1', &
+         nstep_coarse,t,source_generation,same_time_refresh
+    if(myid==1)write(*,*) 'RAR_QUMOND_PUBLICATION_V1',nstep_coarse,t,published_leaves,iterations, &
+         published_residual,published_balance,published_mean_phi,published_force_norm
+  end subroutine report_publication
 
   subroutine continuum_check()
     ! Smooth periodic continuum solution: phi_N=cos(k*x)/k, g_N=sin(k*x).
