@@ -1,0 +1,144 @@
+{
+  "sign": "Positive is inward",
+  "scope": "Relative gravitational acceleration at the independently selected tagged gas peaks.",
+  "runs": {
+    "lcdm_z48.982": {
+      "background": {
+        "redshift": 48.982113162983666,
+        "aexp": 0.020007157295234,
+        "H0": 67.3600006103516,
+        "omega_m": 0.314999997615814,
+        "omega_l": 0.685000002384186,
+        "omega_k": 0.0,
+        "H_km_s_per_proper_kpc": 13.359280219301072,
+        "background_inward_over_H2R": 0.49997387719083264
+      },
+      "rings": [
+        {
+          "radius_proper_kpc": 1.0,
+          "peculiar_inward_m_s2": 2.984358382286795e-12,
+          "background_inward_m_s2": 2.8917642717037505e-12,
+          "relative_gravity_inward_m_s2": 5.8761226539905456e-12,
+          "peculiar_inward_over_H2R": 0.5159830093757206,
+          "relative_gravity_inward_over_H2R": 1.0159568865665531
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "peculiar_inward_m_s2": 4.591221152787965e-12,
+          "background_inward_m_s2": 5.783528543407501e-12,
+          "relative_gravity_inward_m_s2": 1.0374749696195466e-11,
+          "peculiar_inward_over_H2R": 0.3969014112356262,
+          "relative_gravity_inward_over_H2R": 0.8968752884264588
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "peculiar_inward_m_s2": 6.549930916193868e-12,
+          "background_inward_m_s2": 1.1567057086815002e-11,
+          "relative_gravity_inward_m_s2": 1.811698800300887e-11,
+          "peculiar_inward_over_H2R": 0.2831138751130058,
+          "relative_gravity_inward_over_H2R": 0.7830877523038384
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "peculiar_inward_m_s2": 7.671548515458411e-12,
+          "background_inward_m_s2": 2.3134114173630004e-11,
+          "relative_gravity_inward_m_s2": 3.0805662689088417e-11,
+          "peculiar_inward_over_H2R": 0.1657973081028273,
+          "relative_gravity_inward_over_H2R": 0.66577118529366
+        }
+      ]
+    },
+    "qumond_z48.982": {
+      "background": {
+        "redshift": 48.982113162983666,
+        "aexp": 0.020007157295234,
+        "H0": 67.3600006103516,
+        "omega_m": 0.0493016988039017,
+        "omega_l": 0.95069831609726,
+        "omega_k": -1.49011611938477e-08,
+        "H_km_s_per_proper_kpc": 5.285529185349024,
+        "background_inward_over_H2R": 0.4997683909476799
+      },
+      "rings": [
+        {
+          "radius_proper_kpc": 1.0,
+          "peculiar_inward_m_s2": -2.5136126254274114e-14,
+          "background_inward_m_s2": 4.524756263653481e-13,
+          "relative_gravity_inward_m_s2": 4.27339500111074e-13,
+          "peculiar_inward_over_H2R": -0.027763354843367886,
+          "relative_gravity_inward_over_H2R": 0.472005036104312
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "peculiar_inward_m_s2": -5.0121052478429414e-14,
+          "background_inward_m_s2": 9.049512527306962e-13,
+          "relative_gravity_inward_m_s2": 8.548302002522668e-13,
+          "peculiar_inward_over_H2R": -0.02767985311271035,
+          "relative_gravity_inward_over_H2R": 0.4720885378349695
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "peculiar_inward_m_s2": -1.0050752849448895e-13,
+          "background_inward_m_s2": 1.8099025054613924e-12,
+          "relative_gravity_inward_m_s2": 1.7093949769669033e-12,
+          "peculiar_inward_over_H2R": -0.027753144515932773,
+          "relative_gravity_inward_over_H2R": 0.47201524643174714
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "peculiar_inward_m_s2": -1.8884530783505922e-13,
+          "background_inward_m_s2": 3.6198050109227847e-12,
+          "relative_gravity_inward_m_s2": 3.4309597030877255e-12,
+          "peculiar_inward_over_H2R": -0.026072928058267737,
+          "relative_gravity_inward_over_H2R": 0.47369546288941217
+        }
+      ]
+    },
+    "qumond_z39": {
+      "background": {
+        "redshift": 39.0,
+        "aexp": 0.025,
+        "H0": 67.3600006103516,
+        "omega_m": 0.0493016988039017,
+        "omega_l": 0.95069831609726,
+        "omega_k": -1.49011611938477e-08,
+        "H_km_s_per_proper_kpc": 3.7843249994395043,
+        "background_inward_over_H2R": 0.4995481881007135
+      },
+      "rings": [
+        {
+          "radius_proper_kpc": 1.0,
+          "peculiar_inward_m_s2": -1.443856862404373e-14,
+          "background_inward_m_s2": 2.3184818281463967e-13,
+          "relative_gravity_inward_m_s2": 2.1740961419059595e-13,
+          "peculiar_inward_over_H2R": -0.031109843982151837,
+          "relative_gravity_inward_over_H2R": 0.46843834411856167
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "peculiar_inward_m_s2": -3.6348245769268274e-14,
+          "background_inward_m_s2": 4.636963656292793e-13,
+          "relative_gravity_inward_m_s2": 4.2734811986001107e-13,
+          "peculiar_inward_over_H2R": -0.03915859959358468,
+          "relative_gravity_inward_over_H2R": 0.4603895885071288
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "peculiar_inward_m_s2": -6.748362140388465e-14,
+          "background_inward_m_s2": 9.273927312585587e-13,
+          "relative_gravity_inward_m_s2": 8.59909109854674e-13,
+          "peculiar_inward_over_H2R": -0.03635064160254489,
+          "relative_gravity_inward_over_H2R": 0.4631975464981686
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "peculiar_inward_m_s2": -1.4314063972286508e-13,
+          "background_inward_m_s2": 1.8547854625171174e-12,
+          "relative_gravity_inward_m_s2": 1.7116448227942523e-12,
+          "peculiar_inward_over_H2R": -0.03855197739154932,
+          "relative_gravity_inward_over_H2R": 0.4609962107091642
+        }
+      ]
+    }
+  }
+}
