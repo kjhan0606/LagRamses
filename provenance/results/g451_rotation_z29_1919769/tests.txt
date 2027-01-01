@@ -1,0 +1,17 @@
+test_rejects_mixed_writers_and_duplicate_registration (test_g451_z29_rotation.TestRegistration.test_rejects_mixed_writers_and_duplicate_registration) ... ok
+test_rejects_wrong_parent_and_epoch (test_g451_z29_rotation.TestRegistration.test_rejects_wrong_parent_and_epoch) ... ok
+test_tracks_both_paths (test_g451_z29_rotation.TestRegistration.test_tracks_both_paths) ... ok
+test_equal_epochs_do_not_allow_swapping_the_two_backgrounds (test_g451_rotation_extent.GasStreamingTests.test_equal_epochs_do_not_allow_swapping_the_two_backgrounds) ... ok
+test_expansion_can_dominate_coherent_peculiar_streaming (test_g451_rotation_extent.GasStreamingTests.test_expansion_can_dominate_coherent_peculiar_streaming) ... ok
+test_invalid_radii_or_velocities (test_g451_rotation_extent.GasStreamingTests.test_invalid_radii_or_velocities) ... ok
+test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame (test_g451_rotation_extent.GasStreamingTests.test_paired_summary_uses_each_expansion_rate_and_the_tagged_frame) ... ok
+test_proper_radial_frame_requires_consistent_first_and_second_moments (test_g451_rotation_extent.GasStreamingTests.test_proper_radial_frame_requires_consistent_first_and_second_moments) ... ok
+test_proper_radial_scatter_survives_cancellation_of_the_mean (test_g451_rotation_extent.GasStreamingTests.test_proper_radial_scatter_survives_cancellation_of_the_mean) ... ok
+test_signed_intervals_end_at_gaps_and_reversals (test_g451_rotation_extent.GasStreamingTests.test_signed_intervals_end_at_gaps_and_reversals) ... ok
+test_single_streaming_sample_sits_outside_an_interval (test_g451_rotation_extent.GasStreamingTests.test_single_streaming_sample_sits_outside_an_interval) ... ok
+test_snapshot_header_must_match_state (test_g451_rotation_extent.GasStreamingTests.test_snapshot_header_must_match_state) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.018s
+
+OK
