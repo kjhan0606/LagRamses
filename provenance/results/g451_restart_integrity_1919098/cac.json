@@ -1,0 +1,101 @@
+[
+  {
+    "old": "1918485",
+    "name": "rar-g451-l12-z71-plan",
+    "ok": true,
+    "sha": "b083564f531b1070",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:48:50+09:00"
+  },
+  {
+    "old": "1918487",
+    "name": "rar-g451-l12-z49-register",
+    "ok": true,
+    "sha": "b083564f531b1070",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:48:50+09:00"
+  },
+  {
+    "old": "1918489",
+    "name": "rar-g451-l12-z39-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:48:50+09:00"
+  },
+  {
+    "old": "1918618",
+    "name": "rar-g451-l13-z71-plan",
+    "ok": true,
+    "sha": "b083564f531b1070",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:48:50+09:00"
+  },
+  {
+    "old": "1918620",
+    "name": "rar-g451-ic-resolution-z71-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:48:50+09:00"
+  },
+  {
+    "old": "1918622",
+    "name": "rar-g451-ic-resolution-z49-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:48:50+09:00"
+  },
+  {
+    "old": "1918624",
+    "name": "rar-g451-ic-resolution-z39-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:50:18+09:00"
+  },
+  {
+    "old": "1918626",
+    "name": "rar-g451-ic-resolution-z29-register",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:50:18+09:00"
+  },
+  {
+    "old": "1918628",
+    "name": "rar-g451-ic-resolution-first-rar",
+    "ok": true,
+    "sha": "e3502a6dcb40aa7c",
+    "verdict": "accepted",
+    "info": [
+      "single_core_job"
+    ],
+    "as_of": "2027-01-01T16:50:18+09:00"
+  }
+]

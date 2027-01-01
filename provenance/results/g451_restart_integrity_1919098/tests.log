@@ -1,0 +1,60 @@
+test_complete_l20_rounds_below_unity_in_double (test_zoom_epoch_volume.Coverage.test_complete_l20_rounds_below_unity_in_double) ... ok
+test_disconnected_finer_level (test_zoom_epoch_volume.Coverage.test_disconnected_finer_level) ... ok
+test_inactive_levels_and_declared_minimum (test_zoom_epoch_volume.Coverage.test_inactive_levels_and_declared_minimum) ... ok
+test_misaligned_native_arrays (test_zoom_epoch_volume.Coverage.test_misaligned_native_arrays) ... ok
+test_missing_one_finest_leaf (test_zoom_epoch_volume.Coverage.test_missing_one_finest_leaf) ... ok
+test_nonbinary_refinement_flag (test_zoom_epoch_volume.Coverage.test_nonbinary_refinement_flag) ... ok
+test_batch_invocation (test_g451_restart_inputs.RestartDirectories.test_batch_invocation) ... ok
+test_incomplete_parent (test_g451_restart_inputs.RestartDirectories.test_incomplete_parent) ... ok
+test_l12_and_preexisting_broken_link (test_g451_restart_inputs.RestartDirectories.test_l12_and_preexisting_broken_link) ... ok
+test_repeated_segments (test_g451_restart_inputs.RestartDirectories.test_repeated_segments) ... ok
+test_repeated_intermediate_restarts_reach_the_common_science_epoch (test_g451_l13_substeps.SharedContinuation.test_repeated_intermediate_restarts_reach_the_common_science_epoch) ... ok
+test_both_models_use_one_identical_planned_epoch (test_g451_l13_restart.L13Restart.test_both_models_use_one_identical_planned_epoch) ... ok
+test_deck_updates_the_clocks_and_input_format_only (test_g451_l13_restart.L13Restart.test_deck_updates_the_clocks_and_input_format_only) ... ok
+test_forecast_can_land_on_the_present_epoch (test_g451_l13_restart.L13Restart.test_forecast_can_land_on_the_present_epoch) ... ok
+test_forecast_uses_measured_intervals_and_headroom (test_g451_l13_restart.L13Restart.test_forecast_uses_measured_intervals_and_headroom) ... ok
+test_l12_controls_resume_at_one_scale_factor_after_the_archived_time_limit (test_g451_l13_restart.L13Restart.test_l12_controls_resume_at_one_scale_factor_after_the_archived_time_limit) ... ok
+test_projection_decision_distinguishes_the_first_curves_from_low_acceleration (test_g451_l13_restart.L13Restart.test_projection_decision_distinguishes_the_first_curves_from_low_acceleration) ... ok
+test_qumond_particle_workspace_sizes_the_busiest_rank (test_g451_l13_restart.L13Restart.test_qumond_particle_workspace_sizes_the_busiest_rank) ... ok
+test_sink_workspace_grows_without_changing_feedback (test_g451_l13_restart.L13Restart.test_sink_workspace_grows_without_changing_feedback) ... ok
+test_writer_checks_the_l13_refinement_mass (test_g451_l13_restart.L13Restart.test_writer_checks_the_l13_refinement_mass) ... ok
+test_z49_restarts_both_z71_writers_on_one_clock (test_g451_l13_restart.L13Restart.test_z49_restarts_both_z71_writers_on_one_clock) ... ok
+test_reject_an_unrelated_capacity_failure (test_g451_l13_capacity.L13Capacity.test_reject_an_unrelated_capacity_failure) ... ok
+test_use_worst_rank_and_block_rounding (test_g451_l13_capacity.L13Capacity.test_use_worst_rank_and_block_rounding) ... ok
+test_preserve_accepted_rar_radii_and_stellar_geometry (test_g451_l13_clock.StellarForceClockTest.test_preserve_accepted_rar_radii_and_stellar_geometry) ... ok
+test_snapshot_to_refresh_delta_is_separate_from_the_gravity_kick (test_g451_l13_clock.StellarForceClockTest.test_snapshot_to_refresh_delta_is_separate_from_the_gravity_kick) ... Checkpoint differences: {'fx': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0}, 'fy': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0}, 'fz': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0}, 'rho': {'different': 8, 'max_ulp': 4503599627370496, 'max_abs': 1.0}, 'px': {'different': 8, 'max_ulp': 7414936336609549, 'max_abs': 4.0}, 'py': {'different': 7, 'max_ulp': 7414936336609549, 'max_abs': 4.0}, 'pz': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0}, 'energy': {'different': 8, 'max_ulp': 6192449487634432, 'max_abs': 7.0}}
+Checkpoint differences: {'fx': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0, 'sign_changes': 0}, 'fy': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0, 'sign_changes': 0}, 'fz': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0, 'sign_changes': 0}, 'rho': {'different': 8, 'max_ulp': 4503599627370496, 'max_abs': 1.0, 'sign_changes': 0}, 'px': {'different': 8, 'max_ulp': 7414936336609549, 'max_abs': 4.0, 'sign_changes': 0}, 'py': {'different': 7, 'max_ulp': 7414936336609549, 'max_abs': 4.0, 'sign_changes': 0}, 'pz': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0, 'sign_changes': 0}, 'energy': {'different': 8, 'max_ulp': 6192449487634432, 'max_abs': 7.0, 'sign_changes': 0}}
+Checkpoint differences: {'fx': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0, 'sign_changes': 0}, 'fy': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0, 'sign_changes': 0}, 'fz': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0, 'sign_changes': 0}, 'rho': {'different': 8, 'max_ulp': 4503599627370496, 'max_abs': 1.0, 'sign_changes': 0}, 'px': {'different': 8, 'max_ulp': 7414936336609549, 'max_abs': 4.0, 'sign_changes': 0}, 'py': {'different': 7, 'max_ulp': 7414936336609549, 'max_abs': 4.0, 'sign_changes': 0}, 'pz': {'different': 0, 'max_ulp': 0, 'max_abs': 0.0, 'sign_changes': 0}, 'energy': {'different': 8, 'max_ulp': 6192449487634432, 'max_abs': 7.0, 'sign_changes': 0}}
+ok
+test_one_writer_failure_or_report_cancellation_does_not_retry_the_report (test_g451_l13_common_status.CommonSnapshotStatusTests.test_one_writer_failure_or_report_cancellation_does_not_retry_the_report) ... ok
+test_only_sealed_writers_can_be_reused_after_report_node_failure (test_g451_l13_common_status.CommonSnapshotStatusTests.test_only_sealed_writers_can_be_reused_after_report_node_failure) ... ok
+test_read_only_replay_replaces_peculiar_radial_selection (test_g451_l13_common_status.CommonSnapshotStatusTests.test_read_only_replay_replaces_peculiar_radial_selection) ... ok
+test_report_resource_retry_uses_the_matching_limit_once (test_g451_l13_common_status.CommonSnapshotStatusTests.test_report_resource_retry_uses_the_matching_limit_once) ... ok
+test_the_pair_reuses_the_matching_lcdm_slurm_job (test_g451_l13_continue.L13Continue.test_the_pair_reuses_the_matching_lcdm_slurm_job) ... ok
+test_the_slow_initial_remap_is_charged_once (test_g451_l13_continue.L13Continue.test_the_slow_initial_remap_is_charged_once) ... ok
+test_uses_l13_event_mass_and_partitions_dense_cool_gas (test_g451_l13_pair.BirthMaskCoverage.test_uses_l13_event_mass_and_partitions_dense_cool_gas) ... ok
+test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre (test_g451_l13_pair.ComparisonReadiness.test_rotation_needs_adjacent_rings_and_a_resolved_stellar_centre) ... ok
+test_level_13_mass_classes_and_identity_order (test_g451_l13_pair.InitialLedger.test_level_13_mass_classes_and_identity_order) ... ok
+test_resolution_uses_the_same_stellar_centre_as_rar (test_g451_l13_pair.InitialLedger.test_resolution_uses_the_same_stellar_centre_as_rar) ... ok
+test_central_cell_does_not_decide_g451_membership (test_g451_rar_epoch.EpochTest.test_central_cell_does_not_decide_g451_membership) ... ok
+test_gas_tracer_controls_association_selection (test_g451_rar_epoch.EpochTest.test_gas_tracer_controls_association_selection) ... ok
+test_inner_grid_recovers_source_resolution_but_respects_native_cells (test_g451_rar_epoch.EpochTest.test_inner_grid_recovers_source_resolution_but_respects_native_cells) ... ok
+test_periodic_particle_aperture (test_g451_rar_epoch.EpochTest.test_periodic_particle_aperture) ... ok
+test_tracer_aperture_clips_cells_through_the_periodic_face (test_g451_rar_epoch.EpochTest.test_tracer_aperture_clips_cells_through_the_periodic_face) ... ok
+test_tracer_moments_partition_the_same_azimuthal_samples (test_g451_rar_epoch.EpochTest.test_tracer_moments_partition_the_same_azimuthal_samples) ... ok
+test_balance_marker_must_precede_the_first_evolution_step (test_g451_ic_resolution_provenance.ExecutableProvenance.test_balance_marker_must_precede_the_first_evolution_step) ... ok
+test_binary_changes_require_the_audited_qumond_build (test_g451_ic_resolution_provenance.ExecutableProvenance.test_binary_changes_require_the_audited_qumond_build) ... ok
+test_identical_executables_pass_for_both_models (test_g451_ic_resolution_provenance.ExecutableProvenance.test_identical_executables_pass_for_both_models) ... ok
+test_stellar_rar_resolution_uses_only_shared_resolved_radii (test_g451_ic_resolution_provenance.ExecutableProvenance.test_stellar_rar_resolution_uses_only_shared_resolved_radii) ... ok
+test_z39_requires_the_transport_switch_on_both_resolution_paths (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z39_requires_the_transport_switch_on_both_resolution_paths) ... ok
+test_z49_resolves_distinct_native_output_numbers (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z49_resolves_distinct_native_output_numbers) ... ok
+test_z71_accepts_multiple_verified_l13_intermediate_snapshots (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_accepts_multiple_verified_l13_intermediate_snapshots) ... ok
+test_z71_birth_sync_relink_must_match_the_verified_pair_of_binaries (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_birth_sync_relink_must_match_the_verified_pair_of_binaries) ... ok
+test_z71_cooling_relink_must_match_the_verified_pair_of_binaries (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_cooling_relink_must_match_the_verified_pair_of_binaries) ... ok
+test_z71_requires_the_original_restart_clock (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_requires_the_original_restart_clock) ... ok
+test_z71_requires_the_second_native_output_in_the_manifest (test_g451_ic_resolution_provenance.ExecutableProvenance.test_z71_requires_the_second_native_output_in_the_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 52 tests in 2.830s
+
+OK
