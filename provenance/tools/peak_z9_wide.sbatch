@@ -16,9 +16,11 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 mode=$2
 out=$3
+precision=${5:-wide}
 model=T
 audit_mode=$mode
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
+[[ $precision == wide || ( $precision == wide_traced && $mode =~ ^parent9(_half)?$ ) ]]
 case "$mode" in
     gate|parent9) dt=0.0425 ;;
     gate_newton|parent9_newton) model=F; audit_mode=${mode%_newton}; dt=0.0425 ;;
@@ -97,7 +99,11 @@ else
         [[ $half_gate =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_gate_half_[a-zA-Z0-9]{8}$ ]]
         (cd "$half_gate"
          grep -Fxq Z9_HALF_GATE_VERIFIED COMPLETE
-         grep -Fxq "$rev" revision.txt
+         if [[ $precision == wide_traced ]]; then
+             cmp artifacts.sha256 <(show results/peak_z9_gate_1797687/artifacts.sha256)
+         else
+             grep -Fxq "$rev" revision.txt
+         fi
          sha256sum --strict --status -c inputs.sha256 logs.sha256 artifacts.sha256)
         g=$half_gate
         sed 's/^ nstepmax=1500$/ nstepmax=3000/' "$orig/effective.nml" |cmp - effective.nml
@@ -111,7 +117,28 @@ fi
 echo "mode=$mode use_mond=$model dt=$dt" >>policy.txt
 echo "$out/effective.nml tout=1e100 foutput=fbackup=1e9, free bytes $free" >>policy.txt
 cat policy.txt
-cp "$build/ramses_final3d" .
+executable=$build/ramses_final3d
+trace_inputs=()
+if [[ $precision == wide_traced ]]; then
+    trace_build=$base/builds/peak_z9_operands_1893705
+    trace_gate=$base/runs/peak_z9_trace_gate_nj6cUJ3l
+    (cd "$trace_build"
+     grep -Fxq Z9_OPERANDS_BUILT COMPLETE
+     cmp artifacts.sha256 <(show results/peak_z9_operands_1893705/artifacts.sha256)
+     grep -Fxq "$(sha256sum "$build/artifacts.sha256")" products.sha256
+     sha256sum --strict --status -c artifacts.sha256 products.sha256)
+    (cd "$trace_gate"
+     grep -Fxq Z9_OPERANDS_GATE_VERIFIED COMPLETE
+     grep -Fxq 1893764 jobid.txt
+     sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
+    executable=$trace_build/ramses_final3d
+    cmp "$executable" "$trace_gate/ramses_final3d"
+    test "$orig/ic8" -ef "$trace_gate/ic8"
+    show tools/peak_z9_trace.py >peak_z9_trace.py
+    trace_inputs=("$trace_build/products.sha256" "$trace_gate/artifacts.sha256")
+    echo 'Trace the first kick at the predicted and stored thermal minima.' >>policy.txt
+fi
+cp "$executable" ramses_final3d
 ln -s "$orig"/{ssp,ic8,tests,provenance} .
 cp "$orig"/{clock.json,selection.json,peak_parent_epoch.py} .
 show tools/peak_z9_audit.py >audit.py
@@ -123,11 +150,12 @@ if [[ $mode == *_half ]];then
      grep -Fxq 1795165 jobid.txt
      cmp artifacts.sha256 <(show results/peak_z9_wide_1795165/artifacts.sha256)
      sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256)
-    cmp ramses_final3d "$coarse/ramses_final3d"
+    cmp "$build/ramses_final3d" "$coarse/ramses_final3d"
     test ic8 -ef "$coarse/ic8"
     echo "Half step dt=$dt. Coarse clock.json supplies the comparison epochs." >>policy.txt
 fi
-sha256sum *.py *.json *.txt *.sbatch staged.sha256 effective.nml ramses_final3d ic8/ic_* ssp/* "$orig/inputs.sha256" "$build/products.sha256" >inputs.sha256
+sha256sum *.py *.json *.txt *.sbatch staged.sha256 effective.nml ramses_final3d ic8/ic_* ssp/* \
+    "$orig/inputs.sha256" "$build/products.sha256" "${trace_inputs[@]}" >inputs.sha256
 cmp <(grep -E '  (ic8/|ssp/)' inputs.sha256) <(grep -E '  (ic8/|ssp/)' "$gate/inputs.sha256")
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2
@@ -159,7 +187,7 @@ awk -v model="$model" '$1=="RAR_COMPOSITE_MODEL_V1" {n++; if ($2!=model || $3!=0
 unset LD_LIBRARY_PATH PYTHONOPTIMIZE
 export PYTHONPATH="$out:$out/tests:$out/provenance/tools"
 py=/home/kjhan/miniconda3/bin/python
-"$py" -sB audit.py "$audit_mode" wide >transport.json
+"$py" -sB audit.py "$audit_mode" "$precision" >transport.json
 if [[ $mode == gate_half ]];then
     "$py" -sB - "$coarse" <<'PY'
 from pathlib import Path

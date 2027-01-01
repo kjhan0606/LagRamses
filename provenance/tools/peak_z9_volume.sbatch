@@ -28,10 +28,48 @@ cp "$0" job.sbatch
 echo "$rev" >revision.txt
 echo 'All Eulerian centres at z~9. Read validated parent outputs only. No dumps, restarts or backups.' >policy.txt
 show tools/peak_z9_pair.sh >pair.sh
-bash pair.sh "$repo" "$base"
 roots=(q l)
-if [[ $# == 3 ]];then
+volume_args=()
+if [[ ${2:-} == timestep ]]; then
+    [[ $# == 6 && $3 =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_[a-zA-Z0-9]{8}$ ]]
+    [[ $5 =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_half_[a-zA-Z0-9]{8}$ ]]
+    [[ $4 =~ ^[1-9][0-9]*$ && $6 =~ ^[1-9][0-9]*$ && $4 != "$6" ]]
+    bash pair.sh "$repo" "$base" q-only
+    ln -s "$3" coarse
+    ln -s "$5" half
+    for key in coarse half; do
+        if [[ $key == coarse ]]; then
+            job=$4
+            marker='PARENT_Z9_VERIFIED q'
+        else
+            job=$6
+            marker=Z9_HALF_PARENT_VERIFIED
+        fi
+        (cd "$key"
+         test ! -e FAILED
+         grep -Fxq "$job" jobid.txt
+         grep -Fxq "$rev" revision.txt
+         grep -Fxq "$marker" COMPLETE
+         cmp job.sbatch <(show tools/peak_z9_wide.sbatch)
+         sha256sum --strict --status -c inputs.sha256 artifacts.sha256 logs.sha256
+         /home/kjhan/miniconda3/bin/python -sB - <<'PY'
+import json
+from pathlib import Path
+
+audit = json.loads(Path("precision.json").read_text())
+assert audit["precision"] == "wide_traced" and audit["nonpositive_count"] == 0
+assert audit["thermal_mismatches"] == len(audit["verified_roundoff"])
+PY
+        )
+    done
+    test coarse/ic8 -ef half/ic8
+    cmp coarse/ramses_final3d half/ramses_final3d
+    sed 's/^ nstepmax=1500$/ nstepmax=3000/' coarse/effective.nml | cmp - half/effective.nml
+    roots=(q coarse half)
+    volume_args=(timestep)
+elif [[ $# == 3 ]];then
     [[ $2 =~ ^/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_newton_[a-zA-Z0-9]{8}$ && $3 =~ ^[0-9]+$ ]]
+    bash pair.sh "$repo" "$base"
     ln -s "$2" n
     (cd n
      test ! -e FAILED
@@ -46,6 +84,7 @@ if [[ $# == 3 ]];then
     roots+=(n)
 else
     test "$#" == 1
+    bash pair.sh "$repo" "$base"
 fi
 for name in g451_expansion g451_box_expansion zoom_paired_ages lcdm_g434_trace_density \
     ramses_snapshot_units lcdm_g205_spatial_refinement_z49 g434_matched_density lcdm_g434_mode_pairs \
@@ -62,7 +101,7 @@ sha256sum job.sbatch policy.txt revision.txt parents.txt *.py pair.sh catalogue.
 for root in "${roots[@]}";do
     sha256sum "$root"/{inputs,artifacts,logs}.sha256 "$root"/summary.json >>inputs.sha256
 done
-/home/kjhan/miniconda3/bin/python -sBu peak_z9_volume.py >progress.txt
+/home/kjhan/miniconda3/bin/python -sBu peak_z9_volume.py "${volume_args[@]}" >progress.txt
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch policy.txt revision.txt parents.txt inputs.sha256 progress.txt volume.json >artifacts.sha256
 echo "Z9_VOLUME_VERIFIED ${roots[*]}" >COMPLETE

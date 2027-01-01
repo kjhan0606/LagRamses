@@ -11,8 +11,8 @@ from g434_qumond_parent_target import audit
 mode = sys.argv[1] if len(sys.argv) > 1 else "gate"
 steps = {"gate": 2, "target": 621, "parent9": 1448, "parent9_half": 2896, "gate_half": 2}[mode]
 precision = sys.argv[2] if len(sys.argv)>2 else "original"
-assert precision in ("original", "wide", "diagnose_failed_parent")
-wide = precision=="wide"
+assert precision in ("original", "wide", "wide_traced", "diagnose_failed_parent")
+wide = precision in ("wide", "wide_traced")
 getcontext().prec = 60
 assert precision!="diagnose_failed_parent" or mode=="parent9"
 summary = audit(Path("rank_0.log"), mode)
@@ -122,6 +122,12 @@ if precision!="original":
     if precision=="diagnose_failed_parent":
         raise SystemExit(3)
     assert np.all(np.abs(values)<limits), stats
+    if precision == "wide_traced" and not nonpositive:
+        from peak_z9_trace import check_roundoff
+
+        stats["verified_roundoff"] = check_roundoff(thermal_failures, steps, dt)
+        Path("precision.json").write_text(json.dumps(stats, indent=2, allow_nan=False) + "\n")
+        thermal_failures = []
 assert not thermal_failures and not nonpositive, (thermal_failures[:1],nonpositive[:1])
 summary["transport"] = report
 print(json.dumps(summary, indent=2, allow_nan=False))

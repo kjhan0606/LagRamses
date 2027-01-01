@@ -15,12 +15,12 @@ def close(a,b):
     return abs(a-b) <= max(F("1e-22"),F("1e-8")*max(abs(a),abs(b)))
 
 
-def evaluate(before, after, e2, e3):
+def evaluate(before, after, e2, e3, *, expected_dt=.02125):
     assert len(before)==18 and len(after)==5
     assert all(map(math.isfinite, before+after+[e2,e3]))
     vals = list(map(F,before))
     dt = vals[0]
-    assert dt == F(.02125)
+    assert dt == F(expected_dt)
     h = [x*dt/2 for x in vals[1:4]]
     old, flux, pred = vals[4:8], vals[8:13], vals[13:]
     actual = list(map(F,after))
@@ -38,14 +38,56 @@ def evaluate(before, after, e2, e3):
         assert abs(F(recorded)-thermal(state)) <= F(16,2**52)*abs(state[-1])
     unit = F(math.ulp(float(exact[-1])))
     ep,ea = thermal(pred),thermal(actual)
+    shared = thermal([*actual[:-1], exact[-1]])
+    # Bound rounding in the half-step factor, impulse, and momentum sum.
+    gamma = F(4, 2**53 - 4)
+    momentum_matches_kick = all(
+        abs(committed - ideal) <= gamma * (abs(base) + abs(change))
+        for committed, ideal, base, change in zip(actual[1:4], exact[1:4], flux[1:4], impulse, strict=True))
     return dict(exact_thermal=float(ref),prediction_energy_error_ulps=float((pred[-1]-exact[-1])/unit),
                 stored_energy_error_ulps=float((actual[-1]-exact[-1])/unit),
                 same_momentum=pred[1:4]==actual[1:4],stored_nearest_energy=actual[-1]==F(float(exact[-1])),
                 stored_vs_exact_thermal=float(ea-ref),predicted_vs_exact_thermal=float(ep-ref),
                 storage_error_close=close(ea,ref),prediction_error_close=close(ep,ref),
+                thermal_at_committed_momentum=float(shared), momentum_matches_kick=momentum_matches_kick,
+                stored_close_to_common_thermal=shared>0 and close(ea, shared) and close(F(e3), shared),
+                adjacent_to_exact_energy=all(abs(state[-1]-exact[-1])<=unit for state in (pred, actual)),
                 inferred_delta=float(ea-ep),measured_delta=e3-e2,
                 evaluation_delta=float(F(e3)-ea-F(e2)+ep),
                 original_pass=math.isclose(e2,e3,rel_tol=1e-8,abs_tol=1e-22))
+
+
+def certify_roundoff(before, after, predicted, stored, dt):
+    """Check the stored minimum and explain the difference from the predicted minimum."""
+    diagnosis = evaluate(before, after, predicted, stored, expected_dt=dt)
+    prediction_energy, stored_energy = before[-1], after[-1]
+    if (not diagnosis["same_momentum"] or not diagnosis["momentum_matches_kick"]
+            or not diagnosis["stored_close_to_common_thermal"] or not diagnosis["adjacent_to_exact_energy"]
+            or prediction_energy == stored_energy
+            or math.nextafter(prediction_energy, stored_energy) != stored_energy
+            or F(stored) - F(predicted) != F(stored_energy) - F(prediction_energy)):
+        raise ValueError("First-kick discrepancy exceeds the independently verified rounding")
+    return diagnosis
+
+
+def check_roundoff(failures, steps, dt):
+    """Certify only first-kick failures with operands for the same leaf."""
+    explained = []
+    for rank in sorted({row[1] for row in failures}):
+        trace = read(Path(f"rank_{rank}.log"), rank, steps, True)
+        for step, _, a, b, left, right, _, _, i, j in (row for row in failures if row[1] == rank):
+            if (a, b) != (2, 3) or i != j or trace[step, "2"] != (i, left) or trace[step, "3"] != (j, right):
+                raise ValueError(f"Unpaired thermal discrepancy on rank {rank} at step {step}")
+            ip, before = trace[step, "Z9_PREDICT"]
+            ia, after = trace[step, "Z9_STORED"]
+            if i != ip or j != ia:
+                raise ValueError(f"Different traced leaf on rank {rank} at step {step}")
+            try:
+                diagnosis = certify_roundoff(before, after, left, right, dt)
+            except (AssertionError, ValueError) as error:
+                raise ValueError(f"Unverified thermal discrepancy on rank {rank} at step {step}") from error
+            explained.append(dict(rank=rank, step=step, cell=i, **diagnosis))
+    return explained
 
 
 def read(path,rank,steps,traced):

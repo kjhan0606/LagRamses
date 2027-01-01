@@ -2,6 +2,7 @@
 import csv
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.fft import rfftn, irfftn
@@ -9,7 +10,7 @@ from scipy.fft import rfftn, irfftn
 from g434_matched_density import grafic_density
 from g451_box_expansion import census, selftest
 from peak_z9_flow import N, read_mesh, sample
-from peak_z9_peaks import EPOCH, sphere
+from peak_z9_peaks import EPOCH, locate, sphere
 
 
 def environment(key):
@@ -23,7 +24,7 @@ def environment(key):
     modes[(k2==0)|(k2>=16)] = 0.
     long = irfftn(modes,overwrite_x=True)
     with open("modes.csv") as stream:
-        ref, = (r for r in csv.DictReader(stream) if r["model"]==("q" if key=="n" else key)
+        ref, = (r for r in csv.DictReader(stream) if r["model"]==("q" if key in ("n", "coarse", "half") else key)
                 and r["field"]=="delta" and r["epoch"]=="0" and (r["n_min"],r["n_stop"])==("1","4"))
     assert int(ref["modes"]) == 250
     np.testing.assert_allclose(long.std(),float(ref["rms"]),rtol=2e-9,atol=0)
@@ -69,7 +70,7 @@ def aperture(key, cube, meta, r, prior):
     idx = tuple(pts.T)
     np.testing.assert_allclose(rho[idx],y[:,0]+1,rtol=5e-10,atol=2e-11)
     np.testing.assert_allclose(rate[idx],1-y[:,1],rtol=5e-10,atol=2e-10)
-    if key != "n":
+    if key in ("q", "l", "failed"):
         for src in (("q","failed") if key=="failed" else ("q","l")):
             xyz = tuple(prior[src+"_xyz"].T)
             ref = prior[src+"_at_"+key][r//2-1]
@@ -102,10 +103,14 @@ def analyse(key, prior):
     for src in "ql":
         xyz = tuple(prior[src+"_xyz"].T)
         rows[src+"_catalogue"] = dict(centres=len(xyz[0]),both=int(both[xyz].sum()),dense_core=int(core[xyz].sum()))
+    if key in ("coarse", "half"):
+        centres, _ = locate(cube[..., 0])
+        xyz = tuple(centres.T)
+        rows["density_peaks"] = dict(centres=len(centres), both=int(both[xyz].sum()), dense_core=int(core[xyz].sum()))
     return rows,both,high
 
 
-def main():
+def main(timestep=False):
     selftest()
     rng = np.random.default_rng(451)
     a,b = rng.random((2,7,8,9))<.25
@@ -115,13 +120,29 @@ def main():
     assert association(a&False,b) is None
     prior = np.load("catalogue.npz",allow_pickle=False)
     report = dict(centres=N**3,initial_band="1 <= |j| < 4",radii_cells=[2,4])
-    for key in ("qln" if Path("n").is_dir() else "ql"):
+    keys = ("q", "l", "n") if Path("n").is_dir() else ("q", "l")
+    if timestep:
+        keys = ("q", "coarse", "half")
+    for key in keys:
         print("Evaluating",key,flush=True)
         row,flag,high = analyse(key,prior)
         report[key] = row
         if key=="q":
             q, q_high = flag,high
             assert row["q_catalogue"]==dict(centres=56,both=44,dense_core=44)
+        elif timestep:
+            np.testing.assert_array_equal(high, q_high)
+            report["q_vs_"+key] = dict(shared=int((flag & q).sum()), q_only=int((q & ~flag).sum()),
+                                       other_only=int((flag & ~q).sum()))
+            if key == "coarse":
+                coarse = flag
+            else:
+                shared = int((coarse & flag).sum())
+                union = int((coarse | flag).sum())
+                report["coarse_vs_half"] = dict(shared=shared, coarse_only=int((coarse & ~flag).sum()),
+                                                half_only=int((flag & ~coarse).sum()), union=union,
+                                                shared_fraction=shared / union if union else None,
+                                                fraction_change=row["fraction_both"] - report["coarse"]["fraction_both"])
         else:
             if key=="l":
                 assert row["l_catalogue"]["centres"]==7649 and row["l_catalogue"]["both"]==0
@@ -134,4 +155,6 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    if sys.argv[1:] not in ([], ["timestep"]):
+        raise ValueError("Use the optional timestep argument to compare audited QUMOND runs")
+    main(timestep=bool(sys.argv[1:]))
