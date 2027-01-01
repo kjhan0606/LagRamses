@@ -1,0 +1,165 @@
+{
+  "synthetic": true,
+  "catalogues": 1000,
+  "threshold_checks": 12000,
+  "example": {
+    "cut": 0.5,
+    "frames": {
+      "l12": {
+        "l": {
+          "candidates": 3,
+          "passing": 2,
+          "selected": {
+            "first_star_id": 2,
+            "stellar_mass_msun": 120.0,
+            "aperture_fraction": 0.8,
+            "displacement_proper_kpc": 0.0
+          },
+          "threshold_interval": [
+            0.3,
+            0.8
+          ],
+          "just_below_lower": {
+            "first_star_id": 1,
+            "stellar_mass_msun": 200.0,
+            "aperture_fraction": 0.3,
+            "displacement_proper_kpc": 2.0000000000000018
+          },
+          "at_upper": {
+            "first_star_id": 3,
+            "stellar_mass_msun": 90.0,
+            "aperture_fraction": 0.95,
+            "displacement_proper_kpc": 5.000000000000004
+          },
+          "first_competitor_if_relabelled": {
+            "first_star_id": 1,
+            "stellar_mass_msun": 200.0,
+            "aperture_fraction": 0.3,
+            "displacement_proper_kpc": 2.0000000000000018
+          },
+          "untagged_fraction_to_tie": 0.28571428571428575
+        },
+        "q": {
+          "candidates": 3,
+          "passing": 2,
+          "selected": {
+            "first_star_id": 2,
+            "stellar_mass_msun": 120.0,
+            "aperture_fraction": 0.55,
+            "displacement_proper_kpc": 0.0
+          },
+          "threshold_interval": [
+            0.3,
+            0.55
+          ],
+          "just_below_lower": {
+            "first_star_id": 1,
+            "stellar_mass_msun": 200.0,
+            "aperture_fraction": 0.3,
+            "displacement_proper_kpc": 2.0000000000000018
+          },
+          "at_upper": {
+            "first_star_id": 3,
+            "stellar_mass_msun": 90.0,
+            "aperture_fraction": 0.95,
+            "displacement_proper_kpc": 5.000000000000004
+          },
+          "first_competitor_if_relabelled": {
+            "first_star_id": 1,
+            "stellar_mass_msun": 200.0,
+            "aperture_fraction": 0.3,
+            "displacement_proper_kpc": 2.0000000000000018
+          },
+          "untagged_fraction_to_tie": 0.28571428571428575
+        }
+      },
+      "l13": {
+        "l": {
+          "candidates": 3,
+          "passing": 2,
+          "selected": {
+            "first_star_id": 2,
+            "stellar_mass_msun": 120.0,
+            "aperture_fraction": 0.8,
+            "displacement_proper_kpc": 0.0
+          },
+          "threshold_interval": [
+            0.49,
+            0.8
+          ],
+          "just_below_lower": {
+            "first_star_id": 1,
+            "stellar_mass_msun": 200.0,
+            "aperture_fraction": 0.49,
+            "displacement_proper_kpc": 2.0000000000000018
+          },
+          "at_upper": {
+            "first_star_id": 3,
+            "stellar_mass_msun": 90.0,
+            "aperture_fraction": 0.95,
+            "displacement_proper_kpc": 5.000000000000004
+          },
+          "first_competitor_if_relabelled": {
+            "first_star_id": 1,
+            "stellar_mass_msun": 200.0,
+            "aperture_fraction": 0.49,
+            "displacement_proper_kpc": 2.0000000000000018
+          },
+          "untagged_fraction_to_tie": 0.01960784313725492
+        },
+        "q": {
+          "candidates": 3,
+          "passing": 2,
+          "selected": {
+            "first_star_id": 2,
+            "stellar_mass_msun": 120.0,
+            "aperture_fraction": 0.8,
+            "displacement_proper_kpc": 0.0
+          },
+          "threshold_interval": [
+            0.3,
+            0.8
+          ],
+          "just_below_lower": {
+            "first_star_id": 1,
+            "stellar_mass_msun": 200.0,
+            "aperture_fraction": 0.3,
+            "displacement_proper_kpc": 2.0000000000000018
+          },
+          "at_upper": {
+            "first_star_id": 3,
+            "stellar_mass_msun": 90.0,
+            "aperture_fraction": 0.95,
+            "displacement_proper_kpc": 5.000000000000004
+          },
+          "first_competitor_if_relabelled": {
+            "first_star_id": 1,
+            "stellar_mass_msun": 200.0,
+            "aperture_fraction": 0.3,
+            "displacement_proper_kpc": 2.0000000000000018
+          },
+          "untagged_fraction_to_tie": 0.28571428571428575
+        }
+      }
+    },
+    "all_four_selected": true,
+    "common_threshold_interval": [
+      0.49,
+      0.55
+    ],
+    "lower_changes_below": [
+      [
+        "l13",
+        "l"
+      ]
+    ],
+    "upper_changes_at": [
+      [
+        "l12",
+        "q"
+      ]
+    ],
+    "minimum_untagged_fraction_to_tie": 0.01960784313725492,
+    "scope": "Intervals include the lower endpoint and exclude the upper endpoint on [0,1). An empty selection can remain empty. Retagging must exceed the tie fraction of untagged aperture gas to admit a higher-ranked candidate at fixed gas mass. These are catalogue tests. They do not identify common descendants, measure stellar recycling or model changes to star formation or gas dynamics."
+  }
+}
