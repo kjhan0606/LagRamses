@@ -1,0 +1,4 @@
+ordinary max relative rms 1.3579214132771295e-10
+twin max relative rms 2.3871937237816584e-13
+1 log10 growth 24.03456758766962 log10 starting response per unit noise -38.03456758766962
+8 log10 growth 192.5151753402856 log10 starting response per unit noise -206.5151753402856

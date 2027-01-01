@@ -53,7 +53,20 @@ base grid out to eight cycles per box. The rounding test concerns unit
 transfer functions before applying the noise coefficients.
 The job writes compact results under
 `/gpfs/kjhan/RAR_QUMOND/analysis/bimond_g451_matter_1923646`.
-Check the completion marker and comparison file before quoting results.
+The [completed integration](grammar/comparison.json) has a maximum
+relative RMS error across the six transfer channels of 2.20 × 10⁻⁵,
+1.38 × 10⁻⁶ and 8.66 × 10⁻⁸ at 32,768, 65,536 and 131,072 steps,
+respectively. Each doubling reduced the errors by factors of 15.91
+to 15.97 across the six fields and both relative state variables.
+All 1,054 harmonics have indistinguishable initial displacement and
+drift between sectors when rounded separately. The [analytic mesh
+test](../bimond_g451_dust_grid_1923738/) uses the same base noise,
+times and regular modes. The mesh test includes the spatial projection
+and reports a separate error measure.
+
+Check the compact records with `sha256sum -c bundle.sha256`.
+Run `python3 -IsB verify.py` in this repository to verify convergence
+and the original source digests from the recorded Git revision.
 
 The adopted endpoint normalization tests numerical precision only.
 No primordial spectrum follows from the chosen ratio of the regular

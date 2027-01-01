@@ -1,0 +1,29 @@
+test_atomic_rejection (test_dust_grid.Dust.test_atomic_rejection) ... ok
+test_both_independent_solutions (test_dust_grid.Dust.test_both_independent_solutions) ... ok
+test_long_wave_limit (test_dust_grid.Dust.test_long_wave_limit) ... ok
+test_restarted_grid_and_face_flux (test_dust_grid.Dust.test_restarted_grid_and_face_flux) ... ok
+test_scaled_large_gain (test_dust_grid.Dust.test_scaled_large_gain) ... ok
+test_small_step (test_dust_grid.Dust.test_small_step) ... ok
+test_evolution (test_chart_fft.Grid.test_evolution) ... ok
+test_flux_and_restriction (test_chart_fft.Grid.test_flux_and_restriction) ... ok
+test_reject (test_chart_fft.Grid.test_reject) ... ok
+test_sector_isolation (test_chart_fft.Grid.test_sector_isolation) ... ok
+test_signed_modes_and_phase (test_chart_fft.Grid.test_signed_modes_and_phase) ... ok
+test_equal (test_shared_native.Interface.test_equal) ... ok
+test_no_partial_commit (test_shared_native.Interface.test_no_partial_commit) ... ok
+test_projection (test_shared_native.Interface.test_projection) ... ok
+test_relative_sign (test_shared_native.Interface.test_relative_sign) ... ok
+test_zero_mobility (test_shared_native.Interface.test_zero_mobility) ... ok
+test_free_streaming (test_shared_tracks.Tracers.test_free_streaming) ... ok
+test_separate_trajectories (test_shared_tracks.Tracers.test_separate_trajectories) ... ok
+test_split_and_rollback (test_shared_tracks.Tracers.test_split_and_rollback) ... ok
+test_density_sources_force_and_common_mode_is_closed (test_shared_matter.Matter.test_density_sources_force_and_common_mode_is_closed) ... ok
+test_momentum_at_zero_mobility (test_shared_matter.Matter.test_momentum_at_zero_mobility) ... ok
+test_relative_mode_survives_rounded_sector_equality (test_shared_matter.Matter.test_relative_mode_survives_rounded_sector_equality) ... ok
+test_split_and_failed_interval (test_shared_matter.Matter.test_split_and_failed_interval) ... ok
+test_time_dependent_constraint (test_shared_matter.Matter.test_time_dependent_constraint) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.162s
+
+OK
