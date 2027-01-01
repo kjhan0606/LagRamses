@@ -42,6 +42,42 @@ continuous and restarted calculations on one and four ranks. It should
 follow the remnant ID, both feedback budgets and the refreshed force
 into the next common step.
 
+## Accretion and capture at the endpoint
+
+The first update samples the gas for Bondi accretion. The accretion
+routine then multiplies the rate by the completed interval's level
+time step. At fixed gas properties, the uncapped rate for a combined
+black hole scales as \((m_1+m_2)^2\), whereas the sum for the two
+original bodies scales as \(m_1^2+m_2^2\). The integration plan under
+review applies the completed interval's accretion and AGN feedback
+to the original bodies, then compacts any FoF groups and republishes
+their gravity for the next interval. Fable and Opus 5 both ended
+their read-only requests without a verdict on this ordering.
+
+## Radial captures with zero orbital angular momentum
+
+The four archived ΛCDM controls, with one and eight ranks and two
+tree orders, each logged a NaN remnant spin for a pair with zero
+relative velocity and zero initial spins. The orbit fit divided
+by the magnitude of a zero angular momentum vector. The correction
+uses zero orbital spin contribution when the orbital axis is
+undefined and stores a zero vector for a zero-spin remnant.
+A floating-point trap test passed for a radial pair, a radial
+pair with input spin, and a pair with an orbital axis.
+[Archived controls](../g434_sink_merge_audit_1766890/README.md) and
+[remnant spin code](../../../patch/lagRamses/sink_particle.kjhan.f90).
+
+Grammar job 1920455 rebuilds the sink object in isolation and runs
+the original and corrected executables on the same archived
+initial state. Each uses one rank with 4 GiB. The job requests
+15 minutes and an unreachable output at \(a=1.1\). It compares
+the two capture ledgers, the surviving ID and mass in the
+sink log, and the spin. The effective namelists are under
+`/gpfs/kjhan/RAR_QUMOND/runs/g451_sink_spin_wTiXwETr`.
+The submission manifest is under
+`/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_spin_submission_5oUBMdhV`.
+The job was pending at registration. [Regression script](../../tools/g451_sink_spin_regression.sbatch).
+
 ## Checkpoint validation
 
 The G451 continuation audit can now reconcile a missing black hole ID
