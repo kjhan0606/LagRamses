@@ -1,0 +1,5 @@
+Replays of three steps starting at G451 QUMOND step 779, redshift 39 on 64 MPI ranks.
+Four arms in reference, shared FFT, shared FFT, reference order on the same allocation.
+Effective input: /gpfs/kjhan/RAR_QUMOND/analysis/g451_z39_fft_replay_rbsAIQC6/effective.nml. Existing input checkpoint: /gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5.
+noutput=1 at unreachable aout=1.1, tout=1e100, foutput=fbackup=1e9.
+New snapshots and backups: 0. Reserved working space: 4 GiB. Free bytes: 45324722765824.
