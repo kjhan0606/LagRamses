@@ -1,0 +1,139 @@
+{
+  "before_restart": {
+    "gas": {
+      "first_update": 621,
+      "completed_steps": 158,
+      "endpoint_step": 779,
+      "z": 38.999999999999936,
+      "log": "z39/rank_0.log",
+      "prefix_bytes": 7397120,
+      "prefix_sha256": "695d09f2d287d5a2e1167a43efcd50bd3d4a43269c37d953a4bdfe1a38d5cd93",
+      "max_mass_drift": 1.1546319456101628e-14,
+      "max_residual": 9.740338360459414e-10,
+      "max_fractional_phantom_imbalance": 5.697613346364502e-15,
+      "min_rms_acceleration_code": 1.496984806089556e-05,
+      "peak_print_error": 0.0004952818293149086,
+      "econs_printed": 0.999,
+      "econs_reconstructed": 0.9985932939007166,
+      "energy_code": 3.802778422140021e-08,
+      "eint_printed": 3.1e-11,
+      "change_from_previous": 3.17580840652194e-08,
+      "net_cooling_heating_code": 1.4278215669512632e-13,
+      "largest_source_balance_error": 5.253685125522978e-16
+    },
+    "field": {
+      "first": [
+        621.0,
+        -50.4539181093034,
+        48559365.0,
+        22.0,
+        22.0,
+        9.482197556727124e-10,
+        7.760365312951997e-10,
+        3.502506691246648e-15,
+        -9.211483301390516e-21,
+        1.496984806089556e-05
+      ],
+      "last": [
+        778.0,
+        -43.7418147893027,
+        48640530.0,
+        0.0,
+        0.0,
+        7.953085109611269e-10,
+        6.397506573446854e-10,
+        2.701613492972761e-15,
+        9.740878893424454e-21,
+        3.746211194010747e-05
+      ],
+      "time_advance": {
+        "max_abs_fraction": 0.005976638206270035,
+        "label": 776,
+        "median_abs_fraction": 0.005815981226844902,
+        "sum_abs_log_change": 0.9172920321774561
+      },
+      "regrid": {
+        "max_abs_fraction": 3.5345559812327565e-10,
+        "label": 706,
+        "median_abs_fraction": 2.4993285219210293e-11,
+        "sum_abs_log_change": 7.147822556515366e-09
+      },
+      "refresh": {
+        "max_abs_fraction": 5.551115123125783e-16,
+        "label": 671,
+        "median_abs_fraction": 0.0,
+        "sum_abs_log_change": 1.6653345369377348e-15
+      },
+      "changed_leaf_counts": 158
+    }
+  },
+  "after_restart": {
+    "gas": {
+      "first_update": 779,
+      "completed_steps": 47,
+      "endpoint_step": 826,
+      "z": 36.24351646605618,
+      "log": "z29/rank_0.log",
+      "prefix_bytes": 2138076,
+      "prefix_sha256": "9f65ea1a0f4ec23b6550f0e79e72161094a1ff05c79c60e376d5d7bf97bdc6f0",
+      "max_mass_drift": 2.1538326677728037e-14,
+      "max_residual": 8.311215073812531e-10,
+      "max_fractional_phantom_imbalance": 4.916519587939005e-15,
+      "min_rms_acceleration_code": 3.746211194010746e-05,
+      "peak_print_error": 0.00039057571998502016,
+      "econs_printed": 0.999,
+      "econs_reconstructed": 0.9991841435968855,
+      "energy_code": 6.55871920075801e-08,
+      "eint_printed": 3.19e-11,
+      "change_from_previous": 2.7559407786179886e-08,
+      "net_cooling_heating_code": 5.6432347101121043e-14,
+      "largest_source_balance_error": 2.9263820130380326e-16
+    },
+    "field": {
+      "first": [
+        779.0,
+        -43.7418147893027,
+        48640530.0,
+        22.0,
+        22.0,
+        7.952857648191364e-10,
+        6.397544642783578e-10,
+        2.17629975822806e-15,
+        9.68793933422106e-21,
+        3.746211194010746e-05
+      ],
+      "last": [
+        825.0,
+        -41.7443147893028,
+        48740140.0,
+        0.0,
+        0.0,
+        8.191607662554199e-10,
+        6.582982504311572e-10,
+        2.567259675562736e-15,
+        1.058791184067875e-21,
+        4.969630008923247e-05
+      ],
+      "time_advance": {
+        "max_abs_fraction": 0.006091810818250831,
+        "label": 825,
+        "median_abs_fraction": 0.006030577209461985,
+        "sum_abs_log_change": 0.2826004140254958
+      },
+      "regrid": {
+        "max_abs_fraction": 1.848321495856453e-10,
+        "label": 787,
+        "median_abs_fraction": 4.3002934546620963e-11,
+        "sum_abs_log_change": 2.5472510768391226e-09
+      },
+      "refresh": {
+        "max_abs_fraction": 3.3306690738754696e-16,
+        "label": 805,
+        "median_abs_fraction": 0.0,
+        "sum_abs_log_change": 1.5543122344752192e-15
+      },
+      "changed_leaf_counts": 47
+    }
+  },
+  "restart_relative_norm_change": -2.220446049250313e-16
+}
