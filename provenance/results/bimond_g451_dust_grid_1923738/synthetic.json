@@ -1,0 +1,12 @@
+{
+ "modes": [[1,0,0],[0,1,0],[0,0,8]],
+ "coefficients_real_imag": [[0,1],[1,0],[-0.75,0]],
+ "errors": {
+  "full_mesh_rms": 2.530448962305727e-10,
+  "direct_sum_rms": 2.53044896242845e-10,
+  "split_mesh_rms": 1.661087301777048e-10,
+  "split_state_max": 2.55351295663786e-13,
+  "final_difference_max": 1.3000711618360583e-13,
+  "continuity_max": 8.029004938502794e-16
+ }
+}
