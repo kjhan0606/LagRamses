@@ -1,0 +1,3 @@
+z39 ['already-registered', 'z39', '25']
+z29 ['register-from-l12', 'z29', 'l12-z39', '81', '26', '28'] ['advance-resolution', '81', '401', '402', '26']
+z24 ['register-from-l12', 'z24', 'l12-z39', '81', '29', '31'] ['advance-resolution', '81', '401', '402', '29']

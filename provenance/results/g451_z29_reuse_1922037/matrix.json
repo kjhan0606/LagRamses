@@ -1,0 +1,197 @@
+[
+  {
+    "first_eligible": "z39",
+    "action": [
+      "already-registered",
+      "z39",
+      "25"
+    ],
+    "continuation": null
+  },
+  {
+    "first_eligible": "z29",
+    "action": [
+      "already-registered",
+      "z29",
+      "28"
+    ],
+    "continuation": null
+  },
+  {
+    "first_eligible": "z24",
+    "action": [
+      "register",
+      "z24",
+      "81",
+      "29",
+      "31"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "29"
+    ]
+  },
+  {
+    "first_eligible": "z19",
+    "action": [
+      "register",
+      "z19",
+      "81",
+      "32",
+      "34"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "32"
+    ]
+  },
+  {
+    "first_eligible": "z14",
+    "action": [
+      "register",
+      "z14",
+      "81",
+      "35",
+      "37"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "35"
+    ]
+  },
+  {
+    "first_eligible": "z9",
+    "action": [
+      "register",
+      "z9",
+      "81",
+      "38",
+      "40"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "38"
+    ]
+  },
+  {
+    "first_eligible": "z7",
+    "action": [
+      "register",
+      "z7",
+      "81",
+      "41",
+      "43"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "41"
+    ]
+  },
+  {
+    "first_eligible": "z4",
+    "action": [
+      "register",
+      "z4",
+      "81",
+      "44",
+      "46"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "44"
+    ]
+  },
+  {
+    "first_eligible": "z3",
+    "action": [
+      "register",
+      "z3",
+      "81",
+      "47",
+      "49"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "47"
+    ]
+  },
+  {
+    "first_eligible": "z2",
+    "action": [
+      "register",
+      "z2",
+      "81",
+      "50",
+      "52"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "50"
+    ]
+  },
+  {
+    "first_eligible": "z1",
+    "action": [
+      "register",
+      "z1",
+      "81",
+      "53",
+      "55"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "53"
+    ]
+  },
+  {
+    "first_eligible": "z0",
+    "action": [
+      "register",
+      "z0",
+      "81",
+      "56",
+      "58"
+    ],
+    "continuation": [
+      "advance-resolution",
+      "81",
+      "401",
+      "402",
+      "56"
+    ]
+  },
+  {
+    "first_eligible": null,
+    "action": [
+      "no-comparable-epoch"
+    ],
+    "continuation": null
+  }
+]
