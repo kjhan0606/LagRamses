@@ -51,6 +51,86 @@ def fixture():
 
 
 class JointProjectedComparison(unittest.TestCase):
+    def force_fixture(self, offset):
+        resolution, sky, counts = fixture()
+        for profile in resolution["profiles"].values():
+            for ring in profile["models"]["l"]["rings"]:
+                for name, boost in (("newtonian_total",.3),("newtonian_baryon",0.),("qumond",.3+offset)):
+                    ring["fixed_source_"+name+"_acceleration_m_s2"] = {
+                        mesh:gbar*10.**boost for mesh,gbar in ring["g_bar"].items()}
+        return resolution, sky, counts
+
+    def ordering(self, args):
+        interval, = joint_intervals(*args)["intervals"]
+        return interval["force_ordering"]
+
+    def test_fixed_baryons_reverse_or_preserve_ordering(self):
+        for fixed, expected in ((.4,"reverses_after_subtraction"),(.05,"persists_after_subtraction")):
+            out = self.ordering(self.force_fixture(fixed))
+            json.dumps(out,allow_nan=False)
+            self.assertEqual(out["tracks"],18)
+            span = out["open_intervals_gbar_m_s2"]
+            self.assertIsNone(span["q_below_l"]["projected"])
+            for key in ("projected",expected):
+                np.testing.assert_allclose(np.log10(span["q_above_l"][key]),[-10.49,-10.01])
+            for case in out["by_inclination_and_level"]:
+                terms = case["components"]
+                for key,value in (("fixed_baryon_contrast",fixed),("remove_cdm",-.3),
+                                  ("change_force_on_baryons",.3+fixed),("remainder",.2-fixed)):
+                    np.testing.assert_allclose(terms[key]["fine_endpoint_pair_median_dex"],value)
+
+    def test_shared_mesh_cancels_correlated_error(self):
+        args = self.force_fixture(.188)
+        for p in args[0]["profiles"].values():
+            for ring in p["models"]["l"]["rings"]:
+                for mesh,step in zip(("base","fine","wide"),(-.01,0.,.01),strict=True):
+                    ring["fixed_source_qumond_acceleration_m_s2"][mesh] *= 10.**step
+        result = self.ordering(args)
+        for case in result["by_inclination_and_level"]:
+            terms = case["components"]
+            # Subtracting endpoints of independent ranges would give -0.018.
+            np.testing.assert_allclose(terms["remainder"]["range_dex"],[.002,.022])
+        self.assertIsNotNone(result["open_intervals_gbar_m_s2"]["q_above_l"]["persists_after_subtraction"])
+
+    def test_both_resolutions_and_all_views_required(self):
+        args = self.force_fixture(.4)
+        for ring in args[0]["profiles"]["l12"]["models"]["l"]["rings"]:
+            ring["fixed_source_qumond_acceleration_m_s2"] = ring["fixed_source_newtonian_total_acceleration_m_s2"]
+        span = self.ordering(args)["open_intervals_gbar_m_s2"]["q_above_l"]
+        self.assertIsNotNone(span["projected"])
+        self.assertIsNone(span["persists_after_subtraction"])
+        self.assertIsNone(span["reverses_after_subtraction"])
+        for sky in args[1].values():
+            for model in ("l","q"):
+                views = sky["models"][model]["views"]
+                extra = deepcopy(views[0])
+                extra["inclination_deg"] = 45
+                if model=="l":
+                    for ring in extra["rings"]:
+                        ring["projected_kms"] *= 2
+                views.append(extra)
+        outcome = self.ordering(args)
+        self.assertEqual(outcome["tracks"],36)
+        for side in outcome["open_intervals_gbar_m_s2"].values():
+            self.assertIsNone(side["projected"])
+
+    def test_sign_intersection_between_samples(self):
+        from g451_force_ordering import simultaneous_sign
+        # Neither endpoint nor the midpoint shows the common positive sign.
+        lines = [[-.1,.9],[.3,-.7]]
+        np.testing.assert_allclose(np.log10(simultaneous_sign(lines,1,[-11.,-10.])),[-10.9,-10.7])
+        self.assertIsNone(simultaneous_sign(lines,-1,[-11.,-10.]))
+        self.assertIsNone(simultaneous_sign([[1.e-14,1.e-14]],1,[-11.,-10.]))
+
+    def test_no_claim_with_coarse_particles_or_missing_force(self):
+        args = self.force_fixture(.4)
+        args[2]["l12"]["l"]["apertures"][1]["coarse_cdm_count"]=1
+        self.assertEqual(self.ordering(args)["status"],"coarse_cdm_inside_outer_radius")
+        args = self.force_fixture(.4)
+        ring = args[0]["profiles"]["l12"]["models"]["l"]["rings"][1]
+        ring["fixed_source_qumond_acceleration_m_s2"]["wide"]=-1.e-10
+        self.assertEqual(self.ordering(args)["status"],"incomplete_fixed_source_forces")
+
     def test_use_each_azimuth_and_source_mesh_at_both_endpoints(self):
         # First let the two rows switch order. Then shift all tracks by
         # the same amount to detect any mixing of endpoint extrema.

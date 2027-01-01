@@ -12,6 +12,7 @@ import numpy as np
 from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate, segments
 from g451_l13_history import EPOCHS, projection_decision
 from g451_pressure import momentum_contrast
+from g451_force_ordering import ordering
 from g451_sky_rotation import paired_views
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, streaming_radii_by_model
 from zoom_stellar_groups import measure as stellar_catalogue
@@ -131,11 +132,13 @@ def joint_intervals(resolution, projections, particles):
         clean = all(outer[k]["l"]["coarse_cdm_count"] == 0 for k in LEVELS)
         inclinations = sorted(set.intersection(*(set(s.projected) for s in tracks)))
         views = []
+        endpoints = {}
         log_points = np.linspace(math.log10(lo), math.log10(hi), 3)
         log_reference = empirical_log_g(10.**log_points)
         for inc in inclinations:
             samples = []
             values = {k: [projected_acceleration(pair[k], inc, x) for x in log_points] for k in LEVELS}
+            endpoints[inc] = {k: (values[k][0], values[k][-1]) for k in LEVELS}
             profiles = {k: {m: profile_statistics([s[m] for s in values[k]], log_reference)
                             for m in MODELS} for k in LEVELS}
             dynamics = {k: dynamical_residuals(pair[k], values[k], log_points, log_reference,
@@ -163,6 +166,7 @@ def joint_intervals(resolution, projections, particles):
                             gravity_frame="proper_relative" if relative_gravity else "peculiar",
                             radial_momentum=(momentum_contrast(resolution["profiles"], pair, log_points,
                                                                relative_gravity) if views else None),
+                            force_ordering=ordering(pair, endpoints, log_points[[0,-1]], clean),
                             outer_apertures=outer, no_coarse_cdm_enclosed=clean, views=views))
     supported = [r for r in records if r["views"]]
     clear = [r for r in supported if r["no_coarse_cdm_enclosed"]]
