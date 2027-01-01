@@ -30,6 +30,40 @@ class RotationTests(unittest.TestCase):
         np.testing.assert_allclose(got["spin_axis"],rotation[:,2],atol=1e-12)
         np.testing.assert_allclose([got["kappa_co"],got["specific_j_kpc_kms"],got["rms_speed_kms"]],
                                    [.75,25.,50.],atol=1e-12)
+        self.assertAlmostEqual(got["effective_stellar_count"], 25.6)
+        self.assertEqual(got["leave_one_out_spin"]["defined_axes"], len(mass))
+        self.assertAlmostEqual(got["leave_one_out_spin"]["maximum_axis_change_deg"], 0.)
+
+    def test_omission_recomputes_centre_and_bulk_velocity(self):
+        positions = np.array([[2., 1., 0.], [-1., 2., .5], [0., -1., 1.], [-3., 1., 1.]])
+        velocities = np.array([[-1., 8., 5.], [1., -2., 3.], [4., 5., 1.], [7., 4., -2.]])
+        masses = np.array([8., 4., 2., 1.])
+        centred = positions - np.average(positions, weights=masses, axis=0)
+        report = stellar_kinematics(centred, velocities, masses)
+
+        def direct_direction(indices):
+            weights = masses[indices]
+            x, v = positions[indices], velocities[indices]
+            x -= np.average(x, weights=weights, axis=0)
+            v -= np.average(v, weights=weights, axis=0)
+            angular_momentum = np.average(np.cross(x, v), weights=weights, axis=0)
+            return angular_momentum / np.linalg.norm(angular_momentum)
+
+        whole = direct_direction(np.arange(len(masses)))
+        others = np.array([direct_direction(np.flatnonzero(np.arange(len(masses)) != i))
+                           for i in range(len(masses))])
+        max_angle = np.degrees(np.arccos(np.clip(others @ whole, -1., 1.))).max()
+        np.testing.assert_allclose(report["spin_axis"], whole)
+        self.assertEqual(report["leave_one_out_spin"]["defined_axes"], len(masses))
+        self.assertAlmostEqual(report["leave_one_out_spin"]["maximum_axis_change_deg"], max_angle)
+
+    def test_two_particle_rotation_does_not_define_reduced_axes(self):
+        report = stellar_kinematics(np.array([[-2., 0., 0.], [1., 0., 0.]]),
+                                    np.array([[0., -2., 0.], [0., 1., 0.]]),
+                                    np.array([1., 2.]))
+        self.assertEqual(report["kappa_co"], 1.)
+        self.assertEqual(report["leave_one_out_spin"],
+                         dict(defined_axes=0, undefined_axes=2, maximum_axis_change_deg=None))
 
     def test_degenerate_axis(self):
         r=np.array([[1.,0,0],[-1.,0,0],[0,1.,0],[0,-1.,0]])
@@ -37,6 +71,7 @@ class RotationTests(unittest.TestCase):
             result=stellar_kinematics(r,v,np.ones(4))
             self.assertIsNone(result["spin_axis"])
             self.assertIsNone(result["kappa_co"])
+            self.assertIsNone(result["leave_one_out_spin"])
 
 
 def verify_native(path, link):

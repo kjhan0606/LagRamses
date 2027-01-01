@@ -12,6 +12,22 @@ from scipy.cluster.hierarchy import DisjointSet
 from ramses_snapshot_units import M_PER_KPC, physical_units
 
 
+def spin_after_omitting_each_star(weights, angular_momenta, mean_j, axis, angular_scale, eps):
+    """Measure the sensitivity of the oriented spin to omitting any one star."""
+    remaining = 1. - weights
+    contribution = weights[:, None] * angular_momenta
+    # Recentring both position and velocity after dropping particle i gives
+    # j_without_i = ((1-w_i) * mean_j - w_i * j_i) / (1-w_i)**2.
+    # The denominator is positive and does not affect the direction.
+    numerators = remaining[:, None] * mean_j - contribution
+    tolerance = eps * (remaining * angular_scale + np.linalg.norm(contribution, axis=1))
+    valid = (remaining > eps) & (np.linalg.norm(numerators, axis=1) > tolerance)
+    directions = numerators[valid]
+    angles = np.degrees(np.arctan2(np.linalg.norm(np.cross(directions, axis), axis=1), directions @ axis))
+    return dict(defined_axes=int(valid.sum()), undefined_axes=int((~valid).sum()),
+                maximum_axis_change_deg=float(angles.max()) if angles.size else None)
+
+
 def stellar_kinematics(r_kpc, velocity_kms, mass):
     """Use all member stars, in the mass-centroid and bulk-velocity frame."""
     # Subtract a reference velocity before summing to preserve small dispersions.
@@ -21,14 +37,17 @@ def stellar_kinematics(r_kpc, velocity_kms, mass):
     v2 = np.einsum("ij,ij->i", v, v)
     weights = mass / mass.sum()
     mean_v2 = weights @ v2
-    j = weights @ np.cross(r_kpc, v)
+    angular_momenta = np.cross(r_kpc, v)
+    j = weights @ angular_momenta
     spin = np.linalg.norm(j)
     radius = np.linalg.norm(r_kpc, axis=1)
+    angular_scale = weights @ (radius * np.sqrt(v2))
     eps = 64 * np.finfo(float).eps
     row = dict(bulk_velocity_kms=(velocity_kms[0] + mean_offset).tolist(),
                specific_j_kpc_kms=float(spin), rms_speed_kms=float(np.sqrt(mean_v2)),
-               spin_axis=None, kappa_co=None)
-    if spin <= eps * (weights @ (radius*np.sqrt(v2))) or mean_v2 == 0:
+               spin_axis=None, kappa_co=None, effective_stellar_count=float(1. / (weights @ weights)),
+               leave_one_out_spin=None)
+    if spin <= eps * angular_scale or mean_v2 == 0:
         return row
     axis = j / spin
     # axis x r points along positive azimuth, with magnitude R_cyl.
@@ -40,7 +59,9 @@ def stellar_kinematics(r_kpc, velocity_kms, mass):
     fraction = (weights @ np.maximum(v_phi, 0.)**2) / mean_v2
     if not 0 <= fraction <= 1. + eps:
         raise ValueError("Invalid co-rotating kinetic energy fraction")
-    row.update(spin_axis=axis.tolist(), kappa_co=float(min(1., fraction)))
+    row.update(spin_axis=axis.tolist(), kappa_co=float(min(1., fraction)),
+               leave_one_out_spin=spin_after_omitting_each_star(
+                   weights, angular_momenta, j, axis, angular_scale, eps))
     return row
 
 
