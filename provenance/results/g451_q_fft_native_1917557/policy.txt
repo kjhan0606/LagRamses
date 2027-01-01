@@ -1,0 +1,5 @@
+Four MPI ranks. Identical eight-step QUMOND stellar and sink tests.
+Verified baseline and 2 recompiled QUMOND objects for fft-pair.
+Effective namelists /gpfs/kjhan/RAR_QUMOND/analysis/g451_fft_native_1917557/baseline/effective.nml and /gpfs/kjhan/RAR_QUMOND/analysis/g451_fft_native_1917557/reused/effective.nml.
+noutput=1 at aout=1.1 and tout=1e100. One native dump per arm through foutput=8.
+Estimated 52 MiB per dump and zero backups. Available bytes 45928081784832.

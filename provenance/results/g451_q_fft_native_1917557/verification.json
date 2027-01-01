@@ -1,0 +1,49 @@
+{
+  "step": 8,
+  "aexp": 0.020253654781614807,
+  "stars": 65,
+  "sinks": 2,
+  "datasets": 250,
+  "groups": 24,
+  "snapshot_file_bytes": [
+    44616872,
+    44616872
+  ],
+  "max_relative_field_difference": 8.695571174378862e-15,
+  "publications": 20,
+  "shared_fft_setups": 20,
+  "shared_fft_setup_seconds": 0.025878,
+  "maximum_relative_solver_residual": 9.374612569692233e-10,
+  "coarse_step_seconds": {
+    "baseline": [
+      0.18,
+      0.35,
+      0.54,
+      0.78,
+      1.03,
+      1.22,
+      1.45,
+      1.65
+    ],
+    "reused": [
+      0.18,
+      0.34,
+      0.54,
+      0.78,
+      1.03,
+      1.22,
+      1.44,
+      1.65
+    ]
+  },
+  "verified_ledger_records": {
+    "RAR_STELLAR_COMMIT_V1": 228,
+    "RAR_AGN_COMMIT_V1": 171,
+    "RAR_QUMOND_SOURCE_GENERATION_V1": 80,
+    "RAR_STELLAR_BIRTH_V1": 65,
+    "RAR_NATIVE_SINK_ACCRETION_V1": 18981
+  },
+  "max_birth_donor_relative_difference": 4.2818360015095244e-13,
+  "max_accretion_event_relative_difference": 5.078992233196156e-15,
+  "max_accretion_budget_relative_difference": 0.0
+}
