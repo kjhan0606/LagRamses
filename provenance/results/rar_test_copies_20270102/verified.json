@@ -1,0 +1,22 @@
+{
+  "time": "2027-01-02T02:43:12.566027+09:00",
+  "shared_files": 45,
+  "replacements": 259,
+  "duplicate_net_bytes": 18820772864,
+  "removed_snapshots": 1,
+  "snapshot_bytes": 3585654784,
+  "net_allocated_bytes": 22406427648,
+  "net_gib": 20.8676118850708,
+  "full_sha256_files": 308,
+  "checkpoints": 5,
+  "ic_files": 209,
+  "g451": {
+    "manifests": 52,
+    "distinct": 482,
+    "hashed": 324,
+    "metadata_only": 158,
+    "protected_paths": 832,
+    "missing": [],
+    "read_bytes": 105887367
+  }
+}
