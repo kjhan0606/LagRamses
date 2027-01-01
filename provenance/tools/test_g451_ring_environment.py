@@ -1,13 +1,37 @@
 """Check the periodic cutout mask and the controlled QUMOND field change."""
+import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import h5py
 import numpy as np
 
-from g451_ring_environment import exterior_contrast, exterior_vectors, load_parent
+from g451_ring_environment import RADII, AZIMUTHS, compare, exterior_contrast, exterior_vectors, load_parent
+from rar_zoom_ring_forces import measure
 from rar_zoom_source import point_forces
+
+
+def gas_snapshot(path, state, *, level=4, box_mpc_h=2.1):
+    with h5py.File(path, "w") as handle:
+        handle.create_group("header").attrs.update(
+            omega_m=float(np.float32(.0493017)), omega_b=.0493017, aexp=state["aexp"],
+            boxlen_ini=box_mpc_h, h0=70., boxlen=1., nboundary=0, levelmin=level, nlevelmax=level,
+            qumond_force_enabled=1, nstep_coarse=state["step"], qumond_source_generation=state["step"],
+        )
+        handle["particles/mass"] = np.empty(0)
+        handle["particles/ptypep"] = np.empty(0, dtype=int)
+        handle.create_group("sinks").attrs["nsink"] = 0
+        n = 2**level
+        parents = np.indices((n//2,)*3).reshape(3, -1).T
+        amr = handle.create_group(f"amr/level_{level}")
+        amr["son_flag"] = np.zeros(n**3, dtype=int)
+        handle[f"hydro/level_{level}/uold_1"] = np.ones(n**3)
+        for axis in range(3):
+            amr[f"xg_{axis+1}"] = (2*parents[:, axis]+1)/n
+            handle[f"particles/x_{axis+1}"] = np.empty(0)
+            handle[f"gravity/level_{level}/f_{axis+1}"] = np.zeros(n**3)
 
 
 class RingEnvironmentTests(unittest.TestCase):
@@ -15,19 +39,7 @@ class RingEnvironmentTests(unittest.TestCase):
         state = dict(step=621, active_stars=0, aexp=.02)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "snapshot.h5"
-            with h5py.File(path, "w") as handle:
-                handle.create_group("header").attrs.update(
-                    omega_m=float(np.float32(.0493017)), omega_b=.0493017, aexp=state["aexp"],
-                    boxlen_ini=25., h0=67.5, boxlen=1., nboundary=0, levelmin=1, nlevelmax=1,
-                    qumond_force_enabled=1, nstep_coarse=621, qumond_source_generation=621,
-                )
-                handle["particles/mass"] = np.empty(0)
-                handle.create_group("sinks").attrs["nsink"] = 0
-                handle["hydro/level_1/uold_1"] = np.ones(8)
-                amr = handle.create_group("amr/level_1")
-                amr["son_flag"] = np.zeros(8, dtype=int)
-                for i in range(1, 4):
-                    amr[f"xg_{i}"] = [.5]
+            gas_snapshot(path, state, level=1)
             mass, level, _ = load_parent(path, state)
             self.assertEqual(level, 1)
             self.assertTrue(np.all(mass > 0))
@@ -35,6 +47,23 @@ class RingEnvironmentTests(unittest.TestCase):
                 handle["header"].attrs["omega_m"] = .3
             with self.assertRaisesRegex(ValueError, "gas only"):
                 load_parent(path, state)
+
+    def test_resolved_native_ring_serializes_in_full_comparison(self):
+        state = dict(step=621, active_stars=0, aexp=.02)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshot.h5"
+            gas_snapshot(path, state)
+            mass, level, box = load_parent(path, state)
+            centre, normal = [.5, .5, .5], [0., 0., 1.]
+            native = measure(path, RADII, [0.], centre, normal, AZIMUTHS)["rings"]
+            rings = [dict(r_kpc=row["radius_physical_kpc"], inward_m_s2=row["inward_force_median_m_s2"],
+                          centre_hits=row["azimuths_in_center_leaf"], distinct_cells=row["distinct_leaf_cells"],
+                          max_cell_kpc=row["cell_width_physical_min_median_max_kpc"][-1]) for row in native]
+            frame = dict(xyz_box=centre, j_kpc_kms=normal, rings=rings)
+            with patch("g451_ring_environment.LAYOUTS", (("test", 0, 8),)):
+                result = compare(path, mass, level, box, frame)
+        data = json.loads(json.dumps(result, allow_nan=False))
+        self.assertIs(data["layouts"]["test"]["rings"][-1]["native_resolved"], True)
 
     def test_complement_wraps_and_uses_parent_mean(self):
         n = 16

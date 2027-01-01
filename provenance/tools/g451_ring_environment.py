@@ -110,7 +110,7 @@ def compare(snapshot, mass, level, box_kpc, frame):
             old = previous[r]
             rows.append(dict(
                 radius_proper_kpc=float(r),
-                native_resolved=old["centre_hits"] == 0 and r >= 2*old["max_cell_kpc"],
+                native_resolved=bool(old["centre_hits"] == 0 and r >= 2*old["max_cell_kpc"]),
                 distinct_native_leaves=old["distinct_cells"],
                 native_qumond_m_s2=old["inward_m_s2"],
                 cutout_newtonian_m_s2=float(medians[0, i]),
