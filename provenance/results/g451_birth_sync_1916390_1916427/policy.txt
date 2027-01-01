@@ -1,0 +1,5 @@
+Four MPI ranks. Identical eight-step QUMOND stellar and sink tests.
+Verified cooling baseline and one recompiled QUMOND runtime object.
+Effective namelists /gpfs/kjhan/RAR_QUMOND/analysis/g451_birth_sync_1916390/baseline/effective.nml and /gpfs/kjhan/RAR_QUMOND/analysis/g451_birth_sync_1916390/reused/effective.nml.
+noutput=1 at aout=1.1 and tout=1e100. One native dump per arm through foutput=8.
+Estimated 52 MiB per dump and zero backups. Available bytes 43848478752768.

@@ -1,0 +1,42 @@
+{
+  "step": 8,
+  "aexp": 0.020253654781614807,
+  "stars": 65,
+  "sinks": 2,
+  "datasets": 250,
+  "groups": 24,
+  "snapshot_file_bytes": [
+    44616872,
+    44616872
+  ],
+  "cooling_records_per_arm": 128,
+  "coarse_step_seconds": {
+    "baseline": [
+      0.18,
+      0.35,
+      0.54,
+      0.78,
+      1.03,
+      1.23,
+      1.46,
+      1.66
+    ],
+    "reused": [
+      0.18,
+      0.35,
+      0.54,
+      0.78,
+      1.03,
+      1.22,
+      1.45,
+      1.65
+    ]
+  },
+  "verified_ledger_records": {
+    "RAR_STELLAR_BIRTH_V1": 65,
+    "RAR_STELLAR_COMMIT_V1": 228,
+    "RAR_AGN_COMMIT_V1": 171,
+    "RAR_NATIVE_SINK_ACCRETION_V1": 18981,
+    "RAR_QUMOND_SOURCE_GENERATION_V1": 80
+  }
+}
