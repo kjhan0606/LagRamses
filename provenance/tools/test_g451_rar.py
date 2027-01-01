@@ -91,6 +91,12 @@ class PairTests(unittest.TestCase):
                 self.assertAlmostEqual(sum(terms[k] for k in
                     ("fixed_lcdm_baryons", "different_realized_baryons",
                      "native_qumond_minus_fixed_source")), terms["native_difference"])
+                path = c["lcdm_cutout_path_dex"][grid]
+                self.assertLess(path["remove_cdm"], 0.)
+                self.assertAlmostEqual(sum(path.values()), terms["fixed_lcdm_baryons"])
+                self.assertAlmostEqual(a["fixed_source_newtonian_baryon_acceleration_m_s2"][grid],
+                                       a["g_bar"][grid])
+                self.assertNotIn("fixed_source_newtonian_total_acceleration_m_s2", b)
             for channel,factor in (("gravity",3.),("rotation",4.)):
                 r = c["q_minus_l_dex"][channel]
                 self.assertAlmostEqual(r["fine"],np.log10(factor),places=10)
@@ -111,6 +117,9 @@ class PairTests(unittest.TestCase):
         self.assertGreater(ring["g_sink"]["fine"], 0.)
         key = "fixed_source_qumond_acceleration_m_s2"
         self.assertGreater(ring[key]["fine"], ref[key]["fine"])
+        for component in ("newtonian_baryon", "newtonian_total"):
+            newtonian = f"fixed_source_{component}_acceleration_m_s2"
+            self.assertGreater(ring[newtonian]["fine"], ref[newtonian]["fine"])
 
     def test_incomplete_fixed_source_leaves_native_rar_available(self):
         output = self.run_pair()["models"]

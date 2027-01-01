@@ -237,9 +237,10 @@ def ring_directions(normal, azimuths):
 
 
 def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_systemic_kms=None,
-            baryon_grid=None, baryon_anchor_level=None, fixed_source_qumond=False, tracer_density_index=None):
-    if fixed_source_qumond and baryon_grid is None:
-        raise ValueError("A fixed-source QUMOND measurement requires a baryon grid")
+            baryon_grid=None, baryon_anchor_level=None, fixed_source_qumond=False,
+            fixed_source_cdm=False, tracer_density_index=None):
+    if (fixed_source_qumond or fixed_source_cdm) and baryon_grid is None:
+        raise ValueError("A fixed-source force measurement requires a baryon grid")
     if tracer_density_index is not None and ideal_gas_systemic_kms is None:
         raise ValueError("Gas tracer kinematics require the gas velocity frame")
     radii, heights, center, normal = map(np.asarray, (radii, heights, center, normal))
@@ -337,8 +338,8 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
 
     if baryon_grid is not None:
         from rar_zoom_source import extract, point_forces
-        (gas_stars, sinks), _, meta = extract(snapshot, center, *baryon_grid,
-                                               anchor_level=baryon_anchor_level, split_sinks=True)
+        (gas_stars, sinks), cdm, meta = extract(snapshot, center, *baryon_grid,
+                                                 anchor_level=baryon_anchor_level, split_sinks=True)
         at = meta["center_grid"] + displacement / meta["cell_kpc"]
         directions = np.broadcast_to(radial, displacement.shape)
         def project(mass, *, solve_qumond=False):
@@ -355,12 +356,19 @@ def measure(snapshot, radii, heights, center, normal, azimuths, *, ideal_gas_sys
         if fixed_source_qumond:
             qumond_force = (gas_stars_fields["qumond"] if sinks is None else
                             project(gas_stars + sinks, solve_qumond=True)["qumond"])
+        if fixed_source_cdm:
+            cdm_force = (project(cdm)["baryon"] if meta["mass_msun"]["cdm"] > 0.
+                         else np.zeros_like(gas_stars_force))
+            total_force = gas_stars_force + sink_force + cdm_force
         result["baryon_source"] = meta
         result["baryon_boundary"] = "Periodic source grid with mean density removed"
         for i, (ring, gs, bh) in enumerate(zip(rings, gas_stars_force, sink_force, strict=True)):
             ring["newtonian_gas_stars_inward_median_m_s2"] = float(np.median(gs))
             ring["newtonian_sink_inward_median_m_s2"] = float(np.median(bh))
             ring["newtonian_baryon_inward_median_m_s2"] = float(np.median(gs+bh))
+            if fixed_source_cdm:
+                ring["newtonian_cdm_inward_median_m_s2"] = float(np.median(cdm_force[i]))
+                ring["newtonian_total_inward_median_m_s2"] = float(np.median(total_force[i]))
             if qumond_force is not None:
                 ring["fixed_source_qumond_inward_median_m_s2"] = float(np.median(qumond_force[i]))
             if ring["height_physical_kpc"] == 0:

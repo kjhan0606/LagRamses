@@ -7,7 +7,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-from rar_zoom_matched_rar import empirical_log_g
+from rar_zoom_matched_rar import empirical_log_g, lcdm_source_steps
 from rar_zoom_ring_forces import measure
 from zoom_stellar_groups import measure as catalogue
 
@@ -15,7 +15,8 @@ MESHES = ("base", "fine", "wide")
 CHANNELS = {"gravity":"gravity_residual_dex", "rotation":"gas_rotation_residual_dex"}
 FIXED_SOURCE_SCOPE = (
     "Fixed-source QUMOND uses gas, stars and sinks in periodic cutouts with zero imposed external "
-    "acceleration. Each model uses its own stellar frame and gas-plus-stars empirical reference."
+    "acceleration. Each model uses its own stellar frame and gas-plus-stars empirical reference. "
+    "The Lambda CDM cutouts also give Newtonian forces with and without CDM."
 )
 
 
@@ -75,9 +76,14 @@ def reduce_ring(rows, dx):
         native_leaves=r["distinct_leaf_cells"], g_grav=r["inward_force_median_m_s2"],
         g_rot=r["gas_rotation_acceleration_m_s2"], g_bar=gbar,
         g_sink={k:v["newtonian_sink_inward_median_m_s2"] for k,v in rows.items()},
+        fixed_source_newtonian_baryon_acceleration_m_s2={
+            k:v["newtonian_baryon_inward_median_m_s2"] for k,v in rows.items()},
         fixed_source_qumond_acceleration_m_s2=fixed, fixed_source_qumond_residual_dex=fixed_residuals,
         residuals_dex=values, flags=sorted(flags),
     )
+    if "newtonian_total_inward_median_m_s2" in r:
+        result["fixed_source_newtonian_total_acceleration_m_s2"] = {
+            k:v["newtonian_total_inward_median_m_s2"] for k,v in rows.items()}
     if "gas_tracer" in gas:
         result["gas_tracer"] = gas["gas_tracer"]
     return result
@@ -119,7 +125,7 @@ def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_i
     data = {name:measure(path,radii,[0.],group["centre_box"],motion["spin_axis"],angles,
                          ideal_gas_systemic_kms=motion["bulk_velocity_kms"],
                          baryon_grid=grid,baryon_anchor_level=level,fixed_source_qumond=True,
-                         tracer_density_index=tracer_density_index)
+                         fixed_source_cdm=cat["cdm_records"] > 0,tracer_density_index=tracer_density_index)
             for name,grid in zip(MESHES,grids,strict=True)}
     sources = {name:value["baryon_source"] for name,value in data.items()}
     coarse,fine = sources["base"],sources["fine"]
@@ -158,6 +164,18 @@ def gravity_decomposition(left, right):
     return terms
 
 
+def lcdm_cutout_path(ring):
+    """Report the cutout, halo removal and gravity-law steps at the same radius."""
+    terms = {}
+    for mesh in MESHES:
+        acceleration = np.array([ring["g_grav"], *(
+            ring.get(f"fixed_source_{kind}_acceleration_m_s2", {}).get(mesh)
+            for kind in ("newtonian_total", "newtonian_baryon", "qumond"))], dtype=float)
+        if np.isfinite(acceleration).all() and np.all(acceleration > 0):
+            terms[mesh] = lcdm_source_steps(*np.log10(acceleration))
+    return terms
+
+
 def common_rings(output):
     """Compare the residuals across grids at common unflagged radii."""
     common = []
@@ -173,7 +191,8 @@ def common_rings(output):
                 shifts = [x-y for x in right.values() for y in left.values()]
                 diff[k] = dict(fine=right["fine"]-left["fine"],min=min(shifts),max=max(shifts))
             common.append(dict(radius_kpc=l["radius_kpc"],q_minus_l_dex=diff,
-                               gravity_decomposition_dex=gravity_decomposition(l,q)))
+                               gravity_decomposition_dex=gravity_decomposition(l,q),
+                               lcdm_cutout_path_dex=lcdm_cutout_path(l)))
     return common
 
 

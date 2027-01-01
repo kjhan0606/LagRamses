@@ -92,14 +92,17 @@ def inner_profile(path, cat, chosen, full, radii, level, size, count, *, tracer_
         wider = full["rings"][i]
         if any(local[key] != wider[key] for key in native_fields):
             raise ValueError("Changing the source cutout changed a native ring measurement")
-        reference = {key: wider[key] for key in source_fields}
+        fields = source_fields + tuple(key for key in (
+            "fixed_source_newtonian_baryon_acceleration_m_s2",
+            "fixed_source_newtonian_total_acceleration_m_s2") if key in wider)
+        reference = {key: wider[key] for key in fields}
         if i < count:
             local.update(source_window="inner", full_source_reference=reference,
                          radial_momentum=wider["radial_momentum"])
             full["rings"][i] = local
         else:
             overlap.append(dict(radius_kpc=local["radius_kpc"], full=reference,
-                                inner={key: local[key] for key in source_fields}))
+                                inner={key: local[key] for key in fields}))
     full.update(inner_sources=inner["sources"], source_window_overlap=overlap)
 
 

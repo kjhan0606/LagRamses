@@ -15,6 +15,13 @@ MODELS = ("qumond", "halo")
 SCALES = ("coarse", "fine")
 
 
+def lcdm_source_steps(log_native, log_total, log_baryons, log_qumond):
+    """Break up the change from native Lambda CDM to QUMOND on the same baryons."""
+    return dict(native_to_cutout_newtonian=float(log_total-log_native),
+                remove_cdm=float(log_baryons-log_total),
+                switch_baryons_to_qumond=float(log_qumond-log_baryons))
+
+
 def empirical_log_g(g):
     """Descriptive empirical RAR, in log10(m/s^2)."""
     return np.log10(g) - np.log10(-np.expm1(-np.sqrt(g / G_DAGGER)))

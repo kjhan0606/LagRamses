@@ -93,6 +93,42 @@ class SameAcceleration(unittest.TestCase):
                 self.assertAlmostEqual(los_residual["q"]["fine_median"] - los_residual["l"]["fine_median"],
                                        view["fine_median"])
 
+    def test_lcdm_cutout_steps_at_equal_baryonic_acceleration(self):
+        native, projected = reports()
+        fixed_sources(native)
+        for row in native["models"]["l"]["rings"]:
+            for kind, offset in (("newtonian_total", .30), ("newtonian_baryon", .03)):
+                row[f"fixed_source_{kind}_acceleration_m_s2"] = {
+                    mesh: gbar*10.**offset for mesh, gbar in row["g_bar"].items()
+                }
+        result = compare(native, projected)
+        for match in result["comparisons"]:
+            for sample in match["samples"]:
+                source = sample["q_minus_l_decomposition_dex"]["fixed_source_gravity"]
+                path = source["lcdm_cutout_path"]
+                self.assertEqual(path["available_meshes"], 3)
+                self.assertAlmostEqual(path["fine"]["native_to_cutout_newtonian"], .10)
+                self.assertAlmostEqual(path["fine"]["remove_cdm"], -.27)
+                self.assertAlmostEqual(path["fine"]["switch_baryons_to_qumond"], .29)
+                self.assertAlmostEqual(sum(path["fine"].values()), source["fine"]["fixed_lcdm_baryons"])
+
+    def test_non_inward_cutout_does_not_remove_the_rar_measurement(self):
+        native, projected = reports()
+        fixed_sources(native)
+        for row in native["models"]["l"]["rings"]:
+            row["fixed_source_newtonian_baryon_acceleration_m_s2"] = row["g_bar"].copy()
+            row["fixed_source_newtonian_total_acceleration_m_s2"] = {
+                mesh: (2*gbar if mesh != "fine" else -gbar) for mesh, gbar in row["g_bar"].items()
+            }
+        result = compare(native, projected)
+        self.assertEqual(result["status"], "evaluated")
+        for match in result["comparisons"]:
+            for sample in match["samples"]:
+                source = sample["q_minus_l_decomposition_dex"]["fixed_source_gravity"]
+                self.assertIsNotNone(source["fine"])
+                self.assertIsNone(source["lcdm_cutout_path"]["fine"])
+                self.assertEqual(source["lcdm_cutout_path"]["available_meshes"], 2)
+
     def test_missing_fixed_source_keeps_the_native_rotation_and_projection(self):
         native, projected = reports()
         fixed_sources(native)

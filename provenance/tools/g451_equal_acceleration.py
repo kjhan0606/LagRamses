@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from rar_zoom_matched_rar import empirical_log_g
+from rar_zoom_matched_rar import empirical_log_g, lcdm_source_steps
 from ramses_snapshot_units import M_PER_KPC
 
 
@@ -24,6 +24,8 @@ class RadialSegment:
     native: np.ndarray
     log_fixed_source: np.ndarray
     projected: dict
+    log_newtonian_baryons: np.ndarray | None = None
+    log_newtonian_total: np.ndarray | None = None
 
     def weights(self, log_gbar):
         start, end = self.log_gbar.T
@@ -79,12 +81,17 @@ def segments(rings, radii, usable, views):
         gradient = np.diff(log_gbar, axis=1)
         if not (np.all(gradient > 0) or np.all(gradient < 0)):
             continue
-        fixed = np.array([[(row.get("fixed_source_qumond_acceleration_m_s2") or {}).get(mesh)
-                           for row in (inner, outer)] for mesh in MESHES], dtype=float)
-        log_fixed = np.full_like(fixed, np.nan)
-        np.log10(fixed, out=log_fixed, where=np.isfinite(fixed) & (fixed > 0))
-        yield RadialSegment(region, log_gbar, np.log10(native), log_fixed,
-                            projected_tracks(views, i, region, np.sign(native_speed[0])))
+        def log_track(kind):
+            name = f"fixed_source_{kind}_acceleration_m_s2"
+            values = np.array([[(row.get(name) or {}).get(mesh) for row in (inner, outer)]
+                               for mesh in MESHES], dtype=float)
+            result = np.full_like(values, np.nan)
+            np.log10(values, out=result, where=np.isfinite(values) & (values > 0))
+            return result
+
+        yield RadialSegment(region, log_gbar, np.log10(native), log_track("qumond"),
+                            projected_tracks(views, i, region, np.sign(native_speed[0])),
+                            log_track("newtonian_baryon"), log_track("newtonian_total"))
 
 
 def difference_range(left, right):
@@ -115,7 +122,20 @@ def fixed_source_response(pair, weights, gravity_l, gravity_q):
             )
     limits = {key: bounds([t[key] for t in terms.values()])
               for key in next(iter(terms.values()), {})}
-    return dict(available_mesh_pairs=len(terms), fine=terms.get((FINE, FINE)), source_mesh_ranges=limits)
+    result = dict(available_mesh_pairs=len(terms), fine=terms.get((FINE, FINE)), source_mesh_ranges=limits)
+    left = pair[0]
+    if left.log_newtonian_total is not None and left.log_newtonian_baryons is not None:
+        total, baryons = [np.diag(interpolate(field, weights[0]))
+                          for field in (left.log_newtonian_total, left.log_newtonian_baryons)]
+        values = np.column_stack((gravity_l, total, baryons, fixed_l))
+        paths = {i: lcdm_source_steps(*row) for i, row in enumerate(values) if np.isfinite(row).all()}
+        if paths:
+            result["lcdm_cutout_path"] = dict(
+                available_meshes=len(paths), fine=paths.get(FINE),
+                source_mesh_ranges={key: bounds([row[key] for row in paths.values()])
+                                    for key in next(iter(paths.values()))},
+            )
+    return result
 
 
 def contrast(left, right, log_gbar):
@@ -208,7 +228,9 @@ def compare(native, projected):
                 "must yield resolved rotation with the native sense at both endpoints."),
         decomposition_scope=("The gravity terms replace the native Lambda CDM field with fixed-source QUMOND "
                              "on its baryons, switch to the QUMOND realization's source, and restore its native "
-                             "field. Each fixed-source solve is paired with its own baryonic acceleration mesh. "
+                             "field. The Lambda CDM cutout path measures the Newtonian reconstruction, "
+                             "removal of the CDM source and change from Newtonian to QUMOND gravity. "
+                             "Each fixed-source solve is paired with its own baryonic acceleration mesh. "
                              "Streaming and projection terms give the successive offsets to the measured gas "
                              "rotation and fitted sky velocity. "
                              + native.get("fixed_source_scope", "")),
