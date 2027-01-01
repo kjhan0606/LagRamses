@@ -1,0 +1,399 @@
+{
+  "redshift": 99.0,
+  "box_Mpc_h": 25.0,
+  "normalization": {
+    "l": {
+      "pnorm": 3.02318296354e-11,
+      "vfact": 561.248552588,
+      "gr_velocity_scale": 569.4042776242474,
+      "music_over_gr_velocity_scale": 0.985676740838204,
+      "velocity_identity_relative_l2": 5.027862958917226e-08
+    },
+    "q": {
+      "pnorm": 3.02318319258e-11,
+      "vfact": 241.915681768,
+      "gr_velocity_scale": 241.9156817469489,
+      "music_over_gr_velocity_scale": 1.0000000000870184,
+      "velocity_identity_relative_l2": 5.7770472177904565e-08
+    }
+  },
+  "lattices": {
+    "256": {
+      "l": {
+        "mesh": 256,
+        "modes": 16777215,
+        "k_h_Mpc": [
+          0.25132741228718347,
+          55.71991646927517
+        ],
+        "total": {
+          "correction_rms_over_synchronous_rms": 2.964786928334199e-05,
+          "fractional_density_variance_change": 1.4045214157382502e-05,
+          "synchronous_density_convergence_correlation": 0.999999581512067,
+          "covariance_change_over_synchronous_rms_product": 7.02162077436667e-06
+        },
+        "bands": [
+          {
+            "k_h_Mpc": [
+              0.0,
+              0.5
+            ],
+            "modes": 26,
+            "correction_rms_over_synchronous_rms": 0.00016482598145000103,
+            "fractional_density_variance_change": 0.00030556176821007334,
+            "synchronous_density_convergence_correlation": 0.99998952059313,
+            "covariance_change_over_synchronous_rms_product": 0.00015250654282704116
+          },
+          {
+            "k_h_Mpc": [
+              0.5,
+              2.0
+            ],
+            "modes": 2076,
+            "correction_rms_over_synchronous_rms": 2.157011079537041e-05,
+            "fractional_density_variance_change": 3.2943908834443344e-05,
+            "synchronous_density_convergence_correlation": 0.9999999648963874,
+            "covariance_change_over_synchronous_rms_product": 1.6474987898882028e-05
+          },
+          {
+            "k_h_Mpc": [
+              2.0,
+              8.0
+            ],
+            "modes": 132940,
+            "correction_rms_over_synchronous_rms": 1.3507735284908892e-06,
+            "fractional_density_variance_change": 2.0975333567368574e-06,
+            "synchronous_density_convergence_correlation": 0.9999999990449049,
+            "covariance_change_over_synchronous_rms_product": 1.0488006978332495e-06
+          },
+          {
+            "k_h_Mpc": [
+              8.0,
+              16.0
+            ],
+            "modes": 945708,
+            "correction_rms_over_synchronous_rms": 1.263858233231721e-07,
+            "fractional_density_variance_change": 2.346850528118098e-07,
+            "synchronous_density_convergence_correlation": 0.9999999987722686,
+            "covariance_change_over_synchronous_rms_product": 1.1734473472689106e-07
+          },
+          {
+            "k_h_Mpc": [
+              16.0,
+              32.0
+            ],
+            "modes": 7566332,
+            "correction_rms_over_synchronous_rms": 3.1728222721438795e-08,
+            "fractional_density_variance_change": 5.893793309264554e-08,
+            "synchronous_density_convergence_correlation": 0.9999999860052714,
+            "covariance_change_over_synchronous_rms_product": 2.9470819844276518e-08
+          },
+          {
+            "k_h_Mpc": [
+              32.0,
+              64.0
+            ],
+            "modes": 8130133,
+            "correction_rms_over_synchronous_rms": 1.098026710891855e-08,
+            "fractional_density_variance_change": 2.15706463680432e-08,
+            "synchronous_density_convergence_correlation": 0.9999999739928271,
+            "covariance_change_over_synchronous_rms_product": 1.0785779560724851e-08
+          }
+        ]
+      },
+      "q": {
+        "mesh": 256,
+        "modes": 16777215,
+        "k_h_Mpc": [
+          0.25132741228718347,
+          55.71991646927517
+        ],
+        "total": {
+          "correction_rms_over_synchronous_rms": 4.287745865836993e-05,
+          "fractional_density_variance_change": 8.455662896009335e-05,
+          "synchronous_density_convergence_correlation": 0.9999990881383762,
+          "covariance_change_over_synchronous_rms_product": 4.2270362719008244e-05
+        },
+        "bands": [
+          {
+            "k_h_Mpc": [
+              0.0,
+              0.5
+            ],
+            "modes": 26,
+            "correction_rms_over_synchronous_rms": 4.274758277204377e-05,
+            "fractional_density_variance_change": 8.454835588354989e-05,
+            "synchronous_density_convergence_correlation": 0.9999990895297765,
+            "covariance_change_over_synchronous_rms_product": 4.226628659818992e-05
+          },
+          {
+            "k_h_Mpc": [
+              0.5,
+              2.0
+            ],
+            "modes": 2076,
+            "correction_rms_over_synchronous_rms": 0.0008749027813552138,
+            "fractional_density_variance_change": 0.0006549626179069879,
+            "synchronous_density_convergence_correlation": 0.9999329785409923,
+            "covariance_change_over_synchronous_rms_product": 0.00032128238746988576
+          },
+          {
+            "k_h_Mpc": [
+              2.0,
+              8.0
+            ],
+            "modes": 132940,
+            "correction_rms_over_synchronous_rms": 0.0035380284681217527,
+            "fractional_density_variance_change": -0.002611076922200952,
+            "synchronous_density_convergence_correlation": 0.9983194153770141,
+            "covariance_change_over_synchronous_rms_product": -0.0012023600331962422
+          },
+          {
+            "k_h_Mpc": [
+              8.0,
+              16.0
+            ],
+            "modes": 945708,
+            "correction_rms_over_synchronous_rms": 0.0008045179118728999,
+            "fractional_density_variance_change": -0.0009570176240586532,
+            "synchronous_density_convergence_correlation": 0.9986473367501363,
+            "covariance_change_over_synchronous_rms_product": -0.00044890247498789764
+          },
+          {
+            "k_h_Mpc": [
+              16.0,
+              32.0
+            ],
+            "modes": 7566332,
+            "correction_rms_over_synchronous_rms": 0.0004262325129558792,
+            "fractional_density_variance_change": -0.00046193473853262454,
+            "synchronous_density_convergence_correlation": 0.9981510723527509,
+            "covariance_change_over_synchronous_rms_product": -0.00021277346686076403
+          },
+          {
+            "k_h_Mpc": [
+              32.0,
+              64.0
+            ],
+            "modes": 8130133,
+            "correction_rms_over_synchronous_rms": 0.00021420570967699165,
+            "fractional_density_variance_change": -0.00028122682396415264,
+            "synchronous_density_convergence_correlation": 0.9983069202669393,
+            "covariance_change_over_synchronous_rms_product": -0.0001328844563334153
+          }
+        ]
+      }
+    },
+    "8192": {
+      "l": {
+        "mesh": 8192,
+        "modes": 549755813887,
+        "k_h_Mpc": [
+          0.25132741228718347,
+          1783.0373270168054
+        ],
+        "total": {
+          "correction_rms_over_synchronous_rms": 1.8785792355344996e-05,
+          "fractional_density_variance_change": 5.640976460570854e-06,
+          "synchronous_density_convergence_correlation": 0.9986555260443148,
+          "covariance_change_over_synchronous_rms_product": 2.892002535569969e-06
+        },
+        "bands": [
+          {
+            "k_h_Mpc": [
+              0.0,
+              0.5
+            ],
+            "modes": 26,
+            "correction_rms_over_synchronous_rms": 0.00016482598145000103,
+            "fractional_density_variance_change": 0.00030556176821007334,
+            "synchronous_density_convergence_correlation": 0.99998952059313,
+            "covariance_change_over_synchronous_rms_product": 0.00015250654282704116
+          },
+          {
+            "k_h_Mpc": [
+              0.5,
+              2.0
+            ],
+            "modes": 2076,
+            "correction_rms_over_synchronous_rms": 2.157011079537041e-05,
+            "fractional_density_variance_change": 3.2943908834443344e-05,
+            "synchronous_density_convergence_correlation": 0.9999999648963874,
+            "covariance_change_over_synchronous_rms_product": 1.6474987898882028e-05
+          },
+          {
+            "k_h_Mpc": [
+              2.0,
+              8.0
+            ],
+            "modes": 132940,
+            "correction_rms_over_synchronous_rms": 1.3507735284908892e-06,
+            "fractional_density_variance_change": 2.0975333567368574e-06,
+            "synchronous_density_convergence_correlation": 0.9999999990449049,
+            "covariance_change_over_synchronous_rms_product": 1.0488006978332495e-06
+          },
+          {
+            "k_h_Mpc": [
+              8.0,
+              16.0
+            ],
+            "modes": 945708,
+            "correction_rms_over_synchronous_rms": 1.263858233231721e-07,
+            "fractional_density_variance_change": 2.346850528118098e-07,
+            "synchronous_density_convergence_correlation": 0.9999999987722686,
+            "covariance_change_over_synchronous_rms_product": 1.1734473472689106e-07
+          },
+          {
+            "k_h_Mpc": [
+              16.0,
+              32.0
+            ],
+            "modes": 7566332,
+            "correction_rms_over_synchronous_rms": 3.1728222721438795e-08,
+            "fractional_density_variance_change": 5.893793309264554e-08,
+            "synchronous_density_convergence_correlation": 0.9999999860052714,
+            "covariance_change_over_synchronous_rms_product": 2.9470819844276518e-08
+          },
+          {
+            "k_h_Mpc": [
+              32.0,
+              64.0
+            ],
+            "modes": 60521794,
+            "correction_rms_over_synchronous_rms": 7.978515889707262e-09,
+            "fractional_density_variance_change": 1.483047937029389e-08,
+            "synchronous_density_convergence_correlation": 0.9999997919840347,
+            "covariance_change_over_synchronous_rms_product": 7.417023918216994e-09
+          },
+          {
+            "k_h_Mpc": [
+              64.0,
+              256.0
+            ],
+            "modes": 4357615272,
+            "correction_rms_over_synchronous_rms": 1.4573445355938612e-09,
+            "fractional_density_variance_change": 2.3353730658442097e-09,
+            "synchronous_density_convergence_correlation": 0.9999275267684554,
+            "covariance_change_over_synchronous_rms_product": 1.175959136385409e-09
+          },
+          {
+            "k_h_Mpc": [
+              256.0,
+              2048.0
+            ],
+            "modes": 545329029739,
+            "correction_rms_over_synchronous_rms": 1.4198391683388886e-10,
+            "fractional_density_variance_change": 2.633600615290544e-10,
+            "synchronous_density_convergence_correlation": 0.9975337546487718,
+            "covariance_change_over_synchronous_rms_product": 1.3436757166117743e-10
+          }
+        ]
+      },
+      "q": {
+        "mesh": 8192,
+        "modes": 549755813887,
+        "k_h_Mpc": [
+          0.25132741228718347,
+          1783.0373270168054
+        ],
+        "total": {
+          "correction_rms_over_synchronous_rms": 4.2877458661020706e-05,
+          "fractional_density_variance_change": 8.455662895793571e-05,
+          "synchronous_density_convergence_correlation": 0.9999990881382766,
+          "covariance_change_over_synchronous_rms_product": 4.2270362717905096e-05
+        },
+        "bands": [
+          {
+            "k_h_Mpc": [
+              0.0,
+              0.5
+            ],
+            "modes": 26,
+            "correction_rms_over_synchronous_rms": 4.274758277204377e-05,
+            "fractional_density_variance_change": 8.454835588354989e-05,
+            "synchronous_density_convergence_correlation": 0.9999990895297765,
+            "covariance_change_over_synchronous_rms_product": 4.226628659818992e-05
+          },
+          {
+            "k_h_Mpc": [
+              0.5,
+              2.0
+            ],
+            "modes": 2076,
+            "correction_rms_over_synchronous_rms": 0.0008749027813552138,
+            "fractional_density_variance_change": 0.0006549626179069879,
+            "synchronous_density_convergence_correlation": 0.9999329785409923,
+            "covariance_change_over_synchronous_rms_product": 0.00032128238746988576
+          },
+          {
+            "k_h_Mpc": [
+              2.0,
+              8.0
+            ],
+            "modes": 132940,
+            "correction_rms_over_synchronous_rms": 0.0035380284681217527,
+            "fractional_density_variance_change": -0.002611076922200952,
+            "synchronous_density_convergence_correlation": 0.9983194153770141,
+            "covariance_change_over_synchronous_rms_product": -0.0012023600331962422
+          },
+          {
+            "k_h_Mpc": [
+              8.0,
+              16.0
+            ],
+            "modes": 945708,
+            "correction_rms_over_synchronous_rms": 0.0008045179118728999,
+            "fractional_density_variance_change": -0.0009570176240586532,
+            "synchronous_density_convergence_correlation": 0.9986473367501363,
+            "covariance_change_over_synchronous_rms_product": -0.00044890247498789764
+          },
+          {
+            "k_h_Mpc": [
+              16.0,
+              32.0
+            ],
+            "modes": 7566332,
+            "correction_rms_over_synchronous_rms": 0.0004262325129558792,
+            "fractional_density_variance_change": -0.00046193473853262454,
+            "synchronous_density_convergence_correlation": 0.9981510723527509,
+            "covariance_change_over_synchronous_rms_product": -0.00021277346686076403
+          },
+          {
+            "k_h_Mpc": [
+              32.0,
+              64.0
+            ],
+            "modes": 60521794,
+            "correction_rms_over_synchronous_rms": 0.00020258100776699743,
+            "fractional_density_variance_change": -0.00024130547325324219,
+            "synchronous_density_convergence_correlation": 0.9980017202923049,
+            "covariance_change_over_synchronous_rms_product": -0.00011290213426587065
+          },
+          {
+            "k_h_Mpc": [
+              64.0,
+              256.0
+            ],
+            "modes": 4357615272,
+            "correction_rms_over_synchronous_rms": 0.00010625984428849167,
+            "fractional_density_variance_change": -9.633247584050895e-05,
+            "synchronous_density_convergence_correlation": 0.9896034638262412,
+            "covariance_change_over_synchronous_rms_product": -4.328817324463674e-05
+          },
+          {
+            "k_h_Mpc": [
+              256.0,
+              2048.0
+            ],
+            "modes": 545329029739,
+            "correction_rms_over_synchronous_rms": 7.704274448320308e-05,
+            "fractional_density_variance_change": -3.2887053744016153e-05,
+            "synchronous_density_convergence_correlation": -0.26513159300455474,
+            "covariance_change_over_synchronous_rms_product": 1.8075898627271427e-05
+          }
+        ]
+      }
+    }
+  },
+  "scope": "Expected spectra on periodic Fourier lattices before nested-grid assignment and filtering."
+}
