@@ -1,0 +1,19 @@
+{
+  "checked": "2027-01-02T04:29:43.073760+09:00",
+  "removed": 2,
+  "allocated_bytes": 6469992448,
+  "GiB": 6.0256500244140625,
+  "absent": true,
+  "direct_parent_snapshots": 3,
+  "checkpoints": 5,
+  "ic_files": 209,
+  "g451": {
+    "manifests": 52,
+    "distinct": 482,
+    "hashed": 324,
+    "metadata_only": 158,
+    "protected_paths": 832,
+    "missing": [],
+    "read_bytes": 105887367
+  }
+}
