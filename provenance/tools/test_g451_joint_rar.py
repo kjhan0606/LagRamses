@@ -235,6 +235,53 @@ class JointProjectedComparison(unittest.TestCase):
         args[2]["l13"]["l"]["apertures"][6]["coarse_cdm_count"] = 1
         self.assertEqual(self.beam_result(args, rasters(args[1]))["status"], "coarse_cdm_inside_outer_radius")
 
+    def source_fixture(self):
+        args = self.force_fixture(.1)
+        for profile in args[0]["profiles"].values():
+            for ring in profile["models"]["q"]["rings"]:
+                ring["fixed_source_newtonian_baryon_acceleration_m_s2"] = ring["g_bar"].copy()
+                ring["fixed_source_qumond_acceleration_m_s2"] = {
+                    mesh: g * 10.**(.4 + np.log10(g) + 10.25) for mesh, g in ring["g_bar"].items()}
+        return args
+
+    def test_intrinsic_boost_changes_sign_without_a_shared_view(self):
+        args = self.source_fixture()
+        args[1]["l12"]["models"]["q"]["views"][0]["inclination_deg"] = 45
+        result = joint_intervals(*args)
+        self.assertEqual(result["status"], "no_shared_projected_inclination")
+        response = result["intervals"][0]["source_dependence"]
+        self.assertEqual(response["mesh_pairs_across_levels"], 18)
+        boost = response["boost_difference"]
+        np.testing.assert_allclose(np.log10(boost["q_below_l_open_gbar_m_s2"]), [-10.49, -10.25])
+        np.testing.assert_allclose(np.log10(boost["q_above_l_open_gbar_m_s2"]), [-10.25, -10.01])
+        for level in LEVELS:
+            np.testing.assert_allclose(boost["fine_endpoints_dex"][level], [-.24, .24], atol=1.e-12)
+        json.dumps(response, allow_nan=False)
+
+    def test_off_diagonal_mesh_pair_can_reverse_the_boost_contrast(self):
+        args = self.source_fixture()
+        for level, profile in args[0]["profiles"].items():
+            for model in ("l", "q"):
+                for ring in profile["models"][model]["rings"]:
+                    ring["fixed_source_qumond_acceleration_m_s2"] = {
+                        mesh: g * 10.**(.3 + .1*(model == "q") + .2*(mesh == "wide" and level == "l13"))
+                        for mesh, g in ring["g_bar"].items()}
+        estimate = joint_intervals(*args)["intervals"][0]["source_dependence"]["boost_difference"]
+        np.testing.assert_allclose(estimate["range_dex"], [-.1, .3], atol=1.e-12)
+        self.assertIsNone(estimate["q_above_l_open_gbar_m_s2"])
+        self.assertIsNone(estimate["q_below_l_open_gbar_m_s2"])
+
+    def test_outward_force_and_coarse_cdm_preclude_a_source_claim(self):
+        args = self.source_fixture()
+        ring = args[0]["profiles"]["l13"]["models"]["q"]["rings"][7]
+        ring["fixed_source_newtonian_baryon_acceleration_m_s2"]["wide"] = -1.e-10
+        interval = joint_intervals(*args)["intervals"][0]
+        self.assertEqual(interval["source_dependence"]["status"], "incomplete_fixed_source_forces")
+        self.assertEqual(interval["force_ordering"]["status"], "evaluated")
+        args[2]["l12"]["l"]["apertures"][1]["coarse_cdm_count"] = 1
+        result = joint_intervals(*args)["intervals"][0]["source_dependence"]
+        self.assertEqual(result, dict(status="coarse_cdm_inside_outer_radius"))
+
     def test_fixed_baryons_reverse_or_preserve_ordering(self):
         for fixed, expected in ((.4,"reverses_after_subtraction"),(.05,"persists_after_subtraction")):
             out = self.ordering(self.force_fixture(fixed))

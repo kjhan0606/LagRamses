@@ -58,7 +58,7 @@ for model in l q; do
 done
 for name in g451_sky_rotation test_g451_sky_rotation g451_galaxy_figure lcdm_g205_spatial_refinement_z49 \
     rar_zoom_gas_rotation rar_zoom_matched_rar rar_zoom_force_convergence ngc2403_radial_contrast \
-    ramses_snapshot_units g451_equal_acceleration test_g451_equal_acceleration \
+    ramses_snapshot_units analyze_qumond_spherical_reference g451_equal_acceleration test_g451_equal_acceleration \
     g451_l13_history test_g451_projection_chain g451_rotation_shape test_g451_rotation_shape; do show "$name.py" >"$name.py"; done
 sha256sum job.sbatch revision.txt output_policy.txt *.py snapshots.txt stellar_rar.json \
     rotation_review.json parents.sha256 >inputs.sha256

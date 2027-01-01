@@ -1,7 +1,7 @@
 """Separate a change of gravitational prescription from the projected G451 contrast."""
 import numpy as np
 
-from g451_equal_acceleration import FINE, MODELS, interpolate
+from g451_equal_acceleration import FINE, MODELS, force_response, interpolate
 
 # Numerical tie tolerance in dex. This is not an observational error bar.
 TIE = 1.e-12
@@ -26,6 +26,31 @@ def simultaneous_sign(endpoints, sign, log_bounds):
     if b-a <= 16*np.finfo(float).eps*max(abs(x),abs(y),1.):
         return None
     return [float(10.**a),float(10.**b)]
+
+
+def source_dependence(level_pairs, log_bounds, clean):
+    """Compare intrinsic force responses once per level, independently of viewing direction."""
+    if not clean:
+        return dict(status="coarse_cdm_inside_outer_radius")
+    levels = {}
+    for level, pair in level_pairs.items():
+        segments = tuple(pair[m] for m in MODELS)
+        ends = [force_response(segments, [s.weights(x) for s in segments]) for x in log_bounds]
+        if any(not end or not all(np.isfinite(v).all() for v in end.values()) for end in ends):
+            return dict(status="incomplete_fixed_source_forces", level=level)
+        levels[level] = {key: np.stack([end[key] for end in ends], axis=-1) for key in ends[0]}
+    result = {}
+    count = sum(row["boost_difference"].size // 2 for row in levels.values())
+    for key in ("boost_difference", "empirical_difference", "excess_over_empirical",
+                "simple_nu_difference", "excess_over_simple_nu"):
+        lines = np.concatenate([row[key].reshape(-1, 2) for row in levels.values()])
+        result[key] = dict(
+            fine_endpoints_dex={level: row[key][FINE, FINE].tolist() for level, row in levels.items()},
+            range_dex=[float(lines.min()), float(lines.max())],
+            q_above_l_open_gbar_m_s2=simultaneous_sign(lines, 1, log_bounds),
+            q_below_l_open_gbar_m_s2=simultaneous_sign(lines, -1, log_bounds))
+    return dict(status="evaluated", mesh_pairs_across_levels=count, numerical_tie_dex=TIE,
+                **result)
 
 
 def projected_pairs(two_views):

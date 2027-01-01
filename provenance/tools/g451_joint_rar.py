@@ -13,7 +13,7 @@ from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate,
 from g451_l13_history import EPOCHS, projection_decision
 from g451_l13_resume_guard import dependent_axes
 from g451_pressure import momentum_contrast
-from g451_force_ordering import ordering, velocity_precision, velocity_tracks
+from g451_force_ordering import ordering, source_dependence, velocity_precision, velocity_tracks
 from g451_sky_rotation import BEAM_FWHM_KPC, paired_views
 from g451_rotation_shape import compare as rotation_shape
 from g451_selection import selection_limits
@@ -259,6 +259,7 @@ def joint_intervals(resolution, projections, particles, *, beams=None):
                             radial_momentum=(momentum_contrast(resolution["profiles"], pair, log_points,
                                                                relative_gravity) if views else None),
                             native_gas_weights=weight_ordering(resolution["profiles"], pair, log_points[[0,-1]]),
+                            source_dependence=source_dependence(pair, log_points[[0,-1]], clean),
                             force_ordering=ordering(pair, endpoints, log_points[[0,-1]], clean),
                             outer_apertures=outer, no_coarse_cdm_enclosed=clean, views=views))
         if beam_index is not None:
@@ -405,6 +406,15 @@ def run(base, record):
     result["rotation_shape"] = {
         k: dict(direct=rotation_shape(native[k], projections[k]),
                 matched_beams=rotation_shape(native[k], projections[k], beams[k])) for k in projections}
+    result["source_dependence_scope"] = (
+        "At fixed Newtonian acceleration from gas and stars, compare log10(QUMOND/Newtonian) "
+        "on the QUMOND and Lambda CDM baryon distributions, in that order. Both periodic cutout "
+        "solves include sinks and exclude CDM and imposed external fields. The controls apply "
+        "the empirical RAR and the local simple nu function separately to the sink-inclusive "
+        "Newtonian radial median before interpolation. Each excess subtracts the corresponding "
+        "control difference from the boost difference. It can reflect geometry, radial "
+        "sampling, centring and boundaries. Open intervals require the same sign across both "
+        "resolutions and all independent mesh pairs. These intrinsic forces require no sightline.")
     result["native_gas_weights_scope"] = (
         "Open intervals in baryonic acceleration compare native squared mean speeds divided by "
         "radius on both resolutions. Each source mesh can vary independently. The weights range "

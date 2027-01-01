@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from analyze_qumond_spherical_reference import A0_CGS, simple_nu_excess_factor
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, lcdm_source_steps, streaming_radii_by_model
 from ramses_snapshot_units import M_PER_KPC
 
@@ -133,6 +134,47 @@ def contrast_in_views(left, right):
                 view_and_source_mesh_range=difference_range(left, right))
 
 
+def force_response(pair, weights):
+    """Compare four forces at each mesh's own radius. Rows index Q meshes, columns LCDM."""
+    fields = []
+    for segment, weight in zip(pair, weights, strict=True):
+        newton = segment.log_newtonian_baryons
+        qumond = segment.log_fixed_source
+        if newton is None or qumond is None:
+            return {}
+        # Sample the scalar control on the original rings before interpolation.
+        # Otherwise even identical acceleration laws can give a spurious offset
+        # when the models sample different chords of a curved relation.
+        g = 10.**newton
+        empirical = empirical_log_g(g)
+        # The cutout solver applies nu to the vector field before the second
+        # Poisson solve. This scalar comparison uses the radial median only.
+        local = newton + np.log10(1. + simple_nu_excess_factor(g, A0_CGS / 100.))
+        fields.append([np.diag(interpolate(values, weight))
+                       for values in (newton, qumond, empirical, local)])
+    (nl, ql, cl, sl), (nq, qq, cq, sq) = fields
+    shift_n = nq[:, None] - nl
+    shift_q = qq[:, None] - ql
+    boost_l = np.broadcast_to(ql - nl, shift_n.shape)
+    boost_q = np.broadcast_to((qq - nq)[:, None], shift_n.shape)
+    interaction = boost_q - boost_l
+    empirical_shift = (cq - nq)[:, None] - (cl - nl)
+    local_shift = (sq - nq)[:, None] - (sl - nl)
+    return dict(boost_on_l=boost_l, boost_on_q=boost_q, source_shift_newtonian=shift_n,
+                source_shift_qumond=shift_q, boost_difference=interaction,
+                empirical_difference=empirical_shift, excess_over_empirical=interaction - empirical_shift,
+                simple_nu_difference=local_shift, excess_over_simple_nu=interaction - local_shift)
+
+
+def response_summary(terms):
+    if not terms:
+        return dict(available_mesh_pairs=0, fine=None, source_mesh_ranges={})
+    valid = np.isfinite(np.stack(list(terms.values()))).all(axis=0)
+    fine = ({k: float(x[FINE, FINE]) for k, x in terms.items()} if valid[FINE, FINE] else None)
+    spans = {k: bounds(x[valid]) for k, x in terms.items()} if valid.any() else {}
+    return dict(available_mesh_pairs=int(valid.sum()), fine=fine, source_mesh_ranges=spans)
+
+
 def fixed_source_response(pair, weights, gravity_l, gravity_q):
     """Split the native gravity contrast through the two fixed-source QUMOND solutions."""
     fixed_l, fixed_q = [np.diag(interpolate(row.log_fixed_source, weight))
@@ -148,6 +190,7 @@ def fixed_source_response(pair, weights, gravity_l, gravity_q):
     limits = {key: bounds([t[key] for t in terms.values()])
               for key in next(iter(terms.values()), {})}
     result = dict(available_mesh_pairs=len(terms), fine=terms.get((FINE, FINE)), source_mesh_ranges=limits)
+    result["law_by_source"] = response_summary(force_response(pair, weights))
     left = pair[0]
     if left.log_newtonian_total is not None and left.log_newtonian_baryons is not None:
         total, baryons = [np.diag(interpolate(field, weights[0]))
@@ -372,6 +415,10 @@ def compare(native, projected):
                              "field. The Lambda CDM cutout path measures the Newtonian reconstruction, "
                              "removal of the CDM source and change from Newtonian to QUMOND gravity. "
                              "Each fixed-source solve is paired with its own baryonic acceleration mesh. "
+                             "The law_by_source terms compare log10(QUMOND/Newtonian) on each source "
+                             "without CDM. Both forces include sinks. The controls apply the empirical RAR "
+                             "and the local simple nu function to those Newtonian values on the original rings before interpolation "
+                             "at common gas-plus-stars acceleration. Differences are Q minus Lambda CDM. "
                              "The fixed-source substitutions use peculiar accelerations. The relative-gravity channel "
                              "includes the homogeneous acceleration of each cosmological background. "
                              "Streaming and projection terms give the successive offsets to the measured gas "

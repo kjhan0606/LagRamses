@@ -219,6 +219,63 @@ class SameAcceleration(unittest.TestCase):
                 self.assertAlmostEqual(los_residual["q"]["fine_median"] - los_residual["l"]["fine_median"],
                                        view["fine_median"])
 
+    def test_law_response_uses_the_combined_sink_and_baryon_force(self):
+        native, sky = reports()
+        fixed_sources(native)
+        for m, shift in (("q", .09), ("l", .03)):
+            for row in native["models"][m]["rings"]:
+                row["fixed_source_newtonian_baryon_acceleration_m_s2"] = {
+                    k: v * 10.**shift for k, v in row["g_bar"].items()}
+        for match in compare(native, sky)["comparisons"]:
+            for sample in match["samples"]:
+                source = sample["q_minus_l_decomposition_dex"]["fixed_source_gravity"]
+                result = source["law_by_source"]
+                self.assertEqual(result["available_mesh_pairs"], 9)
+                fine = result["fine"]
+                self.assertAlmostEqual(fine["boost_on_l"], .29)
+                self.assertAlmostEqual(fine["boost_on_q"], .38)
+                self.assertAlmostEqual(fine["source_shift_newtonian"], .06)
+                self.assertAlmostEqual(fine["source_shift_qumond"], .15)
+                self.assertAlmostEqual(fine["boost_difference"],
+                                       fine["source_shift_qumond"] - fine["source_shift_newtonian"])
+                np.testing.assert_allclose(result["source_mesh_ranges"]["boost_difference"],
+                                           [.09, .09], atol=1.e-12)
+
+    def test_scalar_law_on_different_radial_grids_has_zero_excess(self):
+        native, sky = reports()
+        for model in native["models"].values():
+            for row in model["rings"]:
+                row["fixed_source_newtonian_baryon_acceleration_m_s2"] = row["g_bar"].copy()
+                row["fixed_source_qumond_acceleration_m_s2"] = {
+                    k: 10.**empirical_log_g(v) for k, v in row["g_bar"].items()}
+        offsets = []
+        for match in compare(native, sky)["comparisons"]:
+            for sample in match["samples"]:
+                source = sample["q_minus_l_decomposition_dex"]["fixed_source_gravity"]
+                result = source["law_by_source"]
+                offsets.append(abs(result["fine"]["boost_difference"]))
+                self.assertAlmostEqual(result["fine"]["source_shift_newtonian"], 0.)
+                np.testing.assert_allclose(result["source_mesh_ranges"]["excess_over_empirical"],
+                                           [0., 0.], atol=1.e-12)
+        self.assertGreater(max(offsets), 1.e-3)
+
+    def test_local_simple_nu_is_distinct_from_the_empirical_curve(self):
+        native, sky = reports()
+        for model in native["models"].values():
+            for row in model["rings"]:
+                row["fixed_source_newtonian_baryon_acceleration_m_s2"] = row["g_bar"].copy()
+                row["fixed_source_qumond_acceleration_m_s2"] = {
+                    k: .5*(g + np.sqrt(g*g + 4.*1.2e-10*g)) for k, g in row["g_bar"].items()}
+        empirical_offsets = []
+        for match in compare(native, sky)["comparisons"]:
+            for sample in match["samples"]:
+                source = sample["q_minus_l_decomposition_dex"]["fixed_source_gravity"]
+                result = source["law_by_source"]
+                empirical_offsets.append(abs(result["fine"]["excess_over_empirical"]))
+                np.testing.assert_allclose(result["source_mesh_ranges"]["excess_over_simple_nu"],
+                                           [0., 0.], atol=1.e-12)
+        self.assertGreater(max(empirical_offsets), 1.e-4)
+
     def test_lcdm_cutout_steps_at_equal_baryonic_acceleration(self):
         native, projected = reports()
         fixed_sources(native)
