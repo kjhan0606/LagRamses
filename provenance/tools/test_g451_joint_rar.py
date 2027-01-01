@@ -1,0 +1,176 @@
+"""Synthetic checks of the paired G451 acceleration and particle intervals."""
+from copy import deepcopy
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import h5py
+import numpy as np
+
+from g451_equal_acceleration import compare, resolution_contrast
+from g451_joint_rar import LEVELS, digest, joint_intervals, run, verify_native
+import test_g451_radial_purity as radial
+from test_g451_equal_acceleration import reports
+
+
+def fixture():
+    profiles, projections, counts = {}, {}, {}
+    # Four different declining segments, with no common physical radius.
+    radii = (.25, .5, 1., 2., 4., 8., 12., 16., 20.87)
+    for level, offset in zip(LEVELS, (0, 5), strict=True):
+        indices = {"l": offset, "q": offset+2}
+        tracks = {m: [-10.-.5*(i-j) for i in range(len(radii))] for m, j in indices.items()}
+        native, sky = reports(tracks["q"], l_gbar=tracks["l"], radii=radii)
+        native["stage"] = sky["stage"] = level+"-z3"
+        native["aexp"] = .25
+        native["common_streaming_rings"] = []
+        native["native_streaming_radii_kpc"] = {m: radii[j:j+2] for m, j in indices.items()}
+        counts[level] = {}
+        for model in indices:
+            for view in sky["models"][model]["views"]:
+                for radius, row in zip(radii, view["rings"], strict=True):
+                    row["radius_kpc"] = radius
+            counts[level][model] = dict(apertures=[
+                dict(radius_kpc=r, fine_cdm_count=100 if model=="l" else 0, coarse_cdm_count=0,
+                     coarse_cdm_fraction=0. if model=="l" else None, stellar_count=12) for r in radii])
+            # Keep one orientation by default.
+            sky["models"][model]["views"] = sky["models"][model]["views"][:1]
+        profiles[level] = native
+        projections[level] = sky
+    resolution = dict(profiles=profiles, status="no_common_resolved_stellar_radii",
+                      equal_acceleration=resolution_contrast(profiles["l12"], profiles["l13"]),
+                      stellar_centre_matches={m: dict(status="matched") for m in "lq"})
+    return resolution, projections, counts
+
+
+class JointProjectedComparison(unittest.TestCase):
+    def test_disjoint_radii_and_pointwise_contrast(self):
+        args = fixture()
+        result = joint_intervals(*args)
+        json.dumps(result, allow_nan=False)
+        self.assertEqual(result["status"], "matched_support")
+        interval, = result["intervals"]
+        self.assertEqual(interval["outer_apertures"]["l13"]["q"]["radius_kpc"], 20.87)
+        view, = interval["views"]
+        self.assertEqual(view["direction"], "q_above_l")
+        # Each model contributes ±0.01 dex. The two levels span the same range.
+        np.testing.assert_allclose(view["joint_range_dex"], [.18, .22], atol=1.e-11)
+        for sample in view["samples"]:
+            for level in LEVELS:
+                self.assertAlmostEqual(sample["q_minus_l_dex"][level]["fine_median"], .2)
+            self.assertAlmostEqual(sample["l13_minus_l12_fine_dex"], 0.)
+            np.testing.assert_allclose(sample["l13_minus_l12_range_dex"], [-.04, .04], atol=1.e-11)
+
+    def test_contamination_only_in_outer_shell(self):
+        resolution, projections, counts = fixture()
+        counts["l13"]["l"]["apertures"][6].update(coarse_cdm_count=1, coarse_cdm_fraction=.03)
+        result = joint_intervals(resolution, projections, counts)
+        self.assertEqual(result["status"], "coarse_cdm_inside_outer_radius")
+        self.assertEqual(result["projected_intervals_without_enclosed_coarse_cdm"], 0)
+        self.assertEqual(result["intervals"][0]["outer_apertures"]["l13"]["l"]["radius_kpc"], 12.)
+
+    def test_projection_needs_one_common_inclination(self):
+        args = fixture()
+        args[1]["l12"]["models"]["q"]["views"][0]["inclination_deg"] = 45
+        self.assertEqual(joint_intervals(*args)["status"], "no_shared_projected_inclination")
+
+    def test_no_direct_extrapolation_or_broken_annulus(self):
+        resolution, projections, counts = fixture()
+        for index in (7, 8):
+            skew = deepcopy(projections)
+            skew["l13"]["models"]["q"]["views"][0]["rings"][index]["status"] = "unbracketed_radius"
+            self.assertEqual(joint_intervals(resolution, skew, counts)["status"], "no_shared_projected_inclination")
+        pair = resolution["equal_acceleration"]["comparisons"][0]
+        pair["below_empirical_scale_on_all_outward_branches_m_s2"][0] *= .98
+        with self.assertRaisesRegex(ValueError, "four source-grid"):
+            joint_intervals(resolution, projections, counts)
+
+    def test_change_of_sign_is_visible_across_angles_or_resolutions(self):
+        for level in LEVELS:
+            args = fixture()
+            views = args[1][level]["models"]["q"]["views"]
+            extra = deepcopy(views[0])
+            extra["azimuth_deg"] = 90
+            for ring in extra["rings"]:
+                ring["projected_kms"] *= .6
+            views.append(extra)
+            view, = joint_intervals(*args)["intervals"][0]["views"]
+            self.assertEqual(view["direction"], "includes_zero")
+            self.assertEqual(view["azimuths_deg"][level]["q"], [0, 90])
+
+    def test_no_cross_identity_or_high_acceleration_claim(self):
+        resolution, _, _ = fixture()
+        resolution["equal_acceleration"]["comparisons"][0]["below_empirical_scale_on_all_outward_branches_m_s2"] = None
+        self.assertEqual(joint_intervals(resolution, {}, {})["status"], "no_four_way_low_acceleration_interval")
+        resolution["stellar_centre_matches"]["q"]["status"] = "different_nearest_centre"
+        self.assertEqual(joint_intervals(resolution, {}, {})["status"], "unverified_stellar_match")
+
+    def test_modified_output_is_rejected(self):
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            run = base/"runs"/"fixture"
+            path = run/"output_00003"/"data_00003.h5"
+            path.parent.mkdir(parents=True)
+            path.write_text("tiny test file")
+            (run/"COMPLETE").touch()
+            (run/"artifacts.sha256").touch()
+            (run/"checkpoint.sha256").write_text(f"{digest(path)}  output_00003/data_00003.h5\n")
+            hashes = {name: digest(run/name) for name in ("checkpoint.sha256", "artifacts.sha256")}
+            self.assertEqual(verify_native(path, hashes, base).st_size, len("tiny test file"))
+            (run/"checkpoint.sha256").write_text("different\n")
+            with self.assertRaisesRegex(ValueError, "manifest changed"):
+                verify_native(path, hashes, base)
+
+    def test_joint_reader_on_four_small_native_particle_tables(self):
+        resolution, sky, _ = fixture()
+        with TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            pair = base/"analysis/g451_l13_z3_pair_101"
+            high = base/"analysis/g451_l13_z3_projected_102"
+            comparison = base/"analysis/g451_ic_resolution_compare-z3_103"
+            for d in (pair, high, comparison):
+                d.mkdir(parents=True)
+            models = {m: dict(manifest_digests=[]) for m in "lq"}
+            record = dict(status="ready", epoch="z3", pair_job="101", projected_job="102",
+                          comparison_job="103", snapshots={k: {} for k in LEVELS})
+            for k in LEVELS:
+                for model in "lq":
+                    writer = base/"runs"/f"{k}_{model}"
+                    path = writer/"output_00002/data_00002.h5"
+                    path.parent.mkdir(parents=True)
+                    helper = radial.TestRadialPurity()
+                    helper.path = path
+                    census = helper.fixture(model, int(k[1:]))
+                    # Preserve the 64 kpc proper test box at a=0.25.
+                    with h5py.File(path, "r+") as f:
+                        f["header"].attrs.update(dict(aexp=.25, boxlen_ini=.256))
+                    row = resolution["profiles"][k]["models"][model]
+                    row.update(census["models"][model])
+                    for ring in row["rings"]:
+                        ring["source_window"] = "full"
+                    record["snapshots"][k][model] = str(path)
+                    (writer/"COMPLETE").touch()
+                    (writer/"artifacts.sha256").write_text("test")
+                    (writer/"checkpoint.sha256").write_text(f"{digest(path)}  output_00002/data_00002.h5\n")
+                    models[model]["manifest_digests"].append(
+                        {name: digest(writer/name) for name in ("artifacts.sha256", "checkpoint.sha256")})
+            high_native = resolution["profiles"]["l13"]
+            (pair/"stellar_rar.json").write_text(json.dumps(high_native))
+            (pair/"rotation_review.json").write_text(json.dumps(dict(
+                lcdm_resolution=dict(meets_target=True, target=1000000, count_bounds=[1000000, 1000000]))))
+            (high/"equal_acceleration.json").write_text(json.dumps(compare(high_native, sky["l13"])))
+            (high/"projected_rotation.json").write_text(json.dumps(sky["l13"]))
+            (comparison/"comparison.json").write_text(json.dumps(dict(
+                models=models, aexp=.25, stellar_rar_resolution=resolution)))
+            with patch("g451_joint_rar.paired_views", return_value=sky["l12"]):
+                result, _ = run(base, record)
+            self.assertEqual(result["status"], "coarse_cdm_inside_outer_radius")
+            for k in LEVELS:
+                self.assertEqual(result["particle_profiles"][k]["l"]["apertures"][-1]["coarse_cdm_count"], 1)
+            json.dumps(result, allow_nan=False)
+
+
+if __name__ == "__main__":
+    unittest.main()

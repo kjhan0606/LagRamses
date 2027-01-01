@@ -1,0 +1,165 @@
+"""Synthetic registrar receipts only. No scheduler, snapshots or cluster paths."""
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from g451_first_rar_observer import EARLY, EPOCHS, resolve_first
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def record(*paths):
+    return "".join(f"{digest(p)}  {p}\n" for p in paths)
+
+
+def receipt(directory, marker, **products):
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "COMPLETE").write_text(marker + "\n")
+    manifest = directory / "artifacts.sha256"
+    with manifest.open("w") as out:
+        for name, value in products.items():
+            path = directory / name
+            path.write_text(value if isinstance(value, str) else json.dumps(value))
+            out.write(f"{digest(path)}  {name}\n")
+    return manifest
+
+
+class ObserverTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        self.analysis = self.base / "analysis"
+        initial = self.base / "initial_conditions/g451_reader_inputs_1914681"
+        self.initial = record(receipt(initial, "G451_PAIRED_READER_INPUTS_VERIFIED", ic="input"))
+
+    def node(self, mode, job):
+        return self.analysis / f"g451_ic_resolution_{mode}_{job}"
+
+    def first(self, marker, action, job="1919174", candidate=None, sources="", **extra):
+        return receipt(self.node("register-first-rar", job), "G451_FIRST_RAR_" + marker, **{
+            "parents.sha256": self.initial + sources, "prerequisites.txt": " ".join(action),
+            "first-rar.json": dict(action=action, stellar_clock=candidate), **extra})
+
+    def chain(self, epoch, *, write_comparison=True, swap=None):
+        stage = f"l13-{epoch}"
+        writers = {"l12": ["101", "102"], "l13": ["103", "104"]}
+        runs = {}
+        profiles = {}
+        branches = {}
+        models = {m: dict(snapshots=[], manifest_digests=[]) for m in "lq"}
+        native = projected = ""
+        for level, ids in writers.items():
+            branches[level] = dict(kind=f"{level}-{epoch}", state="ready", writers=ids,
+                                   job="201" if level == "l12" else "202")
+            profiles[level] = dict(models={}, stage=f"{level}-{epoch}", aexp=EPOCHS[epoch])
+            for m, writer in zip("lq", ids):
+                run = self.base / f"runs/g451_{level}_{epoch}_{m}_{writer}"
+                runs[level, m] = str(run)
+                snapshot = str(run / "output_00004/data_00004.h5")
+                profiles[level]["models"][m] = {"snapshot": snapshot}
+                models[m]["snapshots"].append(snapshot)
+                manifests = {"artifacts.sha256": "a"*64, "checkpoint.sha256": "b"*64}
+                models[m]["manifest_digests"].append(manifests)
+                if level == "l13":
+                    native += "".join(f"{v}  {run / k}\n" for k, v in manifests.items())
+                    projected += f"{'b'*64}  {run / 'checkpoint.sha256'}\n"
+
+        pair = self.analysis / f"g451_l13_{epoch}_pair_301"
+        projection = self.analysis / f"g451_l13_{epoch}_projected_302"
+        copied = {"rotation_review.json": dict(stage=stage, decision="compare_stellar_frame_curves"),
+                  "stellar_rar.json": profiles["l13"],
+                  "snapshots.txt": " ".join([stage, *(models[m]["snapshots"][1] for m in "lq")])}
+        parent = receipt(pair, f"G451_L13_{epoch.upper()}_PAIR_VERIFIED", **copied,
+                         **{"parents.sha256": self.initial + native, "projected-job.txt": "302"})
+        interval = dict(gbar_bounds_m_s2=[8e-11, 1e-10], inclinations_deg=[60])
+        weak = dict(reference_gbar_m_s2=1.2e-10, common_projected_inclinations_deg=[60], intervals=[interval])
+        result = dict(stage=stage, status="evaluated", common_projected_inclinations_deg=[60],
+                      outward_low_acceleration=weak)
+        projection.mkdir(exist_ok=True)
+        for name in copied:
+            (projection / name).write_bytes((pair / name).read_bytes())
+        inputs = "".join(f"{digest(pair / name)}  {name}\n" for name in copied)
+        child = receipt(projection, f"G451_L13_{epoch.upper()}_PROJECTED_VERIFIED",
+                        **{"parents.sha256": record(parent, *(pair / name for name in copied)) + projected,
+                           "inputs.sha256": inputs, "equal_acceleration.json": result,
+                           "projected_rotation.json": dict(stage=stage, status="evaluated")})
+        clock = dict(epoch=epoch, pair_job="301", projected_job="302", lcdm_writer="103")
+        if epoch in EARLY:
+            self.first("REVIEW_VERIFIED", ["already-registered", epoch, "302"],
+                       candidate=clock, sources=record(parent, child))
+        else:
+            self.first("COMPARISON_REGISTERED", ["register", epoch, "200", "202", "302"],
+                       candidate=clock, sources=record(parent, child), **{"analysis_job.txt": "401"})
+        job = EARLY.get(epoch, "401")
+        receipt(self.node("register-" + epoch, job), f"G451_IC_RESOLUTION_{epoch.upper()}_SUBMITTED",
+                **{"parents.sha256": self.initial, "analysis_job.txt": "402",
+                   "z49-registration.json": dict(action="compare", **branches),
+                   "prerequisites.txt": "compare 101 102 103 104"})
+        if write_comparison:
+            if swap:
+                profiles[swap]["models"]["q"]["snapshot"] = models["l"]["snapshots"][0]
+            summary = dict(mode="compare-" + epoch, models=models, aexp=EPOCHS[epoch],
+                           stellar_rar_resolution=dict(profiles=profiles))
+            receipt(self.node("compare-" + epoch, "402"), f"G451_IC_RESOLUTION_VERIFIED compare-{epoch}",
+                    **{"initial_inputs.sha256": self.initial, "comparison.json": summary,
+                       "runs.txt": "\n".join(runs[level, m] for m in "lq" for level in writers)})
+
+    def test_pre_registered_and_late(self):
+        for target in (*EARLY, "z24", "z0"):
+            with self.subTest(target=target):
+                self.chain(target)
+                result = resolve_first(self.base)
+                self.assertEqual(result["status"], "ready", result)
+                self.assertEqual(result["epoch"], target)
+                self.assertEqual(result["comparison_job"], "402")
+                self.assertEqual(result["writers"]["l13"], {"l": "103", "q": "104"})
+                self.assertTrue(result["evidence"])
+
+    def test_first_follow_then_cycle(self):
+        self.assertEqual(resolve_first(self.base)["job"], "1919174")
+        self.first("FOLLOWS_ANALYSIS", ["follow", "129"], **{"analysis_job.txt": "130"})
+        self.assertEqual(resolve_first(self.base)["job"], "130")
+        self.first("FOLLOWS_ANALYSIS", ["follow", "189"], job="130", **{"analysis_job.txt": "1919174"})
+        self.assertEqual(resolve_first(self.base)["status"], "review")
+
+    def test_no_epoch(self):
+        self.first("REVIEW_VERIFIED", ["no-comparable-epoch"])
+        self.assertEqual(resolve_first(self.base)["reason"], "no-comparable-epoch")
+
+    def test_late_l12_advance_follow_and_compare(self):
+        self.chain("z24")
+        compare = self.node("register-z24", "401")
+        compare.rename(self.node("register-z24", "405"))
+        high = dict(kind="l13-z24", state="ready", job="202", writers=["103", "104"])
+        low = dict(kind="l12-z29", state="ready", job="200", writers=["99", "100"])
+        receipt(compare, "G451_IC_RESOLUTION_Z24_L12_SUBMITTED",
+                **{"parents.sha256": self.initial, "analysis_job.txt": "404", "l12-planner.txt": "201",
+                   "prerequisites.txt": "advance-resolution 200 99 100 202",
+                   "z49-registration.json": dict(action="advance-resolution", l12=low, l13=high)})
+        self.assertEqual(resolve_first(self.base)["job"], "404")
+        waiting = dict(kind="l12-z24", state="waiting", job="201", writers=[])
+        receipt(self.node("register-z24", "404"), "G451_IC_RESOLUTION_Z24_FOLLOWS_RESTART",
+                **{"parents.sha256": self.initial, "analysis_job.txt": "405",
+                   "prerequisites.txt": "follow l12-z24 201 l13-z24 202 201",
+                   "z49-registration.json": dict(action="follow", l12=waiting, l13=high)})
+        self.assertEqual(resolve_first(self.base)["comparison_job"], "402")
+
+    def test_pending_comparison_then_corrupt_projection(self):
+        self.chain("z29", write_comparison=False)
+        self.assertEqual(resolve_first(self.base)["job"], "402")
+        (self.analysis / "g451_l13_z29_projected_302/snapshots.txt").write_text("changed")
+        self.assertIn("Checksum mismatch", resolve_first(self.base)["reason"])
+
+    def test_profile_must_use_same_snapshot(self):
+        for level in ("l12", "l13"):
+            self.chain("z39", swap=level)
+            self.assertEqual(resolve_first(self.base)["status"], "review")
+
+
+if __name__ == "__main__":
+    unittest.main()

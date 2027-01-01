@@ -1,0 +1,210 @@
+"""Compare G451 at fixed baryonic acceleration in four resolved, projected discs."""
+
+import hashlib
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+
+import numpy as np
+
+from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate, segments
+from g451_l13_history import EPOCHS, projection_decision
+from g451_sky_rotation import paired_views
+from rar_zoom_matched_rar import G_DAGGER, streaming_radii_by_model
+
+LEVELS = ("l12", "l13")
+
+
+def segment_index(profile, sky):
+    if (sky["status"] != "evaluated" or profile["stage"] != sky["stage"]
+            or list(sky["radii_kpc"]) != list(profile["proper_radii_kpc"])):
+        raise ValueError("The projection must use the same native epoch and radii")
+    radii = np.asarray(profile["proper_radii_kpc"], dtype=float)
+    usable = streaming_radii_by_model(profile)
+    return {m: {tuple(s.radii): s for s in segments(
+        profile["models"][m]["rings"], radii, usable[m], sky["models"][m]["views"],
+        check_fit_radius=True)} for m in MODELS}
+
+
+def projected_contrast(pair, inc, log_gbar):
+    # Each simulation defines its own spin and azimuthal origin. Vary the
+    # position angles independently and include all three source grids.
+    tracks = {}
+    for m in MODELS:
+        row = pair[m]
+        angles = row.projected[inc]
+        values = np.asarray(list(angles.values()))
+        tracks[m] = interpolate(values, row.weights(log_gbar))
+    l, q = (tracks[m] for m in MODELS)
+    return dict(fine_median=float(np.median(q[:, FINE]) - np.median(l[:, FINE])),
+                view_and_mesh_range=difference_range(l, q))
+
+
+def direction(bounds):
+    if bounds[0] > 0:
+        return "q_above_l"
+    if bounds[1] < 0:
+        return "q_below_l"
+    return "includes_zero"
+
+
+def joint_intervals(resolution, projections, particles):
+    """Require the same outward interval and inclination in both cosmologies at both levels."""
+    matches = resolution["stellar_centre_matches"]
+    if any(matches[m]["status"] != "matched" for m in MODELS):
+        return dict(status="unverified_stellar_match", intervals=[])
+    common = resolution["equal_acceleration"]["comparisons"]
+    candidates = [row for row in common if row["below_empirical_scale_on_all_outward_branches_m_s2"]]
+    if not candidates:
+        return dict(status="no_four_way_low_acceleration_interval", intervals=[])
+    index = {level: segment_index(resolution["profiles"][level], projections[level]) for level in LEVELS}
+    census = {level: {m: {r["radius_kpc"]: r for r in particles[level][m]["apertures"]}
+                      for m in MODELS} for level in LEVELS}
+    records = []
+    for row in candidates:
+        radii = row["radial_segments_proper_kpc"]
+        pair = {k: {m: index[k][m][tuple(radii[k][m])] for m in MODELS} for k in LEVELS}
+        tracks = [pair[k][m] for k in LEVELS for m in MODELS]
+        if not all(np.all(np.diff(s.log_gbar, axis=1) < 0) for s in tracks):
+            raise ValueError("A selected low-acceleration branch does not decline outwards")
+        lo, hi = row["below_empirical_scale_on_all_outward_branches_m_s2"]
+        expected = [10.**max(s.bracket()[0] for s in tracks),
+                    min(G_DAGGER, 10.**min(s.bracket()[1] for s in tracks))]
+        if not (0 < lo < hi <= G_DAGGER and np.allclose([lo, hi], expected, rtol=1.e-12, atol=0)):
+            raise ValueError("The selected interval differs from the four source-grid brackets")
+        # Cumulative counts at each outer endpoint bound the whole interval.
+        outer = {k: {m: census[k][m][radii[k][m][-1]] for m in MODELS} for k in LEVELS}
+        clean = all(outer[k]["l"]["coarse_cdm_count"] == 0 for k in LEVELS)
+        inclinations = sorted(set.intersection(*(set(s.projected) for s in tracks)))
+        views = []
+        for inc in inclinations:
+            samples = []
+            for log_gbar in np.linspace(math.log10(lo), math.log10(hi), 3):
+                estimates = {k: projected_contrast(pair[k], inc, log_gbar) for k in LEVELS}
+                low, high = (estimates[k] for k in LEVELS)
+                delta = high["fine_median"] - low["fine_median"]
+                samples.append(dict(gbar_m_s2=float(10.**log_gbar), q_minus_l_dex=estimates,
+                                    l13_minus_l12_fine_dex=delta,
+                                    l13_minus_l12_range_dex=difference_range(
+                                        np.asarray(low["view_and_mesh_range"]),
+                                        np.asarray(high["view_and_mesh_range"]))))
+            # Every individual Q-L track is affine in log(g_bar). Its extrema
+            # on this segment lie at the two endpoints, even when medians cross.
+            limits = [s["q_minus_l_dex"][k]["view_and_mesh_range"] for s in samples for k in LEVELS]
+            bounds = [min(x[0] for x in limits), max(x[1] for x in limits)]
+            views.append(dict(inclination_deg=inc, samples=samples,
+                              azimuths_deg={k: {m: sorted(pair[k][m].projected[inc]) for m in MODELS}
+                                            for k in LEVELS},
+                              joint_range_dex=bounds, direction=direction(bounds)))
+        records.append(dict(gbar_bounds_m_s2=[lo, hi], radial_segments_proper_kpc=radii,
+                            outer_apertures=outer, no_coarse_cdm_enclosed=clean, views=views))
+    supported = [r for r in records if r["views"]]
+    clear = [r for r in supported if r["no_coarse_cdm_enclosed"]]
+    status = ("matched_support" if clear else
+              "coarse_cdm_inside_outer_radius" if supported else "no_shared_projected_inclination")
+    return dict(status=status, intervals=records, projected_intervals=len(supported),
+                projected_intervals_without_enclosed_coarse_cdm=len(clear))
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_native(path, manifests, base):
+    run = path.parents[1]
+    if (path.resolve(strict=True) != path or run.parent != base / "runs" or (run / "FAILED").exists()
+            or not (run / "COMPLETE").is_file()):
+        raise ValueError("Unverified native G451 output")
+    for name in ("artifacts.sha256", "checkpoint.sha256"):
+        if digest(run / name) != manifests[name]:
+            raise ValueError("G451 writer manifest changed after the resolution comparison")
+    listed = {line.split(maxsplit=1)[1].removeprefix("./")
+              for line in (run / "checkpoint.sha256").read_text().splitlines()}
+    if str(path.relative_to(run)) not in listed:
+        raise ValueError("Missing native snapshot digest")
+    subprocess.run(["sha256sum", "--strict", "--status", "-c", "checkpoint.sha256"], cwd=run, check=True)
+    return path.stat()
+
+
+def run(base, record):
+    from g451_radial_purity import particle_profile
+
+    if record["status"] != "ready":
+        raise ValueError("The first low-acceleration comparison is not ready")
+    phase = record["epoch"]
+    analysis = base / "analysis"
+    pair = analysis / f"g451_l13_{phase}_pair_{record['pair_job']}"
+    high = analysis / f"g451_l13_{phase}_projected_{record['projected_job']}"
+    comparison = analysis / f"g451_ic_resolution_compare-{phase}_{record['comparison_job']}"
+
+    def read(directory, name):
+        return json.loads((directory / name).read_text())
+
+    data = read(comparison, "comparison.json")
+    resolution = data["stellar_rar_resolution"]
+    native = resolution["profiles"]
+    high_native = read(pair, "stellar_rar.json")
+    target = read(pair, "rotation_review.json")["lcdm_resolution"]
+    if (not target["meets_target"] or target["target"] != 1_000_000
+            or target["count_bounds"][0] < target["target"]):
+        raise ValueError("The L13 stellar centre lacks the required particle count")
+    if projection_decision(read(high, "equal_acceleration.json"), phase) != "outward_low_acceleration":
+        raise ValueError("No measured L13 low-acceleration interval")
+    for k in LEVELS:
+        if (native[k]["stage"] != f"{k}-{phase}" or
+                not math.isclose(native[k]["aexp"], EPOCHS[phase], rel_tol=1.e-11)):
+            raise ValueError("Inconsistent epoch stamps")
+    paths = {k: {m: Path(record["snapshots"][k][m]) for m in MODELS} for k in LEVELS}
+    for m in MODELS:
+        direct = high_native["models"][m]
+        repeat = native["l13"]["models"][m]
+        for key in ("snapshot", "selected", "group", "particle_aperture"):
+            if direct[key] != repeat[key]:
+                raise ValueError(f"Different L13 stellar association or snapshot in {m}")
+        if high_native["proper_radii_kpc"] != native["l13"]["proper_radii_kpc"]:
+            raise ValueError("Different L13 force radii")
+        for a, b in zip(direct["rings"], repeat["rings"], strict=True):
+            if any(a[key] != b[key] for key in ("flags", "source_window", "radius_kpc")):
+                raise ValueError("Different L13 native radial support")
+            for key in ("base", "fine", "wide"):
+                if not math.isclose(a["g_bar"][key], b["g_bar"][key], rel_tol=1.e-10):
+                    raise ValueError("Different L13 baryonic acceleration")
+    matched = all(resolution["stellar_centre_matches"][m]["status"] == "matched" for m in MODELS)
+    supported = any(row["below_empirical_scale_on_all_outward_branches_m_s2"]
+                    for row in resolution["equal_acceleration"]["comparisons"])
+    particles = {}
+    projections = {"l13": read(high, "projected_rotation.json")}
+    stats = {}
+    for k in ("l13", "l12"):
+        if k == "l12" and not (matched and supported):
+            continue
+        particles[k] = {}
+        for m, path in paths[k].items():
+            if str(path) != native[k]["models"][m]["snapshot"]:
+                raise ValueError("Stellar measurement uses a different snapshot")
+            manifests = data["models"][m]["manifest_digests"][LEVELS.index(k)]
+            stats[path] = verify_native(path, manifests, base)
+            particles[k][m] = particle_profile(path, m, int(k[1:]), native[k])
+    if "l12" in particles:
+        projections["l12"] = paired_views(paths["l12"], native["l12"])
+    result = joint_intervals(resolution, projections, particles)
+    for path, before in stats.items():
+        after = path.stat()
+        if (before.st_ino, before.st_mtime_ns, before.st_size) != (after.st_ino, after.st_mtime_ns, after.st_size):
+            raise ValueError("A native checkpoint changed during the comparison")
+    result.update(epoch=phase, aexp=data["aexp"], lcdm_resolution=target,
+                  stellar_centre_matches=resolution["stellar_centre_matches"], particle_profiles=particles,
+                  scope=("Direct cool-gas projections at common inclinations. The ranges vary position angles "
+                         "and the three source grids independently. Counts exclude coarse CDM only inside "
+                         "each listed sphere. Exterior tides, common ancestry and convergence require separate checks."))
+    return result, projections.get("l12")
+
+
+if __name__ == "__main__":
+    base, manifest = sys.argv[1:]
+    result, sky = run(Path(base), json.loads(Path(manifest).read_text()))
+    for name, data in (("joint.json", result), ("projected-l12.json", sky)):
+        with open(name, "x") as f:
+            print(json.dumps(data, indent=2, allow_nan=False), file=f)
