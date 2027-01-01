@@ -1,0 +1,1346 @@
+{
+  "grid_slots_per_rank": [
+    30016,
+    37568
+  ],
+  "counters": {
+    "ranks": 4,
+    "step": 8,
+    "header": {
+      "total": 4283,
+      "dm": 0,
+      "stars": 65,
+      "sinks": 2,
+      "clouds": 4218
+    },
+    "hdf5": {
+      "total": 4283,
+      "dm": 0,
+      "stars": 65,
+      "sinks": 2,
+      "clouds": 4218
+    },
+    "match": true
+  },
+  "max_scaled_error": {
+    "grid": 2.355449353621695e-16,
+    "header": 0.0,
+    "stars": 5.349821131786765e-16,
+    "clouds": 0.0,
+    "sinks": 4.1007529081437914e-16
+  },
+  "sources": {
+    "reference": {
+      "commits": 180,
+      "population_III_events": 0,
+      "popIII_energy_erg": 0.0,
+      "popIII_returned_msun": 0.0,
+      "total_returned_msun": 498113926.8667451,
+      "elements_code_mass": [
+        1.303783723275928e-05,
+        6.6027345163031046e-06,
+        4.047200731445648e-09,
+        1.2328911130975099e-08,
+        9.508804115511471e-09,
+        3.643621775845596e-09,
+        1.6385909714279925e-09,
+        1.8869787533161564e-09,
+        8.752748757170128e-10,
+        1.7334486298395718e-10,
+        3.4907836268735105e-09
+      ],
+      "agn_requested": 8.401854579587546e-11,
+      "agn_deposited": 8.401854579589384e-11,
+      "max_poisson_residual": 7.912475651573932e-10
+    },
+    "enlarged": {
+      "commits": 180,
+      "population_III_events": 0,
+      "popIII_energy_erg": 0.0,
+      "popIII_returned_msun": 0.0,
+      "total_returned_msun": 498113926.8667451,
+      "elements_code_mass": [
+        1.303783723275928e-05,
+        6.6027345163031046e-06,
+        4.047200731445648e-09,
+        1.2328911130975099e-08,
+        9.508804115511471e-09,
+        3.643621775845596e-09,
+        1.6385909714279925e-09,
+        1.8869787533161564e-09,
+        8.752748757170128e-10,
+        1.7334486298395718e-10,
+        3.4907836268735105e-09
+      ],
+      "agn_requested": 8.401854579587546e-11,
+      "agn_deposited": 8.401854579589384e-11,
+      "max_poisson_residual": 7.912475893776863e-10
+    }
+  },
+  "comparison": {
+    "counts": {
+      "ranks": 4,
+      "step": 8,
+      "header": {
+        "total": 4283,
+        "dm": 0,
+        "stars": 65,
+        "sinks": 2,
+        "clouds": 4218
+      },
+      "hdf5": {
+        "total": 4283,
+        "dm": 0,
+        "stars": 65,
+        "sinks": 2,
+        "clouds": 4218
+      },
+      "match": true
+    },
+    "target": 0.02024,
+    "aexp": [
+      0.020240000000000025,
+      0.020240000000000025
+    ],
+    "source": {
+      "stellar_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4",
+      "source_count": 5459850
+    },
+    "header": {
+      "time": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "aexp": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "nstep": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "nstep_coarse": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "dtnew": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "dtold": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "inventory": [
+      {
+        "dm_mass": 0.0,
+        "star_mass": 0.006001947353098309,
+        "bh_mass": [
+          4.081034612449935e-09,
+          4.0621078459549246e-09
+        ],
+        "cloud_mass": [
+          4.081034612449935e-09,
+          4.0621078459549246e-09
+        ]
+      },
+      {
+        "dm_mass": 0.0,
+        "star_mass": 0.006001947353098309,
+        "bh_mass": [
+          4.081034612449935e-09,
+          4.0621078459549246e-09
+        ],
+        "cloud_mass": [
+          4.081034612449935e-09,
+          4.0621078459549246e-09
+        ]
+      }
+    ],
+    "grid": {
+      "f_1": {
+        "level_1": {
+          "absolute": 1.3552527156068805e-20,
+          "scaled": 1.0955504381116536e-16,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 1.0842021724855044e-19,
+          "scaled": 2.3375886161421785e-16,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 2.168404344971009e-19,
+          "scaled": 1.407228343939344e-16,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 4.336808689942018e-19,
+          "scaled": 9.894263803974985e-17,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 8.673617379884035e-19,
+          "scaled": 1.4483668550369694e-16,
+          "exact": false
+        }
+      },
+      "f_2": {
+        "level_1": {
+          "absolute": 2.710505431213761e-20,
+          "scaled": 2.1755569757927945e-16,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 5.421010862427522e-20,
+          "scaled": 1.1645369596139995e-16,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 2.168404344971009e-19,
+          "scaled": 1.4075098437292925e-16,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 3.2526065174565133e-19,
+          "scaled": 7.419507361211213e-17,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 8.673617379884035e-19,
+          "scaled": 1.4459957268313026e-16,
+          "exact": false
+        }
+      },
+      "f_3": {
+        "level_1": {
+          "absolute": 1.3552527156068805e-20,
+          "scaled": 1.0883401242546187e-16,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 5.421010862427522e-20,
+          "scaled": 1.1656936546681873e-16,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 2.168404344971009e-19,
+          "scaled": 1.4099835667652077e-16,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 8.673617379884035e-19,
+          "scaled": 1.9798031346371738e-16,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 8.673617379884035e-19,
+          "scaled": 1.4458248930670407e-16,
+          "exact": false
+        }
+      },
+      "phi": {
+        "level_1": {
+          "absolute": 1.6940658945086007e-21,
+          "scaled": 1.427256736992132e-16,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 1.3552527156068805e-20,
+          "scaled": 1.2678214073975098e-16,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 2.710505431213761e-20,
+          "scaled": 9.542978992043742e-17,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 5.421010862427522e-20,
+          "scaled": 8.9834280813853e-17,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 5.421010862427522e-20,
+          "scaled": 8.943027194841792e-17,
+          "exact": false
+        }
+      },
+      "uold_1": {
+        "level_1": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_2": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_3": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_4": {
+          "absolute": 2.220446049250313e-16,
+          "scaled": 4.600496287233835e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 1.3322676295501878e-15,
+          "scaled": 2.6952959593834265e-18,
+          "exact": false
+        }
+      },
+      "uold_10": {
+        "level_1": {
+          "absolute": 2.5849394142282115e-26,
+          "scaled": 2.5922485235100687e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 2.0679515313825692e-25,
+          "scaled": 2.5922485235100687e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 1.6543612251060553e-24,
+          "scaled": 2.5922485235109777e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 1.3234889800848443e-23,
+          "scaled": 2.593045567764084e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 5.624828165360588e-23,
+          "scaled": 9.326290493943754e-19,
+          "exact": false
+        }
+      },
+      "uold_11": {
+        "level_1": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_2": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_3": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_4": {
+          "absolute": 4.336808689942018e-19,
+          "scaled": 4.601120817504687e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 2.6020852139652106e-18,
+          "scaled": 2.6956403714811776e-18,
+          "exact": false
+        }
+      },
+      "uold_12": {
+        "level_1": {
+          "absolute": 9.693522803355793e-27,
+          "scaled": 2.9605651957683715e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 7.754818242684634e-26,
+          "scaled": 2.9605651957683715e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 6.203854594147708e-25,
+          "scaled": 2.960565195774468e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 4.963083675318166e-24,
+          "scaled": 2.9625224418406248e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 2.481541837659083e-23,
+          "scaled": 1.317640005009769e-18,
+          "exact": false
+        }
+      },
+      "uold_13": {
+        "level_1": {
+          "absolute": 4.4428646182047385e-27,
+          "scaled": 3.0260893347137783e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 3.554291694563791e-26,
+          "scaled": 3.0260893347137783e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 2.8434333556510326e-25,
+          "scaled": 3.0260893347198734e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 2.274746684520826e-24,
+          "scaled": 3.028058224123779e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 1.1166938269465874e-23,
+          "scaled": 1.3201667692998142e-18,
+          "exact": false
+        }
+      },
+      "uold_14": {
+        "level_1": {
+          "absolute": 4.8467614016778965e-27,
+          "scaled": 2.8862539858474347e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 3.877409121342317e-26,
+          "scaled": 2.8862539858474347e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 3.101927297073854e-25,
+          "scaled": 2.886253985852942e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 2.481541837659083e-24,
+          "scaled": 2.888065733153914e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 1.2407709188295415e-23,
+          "scaled": 1.2782748162502028e-18,
+          "exact": false
+        }
+      },
+      "uold_15": {
+        "level_1": {
+          "absolute": 2.4233807008389483e-27,
+          "scaled": 3.1110626404457165e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 1.9387045606711586e-26,
+          "scaled": 3.1110626404457165e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 1.550963648536927e-25,
+          "scaled": 3.111062640451655e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 1.2407709188295415e-24,
+          "scaled": 3.1130158678857968e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 5.790264287871194e-24,
+          "scaled": 1.2860001877712652e-18,
+          "exact": false
+        }
+      },
+      "uold_16": {
+        "level_1": {
+          "absolute": 4.543838814073028e-28,
+          "scaled": 2.9453947902440258e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 3.6350710512584224e-27,
+          "scaled": 2.9453947902440258e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 2.908056841006738e-26,
+          "scaled": 2.945394790249648e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 2.3264454728053903e-25,
+          "scaled": 2.947244005957977e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 1.137373342260413e-24,
+          "scaled": 1.2754962230694764e-18,
+          "exact": false
+        }
+      },
+      "uold_17": {
+        "level_1": {
+          "absolute": 9.693522803355793e-27,
+          "scaled": 3.120256355981488e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 7.754818242684634e-26,
+          "scaled": 3.120256355981488e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 6.203854594147708e-25,
+          "scaled": 3.1202563559874437e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 4.963083675318166e-24,
+          "scaled": 3.122215355595319e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 2.3161057151484775e-23,
+          "scaled": 1.2898005388633043e-18,
+          "exact": false
+        }
+      },
+      "uold_18": {
+        "level_1": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_2": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_3": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_4": {
+          "absolute": 6.938893903907228e-18,
+          "scaled": 3.681104796627168e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 4.163336342344337e-17,
+          "scaled": 2.1566176049519627e-18,
+          "exact": false
+        }
+      },
+      "uold_19": {
+        "level_1": {
+          "absolute": 8.673617379884035e-19,
+          "scaled": 9.16086098527033e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 6.938893903907228e-18,
+          "scaled": 9.160860985270359e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 5.551115123125783e-17,
+          "scaled": 9.160865412433789e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 4.440892098500626e-16,
+          "scaled": 9.203006115234496e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 1.3322676295501878e-15,
+          "scaled": 2.6957918443890964e-18,
+          "exact": false
+        }
+      },
+      "uold_2": {
+        "level_1": {
+          "absolute": 3.3881317890172014e-21,
+          "scaled": 5.206684646049066e-17,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 1.3552527156068805e-20,
+          "scaled": 4.1856519896800626e-17,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 2.168404344971009e-19,
+          "scaled": 1.1384128188593816e-16,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 7.589415207398531e-19,
+          "scaled": 6.997824391244493e-17,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 4.336808689942018e-18,
+          "scaled": 2.6968063986542053e-18,
+          "exact": false
+        }
+      },
+      "uold_3": {
+        "level_1": {
+          "absolute": 6.776263578034403e-21,
+          "scaled": 1.1277660313386808e-16,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 5.421010862427522e-20,
+          "scaled": 1.9186582906026026e-16,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 5.421010862427522e-20,
+          "scaled": 3.450765317893427e-17,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 4.336808689942018e-19,
+          "scaled": 4.556205096496473e-17,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 2.6020852139652106e-18,
+          "scaled": 3.28553986683693e-18,
+          "exact": false
+        }
+      },
+      "uold_4": {
+        "level_1": {
+          "absolute": 6.776263578034403e-21,
+          "scaled": 1.0435435791459437e-16,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 5.421010862427522e-20,
+          "scaled": 1.6871047716129774e-16,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 4.336808689942018e-19,
+          "scaled": 2.305228315259048e-16,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 8.673617379884035e-19,
+          "scaled": 7.700845457891277e-17,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 5.637851296924623e-18,
+          "scaled": 7.219664889722655e-18,
+          "exact": false
+        }
+      },
+      "uold_5": {
+        "level_1": {
+          "absolute": 3.308722450212111e-24,
+          "scaled": 6.689007977993771e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 1.3234889800848443e-23,
+          "scaled": 3.355983748744964e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 5.293955920339377e-23,
+          "scaled": 1.6797600143567818e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 1.2705494208814505e-21,
+          "scaled": 5.059019618587173e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 1.4399560103323106e-20,
+          "scaled": 3.696276652263344e-18,
+          "exact": false
+        }
+      },
+      "uold_6": {
+        "level_1": {
+          "absolute": 4.336808689942018e-19,
+          "scaled": 1.2196620661200386e-16,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 3.469446951953614e-18,
+          "scaled": 2.1052085134470444e-16,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 2.7755575615628914e-17,
+          "scaled": 2.315372813584316e-16,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 2.220446049250313e-16,
+          "scaled": 2.355449353621695e-16,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 2.220446049250313e-16,
+          "scaled": 2.299981522340247e-16,
+          "exact": false
+        }
+      },
+      "uold_7": {
+        "level_1": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_2": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_3": {
+          "absolute": 1.1102230246251565e-16,
+          "scaled": 2.4118976540119137e-18,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 2.220446049250313e-16,
+          "scaled": 6.134114539195891e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 5.684341886080802e-14,
+          "scaled": 1.5333520069101012e-16,
+          "exact": false
+        }
+      },
+      "uold_8": {
+        "level_1": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_2": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_3": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "level_4": {
+          "absolute": 5.551115123125783e-17,
+          "scaled": 4.636447660358434e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 3.3306690738754696e-16,
+          "scaled": 2.716368376681478e-18,
+          "exact": false
+        }
+      },
+      "uold_9": {
+        "level_1": {
+          "absolute": 1.6155871338926322e-26,
+          "scaled": 4.1475751210561553e-19,
+          "exact": false
+        },
+        "level_2": {
+          "absolute": 1.2924697071141057e-25,
+          "scaled": 4.1475751210561553e-19,
+          "exact": false
+        },
+        "level_3": {
+          "absolute": 1.0339757656912846e-24,
+          "scaled": 4.147575121068925e-19,
+          "exact": false
+        },
+        "level_4": {
+          "absolute": 8.271806125530277e-24,
+          "scaled": 4.151172196983623e-19,
+          "exact": false
+        },
+        "level_5": {
+          "absolute": 3.474158572722716e-23,
+          "scaled": 1.5983016391350194e-18,
+          "exact": false
+        }
+      }
+    },
+    "sinks": {
+      "Esave": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "agn_deferred_pending_erg": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "agn_heat_pending_erg": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "agn_jet_pending_erg": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "agn_loading_pending_mass": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "agn_radiation_pending_erg": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "bhspin_1": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "bhspin_2": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "bhspin_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "dMBH_coarse": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "dMEd_coarse": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "dMsmbh": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "eps_sink": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "idsink": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "jsink_1": {
+        "absolute": 5.082197683525802e-21,
+        "scaled": 4.1007529081437914e-16,
+        "exact": false
+      },
+      "jsink_2": {
+        "absolute": 4.235164736271502e-22,
+        "scaled": 8.033447689643135e-17,
+        "exact": false
+      },
+      "jsink_3": {
+        "absolute": 8.470329472543003e-22,
+        "scaled": 3.3227568073339376e-16,
+        "exact": false
+      },
+      "msink": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_1_10": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_1_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_1_4": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_1_5": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_1_6": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_1_7": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_1_8": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_1_9": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_2_10": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_2_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_2_4": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_2_5": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_2_6": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_2_7": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_2_8": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_2_9": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_3_10": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_3_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_3_4": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_3_5": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_3_6": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_3_7": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_3_8": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_3_9": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_4_10": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_4_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_4_4": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_4_5": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_4_6": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_4_7": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_4_8": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_4_9": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_5_10": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_5_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_5_4": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_5_5": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_5_6": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_5_7": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_5_8": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_5_9": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_6_10": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_6_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_6_4": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_6_5": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_6_6": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_6_7": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_6_8": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_6_9": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_7_10": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_7_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_7_4": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_7_5": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_7_6": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_7_7": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_7_8": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "sink_stat_7_9": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "spinmag": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "tsink": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "vsink_1": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "vsink_2": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "vsink_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "xsink_1": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "xsink_2": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      },
+      "xsink_3": {
+        "absolute": 0.0,
+        "scaled": 0.0,
+        "exact": true
+      }
+    },
+    "dm": {
+      "count": 0
+    },
+    "stars": {
+      "count": 65,
+      "changed_ids": 0,
+      "fields": {
+        "birth_epoch": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "indtab": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "levelp": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "mass": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "metallicity": {
+          "absolute": 4.336808689942018e-19,
+          "scaled": 2.220441034348574e-16,
+          "exact": false
+        },
+        "mp0": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "ptypep": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "tpp": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "v_1": {
+          "absolute": 4.336808689942018e-19,
+          "scaled": 1.2629821668504355e-16,
+          "exact": false
+        },
+        "v_2": {
+          "absolute": 2.168404344971009e-19,
+          "scaled": 1.3407029813216813e-16,
+          "exact": false
+        },
+        "v_3": {
+          "absolute": 8.673617379884035e-19,
+          "scaled": 5.349821131786765e-16,
+          "exact": false
+        },
+        "x_1": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "x_2": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        },
+        "x_3": {
+          "absolute": 0.0,
+          "scaled": 0.0,
+          "exact": true
+        }
+      }
+    },
+    "clouds": {
+      "-1": {
+        "count": 2109,
+        "max_position": 0.0,
+        "fields": {
+          "mass": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          },
+          "v_1": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          },
+          "v_2": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          },
+          "v_3": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          },
+          "ptypep": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          }
+        }
+      },
+      "-2": {
+        "count": 2109,
+        "max_position": 0.0,
+        "fields": {
+          "mass": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          },
+          "v_1": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          },
+          "v_2": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          },
+          "v_3": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          },
+          "ptypep": {
+            "absolute": 0.0,
+            "scaled": 0.0,
+            "exact": true
+          }
+        }
+      }
+    }
+  }
+}

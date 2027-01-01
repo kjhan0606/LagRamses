@@ -1,0 +1,4 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_q_grid_restart_QJkF5Lu4/b/resume/effective.nml
+Small live QUMOND restart on 4 ranks. Only ngridtot changes.
+One new snapshot at a=0.02024 (z=48.407), expected 43 MiB, bound 52 MiB. No backups.
+Staging free bytes 42127622930432. Diagnostic allowance 256 MiB.
