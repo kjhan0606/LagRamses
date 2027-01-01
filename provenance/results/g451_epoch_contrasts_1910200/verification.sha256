@@ -1,0 +1,7 @@
+0792ab05e8b97f504fc3a06b077a3e043e5efb39d9ec5a386e1bb05e35391562  ../g451_rar_epoch_1910200/pair.json
+ce41ce8a022ea5c8a211fea2db11b496c49748afd084d1878c57f0818c746f48  ../../tools/g451_rar_epoch.sbatch
+33ddb9edcc5fd6ac5070f5d48dcc25c510e8a362e4cc64569cd5de80c8091d25  ../../tools/g451_epoch_contrasts.py
+a5b13b06d7c7f5a8ba047c5a508fdee071d680edb63b7d92b579044b606df975  ../../tools/test_g451_epoch_contrasts.py
+7ff95b8ccab92fd5a32b042df82b888a5f11b3d8a9dd6580ab99b9560450f6f3  tests.txt
+eab488f2eaaed6615e9d36e064c5c84c803cadb07fdec6c7ca7ee6f7396721dc  projected_rotation.json
+7e20d0b4fb305030543bd399a22f595cf4b8f734b088bfc2cc5985f05132e5e6  epoch_contrasts.json
