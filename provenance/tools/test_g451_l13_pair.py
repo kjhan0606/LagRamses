@@ -58,7 +58,8 @@ class InitialLedger(unittest.TestCase):
         centre = dict(first_star_id=9, stars=5, centre_box=[.98, .12, .45])
         cohort = dict(finest_level=13, count=3, lightest_mass=1.e-12)
         rar = dict(stage=stage, aexp=epoch, proper_radii_kpc=[1., 2., 3.], common_streaming_rings=[],
-                   models={"l": dict(selected=centre, group=centre, rings=[]), "q": {"rings": []}})
+                   models={"l": dict(selected=centre, group=centre, rings=[], hubble_kms_per_kpc=8.),
+                           "q": dict(rings=[], hubble_kms_per_kpc=3.)})
 
         def region(path, model, ids, masks, lookup):
             return np.ones(2), np.full(2, .5), dict(aexp=epoch, active_stars=5 if model == "l" else 0)
@@ -77,7 +78,7 @@ class InitialLedger(unittest.TestCase):
                   patch("g451_l13_pair.registration", return_value=(np.arange(2), {"full": mask}, None)),
                   patch("g451_l13_pair.region_measure", side_effect=region),
                   patch("g451_l13_pair.paired_epoch", return_value=rar) as epoch_report,
-                  patch("g451_l13_pair.measure_branch", return_value={"status": "unresolved_spin"}),
+                  patch("g451_l13_pair.measure_branch", return_value={"status": "unresolved_spin"}) as streaming,
                   patch("g451_l13_pair.measure", return_value={}) as census):
                 analyse(paths, paths["l"], capacity, stage=stage)
             self.assertEqual(epoch_report.call_args.kwargs["radii"], L13_RADII_KPC)
@@ -88,6 +89,8 @@ class InitialLedger(unittest.TestCase):
                 self.assertEqual(args[:2], (paths[model], model))
                 self.assertEqual(args[3]["finest_level"], 13)
                 self.assertEqual(options["association"], centre if model == "l" else None)
+            for args, options in streaming.call_args_list:
+                self.assertEqual(options["hubble_kms_per_kpc"], rar["models"][args[1]]["hubble_kms_per_kpc"])
             self.assertTrue(json.loads(Path("resolution.json").read_text())["verified_rar_report"])
             review = json.loads(Path("rotation_review.json").read_text())
             self.assertEqual(review["decision"], decision)

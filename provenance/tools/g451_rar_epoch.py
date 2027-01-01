@@ -87,7 +87,8 @@ def inner_profile(path, cat, chosen, full, radii, level, size, count, *, tracer_
     overlap = []
     source_fields = ("g_bar", "g_sink", "residuals_dex", "fixed_source_qumond_acceleration_m_s2",
                      "fixed_source_qumond_residual_dex", "flags")
-    native_fields = ("radius_kpc", "vphi_kms", "vc_kms", "vr_rms_kms", "sigma_phi_kms",
+    native_fields = ("radius_kpc", "vphi_kms", "vc_kms", "vr_rms_kms", "vr_mean_proper_kms",
+                     "vr_rms_peculiar_kms", "vr_mean_peculiar_kms", "hubble_speed_kms", "sigma_phi_kms",
                      "native_leaves", "g_grav", "g_rot", "gas_tracer")
     for i, local in enumerate(inner["rings"]):
         wider = full["rings"][i]
@@ -169,7 +170,7 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
                 native_streaming_radii_kpc={m: [r["radius_kpc"] for r in row["rings"] if not r["flags"]]
                                             for m, row in output.items()},
                 fixed_source_scope=FIXED_SOURCE_SCOPE,
-                gas_tracer_scope=("The two density weights sample the same cell velocities in the stellar "
+                gas_tracer_scope=("The two density weights sample the same peculiar cell velocities in the stellar "
                                   "midplane. The tagged weight follows gas advected from the initial G451 mask."),
                 scope=("Independent stellar associations with a majority of G451 tracer gas "
                        "within a cube of side 2 proper kpc centred on each stellar centroid."))

@@ -5,6 +5,8 @@ import json
 import math
 from pathlib import Path
 
+from ramses_snapshot_units import proper_radial_moments
+
 
 def streaming_intervals(rings, *, hubble_kms_per_kpc=None):
     """Group neighbouring samples with same-sense azimuthal streaming."""
@@ -26,16 +28,10 @@ def streaming_intervals(rings, *, hubble_kms_per_kpc=None):
         velocities = {}
         if hubble_kms_per_kpc is not None:
             mean = ring["vr_kms"]
-            magnitude = abs(mean)
-            if not math.isfinite(mean) or (
-                    magnitude > radial and not math.isclose(magnitude, radial, rel_tol=1e-12)):
-                raise ValueError("Inconsistent peculiar radial velocity moments")
-            variance = max(0., (radial - magnitude) * (radial + magnitude))
             hubble = hubble_kms_per_kpc * radius
-            proper_mean = mean + hubble
             velocities = dict(vr_mean_peculiar_kms=mean, vr_rms_peculiar_kms=radial,
-                              hubble_speed_kms=hubble, vr_mean_proper_kms=proper_mean)
-            radial = math.hypot(proper_mean, math.sqrt(variance))
+                              hubble_speed_kms=hubble)
+            velocities["vr_mean_proper_kms"], radial = proper_radial_moments(mean, radial, hubble)
         flags = []
         if ring["centre_hits"]:
             flags.append("centre_cell")
@@ -63,7 +59,7 @@ def streaming_intervals(rings, *, hubble_kms_per_kpc=None):
                 outermost_interval_sample_proper_kpc=outer)
 
 
-def measure_branch(path, model, states):
+def measure_branch(path, model, states, *, hubble_kms_per_kpc=None):
     """Measure the gas-peak frames with the same resolved-streaming criterion."""
     from g451_centre_rings import UnresolvedSpin, centred_profiles
 
@@ -71,8 +67,12 @@ def measure_branch(path, model, states):
         profiles = centred_profiles(path, model, states)
     except UnresolvedSpin as error:
         return dict(status="unresolved_spin", reason=str(error), intervals={})
-    intervals = {name: streaming_intervals(row["rings"]) for name, row in profiles["profiles"].items()}
-    return dict(status="measured", intervals=intervals, **profiles)
+    intervals = {name: streaming_intervals(row["rings"], hubble_kms_per_kpc=hubble_kms_per_kpc)
+                 for name, row in profiles["profiles"].items()}
+    result = dict(status="measured", intervals=intervals, **profiles)
+    if hubble_kms_per_kpc is not None:
+        result.update(radial_velocity_frame="proper", hubble_kms_per_kpc=hubble_kms_per_kpc)
+    return result
 
 
 def interval_pairs(intervals):

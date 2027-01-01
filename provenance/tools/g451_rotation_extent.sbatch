@@ -34,7 +34,7 @@ cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
-for name in g451_rotation_extent test_g451_rotation_extent; do show "$name.py" >"$name.py"; done
+for name in g451_rotation_extent test_g451_rotation_extent ramses_snapshot_units; do show "$name.py" >"$name.py"; done
 sha256sum "$src"/{artifacts.sha256,COMPLETE,revision.txt,report.json,measurements.json} >parents.sha256
 module purge
 unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE LD_LIBRARY_PATH

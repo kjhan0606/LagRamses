@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import isclose, isfinite, sqrt
+from math import hypot, isclose, isfinite, sqrt
 import re
 
 
@@ -29,6 +29,17 @@ def expansion_rate_kms_per_kpc(aexp, h0, omega_m, omega_l, omega_k):
     if not isfinite(e2) or e2 <= 0:
         raise ValueError("Nonpositive snapshot expansion rate")
     return h0 * sqrt(e2) / 1000.
+
+
+def proper_radial_moments(peculiar_mean, peculiar_rms, expansion_speed):
+    """Shift the mean of a ring's radial velocities while preserving their variance."""
+    magnitude = abs(peculiar_mean)
+    if (not all(map(isfinite, (peculiar_mean, peculiar_rms, expansion_speed))) or peculiar_rms < 0
+            or (magnitude > peculiar_rms and not isclose(magnitude, peculiar_rms, rel_tol=1e-12))):
+        raise ValueError("Inconsistent peculiar radial velocity moments")
+    variance = max(0., (peculiar_rms - magnitude) * (peculiar_rms + magnitude))
+    proper_mean = peculiar_mean + expansion_speed
+    return proper_mean, hypot(proper_mean, sqrt(variance))
 
 
 def physical_units(snapshot, epoch, box_mpc_h, h0, omega_m=None):

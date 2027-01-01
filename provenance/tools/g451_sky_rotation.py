@@ -11,7 +11,7 @@ from g451_galaxy_figure import stellar_mass, surface_archive, surface_mass
 from lcdm_g205_spatial_refinement_z49 import CHILD_BITS, grid_parent_coordinates
 from rar_zoom_gas_rotation import ideal_gas_gamma, euler_primitives
 from rar_zoom_matched_rar import empirical_log_g, streaming_radii_by_model
-from ramses_snapshot_units import M_PER_KPC, physical_units
+from ramses_snapshot_units import M_PER_KPC, expansion_rate_kms_per_kpc, physical_units
 
 INCLINATIONS = (45, 60, 75)
 AZIMUTHS = tuple(range(0, 360, 45))
@@ -246,7 +246,7 @@ def measure(snapshot, group, edges, aperture, *, map_edges=None, beam_widths=())
         a, box, h0, om, ok, ol = (h[k].item() for k in
                                   ("aexp", "boxlen_ini", "h0", "omega_m", "omega_k", "omega_l"))
         units = physical_units(snapshot, a, box, h0, om)
-        hubble = h0 * np.sqrt(om/a**3 + ok/a**2 + ol) / 1000.
+        hubble = expansion_rate_kms_per_kpc(a, h0, om, ol, ok)
         speed = units.box_kpc * M_PER_KPC / (1000. * units.time_seconds)
         if map_edges is not None:
             plane = np.array(projection(normal, 0., 0.)[:2])

@@ -11,7 +11,8 @@ from g451_rar import common_rings, pair
 from rar_zoom_source import CHILD
 
 
-def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=False, cell_kpc=1.):
+def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=False, cell_kpc=1.,
+            rotation_scale=1.):
     # The two models have the same physical grid and stellar positions.
     # Bulk velocities, stellar IDs, native gravity and rotation differ.
     om = .05 if q else .3
@@ -21,7 +22,7 @@ def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=Fa
     with h5py.File(path,"w") as f:
         base = level - int(refined)
         f.create_group("header").attrs.update(aexp=1.,boxlen_ini=.0007*n*cell_kpc,h0=70.,
-            omega_m=om,omega_b=.05,levelmin=base,nlevelmax=level,boxlen=1.,nboundary=0,
+            omega_m=om,omega_b=.05,omega_l=1-om,omega_k=0.,levelmin=base,nlevelmax=level,boxlen=1.,nboundary=0,
             gamma=5/3,qumond_force_enabled=int(q),qumond_source_generation=12,nstep_coarse=12)
         p = f.create_group("particles")
         p.attrs["npart_total"] = 4 if q else 5
@@ -45,7 +46,7 @@ def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=Fa
         octs["son_flag"] = np.zeros(len(x),dtype=int)
         gas = f.create_group(f"hydro/level_{level}")
         gravity = f.create_group(f"gravity/level_{level}")
-        v = (2 if q else 1)*(x if radial else np.cross([0.,0.,1.],x))+bulk
+        v = (2 if q else 1)*(x if radial else rotation_scale*np.cross([0.,0.,1.],x))+bulk
         rho = np.full(len(x),.04/om)
         gas["uold_1"] = rho
         radius_squared = np.sum(x[:, :2]**2, axis=1)
@@ -176,6 +177,23 @@ class PairTests(unittest.TestCase):
         self.assertFalse(output["common_streaming_rings"])
         for r in output["models"]["q"]["rings"]:
             self.assertIn("azimuthal_streaming_not_dominant",r["flags"])
+
+    def test_proper_expansion_can_dominate_weak_stellar_frame_rotation(self):
+        fixture(self.paths["l"], False, rotation_scale=.02)
+        output = self.run_pair()
+        self.assertFalse(output["common_streaming_rings"])
+        model = output["models"]["l"]
+        self.assertEqual(model["radial_velocity_frame"], "proper")
+        self.assertAlmostEqual(model["hubble_kms_per_kpc"], .07)
+        for ring in model["rings"]:
+            self.assertGreater(abs(ring["vphi_kms"]), max(ring["vr_rms_peculiar_kms"], ring["sigma_phi_kms"]))
+            self.assertGreater(ring["vr_rms_kms"], abs(ring["vphi_kms"]))
+            self.assertAlmostEqual(ring["hubble_speed_kms"], .07 * ring["radius_kpc"])
+            self.assertAlmostEqual(ring["vr_mean_proper_kms"],
+                                   ring["vr_mean_peculiar_kms"] + ring["hubble_speed_kms"])
+            self.assertEqual(ring["radial_momentum"]["radial_velocity_frame"], "peculiar")
+            self.assertIn("azimuthal_streaming_not_dominant", ring["flags"])
+        self.assertTrue(all(not ring["flags"] for ring in output["models"]["q"]["rings"]))
 
     def test_selection(self):
         result = self.run_pair(dict(l=None,q=None))

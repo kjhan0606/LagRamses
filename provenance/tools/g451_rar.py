@@ -7,6 +7,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
+from ramses_snapshot_units import expansion_rate_kms_per_kpc, proper_radial_moments
 from rar_zoom_matched_rar import empirical_log_g, lcdm_source_steps
 from rar_zoom_ring_forces import measure
 from zoom_stellar_groups import measure as catalogue
@@ -25,6 +26,7 @@ def inventory(path, model, link, count):
     with h5py.File(path) as f:
         h = f["header"].attrs
         a, h0, box, om, ob = [h[k].item() for k in ("aexp","h0","boxlen_ini","omega_m","omega_b")]
+        hubble = expansion_rate_kms_per_kpc(a, h0, om, h["omega_l"].item(), h["omega_k"].item())
         enabled = np.asarray(h.get("qumond_force_enabled",0)).item()
         if not (0 < ob <= om*(1+1e-6) and enabled == int(model=="q")):
             raise ValueError("Unexpected baryon fraction or gravity flag")
@@ -42,11 +44,11 @@ def inventory(path, model, link, count):
             raise ValueError("Wrong matter content for selected model")
     cat = catalogue(path, link, count, kinematics=True)
     cat.update(snapshot=str(path.resolve()),cdm_records=dark,omega_b=ob,omega_m=om,
-               h0=h0,box_mpc_h=box)
+               h0=h0,box_mpc_h=box,hubble_kms_per_kpc=hubble)
     return cat
 
 
-def reduce_ring(rows, dx):
+def reduce_ring(rows, dx, hubble_kms_per_kpc):
     r = rows["base"]
     gas = r["gas"]
     radius = r["radius_physical_kpc"]
@@ -58,7 +60,10 @@ def reduce_ring(rows, dx):
         flags.update(row["rar_gas_stars"]["flags"])
     if radius < 2*max(dx,r["cell_width_physical_min_median_max_kpc"][-1]):
         flags.add("fewer_than_two_cells_per_radius")
-    if abs(gas["mean_vphi_km_s"])<=max(gas["rms_vr_km_s"], math.sqrt(gas["variance_vphi_km2_s2"])):
+    expansion = hubble_kms_per_kpc * radius
+    proper_mean, proper_rms = proper_radial_moments(gas["mean_vr_km_s"], gas["rms_vr_km_s"], expansion)
+    sigma_phi = math.sqrt(gas["variance_vphi_km2_s2"])
+    if abs(gas["mean_vphi_km_s"]) <= max(proper_rms, sigma_phi):
         flags.add("azimuthal_streaming_not_dominant")
     values = {k:{name:row["rar_gas_stars"][col] for name,row in rows.items()}
               for k,col in CHANNELS.items()}
@@ -73,7 +78,9 @@ def reduce_ring(rows, dx):
     }
     result = dict(
         radius_kpc=radius, vphi_kms=gas["mean_vphi_km_s"], vc_kms=r["force_equivalent_speed_km_s"],
-        vr_rms_kms=gas["rms_vr_km_s"], sigma_phi_kms=math.sqrt(gas["variance_vphi_km2_s2"]),
+        vr_rms_kms=proper_rms, vr_mean_proper_kms=proper_mean, hubble_speed_kms=expansion,
+        vr_rms_peculiar_kms=gas["rms_vr_km_s"], vr_mean_peculiar_kms=gas["mean_vr_km_s"],
+        sigma_phi_kms=sigma_phi,
         native_leaves=r["distinct_leaf_cells"], g_grav=r["inward_force_median_m_s2"],
         g_rot=r["gas_rotation_acceleration_m_s2"], g_bar=gbar,
         g_sink={k:v["newtonian_sink_inward_median_m_s2"] for k,v in rows.items()},
@@ -96,7 +103,8 @@ def radial_momentum_terms(ring, stencil):
     remaining = gas["remaining_after_thermal_and_azimuthal_variance_km2_s2"]
     radial_flux = gas["radial_flux_term_km2_s2"]
     # The remainder includes vertical transport and time dependence.
-    return dict(density_weighted_gravity_v2_km2_s2=gas["gravity_v2_km2_s2"],
+    return dict(radial_velocity_frame="peculiar",
+                density_weighted_gravity_v2_km2_s2=gas["gravity_v2_km2_s2"],
                 streaming_v2_km2_s2=gas["mean_vphi_km_s"]**2,
                 azimuthal_variance_km2_s2=gas["variance_vphi_km2_s2"],
                 thermal_support_km2_s2=gas["thermal_support_km2_s2"],
@@ -141,8 +149,10 @@ def add_vertical_momentum(path, rings, centre, motion, angles):
 
 def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_index=None,
             include_vertical_momentum=True):
+    hubble = cat["hubble_kms_per_kpc"]
     report = dict(snapshot=cat["snapshot"],stars=cat["positive_mass_stars"],
-                  cdm_records=cat["cdm_records"],associations=len(cat["groups"]),rings=[])
+                  cdm_records=cat["cdm_records"],associations=len(cat["groups"]),rings=[],
+                  radial_velocity_frame="proper",hubble_kms_per_kpc=hubble)
     if group_id is None:
         report["status"] = ("no_stars" if not report["stars"] else
                             "no_association" if not cat["groups"] else "select_stellar_association")
@@ -173,7 +183,7 @@ def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_i
     base_rings = data["base"]["rings"]
     support = {tuple(stencil["radii_kpc"]): stencil for stencil in data["base"]["radial_support"]}
     for index, rows in enumerate(zip(*(data[k]["rings"] for k in MESHES), strict=True)):
-        ring = reduce_ring(dict(zip(MESHES, rows, strict=True)), coarse["cell_kpc"])
+        ring = reduce_ring(dict(zip(MESHES, rows, strict=True)), coarse["cell_kpc"], hubble)
         neighbours = slice(max(0, index - 1), index + 2)
         stencil = support.get(tuple(radii[neighbours]))
         if stencil is not None:

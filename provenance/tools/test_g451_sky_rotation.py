@@ -14,14 +14,14 @@ from g451_sky_rotation import (
 
 
 class SkyRotationTest(unittest.TestCase):
-    def recover(self, phi, width, second_harmonic=0.):
+    def recover(self, phi, width, second_harmonic=0., *, peculiar_radial=12.):
         radius = 2.
         frame = projection(np.array([0., 0., 1.]), .3, np.deg2rad(60))
         major, minor, normal = frame[:3]
         radial = np.cos(phi)[:, None]*major + np.sin(phi)[:, None]*minor
         tangential = np.cross(normal, radial)
         position = radius*radial
-        velocity = 80.*tangential + 12.*radial + 7.*normal
+        velocity = 80.*tangential + peculiar_radial*radial + 7.*normal
         velocity += second_harmonic * np.cos(2.*phi)[:, None] * minor
         mass = np.ones_like(phi) if second_harmonic else 2.+np.cos(phi)
         gram = np.zeros((1, 3, 3))
@@ -40,6 +40,12 @@ class SkyRotationTest(unittest.TestCase):
         self.assertAlmostEqual(fit["hubble_kms"], 0.)
         self.assertAlmostEqual(fit["projected_kms"], 80.)
         self.assertAlmostEqual(fit["sine_first_harmonic_kms"], 13.)
+
+    def test_stationary_proper_radius_cancels_the_projected_hubble_flow(self):
+        fit = self.recover(np.arange(64)*2*np.pi/64, .05, peculiar_radial=-1.)
+        self.assertEqual(fit["status"], "ok")
+        self.assertAlmostEqual(fit["sine_first_harmonic_kms"], 0.)
+        self.assertAlmostEqual(fit["projected_kms"], 80.)
 
     def test_line_of_sight_residual_traces_the_omitted_velocity_harmonic(self):
         phi = np.arange(64)*2*np.pi/64

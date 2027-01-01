@@ -69,7 +69,9 @@ def analyse(paths, origin, capacity, *, stage=STAGE):
         review["decision"] = "present_epoch_without_comparable_rotation"
     write("rotation_review.json", review)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        gas = {m: pool.submit(measure_branch, path, m, report["models"]) for m, path in paths.items()}
+        gas = {m: pool.submit(measure_branch, path, m, report["models"],
+                              hubble_kms_per_kpc=rar["models"][m]["hubble_kms_per_kpc"])
+               for m, path in paths.items()}
         profiles = {m: result.result() for m, result in gas.items()}
     write("gas_streaming.json", dict(stage=stage, z=report["z"], models=profiles,
                                     common_tagged_streaming_samples_proper_kpc=common_tagged_intervals(profiles)))
