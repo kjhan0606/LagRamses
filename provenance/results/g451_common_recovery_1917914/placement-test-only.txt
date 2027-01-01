@@ -1,0 +1,8 @@
+l-current
+sbatch: Job 1917867 to start at 2027-01-03T13:55:06 using 32 processors on nodes grammar[095,103] in partition normal
+l-flexible
+sbatch: Job 1917868 to start at 2027-01-03T14:25:18 using 32 processors on nodes grammar[003,014,038,095,101] in partition normal
+q-current
+sbatch: Job 1917869 to start at 2027-01-03T17:42:37 using 64 processors on nodes grammar[005,021,026,095] in partition normal
+q-flexible
+sbatch: Job 1917870 to start at 2027-01-03T14:11:04 using 64 processors on nodes grammar[003-004,014,040,065,095,101,103-104] in partition normal
