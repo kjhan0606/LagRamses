@@ -209,7 +209,15 @@
        if(profile)call charge(precondition_time)
 --- a/patch/lagRamses/qumond_composite_runtime.f90
 +++ b/patch/lagRamses/qumond_composite_runtime.f90
-@@ -49,6 +49,7 @@
+@@ -3,6 +3,7 @@
+ module qumond_composite_runtime
+   use amr_commons
+   use poisson_commons
++  use qumond_composite, only: composite_solve_qumond
+   use qumond_native_partition, only: build_qumond_native_partition
+   use qumond_composite_clouds, only: protect_cloud_parents
+   use qumond_composite_particles
+@@ -49,6 +50,7 @@
      integer :: ierr,env_status
      logical :: fft_base
      character(len=8) :: flag
@@ -217,7 +225,7 @@
 
      call get_environment_variable('RAR_QUMOND_FFT_PRECOND',flag,status=env_status)
      if(env_status==1)flag='0'
-@@ -69,32 +70,22 @@
+@@ -69,32 +71,22 @@
        rhs=fourpi*(rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume)
        rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
      end block

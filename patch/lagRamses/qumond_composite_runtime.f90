@@ -3,6 +3,7 @@
 module qumond_composite_runtime
   use amr_commons
   use poisson_commons
+  use qumond_composite, only: composite_solve_qumond
   use qumond_native_partition, only: build_qumond_native_partition
   use qumond_composite_clouds, only: protect_cloud_parents
   use qumond_composite_particles
