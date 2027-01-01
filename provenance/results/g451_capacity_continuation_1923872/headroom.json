@@ -1,0 +1,22 @@
+[
+  {
+    "model": "l",
+    "source": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/l/effective.nml",
+    "ranks": 32,
+    "measured_peak_gib_per_rank": 2.37774658203125,
+    "proposed_extra_gib_per_rank": 0.01519775390625,
+    "provisional_need_gib": 2.9873809814453125,
+    "request_per_rank_gib": 10,
+    "bytes_for_one_output": 16985244536
+  },
+  {
+    "model": "q",
+    "source": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z29_q_1913546/effective.nml",
+    "ranks": 64,
+    "measured_peak_gib_per_rank": 2.893810272216797,
+    "proposed_extra_gib_per_rank": 0.24957275390625,
+    "provisional_need_gib": 3.866835594177246,
+    "request_per_rank_gib": 6,
+    "bytes_for_one_output": 10883748248
+  }
+]

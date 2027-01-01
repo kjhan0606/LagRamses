@@ -1,0 +1,14 @@
+         Avail
+69375700762624
+2027-01-02T07:45:38+09:00
+Submitted 1923872
+JOBID|NAME|STATE|NODELIST(REASON)|START_TIME
+1923872|rar-g451-capacity-cont|PENDING|(Priority)|N/A
+JobState=PENDING
+Reason=Priority
+TimeLimit=00:10:00
+Partition=normal,normal1,normal2
+NumTasks=16
+CPUs/Task=1
+MinMemoryCPU=2G
+2027-01-02T07:45:38+09:00

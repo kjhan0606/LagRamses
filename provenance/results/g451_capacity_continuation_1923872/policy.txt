@@ -1,0 +1,5 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_capacity_cont_cQUdewZB/l/control/effective.nml ranks=16 nrestart=3 nstepmax=12 noutput=1 aout=0.028 tout=1.0d100 nsinkmax=8 nparttot=65536
+/gpfs/kjhan/RAR_QUMOND/runs/g451_capacity_cont_cQUdewZB/l/expanded/effective.nml ranks=16 nrestart=3 nstepmax=12 noutput=1 aout=0.028 tout=1.0d100 nsinkmax=2000 nparttot=65536
+/gpfs/kjhan/RAR_QUMOND/runs/g451_capacity_cont_cQUdewZB/q/control/effective.nml ranks=4 nrestart=2 nstepmax=20 noutput=1 aout=0.02036 tout=1.0d100 nsinkmax=8 nparttot=262144
+/gpfs/kjhan/RAR_QUMOND/runs/g451_capacity_cont_cQUdewZB/q/expanded/effective.nml ranks=4 nrestart=2 nstepmax=20 noutput=1 aout=0.02036 tout=1.0d100 nsinkmax=2000 nparttot=4194304
+Second restart controls. Four new snapshots about 52 MiB each, 208 MiB total. Four isolated inputs. Zero backups. foutput=fbackup=1000000000. Free bytes 69374710906880.

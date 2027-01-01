@@ -1,0 +1,15 @@
+test_empty_interval (test_g451_capacity_continuation.AccretionWindowTests.test_empty_interval) ... ok
+test_missing_event (test_g451_capacity_continuation.AccretionWindowTests.test_missing_event) ... ok
+test_qumond_ends_before_dump (test_g451_capacity_continuation.AccretionWindowTests.test_qumond_ends_before_dump) ... ok
+test_tail (test_g451_capacity_continuation.AccretionWindowTests.test_tail) ... ok
+test_unmatched_id (test_g451_capacity_continuation.AccretionWindowTests.test_unmatched_id) ... ok
+test_missing_or_unordered_input (test_g451_original_capacity.Windows.test_missing_or_unordered_input) ... ok
+test_mixed_lcdm_pass (test_g451_original_capacity.Windows.test_mixed_lcdm_pass) ... ok
+test_qumond_last_completed_step (test_g451_original_capacity.Windows.test_qumond_last_completed_step) ... ok
+test_saved_mismatch_on_one_rank (test_g451_original_capacity.Windows.test_saved_mismatch_on_one_rank) ... ok
+test_terminal_mismatch_is_classified_and_still_fails (test_g451_original_capacity.Windows.test_terminal_mismatch_is_classified_and_still_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK
