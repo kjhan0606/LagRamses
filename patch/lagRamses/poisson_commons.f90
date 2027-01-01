@@ -14,6 +14,8 @@ module poisson_commons
   real(dp), parameter :: qh_zoom_scale=128d0
   logical :: qh_fresh_sink=.false.,qh_seed_window=.false.
   logical :: qh_sequential_seed=.false.
+  logical :: qh_sink_capture=.false.,qh_capture_window=.false.
+  integer,parameter :: qh_capture_source_bit=128
   integer :: qh_seed_start=0
   logical :: qh_empty_pic=.false.,qh_stellar_pic=.false.
   logical :: qh_checkpoint_restored=.false.
@@ -147,7 +149,7 @@ contains
   integer function qumond_checkpoint_source_mode() result(mode)
     mode=merge(1,0,qh_stellar_sources)+merge(2,0,qh_sink_sources)+ &
          merge(4,0,qh_fresh_sink)+merge(8,0,qh_regrid)+merge(16,0,qh_zoom_tracer)+ &
-         merge(32,0,rar_composite_birth)+merge(64,0,qh_sequential_seed)
+         merge(32,0,rar_composite_birth)+merge(64,0,qh_sequential_seed)+merge(qh_capture_source_bit,0,qh_sink_capture)
   end function qumond_checkpoint_source_mode
 
   subroutine qumond_prepare_empty_pic()
@@ -294,6 +296,31 @@ contains
     env=''
     call get_environment_variable('RAR_QUMOND_SINK_SOURCES',env,status=status)
     qh_sink_sources=status==0.and.trim(env)=='1'
+    env=''
+    call get_environment_variable('RAR_QUMOND_POST_FEEDBACK_CAPTURE',env,status=status)
+    rescue_local=-1
+    if(status==1.or.(status==0.and.trim(env)=='0'))rescue_local=0
+    if(status==0.and.trim(env)=='1')rescue_local=1
+    rescue_min=rescue_local;rescue_max=rescue_local
+#ifndef WITHOUTMPI
+    if(ncpu>1)then
+       call MPI_Allreduce(rescue_local,rescue_min,1,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,rescue_mpi_status)
+       if(rescue_mpi_status/=MPI_SUCCESS)call qumond_history_abort()
+       call MPI_Allreduce(rescue_local,rescue_max,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,rescue_mpi_status)
+       if(rescue_mpi_status/=MPI_SUCCESS)call qumond_history_abort()
+    endif
+#endif
+    if(rescue_min<0.or.rescue_min/=rescue_max)then
+       write(*,*) 'Invalid or inconsistent RAR_QUMOND_POST_FEEDBACK_CAPTURE'
+       call qumond_history_abort()
+    endif
+    qh_sink_capture=rescue_min==1
+    if(qh_sink_capture.and..not.(qh_evolve.and.qh_stellar_sources.and.qh_sink_sources.and.use_mond.and. &
+         smbh.and.smbh_capture_ledger.and..not.spin_bh.and..not.qh_pressure_rescue.and. &
+         (.not.qh_fresh_sink.or.qh_sequential_seed)))then
+       write(*,*) 'QUMOND capture requires synchronized fixed-efficiency SMBHs with a capture ledger'
+       call qumond_history_abort()
+    endif
     qh_zoom_tracer=qumond_pic_switch('RAR_QUMOND_ZOOM_TRACER')
     if(qh_sequential_seed.and..not.(qh_evolve.and.qh_stellar_sources.and.qh_sink_sources.and. &
          qh_fresh_sink.and.rar_composite_birth.and.use_mond.and..not.qh_pressure_rescue))then

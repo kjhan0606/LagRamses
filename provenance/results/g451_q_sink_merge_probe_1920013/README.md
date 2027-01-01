@@ -54,6 +54,32 @@ to the original bodies, then compacts any FoF groups and republishes
 their gravity for the next interval. Fable and Opus 5 both ended
 their read-only requests without a verdict on this ordering.
 
+## Opt-in post-feedback capture
+
+The experimental switch is `RAR_QUMOND_POST_FEEDBACK_CAPTURE=1`.
+The first sink pass prepares the accretion clouds for the original
+bodies. They accrete and inject AGN feedback for the completed time
+step. A separate pass then applies the existing FoF capture rule
+before any sequential seeding. The remnant receives the original
+group's mass and momentum and the sums of stored fuel, coarse
+accretion counters, and pending feedback. The code accounts for the
+loss of relative kinetic energy as part of the numerical capture.
+The ordinary stellar endpoint then publishes one new force for the
+next interval. The change uses the fixed radiative efficiency of the
+current G451 runs.
+
+The HDF5 source mode records the option. A synchronized checkpoint with
+the original merger guard can enable it at restart when all other source
+settings agree. Subsequent restarts use the recorded capture mode.
+Both currently submitted G451 writers use the guarded executable.
+
+The Fortran unit checks exercised the conservation routine from the
+runtime. It accepted a conserved capture and an unchanged roster and
+rejected changes to mass, momentum, or a pending AGN channel. The
+[native MPI comparison](../../tools/g451_q_capture.sbatch) also checks
+the survivor, source publication and restart of a small two-body
+fixture. Actual native behavior awaits the compiled MPI calculation.
+
 ## Radial captures with zero orbital angular momentum
 
 The four archived ΛCDM controls, with one and eight ranks and two

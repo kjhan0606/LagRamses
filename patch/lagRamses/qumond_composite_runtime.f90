@@ -626,7 +626,7 @@ contains
 
   subroutine qumond_evolution_begin()
     real(dp)::dt,amax,old_dt,width
-    integer::lev,status,ios
+    integer::lev,status,ios,source_mode
     integer(i8b)::leaves
     character(len=80)::env,filename
     if(.not.qh_evolve.or.evolution_open)call fail('invalid evolution begin phase')
@@ -634,8 +634,14 @@ contains
        if(nstep_coarse/=qh_checkpoint_step.or. &
             abs(texp-qh_checkpoint_proper_time)>32d0*spacing(max(1d0,abs(texp)))) &
             call fail('restored QUMOND clock does not match the checkpoint')
-       if(qumond_checkpoint_source_mode()/=qh_checkpoint_sources) &
-            call fail('restored QUMOND source switches differ from the checkpoint')
+       source_mode=qumond_checkpoint_source_mode()
+       if(source_mode/=qh_checkpoint_sources)then
+          ! A checkpoint written with the capture guard reached this synchronized
+          ! endpoint without a merge. Enable the new transaction from here forward.
+          if(.not.qh_sink_capture.or.qh_checkpoint_sources/=source_mode-qh_capture_source_bit) &
+               call fail('restored QUMOND source switches differ from the checkpoint')
+          if(myid==1)write(*,*) 'RAR_QUMOND_CAPTURE_RESTART_V1',nstep_coarse,qh_checkpoint_sources,source_mode
+       endif
        source_generation=qh_checkpoint_generation
        if(qh_mpi.and.qh_stellar_pic)call virtual_tree_fine(levelmin)
        if(qh_sink_sources)call native_sinks_sync_clouds(.true.)
@@ -980,10 +986,46 @@ contains
     close(unit)
   end subroutine export_regrid_gas
 
+  subroutine sink_capture_budget(budget,kinetic,momentum_scale)
+    real(dp),intent(out)::budget(13),kinetic,momentum_scale(3)
+    real(dp)::momentum(nsink,3)
+    integer::d
+    do d=1,3
+       momentum(:,d)=msink(:nsink)*vsink(:nsink,d)
+    enddo
+    momentum_scale=sum(abs(momentum),dim=1)
+    kinetic=0.5d0*sum(msink(:nsink)*sum(vsink(:nsink,:)**2,dim=2))
+    budget=[sum(msink(:nsink)),sum(momentum,dim=1),sum(dMsmbh(:nsink)),sum(Esave(:nsink)), &
+         sum(agn_pending_erg(:nsink)),sum(agn_mechanical_pending(:,:nsink),dim=2), &
+         sum(dMBH_coarse(:nsink)),sum(dMEd_coarse(:nsink))]
+  end subroutine sink_capture_budget
+
+  subroutine qumond_capture_endpoint()
+    real(dp)::before(13),after(13),scale(13),momentum_before(3),momentum_after(3),kinetic_before,kinetic_after
+    integer::old_count,old_serial
+    if(evolution_open.or.qh_seed_window.or.qh_capture_window)call fail('invalid QUMOND sink capture phase')
+    old_count=nsink;old_serial=nindsink
+    call sink_capture_budget(before,kinetic_before,momentum_before)
+    qh_capture_window=.true.
+    call create_sink
+    qh_capture_window=.false.
+    if(nsink<1.or.nsink>old_count.or.nindsink/=old_serial)call fail('invalid sink capture count')
+    call native_sinks_sync_clouds(.true.)
+    if(nsink==old_count)return
+    call sink_capture_budget(after,kinetic_after,momentum_after)
+    scale=max(abs(before),abs(after),tiny(1d0))
+    scale(2:4)=max(scale(2:4),momentum_before,momentum_after)
+    if(.not.all(ieee_is_finite([before,after,scale,kinetic_before,kinetic_after])).or. &
+         any(abs(after-before)>1d-12*scale).or.kinetic_after>kinetic_before*(1d0+1d-12)) &
+         call fail('QUMOND capture changed mass, momentum or accretion and feedback budgets')
+    if(myid==1)write(*,*) 'RAR_QUMOND_CAPTURE_V1',nstep_coarse,t,old_count,nsink,kinetic_before-kinetic_after
+  end subroutine qumond_capture_endpoint
+
   subroutine qumond_stellar_endpoint()
     integer :: lev,ivar,i,prior_sinks,prior_serial
     real(dp),allocatable :: before_seed_mass(:),seed_x(:,:),seed_v(:,:),pending(:),mechanical(:,:),fuel(:),stored(:)
     integer,allocatable :: prior_ids(:)
+    logical :: try_capture
     if(.not.qh_stellar_sources.or.evolution_open.or.saved_time/=t.or.published_generation/=source_generation) &
          call fail('stellar source transaction requires a synchronized completed endpoint')
     associate(mesh=>qh_composite_mesh)
@@ -1062,11 +1104,18 @@ contains
        if(sink_AGN.and.prior_sinks>0)call AGN_feedback
        call restrict_gas_and_ghosts()
        call native_sinks_inventory(mesh,'after_feedback')
-       if(qh_sequential_seed)then
-          ! Only the old roster was eligible for the completed interval.
-          ! Return to canonical lists before the seed-only tree transaction.
+       ! Accretion and AGN sources belong to the bodies that completed the kick.
+       try_capture=qh_sink_capture.and.prior_sinks>1
+       if(try_capture.or.qh_sequential_seed)then
           call native_particles_merge_levels()
           call native_sinks_sync_clouds(.true.)
+       endif
+       if(try_capture)then
+          call qumond_capture_endpoint()
+          prior_sinks=nsink
+          prior_ids=idsink(:nsink)
+       endif
+       if(qh_sequential_seed)then
           prior_serial=nindsink
           before_seed_mass=msink(:prior_sinks)
           seed_x=xsink(:prior_sinks,:);seed_v=vsink(:prior_sinks,:)
@@ -1097,6 +1146,8 @@ contains
           call native_particles_partition_levels()
           if(bondi.and.nsink>0)call kjhan_refresh_canonical_sink_map
           call restrict_gas_and_ghosts()
+       else if(try_capture)then
+          call native_particles_partition_levels()
        endif
     endif
     if(cooling)call diag_rar_cool_all_levels()

@@ -5,6 +5,7 @@
 subroutine create_sink
   use amr_commons
   use poisson_commons, only: qh_sink_sources,qh_fresh_sink,qh_seed_window,qh_mpi,qh_sequential_seed,qh_seed_start
+  use poisson_commons, only: qh_sink_capture,qh_capture_window
   use pm_commons
   use hydro_commons
   use cooling_module, ONLY: XH=>X, rhoc, mH
@@ -23,7 +24,8 @@ subroutine create_sink
   ! local constants
   integer::ilevel,ivar,info,icpu,igrid,npartbound,isink,nelvelmax_loc
   integer::tree_mode,tree_min,tree_max,tree_status
-  logical::tree_append_experiment
+  integer::sink_count_before_merge
+  logical::tree_append_experiment,sample_bondi
   character(len=32)::tree_env
   real(dp)::dx_min,vol_min,dx,dx_temp
   integer::nx_loc
@@ -134,9 +136,10 @@ subroutine create_sink
   if(.not.qh_sink_sources)call kjhan_update_sink_position_velocity
   t_update_pos=t_update_pos+omp_get_wtime()-t_stage
 
-  ! Merge sink using FOF
+  ! Composite capture has its own pass after the completed interval's sources.
   t_stage=omp_get_wtime()
-  call merge_sink(1)
+  sink_count_before_merge=nsink
+  if(.not.qh_sink_capture.or.qh_capture_window)call merge_sink(1)
   t_merge_sink=t_merge_sink+omp_get_wtime()-t_stage
 
   ! Create new particle clouds
@@ -195,11 +198,13 @@ subroutine create_sink
 
   call diag_check_nan('sink_post_virt')
 
-  if(.not.(qh_sequential_seed.and.qh_seed_window))jsink=0d0
+  sample_bondi=.not.(qh_sequential_seed.and.qh_seed_window).and. &
+       (.not.qh_capture_window.or.nsink<sink_count_before_merge)
+  if(sample_bondi)jsink=0d0
   ! Compute Bondi parameters and gather particle
   t_stage=omp_get_wtime()
   do ilevel=nlevelmax,levelmin,-1
-     if(bondi.and..not.(qh_sequential_seed.and.qh_seed_window))call bondi_hoyle(ilevel)
+     if(bondi.and.sample_bondi)call bondi_hoyle(ilevel)
      call merge_tree_fine(ilevel)
   end do
   if(qh_mpi.and.qh_sink_sources)call virtual_tree_fine(levelmin)
@@ -1269,6 +1274,7 @@ end subroutine kjhan_make_sink
 !################################################################
 subroutine merge_sink(ilevel)
   use poisson_commons, only: qh_sink_sources,qumond_history_abort,qh_sequential_seed,qh_seed_window
+  use poisson_commons, only: qh_capture_window
   use agn_feedback_deposition, only: agn_merge_pending
   use pm_commons
   use amr_commons
@@ -1548,7 +1554,8 @@ subroutine merge_sink(ilevel)
 ! call MPI_Bcast(gsink, nsink, MPI_INTEGER, 0, MPI_COMM_WORLD, info)
 #endif
   new_sink=igrp
-  if(qh_sink_sources.and.new_sink/=nsink)then
+  if(qh_capture_window.and.new_sink==nsink)return
+  if(qh_sink_sources.and..not.qh_capture_window.and.new_sink/=nsink)then
      if(myid==1)write(*,*) 'Composite sink evolution requires an unchanged catalogue at merger search'
      call qumond_history_abort()
   endif
@@ -1585,6 +1592,12 @@ subroutine merge_sink(ilevel)
           mechanical_merged(pending_channel,:),channel_error)
      pending_error=max(pending_error,channel_error)
   enddo
+  if(qh_capture_window)then
+     call agn_merge_pending(dMBH_coarse(1:nsink),gsink,dMBH_coarse_new(1:new_sink),channel_error)
+     pending_error=max(pending_error,channel_error)
+     call agn_merge_pending(dMEd_coarse(1:nsink),gsink,dMEd_coarse_new(1:new_sink),channel_error)
+     pending_error=max(pending_error,channel_error)
+  endif
 #ifndef WITHOUTMPI
   call MPI_ALLREDUCE(pending_error,pending_error_all,1,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
   pending_error=pending_error_all
@@ -1792,9 +1805,18 @@ subroutine merge_sink(ilevel)
   end do
 ! call MPI_BARRIER(MPI_COMM_WORLD, info) if(verbose) print *,'###4'
 
-  ! The merger guard above allows only singleton groups. Avoid rounding
-  ! an unchanged velocity through a second (mass*v)/mass operation.
-  if(qh_sequential_seed.and.qh_seed_window)then
+  ! Preserve the velocity of any sink that never merged.
+  if(qh_capture_window)then
+     do isink=1,new_sink
+        i=int(oksink_new(isink))
+        if(msink_new(isink)==msink(i))vsink_new(isink,:)=vsink(i,:)
+     enddo
+     dMBH_coarse(1:new_sink)=dMBH_coarse_new(1:new_sink)
+     dMEd_coarse(1:new_sink)=dMEd_coarse_new(1:new_sink)
+     dMBH_coarse(new_sink+1:nsinkmax)=0d0
+     dMEd_coarse(new_sink+1:nsinkmax)=0d0
+     eps_sink(1:new_sink)=eps_sink(rank_old(1:new_sink))
+  else if(qh_sequential_seed.and.qh_seed_window)then
      do isink=1,nsink
         if(gsink(isink)/=isink.or.idsink_new(isink)/=idsink(isink))call qumond_history_abort()
         vsink_new(isink,:)=vsink(isink,:)
