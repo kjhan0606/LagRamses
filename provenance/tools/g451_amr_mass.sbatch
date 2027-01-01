@@ -2,7 +2,7 @@
 #SBATCH --job-name=rar-g451-amr-mass
 #SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=8G
 #SBATCH --time=00:15:00
 #SBATCH --no-requeue
@@ -16,7 +16,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 py=/home/kjhan/miniconda3/bin/python
-[[ $# == 1 && $1 =~ ^[0-9a-f]{40}$ && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+[[ $# == 1 && $1 =~ ^[0-9a-f]{40}$ && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 rev=$1
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -48,8 +48,8 @@ sha256sum "$ref/"{COMPLETE,revision.txt,artifacts.sha256,parents.sha256,fine_reg
 cp "$ref/fine_region.json" .
 cmp "$ref/fine_region.json" fine_region.json
 "$py" -sB -m unittest -v test_g451_amr_mass >tests.log 2>&1
-for entry in step621:l:1804836:00004 step621:q:1804835:00004 z39:l:1913267:00005 z39:q:1910324:00005; do
-    IFS=: read -r epoch model writer number <<<"$entry"
+check_input(){
+    local epoch=$1 model=$2 writer=$3 number=$4 run
     run=$base/runs/g451_${epoch}_${model}_$writer
     (
         cd "$run"
@@ -58,8 +58,22 @@ for entry in step621:l:1804836:00004 step621:q:1804835:00004 z39:l:1913267:00005
         awk -v file="output_$number/data_$number.h5" '$2==file {n++} END {exit n!=1}' checkpoint.sha256
         sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
     )
-    sha256sum "$run/"{COMPLETE,artifacts.sha256,checkpoint.sha256,effective.nml,summary.json} >>parents.sha256
-done
+    sha256sum "$run/"{COMPLETE,artifacts.sha256,checkpoint.sha256,effective.nml,summary.json} >>"$model.sha256"
+}
+# Check the two restart lineages independently. Wait for both before using either.
+check_lineage(){
+    check_input step621 "$1" "$2" 00004
+    check_input z39 "$1" "$3" 00005
+}
+check_lineage l 1804836 1913267 &
+left=$!
+check_lineage q 1804835 1910324 &
+right=$!
+rc=0
+wait "$left" || rc=$?
+wait "$right" || rc=$?
+(( rc == 0 ))
+cat l.sha256 q.sha256 >>parents.sha256
 sha256sum job.sbatch revision.txt policy.txt *.py fine_region.json parent_cells.csv.gz parents.sha256 >inputs.sha256
 "$py" -sB g451_amr_mass.py "$base/runs" >measurement.log
 sha256sum --strict --status -c inputs.sha256 parents.sha256

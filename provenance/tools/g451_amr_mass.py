@@ -1,4 +1,5 @@
 """Contrast fixed G451 gas volumes where either original zoom develops a finer mesh."""
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import gzip
 import json
@@ -222,9 +223,12 @@ def run(root, reference):
         return dict(status="no_refined_volumes")
     regions = np.array([selection.get(k, 0) for k in base])
     states, meta = {}, {}
-    for k in EPOCHS:
-        states[k], meta[k] = snapshot(paths[k], k, base)
-        print(k, meta[k], flush=True)
+    # The particle interpolation can overlap the other three gas reads.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = {k: pool.submit(snapshot, paths[k], k, base) for k in ("l5", "q5", "l4", "q4")}
+        for k in EPOCHS:
+            states[k], meta[k] = tasks[k].result()
+            print(k, meta[k], flush=True)
     for m in "lq":
         np.testing.assert_allclose(meta[m+"4"]["mass_sph_code"], meta[m+"5"]["mass_sph_code"],
                                    rtol=1.e-12, atol=0)
