@@ -1,10 +1,35 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+
+import h5py
 import numpy as np
 
-from g451_plane_scan import normals, radial, combine, classify, ring_directions
+from g451_plane_scan import read_field, normals, radial, combine, classify, ring_directions
 
 
 class PlaneTests(unittest.TestCase):
+    def test_manifest_path_with_real_leaf_reader(self):
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "data_00004.h5"
+            with h5py.File(path, "w") as f:
+                f.create_group("header").attrs.update(
+                    aexp=.02, boxlen_ini=25., h0=50., boxlen=1, nstep_coarse=621,
+                    nboundary=0, qumond_force_enabled=1, qumond_source_generation=621,
+                    levelmin=1, nlevelmax=1)
+                f.create_group("sinks").attrs["nsink"] = 0
+                f["particles/mass"] = np.empty(0)
+                f["amr/level_1/son_flag"] = np.zeros(8, int)
+                for i in (1, 2, 3):
+                    f[f"amr/level_1/xg_{i}"] = [.5]
+                    f[f"gravity/level_1/f_{i}"] = np.full(8, float(i))
+            # str is the type obtained by splitting the paired snapshot list.
+            state = dict(step=621, aexp=.02, box_kpc=1000., active_stars=0, births=0)
+            (value, ok, widths), = read_field(str(path), "q", state, [[.5]*3], [[0., 0., 1.]])
+            np.testing.assert_array_equal(value, np.zeros((3, 1, 3)))
+            np.testing.assert_array_equal(widths, np.full((3, 1), 500.))
+            self.assertFalse(ok.any())
+
     def test_hemisphere(self):
         for n in (12, 24):
             axes, w = normals(n)

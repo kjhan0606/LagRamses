@@ -74,6 +74,7 @@ def sample(handle, units, centre, rays):
 
 
 def read_field(path, model, state, centres, axes):
+    path = Path(path)
     rays = np.array([ring_directions(axis, 128)[1] for axis in axes])
     with h5py.File(path, "r") as handle:
         h = handle["header"].attrs
