@@ -132,7 +132,9 @@ def register_followup(base, directory, revision, measurement):
         if product("children.txt").splitlines() != writers:
             raise ValueError("The z49 planner names different high-resolution writers")
         target, high = "z39", job_id(product("z39-planner.txt").strip())
-        low_kind, low = "l12-z39-comparison", fixed["z39"]
+        # The independent z39 planner also feeds the pre-registered z29
+        # comparison unless it stops for a usable z39 projection.
+        low_kind, low = "l12-z29-comparison", fixed["z29"]
     else:
         target = LATE_SUCCESSORS[observed["epoch"]]
         if restart["target"] != target:

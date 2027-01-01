@@ -122,6 +122,33 @@ class FirstProjectedRAR(unittest.TestCase):
         self.assertEqual(action, ["register", "z19", "81", "32", "34"])
         self.assertEqual(selected, candidate)
 
+    def after_z49(self):
+        return first_rar(self.base, "99", "10", "23", "90", "z39", "l12-z29-comparison")[0]
+
+    def test_after_z49_reuses_both_scheduled_comparisons(self):
+        self.high("z39", projected=True, inclinations=(60,), outward=(60,))
+        self.assertEqual(self.after_z49(), ["already-registered", "z39", "25"])
+        self.high("z39", projected=True, inclinations=(60,))
+        self.high("z29", projected=True, inclinations=(60,), outward=(60,))
+        self.assertEqual(self.after_z49(), ["already-registered", "z29", "28"])
+
+    def test_after_z49_late_candidate_waits_for_the_existing_z29_writers(self):
+        self.high("z39")
+        self.high("z29")
+        self.high("z24", projected=True, inclinations=(60,), outward=(60,))
+        self.assertEqual(self.after_z49(), ["follow", "90"])
+        self.fixture.planner("l12-z29", "81", "G451_L12_Z29_RUNS_SUBMITTED",
+                             **{"children.txt": "l 401\nq 402\n"})
+        self.node(self.analysis / "g451_ic_resolution_register-z29_90",
+                  "G451_IC_RESOLUTION_Z29_SUBMITTED", self.fixture.stage_record,
+                  **{"analysis_job.txt": "92\n", "z49-registration.json": json.dumps(dict(
+                      l12=dict(kind="l12-z29", state="ready", job="81", writers=["401", "402"])))})
+        self.assertEqual(self.after_z49(), ["register", "z24", "81", "29", "31"])
+
+    def test_after_z49_rejects_a_z39_only_registration(self):
+        with self.assertRaisesRegex(ValueError, "pre-registered z29"):
+            first_rar(self.base, "99", "10", "23", "80", "z39", "l12-z39-comparison")
+
     def test_resumed_search_uses_the_measured_z39_control_at_the_next_eligible_epoch(self):
         self.high("z29")
         self.high("z24", projected=True, inclinations=(60,), outward=(60,))

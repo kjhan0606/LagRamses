@@ -85,15 +85,18 @@ def first_rar(base, own_job, stage, high_root, low_registration, start=None, low
         raise ValueError("Invalid first-RAR registration inputs")
     if (start is None) != (low_kind is None):
         raise ValueError("A resumed G451 search needs both a starting epoch and an L12 source")
-    low_origin = None
-    if start is not None:
-        if start not in SCIENCE_EPOCHS[1:] or not low_kind.startswith("l12-"):
+    # z49 does not pause the high-resolution writers. When a z49
+    # comparison fails, follow the same z39 and z29 registrations that
+    # the uninterrupted search would use. A restart *after* z39 instead
+    # supplies the measured L12 planner and a new high-resolution branch.
+    scheduled = start in (None, "z39")
+    if start == "z39":
+        if low_kind != "l12-z29-comparison":
+            raise ValueError("The search after z49 needs the pre-registered z29 comparison")
+    elif start is not None:
+        if start not in SCIENCE_EPOCHS[2:] or not low_kind.startswith("l12-"):
             raise ValueError("Invalid resumed G451 search")
-        low_origin = "z39" if low_kind in ("l12-z39-registration", "l12-z39-comparison") else low_kind.removeprefix("l12-")
-        if start != "z39":
-            l12_origin_epoch(start, low_origin)
-        elif low_origin != "z39":
-            raise ValueError("The redshift-39 search must reuse the existing L12 control")
+        low_origin = l12_origin_epoch(start, low_kind.removeprefix("l12-"))
     stage_record, receipts = initial_receipts(base, stage)
     analysis = base / "analysis"
     visited = {own_job, stage}
@@ -140,19 +143,17 @@ def first_rar(base, own_job, stage, high_root, low_registration, start=None, low
             if projection_decision(result, epoch) == "outward_low_acceleration":
                 stellar_clock = dict(epoch=epoch, pair_job=pair_job, projected_job=projected_job,
                                      lcdm_writer=high.writers[0])
-                if epoch == "z39" or (start is None and epoch in ("z49", "z29")):
+                if scheduled and epoch in ("z49", "z39", "z29"):
                     return ["already-registered", epoch, projected_job], receipts, stellar_clock
-                if start is not None:
-                    if low_kind == "l12-z39-comparison":
-                        lower = registered_lower(analysis, low_registration, stage_record, visited, receipts, epoch=low_origin)
-                    else:
-                        low = resolve(analysis, low_kind, low_registration, stage_record, visited, receipts, low_origin)
-                        if low.state not in ("ready", "waiting", "resource_review"):
-                            raise ValueError("The resumed comparison lacks its matched L12 restart source")
-                        lower = [{"ready": "ready", "waiting": "follow", "resource_review": "resource-review"}[low.state], low.job]
-                    if lower[0] != "ready":
-                        return lower, receipts, stellar_clock
-                    return ["register-from-l12", epoch, f"l12-{low_origin}", lower[1], high.job, projected_job], receipts, stellar_clock
+                if not scheduled:
+                    low = resolve(analysis, low_kind, low_registration, stage_record, visited, receipts, low_origin)
+                    if low.state == "waiting":
+                        return ["follow", low.job], receipts, stellar_clock
+                    if low.state == "resource_review":
+                        return ["resource-review", low.job], receipts, stellar_clock
+                    if low.state != "ready":
+                        raise ValueError("The resumed comparison lacks its matched L12 restart source")
+                    return ["register-from-l12", epoch, low_kind, low.job, high.job, projected_job], receipts, stellar_clock
                 lower = registered_lower(analysis, low_registration, stage_record, visited, receipts)
                 if lower[0] != "ready":
                     return lower, receipts, stellar_clock

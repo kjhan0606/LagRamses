@@ -128,11 +128,11 @@ class ResumeRegistration(unittest.TestCase):
         self.live = ""
         self.accounting = "203|rar-g451-l13-z39-plan|COMPLETED|0:0\n"
         follow = register_followup(self.fixture.base, self.directory, self.revision, "501")
-        self.assertEqual((follow["high_planner"], follow["low_kind"]), ("203", "l12-z39-comparison"))
+        self.assertEqual((follow["high_planner"], follow["low_kind"]), ("203", "l12-z29-comparison"))
         registrar, observer = self.submissions()
         self.assertIn("--dependency=afterok:501", registrar)
-        self.assertEqual(registrar[-6:], ["register-first-rar", "1914681", "203", fixtures.EARLY["z39"],
-                                         "z39", "l12-z39-comparison"])
+        self.assertEqual(registrar[-6:], ["register-first-rar", "1914681", "203", fixtures.EARLY["z29"],
+                                         "z39", "l12-z29-comparison"])
         self.assertIn("--dependency=afterok:701", observer)
 
 
