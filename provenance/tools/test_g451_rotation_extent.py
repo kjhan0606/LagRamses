@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from g451_rotation_extent import check_expansion, snapshot_rate, streaming_intervals, summarize
+from g451_rotation_extent import check_expansion, snapshot_rate, stellar_streaming, streaming_intervals, summarize
 
 
 def ring(radius, vphi, *, cell=0.10, radial=1., dispersion=1., centre_hits=0):
@@ -119,6 +119,73 @@ class GasStreamingTests(unittest.TestCase):
         rings = [dict(ring(1., 2., radial=1.), vr_kms=-1.5)]
         with self.assertRaisesRegex(ValueError, "Inconsistent peculiar radial velocity moments"):
             streaming_intervals(rings, hubble_kms_per_kpc=3.)
+
+
+
+class StellarRotationTests(unittest.TestCase):
+    @staticmethod
+    def report():
+        radii = [.25, .5, 1., 2., 4., 8.]
+        models = {}
+        for m, sign in (("l", 1), ("q", -1)):
+            rings = [dict(radius_kpc=r, vphi_kms=sign*2., vr_rms_kms=1., sigma_phi_kms=.5,
+                          largest_cell_proper_kpc=.1, azimuths_in_center_leaf=0, flags=[])
+                     for r in radii]
+            models[m] = dict(status="stellar_frame", radial_velocity_frame="proper", stars=5, rings=rings)
+        return dict(stage="test", aexp=.2, models=models, proper_radii_kpc=radii)
+
+    def test_measured_extent_is_independent_of_rar_support(self):
+        report = self.report()
+        l = report["models"]["l"]["rings"]
+        l[0]["azimuths_in_center_leaf"] = 4
+        l[1]["largest_cell_proper_kpc"] = .26
+        l[2]["flags"] = ["fewer_than_two_cells_per_radius"]
+        l[3]["flags"] = ["nonpositive_stellar_and_gas_acceleration", "incomplete_residuals"]
+        l[4]["vr_rms_kms"] = 2.
+        out = stellar_streaming(report)
+        self.assertEqual(out["common_adjacent_radii_proper_kpc"], [(1., 2.)])
+        left = out["models"]["l"]["rotation"]
+        self.assertEqual(left["outermost_interval_sample_proper_kpc"], 2.)
+        self.assertFalse(left["extends_to_last_sample"])
+        self.assertEqual(left["isolated_samples"][0]["radius_proper_kpc"], 8.)
+        right = out["models"]["q"]["rotation"]
+        self.assertEqual(right["outermost_interval_sample_proper_kpc"], 8.)
+        self.assertTrue(right["extends_to_last_sample"])
+        self.assertEqual(right["intervals"][0]["direction"], -1)
+
+    def test_old_resolution_flag_cannot_certify_gas_resolution(self):
+        report = self.report()
+        for row in report["models"]["q"]["rings"]:
+            del row["largest_cell_proper_kpc"], row["azimuths_in_center_leaf"]
+        q = report["models"]["q"]["rings"]
+        q[1]["flags"] = ["fewer_than_two_cells_per_radius"]
+        q[2]["flags"] = ["nonpositive_total_radial_acceleration", "incomplete_residuals"]
+        q[4]["flags"] = ["ring_overlaps_centre_cell"]
+        result = stellar_streaming(report)
+        self.assertEqual(result["common_adjacent_radii_proper_kpc"], [(1., 2.)])
+        samples = result["models"]["q"]["rotation"]["samples"]
+        self.assertEqual(samples[1]["flags"], ["gas_resolution_unconfirmed"])
+        self.assertIsNone(samples[2]["largest_cell_proper_kpc"])
+
+    def test_missing_frame_differs_from_unmeasured_interval(self):
+        report = self.report()
+        report["models"]["l"] = dict(status="no_stars", stars=0, rings=[])
+        for ring in report["models"]["q"]["rings"]:
+            ring["sigma_phi_kms"] = 3.
+        result = stellar_streaming(report)
+        self.assertIsNone(result["models"]["l"]["rotation"])
+        self.assertEqual(result["models"]["q"]["rotation"]["intervals"], [])
+        self.assertIsNone(result["common_adjacent_radii_proper_kpc"])
+
+    def test_reject_partial_or_peculiar_velocity_table(self):
+        report = self.report()
+        report["models"]["q"]["radial_velocity_frame"] = "peculiar"
+        with self.assertRaisesRegex(ValueError, "proper velocities"):
+            stellar_streaming(report)
+        report = self.report()
+        del report["models"]["q"]["rings"][0]["azimuths_in_center_leaf"]
+        with self.assertRaisesRegex(ValueError, "Partial native"):
+            stellar_streaming(report)
 
 
 if __name__ == "__main__":

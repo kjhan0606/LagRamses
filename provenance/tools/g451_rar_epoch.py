@@ -8,6 +8,7 @@ import h5py
 import numpy as np
 
 from g451_rar import FIXED_SOURCE_SCOPE, common_rings, inventory, profile
+from g451_rotation_extent import stellar_streaming
 from rar_zoom_ring_forces import tracer_apertures
 
 RADII_KPC = (.25, .5, 1., 2., 4., 8.)
@@ -89,6 +90,7 @@ def inner_profile(path, cat, chosen, full, radii, level, size, count, *, tracer_
                      "fixed_source_qumond_residual_dex", "flags")
     native_fields = ("radius_kpc", "vphi_kms", "vc_kms", "vc_relative_kms", "vr_rms_kms", "vr_mean_proper_kms",
                      "vr_rms_peculiar_kms", "vr_mean_peculiar_kms", "hubble_speed_kms", "sigma_phi_kms",
+                     "largest_cell_proper_kpc", "azimuths_in_center_leaf",
                      "native_leaves", "g_grav", "g_grav_relative_m_s2", "background_inward_m_s2", "g_rot", "gas_tracer")
     for i, local in enumerate(inner["rings"]):
         wider = full["rings"][i]
@@ -164,16 +166,18 @@ def paired_epoch(paths, measurements, *, radii=RADII_KPC, size=128):
     source_windows = {ring["radius_kpc"]:ring["source_window"] for ring in output["l"]["rings"]}
     for ring in common:
         ring["source_window"] = source_windows[ring["radius_kpc"]]
-    return dict(stage=measurements["stage"], aexp=stages["l"]["scale_factor"],
-                proper_radii_kpc=radii.tolist(), grid=grid,
-                models=output, common_streaming_rings=common,
-                native_streaming_radii_kpc={m: [r["radius_kpc"] for r in row["rings"] if not r["flags"]]
-                                            for m, row in output.items()},
-                fixed_source_scope=FIXED_SOURCE_SCOPE,
-                gas_tracer_scope=("The two density weights sample the same peculiar cell velocities in the stellar "
-                                  "midplane. The tagged weight follows gas advected from the initial G451 mask."),
-                scope=("Independent stellar associations with a majority of G451 tracer gas "
-                       "within a cube of side 2 proper kpc centred on each stellar centroid."))
+    result = dict(stage=measurements["stage"], aexp=stages["l"]["scale_factor"],
+                  proper_radii_kpc=radii.tolist(), grid=grid,
+                  models=output, common_streaming_rings=common,
+                  native_streaming_radii_kpc={m: [r["radius_kpc"] for r in row["rings"] if not r["flags"]]
+                                              for m, row in output.items()},
+                  fixed_source_scope=FIXED_SOURCE_SCOPE,
+                  gas_tracer_scope=("The two density weights sample the same peculiar cell velocities in the stellar "
+                                    "midplane. The tagged weight follows gas advected from the initial G451 mask."),
+                  scope=("Independent stellar associations with a majority of G451 tracer gas "
+                         "within a cube of side 2 proper kpc centred on each stellar centroid."))
+    result["stellar_frame_gas_rotation"] = stellar_streaming(result)
+    return result
 
 
 def main():

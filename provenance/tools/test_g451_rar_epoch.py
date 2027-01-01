@@ -49,6 +49,31 @@ class EpochTest(unittest.TestCase):
             self.assertAlmostEqual(both["common_streaming_rings"][0]["q_minus_l_dex"]["rotation"]["fine"],
                                    np.log10(4.))
 
+    def test_stellar_rotation_without_an_inward_force(self):
+        # Reverse the stored gravitational field, leaving every gas velocity
+        # unchanged. The kinematic extent should survive loss of the RAR fit.
+        with TemporaryDirectory() as temp:
+            paths = {m: Path(temp)/(m+".h5") for m in ("l", "q")}
+            for model, path in paths.items():
+                fixture(path, model == "q")
+                with h5py.File(path, "r+") as f:
+                    gas = f["hydro/level_5"]
+                    gas["uold_19" if model == "q" else "uold_18"] = .8 * gas["uold_1"][:]
+                    if model == "q":
+                        for axis in range(1, 4):
+                            force = f[f"gravity/level_5/f_{axis}"]
+                            force[:] = -force[:]
+            state = dict(stage="test", models={m: dict(aexp=1., active_stars=4) for m in paths})
+            native = paired_epoch(paths, state, radii=(2.4, 3.4, 4.4), size=16)
+            self.assertEqual(native["native_streaming_radii_kpc"]["q"], [])
+            self.assertEqual(native["common_streaming_rings"], [])
+            result = native["stellar_frame_gas_rotation"]
+            self.assertEqual(result["common_adjacent_radii_proper_kpc"], [(2.4, 3.4), (3.4, 4.4)])
+            for sample in result["models"]["q"]["rotation"]["samples"]:
+                self.assertIn("nonpositive_total_radial_acceleration", sample["rar_flags"])
+                self.assertEqual(sample["flags"], [])
+                self.assertEqual(sample["largest_cell_proper_kpc"], 1.)
+
     def test_central_cell_does_not_decide_g451_membership(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "native.h5"

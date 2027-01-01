@@ -20,23 +20,40 @@ def snapshot_rate(path, state):
     return expansion_rate_kms_per_kpc(*(header[k] for k in ("aexp", "H0", "omega_m", "omega_l", "omega_k")))
 
 
+def _streaming_sample(radius, cell, centre, azimuthal, radial, dispersion, ambiguous=False):
+    if (not all(map(math.isfinite, (radius, azimuthal, radial, dispersion)))
+            or radius <= 0 or min(radial, dispersion) < 0
+            or (cell is not None and (not math.isfinite(cell) or cell <= 0))):
+        raise ValueError("Invalid gas ring order, scale or velocities")
+    flags = []
+    if centre:
+        flags.append("centre_cell")
+    if ambiguous:
+        flags.append("gas_resolution_unconfirmed")
+    elif cell is not None and radius < 2 * cell:
+        flags.append("radial_resolution")
+    if abs(azimuthal) <= max(radial, dispersion):
+        flags.append("weak_azimuthal_streaming")
+    direction = 0 if flags else (1 if azimuthal > 0 else -1)
+    return dict(radius_proper_kpc=radius, vphi_kms=azimuthal, vr_rms_kms=radial,
+                sigma_phi_kms=dispersion, largest_cell_proper_kpc=cell,
+                direction=direction, flags=flags)
+
+
 def streaming_intervals(rings, *, hubble_kms_per_kpc=None):
     """Group neighbouring samples with same-sense azimuthal streaming."""
     if hubble_kms_per_kpc is not None and not (
             math.isfinite(hubble_kms_per_kpc) and hubble_kms_per_kpc >= 0):
         raise ValueError("Invalid Hubble rate for G451 streaming")
     samples = []
-    previous_radius = 0.
     for ring in rings:
         radius = ring["r_kpc"]
         cell = ring["max_cell_kpc"]
         azimuthal = ring["vphi_kms"]
         radial = ring["vr_rms_kms"]
         dispersion = ring["sigma_phi_kms"]
-        if (not all(map(math.isfinite, (radius, cell, azimuthal, radial, dispersion)))
-                or radius <= previous_radius or cell <= 0 or min(radial, dispersion) < 0):
-            raise ValueError("Invalid gas ring order, scale or velocities")
-        previous_radius = radius
+        if cell is None:
+            raise ValueError("Missing gas cell width")
         velocities = {}
         if hubble_kms_per_kpc is not None:
             mean = ring["vr_kms"]
@@ -44,18 +61,14 @@ def streaming_intervals(rings, *, hubble_kms_per_kpc=None):
             velocities = dict(vr_mean_peculiar_kms=mean, vr_rms_peculiar_kms=radial,
                               hubble_speed_kms=hubble)
             velocities["vr_mean_proper_kms"], radial = proper_radial_moments(mean, radial, hubble)
-        flags = []
-        if ring["centre_hits"]:
-            flags.append("centre_cell")
-        if radius < 2 * cell:
-            flags.append("radial_resolution")
-        if abs(azimuthal) <= max(radial, dispersion):
-            flags.append("weak_azimuthal_streaming")
-        direction = 0 if flags else (1 if azimuthal > 0 else -1)
-        samples.append(dict(radius_proper_kpc=radius, vphi_kms=azimuthal, vr_rms_kms=radial,
-                            sigma_phi_kms=dispersion, largest_cell_proper_kpc=cell,
-                            direction=direction, flags=flags, **velocities))
+        sample = _streaming_sample(radius, cell, ring["centre_hits"], azimuthal, radial, dispersion)
+        samples.append(dict(sample, **velocities))
+    return _intervals(samples)
 
+
+def _intervals(samples):
+    if any(b["radius_proper_kpc"] <= a["radius_proper_kpc"] for a, b in pairwise(samples)):
+        raise ValueError("Invalid gas ring order, scale or velocities")
     spans, isolated = [], []
     # A rejected or counter-rotating sample ends the current radial interval.
     for direction, neighbours in groupby(samples, key=lambda row: row["direction"]):
@@ -103,6 +116,54 @@ def common_tagged_intervals(branches):
         tag = gas["intervals"][gas["selections"]["tag"]]
         covered.append(interval_pairs(tag["intervals"]))
     return sorted(covered[0] & covered[1])
+
+
+def stellar_streaming(report):
+    """Measure gas rotation in each stellar frame independently of the force fits."""
+    radii = report["proper_radii_kpc"]
+    models = {}
+    for model in "lq":
+        frame = report["models"][model]
+        state, stars, rings = frame["status"], frame["stars"], frame["rings"]
+        if state != "stellar_frame":
+            if rings or (state == "no_stars") != (stars == 0):
+                raise ValueError("Inconsistent stellar frame and gas samples")
+            models[model] = dict(status=state, stars_in_box=stars, rotation=None)
+            continue
+        if (stars <= 0 or frame.get("radial_velocity_frame") != "proper" or not radii
+                or [row["radius_kpc"] for row in rings] != radii):
+            raise ValueError("Expected stellar centres and proper velocities on the requested rings")
+
+        samples = []
+        for row in rings:
+            radius = row["radius_kpc"]
+            cell = row.get("largest_cell_proper_kpc")
+            flags = row["flags"]
+            # Earlier pair.json files combined gas and source resolution in a
+            # single test. A pass certifies both. A failure alone is ambiguous.
+            legacy = "largest_cell_proper_kpc" not in row
+            if legacy != ("azimuths_in_center_leaf" not in row):
+                raise ValueError("Partial native gas geometry")
+            centre = ("ring_overlaps_centre_cell" in flags) if legacy else row["azimuths_in_center_leaf"]
+            if not legacy and (cell is None or type(centre) is not int or centre < 0):
+                raise ValueError("Invalid native gas geometry")
+            sample = _streaming_sample(radius, cell, centre, row["vphi_kms"], row["vr_rms_kms"],
+                                       row["sigma_phi_kms"], legacy and "fewer_than_two_cells_per_radius" in flags)
+            sample["rar_flags"] = flags
+            samples.append(sample)
+        rotation = _intervals(samples)
+        rotation["extends_to_last_sample"] = rotation["outermost_interval_sample_proper_kpc"] == radii[-1]
+        models[model] = dict(status=state, stars_in_box=stars, rotation=rotation)
+    shared = None
+    if all(row["rotation"] is not None for row in models.values()):
+        left, right = (interval_pairs(row["rotation"]["intervals"]) for row in models.values())
+        shared = sorted(left & right)
+    return dict(stage=report["stage"], aexp=report["aexp"], models=models,
+                common_adjacent_radii_proper_kpc=shared,
+                scope=("Gas rotation about each stellar spin axis at the sampled proper radii. "
+                       "An interval requires consecutive resolved rings of one sign with mean azimuthal "
+                       "speed above both the proper radial rms and the azimuthal dispersion. "
+                       "The outermost sample does not locate a disc edge. Force and RAR cuts apply separately."))
 
 
 def rotation_candidates(report):
@@ -224,8 +285,16 @@ def check_expansion(source, stage, report, measurements):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("stage")
+    parser.add_argument("stage", nargs="?")
+    parser.add_argument("--stellar", action="store_true", help="read the stellar-frame pair.json directly")
     args = parser.parse_args()
+    if args.stellar:
+        if args.stage is not None:
+            parser.error("The stellar frame reads its epoch from pair.json")
+        print(json.dumps(stellar_streaming(json.loads(args.source.read_text())), allow_nan=False, indent=2))
+        return
+    if args.stage is None:
+        parser.error("A gas-peak comparison needs an epoch")
     report = json.loads((args.source / "report.json").read_text())
     measurements = json.loads((args.source / "measurements.json").read_text())
     check_expansion(args.source, args.stage, report, measurements)

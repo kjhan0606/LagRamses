@@ -415,7 +415,7 @@ for name in g451_ic_resolution g451_l13_history g451_region_history g451_radial_
     show "tools/$name.py" >"$name.py"
 done
 if [[ $mode =~ ^compare-(z49|$late_epoch)$ ]]; then
-    for name in g451_equal_acceleration g451_rar_epoch g451_rar zoom_stellar_groups rar_zoom_matched_rar rar_zoom_source \
+    for name in g451_equal_acceleration g451_rar_epoch g451_rotation_extent g451_rar zoom_stellar_groups rar_zoom_matched_rar rar_zoom_source \
         rar_zoom_force_convergence rar_zoom_equal_gbar rar_zoom_field_split rar_zoom_spherical \
         rar_zoom_birth_annuli analyze_qumond_spherical_reference ngc2403_cpu512_radial_holdout \
         lcdm_zoom_halo_particles; do

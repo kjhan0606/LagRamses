@@ -87,6 +87,8 @@ def reduce_ring(rows, dx, hubble_kms_per_kpc, background_inward_m_s2_per_kpc):
         vr_rms_peculiar_kms=gas["rms_vr_km_s"], vr_mean_peculiar_kms=gas["mean_vr_km_s"],
         sigma_phi_kms=sigma_phi,
         native_leaves=r["distinct_leaf_cells"], g_grav=peculiar,
+        largest_cell_proper_kpc=r["cell_width_physical_min_median_max_kpc"][-1],
+        azimuths_in_center_leaf=r["azimuths_in_center_leaf"],
         g_grav_relative_m_s2=relative, background_inward_m_s2=background,
         g_rot=r["gas_rotation_acceleration_m_s2"], g_bar=gbar,
         g_sink={k:v["newtonian_sink_inward_median_m_s2"] for k,v in rows.items()},

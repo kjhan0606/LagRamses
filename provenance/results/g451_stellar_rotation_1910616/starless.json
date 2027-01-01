@@ -1,0 +1,18 @@
+{
+  "stage": "step621",
+  "aexp": 0.020007157295233988,
+  "models": {
+    "l": {
+      "status": "no_stars",
+      "stars_in_box": 0,
+      "rotation": null
+    },
+    "q": {
+      "status": "no_stars",
+      "stars_in_box": 0,
+      "rotation": null
+    }
+  },
+  "common_adjacent_radii_proper_kpc": null,
+  "scope": "Gas rotation about each stellar spin axis at the sampled proper radii. An interval requires consecutive resolved rings of one sign with mean azimuthal speed above both the proper radial rms and the azimuthal dispersion. The outermost sample does not locate a disc edge. Force and RAR cuts apply separately."
+}

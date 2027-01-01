@@ -57,7 +57,7 @@ for model in l q;do
      grep -Fq "  ${path#"$dir"/}" checkpoint.sha256)
     sha256sum "$dir"/{COMPLETE,artifacts.sha256,checkpoint.sha256,summary.json} >>parents.sha256
 done
-for f in g451_rar_epoch test_g451_rar_epoch g451_rar test_g451_rar rar_zoom_matched_rar \
+for f in g451_rar_epoch test_g451_rar_epoch g451_rotation_extent g451_rar test_g451_rar rar_zoom_matched_rar \
          rar_zoom_force_convergence test_zoom_baryon_ring analyze_qumond_spherical_reference \
          rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups \
          g451_equal_acceleration test_g451_equal_acceleration g451_rotation_shape test_g451_rotation_shape \
