@@ -1,0 +1,17 @@
+{
+  "tests": 140,
+  "rank_cases": 20,
+  "qumond_reused_in_test": true,
+  "iso_rotation_tests": [
+    "19",
+    "14",
+    "9",
+    "7",
+    "4",
+    "3",
+    "2",
+    "1",
+    "0"
+  ],
+  "hydro_launched_by_tests": false
+}
