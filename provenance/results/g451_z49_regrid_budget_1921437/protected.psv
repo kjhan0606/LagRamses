@@ -1,0 +1,16 @@
+job|name|state|dependency|time_limit|resources
+1914121|rar-g451-l12-common-l|PENDING|(null)|20:00:00|cpu=8,mem=160G,node=1,billing=8
+1914122|rar-g451-l12-common-q|PENDING|(null)|16:00:00|cpu=16,mem=256G,node=1,billing=16
+1915730|rar-g451-ic-resolution-compare|PENDING|afterok:1914121(unfulfilled),afterok:1914122(unfulfilled),afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)|00:30:00|cpu=2,mem=12G,node=1,billing=2
+1915476|rar-g451-l13-epoch-l|PENDING|(null)|1-04:00:00|cpu=32,mem=800G,node=2,billing=32
+1915477|rar-g451-l13-epoch-q|PENDING|(null)|1-12:00:00|cpu=64,mem=1.50T,node=4,billing=64
+1916034|rar-g451-l13-production-start|PENDING|after:1915477(unfulfilled)|00:05:00|cpu=2,mem=1G,node=1,billing=2
+1916036|rar-g451-l13-production-timing|PENDING|after:1915476+150(unfulfilled),after:1915477+150(unfulfilled)|00:05:00|cpu=2,mem=1G,node=1,billing=2
+1915482|rar-g451-l13-first-report|PENDING|afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)|00:30:00|cpu=2,mem=12G,node=1,billing=2
+1918572|rar-g451-l13-common-status|PENDING|afterany:1915476(unfulfilled),afterany:1915477(unfulfilled),afterany:1915482(unfulfilled)|00:05:00|cpu=2,mem=1G,node=1,billing=2
+1919454|rar-g451-l12-z71-plan|PENDING|afterok:1915730(unfulfilled)|00:20:00|cpu=1,mem=4G,node=1,billing=1
+1919456|rar-g451-l12-z49-register|PENDING|afterok:1919454(unfulfilled)|00:20:00|cpu=1,mem=4G,node=1,billing=1
+1919458|rar-g451-l12-z39-register|PENDING|afterok:1919456(unfulfilled)|00:10:00|cpu=1,mem=2G,node=1,billing=1
+1920312|rar-g451-wells-epoch|PENDING|afterok:1915730(unfulfilled)|01:00:00|cpu=2,mem=20G,node=1,billing=2
+1913267|rar-g451-z39-l-llf32|PENDING|(null)|10:00:00|cpu=32,mem=320G,node=1,billing=32
+1913546|rar-g451-z29-q|PENDING|(null)|11:00:00|cpu=64,mem=384G,node=1,billing=64
