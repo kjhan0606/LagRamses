@@ -42,7 +42,8 @@ def exterior_vectors(contrast, box_kpc, points_box):
                             for axis in field]) * ACCELERATION_TO_SI
 
 
-def load_parent(snapshot, state):
+def load_parent(snapshot, state, *, refinement=0):
+    """Conservatively deposit gas on the parent mesh or a finer uniform mesh."""
     with h5py.File(snapshot, "r") as handle:
         h = handle["header"].attrs
         a, box, h0, om, ob = (float(h[key].item()) for key in
@@ -55,7 +56,7 @@ def load_parent(snapshot, state):
             raise ValueError("Expected the verified periodic QUMOND checkpoint with gas only")
         np.testing.assert_allclose(a, state["aexp"], rtol=1.e-12, atol=0)
         units = physical_units(snapshot, a, box, h0, om)
-        level = int(h["levelmin"].item())
+        level = int(h["levelmin"].item()) + refinement
         mass = leaf_grid(handle, np.zeros(3, dtype=int), level, 2**level) * units.mass_msun
     return mass, level, units.box_kpc
 

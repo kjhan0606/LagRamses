@@ -1,0 +1,164 @@
+"""Resolve G451 ring forces with the full periodic parent density."""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+
+import numpy as np
+from scipy.fft import set_workers
+from scipy.ndimage import map_coordinates
+
+from analyze_qumond_spherical_reference import A0_CGS, G_CGS
+from g451_ring_environment import AZIMUTHS, SITES, exterior_contrast, load_parent
+from peak_uniform_force import forces
+from ramses_snapshot_units import MSUN_G, M_PER_KPC
+from rar_zoom_ring_forces import measure, ring_directions
+
+RADII = np.array([1., 2., 4., 8., 12., 16.])
+A0_SI = A0_CGS * .01
+
+
+def project(field, points_box, radial):
+    """Interpolate a cell-centred periodic field and subtract the central value."""
+    where = (points_box * field.shape[1] - .5).T
+    vectors = np.column_stack([map_coordinates(axis, where, order=1, mode="grid-wrap")
+                               for axis in field])
+    offset = (vectors[1:] - vectors[0]).reshape(radial.shape)
+    return -np.sum(offset * radial, axis=-1)
+
+
+def solve_samples(contrast, box_kpc, geometry):
+    """Use the face-based QUMOND source and sample both fields in SI units."""
+    n = len(contrast)
+    # The potential is divided by the box length before differencing in a unit box.
+    # The source and the returned acceleration therefore both have units of m/s^2.
+    factor = 4*np.pi * G_CGS * MSUN_G * 1.e-6 * n**3 / (box_kpc*M_PER_KPC)**2
+    rhs = contrast * factor
+    rhs -= rhs.mean()
+    newton, qumond, err_n, err_q = forces(rhs, A0_SI)
+    result = {site: dict(newtonian=project(newton, *points), qumond=project(qumond, *points))
+              for site, points in geometry.items()}
+    return result, dict(newtonian=float(err_n), qumond=float(err_q))
+
+
+def site_geometry(snapshot, box_kpc, frames, reference):
+    geometry, natives = {}, {}
+    for name, frame in frames.items():
+        center = np.asarray(frame["xyz_box"])
+        np.testing.assert_array_equal(center, reference[name]["centre_box"])
+        _, radial = ring_directions(frame["j_kpc_kms"], AZIMUTHS)
+        directions = np.broadcast_to(radial, (len(RADII), AZIMUTHS, 3))
+        offsets = RADII[:, None, None] * directions
+        positions = np.vstack((center, (center+offsets.reshape(-1, 3)/box_kpc) % 1))
+        geometry[name] = positions, directions
+        native = measure(snapshot, RADII, [0.], center, frame["j_kpc_kms"], AZIMUTHS)["rings"]
+        old = {row["r_kpc"]: row["inward_m_s2"] for row in frame["rings"]}
+        for row in native:
+            radius = row["radius_physical_kpc"]
+            if radius in old:
+                np.testing.assert_allclose(row["inward_force_median_m_s2"], old[radius],
+                                           rtol=1.e-10, atol=1.e-26)
+        natives[name] = native
+    return geometry, natives
+
+
+def ring_table(full, inside, outside, native, spacing, previous):
+    np.testing.assert_allclose(full["newtonian"], inside["newtonian"]+outside["newtonian"],
+                               rtol=0., atol=1.e-22)
+    fields = dict(full_newtonian=full["newtonian"], full_qumond=full["qumond"],
+                  interior_newtonian=inside["newtonian"], interior_qumond=inside["qumond"],
+                  exterior_newtonian=outside["newtonian"], exterior_qumond=outside["qumond"],
+                  qumond_nonadditive=full["qumond"]-inside["qumond"]-outside["qumond"])
+    table = []
+    for i, row in enumerate(native):
+        radius = row["radius_physical_kpc"]
+        medians = {key: float(np.median(values[i])) for key, values in fields.items()}
+        inner = previous.get(radius)
+        table.append(dict(
+            radius_proper_kpc=radius, radius_in_parent_cells=radius/spacing,
+            parent_resolved=bool(radius >= 2*spacing),
+            native_amr_resolved=bool(radius >= 2*row["cell_width_physical_min_median_max_kpc"][2]
+                                     and row["azimuths_in_center_leaf"] == 0),
+            native_distinct_leaves=row["distinct_leaf_cells"],
+            native_qumond_m_s2=row["inward_force_median_m_s2"],
+            cutout_uniform_external_qumond_m_s2=(None if inner is None else inner["cutout_qumond_external_m_s2"]),
+            inward_median_m_s2=medians,
+            full_qumond_outward_azimuth_fraction=float(np.mean(full["qumond"][i] < 0)),
+            nonadditive_rms_m_s2=float(np.sqrt(np.mean(fields["qumond_nonadditive"][i]**2))),
+        ))
+    closure = float(np.max(np.abs(full["newtonian"]-inside["newtonian"]-outside["newtonian"])))
+    return table, closure
+
+
+def compare(snapshot, state, old, frames, refinement):
+    mass, level, box_kpc = load_parent(snapshot, state, refinement=refinement)
+    if level != old["parent_level"]+refinement:
+        raise ValueError("The parent mesh level disagrees with the earlier cutout calculation")
+    np.testing.assert_allclose(box_kpc, old["parent_box_proper_kpc"], rtol=1.e-12, atol=0)
+    np.testing.assert_allclose(mass.sum(), old["parent_gas_mass_msun"], rtol=1.e-10, atol=0)
+    samples, natives = site_geometry(snapshot, box_kpc, frames, old["sites"])
+    spacing = box_kpc/len(mass)
+    mean = mass.mean()
+    print(f"Solving the full {len(mass)}^3 parent", file=sys.stderr, flush=True)
+    full, residual = solve_samples(mass-mean, box_kpc, samples)
+    sites = {}
+    for name in SITES:
+        ref = old["sites"][name]["layouts"]["base"]
+        start = np.asarray(ref["parent_start"])*2**refinement
+        width = ref["parent_width"]*2**refinement
+        contrast, inside_mass = exterior_contrast(mass, start, width)
+        np.testing.assert_allclose(inside_mass, ref["cutout_gas_mass_msun"], rtol=1.e-10, atol=0)
+        geometry = {name: samples[name]}
+        print(f"Splitting the {len(mass)}^3 parent at {name}", file=sys.stderr, flush=True)
+        outside, outside_residual = solve_samples(contrast, box_kpc, geometry)
+        interior = mass-mean
+        interior -= contrast
+        del contrast
+        inside, inside_residual = solve_samples(interior, box_kpc, geometry)
+        del interior
+        earlier = {r["radius_proper_kpc"]: r for r in ref["rings"]}
+        rows, closure = ring_table(full[name], inside[name], outside[name], natives[name], spacing, earlier)
+        sites[name] = dict(centre_box=frames[name]["xyz_box"], cutout_width_proper_kpc=width*spacing,
+                           cutout_gas_mass_msun=inside_mass, exterior_residual=outside_residual,
+                           interior_residual=inside_residual, newtonian_linearity_max_m_s2=closure,
+                           rings=rows)
+    return dict(cells=len(mass), cell_proper_kpc=spacing, full_residual=residual, sites=sites)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=Path)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("measurements", type=Path)
+    parser.add_argument("cutout", type=Path)
+    args = parser.parse_args()
+    report = json.loads(args.report.read_text())
+    measurements = json.loads(args.measurements.read_text())
+    cutout = json.loads(args.cutout.read_text())
+    state = report["models"]["q"]
+    if (report["stage"] != "step621" or report["scope"] != "pair" or cutout["step"] != state["step"]
+            or Path(cutout["snapshot"]) != args.snapshot.resolve() or cutout["active_stars"] != 0):
+        raise ValueError("Expected the same verified gas-only QUMOND checkpoint as the cutout calculation")
+    history = measurements["centre_rings"]["q"]
+    frames = {site: history["profiles"][history["selections"][site]] for site in SITES}
+    meshes = {}
+    with set_workers(int(os.environ.get("SLURM_CPUS_PER_TASK", "1"))):
+        for refinement in (0, 1):
+            count = 2**(cutout["parent_level"]+refinement)
+            print(f"Depositing the gas on a {count}^3 mesh", file=sys.stderr, flush=True)
+            meshes[str(count)] = compare(args.snapshot, state, cutout, frames, refinement)
+    result = dict(
+        snapshot=str(args.snapshot.resolve()), redshift=cutout["redshift"], step=state["step"],
+        active_stars=cutout["active_stars"], azimuths=AZIMUTHS,
+        scope=("Face-based QUMOND on the full periodic parent. The interior and exterior sources use "
+               "the same mask and the same parent density mean. Each signed ring median uses the "
+               "acceleration relative to the gas peak. The nonadditive term is formed at each azimuth "
+               "before taking the median."),
+        meshes=meshes,
+    )
+    print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
