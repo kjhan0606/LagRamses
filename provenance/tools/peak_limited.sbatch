@@ -22,7 +22,9 @@ echo "$rev" > revision.txt
 git -C "$repo" show dc1f2173:patch/cuRamses/umuscl.kjhan.f90 > umuscl.kjhan.f90
 cmp umuscl.kjhan.f90 "$base/builds/paired_fft_1760792/source/patch/cuRamses/umuscl.kjhan.f90"
 git -C "$repo" show "$rev:provenance/tools/peak_limited.inc" > body.inc
-git -C "$repo" show "$rev:provenance/tools/peak_face_kernel.f90" > kernel.f90
+git -C "$repo" show "$rev:provenance/tools/peak_face_kernel.f90" > serial.f90
+git -C "$repo" show "$rev:provenance/tools/peak_face_mpi.py" > peak_face_mpi.py
+/home/kjhan/miniconda3/bin/python -IsB peak_face_mpi.py serial.f90 kernel.f90
 module purge
 module load intel/tbb/2022.3 intel/compiler-rt/2025.3.0 intel/umf/1.0.2 intel/compiler/2025.3.0 intel/mpi/2021.17
 export LD_LIBRARY_PATH=/home/kjhan/local/hdf5/lib:/home/kjhan/local/lib:${LD_LIBRARY_PATH:-}
@@ -46,7 +48,7 @@ assert decl.count("::gravin")==1
 decl=decl.replace("subroutine unsplit(","subroutine peak_unsplit(")
 decl=decl.replace("  implicit none","  use amr_commons, only: myid,nstep_coarse,active\n  use peak_face_kernel, only: kick,limit_face\n  implicit none")
 Path("wrapper.f90").write_text(decl+Path("body.inc").read_text())
-run(["ifx","-O2","-fp-model","strict","-c","kernel.f90","-o","kernel.o"])
+run(["mpiifx","-O2","-fp-model","strict","-c","kernel.f90","-o","kernel.o"])
 run(flags[:flags.index("-c")]+["-fp-model","strict","-c","wrapper.f90","-o","wrapper.o"])
 run(["objcopy","--redefine-sym","unsplit_=peak_unsplit_",link[idx],"caller.o"])
 for name,obj in [("reference",link[idx]),("caller","caller.o")]:
@@ -57,5 +59,5 @@ assert b" U peak_unsplit_" in subprocess.check_output(["nm","caller.o"])
 link[idx:idx+1]=["caller.o","wrapper.o","kernel.o"]
 run(link)
 PY
-sha256sum job.sbatch revision.txt compiler.txt build.log *.text *.f90 *.o ramses_final3d "$ref/artifacts.sha256" > artifacts.sha256
+sha256sum job.sbatch revision.txt compiler.txt peak_face_mpi.py build.log *.text *.f90 *.o ramses_final3d "$ref/artifacts.sha256" > artifacts.sha256
 echo LIMITED_BUILD_VERIFIED > COMPLETE

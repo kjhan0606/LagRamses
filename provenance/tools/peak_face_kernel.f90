@@ -1,7 +1,7 @@
 ! Diagnostic for the uniform 3D gas parent only. All remaining fields
 ! are passive densities. Fluxes already contain dt/dx.
 module peak_face_kernel
-  use iso_fortran_env, only: dp=>real64
+  use iso_fortran_env, only: dp=>real64, error_unit
   use ieee_arithmetic, only: ieee_is_finite
   implicit none
   private
@@ -33,7 +33,10 @@ contains
     integer,intent(in)::d
     real(dp),intent(out)::f(18),speed
     real(dp)::p,v
-    if(.not.valid(u))error stop 'inadmissible face input'
+    if(.not.valid(u))then
+       write(error_unit,'(A,1X,I0,18(1X,ES25.16E3))') 'PEAK_FACE_INPUT',d,u
+       call fail_face('inadmissible face input')
+    endif
     p=(2.d0/3.d0)*internal(u)
     v=u(1+d)/u(1)
     f=v*u
@@ -48,14 +51,28 @@ contains
     real(dp),intent(out)::low(18),limited(18),theta,cfl
     real(dp)::fl(18),fr(18),al,ar,a
     integer::j
-    if(.not.all(ieee_is_finite(high)))error stop 'nonfinite flux'
+    if(.not.all(ieee_is_finite(high)))then
+       write(error_unit,'(A,1X,I0,18(1X,ES25.16E3))') 'PEAK_FACE_HIGH',d,high
+       call fail_face('nonfinite flux')
+    endif
     call physical(l,d,fl,al)
     call physical(r,d,fr,ar)
     a=max(al,ar)
     cfl=6.d0*lambda*a
-    if(cfl>=1.d0.or.cfl<=0.d0)error stop 'outside six-face CFL bound'
+    if(cfl>=1.d0.or.cfl<=0.d0)then
+       write(error_unit,'(A,1X,I0,2(1X,ES25.16E3))') 'PEAK_FACE_CFL',d,lambda,cfl
+       call fail_face('outside six-face CFL bound')
+    endif
     low=0.5d0*lambda*(fl+fr-a*(r-l))
-    if(.not.allowed(low))error stop 'low order direction failed'
+    if(.not.allowed(low))then
+       write(error_unit,'(A,1X,I0,2(1X,ES25.16E3))') 'PEAK_FACE_LOW_ORDER',d,lambda,cfl
+       write(error_unit,'(A,18(1X,ES25.16E3))') 'PEAK_FACE_LEFT',l
+       write(error_unit,'(A,18(1X,ES25.16E3))') 'PEAK_FACE_RIGHT',r
+       write(error_unit,'(A,18(1X,ES25.16E3))') 'PEAK_FACE_LOW_FLUX',low
+       write(error_unit,'(A,18(1X,ES25.16E3))') 'PEAK_FACE_LOW_LEFT',l+6.d0*(lambda*fl-low)
+       write(error_unit,'(A,18(1X,ES25.16E3))') 'PEAK_FACE_LOW_RIGHT',r+6.d0*(low-lambda*fr)
+       call fail_face('low order direction failed')
+    endif
     limited=high
     theta=1.d0
     do j=1,52
@@ -71,4 +88,10 @@ contains
       allowed=valid(l+6.d0*(lambda*fl-f)).and.valid(r+6.d0*(f-lambda*fr))
     end function
   end subroutine
+  subroutine fail_face(message)
+    character(*),intent(in)::message
+    write(error_unit,'(A)') message
+    flush(error_unit)
+    error stop 1
+  end subroutine fail_face
 end module
