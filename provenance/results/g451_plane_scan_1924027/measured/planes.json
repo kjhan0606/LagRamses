@@ -1,0 +1,1438 @@
+{
+  "step621": {
+    "redshift": 48.98211316298375,
+    "separation_proper_kpc": 43.32470008134727,
+    "spin_angle_deg": 27.815547660134715,
+    "rings": [
+      {
+        "radius_proper_kpc": 8.0,
+        "spin_medians_m_s2": [
+          [
+            [
+              [
+                7.691426001374306e-12,
+                7.671548515458411e-12,
+                7.717045716996847e-12
+              ],
+              [
+                7.479795960225489e-12,
+                7.479795960225489e-12,
+                7.536267503854312e-12
+              ]
+            ],
+            [
+              [
+                -8.668551287673671e-13,
+                -8.668551287673671e-13,
+                -9.067771455972519e-13
+              ],
+              [
+                -1.4565116582974303e-12,
+                -1.428596312123436e-12,
+                -1.4778937610551164e-12
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -2.4148898942230755e-13,
+                -2.396942912703536e-13,
+                -2.4148898942230755e-13
+              ],
+              [
+                -2.1729990453653831e-13,
+                -2.076822598930296e-13,
+                -2.2025158195226965e-13
+              ]
+            ],
+            [
+              [
+                -2.4494159943145906e-13,
+                -2.4572917671211845e-13,
+                -2.4494159943145906e-13
+              ],
+              [
+                -1.965275802894146e-13,
+                -1.8884530783505914e-13,
+                -2.0009183794565651e-13
+              ]
+            ]
+          ]
+        ],
+        "spin_resolved": [
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ]
+        ],
+        "max_leaf_kpc": [
+          [
+            0.18095206069858222,
+            1.4476164855886577
+          ],
+          [
+            0.1809520606985814,
+            2.8952329711773026
+          ]
+        ],
+        "12": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.23375036065356714,
+              "out_out": 0.0,
+              "in_out": 0.7662496393464329,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.22929455540376217,
+              "out_out": 0.0,
+              "in_out": 0.7480554742105402,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.022649970385697476
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.010381126908891779,
+              "out_out": 0.7357585298395509,
+              "in_out": 0.22336923374467538,
+              "out_in": 0.030491109506881664,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.010381126908891779,
+              "out_out": 0.7078355090145606,
+              "in_out": 0.20853230158597863,
+              "out_in": 0.010381126908891779,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.06286993558167724
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9591277635842264,
+              "in_out": 0.0,
+              "out_in": 0.04087223641577344,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.020762253817783557,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.04021996519597977
+          }
+        },
+        "24": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.23121843636142117,
+              "out_out": 0.0,
+              "in_out": 0.7687815636385791,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.21743088600052185,
+              "out_out": 0.0,
+              "in_out": 0.758882282060966,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.02368683193851224
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.01323936455695651,
+              "out_out": 0.7400291881061264,
+              "in_out": 0.21797907180446463,
+              "out_in": 0.028752375532452728,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.007952371813340256,
+              "out_out": 0.7227823688402788,
+              "in_out": 0.2015261423738413,
+              "out_in": 0.02359596033923124,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.04414315663330844
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9580082599105908,
+              "in_out": 0.0,
+              "out_in": 0.041991740089409244,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9479953431526322,
+              "in_out": 0.0,
+              "out_in": 0.031548332152571495,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.02045632469479621
+          }
+        }
+      },
+      {
+        "radius_proper_kpc": 12.0,
+        "spin_medians_m_s2": [
+          [
+            [
+              [
+                6.631865361014332e-12,
+                6.622777743309054e-12,
+                6.631865361014332e-12
+              ],
+              [
+                6.029169211372046e-12,
+                6.029169211372046e-12,
+                6.001676419001513e-12
+              ]
+            ],
+            [
+              [
+                -3.596543940370976e-12,
+                -3.596543940370976e-12,
+                -3.5973025545252764e-12
+              ],
+              [
+                -5.446953347078115e-12,
+                -5.4571310266469824e-12,
+                -5.4137421570671354e-12
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -3.624020242026166e-13,
+                -3.5742556223766605e-13,
+                -3.6575766138358583e-13
+              ],
+              [
+                -3.2416453869594337e-13,
+                -3.0955412979762235e-13,
+                -3.28690685786074e-13
+              ]
+            ],
+            [
+              [
+                -3.32130551466361e-13,
+                -3.364234473515676e-13,
+                -3.26206712587801e-13
+              ],
+              [
+                -2.858155371409113e-13,
+                -2.858155371409113e-13,
+                -2.9206123789978625e-13
+              ]
+            ]
+          ]
+        ],
+        "spin_resolved": [
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ]
+        ],
+        "max_leaf_kpc": [
+          [
+            0.18095206069858222,
+            2.8952329711773155
+          ],
+          [
+            0.1809520606985814,
+            2.8952329711773026
+          ]
+        ],
+        "12": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.008465309446794406,
+              "out_out": 0.0,
+              "in_out": 0.9915346905532054,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.008465309446794406,
+              "out_out": 0.0,
+              "in_out": 0.973340525417313,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.018194165135892514
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.950662454137432,
+              "in_out": 0.008465309446794406,
+              "out_in": 0.04087223641577344,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9220871620926477,
+              "in_out": 0.008465309446794406,
+              "out_in": 0.04087223641577344,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.02857529204478429
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9591277635842264,
+              "in_out": 0.0,
+              "out_in": 0.04087223641577344,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9487466366753348,
+              "in_out": 0.0,
+              "out_in": 0.04087223641577344,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.010381126908891779
+          }
+        },
+        "24": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.028125609140964625,
+              "out_out": 0.0,
+              "in_out": 0.9718743908590354,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.02559080762163539,
+              "out_out": 0.0,
+              "in_out": 0.9643116075813611,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.010097584797003342
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9175071313230468,
+              "in_out": 0.028125609140964625,
+              "out_in": 0.05436725953598858,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9046573553017565,
+              "in_out": 0.02559080762163539,
+              "out_in": 0.04942608993220673,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.020325747144401444
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9456327404640114,
+              "in_out": 0.0,
+              "out_in": 0.05436725953598858,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9403457477203951,
+              "in_out": 0.0,
+              "out_in": 0.04942608993220673,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.010228162347398106
+          }
+        }
+      },
+      {
+        "radius_proper_kpc": 16.0,
+        "spin_medians_m_s2": [
+          [
+            [
+              [
+                6.1074082429970254e-12,
+                6.167247904612456e-12,
+                6.1074082429970254e-12
+              ],
+              [
+                4.494014241578029e-12,
+                4.46465259779104e-12,
+                4.612174783329485e-12
+              ]
+            ],
+            [
+              [
+                -5.022890882583529e-12,
+                -5.221165097225256e-12,
+                -4.884735724581484e-12
+              ],
+              [
+                -7.572102709477299e-12,
+                -7.86067780127605e-12,
+                -7.531765379460372e-12
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -4.863660054904443e-13,
+                -4.795533952321653e-13,
+                -4.873847276914074e-13
+              ],
+              [
+                -4.2680574581430686e-13,
+                -4.0729408435694396e-13,
+                -4.394802226496908e-13
+              ]
+            ],
+            [
+              [
+                -4.742046109717969e-13,
+                -4.594988574054394e-13,
+                -4.966086350221463e-13
+              ],
+              [
+                -3.831197853875783e-13,
+                -3.831197853875783e-13,
+                -3.952229812263973e-13
+              ]
+            ]
+          ]
+        ],
+        "spin_resolved": [
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ]
+        ],
+        "max_leaf_kpc": [
+          [
+            0.18095206069858222,
+            2.8952329711773155
+          ],
+          [
+            0.1809520606985814,
+            2.8952329711773026
+          ]
+        ],
+        "12": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.06098221901376333,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.05125336332466522,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.009728855689098108
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.06098221901376333,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.05125336332466522,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.009728855689098108
+          }
+        },
+        "24": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9429673613942875,
+              "in_out": 0.0,
+              "out_in": 0.05703263860571259,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9429673613942875,
+              "in_out": 0.0,
+              "out_in": 0.0472787328330255,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.00975390577268708
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9429673613942875,
+              "in_out": 0.0,
+              "out_in": 0.05703263860571259,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9429673613942875,
+              "in_out": 0.0,
+              "out_in": 0.0472787328330255,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.00975390577268708
+          }
+        }
+      }
+    ]
+  },
+  "z39": {
+    "redshift": 38.999999999999936,
+    "separation_proper_kpc": 46.153796569413466,
+    "spin_angle_deg": 60.46644719424886,
+    "rings": [
+      {
+        "radius_proper_kpc": 8.0,
+        "spin_medians_m_s2": [
+          [
+            [
+              [
+                5.788151378852289e-12,
+                5.904710768870516e-12,
+                5.752893622185652e-12
+              ],
+              [
+                7.145818522101385e-12,
+                7.145818522101385e-12,
+                7.106772832153965e-12
+              ]
+            ],
+            [
+              [
+                -1.22600615644644e-12,
+                -1.21439511740827e-12,
+                -1.22600615644644e-12
+              ],
+              [
+                -1.6325547669530673e-12,
+                -1.614956892128712e-12,
+                -1.6612029146130223e-12
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -1.6056444095606386e-13,
+                -1.5828329815065427e-13,
+                -1.6235779060459421e-13
+              ],
+              [
+                -1.805200386595594e-13,
+                -1.7941761015785783e-13,
+                -1.805200386595594e-13
+              ]
+            ],
+            [
+              [
+                -1.0262314864519897e-13,
+                -9.886659766238829e-14,
+                -1.0330815022212167e-13
+              ],
+              [
+                -1.4613842268923948e-13,
+                -1.4314063972286508e-13,
+                -1.4844672749575468e-13
+              ]
+            ]
+          ]
+        ],
+        "spin_resolved": [
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ]
+        ],
+        "max_leaf_kpc": [
+          [
+            0.22610915937279086,
+            0.4522183187455817
+          ],
+          [
+            0.22610915937279086,
+            1.8088732749823269
+          ]
+        ],
+        "12": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.06098221901376333,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.928636654077345,
+              "in_out": 0.0,
+              "out_in": 0.06098221901376333,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.010381126908891779
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.06098221901376333,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.928636654077345,
+              "in_out": 0.0,
+              "out_in": 0.06098221901376333,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.010381126908891779
+          }
+        },
+        "24": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9274522063032731,
+              "in_out": 0.0,
+              "out_in": 0.07254779369672695,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9252137840091904,
+              "in_out": 0.0,
+              "out_in": 0.06988241462700294,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.004903801363806616
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9274522063032731,
+              "in_out": 0.0,
+              "out_in": 0.07254779369672695,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9252137840091904,
+              "in_out": 0.0,
+              "out_in": 0.06988241462700294,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.004903801363806616
+          }
+        }
+      },
+      {
+        "radius_proper_kpc": 12.0,
+        "spin_medians_m_s2": [
+          [
+            [
+              [
+                4.3452853036165545e-12,
+                4.3452853036165545e-12,
+                4.4585928252339284e-12
+              ],
+              [
+                5.31001778306513e-12,
+                5.274841928477553e-12,
+                5.334204963042555e-12
+              ]
+            ],
+            [
+              [
+                -8.206002781289228e-13,
+                -7.247693026362372e-13,
+                -8.888063683364129e-13
+              ],
+              [
+                -1.9435219303411905e-12,
+                -1.990112464704527e-12,
+                -1.9304345217913334e-12
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -2.382054069319129e-13,
+                -2.3473225896203537e-13,
+                -2.409496231830323e-13
+              ],
+              [
+                -2.6751325507750485e-13,
+                -2.7129884411765397e-13,
+                -2.6731684516161705e-13
+              ]
+            ],
+            [
+              [
+                -1.6449147043589996e-13,
+                -1.5828534192762076e-13,
+                -1.6449147043589996e-13
+              ],
+              [
+                -2.0929797164701457e-13,
+                -2.0896322424581103e-13,
+                -2.0929797164701457e-13
+              ]
+            ]
+          ]
+        ],
+        "spin_resolved": [
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ]
+        ],
+        "max_leaf_kpc": [
+          [
+            0.22610915937279086,
+            0.9044366374911634
+          ],
+          [
+            0.22610915937279086,
+            1.8088732749823269
+          ]
+        ],
+        "12": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.07638766556641749,
+              "out_out": 0.0,
+              "in_out": 0.9236123344335825,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.07638766556641749,
+              "out_out": 0.0,
+              "in_out": 0.915147024986788,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.008465309446794406
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.8522489885109272,
+              "in_out": 0.07638766556641749,
+              "out_in": 0.07136334592265511,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.8437836790641333,
+              "in_out": 0.07638766556641749,
+              "out_in": 0.07136334592265511,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.008465309446794406
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.928636654077345,
+              "in_out": 0.0,
+              "out_in": 0.07136334592265511,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.928636654077345,
+              "in_out": 0.0,
+              "out_in": 0.07136334592265511,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          }
+        },
+        "24": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.06932490518518607,
+              "out_out": 0.0,
+              "in_out": 0.9306750948148138,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.058390085828089036,
+              "out_out": 0.0,
+              "in_out": 0.9201672322333583,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.021442681938552727
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.8611758715676208,
+              "in_out": 0.06932490518518607,
+              "out_in": 0.06949922324719329,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.8480463953122728,
+              "in_out": 0.058390085828089036,
+              "out_in": 0.06726080095311068,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.026302717906527596
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9305007767528066,
+              "in_out": 0.0,
+              "out_in": 0.06949922324719329,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9278791630789145,
+              "in_out": 0.0,
+              "out_in": 0.06726080095311068,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.004860035967974871
+          }
+        }
+      },
+      {
+        "radius_proper_kpc": 16.0,
+        "spin_medians_m_s2": [
+          [
+            [
+              [
+                2.850212073594846e-12,
+                2.7917767962570164e-12,
+                2.8894377373891305e-12
+              ],
+              [
+                3.526736145069656e-12,
+                3.532219916250185e-12,
+                3.501184804943941e-12
+              ]
+            ],
+            [
+              [
+                -9.38548505315362e-13,
+                -8.199627462183983e-13,
+                -1.0383583998139947e-12
+              ],
+              [
+                -2.1177541684020374e-12,
+                -2.080006876660367e-12,
+                -2.1433248459714117e-12
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -3.159707791155847e-13,
+                -3.159707791155847e-13,
+                -3.210276484703781e-13
+              ],
+              [
+                -3.6383205601888476e-13,
+                -3.6383205601888476e-13,
+                -3.5724351684678536e-13
+              ]
+            ],
+            [
+              [
+                -2.1753813288446942e-13,
+                -2.0316770600571517e-13,
+                -2.300470954057913e-13
+              ],
+              [
+                -2.970762785205225e-13,
+                -2.970762785205225e-13,
+                -2.9360827628095174e-13
+              ]
+            ]
+          ]
+        ],
+        "spin_resolved": [
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              true,
+              true
+            ],
+            [
+              true,
+              true
+            ]
+          ]
+        ],
+        "max_leaf_kpc": [
+          [
+            0.22610915937279086,
+            1.8088732749823269
+          ],
+          [
+            0.22610915937279086,
+            3.6177465499646537
+          ]
+        ],
+        "12": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.031143380726675336,
+              "out_out": 0.0,
+              "in_out": 0.9688566192733247,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.031143380726675336,
+              "out_out": 0.0,
+              "in_out": 0.9621866889173519,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.006669930355972767
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.031143380726675336,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.029838838287087992,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.031143380726675336,
+              "out_out": 0.9323478506302638,
+              "in_out": 0.0,
+              "out_in": 0.029838838287087992,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.006669930355972767
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.06098221901376333,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9390177809862366,
+              "in_out": 0.0,
+              "out_in": 0.06098221901376333,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          }
+        },
+        "24": {
+          "fields_at_peak_l": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.0,
+              "in_out": 1.0,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.0
+          },
+          "peaks_in_field_l": {
+            "all_resolved": {
+              "in_in": 0.03468227467840776,
+              "out_out": 0.0,
+              "in_out": 0.9653177253215921,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.02326922368496422,
+              "out_out": 0.0,
+              "in_out": 0.9558810672080196,
+              "out_in": 0.0,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.02084970910701622
+          },
+          "fields_at_peak_q": {
+            "all_resolved": {
+              "in_in": 0.02390088083585251,
+              "out_out": 0.9243641732887866,
+              "in_out": 0.010781393842555248,
+              "out_in": 0.040953552032805554,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.01861388809223626,
+              "out_out": 0.9202145079188302,
+              "in_out": 0.002033721918835707,
+              "out_in": 0.03313175776986006,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.02600612430023771
+          },
+          "peaks_in_field_q": {
+            "all_resolved": {
+              "in_in": 0.0,
+              "out_out": 0.935145567131342,
+              "in_out": 0.0,
+              "out_in": 0.06485443286865807,
+              "zero": 0.0
+            },
+            "same_sign_at_both_offsets": {
+              "in_in": 0.0,
+              "out_out": 0.9325239534574497,
+              "in_out": 0.0,
+              "out_in": 0.06231963134932883,
+              "zero": 0.0
+            },
+            "unresolved": 0.0,
+            "offset_sensitive": 0.00515641519322149
+          }
+        }
+      }
+    ]
+  }
+}
