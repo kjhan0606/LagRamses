@@ -537,6 +537,64 @@ class JointProjectedComparison(unittest.TestCase):
         self.assertEqual(result["projected_intervals_without_enclosed_coarse_cdm"], 0)
         self.assertEqual(result["intervals"][0]["outer_apertures"]["l13"]["l"]["radius_kpc"], 12.)
 
+    def test_opposite_sense_can_erase_a_projected_difference(self):
+        for level in LEVELS:
+            for model, factor in (("l", -2.), ("q", -.5)):
+                args = fixture()
+                rows = args[1][level]["models"][model]["views"]
+                extra = deepcopy(rows[0])
+                extra["azimuth_deg"] = 45
+                for ring in extra["rings"]:
+                    ring["projected_kms"] *= factor
+                rows.append(extra)
+                report = joint_intervals(*args)
+                json.dumps(report, allow_nan=False)
+                interval, = report["intervals"]
+                view, = interval["views"]
+                test, = interval["rotation_sense_test"]
+                self.assertEqual(view["direction"], "q_above_l")
+                self.assertEqual(view["azimuths_deg"][level][model], [0])
+                self.assertEqual(test["aligned_range_dex"], view["joint_range_dex"])
+                self.assertEqual(test["azimuths_deg"][level][model]["opposite"], [45])
+                self.assertEqual(test["either_sense_direction"], "includes_zero")
+                self.assertAlmostEqual(test["either_sense_range_dex"][0], .18-2*np.log10(2))
+                self.assertAlmostEqual(test["either_sense_range_dex"][1], .22)
+
+    def test_opposite_sense_does_not_create_primary_support(self):
+        args = fixture()
+        for ring in args[1]["l13"]["models"]["q"]["views"][0]["rings"]:
+            ring["projected_kms"] *= -1
+        report = joint_intervals(*args)
+        self.assertEqual(report["status"], "no_shared_projected_inclination")
+        interval, = report["intervals"]
+        self.assertFalse(interval["views"])
+        test, = interval["rotation_sense_test"]
+        self.assertIsNone(test["aligned_direction"])
+        self.assertEqual(test["either_sense_direction"], "q_above_l")
+
+    def test_no_interpolation_across_zero_missing_or_changing_sense(self):
+        args = fixture()
+        views = args[1]["l13"]["models"]["q"]["views"]
+        for angle in (45, 90):
+            views.append(dict(deepcopy(views[0]), azimuth_deg=angle))
+        views[0]["rings"][7]["projected_kms"] = 0.
+        views[1]["rings"][8]["projected_kms"] *= -1
+        views[2]["rings"][7] = dict(status="unbracketed_radius")
+        interval, = joint_intervals(*args)["intervals"]
+        test, = interval["rotation_sense_test"]
+        self.assertEqual(test["azimuths_deg"]["l13"]["q"], dict(
+            zero=[0], sign_change=[45], unresolved=[90], aligned=[], opposite=[]))
+        self.assertIsNone(test["either_sense_range_dex"])
+        self.assertIsNone(test["either_sense_direction"])
+
+    def test_inclination_cannot_be_filled_from_another_view(self):
+        args = fixture()
+        args[1]["l12"]["models"]["l"]["views"][0]["inclination_deg"] = 45
+        interval, = joint_intervals(*args)["intervals"]
+        tests = interval["rotation_sense_test"]
+        self.assertEqual([v["inclination_deg"] for v in tests], [45, 60])
+        self.assertTrue(all(v["either_sense_direction"] is None for v in tests))
+
     def test_projection_needs_one_common_inclination(self):
         args = fixture()
         args[1]["l12"]["models"]["q"]["views"][0]["inclination_deg"] = 45

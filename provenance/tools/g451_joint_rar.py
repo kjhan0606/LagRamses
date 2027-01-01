@@ -1,5 +1,7 @@
 """Compare G451 at fixed baryonic acceleration in four resolved, projected discs."""
 
+from collections import defaultdict
+from dataclasses import replace
 import hashlib
 import json
 import math
@@ -9,7 +11,7 @@ import sys
 
 import numpy as np
 
-from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate, segments
+from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate, projected_tracks, segments
 from g451_l13_history import EPOCHS, projection_decision
 from g451_l13_resume_guard import dependent_axes
 from g451_pressure import momentum_contrast
@@ -22,6 +24,15 @@ from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, streaming_radii_by_m
 from zoom_stellar_groups import measure as stellar_catalogue
 
 LEVELS = ("l12", "l13")
+
+
+SENSE_SCOPE = (
+    "At fixed inclination the primary comparison requires both fitted speeds to agree in "
+    "sign with the intrinsic azimuthal flow. The sensitivity test includes opposite signs "
+    "at both radii because squaring the speed removes that distinction. It excludes zeros, "
+    "sign changes and failed fits. Each range spans the two resolutions, independent source "
+    "meshes and independent position angles. Opposite signs alone cannot establish "
+    "counterrotation. The test does not change disc selection or the primary comparison.")
 
 
 def segment_index(profile, sky):
@@ -105,6 +116,61 @@ def direction(bounds):
     if bounds[1] < 0:
         return "q_below_l"
     return "includes_zero"
+
+
+def sense_test(pair, profiles, projections, log_bounds, views):
+    """Test the effect of using native rotation sense to select direct sky fits."""
+    # segment_index already checked fit radii, sightline uniqueness and the
+    # common native sign at both radii. Keep the two endpoints coupled.
+    def empty_counts():
+        return {k: {m: dict(aligned=[], opposite=[], sign_change=[], zero=[], unresolved=[])
+                    for m in MODELS} for k in LEVELS}
+
+    expanded = {k: {} for k in LEVELS}
+    census = defaultdict(empty_counts)
+    for k in LEVELS:
+        radii = list(profiles[k]["proper_radii_kpc"])
+        for m in MODELS:
+            segment = pair[k][m]
+            i = radii.index(segment.radii[0])
+            native = profiles[k]["models"][m]["rings"][i]["vphi_kms"]
+            sky = projections[k]["models"][m]["views"]
+            opposite, _ = projected_tracks(sky, i, segment.radii, -np.sign(native))
+            tracks = {inc: dict(angles) for inc, angles in segment.projected.items()}
+            for inc, angles in opposite.items():
+                tracks.setdefault(inc, {}).update(angles)
+            expanded[k][m] = replace(segment, projected=tracks)
+            for view in sky:
+                inc, pa = view["inclination_deg"], view["azimuth_deg"]
+                rows = view["rings"][i:i+2]
+                if pa in segment.projected.get(inc, {}):
+                    category = "aligned"
+                elif pa in opposite.get(inc, {}):
+                    category = "opposite"
+                elif any(row["status"] != "ok" for row in rows):
+                    category = "unresolved"
+                elif any(row["projected_kms"] == 0 for row in rows):
+                    category = "zero"
+                else:
+                    category = "sign_change"
+                census[inc][k][m][category].append(pa)
+
+    primary = {v["inclination_deg"]: v for v in views}
+    results = []
+    for inc, angles in sorted(census.items()):
+        direct = primary.get(inc)
+        row = dict(inclination_deg=inc, azimuths_deg=angles,
+                   aligned_direction=direct["direction"] if direct else None,
+                   aligned_range_dex=direct["joint_range_dex"] if direct else None,
+                   either_sense_direction=None, either_sense_range_dex=None)
+        if all(inc in expanded[k][m].projected for k in LEVELS for m in MODELS):
+            # Each log-acceleration contrast is affine on this interval.
+            limits = [contrast(projected_acceleration(expanded[k], inc, x))["view_and_mesh_range"]
+                      for k in LEVELS for x in log_bounds]
+            bounds = [min(a for a, b in limits), max(b for a, b in limits)]
+            row.update(either_sense_direction=direction(bounds), either_sense_range_dex=bounds)
+        results.append(row)
+    return results
 
 
 def beam_indices(profiles, beams):
@@ -256,6 +322,8 @@ def joint_intervals(resolution, projections, particles, *, beams=None):
                               joint_range_dex=bounds, direction=direction(bounds)))
         records.append(dict(gbar_bounds_m_s2=[lo, hi], radial_segments_proper_kpc=radii,
                             gravity_frame="proper_relative" if relative_gravity else "peculiar",
+                            rotation_sense_test=sense_test(pair, resolution["profiles"], projections,
+                                                           log_points[[0, -1]], views),
                             radial_momentum=(momentum_contrast(resolution["profiles"], pair, log_points,
                                                                relative_gravity) if views else None),
                             native_gas_weights=weight_ordering(resolution["profiles"], pair, log_points[[0,-1]]),
@@ -429,6 +497,7 @@ def run(base, record):
         "is the first possible tie across matched projections. Full coverage requires "
         "full_direct_coverage. A common multiplicative speed factor per disc cancels from the "
         "outer-minus-inner change. The 10 per cent stress test has no confidence interpretation.")
+    result["rotation_sense_test_scope"] = SENSE_SCOPE
     result["beam_scope"] = (
         "At fixed baryonic acceleration, intersect the sign intervals from the direct fit, the "
         "pixel grid and the 0.5 and 1 kpc Gaussian beams. Each accepted azimuth must resolve "
@@ -448,7 +517,51 @@ def run(base, record):
     return result, projections.get("l12")
 
 
+def replay_sense(base, job):
+    """Reconstruct the sensitivity test for an older joint job from small products."""
+    from g451_first_rar_observer import job_id, read_small, receipt
+
+    analysis = base / "analysis"
+    directory = analysis / f"g451_joint_measure_{job_id(job)}"
+    evidence = {}
+    _, product = receipt(directory, evidence, "G451_JOINT_RAR_VERIFIED measure ready")
+    observed = product("observed.json")
+    if observed != product("verified.json"):
+        raise ValueError("Different observations before and after the measurement")
+    record = json.loads(observed)
+    original = json.loads(product("joint.json"))
+    phase = record["epoch"]
+    if (record["status"] != "ready" or phase not in EPOCHS or original["epoch"] != phase
+            or not math.isclose(original["aexp"], EPOCHS[phase], rel_tol=1.e-11)):
+        raise ValueError("Different G451 measurement epoch")
+
+    def parent(path):
+        # Restrict reads to the two named files, checked against the hashes
+        # that the pinned observer recorded before the native measurement.
+        return json.loads(read_small(path, evidence, {path.name: record["evidence"].get(str(path))}))
+
+    high = analysis / f"g451_l13_{phase}_projected_{job_id(record['projected_job'])}"
+    comparison = analysis / f"g451_ic_resolution_compare-{phase}_{job_id(record['comparison_job'])}"
+    resolution = parent(comparison / "comparison.json")["stellar_rar_resolution"]
+    sky = dict(l12=json.loads(product("projected-l12.json")), l13=parent(high / "projected_rotation.json"))
+    replay = joint_intervals(resolution, sky, original["particle_profiles"])
+    if replay["status"] != original["status"]:
+        raise ValueError("Different four-way support in the archived comparison")
+    intervals = []
+    for old, new in zip(original["intervals"], replay["intervals"], strict=True):
+        keys = ("gbar_bounds_m_s2", "radial_segments_proper_kpc", "no_coarse_cdm_enclosed", "views")
+        if any(old[key] != new[key] for key in keys):
+            raise ValueError("Cannot reproduce the archived primary sightlines")
+        intervals.append({key: new[key] for key in (*keys[:-1], "rotation_sense_test")})
+    return dict(job=job, epoch=phase, status=replay["status"], intervals=intervals,
+                rotation_sense_test_scope=SENSE_SCOPE, evidence=evidence)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--replay-sense"]:
+        _, base, job = sys.argv[1:]
+        print(json.dumps(replay_sense(Path(base), job), indent=2, allow_nan=False))
+        sys.exit(0)
     base, manifest = sys.argv[1:]
     result, sky = run(Path(base), json.loads(Path(manifest).read_text()))
     for name, data in (("joint.json", result), ("projected-l12.json", sky)):
