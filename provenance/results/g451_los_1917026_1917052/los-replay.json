@@ -1,0 +1,86 @@
+{
+  "scope": "Verified historical gas-peak frames at redshift 48.98211.",
+  "models": {
+    "l": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+      "active_stars": 0,
+      "status_counts": {
+        "underresolved": 56,
+        "ok": 88
+      },
+      "native_los_fit_residual_rms_kms": {
+        "min": 98.43995788441144,
+        "median": 106.71245689978979,
+        "max": 114.17068868929434
+      },
+      "beams": {
+        "0.0": {
+          "qualified_rings": 88,
+          "los_fit_residual_rms_kms": {
+            "min": 6.026562637463794,
+            "median": 11.069015065357245,
+            "max": 83.07300074187775
+          },
+          "los_bulk_dispersion_rms_kms": {
+            "min": 68.90226923686784,
+            "median": 105.62827156802915,
+            "max": 113.74783017118104
+          }
+        },
+        "0.5": {
+          "qualified_rings": 88,
+          "los_fit_residual_rms_kms": {
+            "min": 0.44471333433042926,
+            "median": 2.1475893453029458,
+            "max": 4.564064819715393
+          },
+          "los_bulk_dispersion_rms_kms": {
+            "min": 98.35762516412335,
+            "median": 106.71732721477383,
+            "max": 114.10381324649792
+          }
+        },
+        "1.0": {
+          "qualified_rings": 88,
+          "los_fit_residual_rms_kms": {
+            "min": 0.2842893208003939,
+            "median": 1.8008047401935676,
+            "max": 4.35561874046172
+          },
+          "los_bulk_dispersion_rms_kms": {
+            "min": 98.30628603889981,
+            "median": 106.71991575378654,
+            "max": 114.01264508838034
+          }
+        }
+      },
+      "largest_difference_in_preexisting_numeric_fields": 0.0
+    },
+    "q": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+      "active_stars": 0,
+      "status_counts": {
+        "underresolved": 144
+      },
+      "native_los_fit_residual_rms_kms": null,
+      "beams": {
+        "0.0": {
+          "qualified_rings": 0,
+          "los_fit_residual_rms_kms": null,
+          "los_bulk_dispersion_rms_kms": null
+        },
+        "0.5": {
+          "qualified_rings": 0,
+          "los_fit_residual_rms_kms": null,
+          "los_bulk_dispersion_rms_kms": null
+        },
+        "1.0": {
+          "qualified_rings": 0,
+          "los_fit_residual_rms_kms": null,
+          "los_bulk_dispersion_rms_kms": null
+        }
+      },
+      "largest_difference_in_preexisting_numeric_fields": 0.0
+    }
+  }
+}
