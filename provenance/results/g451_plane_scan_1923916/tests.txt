@@ -1,0 +1,9 @@
+test_central_subtraction_and_quadrupole (test_g451_plane_scan.PlaneTests.test_central_subtraction_and_quadrupole) ... ok
+test_fixed_field_or_peak (test_g451_plane_scan.PlaneTests.test_fixed_field_or_peak) ... ok
+test_hemisphere (test_g451_plane_scan.PlaneTests.test_hemisphere) ... ok
+test_resolution_and_angular_instability (test_g451_plane_scan.PlaneTests.test_resolution_and_angular_instability) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.010s
+
+OK
