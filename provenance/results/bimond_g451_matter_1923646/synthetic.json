@@ -1,0 +1,85 @@
+{
+  "start": 0.01,
+  "end": 0.011699877790578905,
+  "modes": 3,
+  "shells": 2,
+  "normalization": "common and relative endpoint responses each 1e-14 per unit noise",
+  "vacuum": 0.0,
+  "fields": [
+    "displacement",
+    "code_drift",
+    "code_acceleration"
+  ],
+  "sectors": [
+    "ordinary",
+    "twin"
+  ],
+  "relative_log10_gain": [
+    24.03456758766962,
+    192.5151753402856
+  ],
+  "indistinguishable_unit_transfer_in_binary64": {
+    "displacement": 3,
+    "drift": 3,
+    "both": 3
+  },
+  "results": [
+    {
+      "steps": 32768,
+      "relative_rms": [
+        [
+          1.9978606347398482e-06,
+          5.79998581266676e-08,
+          1.1980244871179526e-07
+        ],
+        [
+          1.6342447027271498e-08,
+          5.785498373354749e-08,
+          1.197912006853218e-07
+        ]
+      ],
+      "maximum_relative_error_in_difference": [
+        1.2306219143720654e-07,
+        1.2306191310429426e-07
+      ]
+    },
+    {
+      "steps": 65536,
+      "relative_rms": [
+        [
+          1.2557143019152752e-07,
+          3.645466006273471e-09,
+          7.529945589037812e-09
+        ],
+        [
+          1.0271715453088627e-09,
+          3.6363603565917355e-09,
+          7.529238689130644e-09
+        ]
+      ],
+      "maximum_relative_error_in_difference": [
+        7.734830442807095e-09,
+        7.734812901283306e-09
+      ]
+    },
+    {
+      "steps": 131072,
+      "relative_rms": [
+        [
+          7.868376244766451e-09,
+          2.284262752159951e-10,
+          4.718296967499129e-10
+        ],
+        [
+          6.436305708339728e-11,
+          2.278559746495586e-10,
+          4.717853673484089e-10
+        ]
+      ],
+      "maximum_relative_error_in_difference": [
+        4.846677503778096e-10,
+        4.846673062885998e-10
+      ]
+    }
+  ]
+}

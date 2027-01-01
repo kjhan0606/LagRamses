@@ -1,0 +1,18 @@
+test_equal (test_shared_native.Interface.test_equal) ... ok
+test_no_partial_commit (test_shared_native.Interface.test_no_partial_commit) ... ok
+test_projection (test_shared_native.Interface.test_projection) ... ok
+test_relative_sign (test_shared_native.Interface.test_relative_sign) ... ok
+test_zero_mobility (test_shared_native.Interface.test_zero_mobility) ... ok
+test_free_streaming (test_shared_tracks.Tracers.test_free_streaming) ... ok
+test_separate_trajectories (test_shared_tracks.Tracers.test_separate_trajectories) ... ok
+test_split_and_rollback (test_shared_tracks.Tracers.test_split_and_rollback) ... ok
+test_density_sources_force_and_common_mode_is_closed (test_shared_matter.Matter.test_density_sources_force_and_common_mode_is_closed) ... ok
+test_momentum_at_zero_mobility (test_shared_matter.Matter.test_momentum_at_zero_mobility) ... ok
+test_relative_mode_survives_rounded_sector_equality (test_shared_matter.Matter.test_relative_mode_survives_rounded_sector_equality) ... ok
+test_split_and_failed_interval (test_shared_matter.Matter.test_split_and_failed_interval) ... ok
+test_time_dependent_constraint (test_shared_matter.Matter.test_time_dependent_constraint) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.149s
+
+OK
