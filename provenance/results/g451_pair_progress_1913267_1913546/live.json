@@ -1,0 +1,189 @@
+{
+  "l": {
+    "job": "1913267",
+    "state": "RUNNING",
+    "target_z": 39,
+    "elapsed_s": 12800,
+    "deck_sha256": "80933a3005b2fe78c7b05297431f9278785447132f0d4320e1b1489fe81126a4",
+    "remaining_allocation_s": 23200,
+    "completed": 167,
+    "latest": {
+      "step": 939,
+      "a": 0.02325272797806226,
+      "run_s": 12731.23
+    },
+    "z": 42.005706725827956,
+    "remaining_step_budget": 345,
+    "phase": "evolving",
+    "non_solver_or_unlogged_s": 68.77000000000044,
+    "windows": {
+      "1": {
+        "seconds_per_update": 75.20999999999913,
+        "clock_per_update": 0.0009026415129739245,
+        "updates_left": 81,
+        "remaining_hours": [
+          1.6731222222222024,
+          1.6922249999999803
+        ],
+        "projected_epoch_kst": [
+          "2027-01-02T07:21:01+09:00",
+          "2027-01-02T07:22:09+09:00"
+        ],
+        "minimum_wall_margin_s": 17107.99000000007,
+        "step_margin": 264
+      },
+      "4": {
+        "seconds_per_update": 76.51499999999987,
+        "clock_per_update": 0.0008998813942971902,
+        "updates_left": 81,
+        "remaining_hours": [
+          1.702484722222219,
+          1.721587499999997
+        ],
+        "projected_epoch_kst": [
+          "2027-01-02T07:22:46+09:00",
+          "2027-01-02T07:23:55+09:00"
+        ],
+        "minimum_wall_margin_s": 17002.28500000001,
+        "step_margin": 264
+      },
+      "12": {
+        "seconds_per_update": 77.0591666666666,
+        "clock_per_update": 0.0009002596071935994,
+        "updates_left": 81,
+        "remaining_hours": [
+          1.7147284722222205,
+          1.7338312499999984
+        ],
+        "projected_epoch_kst": [
+          "2027-01-02T07:23:30+09:00",
+          "2027-01-02T07:24:39+09:00"
+        ],
+        "minimum_wall_margin_s": 16958.207500000004,
+        "step_margin": 264
+      }
+    },
+    "mesh_census": {
+      "status": "measured",
+      "first_step_at_finest_level_in_sample": {
+        "12": 773,
+        "13": 840
+      },
+      "sampled_steps": 167,
+      "first_step": 773,
+      "latest": {
+        "step": 939,
+        "a": 0.02325272797806226,
+        "z": 42.005706725827956,
+        "finest_level": 13,
+        "finest_leaves": 1520,
+        "birth_level_leaves": 0,
+        "leaves": 52555784,
+        "dm": 51043042,
+        "stars": 0,
+        "sinks": 0
+      },
+      "maximum_level": 13,
+      "first_in_sample": {
+        "birth_level_leaves": null,
+        "stars": null,
+        "sinks": null
+      },
+      "scope": "Whole box at printed mesh epochs in the sampled log. Level 20 is necessary for stellar births here. It does not establish dense tagged gas or a galaxy."
+    }
+  },
+  "q": {
+    "job": "1913546",
+    "state": "RUNNING",
+    "target_z": 29,
+    "elapsed_s": 5927,
+    "deck_sha256": "c01efe7ef06a70885c850a7694789477c88103848b8736b880829215c3c1f7e0",
+    "remaining_allocation_s": 33673,
+    "completed": 47,
+    "latest": {
+      "step": 826,
+      "a": 0.02685031100410194,
+      "run_s": 5895.95
+    },
+    "z": 36.24351646605618,
+    "remaining_step_budget": 465,
+    "phase": "evolving",
+    "non_solver_or_unlogged_s": 31.050000000000182,
+    "windows": {
+      "1": {
+        "seconds_per_update": 118.09999999999945,
+        "clock_per_update": 0.04256552066722971,
+        "updates_left": 133,
+        "remaining_hours": [
+          4.354513888888869,
+          4.3631388888888685
+        ],
+        "projected_epoch_kst": [
+          "2027-01-02T10:01:54+09:00",
+          "2027-01-02T10:02:25+09:00"
+        ],
+        "minimum_wall_margin_s": 17965.700000000073,
+        "step_margin": 332
+      },
+      "4": {
+        "seconds_per_update": 117.78749999999991,
+        "clock_per_update": 0.04251683987380626,
+        "updates_left": 133,
+        "remaining_hours": [
+          4.342968749999997,
+          4.351593749999997
+        ],
+        "projected_epoch_kst": [
+          "2027-01-02T10:01:12+09:00",
+          "2027-01-02T10:01:43+09:00"
+        ],
+        "minimum_wall_margin_s": 18007.26250000001,
+        "step_margin": 332
+      },
+      "12": {
+        "seconds_per_update": 122.43583333333329,
+        "clock_per_update": 0.042499967854410736,
+        "updates_left": 133,
+        "remaining_hours": [
+          4.514698842592591,
+          4.523323842592591
+        ],
+        "projected_epoch_kst": [
+          "2027-01-02T10:11:30+09:00",
+          "2027-01-02T10:12:01+09:00"
+        ],
+        "minimum_wall_margin_s": 17389.03416666667,
+        "step_margin": 332
+      }
+    },
+    "mesh_census": {
+      "status": "measured",
+      "first_step_at_finest_level_in_sample": {
+        "12": 780
+      },
+      "sampled_steps": 47,
+      "first_step": 780,
+      "latest": {
+        "step": 826,
+        "a": 0.02685031100410194,
+        "z": 36.24351646605618,
+        "finest_level": 12,
+        "finest_leaves": 31183920,
+        "birth_level_leaves": 0,
+        "leaves": 48740140,
+        "dm": 0,
+        "stars": 0,
+        "sinks": 0
+      },
+      "maximum_level": 12,
+      "first_in_sample": {
+        "birth_level_leaves": null,
+        "stars": null,
+        "sinks": null
+      },
+      "scope": "Whole box at printed mesh epochs in the sampled log. Level 20 is necessary for stellar births here. It does not establish dense tagged gas or a galaxy."
+    }
+  },
+  "as_of": "2027-01-02T05:40:37+09:00",
+  "scope": "Different destinations. At fixed speed the bounds assign the difference between Slurm and solver clocks to unlogged progress or startup. They exclude output, validation and future changes in speed. A one-step rate is provisional. An epoch clock alone does not verify a checkpoint."
+}

@@ -50,7 +50,7 @@ def projection(model, rows, remaining_s, now, start, initial, target, elapsed):
         rate = (last["run_s"]-first["run_s"])/n
         seconds = rate*left
         bounds = [max(0., seconds-unaccounted), seconds]
-        windows[n] = dict(seconds_per_update=rate, updates_left=left,
+        windows[n] = dict(seconds_per_update=rate, clock_per_update=advance, updates_left=left,
                           remaining_hours=[s/3600 for s in bounds],
                           projected_epoch_kst=[(now+timedelta(seconds=s)).isoformat(timespec="seconds")
                                                for s in bounds],

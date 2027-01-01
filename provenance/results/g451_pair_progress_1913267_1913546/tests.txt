@@ -1,0 +1,15 @@
+test_late_lcdm (test_g451_pair_progress.PairClock.test_late_lcdm) ... ok
+test_late_qumond (test_g451_pair_progress.PairClock.test_late_qumond) ... ok
+test_rates (test_g451_pair_progress.PairClock.test_rates) ... ok
+test_unsafe (test_g451_pair_progress.PairClock.test_unsafe) ... ok
+test_clipped_and_unpaired_log_records (test_g451_l12_restart_status.LiveRestart.test_clipped_and_unpaired_log_records) ... ok
+test_independent_windows_and_endpoint (test_g451_l12_restart_status.LiveRestart.test_independent_windows_and_endpoint) ... ok
+test_pending_or_failed (test_g451_l12_restart_status.LiveRestart.test_pending_or_failed) ... ok
+test_q_clock_and_step_limit (test_g451_l12_restart_status.LiveRestart.test_q_clock_and_step_limit) ... ok
+test_unlogged_time (test_g451_l12_restart_status.LiveRestart.test_unlogged_time) ... ok
+test_wrong_job_or_inputs (test_g451_l12_restart_status.LiveRestart.test_wrong_job_or_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.008s
+
+OK
