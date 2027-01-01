@@ -20,12 +20,19 @@ LAYOUTS = (("base", 3, 128), ("fine", 4, 256), ("wide", 3, 256))
 ACCELERATION_TO_SI = 1.e6 / M_PER_KPC
 
 
+def periodic_cutout(n, start, width):
+    """Index the same cubic window across any periodic boundary."""
+    if len(start) != 3 or not 0 < width < n:
+        raise ValueError("Expected a cube inside a periodic parent grid")
+    return np.ix_(*[(axis + np.arange(width)) % n for axis in start])
+
+
 def exterior_contrast(mass, start, width):
     """Zero the cutout footprint in the periodic parent mass contrast."""
     n = len(mass)
-    if mass.shape != (n, n, n) or len(start) != 3 or not 0 < width < n:
-        raise ValueError("Expected a cube inside a periodic parent grid")
-    inside = np.ix_(*[(axis + np.arange(width)) % n for axis in start])
+    if mass.shape != (n, n, n):
+        raise ValueError("Expected a cubic parent grid")
+    inside = periodic_cutout(n, start, width)
     contrast = mass - mass.mean()
     contrast[inside] = 0.
     return contrast, float(mass[inside].sum())

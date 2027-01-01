@@ -16,7 +16,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ ]]
+[[ $rev =~ ^[a-f0-9]{40}$ && ( $# == 1 || ( $# == 2 && $2 == --split-exterior-response ) ) ]]
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_parent_ring_forces.sbatch)
@@ -60,7 +60,7 @@ for name in g451_parent_ring_forces test_g451_parent_ring_forces g451_ring_envir
 done
 python=/home/kjhan/miniconda3/bin/python
 "$python" -sB -m unittest test_g451_parent_ring_forces test_g451_ring_environment >validation.txt 2>&1
-"$python" -sB g451_parent_ring_forces.py "$q" report.json measurements.json environment.json >parent_rings.json
+"$python" -sB g451_parent_ring_forces.py "$q" report.json measurements.json environment.json "${@:2}" >parent_rings.json
 sha256sum --strict --status -c parents.sha256
 sha256sum job.sbatch revision.txt parents.sha256 snapshots.txt report.json measurements.json environment.json \
     ./*.py validation.txt parent_rings.json >artifacts.sha256

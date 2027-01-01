@@ -8,9 +8,10 @@ from unittest.mock import patch
 import h5py
 import numpy as np
 
-from g451_parent_ring_forces import compare, project, ring_table, solve_samples
+from g451_parent_ring_forces import compare, project, ring_table, sample_source_partition, solve_samples
 from g451_ring_environment import AZIMUTHS, RADII, compare as cutout_comparison, exterior_contrast, load_parent
 from rar_zoom_ring_forces import measure
+from peak_uniform_force import periodic_acceleration
 from test_g451_ring_environment import gas_snapshot
 
 
@@ -23,6 +24,23 @@ class ParentRingTests(unittest.TestCase):
         radial = np.array([[[-1., 0., 0.], [1., 0., 0.]]])
         result = project(field, positions, radial)
         np.testing.assert_allclose(result, [[x[-1]-x[0], x[0]-x[1]]], rtol=1.e-14)
+
+    def test_source_partition_wraps_and_keeps_the_periodic_zero_mode_convention(self):
+        positions = np.array([[.95, .32, .32], [.84, .32, .32], [.08, .32, .32]])
+        radial = np.array([[[-1., 0., 0.], [1., 0., 0.]]])
+        geometry = positions, radial
+        inside = np.zeros((16,)*3)
+        outside = np.zeros_like(inside)
+        inside[0, 5, 5] = 4.e-12
+        outside[6, 5, 5] = -2.e-12
+        parts, accuracy = sample_source_partition(inside+outside, (-2, 3, 3), 6, geometry)
+        for label, source in (("inside", inside), ("outside", outside)):
+            acceleration, _ = periodic_acceleration(source)
+            np.testing.assert_allclose(parts[label], project(acceleration, *geometry), rtol=1.e-13, atol=1.e-26)
+            self.assertLess(accuracy[label], 1.e-9)
+        only_inside, accuracy = sample_source_partition(inside, (-2, 3, 3), 6, geometry)
+        np.testing.assert_array_equal(only_inside["outside"], 0.)
+        self.assertEqual(accuracy["outside"], 0.)
 
     def test_parent_split_stays_linear_only_for_newtonian_gravity(self):
         n = 16
@@ -80,7 +98,7 @@ class ParentRingTests(unittest.TestCase):
                              sites={key: cutout_comparison(path, mass, level, box, frame)
                                     for key, frame in frames.items()})
             for refinement in (0, 1):
-                result = compare(path, state, prior, frames, refinement, include_uniform=True)
+                result = compare(path, state, prior, frames, refinement, include_uniform=True, split_phantom=True)
                 report = json.loads(json.dumps(result, allow_nan=False))
                 self.assertEqual(report["cells"], 2**(level+refinement))
                 for data in report["sites"].values():
@@ -89,6 +107,9 @@ class ParentRingTests(unittest.TestCase):
                     self.assertLess(data["newtonian_linearity_max_m_s2"], 1.e-23)
                     self.assertEqual(len(data["exterior_newtonian_centre_m_s2"]), 3)
                     self.assertIn("nonadditive_minus_uniform_relative_rms", data["rings"][3])
+                    self.assertLess(data["uniform_remainder_source_closure_m_s2"], 1.e-22)
+                    self.assertEqual(data["rings"][3]["uniform_remainder_source_rms_m_s2"].keys(),
+                                     {"inside", "outside"})
 
 
 if __name__ == "__main__":
