@@ -1,0 +1,37 @@
+revision a3897074113e6c279ed7cb7c352578615de224e1
+2027-01-01 16:34:11 KST
+build 1919051
+stage z59 1919052
+replay z59 1919053
+stage z49 1919054
+replay z49 1919055
+JobId=1919051 JobName=rar-g451-potential-build
+   Priority=1 Nice=100 Account=kias QOS=normal
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=00:05:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=1,mem=4G,node=1,billing=1
+JobId=1919052 JobName=rar-g451-potential-stage-z59
+   Priority=1 Nice=100 Account=kias QOS=normal
+   JobState=PENDING Reason=Dependency Dependency=afterok:1919051(unfulfilled)
+   RunTime=00:00:00 TimeLimit=00:20:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=1,mem=4G,node=1,billing=1
+JobId=1919053 JobName=rar-g451-potential-z59
+   Priority=3580 Nice=100 Account=kias QOS=normal
+   JobState=PENDING Reason=Dependency Dependency=afterok:1919052(unfulfilled)
+   RunTime=00:00:00 TimeLimit=00:20:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=8,mem=128G,node=1,billing=8
+JobId=1919054 JobName=rar-g451-potential-stage-z49
+   Priority=1 Nice=100 Account=kias QOS=normal
+   JobState=PENDING Reason=Dependency Dependency=afterok:1919051(unfulfilled)
+   RunTime=00:00:00 TimeLimit=00:20:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=1,mem=4G,node=1,billing=1
+JobId=1919055 JobName=rar-g451-potential-z49
+   Priority=3580 Nice=100 Account=kias QOS=normal
+   JobState=PENDING Reason=Dependency Dependency=afterok:1919054(unfulfilled)
+   RunTime=00:00:00 TimeLimit=00:20:00 TimeMin=N/A
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   ReqTRES=cpu=8,mem=128G,node=1,billing=8
