@@ -38,7 +38,10 @@ def summarize(components):
     return result
 
 
-def measure(seed, target, mode):
+def measure(seed, target, mode, *, levels=(8, 12)):
+    """Sample the requested GRAFIC levels in the same translated parent cells."""
+    if not levels or tuple(sorted(set(levels))) != tuple(levels) or min(levels) < 8:
+        raise ValueError("Expected increasing initial levels starting at or above 8")
     points = np.loadtxt(seed/"points.txt")
     parents = np.floor(256*points).astype(int)
     np.testing.assert_allclose(256*points, parents+.5, rtol=0, atol=1.e-8)
@@ -47,12 +50,13 @@ def measure(seed, target, mode):
     branches = ("l", "q") if mode == "models" else ("l",)
     for branch in branches:
         summary = json.loads((seed/f"{branch}.json").read_text())
-        finest, = (row for row in summary if row["level"] == 12)
-        assert finest["fully_refined_trace_cells"] == len(cells)
+        finest, = (row for row in summary if row["level"] == levels[-1])
+        if finest["fully_refined_trace_cells"] != len(cells):
+            raise ValueError("Incomplete trace at the requested finest level")
     report = dict(seed=str(seed), target=target, mode=mode, z=99, shift_xyz=shift,
                   weighting="equal volume within the traced parent cells",
                   left="LCDM baryons", right="QUMOND baryons" if mode=="models" else "LCDM CDM")
-    for level in (8, 12):
+    for level in levels:
         grids = {}
         for branch in branches:
             directory = seed/branch/f"ics/level_{level:03d}"
@@ -84,6 +88,7 @@ def measure(seed, target, mode):
             components.append(moments(baryons, partner))
             if speed_squared is not None:
                 speed_squared += (baryons - partner)**2
+            del baryons, partner
         velocities = summarize(components)
         row["peculiar_velocity_kms"] = velocities
         if speed_squared is not None:
