@@ -32,8 +32,10 @@ def relink(parent, executable, sources):
     for component, source in sources.items():
         obj = f"CMakeFiles/MUSIC.dir/src/{component}.cc.o"
         assert link.count(obj) == 1
-        compiled = source.with_suffix(".o")
-        subprocess.run([link[0], *args, "-c", str(source), "-o", str(compiled)], check=True)
+        compiled = source
+        if source.suffix != ".o":
+            compiled = source.with_suffix(".o")
+            subprocess.run([link[0], *args, "-c", str(source), "-o", str(compiled)], check=True)
         link[link.index(obj)] = str(compiled.resolve())
     link[link.index("-o") + 1] = str(executable.resolve())
     subprocess.run(link, cwd=builddir, check=True)
