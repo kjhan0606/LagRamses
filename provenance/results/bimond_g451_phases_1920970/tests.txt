@@ -1,0 +1,8 @@
+test_coordinates (__main__.Music.test_coordinates) ... ok
+test_reader (__main__.Music.test_reader) ... ok
+test_rejections (__main__.Music.test_rejections) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.356s
+
+OK

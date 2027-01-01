@@ -1,0 +1,21 @@
+1920752|rar-bimond-chart-fft|PENDING|(Dependency)|afterok:1920095(unfulfilled),afterok:1920194(unfulfilled)
+1894370|rar-r24-capture|PENDING|(Dependency)|afterok:1894369(unfulfilled)
+1894369|rar-origin-r24|RUNNING|grammar[014,027,029,044,057-058,096]|(null)
+1915477|rar-g451-l13-epoch-q|PENDING|(Priority)|(null)
+1915476|rar-g451-l13-epoch-l|PENDING|(Priority)|(null)
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+sbatch: Job 1920969 to start at 2027-01-04T14:32:22 using 1 processors on nodes grammar-debug in partition debug
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+registered 1920970
+JobId=1920970
+JobName=rar-bimond-g451-phases
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1920752(unfulfilled)
+Requeue=0
+TimeLimit=00:10:00
+SubmitTime=2027-01-01T23:06:23
+ReqTRES=cpu=1,mem=4G,node=1,billing=1
+Command=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/tests/bimond/music_modes.sbatch
+VERIFIED 1920970
+Fri Jan  1 23:06:23 KST 2027
