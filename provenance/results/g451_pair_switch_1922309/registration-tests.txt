@@ -1,0 +1,9 @@
+test_finished_writer_is_an_input_without_a_live_dependency (test_g451_z29_rotation.TestRegistration.test_finished_writer_is_an_input_without_a_live_dependency) ... ok
+test_rejects_mixed_writers_and_duplicate_registration (test_g451_z29_rotation.TestRegistration.test_rejects_mixed_writers_and_duplicate_registration) ... ok
+test_rejects_wrong_parent_and_epoch (test_g451_z29_rotation.TestRegistration.test_rejects_wrong_parent_and_epoch) ... ok
+test_tracks_both_paths (test_g451_z29_rotation.TestRegistration.test_tracks_both_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.012s
+
+OK
