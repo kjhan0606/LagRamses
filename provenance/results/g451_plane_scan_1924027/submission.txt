@@ -1,0 +1,2 @@
+sbatch --parsable --partition=normal,normal1,normal2 g451_plane_scan.sbatch 71cef32175bd6cfeb1576c216ae61d8c052b58eb
+1924027

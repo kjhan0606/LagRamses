@@ -1,0 +1,28 @@
+test_batched_cells_preserve_order_and_repeated_rays (test_g451_plane_scan.PlaneTests.test_batched_cells_preserve_order_and_repeated_rays) ... ok
+test_central_subtraction_and_quadrupole (test_g451_plane_scan.PlaneTests.test_central_subtraction_and_quadrupole) ... ok
+test_fixed_field_or_peak (test_g451_plane_scan.PlaneTests.test_fixed_field_or_peak) ... ok
+test_hemisphere (test_g451_plane_scan.PlaneTests.test_hemisphere) ... ok
+test_manifest_path_with_real_leaf_reader (test_g451_plane_scan.PlaneTests.test_manifest_path_with_real_leaf_reader) ... ok
+test_resolution_and_angular_instability (test_g451_plane_scan.PlaneTests.test_resolution_and_angular_instability) ... ok
+test_matched_cutout_replays_on_two_parent_meshes (test_g451_parent_ring_forces.ParentRingTests.test_matched_cutout_replays_on_two_parent_meshes) ... Solving the full 16^3 parent
+Splitting the 16^3 parent at tag
+Splitting the 16^3 parent at full
+Solving the full 32^3 parent
+Splitting the 32^3 parent at tag
+Splitting the 32^3 parent at full
+ok
+test_parent_split_stays_linear_only_for_newtonian_gravity (test_g451_parent_ring_forces.ParentRingTests.test_parent_split_stays_linear_only_for_newtonian_gravity) ... ok
+test_project_across_periodic_boundary (test_g451_parent_ring_forces.ParentRingTests.test_project_across_periodic_boundary) ... ok
+test_source_partition_wraps_and_keeps_the_periodic_zero_mode_convention (test_g451_parent_ring_forces.ParentRingTests.test_source_partition_wraps_and_keeps_the_periodic_zero_mode_convention) ... ok
+test_gas_peaks_cannot_replace_stars (test_g451_original_rings.OriginalRings.test_gas_peaks_cannot_replace_stars) ... ok
+test_rar_stops_inside_first_coarse_particle_but_gas_motion_survives (test_g451_original_rings.OriginalRings.test_rar_stops_inside_first_coarse_particle_but_gas_motion_survives) ... ok
+test_reject_other_sequence_and_radius_mismatch (test_g451_original_rings.OriginalRings.test_reject_other_sequence_and_radius_mismatch) ... ok
+test_baryon_cosmology_with_rounded_initial_matter_density (test_g451_ring_environment.RingEnvironmentTests.test_baryon_cosmology_with_rounded_initial_matter_density) ... ok
+test_complement_wraps_and_uses_parent_mean (test_g451_ring_environment.RingEnvironmentTests.test_complement_wraps_and_uses_parent_mean) ... ok
+test_external_acceleration_modifies_only_qumond (test_g451_ring_environment.RingEnvironmentTests.test_external_acceleration_modifies_only_qumond) ... ok
+test_resolved_native_ring_serializes_in_full_comparison (test_g451_ring_environment.RingEnvironmentTests.test_resolved_native_ring_serializes_in_full_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.412s
+
+OK
