@@ -1,0 +1,28 @@
+{
+  "recorded_at": "2027-01-01T18:30:21+09:00",
+  "aexp": 0.011699877790578905,
+  "redshift": 84.47097823579236,
+  "estimates_are_provisional": true,
+  "runtime_source": "provenance/results/g451_l13_first_pair_1915476_1915477/plan.json",
+  "common_output_estimate": "2027-01-03T23:51:18+09:00",
+  "jobs": [
+    {
+      "job": "1915476",
+      "model": "ΛCDM",
+      "state": "PENDING",
+      "reason": "Priority",
+      "scheduler_start": "2027-01-02T23:54:40+09:00",
+      "replay_estimated_hours": 18.136769685308707,
+      "predicted_output": "2027-01-03T18:02:52+09:00"
+    },
+    {
+      "job": "1915477",
+      "model": "QUMOND",
+      "state": "PENDING",
+      "reason": "Priority",
+      "scheduler_start": "2027-01-03T00:26:56+09:00",
+      "replay_estimated_hours": 23.406370931284414,
+      "predicted_output": "2027-01-03T23:51:18+09:00"
+    }
+  ]
+}
