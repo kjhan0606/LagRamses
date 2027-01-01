@@ -1,0 +1,9 @@
+snapshot|job|name|state|reason|dependency|partition
+before|1918458|rar-g451-l13-common-status|PENDING|Dependency|afterany:1915476(unfulfilled),afterany:1915477(unfulfilled),afterany:1915482(unfulfilled)|debug,normal,normal1,normal2
+before|1915477|rar-g451-l13-epoch-q|PENDING|Priority|(null)|normal,normal1,normal2
+before|1915476|rar-g451-l13-epoch-l|PENDING|Priority|(null)|normal,normal1,normal2
+before|1915482|rar-g451-l13-first-report|PENDING|Dependency|afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)|normal,normal1,normal2
+after|1918572|rar-g451-l13-common-status|PENDING|Dependency|afterany:1915476(unfulfilled),afterany:1915477(unfulfilled),afterany:1915482(unfulfilled)|debug,normal,normal1,normal2
+after|1915477|rar-g451-l13-epoch-q|PENDING|Priority|(null)|normal,normal1,normal2
+after|1915476|rar-g451-l13-epoch-l|PENDING|Priority|(null)|normal,normal1,normal2
+after|1915482|rar-g451-l13-first-report|PENDING|Dependency|afterok:1915476(unfulfilled),afterok:1915477(unfulfilled)|normal,normal1,normal2
