@@ -1,0 +1,11 @@
+test_coarsen_spatial_neighbors (test_g451_proper_density.DensityTest.test_coarsen_spatial_neighbors) ... ok
+test_mass_without_physical_gain (test_g451_proper_density.DensityTest.test_mass_without_physical_gain) ... ok
+test_no_coverage_or_invalid_density (test_g451_proper_density.DensityTest.test_no_coverage_or_invalid_density) ... ok
+test_overlap_and_dilution (test_g451_proper_density.DensityTest.test_overlap_and_dilution) ... ok
+test_shared_support (test_g451_proper_density.DensityTest.test_shared_support) ... ok
+test_volume_equality_and_hydrogen_cut (test_g451_proper_density.DensityTest.test_volume_equality_and_hydrogen_cut) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.056s
+
+OK
