@@ -65,8 +65,14 @@ subroutine g451_force_clock(lev,phase)
            child=1+int(keys(k)-first)
            idx=ICELL_OF(g,child)
            if(son(idx)/=0)error stop 'force clock requested a covered cell'
-           write(fd,'(4(I0,1X),12(ES26.17E3,1X))') epoch,phase,lev,keys(k),aexp,t,dtnew(lev),&
-                f(idx,1:3),uold(idx,1:5),phi(idx)
+           if(phase==2)then
+              write(fd,'(4(I0,1X),12(ES26.17E3,1X))') epoch,phase,lev,keys(k),aexp,t,dtnew(lev),&
+                   f(idx,1:3),uold(idx,1:5),phi(idx)
+           else
+              ! rho_fine has already used phi for the refinement flag.
+              write(fd,'(4(I0,1X),11(ES26.17E3,1X))') epoch,phase,lev,keys(k),aexp,t,dtnew(lev),&
+                   f(idx,1:3),uold(idx,1:5)
+           endif
         enddo
      endif
      g=next(g)

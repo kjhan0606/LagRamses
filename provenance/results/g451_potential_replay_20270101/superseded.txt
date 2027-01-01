@@ -1,0 +1,22 @@
+2027-01-01 16:41:09 KST
+JobId=1919072 JobName=rar-g451-well-replay JobState=PENDING Dependency=afterok:1919060(unfulfilled),afterok:1918986(unfulfilled)
+JobId=1919060 JobName=rar-g451-well-build JobState=PENDING Dependency=(null)
+
+Before cancellation
+1919054|rar-g451-potential-stage-z49|PENDING|N/A
+1919052|rar-g451-potential-stage-z59|PENDING|N/A
+1919051|rar-g451-potential-build|PENDING|N/A
+1919055|rar-g451-potential-z49|PENDING|N/A
+1919053|rar-g451-potential-z59|PENDING|N/A
+
+After cancellation
+1915476|PENDING|Unknown|Unknown|0:0
+1915477|PENDING|Unknown|Unknown|0:0
+1918986|PENDING|Unknown|Unknown|0:0
+1919051|CANCELLED by 10396|None|2027-01-01T16:41:09|0:0
+1919052|CANCELLED by 10396|None|2027-01-01T16:41:09|0:0
+1919053|CANCELLED by 10396|None|2027-01-01T16:41:09|0:0
+1919054|CANCELLED by 10396|None|2027-01-01T16:41:09|0:0
+1919055|CANCELLED by 10396|None|2027-01-01T16:41:09|0:0
+1919060|PENDING|Unknown|Unknown|0:0
+1919072|PENDING|Unknown|Unknown|0:0
