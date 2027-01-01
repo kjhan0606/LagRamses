@@ -19,7 +19,8 @@ Revision 2dc6a730a prints the inputs, candidate states, and CFL on
 rejection, then aborts the MPI communicator. The scalar unit test
 reproduces the earlier admissible flux exactly and observes the
 rejection of a constructed update below the density floor.
-Grammar job 1918940 checks the relink against the original parent and
-exercises rejection on one of two MPI ranks. The observed fault is in
+[Grammar job 1918940](../peak_face_guard_1918940/) verified the relink
+against the original parent. A deliberate rejection on one rank
+terminated both ranks. The observed fault is in
 the radius-24 tracer run of the uniform parent. The paired G451 zoom
 runs have separate jobs, solvers, and dependencies.
