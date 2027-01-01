@@ -80,17 +80,22 @@ rejected changes to mass, momentum, or a pending AGN channel. The
 the survivor, source publication and restart of a small two-body
 fixture.
 
-Grammar job 1921057 applies the patch to the verified G451 QUMOND
-build in an isolated directory. It tests a separated pair on four
+Grammar job 1921147 applies the patch to the verified G451 QUMOND
+build in an isolated directory. The same patched sources compiled
+and linked with the archived Intel MPI toolchain before submission.
+The job replaces 1921057, which was cancelled while pending after
+we corrected the import of the two coarse accretion counters.
+It tests a separated pair on four
 ranks and the same close pair on one and four ranks. The four-rank
 case also compares the uninterrupted and restarted endpoints.
 The allocation requests four CPUs, 16 GiB in total and 12 minutes.
 It schedules three small HDF5 dumps, near redshift 1.5, with a
 combined budget of 240 MiB and zero backups. The effective decks are
-under `/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_OxMdMw96`.
+under `/gpfs/kjhan/RAR_QUMOND/runs/g451_q_capture_9BtCknb8`.
 The [Slurm script](../../tools/g451_q_capture.sbatch) matches the
-spooled copy in
-`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q_capture_submission_rd9HgLvH`.
+spooled copy in the same submission directory as the compile and
+link log,
+`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q_capture_submission_XDfjFX3y`.
 The job awaited priority at registration.
 
 ## Radial captures with zero orbital angular momentum
