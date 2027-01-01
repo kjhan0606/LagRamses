@@ -1,0 +1,13 @@
+{
+  "verified_at": "2027-01-01T11:08:23.343840+09:00",
+  "deleted_files_confirmed": 4,
+  "allocated_bytes_removed": 16364027904,
+  "removed_paths": [
+    "runs/ddo154_live_disc_response_1767114_1/output_00001/data_00001.h5",
+    "runs/peak_parent_z9_1790857/output_00001/data_00001.h5",
+    "runs/peak_parent_z9_1795166/output_00001/data_00001.h5",
+    "runs/peak_z9_wide_parent9_half_crUBsdBa/output_00001/data_00001.h5"
+  ],
+  "protected_snapshots_verified": 8,
+  "protected_diagnostic_and_input_hashes_verified": 16
+}

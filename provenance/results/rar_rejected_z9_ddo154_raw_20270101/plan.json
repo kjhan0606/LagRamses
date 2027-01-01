@@ -1,0 +1,154 @@
+{
+  "root": "/gpfs/kjhan/RAR_QUMOND",
+  "workspace": "/home/kjhan/BackUP/rar",
+  "checked_at": "2027-01-01T11:07:39.310271+09:00",
+  "paths": {
+    "runs/peak_parent_z9_1790857/output_00001/data_00001.h5": {
+      "file": {
+        "device": 45,
+        "inode": 444043060,
+        "links": 1,
+        "bytes": 3629329768,
+        "allocated_bytes": 3640655872,
+        "mtime_ns": 1797731054107386457
+      },
+      "job": "1790857",
+      "reason": "QUMOND parent rejected by the global energy budget",
+      "verified_control": "1795165",
+      "saved_diagnostic": "/gpfs/kjhan/RAR_QUMOND/analysis/peak_z9_budget_1797637/budget.json"
+    },
+    "runs/peak_parent_z9_1795166/output_00001/data_00001.h5": {
+      "file": {
+        "device": 45,
+        "inode": 661510185,
+        "links": 1,
+        "bytes": 5508377264,
+        "allocated_bytes": 5508382720,
+        "mtime_ns": 1797803279938975507
+      },
+      "job": "1795166",
+      "reason": "Lambda CDM parent rejected by the global energy budget",
+      "verified_control": "1798809",
+      "saved_diagnostic": "/gpfs/kjhan/RAR_QUMOND/analysis/peak_l9_log_1798804/summary.json"
+    },
+    "runs/peak_z9_wide_parent9_half_crUBsdBa/output_00001/data_00001.h5": {
+      "file": {
+        "device": 45,
+        "inode": 666342939,
+        "links": 1,
+        "bytes": 3629329768,
+        "allocated_bytes": 3629334528,
+        "mtime_ns": 1797854726511016278
+      },
+      "job": "1797701",
+      "reason": "Half-step QUMOND parent rejected by the thermal audit",
+      "verified_control": "1795165",
+      "saved_diagnostic": "/gpfs/kjhan/RAR_QUMOND/analysis/peak_z9_diagnose_1893459/diagnostic.json"
+    },
+    "runs/ddo154_live_disc_response_1767114_1/output_00001/data_00001.h5": {
+      "file": {
+        "device": 45,
+        "inode": 666300372,
+        "links": 1,
+        "bytes": 3585642944,
+        "allocated_bytes": 3585654784,
+        "mtime_ns": 1797486527049730191
+      },
+      "job": "1767116",
+      "reason": "DDO 154 HLLC QUMOND test produced nonpositive gas energy",
+      "verified_control": "1768415",
+      "saved_diagnostic": "/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_live_energy_localization_1768386/localization.json"
+    }
+  },
+  "protected": {
+    "runs/peak_z9_wide_parent9_82MvtRxJ/output_00001/data_00001.h5": {
+      "device": 45,
+      "inode": 628906952,
+      "links": 1,
+      "bytes": 3629329768,
+      "allocated_bytes": 3640655872,
+      "mtime_ns": 1797792104563095035
+    },
+    "runs/peak_lwide_parent9_FCvRhcx3/output_00001/data_00001.h5": {
+      "device": 45,
+      "inode": 360151834,
+      "links": 1,
+      "bytes": 5508377264,
+      "allocated_bytes": 5508382720,
+      "mtime_ns": 1797820403240039685
+    },
+    "runs/ddo154_live_llf_gate_1768415/output_00001/data_00001.h5": {
+      "device": 45,
+      "inode": 666006652,
+      "links": 1,
+      "bytes": 3585642944,
+      "allocated_bytes": 3585654784,
+      "mtime_ns": 1797488588879119312
+    },
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": {
+      "device": 45,
+      "inode": 679015955,
+      "links": 1,
+      "bytes": 17016522480,
+      "allocated_bytes": 17016537088,
+      "mtime_ns": 1798265964146935848
+    },
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": {
+      "device": 45,
+      "inode": 237088050,
+      "links": 1,
+      "bytes": 17004660696,
+      "allocated_bytes": 17004675072,
+      "mtime_ns": 1798626894104820460
+    },
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": {
+      "device": 45,
+      "inode": 676785367,
+      "links": 1,
+      "bytes": 10865654568,
+      "allocated_bytes": 10865655808,
+      "mtime_ns": 1798478547430907927
+    },
+    "analysis/g451_repack_1895712/output_00003/data_00003.h5": {
+      "device": 45,
+      "inode": 679421906,
+      "links": 1,
+      "bytes": 17016526600,
+      "allocated_bytes": 17016537088,
+      "mtime_ns": 1798587643107946453
+    },
+    "analysis/g451_repack_1896246/output_00003/data_00003.h5": {
+      "device": 45,
+      "inode": 676457080,
+      "links": 1,
+      "bytes": 17016526600,
+      "allocated_bytes": 17016537088,
+      "mtime_ns": 1798591466597857826
+    }
+  },
+  "evidence_sha256": {
+    "/gpfs/kjhan/RAR_QUMOND/analysis/peak_z9_budget_1797637/budget.json": "35a5aae8db2a87c9930afeaaf3870a5e01ff27c1687a8b94bb96a477cf5acb95",
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_z9_1790857/effective.nml": "2d1694c4b9aa50e25c18fd68ec9b601098a755fd484211aad8b3cc2ef6bc6d29",
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_z9_1790857/output_00001/info_00001.txt": "596feeb13b6468c13aa05abf19d4d17c864122956dbf2ecf80f81c13d390b1b6",
+    "/gpfs/kjhan/RAR_QUMOND/logs/peak_parent_z9_1790857.err": "ac0ddd529d884012cb18979b9f9719c614337340e7a3f1a8475675d53ac66600",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/peak_l9_log_1798804/summary.json": "60ed16347cdd96e7cef142383ade7c763c0d0b06b137f8008c1475c6ebff002e",
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_z9_1795166/effective.nml": "4b7513f289c6da837d6f3d8374ef141ce78047642f15393f7fe9fa76d9a898b8",
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_z9_1795166/output_00001/info_00001.txt": "0e96c716541da1ab8bca824824891da589e426066c3496c04671931d929e6655",
+    "/gpfs/kjhan/RAR_QUMOND/logs/peak_parent_z9_1795166.err": "7eefdbc761b48b27d9672079c6a53befc023c1d626394386f412b9ef08d93af9",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/peak_z9_diagnose_1893459/diagnostic.json": "eca75d8229b749b1962b4d45dbc5afb8418d79de76419f291f96f8adf25aec73",
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_half_crUBsdBa/effective.nml": "eb445baa9945145d62da7e057931d814ca68fbbf98a67806eba4e94db3dfa848",
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_z9_wide_parent9_half_crUBsdBa/output_00001/info_00001.txt": "eaad0554da6dc06baeb57950188b94523e953913122de66c4f315139a5c9a18e",
+    "/gpfs/kjhan/RAR_QUMOND/logs/peak_z9_wide_1797701.err": "6b9560e880df05db97ef56c6fbb026e6c77f5fc21fba996854f5711dc22464f7",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/ddo154_live_energy_localization_1768386/localization.json": "08546e825a267500e60b839edb7089bb9ad7ab94d0e48d7ba12cf85b7e0fe8da",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ddo154_live_disc_response_1767114_1/effective.nml": "603793ed663a4e38907e0082d0bda2dffd6460a8ba613034cc4cd20158be4754",
+    "/gpfs/kjhan/RAR_QUMOND/runs/ddo154_live_disc_response_1767114_1/output_00001/info_00001.txt": "ea8e24aa5ab133eb003cf865bcbb4ac650c19af1b78456acfb57b33437415402",
+    "/gpfs/kjhan/RAR_QUMOND/logs/ddo154_live_disc_response_1767114_1.err": "035d8afd646ac03dabec8e00619ea8f38e508955cdc5f6d46c25808b9b980d40"
+  },
+  "historical_aliases": [
+    "/gpfs/kjhan/RAR_QUMOND/analysis/peak_idtrace_1799915/end",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/peak_l9_log_1798804/output_00001",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/peak_z9_budget_1797632/failed",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/peak_z9_budget_1797637/failed",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/peak_z9_flow_1797659/failed"
+  ]
+}

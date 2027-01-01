@@ -1,0 +1,194 @@
+{
+  "time_kst": "2027-01-01T11:07:39.310271+09:00",
+  "grammar": {
+    "active_jobs": 170,
+    "project_jobs_checked": [
+      {
+        "job": "1916036",
+        "name": "rar-g451-l13-production-timing",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_live_watch_ec485782ba8b/job.sbatch"
+      },
+      {
+        "job": "1916034",
+        "name": "rar-g451-l13-production-start",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_live_watch_ec485782ba8b/job.sbatch"
+      },
+      {
+        "job": "1915528",
+        "name": "rar-g451-l13-common-status",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_common_watch_8c113fa71963/job.sbatch"
+      },
+      {
+        "job": "1909416",
+        "name": "rar-g451-dir-p2",
+        "state": "PENDING",
+        "script": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_direction.sbatch"
+      },
+      {
+        "job": "1909418",
+        "name": "rar-g451-dir-m2",
+        "state": "PENDING",
+        "script": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_direction.sbatch"
+      },
+      {
+        "job": "1909417",
+        "name": "rar-g451-dir-m1",
+        "state": "PENDING",
+        "script": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_direction.sbatch"
+      },
+      {
+        "job": "1917171",
+        "name": "rar-g451-ic-resolution-z71-register",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z49_resolution_921e5850f6b6/job.sbatch"
+      },
+      {
+        "job": "1917169",
+        "name": "rar-g451-l13-z71-plan",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_outer_dc468ee1bf75/planner.sbatch"
+      },
+      {
+        "job": "1913101",
+        "name": "rar-g451-forward-z39",
+        "state": "PENDING",
+        "script": "/tmp/rar-g451-llf-forward-check.G5S6BDac/g451_forward.sbatch"
+      },
+      {
+        "job": "1913100",
+        "name": "rar-g451-z39-mass",
+        "state": "PENDING",
+        "script": "/tmp/rar-g451-llf-forward-check.G5S6BDac/zoom_mass_history.sbatch"
+      },
+      {
+        "job": "1912934",
+        "name": "rar-g451-z39-rotation-extent",
+        "state": "PENDING",
+        "script": "/tmp/rar-g451-z39-reanalysis.1VcNAPcf/g451_rotation_extent.sbatch"
+      },
+      {
+        "job": "1912933",
+        "name": "rar-g451-z39-kin",
+        "state": "PENDING",
+        "script": "/tmp/rar-g451-z39-reanalysis.1VcNAPcf/g451_pair_update.sbatch"
+      },
+      {
+        "job": "1894370",
+        "name": "rar-r24-capture",
+        "state": "PENDING",
+        "script": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/peak_radial_capture.sbatch"
+      },
+      {
+        "job": "1912925",
+        "name": "rar-g451-z39-l-llf",
+        "state": "PENDING",
+        "script": "/tmp/rar-g451-z39-l-llf.M5uSpdcc/g451_resume.sbatch"
+      },
+      {
+        "job": "1894369",
+        "name": "rar-origin-r24",
+        "state": "RUNNING",
+        "script": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/peak_origin9.sbatch"
+      },
+      {
+        "job": "1914121",
+        "name": "rar-g451-l12-common-l",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913722_g451_l12_epoch.sbatch"
+      },
+      {
+        "job": "1913267",
+        "name": "rar-g451-z39-l-llf32",
+        "state": "PENDING",
+        "script": "/tmp/rar-g451-llf32-production.IVrRHO93/g451_resume.sbatch"
+      },
+      {
+        "job": "1913546",
+        "name": "rar-g451-z29-q",
+        "state": "PENDING",
+        "script": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_resume.sbatch"
+      },
+      {
+        "job": "1915477",
+        "name": "rar-g451-l13-epoch-q",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_continue_1914870/g451_first_step.sbatch"
+      },
+      {
+        "job": "1915476",
+        "name": "rar-g451-l13-epoch-l",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_continue_1914870/g451_first_step.sbatch"
+      },
+      {
+        "job": "1915697",
+        "name": "rar-g451-l13-clock-stage",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_clock_stage_submit_e1f7a4bd61fa/job.sbatch"
+      },
+      {
+        "job": "1915482",
+        "name": "rar-g451-l13-first-report",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_report_register_1914873/job.sbatch"
+      },
+      {
+        "job": "1914530",
+        "name": "rar-g451-z39-pair-pipeline",
+        "state": "PENDING",
+        "script": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_pair_pipeline.sbatch"
+      },
+      {
+        "job": "1917175",
+        "name": "rar-g451-ic-resolution-z39-register",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z39_resolution_91f89ffc552f/job.sbatch"
+      },
+      {
+        "job": "1917173",
+        "name": "rar-g451-ic-resolution-z49-register",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z49_resolution_921e5850f6b6/job.sbatch"
+      },
+      {
+        "job": "1916930",
+        "name": "rar-g451-l12-z39-register",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_z39_resolution_91f89ffc552f/job.sbatch"
+      },
+      {
+        "job": "1916557",
+        "name": "rar-g451-l12-z49-register",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l12_z49_c417e7568e80/job.sbatch"
+      },
+      {
+        "job": "1915742",
+        "name": "rar-g451-l12-z71-plan",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l12_z71_registration_63e115fb4abf/job.sbatch"
+      },
+      {
+        "job": "1914122",
+        "name": "rar-g451-l12-common-q",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_l13_rebind_1914078_verified/1913723_g451_l12_epoch.sbatch"
+      },
+      {
+        "job": "1915730",
+        "name": "rar-g451-ic-resolution-compare",
+        "state": "PENDING",
+        "script": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_ic_resolution_rebind_97a5e46b7200/job.sbatch"
+      }
+    ],
+    "candidate_references": []
+  },
+  "syntax": {
+    "active_jobs": 25,
+    "project_jobs_checked": [],
+    "candidate_references": []
+  }
+}
