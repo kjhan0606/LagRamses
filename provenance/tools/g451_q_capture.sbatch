@@ -20,10 +20,12 @@ py=/home/kjhan/miniconda3/bin/python
 rev=$1
 capture_rev=$2
 root=$3
+capture_base=cb937149282e3b72dd8fd0fa4abd480b9fdba1c2
 [[ $# == 3 && $rev =~ ^[0-9a-f]{40}$ && $capture_rev =~ ^[0-9a-f]{40}$ ]]
 show(){ git -C "$repo" show "$rev:$1"; }
 cmp "$0" <(show provenance/tools/g451_q_capture.sbatch)
 git -C "$repo" merge-base --is-ancestor "$capture_rev" "$rev"
+git -C "$repo" merge-base --is-ancestor "$capture_base" "$capture_rev"
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 source_paths=(patch/lagRamses/{poisson_commons,qumond_composite_runtime,sink_particle.kjhan}.f90)
 arms=(separated serial continuous resume)
@@ -42,11 +44,14 @@ if [[ $root == stage ]]; then
     ((free > 1024**3))
     mkdir -p patch/lagRamses "${arms[@]}"
     cp "$origin/source/patch/lagRamses/"{amr_index.h,poisson_commons.f90,qumond_composite_runtime.f90,sink_particle.kjhan.f90} patch/lagRamses/
-    for change in 6c7ba051023f6d69c27a266436f8e4abd815c87e 72b521a9d3a1a14b47e81566e388bfeb799aecb2 "$capture_rev"; do
+    for change in 6c7ba051023f6d69c27a266436f8e4abd815c87e 72b521a9d3a1a14b47e81566e388bfeb799aecb2; do
         git -C "$repo" diff --unified=1 "$change^" "$change" -- "${source_paths[@]}" >"source-$change.patch"
         test -s "source-$change.patch"
         patch --batch --fuzz=0 -p1 <"source-$change.patch"
     done
+    git -C "$repo" diff --unified=1 "$capture_base^" "$capture_rev" -- "${source_paths[@]}" >source-capture.patch
+    test -s source-capture.patch
+    patch --batch --fuzz=0 -p1 <source-capture.patch
     for key in ic3 ic4 ic5 ssp; do ln -s "$fixture/ranks_4/$key" "$key"; done
     for arm in "${arms[@]}"; do
         step=1; interval=1000000000; restart=0

@@ -9,6 +9,7 @@ module qumond_composite_runtime
   use qumond_composite_particles
   use qumond_composite_sinks
   use pm_commons, only: nsink,vsink,idsink,msink,xsink,nindsink,agn_pending_erg,agn_mechanical_pending,dMsmbh,Esave
+  use pm_commons, only: dMBH_coarse,dMEd_coarse
   use pm_parameters, only: npart
   use hydro_commons, only: uold,unew,smallr,nvar,courant_factor
 #ifdef PHASE0_STELLAR_ENRICHMENT
