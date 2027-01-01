@@ -1,0 +1,10 @@
+9450183d337af19477180c80bda6cf8a92ad052fd1f098f5bbd09dd78f1c1749  l/music.conf_log.txt
+01:48:03 | info    |               cosmology/H0 = 67.36
+01:48:03 | info    |            cosmology/nspec = 0.965
+01:48:03 | info    |            cosmology/pnorm = 3.02318296354e-11
+01:48:03 | info    |            cosmology/vfact = 561.248552588
+1780b09952032d4bf63b49ecd319fb3cd69ed99097d28550a88ce22538efd1cb  q/music.conf_log.txt
+02:40:50 | info    |               cosmology/H0 = 67.36
+02:40:50 | info    |            cosmology/nspec = 0.965
+02:40:50 | info    |            cosmology/pnorm = 3.02318319258e-11
+02:40:50 | info    |            cosmology/vfact = 241.915681768

@@ -1,0 +1,2 @@
+JobID|JobName|Partitions|ReqCPUS|ReqMem|TimeLimit|State|Submit_KST|Start_KST
+1922108|rar-g451-trace-ic-pair|normal,normal1,normal2|1|16G|00:20:00|PENDING|2027-01-02T01:36:33|Unknown
