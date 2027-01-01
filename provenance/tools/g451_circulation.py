@@ -1,6 +1,7 @@
 """Compare circulation with the first harmonic of the projected G451 gas velocity."""
 import csv
 import json
+import re
 from pathlib import Path
 
 import h5py
@@ -10,6 +11,7 @@ from ramses_snapshot_units import M_PER_KPC, physical_units
 from rar_zoom_gas_rotation import read_gas
 from rar_zoom_ring_forces import leaf_forces, take_cells
 from zoom_paired_ages import read_info
+from g451_rotation_extent import interval_pairs, snapshot_rate, streaming_intervals
 
 TAU = 2*np.pi
 
@@ -102,7 +104,9 @@ def sample(handle, profiles, level, box):
             for scale in (-.25, .25):
                 np.testing.assert_array_equal(np.floor(position(mid+scale*width)*2**level),
                                               np.floor(position(mid)*2**level))
-            points.append(position(np.r_[rays, mid]))
+            # Include the centre in the same AMR lookup. A short arc
+            # visiting the central leaf can fall between the 64 rays.
+            points.append(np.vstack([position(np.r_[rays, mid]), centre]))
             rings.append((name, roles, ring, basis, profile['bulk_kms'], mid, width))
     h = handle['header'].attrs
     positions = np.minimum(np.vstack(points) % 1., np.nextafter(1., 0.))
@@ -146,9 +150,104 @@ def measure(path, stage, model, report, profiles):
         vals = integrate(mid, width, (v[sl]-bulk)@basis.T, rho[sl], hubble*ring['r_kpc'])
         yield dict(stage=stage, model=model, profile=name, roles=roles, radius_kpc=ring['r_kpc'],
                    rays64_speed=projected[0], rays64_cells=ring['distinct_cells'],
-                   arc_cells=len(np.unique(cells[sl], axis=0)), **vals)
-        start = end
+                   arc_cells=len(np.unique(cells[sl], axis=0)),
+                   arc_max_cell_kpc=units.box_kpc / 2**int(cells[sl, 0].min()),
+                   arc_centre_hits=int(np.all(cells[sl] == cells[end], axis=1).sum()), **vals)
+        start = end+1
     assert start == len(v)
+
+
+def tagged_support(profiles, data, hubble):
+    """Compare exact circulation with the original density-weighted ring samples."""
+    name = profiles['selections']['tag']
+    native = profiles['profiles'][name]['rings']
+    arcs_by_radius = [r for r in data if r['profile'] == name]
+    if not native or [r['r_kpc'] for r in native] != [r['radius_kpc'] for r in arcs_by_radius]:
+        raise ValueError("The circulation and density-weighted profiles must use the same radii")
+    rays = streaming_intervals(native, hubble_kms_per_kpc=hubble)
+    # integrate() already includes H R in the radial rms. Do not add it twice.
+    full = streaming_intervals([
+        dict(r_kpc=r['radius_kpc'], vphi_kms=r['circulation_speed'],
+             vr_rms_kms=r['rms_proper_radial'], sigma_phi_kms=r['sigma_phi'],
+             max_cell_kpc=r['arc_max_cell_kpc'], centre_hits=r['arc_centre_hits'])
+        for r in arcs_by_radius])
+    agreeing, stable = [], []
+    for ray, arc, row in zip(rays['samples'], full['samples'], arcs_by_radius, strict=True):
+        direction = ray['direction']
+        agree = direction != 0 and direction == arc['direction']
+        # For planar velocities at uniform azimuth the signed first cosine
+        # coefficient spans A +/- hypot(p,q) as the line of nodes rotates.
+        margin = abs(row['circulation_speed']) - row['planar_amplitude']
+        if not np.isfinite(margin):
+            raise ValueError("Invalid projected velocity")
+        row['planar_sign_margin_kms'] = margin
+        agreeing.append(direction if agree else 0)
+        stable.append(direction if agree and margin > 0 else 0)
+    radii = [r['r_kpc'] for r in native]
+
+    def pairs(signs):
+        return [[radii[i-1], radii[i]] for i in range(1, len(signs))
+                if signs[i] and signs[i] == signs[i-1]]
+
+    return dict(tagged_centre=name, hubble_kms_per_kpc=hubble,
+                density_weighted=rays, circulation=full,
+                same_sense_pairs_kpc=pairs(agreeing),
+                planar_sign_stable_pairs_kpc=pairs(stable))
+
+
+def shared_support(left, right):
+    """A missing spin differs from a measured absence of supported pairs."""
+    if left is None or right is None:
+        return None
+    if ([r['radius_proper_kpc'] for r in left['circulation']['samples']] !=
+            [r['radius_proper_kpc'] for r in right['circulation']['samples']]):
+        raise ValueError("The two cosmologies sampled different radii")
+
+    def common(field):
+        def pairs(model):
+            if field in ('density_weighted', 'circulation'):
+                return interval_pairs(model[field]['intervals'])
+            return set(map(tuple, model[field]))
+        return sorted(pairs(left) & pairs(right))
+
+    return {field: common(field) for field in ('density_weighted', 'circulation',
+                                              'same_sense_pairs_kpc', 'planar_sign_stable_pairs_kpc')}
+
+
+def check_transport(directory):
+    """Match the audited z=39 LLF continuation in both cosmologies."""
+    policy = json.loads((directory/'policy.json').read_text())
+    text = (directory/'effective.nml').read_text().lower()
+    text = re.sub(r'!.*', '', text)
+    solver = re.findall(r"""\briemann\s*=\s*['"]([^'"]+)['"]""", text)
+    slope = re.findall(r"\bslope_type\s*=\s*([+-]?\d+)\b", text)
+    if policy.get("hydro_transport") != "llf_sonic_minmod" or solver != ["llf"] or slope != ["9"]:
+        raise ValueError("G451 z=39 circulation requires the verified LLF transport in both runs")
+
+
+def input_profiles(directory, stage, left, right):
+    report = json.loads((directory/'report.json').read_text())
+    if report['stage'] != stage:
+        raise ValueError("Unexpected G451 report stage")
+    if stage == 'first':
+        stats, profiles = {}, {}
+        for model, path in zip(('l', 'q'), (left, right)):
+            row = report['models'][model]
+            stats[model] = row['region']
+            if (row['checkpoint'] != path or
+                    not np.isclose(stats[model]['aexp'], .011699877790578905, rtol=1e-11, atol=0)):
+                raise ValueError("Unexpected first common G451 checkpoint")
+            gas = row['gas_streaming']
+            if gas['status'] not in ('measured', 'unresolved_spin'):
+                raise ValueError("Invalid gas frame")
+            profiles[model] = gas
+    else:
+        stats = report['models']
+        profiles = json.loads((directory/'measurements.json').read_text())['centre_rings']
+        if stage == 'z39':
+            for model in ('l', 'q'):
+                np.testing.assert_allclose(stats[model]['aexp'], 1/40, rtol=1.e-11, atol=0)
+    return stats, profiles
 
 
 def main():
@@ -156,24 +255,35 @@ def main():
     rows, summary = [], {}
     for entry in Path('pairs.txt').read_text().splitlines():
         key, stage, left, right = entry.split()
-        report = json.loads(Path(key+'/report.json').read_text())
-        profiles = json.loads(Path(key+'/measurements.json').read_text())['centre_rings']
-        assert report['stage'] == stage
+        states, profiles = input_profiles(Path(key), stage, left, right)
+        support = {}
         for model, path in zip(('l', 'q'), (left, right)):
             if path == 'q_only':
                 continue
-            stats = report['models'][model]
+            stats = states[model]
+            if profiles[model].get('status') == 'unresolved_spin':
+                summary[stage+'_'+model] = dict(redshift=1/stats['aexp']-1, stars=stats['active_stars'],
+                    rings=0, reason=profiles[model]['reason'], tagged_support=None)
+                support[model] = None
+                continue
             data = list(measure(Path(path), stage, model, stats, profiles[model]))
+            support[model] = tagged_support(profiles[model], data, snapshot_rate(Path(path), stats))
             rows.extend(data)
             summary[stage+'_'+model] = dict(
                 redshift=1/stats['aexp']-1, stars=stats['active_stars'], rings=len(data),
+                tagged_support=support[model],
                 below_both=sum(int(abs(r['circulation_speed']) < min(r['rms_proper_radial'], r['sigma_phi']))
                                for r in data),
                 both_signs_planar=sum(int(abs(r['circulation_speed']) < r['planar_amplitude']) for r in data),
                 max_abs_speed=max(abs(r['circulation_speed']) for r in data),
                 max_density_speed_change=max(abs(r['density_speed']-r['rays64_speed']) for r in data))
+        if set(support) == {'l', 'q'}:
+            summary[stage+'_common_pairs_proper_kpc'] = shared_support(support['l'], support['q'])
     with open('rings.csv','w') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0].keys(), lineterminator='\n')
+        names = list(rows[0]) if rows else ['stage', 'model', 'profile', 'radius_kpc']
+        if any('planar_sign_margin_kms' in row for row in rows) and 'planar_sign_margin_kms' not in names:
+            names.append('planar_sign_margin_kms')
+        writer = csv.DictWriter(stream, fieldnames=names, lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     Path('summary.json').write_text(json.dumps(summary, allow_nan=False, indent=2)+'\n')
