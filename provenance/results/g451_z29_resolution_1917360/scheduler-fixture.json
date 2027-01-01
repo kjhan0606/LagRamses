@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "follows_high_resolution_review": true,
+  "lower_plan_dependencies": "901:102",
+  "lower_partial_follow_dependency": "903:904",
+  "comparison_dependencies": "905:106:103",
+  "ordered_writers": [
+    "105",
+    "106",
+    "103",
+    "104"
+  ],
+  "earlier_science_epoch_submissions": 0
+}
