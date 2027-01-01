@@ -1,0 +1,34 @@
+{
+  "scope": "archived timing replay",
+  "target_aexp": 0.025,
+  "time_fits": true,
+  "recommended_minimum_free_bytes": 64357277034,
+  "models": {
+    "l": {
+      "estimated_steps": 248,
+      "estimated_hours": 15.193168749999954,
+      "requested_hours": 23,
+      "nstepmax": 1144,
+      "estimated_dump_bytes": 17004660696,
+      "measured_l12": {
+        "elapsed_s": 42561,
+        "peak_rank_gib": 6.079032897949219
+      },
+      "passes_time": true,
+      "passes_memory": true
+    },
+    "q": {
+      "estimated_steps": 158,
+      "estimated_hours": 25.351111111110956,
+      "requested_hours": 39,
+      "nstepmax": 858,
+      "estimated_dump_bytes": 10879010525,
+      "measured_l12": {
+        "elapsed_s": 62947,
+        "peak_rank_gib": 11.168922424316406
+      },
+      "passes_time": true,
+      "passes_memory": true
+    }
+  }
+}
