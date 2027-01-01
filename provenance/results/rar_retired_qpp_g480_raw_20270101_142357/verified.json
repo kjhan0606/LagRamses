@@ -1,0 +1,11 @@
+{
+  "removed_paths": [
+    "runs/peak_qpp_p3_z71_q_1793734/output_00003/data_00003.h5",
+    "runs/g480_checkpoint_1760906/output_00001/data_00001.h5"
+  ],
+  "allocated_bytes": 14287585280,
+  "protected_files_checked": 14,
+  "diagnostics_checked": 15,
+  "g480_historical_alias_left": "runs/g480_checkpoint_1760906/resume/output_00001/data_00001.h5",
+  "verified_at": "2027-01-01T14:23:57.130148+09:00"
+}

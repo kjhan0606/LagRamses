@@ -1,0 +1,217 @@
+{
+  "root": "/gpfs/kjhan/RAR_QUMOND",
+  "historical_inventory": "/home/kjhan/BackUP/rar/provenance/rar_raw_20261227/index_1859245/large.tsv",
+  "checked_at": "2027-01-01T14:23:39.627452+09:00",
+  "candidates": [
+    {
+      "job": "1793734",
+      "path": "runs/peak_qpp_p3_z71_q_1793734/output_00003/data_00003.h5",
+      "reason": "The old 100 cMpc/h QUMOND parent trial failed the fixed-leaf audit in 72 of 161 records. Its paired analysis was cancelled. The earlier verified restart remains available.",
+      "file_identity": {
+        "device": 45,
+        "inode": 670045195,
+        "uid": 10396,
+        "mode": 33152,
+        "links": 1,
+        "bytes": 10649664824,
+        "allocated_bytes": 10649665536,
+        "mtime_ns": 1797938714311609851,
+        "ctime_ns": 1797938714311609851
+      },
+      "recorded_sha256": null,
+      "evidence_sha256": {
+        "logs/peak_qpp_p3_z71_q_1793734.err": "da370697f0ee47467a467b862503a0ab4a4676cf1bb99da5a458a27ff6ca4e54",
+        "runs/peak_qpp_p3_z71_q_1793734/FAILED": "0cf46a6bdde4d71c1b08da6f0e5dee39aa495a29b3885e31d4705067519ccf5c",
+        "runs/peak_qpp_p3_z71_q_1793734/effective.nml": "719bfa073c42889d4f7ccf3c5504ac4fdf2461991816cc8dd7d652a9afa7acbd",
+        "runs/peak_qpp_p3_z71_q_1793734/job.sbatch": "228101913b2989ca91676360ce0d3749d3948acdcbf378e18e08d74db7a9f8c3",
+        "runs/peak_qpp_p3_z71_q_1793734/output_00003/info_00003.txt": "b5a272087e1cd2fd00f8124783e8ab8849fb87238980e6f9547bf5a6e3e04ba0",
+        "analysis/zoom_clock_overlap_1805141/artifacts.sha256": "2737f83d5a5a4d09565ce432ac86288d52ef262957a8b0619480963cafdbe362"
+      }
+    },
+    {
+      "job": "1760906",
+      "path": "runs/g480_checkpoint_1760906/output_00001/data_00001.h5",
+      "reason": "The first Group 480 restart comparison failed. The later tighter-tolerance checkpoint used by the solver and particle-ID follow-ups remains available.",
+      "file_identity": {
+        "device": 45,
+        "inode": 663271007,
+        "uid": 10396,
+        "mode": 33152,
+        "links": 1,
+        "bytes": 3637904424,
+        "allocated_bytes": 3637919744,
+        "mtime_ns": 1797371698841292637,
+        "ctime_ns": 1797371698841292637
+      },
+      "recorded_sha256": "e4c1e6dae278ca58285f3ee082e0c2575df501b38aa9d8ca9597967bb7c63489",
+      "evidence_sha256": {
+        "logs/g480_checkpoint_1760906.err": "bd187e589be4fc36f03e9b435f3ab72837ed960e953b8e151c0c7e8dc4f84dab",
+        "runs/g480_checkpoint_1760906/FAILED": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/g480_checkpoint_1760906/effective.nml": "be563a5a9e0f06a297d65fd5d7c3854621df33cfafbb21342bd2d3820c3b839c",
+        "runs/g480_checkpoint_1760906/resume/effective.nml": "6eb5e9b6049de6ddc5e574677e42191a6a68e230f471aaa37f220b13b1015e08",
+        "runs/g480_checkpoint_1760906/job.sbatch": "6be219592871c146c1e2de4be94060562bce75d60c8adaf5a6c49f5025936b79",
+        "runs/g480_checkpoint_1760906/checkpoint.json": "72d875f4c9335490bac9cab21a18bc33e333c0ea1cfb058e96bde6b9e942397a",
+        "runs/g480_checkpoint_1760906/replay.json": "07ac8454f47c680d629a5e90621c2ba90c1a7c00c2bf10e14da2fdefedbb1407",
+        "runs/g480_checkpoint_1760906/snapshot.sha256": "6c44bab2a38101c52aa0c3a6a2d663cd35a183272b0bac2ee59e542e6200a5b4",
+        "runs/g480_checkpoint_1760906/output_00001/info_00001.txt": "ac54f258012d134ad19967cca062524c0ef73640867b75a21447d4d8f8948fed"
+      }
+    }
+  ],
+  "protected": {
+    "runs/peak_qpp_p3_z84_q_1793478/output_00002/data_00002.h5": {
+      "device": 45,
+      "inode": 661425850,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 10653572624,
+      "allocated_bytes": 10653581312,
+      "mtime_ns": 1797796815970076332,
+      "ctime_ns": 1797796815970076332
+    },
+    "runs/peak_qpp_p3_z84_l_1793479/output_00002/data_00002.h5": {
+      "device": 45,
+      "inode": 363445292,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 16764764592,
+      "allocated_bytes": 16777216000,
+      "mtime_ns": 1797798946671020151,
+      "ctime_ns": 1797798946671020151
+    },
+    "runs/g480_tight_1760953/output_00001/data_00001.h5": {
+      "device": 45,
+      "inode": 662174295,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 3637904424,
+      "allocated_bytes": 3640655872,
+      "mtime_ns": 1797372528991386032,
+      "ctime_ns": 1797372528991386032
+    },
+    "runs/g451_epoch_l_1801900/output_00001/data_00001.h5": {
+      "device": 45,
+      "inode": 671070196,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 17040151800,
+      "allocated_bytes": 17040162816,
+      "mtime_ns": 1798045060300087313,
+      "ctime_ns": 1798045060300087313
+    },
+    "runs/g451_epoch_q_1801899/output_00001/data_00001.h5": {
+      "device": 45,
+      "inode": 671710353,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 10839950448,
+      "allocated_bytes": 10839965696,
+      "mtime_ns": 1798004122812614241,
+      "ctime_ns": 1798004122812614241
+    },
+    "runs/g451_resume_l_1802556/output_00002/data_00002.h5": {
+      "device": 45,
+      "inode": 675302776,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 17031056120,
+      "allocated_bytes": 17045651456,
+      "mtime_ns": 1798087646039836048,
+      "ctime_ns": 1798087646039836048
+    },
+    "runs/g451_resume_q_1802555/output_00002/data_00002.h5": {
+      "device": 45,
+      "inode": 670781991,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 10839950448,
+      "allocated_bytes": 10854858752,
+      "mtime_ns": 1798034266488424883,
+      "ctime_ns": 1798034266488424883
+    },
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": {
+      "device": 45,
+      "inode": 679015955,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 17016522480,
+      "allocated_bytes": 17016537088,
+      "mtime_ns": 1798265964146935848,
+      "ctime_ns": 1798265964146935848
+    },
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5": {
+      "device": 45,
+      "inode": 679712345,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 10852315008,
+      "allocated_bytes": 10854858752,
+      "mtime_ns": 1798144445670682352,
+      "ctime_ns": 1798144445670682352
+    },
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": {
+      "device": 45,
+      "inode": 237088050,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 17004660696,
+      "allocated_bytes": 17004675072,
+      "mtime_ns": 1798626894104820460,
+      "ctime_ns": 1798626894104820460
+    },
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": {
+      "device": 45,
+      "inode": 676785367,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 10865654568,
+      "allocated_bytes": 10865655808,
+      "mtime_ns": 1798478547430907927,
+      "ctime_ns": 1798478547430907927
+    },
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": {
+      "device": 45,
+      "inode": 684190458,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 10883748248,
+      "allocated_bytes": 10883760128,
+      "mtime_ns": 1798730006760208839,
+      "ctime_ns": 1798730006760208839
+    },
+    "initial_conditions/g451_seed_pair_1801685/COMPLETE": {
+      "device": 45,
+      "inode": 667045182,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 36,
+      "allocated_bytes": 512,
+      "mtime_ns": 1797841630210518239,
+      "ctime_ns": 1797841630210518239
+    },
+    "analysis/g451_l13_report_register_1914873/COMPLETE": {
+      "device": 45,
+      "inode": 685768787,
+      "uid": 10396,
+      "mode": 33152,
+      "links": 1,
+      "bytes": 26,
+      "allocated_bytes": 512,
+      "mtime_ns": 1798752589495727350,
+      "ctime_ns": 1798752589495727350
+    }
+  },
+  "historical_alias": "runs/g480_checkpoint_1760906/resume/output_00001/data_00001.h5"
+}
