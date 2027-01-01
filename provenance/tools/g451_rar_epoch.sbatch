@@ -60,12 +60,13 @@ done
 for f in g451_rar_epoch test_g451_rar_epoch g451_rar test_g451_rar rar_zoom_matched_rar \
          rar_zoom_force_convergence test_zoom_baryon_ring analyze_qumond_spherical_reference \
          rar_zoom_source rar_zoom_ring_forces rar_zoom_gas_rotation zoom_stellar_groups \
-         g451_sky_rotation test_g451_sky_rotation \
+         g451_sky_rotation test_g451_sky_rotation g451_galaxy_figure \
          ramses_snapshot_units ngc2403_radial_contrast lcdm_g205_spatial_refinement_z49;do
     show "tools/$f.py" >"$f.py"
 done
 py=/home/kjhan/miniconda3/bin/python
 export TMPDIR="$out"
+export MPLCONFIGDIR="$out/matplotlib" MPLBACKEND=Agg
 sha256sum job.sbatch revision.txt output_policy.txt *.py report.json snapshots.txt parents.sha256 >inputs.sha256
 "$py" -sB -m unittest -v test_zoom_baryon_ring test_g451_rar test_g451_rar_epoch test_g451_sky_rotation >tests.txt 2>&1
 "$py" -sB g451_rar_epoch.py snapshots.txt report.json >pair.json
