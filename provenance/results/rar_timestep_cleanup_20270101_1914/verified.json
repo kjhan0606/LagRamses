@@ -1,0 +1,11 @@
+{
+  "verified": "2027-01-01T19:14:40.514402+09:00",
+  "absent": 3,
+  "allocated_bytes": 14901657600,
+  "GiB": 13.878250122070312,
+  "protected_checks_passed": true,
+  "checkpoints": 5,
+  "initial_condition_files": 209,
+  "reference_snapshots": 4,
+  "archived_summaries": 9
+}

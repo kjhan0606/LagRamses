@@ -1,0 +1,9 @@
+# RAR time step tests on 1 January 2027
+
+We removed [three diagnostic snapshots](removed.tsv) from the RAR workspace on GPFS. They occupied 14,901,657,600 allocated bytes (13.88 GiB). This receipt covers files outside the [earlier inventory](../rar_storage_audit_20270101/) and [compact mask cleanup](../g451_compact_duplicates_1802602/).
+
+Grammar jobs [1782634](../peak_cut13_series_1782634/) and [1782635](../peak_cut13_series_1782635/) tested half steps in the early QUMOND and Newtonian baryon runs. Both reached the comparison epoch in 16 steps. The [density comparison](../peak_density_timestep_1782644/), [power measurements](../peak_power_convergence_1782830/) and [shell profiles](../peak_shell_resolution_1790617/) are archived. The two original eight-step snapshots from jobs 1778153 and 1778154 remain on GPFS.
+
+The older ΛCDM solver produced [156,613 cell updates with negative internal energy](../peak_eint_counts_1779744/summary.json) in [job 1779724](../peak_parent_lepoch_1779724/). The [energy measurements](../peak_lcdm_heat_1779729/) and the two later snapshots from jobs 1780374 and 1780511 remain available for the [thermal comparison](../peak_limit_thermal_1780524/). This receipt supersedes earlier statements about the availability of the three removed files. New measurements of those fields would require rerunning the tests.
+
+We checked [job accounting](accounting.psv), [both queues and RAR batch scripts](queues.json) before removal. The [plan](plan.json) uses the snapshot digests recorded by the original jobs. We checked the manifests against the archived analyses and verified file identities and timestamps before deletion. We did not reread the full snapshots. The [final check](verified.json) confirmed all three paths were absent, verified nine summary digests and checked file metadata for the four controls, five G451 checkpoints and 209 G451 initial condition files.

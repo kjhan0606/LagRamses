@@ -1,0 +1,106 @@
+{
+  "files": {
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_cut13_series_1782634/output_00001/data_00001.h5": {
+      "stat": [
+        45,
+        666167954,
+        4684323584,
+        4697620480,
+        1,
+        1797641658902665508,
+        1797641658902665508
+      ],
+      "recorded_sha256": "5089fcc27d519d6b01571314066b726c1acb44ae679c009b7f6531cd7a5d2a06",
+      "manifest": "peak_cut13_series_1782634/full.sha256"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_cut13_series_1782635/output_00001/data_00001.h5": {
+      "stat": [
+        45,
+        666167925,
+        4684323584,
+        4684333056,
+        1,
+        1797641038526032998,
+        1797641038526032998
+      ],
+      "recorded_sha256": "57a81c7bf7e076c0c829051be0e9424d22ac714a0816daaba0283f183ee8ef5f",
+      "manifest": "peak_cut13_series_1782635/full.sha256"
+    },
+    "/gpfs/kjhan/RAR_QUMOND/runs/peak_parent_lepoch_1779724/output_00001/data_00001.h5": {
+      "stat": [
+        45,
+        614411543,
+        5508377264,
+        5519704064,
+        1,
+        1797622965506784207,
+        1797622965506784207
+      ],
+      "recorded_sha256": "7fab785e3f92bf19290da12a6ecfc65c4f6c3a38da3bb2a2322092a5fb230d27",
+      "manifest": "peak_parent_lepoch_1779724/artifacts.sha256"
+    }
+  },
+  "protected": {
+    "checkpoint_sizes": {
+      "runs/g451_step621_l_1804836/output_00004/data_00004.h5": 17004660696,
+      "runs/g451_step621_q_1804835/output_00004/data_00004.h5": 10865654568,
+      "runs/g451_z39_q_1910324/output_00005/data_00005.h5": 10883748248,
+      "runs/g451_extend_l_1804770/output_00003/data_00003.h5": 17016522480,
+      "runs/g451_extend_q_1804769/output_00003/data_00003.h5": 10852315008
+    },
+    "initial_conditions": {
+      "g451_l13_ic_pair_1912083": 114,
+      "g451_seed_pair_1801685": 95
+    },
+    "control_files": {
+      "peak_cut13_series_1778153": [
+        45,
+        610893512,
+        4684323584,
+        4697620480,
+        1,
+        1797604965723964640,
+        1797604965723964640
+      ],
+      "peak_cut13_series_1778154": [
+        45,
+        665649199,
+        4684323584,
+        4684333056,
+        1,
+        1797604624003838052,
+        1797604624003838052
+      ],
+      "peak_parent_lepoch_1780374": [
+        45,
+        668164109,
+        5508377264,
+        5519704064,
+        1,
+        1797625641913913313,
+        1797625641913913313
+      ],
+      "peak_parent_lepoch_1780511": [
+        45,
+        665821714,
+        5508377264,
+        5508382720,
+        1,
+        1797627538049342658,
+        1797627538049342658
+      ]
+    },
+    "verified_summaries": {
+      "peak_density_timestep_1782644/summary.json": "0f350ebf1aebc09c59d68b65132c1b488b7beadeef3d93b4eecf51c919150c79",
+      "peak_power_convergence_1782830/summary.json": "3468761d9f958a7dcdd2a9914e7446e7c79ac544e14a067ff7773a2a0e32893e",
+      "peak_shell_resolution_1790617/summary.json": "1198f7e8319a111e9f5344c4ade17a1544a31d935a79dcebc89eada08f73237b",
+      "peak_eint_counts_1779744/summary.json": "81b6b3a591b558e4ab9b1f220c284b4528357e202335d43db49a68a618b39c54",
+      "peak_lcdm_heat_1779729/summary.json": "26694a7a681ce28537166c4badbdadff4a2a96341005784f8ae52fd4852e299b",
+      "peak_limit_thermal_1780524/comparison.json": "9c162fb48855c585dc5c30b0ab442807cd4039abc7a777e6271fcb6b18ba154f",
+      "peak_cut13_series_1782634/summary.json": "fd8b131e95324d6c0df56de5bd00e23c34f11a53d9cf42d27b23d2ace7c32566",
+      "peak_cut13_series_1782635/summary.json": "f73b5397d1238a4801b23bf8547d470c5e53c1981d5f8836893be9870ce055f4",
+      "peak_parent_lepoch_1779724/summary.json": "416ca333450f155b68c76716ee22ac03cbedcab7fdbef004d9d0f0fc86e11c93"
+    }
+  },
+  "allocated_bytes": 14901657600
+}
