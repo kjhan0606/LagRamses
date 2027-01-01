@@ -166,43 +166,20 @@ for arm in baseline reused; do
         if grep -Eiq 'failed to converge|did not converge|NaN/Inf detected|ERROR:|FATAL:|MPI_ABORT|neg_cells= *[1-9]|godunov[+]sync lev=' rank_*.log; then exit 1; fi
     )
 done
-env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE \
-    /home/kjhan/miniconda3/bin/python -sB - "$variant" <<'PY' >result.json
+if [[ $variant == fft-pair ]]; then
+    show provenance/tools/check_g451_fft_native.py >check_g451_fft_native.py
+    env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE \
+        /home/kjhan/miniconda3/bin/python -sB check_g451_fft_native.py . >result.json
+else
+    env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE \
+        /home/kjhan/miniconda3/bin/python -sB - <<'PY' >result.json
 import json
 from pathlib import Path
-import re
-import sys
 
-import numpy as np
+from g451_cooling_reuse_compare import compare
 
-from check_qumond_cosmo_step import records
-from g451_cooling_reuse_compare import compare, compare_native_snapshots
-
-if sys.argv[1] == "birth-sync":
-    result = compare(Path("."))
-    del result["avoided_whole_box_reductions_per_arm"]
-else:
-    arms = ("baseline", "reused")
-    logs = [(Path(arm) / "rank_0.log").read_text() for arm in arms]
-    result = compare_native_snapshots(
-        tuple(Path(arm) / "output_00001/data_00001.h5" for arm in arms), relative_roundoff=2.e-12)
-    if result["step"] != 8 or min(result["stars"], result["sinks"]) <= 0:
-        raise ValueError("Expected evolved stellar and black-hole populations in both runs")
-    ledger = [records(log, "RAR_QUMOND_PUBLICATION_V1", 10) for log in logs]
-    np.testing.assert_array_equal(ledger[0][:, :5], ledger[1][:, :5])
-    if not len(ledger[0]) or any(not np.isfinite(a).all() or np.max(a[:, 5:7]) > 1.e-9 for a in ledger):
-        raise ValueError("Missing or nonconvergent gravity publications")
-    ticks = [[float(value) for value in re.findall(
-        r"Time elapsed since last coarse step:\s+([0-9.]+)", log)] for log in logs]
-    if any(len(values) != 8 for values in ticks):
-        raise ValueError("Expected eight timed coarse steps")
-    setups = re.findall(r"^RAR_QUMOND_FFT_SETUP_V1\s+\d+\s+(\S+)$", logs[1], re.MULTILINE)
-    if len(setups) != len(ledger[1]):
-        raise ValueError(f"Expected one FFT setup for each native publication, found {len(setups)}")
-    result.update(publications=len(ledger[1]), shared_fft_setups=len(setups),
-                  shared_fft_setup_seconds=sum(map(float, setups)),
-                  maximum_relative_solver_residual=max(float(np.max(a[:, 5:7])) for a in ledger),
-                  coarse_step_seconds=dict(zip(arms, ticks, strict=True)))
+result = compare(Path("."))
+del result["avoided_whole_box_reductions_per_arm"]
 markers = ("RAR_STELLAR_BIRTH_V1", "RAR_STELLAR_COMMIT_V1", "RAR_AGN_COMMIT_V1",
            "RAR_NATIVE_SINK_ACCRETION_V1", "RAR_QUMOND_SOURCE_GENERATION_V1")
 counts = dict.fromkeys(markers, 0)
@@ -218,6 +195,7 @@ if any(value == 0 for value in counts.values()):
 result["verified_ledger_records"] = counts
 print(json.dumps(result, indent=2, allow_nan=False))
 PY
+fi
 sha256sum --strict --status -c namelists.sha256 parents.sha256 candidate.sha256
 sha256sum baseline/output_00001/* reused/output_00001/* >snapshots.sha256
 du -sb baseline/output_00001 reused/output_00001 >cleanup.txt
