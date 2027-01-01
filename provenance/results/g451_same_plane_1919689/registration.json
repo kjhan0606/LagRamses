@@ -1,0 +1,87 @@
+{
+  "cluster": "grammar",
+  "as_of": "2027-01-01T20:14:58+09:00",
+  "cache_age_s": 0,
+  "job_id": "1919689",
+  "state": "PENDING",
+  "name_untrusted": "rar-g451-same-plane",
+  "account": "kias",
+  "partition": "debug,normal,normal1,normal2",
+  "qos": "normal",
+  "submitted": "2027-01-01T20:14:55+09:00",
+  "resources": {
+    "cpus": 2,
+    "tasks": 1,
+    "cpus_per_task": 2,
+    "nodes": 1,
+    "mem_gb": 3,
+    "time_limit": "00:10:00"
+  },
+  "paths_untrusted": {
+    "work_dir": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107",
+    "stdout": "/gpfs/kjhan/RAR_QUMOND/logs/g451_same_plane_1919689.out",
+    "stderr": "/gpfs/kjhan/RAR_QUMOND/logs/g451_same_plane_1919689.err",
+    "script": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_same_plane.sbatch"
+  },
+  "pending": {
+    "reason": "Priority",
+    "meaning": "Other pending jobs have higher priority. It starts when its turn comes.",
+    "priority": 8418,
+    "waiting": "00:00:03",
+    "est_start_note": "no estimate yet (the scheduler only plans the jobs nearest the front)",
+    "queue_position": [
+      {
+        "partition": "debug",
+        "jobs_ahead": 6,
+        "competing_jobs": 21
+      },
+      {
+        "partition": "normal",
+        "jobs_ahead": 221,
+        "competing_jobs": 659
+      },
+      {
+        "partition": "normal1",
+        "jobs_ahead": 164,
+        "competing_jobs": 521
+      },
+      {
+        "partition": "normal2",
+        "jobs_ahead": 164,
+        "competing_jobs": 520
+      }
+    ],
+    "queue_position_note": "counts pending jobs with a higher priority that wait for resources; a smaller job can still start earlier through backfill",
+    "priority_note": "priority = sum of the factors minus nice; the largest factor is fairshare. Fairshare drops with your account's recent usage and recovers over about a week; age grows while the job waits.",
+    "est_start": null
+  },
+  "revision": "209d8b56cfea894a8e0ba7128745f736d88359cb",
+  "preflight": {
+    "cluster": "grammar",
+    "as_of": "2027-01-01T20:14:22+09:00",
+    "cache_age_s": 614,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_same_plane.sbatch",
+      "sha256": "72ae295782f982d0",
+      "lines": 63
+    },
+    "submit_dir_untrusted": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107",
+    "request": {
+      "partition": "debug,normal,normal1,normal2",
+      "time": "00:10:00",
+      "cpus": 2,
+      "mem_gb": 3
+    },
+    "findings": [],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "estimated_start": "2027-01-02T14:30:22",
+      "nodes": "grammar-debug",
+      "partition": "debug",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  }
+}
