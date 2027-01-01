@@ -23,8 +23,10 @@ esac
 [[ $stage_job =~ ^[0-9]+$ ]]
 phase=${5:-first}
 write_checkpoint=false
+fixed_epoch=false
 case "$phase" in
- epoch|l13_epoch) write_checkpoint=true ;;
+ epoch) write_checkpoint=true ;;
+ common_epoch|l13_epoch) write_checkpoint=true; fixed_epoch=true ;;
  first) ;;
  force_ref|newton) test "$model" = q ;;
  *) exit 2 ;;
@@ -32,6 +34,7 @@ esac
 staged=$base/initial_conditions/${target}_reader_inputs_$stage_job
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_first_step.sbatch)
+grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 case "$model" in
  l) donor=$base/runs/peak_qpp_p3_epoch_l_1793175; ranks=8; mem=32768; nml=lcdm.nml; exe=7aadcfd06a9c0c3928763db5bfb29e25ab0ff6dd71f44849476b85be247e2104 ;;
  q) donor=$base/runs/peak_qpp_p3_epoch_q_1793174; ranks=16; mem=20480; nml=qumond.nml; exe=4030fb87f765a407427eafd4f93bf0a20ac456b14537d16c08f1a7508f2f22a9 ;;
@@ -80,22 +83,22 @@ reader=$donor/ramses_final3d
 use_refmap=false
 use_initial_balance=false
 build_inputs=()
-if [[ $phase == l13_epoch ]]; then
+if [[ $fixed_epoch == true ]]; then
     # The first-step jobs deliberately did not write checkpoints.
     [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $6 != "$7" ]]
     pair_jobs=("l:$6")
     if [[ $7 == 0 ]]; then
-        [[ $model == l ]]
+        [[ $phase == l13_epoch && $model == l ]]
     else
         [[ $7 =~ ^[1-9][0-9]*$ ]]
         pair_jobs+=("q:$7")
     fi
     for pair in "${pair_jobs[@]}"; do
         member=${pair%:*}
-        first=$base/runs/g451_first_${member}_${pair#*:}
+        first=$base/runs/${target}_first_${member}_${pair#*:}
         (cd "$first"
          test ! -e FAILED
-         grep -Fxq "G451_INITIAL_STEP_VERIFIED $member" COMPLETE
+         grep -Fxq "${target^^}_INITIAL_STEP_VERIFIED $member" COMPLETE
          read -r first_rev < revision.txt
          [[ $first_rev =~ ^[a-f0-9]{40}$ ]]
          cmp job.sbatch <(git -C "$repo" show "$first_rev:provenance/tools/g451_first_step.sbatch")
@@ -105,13 +108,15 @@ if [[ $phase == l13_epoch ]]; then
          cmp capacity.json "$staged/capacity.json")
         build_inputs+=("$first/artifacts.sha256" "$first/COMPLETE")
         if [[ $member == "$model" ]]; then
-            first_runtime=$first/runtime.sh
+            first_run=$first
             reader=$first/ramses_final3d
             exe=$(awk '$2=="ramses_final3d"{print $1}' "$first/inputs.sha256")
-            l13_initial=$first/summary.json
+            first_summary=$first/summary.json
         fi
     done
-    if [[ $model == l ]]; then use_refmap=true; else use_initial_balance=true; fi
+    if [[ $phase == l13_epoch ]]; then
+        if [[ $model == l ]]; then use_refmap=true; else use_initial_balance=true; fi
+    fi
 elif [[ $finest == 13 && $model == l ]]; then
     [[ $# == 7 && $6 =~ ^[1-9][0-9]*$ && $7 =~ ^[a-f0-9]{40}$ ]]
     refmap_build=$base/builds/g451_capped_reader_l_$6
@@ -135,7 +140,9 @@ elif [[ $finest == 13 && $model == q ]]; then
     build_inputs=("$balance_build/artifacts.sha256")
     use_initial_balance=true
 fi
-out=$base/runs/${target}_${phase}_${model}_$SLURM_JOB_ID
+output_phase=$phase
+if [[ $phase == common_epoch ]]; then output_phase=epoch; fi
+out=$base/runs/${target}_${output_phase}_${model}_$SLURM_JOB_ID
 free=$(df -B1 --output=avail "$base"|tail -1)
 ((free > 4*1024**3))
 mkdir "$out"; cd "$out"
@@ -186,12 +193,12 @@ if [[ $write_checkpoint == false ]]; then
     echo "${target^^} $model $phase L$finest reader and first hydro step at z=99. $out/effective.nml. nstepmax=1 noutput=1 aout=1.1 (unreachable) tout=1e100 foutput=fbackup=1e9. Zero dumps or backups; free bytes $free." >policy.txt
 else
     baseline=$base/analysis/zoom_first_mass_1801833
-    if [[ $phase == l13_epoch ]]; then
+    if [[ $fixed_epoch == true ]]; then
         baseline=$base/analysis/zoom_first_mass_1801836
     fi
     (cd "$baseline"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
-    if [[ $phase == l13_epoch ]]; then
-        cp "$l13_initial" initial.json
+    if [[ $fixed_epoch == true ]]; then
+        cp "$first_summary" initial.json
     elif [[ $target == g451 ]]; then
         budget=$base/analysis/zoom_first_mass_1801836
         (cd "$budget"; grep -Fxq ZOOM_TAGGED_GAS_MASS_VERIFIED COMPLETE; sha256sum --strict --status -c artifacts.sha256)
@@ -216,7 +223,7 @@ else
     show tools/peak_qpp_p3_epoch.py >peak_qpp_p3_epoch.py
     options=()
     reference=$donor/output_00001/data_00001.h5
-    if [[ $phase == l13_epoch ]]; then
+    if [[ $fixed_epoch == true ]]; then
         # The archived L12 pair fixes this first common scale factor.
         for pair in l:1801900 q:1801899; do
             member=${pair%:*}
@@ -259,7 +266,15 @@ cat policy.txt
 sha256sum job.sbatch revision.txt policy.txt effective.nml ramses_final3d *.json *.py ssp/* \
     "$staged"/{artifacts,views}.sha256 "${build_inputs[@]}" >inputs.sha256
 show tools/zoom_hydro_runtime.sh >runtime.sh
-if [[ $phase == l13_epoch ]]; then cmp runtime.sh "$first_runtime"; fi
+if [[ $fixed_epoch == true ]]; then
+    if [[ $phase == l13_epoch || -f $first_run/runtime.sh ]]; then
+        cmp runtime.sh "$first_run/runtime.sh"
+    else
+        # The earlier L12 scripts kept the same runtime commands inline.
+        cmp <(sed -n '/^module purge/,$p' runtime.sh) \
+            <(sed -n '/^module purge/,/^srun/{ /^srun/d; p; }' "$first_run/job.sbatch")
+    fi
+fi
 sha256sum runtime.sh >>inputs.sha256
 source runtime.sh
 if [[ $use_refmap == true ]]; then
@@ -313,7 +328,7 @@ if [[ $write_checkpoint == false ]]; then
 else
     grep -q 'Run completed' rank_0.log
     options=()
-    if [[ $phase == l13_epoch ]]; then
+    if [[ $fixed_epoch == true ]]; then
         options=(--fixed-epoch --target "$epoch")
     elif [[ $model == l ]]; then
         epoch=$(clean_py -c 'import json; print(json.load(open("partner.json"))["aexp"])')
