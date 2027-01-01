@@ -1,0 +1,349 @@
+{
+  "redshift": 48.982113162983694,
+  "step": 772,
+  "models": {
+    "l": {
+      "peak_box": [
+        0.5045166015625,
+        0.4896240234375,
+        0.4923095703125
+      ],
+      "windows": {
+        "base": {
+          "cell_proper_kpc": 0.36190412139716444,
+          "width_proper_kpc": 46.32372753883705,
+          "masses_msun": {
+            "gas": 79474206071.87411,
+            "stars": 0.0,
+            "black_holes": 0.0,
+            "cdm": 431507679473.47595
+          },
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_m_s2": 2.984358382286795e-12,
+              "cutout_newtonian_baryons_m_s2": 4.076399530120491e-13,
+              "cutout_qumond_baryons_m_s2": 4.987107034012858e-12,
+              "native_leaves": 40,
+              "cutout_newtonian_total_m_s2": 2.99582842515369e-12,
+              "cutout_newtonian_cdm_m_s2": 2.5769382037971422e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": 1.1470042866895006e-14,
+                "remove_cdm": -2.588188472141641e-12,
+                "switch_baryons_to_qumond": 4.579467081000809e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_m_s2": 4.591221152787965e-12,
+              "cutout_newtonian_baryons_m_s2": 6.017274520218121e-13,
+              "cutout_qumond_baryons_m_s2": 7.441086565506461e-12,
+              "native_leaves": 62,
+              "cutout_newtonian_total_m_s2": 4.3599346381415075e-12,
+              "cutout_newtonian_cdm_m_s2": 3.755374681626842e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": -2.312865146464573e-13,
+                "remove_cdm": -3.758207186119695e-12,
+                "switch_baryons_to_qumond": 6.839359113484649e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_m_s2": 6.549930916193868e-12,
+              "cutout_newtonian_baryons_m_s2": 8.878188327793381e-13,
+              "cutout_qumond_baryons_m_s2": 1.0130668005755356e-11,
+              "native_leaves": 64,
+              "cutout_newtonian_total_m_s2": 5.666748898117664e-12,
+              "cutout_newtonian_cdm_m_s2": 4.7931381623287595e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": -8.831820180762045e-13,
+                "remove_cdm": -4.778930065338326e-12,
+                "switch_baryons_to_qumond": 9.242849172976018e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_m_s2": 7.671548515458411e-12,
+              "cutout_newtonian_baryons_m_s2": 1.0200167238542972e-12,
+              "cutout_qumond_baryons_m_s2": 1.0613689456121434e-11,
+              "native_leaves": 64,
+              "cutout_newtonian_total_m_s2": 7.131439990354712e-12,
+              "cutout_newtonian_cdm_m_s2": 6.173485261523187e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": -5.40108525103699e-13,
+                "remove_cdm": -6.111423266500414e-12,
+                "switch_baryons_to_qumond": 9.593672732267136e-12
+              }
+            }
+          ]
+        },
+        "fine": {
+          "cell_proper_kpc": 0.18095206069858222,
+          "width_proper_kpc": 46.32372753883705,
+          "masses_msun": {
+            "gas": 79474206071.87411,
+            "stars": 0.0,
+            "black_holes": 0.0,
+            "cdm": 431507679473.47595
+          },
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_m_s2": 2.984358382286795e-12,
+              "cutout_newtonian_baryons_m_s2": 4.0954278005166963e-13,
+              "cutout_qumond_baryons_m_s2": 4.990483348681758e-12,
+              "native_leaves": 40,
+              "cutout_newtonian_total_m_s2": 3.07421065700161e-12,
+              "cutout_newtonian_cdm_m_s2": 2.6861884544040956e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": 8.985227471481511e-14,
+                "remove_cdm": -2.6646678769499403e-12,
+                "switch_baryons_to_qumond": 4.5809405686300885e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_m_s2": 4.591221152787965e-12,
+              "cutout_newtonian_baryons_m_s2": 6.042074177381903e-13,
+              "cutout_qumond_baryons_m_s2": 7.481528444820093e-12,
+              "native_leaves": 62,
+              "cutout_newtonian_total_m_s2": 4.34745210939512e-12,
+              "cutout_newtonian_cdm_m_s2": 3.745575936223391e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": -2.437690433928449e-13,
+                "remove_cdm": -3.743244691656929e-12,
+                "switch_baryons_to_qumond": 6.877321027081902e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_m_s2": 6.549930916193868e-12,
+              "cutout_newtonian_baryons_m_s2": 8.910420836512718e-13,
+              "cutout_qumond_baryons_m_s2": 1.017940165211302e-11,
+              "native_leaves": 64,
+              "cutout_newtonian_total_m_s2": 5.473199647020125e-12,
+              "cutout_newtonian_cdm_m_s2": 4.702744918389056e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": -1.0767312691737432e-12,
+                "remove_cdm": -4.582157563368853e-12,
+                "switch_baryons_to_qumond": 9.288359568461748e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_m_s2": 7.671548515458411e-12,
+              "cutout_newtonian_baryons_m_s2": 1.0212829352456198e-12,
+              "cutout_qumond_baryons_m_s2": 1.058459908021645e-11,
+              "native_leaves": 64,
+              "cutout_newtonian_total_m_s2": 7.23834108983914e-12,
+              "cutout_newtonian_cdm_m_s2": 6.220280512016125e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": -4.3320742561927117e-13,
+                "remove_cdm": -6.21705815459352e-12,
+                "switch_baryons_to_qumond": 9.56331614497083e-12
+              }
+            }
+          ]
+        },
+        "wide": {
+          "cell_proper_kpc": 0.36190412139716444,
+          "width_proper_kpc": 92.6474550776741,
+          "masses_msun": {
+            "gas": 608140575835.9575,
+            "stars": 0.0,
+            "black_holes": 0.0,
+            "cdm": 3282642021614.1006
+          },
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_m_s2": 2.984358382286795e-12,
+              "cutout_newtonian_baryons_m_s2": 4.245611514929453e-13,
+              "cutout_qumond_baryons_m_s2": 4.285539505522598e-12,
+              "native_leaves": 40,
+              "cutout_newtonian_total_m_s2": 3.0967588123832766e-12,
+              "cutout_newtonian_cdm_m_s2": 2.6705083533409013e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": 1.1240043009648154e-13,
+                "remove_cdm": -2.6721976608903313e-12,
+                "switch_baryons_to_qumond": 3.8609783540296526e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_m_s2": 4.591221152787965e-12,
+              "cutout_newtonian_baryons_m_s2": 6.3507487950556e-13,
+              "cutout_qumond_baryons_m_s2": 6.5073517375857525e-12,
+              "native_leaves": 62,
+              "cutout_newtonian_total_m_s2": 4.606862477377142e-12,
+              "cutout_newtonian_cdm_m_s2": 3.981133336167802e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": 1.564132458917687e-14,
+                "remove_cdm": -3.971787597871582e-12,
+                "switch_baryons_to_qumond": 5.8722768580801925e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_m_s2": 6.549930916193868e-12,
+              "cutout_newtonian_baryons_m_s2": 9.40763917542308e-13,
+              "cutout_qumond_baryons_m_s2": 8.966019226521102e-12,
+              "native_leaves": 64,
+              "cutout_newtonian_total_m_s2": 6.434732515093069e-12,
+              "cutout_newtonian_cdm_m_s2": 5.5292864181999664e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": -1.151984011007989e-13,
+                "remove_cdm": -5.493968597550761e-12,
+                "switch_baryons_to_qumond": 8.025255308978795e-12
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_m_s2": 7.671548515458411e-12,
+              "cutout_newtonian_baryons_m_s2": 1.190721273176423e-12,
+              "cutout_qumond_baryons_m_s2": 1.003683371083014e-11,
+              "native_leaves": 64,
+              "cutout_newtonian_total_m_s2": 7.940737309957441e-12,
+              "cutout_newtonian_cdm_m_s2": 6.842428771807377e-12,
+              "signed_lcdm_cutout_path_m_s2": {
+                "native_to_cutout_newtonian": 2.691887944990305e-13,
+                "remove_cdm": -6.7500160367810186e-12,
+                "switch_baryons_to_qumond": 8.846112437653716e-12
+              }
+            }
+          ]
+        }
+      }
+    },
+    "q": {
+      "peak_box": [
+        0.5623779296875,
+        0.4822998046875,
+        0.4884033203125
+      ],
+      "windows": {
+        "base": {
+          "cell_proper_kpc": 0.3619041213971628,
+          "width_proper_kpc": 46.32372753883684,
+          "masses_msun": {
+            "gas": 76855198546.35204,
+            "stars": 0.0,
+            "black_holes": 0.0,
+            "cdm": 0.0
+          },
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_m_s2": -2.5136126254274108e-14,
+              "cutout_newtonian_baryons_m_s2": -3.7998264473044273e-17,
+              "cutout_qumond_baryons_m_s2": -5.913084460414408e-15,
+              "native_leaves": 36
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_m_s2": -5.01210524784294e-14,
+              "cutout_newtonian_baryons_m_s2": -2.0619418599939985e-17,
+              "cutout_qumond_baryons_m_s2": -4.053525794139499e-15,
+              "native_leaves": 49
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_m_s2": -1.0050752849448892e-13,
+              "cutout_newtonian_baryons_m_s2": -7.605817339032987e-17,
+              "cutout_qumond_baryons_m_s2": -1.3031196886349612e-14,
+              "native_leaves": 50
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_m_s2": -1.8884530783505917e-13,
+              "cutout_newtonian_baryons_m_s2": -2.6673482708051416e-16,
+              "cutout_qumond_baryons_m_s2": -4.8545996260090224e-14,
+              "native_leaves": 49
+            }
+          ]
+        },
+        "fine": {
+          "cell_proper_kpc": 0.1809520606985814,
+          "width_proper_kpc": 46.32372753883684,
+          "masses_msun": {
+            "gas": 76855198546.35204,
+            "stars": 0.0,
+            "black_holes": 0.0,
+            "cdm": 0.0
+          },
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_m_s2": -2.5136126254274108e-14,
+              "cutout_newtonian_baryons_m_s2": -4.3292711007739135e-17,
+              "cutout_qumond_baryons_m_s2": -7.551957994390411e-15,
+              "native_leaves": 36
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_m_s2": -5.01210524784294e-14,
+              "cutout_newtonian_baryons_m_s2": -4.6501175417620925e-18,
+              "cutout_qumond_baryons_m_s2": -3.2842712012316578e-15,
+              "native_leaves": 49
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_m_s2": -1.0050752849448892e-13,
+              "cutout_newtonian_baryons_m_s2": -5.707082940417724e-17,
+              "cutout_qumond_baryons_m_s2": -1.2155045511395474e-14,
+              "native_leaves": 50
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_m_s2": -1.8884530783505917e-13,
+              "cutout_newtonian_baryons_m_s2": -2.5945830770502947e-16,
+              "cutout_qumond_baryons_m_s2": -5.0008385003702295e-14,
+              "native_leaves": 49
+            }
+          ]
+        },
+        "wide": {
+          "cell_proper_kpc": 0.3619041213971628,
+          "width_proper_kpc": 92.64745507767368,
+          "masses_msun": {
+            "gas": 614864131768.7092,
+            "stars": 0.0,
+            "black_holes": 0.0,
+            "cdm": 0.0
+          },
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "native_m_s2": -2.5136126254274108e-14,
+              "cutout_newtonian_baryons_m_s2": -6.864208349722052e-17,
+              "cutout_qumond_baryons_m_s2": -5.3073414559281955e-15,
+              "native_leaves": 36
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "native_m_s2": -5.01210524784294e-14,
+              "cutout_newtonian_baryons_m_s2": -1.0184088043970511e-16,
+              "cutout_qumond_baryons_m_s2": -8.472276965145236e-15,
+              "native_leaves": 49
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "native_m_s2": -1.0050752849448892e-13,
+              "cutout_newtonian_baryons_m_s2": -2.228311104491363e-16,
+              "cutout_qumond_baryons_m_s2": -1.7701072057051726e-14,
+              "native_leaves": 50
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "native_m_s2": -1.8884530783505917e-13,
+              "cutout_newtonian_baryons_m_s2": -5.79188959463963e-16,
+              "cutout_qumond_baryons_m_s2": -4.3736181457914367e-14,
+              "native_leaves": 49
+            }
+          ]
+        }
+      }
+    }
+  },
+  "scope": "Signed ring forces at the two tagged gas peaks before stellar birth."
+}
