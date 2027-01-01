@@ -1,0 +1,15 @@
+{
+  "registrar_dependency": "afterok:99:21:22",
+  "comparator_dependency": "afterok:901:102:104",
+  "passed": true,
+  "previously_completed_writers": [
+    "101",
+    "103"
+  ],
+  "ordered_writers": [
+    "101",
+    "102",
+    "103",
+    "104"
+  ]
+}
