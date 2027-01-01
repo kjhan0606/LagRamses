@@ -15,8 +15,8 @@ from g451_budget import interval
 from g451_l13_continue import L13
 from g451_l13_history import EPOCHS
 from g451_l13_restart import (
-    L12, L12_NEXT, L12_Z49, L13_SINK_CAPACITY, cost, fixed_epoch, forecast_restart, plan, restart_deck, setting,
-    sink_workspace,
+    L12, L12_NEXT, L12_Z49, L13_SINK_CAPACITY, Q_PARTICLE_SLOTS_PER_RANK, cost, fixed_epoch, forecast_restart,
+    particle_workspace, plan, restart_deck, setting, sink_workspace,
 )
 
 
@@ -39,6 +39,8 @@ LCDM = f"""&RUN_PARAMS
  use_fftw=.true.
  levelmin=8
  levelmax=20
+ nparttot=4194304
+ npartmax_auto=.false.
  rar_birth_level=20
  noutput=1
  aout={A0:.17g}
@@ -104,6 +106,24 @@ class L13Restart(unittest.TestCase):
         self.assertEqual(sink_workspace(LCDM, 12), (8, 0.))
         with self.assertRaisesRegex(ValueError, "cannot reduce"):
             restart_deck(LCDM, "l", previous, A1, 1000, sink_capacity=4)
+
+    def test_qumond_particle_workspace_sizes_the_busiest_rank(self):
+        deck = LCDM.replace("use_mond=.false.", "use_mond=.true.")
+        total, reserve = particle_workspace(deck, "q", 13, 64, 0)
+        self.assertEqual(total, 64 * Q_PARTICLE_SLOTS_PER_RANK)
+        self.assertEqual(reserve, (Q_PARTICLE_SLOTS_PER_RANK - 65536) * 256 / 1024**3)
+        larger = deck.replace("nparttot=4194304", f"nparttot={total}")
+        self.assertEqual(particle_workspace(larger, "q", 13, 64, 100_000), (total, 0.))
+        self.assertEqual(particle_workspace(larger, "q", 13, 64, 700_000)[0], 64 * 1_400_000)
+        for model, finest in (("l", 13), ("q", 12)):
+            self.assertEqual(particle_workspace(deck, model, finest, 64, None), (None, 0.))
+        for invalid in (None, 65537):
+            with self.assertRaisesRegex(ValueError, "occupancy disagrees"):
+                particle_workspace(deck, "q", 13, 64, invalid)
+        previous = dict(aexp=A0, step=392)
+        parent = restart_deck(deck, "q", previous, A1, 1000)
+        updated = restart_deck(deck, "q", previous, A1, 1000, particle_total=total)
+        self.assertEqual(updated.replace(f"nparttot={total}", "nparttot=4194304"), parent)
 
     def test_forecast_uses_measured_intervals_and_headroom(self):
         previous = dict(aexp=A0, step=350, checkpoint_bytes=80 * 1024**3)
@@ -192,7 +212,7 @@ class L13Restart(unittest.TestCase):
                     ranks=low_ranks, output_number=1, matched_aexp=A0,
                     allocated_gib_per_rank=20 if model == "l" else 16)))
                 account(str(int(job)+10), low_ranks)
-            with (patch("g451_l13_restart.check_snapshot", return_value={"step": 350}),
+            with (patch("g451_l13_restart.check_snapshot", return_value={"step": 350, "max_particles_per_rank": 0}),
                   patch("g451_l13_restart.shutil.disk_usage",
                         return_value=type("Space", (), {"free": 20 * 1024**3})())):
                 result = plan(root, "2000", "2001", "2002", table, root)
@@ -207,6 +227,12 @@ class L13Restart(unittest.TestCase):
                     self.assertEqual(arm["dumps"], 1)
                     self.assertEqual(arm["backups"], 0)
                     self.assertEqual(float(setting((root / f"{model}.nml").read_text(), "aout")), A1)
+                qplan = result["models"]["q"]
+                self.assertEqual(qplan["nparttot"], 64 * Q_PARTICLE_SLOTS_PER_RANK)
+                self.assertGreater(qplan["particle_extra_gib_per_rank"], 0.)
+                self.assertEqual(int(setting((root / "q.nml").read_text(), "nparttot")), qplan["nparttot"])
+                self.assertIsNone(result["models"]["l"]["nparttot"])
+
                 control = plan(root, "2000", "2011", "2012", table, root, initial_level=12)
                 self.assertTrue(control["ready"])
                 for model, row in control["models"].items():
@@ -297,7 +323,7 @@ class L13Restart(unittest.TestCase):
                 table[job] = dict(State="COMPLETED", ExitCode="0:0", AllocCPUS=str(ranks), ElapsedRaw="36000")
                 table[job + ".0"] = dict(table[job], NTasks=str(ranks), MaxRSS="8000000K")
 
-            with (patch("g451_l13_restart.check_snapshot", return_value={"step": 590}),
+            with (patch("g451_l13_restart.check_snapshot", return_value={"step": 590, "max_particles_per_rank": 0}),
                   patch("g451_l13_restart.measured_series", side_effect=read_timing),
                   patch("g451_l13_restart.shutil.disk_usage",
                         return_value=type("Space", (), {"free": 20 * 1024**3})())):

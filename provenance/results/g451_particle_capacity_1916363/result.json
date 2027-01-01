@@ -1,0 +1,47 @@
+{
+  "step": 8,
+  "aexp": 0.020253654781614807,
+  "stars": 65,
+  "sinks": 2,
+  "datasets": 250,
+  "groups": 24,
+  "snapshot_file_bytes": [
+    44616872,
+    44616872
+  ],
+  "input_step": 4,
+  "restored_sinks": 2,
+  "events": {
+    "agn": {
+      "count": 152,
+      "by_rank": [
+        0,
+        20,
+        112,
+        20
+      ],
+      "requested_energy": 8.939208552217104e-11,
+      "deposited_energy": 8.939208552217864e-11
+    },
+    "accretion": {
+      "count": 16872,
+      "by_rank": [
+        2752,
+        4124,
+        5872,
+        4124
+      ]
+    }
+  },
+  "tested_particle_slots_per_rank": [
+    65536,
+    1048576
+  ],
+  "fixed_sink_slots": 2000,
+  "particles_per_rank": [
+    688,
+    1031,
+    1532,
+    1032
+  ]
+}

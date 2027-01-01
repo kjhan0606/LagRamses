@@ -21,6 +21,8 @@ from g451_writer import check as check_writer
 
 L13_SINK_CAPACITY = 2000  # Standard RAMSES capacity for a hydrodynamic volume.
 SINK_BYTES_PER_SLOT = 8192  # Reserve for the sink arrays and scratch space at levels 8–20.
+Q_PARTICLE_SLOTS_PER_RANK = 2**20
+PARTICLE_BYTES_PER_SLOT = 256  # The fixed bundle allowance used in g451_first_audit.py.
 L12_NEXT = {"l": "1802556", "q": "1802555"}
 L12_REFERENCES = {
     "z59": ("extend", {"l": ("1804770", 572), "q": ("1804769", 480)}),
@@ -56,8 +58,23 @@ def sink_workspace(text, initial_level):
     return capacity, (capacity - old) * SINK_BYTES_PER_SLOT / GIB
 
 
+def particle_workspace(text, model, initial_level, ranks, used):
+    """Size the fixed QUMOND particle bundle from its busiest checkpoint rank."""
+    if model != "q" or initial_level != 13:
+        return None, 0.
+    override = re.findall(r"(?m)^[ \t]*npartmax[ \t]*=[ \t]*([^\n]+)$", text)
+    if [value.strip() for value in override] not in ([], ["0"]) or setting(text, "npartmax_auto") != ".false.":
+        raise ValueError("Expected a fixed QUMOND particle allocation set by nparttot")
+    old = int(setting(text, "nparttot"))
+    per_rank = old // ranks
+    if per_rank < 1 or not isinstance(used, int) or not 0 <= used <= per_rank:
+        raise ValueError("Checkpoint occupancy disagrees with its fixed particle capacity")
+    new = max(per_rank, Q_PARTICLE_SLOTS_PER_RANK, 2 * used)
+    return max(old, ranks * new), (new - per_rank) * PARTICLE_BYTES_PER_SLOT / GIB
+
+
 def restart_deck(text, model, previous, target_a, step_limit, *, number=1, parent_limit=1024,
-                 sink_capacity=None):
+                 sink_capacity=None, particle_total=None):
     required = {
         "nrestart": str(number - 1), "nstepmax": str(parent_limit), "noutput": "1", "tout": "1.0d100",
         "foutput": "1000000000", "fbackup": "1000000000", "match_aout": ".true.",
@@ -92,6 +109,12 @@ def restart_deck(text, model, previous, target_a, step_limit, *, number=1, paren
             raise ValueError("A restart cannot reduce the allocated sink capacity")
         if sink_capacity > int(old_capacity):
             text = replace(text, "nsinkmax", old_capacity, sink_capacity)
+    if particle_total is not None:
+        old_total = setting(text, "nparttot")
+        if particle_total < int(old_total):
+            raise ValueError("A restart cannot reduce its allocated particle capacity")
+        if particle_total > int(old_total):
+            text = replace(text, "nparttot", old_total, particle_total)
     for key, old, new in (("nrestart", number - 1, number), ("nstepmax", parent_limit, step_limit),
                           ("aout", epoch, format(target_a, ".17g"))):
         text = replace(text, key, old, new)
@@ -123,10 +146,14 @@ def check_snapshot(path, summary, model, ranks, deck):
     with h5py.File(path, "r") as handle:
         record = check_writer(handle, model, ranks, **args)
         header = handle["header"].attrs
+        particles = handle["particles"]
+        count = particles.attrs["npart_total"].item()
         if (record["step"] != summary["step"] or header["aexp"].item() != summary["aexp"]
                 or header["levelmin"].item() != 8 or header["nlevelmax"].item() != 20
-                or handle["particles"].attrs["npart_total"].item() != summary["particles"]):
+                or count != summary["particles"]):
             raise ValueError("Checkpoint header disagrees with archived inventory")
+        counts = particles.get("npart_per_cpu")
+        record["max_particles_per_rank"] = int(counts[:].max()) if counts is not None else (None if count else 0)
     return record
 
 
@@ -168,12 +195,14 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
         transports[model] = [setting(text, key) for key in ("riemann", "slope_type")]
         record = check_snapshot(prev / "output_00001/data_00001.h5", previous, model, ranks, text)
         sink_capacity, sink_extra_gib = sink_workspace(text, initial_level)
+        particle_total, particle_extra_gib = particle_workspace(
+            text, model, initial_level, ranks, record.get("max_particles_per_rank"))
         allocation = cost(previous, first, next_epoch, mpi_accounting(table, job, ranks),
                           mpi_accounting(table, first_id, low_ranks),
-                          mpi_accounting(table, next_id, low_ranks), rank_gib - sink_extra_gib)
+                          mpi_accounting(table, next_id, low_ranks), rank_gib - sink_extra_gib - particle_extra_gib)
         target = next_epoch["aexp"]
         texts[model] = restart_deck(text, model, previous, target, allocation["nstepmax"],
-                                    sink_capacity=sink_capacity)
+                                    sink_capacity=sink_capacity, particle_total=particle_total)
         if initial_level == 12:
             allocation["measured_l12"] = allocation.pop("measured_l13")
         model_plans[model] = dict(**allocation, parent_job=job, parent=str(prev), writer=record,
@@ -182,6 +211,7 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
                                  periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
                                  hydro_transport=transports[model], sink_capacity=sink_capacity,
                                  sink_extra_gib_per_rank=sink_extra_gib,
+                                 nparttot=particle_total, particle_extra_gib_per_rank=particle_extra_gib,
                                  rank_gib=rank_gib, node_gib=(16 if initial_level == 13 else ranks) * rank_gib,
                                  input_number=1, output_number=2,
                                  parent_marker=f"G451_L{initial_level}_EPOCH_VERIFIED {model}")
@@ -216,7 +246,8 @@ def plan(base, stage, left, right, table, output, *, initial_level=13):
                 bill = dict(table[job], JobIDRaw=job, ElapsedRaw=measured["elapsed_s"])
                 timing = measured_series(parent, model, 1, bill, previous, row["ranks"], 0, start["aexp"])
             measurements[model] = dict(start=start, saved=previous, recent=measured, background=background,
-                                       timing=timing, rank_gib=row["rank_gib"] - row["sink_extra_gib_per_rank"])
+                                       timing=timing, rank_gib=(row["rank_gib"] - row["sink_extra_gib_per_rank"]
+                                                               - row["particle_extra_gib_per_rank"]))
         full = {model: forecast_restart(model, target=target, **data)
                 for model, data in measurements.items()}
         if all(row["passes_time"] and row["passes_memory"] for row in full.values()):
@@ -385,15 +416,17 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
             timing = measured_series(parent, model, number, bill, saved, ranks,
                                      start["step"], start["aexp"])
         sink_capacity, sink_extra_gib = sink_workspace(text, initial_level=13)
+        particle_total, particle_extra_gib = particle_workspace(
+            text, model, 13, ranks, record.get("max_particles_per_rank"))
         measurements[model] = dict(start=start, saved=saved, recent=measured, background=background,
-                                   rank_gib=rank_gib - sink_extra_gib, timing=timing)
+                                   rank_gib=rank_gib - sink_extra_gib - particle_extra_gib, timing=timing)
         budget = forecast_restart(model, target=target, **measurements[model])
         if tail_target is not None:
             tail[model] = forecast_tail(model, measurements[model], tail_target, target,
                                         budget["estimated_dump_bytes"])
         decks[model] = restart_deck(text, model, saved, target, budget["nstepmax"],
                                     number=number, parent_limit=parent_policy["nstepmax"],
-                                    sink_capacity=sink_capacity)
+                                    sink_capacity=sink_capacity, particle_total=particle_total)
         selected_transport = transports[model]
         if goal == "z39":
             if selected_transport == ["'hllc'", "1"]:
@@ -410,6 +443,7 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49"):
                                  periodic_steps=10**9, backups=0, dumps=1, ranks=ranks,
                                  hydro_transport=selected_transport, sink_capacity=sink_capacity,
                                  sink_extra_gib_per_rank=sink_extra_gib,
+                                 nparttot=particle_total, particle_extra_gib_per_rank=particle_extra_gib,
                                  rank_gib=rank_gib, node_gib=16 * rank_gib,
                                  input_number=number, output_number=number + 1,
                                  parent_marker=f"G451_L13_{parent_stage.upper()}_VERIFIED {model}")

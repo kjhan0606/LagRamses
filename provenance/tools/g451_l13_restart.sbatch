@@ -477,6 +477,9 @@ expected = policy["hydro_transport"]
 deck = Path("effective.nml").read_text()
 assert [setting(deck, key) for key in ("riemann", "slope_type")] == expected
 assert int(setting(deck, "nsinkmax")) == policy["sink_capacity"]
+if policy.get("nparttot") is not None:
+    assert int(setting(deck, "nparttot")) == policy["nparttot"]
+    assert setting(deck, "npartmax_auto") == ".false."
 print("llf_sonic_minmod" if expected == ["'llf'", "9"] else "hllc_minmod")
 PY
 )
@@ -518,7 +521,7 @@ PY
         if [[ $transport == llf_sonic_minmod ]]; then
             grep -Fq 'MUSCL: minmod with sound speed velocity slope limit' rank_0.log
         fi
-        if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling|Increase nsinkmax|Invalid sequential sink count or capacity|NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}"; then
+        if grep -Eiq 'ERROR:|FATAL:|did not converge|failed to converge|NaN/Inf detected|MPI_ABORT|godunov[+]sync lev=|Too many iterations in solve_cooling|ERROR in solve_cooling|Increase nsinkmax|Increase npartmax|Invalid sequential sink count or capacity|NaN_CHK.*= *[1-9]|neg_cells= *[1-9]' "${logs[@]}"; then
             exit 1
         fi
         if [[ $model == l ]]; then
