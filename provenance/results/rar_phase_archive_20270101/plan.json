@@ -1,0 +1,600 @@
+{
+  "initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0008.bin": {
+    "kept": "initial_conditions/lcdm_g434_enclosing_z99_1746560/g434/wnoise_0008.bin",
+    "old_stat": [
+      640334485,
+      134217740,
+      134234112,
+      1796219145088314693,
+      1796219145088314693,
+      384,
+      45
+    ],
+    "keep_stat": [
+      657034785,
+      134217740,
+      134234112,
+      1796219145088314693,
+      1797233528700946293,
+      256,
+      45
+    ],
+    "recorded_sha256": "29770383bde826f685e2c70c33b807cccc5cf1e7e9a3e5133320e86a9b2efc8f",
+    "sample_sha256": "e1971b12fa29b499bcf5617e582bc3b04b0f39796c60f9a91c8383868fc61b87"
+  },
+  "initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0009.bin": {
+    "kept": "initial_conditions/lcdm_g434_enclosing_z99_1746560/g434/wnoise_0009.bin",
+    "old_stat": [
+      640334489,
+      122023948,
+      122028032,
+      1796219146750803729,
+      1796219146750803729,
+      384,
+      45
+    ],
+    "keep_stat": [
+      657034835,
+      122023948,
+      122028032,
+      1796219146750803729,
+      1797233528979384160,
+      256,
+      45
+    ],
+    "recorded_sha256": "336c18c33eef99302eca079340beeb7bb434f5a4d64d396af2b60e16d5940866",
+    "sample_sha256": "9663b57fa0e5ecfc85b7d6ad20035e5242fa9e2b472ed89e0db1b4f8befff2ac"
+  },
+  "initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0010.bin": {
+    "kept": "initial_conditions/lcdm_g434_enclosing_z99_1746560/g434/wnoise_0010.bin",
+    "old_stat": [
+      640334490,
+      543338508,
+      543342592,
+      1796219153245080005,
+      1796219153245080005,
+      384,
+      45
+    ],
+    "keep_stat": [
+      657034782,
+      543338508,
+      543342592,
+      1796219153245080005,
+      1797233530184675895,
+      256,
+      45
+    ],
+    "recorded_sha256": "d94f61e80bf1d74b3c1cb8911d87dccf1684461bfb3168b755d901429d7a0e2f",
+    "sample_sha256": "2f0a5a9b38e75a6aa3dba71df1af5de21b3904749662c6e5ed936615cc8403d0"
+  },
+  "initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0011.bin": {
+    "kept": "initial_conditions/lcdm_g434_enclosing_z99_1746560/g434/wnoise_0011.bin",
+    "old_stat": [
+      640334491,
+      3086626828,
+      3086630912,
+      1796219181290411313,
+      1796219181290411313,
+      384,
+      45
+    ],
+    "keep_stat": [
+      657034827,
+      3086626828,
+      3086630912,
+      1796219181290411313,
+      1797233536890931539,
+      256,
+      45
+    ],
+    "recorded_sha256": "820f62f0a203b713ac435d4f6c63dfd1bdfaee4efc2fda257c91ad545137a8d9",
+    "sample_sha256": "548878019422b9508911033c44f1e20c0e207f31f14e329b78e5311a61326c93"
+  },
+  "initial_conditions/lcdm_g434_multifluid_l12_enclosing_1596136/g434/wnoise_0012.bin": {
+    "kept": "initial_conditions/lcdm_g434_enclosing_z99_1746560/g434/wnoise_0012.bin",
+    "old_stat": [
+      640334672,
+      20480864268,
+      20480868352,
+      1796219437169705160,
+      1796219437169705160,
+      384,
+      45
+    ],
+    "keep_stat": [
+      657034839,
+      20480864268,
+      20480868352,
+      1796219437169705160,
+      1797233581842075125,
+      256,
+      45
+    ],
+    "recorded_sha256": "3304227c60c9971e5586380e980d6a04e4decb66b3e3a25ef2b0c65f32ff30ac",
+    "sample_sha256": "956ded4b910138afb91995a558eb64577a127098eedc8c9f6f4f58cb1b134bf3"
+  },
+  "initial_conditions/dmo_g480_l12_1758504/work/wnoise_0008.bin": {
+    "kept": "initial_conditions/g480_fluid12_1763079/work/wnoise_0008.bin",
+    "old_stat": [
+      657080533,
+      134217740,
+      134234112,
+      1797353875979801268,
+      1797353875979801268,
+      384,
+      45
+    ],
+    "keep_stat": [
+      626981356,
+      134217740,
+      134234112,
+      1797393984147717922,
+      1797393984151696096,
+      256,
+      45
+    ],
+    "recorded_sha256": "132849f1e6b4045716cadab6b4b977aab99078404424afb192e0a10a22e54f25",
+    "sample_sha256": "3382b8e986216b09a49091b361f036c03937efd8351ee11ba35f96e2a400438e"
+  },
+  "initial_conditions/dmo_g480_l12_1758504/work/wnoise_0009.bin": {
+    "kept": "initial_conditions/g480_fluid12_1763079/work/wnoise_0009.bin",
+    "old_stat": [
+      657080534,
+      242970636,
+      242974720,
+      1797353878448373709,
+      1797353878448373709,
+      384,
+      45
+    ],
+    "keep_stat": [
+      626981196,
+      242970636,
+      242974720,
+      1797393984696681320,
+      1797393984699211832,
+      256,
+      45
+    ],
+    "recorded_sha256": "9c1b21ad45bf1f1827f6ef9219461227cb13657c6cd116214e37a9651ee8ba1d",
+    "sample_sha256": "2c467a825a2f14e24e56f4db5656215e19d7ea9fb1dbd9532c4aa64db331db8f"
+  },
+  "initial_conditions/dmo_g480_l12_1758504/work/wnoise_0010.bin": {
+    "kept": "initial_conditions/g480_fluid12_1763079/work/wnoise_0010.bin",
+    "old_stat": [
+      657080535,
+      1287913484,
+      1287929856,
+      1797353893572320612,
+      1797353893572320612,
+      384,
+      45
+    ],
+    "keep_stat": [
+      626981328,
+      1287913484,
+      1287929856,
+      1797393987537754841,
+      1797393987540760139,
+      256,
+      45
+    ],
+    "recorded_sha256": "390524ed7ef228c2437b2e464becd9331472d6deef089f22e68c5916fd789354",
+    "sample_sha256": "b3a233d0f92f996a70b1ca6ad5d4f4607e8200c585942e4d35c65499543d7a5f"
+  },
+  "initial_conditions/dmo_g480_l12_1758504/work/wnoise_0011.bin": {
+    "kept": "initial_conditions/g480_fluid12_1763079/work/wnoise_0011.bin",
+    "old_stat": [
+      657080536,
+      8000000012,
+      8000012288,
+      1797353962630562129,
+      1797353962630562129,
+      384,
+      45
+    ],
+    "keep_stat": [
+      626981144,
+      8000000012,
+      8000012288,
+      1797394004921641829,
+      1797394004924547675,
+      256,
+      45
+    ],
+    "recorded_sha256": "7fff4fba152a790c3e1b8229735523cde6acf7610f2a00b81ac8fa4b0a72d6df",
+    "sample_sha256": "dab5d77f1a865641257f92c2ad78e06ef79d0341478596925c610c3689bce7d8"
+  },
+  "initial_conditions/dmo_g480_l12_1758504/work/wnoise_0012.bin": {
+    "kept": "initial_conditions/g480_fluid12_1763079/work/wnoise_0012.bin",
+    "old_stat": [
+      657080565,
+      55918260236,
+      55918264320,
+      1797355182100824678,
+      1797355182100824678,
+      384,
+      45
+    ],
+    "keep_stat": [
+      626981323,
+      55918260236,
+      55918264320,
+      1797394127004692486,
+      1797394127011172848,
+      256,
+      45
+    ],
+    "recorded_sha256": "bbb7d5d25c5e95963710f7a535ba4ab76e9f09aa72e05d847d4aa5472af7ac70",
+    "sample_sha256": "bd91c81d723fd12a1fbb8476d812b4992352c83a888310194905a04245877137"
+  },
+  "initial_conditions/lcdm_g480_fluid_1762772/work/wnoise_0008.bin": {
+    "kept": "initial_conditions/dmo_g480_l11_1758457/work/wnoise_0008.bin",
+    "old_stat": [
+      662004736,
+      134217740,
+      134234112,
+      1797388135902625093,
+      1797388135902625093,
+      384,
+      45
+    ],
+    "keep_stat": [
+      664265026,
+      134217740,
+      134234112,
+      1797352978812633097,
+      1797352978812633097,
+      384,
+      45
+    ],
+    "recorded_sha256": "132849f1e6b4045716cadab6b4b977aab99078404424afb192e0a10a22e54f25",
+    "sample_sha256": "3382b8e986216b09a49091b361f036c03937efd8351ee11ba35f96e2a400438e"
+  },
+  "initial_conditions/lcdm_g480_fluid_1762772/work/wnoise_0009.bin": {
+    "kept": "initial_conditions/dmo_g480_l11_1758457/work/wnoise_0009.bin",
+    "old_stat": [
+      662004737,
+      262144012,
+      262160384,
+      1797388138988753593,
+      1797388138988753593,
+      384,
+      45
+    ],
+    "keep_stat": [
+      664265027,
+      262144012,
+      262160384,
+      1797352981742722730,
+      1797352981742722730,
+      384,
+      45
+    ],
+    "recorded_sha256": "903142cf8216cb0b169aed9b309ca638afecb17f7d15a3d3b63d13385b394531",
+    "sample_sha256": "6ce1bcdcd84dbf4df2dc9def4f15a6754918ecff0022eddc79ee76d86677efd8"
+  },
+  "initial_conditions/lcdm_g480_fluid_1762772/work/wnoise_0010.bin": {
+    "kept": "initial_conditions/dmo_g480_l11_1758457/work/wnoise_0010.bin",
+    "old_stat": [
+      662004738,
+      1287913484,
+      1287929856,
+      1797388155115299447,
+      1797388155115299447,
+      384,
+      45
+    ],
+    "keep_stat": [
+      664265028,
+      1287913484,
+      1287929856,
+      1797352996912719689,
+      1797352996912719689,
+      384,
+      45
+    ],
+    "recorded_sha256": "403593fd02842dbbbc811ded61682a8fc0fc1b565f6b5d133331bcceee97873c",
+    "sample_sha256": "95294504ab8003fb818eb7097e2205c7dc2c40ef102d4b1b0c0cfb72b18b30b7"
+  },
+  "initial_conditions/lcdm_g480_fluid_1762772/work/wnoise_0011.bin": {
+    "kept": "initial_conditions/dmo_g480_l11_1758457/work/wnoise_0011.bin",
+    "old_stat": [
+      662004739,
+      8000000012,
+      8000012288,
+      1797388226692573151,
+      1797388226692573151,
+      384,
+      45
+    ],
+    "keep_stat": [
+      664265029,
+      8000000012,
+      8000012288,
+      1797353065863502276,
+      1797353065863502276,
+      384,
+      45
+    ],
+    "recorded_sha256": "4af6857c2b7c2d7ffc336a1745e1cc01a71a8640db22039681ec90f0a0333143",
+    "sample_sha256": "14f6b5e2a6b45aa07a98445225c34a3807879bf8f1b28ee570438c4ca4c862e4"
+  },
+  "initial_conditions/lcdm_g480_fluid99_1762901/work/wnoise_0008.bin": {
+    "kept": "initial_conditions/dmo_g480_l11_1758457/work/wnoise_0008.bin",
+    "old_stat": [
+      661613064,
+      134217740,
+      134234112,
+      1797389159082455063,
+      1797389159082455063,
+      384,
+      45
+    ],
+    "keep_stat": [
+      664265026,
+      134217740,
+      134234112,
+      1797352978812633097,
+      1797352978812633097,
+      384,
+      45
+    ],
+    "recorded_sha256": "132849f1e6b4045716cadab6b4b977aab99078404424afb192e0a10a22e54f25",
+    "sample_sha256": "3382b8e986216b09a49091b361f036c03937efd8351ee11ba35f96e2a400438e"
+  },
+  "initial_conditions/lcdm_g480_fluid99_1762901/work/wnoise_0009.bin": {
+    "kept": "initial_conditions/dmo_g480_l11_1758457/work/wnoise_0009.bin",
+    "old_stat": [
+      661613065,
+      262144012,
+      262160384,
+      1797389162073902599,
+      1797389162073902599,
+      384,
+      45
+    ],
+    "keep_stat": [
+      664265027,
+      262144012,
+      262160384,
+      1797352981742722730,
+      1797352981742722730,
+      384,
+      45
+    ],
+    "recorded_sha256": "903142cf8216cb0b169aed9b309ca638afecb17f7d15a3d3b63d13385b394531",
+    "sample_sha256": "6ce1bcdcd84dbf4df2dc9def4f15a6754918ecff0022eddc79ee76d86677efd8"
+  },
+  "initial_conditions/lcdm_g480_fluid99_1762901/work/wnoise_0010.bin": {
+    "kept": "initial_conditions/dmo_g480_l11_1758457/work/wnoise_0010.bin",
+    "old_stat": [
+      661613066,
+      1287913484,
+      1287929856,
+      1797389177452744190,
+      1797389177452744190,
+      384,
+      45
+    ],
+    "keep_stat": [
+      664265028,
+      1287913484,
+      1287929856,
+      1797352996912719689,
+      1797352996912719689,
+      384,
+      45
+    ],
+    "recorded_sha256": "403593fd02842dbbbc811ded61682a8fc0fc1b565f6b5d133331bcceee97873c",
+    "sample_sha256": "95294504ab8003fb818eb7097e2205c7dc2c40ef102d4b1b0c0cfb72b18b30b7"
+  },
+  "initial_conditions/lcdm_g480_fluid99_1762901/work/wnoise_0011.bin": {
+    "kept": "initial_conditions/dmo_g480_l11_1758457/work/wnoise_0011.bin",
+    "old_stat": [
+      661613068,
+      8000000012,
+      8000012288,
+      1797389248973047446,
+      1797389248973047446,
+      384,
+      45
+    ],
+    "keep_stat": [
+      664265029,
+      8000000012,
+      8000012288,
+      1797353065863502276,
+      1797353065863502276,
+      384,
+      45
+    ],
+    "recorded_sha256": "4af6857c2b7c2d7ffc336a1745e1cc01a71a8640db22039681ec90f0a0333143",
+    "sample_sha256": "14f6b5e2a6b45aa07a98445225c34a3807879bf8f1b28ee570438c4ca4c862e4"
+  },
+  "initial_conditions/g973_pair_q_1794492/work/wnoise_0009.bin": {
+    "kept": "initial_conditions/g973_tf9_1794390/g973/wnoise_0009.bin",
+    "old_stat": [
+      669324150,
+      1073741836,
+      1073758208,
+      1797751391102244645,
+      1797751391102244645,
+      384,
+      45
+    ],
+    "keep_stat": [
+      668648840,
+      1073741836,
+      1073758208,
+      1797750014376859306,
+      1797750014376859306,
+      384,
+      45
+    ],
+    "recorded_sha256": "28c5ab492f7eaeeb5c4f4fd4d8e44ed0925869a6530d21dd43400f62540a9287",
+    "sample_sha256": "66cfb2fff52d554fa48eec58a0626b6b524160a466b7893f5681eb588620e60d"
+  },
+  "initial_conditions/g973_pair_q_1794492/work/wnoise_0010.bin": {
+    "kept": "initial_conditions/g973_tf9_1794390/g973/wnoise_0010.bin",
+    "old_stat": [
+      669324151,
+      134217740,
+      134234112,
+      1797751391138700548,
+      1797751391138700548,
+      384,
+      45
+    ],
+    "keep_stat": [
+      668648841,
+      134217740,
+      134234112,
+      1797750016573241607,
+      1797750016573241607,
+      384,
+      45
+    ],
+    "recorded_sha256": "de3042c2c2ee5ef429d294ff86fff9bb9d89b88750177e025861f91f732893a3",
+    "sample_sha256": "216c957a19414ff427fbd6b5a834ab8d19f0ff549dfd16445a5a1bdd467593cb"
+  },
+  "initial_conditions/g973_pair_q_1794492/work/wnoise_0011.bin": {
+    "kept": "initial_conditions/g973_tf9_1794390/g973/wnoise_0011.bin",
+    "old_stat": [
+      669324152,
+      609800204,
+      609812480,
+      1797751391290450362,
+      1797751391290450362,
+      384,
+      45
+    ],
+    "keep_stat": [
+      668648830,
+      609800204,
+      609812480,
+      1797750028684180828,
+      1797750028684180828,
+      384,
+      45
+    ],
+    "recorded_sha256": "0f254c7530e3c9f614f1892446cfe96ec8a052d96be9139edc046ed919ecb9e8",
+    "sample_sha256": "a0b6f525adba8b5b0ceb8018d5ea2ee1577693243c455401ddc5ca36eb053852"
+  },
+  "initial_conditions/g973_pair_q_1794492/work/wnoise_0012.bin": {
+    "kept": "initial_conditions/g973_tf9_1794390/g973/wnoise_0012.bin",
+    "old_stat": [
+      669324153,
+      3511808012,
+      3511812096,
+      1797751392204740419,
+      1797751392204740419,
+      384,
+      45
+    ],
+    "keep_stat": [
+      668648842,
+      3511808012,
+      3511812096,
+      1797750067298764368,
+      1797750067298764368,
+      384,
+      45
+    ],
+    "recorded_sha256": "9daf1c92de44a6d34b8235fe4ed600e22d79414f53e9c96165ccc42750fb8c0b",
+    "sample_sha256": "60cba407a9ea8cd4cd359915bb3bce246d39e4fb608bd463ab198e27c5bc4274"
+  },
+  "initial_conditions/g973_pair_l_1794493/work/wnoise_0009.bin": {
+    "kept": "initial_conditions/g973_tf9_1794390/g973/wnoise_0009.bin",
+    "old_stat": [
+      665951838,
+      1073741836,
+      1073758208,
+      1797751391037352007,
+      1797751391037352007,
+      384,
+      45
+    ],
+    "keep_stat": [
+      668648840,
+      1073741836,
+      1073758208,
+      1797750014376859306,
+      1797750014376859306,
+      384,
+      45
+    ],
+    "recorded_sha256": "28c5ab492f7eaeeb5c4f4fd4d8e44ed0925869a6530d21dd43400f62540a9287",
+    "sample_sha256": "66cfb2fff52d554fa48eec58a0626b6b524160a466b7893f5681eb588620e60d"
+  },
+  "initial_conditions/g973_pair_l_1794493/work/wnoise_0010.bin": {
+    "kept": "initial_conditions/g973_tf9_1794390/g973/wnoise_0010.bin",
+    "old_stat": [
+      665951818,
+      134217740,
+      134234112,
+      1797751391070929293,
+      1797751391070929293,
+      384,
+      45
+    ],
+    "keep_stat": [
+      668648841,
+      134217740,
+      134234112,
+      1797750016573241607,
+      1797750016573241607,
+      384,
+      45
+    ],
+    "recorded_sha256": "de3042c2c2ee5ef429d294ff86fff9bb9d89b88750177e025861f91f732893a3",
+    "sample_sha256": "216c957a19414ff427fbd6b5a834ab8d19f0ff549dfd16445a5a1bdd467593cb"
+  },
+  "initial_conditions/g973_pair_l_1794493/work/wnoise_0011.bin": {
+    "kept": "initial_conditions/g973_tf9_1794390/g973/wnoise_0011.bin",
+    "old_stat": [
+      665951861,
+      609800204,
+      609812480,
+      1797751391218202059,
+      1797751391218202059,
+      384,
+      45
+    ],
+    "keep_stat": [
+      668648830,
+      609800204,
+      609812480,
+      1797750028684180828,
+      1797750028684180828,
+      384,
+      45
+    ],
+    "recorded_sha256": "0f254c7530e3c9f614f1892446cfe96ec8a052d96be9139edc046ed919ecb9e8",
+    "sample_sha256": "a0b6f525adba8b5b0ceb8018d5ea2ee1577693243c455401ddc5ca36eb053852"
+  },
+  "initial_conditions/g973_pair_l_1794493/work/wnoise_0012.bin": {
+    "kept": "initial_conditions/g973_tf9_1794390/g973/wnoise_0012.bin",
+    "old_stat": [
+      665951862,
+      3511808012,
+      3511812096,
+      1797751392046256825,
+      1797751392046256825,
+      384,
+      45
+    ],
+    "keep_stat": [
+      668648842,
+      3511808012,
+      3511812096,
+      1797750067298764368,
+      1797750067298764368,
+      384,
+      45
+    ],
+    "recorded_sha256": "9daf1c92de44a6d34b8235fe4ed600e22d79414f53e9c96165ccc42750fb8c0b",
+    "sample_sha256": "60cba407a9ea8cd4cd359915bb3bce246d39e4fb608bd463ab198e27c5bc4274"
+  }
+}
