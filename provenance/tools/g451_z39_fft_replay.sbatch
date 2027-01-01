@@ -33,6 +33,12 @@ case "$mode" in
         variant=shared label=fft description="shared FFT"
         reference=$prior/ramses_final3d
         ;;
+    stage-sparse|run-sparse)
+        variant=sparse label=sparse description="sparse MPI exchange"
+        reference=$prior/ramses_final3d
+        grep -Fxq 'G451_Z39_VERIFIED q' "$prior/COMPLETE"
+        grep -Fxq G451_Q39_FIXED_RESTART_VERIFIED "$reader/COMPLETE"
+        ;;
     stage-remap|run-remap)
         variant=remap label=remap description="remapped initial guesses"
         objects=$base/analysis/g451_birth_sync_1916390
@@ -66,6 +72,15 @@ if [[ $mode == stage* ]]; then
         patch --batch --fuzz=0 -o candidate.f90 "$objects/source/$runtime" <remap.patch
         cmp candidate.f90 <(git -C "$repo" show "9fb9539eafc49250d8e8631792329065df0e87a6:$runtime")
         echo "44ddbb926e5c6c2e2c770c4f84339779604cf3d501d76fc0835f467639434300  candidate.f90" | sha256sum --strict --status -c -
+    elif [[ $variant == sparse ]]; then
+        solver=patch/lagRamses/qumond_composite.f90
+        old=057190887c8c7136747de8c7921b309fee187268
+        sparse=828d85c34e75daad15870b2d861f98ee03451be8
+        cmp "$compiler_source/source/$solver" <(git -C "$repo" show "$old:$solver")
+        git -C "$repo" diff --full-index "$old" "$sparse" -- "$solver" >g451_fft_pair_native.patch
+        git -C "$repo" show "$sparse:$solver" >sparse.f90
+        echo "68f7d76423f8c5f1055430d73b7519db066c5ac5dc0f1cd31745c2e17a6b38e4  sparse.f90" | sha256sum --strict --status -c -
+        cmp sparse.f90 <(patch --batch --fuzz=0 --silent -o - "$compiler_source/source/$solver" <g451_fft_pair_native.patch)
     else
         show g451_fft_pair_native.patch >g451_fft_pair_native.patch
     fi
@@ -122,6 +137,7 @@ EOF_RELEASE
     sha256sum job.sbatch revision.txt parents.sha256 policy.txt effective.nml *.py *.patch \
         parent_cells.csv.gz zoom_hydro_runtime.sh >inputs.sha256
     if [[ $variant == remap ]]; then sha256sum candidate.f90 >>inputs.sha256; fi
+    if [[ $variant == sparse ]]; then sha256sum sparse.f90 >>inputs.sha256; fi
     cat policy.txt
     printf '%s\n' "$out"
     exit 0
@@ -187,7 +203,15 @@ else
      while read -ra compile; do "${compile[@]}"; done <../../compile.txt
      "${link[@]}") >build.log 2>&1
     sha256sum --strict --status -c unchanged.sha256
-    grep -aq RAR_QUMOND_FFT_SETUP_V1 source/bin/ramses_final3d
+    if [[ $variant == sparse ]]; then
+        cmp sparse.f90 "$src/qumond_composite.f90"
+        cmp "$compiler_source/$src/qumond_composite_runtime.f90" "$src/qumond_composite_runtime.f90"
+        grep -aq RAR_QUMOND_SPARSE_FFT_V1 source/bin/ramses_final3d
+        # Both settings must use the same executable including the saved-domain reader.
+        reference=$root/source/bin/ramses_final3d
+    else
+        grep -aq RAR_QUMOND_FFT_SETUP_V1 source/bin/ramses_final3d
+    fi
     sha256sum "$prior/ramses_final3d" source/bin/ramses_final3d source/bin/{qumond_composite,qumond_composite_runtime}.{o,mod} \
         "$src/"*.f90 >binaries.sha256
 fi
@@ -208,8 +232,13 @@ for arm in "${arms[@]}"; do
     export RAR_HDF5_PRESERVE_HILBERT=1 RAR_STELLAR_BIRTH_LEDGER=1
     export RAR_QUMOND_GUESS_SAMPLE=1 RAR_QUMOND_GMRES_PROFILE=1
     exe=$reference
+    if [[ $variant == sparse ]]; then
+        [[ $RAR_QUMOND_MPI_FFT == 1 && $RAR_QUMOND_FFT_PRECOND == 1 ]]
+        export RAR_QUMOND_SPARSE_FFT=0
+    fi
     if [[ $arm == "${variant}_"* ]]; then
         exe=$root/source/bin/ramses_final3d
+        if [[ $variant == sparse ]]; then export RAR_QUMOND_SPARSE_FFT=1; fi
         if [[ $variant == remap ]]; then
             export RAR_QUMOND_REGRID_GUESS=1 RAR_QUMOND_REGRID_SECANT=1 RAR_QUMOND_REGRID_GAS_HISTORY=1
         fi

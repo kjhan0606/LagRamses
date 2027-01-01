@@ -78,6 +78,30 @@ class ReplayTest(unittest.TestCase):
             synthetic_arm(self.root / name, "shared")
         self.assertEqual(replay.comparison(self.root)["warm_step_median_speedup"], 1.25)
 
+    def test_sparse_exchange(self):
+        for name in ("reference_first", "sparse_first", "sparse_second", "reference_second"):
+            active = name.startswith("sparse_")
+            root = self.root / name
+            if active:
+                synthetic_arm(root, "sparse")
+            (root / "runtime.txt").write_text(f"RAR_QUMOND_SPARSE_FFT={int(active)}\n")
+            if active:
+                for rank in range(64):
+                    with (root / f"rank_{rank}.log").open("a") as stream:
+                        stream.write("\nRAR_QUMOND_SPARSE_FFT_V1 256 262144 262144 262144\n" * 20)
+        result = replay.comparison(self.root, "sparse")
+        self.assertEqual(result["arms"]["sparse_second"]["fraction_of_full_return"], [1/64]*20)
+        log = self.root / "sparse_second/rank_13.log"
+        log.write_text(log.read_text().replace("262144", "262145", 1))
+        with self.assertRaisesRegex(ValueError, "unbalanced"):
+            replay.comparison(self.root, "sparse")
+
+    def test_missing_and_unexpected_routes(self):
+        with self.assertRaisesRegex(ValueError, "missing"):
+            replay.route_summary([np.zeros((0, 4))]*64, 20, True)
+        with self.assertRaisesRegex(ValueError, "control"):
+            replay.route_summary([np.ones((1, 4))], 20, False)
+
     def test_no_silent_fallback(self):
         self.log.write_text(self.log.read_text().replace("RAR_QUMOND_REGRID_SECANT_V1", "DISABLED"))
         with self.assertRaisesRegex(ValueError, "saved gas increment"):
