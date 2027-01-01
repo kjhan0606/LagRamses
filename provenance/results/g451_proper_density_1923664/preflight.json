@@ -1,0 +1,58 @@
+[
+  {
+    "cluster": "grammar",
+    "as_of": "2027-01-02T06:29:39+09:00",
+    "cache_age_s": 3168,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_proper_density.sbatch",
+      "sha256": "43866b3fbbf29867",
+      "lines": 101
+    },
+    "submit_dir_untrusted": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools",
+    "request": {
+      "partition": "debug,normal,normal1,normal2",
+      "time": "00:08:00",
+      "cpus": 2,
+      "mem_gb": 4
+    },
+    "findings": [],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "estimated_start": "2027-01-02T14:30:22",
+      "nodes": "grammar-debug",
+      "partition": "debug",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  },
+  {
+    "cluster": "grammar",
+    "as_of": "2027-01-02T06:30:03+09:00",
+    "cache_age_s": 3192,
+    "ok": true,
+    "script": {
+      "path_untrusted": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_proper_density.sbatch",
+      "sha256": "43866b3fbbf29867",
+      "lines": 101
+    },
+    "submit_dir_untrusted": "/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools",
+    "request": {
+      "partition": "debug,normal,normal1,normal2",
+      "time": "00:08:00",
+      "cpus": 2,
+      "mem_gb": 4
+    },
+    "findings": [],
+    "scheduler": {
+      "verdict": "accepted",
+      "source": "sbatch --test-only (no job was created)",
+      "estimated_start": "2027-01-02T14:30:22",
+      "nodes": "grammar-debug",
+      "partition": "debug",
+      "note": "the start time is an estimate for the queue as it is now"
+    },
+    "next_step": "Submit from the submit directory: cd <submit_dir> && sbatch <script>. Then use wait_for_job instead of polling squeue."
+  }
+]
