@@ -1,0 +1,18 @@
+{
+  "checked_kst": "2027-01-01T18:45:04.604324+09:00",
+  "replaced_copies": 30,
+  "net_bytes": 2826012672,
+  "prior_audit_bytes": 404046561280,
+  "combined_net_bytes": 406872573952,
+  "protected_checkpoints": {
+    "runs/g451_step621_l_1804836/output_00004/data_00004.h5": 17004660696,
+    "runs/g451_step621_q_1804835/output_00004/data_00004.h5": 10865654568,
+    "runs/g451_z39_q_1910324/output_00005/data_00005.h5": 10883748248,
+    "runs/g451_extend_l_1804770/output_00003/data_00003.h5": 17016522480,
+    "runs/g451_extend_q_1804769/output_00003/data_00003.h5": 10852315008
+  },
+  "protected_initial_files": {
+    "g451_l13_ic_pair_1912083": 114,
+    "g451_seed_pair_1801685": 95
+  }
+}
