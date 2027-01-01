@@ -1,0 +1,52 @@
+{
+  "step621": {
+    "watch": "1923728",
+    "stage": "step621",
+    "pair": "1890162",
+    "writers": {
+      "l": "1804836",
+      "q": "1804835"
+    },
+    "models": {
+      "l": {
+        "status": "no_active_stars",
+        "active_stars": 0,
+        "intervals": []
+      },
+      "q": {
+        "status": "no_active_stars",
+        "active_stars": 0,
+        "intervals": []
+      }
+    },
+    "next": null,
+    "paired_status": "no_stars"
+  },
+  "z39": {
+    "watch": "1923742",
+    "stage": "z39",
+    "pair": "1923299",
+    "writers": {
+      "l": "1913267",
+      "q": "1910324"
+    },
+    "models": {
+      "l": {
+        "status": "no_active_stars",
+        "active_stars": 0,
+        "intervals": []
+      },
+      "q": {
+        "status": "no_active_stars",
+        "active_stars": 0,
+        "intervals": []
+      }
+    },
+    "next": {
+      "stage": "z29",
+      "watch": "1923832",
+      "pair": "1923829"
+    },
+    "paired_status": "no_stars"
+  }
+}

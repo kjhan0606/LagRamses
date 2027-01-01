@@ -1,0 +1,20 @@
+test_aperture_identity (test_g451_disc_context.DiscContext.test_aperture_identity) ... ok
+test_either_model_alone (test_g451_disc_context.DiscContext.test_either_model_alone) ... ok
+test_invalid_contamination_or_failed_fits (test_g451_disc_context.DiscContext.test_invalid_contamination_or_failed_fits) ... ok
+test_no_epoch_or_radius_substitution (test_g451_disc_context.DiscContext.test_no_epoch_or_radius_substitution) ... ok
+test_no_extrapolation_or_missing_partner (test_g451_disc_context.DiscContext.test_no_extrapolation_or_missing_partner) ... ok
+test_no_join_across_gap_or_source_window (test_g451_disc_context.DiscContext.test_no_join_across_gap_or_source_window) ... ok
+test_paired_reuse (test_g451_disc_context.DiscContext.test_paired_reuse) ... ok
+test_reject_poorly_resolved_or_unstable_frame (test_g451_disc_context.DiscContext.test_reject_poorly_resolved_or_unstable_frame) ... ok
+test_verified_one_sided_reuse (test_g451_disc_context.DiscContext.test_verified_one_sided_reuse) ... ok
+test_watcher_only_advances_one_epoch (test_g451_disc_context.DiscContext.test_watcher_only_advances_one_epoch) ... ok
+test_interpolate_then_compute_residual (test_g451_sparc.ObservedBranches.test_interpolate_then_compute_residual) ... ok
+test_no_change_of_galaxies_or_branches_for_paired_ml (test_g451_sparc.ObservedBranches.test_no_change_of_galaxies_or_branches_for_paired_ml) ... ok
+test_no_skipped_rows_duplicate_knots_or_invalid_radius (test_g451_sparc.ObservedBranches.test_no_skipped_rows_duplicate_knots_or_invalid_radius) ... ok
+test_outermost_branch_once_and_common_scaling (test_g451_sparc.ObservedBranches.test_outermost_branch_once_and_common_scaling) ... ok
+test_signed_acceleration (test_g451_sparc.ObservedBranches.test_signed_acceleration) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.039s
+
+OK

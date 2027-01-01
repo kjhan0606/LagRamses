@@ -1,0 +1,17 @@
+JobId=1923924
+JobName=rar-g451-disc-z29
+Nice=100
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1923832(unfulfilled)
+TimeLimit=00:30:00
+Partition=normal,normal1,normal2
+NumTasks=1
+CPUs/Task=1
+MinMemoryNode=4G
+WorkDir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_disc_context_watch_1923832
+1913546|rar-g451-z29-q|RUNNING|grammar[005,014,057-058,065-066,073-074,082,098-100,112]|(null)
+1923828|rar-g451-z29-l|PENDING|(Priority)|(null)
+1923832|rar-g451-stellar-watch-z29|PENDING|(Dependency)|afterok:1923829(unfulfilled)
+1923829|rar-g451-z29-kin|PENDING|(Dependency)|afterok:1923828(unfulfilled),afterok:1913546(unfulfilled)
+1923924|rar-g451-disc-z29|PENDING|(Dependency)|afterok:1923832(unfulfilled)
