@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=rar-g451-q-merge-probe
 #SBATCH --partition=debug,normal,normal1,normal2
-#SBATCH --ntasks=1
+#SBATCH --ntasks=2
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=4G
+#SBATCH --mem-per-cpu=2G
 #SBATCH --time=00:08:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_q_sink_merge_probe_%j.out
@@ -72,8 +72,8 @@ PY
         "$base/runs/qumond_seed_1753181/inputs.sha256" "$base/runs/qumond_cosmo_stellar_1751171/inputs.sha256" \
         "$inputs/run"/{effective.nml,ic_sink} >parents.sha256
     {
-        echo "One existing G451 executable and one allocated CPU."
-        echo "One integration step per case. The separated case is the control."
+        echo "One CPU and 2 GiB per independent case."
+        echo "The separated control and close pair each take one step with the existing G451 executable."
         echo "Each deck requests one unreachable a=1.1 output. Expected snapshots and backups are zero."
         echo "Maximum diagnostics budget 256 MiB. Available bytes $(df -B1 --output=avail "$base" | tail -1)."
         realpath separated/effective.nml close/effective.nml
@@ -84,7 +84,7 @@ PY
     exit 0
 fi
 
-[[ $root == "$base"/runs/g451_q_sink_merge_probe_???????? && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+[[ $root == "$base"/runs/g451_q_sink_merge_probe_???????? && $SLURM_NTASKS == 2 && $SLURM_CPUS_PER_TASK == 1 ]]
 cd "$root"
 test "$root" = "$(pwd -P)"
 mkdir claimed
@@ -111,11 +111,12 @@ export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
 export RAR_SINK_ACCRETION_LEDGER=1 RAR_AGN_COMMIT_LEDGER=1
 env | sort | grep -E '^(RAR_|PHASE0_|I_MPI_)' >runtime.txt
 marker='Composite sink evolution requires an unchanged catalogue at merger search'
+workers=()
 for arm in separated close; do
     (
         cd "$arm"
         status=0
-        srun --mpi=pmi2 --ntasks=1 --cpus-per-task=1 --cpu-bind=cores --kill-on-bad-exit=1 \
+        srun --exact --mpi=pmi2 --ntasks=1 --cpus-per-task=1 --cpu-bind=cores --kill-on-bad-exit=1 \
             --output=rank_0.log --error=rank_0.log "$production/ramses_final3d" effective.nml \
             </dev/null >launcher.log 2>&1 || status=$?
         printf '%s\n' "$status" >step-exit.txt
@@ -123,14 +124,20 @@ for arm in separated close; do
         if [[ $arm == separated ]]; then
             test "$status" -eq 0
             grep -Fq 'Run completed' rank_0.log
-            ! grep -Fq "$marker" rank_0.log
+            if grep -Fq "$marker" rank_0.log; then exit 1; fi
         else
             test "$status" -ne 0
             grep -Fq "$marker" rank_0.log
         fi
         test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
-    )
+    ) &
+    workers+=("$!")
 done
+failed=0
+for worker in "${workers[@]}"; do
+    if ! wait "$worker"; then failed=1; fi
+done
+test "$failed" -eq 0
 test "$(du -sb . | cut -f1)" -lt 268435456
 sha256sum --strict --status -c stage.sha256 parents.sha256
 sha256sum stage.sha256 claimed/job job.sbatch runtime.txt {separated,close}/{rank_0.log,launcher.log,step-exit.txt} \
