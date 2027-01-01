@@ -1,0 +1,7 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_original_capacity_YA3Wt3iQ/l/cut/effective.nml ranks=16 nrestart=1 nstepmax=12 noutput=1 aout=0.026 tout=1.0d100 nsinkmax=8
+/gpfs/kjhan/RAR_QUMOND/runs/g451_original_capacity_YA3Wt3iQ/l/control/effective.nml ranks=16 nrestart=2 nstepmax=12 noutput=1 aout=0.027 tout=1.0d100 nsinkmax=8
+/gpfs/kjhan/RAR_QUMOND/runs/g451_original_capacity_YA3Wt3iQ/l/expanded/effective.nml ranks=16 nrestart=2 nstepmax=12 noutput=1 aout=0.027 tout=1.0d100 nsinkmax=2000
+/gpfs/kjhan/RAR_QUMOND/runs/g451_original_capacity_YA3Wt3iQ/q/cut/effective.nml ranks=4 nrestart=0 nstepmax=20 noutput=1 aout=0.02012 tout=1.0d100 nsinkmax=8
+/gpfs/kjhan/RAR_QUMOND/runs/g451_original_capacity_YA3Wt3iQ/q/control/effective.nml ranks=4 nrestart=1 nstepmax=20 noutput=1 aout=0.02024 tout=1.0d100 nsinkmax=8
+/gpfs/kjhan/RAR_QUMOND/runs/g451_original_capacity_YA3Wt3iQ/q/expanded/effective.nml ranks=4 nrestart=1 nstepmax=20 noutput=1 aout=0.02024 tout=1.0d100 nsinkmax=2000
+Short hydro restarts. Six outputs at about 52 MiB each, total 312 MiB. foutput=fbackup=1000000000, zero backups. Free bytes 70301131997184.
