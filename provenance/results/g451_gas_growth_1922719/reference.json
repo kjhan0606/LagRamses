@@ -1,0 +1,14 @@
+{
+  "l": {
+    "initial_density_over_mean": 1.0156739309697762,
+    "final_density_over_mean": 1.0191844398795076,
+    "fractional_change": 0.0034563345604228246,
+    "trend": "gain"
+  },
+  "q": {
+    "initial_density_over_mean": 0.9998080825055402,
+    "final_density_over_mean": 0.9996704606287328,
+    "fractional_change": -0.0001376482939231538,
+    "trend": "loss"
+  }
+}
