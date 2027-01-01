@@ -70,6 +70,70 @@ def test():
             [4, 3, 2, 0, 1, 1, 0] if level == 19 else [4, 3, 2, 1, 0, 0, 1])
 
 
+class BirthMassCensus:
+    """Compare two event masses on the same cool, dense tracer gas.
+
+    At one epoch the uncapped mass rate is proportional to rho**1.5 * V.
+    The weight omits constants common to the whole snapshot. Report only
+    fractions, never an absolute rate or the outcome of a Poisson draw.
+    """
+
+    names = ("below_level_20", "below_both_floors", "l13_only", "both")
+
+    def __init__(self, first, minimum, mass_msun):
+        if (first not in (12, 13) or not 0 < minimum < np.inf or not 0 < mass_msun < np.inf):
+            raise ValueError("Expected G451 initial level and positive masses")
+        self.first = first
+        self.fine = minimum * 8.**(first-13)
+        self.mass_msun = mass_msun
+        # Rows distinguish tagged gas outside and inside the fixed parent footprint.
+        self.cells = np.zeros((2, 4), dtype=np.int64)
+        self.mass = np.zeros((2, 4))
+        self.weight = np.zeros((2, 4))
+
+    def add(self, level, rho, groups):
+        if not BASE <= level <= FINEST or rho.shape != groups.shape or rho.ndim != 1:
+            raise ValueError("Unexpected cell level or grouping")
+        if not np.all((rho > 0) & np.isfinite(rho)) or not np.isin(groups, (1, 3)).all():
+            raise ValueError("Expected only tagged gas with positive finite density")
+        mass = rho * 8.**(-level)
+        if level == FINEST:
+            # The half-cell cap allows an event exactly on the mass boundary.
+            category = np.where(mass >= 8*self.fine, 3, np.where(mass >= self.fine, 2, 1))
+        else:
+            category = np.zeros(len(rho), dtype=np.int64)
+        index = 4*(groups//2) + category
+        self.cells += np.bincount(index, minlength=8).reshape(2, 4)
+        self.mass += np.bincount(index, weights=mass, minlength=8).reshape(2, 4)
+        self.weight += np.bincount(index, weights=mass*np.sqrt(rho), minlength=8).reshape(2, 4)
+
+    def report(self, bins):
+        def fraction(value, denominator):
+            return float(value/denominator) if denominator > 0 else None
+
+        rows = {}
+        first_eligible = 3 if self.first == 12 else 2
+        for i, zone in enumerate((1, 3)):
+            counts = bins[zone]["counts"]
+            if (self.cells[i].sum() != counts["cool_and_dense"]
+                    or self.cells[i, first_eligible:].sum() != counts["eligible"]):
+                raise ValueError("Stellar sampling and native eligibility disagree")
+        for name, region in (("outside_tagged", slice(0, 1)), ("inside_tagged", slice(1, 2)),
+                             ("all_tagged", slice(None))):
+            cells = self.cells[region].sum(axis=0)
+            mass = self.mass[region].sum(axis=0) * self.mass_msun
+            w = self.weight[region].sum(axis=0)
+            if not (np.isfinite(w).all() and np.isfinite(mass).all()):
+                raise ValueError("Invalid gas mass or rate weight")
+            rows[name] = dict(
+                cells=dict(zip(self.names, cells.tolist())),
+                gas_msun=dict(zip(self.names, mass.tolist())),
+                rate_fraction_of_cool_dense=dict(zip(self.names, [fraction(x, w.sum()) for x in w])),
+                rate_fraction_l13_only_among_l13=fraction(w[2], w[2]+w[3]))
+        return dict(initial_level=self.first, minimum_gas_msun=dict(
+            l12=8*self.fine*self.mass_msun, l13=self.fine*self.mass_msun), regions=rows)
+
+
 class BirthCoverage:
     """Accumulate the tested birth conditions during an existing native scan."""
 
@@ -100,6 +164,7 @@ class BirthCoverage:
             raise ValueError("Wrong initial QUMOND level")
         self.parents = parent_levels(cfg, finest_ic_level, self.aexp, self.sph, self.nunit)
         self.sph_msun = self.sph * ud * ul**3 / birth.MSUN_G
+        self.sampling = BirthMassCensus(finest_ic_level, self.minimum_gas_code, self.sph_msun / self.sph)
         # Each box contains 2^60 finest cells. Floating-point volume sums
         # can lose entire L20 cells outside the small target region.
         self.volume_units = [0] * len(ZONES)
@@ -140,6 +205,9 @@ class BirthCoverage:
             masks = checks(level, tracer[dense], d, energy * self.tunit,
                            threshold, self.minimum_gas_code * 8**level)
             dense_groups = group[dense]
+            selected = masks["cool_and_dense"] & (tracer[dense] > .5)
+            if selected.any():
+                self.sampling.add(level, d[selected], dense_groups[selected])
         for index, row in enumerate(self.bins):
             sel = np.flatnonzero(group == index)
             if not sel.size:
@@ -162,7 +230,7 @@ class BirthCoverage:
         return dict(gas_mass_unit_msun=self.sph_msun,
                     parent_gas_threshold_msun=8. * self.sph_msun,
                     birth_mass_floor_nh_cm3=self.minimum_gas_code * 8**FINEST * self.nunit,
-                    parents=self.parents)
+                    birth_mass_census=self.sampling.report(self.bins), parents=self.parents)
 
     def report(self, summary, fixed_cells):
         assert sum(row["leaves"] for row in self.bins) == summary["leaves"]
