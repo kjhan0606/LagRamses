@@ -1,0 +1,21 @@
+1913546|rar-g451-z29-q|RUNNING|(null)|grammar[005,014,057-058,065-066,073-074,082,098-100,112]
+1913267|rar-g451-z39-l-llf32|RUNNING|(null)|grammar[003,027,029,036,038,062,085,087,091,096]
+1923299|rar-g451-z39-pair-pipeline|PENDING|afterok:1913267(unfulfilled)|(Dependency)
+1923728|rar-g451-stellar-watch-test|COMPLETED|155||4G|0:0
+1923728.batch|batch|COMPLETED|155|1085008K||0:0
+1923299 rar-g451-z39-pair-pipeline PENDING afterok:1913267(unfulfilled)
+2027-01-02T06:56:07+09:00
+Watcher 1923742
+JOBID|NAME|STATE|DEPENDENCY|NODELIST(REASON)
+1913267|rar-g451-z39-l-llf32|RUNNING|(null)|grammar[003,027,029,036,038,062,085,087,091,096]
+1923742|rar-g451-stellar-watch-z39|PENDING|afterok:1923299(unfulfilled)|(Dependency)
+1923299|rar-g451-z39-pair-pipeline|PENDING|afterok:1913267(unfulfilled)|(Dependency)
+Reason=Dependency
+Dependency=afterok:1923299(unfulfilled)
+TimeLimit=01:40:00
+NumCPUs=2
+NumTasks=1
+MinMemoryNode=16G
+Command=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_stellar_watch.sbatch
+WorkDir=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools
+2027-01-02T06:56:07+09:00

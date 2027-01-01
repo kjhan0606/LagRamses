@@ -1,0 +1,613 @@
+{
+  "stage": "step621",
+  "z": 48.98211316298375,
+  "peak_centres_box": {
+    "l": [
+      0.5045166015625,
+      0.4896240234375,
+      0.4923095703125
+    ],
+    "q": [
+      0.5037841796875,
+      0.5155029296875,
+      0.4766845703125
+    ]
+  },
+  "models": {
+    "l": {
+      "model": "l",
+      "step": 772,
+      "aexp": 0.020007157295233988,
+      "box_kpc": 741.1796406213928,
+      "unit_msun": 2018456717555763.0,
+      "inventory": {
+        "particles": 51043042,
+        "cdm": 51043042,
+        "stars": 0,
+        "stellar_mass_code": 0.0,
+        "sinks": 0,
+        "sink_mass_code": 0.0,
+        "cloud_samples": 0,
+        "fine_cdm": 32763848,
+        "dark_mass_code": 0.8434866692791794,
+        "gas_cells": 52612253,
+        "gas_mass_code": 0.15651333072082943
+      },
+      "peak_apertures": {
+        "l": [
+          {
+            "radius_kpc": 0.25,
+            "gas_count": 7,
+            "gas_msun": 71467.96820066111,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 36,
+            "fine_cdm_msun": 891908.5378279948,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 10481.098387220936,
+            "gas_upper_msun": 267472.8997267317,
+            "mean_cell_msun": 10209.709742951587,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 0.5,
+            "gas_count": 81,
+            "gas_msun": 766008.4003390381,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 216,
+            "fine_cdm_msun": 5351451.226967967,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 324279.7778431689,
+            "gas_upper_msun": 1621634.3488396325,
+            "mean_cell_msun": 9456.89383134615,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 1.0,
+            "gas_count": 739,
+            "gas_msun": 6230685.796345622,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 1432,
+            "fine_cdm_msun": 35478139.615824685,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 3772987.244627796,
+            "gas_upper_msun": 8303676.591893819,
+            "mean_cell_msun": 8431.239237274185,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 2.0,
+            "gas_count": 5695,
+            "gas_msun": 43578060.1019531,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 9888,
+            "fine_cdm_msun": 244977545.05675504,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 35190642.19997015,
+            "gas_upper_msun": 51611586.823252335,
+            "mean_cell_msun": 7651.985970492203,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 4.0,
+            "gas_count": 45145,
+            "gas_msun": 301923933.66130626,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 70623,
+            "fine_cdm_msun": 1749701574.0840585,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 273391484.56318307,
+            "gas_upper_msun": 331647907.6484312,
+            "mean_cell_msun": 6687.870941661452,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 8.0,
+            "gas_count": 362205,
+            "gas_msun": 2106500695.8884323,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 477060,
+            "fine_cdm_msun": 11819274640.450632,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 2008153715.163522,
+            "gas_upper_msun": 2206167340.952685,
+            "mean_cell_msun": 5815.769235345819,
+            "coarse_cdm_fraction": 0.0
+          }
+        ],
+        "q": [
+          {
+            "radius_kpc": 0.25,
+            "gas_count": 7,
+            "gas_msun": 32457.377726461855,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 11,
+            "fine_cdm_msun": 272527.6087807761,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 4663.742039115493,
+            "gas_upper_msun": 124294.21895530247,
+            "mean_cell_msun": 4636.768246637408,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 0.5,
+            "gas_count": 81,
+            "gas_msun": 369573.43740202975,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 87,
+            "fine_cdm_msun": 2155445.6330843205,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 151726.91490088185,
+            "gas_upper_msun": 810071.5793250655,
+            "mean_cell_msun": 4562.635029654688,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 1.0,
+            "gas_count": 739,
+            "gas_msun": 3306403.7318743374,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 687,
+            "fine_cdm_msun": 17020587.930217568,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 1961036.0047856532,
+            "gas_upper_msun": 4461339.345235951,
+            "mean_cell_msun": 4474.159312414529,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 2.0,
+            "gas_count": 5695,
+            "gas_msun": 25652562.95724494,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 5672,
+            "fine_cdm_msun": 140525145.18223262,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 20351258.828285832,
+            "gas_upper_msun": 30872027.49760848,
+            "mean_cell_msun": 4504.400870455653,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 4.0,
+            "gas_count": 45145,
+            "gas_msun": 211884606.77873614,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 47106,
+            "fine_cdm_msun": 1167062321.7479248,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 190690325.90455958,
+            "gas_upper_msun": 233994498.60250178,
+            "mean_cell_msun": 4693.423563600313,
+            "coarse_cdm_fraction": 0.0
+          },
+          {
+            "radius_kpc": 8.0,
+            "gas_count": 342751,
+            "gas_msun": 1666950756.6006732,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 351907,
+            "fine_cdm_msun": 8718579383.928772,
+            "coarse_cdm_count": 1821,
+            "coarse_cdm_msun": 360925654.97439456,
+            "gas_lower_msun": 1573431635.1608322,
+            "gas_upper_msun": 1764879928.910283,
+            "mean_cell_msun": 4863.445348374397,
+            "coarse_cdm_fraction": 0.03975168838256359
+          }
+        ]
+      },
+      "finest_initial_cdm_level": 12,
+      "fine_mass_msun": 24775.237161888734,
+      "r200c": {
+        "target": 1000000,
+        "required_density_over_mean": 200.00348310188122,
+        "total_mass_code": 1.0000000000000087,
+        "radius_limit_from_box_mass_kpc": 78.62275115902457,
+        "bands": [
+          {
+            "low_kpc": 0.0,
+            "high_kpc": 2.8952329711773155,
+            "mass_needed_code": 0.0,
+            "max_block_mass_code": 3.61554655998089e-06,
+            "blocks_not_excluded": 16777216,
+            "max_fine_count": 167250
+          },
+          {
+            "low_kpc": 2.8952329711773155,
+            "high_kpc": 5.790465942354631,
+            "mass_needed_code": 4.9935140069742225e-05,
+            "max_block_mass_code": 2.108659006726281e-05,
+            "blocks_not_excluded": 0,
+            "max_fine_count": 0
+          },
+          {
+            "low_kpc": 5.790465942354631,
+            "high_kpc": 11.580931884709262,
+            "mass_needed_code": 0.0003994811205579378,
+            "max_block_mass_code": 0.00013748344855978392,
+            "blocks_not_excluded": 0,
+            "max_fine_count": 0
+          },
+          {
+            "low_kpc": 11.580931884709262,
+            "high_kpc": 23.161863769418524,
+            "mass_needed_code": 0.0031958489644635024,
+            "max_block_mass_code": 0.0009931722551966933,
+            "blocks_not_excluded": 0,
+            "max_fine_count": 0
+          },
+          {
+            "low_kpc": 23.161863769418524,
+            "high_kpc": 46.32372753883705,
+            "mass_needed_code": 0.02556679171570802,
+            "max_block_mass_code": 0.007365881884949801,
+            "blocks_not_excluded": 0,
+            "max_fine_count": 0
+          },
+          {
+            "low_kpc": 46.32372753883705,
+            "high_kpc": 92.6474550776741,
+            "mass_needed_code": 0.20453433372566415,
+            "max_block_mass_code": 0.05575186140316284,
+            "blocks_not_excluded": 0,
+            "max_fine_count": 0
+          }
+        ],
+        "upper_bound": 167250,
+        "status": "excluded_everywhere"
+      },
+      "overdensity_at_gas_peaks": {
+        "l": {
+          "centre_box": [
+            0.5045166015625,
+            0.4896240234375,
+            0.4923095703125
+          ],
+          "status": "no_confirmed_sample",
+          "radius_kpc_bounds": [
+            null,
+            0.01361478190432734
+          ],
+          "upper_count_aperture_kpc": 0.013700363331113252,
+          "enclosed_mass_msun_bounds": [
+            0.0,
+            10481.098387220936
+          ],
+          "fine_cdm_count_bounds": [
+            0,
+            0
+          ],
+          "coarse_cdm_count_bounds": [
+            0,
+            0
+          ],
+          "coarse_cdm_mass_fraction_bounds": null,
+          "stellar_count_bounds": [
+            0,
+            0
+          ],
+          "gas_mass_msun_bounds": [
+            0.0,
+            10481.098387220936
+          ],
+          "finest_cdm_target": 1000000,
+          "finest_cdm_status": "below_target"
+        },
+        "q": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "status": "no_confirmed_sample",
+          "radius_kpc_bounds": [
+            null,
+            0.01039409295443059
+          ],
+          "upper_count_aperture_kpc": 0.010458389496125528,
+          "enclosed_mass_msun_bounds": [
+            0.0,
+            4663.742039115493
+          ],
+          "fine_cdm_count_bounds": [
+            0,
+            0
+          ],
+          "coarse_cdm_count_bounds": [
+            0,
+            0
+          ],
+          "coarse_cdm_mass_fraction_bounds": null,
+          "stellar_count_bounds": [
+            0,
+            0
+          ],
+          "gas_mass_msun_bounds": [
+            0.0,
+            4663.742039115493
+          ],
+          "finest_cdm_target": 1000000,
+          "finest_cdm_status": "below_target"
+        }
+      }
+    },
+    "q": {
+      "model": "q",
+      "step": 621,
+      "aexp": 0.020007157295233967,
+      "box_kpc": 741.1796406213895,
+      "unit_msun": 315915383780464.8,
+      "inventory": {
+        "particles": 0,
+        "cdm": 0,
+        "stars": 0,
+        "stellar_mass_code": 0.0,
+        "sinks": 0,
+        "sink_mass_code": 0.0,
+        "cloud_samples": 0,
+        "gas_cells": 48559365,
+        "gas_mass_code": 1.0000000242607905
+      },
+      "peak_apertures": {
+        "l": [
+          {
+            "radius_kpc": 0.25,
+            "gas_count": 7,
+            "gas_msun": 32043.247104270642,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 4577.606731775652,
+            "gas_upper_msun": 123595.38155057243,
+            "mean_cell_msun": 4577.606729181521,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 0.5,
+            "gas_count": 81,
+            "gas_msun": 370786.14497509634,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 151061.02198264303,
+            "gas_upper_msun": 819391.6047538035,
+            "mean_cell_msun": 4577.606728087609,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 1.0,
+            "gas_count": 739,
+            "gas_msun": 3382851.3736676755,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 2000414.1430339117,
+            "gas_upper_msun": 4563873.905034373,
+            "mean_cell_msun": 4577.606730267491,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 2.0,
+            "gas_count": 5695,
+            "gas_msun": 26069469.520789865,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 20731980.376323055,
+            "gas_upper_msun": 31287940.833367947,
+            "mean_cell_msun": 4577.606588373988,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 4.0,
+            "gas_count": 45145,
+            "gas_msun": 206656015.54582343,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 186084257.87841266,
+            "gas_upper_msun": 228170759.26604253,
+            "mean_cell_msun": 4577.6058377632835,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 8.0,
+            "gas_count": 362205,
+            "gas_msun": 1658030433.265189,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 1574452627.7076778,
+            "gas_upper_msun": 1743100530.8949091,
+            "mean_cell_msun": 4577.60227844781,
+            "coarse_cdm_fraction": null
+          }
+        ],
+        "q": [
+          {
+            "radius_kpc": 0.25,
+            "gas_count": 7,
+            "gas_msun": 32067.797228289182,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 4581.1138833090135,
+            "gas_upper_msun": 123690.07523412575,
+            "mean_cell_msun": 4581.1138897555975,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 0.5,
+            "gas_count": 81,
+            "gas_msun": 371070.2271005507,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 151176.75873181067,
+            "gas_upper_msun": 820019.3949162863,
+            "mean_cell_msun": 4581.113914821613,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 1.0,
+            "gas_count": 739,
+            "gas_msun": 3385443.229931168,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 2001946.8042900467,
+            "gas_upper_msun": 4567370.638414526,
+            "mean_cell_msun": 4581.1139782559785,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 2.0,
+            "gas_count": 5695,
+            "gas_msun": 26089443.175759394,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 20747864.603368063,
+            "gas_upper_msun": 31311912.73334218,
+            "mean_cell_msun": 4581.113814883124,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 4.0,
+            "gas_count": 43507,
+            "gas_msun": 206686047.99163094,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 184146728.38862333,
+            "gas_upper_msun": 231360296.39698187,
+            "mean_cell_msun": 4750.638931473807,
+            "coarse_cdm_fraction": null
+          },
+          {
+            "radius_kpc": 8.0,
+            "gas_count": 280902,
+            "gas_msun": 1660618758.5549874,
+            "star_count": 0,
+            "star_msun": 0.0,
+            "sink_count": 0,
+            "sink_msun": 0.0,
+            "fine_cdm_count": 0,
+            "fine_cdm_msun": 0.0,
+            "coarse_cdm_count": 0,
+            "coarse_cdm_msun": 0.0,
+            "gas_lower_msun": 1518991222.0281212,
+            "gas_upper_msun": 1829567417.644026,
+            "mean_cell_msun": 5911.7370419398485,
+            "coarse_cdm_fraction": null
+          }
+        ]
+      }
+    }
+  },
+  "apertures": "Proper spheres at the gas density peaks and any selected RAR stellar centre.",
+  "verified_rar_report": true,
+  "bound": "Conditional upper bound on finest CDM count for any 200-critical sphere. LCDM only."
+}

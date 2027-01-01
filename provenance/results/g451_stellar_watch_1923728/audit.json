@@ -1,0 +1,251 @@
+{
+  "stage": "step621",
+  "pair": "1890162",
+  "writers": {
+    "l": "1804836",
+    "q": "1804835"
+  },
+  "pair_revision": "fde0fee293469be4982a24d99b1214a50b88779d",
+  "census": {
+    "l": {
+      "particles": 51043042,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0.0,
+      "active_initial_stellar_mass_code": 0.0
+    },
+    "q": {
+      "particles": 0,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0.0,
+      "active_initial_stellar_mass_code": 0.0
+    }
+  },
+  "next": null,
+  "triggered": false,
+  "gas_peak_motion": {
+    "l": {
+      "samples": [
+        {
+          "radius_proper_kpc": 0.25,
+          "vphi_kms": 0.027366098576363088,
+          "vr_rms_kms": 1.8767397932358862,
+          "sigma_phi_kms": 0.5481000361431492,
+          "largest_cell_proper_kpc": 0.18095206069858222,
+          "direction": 0,
+          "flags": [
+            "radial_resolution",
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -1.523759516390672,
+          "vr_rms_peculiar_kms": 1.5955937565830616,
+          "hubble_speed_kms": 3.339820054825271,
+          "vr_mean_proper_kms": 1.816060538434599
+        },
+        {
+          "radius_proper_kpc": 0.5,
+          "vphi_kms": -0.06515981661566067,
+          "vr_rms_kms": 4.163271413896852,
+          "sigma_phi_kms": 0.7180104315211452,
+          "largest_cell_proper_kpc": 0.18095206069858222,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -2.5556710395347944,
+          "vr_rms_peculiar_kms": 2.6186184213848733,
+          "hubble_speed_kms": 6.679640109650542,
+          "vr_mean_proper_kms": 4.123969070115748
+        },
+        {
+          "radius_proper_kpc": 1.0,
+          "vphi_kms": -0.02041414640824351,
+          "vr_rms_kms": 9.359740967177933,
+          "sigma_phi_kms": 1.059511052091074,
+          "largest_cell_proper_kpc": 0.18095206069858222,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -4.047983496048019,
+          "vr_rms_peculiar_kms": 4.158205705407415,
+          "hubble_speed_kms": 13.359280219301084,
+          "vr_mean_proper_kms": 9.311296723253065
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "vphi_kms": 0.06061824199984145,
+          "vr_rms_kms": 20.173711308620433,
+          "sigma_phi_kms": 1.425235074898729,
+          "largest_cell_proper_kpc": 0.18095206069858222,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -6.583172826025914,
+          "vr_rms_peculiar_kms": 6.699474465373893,
+          "hubble_speed_kms": 26.718560438602168,
+          "vr_mean_proper_kms": 20.135387612576253
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "vphi_kms": -0.06616977212407035,
+          "vr_rms_kms": 43.903323402123696,
+          "sigma_phi_kms": 2.4707465196070224,
+          "largest_cell_proper_kpc": 0.18095206069858222,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -9.605151078405743,
+          "vr_rms_peculiar_kms": 9.925681666649849,
+          "hubble_speed_kms": 53.437120877204336,
+          "vr_mean_proper_kms": 43.831969798798596
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "vphi_kms": 0.11881058331191652,
+          "vr_rms_kms": 95.66508406792289,
+          "sigma_phi_kms": 3.5149562233082814,
+          "largest_cell_proper_kpc": 0.18095206069858222,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -11.261485518704404,
+          "vr_rms_peculiar_kms": 11.697444627889357,
+          "hubble_speed_kms": 106.87424175440867,
+          "vr_mean_proper_kms": 95.61275623570427
+        }
+      ],
+      "intervals": [],
+      "isolated_samples": [],
+      "outermost_interval_sample_proper_kpc": null
+    },
+    "q": {
+      "samples": [
+        {
+          "radius_proper_kpc": 0.25,
+          "vphi_kms": 9.052686513574742e-05,
+          "vr_rms_kms": 1.3267524233765606,
+          "sigma_phi_kms": 0.01023987729486435,
+          "largest_cell_proper_kpc": 0.3619041213971628,
+          "direction": 0,
+          "flags": [
+            "radial_resolution",
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.005359310637747589,
+          "vr_rms_peculiar_kms": 0.007577827358045216,
+          "hubble_speed_kms": 1.321382296337258,
+          "vr_mean_proper_kms": 1.3267416069750055
+        },
+        {
+          "radius_proper_kpc": 0.5,
+          "vphi_kms": -0.00038390312857193695,
+          "vr_rms_kms": 2.660970031018648,
+          "sigma_phi_kms": 0.017399575085252868,
+          "largest_cell_proper_kpc": 0.3619041213971628,
+          "direction": 0,
+          "flags": [
+            "radial_resolution",
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.01814585055049615,
+          "vr_rms_peculiar_kms": 0.025424220885871342,
+          "hubble_speed_kms": 2.642764592674516,
+          "vr_mean_proper_kms": 2.660910443225012
+        },
+        {
+          "radius_proper_kpc": 1.0,
+          "vphi_kms": -0.0006240570254063791,
+          "vr_rms_kms": 5.318310204162288,
+          "sigma_phi_kms": 0.035299214071717704,
+          "largest_cell_proper_kpc": 0.3619041213971628,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.03267993355123776,
+          "vr_rms_peculiar_kms": 0.046294420826399105,
+          "hubble_speed_kms": 5.285529185349032,
+          "vr_mean_proper_kms": 5.31820911890027
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "vphi_kms": -0.001014006610300335,
+          "vr_rms_kms": 10.637782697236231,
+          "sigma_phi_kms": 0.06857128721543575,
+          "largest_cell_proper_kpc": 0.7238082427943257,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.06650720752070383,
+          "vr_rms_peculiar_kms": 0.09509201525862619,
+          "hubble_speed_kms": 10.571058370698063,
+          "vr_mean_proper_kms": 10.637565578218767
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "vphi_kms": -0.0029999363248889984,
+          "vr_rms_kms": 21.274743658554456,
+          "sigma_phi_kms": 0.1350522724652339,
+          "largest_cell_proper_kpc": 1.4476164855886513,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.13217938120377293,
+          "vr_rms_peculiar_kms": 0.19108535775751345,
+          "hubble_speed_kms": 21.142116741396126,
+          "vr_mean_proper_kms": 21.2742961225999
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "vphi_kms": 0.0006595553325520194,
+          "vr_rms_kms": 42.55030689787965,
+          "sigma_phi_kms": 0.27267914393357073,
+          "largest_cell_proper_kpc": 2.8952329711773026,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.26517868526413463,
+          "vr_rms_peculiar_kms": 0.3827022232990352,
+          "hubble_speed_kms": 42.28423348279225,
+          "vr_mean_proper_kms": 42.549412168056385
+        }
+      ],
+      "intervals": [],
+      "isolated_samples": [],
+      "outermost_interval_sample_proper_kpc": null
+    }
+  },
+  "snapshots": [
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5"
+  ],
+  "evidence": {
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/COMPLETE": "86b1d8797da3afdf785cced0c66dc43e69daa615fa345b25a6a06fe56f376277",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/artifacts.sha256": "9d028acfb360dbcea9b0b2754dcb0044044c59dc94f8a71f34d638fce1bc6874",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/revision.txt": "e973280e25c66b72b948fbd0bbe23f2b8273fbaeb7b8d407f636d4f3c5b5f8ad",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/report.json": "da6f0e1907a3a67f86074dceb2187d46e8cc70dec3729a3fb39442325f46adad",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/measurements.json": "d8239a7058deee93b5e74f47ae6826662065c0c215b92cdef99fbc03f6978dd3",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/sources.sha256": "5a84530c2b546513ec967de233117c145330df9a947f2a5241fed127a2bee450",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1890162/snapshots.txt": "bbef161798a65ff330971088dbc2c00fc85d990bd9d0feea9ce2bf4aba774536",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/COMPLETE": "2fd2f980278ffcdc1223b64664fe377e5043d087eec38cba3cfa092d286c1806",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/artifacts.sha256": "5b0135e64a2854c0e98c7e9e9cfdb139628ec583f5378fab5627994966358830",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/summary.json": "9a466b9574074e4afaab59a0f216d8ddf7c691f7223923750be387ce425c85f0",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/checkpoint.sha256": "23fb855b91261952fee095488c8588e99223c76c82c910fc3c62ab7b1d974b1b",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/COMPLETE": "944fadfca78d7a8da94b4d11f0b52633f810ddcf99df09dad3cdbfd07cf02b5a",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/artifacts.sha256": "ea914b4762f0295add8e8c88a9e7b2e03dee0f48ef583069e0fab9590863f4b6",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/summary.json": "dbbf5ab4e08b733af7a1999bbb106a268ee47b6bb475404dbaa5fdf45b4de4c4",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/checkpoint.sha256": "bbe8d8c153e4edaf4a5fcfe3be9280853e1c99394144bd76c417a4032271fee2"
+  }
+}

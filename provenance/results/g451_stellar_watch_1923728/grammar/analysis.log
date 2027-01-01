@@ -1,0 +1,2 @@
+l {'particles': 51043042, 'cdm': 51043042, 'stars': 0, 'stellar_mass_code': 0.0, 'sinks': 0, 'sink_mass_code': 0.0, 'cloud_samples': 0, 'fine_cdm': 32763848, 'dark_mass_code': 0.8434866692791794, 'gas_cells': 52612253, 'gas_mass_code': 0.15651333072082943}
+q {'particles': 0, 'cdm': 0, 'stars': 0, 'stellar_mass_code': 0.0, 'sinks': 0, 'sink_mass_code': 0.0, 'cloud_samples': 0, 'gas_cells': 48559365, 'gas_mass_code': 1.0000000242607905}

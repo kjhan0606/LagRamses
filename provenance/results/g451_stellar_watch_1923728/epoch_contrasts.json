@@ -1,0 +1,36 @@
+{
+  "stage": "step621",
+  "aexp": 0.020007157295233988,
+  "projection_status": "no_common_stellar_streaming",
+  "stars": {
+    "l": 0,
+    "q": 0
+  },
+  "rotation_shape": {
+    "stage": "step621",
+    "aexp": 0.020007157295233988,
+    "intervals": [],
+    "status": "no_stellar_pair"
+  },
+  "equal_acceleration": {
+    "stage": "step621",
+    "status": "no_common_stellar_streaming",
+    "comparisons": [],
+    "common_projected_inclinations_deg": [],
+    "outward_low_acceleration": {
+      "reference_gbar_m_s2": 1.2e-10,
+      "native_intervals": [],
+      "intervals": [],
+      "common_projected_inclinations_deg": []
+    }
+  },
+  "outward_low_acceleration_coverage": {
+    "reference_gbar_m_s2": 1.2e-10,
+    "native": {
+      "bounds_m_s2": [],
+      "width_dex": 0.0
+    },
+    "projected": []
+  },
+  "scope": "The slope comparison fixes proper radius. The RAR comparison fixes baryonic acceleration and permits different radii. Coverage counts the union of declining branches below the reference scale separately for intrinsic rotation and each inclination. A union can span multiple radial segments and viewing azimuths. Neither comparison establishes stellar spin stability, particle resolution or convergence between zoom levels."
+}

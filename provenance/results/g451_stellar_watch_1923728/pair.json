@@ -1,0 +1,90 @@
+{
+  "stage": "step621",
+  "aexp": 0.020007157295233988,
+  "proper_radii_kpc": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0,
+    12.0,
+    16.0,
+    20.87
+  ],
+  "grid": {
+    "base_level": 10,
+    "base_cells": 128,
+    "base_cell_kpc": 0.7238082427943257,
+    "inner": {
+      "base_level": 13,
+      "base_cell_kpc": 0.0904760303492907,
+      "measured_radii_kpc": [
+        0.25,
+        0.5,
+        1.0,
+        2.0
+      ],
+      "adopted_radii_kpc": [
+        0.25,
+        0.5,
+        1.0
+      ]
+    }
+  },
+  "models": {
+    "l": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+      "stars": 0,
+      "cdm_records": 51043042,
+      "associations": 0,
+      "rings": [],
+      "radial_velocity_frame": "proper",
+      "hubble_kms_per_kpc": 13.359280219301084,
+      "background_inward_m_s2_per_kpc": 2.891764271703756e-12,
+      "status": "no_stars",
+      "available_ids": [],
+      "stellar_centres": []
+    },
+    "q": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+      "stars": 0,
+      "cdm_records": 0,
+      "associations": 0,
+      "rings": [],
+      "radial_velocity_frame": "proper",
+      "hubble_kms_per_kpc": 5.285529185349032,
+      "background_inward_m_s2_per_kpc": 4.524756263653495e-13,
+      "status": "no_stars",
+      "available_ids": [],
+      "stellar_centres": []
+    }
+  },
+  "common_streaming_rings": [],
+  "native_streaming_radii_kpc": {
+    "l": [],
+    "q": []
+  },
+  "fixed_source_scope": "Fixed-source QUMOND uses gas, stars and sinks in periodic cutouts with zero imposed external acceleration. Each model uses its own stellar frame and gas-plus-stars empirical reference. The Lambda CDM cutouts also give Newtonian forces with and without CDM.",
+  "gas_tracer_scope": "The two density weights sample the same peculiar cell velocities in the stellar midplane. The tagged weight follows gas advected from the initial G451 mask.",
+  "scope": "Independent stellar associations with a majority of G451 tracer gas within a cube of side 2 proper kpc centred on each stellar centroid.",
+  "stellar_frame_gas_rotation": {
+    "stage": "step621",
+    "aexp": 0.020007157295233988,
+    "models": {
+      "l": {
+        "status": "no_stars",
+        "stars_in_box": 0,
+        "rotation": null
+      },
+      "q": {
+        "status": "no_stars",
+        "stars_in_box": 0,
+        "rotation": null
+      }
+    },
+    "common_adjacent_radii_proper_kpc": null,
+    "scope": "Gas rotation about each stellar spin axis at the sampled proper radii. An interval requires consecutive resolved rings of one sign with mean azimuthal speed above both the proper radial rms and the azimuthal dispersion. The outermost sample does not locate a disc edge. Force and RAR cuts apply separately."
+  },
+  "particle_scope": "A positive enclosed coarse CDM count excludes a Lambda CDM ring from the RAR. Gas rotation is measured independently. Zero enclosed coarse particles cannot exclude tides from outside the sphere."
+}

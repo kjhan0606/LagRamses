@@ -1,0 +1,1 @@
+Existing paired snapshots only. No simulation, dumps or backups.

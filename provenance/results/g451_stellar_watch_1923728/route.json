@@ -1,0 +1,51 @@
+{
+  "test": "Synthetic plans and submissions only",
+  "controller": "e7331a8325078fe6eef3141507d146ec789888ad",
+  "observer": "1f1bae12226062ac0e4dee6b3ed6d0088e05d835",
+  "transitions": [
+    [
+      "z39",
+      "z29"
+    ],
+    [
+      "z29",
+      "z24"
+    ],
+    [
+      "z24",
+      "z19"
+    ],
+    [
+      "z19",
+      "z14"
+    ],
+    [
+      "z14",
+      "z9"
+    ],
+    [
+      "z9",
+      "z7"
+    ],
+    [
+      "z7",
+      "z4"
+    ],
+    [
+      "z4",
+      "z3"
+    ],
+    [
+      "z3",
+      "z2"
+    ],
+    [
+      "z2",
+      "z1"
+    ],
+    [
+      "z1",
+      "z0"
+    ]
+  ]
+}
