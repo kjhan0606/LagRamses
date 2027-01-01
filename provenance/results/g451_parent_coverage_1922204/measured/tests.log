@@ -1,0 +1,9 @@
+test_boundary_and_axis_order (__main__.ParentCoverage.test_boundary_and_axis_order) ... ok
+test_mask_does_not_imply_trace (__main__.ParentCoverage.test_mask_does_not_imply_trace) ... ok
+test_missing_trace (__main__.ParentCoverage.test_missing_trace) ... ok
+test_shift_and_ids (__main__.ParentCoverage.test_shift_and_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+OK

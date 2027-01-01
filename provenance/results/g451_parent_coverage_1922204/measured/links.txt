@@ -1,0 +1,12 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_l_1914121/ic12/ic_pvar_00013 /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/l/ics/level_012/ic_pvar_00001
+/gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_l_1914121/ic12/ic_refmap /gpfs/kjhan/RAR_QUMOND/analysis/g451_grafic_cutoff_1914078/l/ic12/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_l_1914121/ic11/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/l/ics/level_011/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_first_l_1914693/ic13/ic_pvar_00013 /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/l/ics/level_013/ic_pvar_00001
+/gpfs/kjhan/RAR_QUMOND/runs/g451_first_l_1914693/ic13/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/l/ics/level_013/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_first_l_1914693/ic12/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/l/ics/level_012/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_q_1914122/ic12/ic_pvar_00014 /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/q/ics/level_012/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_q_1914122/ic12/ic_refmap /gpfs/kjhan/RAR_QUMOND/analysis/g451_grafic_cutoff_1914078/q/ic12/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_l12_epoch_q_1914122/ic11/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/q/ics/level_011/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_first_q_1914869/ic13/ic_pvar_00014 /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/q/ics/level_013/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_first_q_1914869/ic13/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/q/ics/level_013/ic_refmap
+/gpfs/kjhan/RAR_QUMOND/runs/g451_first_q_1914869/ic12/ic_refmap /gpfs/kjhan/RAR_QUMOND/initial_conditions/g451_l13_ic_pair_1912083/q/ics/level_012/ic_refmap

@@ -1,0 +1,1224 @@
+{
+  "epochs": {
+    "4": {
+      "group": 650,
+      "search_proper_kpc": 45.55178842432034,
+      "masks": {
+        "l12": {
+          "first_outside_trace": null,
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 22.77589421216017,
+            "parent_particles": 413,
+            "outside_trace": 0,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 8,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 30,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 109,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 214,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 301,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 381,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": []
+        },
+        "q12": {
+          "first_outside_trace": null,
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 22.77589421216017,
+            "parent_particles": 413,
+            "outside_trace": 0,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 8,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 30,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 109,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 214,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 301,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 381,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": []
+        },
+        "l13": {
+          "first_outside_trace": null,
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 22.77589421216017,
+            "parent_particles": 413,
+            "outside_trace": 0,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 8,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 30,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 109,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 214,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 301,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 381,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": []
+        },
+        "q13": {
+          "first_outside_trace": null,
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 22.77589421216017,
+            "parent_particles": 413,
+            "outside_trace": 0,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 8,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 30,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 109,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 214,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 301,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 381,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": []
+        }
+      }
+    },
+    "1": {
+      "group": 616,
+      "search_proper_kpc": 144.0820282105282,
+      "masks": {
+        "l12": {
+          "first_outside_trace": {
+            "id": 11610282,
+            "proper_kpc": 28.024943400686155,
+            "marked_children": 4096
+          },
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 72.0410141052641,
+            "parent_particles": 1045,
+            "outside_trace": 6,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 2,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 12,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 50,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 115,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 192,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 289,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": [
+            {
+              "id": 11610282,
+              "proper_kpc": 28.024943400686155,
+              "marked_children": 4096
+            },
+            {
+              "id": 11610602,
+              "proper_kpc": 39.87598332720777,
+              "marked_children": 4096
+            },
+            {
+              "id": 9835114,
+              "proper_kpc": 42.282659052681595,
+              "marked_children": 4096
+            },
+            {
+              "id": 9931562,
+              "proper_kpc": 56.669216383739524,
+              "marked_children": 4096
+            },
+            {
+              "id": 11610474,
+              "proper_kpc": 60.76308792710589,
+              "marked_children": 4096
+            },
+            {
+              "id": 11610506,
+              "proper_kpc": 65.52311102253343,
+              "marked_children": 4096
+            }
+          ]
+        },
+        "q12": {
+          "first_outside_trace": {
+            "id": 11610282,
+            "proper_kpc": 28.024943400686155,
+            "marked_children": 4096
+          },
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 72.0410141052641,
+            "parent_particles": 1045,
+            "outside_trace": 6,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 2,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 12,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 50,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 115,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 192,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 289,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": [
+            {
+              "id": 11610282,
+              "proper_kpc": 28.024943400686155,
+              "marked_children": 4096
+            },
+            {
+              "id": 11610602,
+              "proper_kpc": 39.87598332720777,
+              "marked_children": 4096
+            },
+            {
+              "id": 9835114,
+              "proper_kpc": 42.282659052681595,
+              "marked_children": 4096
+            },
+            {
+              "id": 9931562,
+              "proper_kpc": 56.669216383739524,
+              "marked_children": 4096
+            },
+            {
+              "id": 11610474,
+              "proper_kpc": 60.76308792710589,
+              "marked_children": 4096
+            },
+            {
+              "id": 11610506,
+              "proper_kpc": 65.52311102253343,
+              "marked_children": 4096
+            }
+          ]
+        },
+        "l13": {
+          "first_outside_trace": {
+            "id": 11610282,
+            "proper_kpc": 28.024943400686155,
+            "marked_children": 32768
+          },
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 72.0410141052641,
+            "parent_particles": 1045,
+            "outside_trace": 6,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 2,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 12,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 50,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 115,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 192,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 289,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": [
+            {
+              "id": 11610282,
+              "proper_kpc": 28.024943400686155,
+              "marked_children": 32768
+            },
+            {
+              "id": 11610602,
+              "proper_kpc": 39.87598332720777,
+              "marked_children": 32768
+            },
+            {
+              "id": 9835114,
+              "proper_kpc": 42.282659052681595,
+              "marked_children": 32768
+            },
+            {
+              "id": 9931562,
+              "proper_kpc": 56.669216383739524,
+              "marked_children": 32768
+            },
+            {
+              "id": 11610474,
+              "proper_kpc": 60.76308792710589,
+              "marked_children": 32768
+            },
+            {
+              "id": 11610506,
+              "proper_kpc": 65.52311102253343,
+              "marked_children": 32768
+            }
+          ]
+        },
+        "q13": {
+          "first_outside_trace": {
+            "id": 11610282,
+            "proper_kpc": 28.024943400686155,
+            "marked_children": 32768
+          },
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 72.0410141052641,
+            "parent_particles": 1045,
+            "outside_trace": 6,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 2,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 12,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 50,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 115,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 192,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 289,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": [
+            {
+              "id": 11610282,
+              "proper_kpc": 28.024943400686155,
+              "marked_children": 32768
+            },
+            {
+              "id": 11610602,
+              "proper_kpc": 39.87598332720777,
+              "marked_children": 32768
+            },
+            {
+              "id": 9835114,
+              "proper_kpc": 42.282659052681595,
+              "marked_children": 32768
+            },
+            {
+              "id": 9931562,
+              "proper_kpc": 56.669216383739524,
+              "marked_children": 32768
+            },
+            {
+              "id": 11610474,
+              "proper_kpc": 60.76308792710589,
+              "marked_children": 32768
+            },
+            {
+              "id": 11610506,
+              "proper_kpc": 65.52311102253343,
+              "marked_children": 32768
+            }
+          ]
+        }
+      }
+    },
+    "0": {
+      "group": 451,
+      "search_proper_kpc": 230.83514719157012,
+      "masks": {
+        "l12": {
+          "first_outside_trace": null,
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 115.41757359578506,
+            "parent_particles": 1341,
+            "outside_trace": 0,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 2,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 9,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 26,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 63,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 120,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 199,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": []
+        },
+        "q12": {
+          "first_outside_trace": null,
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 115.41757359578506,
+            "parent_particles": 1341,
+            "outside_trace": 0,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 2,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 9,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 26,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 63,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 120,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 199,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": []
+        },
+        "l13": {
+          "first_outside_trace": null,
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 115.41757359578506,
+            "parent_particles": 1341,
+            "outside_trace": 0,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 2,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 9,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 26,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 63,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 120,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 199,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": []
+        },
+        "q13": {
+          "first_outside_trace": null,
+          "first_incomplete": null,
+          "first_empty": null,
+          "at_r200c": {
+            "proper_kpc": 115.41757359578506,
+            "parent_particles": 1341,
+            "outside_trace": 0,
+            "incomplete": 0,
+            "empty": 0,
+            "marked_volume_fraction": 1.0
+          },
+          "rings": [
+            {
+              "proper_kpc": 0.25,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 0.5,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 1.0,
+              "parent_particles": 0,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": null
+            },
+            {
+              "proper_kpc": 2.0,
+              "parent_particles": 2,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 4.0,
+              "parent_particles": 9,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 8.0,
+              "parent_particles": 26,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 12.0,
+              "parent_particles": 63,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 16.0,
+              "parent_particles": 120,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            },
+            {
+              "proper_kpc": 20.87,
+              "parent_particles": 199,
+              "outside_trace": 0,
+              "incomplete": 0,
+              "empty": 0,
+              "marked_volume_fraction": 1.0
+            }
+          ],
+          "outside_trace_inside_r200c": []
+        }
+      }
+    }
+  },
+  "shift_xyz": [
+    -110,
+    98,
+    56
+  ],
+  "scope": "Collisionless parent positions and inferred initial cells. Each mask is the GRAFIC input at that level. Null first radii mean none inside twice R200c. The masks do not predict actual zoom membership or QUMOND orbits."
+}
