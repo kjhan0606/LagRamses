@@ -1,0 +1,19 @@
+1917901|rar-g451-proper-rotation-history|PENDING|(Priority)|(null)
+1915477|rar-g451-l13-epoch-q|PENDING|(Priority)|(null)
+1915476|rar-g451-l13-epoch-l|PENDING|(Priority)|(null)
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+sbatch: Job 1920648 to start at 2027-01-04T14:32:22 using 1 processors on nodes grammar-debug in partition debug
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+registered 1920649
+JobId=1920649
+JobName=rar-g451-flow-fraction
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1917901(unfulfilled)
+Requeue=0
+TimeLimit=00:03:00
+SubmitTime=2027-01-01T22:43:13
+ReqTRES=cpu=1,mem=1G,node=1,billing=1
+Command=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_flow_fraction.sbatch
+VERIFIED 1920649
+Fri Jan  1 22:43:13 KST 2027
