@@ -16,6 +16,7 @@ from g451_l13_continue import L13
 from g451_l13_history import EPOCHS
 from g451_l13_restart import (
     L12, L12_NEXT, L12_REFERENCES, L12_Z49, L13_SINK_CAPACITY, Q_PARTICLE_SLOTS_PER_RANK, cost, fixed_epoch, forecast_restart,
+    projection_decision,
     particle_workspace, plan, restart_deck, setting, sink_workspace,
 )
 
@@ -124,6 +125,21 @@ class L13Restart(unittest.TestCase):
         parent = restart_deck(deck, "q", previous, A1, 1000)
         updated = restart_deck(deck, "q", previous, A1, 1000, particle_total=total)
         self.assertEqual(updated.replace(f"nparttot={total}", "nparttot=4194304"), parent)
+
+    def test_projection_decision_distinguishes_the_first_curves_from_low_acceleration(self):
+        base = dict(stage="l13-z19", status="evaluated", common_projected_inclinations_deg=[60])
+        low = dict(reference_gbar_m_s2=1.2e-10, intervals=[], common_projected_inclinations_deg=[])
+        report = dict(base, outward_low_acceleration=low)
+        self.assertEqual(projection_decision(report, "z19"), "common_rotation_only")
+        low["intervals"].append(dict(gbar_bounds_m_s2=[8.e-11, 1.2e-10], inclinations_deg=[60]))
+        low["common_projected_inclinations_deg"] = [60]
+        self.assertEqual(projection_decision(report, "z19"), "outward_low_acceleration")
+        low["common_projected_inclinations_deg"] = [75]
+        with self.assertRaisesRegex(ValueError, "interval evidence"):
+            projection_decision(report, "z19")
+        low.update(intervals=[], common_projected_inclinations_deg=[])
+        report.update(status="no_common_acceleration_interval", common_projected_inclinations_deg=[])
+        self.assertEqual(projection_decision(report, "z19"), "no_matched_projection")
 
     def test_forecast_uses_measured_intervals_and_headroom(self):
         previous = dict(aexp=A0, step=350, checkpoint_bytes=80 * 1024**3)

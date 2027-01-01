@@ -5,7 +5,6 @@ import unittest
 import numpy as np
 
 from g451_equal_acceleration import compare, compare_beams
-from g451_l13_restart import projection_decision
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g
 from ramses_snapshot_units import M_PER_KPC
 
@@ -75,7 +74,7 @@ class SameAcceleration(unittest.TestCase):
         self.assertEqual(low["gbar_bounds_m_s2"][1], G_DAGGER)
         self.assertLess(low["gbar_bounds_m_s2"][0], G_DAGGER)
         self.assertEqual(low["inclinations_deg"], [60])
-        self.assertEqual(projection_decision(result, "z3"), "outward_low_acceleration")
+        self.assertEqual(result["outward_low_acceleration"]["common_projected_inclinations_deg"], [60])
 
     def test_inner_high_and_rising_low_profiles_keep_the_first_rotation_report(self):
         for left, right in (
@@ -85,7 +84,7 @@ class SameAcceleration(unittest.TestCase):
                 report = compare(*reports(q_gbar=right, l_gbar=left))
                 self.assertEqual(report["common_projected_inclinations_deg"], [60])
                 self.assertFalse(report["outward_low_acceleration"]["intervals"])
-                self.assertEqual(projection_decision(report, "z3"), "common_rotation_only")
+                self.assertFalse(report["outward_low_acceleration"]["common_projected_inclinations_deg"])
 
     def test_low_overlap_requires_a_common_projected_inclination(self):
         native, projected = reports()
@@ -94,7 +93,7 @@ class SameAcceleration(unittest.TestCase):
         result = compare(native, projected)
         self.assertTrue(result["comparisons"])
         self.assertFalse(result["outward_low_acceleration"]["intervals"])
-        self.assertEqual(projection_decision(result, "z3"), "no_matched_projection")
+        self.assertFalse(result["outward_low_acceleration"]["common_projected_inclinations_deg"])
 
     def test_fixed_source_and_streaming_terms_recover_the_projected_difference(self):
         native, projected = reports()
