@@ -1,0 +1,3 @@
+JobID|JobName|State|Elapsed|ExitCode|SubmitLine
+1898087|rar-g451-shear-step621|COMPLETED|00:01:15|0:0|sbatch --parsable --kill-on-invalid-dep=yes -J rar-g451-shear-step621 --dependency=afterok:1890162 provenance/tools/g451_shear.sbatch b15fbb68be508d46e7f98790a58fee29901fb687 step621
+1898088|rar-g451-shear-z39|CANCELLED|00:00:00|0:0|sbatch --parsable --kill-on-invalid-dep=yes -J rar-g451-shear-z39 --dependency=afterok:1890199 provenance/tools/g451_shear.sbatch b15fbb68be508d46e7f98790a58fee29901fb687 z39
