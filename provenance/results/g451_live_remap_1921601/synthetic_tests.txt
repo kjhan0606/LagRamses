@@ -1,0 +1,9 @@
+test_complete_pair_and_changed_sink (test_g451_live_remap.Remap.test_complete_pair_and_changed_sink) ... ok
+test_exponent (test_g451_live_remap.Remap.test_exponent) ... ok
+test_no_increment_after_birth (test_g451_live_remap.Remap.test_no_increment_after_birth) ... ok
+test_volume_and_peak (test_g451_live_remap.Remap.test_volume_and_peak) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.217s
+
+OK

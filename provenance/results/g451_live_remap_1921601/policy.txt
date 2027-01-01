@@ -1,0 +1,7 @@
+/gpfs/kjhan/RAR_QUMOND/analysis/g451_live_remap_6DqvyS9f/reference/effective.nml
+/gpfs/kjhan/RAR_QUMOND/analysis/g451_live_remap_6DqvyS9f/remap/effective.nml
+Small eight-step MPI hydro test with stellar and AGN feedback, enrichment, cooling and heating.
+Dust and radiation transport disabled. LLF, four ranks, levels 3 to 10, elevated stellar efficiency.
+One unreachable output per arm at a=1.1 and t=1e100. foutput=fbackup=1e9.
+No dumps or backups. Zero snapshot bytes. Temporary cell and particle tables plus build and logs within 2 GiB.
+Free bytes 71138214412288. Only the Poisson starting vectors change between arms.
