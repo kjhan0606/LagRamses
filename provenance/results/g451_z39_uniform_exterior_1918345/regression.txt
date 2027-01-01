@@ -1,0 +1,18 @@
+test_matched_cutout_replays_on_two_parent_meshes (test_g451_parent_ring_forces.ParentRingTests.test_matched_cutout_replays_on_two_parent_meshes) ... Solving the full 16^3 parent
+Splitting the 16^3 parent at tag
+Splitting the 16^3 parent at full
+Solving the full 32^3 parent
+Splitting the 32^3 parent at tag
+Splitting the 32^3 parent at full
+ok
+test_parent_split_stays_linear_only_for_newtonian_gravity (test_g451_parent_ring_forces.ParentRingTests.test_parent_split_stays_linear_only_for_newtonian_gravity) ... ok
+test_project_across_periodic_boundary (test_g451_parent_ring_forces.ParentRingTests.test_project_across_periodic_boundary) ... ok
+test_baryon_cosmology_with_rounded_initial_matter_density (test_g451_ring_environment.RingEnvironmentTests.test_baryon_cosmology_with_rounded_initial_matter_density) ... ok
+test_complement_wraps_and_uses_parent_mean (test_g451_ring_environment.RingEnvironmentTests.test_complement_wraps_and_uses_parent_mean) ... ok
+test_external_acceleration_modifies_only_qumond (test_g451_ring_environment.RingEnvironmentTests.test_external_acceleration_modifies_only_qumond) ... ok
+test_resolved_native_ring_serializes_in_full_comparison (test_g451_ring_environment.RingEnvironmentTests.test_resolved_native_ring_serializes_in_full_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.269s
+
+OK
