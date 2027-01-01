@@ -305,7 +305,7 @@ print(plan["ranks"], plan["rank_gib"], plan["requested_hours"])' "$model")
         echo "$marker" >COMPLETE
         ;;
     plan|plan-z[0-9]*)
-        [[ ( $# == 5 || $# == 6 ) && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" ]]
+        [[ ( $# == 5 || $# == 6 || $# == 7 ) && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" ]]
         stage=$3 left=$4 right=$5 label=${mode#plan-}
         case $mode in
             plan) label=z71 ;;
@@ -320,6 +320,18 @@ print(plan["ranks"], plan["rank_gib"], plan["requested_hours"])' "$model")
         modules
         review=
         snapshots=()
+        resume_products=()
+        stopped_planner=
+        claim_resume(){
+            if [[ -n $stopped_planner ]]; then
+                if [[ $label == *-mid ]]; then
+                    grep -Fxq "$SLURM_JOB_ID" "$resume_claim/midpoint.txt"
+                else
+                    mkdir "$resume_claim"
+                    printf '%s\n' "$SLURM_JOB_ID" >"$resume_claim/planner.txt"
+                fi
+            fi
+        }
         if [[ $mode == plan ]]; then
             [[ $# == 5 ]]
             for spec in "l:$left:1801900:1802556" "q:$right:1801899:1802555"; do
@@ -361,12 +373,28 @@ print(plan["ranks"], plan["rank_gib"], plan["requested_hours"])' "$model")
                     if [[ $label == z49 ]]; then verify_reference z49; fi
                     ;;
                 *)
-                    [[ $# == 6 && $6 =~ ^[1-9][0-9]*$ && $6 != "$4" && $6 != "$5" ]]
+                    [[ ( $# == 6 || $# == 7 ) && $6 =~ ^[1-9][0-9]*$ && $6 != "$4" && $6 != "$5" ]]
                     target=${label%-mid}
                     previous=$(py -c 'import sys; from g451_l13_history import LATE_PREDECESSORS; print(LATE_PREDECESSORS[sys.argv[1]])' "$target")
                     review=$base/analysis/g451_l13_${previous}_pair_$6
                     verify "$review" "G451_L13_${previous^^}_PAIR_VERIFIED"
-                    grep -Fxq "$rev" "$review/revision.txt"
+                    review_rev=$rev
+                    # The optional seventh argument is a completed L12/L13 measurement.
+                    # Reuse the paused pair only after rechecking its recorded verdict.
+                    if [[ $# == 7 ]]; then
+                        for f in g451_l13_resume_guard g451_first_rar_observer g451_z49_registration; do
+                            show "$f.py" >"$f.py"
+                        done
+                        py g451_l13_resume_guard.py "$base" "$stage" "$label" "$left" "$right" "$6" "$7" >joint-resume.json
+                        read -r review_rev stopped_planner < <(py -c '
+import json
+record = json.load(open("joint-resume.json"))
+print(record["native_revision"], record["stopped_planner"])')
+                        resume_claim=$base/analysis/g451_l13_${target}_resume_$stopped_planner
+                        cat joint-resume.sha256 >>parents.sha256
+                        resume_products=(joint-resume.json joint-resume.sha256)
+                    fi
+                    grep -Fxq "$review_rev" "$review/revision.txt"
                     sha256sum "$review"/{COMPLETE,artifacts.sha256,rotation_review.json} >>parents.sha256
                     ;;
             esac
@@ -413,7 +441,7 @@ print(result["decision"])' "$previous")
                 [[ $projected_job =~ ^[1-9][0-9]*$ && $projected_job != "$6" ]]
                 projection=$base/analysis/g451_l13_${previous}_projected_$projected_job
                 verify "$projection" "G451_L13_${previous^^}_PROJECTED_VERIFIED"
-                grep -Fxq "$rev" "$projection/revision.txt"
+                grep -Fxq "$review_rev" "$projection/revision.txt"
                 grep -Fxq "$(sha256sum "$review/artifacts.sha256")" "$projection/parents.sha256"
                 cmp "$review/snapshots.txt" "$projection/snapshots.txt"
                 cp "$projection/equal_acceleration.json" .
@@ -428,7 +456,7 @@ PY2
 )
                 printf '%s\n' "$matched" >acceleration_coverage.txt
                 review_products+=(equal_acceleration.json acceleration_coverage.txt)
-                if [[ $matched == outward_low_acceleration ]]; then
+                if [[ $matched == outward_low_acceleration && -z $stopped_planner ]]; then
                     sha256sum --strict --status -c parents.sha256
                     sha256sum job.sbatch revision.txt parents.sha256 "${review_products[@]}" >artifacts.sha256
                     printf 'G451_L13_STELLAR_RAR_READY %s\n' "$previous" >COMPLETE
@@ -440,8 +468,9 @@ PY2
             -o JobID,AllocCPUS,NTasks,MaxRSS,State,ExitCode,ElapsedRaw >accounting.psv
         py g451_l13_restart.py "$mode" "$base" "$stage" "$left" "$right" >plan.json
         cat plan.json
-        products=(plan.json l.nml q.nml "${review_products[@]}")
+        products=(plan.json l.nml q.nml "${review_products[@]}" "${resume_products[@]}")
         if py -c 'import json; raise SystemExit(not json.load(open("plan.json"))["ready"])'; then
+            claim_resume
             output_label=$(py -c 'import json,sys; print(json.load(open("plan.json")).get("output_label", sys.argv[1]))' "$label")
             if [[ $output_label != "$label" ]]; then
                 [[ $output_label == "$label-part" ]]
@@ -516,9 +545,11 @@ raise SystemExit(not (p["free_bytes"] > p["required_free_bytes"] and
                  py "$out/g451_l13_restart.py" "plan-$midpoint" "$base" "$stage" "$left" "$right" >plan.json)
                 products+=(intermediate/plan.json intermediate/l.nml intermediate/q.nml)
                 if py -c 'import json; raise SystemExit(not json.load(open("intermediate/plan.json"))["ready"])'; then
+                    claim_resume
                     if submit "rar-g451-l13-$midpoint-plan" "$SLURM_JOB_ID" \
                         "$out/job.sbatch" "$rev" "plan-$midpoint" "$stage" "$left" "$right" "${@:6}" >"$midpoint-planner.txt"; then
                         products+=("$midpoint-planner.txt")
+                        if [[ -n $stopped_planner ]]; then cp "$midpoint-planner.txt" "$resume_claim/midpoint.txt"; fi
                         marker=G451_L13_${label^^}_INTERMEDIATE_PLANNER_SUBMITTED
                     else
                         printf 'Could not register the L13 %s checkpoint planner\n' "$midpoint" >"$midpoint-planner.failed"

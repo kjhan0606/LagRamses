@@ -6,9 +6,12 @@ import tempfile
 import unittest
 
 from g451_first_rar_observer import EPOCHS, resolve_first as resolve
+from g451_l13_history import LATE_SUCCESSORS
+from g451_l13_resume_guard import checked_resume
 
 
 EARLY = {"z49": "1919168", "z39": "1919170", "z29": "1919172"}
+NATIVE_REVISION = "f" * 40
 
 
 def resolve_first(base):
@@ -63,7 +66,7 @@ class ObserverTest(unittest.TestCase):
             "parents.sha256": self.initial + sources, "prerequisites.txt": " ".join(action),
             "first-rar.json": dict(action=action, stellar_clock=candidate), **extra})
 
-    def chain(self, epoch, *, write_comparison=True, swap=None):
+    def chain(self, epoch, *, write_comparison=True, swap=None, stopped=False):
         stage = f"l13-{epoch}"
         writers = {"l12": ["101", "102"], "l13": ["103", "104"]}
         runs = {}
@@ -89,11 +92,15 @@ class ObserverTest(unittest.TestCase):
 
         pair = self.analysis / f"g451_l13_{epoch}_pair_301"
         projection = self.analysis / f"g451_l13_{epoch}_projected_302"
-        copied = {"rotation_review.json": dict(stage=stage, decision="compare_stellar_frame_curves"),
+        copied = {"rotation_review.json": dict(stage=stage, aexp=EPOCHS[epoch],
+                                              decision="compare_stellar_frame_curves"),
                   "stellar_rar.json": profiles["l13"],
-                  "snapshots.txt": " ".join([stage, *(models[m]["snapshots"][1] for m in "lq")])}
+                  "snapshots.txt": " ".join([stage, *(models[m]["snapshots"][1] for m in "lq")]) + "\n"}
+        successor = LATE_SUCCESSORS.get(epoch)
+        stop_products = {f"{successor}-planner.txt": "303\n",
+                         "revision.txt": NATIVE_REVISION + "\n"} if stopped else {}
         parent = receipt(pair, f"G451_L13_{epoch.upper()}_PAIR_VERIFIED", **copied,
-                         **{"parents.sha256": self.initial + native, "projected-job.txt": "302"})
+                         **{"parents.sha256": self.initial + native, "projected-job.txt": "302\n", **stop_products})
         interval = dict(gbar_bounds_m_s2=[8e-11, 1e-10], inclinations_deg=[60])
         weak = dict(reference_gbar_m_s2=1.2e-10, common_projected_inclinations_deg=[60], intervals=[interval])
         result = dict(stage=stage, status="evaluated", common_projected_inclinations_deg=[60],
@@ -105,7 +112,14 @@ class ObserverTest(unittest.TestCase):
         child = receipt(projection, f"G451_L13_{epoch.upper()}_PROJECTED_VERIFIED",
                         **{"parents.sha256": record(parent, *(pair / name for name in copied)) + projected,
                            "inputs.sha256": inputs, "equal_acceleration.json": result,
-                           "projected_rotation.json": dict(stage=stage, status="evaluated")})
+                           "projected_rotation.json": dict(stage=stage, status="evaluated"),
+                           "revision.txt": NATIVE_REVISION})
+        if stopped:
+            receipt(self.analysis / f"g451_l13_{successor}_plan_303", f"G451_L13_STELLAR_RAR_READY {epoch}",
+                    **{"parents.sha256": self.initial + record(parent, child),
+                       "revision.txt": NATIVE_REVISION, "acceleration_coverage.txt": "outward_low_acceleration",
+                       "rotation_review.json": (pair / "rotation_review.json").read_text(),
+                       "equal_acceleration.json": (projection / "equal_acceleration.json").read_text()})
         clock = dict(epoch=epoch, pair_job="301", projected_job="302", lcdm_writer="103")
         if epoch in EARLY:
             self.first("REVIEW_VERIFIED", ["already-registered", epoch, "302"],
@@ -177,6 +191,47 @@ class ObserverTest(unittest.TestCase):
         for level in ("l12", "l13"):
             self.chain("z39", swap=level)
             self.assertEqual(resolve_first(self.base)["status"], "review")
+
+    def joint_measurement(self, status="no_four_way_low_acceleration_interval"):
+        self.chain("z39", stopped=True)
+        observed = resolve_first(self.base)
+        self.assertEqual(observed["status"], "ready", observed)
+        receipt(self.analysis / "g451_joint_measure_501", "G451_JOINT_RAR_VERIFIED measure ready",
+                **{"joint.json": dict(epoch="z39", status=status, aexp=EPOCHS["z39"]),
+                   "observed.json": observed, "verified.json": observed,
+                   "registrations.txt": "\n".join(("1919174", *EARLY.values()))})
+
+    def test_restart_after_rejected_joint_interval_uses_the_same_writers(self):
+        self.joint_measurement()
+        for target in ("z29", "z29-mid"):
+            result, evidence = checked_resume(self.base, "1914681", target, "103", "104", "301", "501")
+            self.assertEqual(result["target"], target)
+            self.assertEqual(result["native_revision"], NATIVE_REVISION)
+            self.assertEqual(result["stopped_planner"], "303")
+            self.assertIn(str(self.analysis / "g451_joint_measure_501/joint.json"), evidence)
+        for target, left, right in (("z24", "103", "104"), ("z29", "104", "103")):
+            with self.assertRaisesRegex(ValueError, "measured L13 writer pair"):
+                checked_resume(self.base, "1914681", target, left, right, "301", "501")
+
+    def test_valid_interval_or_an_existing_successor_cannot_authorize_restart(self):
+        self.joint_measurement("matched_support")
+        with self.assertRaisesRegex(ValueError, "without common support"):
+            checked_resume(self.base, "1914681", "z29", "103", "104", "301", "501")
+        self.joint_measurement("coarse_cdm_inside_outer_radius")
+        stop = self.analysis / "g451_l13_z29_plan_303/COMPLETE"
+        stop.write_text("G451_L13_Z29_RUNS_SUBMITTED\n")
+        with self.assertRaisesRegex(ValueError, "Unexpected completion marker"):
+            checked_resume(self.base, "1914681", "z29", "103", "104", "301", "501")
+
+    def test_restart_rechecks_the_joint_measurement_and_sources(self):
+        self.joint_measurement()
+        comparison = self.node("compare-z39", "402") / "comparison.json"
+        comparison.write_text(comparison.read_text() + "\n")
+        with self.assertRaisesRegex(ValueError, "registered inputs"):
+            checked_resume(self.base, "1914681", "z29", "103", "104", "301", "501")
+        (self.analysis / "g451_joint_measure_501/FAILED").touch()
+        with self.assertRaisesRegex(ValueError, "Invalid or failed analysis"):
+            checked_resume(self.base, "1914681", "z29", "103", "104", "301", "501")
 
 
 if __name__ == "__main__":
