@@ -1,5 +1,7 @@
 """Audit scheduled QUMOND restarts with the exact G451 binaries in a small live box."""
 import json
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 import sys
 
@@ -68,8 +70,19 @@ def measure(root):
 
 
 if __name__ == '__main__':
-    assert __debug__
-    results = {name:measure(Path(name)) for name in ('l13', 'fallback', 'l12')}
+    if not __debug__ or sys.argv[1:] not in ([], ['--parallel']):
+        raise SystemExit('Use unoptimized Python and optionally --parallel')
+    names = ('l13', 'fallback', 'l12')
+    if sys.argv[1:]:
+        # Each worker opens its own HDF5 inputs and writes only in its own
+        # directory. The fallback shares the read-only L13 cut and control.
+        with ProcessPoolExecutor(max_workers=len(names), mp_context=get_context('spawn')) as pool:
+            tasks = {name: pool.submit(measure, Path(name)) for name in names}
+        # Finish all arms before propagating a failure. An incomplete
+        # comparison must never publish a successful combined summary.
+        results = {name: task.result() for name, task in tasks.items()}
+    else:
+        results = {name:measure(Path(name)) for name in names}
     Path('summary.json').write_text(json.dumps(results, indent=2, allow_nan=False)+'\n')
     for name, report in results.items():
         print(name, report['restart'], report['end']['acceleration'])

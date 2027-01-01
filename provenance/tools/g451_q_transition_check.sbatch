@@ -2,8 +2,8 @@
 #SBATCH --job-name=rar-g451-q-transition-check
 #SBATCH --partition=debug,normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
-#SBATCH --mem=3G
+#SBATCH --cpus-per-task=3
+#SBATCH --mem=6G
 #SBATCH --time=00:05:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_q_transition_check_%j.out
@@ -16,7 +16,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 src=$base/runs/g451_q_transition_Zlm22Usm
 rev=$1
-[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ && $SLURM_NTASKS == 1 ]]
+[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ && $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 3 ]]
 show(){ git -C "$repo" show "$rev:$1"; }
 cmp "$0" <(show provenance/tools/g451_q_transition_check.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -46,7 +46,7 @@ show provenance/tools/g451_q_transition.py >g451_q_transition.py
 show provenance/results/g451_live_epoch_check_1899696/b.json >reference.json
 sha256sum job.sbatch revision.txt parents.sha256 logs.sha256 *.py hilbert.f90 reference.json >inputs.sha256
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB g451_q_transition.py
+env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE /home/kjhan/miniconda3/bin/python -IsB g451_q_transition.py --parallel
 sha256sum --strict --status -c inputs.sha256 logs.sha256 parents.sha256
 (cd "$src"; sha256sum --strict --status -c snapshots.sha256)
 sha256sum inputs.sha256 logs.sha256 parents.sha256 summary.json */comparison.json */diagnostic.json >artifacts.sha256
