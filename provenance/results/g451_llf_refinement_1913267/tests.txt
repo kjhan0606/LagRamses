@@ -1,0 +1,10 @@
+test_missing_level (__main__.CheckRefinement.test_missing_level) ... ok
+test_new_level_clock (__main__.CheckRefinement.test_new_level_clock) ... ok
+test_replay (__main__.CheckRefinement.test_replay) ... ok
+test_two_level_errors_cancel_in_global_sum (__main__.CheckRefinement.test_two_level_errors_cancel_in_global_sum) ... ok
+test_wrong_cell_sign (__main__.CheckRefinement.test_wrong_cell_sign) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.685s
+
+OK
