@@ -8,7 +8,7 @@ from unittest.mock import patch
 import h5py
 import numpy as np
 
-from g451_peak_axes import EPOCHS, RADII, contrast, sample, split
+from g451_peak_axes import EPOCHS, RADII, both_epochs, compare, contrast, sample, split
 from ramses_snapshot_units import M_PER_KPC, SnapshotUnits
 from rar_zoom_ring_forces import measure
 from test_g451_ring_environment import gas_snapshot
@@ -53,6 +53,31 @@ class GeometryTest(unittest.TestCase):
             np.testing.assert_allclose([r["mean_288"], r["mean_1152"]], radius*8./3.)
             for label, v in zip(EPOCHS, (1.5, 3.5), strict=True):
                 np.testing.assert_allclose([r[label]["median_256"], *r[label]["medians_64"]], v*radius)
+
+    def test_parallel_epoch_results_match_their_own_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            names, states, frames = [], [], {}
+            for i, t in enumerate(EPOCHS):
+                p = Path(tmp)/(t+".h5")
+                state = dict(step=621+i, aexp=.02+.005*i, box_kpc=60.+15*i,
+                             active_stars=0, births=0)
+                gas_snapshot(p, state)
+                with h5py.File(p, "r+") as h:
+                    for k in range(3):
+                        g = h[f"gravity/level_4/f_{k+1}"]
+                        g[:] = np.cos(np.arange(len(g))*(.13+.02*i+k))
+                centre = [.99-.45*i, .3, .4]
+                spin = [.4, .2, .9-i]
+                r = measure(p, RADII, [0.], centre, spin, 64)["rings"]
+                ref = [dict(r_kpc=x["radius_physical_kpc"], inward_m_s2=x["inward_force_median_m_s2"])
+                       for x in r]
+                frame = dict(xyz_box=centre, j_kpc_kms=spin, rings=ref)
+                frames[t] = dict(profiles={"one": frame}, selections=dict(tag="one", full="one"))
+                names.append(p)
+                states.append(state)
+            data = both_epochs("q", *names, *states, frames)
+            self.assertEqual(compare(data)["full"], compare(data)["tag"])
+            self.assertNotEqual(data["earlier"], data["later"])
 
     def test_leaf_sampling_and_reversed_axis(self):
         with tempfile.TemporaryDirectory() as tmp:

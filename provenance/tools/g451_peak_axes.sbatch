@@ -2,7 +2,7 @@
 #SBATCH --job-name=rar-g451-peak-axes
 #SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=4G
 #SBATCH --time=00:15:00
 #SBATCH --no-requeue
@@ -18,7 +18,7 @@ base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
 model=$2
 [[ $# == 2 && $rev =~ ^[a-f0-9]{40}$ && $model =~ ^[lq]$ ]]
-[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
+[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_peak_axes.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -76,10 +76,17 @@ check_run(){
          grep -Eq '^[[:space:]]*a0_mond=1\.2d-8[[:space:]]*$' effective.nml
          grep -Eq '^[[:space:]]*g_ext_mond=0\.,0\.,0\.[[:space:]]*$' effective.nml
      fi)
-    sha256sum "$path"/{COMPLETE,artifacts.sha256,checkpoint.sha256,effective.nml} >>parents.sha256
+    sha256sum "$path"/{COMPLETE,artifacts.sha256,checkpoint.sha256,effective.nml}
 }
-check_run "$old" STEP621 00004
-check_run "$new" Z39 00005
+check_run "$old" STEP621 00004 >earlier.sha256 &
+previous_pid=$!
+check_run "$new" Z39 00005 >later.sha256 &
+current_pid=$!
+status=0
+wait "$previous_pid" || status=$?
+wait "$current_pid" || status=$?
+(( status == 0 ))
+cat earlier.sha256 later.sha256 >>parents.sha256
 grep -Fq '"hydro_transport": "llf_sonic_minmod"' "$new/policy.json"
 sha256sum "$new/policy.json" >>parents.sha256
 for name in g451_peak_axes test_g451_peak_axes g451_radial_flow zoom_paired_ages \
@@ -93,5 +100,5 @@ python=/home/kjhan/miniconda3/bin/python
 "$python" -sB g451_peak_axes.py "$model" "$old/output_00004/data_00004.h5" \
     "$new/output_00005/data_00005.h5" >axes.json
 sha256sum --strict --status -c parents.sha256
-sha256sum *.py *.json job.sbatch revision.txt model.txt policy.txt parents.sha256 validation.txt >artifacts.sha256
+sha256sum *.py *.json job.sbatch revision.txt model.txt policy.txt earlier.sha256 later.sha256 parents.sha256 validation.txt >artifacts.sha256
 echo "G451_PEAK_AXES_VERIFIED $model" >COMPLETE

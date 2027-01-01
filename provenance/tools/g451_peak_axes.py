@@ -1,6 +1,8 @@
 """Cross the two G451 gas peaks and spin axes on each native gravity field."""
 
+from concurrent.futures import ProcessPoolExecutor
 import json
+import multiprocessing
 from pathlib import Path
 import sys
 
@@ -122,6 +124,14 @@ def load(name):
     return json.loads(Path(name).read_text())
 
 
+def both_epochs(model, old, new, left, right, frames):
+    # Open a separate HDF5 file in each process. No open HDF5 handles are inherited.
+    with ProcessPoolExecutor(max_workers=2, mp_context=multiprocessing.get_context("spawn")) as pool:
+        tasks = {t: pool.submit(snapshot, Path(name), model, state, frames, t)
+                 for t, name, state in zip(EPOCHS, (old, new), (left, right), strict=True)}
+        return {t: future.result() for t, future in tasks.items()}
+
+
 def main(model, old, new):
     history = load("earlier.json")
     first = load("earlier_report.json")
@@ -139,8 +149,7 @@ def main(model, old, new):
         raise ValueError("Unexpected pair")
     np.testing.assert_allclose([left["aexp"], right["aexp"]], [.020007157295234, .025], rtol=1.e-12, atol=0)
     frames = dict(earlier=history, later=latest)
-    results = {t: snapshot(Path(name), model, state, frames, t)
-               for t, name, state in zip(EPOCHS, (old, new), (left, right), strict=True)}
+    results = both_epochs(model, old, new, left, right, frames)
     if model == "q":
         proof = load("evolution.json")["meshes"]["512"]
         for site in SITES:
