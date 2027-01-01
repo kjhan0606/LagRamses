@@ -39,7 +39,6 @@ for name in g451_rotation_extent test_g451_rotation_extent ramses_snapshot_units
 done
 sha256sum "$src"/{artifacts.sha256,COMPLETE,revision.txt,report.json,measurements.json} >parents.sha256
 module purge
-module load intel/compiler/2025.3.0
 unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE LD_LIBRARY_PATH
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 py=/home/kjhan/miniconda3/bin/python
