@@ -1,0 +1,15 @@
+test_archived_wall_time (test_g451_time_outlook.OutlookTests.test_archived_wall_time) ... ok
+test_clock_choice (test_g451_time_outlook.OutlookTests.test_clock_choice) ... ok
+test_consistent_with_independent_segmented_replay (test_g451_time_outlook.OutlookTests.test_consistent_with_independent_segmented_replay) ... ok
+test_invalid_producers (test_g451_time_outlook.OutlookTests.test_invalid_producers) ... ok
+test_invalid_reference (test_g451_time_outlook.OutlookTests.test_invalid_reference) ... ok
+test_missing_or_failed_report (test_g451_time_outlook.OutlookTests.test_missing_or_failed_report) ... ok
+test_reference_outside_short_window (test_g451_time_outlook.OutlookTests.test_reference_outside_short_window) ... ok
+test_native_reader (test_g451_llf_outlook.TestForecast.test_native_reader) ... ok
+test_pilot (test_g451_llf_outlook.TestForecast.test_pilot) ... ok
+test_synchronized (test_g451_llf_outlook.TestForecast.test_synchronized) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.010s
+
+OK

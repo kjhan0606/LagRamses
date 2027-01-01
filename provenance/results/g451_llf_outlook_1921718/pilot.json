@@ -1,0 +1,118 @@
+{
+  "basis": "pilot_estimate_only",
+  "first_hours": {
+    "l": 18.136769685308707,
+    "q": 23.406370931284414
+  },
+  "replay_of_l12_costs": {
+    "z71": {
+      "leg_hours": {
+        "l": 18.584950154704412,
+        "q": 23.93806060491616
+      },
+      "cumulative_model_hours": {
+        "l": 18.584950154704412,
+        "q": 23.93806060491616
+      },
+      "paired_hours": 23.93806060491616,
+      "wait_for_peer_hours": {
+        "l": 5.353110450211748,
+        "q": 0.0
+      }
+    },
+    "z59": {
+      "leg_hours": {
+        "l": 20.636148925038608,
+        "q": 46.99827493123516
+      },
+      "cumulative_model_hours": {
+        "l": 39.22109907974302,
+        "q": 70.93633553615132
+      },
+      "paired_hours": 70.93633553615132,
+      "wait_for_peer_hours": {
+        "l": 31.7152364564083,
+        "q": 0.0
+      }
+    },
+    "z49": {
+      "leg_hours": {
+        "l": 19.671476236020048,
+        "q": 54.100927453466014
+      },
+      "cumulative_model_hours": {
+        "l": 58.89257531576307,
+        "q": 125.03726298961733
+      },
+      "paired_hours": 125.03726298961733,
+      "wait_for_peer_hours": {
+        "l": 66.14468767385426,
+        "q": 0.0
+      }
+    },
+    "z39": {
+      "leg_hours": {
+        "l": 24.363761242602774,
+        "q": 60.59682657564697
+      },
+      "cumulative_model_hours": {
+        "l": 83.25633655836585,
+        "q": 185.6340895652643
+      },
+      "paired_hours": 185.6340895652643,
+      "wait_for_peer_hours": {
+        "l": 102.37775300689846,
+        "q": 0.0
+      }
+    }
+  },
+  "llf_reference": {
+    "l": {
+      "seconds": 17655.12,
+      "source": "two_step_probe_1913181_excludes_startup_and_io",
+      "speedup": 3.172496137097907,
+      "speedup_source": "second_LLF_update_1913181"
+    },
+    "q": {
+      "seconds": 22855,
+      "source": "completed_llf64_1910324",
+      "speedup": 3.525104406802312,
+      "speedup_source": "HLLC_shared_prefix_only_1907888_1910061"
+    }
+  },
+  "llf_z39": {
+    "overlap": {
+      "leg_hours": {
+        "l": 25.85267418664144,
+        "q": 69.20234108634065
+      },
+      "cumulative_model_hours": {
+        "l": 84.7452495024045,
+        "q": 194.23960407595797
+      },
+      "paired_hours": 194.23960407595797,
+      "wait_for_peer_hours": {
+        "l": 109.49435457355347,
+        "q": 0.0
+      },
+      "paired_change_hours": 8.605514510693666
+    },
+    "ideal": {
+      "leg_hours": {
+        "l": 32.59600399109151,
+        "q": 78.52515341423931
+      },
+      "cumulative_model_hours": {
+        "l": 91.48857930685458,
+        "q": 203.56241640385664
+      },
+      "paired_hours": 203.56241640385664,
+      "wait_for_peer_hours": {
+        "l": 112.07383709700207,
+        "q": 0.0
+      },
+      "paired_change_hours": 17.92832683859234
+    }
+  },
+  "scope": "Hours from first common output, assuming concurrent starts at each leg. No queue, analysis delays or additional split costs. Overlap and ideal MPI scaling are sensitivity tests, not uncertainty limits. The QUMOND speedup uses timings only from the common HLLC prefix before failure."
+}
