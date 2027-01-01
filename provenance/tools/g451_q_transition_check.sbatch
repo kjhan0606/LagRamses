@@ -11,7 +11,7 @@
 set -Eeuo pipefail
 umask 077
 module purge
-module load intel/compiler/2025.3.0
+# This read-only comparison uses isolated Python and the archived HDF5 files.
 base=/gpfs/kjhan/RAR_QUMOND
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 src=$base/runs/g451_q_transition_Zlm22Usm
