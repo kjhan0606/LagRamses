@@ -39,9 +39,11 @@ cmp original.f90 <(git -C "$repo" show 057190887c8c7136747de8c7921b309fee187268:
 grep -Fq 'nstep_coarse>0.and.mod(nstep_coarse,foutput)==0' original.f90
 show g451_well_clock.f90 >g451_well_clock.f90
 file=$src/amr_step.jaehyun.f90
-sed -e '/^        call synchro_hydro_fine(ilevel,-0.5\*dtnew(ilevel))$/i\        call g451_well_clock(ilevel,1)' \
+# rho_fine reuses phi for the refinement map. Sample before that write.
+sed -e '/^     if(.not.qh_evolve)call rho_fine(ilevel,icount)$/i\     call g451_well_clock(ilevel,1)' \
     -e '/^        call synchro_hydro_fine(ilevel,+0.5\*dtnew(ilevel))$/a\        call g451_well_clock(ilevel,2)' original.f90 >"$file"
-for phase in 1 2;do test "$(grep -Fxc "        call g451_well_clock(ilevel,$phase)" "$file")" = 1;done
+test "$(grep -Fxc '     call g451_well_clock(ilevel,1)' "$file")" = 1
+test "$(grep -Fxc '        call g451_well_clock(ilevel,2)' "$file")" = 1
 cmp original.f90 <(grep -v 'call g451_well_clock(' "$file")
 echo >>"$file"; cat g451_well_clock.f90 >>"$file"
 module purge
