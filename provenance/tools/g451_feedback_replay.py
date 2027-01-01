@@ -11,6 +11,7 @@ import h5py
 import numpy as np
 
 from ramses_snapshot_units import physical_units
+from g451_birth_mass import measure as donor_measurement
 from g451_first_rar_observer import parse_manifest, read_small, receipt, require_parent
 from g451_l13_history import EPOCHS, LATE_PREDECESSORS, PARTIAL_OUTPUTS, at_epoch, checkpoint_parents
 from g451_population import DEFAULT_CAPTURE_LEDGER, DM, require, snapshot, stellar_budget, transition
@@ -55,10 +56,10 @@ def compare(old, new, prefix):
 def clock(path, model):
     with h5py.File(path) as f:
         header = f["header"].attrs
-        a, box, h0 = (float(header[key]) for key in ("aexp", "boxlen_ini", "h0"))
-        proper = header.get("qumond_proper_time")
-        background = tuple(float(header[key]) for key in ("omega_m", "omega_l", "omega_k", "h0"))
-        require(int(header.get("qumond_force_enabled", 0)) == int(model == "q"), "wrong gravity flag")
+        a, box, h0 = (header[key].item() for key in ("aexp", "boxlen_ini", "h0"))
+        proper = header["qumond_proper_time"].item() if "qumond_proper_time" in header else None
+        background = tuple(header[key].item() for key in ("omega_m", "omega_l", "omega_k", "h0"))
+        require(np.asarray(header.get("qumond_force_enabled", 0)).item() == int(model == "q"), "wrong gravity flag")
     require(model != "q" or proper is not None, "missing QUMOND proper time")
     require(proper is None or math.isfinite(proper), "nonfinite proper time")
     units = physical_units(path, a, box, h0)
@@ -133,6 +134,7 @@ def replay(base, parent, child):
     run, _, product, after, policy, output, _, artifacts = current
     inputs = product("inputs.sha256")
     input_hashes = parse_manifest(inputs)
+    verify(run / "effective.nml", input_hashes["effective.nml"], evidence, stamps)
     require_parent(inputs, prior / "checkpoint.sha256", evidence)
     if level:
         require(end != "epoch" and start in checkpoint_parents(end, resolution, origin=policy.get("l12_origin")),
@@ -204,11 +206,13 @@ def replay(base, parent, child):
     if level:
         compare(saved["stellar_mass"], budget, "stellar_mass")
     clocks = feedback(first, last, model, dm, ranks, policy.get("sink_capacity", 8), audit)
+    _, donors = donor_measurement(last, run, audit, budget, resolution)
     for path, stamp in stamps.items():
         require(fingerprint(path) == stamp, f"changed input {path}")
     for name in set(evidence) - {str(p) for p in stamps}:
         read_small(Path(name), evidence)
     return dict(parent=parent, child=child, model=model, population=audit, stellar_mass=budget, feedback=clocks,
+                stellar_donors=donors,
                 status="stellar_clocks_checked" if after["active_stars"] else "no_stars",
                 headers_without_archived_digest=standalone, evidence=evidence)
 

@@ -26,6 +26,8 @@ class FeedbackReplay(unittest.TestCase):
                                    for epoch, job in (("z9", 101), ("z7", 102))]
         self.level = level
         dm = int(model == "l")
+        sph = 8.**(-13 if level == "l13_" else -12)
+        quantum = .1*sph
         for n, (run, label, a) in enumerate(((self.parent, "Z9", .1), (self.child, "Z7", .125)), 1):
             run.mkdir(parents=True)
             (run / "COMPLETE").write_text(f"G451_{level.upper()}{label}_VERIFIED {model}")
@@ -39,6 +41,9 @@ class FeedbackReplay(unittest.TestCase):
                     f"aexp={a}\nH0=70\nomega_m=.05\nunit_t={t}\nunit_l={t*1.e7/a}\nunit_d=1.e-28\n")
             with h5py.File(path, "r+") as f:
                 f["header"].attrs["aexp"] = a
+                f["header"].attrs.update(mass_sph=sph, omega_b=.05, nlevelmax=20, boxlen=1.)
+                f["particles/mass"][:] = quantum
+                f["particles/mp0"][:] = quantum
                 f["header"].attrs.update(omega_l=.95, omega_k=0., qumond_force_enabled=int(model == "q"))
                 if model == "q":
                     f["header"].attrs["qumond_proper_time"] = -1.3 if n == 1 else -.2
@@ -68,9 +73,13 @@ class FeedbackReplay(unittest.TestCase):
             (run / "policy.json").write_text(json.dumps(policy))
         self.first = self.parent / "output_00001/data_00001.h5"
         self.last = self.child / "output_00002/data_00002.h5"
+        (self.child / "effective.nml").write_text(
+            "rar_birth_level=20\nlevelmax=20\nm_star=.1\nf_w=0.\nboxlen=1.\n")
+        volume = 8.**-20
+        d = quantum/volume
         for rank, star, when in [(0, 25, "-1.0"), (1, 22, "-1.25D+00")]:
             (self.child / f"rank_{rank}.log").write_text("" if empty else
-                f"RAR_STELLAR_BIRTH_V1 5 20 3 {star} {when} 1 .01 1 1 0 0 0 0\n")
+                f"RAR_STELLAR_BIRTH_V1 5 20 3 {star} {when} {volume} {quantum} {4*d} {3*d} 0 0 0 0\n")
         audit = transition(self.first, self.last, dm, 2, self.child)
         for side in ("before", "after"):
             for k in ("feedback_age_sha256", "proper_birth_sha256", "proper_birth_range_code"):
@@ -95,7 +104,7 @@ class FeedbackReplay(unittest.TestCase):
                     keys.append(prefix + "header_00002.txt")
                 keys.extend(["inputs.sha256", "population.json", "logs.sha256"])
                 manifest(run, "logs.sha256", ["rank_0.log", "rank_1.log"])
-                manifest(run, "inputs.sha256", [(run if wrong else self.parent) / "checkpoint.sha256",
+                manifest(run, "inputs.sha256", ["effective.nml", (run if wrong else self.parent) / "checkpoint.sha256",
                          self.parent / "artifacts.sha256", self.first.with_name("header_00001.txt")])
             manifest(run, "artifacts.sha256", keys)
 
@@ -108,6 +117,8 @@ class FeedbackReplay(unittest.TestCase):
                 self.prepare(level, model)
                 report = self.check()
                 self.assertEqual(report["status"], "stellar_clocks_checked")
+                self.assertEqual(report["stellar_donors"]["fraction_of_birth_mass_below_floor"],
+                                 1. if level == "l13_" else 0.)
                 self.assertEqual(report["headers_without_archived_digest"], [])
                 self.assertEqual(report["population"]["advanced_old_stars"], 1)
                 self.assertEqual(report["population"]["advanced_new_stars"], 2)

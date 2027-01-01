@@ -29,13 +29,13 @@ trap 'echo "$LINENO" >FAILED' ERR
 echo "$rev" >revision.txt
 cp "$0" job.sbatch
 printf '%s\n' "$2" "$3" >writers.txt
-for name in g451_feedback_replay g451_population g451_live_header peak_qpp_p3_epoch ramses_snapshot_units \
+for name in g451_birth_conditions g451_birth_mass test_g451_birth_mass g451_feedback_replay g451_population g451_live_header peak_qpp_p3_epoch ramses_snapshot_units \
             g451_first_rar_observer g451_l13_history g451_z49_registration test_g451_birth_clock test_g451_feedback_replay; do
     show "provenance/tools/$name.py" >"$name.py"
 done
 show patch/lagRamses/aux/validate_smbh_capture_ledger.py >validate_smbh_capture_ledger.py
 sha256sum job.sbatch revision.txt writers.txt *.py >inputs.sha256
-"$py" -sB -m unittest -v test_g451_feedback_replay test_g451_birth_clock >tests.log 2>&1
+"$py" -sB -m unittest -v test_g451_birth_mass test_g451_feedback_replay test_g451_birth_clock >tests.log 2>&1
 "$py" -sB g451_feedback_replay.py "$base" "$2" "$3" >summary.json
 sha256sum --strict --status -c inputs.sha256
 sha256sum job.sbatch revision.txt writers.txt inputs.sha256 tests.log summary.json >artifacts.sha256
