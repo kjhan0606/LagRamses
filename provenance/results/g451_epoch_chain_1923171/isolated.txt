@@ -1,0 +1,28 @@
+Standalone import succeeded g451_forward
+Standalone import succeeded g451_pair_update
+Standalone import succeeded g451_rar_epoch
+...........................................................................
+----------------------------------------------------------------------
+Ran 75 tests in 7.151s
+
+OK
+Standalone import succeeded g451_resolution
+test_aperture_bounds (__main__.Resolution.test_aperture_bounds) ... ok
+test_bind_to_same_stellar_association_as_rar (__main__.Resolution.test_bind_to_same_stellar_association_as_rar) ... ok
+test_brute_force_radii (__main__.Resolution.test_brute_force_radii) ... ok
+test_direct_overdensity_at_a_periodic_centre (__main__.Resolution.test_direct_overdensity_at_a_periodic_centre) ... ok
+test_late_output_uses_the_epoch_in_its_stage (__main__.Resolution.test_late_output_uses_the_epoch_in_its_stage) ... l {}
+q {}
+l {}
+q {}
+ok
+test_overdensity_between_samples_is_not_excluded (__main__.Resolution.test_overdensity_between_samples_is_not_excluded) ... ok
+test_periodic_blocks_and_exact_cover (__main__.Resolution.test_periodic_blocks_and_exact_cover) ... ok
+test_seam_halo_and_diffuse_box (__main__.Resolution.test_seam_halo_and_diffuse_box) ... ok
+test_sink_and_stars (__main__.Resolution.test_sink_and_stars) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.102s
+
+OK
+Standalone import succeeded g451_rotation_extent

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "sbatch",
+    "--test-only",
+    "--kill-on-invalid-dep=yes",
+    "--dependency=afterok:1913267:1913546",
+    "g451_epoch_chain.sbatch",
+    "19bb505ac53ac0628cc5c562264d831bcb54827b",
+    "z29",
+    "1922515",
+    "19bb505ac53ac0628cc5c562264d831bcb54827b",
+    "1913267",
+    "1913546"
+  ],
+  "stdout": "",
+  "stderr": "sbatch: Job 1923161 to start at 2027-01-04T17:25:04 using 2 processors on nodes grammar015 in partition normal\n",
+  "code": 0,
+  "sha256": "f793a79a569b8ba6475e079e6976f04fec7d0d39cc2428177fd65a3b5f8404cc",
+  "submitted": false
+}
