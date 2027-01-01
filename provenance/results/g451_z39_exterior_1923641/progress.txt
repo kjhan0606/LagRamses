@@ -1,0 +1,6 @@
+Solving the full 256^3 parent
+Splitting the 256^3 parent at tag
+Splitting the 256^3 parent at full
+Solving the full 512^3 parent
+Splitting the 512^3 parent at tag
+Splitting the 512^3 parent at full

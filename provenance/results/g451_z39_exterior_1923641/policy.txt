@@ -1,0 +1,1 @@
+Read-only comparison of two verified QUMOND epochs and the z=39 uniform exterior response on the same parent mesh. Zero new simulation snapshots or backups.

@@ -1,0 +1,1609 @@
+{
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5",
+  "step": 779,
+  "redshift": 39,
+  "reference_redshift": 48.98211316298375,
+  "proper_radii_kpc": [
+    1.0,
+    2.0,
+    4.0,
+    8.0,
+    12.0,
+    16.0
+  ],
+  "meshes": {
+    "256": {
+      "cells": 256,
+      "cell_proper_kpc": 3.6177465499646537,
+      "poisson_scale": 2.0478291600406432e-24,
+      "full_residual": {
+        "newtonian": 2.0173992987510234e-12,
+        "qumond": 1.6339557096441801e-12
+      },
+      "sites": {
+        "tag": {
+          "centre_box": [
+            0.5496826171875,
+            0.5035400390625,
+            0.4747314453125
+          ],
+          "cutout_width_proper_kpc": 57.88394479943446,
+          "cutout_gas_mass_msun": 76572364857.8897,
+          "exterior_residual": {
+            "newtonian": 1.970890475101764e-12,
+            "qumond": 1.6502245084285589e-12
+          },
+          "interior_residual": {
+            "newtonian": 1.2115143787416894e-13,
+            "qumond": 6.668495304042713e-13
+          },
+          "newtonian_linearity_max_m_s2": 2.0985277800689356e-26,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "radius_in_parent_cells": 0.27641516236392244,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 21,
+              "native_qumond_m_s2": -1.443856862404373e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -1.9937546764210963e-15,
+                "full_qumond": -1.7328128527441953e-14,
+                "interior_newtonian": -1.6651565430660738e-15,
+                "interior_qumond": -1.2880159533714786e-13,
+                "exterior_newtonian": -3.4760256473002616e-16,
+                "exterior_qumond": -4.783280642680951e-15,
+                "qumond_nonadditive": 1.1593765336776084e-13,
+                "interior_qumond_with_uniform_exterior": -1.2941811246230652e-14,
+                "qumond_uniform_response": 1.1594437078096888e-13,
+                "qumond_nonadditive_minus_uniform_response": 6.5182228042588e-18,
+                "uniform_remainder_from_inside_source": 2.9254020185805783e-19,
+                "uniform_remainder_from_outside_source": 5.0779771632689106e-18
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.1822509868270608e-13,
+              "exterior_newtonian_max_variation_m_s2": 3.507996542548681e-15,
+              "uniform_response_rms_m_s2": 1.1821500946228573e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 3.6777819601509805e-17,
+              "nonadditive_minus_uniform_relative_rms": 0.0003110830103869446,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 3.240013376349401e-17,
+                "outside": 1.8062818153109572e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "radius_in_parent_cells": 0.5528303247278449,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 44,
+              "native_qumond_m_s2": -3.6348245769268274e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -3.988176990711201e-15,
+                "full_qumond": -3.464754088981189e-14,
+                "interior_newtonian": -3.326676721265915e-15,
+                "interior_qumond": -2.609343332745292e-13,
+                "exterior_newtonian": -6.962204542142492e-16,
+                "exterior_qumond": -9.561933446259827e-15,
+                "qumond_nonadditive": 2.3476651304290536e-13,
+                "interior_qumond_with_uniform_exterior": -2.583624648352613e-14,
+                "qumond_uniform_response": 2.348221955558579e-13,
+                "qumond_nonadditive_minus_uniform_response": 1.5246813723409454e-17,
+                "uniform_remainder_from_inside_source": 7.729675710055551e-18,
+                "uniform_remainder_from_outside_source": 1.2487643000230132e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 2.3724863244086805e-13,
+              "exterior_newtonian_max_variation_m_s2": 7.012705555489034e-15,
+              "uniform_response_rms_m_s2": 2.3722341389134134e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 7.023456311598788e-17,
+              "nonadditive_minus_uniform_relative_rms": 0.00029603779964250447,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 6.360900380240569e-17,
+                "outside": 3.5039422602554886e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "radius_in_parent_cells": 1.1056606494556898,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 51,
+              "native_qumond_m_s2": -6.748362140388465e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -8.046276271537892e-15,
+                "full_qumond": -7.004940427055923e-14,
+                "interior_newtonian": -6.649209586116461e-15,
+                "interior_qumond": -5.545678734300104e-13,
+                "exterior_newtonian": -1.378447555313515e-15,
+                "exterior_qumond": -1.946949967333884e-14,
+                "qumond_nonadditive": 5.012364667303214e-13,
+                "interior_qumond_with_uniform_exterior": -5.1873118249903414e-14,
+                "qumond_uniform_response": 5.011515343297733e-13,
+                "qumond_nonadditive_minus_uniform_response": 4.982556628735737e-17,
+                "uniform_remainder_from_inside_source": 1.6057539333552572e-17,
+                "uniform_remainder_from_outside_source": 2.904692616213763e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 4.841790470387258e-13,
+              "exterior_newtonian_max_variation_m_s2": 1.4079876503623096e-14,
+              "uniform_response_rms_m_s2": 4.8412690762661e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 1.3832184813466496e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.0002856832590766813,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 1.2377630784269492e-16,
+                "outside": 7.349234096590974e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "radius_in_parent_cells": 2.2113212989113795,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 55,
+              "native_qumond_m_s2": -1.4314063972286508e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -1.6332648043140494e-14,
+                "full_qumond": -1.404140681969847e-13,
+                "interior_newtonian": -1.317350128207542e-14,
+                "interior_qumond": -1.0587666895328118e-12,
+                "exterior_newtonian": -2.610023755944359e-15,
+                "exterior_qumond": -3.91871529660823e-14,
+                "qumond_nonadditive": 9.415475978221126e-13,
+                "interior_qumond_with_uniform_exterior": -1.0461951073930884e-13,
+                "qumond_uniform_response": 9.413508702465389e-13,
+                "qumond_nonadditive_minus_uniform_response": 9.715661881980571e-17,
+                "uniform_remainder_from_inside_source": 5.775011454159625e-17,
+                "uniform_remainder_from_outside_source": 6.873038761291659e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 9.734854721660584e-13,
+              "exterior_newtonian_max_variation_m_s2": 2.8256957881864996e-14,
+              "uniform_response_rms_m_s2": 9.733842612780798e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 2.855378485519597e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.00029331495612011795,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 2.61361675140857e-16,
+                "outside": 1.6173232072080846e-16
+              }
+            },
+            {
+              "radius_proper_kpc": 12.0,
+              "radius_in_parent_cells": 3.316981948367069,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 58,
+              "native_qumond_m_s2": -2.08963224245811e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -2.4651416112254154e-14,
+                "full_qumond": -2.1459914624081733e-13,
+                "interior_newtonian": -1.9524062345332194e-14,
+                "interior_qumond": -1.384577370572094e-12,
+                "exterior_newtonian": -3.810360012482814e-15,
+                "exterior_qumond": -5.907498263189635e-14,
+                "qumond_nonadditive": 1.21366106334311e-12,
+                "interior_qumond_with_uniform_exterior": -1.5726205233510005e-13,
+                "qumond_uniform_response": 1.2133682367170605e-12,
+                "qumond_nonadditive_minus_uniform_response": 1.5004784684561714e-16,
+                "uniform_remainder_from_inside_source": 1.2844766022454916e-16,
+                "uniform_remainder_from_outside_source": 1.5941727166607875e-16
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.3536900522052622e-12,
+              "exterior_newtonian_max_variation_m_s2": 4.250752974606931e-14,
+              "uniform_response_rms_m_s2": 1.3535236120108862e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 4.3162065461222934e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.00031884747465572865,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 4.1449704359500685e-16,
+                "outside": 2.769134257645601e-16
+              }
+            },
+            {
+              "radius_proper_kpc": 16.0,
+              "radius_in_parent_cells": 4.422642597822759,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 56,
+              "native_qumond_m_s2": -2.970762785205225e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -3.2097464217554104e-14,
+                "full_qumond": -2.8582625308470247e-13,
+                "interior_newtonian": -2.569326871243864e-14,
+                "interior_qumond": -1.6323104501986427e-12,
+                "exterior_newtonian": -5.315001112075473e-15,
+                "exterior_qumond": -7.851030809228802e-14,
+                "qumond_nonadditive": 1.407325228217185e-12,
+                "interior_qumond_with_uniform_exterior": -2.1155351364031568e-13,
+                "qumond_uniform_response": 1.4070665363058775e-12,
+                "qumond_nonadditive_minus_uniform_response": 2.085354438343989e-16,
+                "uniform_remainder_from_inside_source": 2.621558589730482e-16,
+                "uniform_remainder_from_outside_source": 2.8043790097144627e-16
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.6088283454553891e-12,
+              "exterior_newtonian_max_variation_m_s2": 5.683273401017428e-14,
+              "uniform_response_rms_m_s2": 1.6085901126965127e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 5.919729364381486e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.00036795282611122007,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 6.017327779865761e-16,
+                "outside": 4.312162644091504e-16
+              }
+            }
+          ],
+          "exterior_newtonian_centre_m_s2": [
+            7.686950635421169e-13,
+            5.498130331656245e-13,
+            -1.082918372597509e-12
+          ],
+          "interior_uniform_exterior_residual": {
+            "newtonian": 1.2115143787416894e-13,
+            "qumond": 1.2497088300941892e-13
+          },
+          "uniform_remainder_source_poisson_residual": {
+            "inside": 2.289243450762582e-14,
+            "outside": 3.5908277392557807e-13
+          },
+          "uniform_remainder_source_closure_m_s2": 2.6831212890110515e-25
+        },
+        "full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "cutout_width_proper_kpc": 57.88394479943446,
+          "cutout_gas_mass_msun": 76489466534.96152,
+          "exterior_residual": {
+            "newtonian": 1.976797698417666e-12,
+            "qumond": 1.6516930687244058e-12
+          },
+          "interior_residual": {
+            "newtonian": 1.2357238781842186e-13,
+            "qumond": 6.602608414731383e-13
+          },
+          "newtonian_linearity_max_m_s2": 2.610182963195284e-26,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "radius_in_parent_cells": 0.27641516236392244,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 36,
+              "native_qumond_m_s2": -2.513174544877697e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -2.8698372515468133e-15,
+                "full_qumond": -2.5425414568340618e-14,
+                "interior_newtonian": -1.9050803288540396e-15,
+                "interior_qumond": -1.5789426838269408e-13,
+                "exterior_newtonian": -9.629024231791202e-16,
+                "exterior_qumond": -1.0897652935215492e-14,
+                "qumond_nonadditive": 1.4338868337381203e-13,
+                "interior_qumond_with_uniform_exterior": -1.453054677250095e-14,
+                "qumond_uniform_response": 1.4336606261366998e-13,
+                "qumond_nonadditive_minus_uniform_response": 2.460179734699857e-17,
+                "uniform_remainder_from_inside_source": 2.0821178296853313e-17,
+                "uniform_remainder_from_outside_source": 3.012999509499703e-18
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.4531087182214797e-13,
+              "exterior_newtonian_max_variation_m_s2": 2.8316458726757217e-15,
+              "uniform_response_rms_m_s2": 1.4528485295958126e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 2.9707566683658355e-17,
+              "nonadditive_minus_uniform_relative_rms": 0.00020444145927373336,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 4.34652364709471e-17,
+                "outside": 2.153963396311586e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "radius_in_parent_cells": 0.5528303247278449,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 58,
+              "native_qumond_m_s2": -5.3566526734929173e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -5.73872891119913e-15,
+                "full_qumond": -5.0859669758795397e-14,
+                "interior_newtonian": -3.814933130307522e-15,
+                "interior_qumond": -3.2045413403173487e-13,
+                "exterior_newtonian": -1.9203387545824585e-15,
+                "exterior_qumond": -2.1759405381325794e-14,
+                "qumond_nonadditive": 2.9083797830952276e-13,
+                "interior_qumond_with_uniform_exterior": -2.906146209917379e-14,
+                "qumond_uniform_response": 2.908054071123317e-13,
+                "qumond_nonadditive_minus_uniform_response": 4.821717750675101e-17,
+                "uniform_remainder_from_inside_source": 4.1658385330335236e-17,
+                "uniform_remainder_from_outside_source": 6.096432379288322e-18
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 2.922655418301801e-13,
+              "exterior_newtonian_max_variation_m_s2": 5.6769775698327124e-15,
+              "uniform_response_rms_m_s2": 2.9221588253473694e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 5.67543131424801e-17,
+              "nonadditive_minus_uniform_relative_rms": 0.00019418749397237187,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 8.545120396187916e-17,
+                "outside": 4.447448497618699e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "radius_in_parent_cells": 1.1056606494556898,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 64,
+              "native_qumond_m_s2": -1.0367694788404815e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -1.1461257750897142e-14,
+                "full_qumond": -1.0256435333715992e-13,
+                "interior_newtonian": -7.633935456278062e-15,
+                "interior_qumond": -6.965507780035691e-13,
+                "exterior_newtonian": -3.8458002136347045e-15,
+                "exterior_qumond": -4.3741741529421606e-14,
+                "qumond_nonadditive": 6.352830575158628e-13,
+                "interior_qumond_with_uniform_exterior": -5.871138124705713e-14,
+                "qumond_uniform_response": 6.351274779561938e-13,
+                "qumond_nonadditive_minus_uniform_response": 4.367888869033091e-17,
+                "uniform_remainder_from_inside_source": 5.5256847889568614e-17,
+                "uniform_remainder_from_outside_source": 2.5380109899967902e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 5.886381123210837e-13,
+              "exterior_newtonian_max_variation_m_s2": 1.1441605285042941e-14,
+              "uniform_response_rms_m_s2": 5.885517544891514e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 1.565307801335497e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.0002659202264636358,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 2.0356594523670564e-16,
+                "outside": 9.769185195330112e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "radius_in_parent_cells": 2.2113212989113795,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 62,
+              "native_qumond_m_s2": -2.05592024440056e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -2.2845494184771194e-14,
+                "full_qumond": -2.063309397206857e-13,
+                "interior_newtonian": -1.5155872818711087e-14,
+                "interior_qumond": -1.1869042011681246e-12,
+                "exterior_newtonian": -7.747587291561025e-15,
+                "exterior_qumond": -8.82375498714407e-14,
+                "qumond_nonadditive": 1.056070066158783e-12,
+                "interior_qumond_with_uniform_exterior": -1.1833392145175778e-13,
+                "qumond_uniform_response": 1.0557765939192847e-12,
+                "qumond_nonadditive_minus_uniform_response": 5.28437372031974e-17,
+                "uniform_remainder_from_inside_source": -1.1921442157709926e-16,
+                "uniform_remainder_from_outside_source": 9.344461039477772e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.1178825006344638e-12,
+              "exterior_newtonian_max_variation_m_s2": 2.3002272418862252e-14,
+              "uniform_response_rms_m_s2": 1.1177526565036022e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 5.235171744139904e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.0004683114496531288,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 6.066704812092481e-16,
+                "outside": 2.461066497970873e-16
+              }
+            },
+            {
+              "radius_proper_kpc": 12.0,
+              "radius_in_parent_cells": 3.316981948367069,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 62,
+              "native_qumond_m_s2": -3.1184408623142276e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -3.4101860614085636e-14,
+                "full_qumond": -3.104418015462338e-13,
+                "interior_newtonian": -2.2570047661886273e-14,
+                "interior_qumond": -1.5427101801958022e-12,
+                "exterior_newtonian": -1.1776724693445173e-14,
+                "exterior_qumond": -1.3384967434621298e-13,
+                "qumond_nonadditive": 1.3529211853290618e-12,
+                "interior_qumond_with_uniform_exterior": -1.7899895093714143e-13,
+                "qumond_uniform_response": 1.3515005958804632e-12,
+                "qumond_nonadditive_minus_uniform_response": 1.0391657004456842e-16,
+                "uniform_remainder_from_inside_source": -2.4373931250805177e-16,
+                "uniform_remainder_from_outside_source": 2.0761716860816392e-16
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.4874798120283588e-12,
+              "exterior_newtonian_max_variation_m_s2": 3.452595606680806e-14,
+              "uniform_response_rms_m_s2": 1.4873584382487876e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 1.118809010829096e-15,
+              "nonadditive_minus_uniform_relative_rms": 0.0007521507194799939,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 1.2461824117799935e-15,
+                "outside": 4.694393253581755e-16
+              }
+            },
+            {
+              "radius_proper_kpc": 16.0,
+              "radius_in_parent_cells": 4.422642597822759,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 62,
+              "native_qumond_m_s2": -4.1131438924757697e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -4.5271071755225405e-14,
+                "full_qumond": -4.1408573216982763e-13,
+                "interior_newtonian": -3.00167981820473e-14,
+                "interior_qumond": -1.8060036355051262e-12,
+                "exterior_newtonian": -1.6078795710168245e-14,
+                "exterior_qumond": -1.8162124589064513e-13,
+                "qumond_nonadditive": 1.5573729656518834e-12,
+                "interior_qumond_with_uniform_exterior": -2.4339538322972e-13,
+                "qumond_uniform_response": 1.5551239860572462e-12,
+                "qumond_nonadditive_minus_uniform_response": 1.7856789740255363e-16,
+                "uniform_remainder_from_inside_source": -2.9563887200685506e-16,
+                "uniform_remainder_from_outside_source": 2.9780453543813734e-16
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.7374311678185075e-12,
+              "exterior_newtonian_max_variation_m_s2": 4.592271982791808e-14,
+              "uniform_response_rms_m_s2": 1.7373705621150753e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 1.9667706545186628e-15,
+              "nonadditive_minus_uniform_relative_rms": 0.001131999178412409,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 2.1425867096426474e-15,
+                "outside": 7.677369500923686e-16
+              }
+            }
+          ],
+          "exterior_newtonian_centre_m_s2": [
+            8.197203164401217e-13,
+            6.06374566138163e-13,
+            -1.0795280174259783e-12
+          ],
+          "interior_uniform_exterior_residual": {
+            "newtonian": 1.2357238781842186e-13,
+            "qumond": 1.2539877141976904e-13
+          },
+          "uniform_remainder_source_poisson_residual": {
+            "inside": 2.2883119731286283e-14,
+            "outside": 4.3299556991185235e-13
+          },
+          "uniform_remainder_source_closure_m_s2": 2.300113295789113e-25
+        }
+      },
+      "unsplit_sites": {
+        "old_tag": [
+          {
+            "radius_proper_kpc": 1.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -2.1494316045276256e-14,
+            "full_qumond_m_s2": -2.511419077713071e-14
+          },
+          {
+            "radius_proper_kpc": 2.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -5.181441343206351e-14,
+            "full_qumond_m_s2": -5.0165195441505484e-14
+          },
+          {
+            "radius_proper_kpc": 4.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -9.452487443030588e-14,
+            "full_qumond_m_s2": -1.0025156460592663e-13
+          },
+          {
+            "radius_proper_kpc": 8.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -2.0010506215492136e-13,
+            "full_qumond_m_s2": -2.0125485119664898e-13
+          },
+          {
+            "radius_proper_kpc": 12.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -3.1132978161593647e-13,
+            "full_qumond_m_s2": -3.0263581342127773e-13
+          },
+          {
+            "radius_proper_kpc": 16.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -4.0246833172828174e-13,
+            "full_qumond_m_s2": -4.0297909193820273e-13
+          }
+        ],
+        "old_full": [
+          {
+            "radius_proper_kpc": 1.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -2.4950182532534683e-14,
+            "full_qumond_m_s2": -2.5103764729551303e-14
+          },
+          {
+            "radius_proper_kpc": 2.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -5.304753117036709e-14,
+            "full_qumond_m_s2": -5.021660480591843e-14
+          },
+          {
+            "radius_proper_kpc": 4.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -1.0069401253149985e-13,
+            "full_qumond_m_s2": -1.013166080887542e-13
+          },
+          {
+            "radius_proper_kpc": 8.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -2.0065878979470735e-13,
+            "full_qumond_m_s2": -2.0328781136916018e-13
+          },
+          {
+            "radius_proper_kpc": 12.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -3.0942917086266457e-13,
+            "full_qumond_m_s2": -3.050804405052833e-13
+          },
+          {
+            "radius_proper_kpc": 16.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -4.0383999716421284e-13,
+            "full_qumond_m_s2": -4.068733617613595e-13
+          }
+        ]
+      },
+      "parent_gas_mass_msun": 315915391444823.6,
+      "epoch_comparison": {
+        "tag": {
+          "centre_shift_proper_kpc_at_z39": 26.182815821221183,
+          "oriented_axis_change_deg": 123.88108300016734,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -2.4675626932606692e-14,
+                "interior_qumond": -1.495462208394833e-13,
+                "exterior_qumond": -8.576359107544863e-15,
+                "qumond_nonadditive": 1.3380638740722607e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -1.7328128527441953e-14,
+                "interior_qumond": -1.2880159533714786e-13,
+                "exterior_qumond": -4.783280642680951e-15,
+                "qumond_nonadditive": 1.1593765336776084e-13
+              },
+              "evolution_in_old_frame_m_s2": -4.3856384452401856e-16,
+              "frame_change_at_z39_m_s2": 7.786062249688758e-15
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -4.933393158561995e-14,
+                "interior_qumond": -2.9970743753272884e-13,
+                "exterior_qumond": -1.7115232565053844e-14,
+                "qumond_nonadditive": 2.6753338858293236e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -3.464754088981189e-14,
+                "interior_qumond": -2.609343332745292e-13,
+                "exterior_qumond": -9.561933446259827e-15,
+                "qumond_nonadditive": 2.3476651304290536e-13
+              },
+              "evolution_in_old_frame_m_s2": -8.312638558855328e-16,
+              "frame_change_at_z39_m_s2": 1.5517654551693597e-14
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -9.835667338203495e-14,
+                "interior_qumond": -6.351931605562482e-13,
+                "exterior_qumond": -3.442882749901511e-14,
+                "qumond_nonadditive": 5.716187234401181e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -7.004940427055923e-14,
+                "interior_qumond": -5.545678734300104e-13,
+                "exterior_qumond": -1.946949967333884e-14,
+                "qumond_nonadditive": 5.012364667303214e-13
+              },
+              "evolution_in_old_frame_m_s2": -1.894891223891689e-15,
+              "frame_change_at_z39_m_s2": 3.0202160335367404e-14
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -1.973226873251708e-13,
+                "interior_qumond": -1.1042514653278259e-12,
+                "exterior_qumond": -6.997749116159547e-14,
+                "qumond_nonadditive": 9.666569944725317e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -1.404140681969847e-13,
+                "interior_qumond": -1.0587666895328118e-12,
+                "exterior_qumond": -3.91871529660823e-14,
+                "qumond_nonadditive": 9.415475978221126e-13
+              },
+              "evolution_in_old_frame_m_s2": -3.932163871478179e-15,
+              "frame_change_at_z39_m_s2": 6.084078299966427e-14
+            },
+            {
+              "radius_proper_kpc": 12.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -2.958193821714496e-13,
+                "interior_qumond": -1.3997798723989217e-12,
+                "exterior_qumond": -1.0721099095288496e-13,
+                "qumond_nonadditive": 1.2003945258242084e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -2.1459914624081733e-13,
+                "interior_qumond": -1.384577370572094e-12,
+                "exterior_qumond": -5.907498263189635e-14,
+                "qumond_nonadditive": 1.21366106334311e-12
+              },
+              "evolution_in_old_frame_m_s2": -6.816431249828117e-15,
+              "frame_change_at_z39_m_s2": 8.80366671804604e-14
+            },
+            {
+              "radius_proper_kpc": 16.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -3.9410292250205943e-13,
+                "interior_qumond": -1.6098497005960865e-12,
+                "exterior_qumond": -1.4761268721174553e-13,
+                "qumond_nonadditive": 1.3543359388955374e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -2.8582625308470247e-13,
+                "interior_qumond": -1.6323104501986427e-12,
+                "exterior_qumond": -7.851030809228802e-14,
+                "qumond_nonadditive": 1.407325228217185e-12
+              },
+              "evolution_in_old_frame_m_s2": -8.876169436143307e-15,
+              "frame_change_at_z39_m_s2": 1.1715283885350026e-13
+            }
+          ]
+        },
+        "full": {
+          "centre_shift_proper_kpc_at_z39": 0.0,
+          "oriented_axis_change_deg": 2.8452958372398154,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -2.542061349585046e-14,
+                "interior_qumond": -1.6135500395421706e-13,
+                "exterior_qumond": -1.0478049900713923e-14,
+                "qumond_nonadditive": 1.462391101351602e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -2.5425414568340618e-14,
+                "interior_qumond": -1.5789426838269408e-13,
+                "exterior_qumond": -1.0897652935215492e-14,
+                "qumond_nonadditive": 1.4338868337381203e-13
+              },
+              "evolution_in_old_frame_m_s2": 3.168487662991567e-16,
+              "frame_change_at_z39_m_s2": -3.216498387893147e-16
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -5.093269424153363e-14,
+                "interior_qumond": -3.307875522090347e-13,
+                "exterior_qumond": -2.094436536446651e-14,
+                "qumond_nonadditive": 3.012037026251113e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -5.0859669758795397e-14,
+                "interior_qumond": -3.2045413403173487e-13,
+                "exterior_qumond": -2.1759405381325794e-14,
+                "qumond_nonadditive": 2.9083797830952276e-13
+              },
+              "evolution_in_old_frame_m_s2": 7.160894356152013e-16,
+              "frame_change_at_z39_m_s2": -6.43064952876966e-16
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -1.0187768914232922e-13,
+                "interior_qumond": -6.8852063614089e-13,
+                "exterior_qumond": -4.209259696582761e-14,
+                "qumond_nonadditive": 6.205648627699597e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -1.0256435333715992e-13,
+                "interior_qumond": -6.965507780035691e-13,
+                "exterior_qumond": -4.3741741529421606e-14,
+                "qumond_nonadditive": 6.352830575158628e-13
+              },
+              "evolution_in_old_frame_m_s2": 5.610810535750283e-16,
+              "frame_change_at_z39_m_s2": -1.2477452484057262e-15
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -2.0372074784799158e-13,
+                "interior_qumond": -1.1256483715282257e-12,
+                "exterior_qumond": -8.516347650223088e-14,
+                "qumond_nonadditive": 9.906950896566216e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -2.063309397206857e-13,
+                "interior_qumond": -1.1869042011681246e-12,
+                "exterior_qumond": -8.82375498714407e-14,
+                "qumond_nonadditive": 1.056070066158783e-12
+              },
+              "evolution_in_old_frame_m_s2": 4.3293647883140604e-16,
+              "frame_change_at_z39_m_s2": -3.0431283515255297e-15
+            },
+            {
+              "radius_proper_kpc": 12.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -3.0565992743782364e-13,
+                "interior_qumond": -1.4429738351082643e-12,
+                "exterior_qumond": -1.3021590431560238e-13,
+                "qumond_nonadditive": 1.2419567263257837e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -3.104418015462338e-13,
+                "interior_qumond": -1.5427101801958022e-12,
+                "exterior_qumond": -1.3384967434621298e-13,
+                "qumond_nonadditive": 1.3529211853290618e-12
+              },
+              "evolution_in_old_frame_m_s2": 5.794869325403578e-16,
+              "frame_change_at_z39_m_s2": -5.361361040950505e-15
+            },
+            {
+              "radius_proper_kpc": 16.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -4.0747549866518744e-13,
+                "interior_qumond": -1.6843433564352761e-12,
+                "exterior_qumond": -1.7794541050180366e-13,
+                "qumond_nonadditive": 1.4195532799318197e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -4.1408573216982763e-13,
+                "interior_qumond": -1.8060036355051262e-12,
+                "exterior_qumond": -1.8162124589064513e-13,
+                "qumond_nonadditive": 1.5573729656518834e-12
+              },
+              "evolution_in_old_frame_m_s2": 6.021369038279402e-16,
+              "frame_change_at_z39_m_s2": -7.212370408468129e-15
+            }
+          ]
+        }
+      }
+    },
+    "512": {
+      "cells": 512,
+      "cell_proper_kpc": 1.8088732749823269,
+      "poisson_scale": 2.0478291600406432e-24,
+      "full_residual": {
+        "newtonian": 8.185187398878196e-12,
+        "qumond": 6.979161942121996e-12
+      },
+      "sites": {
+        "tag": {
+          "centre_box": [
+            0.5496826171875,
+            0.5035400390625,
+            0.4747314453125
+          ],
+          "cutout_width_proper_kpc": 57.88394479943446,
+          "cutout_gas_mass_msun": 76572364857.8897,
+          "exterior_residual": {
+            "newtonian": 8.10508193147706e-12,
+            "qumond": 7.001949435945258e-12
+          },
+          "interior_residual": {
+            "newtonian": 5.033885845275086e-13,
+            "qumond": 2.7608395409531732e-12
+          },
+          "newtonian_linearity_max_m_s2": 7.114677339620414e-26,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "radius_in_parent_cells": 0.5528303247278449,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 21,
+              "native_qumond_m_s2": -1.443856862404373e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -2.029830266210298e-15,
+                "full_qumond": -1.7617049712674233e-14,
+                "interior_newtonian": -1.665170665223936e-15,
+                "interior_qumond": -1.280766646841026e-13,
+                "exterior_newtonian": -3.62103889179466e-16,
+                "exterior_qumond": -4.737681548363568e-15,
+                "qumond_nonadditive": 1.1547548383960005e-13,
+                "interior_qumond_with_uniform_exterior": -1.2948475461765917e-14,
+                "qumond_uniform_response": 1.1546119657045736e-13,
+                "qumond_nonadditive_minus_uniform_response": 1.454390743848238e-17,
+                "uniform_remainder_from_inside_source": 4.992463926535268e-18,
+                "uniform_remainder_from_outside_source": 8.121785887444089e-18
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.1679372153665703e-13,
+              "exterior_newtonian_max_variation_m_s2": 3.5059285417291705e-15,
+              "uniform_response_rms_m_s2": 1.1677803990263837e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 3.551442687048539e-17,
+              "nonadditive_minus_uniform_relative_rms": 0.000304078219301701,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 3.122266890247645e-17,
+                "outside": 1.8300002193108073e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "radius_in_parent_cells": 1.1056606494556898,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 44,
+              "native_qumond_m_s2": -3.6348245769268274e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -4.044983176046235e-15,
+                "full_qumond": -3.51682307607778e-14,
+                "interior_newtonian": -3.3241867661957422e-15,
+                "interior_qumond": -2.6153037444803285e-13,
+                "exterior_newtonian": -7.087324066945321e-16,
+                "exterior_qumond": -9.634118147316646e-15,
+                "qumond_nonadditive": 2.341805293243568e-13,
+                "interior_qumond_with_uniform_exterior": -2.5808698856422327e-14,
+                "qumond_uniform_response": 2.3413876277912e-13,
+                "qumond_nonadditive_minus_uniform_response": 2.3644819334598632e-17,
+                "uniform_remainder_from_inside_source": 9.330283390877701e-18,
+                "uniform_remainder_from_outside_source": 1.4022023954466692e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 2.371654779990375e-13,
+              "exterior_newtonian_max_variation_m_s2": 7.027986922728549e-15,
+              "uniform_response_rms_m_s2": 2.3713904052975103e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 7.12262348952691e-17,
+              "nonadditive_minus_uniform_relative_rms": 0.0003003229453806011,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 6.227827145104637e-17,
+                "outside": 3.65144477405743e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "radius_in_parent_cells": 2.2113212989113795,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 51,
+              "native_qumond_m_s2": -6.748362140388465e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -8.055590932571793e-15,
+                "full_qumond": -7.014242813357545e-14,
+                "interior_newtonian": -6.608709702173462e-15,
+                "interior_qumond": -5.340044352519803e-13,
+                "exterior_newtonian": -1.3846504907609157e-15,
+                "exterior_qumond": -1.9555342145538558e-14,
+                "qumond_nonadditive": 4.820129246610565e-13,
+                "interior_qumond_with_uniform_exterior": -5.183276027466844e-14,
+                "qumond_uniform_response": 4.819675329063775e-13,
+                "qumond_nonadditive_minus_uniform_response": 4.472155047531333e-17,
+                "uniform_remainder_from_inside_source": 1.8446332266845177e-17,
+                "uniform_remainder_from_outside_source": 3.16156742140384e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 4.804675894764178e-13,
+              "exterior_newtonian_max_variation_m_s2": 1.4087832510812975e-14,
+              "uniform_response_rms_m_s2": 4.804139105695132e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 1.4102457551792684e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.0002935152726359882,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 1.2540885564805938e-16,
+                "outside": 7.414031913830945e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "radius_in_parent_cells": 4.422642597822759,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 55,
+              "native_qumond_m_s2": -1.4314063972286508e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -1.631106840179945e-14,
+                "full_qumond": -1.4027943866313465e-13,
+                "interior_newtonian": -1.3142680987312625e-14,
+                "interior_qumond": -1.0644299698449215e-12,
+                "exterior_newtonian": -2.611524827496015e-15,
+                "exterior_qumond": -3.937309052302084e-14,
+                "qumond_nonadditive": 9.468867977265476e-13,
+                "interior_qumond_with_uniform_exterior": -1.0424843926702848e-13,
+                "qumond_uniform_response": 9.466195078765632e-13,
+                "qumond_nonadditive_minus_uniform_response": 1.068559022068923e-16,
+                "uniform_remainder_from_inside_source": 5.884556748467677e-17,
+                "uniform_remainder_from_outside_source": 7.78825534986609e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.0060505099365094e-12,
+              "exterior_newtonian_max_variation_m_s2": 2.82804644905477e-14,
+              "uniform_response_rms_m_s2": 1.0059439954192942e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 2.8496464846472783e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.00028325083646417676,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 2.6255760294447964e-16,
+                "outside": 1.6272025544989705e-16
+              }
+            },
+            {
+              "radius_proper_kpc": 12.0,
+              "radius_in_parent_cells": 6.633963896734138,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 58,
+              "native_qumond_m_s2": -2.08963224245811e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -2.44267948780432e-14,
+                "full_qumond": -2.1346280869887877e-13,
+                "interior_newtonian": -1.947554897702754e-14,
+                "interior_qumond": -1.3918794038635235e-12,
+                "exterior_newtonian": -3.830393687784066e-15,
+                "exterior_qumond": -5.962033010604901e-14,
+                "qumond_nonadditive": 1.2183260906525363e-12,
+                "interior_qumond_with_uniform_exterior": -1.5690680535747597e-13,
+                "qumond_uniform_response": 1.2179437595330551e-12,
+                "qumond_nonadditive_minus_uniform_response": 1.5768911761494745e-16,
+                "uniform_remainder_from_inside_source": 1.3212328138790473e-16,
+                "uniform_remainder_from_outside_source": 1.6694591267140496e-16
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.3862128914592296e-12,
+              "exterior_newtonian_max_variation_m_s2": 4.2539711268585375e-14,
+              "uniform_response_rms_m_s2": 1.3860431385422357e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 4.343240113843876e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.0003133169616733157,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 4.194341655675902e-16,
+                "outside": 2.797568235728237e-16
+              }
+            },
+            {
+              "radius_proper_kpc": 16.0,
+              "radius_in_parent_cells": 8.845285195645518,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 56,
+              "native_qumond_m_s2": -2.970762785205225e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -3.2306780994404075e-14,
+                "full_qumond": -2.8627020304322743e-13,
+                "interior_newtonian": -2.5695051252078983e-14,
+                "interior_qumond": -1.6409183251145206e-12,
+                "exterior_newtonian": -5.3677239250308e-15,
+                "exterior_qumond": -7.858355311649039e-14,
+                "qumond_nonadditive": 1.4141341744860744e-12,
+                "interior_qumond_with_uniform_exterior": -2.1069306604601927e-13,
+                "qumond_uniform_response": 1.413667829433083e-12,
+                "qumond_nonadditive_minus_uniform_response": 2.1223514761893672e-16,
+                "uniform_remainder_from_inside_source": 2.615819122620312e-16,
+                "uniform_remainder_from_outside_source": 2.857990565802999e-16
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.633236114030406e-12,
+              "exterior_newtonian_max_variation_m_s2": 5.682216371618577e-14,
+              "uniform_response_rms_m_s2": 1.6329975925385857e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 5.966031907289342e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.00036528900237006837,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 6.032678472670131e-16,
+                "outside": 4.3670546555272454e-16
+              }
+            }
+          ],
+          "exterior_newtonian_centre_m_s2": [
+            7.686776405110285e-13,
+            5.498228575537094e-13,
+            -1.0828984578459722e-12
+          ],
+          "interior_uniform_exterior_residual": {
+            "newtonian": 5.033885845275086e-13,
+            "qumond": 5.235163874565758e-13
+          },
+          "uniform_remainder_source_poisson_residual": {
+            "inside": 9.563494928183427e-14,
+            "outside": 1.4126413163409125e-12
+          },
+          "uniform_remainder_source_closure_m_s2": 3.2204191354187074e-25
+        },
+        "full": {
+          "centre_box": [
+            0.5037841796875,
+            0.5155029296875,
+            0.4766845703125
+          ],
+          "cutout_width_proper_kpc": 57.88394479943446,
+          "cutout_gas_mass_msun": 76489466534.96152,
+          "exterior_residual": {
+            "newtonian": 8.121212661980521e-12,
+            "qumond": 6.989860408908887e-12
+          },
+          "interior_residual": {
+            "newtonian": 5.005716733898257e-13,
+            "qumond": 2.747060980157368e-12
+          },
+          "newtonian_linearity_max_m_s2": 4.328006470404559e-26,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "radius_in_parent_cells": 0.5528303247278449,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 36,
+              "native_qumond_m_s2": -2.513174544877697e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -2.868166626959269e-15,
+                "full_qumond": -2.5411399289109314e-14,
+                "interior_newtonian": -1.904801483554677e-15,
+                "interior_qumond": -1.559686722396765e-13,
+                "exterior_newtonian": -9.629442214016856e-16,
+                "exterior_qumond": -1.0904124088904048e-14,
+                "qumond_nonadditive": 1.4146421733085584e-13,
+                "interior_qumond_with_uniform_exterior": -1.4518648830990705e-14,
+                "qumond_uniform_response": 1.414366583209458e-13,
+                "qumond_nonadditive_minus_uniform_response": 2.4531826849803184e-17,
+                "uniform_remainder_from_inside_source": 2.1094575025030745e-17,
+                "uniform_remainder_from_outside_source": 3.066837692574607e-18
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.4300178875514398e-13,
+              "exterior_newtonian_max_variation_m_s2": 2.8369598564419986e-15,
+              "uniform_response_rms_m_s2": 1.4297578357600215e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 2.896839075329215e-17,
+              "nonadditive_minus_uniform_relative_rms": 0.00020257362516558114,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 4.2962435751189807e-17,
+                "outside": 2.1908021290316293e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "radius_in_parent_cells": 1.1056606494556898,
+              "parent_resolved": false,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 58,
+              "native_qumond_m_s2": -5.3566526734929173e-14,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -5.732704018022616e-15,
+                "full_qumond": -5.1094530343509044e-14,
+                "interior_newtonian": -3.8146846803452046e-15,
+                "interior_qumond": -3.173220058276698e-13,
+                "exterior_newtonian": -1.9296027818370026e-15,
+                "exterior_qumond": -2.1897294880485835e-14,
+                "qumond_nonadditive": 2.8831816839259656e-13,
+                "interior_qumond_with_uniform_exterior": -2.90468012548679e-14,
+                "qumond_uniform_response": 2.882984716755043e-13,
+                "qumond_nonadditive_minus_uniform_response": 4.0827943033307335e-17,
+                "uniform_remainder_from_inside_source": 3.9476019641537794e-17,
+                "uniform_remainder_from_outside_source": 7.242872789818331e-18
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 2.9235198018113906e-13,
+              "exterior_newtonian_max_variation_m_s2": 5.698861075721141e-15,
+              "uniform_response_rms_m_s2": 2.923021831271286e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 6.393100194721608e-17,
+              "nonadditive_minus_uniform_relative_rms": 0.00021867819026778924,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 9.034107544210993e-17,
+                "outside": 4.492353507463949e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "radius_in_parent_cells": 2.2113212989113795,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 64,
+              "native_qumond_m_s2": -1.0367694788404815e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -1.1449387427549543e-14,
+                "full_qumond": -1.0245994255020392e-13,
+                "interior_newtonian": -7.614948677520873e-15,
+                "interior_qumond": -6.891879411811228e-13,
+                "exterior_newtonian": -3.859173011453343e-15,
+                "exterior_qumond": -4.3884896488365094e-14,
+                "qumond_nonadditive": 6.331700617244245e-13,
+                "interior_qumond_with_uniform_exterior": -5.850328141675341e-14,
+                "qumond_uniform_response": 6.33161369402128e-13,
+                "qumond_nonadditive_minus_uniform_response": 3.8703411553485435e-17,
+                "uniform_remainder_from_inside_source": 4.866847070248297e-17,
+                "uniform_remainder_from_outside_source": 2.392953865967475e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 6.002347543314488e-13,
+              "exterior_newtonian_max_variation_m_s2": 1.1452009533850197e-14,
+              "uniform_response_rms_m_s2": 6.00144901965917e-13,
+              "nonadditive_minus_uniform_rms_m_s2": 1.6505618432938442e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.0002749860502716586,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 2.1271288692836595e-16,
+                "outside": 9.762894295298068e-17
+              }
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "radius_in_parent_cells": 4.422642597822759,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 62,
+              "native_qumond_m_s2": -2.05592024440056e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -2.2779456504422795e-14,
+                "full_qumond": -2.0642612569044847e-13,
+                "interior_newtonian": -1.5123517090184444e-14,
+                "interior_qumond": -1.2066611493171413e-12,
+                "exterior_newtonian": -7.769836391574554e-15,
+                "exterior_qumond": -8.848505325307908e-14,
+                "qumond_nonadditive": 1.0786832920767098e-12,
+                "interior_qumond_with_uniform_exterior": -1.1803136842513323e-13,
+                "qumond_uniform_response": 1.0779163378305651e-12,
+                "qumond_nonadditive_minus_uniform_response": 5.315180870203603e-17,
+                "uniform_remainder_from_inside_source": -1.0855626068884135e-16,
+                "uniform_remainder_from_outside_source": 9.120212278805039e-17
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.1848789231744337e-12,
+              "exterior_newtonian_max_variation_m_s2": 2.3033804704594263e-14,
+              "uniform_response_rms_m_s2": 1.1847572751290088e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 5.269992147563602e-16,
+              "nonadditive_minus_uniform_relative_rms": 0.00044477051996542037,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 6.134248289994794e-16,
+                "outside": 2.4739860466027655e-16
+              }
+            },
+            {
+              "radius_proper_kpc": 12.0,
+              "radius_in_parent_cells": 6.633963896734138,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 62,
+              "native_qumond_m_s2": -3.1184408623142276e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -3.415852888994638e-14,
+                "full_qumond": -3.104176123840835e-13,
+                "interior_newtonian": -2.2577374795615653e-14,
+                "interior_qumond": -1.5494919508444813e-12,
+                "exterior_newtonian": -1.182278002703246e-14,
+                "exterior_qumond": -1.343176199222388e-13,
+                "qumond_nonadditive": 1.3601812389814214e-12,
+                "interior_qumond_with_uniform_exterior": -1.7876654886162114e-13,
+                "qumond_uniform_response": 1.3587336024527313e-12,
+                "qumond_nonadditive_minus_uniform_response": 1.1022064250074935e-16,
+                "uniform_remainder_from_inside_source": -2.381154238128064e-16,
+                "uniform_remainder_from_outside_source": 2.0936467337926822e-16
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.531565716853705e-12,
+              "exterior_newtonian_max_variation_m_s2": 3.456007169874295e-14,
+              "uniform_response_rms_m_s2": 1.531449976858253e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 1.1291776470185392e-15,
+              "nonadditive_minus_uniform_relative_rms": 0.0007372701246788211,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 1.2586976916905845e-15,
+                "outside": 4.710774696775029e-16
+              }
+            },
+            {
+              "radius_proper_kpc": 16.0,
+              "radius_in_parent_cells": 8.845285195645518,
+              "parent_resolved": true,
+              "native_amr_resolved": true,
+              "native_distinct_leaves": 62,
+              "native_qumond_m_s2": -4.1131438924757697e-13,
+              "cutout_uniform_external_qumond_m_s2": null,
+              "inward_median_m_s2": {
+                "full_newtonian": -4.50255754700969e-14,
+                "full_qumond": -4.140228194891951e-13,
+                "interior_newtonian": -3.002945309195195e-14,
+                "interior_qumond": -1.8135685213356213e-12,
+                "exterior_newtonian": -1.612418584079446e-14,
+                "exterior_qumond": -1.820445626495119e-13,
+                "qumond_nonadditive": 1.5652099432239993e-12,
+                "interior_qumond_with_uniform_exterior": -2.4272449473280635e-13,
+                "qumond_uniform_response": 1.5629318432972743e-12,
+                "qumond_nonadditive_minus_uniform_response": 1.7862712837380272e-16,
+                "uniform_remainder_from_inside_source": -2.987459718547488e-16,
+                "uniform_remainder_from_outside_source": 2.9370444786554e-16
+              },
+              "full_qumond_outward_azimuth_fraction": 1.0,
+              "nonadditive_rms_m_s2": 1.7715118973038432e-12,
+              "exterior_newtonian_max_variation_m_s2": 4.595713176189723e-14,
+              "uniform_response_rms_m_s2": 1.7714725958711704e-12,
+              "nonadditive_minus_uniform_rms_m_s2": 1.962818518415781e-15,
+              "nonadditive_minus_uniform_relative_rms": 0.001107990593460364,
+              "uniform_remainder_source_rms_m_s2": {
+                "inside": 2.1454040838648408e-15,
+                "outside": 7.720952669092627e-16
+              }
+            }
+          ],
+          "exterior_newtonian_centre_m_s2": [
+            8.197210870027611e-13,
+            6.063632612331352e-13,
+            -1.0795233889443284e-12
+          ],
+          "interior_uniform_exterior_residual": {
+            "newtonian": 5.005716733898257e-13,
+            "qumond": 5.216729894730983e-13
+          },
+          "uniform_remainder_source_poisson_residual": {
+            "inside": 9.525169942779561e-14,
+            "outside": 1.770000827952344e-12
+          },
+          "uniform_remainder_source_closure_m_s2": 3.7161215788892237e-25
+        }
+      },
+      "unsplit_sites": {
+        "old_tag": [
+          {
+            "radius_proper_kpc": 1.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -2.1494316045276256e-14,
+            "full_qumond_m_s2": -2.495984654828451e-14
+          },
+          {
+            "radius_proper_kpc": 2.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -5.181441343206351e-14,
+            "full_qumond_m_s2": -4.9928321584715814e-14
+          },
+          {
+            "radius_proper_kpc": 4.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -9.452487443030588e-14,
+            "full_qumond_m_s2": -9.982514079784125e-14
+          },
+          {
+            "radius_proper_kpc": 8.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -2.0010506215492136e-13,
+            "full_qumond_m_s2": -2.0060606053310394e-13
+          },
+          {
+            "radius_proper_kpc": 12.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -3.1132978161593647e-13,
+            "full_qumond_m_s2": -3.0311842576671916e-13
+          },
+          {
+            "radius_proper_kpc": 16.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -4.0246833172828174e-13,
+            "full_qumond_m_s2": -4.0343613957088204e-13
+          }
+        ],
+        "old_full": [
+          {
+            "radius_proper_kpc": 1.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -2.4950182532534683e-14,
+            "full_qumond_m_s2": -2.508993784063254e-14
+          },
+          {
+            "radius_proper_kpc": 2.0,
+            "parent_resolved": false,
+            "native_qumond_m_s2": -5.304753117036709e-14,
+            "full_qumond_m_s2": -5.046058482420949e-14
+          },
+          {
+            "radius_proper_kpc": 4.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -1.0069401253149985e-13,
+            "full_qumond_m_s2": -1.0119035380225031e-13
+          },
+          {
+            "radius_proper_kpc": 8.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -2.0065878979470735e-13,
+            "full_qumond_m_s2": -2.033792919572521e-13
+          },
+          {
+            "radius_proper_kpc": 12.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -3.0942917086266457e-13,
+            "full_qumond_m_s2": -3.050364348536234e-13
+          },
+          {
+            "radius_proper_kpc": 16.0,
+            "parent_resolved": true,
+            "native_qumond_m_s2": -4.0383999716421284e-13,
+            "full_qumond_m_s2": -4.0682042620968523e-13
+          }
+        ]
+      },
+      "parent_gas_mass_msun": 315915391444823.6,
+      "epoch_comparison": {
+        "tag": {
+          "centre_shift_proper_kpc_at_z39": 26.182815821221183,
+          "oriented_axis_change_deg": 123.88108300016734,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -2.4522832725668297e-14,
+                "interior_qumond": -1.448961604987574e-13,
+                "exterior_qumond": -8.614893532358573e-15,
+                "qumond_nonadditive": 1.2902509188428444e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -1.7617049712674233e-14,
+                "interior_qumond": -1.280766646841026e-13,
+                "exterior_qumond": -4.737681548363568e-15,
+                "qumond_nonadditive": 1.1547548383960005e-13
+              },
+              "evolution_in_old_frame_m_s2": -4.370138226162135e-16,
+              "frame_change_at_z39_m_s2": 7.342796835610278e-15
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -4.902478007024809e-14,
+                "interior_qumond": -2.9282166090943256e-13,
+                "exterior_qumond": -1.7228616000544468e-14,
+                "qumond_nonadditive": 2.6124472778606427e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -3.51682307607778e-14,
+                "interior_qumond": -2.6153037444803285e-13,
+                "exterior_qumond": -9.634118147316646e-15,
+                "qumond_nonadditive": 2.341805293243568e-13
+              },
+              "evolution_in_old_frame_m_s2": -9.035415144677258e-16,
+              "frame_change_at_z39_m_s2": 1.4760090823938017e-14
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -9.791752499972813e-14,
+                "interior_qumond": -6.224543323946575e-13,
+                "exterior_qumond": -3.4603366987598165e-14,
+                "qumond_nonadditive": 5.578624908952966e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -7.014242813357545e-14,
+                "interior_qumond": -5.340044352519803e-13,
+                "exterior_qumond": -1.9555342145538558e-14,
+                "qumond_nonadditive": 4.820129246610565e-13
+              },
+              "evolution_in_old_frame_m_s2": -1.9076157981131283e-15,
+              "frame_change_at_z39_m_s2": 2.96827126642658e-14
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -1.9665854493217005e-13,
+                "interior_qumond": -1.1275425540119131e-12,
+                "exterior_qumond": -7.019893287686227e-14,
+                "qumond_nonadditive": 9.887106996119236e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -1.4027943866313465e-13,
+                "interior_qumond": -1.0644299698449215e-12,
+                "exterior_qumond": -3.937309052302084e-14,
+                "qumond_nonadditive": 9.468867977265476e-13
+              },
+              "evolution_in_old_frame_m_s2": -3.947515600933889e-15,
+              "frame_change_at_z39_m_s2": 6.032662186996929e-14
+            },
+            {
+              "radius_proper_kpc": 12.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -2.9701539373732243e-13,
+                "interior_qumond": -1.4030267203224888e-12,
+                "exterior_qumond": -1.0765892124128947e-13,
+                "qumond_nonadditive": 1.2049288030302056e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -2.1346280869887877e-13,
+                "interior_qumond": -1.3918794038635235e-12,
+                "exterior_qumond": -5.962033010604901e-14,
+                "qumond_nonadditive": 1.2183260906525363e-12
+              },
+              "evolution_in_old_frame_m_s2": -6.103032029396722e-15,
+              "frame_change_at_z39_m_s2": 8.965561706784039e-14
+            },
+            {
+              "radius_proper_kpc": 16.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -3.923997654331144e-13,
+                "interior_qumond": -1.6124323111035797e-12,
+                "exterior_qumond": -1.4793511678721005e-13,
+                "qumond_nonadditive": 1.3578157841714262e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -2.8627020304322743e-13,
+                "interior_qumond": -1.6409183251145206e-12,
+                "exterior_qumond": -7.858355311649039e-14,
+                "qumond_nonadditive": 1.4141341744860744e-12
+              },
+              "evolution_in_old_frame_m_s2": -1.1036374137767658e-14,
+              "frame_change_at_z39_m_s2": 1.1716593652765461e-13
+            }
+          ]
+        },
+        "full": {
+          "centre_shift_proper_kpc_at_z39": 0.0,
+          "oriented_axis_change_deg": 2.8452958372398154,
+          "rings": [
+            {
+              "radius_proper_kpc": 1.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -2.544649030585138e-14,
+                "interior_qumond": -1.5926551275418678e-13,
+                "exterior_qumond": -1.0502923794762125e-14,
+                "qumond_nonadditive": 1.447446720044707e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -2.5411399289109314e-14,
+                "interior_qumond": -1.559686722396765e-13,
+                "exterior_qumond": -1.0904124088904048e-14,
+                "qumond_nonadditive": 1.4146421733085584e-13
+              },
+              "evolution_in_old_frame_m_s2": 3.5655246521884204e-16,
+              "frame_change_at_z39_m_s2": -3.214614484767751e-16
+            },
+            {
+              "radius_proper_kpc": 2.0,
+              "parent_resolved_at_both": false,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -5.0940203843918345e-14,
+                "interior_qumond": -3.282856730726219e-13,
+                "exterior_qumond": -2.10617027998573e-14,
+                "qumond_nonadditive": 2.9821574801493923e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -5.1094530343509044e-14,
+                "interior_qumond": -3.173220058276698e-13,
+                "exterior_qumond": -2.1897294880485835e-14,
+                "qumond_nonadditive": 2.8831816839259656e-13
+              },
+              "evolution_in_old_frame_m_s2": 4.796190197088573e-16,
+              "frame_change_at_z39_m_s2": -6.33945519299557e-16
+            },
+            {
+              "radius_proper_kpc": 4.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -1.0186522901919377e-13,
+                "interior_qumond": -7.026752368019229e-13,
+                "exterior_qumond": -4.224698516074296e-14,
+                "qumond_nonadditive": 6.34901627290324e-13
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -1.0245994255020392e-13,
+                "interior_qumond": -6.891879411811228e-13,
+                "exterior_qumond": -4.3884896488365094e-14,
+                "qumond_nonadditive": 6.331700617244245e-13
+              },
+              "evolution_in_old_frame_m_s2": 6.748752169434619e-16,
+              "frame_change_at_z39_m_s2": -1.26958874795361e-15
+            },
+            {
+              "radius_proper_kpc": 8.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -2.0367590717729863e-13,
+                "interior_qumond": -1.1432546462667364e-12,
+                "exterior_qumond": -8.543959741788334e-14,
+                "qumond_nonadditive": 1.0083766944638055e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -2.0642612569044847e-13,
+                "interior_qumond": -1.2066611493171413e-12,
+                "exterior_qumond": -8.848505325307908e-14,
+                "qumond_nonadditive": 1.0786832920767098e-12
+              },
+              "evolution_in_old_frame_m_s2": 2.9661522004652046e-16,
+              "frame_change_at_z39_m_s2": -3.046833733196361e-15
+            },
+            {
+              "radius_proper_kpc": 12.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -3.055492379633406e-13,
+                "interior_qumond": -1.4479127283181137e-12,
+                "exterior_qumond": -1.3055441876680585e-13,
+                "qumond_nonadditive": 1.247214613370651e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -3.104176123840835e-13,
+                "interior_qumond": -1.5494919508444813e-12,
+                "exterior_qumond": -1.343176199222388e-13,
+                "qumond_nonadditive": 1.3601812389814214e-12
+              },
+              "evolution_in_old_frame_m_s2": 5.128031097172196e-16,
+              "frame_change_at_z39_m_s2": -5.3811775304600945e-15
+            },
+            {
+              "radius_proper_kpc": 16.0,
+              "parent_resolved_at_both": true,
+              "native_resolved_at_both": true,
+              "earlier_medians_m_s2": {
+                "full_qumond": -4.074831585799512e-13,
+                "interior_qumond": -1.6899511760848287e-12,
+                "exterior_qumond": -1.785876478649494e-13,
+                "qumond_nonadditive": 1.425227226065611e-12
+              },
+              "later_medians_m_s2": {
+                "full_qumond": -4.140228194891951e-13,
+                "interior_qumond": -1.8135685213356213e-12,
+                "exterior_qumond": -1.820445626495119e-13,
+                "qumond_nonadditive": 1.5652099432239993e-12
+              },
+              "evolution_in_old_frame_m_s2": 6.627323702659715e-16,
+              "frame_change_at_z39_m_s2": -7.202393279509854e-15
+            }
+          ]
+        }
+      }
+    }
+  },
+  "scope": "Fixed-source periodic forces before stellar birth. Both epochs use the same comoving footprint width. The full field is also measured at the previous comoving centre and axis, at the same proper radii. At z=39 the uniform exterior response uses the same mesh and interior source as the other solves."
+}
