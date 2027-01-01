@@ -96,3 +96,37 @@ zero backups. The output policy is in
 and the submission record is in
 `/gpfs/kjhan/RAR_QUMOND/analysis/g451_q_grid_restart_submission_zrMg5Fgd`.
 The test was pending at registration.
+
+## Reusing the gravity field at an unchanged QUMOND endpoint
+
+The first L13 QUMOND step published gravity at code time
+\(t=-76.8039181093036\) twice. The first solve at that time took
+27 iterations for each potential. The update after the stellar
+source pass took zero iterations and reported the same printed
+force norm. The step ended with zero stars and black holes.
+The second publication still assembled the source and
+reconstructed the force. The published timers cover several
+endpoint operations together, so the separate saving needs a
+paired measurement. [L13 pilot](results/g451_l13_subgrid_contract_1914693_1914869/README.md).
+
+The opt-in path uses the converged field only when every rank
+confirms the same time, scale factor, mesh and gas density and
+an empty particle and black hole roster. It validates the gas
+state before checking whether the field is reusable. It keeps
+the source generation and the saved force time history in
+the ordinary publication sequence. New stars or sink particles,
+changes in density, and a rebuilt mesh use the full solver.
+[QUMOND runtime](../patch/lagRamses/qumond_composite_runtime.f90).
+
+Grammar job 1920627 compares both code paths using the same
+binary with four MPI ranks. One pair evolves the small gas mesh
+with an empty roster. The other uses the archived star and black
+hole seeding input, where stars already form on one rank at the
+first endpoint. It compares the native snapshots and measures
+the elapsed time in each arm. The job requests 16 GiB in total
+and 12 minutes. Each arm saves one step-8 snapshot of about
+43 MiB and zero backups. The effective inputs are under
+`/gpfs/kjhan/RAR_QUMOND/runs/g451_q_force_reuse_CmAdvvU1`.
+The submission manifest is under
+`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q_force_reuse_submission_Ti30mtzQ`.
+The test was pending at registration. [Regression script](tools/g451_q_force_reuse.sbatch).
