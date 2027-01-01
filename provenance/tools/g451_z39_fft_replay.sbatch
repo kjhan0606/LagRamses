@@ -96,7 +96,7 @@ cp "$build/source/bin/"*.{o,mod} source/bin/
 src=source/patch/lagRamses
 cp "$compiler_source/$src/"{amr_index.h,qumond_composite.f90,qumond_composite_runtime.f90} "$src/"
 cp "$build/link.txt" .
-grep -Ev 'source/bin/(qumond_composite|qumond_composite_runtime)\.o$' "$build/unchanged.sha256" >unchanged.sha256
+grep -Ev 'source/bin/(qumond_composite|qumond_composite_runtime)\.(o|mod)$' "$build/unchanged.sha256" >unchanged.sha256
 grep 'source/bin/restore_hdf5\.o$' "$build/binary.sha256" >>unchanged.sha256
 sha256sum --strict --status -c unchanged.sha256
 for name in qumond_composite qumond_composite_runtime; do
@@ -115,7 +115,7 @@ read -ra link <link.txt
  "${link[@]}") >build.log 2>&1
 sha256sum --strict --status -c unchanged.sha256
 grep -aq RAR_QUMOND_FFT_SETUP_V1 source/bin/ramses_final3d
-sha256sum "$prior/ramses_final3d" source/bin/{ramses_final3d,qumond_composite.o,qumond_composite_runtime.o} \
+sha256sum "$prior/ramses_final3d" source/bin/ramses_final3d source/bin/{qumond_composite,qumond_composite_runtime}.{o,mod} \
     "$src/"*.f90 >binaries.sha256
 
 scontrol show hostnames "$SLURM_JOB_NODELIST" >hosts.txt
