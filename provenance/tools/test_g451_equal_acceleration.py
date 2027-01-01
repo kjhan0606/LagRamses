@@ -91,6 +91,32 @@ class ResolutionAtEqualAcceleration(unittest.TestCase):
 
 
 class SameAcceleration(unittest.TestCase):
+    def test_projected_speed_must_be_evaluated_at_the_force_radius(self):
+        native, projected = reports()
+        # Old files have a shared radius vector only.
+        self.assertEqual(compare(native, projected)["status"], "evaluated")
+        for model in projected["models"].values():
+            for view in model["views"]:
+                for row, r in zip(view["rings"], projected["radii_kpc"], strict=True):
+                    if row["status"] == "ok":
+                        row["radius_kpc"] = r
+        projected["radial_method"] = "local linear"
+        self.assertEqual(compare(native, projected)["status"], "evaluated")
+        wrong = projected["models"]["q"]["views"][0]["rings"][1]
+        wrong["radius_kpc"] *= 1.2
+        with self.assertRaisesRegex(ValueError, "different radii"):
+            compare(native, projected)
+        del wrong["radius_kpc"]
+        with self.assertRaisesRegex(ValueError, "different radii"):
+            compare(native, projected)
+
+    def test_beam_metadata_requires_an_explicit_radius_for_every_accepted_fit(self):
+        native, projected = reports()
+        beams = dict(stage=projected["stage"], radial_method="local linear", sky_pixel_proper_kpc=.0625,
+                     series=[dict(projected, beam_fwhm_proper_kpc=0.)])
+        with self.assertRaisesRegex(ValueError, "different radii"):
+            compare_beams(native, beams)
+
     def test_relative_gravity_is_compared_at_the_same_baryonic_acceleration(self):
         native, projected = reports()
         for model, correction in (("l", .05), ("q", .08)):
@@ -266,6 +292,52 @@ class SameAcceleration(unittest.TestCase):
                 self.assertEqual(before["q_minus_l_decomposition_dex"], after["q_minus_l_decomposition_dex"])
                 self.assertAlmostEqual(p1["projection_minus_streaming"]["fine_median"] -
                                        p0["projection_minus_streaming"]["fine_median"], 2*np.log10(.75))
+
+    def test_beam_response_separates_image_and_selection_effects(self):
+        native, direct = reports()
+        # Two valid azimuths in Q. The faster one drops out at finite beam.
+        second = direct["models"]["q"]["views"][1]
+        for row in second["rings"]:
+            row["status"] = "ok"
+        pixel = deepcopy(direct)
+        for view in pixel["models"]["q"]["views"]:
+            for row in view["rings"]:
+                row["projected_kms"] *= 1.1
+        smooth = deepcopy(pixel)
+        smooth["models"]["q"]["views"].reverse()
+        for view in smooth["models"]["q"]["views"]:
+            for row in view["rings"]:
+                if view["azimuth_deg"] == 45:
+                    row["status"] = "unresolved_native_projection"
+                row["projected_kms"] *= .8
+        series = [dict(pixel, beam_fwhm_proper_kpc=0.), dict(smooth, beam_fwhm_proper_kpc=1.)]
+        beams = dict(stage=direct["stage"], sky_pixel_proper_kpc=.0625, series=series)
+        result = compare_beams(native, beams, direct)
+        self.assertEqual(result["reference"], "direct_projection")
+        for pair in result["beams"][1]["comparisons"]:
+            for sample in pair["samples"]:
+                view, = sample["q_minus_l_projected_dex"]
+                response = view["angular_response_fine_dex"]
+                self.assertEqual(response["matched_azimuths_deg"], {"l": [0], "q": [0]})
+                self.assertAlmostEqual(response["pixelization_dex"], 2*np.log10(1.1))
+                self.assertAlmostEqual(response["gaussian_smoothing_dex"], 2*np.log10(.8))
+                self.assertAlmostEqual(response["sightline_selection_dex"], -np.log10(2.))
+                self.assertAlmostEqual(response["total_change_dex"], 2*np.log10(.88)-np.log10(2.))
+
+    def test_disjoint_beam_azimuths_do_not_give_a_smoothing_estimate(self):
+        native, direct = reports()
+        smooth = deepcopy(direct)
+        smooth["models"]["l"]["views"][0]["azimuth_deg"] = 180
+        beams = dict(stage=direct["stage"], sky_pixel_proper_kpc=.0625, series=[
+            dict(direct, beam_fwhm_proper_kpc=0.), dict(smooth, beam_fwhm_proper_kpc=.5)])
+        zero, beam = compare_beams(native, beams, direct)["beams"]
+        sample = beam["comparisons"][0]["samples"][0]
+        response = sample["q_minus_l_projected_dex"][0]["angular_response_fine_dex"]
+        self.assertEqual(response["status"], "no_shared_azimuth")
+        self.assertNotIn("gaussian_smoothing_dex", response)
+        beams["series"] = beams["series"][1:]
+        with self.assertRaisesRegex(ValueError, "unsmoothed raster"):
+            compare_beams(native, beams, direct)
 
     def test_reports_line_of_sight_quality_only_for_accepted_velocity_tracks(self):
         native, projected = reports()

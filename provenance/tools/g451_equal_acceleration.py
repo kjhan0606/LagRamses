@@ -47,7 +47,7 @@ def interpolate(log_values, weight):
 
 
 def projected_tracks(views, index, radii, native_sign):
-    tracks = defaultdict(list)
+    tracks = defaultdict(dict)
     diagnostics = defaultdict(lambda: defaultdict(list))
     for view in views:
         first, last = view["rings"][index:index+2]
@@ -59,22 +59,30 @@ def projected_tracks(views, index, radii, native_sign):
         if np.all(speed * native_sign > 0):
             log_g = 2 * np.log10(abs(speed) * 1000.) - np.log10(radii * M_PER_KPC)
             inclination = view["inclination_deg"]
-            tracks[inclination].append(log_g)
+            tracks[inclination][view["azimuth_deg"]] = log_g
             for name in LOS_DIAGNOSTICS:
                 if name in first and name in last:
                     values = np.array([first[name], last[name]], dtype=float)
                     if not np.isfinite(values).all() or (values < 0).any():
                         raise ValueError("Invalid projected velocity diagnostic")
                     diagnostics[inclination][name].append(values**2)
-    return {inclination: np.asarray(values) for inclination, values in tracks.items()}, diagnostics
+    return dict(tracks), diagnostics
 
 
-def segments(rings, radii, usable, views):
+def segments(rings, radii, usable, views, *, check_fit_radius=False):
     if not np.array_equal([row["radius_kpc"] for row in rings], radii):
         raise ValueError("The native and projected annuli have different radii")
     keys = [(view["inclination_deg"], view["azimuth_deg"]) for view in views]
     if len(set(keys)) != len(keys) or any(len(view["rings"]) != len(radii) for view in views):
         raise ValueError("Duplicated sightline or inconsistent projection annuli")
+    # Legacy reports carry only a shared radius vector. A local fit also
+    # records its own evaluation radius, which must match the force sample.
+    for view in views:
+        for row, radius in zip(view["rings"], radii, strict=True):
+            if row["status"] != "ok":
+                continue
+            if (check_fit_radius or "radius_kpc" in row) and row.get("radius_kpc") != radius:
+                raise ValueError("Projected velocity and baryonic force use different radii")
 
     for i, (inner, outer) in enumerate(pairwise(rings)):
         region = radii[i:i+2]
@@ -191,9 +199,14 @@ def contrast(left, right, log_gbar):
             decomposition[name] = dict(fine=float(q[FINE] - l[FINE]), source_mesh_range=difference_range(l, q))
     projected = []
     for inc in sorted(left.projected.keys() & right.projected.keys()):
-        l, q = [interpolate(row.projected[inc], weight) for row, weight in zip(pair, weights, strict=True)]
+        l, q = [interpolate(np.asarray(list(row.projected[inc].values())), weight)
+                for row, weight in zip(pair, weights, strict=True)]
         view = dict(
             inclination_deg=inc, usable_sightlines=dict(l=len(l), q=len(q)),
+            fine_sightlines={
+                m: [dict(azimuth_deg=pa, log10_g_m_s2=float(value))
+                    for pa, value in zip(row.projected[inc], data[:, FINE], strict=True)]
+                for m, row, data in zip(MODELS, pair, (l, q), strict=True)},
             residual_from_empirical_dex={
                 m: dict(fine_median=float(np.median(data[:, FINE]) - empirical),
                         fine_view_range=bounds(data[:, FINE] - empirical),
@@ -315,7 +328,8 @@ def compare(native, projected):
     if (projected["status"] != "evaluated" or not np.array_equal(projected["radii_kpc"], radii)
             or set(native["models"]) != set(MODELS) or set(projected["models"]) != set(MODELS)):
         raise ValueError("Projection and native accelerations must use the same two radial profiles")
-    branches = {m: list(segments(native["models"][m]["rings"], radii, usable[m], projected["models"][m]["views"]))
+    branches = {m: list(segments(native["models"][m]["rings"], radii, usable[m], projected["models"][m]["views"],
+                                 check_fit_radius="radial_method" in projected))
                 for m in MODELS}
     result["eligible_segments"] = {m: len(rows) for m, rows in branches.items()}
     result["fine_overlapping_segment_pairs"] = 0
@@ -369,16 +383,60 @@ def compare(native, projected):
     return result
 
 
-def compare_beams(native, beams):
-    """Use the same baryonic acceleration intervals at every sky resolution."""
+def angular_response(direct, raster, smoothed):
+    """Separate changes in the apparent model contrast at fixed viewing angles."""
+    if raster is None or direct is None:
+        return dict(status="missing_reference_inclination")
+    matched = {}
+    shifts = {}
+    for model in MODELS:
+        profiles = [{row["azimuth_deg"]: row["log10_g_m_s2"] for row in view["fine_sightlines"][model]}
+                    for view in (direct, raster, smoothed)]
+        angles = sorted(set.intersection(*(set(profile) for profile in profiles)))
+        matched[model] = angles
+        if angles:
+            shifts[model] = np.array([np.median([profile[a] for a in angles]) for profile in profiles])
+    if len(shifts) != len(MODELS):
+        return dict(status="no_shared_azimuth", matched_azimuths_deg=matched)
+    initial, pixelized, final = shifts["q"] - shifts["l"]
+    total = smoothed["fine_median"] - direct["fine_median"]
+    return dict(status="evaluated", matched_azimuths_deg=matched,
+                matched_reference_dex=float(initial), matched_smoothed_dex=float(final),
+                pixelization_dex=float(pixelized - initial), gaussian_smoothing_dex=float(final - pixelized),
+                sightline_selection_dex=float(total - (final - initial)), total_change_dex=float(total))
+
+
+def index_sightlines(report):
+    return {(tuple(pair["segments_proper_kpc"]["l"]), tuple(pair["segments_proper_kpc"]["q"]),
+             sample["gbar_m_s2"], view["inclination_deg"]): view
+            for pair in report["comparisons"] for sample in pair["samples"]
+            for view in sample["q_minus_l_projected_dex"]}
+
+
+def compare_beams(native, beams, direct=None):
+    """Track the same position angles within each disc as the beam changes."""
     if beams["stage"] != native["stage"]:
         raise ValueError("Beam and native accelerations must use the same epoch")
     series = beams["series"]
     if not series:
         return dict(stage=beams["stage"], status=beams["status"], beams=[])
+    widths = np.asarray([row["beam_fwhm_proper_kpc"] for row in series], dtype=float)
+    if not np.all(np.isfinite(widths)) or widths[0] != 0 or not np.all(np.diff(widths) > 0):
+        raise ValueError("The beam series must start with an unsmoothed raster and increase in width")
+    metadata = {"radial_method": beams["radial_method"]} if "radial_method" in beams else {}
+    results = [dict(beam_fwhm_proper_kpc=row["beam_fwhm_proper_kpc"], **compare(native, row | metadata))
+               for row in series]
+    raster = index_sightlines(results[0])
+    reference = index_sightlines(compare(native, direct)) if direct is not None else raster
+    for report in results:
+        for key, view in index_sightlines(report).items():
+            view["angular_response_fine_dex"] = angular_response(reference.get(key), raster.get(key), view)
     return dict(stage=beams["stage"], status="evaluated", sky_pixel_proper_kpc=beams["sky_pixel_proper_kpc"],
-                beams=[dict(beam_fwhm_proper_kpc=row["beam_fwhm_proper_kpc"], **compare(native, row))
-                       for row in series])
+                reference="direct_projection" if direct is not None else "unsmoothed_raster",
+                scope=("At each inclination and baryonic acceleration we match azimuths separately within "
+                       "each model. We report changes in the QUMOND minus Lambda CDM contrast on the fine "
+                       "source grid. The selection term accounts for changing sets of accepted sightlines."),
+                beams=results)
 
 
 def main():
@@ -386,9 +444,13 @@ def main():
     parser.add_argument("native", type=Path)
     parser.add_argument("projected", type=Path)
     parser.add_argument("--beam-series", action="store_true")
+    parser.add_argument("--unblurred", type=Path)
     args = parser.parse_args()
+    if args.unblurred and not args.beam_series:
+        parser.error("--unblurred requires --beam-series")
     native, projected = (json.loads(path.read_text()) for path in (args.native, args.projected))
-    result = compare_beams(native, projected) if args.beam_series else compare(native, projected)
+    direct = json.loads(args.unblurred.read_text()) if args.unblurred else None
+    result = compare_beams(native, projected, direct) if args.beam_series else compare(native, projected)
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
