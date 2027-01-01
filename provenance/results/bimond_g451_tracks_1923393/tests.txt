@@ -1,0 +1,18 @@
+test_equal (test_shared_native.Interface.test_equal) ... ok
+test_no_partial_commit (test_shared_native.Interface.test_no_partial_commit) ... ok
+test_projection (test_shared_native.Interface.test_projection) ... ok
+test_relative_sign (test_shared_native.Interface.test_relative_sign) ... ok
+test_zero_mobility (test_shared_native.Interface.test_zero_mobility) ... ok
+test_free_streaming (test_shared_tracks.Tracers.test_free_streaming) ... ok
+test_separate_trajectories (test_shared_tracks.Tracers.test_separate_trajectories) ... ok
+test_split_and_rollback (test_shared_tracks.Tracers.test_split_and_rollback) ... ok
+test_evolution (test_chart_fft.Grid.test_evolution) ... ok
+test_flux_and_restriction (test_chart_fft.Grid.test_flux_and_restriction) ... ok
+test_reject (test_chart_fft.Grid.test_reject) ... ok
+test_sector_isolation (test_chart_fft.Grid.test_sector_isolation) ... ok
+test_signed_modes_and_phase (test_chart_fft.Grid.test_signed_modes_and_phase) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.144s
+
+OK

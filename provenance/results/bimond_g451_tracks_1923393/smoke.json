@@ -1,0 +1,113 @@
+{
+  "start": 0.01,
+  "end": 0.011699877790578905,
+  "modes": 1054,
+  "particles_per_sector": 32768,
+  "test_amplitude": 3774716544.433812,
+  "sectors": [
+    "ordinary",
+    "twin"
+  ],
+  "sector_columns": [
+    "displacement",
+    "drift",
+    "acceleration"
+  ],
+  "state_columns": [
+    "Psi",
+    "U",
+    "D",
+    "W"
+  ],
+  "comparisons": [
+    {
+      "steps": 65536,
+      "sector_errors": [
+        [
+          2.3979437810248506e-07,
+          4.503505373335507e-09,
+          6.5020367047630526e-09
+        ],
+        [
+          1.9160112472374747e-09,
+          4.497921754057458e-09,
+          6.501643255360448e-09
+        ]
+      ],
+      "state_errors": [
+        0.0,
+        7.866817433111144e-15,
+        4.4904326364667195e-09,
+        4.492347417355714e-09
+      ]
+    },
+    {
+      "steps": 131072,
+      "sector_errors": [
+        [
+          1.5024093975829815e-08,
+          2.8217309926709546e-10,
+          4.074005528216259e-10
+        ],
+        [
+          1.2004536842352322e-10,
+          2.81823586008344e-10,
+          4.073758964918906e-10
+        ]
+      ],
+      "state_errors": [
+        0.0,
+        2.845685276552608e-14,
+        2.8135407262917574e-10,
+        2.814738265094216e-10
+      ]
+    }
+  ],
+  "particle_columns": [
+    "displacement",
+    "drift"
+  ],
+  "trajectory_vs_analytic": [
+    [
+      1.5486873560139362e-08,
+      2.7815274692680323e-10
+    ],
+    [
+      1.194739593082436e-10,
+      2.7781497380866944e-10
+    ]
+  ],
+  "reader_projection_vs_dump": [
+    [
+      6.32248965555381e-10,
+      0.0
+    ],
+    [
+      6.019413173250527e-12,
+      0.0
+    ]
+  ],
+  "trajectory_vs_dump": [
+    [
+      1.5763489563938595e-08,
+      2.7815274692679915e-10
+    ],
+    [
+      1.2148550229067738e-10,
+      2.7781497380867006e-10
+    ]
+  ],
+  "analytic_vs_dump": [
+    [
+      6.32248965555381e-10,
+      0.0
+    ],
+    [
+      6.019413173250527e-12,
+      0.0
+    ]
+  ],
+  "scope": "Linear tracer evolution at fixed labels in a common dust background. The HDF5 comparison uses the step-zero input dump and a numerical amplitude.",
+  "populated_modes": 3,
+  "synthetic": true
+}
