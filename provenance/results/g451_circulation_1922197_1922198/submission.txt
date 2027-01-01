@@ -1,0 +1,9 @@
+2027-01-02T01:56:46+09:00
+Read only. Each job has 2 CPUs, 8 GiB, 30 minutes and zero snapshots/backups.
+Registered 1922197 stage first after 1915482
+1922197|rar-g451-circ-first|PENDING|afterok:1915482(unfulfilled)|2|8G|30:00|(Dependency)
+Script verified 1922197
+Registered 1922198 stage z39 after 1914530
+1922198|rar-g451-circ-z39|PENDING|afterok:1914530(unfulfilled)|2|8G|30:00|(Dependency)
+Script verified 1922198
+5f63de2bb0709d6b049366e91fad822c478061df159ce527ed721e15472c8563  provenance/tools/g451_circulation.sbatch

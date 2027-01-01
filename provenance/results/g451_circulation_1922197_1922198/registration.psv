@@ -1,0 +1,3 @@
+JobID|JobName|State|ReqCPUS|ReqMem|Timelimit|Submit|SubmitLine
+1922197|rar-g451-circ-first|PENDING|2|8G|00:30:00|2027-01-02T01:56:47|sbatch --parsable --job-name=rar-g451-circ-first --dependency=afterok:1915482 --kill-on-invalid-dep=yes provenance/tools/g451_circulation.sbatch 88c12f2c84d46099d4682ba63b0a0fb7d3afd6e9 first 1915482 a63db537d01b8a34450e370d731aa6471057fd55 1915476 1915477
+1922198|rar-g451-circ-z39|PENDING|2|8G|00:30:00|2027-01-02T01:56:47|sbatch --parsable --job-name=rar-g451-circ-z39 --dependency=afterok:1914530 --kill-on-invalid-dep=yes provenance/tools/g451_circulation.sbatch 88c12f2c84d46099d4682ba63b0a0fb7d3afd6e9 z39 1914530 8764a176dc621ac37f10b2e28d8b329feb454d72 1913267 1910324
