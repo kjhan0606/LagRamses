@@ -1,0 +1,22 @@
+{
+  "namelist": "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1913267/effective.nml",
+  "start_step": 772,
+  "start_aexp": 0.020007157295233988,
+  "noutput": 1,
+  "scheduled_aout": 0.025,
+  "periodic_steps": 1000000000,
+  "expected_new_dumps": 1,
+  "expected_backups": 0,
+  "estimated_dump_bytes": 17004660696,
+  "free_bytes": 71008643973120,
+  "hydro_transport": "llf_sonic_minmod",
+  "route": "llf32",
+  "model": "l",
+  "redshift": 39,
+  "writer_ranks": 8,
+  "reader_ranks": 32,
+  "preserve_hilbert": false,
+  "input_number": 4,
+  "output_number": 5,
+  "nstepmax": 1284
+}

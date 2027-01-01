@@ -1,0 +1,17 @@
+Sat Jan  2 07:23:58 KST 2027
+JobIDRaw|JobName|State|ExitCode|Elapsed|AllocCPUS|Start|End
+1910324|rar-g451-z39-q|COMPLETED|0:0|06:20:55|64|2026-12-31T17:52:59|2027-01-01T00:13:54
+1913267|rar-g451-z39-l-llf32|COMPLETED|0:0|05:15:24|32|2027-01-02T02:07:16|2027-01-02T07:22:40
+1913546|rar-g451-z29-q|RUNNING|0:0|03:22:09|64|2027-01-02T04:01:49|Unknown
+1923299|rar-g451-z39-pair-pipeline|RUNNING|0:0|00:00:54|2|2027-01-02T07:23:04|Unknown
+1923442|rar-g451-oc1923418|PENDING|0:0|00:00:00|0|Unknown|Unknown
+1923456|rar-g451-clean1923418|PENDING|0:0|00:00:00|0|Unknown|Unknown
+1923666|rar-g451-proper-density|PENDING|0:0|00:00:00|0|Unknown|Unknown
+1923742|rar-g451-stellar-watch-z39|PENDING|0:0|00:00:00|0|Unknown|Unknown
+1923766|rar-g451-pathlines|PENDING|0:0|00:00:00|0|Unknown|Unknown
+1923793|rar-g451-path-cadence|PENDING|0:0|00:00:00|0|Unknown|Unknown
+1923793|rar-g451-path-cadence|PENDING|N/A|afterok:1923299(unfulfilled)
+1923766|rar-g451-pathlines|PENDING|N/A|afterok:1923299(unfulfilled)
+1913546|rar-g451-z29-q|RUNNING|2027-01-02T04:01:49|(null)
+1923299|rar-g451-z39-pair-pipeline|RUNNING|2027-01-02T07:23:04|(null)
+1923742|rar-g451-stellar-watch-z39|PENDING|N/A|afterok:1923299(unfulfilled)
