@@ -5,7 +5,7 @@ module bimond_shared
   use ieee_arithmetic, only: ieee_is_finite
   implicit none
   private
-  public :: bimond_shared_mode, bimond_shared_tracks, bimond_shared_matter
+  public :: bimond_shared_mode, bimond_shared_tracks, bimond_shared_matter, bimond_dust_matter
 contains
   ! Psi,U,D,W are mean lapse and momentum, relative count and momentum.
   ! Integration variable log(a). Units c=1, rho includes 8*pi*G per sector.
@@ -91,6 +91,106 @@ contains
        amp(:,2)=mean-diff/2
     endif
   end subroutine
+
+  ! Closed propagation on the shared dust background (vacuum exactly zero).
+  ! In x=2k/(aH), (x D)''=x D, dD/dx=W/a. Retain both independent
+  ! solutions. This is an initial-value map, not a regular-mode projection.
+  pure subroutine dust_step(a0,a1,k,mass,q)
+    real(dp),intent(in) :: a0,a1,k,mass
+    real(dp),intent(inout) :: q(4)
+    real(dp) :: unit,r,dr,decay,b,e,x,dx,z,sh,ch,sc,cs,sd,hc
+    real(dp) :: d,s,d1,s1,ds,offset,delta,mean,drift
+    unit=2*sqrt(3/(mass*a0))
+    r=sqrt(a1/a0)
+    dr=((a1-a0)/a0)/(r+1)
+    ! The free mean displacement varies as r**2 and r**(-3).
+    decay=r**(-3)
+    b=dr*(r+1+1/r+1/r**2+decay)/5
+    e=decay+2*b
+    mean=(decay+3*b)*q(1)+b*unit*q(2)
+    drift=6*b*q(1)+e*unit*q(2)
+    if(abs(q(3))>0.or.abs(q(4))>0)then
+       ! d=D/(k L), s=x D'/(k L). The volume-coordinate shift
+       ! contains a term proportional to s/x**2. Subtract its free
+       ! decay analytically before dividing by x**2 at small k.
+       d=-q(3)
+       s=unit*q(4)
+       x=k*a0*unit
+       dx=x*dr
+       z=dx*dx
+       sh=sinh(dx)
+       ch=cosh(dx)
+       if(dx<0.1_dp)then
+          cs=1._dp/3+z*(1._dp/30+z*(1._dp/840+z*(1._dp/45360+z/3991680)))
+          sd=1._dp/6+z*(1._dp/120+z*(1._dp/5040+z*(1._dp/362880+z/39916800)))
+          hc=0.5_dp+z*(1._dp/24+z*(1._dp/720+z*(1._dp/40320+z/3628800)))
+          sc=1+z*sd
+       else
+          cs=(dx*ch-sh)/(dx*z)
+          sd=(sh-dx)/(dx*z)
+          hc=(ch-1)/z
+          sc=sh/dx
+       endif
+       d1=(d*ch+(d+s)*dr*sc)/r
+       ! ds = s1 - s/r, evaluated as x**2 times offset.
+       offset=d*dr*(sc+dr**2*cs/r)+s*dr**2*(hc-dr*sd/r)
+       ds=x*x*offset
+       s1=s/r+ds
+       delta=d1-decay*d
+       mean=mean+1.5_dp*(delta-b*(d+s))-3*offset/r**2
+       drift=drift-3*(delta+b*d)+9*offset/r**2+1.5_dp*(s1-e*s)
+       q(3)=-d1
+       q(4)=r*s1/unit
+    endif
+    q(1)=mean
+    q(2)=r*drift/unit
+  end subroutine
+
+  integer(c_int) function bimond_dust_matter(a0,a1,mass,box,mesh,mode,state,amp) &
+       bind(C,name="bimond_dust_matter") result(status)
+    real(dp),value :: a0,a1,mass,box
+    integer(c_int),value :: mesh
+    integer(c_int),intent(in) :: mode(3)
+    real(dp),intent(inout) :: state(4),amp(3,2)
+    real(dp) :: k,q(4),trial(3,2),mean(3),diff(3),span,a,b
+    integer :: j,n
+    status=1
+    if(.not.all(ieee_is_finite([a0,a1,mass,box,state])))return
+    if(min(a0,mass,box)<=0.or.a1<a0.or.mesh<4)return
+    if(all(mode==0).or.any(abs(real(mode,dp))>=mesh/2._dp))return
+    k=2*acos(-1._dp)*norm2(real(mode,dp))/box
+    status=3
+    if(.not.ieee_is_finite(k).or.k<=0)return
+    q=state
+    if(a1>a0)then
+       n=1
+       if(abs(q(3))>0.or.abs(q(4))>0)then
+          ! Limit individual hyperbolic functions before overflow. A
+          ! growing physical amplitude can still exceed binary64 range.
+          span=2*k*sqrt(3*a0/mass)*((a1-a0)/a0)/(sqrt(a1/a0)+1)
+          if(.not.ieee_is_finite(span).or.span>real(huge(n),dp))return
+          n=max(1,ceiling(span/400))
+       endif
+       a=a0
+       do j=1,n
+          b=(sqrt(a0)+(sqrt(a1)-sqrt(a0))*(real(j,dp)/n))**2
+          if(j==n)b=a1
+          call dust_step(a,b,k,mass,q)
+          if(.not.all(ieee_is_finite(q)))return
+          a=b
+       enddo
+    endif
+    ! Combine the lapse and shift derivatives before evaluating them.
+    diff=[q(3),-q(4),(k*a1)**2*q(3)]
+    mean(1:2)=q(1:2)
+    mean(3)=0.5_dp*mass*a1*(q(1)+q(3)/2)-1.5_dp*(diff(3)+sqrt(mass*a1/3)*q(4))
+    trial(:,1)=mean+diff/2
+    trial(:,2)=mean-diff/2
+    if(.not.all(ieee_is_finite(trial)))return
+    state=q
+    amp=trial
+    status=0
+  end function
 
   integer(c_int) function bimond_shared_matter(a0,a1,mass,vac,box,mesh,mode,steps,state,amp) &
        bind(C,name="bimond_shared_matter") result(status)

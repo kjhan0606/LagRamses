@@ -3,14 +3,14 @@
 module bimond_chart_fft
   use iso_c_binding
   use ieee_arithmetic, only: ieee_is_finite
-  use bimond_shared, only: bimond_shared_mode
+  use bimond_shared, only: bimond_shared_mode, bimond_dust_matter
   implicit none
   private
   include 'fftw3.f03'
   integer, parameter :: dp=c_double
   real(dp), parameter :: pi=acos(-1._dp)
   complex(dp), parameter :: eye=(0._dp,1._dp)
-  public :: bimond_shared_grid, bimond_chart_grid
+  public :: bimond_shared_grid, bimond_chart_grid, bimond_dust_grid
 contains
   ! Use one real transform per sector so that roundoff from the larger
   ! field cannot enter the smaller one. FFTW's inverse is unnormalized.
@@ -110,6 +110,35 @@ contains
     amp=0
     do m=1,nm
        status=bimond_shared_mode(a0,a1,mass,vac,box,n,modes(:,m),steps,y(:,m),amp(:,:,m))
+       if(status/=0)return
+    enddo
+    status=bimond_chart_grid(n,nm,modes,phase,amp,fields)
+    if(status==2)status=5
+    if(status==0)states=y
+  end function
+
+  ! Evolve longitudinal matter amplitudes before transforming the two
+  ! sectors. Keep all four amplitudes for a restart, even when the rounded
+  ! mesh fields agree. No subtraction of the reconstructed grids is needed.
+  integer(c_int) function bimond_dust_grid(a0,a1,mass,box,n,nm,modes,phase,states,fields) &
+       bind(C,name="bimond_dust_grid") result(status)
+    real(dp), value :: a0,a1,mass,box
+    integer(c_int), value :: n,nm
+    integer(c_int), intent(in) :: modes(3,nm)
+    real(dp), intent(in) :: phase(nm)
+    real(dp), intent(inout) :: states(4,nm),fields(10,2,n,n,n)
+    real(dp), allocatable :: y(:,:),amp(:,:,:)
+    integer :: m,ierr
+    status=1
+    if(nm<1.or.n<4)return
+    if(.not.all(ieee_is_finite(phase)))return
+    status=5
+    allocate(y(4,nm),amp(3,2,nm),stat=ierr)
+    if(ierr/=0)return
+    y=states
+    amp=0
+    do m=1,nm
+       status=bimond_dust_matter(a0,a1,mass,box,n,modes(:,m),y(:,m),amp(:,:,m))
        if(status/=0)return
     enddo
     status=bimond_chart_grid(n,nm,modes,phase,amp,fields)
