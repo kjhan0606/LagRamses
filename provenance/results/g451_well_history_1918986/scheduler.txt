@@ -1,0 +1,14 @@
+JobId=1918986
+JobName=rar-g451-gas-wells
+Nice=0
+JobState=PENDING
+Reason=Priority
+Dependency=(null)
+TimeLimit=00:30:00
+SubmitTime=2027-01-01T16:20:51
+StartTime=Unknown
+Partition=normal,normal1,normal2
+NumCPUs=1
+NumTasks=1
+CPUs/Task=1
+MinMemoryNode=14G

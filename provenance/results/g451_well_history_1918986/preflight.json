@@ -1,0 +1,1 @@
+{"as_of":"2027-01-01T16:20:37+09:00","sha256":"d86b61163d5f9435","ok":true,"scheduler":"accepted","request":{"partition":"normal,normal1,normal2","time":"00:30:00","cpus":1,"mem_gb":14},"warnings":["single_core_job"]}
