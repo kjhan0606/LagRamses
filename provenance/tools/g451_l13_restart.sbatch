@@ -3,7 +3,7 @@
 #SBATCH --partition=normal,normal1,normal2
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=4G
+#SBATCH --mem-per-cpu=4G
 #SBATCH --time=00:20:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_l13_restart_%j.out
@@ -453,9 +453,9 @@ PY2
                 read -r ranks mem hours < <(py -c '
 import json, sys
 p = json.load(open("plan.json"))["models"][sys.argv[1]]
-print(p["ranks"], p["node_gib"], p["requested_hours"])' "$model")
+print(p["ranks"], p["rank_gib"], p["requested_hours"])' "$model")
                 job=$(submit "rar-g451-l13-$label-$model" "$SLURM_JOB_ID" --ntasks="$ranks" \
-                    --ntasks-per-node=16 --mem="${mem}G" --time="${hours}:00:00" \
+                    --mem-per-cpu="${mem}G" --time="${hours}:00:00" \
                     "$out/job.sbatch" "$rev" "$kind" "$SLURM_JOB_ID" "$model")
                 printf '%s %s\n' "$model" "$job" >>children.txt
             done
@@ -572,7 +572,7 @@ print(p["parent"], p["ranks"], p["node_gib"], p["rank_gib"], format(p["scheduled
       p["parent_marker"])
 ')
         test "$SLURM_NTASKS" = "$ranks"
-        if [[ $level == 13 ]]; then
+        if [[ $level == 13 && -z ${SLURM_MEM_PER_CPU:-} ]]; then
             test "$SLURM_NTASKS_PER_NODE" = 16
             test "$SLURM_MEM_PER_NODE" = "$((1024*memory_per_node))"
         else

@@ -263,7 +263,7 @@ if [[ $mode =~ $fixed_epoch_register || $mode == register-l12-z39 ]]; then
             submit_comparison "$claim" G451_L12_Z39_PLANNER_SUBMITTED \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
                 --job-name=rar-g451-l12-z39-plan --partition=normal,normal1,normal2 --ntasks=1 \
-                --cpus-per-task=1 --mem=4G --time=00:20:00 --nice=100 --chdir="$out" \
+                --cpus-per-task=1 --mem-per-cpu=4G --time=00:20:00 --nice=100 --chdir="$out" \
                 "$out/restart.sbatch" "$rev" plan-l12-z39 "$3" "$low_l" "$low_q" "$origin"
             ;;
         advance-resolution)
@@ -276,7 +276,7 @@ if [[ $mode =~ $fixed_epoch_register || $mode == register-l12-z39 ]]; then
             submit_checked "$claim" l12-planner.txt l12-scheduler.txt l12-submission.err \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
                 --job-name="rar-g451-l12-$target-plan" --partition=normal,normal1,normal2 --ntasks=1 \
-                --cpus-per-task=1 --mem=4G --time=00:20:00 --nice=100 --chdir="$out" \
+                --cpus-per-task=1 --mem-per-cpu=4G --time=00:20:00 --nice=100 --chdir="$out" \
                 "$out/restart.sbatch" "$rev" "plan-l12-$target" "$3" "$low_l" "$low_q" "$origin"
             read -r low_plan <l12-planner.txt
             registrar_products+=(dependency.txt restart.sbatch l12-planner.txt l12-scheduler.txt)
