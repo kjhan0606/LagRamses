@@ -1,0 +1,308 @@
+{
+  "scope": "Read-only outer force and projection checks in archived pre-stellar gas frames.",
+  "models": {
+    "l": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+      "redshift": 48.982113162983694,
+      "active_stars": 0,
+      "box_proper_kpc": 741.1796406213928,
+      "force_cell_proper_kpc": {
+        "base": 0.7238082427943289,
+        "fine": 0.36190412139716444,
+        "wide": 0.7238082427943289
+      },
+      "annuli": [
+        {
+          "radius_proper_kpc": 0.25,
+          "native_leaves": 12,
+          "gbar_m_s2": {
+            "base": 1.1635433574746051e-13,
+            "fine": 1.3253649336093057e-13,
+            "wide": 1.16428733159912e-13
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "fewer_than_two_cells_per_radius"
+          ]
+        },
+        {
+          "radius_proper_kpc": 0.5,
+          "native_leaves": 22,
+          "gbar_m_s2": {
+            "base": 2.2689116262190071e-13,
+            "fine": 2.5188873414813166e-13,
+            "wide": 2.264510608412928e-13
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "fewer_than_two_cells_per_radius"
+          ]
+        },
+        {
+          "radius_proper_kpc": 1.0,
+          "native_leaves": 40,
+          "gbar_m_s2": {
+            "base": 4.108570030416886e-13,
+            "fine": 4.2431332281898285e-13,
+            "wide": 4.113333902723264e-13
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "fewer_than_two_cells_per_radius"
+          ]
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "native_leaves": 62,
+          "gbar_m_s2": {
+            "base": 6.284730990397109e-13,
+            "fine": 6.34758394327006e-13,
+            "wide": 6.390263610259874e-13
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant"
+          ]
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "native_leaves": 64,
+          "gbar_m_s2": {
+            "base": 9.347922516546722e-13,
+            "fine": 9.397052002095646e-13,
+            "wide": 9.304685047880519e-13
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant"
+          ]
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "native_leaves": 64,
+          "gbar_m_s2": {
+            "base": 1.1851585918281274e-12,
+            "fine": 1.189475748248409e-12,
+            "wide": 1.1982489762653356e-12
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant"
+          ]
+        },
+        {
+          "radius_proper_kpc": 12.0,
+          "native_leaves": 64,
+          "gbar_m_s2": {
+            "base": 1.0208390319846632e-12,
+            "fine": 1.0173633416697952e-12,
+            "wide": 1.0108354672920136e-12
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant"
+          ]
+        },
+        {
+          "radius_proper_kpc": 16.0,
+          "native_leaves": 64,
+          "gbar_m_s2": {
+            "base": 7.801889108361802e-13,
+            "fine": 7.938445664617812e-13,
+            "wide": 7.395443478043959e-13
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant"
+          ]
+        },
+        {
+          "radius_proper_kpc": 20.87,
+          "native_leaves": 64,
+          "gbar_m_s2": {
+            "base": 5.436826847454188e-13,
+            "fine": 5.535329168366008e-13,
+            "wide": 5.475804598433209e-13
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant"
+          ]
+        }
+      ],
+      "projected_status_by_beam": {
+        "0.0": {
+          "unresolved_native_projection": 113,
+          "ok": 103
+        },
+        "0.5": {
+          "unresolved_native_projection": 113,
+          "ok": 103
+        },
+        "1.0": {
+          "unresolved_native_projection": 113,
+          "ok": 103
+        }
+      }
+    },
+    "q": {
+      "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_q_1804835/output_00004/data_00004.h5",
+      "redshift": 48.98211316298375,
+      "active_stars": 0,
+      "box_proper_kpc": 741.1796406213895,
+      "force_cell_proper_kpc": {
+        "base": 0.7238082427943257,
+        "fine": 0.3619041213971628,
+        "wide": 0.7238082427943257
+      },
+      "annuli": [
+        {
+          "radius_proper_kpc": 0.25,
+          "native_leaves": 11,
+          "gbar_m_s2": {
+            "base": -2.9294807477629656e-17,
+            "fine": 1.9005719078101413e-17,
+            "wide": -5.471904582231269e-17
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "fewer_than_two_cells_per_radius",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        },
+        {
+          "radius_proper_kpc": 0.5,
+          "native_leaves": 15,
+          "gbar_m_s2": {
+            "base": -4.1914764800246433e-17,
+            "fine": -6.2557561156134715e-18,
+            "wide": -1.1173925793737328e-16
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "fewer_than_two_cells_per_radius",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        },
+        {
+          "radius_proper_kpc": 1.0,
+          "native_leaves": 36,
+          "gbar_m_s2": {
+            "base": -5.460001787462821e-17,
+            "fine": -7.679209693328912e-17,
+            "wide": -1.914422950941181e-16
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "fewer_than_two_cells_per_radius",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "native_leaves": 49,
+          "gbar_m_s2": {
+            "base": -1.5223677620875295e-16,
+            "fine": -1.3479218589183276e-16,
+            "wide": -3.562472503446895e-16
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "native_leaves": 50,
+          "gbar_m_s2": {
+            "base": -2.7228320912149637e-16,
+            "fine": -2.6232055482514404e-16,
+            "wide": -7.332500560171903e-16
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "native_leaves": 49,
+          "gbar_m_s2": {
+            "base": -6.108210768248172e-16,
+            "fine": -6.285572336710062e-16,
+            "wide": -1.3677340533588894e-15
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        },
+        {
+          "radius_proper_kpc": 12.0,
+          "native_leaves": 54,
+          "gbar_m_s2": {
+            "base": -6.856491999569301e-16,
+            "fine": -6.8820794438760015e-16,
+            "wide": -1.6645219549011428e-15
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        },
+        {
+          "radius_proper_kpc": 16.0,
+          "native_leaves": 54,
+          "gbar_m_s2": {
+            "base": -7.007987506567767e-16,
+            "fine": -6.992702570333943e-16,
+            "wide": -1.8802721557398834e-15
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        },
+        {
+          "radius_proper_kpc": 20.87,
+          "native_leaves": 56,
+          "gbar_m_s2": {
+            "base": -7.463270350142563e-16,
+            "fine": -7.472975985048974e-16,
+            "wide": -2.299714094064907e-15
+          },
+          "flags": [
+            "azimuthal_streaming_not_dominant",
+            "incomplete_residuals",
+            "nonpositive_stellar_and_gas_acceleration",
+            "nonpositive_total_radial_acceleration"
+          ]
+        }
+      ],
+      "projected_status_by_beam": {
+        "0.0": {
+          "unresolved_native_projection": 215,
+          "ok": 1
+        },
+        "0.5": {
+          "unresolved_native_projection": 215,
+          "ok": 1
+        },
+        "1.0": {
+          "unresolved_native_projection": 215,
+          "ok": 1
+        }
+      }
+    }
+  }
+}

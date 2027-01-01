@@ -1,0 +1,14 @@
+[
+  {
+    "case": "high_only",
+    "coverage": "common_rotation_only",
+    "marker": "G451_L13_Z29_RUNS_SUBMITTED",
+    "queued_jobs": 3
+  },
+  {
+    "case": "outward_low",
+    "coverage": "outward_low_acceleration",
+    "marker": "G451_L13_STELLAR_RAR_READY z39",
+    "queued_jobs": 0
+  }
+]
