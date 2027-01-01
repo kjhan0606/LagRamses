@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=rar-g451-sink-spin
 #SBATCH --partition=debug,normal,normal1,normal2
-#SBATCH --ntasks=1
+#SBATCH --ntasks=2
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=4G
 #SBATCH --time=00:15:00
@@ -16,10 +16,12 @@ base=/gpfs/kjhan/RAR_QUMOND
 build=$base/builds/g434_sink_append_1766870
 source=$base/runs/g434_sink_merge_audit_1766890
 archive=$source/r1_old
+fix=6c7ba051023f6d69c27a266436f8e4abd815c87e
 rev=$1
 root=$2
 [[ $# == 2 && $rev =~ ^[0-9a-f]{40}$ ]]
 cmp "$0" <(git -C "$repo" show "$rev:provenance/tools/g451_sink_spin_regression.sbatch")
+git -C "$repo" merge-base --is-ancestor "$fix" "$rev"
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
 free=$(df -B1 --output=avail "$base" | tail -1)
 (( free > 1024**3 ))
@@ -35,12 +37,13 @@ if [[ $root == stage ]]; then
         f071b8a69661edd38d3148d3e7d070be7b2e0747861e9b0587e6b6c2cbdf2373 "$archive/sink_log.csv" \
         80c525c35ec66f92cc64a7f7cb90d503ecb7a361a9b778f02937c8bfd8c638ab "$archive/smbh_capture_ledger_v1.jsonl" |
         sha256sum --strict --status -c -
-    mkdir -p patch/lagRamses run
+    mkdir -p patch/lagRamses reference run
     cp "$build/patch/lagRamses/"{amr_index.h,sink_particle.kjhan.f90} patch/lagRamses/
-    git -C "$repo" diff "$rev^" "$rev" -- patch/lagRamses/sink_particle.kjhan.f90 >spin.patch
+    git -C "$repo" diff "$fix^" "$fix" -- patch/lagRamses/sink_particle.kjhan.f90 >spin.patch
     test -s spin.patch
     patch --batch --fuzz=0 -p1 <spin.patch
     cp "$archive/"{effective.nml,ic_sink} run/
+    cp run/{effective.nml,ic_sink} reference/
     for name in ic3 ic4 ssp; do ln -s "$source/$name" "$name"; done
     for entry in 'nstepmax=0' 'noutput=1' 'aout=1.1' 'tout=1.0d100' \
         'foutput=1000000000' 'fbackup=1000000000'; do
@@ -48,8 +51,9 @@ if [[ $root == stage ]]; then
     done
     printf '%s\n' "$rev" >revision.txt
     {
-        realpath run/effective.nml
-        echo "Single-rank CDM+gas regression for the archived two-body zero-angular-momentum merger."
+        realpath {reference,run}/effective.nml
+        echo "CDM+gas regression for the archived two-body zero-angular-momentum merger."
+        echo "The archived and corrected executables run in parallel on one rank and 4 GiB each."
         echo "Only the sink Fortran object is replaced. The run checks the initial update."
         echo "The a=1.1 output is unreachable. Expected snapshots and backups are zero."
         echo "Staging free bytes $free. Build and log allowance 1 GiB."
@@ -57,13 +61,13 @@ if [[ $root == stage ]]; then
     sha256sum "$build/"{build.log,compiler.txt,artifacts.sha256,inputs.sha256} "$source/inputs.sha256" \
         "$archive/"{effective.nml,ic_sink,sink_log.csv,smbh_capture_ledger_v1.jsonl} >parents.sha256
     sha256sum revision.txt parents.sha256 output_policy.txt spin.patch patch/lagRamses/* \
-        run/{effective.nml,ic_sink} >stage.sha256
+        {reference,run}/{effective.nml,ic_sink} >stage.sha256
     cat output_policy.txt
     printf 'SPIN_REGRESSION_ROOT=%s\n' "$root"
     exit 0
 fi
 
-[[ $root == "$base"/runs/g451_sink_spin_???????? && $SLURM_NTASKS == 1 &&
+[[ $root == "$base"/runs/g451_sink_spin_???????? && $SLURM_NTASKS == 2 &&
    $SLURM_CPUS_PER_TASK == 1 && $SLURM_MEM_PER_CPU == 4096 ]]
 cd "$root"
 test "$root" = "$(pwd -P)"
@@ -108,25 +112,37 @@ export RAR_SINK_POSITION_LEDGER=1 RAR_SINK_ACCRETION_LEDGER=1 RAR_AGN_COMMIT_LED
 export RAR_SINK_TREE_AUDIT=1 RAR_SINK_TREE_APPEND_REBUILD=0
 export PHASE0_STELLAR_ENRICHMENT=1 PHASE0_YIELD_TABLE="$root/ssp/phase0_yields.dat"
 export PHASE0_SNIA_RUNTIME_CONTRACT="$root/ssp/snia_effective_ssp_runtime.nml"
-(
-    cd run
-    srun --mpi=pmi2 --cpu-bind=cores --kill-on-bad-exit=1 ../ramses_final3d effective.nml </dev/null >run.log 2>&1
-    grep -Fq 'Sink IC loaded: added=2' run.log
-    grep -Eq 'Found +1 groups from +2' run.log
-    grep -Fq 'FFT direct solve DONE' run.log
-    grep -Fq 'Run completed' run.log
-    if grep -Eiq 'failed to converge|did not converge|NaN/Inf detected|ERROR:|FATAL:|MPI_ABORT' run.log; then exit 1; fi
-    test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
-)
-cmp "$archive/smbh_capture_ledger_v1.jsonl" run/smbh_capture_ledger_v1.jsonl
-python3 -sB - "$archive/sink_log.csv" <<'PY' >comparison.json
+workers=()
+for arm in reference run; do
+    (
+        cd "$arm"
+        binary=$root/ramses_final3d
+        if [[ $arm == reference ]]; then binary=$build/ramses_final3d; fi
+        srun --exact --ntasks=1 --cpus-per-task=1 --mpi=pmi2 --cpu-bind=cores --kill-on-bad-exit=1 \
+            "$binary" effective.nml </dev/null >run.log 2>&1
+        grep -Fq 'Sink IC loaded: added=2' run.log
+        grep -Eq 'Found +1 groups from +2' run.log
+        grep -Fq 'FFT direct solve DONE' run.log
+        grep -Fq 'Run completed' run.log
+        if grep -Eiq 'failed to converge|did not converge|NaN/Inf detected|ERROR:|FATAL:|MPI_ABORT' run.log; then exit 1; fi
+        test -z "$(find . -maxdepth 1 -type d \( -name 'output_*' -o -name 'backup_*' \) -print -quit)"
+        cmp "$archive/smbh_capture_ledger_v1.jsonl" smbh_capture_ledger_v1.jsonl
+    ) &
+    workers+=("$!")
+done
+failed=0
+for worker in "${workers[@]}"; do
+    if ! wait "$worker"; then failed=1; fi
+done
+test "$failed" -eq 0
+cmp "$archive/sink_log.csv" reference/sink_log.csv
+python3 -sB - <<'PY' >comparison.json
 import csv
 import json
 import math
 from pathlib import Path
-import sys
 
-with Path(sys.argv[1]).open() as stream:
+with Path("reference/sink_log.csv").open() as stream:
     before, = csv.reader(stream)
 with Path("run/sink_log.csv").open() as stream:
     after, = csv.reader(stream)
@@ -139,5 +155,5 @@ print(json.dumps(dict(step=int(after[0]), surviving_id=int(after[3]), mass_msun=
 PY
 sha256sum --strict --status -c stage.sha256 parents.sha256
 sha256sum job.sbatch claimed/id stage.sha256 compiler.txt build.log ramses_final3d \
-    run/{run.log,sink_log.csv,smbh_capture_ledger_v1.jsonl} comparison.json >artifacts.sha256
+    {reference,run}/{run.log,sink_log.csv,smbh_capture_ledger_v1.jsonl} comparison.json >artifacts.sha256
 echo G451_SINK_ZERO_ORBIT_SPIN_VERIFIED >COMPLETE
