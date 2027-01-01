@@ -1,0 +1,389 @@
+{
+  "same": {
+    "status": "evaluated",
+    "azimuths_deg": {
+      "60": {
+        "l12": {
+          "l": [
+            0
+          ],
+          "q": [
+            0
+          ]
+        },
+        "l13": {
+          "l": [
+            0
+          ],
+          "q": [
+            0
+          ]
+        }
+      }
+    },
+    "lost_direct_views": [],
+    "full_direct_coverage": true,
+    "by_projection_m_s2": {
+      "direct": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_0_kpc": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_0.5_kpc": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_1_kpc": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      }
+    },
+    "matched_open_intervals_gbar_m_s2": {
+      "q_above_l": {
+        "projected": [
+          3.235936569296281e-11,
+          9.772372209558111e-11
+        ],
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": [
+          3.235936569296281e-11,
+          9.772372209558111e-11
+        ]
+      },
+      "q_below_l": {
+        "projected": null,
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": null
+      }
+    },
+    "full_support_open_intervals_gbar_m_s2": {
+      "q_above_l": {
+        "projected": [
+          3.235936569296281e-11,
+          9.772372209558111e-11
+        ],
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": [
+          3.235936569296281e-11,
+          9.772372209558111e-11
+        ]
+      },
+      "q_below_l": {
+        "projected": null,
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": null
+      }
+    }
+  },
+  "reversed_at_low_resolution": {
+    "status": "evaluated",
+    "azimuths_deg": {
+      "60": {
+        "l12": {
+          "l": [
+            0
+          ],
+          "q": [
+            0
+          ]
+        },
+        "l13": {
+          "l": [
+            0
+          ],
+          "q": [
+            0
+          ]
+        }
+      }
+    },
+    "lost_direct_views": [],
+    "full_direct_coverage": true,
+    "by_projection_m_s2": {
+      "direct": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_0_kpc": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_0.5_kpc": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_1_kpc": {
+        "q_above_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      }
+    },
+    "matched_open_intervals_gbar_m_s2": {
+      "q_above_l": {
+        "projected": null,
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": null
+      },
+      "q_below_l": {
+        "projected": null,
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": null
+      }
+    },
+    "full_support_open_intervals_gbar_m_s2": {
+      "q_above_l": {
+        "projected": null,
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": null
+      },
+      "q_below_l": {
+        "projected": null,
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": null
+      }
+    }
+  },
+  "crossings": {
+    "status": "evaluated",
+    "azimuths_deg": {
+      "60": {
+        "l12": {
+          "l": [
+            0
+          ],
+          "q": [
+            0
+          ]
+        },
+        "l13": {
+          "l": [
+            0
+          ],
+          "q": [
+            0
+          ]
+        }
+      }
+    },
+    "lost_direct_views": [],
+    "full_direct_coverage": true,
+    "by_projection_m_s2": {
+      "direct": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_0_kpc": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569296281e-11,
+            9.772372209558111e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_0.5_kpc": {
+        "q_above_l": {
+          "projected": [
+            4.26579518802574e-11,
+            9.772372209558111e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            4.26579518802574e-11,
+            9.332543007948357e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      },
+      "raster_1_kpc": {
+        "q_above_l": {
+          "projected": [
+            3.235936569296281e-11,
+            7.762471166269083e-11
+          ],
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": [
+            3.235936569303746e-11,
+            7.762471166269083e-11
+          ]
+        },
+        "q_below_l": {
+          "projected": null,
+          "persists_after_subtraction": null,
+          "reverses_after_subtraction": null
+        }
+      }
+    },
+    "matched_open_intervals_gbar_m_s2": {
+      "q_above_l": {
+        "projected": [
+          4.26579518802574e-11,
+          7.762471166269083e-11
+        ],
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": [
+          4.26579518802574e-11,
+          7.762471166269083e-11
+        ]
+      },
+      "q_below_l": {
+        "projected": null,
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": null
+      }
+    },
+    "full_support_open_intervals_gbar_m_s2": {
+      "q_above_l": {
+        "projected": [
+          4.26579518802574e-11,
+          7.762471166269083e-11
+        ],
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": [
+          4.26579518802574e-11,
+          7.762471166269083e-11
+        ]
+      },
+      "q_below_l": {
+        "projected": null,
+        "persists_after_subtraction": null,
+        "reverses_after_subtraction": null
+      }
+    }
+  }
+}
