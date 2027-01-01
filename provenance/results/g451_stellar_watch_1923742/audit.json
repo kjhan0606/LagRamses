@@ -1,0 +1,261 @@
+{
+  "stage": "z39",
+  "pair": "1923299",
+  "writers": {
+    "l": "1913267",
+    "q": "1910324"
+  },
+  "pair_revision": "e7331a8325078fe6eef3141507d146ec789888ad",
+  "census": {
+    "l": {
+      "particles": 51043042,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0.0,
+      "active_initial_stellar_mass_code": 0.0
+    },
+    "q": {
+      "particles": 0,
+      "active_stars": 0,
+      "cumulative_births": 0,
+      "sinks": 0,
+      "nonzero_particle_epochs": 0,
+      "active_stellar_mass_code": 0.0,
+      "active_initial_stellar_mass_code": 0.0
+    }
+  },
+  "next": {
+    "stage": "z29",
+    "pair": "1923829",
+    "l": "1923828",
+    "q": "1913546"
+  },
+  "triggered": false,
+  "gas_peak_motion": {
+    "l": {
+      "samples": [
+        {
+          "radius_proper_kpc": 0.25,
+          "vphi_kms": -0.005381119111605413,
+          "vr_rms_kms": 1.1080711159197263,
+          "sigma_phi_kms": 0.5662633803934257,
+          "largest_cell_proper_kpc": 0.11305457968639543,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -1.4122441620549675,
+          "vr_rms_peculiar_kms": 1.5047022433079913,
+          "hubble_speed_kms": 2.391083439044721,
+          "vr_mean_proper_kms": 0.9788392769897536
+        },
+        {
+          "radius_proper_kpc": 0.5,
+          "vphi_kms": -0.010417760690254171,
+          "vr_rms_kms": 2.580056686736037,
+          "sigma_phi_kms": 0.7617005873535082,
+          "largest_cell_proper_kpc": 0.22610915937279086,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -2.2772226244110385,
+          "vr_rms_peculiar_kms": 2.3595952351758087,
+          "hubble_speed_kms": 4.782166878089442,
+          "vr_mean_proper_kms": 2.5049442536784037
+        },
+        {
+          "radius_proper_kpc": 1.0,
+          "vphi_kms": 0.020339240402210523,
+          "vr_rms_kms": 6.246291015996927,
+          "sigma_phi_kms": 1.0161777072142155,
+          "largest_cell_proper_kpc": 0.22610915937279086,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -3.3944005851231083,
+          "vr_rms_peculiar_kms": 3.5312931701451284,
+          "hubble_speed_kms": 9.564333756178884,
+          "vr_mean_proper_kms": 6.169933171055776
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "vphi_kms": 0.0359439815164633,
+          "vr_rms_kms": 13.765357401535494,
+          "sigma_phi_kms": 1.6517845655927035,
+          "largest_cell_proper_kpc": 0.22610915937279086,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -5.427398323765525,
+          "vr_rms_peculiar_kms": 5.587212147265728,
+          "hubble_speed_kms": 19.12866751235777,
+          "vr_mean_proper_kms": 13.701269188592244
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "vphi_kms": 0.0007586707471510142,
+          "vr_rms_kms": 30.665991753333106,
+          "sigma_phi_kms": 1.7374639595401395,
+          "largest_cell_proper_kpc": 0.22610915937279086,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -7.7319049422815525,
+          "vr_rms_peculiar_kms": 8.269433023757204,
+          "hubble_speed_kms": 38.25733502471554,
+          "vr_mean_proper_kms": 30.525430082433985
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "vphi_kms": 0.3659180118752065,
+          "vr_rms_kms": 65.47438316099294,
+          "sigma_phi_kms": 3.686509458756911,
+          "largest_cell_proper_kpc": 0.22610915937279086,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": -11.30530890123994,
+          "vr_rms_peculiar_kms": 12.745355166089038,
+          "hubble_speed_kms": 76.51467004943107,
+          "vr_mean_proper_kms": 65.20936114819114
+        }
+      ],
+      "intervals": [],
+      "isolated_samples": [],
+      "outermost_interval_sample_proper_kpc": null
+    },
+    "q": {
+      "samples": [
+        {
+          "radius_proper_kpc": 0.25,
+          "vphi_kms": 0.00016315015136772373,
+          "vr_rms_kms": 0.9543656965825871,
+          "sigma_phi_kms": 0.009186824695313272,
+          "largest_cell_proper_kpc": 0.4522183187455817,
+          "direction": 0,
+          "flags": [
+            "radial_resolution",
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.0082607169541275,
+          "vr_rms_peculiar_kms": 0.010655169437793344,
+          "hubble_speed_kms": 0.946081249859873,
+          "vr_mean_proper_kms": 0.9543419668140005
+        },
+        {
+          "radius_proper_kpc": 0.5,
+          "vphi_kms": -9.931421950317766e-05,
+          "vr_rms_kms": 1.9117968439527657,
+          "sigma_phi_kms": 0.0103751269431899,
+          "largest_cell_proper_kpc": 0.4522183187455817,
+          "direction": 0,
+          "flags": [
+            "radial_resolution",
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.01959022670893079,
+          "vr_rms_peculiar_kms": 0.023504521326421966,
+          "hubble_speed_kms": 1.892162499719746,
+          "vr_mean_proper_kms": 1.9117527264286767
+        },
+        {
+          "radius_proper_kpc": 1.0,
+          "vphi_kms": -0.0003634850143348878,
+          "vr_rms_kms": 3.818670089017151,
+          "sigma_phi_kms": 0.015655749317802423,
+          "largest_cell_proper_kpc": 0.4522183187455817,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.03431616352641548,
+          "vr_rms_peculiar_kms": 0.037396742315479285,
+          "hubble_speed_kms": 3.784324999439492,
+          "vr_mean_proper_kms": 3.8186411629659074
+        },
+        {
+          "radius_proper_kpc": 2.0,
+          "vphi_kms": -0.0015805217794814886,
+          "vr_rms_kms": 7.6489467315068245,
+          "sigma_phi_kms": 0.0332008989457072,
+          "largest_cell_proper_kpc": 0.9044366374911634,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.08023157726685075,
+          "vr_rms_peculiar_kms": 0.08621972811648301,
+          "hubble_speed_kms": 7.568649998878984,
+          "vr_mean_proper_kms": 7.648881576145834
+        },
+        {
+          "radius_proper_kpc": 4.0,
+          "vphi_kms": 0.0005905702061211625,
+          "vr_rms_kms": 15.294924675166106,
+          "sigma_phi_kms": 0.0629811746920404,
+          "largest_cell_proper_kpc": 0.9044366374911634,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.15748784304033664,
+          "vr_rms_peculiar_kms": 0.1702590516796708,
+          "hubble_speed_kms": 15.137299997757967,
+          "vr_mean_proper_kms": 15.294787840798303
+        },
+        {
+          "radius_proper_kpc": 8.0,
+          "vphi_kms": -0.0021242476844772944,
+          "vr_rms_kms": 30.591297727148365,
+          "sigma_phi_kms": 0.12557894241467632,
+          "largest_cell_proper_kpc": 1.8088732749823269,
+          "direction": 0,
+          "flags": [
+            "weak_azimuthal_streaming"
+          ],
+          "vr_mean_peculiar_kms": 0.31642111749045687,
+          "vr_rms_peculiar_kms": 0.3421201809654821,
+          "hubble_speed_kms": 30.274599995515935,
+          "vr_mean_proper_kms": 30.59102111300639
+        }
+      ],
+      "intervals": [],
+      "isolated_samples": [],
+      "outermost_interval_sample_proper_kpc": null
+    }
+  },
+  "snapshots": [
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1913267/output_00005/data_00005.h5",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/output_00005/data_00005.h5"
+  ],
+  "evidence": {
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1923299/COMPLETE": "0cb7f4ab2081982b9e69c3516cbc7d6e59c89fb25a9fb6e276c5e5d192d3e540",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1923299/artifacts.sha256": "6ee9732f1105d0e7852e9d7749b498285af4b519e7f2757ff4e5fe6434f2deea",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1923299/revision.txt": "16dd5c6d483cba7eb7204c63569b38cb5252b55a81b691701aac43fd82831018",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1923299/report.json": "59086e08971332eb68fd4e9781765ed30ab52339be87e49c3670bb46d52462af",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1923299/measurements.json": "641009a37d3e2bbc9db00d9771fcf4507cb56884076f22d0b41cf24b097cb345",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1923299/sources.sha256": "03034ef89f4b93c36c4cad1dc7ebbc135e66b6ae0e0fa59b4dedf5ce629ae606",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_pair_update_1923299/snapshots.txt": "2e269c67b89ff2d16bff65b6d99b10074da994f8d77499bc7ff0edfc541ae9c9",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1913267/COMPLETE": "8cd8258325764c321129e34244525708a3eb01c1c636fcb5c6fa7d1f03009471",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1913267/artifacts.sha256": "35716f8857a0995c59a8b75c642d4962402be4ace4e3ebc7eeca481d6d2ca236",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1913267/summary.json": "600c25fe7383bd35d1941458356c1e690bf9c1e8c6c3e55e23b32e170b0669ed",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_l_1913267/checkpoint.sha256": "35fb1c6555917cee1d7b1584056a6970b20be020b00d3cf0bf37768abaa505b1",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/COMPLETE": "bca24a4fbe4838d2f87d46efd0e444f68bdcd0be7952f3895c83fad733044198",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/artifacts.sha256": "b88952ec6c89263dd3ee22a1ccdd1c5172dc2f28dcd7a03b87e70f15bdd7c9c3",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/summary.json": "469ba9df00401a74bdcd801ec9834ceff59c36b91adafdf0a51acbd228074724",
+    "/gpfs/kjhan/RAR_QUMOND/runs/g451_z39_q_1910324/checkpoint.sha256": "3de6f8bda8672bb0d118322c071882f9eb5a46305ed8a710c0a88a07e8f48f37",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/COMPLETE": "e2e6fee43d928caa4067b6fb8d05e6cee2f02b6daf1dd608c7a9d6583ab32485",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/artifacts.sha256": "8d13eebf9ef9947d55d0eeb7b17baec1c30c85c85c368d485365911f20774b4c",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/revision.txt": "16dd5c6d483cba7eb7204c63569b38cb5252b55a81b691701aac43fd82831018",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/plan.json": "77950aea1e77523ba96d1d20841bd24d01b0131ddb1eb181220a08827c1a0ccd",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/jobs.json": "7883fb8c9a915ffc9543552d18462e9b299c809ec68b53218b774554944fe8d0",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/children.jsonl": "9e743fd62947a97b8fd11fca792808e60e22680ddfc4cd68951bd102bf44678f"
+  }
+}

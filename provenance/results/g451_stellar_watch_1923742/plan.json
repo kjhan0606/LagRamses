@@ -1,0 +1,309 @@
+{
+  "source_z": 39,
+  "target_z": 29,
+  "mode": "--same-z39",
+  "models": {
+    "l": {
+      "policy": {
+        "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/l/effective.nml",
+        "model": "l",
+        "start_step": 1020,
+        "start_aexp": 0.02500000000000001,
+        "input_number": 5,
+        "output_number": 6,
+        "writer_ranks": 32,
+        "reader_ranks": 32,
+        "read_with": "/gpfs/kjhan/RAR_QUMOND/builds/g451_live_reader_l_1897471/source/bin/ramses_final3d",
+        "binary_sha256": "96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892",
+        "noutput": 1,
+        "scheduled_aout": 0.03333333333333333,
+        "route": "same39",
+        "source_record": {
+          "model": "l",
+          "writer": 32,
+          "stellar_writer": 32,
+          "step": 1020,
+          "source_sha256": "4a16f431ba78db63b575aad9ff3ed244c9cf1a536ab46e79d34ed82a1e59acd3",
+          "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4"
+        },
+        "preserve_hilbert": true,
+        "redshift": 29,
+        "tout": 1e+100,
+        "periodic_steps": 1000000000,
+        "fbackup": 1000000000,
+        "nstepmax": 1532,
+        "expected_new_dumps": 1,
+        "expected_backups": 0,
+        "estimated_dump_bytes": 16985244536,
+        "free_bytes": 69501311778816,
+        "hydro_transport": "llf_sonic_minmod",
+        "estimated_pair_bytes": 27868992784,
+        "population": {
+          "l": {
+            "step": 1020,
+            "aexp": 0.02500000000000001,
+            "ranks": 32,
+            "species": {
+              "total": 51043042,
+              "dm": 51043042,
+              "stars": 0,
+              "sinks": 0,
+              "clouds": 0
+            },
+            "inventory": {
+              "particles": 51043042,
+              "active_stars": 0,
+              "cumulative_births": 0,
+              "sinks": 0,
+              "nonzero_particle_epochs": 0,
+              "active_stellar_mass_code": 0.0,
+              "active_initial_stellar_mass_code": 0.0
+            },
+            "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sink_serial": 0,
+            "sink_ids": [],
+            "sink_mass": [],
+            "cloud_count": [],
+            "cloud_mass": [],
+            "pending": {}
+          },
+          "q": {
+            "step": 779,
+            "aexp": 0.02500000000000004,
+            "ranks": 64,
+            "species": {
+              "total": 0,
+              "dm": 0,
+              "stars": 0,
+              "sinks": 0,
+              "clouds": 0
+            },
+            "inventory": {
+              "particles": 0,
+              "active_stars": 0,
+              "cumulative_births": 0,
+              "sinks": 0,
+              "nonzero_particle_epochs": 0,
+              "active_stellar_mass_code": 0.0,
+              "active_initial_stellar_mass_code": 0.0
+            },
+            "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sink_serial": 0,
+            "sink_ids": [],
+            "sink_mass": [],
+            "cloud_count": [],
+            "cloud_mass": [],
+            "pending": {}
+          }
+        }
+      },
+      "effective_sha256": "f1573b68d4e5c1b5c2aa4b41953307fc70f9f6978e15d0181f26de53653f90f4",
+      "resources": {
+        "last_job": "1913267",
+        "ranks": 32,
+        "previous_rank_peak_gib": 2.37774658203125,
+        "requested_per_rank_gib": 10,
+        "memory_headroom_ok": true,
+        "full_window_estimate": {
+          "target_a": 0.03333333333333333,
+          "startup_and_tail_s": 253.0999999999991,
+          "windows": {
+            "4": {
+              "step_s": 73.4424999999992,
+              "advance": 0.0009004887942833415,
+              "equivalent_steps": 319.47323973168784,
+              "steps": 320,
+              "hours": 6.578127083333262
+            },
+            "12": {
+              "step_s": 73.64083333333322,
+              "advance": 0.000900044079214889,
+              "equivalent_steps": 319.6310926268482,
+              "steps": 320,
+              "hours": 6.5957016203703605
+            }
+          },
+          "longest_hours": 6.5957016203703605,
+          "previous_max_ratio": 1.0,
+          "stress_hours": 6.5957016203703605,
+          "below_limits": true
+        },
+        "last_interval": {
+          "job": 1913267,
+          "start_step": 772,
+          "end_step": 1020,
+          "start_a": 0.020007157295233988,
+          "a": 0.02500000000000001,
+          "elapsed_s": 18924,
+          "first_s": 122.64,
+          "after_endpoint_s": 130.45999999999913,
+          "bytes": 16985244536,
+          "stars": 0,
+          "sinks": 0
+        },
+        "fits": true,
+        "expected_hours": 6.5957016203703605,
+        "stress_hours": 6.5957016203703605
+      }
+    },
+    "q": {
+      "policy": {
+        "namelist": "/gpfs/kjhan/RAR_QUMOND/analysis/g451_forward_1923299/q/effective.nml",
+        "model": "q",
+        "start_step": 779,
+        "start_aexp": 0.02500000000000004,
+        "input_number": 5,
+        "output_number": 6,
+        "writer_ranks": 64,
+        "reader_ranks": 64,
+        "read_with": "/gpfs/kjhan/RAR_QUMOND/builds/g451_qdirect_reader_1897171/source/bin/ramses_final3d",
+        "binary_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78",
+        "noutput": 1,
+        "scheduled_aout": 0.03333333333333333,
+        "route": "same39",
+        "source_record": {
+          "model": "q",
+          "writer": 64,
+          "stellar_writer": null,
+          "step": 779,
+          "source_sha256": "b03ebd23180431f29e1e68d8e4a3572f7913b43c03844f8c6abc767bb4e525c4",
+          "table_sha256": "a69c395b338ae24fa852f9646a75d4bf3dbb42ecca6e0c997e7d15ba0c36c4a4"
+        },
+        "preserve_hilbert": true,
+        "redshift": 29,
+        "tout": 1e+100,
+        "periodic_steps": 1000000000,
+        "fbackup": 1000000000,
+        "nstepmax": 1291,
+        "expected_new_dumps": 1,
+        "expected_backups": 0,
+        "estimated_dump_bytes": 10883748248,
+        "free_bytes": 69500221259776,
+        "hydro_transport": "llf_sonic_minmod",
+        "estimated_pair_bytes": 27868992784,
+        "population": {
+          "q": {
+            "step": 779,
+            "aexp": 0.02500000000000004,
+            "ranks": 64,
+            "species": {
+              "total": 0,
+              "dm": 0,
+              "stars": 0,
+              "sinks": 0,
+              "clouds": 0
+            },
+            "inventory": {
+              "particles": 0,
+              "active_stars": 0,
+              "cumulative_births": 0,
+              "sinks": 0,
+              "nonzero_particle_epochs": 0,
+              "active_stellar_mass_code": 0.0,
+              "active_initial_stellar_mass_code": 0.0
+            },
+            "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sink_serial": 0,
+            "sink_ids": [],
+            "sink_mass": [],
+            "cloud_count": [],
+            "cloud_mass": [],
+            "pending": {}
+          },
+          "l": {
+            "step": 1020,
+            "aexp": 0.02500000000000001,
+            "ranks": 32,
+            "species": {
+              "total": 51043042,
+              "dm": 51043042,
+              "stars": 0,
+              "sinks": 0,
+              "clouds": 0
+            },
+            "inventory": {
+              "particles": 51043042,
+              "active_stars": 0,
+              "cumulative_births": 0,
+              "sinks": 0,
+              "nonzero_particle_epochs": 0,
+              "active_stellar_mass_code": 0.0,
+              "active_initial_stellar_mass_code": 0.0
+            },
+            "star_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sink_serial": 0,
+            "sink_ids": [],
+            "sink_mass": [],
+            "cloud_count": [],
+            "cloud_mass": [],
+            "pending": {}
+          }
+        }
+      },
+      "effective_sha256": "c01efe7ef06a70885c850a7694789477c88103848b8736b880829215c3c1f7e0",
+      "resources": {
+        "last_job": "1910324",
+        "ranks": 64,
+        "previous_rank_peak_gib": 2.893810272216797,
+        "requested_per_rank_gib": 6,
+        "memory_headroom_ok": true,
+        "full_window_estimate": {
+          "target_a": 0.03333333333333333,
+          "startup_and_tail_s": 314.9400000000012,
+          "windows": {
+            "4": {
+              "step_s": 141.125,
+              "advance": 0.04250047523980734,
+              "equivalent_steps": 179.53739552509154,
+              "steps": 180,
+              "hours": 7.104531944444445
+            },
+            "12": {
+              "step_s": 142.52000000000012,
+              "advance": 0.04250196237002737,
+              "equivalent_steps": 179.53111356840947,
+              "steps": 180,
+              "hours": 7.173894444444452
+            }
+          },
+          "longest_hours": 7.173894444444452,
+          "previous_max_ratio": 1.0,
+          "stress_hours": 7.173894444444452,
+          "below_limits": true
+        },
+        "last_interval": {
+          "job": 1910324,
+          "start_step": 621,
+          "end_step": 779,
+          "start_a": 0.020007157295233967,
+          "a": 0.02500000000000004,
+          "elapsed_s": 22855,
+          "first_s": 248.97,
+          "after_endpoint_s": 65.97000000000116,
+          "bytes": 10883748248,
+          "stars": 0,
+          "sinks": 0
+        },
+        "fits": true,
+        "expected_hours": 7.173894444444452,
+        "stress_hours": 7.173894444444452
+      }
+    }
+  },
+  "submitted": false,
+  "fits": true,
+  "note": "Based on the last four and twelve full steps. Queue time and future refinement are unknown.",
+  "expected_pair_bytes": 27868992784,
+  "free_bytes": 69500187705344,
+  "parents": {
+    "l": "1913267",
+    "q": "1910324"
+  },
+  "paired_analysis": "1923299",
+  "qumond_advance": {
+    "job": "1913546",
+    "state": "RUNNING",
+    "reused": true
+  },
+  "analysis_execution": "paired_epoch_chain"
+}

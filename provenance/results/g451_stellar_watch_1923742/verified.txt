@@ -1,0 +1,19 @@
+l Myr since z99 50.91381947215713 peak nH in tagged parent region 0.038659283990847504 box maximum 0.038659283990847504 fraction of density threshold 0.015691173555615803
+max |mean vphi| / radial rms 0.00558872026293798
+R_kpc   v_phi   vr_proper_mean   vr_proper_rms   sigma_phi   vr_mean_over_HR   flags
+0.25 -0.005381119 0.9788393 1.108071 0.5662634 0.4093706 weak_azimuthal_streaming
+0.5 -0.01041776 2.504944 2.580057 0.7617006 0.5238095 weak_azimuthal_streaming
+1 0.02033924 6.169933 6.246291 1.016178 0.6450981 weak_azimuthal_streaming
+2 0.03594398 13.70127 13.76536 1.651785 0.7162689 weak_azimuthal_streaming
+4 0.0007586707 30.52543 30.66599 1.737464 0.7978975 weak_azimuthal_streaming
+8 0.365918 65.20936 65.47438 3.686509 0.8522465 weak_azimuthal_streaming
+q Myr since z99 128.6869573792921 peak nH in tagged parent region 0.01221773878647066 box maximum 0.025959489587054185 fraction of density threshold 0.010536533649713726
+max |mean vphi| / radial rms 0.00020663260380297216
+R_kpc   v_phi   vr_proper_mean   vr_proper_rms   sigma_phi   vr_mean_over_HR   flags
+0.25 0.0001631502 0.954342 0.9543657 0.009186825 1.008732 radial_resolution,weak_azimuthal_streaming
+0.5 -9.931422e-05 1.911753 1.911797 0.01037513 1.010353 radial_resolution,weak_azimuthal_streaming
+1 -0.000363485 3.818641 3.81867 0.01565575 1.009068 weak_azimuthal_streaming
+2 -0.001580522 7.648882 7.648947 0.0332009 1.010601 weak_azimuthal_streaming
+4 0.0005905702 15.29479 15.29492 0.06298117 1.010404 weak_azimuthal_streaming
+8 -0.002124248 30.59102 30.5913 0.1255789 1.010452 weak_azimuthal_streaming
+z29 {'q': '1913546', 'l': '1923828', 'pair': '1923829'} stellar analysis 1923832
