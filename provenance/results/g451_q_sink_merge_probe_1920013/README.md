@@ -78,6 +78,27 @@ The submission manifest is under
 `/gpfs/kjhan/RAR_QUMOND/analysis/g451_sink_spin_submission_5oUBMdhV`.
 The job was pending at registration. [Regression script](../../tools/g451_sink_spin_regression.sbatch).
 
+## Orbital axis in a periodic box
+
+The spin fit uses the direction of the orbital angular momentum.
+The position accumulator stores mass-weighted offsets from the group's
+first member. The velocity accumulator stores mass-weighted velocities.
+The code now divides each sum by the accumulated mass, takes the minimum
+image of the separation from the group centroid, and crosses that
+separation with the velocity relative to the group.
+
+The extracted merger loop was compiled with GNU Fortran 11.5 in serial
+and with two OpenMP threads, with bounds checks and traps for invalid
+operations, division by zero and overflow. Two copies of each group
+were tested. One copy was translated across a periodic face, given a
+uniform velocity boost and rescaled in mass by 2⁻²⁰. The corrected
+code recovered the analytic spin in both frames for an unequal-mass
+pair in both input orders, a three-member group, and a radial pair.
+The uncorrected code missed the analytic spin axis even for the
+interior unequal-mass pair. These results cover the spin calculation
+and group accumulation. Job 1920455 separately exercises the previous
+zero-orbit fix in the archived executable.
+
 ## Checkpoint validation
 
 The G451 continuation audit can now reconcile a missing black hole ID

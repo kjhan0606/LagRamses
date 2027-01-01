@@ -1308,10 +1308,9 @@ subroutine merge_sink(ilevel)
   real(dp)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
   real(dp)::d0,mstar,nISM,nCOM,vr,cs,factG
   real(dp)::egrav,ekin,uxcom,uycom,uzcom,v2rel1,v2rel2,dx_min2
-  real(dp)::xc,yc,zc,vxc,vyc,vzc,xx1,yy1,zz1,xx2,yy2,zz2,vvx1,vvy1,vvz1,vvx2,vvy2,vvz2,Lx1,Ly1,Lz1,Lx2,Ly2,Lz2
   real(dp)::q,M1,M2,a1,a2,a1a2,a1L,a2L,Lx,Ly,Lz,Lmod,a1mod,a2mod,mu,Lmodana
-  real(dp)::orbital_axis(3)
-  real(dp)::ax1,ay1,az1,ax2,ay2,az2,x1,y1,z1,x2,y2,z2,vx1,vy1,vz1,vx2,vy2,vz2
+  real(dp)::box_extent(3),separation(3),relative_velocity(3),orbital_axis(3)
+  real(dp)::ax1,ay1,az1,ax2,ay2,az2
   real(dp)::s4=-0.129d0,s5=-0.384d0,t0=-2.686d0,t2=-3.454d0,t3=+2.353d0,pi
 !#ifdef _OPENMP
 !  integer, dimension(:), allocatable:: nparticles, ptrhead
@@ -1373,6 +1372,7 @@ subroutine merge_sink(ilevel)
   if(ndim>1)skip_loc(2)=dble(jcoarse_min)
   if(ndim>2)skip_loc(3)=dble(kcoarse_min)
   scale=boxlen/dble(nx_loc)
+  box_extent=scale*xbound
   dx_min=scale*0.5D0**nlevelmax/aexp
   dx_min2=dx_min*dx_min
   rmax=4.0D0*dx_min
@@ -1611,10 +1611,8 @@ subroutine merge_sink(ilevel)
      GroupData(igrp,2) = MAX(ijsink, GroupData(igrp,2))
   enddo
 !$omp parallel do private(igrp,ijsink,isink,M1,M2,a1,a2,ax1,ay1,az1, &
-!$omp ax2,ay2,az2,xx1,yy1,zz1,xx2,yy2,zz2,vvx1,vvy1,vvz1,vvx2,vvy2, &
-!$omp vvz2,q,mu,a1mod,a2mod,a1a2,xx,yy,zz,xc,yc,zc,vxc,vyc,vzc,x1,y1, &
-!$omp z1,x2,y2,z2,vx1,vy1,vz1,vx2,vy2,vz2,Lx1,Ly1,Lz1,Lx2,Ly2,Lz2,Lx, &
-!$omp Ly,Lz,Lmod,a1L,a2L,Lmodana,orbital_axis)
+!$omp ax2,ay2,az2,q,mu,a1mod,a2mod,a1a2,xx,yy,zz,Lx,Ly,Lz,Lmod,a1L,a2L, &
+!$omp Lmodana,separation,relative_velocity,orbital_axis)
   do igrp=1, ngrp
   do ijsink = GroupData(igrp, 1), GroupData(igrp,2)
      isink = psink(ijsink)
@@ -1666,18 +1664,6 @@ subroutine merge_sink(ilevel)
         ax2=bhspin(isink,1)
         ay2=bhspin(isink,2)
         az2=bhspin(isink,3)
-        xx1=xsink_new(igrp,1)
-        yy1=xsink_new(igrp,2)
-        zz1=xsink_new(igrp,3)
-        xx2=xsink(isink,1)
-        yy2=xsink(isink,2)
-        zz2=xsink(isink,3)
-        vvx1=vsink_new(igrp,1)
-        vvy1=vsink_new(igrp,2)
-        vvz1=vsink_new(igrp,3)
-        vvx2=vsink(isink,1)
-        vvy2=vsink(isink,2)
-        vvz2=vsink(isink,3)
      else
         if(msink_new(igrp).gt.0d0)then
            M1=msink(isink)
@@ -1690,18 +1676,6 @@ subroutine merge_sink(ilevel)
            ax2=bhspin_new(igrp,1)
            ay2=bhspin_new(igrp,2)
            az2=bhspin_new(igrp,3)
-           xx1=xsink(isink,1)
-           yy1=xsink(isink,2)
-           zz1=xsink(isink,3)
-           xx2=xsink_new(igrp,1)
-           yy2=xsink_new(igrp,2)
-           zz2=xsink_new(igrp,3)
-           vvx1=vsink(isink,1)
-           vvy1=vsink(isink,2)
-           vvz1=vsink(isink,3)
-           vvx2=vsink_new(igrp,1)
-           vvy2=vsink_new(igrp,2)
-           vvz2=vsink_new(igrp,3)
         else
            M2=0d0
         endif
@@ -1716,56 +1690,19 @@ subroutine merge_sink(ilevel)
         else
            a1a2=0d0
         endif
-        ! C.O.M.
-        ! Check for periodicity
-        xx=xx2-xx1
-        if(xx>scale*xbound(1)/2.0)then
-           xx2=xx2-scale*xbound(1)
-        endif
-        if(xx<-scale*xbound(1)/2.0)then
-           xx1=xx1+scale*xbound(1)
-        endif
-        yy=yy2-yy1
-        if(yy>scale*xbound(2)/2.0)then
-           yy2=yy2-scale*xbound(2)
-        endif
-        if(yy<-scale*xbound(2)/2.0)then
-           yy1=yy1+scale*xbound(2)
-        endif
-        zz=zz2-zz1
-        if(zz>scale*xbound(3)/2.0)then
-           zz2=zz2-scale*xbound(3)
-        endif
-        if(zz<-scale*xbound(3)/2.0)then
-           zz1=zz1+scale*xbound(3)
-        endif
-        xc =(M1*xx1+M2*xx2)/(M1+M2)
-        yc =(M1*yy1+M2*yy2)/(M1+M2)
-        zc =(M1*zz1+M2*zz2)/(M1+M2)
-        vxc=(M1*vvx1+M2*vvx2)/(M1+M2)
-        vyc=(M1*vvy1+M2*vvy2)/(M1+M2)
-        vzc=(M1*vvz1+M2*vvz2)/(M1+M2)
-        x1 =xx1-xc
-        y1 =yy1-yc
-        z1 =zz1-zc
-        x2 =xx2-xc
-        y2 =yy2-yc
-        z2 =zz2-zc
-        vx1=vvx1-vxc
-        vy1=vvy1-vyc
-        vz1=vvz1-vzc
-        vx2=vvx2-vxc
-        vy2=vvy2-vyc
-        vz2=vvz2-vzc
-        Lx1=M1*(y1*vz1-z1*vy1)
-        Ly1=M1*(z1*vx1-x1*vz1)
-        Lz1=M1*(x1*vy1-y1*vx1)
-        Lx2=M2*(y2*vz2-z2*vy2)
-        Ly2=M2*(z2*vx2-x2*vz2)
-        Lz2=M2*(x2*vy2-y2*vx2)
-        Lx=Lx1+Lx2
-        Ly=Ly1+Ly2
-        Lz=Lz1+Lz2
+        ! The group position sum is measured from its first member.
+        ! Divide both sums by the accumulated mass before taking differences.
+        separation=0d0
+        separation(1:ndim)=xsink(isink,1:ndim)-xsink(int(oksink_new(igrp)),1:ndim) &
+             -xsink_new(igrp,1:ndim)/msink_new(igrp)
+        where(separation>0.5d0*box_extent)separation=separation-box_extent
+        where(separation<-0.5d0*box_extent)separation=separation+box_extent
+        relative_velocity=0d0
+        relative_velocity(1:ndim)=vsink(isink,1:ndim)-vsink_new(igrp,1:ndim)/msink_new(igrp)
+        ! The spin fit uses only the direction of orbital angular momentum.
+        Lx=separation(2)*relative_velocity(3)-separation(3)*relative_velocity(2)
+        Ly=separation(3)*relative_velocity(1)-separation(1)*relative_velocity(3)
+        Lz=separation(1)*relative_velocity(2)-separation(2)*relative_velocity(1)
         Lmod =SQRT(Lx**2+Ly**2+Lz**2)
         if(a1mod>0.and.a2mod>0.and.Lmod>0.)then
            a1L=(ax1*Lx+ay1*Ly+az1*Lz)/(a1mod*Lmod)
