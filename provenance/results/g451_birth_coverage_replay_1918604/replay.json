@@ -1,0 +1,773 @@
+{
+  "epoch": {
+    "l": {
+      "redshift": 84.4709782357923,
+      "model": "l",
+      "step": 175,
+      "nism_cm3": 24.036677132924606,
+      "nbar_cm3": 0.12018338566462303,
+      "leaves": 52778321,
+      "cuts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      },
+      "zones": {
+        "outside_untagged": {
+          "leaves": 21886444,
+          "volume": 0.9995503344543977,
+          "mass_code": 0.15644278513223364,
+          "peak": {
+            "nh_cm3": 0.17498850832647578,
+            "ratio_to_threshold": 0.007280062354658107,
+            "level": 12,
+            "tracer": 0.0,
+            "xyz_box": [
+              0.4918212890625,
+              0.4898681640625,
+              0.5343017578125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "outside_tagged": {
+          "leaves": 22638437,
+          "volume": 0.00032956218637991697,
+          "mass_code": 5.138718699438273e-05,
+          "peak": {
+            "nh_cm3": 0.1895449522541683,
+            "ratio_to_threshold": 0.007885655375989396,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.4798583984375,
+              0.4705810546875,
+              0.4906005859375
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_untagged": {
+          "leaves": 0,
+          "volume": 0.0,
+          "mass_code": 0.0,
+          "peak": null,
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_tagged": {
+          "leaves": 8253440,
+          "volume": 0.00012010335922241211,
+          "mass_code": 1.9158401601214244e-05,
+          "peak": {
+            "nh_cm3": 0.19526541829326774,
+            "ratio_to_threshold": 0.008123644429445697,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5028076171875,
+              0.4869384765625,
+              0.4913330078125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        }
+      }
+    },
+    "q": {
+      "redshift": 84.47097823579236,
+      "model": "q",
+      "step": 160,
+      "nism_cm3": 24.03667771607352,
+      "nbar_cm3": 0.12018338858036759,
+      "leaves": 48444026,
+      "cuts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      },
+      "zones": {
+        "outside_untagged": {
+          "leaves": 17541098,
+          "volume": 0.9995503032114357,
+          "mass_code": 0.9995504722798235,
+          "peak": {
+            "nh_cm3": 0.12058717686246852,
+            "ratio_to_threshold": 0.005016798839127044,
+            "level": 8,
+            "tracer": 0.0,
+            "xyz_box": [
+              0.744140625,
+              0.916015625,
+              0.150390625
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "outside_tagged": {
+          "leaves": 22649488,
+          "volume": 0.00032959342934191227,
+          "mass_code": 0.0003294881976173078,
+          "peak": {
+            "nh_cm3": 0.12015757552692073,
+            "ratio_to_threshold": 0.0049989260972855,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5511474609375,
+              0.4854736328125,
+              0.4652099609375
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_untagged": {
+          "leaves": 0,
+          "volume": 0.0,
+          "mass_code": 0.0,
+          "peak": null,
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_tagged": {
+          "leaves": 8253440,
+          "volume": 0.00012010335922241211,
+          "mass_code": 0.00012006378334976947,
+          "peak": {
+            "nh_cm3": 0.12015180327888349,
+            "ratio_to_threshold": 0.0049986859539468305,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5389404296875,
+              0.4842529296875,
+              0.4805908203125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        }
+      }
+    }
+  },
+  "resume": {
+    "l": {
+      "redshift": 71.0818203252953,
+      "model": "l",
+      "step": 365,
+      "nism_cm3": 14.417688659758998,
+      "nbar_cm3": 0.07208844329879499,
+      "leaves": 52735761,
+      "cuts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      },
+      "zones": {
+        "outside_untagged": {
+          "leaves": 21876324,
+          "volume": 0.9995507511048345,
+          "mass_code": 0.15644281310430733,
+          "peak": {
+            "nh_cm3": 0.10813477431427096,
+            "ratio_to_threshold": 0.007500146304038619,
+            "level": 12,
+            "tracer": 2.0854262998502605e-05,
+            "xyz_box": [
+              0.5399169921875,
+              0.5201416015625,
+              0.5301513671875
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "outside_tagged": {
+          "leaves": 22605997,
+          "volume": 0.00032914553594309837,
+          "mass_code": 5.127397869524707e-05,
+          "peak": {
+            "nh_cm3": 0.12397105921848393,
+            "ratio_to_threshold": 0.008598539068505325,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.4801025390625,
+              0.4708251953125,
+              0.4903564453125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_untagged": {
+          "leaves": 0,
+          "volume": 0.0,
+          "mass_code": 0.0,
+          "peak": null,
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_tagged": {
+          "leaves": 8253440,
+          "volume": 0.00012010335922241211,
+          "mass_code": 1.9243637826811778e-05,
+          "peak": {
+            "nh_cm3": 0.1261137879671154,
+            "ratio_to_threshold": 0.008747157116737425,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5028076171875,
+              0.4871826171875,
+              0.4908447265625
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        }
+      }
+    },
+    "q": {
+      "redshift": 71.08182032529531,
+      "model": "q",
+      "step": 320,
+      "nism_cm3": 14.417689009543638,
+      "nbar_cm3": 0.07208844504771819,
+      "leaves": 48444026,
+      "cuts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      },
+      "zones": {
+        "outside_untagged": {
+          "leaves": 17547078,
+          "volume": 0.9995503902318887,
+          "mass_code": 0.9995507713016986,
+          "peak": {
+            "nh_cm3": 0.0739354383195593,
+            "ratio_to_threshold": 0.005128106055736014,
+            "level": 8,
+            "tracer": 0.0,
+            "xyz_box": [
+              0.744140625,
+              0.916015625,
+              0.150390625
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "outside_tagged": {
+          "leaves": 22643508,
+          "volume": 0.00032950640888884664,
+          "mass_code": 0.0003292468335336525,
+          "peak": {
+            "nh_cm3": 0.0720508632634611,
+            "ratio_to_threshold": 0.004997393355881639,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5535888671875,
+              0.4954833984375,
+              0.4737548828125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_untagged": {
+          "leaves": 0,
+          "volume": 0.0,
+          "mass_code": 0.0,
+          "peak": null,
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_tagged": {
+          "leaves": 8253440,
+          "volume": 0.00012010335922241211,
+          "mass_code": 0.00012000612555841108,
+          "peak": {
+            "nh_cm3": 0.07204180642582934,
+            "ratio_to_threshold": 0.004996765180476707,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5389404296875,
+              0.4842529296875,
+              0.4805908203125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        }
+      }
+    }
+  },
+  "extend": {
+    "l": {
+      "redshift": 58.83220275717994,
+      "model": "l",
+      "step": 572,
+      "nism_cm3": 8.245621244622061,
+      "nbar_cm3": 0.04122810622311031,
+      "leaves": 52667756,
+      "cuts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      },
+      "zones": {
+        "outside_untagged": {
+          "leaves": 21843263,
+          "volume": 0.9995511997112771,
+          "mass_code": 0.15644283592557756,
+          "peak": {
+            "nh_cm3": 0.06970386948312031,
+            "ratio_to_threshold": 0.008453440609897332,
+            "level": 8,
+            "tracer": 0.0,
+            "xyz_box": [
+              0.037109375,
+              0.822265625,
+              0.248046875
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "outside_tagged": {
+          "leaves": 22571095,
+          "volume": 0.0003286969295004383,
+          "mass_code": 5.113924570860736e-05,
+          "peak": {
+            "nh_cm3": 0.07900918671428883,
+            "ratio_to_threshold": 0.009581956819302125,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.4803466796875,
+              0.4713134765625,
+              0.4898681640625
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_untagged": {
+          "leaves": 0,
+          "volume": 0.0,
+          "mass_code": 0.0,
+          "peak": null,
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_tagged": {
+          "leaves": 8253398,
+          "volume": 0.00012010335922241211,
+          "mass_code": 1.9355549543235106e-05,
+          "peak": {
+            "nh_cm3": 0.07929676874074552,
+            "ratio_to_threshold": 0.009616833757973575,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5030517578125,
+              0.4876708984375,
+              0.4903564453125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        }
+      }
+    },
+    "q": {
+      "redshift": 58.83220275717999,
+      "model": "q",
+      "step": 480,
+      "nism_cm3": 8.2456214446674,
+      "nbar_cm3": 0.041228107223336995,
+      "leaves": 48499508,
+      "cuts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      },
+      "zones": {
+        "outside_untagged": {
+          "leaves": 17638575,
+          "volume": 0.999550910652033,
+          "mass_code": 0.9995518241862548,
+          "peak": {
+            "nh_cm3": 0.046801719022435066,
+            "ratio_to_threshold": 0.005675948057584262,
+            "level": 8,
+            "tracer": 0.0,
+            "xyz_box": [
+              0.744140625,
+              0.916015625,
+              0.150390625
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "outside_tagged": {
+          "leaves": 22607493,
+          "volume": 0.00032898598874453455,
+          "mass_code": 0.00032834009588149626,
+          "peak": {
+            "nh_cm3": 0.041194425043020025,
+            "ratio_to_threshold": 0.004995915143504586,
+            "level": 12,
+            "tracer": 0.5510391747435078,
+            "xyz_box": [
+              0.5565185546875,
+              0.4788818359375,
+              0.4693603515625
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_untagged": {
+          "leaves": 0,
+          "volume": 0.0,
+          "mass_code": 0.0,
+          "peak": null,
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_tagged": {
+          "leaves": 8253440,
+          "volume": 0.00012010335922241211,
+          "mass_code": 0.00011985997865380363,
+          "peak": {
+            "nh_cm3": 0.0411616085417249,
+            "ratio_to_threshold": 0.004991935273519608,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5037841796875,
+              0.5155029296875,
+              0.4766845703125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        }
+      }
+    }
+  },
+  "step621": {
+    "q": {
+      "redshift": 48.98211316298375,
+      "model": "q",
+      "step": 621,
+      "nism_cm3": 4.806868672845798,
+      "nbar_cm3": 0.02403434336422899,
+      "leaves": 48559365,
+      "cuts": {
+        "dense": 0,
+        "cool_and_dense": 0,
+        "sufficient_mass": 0,
+        "only_tracer_veto": 0,
+        "only_level_veto": 0,
+        "both_veto": 0,
+        "eligible": 0
+      },
+      "zones": {
+        "outside_untagged": {
+          "leaves": 17666215,
+          "volume": 0.9995504353137221,
+          "mass_code": 0.999552398376283,
+          "peak": {
+            "nh_cm3": 0.035610669406018626,
+            "ratio_to_threshold": 0.007408288395142722,
+            "level": 8,
+            "tracer": 0.0,
+            "xyz_box": [
+              0.744140625,
+              0.916015625,
+              0.150390625
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "outside_tagged": {
+          "leaves": 22639710,
+          "volume": 0.00032946132705546916,
+          "mass_code": 0.000328054982659232,
+          "peak": {
+            "nh_cm3": 0.02397957154486091,
+            "ratio_to_threshold": 0.0049886055095123595,
+            "level": 12,
+            "tracer": 0.5819687451844153,
+            "xyz_box": [
+              0.5623779296875,
+              0.4822998046875,
+              0.4884033203125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_untagged": {
+          "leaves": 0,
+          "volume": 0.0,
+          "mass_code": 0.0,
+          "peak": null,
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        },
+        "inside_tagged": {
+          "leaves": 8253440,
+          "volume": 0.00012010335922241211,
+          "mass_code": 0.00011957090184855271,
+          "peak": {
+            "nh_cm3": 0.023950379987025865,
+            "ratio_to_threshold": 0.004982532625100112,
+            "level": 12,
+            "tracer": 1.0,
+            "xyz_box": [
+              0.5037841796875,
+              0.5155029296875,
+              0.4766845703125
+            ]
+          },
+          "counts": {
+            "dense": 0,
+            "cool_and_dense": 0,
+            "sufficient_mass": 0,
+            "only_tracer_veto": 0,
+            "only_level_veto": 0,
+            "both_veto": 0,
+            "eligible": 0
+          }
+        }
+      }
+    }
+  }
+}
