@@ -12,6 +12,7 @@ from ramses_snapshot_units import physical_units
 
 
 def replay(snapshot, reference):
+    snapshot = Path(snapshot)
     report = reference["models"]["l"]
     radii = np.array([.25, .5, 1., 2., 4., 8., 12., 16., 20.87])
     output = {}

@@ -5,7 +5,6 @@
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=3G
 #SBATCH --time=00:15:00
-#SBATCH --nice=100
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_rar_inputs_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_rar_inputs_%j.err
