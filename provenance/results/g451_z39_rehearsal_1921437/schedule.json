@@ -1,0 +1,236 @@
+{
+  "revision": "dd6c0cf8061f662e89980a776b834689b9121e14",
+  "source": {
+    "l_probe_updates": 2,
+    "l_inferred_steps": 248,
+    "q_log_sha256": "aa48c5164d8e2d7ef9e6fbab69d740b48adf4b734d244e7086f853b7eb028031",
+    "q_updates": 158,
+    "q_mpi_s": 22816,
+    "q_tail_s": 26.970000000001164
+  },
+  "cases": {
+    "overlap": {
+      "status": "fits",
+      "ratios": {
+        "l": 3.172496137097907,
+        "q": 3.525104406802312
+      },
+      "factors": {
+        "l": 5.275616093101406,
+        "q": 10.909206428323166
+      },
+      "legs": [
+        {
+          "label": "z39-part",
+          "output": 7,
+          "a": 0.022259363056011908,
+          "z": 43.924915303446454,
+          "models": {
+            "l": {
+              "updates": 119,
+              "replay_h": 12.429380824325182,
+              "requested_h": 19,
+              "step_margin": 61,
+              "spare_h": 6.570619175674818,
+              "dump_bytes": 91847401565
+            },
+            "q": {
+              "updates": 78,
+              "replay_h": 34.421455403073814,
+              "requested_h": 46,
+              "step_margin": 41,
+              "spare_h": 11.578544596926186,
+              "dump_bytes": 59302486116
+            }
+          }
+        },
+        {
+          "label": "z39-part",
+          "output": 8,
+          "a": 0.024590741130962688,
+          "z": 39.66571213426668,
+          "models": {
+            "l": {
+              "updates": 112,
+              "replay_h": 11.699103666637619,
+              "requested_h": 18,
+              "step_margin": 56,
+              "spare_h": 6.300896333362381,
+              "dump_bytes": 91847401565
+            },
+            "q": {
+              "updates": 70,
+              "replay_h": 30.801871620209756,
+              "requested_h": 46,
+              "step_margin": 35,
+              "spare_h": 15.198128379790244,
+              "dump_bytes": 59302486116
+            }
+          }
+        },
+        {
+          "label": "z39",
+          "output": 9,
+          "a": 0.025,
+          "z": 39.0,
+          "models": {
+            "l": {
+              "updates": 19,
+              "replay_h": 1.9968500002171778,
+              "requested_h": 4,
+              "step_margin": 10,
+              "spare_h": 2.0031499997828224,
+              "dump_bytes": 91847401565
+            },
+            "q": {
+              "updates": 12,
+              "replay_h": 5.589180396795421,
+              "requested_h": 9,
+              "step_margin": 6,
+              "spare_h": 3.4108196032045788,
+              "dump_bytes": 59302486116
+            }
+          }
+        }
+      ],
+      "next_leg": {
+        "conditional_on_continue_hydro": true,
+        "label": "z29-part",
+        "z": 35.445218983081354,
+        "models": {
+          "l": {
+            "requested_h": 17,
+            "nrestart": 9,
+            "sink_capacity": 2000,
+            "nparttot": null
+          },
+          "q": {
+            "requested_h": 46,
+            "nrestart": 9,
+            "sink_capacity": 2000,
+            "nparttot": 67108864
+          }
+        }
+      },
+      "pair_mpi_h": 70.81250742007899,
+      "cumulative_mpi_h_from_first_pair": {
+        "z71": 23.92561391051695,
+        "z49": 127.74482031742238,
+        "z39": 198.55732773750137
+      },
+      "checkpoint_bytes": 453449663043
+    },
+    "linear": {
+      "status": "fits",
+      "ratios": {
+        "l": 4.0,
+        "q": 4.0
+      },
+      "factors": {
+        "l": 6.651691116544416,
+        "q": 12.378874687821359
+      },
+      "legs": [
+        {
+          "label": "z39-part",
+          "output": 7,
+          "a": 0.022259363056011908,
+          "z": 43.924915303446454,
+          "models": {
+            "l": {
+              "updates": 119,
+              "replay_h": 15.671421224418149,
+              "requested_h": 19,
+              "step_margin": 61,
+              "spare_h": 3.3285787755818514,
+              "dump_bytes": 91847401565
+            },
+            "q": {
+              "updates": 78,
+              "replay_h": 39.058650673326476,
+              "requested_h": 46,
+              "step_margin": 41,
+              "spare_h": 6.9413493266735244,
+              "dump_bytes": 59302486116
+            }
+          }
+        },
+        {
+          "label": "z39-part",
+          "output": 8,
+          "a": 0.02429048139116017,
+          "z": 40.1683895389542,
+          "models": {
+            "l": {
+              "updates": 98,
+              "replay_h": 12.909140195995173,
+              "requested_h": 20,
+              "step_margin": 49,
+              "spare_h": 7.090859804004827,
+              "dump_bytes": 91847401565
+            },
+            "q": {
+              "updates": 62,
+              "replay_h": 31.03655531764687,
+              "requested_h": 46,
+              "step_margin": 30,
+              "spare_h": 14.963444682353131,
+              "dump_bytes": 59302486116
+            }
+          }
+        },
+        {
+          "label": "z39",
+          "output": 9,
+          "a": 0.025,
+          "z": 39.0,
+          "models": {
+            "l": {
+              "updates": 33,
+              "replay_h": 4.359222727066922,
+              "requested_h": 7,
+              "step_margin": 17,
+              "spare_h": 2.640777272933078,
+              "dump_bytes": 91847401565
+            },
+            "q": {
+              "updates": 20,
+              "replay_h": 10.25703240903971,
+              "requested_h": 16,
+              "step_margin": 10,
+              "spare_h": 5.742967590960291,
+              "dump_bytes": 59302486116
+            }
+          }
+        }
+      ],
+      "next_leg": {
+        "conditional_on_continue_hydro": true,
+        "label": "z29-part",
+        "z": 35.44141964186549,
+        "models": {
+          "l": {
+            "requested_h": 21,
+            "nrestart": 9,
+            "sink_capacity": 2000,
+            "nparttot": null
+          },
+          "q": {
+            "requested_h": 46,
+            "nrestart": 9,
+            "sink_capacity": 2000,
+            "nparttot": 67108864
+          }
+        }
+      },
+      "pair_mpi_h": 80.35223840001305,
+      "cumulative_mpi_h_from_first_pair": {
+        "z71": 23.92561391051695,
+        "z49": 127.74482031742238,
+        "z39": 208.09705871743543
+      },
+      "checkpoint_bytes": 453449663043
+    }
+  },
+  "scope": "Scheduling test only. Forecasts exclude queue time and LCDM output overhead."
+}
