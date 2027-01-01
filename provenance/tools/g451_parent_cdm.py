@@ -51,7 +51,7 @@ def force_rows(lcdm, qumond, total, native, spacing):
     return rows
 
 
-def compare_mesh(paths, state, geometry, native, level, base_level, old_qumond):
+def compare_mesh(paths, state, geometry, native, level, base_level, gas_mass):
     n = 2**level
     print(f"Depositing gas and CDM in the {n}^3 Lambda CDM parent", file=sys.stderr, flush=True)
     gas, cdm, meta = extract(paths["l"], [.5, .5, .5], level, n)
@@ -72,7 +72,7 @@ def compare_mesh(paths, state, geometry, native, level, base_level, old_qumond):
     if actual_level != level:
         raise ValueError("The QUMOND parent level differs from the Lambda CDM mesh")
     np.testing.assert_allclose(meta["physical_box_kpc"], box, rtol=1.e-12, atol=0)
-    np.testing.assert_allclose(gas.sum(), old_qumond["parent_gas_mass_msun"], rtol=1.e-10, atol=0)
+    np.testing.assert_allclose(gas.sum(), gas_mass, rtol=1.e-10, atol=0)
     # The code-unit factors change by cosmology but give the same physical Poisson source.
     scale_q = parent_poisson_scale(paths["q"])
     np.testing.assert_allclose(scale, scale_q, rtol=2.e-7, atol=0)
@@ -93,17 +93,23 @@ def compare(paths, report, measurements, cutout, old_qumond, prior_parent):
     if (report["stage"], report["scope"], cutout["step"], old_qumond["step"], prior_parent["step"]) != (
             "step621", "pair", state["l"]["step"], state["q"]["step"], state["q"]["step"]):
         raise ValueError("Expected the same verified paired epoch used in the earlier calculations")
+    centres = {m: cutout["models"][m]["peak_box"] for m in paths}
+    return paired_fields(paths, state, measurements, centres, old_qumond["parent_level"],
+                         old_qumond["parent_box_proper_kpc"], old_qumond["parent_gas_mass_msun"],
+                         prior_parent)
+
+
+def paired_fields(paths, state, measurements, centres, base_level, box, gas_mass, prior_parent):
+    """Apply both force laws to both gas fields in each of two independently measured frames."""
     if any(m["active_stars"] for m in state.values()):
         raise ValueError("Expected gas before stellar birth")
     np.testing.assert_allclose(state["l"]["aexp"], state["q"]["aexp"], rtol=1.e-12, atol=0)
-    base_level = old_qumond["parent_level"]
-    box = old_qumond["parent_box_proper_kpc"]
     frames, geometry, native = {}, {}, {}
     for model, path in paths.items():
         history = measurements["centre_rings"][model]
         frame = history["profiles"][history["selections"]["tag"]]
-        np.testing.assert_array_equal(frame["xyz_box"], cutout["models"][model]["peak_box"])
-        refs = {model: dict(centre_box=cutout["models"][model]["peak_box"])}
+        np.testing.assert_array_equal(frame["xyz_box"], centres[model])
+        refs = {model: dict(centre_box=centres[model])}
         sample, native_at_frame = site_geometry(path, box, {model: frame}, refs)
         geometry.update(sample)
         native.update(native_at_frame)
@@ -113,7 +119,7 @@ def compare(paths, report, measurements, cutout, old_qumond, prior_parent):
     for offset in (0, 1):
         level = base_level + offset
         n = str(2**level)
-        result = compare_mesh(paths, state, geometry, native, level, base_level, old_qumond)
+        result = compare_mesh(paths, state, geometry, native, level, base_level, gas_mass)
         older = prior_parent["meshes"][n]["sites"]["tag"]["rings"]
         earlier = [r["inward_median_m_s2"]["full_qumond"] for r in older]
         replay = [r["inward_median_m_s2"]["qumond_qumond_gas"] for r in result["frames"]["q"]]
