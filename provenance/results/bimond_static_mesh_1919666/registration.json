@@ -1,0 +1,24 @@
+{
+  "cluster": "grammar",
+  "job_id": "1919666",
+  "submit_time": "2027-01-01T20:04:35+09:00",
+  "arguments": [
+    "--parsable",
+    "--nice=100",
+    "tests/bimond/static_mesh.sbatch",
+    "c5edbeb9b0467d32c5d1c8687e48dddca763545e"
+  ],
+  "state": "PENDING",
+  "as_of": "2027-01-01T20:04:39+09:00",
+  "reason": "Priority",
+  "resources": {
+    "cpus": 2,
+    "tasks": 1,
+    "cpus_per_task": 2,
+    "nodes": 1,
+    "mem_gb": 4,
+    "time_limit": "00:05:00"
+  },
+  "reference": "18836f6a3b4b973606e04c5df229b0aa53bfc5f0",
+  "script_sha256": "d089f37967afe88732731232c6efbfe36bfbccf8242dd8dec61fbc4ab2e5d7e9"
+}
