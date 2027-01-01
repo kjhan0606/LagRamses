@@ -16,7 +16,7 @@ from g451_l13_continue import L13
 from g451_l13_history import EPOCHS, at_epoch
 from g451_l13_restart import (
     L12, L12_NEXT, L12_REFERENCES, L12_Z49, L13_SINK_CAPACITY, Q_PARTICLE_SLOTS_PER_RANK, cost, fixed_epoch, forecast_restart,
-    projection_decision,
+    projection_decision, qumond_regrid_rate,
     particle_workspace, plan, restart_deck, setting, sink_workspace,
 )
 
@@ -304,6 +304,24 @@ class L13Restart(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "mismatched epochs or hydro transport"):
                     plan(root, "2000", "2001", "2002", table, root)
 
+    def test_regrid_rate_uses_actual_window_and_excludes_shortened_step(self):
+        with TemporaryDirectory() as tmp:
+            log = Path(tmp)/"rank_0.log"
+            timing = (None, {n:dict(step_s=170.97, advance=.0425) for n in (4,12)}, None)
+            def changes(steps):
+                log.write_text("".join(f" RAR_QUMOND_MPI_REGRID_V1 {i} -60.0\n" for i in steps))
+                return qumond_regrid_rate(log, 320, timing)
+            quiet = changes([306,319,320])
+            self.assertAlmostEqual(quiet["seconds_per_clock"],438.96/.0425)
+            self.assertEqual(quiet["windows"][12]["changed"],0)
+            half = changes([307,308,309,310,315,318])
+            self.assertEqual(half["windows"][12]["changed"],6)
+            self.assertEqual(half["windows"][4]["changed"],2)
+            self.assertAlmostEqual(half["windows"][4]["multiplier"],2*438.96/(438.96+170.97))
+            self.assertIsNone(changes(range(307,319)))
+            with self.assertRaisesRegex(ValueError,"Duplicate"):
+                changes([307,307])
+
     def test_z49_restarts_both_z71_writers_on_one_clock(self):
         table = {}
         read_timing = self.synthetic_interval
@@ -341,6 +359,7 @@ class L13Restart(unittest.TestCase):
 
             with (patch("g451_l13_restart.check_snapshot", return_value={"step": 590, "max_particles_per_rank": 0}),
                   patch("g451_l13_restart.measured_series", side_effect=read_timing),
+                  patch("g451_l13_restart.qumond_regrid_rate", return_value=None),
                   patch("g451_l13_restart.shutil.disk_usage",
                         return_value=type("Space", (), {"free": 20 * 1024**3})())):
                 result = fixed_epoch(root, "2000", "3001", "3002", table, root)

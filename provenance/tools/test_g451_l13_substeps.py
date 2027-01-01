@@ -49,6 +49,12 @@ class SharedContinuation(unittest.TestCase):
                 (run / "summary.json").write_text(json.dumps(dict(model=model, checkpoint_bytes=128, **saved)))
                 (run / "policy.json").write_text(json.dumps(policy))
                 (run / "effective.nml").write_text(deck)
+                if model == "q":
+                    # The first partial interval encounters mesh changes.
+                    # Later timings already include their cost.
+                    indices = range(saved["step"]-13,saved["step"]) if label=="z49-part" else ()
+                    (run / "rank_0.log").write_text("".join(
+                        f" RAR_QUMOND_MPI_REGRID_V1 {i} -60.0\n" for i in indices))
                 matter = .315 if model == "l" else .0493017
                 (output / f"info_{number:05d}.txt").write_text(
                     f"aexp={saved['aexp']}\nomega_m={matter}\nomega_k=0\nomega_l={1-matter}\n")

@@ -1,0 +1,90 @@
+{
+  "legs": [
+    {
+      "label": "z49-part",
+      "output": 3,
+      "a": 0.015220508647883171,
+      "z": 64.70082663689938,
+      "estimated_bytes": 151149887681,
+      "models": {
+        "l": {
+          "replay_h": 10.212803294224846,
+          "requested_h": 16,
+          "updates": 103,
+          "regrids": 0
+        },
+        "q": {
+          "replay_h": 17.7190610530622,
+          "requested_h": 46,
+          "updates": 82,
+          "regrids": 20
+        }
+      }
+    },
+    {
+      "label": "z49-part",
+      "output": 4,
+      "a": 0.01667991894782992,
+      "z": 58.95232969223159,
+      "estimated_bytes": 151149887681,
+      "models": {
+        "l": {
+          "replay_h": 10.406732424881708,
+          "requested_h": 16,
+          "updates": 103,
+          "regrids": 0
+        },
+        "q": {
+          "replay_h": 30.08651107111959,
+          "requested_h": 46,
+          "updates": 78,
+          "regrids": 78
+        }
+      }
+    },
+    {
+      "label": "z49-part",
+      "output": 5,
+      "a": 0.018395780445914944,
+      "z": 53.36029218439954,
+      "estimated_bytes": 151149887681,
+      "models": {
+        "l": {
+          "replay_h": 10.81255025221011,
+          "requested_h": 17,
+          "updates": 110,
+          "regrids": 0
+        },
+        "q": {
+          "replay_h": 30.52697550254638,
+          "requested_h": 46,
+          "updates": 79,
+          "regrids": 79
+        }
+      }
+    },
+    {
+      "label": "z49",
+      "output": 6,
+      "a": 0.020007157295233967,
+      "z": 48.98211316298375,
+      "estimated_bytes": 151149887681,
+      "models": {
+        "l": {
+          "replay_h": 9.363068231006066,
+          "requested_h": 15,
+          "updates": 94,
+          "regrids": 0
+        },
+        "q": {
+          "replay_h": 25.486658780177265,
+          "requested_h": 38,
+          "updates": 65,
+          "regrids": 65
+        }
+      }
+    }
+  ],
+  "total_estimated_bytes": 604599550724,
+  "source_sha256": "abadc992bb2f410fab5705946e32106b1c7d7c9279dfe72d125e917f13d0fbb3"
+}

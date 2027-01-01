@@ -378,6 +378,38 @@ def checkpoint_background(info, aexp):
     return background
 
 
+def qumond_regrid_rate(log, end_step, timing):
+    """Bound the cost of entering frequent mesh changes between z71 and z49.
+
+    L12 runs 1802555 and 1804835 had median steps of 170.97 and 438.96 s
+    after startup. Use their ratio only as a scheduling stress test. Remove
+    the share of this increase already represented in each measured window.
+    """
+    ratio = 438.96 / 170.97
+    changes = set()
+    with log.open("rb") as stream:
+        for line in stream:
+            fields = line.split(maxsplit=2)
+            if fields and fields[0] == b"RAR_QUMOND_MPI_REGRID_V1":
+                step = int(fields[1])
+                if step in changes:
+                    raise ValueError("Duplicate QUMOND mesh change for one update")
+                changes.add(step)
+    windows = {}
+    for length, row in timing[1].items():
+        # measured_series omits the last (possibly shortened) update. The
+        # regrid marker carries the pre-update step, one below the endpoint.
+        count = sum(end_step-length-1 <= step < end_step-1 for step in changes)
+        scale = ratio / (1. + (ratio-1.) * count / length)
+        windows[length] = dict(changed=count, multiplier=scale,
+                               seconds_per_clock=row["step_s"] * scale / row["advance"])
+    if all(w["changed"] == n for n, w in windows.items()):
+        return None
+    return dict(source="L12_QUMOND_regrid_sensitivity", jobs=["1802555", "1804835"],
+                median_ratio=ratio, windows=windows, steps_per_clock=0.,
+                seconds_per_clock=max(w["seconds_per_clock"] for w in windows.values()))
+
+
 def l12_z49_reference_rate(runs, model, ranks, background, table):
     """Measure the archived two-leg L12 timing from redshifts 71 to 49."""
     start = read(runs / f"g451_resume_{model}_{L12_NEXT[model]}" / "summary.json")
@@ -491,6 +523,8 @@ def fixed_epoch(base, stage, left, right, table, output, *,
         archived_rate = None
         if initial_level == 12:
             archived_rate = l12_reference_rate(runs, model, ranks, background, table, goal)
+        elif model == "q" and goal in ("z59", "z49") and timing is not None:
+            archived_rate = qumond_regrid_rate(parent / "rank_0.log", saved["step"], timing)
         measurements[model] = dict(start=start, saved=saved, recent=measured, background=background,
                                    rank_gib=rank_gib - sink_extra_gib - particle_extra_gib, timing=timing,
                                    archived_rate=archived_rate, initial_level=initial_level)
