@@ -1,0 +1,18 @@
+{
+  "follow": [
+    "register-first-rar",
+    "10",
+    "11",
+    "90"
+  ],
+  "dependency": "afterok:990:34",
+  "selected": [
+    "register-z19",
+    "10",
+    "l12-z29",
+    "81",
+    "l13-z19",
+    "32"
+  ],
+  "passed": true
+}
