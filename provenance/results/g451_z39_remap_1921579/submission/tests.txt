@@ -1,0 +1,13 @@
+test_expected_regrids_and_iterations (test_g451_z39_replay.ReplayTest.test_expected_regrids_and_iterations) ... ok
+test_no_silent_fallback (test_g451_z39_replay.ReplayTest.test_no_silent_fallback) ... ok
+test_nonconverged_field (test_g451_z39_replay.ReplayTest.test_nonconverged_field) ... ok
+test_original_fft_comparison (test_g451_z39_replay.ReplayTest.test_original_fft_comparison) ... ok
+test_reference_cannot_remap (test_g451_z39_replay.ReplayTest.test_reference_cannot_remap) ... ok
+test_short_lived_local_error (test_g451_z39_replay.ReplayTest.test_short_lived_local_error) ... ok
+test_wrong_affinity (test_g451_z39_replay.ReplayTest.test_wrong_affinity) ... ok
+test_wrong_history (test_g451_z39_replay.ReplayTest.test_wrong_history) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.772s
+
+OK
