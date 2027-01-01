@@ -1,4 +1,4 @@
-"""Verify a sink-workspace change from completed same-layout AGN restarts."""
+"""Verify fixed workspaces from completed same-layout AGN restarts."""
 import argparse
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from check_qumond_cosmo_step import records
 from g451_cooling_reuse_compare import compare_native_snapshots
 
 
-def compare(root):
+def compare(root, workspace="sinks"):
     arms = ("control", "expanded")
     files = [root / arm / "output_00002/data_00002.h5" for arm in arms]
     result = compare_native_snapshots(files)
@@ -48,11 +48,27 @@ def compare(root):
                 raise ValueError("The test did not deposit AGN energy")
             np.testing.assert_allclose(energy, gas_energy, rtol=1.e-8, atol=1.e-24)
             events[name].update(requested_energy=float(energy), deposited_energy=float(gas_energy))
-    return dict(result, input_step=step, restored_sinks=restored,
-                tested_sink_capacities=[8, 2000], events=events)
+    report = dict(result, input_step=step, restored_sinks=restored, events=events)
+    if workspace == "particles":
+        workspaces = (262144, 4194304)
+        for arm, slots in zip(arms, workspaces, strict=True):
+            settings = (root / arm / "effective.nml").read_text().splitlines()
+            if f" nparttot={slots}" not in settings or " npartmax_auto=.false." not in settings:
+                raise ValueError("The restart did not use its fixed particle capacity")
+        with h5py.File(files[0], "r") as handle:
+            counts = handle["particles/npart_per_cpu"][:]
+            if counts.shape != (4,) or counts.max() <= 0:
+                raise ValueError("The fixed workspace test has no rank-local particle inventory")
+        report.update(tested_particle_slots_per_rank=[slots // 4 for slots in workspaces],
+                      fixed_sink_slots=2000, particles_per_rank=[int(n) for n in counts])
+    else:
+        report["tested_sink_capacities"] = [8, 2000]
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    print(json.dumps(compare(parser.parse_args().run), indent=2, allow_nan=False))
+    parser.add_argument("--workspace", choices=("sinks", "particles"), default="sinks")
+    args = parser.parse_args()
+    print(json.dumps(compare(args.run, args.workspace), indent=2, allow_nan=False))

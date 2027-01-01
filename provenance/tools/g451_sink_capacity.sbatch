@@ -14,7 +14,8 @@ ulimit -c 0
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1
-[[ $# == 1 && $rev =~ ^[0-9a-f]{40}$ ]]
+test_kind=${2:-sinks}
+[[ ($# == 1 || $# == 2) && $rev =~ ^[0-9a-f]{40}$ && ($test_kind == sinks || $test_kind == particles) ]]
 [[ $SLURM_NTASKS == 4 && $SLURM_CPUS_PER_TASK == 1 && $SLURM_MEM_PER_CPU == 2048 ]]
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_sink_capacity.sbatch)
@@ -28,7 +29,9 @@ release=$base/builds/g451_l13_q_cooling_1915893
 (cd "$prod"; sha256sum --strict --status -c "$release/baseline.sha256")
 free=$(df -B1 --output=avail "$base" | tail -1)
 (( free > 2*1024**3 ))
-out=$base/analysis/g451_sink_capacity_$SLURM_JOB_ID
+kind=sink
+if [[ $test_kind == particles ]]; then kind=particle; fi
+out=$base/analysis/g451_${kind}_capacity_$SLURM_JOB_ID
 mkdir "$out"; cd "$out"
 trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
@@ -45,8 +48,21 @@ ln -s "$src/"{ic3,ic4,ic5,ssp} .
 mkdir seed control expanded
 sed 's/^ nstepmax=8$/ nstepmax=4/' "$src/continuous/effective.nml" >seed/effective.nml
 cp "$src/reference/effective.nml" control/effective.nml
-sed 's/^ nsinkmax=8$/ nsinkmax=2000/' control/effective.nml >expanded/effective.nml
-cmp control/effective.nml <(sed 's/^ nsinkmax=2000$/ nsinkmax=8/' expanded/effective.nml)
+if [[ $test_kind == particles ]]; then
+    for arm in seed control; do
+        sed -i -e 's/^ nsinkmax=8$/ nsinkmax=2000/' \
+            -e 's/^ nparttot=65536$/ nparttot=262144\n npartmax_auto=.false./' "$arm/effective.nml"
+    done
+    sed 's/^ nparttot=262144$/ nparttot=4194304/' control/effective.nml >expanded/effective.nml
+    cmp control/effective.nml <(sed 's/^ nparttot=4194304$/ nparttot=262144/' expanded/effective.nml)
+    tests=(seed:0:4:2000:262144 control:1:8:2000:262144 expanded:1:8:2000:4194304)
+    comparison='The two restart arms vary only the fixed nparttot, from 65,536 to 1,048,576 slots per rank. Each has 2,000 sink slots.'
+else
+    sed 's/^ nsinkmax=8$/ nsinkmax=2000/' control/effective.nml >expanded/effective.nml
+    cmp control/effective.nml <(sed 's/^ nsinkmax=2000$/ nsinkmax=8/' expanded/effective.nml)
+    tests=(seed:0:4:8:65536 control:1:8:8:65536 expanded:1:8:2000:65536)
+    comparison='The two restart arms vary only nsinkmax (8 or 2000).'
+fi
 for arm in seed control expanded; do
     for key in cosmo=.true. hydro=.true. pic=.true. poisson=.true. use_mond=.true. use_fftw=.true. \
         abort_on_mg_nonconvergence=.true. cooling=.true. metal=.true. sink=.true. agn=.true. \
@@ -54,17 +70,22 @@ for arm in seed control expanded; do
         test "$(sed 's/^[[:space:]]*//' "$arm/effective.nml" | grep -Fxc "$key")" = 1
     done
 done
-for spec in seed:0:4:8 control:1:8:8 expanded:1:8:2000; do
-    IFS=: read -r arm restart step capacity <<<"$spec"
+for spec in "${tests[@]}"; do
+    IFS=: read -r arm restart step capacity particles <<<"$spec"
     grep -Fxq " nrestart=$restart" "$arm/effective.nml"
     grep -Fxq " nstepmax=$step" "$arm/effective.nml"
     grep -Fxq " foutput=$step" "$arm/effective.nml"
     grep -Fxq " nsinkmax=$capacity" "$arm/effective.nml"
+    grep -Fxq " nparttot=$particles" "$arm/effective.nml"
+    if [[ $test_kind == particles ]]; then
+        grep -Fxq " npartmax_auto=.false." "$arm/effective.nml"
+    fi
 done
 cat >policy.txt <<EOF
 Native QUMOND restart test with four ranks and the production cooling executable.
 Effective namelists are $out/seed/effective.nml, $out/control/effective.nml and $out/expanded/effective.nml.
-The seed run stops at step 4 and the two restart arms stop at step 8. The arms use the same checkpoint and differ only in nsinkmax (8 or 2000).
+The seed run stops at step 4 and the two restart arms stop at step 8 from the same checkpoint.
+$comparison
 noutput=1 uses the unreachable aout=1.1 and tout=1e100. The three jobs write one dump each through foutput=4 or 8, approximately 52 MiB per dump, with zero backups.
 Admission requires 2 GiB of free space for the three snapshots and diagnostics. Available bytes $free.
 EOF
@@ -103,13 +124,13 @@ for arm in seed control expanded; do
             grep -Fq STELLAR_SOURCE_RESTART_IDENTITY_PASS rank_0.log
             grep -Fq 'AGN checkpoint ledger restored: sinks=2' rank_0.log
         fi
-        if grep -Eiq 'failed to converge|did not converge|NaN/Inf detected|ERROR:|FATAL:|MPI_ABORT|neg_cells= *[1-9]|godunov\+sync lev=|Increase nsinkmax' "${logs[@]}"; then exit 1; fi
+        if grep -Eiq 'failed to converge|did not converge|NaN/Inf detected|ERROR:|FATAL:|MPI_ABORT|neg_cells= *[1-9]|godunov\+sync lev=|Increase nsinkmax|Increase npartmax' "${logs[@]}"; then exit 1; fi
         grep -Fxq "$number" "output_$number/COMPLETE"
         test ! -L "output_$number" && test -s "output_$number/data_$number.h5"
     )
 done
 env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONOPTIMIZE \
-    /home/kjhan/miniconda3/bin/python -sB g451_sink_capacity_verify.py . >result.json
+    /home/kjhan/miniconda3/bin/python -sB g451_sink_capacity_verify.py . --workspace "$test_kind" >result.json
 sha256sum --strict --status -c inputs.sha256 parents.sha256
 for dir in seed/output_00001 control/output_00002 expanded/output_00002; do
     test ! -L "$dir"
@@ -119,4 +140,4 @@ done
 rm -r -- "$out/seed/output_00001" "$out/control/output_00002" "$out/expanded/output_00002"
 sha256sum job.sbatch revision.txt inputs.sha256 parents.sha256 policy.txt runtime.txt \
     {seed,control,expanded}/{effective.nml,rank_*.log} result.json snapshots.sha256 cleanup.txt >artifacts.sha256
-echo G451_QUMOND_SINK_CAPACITY_VERIFIED >COMPLETE
+printf 'G451_QUMOND_%s_CAPACITY_VERIFIED\n' "${kind^^}" >COMPLETE
