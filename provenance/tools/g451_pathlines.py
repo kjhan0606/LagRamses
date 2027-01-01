@@ -113,8 +113,8 @@ def stats(fixed, path, interval, weight):
                 mean_integrated_convergence=float(pred.mean()))
 
 
-def load(root, stage, model, lookup, ref):
-    number, left, right = WRITERS[stage]
+def load(root, stage, model, lookup, ref, *, writers=WRITERS):
+    number, left, right = writers[stage]
     run = root/f"g451_{stage}_{model}_{left if model=='l' else right}"
     file = run/f"output_{number:05d}/data_{number:05d}.h5"
     if stage == "z39":
