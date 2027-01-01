@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from g451_ic_resolution import (
-    digest, initial_balance_marker, restart_parent, verify_executables, verify_restart_executables, verify_snapshot,
+    comparison_inputs, digest, initial_balance_marker, restart_parent,
+    verify_executables, verify_restart_executables, verify_snapshot,
 )
 from g451_l13_history import EPOCHS
 
@@ -133,6 +134,66 @@ class ExecutableProvenance(unittest.TestCase):
             (run / "policy.json").write_text(json.dumps(policy))
             with self.assertRaisesRegex(ValueError, "different parent output"):
                 restart_parent(run, "l", 13)
+
+    def write_resolution_history(self, root, staged, level, labels):
+        runs = []
+        for i, (stage, aexp) in enumerate(labels, start=1):
+            run = self.write_run(root, f"g451_l{level}_{stage}_l_{level * 100 + i}", b"shared binary")
+            for refinement in range(8, level + 1):
+                ic = run / f"ic{refinement}"
+                if i == 1 and refinement == 12 and level == 12:
+                    ic.mkdir()
+                    (ic / "ic_refmap").write_text("collapsed hierarchy")
+                    (ic / "ic_velcx").symlink_to(staged / ic.name / "ic_velcx")
+                else:
+                    ic.symlink_to((runs[-1] if runs else staged) / ic.name)
+            marker = f"G451_L{level}_{stage.upper()}_VERIFIED l"
+            (run / "COMPLETE").write_text(marker + "\n")
+            snap = run / f"output_{i:05d}/data_{i:05d}.h5"
+            snap.parent.mkdir()
+            snap.write_bytes(b"checkpoint fixture")
+            self.manifest(run / "checkpoint.sha256", [snap], relative=run)
+            (run / "summary.json").write_text(json.dumps(dict(model="l", aexp=aexp, step=100*i)))
+            self.manifest(run / "artifacts.sha256", [run / "summary.json"], relative=run)
+            if runs:
+                parent = runs[-1]
+                name, start = labels[i-2]
+                policy = dict(parent=str(parent), parent_job=parent.name.rsplit("_", 1)[1],
+                              parent_marker=f"G451_L{level}_{name.upper()}_VERIFIED l",
+                              input_number=i-1, output_number=i, scheduled_aout=aexp,
+                              start_step=100*(i-1), start_aexp=start, hydro_transport=["'hllc'", "1"])
+                (run / "policy.json").write_text(json.dumps(policy))
+                record = parent / "checkpoint.sha256"
+            else:
+                record = staged.parent / "artifacts.sha256"
+            with (run / "inputs.sha256").open("a") as handle:
+                handle.write(f"{digest(record)}  {record}\n")
+            runs.append(run)
+        return runs
+
+    def test_z49_resolves_distinct_native_output_numbers(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            staged = root / "initial" / "l"
+            staged.mkdir(parents=True)
+            for level in range(8, 14):
+                (staged / f"ic{level}").mkdir()
+            (staged / "ic12/ic_refmap").write_text("full hierarchy")
+            (staged / "ic12/ic_velcx").write_text("identical velocities")
+            (staged.parent / "artifacts.sha256").write_text("verified stage")
+            epoch, z71, z59, z49 = ((name, EPOCHS[name]) for name in ("epoch", "z71", "z59", "z49"))
+            low = self.write_resolution_history(root, staged, 12, (epoch, z71, ("z49-part", .0195), z49))
+            high = self.write_resolution_history(root, staged, 13,
+                                                 (epoch, ("z71-part", .013), z71, z59, ("z49-part", .019), z49))
+            checkpoints, shared, executable = comparison_inputs("l", low[-1], high[-1], staged, "z49")
+            self.assertEqual([p.name for p, _ in checkpoints], ["data_00004.h5", "data_00006.h5"])
+            self.assertEqual(shared, ["ic_velcx"])
+            self.assertEqual(executable["l12_restarts"], [str(p) for p in low[1:]])
+            self.assertEqual(executable["l13_restarts"], [str(p) for p in high[1:]])
+
+            (low[2] / "ramses_final3d").write_bytes(b"wrong L12 binary on the intermediate leg")
+            with self.assertRaisesRegex(ValueError, "differs from the build record"):
+                comparison_inputs("l", low[-1], high[-1], staged, "z49")
 
     def test_z71_cooling_relink_must_match_the_verified_pair_of_binaries(self):
         self.check_qumond_relink("cooling", 1915893, "pin")

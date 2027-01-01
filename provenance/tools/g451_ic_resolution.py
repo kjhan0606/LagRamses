@@ -19,9 +19,6 @@ from ramses_snapshot_units import M_PER_KPC, physical_units
 from rar_zoom_ring_forces import leaf_forces
 
 
-EPOCH = EPOCHS["epoch"]
-
-
 def registration(path):
     table = np.genfromtxt(path, names=True, delimiter=",")
     ids = table["parent_id"].astype(np.int64)
@@ -173,19 +170,13 @@ def verify_executables(model, coarse, fine):
                 original_build=str(original), initial_object=INITIAL_OBJECT, unchanged_objects=len(unchanged))
 
 
-def restart_parent(run, model, level, *, lineage=None):
-    """Check each restart from the z=71 output back to its common-input checkpoint."""
-    if level == 13:
-        number, ancestry = lineage if lineage is not None else history(run.parent, "z71", model, run.name.rsplit("_", 1)[1])
-        if ancestry[0] != ("z71", run):
-            raise ValueError(f"Unexpected z=71 restart path in {run}")
-    else:
-        initial = json.loads((run / "policy.json").read_text())
-        pid = str(initial["parent_job"])
-        if not re.fullmatch(r"[1-9]\d*", pid):
-            raise ValueError(f"Unexpected z=71 restart provenance in {run}")
-        ancestry = [("z71", run), ("epoch", run.parent / f"g451_l12_epoch_{model}_{pid}")]
-        number = 2
+def restart_parent(run, model, level, *, target="z71", lineage=None):
+    """Check the restart chain back to the common-input checkpoint."""
+    if lineage is None:
+        lineage = history(run.parent, target, model, run.name.rsplit("_", 1)[1], initial_level=level)
+    number, ancestry = lineage
+    if ancestry[0] != (target, run):
+        raise ValueError(f"Unexpected {target} restart path in {run}")
 
     transport = None
     for offset, ((phase, child), (prior_phase, parent)) in enumerate(zip(ancestry, ancestry[1:])):
@@ -195,11 +186,11 @@ def restart_parent(run, model, level, *, lineage=None):
         if (Path(policy["parent"]) != parent or policy["parent_marker"] != marker
                 or (policy["input_number"], policy["output_number"]) != (output - 1, output)
                 or not at_epoch(phase, policy["scheduled_aout"])):
-            raise ValueError(f"Unexpected z=71 restart provenance in {child}")
+            raise ValueError(f"Unexpected {target} restart provenance in {child}")
         if transport is None:
             transport = policy["hydro_transport"]
         elif transport != policy["hydro_transport"]:
-            raise ValueError("The z=71 restart changed hydro transport between checkpoints")
+            raise ValueError(f"The {target} restart changed hydro transport between checkpoints")
         if (parent / "FAILED").exists() or (parent / "COMPLETE").read_text().strip() != marker:
             raise ValueError(f"Unverified checkpoint in {parent}")
         subprocess.run(["sha256sum", "--strict", "--status", "-c", "artifacts.sha256"], cwd=parent, check=True)
@@ -214,7 +205,7 @@ def restart_parent(run, model, level, *, lineage=None):
             raise ValueError("The restart clock differs from its recorded initial checkpoint")
         for i in range(8, level+1):
             if not (child / f"ic{i}").samefile(parent / f"ic{i}"):
-                raise ValueError(f"The z=71 restart changed the L{i} initial fields")
+                raise ValueError(f"The {target} restart changed the L{i} initial fields")
     return ancestry[-1][1], transport
 
 
@@ -242,17 +233,18 @@ def verify_qumond_relink(run, original, pin, records, proof, release_name, marke
 
 
 def verify_restart_executables(model, coarse, fine, original, *, pin=Path("g451_l13_q_cooling.sha256"),
-                               birth_sync_pin=Path("g451_l13_q_birth_sync.sha256"), later=()):
+                               birth_sync_pin=Path("g451_l13_q_birth_sync.sha256"), later_low=(), later=()):
     records = [entries(run / "inputs.sha256") for run in (coarse, fine)]
     binaries = [record["ramses_final3d"] for record in records]
     for run, binary in zip((coarse, fine), binaries, strict=True):
         check_recorded_file(run / "ramses_final3d", binary)
     if binaries[0] != original["sha256"]["l12"]:
         raise ValueError("The L12 restart changed its executable")
-    for run in later:
-        if entries(run / "inputs.sha256").get("ramses_final3d") != binaries[1]:
-            raise ValueError(f"The later L13 restart changed its executable in {run}")
-        check_recorded_file(run / "ramses_final3d", binaries[1])
+    for level, later_runs, binary in zip((12, 13), (later_low, later), binaries, strict=True):
+        for run in later_runs:
+            if entries(run / "inputs.sha256").get("ramses_final3d") != binary:
+                raise ValueError(f"The later L{level} restart changed its executable in {run}")
+            check_recorded_file(run / "ramses_final3d", binary)
     result = dict(mode="continued_epoch_executables", initial=original, sha256=dict(zip(("l12", "l13"), binaries, strict=True)))
     if binaries[1] != original["sha256"]["l13"]:
         replacements = {
@@ -317,43 +309,66 @@ def region_differences(mass, tag, masks):
     for name, mask in masks.items():
         low, high = mass[:, mask]
         tracer_totals = tag[:, mask].sum(axis=1)
+        gas_totals = mass[:, mask].sum(axis=1)
+        fractions = tracer_totals / gas_totals
         result[name] = dict(parent_cells=int(mask.sum()), l12_density_over_box_mean=float(low.mean()),
                             l13_density_over_box_mean=float(high.mean()),
                             l12_minus_l13_mass_fraction=float(low.sum() / high.sum() - 1),
                             density_difference_rms_over_box_mean=float(np.sqrt(np.mean((low - high)**2))),
                             l12_tracer_weighted_mass=float(tracer_totals[0]),
-                            l13_tracer_weighted_mass=float(tracer_totals[1]))
+                            l13_tracer_weighted_mass=float(tracer_totals[1]),
+                            l12_tracer_gas_mass_fraction=float(fractions[0]),
+                            l13_tracer_gas_mass_fraction=float(fractions[1]))
     return result
 
 
-def compare_model(model, coarse, fine, staged, at_z71=False):
+def comparison_inputs(model, coarse, fine, staged, phase):
+    runs, levels = (coarse, fine), (12, 13)
+    if phase == "epoch":
+        numbers = (1, 1)
+        shared = common_initial_fields(coarse, fine, staged)
+        executable = verify_executables(model, coarse, fine)
+    else:
+        lineages = [history(run.parent, phase, model, run.name.rsplit("_", 1)[1], initial_level=level)
+                    for run, level in zip(runs, levels, strict=True)]
+        verified = [restart_parent(run, model, level, target=phase, lineage=lineage)
+                    for run, level, lineage in zip(runs, levels, lineages, strict=True)]
+        parents, transports = zip(*verified, strict=True)
+        shared = common_initial_fields(*parents, staged)
+        inputs = staged.parent / "artifacts.sha256"
+        check_recorded_file(inputs, entries(parents[1] / "inputs.sha256")[str(inputs)])
+        if transports[0] != transports[1]:
+            raise ValueError(f"The {phase} restarts use different hydro transports")
+        original = verify_executables(model, *parents)
+        low, high = ([path for _, path in reversed(ancestry[:-1])] for _, ancestry in lineages)
+        executable = verify_restart_executables(model, low[0], high[0], original,
+                                                later_low=low[1:], later=high[1:])
+        executable["l12_restarts"] = [str(path) for path in low]
+        executable["l13_restarts"] = [str(path) for path in high]
+        numbers = [number for number, _ in lineages]
+
+    checkpoints = [verify_snapshot(run, f"G451_L{level}_{phase.upper()}_VERIFIED {model}", output)
+                   for run, level, output in zip(runs, levels, numbers, strict=True)]
+    return checkpoints, shared, executable
+
+
+REPLAY_OUTPUTS = {
+    "epoch": ("G451_EPOCH_VERIFIED", 1),
+    "z71": ("G451_RESUMED_VERIFIED", 2),
+    "z49": ("G451_STEP621_VERIFIED", 4),
+}
+
+
+def compare_model(model, coarse, fine, staged, phase="epoch"):
     replay = staged is None
-    epoch = EPOCHS["z71"] if at_z71 else EPOCH
-    phase, output = ("Z71", 2) if at_z71 else ("EPOCH", 1)
+    epoch = EPOCHS[phase]
     if replay:
         shared = []
         executable = {"mode": "same_checkpoint_replay"}
-        marker = "G451_RESUMED_VERIFIED" if at_z71 else "G451_EPOCH_VERIFIED"
-        fine_output = output
-        shared = common_initial_fields(coarse, fine, staged)
-        if at_z71:
-            lineage = history(fine.parent, "z71", model, fine.name.rsplit("_", 1)[1])
-            fine_output, ancestry = lineage
-            low_parent, low_transport = restart_parent(coarse, model, 12)
-            high_parent, high_transport = restart_parent(fine, model, 13, lineage=lineage)
-            inputs = staged.parent / "artifacts.sha256"
-            check_recorded_file(inputs, entries(high_parent / "inputs.sha256")[str(inputs)])
-            if low_transport != high_transport:
-                raise ValueError("The z=71 restarts use different hydro transports")
-            original = verify_executables(model, low_parent, high_parent)
-            first_high_restart = ancestry[-2][1]
-            later = [path for _, path in reversed(ancestry[:-2])]
-            executable = verify_restart_executables(model, coarse, first_high_restart, original, later=later)
-            executable["l13_restarts"] = [str(path) for path in (first_high_restart, *later)]
-        else:
-            executable = verify_executables(model, coarse, fine)
-        checkpoints = [verify_snapshot(coarse, f"G451_L12_{phase}_VERIFIED {model}", output),
-                       verify_snapshot(fine, f"G451_L13_{phase}_VERIFIED {model}", fine_output)]
+        marker, output = REPLAY_OUTPUTS[phase]
+        checkpoints = [verify_snapshot(coarse, f"{marker} {model}", output)] * 2
+    else:
+        checkpoints, shared, executable = comparison_inputs(model, coarse, fine, staged, phase)
     paths = [path for path, _ in checkpoints]
     ids, masks, lookup = registration("parent_cells.csv.gz")
     measured = [measure(path, model, ids, masks, lookup) for path in paths]
@@ -383,23 +398,35 @@ def compare_model(model, coarse, fine, staged, at_z71=False):
 
 
 def main(mode, stage, *runs):
-    if len(runs) != 4 or mode not in ("compare", "compare-z71", "replay", "replay-z71"):
-        raise ValueError("Expected two checkpoint paths per model")
-    replay, at_z71 = mode.startswith("replay"), mode.endswith("-z71")
-    epoch = EPOCHS["z71"] if at_z71 else EPOCH
+    action, _, target = mode.partition("-")
+    phase = target or "epoch"
+    if len(runs) != 4 or action not in ("compare", "replay") or phase not in REPLAY_OUTPUTS:
+        raise ValueError("Expected two checkpoint paths per model at a supported epoch")
+    replay = action == "replay"
+    epoch = EPOCHS[phase]
     same_paths = [a == b for a, b in zip(runs[::2], runs[1::2], strict=True)]
     if same_paths != [replay] * 2:
         raise ValueError("Each replay repeats a snapshot. Each science pair has distinct inputs.")
     with ProcessPoolExecutor(max_workers=2) as pool:
         tasks = {
             model: pool.submit(compare_model, model, Path(low), Path(high),
-                               None if replay else Path(stage) / model, at_z71)
+                               None if replay else Path(stage) / model, phase)
             for model, low, high in zip("lq", runs[::2], runs[1::2], strict=True)
         }
         models = {model: job.result() for model, job in tasks.items()}
+    result = dict(mode=mode, aexp=epoch, redshift=1 / epoch - 1, models=models)
+    if not replay:
+        lcdm, qumond = (models[model]["region_differences"] for model in "lq")
+        contrasts = {}
+        for name in lcdm:
+            differences = {}
+            for level in ("l12", "l13"):
+                key = f"{level}_tracer_gas_mass_fraction"
+                differences[level] = qumond[name][key] - lcdm[name][key]
+            contrasts[name] = dict(q_minus_l=differences, l13_minus_l12=differences["l13"] - differences["l12"])
+        result["tracer_gas_mass_fraction_contrast"] = contrasts
     with open("comparison.json", "x") as handle:
-        json.dump(dict(mode=mode, aexp=epoch, redshift=1 / epoch - 1, models=models),
-                  handle, indent=2, allow_nan=False)
+        json.dump(result, handle, indent=2, allow_nan=False)
         handle.write("\n")
 
 

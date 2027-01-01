@@ -13,7 +13,7 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 mode=$2 id=${SLURM_JOB_ID:?}
-[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^(register|compare|replay)(-z71)?$ ]]
+[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^(register|compare|replay)(-z(71|49))?$ ]]
 for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_ic_resolution.sbatch)
@@ -159,13 +159,13 @@ fi
 
 [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 extras=()
-if [[ $mode == compare || $mode == compare-z71 ]]; then
+if [[ $mode == compare* ]]; then
     [[ $# == 7 && $(printf '%s\n' "${@:3}" | sort -u | wc -l) == 5 ]]
     staged=$base/initial_conditions/g451_reader_inputs_$3
     (cd "$staged"; grep -Fxq G451_PAIRED_READER_INPUTS_VERIFIED COMPLETE
      sha256sum --strict --status -c artifacts.sha256)
-    if [[ $mode == compare-z71 ]]; then
-        phase=z71
+    if [[ $mode != compare ]]; then
+        phase=${mode#compare-}
         show tools/g451_l13_q_cooling.sha256 >g451_l13_q_cooling.sha256
         show tools/g451_l13_q_birth_sync.sha256 >g451_l13_q_birth_sync.sha256
         extras+=(g451_l13_q_cooling.sha256 g451_l13_q_birth_sync.sha256)
@@ -183,13 +183,21 @@ if [[ $mode == compare || $mode == compare-z71 ]]; then
 else
     [[ $# == 2 ]]
     staged=unused
-    if [[ $mode == replay-z71 ]]; then
-        left=$base/runs/g451_resume_l_1802556
-        right=$base/runs/g451_resume_q_1802555
-    else
-        left=$base/runs/g451_epoch_l_1801900
-        right=$base/runs/g451_epoch_q_1801899
-    fi
+    case $mode in
+        replay-z49)
+            left=$base/runs/g451_step621_l_1804836
+            right=$base/runs/g451_step621_q_1804835
+            ;;
+        replay-z71)
+            left=$base/runs/g451_resume_l_1802556
+            right=$base/runs/g451_resume_q_1802555
+            ;;
+        replay)
+            left=$base/runs/g451_epoch_l_1801900
+            right=$base/runs/g451_epoch_q_1801899
+            ;;
+        *) exit 2 ;;
+    esac
     runs=("$left" "$left" "$right" "$right")
     sha256sum "$left"/{COMPLETE,checkpoint.sha256} \
         "$right"/{COMPLETE,checkpoint.sha256} >initial_inputs.sha256
