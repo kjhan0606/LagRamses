@@ -18,8 +18,14 @@ base=/gpfs/kjhan/RAR_QUMOND
 repo=$project/build/rar_qumond_amr_history_20261107
 py=/home/kjhan/miniconda3/bin/python
 rev=$1
-[[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ && $SLURM_JOB_ID =~ ^[1-9][0-9]*$ ]]
-[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 && $SLURM_MEM_PER_NODE == 1024 ]]
+if [[ $# == 2 && $2 == paired ]]; then
+    [[ $rev =~ ^[a-f0-9]{40}$ && $SLURM_JOB_ID =~ ^[1-9][0-9]*$ ]]
+    [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 && $SLURM_MEM_PER_NODE == 3072 ]]
+    [[ $(dirname "$0") == "$base/analysis/g451_rar_inputs_$SLURM_JOB_ID" ]]
+else
+    [[ $# == 1 && $rev =~ ^[a-f0-9]{40}$ && $SLURM_JOB_ID =~ ^[1-9][0-9]*$ ]]
+    [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 && $SLURM_MEM_PER_NODE == 1024 ]]
+fi
 show(){ git -C "$repo" show "$rev:provenance/tools/$1"; }
 cmp "$0" <(show g451_sparc.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
@@ -30,7 +36,7 @@ trap 'echo "$LINENO" >FAILED' ERR
 cp "$0" job.sbatch
 echo "$rev" >revision.txt
 echo 'Existing SPARC data for the G451 projected RAR. Zero simulations, snapshots or backups.' >policy.txt
-for mod in g451_sparc test_g451_sparc ramses_snapshot_units rar_zoom_matched_rar \
+for mod in g451_sparc test_g451_sparc g451_sparc_reach test_g451_sparc_reach ramses_snapshot_units rar_zoom_matched_rar \
            rar_zoom_force_convergence ngc2403_radial_contrast; do
     show "$mod.py" >"$mod.py"
 done
@@ -38,8 +44,9 @@ ln -s "$base/analysis/sparc_reconstruct_448184/candidate_rows.csv" .
 ln -s "$project/data/sparc/SPARC_Lelli2016c.mrt" .
 ln -s "$project/data/sparc/MassModels_Lelli2016c.mrt" .
 sha256sum *.py *.mrt candidate_rows.csv policy.txt revision.txt job.sbatch >inputs.sha256
-"$py" -sB -m unittest -v test_g451_sparc >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
+"$py" -sB -m unittest -v test_g451_sparc test_g451_sparc_reach >tests.log 2>&1 || { cat tests.log >&2; exit 1; }
 "$py" -sB g451_sparc.py
+"$py" -sB g451_sparc_reach.py
 "$py" -IsB - <<'PY' >summary.tsv
 import json
 import numpy as np
@@ -62,6 +69,6 @@ for row in r["intervals"]:
           alt["outer_minus_inner"][1] if alt else None,sep="\t")
 PY
 sha256sum --strict --status -c inputs.sha256
-sha256sum inputs.sha256 tests.log reference.json summary.tsv revision.txt job.sbatch >artifacts.sha256
+sha256sum inputs.sha256 tests.log reference.json summary.tsv coverage.tsv coverage.json revision.txt job.sbatch >artifacts.sha256
 sha256sum --strict --status -c artifacts.sha256
 echo G451_SPARC_REFERENCE_VERIFIED >COMPLETE
