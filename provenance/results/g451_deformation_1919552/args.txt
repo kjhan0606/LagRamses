@@ -1,0 +1,8 @@
+--job-name=rar-g451-deformation-early
+--partition=debug,normal,normal1,normal2
+--cpus-per-task=3
+--mem=12G
+--time=00:12:00
+provenance/tools/g451_strain.sbatch
+049045ab40293f8ae1734fa57d6ff7d37b64d8f3
+early

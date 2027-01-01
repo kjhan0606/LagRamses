@@ -1,0 +1,4 @@
+PASS affine flows, pure rotation, shear, collapse, parent crossings
+PASS proper expansion, curl signs, simple shear, pure strain, translation
+step621 6729600 [('l', 0.21040809541260952, 0.004162291493071373), ('q', 0.9950760315680043, 4.49918059422436e-09)]
+z39 6729600 [('q', 0.9893511134044499, 2.6668190949869492e-08)]
