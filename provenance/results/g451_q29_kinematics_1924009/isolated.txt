@@ -1,0 +1,12 @@
+test_census_with_a_star_and_sink (test_g451_q29_kinematics.EarlyMeasurement.test_census_with_a_star_and_sink) ... ok
+test_fixed_centre_and_reselection (test_g451_q29_kinematics.EarlyMeasurement.test_fixed_centre_and_reselection) ... ok
+test_independent_snapshot_reader (test_g451_q29_kinematics.EarlyMeasurement.test_independent_snapshot_reader) ... ok
+test_missing_ring_and_invalid_expansion (test_g451_q29_kinematics.EarlyMeasurement.test_missing_ring_and_invalid_expansion) ... ok
+test_proper_speed_and_resolution (test_g451_q29_kinematics.EarlyMeasurement.test_proper_speed_and_resolution) ... ok
+test_reference_wrong_position (test_g451_q29_kinematics.EarlyMeasurement.test_reference_wrong_position) ... ok
+test_unresolved_does_not_invalidate_other_frame (test_g451_q29_kinematics.EarlyMeasurement.test_unresolved_does_not_invalidate_other_frame) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.338s
+
+OK

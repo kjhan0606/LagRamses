@@ -1,0 +1,16 @@
+Free bytes 68597657370624
+1913546|rar-g451-z29-q|RUNNING|0:0
+submitted 1924009
+JobId=1924009
+JobName=rar-g451-q29-kinematics
+Nice=100
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1913546(unfulfilled)
+TimeLimit=00:15:00
+Partition=normal,normal1,normal2
+NumTasks=1
+CPUs/Task=2
+MinMemoryNode=4G
+1924009|rar-g451-q29-kinematics|PENDING|N/A|afterok:1913546(unfulfilled)|/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_q29_kinematics.sbatch
+2027-01-02T08:46:00+09:00
