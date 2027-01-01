@@ -1,0 +1,26 @@
+test_charge_first_growth_once (test_g451_original_workspace.OriginalWorkspace.test_charge_first_growth_once) ... ok
+test_read_parent_and_child_limits_separately (test_g451_original_workspace.OriginalWorkspace.test_read_parent_and_child_limits_separately) ... ok
+test_restore_and_reject_mutations (test_g451_original_workspace.OriginalWorkspace.test_restore_and_reject_mutations) ... ok
+test_controller (test_g451_epoch_chain.TestSeries.test_controller)
+Run main through its job-ID and manifest checks with a fake backend. ... ok
+test_empty_sphere (test_g451_epoch_chain.TestSeries.test_empty_sphere) ... ok
+test_late_bash_arguments (test_g451_epoch_chain.TestSeries.test_late_bash_arguments)
+Parse the actual Slurm scripts up to their first input or output access. ... ok
+test_late_gas_apertures (test_g451_epoch_chain.TestSeries.test_late_gas_apertures) ... ok
+test_local_identity (test_g451_epoch_chain.TestSeries.test_local_identity) ... ok
+test_optional_and_required_phases (test_g451_epoch_chain.TestSeries.test_optional_and_required_phases) ... ok
+test_phases (test_g451_epoch_chain.TestSeries.test_phases) ... ok
+test_present_age (test_g451_epoch_chain.TestSeries.test_present_age) ... ok
+test_readers (test_g451_epoch_chain.TestSeries.test_readers) ... ok
+test_schedule (test_g451_epoch_chain.TestSeries.test_schedule) ... ok
+test_stop_on_bad_pair (test_g451_epoch_chain.TestSeries.test_stop_on_bad_pair) ... ok
+test_terminal_review (test_g451_epoch_chain.TestSeries.test_terminal_review) ... ok
+test_finished_writer_is_an_input_without_a_live_dependency (test_g451_z29_rotation.TestRegistration.test_finished_writer_is_an_input_without_a_live_dependency) ... ok
+test_rejects_mixed_writers_and_duplicate_registration (test_g451_z29_rotation.TestRegistration.test_rejects_mixed_writers_and_duplicate_registration) ... ok
+test_rejects_wrong_parent_and_epoch (test_g451_z29_rotation.TestRegistration.test_rejects_wrong_parent_and_epoch) ... ok
+test_tracks_both_paths (test_g451_z29_rotation.TestRegistration.test_tracks_both_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 4.617s
+
+OK
