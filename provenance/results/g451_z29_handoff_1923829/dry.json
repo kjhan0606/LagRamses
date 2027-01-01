@@ -1,0 +1,87 @@
+{
+  "queued": {
+    "revision": "e7331a8325078fe6eef3141507d146ec789888ad",
+    "cases": {
+      "l": {
+        "parent_route": "same39",
+        "ranks": 32,
+        "synthetic_end": 1220,
+        "edits": [
+          "aout=0.040000000000000001",
+          "nrestart=6",
+          "nstepmax=1732"
+        ],
+        "rejected": [
+          "physics",
+          "capacity"
+        ],
+        "source_deck_sha256": "f1573b68d4e5c1b5c2aa4b41953307fc70f9f6978e15d0181f26de53653f90f4",
+        "reader_sha256": "96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892",
+        "slots": 8,
+        "particles_per_rank": 8000000
+      },
+      "q": {
+        "parent_route": "qfirst39",
+        "ranks": 64,
+        "synthetic_end": 960,
+        "edits": [
+          "aout=0.040000000000000001",
+          "nrestart=6",
+          "nstepmax=1472"
+        ],
+        "rejected": [
+          "physics",
+          "capacity"
+        ],
+        "source_deck_sha256": "c01efe7ef06a70885c850a7694789477c88103848b8736b880829215c3c1f7e0",
+        "reader_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78",
+        "slots": 8,
+        "particles_per_rank": 65536
+      }
+    }
+  },
+  "candidate": {
+    "revision": "48e2835b924ede894546460f39ebb601c5faa7b2",
+    "cases": {
+      "l": {
+        "parent_route": "same39",
+        "ranks": 32,
+        "synthetic_end": 1220,
+        "edits": [
+          "aout=0.040000000000000001",
+          "nrestart=6",
+          "nsinkmax=2000",
+          "nstepmax=1732"
+        ],
+        "rejected": [
+          "physics",
+          "capacity"
+        ],
+        "source_deck_sha256": "f1573b68d4e5c1b5c2aa4b41953307fc70f9f6978e15d0181f26de53653f90f4",
+        "reader_sha256": "96ec3089fe8640418a4833e77914f3137cdb9fa36be64aa2f3d9d6e2260d0892",
+        "slots": 2000,
+        "particles_per_rank": 8000000
+      },
+      "q": {
+        "parent_route": "qfirst39",
+        "ranks": 64,
+        "synthetic_end": 960,
+        "edits": [
+          "aout=0.040000000000000001",
+          "nparttot=67108864",
+          "nrestart=6",
+          "nsinkmax=2000",
+          "nstepmax=1472"
+        ],
+        "rejected": [
+          "physics",
+          "capacity"
+        ],
+        "source_deck_sha256": "c01efe7ef06a70885c850a7694789477c88103848b8736b880829215c3c1f7e0",
+        "reader_sha256": "7b5be2fc8587bf7f1a873bdee80d1b50cbb95bc4cc46848e850815ac03186f78",
+        "slots": 2000,
+        "particles_per_rank": 1048576
+      }
+    }
+  }
+}

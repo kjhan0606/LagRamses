@@ -1,0 +1,8 @@
+JobIDRaw|JobName|State|ElapsedRaw|AllocCPUS|TimelimitRaw|ExitCode
+1913546|rar-g451-z29-q|RUNNING|15472|64|660|0:0
+1923442|rar-g451-oc1923418|PENDING|0|0|5|0:0
+1923478|rar-g451-rank-stage|PENDING|0|0|15|0:0
+1923828|rar-g451-z29-l|PENDING|0|0|600|0:0
+1923829|rar-g451-z29-kin|PENDING|0|0|130|0:0
+1923872|rar-g451-capacity-cont|PENDING|0|0|10|0:0
+1923916|rar-g451-plane-scan|PENDING|0|0|20|0:0
