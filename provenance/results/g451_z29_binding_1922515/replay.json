@@ -1,0 +1,41 @@
+{
+  "controller": "1922515",
+  "revision": "cb264915af2937873ea8c55a700038c8a195e8d7",
+  "probe": "g451_z29_check_q_1913486",
+  "q_deck_sha256": "c01efe7ef06a70885c850a7694789477c88103848b8736b880829215c3c1f7e0",
+  "changed_deck_rejected": true,
+  "simulated_dispatch": {
+    "PENDING": {
+      "new_hydro": [
+        "l"
+      ],
+      "reused": "1913546",
+      "waits_for_q_job": true,
+      "observer_matches_pair": true
+    },
+    "RUNNING": {
+      "new_hydro": [
+        "l"
+      ],
+      "reused": "1913546",
+      "waits_for_q_job": true,
+      "observer_matches_pair": true
+    },
+    "COMPLETING": {
+      "new_hydro": [
+        "l"
+      ],
+      "reused": "1913546",
+      "waits_for_q_job": true,
+      "observer_matches_pair": true
+    },
+    "COMPLETED": {
+      "new_hydro": [
+        "l"
+      ],
+      "reused": "1913546",
+      "waits_for_q_job": false,
+      "observer_matches_pair": true
+    }
+  }
+}
