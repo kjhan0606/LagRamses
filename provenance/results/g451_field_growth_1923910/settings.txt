@@ -1,0 +1,10 @@
+JobId=1923910
+JobName=rar-g451-field-growth
+Nice=100
+JobState=PENDING
+Reason=Priority
+TimeLimit=00:20:00
+Partition=normal,normal1,normal2
+NumTasks=1
+CPUs/Task=2
+MinMemoryNode=3G
