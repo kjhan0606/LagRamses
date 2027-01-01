@@ -69,7 +69,7 @@ def stellar_kinematics(r_kpc, velocity_kms, mass):
     return row
 
 
-def groups(xyz, mass, ids, box_kpc, link_kpc, min_stars, velocity_kms=None):
+def groups(xyz, mass, ids, box_kpc, link_kpc, min_stars, velocity_kms=None, *, visit=None):
     if not (np.isfinite(box_kpc) and 0 < link_kpc < box_kpc / 4 and min_stars >= 1):
         raise ValueError("Require a positive physical linking length smaller than a quarter box and a positive count")
     link = link_kpc / box_kpc
@@ -126,11 +126,13 @@ def groups(xyz, mass, ids, box_kpc, link_kpc, min_stars, velocity_kms=None):
                        half_mass_radius_kpc=float(radii[order[at_half]]))
             if velocity_kms is not None:
                 row['kinematics'] = stellar_kinematics((delta-offset)*box_kpc, velocity_kms[idx], weights)
+        if visit is not None:
+            visit(row, ids[idx], pos, weights, None if velocity_kms is None else velocity_kms[idx])
         objects.append(row)
     return sorted(objects, key=lambda row: (-row["stellar_mass_msun"], row["first_star_id"]))
 
 
-def measure(path, link_kpc, min_stars, *, kinematics=False):
+def measure(path, link_kpc, min_stars, *, kinematics=False, visit=None):
     with h5py.File(path) as handle:
         h = handle["header"].attrs
         a, box, h0, om = (np.asarray(h[k]).item() for k in ("aexp", "boxlen_ini", "h0", "omega_m"))
@@ -168,7 +170,7 @@ def measure(path, link_kpc, min_stars, *, kinematics=False):
         vel = np.concatenate(velocities) if velocities else np.empty((0, 3))
         vel = vel * (units.box_kpc * M_PER_KPC / units.time_seconds / 1000.)
     found = groups(pos, mass, ids,
-                   units.box_kpc, link_kpc, min_stars, vel)
+                   units.box_kpc, link_kpc, min_stars, vel, visit=visit)
     return dict(scale_factor=a, physical_box_kpc=units.box_kpc, link_proper_kpc=link_kpc,
                 min_stars=min_stars, particle_records=n, positive_mass_stars=len(mass),
                 zero_mass_stars=zero_mass, groups=found)
