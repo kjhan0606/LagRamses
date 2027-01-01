@@ -10,7 +10,7 @@ from unittest.mock import patch
 from g451_budget import interval
 from g451_l13_continue import L13, MAX_HOURS
 from g451_l13_history import EPOCHS, history
-from g451_l13_restart import L12_Z49, fixed_epoch, setting
+from g451_l13_restart import L12_Z49, Q_PARTICLE_SLOTS_PER_RANK, fixed_epoch, setting
 from test_g451_l13_restart import LCDM
 
 
@@ -96,7 +96,8 @@ class SharedContinuation(unittest.TestCase):
             tip = 2000 + 10*len(phases)
             left, right = str(tip+1), str(tip+2)
             destination = target
-            with (patch("g451_l13_restart.check_snapshot", return_value={}),
+            occupied = 0 if target == "z49" else 1024
+            with (patch("g451_l13_restart.check_snapshot", return_value={"max_particles_per_rank": occupied}),
                   patch("g451_l13_restart.measured_series", side_effect=timing),
                   patch("g451_l13_restart.shutil.disk_usage", return_value=SimpleNamespace(free=2**40))):
                 for segment in range(1, 9):
@@ -120,6 +121,9 @@ class SharedContinuation(unittest.TestCase):
                         self.assertEqual(setting(deck, "noutput"), "1")
                         self.assertEqual(row["backups"], 0)
                         self.assertLessEqual(row["requested_hours"], MAX_HOURS)
+                        if model == "q":
+                            slots_per_rank = int(setting(deck, "nparttot")) // L13[model][0]
+                            self.assertGreaterEqual(slots_per_rank, max(Q_PARTICLE_SLOTS_PER_RANK, 2 * occupied))
                         step = row["start_step"] + row["estimated_steps"]
                         elapsed = math.ceil(row["estimated_hours"] * 3600)
                         checkpoint(label, model, job, row["output_number"], dict(aexp=a, step=step),

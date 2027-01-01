@@ -218,31 +218,31 @@ def restart_parent(run, model, level, *, lineage=None):
     return ancestry[-1][1], transport
 
 
-def verify_cooling_relink(run, original, pin, records):
-    """Check the exact QUMOND binary whose cooling comparison agreed bitwise."""
-    release = run.parent.parent / "builds/g451_l13_q_cooling_1915893"
-    check_recorded_file(run / "cooling_binary.sha256", records["cooling_binary.sha256"])
-    if (run / "cooling_binary.sha256").read_bytes() != pin.read_bytes():
-        raise ValueError("The restart used a different QUMOND cooling proof")
+def verify_qumond_relink(run, original, pin, records, proof, release_name, marker):
+    """Check the exact QUMOND binary and its link to the verified first run."""
+    release = run.parent.parent / "builds" / release_name
+    check_recorded_file(run / proof, records[proof])
+    if (run / proof).read_bytes() != pin.read_bytes():
+        raise ValueError("The restart used a different QUMOND relink proof")
     pins = entries(pin)
     for name in ("COMPLETE", "ramses_final3d", "baseline.sha256", "verification.json", "parents.sha256"):
         check_recorded_file(release / name, pins[name])
-    if (release / "COMPLETE").read_text().strip() != "G451_L13_Q_COOLING_BINARY_VERIFIED":
-        raise ValueError("The QUMOND cooling build did not pass its release check")
+    if (release / "COMPLETE").read_text().strip() != marker:
+        raise ValueError("The QUMOND relink did not pass its release check")
     if (entries(release / "baseline.sha256")["ramses_final3d"] != original["sha256"]["l13"]
             or records["ramses_final3d"] != pins["ramses_final3d"]):
-        raise ValueError("The QUMOND cooling build does not join the two recorded binaries")
+        raise ValueError("The QUMOND relink does not join the two recorded binaries")
     ancestry = entries(release / "parents.sha256")
     old_manifest = Path(original["build"]) / "artifacts.sha256"
     if ancestry.get(str(old_manifest)) != original["build_manifest_sha256"]:
-        raise ValueError("The QUMOND cooling build names a different initial relink")
+        raise ValueError("The QUMOND replacement names a different initial relink")
     for name, checksum in ancestry.items():
         check_recorded_file(Path(name), checksum)
     return dict(release=str(release), sha256=pins["ramses_final3d"], proof_sha256=digest(pin))
 
 
 def verify_restart_executables(model, coarse, fine, original, *, pin=Path("g451_l13_q_cooling.sha256"),
-                               later=()):
+                               birth_sync_pin=Path("g451_l13_q_birth_sync.sha256"), later=()):
     records = [entries(run / "inputs.sha256") for run in (coarse, fine)]
     binaries = [record["ramses_final3d"] for record in records]
     for run, binary in zip((coarse, fine), binaries, strict=True):
@@ -255,10 +255,18 @@ def verify_restart_executables(model, coarse, fine, original, *, pin=Path("g451_
         check_recorded_file(run / "ramses_final3d", binaries[1])
     result = dict(mode="continued_epoch_executables", initial=original, sha256=dict(zip(("l12", "l13"), binaries, strict=True)))
     if binaries[1] != original["sha256"]["l13"]:
-        if model != "q" or "cooling_binary.sha256" not in records[1] or original["mode"] != "qumond_initial_amr_balance_relink":
+        replacements = {
+            "birth_sync": (birth_sync_pin, "g451_l13_q_birth_sync_1916390", "G451_L13_Q_BIRTH_SYNC_BINARY_VERIFIED"),
+            "cooling": (pin, "g451_l13_q_cooling_1915893", "G451_L13_Q_COOLING_BINARY_VERIFIED"),
+        }
+        present = [name for name in replacements if f"{name}_binary.sha256" in records[1]]
+        if model != "q" or len(present) != 1 or original["mode"] != "qumond_initial_amr_balance_relink":
             raise ValueError("The L13 restart changed its executable without an audited QUMOND replacement")
-        result.update(mode="qumond_cooling_relink",
-                      cooling=verify_cooling_relink(fine, original, pin, records[1]))
+        name, = present
+        selected_pin, release, marker = replacements[name]
+        result["mode"] = f"qumond_{name}_relink"
+        result[name] = verify_qumond_relink(fine, original, selected_pin, records[1],
+                                           f"{name}_binary.sha256", release, marker)
     return result
 
 

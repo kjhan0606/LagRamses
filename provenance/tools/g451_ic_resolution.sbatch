@@ -167,7 +167,8 @@ if [[ $mode == compare || $mode == compare-z71 ]]; then
     if [[ $mode == compare-z71 ]]; then
         phase=z71
         show tools/g451_l13_q_cooling.sha256 >g451_l13_q_cooling.sha256
-        extras+=(g451_l13_q_cooling.sha256)
+        show tools/g451_l13_q_birth_sync.sha256 >g451_l13_q_birth_sync.sha256
+        extras+=(g451_l13_q_cooling.sha256 g451_l13_q_birth_sync.sha256)
     else
         phase=epoch
     fi

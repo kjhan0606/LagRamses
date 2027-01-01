@@ -451,15 +451,21 @@ print(p["parent"], p["ranks"], p["node_gib"], p["rank_gib"], format(p["scheduled
         binary=$parent/ramses_final3d
         binary_proof=()
         if [[ $parent_marker == "G451_L13_EPOCH_VERIFIED q" ]]; then
-            release=$base/builds/g451_l13_q_cooling_1915893
-            show g451_l13_q_cooling.sha256 >cooling_binary.sha256
-            if (cd "$release" && sha256sum --strict --status -c "$out/cooling_binary.sha256" parents.sha256) &&
-               (cd "$parent" && sha256sum --strict --status -c "$release/baseline.sha256"); then
-                binary=$release/ramses_final3d
-                binary_proof=(cooling_binary.sha256)
-            else
-                echo 'QUMOND cooling build verification failed. Using the verified parent executable.' >&2
-            fi
+            for variant in birth_sync cooling; do
+                case $variant in
+                    birth_sync) release=$base/builds/g451_l13_q_birth_sync_1916390 ;;
+                    cooling) release=$base/builds/g451_l13_q_cooling_1915893 ;;
+                esac
+                proof=${variant}_binary.sha256
+                show "g451_l13_q_$variant.sha256" >"$proof"
+                if (cd "$release" && sha256sum --strict --status -c "$out/$proof" parents.sha256) &&
+                   (cd "$parent" && sha256sum --strict --status -c "$release/baseline.sha256"); then
+                    binary=$release/ramses_final3d
+                    binary_proof=("$proof")
+                    break
+                fi
+                printf 'QUMOND release failed its hash check %s\n' "$release" >&2
+            done
         fi
         cp "$binary" ramses_final3d
         cmp ramses_final3d "$binary"

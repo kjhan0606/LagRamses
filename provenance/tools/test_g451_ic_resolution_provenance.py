@@ -135,15 +135,22 @@ class ExecutableProvenance(unittest.TestCase):
                 restart_parent(run, "l", 13)
 
     def test_z71_cooling_relink_must_match_the_verified_pair_of_binaries(self):
+        self.check_qumond_relink("cooling", 1915893, "pin")
+
+    def test_z71_birth_sync_relink_must_match_the_verified_pair_of_binaries(self):
+        self.check_qumond_relink("birth_sync", 1916390, "birth_sync_pin")
+
+    def check_qumond_relink(self, variant, job, pin_arg):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             runs = root / "runs"
             runs.mkdir()
             low = self.write_run(runs, "low", b"original L12")
-            high = self.write_run(runs, "high", b"verified cooled L13")
+            replacement = f"verified {variant} L13".encode()
+            high = self.write_run(runs, "high", replacement)
             builds = root / "builds"
             original = builds / "g451_l13_initial_q_7"
-            release = builds / "g451_l13_q_cooling_1915893"
+            release = builds / f"g451_l13_q_{variant}_{job}"
             original.mkdir(parents=True)
             release.mkdir()
             (original / "artifacts.sha256").write_text("original build record\n")
@@ -151,32 +158,34 @@ class ExecutableProvenance(unittest.TestCase):
             (release / "ramses_final3d").write_bytes((high / "ramses_final3d").read_bytes())
             self.manifest(release / "baseline.sha256", [original / "ramses_final3d"], relative=original)
             self.manifest(release / "parents.sha256", [original / "artifacts.sha256"])
-            (release / "COMPLETE").write_text("G451_L13_Q_COOLING_BINARY_VERIFIED\n")
+            (release / "COMPLETE").write_text(f"G451_L13_Q_{variant.upper()}_BINARY_VERIFIED\n")
             (release / "verification.json").write_text("{}\n")
-            pin = root / "cooling_pin.sha256"
+            pin = root / f"{variant}_pin.sha256"
             self.manifest(pin, [release / name for name in (
                 "COMPLETE", "ramses_final3d", "baseline.sha256", "verification.json", "parents.sha256",
             )], relative=release)
-            (high / "cooling_binary.sha256").write_bytes(pin.read_bytes())
+            proof = high / f"{variant}_binary.sha256"
+            proof.write_bytes(pin.read_bytes())
             self.manifest(high / "inputs.sha256",
-                          [high / "ramses_final3d", high / "cooling_binary.sha256"], relative=high)
+                          [high / "ramses_final3d", proof], relative=high)
             initial = dict(mode="qumond_initial_amr_balance_relink", build=str(original),
                            build_manifest_sha256=digest(original / "artifacts.sha256"),
                            sha256=dict(l12=digest(low / "ramses_final3d"), l13=digest(original / "ramses_final3d")))
-            result = verify_restart_executables("q", low, high, initial, pin=pin)
-            self.assertEqual(result["mode"], "qumond_cooling_relink")
-            self.assertEqual(result["cooling"]["proof_sha256"], digest(pin))
-            later = self.write_run(runs, "later", b"verified cooled L13")
-            verified = verify_restart_executables("q", low, high, initial, pin=pin, later=(later,))
+            options = {pin_arg: pin}
+            result = verify_restart_executables("q", low, high, initial, **options)
+            self.assertEqual(result["mode"], f"qumond_{variant}_relink")
+            self.assertEqual(result[variant]["proof_sha256"], digest(pin))
+            later = self.write_run(runs, "later", replacement)
+            verified = verify_restart_executables("q", low, high, initial, later=(later,), **options)
             self.assertEqual(result["sha256"], verified["sha256"])
             (later / "ramses_final3d").write_text("unrecorded later binary")
             with self.assertRaisesRegex(ValueError, "differs from the build record"):
-                verify_restart_executables("q", low, high, initial, pin=pin, later=(later,))
-            (high / "ramses_final3d").write_text("different cooled L13")
+                verify_restart_executables("q", low, high, initial, later=(later,), **options)
+            (high / "ramses_final3d").write_text("different L13 binary")
             self.manifest(high / "inputs.sha256",
-                          [high / "ramses_final3d", high / "cooling_binary.sha256"], relative=high)
+                          [high / "ramses_final3d", proof], relative=high)
             with self.assertRaisesRegex(ValueError, "two recorded binaries"):
-                verify_restart_executables("q", low, high, initial, pin=pin)
+                verify_restart_executables("q", low, high, initial, **options)
 
     def test_balance_marker_must_precede_the_first_evolution_step(self):
         with TemporaryDirectory() as folder:
