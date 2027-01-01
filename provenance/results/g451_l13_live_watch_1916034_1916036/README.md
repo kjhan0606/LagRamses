@@ -25,6 +25,22 @@ each model and timing window. The reader also recognized a complete
 step in each L13 pilot log and verified that the pending L13 writers
 produce no start signal. Eighteen existing regression tests passed.
 
+We also stopped each archived log at the last complete update by 150
+minutes of MPI wall time. The forecasts were 4.7–6.0 percent above the
+subsequent measured ΛCDM runtime and 0.4–0.9 percent below the QUMOND
+runtime. At the update counts projected for the L13 timing check
+(21 for ΛCDM and 16 for QUMOND), the corresponding L12 errors were
+4.7–5.0 percent and −1.1 to +1.4 percent. The QUMOND replay with
+seven completed updates exercised the shorter timing window and
+underestimated the remaining time by 2.3 percent.
+
+The early replay used the deployed forecast code and the archived
+expansion histories. It compared the prediction with the time from
+the replay cutoff to the first update at the requested scale factor.
+The archive forecast errors describe L12. Job 1916036 will estimate
+the L13 completion time from the two live integrations.
+[Early replay and source checksums](early-replay.json).
+
 The [registration](jobs.psv) and [queue record](slurm.psv) identify
 the two observer jobs and the native writers. The observations require
 no simulation snapshots or backups.

@@ -1,0 +1,143 @@
+{
+  "revision": "ec485782ba8b2e1a9b8981e290a774bcf9fdc2dc",
+  "archive_finished_at_scale_factor": 0.01169987779057891,
+  "forecast_cutoff_in_mpi_seconds": 9000,
+  "models": {
+    "l": {
+      "source_job": 1801900,
+      "endpoint": {
+        "step": 175,
+        "a": 0.01169987779057891,
+        "run_s": 39131
+      },
+      "calibration": {
+        "elapsed_150_minutes": {
+          "completed_steps": 38,
+          "fitted_a": 0.01034803375290326,
+          "sample_wall_s": 9000,
+          "actual_l12_remaining_hours": 8.369722222222222,
+          "windows": {
+            "4": {
+              "coarse_step_seconds": 230.25224999999978,
+              "steps_remaining": 137,
+              "remaining_hours": 8.762377291666658,
+              "remaining_error_percent": 4.691375161793387
+            },
+            "12": {
+              "coarse_step_seconds": 233.1082499999999,
+              "steps_remaining": 137,
+              "remaining_hours": 8.87106395833333,
+              "remaining_error_percent": 5.989944741296305
+            }
+          }
+        },
+        "matched_planned_l13_step_count": {
+          "completed_steps": 21,
+          "fitted_a": 0.01019085056489746,
+          "sample_wall_s": 5012.33,
+          "actual_l12_remaining_hours": 9.477408333333333,
+          "windows": {
+            "4": {
+              "coarse_step_seconds": 232.6975,
+              "steps_remaining": 154,
+              "remaining_hours": 9.954281944444444,
+              "remaining_error_percent": 5.03168792921882
+            },
+            "12": {
+              "coarse_step_seconds": 232.02499999999998,
+              "steps_remaining": 154,
+              "remaining_hours": 9.925513888888888,
+              "remaining_error_percent": 4.72814444408296
+            }
+          }
+        },
+        "matched_slow_l13_step_count": {
+          "completed_steps": 20,
+          "fitted_a": 0.01018168860618035,
+          "sample_wall_s": 4760.1,
+          "actual_l12_remaining_hours": 9.547472222222222,
+          "windows": {
+            "4": {
+              "coarse_step_seconds": 226.56500000000005,
+              "steps_remaining": 155,
+              "remaining_hours": 9.754881944444447,
+              "remaining_error_percent": 2.1724045631624778
+            },
+            "12": {
+              "coarse_step_seconds": 230.41083333333336,
+              "steps_remaining": 155,
+              "remaining_hours": 9.920466435185185,
+              "remaining_error_percent": 3.906732633322574
+            }
+          }
+        }
+      },
+      "log_sha256": "534a83b09af8784480cbb653c5f4952314b7e46972b5c8d77169fc8d1fdb73a9"
+    },
+    "q": {
+      "source_job": 1801899,
+      "endpoint": {
+        "step": 160,
+        "a": 0.01169987779057891,
+        "run_s": 27037.97
+      },
+      "calibration": {
+        "elapsed_150_minutes": {
+          "completed_steps": 52,
+          "fitted_a": 0.0105094135302406,
+          "sample_wall_s": 9000,
+          "actual_l12_remaining_hours": 5.010547222222223,
+          "windows": {
+            "4": {
+              "coarse_step_seconds": 165.55000000000018,
+              "steps_remaining": 108,
+              "remaining_hours": 4.966500000000005,
+              "remaining_error_percent": -0.8790900528162671
+            },
+            "12": {
+              "coarse_step_seconds": 166.40166666666664,
+              "steps_remaining": 108,
+              "remaining_hours": 4.992049999999999,
+              "remaining_error_percent": -0.3691657098886747
+            }
+          }
+        },
+        "matched_planned_l13_step_count": {
+          "completed_steps": 16,
+          "fitted_a": 0.01015274613840409,
+          "sample_wall_s": 2881.19,
+          "actual_l12_remaining_hours": 6.710216666666668,
+          "windows": {
+            "4": {
+              "coarse_step_seconds": 168.875,
+              "steps_remaining": 145,
+              "remaining_hours": 6.801909722222222,
+              "remaining_error_percent": 1.3664693721596732
+            },
+            "12": {
+              "coarse_step_seconds": 165.98166666666668,
+              "steps_remaining": 144,
+              "remaining_hours": 6.639266666666667,
+              "remaining_error_percent": -1.0573429074570484
+            }
+          }
+        },
+        "matched_slow_l13_step_count": {
+          "completed_steps": 7,
+          "fitted_a": 0.0100664243828603,
+          "sample_wall_s": 1379.4,
+          "actual_l12_remaining_hours": 7.127380555555556,
+          "windows": {
+            "4": {
+              "coarse_step_seconds": 162.75000000000003,
+              "steps_remaining": 154,
+              "remaining_hours": 6.962083333333334,
+              "remaining_error_percent": -2.319186143265184
+            }
+          }
+        }
+      },
+      "log_sha256": "96308b455d7cd44d19654fba641788cdae25716e79338e18d618fbd0aa29ccb5"
+    }
+  }
+}
