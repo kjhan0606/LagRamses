@@ -5,15 +5,60 @@ import json
 import os
 from pathlib import Path
 
+import h5py
 import numpy as np
 from scipy.fft import set_workers
 
 from g451_parent_ring_forces import RADII, solve_parent
-from g451_ring_environment import SITES, load_parent
+from g451_ring_environment import AZIMUTHS, SITES, load_parent
+from ramses_snapshot_units import M_PER_KPC, physical_units
+from rar_zoom_ring_forces import leaf_forces, ring_directions
 
 
 def recorded_frames(data):
     return {site: data["profiles"][data["selections"][site]] for site in SITES}
+
+
+def previous_site_probes(snapshot, past_frames, prior):
+    """Check the earlier medians at their own epoch and resample the new field.
+
+    Carry just the comoving centre and axis forward. Project native leaf
+    forces at the new epoch directly, independently of measure()'s ring
+    summaries. Both uniform meshes must recover these native medians.
+    """
+    probes = {}
+    with h5py.File(snapshot, "r") as handle:
+        h = handle["header"].attrs
+        if h["nstep_coarse"].item() != 779 or not np.isclose(h["aexp"].item(), .025, rtol=1.e-12, atol=0):
+            raise ValueError("Expected the G451 redshift 39 force field")
+        units = physical_units(snapshot, *(h[k].item() for k in ("aexp", "boxlen_ini", "h0")))
+        factor = units.box_kpc*M_PER_KPC / units.time_seconds**2
+        for site in SITES:
+            frame = past_frames[site]
+            centre = np.asarray(frame["xyz_box"])
+            spin = frame["j_kpc_kms"]
+            old = {r["r_kpc"]: r["inward_m_s2"] for r in frame["rings"]}
+            for size in ("256", "512"):
+                earlier = prior["meshes"][size]["sites"][site]
+                np.testing.assert_array_equal(centre, earlier["centre_box"])
+                rows = earlier["rings"]
+                np.testing.assert_array_equal([r["radius_proper_kpc"] for r in rows], RADII)
+                for r in rows:
+                    radius = r["radius_proper_kpc"]
+                    if radius <= 8.:
+                        np.testing.assert_allclose(r["native_qumond_m_s2"], old[radius],
+                                                   rtol=1.e-10, atol=1.e-26)
+            _, radial = ring_directions(spin, AZIMUTHS)
+            offsets = RADII[:, None, None]*radial
+            positions = (centre+offsets.reshape(-1, 3)/units.box_kpc) % 1.
+            points = np.vstack([centre, np.minimum(positions, np.nextafter(1., 0.))])
+            _, _, field = leaf_forces(handle, points, h["levelmin"].item(), h["nlevelmax"].item())
+            relative = (field[0]-field[1:]).reshape(offsets.shape)
+            inward = np.einsum("rij,ij->ri", relative, radial)*factor
+            rings = [dict(r_kpc=float(r), inward_m_s2=float(np.median(values)))
+                     for r, values in zip(RADII, inward, strict=True)]
+            probes[f"old_{site}"] = dict(xyz_box=centre.tolist(), j_kpc_kms=spin, rings=rings)
+    return probes
 
 
 def stage_layouts(frames, previous_mesh, level, refinement):
@@ -83,9 +128,7 @@ def main():
         raise ValueError("Expected the two verified gas-only QUMOND epochs")
     past_frames = recorded_frames(read(args.earlier_frames)["centre_rings"]["q"])
     now_frames = recorded_frames(latest["frames"])
-    for site in SITES:
-        np.testing.assert_array_equal(past_frames[site]["xyz_box"], prior["meshes"]["256"]["sites"][site]["centre_box"])
-    all_frames = dict(now_frames, **{f"old_{site}": frame for site, frame in past_frames.items()})
+    all_frames = dict(now_frames, **previous_site_probes(args.snapshot, past_frames, prior))
     meshes = {}
     with set_workers(int(os.environ.get("SLURM_CPUS_PER_TASK", "1"))):
         for refinement, size in enumerate(("256", "512")):
@@ -95,7 +138,8 @@ def main():
                 raise ValueError("The two epochs use different parent grid sizes")
             gas_mass = float(mass.sum())
             layouts = stage_layouts(now_frames, old_mesh, level, refinement)
-            result = solve_parent(args.snapshot, mass, box_kpc, all_frames, layouts, include_uniform=True)
+            result = solve_parent(args.snapshot, mass, box_kpc, all_frames, layouts,
+                                  include_uniform=True, split_phantom=True)
             del mass
             result["parent_gas_mass_msun"] = gas_mass
             if refinement:

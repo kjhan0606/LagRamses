@@ -5,7 +5,6 @@
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=32G
 #SBATCH --time=00:30:00
-#SBATCH --nice=1000
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_z39_parent_rings_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_z39_parent_rings_%j.err
@@ -22,12 +21,15 @@ rev=$1
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
 cmp "$0" <(show tools/g451_parent_ring_evolution.sbatch)
 grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
-old=$base/analysis/g451_parent_rings_1916772
+old=$base/analysis/g451_parent_rings_1918681
 frames=$base/analysis/g451_pair_update_1890162
 latest=$base/analysis/g451_z39_q_diagnosis_1913386
 run=$base/runs/g451_z39_q_1910324
 (cd "$old"; test ! -e FAILED; grep -Fxq G451_PARENT_RINGS_VERIFIED COMPLETE
- sha256sum --strict --status -c artifacts.sha256)
+ grep -Fxq 93a44638e117b7cf4055b38e3e2cddc0e11dc2a2 revision.txt
+ echo '645ddd6fec424d4bdc74e2cb9ff69076e162600b20ee61221c7e3ea31d9d519c  parent_rings.json' | sha256sum --strict --status -c -
+ sha256sum --strict --status -c artifacts.sha256 parents.sha256)
+cmp "$old/measurements.json" "$frames/measurements.json"
 (cd "$frames"; test ! -e FAILED; grep -Fxq 'G451_PAIR_VERIFIED step621' COMPLETE
  sha256sum --strict --status -c artifacts.sha256)
 (cd "$latest"; test ! -e FAILED; grep -Fxq G451_Q39_AND_HLLC_DIAGNOSTIC_VERIFIED COMPLETE
@@ -56,13 +58,13 @@ cp "$old/parent_rings.json" z49_parent_rings.json
 cp "$frames/measurements.json" z49_frames.json
 sha256sum "$old"/{COMPLETE,artifacts.sha256,parent_rings.json} "$frames"/{COMPLETE,artifacts.sha256,measurements.json} \
     "$latest"/{COMPLETE,artifacts.sha256,result.json} "$run"/{COMPLETE,artifacts.sha256,checkpoint.sha256,effective.nml} >parents.sha256
-for name in g451_parent_ring_evolution g451_parent_ring_forces test_g451_parent_ring_forces g451_ring_environment \
+for name in g451_parent_ring_evolution test_g451_parent_ring_evolution g451_parent_ring_forces test_g451_parent_ring_forces g451_ring_environment \
     test_g451_ring_environment peak_uniform_force rar_zoom_source rar_zoom_ring_forces analyze_qumond_spherical_reference \
     rar_zoom_gas_rotation lcdm_g205_spatial_refinement_z49 ramses_snapshot_units ngc2403_radial_contrast; do
     show "tools/$name.py" >"$name.py"
 done
 python=/home/kjhan/miniconda3/bin/python
-"$python" -sB -m unittest test_g451_parent_ring_forces test_g451_ring_environment >validation.txt 2>&1
+"$python" -sB -m unittest test_g451_parent_ring_evolution test_g451_parent_ring_forces test_g451_ring_environment >validation.txt 2>&1
 "$python" -sB g451_parent_ring_evolution.py "$snapshot" diagnosis.json z49_frames.json z49_parent_rings.json \
     >evolution.json
 sha256sum --strict --status -c parents.sha256
