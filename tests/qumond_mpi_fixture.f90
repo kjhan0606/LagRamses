@@ -10,7 +10,7 @@ program composite_mpi_fixture
   integer,allocatable::ids(:),owner(:),owner_index(:),face(:,:)
   real(dp),allocatable::gas(:,:),metrics(:,:),geom(:,:),gr(:,:),d(:),rhs(:),pn(:),pq(:),ph(:)
   real(dp)::params(5),resn,resq,mean_source,mean_rhs,elapsed,linear_seconds
-  logical::fft_base
+  logical::fft_base,shared_pair,compare_pair
   character(300)::tag,path
   character(16)::mode
   call MPI_Init(status)
@@ -18,7 +18,9 @@ program composite_mpi_fixture
   call MPI_Comm_size(MPI_COMM_WORLD,nrank,status)
   call get_command_argument(1,tag)
   call get_command_argument(2,mode)
-  fft_base=trim(mode)=='timed-fft'
+  shared_pair=trim(mode)=='shared-fft'
+  compare_pair=shared_pair.or.trim(mode)=='separate-fft'
+  fft_base=trim(mode)=='timed-fft'.or.compare_pair
   write(path,'(A,".",I0,".",I0)') trim(tag),nrank,rank
   open(newunit=unit,file=trim(path)//'.bin',form='unformatted',access='stream',status='old',action='read')
   read(unit)mesh%n,slots,nf,solve_case
@@ -39,7 +41,7 @@ program composite_mpi_fixture
   call check("exchange setup",status)
   allocate(metrics(7+6*solve_case,mesh%n))
   linear_seconds=0d0
-  if(fft_base)then
+  if(trim(mode)=='timed-fft')then
      call apply_linear()
      call MPI_Barrier(MPI_COMM_WORLD,status)
      call check("timing barrier",status)
@@ -91,18 +93,23 @@ program composite_mpi_fixture
      rhs=params(1)*(gas(1,:)-mean_source)
      rhs=rhs-composite_global_sum(exchange,sum(mesh%volume*rhs))
      pn=0d0;pq=0d0
-     call solve(pn,resn)
-     if(nrank==1)then
-        call composite_phantom(mesh,pn,params(2),params(1),params(3:5),ph,status)
+     if(shared_pair)then
+        call solve_shared_pair()
      else
-        call composite_phantom(mesh,pn,params(2),params(1),params(3:5),ph,status,exchange)
+        call solve(pn,resn)
+        if(nrank==1)then
+           call composite_phantom(mesh,pn,params(2),params(1),params(3:5),ph,status)
+        else
+           call composite_phantom(mesh,pn,params(2),params(1),params(3:5),ph,status,exchange)
+        endif
+        call check("phantom from solved potential",status)
+        rhs=rhs+params(1)*ph
+        mean_rhs=composite_global_sum(exchange,sum(mesh%volume*rhs))
+        if(abs(mean_rhs)>1d-12)call check("source integral",1)
+        rhs=rhs-mean_rhs
+        if(compare_pair)pq=pn
+        call solve(pq,resq)
      endif
-     call check("phantom from solved potential",status)
-     rhs=rhs+params(1)*ph
-     mean_rhs=composite_global_sum(exchange,sum(mesh%volume*rhs))
-     if(abs(mean_rhs)>1d-12)call check("source integral",1)
-     rhs=rhs-mean_rhs
-     call solve(pq,resq)
      if(nrank==1)then
         call composite_slopes(mesh,pq,gr,status)
      else
@@ -145,16 +152,36 @@ contains
     real(dp),intent(inout)::x(:)
     real(dp),intent(out)::residual
     integer::maxiter,restart
-    maxiter=2000;restart=40
-    if(trim(tag)=="gas64")then
+    real(dp)::rtol
+    maxiter=2000;restart=40;rtol=1d-10
+    if(compare_pair)then
+       maxiter=1200;rtol=1d-9
+    else if(trim(tag)=="gas64")then
        maxiter=4000;restart=80
     endif
     if(nrank==1)then
-       call composite_solve(mesh,rhs,x,1d-10,maxiter,restart,iterations,residual,status,fft_base=fft_base)
+       call composite_solve(mesh,rhs,x,rtol,maxiter,restart,iterations,residual,status,fft_base=fft_base)
     else
-       call composite_solve(mesh,rhs,x,1d-10,maxiter,restart,iterations,residual,status,fft_base=fft_base,exchange=exchange)
+       call composite_solve(mesh,rhs,x,rtol,maxiter,restart,iterations,residual,status,fft_base=fft_base,exchange=exchange)
     endif
     call check("GMRES",status)
     if(rank==0)write(*,*)'True residual and iterations',residual,iterations
+  end subroutine
+  subroutine solve_shared_pair()
+    integer::count(2)
+    real(dp)::residual(2),balance,volume
+    character(len=80)::failure
+    volume=composite_global_sum(exchange,sum(mesh%volume))
+    if(nrank==1)then
+       call composite_solve_qumond(mesh,rhs,volume,pn,pq,.false.,ph,params(1),params(2),params(3:5), &
+            count,residual,balance,failure,fft_base)
+    else
+       call composite_solve_qumond(mesh,rhs,volume,pn,pq,.false.,ph,params(1),params(2),params(3:5), &
+            count,residual,balance,failure,fft_base,exchange)
+    endif
+    if(len_trim(failure)>0)call check(failure,1)
+    resn=residual(1);resq=residual(2)
+    if(rank==0)write(*,*)'True residual and iterations',resn,count(1)
+    if(rank==0)write(*,*)'True residual and iterations',resq,count(2)
   end subroutine
 end program

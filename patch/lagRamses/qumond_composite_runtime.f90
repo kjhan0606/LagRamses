@@ -56,6 +56,7 @@ contains
     integer :: ierr,env_status
     logical :: fft_base
     character(len=8) :: flag
+    character(len=80) :: failure
 
     call get_environment_variable('RAR_QUMOND_FFT_PRECOND',flag,status=env_status)
     if(env_status==1)flag='0'
@@ -76,32 +77,22 @@ contains
       rhs=fourpi*(rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume)
       rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
     end block
-    call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr,fft_base,exchange)
-    if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
-    if(ierr/=0)call fail('Newtonian solve did not converge')
-
-    if(fft_base.and.iterations(1)>0.and.(myid==1.or..not.present(exchange))) &
-         write(*,*) 'RAR_QUMOND_FFT_PRECOND_V1',mesh%n,iterations(1)
-    if(.not.use_mond)then
+    if(use_mond)then
+       call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
+       a0=a0_mond*scale_t**2/scale_l
+       external=g_ext_mond*scale_t**2/scale_l
+       call composite_solve_qumond(mesh,rhs,volume,pn,pq,have_q_guess,phantom, &
+            fourpi,a0,external,iterations,residual,balance,failure,fft_base,exchange)
+       if(len_trim(failure)>0)call fail(failure)
+    else
+       call composite_solve(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr,fft_base,exchange)
+       if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
+       if(ierr/=0)call fail('Newtonian solve did not converge')
        a0=0d0;external=0d0;phantom=0d0;balance=0d0
        pq=pn;iterations(2)=0;residual(2)=residual(1)
-       return
     endif
-    call units(scale_l,scale_t,scale_d,scale_v,scale_nH,scale_T2)
-    a0=a0_mond*scale_t**2/scale_l
-    external=g_ext_mond*scale_t**2/scale_l
-    call composite_phantom(mesh,pn,a0,fourpi,external,phantom,ierr,exchange)
-    if(ierr/=0)call fail('phantom source')
-    balance=abs(composite_global_sum(exchange,sum(phantom*mesh%volume)))
-    balance=balance/max(composite_global_sum(exchange,sum(abs(phantom)*mesh%volume)),tiny(1d0))
-    if(balance>1d-12)call fail('phantom flux is not conservative')
-
-    rhs=rhs+fourpi*phantom
-    rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
-    if(.not.have_q_guess)pq=pn
-    call composite_solve(mesh,rhs,pq,1d-9,1200,40,iterations(2),residual(2),ierr,fft_base,exchange)
-    if(ierr==5)call fail('FFT preconditioner unavailable or invalid base geometry')
-    if(ierr/=0)call fail('QUMOND solve did not converge')
+    if(fft_base.and.iterations(1)>0.and.(myid==1.or..not.present(exchange))) &
+         write(*,*) 'RAR_QUMOND_FFT_PRECOND_V1',mesh%n,iterations(1)
   end subroutine qumond_fixed_epoch_fields
 
   ! Resolve once on the MPI thread before even an empty roster can publish.

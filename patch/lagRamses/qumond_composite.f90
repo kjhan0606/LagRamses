@@ -21,7 +21,7 @@ module qumond_composite
   include 'fftw3.f03'
 #endif
 #endif
-  ! A local workspace is owned by one linear solve, never by the AMR hierarchy.
+  ! A local workspace belongs to one fixed mesh evaluation, never the AMR hierarchy.
 #if defined(QH_BASE_FFT) && !defined(WITHOUTMPI)
   ! One bidirectional route between an AMR partition and FFTW's slab owners.
   ! Each requested base cell occurs once per requesting rank. A refined
@@ -34,6 +34,7 @@ module qumond_composite
 #endif
   type base_inverse_t
      logical :: enabled=.false.
+     real(dp),allocatable :: diagonal(:)
 #ifdef QH_BASE_FFT
      type(c_ptr) :: forward=c_null_ptr,backward=c_null_ptr
      integer,allocatable :: parent(:,:),neighbor(:,:)
@@ -49,9 +50,11 @@ module qumond_composite
      real(dp),allocatable :: slab(:),packed(:)
 #endif
 #endif
+   contains
+     final :: destroy_base_inverse
   end type
   public :: composite_mesh_t, composite_native_build, composite_apply, composite_phantom
-  public :: composite_slopes, composite_face_gradient, composite_solve
+  public :: composite_slopes, composite_face_gradient, composite_solve, composite_solve_qumond
   type composite_mesh_t
      integer :: n=0,nface=0
      real(dp) :: box=0d0
@@ -803,10 +806,10 @@ contains
     ierr=0
   end subroutine
 
-  subroutine base_correction(mesh,pc,diagonal,v,z,ierr,exchange)
+  subroutine base_correction(mesh,pc,v,z,ierr,exchange)
     type(composite_mesh_t),intent(in)::mesh
     type(base_inverse_t),intent(inout)::pc
-    real(dp),intent(in)::diagonal(:),v(:)
+    real(dp),intent(in)::v(:)
     real(dp),intent(out)::z(:)
     integer,intent(out)::ierr
     type(composite_exchange_t),optional,intent(in)::exchange
@@ -870,7 +873,7 @@ contains
       do j=1,8
          call composite_apply(mesh,z,pc%lap,ierr,exchange)
          if(ierr/=0)return
-         delta=((2*j-3)*delta+2d0*(2*j-1)*((v+pc%lap)/diagonal))/(2*j+1)
+         delta=((2*j-3)*delta+2d0*(2*j-1)*((v+pc%lap)/pc%diagonal))/(2*j+1)
          z=z+delta
       enddo
     end block
@@ -878,7 +881,7 @@ contains
     ! One fixed damped Jacobi correction for v-(-L)z on the actual leaf mesh.
     call composite_apply(mesh,z,pc%lap,ierr,exchange)
     if(ierr/=0)return
-    z=z+(2d0/3d0)*(v+pc%lap)/diagonal
+    z=z+(2d0/3d0)*(v+pc%lap)/pc%diagonal
 #endif
   end subroutine
 
@@ -1067,11 +1070,57 @@ contains
     type(base_inverse_t)::pc
     if(present(fft_base))pc%enabled=fft_base
     call solve_gmres(mesh,rhs,x,rtol,maxiter,restart,iterations,relative_residual,ierr,pc,exchange)
+  end subroutine
+
+  subroutine destroy_base_inverse(pc)
+    type(base_inverse_t),intent(inout) :: pc
 #ifdef QH_BASE_FFT
     if(c_associated(pc%forward))call fftw_destroy_plan(pc%forward)
     if(c_associated(pc%backward))call fftw_destroy_plan(pc%backward)
 #endif
-  end subroutine
+  end subroutine destroy_base_inverse
+
+  ! The two sources differ, but the mesh and the linear operator are identical.
+  ! Keep the diagonal and FFT setup local to this evaluation of both fields.
+  subroutine composite_solve_qumond(mesh,rhs,volume,pn,pq,have_q_guess,phantom, &
+       fourpi,a0,external,iterations,residual,balance,failure,fft_base,exchange)
+    type(composite_mesh_t),intent(in) :: mesh
+    real(dp),intent(inout) :: rhs(:),pn(:),pq(:)
+    real(dp),intent(in) :: volume,fourpi,a0,external(3)
+    logical,intent(in) :: have_q_guess,fft_base
+    real(dp),intent(out) :: phantom(:),residual(2),balance
+    integer,intent(out) :: iterations(2)
+    character(len=*),intent(out) :: failure
+    type(composite_exchange_t),optional,intent(in) :: exchange
+    type(base_inverse_t) :: pc
+    integer :: ierr
+
+    failure=''
+    pc%enabled=fft_base
+    call solve_gmres(mesh,rhs,pn,1d-9,1200,40,iterations(1),residual(1),ierr,pc,exchange)
+    if(ierr/=0)then
+       failure='Newtonian solve did not converge'
+       if(ierr==5)failure='FFT preconditioner unavailable or invalid base geometry'
+       return
+    endif
+    call composite_phantom(mesh,pn,a0,fourpi,external,phantom,ierr,exchange)
+    if(ierr/=0)then
+       failure='phantom source'
+       return
+    endif
+    balance=abs(composite_global_sum(exchange,sum(phantom*mesh%volume)))
+    balance=balance/max(composite_global_sum(exchange,sum(abs(phantom)*mesh%volume)),tiny(1d0))
+    if(balance>1d-12)then
+       failure='phantom flux is not conservative'
+       return
+    endif
+    rhs=rhs+fourpi*phantom
+    rhs=rhs-composite_global_sum(exchange,sum(rhs*mesh%volume))/volume
+    if(.not.have_q_guess)pq=pn
+    call solve_gmres(mesh,rhs,pq,1d-9,1200,40,iterations(2),residual(2),ierr,pc,exchange)
+    if(ierr/=0)failure='QUMOND solve did not converge'
+    if(ierr==5)failure='FFT preconditioner unavailable or invalid base geometry'
+  end subroutine composite_solve_qumond
 
   ! Restarted right-preconditioned GMRES for L phi = rhs on the
   ! volume-weighted zero-mean space. Both fixed right preconditioners
@@ -1086,7 +1135,7 @@ contains
     integer,intent(in)::maxiter,restart
     integer,intent(out)::iterations,ierr
     real(dp),intent(out)::relative_residual
-    real(dp),allocatable::v(:,:),h(:,:),cs(:),sn(:),g(:),y(:),b(:),r(:),w(:),diagonal(:)
+    real(dp),allocatable::v(:,:),h(:,:),cs(:),sn(:),g(:),y(:),b(:),r(:),w(:)
     real(dp)::bnorm,beta,hn,entry,tmp,radius,volume_sum,mean_rhs
     integer::n,m,f,l,rr,i,j,k,status
     logical::happy,profile
@@ -1106,7 +1155,7 @@ contains
     if(.not.collective_valid(exchange,n>=0.and.size(rhs)==n.and.size(x)==n.and.m>=1.and. &
          rtol>0d0.and.rtol<1d0.and.ieee_is_finite(rtol).and. &
          all(ieee_is_finite(rhs)).and.all(ieee_is_finite(x))))return
-    allocate(v(n,m+1),h(m+1,m),cs(m),sn(m),g(m+1),y(m),b(n),r(n),w(n),diagonal(n))
+    allocate(b(n),r(n),w(n))
     volume_sum=composite_global_sum(exchange,sum(mesh%volume))
     if(volume_sum<=0d0.or..not.ieee_is_finite(volume_sum))return
     b=-rhs;bnorm=weighted_norm(b)
@@ -1119,24 +1168,33 @@ contains
     if(bnorm==0d0)then
        x=0d0;relative_residual=0d0;ierr=0;return
     endif
-    diagonal=0d0
-    do f=1,mesh%nface
-       l=mesh%left(f);rr=mesh%right(f)
-       entry=mesh%area(f)/mesh%distance(f)
-       if(l<=n)diagonal(l)=diagonal(l)+entry
-       if(rr<=n)diagonal(rr)=diagonal(rr)+entry
-    enddo
-    diagonal=diagonal/mesh%volume
-    if(.not.collective_valid(exchange,all(diagonal>0d0).and.all(ieee_is_finite(diagonal))))return
-    if(pc%enabled)then
+    if(.not.allocated(pc%diagonal))then
+       allocate(pc%diagonal(n))
+       pc%diagonal=0d0
+       do f=1,mesh%nface
+          l=mesh%left(f);rr=mesh%right(f)
+          entry=mesh%area(f)/mesh%distance(f)
+          if(l<=n)pc%diagonal(l)=pc%diagonal(l)+entry
+          if(rr<=n)pc%diagonal(rr)=pc%diagonal(rr)+entry
+       enddo
+       pc%diagonal=pc%diagonal/mesh%volume
+       if(.not.collective_valid(exchange,all(pc%diagonal>0d0).and.all(ieee_is_finite(pc%diagonal))))return
+       if(pc%enabled)then
 #ifdef QH_BASE_FFT
-       call init_base_inverse(mesh,pc,status,exchange)
-       if(status/=0)then
-          ierr=5;return
-       endif
+          if(profile)call system_clock(phase_start)
+          call init_base_inverse(mesh,pc,status,exchange)
+          if(status/=0)then
+             ierr=5;return
+          endif
+          if(profile)then
+             call system_clock(tick)
+             write(*,'(A,1X,I0,1X,ES24.16E3)') 'RAR_QUMOND_FFT_SETUP_V1',n, &
+                  real(tick-phase_start,dp)/real(rate,dp)
+          endif
 #else
-       ierr=5;return
+          ierr=5;return
 #endif
+       endif
     endif
     call project(x)
     call composite_apply(mesh,x,w,status,exchange)
@@ -1160,6 +1218,7 @@ contains
        if(beta<=tiny(1d0))then
           ierr=3;return
        endif
+       if(.not.allocated(v))allocate(v(n,m+1),h(m+1,m),cs(m),sn(m),g(m+1),y(m))
        h=0d0;g=0d0;g(1)=beta;v(:,1)=r/beta;k=0
        do j=1,min(m,maxiter-iterations)
           ! Reuse the residual vector after seeding the Arnoldi basis.
@@ -1256,13 +1315,13 @@ contains
       info=0
 #ifdef QH_BASE_FFT
       if(pc%enabled)then
-         call base_correction(mesh,pc,diagonal,input,output,info,exchange)
+         call base_correction(mesh,pc,input,output,info,exchange)
          if(info/=0)return
       else
-         output=input/diagonal
+         output=input/pc%diagonal
       endif
 #else
-      output=input/diagonal
+      output=input/pc%diagonal
 #endif
       call project(output)
       if(profile)call charge(precondition_time)
