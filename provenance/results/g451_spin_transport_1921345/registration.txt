@@ -1,0 +1,22 @@
+1914121|rar-g451-l12-common-l|PENDING|(Priority)|(null)|2027-01-02T23:54:40
+1913267|rar-g451-z39-l-llf32|PENDING|(Priority)|(null)|2027-01-02T13:01:00
+1915477|rar-g451-l13-epoch-q|PENDING|(Priority)|(null)|2027-01-03T00:26:56
+1915476|rar-g451-l13-epoch-l|PENDING|(Priority)|(null)|2027-01-02T23:54:40
+1914122|rar-g451-l12-common-q|PENDING|(Priority)|(null)|2027-01-02T23:54:40
+analysis revision 50135eeb1880eef6e64bbcadd82e926ecd99da69
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+sbatch: Job 1921344 to start at 2027-01-06T05:03:48 using 1 processors on nodes grammar004 in partition normal
+sbatch: [grammar] 1코어 작업은 우선순위가 최하로 조정됩니다 (2026-09-15 운영위 기준). 1코어 작업은 RNA/DNA 클러스터 이용을 권장합니다.
+registered 1921345
+JobId=1921345
+JobName=rar-g451-spin-transport
+JobState=PENDING
+Reason=Priority
+Dependency=(null)
+Requeue=0
+TimeLimit=00:20:00
+SubmitTime=2027-01-01T23:46:48
+ReqTRES=cpu=1,mem=6G,node=1,billing=1
+Command=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107/provenance/tools/g451_spin_transport.sbatch
+VERIFIED 1921345
+Fri Jan  1 23:46:48 KST 2027

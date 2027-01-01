@@ -1,0 +1,8 @@
+test_leaf_layout_and_periodicity (test_g451_spin_transport.Transport.test_leaf_layout_and_periodicity) ... ok
+test_spin_and_contrast (test_g451_spin_transport.Transport.test_spin_and_contrast) ... ok
+test_support (test_g451_spin_transport.Transport.test_support) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.165s
+
+OK
