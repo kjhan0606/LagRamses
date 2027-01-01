@@ -9,6 +9,7 @@ import numpy as np
 
 from g451_rar import common_rings, pair
 from rar_zoom_source import CHILD
+from ramses_snapshot_units import M_PER_KPC
 
 
 def fixture(path, q, *, radial=False, pressure_curvature=0., level=5, refined=False, cell_kpc=1.,
@@ -103,6 +104,33 @@ class PairTests(unittest.TestCase):
                 self.assertAlmostEqual(r["fine"],np.log10(factor),places=10)
                 self.assertLessEqual(r["min"],r["fine"])
                 self.assertGreaterEqual(r["max"],r["fine"])
+
+    def test_relative_gravity_includes_the_model_background(self):
+        output = self.run_pair()
+        for model, omega_m in (("l", .3), ("q", .05)):
+            for ring in output["models"][model]["rings"]:
+                radius = ring["radius_kpc"]
+                background = 70.**2 * (1.5 * omega_m - 1.) * radius / M_PER_KPC
+                relative = ring["g_grav"] + background
+                np.testing.assert_allclose(ring["background_inward_m_s2"], background, rtol=1e-12)
+                np.testing.assert_allclose(ring["g_grav_relative_m_s2"], relative, rtol=1e-12)
+                self.assertAlmostEqual(ring["vc_relative_kms"]**2,
+                                       relative * radius * M_PER_KPC / 1e6)
+                for mesh in ("base", "fine", "wide"):
+                    residuals = ring["residuals_dex"]
+                    self.assertAlmostEqual(residuals["relative_gravity"][mesh] - residuals["gravity"][mesh],
+                                           np.log10(relative / ring["g_grav"]))
+
+    def test_outward_relative_acceleration_has_no_equivalent_circular_speed(self):
+        with h5py.File(self.paths["q"], "r+") as handle:
+            for axis in range(1, 4):
+                handle[f"gravity/level_5/f_{axis}"][:] = 0.
+        result = self.run_pair()["models"]["q"]
+        for ring in result["rings"]:
+            self.assertEqual(ring["g_grav"], 0.)
+            self.assertLess(ring["g_grav_relative_m_s2"], 0.)
+            self.assertIsNone(ring["vc_relative_kms"])
+            self.assertTrue(all(v is None for v in ring["residuals_dex"]["relative_gravity"].values()))
 
     def test_physical_sink_enters_fixed_qumond_source(self):
         ref = self.run_pair()["models"]["l"]["rings"][0]

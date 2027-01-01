@@ -7,7 +7,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-from ramses_snapshot_units import expansion_rate_kms_per_kpc, proper_radial_moments
+from ramses_snapshot_units import M_PER_KPC, expansion_kinematics, proper_radial_moments
 from rar_zoom_matched_rar import empirical_log_g, lcdm_source_steps
 from rar_zoom_ring_forces import measure
 from zoom_stellar_groups import measure as catalogue
@@ -26,7 +26,7 @@ def inventory(path, model, link, count):
     with h5py.File(path) as f:
         h = f["header"].attrs
         a, h0, box, om, ob = [h[k].item() for k in ("aexp","h0","boxlen_ini","omega_m","omega_b")]
-        hubble = expansion_rate_kms_per_kpc(a, h0, om, h["omega_l"].item(), h["omega_k"].item())
+        hubble, background = expansion_kinematics(a, h0, om, h["omega_l"].item(), h["omega_k"].item())
         enabled = np.asarray(h.get("qumond_force_enabled",0)).item()
         if not (0 < ob <= om*(1+1e-6) and enabled == int(model=="q")):
             raise ValueError("Unexpected baryon fraction or gravity flag")
@@ -44,11 +44,11 @@ def inventory(path, model, link, count):
             raise ValueError("Wrong matter content for selected model")
     cat = catalogue(path, link, count, kinematics=True)
     cat.update(snapshot=str(path.resolve()),cdm_records=dark,omega_b=ob,omega_m=om,
-               h0=h0,box_mpc_h=box,hubble_kms_per_kpc=hubble)
+               h0=h0,box_mpc_h=box,hubble_kms_per_kpc=hubble,background_inward_m_s2_per_kpc=background)
     return cat
 
 
-def reduce_ring(rows, dx, hubble_kms_per_kpc):
+def reduce_ring(rows, dx, hubble_kms_per_kpc, background_inward_m_s2_per_kpc):
     r = rows["base"]
     gas = r["gas"]
     radius = r["radius_physical_kpc"]
@@ -71,22 +71,28 @@ def reduce_ring(rows, dx, hubble_kms_per_kpc):
         flags.add("incomplete_residuals")
     gbar = {k:v["newtonian_gas_stars_inward_median_m_s2"] for k,v in rows.items()}
     fixed = {k:v["fixed_source_qumond_inward_median_m_s2"] for k,v in rows.items()}
-    fixed_residuals = {
-        k: float(np.log10(g) - empirical_log_g(gbar[k]))
-        if g > 0 and gbar[k] > 0 and not rows[k]["azimuths_in_center_leaf"] else None
-        for k,g in fixed.items()
-    }
+    def residuals(accelerations):
+        return {k: float(np.log10(g) - empirical_log_g(gbar[k]))
+                if g > 0 and gbar[k] > 0 and not rows[k]["azimuths_in_center_leaf"] else None
+                for k, g in accelerations.items()}
+
+    peculiar = r["inward_force_median_m_s2"]
+    background = radius * background_inward_m_s2_per_kpc
+    relative = peculiar + background
+    values["relative_gravity"] = residuals(dict.fromkeys(rows, relative))
     result = dict(
         radius_kpc=radius, vphi_kms=gas["mean_vphi_km_s"], vc_kms=r["force_equivalent_speed_km_s"],
+        vc_relative_kms=math.sqrt(radius * M_PER_KPC * relative) / 1000. if relative > 0 else None,
         vr_rms_kms=proper_rms, vr_mean_proper_kms=proper_mean, hubble_speed_kms=expansion,
         vr_rms_peculiar_kms=gas["rms_vr_km_s"], vr_mean_peculiar_kms=gas["mean_vr_km_s"],
         sigma_phi_kms=sigma_phi,
-        native_leaves=r["distinct_leaf_cells"], g_grav=r["inward_force_median_m_s2"],
+        native_leaves=r["distinct_leaf_cells"], g_grav=peculiar,
+        g_grav_relative_m_s2=relative, background_inward_m_s2=background,
         g_rot=r["gas_rotation_acceleration_m_s2"], g_bar=gbar,
         g_sink={k:v["newtonian_sink_inward_median_m_s2"] for k,v in rows.items()},
         fixed_source_newtonian_baryon_acceleration_m_s2={
             k:v["newtonian_baryon_inward_median_m_s2"] for k,v in rows.items()},
-        fixed_source_qumond_acceleration_m_s2=fixed, fixed_source_qumond_residual_dex=fixed_residuals,
+        fixed_source_qumond_acceleration_m_s2=fixed, fixed_source_qumond_residual_dex=residuals(fixed),
         residuals_dex=values, flags=sorted(flags),
     )
     if "newtonian_total_inward_median_m_s2" in r:
@@ -150,9 +156,11 @@ def add_vertical_momentum(path, rings, centre, motion, angles):
 def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_index=None,
             include_vertical_momentum=True):
     hubble = cat["hubble_kms_per_kpc"]
+    background = cat["background_inward_m_s2_per_kpc"]
     report = dict(snapshot=cat["snapshot"],stars=cat["positive_mass_stars"],
                   cdm_records=cat["cdm_records"],associations=len(cat["groups"]),rings=[],
-                  radial_velocity_frame="proper",hubble_kms_per_kpc=hubble)
+                  radial_velocity_frame="proper",hubble_kms_per_kpc=hubble,
+                  background_inward_m_s2_per_kpc=background)
     if group_id is None:
         report["status"] = ("no_stars" if not report["stars"] else
                             "no_association" if not cat["groups"] else "select_stellar_association")
@@ -183,7 +191,7 @@ def profile(path, cat, group_id, radii, level, size, angles, *, tracer_density_i
     base_rings = data["base"]["rings"]
     support = {tuple(stencil["radii_kpc"]): stencil for stencil in data["base"]["radial_support"]}
     for index, rows in enumerate(zip(*(data[k]["rings"] for k in MESHES), strict=True)):
-        ring = reduce_ring(dict(zip(MESHES, rows, strict=True)), coarse["cell_kpc"], hubble)
+        ring = reduce_ring(dict(zip(MESHES, rows, strict=True)), coarse["cell_kpc"], hubble, background)
         neighbours = slice(max(0, index - 1), index + 2)
         stencil = support.get(tuple(radii[neighbours]))
         if stencil is not None:
@@ -233,7 +241,11 @@ def common_rings(output):
             if l["flags"] or q["flags"]:
                 continue
             diff = {}
-            for k in CHANNELS:
+            keys = list(CHANNELS)
+            relative = [row["residuals_dex"].get("relative_gravity") for row in (l, q)]
+            if all(values and all(v is not None for v in values.values()) for values in relative):
+                keys.append("relative_gravity")
+            for k in keys:
                 left,right = l["residuals_dex"][k],q["residuals_dex"][k]
                 shifts = [x-y for x in right.values() for y in left.values()]
                 diff[k] = dict(fine=right["fine"]-left["fine"],min=min(shifts),max=max(shifts))

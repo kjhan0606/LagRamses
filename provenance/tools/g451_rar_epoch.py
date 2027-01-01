@@ -87,9 +87,9 @@ def inner_profile(path, cat, chosen, full, radii, level, size, count, *, tracer_
     overlap = []
     source_fields = ("g_bar", "g_sink", "residuals_dex", "fixed_source_qumond_acceleration_m_s2",
                      "fixed_source_qumond_residual_dex", "flags")
-    native_fields = ("radius_kpc", "vphi_kms", "vc_kms", "vr_rms_kms", "vr_mean_proper_kms",
+    native_fields = ("radius_kpc", "vphi_kms", "vc_kms", "vc_relative_kms", "vr_rms_kms", "vr_mean_proper_kms",
                      "vr_rms_peculiar_kms", "vr_mean_peculiar_kms", "hubble_speed_kms", "sigma_phi_kms",
-                     "native_leaves", "g_grav", "g_rot", "gas_tracer")
+                     "native_leaves", "g_grav", "g_grav_relative_m_s2", "background_inward_m_s2", "g_rot", "gas_tracer")
     for i, local in enumerate(inner["rings"]):
         wider = full["rings"][i]
         if any(local[key] != wider[key] for key in native_fields):

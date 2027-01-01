@@ -29,6 +29,7 @@ class RadialSegment:
     log_newtonian_baryons: np.ndarray | None = None
     log_newtonian_total: np.ndarray | None = None
     los_diagnostics: dict | None = None
+    log_relative_gravity: np.ndarray | None = None
 
     def weights(self, log_gbar):
         start, end = self.log_gbar.T
@@ -103,9 +104,11 @@ def segments(rings, radii, usable, views):
             return result
 
         tracks, diagnostics = projected_tracks(views, i, region, np.sign(native_speed[0]))
+        relative = np.array([[row.get("g_grav_relative_m_s2") for row in (inner, outer)]], dtype=float)
+        log_relative = np.log10(relative) if np.isfinite(relative).all() and np.all(relative > 0) else None
         yield RadialSegment(region, log_gbar, np.log10(native), log_track("qumond"),
                             tracks, log_track("newtonian_baryon"), log_track("newtonian_total"),
-                            los_diagnostics=diagnostics)
+                            los_diagnostics=diagnostics, log_relative_gravity=log_relative)
 
 
 def difference_range(left, right):
@@ -159,6 +162,12 @@ def contrast(left, right, log_gbar):
     gbar = float(10. ** log_gbar)
     empirical = float(empirical_log_g(gbar))
     labels = ("gravity", "rotation")
+    has_relative = all(row.log_relative_gravity is not None for row in pair)
+    if has_relative:
+        relative_l, relative_q = [interpolate(row.log_relative_gravity, weight)
+                                  for row, weight in zip(pair, weights, strict=True)]
+        native_l, native_q = np.vstack((native_l, relative_l)), np.vstack((native_q, relative_q))
+        labels += ("relative_gravity",)
     intrinsic = {
         name: dict(fine=float(q[FINE] - l[FINE]), source_mesh_range=difference_range(l, q))
         for name, l, q in zip(labels, native_l, native_q, strict=True)}
@@ -166,14 +175,20 @@ def contrast(left, right, log_gbar):
         model: {k: dict(fine=float(row[FINE] - empirical), source_mesh_range=bounds(row - empirical))
                 for k, row in zip(labels, estimates, strict=True)}
         for model, estimates in zip(MODELS, (native_l, native_q), strict=True)}
-    g_l, v_l = native_l
-    g_q, v_q = native_q
+    g_l, v_l = native_l[:2]
+    g_q, v_q = native_q[:2]
     streaming_l, streaming_q = v_l - g_l, v_q - g_q
     decomposition = dict(
         fixed_source_gravity=fixed_source_response(pair, weights, g_l, g_q),
         streaming_minus_gravity=dict(fine=float(streaming_q[FINE] - streaming_l[FINE]),
                                      source_mesh_range=difference_range(streaming_l, streaming_q)),
     )
+    if has_relative:
+        for name, l, q in (
+            ("relative_gravity_minus_peculiar", native_l[2] - g_l, native_q[2] - g_q),
+            ("streaming_minus_relative_gravity", v_l - native_l[2], v_q - native_q[2]),
+        ):
+            decomposition[name] = dict(fine=float(q[FINE] - l[FINE]), source_mesh_range=difference_range(l, q))
     projected = []
     for inc in sorted(left.projected.keys() & right.projected.keys()):
         l, q = [interpolate(row.projected[inc], weight) for row, weight in zip(pair, weights, strict=True)]
@@ -248,6 +263,8 @@ def resolution_contrast(coarse, fine):
             pair_contrasts = [value["q_minus_l_intrinsic_dex"] for value in (low, high)]
             change = {}
             for channel, high_value in pair_contrasts[1].items():
+                if channel == "relative_gravity" and channel not in pair_contrasts[0]:
+                    continue
                 low_value = pair_contrasts[0][channel]
                 change[channel] = dict(
                     fine=high_value["fine"] - low_value["fine"],
@@ -341,6 +358,8 @@ def compare(native, projected):
                              "field. The Lambda CDM cutout path measures the Newtonian reconstruction, "
                              "removal of the CDM source and change from Newtonian to QUMOND gravity. "
                              "Each fixed-source solve is paired with its own baryonic acceleration mesh. "
+                             "The fixed-source substitutions use peculiar accelerations. The relative-gravity channel "
+                             "includes the homogeneous acceleration of each cosmological background. "
                              "Streaming and projection terms give the successive offsets to the measured gas "
                              "rotation and fitted sky velocity. "
                              + native.get("fixed_source_scope", "")),

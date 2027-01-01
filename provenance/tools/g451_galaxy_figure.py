@@ -51,7 +51,7 @@ def surface_archive(path, projected):
     np.savez_compressed(path, edges_proper_kpc=edges, **maps)
 
 
-def rotation_curves(native, projected, model):
+def rotation_curves(native, projected, model, *, speed_key="vc_kms"):
     """Show the accepted radii in this galaxy and their projected speed range."""
     rows = {ring["radius_kpc"]: ring for ring in projected.get("streaming_rings", projected["common_streaming_rings"])}
     accepted = streaming_radii_by_model(native)[model] if "native_streaming_radii_kpc" in native else set(rows)
@@ -67,7 +67,8 @@ def rotation_curves(native, projected, model):
             streaming.append(np.nan)
             fit.append((np.nan, np.nan, np.nan))
             continue
-        gravity.append(ring["vc_kms"])
+        speed = ring[speed_key]
+        gravity.append(speed if speed is not None else np.nan)
         streaming.append(abs(ring["vphi_kms"]))
         incl, = (view for view in rows[radius]["inclinations"] if view["inclination_deg"] == 60)
         speed = incl["projected_speed_kms"].get(model)
@@ -141,12 +142,15 @@ def render(native, projected, maps, output):
             else:
                 bars[col].set_axis_off()
 
+        relative = all("background_inward_m_s2_per_kpc" in native["models"][m] for m, _ in models)
+        speed_key = "vc_relative_kms" if relative else "vc_kms"
+        gravity_label = r"$\sqrt{R\,g_{\rm rel}}$" if relative else r"$\sqrt{R\,g_{\rm pec}}$"
         speed_limit = 0.
         for ax, (m, _) in zip(velocities, models, strict=True):
-            r, vc, gas, (lo, fit, hi) = rotation_curves(native, projected, m)
+            r, vc, gas, (lo, fit, hi) = rotation_curves(native, projected, m, speed_key=speed_key)
             speed_limit = max(speed_limit, np.nanmax(np.r_[vc, gas, hi]))
             ax.set_xscale("log")
-            ax.plot(r, vc, ".-", color="#1d2733", label=r"$\sqrt{R g_R}$")
+            ax.plot(r, vc, ".-", color="#1d2733", label=gravity_label)
             ax.plot(r, gas, "o-", ms=3.2, color="#087b73", label=r"$|\overline{v_\phi}|$")
             ok = np.isfinite(fit)
             if ok.any():

@@ -20,15 +20,23 @@ class SnapshotUnits:
     source: str
 
 
-def expansion_rate_kms_per_kpc(aexp, h0, omega_m, omega_l, omega_k):
-    """Evaluate the snapshot's matter–curvature–Lambda expansion rate."""
+def expansion_kinematics(aexp, h0, omega_m, omega_l, omega_k):
+    """Return H in km/s/kpc and the signed inward background term per proper kpc."""
     if (not all(map(isfinite, (aexp, h0, omega_m, omega_l, omega_k)))
             or min(aexp, h0) <= 0 or not isclose(omega_m + omega_l + omega_k, 1., abs_tol=1e-6)):
         raise ValueError("Invalid snapshot expansion parameters")
-    e2 = omega_m / aexp**3 + omega_k / aexp**2 + omega_l
+    matter = omega_m / aexp**3
+    e2 = matter + omega_k / aexp**2 + omega_l
     if not isfinite(e2) or e2 <= 0:
         raise ValueError("Nonpositive snapshot expansion rate")
-    return h0 * sqrt(e2) / 1000.
+    # H0 has the same numerical value in km/s/Mpc and m/s/kpc.
+    inward_m_s2_per_kpc = h0**2 * (0.5 * matter - omega_l) / M_PER_KPC
+    return h0 * sqrt(e2) / 1000., inward_m_s2_per_kpc
+
+
+def expansion_rate_kms_per_kpc(aexp, h0, omega_m, omega_l, omega_k):
+    """Evaluate the snapshot's matter–curvature–Lambda expansion rate."""
+    return expansion_kinematics(aexp, h0, omega_m, omega_l, omega_k)[0]
 
 
 def proper_radial_moments(peculiar_mean, peculiar_rms, expansion_speed):

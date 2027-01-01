@@ -91,6 +91,22 @@ class ResolutionAtEqualAcceleration(unittest.TestCase):
 
 
 class SameAcceleration(unittest.TestCase):
+    def test_relative_gravity_is_compared_at_the_same_baryonic_acceleration(self):
+        native, projected = reports()
+        for model, correction in (("l", .05), ("q", .08)):
+            for ring in native["models"][model]["rings"]:
+                ring["g_grav_relative_m_s2"] = ring["g_grav"] * 10.**correction
+        result = compare(native, projected)
+        for interval in result["comparisons"]:
+            for row in interval["samples"]:
+                native = row["q_minus_l_intrinsic_dex"]
+                self.assertAlmostEqual(native["relative_gravity"]["fine"], .23)
+                self.assertAlmostEqual(native["gravity"]["fine"], .2)
+                terms = row["q_minus_l_decomposition_dex"]
+                self.assertAlmostEqual(terms["relative_gravity_minus_peculiar"]["fine"], .03)
+                self.assertAlmostEqual(terms["streaming_minus_relative_gravity"]["fine"], -.03)
+                self.assertAlmostEqual(row["q_minus_l_projected_dex"][0]["fine_median"], .2)
+
     def test_same_gbar_uses_different_radii_and_coherent_sightlines(self):
         native, projected = reports()
         result = compare(native, projected)
