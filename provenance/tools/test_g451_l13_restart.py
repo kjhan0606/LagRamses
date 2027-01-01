@@ -627,6 +627,48 @@ class L13Restart(unittest.TestCase):
                 q_reference = late["models"]["q"]["archived_l12_rate"]["llf_reference"]
                 self.assertEqual(q_reference["ideal_rank_scaled_elapsed_s"], 22816 * 4)
 
+                for model, job in (("l", "6011"), ("q", "6012")):
+                    arm = late["models"][model]
+                    run = runs / f"g451_l12_z39_{model}_{job}"
+                    summary = dict(model=model, aexp=EPOCHS["z39"],
+                                   step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=680)
+                    checkpoint(run, summary, (base / f"{model}.nml").read_text(), 5)
+                    (run / "policy.json").write_text(json.dumps(arm))
+                    account(job, arm["ranks"], 30000)
+                account("1910324", 64, 36000)
+                with patch("g451_l13_restart.check_snapshot",
+                           return_value={"max_particles_per_rank": 0}):
+                    z29 = fixed_epoch(base, "2000", "6011", "6012", table, base,
+                                      initial_level=12, destination="z29")
+                    self.assertTrue(z29["ready"])
+                    self.assertEqual(z29["output_label"], "z29-part")
+                    midpoint = z29["models"]["q"]["scheduled_aout"]
+                    self.assertLess(EPOCHS["z39"], midpoint)
+                    self.assertLess(midpoint, EPOCHS["z29"])
+                    for model, job in (("l", "7011"), ("q", "7012")):
+                        arm = z29["models"][model]
+                        self.assertEqual(arm["scheduled_aout"], midpoint)
+                        self.assertEqual(arm["hydro_transport"], ["'llf'", "9"])
+                        self.assertEqual(arm["sink_capacity"], 2000)
+                        self.assertEqual((arm["dumps"], arm["backups"]), (1, 0))
+                        if model == "q":
+                            self.assertGreaterEqual(arm["nparttot"], arm["ranks"] * 2**20)
+                        run = runs / f"g451_l12_z29-part_{model}_{job}"
+                        summary = dict(model=model, aexp=midpoint,
+                                       step=arm["start_step"] + arm["estimated_steps"], checkpoint_bytes=685)
+                        checkpoint(run, summary, (base / f"{model}.nml").read_text(), 6)
+                        (run / "policy.json").write_text(json.dumps(arm))
+                        account(job, arm["ranks"], 30000)
+                    tail = fixed_epoch(base, "2000", "7011", "7012", table, base,
+                                       initial_level=12, destination="z29-continue")
+                    self.assertTrue(tail["ready"])
+                    self.assertEqual(tail["output_label"], "z29")
+                    for model, arm in tail["models"].items():
+                        self.assertEqual(arm["scheduled_aout"], EPOCHS["z29"])
+                        self.assertEqual((arm["input_number"], arm["output_number"]), (6, 7))
+                        self.assertEqual(arm["parent_marker"], f"G451_L12_Z29-PART_VERIFIED {model}")
+
+
     def test_writer_checks_the_l13_refinement_mass(self):
         ranks = 32
         prefix = np.array([1., 2., 3.], dtype="<f8")

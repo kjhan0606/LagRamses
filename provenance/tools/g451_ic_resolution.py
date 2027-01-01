@@ -190,8 +190,9 @@ def restart_parent(run, model, level, *, target="z71", lineage=None):
         if transport is None:
             transport = policy["hydro_transport"]
         expected = transport
-        if target == "z39":
-            expected = ["'llf'", "9"] if phase.split("-", 1)[0] == "z39" else ["'hllc'", "1"]
+        if target in ("z39", "z29"):
+            late = phase.split("-", 1)[0] in ("z39", "z29")
+            expected = ["'llf'", "9"] if late else ["'hllc'", "1"]
         if expected != policy["hydro_transport"]:
             raise ValueError(f"Unexpected {target} hydro transport at {child}")
         if (parent / "FAILED").exists() or (parent / "COMPLETE").read_text().strip() != marker:
@@ -400,11 +401,51 @@ def compare_model(model, coarse, fine, staged, phase="epoch"):
                 sphere_samples=len(directions), shells=shells)
 
 
+def streaming_contrast_change(coarse, fine):
+    """Compare numerical changes only where both models stream at both resolutions."""
+    if (not math.isclose(coarse["aexp"], fine["aexp"], rel_tol=1e-11)
+            or coarse["proper_radii_kpc"] != fine["proper_radii_kpc"]):
+        raise ValueError("The stellar profiles must use the same epoch and radii")
+    low = {row["radius_kpc"]: row["q_minus_l_dex"] for row in coarse["common_streaming_rings"]}
+    result = []
+    for row in fine["common_streaming_rings"]:
+        radius = row["radius_kpc"]
+        if radius not in low:
+            continue
+        lower, higher = low[radius], row["q_minus_l_dex"]
+        if lower.keys() != higher.keys():
+            raise ValueError("The two resolutions must report the same RAR quantities")
+        change = {name: dict(fine=value["fine"] - lower[name]["fine"],
+                             min=value["min"] - lower[name]["max"],
+                             max=value["max"] - lower[name]["min"])
+                  for name, value in higher.items()}
+        result.append(dict(radius_kpc=radius, q_minus_l_at_l12_dex=lower,
+                           q_minus_l_at_l13_dex=higher, l13_minus_l12_dex=change))
+    return result
+
+
+def stellar_resolution(models, phase):
+    """Measure the native four-run rotation comparison in independently selected stellar frames."""
+    from g451_rar_epoch import L13_RADII_KPC, paired_epoch
+
+    profiles = {}
+    for index, level in enumerate(("l12", "l13")):
+        snapshots = {model: Path(row["snapshots"][index]) for model, row in models.items()}
+        measurements = dict(stage=f"{level}-{phase}", models={model: row[level] for model, row in models.items()})
+        profiles[level] = paired_epoch(snapshots, measurements, radii=L13_RADII_KPC)
+    rows = streaming_contrast_change(profiles["l12"], profiles["l13"])
+    return dict(status="measured" if rows else "no_common_resolved_stellar_radii",
+                shared_resolved_radii=rows, profiles=profiles,
+                scope=("At each shared proper radius this is the change with initial resolution in the "
+                       "QUMOND minus Lambda CDM RAR difference in each run's stellar frame. "
+                       "Ranges span the finite source reconstructions and are not statistical errors."))
+
+
 def main(mode, stage, *runs):
     action, _, target = mode.partition("-")
     phase = target or "epoch"
     replay = action == "replay"
-    epochs = REPLAY_OUTPUTS if replay else (*REPLAY_OUTPUTS, "z39")
+    epochs = REPLAY_OUTPUTS if replay else (*REPLAY_OUTPUTS, "z39", "z29")
     if len(runs) != 4 or action not in ("compare", "replay") or phase not in epochs:
         raise ValueError("Expected two checkpoint paths per model at a supported epoch")
     epoch = EPOCHS[phase]
@@ -429,6 +470,8 @@ def main(mode, stage, *runs):
                 differences[level] = qumond[name][key] - lcdm[name][key]
             contrasts[name] = dict(q_minus_l=differences, l13_minus_l12=differences["l13"] - differences["l12"])
         result["tracer_gas_mass_fraction_contrast"] = contrasts
+        if phase == "z29":
+            result["stellar_rar_resolution"] = stellar_resolution(models, phase)
     with open("comparison.json", "x") as handle:
         json.dump(result, handle, indent=2, allow_nan=False)
         handle.write("\n")

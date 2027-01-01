@@ -51,17 +51,17 @@ def setting(deck, key):
     return values[0].strip()
 
 
-def sink_workspace(text, initial_level):
+def sink_workspace(text, initial_level, *, late=False):
     old = int(setting(text, "nsinkmax"))
     if old <= 0:
         raise ValueError("Invalid sink workspace in the parent namelist")
-    capacity = max(old, L13_SINK_CAPACITY) if initial_level == 13 else old
+    capacity = max(old, L13_SINK_CAPACITY) if initial_level == 13 or late else old
     return capacity, (capacity - old) * SINK_BYTES_PER_SLOT / GIB
 
 
-def particle_workspace(text, model, initial_level, ranks, used):
+def particle_workspace(text, model, initial_level, ranks, used, *, late=False):
     """Size the fixed QUMOND particle bundle from its busiest checkpoint rank."""
-    if model != "q" or initial_level != 13:
+    if model != "q" or (initial_level != 13 and not late):
         return None, 0.
     override = re.findall(r"(?m)^[ \t]*npartmax[ \t]*=[ \t]*([^\n]+)$", text)
     if [value.strip() for value in override] not in ([], ["0"]) or setting(text, "npartmax_auto") != ".false.":
@@ -395,7 +395,7 @@ def l12_z49_reference_rate(runs, model, ranks, background, table):
 def l12_reference_rate(runs, model, ranks, background, table, target):
     """Use a completed LLF interval as an additional timing floor in QUMOND."""
     rate = l12_z49_reference_rate(runs, model, ranks, background, table)
-    if target != "z39" or model != "q":
+    if target == "z49" or model != "q":
         return rate
 
     earlier = read(runs / f"g451_step621_q_{L12_Z49['q']}" / "summary.json")
@@ -417,7 +417,7 @@ def l12_reference_rate(runs, model, ranks, background, table, target):
 
 def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", initial_level=13):
     """Continue the pair from verified checkpoints at a shared scale factor."""
-    if initial_level == 12 and destination not in ("z49", "z49-continue", "z39", "z39-continue"):
+    if initial_level == 12 and destination.removesuffix("-continue") not in ("z49", "z39", "z29"):
         raise ValueError("Unexpected matched L12 continuation epoch")
     prepared = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
     capacity = read(prepared / "capacity.json")
@@ -473,9 +473,10 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
             bill = dict(table[job], JobIDRaw=job, ElapsedRaw=measured["elapsed_s"])
             timing = measured_series(parent, model, number, bill, saved, ranks,
                                      start["step"], start["aexp"])
-        sink_capacity, sink_extra_gib = sink_workspace(text, initial_level=initial_level)
+        late = goal in LATE_PREDECESSORS
+        sink_capacity, sink_extra_gib = sink_workspace(text, initial_level, late=late)
         particle_total, particle_extra_gib = particle_workspace(
-            text, model, initial_level, ranks, record.get("max_particles_per_rank"))
+            text, model, initial_level, ranks, record.get("max_particles_per_rank"), late=late)
         archived_rate = None
         if initial_level == 12:
             archived_rate = l12_reference_rate(runs, model, ranks, background, table, goal)
@@ -497,7 +498,7 @@ def fixed_epoch(base, stage, left, right, table, output, *, destination="z49", i
                 raise ValueError("Unexpected parent hydro transport for the matched LLF restart")
             selected_transport = ["'llf'", "9"]
         elif goal in LATE_PREDECESSORS and selected_transport != ["'llf'", "9"]:
-            raise ValueError("The late L13 restart requires the matched LLF transport")
+            raise ValueError("The late G451 restart requires the matched LLF transport")
         model_plans[model] = dict(**budget, parent_job=job, parent=str(parent), writer=record,
                                  expected_cdm=cdm, start_aexp=saved["aexp"],
                                  start_step=saved["step"], noutput=1, scheduled_aout=target,

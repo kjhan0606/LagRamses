@@ -13,8 +13,8 @@ umask 077
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 rev=$1 mode=$2 id=${SLURM_JOB_ID:?}
-[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^((register|compare|replay)(-z(71|49))?|(register|compare)-z39|register-l12-z39)$ ]]
-if [[ $mode != register-z49 && $mode != register-z39 && $mode != register-l12-z39 ]]; then
+[[ $rev =~ ^[0-9a-f]{40}$ && $mode =~ ^((register|compare|replay)(-z(71|49))?|(register|compare)-z(39|29)|register-l12-z39)$ ]]
+if [[ $mode != register-z49 && $mode != register-z39 && $mode != register-z29 && $mode != register-l12-z39 ]]; then
     for job in "${@:3}"; do [[ $job =~ ^[1-9][0-9]*$ ]]; done
 fi
 show(){ git -C "$repo" show "$rev:provenance/$1"; }
@@ -56,18 +56,23 @@ PY
 }
 
 registrar_products=()
-submit_comparison(){
-    local claim=$1 marker=$2
-    shift 2
-    sbatch --test-only "$@" >scheduler_check.txt 2>&1
+submit_checked(){
+    local claim=$1 receipt=$2 check=$3 error=$4 child
+    shift 4
+    sbatch --test-only "$@" >"$check" 2>&1
     mkdir "$claim"
     echo "$id" >"$claim/registrar"
-    local child
-    child=$(sbatch --parsable "$@" 2>submission.err)
+    child=$(sbatch --parsable "$@" 2>"$error")
     child=${child%%;*}
     [[ $child =~ ^[1-9][0-9]*$ ]]
     printf '%s\n' "$child" >"$claim/analysis_job"
-    printf '%s\n' "$child" >analysis_job.txt
+    printf '%s\n' "$child" >"$receipt"
+}
+
+submit_comparison(){
+    local claim=$1 marker=$2
+    shift 2
+    submit_checked "$claim" analysis_job.txt scheduler_check.txt submission.err "$@"
     sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
         scheduler_check.txt analysis_job.txt "${registrar_products[@]}" >artifacts.sha256
     echo "$marker" >COMPLETE
@@ -112,10 +117,10 @@ PY
     exit 0
 fi
 
-if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-l12-z39 ]]; then
+if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-z29 || $mode == register-l12-z39 ]]; then
     [[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 1 ]]
     case $mode in
-        register-z49|register-z39)
+        register-z49|register-z39|register-z29)
             [[ $# == 7 ]]
             target=${mode#register-}
             refs=4
@@ -136,6 +141,12 @@ if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-l12-z3
     registrar_products=(g451_z49_registration.py z49-registration.json)
     read -r -a action <prerequisites.txt
     case ${action[0]} in
+        earlier-science-epoch)
+            [[ $mode == register-z29 ]]
+            sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
+                "${registrar_products[@]}" >artifacts.sha256
+            echo G451_IC_RESOLUTION_Z29_EARLIER_SCIENCE_EPOCH >COMPLETE
+            ;;
         resource-review)
             sha256sum job.sbatch revision.txt parents.sha256 prerequisites.txt \
                 "${registrar_products[@]}" >artifacts.sha256
@@ -168,6 +179,27 @@ if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-l12-z3
                 --cpus-per-task=1 --mem=4G --time=00:20:00 --nice=100 --chdir="$out" \
                 "$out/restart.sbatch" "$rev" plan-l12-z39 "$3" "$low_l" "$low_q" "$origin"
             ;;
+        advance-resolution)
+            [[ $mode == register-z29 && ${#action[@]} == 5 ]]
+            read -r _ origin low_l low_q high_plan <prerequisites.txt
+            dependencies=$(analysis_dependencies "$low_l" "$low_q")
+            printf '%s\n' "$dependencies" >dependency.txt
+            show tools/g451_l13_restart.sbatch >restart.sbatch
+            claim=$base/analysis/g451_l12_z29_from_${3}_$origin
+            submit_checked "$claim" l12-planner.txt l12-scheduler.txt l12-submission.err \
+                --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
+                --job-name=rar-g451-l12-z29-plan --partition=normal,normal1,normal2 --ntasks=1 \
+                --cpus-per-task=1 --mem=4G --time=00:20:00 --nice=100 --chdir="$out" \
+                "$out/restart.sbatch" "$rev" plan-l12-z29 "$3" "$low_l" "$low_q" "$origin"
+            read -r low_plan <l12-planner.txt
+            registrar_products+=(dependency.txt restart.sbatch l12-planner.txt l12-scheduler.txt)
+            submit_comparison "$base/analysis/g451_z29_wait_${3}_${low_plan}_${high_plan}" \
+                G451_IC_RESOLUTION_Z29_L12_SUBMITTED \
+                --kill-on-invalid-dep=yes --dependency="afterok:$id:$low_plan" \
+                --job-name="$name" --partition=normal,normal1,normal2 --ntasks=1 \
+                --cpus-per-task=1 --mem=2G --time=00:10:00 --nice=100 \
+                "$out/job.sbatch" "$rev" "$mode" "$3" l12-z29 "$low_plan" l13-z29 "$high_plan"
+            ;;
         compare)
             [[ $mode == "register-$target" ]]
             children=("${action[@]:1}")
@@ -175,10 +207,12 @@ if [[ $mode == register-z49 || $mode == register-z39 || $mode == register-l12-z3
             printf '%s\n' "$dependencies" >dependency.txt
             registrar_products+=(dependency.txt)
             claim=$base/analysis/g451_ic_resolution_${target}_from_${children[0]}_${children[1]}_${children[2]}_${children[3]}
+            memory=12G wall=01:00:00
+            if [[ $target == z29 ]]; then memory=16G wall=02:00:00; fi
             submit_comparison "$claim" "G451_IC_RESOLUTION_${target^^}_SUBMITTED" \
                 --kill-on-invalid-dep=yes --dependency="afterok:$dependencies" \
                 --job-name="rar-g451-ic-resolution-$target-compare" --partition=normal,normal1,normal2 --ntasks=1 \
-                --cpus-per-task=2 --mem=12G --time=01:00:00 --nice=100 \
+                --cpus-per-task=2 --mem="$memory" --time="$wall" --nice=100 \
                 "$out/job.sbatch" "$rev" "compare-$target" "$3" "${children[@]}"
             ;;
         *) exit 2 ;;
@@ -284,6 +318,14 @@ for name in g451_ic_resolution g451_l13_history g451_region_history g451_radial_
     rar_zoom_ring_forces rar_zoom_gas_rotation ngc2403_radial_contrast; do
     show "tools/$name.py" >"$name.py"
 done
+if [[ $mode == compare-z29 ]]; then
+    for name in g451_rar_epoch g451_rar zoom_stellar_groups rar_zoom_matched_rar rar_zoom_source \
+        rar_zoom_force_convergence rar_zoom_equal_gbar rar_zoom_field_split rar_zoom_spherical \
+        rar_zoom_birth_annuli analyze_qumond_spherical_reference ngc2403_cpu512_radial_holdout \
+        lcdm_zoom_halo_particles; do
+        show "tools/$name.py" >"$name.py"
+    done
+fi
 catalogue=results/g451_region_history_1860287
 show "$catalogue/parent_cells.csv.gz" >parent_cells.csv.gz
 show "$catalogue/artifacts.sha256" | awk '$2=="parent_cells.csv.gz"' | sha256sum --strict --status -c -

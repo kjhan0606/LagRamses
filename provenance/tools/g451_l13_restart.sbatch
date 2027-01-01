@@ -212,7 +212,7 @@ PY
         sha256sum job.sbatch revision.txt parents.sha256 prerequisites.psv z71-jobs.txt planner.txt >artifacts.sha256
         echo G451_L12_Z49_PLANNER_SUBMITTED >COMPLETE
         ;;
-    plan-l12-z49|plan-l12-z49-continue|plan-l12-z39|plan-l12-z39-continue)
+    plan-l12-z49|plan-l12-z49-continue|plan-l12-z39|plan-l12-z39-continue|plan-l12-z29|plan-l12-z29-continue)
         [[ $# == 6 && $3 =~ ^[1-9][0-9]*$ && $4 =~ ^[1-9][0-9]*$ && $5 =~ ^[1-9][0-9]*$ && $4 != "$5" && $6 =~ ^[1-9][0-9]*$ ]]
         stage=$3 left=$4 right=$5 origin=$6
         goal=${mode#plan-l12-}
@@ -220,6 +220,7 @@ PY
         case $goal in
             z49) origin_epoch=z71 ;;
             z39) origin_epoch=z49 ;;
+            z29) origin_epoch=z39 ;;
         esac
         previous=$origin_epoch
         if [[ $mode == *-continue ]]; then previous=$goal-part; fi
@@ -234,7 +235,7 @@ PY
         verify_reference z59
         verify_reference z49
         accounts=$left,$right,1804770,1804769,1804836,1804835
-        if [[ $goal == z39 ]]; then
+        if [[ $goal != z49 ]]; then
             llf=$base/runs/g451_z39_q_1910324
             verify "$llf" 'G451_Z39_VERIFIED q'
             sha256sum "$llf"/{artifacts.sha256,summary.json,policy.json} >>parents.sha256

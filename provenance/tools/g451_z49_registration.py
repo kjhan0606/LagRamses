@@ -1,4 +1,4 @@
-"""Find the G451 writers at shared redshift-49 and redshift-39 checkpoints."""
+"""Find the G451 writers at shared redshift-49, 39 and 29 checkpoints."""
 
 from dataclasses import asdict, dataclass
 import hashlib
@@ -14,11 +14,15 @@ PLANNERS = {
     "l12-z49": "g451_l12_z49_plan",
     "l12-z39-registration": "g451_ic_resolution_register-l12-z39",
     "l12-z39": "g451_l12_z39_plan",
+    "l12-z29": "g451_l12_z29_plan",
     "l13-z71": "g451_l13_z71_plan",
     "l13-z59": "g451_l13_z59_plan",
     "l13-z49": "g451_l13_z49_plan",
     "l13-z39": "g451_l13_z39_plan",
     "l13-z39-mid": "g451_l13_z39-mid_plan",
+    "l13-z39-pair": "g451_l13_z39_pair",
+    "l13-z29": "g451_l13_z29_plan",
+    "l13-z29-mid": "g451_l13_z29-mid_plan",
 }
 SUCCESSORS = {
     ("l12-registration", "G451_L12_Z49_PLANNER_SUBMITTED"): ("l12-z49", "planner.txt"),
@@ -35,6 +39,12 @@ SUCCESSORS = {
     ("l13-z39", "G451_L13_Z39-PART_RUNS_SUBMITTED"): ("l13-z39", "z39-planner.txt"),
     ("l13-z39", "G451_L13_Z39_INTERMEDIATE_PLANNER_SUBMITTED"): ("l13-z39-mid", "z39-mid-planner.txt"),
     ("l13-z39-mid", "G451_L13_Z39-MID_RUNS_SUBMITTED"): ("l13-z39", "z39-planner.txt"),
+    ("l12-z29", "G451_L12_Z29-PART_RUNS_SUBMITTED"): ("l12-z29", "z29-planner.txt"),
+    ("l13-z39", "G451_L13_Z39_RUNS_SUBMITTED"): ("l13-z39-pair", "z39-analysis.txt"),
+    ("l13-z39-pair", "G451_L13_Z39_PAIR_VERIFIED"): ("l13-z29", "z29-planner.txt"),
+    ("l13-z29", "G451_L13_Z29-PART_RUNS_SUBMITTED"): ("l13-z29", "z29-planner.txt"),
+    ("l13-z29", "G451_L13_Z29_INTERMEDIATE_PLANNER_SUBMITTED"): ("l13-z29-mid", "z29-mid-planner.txt"),
+    ("l13-z29-mid", "G451_L13_Z29-MID_RUNS_SUBMITTED"): ("l13-z29", "z29-planner.txt"),
 }
 JOB = re.compile(r"[1-9][0-9]*")
 
@@ -84,6 +94,12 @@ def resolve(analysis, kind, job, stage_record, visited, receipts, target):
         }.get(kind, (f"{prefix}_RESOURCE_REVIEW", "plan.json"))
         if marker == resource and evidence in products:
             return Branch(kind, job, "resource_review")
+        if kind == "l13-z29" and marker == "G451_L13_STELLAR_RAR_READY z39":
+            if "acceleration_coverage.txt" not in products:
+                raise ValueError(f"Missing G451 acceleration decision in {planner}")
+            if (planner / "acceleration_coverage.txt").read_text().strip() != "outward_low_acceleration":
+                raise ValueError(f"Unverified G451 stop decision in {planner}")
+            return Branch(kind, job, "earlier_science_epoch")
         if kind in (f"l12-{target}", f"l13-{target}") and marker == f"{prefix}_RUNS_SUBMITTED" and "children.txt" in products:
             rows = (planner / "children.txt").read_text().splitlines()
             if len(rows) == 2 and all(re.fullmatch(fr"{model} {JOB.pattern}", row)
@@ -107,20 +123,27 @@ def resolve(analysis, kind, job, stage_record, visited, receipts, target):
 
 
 def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_job=None, *, target="z49"):
-    if target not in ("z49", "z39"):
+    low_phases = {
+        "z49": ("l12-registration", "l12-z49"),
+        "z39": ("l12-z39-registration", "l12-z39"),
+        "z29": ("l12-z39-registration", "l12-z39", "l12-z29"),
+    }
+    if target not in low_phases:
         raise ValueError("Unexpected G451 resolution comparison epoch")
-    low_phases = ("l12-registration", "l12-z49") if target == "z49" else ("l12-z39-registration", "l12-z39")
     high_phases = ("l13-z71", "l13-z59", "l13-z49")
-    if target == "z39":
+    if target != "z49":
         high_phases += ("l13-z39", "l13-z39-mid")
-    selected = [(low_kind, low_job)]
+    if target == "z29":
+        high_phases += ("l13-z39-pair", "l13-z29", "l13-z29-mid")
+    low_target = "z39" if target == "z29" and low_kind != "l12-z29" else target
+    selected = [(low_kind, low_job, low_target)]
     if high_kind is not None:
         if high_kind not in high_phases or not high_job:
             raise ValueError(f"Unexpected G451 L13 {target} job or phase")
-        selected.append((high_kind, high_job))
-    if (not all(JOB.fullmatch(i) for i in (own_job, stage, *(job for _, job in selected)))
-            or low_kind not in low_phases
-            or (high_kind is None and (high_job is not None or target == "z39"))):
+        selected.append((high_kind, high_job, target))
+    if (not all(JOB.fullmatch(i) for i in (own_job, stage, *(job for _, job, _ in selected)))
+            or low_kind not in low_phases[target]
+            or (high_kind is None and (high_job is not None or target != "z49"))):
         raise ValueError(f"Unexpected G451 {target} job or phase")
 
     staged = base / "initial_conditions" / f"g451_reader_inputs_{stage}"
@@ -132,13 +155,15 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_j
     stage_record = f"{digest(manifest)}  {manifest}"
     receipts = [manifest, complete]
     visited = {own_job, stage}
-    branches = tuple(resolve(base / "analysis", kind, job, stage_record, visited, receipts, target)
-                     for kind, job in selected)
+    branches = tuple(resolve(base / "analysis", kind, job, stage_record, visited, receipts, goal)
+                     for kind, job, goal in selected)
 
     writers = [writer for branch in branches for writer in branch.writers]
     if len(set(writers)) != len(writers) or visited.intersection(writers):
         raise ValueError("The G451 planners refer to repeated writer jobs")
-    if any(branch.state == "resource_review" for branch in branches):
+    if any(branch.state == "earlier_science_epoch" for branch in branches):
+        action = ["earlier-science-epoch"]
+    elif any(branch.state == "resource_review" for branch in branches):
         action = ["resource-review"]
     else:
         waiting = [branch.job for branch in branches if branch.state == "waiting"]
@@ -147,6 +172,9 @@ def registration(base, own_job, stage, low_kind, low_job, high_kind=None, high_j
             action = ["follow", *resume, *waiting]
         elif len(branches) == 1:
             action = ["advance", branches[0].job, *writers]
+        elif target == "z29" and low_target == "z39":
+            low, high = branches
+            action = ["advance-resolution", low.job, *low.writers, high.job]
         else:
             action = ["compare", *writers]
     return action, branches, receipts

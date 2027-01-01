@@ -98,6 +98,46 @@ class RegisterZ49(unittest.TestCase):
         action, _, _ = registration(self.base, "99", "10", "l12-z39", "41", "l13-z39", "52", target="z39")
         self.assertEqual(action, ["compare", "101", "102", "103", "104"])
 
+    def test_z29_resolution_waits_for_the_l13_run_and_both_l12_writers(self):
+        self.planner("l12-z39", "41", "G451_L12_Z39_RUNS_SUBMITTED",
+                     **{"children.txt": "l 101\nq 102\n"})
+        self.planner("l13-z39", "51", "G451_L13_Z39_RUNS_SUBMITTED",
+                     **{"z39-analysis.txt": "52\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z39", "41",
+                                    "l13-z39", "51", target="z29")
+        self.assertEqual(action, ["follow", "l12-z39", "41", "l13-z39-pair", "52", "52"])
+        self.planner("l13-z39-pair", "52", "G451_L13_Z39_PAIR_VERIFIED",
+                     **{"z29-planner.txt": "53\n"})
+        self.planner("l13-z29", "53", "G451_L13_Z29_INTERMEDIATE_PLANNER_SUBMITTED",
+                     **{"z29-mid-planner.txt": "54\n"})
+        self.planner("l13-z29-mid", "54", "G451_L13_Z29-MID_RUNS_SUBMITTED",
+                     **{"z29-planner.txt": "55\n"})
+        self.planner("l13-z29", "55", "G451_L13_Z29_RUNS_SUBMITTED",
+                     **{"children.txt": "l 103\nq 104\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z39", "41",
+                                    "l13-z39-pair", "52", target="z29")
+        self.assertEqual(action, ["advance-resolution", "41", "101", "102", "55"])
+
+        self.planner("l12-z29", "61", "G451_L12_Z29-PART_RUNS_SUBMITTED",
+                     **{"z29-planner.txt": "62\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z29", "61",
+                                    "l13-z29", "55", target="z29")
+        self.assertEqual(action, ["follow", "l12-z29", "62", "l13-z29", "55", "62"])
+        self.planner("l12-z29", "62", "G451_L12_Z29_RUNS_SUBMITTED",
+                     **{"children.txt": "l 105\nq 106\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z29", "61",
+                                    "l13-z29", "55", target="z29")
+        self.assertEqual(action, ["compare", "105", "106", "103", "104"])
+
+    def test_z29_does_not_launch_if_the_high_resolution_pair_ends_at_z39(self):
+        self.planner("l12-z39", "41", "G451_L12_Z39_RUNS_SUBMITTED",
+                     **{"children.txt": "l 101\nq 102\n"})
+        self.planner("l13-z29", "51", "G451_L13_STELLAR_RAR_READY z39",
+                     **{"acceleration_coverage.txt": "outward_low_acceleration\n"})
+        action, _, _ = registration(self.base, "99", "10", "l12-z39", "41",
+                                    "l13-z29", "51", target="z29")
+        self.assertEqual(action, ["earlier-science-epoch"])
+
     def test_resource_review_records_both_branches_without_a_submission(self):
         self.root_receipts()
         self.planner("l12-z49", "21", "G451_L12_Z49_RESOURCE_REVIEW", **{"plan.json": "{}\n"})

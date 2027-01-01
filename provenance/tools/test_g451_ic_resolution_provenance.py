@@ -7,13 +7,29 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from g451_ic_resolution import (
-    comparison_inputs, digest, initial_balance_marker, restart_parent,
+    comparison_inputs, digest, initial_balance_marker, restart_parent, streaming_contrast_change,
     verify_executables, verify_restart_executables, verify_snapshot,
 )
 from g451_l13_history import EPOCHS
 
 
 class ExecutableProvenance(unittest.TestCase):
+    def test_stellar_rar_resolution_uses_only_shared_resolved_radii(self):
+        def ring(radius, best, small, large):
+            return dict(radius_kpc=radius, q_minus_l_dex=dict(streaming=dict(fine=best, min=small, max=large)))
+
+        parameters = dict(aexp=EPOCHS["z29"], proper_radii_kpc=[2., 4., 8.])
+        coarse = dict(parameters, common_streaming_rings=[ring(2., .31, .3, .32), ring(4., .27, .22, .3)])
+        fine = dict(parameters, common_streaming_rings=[ring(4., .4, .34, .46), ring(8., .5, .48, .52)])
+        rows = streaming_contrast_change(coarse, fine)
+        self.assertEqual([row["radius_kpc"] for row in rows], [4.])
+        change = rows[0]["l13_minus_l12_dex"]["streaming"]
+        self.assertAlmostEqual(change["fine"], .13)
+        self.assertAlmostEqual(change["min"], .04)
+        self.assertAlmostEqual(change["max"], .24)
+        with self.assertRaisesRegex(ValueError, "same epoch"):
+            streaming_contrast_change(coarse, dict(fine, aexp=EPOCHS["z39"]))
+
     def write_run(self, parent, label, contents):
         run = parent / label
         run.mkdir()
