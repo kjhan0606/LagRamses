@@ -1,0 +1,102 @@
+{
+  "stage": "step621",
+  "redshift": 48.98211316298375,
+  "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/g451_step621_l_1804836/output_00004/data_00004.h5",
+  "reference_sha256": "3119274e3d426afc881572b8314c6b69f358bb71a85fa06e2e38abb6b762f74f",
+  "stars": {
+    "l": 0,
+    "q": 0
+  },
+  "matter_model": "Lambda CDM",
+  "scope": "Two peak locations in the same dark matter distribution",
+  "coordinates": {
+    "l": [
+      0.5045166015625,
+      0.4896240234375,
+      0.4923095703125
+    ],
+    "q": [
+      0.5037841796875,
+      0.5155029296875,
+      0.4766845703125
+    ]
+  },
+  "counts_by_peak": {
+    "l": [
+      {
+        "radius_kpc": 0.25,
+        "fine_cdm_count": 36,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 0.5,
+        "fine_cdm_count": 216,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 1.0,
+        "fine_cdm_count": 1432,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 2.0,
+        "fine_cdm_count": 9888,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 4.0,
+        "fine_cdm_count": 70623,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 8.0,
+        "fine_cdm_count": 477060,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      }
+    ],
+    "q": [
+      {
+        "radius_kpc": 0.25,
+        "fine_cdm_count": 11,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 0.5,
+        "fine_cdm_count": 87,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 1.0,
+        "fine_cdm_count": 687,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 2.0,
+        "fine_cdm_count": 5672,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 4.0,
+        "fine_cdm_count": 47106,
+        "coarse_cdm_count": 0,
+        "coarse_cdm_fraction": 0.0
+      },
+      {
+        "radius_kpc": 8.0,
+        "fine_cdm_count": 351907,
+        "coarse_cdm_count": 1821,
+        "coarse_cdm_fraction": 0.03975168838256359
+      }
+    ]
+  }
+}

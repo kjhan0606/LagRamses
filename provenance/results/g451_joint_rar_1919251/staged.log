@@ -1,0 +1,25 @@
+test_change_of_sign_is_visible_across_angles_or_resolutions (test_g451_joint_rar.JointProjectedComparison.test_change_of_sign_is_visible_across_angles_or_resolutions) ... ok
+test_contamination_only_in_outer_shell (test_g451_joint_rar.JointProjectedComparison.test_contamination_only_in_outer_shell) ... ok
+test_disjoint_radii_and_pointwise_contrast (test_g451_joint_rar.JointProjectedComparison.test_disjoint_radii_and_pointwise_contrast) ... ok
+test_joint_reader_on_four_small_native_particle_tables (test_g451_joint_rar.JointProjectedComparison.test_joint_reader_on_four_small_native_particle_tables) ... ok
+test_modified_output_is_rejected (test_g451_joint_rar.JointProjectedComparison.test_modified_output_is_rejected) ... ok
+test_no_cross_identity_or_high_acceleration_claim (test_g451_joint_rar.JointProjectedComparison.test_no_cross_identity_or_high_acceleration_claim) ... ok
+test_no_direct_extrapolation_or_broken_annulus (test_g451_joint_rar.JointProjectedComparison.test_no_direct_extrapolation_or_broken_annulus) ... ok
+test_projection_needs_one_common_inclination (test_g451_joint_rar.JointProjectedComparison.test_projection_needs_one_common_inclination) ... ok
+test_all_outer_fields_are_checked (test_g451_radial_purity.TestRadialPurity.test_all_outer_fields_are_checked) ... ok
+test_global_finest_particle_outside_sphere (test_g451_radial_purity.TestRadialPurity.test_global_finest_particle_outside_sphere) ... ok
+test_inconsistent_profile (test_g451_radial_purity.TestRadialPurity.test_inconsistent_profile) ... ok
+test_invalid_mass_class_outside_sphere (test_g451_radial_purity.TestRadialPurity.test_invalid_mass_class_outside_sphere) ... ok
+test_periodic_enclosed_mass_and_exact_surface (test_g451_radial_purity.TestRadialPurity.test_periodic_enclosed_mass_and_exact_surface) ... ok
+test_qumond_has_no_cdm_anywhere (test_g451_radial_purity.TestRadialPurity.test_qumond_has_no_cdm_anywhere) ... ok
+test_first_follow_then_cycle (test_g451_first_rar_observer.ObserverTest.test_first_follow_then_cycle) ... ok
+test_late_l12_advance_follow_and_compare (test_g451_first_rar_observer.ObserverTest.test_late_l12_advance_follow_and_compare) ... ok
+test_no_epoch (test_g451_first_rar_observer.ObserverTest.test_no_epoch) ... ok
+test_pending_comparison_then_corrupt_projection (test_g451_first_rar_observer.ObserverTest.test_pending_comparison_then_corrupt_projection) ... ok
+test_pre_registered_and_late (test_g451_first_rar_observer.ObserverTest.test_pre_registered_and_late) ... ok
+test_profile_must_use_same_snapshot (test_g451_first_rar_observer.ObserverTest.test_profile_must_use_same_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.294s
+
+OK
