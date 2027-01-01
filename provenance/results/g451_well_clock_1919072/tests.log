@@ -1,0 +1,27 @@
+test_amr_restriction_and_dispersion (test_g451_gas_wells.Confinement.test_amr_restriction_and_dispersion) ... ok
+test_coverage_and_plateau (test_g451_gas_wells.Confinement.test_coverage_and_plateau) ... ok
+test_free_fall_and_hot_gas (test_g451_gas_wells.Confinement.test_free_fall_and_hot_gas) ... ok
+test_hdf5_leaf_layout_and_sync (test_g451_gas_wells.Confinement.test_hdf5_leaf_layout_and_sync) ... ok
+test_matching_periodic_drift_and_epoch_spacing (test_g451_gas_wells.Confinement.test_matching_periodic_drift_and_epoch_spacing) ... ok
+test_minimum_path_including_diagonal (test_g451_gas_wells.Confinement.test_minimum_path_including_diagonal) ... ok
+test_no_confinement_from_uniform_background (test_g451_gas_wells.Confinement.test_no_confinement_from_uniform_background) ... ok
+test_off_centre_substructure_in_deeper_well (test_g451_gas_wells.Confinement.test_off_centre_substructure_in_deeper_well) ... ok
+test_saddle_with_one_open_axis (test_g451_gas_wells.Confinement.test_saddle_with_one_open_axis) ... ok
+test_change_in_decision_and_baseline (test_g451_well_replay.Selection.test_change_in_decision_and_baseline) ... ok
+test_cleanup_refuses_links_and_protects_other_files (test_g451_well_replay.Selection.test_cleanup_refuses_links_and_protects_other_files) ... ok
+test_empty_selection (test_g451_well_replay.Selection.test_empty_selection) ... {"snapshot": "dummy", "step": 772, "complete_peaks": 0, "excluded": 1, "cells": 0, "temporary_bytes": 0}
+ok
+test_overlapping_including_rejections (test_g451_well_replay.Selection.test_overlapping_including_rejections) ... {"snapshot": "dummy", "step": 572, "complete_peaks": 2, "excluded": 1, "cells": 16250, "temporary_bytes": 2629668}
+ok
+test_clock_and_index (test_g451_well_replay.Streams.test_clock_and_index) ... ok
+test_energy_and_force (test_g451_well_replay.Streams.test_energy_and_force) ... ok
+test_half_kick_and_unselected_cells (test_g451_well_replay.Streams.test_half_kick_and_unselected_cells) ... ok
+test_mismatched_potential (test_g451_well_replay.Streams.test_mismatched_potential) ... ok
+test_missing_and_truncated (test_g451_well_replay.Streams.test_missing_and_truncated) ... ok
+test_ownership_and_duplicate (test_g451_well_replay.Streams.test_ownership_and_duplicate) ... ok
+test_phase_time (test_g451_well_replay.Streams.test_phase_time) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.201s
+
+OK

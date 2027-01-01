@@ -1,0 +1,14 @@
+JobId=1919072
+JobName=rar-g451-well-replay
+Nice=10000
+JobState=PENDING
+Reason=Dependency
+Dependency=afterok:1919060(unfulfilled),afterok:1918986(unfulfilled)
+TimeLimit=00:50:00
+SubmitTime=2027-01-01T16:39:18
+StartTime=Unknown
+Partition=normal,normal1,normal2
+NumCPUs=8
+NumTasks=8
+CPUs/Task=1
+MinMemoryCPU=16G

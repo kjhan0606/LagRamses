@@ -1,0 +1,13 @@
+G451 Lambda CDM. At most two diagnostic updates. Measure each state before hydro advection.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_well_clock_OxeIkgU4/extend/effective.nml from step 572, nrestart=3, nstepmax=573.
+/gpfs/kjhan/RAR_QUMOND/runs/g451_well_clock_OxeIkgU4/step621/effective.nml from step 772, nrestart=4, nstepmax=773.
+At each epoch noutput=1 with unreachable aout=1.1 (z=-0.09091) and tout=1.0d100.
+foutput=fbackup=1000000000. No snapshots or backups, zero new dump bytes.
+The inputs occupy 17016522480 and 17004660696 bytes per HDF5 dump.
+Free at staging 42853858279424 bytes. Require 16 GiB free, including at most 11.32 GB of temporary data.
+Use eight ranks with the saved Hilbert ownership and 16 GiB per CPU.
+The periodic AMR mesh has levels 8 to 20. The selected gas is on level 12.
+Keep the original FFTW base solve, fine multigrid with abort on failure and HLLC.
+The gas has gamma 5/3, metal cooling, a Haardt-Madau UV prescription, stellar enrichment,
+stellar feedback and AGN enabled. The two saved epochs have no stars or sinks.
+Dust and radiative transfer are off. This test does not continue the failed later trajectory.

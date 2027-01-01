@@ -1,0 +1,1 @@
+{'step': 572, 'cells': 5, 'rank_cells': [5], 'max_momentum_ulp': 0, 'max_energy_ulp': 0, 'changed_phi': 5, 'changed_force': 5, 'max_abs_delta_phi': 2.0, 'max_abs_delta_force': 4.0, 'momentum_error_over_local_scale': 0.0, 'internal_energy_error_over_total': 0.0, 'aexp': 0.02, 'time': -21.0, 'dt': 0.25}
