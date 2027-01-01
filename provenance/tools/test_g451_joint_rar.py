@@ -50,6 +50,12 @@ def fixture():
     return resolution, projections, counts
 
 
+def rasters(sky):
+    return {k: dict(stage=row["stage"], status="evaluated", sky_pixel_proper_kpc=.0625,
+                    series=[dict(deepcopy(row), beam_fwhm_proper_kpc=w) for w in (0., .5, 1.)])
+            for k, row in sky.items()}
+
+
 class JointProjectedComparison(unittest.TestCase):
     def force_fixture(self, offset):
         resolution, sky, counts = fixture()
@@ -63,6 +69,68 @@ class JointProjectedComparison(unittest.TestCase):
     def ordering(self, args):
         interval, = joint_intervals(*args)["intervals"]
         return interval["force_ordering"]
+
+    def beam_result(self, args, beams):
+        interval, = joint_intervals(*args, beams=beams)["intervals"]
+        return interval["beam_ordering"]
+
+    def test_beam_reversal_at_one_resolution_rules_out_joint_sign(self):
+        args = self.force_fixture(.4)
+        beams = rasters(args[1])
+        before = self.beam_result(args, beams)
+        full = before["full_support_open_intervals_gbar_m_s2"]
+        self.assertEqual(full, self.ordering(args)["open_intervals_gbar_m_s2"])
+        self.assertIsNotNone(full["q_above_l"]["reverses_after_subtraction"])
+        for r in beams["l12"]["series"][-1]["models"]["q"]["views"][0]["rings"]:
+            r["projected_kms"] *= .5
+        after = self.beam_result(args, beams)
+        self.assertIsNotNone(after["by_projection_m_s2"]["direct"]["q_above_l"]["projected"])
+        self.assertIsNone(after["full_support_open_intervals_gbar_m_s2"]["q_above_l"]["projected"])
+        self.assertEqual(joint_intervals(*args, beams=beams)["status"], "matched_support")
+        json.dumps(after, allow_nan=False)
+
+    def test_beam_intersection_needs_the_same_sightlines(self):
+        args = self.force_fixture(.4)
+        views = args[1]["l13"]["models"]["q"]["views"]
+        views.append(dict(deepcopy(views[0]), azimuth_deg=45))
+        beams = rasters(args[1])
+        series = beams["l13"]["series"]
+        series[2]["models"]["q"]["views"][0]["rings"][7]["status"] = "unbracketed_radius"
+        selection = self.beam_result(args, beams)
+        self.assertEqual(selection["azimuths_deg"][60]["l13"]["q"], [45])
+        self.assertFalse(selection["full_direct_coverage"])
+        self.assertIsNone(selection["full_support_open_intervals_gbar_m_s2"])
+        self.assertIsNotNone(selection["matched_open_intervals_gbar_m_s2"]["q_above_l"]["projected"])
+        series[1]["models"]["q"]["views"][1]["rings"][8]["projected_kms"] *= -1
+        self.assertEqual(self.beam_result(args, beams)["status"], "no_common_beam_sightlines")
+
+    def test_beam_sign_intersection_inside_the_segment(self):
+        args = self.force_fixture(.4)
+        beams = rasters(args[1])
+        # Endpoint contrasts for the two beams vary oppositely with log gbar.
+        for sky, desired in zip(beams["l13"]["series"][1:], ((-.1, .4), (.4, -.1)), strict=True):
+            view = sky["models"]["q"]["views"][0]
+            for i, offset in zip((8, 7), desired, strict=True):
+                view["rings"][i]["projected_kms"] *= 10.**((offset - .2)/2.)
+        report = self.beam_result(args, beams)
+        span = report["full_support_open_intervals_gbar_m_s2"]["q_above_l"]["projected"]
+        # The three source grids offset log gbar by up to 0.01 dex.
+        # For slopes +1 and -1 the Q track moves by 0.02 and 0 dex,
+        # respectively. The LCDM track can move by 0.01 dex in both cases.
+        np.testing.assert_allclose(np.log10(span), [-10.4 + .03, -10.1 - .01], atol=1.e-10, rtol=0.)
+
+    def test_reject_mismatched_beam_scale_and_contamination(self):
+        args = self.force_fixture(.4)
+        beams = rasters(args[1])
+        beams["l12"]["sky_pixel_proper_kpc"] *= 2
+        with self.assertRaisesRegex(ValueError, "sky pixel"):
+            self.beam_result(args, beams)
+        beams = rasters(args[1])
+        beams["l12"]["series"][1]["beam_fwhm_proper_kpc"] = .8
+        with self.assertRaisesRegex(ValueError, "beam series"):
+            self.beam_result(args, beams)
+        args[2]["l13"]["l"]["apertures"][6]["coarse_cdm_count"] = 1
+        self.assertEqual(self.beam_result(args, rasters(args[1]))["status"], "coarse_cdm_inside_outer_radius")
 
     def test_fixed_baryons_reverse_or_preserve_ordering(self):
         for fixed, expected in ((.4,"reverses_after_subtraction"),(.05,"persists_after_subtraction")):
@@ -402,7 +470,11 @@ class JointProjectedComparison(unittest.TestCase):
                         # The active native profiles predate the spin diagnostics.
                         group["kinematics"].pop("effective_stellar_count")
                         group["kinematics"].pop("leave_one_out_spin")
-                    row.update(group=group, selected=dict(group))
+                    row.update(group=group, selected=dict(group), status="stellar_frame")
+                    for ring in row["rings"]:
+                        ring["vc_relative_kms"] = abs(ring["vphi_kms"])
+                        if ring["radius_kpc"] not in resolution["profiles"][k]["native_streaming_radii_kpc"][model]:
+                            ring["flags"] = ["unresolved"]
                     for ring in row["rings"]:
                         ring["source_window"] = "full"
                     record["snapshots"][k][model] = str(path)
@@ -419,11 +491,16 @@ class JointProjectedComparison(unittest.TestCase):
             (high/"projected_rotation.json").write_text(json.dumps(sky["l13"]))
             (comparison/"comparison.json").write_text(json.dumps(dict(
                 models=models, aexp=.25, stellar_rar_resolution=resolution)))
-            with patch("g451_joint_rar.paired_views", return_value=sky["l12"]):
+            beams = rasters(sky)
+            (high/"beam_rotation.json").write_text(json.dumps(beams["l13"]))
+            sky["l12"]["beam_rotation"] = beams["l12"]
+            with patch("g451_joint_rar.paired_views", return_value=json.loads(json.dumps(sky["l12"]))):
                 result, _ = run(base, record)
             self.assertEqual(result["status"], "coarse_cdm_inside_outer_radius")
             for k in LEVELS:
                 self.assertEqual(result["particle_profiles"][k]["l"]["apertures"][-1]["coarse_cdm_count"], 1)
+            for k in LEVELS:
+                self.assertEqual(result["rotation_shape"][k]["matched_beams"]["status"], "no_shared_radial_interval")
             spin = result["stellar_spin"]
             self.assertEqual(spin["l12_l13_oriented_axis_angle_deg"], {"l": 0., "q": 90.})
             for per_model in spin["frames"].values():

@@ -113,6 +113,7 @@ class ObserverTest(unittest.TestCase):
                         **{"parents.sha256": record(parent, *(pair / name for name in copied)) + projected,
                            "inputs.sha256": inputs, "equal_acceleration.json": result,
                            "projected_rotation.json": dict(stage=stage, status="evaluated"),
+                           "beam_rotation.json": dict(stage=stage, status="evaluated"),
                            "revision.txt": NATIVE_REVISION})
         if stopped:
             receipt(self.analysis / f"g451_l13_{successor}_plan_303", f"G451_L13_STELLAR_RAR_READY {epoch}",
@@ -180,6 +181,13 @@ class ObserverTest(unittest.TestCase):
                    "prerequisites.txt": "follow l12-z24 201 l13-z24 202 201",
                    "z49-registration.json": dict(action="follow", l12=waiting, l13=high)})
         self.assertEqual(resolve_first(self.base)["comparison_job"], "402")
+
+    def test_changed_beam_file_cannot_supply_a_joint_measurement(self):
+        self.chain("z29")
+        path = self.analysis / "g451_l13_z29_projected_302/beam_rotation.json"
+        self.assertEqual(resolve_first(self.base)["evidence"][str(path)], digest(path))
+        path.write_text("changed")
+        self.assertIn("Checksum mismatch", resolve_first(self.base)["reason"])
 
     def test_pending_comparison_then_corrupt_projection(self):
         self.chain("z29", write_comparison=False)

@@ -100,6 +100,9 @@ def verify_pair(base, candidate, stage_manifest, parents, evidence):
     projected_rotation = json.loads(sky("projected_rotation.json"))
     if projected_rotation["stage"] != f"l13-{epoch}" or projected_rotation["status"] != "evaluated":
         raise ValueError("Different projected rotation stage or status")
+    beams = json.loads(sky("beam_rotation.json"))
+    if beams["stage"] != projected_rotation["stage"] or beams["status"] != "evaluated":
+        raise ValueError("Different beam projection stage or status")
     profile = json.loads(direct["stellar_rar.json"])
     paths = direct["snapshots.txt"].split()
     if (paths != [f"l13-{epoch}", *(profile["models"][m]["snapshot"] for m in "lq")]

@@ -13,7 +13,8 @@ from g451_equal_acceleration import FINE, MODELS, difference_range, interpolate,
 from g451_l13_history import EPOCHS, projection_decision
 from g451_pressure import momentum_contrast
 from g451_force_ordering import ordering
-from g451_sky_rotation import paired_views
+from g451_sky_rotation import BEAM_FWHM_KPC, paired_views
+from g451_rotation_shape import compare as rotation_shape
 from rar_zoom_matched_rar import G_DAGGER, empirical_log_g, streaming_radii_by_model
 from zoom_stellar_groups import measure as stellar_catalogue
 
@@ -31,14 +32,15 @@ def segment_index(profile, sky):
         check_fit_radius=True)} for m in MODELS}
 
 
-def projected_acceleration(pair, inc, log_gbar):
+def projected_acceleration(pair, inc, log_gbar, selected=None):
     # Each simulation defines its own spin and azimuthal origin. Vary the
     # position angles independently and include all three source grids.
     tracks = {}
     for m in MODELS:
         row = pair[m]
         angles = row.projected[inc]
-        values = np.asarray([angles[pa] for pa in sorted(angles)])
+        keys = sorted(angles) if selected is None else selected[m]
+        values = np.asarray([angles[pa] for pa in keys])
         tracks[m] = interpolate(values, row.weights(log_gbar))
     return tracks
 
@@ -102,7 +104,86 @@ def direction(bounds):
     return "includes_zero"
 
 
-def joint_intervals(resolution, projections, particles):
+def beam_indices(profiles, beams):
+    """Rebuild the same native segments for each raster at the two resolutions."""
+    pixels = []
+    result = {w: {} for w in BEAM_FWHM_KPC}
+    for k in LEVELS:
+        data = beams[k]
+        widths = tuple(s["beam_fwhm_proper_kpc"] for s in data["series"])
+        if (data["status"] != "evaluated" or data["stage"] != profiles[k]["stage"]
+                or widths != BEAM_FWHM_KPC):
+            raise ValueError("Different G451 beam series")
+        pixels.append(data["sky_pixel_proper_kpc"])
+        for w, sky in zip(widths, data["series"], strict=True):
+            result[w][k] = segment_index(profiles[k], sky)
+    if not all(math.isfinite(x) and x > 0 for x in pixels) or pixels[0] != pixels[1]:
+        raise ValueError("Different G451 sky pixel sizes")
+    return result
+
+
+def beam_ordering(pair, indices, inclinations, log_bounds, clean):
+    """Hold each orientation fixed across direct, pixelized and smoothed comparisons."""
+    if not clean:
+        return dict(status="coarse_cdm_inside_outer_radius")
+    if not inclinations:
+        return dict(status="no_shared_projected_inclination")
+    series = {"direct": pair}
+    for width, index in indices.items():
+        series[f"raster_{width:g}_kpc"] = {
+            k: {m: index[k][m][tuple(pair[k][m].radii)] for m in MODELS} for k in LEVELS}
+
+    selected = {}
+    missing = []
+    for inc in inclinations:
+        keep = {k: {} for k in LEVELS}
+        for k in LEVELS:
+            for m in MODELS:
+                angles = [set(s[k][m].projected.get(inc, {})) for s in series.values()]
+                shared = set.intersection(*angles)
+                keep[k][m] = sorted(shared)
+                if angles[0] != shared:
+                    missing.append(dict(level=k, model=m, inclination_deg=inc,
+                                        lost_azimuths_deg=sorted(angles[0] - shared)))
+        if all(keep[k][m] for k in LEVELS for m in MODELS):
+            selected[inc] = keep
+    evidence = dict(azimuths_deg=selected, lost_direct_views=missing,
+                    full_direct_coverage=not missing)
+    if not selected:
+        return dict(status="no_common_beam_sightlines", **evidence)
+
+    estimates = {}
+    for name, current in series.items():
+        samples = {}
+        for inc, keep in selected.items():
+            samples[inc] = {
+                k: [projected_acceleration(current[k], inc, x, keep[k]) for x in log_bounds]
+                for k in LEVELS}
+        report = ordering(pair, samples, log_bounds, clean)
+        if report["status"] != "evaluated":
+            return dict(status=report["status"], **evidence)
+        estimates[name] = report["open_intervals_gbar_m_s2"]
+
+    # Each returned constraint is an open interval. Intersect the bounds
+    # in acceleration space without choosing a grid of evaluation points.
+    overlap = {}
+    for sign, terms in estimates["direct"].items():
+        overlap[sign] = {}
+        for term in terms:
+            ranges = [s[sign][term] for s in estimates.values()]
+            span = None
+            if all(ranges):
+                lo = max(x[0] for x in ranges)
+                hi = min(x[1] for x in ranges)
+                if math.log10(hi) - math.log10(lo) > 16*np.finfo(float).eps*max(abs(math.log10(lo)), 1.):
+                    span = [lo, hi]
+            overlap[sign][term] = span
+    return dict(status="evaluated", **evidence, by_projection_m_s2=estimates,
+                matched_open_intervals_gbar_m_s2=overlap,
+                full_support_open_intervals_gbar_m_s2=overlap if not missing else None)
+
+
+def joint_intervals(resolution, projections, particles, *, beams=None):
     """Require the same outward interval and inclination in both cosmologies at both levels."""
     matches = resolution["stellar_centre_matches"]
     if any(matches[m]["status"] != "matched" for m in MODELS):
@@ -112,6 +193,7 @@ def joint_intervals(resolution, projections, particles):
     if not candidates:
         return dict(status="no_four_way_low_acceleration_interval", intervals=[])
     index = {level: segment_index(resolution["profiles"][level], projections[level]) for level in LEVELS}
+    beam_index = beam_indices(resolution["profiles"], beams) if beams is not None else None
     census = {level: {m: {r["radius_kpc"]: r for r in particles[level][m]["apertures"]}
                       for m in MODELS} for level in LEVELS}
     records = []
@@ -168,6 +250,9 @@ def joint_intervals(resolution, projections, particles):
                                                                relative_gravity) if views else None),
                             force_ordering=ordering(pair, endpoints, log_points[[0,-1]], clean),
                             outer_apertures=outer, no_coarse_cdm_enclosed=clean, views=views))
+        if beam_index is not None:
+            records[-1]["beam_ordering"] = beam_ordering(
+                pair, beam_index, inclinations, log_points[[0, -1]], clean)
     supported = [r for r in records if r["views"]]
     clear = [r for r in supported if r["no_coarse_cdm_enclosed"]]
     status = ("matched_support" if clear else
@@ -280,6 +365,7 @@ def run(base, record):
                     for row in resolution["equal_acceleration"]["comparisons"])
     particles = {}
     projections = {"l13": read(high, "projected_rotation.json")}
+    beams = {"l13": read(high, "beam_rotation.json")}
     stats = {}
     for k in ("l13", "l12"):
         if k == "l12" and not (matched and supported):
@@ -292,8 +378,17 @@ def run(base, record):
             stats[path] = verify_native(path, manifests, base)
             particles[k][m] = particle_profile(path, m, int(k[1:]), native[k])
     if "l12" in particles:
-        projections["l12"] = paired_views(paths["l12"], native["l12"])
-    result = joint_intervals(resolution, projections, particles)
+        projections["l12"] = paired_views(paths["l12"], native["l12"], beam_widths=BEAM_FWHM_KPC)
+        beams["l12"] = projections["l12"]["beam_rotation"]
+    result = joint_intervals(resolution, projections, particles, beams=beams)
+    result["rotation_shape"] = {
+        k: dict(direct=rotation_shape(native[k], projections[k]),
+                matched_beams=rotation_shape(native[k], projections[k], beams[k])) for k in projections}
+    result["beam_scope"] = (
+        "At fixed baryonic acceleration, intersect the sign intervals from the direct fit, the "
+        "pixel grid and the 0.5 and 1 kpc Gaussian beams. Each accepted azimuth must resolve "
+        "both annuli at every width. Full support requires every directly accepted orientation "
+        "at each shared inclination. The same-radius slopes use a separate radial selection.")
     if result.get("projected_intervals"):
         result["stellar_spin"] = compare_stellar_spin(paths, native)
     for path, before in stats.items():
