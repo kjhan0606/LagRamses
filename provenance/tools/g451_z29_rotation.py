@@ -1,0 +1,39 @@
+"""Identify the two actual z=29 writers from the original G451 z=39 controller."""
+import json
+import math
+from pathlib import Path
+import re
+
+
+def next_pair(plan, jobs, children, owner, revision):
+    if (plan["source_z"] != 39 or plan["paired_analysis"] != owner
+            or plan["parents"] != {"l": "1913267", "q": "1910324"}
+            or plan["mode"] != "--same-z39"):
+        raise ValueError("Unexpected redshift-39 controller or parent snapshots")
+    left, right, pair = (jobs[k] for k in ("l", "q", "pair"))
+    ids = [left, right, pair, owner, *plan["parents"].values()]
+    if len(set(ids)) != len(ids) or not all(re.fullmatch("[1-9][0-9]*", n) for n in ids):
+        raise ValueError("Unexpected job identities")
+    if any(not math.isclose(plan["models"][m]["policy"]["scheduled_aout"], 1/30, rel_tol=1.e-12)
+           for m in ("l", "q")):
+        raise ValueError("Wrong redshift for the child snapshots")
+    for role in ("l", "q", "pair"):
+        entry, = [row for row in children if row["role"] == role]
+        if entry["id"] != jobs[role]:
+            raise ValueError("Registration and controller job IDs differ")
+    args, = [row["argv"] for row in children if row["role"] == "pair"]
+    if (Path(args[-7]).name != "g451_pair_update.sbatch"
+            or args[-6:] != [revision, "z29", owner, revision, left, right]
+            or f"--dependency=afterok:{owner}:{left}:{right}" not in args):
+        raise ValueError("The analysis does not follow both writers")
+    return pair
+
+
+if __name__ == "__main__":
+    import sys
+    source, owner, revision = sys.argv[1:]
+    folder = Path(source)
+    print(next_pair(json.loads((folder / "plan.json").read_text()),
+                    json.loads((folder / "jobs.json").read_text()),
+                    [json.loads(row) for row in (folder / "children.jsonl").read_text().splitlines()],
+                    owner, revision))
