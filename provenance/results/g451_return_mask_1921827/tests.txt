@@ -1,0 +1,11 @@
+test_bad_debit (test_g451_return_mask.ReturnTests.test_bad_debit) ... ok
+test_both_layouts (test_g451_return_mask.ReturnTests.test_both_layouts) ... ok
+test_cancellation (test_g451_return_mask.ReturnTests.test_cancellation) ... ok
+test_cut_is_strict (test_g451_return_mask.ReturnTests.test_cut_is_strict) ... ok
+test_invalid_row (test_g451_return_mask.ReturnTests.test_invalid_row) ... ok
+test_virtual (test_g451_return_mask.ReturnTests.test_virtual) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

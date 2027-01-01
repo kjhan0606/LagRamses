@@ -1,0 +1,8 @@
+/gpfs/kjhan/RAR_QUMOND/runs/g451_stellar_lcdm_i8BBWQuW
+continuous 212
+resume 175
+/gpfs/kjhan/RAR_QUMOND/runs/g451_stellar_evolution_ttypcm87
+continuous 228
+reference 180
+/gpfs/kjhan/RAR_QUMOND/runs/peak_q_replay_SbHphePJ
+trial 287
