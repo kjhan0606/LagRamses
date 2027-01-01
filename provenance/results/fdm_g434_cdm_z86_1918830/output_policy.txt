@@ -1,0 +1,1 @@
+Read-only common-epoch comparison. Products are compact JSON, manifests and logs.

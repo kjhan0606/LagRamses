@@ -1,0 +1,5 @@
+/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767746/output_00002/data_00002.h5: OK
+/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767746/output_00002/info_00002.txt: OK
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_fullphysics_epoch_1767665/output_00001/info_00001.txt: OK
+/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_fullphysics_epoch_1767665/output_00001/data_00001.h5: OK
+/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1768465/comparison.json: OK

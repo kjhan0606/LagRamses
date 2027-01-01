@@ -791,6 +791,18 @@ Increasing the HJM mesh resolution thus changes little in the measured
 difference at this epoch. The wave and HJM comparison measures a
 representation difference and gives no individual solver error bound.
 
+### Common-epoch CDM and wave force comparison
+
+Grammar [1918830](results/fdm_g434_cdm_z86_1918830/README.md) compares
+the stored Group 434 ΛCDM and FDM outputs at redshift 85.8723. The
+common periodic reconstruction gives a total force RMS difference of
+7.72 per cent at 256 cubed and 6.83 per cent at 128 cubed. For
+wavenumbers below 1 h/Mpc, the difference is 2.88 per cent on both
+meshes and the force cross-correlation is 0.99988. The ΛCDM history
+uses adaptive refinement and cooling, while the wave history uses a
+uniform mesh and adiabatic gas. The comparison measures the combined
+effect of the two simulation configurations before stellar formation.
+
 ### Generated force harmonics in the periodic gas and wave test
 
 Grammar job 1765652 uses the stored signed synchronous density and

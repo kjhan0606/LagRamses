@@ -1,0 +1,242 @@
+{
+  "redshift": 85.87230816328547,
+  "wave_header": {
+    "aexp": 0.011511148041794823,
+    "boxlen_ini": 24.99999983590096,
+    "h0": 67.36000061035156,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.0493017,
+    "omega_l": 0.6850000023841858,
+    "nstep_coarse": 71,
+    "levelmin": 9,
+    "nlevelmax": 9
+  },
+  "cdm_header": {
+    "aexp": 0.011511148041795021,
+    "boxlen_ini": 24.99999983590096,
+    "h0": 67.36000061035156,
+    "omega_m": 0.3149999976158142,
+    "omega_b": 0.04930169880390167,
+    "omega_l": 0.6850000023841858,
+    "nstep_coarse": 5,
+    "levelmin": 8,
+    "nlevelmax": 13
+  },
+  "wave": {
+    "dark_component": "fdm",
+    "wave": {
+      "first_wave_level": 0,
+      "axion_mass_ev": 1e-22,
+      "provenance_sha256": "938a7de9a5ee9291898ade4be446d525c4964cafe2796ae94a862cc2944a2505"
+    },
+    "field_epoch": "Recomputed from stored sources. Gas and wave clock alignment requires separate verification.",
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767746/output_00002/data_00002.h5",
+    "scale_factor": 0.011511148041794823,
+    "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/fdm_g434_parent_restart_1767746/output_00002/info_00002.txt",
+    "start": [
+      0,
+      0,
+      0
+    ],
+    "physical_box_kpc": 426.438821010795,
+    "time_seconds": 60587901775767.2,
+    "center_box": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "center_grid": [
+      127.5,
+      127.5,
+      127.5
+    ],
+    "cell_kpc": 1.665776644573418,
+    "level": 8,
+    "mesh": 256,
+    "domain_sink_proxies_excluded": 0,
+    "mass_msun": {
+      "gas": 315915391444763.5,
+      "stars": 0.0,
+      "black_holes": 0.0,
+      "cdm": 0.0,
+      "fdm": 1702541326111046.2
+    }
+  },
+  "cdm": {
+    "dark_component": "cdm",
+    "wave": null,
+    "field_epoch": "Recomputed from stored sources.",
+    "snapshot": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_fullphysics_epoch_1767665/output_00001/data_00001.h5",
+    "scale_factor": 0.011511148041795021,
+    "unit_source": "/gpfs/kjhan/RAR_QUMOND/runs/lcdm_g434_fullphysics_epoch_1767665/output_00001/info_00001.txt",
+    "start": [
+      0,
+      0,
+      0
+    ],
+    "physical_box_kpc": 426.4388210108047,
+    "time_seconds": 60587901775769.3,
+    "center_box": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "center_grid": [
+      127.5,
+      127.5,
+      127.5
+    ],
+    "cell_kpc": 1.6657766445734559,
+    "level": 8,
+    "mesh": 256,
+    "domain_sink_proxies_excluded": 0,
+    "mass_msun": {
+      "gas": 315915383780516.3,
+      "stars": 0.0,
+      "black_holes": 0.0,
+      "cdm": 1702541333775268.5
+    }
+  },
+  "meshes": [
+    {
+      "mesh": 256,
+      "relative_rms_difference": 0.07723089816878334,
+      "cdm_to_fdm_rms": 1.0289014308240612,
+      "gas_force_difference_over_total_fdm": 0.008660437855180177,
+      "dark_force_difference_over_total_fdm": 0.07101708122500112,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            1.0
+          ],
+          "fdm_force_variance_fraction": 0.8891502924447557,
+          "cdm_to_fdm_rms": 1.0243386833597212,
+          "cross_correlation": 0.9998841866487852,
+          "relative_rms_difference": 0.02880339735314061
+        },
+        {
+          "k_h_Mpc": [
+            1.0,
+            2.0
+          ],
+          "fdm_force_variance_fraction": 0.07647179647412113,
+          "cdm_to_fdm_rms": 1.0323633433036634,
+          "cross_correlation": 0.998235001109209,
+          "relative_rms_difference": 0.06849544730445982
+        },
+        {
+          "k_h_Mpc": [
+            2.0,
+            4.0
+          ],
+          "fdm_force_variance_fraction": 0.027524494472522695,
+          "cdm_to_fdm_rms": 1.0416508489625418,
+          "cross_correlation": 0.9941041592747468,
+          "relative_rms_difference": 0.11839598056065108
+        },
+        {
+          "k_h_Mpc": [
+            4.0,
+            8.0
+          ],
+          "fdm_force_variance_fraction": 0.006788863011410006,
+          "cdm_to_fdm_rms": 1.24838255060909,
+          "cross_correlation": 0.9634341894130584,
+          "relative_rms_difference": 0.39113952909198846
+        },
+        {
+          "k_h_Mpc": [
+            8.0,
+            16.0
+          ],
+          "fdm_force_variance_fraction": 6.443055306497528e-05,
+          "cdm_to_fdm_rms": 7.0558732727212705,
+          "cross_correlation": 0.37974806843696074,
+          "relative_rms_difference": 6.739913882817655
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            null
+          ],
+          "fdm_force_variance_fraction": 1.2304412547974816e-07,
+          "cdm_to_fdm_rms": 65.32411353666086,
+          "cross_correlation": 0.5178900346858287,
+          "relative_rms_difference": 64.81186924090196
+        }
+      ]
+    },
+    {
+      "mesh": 128,
+      "relative_rms_difference": 0.06825250875175119,
+      "cdm_to_fdm_rms": 1.0282170472685737,
+      "gas_force_difference_over_total_fdm": 0.006943753417822226,
+      "dark_force_difference_over_total_fdm": 0.06348826430700592,
+      "bands": [
+        {
+          "k_h_Mpc": [
+            0.0,
+            1.0
+          ],
+          "fdm_force_variance_fraction": 0.889173381713007,
+          "cdm_to_fdm_rms": 1.024338038020226,
+          "cross_correlation": 0.9998841508874631,
+          "relative_rms_difference": 0.02880412123219211
+        },
+        {
+          "k_h_Mpc": [
+            1.0,
+            2.0
+          ],
+          "fdm_force_variance_fraction": 0.0765295852180793,
+          "cdm_to_fdm_rms": 1.03236480428146,
+          "cross_correlation": 0.9982348044361644,
+          "relative_rms_difference": 0.06849913942329147
+        },
+        {
+          "k_h_Mpc": [
+            2.0,
+            4.0
+          ],
+          "fdm_force_variance_fraction": 0.02755437042222955,
+          "cdm_to_fdm_rms": 1.0416609332281102,
+          "cross_correlation": 0.9940983675174245,
+          "relative_rms_difference": 0.11845097448384868
+        },
+        {
+          "k_h_Mpc": [
+            4.0,
+            8.0
+          ],
+          "fdm_force_variance_fraction": 0.006687205275571086,
+          "cdm_to_fdm_rms": 1.2439291056052528,
+          "cross_correlation": 0.9640749380708241,
+          "relative_rms_difference": 0.38584695005938496
+        },
+        {
+          "k_h_Mpc": [
+            8.0,
+            16.0
+          ],
+          "fdm_force_variance_fraction": 5.543311127698577e-05,
+          "cdm_to_fdm_rms": 6.492662718726577,
+          "cross_correlation": 0.4366684817128216,
+          "relative_rms_difference": 6.122449414721435
+        },
+        {
+          "k_h_Mpc": [
+            16.0,
+            null
+          ],
+          "fdm_force_variance_fraction": 2.4259836069082982e-08,
+          "cdm_to_fdm_rms": 65.13362672280842,
+          "cross_correlation": 0.4465727860230478,
+          "relative_rms_difference": 64.69324168541343
+        }
+      ]
+    }
+  ],
+  "hjm_wave_relative_rms_common_mesh": 0.029621217818948317,
+  "assignment": "Conservative gas and wave leaf volumes, cell-centred CIC for CDM. The coarse reconstruction sums eight adjacent mass cells."
+}
