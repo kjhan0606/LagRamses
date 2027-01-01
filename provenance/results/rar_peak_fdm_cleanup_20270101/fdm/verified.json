@@ -1,0 +1,18 @@
+{
+  "time": "2027-01-01T23:39:27.113134+09:00",
+  "files_absent": 3,
+  "controls_unchanged": 4,
+  "net_allocated_bytes": 1619656704,
+  "net_gib": 1.5084228515625,
+  "checkpoints": 5,
+  "ic_files": 209,
+  "g451": {
+    "manifests": 52,
+    "distinct": 482,
+    "hashed": 324,
+    "metadata_only": 158,
+    "protected_paths": 832,
+    "missing": [],
+    "read_bytes": 105887367
+  }
+}

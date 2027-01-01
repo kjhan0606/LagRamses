@@ -1,0 +1,84 @@
+{
+  "files": {
+    "runs/fdm_hjm_timestep_1766447/output_00001/data_00001.h5": {
+      "identity": [
+        665756933,
+        539869872,
+        539885568,
+        1797457147699675717,
+        1797457147699675717,
+        384,
+        45
+      ],
+      "recorded_sha256": "a3e23e9ec09f5100bbe7f910182558287385140b48b29ce7b8df622e31571e6a",
+      "summary": "fdm_hjm_timestep_1766447/timestep.json",
+      "summary_sha256": "ac42cc27a24951e8daf4bac6e479b4d386d847c3aa57cd99c930b38e5a95df02"
+    },
+    "runs/fdm_hjm_seed_sampling_1766516_2/output_00001/data_00001.h5": {
+      "identity": [
+        666325740,
+        539869888,
+        539885568,
+        1797458510448164939,
+        1797458510448164939,
+        384,
+        45
+      ],
+      "recorded_sha256": "a7a34105afc81ac6b29895e643a6e9000abe652dbf4795f6445a97d4a4f76024",
+      "summary": "fdm_hjm_seed_sampling_1766516/phase_density_128/seed_sampling.json",
+      "summary_sha256": "453ed5bc6e2b574960492a59e0817638a9d7a05a5194d3fd81fc2a2b184ce7a0"
+    },
+    "runs/fdm_hjm_seed_sampling_1766516_2/output_00002/data_00002.h5": {
+      "identity": [
+        666325807,
+        539869888,
+        539885568,
+        1797458799582833301,
+        1797458799582833301,
+        384,
+        45
+      ],
+      "recorded_sha256": "7eeeb6e18012fc0768ea8e5933e664e8d21c6bb9f76b628f38bf026346a327f3",
+      "summary": "fdm_hjm_seed_sampling_1766516/phase_density_128/seed_sampling.json",
+      "summary_sha256": "453ed5bc6e2b574960492a59e0817638a9d7a05a5194d3fd81fc2a2b184ce7a0"
+    }
+  },
+  "controls": {
+    "runs/fdm_hjm_force_1766416_2/output_00001/data_00001.h5": [
+      665756885,
+      539869888,
+      539885568,
+      1797456017122037552,
+      1797456017122037552,
+      384,
+      45
+    ],
+    "runs/fdm_hjm_force_1766416_2/output_00002/data_00002.h5": [
+      665756895,
+      539869888,
+      539885568,
+      1797456313790790136,
+      1797456313790790136,
+      384,
+      45
+    ],
+    "runs/fdm_hjm_seed_sampling_1766516_1/output_00001/data_00001.h5": [
+      666967131,
+      539869888,
+      539885568,
+      1797458510324155582,
+      1797458510324155582,
+      384,
+      45
+    ],
+    "runs/fdm_hjm_seed_sampling_1766516_1/output_00002/data_00002.h5": [
+      666325819,
+      539869888,
+      553648128,
+      1797458801115702187,
+      1797458801115702187,
+      384,
+      45
+    ]
+  }
+}
