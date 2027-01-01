@@ -2,9 +2,9 @@
 #SBATCH --job-name=rar-g451-z39-birth-coverage
 #SBATCH --partition=debug,normal,normal1,normal2
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=4G
-#SBATCH --time=00:15:00
+#SBATCH --time=00:10:00
 #SBATCH --no-requeue
 #SBATCH --output=/gpfs/kjhan/RAR_QUMOND/logs/g451_z39_birth_coverage_%j.out
 #SBATCH --error=/gpfs/kjhan/RAR_QUMOND/logs/g451_z39_birth_coverage_%j.err
@@ -17,6 +17,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 repo=/home/kjhan/BackUP/rar/build/rar_qumond_amr_history_20261107
 base=/gpfs/kjhan/RAR_QUMOND
 [[ $# == 3 && $1 =~ ^[a-f0-9]{40}$ && $2 =~ ^[lq]$ && $3 =~ ^[1-9][0-9]*$ ]]
+[[ $SLURM_NTASKS == 1 && $SLURM_CPUS_PER_TASK == 2 ]]
 rev=$1 model=$2 writer=$3
 run=$base/runs/g451_z39_${model}_$writer
 out=$base/analysis/g451_z39_birth_coverage_${model}_${SLURM_JOB_ID:?}
@@ -29,7 +30,6 @@ grep -Fq '"source_root": "/home/kjhan/BackUP/rar"' "$base/project_identity.json"
     test ! -e FAILED
     grep -Fxq "G451_Z39_VERIFIED $model" COMPLETE
     awk '$2 == "output_00005/data_00005.h5" { found++ } END { exit found != 1 }' checkpoint.sha256
-    sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
 )
 mkdir "$out"
 cd "$out"
@@ -51,7 +51,15 @@ sha256sum "$run/"{COMPLETE,artifacts.sha256,checkpoint.sha256,effective.nml,summ
 printf '%s\n' 'Read the verified native HDF5 checkpoint. Zero new snapshots and backups.' >output-policy.txt
 sha256sum job.sbatch revision.txt output-policy.txt parents.sha256 *.py origins.csv.gz history.csv membership.csv >inputs.sha256
 
-/home/kjhan/miniconda3/bin/python -sB - "$run" "$model" "$writer" <<'PY'
+# Verify the sealed input in parallel with the native cell scan.
+(
+    cd "$run"
+    sha256sum --strict --status -c artifacts.sha256 checkpoint.sha256
+    printf '%s\n' 'Verified the source artifacts and native checkpoint.'
+) >verification.txt 2>&1 &
+check_pid=$!
+scan_status=0
+/home/kjhan/miniconda3/bin/python -sB - "$run" "$model" "$writer" <<'PY' || scan_status=$?
 import json
 from pathlib import Path
 import sys
@@ -75,11 +83,16 @@ densest_zone = max((zone for zone, result in coverage["zones"].items() if result
                    key=lambda zone: coverage["zones"][zone]["peak"]["nh_cm3"])
 result = dict(writer_job=writer, stars=gas["active_stars"], births=gas["births"],
               sinks=writer_summary["sinks"], densest_zone=densest_zone, **coverage)
-with Path("birth_coverage.json").open("x") as stream:
+with Path("birth_coverage.staged.json").open("x") as stream:
     json.dump(result, stream, indent=2, allow_nan=False)
     print(file=stream)
 print(model, result["redshift"], densest_zone, coverage["zones"][densest_zone]["peak"], result["cuts"])
 PY
+check_status=0
+wait "$check_pid" || check_status=$?
+((scan_status == 0 && check_status == 0))
 sha256sum --strict --status -c inputs.sha256 parents.sha256
-sha256sum job.sbatch revision.txt parents.sha256 output-policy.txt inputs.sha256 birth_coverage.json >artifacts.sha256
+mv birth_coverage.staged.json birth_coverage.json
+sha256sum job.sbatch revision.txt parents.sha256 output-policy.txt inputs.sha256 \
+    verification.txt birth_coverage.json >artifacts.sha256
 printf 'G451_Z39_BIRTH_COVERAGE_VERIFIED %s\n' "$model" >COMPLETE
