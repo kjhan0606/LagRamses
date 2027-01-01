@@ -31,7 +31,11 @@ for id in "$@";do
     mode=$(cat "$src/mode.txt")
     [[ $mode =~ ^(history|step621|z39|control)$ ]]
     grep -Fxq "G451_SHEAR_VERIFIED_$mode" "$src/COMPLETE"
-    cmp "$src/job.sbatch" <(show g451_shear.sbatch)
+    # The writer IDs changed on recovery. Verify the original job against
+    # its own pinned source and require identical estimators across epochs.
+    writer=$(cat "$src/revision.txt")
+    [[ $writer =~ ^[a-f0-9]{40}$ ]]
+    cmp "$src/job.sbatch" <(git -C "$repo" show "$writer:provenance/tools/g451_shear.sbatch")
     for f in g451_shear.py g451_tracer_flow.py;do
         cmp "$src/$f" <(show "$f")
     done
