@@ -1,0 +1,9 @@
+test_bad_inputs (test_g451_gas_growth.GasGrowth.test_bad_inputs) ... ok
+test_each_run_has_its_own_initial_density (test_g451_gas_growth.GasGrowth.test_each_run_has_its_own_initial_density) ... ok
+test_negative_contrast_alone_is_insufficient (test_g451_gas_growth.GasGrowth.test_negative_contrast_alone_is_insufficient) ... ok
+test_wrong_volume_or_repeated_writers (test_g451_gas_growth.GasGrowth.test_wrong_volume_or_repeated_writers) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
