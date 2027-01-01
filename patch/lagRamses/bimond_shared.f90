@@ -5,7 +5,7 @@ module bimond_shared
   use ieee_arithmetic, only: ieee_is_finite
   implicit none
   private
-  public :: bimond_shared_mode
+  public :: bimond_shared_mode, bimond_shared_tracks
 contains
   ! Psi,U,D,W are mean lapse and momentum, relative count and momentum.
   ! Integration variable log(a). Units c=1, rho includes 8*pi*G per sector.
@@ -70,6 +70,43 @@ contains
     integer(c_int),value :: mesh,steps
     integer(c_int),intent(in) :: mode(3)
     real(dp),intent(inout) :: state(4),amp(3,2)
+    status=advance(a0,a1,mass,vac,box,mesh,mode,steps,state,amp)
+  end function
+
+  ! Propagate the two longitudinal tracer displacements and coordinate
+  ! drifts without projecting them back onto the metric solution. The
+  ! acceleration comes from the metric at each RK stage. At linear order
+  ! it is evaluated at the unperturbed Lagrangian label. The tracers do
+  ! not source the metric independently. Time is dt_code = dt_cosmic/a**2.
+  integer(c_int) function bimond_shared_tracks(a0,a1,mass,vac,box,mesh,mode,steps,state,tracks) &
+       bind(C,name="bimond_shared_tracks") result(status)
+    real(dp),value :: a0,a1,mass,vac,box
+    integer(c_int),value :: mesh,steps
+    integer(c_int),intent(in) :: mode(3)
+    real(dp),intent(inout) :: state(4),tracks(3,2)
+    real(dp) :: amp(3,2)
+    ! Input rows are displacement and drift. The last row is output only.
+    status=1
+    if(.not.all(ieee_is_finite(tracks(1:2,:))))return
+    status=advance(a0,a1,mass,vac,box,mesh,mode,steps,state,amp,tracks)
+  end function
+
+  pure function tracer_slope(a,mass,vac,k,box,y,q) result(v)
+    real(dp),intent(in) :: a,mass,vac,k,box,y(4),q(2,2)
+    real(dp) :: v(2,2),amp(3,2),clock
+    amp=project(a,mass,vac,k,box,y)
+    clock=1/(a*a*sqrt((mass/a**3+vac)/3))
+    v(1,:)=clock*q(2,:)
+    v(2,:)=clock*amp(3,:)
+  end function
+
+  integer(c_int) function advance(a0,a1,mass,vac,box,mesh,mode,steps,state,amp,tracks) result(status)
+    real(dp),intent(in) :: a0,a1,mass,vac,box
+    integer(c_int),intent(in) :: mesh,steps,mode(3)
+    real(dp),intent(inout) :: state(4)
+    real(dp),intent(inout) :: amp(3,2)
+    real(dp),intent(inout),optional :: tracks(3,2)
+    real(dp) :: q(2,2),d1(2,2),d2(2,2),d3(2,2),d4(2,2)
     real(dp) :: hmin,scale,detmin
     real(dp) :: k,ds,a,amid,anext,s(2),y(4),v1(4),v2(4),v3(4),v4(4),trial(3,2)
     integer :: j
@@ -85,6 +122,7 @@ contains
     if(s(1)<=sqrt(3._dp)+128*epsilon(1._dp).and.s(2)>=sqrt(3._dp)-128*epsilon(1._dp))return
     status=3
     y=state
+    if(present(tracks))q=tracks(1:2,:)
     if(a1>a0)then
        ds=log(a1/a0)/steps
        if(.not.ieee_is_finite(ds).or.ds<=0)return
@@ -107,6 +145,14 @@ contains
           v2=slope(amid,mass,vac,k,y+ds*v1/2)
           v3=slope(amid,mass,vac,k,y+ds*v2/2)
           v4=slope(anext,mass,vac,k,y+ds*v3)
+          if(present(tracks))then
+             d1=tracer_slope(a,mass,vac,k,box,y,q)
+             d2=tracer_slope(amid,mass,vac,k,box,y+ds*v1/2,q+ds*d1/2)
+             d3=tracer_slope(amid,mass,vac,k,box,y+ds*v2/2,q+ds*d2/2)
+             d4=tracer_slope(anext,mass,vac,k,box,y+ds*v3,q+ds*d3)
+             q=q+ds*(d1+2*d2+2*d3+d4)/6
+             if(.not.all(ieee_is_finite(q)))return
+          endif
           y=y+ds*(v1+2*v2+2*v3+v4)/6
           if(.not.all(ieee_is_finite(y)))return
           a=anext
@@ -114,6 +160,10 @@ contains
     endif
     trial=project(a1,mass,vac,k,box,y)
     if(.not.all(ieee_is_finite(trial)))return
+    if(present(tracks))then
+       tracks(1:2,:)=q
+       tracks(3,:)=trial(3,:)
+    endif
     state=y
     amp=trial
     status=0
