@@ -34,3 +34,26 @@ G451 checkpoints and 209 initial condition files passed the metadata
 checks. The [nine restart test snapshots](../g451_q_transition_1919507/snapshots.sha256)
 were present and excluded from this total because [job 1919627](../g451_q_transition_check_1919627/)
 still needed them.
+
+## G451 startup and restart inputs at 20:21 KST
+
+The [input check](g451_inputs.py) follows 41 named manifests used by
+the four first-output jobs (1914121, 1914122, 1915476 and 1915477),
+the resolution comparison (1915730) and the two restart planners
+(1919454 and 1919460). The check found all 427 distinct referenced
+files. It verified the digests of 279 files, including the simulation
+executables and files up to 1 MiB. It checked the presence of the
+other 148 files. The production scripts check the full input digests
+on the compute nodes. The L12 and L13 inputs shared the required fields
+at levels 8 through 12 and used separate refinement masks at level 12.
+
+To protect the named inputs during later cleanup, run the commands below
+from this directory on Grammar. The list includes the manifest paths,
+the paths they name and the resolved targets. These gave 729 unique
+paths during this check. The list covers the specified inputs only.
+Check active jobs, newer runs and their restart outputs separately.
+
+```sh
+report=$(mktemp -d)
+/home/kjhan/miniconda3/bin/python -IsB g451_inputs.py --paths "$report/paths"
+```
