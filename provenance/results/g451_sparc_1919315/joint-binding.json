@@ -1,0 +1,30 @@
+{
+  "old_analysis": "1919303",
+  "new_analysis": "1919321",
+  "revision": "28aff3f53391f58d50e61db26c2de96b850cea3f",
+  "cmd": [
+    "--no-requeue",
+    "--kill-on-invalid-dep=yes",
+    "--partition=normal,normal1,normal2",
+    "--ntasks=1",
+    "--cpus-per-task=1",
+    "--mem=2G",
+    "--time=00:10:00",
+    "--chdir=/gpfs/kjhan/RAR_QUMOND/analysis/g451_sparc_submit_VeP2Qwy8",
+    "--job-name=rar-g451-joint-wait",
+    "--dependency=afterok:1919301",
+    "--nice=100",
+    "--qos=normal",
+    "--account=kias",
+    "/gpfs/kjhan/RAR_QUMOND/analysis/g451_sparc_submit_VeP2Qwy8/g451_joint_rar.sbatch",
+    "28aff3f53391f58d50e61db26c2de96b850cea3f",
+    "wait",
+    "1919301",
+    "1919301",
+    "1919295",
+    "1919297",
+    "1919299"
+  ],
+  "unique_dependency": "afterok:1919301",
+  "verified_at": "2027-01-01T18:01:35.992615+09:00"
+}

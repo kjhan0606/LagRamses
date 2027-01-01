@@ -1,0 +1,10 @@
+test_interpolate_then_compute_residual (test_g451_sparc.ObservedBranches.test_interpolate_then_compute_residual) ... ok
+test_no_change_of_galaxies_or_branches_for_paired_ml (test_g451_sparc.ObservedBranches.test_no_change_of_galaxies_or_branches_for_paired_ml) ... ok
+test_no_skipped_rows_duplicate_knots_or_invalid_radius (test_g451_sparc.ObservedBranches.test_no_skipped_rows_duplicate_knots_or_invalid_radius) ... ok
+test_outermost_branch_once_and_common_scaling (test_g451_sparc.ObservedBranches.test_outermost_branch_once_and_common_scaling) ... ok
+test_signed_acceleration (test_g451_sparc.ObservedBranches.test_signed_acceleration) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.084s
+
+OK

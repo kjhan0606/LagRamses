@@ -1,0 +1,27 @@
+test_all_outer_fields_are_checked (test_g451_radial_purity.TestRadialPurity.test_all_outer_fields_are_checked) ... ok
+test_global_finest_particle_outside_sphere (test_g451_radial_purity.TestRadialPurity.test_global_finest_particle_outside_sphere) ... ok
+test_inconsistent_profile (test_g451_radial_purity.TestRadialPurity.test_inconsistent_profile) ... ok
+test_invalid_mass_class_outside_sphere (test_g451_radial_purity.TestRadialPurity.test_invalid_mass_class_outside_sphere) ... ok
+test_periodic_enclosed_mass_and_exact_surface (test_g451_radial_purity.TestRadialPurity.test_periodic_enclosed_mass_and_exact_surface) ... ok
+test_qumond_has_no_cdm_anywhere (test_g451_radial_purity.TestRadialPurity.test_qumond_has_no_cdm_anywhere) ... ok
+test_change_of_sign_is_visible_across_angles_or_resolutions (test_g451_joint_rar.JointProjectedComparison.test_change_of_sign_is_visible_across_angles_or_resolutions) ... ok
+test_contamination_only_in_outer_shell (test_g451_joint_rar.JointProjectedComparison.test_contamination_only_in_outer_shell) ... ok
+test_disjoint_radii_and_pointwise_contrast (test_g451_joint_rar.JointProjectedComparison.test_disjoint_radii_and_pointwise_contrast) ... ok
+test_joint_reader_on_four_small_native_particle_tables (test_g451_joint_rar.JointProjectedComparison.test_joint_reader_on_four_small_native_particle_tables) ... ok
+test_modified_output_is_rejected (test_g451_joint_rar.JointProjectedComparison.test_modified_output_is_rejected) ... ok
+test_no_cross_identity_or_high_acceleration_claim (test_g451_joint_rar.JointProjectedComparison.test_no_cross_identity_or_high_acceleration_claim) ... ok
+test_no_direct_extrapolation_or_broken_annulus (test_g451_joint_rar.JointProjectedComparison.test_no_direct_extrapolation_or_broken_annulus) ... ok
+test_no_observational_ranking_for_contaminated_or_missing_pairs (test_g451_joint_rar.JointProjectedComparison.test_no_observational_ranking_for_contaminated_or_missing_pairs) ... ok
+test_projected_vs_local_from_the_same_four_curves (test_g451_joint_rar.JointProjectedComparison.test_projected_vs_local_from_the_same_four_curves) ... ok
+test_projection_needs_one_common_inclination (test_g451_joint_rar.JointProjectedComparison.test_projection_needs_one_common_inclination) ... ok
+test_use_each_azimuth_and_source_mesh_at_both_endpoints (test_g451_joint_rar.JointProjectedComparison.test_use_each_azimuth_and_source_mesh_at_both_endpoints) ... ok
+test_interpolate_then_compute_residual (test_g451_sparc.ObservedBranches.test_interpolate_then_compute_residual) ... ok
+test_no_change_of_galaxies_or_branches_for_paired_ml (test_g451_sparc.ObservedBranches.test_no_change_of_galaxies_or_branches_for_paired_ml) ... ok
+test_no_skipped_rows_duplicate_knots_or_invalid_radius (test_g451_sparc.ObservedBranches.test_no_skipped_rows_duplicate_knots_or_invalid_radius) ... ok
+test_outermost_branch_once_and_common_scaling (test_g451_sparc.ObservedBranches.test_outermost_branch_once_and_common_scaling) ... ok
+test_signed_acceleration (test_g451_sparc.ObservedBranches.test_signed_acceleration) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.232s
+
+OK
