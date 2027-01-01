@@ -70,3 +70,29 @@ The [preflight](tools/g451_same.sbatch) takes the revision, source redshift, ΛC
 ## Separating the rank change from the gravity update
 
 The ΛCDM output stores the acceleration before the next Poisson solve. Compare like phases when testing a restart. [Job 1900233](results/g451_force_clock_pair_1900233/) compared the original eight-rank layout with direct redistribution to 32 ranks at step 572. The two runs agreed exactly on all eight fields at 3,138 sampled leaves before gravity synchronization. After both runs updated gravity, the largest difference in median inward acceleration at the ΛCDM gas peak was 1.26 × 10⁻⁹ dex over 0.5–8 proper kpc. Refreshing the saved field on eight ranks changed this quantity by up to 0.00120 dex. This test covers one pre-stellar output. A rotation curve from a later galaxy needs its own check of the force and velocity evaluation times.
+
+## Extra AMR storage during a QUMOND restart
+
+The first L13 QUMOND step reported 73.4 percent grid occupancy.
+The integration uses a fixed allocation and preserves its MPI
+domains. If refinement approaches that allocation, the same
+checkpoint may need more space for AMR grids at the next restart.
+We test this change before using it on the zoom.
+
+Grammar job 1920177 reads the small QUMOND checkpoint from job
+1919507 at step 4. It uses the same four MPI ranks, Hilbert domains,
+executable, and physics as the archived continuation. The new
+namelist raises the limit from 30,016 to 37,568 grid slots per rank.
+At step 8 the comparison checks gas and gravity fields, stellar
+and black hole records, and the budgets for stellar returns and
+AGN energy deposition. The input and reference output match the
+archived digests. [Archived calculation](results/g451_q_transition_1919507/README.md)
+and [test script](tools/g451_q_grid_restart.sbatch).
+
+The accepted job requests 2 GiB per rank and at most five minutes.
+It schedules one snapshot of about 43 MiB at \(a=0.02024\), with
+zero backups. The output policy is in
+`/gpfs/kjhan/RAR_QUMOND/runs/g451_q_grid_restart_QJkF5Lu4/output_policy.txt`
+and the submission record is in
+`/gpfs/kjhan/RAR_QUMOND/analysis/g451_q_grid_restart_submission_zrMg5Fgd`.
+The test was pending at registration.
