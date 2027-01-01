@@ -1,4 +1,4 @@
-"""Read only named G451 production and restart references after raw data cleanup."""
+"""Read only named G451 production, restart and validation inputs."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -20,13 +20,21 @@ tables = {}
 refs = {}
 protected = set()
 
-def verify(folder, *names):
+def protect(path):
+    protected.update((path, path.resolve(strict=True)))
+
+
+def verify(folder, *names, only=None):
     for name in names:
         record = folder/name
-        protected.update((record, record.resolve(strict=True)))
+        protect(record)
         counts=Counter()
+        seen = set()
         for line in record.read_text().splitlines():
             sha, item = line.split(maxsplit=1)
+            if only is not None and item not in only:
+                continue
+            seen.add(item)
             path = folder/item
             try:
                 size = path.stat().st_size
@@ -37,13 +45,15 @@ def verify(folder, *names):
             protected.update((path, key))
             assert key not in refs or refs[key] == sha, path
             refs[key]=sha
-            if size<=2**20 or path.name=='ramses_final3d':
+            if size<=2**20 or path.name in ('ramses_final3d', 'camblib.so'):
                 if key not in checked:
                     checked[key] = hashlib.sha256(path.read_bytes()).hexdigest()
                 assert checked[key] == sha, path
                 counts['digest']+=1
             else:
                 counts['presence_only']+=1
+        if only is not None and seen != only:
+            raise ValueError(f"Missing entries in {record}: {sorted(only - seen)}")
         tables[str(record)]=dict(counts)
 
 verify(stage, 'artifacts.sha256', 'inputs.sha256', 'views.sha256')
@@ -72,6 +82,38 @@ for flavor,job in [('birth_sync',1916390),('cooling',1915893)]:
     release=build/f'g451_l13_q_{flavor}_{job}'
     verify(release,tools/f'g451_l13_q_{flavor}.sha256','parents.sha256')
     verify(runs/'g451_first_q_1914869',release/'baseline.sha256')
+
+# Job 1919627 compares the existing restart snapshots and their per-rank logs.
+transition = runs/'g451_q_transition_Zlm22Usm'
+verify(transition, 'snapshots.sha256', 'inputs.sha256', 'stage.sha256', 'parents.sha256')
+arms = [transition/f'{level}/b/{arm}' for level in ('l13', 'l12') for arm in ('through', 'cut', 'resume')]
+arms.append(transition/'fallback/b/resume')
+for arm in arms:
+    protect(arm/'runtime.txt')
+    for rank in range(4):
+        protect(arm/f'rank_{rank}.log')
+protect(transition/'claimed/id')
+protect(transition/'FAILED')
+
+# Job 1919683 reproduces the transfer tables, without reading the GRAFIC cubes.
+ic = base/'initial_conditions'
+analysis = base/'analysis'
+gauge_reference = analysis/'qumond_z99_l13_1767533'
+gauge_camb = analysis/'qumond_z99_initial_1758428'
+verify(gauge_reference, 'artifacts.sha256', only={'fine_tighter/samples.npz', 'fine_tighter/settings.json'})
+verify(gauge_camb, gauge_reference/'camb_binaries.sha256')
+protect(gauge_camb/'source/camb')
+verify(ic/'lcdm_peak_l13_ic_1772684', 'artifacts.sha256', only={'transfer_z99.dat'})
+verify(ic/'qumond_peak_l13_ic_1768731', 'inputs.sha256', only={'transfer_z99.dat'})
+paired = ic/'g451_l13_ic_pair_1912083'
+verify(paired, 'inputs.sha256', only={'l/music.conf', 'q/music.conf'})
+verify(paired, 'artifacts.sha256', only={'l/music.log', 'q/music.log'})
+for model in ('l', 'q'):
+    protect(paired/model/'music.conf_log.txt')
+
+# Job 1919689 uses the already checked G451 extend outputs and this geometry.
+clock = runs/'g451_force_clock_1900095'
+verify(clock, 'inputs.sha256', only={'geometry.json'})
 print(json.dumps(dict(manifests=len(tables),distinct=len(refs),hashed=len(checked),metadata_only=len(refs)-len(checked),
                       protected_paths=len(protected),
                       missing=missing,read_bytes=sum(p.stat().st_size for p in checked)),indent=2))

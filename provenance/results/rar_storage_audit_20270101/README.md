@@ -57,3 +57,14 @@ Check active jobs, newer runs and their restart outputs separately.
 report=$(mktemp -d)
 /home/kjhan/miniconda3/bin/python -IsB g451_inputs.py --paths "$report/paths"
 ```
+
+## Inputs for the queued validation jobs
+
+The input check also follows the nine restart test snapshots and their
+rank logs for job 1919627, the original CAMB tables and executable for
+job 1919683, and the archived circle geometry for job 1919689. The
+extended check on Grammar found all 482 referenced files across 52
+manifests. It verified 324 digests and confirmed the presence of 158
+larger inputs. The generated list contains 832 named paths and resolved
+targets, including all nine test snapshots and the CAMB binary. The
+validation jobs verify their full inputs when they run.
